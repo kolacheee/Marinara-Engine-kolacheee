@@ -142,13 +142,16 @@ export function worldGatherHash(...parts: number[]): number {
 
 const cache = new WeakMap<GameWorld["world"], WorldGatherNode[]>();
 
+/** What each kind of spot gives in a setting: the common good, and the rare find. */
+export const worldGatherYields = (game: Pick<GameWorld, "kit">) =>
+  YIELDS[worldKitArtFamily(game.kit) ?? "fantasy"] ?? YIELDS.fantasy!;
+
 /** The gathering nodes of a world (kept per world): seeded by its seed and each cell's ground look. */
 export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
   const cached = cache.get(game.world);
   if (cached) return cached;
   const { world } = game;
-  const family = worldKitArtFamily(game.kit) ?? "fantasy";
-  const yields = YIELDS[family] ?? YIELDS.fantasy!;
+  const yields = worldGatherYields(game);
   // A star map has no land to roam (the owner 2026-12-18: an equivalent for what space is missing): every place is
   // worked from orbit or its docks: a world's surface yields samples or its seas' fauna, a station or wreck salvage,
   // the rest (belts, moons, outposts) ore. Taken from the place card, not by walking up to it.

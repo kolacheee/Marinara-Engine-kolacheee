@@ -118,7 +118,7 @@ export interface GameLifeSkillPractice {
   minutes: number;
   /** How hard the work is, as the level it suits (1 to 10). */
   difficulty: number;
-  /** A reserve at a job learns at half the pace. */
+  /** A reserve at a job, who does it all day long, learns at a fifth of the pace. */
   reserve?: boolean;
   /** Everyone working in the same place: a master among them teaches. */
   beside?: readonly string[];
@@ -136,7 +136,7 @@ export function gameLifeSkillPractise(
   const past = before - work.difficulty;
   const taught = gameLifeSkillTeacher(book, name, work.beside ?? [], work.skill)?.pace ?? 1;
   const pace = past >= 3 ? 0 : past === 2 ? 0.5 : 1;
-  const gained = (Math.max(0, work.minutes) / 10) * pace * (work.reserve ? 0.5 : 1) * taught;
+  const gained = (Math.max(0, work.minutes) / 10) * pace * (work.reserve ? 0.2 : 1) * taught;
   if (!gained || !gameLifeSkillKey(name)) return { book, before, level: before };
   const points = Math.min(
     gameLifeSkillPointsAt(GAME_LIFE_SKILL_MAX),

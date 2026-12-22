@@ -143,7 +143,7 @@ assert.ok(
   settled.lines.some((l) => l === "Ada earned 60 copper over 3 days."),
   settled.lines.join(" | "),
 );
-// Making something teaches its craft, at a reserve's half pace.
+// Making something teaches its craft, at a pace of its own for a reserve.
 const smith = settleCompany(
   {
     ...meta,
@@ -163,9 +163,31 @@ const smith = settleCompany(
   2 * 1440 + 60,
   { ...jobs, skills: {} },
 );
-assert.deepEqual(smith.skills, { ada: { smithing: 24 } });
+assert.deepEqual(smith.skills, { ada: { smithing: 9.6 } });
 // Without the jobs context (an old caller), jobs don't run.
 assert.equal(settleCompany(meta, 4 * 1440 + 60).company.stashes.town!.money, 0);
+// The shop keeps what the smith posted beside it works with.
+{
+  const both = fresh([{ id: "ingots", name: "Iron ingot", quantity: 40 }]);
+  both.members["npc:bea"] = {
+    since: 0,
+    wagePerDay: 0,
+    morale: 50,
+    job: { kind: "craft", station: "forge", recipe: "knife" },
+  };
+  const bea: GameReserve = { ...ada, id: "npc:bea", name: "Bea" };
+  const sells = {
+    company: both,
+    reserve: ada,
+    job: { kind: "sell" as const },
+    inventory: [],
+    world: jobs,
+    day: 3,
+    market: {},
+  };
+  assert.equal(companyJobDay({ ...sells, reserves: [ada, bea] }).day.stopped, "nothing-to-sell");
+  assert.ok(companyJobDay(sells).day.earned > 0);
+}
 // A better forge gets more done in the day.
 const forged = (fine?: ["forge"]) => {
   const c = fresh([{ id: "ingots", name: "Iron ingot", quantity: 40 }]);

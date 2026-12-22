@@ -249,7 +249,7 @@ function companyJobWorld(
     if (places[placeId]) continue;
     const at = world.world.places.find((p) => p.id === placeId);
     if (!at) continue;
-    const near = nodes.filter((n) => Math.hypot(n.at.x - at.at.x, n.at.y - at.at.y) <= 4);
+    const near = nodes.filter((n) => Math.hypot(n.at.x - at.at.x, n.at.y - at.at.y) <= 8); // a day's walk out and back
     const town = at.rank !== undefined;
     places[at.id] = {
       ...(town ? { townId: at.id, rank: at.rank } : {}),

@@ -612,6 +612,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         const tally = (worked[r.id] ??= { name: r.name, job, days: 0, made: {}, earned: 0 });
         for (let d = Math.floor(member.since / 1440) - days; d < Math.floor(member.since / 1440); d++) {
           const one = companyJobDay({
+            reserves,
             company,
             reserve: r,
             job,

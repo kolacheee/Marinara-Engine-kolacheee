@@ -1,7 +1,7 @@
 // Phase 9 step C: what a reserve posted at a company place does with a working day. Resolved from data when the clock
 // passes (settleCompany), never on a timer: gathering near the place into its stash, making a known recipe at a
 // station the company owns there, selling the stash's goods from its shop, or a paid shift in the settlement.
-// Reserves earn no XP, but like everybody they learn life skills from the work they do, at half the pace (the owner,
+// Reserves earn no XP, but like everybody they learn life skills from the work they do, at a slower pace (the owner,
 // 2026-12-22: no XP for people who are never in fights, unless there is a life skill system).
 import type { GameInventoryQuality, GameInventoryStack } from "../utils/game-inventory-stacks.js";
 import type { GameCompany, CompanyJob, CompanyStash } from "./game-company.js";
@@ -68,6 +68,9 @@ export interface CompanyJobWorld {
   /** An amount of money in the setting's words. */
   say?: (amount: number) => string;
 }
+
+/** Good spots a worker gets to in a day near their post: a spot grows back in days, so a day's walk finds only so many. */
+const COMPANY_GATHER_SPOTS = 16;
 
 /** The tool a gathering job needs, in the words most kits use; the member or the stash must hold one. */
 export const COMPANY_GATHER_TOOLS: Readonly<Record<WorldGatherKind, RegExp>> = Object.freeze({
@@ -177,13 +180,29 @@ function companyGatherKind(
   return can.sort((a, b) => level(b) - level(a))[0];
 }
 
-function companyCraftRecipe(job: Extract<CompanyJob, { kind: "craft" }>, place: CompanyJobPlace, stash: CompanyStash) {
-  const fits = place.recipes.filter(
+const companyRecipesFor = (job: Extract<CompanyJob, { kind: "craft" }>, place: CompanyJobPlace) =>
+  place.recipes.filter(
     (r) =>
       companyRecipeStation(r) === job.station &&
       (!job.recipe || r.id === job.recipe || same(r.output.item, job.recipe)),
   );
-  return fits.find((r) => r.inputs.every((i) => countIn(stash.items, i.item) >= i.count));
+
+function companyCraftRecipe(job: Extract<CompanyJob, { kind: "craft" }>, place: CompanyJobPlace, stash: CompanyStash) {
+  return companyRecipesFor(job, place).find((r) => r.inputs.every((i) => countIn(stash.items, i.item) >= i.count));
+}
+
+/** The goods the crafters posted at a place need for what they are making. */
+function companyCraftInputs(
+  company: GameCompany,
+  reserves: readonly GameReserve[],
+  placeId: string,
+  place: CompanyJobPlace,
+): string[] {
+  return reserves.flatMap((r) => {
+    const job = company.members[r.id]?.job;
+    if (r.post.kind !== "place" || r.post.placeId !== placeId || job?.kind !== "craft") return [];
+    return companyRecipesFor(job, place).flatMap((recipe) => recipe.inputs.map((input) => input.item));
+  });
 }
 
 export interface CompanyJobDay {
@@ -205,6 +224,8 @@ export function companyJobDay(args: {
   world: CompanyJobWorld;
   day: number;
   market: WorldMarket;
+  /** Everyone in reserve: what one makes, another doesn't sell. */
+  reserves?: readonly GameReserve[];
 }): { day: CompanyJobDay; market: WorldMarket } {
   const { company, reserve, job, world, day } = args;
   let market = args.market;
@@ -226,7 +247,13 @@ export function companyJobDay(args: {
   if (job.kind === "gather") {
     const g = companyGatherKind(reserve, place, stash, args.inventory, world.skills)!;
     const perks = gameLifeSkillPerks(gameLifeSkillLevel(skills[GAME_GATHER_SKILL[g.kind]]));
-    const takes = Math.max(1, Math.floor(minutesToday / (WORLD_GATHER_MINUTES[g.kind] * perks.time)));
+    const takes = Math.max(
+      1,
+      Math.min(
+        Math.floor(minutesToday / (WORLD_GATHER_MINUTES[g.kind] * perks.time)),
+        Math.round((COMPANY_GATHER_SPOTS * minutesToday) / COMPANY_JOB_MINUTES / perks.time),
+      ),
+    );
     out.practice = { skill: GAME_GATHER_SKILL[g.kind], minutes: COMPANY_JOB_MINUTES, difficulty: g.difficulty };
     for (let n = 0; n < takes; n++) {
       const rare = roll(n, 7) > 0.9 - perks.rare;
@@ -278,12 +305,14 @@ export function companyJobDay(args: {
     }
   } else if (job.kind === "sell") {
     // a stall or shop serves the passers-by of a day: more of them in a bigger place
-    let pieces = 3 + 2 * (place.rank ?? 0);
+    let pieces = 5 + 3 * (place.rank ?? 0);
     const trade = gameLifeSkillLevel(skills.trading);
+    // what a crafter posted here works with is not for sale
+    const kept = [...world.supplies, ...companyCraftInputs(company, args.reserves ?? [], placeId, place)];
     for (const stack of [...stash.items].sort((a, b) => (place.worth[b.name] ?? 0) - (place.worth[a.name] ?? 0))) {
       const worth = place.worth[stack.name];
       if (!pieces || worth === undefined || stack.holder) continue;
-      const count = Math.min(pieces, stack.quantity, sellable(stash, stack.name, world.supplies));
+      const count = Math.min(pieces, stack.quantity, sellable(stash, stack.name, kept));
       if (count <= 0) continue;
       const stock = worldMarketStock(market, place.townId!, stack.name, day, place.rank ?? 0);
       const pays = worldMarketPays({

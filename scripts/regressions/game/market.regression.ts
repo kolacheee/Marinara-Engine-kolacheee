@@ -53,6 +53,9 @@ for (const id of ["high_fantasy", "space_opera"]) {
   };
   const game: GameWorld = { kit, ...stored, world: compileGameWorld({ kit, ...stored }) };
   const worth = worldGoodsWorth(game);
+  // everything the setting's workshops make has a price, even where the land gives none of what goes into it
+  for (const recipe of worldRecipes(game))
+    assert.ok(worth.has(recipe.output.item), `${kit.id}: ${recipe.id} has no price`);
   assert.ok(worth.size >= 4, `${id}: ${worth.size} goods have a price`);
   // making a thing is worth the trouble: it sells for more than what went into it
   for (const recipe of worldRecipes(game)) {

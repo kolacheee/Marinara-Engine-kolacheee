@@ -32,14 +32,14 @@ assert.deepEqual(
   [1, 1, 2, 2, 3, 10, 10],
 );
 
-// Four hours of mining reach the second level; a reserve needs twice that. The name's spelling doesn't matter.
+// Four hours of mining reach the second level; a reserve learns at a fifth of the pace. The name's spelling doesn't matter.
 const mine = { skill: "mining" as const, minutes: 60, difficulty: 1 };
 const work = (hours: number, reserve = false) => {
   let book: GameLifeSkillBook = {};
   for (let i = 0; i < hours; i++) book = gameLifeSkillPractise(book, i % 2 ? "ANA" : " Ana", { ...mine, reserve }).book;
   return gameLifeSkillLevel(gameLifeSkillsOf(book, "Ana").mining);
 };
-assert.deepEqual([work(3), work(4), work(4, true), work(8, true)], [1, 2, 1, 2]);
+assert.deepEqual([work(3), work(4), work(4, true), work(16, true), work(20, true)], [1, 2, 1, 1, 2]);
 
 // The simplest work never makes a master; harder work goes on teaching.
 const long = (difficulty: number) => {
