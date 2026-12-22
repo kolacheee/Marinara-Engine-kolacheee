@@ -11,6 +11,8 @@ import { Frame, box, cyl } from './kit.js';
 import { panel } from './modern.js';
 import * as STY from './styles.js';
 import { squat, stackTower, factory } from './cyber.js';
+import { crash } from './refined.js';
+import { collapsed, foundation } from './refined-new.js';
 
 const CON = ['concrete', 'concrete_dark'];
 const HOLO = ['cyber_holo_ad_face', 'cyber_holo_ad_bottle', 'cyber_holo_ad_shoe'];
@@ -57,21 +59,6 @@ export function skeleton(K, f, r, w, d, floors, o = {}) {
     for (let s = 0; s < hb; s++) if (r() < .85) box(K, f, '#121216', bw > .1 ? bw * .7 : bw + .012, .1, bd > .1 ? bd * .7 : bd + .012, x, s * fh + .1, z); }
   for (let i = 0; i < 7 + w * 4; i++) lump(K, f, r() < .6 ? key : 'rubble', .07 + r() * .1, (r() - .5) * (w + .8), (r() < .5 ? -1 : 1) * (d / 2 + r() * .35), r);
   if (r() < .6) { const sx = r() < .5 ? -1 : 1; tbox(K, f, key, w * .6, .045, .5, sx * (w / 2 + .12), 0, 0, Math.PI / 2, 0, sx * -.9); }
-}
-// a house fallen in: wall stubs, a roof slab slumped across them, rubble
-function collapsed(K, f, r) {
-  const w = .55 + r() * .4, d = .45 + r() * .3, wk = r() < .6 ? 'concrete' : 'brick_a';
-  for (const [x, z, L, rot] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]]) if (r() < .8) box(K, f, wk, rot ? .05 : L * (.5 + r() * .5), .08 + r() * .2, rot ? L * (.5 + r() * .5) : .05, x, 0, z);
-  tbox(K, f, r() < .5 ? 'corr_rust' : r() < .5 ? 'roof_brown' : 'concrete_dark', w * .95, .03, d * .9, 0, .02, 0, 0, (r() < .5 ? -1 : 1) * (.22 + r() * .2), (r() - .5) * .2);
-  for (let i = 0; i < 4; i++) lump(K, f, r() < .5 ? wk : 'rubble', .05 + r() * .07, (r() - .5) * (w + .4), (r() - .5) * (d + .4), r);
-}
-// a razed lot: the footing of a house in the dirt, maybe a chimney stub or a step
-function foundation(K, f, r) {
-  const w = .6 + r() * .6, d = .5 + r() * .4;
-  box(K, f, 'concrete', w, .03, d, 0, 0, 0);
-  for (const [x, z, a, b] of [[0, -d / 2, w, .06], [0, d / 2, w, .06], [-w / 2, 0, .06, d], [w / 2, 0, .06, d]]) if (r() < .85) box(K, f, 'concrete_dark', a, .06 + r() * .08, b, x, 0, z);
-  if (r() < .5) box(K, f, r() < .5 ? 'brick_a' : 'concrete', .1, .18 + r() * .2, .1, (r() - .5) * w * .7, 0, (r() - .5) * d * .7);
-  if (r() < .6) lump(K, f, 'rubble', .08 + r() * .06, (r() - .5) * w * .5, (r() - .5) * d * .5, r);
 }
 // a heap of broken concrete and brick, slabs and rebar sticking out
 function mound(K, f, r, s = 1) {
@@ -178,13 +165,6 @@ function coolingTowers(K, f, r) {
     box(K, f, RED, .04, .04, .04, ox + .46 * s, 1.6 * s - .03, oz); }
   box(K, f, 'concrete_dark', 1.1, .3, .5, 0, 0, -.9); for (let i = 0; i < 3; i++) cyl(K, f, 'iron', .03, .03, .5, -.3 + i * .3, .3, -.9, 5);
   box(K, f, '#ffb050!c', .2, .03, .01, 0, .18, -.645); for (const [ox, oz] of [[-.75, 0], [.75, .2]]) box(K, f, '#ffb050!c', .06, .05, .06, ox + .5, 0, oz);
-}
-function crash(K, f, r) {
-  const hull = r() < .5 ? 'corr_grey' : 'corr_blue';
-  tbox(K, f, hull, .9, .22, .32, 0, .02, 0, 0, 0, .28); tbox(K, f, '#121216', .3, .08, .33, .3, .2, 0, 0, 0, .28);
-  tbox(K, f, hull, .5, .03, .3, -.05, .12, .3, .4, .5, 0); tbox(K, f, hull, .3, .03, .25, -.9, 0, -.5, 1.2, .2, .1);
-  for (let i = 0; i < 12; i++) { const t = r(); lump(K, f, r() < .5 ? 'rubble' : hull, .04 + r() * .05, -.5 - t * 2, (r() - .5) * .5 * (1 + t), r); }
-  box(K, f, '#ff8a30!c', .08, .06, .08, .45, 0, 0);
 }
 function husk(K, f, r) {
   const w = 1.4 + r() * .6; skeleton(K, f, r, w, w * (.8 + r() * .3), 9 + Math.floor(r() * 6), { key: 'concrete_dark', skin: .18 + r() * .22, win: 'cyber_facade_stack' });

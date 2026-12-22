@@ -6,21 +6,16 @@
 import * as THREE from 'three';
 import { Frame, box, gable, hip, cyl, spire } from './kit.js';
 import { clump, trunk } from './trees.js';
+import { car, stadium, windTurbine as turbineModel, cargoShip as shipModel } from './refined.js';
+export { car };
 
 const SIDING = ['modern_siding_white', 'modern_siding_white', 'modern_siding_blue', 'modern_siding_yellow'];
 const SHINGLE = ['modern_shingles_grey', 'modern_shingles_brown'];
-const CARS = ['b8402e', '3a5a8a', 'd8d4c8', '2a2c30', '8a8c88', '5a7048', 'c8a040'];
 const SH = .26;   // storey height
 
 // a box whose every face shows the whole texture once (signs, shopfronts, container sides)
 export function panel(K, F, key, w, h, d, x, y, z, ry = 0) {
   const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y + h / 2, z); K.push(key, F.apply(g));
-}
-export function car(K, F, x, z, ang, seed, y = 0) {
-  const f = F.sub(x, y, z, ang), c = 'modern_car_paint#' + CARS[seed % CARS.length];
-  box(K, f, c, .2, .05, .09, 0, .015, 0); box(K, f, c, .11, .04, .08, -.01, .065, 0);
-  box(K, f, '#28323a', .112, .03, .082, -.01, .07, 0);                  // glass band
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(K, f, '#16161a', .04, .03, .012, sx * .06, 0, sz * .042);
 }
 function streetTree(K, F, x, z, seed, winter, s = 1) {
   const f = F.sub(x, 0, z, 0), t = trunk(.02 * s, .014 * s, .2 * s); K.push('bark', f.apply(t));
@@ -96,16 +91,6 @@ function lot(dist, rank, R) {
 }
 
 // ---- landmarks
-function stadium(K, F, sz, big, rank, winter) {
-  const r = sz * .48, n = 20;
-  // the pitch, then a ring of stands (stepped boxes round an oval), floodlight masts at four corners
-  box(K, F, '#4a7a3a', r * 1.3, .02, r * .9, 0, -.04, 0); box(K, F, '#e8e8e0', .01, .021, r * .8, 0, -.04, 0);
-  for (let i = 0; i < n; i++) { const a = i / n * 6.283, x = Math.cos(a) * r * .95, z = Math.sin(a) * r * .72, ang = Math.atan2(z / .72, x);
-    const f = F.sub(x, 0, z, -a + Math.PI / 2), L = r * .34;
-    box(K, f, 'concrete', L, .12, .16, 0, -.05, 0); box(K, f, 'concrete_dark', L, .1, .12, 0, .07, -.03); box(K, f, i % 2 ? '#8a3a34' : '#3a4e7a', L, .08, .08, 0, .17, -.07);
-    box(K, f, 'modern_facade_concrete', L, .32, .03, 0, -.05, -.13); }
-  for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) { const x = sx * r * 1.02, z = sz2 * r * .82; cyl(K, F, 'iron', .015, .012, .75, x, 0, z, 5); box(K, F, '#e8e4d0!e', .12, .07, .03, x, .72, z, sx * sz2 * .8); }
-}
 function mChurch(K, F, w, d, big, rank, winter) {
   const h = big ? .55 : .4, tw = big ? .3 : .22, th = big ? 1.1 : .8, roof = winter ? 'roof_snow' : 'roof_slate';
   box(K, F, 'modern_brick_red', w - tw, h, d, tw / 2, -.05, 0); gable(K, F, roof, w - tw, d, h - .07, 1.1, .03, 'modern_brick_red');
@@ -128,11 +113,9 @@ function centre(K, F, winter) {   // a square: fountain, benches, four trees
   cyl(K, F, 'limestone', .16, .16, .05, 0, -.05, 0, 12); cyl(K, F, winter ? '#c8d4e0' : '#5a8aa8', .14, .14, .01, 0, 0, 0, 12); cyl(K, F, 'limestone', .03, .02, .14, 0, -.05, 0, 6);
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; streetTree(K, F, Math.cos(a) * .4, Math.sin(a) * .4, i * 31 + 7, winter, 1.1); box(K, F, 'wood', .12, .025, .04, Math.cos(a + .5) * .3, -.02, Math.sin(a + .5) * .3, -a); }
 }
-export function windTurbine(K, x, y, z, ang) {
-  const f = new Frame(x, y - .05, z, ang);
-  cyl(K, f, 'plaster_white', .035, .02, 1.3, 0, 0, 0, 8); box(K, f, 'plaster_white', .06, .06, .14, 0, 1.28, 0);
-  for (let i = 0; i < 3; i++) { const g = new THREE.BoxGeometry(.03, .5, .008); g.translate(0, .26, 0); g.rotateZ(i * 2.094 + ang * 3); g.translate(0, 1.31, .08); K.push('plaster_white', f.apply(g)); }
-}
+export const windTurbine = (K, x, y, z, ang) => turbineModel(K, new Frame(x, y, z, ang), ang * 3);
+// moored and passing ships
+export const cargoShip = (K, x, z, ang, s = 1) => shipModel(K, new Frame(x, -.05, z, -ang), s);
 // harbour: a concrete wharf out over the water (frame +x along it), ship-to-shore gantry cranes on its edge, stacked
 // containers down the middle, a container ship moored alongside
 export function harbour(K, f, L, back, R, rank, i, gh = .2) {
@@ -149,14 +132,6 @@ export function harbour(K, f, L, back, R, rank, i, gh = .2) {
   for (let t = 0; t < L * 2.5; t++) { const cx = (R() - .1) * L, cz = .05 + R() * .16, stack = 1 + Math.floor(R() * 3);
     for (let k = 0; k < stack; k++) panel(K, f, C[(t + k + i) % 3], .3, .075, .075, cx, .12 + k * .075, cz); }
   if (R() < .85) cargoShip(K, ...((() => { const p = f.sub(L * .5, 0, -wz / 2 - .2, 0); const e = p.m.elements; return [e[12], e[14]]; })()), Math.atan2(f.m.elements[2], f.m.elements[0]), Math.min(1, L / 1.7));
-}
-// moored and passing ships: a container ship hull with a bridge at the stern and stacked boxes
-export function cargoShip(K, x, z, ang, s = 1) {
-  const f = new Frame(x, -.05, z, -ang), C = ['modern_container_red', 'modern_container_blue', 'modern_container_green'];
-  box(K, f, '#2e3a48', 1.6 * s, .12, .32 * s, 0, 0, 0); box(K, f, '#8a2e24', 1.6 * s, .04, .32 * s, 0, -.04, 0);
-  const bow = new THREE.ConeGeometry(.16 * s, .3 * s, 4, 1); bow.rotateZ(-Math.PI / 2); bow.rotateX(Math.PI / 4); bow.scale(1, .55, 1); bow.translate(.95 * s, .07, 0); K.push('#2e3a48', f.apply(bow));
-  box(K, f, 'plaster_white', .16 * s, .22, .26 * s, -.66 * s, .12, 0); box(K, f, '#3a4a58', .17 * s, .03, .27 * s, -.66 * s, .28, 0);
-  for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) panel(K, f, C[(i * 2 + k) % 3], .22 * s, .07, .26 * s, (-.4 + i * .25) * s, .12 + k * .07, 0, 0);
 }
 // the container yard behind the quay: in the strip the town keeps clear along the waterfront (no houses there), off its
 // streets and the wharves' approaches, blocks of stacked boxes in rows along the shore, a few trucks and a straddle carrier

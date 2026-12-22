@@ -3,10 +3,12 @@
 // with stacks and tanks; wet asphalt streets with cyan lamps; holographic ads. Textures from Codex (codex/cyber,
 // copied into assets/m as cyber_*.png); '!n' keys glow with their own texture (kit.matFor).
 import * as THREE from 'three';
-import { Frame, box, cyl, spire } from './kit.js';
+import { box, cyl } from './kit.js';
 import { panel } from './modern.js';
 import { rng } from './noise.js';
 import { arcology } from './grand-settings.js';
+import { squat, factory, holoTower, capsuleHotel } from './refined-new.js';
+export { squat, factory };
 const fR = (F) => rng((Math.floor(F.m.elements[12] * 97) * 7919) ^ Math.floor(F.m.elements[14] * 89));
 
 const NEON = ['cyber_neon_pink', 'cyber_neon_cyan', 'cyber_neon_amber', 'cyber_neon_green', 'cyber_neon_violet', 'cyber_neon_red'];
@@ -51,36 +53,7 @@ export function stackTower(K, F, w, d, storeys, R) {
   box(K, F, 'corr_rust', w * .5, .02, d * .6, (R() - .5) * w * .3, h - .05, 0); if (R() < .5) box(K, F, R() < .5 ? 'cloth_teal' : 'cloth_red', w * .4, .015, d * .4, w * .1, h - .02, -d * .1);
   if (R() < .7) sign(K, F, R, 0, .05 + Math.floor(R() * storeys) * SH, d / 2 + .04, 0, .8);
 }
-// squat: container shacks with tarp roofs, a fire barrel, a neon scrap sign
 const CONT = ['modern_container_red', 'modern_container_blue', 'modern_container_green', 'corr_rust', 'corr_grey'];
-export function squat(K, F, w, d, R) {
-  const n = 1 + Math.floor(R() * 3);
-  for (let i = 0; i < n; i++) { const cw = .3 + R() * .1, x = (R() - .5) * (w - cw), z = (R() - .5) * (d - .12), r = R() < .5 ? 0 : Math.PI / 2;
-    panel(K, F, CONT[Math.floor(R() * CONT.length)], cw, .11, .11, x, -.05, z, r);
-    if (R() < .4) panel(K, F, CONT[Math.floor(R() * CONT.length)], cw * .9, .11, .11, x + (R() - .5) * .05, .06, z, r + (R() < .3 ? Math.PI / 2 : 0));
-    if (R() < .5) box(K, F, R() < .5 ? 'cloth_teal' : 'cloth_linen', cw * .9, .01, .2, x, .07, z + .04, r); }
-  if (R() < .4) { cyl(K, F, 'corr_rust', .03, .03, .07, w / 2 - .05, -.05, d / 2 - .05, 6); box(K, F, '#ff8a3a!e', .04, .02, .04, w / 2 - .05, .02, d / 2 - .05); }
-  if (R() < .35) sign(K, F, R, 0, .08, d / 2, 0, .6);
-}
-// factory: a long shed with a sawtooth roof, stacks, tanks and pipes
-export function factory(K, F, w, d, R) {
-  box(K, F, 'concrete_dark', w, .32, d, 0, -.05, 0);
-  const n = Math.max(2, Math.round(w / .3));
-  for (let i = 0; i < n; i++) { const x = -w / 2 + (i + .5) * w / n, g = new THREE.BoxGeometry(w / n, .14, d); const p = g.attributes.position;
-    for (let k = 0; k < p.count; k++) if (p.getY(k) > 0 && p.getX(k) > 0) p.setY(k, -.07); g.computeVertexNormals(); g.translate(x, .34, 0); K.push('corr_grey', F.apply(g)); }
-  for (let i = 0; i < 1 + Math.floor(R() * 2); i++) { const x = (R() - .5) * w * .7; cyl(K, F, 'concrete', .05, .04, .9 + R() * .5, x, .2, -d / 2 + .06, 8); box(K, F, '#ff4a2a!c', .03, .03, .03, x, 1.05, -d / 2 + .06); }
-  if (R() < .7) { const x = w / 2 + .14; cyl(K, F, 'iron', .12, .12, .3, x, -.05, 0, 10); cyl(K, F, 'iron', .02, .02, .5, x - .1, .2, 0, 4); }
-  box(K, F, '#e8c040', w * .9, .015, .015, 0, .15, d / 2 + .005);
-}
-function holoTower(K, F, w, d, big, rank, winter, R) {
-  const h = big ? 1.6 : 1.1; box(K, F, '#2a3038', .3, .12, .3, 0, -.05, 0); cyl(K, F, 'iron', .04, .03, h, 0, .07, 0, 6);
-  for (let i = 0; i < 3; i++) { const g = F.sub(0, 0, 0, i * 2.094); panel(K, g, HOLO[i] + '!n', .36, .54, .008, 0, h * .35 + i * .12, .1); }
-}
-function capsuleHotel(K, F, w, d, winter, R) {
-  box(K, F, '#d8dcd8', w, .5, d, 0, -.05, 0);
-  for (let s = 0; s < 5; s++) for (let i = 0; i < 9; i++) box(K, F, (i + s) % 3 ? '#1a2a3a' : '#7affff!c', .06, .05, .01, -w / 2 + (i + .5) * w / 9, .02 + s * .09, d / 2 + .004);
-  techRoof(K, F, w, d, .45, R); sign(K, F, R, 0, .48, d / 2 + .02, 0, 1.2);
-}
 function centre(K, F) {   // a holo column in the plaza
   box(K, F, '#2a3038', .26, .06, .26, 0, -.05, 0); cyl(K, F, 'iron', .02, .02, .5, 0, 0, 0, 6);
   for (let i = 0; i < 4; i++) { const g = F.sub(0, 0, 0, i * Math.PI / 2); panel(K, g, NEON[i] + '!n', .24, .12, .006, 0, .3, .03); }
@@ -102,8 +75,8 @@ function lamp(K, F) { cyl(K, F, 'iron', .007, .005, .3, 0, -.05, 0, 4); box(K, F
 
 function nHouse(K, F, w, d, storeys, c) {
   const R = c.R;
-  if (c.rank <= 0) return squat(K, F, w, d, R);
-  if (c.rank === 1) return R() < .7 ? stackTower(K, F, w, d, 3 + Math.floor(R() * 5), R) : squat(K, F, w, d, R);
+  if (c.rank <= 0) return squat(K, F, w, d, R, true);
+  if (c.rank === 1) return R() < .7 ? stackTower(K, F, w, d, 3 + Math.floor(R() * 5), R) : squat(K, F, w, d, R, true);
   return R() < .75 ? megablock(K, F, w, d, 4 + Math.floor(R() * (c.rank >= 3 ? 8 : 6)), R) : stackTower(K, F, w, d, 3 + Math.floor(R() * 5), R);
 }
 // urban fill outside the named blocks (urban.js): one 2x2-unit city block at a time

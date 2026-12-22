@@ -8,8 +8,9 @@ import * as THREE from 'three';
 import { Kit, box, cyl, spire, TD } from './kit.js';
 import { mat, tex } from './mats.js';
 import { C, LID } from './worldmap.js';
-import { fbm, vnoise, hash2, rng, strSeed } from './noise.js';
+import { fbm, hash2, rng, strSeed } from './noise.js';
 import { wheel } from './grand-settings.js';
+import { shipCourier, shipFreighter, shipHauler, defence, tradeHub } from './refined-new.js';
 
 const SPACE_LOOKS = new Set(['space', 'nebula', 'asteroids', 'gravity_well']);
 export function isSpace(data) { let n = 0; for (const l of data.look) if (SPACE_LOOKS.has(l)) n++; return n > data.look.length * .6; }
@@ -56,24 +57,6 @@ function dish(K, F, r, x, y, z, rx = 0, rz = 0) {
 const glow = (K, F, hex, w, h, d, x, y, z) => box(K, F, `#${hex}!e`, w, h, d, x, y, z);
 
 // ---- ships (nose toward +x)
-function shipCourier(K, F) {
-  box(K, F, 'space/hull_w', .3, .06, .1, 0, -.03, 0); box(K, F, 'space/hull_w', .14, .045, .06, .2, -.025, 0); box(K, F, 'space/hull_o', .1, .03, .32, -.08, -.015, 0);
-  box(K, F, 'space/hull_b', .1, .05, .05, -.1, 0, .12); box(K, F, 'space/hull_b', .1, .05, .05, -.1, 0, -.12); glow(K, F, '80e8ff', .06, .025, .05, .12, .03, 0);
-  for (const s of [-1, 1]) { glow(K, F, '60d8ff', .02, .04, .04, -.16, .005, s * .12); glow(K, F, '2890c0', .2, .012, .02, -.27, .02, s * .12); }
-}
-function shipFreighter(K, F, n = 3, seed = 0) {
-  const L = .16 * n; box(K, F, 'space/hull_w', .14, .1, .14, L / 2 + .1, -.05, 0); glow(K, F, '80e8ff', .02, .03, .1, L / 2 + .175, .0, 0);
-  box(K, F, 'space/hull_b', L + .1, .04, .04, 0, -.02, 0);
-  const cols = ['corr_blue', 'corr_rust', 'corr_grey#e0b850', 'corr_grey#70b088', 'corr_grey'];
-  for (let i = 0; i < n; i++) for (const s of [-1, 1]) box(K, F, cols[(i * 3 + (s > 0 ? 1 : 0) + seed) % cols.length], .14, .1, .1, -L / 2 + .08 + i * .16, -.05, s * .075);
-  box(K, F, 'space/hull_b', .12, .14, .2, -L / 2 - .08, -.07, 0);
-  for (const s of [-1, 1]) { glow(K, F, 'ffa040', .02, .06, .06, -L / 2 - .15, -.03, s * .055); glow(K, F, 'c05820', .22, .014, .025, -L / 2 - .27, -.007, s * .055); }
-}
-function shipHauler(K, F) {
-  box(K, F, 'space/hull_o', .12, .09, .14, .17, -.045, 0); glow(K, F, 'ffe080', .02, .03, .08, .235, 0, 0); box(K, F, 'space/hull_b', .26, .03, .16, -.02, -.05, 0);
-  box(K, F, 'space/rock_ore!e', .1, .07, .1, .04, -.02, .02); box(K, F, 'space/rock_b', .09, .09, .09, -.07, -.02, -.02, .5); box(K, F, 'space/hull_b', .08, .11, .16, -.19, -.055, 0);
-  glow(K, F, 'ffa040', .02, .05, .1, -.235, -.025, 0); glow(K, F, 'c05820', .18, .014, .03, -.33, -.007, 0);
-}
 const SHIPS = [shipCourier, (K, F) => shipFreighter(K, F, 3, 1), shipHauler, (K, F) => shipFreighter(K, F, 4, 3)];
 
 // ---- stations
@@ -87,23 +70,11 @@ function research(K, F) {
   box(K, F, 'space/hull_b', 1.1, .04, .04, 0, -.3, 0); dish(K, F, .2, -.55, -.26, 0, .3, .5); dish(K, F, .16, .55, -.26, 0, .4, -.6);
   cyl(K, F, 'space/hull_a', .05, .05, .2, 0, .18, 0, 6); dish(K, F, .3, 0, .38, 0, .55, -.2); glow(K, F, '80e8ff', .04, .04, .04, 0, -.42, 0);
 }
-function tradeHub(K, F, R) {
-  cyl(K, F, 'space/win_a!e', .15, .15, .3, 0, -.15, 0, 8); cyl(K, F, 'space/hull_o', .19, .19, .05, 0, .15, 0, 8); box(K, F, 'space/hull_b', 1.3, .07, .07, 0, -.035, 0);
-  const cols = ['corr_blue', 'corr_rust', 'corr_grey#e0b850', 'corr_grey#70b088', 'corr_grey', 'corr_rust'];
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) for (const sz of [-1, 1]) for (let j = 0; j < 2; j++) { if (R() < .18) continue; box(K, F, cols[Math.floor(R() * cols.length)], .13, .1, .12, sx * (.28 + i * .15), -.1 + j * .105, sz * .1); }
-  for (const sx of [-1, 1]) { box(K, F, 'space/hull_a', .06, .2, .06, sx * .68, -.1, 0); glow(K, F, 'ffd070', .04, .04, .04, sx * .68, .1, 0); }
-  box(K, F, '#c8d4dc', .02, .3, .02, 0, .2, 0); glow(K, F, 'ff5040', .04, .04, .04, 0, .5, 0);
-}
 function agri(K, F) {
   cyl(K, F, 'space/hull_w', .07, .07, 1.0, 0, -.5, 0, 8);
   for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, x = Math.cos(a) * .27, z = Math.sin(a) * .27; cyl(K, F, 'space/dome!e', .17, .17, .5, x, -.25, z, 8); cyl(K, F, 'space/hull_a', .18, .18, .05, x, .25, z, 8); cyl(K, F, 'space/hull_a', .18, .18, .05, x, -.3, z, 8); }
   cyl(K, F, 'space/hull_b', .12, .12, .1, 0, .5, 0, 8); cyl(K, F, 'space/hull_b', .1, .1, .08, 0, -.58, 0, 8);
   for (const sx of [-1, 1]) box(K, F, 'space/solar', .5, .015, .24, sx * .34, .44, 0);
-}
-function defence(K, F) {
-  cyl(K, F, 'space/hull_b', .32, .32, .14, 0, -.07, 0, 6); cyl(K, F, 'space/hull_o', .2, .2, .05, 0, .07, 0, 6); cyl(K, F, 'space/hull_a', .1, .08, .12, 0, .12, 0, 8); box(K, F, 'space/hull_b', .3, .04, .04, .15, .16, 0);
-  for (let i = 0; i < 3; i++) { const a = i * 2.094; box(K, F, 'space/hull_b', .34, .05, .07, Math.cos(a) * .4, -.025, Math.sin(a) * .4, -a); box(K, F, 'space/hull_a', .08, .16, .08, Math.cos(a) * .58, -.08, Math.sin(a) * .58, -a); glow(K, F, 'ff4030', .04, .04, .04, Math.cos(a) * .58, .08, Math.sin(a) * .58); }
-  box(K, F, '#c8d4dc', .02, .3, .02, 0, -.37, 0);
 }
 function port(K, F) {   // a landing deck: pads with parked couriers, a control tower, running lights
   cyl(K, F, 'space/hull_b', .56, .56, .08, 0, -.04, 0, 6); cyl(K, F, 'space/hull_a', .47, .47, .03, 0, .04, 0, 6); cyl(K, F, 'space/hull_b', .22, .14, .16, 0, -.2, 0, 6); glow(K, F, '60d8ff', .1, .03, .1, 0, -.23, 0);
