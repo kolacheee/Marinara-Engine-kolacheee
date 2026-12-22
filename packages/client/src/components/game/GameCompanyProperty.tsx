@@ -10,6 +10,8 @@ import {
   type CompanyOrder,
   type GameReserve,
   worldHomeSaid,
+  companyCartsHere,
+  COMPANY_CART_CAPACITY,
 } from "@marinara-engine/shared";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
@@ -83,6 +85,34 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                     </button>
                   </div>
                 ))}
+              <div className="ov-gpane__detail break-words">
+                <p>
+                  {t("game.company.carts", {
+                    count: companyCartsHere(data.company, data.placeId).length,
+                    capacity: COMPANY_CART_CAPACITY,
+                  })}
+                </p>
+                {data.cart ? (
+                  <button type="button" className="ov-gpane__link mr-2" onClick={() => send({ action: "cart" })}>
+                    {t("game.company.buyCart", { price: worldHomeSaid(data.cart, data.company.currency) })}
+                  </button>
+                ) : null}
+                <p>
+                  {data.company.permits?.[data.placeId]
+                    ? t("game.company.permitUntil", { day: data.company.permits[data.placeId]!.until })
+                    : t("game.company.noPermit")}
+                </p>
+                {(data.permits ?? []).map((p) => (
+                  <button
+                    type="button"
+                    key={p.length}
+                    className="ov-gpane__link mr-2"
+                    onClick={() => send({ action: "permit", length: p.length })}
+                  >
+                    {t(`game.company.permit.${p.length}`, { price: worldHomeSaid(p.price, data.company.currency) })}
+                  </button>
+                ))}
+              </div>
               {companyBuildingsHere(data.company, data.placeId).map((b) => (
                 <div key={companyBuildingId(b)} className="ov-gpane__detail break-words">
                   <p>

@@ -155,6 +155,19 @@ try {
   const worked = (await meta()).gameCompany as GameCompany;
   assert.ok(worked.stashes[town.id]!.money > moneyBefore, "a day's shift paid into the stash");
   assert.match(JSON.stringify((await meta()).gameJournal), /Ada earned/);
+  // Step D: a cart and a week's permit, paid from the purse; the permit runs on from one still good.
+  result = await act({ action: "cart" });
+  assert.equal(result.statusCode, 200, result.body);
+  result = await act({ action: "permit", length: "week" });
+  assert.equal(result.statusCode, 200, result.body);
+  const today = (await view()) as unknown as { day: number; company: GameCompany };
+  assert.equal(today.company.carts?.length, 1);
+  assert.equal(today.company.permits?.[town.id]?.until, today.day + 6);
+  result = await act({ action: "permit", length: "day" });
+  assert.equal(
+    ((await view()) as unknown as { company: GameCompany }).company.permits?.[town.id]?.until,
+    today.day + 7,
+  );
   const journal = JSON.stringify((await meta()).gameJournal);
   await view();
   assert.equal(JSON.stringify((await meta()).gameJournal), journal, "polling does not repeat upkeep");

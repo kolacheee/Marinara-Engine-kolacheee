@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   companyJobDay,
   companyJobBlocked,
+  companyCapacity,
+  companyJobReason,
+  companyPermitAsk,
   settleCompany,
   type CompanyBuilding,
   type CompanyJobWorld,
@@ -171,4 +174,49 @@ const carriedMeta = {
 const broke = settleCompany(carriedMeta, 2 * 1440 + 60, jobs);
 assert.ok(!broke.inventory.some((s) => s.id === "pick"));
 assert.ok(broke.lines.includes("Ada's Miner's pick wore out and broke."), broke.lines.join(" | "));
-console.info("company jobs: gather, craft, sell, work, settle, tool wear");
+// A cart in the square: no building, room for twelve stacks, and selling needs a permit that runs out.
+const cartCompany: GameCompany = {
+  buildings: [],
+  stashes: { town: { items: [{ id: "k", name: "Iron knife", quantity: 3 }], money: 0, orders: [] } },
+  members: {},
+  supplies: [],
+  currency: [],
+  carts: [{ id: "cart-1", words: "Cart 1", placeId: "town" }],
+};
+assert.equal(companyCapacity(cartCompany, "town"), 12);
+assert.equal(companyJobReason(cartCompany, "town", { kind: "sell" }), "needs-permit");
+assert.equal(day(cartCompany, { kind: "sell" }).day.stopped, "needs-permit");
+cartCompany.permits = { town: { until: 3, name: "Harrow" } };
+assert.equal(companyJobReason(cartCompany, "town", { kind: "sell" }), undefined);
+assert.ok(day(cartCompany, { kind: "sell" }).day.earned > 0, "sells from the cart on a day the permit covers");
+cartCompany.stashes.town!.items = [{ id: "k2", name: "Iron knife", quantity: 3 }];
+const late = companyJobDay({
+  company: cartCompany,
+  reserve: ada,
+  job: { kind: "sell" },
+  inventory: [],
+  world: jobs,
+  day: 4,
+  market: {},
+});
+assert.equal(late.day.stopped, "needs-permit", "not after it runs out");
+// settleCompany warns on the last day and says when it has run out.
+const permitMeta = {
+  gameCompany: { ...cartCompany, permits: { town: { until: 2, name: "Harrow" } } },
+  gameReserves: [],
+};
+const warned = settleCompany(permitMeta, 2 * 1440 + 60);
+assert.ok(
+  warned.lines.includes("The trading permit in Harrow runs out at the end of today."),
+  warned.lines.join(" | "),
+);
+const gone = settleCompany({ ...permitMeta, gameCompany: warned.company }, 3 * 1440 + 60);
+assert.ok(
+  gone.lines.some((l) => l.startsWith("The trading permit in Harrow has run out")),
+  gone.lines.join(" | "),
+);
+assert.equal(gone.company.permits?.town, undefined);
+// Permits cost more in a bigger place and less by the day when longer.
+assert.ok(companyPermitAsk(4, 10, "day") > companyPermitAsk(0, 10, "day"));
+assert.ok(companyPermitAsk(2, 10, "season") / 84 < companyPermitAsk(2, 10, "day"));
+console.info("company jobs: gather, craft, sell, work, settle, tool wear, carts and permits");

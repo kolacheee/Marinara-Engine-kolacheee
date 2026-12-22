@@ -24,6 +24,9 @@ import {
   readToldLedger,
   worldPresent,
   worldSupplies,
+  companyCartAsk,
+  companyPermitAsk,
+  COMPANY_PERMIT_DAYS,
   worldGatherNodes,
   worldGoodsWorth,
   worldTownTaste,
@@ -83,6 +86,8 @@ export const companyActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("orders"), placeId: z.string(), orders: companyOrdersSchema }).strict(),
   z.object({ action: z.literal("job"), memberId: z.string(), job: companyJobSchema }).strict(),
   z.object({ action: z.literal("post"), memberId: z.string(), placeId: z.string() }).strict(),
+  z.object({ action: z.literal("cart") }).strict(),
+  z.object({ action: z.literal("permit"), length: z.enum(["day", "week", "season"]) }).strict(),
 ]);
 export type CompanyAction = z.infer<typeof companyActionSchema>;
 export const companyNow = (meta: Record<string, unknown>) => {
@@ -304,6 +309,15 @@ export function createGameCompany(db: DB) {
           ? COMPANY_BUILDINGS.map((kind) => ({ kind, ...companyPropertyAsk(kind, town.rank ?? 0, money.everyday) }))
           : [],
       stations: place.world && money ? companyStations(place.world, money.everyday) : [],
+      cart: town && money ? companyCartAsk(money.everyday) : null,
+      permits:
+        town && money
+          ? (["day", "week", "season"] as const).map((length) => ({
+              length,
+              price: companyPermitAsk(town.rank ?? 0, money.everyday, length),
+            }))
+          : [],
+      day: Math.floor(companyNow(meta) / 1440),
       recipes: place.world
         ? worldRecipes(place.world).map((r) => ({ id: r.id, name: r.output.item, station: companyRecipeStation(r) }))
         : [],
@@ -427,6 +441,28 @@ export function createGameCompany(db: DB) {
                 ];
               }
               line = `${action.deposit ? "Deposited" : "Withdrew"} ${action.amount} at ${place.name}.`;
+            } else if (action.action === "cart") {
+              const price = companyCartAsk(money.everyday);
+              pay(price);
+              const n = (company.carts ?? []).length + 1;
+              company.carts = [
+                ...(company.carts ?? []),
+                { id: `cart-${Math.floor(now / 1440)}-${n}`, words: `Cart ${n}`, placeId: place.id },
+              ];
+              companyStash(company, place.id);
+              line = `Bought a cart in ${place.name} for ${worldHomeSaid(price, money.family)}.`;
+            } else if (action.action === "permit") {
+              const town = place.world.world.places.find((p) => p.id === place.id)!;
+              const price = companyPermitAsk(town.rank ?? 0, money.everyday, action.length);
+              pay(price);
+              const today = Math.floor(now / 1440);
+              const held = company.permits?.[place.id]?.until ?? today - 1;
+              // a new permit runs on from the end of one still good, so buying early loses nothing
+              company.permits = {
+                ...(company.permits ?? {}),
+                [place.id]: { until: Math.max(held, today - 1) + COMPANY_PERMIT_DAYS[action.length], name: place.name },
+              };
+              line = `Bought a trading permit in ${place.name} for ${worldHomeSaid(price, money.family)}, good through day ${company.permits[place.id]!.until}.`;
             } else if (action.action === "orders") {
               if (!companyCapacity(company, place.id)) throw refused("needs-building");
               companyStash(company, place.id).orders = action.orders;
@@ -459,7 +495,7 @@ export function createGameCompany(db: DB) {
                   throw refused("recipe");
                 member.job = action.job;
                 member.jobMinutes = 0;
-                line = `${reserve.name}: ${action.job.kind} order saved; work has not started.`;
+                line = `${reserve.name} will ${action.job.kind} at ${place.name} from now on.`;
               }
             }
             return {
