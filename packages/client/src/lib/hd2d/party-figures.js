@@ -18,7 +18,10 @@ function fit(image) {
   const px = g.getImageData(0, 0, w, h).data; let top = h, bottom = 0;
   for (let i = 3; i < px.length; i += 4) if (px[i] > 127) { const y = Math.floor(i / 4 / w); top = Math.min(top, y); bottom = Math.max(bottom, y + 1); }
   if (bottom <= top) return { size: 1, feet: 0 };
-  return { size: Math.min(1.28, 1.08 * h / (bottom - top)), feet: 1 - bottom / h };
+  // (a built-in body fills about 70 of its 96 rows, a pointed hat 12 more: only a sheet drawn to the cell's edge is
+  // measured whole)
+  const tall = (bottom - top) / h;
+  return { size: tall > .9 ? 1.08 / tall : 1.28, feet: 1 - bottom / h };
 }
 function wear(C, texture, sheet) {
   C.sheet = sheet; C.fit = sheet ? fit(texture.image) : { size: 1, feet: 0 };
