@@ -1,14 +1,14 @@
 // Full production storage/export/import routes, in the regression runner's disposable DATA_DIR.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import Fastify from "../../packages/server/node_modules/fastify/fastify.js";
-import { characterDataSchema } from "../../packages/shared/src/schemas/character.schema.js";
-import { closeDB, getDB } from "../../packages/server/src/db/connection.js";
-import { charactersRoutes } from "../../packages/server/src/routes/characters.routes.js";
-import { importMarinara } from "../../packages/server/src/services/import/marinara.importer.js";
-import { importSTCharacter } from "../../packages/server/src/services/import/st-character.importer.js";
-import { createCharactersStorage } from "../../packages/server/src/services/storage/characters.storage.js";
-import { parsePngCharacterCard } from "../../packages/client/src/lib/png-parser.js";
+import Fastify from "../../../packages/server/node_modules/fastify/fastify.js";
+import { characterDataSchema } from "../../../packages/shared/src/schemas/character.schema.js";
+import { closeDB, getDB } from "../../../packages/server/src/db/connection.js";
+import { charactersRoutes } from "../../../packages/server/src/routes/characters.routes.js";
+import { importMarinara } from "../../../packages/server/src/services/import/marinara.importer.js";
+import { importSTCharacter } from "../../../packages/server/src/services/import/st-character.importer.js";
+import { createCharactersStorage } from "../../../packages/server/src/services/storage/characters.storage.js";
+import { parsePngCharacterCard } from "../../../packages/client/src/lib/png-parser.js";
 
 assert.ok(process.env.DATA_DIR, "run through scripts/run-regressions.mjs for disposable storage");
 const db = await getDB();
@@ -16,7 +16,7 @@ const app = Fastify();
 app.decorate("db", db);
 await app.register(charactersRoutes, { prefix: "/api/characters" });
 const storage = createCharactersStorage(db);
-const png = `data:image/png;base64,${readFileSync(new URL("../../packages/client/public/party-sprites/mage.png", import.meta.url)).toString("base64")}`;
+const png = `data:image/png;base64,${readFileSync(new URL("../../../packages/client/public/party-sprites/mage.png", import.meta.url)).toString("base64")}`;
 const sprite = { version: 1, png };
 try {
   const original = await storage.create(

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { parsePartySprite, type PartySprite } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
+import { prefersReducedMotion } from "../../lib/reduced-motion";
 import { createPartySprite, decodePartySprite, uploadPartySprite } from "../../lib/party-sprite-image";
 import { PartySpriteCreator, type PersonChoice } from "./PartySpriteCreator";
 
@@ -26,7 +27,7 @@ export function PartySpriteSection({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
-  const [paused, setPaused] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  const [paused, setPaused] = useState(() => prefersReducedMotion());
   const request = useRef(0);
   useEffect(
     () => () => {

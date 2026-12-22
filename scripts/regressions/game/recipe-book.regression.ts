@@ -1,22 +1,19 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { WORLD_RECIPE_BOOK } from "../../../packages/shared/src/features/world/recipe-book.js";
 import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.js";
 import { worldSupplies } from "../../../packages/shared/src/features/world/supplies.js";
-import { worldMeals } from "../../../packages/shared/src/features/world/gather.js";
+import { worldGatherYields, worldMeals } from "../../../packages/shared/src/features/world/gather.js";
+import { worldKitArtFamily } from "../../../packages/shared/src/features/world/art-family.js";
 import type { GameWorld } from "../../../packages/shared/src/features/world/game-world.js";
 import { GAME_LIFE_SKILLS } from "../../../packages/shared/src/features/game-life-skills.ts";
 import type { CombatItemEffect } from "../../../packages/shared/src/types/combat-encounter.js";
 
-const base = new URL("../../../packages/shared/src/features/world/", import.meta.url);
-// These private tables contain only object/array/string literals. Fail if their format changes.
-const source = readFileSync(new URL("gather.ts", base), "utf8");
-function table(name: string): Record<string, Record<string, string | string[]>> {
-  const body = source.match(new RegExp(`const ${name}[^=]*= (\\{[\\s\\S]*?\\n\\});`))?.[1];
-  assert(body, `Missing ${name}`);
-  return JSON.parse(body.replace(/(\w+):/g, '\"$1\":').replace(/,\s*([}\]])/g, "$1"));
-}
-const yields = table("YIELDS");
+// What each kind of setting's land yields, read through the gather module (a kit of that family stands in for a game).
+const yieldsOf = (family: string) => {
+  const kit = WORLD_STARTER_KITS.find((each) => worldKitArtFamily(each) === family);
+  assert(kit, `no starter kit for ${family}`);
+  return worldGatherYields({ kit } as Pick<GameWorld, "kit"> as GameWorld);
+};
 const stations = ["camp", "town", "forge", "workbench", "still", "loom", "stove", "enchanting"];
 const types: CombatItemEffect["type"][] = ["heal", "damage", "buff", "debuff", "status", "utility"];
 const targets: CombatItemEffect["target"][] = ["self", "ally", "enemy", "any"];
@@ -44,8 +41,8 @@ const familyIds = new Map<string, Set<string>>();
 for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "scifi"]) {
   const recipes = WORLD_RECIPE_BOOK[family]!;
   assert(recipes.length >= 35 && recipes.length <= 45);
-  const available = new Set(Object.values(yields[family]!).flat());
-  const rare = new Set(Object.values(yields[family]!).map((pair) => pair[1]));
+  const available = new Set(yieldsOf(family).flatMap((each) => [each.item, each.rare]));
+  const rare = new Set(yieldsOf(family).map((each) => each.rare));
   const made = new Set<string>(),
     ids = new Set<string>(),
     skills = new Set<string>(),

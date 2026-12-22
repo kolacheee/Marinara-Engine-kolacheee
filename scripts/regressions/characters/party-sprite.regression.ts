@@ -6,22 +6,22 @@ import {
   partySpriteDimensions,
   PARTY_SPRITE_MAX_BYTES,
   validatePartySpritePixels,
-} from "../../packages/shared/src/utils/party-sprite.js";
-import { characterDataSchema } from "../../packages/shared/src/schemas/character.schema.js";
+} from "../../../packages/shared/src/utils/party-sprite.js";
+import { characterDataSchema } from "../../../packages/shared/src/schemas/character.schema.js";
 import {
   cardFromPersona,
   independentCardFields,
   personaFromCard,
-} from "../../packages/shared/src/utils/authored-card.js";
-import { personaCreateInputSchema } from "../../packages/shared/src/schemas/persona.schema.js";
+} from "../../../packages/shared/src/utils/authored-card.js";
+import { personaCreateInputSchema } from "../../../packages/shared/src/schemas/persona.schema.js";
 import {
   defaultPartySpriteArt,
   findPartySpriteMember,
   partySpriteMemberSheets,
-} from "../../packages/client/src/lib/party-sprite-member.js";
-import { creatureArtFrame } from "../../packages/shared/src/features/tactical-combat/creature-art.js";
+} from "../../../packages/client/src/lib/party-sprite-member.js";
+import { creatureArtFrame } from "../../../packages/shared/src/features/tactical-combat/creature-art.js";
 
-const bytes = readFileSync(new URL("../../packages/client/public/party-sprites/commoner.png", import.meta.url));
+const bytes = readFileSync(new URL("../../../packages/client/public/party-sprites/commoner.png", import.meta.url));
 const sprite = { version: 1 as const, png: `data:image/png;base64,${bytes.toString("base64")}` };
 assert.deepEqual(inspectPartySpritePng(bytes), { width: 144, height: 384 });
 assert.deepEqual(parsePartySprite(sprite), sprite);
@@ -142,7 +142,7 @@ for (const kit of kits) {
     const { pack, creature } = defaultPartySpriteArt(kit, slot);
     const sheet = pack.sheets[0]!;
     assert.equal(sheet.png, `/party-sprites/${kit}/${slot % 4}.png`);
-    const png = readFileSync(new URL(`../../packages/client/public${sheet.png}`, import.meta.url));
+    const png = readFileSync(new URL(`../../../packages/client/public${sheet.png}`, import.meta.url));
     assert.deepEqual(inspectPartySpritePng(png), { width: 360, height: 960 });
     // Drawn at 120-pixel cells, larger than a creature pack somebody imports may use (96): shipped and trusted, it is
     // never parsed as one. A card's own sprite of this size is held to the party sprite rules above.

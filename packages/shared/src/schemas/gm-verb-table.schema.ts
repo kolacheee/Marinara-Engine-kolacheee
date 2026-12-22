@@ -98,6 +98,7 @@ export const RESERVED_GM_TAG_NAMES = Object.freeze([
   "main",
   "map",
   "map_update",
+  "mend",
   "mrpg_join",
   "music",
   "note",
