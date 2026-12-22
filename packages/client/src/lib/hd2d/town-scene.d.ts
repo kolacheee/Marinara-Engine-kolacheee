@@ -41,6 +41,8 @@ export interface Hd2dTownOptions {
   focus?: boolean;
   busyText?: string;
   debug?: boolean;
+  /** Doors into venues known before the first frame (setVenues gives them later). */
+  venues?: Iterable<readonly [string, string]> | null;
   onEnter?: (door: Hd2dDoor) => void;
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
   onTalk?: (who: { kind: "stall" | "guard" | "person" | "child"; where: string | null }) => void;
@@ -57,6 +59,8 @@ export interface Hd2dTownApi {
   setHq(on: boolean): void;
   pause(on: boolean): void;
   setPartySheets(sheets: readonly (string | null)[] | null): void;
+  /** Doors into venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words. */
+  setVenues(venues: Iterable<readonly [string, string]> | null): void;
   focus(): void;
   takeWalked(): number;
   position(): { tcell: number; x: number; y: number } | null;

@@ -12,6 +12,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitModels } from './kits.js';
+import { venueOf, planVenue } from './venues.js';
+import { venueFront } from './venue-fronts.js';
+import { mergeStill } from './merge-static.js';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, MODERN_KITS } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
@@ -448,7 +451,7 @@ function buildWorld(spec, day, season, arriveAt) {
     const jet = timber && (!XK || XK.jetty) ? .55 : 0, shutter0 = pick(['shutter_g', 'shutter_b', 'shutter_r', 'door']), shutter = XK && !XK.shutters ? 'door' : shutter0, flowers = L.dist !== 'poor' && r() < .45 && fate !== 'empty' && (!XK || XK.flowers), flowerK = pick(['fl_r', 'fl_y', 'fl_w', 'fl_p']);
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
     const isShop = !isInn && !byGate && L.dist !== 'cottage' && L.dist !== 'miner' && L.dist !== 'ware' && (L.street === 'main' || L.street === 'square' || L.street === 'quay' || (L.street === 'street' && r() < .35)) && W >= 2 && !aleLots.has(L.id) && fate !== 'empty' && !owned;
-    const HS = { id: L.id, plot: L.plot, ward: L.ward, empty: fate === 'empty', owned, x: L.x, y: L.y, w: L.w, d: L.d, f: L.f, street: L.street, dist: L.dist, W, D, st, timber, shop: isShop, inn: isInn, ale: aleLots.has(L.id), plat: lotPlat[L.id] }; HOUSES.push(HS);
+    const HS = { id: L.id, plot: L.plot, ward: L.ward, empty: fate === 'empty', owned, x: L.x, y: L.y, w: L.w, d: L.d, f: L.f, street: L.street, dist: L.dist, W, D, st, timber, shop: isShop, inn: isInn, ale: aleLots.has(L.id), plat: lotPlat[L.id], jut: st > 1 ? jet : 0 }; HOUSES.push(HS);
     if (isShop) { const [fx2, fz2] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f]; for (let i = 0; i < L.w; i++) for (let j = 0; j < L.d; j++) { const x = L.x + i, y = L.y + j; if (at(x + fx2, y + fz2) !== 'lot') awn.add(I(x + fx2, y + fz2)); } }
     const hs = []; let y = 0; // storey bands
     for (let i = 0; i < st; i++) { const h = (i === 0 ? GH : UH) * (i === 0 ? 1 : hj); hs.push([y, y + h, i ? jet * Math.min(i, 2) : 0]); y += h; }
@@ -1680,12 +1683,29 @@ const ro = new ResizeObserver(() => { if (world) resize(); }); ro.observe(host);
 function dressParty(W) { const slots = partySlots(partySheets), on = W.lead.m.visible;
   W.figures.forEach((C, i) => { const here = i < slots.length; if (here && !W.party.includes(C)) { C.pos.copy(W.lead.pos); C.last.copy(C.pos); } C.m.visible = C.sh.visible = here && on; if (here) setFigureSheet(C, slots[i]); });
   W.party.splice(0, W.party.length, ...W.figures.slice(0, slots.length)); }
+// The venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words, read once as venues.
+// Each gets its front on the street here, and its own rooms when entered (enterHouse).
+let venues = new Map();
+const readVenues = (m) => { venues = new Map(); for (const [key, words] of m || []) { const v = venueOf(words, opts.kit || null); if (v) venues.set(key, v); } };
+readVenues(opts.venues);
+const doorKey = (h) => h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other';
+const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? null;
+function dressVenues(W) {
+  if (W.fronts) { W.fronts.traverse((o) => o.geometry?.dispose?.()); W.fronts.removeFromParent(); W.fronts = null; }
+  if (!venues.size) return;
+  const all = new THREE.Group(), done = new Set();
+  for (const h of [...(W.P.HOUSES || []), ...(W.P.BENTRY || [])]) { if (!h?.door) continue; const v = venueAt(h), key = doorKey(h); if (!v || done.has(key)) continue; done.add(key);
+    // the door's own frame: out over the street, the wall's face behind the spot the party stands on
+    const [ix, iz] = inward(h), off = h.gen2 ? .35 : .45, cx = h.gen2 ? 0 : THREE.MathUtils.clamp((h.x + h.w / 2 - h.door[0]) * -iz + (h.y + h.d / 2 - h.door[1]) * ix, -.6, .6);
+    const q = venueFront(v, { kit: opts.kit || null, townKit: opts.townKit || null, day: S.day, w: h.gen2 ? 3 : h.W, cx, side: cx > 0 ? 1 : -1, jut: h.jut || 0 });
+    q.position.set(h.door[0] + ix * off, W.hAt(h.door[0], h.door[1]), h.door[1] + iz * off); q.rotation.y = Math.atan2(-ix, -iz); all.add(q); }
+  if (!all.children.length) return; W.fronts = new THREE.Group(); mergeStill(all, W.fronts); W.root.add(W.fronts); }
 function dispose(W) { W.figures?.forEach(dropFigure); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
 const wkey = (x, y) => x + ',' + y;
-function adopt(W, gx, gy) { dressParty(W); W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); return W; }
+function adopt(W, gx, gy) { dressParty(W); W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); dressVenues(W); return W; }
 function activeVisual(W, on) { W.root.traverse((o) => { if (o.isLight) o.visible = on; }); for (const C of W.party) { C.m.visible = C.sh.visible = on; } }
 function placeRoots() { for (const W of worlds.values()) W.root.position.set((W.gx - AC.x) * MW, (W.lo - world.lo) * HK, (W.gy - AC.y) * MH); }
 function rebuildWalk() {
@@ -1770,7 +1790,7 @@ const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
 let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
-const doorInfo = (h) => ({ key: h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other', label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
+const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
@@ -1928,8 +1948,8 @@ function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNam
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
-  const pl = h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
-  if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
+  const v = venueAt(h), pl = v ? planVenue(v, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
+  if (pl && opts.kit && !v) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: S.hq, stair: o.stair || window.STAIR || null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day });
   if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); opts.onEnter?.(doorInfo(h));
@@ -1962,6 +1982,8 @@ const api = {
   pause(v) { paused = !!v; keys.clear(); },
   /** The party's walk sheets, one per member (null: the plain figure). A room takes them at the next door. */
   setPartySheets(sheets) { partySheets = sheets ?? null; if (world?.figures) for (const W of new Set([world, ...worlds.values()])) dressParty(W); },
+  /** Which doors lead into venues the story names: door key -> the building's words. */
+  setVenues(m) { readVenues(m); for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressVenues(W); },
   focus() { renderer.domElement.focus({ preventScroll: true }); },
   takeWalked() { const w = walkedAcc; walkedAcc = 0; return w; },
   position() { if (!world) return null; const L = world.lead; return { tcell: S.tcell, x: L.pos.x, y: L.pos.y }; },

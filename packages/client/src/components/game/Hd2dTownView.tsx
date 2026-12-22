@@ -442,6 +442,8 @@ export function Hd2dTownView({
                     indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)),
                   );
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
+                // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
+                api?.setVenues(indexLib.venueDoors(live.current.town, byKey));
                 placingRef.current = { index, byKey, spotWords: (key, info) => indexLib.spotWords(index, key, info) };
                 // For the end-to-end check: where the world's buildings stand.
                 (window as unknown as { __hd2dPlacing?: unknown }).__hd2dPlacing = { byKey: [...byKey] };
