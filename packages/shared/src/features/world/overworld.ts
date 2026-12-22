@@ -4,6 +4,7 @@
 // the Game Master. The overworld runs on the game's clock as Pixelforge's world does: real time passes
 // while it is in front, and a walk passes its days.
 import { z } from "zod";
+import { answeredGamePlaces } from "../../utils/game-place-tag.js";
 import type { WORLD_TERRAIN_KINDS } from "../../schemas/world-kit.schema.js";
 import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldLink, type WorldPlace } from "./compile.js";
 import { worldSettlementOf } from "./engine.js";
@@ -213,6 +214,30 @@ export function worldOverworldHere(
 ): WorldPlace | undefined {
   const place = name ? (worldPlaceByName(game.world, name) ?? worldAddedPlace(game, present, name)?.within) : undefined;
   return worldSetOutFrom(game, place?.id ?? game.world.startId);
+}
+
+/** Where the story last put the party somewhere the world lists, for a story that has since named a spot it does not
+ *  ("the Dorneth road", "East Market"): the party is still by that place, not back where the world began it.
+ *  `since` are the names told from that place on, lower case ("" for a tag that names none), so a spot the party
+ *  roamed to after it still holds. */
+export function worldLastListedPlace(
+  game: GameWorld,
+  present: WorldPresent,
+  texts: readonly string[],
+): { name: string | undefined; since: Set<string> } {
+  const names = answeredGamePlaces(texts).map(({ place }) => place.name);
+  let listed = names.length - 1;
+  for (; listed >= 0; listed--) {
+    const name = names[listed];
+    if (name && (worldPlaceByName(game.world, name) ?? worldAddedPlace(game, present, name))) break;
+  }
+  return {
+    name: names[listed],
+    since: new Set([
+      ...(listed < 0 ? [""] : []),
+      ...names.slice(Math.max(0, listed)).map((name) => (name ?? "").toLowerCase()),
+    ]),
+  };
 }
 
 // Routes

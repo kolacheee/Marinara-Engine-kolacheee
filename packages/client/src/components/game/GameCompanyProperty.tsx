@@ -101,7 +101,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                 <div className="ov-gpane__detail break-words">
                   <p>
                     {t("game.company.carts", {
-                      count: companyCartsHere(data.company, data.placeId).length,
+                      count: companyCartsHere(data.company, data.placeId).filter((cart) => !cart.trip).length,
                       capacity: COMPANY_CART_CAPACITY,
                     })}
                   </p>
@@ -510,8 +510,11 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
   const [destination, setDestination] = useState("stash");
   const [amount, setAmount] = useState(1);
   const stash = view.company.stashes[view.placeId];
+  // The party's coins are put in with the store's own money control below, not stack by stack.
+  const coins = new Set(view.company.currency.map((coin) => coin.item));
   const rows = [
     ...view.inventory
+      .filter((s) => !s.item || !coins.has(s.item))
       .filter((s) => view.holders.some((h) => (h ?? "").toLowerCase() === (s.holder ?? "").toLowerCase()))
       .map((s) => ({ stack: s, from: { holder: s.holder } })),
     ...(stash?.items ?? []).map((s) => ({ stack: s, from: { stash: true } })),

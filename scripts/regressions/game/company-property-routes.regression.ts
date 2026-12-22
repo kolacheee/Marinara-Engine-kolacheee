@@ -172,6 +172,11 @@ try {
     content: `[place: name="East Market" size="town" result="ok"]`,
   });
   assert.equal((await view()).placeId, town.id);
+  // Without a roamed spot too: a road the world doesn't list keeps the party by the last place it does, for the
+  // company and the overworld alike (it fell back to the world's first town on the map, to nowhere for the company).
+  await chats.patchMetadata(chat.id, { gameWorldAt: null });
+  assert.equal((await view()).placeId, town.id);
+  await chats.patchMetadata(chat.id, { gameWorldAt: { ...town.at, place: town.name } });
   result = await act(move);
   assert.equal(result.statusCode, 200, result.body);
   data = await view();

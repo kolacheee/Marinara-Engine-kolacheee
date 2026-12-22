@@ -31,6 +31,7 @@ import {
   readWorldLedger,
   worldGroundCells,
   worldGroundLooks,
+  worldLastListedPlace,
   worldOverworldHere,
   worldPresent,
   worldRoute,
@@ -229,6 +230,16 @@ try {
   const present = worldPresent(game, []);
   assert.equal(worldOverworldHere(game, present, "Nowhere The World Lists")!.id, world.startId);
   assert.equal(worldOverworldHere(game, present, settlements[3]!.name.toUpperCase())!.id, settlements[3]!.id);
+  // A road the world doesn't list leaves the party by the last place it does, and a spot roamed to since then holds.
+  const told = (name: string) => `[place: name="${name}" result="ok"]`;
+  const last = worldLastListedPlace(game, present, [
+    told(settlements[2]!.name),
+    told(settlements[3]!.name),
+    told("Old Road"),
+  ]);
+  assert.equal(last.name, settlements[3]!.name);
+  assert.deepEqual([...last.since], [settlements[3]!.name.toLowerCase(), "old road"]);
+  assert.equal(worldLastListedPlace(game, present, [told("Old Road")]).name, undefined);
 
   // ── Routes ──
   assert.equal(worldRoute(world, start.id, start.id), null, "nowhere to walk");

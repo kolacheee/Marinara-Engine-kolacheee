@@ -110,7 +110,7 @@ function Property({ view, placeId }: { view: CompanyView; placeId: string }) {
       {company.buildings
         .filter((building) => building.placeId === placeId)
         .map((building) => (
-          <p key={building.words}>
+          <p key={building.words} className="first-letter:uppercase">
             {[
               building.words,
               building.how === "rented"

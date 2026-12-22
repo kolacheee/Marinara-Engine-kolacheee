@@ -72,6 +72,7 @@ import {
   worldHomeHouseWords,
   worldHomeSaid,
   worldHomesPendingFromMetadata,
+  worldLastListedPlace,
   worldHomeStatusOf,
   worldHomeStoreKey,
   worldHomeStoresFromMetadata,
@@ -378,7 +379,9 @@ export function createOverworld(db: DB) {
     // Free roaming: the spot in the wild holds until the story names another place than it did when the
     // party roamed (a turn that tells a roam names none).
     const roam = roamFromMetadata(meta);
-    const at = roam && (roam.place ?? null) === (told?.name ?? null) ? { x: roam.x, y: roam.y } : null;
+    // A spot the world does not list ("the Dorneth road") leaves the party by the last place it does, or where it roamed.
+    const listed = worldLastListedPlace(world, present, replies.scoped);
+    const at = roam && listed.since.has((roam.place ?? "").toLowerCase()) ? { x: roam.x, y: roam.y } : null;
     if (walk) return { here: walk.to, walk, at, told, present, placeName: undefined, locks, seasons, lights, weathers };
     const place = worldPlaceInForce(
       world,
@@ -386,7 +389,10 @@ export function createOverworld(db: DB) {
       (await resolveOwnerSpatialProjection(chatId, {}, meta))?.currentLocationId,
     );
     return {
-      here: at && roam ? roam.near : (worldOverworldSpot(world, present, place?.name)?.id ?? null),
+      here:
+        at && roam
+          ? roam.near
+          : (worldOverworldSpot(world, present, place && place !== told ? place.name : listed.name)?.id ?? null),
       at,
       told,
       walk: null,

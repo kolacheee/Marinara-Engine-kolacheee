@@ -1749,7 +1749,7 @@ function shiftTo(dx, dz) {
 function standAt(plot) {
   const h = (world?.P.HOUSES || []).find((q) => q.plot === plot && q.door); if (!h) return false;
   const [ix, iy] = inward(h), L = world.lead;
-  L.pos.set(h.door[0] - ix * .35, h.door[1] - iy * .35); L.queue = []; world.trail = [];
+  L.pos.set(h.door[0] - ix * .35, h.door[1] - iy * .35); L.queue = []; world.trail = []; world.leftDoor = null;
   world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x - ix * .3 * (i + 1), L.pos.y - iy * .3 * (i + 1)));
   return true; }
 /** Walks the party there: the way is counted as walked, and the map is drawn again when it is another one. */
@@ -1862,7 +1862,8 @@ function wxTick(W, L, dt) { const day = S.day, fog = MS.fog;
     a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .04; a[j++] = Y - .6; a[j++] = Z; } }
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 function tick(dt, force) {
-  if (world && !IN) { const pr = $('prompt'), c = flapNear(.55); if (c) { pr.hidden = false; pr.textContent = 'Cellar steps: E to go down'; } else if (!pr.hidden) pr.hidden = true; }
+  if (world && !IN) { const pr = $('prompt'), c = flapNear(.55); if (c) { pr.hidden = false; pr.textContent = 'Cellar steps: E to go down'; } else { const h = doorNear(.6);   // a door in a side wall is easy to miss: which one is at hand, and how to go in
+      if (h) { pr.hidden = false; const said = `${doorInfo(h).label}: E to go in`; if (pr.textContent !== said) pr.textContent = said; } else if (!pr.hidden) pr.hidden = true; } }
   if (MULTI() && !force) { const L0 = world.lead, dx = L0.pos.x < 0 ? -1 : L0.pos.x >= MW ? 1 : 0, dz = L0.pos.y < 0 ? -1 : L0.pos.y >= MH ? 1 : 0; if ((dx || dz) && shiftTo(dx, dz)) return tick(dt, true); }
   const W = world, L = W.lead;
   for (const N of worlds.values()) { if (N === W) { N.root.visible = true; continue; } const ox = (N.gx - AC.x) * MW, oz = (N.gy - AC.y) * MH, rx = Math.max(ox - L.pos.x, 0, L.pos.x - ox - MW), rz = Math.max(oz - L.pos.y, 0, L.pos.y - oz - MH);

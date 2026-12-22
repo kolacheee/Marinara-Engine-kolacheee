@@ -2,7 +2,10 @@
 import {
   lastGamePlace,
   worldPlaceInForce,
+  worldLastListedPlace,
+  worldOverworldSpot,
   worldPlaceByName,
+  worldPresent,
   worldWalkFromMetadata,
   WORLD_ROAM_AT_PLACE,
 } from "@marinara-engine/shared";
@@ -15,12 +18,21 @@ import { COMBAT_DIRECTOR_NAMESPACE } from "./combat-director-session.js";
 
 export async function gameRosterPlace(db: DB, chatId: string, meta: Record<string, unknown>) {
   const world = await loadGameWorld(db, chatId, meta);
-  const told = lastGamePlace((await gameRepliesBefore(db, chatId)).scoped);
+  const replies = await gameRepliesBefore(db, chatId);
+  const told = lastGamePlace(replies.scoped);
+  // The overworld's own rule (overworldPlace): a spot the world doesn't list leaves the party by the last one it does.
+  const present = world ? worldPresent(world, replies.ledger) : null;
+  const listed = world && present ? worldLastListedPlace(world, present, replies.scoped) : null;
   const projection = await resolveOwnerSpatialProjection(chatId, {}, meta);
   const named = worldPlaceInForce(world, told, projection?.currentLocationId);
   const walk = worldWalkFromMetadata(meta);
   const roam = meta.gameWorldAt as { x: number; y: number; place?: string } | undefined;
-  const stood = walk?.at ?? (roam && (roam.place ?? null) === (told?.name ?? null) ? roam : undefined);
+  const stood =
+    walk?.at ??
+    (roam &&
+    (listed ? listed.since.has((roam.place ?? "").toLowerCase()) : (roam.place ?? null) === (told?.name ?? null))
+      ? roam
+      : undefined);
   const near = (at: { x: number; y: number } | undefined) =>
     at && world?.world.places.find((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) <= WORLD_ROAM_AT_PLACE);
   // A spot the story names inside a settlement ("East Market") is not a place of the world: the settlement the
@@ -30,7 +42,9 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
       ? stood
         ? near(stood)
         : named?.name
-          ? (worldPlaceByName(world.world, named.name) ?? near(roam))
+          ? (worldPlaceByName(world.world, named.name) ??
+            (listed?.name ? worldOverworldSpot(world, present!, listed.name) : undefined) ??
+            near(roam))
           : world.world.places.find((p) => p.id === world.world.startId)
       : undefined;
   return {
