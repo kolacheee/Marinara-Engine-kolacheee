@@ -54,6 +54,7 @@ import {
   gameLoyaltyBook,
   type CompanyJobPlace,
   type CompanyJobWorld,
+  companyJobBlocked,
   type GameCompany,
   type GameInventoryStack,
   type CompanyBuilding,
@@ -421,6 +422,27 @@ export function createGameCompany(db: DB) {
     const money = await gameHomeMoney(db, chatId);
     const company = companyFromMetadata(meta);
     const town = place.world?.world.places.find((p) => p.id === place.id);
+    // Why each job would stop today, said as soon as it is set, not only after a day of it has passed (playtest,
+    // 2026-12-22: a farmer posted without a hoe within reach lost three days before the pane said so). Not saved: the
+    // day's settling still decides, and tells the news when it changes.
+    const jobs = place.world
+      ? companyJobWorld(meta, place.world, company, normalizeGameInventoryStacks(meta.gameInventory), money)
+      : undefined;
+    if (jobs)
+      for (const r of gameReservesFromMetadata(meta)) {
+        const member = company.members[r.id];
+        if (!member || member.jobStopped === "hurt") continue;
+        const now = companyJobBlocked(
+          company,
+          r,
+          member.job,
+          r.post.kind === "place" ? jobs.places[r.post.placeId] : undefined,
+          normalizeGameInventoryStacks(meta.gameInventory),
+          Math.floor(companyNow(meta) / 1440),
+        );
+        if (now) member.jobStopped = now;
+        else delete member.jobStopped;
+      }
     return {
       company,
       reason,
