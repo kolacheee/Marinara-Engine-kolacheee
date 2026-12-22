@@ -52,6 +52,7 @@ import {
   type RulesetItemBookSheets,
   type RulesetLayerOptions,
   type RulesetStartingGearSelection,
+  type GameInventoryQuality,
 } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
 import { isModalOverlayOpen } from "../../lib/layer-stack";
@@ -97,6 +98,9 @@ export interface InventoryItem {
   form?: number;
   /** Who looked it over and thinks it is a fake (1.802), while it is still called what it passes for. */
   suspect?: string;
+  /** How well it was made, where not simply common, and by whom (phase 9). */
+  quality?: GameInventoryQuality;
+  maker?: string;
 }
 
 /** One party member's bag: `holder` as a stack has it (absent for the player), and the name shown. */
@@ -878,6 +882,19 @@ export function GameInventory({
                 {showBags && (
                   <span className="ml-1.5 font-normal text-white/40">
                     {localizeUi("ui.game.gameinventory.carriedBy", { value1: bagName(selectedInventoryItem.holder) })}
+                  </span>
+                )}
+                {selectedInventoryItem.quality && (
+                  <span
+                    className="ml-1.5 rounded border border-white/15 bg-white/5 px-1 font-normal text-white/70"
+                    data-component="GameInventory.Quality"
+                  >
+                    {selectedInventoryItem.maker
+                      ? localizeUi("game.quality.madeBy", {
+                          quality: localizeUi(`game.quality.${selectedInventoryItem.quality}`),
+                          name: selectedInventoryItem.maker,
+                        })
+                      : localizeUi(`game.quality.${selectedInventoryItem.quality}`)}
                   </span>
                 )}
                 {selectedInventoryItem.suspect && (
@@ -1675,6 +1692,7 @@ function InventorySlot({
   // A worn or bound stack says so, after its name.
   const marks = item
     ? [
+        item.quality ? localizeUi(`game.quality.${item.quality}`) : null,
         item.equipped ? localizeUi("ui.game.gameinventory.worn") : null,
         item.bound ? (bindingLabel ?? localizeUi("ui.game.gameinventory.bound")) : null,
       ].filter((mark): mark is string => Boolean(mark))

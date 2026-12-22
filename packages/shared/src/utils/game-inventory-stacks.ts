@@ -90,7 +90,16 @@ export interface GameInventoryStack {
    *  moves: 5e's Creation, a day of vegetable matter. Kept on a stack of any size, all of it made
    *  together; nothing else is ever added to it, nor it to anything else. */
   vanishesIn?: number;
+  /** How well it was made (hookup plan, phase 9), where that is not simply common. Goods of one quality by one
+   *  maker stack together and with nothing else. */
+  quality?: GameInventoryQuality;
+  /** Who made a fine or masterwork piece, by name. */
+  maker?: string;
 }
+
+/** How well a made thing turned out, worst first; "common" is never written on a stack. */
+export const GAME_INVENTORY_QUALITIES = Object.freeze(["crude", "fine", "masterwork"] as const);
+export type GameInventoryQuality = (typeof GAME_INVENTORY_QUALITIES)[number];
 
 /** The longest a thing made to vanish lasts, in minutes of game time (1.760): ten years. */
 export const GAME_INVENTORY_VANISHES_MAX_MINUTES = 5_256_000;
@@ -357,10 +366,23 @@ export function gameInventoryItemId(stack: { name: string; item?: string }): str
 }
 
 /** What stacks merge by: the item, and for a fake what it truly is too, so a fake never joins the real
- *  thing it passes for (or another fake of it that is something else). */
-export function gameInventoryStackKind(stack: { name: string; item?: string; truly?: string }): string {
+ *  thing it passes for (or another fake of it that is something else). What was made better or worse than
+ *  common keeps apart too, by its quality and its maker. */
+export function gameInventoryStackKind(stack: {
+  name: string;
+  item?: string;
+  truly?: string;
+  quality?: GameInventoryQuality;
+  maker?: string;
+}): string {
   const item = gameInventoryItemId(stack);
-  return stack.truly ? `${item}|truly:${stack.truly}` : item;
+  const made = stack.quality ? `|${stack.quality}:${gameInventoryNameKey(stack.maker ?? "")}` : "";
+  return `${stack.truly ? `${item}|truly:${stack.truly}` : item}${made}`;
+}
+
+/** Where a stack's quality stands: crude below common, masterwork at the top. */
+function qualityRank(stack: { quality?: GameInventoryQuality }): number {
+  return stack.quality ? { crude: -1, fine: 1, masterwork: 2 }[stack.quality] : 0;
 }
 
 /** The most one stack of an item holds: what its ruleset says, within the inventory's own bound. */
@@ -457,10 +479,12 @@ function makeStack(stack: {
   inspected?: string[];
   suspect?: string;
   vanishesIn?: number;
+  quality?: GameInventoryQuality;
+  maker?: string;
 }): GameInventoryStack {
   const { id, name, nickname, item, quantity, holder, equipped, bound, loaded, charges, usesLeft, on, truly } = stack;
   const { corroded, absorbedEver, callRoll, form, waits, vanishesIn, inspected, suspect } = stack;
-  const { storedEntries } = stack;
+  const { storedEntries, quality, maker } = stack;
   const named = nickname && gameInventoryNameKey(nickname) !== gameInventoryNameKey(name) ? { nickname } : {};
   return {
     id,
@@ -485,6 +509,7 @@ function makeStack(stack: {
     ...(inspected?.length ? { inspected: inspected.slice(0, INSPECTED_MAX) } : {}),
     ...(suspect ? { suspect } : {}),
     ...(vanishesIn !== undefined && vanishesIn >= 1 ? { vanishesIn } : {}),
+    ...(quality ? { quality, ...(maker ? { maker } : {}) } : {}),
   };
 }
 
@@ -689,6 +714,8 @@ export function normalizeGameInventoryStacks(raw: unknown): GameInventoryStack[]
         nickname,
         item: readItemRef(source.item),
         truly: readItemRef(source.truly),
+        quality: GAME_INVENTORY_QUALITIES.find((each) => each === source.quality),
+        maker: cleanGameInventoryHolder(source.maker),
         inspected: Array.isArray(source.inspected)
           ? source.inspected
               .filter((each): each is string => typeof each === "string" && each.trim().length > 0)
@@ -862,6 +889,9 @@ export interface GameInventoryTotal {
   truly?: string;
   /** Who thinks it is a fake (1.802). */
   suspect?: string;
+  /** How well it was made, where not simply common, and by whom. Never on a fight's lines. */
+  quality?: GameInventoryQuality;
+  maker?: string;
   /** How many of it are worn, and how many bound, when any are. */
   equipped?: number;
   bound?: number;
@@ -892,6 +922,8 @@ export function gameInventoryTotals(
           ...(stack.nickname ? { ownName: stack.name } : {}),
           ...(stack.item ? { item: stack.item } : {}),
           ...(stack.truly && !asSeen ? { truly: stack.truly } : {}),
+          ...(stack.quality && !asSeen ? { quality: stack.quality } : {}),
+          ...(stack.maker && !asSeen ? { maker: stack.maker } : {}),
         })
         .get(item)!;
     if (stack.suspect && !line.suspect) line.suspect = stack.suspect;
@@ -1048,7 +1080,10 @@ function hasCopyState(stack: GameInventoryStack): boolean {
  */
 function addLike(
   stacks: GameInventoryStack[],
-  like: Pick<GameInventoryStack, "name" | "nickname" | "item" | "truly" | "vanishesIn" | "inspected" | "suspect">,
+  like: Pick<
+    GameInventoryStack,
+    "name" | "nickname" | "item" | "truly" | "vanishesIn" | "inspected" | "suspect" | "quality" | "maker"
+  >,
   amount: number,
   holder: string | undefined,
   makeId: () => string,
@@ -1091,6 +1126,8 @@ function addLike(
         vanishesIn: like.vanishesIn,
         inspected: like.inspected,
         suspect: like.suspect,
+        quality: like.quality,
+        maker: like.maker,
       }),
     );
   }
@@ -1181,7 +1218,8 @@ export function addToGameInventory(
 
 /** The stacks a name finds, in the order they are taken or given from: with `from`, only that bag's
  *  (and the name is read against that bag); without, the player's own bag first and then the rest of
- *  the party's, top to bottom, and in each bag what nobody wears before what is worn or bound. */
+ *  the party's, top to bottom, and in each bag what nobody wears before what is worn or bound, and the
+ *  worst made before the best. */
 function stacksNamed(
   stacks: readonly GameInventoryStack[],
   name: string,
@@ -1195,6 +1233,7 @@ function stacksNamed(
       (a, b) =>
         (from ? 0 : Number(Boolean(a.stack.holder)) - Number(Boolean(b.stack.holder))) ||
         Number(gameInventoryStackWorn(a.stack)) - Number(gameInventoryStackWorn(b.stack)) ||
+        qualityRank(a.stack) - qualityRank(b.stack) ||
         a.index - b.index,
     );
 }
@@ -1457,7 +1496,7 @@ export function placeGameInventoryAddition(
  */
 export function addGameInventoryPlaced(
   stacks: GameInventoryStack[],
-  like: { name: string; item?: string; truly?: string; vanishesIn?: number },
+  like: Pick<GameInventoryStack, "name" | "item" | "truly" | "vanishesIn" | "quality" | "maker">,
   amount: number,
   destination: GameInventoryDestination,
   newId?: () => string,

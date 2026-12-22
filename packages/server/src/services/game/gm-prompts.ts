@@ -6,8 +6,10 @@ import type {
   GameNpc,
   SessionSummary,
   HudWidget,
+  GameInventoryQuality,
 } from "@marinara-engine/shared";
 import {
+  gameQualityWords,
   COMBAT_PARTY_TEMPERAMENTS,
   DEFAULT_GAME_SYSTEM_PROMPT,
   gameInventoryBagKey,
@@ -142,6 +144,8 @@ export interface GmPromptContext {
     equipped?: number;
     bound?: number;
     charges?: Array<{ now: number; max: number }>;
+    quality?: GameInventoryQuality;
+    maker?: string;
   }>;
   /** Each bag's totals, the player's first (no `holder`). Read instead of `playerInventory` once
    *  anybody but the player carries something, so the Game Master knows who holds what. */
@@ -162,6 +166,8 @@ export interface GmPromptContext {
       equipped?: number;
       bound?: number;
       charges?: Array<{ now: number; max: number }>;
+      quality?: GameInventoryQuality;
+      maker?: string;
     }>;
   }>;
   /** What each ruleset item held is, by item id, as one line (`rulesetItemPromptFacts`); for a fake,
@@ -2107,7 +2113,15 @@ export function buildGmFormatReminder(
   const bindingName = normalizePromptText(ctx.ruleset?.items?.binding?.label);
   const bindingLabel = bindingName.toLowerCase();
   const itemWorn = (
-    item: { equipped?: unknown; bound?: unknown; charges?: Array<{ now: number; max: number }> } | undefined,
+    item:
+      | {
+          equipped?: unknown;
+          bound?: unknown;
+          charges?: Array<{ now: number; max: number }>;
+          quality?: GameInventoryQuality;
+          maker?: string;
+        }
+      | undefined,
   ) => {
     const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0);
     // What an item that holds charges has left, each stack's: "2 of 3 charges left".
@@ -2115,6 +2129,7 @@ export function buildGmFormatReminder(
       ? item.charges.filter((entry) => Number.isFinite(entry?.now) && Number.isFinite(entry?.max))
       : [];
     const worn = [
+      ...(item?.quality ? [gameQualityWords(item.quality, normalizePromptText(item.maker) || undefined)] : []),
       ...(count(item?.equipped) ? [`${count(item?.equipped)} worn`] : []),
       ...(count(item?.bound) ? [`${count(item?.bound)} ${bindingLabel || "bound"}`] : []),
       ...(charges.length ? [`${charges.map((entry) => `${entry.now} of ${entry.max}`).join(", ")} charges left`] : []),

@@ -40,6 +40,9 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
   const chatId = ((await created.json()) as { id: string }).id;
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.text().startsWith("[hd2d]")) console.log(message.text());
+  });
   page.on("response", (response) => {
     if (/\/town\/(visit|home)/u.test(response.url())) console.log("api", response.status(), response.url());
   });
@@ -101,7 +104,7 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
       timeout: 400_000,
     });
     console.log("town up", Date.now() - entering, "ms after entering");
-    await expect(page.getByText("Building the town…")).toBeHidden({ timeout: 120_000 });
+    await expect(page.locator(".hd2d-busy")).toHaveClass(/\boff\b/u, { timeout: 120_000 }); // faded out, not gone
     console.log("town drawn", Date.now() - entering, "ms after entering");
     await page.waitForTimeout(6000);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-arrive.png`) });

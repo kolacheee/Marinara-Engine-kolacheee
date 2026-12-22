@@ -1727,6 +1727,7 @@ function load(arriveAt) {
   $('busy')?.classList.remove('off');
   setTimeout(async () => {
     if (disposed) return;
+    const started = performance.now();
     if (G2() && S.cpop) { const t0 = performance.now(); const E = await prepareCity(g2spec()); window.__cityPrep = { ms: performance.now() - t0, from: E.from }; }   // a city: its skeleton made in a worker (or from the saved cities) first
     ringGen++; for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world);
     const spec = G2() ? specFor(curCell()) : { seed: +S.seed, basis: S.basis, rank: S.gen === 2 ? Math.min(2, +S.rank) : +S.rank, planted: !!S.planted, ground: S.ground || 'hill', gen: S.gen === 2 ? 2 : 1 };
@@ -1735,8 +1736,12 @@ function load(arriveAt) {
     if (MULTI()) worlds.set(wkey(AC.x, AC.y), world);
     activeVisual(world, true); MS.fog = world.scene.fog; MS.background = world.scene.background; linkWalk(world); placeRoots(); world.root.position.set(0, 0, 0); rebuildWalk();
     resize(); tick(0, true); cam.position.copy(camGoal());
+    const built = performance.now();
     // compile every shader now (main, shadow-depth, AO normals), not the first time a house scrolls into view: that compile was the walking hitch
     { const off = []; const hid = []; MS.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } if (!o.visible && (o.isMesh || o.isSprite)) { o.visible = true; hid.push(o); } }); const sh = world.pool.filter((pl) => pl.castShadow); sh.forEach((pl) => (pl.shadow.needsUpdate = true)); composer.render(); off.forEach((o) => (o.frustumCulled = true)); hid.forEach((o) => (o.visible = false)); sh.forEach((pl) => (pl.shadow.needsUpdate = true)); }
+    const drawn = performance.now();
+    // where a slow entry went: the plan and buildings, or the graphics card making its shaders (Codex playtest 19)
+    console.info(`[hd2d] town drawn in ${Math.round(drawn - started)} ms (plan ${Math.round(window.__cityPrep?.ms ?? 0)}, build ${Math.round(window.__bt)}, first picture ${Math.round(drawn - built)})`);
     const ready = () => { if (disposed) return; $('busy')?.classList.add('off'); if (!readyOnce) { readyOnce = true; opts.onReady?.(); } };
     THREE.DefaultLoadingManager.onLoad = ready; setTimeout(ready, 1500);
     fill(); save(); scheduleRing();

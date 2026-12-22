@@ -80,9 +80,17 @@ export function worldKitArtFamily(kit: { id: string; family?: string } | null | 
   return kit ? (kit.family ?? STARTER_FAMILY.get(kit.id)) : undefined;
 }
 
+/** Whether magic exists in a kit's setting: as the kit says, else yes for fantasy and wuxia. */
+export function worldHasMagic(kit: { id: string; family?: string; magic?: boolean } | null | undefined): boolean {
+  return kit?.magic ?? ["fantasy", "wuxia"].includes(worldKitArtFamily(kit) ?? "");
+}
+
 /** Words in a game's genre or setting that place it in one family. */
 const GENRE_FAMILY_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
-  ["fantasy", /\b(?:fantasy|medieval|sword(?:s)?\s*(?:and|&)\s*sorcery|high magic|dragons?|elves|elven|dwarves|knights?)\b/iu],
+  [
+    "fantasy",
+    /\b(?:fantasy|medieval|sword(?:s)?\s*(?:and|&)\s*sorcery|high magic|dragons?|elves|elven|dwarves|knights?)\b/iu,
+  ],
   ["scifi", /\b(?:sci[\s-]?fi|science fiction|space opera|cyberpunk|starships?|futuristic|galactic|interstellar)\b/iu],
   ["modern", /\b(?:modern|contemporary|present[\s-]day|urban|slice of life|office|high school|noir)\b/iu],
   ["wuxia", /\b(?:wuxia|xianxia|cultivation|martial arts?|jianghu)\b/iu],

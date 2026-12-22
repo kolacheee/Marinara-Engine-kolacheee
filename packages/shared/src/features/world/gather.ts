@@ -11,7 +11,7 @@ import type { GameLifeSkill } from "../game-life-skills.js";
 import { worldRegionBand } from "./spawns.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
-import { worldKitArtFamily } from "./art-family.js";
+import { worldHasMagic, worldKitArtFamily } from "./art-family.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { rulesetGatherTable } from "../rulesets/gathering.js";
 
@@ -293,6 +293,8 @@ export interface WorldRecipe {
    *  teaches nothing more. */
   skill?: GameLifeSkill;
   difficulty?: number;
+  /** How well it is made matters (crude to masterwork); materials such as planks and ingots are all alike. */
+  graded?: true;
 }
 
 /** Outputs per art family, by recipe id. */
@@ -355,12 +357,17 @@ const OUTPUTS: Record<string, Record<string, string>> = {
 
 /** The recipes of a world's setting, named from its own gathered goods. */
 export function worldRecipes(game: GameWorld): WorldRecipe[] {
+  const magic = worldHasMagic(game.kit);
+  return everyRecipe(game).filter((recipe) => magic || recipe.skill !== "enchanting");
+}
+function everyRecipe(game: GameWorld): WorldRecipe[] {
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   const y = YIELDS[family] ?? YIELDS.fantasy!;
   const o = OUTPUTS[family] ?? OUTPUTS.fantasy!;
   return [
     {
       id: "remedy",
+      graded: true,
       skill: "medicine",
       difficulty: 1,
       station: "camp",
@@ -370,6 +377,7 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "tonic",
+      graded: true,
       skill: "medicine",
       difficulty: 4,
       station: "camp",
@@ -391,6 +399,7 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "cook",
+      graded: true,
       skill: "cooking",
       difficulty: 1,
       station: "camp",
@@ -418,6 +427,7 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "kit",
+      graded: true,
       skill: "tinkering",
       difficulty: 3,
       station: "town",

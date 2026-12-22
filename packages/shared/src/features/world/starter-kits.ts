@@ -704,6 +704,7 @@ const modernSupernatural: WorldKitInput = {
   summary:
     "The present day with something hidden in it: covens, old courts of the night, hunters and things that should not be, living beside people who never notice.",
   scale: "town",
+  magic: true,
   layers: [
     { id: "country", label: "country" },
     { id: "region", label: "region" },

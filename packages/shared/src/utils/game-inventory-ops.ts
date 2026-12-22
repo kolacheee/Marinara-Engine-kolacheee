@@ -39,6 +39,7 @@ import {
   wearGameInventoryStack,
   type GameInventoryBagRef,
   type GameInventoryItemRules,
+  type GameInventoryQuality,
   type GameInventoryStack,
   type GameInventoryWearRefusal,
   releaseGameInventoryUnmetBindings,
@@ -129,6 +130,9 @@ export type GameInventoryEngineOp =
       /** Into one bag past what its bearer can carry, who is then over their limit: starting gear
        *  taken with Free edit on. */
       pastLimit?: true;
+      /** How well the party made it, where not simply common, and by whom (phase 9). */
+      quality?: GameInventoryQuality;
+      maker?: string;
     })
   | (Extract<GameInventoryOp, { op: "take" }> & { kind?: string });
 
@@ -283,7 +287,11 @@ export function applyGameInventoryOps(
         const destination = op.among ? { among: op.among.map((holder) => cleanGameInventoryHolder(holder)) } : bag;
         const added = addGameInventoryPlaced(
           current,
-          op.lasts ? { ...like, vanishesIn: op.lasts } : like,
+          {
+            ...like,
+            ...(op.lasts ? { vanishesIn: op.lasts } : {}),
+            ...("quality" in op && op.quality ? { quality: op.quality, maker: op.maker } : {}),
+          },
           op.count,
           destination,
           makeId,

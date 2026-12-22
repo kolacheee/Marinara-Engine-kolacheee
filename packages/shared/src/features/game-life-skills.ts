@@ -1,6 +1,7 @@
 // Life skills (hookup plan, phase 9; the owner 2026-12-22): everyone in the company, active or in reserve, gets
 // better at the work they do themselves. Kept with the game by name, never on the library card; they raise no
 // character level and no combat stat. No model call.
+import type { GameInventoryQuality } from "../utils/game-inventory-stacks.js";
 import type { WorldGatherKind } from "./world/gather.js";
 
 export const GAME_LIFE_SKILLS = Object.freeze([
@@ -134,4 +135,30 @@ export function gameLifeSkillPractise(
 export function gameLifeSkillPerks(level: number): { time: number; rare: number; extra: number } {
   const steps = Math.min(GAME_LIFE_SKILL_MAX, Math.max(1, level)) - 1;
   return { time: 1 - steps / 27, rare: steps * 0.01, extra: steps * 0.05 };
+}
+
+/** How well a piece of work turns out, from how far the maker's level is past the recipe's and a roll from 0 to 1.
+ *  Work that suits the maker is common; two levels too hard, it is crude half the time; from three past, some of it
+ *  is fine, and from about six a masterwork may come of it. Undefined: common. */
+export function gameCraftQuality(level: number, difficulty: number, roll: number): GameInventoryQuality | undefined {
+  const score = level - difficulty + roll * 4 - 2;
+  return score >= 6 ? "masterwork" : score >= 3 ? "fine" : score < -2 ? "crude" : undefined;
+}
+
+/** What a quality is worth beside a common piece: how well it works, and what it sells for. */
+export const GAME_QUALITY_WORTH: Readonly<Record<GameInventoryQuality, { works: number; sells: number }>> =
+  Object.freeze({
+    crude: { works: 0.5, sells: 0.5 },
+    fine: { works: 1.5, sells: 2 },
+    masterwork: { works: 2, sells: 4 },
+  });
+
+/** A made thing's quality for the Game Master: "fine, made by Ana: works half again as well as a common one". */
+export function gameQualityWords(quality: GameInventoryQuality, maker?: string): string {
+  const works = {
+    crude: "works about half as well as a common one",
+    fine: "works half again as well as a common one",
+    masterwork: "works twice as well as a common one",
+  }[quality];
+  return `${quality}${maker ? `, made by ${maker}` : ""}: ${works}`;
 }

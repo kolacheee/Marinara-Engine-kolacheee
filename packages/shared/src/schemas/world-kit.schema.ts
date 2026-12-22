@@ -78,6 +78,9 @@ export const worldKitSchema = z
      *  out (a kit saved before families): its starter kit's family, or every folder. */
     family: kitId.optional(),
     scale: z.enum(WORLD_SCALES),
+    /** Whether magic exists (hookup plan, phase 9): enchanting and its goods are only there where it does. Left
+     *  out, the art family says (`worldHasMagic`). */
+    magic: z.boolean().optional(),
     /** The layers of place, outermost first; exactly one holds the settlements, whose places have
      *  a size and, with a market, sell things. */
     layers: z

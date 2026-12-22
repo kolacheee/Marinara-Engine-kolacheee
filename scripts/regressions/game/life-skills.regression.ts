@@ -1,6 +1,11 @@
 // Life skills (hookup plan, phase 9): who does the work, what they learn, and where easy work stops teaching.
 import assert from "node:assert/strict";
 import {
+  applyGameInventoryOps,
+  gameCraftQuality,
+  gameInventoryTotals,
+  normalizeGameInventoryStacks,
+  worldHasMagic,
   gameLifeSkillBest,
   gameLifeSkillBook,
   gameLifeSkillLevel,
@@ -71,4 +76,44 @@ assert.deepEqual(
 );
 assert.ok(sum(10) > sum(1) && rares(10) > rares(1));
 assert.deepEqual([takes(1)[0]!.minutes, takes(10)[0]!.minutes], [45, 30]);
+// Quality: a beginner's easy work is common, too hard a piece may come out crude, a master's is never less than fine.
+assert.deepEqual(
+  [gameCraftQuality(1, 1, 0), gameCraftQuality(1, 1, 0.999), gameCraftQuality(1, 3, 0), gameCraftQuality(1, 3, 0.9)],
+  [undefined, undefined, "crude", undefined],
+);
+assert.deepEqual([gameCraftQuality(10, 3, 0), gameCraftQuality(10, 3, 0.9)], ["fine", "masterwork"]);
+// Goods of one quality by one maker stack together and with nothing else, and the worst are used first.
+{
+  const add = (quality?: "crude" | "fine", maker?: string) =>
+    ({ op: "add", name: "Remedy", count: 1, ...(quality ? { quality, maker } : {}) }) as const;
+  const made = applyGameInventoryOps(
+    [],
+    [add("fine", "Ana"), add(), add("fine", "Ana"), add("fine", "Bo"), add("crude")],
+  );
+  const seen = (stacks: typeof made.stacks) => stacks.map((each) => [each.quality, each.maker, each.quantity]);
+  assert.deepEqual(seen(made.stacks), [
+    ["fine", "Ana", 2],
+    [undefined, undefined, 1],
+    ["fine", "Bo", 1],
+    ["crude", undefined, 1],
+  ]);
+  assert.deepEqual(normalizeGameInventoryStacks(JSON.parse(JSON.stringify(made.stacks))), made.stacks);
+  assert.equal(gameInventoryTotals(made.stacks).length, 4);
+  assert.equal(gameInventoryTotals(made.stacks, undefined, true).length, 1);
+  const used = applyGameInventoryOps(made.stacks, [{ op: "take", name: "Remedy", count: 2, as: "used" }]);
+  assert.deepEqual(seen(used.stacks), [
+    ["fine", "Ana", 2],
+    ["fine", "Bo", 1],
+  ]);
+}
+// Magic: as the kit says, else by its family.
+assert.deepEqual(
+  [
+    worldHasMagic({ id: "high_fantasy" }),
+    worldHasMagic({ id: "space_opera" }),
+    worldHasMagic({ id: "space_opera", magic: true }),
+    worldHasMagic(null),
+  ],
+  [true, false, true, false],
+);
 console.log("life skills ok");

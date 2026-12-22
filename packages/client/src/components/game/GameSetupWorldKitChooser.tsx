@@ -21,6 +21,7 @@ import {
   worldKitReworded,
   type WorldKit,
   type WorldKitInput,
+  worldHasMagic,
 } from "@marinara-engine/shared";
 import {
   readWorldFile,
@@ -443,6 +444,20 @@ export function GameSetupWorldKitChooser({
               </p>
             )}
           </div>
+
+          <label className="flex items-start gap-2 text-xs text-[var(--foreground)]">
+            <input
+              type="checkbox"
+              checked={worldHasMagic(kit)}
+              onChange={(event) => edit((draft) => (draft.magic = event.target.checked))}
+              className="mt-0.5"
+              data-component="GameSetupWorldKitChooser.Magic"
+            />
+            <span>
+              {t("game.worldKit.setup.magic")}
+              <span className="block text-[var(--muted-foreground)]">{t("game.worldKit.setup.magicHelp")}</span>
+            </span>
+          </label>
 
           <details>
             <summary className="cursor-pointer py-1 text-xs font-medium text-[var(--foreground)]">

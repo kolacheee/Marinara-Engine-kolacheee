@@ -1,5 +1,6 @@
 import {
   applyGameInventoryOps,
+  gameCraftQuality,
   environmentHeldPlaces,
   gameInventoryCoinRef,
   gameInventoryCoinWorth,
@@ -263,9 +264,11 @@ function overworldLabour(
 ) {
   const book = gameLifeSkillBook(current);
   const who = gameLifeSkillWorker(book, names, work.skill, asked);
+  const level = gameLifeSkillLevel(gameLifeSkillsOf(book, who)[work.skill]);
   return {
     who,
-    perks: gameLifeSkillPerks(gameLifeSkillLevel(gameLifeSkillsOf(book, who)[work.skill])),
+    level,
+    perks: gameLifeSkillPerks(level),
     learn: (minutes: number) => {
       const learnt = gameLifeSkillPractise(book, who, { ...work, minutes });
       const up = learnt.level > learnt.before ? { name: who, skill: work.skill, level: learnt.level } : null;
@@ -529,6 +532,13 @@ export function createOverworld(db: DB) {
         const extra =
           worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 17) < labour.perks.extra ? 1 : 0;
         const count = recipe.output.count + extra;
+        const quality = recipe.graded
+          ? gameCraftQuality(
+              labour.level,
+              gameRecipeWork(recipe).difficulty,
+              worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 19),
+            )
+          : undefined;
         const outcome = applyGameInventoryOps(
           stacks,
           [
@@ -538,7 +548,14 @@ export function createOverworld(db: DB) {
               count: input.count,
               as: "used" as const,
             })),
-            { op: "add" as const, name: recipe.output.item, count, log: true },
+            {
+              op: "add" as const,
+              name: recipe.output.item,
+              count,
+              log: true,
+              // a crude piece is nobody's pride: only better ones carry their maker's name
+              ...(quality ? { quality, ...(quality === "crude" ? {} : { maker: labour.who }) } : {}),
+            },
           ],
           undefined,
           rules,
@@ -552,7 +569,7 @@ export function createOverworld(db: DB) {
         journal = outcome.journal;
         learnt = labour.learn(minutes);
         levelUp = learnt.up;
-        line = `${labour.who} made ${count} × ${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : "at camp") : "in a workshop"}`;
+        line = `${labour.who} made ${count} × ${quality ? `${quality} ` : ""}${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : "at camp") : "in a workshop"}`;
       } else if (!lodging)
         line = ambush
           ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
