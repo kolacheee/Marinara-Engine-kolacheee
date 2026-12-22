@@ -153,13 +153,16 @@ function companyGatherKind(
   inventory: readonly GameInventoryStack[],
   skills?: GameLifeSkillBook,
 ): CompanyJobPlace["gather"][number] | undefined {
-  const tools = [...inventory.filter((s) => s.holder && same(s.holder, reserve.name)), ...stash.items].map(
-    (s) => s.name,
-  );
+  const tools = companyTools(reserve, stash, inventory).map((s) => s.name);
   const can = place.gather.filter((g) => tools.some((t) => COMPANY_GATHER_TOOLS[g.kind].test(t)));
   const level = (g: (typeof can)[number]) =>
     skills ? gameLifeSkillLevel(gameLifeSkillsOf(skills, reserve.name)[GAME_GATHER_SKILL[g.kind]]) : 0;
   return can.sort((a, b) => level(b) - level(a))[0];
+}
+
+/** The tools a worker can reach: their own first, then the stash's. */
+function companyTools(reserve: GameReserve, stash: CompanyStash, inventory: readonly GameInventoryStack[]) {
+  return [...inventory.filter((s) => s.holder && same(s.holder, reserve.name)), ...stash.items];
 }
 
 function companyCraftRecipe(job: Extract<CompanyJob, { kind: "craft" }>, place: CompanyJobPlace, stash: CompanyStash) {
@@ -177,7 +180,14 @@ export interface CompanyJobDay {
   earned: number;
   /** Why nothing (more) came of it. */
   stopped?: string;
+  /** A tool that wore out today: carried by the worker (the caller takes it from the inventory) or in the stash. */
+  broke?: { id: string; name: string; carried: boolean };
 }
+
+/** A working day's wear on a tool, as minutes of a common one's life: a fine tool lasts half again as long, a
+ *  masterwork twice, a crude one half. A common tool lasts forty working days. */
+export const COMPANY_TOOL_LIFE_MINUTES = 40 * COMPANY_JOB_MINUTES;
+const LASTS: Record<GameInventoryQuality, number> = { crude: 0.5, fine: 1.5, masterwork: 2 };
 
 /** One reserve's working day at their post. Changes `company` (the stash) and returns the market after any sale. */
 export function companyJobDay(args: {
@@ -217,6 +227,19 @@ export function companyJobDay(args: {
         break;
       }
       out.made[item] = (out.made[item] ?? 0) + count;
+    }
+    // the day wears the tool it was done with
+    const tool = companyTools(reserve, stash, args.inventory).find((s) => COMPANY_GATHER_TOOLS[g.kind].test(s.name))!;
+    const wear = (company.wear ??= {});
+    wear[tool.id] = (wear[tool.id] ?? 0) + COMPANY_JOB_MINUTES / (tool.quality ? LASTS[tool.quality] : 1);
+    if (wear[tool.id]! >= COMPANY_TOOL_LIFE_MINUTES) {
+      delete wear[tool.id];
+      const carried = !stash.items.includes(tool);
+      if (!carried)
+        stash.items = stash.items.flatMap((s) =>
+          s !== tool ? [s] : s.quantity > 1 ? [{ ...s, quantity: s.quantity - 1 }] : [],
+        );
+      out.broke = { id: tool.id, name: tool.name, carried };
     }
   } else if (job.kind === "craft") {
     let minutes = COMPANY_JOB_MINUTES;
