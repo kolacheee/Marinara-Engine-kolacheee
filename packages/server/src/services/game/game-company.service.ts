@@ -503,7 +503,7 @@ export function createGameCompany(db: DB) {
               ];
               companyStash(company, place.id);
               pending = pendingWith(meta, tagFor(b, place.name));
-              line = `${action.how === "bought" ? "Bought" : "Rented"} ${words} in ${place.name} for ${action.how === "bought" ? quote.price : quote.rent}.`;
+              line = `${action.how === "bought" ? "Bought" : "Rented"} a ${words} in ${place.name} for ${worldHomeSaid(action.how === "bought" ? quote.price : quote.rent, money.family)}${action.how === "bought" ? "" : " a month"}.`;
             } else if (action.action === "install") {
               const offers = companyStations(place.world, money.everyday);
               const why = companyCanInstall(
@@ -516,7 +516,7 @@ export function createGameCompany(db: DB) {
               pay(offer.price);
               building.stations.push(action.station);
               pending = pendingWith(meta, tagFor(building, place.name));
-              line = `Installed ${offer.words} in ${building.words} for ${offer.price}.`;
+              line = `Installed ${/^[aeiou]/i.test(offer.words) ? "an" : "a"} ${offer.words.toLowerCase()} in the ${building.words} for ${worldHomeSaid(offer.price, money.family)}.`;
             } else if (action.action === "upgrade") {
               const why = companyUpgradeReason(building, action.what);
               if (why || !building) throw refused(why ?? "needs-building");
@@ -529,7 +529,7 @@ export function createGameCompany(db: DB) {
                   : action.what === "store"
                     ? "a bigger store"
                     : `a better ${action.what}`;
-              line = `${building.words} in ${place.name} got ${got} for ${worldHomeSaid(price, money.family)}.`;
+              line = `The ${building.words} in ${place.name} got ${got} for ${worldHomeSaid(price, money.family)}.`;
             } else if (action.action === "shop") {
               if (
                 !building ||
@@ -542,13 +542,13 @@ export function createGameCompany(db: DB) {
                 throw refused("needs-shop");
               building.shop = action.enabled;
               pending = pendingWith(meta, tagFor(building, place.name));
-              line = `${building.words}: shop ${action.enabled ? "opened" : "closed"}.`;
+              line = `The shop in the ${building.words} ${action.enabled ? "opened" : "closed"}.`;
             } else if (action.action === "convoy") {
               const moved = companyConvoy(company, inventory, action, holdersAt(meta, place.id));
               if (!moved.ok) throw refused(moved.reason);
               company = moved.company;
               inventory = moved.stacks;
-              line = `Moved ${action.count} item(s) through the convoy at ${place.name}.`;
+              line = `Moved ${action.count} item${action.count === 1 ? "" : "s"} between the party and the store in ${place.name}.`;
             } else if (action.action === "money") {
               if (!companyCapacity(company, place.id)) throw refused("needs-building");
               const stash = companyStash(company, place.id);
@@ -570,7 +570,7 @@ export function createGameCompany(db: DB) {
                   },
                 ];
               }
-              line = `${action.deposit ? "Deposited" : "Withdrew"} ${action.amount} at ${place.name}.`;
+              line = `${action.deposit ? "Deposited" : "Withdrew"} ${worldHomeSaid(action.amount, money.family)} in ${place.name}.`;
             } else if (action.action === "cart") {
               const price = companyCartAsk(money.everyday);
               pay(price);

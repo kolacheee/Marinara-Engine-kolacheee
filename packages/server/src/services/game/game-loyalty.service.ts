@@ -13,6 +13,7 @@ import {
   type WorldActsPending,
 } from "@marinara-engine/shared";
 import { characterNamesLikelyMatch, removeMemberFromGameMetadata } from "./game-party-roster.js";
+import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
 import { reputationModifier } from "./reputation.service.js";
 
 /** The Game Master's word that a companion's own matter is seen through, in a `[reputation:]` tag. */
@@ -89,6 +90,14 @@ export function loyaltyDayPatch(
   if (lines.length) {
     const pending = (meta.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
     metadata.gameActsPending = { lines: [...pending.lines, ...lines].slice(-60), notable: true };
+  }
+  // The player reads it too, whatever the story makes of it.
+  if (told.warns.length || told.leaves.length) {
+    let journal = (meta.gameJournal as Journal | undefined) ?? createJournal();
+    for (const name of told.warns)
+      journal = addEventEntry(journal, "Company", `${name} will leave within the week unless things change.`);
+    for (const name of told.leaves) journal = addEventEntry(journal, "Company", `${name} has left the company.`);
+    metadata.gameJournal = journal;
   }
   if (!told.leaves.length) return { metadata, characterIds: now.characterIds };
   return withoutCompanions(meta, told.leaves, metadata, now);

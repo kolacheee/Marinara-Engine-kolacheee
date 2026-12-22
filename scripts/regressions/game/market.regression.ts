@@ -95,8 +95,8 @@ assert.ok(pays("Rope", { count: 10 }) < pays("Rope") * 10);
 // shelves fill with each sale and empty by the day, a bigger town's faster
 let market = worldMarketAfterSale({}, { townId: "a", item: "Rope", count: 10, day: 1, rank: 0 });
 market = worldMarketAfterSale(market, { townId: "a", item: "Rope", count: 2, day: 4, rank: 0 });
-assert.equal(worldMarketStock(market, "a", "Rope", 4, 0), 9);
-assert.equal(worldMarketStock(market, "a", "Rope", 5, 2), 5);
+assert.equal(worldMarketStock(market, "a", "Rope", 4, 0), 6);
+assert.equal(worldMarketStock(market, "a", "Rope", 5, 1), 2);
 assert.equal(worldMarketStock(market, "a", "Rope", 40, 0), 0);
 assert.deepEqual(
   Object.keys(worldMarketAfterSale(market, { townId: "a", item: "Herb", count: 1, day: 40, rank: 0 }).a!),

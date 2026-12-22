@@ -92,6 +92,41 @@ const gathered = day(company, { kind: "gather" });
 const ore = company.stashes.town!.items.filter((s) => s.name !== "Miner's pick");
 assert.ok(ore.length && ore.every((s) => s.name === "Iron ore" || s.name === "Silver nugget"), JSON.stringify(ore));
 assert.ok(Object.values(gathered.day.made).reduce((a, b) => a + b, 0) >= 8, "a day's takes, not one");
+// With tools for two things, a gatherer brings what a crafter posted here is short of, and leaves a full pile be.
+{
+  const both: CompanyJobWorld = {
+    ...jobs,
+    places: {
+      town: {
+        ...jobs.places.town!,
+        gather: [
+          { kind: "timber", item: "Firewood", rare: "Heartwood", difficulty: 1 },
+          { kind: "ore", item: "Iron ore", rare: "Silver nugget", difficulty: 1 },
+        ],
+      },
+    },
+    skills: { ada: { woodcutting: 400 } },
+  };
+  const brings = (piled: number, smith: boolean) => {
+    const held = fresh([
+      { id: "pick", name: "Miner's pick", quantity: 1 },
+      { id: "axe", name: "Axe", quantity: 1 },
+      ...(piled ? [{ id: "wood", name: "Firewood", quantity: piled }] : []),
+    ]);
+    const bea: GameReserve = { ...ada, id: "npc:bea", name: "Bea" };
+    if (smith)
+      held.members["npc:bea"] = {
+        since: 0,
+        wagePerDay: 0,
+        morale: 50,
+        job: { kind: "craft", station: "forge", recipe: "ingot" },
+      };
+    const args = { company: held, reserve: ada, job: { kind: "gather" as const }, inventory: [], day: 3, market: {} };
+    const made = companyJobDay({ ...args, world: both, reserves: [ada, bea] }).day.made;
+    return made["Iron ore"] ? "ore" : "wood";
+  };
+  assert.deepEqual([brings(0, false), brings(40, false), brings(0, true)], ["wood", "ore", "ore"]);
+}
 // The same day gives the same take (seeded), so settling twice can't differ.
 const again = fresh([{ id: "pick", name: "Miner's pick", quantity: 1 }]);
 day(again, { kind: "gather" });
@@ -166,6 +201,43 @@ const smith = settleCompany(
 assert.deepEqual(smith.skills, { ada: { smithing: 9.6 } });
 // Without the jobs context (an old caller), jobs don't run.
 assert.equal(settleCompany(meta, 4 * 1440 + 60).company.stashes.town!.money, 0);
+// With nothing in the store, the people waiting in a town eat from the place's money, and the journal says it once.
+{
+  const supplies = [
+    {
+      id: "provisions",
+      label: "Food",
+      names: ["Bread"],
+      stock: "Bread",
+      use: "day",
+      per: "member",
+      count: 1,
+      every: 1,
+      out: { effects: [], after: 2 },
+    },
+  ] as never;
+  const poor = (money: number) => ({
+    ...meta,
+    gameCompany: {
+      ...fresh([]),
+      supplies,
+      stashes: { town: { items: [], money, orders: [] } },
+      members: { "npc:ada": { since: 1440, wagePerDay: 0, morale: 50 } },
+    },
+  });
+  const each = Math.round(jobs.places.town!.dayFood);
+  const fed = settleCompany(poor(each * 10), 4 * 1440 + 60, { ...jobs, say: (n) => `${n} copper` });
+  assert.equal(fed.company.members["npc:ada"]!.hungry, false);
+  assert.equal(fed.company.stashes.town!.money, each * 7);
+  assert.ok(
+    fed.lines.includes(`Food and drink for the people waiting cost ${each * 3} copper.`),
+    fed.lines.join(" | "),
+  );
+  const broke = settleCompany(poor(0), 2 * 1440 + 60, jobs);
+  assert.ok(broke.lines.includes("Ada has nothing to eat."), broke.lines.join(" | "));
+  const still = settleCompany({ ...poor(0), gameCompany: broke.company }, 3 * 1440 + 60, jobs);
+  assert.deepEqual(still.lines, [], "the same hunger is not told again every day");
+}
 // The shop keeps what the smith posted beside it works with.
 {
   const both = fresh([{ id: "ingots", name: "Iron ingot", quantity: 40 }]);
@@ -359,7 +431,7 @@ const robbed = settleCompany({ gameCompany: rich(), gameReserves: [] }, 60 * 144
   ...jobs,
   say: (n) => `${n}c`,
 });
-const breakIns = robbed.lines.filter((l) => l.startsWith("Thieves broke into warehouse on the market street"));
+const breakIns = robbed.lines.filter((l) => l.startsWith("Thieves broke into the warehouse on the market street"));
 assert.ok(breakIns.length >= 2, robbed.lines.join(" | "));
 assert.match(breakIns[0]!, /took 1000 Iron knife and 1000c\.$/);
 assert.equal(robbed.company.watchedDay, 59);

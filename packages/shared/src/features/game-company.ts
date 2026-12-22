@@ -409,7 +409,15 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   let loyalty = jobs?.loyalty ?? gameLoyaltyBook(meta);
   const worked: Record<
     string,
-    { name: string; job: CompanyJob; days: number; made: Record<string, number>; earned: number; stopped?: string }
+    {
+      name: string;
+      job: CompanyJob;
+      days: number;
+      made: Record<string, number>;
+      earned: number;
+      stopped?: string;
+      before?: string;
+    }
   > = {};
   const company = companyFromMetadata(meta);
   let inventory = structuredClone((meta.gameInventory ?? []) as GameInventoryStack[]);
@@ -508,6 +516,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       arrived,
     );
   }
+  const coin = (amount: number) => jobs?.say?.(amount) ?? String(amount);
+  /** Food and water bought for each place in this stretch, told in one line. */
+  const bought: Record<string, number> = {};
   const pay = (stash: CompanyStash, amount: number) => {
     const fromStash = Math.min(stash.money, amount);
     const rest = amount - fromStash;
@@ -532,15 +543,15 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       if (pay(stash, b.rentPerMonth)) {
         b.nextRentDay += 30;
         delete b.warnedDay;
-        lines.push(`Rent paid for ${b.words}: ${b.rentPerMonth}.`);
+        lines.push(`Paid ${coin(b.rentPerMonth)} rent for the ${b.words}.`);
       } else if (b.warnedDay === undefined) {
         b.warnedDay = day;
-        tell(`Rent unpaid for ${b.words}; the rental ends after one day without payment.`, day);
+        tell(`Rent unpaid for the ${b.words}; the rental ends after one day without payment.`, day);
       } else if (day > b.warnedDay) {
         b.lapsed = true;
         ended.push(b);
         tell(
-          `Rental ended: ${b.words}. Stored goods remain held for recovery if property is acquired here again.`,
+          `Rental ended: the ${b.words}. Stored goods remain held for recovery if property is acquired here again.`,
           day,
         );
       }
@@ -569,8 +580,30 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       const stash = place ? companyStash(company, place) : { items: [], money: 0, orders: [] };
       const accessible = !!place && companyCapacity(company, place) > 0;
       member.supplies ??= {};
+      const before = { hungry: !!member.hungry, thirsty: !!member.thirsty, owed: !!member.wagesOwed };
       // Tick each day supply separately: supplies.ts shares its fractional away counter across supplies.
       for (const supply of company.supplies.filter((s) => s.use === "day")) {
+        // With the store empty, whoever waits in a town buys the day's food and water from the place's money.
+        const town = accessible ? jobs?.places[place!] : undefined;
+        if (town) {
+          const names = supply.names.map((name) => name.toLowerCase());
+          const has = stash.items
+            .filter((s) => names.includes(s.name.toLowerCase()))
+            .reduce((sum, s) => sum + s.quantity, 0);
+          const each = Math.max(1, Math.round(town.dayFood * (supply.id === "water" ? 0.5 : 1)));
+          const n = Math.min(Math.max(0, supply.count * days - has), Math.floor(stash.money / each));
+          if (n) {
+            stash.money -= n * each;
+            bought[place!] = (bought[place!] ?? 0) + n * each;
+            const item = supply.stock ?? supply.names[0]!;
+            const there = stash.items.find((s) => s.name === item && !s.quality);
+            if (there) there.quantity += n;
+            else {
+              const id = `company-${supply.id}-${place}-${day}-${r.id}`;
+              stash.items.push({ id, name: item, quantity: n });
+            }
+          }
+        }
         const held = (name: string) =>
           accessible
             ? stash.items
@@ -603,13 +636,29 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       if (member.hungry) loyalty = gameLoyaltyAfter(loyalty, r.name, "hungry").book;
       if (wages && day % 7 === 0)
         loyalty = gameLoyaltyAfter(loyalty, r.name, member.wagesOwed ? "unpaid" : "paid").book;
-      lines.push(
-        `${r.name}: ${days} day(s) of upkeep; ${member.hungry ? "hungry" : "fed"}${member.thirsty ? ", thirsty" : ""}${wages ? `; wages ${member.wagesOwed ? "owed" : "paid"}: ${wages}` : ""}.`,
-      );
+      // Told when it changes, not every day it goes on; the overview shows how each of them stands.
+      if (!!member.hungry !== before.hungry)
+        tell(member.hungry ? `${r.name} has nothing to eat.` : `${r.name} has food again.`, day);
+      if (!!member.thirsty !== before.thirsty)
+        tell(member.thirsty ? `${r.name} has nothing to drink.` : `${r.name} has water again.`, day);
+      if (!!member.wagesOwed !== before.owed)
+        tell(
+          member.wagesOwed
+            ? `${r.name}'s wages went unpaid: ${coin(member.wagesOwed)} owed.`
+            : `${r.name} was paid the wages owed.`,
+          day,
+        );
       // The days' work, after the day's food: a hungry worker still works (loyalty frets about hunger).
       const job = member.job;
       if (jobs && job && job.kind !== "rest" && job.kind !== "guard") {
-        const tally = (worked[r.id] ??= { name: r.name, job, days: 0, made: {}, earned: 0 });
+        const tally = (worked[r.id] ??= {
+          name: r.name,
+          job,
+          days: 0,
+          made: {},
+          earned: 0,
+          before: member.jobStopped,
+        });
         for (let d = Math.floor(member.since / 1440) - days; d < Math.floor(member.since / 1440); d++) {
           const one = companyJobDay({
             reserves,
@@ -675,9 +724,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       const words =
         companyBuildingsHere(company, placeId)[0]?.words ??
         companyCartsHere(company, placeId)[0]?.words ??
-        "the company's goods";
+        "company's goods";
       if (roll(2) < risk.foughtOff) {
-        tell(`Thieves tried ${words} in the night; ${guards.map((g) => g.name).join(", ")} drove them off.`, day);
+        tell(`Thieves tried the ${words} in the night; ${guards.map((g) => g.name).join(", ")} drove them off.`, day);
         guardsFoughtOff(
           guards.map((g) => g.id),
           day,
@@ -696,22 +745,19 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         lost.push(`${n} ${best.name}`);
       }
       if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
-      if (lost.length) tell(`Thieves broke into ${words} in the night and took ${lost.join(" and ")}.`, day);
+      if (lost.length) tell(`Thieves broke into the ${words} in the night and took ${lost.join(" and ")}.`, day);
     }
   }
   company.watchedDay = Math.max(company.watchedDay, today - 1);
-  // One line a worker for the whole stretch, however many days passed.
-  for (const t of Object.values(worked))
-    lines.push(
-      companyJobLine(
-        t.name,
-        t.job,
-        t.days,
-        t.made,
-        t.earned ? (jobs?.say?.(t.earned) ?? String(t.earned)) : null,
-        t.stopped,
-      ),
-    );
+  // One entry for the whole stretch, however many days passed. A worker still stopped for the same reason is left out.
+  const work = Object.values(worked)
+    .filter((t) => t.earned || Object.values(t.made).some(Boolean) || t.stopped !== t.before)
+    .map((t) => companyJobLine(t.name, t.job, t.days, t.made, t.earned ? coin(t.earned) : null, t.stopped));
+  const spent = Object.values(bought).reduce((sum, n) => sum + n, 0);
+  // Board alone is no news on an ordinary day.
+  if (spent && (work.length || today - Math.floor(first / 1440) > 1))
+    work.push(`Food and drink for the people waiting cost ${coin(spent)}.`);
+  if (work.length) lines.push(work.join(" "));
   // Word kept for the Game Master, each by the day it happened, so a long settle keeps what daily ones would.
   company.news = [...(company.news ?? []), ...news].filter((n) => n.day >= today - COMPANY_NEWS_DAYS).slice(-8);
   if (!company.news.length) delete company.news;

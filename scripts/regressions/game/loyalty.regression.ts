@@ -92,6 +92,7 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
   assert.deepEqual(next.metadata.gameCharacterCards, [{ name: "Hero" }, { name: "Ana" }]);
   const lines = (next.metadata.gameActsPending as { lines: string[] }).lines;
   assert.match(lines.join("\n"), /told of a personal matter.*Cy[\s\S]*lost Bo/u);
+  assert.match(JSON.stringify(next.metadata.gameJournal), /Bo has left the company\./u);
   // a hungry day wears on everybody
   const starved = loyaltyDayPatch(meta, { ...now, day: 10, hungry: true })!;
   assert.equal(gameLoyaltyBook(starved.metadata).ana!.warned, 10);

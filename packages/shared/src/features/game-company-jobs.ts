@@ -72,6 +72,9 @@ export interface CompanyJobWorld {
 /** Good spots a worker gets to in a day near their post: a spot grows back in days, so a day's walk finds only so many. */
 const COMPANY_GATHER_SPOTS = 16;
 
+/** A good day's take of one thing: with a pile like that in store, a gatherer turns to something else. */
+const GATHER_PILE = 30;
+
 /** The tool a gathering job needs, in the words most kits use; the member or the stash must hold one. */
 export const COMPANY_GATHER_TOOLS: Readonly<Record<WorldGatherKind, RegExp>> = Object.freeze({
   herb: /\b(sickle|knife|shears|herb(alist)?'?s? (kit|pouch|satchel)|trowel|scalpel)\b/i,
@@ -162,14 +165,16 @@ export function companyJobBlocked(
   return undefined;
 }
 
-/** The gathering a member can do here: a kind the land gives and they hold (or the stash holds) the tool for, the one
- *  they are best at. */
+/** The gathering a member can do here: a kind the land gives and they hold (or the stash holds) the tool for. What a
+ *  crafter posted here is short of comes first, then what the store isn't already piled with, then what they are best
+ *  at. */
 function companyGatherKind(
   reserve: GameReserve,
   place: CompanyJobPlace,
   stash: CompanyStash,
   inventory: readonly GameInventoryStack[],
   skills?: GameLifeSkillBook,
+  wanted: readonly string[] = [],
 ): CompanyJobPlace["gather"][number] | undefined {
   const tools = [...inventory.filter((s) => s.holder && same(s.holder, reserve.name)), ...stash.items].map(
     (s) => s.name,
@@ -177,7 +182,10 @@ function companyGatherKind(
   const can = place.gather.filter((g) => tools.some((t) => COMPANY_GATHER_TOOLS[g.kind].test(t)));
   const level = (g: (typeof can)[number]) =>
     skills ? gameLifeSkillLevel(gameLifeSkillsOf(skills, reserve.name)[GAME_GATHER_SKILL[g.kind]]) : 0;
-  return can.sort((a, b) => level(b) - level(a))[0];
+  const short = (g: (typeof can)[number]) =>
+    wanted.some((w) => (same(w, g.item) || same(w, g.rare)) && countIn(stash.items, w) < GATHER_PILE) ? 0 : 1;
+  const piles = (g: (typeof can)[number]) => Math.floor(countIn(stash.items, g.item) / GATHER_PILE);
+  return can.sort((a, b) => short(a) - short(b) || piles(a) - piles(b) || level(b) - level(a))[0];
 }
 
 const companyRecipesFor = (job: Extract<CompanyJob, { kind: "craft" }>, place: CompanyJobPlace) =>
@@ -245,7 +253,14 @@ export function companyJobDay(args: {
   let serial = 0;
   const id = () => `job-${placeId}-${day}-${who.toString(36)}-${serial++}`;
   if (job.kind === "gather") {
-    const g = companyGatherKind(reserve, place, stash, args.inventory, world.skills)!;
+    const g = companyGatherKind(
+      reserve,
+      place,
+      stash,
+      args.inventory,
+      world.skills,
+      companyCraftInputs(company, args.reserves ?? [], placeId, place),
+    )!;
     const perks = gameLifeSkillPerks(gameLifeSkillLevel(skills[GAME_GATHER_SKILL[g.kind]]));
     const takes = Math.max(
       1,
