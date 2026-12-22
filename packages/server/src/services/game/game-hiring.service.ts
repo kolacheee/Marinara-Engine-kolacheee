@@ -45,6 +45,8 @@ const refusalText: Record<GameHiringReason, string> = {
 };
 const refused = (reason: GameHiringReason) => new GameRouteRefusal(409, { error: refusalText[reason], reason });
 
+const sentence = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
+
 export function createGameHiring(db: DB) {
   const chats = createChatsStorage(db);
   async function context(chatId: string, meta: Record<string, unknown>) {
@@ -100,8 +102,8 @@ export function createGameHiring(db: DB) {
           return {
             id: `${place.id}:${period}:${person.id}`,
             name: person.name,
-            look: [person.age, person.build, person.hair, person.mark].filter(Boolean).join(", "),
-            line: `${person.role}. ${person.temperament}; ${person.value}.`,
+            look: sentence([person.age, person.build, person.hair, person.mark].filter(Boolean).join(", ")),
+            line: `${sentence(`${person.role}, ${person.temperament}`)}. Cares about ${person.value}.`,
             fee,
             feeSaid: worldHomeSaid(fee, money.family),
           };

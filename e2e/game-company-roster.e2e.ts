@@ -10,7 +10,7 @@ import {
   rulesetItemBook,
 } from "../packages/shared/src/index.js";
 
-test("the Party pane shows a fifth person in reserve and hires from the tavern board", async ({ page, request }) => {
+test("the Party pane shows a fifth person in reserve and hires from the tavern board", async ({ page, request }, testInfo) => {
   test.setTimeout(180_000);
   const created = await request.post("/api/chats", {
     data: { name: "Hiring company", mode: "game", characterIds: [] },
@@ -84,6 +84,7 @@ test("the Party pane shows a fifth person in reserve and hires from the tavern b
         )
         .first(),
     ).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("hiring-board.png") });
     await board.getByRole("button", { name: `Hire ${offer.name} for ${offer.feeSaid}`, exact: true }).click();
     await expect(board.getByRole("status")).toHaveText("The recruit joined your company.");
     await expect(reserve.getByText(offer.name, { exact: false }).first()).toBeVisible();

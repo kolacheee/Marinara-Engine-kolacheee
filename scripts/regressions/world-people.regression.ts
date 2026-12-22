@@ -219,21 +219,22 @@ const thornmere = placeNamed("Thornmere");
   const cast = worldCast({ ...few, world: compileGameWorld(few) }, thornmere.id);
   assert.equal(new Set(cast.map((person) => person.name.toLowerCase())).size, cast.length, "never the same name twice");
   assert.ok(cast.filter((person) => person.named).length <= 2, "two names make at most two named people");
+  const unnamed = cast.filter((person) => !person.named);
+  assert.ok(unnamed.length && unnamed.every((person) => person.name.startsWith(person.role)));
+  assert.deepEqual(
+    worldPeopleNamed({ ...few, world: compileGameWorld(few) }, [thornmere.id], unnamed.map((p) => p.name).join(" ")),
+    [],
+    "a role is not a name",
+  );
 }
 
-// ── A world with no names calls its people by their role ──
+// ── A world with no names gives its people spare ones in the setting's sound ──
 {
   const nameless = { ...inputs, brief: { ...checked.brief, peopleNames: [] } };
   const world = { ...nameless, world: compileGameWorld(nameless) };
   const cast = worldCast(world, thornmere.id);
-  assert.ok(cast.every((person) => !person.named));
+  assert.ok(cast.every((person) => person.named && person.name !== person.role));
   assert.equal(new Set(cast.map((person) => person.name)).size, cast.length);
-  assert.ok(cast.every((person) => person.name === person.role || person.name.startsWith(`${person.role} `)));
-  assert.deepEqual(
-    worldPeopleNamed(world, [thornmere.id], cast.map((person) => person.name).join(" ")),
-    [],
-    "a role is not a name",
-  );
 }
 
 // ── A kit without people words draws from the defaults ──

@@ -8,6 +8,7 @@ import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
+import { worldSpareNames } from "./person-names.js";
 import {
   worldCastFates,
   worldEventWoe,
@@ -157,6 +158,12 @@ export function worldCastSize(place: WorldPlace, settlement: WorldPlace): number
   return place === settlement ? 3 + 3 * (settlement.rank ?? 0) : 2 + (settlement.rank ?? 0);
 }
 
+/** The names a culture's people are given: the brief's, or the setting's spare ones where it has none. */
+function worldNamesOf({ kit, brief }: Pick<GameWorld, "kit" | "brief">, culture: string) {
+  const own = brief.peopleNames.find((group) => group.culture === culture);
+  return own?.given.length ? own : worldSpareNames(kit);
+}
+
 /**
  * The people of one place: a settlement, or a place inside one (its own, fewer). A place above the
  * settlements (a province, a system) has no people of its own. Names are unique within the place.
@@ -197,9 +204,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     const from = foreign ? outerPlaces.filter((each) => each.culture === culture) : [];
     const origin = from.length ? pick(from, random).name : undefined;
     const role = weighted(roleWeights, random);
-    const names = brief.peopleNames.find((group) => group.culture === culture);
+    const names = worldNamesOf(game, culture);
     let name = "";
-    for (let attempt = 0; attempt < 12 && names?.given.length; attempt++) {
+    for (let attempt = 0; attempt < 12; attempt++) {
       const full = worldFullName(names, random);
       if (!used.has(full.toLowerCase())) {
         name = full;
@@ -208,8 +215,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     }
     const named = name !== "";
     if (!named) {
-      // ponytail: a world with no names for this culture calls them by their role; the brief's name
-      // lists (or a kit's own syllables, later) replace this.
+      // a short list of names that has run out: they go by their role
       let n = 1;
       name = role;
       while (used.has(name.toLowerCase())) name = `${role} ${++n}`;
@@ -284,23 +290,21 @@ export function worldSuccessorOf(
   random: () => number,
   name?: string,
 ): WorldPerson | undefined {
-  const { kit, brief, world } = game;
+  const { kit, world } = game;
   const words = peopleWords(kit);
   const place = world.places.find((each) => each.id === before.placeId);
   const kin = fate.relation === "spouse" || fate.relation === "child";
   const from = fate.relation === "outsider" && fate.by ? world.places.find((each) => each.name === fate.by) : undefined;
   const culture = from?.culture ?? (fate.relation === "outsider" ? (place?.culture ?? before.culture) : before.culture);
-  const names = brief.peopleNames.find((group) => group.culture === culture);
+  const names = worldNamesOf(game, culture);
   let chosen = name?.trim() ?? "";
-  for (let attempt = 0; !chosen && attempt < 12 && names?.given.length; attempt++) {
+  for (let attempt = 0; !chosen && attempt < 12; attempt++) {
     let full = worldFullName(names, random);
     if (kin && before.named) full = worldWithFamilyName(full, before.name, names.order);
     if (!used.has(full.toLowerCase())) chosen = full;
   }
-  // A world with no names for this culture keeps calling them by their role.
-  if (!chosen && names?.given.length) return undefined;
-  if (!chosen) chosen = before.name;
-  else used.add(chosen.toLowerCase());
+  if (!chosen) return undefined;
+  used.add(chosen.toLowerCase());
   const { origin: _origin, succeeds: _succeeds, ...rest } = before;
   return {
     ...rest,

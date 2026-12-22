@@ -157,8 +157,13 @@ try {
     refusal((s) => (s.events![1]!.when = { on: "meet", person: `${ashford.id}-999` })),
     /no person/,
   );
-  // Without a brief's names, people go by their role: a story cannot know them by name.
-  const plain = checkWorldBrief(kit, { briefVersion: 1, premise: "A river kingdom", places: checked.brief.places });
+  // Once a brief's few names run out, people go by their role: a story cannot know them by name.
+  const plain = checkWorldBrief(kit, {
+    briefVersion: 1,
+    premise: "A river kingdom",
+    places: checked.brief.places,
+    peopleNames: kit.cultures.map((culture) => ({ culture: culture.id, given: ["Ama"], family: [] })),
+  });
   assert.ok(plain.ok);
   const plainGame: GameWorld = {
     kit,
