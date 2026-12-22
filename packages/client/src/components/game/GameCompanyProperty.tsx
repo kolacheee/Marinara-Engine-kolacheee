@@ -11,6 +11,7 @@ import {
   type GameReserve,
   worldHomeSaid,
   companyCartsHere,
+  companyStandingDiscount,
   COMPANY_CART_CAPACITY,
 } from "@marinara-engine/shared";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
@@ -102,6 +103,13 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                     ? t("game.company.permitUntil", { day: data.company.permits[data.placeId]!.until })
                     : t("game.company.noPermit")}
                 </p>
+                {companyStandingDiscount(data.company.standing?.[data.placeId] ?? 0) > 0 ? (
+                  <p>
+                    {t("game.company.standing", {
+                      percent: Math.round(companyStandingDiscount(data.company.standing?.[data.placeId] ?? 0) * 100),
+                    })}
+                  </p>
+                ) : null}
                 {(data.permits ?? []).map((p) => (
                   <button
                     type="button"

@@ -6170,6 +6170,7 @@
   "game.company.sendCartGo": "Send {{cart}} with the stash's goods",
   "game.company.shop": "Use as a shop",
   "game.company.stackLine": "{{name}} × {{count}} · {{holder}}",
+  "game.company.standing": "The company's trade here has earned it standing: permits cost {{percent}}% less.",
   "game.company.stash": "Stash: {{used}} / {{capacity}} stacks · {{money}}",
   "game.company.stashName": "Stash",
   "game.company.station.enchanting": "Enchanting table",

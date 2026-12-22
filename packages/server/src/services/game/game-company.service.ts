@@ -382,7 +382,7 @@ export function createGameCompany(db: DB) {
         town && money
           ? (["day", "week", "season"] as const).map((length) => ({
               length,
-              price: companyPermitAsk(town.rank ?? 0, money.everyday, length),
+              price: companyPermitAsk(town.rank ?? 0, money.everyday, length, company.standing?.[town.id]),
             }))
           : [],
       day: Math.floor(companyNow(meta) / 1440),
@@ -596,7 +596,12 @@ export function createGameCompany(db: DB) {
               line = `${cart.words} set out from ${place.name} for ${dest.name} (${days} day${days === 1 ? "" : "s"}) with ${cargo.length} load${cargo.length === 1 ? "" : "s"}${names.length ? `, ${names.join(", ")}` : ""}${action.hired ? ` and ${action.hired} hired guard${action.hired === 1 ? "" : "s"}` : ""}.`;
             } else if (action.action === "permit") {
               const town = place.world.world.places.find((p) => p.id === place.id)!;
-              const price = companyPermitAsk(town.rank ?? 0, money.everyday, action.length);
+              const price = companyPermitAsk(
+                town.rank ?? 0,
+                money.everyday,
+                action.length,
+                company.standing?.[place.id],
+              );
               pay(price);
               const today = Math.floor(now / 1440);
               const held = company.permits?.[place.id]?.until ?? today - 1;
