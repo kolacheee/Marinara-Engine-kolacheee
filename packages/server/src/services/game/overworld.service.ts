@@ -299,7 +299,7 @@ function overworldLabour(
     level,
     perks: { ...perks, time: perks.time / pace },
     learn: (minutes: number) => {
-      const learnt = gameLifeSkillPractise(book, who, { ...work, minutes });
+      const learnt = gameLifeSkillPractise(book, who, { ...work, minutes, beside: names });
       const up = learnt.level > learnt.before ? { name: who, skill: work.skill, level: learnt.level } : null;
       return {
         up,

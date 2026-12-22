@@ -49,7 +49,15 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
         // life skills: Ana has mined, cut and picked for years, the rest have not
         gameCharacterCards: [{ name: "Ana" }, { name: "Bo" }],
         gameLifeSkills: {
-          ana: { herbalism: 400, mining: 400, woodcutting: 400, salvaging: 400, fishing: 400 },
+          ana: {
+            herbalism: 400,
+            mining: 400,
+            woodcutting: 400,
+            salvaging: 400,
+            fishing: 400,
+            smithing: 400,
+            tinkering: 400,
+          },
           bo: { medicine: 19 },
         },
         gameSessionStatus: "active",
@@ -191,6 +199,9 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await expect(remedy).toContainText("Ana: Medicine level 1");
     await who.selectOption("Bo");
     await expect(remedy).toContainText("Bo: Medicine level 1");
+    // Ana knows the forge and the workbench, and shows Bo
+    await expect(panel.getByText("Learns faster beside Ana.").first()).toBeAttached();
+    await expect(remedy).not.toContainText("Learns faster");
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-craft.png`) });
     await remedy.getByRole("button", { name: "Make" }).click();
     await expect(page.getByText(/Bo made 1 × Herbal remedy at camp/u).first()).toBeVisible({ timeout: 20_000 });

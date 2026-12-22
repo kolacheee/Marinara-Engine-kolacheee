@@ -98,6 +98,21 @@ export function gameLifeSkillWorker(
   return named ?? gameLifeSkillBest(book, names, skill);
 }
 
+/** Who shows somebody how it's done: the best of those with them, once they are three levels better at it. The
+ *  learner gains half again as much from the work, and twice as much from somebody six levels better. */
+export function gameLifeSkillTeacher(
+  book: GameLifeSkillBook,
+  learner: string,
+  names: readonly string[],
+  skill: GameLifeSkill,
+): { name: string; pace: number } | null {
+  const name = gameLifeSkillBest(book, names, skill);
+  const ahead =
+    gameLifeSkillLevel(gameLifeSkillsOf(book, name)[skill]) -
+    gameLifeSkillLevel(gameLifeSkillsOf(book, learner)[skill]);
+  return ahead >= 3 ? { name, pace: ahead >= 6 ? 2 : 1.5 } : null;
+}
+
 export interface GameLifeSkillPractice {
   skill: GameLifeSkill;
   minutes: number;
@@ -105,6 +120,8 @@ export interface GameLifeSkillPractice {
   difficulty: number;
   /** A reserve at a job learns at half the pace. */
   reserve?: boolean;
+  /** Everyone working in the same place: a master among them teaches. */
+  beside?: readonly string[];
 }
 
 /** Work done, written into the book. Work three levels below the worker teaches nothing, so the simplest recipe
@@ -117,8 +134,9 @@ export function gameLifeSkillPractise(
   const had = gameLifeSkillsOf(book, name);
   const before = gameLifeSkillLevel(had[work.skill]);
   const past = before - work.difficulty;
+  const taught = gameLifeSkillTeacher(book, name, work.beside ?? [], work.skill)?.pace ?? 1;
   const pace = past >= 3 ? 0 : past === 2 ? 0.5 : 1;
-  const gained = (Math.max(0, work.minutes) / 10) * pace * (work.reserve ? 0.5 : 1);
+  const gained = (Math.max(0, work.minutes) / 10) * pace * (work.reserve ? 0.5 : 1) * taught;
   if (!gained || !gameLifeSkillKey(name)) return { book, before, level: before };
   const points = Math.min(
     gameLifeSkillPointsAt(GAME_LIFE_SKILL_MAX),

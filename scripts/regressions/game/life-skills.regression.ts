@@ -10,8 +10,8 @@ import {
   gameLifeSkillBook,
   gameLifeSkillLevel,
   gameLifeSkillPerks,
-  gameLifeSkillPointsAt,
   gameLifeSkillPractise,
+  gameLifeSkillPointsAt,
   gameLifeSkillsOf,
   gameLifeSkillWorker,
   gameRecipeWork,
@@ -194,3 +194,14 @@ console.log("made goods in a fight ok");
   assert.equal(join({ ...kit, gameLifeSkills: { ada: { cooking: 9 } } }).gameLifeSkills, undefined);
 }
 console.log("what a recruit already knows ok");
+
+// A master beside a beginner teaches: half again as much from three levels ahead, twice from six.
+{
+  const work = { skill: "smithing", minutes: 60, difficulty: 3 } as const;
+  const gained = (level: number, beside: string[]) =>
+    gameLifeSkillPractise({ ana: { smithing: gameLifeSkillPointsAt(level) } }, "Bo", { ...work, beside }).book.bo!
+      .smithing;
+  assert.deepEqual([gained(3, ["Ana", "Bo"]), gained(4, ["Ana", "Bo"]), gained(7, ["Bo", "Ana"])], [6, 9, 12]);
+  assert.equal(gained(7, ["Bo"]), 6, "a master somewhere else teaches nobody");
+}
+console.log("teaching ok");

@@ -48,7 +48,9 @@ import {
   WORLD_ROAM_AT_PLACE,
   type WeatherType,
   type WorldSeason,
+  gameLifeSkillKey,
   gameLifeSkillLevel,
+  gameLifeSkillTeacher,
   gameRecipeWork,
   type GameLifeSkill,
 } from "@marinara-engine/shared";
@@ -153,13 +155,16 @@ export function WorldOverworld({
   const worker = workers.some((each) => each.name === askedWorker) ? askedWorker : "";
   const makerOf = (skill: GameLifeSkill) => {
     const levelled = workers.map((each) => ({ name: each.name, level: gameLifeSkillLevel(each.skills[skill]) }));
-    return (
+    const maker =
       levelled.find((each) => each.name === worker) ??
       levelled.reduce<(typeof levelled)[number] | undefined>(
         (best, each) => (best && best.level >= each.level ? best : each),
         undefined,
-      )
-    );
+      );
+    if (!maker) return undefined;
+    const book = Object.fromEntries(workers.map((each) => [gameLifeSkillKey(each.name), each.skills]));
+    const names = workers.map((each) => each.name);
+    return { ...maker, teacher: gameLifeSkillTeacher(book, maker.name, names, skill)?.name };
   };
   const tellLevel = useCallback(
     (up?: OverworldLevelUp) => {
@@ -1527,6 +1532,7 @@ export function WorldOverworld({
                             skill: t(`game.lifeSkills.${work.skill}`),
                             level: maker.level,
                           })}
+                          {maker.teacher ? <> {t("game.lifeSkills.taught", { name: maker.teacher })}</> : null}
                         </div>
                       )}
                       {goodsEffects[recipe.output.item] && (

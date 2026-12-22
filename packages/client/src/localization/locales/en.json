@@ -6224,6 +6224,7 @@
   "game.lifeSkills.progress": "{{skill}}: progress to the next level",
   "game.lifeSkills.salvaging": "Salvaging",
   "game.lifeSkills.smithing": "Smithing",
+  "game.lifeSkills.taught": "Learns faster beside {{name}}.",
   "game.lifeSkills.tinkering": "Tinkering",
   "game.lifeSkills.title": "Life skills",
   "game.lifeSkills.trading": "Trading",
