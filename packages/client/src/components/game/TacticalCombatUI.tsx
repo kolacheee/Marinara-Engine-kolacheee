@@ -1225,6 +1225,40 @@ export function TacticalCombatUI({
           ),
     [grid3d],
   );
+  // A board that scrolls opens on the party, and follows the unit picked (Codex playtest 19: a fight opened with the
+  // active unit and the player below the visible board).
+  const framedOnce = useRef(false);
+  const frameUnitId =
+    selectedUnitId ??
+    (framedOnce.current
+      ? null
+      : ((
+          liveState?.units.find((u) => u.side === "party" && u.isPlayer && u.hp > 0) ??
+          liveState?.units.find((u) => u.side === "party" && u.hp > 0)
+        )?.id ?? null));
+  useEffect(() => {
+    const room = room3d.current;
+    if (!room || !frameUnitId) return;
+    if (room.scrollHeight <= room.clientHeight + 4 && room.scrollWidth <= room.clientWidth + 4) return;
+    const bar = room.querySelector<HTMLElement>(`[data-unit-bar="${CSS.escape(frameUnitId)}"]`);
+    if (!bar) return;
+    framedOnce.current = true;
+    const box = room.getBoundingClientRect();
+    const at = bar.getBoundingClientRect();
+    const margin = 48;
+    // only when it is out of sight or near the edge, so the board does not jump about under the player
+    const inSight =
+      at.top >= box.top + margin &&
+      at.bottom <= box.bottom - margin &&
+      at.left >= box.left + margin &&
+      at.right <= box.right - margin;
+    if (inSight) return;
+    room.scrollTo({
+      top: room.scrollTop + at.top - box.top - box.height / 2,
+      left: room.scrollLeft + at.left - box.left - box.width / 2,
+      behavior: "smooth",
+    });
+  }, [frameUnitId, gridW, gridH]);
   const turn3d = useBoard3dTurn();
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
   // The squares and the fighters are each on a plane of their own, tipped back alike.
