@@ -109,11 +109,11 @@ export function MarinaraFightPanel({
               </div>
             );
           })}
-      {/* Channel Element: a Channeler's element, a bonus action once between their turns; the AI channels its own. */}
+      {/* Channel Element: a Channeler's element, a bonus action once between their turns; one the AI plays channels its own. */}
       {!over &&
         onChannel &&
         party
-          .filter((unit) => unit.hp > 0 && unit.marinara?.channel)
+          .filter((unit) => unit.hp > 0 && unit.marinara?.channel && !unit.marinara.channel.auto)
           .map((unit) => {
             const channel = unit.marinara!.channel!;
             return (
@@ -128,12 +128,12 @@ export function MarinaraFightPanel({
                   {t("game.combat.marinara.channel", { name: unit.name })}
                 </span>
                 {channel.choices.map((type) => {
-                  const current = !channel.auto && channel.element === type;
+                  const current = channel.element === type;
                   return (
                     <button
                       key={type}
                       type="button"
-                      disabled={channel.auto || busy || current || !channel.ready}
+                      disabled={busy || current || !channel.ready}
                       aria-pressed={current}
                       onClick={() => onChannel(unit.id, type)}
                       className={
@@ -147,9 +147,6 @@ export function MarinaraFightPanel({
                     </button>
                   );
                 })}
-                {channel.auto && (
-                  <span className="text-[var(--muted-foreground)]">{t("game.combat.marinara.channelAuto")}</span>
-                )}
               </div>
             );
           })}

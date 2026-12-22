@@ -887,8 +887,17 @@ export function GameCombatUI({
       const art = Math.min(96, (eastWestBox.height - (tallest - 1) * 8) / tallest - 80);
       if (!best || art > best.art + 4) best = { perColumn, art };
     }
-    best ??= { perColumn: 3, art: (eastWestBox.height - 16) / 3 - 80 };
-    return { perColumn: best.perColumn, artSize: Math.round(Math.max(32, best.art)) };
+    if (best) return { perColumn: best.perColumn, artSize: Math.round(Math.max(32, best.art)), tight: false };
+    // A whole company beside the party: cards with name and HP only, in columns 84px across.
+    let tight = { perColumn: 8, art: 24 };
+    for (const perColumn of [3, 4, 5, 6, 7, 8]) {
+      const columns = [...stageColumns(enemies, "enemy", perColumn), ...stageColumns(party, "player", perColumn)];
+      const tallest = Math.max(1, ...columns.map((column) => column.length));
+      if (columns.length * 84 + Math.max(0, columns.length - 2) * 8 + 24 + 48 > eastWestBox.width) continue;
+      const art = Math.min(56, (eastWestBox.height - (tallest - 1) * 4) / tallest - 48);
+      if (art > tight.art) tight = { perColumn, art };
+    }
+    return { perColumn: tight.perColumn, artSize: Math.round(tight.art), tight: true };
   }, [eastWest, eastWestBox, enemies, party]);
   const [openDrawer, setOpenDrawer] = useState<MobileDrawerKind>(null);
 
@@ -2205,7 +2214,9 @@ export function GameCombatUI({
             // Both rows are sized to their cards, foes at the top and the party at the foot: WebKit squeezed the
             // party's auto row to 34 px beside a 1fr row, which cut it off at the avatars (game panel 6, M3).
             className={cn(
-              "relative z-0 grid min-h-0 flex-1 grid-rows-[auto_max-content] content-between overflow-y-auto overflow-x-hidden px-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              "relative z-0 grid min-h-0 flex-1 content-between overflow-y-auto overflow-x-hidden px-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              // A whole company beside the party scrolls in what the foes leave, so they stay in reach.
+              party.length > 6 ? "grid-rows-[max-content_minmax(0,1fr)]" : "grid-rows-[auto_max-content]",
               // A crowded stage (more than four on a side) spends its height on cards, not spacing.
               crowdedStage ? "gap-y-2 py-1" : "gap-y-[clamp(1.25rem,5svh,2.5rem)] py-[clamp(0.5rem,2svh,1rem)]",
             )}
@@ -2257,7 +2268,9 @@ export function GameCombatUI({
 
             <div
               className={cn(
-                "min-h-min shrink-0 overflow-x-auto overflow-y-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                party.length > 6
+                  ? "min-h-0 overflow-y-auto"
+                  : "min-h-min shrink-0 overflow-x-auto overflow-y-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
                 crowdedStage ? "pb-1" : "pb-[clamp(0.75rem,3svh,1.5rem)]",
               )}
             >
@@ -2970,18 +2983,28 @@ export function GameCombatUI({
           // columns.
           <div
             ref={eastWestStageRef}
-            className="relative flex h-full min-h-0 w-full flex-nowrap items-stretch justify-evenly gap-12 overflow-visible px-3 pb-[clamp(0.25rem,1.5svh,0.75rem)] pt-10 sm:px-6"
+            className={cn(
+              "relative flex h-full min-h-0 w-full flex-nowrap items-stretch justify-evenly overflow-visible px-3 pb-[clamp(0.25rem,1.5svh,0.75rem)] pt-10 sm:px-6",
+              eastWestLayout?.tight ? "gap-6" : "gap-12",
+            )}
           >
             {(["enemy", "player"] as const).map((side) => {
               const list = side === "enemy" ? enemies : party;
               const columns = stageColumns(list, side, eastWestLayout?.perColumn ?? 3);
               return (
-                <div key={side} data-stage-side={side} className="flex flex-nowrap items-stretch gap-6">
+                <div
+                  key={side}
+                  data-stage-side={side}
+                  className={cn("flex flex-nowrap items-stretch", eastWestLayout?.tight ? "gap-2" : "gap-6")}
+                >
                   {columns.map((column, c) => (
                     <div
                       key={`${side}-${c}`}
                       data-row={column[0]?.marinara?.row}
-                      className="flex min-w-[120px] shrink-0 flex-col items-center justify-center gap-2"
+                      className={cn(
+                        "flex shrink-0 flex-col items-center justify-center",
+                        eastWestLayout?.tight ? "min-w-[84px] gap-1" : "min-w-[120px] gap-2",
+                      )}
                     >
                       {column.map((combatant) => {
                         const i = party.indexOf(combatant);
@@ -3011,6 +3034,7 @@ export function GameCombatUI({
                               damagePopups={damagePopups.filter((p) => p.targetId === combatant.id)}
                               dialogueLines={combatDialogueLayout.byCombatantId.get(combatant.id)}
                               artSize={eastWestLayout?.artSize}
+                              tight={eastWestLayout?.tight}
                               onDismissDialogue={dismissCombatDialogueLine}
                             />
                           </div>
@@ -3750,6 +3774,7 @@ function CombatantCard({
   onDismissDialogue,
   compact = false,
   artSize,
+  tight = false,
   lines = 2,
   elements,
 }: {
@@ -3765,6 +3790,8 @@ function CombatantCard({
   compact?: boolean;
   /** An east-west stage's art size in px: the card takes its column's 120px, its art this square. */
   artSize?: number;
+  /** Too many fighters for full cards on an east-west stage: name and HP only, 84px across. */
+  tight?: boolean;
   /** Lines of cards on a phone's stacked stage, both sides together. */
   lines?: number;
   elements?: WorldElementSet;
@@ -3772,7 +3799,7 @@ function CombatantCard({
   const { t: localizeUi } = useUiTranslation();
   // A crowded phone stage (three or more lines of cards) shows name and HP only; stamina and MP are
   // in the Fighters list.
-  const slim = compact && lines > 2;
+  const slim = tight || (compact && lines > 2);
   // An aura's colour is its element's own in a setting kit's set, else the older colours by its word, as a
   // game without a kit (Classic Game Mode) always drew them.
   const auraColor = combatant.elementAura
@@ -3807,7 +3834,7 @@ function CombatantCard({
   const compactFitWidth = `calc((100vw - 2.5rem) / ${combatantCount})`;
   const cardStyle: CombatantCardStyle = {
     "--combat-card-width": artSize
-      ? `${Math.max(120, artSize + 24)}px`
+      ? `${tight ? 84 : Math.max(120, artSize + 24)}px`
       : slim
         ? // A crowded phone stage: a line's share of the width (three across at most), for name and HP.
           `min(calc((100vw - 2.5rem) / ${combatantCount}), 7.5rem)`

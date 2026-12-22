@@ -65,12 +65,15 @@ export function CombatAiControls({
           name: party.find((other) => other.id === orders.protectId)?.name ?? orders.protectId,
         })
       : t(`game.combat.ai.posture.${orders?.posture ?? "guard"}`);
-  const orderLine = onOrders
+  // A whole company may stand beside the party: the closed panel names the first few.
+  const orderList = onOrders
     ? party
         .filter((member) => member.id !== leader && member.hp > 0 && (member.controller ?? defaultController) === "ai")
         .map((member) => t("game.combat.ai.orderSummary", { name: member.name, posture: postureLabel(member.orders) }))
-        .join(", ")
-    : "";
+    : [];
+  const orderLine = [...orderList.slice(0, 4), ...(orderList.length > 4 ? [`+${orderList.length - 4}`] : [])].join(
+    ", ",
+  );
   return (
     <details
       data-game-section="combat-ai"

@@ -1104,6 +1104,8 @@ export function createCombatDirectorSessions(
               defense: 1,
               speed: 1,
               level: 1,
+              // they fight on their own unless the player takes one over
+              controller: "ai",
             } as (typeof input.party)[number]);
           marinara = marinaraFightStart({
             ...(held ? { placeFoes: held.foes } : {}),

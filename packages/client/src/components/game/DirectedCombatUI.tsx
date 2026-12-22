@@ -542,37 +542,7 @@ export function DirectedCombatUI(props: Props) {
                 </button>
               )}
               {s.stage === "select" && s.style === "tactical" && !busy && !s.mercy && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <CombatBeginHint text={t("game.combat.director.beginHint")} />
-                  {s.party
-                    .filter(
-                      (u) =>
-                        (!seats || seats.yours.includes(u.id)) &&
-                        u.hp > 0 &&
-                        !s.tactical?.units.find((tu) => tu.id === u.id)?.hasActed &&
-                        u.speed +
-                          (u.statusEffects ?? [])
-                            .filter((e) => e.stat === "speed" && e.turnsLeft > 0)
-                            .reduce((n, e) => n + e.modifier, 0) >
-                          0 &&
-                        !(u.statusEffects ?? []).some(
-                          (e) =>
-                            e.turnsLeft > 0 &&
-                            /^(frozen|stun|stunned|imprisoned|paralyzed|incapacitated|sleep|asleep)$/i.test(
-                              e.name.trim(),
-                            ),
-                        ),
-                    )
-                    .map((u) => (
-                      <button
-                        key={u.id}
-                        className="min-h-11 rounded-md bg-[var(--secondary)] px-3 focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
-                        onClick={() => send({ type: "begin", unitId: u.id })}
-                      >
-                        {t("game.combat.director.begin", { name: u.name })}
-                      </button>
-                    ))}
-                </div>
+                <BeginTurns view={s} yours={seats?.yours} onBegin={(unitId) => send({ type: "begin", unitId })} />
               )}
               {waiting && (
                 <p role="status" className="mt-2 font-medium">
@@ -671,6 +641,62 @@ function RulesetFightContexts({
     <RulesetNarrationContext.Provider value={narration}>
       <RulesetKindsContext.Provider value={kinds}>{children}</RulesetKindsContext.Provider>
     </RulesetNarrationContext.Provider>
+  );
+}
+
+/** Who may begin their turn now. A few companions who act on their own each keep a button, so one can go early; a
+ *  whole company posted beside the party folds away, since they all go once the player's own have. */
+function BeginTurns({
+  view,
+  yours,
+  onBegin,
+}: {
+  view: DirectedCombatView;
+  yours?: readonly string[];
+  onBegin: (unitId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const ready = view.party.filter(
+    (u) =>
+      (!yours || yours.includes(u.id)) &&
+      u.hp > 0 &&
+      !view.tactical?.units.find((unit) => unit.id === u.id)?.hasActed &&
+      u.speed +
+        (u.statusEffects ?? [])
+          .filter((e) => e.stat === "speed" && e.turnsLeft > 0)
+          .reduce((n, e) => n + e.modifier, 0) >
+        0 &&
+      !(u.statusEffects ?? []).some(
+        (e) =>
+          e.turnsLeft > 0 &&
+          /^(frozen|stun|stunned|imprisoned|paralyzed|incapacitated|sleep|asleep)$/i.test(e.name.trim()),
+      ),
+  );
+  const leader = view.party.find((u) => u.hp > 0)?.id;
+  const alone = ready.filter((u) => u.id !== leader && u.controller === "ai");
+  const folded = alone.length > 4;
+  const button = (u: (typeof ready)[number]) => (
+    <button
+      key={u.id}
+      className="min-h-11 rounded-md bg-[var(--secondary)] px-3 focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+      onClick={() => onBegin(u.id)}
+    >
+      {t("game.combat.director.begin", { name: u.name })}
+    </button>
+  );
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      <CombatBeginHint text={t("game.combat.director.beginHint")} />
+      {ready.filter((u) => !folded || !alone.includes(u)).map(button)}
+      {folded && (
+        <details className="w-full text-xs">
+          <summary className="min-h-11 cursor-pointer content-center text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
+            {t("game.combat.director.beginOthers", { count: alone.length })}
+          </summary>
+          <div className="flex flex-wrap gap-2 pt-1">{alone.map(button)}</div>
+        </details>
+      )}
+    </div>
   );
 }
 
