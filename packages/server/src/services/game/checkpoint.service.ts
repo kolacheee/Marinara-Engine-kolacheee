@@ -4,6 +4,7 @@
 // listing, and loading for game mode.
 
 import {
+  activeGamePartyIds,
   compileGameWorld,
   gameStoryFromMetadata,
   gameWorldFromMetadata,
@@ -115,6 +116,8 @@ export interface CapturedEngineState {
 const CHECKPOINT_GAME_METADATA_KEYS_V1 = [
   "gameCharacterCards",
   "gamePartyCharacterIds",
+  "gameReserves",
+  "gameHiringBoards",
   "gamePartySheet",
   "gameNpcs",
   "gameJournal",
@@ -804,10 +807,16 @@ export function createGameCheckpoints(
       restoresGameMetadata && Array.isArray(capturedCharacterIds)
         ? await storage.patchMetadataWithCharacterIds(
             input.chatId,
-            (current) => ({
-              metadata: restorePatch(current),
-              characterIds: readCheckpointCharacterIds(capturedCharacterIds),
-            }),
+            (current) => {
+              const metadata = restorePatch(current);
+              return {
+                metadata,
+                characterIds: activeGamePartyIds(
+                  { ...current, ...metadata },
+                  readCheckpointCharacterIds(capturedCharacterIds),
+                ).filter((id) => !id.startsWith("npc:")),
+              };
+            },
             opts,
           )
         : cp.gameState || restoresGameMetadata || capturedWorldEdits != null || room

@@ -3,6 +3,7 @@
 // two players editing at once never overwrite each other silently: the second save is refused and
 // both drafts survive, the saved one here and the refused one in that player's editor.
 import {
+  activeGamePartyCards,
   defaultRulesetSheetBuild,
   readRulesetSheetEnvelope,
   rulesetPartyDefinition,
@@ -74,18 +75,16 @@ export async function saveGamePartySheet(
       return {};
     }
     // What the party's own characters add up to is read here, from the cards this save sits beside.
-    const members = (Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : []).flatMap(
-      (card: unknown): RulesetSheetBuild[] => {
-        if (!card || typeof card !== "object") return [];
-        const name = (card as { name?: unknown }).name;
-        if (typeof name !== "string" || !name.trim()) return [];
-        // Read as a turn reads the party: a card with no sheet yet counts, with a blank one.
-        const stored = (card as { rulesetSheet?: unknown }).rulesetSheet;
-        if (stored == null) return [defaultRulesetSheetBuild(definition)];
-        const build = readRulesetSheetEnvelope(definition, stored)?.build;
-        return build ? [build] : [];
-      },
-    );
+    const members = activeGamePartyCards(current).flatMap((card: unknown): RulesetSheetBuild[] => {
+      if (!card || typeof card !== "object") return [];
+      const name = (card as { name?: unknown }).name;
+      if (typeof name !== "string" || !name.trim()) return [];
+      // Read as a turn reads the party: a card with no sheet yet counts, with a blank one.
+      const stored = (card as { rulesetSheet?: unknown }).rulesetSheet;
+      if (stored == null) return [defaultRulesetSheetBuild(definition)];
+      const build = readRulesetSheetEnvelope(definition, stored)?.build;
+      return build ? [build] : [];
+    });
     const sheet: RulesetSheetEnvelope = {
       ...envelope,
       build: rulesetPartyWithMembers(definition, envelope.build, members),

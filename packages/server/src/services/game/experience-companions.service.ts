@@ -2,6 +2,8 @@
 // joins plays by their sheet for the game's ruleset, the build for the highest level the party has reached,
 // and keeps up with the party as it rises.
 import {
+  activeGamePartyCards,
+  activeGamePartyIds,
   createRulesetSheetEnvelope,
   experienceCompanionBuild,
   experienceCompanionNamed,
@@ -26,7 +28,7 @@ import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.serv
 /** The names of the world's people travelling with the party: its tracked people whose party id is in it
  *  (a library character is never one of the world's people). */
 export function storyPartyNames(meta: Record<string, unknown>): string[] {
-  const ids = new Set(Array.isArray(meta.gamePartyCharacterIds) ? (meta.gamePartyCharacterIds as unknown[]) : []);
+  const ids = new Set(activeGamePartyIds(meta));
   const npcs = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as Array<{ name?: unknown }>) : [];
   return npcs.flatMap((npc) => (typeof npc.name === "string" && ids.has(buildPartyNpcId(npc.name)) ? [npc.name] : []));
 }
@@ -34,7 +36,7 @@ export function storyPartyNames(meta: Record<string, unknown>): string[] {
 /** How many the party is (1.356): the player and every character travelling with it, library
  *  characters and companions alike, but for the companions who never fight (1.360), by party id. */
 export function gamePartySize(meta: Record<string, unknown>, noncombatants?: ReadonlySet<string>): number {
-  const ids = Array.isArray(meta.gamePartyCharacterIds) ? (meta.gamePartyCharacterIds as unknown[]) : [];
+  const ids = activeGamePartyIds(meta);
   return 1 + new Set(ids.filter((id): id is string => typeof id === "string" && !noncombatants?.has(id))).size;
 }
 
@@ -118,9 +120,7 @@ export async function gamePartyLevel(
     .map(({ entry }) => (entry.companion ? experienceCompanionSheet(entry.companion, definition.id) : undefined))
     .find((each) => each);
   if (!sheet) return null;
-  const cards = Array.isArray(meta.gameCharacterCards)
-    ? (meta.gameCharacterCards as Array<Record<string, unknown>>)
-    : [];
+  const cards = activeGamePartyCards(meta);
   return companionPartyLevel(definition, cards, sheet, companionNames(companions));
 }
 
@@ -162,9 +162,7 @@ export async function syncCompanionSheets(db: DB, chatId: string, meta: Record<s
   const names = companionNames(companions);
   const chats = createChatsStorage(db);
   await chats.patchMetadata(chatId, (current) => {
-    const cards = Array.isArray(current.gameCharacterCards)
-      ? (current.gameCharacterCards as Array<Record<string, unknown>>)
-      : [];
+    const cards = activeGamePartyCards(current);
     let changed = false;
     const next = cards.map((card) => {
       const name = typeof card.name === "string" ? card.name : "";

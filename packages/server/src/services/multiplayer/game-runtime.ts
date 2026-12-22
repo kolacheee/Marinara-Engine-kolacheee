@@ -1,3 +1,7 @@
+import { addEventEntry, createJournal, type Journal } from "../game/journal.service.js";
+import { logger } from "../../lib/logger.js";
+import { GameCompanyFullError, mergeRecruitIntoGameMetadata } from "../game/game-party-roster.js";
+import { gameRosterPlace } from "../game/game-roster-place.js";
 import {
   applyGameWidgetUpdate,
   applyTrackerFieldLocksToGameStatePatch,
@@ -294,6 +298,7 @@ export async function applyRoomGameTurn(
       .filter((npc) => typeof npc.name === "string" && npc.name.trim())
       .map((npc) => ({ id: buildPartyNpcId(npc.name), name: npc.name })),
   ];
+  let rosterPatch: Record<string, unknown> = {};
   for (const change of tags.partyChanges) {
     const wantedName = normalizeCharacterLookupName(change.characterName);
     if (!wantedName || players.some((p) => normalizeCharacterLookupName(p.name) === wantedName)) continue;
@@ -301,14 +306,44 @@ export async function applyRoomGameTurn(
     if (matches.length !== 1) continue;
     const id = matches[0]!.id;
     if (id === metadata.gameGmCharacterId || companions.filter((other) => other.id === id).length !== 1) continue;
-    partyIds = change.change === "add" ? [...new Set([...partyIds, id])] : partyIds.filter((partyId) => partyId !== id);
+    if (change.change === "add") {
+      const current: Record<string, unknown> = { ...metadata, ...rosterPatch, gamePartyCharacterIds: partyIds };
+      const held = Array.isArray(current.gameCharacterCards)
+        ? (current.gameCharacterCards as Record<string, unknown>[])
+        : [];
+      const index = held.findIndex((card) => normalizeCharacterLookupName(String(card.name)) === wantedName);
+      try {
+        const merged = mergeRecruitIntoGameMetadata({
+          current,
+          recruitId: id,
+          recruitName: matches[0]!.name,
+          nextCard: held[index] ?? { name: matches[0]!.name },
+          existingCardIndex: index,
+          fallbackSetupConfig: (metadata.gameSetupConfig ?? {}) as GameSetupConfig,
+          chatCharacterIds: [],
+          reservePost: { kind: "place", placeId: (await gameRosterPlace(tx, chatId, current)).id },
+        });
+        rosterPatch = { ...rosterPatch, ...merged.patch };
+        partyIds = merged.patch.gamePartyCharacterIds;
+      } catch (error) {
+        if (!(error instanceof GameCompanyFullError)) throw error;
+        logger.warn(error, "[game/party] GM recruit refused: company full");
+        rosterPatch.gameJournal = addEventEntry(
+          (rosterPatch.gameJournal ?? metadata.gameJournal ?? createJournal()) as Journal,
+          "Recruitment refused",
+          error.message,
+        );
+      }
+    } else partyIds = partyIds.filter((partyId) => partyId !== id);
   }
   const patch: Record<string, unknown> = {
+    ...rosterPatch,
     gameActiveState: nextState,
     ...(pending && { multiplayerGamePending: null }),
     gameNpcs: reputation.npcs,
     gameWidgetState: widgets,
     gamePartyCharacterIds: partyIds,
+    gameSetupConfig: { ...(metadata.gameSetupConfig as GameSetupConfig), partyCharacterIds: partyIds },
     multiplayerGameAppliedMessages: [...appliedIds, message.id].slice(-64),
     multiplayerGameTurn: {
       roundId: room.round?.id ?? null,

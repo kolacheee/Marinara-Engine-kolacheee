@@ -173,6 +173,7 @@ export interface PartyCardChoice {
 }
 
 interface RecruitPartyMemberResponse {
+  rosterStatus?: "active" | "reserve";
   sessionChat: Chat;
   added: boolean;
   characterName: string;
@@ -643,6 +644,7 @@ export function useUpdateCampaignProgression() {
 }
 
 export function useRecruitPartyMember() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
 
   return useMutation({
@@ -664,14 +666,18 @@ export function useRecruitPartyMember() {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.list() });
       if (res.added) {
-        toast.success(`${res.characterName} joined the party.`);
+        toast.success(
+          t(res.rosterStatus === "reserve" ? "game.roster.joinedReserve" : "game.roster.joinedParty", {
+            name: res.characterName,
+          }),
+        );
       } else if (res.cardCreated) {
-        toast.success(`${res.characterName}'s party card was created.`);
+        toast.success(t("game.roster.cardCreated", { name: res.characterName }));
       }
     },
     onError: (err) => {
       console.error("[recruitPartyMember] Error:", err);
-      toast.error(err.message || "Failed to recruit party member.");
+      toast.error(err.message || t("game.roster.recruitFailed"));
     },
   });
 }

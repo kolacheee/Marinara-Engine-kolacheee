@@ -1,6 +1,8 @@
 // Game: the party's turn (#10605): what the party members say and do after the GM's narration.
 import { z } from "zod";
 import {
+  activeGamePartyCards,
+  activeGamePartyIds,
   gameRoutePartyTurnSchema,
   type GameSetupConfig,
   type GameNpc,
@@ -58,7 +60,7 @@ export function createPartyTurn(db: DB) {
     } catch {
       chatCharacterIds = [];
     }
-    const partyCharIds = getStoredPartyCharacterIds(meta, setupConfig, chatCharacterIds);
+    const partyCharIds = activeGamePartyIds(meta, getStoredPartyCharacterIds(meta, setupConfig, chatCharacterIds));
 
     // Resolve connection: explicit override → GM connection
     const { conn, baseUrl, defaultGenerationParameters } = await resolveConnection(
@@ -72,7 +74,7 @@ export function createPartyTurn(db: DB) {
     const partyCards: Array<{ name: string; card: string }> = [];
     const partyIdNamePairs: Array<{ id: string; name: string }> = [];
     const gameNpcs = (meta.gameNpcs as GameNpc[]) ?? [];
-    const gameCharCards = (meta.gameCharacterCards as Array<Record<string, unknown>>) ?? [];
+    const gameCharCards = activeGamePartyCards(meta);
     const gameCardByName = new Map<string, Record<string, unknown>>();
     for (const gc of gameCharCards) {
       if (typeof gc.name === "string" && gc.name.trim()) {

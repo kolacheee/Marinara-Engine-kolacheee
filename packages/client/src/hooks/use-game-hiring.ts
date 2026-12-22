@@ -1,0 +1,25 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { GameHiringBoard } from "@marinara-engine/shared";
+import { api } from "../lib/api-client";
+
+export function useGameHiring(chatId: string | null) {
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: ["game-hiring", chatId],
+    enabled: !!chatId,
+    queryFn: () => api.get<GameHiringBoard>(`/game/roster/hiring-board?chatId=${encodeURIComponent(chatId!)}`),
+    refetchInterval: 5000,
+  });
+  const hire = useMutation({
+    mutationFn: (offerId: string) => api.post("/game/roster/hire", { chatId, offerId }),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["game-hiring", chatId] }),
+        client.invalidateQueries({ queryKey: ["chats"] }),
+        client.invalidateQueries({ queryKey: ["game"] }),
+        client.invalidateQueries({ queryKey: ["game-inventory", chatId] }),
+      ]);
+    },
+  });
+  return { ...query, hire };
+}

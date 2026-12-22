@@ -264,6 +264,7 @@ import { localModels } from "../services/sidecar/local-models.js";
 import { randomUUID } from "node:crypto";
 import { resolveAgentsDefaultConnectionId } from "../services/generation/agent-resolution.js";
 import { resolveChatImagePlan } from "../services/image/chat-image-plan.js";
+import { GameCompanyFullError } from "../services/game/game-party-roster.js";
 
 export {
   CHAT_LIST_OMITTED_METADATA_KEYS,
@@ -938,6 +939,11 @@ export async function chatsRoutes(app: FastifyInstance) {
             try {
               await syncGamePartyIds(app.db, req.params.id, added, removed, held);
             } catch (err) {
+              if (err instanceof GameCompanyFullError) {
+                await storage.update(req.params.id, { characterIds: before });
+                await storage.patchMetadata(req.params.id, JSON.parse(current.metadata || "{}"), held);
+                throw err;
+              }
               logger.warn(err, "Failed to update the game party for characters added or removed");
             }
             return (await storage.getById(req.params.id)) ?? saved;

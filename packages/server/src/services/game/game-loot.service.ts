@@ -37,6 +37,7 @@ import {
 } from "./game-inventory.service.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { loadGameRulesetSheetContext } from "./ruleset-sheet-turn.service.js";
+import { activeGamePartyCards } from "@marinara-engine/shared";
 
 /** What dropped, as the recap and the journal say it: how many of each went into the bags, and how
  *  many nobody could carry. */
@@ -139,7 +140,7 @@ export async function planMarinaraVictoryLoot(
   const chat = await createChatsStorage(db).getById(chatId);
   const metadata = readMetadata(chat?.metadata);
   const book = await loadGameInventoryItemBook(db, { metadata }, "player");
-  const cards = Array.isArray(metadata.gameCharacterCards) ? (metadata.gameCharacterCards as unknown[]) : [];
+  const cards = activeGamePartyCards(metadata);
   const loot = marinaraVictoryLoot({
     fighters,
     ...(away?.left?.length ? { left: away.left } : {}),

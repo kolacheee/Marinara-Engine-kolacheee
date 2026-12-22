@@ -1,6 +1,7 @@
 // What a combat encounter's prompts say about the party: the characters, the player, the tracked game state and the
 // spellbook.
 import {
+  activeGamePartyCards,
   normalizeCharacterLookupName,
   normalizeRpgStatPools,
   omitCharacterTrackerFields,
@@ -63,9 +64,7 @@ export function withStandIn(
   identity: { personaName: string; personaCtx: string; found: boolean },
   chatMeta: Record<string, unknown> | null,
 ): { personaName: string; personaCtx: string } {
-  const firstCard = Array.isArray(chatMeta?.gameCharacterCards)
-    ? (chatMeta.gameCharacterCards as Array<{ name?: unknown }>)[0]?.name
-    : undefined;
+  const firstCard = activeGamePartyCards(chatMeta)[0]?.name;
   const standIn =
     !identity.found && chatMeta?.gameRuleset != null && typeof firstCard === "string" && firstCard.trim()
       ? firstCard.trim()
@@ -237,9 +236,7 @@ export async function buildGameStateContext(
   // surface the player's Game Mode character-sheet attributes so the encounter
   // init prompt can scale combat stats to match the build.
   if (!playerStats?.attributes && chatMeta) {
-    const cards = Array.isArray(chatMeta.gameCharacterCards)
-      ? (chatMeta.gameCharacterCards as Array<Record<string, unknown>>)
-      : [];
+    const cards = activeGamePartyCards(chatMeta);
     const playerCard = cards[0];
     const rpgStats = playerCard?.rpgStats as { attributes?: Array<{ name: string; value: number }> } | undefined;
     const mapped = mapSheetAttributesToRPG(rpgStats?.attributes);

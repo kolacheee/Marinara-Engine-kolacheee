@@ -2,6 +2,7 @@
 // game's mode, the clock, an encounter roll and NPC reputation.
 import { z } from "zod";
 import {
+  activeGamePartyIds,
   gameRouteSkillCheckSchema,
   type SkillCheckResult,
   gameRouteMoraleSchema,
@@ -223,7 +224,7 @@ export function createGameStateActions(db: DB) {
 
     let enemyCount = 0;
     if (encounter.triggered && encounter.type === "combat") {
-      const partySize = ((meta.gamePartyCharacterIds as string[]) ?? []).length + 1; // +1 for player
+      const partySize = activeGamePartyIds(meta).length + 1; // +1 for player
       enemyCount = rollEnemyCount(partySize, difficulty);
     }
 

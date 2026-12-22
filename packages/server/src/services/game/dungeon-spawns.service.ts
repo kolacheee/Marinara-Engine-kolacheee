@@ -3,6 +3,7 @@
 // party cleared). Only Classic Marinara games without a ruleset have them: the rosters are bestiary foes.
 
 import {
+  activeGamePartyCards,
   dungeonAreaFoesNow,
   dungeonFromGameDungeonMap,
   dungeonWalkable,
@@ -74,12 +75,10 @@ export function gameDay(meta: Record<string, unknown>): number {
 
 /** The party's average Classic level, or undefined with nobody on a Classic card. */
 export function gamePartyLevel(meta: Record<string, unknown>): number | undefined {
-  const levels = (Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards : []).flatMap(
-    (card: Record<string, unknown>) => {
-      const progression = readMarinaraCardProgression(card.marinara);
-      return progression && !progression.fallen ? [progression.level] : [];
-    },
-  );
+  const levels = activeGamePartyCards(meta).flatMap((card: Record<string, unknown>) => {
+    const progression = readMarinaraCardProgression(card.marinara);
+    return progression && !progression.fallen ? [progression.level] : [];
+  });
   return levels.length ? levels.reduce((sum: number, one: number) => sum + one, 0) / levels.length : undefined;
 }
 

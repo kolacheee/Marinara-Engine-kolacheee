@@ -4,6 +4,7 @@
 // `noon_light`) counts out of a fight as it does in one. What the failures cost goes onto the turn's own
 // sheet commands, and what was rolled into its tells.
 import {
+  activeGamePartyCards,
   normalizeCharacterLookupName,
   rulesetItemsShedShade,
   storyExposureSaveOutcome,
@@ -25,7 +26,7 @@ import {
 export function storyPartyMembers(meta: Record<string, unknown>, context: SkillCheckModifierContext): string[] {
   const ruleset = context.ruleset;
   if (!ruleset) return [];
-  const cards = Array.isArray(meta.gameCharacterCards) ? (meta.gameCharacterCards as Array<{ name?: unknown }>) : [];
+  const cards = activeGamePartyCards(meta);
   const seen = new Set<string>();
   const names: string[] = [];
   for (const card of cards) {

@@ -1,8 +1,22 @@
+import { z } from "zod";
+import { createGameHiring } from "../services/game/game-hiring.service.js";
+import { GameRouteRefusal } from "../services/game/game-request-results.js";
 // Game: the companion roster (hookup plan, phase 9).
 import type { FastifyInstance } from "fastify";
 import { gameRosterMoveSchema, moveGameRoster } from "../services/game/game-roster.service.js";
 
 export async function gameRosterRoutes(app: FastifyInstance) {
+  const hiring = createGameHiring(app.db);
+  const chatQuery = z.object({ chatId: z.string().min(1) });
+  app.get("/hiring-board", async (req, reply) => {
+    const result = await hiring.board(chatQuery.parse(req.query).chatId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  app.post("/hire", async (req, reply) => {
+    const input = chatQuery.extend({ offerId: z.string().min(1) }).parse(req.body);
+    const result = await hiring.hire(input.chatId, input.offerId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
   // A companion goes to the reserve, joins from it, or the two change places. No model call.
   app.post("/move", async (req, reply) => {
     const moved = await moveGameRoster(app.db, gameRosterMoveSchema.parse(req.body));

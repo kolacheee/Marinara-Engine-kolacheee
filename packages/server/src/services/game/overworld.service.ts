@@ -1,4 +1,5 @@
 import {
+  activeGamePartyCards,
   applyGameInventoryOps,
   gameCraftQuality,
   environmentHeldPlaces,
@@ -404,7 +405,7 @@ export function createOverworld(db: DB) {
 
   const homeParty = async (chatId: string, meta: Record<string, unknown>) => {
     const player = (await gameHomePlayerName(db, chatId)) ?? "the party";
-    const cards = Array.isArray(meta.gameCharacterCards) ? (meta.gameCharacterCards as Array<{ name?: unknown }>) : [];
+    const cards = activeGamePartyCards(meta);
     const names = [player];
     for (const card of cards) {
       const name = typeof card?.name === "string" ? card.name.trim() : "";
@@ -640,11 +641,16 @@ export function createOverworld(db: DB) {
         : null;
     if (mend)
       await createChatsStorage(db).patchMetadata(chatId, (current) => {
-        const cards = restMarinaraVitals(
-          Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : [],
-          mend,
-        );
-        return cards ? { gameCharacterCards: cards } : {};
+        const active = activeGamePartyCards(current);
+        const cards = restMarinaraVitals(active, mend);
+        const changed = new Map(cards?.map((c) => [c.name, c]));
+        return cards
+          ? {
+              gameCharacterCards: (current.gameCharacterCards as Record<string, unknown>[]).map(
+                (c) => changed.get(c.name) ?? c,
+              ),
+            }
+          : {};
       });
     const restLine =
       supplied?.rest === "none" && !roughNight
@@ -1051,7 +1057,7 @@ export function createOverworld(db: DB) {
   }
 
   async function overworldMembers(chatId: string, meta: Record<string, unknown>): Promise<number> {
-    const cards = Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 0;
+    const cards = activeGamePartyCards(meta).length;
     const chat = await createChatsStorage(db).getById(chatId);
     const player = await gamePlayerCardName(db, chatId, meta, chat?.personaId ?? null);
     return Math.max(1, cards + (player ? 0 : 1));

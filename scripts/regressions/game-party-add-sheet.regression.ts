@@ -101,25 +101,34 @@ try {
   await chats.patchMetadata(played.id, { multiplayerGamePending: null });
   const response = await add(played.id, [bram.id, kesh.id, mara.id]);
   assert.equal(response.statusCode, 200, response.body);
+  // The active party holds three beside the player (phase 9): Bram, the guide and Kesh. Mara joins the reserve,
+  // with her card kept there.
+  const reservesOf = async (chatId: string) => {
+    const row = await chats.getById(chatId);
+    const meta = (typeof row!.metadata === "string" ? JSON.parse(row!.metadata) : row!.metadata) as Record<string, any>;
+    return (meta.gameReserves ?? []) as Array<Record<string, any>>;
+  };
   const cards = await cardsOf(played.id);
   assert.deepEqual(
     cards.map((card) => card.name),
-    ["Bram", "Kesh", "Mara"],
+    ["Bram", "Kesh"],
   );
   assert.equal(cards[0]!.class, "Ranger", "a member who had a card keeps it");
   assert.equal(cards[1]!.rulesetSheet.build.abilities[ability], 4, "Kesh joins with his own sheet");
-  assert.ok(cards[2]!.rulesetSheet, "Mara, with no sheet of her own, joins with a blank one");
+  const maraReserve = (await reservesOf(played.id)).find((reserve) => reserve.id === mara.id);
+  assert.ok(maraReserve, "Mara, past the party's room, waits in the reserve");
+  assert.ok(maraReserve.card?.rulesetSheet, "Mara, with no sheet of her own, joins with a blank one");
   // The response carries the new cards, which the client caches.
   const answered = JSON.parse(response.body);
   const answeredMeta = typeof answered.metadata === "string" ? JSON.parse(answered.metadata) : answered.metadata;
-  assert.equal(answeredMeta.gameCharacterCards.length, 3);
+  assert.equal(answeredMeta.gameCharacterCards.length, 2);
   // Sent again, nothing is added twice.
   await add(played.id, [bram.id, kesh.id, mara.id]);
-  assert.equal((await cardsOf(played.id)).length, 3);
-  // The party list follows who joins and leaves, its NPCs kept.
-  assert.deepEqual(await partyOf(played.id), [bram.id, "npc:guide", kesh.id, mara.id]);
-  await add(played.id, [bram.id, kesh.id]);
+  assert.equal((await cardsOf(played.id)).length, 2);
+  assert.equal((await reservesOf(played.id)).filter((reserve) => reserve.id === mara.id).length, 1);
   assert.deepEqual(await partyOf(played.id), [bram.id, "npc:guide", kesh.id]);
+  await add(played.id, [bram.id]);
+  assert.deepEqual(await partyOf(played.id), [bram.id, "npc:guide"]);
 
   // A game with no ruleset is left as it was.
   const plain = await game(false);

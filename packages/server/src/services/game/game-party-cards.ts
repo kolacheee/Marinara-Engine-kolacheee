@@ -1,6 +1,15 @@
+import { mergeRecruitIntoGameMetadata } from "./game-party-roster.js";
+import { gameRosterPlace } from "./game-roster-place.js";
+import { parseMeta, parseChatCharacterIds } from "./game-chat-records.js";
+import {
+  activeGamePartyIds,
+  gameReservesFromMetadata,
+  type GameSetupConfig,
+  copyRulesetSheetForGame,
+  normalizeCharacterLookupName,
+} from "@marinara-engine/shared";
 // The game card a library character joins a game's party with, wherever they join it from.
 
-import { copyRulesetSheetForGame, normalizeCharacterLookupName } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
@@ -126,18 +135,62 @@ export async function syncGamePartyIds(
   opts: { metadataQueueHeld?: boolean } = {},
 ): Promise<boolean> {
   if (added.length === 0 && removed.length === 0) return false;
+  const chats = createChatsStorage(db);
+  const chat = await chats.getById(chatId);
+  if (!chat || chat.mode !== "game") return false;
+  const joining = await createCharactersStorage(db).getByIds([...added]);
   let changed = false;
-  await createChatsStorage(db).patchMetadata(
+  await chats.patchMetadataWithCharacterIds(
     chatId,
-    (current) => {
-      if (!Array.isArray(current.gamePartyCharacterIds)) return {};
-      const ids = (current.gamePartyCharacterIds as unknown[]).filter(
-        (id): id is string => typeof id === "string" && id.trim().length > 0,
-      );
+    async (current) => {
+      if (!Array.isArray(current.gamePartyCharacterIds))
+        return { metadata: {}, characterIds: parseChatCharacterIds(chat.characterIds) };
       const gone = new Set(removed);
-      const next = [...new Set([...ids.filter((id) => !gone.has(id)), ...added])];
-      changed = next.length !== ids.length || next.some((id, index) => id !== ids[index]);
-      return changed ? { gamePartyCharacterIds: next } : {};
+      let metadata: Record<string, unknown> = {
+        ...current,
+        gamePartyCharacterIds: activeGamePartyIds(current).filter((id) => !gone.has(id)),
+        gameReserves: gameReservesFromMetadata(current).filter((reserve) => !gone.has(reserve.id)),
+      };
+      const place = await gameRosterPlace(db, chatId, current);
+      for (const row of joining) {
+        const data = parseMeta(row.data);
+        const name = typeof data.name === "string" ? data.name.trim() : row.id;
+        const cards = Array.isArray(metadata.gameCharacterCards)
+          ? (metadata.gameCharacterCards as Record<string, unknown>[])
+          : [];
+        const index = cards.findIndex(
+          (card) => normalizeCharacterLookupName(String(card.name)) === normalizeCharacterLookupName(name),
+        );
+        const merged = mergeRecruitIntoGameMetadata({
+          current: metadata,
+          recruitId: row.id,
+          recruitName: name,
+          nextCard: cards[index] ?? buildFallbackGameCharacterCard(data, name),
+          // A game with no ruleset keeps the cards it has: someone added from the library joins without one,
+          // as before the roster (only a reserve keeps a card, to come back with).
+          existingCardIndex: index >= 0 || current.gameRuleset ? index : 0,
+          fallbackSetupConfig: (current.gameSetupConfig ?? {}) as GameSetupConfig,
+          chatCharacterIds: [],
+          reservePost: { kind: "place", placeId: place.id },
+        });
+        metadata = { ...metadata, ...merged.patch };
+      }
+      const ids = activeGamePartyIds(metadata);
+      const patch = {
+        gamePartyCharacterIds: ids,
+        gameReserves: metadata.gameReserves,
+        gameCharacterCards: metadata.gameCharacterCards,
+        gameSetupConfig: { ...(current.gameSetupConfig as GameSetupConfig), partyCharacterIds: ids },
+      };
+      changed =
+        JSON.stringify(patch) !==
+        JSON.stringify({
+          gamePartyCharacterIds: current.gamePartyCharacterIds,
+          gameReserves: current.gameReserves,
+          gameCharacterCards: current.gameCharacterCards,
+          gameSetupConfig: current.gameSetupConfig,
+        });
+      return { metadata: patch, characterIds: ids.filter((id) => !id.startsWith("npc:")) };
     },
     opts,
   );

@@ -154,6 +154,8 @@ import {
   gameDay,
 } from "./dungeon-spawns.service.js";
 import { loadGameWorld } from "./game-world.service.js";
+import { activeGamePartyCards } from "@marinara-engine/shared";
+import { isActiveGameFighter } from "./game-party-roster.js";
 
 /** A persona card row read as its fields (null when missing). */
 const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(row: T | null) =>
@@ -829,7 +831,7 @@ export function createCombatDirectorSessions(
               const end = marinaraFightEnd({
                 state: marinara,
                 outcome: s.outcome!,
-                cards: Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : [],
+                cards: activeGamePartyCards(current),
                 seed: s.seed,
                 permadeath: (current.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
               });
@@ -924,6 +926,9 @@ export function createCombatDirectorSessions(
           const fighting = input.party.filter((member) => !sitsOut(member));
           if (fighting.length) input.party = fighting;
         }
+        if (input.party.some((p) => !isActiveGameFighter(meta, p.name))) {
+          return { code: 409, body: { error: "Only the active party can enter this fight." } };
+        }
         const all = [...input.party, ...input.enemies];
         if (
           new Set(all.map((u) => u.id)).size !== all.length ||
@@ -1009,7 +1014,7 @@ export function createCombatDirectorSessions(
           // Weighed for those who will fight it: the party sent, and never the dead (two survivors were given servants worth a party of four).
           const sent = new Set(input.party.map((member) => normalizeCharacterLookupName(member.name)));
           const living = parseStoredRulesetLive((await visibleLiveRow(input.chatId)).row?.rulesetLive) ?? {};
-          const fighting = [...rulesetSheetBuildsByName(definition, meta.gameCharacterCards, null).entries()].filter(
+          const fighting = [...rulesetSheetBuildsByName(definition, activeGamePartyCards(meta), null).entries()].filter(
             ([key, build]) => (sent.size === 0 || sent.has(key)) && !rulesetSheetDead(definition, build, living[key]),
           );
           const budget = rulesetEncounterBudget(
@@ -1068,7 +1073,7 @@ export function createCombatDirectorSessions(
               chat,
               (setup as { personaId?: string | null }).personaId ?? null,
             ),
-            cards: Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards : [],
+            cards: activeGamePartyCards(meta),
             party: input.party as Combatant[],
             enemies: input.enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[],
             difficulty: normalizeGameDifficulty(setup.difficulty),
@@ -1097,9 +1102,7 @@ export function createCombatDirectorSessions(
             await chats.patchMetadata(
               input.chatId,
               (current) => {
-                const held = (Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : []) as Array<
-                  Record<string, unknown>
-                >;
+                const held = activeGamePartyCards(current) as Array<Record<string, unknown>>;
                 const names = new Set(
                   held.flatMap((card) =>
                     typeof card.name === "string" ? [normalizeCharacterLookupName(card.name)] : [],
@@ -1198,7 +1201,7 @@ export function createCombatDirectorSessions(
           const persona = personaId
             ? await createCharactersStorage(db).getPersona(personaId, chat.id).then(personaFieldsOrNull)
             : null;
-          const cards = meta.gameCharacterCards;
+          const cards = activeGamePartyCards(meta);
           const builds = rulesetSheetBuildsByName(definition, cards, persona?.name ?? null);
           const itemBook = rulesetReadsItems(definition)
             ? await loadGameInventoryItemBook(db, { metadata: meta, resolved }, "player")
@@ -1514,7 +1517,7 @@ export function createCombatDirectorSessions(
               const end = marinaraFightEnd({
                 state: fought,
                 outcome: state.outcome!,
-                cards: Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : [],
+                cards: activeGamePartyCards(current),
                 seed: state.seed,
                 permadeath: (current.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
               });
