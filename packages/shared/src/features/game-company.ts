@@ -96,6 +96,40 @@ export interface GameCompany {
   usual?: string[];
   /** Minutes of work each tool has done, by its stack id (game-company-jobs.ts): one wears out and breaks. */
   wear?: Record<string, number>;
+  /** Carts the company owns, where each stands (owner 2026-12-22: sell from a cart in a settlement's square). */
+  carts?: CompanyCart[];
+  /** Trading permits by settlement: the last day each is good for, and the settlement's name for the journal. */
+  permits?: Record<string, { until: number; name: string; warned?: boolean }>;
+}
+export interface CompanyCart {
+  id: string;
+  words: string;
+  placeId: string;
+}
+/** What a cart holds, in stacks: less than a stall (owner 2026-12-22). Parked at a place it adds this to the
+ *  place's stash, and selling from it needs that settlement's permit. */
+export const COMPANY_CART_CAPACITY = 12;
+export const COMPANY_PERMIT_DAYS = { day: 1, week: 7, season: 84 } as const;
+export type CompanyPermitLength = keyof typeof COMPANY_PERMIT_DAYS;
+/** A permit's price: a bigger settlement asks more, and a longer permit is cheaper by the day. */
+export function companyPermitAsk(rank: number, everyday: number, length: CompanyPermitLength): number {
+  const days = { day: 0.5, week: 3, season: 24 }[length];
+  return Math.max(1, Math.round(everyday * (1 + Math.max(0, rank) * 0.5) * days));
+}
+export const companyCartAsk = (everyday: number) => Math.max(1, Math.round(everyday * 40));
+export function companyCartsHere(company: GameCompany, placeId: string) {
+  return (company.carts ?? []).filter((c) => c.placeId === placeId);
+}
+export function companyPermitValid(company: GameCompany, placeId: string, day: number) {
+  return (company.permits?.[placeId]?.until ?? -1) >= day;
+}
+/** Whether the company can sell at a place: from its own shop, or from a cart there with a good permit. Without a
+ *  day, any permit the company holds there counts (the Party pane's choice of jobs). */
+export function companySellReason(company: GameCompany, placeId: string, day?: number): string | undefined {
+  if (companyHasShop(company, placeId)) return undefined;
+  if (!companyCartsHere(company, placeId).length) return "needs-shop";
+  const permit = company.permits?.[placeId];
+  return permit && (day === undefined || permit.until >= day) ? undefined : "needs-permit";
 }
 export function companyFromMetadata(meta: Record<string, unknown>): GameCompany {
   const raw = meta.gameCompany as Partial<GameCompany> | undefined;
@@ -107,6 +141,8 @@ export function companyFromMetadata(meta: Record<string, unknown>): GameCompany 
     currency: raw?.currency ?? [],
     usual: raw?.usual,
     ...(raw?.wear ? { wear: raw.wear } : {}),
+    ...(raw?.carts ? { carts: raw.carts } : {}),
+    ...(raw?.permits ? { permits: raw.permits } : {}),
   });
 }
 export function companyStash(company: GameCompany, placeId: string): CompanyStash {
@@ -117,7 +153,10 @@ export function companyBuildingsHere(company: GameCompany, placeId: string) {
   return company.buildings.filter((b) => b.placeId === placeId && !b.lapsed);
 }
 export function companyCapacity(company: GameCompany, placeId: string) {
-  return companyBuildingsHere(company, placeId).reduce((sum, b) => sum + COMPANY_CAPACITY[b.kind], 0);
+  return (
+    companyBuildingsHere(company, placeId).reduce((sum, b) => sum + COMPANY_CAPACITY[b.kind], 0) +
+    companyCartsHere(company, placeId).length * COMPANY_CART_CAPACITY
+  );
 }
 export function companyHasShop(company: GameCompany, placeId: string) {
   return companyBuildingsHere(company, placeId).some(
@@ -173,7 +212,7 @@ export function companyJobReason(
     return placeId && companyBuildingsHere(company, placeId).some((b) => b.stations.includes(job.station))
       ? undefined
       : `needs-${job.station}`;
-  if (job.kind === "sell") return placeId && companyHasShop(company, placeId) ? undefined : "needs-shop";
+  if (job.kind === "sell") return placeId ? companySellReason(company, placeId) : "needs-shop";
   if ((job.kind === "work" || job.kind === "guard") && !placeId) return "needs-place";
   return undefined;
 }
@@ -315,6 +354,17 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         ended.push(b);
         lines.push(
           `Rental ended: ${b.words}. Stored goods remain held for recovery if property is acquired here again.`,
+        );
+      }
+    }
+    for (const [placeId, permit] of Object.entries(company.permits ?? {})) {
+      if (permit.until === day && !permit.warned) {
+        permit.warned = true;
+        lines.push(`The trading permit in ${permit.name} runs out at the end of today.`);
+      } else if (permit.until < day) {
+        delete company.permits![placeId];
+        lines.push(
+          `The trading permit in ${permit.name} has run out; the cart there can't sell until a new one is bought.`,
         );
       }
     }

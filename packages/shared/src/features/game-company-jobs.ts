@@ -4,7 +4,7 @@
 // Reserves earn no XP and learn no life skill off screen (owner 2026-12-22): they work at the level they have.
 import type { GameInventoryQuality, GameInventoryStack } from "../utils/game-inventory-stacks.js";
 import type { GameCompany, CompanyJob, CompanyStash } from "./game-company.js";
-import { companyCapacity, companyHasShop, companyBuildingsHere, companyRecipeStation } from "./game-company.js";
+import { companyCapacity, companyBuildingsHere, companyRecipeStation, companySellReason } from "./game-company.js";
 import type { GameReserve } from "./game-companion-roster.js";
 import {
   GAME_GATHER_SKILL,
@@ -123,6 +123,8 @@ export function companyJobBlocked(
   job: CompanyJob | undefined,
   place: CompanyJobPlace | undefined,
   inventory: readonly GameInventoryStack[],
+  /** The day it is for; without one, any permit held counts. */
+  day?: number,
 ): string | undefined {
   if (!job || job.kind === "rest" || job.kind === "guard") return undefined;
   if (reserve.post.kind !== "place" || !place) return "needs-place";
@@ -139,7 +141,7 @@ export function companyJobBlocked(
       return `needs-${job.station}`;
     return companyCraftRecipe(job, place, stash) ? undefined : "needs-inputs";
   }
-  if (job.kind === "sell") return companyHasShop(company, placeId) && place.townId ? undefined : "needs-shop";
+  if (job.kind === "sell") return place.townId ? companySellReason(company, placeId, day) : "needs-shop";
   if (job.kind === "work") return place.townId && place.workRate ? undefined : "needs-settlement";
   return undefined;
 }
@@ -205,7 +207,7 @@ export function companyJobDay(args: {
   if (!job || job.kind === "rest" || job.kind === "guard" || reserve.post.kind !== "place") return { day: out, market };
   const placeId = reserve.post.placeId;
   const place = world.places[placeId];
-  const blocked = companyJobBlocked(company, reserve, job, place, args.inventory);
+  const blocked = companyJobBlocked(company, reserve, job, place, args.inventory, day);
   if (blocked || !place) return { day: { ...out, stopped: blocked ?? "needs-place" }, market };
   const stash = (company.stashes[placeId] ??= { items: [], money: 0, orders: [] });
   const capacity = companyCapacity(company, placeId);

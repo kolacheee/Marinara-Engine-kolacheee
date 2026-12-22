@@ -18,6 +18,11 @@ export interface CompanyView {
   inventory: GameInventoryStack[];
   offers: Array<{ kind: CompanyBuildingKind; price: number; rent: number }>;
   stations: Array<{ kind: CompanyStation; words: string; price: number }>;
+  /** A cart's price here, or null where none is sold. */
+  cart?: number | null;
+  permits?: Array<{ length: "day" | "week" | "season"; price: number }>;
+  /** Today, as a day number, for permits. */
+  day?: number;
   recipes: Array<{ id: string; name: string; station: CompanyStation }>;
 }
 export function useGameCompany(chatId: string) {
