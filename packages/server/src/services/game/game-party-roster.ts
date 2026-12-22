@@ -15,7 +15,12 @@ import {
   normalizeRpgStatPools,
   activeGamePartyIds,
   activeGamePartyCards,
+  gameLifeSkillBook,
+  gameLifeSkillKey,
+  gameLifeSkillsOf,
+  gameRecruitSkills,
   gameReservesFromMetadata,
+  gameWorldKitFromMetadata,
   gameCompanyRoom,
   gamePartyRoom,
   gameCampRoom,
@@ -23,6 +28,7 @@ import {
   GAME_COMPANY_MAX,
   type GameReserve,
   type GameReservePost,
+  worldHasMagic,
 } from "@marinara-engine/shared";
 import { isPartyNpcId } from "../generation/game-party-utils.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
@@ -237,7 +243,7 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
     }
   }
 
-  const patch: MergeRecruitResult["patch"] & { gameNpcs?: GameNpc[] } = {
+  const patch: MergeRecruitResult["patch"] & { gameNpcs?: GameNpc[]; gameLifeSkills?: Record<string, unknown> } = {
     gameSetupConfig: syncSetupConfigPartyIds(freshSetupConfig, mergedPartyIds),
     gamePartyCharacterIds: mergedPartyIds,
     gameCharacterCards:
@@ -266,6 +272,18 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
     )
   ) {
     patch.gameNpcs = [...freshNpcs, npcToTrack];
+  }
+
+  // They bring what they already know how to do; somebody who comes back has what they learned with the company.
+  const kit = gameWorldKitFromMetadata(current);
+  const skills = gameLifeSkillBook(current);
+  if (!alreadyHere && kit && !Object.keys(gameLifeSkillsOf(skills, recruitName)).length) {
+    const card = freshCards[freshExistingCardIndex] ?? nextCard;
+    const told = [card.shortDescription, card.class, npcToTrack?.description].filter(Boolean).join(". ");
+    patch.gameLifeSkills = {
+      ...skills,
+      [gameLifeSkillKey(recruitName)]: gameRecruitSkills(recruitName, told, worldHasMagic(kit)),
+    };
   }
 
   return {

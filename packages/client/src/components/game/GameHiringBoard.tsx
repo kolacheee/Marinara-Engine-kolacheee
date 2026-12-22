@@ -1,5 +1,12 @@
 import { useTranslation } from "react-i18next";
-import type { GameHiringReason } from "@marinara-engine/shared";
+import {
+  gameLifeSkillLevel,
+  gameRecruitSkills,
+  gameWorldKitFromMetadata,
+  worldHasMagic,
+  type GameHiringReason,
+} from "@marinara-engine/shared";
+import { useChat } from "../../hooks/use-chats";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { ApiError } from "../../lib/api-client";
@@ -20,6 +27,8 @@ export function GameHiringBoard() {
 function HiringBoard({ chatId }: { chatId: string }) {
   const { t } = useTranslation();
   const { data, isPending, error, hire, refetch } = useGameHiring(chatId);
+  const { data: chat } = useChat(chatId);
+  const magic = worldHasMagic(gameWorldKitFromMetadata(chat?.metadata));
   // The board belongs to a settlement's Party pane. It disappears when the party leaves.
   if (data?.reason === "place") return null;
   const reason =
@@ -54,6 +63,16 @@ function HiringBoard({ chatId }: { chatId: string }) {
                     <p className="font-semibold">{offer.name}</p>
                     <p className="text-sm">{offer.look}</p>
                     <p className="text-sm">{offer.line}</p>
+                    <p className="ov-gpane__none">
+                      {Object.entries(gameRecruitSkills(offer.name, `${offer.look}. ${offer.line}`, magic))
+                        .map(([skill, points]) =>
+                          t("game.lifeSkills.line", {
+                            skill: t(`game.lifeSkills.${skill}`),
+                            level: gameLifeSkillLevel(points),
+                          }),
+                        )
+                        .join(" · ")}
+                    </p>
                     <button
                       type="button"
                       className="ov-gpane__link"

@@ -158,3 +158,39 @@ console.log("life skills ok");
   assert.equal(await loadGameFightUseEffects(db, { ...meta, gameInventory: [stack("3", "Herbal remedy")] }), null);
 }
 console.log("made goods in a fight ok");
+
+// Somebody who joins already knows something: the trade told of them, or a little of one plain kind of work.
+{
+  const { gameRecruitSkills } = await import("../../../packages/shared/src/index.js");
+  const { mergeRecruitIntoGameMetadata } =
+    await import("../../../packages/server/src/services/game/game-party-roster.js");
+  const smith = gameRecruitSkills("Ada", "Blacksmith. Patient; honest.", true);
+  assert.deepEqual(Object.keys(smith), ["smithing"]);
+  assert.ok(gameLifeSkillLevel(smith.smithing) >= 3 && gameLifeSkillLevel(smith.smithing) <= 5);
+  assert.deepEqual(gameRecruitSkills("Ada", "Blacksmith. Patient; honest.", true), smith);
+  assert.ok(gameRecruitSkills("Oz", "A wizard", true).enchanting);
+  assert.equal(gameRecruitSkills("Oz", "A wizard", false).enchanting, undefined);
+  for (const name of ["A", "B", "C", "D", "E", "F", "G", "H"]) {
+    const plain = Object.entries(gameRecruitSkills(name, "Quiet; loyal.", true));
+    assert.equal(plain.length, 1);
+    assert.notEqual(plain[0]![0], "enchanting");
+    assert.equal(gameLifeSkillLevel(plain[0]![1]), 2);
+  }
+  const join = (current: Record<string, unknown>) =>
+    mergeRecruitIntoGameMetadata({
+      current,
+      recruitId: "npc:ada",
+      recruitName: "Ada",
+      nextCard: { name: "Ada", shortDescription: "Blacksmith. Patient; honest." },
+      existingCardIndex: -1,
+      fallbackSetupConfig: { partyCharacterIds: [] } as never,
+      chatCharacterIds: [],
+    }).patch as { gameLifeSkills?: Record<string, unknown> };
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
+  assert.ok(parsed.ok);
+  const kit = { gameWorldKit: parsed.kit };
+  assert.deepEqual(join(kit).gameLifeSkills, { ada: smith });
+  assert.equal(join({}).gameLifeSkills, undefined, "a game without an Overworld keeps no life skills");
+  assert.equal(join({ ...kit, gameLifeSkills: { ada: { cooking: 9 } } }).gameLifeSkills, undefined);
+}
+console.log("what a recruit already knows ok");

@@ -54,7 +54,8 @@ export function gameLifeSkillLevel(points: number | undefined): number {
   return level;
 }
 
-const keyOf = (name: string): string => name.normalize("NFKC").trim().toLowerCase();
+/** How the book names somebody. */
+export const gameLifeSkillKey = (name: string): string => name.normalize("NFKC").trim().toLowerCase();
 
 export function gameLifeSkillBook(meta: Record<string, unknown> | null | undefined): GameLifeSkillBook {
   const raw = meta?.gameLifeSkills;
@@ -72,7 +73,7 @@ export function gameLifeSkillBook(meta: Record<string, unknown> | null | undefin
 }
 
 export function gameLifeSkillsOf(book: GameLifeSkillBook, name: string): GameLifeSkillPoints {
-  return Object.hasOwn(book, keyOf(name)) ? book[keyOf(name)]! : {};
+  return Object.hasOwn(book, gameLifeSkillKey(name)) ? book[gameLifeSkillKey(name)]! : {};
 }
 
 /** Who does a task when the player names nobody: the best at it, the first named among equals. */
@@ -93,7 +94,7 @@ export function gameLifeSkillWorker(
   skill: GameLifeSkill,
   asked?: string,
 ): string {
-  const named = asked ? names.find((name) => keyOf(name) === keyOf(asked)) : undefined;
+  const named = asked ? names.find((name) => gameLifeSkillKey(name) === gameLifeSkillKey(asked)) : undefined;
   return named ?? gameLifeSkillBest(book, names, skill);
 }
 
@@ -118,13 +119,13 @@ export function gameLifeSkillPractise(
   const past = before - work.difficulty;
   const pace = past >= 3 ? 0 : past === 2 ? 0.5 : 1;
   const gained = (Math.max(0, work.minutes) / 10) * pace * (work.reserve ? 0.5 : 1);
-  if (!gained || !keyOf(name)) return { book, before, level: before };
+  if (!gained || !gameLifeSkillKey(name)) return { book, before, level: before };
   const points = Math.min(
     gameLifeSkillPointsAt(GAME_LIFE_SKILL_MAX),
     Math.round(((had[work.skill] ?? 0) + gained) * 10) / 10,
   );
   return {
-    book: { ...book, [keyOf(name)]: { ...had, [work.skill]: points } },
+    book: { ...book, [gameLifeSkillKey(name)]: { ...had, [work.skill]: points } },
     before,
     level: gameLifeSkillLevel(points),
   };
@@ -161,4 +162,36 @@ export function gameQualityWords(quality: GameInventoryQuality, maker?: string):
     masterwork: "works twice as well as a common one",
   }[quality];
   return `${quality}${maker ? `, made by ${maker}` : ""}: ${works}`;
+}
+
+/** Words in what is said of a person that tell what work they know. */
+const TRADES: ReadonlyArray<[GameLifeSkill, RegExp]> = [
+  ["fishing", /\b(?:fish\w*|sailor|mariner|boat\w*|ferry\w*|whaler)\b/iu],
+  ["mining", /\b(?:min(?:er|ing)|quarry\w*|stonecutter|prospector|asteroid)\b/iu],
+  ["woodcutting", /\b(?:woodcut\w*|lumber\w*|logger|forester)\b/iu],
+  ["woodworking", /\b(?:carpent\w*|joiner|shipwright|cooper|bowyer|fletcher|cartwright|wheelwright)\b/iu],
+  ["smithing", /\b(?:\w*smith|armou?rer|welder|founder|farrier)\b/iu],
+  ["herbalism", /\b(?:herb\w*|gardener|farmer|forager|botanist|druid|hunter|ranger)\b/iu],
+  ["medicine", /\b(?:heal\w*|doctor|physician|medic\w*|nurse|surgeon|apothecary|midwife|priest\w*)\b/iu],
+  ["cooking", /\b(?:cook\w*|chef|baker|brewer|innkeeper|butcher)\b/iu],
+  ["tinkering", /\b(?:tinker\w*|mechanic|engineer|technician|artificer|clockmaker|hacker|inventor)\b/iu],
+  ["salvaging", /\b(?:salvag\w*|scavenger|scrapper|ragpicker|wrecker|thief|smuggler)\b/iu],
+  ["trading", /\b(?:trad(?:er|ing)|merchant|pedd?ler|shopkeeper|broker|grocer|clerk)\b/iu],
+  ["enchanting", /\b(?:enchant\w*|wizard|mage|sorcer\w*|witch|runesmith|alchemist)\b/iu],
+];
+
+/** What somebody who joins the company already knows how to do: the trades told of them at level 3 to 5, or one kind
+ *  of work a little for anybody else. The same person always brings the same. */
+export function gameRecruitSkills(name: string, told: string, magic: boolean): GameLifeSkillPoints {
+  let h = 2166136261;
+  for (const letter of gameLifeSkillKey(name)) h = Math.imul(h ^ letter.charCodeAt(0), 16777619) >>> 0;
+  const roll = (sides: number) => {
+    h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0;
+    return h % sides;
+  };
+  const trades = TRADES.filter(([skill, words]) => (magic || skill !== "enchanting") && words.test(told)).slice(0, 2);
+  if (trades.length) return Object.fromEntries(trades.map(([skill]) => [skill, gameLifeSkillPointsAt(3 + roll(3))]));
+  // nobody guesses at magic: it is told of a person or they have none
+  const plain = GAME_LIFE_SKILLS.filter((skill) => skill !== "enchanting");
+  return { [plain[roll(plain.length)]!]: gameLifeSkillPointsAt(2) };
 }

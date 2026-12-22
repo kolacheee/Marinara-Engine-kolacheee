@@ -76,6 +76,14 @@ test("the Party pane shows a fifth person in reserve and hires from the tavern b
     const offer = offered.offers.find((one: { hired?: boolean }) => !one.hired);
     expect(offer).toBeTruthy();
     const before = await read();
+    await expect(
+      board
+        .locator(`[data-hiring-offer="${offer.id}"]`)
+        .getByText(
+          /(?:Fishing|Mining|Woodcutting|Woodworking|Smithing|Herbalism|Medicine|Cooking|Tinkering|Salvaging|Trading|Enchanting) [2-5]/,
+        )
+        .first(),
+    ).toBeVisible();
     await board.getByRole("button", { name: `Hire ${offer.name} for ${offer.feeSaid}`, exact: true }).click();
     await expect(board.getByRole("status")).toHaveText("The recruit joined your company.");
     await expect(reserve.getByText(offer.name, { exact: false }).first()).toBeVisible();
