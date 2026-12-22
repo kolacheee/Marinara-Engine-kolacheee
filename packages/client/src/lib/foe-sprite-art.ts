@@ -3,7 +3,7 @@ import { defaultPartySpriteArt } from "./party-sprite-member";
 
 type Art = ReturnType<typeof defaultPartySpriteArt>;
 const roles =
-  /\b(gangster|hood|goon|thug|enforcer|heavy|crook|bootlegger|cop|officer|guard|agent|soldier|mercenary|pirate|raider|bandit|assassin|ganger|merc|trooper|smuggler|lookout|brigand|cutthroat|acolyte|cultist|biker|netrunner|samurai|monk|scavenger|slaver|kid|punk|runner|thief|pickpocket|boss|captain|chief|fixer|hitman|sniper|gunman|gunner|shooter|brawler|bruiser|duelist|swordsman|scout|sentry|marauder|outlaw|highwayman|rogue|knight|warrior|archer|sellsword|ronin|ninja|yakuza|mobster|dealer|zealot|cutpurse)\b/i;
+  /\b(gangster|hood|goon|thug|enforcer|heavy|crook|bootlegger|cop|officer|guard|agent|soldier|mercenary|pirate|raider|bandit|assassin|ganger|merc|trooper|smuggler|lookout|brigand|cutthroat|acolyte|cultist|biker|netrunner|samurai|monk|scavenger|slaver|kid|punk|runner|thief|pickpocket|boss|captain|chief|fixer|hitman|sniper|gunman|gunner|shooter|brawler|bruiser|duelist|swordsman|scout|sentry|marauder|outlaw|highwayman|rogue|knight|warrior|archer|sellsword|ronin|ninja|yakuza|mobster|dealer|zealot|cutpurse|foreman|overseer|warlord|sheriff|deputy|marshal|matron|preacher|priest|medic|trader|merchant|warden|jailer|taskmaster|ringleader)\b/i;
 // A capitalized unknown word is not enough evidence: it may be an invented beast.
 const givenNames =
   /^(benny|mick|frankie|frank|john|jack|james|tom|thomas|sam|samuel|joe|joseph|tony|anthony|michael|mike|robert|bob|william|bill|david|henry|george|charlie|charles|eddie|edward|arthur|alice|anna|mary|jane|sarah|nell|nora|rosa|maria|mei|li|wei)$/i;

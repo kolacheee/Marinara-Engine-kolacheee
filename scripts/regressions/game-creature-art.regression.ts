@@ -242,6 +242,8 @@ for (const emoji of ["🕴️", "🧢", "👤", "🥷", "💂", "👮🏽", "�
 }
 // Codex playtest 19: "Ripcord Kid" with a knife emoji was drawn as the emoji.
 assert.ok(foeSpriteArt("cyberpunk", { name: "Ripcord Kid A" }, "fight", "kid-a"));
+// Codex playtest 20: "Foreman Gutch" was an FG token.
+assert.ok(foeSpriteArt("post_apocalyptic", { name: "Foreman Gutch" }, "fight", "gutch"));
 assert.ok(foeSpriteArt("cyberpunk", { name: "Ripcord", emoji: "🔪" }, "fight", "kid-b"));
 assert.equal(foeSpriteArt("cyberpunk", { name: "Sewer Rat", emoji: "🔪" }, "fight", "rat"), null);
 assert.equal(foeSpriteArt("cyberpunk", { name: "Scout Drone" }, "fight", "drone"), null);
