@@ -4,6 +4,7 @@ import type {
   GameReserve,
   CompanyBuildingKind,
   CompanyStation,
+  CompanyUpgrade,
   GameInventoryStack,
 } from "@marinara-engine/shared";
 import { api } from "../lib/api-client";
@@ -27,6 +28,9 @@ export interface CompanyView {
   destinations?: Array<{ id: string; name: string; days: number }>;
   /** A hired guard's price for one day on the road. */
   guard?: number | null;
+  /** Beds where the party stands. */
+  beds?: { all: number; free: number };
+  upgrades?: Array<{ buildingId: string; what: CompanyUpgrade; price: number }>;
   recipes: Array<{ id: string; name: string; station: CompanyStation }>;
 }
 export function useGameCompany(chatId: string) {

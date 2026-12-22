@@ -165,6 +165,16 @@ const smith = settleCompany(
 assert.deepEqual(smith.skills, { ada: { smithing: 24 } });
 // Without the jobs context (an old caller), jobs don't run.
 assert.equal(settleCompany(meta, 4 * 1440 + 60).company.stashes.town!.money, 0);
+// A better forge gets more done in the day.
+const forged = (fine?: ["forge"]) => {
+  const c = fresh([{ id: "ingots", name: "Iron ingot", quantity: 40 }]);
+  c.buildings = [{ ...building, ...(fine ? { upgrades: { fine } } : {}) }];
+  return Object.values(day(c, { kind: "craft", station: "forge", recipe: "knife" }).day.made).reduce(
+    (a, b) => a + b,
+    0,
+  );
+};
+assert.ok(forged(["forge"]) > forged());
 // Hunger and a week's unpaid wages wear a reserve's loyalty down, and an unhappy one gets less done.
 const sour = settleCompany(
   { ...meta, gameCompany: { ...fresh([]), members: { "npc:ada": { since: 6 * 1440, wagePerDay: 5, morale: 50 } } } },
@@ -355,4 +365,6 @@ const oldSave = settleCompany(
   jobs,
 );
 assert.equal(oldSave.lines.filter((l) => l.startsWith("Thieves")).length, 0, "no break-ins backdated on an old save");
-console.info("company jobs: gather, craft, sell, work, settle, learning, loyalty, carts, permits, cart trips and theft");
+console.info(
+  "company jobs: gather, craft, sell, work, settle, learning, loyalty, carts, permits, cart trips and theft",
+);

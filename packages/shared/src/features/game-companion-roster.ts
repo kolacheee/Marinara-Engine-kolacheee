@@ -233,7 +233,7 @@ export interface GameHiringOffer {
   feeSaid: string;
   hired?: boolean;
 }
-export type GameHiringReason = "place" | "unavailable" | "combat" | "dungeon" | "full" | "offer" | "money";
+export type GameHiringReason = "place" | "unavailable" | "combat" | "dungeon" | "full" | "bed" | "offer" | "money";
 export interface GameHiringBoard {
   offers: GameHiringOffer[];
   placeName: string;
@@ -241,5 +241,7 @@ export interface GameHiringBoard {
   placeNames: Record<string, string>;
   refreshDay: number;
   companyFull: boolean;
+  /** The party, its camp and any beds here are taken. */
+  noBed?: boolean;
   reason?: GameHiringReason;
 }

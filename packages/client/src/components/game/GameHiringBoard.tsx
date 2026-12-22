@@ -17,6 +17,7 @@ const reasons: Record<GameHiringReason, string> = {
   combat: "game.hiring.combat",
   dungeon: "game.hiring.dungeon",
   full: "game.hiring.full",
+  bed: "game.hiring.bed",
   offer: "game.hiring.offer",
   money: "game.hiring.money",
 };
@@ -54,7 +55,7 @@ function HiringBoard({ chatId }: { chatId: string }) {
             <p>{t(reasons[data.reason])}</p>
           ) : (
             <>
-              {data.companyFull ? <p>{t("game.hiring.full")}</p> : null}
+              {data.companyFull ? <p>{t("game.hiring.full")}</p> : data.noBed ? <p>{t("game.hiring.bed")}</p> : null}
               {!data.offers.some((offer) => !offer.hired) ? <p>{t("game.hiring.empty")}</p> : null}
               {data.offers
                 .filter((offer) => !offer.hired)
@@ -76,7 +77,7 @@ function HiringBoard({ chatId }: { chatId: string }) {
                     <button
                       type="button"
                       className="ov-gpane__link"
-                      disabled={hire.isPending || data.companyFull}
+                      disabled={hire.isPending || data.companyFull || data.noBed}
                       aria-label={t("game.hiring.hireNamed", { name: offer.name, fee: offer.feeSaid })}
                       onClick={() => hire.mutate(offer.id)}
                     >

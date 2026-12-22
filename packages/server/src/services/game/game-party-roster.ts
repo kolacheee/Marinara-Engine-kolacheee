@@ -23,6 +23,7 @@ import {
   gameWorldKitFromMetadata,
   gameCompanyRoom,
   gamePartyRoom,
+  companyRecruitFits,
   gameCampRoom,
   GAME_PARTY_SIZE,
   GAME_COMPANY_MAX,
@@ -183,10 +184,12 @@ export interface MergeRecruitInput {
   reservePost?: GameReservePost;
 }
 
+export const GAME_NO_BED = "The camp is full and there is no free bed here for anybody else.";
+
 export class GameCompanyFullError extends Error {
   readonly statusCode = 409;
-  constructor() {
-    super(`The company is full (${GAME_COMPANY_MAX} members including the player).`);
+  constructor(message = `The company is full (${GAME_COMPANY_MAX} members including the player).`) {
+    super(message);
   }
 }
 
@@ -236,6 +239,10 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
   const alreadyInFreshParty = freshPartyIds.includes(recruitId);
   const alreadyHere = alreadyInFreshParty || alreadyInReserve;
   if (!alreadyHere && !gameCompanyRoom({ partyIds: freshPartyIds, reserves })) throw new GameCompanyFullError();
+  // the party and its camp are full: a newcomer needs a bed where the party stands (games on the Overworld only)
+  const postAt = input.reservePost?.kind === "place" ? input.reservePost.placeId : undefined;
+  if (!alreadyHere && gameWorldKitFromMetadata(current) && !companyRecruitFits(current, freshPartyIds, postAt))
+    throw new GameCompanyFullError(GAME_NO_BED);
   const toReserve = alreadyInReserve || (!alreadyInFreshParty && !gamePartyRoom(GAME_PARTY_SIZE, freshPartyIds));
   const mergedPartyIds = alreadyHere || toReserve ? freshPartyIds : [...freshPartyIds, recruitId];
 

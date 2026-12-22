@@ -11,6 +11,14 @@ import {
   companyCanInstall,
   companyConvoy,
   companyCapacity,
+  companyBuildingsHere,
+  type CompanyUpgrade,
+  companyUpgradeSchema,
+  companyUpgradeReason,
+  companyUpgradeAsk,
+  companyUpgrade,
+  companyBedsFree,
+  companyBeds,
   companyOrdersSchema,
   companyJobSchema,
   companyJobReason,
@@ -71,6 +79,7 @@ export const companyActionSchema = z.discriminatedUnion("action", [
     .object({ action: z.literal("acquire"), kind: z.enum(COMPANY_BUILDINGS), how: z.enum(["bought", "rented"]) })
     .strict(),
   z.object({ action: z.literal("install"), buildingId: z.string(), station: z.enum(COMPANY_STATIONS) }).strict(),
+  z.object({ action: z.literal("upgrade"), buildingId: z.string(), what: companyUpgradeSchema }).strict(),
   z.object({ action: z.literal("shop"), buildingId: z.string(), enabled: z.boolean() }).strict(),
   z
     .object({
@@ -153,6 +162,7 @@ async function hydrateCompany(
       warnedDay: prior?.warnedDay,
       lapsed: prior?.lapsed,
       lapseRecorded: prior?.lapseRecorded,
+      ...(prior?.upgrades ? { upgrades: prior.upgrades } : {}),
     } satisfies CompanyBuilding;
   });
   // Keep lapsed records as tombstones so a delayed GM echo cannot renew a failed rental.
@@ -199,6 +209,20 @@ function knownRecipes(world: GameWorld, company: GameCompany, stacks: readonly G
   const held = [...stacks, ...Object.values(company.stashes).flatMap((s) => s.items)].map((s) => s.name);
   const unknown = new Set(worldRecipesUnknown(every, held).map((r) => r.id));
   return every.filter((r) => !unknown.has(r.id));
+}
+
+function upgradePrice(
+  world: GameWorld,
+  placeId: string,
+  everyday: number,
+  building: Pick<CompanyBuilding, "kind" | "upgrades">,
+  what: CompanyUpgrade,
+) {
+  const rank = world.world.places.find((p) => p.id === placeId)?.rank ?? 0;
+  return companyUpgradeAsk(building, what, {
+    building: companyPropertyAsk(building.kind, rank, everyday).price,
+    stations: companyStations(world, everyday),
+  });
 }
 
 /** What each place where a reserve is posted offers their jobs (game-company-jobs.ts). */
@@ -373,6 +397,23 @@ export function createGameCompany(db: DB) {
               .sort((a, b) => a.days - b.days)
               .slice(0, 8)
           : [],
+      beds: {
+        all: companyBeds(company, place.id),
+        free: companyBedsFree(company, gameReservesFromMetadata(meta), place.id),
+      },
+      // what each building here the company owns can still be given, with its price
+      upgrades:
+        place.world && money
+          ? companyBuildingsHere(company, place.id).flatMap((b) =>
+              (["beds", "store", ...b.stations] as const)
+                .filter((what) => !companyUpgradeReason(b, what))
+                .map((what) => ({
+                  buildingId: companyBuildingId(b),
+                  what,
+                  price: upgradePrice(place.world!, place.id, money.everyday, b, what),
+                })),
+            )
+          : [],
       guard: money ? companyGuardAsk(money.everyday, 1) : null,
       recipes: place.world
         ? knownRecipes(place.world, company, normalizeGameInventoryStacks(meta.gameInventory)).map((r) => ({
@@ -460,6 +501,19 @@ export function createGameCompany(db: DB) {
               building.stations.push(action.station);
               pending = pendingWith(meta, tagFor(building, place.name));
               line = `Installed ${offer.words} in ${building.words} for ${offer.price}.`;
+            } else if (action.action === "upgrade") {
+              const why = companyUpgradeReason(building, action.what);
+              if (why || !building) throw refused(why ?? "needs-building");
+              const price = upgradePrice(place.world, place.id, money.everyday, building, action.what);
+              pay(price);
+              companyUpgrade(building, action.what);
+              const got =
+                action.what === "beds"
+                  ? "more beds"
+                  : action.what === "store"
+                    ? "a bigger store"
+                    : `a better ${action.what}`;
+              line = `${building.words} in ${place.name} got ${got} for ${worldHomeSaid(price, money.family)}.`;
             } else if (action.action === "shop") {
               if (
                 !building ||
@@ -563,6 +617,8 @@ export function createGameCompany(db: DB) {
               if (action.action === "post") {
                 if (!companyCapacity(company, place.id)) throw refused("needs-building");
                 if (reserve.post.kind === "place" && reserve.post.placeId !== place.id) throw refused("elsewhere");
+                if (reserve.post.kind === "camp" && !companyBedsFree(company, reserves, place.id))
+                  throw refused("no-bed");
                 reserve.post = { kind: "place", placeId: place.id };
                 member.since = now;
                 line = `${reserve.name} waits at ${place.name}.`;

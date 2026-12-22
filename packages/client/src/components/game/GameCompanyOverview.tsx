@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  companyBeds,
+  companyBedsFree,
   companyBuildingsHere,
   companyCapacity,
   companyHasShop,
@@ -123,6 +125,10 @@ function Property({ view, placeId }: { view: CompanyView; placeId: string }) {
         <p>
           {[
             t("game.overview.store", { used: stash?.items.length ?? 0, capacity }),
+            t("game.company.beds", {
+              free: companyBedsFree(company, view.reserves, placeId),
+              count: companyBeds(company, placeId),
+            }),
             stash?.money ? money(stash.money) : null,
             companyHasShop(company, placeId) ? t("game.company.hasShop") : null,
           ]

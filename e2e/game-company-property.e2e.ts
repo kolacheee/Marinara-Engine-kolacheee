@@ -86,6 +86,19 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
         );
       })
       .toBe(true);
+    // Dov has the stall's only bed; a home of the company's own has four more, and can be improved
+    await expect(company.getByText("Beds: 0 free of 1")).toBeVisible();
+    await expect(company.getByRole("button", { name: "Post here" })).toBeDisabled();
+    await company
+      .getByRole("button", { name: /^Buy ·/ })
+      .first()
+      .click();
+    await expect(company.getByText("Beds: 4 free of 5")).toBeVisible();
+    await company.getByRole("button", { name: /^Add 2 beds ·/ }).click();
+    await expect(company.getByText("Beds: 6 free of 7")).toBeVisible();
+    await company.getByRole("button", { name: /^Bigger store ·/ }).click();
+    await expect(company.getByText("2 more beds, store 50% bigger")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("upgrades.png") });
     // everyone waiting, and what the company has, on one page
     await pane.getByRole("button", { name: "Company overview" }).click();
     const overview = page.locator('[data-component="GameCompanyOverview"]');

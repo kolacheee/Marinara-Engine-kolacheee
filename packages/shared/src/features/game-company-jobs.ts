@@ -5,7 +5,13 @@
 // 2026-12-22: no XP for people who are never in fights, unless there is a life skill system).
 import type { GameInventoryQuality, GameInventoryStack } from "../utils/game-inventory-stacks.js";
 import type { GameCompany, CompanyJob, CompanyStash } from "./game-company.js";
-import { companyCapacity, companyBuildingsHere, companyRecipeStation, companySellReason } from "./game-company.js";
+import {
+  COMPANY_FINE_STATION,
+  companyCapacity,
+  companyBuildingsHere,
+  companyRecipeStation,
+  companySellReason,
+} from "./game-company.js";
 import type { GameReserve } from "./game-companion-roster.js";
 import {
   GAME_GATHER_SKILL,
@@ -241,9 +247,10 @@ export function companyJobDay(args: {
         break;
       }
       const work = gameRecipeWork(recipe);
-      const level = gameLifeSkillLevel(skills[work.skill]);
+      const fine = companyBuildingsHere(company, placeId).some((b) => b.upgrades?.fine?.includes(job.station));
+      const level = gameLifeSkillLevel(skills[work.skill]) + (fine ? COMPANY_FINE_STATION.level : 0);
       const perks = gameLifeSkillPerks(level);
-      const spent = Math.max(1, Math.round(recipe.minutes * perks.time));
+      const spent = Math.max(1, Math.round(recipe.minutes * perks.time * (fine ? COMPANY_FINE_STATION.time : 1)));
       if (spent > minutes && n) break;
       minutes -= spent;
       const quality = recipe.graded ? gameCraftQuality(level, work.difficulty, roll(n, 19)) : undefined;

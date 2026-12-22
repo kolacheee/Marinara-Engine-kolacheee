@@ -1,6 +1,7 @@
 // Hiring uses the existing roster merge and inventory transaction: the fee and recruit commit together.
 import {
   GAME_COMPANY_MAX,
+  companyRecruitFits,
   normalizeCharacterLookupName,
   activeGamePartyCards,
   activeGamePartyIds,
@@ -20,7 +21,12 @@ import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { gameHomeMoney } from "./game-homes.service.js";
 import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
-import { buildFallbackTrackedGameNpc, buildPartyNpcId, mergeRecruitIntoGameMetadata } from "./game-party-roster.js";
+import {
+  buildFallbackTrackedGameNpc,
+  buildPartyNpcId,
+  GAME_NO_BED,
+  mergeRecruitIntoGameMetadata,
+} from "./game-party-roster.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 
 export function hiringPeriod(meta: Record<string, unknown>) {
@@ -37,6 +43,7 @@ const refusalText: Record<GameHiringReason, string> = {
   combat: "Finish the fight before hiring.",
   dungeon: "Leave the dungeon before hiring.",
   full: `The company is full (${GAME_COMPANY_MAX} members including the player).`,
+  bed: GAME_NO_BED,
   offer: "That hiring offer is no longer available.",
   money: "You cannot afford this recruit.",
 };
@@ -73,6 +80,7 @@ export function createGameHiring(db: DB) {
           placeNames: Object.fromEntries(place.world?.world.places.map((p) => [p.id, p.name]) ?? []),
           refreshDay: (period + 1) * 3 + 1,
           companyFull: !companyRoom(current),
+          noBed: !companyRecruitFits(current, activeGamePartyIds(current), place.id),
           ...(reason ? { reason } : !place.world || !money ? { reason: "unavailable" as const } : {}),
         };
         if (view.reason || !place.world || !money || !place.worldPlaceId) return {};
@@ -140,7 +148,15 @@ export function createGameHiring(db: DB) {
               (r) =>
                 r.id === recruitId || normalizeCharacterLookupName(r.name) === normalizeCharacterLookupName(offer.name),
             );
-          const why = reason ?? (!companyRoom(current) ? "full" : unavailable ? "offer" : undefined);
+          const why =
+            reason ??
+            (!companyRoom(current)
+              ? "full"
+              : !companyRecruitFits(current, activeGamePartyIds(current), place.id)
+                ? "bed"
+                : unavailable
+                  ? "offer"
+                  : undefined);
           if (why || !offer) {
             refusal = refused(why ?? "offer");
             return { stacks, journal: [], value: false };

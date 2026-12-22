@@ -160,6 +160,41 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                         })}
                       </button>
                     ))}
+                  {b.upgrades ? (
+                    <p>
+                      {[
+                        b.upgrades.beds ? t("game.company.moreBeds", { count: 2 * b.upgrades.beds }) : null,
+                        b.upgrades.store ? t("game.company.moreStore", { percent: 50 * b.upgrades.store }) : null,
+                        ...(b.upgrades.fine ?? []).map((s) =>
+                          t("game.company.fineStation", { station: t(`game.company.station.${s}`) }),
+                        ),
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
+                  ) : null}
+                  {(data.upgrades ?? [])
+                    .filter((u) => u.buildingId === companyBuildingId(b))
+                    .map((u) => (
+                      <button
+                        type="button"
+                        key={u.what}
+                        className="ov-gpane__link mr-2"
+                        onClick={() => send({ action: "upgrade", buildingId: u.buildingId, what: u.what })}
+                      >
+                        {t(
+                          u.what === "beds" || u.what === "store"
+                            ? `game.company.upgrade.${u.what}`
+                            : "game.company.upgrade.station",
+                          {
+                            price: worldHomeSaid(u.price, data.company.currency),
+                            ...(u.what === "beds" || u.what === "store"
+                              ? {}
+                              : { station: t(`game.company.station.${u.what}`) }),
+                          },
+                        )}
+                      </button>
+                    ))}
                   {b.kind === "stall" || b.kind === "storefront" || (b.kind === "home" && b.market) ? (
                     <label className="block">
                       <input
@@ -174,6 +209,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                   ) : null}
                 </div>
               ))}
+              {data.beds?.all ? <p>{t("game.company.beds", { free: data.beds.free, count: data.beds.all })}</p> : null}
               {companyCapacity(data.company, data.placeId) ? (
                 <>
                   <Convoy key={data.placeId} view={data} send={send} />
@@ -306,7 +342,8 @@ function Reserve({
         <button
           type="button"
           className="ov-gpane__link"
-          disabled={busy}
+          disabled={busy || !view.beds?.free}
+          title={view.beds?.free ? undefined : t("game.company.reason.no_bed")}
           onClick={() => send({ action: "post", memberId: r.id, placeId: view.placeId })}
         >
           {t("game.company.post")}

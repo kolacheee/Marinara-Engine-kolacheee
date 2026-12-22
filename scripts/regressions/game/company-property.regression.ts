@@ -7,6 +7,12 @@ import {
   companyOrdersSchema,
   companyConvoy,
   companyCapacity,
+  companyBeds,
+  companyBedsFree,
+  companyRecruitFits,
+  companyUpgrade,
+  companyUpgradeAsk,
+  companyUpgradeReason,
   companyStations,
   companyRecipeStation,
   settleCompany,
@@ -79,6 +85,50 @@ assert.equal(companyJobReason(company, town.id, { kind: "craft", station: "workb
 assert.equal(companyJobReason(company, "away", { kind: "sell" }), "needs-shop");
 assert.equal(companyJobReason(company, town.id, { kind: "sell" }), undefined);
 assert.equal(companyCapacity(company, town.id), 20);
+// Beds: a place holds as many as it has beds, and an owned building can be given more, a bigger store or a better station.
+{
+  const kept = structuredClone(company);
+  const stall = kept.buildings.find((b) => b.placeId === town.id)!;
+  Object.assign(stall, {
+    kind: "stall",
+    how: "bought",
+    stations: ["workbench"],
+    upgrades: undefined,
+    lapsed: undefined,
+  });
+  const posted = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `p${i}`,
+      name: `P${i}`,
+      card: null,
+      post: { kind: "place" as const, placeId: town.id },
+    }));
+  const camp = Array.from({ length: 4 }, (_, i) => ({
+    id: `c${i}`,
+    name: `C${i}`,
+    card: null,
+    post: { kind: "camp" as const },
+  }));
+  assert.equal(companyBeds(kept, town.id), 1);
+  assert.equal(companyBedsFree(kept, posted(1), town.id), 0);
+  const crew = ["a", "b", "c"];
+  const fits = (reserves: object[], place?: string) =>
+    companyRecruitFits({ gameCompany: kept, gameReserves: reserves }, crew, place);
+  assert.equal(fits(camp.slice(1)), true, "the camp has room");
+  assert.equal(fits(camp, town.id), true, "the stall has a bed");
+  assert.equal(fits([...camp, ...posted(1)], town.id), false, "every bed is taken");
+  const prices = { building: 100, stations: [{ kind: "workbench" as const, price: 20 }] };
+  assert.equal(companyUpgradeAsk(stall, "beds", prices), 15);
+  companyUpgrade(stall, "beds");
+  assert.equal(companyUpgradeAsk(stall, "beds", prices), 30, "each step costs more");
+  companyUpgrade(stall, "store");
+  assert.deepEqual([companyBeds(kept, town.id), companyCapacity(kept, town.id)], [3, 30]);
+  assert.equal(companyUpgradeReason(stall, "forge"), "needs-forge");
+  assert.equal(companyUpgradeReason(stall, "workbench"), undefined);
+  companyUpgrade(stall, "workbench");
+  assert.equal(companyUpgradeReason(stall, "workbench"), "upgraded");
+  assert.equal(companyUpgradeReason({ ...stall, how: "rented" }, "store"), "needs-owned");
+}
 const context = companyContext(meta, (id) => (id === town.id ? town.name : undefined));
 assert.equal(context.length, 1);
 assert.ok(context[0]!.includes("workbench") && context[0]!.includes("Ana") && context[0]!.includes("shop: yes"));

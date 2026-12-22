@@ -6,7 +6,14 @@ import { worldHasMagic, worldKitArtFamily } from "./world/art-family.js";
 import type { GameWorld } from "./world/game-world.js";
 import type { WorldRecipe } from "./world/gather.js";
 import { worldSupplyState, worldSupplyTick, type WorldSupply, type WorldSupplyState } from "./world/supplies.js";
-import { gameReservesFromMetadata, activeGamePartyCards } from "./game-companion-roster.js";
+import {
+  GAME_PARTY_SIZE,
+  activeGamePartyCards,
+  gameCampRoom,
+  gamePartyRoom,
+  gameReservesFromMetadata,
+  type GameReserve,
+} from "./game-companion-roster.js";
 import { gameLifeSkillBook, gameLifeSkillPractise } from "./game-life-skills.js";
 import { gameLoyaltyAfter, gameLoyaltyBook, gameLoyaltyWorked } from "./game-loyalty.js";
 import {
@@ -32,6 +39,23 @@ export const COMPANY_CAPACITY: Record<CompanyBuildingKind, number> = {
   workshop: 100,
   warehouse: 240,
 };
+/** How many people a place can put up. Beyond the four in the party's camp, everyone needs one (hookup plan, phase 9). */
+export const COMPANY_BEDS: Record<CompanyBuildingKind, number> = {
+  home: 4,
+  stall: 1,
+  storefront: 2,
+  workshop: 2,
+  warehouse: 2,
+};
+/** A seller and two guards sleep by their cart. */
+const COMPANY_CART_BEDS = 3;
+/** What can be made better in a building the company owns: more beds, a bigger store, or one of its stations. */
+export const companyUpgradeSchema = z.union([z.enum(["beds", "store"]), z.enum(COMPANY_STATIONS)]);
+export type CompanyUpgrade = z.infer<typeof companyUpgradeSchema>;
+/** How often the beds or the store can be added to; a station is made better once. */
+export const COMPANY_UPGRADE_STEPS = 3;
+/** Work at a better station goes as if the worker were two levels better, and a fifth quicker. */
+export const COMPANY_FINE_STATION = { level: 2, time: 0.8 } as const;
 export interface CompanyBuilding extends WorldHome {
   kind: CompanyBuildingKind;
   stations: CompanyStation[];
@@ -42,6 +66,8 @@ export interface CompanyBuilding extends WorldHome {
   warnedDay?: number;
   lapsed?: boolean;
   lapseRecorded?: boolean;
+  /** What was added to it: steps of two beds, steps of half its store, and the stations made better. */
+  upgrades?: { beds?: number; store?: number; fine?: CompanyStation[] };
 }
 export const companyOrderSchema = z
   .object({
@@ -193,9 +219,65 @@ export function companyBuildingsHere(company: GameCompany, placeId: string) {
 }
 export function companyCapacity(company: GameCompany, placeId: string) {
   return (
-    companyBuildingsHere(company, placeId).reduce((sum, b) => sum + COMPANY_CAPACITY[b.kind], 0) +
+    companyBuildingsHere(company, placeId).reduce(
+      (sum, b) => sum + Math.round(COMPANY_CAPACITY[b.kind] * (1 + 0.5 * (b.upgrades?.store ?? 0))),
+      0,
+    ) +
     companyCartsHere(company, placeId).length * COMPANY_CART_CAPACITY
   );
+}
+export function companyBeds(company: GameCompany, placeId: string): number {
+  return (
+    companyBuildingsHere(company, placeId).reduce(
+      (sum, b) => sum + COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0),
+      0,
+    ) +
+    companyCartsHere(company, placeId).length * COMPANY_CART_BEDS
+  );
+}
+/** Beds nobody has at a place. When a rental ends its people stay on, but nobody joins them until there is a bed. */
+export function companyBedsFree(
+  company: GameCompany,
+  reserves: readonly Pick<GameReserve, "post">[],
+  placeId: string,
+): number {
+  const taken = reserves.filter((r) => r.post.kind === "place" && r.post.placeId === placeId).length;
+  return Math.max(0, companyBeds(company, placeId) - taken);
+}
+/** Whether somebody new has somewhere to be: the active party, the camp, or a bed where the party stands. */
+export function companyRecruitFits(meta: Record<string, unknown>, partyIds: readonly string[], placeId?: string) {
+  const reserves = gameReservesFromMetadata(meta);
+  return (
+    gamePartyRoom(GAME_PARTY_SIZE, partyIds) > 0 ||
+    gameCampRoom(reserves) > 0 ||
+    (!!placeId && companyBedsFree(companyFromMetadata(meta), reserves, placeId) > 0)
+  );
+}
+/** What a better building costs, by what the building itself would: each further step more than the last. */
+export function companyUpgradeAsk(
+  building: Pick<CompanyBuilding, "kind" | "upgrades">,
+  what: CompanyUpgrade,
+  prices: { building: number; stations: ReadonlyArray<{ kind: CompanyStation; price: number }> },
+): number {
+  if (what === "beds") return Math.max(1, Math.round(prices.building * 0.15 * ((building.upgrades?.beds ?? 0) + 1)));
+  if (what === "store") return Math.max(1, Math.round(prices.building * 0.2 * ((building.upgrades?.store ?? 0) + 1)));
+  return 3 * (prices.stations.find((each) => each.kind === what)?.price ?? prices.building);
+}
+/** Why a building can't be made better this way: only one the company owns, only so often, only a station it has. */
+export function companyUpgradeReason(building: CompanyBuilding | undefined, what: CompanyUpgrade): string | undefined {
+  if (!building || building.lapsed) return "needs-building";
+  if (building.how === "rented") return "needs-owned";
+  if (what === "beds" || what === "store")
+    return (building.upgrades?.[what] ?? 0) >= COMPANY_UPGRADE_STEPS ? "upgraded" : undefined;
+  if (!building.stations.includes(what)) return `needs-${what}`;
+  return building.upgrades?.fine?.includes(what) ? "upgraded" : undefined;
+}
+export function companyUpgrade(building: CompanyBuilding, what: CompanyUpgrade): void {
+  const had = building.upgrades ?? {};
+  building.upgrades =
+    what === "beds" || what === "store"
+      ? { ...had, [what]: (had[what] ?? 0) + 1 }
+      : { ...had, fine: [...(had.fine ?? []), what] };
 }
 export function companyHasShop(company: GameCompany, placeId: string) {
   return companyBuildingsHere(company, placeId).some(
