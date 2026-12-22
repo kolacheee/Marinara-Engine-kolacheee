@@ -804,6 +804,8 @@ export interface Combatant extends CombatAttackTraits, RulesetEncounterBlueprint
   combatClass?: string;
   /** Tactical traversal rule. Classic combat ignores this; missing means walk. */
   movementMode?: TacticalMovementMode;
+  /** A foe the Game Master marked as a person or a creature at the fight's setup: how the board draws it. */
+  foeKind?: import("./combat-encounter.js").CombatFoeKind;
   /** A Classic Marinara fighter (Marinara's own classes): what the screen shows of it. */
   marinara?: import("../features/marinara-combat.js").MarinaraCombatantView;
 }

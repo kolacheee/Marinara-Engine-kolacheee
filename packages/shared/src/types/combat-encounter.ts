@@ -33,6 +33,10 @@ export interface CombatAttack {
   statusEffect?: string;
 }
 
+/** Whether a foe is a person or a creature, as the Game Master marks it when it sets up a fight. */
+export const COMBAT_FOE_KINDS = ["person", "creature"] as const;
+export type CombatFoeKind = (typeof COMBAT_FOE_KINDS)[number];
+
 /** A status effect applied to a combatant. */
 export interface CombatStatus {
   name: string;
@@ -201,6 +205,9 @@ export interface CombatEnemy extends RulesetEncounterBlueprint {
   statuses: CombatStatus[];
   description: string;
   sprite: string;
+  /** What the Game Master says it is at the fight's setup: a person (drawn as one of the setting's people) or a
+   *  creature (a beast, monster, spirit or machine, drawn from the creature art). Never read by the fight's rules. */
+  is?: CombatFoeKind;
   /** Tactical-combat class hint (fighter/knight/rogue/archer/mage/healer). Classic combat ignores this. */
   class?: string;
   /** Tactical traversal rule. Classic combat ignores this; missing means walk. */

@@ -7,6 +7,7 @@ import {
   lenientCombatInterruptFields,
   rulesetProposedCreatureSchema,
   COMBAT_START_PLACES,
+  COMBAT_FOE_KINDS,
 } from "@marinara-engine/shared";
 
 /**
@@ -224,6 +225,8 @@ export const encounterBlueprintSchema = z
           creature: z.string().max(200).optional().catch(undefined),
           // What an invented one is (a humanoid cultist), which spells that hold only some read.
           creatureType: z.string().max(80).optional().catch(undefined),
+          // A person or a creature, as the Game Master marks it: how the board draws it.
+          is: z.enum(COMBAT_FOE_KINDS).optional().catch(undefined),
           tier: z.string().max(80).optional().catch(undefined),
           proposed: rulesetProposedCreatureSchema.optional().catch(undefined),
           attacks: z

@@ -828,7 +828,10 @@ export function generateTacticalBattlefieldKeeping(
   const { features, ...rest } = asked.brief;
   const kept: TacticalBattlefieldFeature[] = [];
   for (const feature of features) {
-    if (generateTacticalBattlefield(unitCount, makeRng(), environment, { ...rest, features: [...kept, feature] }, narrow).ok)
+    if (
+      generateTacticalBattlefield(unitCount, makeRng(), environment, { ...rest, features: [...kept, feature] }, narrow)
+        .ok
+    )
       kept.push(feature);
   }
   const generated = generateTacticalBattlefield(

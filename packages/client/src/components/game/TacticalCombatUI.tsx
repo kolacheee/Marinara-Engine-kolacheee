@@ -1769,12 +1769,13 @@ export function TacticalCombatUI({
                     ? partySpriteArt(unit.id, unit.name, resolveSprite(unit.sprite).kind !== "url")
                     : resolveSprite(unit.sprite).kind !== "url"
                       ? (findCreatureArtIn(creaturePacks, { name: unit.name }) ??
-                        (creatureNameForEmoji(unit.sprite)
+                        // a person the Game Master marked is never drawn as the beast its emoji shows
+                        (unit.foeKind !== "person" && creatureNameForEmoji(unit.sprite)
                           ? findCreatureArtIn(creaturePacks, { name: creatureNameForEmoji(unit.sprite)! })
                           : null) ??
                         foeSpriteArt(
                           kitId,
-                          { name: unit.name, emoji: unit.sprite },
+                          { name: unit.name, emoji: unit.sprite, kind: unit.foeKind },
                           String(liveState?.seed ?? ""),
                           unit.id,
                           import.meta.env.BASE_URL,

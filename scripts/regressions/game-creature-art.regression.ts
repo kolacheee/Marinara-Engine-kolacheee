@@ -318,4 +318,11 @@ for (const kit of [
   assert.match(result.pack.sheets[0]!.png, new RegExp(`^/game/foe-sprites/${kit}/[0-3]\\.png$`));
   assert.deepEqual([result.pack.tileSize, result.creature.w, result.creature.h, result.creature.frames], [48, 1, 2, 3]);
 }
+// The Game Master marks each foe a person or a creature at the fight's setup: the mark wins over names, which
+// each playtest found another of ("The Landlord", "Model K Cleaner").
+assert.ok(foeSpriteArt("modern_day", { name: "The Landlord", kind: "person" }, "fight", "landlord"));
+assert.ok(foeSpriteArt("modern_day", { name: "Rat Catcher", emoji: "🐀", kind: "person" }, "fight", "catcher"));
+assert.equal(foeSpriteArt("modern_day", { name: "The Landlord", emoji: "🐀", kind: "creature" }, "fight", "rat"), null);
+assert.equal(foeSpriteArt("modern_day", { name: "Guard", kind: "creature" }, "fight", "guard-bot"), null);
+assert.equal(foeSpriteArt(null, { name: "Guard", kind: "person" }, "fight", "x"), null);
 console.log("Human foe fallbacks: names, emoji, nonhuman exclusions, settings and stable variants.");

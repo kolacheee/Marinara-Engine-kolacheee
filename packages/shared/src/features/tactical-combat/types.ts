@@ -280,6 +280,8 @@ export interface TacticalUnit extends CombatAttackTraits {
   attackRange: TacticalAttackRange;
   /** Flight and teleport rules. Absent legacy snapshots walk. */
   movementMode?: TacticalMovementMode;
+  /** A foe the Game Master marked as a person or a creature: how the board draws it. */
+  foeKind?: "person" | "creature";
   hasMoved: boolean;
   hasActed: boolean;
   /** Set when the unit chose Defend last turn — halves incoming damage until its next turn. */

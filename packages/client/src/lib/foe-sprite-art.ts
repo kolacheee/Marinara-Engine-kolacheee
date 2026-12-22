@@ -16,16 +16,25 @@ const personEmoji = /[🕴🧢👤👥🥷💂👮🧔👨👩🧑👴👵👲�
 /** Creature matches and portraits are resolved by the caller before this conservative fallback. */
 export function foeSpriteArt(
   kitId: string | null | undefined,
-  who: { name: string; emoji?: string | null; creature?: { catalogId: string; entryId: string } },
+  who: {
+    name: string;
+    emoji?: string | null;
+    creature?: { catalogId: string; entryId: string };
+    /** What the Game Master marked it at the fight's setup; without it, its name and emoji are read. */
+    kind?: "person" | "creature";
+  },
   fightKey: string,
   fighterId: string,
   baseUrl = "/",
 ): Art | null {
-  if (!kitId) return null;
+  if (!kitId || who.kind === "creature") return null;
   const name = who.name.trim().replace(/\s+(?:#?\d+|[A-Z])$/, "");
   const evidence = `${name} ${who.creature?.entryId ?? ""}`;
-  if (nonhuman.test(evidence) || nonhumanEmoji.test(who.emoji ?? "")) return null;
-  if (!roles.test(name) && !givenNames.test(name) && !personEmoji.test(who.emoji ?? "")) return null;
+  // Marked a person, it is drawn as one whatever its name; unmarked, only a name or emoji that says so.
+  if (who.kind !== "person") {
+    if (nonhuman.test(evidence) || nonhumanEmoji.test(who.emoji ?? "")) return null;
+    if (!roles.test(name) && !givenNames.test(name) && !personEmoji.test(who.emoji ?? "")) return null;
+  }
   const defaults = Array.from({ length: 4 }, (_, slot) => defaultPartySpriteArt(kitId, slot, baseUrl));
   const creature = {
     ...defaults[0]!.creature,

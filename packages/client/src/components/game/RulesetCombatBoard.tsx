@@ -557,6 +557,7 @@ export function RulesetCombatBoard({
   const palette = TERRAIN_PALETTES[environment ?? "default"] ?? TERRAIN_PALETTES.default;
   const tintAlpha = environment && TERRAIN_PALETTES[environment] ? TILE_TINT_ALPHA_THEMED : TILE_TINT_ALPHA;
   const sprites = useMemo(() => new Map(units.map((unit) => [unit.id, unit.sprite])), [units]);
+  const foeKinds = useMemo(() => new Map(units.map((unit) => [unit.id, unit.foeKind])), [units]);
   // Who the AI plays: every party member but the leader, unless the player took them, as the
   // turn order's Control column says.
   const played = useMemo(() => {
@@ -1070,12 +1071,18 @@ export function RulesetCombatBoard({
                           rulesetId: view.ruleset.id,
                           name: combatant.name,
                         }) ??
-                        (creatureNameForEmoji(sprites.get(combatant.id))
+                        // a person the Game Master marked is never drawn as the beast its emoji shows
+                        (foeKinds.get(combatant.id) !== "person" && creatureNameForEmoji(sprites.get(combatant.id))
                           ? findCreatureArtIn(creaturePacks, { name: creatureNameForEmoji(sprites.get(combatant.id))! })
                           : null) ??
                         foeSpriteArt(
                           kitId,
-                          { name: combatant.name, emoji: sprites.get(combatant.id), creature: combatant.creature },
+                          {
+                            name: combatant.name,
+                            emoji: sprites.get(combatant.id),
+                            creature: combatant.creature,
+                            kind: foeKinds.get(combatant.id),
+                          },
                           view.ruleset.id,
                           combatant.id,
                           import.meta.env.BASE_URL,

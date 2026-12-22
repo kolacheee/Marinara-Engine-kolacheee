@@ -393,7 +393,8 @@ export function buildInitPrompt(
       inst += `      "creatureType": "always, for an enemy in no bestiary or one whose creature only stands in for what it is: what it is, ${ruleset.creatureTypes.join("|")}",\n`;
     inst += `      "proposed": {"health":12,"defense":13,"initiativeModifier":2,"tier":"tier id","speed":30,"saves":{"save id":2},"resist":["damage type"],"actions":[{"id":"strike","name":"Strike","budget":"budget id","toHit":4,"damage":{"dice":"1d6","flat":2,"type":"damage type"}}]},\n`;
   }
-  inst += `      "sprite": "emoji or brief visual description"\n`;
+  inst += `      "sprite": "emoji or brief visual description",\n`;
+  inst += `      "is": "person|creature"\n`;
   inst += `    }\n`;
   inst += `  ],\n`;
   inst += `  "environment": "Brief description of the combat environment",\n`;
@@ -466,6 +467,7 @@ export function buildInitPrompt(
       inst += `- battlefield.terrainBrief.features: in this setting ${tileWords.join(", ")}. Write the terrain id, not the setting's word.\n`;
     }
   }
+  inst += `- is: always, for every enemy: "person" for a human or humanlike individual who fights as people do (a bandit, a guard, a cultist, a duelist, a named boss who is a man or a woman), "creature" for a beast, monster, undead, spirit, plant, construct, robot or machine. It decides how the enemy is drawn.\n`;
   inst += `- statuses: format {"name":"Status","emoji":"💀","duration":X,"modifier":-2,"stat":"attack|defense|speed|hp"}\n`;
   inst += `- HP values: if the persona section above lists a configured Max HP (from stat bars named HP/Health/etc, or from "Max HP" under Persona RPG Stats), use that EXACT number for the player's maxHp, and set hp = maxHp so combat starts at full health. If a character ally has a "Max HP: N" line in its block, do the same for that ally. Do NOT invent or "rebalance" a defined Max HP, and do NOT start any combatant below full HP at combat init. Only invent HP for combatants (enemies, unstatted allies) that have no defined HP in the context.\n`;
   inst += `- RPG attribute scaling: when the context lists Attributes for the player or an ally (STR/DEX/CON/INT/WIS/CHA, on a roughly 8-20 D&D-style scale), let those values shape the generated stats: high STR → stronger physical attack power; high DEX → higher speed and accuracy; high CON → larger HP pool when HP is not already defined; high INT/WIS/CHA → stronger magical/support attack power for casters. Treat 10 as average and scale proportionally. Do NOT override an explicitly configured Max HP using these attributes.\n`;

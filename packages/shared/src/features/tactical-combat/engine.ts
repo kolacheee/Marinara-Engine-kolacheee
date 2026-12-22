@@ -16,7 +16,12 @@ import { assignCombatTactics } from "../combat-ai.js";
 import type { Combatant, CombatSkill, CombatStatusEffect, CombatSummary } from "../../types/game.js";
 import { summarizeTacticalBattlefield } from "./battlefield-summary.js";
 import { CLASS_PROFILES, deriveClass } from "./classes.js";
-import { foothillElevation, generateTacticalBattlefieldKeeping, madeTacticalBattlefield, placeSpawns } from "./grid-gen.js";
+import {
+  foothillElevation,
+  generateTacticalBattlefieldKeeping,
+  madeTacticalBattlefield,
+  placeSpawns,
+} from "./grid-gen.js";
 import {
   clamp,
   climbCost,
@@ -94,6 +99,7 @@ function combatantToUnit(c: Combatant, side: "party" | "enemy", isBoss: boolean)
     element: c.element,
     sprite: c.sprite,
     movementMode: c.movementMode,
+    ...(c.foeKind ? { foeKind: c.foeKind } : {}),
     isBoss: side === "enemy" && (c.boss !== undefined || isBoss),
     boss: side === "enemy" ? c.boss : undefined,
     spellSlots: c.spellSlots ? { ...c.spellSlots } : undefined,
