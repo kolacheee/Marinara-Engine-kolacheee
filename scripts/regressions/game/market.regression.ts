@@ -1,0 +1,133 @@
+// The market (hookup plan, phase 9): what goods are worth, what each settlement wants, how a town sold too much pays
+// less and recovers, and special orders for made goods.
+import assert from "node:assert/strict";
+import {
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  checkWorldBrief,
+  compileGameWorld,
+  parseWorldKit,
+  worldGoodsWorth,
+  worldMarketAfterSale,
+  worldMarketFromMetadata,
+  worldMarketPays,
+  worldMarketStock,
+  worldOrderStacks,
+  worldRecipes,
+  worldSpecialOrder,
+  worldRecipeNotes,
+  worldRecipesLine,
+  worldRecipesUnknown,
+  worldTownRecipes,
+  worldTownTaste,
+  type GameWorld,
+} from "../../../packages/shared/src/index.js";
+
+for (const id of ["high_fantasy", "space_opera"]) {
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === id)!);
+  assert.ok(parsed.ok);
+  const kit = parsed.kit;
+  const brief = checkWorldBrief(kit, {
+    briefVersion: 1,
+    premise: "A valley held at harvest",
+    places: [
+      {
+        name: "Thrushwick",
+        layer: kit.layers.find((each) => each.settlements)!.id,
+        size: kit.sizes.at(-1)!.id,
+        tags: [],
+      },
+    ],
+    peopleNames: kit.cultures.map((culture) => ({
+      culture: culture.id,
+      given: ["Ama", "Tobin", "Hesk", "Mira", "Elara", "Oswin", "Bryn", "Cato", "Tamsin", "Wren", "Edda", "Fenn"],
+      family: ["Arnwald", "Fennick", "Holt", "Marrow", "Voss", "Drey", "Callow"],
+    })),
+  });
+  assert.ok(brief.ok, JSON.stringify(brief));
+  const stored = {
+    seed: 7,
+    generatorVersion: WORLD_GENERATOR_VERSION,
+    grounding: "expand" as const,
+    brief: brief.brief,
+  };
+  const game: GameWorld = { kit, ...stored, world: compileGameWorld({ kit, ...stored }) };
+  const worth = worldGoodsWorth(game);
+  assert.ok(worth.size >= 4, `${id}: ${worth.size} goods have a price`);
+  // making a thing is worth the trouble: it sells for more than what went into it
+  for (const recipe of worldRecipes(game)) {
+    const made = worth.get(recipe.output.item);
+    if (made === undefined) continue;
+    const spent = recipe.inputs.reduce((sum, input) => sum + worth.get(input.item)! * input.count, 0);
+    assert.ok(made * recipe.output.count > spent, `${id}: ${recipe.id}`);
+  }
+  const towns = game.world.places.filter((place) => place.rank !== undefined);
+  let orders = 0;
+  for (const town of towns) {
+    const taste = worldTownTaste(game, town.id, 3)!;
+    assert.deepEqual(worldTownTaste(game, town.id, 28), taste, "the season's taste holds for four weeks");
+    assert.ok(taste.wants.length <= 3 && taste.wants.every((item) => worth.has(item) && !taste.plenty.includes(item)));
+    const sold = worldTownRecipes(game, town.id, 3);
+    assert.ok(town.rank ? sold.length > 0 : sold.length === 0, "a town of some size sells a recipe to find");
+    assert.ok(sold.every((each) => each.price > 0 && (each.recipe.difficulty ?? 0) > 3));
+    const order = worldSpecialOrder(game, town.id, 3);
+    if (!order) continue;
+    orders++;
+    assert.ok(order.rate > 0 && order.count > 0 && order.until === 14 && worth.has(order.item));
+    assert.notEqual(worldSpecialOrder(game, town.id, 15)!.id, order.id, "a new one each fortnight");
+  }
+  assert.ok(orders > 0, `${id}: somebody posts a special order`);
+}
+
+// wanted goods pay more, plentiful ones less; quality and a practised seller lift the price; a full shelf lowers it
+const taste = { wants: ["Tonic"], plenty: ["Herb"] };
+const pays = (item: string, more: Partial<Parameters<typeof worldMarketPays>[0]> = {}) =>
+  worldMarketPays({ worth: 10, item, count: 1, taste, stock: 0, ...more });
+assert.deepEqual([pays("Rope"), pays("Tonic"), pays("Herb")], [6, 9, 4.2]);
+assert.deepEqual([pays("Rope", { quality: "masterwork" }), pays("Rope", { quality: "crude" })], [24, 3]);
+assert.equal(pays("Rope", { trade: 10 }), 9.6);
+assert.deepEqual([pays("Rope", { stock: 5 }), pays("Rope", { stock: 500 })], [4.8, 2]);
+assert.ok(pays("Rope", { count: 10 }) < pays("Rope") * 10);
+
+// shelves fill with each sale and empty by the day, a bigger town's faster
+let market = worldMarketAfterSale({}, { townId: "a", item: "Rope", count: 10, day: 1, rank: 0 });
+market = worldMarketAfterSale(market, { townId: "a", item: "Rope", count: 2, day: 4, rank: 0 });
+assert.equal(worldMarketStock(market, "a", "Rope", 4, 0), 9);
+assert.equal(worldMarketStock(market, "a", "Rope", 5, 2), 5);
+assert.equal(worldMarketStock(market, "a", "Rope", 40, 0), 0);
+assert.deepEqual(
+  Object.keys(worldMarketAfterSale(market, { townId: "a", item: "Herb", count: 1, day: 40, rank: 0 }).a!),
+  ["Herb"],
+  "emptied shelves are forgotten",
+);
+assert.deepEqual(worldMarketFromMetadata(JSON.parse(JSON.stringify({ gameMarket: market }))), market);
+assert.deepEqual(worldMarketFromMetadata({ gameMarket: { a: { x: 3, y: null } } }), {});
+
+// an order takes the least good that will do, never a crude one or a fake
+const stack = (id: string, quantity: number, more = {}) => ({ id, name: "Tonic", quantity, ...more });
+const held = [
+  stack("1", 2, { quality: "masterwork", maker: "Ana" }),
+  stack("2", 1),
+  stack("3", 5, { quality: "crude", maker: "Bo" }),
+  stack("4", 1, { quality: "fine", maker: "Bo" }),
+];
+const taken = (count: number, quality?: "fine" | "masterwork") =>
+  worldOrderStacks(held, { item: "tonic", count, quality })?.map((lot) => lot.count) ?? null;
+assert.deepEqual([taken(3), taken(2, "fine"), taken(2, "masterwork"), taken(5)], [[1, 1, 1], [1, 1], [2], null]);
+// plain recipes are known to all; a harder one only while the party holds it written down
+{
+  const recipe = (id: string, difficulty?: number) => ({
+    id,
+    station: "camp" as const,
+    inputs: [],
+    output: { item: id, count: 1 },
+    minutes: 30,
+    difficulty,
+  });
+  const all = [recipe("Salve", 3), recipe("Elixir", 4), recipe("Greatsword", 8), recipe("Ruleset's own")];
+  const left = worldRecipesUnknown(all, ["recipe: elixir"]);
+  assert.deepEqual(left.map(worldRecipeNotes), ["Recipe: Greatsword"]);
+  assert.match(worldRecipesLine(left), /cannot yet make: Greatsword\. .*"Recipe: Greatsword"/u);
+  assert.equal(worldRecipesLine([]), "");
+}
+console.log("market ok");

@@ -38,6 +38,11 @@ import {
   worldRecipes,
   worldGoodsEffects,
   worldTownJobs,
+  worldTownTaste,
+  worldSpecialOrder,
+  worldRecipesUnknown,
+  worldOrderStacks,
+  normalizeGameInventoryStacks,
   worldTownWork,
   worldSeenBits,
   WORLD_ROAM_AT_PLACE,
@@ -468,22 +473,32 @@ export function WorldOverworld({
     [actMutation, chatId, flush, t, stoneAct, worker, tellLevel],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
-  const held = useMemo(() => {
+  const stacks = useMemo(() => {
     const raw = (chatDetail?.metadata as Record<string, unknown> | string | undefined) ?? {};
     const meta = (typeof raw === "string" ? JSON.parse(raw || "{}") : raw) as Record<string, unknown>;
-    const counts = new Map<string, number>();
-    for (const stack of (meta.gameInventory as Array<{ name?: string; quantity?: number }> | undefined) ?? [])
-      if (stack?.name)
-        counts.set(stack.name.toLowerCase(), (counts.get(stack.name.toLowerCase()) ?? 0) + (stack.quantity ?? 1));
-    return counts;
+    return normalizeGameInventoryStacks(meta.gameInventory);
   }, [chatDetail?.metadata]);
+  const held = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const stack of stacks)
+      counts.set(stack.name.toLowerCase(), (counts.get(stack.name.toLowerCase()) ?? 0) + stack.quantity);
+    return counts;
+  }, [stacks]);
   // A ruleset's own recipes (1.870) where it declares any, else the setting's.
   const rulesetRecipes = overworld?.recipes;
-  const recipes = useMemo(
+  const allRecipes = useMemo(
     // (a star map too: the party rests and makes things aboard, and works the places it stops at for the inputs)
     () => rulesetRecipes ?? worldRecipes(game),
     [game, rulesetRecipes],
   );
+  // The ones it knows how to make (market.ts); the rest are found, bought or taught.
+  const { recipes, toFind } = useMemo(() => {
+    const unknown = worldRecipesUnknown(
+      allRecipes,
+      stacks.map((stack) => stack.name),
+    );
+    return { recipes: allRecipes.filter((recipe) => !unknown.includes(recipe)), toFind: unknown.length };
+  }, [allRecipes, stacks]);
   // What the made goods do (world data, as the item names are).
   const goodsEffects = useMemo(() => worldGoodsEffects(game), [game]);
   // The gathering orders the town the party stands in posts this week (gather.ts).
@@ -491,6 +506,16 @@ export function WorldOverworld({
   const townJobs = useMemo(
     () => (selected && selected === here && today !== null ? worldTownJobs(game, selected, today) : []),
     [canRoam, game, here, selected, today],
+  );
+  // What that town wants and has plenty of this season, and its special order for a made thing (market.ts).
+  const townTaste = useMemo(
+    () => (selected && selected === here && today !== null ? worldTownTaste(game, selected, today, allRecipes) : null),
+    [allRecipes, game, here, selected, today],
+  );
+  const townOrder = useMemo(
+    () =>
+      selected && selected === here && today !== null ? worldSpecialOrder(game, selected, today, allRecipes) : null,
+    [allRecipes, game, here, selected, today],
   );
   // The day's paid shift in that town (gather.ts worldTownWork): an income besides the gathering orders.
   const townWork = useMemo(
@@ -1023,7 +1048,7 @@ export function WorldOverworld({
                             </span>
                           </span>
                           <span className="flex shrink-0 gap-1">
-                            {(good.supply === "vehicle" ? [1] : [1, 5]).map((count) => (
+                            {(good.supply === "vehicle" || good.supply === "recipe" ? [1] : [1, 5]).map((count) => (
                               <button
                                 key={count}
                                 type="button"
@@ -1131,6 +1156,53 @@ export function WorldOverworld({
                         );
                       })}
                     </ul>
+                  </div>
+                )}
+                {townOrder &&
+                  (() => {
+                    const done = (overworld?.jobsDone ?? []).includes(townOrder.id);
+                    const ready = !!worldOrderStacks(stacks, townOrder);
+                    return (
+                      <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.SpecialOrder">
+                        <div className="mb-1 font-semibold text-white/80">{t("game.overworld3d.specialOrder")}</div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={done ? "text-white/40 line-through" : ""}>
+                            {t("game.overworld3d.specialOrderLine", {
+                              count: townOrder.count,
+                              item: townOrder.item,
+                              quality: t(
+                                townOrder.quality === "masterwork"
+                                  ? "game.overworld3d.orderMasterwork"
+                                  : townOrder.quality === "fine"
+                                    ? "game.overworld3d.orderFine"
+                                    : "game.overworld3d.orderSound",
+                              ),
+                              day: townOrder.until,
+                            })}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={done || !ready || craftMutation.isPending || roamHeld}
+                            onClick={() => void craft({ kind: "job", job: townOrder.id })}
+                            className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                          >
+                            {t("game.overworld3d.handIn")}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                {townTaste && (townTaste.wants.length > 0 || townTaste.plenty.length > 0) && (
+                  <div
+                    className="mt-2 border-t border-white/10 pt-2 text-white/60"
+                    data-component="WorldOverworld.Taste"
+                  >
+                    {townTaste.wants.length > 0 && (
+                      <div>{t("game.overworld3d.townWants", { goods: townTaste.wants.join(", ") })}</div>
+                    )}
+                    {townTaste.plenty.length > 0 && (
+                      <div>{t("game.overworld3d.townPlenty", { goods: townTaste.plenty.join(", ") })}</div>
+                    )}
                   </div>
                 )}
               </>
@@ -1460,6 +1532,11 @@ export function WorldOverworld({
                   );
                 })}
               </ul>
+              {toFind > 0 && (
+                <div className="mt-1.5 border-t border-white/10 pt-1.5 text-white/55">
+                  {t("game.overworld3d.recipesToFind", { count: toFind })}
+                </div>
+              )}
             </div>
           )}
           {placesOpen && (

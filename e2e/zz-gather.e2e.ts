@@ -2,7 +2,15 @@
 // prompt shows, holding E takes from it with no model call (the item lands in the inventory, the clock moves,
 // the node shows taken and a line waits for the Game Master's next turn), and a second take is refused.
 import { expect, test } from "@playwright/test";
-import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
+import {
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  compileGameWorld,
+  parseWorldKit,
+  worldSpecialOrder,
+  worldTownTaste,
+  type GameWorld,
+} from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
 
 const KIT = process.env.GATHER_KIT ?? "high_fantasy";
@@ -395,6 +403,116 @@ test("a space station lets rooms, and the bunks aboard are free", async ({ reque
     expect((await read()).supplyPurse!.value).toBe(before.supplyPurse!.value);
     expect((await act({ kind: "camp", rooms: true })).line).toContain(`for ${before.lodging!.said}`);
     expect((await read()).supplyPurse!.value).toBe(before.supplyPurse!.value - before.lodging!.price);
+  } finally {
+    await request.delete(`/api/chats/${chatId}`);
+  }
+});
+
+test("a town's special order takes a well made thing and pays for it", async ({ page, request }, testInfo) => {
+  test.setTimeout(600_000);
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
+  if (!parsed.ok) throw new Error("kit");
+  const { kit } = parsed;
+  const created = await request.post("/api/chats", { data: { name: "Special order", mode: "game", characterIds: [] } });
+  const chatId = ((await created.json()) as { id: string }).id;
+  try {
+    const brief = {
+      briefVersion: 1 as const,
+      premise: "A quiet season before trouble.",
+      placeNames: kit.cultures.map((culture) => ({ culture: culture.id, names: NAMES })),
+      peopleNames: [],
+      groups: [],
+      events: [],
+    };
+    const day = 100;
+    let order: ReturnType<typeof worldSpecialOrder> = null;
+    let game!: GameWorld;
+    for (let seed = 21; seed < 41 && !order; seed++) {
+      const stored = { seed, generatorVersion: WORLD_GENERATOR_VERSION, grounding: "expand" as const, brief };
+      game = { kit, ...stored, world: compileGameWorld({ kit, ...stored }) };
+      await request.patch(`/api/chats/${chatId}/metadata`, {
+        data: {
+          gameId: `order-${chatId}`,
+          gameSessionStatus: "active",
+          gameIntroPresented: true,
+          gameImageAutoGenerationEnabled: false,
+          enableAgents: false,
+          enableTools: false,
+          gameWorldKit: kit,
+          gameWorld: stored,
+          gameTime: { day, hour: 9, minute: 0 },
+        },
+      });
+      const read = await request.get(`/api/game/${chatId}/overworld`);
+      const here = ((await read.json()) as { overworld: { here: string } }).overworld.here;
+      order = here ? worldSpecialOrder(game, here, day) : null;
+    }
+    console.log("order", JSON.stringify(order), JSON.stringify(worldTownTaste(game, order!.town, day)));
+    const read = async () =>
+      (
+        (await (await request.get(`/api/game/${chatId}/overworld`)).json()) as {
+          overworld: { supplyPurse: { value: number } };
+        }
+      ).overworld;
+    const bag = async () => {
+      const { metadata } = (await (await request.get(`/api/chats/${chatId}`)).json()) as { metadata: string | object };
+      const meta = (typeof metadata === "string" ? JSON.parse(metadata) : metadata) as {
+        gameInventory: Array<{ name: string; quality?: string }>;
+      };
+      return meta.gameInventory;
+    };
+    const kept = await bag();
+    const made = (id: string, quality: string) => ({
+      id,
+      name: order!.item,
+      quantity: order!.count,
+      quality,
+      maker: "Ana",
+    });
+    const hold = (stacks: object[]) =>
+      request.patch(`/api/chats/${chatId}/metadata`, { data: { gameInventory: [...kept, ...stacks] } });
+    const handIn = () => request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "job", job: order!.id } });
+    // a crude one is turned away
+    await hold([made("crude", "crude")]);
+    expect((await handIn()).status()).toBe(409);
+    await hold([made("crude", "crude"), made("best", "masterwork")]);
+    const before = (await read()).supplyPurse.value;
+
+    await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The road waits." } });
+    await openGame(page, chatId);
+    await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
+    await page.getByRole("button", { name: "Places", exact: true }).click();
+    await page
+      .getByRole("list", { name: "Places" })
+      .getByRole("button")
+      .filter({ hasText: "You are here" })
+      .first()
+      .click();
+    const card = page.locator('[data-component="WorldOverworld.SpecialOrder"]');
+    await expect(card).toContainText(order!.item, { timeout: 20_000 });
+    await expect(page.locator('[data-component="WorldOverworld.Taste"]')).toBeVisible();
+    await card.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath("special-order.png") });
+    // a recipe to find: the tonic is refused until its recipe is held, and the shop sells one
+    const tonic = () => request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "craft", recipe: "tonic" } });
+    expect(((await (await tonic()).json()) as { error: string }).error).toContain("yet to find the recipe");
+    await expect(page.locator('[data-component="WorldOverworld.SupplyShop"]')).toContainText("Recipe: Potent tonic");
+    await page.getByRole("button", { name: "Camp & craft" }).click();
+    await expect(page.getByText("1 more recipe to find", { exact: false })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("recipes-to-find.png") });
+    await page.getByRole("button", { name: "Camp & craft" }).click();
+    const buy = await request.post(`/api/game/${chatId}/overworld/act`, {
+      data: { kind: "buy", item: "Recipe: Potent tonic", count: 1 },
+    });
+    console.log("recipe", buy.status(), await buy.text().then((text) => text.slice(0, 160)));
+    if (buy.ok()) expect(((await (await tonic()).json()) as { error: string }).error).toContain("Not enough");
+    await card.getByRole("button", { name: "Hand in" }).click();
+    await expect(page.getByText(/filled a special order/u).first()).toBeVisible({ timeout: 20_000 });
+    expect((await bag()).filter((stack) => stack.name === order!.item).map((stack) => stack.quality)).toEqual([
+      "crude",
+    ]);
+    expect((await read()).supplyPurse.value).toBeGreaterThan(before);
+    expect((await handIn()).status()).toBe(409);
   } finally {
     await request.delete(`/api/chats/${chatId}`);
   }

@@ -37,7 +37,15 @@ import {
 } from "./game-inventory.service.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { loadGameRulesetSheetContext } from "./ruleset-sheet-turn.service.js";
-import { activeGamePartyCards } from "@marinara-engine/shared";
+import {
+  activeGamePartyCards,
+  normalizeGameInventoryStacks,
+  worldRecipeNotes,
+  worldRecipes,
+  worldRecipesUnknown,
+} from "@marinara-engine/shared";
+import { dungeonSiteHere, gameDungeonFightFromMetadata } from "./dungeon-spawns.service.js";
+import { loadGameWorld } from "./game-world.service.js";
 
 /** What dropped, as the recap and the journal say it: how many of each went into the bags, and how
  *  many nobody could carry. */
@@ -164,7 +172,30 @@ export async function planMarinaraVictoryLoot(
     holder: "",
     log: true,
   }));
+  const recipe = away?.left?.length || away?.stealOnly ? null : await dungeonHeartRecipe(db, chatId, metadata, seed);
+  if (recipe) ops.push({ op: "add" as const, name: recipe, count: 1, holder: "", log: true });
   return ops.length > 0 ? { ops, ...(book ? { rules: book } : {}) } : null;
+}
+
+/** The written recipe the heart of a ruin hides (market.ts, recipes to find): one the party hasn't got, for beating
+ *  whoever holds it. */
+async function dungeonHeartRecipe(
+  db: DB,
+  chatId: string,
+  metadata: Record<string, unknown>,
+  seed: string,
+): Promise<string | null> {
+  const fight = gameDungeonFightFromMetadata(metadata);
+  if (!fight) return null;
+  const setup = metadata.gameSetupConfig as Record<string, unknown> | undefined;
+  const here = dungeonSiteHere({ meta: metadata, setup, world: null });
+  if (here?.key !== fight.key || here.areas.find((each) => each.area === fight.area)?.role !== "heart") return null;
+  const world = await loadGameWorld(db, chatId, metadata);
+  if (!world) return null;
+  const carried = normalizeGameInventoryStacks(metadata.gameInventory).map((stack) => stack.name);
+  const unknown = worldRecipesUnknown(worldRecipes(world), carried);
+  const pick = [...seed].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7);
+  return unknown.length ? worldRecipeNotes(unknown[pick % unknown.length]!) : null;
 }
 
 /** The plan added to the stacks, for `applyGameInventoryChangeHeld`: what went in and what was left. */

@@ -100,6 +100,16 @@ import {
   worldTownHd2dSpotsFromMetadata,
   worldTownHd2dSpotsWith,
   worldTownJobs,
+  worldTownTaste,
+  worldTownRecipes,
+  worldRecipeNotes,
+  worldRecipesUnknown,
+  worldGoodsWorth,
+  worldMarketFromMetadata,
+  worldMarketPays,
+  worldMarketStock,
+  worldOrderStacks,
+  worldSpecialOrder,
   worldTownMinutes,
   worldTownPath,
   worldTownSpotFromMetadata,
@@ -141,6 +151,7 @@ import { parseMeta, updateLatestGameStateWithTrackerLocks } from "./game-chat-re
 import {
   gameHomeGatherCoins,
   gameHomeMoney,
+  type GameHomeMoney,
   gameHomePay,
   gameHomePayers,
   gameHomePlayerName,
@@ -441,6 +452,11 @@ export function createOverworld(db: DB) {
         ? (await overworldRecipes(chatId, meta, world)).find((each) => each.id === body.recipe)
         : undefined;
     if (body.kind === "craft" && !recipe) return new GameRouteRefusal(404, { error: "No such recipe." });
+    if (recipe) {
+      const carried = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
+      if (worldRecipesUnknown([recipe], carried).length)
+        return new GameRouteRefusal(409, { error: `The party has yet to find the recipe for ${recipe.output.item}.` });
+    }
     const station = body.kind === "camp" ? "camp" : recipe!.station;
     if (station === "town" && !inTown)
       return new GameRouteRefusal(409, { error: "That needs a workshop in a settlement." });
@@ -1004,6 +1020,20 @@ export function createOverworld(db: DB) {
         ...(feeds ? { runsOn: feeds.names.at(-1)! } : {}),
       });
     }
+    // Recipes to find (market.ts): the ones this town sells this season, until the party has them.
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const dayFood = goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
+    for (const { recipe, price } of worldTownRecipes(
+      world,
+      town.id,
+      day,
+      await overworldRecipes(chatId, meta, world),
+    )) {
+      const name = worldRecipeNotes(recipe);
+      if (owned.some((each) => each.toLowerCase() === name.toLowerCase())) continue;
+      const cost = Math.max(1, Math.round(price * dayFood));
+      goods.push({ supply: "recipe", name, price: cost, said: worldHomeSaid(cost, money.family) });
+    }
     // what the party's purses hold, so the card can say a good is out of reach before the party tries
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
     const purse = gameHomePayers(stacks).reduce(
@@ -1179,7 +1209,10 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
     const townId = jobId.split(":")[0] ?? "";
-    const job = worldTownJobs(world, townId, day).find((each) => each.id === jobId);
+    // a special order for a made thing (market.ts), else one of the week's gathering orders
+    const special = worldSpecialOrder(world, townId, day, await overworldRecipes(chatId, meta, world));
+    const order = special?.id === jobId ? special : undefined;
+    const job = order ? { ...order, tripDays: 0 } : worldTownJobs(world, townId, day).find((each) => each.id === jobId);
     if (!job) return new GameRouteRefusal(404, { error: "That order is no longer posted." });
     const town = world.world.places.find((place) => place.id === job.town)!;
     const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
@@ -1199,7 +1232,8 @@ export function createOverworld(db: DB) {
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     let refused: string | null = null;
-    const line = `filled a gathering order in ${town.name}: ${job.count} × ${job.item}${said ? ` for ${said}` : ""}`;
+    const wanted = `${job.count} × ${order?.quality ? `${order.quality} ` : ""}${job.item}`;
+    const line = `filled a ${order ? "special" : "gathering"} order in ${town.name}: ${wanted}${said ? ` for ${said}` : ""}`;
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
       const done = (current.gameJobsDone as string[] | undefined) ?? [];
       if (done.includes(job.id)) {
@@ -1207,13 +1241,15 @@ export function createOverworld(db: DB) {
         return { stacks, journal: [], value: null };
       }
       // loop panel r3: a take hands over what there is, so the order checks the whole count is held first
-      if (overworldHeld(stacks)(job.item) < job.count) {
-        refused = `The order wants ${job.count} × ${job.item}.`;
+      const lots = order ? worldOrderStacks(stacks, order) : null;
+      if (order ? !lots : overworldHeld(stacks)(job.item) < job.count) {
+        refused =
+          order && !order.quality ? `The order wants ${wanted}, none of it crude.` : `The order wants ${wanted}.`;
         return { stacks, journal: [], value: null };
       }
-      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
-        { op: "take", name: job.item, count: job.count, as: "sold" },
-      ];
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = lots
+        ? lots.map((lot) => ({ op: "take", name: job.item, count: lot.count, as: "sold", kind: lot.kind }))
+        : [{ op: "take", name: job.item, count: job.count, as: "sold" }];
       if (money && earned > 0) {
         let rest = earned;
         for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
@@ -1224,7 +1260,7 @@ export function createOverworld(db: DB) {
       }
       const outcome = applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely);
       if (outcome.results.some((result) => !result.ok)) {
-        refused = `The order wants ${job.count} × ${job.item}.`;
+        refused = `The order wants ${wanted}.`;
         return { stacks, journal: [], value: null };
       }
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
@@ -1389,7 +1425,7 @@ export function createOverworld(db: DB) {
     if (!shop) return new GameRouteRefusal(409, { error: "Buy supplies in a settlement." });
     const good = shop.goods.find((each) => each.name.toLowerCase() === body.item.toLowerCase());
     if (!good) return new GameRouteRefusal(404, { error: `${shop.town.name} does not sell that.` });
-    if (good.supply === "vehicle") body = { ...body, count: 1 }; // one vehicle at a time
+    if (good.supply === "vehicle" || good.supply === "recipe") body = { ...body, count: 1 }; // one at a time
     const owed = good.price * body.count;
     const said = worldHomeSaid(owed, shop.money.family);
     const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
@@ -1848,7 +1884,50 @@ export function createOverworld(db: DB) {
     const rooms = await overworldLodging(chatId, meta, world);
     if (!rooms) return "";
     const food = await overworldDayFood(chatId, meta, world, rooms.money.everyday);
-    return `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${worldHomeSaid(food, rooms.money.family)}. When the story has them pay for either, ask these prices.`;
+    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${worldHomeSaid(food, rooms.money.family)}. When the story has them pay for either, ask these prices.`;
+    return [prices, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)].filter(Boolean).join(" ");
+  };
+  /** What the settlement wants and has plenty of, and what its shops pay for the goods the party carries, so a sale
+   *  told in the story asks the prices the map does (market.ts). */
+  const overworldMarketLine = async (
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    food: number,
+    family: GameHomeMoney["family"],
+  ) => {
+    const { here } = await overworldPlace(chatId, meta, world);
+    const town = world.world.places.find((place) => place.id === here);
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const recipes = await overworldRecipes(chatId, meta, world);
+    const taste = town ? worldTownTaste(world, town.id, day, recipes) : null;
+    if (!town || !taste) return "";
+    const worths = worldGoodsWorth(world, recipes);
+    const trade = Math.max(
+      1,
+      ...(await overworldWorkers(chatId, meta)).map((name) =>
+        gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(meta), name).trading),
+      ),
+    );
+    const market = worldMarketFromMetadata(meta);
+    const asked = new Map<string, string>();
+    for (const stack of normalizeGameInventoryStacks(meta.gameInventory)) {
+      const worth = worths.get(stack.name);
+      const label = `${stack.quality ? `${stack.quality} ` : ""}${stack.name}`;
+      if (worth === undefined || asked.has(label) || asked.size >= 8) continue;
+      const stock = worldMarketStock(market, town.id, stack.name, day, town.rank ?? 0);
+      const pays = worldMarketPays({ worth, item: stack.name, count: 1, taste, stock, quality: stack.quality, trade });
+      asked.set(label, `${label} ${worldHomeSaid(Math.max(1, Math.round(pays * food)), family)}`);
+    }
+    return [
+      taste.wants.length ? `${town.name} is short of ${taste.wants.join(", ")} and pays well for it.` : "",
+      taste.plenty.length ? `It has plenty of ${taste.plenty.join(", ")} and pays little for it.` : "",
+      asked.size
+        ? `Its shops pay, for one: ${[...asked.values()].join("; ")}. Ask these prices when the party sells.`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
   };
   const readOverworld = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);

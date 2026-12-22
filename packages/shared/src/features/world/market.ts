@@ -1,0 +1,278 @@
+// ──────────────────────────────────────────────
+// The market (3D Overworld plan, phase 9): what the world's gathered and made goods are worth, what each settlement
+// wants and has plenty of, how a price falls when one town is sold too much of a thing and climbs back by the day,
+// and the special orders for made goods a settlement posts. Pure and seeded, so the map, the shops and the Game
+// Master all read the same prices. Prices are in days of food; the server turns them into the game's coins.
+// ──────────────────────────────────────────────
+import {
+  gameInventoryStackKind,
+  type GameInventoryQuality,
+  type GameInventoryStack,
+} from "../../utils/game-inventory-stacks.js";
+import { GAME_LIFE_SKILL_MAX, GAME_QUALITY_WORTH } from "../game-life-skills.js";
+import type { GameWorld } from "./game-world.js";
+import { worldGatherHash, worldGatherNodes, worldRecipes, type WorldGatherKind, type WorldRecipe } from "./gather.js";
+
+/** A common piece straight from the land, in days of food. */
+const RAW_WORTH: Record<WorldGatherKind, number> = { herb: 0.3, fish: 0.4, timber: 0.35, salvage: 0.45, ore: 0.5 };
+/** A rare find beside a common one. */
+const RARE_WORTH = 4;
+/** An hour of plain making, and how much more each level of difficulty adds. */
+const HOUR_WORTH = 0.35;
+const HARDER_WORTH = 0.25;
+
+/** What each good the world's land and workshops give is worth, in days of food. A recipe may be made from other
+ *  recipes' goods; one whose inputs no one can name a price for is left out. */
+export function worldGoodsWorth(
+  game: GameWorld,
+  recipes: readonly WorldRecipe[] = worldRecipes(game),
+): Map<string, number> {
+  const worth = new Map<string, number>();
+  for (const node of worldGatherNodes(game)) {
+    worth.set(node.item, RAW_WORTH[node.kind]);
+    worth.set(node.rare, RAW_WORTH[node.kind] * RARE_WORTH);
+  }
+  let waiting = recipes.filter((recipe) => !worth.has(recipe.output.item));
+  while (waiting.length) {
+    const left = waiting.filter((recipe) => {
+      let sum = (recipe.minutes / 60) * HOUR_WORTH * (1 + HARDER_WORTH * ((recipe.difficulty ?? 1) - 1));
+      for (const input of recipe.inputs) {
+        const each = worth.get(input.item);
+        if (each === undefined) return true;
+        sum += each * input.count;
+      }
+      worth.set(recipe.output.item, Math.round((sum / Math.max(1, recipe.output.count)) * 100) / 100);
+      return false;
+    });
+    if (left.length === waiting.length) break;
+    waiting = left;
+  }
+  return worth;
+}
+
+/** What a settlement pays over or under for: up to three goods it is short of, and what its own land gives. */
+export interface WorldTownTaste {
+  wants: string[];
+  plenty: string[];
+}
+
+const TASTE_DAYS = 28;
+const WANTED = 1.5;
+const PLENTY = 0.7;
+const NEAR_CELLS = 8;
+
+const keyOf = (id: string) => [...id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+const seededPick = <T>(items: readonly T[], count: number, roll: (n: number) => number): T[] => {
+  const left = [...items];
+  const out: T[] = [];
+  for (let i = 0; left.length && i < count; i++) out.push(left.splice(Math.floor(roll(i) * left.length), 1)[0]!);
+  return out;
+};
+
+/** What a settlement wants this season (four weeks), and what it has plenty of. A place with no rank buys nothing. */
+export function worldTownTaste(
+  game: GameWorld,
+  townId: string,
+  day: number,
+  recipes: readonly WorldRecipe[] = worldRecipes(game),
+): WorldTownTaste | null {
+  const town = game.world.places.find((place) => place.id === townId);
+  if (!town || town.rank === undefined) return null;
+  const near = worldGatherNodes(game).filter(
+    (node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= NEAR_CELLS,
+  );
+  const plenty = [...new Set(near.map((node) => node.item))].sort();
+  const short = [...worldGoodsWorth(game, recipes).keys()].filter((item) => !plenty.includes(item)).sort();
+  const season = Math.floor(Math.max(0, day - 1) / TASTE_DAYS);
+  const wants = seededPick(short, Math.min(3, 1 + town.rank), (n) =>
+    worldGatherHash(game.seed, keyOf(townId), season, 71, n),
+  );
+  return { wants, plenty };
+}
+
+/** What each settlement was sold lately, by item: how many pieces it still has on its shelves as of a day. Kept in
+ *  the game's metadata as `gameMarket`. */
+export type WorldMarket = Record<string, Record<string, { count: number; day: number }>>;
+
+export function worldMarketFromMetadata(meta: Record<string, unknown> | null | undefined): WorldMarket {
+  const kept = meta?.gameMarket;
+  if (!kept || typeof kept !== "object" || Array.isArray(kept)) return {};
+  const out: WorldMarket = {};
+  for (const [town, items] of Object.entries(kept)) {
+    if (!items || typeof items !== "object" || Array.isArray(items)) continue;
+    for (const [item, held] of Object.entries(items as Record<string, unknown>)) {
+      const { count, day } = (held ?? {}) as { count?: unknown; day?: unknown };
+      if (typeof count === "number" && count > 0 && typeof day === "number") (out[town] ??= {})[item] = { count, day };
+    }
+  }
+  return out;
+}
+
+/** Pieces a settlement uses up in a day: a village a little, a capital a good deal. */
+const usedUp = (rank: number) => 1 + rank * 1.5;
+
+/** How many pieces sold to a settlement are still on its shelves today. */
+export function worldMarketStock(market: WorldMarket, townId: string, item: string, day: number, rank: number): number {
+  const held = market[townId]?.[item];
+  return held ? Math.max(0, held.count - Math.max(0, day - held.day) * usedUp(rank)) : 0;
+}
+
+/** The market after a sale. Shelves that have emptied since are dropped, so it never grows without end. */
+export function worldMarketAfterSale(
+  market: WorldMarket,
+  sale: { townId: string; item: string; count: number; day: number; rank: number },
+): WorldMarket {
+  const town: WorldMarket[string] = {};
+  for (const [item, held] of Object.entries(market[sale.townId] ?? {}))
+    if (worldMarketStock(market, sale.townId, item, sale.day, sale.rank) > 0) town[item] = held;
+  town[sale.item] = {
+    count: worldMarketStock(market, sale.townId, sale.item, sale.day, sale.rank) + sale.count,
+    day: sale.day,
+  };
+  return { ...market, [sale.townId]: town };
+}
+
+/** What a settlement pays for the next pieces of a good, in days of food, for the whole lot. Each piece already on the
+ *  shelves takes 4% off the next, down to a third; a seller practised in trade gets a better share. */
+export function worldMarketPays(args: {
+  worth: number;
+  item: string;
+  count: number;
+  taste: WorldTownTaste | null;
+  /** Pieces on the shelves before this sale (worldMarketStock). */
+  stock: number;
+  quality?: GameInventoryQuality;
+  /** The seller's trade level, 1 to 10. */
+  trade?: number;
+}): number {
+  const asked = args.taste?.wants.includes(args.item) ? WANTED : args.taste?.plenty.includes(args.item) ? PLENTY : 1;
+  const share = 0.6 + 0.04 * (Math.min(GAME_LIFE_SKILL_MAX, Math.max(1, args.trade ?? 1)) - 1);
+  const each = args.worth * asked * share * (args.quality ? GAME_QUALITY_WORTH[args.quality].sells : 1);
+  let sum = 0;
+  for (let i = 0; i < args.count; i++) sum += each * Math.max(1 / 3, 1 - 0.04 * (args.stock + i));
+  return Math.round(sum * 100) / 100;
+}
+
+// ── Special orders: once a fortnight a settlement of some size asks for one made thing, sometimes well made. It pays
+// about twice what a shop would, since someone has to be able to make it. ──
+
+const ORDER_DAYS = 14;
+
+export interface WorldSpecialOrder {
+  /** `<town>:order:<fortnight>` */
+  id: string;
+  town: string;
+  item: string;
+  count: number;
+  /** The worst quality taken; undefined takes any but crude. */
+  quality?: "fine" | "masterwork";
+  /** The pay, in days of food. */
+  rate: number;
+  /** The last day it is taken. */
+  until: number;
+}
+
+export function worldSpecialOrder(
+  game: GameWorld,
+  townId: string,
+  day: number,
+  recipes: readonly WorldRecipe[] = worldRecipes(game),
+): WorldSpecialOrder | null {
+  const town = game.world.places.find((place) => place.id === townId);
+  if (!town || !town.rank) return null;
+  // only what this world's own land can make
+  const worths = worldGoodsWorth(game, recipes);
+  const made = recipes
+    .filter((recipe) => recipe.graded && worths.has(recipe.output.item))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  if (!made.length) return null;
+  const term = Math.floor(Math.max(0, day - 1) / ORDER_DAYS);
+  const roll = (n: number) => worldGatherHash(game.seed, keyOf(townId), term, 137, n);
+  const recipe = made[Math.floor(roll(0) * made.length)]!;
+  const worth = worths.get(recipe.output.item)!;
+  // a bigger place has pickier buyers
+  const picky = roll(1) + town.rank * 0.08;
+  const quality = picky > 1.05 ? "masterwork" : picky > 0.7 ? "fine" : undefined;
+  const count = quality === "masterwork" ? 1 : 1 + Math.floor(roll(2) * (quality ? 2 : 4));
+  return {
+    id: `${townId}:order:${term}`,
+    town: townId,
+    item: recipe.output.item,
+    count,
+    ...(quality ? { quality } : {}),
+    rate: Math.round(count * worth * 1.6 * (quality ? GAME_QUALITY_WORTH[quality].sells : 1) * 10) / 10,
+    until: (term + 1) * ORDER_DAYS,
+  };
+}
+
+const RANKS = { crude: -1, common: 0, fine: 1, masterwork: 2 } as const;
+
+/** Which of the party's stacks fill a special order, the least good that will do first, or null when it holds too few.
+ *  A fake is never offered. */
+export function worldOrderStacks(
+  stacks: readonly GameInventoryStack[],
+  order: Pick<WorldSpecialOrder, "item" | "count" | "quality">,
+): Array<{ kind: string; count: number }> | null {
+  const rank = (stack: GameInventoryStack) => RANKS[stack.quality ?? "common"];
+  const least = RANKS[order.quality ?? "common"];
+  const fits = new Map<string, { rank: number; count: number }>();
+  for (const stack of stacks) {
+    if (stack.name.toLowerCase() !== order.item.toLowerCase() || stack.truly || rank(stack) < least) continue;
+    const kind = gameInventoryStackKind(stack);
+    fits.set(kind, { rank: rank(stack), count: (fits.get(kind)?.count ?? 0) + stack.quantity });
+  }
+  const out: Array<{ kind: string; count: number }> = [];
+  let left = order.count;
+  for (const [kind, lot] of [...fits].sort((a, b) => a[1].rank - b[1].rank)) {
+    if (left < 1) break;
+    const count = Math.min(left, lot.count);
+    out.push({ kind, count });
+    left -= count;
+  }
+  return left > 0 ? null : out;
+}
+
+// ── Recipes to find: the plain ones everybody knows; a harder one is known while the party holds it written down. A
+// shop sells it, the heart of a ruin hides it, or somebody teaches it (the Game Master hands over the notes), so it
+// is an item like any other and every way of getting one is the same. ──
+
+/** The hardest recipe everybody knows. One with no difficulty is a ruleset's own, open to all. */
+export const WORLD_RECIPE_COMMON = 3;
+
+/** The written recipe, as the party carries it. */
+export const worldRecipeNotes = (recipe: Pick<WorldRecipe, "output">) => `Recipe: ${recipe.output.item}`;
+
+/** The recipes the party has yet to find, given the names of what it carries. */
+export function worldRecipesUnknown(recipes: readonly WorldRecipe[], carried: Iterable<string>): WorldRecipe[] {
+  const names = new Set([...carried].map((name) => name.toLowerCase()));
+  return recipes.filter(
+    (recipe) => (recipe.difficulty ?? 1) > WORLD_RECIPE_COMMON && !names.has(worldRecipeNotes(recipe).toLowerCase()),
+  );
+}
+
+/** The recipes a settlement sells this season, and each one's price in days of food: a town one, a big one two. */
+export function worldTownRecipes(
+  game: GameWorld,
+  townId: string,
+  day: number,
+  recipes: readonly WorldRecipe[] = worldRecipes(game),
+): Array<{ recipe: WorldRecipe; price: number }> {
+  const town = game.world.places.find((place) => place.id === townId);
+  if (!town?.rank) return [];
+  const worths = worldGoodsWorth(game, recipes);
+  const found = worldRecipesUnknown(recipes, []).sort((a, b) => a.id.localeCompare(b.id));
+  const season = Math.floor(Math.max(0, day - 1) / TASTE_DAYS);
+  return seededPick(found, town.rank > 1 ? 2 : 1, (n) => worldGatherHash(game.seed, keyOf(townId), season, 211, n)).map(
+    (recipe) => ({
+      recipe,
+      price: Math.round((recipe.difficulty ?? 1) * 2 + (worths.get(recipe.output.item) ?? 1) * 4),
+    }),
+  );
+}
+
+/** For the Game Master: what the party could still be taught, and how a lesson is handed over. */
+export function worldRecipesLine(unknown: readonly WorldRecipe[]): string {
+  if (!unknown.length) return "";
+  const names = unknown.slice(0, 6).map((recipe) => recipe.output.item);
+  return `The party cannot yet make: ${names.join(", ")}${unknown.length > names.length ? " and more" : ""}. When someone teaches one or the party finds it written down, add the item "${worldRecipeNotes(unknown[0]!)}" (named for what it makes) to the inventory.`;
+}

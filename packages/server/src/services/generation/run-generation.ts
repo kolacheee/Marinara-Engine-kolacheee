@@ -391,6 +391,9 @@ import {
   worldActsFromMetadata,
   worldActsDigest,
   worldGoodsEffectsLine,
+  worldRecipes,
+  worldRecipesLine,
+  worldRecipesUnknown,
   type WorldActsPending,
   worldWalkSchema,
   worldWalkTags,
@@ -6453,10 +6456,16 @@ export function createGenerationRunner(
                 );
                 const actsLine = worldActsDigest(await turnActsPromise);
                 // What gathered and made goods do (fork): plain items carry no rules, so the GM is told.
-                const goodsLine = worldGoodsEffectsLine(
-                  promptWorld,
-                  normalizeGameInventoryStacks(chatMeta.gameInventory).map((stack) => stack.name),
-                );
+                const carried = normalizeGameInventoryStacks(chatMeta.gameInventory).map((stack) => stack.name);
+                const goodsLine = [
+                  worldGoodsEffectsLine(promptWorld, carried),
+                  // recipes to find (market.ts); a ruleset's own recipes are open to all
+                  chatMeta.gameRuleset == null
+                    ? worldRecipesLine(worldRecipesUnknown(worldRecipes(promptWorld), carried))
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join("\n");
                 const pricesLine = await createOverworld(db)
                   .overworldPricesLine(input.chatId, chatMeta, promptWorld)
                   .catch((error: unknown) => {
