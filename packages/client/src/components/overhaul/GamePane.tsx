@@ -232,8 +232,11 @@ function PartyTab({
   const lockWhy = roster ? rosterLockWhy(roster, chat?.metadata) : undefined;
   if (!members.length) return <p className="ov-gpane__empty">{localizeUi("ui.overhaul.partytab.noPartyMembersYet")}</p>;
   const card = selected ? cards[selected.id] : undefined;
+  // The player's own things name no holder.
   const carried = selected
-    ? inventory.filter((stack) => (stack.holder ?? "").toLowerCase() === selected.name.toLowerCase())
+    ? inventory.filter((stack) =>
+        stack.holder ? stack.holder.toLowerCase() === selected.name.toLowerCase() : selected.id.startsWith("persona:"),
+      )
     : [];
   const otherStats = (card?.stats ?? []).filter((stat) => !HP.test(stat.name.trim()) && !MP.test(stat.name.trim()));
   const editSheet = selected ? onEditSheet?.(selected.id) : undefined;

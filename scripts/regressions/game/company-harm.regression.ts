@@ -221,17 +221,23 @@ const rich = (): GameCompany => ({
   currency: [],
   watchedDay: 0,
 });
-let harmed = 0;
-for (let seed = 1; seed < 40 && !harmed; seed++) {
-  const night = settleCompany({ gameCompany: rich(), gameReserves: [bo] }, 60 * 1440 + 5, { ...jobs, seed });
+let taken = 0;
+let lost = 0;
+for (let seed = 1; seed <= 3000; seed++) {
+  const night = settleCompany({ gameCompany: { ...rich(), watchedDay: 58 }, gameReserves: [bo] }, 60 * 1440 + 5, {
+    ...jobs,
+    seed,
+  });
   const boNow = (night.reserves ?? [bo]).find((r) => r.id === "npc:bo")!;
   if (night.lines.some((l) => l.startsWith("Bo was hurt in the break-in at the warehouse on the market street"))) {
     assert.ok(companyReserveHurt(boNow) > 0 && companyReserveHurt(boNow) < most);
-    harmed++;
+    lost++;
   } else if (night.company.members["npc:bo"]?.captive) {
     assert.ok(night.lines.some((l) => l.startsWith("Bo was taken in the break-in")));
-    harmed++;
+    lost++;
+    taken++;
   }
 }
-assert.ok(harmed, "a lost break-in hurts or takes its guard");
+// Three in ten are taken: the roll must not follow the ones that decided the break-in itself.
+assert.ok(lost > 50 && taken / lost > 0.18 && taken / lost < 0.42, `taken in ${taken} of ${lost} lost break-ins`);
 console.info("company harm: robbed carts and lost break-ins hurt or take reserves; mending; captives freed");

@@ -4,7 +4,7 @@ import type { WorldHome } from "./world/homes.js";
 import { worldHomeAsk, worldHomeSaid, worldHomeStoreKey, worldHomeStoresFromMetadata } from "./world/homes.js";
 import { worldHasMagic, worldKitArtFamily } from "./world/art-family.js";
 import type { GameWorld } from "./world/game-world.js";
-import type { WorldRecipe } from "./world/gather.js";
+import { worldGatherHash, type WorldRecipe } from "./world/gather.js";
 import { worldSupplyState, worldSupplyTick, type WorldSupply, type WorldSupplyState } from "./world/supplies.js";
 import {
   GAME_PARTY_SIZE,
@@ -572,7 +572,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     const guards = Math.max(0, trip.members.length - 1) + trip.hired;
     const risk = companyCartRisk(trip.days, guards);
     const seed = [...cart.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, trip.arrive >>> 0);
-    const roll = (n: number) => ((Math.imul(seed ^ n, 2654435761) >>> 0) % 10000) / 10000;
+    const roll = (n: number) => worldGatherHash(seed, n);
     let cargo = trip.cargo;
     const arrived = Math.floor(trip.arrive / 1440);
     if (roll(1) < risk.attacked) {
@@ -838,7 +838,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         (h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0,
         (jobs.seed ^ Math.imul(day, 40503)) >>> 0,
       );
-      const roll = (n: number) => ((Math.imul(seed ^ n, 2654435761) >>> 0) % 10000) / 10000;
+      const roll = (n: number) => worldGatherHash(seed, n);
       if (roll(1) >= risk.attempt) continue;
       const words =
         companyBuildingsHere(company, placeId)[0]?.words ??
