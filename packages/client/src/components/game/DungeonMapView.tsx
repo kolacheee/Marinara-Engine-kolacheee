@@ -758,7 +758,12 @@ export function DungeonMapView({
       <div className="pointer-events-none absolute inset-x-0 top-16 z-[25] flex flex-col items-center gap-2 px-3">
         <p className="rounded-lg bg-black/60 px-3 py-1 text-xs text-white/85" role="status">
           {kept.name}
-          {kept.floors && kept.floors > 1 && <> · {t("game.dungeon.floor", { floor, floors: kept.floors })}</>}
+          {kept.floors && kept.floors > 1 ? (
+            <> · {t("game.dungeon.floor", { floor, floors: kept.floors })}</>
+          ) : (
+            // one floor and no stairs down: said, so nobody searches every room for them (Codex playtest 17)
+            !site && <> · {t("game.dungeon.singleFloor")}</>
+          )}
           {site && <> · {site.levels[site.level]?.name}</>}
           {/* A map made by hand has no areas: its name alone. A planned building names its rooms. */}
           {kept.rooms.length > 0 && (
