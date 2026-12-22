@@ -13,6 +13,7 @@ const api = await mountOverworld3d(document.body, {
   data, assetBase: '../../packages/client/public/overworld3d/', debug: true,
   season: +(Q.get('season') ?? 1), night: Q.has('night') ? Q.get('night') === '1' : undefined, hq: Q.get('hq') !== '0', detail: Q.get('detail') || 'high',
   distance: +(Q.get('d') || 34), pitch: +(Q.get('pitch') || 52),
+  partySheet: Q.has('party') ? '/packages/client/public/party-sprites/high_fantasy/0.png' : null,
   target: Q.has('x') ? [+Q.get('x'), +Q.get('y')] : null, party: cell('party'), labels: Q.get('labels') !== '0',
   water: Q.get('nowater') !== '1', contact: Q.get('contact') !== '0',
   gallery: Q.get('sites') === 'gallery' ? [+Q.get('x'), +Q.get('y')] : null,

@@ -4,12 +4,13 @@
 import * as THREE from 'three';
 import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
 import { PX } from './people.js';
+import { standIn } from './folk3d/stand-in.js';
 
 export const PARTY_FIGURES = ['knight', 'mage', 'rogue', 'cleric'];
 /** One slot per member shown, four at most; with no party given, the four plain figures. */
 export const partySlots = (sheets) => (sheets?.length ? sheets.slice(0, PARTY_FIGURES.length) : PARTY_FIGURES.map(() => null));
 
-export const partyFigure = (C) => Object.assign(C, { fallback: C.m.material.map, last: C.pos.clone(), facing: 'down', step: 0, sheet: false, png: null, texture: null, dead: false });
+export const partyFigure = (C) => Object.assign(C, { body: null, fallback: C.m.material.map, last: C.pos.clone(), facing: 'down', step: 0, sheet: false, png: null, texture: null, dead: false });
 
 /** How much taller a sheet is drawn, so its people stand as high as the townsfolk (46 of 48 rows): a sheet cell keeps
  *  air over the head and under the feet, and a tall hat may stick out above. Read from the standing frame. */
@@ -39,18 +40,29 @@ function wear(C, texture, sheet) {
 }
 export function setFigureSheet(C, png) {
   if (C.png === png || C.dead) return;
-  C.png = png; C.texture?.dispose(); C.texture = null; wear(C, C.fallback, false);
-  if (!png) return;
+  C.png = png; C.texture?.dispose(); C.texture = null; embody(C, png); wear(C, C.fallback, false);
+  if (!png || C.body) return;
   const t = new THREE.TextureLoader().load(png, () => { if (C.dead || C.texture !== t) t.dispose(); else { fine(t); wear(C, t, true); } }, undefined,
     () => { if (C.texture === t) { C.texture = null; wear(C, C.fallback, false); } t.dispose(); });
   t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
   t.repeat.set(1 / 3, 1 / 4); t.offset.set(1 / 3, 3 / 4); C.texture = t;
 }
-export function dropFigure(C) { C.dead = true; C.texture?.dispose(); C.texture = null; }
+/** Puts a 3D figure in the plane's place (none: takes it away again). The plane stays as the handle everything else moves and hides. */
+export function embody(C, png) {
+  C.body?.drop(); C.body = standIn(png); C.m.material.visible = !C.body;
+  if (!C.body) return;
+  // the plane leans back and hangs by its middle; the figure stands upright with its feet on the ground
+  const back = C.m.quaternion.clone().invert(), g = new THREE.Group(); C.m.scale.set(1, 1, 1);
+  g.quaternion.copy(back); g.position.set(0, 1 / 32 - C.h / 2, -.05).applyQuaternion(back); g.add(C.body.root); C.m.add(g);
+}
+/** Moves the 3D figure along with its plane; returns how far over its usual height the plane hangs (never). */
+export function stepBody(C, dt, clock, i, dx, dy) { C.m.scale.set(1, 1, 1); C.body.step(dt, dx, dy, clock + i * 1.7); return 0; }
+export function dropFigure(C) { C.dead = true; C.body?.drop(); C.body = null; C.texture?.dispose(); C.texture = null; }
 
 /** Turns and steps a figure after it moved; returns how far over its usual height it is drawn (a plain one bobs). */
 export function stepFigure(C, dt, clock, i) {
   const dx = C.pos.x - C.last.x, dy = C.pos.y - C.last.y, moved = Math.hypot(dx, dy) > 1e-6; C.last.copy(C.pos);
+  if (C.body) return stepBody(C, dt, clock, i, dx, dy);
   if (!C.sheet) return C.moving ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0;
   if (moved) C.facing = creatureFacingToward(dx, dy, C.facing);
   C.step = moved ? C.step + dt : 0; C.m.scale.x = .75 * C.fit.size;

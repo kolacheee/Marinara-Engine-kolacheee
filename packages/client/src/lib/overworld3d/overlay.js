@@ -3,6 +3,7 @@
 // party [x, y] puts the party on a map cell (default: the start place's settlement, on its square).
 import * as THREE from 'three';
 import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
+import { standIn } from '../hd2d/folk3d/stand-in.js';
 import { styleOf } from './styles.js';
 
 const FONTS = { medieval: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif", eastern: "'Palatino Linotype', Palatino, Georgia, serif",
@@ -92,11 +93,13 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   // The provider supplies an already validated sheet. Keep the standard visible until the texture loads.
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: .5 }));
   sprite.center.set(.5, 0); sprite.scale.set(.8, 1.6, 1); sprite.visible = false; g.add(sprite);
-  let png = null, texture = null, disposed = false, facing = 'down', step = 0, lastTick = null;
+  let png = null, texture = null, body = null, disposed = false, facing = 'down', step = 0, lastTick = null;
   const lastParty = g.position.clone();
   const setPartySheet = (next) => {
     if (next === png || disposed) return;
     png = next; texture?.dispose(); texture = null; sprite.material.map = null; sprite.visible = false; standard.visible = true;
+    body?.drop(); body = standIn(next);
+    if (body) { body.root.scale.setScalar(.95); body.root.visible = !!marker; standard.visible = !marker; g.add(body.root); return; }
     if (!next) return;
     const t = new THREE.TextureLoader().load(next, () => {
       if (disposed || texture !== t) { t.dispose(); return; }
@@ -114,7 +117,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   const v = new THREE.Vector3();
   return {
     group: null,
-    dispose() { disposed = true; texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
+    dispose() { disposed = true; body?.drop(); texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
     setPartySheet,
     /** Moves the party marker to a world point (x, z). */
     setParty(x, z) { g.position.set(x, space ? 4.9 : Math.max(W.heightAt(x, z), 0), z); },
@@ -123,13 +126,14 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     tick(t, cam) {
       const dx = g.position.x - lastParty.x, dz = g.position.z - lastParty.z, moving = Math.hypot(dx, dz) > 1e-6;
       if (moving) facing = creatureFacingToward(dx, dz, facing);
+      body?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), dx / g.scale.x, dz / g.scale.x, t);
       step = moving ? step + (lastTick === null ? 0 : Math.min(.25, t - lastTick)) : 0;
       lastParty.copy(g.position); lastTick = t;
       if (sprite.visible && texture) { const frame = moving ? [0, 1, 2, 1][Math.floor(step / .15) % 4] : 1;
         texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(facing)) / 4); }
       if (pickRing.visible) pickRing.material.opacity = .55 + Math.sin(t * 3) * .2;
       if (marker) {
-        marker.gem.rotation.y = t * 1.6; marker.gem.position.y = 1.45 + Math.sin(t * 2.2) * .06;
+        marker.gem.rotation.y = t * 1.6; marker.gem.position.y = (body ? 1.85 : 1.45) + Math.sin(t * 2.2) * .06;
         const k = (t * .7) % 1; marker.ring.scale.setScalar(.7 + k * .9); marker.ring.material.opacity = .85 * (1 - k);
         const a = marker.flag.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const x0 = marker.base[i * 3]; a.setZ(i, Math.sin(t * 5 + x0 * 9) * .04 * (x0 + .21)); } a.needsUpdate = true;
       }

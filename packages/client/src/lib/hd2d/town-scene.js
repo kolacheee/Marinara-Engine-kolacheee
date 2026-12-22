@@ -26,6 +26,8 @@ import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './model
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
+import { has3dFolk, townFolk } from './folk3d/town-folk.js';
+import { rigNormals } from './folk3d/folk.js';
 import { figurePlane, PARTY_FIGURES, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 import { crowdOf, standing, KID_SCALE, PX, CELL_W, CELL_H } from './people.js';
 import { extKitFor, sweptSlope, sweptGable, towerTop } from './extkits.js';
@@ -1488,6 +1490,7 @@ function buildWorld(spec, day, season, arriveAt) {
   const folk = [];
   { // (they stand in for nobody until their drawing is in)
     const stand = (cell, x, z, role) => { const C = mkCharT(null, cell, 1.15, [CELL_W * PX, CELL_H * PX]); C.pos.set(x, z); C.home = null; C[role] = true; C.wait = 0; C.tex = null; C.away = true; folk.push(C);
+      if (has3dFolk(FOLK)) { C.away = false; C.m.material.visible = false; C.m.castShadow = false; return; }   // drawn with the crowd, below
       standing(FOLK, seed * 31 + folk.length * 7, role === 'guard' ? 'guard' : null).then((t) => { if (C.gone) return t.dispose(); C.tex = t; C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = t; C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true; C.away = false; }).catch(() => {}); };
     // a merchant behind each stall, guards either side of the gate: they stand
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.3), Math.floor(sz + .5)], sx - 1.3, sz + .5, 'stall');
@@ -1572,13 +1575,15 @@ function buildWorld(spec, day, season, arriveAt) {
     for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; row[i] = rc() < .6 ? 0 : 1;
       const w = want(i, h0); let p = w === -2 ? (rc() < .3 ? errandPick(i) : P_home[i]) : w; if (w === -2 && p !== P_home[i]) errand[i] = 1;
       at0[i] = p; const P0 = PL[p]; ax[i] = P0.x + (outdoor(p) ? ox[i] : 0); ay[i] = P0.y + (outdoor(p) ? oy[i] : 0); st[i] = outdoor(p) ? ST_STAND : ST_IN; until[i] = h0 + (p === P_home[i] && w === -2 ? rc() * 6 : rc() * .5); }
-    const FK = crowdOf(FOLK, seed, Array.from({ length: n }, (_, i) => ({ kid: P_role[i] === 2, home: P_home[i] })), opts.people), mesh = FK.mesh, hgt = FK.height; scene.add(mesh);
+    // the settings with 3D people: residents first, then those who stand at the stalls and gates
+    const F3 = has3dFolk(FOLK) ? townFolk([...Array.from({ length: n }, (_, i) => ({ seed: seed * 977 + i, kid: P_role[i] === 2 })), ...folk.map((C, i) => ({ seed: seed * 31 + i * 7 + 5, role: C.guard ? 'guard' : 'keeper', turn: C.guard ? 0 : 1.2 }))]) : null;
+    const FK = F3 ? null : crowdOf(FOLK, seed, Array.from({ length: n }, (_, i) => ({ kid: P_role[i] === 2, home: P_home[i] })), opts.people), mesh = F3 ? F3.group : FK.mesh, hgt = FK?.height; scene.add(mesh);
     const bg = new THREE.CircleGeometry(.24, 16); bg.rotateX(-Math.PI / 2);
     const blobs = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false }), Math.max(1, n)); blobs.frustumCulled = false; blobs.count = n; blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(blobs);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.18, 0, 0)), Q0 = new THREE.Quaternion(), Pv = new THREE.Vector3(), Sv = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 0);
     const HB = new Int32Array(MW * MH), NX = new Int32Array(Math.max(1, n)); let clockC = 0, outside = 0;
     const cellOf = (x, y) => I(Math.min(MW - 1, Math.max(0, Math.floor(x))), Math.min(MH - 1, Math.max(0, Math.floor(y))));
-    const update = (dt, partyPos, hour) => { clockC += dt; HB.fill(-1); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }
+    const update = (dt, partyPos, hour) => { clockC += dt; F3?.begin(F3.group.parent?.parent ? cam : null); HB.fill(-1); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }
       outside = 0;
       for (let i = 0; i < n; i++) { let moving = false;
         // the schedule: a few people a frame look at the clock (cheap), everyone within about a second
@@ -1587,7 +1592,7 @@ function buildWorld(spec, day, season, arriveAt) {
           if (w === -2) { if (st[i] !== ST_WALK && hour >= until[i]) { if (at0[i] !== P_home[i]) { errand[i] = 1; goTo(i, P_home[i]); } else { errand[i] = 1; goTo(i, errandPick(i)); } } }
           else if (st[i] !== ST_WALK && at0[i] !== w) { errand[i] = 0; goTo(i, w); }
           else if (st[i] === ST_STAND && hour >= until[i] && squares.length) { const near = squares[Math.floor(rc() * squares.length)]; if (Math.hypot(PL[near].x - ax[i], PL[near].y - ay[i]) < 7) goTo(i, near); else until[i] = hour + .1; } }
-        if (st[i] === ST_IN) { M.compose(Z, Q0, Z); mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
+        if (st[i] === ST_IN) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         if (st[i] === ST_WALK) { const T = PL[dest[i]], f = field(T.c), c = cellOf(ax[i], ay[i]); let tx, ty;
           if (f[c] < 0) { st[i] = ST_IN; at0[i] = P_home[i]; }
           else if (f[c] === 0) { tx = T.x + (outdoor(dest[i]) ? ox[i] : 0); ty = T.y + (outdoor(dest[i]) ? oy[i] : 0); if (Math.hypot(tx - ax[i], ty - ay[i]) < .2) { arrive(i, dest[i], hour); tx = undefined; } }
@@ -1608,13 +1613,18 @@ function buildWorld(spec, day, season, arriveAt) {
           for (let yy = cy - 1; yy <= cy + 1; yy++) for (let xx = cx - 1; xx <= cx + 1; xx++) { if (xx < 0 || yy < 0 || xx >= MW || yy >= MH) continue; for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) { if (j === i) continue; const qx = ax[i] - ax[j], qy = ay[i] - ay[j], dd = Math.hypot(qx, qy); if (dd < .7) { if (dd < 1e-3) { vx += Math.cos(ph[i]); vy += Math.sin(ph[i]); } else { vx += qx / dd * (.7 - dd); vy += qy / dd * (.7 - dd); } } } }
           for (const p of partyPos) { const qx = ax[i] - p.x, qy = ay[i] - p.y, dd = Math.hypot(qx, qy); if (dd < 1.1 && dd > 1e-3) { vx += qx / dd * (1.1 - dd) * 3; vy += qy / dd * (1.1 - dd) * 3; } }   // they make way for the party
           if (vx || vy) { const d = Math.hypot(vx, vy), sp = Math.min(d, .6 * dt) / d, nx = ax[i] + vx * sp, ny = ay[i] + vy * sp; if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } } }   // a group on a spot spreads into a loose ring instead of stacking
-        if (st[i] === ST_IN) { M.compose(Z, Q0, Z); mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
-        outside++; FK.pose(i, moving ? 3 + Math.floor(clockC * 6.5 * P_spd[i] + ph[i]) % 4 : (clockC * .9 + ph[i] * 3) % 4 < .16 ? 2 : Math.floor(clockC * 1.3 + ph[i]) % 2, row[i], row[i] === 1 && face[i] < 0 ? 1 : 0);
-        if (hiddenAt(ax[i], ay[i])) { M.compose(Z, Q0, Z); mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
+        if (st[i] === ST_IN) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
+        outside++;
+        if (F3) { const gy = hAt(ax[i], ay[i]), s = F3.tall(i); let look = null; for (const p of partyPos) if (Math.hypot(ax[i] - p.x, ay[i] - p.y) < 1.4) { look = p; break; }   // they look at whoever steps up to them
+          F3.place(i, ax[i], gy, ay[i], dt, look); Pv.set(ax[i], .012 + gy, ay[i]); Sv.set(1.5 * s, 1, 1.2 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); continue; }
+        FK.pose(i, moving ? 3 + Math.floor(clockC * 6.5 * P_spd[i] + ph[i]) % 4 : (clockC * .9 + ph[i] * 3) % 4 < .16 ? 2 : Math.floor(clockC * 1.3 + ph[i]) % 2, row[i], row[i] === 1 && face[i] < 0 ? 1 : 0);
+        if (hiddenAt(ax[i], ay[i])) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         const s = P_sc[i];
         const gy = hAt(ax[i], ay[i]); Pv.set(ax[i], hgt * s / 2 - 1 / 32 + gy, ay[i] + .05); Sv.set(s, s, s); M.compose(Pv, Q, Sv); mesh.setMatrixAt(i, M);
         Pv.set(ax[i], .012 + gy, ay[i] + .07); Sv.set(1.5 * s, 1, .9 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); }
-      mesh.instanceMatrix.needsUpdate = true; blobs.instanceMatrix.needsUpdate = true; FK.flush(); };
+      if (F3) { folk.forEach((C, k) => { const near = partyPos.find((p) => Math.hypot(C.pos.x - p.x, C.pos.y - p.y) < 1.8); F3.place(n + k, C.pos.x, hAt(C.pos.x, C.pos.y), C.pos.y, dt, near); }); F3.end(); }
+      else { mesh.instanceMatrix.needsUpdate = true; FK.flush(); }
+      blobs.instanceMatrix.needsUpdate = true; };
     update(0, [], S.hour);
     // the one out of doors nearest a spot (E speaks to them), or null
     const nearest = (x, y, r) => { let best = null, bd = r; for (let i = 0; i < n; i++) { if (st[i] === ST_IN) continue; const d = Math.hypot(ax[i] - x, ay[i] - y); if (d < bd) { bd = d; best = { i, kid: P_role[i] === 2, d }; } } return best; };
@@ -1634,7 +1644,7 @@ function makeComposer(scene) {
   composer?.dispose?.();
   composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(w, h);
   composer.addPass(new RenderPass(scene, cam));
-  gtao = new GTAOPass(scene, cam, w, h); gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1, thickness: .25, scale: 1.1 }); seeThrough(gtao.normalMaterial); gtao.normalMaterial.side = THREE.DoubleSide; gtao.blendIntensity = .8; gtao.enabled = S.hq; composer.addPass(gtao);
+  gtao = new GTAOPass(scene, cam, w, h); gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1, thickness: .25, scale: 1.1 }); seeThrough(gtao.normalMaterial); if (has3dFolk(FOLK)) rigNormals(gtao); gtao.normalMaterial.side = THREE.DoubleSide; gtao.blendIntensity = .8; gtao.enabled = S.hq; composer.addPass(gtao);
   { const orig = gtao.render.bind(gtao); gtao.render = (...a) => { const fx = world ? world.puffs : []; fx.forEach((s) => (s.visible = false)); orig(...a); fx.forEach((s) => (s.visible = true)); }; }
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), S.day ? .18 : .4, .4, S.day ? .97 : .85));
   const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .55 }, band: { value: .36 }, amount: { value: 2.6 * Math.min(1, w / 1600) + .8 } }, vertexShader: vs,
@@ -1701,7 +1711,7 @@ function dressCompany(W) {
     if (kind !== 'field') { const b = [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
   W.goods = new THREE.Group(); mergeStill(all, W.goods); const glass = []; all.traverse((o) => { if (o.isMesh) glass.push(o); }); for (const o of glass) W.goods.attach(o);   // the dome's glass is not joined
   W.root.add(W.goods); }
-function dispose(W) { W.figures?.forEach(dropFigure); W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
+function dispose(W) { W.figures?.forEach(dropFigure); W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose?.(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
@@ -1738,7 +1748,7 @@ function scheduleRing() {
 function shiftTo(dx, dz) {
   const N = worlds.get(wkey(AC.x + dx, AC.y + dz)), O = world; if (!N) return false;
   const ox = dx * MW, oz = dz * MH, yo = (N.lo - O.lo) * HK;
-  N.party.forEach((C, i) => { const Q = O.party[i]; C.pos.set(Q.pos.x - ox, Q.pos.y - oz); C.cell = [Math.floor(C.pos.x), Math.floor(C.pos.y)]; C.moving = Q.moving; C.m.scale.x = Q.m.scale.x; });
+  N.party.forEach((C, i) => { const Q = O.party[i]; C.pos.set(Q.pos.x - ox, Q.pos.y - oz); C.cell = [Math.floor(C.pos.x), Math.floor(C.pos.y)]; C.moving = Q.moving; C.m.scale.x = Q.m.scale.x; if (C.body && Q.body) Object.assign(C.body, { turn: Q.body.turn, stride: Q.body.stride, going: Q.body.going }); });
   N.lead.queue = O.lead.queue.map(([x, y]) => [x - ox, y - oz]); N.trail = (O.trail || []).map((p) => [p[0] - ox, p[1] - oz]); N.camY = (O.camY ?? 0) - yo; N.lastMin = -1;
   cam.position.x -= ox; cam.position.z -= oz; cam.position.y -= yo;
   activeVisual(O, false); activeVisual(N, true); world = N; AC = { x: N.gx, y: N.gy }; S.tcell = cellAtG(AC.x, AC.y);
