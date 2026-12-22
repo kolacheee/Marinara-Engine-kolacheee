@@ -992,20 +992,14 @@ export function createOverworld(db: DB) {
     return worldSupplies(world, definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name);
   }
 
-  async function overworldSupplyShop(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
-    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
-    const town = here ? world.world.places.find((each) => each.id === here) : undefined;
-    const stood = walk?.at ?? stoodAt ?? town?.at;
-    if (!town || town.rank === undefined || !stood) return null;
-    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE) return null;
+  /** What the setting's goods cost, wherever the party stands: the book's own price, else the kit's at the money's
+   *  everyday rate. */
+  async function overworldPricer(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const money = await gameHomeMoney(db, chatId);
     const book = await loadGameInventoryItemBook(db, { chatId }, "player");
     if (!money || !book) return null;
     const value = new Map(book.coins.map((coin) => [coin.item, coin.coin!.value]));
     const sizes = world.kit.sizes.map((size) => size.id);
-    const supplies = await overworldSupplyList(chatId, meta, world);
-    const goods: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }> = [];
-    const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
     // The setting's own goods, for a ruleset whose book lacks them (loop panel r3: a game on an imported ruleset had
     // no shop and no vehicles): priced in the ruleset's money by what an everyday good costs in each.
     const kitGoods = [
@@ -1035,6 +1029,33 @@ export function createOverworld(db: DB) {
         rank: Math.min(thing.from ?? 0, sizes.length - 1),
       };
     };
+    return { money, book, priced };
+  }
+
+  /** A day's food: the price of the cheapest provisions the smallest place sells, else the money's everyday price. */
+  async function overworldProvisionsPrice(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const pricer = await overworldPricer(chatId, meta, world);
+    if (!pricer) return undefined;
+    const provisions = (await overworldSupplyList(chatId, meta, world)).find((supply) => supply.id === "provisions");
+    const found = (provisions?.names ?? [])
+      .map((name) => pricer.priced(name))
+      .filter((each) => each && each.rank <= 0)
+      .map((each) => each!.price);
+    return found.length ? Math.min(...found) : pricer.money.everyday;
+  }
+
+  async function overworldSupplyShop(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    const town = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? town?.at;
+    if (!town || town.rank === undefined || !stood) return null;
+    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE) return null;
+    const pricer = await overworldPricer(chatId, meta, world);
+    if (!pricer) return null;
+    const { money, priced } = pricer;
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    const goods: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }> = [];
+    const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
     for (const supply of supplies)
       for (const name of supply.names) {
         // a vehicle's upkeep only once the party has a vehicle it feeds
@@ -2675,5 +2696,6 @@ export function createOverworld(db: DB) {
     overworldPlace,
     townOf,
     overworldUseSupplies,
+    overworldProvisionsPrice,
   };
 }

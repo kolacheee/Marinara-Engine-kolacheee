@@ -76,6 +76,7 @@ import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
+import { createOverworld } from "./overworld.service.js";
 import { applyGameInventoryChangeHeld, loadGameInventoryItemBook } from "./game-inventory.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
@@ -276,6 +277,8 @@ function companyJobWorld(
   company: GameCompany,
   stacks: readonly GameInventoryStack[],
   money: GameHomeMoney | null,
+  /** A day's food where the shops sell it (the setting's provisions price); else the money's everyday price. */
+  food?: number,
 ): CompanyJobWorld | undefined {
   if (!money) return undefined;
   const day = Math.floor(companyNow(meta) / 1440);
@@ -315,8 +318,9 @@ function companyJobWorld(
       recipes,
       worth,
       taste: town ? worldTownTaste(world, at.id, day, every) : null,
-      // ponytail: a day's food at the money's everyday price, not the place's own provisions price.
-      dayFood: money.everyday,
+      // What the party pays for a day's provisions in the shop (playtest, 2026-12-22: at the everyday price a space
+      // worker's ration cost 40 credits while the dock shop sold a Ration Pack for 5).
+      dayFood: food ?? money.everyday,
       workRate: worldTownWork(world, at.id, day)?.rate,
     };
   }
@@ -357,10 +361,11 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         const world = await loadGameWorld(db, chatId, meta);
         if (!world) return { stacks, journal: [], value: null };
         const company = await hydrateCompany(db, chatId, meta, world, money, elapsed);
+        const food = await createOverworld(db).overworldProvisionsPrice(chatId, meta, world);
         const result = settleCompany(
           { ...meta, gameCompany: company, gameInventory: stacks },
           companyNow(meta),
-          companyJobWorld(meta, world, company, stacks, money),
+          companyJobWorld(meta, world, company, stacks, money, food),
         );
         const learnt = JSON.stringify(result.skills) !== JSON.stringify(gameLifeSkillBook(meta));
         const felt = JSON.stringify(result.loyalty) !== JSON.stringify(gameLoyaltyBook(meta));
@@ -434,7 +439,14 @@ export function createGameCompany(db: DB) {
     // 2026-12-22: a farmer posted without a hoe within reach lost three days before the pane said so). Not saved: the
     // day's settling still decides, and tells the news when it changes.
     const jobs = place.world
-      ? companyJobWorld(meta, place.world, company, normalizeGameInventoryStacks(meta.gameInventory), money)
+      ? companyJobWorld(
+          meta,
+          place.world,
+          company,
+          normalizeGameInventoryStacks(meta.gameInventory),
+          money,
+          await createOverworld(db).overworldProvisionsPrice(chatId, meta, place.world),
+        )
       : undefined;
     if (jobs)
       for (const r of gameReservesFromMetadata(meta)) {
