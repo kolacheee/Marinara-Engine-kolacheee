@@ -412,9 +412,9 @@ export function createGameWorldMaker(db: DB) {
       if (meta.gameExperienceId) {
         return new GameRouteRefusal(409, { error: "This game's Experience decides its world." });
       }
-      if (meta.gameStyle === "classic") {
-        return new GameRouteRefusal(409, { error: "A VN game has no world." });
-      }
+      // A VN (Classic) game given a world becomes an Overworld game from now on: its later sessions
+      // carry the style as they carry the world.
+      const converts = meta.gameStyle === "classic";
       const read = readNewGameWorld(data);
       if (!read.ok) return new GameRouteRefusal(400, { error: read.error, code: read.code });
       const worldKit = read.worldKit ?? data.worldKit;
@@ -478,7 +478,16 @@ export function createGameWorldMaker(db: DB) {
         updated = await chats.patchMetadata(chat.id, (fresh) => {
           if (fresh.gameWorld != null)
             throw Object.assign(new Error("This game has a world already."), { statusCode: 409 });
+          const setup = fresh.gameSetupConfig;
           return {
+            ...(converts
+              ? {
+                  gameStyle: "overworld",
+                  ...(setup && typeof setup === "object"
+                    ? { gameSetupConfig: { ...setup, gameStyle: "overworld" } }
+                    : {}),
+                }
+              : {}),
             gameWorldKit: worldKit,
             gameWorld: read.gameWorld,
             ...(read.story ? { gameStory: read.story } : {}),
