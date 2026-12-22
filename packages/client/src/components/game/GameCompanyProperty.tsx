@@ -9,6 +9,7 @@ import {
   companyOrdersSchema,
   type CompanyOrder,
   type GameReserve,
+  worldHomeSaid,
 } from "@marinara-engine/shared";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
@@ -67,18 +68,18 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                       className="ov-gpane__link mr-2"
                       onClick={() => send({ action: "acquire", kind: o.kind, how: "bought" })}
                     >
-                      {t("game.company.buy", { price: o.price })}
+                      {t("game.company.buy", { price: worldHomeSaid(o.price, data.company.currency) })}
                     </button>
                     <button
                       type="button"
                       className="ov-gpane__link"
                       aria-label={t("game.company.rentNamed", {
                         kind: t(`game.company.building.${keyPart(o.kind)}`),
-                        price: o.rent,
+                        price: worldHomeSaid(o.rent, data.company.currency),
                       })}
                       onClick={() => send({ action: "acquire", kind: o.kind, how: "rented" })}
                     >
-                      {t("game.company.rent", { price: o.rent })}
+                      {t("game.company.rent", { price: worldHomeSaid(o.rent, data.company.currency) })}
                     </button>
                   </div>
                 ))}
@@ -109,7 +110,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                       >
                         {t("game.company.install", {
                           station: s.words,
-                          price: s.price,
+                          price: worldHomeSaid(s.price, data.company.currency),
                         })}
                       </button>
                     ))}
@@ -281,7 +282,7 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
         {t("game.company.stash", {
           used: stash?.items.length ?? 0,
           capacity: companyCapacity(view.company, view.placeId),
-          money: stash?.money ?? 0,
+          money: worldHomeSaid(stash?.money ?? 0, view.company.currency),
         })}
       </p>
       <label>

@@ -102,6 +102,28 @@ try {
   assert.equal(result.json().reason, "elsewhere");
   result = await act({ ...move, to: { holder: "Remote" } });
   assert.equal(result.statusCode, 409, result.body);
+  // play23: a won director fight leaves the story's encounter flag up; the company is not locked by it.
+  const { createGameEngineStateStorage } =
+    await import("../../../packages/server/src/services/storage/game-engine-state.storage.js");
+  const { COMBAT_DIRECTOR_NAMESPACE } =
+    await import("../../../packages/server/src/services/game/combat-director-session.js");
+  await createGameEngineStateStorage(db).create({
+    chatId: chat.id,
+    messageId: "won-fight",
+    swipeIndex: 0,
+    gameType: COMBAT_DIRECTOR_NAMESPACE,
+    schemaVersion: 1,
+    state: JSON.stringify({ outcome: "victory" }),
+    committed: true,
+  });
+  // play23: the story names a spot inside the town ("East Market"); the party is still at the town.
+  await chats.patchMetadata(chat.id, { encounterActive: true, gameWorldAt: { ...town.at, place: town.name } });
+  await chats.createMessage({
+    chatId: chat.id,
+    role: "assistant",
+    content: `[place: name="East Market" size="town" result="ok"]`,
+  });
+  assert.equal((await view()).placeId, town.id);
   result = await act(move);
   assert.equal(result.statusCode, 200, result.body);
   data = await view();

@@ -16,11 +16,8 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
-import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
-import { COMBAT_DIRECTOR_NAMESPACE } from "./combat-director-session.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
-import { parseMeta } from "./game-chat-records.js";
-import { gameRosterPlace } from "./game-roster-place.js";
+import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { gameHomeMoney } from "./game-homes.service.js";
 import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import { buildFallbackTrackedGameNpc, buildPartyNpcId, mergeRecruitIntoGameMetadata } from "./game-party-roster.js";
@@ -51,17 +48,13 @@ export function createGameHiring(db: DB) {
   const chats = createChatsStorage(db);
   async function context(chatId: string, meta: Record<string, unknown>) {
     const place = await gameRosterPlace(db, chatId, meta);
-    const fight = await createGameEngineStateStorage(db).getLatest(chatId, COMBAT_DIRECTOR_NAMESPACE);
-    const reason: GameHiringReason | undefined =
-      // The last director fight says whether one is on; the story's encounter flag (set by the combat agent and
-      // never cleared by a director fight) counts only in a game that has had none.
-      meta.gameActiveState === "combat" || (fight ? !parseMeta(fight.state).outcome : meta.encounterActive === true)
-        ? "combat"
-        : meta.gameDungeonMap
-          ? "dungeon"
-          : !place.settlement
-            ? "place"
-            : undefined;
+    const reason: GameHiringReason | undefined = (await gameFightOn(db, chatId, meta))
+      ? "combat"
+      : meta.gameDungeonMap
+        ? "dungeon"
+        : !place.settlement
+          ? "place"
+          : undefined;
     return { place, reason };
   }
   async function board(chatId: string): Promise<GameHiringBoard | GameRouteRefusal> {
