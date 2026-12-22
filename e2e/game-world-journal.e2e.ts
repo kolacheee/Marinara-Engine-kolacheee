@@ -27,13 +27,11 @@ const brief = {
   events: [],
 };
 
-/** The Session window's journal, opened from its bubble (or the phone's Chat tools menu). */
+/** The game's journal, from the game pane's Journal tab (the overhaul moved it out of the Session window). */
 async function openJournal(page: Page) {
-  await expect(
-    page.locator('.mari-window-bubble[data-window="control:session"], [data-chat-tools-menu-button]').first(),
-  ).toBeVisible({ timeout: 40_000 });
-  const session = await openChatTool(page, "control:session");
-  await session.getByRole("button", { name: "Journal", exact: true }).click();
+  const journal = page.getByRole("button", { name: "Journal", exact: true }).first();
+  await expect(journal).toBeVisible({ timeout: 40_000 });
+  await journal.click();
 }
 
 /** Two games that both met a Mira, each with one other NPC: Oren in the first, Tamsin in the second. */
@@ -580,9 +578,17 @@ test("a game without a world can be given one from its World tab, only when the 
   const created = await request.post("/api/chats", { data: { name: "No world", mode: "game", characterIds: [] } });
   expect(created.ok()).toBeTruthy();
   const chatId = ((await created.json()) as { id: string }).id;
+  // The game was set up with one lorebook (the owner 2026-12-21: a converted game keeps its own lore chosen).
+  const ownBook = (await (await request.post("/api/lorebooks", { data: { name: "Harbour towns" } })).json()) as {
+    id: string;
+  };
+  const otherBook = (await (await request.post("/api/lorebooks", { data: { name: "Unrelated lore" } })).json()) as {
+    id: string;
+  };
   try {
     await request.patch(`/api/chats/${chatId}/metadata`, {
       data: {
+        gameSetupConfig: { activeLorebookIds: [ownBook.id] },
         gameId: `no-world-${chatId}`,
         gameSessionStatus: "active",
         gameIntroPresented: true,
@@ -606,6 +612,8 @@ test("a game without a world can be given one from its World tab, only when the 
     await open.click();
     await page.getByRole("button", { name: new RegExp(`^${kit.label}`) }).click();
     await page.getByRole("checkbox", { name: /Make a world/ }).check();
+    await expect(page.getByRole("checkbox", { name: "Harbour towns", exact: true })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Unrelated lore", exact: true })).not.toBeChecked();
     await page.screenshot({ path: testInfo.outputPath("make-world.png") });
     await page.getByRole("button", { name: "Give the game this world", exact: true }).click();
     await expect(page.getByText("The game has a world now.")).toBeVisible();
@@ -615,6 +623,8 @@ test("a game without a world can be given one from its World tab, only when the 
     await expect(page.getByRole("heading", { name: "Where you are" })).toBeVisible({ timeout: 20_000 });
   } finally {
     await request.delete(`/api/chats/${chatId}`);
+    await request.delete(`/api/lorebooks/${ownBook.id}`);
+    await request.delete(`/api/lorebooks/${otherBook.id}`);
   }
 });
 
