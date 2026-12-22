@@ -206,6 +206,19 @@ try {
   const worked = (await meta()).gameCompany as GameCompany;
   assert.ok(worked.stashes[town.id]!.money > moneyBefore, "a day's shift paid into the stash");
   assert.match(JSON.stringify((await meta()).gameJournal), /Ada earned/);
+  // A reserve buys a day's food at what the shops ask for provisions, not at the money's everyday price (playtest,
+  // 2026-12-22: a space worker paid 40 credits a day while the dock shop sold a Ration Pack for 5).
+  const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
+  const ration = await createOverworld(db).overworldProvisionsPrice(chat.id, await meta(), world);
+  assert.ok(ration && ration !== money.everyday, `provisions ${ration}, everyday ${money.everyday}`);
+  result = await act({ action: "job", memberId: "npc:ada", job: { kind: "rest" } });
+  assert.equal(result.statusCode, 200, result.body);
+  const fed = (await meta()).gameCompany as GameCompany;
+  const fedBefore = fed.stashes[town.id]!.money;
+  await createGameStateActions(db).advanceGameTime({ chatId: chat.id, minutes: 1440 });
+  const fedAfter = ((await meta()).gameCompany as GameCompany).stashes[town.id]!.money;
+  assert.ok(fedBefore >= ration, `the stash has ${fedBefore} for food`);
+  assert.equal(fedBefore - fedAfter, ration, `one day's food at ${ration}: ${fedBefore} -> ${fedAfter}`);
   // Step D: a cart and a week's permit, paid from the purse; the permit runs on from one still good.
   result = await act({ action: "cart" });
   assert.equal(result.statusCode, 200, result.body);
