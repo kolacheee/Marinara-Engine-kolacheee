@@ -56,3 +56,33 @@ export function foeSpriteArt(
     },
   };
 }
+
+/** A creature the built-in pack draws, named by the GM's emoji for a foe whose own name it doesn't know (Codex
+ *  playtest 21: "The Landlord" with a rat emoji, "Model K Cleaner" drones with a broom). First emoji only. */
+const EMOJI_CREATURES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^[🐀🐁🐭]/u, "Giant Rat"],
+  [/^[🐺🐕🐶🦮]/u, "Wolf"],
+  [/^[🕷🕸]/u, "Giant Spider"],
+  [/^🦇/u, "Bat"],
+  [/^👻/u, "Ghost"],
+  [/^🧟/u, "Zombie"],
+  [/^[💀☠]/u, "Skeleton"],
+  [/^🐗/u, "Boar"],
+  [/^🦂/u, "Giant Scorpion"],
+  [/^🦀/u, "Crab"],
+  [/^[🐙🦑]/u, "Octopus"],
+  [/^🐸/u, "Giant Frog"],
+  [/^🦅/u, "Eagle"],
+  [/^🐍/u, "Poisonous Snake"],
+  [/^😈/u, "Imp"],
+  [/^[🐛🐜🪲🦗🐝🦟]/u, "Swarm of Insects"],
+  [/^🪳/u, "Glass Roach"],
+  [/^🐻/u, "Barrow Bear"],
+  [/^[🤖🧹🦾🛸]/u, "Security Robot"],
+];
+
+export function creatureNameForEmoji(emoji: string | null | undefined): string | null {
+  const text = (emoji ?? "").trim();
+  if (!text) return null;
+  return EMOJI_CREATURES.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+}

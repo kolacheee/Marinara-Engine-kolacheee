@@ -1,4 +1,4 @@
-import { foeSpriteArt } from "../../lib/foe-sprite-art";
+import { creatureNameForEmoji, foeSpriteArt } from "../../lib/foe-sprite-art";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useUIStore } from "../../stores/ui.store";
@@ -1764,6 +1764,9 @@ export function TacticalCombatUI({
                     ? partySpriteArt(unit.id, unit.name, resolveSprite(unit.sprite).kind !== "url")
                     : resolveSprite(unit.sprite).kind !== "url"
                       ? (findCreatureArtIn(creaturePacks, { name: unit.name }) ??
+                        (creatureNameForEmoji(unit.sprite)
+                          ? findCreatureArtIn(creaturePacks, { name: creatureNameForEmoji(unit.sprite)! })
+                          : null) ??
                         foeSpriteArt(
                           kitId,
                           { name: unit.name, emoji: unit.sprite },

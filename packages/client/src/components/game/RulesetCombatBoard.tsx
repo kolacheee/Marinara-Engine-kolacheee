@@ -1,4 +1,4 @@
-import { foeSpriteArt } from "../../lib/foe-sprite-art";
+import { creatureNameForEmoji, foeSpriteArt } from "../../lib/foe-sprite-art";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 // The board a positioned ruleset fight is fought on.
 //
@@ -1070,6 +1070,9 @@ export function RulesetCombatBoard({
                           rulesetId: view.ruleset.id,
                           name: combatant.name,
                         }) ??
+                        (creatureNameForEmoji(sprites.get(combatant.id))
+                          ? findCreatureArtIn(creaturePacks, { name: creatureNameForEmoji(sprites.get(combatant.id))! })
+                          : null) ??
                         foeSpriteArt(
                           kitId,
                           { name: combatant.name, emoji: sprites.get(combatant.id), creature: combatant.creature },

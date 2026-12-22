@@ -216,7 +216,46 @@ assert.deepEqual(rulesetCombatant(sergeantFight, "sergeant")?.creature, {
 console.log("Creature art: the pack, matching by bestiary entry and name, looks, facings, frames, and the entry kept.");
 
 // Setting-specific human fallbacks: exact pack matches remain the caller's first choice.
-const { foeSpriteArt } = await import("../../packages/client/src/lib/foe-sprite-art.js");
+const { foeSpriteArt, creatureNameForEmoji } = await import("../../packages/client/src/lib/foe-sprite-art.js");
+// Codex playtest 21: a foe the pack can't name is drawn as the creature its emoji shows.
+assert.equal(creatureNameForEmoji("🐀"), "Giant Rat");
+assert.equal(creatureNameForEmoji("🧹"), "Security Robot");
+assert.equal(creatureNameForEmoji("🕷️"), "Giant Spider");
+assert.equal(creatureNameForEmoji("🔪"), null);
+assert.equal(creatureNameForEmoji(""), null);
+{
+  const pack = JSON.parse(
+    await (
+      await import("node:fs/promises")
+    ).readFile(
+      new URL("../../packages/server/src/assets/creature-art/srd-monsters/pack.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  for (const emoji of [
+    "🐀",
+    "🐺",
+    "🕷",
+    "🦇",
+    "👻",
+    "🧟",
+    "💀",
+    "🐗",
+    "🦂",
+    "🦀",
+    "🐙",
+    "🐸",
+    "🦅",
+    "🐍",
+    "😈",
+    "🐝",
+    "🪳",
+    "🐻",
+    "🤖",
+  ]) {
+    assert.ok(findCreatureArt(pack, { name: creatureNameForEmoji(emoji)! }), `the pack draws ${emoji}`);
+  }
+}
 for (const name of ["Benny", "Calloway Lookout", "Calloway Smuggler", "Frankie", "Mick", "Mountain Bandit"]) {
   const result = foeSpriteArt("the_1920s", { name }, "939491058", name);
   assert.ok(result, name);
