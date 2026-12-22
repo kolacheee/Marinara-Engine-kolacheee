@@ -16,6 +16,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { build, tex, preloadGLB, flame } from '../hd2d/models.js';
 import { owTex, owBase, lump, SET_PROPS, SET_BOARD_PROPS } from '../dungeon3d/props.js';
 import { dungeonLook } from '../dungeon3d/scene.js';
+import { houseLamp, houseWallItem } from '../dungeon3d/props-house.js';
+import { wallFixture } from '../dungeon3d/dressing.js';
 import { interiorKitFor, makeKit } from '../hd2d/kits.js';
 import { pavingTex } from './paving.js';
 import { STREET } from './street.js';
@@ -80,6 +82,9 @@ const SET_COVER = {
   dungeon_crypt: { light: [1, 6, 3], heavy: ['sarc', 'sarc', 1], solid: 'pillar' },
   dungeon_sewer: { light: [0, 3, 6, 0], heavy: [1, 2, 6], solid: 'pillar' },   // grates, valves, outflows and spoil; a crate or barrel only rarely
   dungeon_temple: { light: [3, 4, 7], heavy: [0, 1], solid: 'pillar' },
+  building_manor: { light: [0, 4, 0], heavy: [2, 1, 3], solid: 'pillar' },
+  building_keep: { light: [0, 4, 3], heavy: [2, 7, 1], solid: 'pillar' },
+  building_temple: { light: [0, 0, 4], heavy: [2, 1, 7], solid: 'pillar' },
   station_corridor: { light: [3, 4, 1], heavy: [7, 0, 1], solid: 'pillar' },
   station_lab: { light: [1, 3, 7], heavy: [4, 1, 3], solid: 'pillar' },   // no hologram: a see-through thing on a square read as nothing there
   station_engine: { light: [3, 4, 6], heavy: [1, 7, 2], solid: 'pillar' },
@@ -200,7 +205,7 @@ export async function mountBoard3d(host, opts = {}) {
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
-    const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet) : null;
+    const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId) : null;
     const town = !D && (b.place?.town || b.environment === 'city');
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
     const TG = townKit && TOWN_GROUND[townKit];
@@ -417,7 +422,7 @@ export async function mountBoard3d(host, opts = {}) {
       stand(W.done(), c); };
     // what nothing passes indoors is a pillar of the place: round, standing on a base, narrower than its square, so it is
     // no wall (a block with a dark top) and no furniture
-    const pillar = (c) => { const o = new THREE.Group(), h = .86, style = RM ? kitName : D?.station ? 'space' : 'stone', m = (color, e) => new THREE.MeshStandardMaterial(e ? { color: 0x000000, emissive: color, emissiveIntensity: e } : { color, roughness: .8 });
+    const pillar = (c) => { const o = new THREE.Group(), h = .86, style = RM ? kitName : D?.house?.kit ? D.house.kit : D?.station ? 'space' : 'stone', m = (color, e) => new THREE.MeshStandardMaterial(e ? { color: 0x000000, emissive: color, emissiveIntensity: e } : { color, roughness: .8 });
       const body = { modern: 0x8e8a82, cyber: 0x4c5266, space: 0x86909c, scrap: 0x8a5a38, eastern: 0x8a2e22, stone: new THREE.Color(D?.wallTint ?? 0xffffff).lerp(new THREE.Color(0x8a8478), .6).getHex() }[style];
       if (style === 'stone') { // clustered shafts on a moulded foot, broken off under a carved head
         const W = forge(o), st = dressed(D || { wallTint: 0xc8c8cc }, .8), dk = dressed(D || { wallTint: 0xc8c8cc }, .48);
@@ -425,8 +430,8 @@ export async function mountBoard3d(host, opts = {}) {
         for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; W.cyl(st, .068, .068, h - .36, Math.cos(a) * .21, .22, Math.sin(a) * .21, 8); }
         W.turn(st, [[.27, h - .16], [.31, h - .13], [.29, h - .09], [.36, h - .03]], 0, 0, 0, 20).box(dk, .74, .08, .74, 0, h - .04, 0, 0, .025).done(); stand(o, c); return true; }
       kCyl(.27, .27, h, m(body), 0, h / 2, 0, o, 18); kCyl(.37, .4, .1, m(style === 'eastern' ? 0x8a8478 : 0x3a3c42), 0, .05, 0, o, 18); kCyl(.34, .3, .08, m(style === 'eastern' ? 0x5a3424 : body), 0, h, 0, o, 18);
-      if (style === 'modern' && RM.bare) { kCyl(.277, .277, .12, m(0xd8a820), 0, .3, 0, o, 18); kCyl(.277, .277, .06, m(0x24242a), 0, .3, 0, o, 18).scale.set(1.01, 1, 1.01); }   // a car park's painted band
-      else if (style === 'cyber') kCyl(.277, .277, .04, m(RM.lamp, 1.4), 0, .55, 0, o, 18);
+      if (style === 'modern' && RM?.bare) { kCyl(.277, .277, .12, m(0xd8a820), 0, .3, 0, o, 18); kCyl(.277, .277, .06, m(0x24242a), 0, .3, 0, o, 18).scale.set(1.01, 1, 1.01); }   // a car park's painted band
+      else if (style === 'cyber') kCyl(.277, .277, .04, m(RM?.lamp ?? 0xff40c0, 1.4), 0, .55, 0, o, 18);
       else if (style === 'space') kCyl(.277, .277, .05, m(0x60c0ff, .8), 0, .55, 0, o, 18);
       else if (style === 'scrap') for (const y of [.22, .62]) kCyl(.285, .285, .05, m(0x4a3a30), 0, y, 0, o, 18);
       else if (style === 'eastern') kCyl(.277, .277, .05, m(0xb08a40), 0, .72, 0, o, 18);
@@ -796,6 +801,12 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       const bannerM = new THREE.MeshStandardMaterial({ map: tex('m/cloth_red'), side: THREE.DoubleSide, roughness: .9 }), winM = new THREE.MeshStandardMaterial({ map: tex('m/window_glow'), emissive: 0xffd8a0, emissiveMap: tex('m/window_glow'), emissiveIntensity: .7 });
       const portM = new THREE.MeshStandardMaterial({ map: owTex('space/win_a'), emissiveMap: owTex('space/win_a_e'), emissive: 0xc8ecff, emissiveIntensity: 1 }), ironM = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: .6, metalness: .4 });
       for (let x = 1; x < W - 1; x += 3) { const o = new THREE.Group(), at = { x, y: -0.5, height: BASE / BOARD3D_LIFT, terrain: 'plains' };
+        if (D?.house) {   // a planned building: its own lamps, and what hangs on its walls between them
+          const h = D.house, fx = D.fixture, q = new THREE.Group(); q.scale.setScalar(.78); q.position.z = .02; o.add(q);
+          if (!fx) { const br = new THREE.Mesh(new THREE.BoxGeometry(.06, .18, .12), ironM); br.position.set(0, 1.35, .06); o.add(br); flame(o, 0, 1.5, .12, .7); }
+          else if (fx === 'bulb' || fx === 'lantern') wallFixture(q, fx, D.lamp); else houseLamp(q, fx, D.lamp);
+          if (x + 1.5 < W - .5) { const it = new THREE.Group(); it.scale.setScalar(.78); it.position.set(1.5, .12, .02); o.add(it); let k = 0; houseWallItem(it, h, hash(x, 3, 5), () => hash(x, ++k, 8)); }
+          lampOf(stand(o, at), [0, 1.4, .4, 1.4, 3.6, fx ? D.lamp : 0xff9a48]); continue; }
         if (kind === 'station') { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .45), portM); w.position.set(0, 1.45, .03); o.add(w); stand(o, at); continue; }
         // each place its own wall light: a brass candle sconce in a house, an iron torch in a castle or a dungeon,
         // candles on a ledge in a crypt, a caged lamp over a sewer's gutter, a bronze brazier bowl in a temple

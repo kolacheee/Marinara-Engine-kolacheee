@@ -187,7 +187,7 @@ export function makeDressing(h, kit) {
       used.set(ru, n); } }
 
   // ---------------------------------------------------------------- a rug (or rushes, or mats) in the middle of a room
-  function floors(rooms, pl, zOf, clear, seed, g, tall) { for (const [i, q] of rooms.entries()) { const w = q.x1 - q.x0 + 1, d = q.y1 - q.y0 + 1, k = kindOf(q.t); if (q.open || q.floor === 'tiles' || q.t === 'ward' || q.t === 'cell' || w < 3 || d < 3 || pl.tier === 'church' || pl.tier === 'works' || pl.kind === 'church') continue;
+  function floors(rooms, pl, zOf, clear, seed, g, tall) { if (['dojo', 'cinema', 'station', 'club', 'gaming', 'shopfloor'].includes(pl.venue)) return;   /* mats, seats and dance floors of their own */ for (const [i, q] of rooms.entries()) { const w = q.x1 - q.x0 + 1, d = q.y1 - q.y0 + 1, k = kindOf(q.t); if (q.open || q.floor === 'tiles' || q.t === 'ward' || q.t === 'cell' || w < 3 || d < 3 || pl.tier === 'church' || pl.tier === 'works' || pl.kind === 'church') continue;
       const poor = !kit && pl.tier === 'poor'; if (!(k === 'live' || k === 'bed' || (poor && k !== 'work')) || (!kit && pl.tier === 'artisan' && k === 'live' && hash(seed, i) % 3 === 0)) continue;
       const W = Math.min(w - 1.2, k === 'bed' ? 2.6 : 3.6), D = Math.min(d - 1.2, W > 3 ? 2.2 : 1.8); let best = null, bs = -1e9; const nw = Math.ceil(W), nd = Math.ceil(D);
       for (let x = q.x0; x + nw - 1 <= q.x1; x++) for (let y = q.y0; y + nd - 1 <= q.y1; y++) { let s = 0; for (let a = 0; a < nw; a++) for (let b = 0; b < nd; b++) { const c = clear(x + a, y + b); s += c === 0 ? 1 : c === 1 ? -.6 : -30; } s -= .25 * Math.hypot(x + nw / 2 - (q.x0 + q.x1 + 1) / 2, y + nd / 2 - (q.y0 + q.y1 + 1) / 2); if (s > bs) { bs = s; best = [x + nw / 2, y + nd / 2]; } }

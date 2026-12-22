@@ -10,6 +10,7 @@ import { PROP, ROOM } from './interior.js';
 import { makeKit } from './kits.js';
 import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
+import { venueProps } from './venue-props.js';
 import { mergeLevel } from './merge-static.js';
 import { partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 
@@ -22,6 +23,7 @@ const LOW = .42;         // cutaway height of walls between the camera and the p
 const SZ = { ashlar: 64, beam: 32, board: 32, brick_a: 64, cloth_linen: 32, cloth_red: 32, cloth_teal: 32, cobble: 128, crate: 24, dirt: 128, floor_hall: 128, floor_slate: 128,
   floor_tiles: 128, floor_wood: 128, floor_worn: 128, grass: 128, pave: 128, path: 128, plaster_white: 128, plaster_cream: 128, sack: 32, stone_big: 32, stone_block: 32,
   stone_smooth: 16, clay: 16, iron: 16, wainscot: 64, wallcap: 64, wood: 32, wood_v: 32, stair_tread: 32, setts: 128, stained: 12 };
+let KITN = null;   // the setting kit's name while its interior is built
 let TO = null;   // a setting kit's own textures by name while its interior is built (stairs, street, trade timber)
 const T = (name, o) => { if (TO && TO[name]) return TO[name](o); if (!TO && o && o.color && o.color !== 0xffffff) { const hex = oakOf(name, o.color); if (hex !== null) return tone(name, hex, o.rough); } const m = M(name, o); m.map.__name = name; return m; };
 // small pixel textures drawn here (one 32-texel tile per cell, like the town's): encaustic floor tiles, grain spread on a floor
@@ -537,7 +539,7 @@ const BUILD = {
 
 // the household pieces are made in furnish.js
 const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO });
-Object.assign(BUILD, FURN.build);
+Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN }));
 const splash = () => ctex('splash', (x) => { px(x, '#eef0ec', 0, 0, 32, 32); for (let k = 7; k < 32; k += 8) { px(x, '#c4c8c4', 0, k, 32, 1); px(x, '#c4c8c4', k, 0, 1, 32); } });   // white wall tiles
 
 // winder and spiral treads: the slice of the stair's square (or circle) between two angles, as an extruded wedge
@@ -557,12 +559,24 @@ function wedge(a0, a1, round, h) {
 export function buildInterior(pl, opt = {}) {
   const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ }) : null;
   if (!K) return buildInterior0(pl, opt);
-  const keepM = {}, keepB = {};
-  for (const [k, fn] of Object.entries(K.mat)) { keepM[k] = mat[k]; mat[k] = fn; }
-  for (const [k, fn] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = fn; }
-  TO = K.tex || null;
-  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }); }
-  finally { TO = null; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
+  return inKit(K, () => buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }));
+}
+/** Run `fn` with a kit's materials and furniture standing in for the medieval ones. */
+function inKit(K, fn) {
+  const keepM = {}, keepB = {}, keepT = TO, keepN = KITN;
+  for (const [k, f] of Object.entries(K.mat)) { keepM[k] = mat[k]; mat[k] = f; }
+  for (const [k, f] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = f; }
+  TO = K.tex || null; KITN = K.name || null;
+  try { return fn(); }
+  finally { TO = keepT; KITN = keepN; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
+}
+const pieceKits = {};
+/** One piece of a setting's household furniture (kit null: the medieval house's), w x d cells, front facing +z, for a
+ *  room another scene draws (dungeon3d's manors, keeps and temples; a company's stations). `rnd` picks its colours. */
+export function furniturePiece(kit, type, w, d, o = {}, rnd = null) {
+  const K = kit ? (pieceKits[kit] ??= makeKit(kit, { box, cyl, flame, build, fitTo, SZ })) : null, keep = Math.random;
+  if (rnd) Math.random = rnd;
+  try { const make = () => BUILD[type]?.(w, d, { forms: true, p: {}, ...o }) || null; return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
 }
 function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;

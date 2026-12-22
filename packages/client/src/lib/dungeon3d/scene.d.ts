@@ -13,12 +13,22 @@ export interface Dungeon3dApi {
   dispose(): void;
 }
 
+/** What a planned building's floor holds beside its cells. */
+export interface Dungeon3dSite {
+  /** This floor's number (0 = the top). */
+  level: number;
+  links: ReadonlyArray<{ x: number; y: number; level: number; kind: string }>;
+  /** Traps the party has found. */
+  traps: ReadonlyArray<{ x: number; y: number }>;
+}
+
 export interface Dungeon3dOptions {
   map: DungeonMap;
   /** World setting id; omitted keeps the generic set appearance. */
   setting?: string | null;
   /** Resolved Experience/library dungeon pack. */
   tilePack?: TilePack | null;
+  site?: Dungeon3dSite;
   at: { x: number; y: number };
   /** Omitted/empty preserves the legacy four figures. */
   partySheets?: readonly (string | null)[];

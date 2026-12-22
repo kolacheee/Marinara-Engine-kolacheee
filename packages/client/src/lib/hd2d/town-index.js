@@ -226,3 +226,10 @@ export function homeLots(index, homes, chron = null, taken = []) {
   }
   return out;
 }
+
+/** The doors the story gives a trade to, for the scene's venues (venues.js): door key -> the building's words. */
+export function venueDoors(worldTown, byKey) {
+  const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
+  for (const [key, id] of byKey) { const b = all.get(id); if (b && b.kind !== 'home') out.push([key, wordsOf(b)]); }
+  return out;
+}

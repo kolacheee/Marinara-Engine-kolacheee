@@ -1473,6 +1473,8 @@ export type TownState = WorldTown & {
   hd2d?: { spec: WorldTownHd2dSpec; kept: boolean; chron: WorldTownHd2dChronicle } | null;
   /** Homes (fork): the party's homes in this town, those paid for at a door and not yet told among them. */
   homes?: WorldHome[];
+  /** How many of the company's carts stand in this town (fork). */
+  carts?: number;
 };
 
 /** Every home of the party's, with its settlement's name (fork, homes step 4). */

@@ -20,6 +20,7 @@ import {
   worldTownHd2dSpec,
   type GameWorld,
   type WeatherType,
+  type WorldHome,
   type WorldTownHd2dSpot,
 } from "@marinara-engine/shared";
 import {
@@ -35,11 +36,12 @@ import {
   useTownVisit,
   useDungeonEnter,
   type TownHomeQuote,
+  type TownState,
 } from "../../hooks/use-game";
 import { ApiError } from "../../lib/api-client";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartySpriteSheets } from "./PartySpriteArt";
-import type { Hd2dDoor, Hd2dTownApi, Hd2dWhere } from "../../lib/hd2d/town-scene";
+import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
 import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
 
@@ -80,6 +82,26 @@ const SCENE_CSS = `
 
 /** The scene's season from the world's: the town generator draws summer, autumn and winter. */
 const sceneSeason = (season: string | undefined) => (season === "autumn" || season === "winter" ? season : "summer");
+
+/** The party's property that is a building in the town: a stall and a field stand out of doors, in no house. */
+const housed = (homes: readonly WorldHome[] | undefined) =>
+  (homes ?? []).filter((home) => home.kind !== "stall" && home.kind !== "field");
+
+/** What the party's company has here, for the scene: its buildings by their doors, and what it keeps out of doors. */
+const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap<string, string>): Hd2dCompany => {
+  const homes = town?.homes ?? [];
+  const byWords = new Map(housed(homes).map((home) => [home.words, home]));
+  return {
+    rooms: [...homeWords].flatMap(([key, words]) => {
+      const home = byWords.get(words);
+      return home ? [[key, { kind: home.kind ?? "home", stations: home.stations ?? [] }] as const] : [];
+    }),
+    pieces: [
+      ...Array.from({ length: town?.carts ?? 0 }, () => "cart" as const),
+      ...homes.flatMap((home) => (home.kind === "stall" || home.kind === "field" ? [home.kind] : [])),
+    ],
+  };
+};
 
 export function Hd2dTownView({
   chatId,
@@ -157,7 +179,7 @@ export function Hd2dTownView({
   // Its chronicle, drawn over the plan: empty houses, burned plots, a camp, a burial ground, the market.
   const chron = town?.hd2d?.chron ?? null;
   // The party's homes here (fork, homes step 3): lived in again whatever the past left them, with a sign.
-  const homesKey = JSON.stringify((town?.homes ?? []).map((home) => [home.words, home.key ?? "", home.status ?? ""]));
+  const homesKey = JSON.stringify(housed(town?.homes).map((home) => [home.words, home.key ?? "", home.status ?? ""]));
   const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + homesKey : "";
   const clockMinutes = time ? (time.day * 24 + time.hour) * 60 + time.minute + pendingMinutes : null;
   const hour = clockMinutes === null ? 11 : (clockMinutes / 60) % 24;
@@ -341,7 +363,7 @@ export function Hd2dTownView({
         const wishes = indexLib.townWishes(live.current.town);
         const planSpec = (wishes.length ? { ...spec, wish: wishes } : spec) as unknown as Record<string, unknown>;
         // Each home's house: the one bought at its door, else (a home from the start) one of its kind.
-        const homes = live.current.town?.homes ?? [];
+        const homes = housed(live.current.town?.homes);
         const plots = new Map<number, string>();
         for (const home of homes) if (home.key?.startsWith("p")) plots.set(Number(home.key.slice(1)), home.words);
         let earlyIndex: Hd2dTownIndex | null = null;
@@ -368,6 +390,7 @@ export function Hd2dTownView({
           partySheets: live.current.partySheets,
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
+          company: companyScene(live.current.town, homeWordsRef.current),
           busyText: t("game.town3d.building"),
           debug: true,
           onWhere: (next) => setWhere(next),
@@ -409,13 +432,15 @@ export function Hd2dTownView({
           onTalk: (who) => {
             if (!live.current.canWalk) return;
             const label =
-              (who.kind === "stall"
-                ? "a market stall and its keeper"
-                : who.kind === "guard"
-                  ? "the guards at the gate"
-                  : who.kind === "child"
-                    ? "a child at play"
-                    : "a passer-by") + (who.where ? ` (${who.where})` : "");
+              (who.kind === "company"
+                ? `the party's own ${who.what ?? "stall"}`
+                : who.kind === "stall"
+                  ? "a market stall and its keeper"
+                  : who.kind === "guard"
+                    ? "the guards at the gate"
+                    : who.kind === "child"
+                      ? "a child at play"
+                      : "a passer-by") + (who.where ? ` (${who.where})` : "");
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
             keepSpot();
@@ -442,6 +467,8 @@ export function Hd2dTownView({
                     indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)),
                   );
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
+                // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
+                api?.setVenues(indexLib.venueDoors(live.current.town, byKey));
                 placingRef.current = { index, byKey, spotWords: (key, info) => indexLib.spotWords(index, key, info) };
                 // For the end-to-end check: where the world's buildings stand.
                 (window as unknown as { __hd2dPlacing?: unknown }).__hd2dPlacing = { byKey: [...byKey] };
@@ -493,6 +520,14 @@ export function Hd2dTownView({
   useEffect(() => {
     apiRef.current?.setPartySheets(partySheets);
   }, [partySheets, ready]);
+  // The company's carts, stalls, fields and stations: drawn again when one is bought, moved or lost.
+  const companyKey = JSON.stringify([
+    town?.carts ?? 0,
+    (town?.homes ?? []).map((home) => [home.words, home.kind ?? "", home.stations ?? []]),
+  ]);
+  useEffect(() => {
+    if (ready) apiRef.current?.setCompany(companyScene(live.current.town, homeWordsRef.current));
+  }, [companyKey, ready]);
 
   // The clock holds while the party walks (a walk's minutes go on the clock with the visit), and the
   // party's spot is kept now and then.

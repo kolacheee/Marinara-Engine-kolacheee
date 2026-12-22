@@ -20,6 +20,13 @@ export interface Hd2dWhere {
   quarter: string | null;
   trade: string | null;
 }
+/** What the party's company has in a town. */
+export interface Hd2dCompany {
+  /** Buildings it owns: door key -> what it is and the crafting stations in it. */
+  rooms: Iterable<readonly [string, { kind: string; stations: readonly string[] }]>;
+  /** What it keeps out of doors, one entry each: its carts and stalls on the square, its fields. */
+  pieces: ReadonlyArray<"cart" | "stall" | "field">;
+}
 export interface Hd2dTownOptions {
   spec: Record<string, unknown>;
   hour?: number;
@@ -41,9 +48,17 @@ export interface Hd2dTownOptions {
   focus?: boolean;
   busyText?: string;
   debug?: boolean;
+  /** Doors into venues known before the first frame (setVenues gives them later). */
+  venues?: Iterable<readonly [string, string]> | null;
+  company?: Hd2dCompany | null;
   onEnter?: (door: Hd2dDoor) => void;
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
-  onTalk?: (who: { kind: "stall" | "guard" | "person" | "child"; where: string | null }) => void;
+  onTalk?: (who: {
+    kind: "stall" | "guard" | "person" | "child" | "company";
+    /** For the company's own: which piece. */
+    what?: "cart" | "stall" | "field";
+    where: string | null;
+  }) => void;
   onExit?: () => void;
   onWhere?: (where: Hd2dWhere) => void;
   onReady?: () => void;
@@ -57,6 +72,9 @@ export interface Hd2dTownApi {
   setHq(on: boolean): void;
   pause(on: boolean): void;
   setPartySheets(sheets: readonly (string | null)[] | null): void;
+  /** Doors into venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words. */
+  setVenues(venues: Iterable<readonly [string, string]> | null): void;
+  setCompany(company: Hd2dCompany | null): void;
   focus(): void;
   takeWalked(): number;
   position(): { tcell: number; x: number; y: number } | null;

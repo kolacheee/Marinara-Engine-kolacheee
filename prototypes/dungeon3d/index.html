@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8"><title>3D dungeon preview</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#000}#host{position:absolute;inset:0}</style>
-<script type="importmap">{"imports":{"three":"../overworld3d/three/build/three.module.js","three/addons/":"../overworld3d/three/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"@marinara-engine/shared":"../overworld3d/shared-stub.js","three":"../overworld3d/three/build/three.module.js","three/addons/":"../overworld3d/three/examples/jsm/"}}</script>
 </head><body><div id="host"></div><script type="module">
-// ?set=cave_rock&seed=7&at=x,y&low=1 : the Engine's map for that set, drawn by the client's dungeon scene; click walks straight
+// ?set=cave_rock&seed=7&at=x,y&low=1&setting=modern_day (set=plan_manor2, plan_keep2, plan_temple1, plan_crypt1: planned buildings) : the Engine's map for that set, drawn by the client's dungeon scene; click walks straight
 globalThis.HD2D_ASSETS = '/packages/client/public/hd2d/assets/';
 globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
 const { mountDungeon3d } = await import('/packages/client/src/lib/dungeon3d/scene.js');
@@ -11,7 +11,7 @@ const map = await (await fetch(`maps/${set}-${seed}.json`)).json();
 const roomy = () => { let best = map.entrance, bs = -1; const W = map.width, op = (x, y) => x >= 0 && y >= 0 && x < W && y < map.height && map.ground[y * W + x] === 'floor';
   for (let y = 0; y < map.height; y++) for (let x = 0; x < W; x++) { if (!op(x, y) || map.props[y * W + x] >= 0) continue; let n = 0, p = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { if (op(x + dx, y + dy)) n++; if (map.props[(y + dy) * W + x + dx] >= 0) p++; } if (n + p * 3 > bs) { bs = n + p * 3; best = { x, y }; } } return best; };
 const at = Q.get('at') === 'auto' ? roomy() : Q.get('at') ? (([x, y]) => ({ x: +x, y: +y }))(Q.get('at').split(',')) : map.entrance;
-const api = await mountDungeon3d(document.getElementById('host'), { map, at, low: Q.get('low') === '1', zoom: +(Q.get('zoom') || 1), lift: +(Q.get('lift') || 0),
+const api = await mountDungeon3d(document.getElementById('host'), { map, at, setting: Q.get('setting') || undefined, site: map.links ? { level: map.level, links: map.links, traps: map.traps || [] } : undefined, low: Q.get('low') === '1', zoom: +(Q.get('zoom') || 1), lift: +(Q.get('lift') || 0),
   onPick: (x, y) => api.walk([{ x, y }], 600) });
 window.__dg = api; setTimeout(() => document.body.dataset.ready = '1', 300);
 </script></body></html>

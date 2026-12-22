@@ -7,13 +7,14 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
-import type { Dungeon3dApi } from "../../lib/dungeon3d/scene";
+import type { Dungeon3dApi, Dungeon3dSite } from "../../lib/dungeon3d/scene";
 import { usePartySpriteSheets } from "./PartySpriteArt";
 
 export function Dungeon3dView({
   map,
   setting,
   tilePack,
+  site,
   at,
   onApi,
   onPick,
@@ -22,6 +23,8 @@ export function Dungeon3dView({
   /** The game's setting (world kit id): dresses the sets for it; none keeps the generic look. */
   setting?: string | null;
   tilePack?: TilePack | null;
+  /** A planned building's ways between its floors, and the traps the party has found. */
+  site?: Dungeon3dSite | null;
   /** Where the party stands when the scene is built (moved later through the handle). */
   at: { x: number; y: number };
   onApi?: (api: Dungeon3dApi | null) => void;
@@ -54,6 +57,7 @@ export function Dungeon3dView({
           map,
           setting,
           tilePack,
+          site: site ?? undefined,
           at: live.current.at,
           partySheets: live.current.partySheets,
           low: weak,
@@ -83,7 +87,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map, setting, tilePack]);
+  }, [map, setting, tilePack, site]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>

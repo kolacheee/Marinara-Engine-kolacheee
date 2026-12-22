@@ -12,6 +12,10 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitModels } from './kits.js';
+import { venueOf, planVenue, fitStations } from './venues.js';
+import { venueFront } from './venue-fronts.js';
+import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
+import { mergeStill } from './merge-static.js';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, MODERN_KITS } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
@@ -448,7 +452,7 @@ function buildWorld(spec, day, season, arriveAt) {
     const jet = timber && (!XK || XK.jetty) ? .55 : 0, shutter0 = pick(['shutter_g', 'shutter_b', 'shutter_r', 'door']), shutter = XK && !XK.shutters ? 'door' : shutter0, flowers = L.dist !== 'poor' && r() < .45 && fate !== 'empty' && (!XK || XK.flowers), flowerK = pick(['fl_r', 'fl_y', 'fl_w', 'fl_p']);
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
     const isShop = !isInn && !byGate && L.dist !== 'cottage' && L.dist !== 'miner' && L.dist !== 'ware' && (L.street === 'main' || L.street === 'square' || L.street === 'quay' || (L.street === 'street' && r() < .35)) && W >= 2 && !aleLots.has(L.id) && fate !== 'empty' && !owned;
-    const HS = { id: L.id, plot: L.plot, ward: L.ward, empty: fate === 'empty', owned, x: L.x, y: L.y, w: L.w, d: L.d, f: L.f, street: L.street, dist: L.dist, W, D, st, timber, shop: isShop, inn: isInn, ale: aleLots.has(L.id), plat: lotPlat[L.id] }; HOUSES.push(HS);
+    const HS = { id: L.id, plot: L.plot, ward: L.ward, empty: fate === 'empty', owned, x: L.x, y: L.y, w: L.w, d: L.d, f: L.f, street: L.street, dist: L.dist, W, D, st, timber, shop: isShop, inn: isInn, ale: aleLots.has(L.id), plat: lotPlat[L.id], jut: st > 1 ? jet : 0 }; HOUSES.push(HS);
     if (isShop) { const [fx2, fz2] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f]; for (let i = 0; i < L.w; i++) for (let j = 0; j < L.d; j++) { const x = L.x + i, y = L.y + j; if (at(x + fx2, y + fz2) !== 'lot') awn.add(I(x + fx2, y + fz2)); } }
     const hs = []; let y = 0; // storey bands
     for (let i = 0; i < st; i++) { const h = (i === 0 ? GH : UH) * (i === 0 ? 1 : hj); hs.push([y, y + h, i ? jet * Math.min(i, 2) : 0]); y += h; }
@@ -1646,7 +1650,7 @@ vEmissiveMapUv.x = (mix(vEmissiveMapUv.x, 1. - vEmissiveMapUv.x, aFlip) + aLook)
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, path, canWalk, cellFree, lead, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots };
+  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, path, canWalk, cellFree, lead, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -1680,12 +1684,57 @@ const ro = new ResizeObserver(() => { if (world) resize(); }); ro.observe(host);
 function dressParty(W) { const slots = partySlots(partySheets), on = W.lead.m.visible;
   W.figures.forEach((C, i) => { const here = i < slots.length; if (here && !W.party.includes(C)) { C.pos.copy(W.lead.pos); C.last.copy(C.pos); } C.m.visible = C.sh.visible = here && on; if (here) setFigureSheet(C, slots[i]); });
   W.party.splice(0, W.party.length, ...W.figures.slice(0, slots.length)); }
+// The venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words, read once as venues.
+// Each gets its front on the street here, and its own rooms when entered (enterHouse).
+let venues = new Map();
+const readVenues = (m) => { venues = new Map(); for (const [key, words] of m || []) { const v = venueOf(words, opts.kit || null); if (v) venues.set(key, v); } };
+readVenues(opts.venues);
+const doorKey = (h) => h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other';
+const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? null;
+// What the party's company has here: rooms (door key -> { kind, stations }) for the buildings it owns, and the pieces it
+// keeps out of doors (its carts and stalls on the square, its fields on open ground).
+let company = { rooms: new Map(), pieces: [] }, fieldMap = null;   // fieldMap: the map of a large town its fields are on
+const readCompany = (c) => { fieldMap = null; company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k]).slice(0, 12) }; };
+readCompany(opts.company);
+const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
+const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; return c && ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
+function dressVenues(W) {
+  if (W.fronts) { W.fronts.traverse((o) => o.geometry?.dispose?.()); W.fronts.removeFromParent(); W.fronts = null; }
+  if (!venues.size && !company.rooms.size) return;
+  const all = new THREE.Group(), done = new Set();
+  for (const h of [...(W.P.HOUSES || []), ...(W.P.BENTRY || [])]) { if (!h?.door) continue; const v = roomsAt(h) ?? venueAt(h), key = doorKey(h); if (!v || done.has(key)) continue; done.add(key);
+    // the door's own frame: out over the street, the wall's face behind the spot the party stands on
+    const [ix, iz] = inward(h), off = h.gen2 ? .35 : .45, cx = h.gen2 ? 0 : THREE.MathUtils.clamp((h.x + h.w / 2 - h.door[0]) * -iz + (h.y + h.d / 2 - h.door[1]) * ix, -.6, .6);
+    const q = venueFront(v, { kit: opts.kit || null, townKit: opts.townKit || null, day: S.day, w: h.gen2 ? 3 : h.W, cx, side: cx > 0 ? 1 : -1, jut: h.jut || 0 });
+    q.position.set(h.door[0] + ix * off, W.hAt(h.door[0], h.door[1]), h.door[1] + iz * off); q.rotation.y = Math.atan2(-ix, -iz); all.add(q); }
+  if (!all.children.length) return; W.fronts = new THREE.Group(); mergeStill(all, W.fronts); W.root.add(W.fronts); }
+function dressCompany(W) {
+  if (W.goods) { W.goods.traverse((o) => o.geometry?.dispose?.()); W.goods.removeFromParent(); W.goods = null; for (const b of W.goodsBox) { const i = W.solids.indexOf(b); if (i >= 0) W.solids.splice(i, 1); } for (const c of W.goodsCell) W.blockedCell.delete(c); }
+  W.goodsAt = []; W.goodsBox = []; W.goodsCell = []; if (!company.pieces.length) return;
+  // in a town of several maps the carts and stalls stand on the market's own; fields too, else on the first map found with open ground
+  const T = MULTI() ? townNow() : null, core = !T || cellAtG(W.gx, W.gy) === T.core, key = wkey(W.gx, W.gy);
+  const g = W.P.g, at = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH ? null : g[W.I(x, y)]), stalls = W.stalls || [], doors = [...(W.P.HOUSES || []), ...(W.P.BENTRY || []), W.P.CHURCH, W.P.GUILD].filter((h) => h?.door).map((h) => h.door), trees = new Set((W.treeCells || []).map(([x, y]) => W.I(x, y)));
+  const mid = stalls.length ? [stalls.reduce((n, q) => n + q[0], 0) / stalls.length, stalls.reduce((n, q) => n + q[1], 0) / stalls.length] : [MW / 2, MH / 2], lead = W === world && W.lead ? W.lead.pos : null;
+  // the free ground of a kind nearest the market: level, clear of doors, stalls, trees and whatever else stands there
+  const spot = (kinds, w, d, gap, room = 1) => { let best = null, bs = 1e9; for (let y = 1; y + d < MH; y++) for (let x = 1; x + w < MW; x++) { const cx = x + w / 2, cy = y + d / 2, far = Math.hypot(cx - mid[0], cy - mid[1]) + (w > 3 && [1, 2, 3].some((k) => at(Math.floor(cx), y + d - 1 + k) === 'lot') ? 24 : 0); if (far >= bs) continue; let ok = true, lo = 1e9, hi = -1e9;
+      for (let j = 0; j < d && ok; j++) for (let i = 0; i < w && ok; i++) { const q = W.I(x + i, y + j), e = W.hAt(x + i + .5, y + j + .5); lo = Math.min(lo, e); hi = Math.max(hi, e); ok = kinds.includes(at(x + i, y + j)) && !W.blockedCell.has(q) && !trees.has(q) && hi - lo < .3; }
+      if (!ok || W.solids.some((b) => x - gap < b[2] && x + w + gap > b[0] && y - gap < b[3] && y + d + gap > b[1])) continue;
+      if (doors.some((q) => q[0] > x - 1.3 && q[0] < x + w + 1.3 && q[1] > y - 1.3 && q[1] < y + d + 1.6) || stalls.some((q) => Math.abs(q[0] - cx) < w / 2 + 1.3 * room && Math.abs(q[1] - cy) < d / 2 + 1.1 * room) || W.goodsAt.some((q) => Math.abs(q.x - cx) < (w + q.w) / 2 + .6 * room && Math.abs(q.z - cy) < (d + q.d) / 2 + .8 * room) || (lead && lead.x > x - .4 && lead.x < x + w + .4 && lead.y > y - .4 && lead.y < y + d + .4)) continue;
+      best = [cx, cy, lo]; bs = far; } return best; };
+  const all = new THREE.Group();
+  for (const kind of company.pieces) { if (kind === 'field' ? fieldMap !== null && fieldMap !== key : !core) continue;
+    const [w, d] = COMPANY_PIECES[kind], at2 = kind === 'field' ? spot(['field', 'out'], w, d, .1) ?? spot(['yard'], w, d, .1) : spot(['square'], w, d, .25) ?? spot(['square', 'main'], w, d, 0, .45) ?? spot(['square', 'main', 'street', 'yard', 'out', 'field'], w, d, 0, .45); if (!at2) continue; if (kind === 'field') fieldMap = key;
+    const [x, z, y] = at2, q = companyPiece(kind, { kit: opts.kit || null, townKit: opts.townKit || null, day: S.day }); q.position.set(x, y, z); all.add(q); W.goodsAt.push({ kind, x, z, w, d });
+    // a cart or stall is solid, and folk walk round it; a field may be walked into
+    if (kind !== 'field') { const b = [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
+  W.goods = new THREE.Group(); mergeStill(all, W.goods); const glass = []; all.traverse((o) => { if (o.isMesh) glass.push(o); }); for (const o of glass) W.goods.attach(o);   // the dome's glass is not joined
+  W.root.add(W.goods); }
 function dispose(W) { W.figures?.forEach(dropFigure); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
 const wkey = (x, y) => x + ',' + y;
-function adopt(W, gx, gy) { dressParty(W); W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); return W; }
+function adopt(W, gx, gy) { dressParty(W); W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); dressVenues(W); dressCompany(W); return W; }
 function activeVisual(W, on) { W.root.traverse((o) => { if (o.isLight) o.visible = on; }); for (const C of W.party) { C.m.visible = C.sh.visible = on; } }
 function placeRoots() { for (const W of worlds.values()) W.root.position.set((W.gx - AC.x) * MW, (W.lo - world.lo) * HK, (W.gy - AC.y) * MH); }
 function rebuildWalk() {
@@ -1729,7 +1778,7 @@ function load(arriveAt) {
     if (disposed) return;
     const started = performance.now();
     if (G2() && S.cpop) { const t0 = performance.now(); const E = await prepareCity(g2spec()); window.__cityPrep = { ms: performance.now() - t0, from: E.from }; }   // a city: its skeleton made in a worker (or from the saved cities) first
-    ringGen++; for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world);
+    ringGen++; for (const W of worlds.values()) dispose(W); worlds.clear(); fieldMap = null; if (world && world.root && world.root.parent) dispose(world);
     const spec = G2() ? specFor(curCell()) : { seed: +S.seed, basis: S.basis, rank: S.gen === 2 ? Math.min(2, +S.rank) : +S.rank, planted: !!S.planted, ground: S.ground || 'hill', gen: S.gen === 2 ? 2 : 1 };
     { const t0 = performance.now(); const P0 = townNow(), c0 = curCell(); AC = P0 ? { x: c0 % P0.W, y: (c0 / P0.W) | 0 } : { x: 0, y: 0 };
       world = adopt(buildWorld(spec, S.day, S.season, arriveAt), AC.x, AC.y); window.__bt = performance.now() - t0; }
@@ -1770,7 +1819,7 @@ const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
 let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
-const doorInfo = (h) => ({ key: h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other', label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
+const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
@@ -1912,6 +1961,7 @@ function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD
 function talkNear() { const W = world; if (!W || !W.lead) return null; const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
   for (const C of W.folk || []) { const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
   for (const [sx, sz] of W.stalls || []) { const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here() }; } }
+  for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field
   const c = W.crowd?.nearest?.(L.x, L.y, Math.min(bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', where: here() };
   return best; }
 function doorNear(maxD = .7) { const L = world.lead; let best = null, bd = maxD; for (const h of [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])]) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
@@ -1928,8 +1978,9 @@ function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNam
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
-  const pl = h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
-  if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
+  const v = roomsAt(h) ?? venueAt(h), pl = v ? planVenue(v, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
+  { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
+  if (pl && opts.kit && !v) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: S.hq, stair: o.stair || window.STAIR || null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day });
   if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); opts.onEnter?.(doorInfo(h));
@@ -1962,6 +2013,10 @@ const api = {
   pause(v) { paused = !!v; keys.clear(); },
   /** The party's walk sheets, one per member (null: the plain figure). A room takes them at the next door. */
   setPartySheets(sheets) { partySheets = sheets ?? null; if (world?.figures) for (const W of new Set([world, ...worlds.values()])) dressParty(W); },
+  /** Which doors lead into venues the story names: door key -> the building's words. */
+  setVenues(m) { readVenues(m); for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressVenues(W); },
+  /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
+  setCompany(c) { readCompany(c); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
   focus() { renderer.domElement.focus({ preventScroll: true }); },
   takeWalked() { const w = walkedAcc; walkedAcc = 0; return w; },
   position() { if (!world) return null; const L = world.lead; return { tcell: S.tcell, x: L.pos.x, y: L.pos.y }; },

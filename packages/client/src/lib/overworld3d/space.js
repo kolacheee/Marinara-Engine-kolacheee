@@ -90,6 +90,19 @@ function shipyard(K, F) {
   for (let i = 0; i < 5; i++) glow(K, F, 'ffd070', .04, .03, .04, -.8 + i * .4, .22, .3);
   box(K, F, 'space/hull_o', .16, .12, .16, -.6, .28, 0); box(K, F, 'space/hull_b', .04, .04, .5, -.6, .34, .1); cyl(K, F, 'space/win_a!e', .12, .12, .26, 1.0, .28, 0, 8);
 }
+function jumpGate(K, F) {   // a lit ring held in four jaws, its field drawn taut across it, tugs' lamps leading in
+  const V = sub(F, 0, 0, 0, Math.PI / 2 - .2, 0, .25); torus(K, V, 'space/hull_b', .95, .11, Math.PI * 2, 6); torus(K, V, 'space/hull_a', .82, .045, Math.PI * 2, 6);
+  for (const [R, r, c] of [[.76, .018, '#b8f4ff!c'], [.5, .012, '#60c8ff!c'], [.26, .01, '#a080ff!c']]) torus(K, V, c, R, r, Math.PI * 2, 4);
+  for (let i = 0; i < 6; i++) { const a = i * 1.047; cyl(K, sub(V, 0, 0, 0, 0, 0, a), '#60c8ff!c', .006, .006, 1.5, 0, -.75, 0, 4); }
+  for (let i = 0; i < 4; i++) { const J = sub(V, 0, 0, 0, 0, -i * Math.PI / 2 - .785, 0); box(K, J, 'space/hull_a', .34, .26, .3, 1.05, -.13, 0); box(K, J, 'space/hull_o', .2, .3, .12, 1.0, -.15, 0); box(K, J, 'space/hull_b', .14, .1, .5, 1.24, -.05, 0); glow(K, J, '60d8ff', .06, .32, .04, .9, -.16, 0); box(K, J, 'space/solar', .5, .015, .24, 1.55, 0, 0); }
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) glow(K, V, i % 2 ? 'ffd070' : '60ff90', .035, .035, .035, s * .5, .3 + i * .16, 0);
+}
+function capitol(K, F) {   // a seat of government in orbit: a domed city on a disc, spires, a ring of courts, banners of light
+  cyl(K, F, 'space/hull_w', .82, .82, .07, 0, -.04, 0, 16); cyl(K, F, 'space/hull_b', .8, .34, .3, 0, -.34, 0, 12); cyl(K, F, 'space/win_w!e', .3, .3, .16, 0, -.48, 0, 10); cyl(K, F, 'space/hull_b', .26, .04, .5, 0, -.96, 0, 8); glow(K, F, '60d8ff', .06, .06, .06, 0, -1.02, 0);
+  torus(K, F, 'space/hull_o', .82, .03, Math.PI * 2, 5); torus(K, sub(F, 0, -.14, 0), 'space/win_w!e', 1.12, .06, Math.PI * 2, 6); for (let i = 0; i < 8; i++) { const S = sub(F, 0, -.14, 0, 0, i * .785, 0); box(K, S, 'space/hull_b', .36, .03, .05, .96, -.015, 0); if (i % 2) { box(K, S, 'space/hull_w', .14, .16, .14, 1.12, -.02, 0); glow(K, S, 'ffd070', .03, .05, .03, 1.12, .15, 0); } }
+  const T = [[0, 0, .15, .85], [.26, .1, .09, .5], [-.22, .18, .1, .56], [.12, -.27, .08, .44], [-.25, -.17, .08, .4], [.02, .34, .07, .3], [.42, -.16, .07, .26], [-.46, .02, .07, .28]]; for (const [x, z, w, h] of T) { cyl(K, F, 'space/win_w!e', w, w * .8, h, x, .03, z, 8); cyl(K, F, 'space/hull_w', w * 1.15, w * 1.15, .03, x, .03 + h * .55, z, 8); spire(K, F, 'space/hull_o', w * .85, w * 2.2, x, .03 + h, z, 8); }
+  for (let i = 0; i < 10; i++) { const a = i * .628; box(K, F, 'space/hull_w', .12, .1, .12, Math.cos(a) * .62, .03, Math.sin(a) * .62, -a); if (i % 2) glow(K, F, 'ffd070', .02, .22, .02, Math.cos(a) * .74, .03, Math.sin(a) * .74); }
+}
 function megastructure(K, F, R) {
   const V = sub(F, 0, 0, 0, Math.PI / 2 - .25, 0, .2);   // the ring stands up, facing the viewer
   let a = R() * 6.28; for (const len of [1.9, 1.1, .7, 1.2]) { torus(K, V, 'space/ruin!e', 1.25, .11, len, 4, a); a += len + .25 + R() * .25; }
@@ -127,7 +140,7 @@ function bigRock(K, F, key, size, seed) { const g = rockGeo(seed, 2, size); g.sc
 const TYPES = { terran_a: { atm: 0x6ab0ff, clouds: 1 }, terran_b: { atm: 0x70d0c0, clouds: 1 }, ocean: { atm: 0x60c0ff, clouds: 1 }, desert: { atm: 0xf0b070 }, ice: { atm: 0xc0e8ff }, lava: { atm: 0xff6030, e: 1 },
   barren: {}, rust: { atm: 0xe09070 }, gas_a: { atm: 0xf0d0a0, gas: 1, ring: 'ring_a' }, gas_b: { atm: 0x70c8f0, gas: 1, ring: 'ring_b' }, gas_c: { atm: 0xe080d0, gas: 1, ring: 'ring_c' }, toxic: { atm: 0xd0e060 } };
 const BY_TAG = { agriculture: ['terran_a', 'terran_b', 'ocean'], mining: ['barren', 'rust', 'lava'], research_station: ['ice', 'gas_b', 'toxic', 'gas_c'], trade_hub: ['desert', 'ocean', 'gas_a'], spaceport: ['terran_a', 'desert'],
-  frontier: ['rust', 'ice', 'desert'], ancient_ruins: ['barren', 'toxic', 'desert'] };
+  frontier: ['rust', 'ice', 'desert'], ancient_ruins: ['barren', 'toxic', 'desert'], capital: ['terran_a', 'terran_b', 'ocean'] };
 // atmosphere: a hard-edged pixel limb, not a soft halo. Per fragment, the view ray's closest approach to the planet
 // centre (in planet radii) picks a band: a thin lit haze inside the limb, a bright rim, a fainter outer shell; band edges
 // are broken by a 2x2-pixel ordered dither, and the night side drops a band. Bands only, no smooth falloff.
@@ -321,6 +334,9 @@ export async function build(W, opt) {
         if (t === 'trade_hub') sats.push([station(tradeHub, R), .07], [ship(1), -.16], [ship(3), .13]);
         if (t === 'research_station') sats.push([station(research), .07]);
         if (t === 'spaceport') sats.push([station(port), .06], [ship(0), .22], [ship(0), -.19], [ship(1), .15]);
+        if (t === 'shipyard' && rank !== 4) sats.push([long(station(shipyard)), .035]);
+        if (t === 'capital') sats.push([station(capitol), .05]);
+        if (t === 'jump_gate') sats.push([station(jumpGate), .04], [ship(1), .14]);
         if (t === 'frontier') sats.push([station(defence), .08], [station(defence), .08]);
       }
       const nm = hab ? 0 : rank >= 3 ? 1 + (R() < .5) : R() < .3 ? 1 : 0; for (let i = 0; i < nm; i++) sats.push([moon(.16 + R() * .14 + rank * .025, R, anim), .04 + R() * .04]);
