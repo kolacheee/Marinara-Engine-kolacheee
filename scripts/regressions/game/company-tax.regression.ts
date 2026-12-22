@@ -14,6 +14,7 @@ import {
   worldLandTax,
   worldLandTaxRate,
   worldTaxingTown,
+  WORLD_HOME_RENT_SHARE,
   type CompanyBuilding,
   type GameCompany,
 } from "../../../packages/shared/src/index.js";
@@ -21,7 +22,19 @@ import {
 // The rate: from 0.3% to 1% a month, more in a big and thriving place, a little of each settlement's own.
 const small = worldLandTaxRate(5, { id: "hamlet", rank: 0, prosperity: "struggling" });
 const big = worldLandTaxRate(5, { id: "city", rank: 4, prosperity: "thriving" });
-assert.ok(small >= 0.003 && small <= 0.01 && big >= 0.003 && big <= 0.01, `${small} ${big}`);
+assert.ok(small < big, `${small} ${big}`);
+// Owning stays cheaper than renting: the tax is a small part of the rent (it was nearly all of it), so a bought
+// building pays for itself in well under the 100 months of rent its price is.
+for (const rank of [0, 1, 2, 3, 4])
+  for (const prosperity of ["struggling", "modest", "thriving"])
+    for (let i = 0; i < 20; i++) {
+      const rate = worldLandTaxRate(i, { id: `p${i}`, rank, prosperity });
+      assert.ok(
+        rate >= WORLD_HOME_RENT_SHARE * 0.08 && rate <= WORLD_HOME_RENT_SHARE * 0.3,
+        `${rank} ${prosperity} ${rate}`,
+      );
+      assert.ok(1 / (WORLD_HOME_RENT_SHARE - rate) < 145, "months for a bought building to pay for itself");
+    }
 assert.ok(big > small, "a big thriving city taxes more than a struggling hamlet");
 assert.equal(worldLandTaxRate(5, { id: "city", rank: 4 }), worldLandTaxRate(5, { id: "city", rank: 4 }));
 const rates = new Set(Array.from({ length: 12 }, (_, i) => worldLandTaxRate(5, { id: `t${i}`, rank: 2 })));
