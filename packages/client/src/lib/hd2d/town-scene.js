@@ -1572,13 +1572,15 @@ function buildWorld(spec, day, season, arriveAt) {
         if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_look.push(Math.floor(rc() * NL)); P_sc.push(kid ? .82 / 1.15 : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
     const n = window.CROWD_N ? Math.min(window.CROWD_N, P_home.length) : P_home.length, residents = n;
     // where someone wants to be at hour h: a place index, or -2 = free (errands)
+    // the square holds about three to two spots of an evening; past that the rest stay at home, so there is room to walk
+    let seats = 0; const seat = P_third.map((t) => (t === 0 ? seats++ : -1)), onSquare = (i) => (seat[i] >= 0 && seat[i] < squares.length * 1.5 ? squares[seat[i] % squares.length] : P_home[i]);
     const LATE = XK?.neon ? 27 : XK ? 23 : 21;   // when the evening crowd goes home: the stacks' night market runs till three, the newer settings till eleven
     const want = (i, h) => { h = ((h - P_jit[i]) % 24 + 24) % 24; const role = P_role[i], home = P_home[i];
       if (WX.indoors && ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) < WX.indoors) return home;   // the weather keeps them in
       if (role === 3) return h >= 11 ? P_work[i] : home;
       if (h >= 7 && h < 18) return role === 0 ? (P_work[i] >= 0 ? P_work[i] : -2) : -2;
-      if ((h >= 21 && h < LATE) || h < LATE - 24) return i % 5 === 0 ? (P_third[i] === 1 && inns.length ? inns[i % inns.length] : squares.length ? squares[i % squares.length] : home) : home;   // a late few stay out
-      if (h >= 18 && h < 21) { const t = P_third[i]; if (t === 1 && inns.length) return inns[i % inns.length]; if (t === 2) return home; return squares.length ? squares[i % squares.length] : home; }
+      if ((h >= 21 && h < LATE) || h < LATE - 24) return i % 5 === 0 ? (P_third[i] === 1 && inns.length ? inns[i % inns.length] : onSquare(i)) : home;   // a late few stay out
+      if (h >= 18 && h < 21) { const t = P_third[i]; if (t === 1 && inns.length) return inns[i % inns.length]; if (t === 2) return home; return onSquare(i); }
       return home; };
     const ST_IN = 0, ST_WALK = 1, ST_STAND = 2;
     const st = new Uint8Array(n), at0 = new Int32Array(n), dest = new Int32Array(n), until = new Float32Array(n), errand = new Uint8Array(n);
