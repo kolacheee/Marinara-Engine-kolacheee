@@ -1253,8 +1253,17 @@ function GameSetupWizardInner({
   };
 
   const toggleGenre = (g: string) => {
+    // The first pick replaces the Fantasy filled in for the player (Codex playtest 19: picking Cyberpunk made the
+    // game "Fantasy, Cyberpunk"); a genre a picked kit brought stays, and after that picks add up.
+    const first = !genresChosenRef.current;
     genresChosenRef.current = true;
-    setGenres((prev) => (prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]));
+    setGenres((prev) =>
+      prev.includes(g)
+        ? prev.filter((x) => x !== g)
+        : first && prev.length === 1 && prev[0] === "Fantasy"
+          ? [g]
+          : [...prev, g],
+    );
   };
 
   // A picked starter kit brings its genre while the player has not chosen one (no cyberpunk kit told
