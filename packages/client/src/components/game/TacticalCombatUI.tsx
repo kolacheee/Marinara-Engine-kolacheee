@@ -25,6 +25,7 @@ import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePa
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -363,6 +364,8 @@ export function TacticalCombatUI({
   const [inspectTile, setInspectTile] = useState<TacticalCoord | null>(null);
   const [showThreat, setShowThreat] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  // The log opens at its newest lines and follows new ones (playtest 20: it opened at round one).
+  const logBox = useRef<HTMLDivElement | null>(null);
   const [fleeConfirm, setFleeConfirm] = useState(false);
   const [restartConfirm, setRestartConfirm] = useState(false);
   // The accent holds still while this board is up (see App).
@@ -546,6 +549,11 @@ export function TacticalCombatUI({
 
   // Derived: units currently rendered (anim positions during playback)
   const liveState = state;
+  const logLength = liveState?.log.length ?? 0;
+  useLayoutEffect(() => {
+    const box = logBox.current;
+    if (logOpen && box) box.scrollTop = box.scrollHeight;
+  }, [logOpen, logLength]);
 
   // Authoritative environment → terrain palette (restored snapshots keep theme).
   const activeEnvironment = useMemo(
@@ -2227,7 +2235,7 @@ export function TacticalCombatUI({
                 <X size={18} />
               </button>
             </div>
-            <div className="h-[calc(100%-3.25rem)] overflow-y-auto px-4 py-3 text-xs leading-relaxed">
+            <div ref={logBox} className="h-[calc(100%-3.25rem)] overflow-y-auto px-4 py-3 text-xs leading-relaxed">
               {liveState.log.map((ev, i) =>
                 ev.kind === "reasoning" && !debugMode ? null : (
                   <p

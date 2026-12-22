@@ -62,7 +62,7 @@ for (const spec of ENVS) {
         data: {
           name: `Tactical ${environment}`,
           setupConfig: {
-            genre: "Fantasy",
+            genre: process.env.BOARD3D_GENRE ?? "Fantasy",
             setting: "A pass",
             tone: "Adventure",
             difficulty: "normal",
@@ -207,28 +207,43 @@ for (const spec of ENVS) {
       // the room it lands where the layout puts it, to a pixel (a camera left unfitted once drew every board oversized).
       const frame = await page.evaluate(() => {
         const host = document.querySelector('[data-board3d="ready"]') as
-          (HTMLElement & { board3d?: { frame(): { got: Record<string, number>; want: Record<string, number> } | null } }) | null;
+          | (HTMLElement & {
+              board3d?: { frame(): { got: Record<string, number>; want: Record<string, number> } | null };
+            })
+          | null;
         return host?.board3d?.frame() ?? null;
       });
       expect(frame, "the board's handle answers").not.toBeNull();
-      for (const k of ["left", "right", "cy"]) expect(Math.abs(frame!.got[k]! - frame!.want[k]!), `board ${k} off its squares`).toBeLessThan(3);
+      for (const k of ["left", "right", "cy"])
+        expect(Math.abs(frame!.got[k]! - frame!.want[k]!), `board ${k} off its squares`).toBeLessThan(3);
       // The squares' top left corner (turned with the view) must lie where the drawn board has it, so a turn is not mirrored.
       const corner = await page.evaluate(() => {
-        const grid = document.querySelector('[data-board-view="3d"] [style*="grid-template-columns"]') as HTMLElement | null;
+        const grid = document.querySelector(
+          '[data-board-view="3d"] [style*="grid-template-columns"]',
+        ) as HTMLElement | null;
         const host = document.querySelector('[data-board3d="ready"]') as HTMLElement | null;
         if (!grid || !host) return null;
         const m = document.createElement("div");
         Object.assign(m.style, { position: "absolute", left: "0", top: "0", width: "1px", height: "1px" });
         grid.appendChild(m);
-        const r = m.getBoundingClientRect(), h = host.getBoundingClientRect();
+        const r = m.getBoundingClientRect(),
+          h = host.getBoundingClientRect();
         m.remove();
         return [r.left - h.left, r.top - h.top];
       });
       expect(corner, "the squares' grid is found").not.toBeNull();
-      expect(Math.hypot(corner![0]! - (frame as unknown as { corner: [number, number] }).corner[0], corner![1]! - (frame as unknown as { corner: [number, number] }).corner[1]), "the board's corner off its squares' corner").toBeLessThan(4);
+      expect(
+        Math.hypot(
+          corner![0]! - (frame as unknown as { corner: [number, number] }).corner[0],
+          corner![1]! - (frame as unknown as { corner: [number, number] }).corner[1],
+        ),
+        "the board's corner off its squares' corner",
+      ).toBeLessThan(4);
       // Every point over the squares takes a click: tipped back, the planes they lie on once caught one in five.
       const lost = await page.evaluate(() => {
-        const cells = [...document.querySelectorAll('[data-board-view="3d"] [style*="grid-template-columns"] > button')];
+        const cells = [
+          ...document.querySelectorAll('[data-board-view="3d"] [style*="grid-template-columns"] > button'),
+        ];
         let n = 0;
         for (const cell of cells) {
           const r = cell.getBoundingClientRect();

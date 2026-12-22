@@ -54,6 +54,8 @@ const LOOKS = {
   cave: { ground: G('rock_dark'), tint: 0xecd4b4, ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
   spaceship: { ground: () => extTex('space/deck'), groundTint: 0xc8ccd4, ruin: () => extTex('space/panel_steel'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
+/** The green outdoor battlefields a wasteland setting draws as its own: dry, dead and cracked. */
+const WASTE_AS = { ruins: 'wasteland', plains: 'wasteland', forest: 'wasteland', swamp: 'wasteland' };
 /** What stands on a cover square indoors and in town, by battlefield: light cover (the board's forest squares), heavy
  *  cover (its ruins) and what fills a square nothing passes (a solid one that is not a wall). hd2d model names. */
 const COVER = {
@@ -189,6 +191,9 @@ export async function mountBoard3d(host, opts = {}) {
   }
 
   const build3d = (b) => {
+    // Outdoors in a wasteland setting, a green battlefield is the setting's own wasteland (playtest 20: a salt-desert
+    // scrap yard, laid out like ruins, drew as summer grass with trees, classical statues and columns).
+    if (b.place?.family === 'wasteland' && !b.place?.dungeonSet && !b.place?.town && WASTE_AS[b.environment]) b = { ...b, environment: WASTE_AS[b.environment] };
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }

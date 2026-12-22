@@ -93,6 +93,9 @@ const SHOP_ALIASES: Record<string, RegExp> = {
   provisions:
     /\b(bread|rations?|sandwich(es)?|buns?|jerky|biscuits?|tins?|canned|dumplings?|rice balls?|noodles?|meals?)\b/i,
   light: /\b(torch(es)?|candles?|flares?|glow ?sticks?|lamp oil)\b/i,
+  // drinking water a kit sells on its own (a wasteland's "Clean Water"): never holy water or a water filter
+  water:
+    /\b(clean|fresh|drinking|bottled|purified|boiled) water\b|\bwater (rations?|bottles?|jugs?|flasks?|skins?)\b|\b(canteens?|waterskins?)\b/i,
 };
 
 /** What a settlement's shop sells of the setting's supplies (fork): food and light in every place, a tent and
@@ -277,6 +280,10 @@ export function worldSupplies(
     (game.kit.shop ?? [])
       .filter((thing) => !thing.service && SHOP_ALIASES[id]!.test(thing.name))
       .map((thing) => thing.name);
+  const harsh = { habitats: family === "wasteland" ? ("all" as const) : ["desert"], times: 2 };
+  // A kit that sells drinking water of its own counts it as a supply of its own (playtest 20: a week's walk in the
+  // wasteland ate 18 tins and left all 7 Clean Water untouched). Then the heat doubles water, not food.
+  const water = shopped("water");
   return [
     {
       id: "provisions",
@@ -286,10 +293,26 @@ export function worldSupplies(
       per: "member",
       count: 1,
       every: 1,
-      harsh: { habitats: family === "wasteland" ? "all" : ["desert"], times: 2 },
+      ...(water.length ? {} : { harsh }),
       out: { effects: ["no-recovery"], condition: f.starving, after: 2 },
       start: 7, // a week's food (the owner 2026-12-18: real distances, so a party sets out for a week)
     },
+    ...(water.length
+      ? [
+          {
+            id: "water",
+            label: "Water",
+            names: water,
+            use: "day",
+            per: "member",
+            count: 1,
+            every: 1,
+            harsh,
+            out: { effects: ["no-recovery"], condition: "Parched", after: 1 },
+            start: 7,
+          } satisfies WorldSupply,
+        ]
+      : []),
     {
       id: "light",
       label: "Light",
