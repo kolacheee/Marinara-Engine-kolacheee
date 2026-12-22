@@ -104,6 +104,7 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await expect(company.getByText("2 more beds, store 50% bigger")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("upgrades.png") });
     // a cart, a week's permit, and a trip to another settlement with Dov selling
+    await company.getByText("Carts and trading permits").click();
     await company.getByRole("button", { name: /^Buy a cart ·/ }).click();
     await expect(company.getByText(/^Carts here: 1 /)).toBeVisible();
     await company.getByRole("button", { name: /^Permit for a week ·/ }).click();
