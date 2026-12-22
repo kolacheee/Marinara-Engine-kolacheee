@@ -123,7 +123,7 @@ export async function personSheet(set, id, colours) {
   const ix = await sheet(set, id), pal = palette(colours), W = 120, H = 240, c = document.createElement('canvas'); c.width = W * 3; c.height = H * 4;
   const g = c.getContext('2d'), im = g.createImageData(c.width, c.height), side = (CELL_W - W) / 2;
   [0, 1, 1, 2].forEach((row, r) => [3, 0, 5].forEach((col, f) => { const flip = r === 1;   // (the drawings look right)
-    for (let y = 0; y < CELL_H; y++) for (let x = 0; x < W; x++) { const k = ix[(row * CELL_H + y) * SW + col * CELL_W + side + (flip ? W - 1 - x : x)]; if (!k) continue;
+    for (let y = 0; y < CELL_H; y++) for (let x = 0; x < W; x++) { let k = ix[(row * CELL_H + y) * SW + col * CELL_W + side + (flip ? W - 1 - x : x)]; if (!k) continue; if (flip && k > LV) k += k < LV * 2 + 1 ? LV : -LV;   // (the light keeps its side)
       const at = ((r * H + 8 + y) * c.width + f * W + x) * 4; const w = woven(k, x, y) ? .93 : 1; for (let j = 0; j < 3; j++) im.data[at + j] = pal[k * 4 + j] * w; im.data[at + 3] = 255; } }));
   g.putImageData(im, 0, 0); return c; }
 

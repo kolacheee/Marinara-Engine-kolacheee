@@ -26,6 +26,9 @@ export function figureFit(image, tall0 = 48 / 36 * 1.15) {
   const tall = (bottom - top) / h;
   return { size: tall > .9 ? 1.08 / tall : 1.28, feet: 1 - bottom / h };
 }
+/** A figure's plane that takes less light towards the feet, as the crowd does (material: vertexColors). */
+export function figurePlane(w, h, head = .98, feet = .68) { const g = new THREE.PlaneGeometry(w, h), c = [head, head, feet, feet].flatMap((v) => [v, v, v]);
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; }
 /** The drawn people carry more dots than a far camera shows: those are blended down, the old small sheets stay crisp. */
 export function fine(t) { if (t.image.height < 960) return; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; }
 function wear(C, texture, sheet) {

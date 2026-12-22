@@ -21,7 +21,7 @@ import { SET_PROPS, owTex, owBase } from './props.js';
 import { HOUSE_SETS, houseLook } from './house-look.js';
 import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, portcullis, siteLink } from './props-house.js';
 import { mergeStill } from '../hd2d/merge-static.js';
-import { figureFit, fine } from '../hd2d/party-figures.js';
+import { figureFit, figurePlane, fine } from '../hd2d/party-figures.js';
 
 const WH = 2.3, STUB = .42, EXIT = 5;
 const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -465,7 +465,7 @@ export async function mountDungeon3d(host, opts) {
   const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const rg = g.createRadialGradient(32, 32, 4, 32, 32, 32); rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(.6, 'rgba(0,0,0,0.3)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const charTex = (n) => { const t = new THREE.TextureLoader().load(hd2dAsset('cx/spr/' + n + '.png')); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; };
   const mkChar = (name) => { const t = charTex(name), w = 32 / 36 * 1.1, h = 48 / 36 * 1.1;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 })); m.rotation.x = -.18; m.castShadow = true;
+    const m = new THREE.Mesh(figurePlane(w, h, 1, .76), new THREE.MeshStandardMaterial({ map: t, vertexColors: true, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 })); m.rotation.x = -.18; m.castShadow = true;
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
     return { m, sh, h, w, pos: new THREE.Vector2() }; };
