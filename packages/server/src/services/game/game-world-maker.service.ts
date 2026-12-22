@@ -1,73 +1,74 @@
+import { worldCollectionsOf } from "./overworld.service.js";
 // Game: a game's world for its screen and its makers (#10605): the games with a world, the world as an editor draws it
 // and its hand edits, its setting kit, its story script, its share file, a world given to a game made without one, and
 // the world as the party knows it.
+import {
+  checkStoryScript,
+  compileGameWorld,
+  experienceTrackHere,
+  gameRouteWorldBodySchema,
+  gameRouteWorldInteriorQuerySchema,
+  gameRouteWorldPeopleQuerySchema,
+  gameRouteWorldTownQuerySchema,
+  gameStoryFromMetadata,
+  gameWorldFromMetadata,
+  gameWorldFromSnapshot,
+  gameWorldKitFromMetadata,
+  gameWorldSchema,
+  lastGamePlace,
+  readStoryLedger,
+  storyClocks,
+  storyEndingOf,
+  storyObjectives,
+  storyState,
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  worldEditIssues,
+  worldEditsEmpty,
+  worldEditsSchema,
+  worldEditsVersioned,
+  worldFile,
+  worldGeneratorReads,
+  worldJournal,
+  worldKitArtFamily,
+  worldMadeByThisGenerator,
+  worldPlaceByName,
+  worldPlaceInForce,
+  worldPresent,
+  worldSnapshot,
+  worldTownEditIssues,
+  worldWalkFromMetadata,
+  type StoryScript,
+} from "@marinara-engine/shared";
+import { z } from "zod";
+import type { DB } from "../../db/connection.js";
+import { logger } from "../../lib/logger.js";
+import { trimmedStringOrNull } from "../../utils/large-json.js";
+import { capabilityPackageManager } from "../capability-packages/package-manager.service.js";
+import { assertRoomGameOperation } from "../multiplayer/game-runtime.js";
+import { resolveOwnerSpatialProjection } from "../spatial-context/projection.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
-import { GameRouteRefusal } from "./game-request-results.js";
+import { createGameWorldSnapshotsStorage } from "../storage/game-world-snapshots.storage.js";
 import { parseMeta } from "./game-chat-records.js";
+import { sameGameDataValue } from "./game-data-edit.service.js";
+import { gameRepliesBefore } from "./game-market.service.js";
+import { GameRouteRefusal } from "./game-request-results.js";
 import {
   loadGameWorld,
   OLD_GENERATOR_REFUSAL,
-  withWorldLock,
-  saveGameWorldSnapshot,
   readNewGameWorld,
+  saveGameWorldSnapshot,
+  withWorldLock,
 } from "./game-world.service.js";
-import { gameRepliesBefore } from "./game-market.service.js";
+import { selectSessionForNextStart } from "./session.service.js";
 import {
-  worldPlaceInForce,
-  lastGamePlace,
-  gameStoryFromMetadata,
-  storyState,
-  readStoryLedger,
-  storyClocks,
-  worldWalkFromMetadata,
-  experienceTrackHere,
-  worldPlaceByName,
-  worldJournal,
-  worldPresent,
-  storyObjectives,
-  storyEndingOf,
-  gameWorldKitFromMetadata,
-  gameWorldSchema,
-  worldGeneratorReads,
-  worldKitArtFamily,
-  worldEditsEmpty,
-  worldMadeByThisGenerator,
-  gameRouteWorldTownQuerySchema,
-  gameRouteWorldInteriorQuerySchema,
-  worldEditsSchema,
-  worldEditIssues,
-  worldTownEditIssues,
-  worldEditsVersioned,
-  gameWorldFromMetadata,
-  compileGameWorld,
-  WORLD_STARTER_KITS,
-  worldFile,
-  WORLD_GENERATOR_VERSION,
-  worldSnapshot,
-  type StoryScript,
-  checkStoryScript,
-  gameRouteWorldPeopleQuerySchema,
-  gameRouteWorldBodySchema,
-  gameWorldFromSnapshot,
-} from "@marinara-engine/shared";
-import { resolveOwnerSpatialProjection } from "../spatial-context/projection.js";
-import { capabilityPackageManager } from "../capability-packages/package-manager.service.js";
-import {
-  worldForEditor,
-  worldTownForEditor,
-  worldInteriorForEditor,
   editsStoryRefusal,
   storyNamesOf,
+  worldForEditor,
+  worldInteriorForEditor,
   worldPeopleOf,
+  worldTownForEditor,
 } from "./world-editor.service.js";
-import { z } from "zod";
-import { sameGameDataValue } from "./game-data-edit.service.js";
-import { logger } from "../../lib/logger.js";
-import { trimmedStringOrNull } from "../../utils/large-json.js";
-import { assertRoomGameOperation } from "../multiplayer/game-runtime.js";
-import { selectSessionForNextStart } from "./session.service.js";
-import { createGameWorldSnapshotsStorage } from "../storage/game-world-snapshots.storage.js";
-import type { DB } from "../../db/connection.js";
 
 export function createGameWorldMaker(db: DB) {
   // The world as the party knows it, folded from the replies exactly as a turn folds it:
@@ -110,6 +111,7 @@ export function createGameWorldMaker(db: DB) {
         ...(clocks.length ? { clocks } : {}),
         ...(story && storyNow?.ended ? { ending: storyEndingOf(story, storyNow.ended) } : {}),
         ...(music !== undefined ? { music } : {}),
+        ...worldCollectionsOf(meta, world),
       },
     };
   };
@@ -206,19 +208,29 @@ export function createGameWorldMaker(db: DB) {
           throw Object.assign(new Error("This game has no world."), { statusCode: 404 });
         }
         // The baseline, compared where the write happens: a layer saved since is newer than this draft.
-        if ("expected" in body) {
-          const stored = (fresh.gameWorld as { edits?: unknown }).edits ?? null;
-          if (!sameGameDataValue(stored, body.expected)) {
-            stale = { edits: stored };
-            return {};
-          }
+        // The edits are the map the party is on's (world-travel.ts): the one they were checked against. The
+        // party gone to another map meanwhile makes them stale.
+        const here = gameWorldMapHere(fresh);
+        const record = fresh.gameWorld as Record<string, unknown> & { maps?: Array<Record<string, unknown>> };
+        const map = here ? record.maps?.find((each) => each.id === here) : undefined;
+        const held = (map ? map.edits : record.edits) ?? null;
+        if (here !== game.mapId || ("expected" in body && !sameGameDataValue(held, body.expected))) {
+          stale = { edits: held };
+          return {};
         }
-        const now = gameWorldFromMetadata(fresh);
-        storyRefusal = now ? editsStoryRefusal(now, edits, gameStoryFromMetadata(fresh, now)) : null;
-        if (storyRefusal) return {};
+        if (!map) {
+          const now = gameWorldFromMetadata(fresh, "home");
+          storyRefusal = now ? editsStoryRefusal(now, edits, gameStoryFromMetadata(fresh, now)) : null;
+          if (storyRefusal) return {};
+        }
         previous = fresh.gameWorld;
-        const { edits: _old, ...stored } = fresh.gameWorld as Record<string, unknown>;
-        return { gameWorld: edits ? { ...stored, edits } : stored };
+        const keep = (entry: Record<string, unknown>) => {
+          const { edits: _old, ...rest } = entry;
+          return edits ? { ...rest, edits } : rest;
+        };
+        if (map)
+          return { gameWorld: { ...record, maps: record.maps!.map((each) => (each === map ? keep(each) : each)) } };
+        return { gameWorld: keep(record) };
       });
       // Nothing was written for a stale or refused layer: no snapshot to save, and nothing to take back.
       // (`previous` is only set on a write, so a failed snapshot here would roll the world back to nothing.)
@@ -330,7 +342,7 @@ export function createGameWorldMaker(db: DB) {
       }
       if (input === null) return { gameStory: null };
       // A world from an earlier generator is checked as its snapshot keeps it.
-      const now = worldMadeByThisGenerator(game) ? gameWorldFromMetadata(fresh) : game;
+      const now = worldMadeByThisGenerator(game) ? gameWorldFromMetadata(fresh, "home") : game;
       const checked = now ? checkStoryScript(now, input) : null;
       if (!checked?.ok) {
         const issues = checked?.issues ?? ["the game has no world"];
@@ -437,6 +449,28 @@ export function createGameWorldMaker(db: DB) {
       const lastMessage = (await chats.listMessages(chat.id)).at(-1);
       const startsAfter =
         placed?.name && !worldPlaceByName(given.world, placed.name) && lastMessage ? lastMessage.id : null;
+      // A converted game names its places as a new one does, from its own setup and lorebooks.
+      if (!read.snapshot && read.gameWorld) {
+        const setup = (meta.gameSetupConfig ?? {}) as GameSetupConfig;
+        const namingAbort = createResponseAbortTracker(null, getChatGenerationTimeoutMs(), "World place names");
+        try {
+          const brief = await createWorldWriting(db).ensureWorldPlaceNames(
+            { ...setup, worldKit, world: read.gameWorld, ...(read.story ? { story: read.story } : {}) },
+            {
+              connectionId: chat.connectionId ?? undefined,
+              generationParameters: meta.chatParameters ?? setup.generationParameters,
+              debugMode: meta.debugMode === true,
+            },
+            () => {
+              namingAbort.touch();
+              return namingAbort.signal;
+            },
+          );
+          if (brief) read.gameWorld.brief = brief;
+        } finally {
+          namingAbort.cleanup();
+        }
+      }
       if (read.snapshot) await snapshots.put(chat.id, read.snapshot);
       else await saveGameWorldSnapshot(db, chat.id, { gameWorld: read.gameWorld, gameWorldKit: worldKit });
       let updated: Awaited<ReturnType<typeof chats.patchMetadata>>;
@@ -491,3 +525,9 @@ export function createGameWorldMaker(db: DB) {
     giveGameWorld,
   };
 }
+
+import type { GameSetupConfig } from "@marinara-engine/shared";
+import { gameWorldMapHere } from "@marinara-engine/shared";
+import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
+import { createResponseAbortTracker } from "./game-generation-runtime.js";
+import { createWorldWriting } from "./world-writing.service.js";

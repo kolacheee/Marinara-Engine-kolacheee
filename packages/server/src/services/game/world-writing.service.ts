@@ -1,45 +1,44 @@
 // Game: the world wizard's model calls (#10605): a setting kit, a world's brief and the places the player's lore
 // states. Creation also fills an empty name pool before the world snapshot is stored.
 import {
-  type ResponseAbortSignal,
-  resolveConnection,
-  mergeStoredGenerationParameters,
-  createGameMainProvider,
-  gameGenOptions,
-  runGameChatComplete,
-  GAME_SETUP_DEFAULT_OUTPUT_TOKENS,
-} from "./game-generation-runtime.js";
-import { logDebugOverride, logger } from "../../lib/logger.js";
-import { createConnectionsStorage } from "../storage/connections.storage.js";
-import type { ChatMessage, ChatOptions, ChatCompletionResult } from "../llm/base-provider.js";
-import { clampGenerationMaxOutputTokens } from "../generation/output-token-limits.js";
-import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
-import { formatInitialGameGmConnectionError } from "./initial-game-setup.js";
-import {
-  extractLeadingThinkingBlocks,
   checkWorldBrief,
+  extractLeadingThinkingBlocks,
+  gameRouteWorldCanonReadSchema,
+  gameRouteWorldKitWriteSchema,
   WORLD_BRIEF_LIMITS,
   type GameSetupConfig,
   type WorldBrief,
-  gameRouteWorldKitWriteSchema,
-  gameRouteWorldBriefWriteSchema,
-  gameRouteWorldCanonReadSchema,
 } from "@marinara-engine/shared";
-import { parseJSON } from "./game-chat-records.js";
 import { z } from "zod";
-import { buildWorldKitWritingPrompt, readWrittenWorldKit, worldKitRepairPrompt } from "./world-kit-writer.js";
+import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
+import type { DB } from "../../db/connection.js";
+import { logDebugOverride, logger } from "../../lib/logger.js";
+import { clampGenerationMaxOutputTokens } from "../generation/output-token-limits.js";
+import type { ChatCompletionResult, ChatMessage, ChatOptions } from "../llm/base-provider.js";
+import { createConnectionsStorage } from "../storage/connections.storage.js";
+import { createLorebooksStorage } from "../storage/lorebooks.storage.js";
+import { parseJSON } from "./game-chat-records.js";
+import {
+  createGameMainProvider,
+  GAME_SETUP_DEFAULT_OUTPUT_TOKENS,
+  gameGenOptions,
+  mergeStoredGenerationParameters,
+  resolveConnection,
+  runGameChatComplete,
+  type ResponseAbortSignal,
+} from "./game-generation-runtime.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { formatInitialGameGmConnectionError } from "./initial-game-setup.js";
 import {
   buildWorldBriefPrompt,
+  buildWorldCanonPrompt,
   buildWorldPlaceNamesPrompt,
+  loreBatches,
+  mergeWorldCanon,
   readWrittenWorldBrief,
   worldBriefRepairPrompt,
-  loreBatches,
-  buildWorldCanonPrompt,
-  mergeWorldCanon,
 } from "./world-brief-writer.js";
-import { createLorebooksStorage } from "../storage/lorebooks.storage.js";
-import type { DB } from "../../db/connection.js";
+import { buildWorldKitWritingPrompt, readWrittenWorldKit, worldKitRepairPrompt } from "./world-kit-writer.js";
 
 /** At most this many lore batches are read for one world, about 96,000 characters of lore. */
 const WORLD_CANON_MAX_BATCHES = 8;
@@ -172,10 +171,7 @@ export function createWorldWriting(db: DB) {
   // The model writes a world's brief: what exists, in the kit's words, around the
   // places read from the player's lore, which it keeps exactly. Nothing is stored here either: the
   // wizard previews the compiled world and the brief is stored with the game.
-  const writeWorldBrief = async (
-    input: z.infer<typeof gameRouteWorldBriefWriteSchema>,
-    abortSignal: ResponseAbortSignal,
-  ) => {
+  const writeWorldBrief = async (input: z.infer<typeof worldBriefWriteSchema>, abortSignal: ResponseAbortSignal) => {
     const canon = input.canon ?? [];
     const canonEvents = input.canonEvents ?? [];
     const written = await askWorldModel({
@@ -189,13 +185,17 @@ export function createWorldWriting(db: DB) {
       prompt: buildWorldBriefPrompt({ ...input, canon, canonEvents, strict: input.grounding === "strict" }),
       notJson: "brief: The reply was not JSON",
       read: (data) => {
-        const read = readWrittenWorldBrief(input.kit, data, canon, canonEvents, {
-          environments: input.canonEnvironments ?? [],
-        });
+        const read = readWrittenWorldBrief(input.kit, data, canon, canonEvents, input.canonMore ?? {});
         return read.ok ? { ok: true, value: { brief: read.brief, repairs: read.repairs } } : read;
       },
       repair: worldBriefRepairPrompt,
     });
+    if (written.ok && input.earth) {
+      const earth = await worldEarthFor(input.kit, written.value.brief, input.earth);
+      return earth
+        ? { ...written.value, brief: withWorldEarth(written.value.brief, earth) }
+        : { ...written.value, earthMissing: true };
+    }
     if (written.ok) return written.value;
     return new GameRouteRefusal(written.status, {
       error: written.error ?? "The model could not write a world brief that holds together.",
@@ -392,4 +392,81 @@ export function createWorldWriting(db: DB) {
   };
 
   return { writeWorldKit, writeWorldBrief, readWorldCanon, ensureWorldPlaceNames };
+}
+
+import {
+  sampleWorldEarth,
+  withWorldEarth,
+  WORLD_EARTH_AREAS,
+  WORLD_GROUNDINGS,
+  worldBriefSchema,
+  worldEarthCentre,
+  worldEarthLocate,
+  worldEarthNames,
+  worldKitSchema,
+  type WorldEarth,
+  type WorldKit,
+} from "@marinara-engine/shared";
+import { loadWorldEarthData } from "./earth-data.js";
+const earthChoiceSchema = z.object({
+  year: z.number().int().min(-5000).max(3000).optional(),
+  /** A named area (WORLD_EARTH_AREAS), for a setting that names nowhere real. */
+  area: z.string().max(40).optional(),
+});
+export const worldEarthSchema = z.object({
+  kit: worldKitSchema,
+  brief: worldBriefSchema.optional(),
+  /** More real places to look for, besides the brief's (the setting's own words). */
+  names: z.array(z.string().max(80)).max(40).optional(),
+  ...earthChoiceSchema.shape,
+});
+export const worldBriefWriteSchema = z.object({
+  connectionId: z.string().min(1).optional(),
+  kit: worldKitSchema,
+  genre: z.string().min(1).max(200),
+  setting: z.string().min(1),
+  tone: z.string().min(1).max(200),
+  playerGoals: z.string().max(2000).optional(),
+  language: z.string().max(100).optional(),
+  /** Places read from the player's lore (`/game/world-canon`), kept exactly. */
+  canon: worldBriefSchema.shape.places.optional(),
+  /** Dated events read from the player's lore, kept exactly. */
+  canonEvents: worldBriefSchema.shape.events.optional(),
+  /** Groups, peoples, cultures and faiths read from the player's lore, kept exactly. */
+  canonMore: z
+    .object({
+      groups: worldBriefSchema.shape.groups.optional(),
+      peoples: worldBriefSchema.shape.peoples.optional(),
+      folk: worldBriefSchema.shape.folk.optional(),
+      faiths: worldBriefSchema.shape.faiths.optional(),
+      environments: worldBriefSchema.shape.environments.optional(),
+    })
+    .optional(),
+  grounding: z.enum(WORLD_GROUNDINGS).default("expand"),
+  /** The Earth seed: the world is the real Earth, over the real places the brief names, else the named
+   *  area; in a year, for a historical setting. */
+  earth: earthChoiceSchema.optional(),
+  generationParameters: z.unknown().optional(),
+  debugMode: z.boolean().optional(),
+});
+export async function worldEarthFor(
+  kit: WorldKit,
+  brief: WorldBrief | null,
+  choice: { year?: number; area?: string },
+  names: string[] = [],
+): Promise<WorldEarth | null> {
+  if (kit.scale === "sector") return null;
+  const data = await loadWorldEarthData();
+  const found = worldEarthLocate(data, kit.scale, worldEarthNames(brief, names));
+  const area = WORLD_EARTH_AREAS.find((each) => each.id === choice.area);
+  const where = found ?? (area ? { lon: area.lon, lat: area.lat, area: area.label } : null);
+  if (!where) return null;
+  const middle = worldEarthCentre(data, kit.scale, where.lon, where.lat);
+  return sampleWorldEarth(data, { ...middle, scale: kit.scale, area: where.area, year: choice.year });
+}
+export async function readWorldEarth(input: z.infer<typeof worldEarthSchema>) {
+  const earth = await worldEarthFor(input.kit, input.brief ?? null, input, input.names ?? []);
+  return earth
+    ? { earth }
+    : new GameRouteRefusal(422, { error: "No real place in the setting was found on Earth; pick an area." });
 }

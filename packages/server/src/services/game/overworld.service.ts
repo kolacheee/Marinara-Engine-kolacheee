@@ -1,0 +1,2268 @@
+import {
+  applyGameInventoryOps,
+  environmentHeldPlaces,
+  gameInventoryCoinRef,
+  gameInventoryCoinWorth,
+  gameRouteOverworldWalkBodySchema,
+  gameStoryFromMetadata,
+  lastGamePlace,
+  newGameInventoryStackId,
+  normalizeGameInventoryStacks,
+  readEnvironmentHolds,
+  readStoryLedger,
+  readToldLedger,
+  rollDieSecurely,
+  rollRulesetLootTable,
+  rulesetCombatRoller,
+  storyPlaceSeasons,
+  storyState,
+  WORLD_CAMP_HOURS,
+  WORLD_DAYS_PER_CELL,
+  WORLD_GATHER_REACH,
+  WORLD_GATHER_REGROW_DAYS,
+  WORLD_HOME_KEY,
+  WORLD_HOME_STORE_MAX,
+  WORLD_HOMES_PENDING_MAX,
+  WORLD_ROAM_AT_PLACE,
+  WORLD_ROAM_MAX_STEPS,
+  WORLD_SEEN_RADIUS,
+  WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
+  WORLD_TOWN_SPOT,
+  WORLD_WALK_STEPS_MAX,
+  WORLD_WAYSTONE_REACH,
+  worldAddedPlace,
+  worldBandCells,
+  worldCellHabitats,
+  worldCellPoints,
+  worldEnvironmentHolds,
+  worldGatherNode,
+  worldGatherRoll,
+  worldHomeAsk,
+  worldHomeEverydayPrice,
+  worldHomeHouseSchema,
+  worldHomeHouseWords,
+  worldHomeSaid,
+  worldHomesPendingFromMetadata,
+  worldHomeStatusOf,
+  worldHomeStoreKey,
+  worldHomeStoresFromMetadata,
+  worldHomeTag,
+  worldInterior,
+  worldIsSite,
+  worldLinkBy,
+  worldMeansWithoutFares,
+  worldOverworldSpot,
+  worldPlaceByName,
+  worldPlaceInForce,
+  worldPresent,
+  worldRecipes,
+  worldRoamEncounter,
+  worldRoamSteps,
+  worldRulesetGatherTable,
+  worldRulesetRecipes,
+  worldSeenBits,
+  worldSeenMark,
+  worldSettlementBands,
+  worldSettlementOf,
+  worldSightRadius,
+  worldSiteLocks,
+  worldSites,
+  worldSupplies,
+  worldSupplyFeeds,
+  worldSupplyShopGoods,
+  worldSupplyStandingVehicles,
+  worldSupplyState,
+  worldSupplyTick,
+  worldTown,
+  worldTownChronicle,
+  worldTownDoor,
+  worldTownHd2d,
+  worldTownHd2dBriefSchema,
+  worldTownHd2dChronicle,
+  worldTownHd2dKeptFromMetadata,
+  worldTownHd2dKeptSchema,
+  worldTownHd2dKeptWith,
+  worldTownHd2dPlanned,
+  worldTownHd2dSpec,
+  worldTownHd2dSpotSchema,
+  worldTownHd2dSpotsFromMetadata,
+  worldTownHd2dSpotsWith,
+  worldTownJobs,
+  worldTownMinutes,
+  worldTownPath,
+  worldTownSpotFromMetadata,
+  worldTownVisitFromMetadata,
+  worldTownWork,
+  worldTransportFare,
+  worldTransportLines,
+  worldTransportTrip,
+  worldTravelMeans,
+  worldTrip,
+  worldTripFare,
+  worldVehicleShopGoods,
+  worldWalkFromMetadata,
+  worldWalkJoined,
+  worldWayNeeds,
+  worldWaystone,
+  worldWaystonesOpen,
+  worldWaystoneStep,
+  worldWaystoneWords,
+  type GameInventoryStack,
+  type GameWorld,
+  type WorldActsPending,
+  type WorldHomeStores,
+  type WorldPoint,
+  type WorldSupply,
+  type WorldSupplyOccasion,
+  type WorldSupplyOutcome,
+  type WorldTownVisit,
+  type WorldWalk,
+} from "@marinara-engine/shared";
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import type { DB } from "../../db/connection.js";
+import { resolveOwnerSpatialProjection } from "../spatial-context/projection.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
+import { createGameStateStorage } from "../storage/game-state.storage.js";
+import { parseMeta, updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
+import {
+  gameHomeGatherCoins,
+  gameHomeMoney,
+  gameHomePay,
+  gameHomePayers,
+  gameHomePlayerName,
+  gameHomeQuote,
+  gameHomeStacks,
+  gameHomeWorth,
+} from "./game-homes.service.js";
+import {
+  commitGameInventoryChange,
+  loadGameInventoryItemBook,
+  passGameInventoryTime,
+} from "./game-inventory.service.js";
+import { starveGameRulesetParty } from "./game-item-use.service.js";
+import { gameRepliesBefore } from "./game-market.service.js";
+import { GameRouteRefusal } from "./game-request-results.js";
+import { loadGameWorld } from "./game-world.service.js";
+import { restMarinaraVitals } from "./marinara-fight-start.service.js";
+import {
+  regionSpawnGame,
+  regionWalkEncounterText,
+  rulesetRoamEncounter,
+  rulesetSpawnGame,
+  rulesetWalkEncounterText,
+} from "./region-spawns.service.js";
+import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
+import { gamePlayerCardName } from "./skill-check-resolution.service.js";
+import { addMinutes, createInitialTime, formatGameTime, gameTimeMinutes, type GameTime } from "./time.service.js";
+const overworldPointSchema = z.object({ x: z.number().finite(), y: z.number().finite() }).strict();
+export const buyHomeSchema = z
+  .object({
+    how: z.enum(["bought", "rented"]),
+    words: z.string().trim().min(3).max(80),
+    /** The party members who own it together (homes step 4); the player's character alone without. */
+    owners: z.array(z.string().trim().min(1).max(80)).min(1).max(8).optional(),
+  })
+  .passthrough();
+export const endHomeSchema = z
+  .object({
+    home: z.string().trim().min(1).max(120),
+    how: z.enum(["sold", "left"]),
+    house: worldHomeHouseSchema.optional(),
+  })
+  .strict();
+export const storeAtHomeSchema = z
+  .object({ home: z.string().trim().min(1).max(120), id: z.string().min(1).max(200), take: z.boolean() })
+  .strict();
+export const readHomeStoreSchema = z.object({ home: z.string().trim().min(1).max(120) });
+export const visitTownSchema = z.object({
+  to: z.string().min(1).max(16),
+  label: z.string().trim().min(1).max(120).optional(),
+  walked: z.number().min(0).max(20000).optional(),
+});
+export const saveTownHd2dSchema = z
+  .object({
+    spot: worldTownHd2dSpotSchema.optional(),
+    brief: worldTownHd2dBriefSchema.optional(),
+    kept: worldTownHd2dKeptSchema.optional(),
+  })
+  .strict();
+export const roamOverworldSchema = z.object({
+  path: z
+    .array(overworldPointSchema)
+    .min(2)
+    .max(WORLD_ROAM_MAX_STEPS + 1),
+});
+export const actOverworldSchema = z.discriminatedUnion("kind", [
+  z
+    .object({ kind: z.literal("gather"), target: z.string().regex(/^g\d+$/), at: overworldPointSchema.optional() })
+    .strict(),
+  z.object({ kind: z.literal("craft"), recipe: z.string().max(40), at: overworldPointSchema.optional() }).strict(),
+  z.object({ kind: z.literal("camp"), at: overworldPointSchema.optional() }).strict(),
+  z
+    .object({
+      kind: z.literal("buy"),
+      item: z.string().min(1).max(120),
+      count: z.number().int().min(1).max(50),
+      at: overworldPointSchema.optional(),
+    })
+    .strict(),
+  z.object({ kind: z.literal("job"), job: z.string().max(120), at: overworldPointSchema.optional() }).strict(),
+  z.object({ kind: z.literal("work"), at: overworldPointSchema.optional() }).strict(),
+  z
+    .object({
+      kind: z.literal("hire"),
+      line: z.string().regex(/^[\w-]{1,80}$/),
+      to: z.string().min(1).max(16),
+      at: overworldPointSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("waystone"),
+      target: z.string().regex(/^[tw][\w-]{1,40}$/),
+      to: z
+        .string()
+        .regex(/^[tw][\w-]{1,40}$/)
+        .optional(),
+      at: overworldPointSchema.optional(),
+    })
+    .strict(),
+]);
+
+export function worldCollectionsOf(meta: Record<string, unknown>, world: GameWorld) {
+  const kept = (meta.gameCollected as Record<string, { kind?: string; count?: number; rare?: boolean }>) ?? {};
+  const collection = Object.entries(kept)
+    .filter(([, each]) => typeof each?.count === "number" && each.count > 0)
+    .map(([item, each]) => ({ kind: String(each.kind ?? ""), item, count: each.count!, rare: !!each.rare }))
+    .sort((a, b) => a.kind.localeCompare(b.kind) || Number(a.rare) - Number(b.rare) || a.item.localeCompare(b.item));
+  const discovered = ((meta.gameDiscovered as string[] | undefined) ?? [])
+    .map((id) => world.world.places.find((each) => each.id === id)?.name)
+    .filter((name): name is string => !!name);
+  return {
+    ...(collection.length ? { collection } : {}),
+    ...(discovered.length ? { discovered } : {}),
+  };
+}
+export function createOverworld(db: DB) {
+  const roamFromMetadata = (meta: Record<string, unknown>) => {
+    const at = meta.gameWorldAt as { x?: unknown; y?: unknown; near?: unknown; place?: unknown } | null | undefined;
+    return at && typeof at.x === "number" && typeof at.y === "number" && typeof at.near === "string"
+      ? { x: at.x, y: at.y, near: at.near, place: typeof at.place === "string" ? at.place : null }
+      : null;
+  };
+
+  const overworldPlace = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
+    const replies = await gameRepliesBefore(db, chatId);
+    // Homes bought at a door count from the moment they are paid for, before a reply tells them (fork).
+    const homesPending = worldHomesPendingFromMetadata(meta);
+    const present = worldPresent(
+      world,
+      homesPending.length ? [...replies.ledger, ...readToldLedger(homesPending.join(""))] : replies.ledger,
+    );
+    // The sites the story keeps closed until the Game Master opens them (design-game-overworld-sites.md).
+    // Reveals from every session (carried ones first), not only this one's.
+    const story = gameStoryFromMetadata(meta, world);
+    const locks = worldSiteLocks(world, story, replies.all);
+    // The places the story holds at a season whatever the day (1.351).
+    const storySeasons = story
+      ? storyPlaceSeasons(story, storyState(story, readStoryLedger(replies.all)).seasons, world)
+      : {};
+    // The Game Master's holds (environment.ts) draw over the story's: a cursed autumn, a city of night.
+    const holds = readEnvironmentHolds(replies.all, worldEnvironmentHolds(world));
+    const seasons = { ...storySeasons, ...environmentHeldPlaces(holds, world, "season") };
+    const lights = environmentHeldPlaces(holds, world, "light");
+    const weathers = environmentHeldPlaces(holds, world, "weather");
+    const walk = worldWalkFromMetadata(meta);
+    const told = lastGamePlace(replies.scoped);
+    // Free roaming: the spot in the wild holds until the story names another place than it did when the
+    // party roamed (a turn that tells a roam names none).
+    const roam = roamFromMetadata(meta);
+    const at = roam && (roam.place ?? null) === (told?.name ?? null) ? { x: roam.x, y: roam.y } : null;
+    if (walk) return { here: walk.to, walk, at, told, present, placeName: undefined, locks, seasons, lights, weathers };
+    const place = worldPlaceInForce(
+      world,
+      told,
+      (await resolveOwnerSpatialProjection(chatId, {}, meta))?.currentLocationId,
+    );
+    return {
+      here: at && roam ? roam.near : (worldOverworldSpot(world, present, place?.name)?.id ?? null),
+      at,
+      told,
+      walk: null,
+      present,
+      locks,
+      seasons,
+      lights,
+      weathers,
+      placeName: place?.name,
+    };
+  };
+
+  const townOf = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
+    const { here: overworldAt, present, placeName } = await overworldPlace(chatId, meta, world);
+    // At a site a few steps out of its settlement, the party is still by that settlement's town.
+    const here =
+      overworldAt && worldIsSite(world, overworldAt)
+        ? (worldSettlementOf(world, overworldAt)?.id ?? null)
+        : overworldAt;
+    const town = here ? worldTown(world, here, present) : null;
+    if (!town) return null;
+    const spot = worldTownSpotFromMetadata(meta);
+    const named = placeName
+      ? (worldPlaceByName(world.world, placeName)?.id ?? worldAddedPlace(world, present, placeName)?.place.id)
+      : undefined;
+    const at =
+      (spot?.settlementId === town.settlementId && worldTownDoor(town, spot.at) ? spot.at : undefined) ??
+      town.buildings.find((building) => named && building.placeId === named)?.id ??
+      "square";
+    const visit = worldTownVisitFromMetadata(meta);
+    return { town, at, visit: visit?.settlementId === town.settlementId ? visit : null, pending: visit, present };
+  };
+
+  const homeAskSchema = z
+    .object({
+      key: z.string().regex(WORLD_HOME_KEY),
+      house: worldHomeHouseSchema,
+      empty: z.boolean().default(false),
+    })
+    .strict();
+
+  const homeQuote = async (chatId: string, body: unknown) => {
+    const asked = homeAskSchema.parse(body);
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) throw Object.assign(new Error("Chat not found"), { statusCode: 404 });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const found = world ? await townOf(chatId, meta, world) : null;
+    if (!world || !found) throw Object.assign(new Error("The party is not in a town."), { statusCode: 400 });
+    const money = await gameHomeMoney(db, chatId);
+    if (!money) throw Object.assign(new Error("This game has no money to buy a house with."), { statusCode: 400 });
+    const id = found.town.settlementId;
+    const settlement = world.world.places.find((place) => place.id === id);
+    const prosperity = found.present.prosperity[id] ?? settlement?.prosperity ?? "modest";
+    const pending = worldHomesPendingFromMetadata(meta);
+    const owned =
+      (found.present.homes ?? []).some((home) => home.placeId === id && home.key === asked.key) ||
+      pending.some((tag) => tag.includes(` house="${asked.key}"`));
+    const quote = gameHomeQuote(money, asked.house, prosperity, asked.empty, gameHomeStacks(chat.metadata));
+    return { asked, meta, world, found, money, settlement, pending, owned, quote };
+  };
+
+  const homeParty = async (chatId: string, meta: Record<string, unknown>) => {
+    const player = (await gameHomePlayerName(db, chatId)) ?? "the party";
+    const cards = Array.isArray(meta.gameCharacterCards) ? (meta.gameCharacterCards as Array<{ name?: unknown }>) : [];
+    const names = [player];
+    for (const card of cards) {
+      const name = typeof card?.name === "string" ? card.name.trim() : "";
+      if (name && !names.some((each) => each.toLowerCase() === name.toLowerCase())) names.push(name);
+    }
+    return names.slice(0, 8);
+  };
+
+  async function overworldCraftOrCamp(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { kind: "craft"; recipe: string; at?: WorldPoint } | { kind: "camp"; at?: WorldPoint },
+  ) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? place?.at;
+    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    const inTown = world.world.places.some(
+      (each) => each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= WORLD_ROAM_AT_PLACE,
+    );
+    const recipe =
+      body.kind === "craft"
+        ? (await overworldRecipes(chatId, meta, world)).find((each) => each.id === body.recipe)
+        : undefined;
+    if (body.kind === "craft" && !recipe) return new GameRouteRefusal(404, { error: "No such recipe." });
+    const station = body.kind === "camp" ? "camp" : recipe!.station;
+    if (station === "town" && !inTown)
+      return new GameRouteRefusal(409, { error: "That needs a workshop in a settlement." });
+    // (on a star map the party rests aboard wherever it is: there is no wild to camp in)
+    // In a settlement the party takes rooms for the night instead (loop panel r3: a party in town at night was stuck):
+    // paid in the game's coins, no meeting in the night, no tent or light needed.
+    const lodging =
+      station === "camp" && inTown && world.kit.scale !== "sector" ? await overworldLodging(chatId, meta, world) : null;
+    if (station === "camp" && inTown && world.kit.scale !== "sector" && !lodging)
+      return new GameRouteRefusal(409, { error: "Make camp out in the wild." });
+    const townName = lodging
+      ? world.world.places
+          .filter((each) => each.rank !== undefined)
+          .sort(
+            (a, b) => Math.hypot(a.at.x - stood.x, a.at.y - stood.y) - Math.hypot(b.at.x - stood.x, b.at.y - stood.y),
+          )[0]?.name
+      : undefined;
+    let minutes = recipe ? recipe.minutes : WORLD_CAMP_HOURS * 60;
+    // A night in the wild may be broken by the land's own foes (the plan's night ambush roll): the same roll
+    // as a roam standing in the camp's cell for the hours of the night, seeded by the action count and the spot. Met, the
+    // rest stops when they come and the Game Master is asked at once, as a roam's meeting is.
+    const campId = `camp-${Number(meta.gameActCount ?? 0)}-${Math.round(stood.x)}-${Math.round(stood.y)}`;
+    let ambush: { step: number; of: number; at: WorldPoint } | null = null;
+    if (body.kind === "camp" && !lodging) {
+      const width = world.world.width;
+      const cell = Math.round(stood.y) * width + Math.round(stood.x);
+      const perCell = Math.max(1 / 8, WORLD_DAYS_PER_CELL[world.kit.scale] ?? 1 / 4);
+      const of = Math.max(1, Math.round(WORLD_CAMP_HOURS / 24 / perCell));
+      const cells = Array.from({ length: of }, () => cell);
+      // A camp with no light through the night is found more easily (supplies.ts).
+      const campSupplies = await overworldSupplyList(chatId, meta, world);
+      const campHeld = overworldHeld(normalizeGameInventoryStacks(meta.gameInventory));
+      const campLight = campSupplies.filter((supply) => supply.use === "dark");
+      const campOdds =
+        campLight.length && !campLight.some((supply) => supply.names.some((name) => campHeld(name) > 0)) ? 1.5 : 1;
+      const replies = (await gameRepliesBefore(db, chatId)).all;
+      const spawns = regionSpawnGame(world, meta, replies);
+      const rulesetSpawns = spawns ? null : await rulesetSpawnGame(world, meta, replies);
+      const met = spawns
+        ? worldRoamEncounter({
+            game: spawns.game,
+            roamId: campId,
+            cells,
+            setting: spawns.setting,
+            difficulty: spawns.difficulty,
+            partySize: Math.max(1, spawns.partyLevels.length || 1),
+            odds: campOdds,
+          })
+        : rulesetSpawns
+          ? rulesetRoamEncounter(rulesetSpawns, campId, cells, campOdds)
+          : null;
+      if (met) {
+        ambush = { step: met.step, of, at: { x: cell % width, y: Math.floor(cell / width) } };
+        minutes = Math.max(30, Math.round((minutes * (met.step + 0.5)) / of / 30) * 30);
+      }
+    }
+    const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    let refused: string | null = null;
+    let line = "";
+    let clock: GameTime | null = null;
+    let roughNight = false;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      let next = stacks;
+      let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
+      if (lodging) {
+        const paid = gameHomePay(stacks, lodging.money, lodging.price);
+        // no money for rooms: the night in a doorway, nothing restored, but the morning comes (loop panel r3: a broke
+        // party in town at night was stuck, with no camp, no shift and no rooms)
+        if (!paid.ok) {
+          roughNight = true;
+          line = `had no money for rooms and slept rough in ${townName ?? "town"} (nothing restored)`;
+        } else {
+          next = paid.stacks;
+          journal = paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count }));
+          line = `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${WORLD_CAMP_HOURS} h (a long rest)`;
+        }
+      } else if (recipe) {
+        const outcome = applyGameInventoryOps(
+          stacks,
+          [
+            ...recipe.inputs.map((input) => ({
+              op: "take" as const,
+              name: input.item,
+              count: input.count,
+              as: "used" as const,
+            })),
+            { op: "add" as const, name: recipe.output.item, count: recipe.output.count, log: true },
+          ],
+          undefined,
+          rules,
+          rollDieSecurely,
+        );
+        if (outcome.results.some((result) => !result.ok)) {
+          refused = `Not enough to make ${recipe.output.item}.`;
+          return { stacks, journal: [], value: null };
+        }
+        next = outcome.stacks;
+        journal = outcome.journal;
+        line = `${station === "camp" ? (world.kit.scale === "sector" ? "made aboard" : "made at camp") : "made in a workshop"} ${recipe.output.count} × ${recipe.output.item}`;
+      } else if (!lodging)
+        line = ambush
+          ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
+          : world.kit.scale === "sector"
+            ? `rested aboard ${WORLD_CAMP_HOURS} h (a long rest)`
+            : `made camp and rested ${WORLD_CAMP_HOURS} h (a long rest)`;
+      const time = (current.gameTime as GameTime) ?? createInitialTime();
+      clock = addMinutes(time, minutes);
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      // Set upon: the party's walk stops at the camp with the meeting on it, the way a roam's does.
+      const walkNow = worldWalkFromMetadata(current);
+      const metWalk: WorldWalk | null =
+        ambush && here
+          ? {
+              id: campId,
+              from: walkNow?.from ?? here,
+              to: walkNow?.to ?? here,
+              days: walkNow?.days ?? 0,
+              ways: walkNow?.ways ?? [],
+              at: { x: Math.round(stood.x * 100) / 100, y: Math.round(stood.y * 100) / 100 },
+              met: { x: ambush.at.x, y: ambush.at.y, id: campId },
+            }
+          : null;
+      return {
+        stacks: next,
+        journal,
+        value: null,
+        metadata: {
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameTime: clock,
+          gameActsPending: {
+            lines: [...pending.lines, line].slice(-60),
+            ...(pending.notable || metWalk ? { notable: true } : {}),
+          },
+          ...(metWalk ? { gameWorldWalk: metWalk } : {}),
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    const time = clock as GameTime | null;
+    if (!time) return new GameRouteRefusal(500, { error: "Nothing was done." });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(db, chatId, minutes);
+    // Supplies: food for the hours out, light for the night's dark, a tent for the rest (a craft is short).
+    const supplied =
+      body.kind === "camp"
+        ? await overworldUseSupplies(chatId, meta, world, {
+            awayMinutes: minutes,
+            // light only for the evening before sleep, none aboard a ship (loop panel r2: batteries burned while asleep)
+            darkMinutes:
+              world.kit.scale === "sector" || lodging
+                ? 0
+                : Math.min(120, overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), minutes)),
+            rest: !ambush && !lodging, // a bed in town needs no tent
+            habitatShare: overworldHabitatShare(world, [Math.round(stood.y) * world.world.width + Math.round(stood.x)]),
+          })
+        : null;
+    // Classic wounds carried between fights (owner 12-21) mend with the night: a long rest heals them, a poor
+    // one half; a night broken by an ambush, a hungry one or one slept rough heals nothing.
+    const mend =
+      body.kind === "camp" && !ambush && !roughNight && supplied?.rest !== "none"
+        ? supplied?.rest === "half"
+          ? "half"
+          : "full"
+        : null;
+    if (mend)
+      await createChatsStorage(db).patchMetadata(chatId, (current) => {
+        const cards = restMarinaraVitals(
+          Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : [],
+          mend,
+        );
+        return cards ? { gameCharacterCards: cards } : {};
+      });
+    const restLine =
+      supplied?.rest === "none" && !roughNight
+        ? "nothing restored: the party went hungry"
+        : supplied?.rest === "half"
+          ? "a poor night: only half restored"
+          : null;
+    return {
+      line: restLine ? `${line}; ${restLine}` : line,
+      time,
+      formatted: formatGameTime(time),
+      inventory: committed.stacks,
+      met: !!ambush,
+      ...(roughNight ? { rest: "none" as const } : supplied?.rest ? { rest: supplied.rest } : {}),
+      supplies: supplied?.lines ?? [],
+    };
+  }
+
+  async function overworldWaystone(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { target: string; to?: string; at?: { x: number; y: number } },
+  ) {
+    const stone = worldWaystone(world, body.target);
+    if (!stone) return new GameRouteRefusal(404, { error: "There is no waystone there." });
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
+    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    const reach = stone.town ? WORLD_ROAM_AT_PLACE : WORLD_WAYSTONE_REACH;
+    const near = (p: { x: number; y: number }) => Math.hypot(p.x - stone.at.x, p.y - stone.at.y) <= reach;
+    const from = body.at;
+    if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
+      return new GameRouteRefusal(409, { error: "The party is too far from it." });
+    const words = worldWaystoneWords(world)!;
+    const attunedBefore = (meta.gameWaystones as string[] | undefined) ?? [];
+    const attuned = stone.known || attunedBefore.includes(stone.id) ? attunedBefore : [...attunedBefore, stone.id];
+    const dest = body.to ? worldWaystonesOpen(world, attuned).find((each) => each.id === body.to) : undefined;
+    if (body.to && !dest)
+      return new GameRouteRefusal(409, { error: "That waystone is not on the party's network yet." });
+    if (dest && dest.id === stone.id) return new GameRouteRefusal(400, { error: "The party is already there." });
+    const nearest = (at: { x: number; y: number }) =>
+      world.world.places
+        .filter((place) => place.rank !== undefined)
+        .reduce<{ id: string; d: number } | undefined>((best, place) => {
+          const d = Math.hypot(place.at.x - at.x, place.at.y - at.y);
+          return !best || d < best.d ? { id: place.id, d } : best;
+        }, undefined)?.id;
+    // a step costs hours by the distance and a toll (worldWaystoneStep); touching a stone is ten minutes and free
+    const money = dest ? await gameHomeMoney(db, chatId) : null;
+    const step = dest ? worldWaystoneStep(world, stone.at, dest.at, words.minutes, money?.everyday ?? 0) : null;
+    const minutes = step ? step.minutes : 10;
+    let walked: WorldWalk | undefined;
+    let time: GameTime | undefined;
+    if (dest && step) {
+      const tollSaid = money && step.toll ? worldHomeSaid(step.toll, money.family) : undefined;
+      let refused: string | null = null;
+      const committed = await commitGameInventoryChange(db, chatId, (stacks, fresh) => {
+        if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null)) {
+          refused = "The party has moved since; try again.";
+          return { stacks, journal: [], value: null };
+        }
+        let paidStacks = stacks;
+        const journal: Array<{ item: string; action: "used" | "acquired"; quantity: number }> = [];
+        if (money && step.toll > 0) {
+          const paid = gameHomePay(stacks, money, step.toll);
+          if (!paid.ok) {
+            refused = `The toll is ${tollSaid}; the party cannot pay it.`;
+            return { stacks, journal: [], value: null };
+          }
+          paidStacks = paid.stacks;
+          journal.push(
+            ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+            ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+          );
+        }
+        time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
+        const kept = (fresh.gameWaystones as string[] | undefined) ?? [];
+        const gameWaystones = attuned.length > kept.length ? [...new Set([...kept, ...attuned])].slice(-200) : kept;
+        const fromId = walk?.from ?? here ?? nearest(stone.at);
+        const toId = dest.town ?? nearest(dest.at);
+        if (!fromId || !toId) {
+          refused = "The party is nowhere on the map.";
+          return { stacks, journal: [], value: null };
+        }
+        walked = {
+          id: randomUUID(),
+          from: fromId,
+          to: toId,
+          days: Math.round(((walk?.days ?? 0) + minutes / (24 * 60)) * 100) / 100,
+          ways: walk?.ways ?? [],
+          ...(dest.town ? {} : { at: dest.at }),
+          by: `${words.went} ${stone.name} to ${dest.name}${tollSaid ? ` (toll ${tollSaid})` : ""}`.slice(0, 240),
+        };
+        const { width, height } = world.world;
+        return {
+          stacks: paidStacks,
+          journal,
+          value: null,
+          metadata: {
+            gameWorldWalk: walked,
+            gameTime: time,
+            gameWorldAt: dest.town ? null : dest.at,
+            gameWaystones,
+            gameSeen: worldSeenMark(fresh.gameSeen as string | undefined, width, height, [dest.at]),
+          },
+        };
+      });
+      if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+      if (refused) return new GameRouteRefusal(409, { error: refused });
+    }
+    const updated = dest
+      ? true
+      : await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
+          if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null))
+            throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+          time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
+          const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+          const kept = (fresh.gameWaystones as string[] | undefined) ?? [];
+          const gameWaystones = attuned.length > kept.length ? [...new Set([...kept, ...attuned])].slice(-200) : kept;
+          return {
+            gameTime: time,
+            gameWaystones,
+            gameActsPending: {
+              lines: [...pending.lines, `touched ${stone.name}: it is on their network now`].slice(-60),
+              notable: true,
+            },
+          };
+        });
+    if (!updated || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(db, chatId, minutes);
+    // Supplies: a waystone's step is short, but its time still counts toward the day's food.
+    const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: minutes });
+    return {
+      attuned,
+      walk: walked ?? null,
+      to: dest?.id ?? null,
+      time,
+      formatted: formatGameTime(time),
+      supplies: supplied?.lines ?? [],
+    };
+  }
+
+  async function overworldHire(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { line: string; to: string },
+  ) {
+    const line = worldTransportLines(world).find((each) => each.id === body.line);
+    if (!line) return new GameRouteRefusal(404, { error: "There is no such line here." });
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const town = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? town?.at;
+    if (!town || !stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+      return new GameRouteRefusal(409, { error: "Book it in town." });
+    if (!line.offices.includes(town.id))
+      return new GameRouteRefusal(409, { error: `The ${line.word} has no office in ${town.name}.` });
+    const route = worldTransportTrip(world, line, town.id, body.to);
+    if (!route) return new GameRouteRefusal(409, { error: `The ${line.word} does not go there.` });
+    const dest = world.world.places.find((each) => each.id === body.to)!;
+    const money = await gameHomeMoney(db, chatId);
+    const fare = money ? worldTransportFare(line, route.days, money.everyday) : 0;
+    const said = money && fare ? worldHomeSaid(fare, money.family) : undefined;
+    const minutes = Math.max(30, Math.round(route.days * 24 * 60));
+    let walked: WorldWalk | undefined;
+    let clock: GameTime | undefined;
+    let refused: string | null = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      if ((worldWalkFromMetadata(current)?.id ?? null) !== (walk?.id ?? null)) {
+        refused = "The party has moved since; try again.";
+        return { stacks, journal: [], value: null };
+      }
+      let paidStacks = stacks;
+      const journal: Array<{ item: string; action: "used" | "acquired"; quantity: number }> = [];
+      if (money && fare > 0) {
+        const paid = gameHomePay(stacks, money, fare);
+        if (!paid.ok) {
+          refused = `The fare is ${said}; the party cannot pay it.`;
+          return { stacks, journal: [], value: null };
+        }
+        paidStacks = paid.stacks;
+        journal.push(
+          ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+          ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+        );
+      }
+      clock = addMinutes((current.gameTime as GameTime) ?? createInitialTime(), minutes);
+      walked = {
+        id: randomUUID(),
+        from: walk?.from ?? town.id,
+        to: dest.id,
+        days: Math.round(((walk?.days ?? 0) + route.days) * 100) / 100,
+        ways: [...new Set([...(walk?.ways ?? []), ...route.legs.map((leg) => leg.way)])].slice(0, 32),
+        by: `took the ${line.word} from ${town.name} to ${dest.name}${said ? ` for ${said}` : ""}`.slice(0, 240),
+      };
+      const { width, height } = world.world;
+      return {
+        stacks: paidStacks,
+        journal,
+        value: null,
+        metadata: {
+          gameWorldWalk: walked,
+          gameTime: clock,
+          gameWorldAt: null,
+          gameSeen: worldSeenMark(current.gameSeen as string | undefined, width, height, [
+            ...worldCellPoints(
+              route.legs.flatMap((leg) => leg.path ?? []),
+              width,
+            ),
+            dest.at,
+          ]),
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    const time = clock as GameTime | undefined;
+    if (!walked || !time) return new GameRouteRefusal(500, { error: "Nothing was booked." });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(db, chatId, minutes);
+    // Supplies: the days aboard are days away from town; the party eats its own food on the way (the fare is the
+    // passage only), harder through deserts and wastelands.
+    const supplied = await overworldUseSupplies(chatId, meta, world, {
+      awayMinutes: minutes,
+      habitatShare: overworldHabitatShare(
+        world,
+        route.legs.flatMap((leg) => leg.path ?? []),
+      ),
+    });
+    return {
+      walk: walked,
+      route,
+      fare,
+      fareSaid: said ?? null,
+      time,
+      formatted: formatGameTime(time),
+      supplies: supplied?.lines ?? [],
+    };
+  }
+
+  function overworldNightMinutes(start: GameTime, minutes: number) {
+    let night = 0;
+    const from = gameTimeMinutes(start);
+    for (let m = 0; m < minutes; m += 30) {
+      const hour = Math.floor(((from + m) % 1440) / 60);
+      if (hour >= 21 || hour < 5) night += Math.min(30, minutes - m);
+    }
+    return night;
+  }
+
+  async function overworldSight(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const time = (meta.gameTime as GameTime) ?? createInitialTime();
+    const dark = overworldNightMinutes(time, 1) > 0;
+    if (!dark) return WORLD_SEEN_RADIUS;
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    const held = overworldHeld(normalizeGameInventoryStacks(meta.gameInventory));
+    const state = worldSupplyState(meta.gameSupplies);
+    const light = supplies.filter((supply) => supply.use === "dark");
+    const lit =
+      !light.length || light.some((supply) => !state.short[supply.id] && supply.names.some((name) => held(name) > 0));
+    return worldSightRadius(WORLD_SEEN_RADIUS, true, lit);
+  }
+
+  async function overworldSupplyList(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const definition = await overworldRulesetDefinition(meta);
+    if (!definition?.items?.supplies?.length) return worldSupplies(world);
+    const book = await loadGameInventoryItemBook(db, { chatId }, "player");
+    return worldSupplies(world, definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name);
+  }
+
+  async function overworldSupplyShop(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    const town = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? town?.at;
+    if (!town || town.rank === undefined || !stood) return null;
+    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE) return null;
+    const money = await gameHomeMoney(db, chatId);
+    const book = await loadGameInventoryItemBook(db, { chatId }, "player");
+    if (!money || !book) return null;
+    const value = new Map(book.coins.map((coin) => [coin.item, coin.coin!.value]));
+    const sizes = world.kit.sizes.map((size) => size.id);
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    const goods: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }> = [];
+    const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
+    // The setting's own goods, for a ruleset whose book lacks them (loop panel r3: a game on an imported ruleset had
+    // no shop and no vehicles): priced in the ruleset's money by what an everyday good costs in each.
+    const kitGoods = [
+      ...(world.kit.shop ?? []),
+      ...worldSupplyShopGoods(world.kit),
+      ...worldVehicleShopGoods(world.kit),
+    ].filter((thing) => !thing.service);
+    const kitEveryday = worldHomeEverydayPrice(
+      kitGoods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price),
+    );
+    const priced = (name: string): { name: string; price: number; rank: number } | null => {
+      const found = book.entries.find((one) => one.name.toLowerCase() === name.toLowerCase());
+      const cost = found?.entry.item?.cost;
+      if (found && cost && !found.entry.item?.service)
+        return {
+          name: found.name,
+          price: Math.max(1, Math.round(cost.amount * (value.get(gameInventoryCoinRef(cost.unit)) ?? 1))),
+          rank: sizes.indexOf(String(found.entry.item?.sold?.place ?? "")),
+        };
+      if (meta.gameRuleset == null || !kitEveryday) return null;
+      const thing = kitGoods.find((each) => each.name.toLowerCase() === name.toLowerCase());
+      if (!thing) return null;
+      return {
+        name: thing.name,
+        price: Math.max(1, Math.round((thing.price * money.everyday) / kitEveryday)),
+        rank: Math.min(thing.from ?? 0, sizes.length - 1),
+      };
+    };
+    for (const supply of supplies)
+      for (const name of supply.names) {
+        // a vehicle's upkeep only once the party has a vehicle it feeds
+        if (supply.per === "vehicle" && !owned.some((each) => worldSupplyFeeds(supply, each))) break;
+        const found = priced(name);
+        if (!found || found.rank > town.rank) continue;
+        if (goods.some((each) => each.name === found.name)) continue;
+        goods.push({
+          supply: supply.id,
+          name: found.name,
+          price: found.price,
+          said: worldHomeSaid(found.price, money.family),
+        });
+      }
+    // Vehicles (the owner 2026-12-19): one of each the kit's closed ways needs, in the places big enough to sell
+    // it; buying one opens that way. Not offered again once the party owns it.
+    // only where it takes the party somewhere (loop panel r3: a sailing boat in a world with no sea lanes): a way it
+    // opens is one some trip in this world goes by, or one that flies over anything
+    const linked = new Set(world.world.links.map((link) => link.way));
+    const flying = new Set(world.kit.travel.filter((way) => way.crosses === "any").map((way) => way.id));
+    for (const car of worldVehicleShopGoods(world.kit)) {
+      if (!car.ways.some((way) => linked.has(way) || flying.has(way))) continue;
+      const found = priced(car.name);
+      if (!found || found.rank > town.rank) continue;
+      if (owned.some((each) => each.toLowerCase() === found.name.toLowerCase())) continue;
+      if (goods.some((each) => each.name === found.name)) continue;
+      const price = found.price;
+      const feeds = supplies.find((each) => each.per === "vehicle" && worldSupplyFeeds(each, found.name));
+      goods.push({
+        supply: "vehicle",
+        name: found.name,
+        price,
+        said: worldHomeSaid(price, money.family),
+        ...(feeds ? { runsOn: feeds.names.at(-1)! } : {}),
+      });
+    }
+    // what the party's purses hold, so the card can say a good is out of reach before the party tries
+    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+    const purse = gameHomePayers(stacks).reduce(
+      (sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family),
+      0,
+    );
+    return { town, money, goods, purse, purseSaid: worldHomeSaid(purse, money.family) };
+  }
+
+  function overworldSupplyChips(
+    supplies: Awaited<ReturnType<typeof overworldSupplyList>>,
+    meta: Record<string, unknown>,
+  ) {
+    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+    const held = overworldHeld(stacks);
+    const state = worldSupplyState(meta.gameSupplies);
+    return supplies
+      .filter((supply) => supply.per !== "vehicle" || stacks.some((stack) => worldSupplyFeeds(supply, stack.name)))
+      .map((supply) => ({
+        id: supply.id,
+        label: supply.label,
+        use: supply.use,
+        names: supply.names,
+        held: supply.names.reduce((sum, name) => sum + held(name), 0),
+        short: state.short[supply.id] ?? 0,
+      }));
+  }
+
+  function overworldHeld(stacks: readonly GameInventoryStack[]) {
+    return (name: string) => {
+      const want = name.toLowerCase();
+      return stacks
+        .filter((stack) => stack.name.toLowerCase() === want || stack.nickname?.toLowerCase() === want)
+        .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
+    };
+  }
+
+  function overworldHabitatShare(world: GameWorld, cells: readonly number[]) {
+    return (habitats: string[] | "all") => {
+      if (!cells.length) return 0;
+      // a wasteland is harsh all the way out (its ruins and old roads read as urban ground, which halved the cost)
+      if (habitats === "all") return 1;
+      const width = world.world.width;
+      let hits = 0;
+      for (const cell of cells) {
+        const here = worldCellHabitats(world, { x: cell % width, y: Math.floor(cell / width) });
+        if (here.some((one) => habitats.includes(one))) hits++;
+      }
+      return hits / cells.length;
+    };
+  }
+
+  async function overworldMembers(chatId: string, meta: Record<string, unknown>): Promise<number> {
+    const cards = Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 0;
+    const chat = await createChatsStorage(db).getById(chatId);
+    const player = await gamePlayerCardName(db, chatId, meta, chat?.personaId ?? null);
+    return Math.max(1, cards + (player ? 0 : 1));
+  }
+
+  async function overworldUseSupplies(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    at: Omit<WorldSupplyOccasion, "members" | "vehicles">,
+  ): Promise<{ rest?: "half" | "none"; lines: string[] } | null> {
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    if (!supplies.length) return null;
+    const members = await overworldMembers(chatId, meta);
+    const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    let outcome: WorldSupplyOutcome | null = null;
+    let foodBefore = 0;
+    await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const held = overworldHeld(stacks);
+      foodBefore = overworldFoodShort(supplies, worldSupplyState(current.gameSupplies));
+      outcome = worldSupplyTick(supplies, worldSupplyState(current.gameSupplies), held, {
+        ...at,
+        members,
+        vehicles: stacks.map((stack) => stack.name),
+      });
+      const ops = [
+        ...outcome.add.map((each) => ({ op: "add" as const, name: each.name, count: each.count, log: true })),
+        ...outcome.take.map((each) => ({
+          op: "take" as const,
+          name: each.name,
+          count: each.count,
+          as: "used" as const,
+        })),
+      ];
+      const applied = ops.length
+        ? applyGameInventoryOps(stacks, ops, undefined, rules, rollDieSecurely)
+        : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      const short = Object.keys(outcome.state.short).length > 0;
+      return {
+        stacks: applied.stacks,
+        journal: applied.journal,
+        value: null,
+        metadata: {
+          gameSupplies: outcome.state,
+          ...(outcome.lines.length
+            ? {
+                gameActsPending: {
+                  // a line the Game Master has not read yet is not said again (loop panel r3: 21 of 45 lines were one line)
+                  lines: [...pending.lines, ...outcome.lines.filter((line) => !pending.lines.includes(line))].slice(
+                    -60,
+                  ),
+                  ...(pending.notable || short ? { notable: true } : {}),
+                },
+              }
+            : {}),
+        },
+      };
+    });
+    const done = outcome as WorldSupplyOutcome | null;
+    if (!done) return null;
+    // Starving (the owner 2026-12-19): health and a share of its maximum lost for each day without food, the maximum
+    // back once fed. On the members' ruleset sheets; the lines join the digest for the Game Master.
+    const foodAfter = overworldFoodShort(supplies, (done as WorldSupplyOutcome).state);
+    // a ruleset that says what going without food puts on a member (its own condition) keeps to that alone (loop
+    // panel r3: the two starvings ran side by side)
+    const ownStarving = supplies.some((each) => each.use === "day" && each.per === "member" && each.out.condition);
+    const starved = ownStarving
+      ? []
+      : foodAfter > foodBefore
+        ? await starveGameRulesetParty(db, chatId, { starvedDays: foodAfter, newDays: foodAfter - foodBefore })
+        : foodBefore > 0 && foodAfter === 0
+          ? await starveGameRulesetParty(db, chatId, { fed: true })
+          : [];
+    if (starved.length)
+      await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
+        const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+        return { gameActsPending: { lines: [...pending.lines, ...starved].slice(-60), notable: true } };
+      });
+    return { ...(done.rest ? { rest: done.rest } : {}), lines: [...done.lines, ...starved] };
+  }
+
+  function overworldFoodShort(supplies: readonly WorldSupply[], state: { short: Record<string, number> }) {
+    const food =
+      supplies.find((each) => each.id === "provisions") ??
+      supplies.find((each) => each.use === "day" && each.per === "member");
+    return food ? (state.short[food.id] ?? 0) : 0;
+  }
+
+  async function overworldRulesetDefinition(meta: Record<string, unknown>) {
+    if (meta.gameRuleset == null) return null;
+    const pinned = resolveGameRuleset(meta, await loadRulesetRegistry());
+    return pinned?.status === "ok" ? pinned.definition : null;
+  }
+
+  async function overworldRecipes(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const definition = await overworldRulesetDefinition(meta);
+    if (!definition?.items?.recipes?.length) return worldRecipes(world);
+    const book = await loadGameInventoryItemBook(db, { chatId }, "player");
+    return (
+      worldRulesetRecipes(definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name) ??
+      worldRecipes(world)
+    );
+  }
+
+  function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
+    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+    const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
+    // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
+    const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
+    return worldTravelMeans(
+      world.kit,
+      names.filter((name) => !standing.has(name)),
+    );
+  }
+
+  async function overworldHandIn(chatId: string, meta: Record<string, unknown>, world: GameWorld, jobId: string) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const townId = jobId.split(":")[0] ?? "";
+    const job = worldTownJobs(world, townId, day).find((each) => each.id === jobId);
+    if (!job) return new GameRouteRefusal(404, { error: "That order is no longer posted." });
+    const town = world.world.places.find((place) => place.id === job.town)!;
+    const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
+    if (!stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+      return new GameRouteRefusal(409, { error: `Hand it in at ${town.name}.` });
+    const money = await gameHomeMoney(db, chatId);
+    const earned = money
+      ? Math.max(
+          1,
+          Math.round(
+            (await overworldDayFood(chatId, meta, world, money.everyday)) *
+              // the goods, and each member's keep out and back (food and light, a little over: loop panel r3)
+              (job.rate + job.tripDays * 1.5 * (await overworldMembers(chatId, meta))),
+          ),
+        )
+      : 0;
+    const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
+    const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
+    let refused: string | null = null;
+    const line = `filled a gathering order in ${town.name}: ${job.count} × ${job.item}${said ? ` for ${said}` : ""}`;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const done = (current.gameJobsDone as string[] | undefined) ?? [];
+      if (done.includes(job.id)) {
+        refused = "That order is already filled.";
+        return { stacks, journal: [], value: null };
+      }
+      // loop panel r3: a take hands over what there is, so the order checks the whole count is held first
+      if (overworldHeld(stacks)(job.item) < job.count) {
+        refused = `The order wants ${job.count} × ${job.item}.`;
+        return { stacks, journal: [], value: null };
+      }
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
+        { op: "take", name: job.item, count: job.count, as: "sold" },
+      ];
+      if (money && earned > 0) {
+        let rest = earned;
+        for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+          const count = Math.floor(rest / coin.value);
+          if (count > 0) ops.push({ op: "add", name: coin.name, item: coin.item, count, log: true });
+          rest -= count * coin.value;
+        }
+      }
+      const outcome = applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely);
+      if (outcome.results.some((result) => !result.ok)) {
+        refused = `The order wants ${job.count} × ${job.item}.`;
+        return { stacks, journal: [], value: null };
+      }
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: money ? gameHomeGatherCoins(outcome.stacks, money) : outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gameJobsDone: [...done, job.id].slice(-200),
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: {
+            lines: [...pending.lines, line].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    return { line, inventory: committed.stacks };
+  }
+
+  async function overworldLodging(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const money = await gameHomeMoney(db, chatId);
+    const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
+    if (!money || !shop) return null;
+    const members = await overworldMembers(chatId, meta);
+    const food = shop.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
+    const price = Math.max(1, Math.round(food * 0.5 * members));
+    return { price, said: worldHomeSaid(price, money.family), money };
+  }
+
+  async function overworldDayFood(chatId: string, meta: Record<string, unknown>, world: GameWorld, everyday: number) {
+    const shop = await overworldSupplyShop(chatId, meta, world);
+    return shop?.goods.find((good) => good.supply === "provisions")?.price ?? everyday;
+  }
+
+  const STARTING_PURSE_DAYS = 7;
+
+  async function overworldStartingPurse(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const money = await gameHomeMoney(db, chatId);
+    const members = await overworldMembers(chatId, meta);
+    const worth = money
+      ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)
+      : 0;
+    const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      if (current.gamePurseStarted) return { stacks, journal: [], value: null };
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [];
+      if (money && worth > 0) {
+        let rest = worth;
+        for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+          const count = Math.floor(rest / coin.value);
+          if (count > 0) ops.push({ op: "add", name: coin.name, item: coin.item, count, log: true });
+          rest -= count * coin.value;
+        }
+      }
+      const outcome = ops.length
+        ? applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely)
+        : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      const said = money && worth > 0 ? worldHomeSaid(worth, money.family) : undefined;
+      return {
+        stacks: money ? gameHomeGatherCoins(outcome.stacks, money) : outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gamePurseStarted: true,
+          ...(said
+            ? { gameActsPending: { ...pending, lines: [...pending.lines, `set out with ${said}`].slice(-60) } }
+            : {}),
+        },
+      };
+    });
+    return Boolean(committed);
+  }
+
+  async function overworldWork(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const shift = here ? worldTownWork(world, here, day) : null;
+    if (!shift) return new GameRouteRefusal(409, { error: "Nobody is hiring here." });
+    const town = world.world.places.find((place) => place.id === shift.town)!;
+    const stood = walk?.at ?? stoodAt ?? town.at;
+    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+      return new GameRouteRefusal(409, { error: `Work is to be had in ${town.name}.` });
+    const clock = (meta.gameTime as GameTime) ?? createInitialTime();
+    if (clock.hour < 6 || clock.hour >= 17)
+      return new GameRouteRefusal(409, { error: "Nobody takes on hands at this hour; come back in the morning." }); // loop panel r2: a shift across midnight let a second one start at once
+    const money = await gameHomeMoney(db, chatId);
+    // the whole party works the shift, so each member earns a wage (loop panel r3: one wage fed a party of two and no more)
+    const hands = await overworldMembers(chatId, meta);
+    const earned = money
+      ? Math.max(1, Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * shift.rate * hands))
+      : 0;
+    const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
+    const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
+    const minutes = shift.hours * 60;
+    const line = `worked ${shift.hours} hours in ${town.name} (${shift.label.toLowerCase()})${said ? ` for ${said}` : ""}`;
+    let refused: string | null = null;
+    let time: GameTime | null = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const done = (current.gameJobsDone as string[] | undefined) ?? [];
+      if (done.includes(shift.id)) {
+        refused = "The party has already worked a shift here today.";
+        return { stacks, journal: [], value: null };
+      }
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [];
+      if (money && earned > 0) {
+        let rest = earned;
+        for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+          const count = Math.floor(rest / coin.value);
+          if (count > 0) ops.push({ op: "add", name: coin.name, item: coin.item, count, log: true });
+          rest -= count * coin.value;
+        }
+      }
+      const outcome = ops.length
+        ? applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely)
+        : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
+      time = addMinutes((current.gameTime as GameTime) ?? createInitialTime(), minutes);
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: money ? gameHomeGatherCoins(outcome.stacks, money) : outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gameTime: time,
+          gameJobsDone: [...done, shift.id].slice(-200),
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: {
+            lines: [...pending.lines, line].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    if (time)
+      await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
+        time: formatGameTime(time),
+      });
+    await passGameInventoryTime(db, chatId, minutes);
+    // Supplies: the party eats through the shift like any other time (no light: it is worked in town).
+    const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: minutes });
+    return {
+      line,
+      inventory: committed.stacks,
+      formatted: time ? formatGameTime(time) : undefined,
+      supplies: supplied?.lines ?? [],
+    };
+  }
+
+  async function overworldBuy(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { item: string; count: number },
+  ) {
+    const shop = await overworldSupplyShop(chatId, meta, world);
+    if (!shop) return new GameRouteRefusal(409, { error: "Buy supplies in a settlement." });
+    const good = shop.goods.find((each) => each.name.toLowerCase() === body.item.toLowerCase());
+    if (!good) return new GameRouteRefusal(404, { error: `${shop.town.name} does not sell that.` });
+    if (good.supply === "vehicle") body = { ...body, count: 1 }; // one vehicle at a time
+    const owed = good.price * body.count;
+    const said = worldHomeSaid(owed, shop.money.family);
+    const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    let refused: string | null = null;
+    let line = `bought ${body.count} × ${good.name} in ${shop.town.name} for ${said}`;
+    // Bought while short of it (loop panel r2: chips stayed amber after a restock): the shortage ends now, and food
+    // is eaten at once, a meal for each member, which is what ends starving.
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    const supply = supplies.find((each) => each.id === good.supply);
+    const food = supply && overworldFoodShort(supplies, { short: { [supply.id]: 1 } }) > 0 ? supply : undefined;
+    const members = await overworldMembers(chatId, meta);
+    let fed = false;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const paid = gameHomePay(stacks, shop.money, owed);
+      if (!paid.ok) {
+        refused = `That costs ${said}; the party cannot pay it.`;
+        return { stacks, journal: [], value: null };
+      }
+      const state = worldSupplyState(current.gameSupplies);
+      const wasShort = supply ? (state.short[supply.id] ?? 0) > 0 : false;
+      const meal = food && wasShort ? Math.min(body.count, food.count * members) : 0;
+      // a vehicle comes with its first upkeep in the tank (loop panel r3: a bought car or airplane stood still
+      // until fuel was bought, and nothing said so)
+      const tank =
+        good.supply === "vehicle"
+          ? supplies.find((each) => each.per === "vehicle" && worldSupplyFeeds(each, good.name))
+          : undefined;
+      const added = applyGameInventoryOps(
+        paid.stacks,
+        [
+          { op: "add" as const, name: good.name, count: body.count, log: true },
+          ...(tank
+            ? [
+                {
+                  op: "add" as const,
+                  name: tank.names.at(-1)!,
+                  count: Math.max(1, tank.start || tank.count * 3),
+                  log: true,
+                },
+              ]
+            : []),
+          ...(meal > 0 ? [{ op: "take" as const, name: good.name, count: meal, as: "used" as const }] : []),
+        ],
+        undefined,
+        rules,
+        rollDieSecurely,
+      );
+      if (wasShort && supply && (!food || meal >= food.count * members)) {
+        delete state.short[supply.id];
+        fed = Boolean(food);
+      }
+      if (meal > 0) line += `; the party ate ${meal} at once`;
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: added.stacks,
+        journal: [
+          ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+          ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+          ...added.journal,
+        ],
+        value: null,
+        metadata: {
+          ...(supply ? { gameSupplies: state } : {}),
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: {
+            lines: [...pending.lines, line].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    if (fed) {
+      const back = await starveGameRulesetParty(db, chatId, { fed: true });
+      if (back.length) {
+        await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
+          const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+          return { gameActsPending: { lines: [...pending.lines, ...back].slice(-60), notable: true } };
+        });
+        line = [line, ...back].join("; ");
+      }
+    }
+    return {
+      line,
+      inventory: committed.stacks,
+      formatted: formatGameTime((meta.gameTime as GameTime) ?? createInitialTime()),
+    };
+  }
+  const readTown = async (chatId: string) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const found = world ? await townOf(chatId, meta, world) : null;
+    if (!world || !found) return { town: null };
+    const id = found.town.settlementId;
+    const kept = worldTownHd2dKeptFromMetadata(meta).find((each) => each.settlementId === id);
+    const spec = worldTownHd2d(world) ? (kept?.spec ?? worldTownHd2dSpec(world, id)) : null;
+    const settlement = world.world.places.find((place) => place.id === id);
+    const prosperity = found.present.prosperity[id] ?? settlement?.prosperity ?? "modest";
+    const hd2d = spec
+      ? {
+          spec,
+          kept: !!kept,
+          chron: worldTownHd2dChronicle(worldTownChronicle(world, id, found.present), prosperity),
+        }
+      : null;
+    const homes = (found.present.homes ?? []).filter((home) => home.placeId === id);
+    return { town: { ...found.town, at: found.at, visit: found.visit, hd2d, homes } };
+  };
+  const readHomes = async (chatId: string) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    if (!world) return { homes: [] };
+    const { present } = await overworldPlace(chatId, meta, world);
+    return {
+      homes: (present.homes ?? []).map((home) => ({
+        ...home,
+        place: world.world.places.find((place) => place.id === home.placeId)?.name ?? "",
+      })),
+    };
+  };
+  const readTownInterior = async (chatId: string, building: string) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const found = world ? await townOf(chatId, meta, world) : null;
+    if (!world || !found) return new GameRouteRefusal(400, { error: "The party is not in a town." });
+    const interior = worldInterior(world, found.town, building);
+    return interior ? { interior } : new GameRouteRefusal(404, { error: "No such building in this town." });
+  };
+  const askHome = async (chatId: string, rawBody: unknown) => {
+    try {
+      const { quote, owned, meta } = await homeQuote(chatId, rawBody);
+      return { ...quote, owned, party: await homeParty(chatId, meta) };
+    } catch (error) {
+      const status = (error as { statusCode?: number }).statusCode;
+      if (status) return new GameRouteRefusal(status, { error: (error as Error).message });
+      throw error;
+    }
+  };
+  const buyHome = async (chatId: string, body: z.infer<typeof buyHomeSchema>) => {
+    let read: Awaited<ReturnType<typeof homeQuote>>;
+    try {
+      const { how: _how, words: _words, owners: _owners, ...ask } = body as Record<string, unknown>;
+      read = await homeQuote(chatId, ask);
+    } catch (error) {
+      const status = (error as { statusCode?: number }).statusCode;
+      if (status) return new GameRouteRefusal(status, { error: (error as Error).message });
+      throw error;
+    }
+    const { asked, money, settlement, owned, quote } = read;
+    if (owned) return new GameRouteRefusal(409, { error: "The party already has this house." });
+    if (!settlement) return new GameRouteRefusal(400, { error: "The party is not in a town." });
+    const party = await homeParty(chatId, read.meta);
+    const owners = body.owners?.length
+      ? party.filter((name) => body.owners!.some((each) => each.toLowerCase() === name.toLowerCase()))
+      : [party[0]!];
+    if (!owners.length) return new GameRouteRefusal(400, { error: "No one in the party by those names." });
+    const owner = owners.join(" and ");
+    const owed = body.how === "bought" ? quote.price : quote.rent;
+    const said = body.how === "bought" ? quote.priceSaid : quote.rentSaid;
+    const tag = worldHomeTag({
+      words: body.words,
+      place: settlement.name,
+      owners,
+      how: body.how,
+      price: said,
+      status: worldHomeStatusOf(asked.house.dist),
+      key: asked.key,
+      // What the house is like reaches the Game Master only with a buy or a rent, never with a visit.
+      note: worldHomeHouseWords(asked.house, asked.empty),
+    });
+    const committed = await commitGameInventoryChange<{ ok: boolean; reason: string }>(
+      db,
+      chatId,
+      (stacks, metadata) => {
+        const pending = worldHomesPendingFromMetadata(metadata);
+        if (
+          pending.some((each) => each.includes(` house="${asked.key}"`)) ||
+          pending.length >= WORLD_HOMES_PENDING_MAX
+        ) {
+          return { stacks, journal: [], value: { ok: false, reason: "pending" } };
+        }
+        const paid = gameHomePay(stacks, money, owed);
+        if (!paid.ok) return { stacks, journal: [], value: { ok: false, reason: paid.reason } };
+        return {
+          stacks: paid.stacks,
+          journal: [
+            ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+            ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+          ],
+          events: [
+            {
+              title: body.how === "bought" ? "Bought a house" : "Rented a house",
+              content: `${owner} ${body.how === "bought" ? "bought" : "rents"} ${body.words} in ${settlement.name} for ${said}${body.how === "rented" ? " a month" : ""}.`,
+            },
+          ],
+          metadata: { gameHomesPending: [...pending, tag] },
+          value: { ok: true, reason: "" },
+        };
+      },
+    );
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (!committed.value.ok) {
+      return new GameRouteRefusal(committed.value.reason === "cannot-afford" ? 402 : 409, {
+        error:
+          committed.value.reason === "cannot-afford"
+            ? `The party cannot afford ${said}.`
+            : "Another home is waiting to be told; play a turn first.",
+      });
+    }
+    return { ok: true, how: body.how, said, owner, key: asked.key, tag };
+  };
+  const endHome = async (chatId: string, body: z.infer<typeof endHomeSchema>) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const found = world ? await townOf(chatId, meta, world) : null;
+    if (!world || !found) return new GameRouteRefusal(400, { error: "The party is not in a town." });
+    const id = found.town.settlementId;
+    const home = (found.present.homes ?? []).find(
+      (each) => each.placeId === id && each.words.toLowerCase() === body.home.toLowerCase(),
+    );
+    const settlement = world.world.places.find((place) => place.id === id);
+    if (!home || !settlement) return new GameRouteRefusal(400, { error: "The party has no such home here." });
+    if (body.how === "left" && home.how !== "rented")
+      return new GameRouteRefusal(400, { error: "Only a rented home is given up." });
+    if (body.how === "sold" && home.how === "rented")
+      return new GameRouteRefusal(400, { error: "A rented home is not theirs to sell." });
+    let earned = 0;
+    let money: Awaited<ReturnType<typeof gameHomeMoney>> = null;
+    if (body.how === "sold") {
+      money = await gameHomeMoney(db, chatId);
+      if (!money) return new GameRouteRefusal(400, { error: "This game has no money to sell a house for." });
+      const prosperity = found.present.prosperity[id] ?? settlement.prosperity ?? "modest";
+      const worth = body.house
+        ? worldHomeAsk(body.house, prosperity, money.everyday).price
+        : home.priceWords
+          ? (gameHomeWorth(home.priceWords, money) ?? home.price)
+          : home.price;
+      if (worth === undefined) return new GameRouteRefusal(400, { error: "Ask the Game Master to sell this one." });
+      earned = Math.round(worth * 0.8);
+    }
+    const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
+    const tag = worldHomeTag({
+      words: home.words,
+      place: settlement.name,
+      owners: home.owners,
+      how: body.how,
+      ...(said ? { price: said } : {}),
+      ...(home.key ? { key: home.key } : {}),
+    });
+    const storeKey = worldHomeStoreKey(home);
+    const book = earned > 0 ? await loadGameInventoryItemBook(db, { chatId }, "game-master") : undefined;
+    const committed = await commitGameInventoryChange<boolean>(db, chatId, (stacks, metadata) => {
+      const pending = worldHomesPendingFromMetadata(metadata);
+      if (pending.length >= WORLD_HOMES_PENDING_MAX) return { stacks, journal: [], value: false };
+      const stores = worldHomeStoresFromMetadata(metadata);
+      let next = [...stacks];
+      const journal: Array<{ item: string; action: "acquired"; quantity: number }> = [];
+      for (const kept of stores[storeKey] ?? []) {
+        const back = { ...(kept as unknown as GameInventoryStack), id: newGameInventoryStackId(next) };
+        delete back.holder;
+        next.push(back);
+        journal.push({ item: kept.name, action: "acquired", quantity: kept.quantity });
+      }
+      if (money && earned > 0) {
+        let rest = earned;
+        const ops = [];
+        for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+          const count = Math.floor(rest / coin.value);
+          if (count > 0) ops.push({ op: "add" as const, name: coin.name, item: coin.item, count, log: true });
+          rest -= count * coin.value;
+        }
+        const added = applyGameInventoryOps(next, ops, undefined, book);
+        if (added.results.some((result) => !result.ok)) return { stacks, journal: [], value: false };
+        next = gameHomeGatherCoins(added.stacks, money);
+        journal.push(...added.journal.filter((each): each is (typeof journal)[number] => each.action === "acquired"));
+      }
+      const { [storeKey]: _gone, ...otherStores } = stores;
+      return {
+        stacks: next,
+        journal,
+        events: [
+          {
+            title: body.how === "sold" ? "Sold a house" : "Gave up a rented house",
+            content:
+              body.how === "sold"
+                ? `${home.owners.join(" and ")} sold ${home.words} in ${settlement.name} for ${said}.`
+                : `${home.owners.join(" and ")} gave up ${home.words} in ${settlement.name}.`,
+          },
+        ],
+        metadata: { gameHomesPending: [...pending, tag], gameHomeStores: otherStores },
+        value: true,
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (!committed.value)
+      return new GameRouteRefusal(409, { error: "Too many home changes are waiting; play a turn first." });
+    return { ok: true, how: body.how, ...(said ? { said } : {}) };
+  };
+  const storeAtHome = async (chatId: string, { home: words, id, take }: z.infer<typeof storeAtHomeSchema>) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const found = world ? await townOf(chatId, meta, world) : null;
+    if (!found) return new GameRouteRefusal(400, { error: "The party is not in a town." });
+    const home = (found.present.homes ?? []).find(
+      (each) => each.placeId === found.town.settlementId && each.words.toLowerCase() === words.toLowerCase(),
+    );
+    if (!home) return new GameRouteRefusal(400, { error: "The party has no such home here." });
+    const key = worldHomeStoreKey(home);
+    const committed = await commitGameInventoryChange<{ ok: boolean; reason: string }>(
+      db,
+      chatId,
+      (stacks, metadata) => {
+        const stores = worldHomeStoresFromMetadata(metadata);
+        const kept = stores[key] ?? [];
+        if (take) {
+          const stack = kept.find((each) => each.id === id);
+          if (!stack) return { stacks, journal: [], value: { ok: false, reason: "missing" } };
+          const back = { ...(stack as unknown as GameInventoryStack), id: newGameInventoryStackId(stacks) };
+          delete back.holder;
+          return {
+            stacks: [...stacks, back],
+            journal: [{ item: stack.name, action: "acquired" as const, quantity: stack.quantity }],
+            metadata: { gameHomeStores: { ...stores, [key]: kept.filter((each) => each.id !== id) } },
+            value: { ok: true, reason: "" },
+          };
+        }
+        const stack = stacks.find((each) => each.id === id && !each.holder);
+        if (!stack) return { stacks, journal: [], value: { ok: false, reason: "missing" } };
+        if (stack.equipped || stack.bound) return { stacks, journal: [], value: { ok: false, reason: "worn" } };
+        if (kept.length >= WORLD_HOME_STORE_MAX) return { stacks, journal: [], value: { ok: false, reason: "full" } };
+        const left = { ...stack } as GameInventoryStack & Record<string, unknown>;
+        return {
+          stacks: stacks.filter((each) => each.id !== id),
+          journal: [{ item: stack.name, action: "removed" as const, quantity: stack.quantity }],
+          metadata: { gameHomeStores: { ...stores, [key]: [...kept, left as WorldHomeStores[string][number]] } },
+          value: { ok: true, reason: "" },
+        };
+      },
+    );
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (!committed.value.ok) {
+      return new GameRouteRefusal(409, {
+        error:
+          committed.value.reason === "worn"
+            ? "Take it off first."
+            : committed.value.reason === "full"
+              ? "The house holds no more."
+              : "That is not here.",
+      });
+    }
+    return { ok: true };
+  };
+  const readHomeStore = async (chatId: string, { home: words }: z.infer<typeof readHomeStoreSchema>) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const found = world ? await townOf(chatId, meta, world) : null;
+    const home = found?.present.homes?.find(
+      (each) => each.placeId === found.town.settlementId && each.words.toLowerCase() === words.toLowerCase(),
+    );
+    if (!home) return new GameRouteRefusal(400, { error: "The party has no such home here." });
+    const carried = gameHomeStacks(chat.metadata)
+      .filter((each) => !each.holder && !each.equipped && !each.bound)
+      .map((each) => ({ id: each.id, name: each.nickname ?? each.name, quantity: each.quantity }));
+    const kept = (worldHomeStoresFromMetadata(meta)[worldHomeStoreKey(home)] ?? []).map((each) => ({
+      id: each.id,
+      name: (typeof each.nickname === "string" && each.nickname) || each.name,
+      quantity: each.quantity,
+    }));
+    return { home, kept, carried };
+  };
+  const visitTown = async (chatId: string, { to, label, walked }: z.infer<typeof visitTownSchema>) => {
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const found = world ? await townOf(chatId, meta, world) : null;
+    if (!found) return new GameRouteRefusal(400, { error: "The party is not in a town." });
+    const spot = to === WORLD_TOWN_SPOT;
+    if (spot && !label) return new GameRouteRefusal(400, { error: "A spot needs its words." });
+    if (!spot && !worldTownDoor(found.town, to))
+      return new GameRouteRefusal(400, { error: "No such place in this town." });
+    if (to === found.at && walked === undefined)
+      return new GameRouteRefusal(400, { error: "The party is already there." });
+    const path = walked === undefined ? (worldTownPath(found.town, found.at, to) ?? []) : [];
+    const minutes =
+      walked === undefined
+        ? worldTownMinutes(found.town, found.at, to)
+        : Math.max(1, Math.round(walked / WORLD_TOWN_HD2D_CELLS_PER_MINUTE));
+    let visit: WorldTownVisit | undefined;
+    let time: GameTime | undefined;
+    const updated = await chats.patchMetadata(chatId, (fresh) => {
+      // A turn told the visit, another visit landed, or the party walked to another settlement, since the
+      // town was read.
+      if (
+        (worldTownVisitFromMetadata(fresh)?.id ?? null) !== (found.pending?.id ?? null) ||
+        (worldWalkFromMetadata(fresh)?.id ?? null) !== (worldWalkFromMetadata(meta)?.id ?? null)
+      ) {
+        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+      }
+      visit = {
+        id: crypto.randomUUID(),
+        settlementId: found.town.settlementId,
+        to,
+        minutes: (found.visit?.minutes ?? 0) + minutes,
+        // Every cell walked since the last turn told, for the story's step events (map events).
+        steps: [...(found.visit?.steps ?? []), ...path].slice(-WORLD_WALK_STEPS_MAX),
+        ...(spot ? { label } : {}),
+      };
+      time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
+      return {
+        gameTownVisit: visit,
+        // A spot is no door of the 2D town: the party is still where it last stood there.
+        gameTownSpot: { settlementId: found.town.settlementId, at: spot ? found.at : to },
+        gameTime: time,
+      };
+    });
+    if (!updated || !visit || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
+      time: formatGameTime(time),
+    });
+    await passGameInventoryTime(db, chatId, minutes);
+    return { visit, at: to, path, minutes, time, formatted: formatGameTime(time) };
+  };
+  const saveTownHd2d = async (chatId: string, body: z.infer<typeof saveTownHd2dSchema>) => {
+    const chats = createChatsStorage(db);
+    const updated = await chats.patchMetadata(chatId, (fresh) => ({
+      ...(body.spot
+        ? { gameTownHd2dSpots: worldTownHd2dSpotsWith(worldTownHd2dSpotsFromMetadata(fresh), body.spot) }
+        : {}),
+      ...(body.brief ? { gameTownHd2dBrief: body.brief } : {}),
+      // The town as first seen: kept once, never replaced.
+      ...(body.kept
+        ? { gameTownHd2dKept: worldTownHd2dKeptWith(worldTownHd2dKeptFromMetadata(fresh), body.kept) }
+        : {}),
+    }));
+    if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
+    return { ok: true };
+  };
+  const readOverworld = async (chatId: string) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    let meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    if (!world) return { overworld: null };
+    if (!worldSupplyState(meta.gameSupplies).started && (await overworldUseSupplies(chat.id, meta, world, {}))) {
+      meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
+    }
+    if (!meta.gamePurseStarted && (await overworldStartingPurse(chat.id, meta, world))) {
+      meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
+    }
+    const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(chatId, meta, world);
+    const locked = Object.fromEntries([...locks].filter(([, lock]) => lock === "sealed"));
+    const hidden = new Set([...locks].filter(([, lock]) => lock === "hidden").map(([id]) => id));
+    const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime) ?? createInitialTime());
+    const nodesTaken = Object.entries((meta.gameNodesTaken as Record<string, number> | undefined) ?? {})
+      .filter(([, until]) => until > nowMinutes)
+      .map(([id]) => id);
+    return {
+      overworld: {
+        here,
+        walk,
+        nodesTaken,
+        jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
+        // Transport lines for hire (fork): the game's everyday price and coins, so the card can quote a fare.
+        ...(await (async () => {
+          if (!worldTransportLines(world).length) return {};
+          const money = await gameHomeMoney(db, chatId);
+          if (!money) return {};
+          // what the party holds and how many ride, so the card can show a trip's fare before it is walked
+          const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+          const purse = gameHomePayers(stacks).reduce(
+            (sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family),
+            0,
+          );
+          const members = await overworldMembers(chatId, meta);
+          return { fares: { everyday: money.everyday, family: money.family, purse, members } };
+        })()),
+        // A ruleset's own recipes (1.870), in place of the setting's.
+        ...(await (async () => {
+          const definition = await overworldRulesetDefinition(meta);
+          return definition?.items?.recipes?.length ? { recipes: await overworldRecipes(chatId, meta, world) } : {};
+        })()),
+        // Waystones the party touched (fork, waystones.ts): the stones themselves come from the world.
+        waystones: ((meta.gameWaystones as string[] | undefined) ?? []).slice(-200),
+        // Fast travel only by what the party can take (fork): the kit's way ids open to it.
+        ...(await (async () => {
+          const supplies = await overworldSupplyList(chatId, meta, world);
+          const means = overworldMeans(world, meta, supplies);
+          // Supplies (supplies.ts): what the party holds of each, and which have run short.
+          return {
+            ...(means ? { means: [...means.ways] } : {}),
+            // a vehicle's upkeep only for a vehicle the party has
+            supplies: overworldSupplyChips(supplies, meta),
+            sight: await overworldSight(chatId, meta, world),
+            // Buildings the story placed beside another (ledger "stands", fork): each such town's named buildings, so the
+            // map's miniature town is planned with the real building beside its anchor, as the walked town is.
+            townPlaced: (() => {
+              const out: Record<
+                string,
+                Array<{ name?: string; role?: string; use?: string; kind?: string; near?: string }>
+              > = {};
+              for (const placeId of new Set((present?.stands ?? []).map((each) => each.placeId))) {
+                const town = worldTown(world, placeId, present);
+                if (!town?.buildings.some((each) => each.near)) continue;
+                out[placeId] = town.buildings
+                  .filter((each) => each.near || each.name)
+                  .map((each) => ({
+                    ...(each.name ? { name: each.name } : {}),
+                    ...(each.role ? { role: each.role } : {}),
+                    ...(each.use ? { use: each.use } : {}),
+                    ...(each.kind ? { kind: each.kind } : {}),
+                    ...(each.near ? { near: each.near } : {}),
+                  }));
+              }
+              return out;
+            })(),
+            // Supplies for sale where the party stands (none out in the wild).
+            ...(await overworldSupplyShop(chatId, meta, world).then((shop) => ({
+              supplyShop: shop?.goods ?? [],
+              supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
+            }))),
+            // a night's rooms where the party stands (a town has no wild to camp in)
+            ...(await overworldLodging(chatId, meta, world).then((room) =>
+              room ? { lodging: { price: room.price, said: room.said } } : {},
+            )),
+          };
+        })()),
+        // Exploration: the land seen, with the party's own surroundings (a game from before it was kept).
+        seen: (() => {
+          const spot = at ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
+          return worldSeenMark(
+            meta.gameSeen as string | undefined,
+            world.world.width,
+            world.world.height,
+            spot ? [spot] : [],
+            WORLD_SEEN_RADIUS + 1.5,
+          );
+        })(),
+        // Free roaming: where the party stands in the wild (a map point), else it stands at `here`.
+        at,
+        ruined: present.ruined,
+        // Only when the story keeps a site closed: an overworld without any reads as it always did.
+        ...(Object.keys(locked).length ? { locked } : {}),
+        ...(hidden.size ? { hidden: [...hidden] } : {}),
+        // HD-2D towns as first seen (fork): the 3D map draws each settlement from the same plan its town is walked in.
+        ...(() => {
+          const kept = worldTownHd2dPlanned(world) ? worldTownHd2dKeptFromMetadata(meta) : [];
+          return kept.length ? { towns: Object.fromEntries(kept.map((each) => [each.settlementId, each.spec])) } : {};
+        })(),
+        // Only when the story holds a place at a season (1.351).
+        ...(Object.keys(seasons).length ? { seasons } : {}),
+        // Only when the Game Master holds a place at night, dusk or day (environment.ts).
+        ...(Object.keys(lights).length ? { lights } : {}),
+        ...(Object.keys(weathers).length ? { weathers } : {}),
+        // Region spawns (MRPG games): each settlement's level band and each cell's, for the danger view
+        // and its band editor. Bands as set (story, hand or map), before the game's difficulty shifts them.
+        ...(await (async () => {
+          const spawns = regionSpawnGame(world, meta, (await gameRepliesBefore(db, chat.id)).all);
+          return spawns
+            ? {
+                bands: {
+                  settlements: worldSettlementBands(spawns.game),
+                  cells: worldBandCells(spawns.game),
+                  difficulty: spawns.difficulty,
+                },
+              }
+            : {};
+        })()),
+      },
+    };
+  };
+  const walkOverworld = async (chatId: string, { to, onFoot }: z.infer<typeof gameRouteOverworldWalkBodySchema>) => {
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
+    const { here, walk, locks } = await overworldPlace(chatId, meta, world);
+    if (locks.has(to)) return new GameRouteRefusal(400, { error: "That place is closed to the party for now." });
+    const ownMeans = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
+    const means = onFoot ? worldMeansWithoutFares(world.kit, ownMeans) : ownMeans;
+    const route = here ? worldTrip(world, here, to, means) : null;
+    if (!route) {
+      const open = here && means ? worldTrip(world, here, to) : null;
+      const closed = open && means ? open.legs.find((leg) => !worldLinkBy(leg, means)) : undefined;
+      const needs = closed ? worldWayNeeds(world.kit, closed.way) : undefined;
+      return new GameRouteRefusal(400, {
+        error: needs ? `The party cannot get there without ${needs}.` : "No way leads there from where the party is.",
+        ...(needs ? { needs } : {}),
+      });
+    }
+    const fareMoney = await gameHomeMoney(db, chatId);
+    const members = await overworldMembers(chatId, meta);
+    const tripFare = fareMoney
+      ? worldTripFare(world.kit, route.legs, fareMoney.everyday, members)
+      : { fare: 0, ways: [] };
+    const fare = tripFare.fare;
+    if (fare > 0 && fareMoney) {
+      const said = worldHomeSaid(fare, fareMoney.family);
+      let broke = false;
+      const lines = tripFare.ways.join(", ");
+      await commitGameInventoryChange(db, chatId, (stacks, current) => {
+        const paid = gameHomePay(stacks, fareMoney, fare);
+        if (!paid.ok) {
+          broke = true;
+          return { stacks, journal: [], value: null };
+        }
+        const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+        return {
+          stacks: paid.stacks,
+          journal: paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+          value: null,
+          metadata: {
+            gameActsPending: {
+              lines: [...pending.lines, `paid ${said} in fares (${lines})`].slice(-60),
+              ...(pending.notable ? { notable: true } : {}),
+            },
+          },
+        };
+      });
+      if (broke)
+        return new GameRouteRefusal(400, { error: `The fare there is ${said}; the party cannot pay it.`, fare: said });
+    }
+    let walked: WorldWalk | undefined;
+    let time: GameTime | undefined;
+    const updated = await chats.patchMetadata(chatId, (fresh) => {
+      // A turn told the walk, or another walk landed, since the route was read: the party is elsewhere.
+      if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null)) {
+        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+      }
+      walked = worldWalkJoined(walk, route, crypto.randomUUID());
+      time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(route.days * 24 * 60));
+      // Exploration (explore.ts): the land along the way is seen.
+      const { width, height } = world.world;
+      const dest = world.world.places.find((each) => each.id === to);
+      const gameSeen = worldSeenMark(fresh.gameSeen as string | undefined, width, height, [
+        ...worldCellPoints(
+          route.legs.flatMap((leg) => leg.path ?? []),
+          width,
+        ),
+        ...(dest ? [dest.at] : []),
+      ]);
+      // fast travel ends at the place: the party no longer stands out in the wild
+      return { gameWorldWalk: walked, gameTime: time, gameWorldAt: null, gameSeen };
+    });
+    if (!updated || !walked || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
+      time: formatGameTime(time),
+    });
+    await passGameInventoryTime(db, chatId, Math.round(route.days * 24 * 60));
+    const routeCells = route.legs.flatMap((leg) => leg.path ?? []);
+    const supplied = await overworldUseSupplies(chatId, meta, world, {
+      awayMinutes: Math.round(route.days * 24 * 60),
+      habitatShare: overworldHabitatShare(world, routeCells),
+      vehicleCells: route.legs.map((leg) => ({
+        means: `${leg.way.replace(/[_-]/g, " ")} ${(world.kit.travel.find((way) => way.id === leg.way)?.needs ?? []).join(" ")}`,
+        cells: (leg.path ?? []).length,
+      })),
+    });
+    return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [] };
+  };
+  const readOverworldMeeting = async (chatId: string) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const walk = worldWalkFromMetadata(meta);
+    if (!world || !walk) return { text: "" };
+    const replies = (await gameRepliesBefore(db, chatId)).all;
+    const spawns = regionSpawnGame(world, meta, replies);
+    if (spawns) return { text: regionWalkEncounterText(spawns, walk) };
+    const rulesetSpawns = await rulesetSpawnGame(world, meta, replies);
+    return { text: rulesetSpawns ? rulesetWalkEncounterText(rulesetSpawns, walk) : "" };
+  };
+  const roamOverworld = async (chatId: string, { path }: z.infer<typeof roamOverworldSchema>) => {
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
+    const { here, walk, at: stoodAt, told, locks } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? place?.at;
+    if (!stood || !place) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
+      return new GameRouteRefusal(409, { error: "The party has moved since; try again." });
+    const owned = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
+    const pace = Math.max(
+      1,
+      ...world.kit.travel
+        .filter(
+          (way) =>
+            way.needs?.length &&
+            (owned ? owned.ways.has(way.id) : false) &&
+            (way.crosses === "any" || world.kit.scale === "sector"),
+        )
+        .map((way) => way.speed ?? 1),
+    );
+    const steps = worldRoamSteps(world, path[0]!, path.slice(1), pace);
+    if ("error" in steps) return new GameRouteRefusal(400, { error: steps.error });
+    const roamId = randomUUID();
+    const sight = await overworldSight(chatId, meta, world);
+    const replies = (await gameRepliesBefore(db, chatId)).all;
+    const spawns = regionSpawnGame(world, meta, replies);
+    const rulesetSpawns = spawns ? null : await rulesetSpawnGame(world, meta, replies);
+    const met = spawns
+      ? worldRoamEncounter({
+          game: spawns.game,
+          roamId,
+          cells: steps.cells,
+          setting: spawns.setting,
+          difficulty: spawns.difficulty,
+          partySize: Math.max(1, spawns.partyLevels.length || 1),
+          odds: sight < WORLD_SEEN_RADIUS ? 1.5 : 1,
+        })
+      : rulesetSpawns
+        ? rulesetRoamEncounter(rulesetSpawns, roamId, steps.cells, sight < WORLD_SEEN_RADIUS ? 1.5 : 1)
+        : null;
+    const width = world.world.width;
+    const at: WorldPoint = met
+      ? { x: steps.cells[met.step]! % width, y: Math.floor(steps.cells[met.step]! / width) }
+      : path.at(-1)!;
+    const days = met && steps.cells.length ? (steps.days * (met.step + 1)) / steps.cells.length : steps.days;
+    const shown = new Set(
+      worldSites(world)
+        .map((each) => each.id)
+        .filter((id) => locks.get(id) !== "hidden"),
+    );
+    let near = place;
+    for (const each of world.world.places)
+      if (
+        (each.rank !== undefined || shown.has(each.id)) &&
+        Math.hypot(each.at.x - at.x, each.at.y - at.y) < Math.hypot(near.at.x - at.x, near.at.y - at.y)
+      )
+        near = each;
+    let roamed: WorldWalk | undefined;
+    let time: GameTime | undefined;
+    let found: typeof world.world.places = [];
+    const updated = await chats.patchMetadata(chatId, (fresh) => {
+      const pending = worldWalkFromMetadata(fresh);
+      if ((pending?.id ?? null) !== (walk?.id ?? null)) {
+        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+      }
+      roamed = {
+        id: roamId,
+        from: pending?.from ?? place.id,
+        to: near.id,
+        days: Math.round(((pending?.days ?? 0) + days) * 10_000) / 10_000,
+        ways: pending?.ways ?? [],
+        at: { x: Math.round(at.x * 100) / 100, y: Math.round(at.y * 100) / 100 },
+        ...(met ? { met: { x: met.encounter.at.x, y: met.encounter.at.y, id: roamId } } : {}),
+      };
+      // a game from before the seen land was kept starts with the party's own surroundings, as the map shows it
+      const seenStored =
+        (fresh.gameSeen as string | undefined) ??
+        worldSeenMark(undefined, width, world.world.height, [stood], WORLD_SEEN_RADIUS + 1.5);
+      const seenNow = worldSeenMark(
+        seenStored,
+        width,
+        world.world.height,
+        [...worldCellPoints(steps.cells, width), at],
+        sight,
+      );
+      const seenBits = worldSeenBits(seenNow, width, world.world.height);
+      const seenBefore = worldSeenBits(seenStored, width, world.world.height);
+      const discovered = (fresh.gameDiscovered as string[] | undefined) ?? [];
+      found = world.world.places.filter(
+        (each) =>
+          (each.rank !== undefined || shown.has(each.id)) &&
+          !discovered.includes(each.id) &&
+          each.id !== place.id &&
+          seenBits[Math.round(each.at.y) * width + Math.round(each.at.x)] === 1 &&
+          seenBefore[Math.round(each.at.y) * width + Math.round(each.at.x)] !== 1,
+      );
+      time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(days * 24 * 60));
+      return {
+        gameWorldWalk: roamed,
+        gameTime: time,
+        gameWorldAt: { ...roamed.at!, near: near.id, place: told?.name ?? null },
+        gameSeen: seenNow,
+        // Discoveries (exploration): a place or a site the story shows, seen for the first time on this roam,
+        // goes to the Game Master in the digest, once.
+        ...(found.length
+          ? {
+              gameDiscovered: [...discovered, ...found.map((each) => each.id)].slice(-400),
+              gameActsPending: {
+                lines: [
+                  ...(((fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] }).lines ?? []),
+                  ...found.map((each) => `came upon ${each.name}`),
+                ].slice(-60),
+                notable: true,
+              },
+            }
+          : {}),
+      };
+    });
+    if (!updated || !roamed || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(db, chatId, Math.round(days * 24 * 60));
+    const roamMinutes = Math.round(days * 24 * 60);
+    const supplied = await overworldUseSupplies(chatId, meta, world, {
+      awayMinutes: roamMinutes,
+      darkMinutes: overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), roamMinutes),
+      habitatShare: overworldHabitatShare(world, steps.cells),
+    });
+    const after = await chats.getById(chatId);
+    const chips = after
+      ? overworldSupplyChips(
+          await overworldSupplyList(chatId, parseMeta(after.metadata), world),
+          parseMeta(after.metadata),
+        )
+      : undefined;
+    return {
+      supplies: supplied?.lines ?? [],
+      ...(chips ? { supplyChips: chips } : {}),
+      walk: roamed,
+      at: roamed.at,
+      met: !!met,
+      time,
+      formatted: formatGameTime(time),
+      discovered: found.map((each) => each.name),
+    };
+  };
+  const actOverworld = async (chatId: string, body: z.infer<typeof actOverworldSchema>) => {
+    const from = body.at;
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
+    if (body.kind === "job") return overworldHandIn(chatId, meta, world, body.job);
+    if (body.kind === "work") return overworldWork(chatId, meta, world);
+    if (body.kind === "waystone") return overworldWaystone(chatId, meta, world, body);
+    if (body.kind === "hire") return overworldHire(chatId, meta, world, body);
+    if (body.kind === "buy") return overworldBuy(chatId, meta, world, body);
+    if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body);
+    const target = body.target;
+    const node = worldGatherNode(world, target);
+    if (!node) return new GameRouteRefusal(404, { error: "Nothing to gather there." });
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? place?.at;
+    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    const near = (p: { x: number; y: number }) => Math.hypot(p.x - node.at.x, p.y - node.at.y) <= WORLD_GATHER_REACH;
+    if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
+      return new GameRouteRefusal(409, { error: "The party is too far away." });
+    const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    const definition = await overworldRulesetDefinition(meta);
+    const rulesetTable = worldRulesetGatherTable(
+      definition,
+      worldCellHabitats(world, { x: Math.round(node.at.x), y: Math.round(node.at.y) }),
+      node.kind,
+    );
+    let refused: string | null = null;
+    let took: ReturnType<typeof worldGatherRoll> | null = null;
+    let clock: GameTime | null = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const time = (current.gameTime as GameTime) ?? createInitialTime();
+      const now = gameTimeMinutes(time);
+      const taken = { ...((current.gameNodesTaken as Record<string, number> | undefined) ?? {}) };
+      if ((taken[node.id] ?? -Infinity) > now) {
+        refused = "Already taken; it has not grown back yet.";
+        return { stacks, journal: [], value: null };
+      }
+      const counter = Number(current.gameActCount ?? 0) + 1;
+      let roll = worldGatherRoll(world, node, counter);
+      let ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
+        { op: "add", name: roll.item, count: roll.count, log: true },
+      ];
+      const drops =
+        definition && rulesetTable && rules
+          ? (rollRulesetLootTable(
+              definition,
+              rules,
+              rulesetTable,
+              rulesetCombatRoller((world.seed ^ Number(node.id.slice(1))) >>> 0, counter),
+            ) ?? [])
+          : [];
+      if (drops.length) {
+        const said = drops.map((drop) => `${drop.count} × ${drop.name}`).join(", ");
+        roll = { ...roll, item: drops[0]!.name, count: drops[0]!.count, rare: false, line: `gathered ${said}` };
+        ops = drops.map((drop) => ({
+          op: "add" as const,
+          name: drop.name,
+          item: drop.item,
+          count: drop.count,
+          log: true,
+        }));
+      }
+      const outcome = applyGameInventoryOps(stacks, ops, undefined, rules, rollDieSecurely);
+      took = roll;
+      clock = addMinutes(time, roll.minutes);
+      taken[node.id] = now + WORLD_GATHER_REGROW_DAYS * 24 * 60;
+      for (const [id, until] of Object.entries(taken)) if (until <= now) delete taken[id];
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gameNodesTaken: taken,
+          gameActCount: counter,
+          gameCollected: {
+            ...((current.gameCollected as Record<string, { kind: string; count: number; rare?: boolean }>) ?? {}),
+            [roll.item]: {
+              kind: node.kind,
+              count:
+                ((current.gameCollected as Record<string, { count?: number }> | undefined)?.[roll.item]?.count ?? 0) +
+                roll.count,
+              ...(roll.rare ? { rare: true } : {}),
+            },
+          },
+          gameTime: clock,
+          gameActsPending: { lines: [...pending.lines, roll.line].slice(-60), notable: !!pending.notable || roll.rare },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    const roll = took as ReturnType<typeof worldGatherRoll> | null;
+    const time = clock as GameTime | null;
+    if (!roll || !time) return new GameRouteRefusal(500, { error: "Nothing was taken." });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(db, chatId, roll.minutes);
+    return {
+      node: node.id,
+      item: roll.item,
+      count: roll.count,
+      rare: roll.rare,
+      line: roll.line,
+      time,
+      formatted: formatGameTime(time),
+      inventory: committed.stacks,
+    };
+  };
+
+  return {
+    readTown,
+    readHomes,
+    readTownInterior,
+    askHome,
+    buyHome,
+    endHome,
+    storeAtHome,
+    readHomeStore,
+    visitTown,
+    saveTownHd2d,
+    readOverworld,
+    walkOverworld,
+    readOverworldMeeting,
+    roamOverworld,
+    actOverworld,
+    overworldPlace,
+    townOf,
+    overworldUseSupplies,
+  };
+}
