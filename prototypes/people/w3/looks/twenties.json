@@ -1,0 +1,361 @@
+[
+{
+"id": "w01",
+"outfit": "flapper",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ub",
+"hat": "cloche"
+},
+{
+"id": "w02",
+"outfit": "flapper",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "uj"
+},
+{
+"id": "w03",
+"outfit": "daydress",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uj"
+},
+{
+"id": "w04",
+"outfit": "furcoat",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ub",
+"hat": "cloche"
+},
+{
+"id": "w05",
+"outfit": "daydress",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "hi",
+"hat": "straw"
+},
+{
+"id": "w06",
+"outfit": "curvy-daydress",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "us"
+},
+{
+"id": "w07",
+"outfit": "curvy-daydress",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ub",
+"hat": "cloche"
+},
+{
+"id": "w08",
+"outfit": "furcoat",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "uj"
+},
+{
+"id": "w09",
+"outfit": "daydress",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "hb"
+},
+{
+"id": "w10",
+"outfit": "overcoat",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uj",
+"hat": "fedora"
+},
+{
+"id": "w11",
+"outfit": "flapper",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ub",
+"orn": [
+"ofeather"
+]
+},
+{
+"id": "m01",
+"outfit": "threepiece",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ua",
+"hat": "fedora"
+},
+{
+"id": "m02",
+"outfit": "overcoat",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "ua",
+"hat": "fedora",
+"beard": "ba"
+},
+{
+"id": "m03",
+"outfit": "threepiece",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "he",
+"hat": "tophat",
+"wear": [
+"glasses"
+]
+},
+{
+"id": "m04",
+"outfit": "waistcoat",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"hat": "flatcap"
+},
+{
+"id": "m05",
+"outfit": "heavy-threepiece",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "ua"
+},
+{
+"id": "m06",
+"outfit": "threepiece",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ua"
+},
+{
+"id": "m07",
+"outfit": "muscular-waistcoat",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uh",
+"beard": "be"
+},
+{
+"id": "m08",
+"outfit": "slim-overcoat",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"hat": "fedora"
+},
+{
+"id": "m09",
+"outfit": "waistcoat",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "hl",
+"hat": "flatcap",
+"beard": "bc"
+},
+{
+"id": "m10",
+"outfit": "waistcoat",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "straw"
+},
+{
+"id": "m11",
+"outfit": "dwarf-waistcoat",
+"race": "dwarf",
+"face": "fg",
+"sex": "m",
+"hair": "ua",
+"hat": "flatcap"
+},
+{
+"id": "k01",
+"outfit": "kid-knick",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "uh",
+"kid": true,
+"hat": "flatcap"
+},
+{
+"id": "k02",
+"outfit": "kid-sailor",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "ub",
+"kid": true,
+"colours": {
+"white": [
+"#ece4d4",
+"#8fa8c8",
+"#d8a8a8",
+"#8aa898"
+],
+"second": [
+"#2e3a5a",
+"#5a2f3a"
+]
+}
+},
+{
+"id": "k03",
+"outfit": "kid-knick",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "c4",
+"kid": true
+},
+{
+"id": "k04",
+"outfit": "kid-sailor",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "hh",
+"kid": true,
+"colours": {
+"white": [
+"#ece4d4",
+"#8fa8c8",
+"#d8a8a8",
+"#8aa898"
+],
+"second": [
+"#2e3a5a",
+"#5a2f3a"
+]
+}
+},
+{
+"id": "k05",
+"outfit": "kid-sailor",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "hk",
+"kid": true,
+"colours": {
+"white": [
+"#ece4d4",
+"#8fa8c8",
+"#d8a8a8",
+"#8aa898"
+],
+"second": [
+"#2e3a5a",
+"#5a2f3a"
+]
+}
+},
+{
+"id": "k06",
+"outfit": "kid-knick",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "ua",
+"kid": true
+},
+{
+"id": "g01",
+"outfit": "bobby",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"hat": "peaked",
+"role": "guard",
+"colours": {
+"second": [
+"#23283c",
+"#2a3048"
+],
+"main": [
+"#23283c"
+],
+"metal": [
+"#d8c890",
+"#d9a93f"
+]
+}
+},
+{
+"id": "g02",
+"outfit": "bobby",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "peaked",
+"beard": "ba",
+"role": "guard",
+"colours": {
+"second": [
+"#23283c",
+"#2a3048"
+],
+"main": [
+"#23283c"
+],
+"metal": [
+"#d8c890",
+"#d9a93f"
+]
+}
+},
+{
+"id": "g03",
+"outfit": "bobby",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "uf",
+"hat": "peaked",
+"role": "guard",
+"colours": {
+"second": [
+"#23283c",
+"#2a3048"
+],
+"main": [
+"#23283c"
+],
+"metal": [
+"#d8c890",
+"#d9a93f"
+]
+}
+}
+]

@@ -100,6 +100,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     if (!next) return;
     const t = new THREE.TextureLoader().load(next, () => {
       if (disposed || texture !== t) { t.dispose(); return; }
+      if (t.image.height >= 960) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; }   // the drawn people, seen from afar
       sprite.material.map = t; sprite.material.needsUpdate = true; sprite.visible = !!marker; standard.visible = false;
     }, undefined, () => { if (texture === t) { texture = null; sprite.visible = false; standard.visible = true; } t.dispose(); });
     t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;

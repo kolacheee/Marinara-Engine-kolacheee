@@ -170,8 +170,10 @@ export function CreatureArtFigure({
       data-creature-art={creature.id}
       data-facing={facing}
       data-flying={flaps !== null ? "" : undefined}
-      className="pointer-events-none absolute block [image-rendering:pixelated]"
+      className="pointer-events-none absolute block"
       style={{
+        // Small sheets are blown up and stay crisp; the finely drawn people are shown smaller than drawn, so they blend.
+        imageRendering: frame.sw >= 96 ? "auto" : "pixelated",
         // Bottom centred on the cell the element stands for.
         left: `calc(50% + ${percent(box.left - 0.5)})`,
         bottom: `calc(50% - ${percent(0.5)})`,

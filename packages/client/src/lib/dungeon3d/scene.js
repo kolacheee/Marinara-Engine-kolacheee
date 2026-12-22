@@ -21,7 +21,7 @@ import { SET_PROPS, owTex, owBase } from './props.js';
 import { HOUSE_SETS, houseLook } from './house-look.js';
 import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, portcullis, siteLink } from './props-house.js';
 import { mergeStill } from '../hd2d/merge-static.js';
-import { figureFit } from '../hd2d/party-figures.js';
+import { figureFit, fine } from '../hd2d/party-figures.js';
 
 const WH = 2.3, STUB = .42, EXIT = 5;
 const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -474,7 +474,7 @@ export async function mountDungeon3d(host, opts) {
   const initChar = (C) => { C.fallback = C.m.material.map; C.last = C.pos.clone(); C.facing = 'down'; C.step = 0; C.sheet = false; C.png = null; C.texture = null; C.dead = false; return C; };
   initChar(lead);
   const applyTexture = (C, texture, sheet) => {
-    C.sheet = sheet; C.fit = sheet ? figureFit(texture.image) : { size: 1, feet: 0 };
+    C.sheet = sheet; C.fit = sheet ? figureFit(texture.image, C.h) : { size: 1, feet: 0 };
     C.m.scale.set((sheet ? .75 : 1) * C.fit.size, C.fit.size, 1); // 48:96 sheet cells, 32:48 static figures; as tall as in the towns
     C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = texture;
     C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true;
@@ -485,7 +485,7 @@ export async function mountDungeon3d(host, opts) {
     if (!png) return;
     const t = new THREE.TextureLoader().load(png, () => {
       if (C.dead || C.texture !== t) { t.dispose(); return; }
-      applyTexture(C, t, true);
+      fine(t); applyTexture(C, t, true);
     }, undefined, () => { if (C.texture === t) { C.texture = null; applyTexture(C, C.fallback, false); } t.dispose(); });
     t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
     t.repeat.set(1 / 3, 1 / 4); t.offset.set(1 / 3, 3 / 4); C.texture = t;

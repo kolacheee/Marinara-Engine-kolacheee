@@ -144,7 +144,7 @@ for (const kit of kits) {
     const sheet = pack.sheets[0]!;
     assert.equal(sheet.png, `/party-sprites/${kit}/${slot % 4}.png`);
     const png = readFileSync(new URL(`../../packages/client/public${sheet.png}`, import.meta.url));
-    assert.deepEqual(inspectPartySpritePng(png), { width: 144, height: 384 });
+    assert.deepEqual(inspectPartySpritePng(png), { width: 360, height: 960 });
     // Runtime art uses a trusted public URL; validate the portable pack contract with the actual bytes.
     creaturePackSchema.parse({
       ...pack,
@@ -153,7 +153,7 @@ for (const kit of kits) {
     for (const [row, facing] of (["down", "left", "right", "up"] as const).entries()) {
       for (const frame of [0, 1, 2] as const) {
         const crop = creatureArtFrame(pack, creature, 0, facing, frame);
-        assert.deepEqual([crop.sx, crop.sy, crop.sw, crop.sh], [frame * 48, row * 96, 48, 96]);
+        assert.deepEqual([crop.sx, crop.sy, crop.sw, crop.sh], [frame * 120, row * 240, 120, 240]);
       }
     }
   }

@@ -1,0 +1,388 @@
+[
+{
+"id": "w01",
+"outfit": "scavver",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ug"
+},
+{
+"id": "w02",
+"outfit": "ragdress",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "up"
+},
+{
+"id": "w03",
+"outfit": "poncho",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "hi"
+},
+{
+"id": "w04",
+"outfit": "duster",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "n3",
+"hat": "cowboy"
+},
+{
+"id": "w05",
+"outfit": "raider",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "us"
+},
+{
+"id": "w06",
+"outfit": "curvy-ragdress",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ur"
+},
+{
+"id": "w07",
+"outfit": "scavver",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ue",
+"hat": "goggles"
+},
+{
+"id": "w08",
+"outfit": "ragdress",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "hg",
+"hat": "straw"
+},
+{
+"id": "w09",
+"outfit": "raider",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "un",
+"wear": [
+"eyepatch"
+]
+},
+{
+"id": "w10",
+"outfit": "poncho",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hat": "headscarf"
+},
+{
+"id": "w11",
+"outfit": "duster",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "hj"
+},
+{
+"id": "m01",
+"outfit": "duster",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"hat": "cowboy"
+},
+{
+"id": "m02",
+"outfit": "raider",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "ho",
+"beard": "bc"
+},
+{
+"id": "m03",
+"outfit": "poncho",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "he",
+"beard": "bd"
+},
+{
+"id": "m04",
+"outfit": "scavver",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"hat": "gasmask"
+},
+{
+"id": "m05",
+"outfit": "muscular-raider",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "hd",
+"beard": "ba"
+},
+{
+"id": "m06",
+"outfit": "slim-duster",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "up"
+},
+{
+"id": "m07",
+"outfit": "duster",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "hl",
+"hat": "straw",
+"beard": "bb"
+},
+{
+"id": "m08",
+"outfit": "heavy-poncho",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "cowboy"
+},
+{
+"id": "m09",
+"outfit": "raider",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ho",
+"hat": "goggles"
+},
+{
+"id": "m10",
+"outfit": "scavver",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"wear": [
+"bandana"
+]
+},
+{
+"id": "m11",
+"outfit": "duster",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "he",
+"wear": [
+"eyepatch"
+],
+"beard": "be"
+},
+{
+"id": "k01",
+"outfit": "kid-rag",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "c4",
+"kid": true
+},
+{
+"id": "k02",
+"outfit": "kid-rag",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "ug",
+"kid": true
+},
+{
+"id": "k03",
+"outfit": "kid-rag",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "ug",
+"kid": true,
+"hat": "goggles"
+},
+{
+"id": "k04",
+"outfit": "kid-rag",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "up",
+"kid": true
+},
+{
+"id": "k05",
+"outfit": "kid-rag",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "us",
+"kid": true
+},
+{
+"id": "g01",
+"outfit": "scrapguard",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "kettlehat",
+"role": "guard",
+"colours": {
+"metal": [
+"#8f8a84",
+"#9a6a4a",
+"#7a8288"
+]
+}
+},
+{
+"id": "g02",
+"outfit": "scrapguard",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ug",
+"hat": "goggles",
+"role": "guard",
+"colours": {
+"metal": [
+"#8f8a84",
+"#9a6a4a",
+"#7a8288"
+]
+}
+},
+{
+"id": "g03",
+"outfit": "scrapguard",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ho",
+"hat": "gasmask",
+"role": "guard",
+"colours": {
+"metal": [
+"#8f8a84",
+"#9a6a4a",
+"#7a8288"
+]
+}
+},
+{
+"id": "gob1",
+"outfit": "scavver",
+"race": "goblin",
+"face": "fg",
+"sex": "m",
+"hair": "ho",
+"orn": [
+"ed"
+]
+},
+{
+"id": "orc1",
+"outfit": "muscular-raider",
+"race": "orc",
+"face": "fe",
+"sex": "m",
+"hair": "ho",
+"orn": [
+"ta"
+]
+},
+{
+"id": "dwf1",
+"outfit": "dwarf-raider",
+"race": "dwarf",
+"face": "fe",
+"sex": "m",
+"hair": "he",
+"beard": "bg",
+"hat": "goggles"
+},
+{
+"id": "ghl1",
+"outfit": "duster",
+"race": "undead",
+"head": "skeleton",
+"sex": "x"
+},
+{
+"id": "rat1",
+"outfit": "scavver",
+"race": "beastfolk",
+"head": "mouse",
+"sex": "x",
+"back": [
+"tcat:4>1"
+]
+},
+{
+"id": "liz1",
+"outfit": "poncho",
+"race": "reptilian",
+"head": "lizard",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+]
+},
+{
+"id": "rob1",
+"outfit": "duster",
+"race": "robot",
+"head": "robot",
+"sex": "x"
+},
+{
+"id": "mut1",
+"outfit": "raider",
+"race": "cyclopean",
+"head": "cyclops",
+"sex": "x"
+},
+{
+"id": "mut2",
+"outfit": "scavver",
+"race": "mutant",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"back": [
+"xarms:3>1"
+]
+},
+{
+"id": "bul1",
+"outfit": "muscular-raider",
+"race": "minotaur",
+"head": "bull",
+"sex": "x"
+}
+]

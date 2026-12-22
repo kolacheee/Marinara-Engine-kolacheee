@@ -18,17 +18,38 @@ const EYES = ['#6e3e24', '#a86230', '#eca42c', '#40c460', '#30ccbe', '#408cfa', 
 const HAIR = ['#2e2a33', '#4a3428', '#6b4a2f', '#8a5a34', '#b8432a', '#c9a24a', '#5a2f3a', '#1e1a22', '#d8b878'];
 const GREY = ['#b8b8c0', '#d8d4d0', '#8f8c96', '#e8e4de'];
 const DYE = ['#e0489a', '#38b8c8', '#7a4ad8', '#58c858', '#e8e0f0', '#e8603a'];
-// cloth by setting: main, second, accent, leather
+// cloth by setting: main, second, accent, leather, metal, white, hair, and how many dye their hair a loud colour
 const CLOTH = {
-  medieval: [['#7a4a3a', '#5f7a4a', '#3f5f7a', '#8a6a3a', '#6a4a6a', '#9a4a3a', '#4a6a6a', '#a8884a', '#55607a', '#7a2f3a', '#3a5a4a', '#8a5a6a'], ['#4a4352', '#5a4a3e', '#3a3a4e', '#6b5a48', '#34507a', '#3f3530', '#586048', '#70584a'], ['#c9562e', '#d1a038', '#5f7a3a', '#2f6e68', '#b84a32', '#e3d9c0', '#8a2f3a', '#3f5f9a'], ['#6b4630', '#5a3d2c', '#4a3428', '#3f3640']],
+  medieval: { main: ['#7a4a3a', '#5f7a4a', '#3f5f7a', '#8a6a3a', '#6a4a6a', '#9a4a3a', '#4a6a6a', '#a8884a', '#55607a', '#7a2f3a', '#3a5a4a', '#8a5a6a'], second: ['#4a4352', '#5a4a3e', '#3a3a4e', '#6b5a48', '#34507a', '#3f3530', '#586048', '#70584a'], accent: ['#c9562e', '#d1a038', '#5f7a3a', '#2f6e68', '#b84a32', '#e3d9c0', '#8a2f3a', '#3f5f9a'], leather: ['#6b4630', '#5a3d2c', '#4a3428', '#3f3640'] },
+  modern: { main: ['#b8433a', '#3a5f8a', '#4a7a4e', '#c9a23a', '#6a4a8a', '#2e3a4e', '#c86a8a', '#d8d2c6', '#44444e', '#d0703a', '#5a8a9a', '#8a8f98'], second: ['#3a4f7a', '#2e3a52', '#3a3a42', '#8a7a5a', '#5a6a8a', '#6a6a6a'], accent: ['#3a8a6a', '#d0803a', '#7a9ac8', '#c84a5a', '#e0c060'], leather: ['#2e2a2c', '#4a3428', '#6b4a34', '#6a6a72'], metal: ['#c8ccd4', '#d9a93f'], white: ['#ece8e0'] },
+  twenties: { main: ['#4a4a52', '#6a5a48', '#7a3a3a', '#3a4a5a', '#2e4440', '#8a7a5a', '#5a3a52', '#3f5a4a', '#9a6a5a', '#2e3448'], second: ['#3a3a42', '#5a4a3e', '#2e3a4e', '#6a6a62', '#8a8474'], accent: ['#9a2f3a', '#2f6e68', '#c9a24a', '#34507a'], leather: ['#3a2a22', '#2a2426', '#6b4630'], white: ['#ece4d4'] },
+  cyber: { main: ['#33364a', '#d8488e', '#38a8b8', '#4a3a68', '#c8c8d4', '#b83a4a', '#4a5060', '#e0a830', '#2e5450', '#6a4a8a'], second: ['#2a2c38', '#33384a', '#34304a', '#3e4a5a', '#50405a'], accent: ['#40f0c0', '#f040a0', '#f0e040', '#40b0ff', '#ff6a30', '#a0ff40'], leather: ['#282a32', '#3a3c46', '#50525e'], metal: ['#b8c0cc', '#f0c040'], white: ['#d8dce8'], dye: .5 },
+  space: { main: ['#c8702e', '#3a5f9a', '#5a6a7a', '#8a3a3a', '#3f7a6a', '#d0a840', '#4a4a6a', '#7a8a98'], second: ['#2e3a5a', '#3a3a46', '#4a2e3e', '#24505a', '#5a5f6e'], accent: ['#40d0a0', '#e05a3a', '#f0c040', '#50a8f0'], leather: ['#2e3038', '#50545e', '#6b5a48'], metal: ['#c8ccd4', '#e0b040'], white: ['#e4e6ea'], dye: .12 },
+  scrap: { main: ['#8a6a4a', '#7a4a36', '#6a6a4a', '#5a4a42', '#a07a4a', '#6a4a4a', '#4a5a5a', '#9a8a6a'], second: ['#4a4a4e', '#5a4a3a', '#3a4a5a', '#6a5a48'], accent: ['#b0502e', '#5a7a5a', '#c09a3a', '#3a6a7a'], leather: ['#4a3428', '#6b4630', '#3a302a'], metal: ['#8a8078', '#a0603a', '#b0a898'], white: ['#cfc4ac', '#b8a88c'], dye: .08 },
+  eastern: { main: ['#a83a3a', '#3a5f7a', '#4a7a6a', '#7a4a6a', '#c98a5a', '#3a3a52', '#d0a0a0', '#6a8a5a', '#8a2f3a'], second: ['#2e4a6a', '#3a5a52', '#5a3a5a', '#8ab0b8', '#d8a8a0', '#4a4a52'], accent: ['#2f7a68', '#c9a24a', '#c84a3a', '#5a8ac0'], leather: ['#3a2e2a', '#5a4632', '#2a2a32'], white: ['#ece6d8'], hair: ['#2a2730', '#1e1a22', '#2e2a33', '#3a2a28', '#2a2730'] },
 };
-// skins, horn colours and eyes of the peoples that differ from humans
+// skins, hair, horn colours and eyes of the peoples that differ from humans
+const FUR = ['#c98a4a', '#8a8a92', '#4a4450', '#e0c8a0', '#7a5236', '#b59a80'], SCALE = ['#5f9a4a', '#4a8a7a', '#a8783a', '#8a4a3a', '#5a7a9a'], BONE = ['#d8cbb0', '#4a3a3a', '#8a7a68'], AMBER = ['#eca42c', '#f0c840', '#c0d040', '#e87a30'];
 const RACE = {
   elf: { skin: NAT.slice(0, 5) },
   orc: { skin: ['#7fa65a', '#4f7a4a', '#8a9a6a', '#9aa47a', '#6b7a5a'] },
   tiefling: { skin: ['#c8503c', '#b49ad8', '#8a3a4a', '#3f5a9a', ...NAT.slice(2, 6)], horn: ['#2e2a33', '#4a3a4a', '#d8cbb0', '#5a2f3a'] },
   goblin: { skin: ['#7fa65a', '#9aa45a', '#6b8a4a'] },
   fae: { skin: [...NAT.slice(0, 6), '#a8c8a0'], horn: ['#8a6a48', '#d8cbb0', '#6b4a2f'] },
+  beastfolk: { skin: FUR, eye: AMBER }, birdfolk: { skin: ['#8a6a4a', '#c8a050', '#5a7a9a', '#b0503a', '#e0d8c8'], hair: ['#8a2f2e', '#3f5f9a', '#4a4450', '#c9a24a'], horn: ['#e0a030', '#d8b860'], eye: AMBER },
+  dragonborn: { skin: ['#b03a30', '#4a7a9a', '#4a8a4a', '#8a8a92', '#c09a3a', '#4a4452'], hair: ['#7a2a3a', '#3a4a6a', '#c9a24a', '#5a3a5a'], horn: BONE, eye: AMBER }, lizardfolk: { skin: SCALE, hair: ['#c8603a', '#3f6a8a', '#d0a840'], horn: BONE, eye: AMBER },
+  kobold: { skin: ['#b0683a', '#8a4a3a', '#6a7a4a', '#5a6a8a'], horn: BONE, eye: AMBER }, frogfolk: { skin: ['#5fa04a', '#4a8a8a', '#a0963a', '#b0603a'], eye: AMBER }, minotaur: { skin: ['#6b4630', '#4a3a36', '#9a7a5a', '#8a5a3a'], horn: BONE, hair: ['#2e2a33', '#4a3428', '#8a3a2a'] },
+  satyr: { skin: [...NAT.slice(2, 7)], horn: BONE }, undead: { skin: ['#d8d0b8', '#c8c0a8'], white: ['#e6dfca', '#d2c8ae'], eye: ['#c8403a', '#40c8a0', '#6ab0ff'] }, construct: { skin: ['#8a8478', '#a08a6a', '#6a7078', '#a06a4a'], hair: ['#5a7a3a', '#6a5a3a'], eye: ['#40d0f0', '#f0a030', '#f05a3a'] },
+  treefolk: { skin: ['#7a5a3a', '#6a6048', '#8a7050'], hair: ['#4a7a3a', '#6a8a3a', '#b0702e', '#3f6a4a'], eye: AMBER }, fungal: { skin: ['#c84a3a', '#a05a8a', '#c08a4a', '#5a7a9a'], hair: ['#f0e6d0', '#e8d0a0'], white: ['#e8dcc4'] }, ooze: { skin: ['#5ac07a', '#5a9ad0', '#c07ac0', '#d0a040'] },
+  sharkfolk: { skin: ['#6a86a0', '#5a6a7a', '#7a8a8a'], hair: ['#4a6078', '#3f5060'], eye: ['#1e1a22', '#aab8cc'] }, merfolk: { skin: ['#7ac0b0', '#4a90a0', '#8ab0d8', ...NAT.slice(1, 6)], hair: ['#2f7a7a', '#3a5a9a', '#c85a6a', '#5aa08a', '#e0d8c8'] }, giantkin: { skin: ['#c08a6a', '#9a7a6a', '#8a8a92'] },
+  celestial: { hair: ['#e8d8a0', '#f0ece4', '#c9a24a', '#6b4a2f'], horn: ['#f0d060'], eye: ['#f0c840', '#8ad0ff'] }, demon: { skin: ['#a8303a', '#5a3a4a', '#7a4a8a', '#c8603a'], horn: ['#2e2a33', '#4a3a3a'], hair: ['#1e1a22', '#5a1f2a', '#e8e4de'], eye: ['#f0c840', '#ff5a3a'] },
+  vampire: { skin: ['#e8dcd8', '#d8c8c8', '#c0aeb0'], hair: ['#1e1a22', '#2e2a33', '#5a2f3a', '#d8d4d0'], main: ['#5a1f2a', '#2e2a38', '#3a2a4a'], accent: ['#a82f3a', '#c9a24a'], eye: ['#e0303a'] }, fairy: { hair: ['#d88ab0', '#8ac8a0', '#c9a24a', '#a08ad8', '#b8432a'], accent: ['#a8e8d0', '#f0c0e0', '#c0d8ff'] },
+  centaur: {}, naga: { skin: ['#5f9a6a', '#4a8a8a', '#c09a5a', '#8a5a8a'], white: ['#e8dcb8'], eye: AMBER }, halfling: { hair: ['#6b4a2f', '#8a5a34', '#4a3428', '#c9a24a'] }, troll: { skin: ['#5a7a8a', '#6a8a7a', '#7a7a92'] }, foxfolk: { hair: ['#d0702c', '#e8dcc8', '#4a4450', '#b8562a'] }, catfolk: {}, rabbitfolk: {}, cowfolk: {},
+  unicornfolk: { hair: ['#d8b0e0', '#a0c8f0', '#f0ece4', '#f0b8c8'], horn: ['#f0e0b0'] }, dryad: { skin: ['#a8c08a', '#8aa070', '#b59a70'], hair: ['#4a7a3a', '#6a8a3a', '#b0602e'], accent: ['#5a9a3a', '#c87a2e'] }, shadowfolk: { skin: ['#6a5a7a', '#4a4a5e', '#8a7a92'], hair: ['#1e1a22', '#d8d4e0'], eye: ['#e8e0f0', '#c070f0'] }, elemental: { skin: ['#7ac0d8', '#d07a4a', '#8a7ad0', '#9a8a78'], accent: ['#a8f0ff', '#ffc060', '#d0a8ff'], eye: ['#ffffff'] },
+  oni: { skin: ['#b8402e', '#3f5f9a', '#8a5a4a', ...NAT.slice(2, 5)], horn: ['#e8dcc0', '#4a3a3a'], eye: AMBER }, dwarf: {}, gnome: {}, android: { white: ['#e8eaf0', '#d8dce8'], metal: ['#a8b0bc', '#d8b060'], skin: ['#d8dce4', '#b8c0cc'], hair: ['#c8d0dc'], eye: ['#40d0f0', '#f05a80'] }, robot: { skin: ['#9aa4b0', '#c89a3a', '#5a7a8a', '#b0603a'], white: ['#d8dce0'], eye: ['#ff5a3a', '#40f0c0', '#40b0ff'] },
+  grey: { skin: ['#a0a8a0', '#8a9aa8', '#b0a8b8'] }, insectoid: { skin: ['#6aa03a', '#8a6a3a', '#3a7a7a'], hair: ['#3a4a2e', '#5a3a2e'], horn: ['#d8c890'], eye: ['#e8b030', '#d0504a', '#a040c0'] }, cephalopod: { skin: ['#a05a9a', '#5a7ab0', '#c0705a'], hair: ['#6a3a6a', '#3f4a7a'], eye: AMBER }, crystalline: { skin: ['#8a7ad0', '#6ac0c8', '#d07a9a'], hair: ['#c0b0ff', '#a8f0f0', '#ffc0d8'] },
+  cyclopean: { skin: ['#c08a6a', '#8a7ab0', '#7a9a7a'], hair: ['#6a4a3a'] }, aquatic: { skin: ['#4a90a0', '#6ab0a0', '#5a70b0'], hair: ['#2f5a7a', '#c86a4a', '#3a7a6a'], eye: AMBER }, reptilian: { skin: SCALE, hair: ['#c8603a', '#3f6a8a', '#d0a840'], horn: BONE, eye: AMBER }, avian: { skin: ['#c8a050', '#5a8ab0', '#b0503a'], hair: ['#8a2f2e', '#3f5f9a', '#c9a24a'], horn: ['#e0a030'], eye: AMBER }, amphibian: { skin: ['#5fa04a', '#4a8a8a', '#b0603a'], eye: AMBER },
+  antennaed: { skin: ['#7ab0d8', '#a0c8e0', '#8a9ae0'], hair: ['#e8ecf4', '#c8d0e0'] }, ridged: { skin: ['#9a6a4a', '#7a4a34', '#b08a6a'] }, headtailed: { skin: ['#4a8ad0', '#4aa06a', '#d07a4a', '#c85a7a', '#d8c060'] }, threeeyed: { skin: ['#c0a8d8', '#d8b0a0', '#a0b8b0'], hair: ['#4a3a6a', '#e8e4de'], eye: ['#c040f0', '#40d0f0', '#f0c040'] }, mutant: { skin: ['#9aa47a', '#b08a7a', '#a0969a'] },
 };
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t));
@@ -58,12 +79,13 @@ const pickOf = (r, xs) => xs[Math.floor(r() * xs.length)];
 /** A shuffled deck: every card comes up before any comes up twice. */
 const deck = (r, xs) => { let d = []; return () => { if (!d.length) { d = [...xs]; for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } } return d.pop(); }; };
 
-/** The colours one person of a look wears. */
-export function dress(look, set, r) {
-  const C = CLOTH[set] || CLOTH.medieval, R = { ...RACE[look.race], ...look.colours }, main = pickOf(r, R.main || C[0]);
-  const hair = look.old ? pickOf(r, GREY) : pickOf(r, R.hair || (C[4] && r() < C[4] ? DYE : HAIR));
-  return palette({ skin: pickOf(r, R.skin || NAT.slice(1)), hair, main, second: pickOf(r, (R.second || C[1]).filter((c) => c !== main)), accent: pickOf(r, R.accent || C[2]), leather: pickOf(r, R.leather || C[3]),
-    ...(R.metal || C[5] ? { metal: pickOf(r, R.metal || C[5]) } : {}), ...(R.white ? { white: pickOf(r, R.white) } : {}), ...(R.horn ? { horn: pickOf(r, R.horn) } : {}), eye: pickOf(r, R.eye || EYES) }); }
+/** The colours one person of a look wears, by what they colour. */
+export function clothes(look, set, r) {
+  const R = { ...(CLOTH[set] || CLOTH.medieval), skin: NAT.slice(1), eye: EYES, ...RACE[look.race], ...look.colours }, any = (k) => (R[k] ? { [k]: pickOf(r, R[k]) } : {});
+  const main = pickOf(r, R.main), rest = R.second.filter((c) => c !== main), own = RACE[look.race]?.hair || look.colours?.hair;
+  const hair = look.old && !own ? pickOf(r, GREY) : pickOf(r, !own && R.dye && r() < R.dye ? DYE : R.hair || HAIR);
+  return { skin: pickOf(r, R.skin), hair, main, second: pickOf(r, rest.length ? rest : R.second), accent: pickOf(r, R.accent), leather: pickOf(r, R.leather), ...any('metal'), ...any('white'), ...any('horn'), eye: pickOf(r, R.eye) }; }
+export const dress = (look, set, r) => palette(clothes(look, set, r));
 
 /** Which looks a town draws from: people of its setting, some of them of other peoples; `share` is how many are not human
  *  (0 to 1), `races` which ones (null = those the setting has). */
@@ -85,6 +107,20 @@ export async function standing(set, seed, role = null) {
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / 3, 1);
   const ph = r() * 40; t.userData = { look: look.id, breathe: (clock) => { t.offset.x = ((clock * .9 + ph) % 4 < .16 ? 2 : Math.floor(clock * 1.3 + ph) % 2) / 3; } };
   return t; }
+
+// ---------- one person for a card ----------
+/** Every person there is, by setting: { medieval: { looks: [{ id, race, sex, kid }] }, ... }. */
+export const people = () => catalogue();
+/** The colours a person wears for a seed, as '#rrggbb' by part. */
+export async function personColours(set, id, seed = 1) { const look = (await catalogue())[set].looks.find((l) => l.id === id); return clothes(look, set, rngOf(seed)); }
+/** A person as a walk sheet, 3 frames by 4 facings of 120 x 240: the step, the stand and the other step. */
+export async function personSheet(set, id, colours) {
+  const ix = await sheet(set, id), pal = palette(colours), W = 120, H = 240, c = document.createElement('canvas'); c.width = W * 3; c.height = H * 4;
+  const g = c.getContext('2d'), im = g.createImageData(c.width, c.height), side = (CELL_W - W) / 2;
+  [0, 1, 1, 2].forEach((row, r) => [3, 0, 5].forEach((col, f) => { const flip = r === 1;   // (the drawings look right)
+    for (let y = 0; y < CELL_H; y++) for (let x = 0; x < W; x++) { const k = ix[(row * CELL_H + y) * SW + col * CELL_W + side + (flip ? W - 1 - x : x)]; if (!k) continue;
+      const at = ((r * H + 8 + y) * c.width + f * W + x) * 4; for (let j = 0; j < 4; j++) im.data[at + j] = pal[k * 4 + j]; } }));
+  g.putImageData(im, 0, 0); return c; }
 
 // ---------- a crowd ----------
 const PAL_ROWS = 2048;

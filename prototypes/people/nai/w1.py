@@ -13,6 +13,7 @@ def recol(c,mp,sleeve=True):
     for k,v in mp.items(): b[a==k]=v
     return b,t
 H=None
+if __name__!='__main__': pass
 def head(z,s,i):   # bald head for context, from the guide sheet
     g=np.array(Image.open(f'out/body-guide-{s}.png').convert('RGB')); return g
 if __name__=='__main__':

@@ -2,14 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { parsePartySprite, type PartySprite } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
-import {
-  createPartySprite,
-  decodePartySprite,
-  uploadPartySprite,
-  PARTY_BASES,
-  PARTY_RAMPS,
-  DEFAULT_PARTY_PALETTE,
-} from "../../lib/party-sprite-image";
+import { createPartySprite, decodePartySprite, uploadPartySprite } from "../../lib/party-sprite-image";
+import { PartySpriteCreator, type PersonChoice } from "./PartySpriteCreator";
 
 const DIRECTIONS = ["down", "left", "right", "up"] as const;
 const ERROR_CODES = ["png", "size", "dimensions", "frames", "transparency"];
@@ -26,8 +20,7 @@ export function PartySpriteSection({
   const [mode, setMode] = useState<"default" | "upload" | "create">(() =>
     parsePartySprite(value) ? "upload" : "default",
   );
-  const [base, setBase] = useState<(typeof PARTY_BASES)[number]>("commoner");
-  const [palette, setPalette] = useState(DEFAULT_PARTY_PALETTE);
+  const [person, setPerson] = useState<PersonChoice | null>(null);
   const [created, setCreated] = useState<PartySprite | null>(null);
   const [stored, setStored] = useState<PartySprite | null>(null);
   const [error, setError] = useState("");
@@ -59,8 +52,8 @@ export function PartySpriteSection({
   useEffect(() => {
     let active = true;
     setCreated(null);
-    if (mode === "create")
-      void createPartySprite(base, palette)
+    if (mode === "create" && person)
+      void createPartySprite(person.set, person.id, person.colours)
         .then((sprite) => {
           if (active) setCreated(sprite);
         })
@@ -70,7 +63,7 @@ export function PartySpriteSection({
     return () => {
       active = false;
     };
-  }, [mode, base, palette]);
+  }, [mode, person]);
   useEffect(() => {
     if (paused) return;
     const timer = window.setInterval(() => setTick((n) => (n + 1) % 4), 180);
@@ -101,7 +94,7 @@ export function PartySpriteSection({
     mode === "create"
       ? created?.png
       : mode === "default"
-        ? `${import.meta.env.BASE_URL}party-sprites/commoner.png`
+        ? `${import.meta.env.BASE_URL}party-sprites/high_fantasy/2.png`
         : stored?.png;
   const frame = paused ? 1 : [0, 1, 2, 1][tick]!;
   return (
@@ -143,46 +136,13 @@ export function PartySpriteSection({
           />
         </label>
       )}
-      {mode === "create" && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <label className="space-y-1 text-xs">
-            <span>{t("ui.characters.partySprite.body")}</span>
-            <select
-              className="block min-h-10 w-full rounded border border-[var(--border)] bg-[var(--card)]"
-              value={base}
-              onChange={(e) => setBase(e.target.value as typeof base)}
-            >
-              {PARTY_BASES.map((id) => (
-                <option key={id} value={id}>
-                  {t(`ui.characters.partySprite.base.${id}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {(["skin", "hair", "cloth"] as const).map((kind) => (
-            <label key={kind} className="space-y-1 text-xs">
-              <span>{t(`ui.characters.partySprite.${kind}`)}</span>
-              <select
-                className="block min-h-10 w-full rounded border border-[var(--border)] bg-[var(--card)]"
-                value={palette[kind]}
-                onChange={(e) => setPalette((p) => ({ ...p, [kind]: Number(e.target.value) }))}
-              >
-                {PARTY_RAMPS[kind].map((_, i) => (
-                  <option key={i} value={i}>
-                    {t(`ui.characters.partySprite.palette.${kind}${i}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </div>
-      )}
+      {mode === "create" && <PartySpriteCreator value={person} onChange={setPerson} onError={() => setError("png")} />}
       <div className="flex flex-wrap justify-around gap-2 rounded-lg bg-[var(--secondary)] p-3">
         {DIRECTIONS.map((direction, row) => (
           <figure key={direction} className="text-center">
             <div
               aria-hidden="true"
-              className="mx-auto h-24 w-12 [image-rendering:pixelated]"
+              className="mx-auto h-40 w-20"
               style={{
                 backgroundImage: preview ? `url("${preview}")` : undefined,
                 backgroundSize: "300% 400%",
