@@ -1215,6 +1215,29 @@ export function createCombatDirectorSessions(
             { touchUpdatedAt: false },
           );
         }
+        // Reserves posted where a ruleset fight breaks out join it too, playing themselves (plan item 8): those with a
+        // sheet of the game's ruleset, never in a dungeon, where nobody waits.
+        const rulesetReserves =
+          input.style === "ruleset" && resolved?.status === "ok" && !meta.gameDungeonMap
+            ? companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id).filter(
+                (r) =>
+                  !input.party.some((member) => member.id === r.id) &&
+                  rulesetSheetBuildsByName(resolved.definition, [r.card]).size > 0,
+              )
+            : [];
+        for (const r of rulesetReserves)
+          input.party.push({
+            id: r.id,
+            name: r.name,
+            side: "player",
+            hp: 1,
+            maxHp: 1,
+            attack: 1,
+            defense: 1,
+            speed: 1,
+            level: 1,
+            controller: "ai",
+          } as (typeof input.party)[number]);
         // Seat the guests before initiative. Classic otherwise plays a fast companion's first turn for them.
         const party = marinara?.party ?? (input.party as Combatant[]);
         const seats = input.style !== "ruleset" ? seatClassicParty(input.chatId, meta, party) : undefined;
@@ -1284,7 +1307,7 @@ export function createCombatDirectorSessions(
           const persona = personaId
             ? await createCharactersStorage(db).getPersona(personaId, chat.id).then(personaFieldsOrNull)
             : null;
-          const cards = activeGamePartyCards(meta);
+          const cards = [...activeGamePartyCards(meta), ...rulesetReserves.map((r) => r.card!)];
           const builds = rulesetSheetBuildsByName(definition, cards, persona?.name ?? null);
           const itemBook = rulesetReadsItems(definition)
             ? await loadGameInventoryItemBook(db, { metadata: meta, resolved }, "player")
@@ -1467,6 +1490,8 @@ export function createCombatDirectorSessions(
             ...(partyRoster ? { roster: partyRoster } : {}),
             // Companions fight on their own unless the game says the player plays them.
             companionsOnTheirOwn: setup.playerRunsCompanions !== true,
+            // Reserves who joined always do, until the player takes one over.
+            ...(rulesetReserves.length ? { onTheirOwn: rulesetReserves.map((r) => r.id) } : {}),
             // In a shared room each player's own character is theirs to play.
             // One not connected as it starts fights on their own until they take them back.
             ...((players) =>

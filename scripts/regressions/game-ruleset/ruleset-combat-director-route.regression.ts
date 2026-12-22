@@ -775,6 +775,62 @@ try {
     assert.equal(alone.statusCode, 200, alone.body);
   }
 
+  // ── A reserve posted where a ruleset fight breaks out joins it, playing themselves (phase 9, plan item 8) ──
+  {
+    const posted = await newGame({ ruleset: true });
+    await chats.createMessage({
+      chatId: posted.chat.id,
+      role: "assistant",
+      content: 'At the gate. [place: name="Harrow" size="town" result="ok"]',
+    });
+    const dov = { id: "npc:dov", name: "Dov", card: { name: "Dov", rulesetSheet: { v: 1, build: fighterBuild } } };
+    const company = { buildings: [], stashes: {}, supplies: [], currency: [], members: {} };
+    const start = async (placeId: string, captive = false) => {
+      await chats.patchMetadata(posted.chat.id, {
+        gameReserves: [{ ...dov, post: { kind: "place", placeId } }],
+        gameCompany: {
+          ...company,
+          members: {
+            "npc:dov": {
+              since: 0,
+              wagePerDay: 0,
+              morale: 50,
+              ...(captive ? { captive: { placeId: "Den", name: "Den", ransom: 5, day: 0 } } : {}),
+            },
+          },
+        },
+      });
+      const anchor = await chats.createMessage({
+        chatId: posted.chat.id,
+        role: "assistant",
+        content: "[state: combat]",
+      });
+      const opened = await post("/combat/start", {
+        chatId: posted.chat.id,
+        anchor: anchor.id,
+        style: "ruleset",
+        party: [unit("brenna", "Brenna", "player")],
+        enemies: [{ ...unit("lurker", "Thorn Lurker", "enemy") }],
+      });
+      assert.equal(opened.statusCode, 200, opened.body);
+      return opened.json().session as DirectedCombatView;
+    };
+    const joined = await start("Harrow");
+    assert.ok(
+      joined.party.some((u) => u.name === "Dov"),
+      JSON.stringify(joined.party.map((u) => u.name)),
+    );
+    assert.equal(joined.party.find((u) => u.name === "Dov")!.controller, "ai", "a reserve plays themselves");
+    assert.equal((joined as { ruleset?: { lead?: string } }).ruleset?.lead, "brenna", "never the player's lead");
+    // Even where the player runs the companions, the reserve plays themselves.
+    const setup = JSON.parse((await chats.getById(posted.chat.id))!.metadata).gameSetupConfig;
+    await chats.patchMetadata(posted.chat.id, { gameSetupConfig: { ...setup, playerRunsCompanions: true } });
+    const run = await start("Harrow");
+    assert.equal(run.party.find((u) => u.name === "Dov")?.controller, "ai");
+    assert.ok(!(await start("Port")).party.some((u) => u.name === "Dov"), "posted elsewhere, they stay out");
+    assert.ok(!(await start("Harrow", true)).party.some((u) => u.name === "Dov"), "a captive stays out");
+  }
+
   // ── The Game Master's window: a good id, a bad id and garbage ──
   for (const answer of ["good", "bad", "garbage"] as const) {
     const bossGame = await newGame({ ruleset: true, gm: true });
