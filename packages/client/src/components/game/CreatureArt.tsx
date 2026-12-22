@@ -19,6 +19,7 @@ import {
 import { api } from "../../lib/api-client";
 import { prefersReducedMotion } from "../../lib/reduced-motion";
 import { gamePackKeys } from "../../lib/query-keys";
+import { creatureNameForEmoji, foeSpriteArt, isFantasyPerson } from "../../lib/foe-sprite-art";
 
 /** The creature pack chosen in the library, or none (none chosen, none stored, or one that does not read). */
 export function useCreaturePack(): CreaturePack | null {
@@ -79,6 +80,24 @@ export function findCreatureArtIn(
     if (creature) return { pack, creature };
   }
   return null;
+}
+
+/** The figure of a foe with no picture of its own: its creature's art, else one of the setting's people, or none. */
+export function foeFigure(
+  packs: readonly CreaturePack[],
+  kitId: string | null | undefined,
+  who: CreatureArtFor & { emoji?: string | null; kind?: "person" | "creature" },
+  fightKey: string,
+  fighterId: string,
+) {
+  const named = findCreatureArtIn(packs, who);
+  const person = () =>
+    foeSpriteArt(kitId, { ...who, name: who.name ?? "" }, fightKey, fighterId, import.meta.env.BASE_URL);
+  // The bestiary's guard is a spearman in mail: a space station's guard is one of its own people.
+  if (named) return (isFantasyPerson(named.creature.id) && kitId !== "high_fantasy" ? person() : null) ?? named;
+  // A person the Game Master marked is never drawn as the beast its emoji shows.
+  const beast = who.kind === "person" ? null : creatureNameForEmoji(who.emoji);
+  return (beast ? findCreatureArtIn(packs, { name: beast }) : null) ?? person();
 }
 
 interface Placed {

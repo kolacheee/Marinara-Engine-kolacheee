@@ -1934,7 +1934,8 @@ function talkNear() { const W = world; if (!W || !W.lead) return null; const L =
   for (const C of W.folk || []) { const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
   for (const [sx, sz] of W.stalls || []) { const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here() }; } }
   for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field
-  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', where: here() };
+  // a passer-by strolling past a stall doesn't take its place: they must stand well closer
+  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', where: here() };
   return best; }
 function doorNear(maxD = .7) { const L = world.lead; let best = null, bd = maxD; for (const h of [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])]) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
 // test hook: walk into a hand-made plan (prop sheets)

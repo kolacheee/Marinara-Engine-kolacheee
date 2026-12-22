@@ -1,9 +1,8 @@
-import { creatureNameForEmoji, foeSpriteArt } from "../../lib/foe-sprite-art";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useUIStore } from "../../stores/ui.store";
 import { CombatAiControls } from "./CombatAiControls";
-import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
+import { CreatureArtFigure, foeFigure, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
 // Game: Tactical (grid) Combat UI
 //
 // A Fire Emblem / Final Fantasy Tactics style grid battle that runs entirely
@@ -1768,18 +1767,13 @@ export function TacticalCombatUI({
                   unit.side === "party"
                     ? partySpriteArt(unit.id, unit.name, resolveSprite(unit.sprite).kind !== "url")
                     : resolveSprite(unit.sprite).kind !== "url"
-                      ? (findCreatureArtIn(creaturePacks, { name: unit.name }) ??
-                        // a person the Game Master marked is never drawn as the beast its emoji shows
-                        (unit.foeKind !== "person" && creatureNameForEmoji(unit.sprite)
-                          ? findCreatureArtIn(creaturePacks, { name: creatureNameForEmoji(unit.sprite)! })
-                          : null) ??
-                        foeSpriteArt(
+                      ? foeFigure(
+                          creaturePacks,
                           kitId,
                           { name: unit.name, emoji: unit.sprite, kind: unit.foeKind },
                           String(liveState?.seed ?? ""),
                           unit.id,
-                          import.meta.env.BASE_URL,
-                        ))
+                        )
                       : null;
                 const isSel = selectedUnitId === unit.id;
                 const isTarget = ui.kind === "target" && targetIds.has(unit.id);

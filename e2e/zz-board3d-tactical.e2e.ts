@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import type { TacticalCombatState } from "../packages/shared/src/index.js";
+import { parseWorldKit, WORLD_STARTER_KITS, type TacticalCombatState } from "../packages/shared/src/index.js";
 import { seedUIState } from "./ui-state-fixture.js";
 
 /**
@@ -83,6 +83,10 @@ for (const spec of ENVS) {
         unit("g2", "Gnoll Brute", "enemy"),
         unit("g3", "Gnoll Archer", "enemy"),
       ];
+      // BOARD3D_KIT=high_fantasy: the game plays in a setting, so people are drawn as its figures.
+      const starter = WORLD_STARTER_KITS.find((k) => k.id === process.env.BOARD3D_KIT);
+      const parsed = starter && parseWorldKit(starter);
+      if (parsed?.ok) await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameWorldKit: parsed.kit } });
       // The place is known before the fight starts, so the board is laid for it (a sewer's or a lava cave's liquid).
       if (set) await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameDungeonMap: mapOf(set) } });
       const started = await request.post("/api/game/combat/tactical/start", {
