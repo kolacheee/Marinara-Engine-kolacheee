@@ -1,7 +1,8 @@
 // Phase 9 step C: what a reserve posted at a company place does with a working day. Resolved from data when the clock
 // passes (settleCompany), never on a timer: gathering near the place into its stash, making a known recipe at a
 // station the company owns there, selling the stash's goods from its shop, or a paid shift in the settlement.
-// Reserves earn no XP and learn no life skill off screen (owner 2026-12-22): they work at the level they have.
+// Reserves earn no XP, but like everybody they learn life skills from the work they do, at half the pace (the owner,
+// 2026-12-22: no XP for people who are never in fights, unless there is a life skill system).
 import type { GameInventoryQuality, GameInventoryStack } from "../utils/game-inventory-stacks.js";
 import type { GameCompany, CompanyJob, CompanyStash } from "./game-company.js";
 import { companyCapacity, companyBuildingsHere, companyRecipeStation, companySellReason } from "./game-company.js";
@@ -14,7 +15,9 @@ import {
   gameLifeSkillsOf,
   gameRecipeWork,
   type GameLifeSkillBook,
+  type GameLifeSkillPractice,
 } from "./game-life-skills.js";
+import { GAME_LOYALTY_PACE, gameLoyaltyBand, gameLoyaltyOf, type GameLoyaltyBook } from "./game-loyalty.js";
 import { WORLD_GATHER_MINUTES, worldGatherHash, type WorldGatherKind, type WorldRecipe } from "./world/gather.js";
 import {
   worldMarketAfterSale,
@@ -33,7 +36,7 @@ export interface CompanyJobPlace {
   townId?: string;
   rank?: number;
   /** What the land near it gives, by kind. */
-  gather: Array<{ kind: WorldGatherKind; item: string; rare: string }>;
+  gather: Array<{ kind: WorldGatherKind; item: string; rare: string; difficulty: number }>;
   /** The recipes the company knows. */
   recipes: readonly WorldRecipe[];
   /** Goods' worth in days of food (worldGoodsWorth). */
@@ -49,6 +52,10 @@ export interface CompanyJobWorld {
   seed: number;
   places: Readonly<Record<string, CompanyJobPlace>>;
   skills: GameLifeSkillBook;
+  /** How they feel about the company: it sets their pace, and the work moves it. */
+  loyalty: GameLoyaltyBook;
+  /** Whether the setting has magic (what somebody may like or dislike doing). */
+  magic: boolean;
   market: WorldMarket;
   /** Goods nobody sells off without an order: food and drink the reserves live on. */
   supplies: readonly string[];
@@ -155,16 +162,13 @@ function companyGatherKind(
   inventory: readonly GameInventoryStack[],
   skills?: GameLifeSkillBook,
 ): CompanyJobPlace["gather"][number] | undefined {
-  const tools = companyTools(reserve, stash, inventory).map((s) => s.name);
+  const tools = [...inventory.filter((s) => s.holder && same(s.holder, reserve.name)), ...stash.items].map(
+    (s) => s.name,
+  );
   const can = place.gather.filter((g) => tools.some((t) => COMPANY_GATHER_TOOLS[g.kind].test(t)));
   const level = (g: (typeof can)[number]) =>
     skills ? gameLifeSkillLevel(gameLifeSkillsOf(skills, reserve.name)[GAME_GATHER_SKILL[g.kind]]) : 0;
   return can.sort((a, b) => level(b) - level(a))[0];
-}
-
-/** The tools a worker can reach: their own first, then the stash's. */
-function companyTools(reserve: GameReserve, stash: CompanyStash, inventory: readonly GameInventoryStack[]) {
-  return [...inventory.filter((s) => s.holder && same(s.holder, reserve.name)), ...stash.items];
 }
 
 function companyCraftRecipe(job: Extract<CompanyJob, { kind: "craft" }>, place: CompanyJobPlace, stash: CompanyStash) {
@@ -182,14 +186,9 @@ export interface CompanyJobDay {
   earned: number;
   /** Why nothing (more) came of it. */
   stopped?: string;
-  /** A tool that wore out today: carried by the worker (the caller takes it from the inventory) or in the stash. */
-  broke?: { id: string; name: string; carried: boolean };
+  /** What the day's work teaches. */
+  practice?: Pick<GameLifeSkillPractice, "skill" | "minutes" | "difficulty">;
 }
-
-/** A working day's wear on a tool, as minutes of a common one's life: a fine tool lasts half again as long, a
- *  masterwork twice, a crude one half. A common tool lasts forty working days. */
-export const COMPANY_TOOL_LIFE_MINUTES = 40 * COMPANY_JOB_MINUTES;
-const LASTS: Record<GameInventoryQuality, number> = { crude: 0.5, fine: 1.5, masterwork: 2 };
 
 /** One reserve's working day at their post. Changes `company` (the stash) and returns the market after any sale. */
 export function companyJobDay(args: {
@@ -214,12 +213,15 @@ export function companyJobDay(args: {
   const skills = gameLifeSkillsOf(world.skills, reserve.name);
   const who = [...reserve.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
   const roll = (n: number, salt: number) => worldGatherHash(world.seed, day, who, n, salt);
+  const minutesToday =
+    COMPANY_JOB_MINUTES * GAME_LOYALTY_PACE[gameLoyaltyBand(gameLoyaltyOf(world.loyalty, reserve.name).value)];
   let serial = 0;
   const id = () => `job-${placeId}-${day}-${who.toString(36)}-${serial++}`;
   if (job.kind === "gather") {
     const g = companyGatherKind(reserve, place, stash, args.inventory, world.skills)!;
     const perks = gameLifeSkillPerks(gameLifeSkillLevel(skills[GAME_GATHER_SKILL[g.kind]]));
-    const takes = Math.max(1, Math.floor(COMPANY_JOB_MINUTES / (WORLD_GATHER_MINUTES[g.kind] * perks.time)));
+    const takes = Math.max(1, Math.floor(minutesToday / (WORLD_GATHER_MINUTES[g.kind] * perks.time)));
+    out.practice = { skill: GAME_GATHER_SKILL[g.kind], minutes: COMPANY_JOB_MINUTES, difficulty: g.difficulty };
     for (let n = 0; n < takes; n++) {
       const rare = roll(n, 7) > 0.9 - perks.rare;
       const count = rare ? 1 : 1 + Math.floor(roll(n, 11) * 3) + (roll(n, 13) < perks.extra ? 1 : 0);
@@ -230,21 +232,8 @@ export function companyJobDay(args: {
       }
       out.made[item] = (out.made[item] ?? 0) + count;
     }
-    // the day wears the tool it was done with
-    const tool = companyTools(reserve, stash, args.inventory).find((s) => COMPANY_GATHER_TOOLS[g.kind].test(s.name))!;
-    const wear = (company.wear ??= {});
-    wear[tool.id] = (wear[tool.id] ?? 0) + COMPANY_JOB_MINUTES / (tool.quality ? LASTS[tool.quality] : 1);
-    if (wear[tool.id]! >= COMPANY_TOOL_LIFE_MINUTES) {
-      delete wear[tool.id];
-      const carried = !stash.items.includes(tool);
-      if (!carried)
-        stash.items = stash.items.flatMap((s) =>
-          s !== tool ? [s] : s.quantity > 1 ? [{ ...s, quantity: s.quantity - 1 }] : [],
-        );
-      out.broke = { id: tool.id, name: tool.name, carried };
-    }
   } else if (job.kind === "craft") {
-    let minutes = COMPANY_JOB_MINUTES;
+    let minutes = minutesToday;
     for (let n = 0; minutes > 0; n++) {
       const recipe = companyCraftRecipe(job, place, stash);
       if (!recipe) {
@@ -276,6 +265,7 @@ export function companyJobDay(args: {
         out.stopped = "stash-full";
         break;
       }
+      out.practice = { ...work, minutes: (out.practice?.minutes ?? 0) + spent };
       const label = `${quality ? `${quality} ` : ""}${recipe.output.item}`;
       out.made[label] = (out.made[label] ?? 0) + count;
     }
@@ -313,6 +303,13 @@ export function companyJobDay(args: {
       pieces -= count;
     }
     if (!out.earned) out.stopped = "nothing-to-sell";
+    // a bigger place has the harder customers
+    else
+      out.practice = {
+        skill: "trading",
+        minutes: COMPANY_JOB_MINUTES,
+        difficulty: Math.min(10, 1 + 2 * (place.rank ?? 0)),
+      };
   } else if (job.kind === "work") {
     const money = Math.max(1, Math.round(place.dayFood * place.workRate!));
     stash.money += money;

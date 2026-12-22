@@ -35,6 +35,10 @@ import {
   worldMarketFromMetadata,
   worldHomeSaid,
   gameLifeSkillBook,
+  normalizeGameInventoryStacks,
+  worldHasMagic,
+  worldGatherDifficulty,
+  gameLoyaltyBook,
   type CompanyJobPlace,
   type CompanyJobWorld,
   type GameCompany,
@@ -176,6 +180,15 @@ function pendingWith(meta: Record<string, unknown>, tag: string) {
   return [...next, tag];
 }
 
+/** The recipes the company knows: those everybody does, and any it holds written down, in a bag or a stash. */
+function knownRecipes(world: GameWorld, company: GameCompany, stacks: readonly GameInventoryStack[]) {
+  // ponytail: the setting's own recipes; a ruleset's recipes (overworldRecipes) are not worked by reserves yet.
+  const every = worldRecipes(world);
+  const held = [...stacks, ...Object.values(company.stashes).flatMap((s) => s.items)].map((s) => s.name);
+  const unknown = new Set(worldRecipesUnknown(every, held).map((r) => r.id));
+  return every.filter((r) => !unknown.has(r.id));
+}
+
 /** What each place where a reserve is posted offers their jobs (game-company-jobs.ts). */
 function companyJobWorld(
   meta: Record<string, unknown>,
@@ -186,11 +199,8 @@ function companyJobWorld(
 ): CompanyJobWorld | undefined {
   if (!money) return undefined;
   const day = Math.floor(companyNow(meta) / 1440);
-  const carried = [...stacks, ...Object.values(company.stashes).flatMap((s) => s.items)].map((s) => s.name);
   const every = worldRecipes(world);
-  const unknown = new Set(worldRecipesUnknown(every, carried).map((r) => r.id));
-  // ponytail: the setting's own recipes; a ruleset's recipes (overworldRecipes) are not worked by reserves yet.
-  const recipes = every.filter((r) => !unknown.has(r.id));
+  const recipes = knownRecipes(world, company, stacks);
   const worth = Object.fromEntries(worldGoodsWorth(world, every));
   const nodes = worldGatherNodes(world);
   const places: Record<string, CompanyJobPlace> = {};
@@ -202,7 +212,14 @@ function companyJobWorld(
     const town = at.rank !== undefined;
     places[at.id] = {
       ...(town ? { townId: at.id, rank: at.rank } : {}),
-      gather: [...new Map(near.map((n) => [n.kind, { kind: n.kind, item: n.item, rare: n.rare }])).values()],
+      gather: [
+        ...new Map(
+          near.map((n) => [
+            n.kind,
+            { kind: n.kind, item: n.item, rare: n.rare, difficulty: worldGatherDifficulty(world, n) },
+          ]),
+        ).values(),
+      ],
       recipes,
       worth,
       taste: town ? worldTownTaste(world, at.id, day, every) : null,
@@ -215,6 +232,8 @@ function companyJobWorld(
     seed: world.seed,
     places,
     skills: gameLifeSkillBook(meta),
+    loyalty: gameLoyaltyBook(meta),
+    magic: worldHasMagic(world.kit),
     market: worldMarketFromMetadata(meta),
     supplies: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
     say: (amount) => worldHomeSaid(amount, money.family),
@@ -235,6 +254,8 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
           companyNow(meta),
           companyJobWorld(meta, world, company, stacks, money),
         );
+        const learnt = JSON.stringify(result.skills) !== JSON.stringify(gameLifeSkillBook(meta));
+        const felt = JSON.stringify(result.loyalty) !== JSON.stringify(gameLoyaltyBook(meta));
         const marketChanged = JSON.stringify(result.market) !== JSON.stringify(worldMarketFromMetadata(meta));
         let pending = worldHomesPendingFromMetadata(meta);
         for (const b of result.company.buildings.filter((b) => b.lapsed && !b.lapseRecorded)) {
@@ -252,6 +273,8 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         if (
           !result.lines.length &&
           !marketChanged &&
+          !learnt &&
+          !felt &&
           JSON.stringify(result.company) === JSON.stringify(meta.gameCompany) &&
           JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
         )
@@ -265,6 +288,8 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
             gameHomesPending: pending,
             gameHomeStores: result.homeStores,
             ...(marketChanged ? { gameMarket: result.market } : {}),
+            ...(learnt ? { gameLifeSkills: result.skills } : {}),
+            ...(felt ? { gameLoyalty: result.loyalty } : {}),
           },
           value: result.company,
         };
@@ -319,7 +344,11 @@ export function createGameCompany(db: DB) {
           : [],
       day: Math.floor(companyNow(meta) / 1440),
       recipes: place.world
-        ? worldRecipes(place.world).map((r) => ({ id: r.id, name: r.output.item, station: companyRecipeStation(r) }))
+        ? knownRecipes(place.world, company, normalizeGameInventoryStacks(meta.gameInventory)).map((r) => ({
+            id: r.id,
+            name: r.output.item,
+            station: companyRecipeStation(r),
+          }))
         : [],
     };
   }
@@ -488,7 +517,7 @@ export function createGameCompany(db: DB) {
                 if (
                   job.kind === "craft" &&
                   (!job.recipe ||
-                    !worldRecipes(place.world).some(
+                    !knownRecipes(place.world, company, inventory).some(
                       (r) => r.id === job.recipe && companyRecipeStation(r) === job.station,
                     ))
                 )

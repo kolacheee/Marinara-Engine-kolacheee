@@ -60,7 +60,7 @@ const jobs: CompanyJobWorld = {
     town: {
       townId: "town",
       rank: 2,
-      gather: [{ kind: "ore", item: "Iron ore", rare: "Silver nugget" }],
+      gather: [{ kind: "ore", item: "Iron ore", rare: "Silver nugget", difficulty: 1 }],
       recipes: [ingot, knife],
       worth: { "Iron ore": 0.2, "Silver nugget": 1, "Iron ingot": 1, "Iron knife": 3, Rations: 1 },
       taste: { wants: [], plenty: [] },
@@ -69,6 +69,8 @@ const jobs: CompanyJobWorld = {
     },
   },
   skills: { ada: { smithing: 400 } },
+  loyalty: {},
+  magic: true,
   market: {},
   supplies: ["Rations"],
 };
@@ -135,45 +137,36 @@ assert.ok(
   settled.lines.some((l) => l === "Ada earned 60 copper over 3 days."),
   settled.lines.join(" | "),
 );
-assert.deepEqual(meta.gameLifeSkills, { ada: { smithing: 400 } }, "no life skill gained off screen");
+// Making something teaches its craft, at a reserve's half pace.
+const smith = settleCompany(
+  {
+    ...meta,
+    gameLifeSkills: {},
+    gameCompany: {
+      ...fresh([{ id: "ingots", name: "Iron ingot", quantity: 4 }]),
+      members: {
+        "npc:ada": {
+          since: 1440,
+          wagePerDay: 0,
+          morale: 50,
+          job: { kind: "craft", station: "forge", recipe: "knife" },
+        },
+      },
+    },
+  },
+  2 * 1440 + 60,
+  { ...jobs, skills: {} },
+);
+assert.deepEqual(smith.skills, { ada: { smithing: 24 } });
 // Without the jobs context (an old caller), jobs don't run.
 assert.equal(settleCompany(meta, 4 * 1440 + 60).company.stashes.town!.money, 0);
-// Tool wear: a common pick breaks after forty working days, a masterwork one lasts twice as long.
-const wearOut = (quality?: "masterwork") => {
-  const c = fresh([{ id: "pick", name: "Miner's pick", quantity: 1, ...(quality ? { quality } : {}) }]);
-  building.kind = "warehouse"; // room for a long dig
-  for (let d = 0; d < 200; d++) {
-    const one = companyJobDay({
-      company: c,
-      reserve: ada,
-      job: { kind: "gather" },
-      inventory: [],
-      world: jobs,
-      day: d,
-      market: {},
-    });
-    if (one.day.broke)
-      return { days: d + 1, broke: one.day.broke, left: c.stashes.town!.items.some((s) => s.id === "pick") };
-  }
-  return null;
-};
-const common = wearOut();
-assert.deepEqual(common, { days: 40, broke: { id: "pick", name: "Miner's pick", carried: false }, left: false });
-assert.equal(wearOut("masterwork")?.days, 80);
-// A pick the worker carries: settleCompany takes it from the inventory, and says so.
-building.kind = "warehouse";
-const carriedMeta = {
-  gameCompany: {
-    ...fresh([]),
-    members: { "npc:ada": { since: 1440, wagePerDay: 0, morale: 50, job: { kind: "gather" } } },
-    wear: { pick: 39 * 480 },
-  },
-  gameReserves: [ada],
-  gameInventory: [{ id: "pick", name: "Miner's pick", quantity: 1, holder: "Ada" }],
-};
-const broke = settleCompany(carriedMeta, 2 * 1440 + 60, jobs);
-assert.ok(!broke.inventory.some((s) => s.id === "pick"));
-assert.ok(broke.lines.includes("Ada's Miner's pick wore out and broke."), broke.lines.join(" | "));
+// Hunger and a week's unpaid wages wear a reserve's loyalty down, and an unhappy one gets less done.
+const sour = settleCompany(
+  { ...meta, gameCompany: { ...fresh([]), members: { "npc:ada": { since: 6 * 1440, wagePerDay: 5, morale: 50 } } } },
+  8 * 1440,
+  jobs,
+);
+assert.ok(sour.loyalty.ada!.value < 50, JSON.stringify(sour.loyalty));
 // A cart in the square: no building, room for twelve stacks, and selling needs a permit that runs out.
 const cartCompany: GameCompany = {
   buildings: [],
@@ -219,4 +212,4 @@ assert.equal(gone.company.permits?.town, undefined);
 // Permits cost more in a bigger place and less by the day when longer.
 assert.ok(companyPermitAsk(4, 10, "day") > companyPermitAsk(0, 10, "day"));
 assert.ok(companyPermitAsk(2, 10, "season") / 84 < companyPermitAsk(2, 10, "day"));
-console.info("company jobs: gather, craft, sell, work, settle, tool wear, carts and permits");
+console.info("company jobs: gather, craft, sell, work, settle, learning, loyalty, carts and permits");

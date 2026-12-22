@@ -7,6 +7,8 @@ import type { GameWorld } from "./world/game-world.js";
 import type { WorldRecipe } from "./world/gather.js";
 import { worldSupplyState, worldSupplyTick, type WorldSupply, type WorldSupplyState } from "./world/supplies.js";
 import { gameReservesFromMetadata, activeGamePartyCards } from "./game-companion-roster.js";
+import { gameLifeSkillBook, gameLifeSkillPractise } from "./game-life-skills.js";
+import { gameLoyaltyAfter, gameLoyaltyBook, gameLoyaltyWorked } from "./game-loyalty.js";
 import {
   gameInventoryBagKey,
   type GameInventoryCoin,
@@ -94,8 +96,6 @@ export interface GameCompany {
   supplies: WorldSupply[];
   currency: GameInventoryCoin[];
   usual?: string[];
-  /** Minutes of work each tool has done, by its stack id (game-company-jobs.ts): one wears out and breaks. */
-  wear?: Record<string, number>;
   /** Carts the company owns, where each stands (owner 2026-12-22: sell from a cart in a settlement's square). */
   carts?: CompanyCart[];
   /** Trading permits by settlement: the last day each is good for, and the settlement's name for the journal. */
@@ -140,7 +140,6 @@ export function companyFromMetadata(meta: Record<string, unknown>): GameCompany 
     supplies: raw?.supplies ?? [],
     currency: raw?.currency ?? [],
     usual: raw?.usual,
-    ...(raw?.wear ? { wear: raw.wear } : {}),
     ...(raw?.carts ? { carts: raw.carts } : {}),
     ...(raw?.permits ? { permits: raw.permits } : {}),
   });
@@ -281,24 +280,18 @@ export function companyConvoy(
  *  `now`. Returns the market after any sales a shop made. */
 export function settleCompany(meta: Record<string, unknown>, now: number, jobs?: CompanyJobWorld) {
   let market: WorldMarket = jobs?.market ?? {};
+  let skills = jobs?.skills ?? gameLifeSkillBook(meta);
+  let loyalty = jobs?.loyalty ?? gameLoyaltyBook(meta);
   const worked: Record<
     string,
-    {
-      name: string;
-      job: CompanyJob;
-      days: number;
-      made: Record<string, number>;
-      earned: number;
-      stopped?: string;
-      broke?: string[];
-    }
+    { name: string; job: CompanyJob; days: number; made: Record<string, number>; earned: number; stopped?: string }
   > = {};
   const company = companyFromMetadata(meta);
   let inventory = structuredClone((meta.gameInventory ?? []) as GameInventoryStack[]);
   const lines: string[] = [];
   const ended: CompanyBuilding[] = [];
   if (!Number.isFinite(now) || now < 0)
-    return { company, inventory, lines, ended, homeStores: worldHomeStoresFromMetadata(meta), market };
+    return { company, inventory, lines, ended, homeStores: worldHomeStoresFromMetadata(meta), market, skills, loyalty };
   const reserves = gameReservesFromMetadata(meta);
   const payers = [
     undefined,
@@ -408,6 +401,10 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
       const wages = member.wagePerDay * days + (member.wagesOwed ?? 0);
       member.wagesOwed = wages && !pay(stash, wages) ? wages : 0;
+      // each hungry day is felt, and once a week whether the wages were paid
+      if (member.hungry) loyalty = gameLoyaltyAfter(loyalty, r.name, "hungry").book;
+      if (wages && day % 7 === 0)
+        loyalty = gameLoyaltyAfter(loyalty, r.name, member.wagesOwed ? "unpaid" : "paid").book;
       lines.push(
         `${r.name}: ${days} day(s) of upkeep; ${member.hungry ? "hungry" : "fed"}${member.thirsty ? ", thirsty" : ""}${wages ? `; wages ${member.wagesOwed ? "owed" : "paid"}: ${wages}` : ""}.`,
       );
@@ -416,19 +413,32 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       if (jobs && job && job.kind !== "rest" && job.kind !== "guard") {
         const tally = (worked[r.id] ??= { name: r.name, job, days: 0, made: {}, earned: 0 });
         for (let d = Math.floor(member.since / 1440) - days; d < Math.floor(member.since / 1440); d++) {
-          const one = companyJobDay({ company, reserve: r, job, inventory, world: jobs, day: d, market });
+          const one = companyJobDay({
+            company,
+            reserve: r,
+            job,
+            inventory,
+            world: { ...jobs, skills, loyalty },
+            day: d,
+            market,
+          });
           market = one.market;
+          if (one.day.practice) {
+            const { skill } = one.day.practice;
+            const learnt = gameLifeSkillPractise(skills, r.name, {
+              ...one.day.practice,
+              reserve: true,
+              beside: reserves
+                .filter((each) => each.post.kind === "place" && each.post.placeId === place)
+                .map((each) => each.name),
+            });
+            skills = learnt.book;
+            if (learnt.level > learnt.before) lines.push(`${r.name} got better at ${skill} (level ${learnt.level}).`);
+            loyalty = gameLoyaltyWorked(loyalty, r.name, { task: skill, day: d, magic: jobs.magic });
+          }
           tally.days += 1;
           tally.earned += one.day.earned;
           for (const [item, n] of Object.entries(one.day.made)) tally.made[item] = (tally.made[item] ?? 0) + n;
-          if (one.day.broke) {
-            tally.broke = [...(tally.broke ?? []), one.day.broke.name];
-            // a tool the worker carried: one fewer in their hands (one kept in the stash went in companyJobDay)
-            if (one.day.broke.carried)
-              inventory = inventory.flatMap((s) =>
-                s.id !== one.day.broke!.id ? [s] : s.quantity > 1 ? [{ ...s, quantity: s.quantity - 1 }] : [],
-              );
-          }
           tally.stopped = one.day.stopped;
         }
         member.jobStopped = tally.stopped;
@@ -436,7 +446,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     }
   }
   // One line a worker for the whole stretch, however many days passed.
-  for (const t of Object.values(worked)) {
+  for (const t of Object.values(worked))
     lines.push(
       companyJobLine(
         t.name,
@@ -447,9 +457,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         t.stopped,
       ),
     );
-    for (const tool of t.broke ?? []) lines.push(`${t.name}'s ${tool} wore out and broke.`);
-  }
-  return { company, inventory, lines, ended, homeStores, market };
+  return { company, inventory, lines, ended, homeStores, market, skills, loyalty };
 }
 
 export function companyContext(meta: Record<string, unknown>, nameOf: (id: string) => string | undefined): string[] {
