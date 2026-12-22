@@ -290,6 +290,8 @@ export async function mountOverworld3d(host, opts) {
     /** Free roaming: stop the party where it is (a meeting on the way) and drop the steps not yet sent, or let
      *  it walk again; `at` puts it on the spot the Engine stopped it at. */
     partyAt() { return partyCell(); },
+    /** The id of the map pack whose tiles the ground is drawn with, or null for the setting family's own. */
+    groundPack() { return packGround ? (opts.tilePack?.id ?? null) : null; },
     setWeather(weather) { WX?.set(weather); },
     setNodes(list) { NODES.set(list || []); nodeNear = undefined; },
     nodeList() { return NODES.list(); },

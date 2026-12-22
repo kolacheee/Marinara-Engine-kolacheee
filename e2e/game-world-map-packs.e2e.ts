@@ -283,21 +283,16 @@ test("a game started with a map pack draws its overworld with the pack's tiles",
     await openGame(page, chatId);
     await expect(page.getByRole("region", { name: "Overworld", exact: true })).toBeVisible({ timeout: 40_000 });
     await packRead;
-    // Drawn with its own tiles (its grass is #224466), and the setting family's built-in pack never asked for.
+    // The 3D overworld's ground is drawn with its own tiles, and the setting family's built-in pack never asked for.
     await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const canvas = document.querySelector<HTMLCanvasElement>('[aria-label="Overworld"] canvas');
-          const ctx = canvas?.getContext("2d");
-          if (!canvas || !ctx) return false;
-          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-          for (let at = 0; at < data.length; at += 4) {
-            if (data[at] === 0x22 && data[at + 1] === 0x44 && data[at + 2] === 0x66) return true;
-          }
-          return false;
-        }),
+      .poll(
+        () =>
+          page.evaluate(
+            () => (window as { __ow3dScene?: { groundPack(): string | null } }).__ow3dScene?.groundPack() ?? null,
+          ),
+        { timeout: 30_000 },
       )
-      .toBe(true);
+      .toBe("riverlands-tiles");
     expect(builtIn).toEqual([]);
   } finally {
     await request.delete(`/api/chats/${chatId}`);

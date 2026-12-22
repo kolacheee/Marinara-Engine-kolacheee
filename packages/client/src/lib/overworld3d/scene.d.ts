@@ -75,6 +75,8 @@ export interface Overworld3dApi {
   /** Free roaming: hold the party (a meeting on the way) or let it walk again; `at` puts it on a map point. */
   /** Where the party stands now (map cells with fractions). */
   partyAt(): [number, number];
+  /** The id of the map pack whose tiles the ground is drawn with, or null for the setting family's own. */
+  groundPack(): string | null;
   haltRoam(on: boolean, at?: [number, number] | null): void;
   /** Free roaming: the party walks itself toward a map cell until it is `within` of it; a key pressed takes over. */
   roamTo(at: [number, number], within?: number): boolean;

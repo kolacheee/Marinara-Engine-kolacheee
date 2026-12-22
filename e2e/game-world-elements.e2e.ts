@@ -345,6 +345,14 @@ test("a ruleset board in a megablock corridor wears the corridor's dungeon colou
     });
     chatId = fight.chatId;
     expect(fight.session.ruleset?.grid).toBeTruthy();
+    // The flat board is the one coloured square by square: a browser that can draw the 3D board paints its
+    // ground there instead, so this one is shown none.
+    await page.addInitScript(() => {
+      const plain = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        return kind === "webgl" || kind === "webgl2" ? null : (plain as Function).call(this, kind, ...rest);
+      } as typeof plain;
+    });
     await openGame(page, chatId);
     await expect(page.getByRole("region", { name: "Combat decisions" })).toBeVisible({ timeout: 45_000 });
     // A phone shows the board on a tab of its own beside the turn's options.
