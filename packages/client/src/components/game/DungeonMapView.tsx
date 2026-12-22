@@ -427,7 +427,10 @@ export function DungeonMapView({
   const foundTraps = useMemo(() => (kept?.traps ?? []).filter((trap) => trap.found), [kept]);
   // What the 3D scene draws of a planned building beside its cells: the ways to its other floors and the found traps.
   // Keyed by what it holds, so a step taken doesn't rebuild the scene.
-  const siteKey = kept?.links?.length || foundTraps.length ? JSON.stringify([kept?.site?.level ?? 0, kept?.links ?? [], foundTraps.map(({ x, y }) => ({ x, y }))]) : null;
+  const siteKey =
+    kept?.links?.length || foundTraps.length
+      ? JSON.stringify([kept?.site?.level ?? 0, kept?.links ?? [], foundTraps.map(({ x, y }) => ({ x, y }))])
+      : null;
   const site3d = useMemo<Dungeon3dSite | null>(() => {
     if (!siteKey) return null;
     const [level, siteLinks, traps] = JSON.parse(siteKey) as [number, Dungeon3dSite["links"], Dungeon3dSite["traps"]];
