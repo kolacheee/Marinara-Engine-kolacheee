@@ -16,6 +16,9 @@ import {
 } from "../utils/game-inventory-stacks.js";
 import { payGameInventoryCoinsTogether } from "../utils/game-inventory-coins.js";
 import { companyJobDay, companyJobLine, type CompanyJobWorld } from "./game-company-jobs.js";
+import { awardMarinaraXp, scaleMarinaraXp } from "./marinara-classes.js";
+import { marinaraFoeXp } from "./marinara-combat.js";
+import { readMarinaraCardProgression } from "./marinara-party.js";
 import type { WorldMarket } from "./world/market.js";
 
 export const COMPANY_BUILDINGS = ["home", "stall", "storefront", "workshop", "warehouse"] as const;
@@ -82,8 +85,6 @@ export interface CompanyMemberState {
   hungry?: boolean;
   thirsty?: boolean;
   morale: number;
-  /** Attacks on the road this member helped fight off as a cart's guard, not yet counted as experience. */
-  foughtOff?: number;
   supplies?: Record<string, WorldSupplyState>;
 }
 export interface CompanyStash {
@@ -355,9 +356,25 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     if (roll(1) < risk.attacked) {
       if (roll(2) < risk.foughtOff) {
         lines.push(`${cart.words} was set upon on the road to ${trip.toName}; its guards fought the attackers off.`);
-        for (const id of trip.members.slice(1))
-          (company.members[id] ??= { since: now, wagePerDay: 0, morale: 50 }).foughtOff =
-            (company.members[id]!.foughtOff ?? 0) + 1;
+        // Guards earn combat experience only for an attack actually fought off (owner 2026-12-22): a standard
+        // foe's worth each, as in a Classic fight.
+        for (const id of trip.members.slice(1)) {
+          const r = reserves.find((one) => one.id === id);
+          const progression = readMarinaraCardProgression(r?.card?.marinara);
+          if (!r || !progression) continue;
+          const xp = scaleMarinaraXp({
+            base: marinaraFoeXp({ tier: "standard" }),
+            level: progression.level,
+            foeLevel: progression.level,
+            partyAverageLevel: progression.level,
+          });
+          const awarded = awardMarinaraXp(progression, xp);
+          r.card = { ...r.card, marinara: { ...progression, ...awarded.progression } };
+          reservesMoved = true;
+          lines.push(
+            `${r.name} gained ${xp} XP fending off the attack${awarded.levelUps.length ? ` and reached level ${awarded.progression.level}` : ""}.`,
+          );
+        }
       } else {
         const kept = Math.floor(cargo.length / 2);
         lines.push(

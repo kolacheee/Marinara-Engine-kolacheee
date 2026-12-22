@@ -7,6 +7,9 @@ import {
   companyJobReason,
   companyPermitAsk,
   companyCartRisk,
+  createMarinaraCardProgression,
+  MARINARA_PARTY_TEMPERAMENTS,
+  readMarinaraCardProgression,
   settleCompany,
   type CompanyBuilding,
   type CompanyJobWorld,
@@ -217,7 +220,17 @@ assert.ok(companyPermitAsk(2, 10, "season") / 84 < companyPermitAsk(2, 10, "day"
 // posted there. Guards make the road safer.
 assert.ok(companyCartRisk(3, 3).foughtOff > companyCartRisk(3, 1).foughtOff);
 assert.equal(companyCartRisk(3, 0).foughtOff, 0);
-const bo: GameReserve = { id: "npc:bo", name: "Bo", card: null, post: { kind: "place", placeId: "town" } };
+const boProgression = createMarinaraCardProgression({
+  gameId: "g",
+  card: { name: "Bo", class: "Fighter" },
+  temperament: MARINARA_PARTY_TEMPERAMENTS[0],
+});
+const bo: GameReserve = {
+  id: "npc:bo",
+  name: "Bo",
+  card: { name: "Bo", marinara: boProgression },
+  post: { kind: "place", placeId: "town" },
+};
 const roadCompany = (cart: string): GameCompany => ({
   buildings: [],
   stashes: {},
@@ -249,7 +262,7 @@ const onRoad = settleCompany({ gameCompany: roadCompany("cart-a"), gameReserves:
 assert.ok(onRoad.company.carts![0]!.trip, "still on the road before it arrives");
 assert.equal(onRoad.reserves, undefined);
 const outcomes = new Set<string>();
-for (const id of ["cart-a", "cart-b", "cart-c", "cart-d", "cart-e", "cart-f", "cart-g", "cart-h"]) {
+for (const id of Array.from({ length: 120 }, (_, n) => `cart-${n}`)) {
   const arrived = settleCompany({ gameCompany: roadCompany(id), gameReserves: [ada, bo] }, 3 * 1440 + 10);
   assert.equal(arrived.company.carts![0]!.placeId, "port");
   assert.equal(arrived.company.carts![0]!.trip, undefined);
@@ -266,7 +279,19 @@ for (const id of ["cart-a", "cart-b", "cart-c", "cart-d", "cart-e", "cart-f", "c
   );
   const loads = arrived.company.stashes.port!.items.length;
   outcomes.add(loads === 2 ? (arrived.lines.some((l) => l.includes("fought")) ? "fought" : "safe") : "robbed");
-  if (arrived.lines.some((l) => l.includes("fought"))) assert.equal(arrived.company.members["npc:bo"]?.foughtOff, 1);
+  const boAfter = readMarinaraCardProgression(arrived.reserves!.find((r) => r.id === "npc:bo")!.card?.marinara)!;
+  if (arrived.lines.some((l) => l.includes("fought"))) {
+    assert.ok(boAfter.xp > boProgression.xp, "a guard who fought off an attack gains XP");
+    assert.ok(
+      arrived.lines.some((l) => /^Bo gained \d+ XP fending off the attack/.test(l)),
+      arrived.lines.join(" | "),
+    );
+    assert.equal(
+      readMarinaraCardProgression(arrived.reserves![0]!.card?.marinara),
+      undefined,
+      "the seller has no card",
+    );
+  } else assert.equal(boAfter.xp, boProgression.xp, "no attack fought off, no XP");
 }
-assert.ok(outcomes.has("safe"), [...outcomes].join());
+assert.deepEqual([...outcomes].sort(), ["fought", "robbed", "safe"], "every outcome happens across trips");
 console.info("company jobs: gather, craft, sell, work, settle, learning, loyalty, carts, permits and cart trips");
