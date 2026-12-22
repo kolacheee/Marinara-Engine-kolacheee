@@ -3,11 +3,16 @@
 // that counts it (fights, food, wages, the Game Master) needs no change; a companion in reserve is kept whole beside
 // it, card and all, and swapping moves them across. No model call.
 
-export const GAME_PARTY_SIZE_DEFAULT = 4;
-export const GAME_PARTY_SIZE_MAX = 12;
+/** The active party, the player included (the owner, 2026-12-22: four in every game). */
+export const GAME_PARTY_SIZE = 4;
+/** The whole company, active party and player included: a small guild. */
+export const GAME_COMPANY_MAX = 24;
+/** Reserves the party's own camp has room for; more need a bed somewhere. */
+export const GAME_CAMP_RESERVES = 4;
 
 /** Where a companion in reserve is: with the party's own camp, or posted to a place on the world map. */
-export type GameReservePost = { kind: "camp" } | { kind: "place"; placeId: string };
+export type GameReservePost =
+  { kind: "camp" } | { kind: "place"; placeId: string };
 
 export interface GameReserve {
   /** The party id: a library character's, or `npc:<slug>`. */
@@ -25,29 +30,56 @@ export interface GameRoster {
 }
 
 /** Why a change to the roster was refused; the client says it in the player's language. */
-export type GameRosterRefusal = "full" | "not-in-party" | "not-in-reserve" | "elsewhere" | "already-here";
-export type GameRosterChange = { ok: true; roster: GameRoster } | { ok: false; why: GameRosterRefusal };
+export type GameRosterRefusal =
+  | "full"
+  | "not-in-party"
+  | "not-in-reserve"
+  | "elsewhere"
+  | "already-here"
+  | "no-bed";
+export type GameRosterChange =
+  { ok: true; roster: GameRoster } | { ok: false; why: GameRosterRefusal };
 
-const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
+const text = (value: unknown): string =>
+  typeof value === "string" ? value.trim() : "";
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
-const nameKey = (value: unknown): string => text(value).normalize("NFKC").toLowerCase();
-
-/** How many people the active party holds, the player included: the game's own choice, else its ruleset's. */
-export function gamePartySize(meta: Record<string, unknown> | null | undefined, rulesetSize?: number): number {
-  const wanted = [meta?.gamePartySize, rulesetSize].find(
-    (value): value is number => typeof value === "number" && Number.isFinite(value) && value >= 1,
-  );
-  return Math.min(GAME_PARTY_SIZE_MAX, Math.floor(wanted ?? GAME_PARTY_SIZE_DEFAULT));
-}
+const nameKey = (value: unknown): string =>
+  text(value).normalize("NFKC").toLowerCase();
 
 /** Room left in the active party beside the player. A game begun before the limit may hold more than it: nobody is
  *  sent away for that, but nobody joins until there is room. */
-export function gamePartyRoom(size: number, partyIds: readonly string[]): number {
+export function gamePartyRoom(
+  size: number,
+  partyIds: readonly string[],
+): number {
   return Math.max(0, size - 1 - partyIds.length);
 }
 
-export function gameReservesFromMetadata(meta: Record<string, unknown> | null | undefined): GameReserve[] {
+/** Room for one more person anywhere in the company. */
+export function gameCompanyRoom(
+  roster: Pick<GameRoster, "partyIds" | "reserves">,
+): number {
+  return Math.max(
+    0,
+    GAME_COMPANY_MAX - 1 - roster.partyIds.length - roster.reserves.length,
+  );
+}
+
+/** Room for one more reserve in the party's camp. */
+export function gameCampRoom(
+  reserves: readonly Pick<GameReserve, "post">[],
+): number {
+  return Math.max(
+    0,
+    GAME_CAMP_RESERVES -
+      reserves.filter((each) => each.post.kind === "camp").length,
+  );
+}
+
+export function gameReservesFromMetadata(
+  meta: Record<string, unknown> | null | undefined,
+): GameReserve[] {
   if (!Array.isArray(meta?.gameReserves)) return [];
   const seen = new Set<string>();
   return meta.gameReserves.flatMap((raw): GameReserve[] => {
@@ -56,7 +88,10 @@ export function gameReservesFromMetadata(meta: Record<string, unknown> | null | 
     const name = text(raw.name);
     if (!id || !name || seen.has(id)) return [];
     seen.add(id);
-    const placeId = isRecord(raw.post) && raw.post.kind === "place" ? text(raw.post.placeId) : "";
+    const placeId =
+      isRecord(raw.post) && raw.post.kind === "place"
+        ? text(raw.post.placeId)
+        : "";
     return [
       {
         id,
@@ -69,8 +104,14 @@ export function gameReservesFromMetadata(meta: Record<string, unknown> | null | 
 }
 
 /** Whether the party can reach a reserve now: one who travels with it always, a posted one only at their place. */
-export function gameReserveHere(reserve: Pick<GameReserve, "post">, placeId: string | null | undefined): boolean {
-  return reserve.post.kind === "camp" || (!!placeId && reserve.post.placeId === placeId);
+export function gameReserveHere(
+  reserve: Pick<GameReserve, "post">,
+  placeId: string | null | undefined,
+): boolean {
+  return (
+    reserve.post.kind === "camp" ||
+    (!!placeId && reserve.post.placeId === placeId)
+  );
 }
 
 /** Sends an active member to the reserve, with their card. */
@@ -79,8 +120,13 @@ export function gameRosterRest(
   member: { id: string; name: string },
   post: GameReservePost = { kind: "camp" },
 ): GameRosterChange {
-  if (!roster.partyIds.includes(member.id)) return { ok: false, why: "not-in-party" };
-  const at = roster.cards.findIndex((card) => nameKey(card.name) === nameKey(member.name));
+  if (!roster.partyIds.includes(member.id))
+    return { ok: false, why: "not-in-party" };
+  if (post.kind === "camp" && !gameCampRoom(roster.reserves))
+    return { ok: false, why: "no-bed" };
+  const at = roster.cards.findIndex(
+    (card) => nameKey(card.name) === nameKey(member.name),
+  );
   return {
     ok: true,
     roster: {
@@ -88,7 +134,12 @@ export function gameRosterRest(
       cards: roster.cards.filter((_, index) => index !== at),
       reserves: [
         ...roster.reserves.filter((each) => each.id !== member.id),
-        { id: member.id, name: member.name, card: roster.cards[at] ?? null, post },
+        {
+          id: member.id,
+          name: member.name,
+          card: roster.cards[at] ?? null,
+          post,
+        },
       ],
     },
   };
@@ -103,9 +154,13 @@ export function gameRosterCall(
   const reserve = roster.reserves.find((each) => each.id === id);
   if (!reserve) return { ok: false, why: "not-in-reserve" };
   if (roster.partyIds.includes(id)) return { ok: false, why: "already-here" };
-  if (!gameReserveHere(reserve, at.placeId)) return { ok: false, why: "elsewhere" };
-  if (!gamePartyRoom(at.size, roster.partyIds)) return { ok: false, why: "full" };
-  const others = roster.cards.filter((card) => nameKey(card.name) !== nameKey(reserve.name));
+  if (!gameReserveHere(reserve, at.placeId))
+    return { ok: false, why: "elsewhere" };
+  if (!gamePartyRoom(at.size, roster.partyIds))
+    return { ok: false, why: "full" };
+  const others = roster.cards.filter(
+    (card) => nameKey(card.name) !== nameKey(reserve.name),
+  );
   return {
     ok: true,
     roster: {
@@ -126,7 +181,21 @@ export function gameRosterSwap(
 ): GameRosterChange {
   const reserve = roster.reserves.find((each) => each.id === inId);
   if (!reserve) return { ok: false, why: "not-in-reserve" };
-  const rested = gameRosterRest(roster, out, reserve.post);
+  // the one coming in frees their bed first, so a full camp still swaps
+  const others = {
+    ...roster,
+    reserves: roster.reserves.filter((each) => each.id !== inId),
+  };
+  const left = gameRosterRest(others, out, reserve.post);
+  const rested: GameRosterChange = left.ok
+    ? {
+        ok: true,
+        roster: {
+          ...left.roster,
+          reserves: [reserve, ...left.roster.reserves],
+        },
+      }
+    : left;
   if (!rested.ok) return rested;
   // a party over the limit from before it existed may still swap one for one
   const size = Math.max(at.size, roster.partyIds.length + 1);

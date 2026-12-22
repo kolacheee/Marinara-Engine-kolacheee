@@ -14951,7 +14951,8 @@ function GameSurfaceComponent({
                             }
                           : null,
                         clockRunning: !isStreaming && narrationDone && sessionInteractive,
-                        canWalk: !isStreaming && narrationDone && sessionInteractive,
+                        // not while a fight is being prepared: the party stands where it was met
+                        canWalk: !isStreaming && narrationDone && sessionInteractive && !combatGenerationPending,
                         handleRef: overworldClockRef,
                         partyWeather:
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
