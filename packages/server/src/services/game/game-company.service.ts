@@ -55,6 +55,7 @@ import {
   type CompanyJobPlace,
   type CompanyJobWorld,
   companyJobBlocked,
+  companyCartLoad,
   type GameCompany,
   type GameInventoryStack,
   type CompanyBuilding,
@@ -694,10 +695,16 @@ export function createGameCompany(db: DB) {
                 throw refused("member");
               if (action.hired) pay(companyGuardAsk(money.everyday, days) * action.hired);
               const stash = companyStash(company, place.id);
-              const kept = (name: string) =>
-                stash.orders.some((o) => o.item.toLowerCase() === name.toLowerCase() && o.kind !== "sell-over");
-              const cargo = stash.items.filter((s) => !kept(s.name)).slice(0, COMPANY_CART_CAPACITY);
-              stash.items = stash.items.filter((s) => !cargo.includes(s));
+              const jobs = companyJobWorld(meta, place.world, company, inventory, money);
+              const { cargo, left } = companyCartLoad({
+                company,
+                placeId: place.id,
+                staying: reserves.filter((r) => !action.members.includes(r.id)),
+                food: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
+                capacity: COMPANY_CART_CAPACITY,
+                place: jobs?.places[place.id],
+              });
+              stash.items = left;
               cart.trip = {
                 from: place.id,
                 to: dest.id,

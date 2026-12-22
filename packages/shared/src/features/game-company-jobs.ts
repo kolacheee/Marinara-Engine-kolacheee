@@ -256,6 +256,41 @@ function companyCraftInputs(
   });
 }
 
+/** What a cart sent from a place takes: the store's goods, but not what the people staying behind work with (the
+ *  tools of their gathering and farming, a crafter's materials), nor two weeks of their food, nor what an order keeps
+ *  (playtest, 2026-12-22: a cart took the farmer's hoe and the farm stopped). At most `capacity` stacks. */
+export function companyCartLoad(args: {
+  company: GameCompany;
+  placeId: string;
+  staying: readonly GameReserve[];
+  food: readonly string[];
+  capacity: number;
+  place?: CompanyJobPlace;
+}): { cargo: GameInventoryStack[]; left: GameInventoryStack[] } {
+  const { company, placeId, staying, food, capacity } = args;
+  const stash = company.stashes[placeId] ?? { items: [], money: 0, orders: [] };
+  const here = staying.filter((r) => r.post.kind === "place" && r.post.placeId === placeId);
+  const jobs = here.map((r) => company.members[r.id]?.job?.kind);
+  const tool = (name: string) =>
+    jobs.some((j) => j === "gather" || j === "farm") && Object.values(COMPANY_GATHER_TOOLS).some((re) => re.test(name));
+  const inputs = args.place ? companyCraftInputs(company, here, placeId, args.place) : [];
+  const ordered = (name: string) => stash.orders.some((o) => same(o.item, name) && o.kind !== "sell-over");
+  let meals = here.length * COMPANY_FOOD_DAYS;
+  const cargo: GameInventoryStack[] = [];
+  const left: GameInventoryStack[] = [];
+  for (const s of stash.items) {
+    if (cargo.length >= capacity || ordered(s.name) || tool(s.name) || inputs.some((i) => same(i, s.name))) {
+      left.push(s);
+      continue;
+    }
+    const keep = food.some((f) => same(f, s.name)) ? Math.min(meals, s.quantity) : 0;
+    meals -= keep;
+    if (keep) left.push({ ...s, quantity: keep });
+    if (s.quantity > keep) cargo.push(keep ? { ...s, id: `${s.id}-cart`, quantity: s.quantity - keep } : s);
+  }
+  return { cargo, left };
+}
+
 export interface CompanyJobDay {
   /** What came of it, for the member's line: goods by name, money earned. */
   made: Record<string, number>;
