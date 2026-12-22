@@ -193,6 +193,11 @@ export function CreatureArtFigure({
       style={{
         // Small sheets are blown up and stay crisp; the finely drawn people are shown smaller than drawn, so they blend.
         imageRendering: frame.sw >= 96 ? "auto" : "pixelated",
+        // Dark clothes on a dark board: those people get their darks lifted and a thin light edge.
+        filter:
+          frame.sw >= 96
+            ? "contrast(0.9) brightness(1.2) saturate(1.12) drop-shadow(0 0 1px rgba(255, 240, 215, 0.75))"
+            : undefined,
         // Bottom centred on the cell the element stands for.
         left: `calc(50% + ${percent(box.left - 0.5)})`,
         bottom: `calc(50% - ${percent(0.5)})`,
