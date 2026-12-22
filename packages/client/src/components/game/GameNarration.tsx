@@ -3856,6 +3856,21 @@ export function GameNarration({
     () => (active ? (sideLineMap.get(activeIndex) ?? EMPTY_GAME_SIDE_LINES) : EMPTY_GAME_SIDE_LINES),
     [active, activeIndex, sideLineMap],
   );
+  // Over the map or a dungeon a remark leaves once it has had time to be read, so it doesn't follow the party's walk
+  // (playtest 16); the Logs keep it. One being spoken stays until its voice ends.
+  const sideLinesKey = `${active?.sourceMessageId ?? ""}|${activeIndex}|${activeSideLines.map((line) => line.content).join("|")}`;
+  const [readSideLines, setReadSideLines] = useState<string | null>(null);
+  const sideLinesRead = passThrough && readSideLines === sideLinesKey;
+  const sideLineSpoken =
+    !!active &&
+    !!gameVoicePlayingKey &&
+    activeSideLines.some((line, index) => getVoiceKeyForSideLine(active, line, index) === gameVoicePlayingKey);
+  const hasSideLines = activeSideLines.length > 0;
+  useEffect(() => {
+    if (!passThrough || !doneTyping || sideLineSpoken || !hasSideLines) return;
+    const timer = window.setTimeout(() => setReadSideLines(sideLinesKey), 6000 + sideLinesKey.length * 60);
+    return () => window.clearTimeout(timer);
+  }, [hasSideLines, sideLinesKey, doneTyping, passThrough, sideLineSpoken]);
   const activeSideVoiceKeys = useMemo(() => {
     if (!active) return [];
     return activeSideLines
@@ -5617,7 +5632,7 @@ export function GameNarration({
             )}
 
           {/* Side remarks — small floating box shown with the dialogue they follow */}
-          {activeSideLines.length > 0 && doneTyping && (
+          {activeSideLines.length > 0 && doneTyping && !sideLinesRead && (
             <div
               data-game-skip-bg-nav="true"
               className="relative z-20 mb-2 flex max-h-[min(16rem,38vh)] w-full flex-col space-y-1.5 overflow-x-hidden overflow-y-auto pr-1"
