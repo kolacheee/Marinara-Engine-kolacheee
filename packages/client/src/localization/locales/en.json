@@ -6098,6 +6098,7 @@
   "game.company.jobReason": "{{job}} — {{reason}}",
   "game.company.jobRuns": "Works eight hours a day as time passes; what comes of it goes into this place's stash.",
   "game.company.jobStopped": "Stopped: {{reason}}",
+  "game.company.joinsFights": "Called in: joins a fight that breaks out here",
   "game.company.loading": "Loading company…",
   "game.company.moneyAmount": "Money amount",
   "game.company.moreBeds_one": "{{count}} more bed",

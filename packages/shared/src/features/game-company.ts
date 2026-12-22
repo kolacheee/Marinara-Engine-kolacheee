@@ -112,6 +112,8 @@ export interface CompanyMemberState {
   thirsty?: boolean;
   morale: number;
   supplies?: Record<string, WorldSupplyState>;
+  /** The player called them in: they join a fight that breaks out where they wait (plan item 8). */
+  joinsFights?: boolean;
 }
 export interface CompanyStash {
   items: GameInventoryStack[];
@@ -767,9 +769,47 @@ function companyPlaceContext(
     .map((r) => {
       const member = company.members[r.id];
       const job = member?.job?.kind ?? "rest";
-      return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""})`;
+      return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""}${member?.joinsFights && r.card ? ", joins a fight here" : ""})`;
     });
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
   return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}.`;
+}
+
+/** Reserves who join a fight breaking out at this place: called in by the player, waiting here with a card of
+ *  their own, and not away on the road with a cart (plan item 8). Beside the active party, never instead of it. */
+export function companyCalledIn(meta: Record<string, unknown>, placeId: string | undefined): GameReserve[] {
+  if (!placeId) return [];
+  const company = companyFromMetadata(meta);
+  return gameReservesFromMetadata(meta).filter(
+    (r) =>
+      !!r.card &&
+      r.post.kind === "place" &&
+      r.post.placeId === placeId &&
+      company.members[r.id]?.joinsFights === true &&
+      !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
+  );
+}
+
+/** After a fight reserves joined: the cards that came back (XP, wounds, the fallen) go onto those reserves, and the
+ *  rest stay the party's. `cards` is what the fight handed back for the party and the reserves together. */
+export function companySplitFightCards(
+  meta: Record<string, unknown>,
+  cards: readonly Record<string, unknown>[],
+  reserveIds: readonly string[],
+): { gameCharacterCards: Record<string, unknown>[]; gameReserves?: GameReserve[] } {
+  const reserves = gameReservesFromMetadata(meta);
+  const key = (name: unknown) => (typeof name === "string" ? name.trim().normalize("NFKC").toLowerCase() : "");
+  const fought = reserves.filter((r) => reserveIds.includes(r.id) && r.card);
+  const theirs = new Map(fought.map((r) => [key(r.card!.name), r]));
+  const back = new Map<string, Record<string, unknown>>();
+  const party = cards.filter((card) => {
+    const r = theirs.get(key(card.name));
+    if (r) back.set(r.id, card);
+    return !r;
+  });
+  return {
+    gameCharacterCards: party,
+    ...(back.size ? { gameReserves: reserves.map((r) => (back.has(r.id) ? { ...r, card: back.get(r.id)! } : r)) } : {}),
+  };
 }

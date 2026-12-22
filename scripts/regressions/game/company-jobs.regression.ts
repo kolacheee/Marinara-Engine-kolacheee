@@ -412,6 +412,15 @@ assert.ok(
   told.join("\n"),
 );
 assert.ok(told.includes("Cart 1 is on the road from Harrow to Port."), told.join("\n"));
+const calledIn = companyContext(
+  {
+    gameCompany: { ...daily, members: { "npc:bo": { since: 0, wagePerDay: 0, morale: 50, joinsFights: true } } },
+    gameReserves: [bo],
+    gameTime: { day: breakInDay, hour: 1, minute: 0 },
+  },
+  () => "Harrow",
+);
+assert.ok(calledIn[0]!.includes("Bo (rest, joins a fight here)"), calledIn.join("\n"));
 assert.ok(
   told.some((l) => l.startsWith("Word from the company's places") && l.includes("Thieves broke into")),
   told.join("\n"),

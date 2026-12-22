@@ -225,6 +225,103 @@ try {
   assert.equal(beasts.statusCode, 200, beasts.body);
   const fought = beasts.json().session as DirectedCombatView;
   assert.ok(fought.enemies.length < 6, "six beasts are too many for one hero on an easy fight");
+  // A reserve the player called in joins a fight where they wait, beside the party; what they gain goes onto their
+  // own reserve card, never into the party's cards (phase 9, plan item 8).
+  {
+    const callChat = await chats.create({ name: "Called-in reserve proof", mode: "game", characterIds: [] });
+    await chats.createMessage({
+      chatId: callChat.id,
+      role: "assistant",
+      content: 'At the gate. [place: name="Harrow" size="town" result="ok"]',
+    });
+    const callAnchor = await chats.createMessage({
+      chatId: callChat.id,
+      role: "assistant",
+      content: "[state: combat]",
+    });
+    const company = (bo: boolean) => ({
+      buildings: [],
+      stashes: {},
+      supplies: [],
+      currency: [],
+      members: { "npc:bo": { since: 0, wagePerDay: 0, morale: 50, ...(bo ? { joinsFights: true } : {}) } },
+    });
+    await chats.patchMetadata(callChat.id, {
+      gameSetupConfig: { combatDirector: true, marinaraClasses: true, difficulty: "normal" },
+      gameCharacterCards: [{ name: "Ayla", class: "Knight", temperament: "protective" }],
+      gameReserves: [
+        {
+          id: "npc:bo",
+          name: "Bo",
+          card: { name: "Bo", class: "Fighter" },
+          post: { kind: "place", placeId: "Harrow" },
+        },
+      ],
+      gameCompany: company(true),
+    });
+    const begun = await post("/combat/start", {
+      chatId: callChat.id,
+      anchor: callAnchor.id,
+      style: "classic",
+      party: [unit("p1", "Ayla", "player")],
+      enemies: [unit("e1", "Bandit", "enemy", 8)],
+    });
+    assert.equal(begun.statusCode, 200, begun.body);
+    let fight = begun.json().session as DirectedCombatView;
+    assert.deepEqual(
+      fight.party.map((u) => u.name),
+      ["Ayla", "Bo"],
+      "the called-in reserve fights beside the party",
+    );
+    let meta = JSON.parse((await chats.getById(callChat.id))!.metadata || "{}");
+    assert.deepEqual(
+      meta.gameCharacterCards.map((c: { name: string }) => c.name),
+      ["Ayla"],
+      "the reserve's card is not added to the party's",
+    );
+    assert.ok(meta.gameReserves[0].card.marinara, "the reserve's own card gets its progression");
+    for (let step = 0; step < 600 && !fight.outcome; step++) {
+      const command: DirectedCommand =
+        fight.stage === "action" && fight.actorId
+          ? { type: "classic", action: { type: "attack", targetId: fight.enemies.find((u) => u.hp > 0)!.id } }
+          : fight.window
+            ? { type: "fallback" }
+            : { type: "continue" };
+      const response = await post("/combat/command", {
+        chatId: callChat.id,
+        anchor: callAnchor.id,
+        id: fight.id,
+        instanceId: fight.instanceId,
+        revision: fight.revision,
+        requestId: crypto.randomUUID(),
+        command,
+      });
+      assert.equal(response.statusCode, 200, response.body);
+      fight = response.json().session;
+    }
+    assert.equal(fight.outcome, "victory");
+    meta = JSON.parse((await chats.getById(callChat.id))!.metadata || "{}");
+    assert.ok(meta.gameReserves[0].card.marinara.xp > 0, "the reserve's XP is on their reserve card");
+    assert.deepEqual(
+      meta.gameCharacterCards.map((c: { name: string }) => c.name),
+      ["Ayla"],
+    );
+    // Not called in: they stay out.
+    await chats.patchMetadata(callChat.id, { gameCompany: company(false) });
+    const second = await chats.createMessage({ chatId: callChat.id, role: "assistant", content: "[state: combat]" });
+    const alone = await post("/combat/start", {
+      chatId: callChat.id,
+      anchor: second.id,
+      style: "classic",
+      party: [unit("p1", "Ayla", "player")],
+      enemies: [unit("e1", "Bandit", "enemy", 8)],
+    });
+    assert.equal(alone.statusCode, 200, alone.body);
+    assert.deepEqual(
+      (alone.json().session as DirectedCombatView).party.map((u) => u.name),
+      ["Ayla"],
+    );
+  }
   console.log("game-marinara-route: ok");
 } finally {
   await app.close();
