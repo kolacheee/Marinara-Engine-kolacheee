@@ -1,7 +1,6 @@
 import { expect, test, request as createRequest, type CDPSession, type Page, type Locator } from "@playwright/test";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { isSpriteImageFile } from "../packages/client/src/lib/sprite-folder-import.js";
-import { chooseOption } from "./select-field.js";
 import { isolateSyncedUISettings, seedUIState } from "./ui-state-fixture.js";
 import { settled } from "./settle.js";
 
@@ -18,6 +17,21 @@ const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAMCAYAAABfnvydAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAFklEQVQYlWPo6en5jw8zjCr4T6dwAACTCf0hFZvtCQAAAABJRU5ErkJggg==",
   "base64",
 );
+
+async function chooseSpriteFolder(page: Page, trigger: Locator, label: string) {
+  // Select names its trigger "Folder: <value>", but the picker itself is named "Folder".
+  await trigger.click();
+  const picker = page.getByRole("dialog", { name: "Folder", exact: true });
+  await expect(picker).toBeVisible();
+  const sheet = picker.locator(".mari-modal-panel");
+  if (await sheet.count()) await expect(sheet).toHaveCSS("transform", "none");
+  await picker
+    .locator("[data-pick-row]")
+    .filter({ has: page.getByText(label, { exact: true }) })
+    .click();
+  await expect(picker).toHaveCount(0);
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+}
 
 async function importCharacterImages(page: Page, library: Locator, directory: string) {
   const upload = library.getByRole("button", { name: "Upload images", exact: true });
@@ -118,12 +132,19 @@ test("sprite metadata stays optional and folder moves work without dragging", as
       }
       metadata = "ok";
       await openSprites();
-      // Both libraries render the shared CardSpritesTab, so the folder move lives in the sprite's preview.
-      await library.getByRole("button", { name: "Preview sad", exact: true }).press("Enter");
-      const dialog = page.getByRole("dialog").last();
-      const folder = dialog.getByRole("combobox", { name: /^Folder(?::|$)/u });
+      // Characters edit details inline; personas expose the folder picker through Move sprite.
+      if (persona) {
+        await library
+          .locator('[data-sprite-expression="sad"]')
+          .getByRole("button", { name: "Move sprite", exact: true })
+          .press("Enter");
+      } else await library.getByRole("button", { name: "Preview sad", exact: true }).press("Enter");
+      const details = persona
+        ? page.getByRole("dialog", { name: "Move sprite", exact: true })
+        : library.getByRole("region", { name: "sad", exact: true });
+      const folder = details.getByRole("combobox", { name: /^Folder(?::|$)/u });
       await expect(folder).toBeEnabled();
-      await chooseOption(page, folder, "Front");
+      await chooseSpriteFolder(page, folder, "Front");
       await expect
         .poll(
           async () =>
@@ -132,7 +153,7 @@ test("sprite metadata stays optional and folder moves work without dragging", as
             ).folderId,
         )
         .toBe(folderId);
-      await chooseOption(page, folder, "No folder");
+      await chooseSpriteFolder(page, folder, "No folder");
       await expect
         .poll(
           async () =>
@@ -141,8 +162,9 @@ test("sprite metadata stays optional and folder moves work without dragging", as
             ).folderId,
         )
         .toBeNull();
-      await page.keyboard.press("Escape");
-      await expect(dialog).not.toBeVisible();
+      if (persona) await page.keyboard.press("Escape");
+      else await details.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(details).not.toBeVisible();
       await library.getByRole("searchbox").fill("missing");
       await expect(library.getByText("No sprites match this search.", { exact: true })).toBeVisible();
       await library.getByRole("searchbox").fill("sad");
@@ -151,13 +173,22 @@ test("sprite metadata stays optional and folder moves work without dragging", as
           ? route.fulfill({ status: 409, json: { error: "The label already exists" } })
           : route.continue(),
       );
-      await importCharacterImages(page, library, rejectedDirectory);
+      const importImages = async (directory: string) => {
+        if (!persona) return importCharacterImages(page, library, directory);
+        // Personas retain a directory picker and import immediately, without a confirmation dialog.
+        const opened = page.waitForEvent("filechooser");
+        await library.getByRole("button", { name: "Upload folder", exact: true }).click();
+        await (await opened).setFiles(directory);
+      };
+      await importImages(rejectedDirectory);
       await expect(
         page.locator('[data-sonner-toast][data-type="error"]').filter({ hasText: "The label already exists" }),
       ).toBeVisible();
-      await importCharacterImages(page, library, emptyDirectory);
+      await importImages(emptyDirectory);
       await expect(
-        page.locator('[data-sonner-toast][data-type="error"]').filter({ hasText: "Drop image files to upload" }),
+        page.locator(`[data-sonner-toast][data-type="${persona ? "warning" : "error"}"]`).filter({
+          hasText: persona ? "No supported sprite images were found." : "Drop image files to upload.",
+        }),
       ).toBeVisible();
     } finally {
       await page.unroute(`**${path}/catalog`).catch(() => undefined);
@@ -429,14 +460,14 @@ test("sprite details, folders and bulk tools keep their intended scope", async (
     await expect(library.getByRole("slider")).toHaveCount(0);
 
     await sheetSection.getByRole("button", { name: "Manage", exact: true }).click();
-    await expect(sheetSection.getByRole("heading", { name: "Character Sheet", exact: true })).toBeVisible();
+    await expect(sheetSection.getByRole("heading", { name: "Character sheet", exact: true })).toBeVisible();
     await expect(sheetSection.getByText("No character sheet selected", { exact: true })).toBeVisible();
     await expect(sheetSection.getByRole("switch", { name: /Use character sheet/ })).toBeDisabled();
     await sheetSection.getByRole("button", { name: "Close", exact: true }).click();
     await library.getByRole("button", { name: "Add sprites", exact: true }).click();
     const addPanel = library.getByRole("region", { name: "Add sprites", exact: true });
     const upload = (await addPanel.getByRole("button", { name: "Upload images", exact: true }).boundingBox())!;
-    const generate = (await addPanel.getByRole("button", { name: "Generate Sprite", exact: true }).boundingBox())!;
+    const generate = (await addPanel.getByRole("button", { name: "Generate sprite", exact: true }).boundingBox())!;
     if (desktop) {
       expect(Math.abs(upload.y + upload.height / 2 - (generate.y + generate.height / 2))).toBeLessThan(2);
     } else {
@@ -444,11 +475,16 @@ test("sprite details, folders and bulk tools keep their intended scope", async (
       expect(Math.abs(upload.width - generate.width)).toBeLessThan(2);
     }
 
-    await addPanel.getByRole("button", { name: "Generate Sprite", exact: true }).click();
-    const generation = page.getByRole("dialog").last();
+    await addPanel.getByRole("button", { name: "Generate sprite", exact: true }).click();
+    const generation = section.locator("[data-sprite-generator]");
+    await expect(generation).toBeVisible();
+    await expect(library).toHaveCount(0);
     await generation.getByRole("checkbox", { name: /^Match existing expression sprites/ }).check();
     await expect(generation.getByText("pleased", { exact: true })).toBeVisible();
-    await page.keyboard.press("Escape");
+    await generation.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(generation).toHaveCount(0);
+    await expect(library).toBeVisible();
+    await expect(library.locator("[data-sprite-card]")).toHaveCount(3);
     await library.getByRole("button", { name: "Close", exact: true }).click();
 
     const looseArea = library.locator("[data-sprite-loose]");
@@ -516,9 +552,10 @@ test("sprite details, folders and bulk tools keep their intended scope", async (
       }
       // Ordinary taps still open details, and a swipe before the hold timeout scrolls instead of picking up.
       await card.tap();
-      await expect(page.getByRole("dialog").last()).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(page.getByRole("dialog")).toHaveCount(0);
+      const preview = library.locator('section[aria-labelledby="sprite-detail-title"]');
+      await expect(preview).toBeVisible();
+      await preview.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(preview).toHaveCount(0);
       await card.scrollIntoViewIfNeeded();
       const swipe = await card.boundingBox();
       const swipeX = swipe!.x + swipe!.width / 2,
@@ -641,9 +678,15 @@ test("sprite details, folders and bulk tools keep their intended scope", async (
       await session.detach();
     }
 
-    await frontSection.getByRole("button", { name: "Front", exact: true }).press("Enter");
+    // Enter folds and unfolds the folder from the keyboard. Start from it open (a folder's open state is kept
+    // across the reload above, so the click there may have folded it).
+    const frontToggle = frontSection.getByRole("button", { name: "Front", exact: true });
+    if ((await frontToggle.getAttribute("aria-expanded")) !== "true") await frontToggle.press("Enter");
+    await expect(frontToggle).toHaveAttribute("aria-expanded", "true");
+    await frontToggle.press("Enter");
+    await expect(frontToggle).toHaveAttribute("aria-expanded", "false");
     await expect(frontSection.getByRole("button", { name: /^Preview / })).toHaveCount(0);
-    await frontSection.getByRole("button", { name: "Front", exact: true }).press("Enter");
+    await frontToggle.press("Enter");
     await expect(frontSection.locator("[data-sprite-card]")).toHaveCount(3);
     if (desktop) {
       const card = frontSection
@@ -799,7 +842,7 @@ test("sprite details, folders and bulk tools keep their intended scope", async (
     await library.getByRole("button", { name: "Select", exact: true }).click();
     const selectAll = library.getByRole("button", { name: "Select all sprites", exact: true });
     const deselectAll = library.getByRole("button", { name: "Deselect all sprites", exact: true });
-    const cleanupAction = library.getByRole("button", { name: "Clean Backgrounds", exact: true });
+    const cleanupAction = library.getByRole("button", { name: "Clean backgrounds", exact: true });
     const deleteAction = library.getByRole("button", { name: "Delete selected", exact: true });
     await expect(selectAll).toBeVisible();
     await expect(cleanupAction).toBeDisabled();
@@ -824,7 +867,7 @@ test("sprite details, folders and bulk tools keep their intended scope", async (
     await deselectAll.click();
     await library.getByRole("checkbox", { name: "Select idle in Front", exact: true }).check();
     await library.getByRole("button", { name: "Preview idle", exact: true }).click();
-    const details = page.getByRole("dialog").last();
+    const details = library.locator('section[aria-labelledby="sprite-detail-title"]');
     await expect(details.getByRole("button", { name: "Rename", exact: true })).toBeVisible();
     await expect(details.getByRole("button", { name: "Frame", exact: true })).toBeVisible();
     // Delay a real save response: Escape and the editor's own X must not expose
@@ -854,9 +897,9 @@ test("sprite details, folders and bulk tools keep their intended scope", async (
     releaseFrameSave();
     await expect(details.getByRole("button", { name: "Rename", exact: true })).toBeVisible();
     await page.unroute(`**${path}`);
-    await chooseOption(page, details.getByRole("combobox", { name: /^Folder(?::|$)/u }), "Alternate");
+    await chooseSpriteFolder(page, details.getByRole("combobox", { name: /^Folder(?::|$)/u }), "Alternate");
     await expectFolder("full_idle", alternate);
-    await details.getByRole("button", { name: "Delete Sprite", exact: true }).click();
+    await details.getByRole("button", { name: "Delete sprite", exact: true }).click();
     const singleDelete = page.getByRole("dialog").last();
     await expect(singleDelete.getByRole("button", { name: /Delete (these|selected|all)/i })).toHaveCount(0);
     await singleDelete.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -929,11 +972,11 @@ test("sprite details, folders and bulk tools keep their intended scope", async (
       await expect(preview).toHaveCount(0);
       await session.detach();
     }
-    await library.getByRole("button", { name: "Clean Backgrounds", exact: true }).click();
+    await library.getByRole("button", { name: "Clean backgrounds", exact: true }).click();
     await expect(library.getByRole("slider", { name: "Cleanup strength", exact: true })).toBeVisible();
     await expect(library.getByRole("button", { name: "Clean 2 sprites", exact: true })).toBeVisible();
     await library
-      .getByRole("region", { name: "Clean Backgrounds" })
+      .getByRole("region", { name: "Clean backgrounds" })
       .getByRole("button", { name: "Cancel", exact: true })
       .click();
     await expect(library.getByRole("button", { name: "Export selected", exact: true })).toHaveCount(0);
