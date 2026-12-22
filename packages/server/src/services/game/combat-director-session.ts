@@ -156,7 +156,7 @@ import {
 import { loadGameWorld } from "./game-world.service.js";
 import {
   activeGamePartyCards,
-  companyCalledIn,
+  companyFightersAt,
   companySplitFightCards,
   gameReservesFromMetadata,
 } from "@marinara-engine/shared";
@@ -491,7 +491,7 @@ export function createCombatDirectorSessions(
   // Keep the live room roster out of saves. If a guest disconnects partway through
   // an activation, the host can finish it until that player rejoins.
   const roomSeats = new WeakMap<CombatDirectorState, NonNullable<ReturnType<typeof roomFightPlayers>>>();
-  /** The reserves who fought in this Classic fight (called in where they waited), with their cards. */
+  /** The reserves who fought in this Classic fight (posted where it broke out), with their cards. */
   const reservesInFight = (
     meta: Record<string, unknown>,
     fight: { fighters: { id: string }[]; left?: { id: string }[] },
@@ -1086,11 +1086,11 @@ export function createCombatDirectorSessions(
           // all the same (Codex play 9: the objective done, the site never counted cleared).
           const held = storyFight ? null : holders;
           if (site && holders) dungeonFight = { key: site.key, area: holders.area.area };
-          // Reserves the player called in join a fight that breaks out where they wait, beside the party (plan
-          // item 8); never in a dungeon, where nobody waits. Their own cards carry their level, XP and wounds.
+          // Reserves posted to a place join a fight that breaks out there, beside the party (plan item 8); never in a
+          // dungeon, where nobody waits. Their own cards carry their level, XP and wounds.
           const called = meta.gameDungeonMap
             ? []
-            : companyCalledIn(meta, (await gameRosterPlace(db, input.chatId, meta)).id).filter(
+            : companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id).filter(
                 (r) => !input.party.some((member) => member.id === r.id),
               );
           for (const r of called)
@@ -1148,7 +1148,7 @@ export function createCombatDirectorSessions(
                     typeof card.name === "string" ? [normalizeCharacterLookupName(card.name)] : [],
                   ),
                 );
-                // A card made now for a player the setup wrote none for (marinaraFightStart); a called-in reserve's
+                // A card made now for a player the setup wrote none for (marinaraFightStart); a reserve's
                 // card stays theirs.
                 const reserveNames = new Set(
                   called.flatMap((r) =>

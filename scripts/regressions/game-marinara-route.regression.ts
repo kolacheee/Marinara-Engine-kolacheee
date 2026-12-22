@@ -225,10 +225,10 @@ try {
   assert.equal(beasts.statusCode, 200, beasts.body);
   const fought = beasts.json().session as DirectedCombatView;
   assert.ok(fought.enemies.length < 6, "six beasts are too many for one hero on an easy fight");
-  // A reserve the player called in joins a fight where they wait, beside the party; what they gain goes onto their
+  // A reserve posted to a place joins a fight that breaks out there, beside the party; what they gain goes onto their
   // own reserve card, never into the party's cards (phase 9, plan item 8).
   {
-    const callChat = await chats.create({ name: "Called-in reserve proof", mode: "game", characterIds: [] });
+    const callChat = await chats.create({ name: "Posted reserve proof", mode: "game", characterIds: [] });
     await chats.createMessage({
       chatId: callChat.id,
       role: "assistant",
@@ -239,13 +239,13 @@ try {
       role: "assistant",
       content: "[state: combat]",
     });
-    const company = (bo: boolean) => ({
+    const company = {
       buildings: [],
       stashes: {},
       supplies: [],
       currency: [],
-      members: { "npc:bo": { since: 0, wagePerDay: 0, morale: 50, ...(bo ? { joinsFights: true } : {}) } },
-    });
+      members: { "npc:bo": { since: 0, wagePerDay: 0, morale: 50 } },
+    };
     await chats.patchMetadata(callChat.id, {
       gameSetupConfig: { combatDirector: true, marinaraClasses: true, difficulty: "normal" },
       gameCharacterCards: [{ name: "Ayla", class: "Knight", temperament: "protective" }],
@@ -257,7 +257,7 @@ try {
           post: { kind: "place", placeId: "Harrow" },
         },
       ],
-      gameCompany: company(true),
+      gameCompany: company,
     });
     const begun = await post("/combat/start", {
       chatId: callChat.id,
@@ -271,7 +271,7 @@ try {
     assert.deepEqual(
       fight.party.map((u) => u.name),
       ["Ayla", "Bo"],
-      "the called-in reserve fights beside the party",
+      "the posted reserve fights beside the party",
     );
     let meta = JSON.parse((await chats.getById(callChat.id))!.metadata || "{}");
     assert.deepEqual(
@@ -306,8 +306,10 @@ try {
       meta.gameCharacterCards.map((c: { name: string }) => c.name),
       ["Ayla"],
     );
-    // Not called in: they stay out.
-    await chats.patchMetadata(callChat.id, { gameCompany: company(false) });
+    // Posted elsewhere: they stay out.
+    await chats.patchMetadata(callChat.id, {
+      gameReserves: meta.gameReserves.map((r: object) => ({ ...r, post: { kind: "place", placeId: "Port" } })),
+    });
     const second = await chats.createMessage({ chatId: callChat.id, role: "assistant", content: "[state: combat]" });
     const alone = await post("/combat/start", {
       chatId: callChat.id,

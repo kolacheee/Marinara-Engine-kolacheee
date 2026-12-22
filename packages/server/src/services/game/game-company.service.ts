@@ -103,7 +103,6 @@ export const companyActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("job"), memberId: z.string(), job: companyJobSchema }).strict(),
   z.object({ action: z.literal("post"), memberId: z.string(), placeId: z.string() }).strict(),
   z.object({ action: z.literal("cart") }).strict(),
-  z.object({ action: z.literal("fights"), memberId: z.string(), joins: z.boolean() }).strict(),
   z
     .object({
       action: z.literal("send-cart"),
@@ -631,13 +630,7 @@ export function createGameCompany(db: DB) {
               const reserve = reserves.find((r) => r.id === action.memberId);
               if (!reserve) throw refused("member");
               const member = company.members[reserve.id]!;
-              if (action.action === "fights") {
-                if (action.joins) member.joinsFights = true;
-                else delete member.joinsFights;
-                line = action.joins
-                  ? `${reserve.name} will join any fight that breaks out where they wait.`
-                  : `${reserve.name} will stay out of fights.`;
-              } else if (action.action === "post") {
+              if (action.action === "post") {
                 if (!companyCapacity(company, place.id)) throw refused("needs-building");
                 if (reserve.post.kind === "place" && reserve.post.placeId !== place.id) throw refused("elsewhere");
                 if (reserve.post.kind === "camp" && !companyBedsFree(company, reserves, place.id))

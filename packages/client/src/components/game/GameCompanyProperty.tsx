@@ -280,17 +280,6 @@ function Reserve({
           ? t("game.company.jobStopped", { reason: t(`game.company.reason.${keyPart(state.jobStopped)}`) })
           : t("game.company.jobRuns")}
       </p>
-      {placeId && r.card ? (
-        <label className="mr-3 inline-flex items-center gap-1">
-          <input
-            type="checkbox"
-            disabled={busy}
-            checked={state?.joinsFights === true}
-            onChange={(e) => send({ action: "fights", memberId: r.id, joins: e.target.checked })}
-          />
-          {t("game.company.joinsFights")}
-        </label>
-      ) : null}
       <label>
         {t("game.company.recipe")}{" "}
         <select

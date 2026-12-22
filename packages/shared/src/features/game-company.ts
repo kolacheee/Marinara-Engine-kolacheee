@@ -112,8 +112,6 @@ export interface CompanyMemberState {
   thirsty?: boolean;
   morale: number;
   supplies?: Record<string, WorldSupplyState>;
-  /** The player called them in: they join a fight that breaks out where they wait (plan item 8). */
-  joinsFights?: boolean;
 }
 export interface CompanyStash {
   items: GameInventoryStack[];
@@ -769,16 +767,16 @@ function companyPlaceContext(
     .map((r) => {
       const member = company.members[r.id];
       const job = member?.job?.kind ?? "rest";
-      return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""}${member?.joinsFights && r.card ? ", joins a fight here" : ""})`;
+      return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""})`;
     });
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
-  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}.`;
+  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.`;
 }
 
-/** Reserves who join a fight breaking out at this place: called in by the player, waiting here with a card of
- *  their own, and not away on the road with a cart (plan item 8). Beside the active party, never instead of it. */
-export function companyCalledIn(meta: Record<string, unknown>, placeId: string | undefined): GameReserve[] {
+/** Reserves who join a fight breaking out at this place: everyone posted here with a card of their own who isn't
+ *  away on the road with a cart (plan item 8). They fight beside the active party, even past its size. */
+export function companyFightersAt(meta: Record<string, unknown>, placeId: string | undefined): GameReserve[] {
   if (!placeId) return [];
   const company = companyFromMetadata(meta);
   return gameReservesFromMetadata(meta).filter(
@@ -786,7 +784,6 @@ export function companyCalledIn(meta: Record<string, unknown>, placeId: string |
       !!r.card &&
       r.post.kind === "place" &&
       r.post.placeId === placeId &&
-      company.members[r.id]?.joinsFights === true &&
       !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
   );
 }
