@@ -34,6 +34,7 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
         gamePartyCharacterIds: names.map(id),
         gameNpcs: [...names, "Dov"].map((name) => ({ id: id(name), name, description: "", met: true })),
         gameLoyalty: { ana: { value: 85 } },
+        gameLifeSkills: { dov: { cooking: 60 } },
         gameCharacterCards: names.map((name) => ({ name, class: "Scout" })),
         gameReserves: [{ id: "npc:dov", name: "Dov", card: { name: "Dov", class: "Cook" }, post: { kind: "camp" } }],
       },
@@ -44,6 +45,7 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
     const reserve = pane.getByRole("region", { name: "In reserve" });
     await expect(pane.getByText("Party 4 of 4 · Company 5 of 24")).toBeVisible({ timeout: 60_000 });
     await expect(reserve.getByText("Pick a member above")).toBeVisible();
+    await expect(reserve.getByText("Content · Cooking 3")).toBeVisible();
 
     await pane.getByRole("row", { name: /Bo/u }).click();
     await page.screenshot({ path: testInfo.outputPath("roster-swap.png") });

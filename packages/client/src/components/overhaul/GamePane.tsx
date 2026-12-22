@@ -1,3 +1,4 @@
+import { CompanionNotes } from "./CompanionNotes";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { gameReservesFromMetadata } from "@marinara-engine/shared";
 import { useChat } from "../../hooks/use-chats";
@@ -144,6 +145,7 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
                     .filter(Boolean)
                     .join(" · ")}
                 </small>
+                <CompanionNotes name={reserve.name} metadata={chat?.metadata} />
               </span>
             </span>
             {full && !swapOut ? null : (
