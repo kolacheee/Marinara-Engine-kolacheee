@@ -25,6 +25,9 @@ import {
   worldPresent,
   worldSupplies,
   companyCartAsk,
+  companyGuardAsk,
+  worldTrip,
+  COMPANY_CART_CAPACITY,
   companyPermitAsk,
   COMPANY_PERMIT_DAYS,
   worldGatherNodes,
@@ -87,6 +90,15 @@ export const companyActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("job"), memberId: z.string(), job: companyJobSchema }).strict(),
   z.object({ action: z.literal("post"), memberId: z.string(), placeId: z.string() }).strict(),
   z.object({ action: z.literal("cart") }).strict(),
+  z
+    .object({
+      action: z.literal("send-cart"),
+      cartId: z.string(),
+      to: z.string(),
+      members: z.array(z.string()).max(3),
+      hired: z.number().int().min(0).max(3),
+    })
+    .strict(),
   z.object({ action: z.literal("permit"), length: z.enum(["day", "week", "season"]) }).strict(),
 ]);
 export type CompanyAction = z.infer<typeof companyActionSchema>;
@@ -252,6 +264,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         if (
           !result.lines.length &&
           !marketChanged &&
+          !result.reserves &&
           JSON.stringify(result.company) === JSON.stringify(meta.gameCompany) &&
           JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
         )
@@ -265,6 +278,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
             gameHomesPending: pending,
             gameHomeStores: result.homeStores,
             ...(marketChanged ? { gameMarket: result.market } : {}),
+            ...(result.reserves ? { gameReserves: result.reserves } : {}),
           },
           value: result.company,
         };
@@ -318,6 +332,18 @@ export function createGameCompany(db: DB) {
             }))
           : [],
       day: Math.floor(companyNow(meta) / 1440),
+      destinations:
+        town && place.world
+          ? place.world.world.places
+              .filter((p) => p.rank !== undefined && p.id !== town.id)
+              .flatMap((p) => {
+                const route = worldTrip(place.world!, town.id, p.id);
+                return route ? [{ id: p.id, name: p.name, days: Math.max(1, Math.ceil(route.days)) }] : [];
+              })
+              .sort((a, b) => a.days - b.days)
+              .slice(0, 8)
+          : [],
+      guard: money ? companyGuardAsk(money.everyday, 1) : null,
       recipes: place.world
         ? worldRecipes(place.world).map((r) => ({ id: r.id, name: r.output.item, station: companyRecipeStation(r) }))
         : [],
@@ -451,6 +477,35 @@ export function createGameCompany(db: DB) {
               ];
               companyStash(company, place.id);
               line = `Bought a cart in ${place.name} for ${worldHomeSaid(price, money.family)}.`;
+            } else if (action.action === "send-cart") {
+              const cart = (company.carts ?? []).find((c) => c.id === action.cartId);
+              if (!cart || cart.placeId !== place.id || cart.trip) throw refused("cart");
+              const dest = place.world.world.places.find((p) => p.id === action.to);
+              if (!dest || dest.rank === undefined || dest.id === place.id) throw refused("destination");
+              const route = worldTrip(place.world, place.id, dest.id);
+              if (!route) throw refused("no-route");
+              const days = Math.max(1, Math.ceil(route.days));
+              const going = action.members.map((id) => reserves.find((r) => r.id === id));
+              if (going.some((r) => !r || r.post.kind !== "place" || r.post.placeId !== place.id))
+                throw refused("member");
+              if (action.hired) pay(companyGuardAsk(money.everyday, days) * action.hired);
+              const stash = companyStash(company, place.id);
+              const kept = (name: string) =>
+                stash.orders.some((o) => o.item.toLowerCase() === name.toLowerCase() && o.kind !== "sell-over");
+              const cargo = stash.items.filter((s) => !kept(s.name)).slice(0, COMPANY_CART_CAPACITY);
+              stash.items = stash.items.filter((s) => !cargo.includes(s));
+              cart.trip = {
+                to: dest.id,
+                toName: dest.name,
+                fromName: place.name,
+                arrive: now + days * 1440,
+                days,
+                members: action.members,
+                hired: action.hired,
+                cargo,
+              };
+              const names = going.map((r) => r!.name);
+              line = `${cart.words} set out from ${place.name} for ${dest.name} (${days} day${days === 1 ? "" : "s"}) with ${cargo.length} load${cargo.length === 1 ? "" : "s"}${names.length ? `, ${names.join(", ")}` : ""}${action.hired ? ` and ${action.hired} hired guard${action.hired === 1 ? "" : "s"}` : ""}.`;
             } else if (action.action === "permit") {
               const town = place.world.world.places.find((p) => p.id === place.id)!;
               const price = companyPermitAsk(town.rank ?? 0, money.everyday, action.length);

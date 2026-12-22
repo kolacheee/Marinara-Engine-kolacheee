@@ -80,6 +80,8 @@ export interface CompanyMemberState {
   hungry?: boolean;
   thirsty?: boolean;
   morale: number;
+  /** Attacks on the road this member helped fight off as a cart's guard, not yet counted as experience. */
+  foughtOff?: number;
   supplies?: Record<string, WorldSupplyState>;
 }
 export interface CompanyStash {
@@ -105,7 +107,33 @@ export interface CompanyCart {
   id: string;
   words: string;
   placeId: string;
+  /** On the road to another settlement, with its goods and who goes with it. */
+  trip?: CompanyCartTrip;
 }
+export interface CompanyCartTrip {
+  to: string;
+  toName: string;
+  fromName: string;
+  /** The minute it arrives, on the game clock. */
+  arrive: number;
+  days: number;
+  /** The reserves who go with it: the first sells, the rest guard. */
+  members: string[];
+  /** Guards hired for the trip, paid up front. */
+  hired: number;
+  cargo: GameInventoryStack[];
+}
+/** The chance a cart is set upon on the road, for a trip of these days with these guards (companions and hired
+ *  alike), and the chance the guards fight it off. Two or three guards make the road much safer (owner 2026-12-22). */
+export function companyCartRisk(days: number, guards: number): { attacked: number; foughtOff: number } {
+  return {
+    attacked: Math.min(0.9, 0.08 * Math.max(1, days)),
+    foughtOff: guards <= 0 ? 0 : Math.min(0.95, 0.45 + 0.2 * (guards - 1)),
+  };
+}
+/** What a hired guard asks for a trip: two days' food a day on the road. */
+export const companyGuardAsk = (everyday: number, days: number) =>
+  Math.max(1, Math.round(everyday * 2 * Math.max(1, days)));
 /** What a cart holds, in stacks: less than a stall (owner 2026-12-22). Parked at a place it adds this to the
  *  place's stash, and selling from it needs that settlement's permit. */
 export const COMPANY_CART_CAPACITY = 12;
@@ -321,6 +349,45 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     homeStores[key] = [];
     lines.push(`Moved stored goods from ${building.words} into the place's company stash.`);
   }
+  // Carts on the road that have arrived: an attack on the way may have been fought off, or cost half the goods.
+  let reservesMoved = false;
+  for (const cart of company.carts ?? []) {
+    const trip = cart.trip;
+    if (!trip || trip.arrive > now) continue;
+    const guards = Math.max(0, trip.members.length - 1) + trip.hired;
+    const risk = companyCartRisk(trip.days, guards);
+    const seed = [...cart.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, trip.arrive >>> 0);
+    const roll = (n: number) => ((Math.imul(seed ^ n, 2654435761) >>> 0) % 10000) / 10000;
+    let cargo = trip.cargo;
+    if (roll(1) < risk.attacked) {
+      if (roll(2) < risk.foughtOff) {
+        lines.push(`${cart.words} was set upon on the road to ${trip.toName}; its guards fought the attackers off.`);
+        for (const id of trip.members.slice(1))
+          (company.members[id] ??= { since: now, wagePerDay: 0, morale: 50 }).foughtOff =
+            (company.members[id]!.foughtOff ?? 0) + 1;
+      } else {
+        const kept = Math.floor(cargo.length / 2);
+        lines.push(
+          `${cart.words} was robbed on the road to ${trip.toName}${guards ? " despite its guards" : ""}: ${cargo.length - kept} of its ${cargo.length} loads were taken.`,
+        );
+        cargo = cargo.slice(0, kept);
+      }
+    }
+    const stash = companyStash(company, trip.to);
+    stash.items.push(...cargo);
+    cart.placeId = trip.to;
+    delete cart.trip;
+    for (const id of trip.members) {
+      const r = reserves.find((one) => one.id === id);
+      if (!r) continue;
+      r.post = { kind: "place", placeId: trip.to };
+      reservesMoved = true;
+      if (company.members[id]) company.members[id]!.since = now;
+    }
+    lines.push(
+      `${cart.words} reached ${trip.toName} from ${trip.fromName}${trip.members.length ? ` with ${trip.members.map((id) => reserves.find((r) => r.id === id)?.name ?? id).join(", ")}` : ""}.`,
+    );
+  }
   const pay = (stash: CompanyStash, amount: number) => {
     const fromStash = Math.min(stash.money, amount);
     const rest = amount - fromStash;
@@ -369,6 +436,8 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
     }
     for (const r of reserves) {
+      // ponytail: someone on the road with a cart neither eats from nor works at a stash until it arrives.
+      if ((company.carts ?? []).some((c) => c.trip?.members.includes(r.id))) continue;
       const member = (company.members[r.id] ??= { since: now, wagePerDay: 0, morale: 50 });
       const until = Math.min(now, (day + 1) * 1440 - 1);
       if (until - member.since < 1440) continue;
@@ -449,7 +518,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     );
     for (const tool of t.broke ?? []) lines.push(`${t.name}'s ${tool} wore out and broke.`);
   }
-  return { company, inventory, lines, ended, homeStores, market };
+  return { company, inventory, lines, ended, homeStores, market, ...(reservesMoved ? { reserves } : {}) };
 }
 
 export function companyContext(meta: Record<string, unknown>, nameOf: (id: string) => string | undefined): string[] {

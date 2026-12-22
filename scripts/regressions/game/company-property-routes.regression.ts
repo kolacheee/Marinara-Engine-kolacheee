@@ -171,6 +171,30 @@ try {
   const journal = JSON.stringify((await meta()).gameJournal);
   await view();
   assert.equal(JSON.stringify((await meta()).gameJournal), journal, "polling does not repeat upkeep");
+  // Step D: send the cart with Ada to the nearest other settlement; on arrival she is posted there.
+  const routes = (await view()) as unknown as {
+    destinations: Array<{ id: string; days: number }>;
+    company: GameCompany;
+  };
+  assert.ok(routes.destinations.length);
+  const dest = routes.destinations[0]!;
+  result = await act({
+    action: "send-cart",
+    cartId: routes.company.carts![0]!.id,
+    to: dest.id,
+    members: ["npc:ada"],
+    hired: 1,
+  });
+  assert.equal(result.statusCode, 200, result.body);
+  assert.ok(((await meta()).gameCompany as GameCompany).carts![0]!.trip);
+  await createGameStateActions(db).advanceGameTime({ chatId: chat.id, minutes: (dest.days + 1) * 1440 });
+  const after = await meta();
+  assert.equal((after.gameCompany as GameCompany).carts![0]!.placeId, dest.id);
+  assert.deepEqual((after.gameReserves as Array<{ id: string; post: unknown }>).find((r) => r.id === "npc:ada")!.post, {
+    kind: "place",
+    placeId: dest.id,
+  });
+  assert.match(JSON.stringify(after.gameJournal), /Cart 1 reached/);
   console.info("company property route regressions passed");
 } finally {
   await app.close();

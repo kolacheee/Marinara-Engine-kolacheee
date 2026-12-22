@@ -23,6 +23,10 @@ export interface CompanyView {
   permits?: Array<{ length: "day" | "week" | "season"; price: number }>;
   /** Today, as a day number, for permits. */
   day?: number;
+  /** Settlements a cart can be sent to from here, nearest first. */
+  destinations?: Array<{ id: string; name: string; days: number }>;
+  /** A hired guard's price for one day on the road. */
+  guard?: number | null;
   recipes: Array<{ id: string; name: string; station: CompanyStation }>;
 }
 export function useGameCompany(chatId: string) {
