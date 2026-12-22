@@ -1,0 +1,940 @@
+[
+  {
+    "id": "remedy",
+    "name": "Herbal remedy",
+    "station": "camp",
+    "skill": "medicine",
+    "difficulty": 1,
+    "inputs": [
+      {
+        "item": "Wild herbs",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Herbal remedy",
+      "count": 1
+    },
+    "minutes": 30,
+    "source": "known",
+    "graded": true,
+    "fight": {
+      "type": "heal",
+      "target": "ally",
+      "power": 0.25
+    }
+  },
+  {
+    "id": "tonic",
+    "name": "Potent tonic",
+    "station": "camp",
+    "skill": "medicine",
+    "difficulty": 4,
+    "inputs": [
+      {
+        "item": "Silverleaf",
+        "count": 1
+      },
+      {
+        "item": "Wild herbs",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Potent tonic",
+      "count": 1
+    },
+    "minutes": 45,
+    "source": "town",
+    "graded": true,
+    "fight": {
+      "type": "heal",
+      "target": "ally",
+      "power": 0.45
+    }
+  },
+  {
+    "id": "torch",
+    "name": "Torches",
+    "station": "camp",
+    "skill": "tinkering",
+    "difficulty": 1,
+    "inputs": [
+      {
+        "item": "Firewood",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Torches",
+      "count": 3
+    },
+    "minutes": 20,
+    "source": "known"
+  },
+  {
+    "id": "cook",
+    "name": "Grilled fish",
+    "station": "camp",
+    "skill": "cooking",
+    "difficulty": 1,
+    "inputs": [
+      {
+        "item": "Trout",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Grilled fish",
+      "count": 2
+    },
+    "minutes": 30,
+    "source": "known",
+    "graded": true
+  },
+  {
+    "id": "ingot",
+    "name": "Iron ingot",
+    "station": "town",
+    "skill": "smithing",
+    "difficulty": 2,
+    "inputs": [
+      {
+        "item": "Iron ore",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Iron ingot",
+      "count": 1
+    },
+    "minutes": 60,
+    "source": "known"
+  },
+  {
+    "id": "planks",
+    "name": "Timber planks",
+    "station": "town",
+    "skill": "woodworking",
+    "difficulty": 1,
+    "inputs": [
+      {
+        "item": "Firewood",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Timber planks",
+      "count": 2
+    },
+    "minutes": 45,
+    "source": "known"
+  },
+  {
+    "id": "kit",
+    "name": "Repair kit",
+    "station": "town",
+    "skill": "tinkering",
+    "difficulty": 3,
+    "inputs": [
+      {
+        "item": "Old stonework",
+        "count": 2
+      },
+      {
+        "item": "Iron ore",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Repair kit",
+      "count": 1
+    },
+    "minutes": 50,
+    "source": "known",
+    "graded": true
+  },
+  {
+    "id": "trail-skewers",
+    "name": "Trail skewers",
+    "station": "camp",
+    "skill": "cooking",
+    "difficulty": 2,
+    "inputs": [
+      {
+        "item": "Trout",
+        "count": 2
+      },
+      {
+        "item": "Wild herbs",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Trail skewers",
+      "count": 1
+    },
+    "minutes": 30,
+    "source": "known",
+    "graded": true
+  },
+  {
+    "id": "herb-mash",
+    "name": "Herb mash",
+    "station": "camp",
+    "skill": "medicine",
+    "difficulty": 2,
+    "inputs": [
+      {
+        "item": "Wild herbs",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Herb mash",
+      "count": 1
+    },
+    "minutes": 25,
+    "source": "known",
+    "graded": true,
+    "fight": {
+      "type": "heal",
+      "target": "ally",
+      "power": 0.15
+    }
+  },
+  {
+    "id": "ash-charcoal",
+    "name": "Ash charcoal",
+    "station": "camp",
+    "skill": "tinkering",
+    "difficulty": 2,
+    "inputs": [
+      {
+        "item": "Firewood",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Ash charcoal",
+      "count": 1
+    },
+    "minutes": 120,
+    "source": "known"
+  },
+  {
+    "id": "tent-pegs",
+    "name": "Tent pegs",
+    "station": "camp",
+    "skill": "woodworking",
+    "difficulty": 1,
+    "inputs": [
+      {
+        "item": "Firewood",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Tent pegs",
+      "count": 1
+    },
+    "minutes": 20,
+    "source": "known"
+  },
+  {
+    "id": "wooden-trencher",
+    "name": "Wooden trencher",
+    "station": "camp",
+    "skill": "woodworking",
+    "difficulty": 2,
+    "inputs": [
+      {
+        "item": "Firewood",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Wooden trencher",
+      "count": 1
+    },
+    "minutes": 30,
+    "source": "known",
+    "graded": true
+  },
+  {
+    "id": "sling-stones",
+    "name": "Sling stones",
+    "station": "camp",
+    "skill": "tinkering",
+    "difficulty": 2,
+    "inputs": [
+      {
+        "item": "Old stonework",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Sling stones",
+      "count": 1
+    },
+    "minutes": 25,
+    "source": "known",
+    "graded": true,
+    "fight": {
+      "type": "damage",
+      "target": "enemy",
+      "power": 0.1
+    }
+  },
+  {
+    "id": "herb-twine",
+    "name": "Herb twine",
+    "station": "camp",
+    "skill": "tinkering",
+    "difficulty": 2,
+    "inputs": [
+      {
+        "item": "Wild herbs",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Herb twine",
+      "count": 1
+    },
+    "minutes": 45,
+    "source": "known",
+    "note": "Twisted from the fibrous stems in the herb bundle."
+  },
+  {
+    "id": "carp-pot",
+    "name": "Carp pot",
+    "station": "camp",
+    "skill": "cooking",
+    "difficulty": 3,
+    "inputs": [
+      {
+        "item": "Golden carp",
+        "count": 1
+      },
+      {
+        "item": "Wild herbs",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Carp pot",
+      "count": 1
+    },
+    "minutes": 50,
+    "source": "known",
+    "graded": true
+  },
+  {
+    "id": "iron-awl",
+    "name": "Iron awl",
+    "station": "forge",
+    "skill": "smithing",
+    "difficulty": 3,
+    "inputs": [
+      {
+        "item": "Iron ingot",
+        "count": 1
+      },
+      {
+        "item": "Firewood",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Iron awl",
+      "count": 1
+    },
+    "minutes": 50,
+    "source": "known",
+    "graded": true
+  },
+  {
+    "id": "hearth-kettle",
+    "name": "Hearth kettle",
+    "station": "forge",
+    "skill": "smithing",
+    "difficulty": 4,
+    "inputs": [
+      {
+        "item": "Iron ingot",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Hearth kettle",
+      "count": 1
+    },
+    "minutes": 90,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "ash-steel",
+    "name": "Ash steel",
+    "station": "forge",
+    "skill": "smithing",
+    "difficulty": 4,
+    "inputs": [
+      {
+        "item": "Iron ingot",
+        "count": 2
+      },
+      {
+        "item": "Ash charcoal",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Ash steel",
+      "count": 1
+    },
+    "minutes": 120,
+    "source": "town"
+  },
+  {
+    "id": "arming-sword",
+    "name": "Arming sword",
+    "station": "forge",
+    "skill": "smithing",
+    "difficulty": 5,
+    "inputs": [
+      {
+        "item": "Ash steel",
+        "count": 2
+      },
+      {
+        "item": "Timber planks",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Arming sword",
+      "count": 1
+    },
+    "minutes": 180,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "heartwood-longbow",
+    "name": "Heartwood longbow",
+    "station": "workbench",
+    "skill": "woodworking",
+    "difficulty": 5,
+    "inputs": [
+      {
+        "item": "Heartwood",
+        "count": 2
+      },
+      {
+        "item": "Herb twine",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Heartwood longbow",
+      "count": 1
+    },
+    "minutes": 150,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "herbal-linen",
+    "name": "Herbal linen",
+    "station": "loom",
+    "skill": "tinkering",
+    "difficulty": 4,
+    "inputs": [
+      {
+        "item": "Herb twine",
+        "count": 4
+      }
+    ],
+    "output": {
+      "item": "Herbal linen",
+      "count": 1
+    },
+    "minutes": 120,
+    "source": "town",
+    "note": "A coarse bast weave made from the prepared stem fibres."
+  },
+  {
+    "id": "ranger-hood",
+    "name": "Ranger hood",
+    "station": "loom",
+    "skill": "tinkering",
+    "difficulty": 5,
+    "inputs": [
+      {
+        "item": "Herbal linen",
+        "count": 2
+      },
+      {
+        "item": "Herb twine",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Ranger hood",
+      "count": 1
+    },
+    "minutes": 90,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "silver-brooch",
+    "name": "Silver brooch",
+    "station": "forge",
+    "skill": "smithing",
+    "difficulty": 4,
+    "inputs": [
+      {
+        "item": "Silver nugget",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Silver brooch",
+      "count": 1
+    },
+    "minutes": 75,
+    "source": "town"
+  },
+  {
+    "id": "plank-buckler",
+    "name": "Plank buckler",
+    "station": "workbench",
+    "skill": "woodworking",
+    "difficulty": 4,
+    "inputs": [
+      {
+        "item": "Timber planks",
+        "count": 2
+      },
+      {
+        "item": "Iron ingot",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Plank buckler",
+      "count": 1
+    },
+    "minutes": 90,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "silverleaf-dressing",
+    "name": "Silverleaf dressing",
+    "station": "still",
+    "skill": "medicine",
+    "difficulty": 5,
+    "inputs": [
+      {
+        "item": "Silverleaf",
+        "count": 1
+      },
+      {
+        "item": "Herbal linen",
+        "count": 1
+      },
+      {
+        "item": "Wild herbs",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Silverleaf dressing",
+      "count": 1
+    },
+    "minutes": 60,
+    "source": "town",
+    "graded": true,
+    "fight": {
+      "type": "heal",
+      "target": "ally",
+      "power": 0.3
+    }
+  },
+  {
+    "id": "poached-golden-carp",
+    "name": "Poached golden carp",
+    "station": "stove",
+    "skill": "cooking",
+    "difficulty": 5,
+    "inputs": [
+      {
+        "item": "Golden carp",
+        "count": 2
+      },
+      {
+        "item": "Wild herbs",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Poached golden carp",
+      "count": 1
+    },
+    "minutes": 75,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "pilgrim-ward",
+    "name": "Pilgrim ward",
+    "station": "enchanting",
+    "skill": "enchanting",
+    "difficulty": 4,
+    "inputs": [
+      {
+        "item": "Silver brooch",
+        "count": 1
+      },
+      {
+        "item": "Silverleaf",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Pilgrim ward",
+      "count": 1
+    },
+    "minutes": 90,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "whispering-bow",
+    "name": "Whispering bow",
+    "station": "enchanting",
+    "skill": "enchanting",
+    "difficulty": 6,
+    "inputs": [
+      {
+        "item": "Heartwood longbow",
+        "count": 1
+      },
+      {
+        "item": "Silverleaf",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Whispering bow",
+      "count": 1
+    },
+    "minutes": 150,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "moon-hood",
+    "name": "Moon hood",
+    "station": "enchanting",
+    "skill": "enchanting",
+    "difficulty": 6,
+    "inputs": [
+      {
+        "item": "Ranger hood",
+        "count": 1
+      },
+      {
+        "item": "Silverleaf",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Moon hood",
+      "count": 1
+    },
+    "minutes": 120,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "lock-picks",
+    "name": "Lock picks",
+    "station": "forge",
+    "skill": "smithing",
+    "difficulty": 6,
+    "inputs": [
+      {
+        "item": "Ash steel",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Lock picks",
+      "count": 1
+    },
+    "minutes": 120,
+    "source": "town",
+    "graded": true
+  },
+  {
+    "id": "knightly-longsword",
+    "name": "Knightly longsword",
+    "station": "forge",
+    "skill": "smithing",
+    "difficulty": 8,
+    "inputs": [
+      {
+        "item": "Arming sword",
+        "count": 1
+      },
+      {
+        "item": "Ash steel",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Knightly longsword",
+      "count": 1
+    },
+    "minutes": 240,
+    "source": "ruin",
+    "graded": true
+  },
+  {
+    "id": "dawn-edge",
+    "name": "Dawn edge",
+    "station": "enchanting",
+    "skill": "enchanting",
+    "difficulty": 10,
+    "inputs": [
+      {
+        "item": "Knightly longsword",
+        "count": 1
+      },
+      {
+        "item": "Silverleaf",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Dawn edge",
+      "count": 1
+    },
+    "minutes": 240,
+    "source": "ruin",
+    "graded": true
+  },
+  {
+    "id": "heartwood-harp",
+    "name": "Heartwood harp",
+    "station": "workbench",
+    "skill": "woodworking",
+    "difficulty": 7,
+    "inputs": [
+      {
+        "item": "Heartwood",
+        "count": 3
+      },
+      {
+        "item": "Herb twine",
+        "count": 3
+      },
+      {
+        "item": "Silver nugget",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Heartwood harp",
+      "count": 1
+    },
+    "minutes": 210,
+    "source": "ruin",
+    "graded": true
+  },
+  {
+    "id": "vault-lock",
+    "name": "Vault lock",
+    "station": "workbench",
+    "skill": "tinkering",
+    "difficulty": 8,
+    "inputs": [
+      {
+        "item": "Ash steel",
+        "count": 2
+      },
+      {
+        "item": "Iron ingot",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Vault lock",
+      "count": 1
+    },
+    "minutes": 180,
+    "source": "ruin",
+    "graded": true
+  },
+  {
+    "id": "silverleaf-cordial",
+    "name": "Silverleaf cordial",
+    "station": "still",
+    "skill": "medicine",
+    "difficulty": 7,
+    "inputs": [
+      {
+        "item": "Silverleaf",
+        "count": 3
+      },
+      {
+        "item": "Herbal remedy",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Silverleaf cordial",
+      "count": 1
+    },
+    "minutes": 150,
+    "source": "ruin",
+    "graded": true,
+    "fight": {
+      "type": "heal",
+      "target": "ally",
+      "power": 0.35
+    }
+  },
+  {
+    "id": "mercy-vial",
+    "name": "Mercy vial",
+    "station": "enchanting",
+    "skill": "enchanting",
+    "difficulty": 9,
+    "inputs": [
+      {
+        "item": "Silverleaf cordial",
+        "count": 1
+      },
+      {
+        "item": "Silverleaf",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Mercy vial",
+      "count": 1
+    },
+    "minutes": 180,
+    "source": "ruin",
+    "graded": true,
+    "fight": {
+      "type": "heal",
+      "target": "ally",
+      "power": 0.4
+    }
+  },
+  {
+    "id": "carp-terrine",
+    "name": "Carp terrine",
+    "station": "stove",
+    "skill": "cooking",
+    "difficulty": 7,
+    "inputs": [
+      {
+        "item": "Golden carp",
+        "count": 3
+      },
+      {
+        "item": "Wild herbs",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "Carp terrine",
+      "count": 1
+    },
+    "minutes": 150,
+    "source": "ruin",
+    "graded": true
+  },
+  {
+    "id": "counterweight-crane",
+    "name": "Counterweight crane",
+    "station": "workbench",
+    "skill": "woodworking",
+    "difficulty": 6,
+    "inputs": [
+      {
+        "item": "Timber planks",
+        "count": 6
+      },
+      {
+        "item": "Herb twine",
+        "count": 4
+      },
+      {
+        "item": "Iron ingot",
+        "count": 2
+      },
+      {
+        "item": "Old stonework",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Counterweight crane",
+      "count": 1
+    },
+    "minutes": 240,
+    "source": "ruin",
+    "note": "The old masonry supplies the counterweight."
+  },
+  {
+    "id": "vault-coffer",
+    "name": "Vault coffer",
+    "station": "workbench",
+    "skill": "woodworking",
+    "difficulty": 6,
+    "inputs": [
+      {
+        "item": "Heartwood",
+        "count": 3
+      },
+      {
+        "item": "Vault lock",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "Vault coffer",
+      "count": 1
+    },
+    "minutes": 180,
+    "source": "ruin"
+  },
+  {
+    "id": "silver-filigree-circlet",
+    "name": "Silver filigree circlet",
+    "station": "forge",
+    "skill": "smithing",
+    "difficulty": 9,
+    "inputs": [
+      {
+        "item": "Silver nugget",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "Silver filigree circlet",
+      "count": 1
+    },
+    "minutes": 210,
+    "source": "ruin"
+  }
+]
