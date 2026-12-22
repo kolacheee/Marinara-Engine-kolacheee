@@ -245,6 +245,21 @@ try {
   });
   assert.equal(result.statusCode, 200, result.body);
   assert.ok(((await meta()).gameCompany as GameCompany).carts![0]!.trip);
+  // The cart's destination has its own permit, bought from here before it gets there; a town no cart is going to has
+  // none to sell (playtest, 2026-12-22: a permit bought at home was no use where the cart sold).
+  assert.ok(
+    (routes.destinations as Array<{ permits?: unknown[] }>)[0]!.permits?.length,
+    "each destination says what its permit costs",
+  );
+  const nowhere = routes.destinations.find((d) => d.id !== dest.id);
+  if (nowhere) {
+    result = await act({ action: "permit", length: "day", townId: nowhere.id });
+    assert.equal(result.statusCode, 409, result.body);
+    assert.equal(result.json().reason, "no-cart-there");
+  }
+  result = await act({ action: "permit", length: "week", townId: dest.id });
+  assert.equal(result.statusCode, 200, result.body);
+  assert.ok((((await meta()).gameCompany as GameCompany).permits?.[dest.id]?.until ?? 0) > 0);
   await createGameStateActions(db).advanceGameTime({ chatId: chat.id, minutes: (dest.days + 1) * 1440 });
   const after = await meta();
   assert.equal((after.gameCompany as GameCompany).carts![0]!.placeId, dest.id);

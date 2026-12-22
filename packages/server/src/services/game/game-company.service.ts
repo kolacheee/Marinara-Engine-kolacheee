@@ -125,7 +125,14 @@ export const companyActionSchema = z.discriminatedUnion("action", [
       hired: z.number().int().min(0).max(3),
     })
     .strict(),
-  z.object({ action: z.literal("permit"), length: z.enum(["day", "week", "season"]) }).strict(),
+  z
+    .object({
+      action: z.literal("permit"),
+      length: z.enum(["day", "week", "season"]),
+      // another settlement's, for a cart sent there (default: here)
+      townId: z.string().max(80).optional(),
+    })
+    .strict(),
   z.object({ action: z.literal("ransom"), memberId: z.string() }).strict(),
 ]);
 export type CompanyAction = z.infer<typeof companyActionSchema>;
@@ -498,6 +505,14 @@ export function createGameCompany(db: DB) {
                     days: Math.max(1, Math.ceil(route.days)),
                     wants: taste?.wants.slice(0, 4) ?? [],
                     plenty: taste?.plenty.slice(0, 4) ?? [],
+                    // its own permit, which a cart sent there needs to sell (bought with action "permit", townId)
+                    permits: money
+                      ? (["day", "week", "season"] as const).map((length) => ({
+                          length,
+                          price: companyPermitAsk(p.rank ?? 0, money.everyday, length),
+                        }))
+                      : [],
+                    permitUntil: company.permits?.[p.id]?.until ?? null,
                   },
                 ];
               })
@@ -719,17 +734,23 @@ export function createGameCompany(db: DB) {
               const names = going.map((r) => r!.name);
               line = `${cart.words} set out from ${place.name} for ${dest.name} (${days} day${days === 1 ? "" : "s"}) with ${cargo.length} load${cargo.length === 1 ? "" : "s"}${names.length ? `, ${names.join(", ")}` : ""}${action.hired ? ` and ${action.hired} hired guard${action.hired === 1 ? "" : "s"}` : ""}.`;
             } else if (action.action === "permit") {
-              const town = place.world.world.places.find((p) => p.id === place.id)!;
+              // Here, or where one of the company's carts is or is going: "a cart seller sent to other settlements sells
+              // there, with a permit for each" (PLAN-roster), bought ahead without the party walking there first.
+              const townId = action.townId ?? place.id;
+              const carted = (company.carts ?? []).some((c) => c.placeId === townId || c.trip?.to === townId);
+              if (townId !== place.id && !carted) throw refused("no-cart-there");
+              const town = place.world.world.places.find((p) => p.id === townId && p.rank !== undefined);
+              if (!town) throw refused("destination");
               const price = companyPermitAsk(town.rank ?? 0, money.everyday, action.length);
               pay(price);
               const today = Math.floor(now / 1440);
-              const held = company.permits?.[place.id]?.until ?? today - 1;
+              const held = company.permits?.[town.id]?.until ?? today - 1;
               // a new permit runs on from the end of one still good, so buying early loses nothing
               company.permits = {
                 ...(company.permits ?? {}),
-                [place.id]: { until: Math.max(held, today - 1) + COMPANY_PERMIT_DAYS[action.length], name: place.name },
+                [town.id]: { until: Math.max(held, today - 1) + COMPANY_PERMIT_DAYS[action.length], name: town.name },
               };
-              line = `Bought a trading permit in ${place.name} for ${worldHomeSaid(price, money.family)}, good through day ${company.permits[place.id]!.until}.`;
+              line = `Bought a trading permit in ${town.name} for ${worldHomeSaid(price, money.family)}, good through day ${company.permits[town.id]!.until}.`;
             } else if (action.action === "ransom") {
               const reserve = reserves.find((r) => r.id === action.memberId);
               const captive = reserve && company.members[reserve.id]?.captive;
