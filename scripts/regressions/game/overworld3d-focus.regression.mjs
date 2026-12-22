@@ -56,7 +56,7 @@ const scenes = [];
 const mount = async (el, opts) => {
   const canvas = new Element();
   el.prepend(canvas);
-  const api = { canvas, setNodes() {}, dispose: () => canvas.remove() };
+  const api = { canvas, setNodes() {}, setPartySheet() {}, dispose: () => canvas.remove() };
   scenes.push({ api, ready: opts.onReady });
   return api;
 };
@@ -74,6 +74,8 @@ try {
     "lucide-react": "export const Loader2 = () => null;",
     "@marinara-engine/shared":
       "export const worldDrawnSeason = () => 'spring'; export const worldOverworld3dData = game => game;",
+    // The party's card sprites (PartySpriteArt) come from a React context this fixture has no provider for.
+    "./PartySpriteArt": "export const usePartySpriteSheets = () => undefined;",
     scene: `export const mountOverworld3d = globalThis.${fixtureKey}.mount; export const loadTownPlans = async () => ({});`,
   };
   const outfile = join(dir, "view.mjs");
