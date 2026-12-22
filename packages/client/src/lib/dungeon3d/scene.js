@@ -18,6 +18,7 @@ import { tex, M, plain, box, flame, preloadGLB, hd2dAsset } from '../hd2d/models
 import { settingLook, wallFixture, templeBay, templeProp } from './dressing.js';
 import { dungeonSurfaces } from './tilepack.js';
 import { SET_PROPS, owTex, owBase } from './props.js';
+import { mergeStill } from '../hd2d/merge-static.js';
 
 const WH = 2.3, STUB = .42, EXIT = 5;
 const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -102,7 +103,7 @@ export function dungeonLook(setId, setting) {
  */
 export async function mountDungeon3d(host, opts) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
-  await preloadGLB(['barrel', 'chest', 'brazier', 'column', 'statue', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
+  await preloadGLB(['barrel', 'chest', 'brazier', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
   const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = lookOf(map.set, opts.setting), rnd = rngOf(map.seed || 1);
   const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
   const G = (x, y) => inside(x, y) ? map.ground[I(x, y)] : 'rock', P = (x, y) => inside(x, y) ? map.props[I(x, y)] : -1;
@@ -138,6 +139,7 @@ export async function mountDungeon3d(host, opts) {
     const back = slot === EXIT || fp.walk ? 0 : Math.max(0, .5 - fp.d / 2 - .04), fx = -Math.sin(rot) * back, fz = -Math.cos(rot) * back;
     g.position.set(x + .5 + fx, 0, y + .5 + fz); scene.add(g); props.push(g);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; if (o.geometry.type === 'CircleGeometry' && !o.material.map && !o.material.transparent) { o.material = o.material.clone(); o.material.color.set(look.floorTint).multiplyScalar(.5); } } if (o.userData.spark) sparks.push(o); if (o.userData.smoke !== undefined) smoke.push(o); });
+    { const skip = new Set(); g.traverse((o) => { if (o.userData.spark || o.userData.smoke !== undefined) skip.add(o); }); mergeStill(g, g, skip); }   // a prop's still parts draw together
     if (fp.hole) holes.add(I(x, y));
     if (!fp.walk) { const hw = Math.min(.48, Math.max(fp.w, fp.d) / 2); solids.push([x + .5 - hw, y + .5 - hw, x + .5 + hw, y + .5 + hw]); }
     const wl = new THREE.Vector3();

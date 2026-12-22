@@ -6,6 +6,8 @@ import * as THREE from 'three';
 export const hd2dAsset = (path) => (globalThis.HD2D_ASSETS || 'assets/') + path;
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+import { forge } from '../dungeon3d/forge.js';
+
 const loader = new THREE.TextureLoader();
 const cache = {};
 export function tex(name) {
@@ -360,14 +362,18 @@ B.planter = (g, seed = 2) => {
 B.hay = (g) => {
   // a hay bale: striated straw texture, two twine bands, loose straws on top and at the foot
   if (!B._hayTex) { const c = document.createElement('canvas'); c.width = 32; c.height = 16; const x = c.getContext('2d'); const cols = ['#a8863e', '#c4a052', '#d8b868', '#8c6c30', '#e6cc80'];
-    for (let i = 0; i < 160; i++) { x.fillStyle = cols[i % 5]; const y = (i * 7) % 16, xx = (i * 13) % 32; x.fillRect(xx, y, 3 + (i % 4), 1); }
+    x.fillStyle = '#b08c44'; x.fillRect(0, 0, 32, 16);
+    for (let i = 0; i < 160; i++) { x.fillStyle = cols[(i * 3 + (i >> 3)) % 5]; const y = (i * 7 + (i >> 4)) % 16, xx = (i * 13 + (i >> 5) * 5) % 32; x.fillRect(xx, y, 3 + (i % 4), 1); }
     const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; B._hayTex = t; }
-  const m = new THREE.MeshStandardMaterial({ map: B._hayTex, roughness: 1 });
-  box(.8, .42, .52, m, 0, .21, 0, g);
-  for (const x of [-.22, .22]) box(.025, .43, .53, plain(0x5a3c20), x, .21, 0, g);
-  const s2 = plain(0xd8b868, { rough: 1 });
-  for (let i = 0; i < 9; i++) { const l = box(.012, .012, .22, s2, -.3 + i * .075, .425, (i % 3 - 1) * .1, g); l.rotation.y = i * .7; l.rotation.z = .2; }
-  for (let i = 0; i < 6; i++) { const l = box(.012, .012, .18, s2, -.3 + i * .12, .006, .33, g); l.rotation.y = i * 1.1; }
+  const m = new THREE.MeshStandardMaterial({ map: B._hayTex, roughness: 1 }); m.userData.span = 1.6;
+  const W = forge(g), tw = plain(0x6a4a28, { rough: 1 }), s1 = plain(0xc8a654, { rough: 1 }), s2 = plain(0xe4cc88, { rough: 1 });
+  // the bale bulges a little between its two twines, and bristles where the straw was cut
+  W.loft(m, [[-.4, 0, 0, .2, .245], [-.36, 0, 0, .215, .262], [-.24, 0, 0, .222, .268], [-.2, 0, 0, .208, .252], [-.16, 0, 0, .224, .27], [.16, 0, 0, .224, .27], [.2, 0, 0, .208, .252], [.24, 0, 0, .222, .268], [.36, 0, 0, .215, .262], [.4, 0, 0, .2, .245]].map(([x, , , a, b]) => [0, x, 0, a, b]), { up: true, seg: 20, sq: .22, y: .222, rot: [0, 0, Math.PI / 2] });
+  for (const x of [-.2, .2]) W.loft(tw, [[0, -.009, 0, .214, .258], [0, .009, 0, .214, .258]], { up: true, seg: 20, sq: .22, x, y: .222, rot: [0, 0, Math.PI / 2] });
+  for (let i = 0; i < 46; i++) { const a = i * 2.39996, q = Math.sqrt((i + .5) / 46), e = i % 2 ? 1 : -1; if (i < 26) { const y = .22 + Math.sin(a) * q * .18, z = Math.cos(a) * q * .22; W.rod(i % 3 ? s1 : s2, [e * .39, y, z], [e * (.42 + (i % 4) * .008), y + (i % 5 - 2) * .012, z + (i % 3 - 1) * .015], .006, 3); }
+    else { const x = Math.cos(a) * q * .36, z = Math.sin(a) * q * .22; W.rod(i % 3 ? s1 : s2, [x, .435, z], [x + Math.cos(a * 3) * .09, .452 + (i % 4) * .006, z + Math.sin(a * 3) * .09], .006, 3); } }
+  for (let i = 0; i < 9; i++) { const a = i * 1.7, x = -.36 + i * .09, z = .3 + (i % 3) * .03; W.rod(i % 2 ? s1 : s2, [x, .006, z], [x + Math.cos(a) * .12, .012, z + Math.sin(a) * .05], .006, 3); }
+  W.done();
   return { w: .8, d: .55 };
 };
 B.cart = (g) => {
@@ -452,14 +458,14 @@ B.cot = (g) => {
   return { w: .72, d: .94 };
 };
 B.rubble = (g, seed = 1) => {
-  // fallen masonry: a few squared blocks broken off a wall, chips around them, a pale dust patch
-  const st = T('stone_block', { color: 0xb0a49c, rough: .95 }), ch = T('stone_smooth', { color: 0x8c8078, flat: true });
-  const rr = (i) => Math.sin(i * 12.9898 + seed * 78.233) * .5 + .5;
-  const dust = new THREE.Mesh(new THREE.CircleGeometry(.42, 12), plain(0x8a7c70, { rough: 1 })); dust.rotation.x = -Math.PI / 2; dust.position.y = .004; dust.receiveShadow = true; g.add(dust);
-  const blocks = [[-.16, .12, .34, .2, .22, .1], [.18, -.1, .3, .18, .2, .5], [.02, .22, .24, .16, .18, -.4], [-.05, -.05, .26, .14, .2, .9]];
-  blocks.forEach(([x, z, w, h, d, r], i) => { const m = box(w, h, d, st, x, h / 2 + (i === 3 ? .12 : 0), z, g); m.rotation.set(rr(i) * .3 - .15, r, (i === 3 ? .5 : rr(i + 9) * .2)); });
-  for (let i = 0; i < 9; i++) { const r = .03 + rr(i + 20) * .05; const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), ch);
-    m.position.set((rr(i + 30) - .5) * .8, r * .6, (rr(i + 40) - .5) * .75); m.rotation.set(i, i * 2, 0); m.castShadow = true; g.add(m); }
+  // fallen masonry: squared blocks broken off a wall, one lying on the others, wedges and chips, on a patch of dust
+  const mk = (k) => { const m = new THREE.MeshStandardMaterial({ map: tex('m/stone_smooth'), color: new THREE.Color(1.02 * k, 1.36 * k, 1.72 * k), roughness: .95 }); return m; };
+  B._rub = B._rub || [mk(.86), mk(.6), plain(0x7c766e, { rough: 1 })]; const [st, ch, du] = B._rub, W = forge(g);
+  let n = 0; const rr = () => { const v = Math.sin(++n * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); };
+  W.cyl(du, .4, .42, .006, 0, 0, 0, 14);
+  for (const [x, z, w, h, d, y] of [[-.15, .1, .32, .18, .22, 0], [.19, -.1, .28, .17, .2, 0], [.05, .24, .22, .14, .17, 0], [-.02, -.03, .27, .15, .18, .15], [-.27, -.17, .19, .13, .15, 0]]) W.box(rr() < .3 ? ch : st, w, h, d, x, y, z, [(rr() - .5) * .3, rr() * 6.28, (rr() - .5) * .3], .022);
+  for (let i = 0; i < 10; i++) { const a = rr() * 6.28, q = .22 + rr() * .17; W.rock(i % 3 ? st : ch, .03 + rr() * .045, Math.cos(a) * q, .02, Math.sin(a) * q, rr, 1.2, .8, 1, 7, 1); }
+  W.done();
   return { w: .8, d: .8 };
 };
 B.wardrobe = (g) => {
@@ -515,8 +521,11 @@ B.chains = (g) => { const ir = plain(0x4a4858, { metal: .6, rough: .4 }); for (c
   for (const sx of [-1, 1]) { const c = new THREE.Mesh(new THREE.TorusGeometry(.06, .015, 4, 10), ir); c.position.set(sx * .18, .8, .03); g.add(c); } return { w: .5, d: .08 }; };
 B.wine_rack = (g) => { const w = T('wood', { rough: .7 }); box(.9, 1.1, .4, w, 0, .55, 0, g); const bt = plain(0x2a4a2a, { rough: .3, metal: .2 });
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const b = cyl(.06, .06, .05, bt, -.3 + c * .2, .2 + r * .24, .2, g, 8); b.rotation.x = Math.PI / 2; } return { w: .9, d: .4 }; };
-B.skulls = (g) => { box(.8, .7, .1, plain(0x120c0e), 0, .75, -.02, g); const b = plain(0xe0d6c0, { rough: .8 });
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), b); s.position.set(-.27 + c * .18, .5 + r * .2, .05); s.castShadow = true; g.add(s); } return { w: .8, d: .12 }; };
+B.skulls = (g) => { // a bone niche: a stone frame, shelves, and skulls with sockets, brows and jaws
+  const W = forge(g), st = plain(0x7c7e86, { rough: .95 }), dk = plain(0x15100f, { rough: 1 }), b = plain(0xd8ccb0, { rough: .85 }), b2 = plain(0xb8a888, { rough: .85 });
+  W.box(dk, .78, .74, .03, 0, .38, -.06); for (const x of [-.4, .4]) W.box(st, .07, .8, .13, x, .35, 0); W.box(st, .92, .07, .16, 0, .3, .01).box(st, .92, .09, .16, 0, 1.13, .01);
+  for (let r = 0; r < 3; r++) { if (r) W.box(st, .76, .025, .11, 0, .36 + r * .25, 0); for (let c = 0; c < 4; c++) { const m = (r * 4 + c) % 3 ? b : b2; W.at(-.27 + c * .18, .385 + r * .25, .01, [0, ((r * 4 + c) * 5 % 7 - 3) * .1, ((r + c) % 3 - 1) * .07], () => { W.ball(m, .07, 0, .095, 0, [.92, .95, 1.05], 10).box(m, .07, .04, .06, 0, .02, .035, 0, .012).box(m, .062, .02, .055, 0, -.004, .035, 0, .006); for (const s of [-1, 1]) W.ball(dk, .021, s * .029, .083, .06, [1, 1, .6], 7); W.cone(dk, .011, .022, 0, .047, .068, 4); }); } }
+  W.done(); return { w: .92, d: .16 }; };
 B.cobweb = (g) => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.strokeStyle = 'rgba(230,230,240,0.7)'; x.lineWidth = 1;
   for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(0, 0); x.lineTo(32 * Math.cos(i * .3), 32 * Math.sin(i * .3)); x.stroke(); } for (let r = 6; r < 32; r += 7) { x.beginPath(); x.arc(0, 0, r, 0, Math.PI / 2); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; const m = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide }));

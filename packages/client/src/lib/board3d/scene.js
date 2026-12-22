@@ -18,6 +18,9 @@ import { owTex, owBase, lump, SET_PROPS, SET_BOARD_PROPS } from '../dungeon3d/pr
 import { dungeonLook } from '../dungeon3d/scene.js';
 import { interiorKitFor, makeKit } from '../hd2d/kits.js';
 import { pavingTex } from './paving.js';
+import { STREET } from './street.js';
+import { dressed, sarcophagus } from '../dungeon3d/props-fine.js';
+import { crystalGeo, forge, paint } from '../dungeon3d/forge.js';
 import { boardPackCell } from '@marinara-engine/shared';
 
 /** How high one level of raised ground stands, in cells (the board's squares are lifted the same). */
@@ -347,7 +350,7 @@ export async function mountBoard3d(host, opts = {}) {
     // (plain, a block of wall read as a hole in the floor: it carries the wall's own stone, dark and laid crosswise, and it
     // is lighter toward the edges, so it reads as a solid top)
     // (a room's partition and a station's bulkhead, lit like the floor, read as a counter or a planter bed: kept darker and grey)
-    const capMap = (D ? D.wallMat?.map : look.indoor || (!town && ['ruins', 'plains', 'forest', 'swamp'].includes(b.environment)) ? look.wall?.() : null) || null;   // (a pale-rimmed plain top on a field wall read as a planter)   // indoors only: on broken concrete or a field wall outdoors it read as planks
+    const capMap = (D ? D.wallMat?.map : look.indoor ? look.wall?.() : null) || null;   // indoors only: out of doors a wall is laid from field stone or is a crag
     // (a stone top at .4 read as raised floor; at .3 its dark edge keeps it from reading as a pit)
     const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(RM || D?.station || b.environment === 'mansion' ? .12 : .3, capHsl.s), capMap ? (RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName) ? .5 : D?.station ? .36 : RM || b.environment === 'mansion' ? .2 : look.dark || D ? .3 : .34) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
     // (pale, it ringed the dark top like the lip of a hole: on a stone top it is the top's own edge in shadow, darker)
@@ -364,7 +367,10 @@ export async function mountBoard3d(host, opts = {}) {
     const fireLight = (p, o) => { let f = null; o.traverse((m) => { if (!f && m.isSprite) f = m; }); if (f) lampOf(p, [f.position.x, f.position.y + .1, f.position.z + .15, 1.3, 3.2, 0xff9a48]); };
     // a dungeon set's own prop in a slot, or a named model, stood on the cell; false when there is none
     const slabM = D?.cave && rockM.clone(); if (slabM) slabM.color = new THREE.Color(D.lava ? 0xb09088 : 0xc8bcae);
-    const slabs = (c, r) => { const o = new THREE.Group(); for (const [k, [x, z, w, d]] of [[0, 0, .82, .6], [-.1, -.04, .6, .46], [.16, .02, .36, .34]].entries()) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.5, .54, .15, 6), slabM); m.scale.set(w, 1, d); m.position.set(x, .08 + k * .14, z); m.rotation.set((r(60 + k) - .5) * .12, r(63 + k) * 3, (r(66 + k) - .5) * .12); o.add(m); } stand(o, c); return true; };
+    const chance = (r, n) => { let k = 0; return () => r(n + ++k); };
+    const slabs = (c, r) => { const o = new THREE.Group(), W = forge(o), q = chance(r, 60);
+      for (const [x, y, z, w, d, h] of [[0, .08, 0, .46, .35, .12], [-.09, .22, -.03, .35, .27, .11], [.12, .33, .01, .22, .2, .1]]) W.rock(slabM, 1, x, y, z, q, w, h, d, 8, 3);   // split slabs of the cave's own rock, one lying on the next
+      W.rock(slabM, .08, .36, .03, .28, q, 1.2, .7, 1, 7, 2).rock(slabM, .06, -.38, .03, .24, q, 1.2, .7, 1, 7, 2).done(); stand(o, c); return true; };
     const setProp = (c, slots, r, s = .8) => { const slot = slots[Math.floor(r(80) * slots.length)]; if (slot === 'slabs') return slabs(c, r);
       const builders = typeof slot === 'string' ? SET_BOARD_PROPS[b.place.dungeonSet] : SET_PROPS[b.place.dungeonSet];
       if (!builders?.[slot]) return false; const o = new THREE.Group(); let k = 0; const fp = builders[slot](o, () => r(200 + ++k), { look: D, x: c.x, y: c.y }) || {};
@@ -390,16 +396,34 @@ export async function mountBoard3d(host, opts = {}) {
  const l = m.material.color.getHSL({}).l;
       if (/stone_smooth|marble/.test(m.material.map?.__name || '')) { m.material = m.material.clone(); m.material.color.multiplyScalar(.6); return; }   // a near-white texture: its colour may be grey and it still glares
       if (l > .72) { m.material = m.material.clone(); m.material.color.multiplyScalar(.5 / l).lerp(new THREE.Color(D.wallTint).multiplyScalar(.7), .35); } }); };
-    const named = (c, names, r, s = .8) => { if (!names) return false; const o = build(names[Math.floor(r(82) * names.length)], Math.floor(r(83) * 9)); if (!o) return false; dress(o); toneDown(o);
+    const named = (c, names, r, s = .8) => { if (!names) return false; const nm = names[Math.floor(r(82) * names.length)], tomb = nm === 'tomb' && new THREE.Group(); if (tomb) sarcophagus(tomb); const o = tomb || build(nm, Math.floor(r(83) * 9)); if (!o) return false; dress(o); toneDown(o);
       // a quarter turn, a little more, a size a little off and off the centre: a row of the same model never reads as stamped
       o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .17; const s2 = s * (.88 + r(86) * .24); keepLow(o, s2); const p = stand(o, c, s2); p.position.x += (r(87) - .5) * .08; p.position.y += (r(88) - .5) * .06; fireLight(p, o); return true; };
     const plasterM = ['plaster_cream', 'plaster_ochre', 'plaster_white', 'plaster_rose'].map((n) => new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: .95 }));
     const SM0 = (color) => new THREE.MeshStandardMaterial({ color, roughness: .85 });
     const beamM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0x8a6a50, roughness: .9 });
+    // a wall in open country is laid dry from field stone: courses of odd blocks round a dark heart, flat stones on top and
+    // moss in the joints (one textured block with a rim round its top read as a crate)
+    const fieldM = !D && !town && !look.indoor && [...[.62, .74, .88].map((k) => dressed({ wallTint: b.environment === 'desert' ? 0xf0d4a8 : 0xc8c8cc }, k)), paint(0x2e2a28, 0, 1), paint(0x55702e, 0, 1)];
+    const fieldWall = (c, rnd) => { const o = new THREE.Group(), W = forge(o), [d, m, l, heart, moss] = fieldM, pick = () => [d, m, m, l][Math.floor(rnd() * 4)], T = .13;
+      const run = (len, fn) => { let x = -len / 2; while (x < len / 2 - .01) { let w = .17 + rnd() * .2; if (len / 2 - x - w < .15) w = len / 2 - x; fn(x + w / 2, w); x += w; } };
+      const next = [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]].map(([dx, dy, a]) => [isWall(C(c.x + dx, c.y + dy)), a]);
+      W.box(heart, .86, .62, .86); let y = 0;
+      for (const h of [.21, .18, .17, .14]) { for (const [joined, a] of next) if (!joined) W.at(0, y, 0, [0, a, 0], () => run(.98, (x, w) => W.box(pick(), w - .014, h - .012, T + rnd() * .05, x, 0, .43 + (rnd() - .5) * .03, [0, (rnd() - .5) * .06, 0], .022)));
+        y += h; }
+      for (const [z, dz] of [[-.33, .34], [.01, .33], [.34, .32]]) run(1, (x, w) => W.box(pick(), w - .012, .1 + rnd() * .07, dz - .012, x, y - .06, z, [(rnd() - .5) * .07, (rnd() - .5) * .08, (rnd() - .5) * .07], .026));
+      if (!['desert', 'wasteland', 'snow'].includes(b.environment)) for (let i = 0; i < 4; i++) W.ball(moss, .07 + rnd() * .06, (rnd() - .5) * .84, i < 2 ? y + .06 : .05, i < 2 ? (rnd() - .5) * .8 : .5, [1.3, .45, 1], 7);
+      for (let i = 0; i < 3; i++) W.rock(pick(), .05 + rnd() * .03, (rnd() - .5) * .9, .03, .5 + rnd() * .04, rnd, 1.2, .8, 1, 7, 1);
+      stand(W.done(), c); };
     // what nothing passes indoors is a pillar of the place: round, standing on a base, narrower than its square, so it is
     // no wall (a block with a dark top) and no furniture
     const pillar = (c) => { const o = new THREE.Group(), h = .86, style = RM ? kitName : D?.station ? 'space' : 'stone', m = (color, e) => new THREE.MeshStandardMaterial(e ? { color: 0x000000, emissive: color, emissiveIntensity: e } : { color, roughness: .8 });
       const body = { modern: 0x8e8a82, cyber: 0x4c5266, space: 0x86909c, scrap: 0x8a5a38, eastern: 0x8a2e22, stone: new THREE.Color(D?.wallTint ?? 0xffffff).lerp(new THREE.Color(0x8a8478), .6).getHex() }[style];
+      if (style === 'stone') { // clustered shafts on a moulded foot, broken off under a carved head
+        const W = forge(o), st = dressed(D || { wallTint: 0xc8c8cc }, .8), dk = dressed(D || { wallTint: 0xc8c8cc }, .48);
+        W.box(dk, .78, .1, .78, 0, 0, 0, 0, .025).turn(st, [[.37, .1], [.385, .14], [.33, .18], [.34, .21], [.27, .25]], 0, 0, 0, 20).cyl(st, .21, .21, h - .36, 0, .22, 0, 16);
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; W.cyl(st, .068, .068, h - .36, Math.cos(a) * .21, .22, Math.sin(a) * .21, 8); }
+        W.turn(st, [[.27, h - .16], [.31, h - .13], [.29, h - .09], [.36, h - .03]], 0, 0, 0, 20).box(dk, .74, .08, .74, 0, h - .04, 0, 0, .025).done(); stand(o, c); return true; }
       kCyl(.27, .27, h, m(body), 0, h / 2, 0, o, 18); kCyl(.37, .4, .1, m(style === 'eastern' ? 0x8a8478 : 0x3a3c42), 0, .05, 0, o, 18); kCyl(.34, .3, .08, m(style === 'eastern' ? 0x5a3424 : body), 0, h, 0, o, 18);
       if (style === 'modern' && RM.bare) { kCyl(.277, .277, .12, m(0xd8a820), 0, .3, 0, o, 18); kCyl(.277, .277, .06, m(0x24242a), 0, .3, 0, o, 18).scale.set(1.01, 1, 1.01); }   // a car park's painted band
       else if (style === 'cyber') kCyl(.277, .277, .04, m(RM.lamp, 1.4), 0, .55, 0, o, 18);
@@ -439,6 +463,7 @@ export async function mountBoard3d(host, opts = {}) {
     // a house off the board stands back in the dusk, darker and greyer: alike, the walls on the board and the street round it ran together
     const backed = new Map(), backOff = (o, low) => { if (!low) o.traverse((m) => { const q = m.isMesh && m.material; if (!q?.color || (q.emissive?.getHex() && q.emissiveIntensity > 0)) return;
       if (!backed.has(q)) { const d = q.clone(); d.color.lerp(new THREE.Color(0x6a6a72), .3).multiplyScalar(.62); backed.set(q, d); } m.material = backed.get(q); }); };
+    const trims = { modern: SM0(0xe4e0d4), cyber: SM0(0x3a3c50), space: SM0(0xc4ccd6), scrap: SM0(0x6a4a34) }, knobM = SM0(0xc8a850);
     const house = (c, r, low, facing = 0) => { const o = new THREE.Group();
       const finish = () => { if (!low) {
         o.scale.set(3, 1.5, 2.2); o.rotation.y = facing;
@@ -456,8 +481,12 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (!TK || TK.beams) { for (const x of [-.47, .47]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.07, h, .07), beamM); p.position.set(x, h / 2, .46); o.add(p); }
         for (const y of [.03, h * .5, h - .03]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1, .07, .07), beamM); p.position.set(0, y, .46); o.add(p); } }
       const lit = TK ? tkLit : litM;
+      // frames, glazing bars and sills round the windows, a framed door on a step: a front with depth, not patches on a wall
+      const trim = trims[townKit] || beamM, bit = (w, bh, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, bh, d), trim); m.position.set(x, y, z); o.add(m); return m; };
+      for (const x of (low ? [0] : [-.24, .24])) { const fw = low ? .46 : .16, y = low ? h * .65 : h * .75; bit(fw + .045, .345, .02, x, y, .474); bit(fw + .07, .022, .045, x, y - .175, .49); bit(.012, .3, .01, x, y, .489); if (!low) bit(fw, .012, .01, x, y + .03, .489); }
       for (const x of (low ? [0] : [-.24, .24])) { const w = new THREE.Mesh(new THREE.PlaneGeometry(low ? .46 : .16, .3), r(91 + x) < (TK?.neon ? .6 : .35) ? lit : glassM); w.position.set(x, low ? h * .65 : h * .75, .485); o.add(w); }
-      if (!low) { const dh = .64, d = new THREE.Mesh(new THREE.PlaneGeometry(.2, dh), beamM); d.position.set((r(95) - .5) * .4, dh / 2 + .02, .485); o.add(d); }
+      if (!low) { const dh = .64, d = new THREE.Mesh(new THREE.PlaneGeometry(.2, dh), beamM); d.position.set((r(95) - .5) * .4, dh / 2 + .02, .485); o.add(d);
+        const x = d.position.x; for (const e of [-.112, .112]) bit(.026, dh + .02, .03, x + e, dh / 2 + .01, .487); bit(.27, .032, .045, x, dh + .035, .492); bit(.27, .03, .07, x, .015, .51); const knob = new THREE.Mesh(new THREE.SphereGeometry(.01, 6, 5), knobM); knob.position.set(x + .07, dh * .5, .492); o.add(knob); }
       if (townKit === 'space') { const band = new THREE.Mesh(new THREE.BoxGeometry(1.01, .05, .97), SM(r(87) < .5 ? 0xe08a20 : 0x3a8ad8, { roughness: .5 })); band.position.y = h * .35; o.add(band); }
       if (TK?.neon) { const strip = new THREE.Mesh(new THREE.BoxGeometry(.03, h * .8, .03), NEONC[Math.floor(r(88) * 2)]); strip.position.set(r(89) < .5 ? -.49 : .49, h * .5, .49); o.add(strip); }
       if (TK?.neon && r(97) < .7) { const ni = Math.floor(r(98) * NEON.length), n = new THREE.Mesh(new THREE.PlaneGeometry(.8, .38), NEON[ni]); n.position.set((r(99) - .5) * .3, h * .45 + .05, .5); o.add(n);
@@ -485,45 +514,6 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const SM = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o });
     const box = (o, w, h, d, m, x = 0, y = h / 2, z = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, z); o.add(k); return k; };
     const cyl = (o, rad, h, m, x = 0, y = h / 2, z = 0, seg = 10) => { const k = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, h, seg), m); k.position.set(x, y, z); o.add(k); return k; };
-    const tyreM = SM(0x1e1e22, { roughness: .9 }), glassC = SM(0x28323e, { roughness: .2, metalness: .5 }), concM = SM(0xb8b4aa, { roughness: .95 });
-    const car = (o, paint, r, wreck) => { const m = SM(paint, { roughness: wreck ? .95 : .45, metalness: wreck ? 0 : .25 });
-      box(o, .86, .2, .46, m, 0, .2); box(o, .5, .17, .42, wreck ? m : glassC, -.04, .385); if (!wreck) box(o, .5, .025, .43, m, -.04, .48);
-      for (const [x, z] of [[-.28, .22], [.28, .22], [-.28, -.22], [.28, -.22]]) if (!(wreck && r(x * 7 + z) < .4)) { const t = cyl(o, .09, .06, tyreM, x, .09, z); t.rotation.x = Math.PI / 2; }
-      if (!wreck) for (const x of [-.44, .44]) box(o, .02, .05, .32, SM(x > 0 ? 0xfff0c0 : 0xc02020, { emissive: x > 0 ? 0xfff0c0 : 0xa01010, emissiveIntensity: .5 }), x, .24); return o; };
-    const STREET = {
-      eastern: { heavy: [(o) => { box(o, .3, .1, .3, concM, 0, .05); cyl(o, .06, .22, concM, 0, .21); box(o, .36, .14, .36, concM, 0, .38); box(o, .1, .06, .02, SM(0x000000, { emissive: 0xffa050, emissiveIntensity: 1.4 }), 0, .38, .19); const rf = new THREE.Mesh(new THREE.ConeGeometry(.32, .16, 4), concM); rf.rotation.y = Math.PI / 4; rf.position.y = .53; o.add(rf); },
-          (o) => { const m = SM(0x9a6a3a, { roughness: .9 }); box(o, .8, .05, .5, m, 0, .32); for (const x of [-.35, .35]) for (const z of [-.2, .2]) box(o, .05, .32, .05, m, x, .16, z); const cl = SM(0x2a3a5a); box(o, .86, .02, .56, cl, 0, .62); for (const x of [-.4, .4]) box(o, .03, .3, .03, m, x, .47, .25); for (const x of [-.25, 0, .25]) cyl(o, .07, .12, SM(0x7a5a40), x, .405, 0); },
-          (o) => { const m = SM(0x7a5232, { roughness: .9 }), bale = SM(0xc0a468, { roughness: 1 }); box(o, .62, .05, .42, m, -.06, .24); for (const z of [-.2, .2]) { box(o, .34, .03, .03, m, .4, .25, z * .8); const t = cyl(o, .17, .04, m, -.1, .17, z * 1.2, 12); t.rotation.x = Math.PI / 2; } for (const [x, z] of [[-.2, -.1], [-.2, .1], [.06, 0]]) { const k = cyl(o, .1, .3, bale, x, .36, z); k.rotation.x = Math.PI / 2; } },
-          (o) => { const straw = SM(0xd0bc8c, { roughness: 1 }), band = SM(0x9a3a2a); for (const [x, y] of [[-.22, .17], [.22, .17], [0, .47]]) { const k = cyl(o, .17, .34, straw, x, y, 0, 12); k.rotation.x = Math.PI / 2; const q = cyl(o, .175, .05, band, x, y, 0, 12); q.rotation.x = Math.PI / 2; } }],
-        light: [(o, r) => { for (const [x, z, s2] of [[-.18, 0, 1], [.15, .08, .8], [0, -.15, .7]]) { const j = new THREE.Mesh(new THREE.SphereGeometry(.13 * s2, 10, 8), SM(r(x) < .5 ? 0x6a4a34 : 0x3a4a5a, { roughness: .5 })); j.scale.y = 1.2; j.position.set(x, .14 * s2, z); o.add(j); } },
-          (o) => { const m = SM(0x8aa050, { roughness: .9 }); for (let i = 0; i < 7; i++) cyl(o, .025, .5 + (i % 3) * .15, m, -.3 + i * .1, .3, (i % 2) * .08, 6); box(o, .76, .04, .04, SM(0x6a5a3a), 0, .2, .06); },
-          (o) => { box(o, .4, .16, .24, SM(0x5a6a70, { roughness: .9 }), 0, .08); cyl(o, .03, .24, SM(0x5a4030), -.04, .26); for (const [x, y, q] of [[-.12, .4, .12], [.08, .46, .13], [0, .34, .1]]) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(q, 0), SM(0x3e5a34, { roughness: 1, flatShading: true })); l.scale.y = .6; l.position.set(x, y, 0); o.add(l); } }] },
-      modern: { heavy: [(o, r) => car(o, [0x9a3030, 0x34507a, 0xd8d8d0, 0xd0a838, 0x3a4a3a][Math.floor(r(1) * 5)], r), (o) => { box(o, .8, .42, .46, SM(0x3a6a4a)); box(o, .82, .04, .48, SM(0x2a4a34), 0, .44); },
-          (o) => { for (const x of [-.3, .3]) { box(o, .42, .3, .18, SM(0x8a867c, { roughness: .95 }), x * .85, .15, (x > 0 ? .1 : -.1)); box(o, .425, .1, .185, SM(0xd8641e), x * .85, .2, (x > 0 ? .1 : -.1)); } },
-          (o, r) => { const m = SM([0xc8c8c4, 0x4a6a8a, 0x8a5a3a][Math.floor(r(2) * 3)], { roughness: .5, metalness: .2 }); box(o, .58, .42, .44, m, -.12, .32); box(o, .26, .26, .42, m, .3, .24); box(o, .14, .13, .425, glassC, .3, .36); for (const [x, z] of [[-.26, .21], [.28, .21], [-.26, -.21], [.28, -.21]]) { const t = cyl(o, .09, .06, tyreM, x, .09, z); t.rotation.x = Math.PI / 2; } },
-          (o) => { for (const [x, k] of [[-.2, 0xa83a34], [.2, 0x3a6a9a]]) { box(o, .36, .6, .3, SM(k), x); box(o, .22, .32, .02, SM(0x000000, { emissive: 0xd8e8f0, emissiveIntensity: .7 }), x - .03, .38, .16); } }],
-        light: [(o, r) => { for (const x of [-.18, .18]) cyl(o, .13, .34, SM(r(x) < .5 ? 0x2a5a8a : 0x4a4a4e), x, .17); }, () => build('bench'), () => build('planter')] },
-      cyber: { heavy: [(o, r) => { car(o, [0x8a8a9a, 0xa8508a, 0x3a8a9a][Math.floor(r(1) * 3)], r); box(o, .78, .015, .4, SM(0x000000, { emissive: r(2) < .5 ? 0xff40c0 : 0x40e8ff, emissiveIntensity: 2 }), 0, .05); },
-          (o) => { box(o, .8, .42, .46, SM(0x7a7688)); box(o, .5, .1, .02, SM(0x000000, { emissive: 0xff8a20, emissiveIntensity: 1.6 }), 0, .3, .235); },
-          (o) => { const m = SM(0x5a5a6e, { metalness: .3 }); box(o, .72, .34, .42, m); for (const x of [-.2, 0, .2]) cyl(o, .06, .16, SM(0x9a94a8, { metalness: .3 }), x, .42, -.06); box(o, .6, .03, .02, SM(0x000000, { emissive: 0x40ff90, emissiveIntensity: 1.4 }), 0, .26, .215); }],
-        light: [() => build('planter'), (o, r) => { box(o, .42, .62, .3, SM(0x6a6a7a)); box(o, .34, .46, .02, SM(0x000000, { emissive: r(3) < .5 ? 0x40e8ff : 0xff50d0, emissiveIntensity: 1.5 }), 0, .36, .16); },
-          (o, r) => { for (const x of [-.18, .18]) cyl(o, .12, .32, SM(0x8a7a3a), x, .16); cyl(o, .02, .3, SM(0x000000, { emissive: 0x40ff90, emissiveIntensity: 1.4 }), r(4) < .5 ? -.18 : .18, .15, .12); }] },
-      space: { heavy: [(o) => { const m = new THREE.MeshStandardMaterial({ map: extTex('space/panel_steel'), color: 0x5a6880, roughness: .5, metalness: .2 }); box(o, .82, .46, .6, m); box(o, .84, .06, .62, SM(0xe0902a), 0, .32); },
-          (o) => { box(o, .86, .3, .5, SM(0x3e6a8e, { metalness: .2 })); box(o, .7, .04, .36, SM(0x24384c), 0, .32); box(o, .3, .06, .02, SM(0x000000, { emissive: 0x60d0ff, emissiveIntensity: 1.6 }), .2, .2, .26); },
-          (o) => { const m = SM(0xb8bec8, { metalness: .25, roughness: .5 }), cr = SM(0x4a5260); box(o, .74, .08, .5, cr); for (const z of [-.14, .14]) { const t = cyl(o, .14, .76, m, 0, .22, z, 14); t.rotation.z = Math.PI / 2; const q = cyl(o, .145, .08, SM(0xc84a30), .2, .22, z, 14); q.rotation.z = Math.PI / 2; } },
-          (o) => { const a = SM(0xc4c0b4), k = SM(0x8a9098); box(o, .8, .05, .56, SM(0x4a5260)); box(o, .38, .26, .46, a, -.19, .18); box(o, .34, .18, .46, k, .2, .14); box(o, .3, .18, .34, a, -.16, .4); box(o, .39, .04, .47, SM(0x3a7ab0), -.19, .2); }],
-        light: [(o) => { for (const x of [-.2, .2]) cyl(o, .14, .4, SM(0xc8662a, { metalness: .1 }), x, .2); box(o, .5, .03, .03, SM(0xe0a030), 0, .3, .14); },
-          (o) => { const m = SM(0x9aa2ac); for (const x of [-.14, .14]) { const d = cyl(o, .2, .04, m, x, .2, 0, 14); d.rotation.z = Math.PI / 2; } const c = cyl(o, .13, .26, SM(0x2a2e36), 0, .2, 0, 12); c.rotation.z = Math.PI / 2; },
-          (o) => { box(o, .3, .22, .26, SM(0xb8bec8), -.12); box(o, .24, .16, .22, SM(0xd09a3a), .17, .08, .06); }] },
-      town: { heavy: [(o) => { const m = SM(0x7a5434, { roughness: .9 }), d = SM(0x54381f, { roughness: .9 }); box(o, .58, .05, .42, m, -.1, .26); for (const z of [-.2, .2]) { box(o, .58, .14, .03, m, -.1, .35, z); box(o, .36, .03, .03, d, .34, .25, z * .7); const t = cyl(o, .18, .04, d, -.12, .18, z * 1.25, 12); t.rotation.x = Math.PI / 2; } box(o, .03, .14, .42, m, -.38, .35); for (const [x, z] of [[-.24, -.06], [0, .05], [-.1, .1]]) { const k = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), SM(0xb09a6c, { roughness: 1 })); k.position.set(x, .38, z); o.add(k); } },
-          (o, r) => { const m = SM(0x7a5434, { roughness: .9 }); box(o, .8, .05, .46, m, 0, .3); for (const x of [-.35, .35]) for (const z of [-.18, .18]) box(o, .05, z < 0 ? .66 : .3, .05, m, x, z < 0 ? .33 : .15, z); for (let i = 0; i < 4; i++) { const k = box(o, .21, .02, .52, SM(i % 2 ? 0xd8ccb0 : r(5) < .5 ? 0x9a3a30 : 0x3a5a7a, { roughness: 1 }), -.315 + i * .21, .64, 0); k.rotation.x = .28; } for (const [x, k] of [[-.25, 0xc87a30], [0, 0x7a9a3a], [.25, 0xb04030]]) for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.045, 6, 5), SM(k)); f.position.set(x + (i % 2) * .08 - .04, .36, (i >> 1) * .09); o.add(f); } }],
-        light: [(o) => { const m = SM(0x8a8478, { roughness: 1 }); box(o, .74, .2, .34, m); box(o, .62, .02, .22, SM(0x3a6a88, { roughness: .2 }), 0, .205); }] },
-      scrap: { heavy: [(o, r) => car(o, [0xa8742a, 0x3e6468, 0x8a2e20][Math.floor(r(1) * 3)], r, true), (o) => { box(o, .84, .36, .3, SM(0x8a6a4a, { roughness: 1 }), 0, .18, -.1); box(o, .3, .5, .1, SM(0x6a6460), .25, .25, .08); },
-          (o, r) => { for (const [x, z, y] of [[-.24, 0, .17], [.02, .1, .17], [.26, -.06, .17], [-.08, .02, .5]]) cyl(o, .12, .33, SM([0x7a4a28, 0x3e5a60, 0x8a6a2a][Math.floor(r(x * 9 + 4) * 3)], { roughness: 1 }), x, y, z); }],
-        light: [(o) => { for (const [x, z] of [[-.15, 0], [.15, .05], [0, -.1]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.13, .05, 6, 12), tyreM); t.rotation.x = Math.PI / 2; t.position.set(x, .05, z); o.add(t); }
-            const t2 = new THREE.Mesh(new THREE.TorusGeometry(.13, .05, 6, 12), tyreM); t2.rotation.x = Math.PI / 2; t2.position.set(-.05, .15, -.02); o.add(t2); },
-          (o) => { cyl(o, .16, .36, SM(0x7a4a28, { roughness: 1 }), 0, .18); flame(o, 0, .42, 0, .5); }] },
-    };
     const street = (c, r, heavy) => { const S = STREET[townKit || (b.environment === 'spaceship' ? 'space' : town ? 'town' : '')]; if (!S) return false; const list = heavy ? S.heavy : S.light, f = list[(Math.floor(hash(c.x >> 1, c.y >> 1, heavy ? 85 : 89) * list.length) + (c.x & 1) + 2 * (c.y & 1)) % list.length];   // neighbours differ: a row of one thing read as stamped
       const o0 = new THREE.Group(), made = f(o0, r); const o = made && made !== o0 && made.isObject3D ? made : o0; if (!o.children.length) return false;
       o.rotation.y = (r(86) < .5 ? 0 : Math.PI) + (r(87) - .5) * .3; const p = stand(o, c, made && made !== o0 ? .8 : 1); fireLight(p, o); return true; };
@@ -556,33 +546,34 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const panelRoom = RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName), roomSideM = panelRoom && wallM.clone();
     if (roomSideM) { roomSideM.color = new THREE.Color(wallM.color).multiplyScalar(2.4); roomSideM.emissive = new THREE.Color(0x1a1c22); }
     const bulkM = SM(0x2a2e36, { metalness: .4, roughness: .5 }), stripM = new THREE.MeshStandardMaterial({ color: 0x60c8ff, emissive: 0x40a8ff, emissiveIntensity: .7 });
-    const wasteM = !D && b.environment === 'wasteland' && new THREE.MeshStandardMaterial({ map: look.wall(), color: 0x8c8478, roughness: 1 }), grimeM = SM(0x4a4236, { roughness: 1 }), rebarM = SM(0x6a3a22, { roughness: .8, metalness: .3 });
-    const wasteWall = (c, r) => { const o = new THREE.Group();
-      for (let i = 0; i < 3; i++) { const h = .6 + r(4 + i) * .3, x = -.335 + i * .335;
-        const m = new THREE.Mesh(new THREE.BoxGeometry(.335, h, 1), wasteM); m.position.set(x, h / 2, 0); const uv = m.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .5, uv.getY(k) * h / 2); o.add(m);
-        box(o, .34, .03, 1.01, topM, x, h + .015);   // dark on top, as every wall is on a board
-        const chip = new THREE.Mesh(new THREE.BoxGeometry(.2, .14, .5), wasteM); chip.position.set(x + (r(8 + i) - .5) * .1, h + .02, (r(11 + i) - .5) * .4); chip.rotation.set(0, 0, (r(14 + i) - .5) * .9); o.add(chip);
-        if (r(17 + i) < .6) for (let k = 0; k < 2; k++) { const rb = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .3, 4), rebarM); rb.position.set(x + (k - .5) * .14, h + .12, (r(20 + i + k) - .5) * .6); rb.rotation.z = (r(23 + i + k) - .5) * .7; o.add(rb); } }
-      const grime = new THREE.Mesh(new THREE.BoxGeometry(1.015, .16, 1.015), grimeM); grime.position.y = .08; o.add(grime);
-      stand(o, c); return true; };
+    const concreteM = !D && !town && b.environment === 'wasteland' && [.75, 1.05, 1.3].map((k) => new THREE.MeshStandardMaterial({ map: extTex('scrap/concrete'), color: new THREE.Color(k, k * .9, k * .74), roughness: 1 })), rebarM = paint(0x7a4228, .3, .8);
+    const wasteWall = (c, r) => { const o = new THREE.Group(), W = forge(o), rnd = chance(r, 200), [d, m, l] = concreteM;
+      W.box(d, .94, .16, .94);   // three storey-thick slabs stood together, snapped off at different heights, their steel bent out of the break
+      for (let i = 0; i < 3; i++) { const h = .6 + r(4 + i) * .26, x = -.315 + i * .315, tone = [m, l, m][i];
+        W.box(tone, .3, h * .52, .98, x, 0, 0, 0, .02).box(tone, .3, h * .48, .6 + r(8 + i) * .2, x, h * .52, (r(11 + i) - .5) * .18, [0, 0, 0], .03);
+        W.box(d, .306, .022, .985, x, h * .5, 0);
+        for (let k = 0; k < 3; k++) W.rock(l, .07 + rnd() * .05, x + (rnd() - .5) * .14, h - .01, (rnd() - .5) * .5, rnd, 1.1, .6, 1, 8, 1);
+        for (let k = 0; k < 2; k++) { const a = x + (k - .5) * .15, z = (rnd() - .5) * .5, t = (rnd() - .5) * .16; W.pipe(rebarM, [[a, h - .1, z], [a, h + .1, z], [a + t, h + .2, z + t]], .011, 4, 5); } }
+      for (let k = 0; k < 5; k++) W.rock([m, l][k % 2], .06 + rnd() * .05, (rnd() - .5) * .8, .04, .5 + rnd() * .03, rnd, 1.2, .75, 1, 8, 1);
+      stand(W.done(), c); return true; };
     // the crystal cave's rocks bear its crystals, and light it
     const gems = b.place?.dungeonSet === 'cave_crystal' && [0xb070ff, 0x40e8d0].map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .55, roughness: .3, flatShading: true }));
     const gemsOn = (o, c, rad) => { if (!gems || hash(c.x, c.y, 900) > .55) return; const hi = new THREE.Box3().setFromObject(o).max.y, k = hash(c.x, c.y, 901) < .5 ? 0 : 1;
-      for (let i = 0; i < 5; i++) { const h = (i ? .2 : .46) + hash(c.x, c.y, 910 + i) * .16, a = i * 1.57 + hash(c.x, c.y, 920), d = i ? rad * .24 : 0, m = new THREE.Mesh(new THREE.CylinderGeometry(0, .05 + h * .1, h, 5), gems[k]);   // one tall spike, smaller ones leaning a little away round its foot
+      for (let i = 0; i < 5; i++) { const h = (i ? .2 : .46) + hash(c.x, c.y, 910 + i) * .16, a = i * 1.57 + hash(c.x, c.y, 920), d = i ? rad * .24 : 0, m = new THREE.Mesh(crystalGeo(.03 + h * .075, h, () => hash(c.x, c.y, 930 + i)).translate(0, -h / 2, 0), gems[k]);   // one tall spike, smaller ones leaning a little away round its foot
         m.position.set(Math.cos(a) * d, hi - rad * .3 + h / 2, Math.sin(a) * d); m.rotation.set(i ? Math.sin(a) * .28 : 0, 0, i ? -Math.cos(a) * .28 : 0); o.add(m); } };
     // snow lying on a rock's head
     const snowM = look.snow && SM(0xf4f6fc, { roughness: 1, flatShading: true }), snowOn = (o, rad, tall) => { if (!snowM) return; const hi = new THREE.Box3().setFromObject(o).max.y, m = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * .56, 1), snowM); m.scale.set(1, .34, .86); m.rotation.y = hi * 40; m.position.set(Math.sin(hi * 90) * rad * .16, hi - rad * .16, -rad * .1); o.add(m); };
     // an impassable rock square: a crag that fills the square, square-sided with a broken top, so a run of them is a
     // rock wall; a round boulder is cover you can stand behind (the two were the same lump, told apart only by height)
     const cragM = rockM.clone(); cragM.vertexColors = true; cragM.flatShading = true; cragM.map = null; cragM.color.multiplyScalar(.85);   // (a tiled texture on its square faces read as brick or planks: bare faceted rock) if (b.environment === 'cave') cragM.color.multiplyScalar(.7);   // a cave's crags a step darker than its floor
-    const crag = (c, h = .92) => { const q = new THREE.BoxGeometry(.98, h, .98, 3, 3, 3), p = q.attributes.position;
-      for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), wx = Math.round((x + c.x) * 60), wz = Math.round((z + c.y) * 60), wy = Math.round(y * 60), j = (n) => hash(wx, wz + wy * 7, n) - .5;
-        const edge = Math.abs(x) > .48 || Math.abs(z) > .48, topV = y > h / 2 - 1e-3;
-        p.setXYZ(k, x + (edge && !topV ? j(1) * .06 : 0), y + (topV ? j(2) * .36 - (edge ? .08 : 0) : y < -h / 2 + 1e-3 ? 0 : j(3) * .08), z + (edge && !topV ? j(4) * .06 : 0)); }
-      q.translate(0, h / 2, 0); q.computeVertexNormals();
+    const crag = (c, h = .92) => { const o = new THREE.Group(), W = forge(o); let k = 0; const q = () => hash(c.x, c.y, 700 + ++k);
+      // four shoulders and a crown, each cut to flat faces and crowded together, so the square is filled and a run of them is one cliff
+      for (const [x, z] of [[-.23, -.22], [.24, -.24], [-.25, .23], [.23, .24]]) { const t = h * (.74 + q() * .3); W.rock(cragM, 1, x * .9, t * .42, z * .9, q, .32, t * .62, .32, 9, 3); }
+      W.rock(cragM, 1, (q() - .5) * .16, h * .5, (q() - .5) * .16, q, .38, h * .62, .37, 10, 3);
+      W.rock(cragM, .11, .36, .04, .38, q, 1.2, .8, 1, 7, 2).rock(cragM, .09, -.36, .04, .4, q, 1.1, .8, 1, 7, 2).done(false);
       // dark on top like every wall (a pale flat top read as raised ground), the sides lit
-      const col = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { const v = p.getY(k) > h * .8 ? .42 : .75 + p.getY(k) / h * .35; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
-      q.setAttribute('color', new THREE.BufferAttribute(col, 3)); const o = new THREE.Group(), m = new THREE.Mesh(q, cragM); o.add(m);
+      o.traverse((m) => { if (!m.isMesh) return; const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, col = new Float32Array(p.count * 3);
+        for (let i = 0; i < p.count; i++) { const v = n.getY(i) > .55 ? .5 : .62 + Math.min(1, p.getY(i) / h) * .5; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = v; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); });
       if (snowM) { const sn = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 1), snowM); sn.scale.set(1, .3, .8); sn.position.set((hash(c.x, c.y, 5) - .5) * .3, h + .04, (hash(c.x, c.y, 6) - .5) * .3); o.add(sn); }
       gemsOn(o, c, .45); stand(o, c); };
     for (const c0 of b.cells) { const c = offMap(c0); if (!c) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
@@ -604,7 +595,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (cover && c.terrain === 'mountain' && named(c, cover.solid, r, .72)) continue;
       if (town && (wallish || (c.terrain === 'mountain' && c.solid))) { house(c, r, true); continue; }
       if (basaltM && volcanic(c, r, rnd, wallish)) continue;
-      if (wasteM && wallish && wasteWall(c, r)) continue;
+      if (concreteM && wallish && wasteWall(c, r)) continue;
       if (c.terrain === 'forest') {
         if (look.growth === 'tree' || look.growth === 'pine') {
           // a copse round the back and sides of the square: the fighter stands in among the trees, in front of them
@@ -632,6 +623,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       } else if (c.terrain === 'mountain') {
         const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (c.solid) { snowOn(o, .34, 1.6); gemsOn(o, c, .34); } if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
       } else if ((D?.cave || ['cave', 'mountains', 'desert', 'wasteland', 'snow', 'volcanic'].includes(b.environment)) && !town && !D?.station && wallish && !(D && !D.cave)) { crag(c);   // (a built slab in open country read as a planter or a tar pit)
+      } else if (wallish && fieldM) { fieldWall(c, rnd);
       } else if (wallish) {
         const h = look.indoor ? .75 : .85, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), D?.station ? bulkSideM : roomSideM || wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (RM ? 1 : .5), uv.getY(k) * h / (RM ? 1 : 2));
         o.position.y = h / 2;
@@ -648,13 +640,16 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       } else if (c.terrain === 'ruin') {
         // a small broken fort: low walls along the back and the sides (the front left open to the camera), each
         // broken into stretches of different heights with a gap or two, and rubble fallen in the corners
-        const o = new THREE.Group(), T = .12;   // model space: x right, z toward the camera, y up
+        const o = new THREE.Group(), T = .12, F = fieldM && forge(o), S = concreteM || fieldM;   // model space: x right, z toward the camera, y up
         const run = (x0, z0, x1, z1, k) => { const len = Math.hypot(x1 - x0, z1 - z0), parts = 3; for (let i = 0; i < parts; i++) {
           if (r(k + i) < .18) continue; const a = i / parts + .02, b = (i + 1) / parts - .02, h = .26 + r(k + 9 + i) * .3;
+          if (F) { const n = Math.max(2, Math.round(h / .15)); F.at(x0 + (x1 - x0) * (a + b) / 2, 0, z0 + (z1 - z0) * (a + b) / 2, [0, -Math.atan2(z1 - z0, x1 - x0), 0], () => {   // courses of field stone, the top one short
+            for (let y = 0; y < n; y++) { const L = len * (b - a) * (y === n - 1 ? .62 : 1), cut = (.35 + rnd() * .3) * L; for (const [x, w] of [[-L / 2 + cut / 2, cut], [cut / 2, L - cut]]) F.box(S[Math.floor(rnd() * 3)], w - .012, h / n - .01, T + .03 + rnd() * .03, x + (y === n - 1 ? (i - 1) * .03 : 0), y * h / n, 0, [0, (rnd() - .5) * .1, 0], .02); } }); continue; }
           const m = new THREE.Mesh(new THREE.BoxGeometry(len * (b - a), h, T), wallM); m.position.set(x0 + (x1 - x0) * (a + b) / 2, h / 2, z0 + (z1 - z0) * (a + b) / 2);
           m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); const uv = m.geometry.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setXY(q, uv.getX(q) * len * (b - a) / 2, uv.getY(q) * h / 2); o.add(m); } };
         const E = .44; run(-E, -E, E, -E, 100); if (r(60) < .8) run(-E, -E, -E, E * .6, 120); if (r(61) < .8) run(E, -E, E, E * .6, 140);
         for (const [x, z] of [[-.32, -.3], [.32, .25]]) { const rb = build('rubble', Math.floor(r(70 + x * 10) * 9)); if (rb) { rb.scale.setScalar(.32); rb.position.set(x, 0, z); o.add(rb); } }
+        if (F) F.done();
         stand(o, c);
       } }
     // ---------- small things on open ground (grass, flowers, pebbles, bones): low enough to read as ground, never as

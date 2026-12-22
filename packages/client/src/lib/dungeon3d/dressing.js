@@ -1,6 +1,7 @@
 // Setting-specific decoration only: these builders never add collision or change map cells.
 import * as THREE from 'three';
 import { box, plain } from '../hd2d/models.js';
+import { forge, lit, paint } from './forge.js';
 
 const textures = new Map();
 export function dungeonTexture(name) {
@@ -46,12 +47,15 @@ const red = () => plain(0x8c302a, { rough: .72 });
 const bronze = () => plain(0xb58b47, { metal: .45, rough: .6 });
 
 export function lantern(g, y = 1.65, z = .22) {
-  const wood = red(), rim = bronze();
-  box(.04, .22, .04, rim, 0, y + .32, z, g);
-  box(.3, .38, .26, glow(0xe59b5b, .45), 0, y, z, g);
-  for (const yy of [y - .21, y + .21]) box(.36, .06, .32, wood, 0, yy, z, g);
-  for (const x of [-.14, 0, .14]) box(.022, .38, .025, wood, x, y, z + .14, g);
-  box(.04, .17, .04, rim, 0, y - .32, z, g);
+  // a round paper lantern: ribbed body, dark caps, a tassel below
+  const W = forge(g), wood = paint(0x7a2a22, 0, .7), rim = paint(0xb58b47, .4, .5), paper = paint(0xc8643a, 0, .75, { emissive: 0xe8803a, emissiveIntensity: .5 });
+  const prof = [[.085, -.17], [.145, -.13], [.18, -.06], [.19, .01], [.18, .08], [.145, .15], [.085, .19]];
+  W.turn(paper, prof, 0, y, z, 16);
+  for (const [r, h] of prof.slice(1, -1)) W.ring(rim, r + .002, .005, 0, y + h, z, undefined, 18, Math.PI * 2, 4);
+  W.cyl(wood, .095, .095, .04, 0, y - .205, z, 12).cyl(wood, .095, .095, .04, 0, y + .18, z, 12);
+  W.ring(rim, .03, .007, 0, y + .245, z, [0, 0, 0], 10).rod(rim, [0, y + .27, z], [0, y + .4, z], .008, 4);
+  W.ball(rim, .022, 0, y - .225, z, undefined, 7).cone(wood, .03, .15, 0, y - .39, z, 7);
+  W.done(false);
 }
 
 /** Fixture faces +z; caller positions it on a wall and owns the pooled light. */
@@ -100,26 +104,26 @@ export function templeBay(g, column) {
 /** Replaces only the existing shrine/altar footprint. Slot metadata is unchanged. */
 export function templeProp(g, slot) {
   if (slot !== 0 && slot !== 1 && slot !== 7) return null;
-  const wood = red(), gold = bronze(), stone = plain(0x7e8277, { rough: .9 });
+  const W = forge(g), wood = paint(0x7a2a22, 0, .65), gold = paint(0xc09848, .45, .45), stone = paint(0x7e8277, 0, .9), dark = paint(0x3a201c, 0, .7), ash = paint(0xb8b0a0, 0, 1);
   if (slot === 7) {
-    box(.26, .1, .26, stone, 0, .05, 0, g);
-    box(.06, 1.25, .06, wood, 0, .7, 0, g);
-    lantern(g, 1.15, 0);
+    W.box(stone, .3, .07, .3).box(stone, .22, .06, .22, 0, .07).box(wood, .06, 1.62, .06, 0, .13, -.1).beam(wood, [0, 1.66, -.14], [0, 1.66, .16], .05).beam(wood, [0, 1.4, -.1], [0, 1.64, .06], .035).box(gold, .075, .04, .075, 0, 1.75, -.1);
+    W.done(); lantern(g, 1.22, .1);
     return { w: .5, d: .5, light: [0, 1.2, 0, 2, 4, 0xffbd73] };
   }
   const w = slot === 0 ? .9 : 1, d = slot === 0 ? .7 : .6;
-  box(w, .12, d, stone, 0, .06, 0, g);
-  for (const x of [-w * .34, w * .34]) box(.1, .58, .34, wood, x, .38, 0, g);
-  box(w * .85, .18, .08, wood, 0, .51, d * .3, g);
-  box(w, .09, d * .8, wood, 0, .72, 0, g);
-  box(w * .88, .025, d * .7, gold, 0, .78, 0, g);
-  // An ancestral tablet in a framed shrine, with a low incense bowl in front.
-  box(.36, .57, .08, gold, 0, 1.08, -.16, g);
-  box(.28, .49, .09, wood, 0, 1.08, -.15, g);
-  for (const y of [.96, 1.08, 1.2]) box(.08, .025, .02, gold, 0, y, -.1, g);
-  box(.52, .08, .22, wood, 0, 1.4, -.16, g);
-  for (const x of [-.23, .23]) box(.06, .14, .22, wood, x, 1.43, -.16, g);
-  box(.23, .12, .18, gold, 0, .87, .14, g);
-  for (const x of [-.06, 0, .06]) box(.012, .2, .012, plain(0x6d4839), x, 1.02, .14, g);
+  // the altar table: stone foot, waisted legs, a carved apron, a top whose ends turn up
+  W.box(stone, w, .09, d);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) W.pipe(wood, [[x * w * .4, .69, z * d * .34], [x * w * .43, .55, z * d * .36], [x * w * .38, .3, z * d * .32], [x * w * .42, .1, z * d * .36]], .035, 7, 12);
+  W.box(wood, w * .84, .1, .035, 0, .57, d * .34).box(gold, w * .7, .012, .04, 0, .6, d * .345); for (let i = -3; i <= 3; i++) W.ring(gold, .028, .006, i * w * .1, .575, d * .365, [0, 0, 0], 10, Math.PI, 4);
+  W.box(wood, w * .98, .05, d * .82, 0, .69).box(dark, w * .84, .012, d * .7, 0, .738); for (const x of [-1, 1]) W.loft(wood, [[x * w * .5, .69, 0, .035, d * .41], [x * w * .515, .76, 0, .025, d * .41], [x * w * .53, .8, 0, .012, d * .41]], { up: true, seg: 10, sq: .3 });
+  // the shrine on it: posts, tablet in a gilt frame, a small swept roof
+  const y = .75, z = -.13; W.box(dark, .5, .04, .24, 0, y, z).box(dark, .42, .5, .02, 0, y + .04, z - .09); for (const x of [-.2, .2]) W.cyl(wood, .02, .022, .5, x, y + .04, z + .08, 8);
+  W.box(gold, .22, .4, .03, 0, y + .06, z - .02).box(wood, .165, .34, .035, 0, y + .09, z - .018); for (let i = 0; i < 4; i++) W.box(gold, .06, .014, .01, 0, y + .15 + i * .07, z + .003).box(gold, .014, .045, .01, (i % 2 - .5) * .03, y + .135 + i * .07, z + .003);
+  W.box(gold, .46, .03, .2, 0, y + .54, z); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) W.box(k % 2 ? dark : wood, .68 - k * .035, .03, .062, 0, y + .565 + k * .028 - (k === 0 ? -.006 : 0), z + s * (.17 - k * .045), [s * .5, 0, 0], .008);
+  W.box(gold, .6, .035, .035, 0, y + .67, z); for (const x of [-1, 1]) W.pipe(gold, [[x * .28, y + .685, z], [x * .33, y + .7, z], [x * .35, y + .75, z]], .014, 6);
+  // incense bowl, candles, a plate of oranges
+  W.turn(gold, [[0, .75], [.05, .75], [.035, .775], [.085, .82], [.09, .86], [.078, .86], [.07, .84], [0, .84]], 0, 0, .12, 14).cyl(ash, .07, .07, .008, 0, .842, .12, 12); for (const x of [-.03, 0, .03]) W.rod(paint(0x6d4839, 0, .9), [x * .5, .84, .12], [x, 1.0, .12], .004, 4).ball(lit(0xff7030, 1.6), .007, x, 1.0, .12, undefined, 5);
+  for (const x of [-1, 1]) W.turn(gold, [[.04, .75], [.012, .77], [.012, .82], [.028, .83]], x * .34, 0, .08, 8).cyl(wood, .017, .017, .11, x * .34, .83, .08, 8); for (const [x, h, q] of [[.17, 0, .15], [.23, 0, .15], [.2, 0, .1], [.2, .045, .135]]) W.ball(paint(0xe08a28, 0, .6), .032, x, .785 + h, q, undefined, 8);
+  W.done();
   return { w, d };
 }

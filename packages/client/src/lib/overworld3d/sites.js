@@ -18,6 +18,7 @@ import * as STY from './styles.js';
 import * as decor from './decor.js';
 import { abbey } from './grand-medieval.js';
 import { bunker } from './grand-settings.js';
+import { portal, mine, sewer, stair, hangar, station, wreckShip } from './refined.js';
 
 // the site's kind from its name, read the way the Engine reads a place's dungeon look (dungeon-map.ts
 // dungeonSetForPlace): a building gone bad first, then shelters, then the words of a place to go down into
@@ -86,7 +87,7 @@ export function plan(W) {
 
 export function build(W, K, winter) {
   for (const s of W.sites || []) {
-    const f = new Frame(s.x, W.heightAt(s.x, s.z) - .04, s.z, s.rot), r = rng(strSeed(s.p.id)), roof = (k) => (winter ? 'roof_snow' : k);
+    const f = new Frame(s.x, W.heightAt(s.x, s.z) - .04, s.z, s.rot), r = rng(strSeed(s.p.id)), roof = (k) => (winter ? 'roof_snow' : k), g = f.sub(0, .035, 0);   // g: at the level of the ground
     const old = s.fam === 'medieval' || s.fam === 'eastern', east = s.fam === 'eastern';
     switch (s.kind) {
       case 'crypt': if (east) tomb(K, f, r, winter); else if (old) graveyard(K, f, r, roof); else bunker(K, f, r); break;
@@ -95,15 +96,15 @@ export function build(W, K, winter) {
       case 'temple': if (east) temple(K, f, r, winter); else abbey(K, f, r); break;
       case 'keep': if (east) eFort(K, f, r, winter); else if (s.fam === 'scrap') bunker(K, f, r); else keep(K, f, r, roof); break;
       case 'manor': if (east) eManor(K, f, r, winter); else manor(K, f, r, roof, s.fam); break;
-      case 'mine': mine(K, f, r, old); break;
-      case 'sewer': sewer(K, f, r, old); break;
-      case 'tunnels': portal(K, f, r); break;
+      case 'mine': mine(K, g, r, old); break;
+      case 'sewer': sewer(K, g, r, old); break;
+      case 'tunnels': portal(K, g, r); break;
       case 'warren': warren(K, f, r, s.bumps, W, s); break;
-      case 'stair': stair(K, f, r, s.p.name.toLowerCase().includes('labyrinth')); break;
+      case 'stair': stair(K, g, r, s.p.name.toLowerCase().includes('labyrinth')); break;
       case 'bunker': bunker(K, f, r); break;
-      case 'hangar': hangar(K, f, r); break;
-      case 'station': station(K, f, r); break;
-      case 'derelict': if (s.fam === 'neon') wreckShip(K, f, r); else shells(K, f, r); break;
+      case 'hangar': hangar(K, g, r); break;
+      case 'station': station(K, g, r); break;
+      case 'derelict': if (s.fam === 'neon') wreckShip(K, g, r); else shells(K, f, r); break;
     }
   }
   // caves by their look: ice, crystal and lava caves dress their mouths (the mouth itself is props.js caveMouth)
@@ -197,15 +198,6 @@ function temple(K, f, r, winter) {
 }
 
 // ---- wasteland / modern / neon: a tunnel portal (the bunker is in grand-settings.js)
-function portal(K, f, r) {
-  // a sloping cut into the ground, retaining walls either side, a concrete face with a black arch, rails running in
-  STY.frustum(K, f.sub(0, 0, -.4, 0), 'concrete', 1.1, .9, .9, .7, -.1, .5, true);
-  box(K, f, '#08080a', .5, .38, .04, 0, -.04, .06); box(K, f, 'concrete_dark', .64, .08, .08, 0, .34, .07); box(K, f, '#c8a020', .5, .03, .02, 0, .3, .11);
-  for (const sx of [-1, 1]) { box(K, f, 'concrete', .08, .3, .9, sx * .34, -.08, .5); box(K, f, 'concrete', .08, .12, .5, sx * .34, -.08, 1.15); }
-  for (const sx of [-1, 1]) box(K, f, 'iron', .02, .02, 1.5, sx * .1, -.02, .7);
-  for (let i = 0; i < 10; i++) box(K, f, 'board', .34, .015, .04, 0, -.035, .1 + i * .15);
-  STY.pylon(K, f.sub(.9, 0, .3, .4)); box(K, f, '#3a3e40', .3, .2, .2, -.75, 0, .5, .3);
-}
 
 // ---- a barrow: a long grass mound in a kerb of stones, a stone portal at its end, two standing stones
 function barrow(K, f, r, winter, gy) {   // gy(lx, lz): the ground's height there, in the frame (each stone sits on it)
@@ -283,30 +275,8 @@ function eManor(K, f, r, winter) {
 }
 
 // ---- a mine: timbered adit in a little rock face, rails out to a spoil heap, a cart, a headframe
-function mine(K, f, r, old) {
-  const rock = 'towerstone', T = old ? 'beam' : 'iron';
-  for (let i = 0; i < 7; i++) blob(K, f, rock, .3 + r() * .25, (i - 3) * .32 + (r() - .5) * .1, .1 + (1 - Math.abs(i - 3) / 3) * .25, -.55 - r() * .25, 1.2, 1.1, 1, r);
-  box(K, f, '#07060a', .32, .38, .3, 0, 0, -.3); for (const sx of [-1, 1]) box(K, f, T, .06, .42, .06, sx * .19, 0, -.14); box(K, f, T, .5, .06, .07, 0, .42, -.14);
-  for (const sx of [-1, 1]) box(K, f, 'iron', .015, .015, 1.6, sx * .07, 0, .55); for (let i = 0; i < 10; i++) box(K, f, 'board', .22, .012, .04, 0, 0, -.1 + i * .16);
-  const c = f.sub(0, 0, .65, 0); box(K, c, old ? 'wood' : 'corr_rust', .2, .14, .28, 0, .04, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(K, c.sub(sx * .1, .04, sz * .09, 0), 'iron', .035, .035, .02, 0, 0, 0, 8);
-  blob(K, c, 'rubble', .08, 0, .17, 0, 1.4, .6, 1.4, r);
-  for (let i = 0; i < 5; i++) blob(K, f, 'rubble', .2 + r() * .12, .75 + r() * .4, -.02, .6 + r() * .5, 1.4, .55, 1.2, r);
-  // the headframe: an A of legs over the shaft, a wheel on top
-  const h = f.sub(-.85, 0, .3, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const g = new THREE.BoxGeometry(.04, 1.05, .04); g.translate(0, .52, 0); g.rotateZ(-sx * .14); g.rotateX(sz * .14); g.translate(sx * .2, 0, sz * .2); K.push(T, h.apply(g)); }
-  box(K, h, T, .3, .04, .3, 0, .5, 0); { const g = new THREE.TorusGeometry(.14, .02, 4, 12); g.translate(0, 1.08, 0); K.push('iron', h.apply(g)); }
-  box(K, h, old ? 'wood' : 'concrete', .36, .06, .36, 0, 0, 0); box(K, h, '#07060a', .26, .02, .26, 0, .05, 0);
-}
 
 // ---- a sewer outfall: a culvert arch in a bank with a grate, its dark trickle across the ground
-function sewer(K, f, r, old) {
-  for (let i = 0; i < 6; i++) blob(K, f, '#5a6a3a', .32 + r() * .15, (i - 2.5) * .35, .05, -.45 - r() * .15, 1.3, .9, 1, r);
-  const wall = old ? 'brick_a' : 'concrete'; box(K, f, wall, 1.1, .6, .2, 0, 0, -.25); box(K, f, '#07060a', .44, .32, .04, 0, .02, -.14);
-  { const g = new THREE.CylinderGeometry(.22, .22, .06, 12, 1, false, 0, Math.PI); g.rotateZ(Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(0, .34, -.14); K.push('#07060a', f.apply(g)); }
-  for (let i = 0; i < 6; i++) box(K, f, 'iron', .018, .5, .02, -.19 + i * .076, .02, -.11);
-  box(K, f, 'iron', .44, .02, .02, 0, .3, -.11);
-  for (let i = 0; i < 7; i++) box(K, f, '#24302a', .22 + r() * .08, .012, .2, (r() - .5) * .1 + Math.sin(i) * .08, 0, -.05 + i * .17);   // the dark trickle
-  for (let i = 0; i < 5; i++) blob(K, f, 'rubble', .05 + r() * .05, (r() - .5) * .9, 0, (r()) * 1.0, 1.4, .6, 1.1, r);
-}
 
 // ---- warrens: earth mounds riddled with holes, bones, trampled scrub
 function warren(K, f, r, bumps, W, st) {
@@ -318,42 +288,8 @@ function warren(K, f, r, bumps, W, st) {
 
 // ---- a way down (dungeon, labyrinth, oubliette, delve): a stairwell in a stone square ringed by broken pillars;
 // a labyrinth adds a maze of low ruined walls round it
-function stair(K, f, r, maze) {
-  box(K, f, 'stone_big', 1.1, .04, 1.1, 0, -.02, 0); box(K, f, '#07060a', .44, .02, .62, 0, .01, 0);
-  for (let i = 0; i < 4; i++) box(K, f, 'stone_block', .44, .012, .1, 0, .015, .26 - i * .1);
-  for (const sx of [-1, 1]) box(K, f, 'stone_block', .08, .14, .7, sx * .26, 0, 0);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; cyl(K, f, 'limestone', .06, .06, r() < .35 ? .7 : .15 + r() * .25, Math.cos(a) * .85, 0, Math.sin(a) * .85, 8); }
-  { const g = f.sub(0, 0, -.45, 0); for (const sx of [-1, 1]) box(K, g, 'stone_block', .1, .62, .1, sx * .26, 0, 0); box(K, g, 'stone_block', .62, .1, .12, 0, .62, 0); }
-  if (maze) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { if (Math.max(Math.abs(i), Math.abs(j)) < 2 || r() < .35) continue; const v = r() < .5;
-    box(K, f, 'wallstone', v ? .1 : .5, .18 + r() * .12, v ? .5 : .1, i * .5, 0, j * .5); }
-  else for (let i = 0; i < 5; i++) blob(K, f, 'rubble', .06 + r() * .06, (r() - .5) * 2, 0, (r() - .5) * 2, 1.4, .6, 1.1, r);
-}
 
 // ---- science fiction: a hangar, a ground station, a crashed ship
-function hangar(K, f, r) {
-  const g = new THREE.CylinderGeometry(.7, .7, 1.8, 12, 1, true, Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); g.translate(0, 0, -.2); K.push('corr_grey', f.apply(g));
-  for (const z of [-1.1, .7]) { const e = new THREE.CircleGeometry(.7, 12, 0, Math.PI); e.translate(0, 0, z); K.push(z > 0 ? 'concrete_dark' : 'corr_grey', f.apply(e)); }
-  box(K, f, '#101014', .9, .55, .02, 0, 0, .7); box(K, f, 'corr_rust', .5, .45, .03, .5, 0, .72, .3);   // the door, one leaf fallen open
-  box(K, f, '#c8a020', 1.2, .04, .02, 0, .58, .71); box(K, f, 'concrete', 1.6, .02, 1.4, 0, -.01, 1.3);
-  STY.wreck(K, f.sub(-.5, .02, 1.3, .5), r); box(K, f, '#3a3e40', .3, .22, .3, .8, 0, 1.0);
-}
-function station(K, f, r) {
-  for (const [x, z, s] of [[0, 0, .55], [-.85, .3, .35], [.75, -.4, .4]]) { const g = new THREE.SphereGeometry(s, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); g.translate(x, 0, z); K.push('#cfd2d4', f.apply(g));
-    box(K, f, '#0e2a30!c', s * .6, .04, .02, x, s * .5, z + s * .86); }
-  box(K, f, 'concrete', .5, .18, .16, -.45, 0, .15, -.3); box(K, f, 'concrete', .5, .18, .16, .4, 0, -.2, .5);
-  cyl(K, f, 'iron', .015, .015, 1.3, .2, 0, -.7, 4); box(K, f, '#ff3030!c', .04, .04, .04, .2, 1.3, -.7); cyl(K, f, '#cfd2d4', .16, .02, .06, .2, 1.0, -.6, 8);
-  for (let i = 0; i < 4; i++) { const p = f.sub(-.7 + i * .4, 0, -1.0, 0); box(K, p, 'iron', .02, .12, .02, 0, 0, 0); const g = new THREE.BoxGeometry(.34, .01, .2); g.rotateX(-.5); g.translate(0, .14, 0); K.push('#1a3a6a', p.apply(g)); }
-  for (let i = 0; i < 4; i++) blob(K, f, 'rubble', .06 + r() * .05, (r() - .5) * 2, 0, .6 + r() * .5, 1.4, .6, 1.1, r);
-}
-function wreckShip(K, f, r) {
-  const h = f.sub(0, -.05, 0, .4); { const g = new THREE.CylinderGeometry(.32, .4, 2.0, 8); g.rotateX(Math.PI / 2); g.rotateZ(.15); g.translate(0, .22, 0); K.push('corr_grey', h.apply(g)); }
-  { const g = new THREE.ConeGeometry(.32, .6, 8); g.rotateX(Math.PI / 2); g.translate(0, .25, 1.3); K.push('corr_grey', h.apply(g)); }
-  for (const sx of [-1, 1]) { const g = new THREE.BoxGeometry(.9, .03, .5); g.rotateZ(sx * .25); g.translate(sx * .7, .15, -.3); K.push('concrete_dark', h.apply(g)); }
-  { const g = new THREE.CircleGeometry(1.3, 10); g.rotateX(-Math.PI / 2); g.scale(1, 1, 1.5); g.translate(0, .07, 0); K.push('#2a2420', f.apply(g)); }   // the burn where it came down
-  for (let i = 0; i < 6; i++) box(K, h, '#202024', .5, .02, .03, (r() - .5) * .5, .2 + r() * .3, (r() - .5) * 1.6, r());   // scorched seams
-  box(K, h, '#101014', .3, .2, .02, .25, .2, .3, .3); box(K, h, '#ff6a20!c', .08, .04, .08, -.1, .5, -.6);
-  for (let i = 0; i < 8; i++) box(K, f, r() < .5 ? '#6a6f76' : 'iron', .1 + r() * .15, .02, .06 + r() * .1, (r() - .5) * 2.6, 0, (r() - .5) * 2.4, r() * 3);
-}
 
 // ---- cave dressings
 function caveIce(K, f, r) {

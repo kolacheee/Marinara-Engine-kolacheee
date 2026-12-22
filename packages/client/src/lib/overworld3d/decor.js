@@ -1,26 +1,17 @@
 // Settlement landmarks and decorations, each piece by piece from the kit: churches, castles, halls, walls with towers and
 // gates, palisades, market stalls, ports (quay, piers, moored boats, lighthouse), mills, mines, shrines, mage towers, ruins.
 import * as THREE from 'three';
-import { Frame, box, gable, hip, cyl, spire, windows } from './kit.js';
+import { Frame, box, gable, hip, cyl, spire } from './kit.js';
 import { hash2 } from './noise.js';
 import * as STY from './styles.js';
 import { tagMarks } from './landmarks.js';
 import { castle, church, windmill } from './grand-medieval.js';
-export { castle, church, windmill };
+import { hall, medStall, ruinTower } from './refined.js';
+export { castle, church, windmill, hall, ruinTower };
 
 const ROOFW = (winter, k) => (winter ? 'roof_snow' : k);
 
 
-export function hall(K, F, w, d, winter) {
-  box(K, F, 'wallstone', w, .22, d, 0, -.05, 0);              // arcaded ground floor
-  for (let i = 0; i < 4; i++) box(K, F, '#20202a', .12, .13, .02, -w / 2 + (i + .5) * w / 4, 0, d / 2 + .003);
-  box(K, F, 'plaster_cream', w, .3, d, 0, .17, 0);
-  for (const sx of [-1, 1]) box(K, F, 'beam', .04, .3, .04, sx * (w / 2 - .01), .17, d / 2 - .01);
-  gable(K, F, ROOFW(winter, 'roof_terra'), w, d, .47, 1.0, .05, 'plaster_cream');
-  box(K, F, 'plaster_cream', .18, .5, .18, 0, .45, 0);           // a little clock turret
-  spire(K, F, ROOFW(winter, 'roof_slate'), .14, .3, 0, .95, 0, 4);
-  windows(K, F, w, .17, 1, .3, d / 2 + .005, 4, 2);
-}
 
 
 // ---- walls round a town: the footprint's outline, smoothed and set in, towers along it, gates where streets cross
@@ -122,11 +113,6 @@ export function palisade(W, s, K, o) {
 }
 
 // ---- inside the footprint: market stalls, wells, inns
-// a medieval stall: a wooden counter, two posts, a cloth awning (red, teal or linen by i)
-function medStall(K, f, i) {
-  box(K, f, 'wood', .26, .1, .16, 0, 0, 0); for (const sx of [-1, 1]) box(K, f, 'wood', .02, .22, .02, sx * .12, 0, -.07);
-  box(K, f, ['cloth_red', 'cloth_teal', 'cloth_linen'][i % 3], .3, .025, .22, 0, .22, -.02);
-}
 export function inside(W, s, K, o) {
   const { M, R } = o, ST = o.style || {};
   s._dec = { fits: o.fits, mark: o.mark };   // kept for the pass outside (after the houses), which fills leftover ground
@@ -292,8 +278,4 @@ export function outside(W, s, K, o) {
   if (tags.has('crossroads')) near((x, y, z) => { const f = new Frame(x, y - .03, z, 0); box(K, f, 'wallstone', .12, .05, .12, 0, 0, 0); box(K, f, 'wood', .035, .32, .035, 0, .05, 0); box(K, f, 'wood', .16, .03, .03, 0, .28, 0); }, 1.2, 2.5);
   if (tags.has('forest_edge')) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 3); for (let i = 0; i < 5; i++) { const g = new THREE.CylinderGeometry(.04, .04, .5, 6); g.rotateZ(Math.PI / 2); g.translate(0, .04 + (i > 2 ? .07 : 0), (i % 3 - 1) * .08); K.push('bark', f.apply(g)); } box(K, f, 'wood', .5, .2, .35, .7, 0, 0); gable(K, f, ROOFW(o.winter, 'roof_brown'), .5, .35, .2, .9, .05, 'wood'); }, 1.5, 3.5);
   tagMarks(K, W, o, tags, R, near);
-}
-export function ruinTower(K, f, R) {
-  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, h = .2 + R() * .7; if (R() < .2) continue; box(K, f, 'rubble', .2, h, .1, Math.cos(a) * .3, 0, Math.sin(a) * .3, -a + Math.PI / 2); }
-  for (let i = 0; i < 4; i++) box(K, f, 'rubble', .1 + R() * .08, .06, .08 + R() * .05, (R() - .5) * 1, 0, (R() - .5) * 1, R() * 3);
 }
