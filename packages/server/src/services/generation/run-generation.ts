@@ -6407,7 +6407,7 @@ export function createGenerationRunner(
                     : rulesetSpawns && walk
                       ? rulesetWalkEncounterText(rulesetSpawns, walk)
                       : "";
-                const walkLine = walk ? `${worldWalkText(promptWorld, walk)}${met ? ` ${met}` : ""}\n` : "";
+                const walkLine = walk ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met}` : ""}\n` : "";
                 const danger = (place: { at: { x: number; y: number } } | undefined) => (where: string) =>
                   spawns && place
                     ? where.replace(

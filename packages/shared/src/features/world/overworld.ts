@@ -457,8 +457,8 @@ export function worldWalkJoined(pending: WorldWalk | null, route: WorldRoute, id
   };
 }
 
-/** What the Game Master is told of the walk its turn tells. */
-export function worldWalkText(game: GameWorld, walk: WorldWalk): string {
+/** What the Game Master is told of the walk its turn tells. `met`: the walk meets foes on the way, told after it. */
+export function worldWalkText(game: GameWorld, walk: WorldWalk, met = false): string {
   const { kit, world } = game;
   const name = (id: string) => world.places.find((place) => place.id === id)?.name ?? id;
   const ways = walk.ways.map((id) => kit.travel.find((way) => way.id === id)?.label ?? id).join(" and ");
@@ -470,7 +470,13 @@ export function worldWalkText(game: GameWorld, walk: WorldWalk): string {
     return `On the overworld, the party has roamed out from ${name(walk.from)} across the land (${trip}) and now stands in the wild, ${wild}. That time is counted already: tell the journey and where the party is now, out in the open (not in any settlement), and do not record those days again.`;
   return walk.from === walk.to
     ? `On the overworld, the party has travelled out from ${name(walk.from)} and back (${trip}). That time is counted already: tell how the trip went and what the party finds back in ${name(walk.to)}, and do not record those days again.`
-    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). That time is counted already: tell the end of the journey and the arrival in ${name(walk.to)}, and do not record those days again.`;
+    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). That time is counted already: tell the end of the journey and the arrival in ${name(walk.to)}, and do not record those days again.${
+        // The map already has the party there: a roadside place named for the fight would leave the story somewhere
+        // else (playtest, 2026-12-22: a walk home met foes in "Drenmar Wood", and the company pane stayed there).
+        met
+          ? ` The meeting below is on the last stretch of the road, in sight of ${name(walk.to)}: tell it there and give that roadside spot no [place] tag of its own.`
+          : ""
+      }`;
 }
 
 /** The tags a reply that tells a walk carries, answered with it, so the world steps by the walk's whole

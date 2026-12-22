@@ -225,7 +225,19 @@ try {
 
   // A VN (Classic) game is converted: given a world, it is an Overworld game from then on, its setup too.
   const classic = await olderGame({ gameStyle: "classic" });
+  // Its story so far is in a town of its own: the world's canon is read with it, so the world can keep it.
+  await chats.createMessage({
+    chatId: classic,
+    role: "assistant",
+    characterId: null,
+    content: '[place: name="Lantern Ford" size="town" result="ok"]\nRain on the reed beds of Lantern Ford.',
+  });
+  const asked = prompts.length;
   assert.equal((await give(classic, { worldKit: kit, world })).statusCode, 200, "a VN game takes a world");
+  assert.ok(
+    prompts.slice(asked).some((body) => body.includes("The game so far is set in Lantern Ford")),
+    "the world's canon is read with the place the game is in",
+  );
   const converted = JSON.parse((await chats.getById(classic))!.metadata as string);
   assert.equal(converted.gameStyle, "overworld", "and plays as an Overworld game");
   assert.equal((converted.gameSetupConfig as { gameStyle?: string }).gameStyle, "overworld", "its setup says so");

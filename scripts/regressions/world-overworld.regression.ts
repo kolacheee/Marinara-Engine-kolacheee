@@ -284,6 +284,9 @@ try {
   assert.equal(new Set(on.ways).size, on.ways.length, "each way once");
   assert.match(worldWalkText(game, on), new RegExp(`from ${start.name} to `, "u"));
   assert.match(worldWalkText(game, on), /do not record those days again/);
+  // A walk that meets foes on the way has them on the last stretch, with no roadside [place] of their own.
+  assert.doesNotMatch(worldWalkText(game, on), /last stretch/);
+  assert.match(worldWalkText(game, on, true), /last stretch of the road.*no \[place\] tag/);
   assert.match(worldWalkText(game, { ...on, to: on.from }), /out from .* and back/);
   assert.equal(
     worldWalkTags(game, { ...on, days: 0.4 }),

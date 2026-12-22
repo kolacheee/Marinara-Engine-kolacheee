@@ -460,6 +460,18 @@ export function createGameWorldMaker(db: DB) {
               connectionId: chat.connectionId ?? undefined,
               generationParameters: meta.chatParameters ?? setup.generationParameters,
               debugMode: meta.debugMode === true,
+              // The places the game has played in, read as canon with the setup, so the world keeps the town the
+              // story is in (playtest, 2026-12-22: a converted game in "Lantern Ford" woke in a world without it).
+              ...(placed?.name || typeof meta.gameWorldOverview === "string"
+                ? {
+                    preferences: [
+                      placed?.name ? `The game so far is set in ${placed.name}; keep it as a place of the world.` : "",
+                      typeof meta.gameWorldOverview === "string" ? meta.gameWorldOverview.slice(0, 4000) : "",
+                    ]
+                      .filter(Boolean)
+                      .join("\n"),
+                  }
+                : {}),
             },
             () => {
               namingAbort.touch();
