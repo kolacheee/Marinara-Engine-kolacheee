@@ -29,11 +29,9 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
-import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
-import { COMBAT_DIRECTOR_NAMESPACE } from "./combat-director-session.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { parseMeta } from "./game-chat-records.js";
-import { gameRosterPlace } from "./game-roster-place.js";
+import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
 import { applyGameInventoryChangeHeld, loadGameInventoryItemBook } from "./game-inventory.service.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -206,15 +204,13 @@ export function createGameCompany(db: DB) {
   const chats = createChatsStorage(db);
   async function context(chatId: string, meta: Record<string, unknown>) {
     const place = await gameRosterPlace(db, chatId, meta);
-    const fight = await createGameEngineStateStorage(db).getLatest(chatId, COMBAT_DIRECTOR_NAMESPACE);
-    const reason =
-      meta.encounterActive === true || meta.gameActiveState === "combat" || (fight && !parseMeta(fight.state).outcome)
-        ? "combat"
-        : meta.gameDungeonMap
-          ? "dungeon"
-          : !place.settlement
-            ? "elsewhere"
-            : undefined;
+    const reason = (await gameFightOn(db, chatId, meta))
+      ? "combat"
+      : meta.gameDungeonMap
+        ? "dungeon"
+        : !place.settlement
+          ? "elsewhere"
+          : undefined;
     return { place, reason };
   }
   async function view(chatId: string) {

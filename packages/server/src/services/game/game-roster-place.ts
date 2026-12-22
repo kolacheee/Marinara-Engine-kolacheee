@@ -10,6 +10,8 @@ import type { DB } from "../../db/connection.js";
 import { gameRepliesBefore } from "./game-market.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { resolveOwnerSpatialProjection } from "../spatial-context/projection.js";
+import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
+import { COMBAT_DIRECTOR_NAMESPACE } from "./combat-director-session.js";
 
 export async function gameRosterPlace(db: DB, chatId: string, meta: Record<string, unknown>) {
   const world = await loadGameWorld(db, chatId, meta);
@@ -19,12 +21,16 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
   const walk = worldWalkFromMetadata(meta);
   const roam = meta.gameWorldAt as { x: number; y: number; place?: string } | undefined;
   const stood = walk?.at ?? (roam && (roam.place ?? null) === (told?.name ?? null) ? roam : undefined);
+  const near = (at: { x: number; y: number } | undefined) =>
+    at && world?.world.places.find((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) <= WORLD_ROAM_AT_PLACE);
+  // A spot the story names inside a settlement ("East Market") is not a place of the world: the settlement the
+  // party stands at is still where it is (play23: the hiring board emptied in its own market).
   const place =
     world && !walk
       ? stood
-        ? world.world.places.find((p) => Math.hypot(p.at.x - stood.x, p.at.y - stood.y) <= WORLD_ROAM_AT_PLACE)
+        ? near(stood)
         : named?.name
-          ? worldPlaceByName(world.world, named.name)
+          ? (worldPlaceByName(world.world, named.name) ?? near(roam))
           : world.world.places.find((p) => p.id === world.world.startId)
       : undefined;
   return {
@@ -37,4 +43,18 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
     worldPlaceId: place?.id,
     world,
   };
+}
+
+/** Whether a fight is on: the last director fight says, while it has no outcome; the story's encounter flag (set by
+ *  the combat agent and never cleared by a director fight) counts only in a game that has had none (play22 F05,
+ *  play23: the company stayed locked after a win). */
+export async function gameFightOn(db: DB, chatId: string, meta: Record<string, unknown>): Promise<boolean> {
+  if (meta.gameActiveState === "combat") return true;
+  const fight = await createGameEngineStateStorage(db).getLatest(chatId, COMBAT_DIRECTOR_NAMESPACE);
+  if (!fight) return meta.encounterActive === true;
+  try {
+    return !(JSON.parse(fight.state) as { outcome?: unknown }).outcome;
+  } catch {
+    return false;
+  }
 }
