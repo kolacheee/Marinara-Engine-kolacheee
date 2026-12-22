@@ -6157,6 +6157,7 @@
   "game.company.reason.needs_stove": "Needs a stove in a building you own.",
   "game.company.reason.needs_tool": "Needs the right tool, carried or in the stash (a pick, an axe, a net...).",
   "game.company.reason.needs_workbench": "Needs a workbench in a building you own.",
+  "game.company.reason.no_cart_there": "No cart of the company is there or on its way there.",
   "game.company.reason.no_bed": "There is no free bed here.",
   "game.company.reason.no_route": "No road leads there from here.",
   "game.company.reason.nothing_near": "Nothing to gather near this place.",
