@@ -556,6 +556,10 @@ export function Hd2dTownView({
     return () => window.clearInterval(timer);
   }, [ready, keepSpot, addMinutes]);
 
+  const goHome = (key: string) => {
+    if (apiRef.current?.goTo(Number(key.slice(1)))) apiRef.current.focus();
+    else toast.error(t("game.town.walkFailed"));
+  };
   const leave = () => {
     keepSpot();
     // The walk since the last door, on the clock before the party leaves town.
@@ -610,6 +614,27 @@ export function Hd2dTownView({
           <div className="rounded-md bg-black/50 px-2 py-1 text-[0.6875rem] text-white/75 max-sm:hidden">
             {t("game.town3d.help")}
           </div>
+        )}
+        {ready && canWalk && homeWordsRef.current.size > 0 && (
+          <details
+            className="pointer-events-auto rounded-md bg-black/65 px-2 py-1 text-xs text-white/85"
+            data-component="Hd2dTownView.Places"
+          >
+            <summary className="cursor-pointer font-semibold">{t("game.town3d.places")}</summary>
+            <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto">
+              {[...homeWordsRef.current].map(([key, words]) => (
+                <li key={key}>
+                  <button
+                    type="button"
+                    className="rounded bg-white/10 px-2 py-0.5 text-left hover:bg-white/20"
+                    onClick={() => goHome(key)}
+                  >
+                    {t("game.town3d.goThere", { place: words })}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </div>
       <div className="pointer-events-auto absolute right-3 top-14 z-10">

@@ -323,6 +323,41 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
         { timeout: 20_000 },
       )
       .toContain("home, the house on");
+    // "Your places": from anywhere in town, straight to the house's door.
+    const doorAway = () =>
+      page.evaluate((key) => {
+        const { world } = (
+          window as unknown as {
+            __hd2d: {
+              world: {
+                P: { HOUSES: Array<{ plot?: number; door?: [number, number] }> };
+                lead: { pos: { x: number; y: number } };
+              };
+            };
+          }
+        ).__hd2d;
+        const door = world.P.HOUSES.find((h) => "p" + h.plot === key)?.door;
+        return door ? Math.hypot(door[0] - world.lead.pos.x, door[1] - world.lead.pos.y) : 999;
+      }, sale);
+    await page.evaluate(() => {
+      const { world } = (
+        window as unknown as {
+          __hd2d: {
+            world: {
+              P: { start: [number, number] };
+              party: Array<{ pos: { set: (x: number, y: number) => void } }>;
+              lead: { pos: { set: (x: number, y: number) => void } };
+            };
+          };
+        }
+      ).__hd2d;
+      world.lead.pos.set(world.P.start[0] + 0.5, world.P.start[1] + 0.5);
+    });
+    const places = page.locator('[data-component="Hd2dTownView.Places"]');
+    await places.locator("summary").click();
+    await places.getByRole("button", { name: /^Go to the house on/ }).click();
+    await expect.poll(doorAway, { timeout: 60_000 }).toBeLessThan(1);
+    await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-go-home.png`) });
     // E beside a market stall, no door at hand: the party goes up to it, told on the next turn.
     const stall = await page.evaluate(() => {
       const w = window as unknown as {

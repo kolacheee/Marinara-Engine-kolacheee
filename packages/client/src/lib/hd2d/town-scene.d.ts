@@ -76,6 +76,8 @@ export interface Hd2dTownApi {
   setVenues(venues: Iterable<readonly [string, string]> | null): void;
   setCompany(company: Hd2dCompany | null): void;
   focus(): void;
+  /** Walks the party to the door of house `plot`; false when the town has no such house. */
+  goTo(plot: number): boolean;
   takeWalked(): number;
   position(): { tcell: number; x: number; y: number } | null;
   readonly inside: unknown;

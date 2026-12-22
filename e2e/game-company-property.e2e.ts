@@ -63,8 +63,8 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await pane.getByRole("tab", { name: "Party", exact: true }).click();
     const company = pane.getByRole("region", { name: "Company", exact: true });
     await company.getByRole("button", { name: /^Rent Stall for/ }).click();
-    await expect(company.getByText("stall on the market street", { exact: false })).toBeVisible();
-    await company.getByText("Improve it").click();
+    await expect(company.getByText(/^stall on the market street ·/)).toBeVisible();
+    await company.getByText(/^Improve /).click();
     await company.getByRole("button", { name: /^Install Workbench/ }).click();
     await expect(company.getByText("Stations: Workbench", { exact: true })).toBeVisible();
     await company.getByRole("button", { name: "Move one Company hammer", exact: true }).click();
@@ -97,7 +97,10 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
       .first()
       .click();
     await expect(company.getByText("Beds: 4 free of 5")).toBeVisible();
-    await company.getByText("Improve it").last().click();
+    await company
+      .getByText(/^Improve /)
+      .last()
+      .click();
     await company.getByRole("button", { name: /^Add 2 beds ·/ }).click();
     await expect(company.getByText("Beds: 6 free of 7")).toBeVisible();
     await company.getByRole("button", { name: /^Bigger store ·/ }).click();
@@ -112,6 +115,10 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await expect(company.getByText(/^Pays well for: .*Has plenty of: /)).toBeVisible();
     await company.getByRole("checkbox", { name: /^Dov/ }).check();
     await expect(company.getByText("Dov (sells)")).toBeVisible();
+    // the seller needs that town's permit too, and it can be bought from here
+    await expect(company.getByText(/^No trading permit in /)).toBeVisible();
+    await company.getByRole("button", { name: /: Permit for a week ·/ }).click();
+    await expect(company.getByText(/^Trading permit in .+ good through day \d+\.$/)).toBeVisible();
     await company.getByRole("button", { name: "Send Cart 1 with the stash's goods" }).click();
     await expect(company.getByText(/^Cart 1 is on the road to .+, arriving on day \d+\.$/)).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("cart.png") });

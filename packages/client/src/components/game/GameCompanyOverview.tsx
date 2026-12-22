@@ -14,6 +14,7 @@ import {
 } from "@marinara-engine/shared";
 import { useChat } from "../../hooks/use-chats";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
+import { companyReasonWords, stationWords } from "./company-words";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
 import { Modal } from "../ui/Modal";
@@ -121,7 +122,7 @@ function Property({ view, placeId }: { view: CompanyView; placeId: string }) {
                     day: building.tax.nextDay,
                   })
                 : null,
-              ...building.stations.map((station) => t(`game.company.station.${station}`)),
+              ...building.stations.map((station) => stationWords(t, view, station)),
             ]
               .filter(Boolean)
               .join(" · ")}{" "}
@@ -190,11 +191,7 @@ function Person({
     state?.hungry ? t("game.company.hungry") : null,
     state?.thirsty ? t("game.company.thirsty") : null,
     state?.wagesOwed ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) }) : null,
-    state?.jobStopped
-      ? t("game.company.jobStopped", {
-          reason: t(`game.company.reason.${state.jobStopped.replace(/-/g, "_")}`),
-        })
-      : null,
+    state?.jobStopped ? t("game.company.jobStopped", { reason: companyReasonWords(t, view, state.jobStopped) }) : null,
     typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
     state?.captive
       ? t("game.company.captive", {
@@ -209,11 +206,7 @@ function Person({
       <span className="flex min-w-0 flex-col">
         <span>{reserve.name}</span>
         <CompanionNotes name={reserve.name} metadata={metadata} />
-        <span>
-          {trouble.map((each) => (
-            <Trouble key={each}>{each}</Trouble>
-          ))}
-        </span>
+        {trouble.length ? <Trouble>{trouble.join(" · ")}</Trouble> : null}
       </span>
       <span className="flex items-center gap-2 text-sm">
         {freeHere ? (

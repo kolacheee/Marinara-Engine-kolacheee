@@ -2,7 +2,7 @@ import { CompanionNotes } from "./CompanionNotes";
 import { GameCompanyOverview } from "../game/GameCompanyOverview";
 import { GameCompanyProperty } from "../game/GameCompanyProperty";
 import { useGameHiring } from "../../hooks/use-game-hiring";
-import { gameReservesFromMetadata } from "@marinara-engine/shared";
+import { companyFromMetadata, gameReservesFromMetadata } from "@marinara-engine/shared";
 import { useChat } from "../../hooks/use-chats";
 import { GameHiringBoard } from "../game/GameHiringBoard";
 // ──────────────────────────────────────────────
@@ -138,12 +138,15 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
   const { data: chat } = useChat(chatId);
   const why = rosterLockWhy(roster, chat?.metadata);
   const { data: hiring } = useGameHiring(chatId);
+  const members = companyFromMetadata((chat?.metadata ?? {}) as Record<string, unknown>).members;
   const posts = new Map(
     gameReservesFromMetadata(chat?.metadata).map(({ id, post }) => [
       id,
-      post.kind === "camp"
-        ? t("game.roster.atCamp")
-        : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
+      members[id]?.captive
+        ? t("game.company.heldAt", { place: members[id].captive.name })
+        : post.kind === "camp"
+          ? t("game.roster.atCamp")
+          : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
     ]),
   );
   if (!roster.reserves.length) return null;

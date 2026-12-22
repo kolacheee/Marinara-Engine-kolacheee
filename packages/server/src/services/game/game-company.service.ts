@@ -749,7 +749,10 @@ export function createGameCompany(db: DB) {
               // Here, or where one of the company's carts is or is going: "a cart seller sent to other settlements sells
               // there, with a permit for each" (PLAN-roster), bought ahead without the party walking there first.
               const townId = action.townId ?? place.id;
-              const carted = (company.carts ?? []).some((c) => c.placeId === townId || c.trip?.to === townId);
+              // or where a cart that stands here could be sent next: its permit is best bought before it leaves.
+              const carted = (company.carts ?? []).some(
+                (c) => c.placeId === townId || c.trip?.to === townId || (!c.trip && c.placeId === place.id),
+              );
               if (townId !== place.id && !carted) throw refused("no-cart-there");
               const town = place.world.world.places.find((p) => p.id === townId && p.rank !== undefined);
               if (!town) throw refused("destination");

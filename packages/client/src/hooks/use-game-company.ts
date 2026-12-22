@@ -25,7 +25,15 @@ export interface CompanyView {
   /** Today, as a day number, for permits. */
   day?: number;
   /** Settlements a cart can be sent to from here, nearest first. */
-  destinations?: Array<{ id: string; name: string; days: number; wants?: string[]; plenty?: string[] }>;
+  destinations?: Array<{
+    id: string;
+    name: string;
+    days: number;
+    wants?: string[];
+    plenty?: string[];
+    permits?: Array<{ length: "day" | "week" | "season"; price: number }>;
+    permitUntil?: number | null;
+  }>;
   /** A hired guard's price for one day on the road. */
   guard?: number | null;
   /** Beds where the party stands. */

@@ -17,6 +17,7 @@ import {
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { ApiError } from "../../lib/api-client";
+import { companyReasonWords, stationWords } from "./company-words";
 
 const keyPart = (value: string | undefined) => (value ?? "unknown").replaceAll("-", "_");
 const control = "max-w-full rounded border border-current bg-transparent p-1 text-sm";
@@ -44,7 +45,10 @@ function CompanyProperty({ chatId }: { chatId: string }) {
       {change.error ? (
         <p role="alert">{t(`game.company.reason.${keyPart(reason)}`, { defaultValue: t("game.company.failed") })}</p>
       ) : null}
-      {change.isSuccess ? <p role="status">{t("game.company.saved")}</p> : null}
+      {/* always a line high, so nothing below moves under the pointer between two clicks */}
+      <p role="status" className="min-h-[1lh]">
+        {change.isSuccess ? t("game.company.saved") : null}
+      </p>
       {data ? (
         <>
           <p>{data.placeName}</p>
@@ -163,13 +167,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                   ) : null}
                   <p>
                     {t("game.company.stations", {
-                      stations:
-                        b.stations
-                          .map(
-                            (s) =>
-                              data.stations.find((offer) => offer.kind === s)?.words ?? t(`game.company.station.${s}`),
-                          )
-                          .join(", ") || t("game.company.none"),
+                      stations: b.stations.map((s) => stationWords(t, data, s)).join(", ") || t("game.company.none"),
                     })}
                   </p>
                   {b.upgrades ? (
@@ -178,7 +176,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                         b.upgrades.beds ? t("game.company.moreBeds", { count: 2 * b.upgrades.beds }) : null,
                         b.upgrades.store ? t("game.company.moreStore", { percent: 50 * b.upgrades.store }) : null,
                         ...(b.upgrades.fine ?? []).map((s) =>
-                          t("game.company.fineStation", { station: t(`game.company.station.${s}`) }),
+                          t("game.company.fineStation", { station: stationWords(t, data, s) }),
                         ),
                       ]
                         .filter(Boolean)
@@ -186,14 +184,18 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                     </p>
                   ) : null}
                   <details>
-                    <summary className="cursor-pointer">{t("game.company.section.improve")}</summary>
-                    {data.stations
-                      .filter((s) => !b.stations.includes(s.kind))
-                      .map((s) => (
+                    <summary className="cursor-pointer">
+                      {t("game.company.section.improveNamed", { building: b.words })}
+                    </summary>
+                    {data.stations.map((s) =>
+                      b.stations.includes(s.kind) ? (
+                        // stays in its place, so the next click doesn't land on something else
+                        <p key={s.kind}>{t("game.company.installed", { station: s.words })}</p>
+                      ) : (
                         <button
                           type="button"
                           key={s.kind}
-                          className="ov-gpane__link mr-2"
+                          className="ov-gpane__link block"
                           onClick={() => send({ action: "install", buildingId: companyBuildingId(b), station: s.kind })}
                         >
                           {t("game.company.install", {
@@ -201,14 +203,15 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                             price: worldHomeSaid(s.price, data.company.currency),
                           })}
                         </button>
-                      ))}
+                      ),
+                    )}
                     {(data.upgrades ?? [])
                       .filter((u) => u.buildingId === companyBuildingId(b))
                       .map((u) => (
                         <button
                           type="button"
                           key={u.what}
-                          className="ov-gpane__link mr-2"
+                          className="ov-gpane__link block"
                           onClick={() => send({ action: "upgrade", buildingId: u.buildingId, what: u.what })}
                         >
                           {t(
@@ -219,7 +222,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                               price: worldHomeSaid(u.price, data.company.currency),
                               ...(u.what === "beds" || u.what === "store"
                                 ? {}
-                                : { station: t(`game.company.station.${u.what}`) }),
+                                : { station: stationWords(t, data, u.what) }),
                             },
                           )}
                         </button>
@@ -282,8 +285,13 @@ function Reserve({
   return (
     <div className="ov-gpane__detail break-words">
       <p>
-        {r.name} · {placeId ? (view.placeNames[placeId] ?? placeId) : t("game.company.camp")} ·{" "}
-        {t(state?.hungry ? "game.company.hungry" : "game.company.fed")}
+        {r.name} ·{" "}
+        {state?.captive
+          ? t("game.company.heldAt", { place: state.captive.name })
+          : placeId
+            ? (view.placeNames[placeId] ?? placeId)
+            : t("game.company.camp")}{" "}
+        · {t(state?.hungry ? "game.company.hungry" : "game.company.fed")}
         {state?.thirsty ? t("game.company.thirstySuffix") : ""}
       </p>
       <p>
@@ -291,14 +299,14 @@ function Reserve({
           stations:
             buildings
               .flatMap((b) => b.stations)
-              .map((s) => view.stations.find((offer) => offer.kind === s)?.words ?? t(`game.company.station.${s}`))
+              .map((s) => stationWords(t, view, s))
               .join(", ") || t("game.company.none"),
         })}{" "}
         · {t(placeId && companyHasShop(view.company, placeId) ? "game.company.hasShop" : "game.company.noShop")}
       </p>
       <p className="text-sm">
         {state?.jobStopped
-          ? t("game.company.jobStopped", { reason: t(`game.company.reason.${keyPart(state.jobStopped)}`) })
+          ? t("game.company.jobStopped", { reason: companyReasonWords(t, view, state.jobStopped) })
           : t("game.company.jobRuns")}
       </p>
       <label>
@@ -345,7 +353,7 @@ function Reserve({
                 {reason
                   ? t("game.company.jobReason", {
                       job: t(`game.company.job.${kind}`),
-                      reason: t(`game.company.reason.${keyPart(reason)}`),
+                      reason: companyReasonWords(t, view, reason),
                     })
                   : t(`game.company.job.${kind}`)}
               </option>
@@ -396,7 +404,11 @@ function SendCart({
   const [members, setMembers] = useState<string[]>([]);
   const [hired, setHired] = useState(0);
   const here = view.reserves.filter((r) => r.post.kind === "place" && r.post.placeId === view.placeId);
-  const days = view.destinations?.find((d) => d.id === to)?.days ?? 1;
+  const dest = view.destinations?.find((d) => d.id === to);
+  const days = dest?.days ?? 1;
+  // a seller needs that town's permit when the cart gets there
+  const arrives = (view.day ?? 0) + days;
+  const permitted = dest?.permitUntil != null && dest.permitUntil >= arrives;
   if (!view.destinations?.length) return null;
   return (
     <div className="space-y-1">
@@ -415,17 +427,43 @@ function SendCart({
           ))}
         </select>
       </label>
-      {(() => {
-        const dest = view.destinations.find((d) => d.id === to);
-        return dest?.wants?.length || dest?.plenty?.length ? (
-          <p>
-            {t("game.company.destinationTaste", {
-              wants: dest.wants?.join(", ") || "—",
-              plenty: dest.plenty?.join(", ") || "—",
-            })}
+      {dest?.wants?.length || dest?.plenty?.length ? (
+        <p>
+          {t("game.company.destinationTaste", {
+            wants: dest.wants?.join(", ") || "—",
+            plenty: dest.plenty?.join(", ") || "—",
+          })}
+        </p>
+      ) : null}
+      {dest?.permits?.length ? (
+        <>
+          <p role={permitted ? undefined : "note"}>
+            {permitted
+              ? t("game.company.destinationPermit", { name: dest.name, day: dest.permitUntil })
+              : t(
+                  dest.permitUntil == null ? "game.company.destinationNoPermit" : "game.company.destinationPermitShort",
+                  {
+                    name: dest.name,
+                    day: dest.permitUntil,
+                    arrive: arrives,
+                  },
+                )}
           </p>
-        ) : null;
-      })()}
+          {dest.permits.map((p) => (
+            <button
+              type="button"
+              key={p.length}
+              className="ov-gpane__link mr-2"
+              onClick={() => send({ action: "permit", length: p.length, townId: dest.id })}
+            >
+              {t("game.company.permitIn", {
+                name: dest.name,
+                permit: t(`game.company.permit.${p.length}`, { price: worldHomeSaid(p.price, view.company.currency) }),
+              })}
+            </button>
+          ))}
+        </>
+      ) : null}
       {here.map((r) => (
         <label key={r.id} className="mr-3 inline-flex items-center gap-1">
           <input
@@ -512,30 +550,38 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
               holder: "stash" in from ? t("game.company.stashName") : (stack.holder ?? t("game.company.player")),
             })}
           </span>{" "}
-          <button
-            type="button"
-            className="ov-gpane__link"
-            disabled={
-              !!stack.equipped ||
-              !!stack.bound ||
-              (destination === "stash"
-                ? "stash" in from
-                : !("stash" in from) && destination === `holder:${stack.holder ?? ""}`)
-            }
-            aria-label={t("game.company.moveNamed", { name: stack.name })}
-            onClick={() =>
-              send({
-                action: "convoy",
-                placeId: view.placeId,
-                stackId: stack.id,
-                count: 1,
-                from,
-                to: destination === "stash" ? { stash: true } : { holder: destination.slice(7) || undefined },
-              })
-            }
-          >
-            {t("game.company.move")}
-          </button>
+          {[1, 10, stack.quantity]
+            .filter((count, n, all) => count <= stack.quantity && all.indexOf(count) === n)
+            .map((count) => {
+              const key = count === 1 ? "move" : count === stack.quantity ? "moveAll" : "moveSome";
+              return (
+                <button
+                  key={count}
+                  type="button"
+                  className="ov-gpane__link mr-2"
+                  disabled={
+                    !!stack.equipped ||
+                    !!stack.bound ||
+                    (destination === "stash"
+                      ? "stash" in from
+                      : !("stash" in from) && destination === `holder:${stack.holder ?? ""}`)
+                  }
+                  aria-label={t(`game.company.${key}Named`, { name: stack.name, count })}
+                  onClick={() =>
+                    send({
+                      action: "convoy",
+                      placeId: view.placeId,
+                      stackId: stack.id,
+                      count,
+                      from,
+                      to: destination === "stash" ? { stash: true } : { holder: destination.slice(7) || undefined },
+                    })
+                  }
+                >
+                  {t(`game.company.${key}`, { count })}
+                </button>
+              );
+            })}
         </div>
       ))}
       <label>

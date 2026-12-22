@@ -1744,6 +1744,27 @@ function shiftTo(dx, dz) {
   activeVisual(O, false); activeVisual(N, true); world = N; AC = { x: N.gx, y: N.gy }; S.tcell = cellAtG(AC.x, AC.y);
   MS.fog = N.scene.fog; MS.background = N.scene.background; linkWalk(N); placeRoots(); rebuildWalk(); lastCell = -1; save(); fill(); scheduleRing(); return true; }
 
+// ── To one of the party's own houses (fork): a city is too wide to look for it street by street ──
+/** Stands the party before house `plot`'s door on the map that is drawn; false when the house isn't on it. */
+function standAt(plot) {
+  const h = (world?.P.HOUSES || []).find((q) => q.plot === plot && q.door); if (!h) return false;
+  const [ix, iy] = inward(h), L = world.lead;
+  L.pos.set(h.door[0] - ix * .35, h.door[1] - iy * .35); L.queue = []; world.trail = [];
+  world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x - ix * .3 * (i + 1), L.pos.y - iy * .3 * (i + 1)));
+  return true; }
+/** Walks the party there: the way is counted as walked, and the map is drawn again when it is another one. */
+function goTo(plot) {
+  if (!world || goingTo != null) return false;
+  if (IN) leaveHouse();
+  const T = townOf(g2spec()), find = () => T.lots.find((q) => q.plot === plot);
+  let lot = find(); if (!lot && T.L) { T.L.ensure(0, 0, T.Q.G.W - 1, T.Q.G.H - 1); lot = find(); }   // a ward nobody has walked yet
+  if (!lot) return false;
+  const L = world.lead, far = Math.hypot(lot.x + lot.w / 2 - (AC.x * MW + L.pos.x), lot.y + lot.d / 2 - (AC.y * MH + L.pos.y));
+  keys.clear(); walkedAcc += far * 1.25;   // streets bend
+  const cell = cellAtG(Math.floor(lot.x / MW), Math.floor(lot.y / MH));
+  if (cell === S.tcell && standAt(plot)) { tick(0, true); cam.position.copy(camGoal()); save(); return true; }
+  goingTo = plot; S.tcell = cell; load(null); return true; }
+
 function load(arriveAt) {
   $('busy')?.classList.remove('off');
   setTimeout(async () => {
@@ -1756,6 +1777,7 @@ function load(arriveAt) {
       world = adopt(buildWorld(spec, S.day, S.season, arriveAt), AC.x, AC.y); window.__bt = performance.now() - t0; }
     if (MULTI()) worlds.set(wkey(AC.x, AC.y), world);
     activeVisual(world, true); MS.fog = world.scene.fog; MS.background = world.scene.background; linkWalk(world); placeRoots(); world.root.position.set(0, 0, 0); rebuildWalk();
+    if (goingTo != null) { standAt(goingTo); goingTo = null; }
     resize(); tick(0, true); cam.position.copy(camGoal());
     const built = performance.now();
     // compile every shader now (main, shadow-depth, AO normals), not the first time a house scrolls into view: that compile was the walking hitch
@@ -1789,7 +1811,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const L = world.lead, p = world.path(L.cell[0], L.cell[1], Math.floor(hit.x), Math.floor(hit.z)); if (p) L.queue = p; });
 const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
-let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false;
+let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
 const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
@@ -1991,6 +2013,8 @@ const api = {
   /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
   setCompany(c) { readCompany(c); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
   focus() { renderer.domElement.focus({ preventScroll: true }); },
+  /** To the door of house `plot` (one of the party's own). False when the town has no such house. */
+  goTo,
   takeWalked() { const w = walkedAcc; walkedAcc = 0; return w; },
   position() { if (!world) return null; const L = world.lead; return { tcell: S.tcell, x: L.pos.x, y: L.pos.y }; },
   dispose() { disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); for (const [t, ev, fn, o] of listeners) t.removeEventListener(ev, fn, o); listeners.length = 0;
