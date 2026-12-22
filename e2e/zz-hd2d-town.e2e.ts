@@ -47,6 +47,8 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     await request.patch(`/api/chats/${chatId}/metadata`, {
       data: {
         gameId: `hd2d-${chatId}`,
+        gamePartyCharacterIds: ["npc:ana"],
+        gameNpcs: [{ id: "npc:ana", name: "Ana", description: "", met: true }],
         gameSessionStatus: "active",
         gameIntroPresented: true,
         gameImageAutoGenerationEnabled: false,
@@ -101,6 +103,14 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     console.log("town up", Date.now() - entering, "ms after entering");
     await page.waitForTimeout(6000);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-arrive.png`) });
+    // The player and one companion walk the streets, each in their own sheet, and nobody else.
+    const figures = (where: "town" | "room") =>
+      page.evaluate((room) => {
+        type Walk = { party: Array<{ sheet: boolean; m: { visible: boolean } }> };
+        const api = (window as unknown as { __hd2d: { world: Walk; inside: { W: Walk } } }).__hd2d;
+        return (room ? api.inside.W : api.world).party.map((each) => each.sheet && each.m.visible);
+      }, where === "room");
+    await expect.poll(() => figures("town"), { timeout: 20_000 }).toEqual([true, true]);
     // The weather is drawn over the town and changes without a rebuild.
     await page.evaluate(() =>
       (window as unknown as { __hd2d: { setWeather(w: string): void } }).__hd2d.setWeather("storm"),
@@ -144,6 +154,7 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     expect(entered).toBe(true);
     await page.waitForTimeout(4000);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-inside.png`) });
+    expect(await figures("room")).toEqual([true, true]);
     await expect
       .poll(
         async () =>
@@ -323,7 +334,9 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     console.log("stall", JSON.stringify(stall));
     if (stall) {
       expect(stall.kind).toBe("stall");
-      await page.evaluate(() => (document.querySelector('[data-testid="hd2d-town"] canvas') as HTMLCanvasElement | null)?.focus());
+      await page.evaluate(() =>
+        (document.querySelector('[data-testid="hd2d-town"] canvas') as HTMLCanvasElement | null)?.focus(),
+      );
       await page.keyboard.press("e");
       await expect
         .poll(
