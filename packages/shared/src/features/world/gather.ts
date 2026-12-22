@@ -6,6 +6,7 @@
 // goes into the inventory, passes time on the clock and is written to a digest the GM reads on the next turn.
 // A node regrows a few days after it was taken.
 // ──────────────────────────────────────────────
+import type { CombatItemEffect } from "../../types/combat-encounter.js";
 import type { GameWorld } from "./game-world.js";
 import type { GameLifeSkill } from "../game-life-skills.js";
 import { worldRegionBand } from "./spawns.js";
@@ -295,6 +296,9 @@ export interface WorldRecipe {
   difficulty?: number;
   /** How well it is made matters (crude to masterwork); materials such as planks and ingots are all alike. */
   graded?: true;
+  /** What one piece does when it is used in a fight; `power` is the share of the target's health it heals or harms.
+   *  Without it the item is as useful there as the Game Master says. */
+  fight?: Pick<CombatItemEffect, "type" | "target" | "element"> & { power: number };
 }
 
 /** Outputs per art family, by recipe id. */
@@ -356,11 +360,11 @@ const OUTPUTS: Record<string, Record<string, string>> = {
 };
 
 /** The recipes of a world's setting, named from its own gathered goods. */
-export function worldRecipes(game: GameWorld): WorldRecipe[] {
+export function worldRecipes(game: Pick<GameWorld, "kit">): WorldRecipe[] {
   const magic = worldHasMagic(game.kit);
   return everyRecipe(game).filter((recipe) => magic || recipe.skill !== "enchanting");
 }
-function everyRecipe(game: GameWorld): WorldRecipe[] {
+function everyRecipe(game: Pick<GameWorld, "kit">): WorldRecipe[] {
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   const y = YIELDS[family] ?? YIELDS.fantasy!;
   const o = OUTPUTS[family] ?? OUTPUTS.fantasy!;
@@ -368,6 +372,7 @@ function everyRecipe(game: GameWorld): WorldRecipe[] {
     {
       id: "remedy",
       graded: true,
+      fight: { type: "heal", target: "ally", power: 0.25 },
       skill: "medicine",
       difficulty: 1,
       station: "camp",
@@ -378,6 +383,7 @@ function everyRecipe(game: GameWorld): WorldRecipe[] {
     {
       id: "tonic",
       graded: true,
+      fight: { type: "heal", target: "ally", power: 0.45 },
       skill: "medicine",
       difficulty: 4,
       station: "camp",
@@ -560,11 +566,29 @@ export function worldGoodsEffects(game: GameWorld): Record<string, string> {
     [y.fish[0]]: `raw, it can make whoever eats it ill; cooked as ${o.cook} it is a good meal`,
     [y.fish[1]]: "a prize catch, worth good money to a cook or a collector",
     [o.remedy!]: "heals light wounds (about a quarter of a character's health) and settles a poisoned stomach",
-    [o.tonic!]: "restores stamina and clears tiredness; heals a little too",
+    [o.tonic!]: "heals well (nearly half of a character's health) and clears tiredness",
     [o.cook!]: "a hearty meal: ends hunger for the day",
     [o.torch!]: "light for an hour or so each, in the dark or underground",
     [o.kit!]: "mends one damaged piece of gear or a broken lock, cart wheel or device",
   };
+}
+
+/** What the setting's made goods do in a fight, worked out by the Engine rather than guessed for each one. */
+export function worldGoodsFightEffects(recipes: readonly WorldRecipe[]): CombatItemEffect[] {
+  return recipes.flatMap((recipe) =>
+    recipe.fight
+      ? [
+          {
+            name: recipe.output.item,
+            ...recipe.fight,
+            description: `${recipe.fight.type === "heal" ? "Heals" : "Deals"} ${Math.round(recipe.fight.power * 100)}% of the target's health`,
+            consumes: true,
+            // `power` is a share of the target's health, as a ruleset item's is
+            ruleset: true as const,
+          },
+        ]
+      : [],
+  );
 }
 
 /** A line for the Game Master on what the goods the party carries do, or "" when it carries none of them. */

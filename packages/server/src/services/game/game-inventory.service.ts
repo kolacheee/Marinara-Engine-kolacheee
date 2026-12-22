@@ -46,6 +46,10 @@ import {
   type RulesetCatalogEntry,
   type RulesetItemBook,
   marinaraGameWorldKit,
+  GAME_QUALITY_WORTH,
+  gameWorldKitFromMetadata,
+  worldGoodsFightEffects,
+  worldRecipes,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -242,23 +246,46 @@ export async function loadGameFightItems(
   const native = resolved?.status !== "ok" || resolved.definition.items?.native !== false;
   const book =
     resolved?.status === "ok" ? await loadGameInventoryItemBook(db, { metadata, resolved }, "player") : undefined;
-  return { ...gameFightItems(stacks, book, native, guessed), ruleset: book !== undefined };
+  const fight = gameFightItems(stacks, book, native, guessed);
+  // What the setting's own made goods do is known, whatever a model guessed for them (gather.ts).
+  const kit = book ? null : gameWorldKitFromMetadata(metadata);
+  const made = kit ? worldGoodsFightEffects(worldRecipes({ kit })) : [];
+  const held = new Map(fight.lines.map((line) => [(line.ownName ?? line.name).toLowerCase(), line.name]));
+  const known = made.flatMap((effect) => {
+    const name = held.get(effect.name.toLowerCase());
+    return name ? [{ ...effect, name }] : [];
+  });
+  const names = new Set(known.map((effect) => effect.name.toLowerCase()));
+  return {
+    lines: fight.lines,
+    effects: [...fight.effects.filter((effect) => !names.has(effect.name.toLowerCase())), ...known],
+    ruleset: book !== undefined,
+  };
 }
 
 /**
  * What a fight's next uses of its lines do in this game, for a use that comes out of a fake (1.79):
  * `effectOf(name, effect, nth)` is what the `nth` use from now (0 for the next) of the line spent by
- * `name` does, where the line otherwise does `effect`. Null when the party holds no fake, so every use
- * does what its line says.
+ * `name` does, where the line otherwise does `effect`. A crude piece does less and a fine one more, by the
+ * quality of the stack the use comes out of. Null when the party holds no fake and nothing of a quality of
+ * its own, so every use does what its line says.
  */
 export async function loadGameFightUseEffects(
   db: DB,
   metadata: Record<string, unknown>,
 ): Promise<{ effectOf: (name: string, effect: CombatItemEffect, nth?: number) => CombatItemEffect } | null> {
   const stacks = normalizeGameInventoryStacks(metadata.gameInventory);
-  if (!stacks.some((stack) => stack.truly)) return null;
+  const graded = stacks.some((stack) => stack.quality);
+  if (!graded && !stacks.some((stack) => stack.truly)) return null;
   const book = await loadGameInventoryItemBook(db, { metadata }, "player");
-  if (!book) return null;
+  const ofQuality = (name: string, effect: CombatItemEffect, nth: number): CombatItemEffect => {
+    const quality = graded ? gameInventoryFightSpendStack(stacks, name, book, nth)?.quality : undefined;
+    return quality && effect.power !== undefined
+      ? { ...effect, power: Math.min(1, effect.power * GAME_QUALITY_WORTH[quality].works) }
+      : effect;
+  };
+  if (!book || !stacks.some((stack) => stack.truly))
+    return { effectOf: (name, effect, nth = 0) => (effect.charges ? effect : ofQuality(name, effect, nth)) };
   return {
     // One that holds charges spends them from the stack a charge takes them from: the `nth` use from now
     // is read after the uses before it spent theirs (a stack run dry passes to the next).

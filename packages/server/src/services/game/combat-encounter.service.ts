@@ -578,7 +578,7 @@ export function createCombatEncounters(db: DB) {
       }
       // The ruleset's items do what their `use` says, and what the model guessed for them anyway, or for
       // anything while the ruleset turns Game Mode's own items off, is dropped.
-      if (chatMeta?.gameRuleset != null) {
+      if (chatMeta && (chatMeta.gameRuleset != null || chatMeta.gameWorldKit)) {
         const guessed = Array.isArray(combatState.itemEffects) ? (combatState.itemEffects as CombatItemEffect[]) : [];
         combatState = { ...combatState, itemEffects: (await loadGameFightItems(db, chatMeta, guessed)).effects };
       }

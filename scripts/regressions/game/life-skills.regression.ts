@@ -19,7 +19,13 @@ import {
   type GameLifeSkillBook,
   type GameWorld,
   type WorldGatherNode,
+  WORLD_STARTER_KITS,
+  parseWorldKit,
 } from "../../../packages/shared/src/index.js";
+import {
+  loadGameFightItems,
+  loadGameFightUseEffects,
+} from "../../../packages/server/src/services/game/game-inventory.service.js";
 
 assert.deepEqual(
   [0, 19.9, 20, 59, 60, 900, 5000].map((points) => gameLifeSkillLevel(points)),
@@ -117,3 +123,38 @@ assert.deepEqual(
   [true, false, true, false],
 );
 console.log("life skills ok");
+
+// In a fight a made remedy does what it does, not what a model guessed, and as well as it was made.
+{
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
+  assert.ok(parsed.ok);
+  const stack = (id: string, name: string, quality?: string) => ({
+    id,
+    name,
+    quantity: 1,
+    ...(quality ? { quality } : {}),
+  });
+  const meta = {
+    gameWorldKit: parsed.kit,
+    gameInventory: [
+      stack("1", "Herbal remedy", "masterwork"),
+      stack("2", "Herbal remedy", "crude"),
+      stack("3", "Herbal remedy"),
+      stack("4", "Rope"),
+    ],
+  };
+  const db = null as never; // a game without a ruleset reads nothing from it
+  const guess = (name: string) => ({ name, target: "any", type: "utility", description: "?", power: 0.9 }) as const;
+  const fight = await loadGameFightItems(db, meta, [guess("Herbal remedy"), guess("Rope")]);
+  const remedy = fight.effects.filter((effect) => effect.name === "Herbal remedy");
+  assert.deepEqual([remedy.length, remedy[0]!.type, remedy[0]!.power], [1, "heal", 0.25]);
+  assert.equal(fight.effects.find((effect) => effect.name === "Rope")!.power, 0.9);
+  // the worst goes first
+  const uses = (await loadGameFightUseEffects(db, meta))!;
+  assert.deepEqual(
+    [0, 1, 2].map((nth) => uses.effectOf("Herbal remedy", remedy[0]!, nth).power),
+    [0.125, 0.25, 0.5],
+  );
+  assert.equal(await loadGameFightUseEffects(db, { ...meta, gameInventory: [stack("3", "Herbal remedy")] }), null);
+}
+console.log("made goods in a fight ok");
