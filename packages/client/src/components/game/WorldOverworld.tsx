@@ -497,8 +497,12 @@ export function WorldOverworld({
       allRecipes,
       stacks.map((stack) => stack.name),
     );
-    return { recipes: allRecipes.filter((recipe) => !unknown.includes(recipe)), toFind: unknown.length };
-  }, [allRecipes, stacks]);
+    // what the party has the goods for comes first, so a long list still opens on what it can make
+    const ready = (recipe: (typeof allRecipes)[number]) =>
+      recipe.inputs.every((input) => (held.get(input.item.toLowerCase()) ?? 0) >= input.count) ? 0 : 1;
+    const known = allRecipes.filter((recipe) => !unknown.includes(recipe)).sort((a, b) => ready(a) - ready(b));
+    return { recipes: known, toFind: unknown.length };
+  }, [allRecipes, held, stacks]);
   // What the made goods do (world data, as the item names are).
   const goodsEffects = useMemo(() => worldGoodsEffects(game), [game]);
   // The gathering orders the town the party stands in posts this week (gather.ts).
@@ -1480,7 +1484,7 @@ export function WorldOverworld({
                   </select>
                 </label>
               )}
-              <ul className="flex flex-col gap-1">
+              <ul className="flex max-h-[45vh] flex-col gap-1 overflow-y-auto">
                 {recipes.map((recipe) => {
                   const work = gameRecipeWork(recipe);
                   const maker = makerOf(work.skill);
@@ -1493,7 +1497,7 @@ export function WorldOverworld({
                         <span className="font-medium text-white">
                           {recipe.output.count > 1
                             ? localizeUi("ui.game.worldoverworld.value1", { value1: recipe.output.count })
-                            : ""}
+                            : ""}{" "}
                           {recipe.output.item}
                         </span>
                         <button

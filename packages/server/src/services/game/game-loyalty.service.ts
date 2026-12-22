@@ -1,0 +1,132 @@
+// Game: companions' loyalty (hookup plan, phase 9). The rules are shared (game-loyalty.ts); here they meet the game:
+// how the story treats a companion, what the days bring, and one who has had enough walking out.
+import {
+  activeGamePartyCards,
+  gameLoyaltyAfter,
+  gameLoyaltyBook,
+  gameLoyaltyDay,
+  gameLoyaltyFromBond,
+  gameLoyaltyMove,
+  gameReservesFromMetadata,
+  type GameNpc,
+  type GameSetupConfig,
+  type WorldActsPending,
+} from "@marinara-engine/shared";
+import { characterNamesLikelyMatch, removeMemberFromGameMetadata } from "./game-party-roster.js";
+import { reputationModifier } from "./reputation.service.js";
+
+/** The Game Master's word that a companion's own matter is seen through, in a `[reputation:]` tag. */
+export const LOYALTY_MATTER_SETTLED = "settled_matter";
+
+/** Every companion's name, active first, without the player's own character. */
+export function gameCompanionNames(meta: Record<string, unknown>, player?: string | null): string[] {
+  const active = activeGamePartyCards(meta).flatMap((card) =>
+    typeof card.name === "string" ? [card.name.trim()] : [],
+  );
+  const all = [...active, ...gameReservesFromMetadata(meta).map((reserve) => reserve.name)];
+  return [...new Set(all)].filter((name) => name && name.toLowerCase() !== player?.trim().toLowerCase());
+}
+
+/** A story's kindness or cruelty to a companion moves their loyalty as it moves anyone's bond. Empty when none of the
+ *  people named is a companion. */
+export function loyaltyBondPatch(
+  meta: Record<string, unknown>,
+  actions: ReadonlyArray<{ npcId: string; action: string; modifier?: number }>,
+): Record<string, unknown> {
+  const people = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as GameNpc[]) : [];
+  const companions = gameCompanionNames(meta);
+  const before = gameLoyaltyBook(meta);
+  let book = before;
+  for (const { npcId, action, modifier } of actions) {
+    const called = people.find((npc) => npc.id === npcId)?.name ?? npcId;
+    const name =
+      companions.find((each) => each.toLowerCase() === called.toLowerCase()) ??
+      companions.find((each) => characterNamesLikelyMatch(each, called));
+    if (!name) continue;
+    if (action === LOYALTY_MATTER_SETTLED) {
+      // once, and only a matter that was raised
+      if (book[name.toLowerCase()]?.matter === "raised") book = gameLoyaltyAfter(book, name, "settled").book;
+      continue;
+    }
+    const by = gameLoyaltyFromBond(modifier ?? reputationModifier(action));
+    if (by) book = gameLoyaltyMove(book, name, by).book;
+  }
+  return book === before ? {} : { gameLoyalty: book };
+}
+
+/** What the days since the last look bring the companions, or null when no day has passed. `memberIds` are the
+ *  active members' ids by lower-case name; `characterIds` comes back without those who left. */
+export function loyaltyDayPatch(
+  meta: Record<string, unknown>,
+  now: {
+    day: number;
+    player?: string | null;
+    hungry: boolean;
+    memberIds: ReadonlyMap<string, string>;
+    characterIds: string[];
+  },
+): { metadata: Record<string, unknown>; characterIds: string[] } | null {
+  const last = typeof meta.gameLoyaltyDay === "number" ? meta.gameLoyaltyDay : null;
+  if (last !== null && now.day <= last) return null;
+  if (meta.gameActiveState === "combat") return null; // nobody walks out of a fight
+  const names = gameCompanionNames(meta, now.player);
+  let book = gameLoyaltyBook(meta);
+  // a long journey told in one line is not a month of hunger
+  if (now.hungry && last !== null)
+    for (const name of names)
+      for (let day = 0; day < Math.min(3, now.day - last); day++) book = gameLoyaltyAfter(book, name, "hungry").book;
+  const told = gameLoyaltyDay(book, names, now.day);
+  const lines = [
+    ...told.warns.map((name) => `heard from ${name} that they will leave within the week unless things change`),
+    ...told.raises.map(
+      (name) =>
+        `earned enough of ${name}'s trust to be told of a personal matter: invent one from who ${name} is, bring it up in a quiet scene and let the party help; once it is seen through, add [reputation: npc="${name}" action="${LOYALTY_MATTER_SETTLED}"]`,
+    ),
+    ...told.leaves.map((name) => `lost ${name}, who had enough and left the company for good`),
+  ];
+  const metadata: Record<string, unknown> = { gameLoyaltyDay: now.day };
+  if (told.book !== book || Object.keys(told.book).length) metadata.gameLoyalty = told.book;
+  if (lines.length) {
+    const pending = (meta.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+    metadata.gameActsPending = { lines: [...pending.lines, ...lines].slice(-60), notable: true };
+  }
+  if (!told.leaves.length) return { metadata, characterIds: now.characterIds };
+  return withoutCompanions(meta, told.leaves, metadata, now);
+}
+
+/** The game without those who left: out of the party or the reserve, their card with them. */
+function withoutCompanions(
+  meta: Record<string, unknown>,
+  leaves: readonly string[],
+  metadata: Record<string, unknown>,
+  now: { memberIds: ReadonlyMap<string, string>; characterIds: string[] },
+) {
+  const gone = new Set(leaves.map((name) => name.toLowerCase()));
+  const stay = (name: unknown) => typeof name !== "string" || !gone.has(name.trim().toLowerCase());
+  let current = meta;
+  let characterIds = now.characterIds;
+  let patch: Record<string, unknown> = {};
+  for (const name of gone) {
+    const removedId = now.memberIds.get(name);
+    if (!removedId) continue;
+    const left = removeMemberFromGameMetadata({
+      current,
+      removedId,
+      fallbackSetupConfig: (meta.gameSetupConfig ?? {}) as GameSetupConfig,
+      chatCharacterIds: characterIds,
+    });
+    patch = { ...patch, ...left.patch };
+    current = { ...current, ...left.patch };
+    characterIds = left.mergedChatCharacterIds;
+  }
+  const cards = (Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards : []) as Array<{ name?: unknown }>;
+  return {
+    metadata: {
+      ...patch,
+      ...metadata,
+      gameReserves: gameReservesFromMetadata(meta).filter((reserve) => stay(reserve.name)),
+      gameCharacterCards: cards.filter((card) => stay(card.name)),
+    },
+    characterIds,
+  };
+}

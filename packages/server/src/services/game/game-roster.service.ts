@@ -104,7 +104,7 @@ class RosterRefused extends Error {
   }
 }
 
-const idList = (raw: unknown): string[] => {
+export const parseGameJsonList = (raw: unknown): string[] => {
   try {
     const list: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
     return Array.isArray(list) ? list.filter((id): id is string => typeof id === "string") : [];
@@ -114,7 +114,7 @@ const idList = (raw: unknown): string[] => {
 };
 
 /** What an active member is called: a library character's own name, or the game's name for one of its people. */
-async function memberName(db: DB, meta: Record<string, unknown>, id: string): Promise<string | null> {
+export async function gameRosterMemberName(db: DB, meta: Record<string, unknown>, id: string): Promise<string | null> {
   if (isPartyNpcId(id)) {
     const people = [meta.gameNpcs, meta.gameCharacterCards].flatMap((list) => (Array.isArray(list) ? list : []));
     const found = people.find(
@@ -133,13 +133,13 @@ export async function moveGameRoster(db: DB, move: z.infer<typeof gameRosterMove
   const chat = await chats.getById(move.chatId);
   if (!chat || (chat.mode as string) !== "game") return { ok: false as const, why: "no-game" as const };
   const meta = parseMeta(chat.metadata);
-  const restName = move.rest ? await memberName(db, meta, move.rest) : null;
+  const restName = move.rest ? await gameRosterMemberName(db, meta, move.rest) : null;
   if (move.rest && !restName) return { ok: false as const, why: "not-in-party" as const };
   try {
     const sessionChat = await chats.patchMetadataWithCharacterIds(move.chatId, async (current) => {
       const moved = moveInGameMetadata({
         current: current as Record<string, unknown>,
-        chatCharacterIds: idList(chat.characterIds),
+        chatCharacterIds: parseGameJsonList(chat.characterIds),
         placeId: (await gameRosterPlace(db, move.chatId, current)).id,
         ...(move.rest && restName ? { rest: { id: move.rest, name: restName } } : {}),
         ...(move.call ? { call: move.call } : {}),

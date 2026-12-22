@@ -172,7 +172,7 @@ export async function planMarinaraVictoryLoot(
     holder: "",
     log: true,
   }));
-  const recipe = away?.left?.length || away?.stealOnly ? null : await dungeonHeartRecipe(db, chatId, metadata, seed);
+  const recipe = away?.stealOnly ? null : await dungeonHeartRecipe(db, chatId, metadata, seed);
   if (recipe) ops.push({ op: "add" as const, name: recipe, count: 1, holder: "", log: true });
   return ops.length > 0 ? { ops, ...(book ? { rules: book } : {}) } : null;
 }

@@ -33,6 +33,7 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
         gameSetupConfig: { genre: "fantasy", partyCharacterIds: names.map(id) },
         gamePartyCharacterIds: names.map(id),
         gameNpcs: [...names, "Dov"].map((name) => ({ id: id(name), name, description: "", met: true })),
+        gameLoyalty: { ana: { value: 85 } },
         gameCharacterCards: names.map((name) => ({ name, class: "Scout" })),
         gameReserves: [{ id: "npc:dov", name: "Dov", card: { name: "Dov", class: "Cook" }, post: { kind: "camp" } }],
       },
@@ -64,6 +65,14 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
       cards: ["Ana", "Dov", "Bo"],
     });
     await page.screenshot({ path: testInfo.outputPath("roster-after.png") });
+
+    // the sheet says how she feels about the company and what work she likes
+    await pane.getByRole("row", { name: /Ana/u }).click();
+    await pane.getByRole("button", { name: /Open sheet/u }).click();
+    const feels = page.locator('[data-component="GameCharacterSheet.Loyalty"]');
+    await expect(feels).toContainText("Devoted");
+    await expect(feels).toContainText(/Likes .+, .+\. Dislikes .+\./u);
+    await page.screenshot({ path: testInfo.outputPath("loyalty.png") });
 
     const full = await request.post("/api/game/roster/move", { data: { chatId, call: "npc:cy" } });
     expect([full.status(), ((await full.json()) as { why: string }).why]).toEqual([409, "full"]);

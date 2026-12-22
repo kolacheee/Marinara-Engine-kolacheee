@@ -370,6 +370,12 @@ test("a space station lets rooms, and the bunks aboard are free", async ({ reque
     await request.patch(`/api/chats/${chatId}/metadata`, {
       data: {
         gameId: `station-${chatId}`,
+        // Bo gave notice ten days ago, Ana trusts the company with anything (loyalty, phase 9)
+        gameSetupConfig: { genre: "space opera", partyCharacterIds: ["npc:ana", "npc:bo"] },
+        gamePartyCharacterIds: ["npc:ana", "npc:bo"],
+        gameCharacterCards: [{ name: "Ana" }, { name: "Bo" }],
+        gameNpcs: ["Ana", "Bo"].map((name) => ({ id: `npc:${name.toLowerCase()}`, name, description: "", met: true })),
+        gameLoyalty: { ana: { value: 90 }, bo: { value: 5, warned: 90 } },
         gameSessionStatus: "active",
         gameWorldKit: parsed.kit,
         gameWorld: {
@@ -393,6 +399,16 @@ test("a space station lets rooms, and the bunks aboard are free", async ({ reque
     const before = await read();
     console.log("station", JSON.stringify(before.lodging), JSON.stringify(before.supplyPurse));
     expect(before.lodging!.price).toBeGreaterThan(0);
+    const { metadata } = (await (await request.get(`/api/chats/${chatId}`)).json()) as { metadata: string | object };
+    const company = (typeof metadata === "string" ? JSON.parse(metadata) : metadata) as {
+      gamePartyCharacterIds: string[];
+      gameCharacterCards: Array<{ name: string }>;
+      gameActsPending: { lines: string[] };
+    };
+    console.log("company", JSON.stringify(company.gamePartyCharacterIds), company.gameActsPending.lines);
+    expect(company.gamePartyCharacterIds).toEqual(["npc:ana"]);
+    expect(company.gameCharacterCards.map((card) => card.name)).toEqual(["Ana"]);
+    expect(company.gameActsPending.lines.join("\n")).toMatch(/personal matter[\s\S]*lost Bo/u);
     const act = async (data: object) => {
       const res = await request.post(`/api/game/${chatId}/overworld/act`, { data });
       const body = (await res.json()) as { line: string; rest?: string };

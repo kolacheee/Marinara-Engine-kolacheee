@@ -22,6 +22,9 @@ import {
   gameLifeSkillLevel,
   gameLifeSkillPointsAt,
   type GameLifeSkillPoints,
+  type GameLoyaltyWork,
+  gameLoyaltyBand,
+  gameWorkTastes,
 } from "@marinara-engine/shared";
 import type {
   AvatarCrop,
@@ -135,6 +138,8 @@ interface GameCharacterSheetProps {
   homes?: ReadonlyArray<{ words: string; place: string; how: string; owners: string[]; priceWords?: string }>;
   /** What this character has practised at gathering, crafting and trade (hookup plan, phase 9). */
   lifeSkills?: GameLifeSkillPoints;
+  /** How a companion feels about the company, and what work they like. */
+  loyalty?: { value: number; magic: boolean };
 }
 
 interface GameCardDraft {
@@ -374,6 +379,7 @@ export function GameCharacterSheet({
   marinara,
   homes,
   lifeSkills,
+  loyalty,
 }: GameCharacterSheetProps) {
   const { t: localizeUi } = useUiTranslation();
   const backdropDismiss = useBackdropDismiss(onClose);
@@ -574,6 +580,10 @@ export function GameCharacterSheet({
     }
   };
 
+  // A companion's standing and tastes (hookup plan, phase 9); the player's own character has none.
+  const tastes = loyalty ? gameWorkTastes(card.title, loyalty.magic) : null;
+  const workName = (work: GameLoyaltyWork) =>
+    localizeUi(work === "guarding" ? "game.loyalty.guarding" : `game.lifeSkills.${work}`);
   const practised = GAME_LIFE_SKILLS.flatMap((skill) => {
     const points = lifeSkills?.[skill];
     if (!points) return [];
@@ -790,6 +800,20 @@ export function GameCharacterSheet({
                   }),
                 )
                 .join("; ")}
+            </div>
+          )}
+          {tastes && loyalty && (
+            <div className="mt-2 text-[0.6875rem]" data-component="GameCharacterSheet.Loyalty">
+              <span className="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                {localizeUi("game.loyalty.title")}
+              </span>{" "}
+              {localizeUi(`game.loyalty.${gameLoyaltyBand(loyalty.value)}`)}
+              <div className="text-[var(--muted-foreground)]">
+                {localizeUi("game.loyalty.tastes", {
+                  likes: tastes.likes.map(workName).join(", "),
+                  dislikes: workName(tastes.dislikes),
+                })}
+              </div>
             </div>
           )}
           {practised.length > 0 && (

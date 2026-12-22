@@ -34,6 +34,7 @@ import { listPartySprites } from "./sprite.service.js";
 import type { ChatMessage } from "../llm/base-provider.js";
 import { getChatGenerationTimeoutMs, isDebugAgentsEnabled } from "../../config/runtime-config.js";
 import { logger, logDebugOverride } from "../../lib/logger.js";
+import { loyaltyBondPatch } from "./game-loyalty.service.js";
 import { processReputationActions } from "./reputation.service.js";
 import type { DB } from "../../db/connection.js";
 
@@ -258,7 +259,11 @@ export function createPartyTurn(db: DB) {
         // Re-read metadata to avoid clobbering concurrent scene asset updates
         const freshChat = await chats.getById(input.chatId);
         const freshMeta = freshChat ? parseMeta(freshChat.metadata) : meta;
-        await chats.updateMetadata(input.chatId, { ...freshMeta, gameNpcs: updatedNpcs });
+        await chats.updateMetadata(input.chatId, {
+          ...freshMeta,
+          gameNpcs: updatedNpcs,
+          ...loyaltyBondPatch(freshMeta, repActions),
+        });
         logger.info(`[party-turn] Applied ${repActions.length} reputation change(s)`);
       } catch (err) {
         logger.warn(err, "[party-turn] Failed to apply reputation");

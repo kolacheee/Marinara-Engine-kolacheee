@@ -42,6 +42,7 @@ import {
 } from "./time.service.js";
 import { passGameInventoryTime } from "./game-inventory.service.js";
 import { rollEncounter, rollEnemyCount } from "./encounter.service.js";
+import { loyaltyBondPatch } from "./game-loyalty.service.js";
 import { processReputationActions } from "./reputation.service.js";
 import type { DB } from "../../db/connection.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
@@ -241,7 +242,7 @@ export function createGameStateActions(db: DB) {
     const { npcs: updatedNpcs, changes, milestones } = processReputationActions(currentNpcs, actions);
 
     const hydratedMeta = await buildHydratedGameMeta(chatId, { ...meta, gameNpcs: updatedNpcs });
-    await chats.updateMetadata(chatId, hydratedMeta);
+    await chats.updateMetadata(chatId, { ...hydratedMeta, ...loyaltyBondPatch(hydratedMeta, actions) });
 
     return { npcs: (hydratedMeta.gameNpcs as GameNpc[]) ?? updatedNpcs, changes, milestones };
   };

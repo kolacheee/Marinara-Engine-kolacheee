@@ -70,7 +70,8 @@ import {
   insertConversationEmojiVisionLegend,
   rewriteStickerNamesWrittenAsEmojis,
 } from "./conversation-emoji-vision.js";
-import { collectGameHomeRent } from "../game/game-homes.service.js";
+import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
+import { gameCompanionNames } from "../game/game-loyalty.service.js";
 import { keepWorldTravel, placeTagBeyond, worldMapInForce, worldTravelFor } from "../game/world-travel.service.js";
 import { fixedTextProvider } from "../llm/fixed-text-provider.js";
 import { DECISION_SETTINGS_KEYS, resolveDecisionBackend } from "../decision/decision-default.js";
@@ -393,6 +394,9 @@ import {
   worldGoodsEffectsLine,
   worldRecipes,
   worldRecipesLine,
+  gameLoyaltyBook,
+  gameLoyaltyLine,
+  worldHasMagic,
   worldRecipesUnknown,
   type WorldActsPending,
   worldWalkSchema,
@@ -6463,6 +6467,12 @@ export function createGenerationRunner(
                   chatMeta.gameRuleset == null
                     ? worldRecipesLine(worldRecipesUnknown(worldRecipes(promptWorld), carried))
                     : "",
+                  // how each companion feels about the company (game-loyalty.ts)
+                  gameLoyaltyLine(
+                    gameLoyaltyBook(chatMeta),
+                    gameCompanionNames(chatMeta, await gameHomePlayerName(db, input.chatId)),
+                    worldHasMagic(promptWorld.kit),
+                  ),
                 ]
                   .filter(Boolean)
                   .join("\n");

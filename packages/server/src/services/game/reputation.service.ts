@@ -38,6 +38,9 @@ const ACTION_MODIFIERS: Record<string, number> = {
   bribed: -3,
 };
 
+/** What an action tag moves a bond by. */
+export const reputationModifier = (action: string): number => ACTION_MODIFIERS[action] ?? 0;
+
 export type ReputationTier = "devoted" | "allied" | "friendly" | "neutral" | "unfriendly" | "hostile" | "enemy";
 
 export function getReputationTier(reputation: number): ReputationTier {

@@ -31,6 +31,7 @@ import { createCharactersStorage } from "../storage/characters.storage.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { buildPartyNpcId } from "../generation/game-party-utils.js";
 import { marinaraJoinPatch } from "../game/marinara-card-classic.service.js";
+import { loyaltyBondPatch } from "../game/game-loyalty.service.js";
 import { processReputationActions } from "../game/reputation.service.js";
 import { gameWeatherNow } from "../game/world-weather.service.js";
 import { validateTransition } from "../game/state-machine.service.js";
@@ -280,10 +281,11 @@ export async function applyRoomGameTurn(
       ? validateTransition(previousState, tags.stateChange as GameActiveState)
       : previousState;
   const npcs = Array.isArray(metadata.gameNpcs) ? (metadata.gameNpcs as GameNpc[]) : [];
-  const reputation = processReputationActions(
-    npcs,
-    tags.reputationActions.map((action) => ({ npcId: action.id ?? action.npcName, action: action.action })),
-  );
+  const bonds = tags.reputationActions.map((action) => ({
+    npcId: action.id ?? action.npcName,
+    action: action.action,
+  }));
+  const reputation = processReputationActions(npcs, bonds);
   const widgetState = metadata.gameWidgetState ?? record(metadata.gameBlueprint).hudWidgets;
   let widgets = Array.isArray(widgetState) ? (widgetState as HudWidget[]) : [];
   for (const update of tags.widgetUpdates) widgets = applyGameWidgetUpdate(widgets, update);
@@ -340,6 +342,7 @@ export async function applyRoomGameTurn(
     ...rosterPatch,
     gameActiveState: nextState,
     ...(pending && { multiplayerGamePending: null }),
+    ...loyaltyBondPatch(metadata, bonds),
     gameNpcs: reputation.npcs,
     gameWidgetState: widgets,
     gamePartyCharacterIds: partyIds,

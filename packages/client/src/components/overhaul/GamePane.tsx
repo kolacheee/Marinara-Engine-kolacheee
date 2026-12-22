@@ -323,7 +323,12 @@ function PartyTab({
                       key: stack.id,
                       name: stack.nickname || stack.name,
                       quantity: stack.quantity,
-                      note: stack.equipped ? "Equipped" : "",
+                      note: [
+                        stack.quality ? localizeUi(`game.quality.${stack.quality}`) : "",
+                        stack.equipped ? "Equipped" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(", "),
                     }))
                   : (card?.inventory ?? []).map((item, index) => ({
                       key: `${item.name}-${index}`,

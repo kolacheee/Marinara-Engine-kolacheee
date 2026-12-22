@@ -11,6 +11,12 @@ import {
   gameLifeSkillPractise,
   gameLifeSkillsOf,
   gameLifeSkillWorker,
+  GAME_LOYALTY_PACE,
+  gameLoyaltyBand,
+  gameLoyaltyBook,
+  gameLoyaltyOf,
+  gameLoyaltyWorked,
+  worldHasMagic,
   gameRecipeWork,
   GAME_GATHER_SKILL,
   gameRouteOverworldWalkBodySchema,
@@ -132,6 +138,7 @@ import {
   type GameInventoryStack,
   type GameLifeSkill,
   type GameWorld,
+  type GameSetupConfig,
   type WorldActsPending,
   type WorldHomeStores,
   type WorldPoint,
@@ -146,8 +153,11 @@ import { z } from "zod";
 import type { DB } from "../../db/connection.js";
 import { resolveOwnerSpatialProjection } from "../spatial-context/projection.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
+import { loyaltyDayPatch } from "./game-loyalty.service.js";
+import { gameRosterMemberName, parseGameJsonList } from "./game-roster.service.js";
+import { getStoredPartyCharacterIds } from "./game-party-roster.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { parseMeta, updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
+import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
 import {
   gameHomeGatherCoins,
   gameHomeMoney,
@@ -272,22 +282,34 @@ function overworldLabour(
   current: Record<string, unknown>,
   names: readonly string[],
   work: { skill: GameLifeSkill; difficulty: number },
+  crew: { player: string | null; magic: boolean },
   asked?: string,
 ) {
   const book = gameLifeSkillBook(current);
   const who = gameLifeSkillWorker(book, names, work.skill, asked);
   const level = gameLifeSkillLevel(gameLifeSkillsOf(book, who)[work.skill]);
+  const perks = gameLifeSkillPerks(level);
+  // a companion works at the pace their loyalty gives them, and the day's work sits well or badly with them
+  const loyalty = gameLoyaltyBook(current);
+  const companion = who.toLowerCase() !== crew.player?.trim().toLowerCase();
+  const pace = companion ? GAME_LOYALTY_PACE[gameLoyaltyBand(gameLoyaltyOf(loyalty, who).value)] : 1;
+  const day = ((current.gameTime as GameTime | undefined) ?? createInitialTime()).day;
   return {
     who,
     level,
-    perks: gameLifeSkillPerks(level),
+    perks: { ...perks, time: perks.time / pace },
     learn: (minutes: number) => {
       const learnt = gameLifeSkillPractise(book, who, { ...work, minutes });
       const up = learnt.level > learnt.before ? { name: who, skill: work.skill, level: learnt.level } : null;
       return {
         up,
         lines: up ? [`${who} got better at ${work.skill} (level ${up.level})`] : [],
-        metadata: { gameLifeSkills: learnt.book },
+        metadata: {
+          gameLifeSkills: learnt.book,
+          ...(companion
+            ? { gameLoyalty: gameLoyaltyWorked(loyalty, who, { task: work.skill, day, magic: crew.magic }) }
+            : {}),
+        },
       };
     },
   };
@@ -521,6 +543,7 @@ export function createOverworld(db: DB) {
     let roughNight = false;
     let levelUp: OverworldLevelUp = null;
     const workers = recipe ? await overworldWorkers(chatId, meta) : [];
+    const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
       let next = stacks;
       let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
@@ -542,6 +565,7 @@ export function createOverworld(db: DB) {
           current,
           workers,
           gameRecipeWork(recipe),
+          crew,
           body.kind === "craft" ? body.by : undefined,
         );
         // a practised hand is quicker, and now and then gets one more out of the same goods
@@ -1929,6 +1953,29 @@ export function createOverworld(db: DB) {
       .filter(Boolean)
       .join(" ");
   };
+  /** The days since the last look, for the companions (game-loyalty.ts): hunger wears on them, the unhappy warn and
+   *  then leave, and the devoted open up. */
+  const overworldCompanionDays = async (chat: NonNullable<StoredChatRecord>, world: GameWorld) => {
+    const player = await gameHomePlayerName(db, chat.id);
+    const memberIds = new Map<string, string>();
+    const listed = parseGameJsonList(chat.characterIds);
+    const before = parseMeta(chat.metadata);
+    for (const id of getStoredPartyCharacterIds(before, (before.gameSetupConfig ?? {}) as GameSetupConfig, listed)) {
+      const name = await gameRosterMemberName(db, before, id);
+      if (name) memberIds.set(name.toLowerCase(), id);
+    }
+    const supplies = await overworldSupplyList(chat.id, before, world);
+    await createChatsStorage(db).patchMetadataWithCharacterIds(
+      chat.id,
+      (current) => {
+        const day = ((current.gameTime as GameTime) ?? createInitialTime()).day;
+        const hungry = overworldFoodShort(supplies, worldSupplyState(current.gameSupplies)) > 0;
+        const patch = loyaltyDayPatch(current, { day, player, hungry, memberIds, characterIds: listed });
+        return patch ?? { metadata: {}, characterIds: listed };
+      },
+      { touchUpdatedAt: false },
+    );
+  };
   const readOverworld = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -1939,6 +1986,13 @@ export function createOverworld(db: DB) {
       meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
     }
     if (!meta.gamePurseStarted && (await overworldStartingPurse(chat.id, meta, world))) {
+      meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
+    }
+    if (
+      meta.gameActiveState !== "combat" &&
+      ((meta.gameTime as GameTime) ?? createInitialTime()).day !== meta.gameLoyaltyDay
+    ) {
+      await overworldCompanionDays(chat, world);
       meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
     }
     const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(chatId, meta, world);
@@ -2358,6 +2412,7 @@ export function createOverworld(db: DB) {
     let took: (ReturnType<typeof worldGatherRoll> & { by: string }) | null = null;
     let levelUp: OverworldLevelUp = null;
     const workers = await overworldWorkers(chatId, meta);
+    const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
     let clock: GameTime | null = null;
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
       const time = (current.gameTime as GameTime) ?? createInitialTime();
@@ -2372,6 +2427,7 @@ export function createOverworld(db: DB) {
         current,
         workers,
         { skill: GAME_GATHER_SKILL[node.kind], difficulty: worldGatherDifficulty(world, node) },
+        crew,
         body.by,
       );
       let roll = worldGatherRoll(world, node, counter, labour.perks);

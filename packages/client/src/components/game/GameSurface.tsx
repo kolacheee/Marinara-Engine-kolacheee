@@ -56,6 +56,9 @@ import {
   GAME_PARTY_SIZE,
   gameCampRoom,
   gameReservesFromMetadata,
+  gameLoyaltyBook,
+  gameLoyaltyOf,
+  worldHasMagic,
   gameLifeSkillBook,
   gameLifeSkillsOf,
 } from "@marinara-engine/shared";
@@ -16026,6 +16029,14 @@ function GameSurfaceComponent({
                 ),
               )}
               lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)}
+              loyalty={
+                partyMembers.some((member) => member.id === characterSheetCharId && member.canRemove)
+                  ? {
+                      value: gameLoyaltyOf(gameLoyaltyBook(chatMeta), partyCards[characterSheetCharId].title).value,
+                      magic: worldHasMagic(gameWorldKitFromMetadata(chatMeta)),
+                    }
+                  : undefined
+              }
               onClose={closeCharacterSheet}
               onRegenerate={async () => {
                 const result = await regenerateCharacterSheet.mutateAsync({
