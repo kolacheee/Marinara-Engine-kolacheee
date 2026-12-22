@@ -11,6 +11,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { kitModels } from './kits.js';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, MODERN_KITS } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
@@ -1941,6 +1942,7 @@ Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, season: opts.seas
 S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 load(opts.arriveAt || null);
+if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fetched behind the standing town for when a door is opened
 const api = {
   S, __in, __walk, get world() { return world; }, get inside() { return IN; },
   setHour(h) { if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day && !world.switching) { world.switching = true; S.day = d; load(world.lead.cell); } },

@@ -8,6 +8,9 @@ import * as THREE from 'three';
 import { build, M, plain, flame } from './models.js';
 import { PROP, ROOM } from './interior.js';
 import { makeKit } from './kits.js';
+import { furniture, oakOf, toner } from './furnish.js';
+import { makeDressing } from './dressing.js';
+import { mergeLevel } from './merge-static.js';
 
 const SH = 2.4;          // storey height (floor to floor)
 const WT = .16;          // wall thickness
@@ -19,7 +22,7 @@ const SZ = { ashlar: 64, beam: 32, board: 32, brick_a: 64, cloth_linen: 32, clot
   floor_tiles: 128, floor_wood: 128, floor_worn: 128, grass: 128, pave: 128, path: 128, plaster_white: 128, plaster_cream: 128, sack: 32, stone_big: 32, stone_block: 32,
   stone_smooth: 16, clay: 16, iron: 16, wainscot: 64, wallcap: 64, wood: 32, wood_v: 32, stair_tread: 32, setts: 128, stained: 12 };
 let TO = null;   // a setting kit's own textures by name while its interior is built (stairs, street, trade timber)
-const T = (name, o) => { if (TO && TO[name]) return TO[name](o); const m = M(name, o); m.map.__name = name; return m; };
+const T = (name, o) => { if (TO && TO[name]) return TO[name](o); if (!TO && o && o.color && o.color !== 0xffffff) { const hex = oakOf(name, o.color); if (hex !== null) return tone(name, hex, o.rough); } const m = M(name, o); m.map.__name = name; return m; };
 // small pixel textures drawn here (one 32-texel tile per cell, like the town's): encaustic floor tiles, grain spread on a floor
 const CT = {}; function ctex(key, draw) { if (CT[key]) return CT[key]; const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; draw(x, rnd);
   const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.__name = key; SZ[key] = 32;
@@ -36,18 +39,20 @@ const grainTex = () => ctex('grain', (x, rnd) => { px(x, '#c69c58', 0, 0, 32, 32
 function box(w, h, d, mat, x = 0, y = 0, z = 0, parent) {
   const g = new THREE.BoxGeometry(w, h, d), tn = mat.map && mat.map.__name, s = tn && SZ[tn];
   if (s) { const uv = g.attributes.uv, spans = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
-    for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * spans[f][0] * 32 / s, uv.getY(k) * spans[f][1] * 32 / s); } }
+    const grained = tn === 'wood' || tn === 'beam';   // timber: the grain runs along each face's long side
+    for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i, u = uv.getX(k) * spans[f][0] * 32 / s, v = uv.getY(k) * spans[f][1] * 32 / s; if (grained && spans[f][1] > spans[f][0] * 1.3) uv.setXY(k, v, u); else uv.setXY(k, u, v); } }
   const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; if (parent) parent.add(m); return m;
 }
 const cyl = (rt, rb, h, mat, x, y, z, parent, n = 10) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, n), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+const tone = toner((n, o) => T(n, o));
 const mat = {
-  plaster: () => T('plaster_white', { rough: .95, color: 0xece2d2 }), plasterLow: () => T('plaster_white', { rough: .95, color: 0xd8ccb8 }), beam: () => T('beam', { rough: .85, color: 0x8a7060 }),
-  wood: () => T('wood', { rough: .7, color: 0xc8a888 }), dark: () => T('wood', { rough: .8, color: 0x9a7258 }), floor: () => T('board', { rough: .9, color: 0xd8c4a8 }),
-  boards: () => T('board', { rough: .9, color: 0xc0a080 }), worn: () => T('pave', { rough: .95, color: 0xd8d0c4 }), hallF: () => T('floor_hall', { rough: .9, color: 0xe0d8cc }),
-  earth: () => T('dirt', { rough: 1, color: 0xd0bca8 }), yardE: () => T('dirt', { rough: 1, color: 0xc8b8a0 }), stone: () => T('stone_block', { rough: .95, color: 0xc8c0b4 }),
-  stoneBig: () => T('stone_big', { rough: .95, color: 0xb8b0a4 }), wains: () => T('wainscot', { rough: .8, color: 0xd8c0a8 }), fence: () => T('wood_v', { rough: .9, color: 0xa89078 }),
-  cobble: () => T('cobble', { rough: 1, color: 0xb8b0a4 }), linen: () => T('cloth_linen', { rough: 1 }), red: () => T('cloth_red', { rough: 1 }), teal: () => T('cloth_teal', { rough: 1 }),
-  iron: () => plain(0x3a3840, { metal: .6, rough: .45 }), straw: () => plain(0xc8a860, { rough: 1 }), soot: () => plain(0x1a1410, { rough: 1 }), cap: () => plain(0x2c241e, { rough: 1 }),
+  plaster: () => T('plaster_white', { rough: .95, color: 0xece2d2 }), plasterLow: () => T('plaster_white', { rough: .95, color: 0xd8ccb8 }), beam: () => tone('beam', 0x6f5038, .85),
+  wood: () => tone('wood', 0xb08252, .75), dark: () => tone('wood', 0x7c5638, .8), floor: () => tone('board', 0x9c7449, .85),
+  boards: () => tone('board', 0x8d6b48, .9), worn: () => T('pave', { rough: .95, color: 0xd8d0c4 }), hallF: () => T('floor_hall', { rough: .9, color: 0xe0d8cc }),
+  earth: () => T('dirt', { rough: 1, color: 0xd0bca8 }), yardE: () => T('dirt', { rough: 1, color: 0xc8b8a0 }), stone: () => tone('stone_block', 0x9d968a, .95),
+  stoneBig: () => tone('stone_big', 0x918a7f, .95), wains: () => tone('wood', 0x8a623f, .8), fence: () => tone('wood_v', 0x8f7253, .9),
+  cobble: () => T('cobble', { rough: 1, color: 0xb8b0a4 }), linen: () => T('cloth_linen', { rough: 1 }), red: () => tone('cloth_linen', 0xa4483c, 1), teal: () => tone('cloth_linen', 0x47687c, 1),
+  iron: () => plain(0x3a3840, { metal: .6, rough: .45 }), straw: () => plain(0xc8a860, { rough: 1 }), soot: () => plain(0x1a1410, { rough: 1 }), cap: () => plain(0x54423a, { rough: 1 }),
   glass: () => plain(0xbcd8ec, { rough: .2, emissive: 0xa8c8e0, ei: .5 }), sack: () => T('sack', { rough: 1, color: 0xc8b49a }), clay: () => T('clay', { rough: .7 }),
   pewter: () => plain(0xa9a8b4, { metal: .5, rough: .4 }), candle: () => plain(0xeadfc6, { rough: .8 }), lime: () => T('ashlar', { rough: .9, color: 0xf2ead8 }),
 };
@@ -529,6 +534,11 @@ const BUILD = {
   brazier: (w, d) => { const g = fitTo(build('brazier'), w * .8, d * .8); g.userData.fire = [0, .8, 0]; return g; },
 };
 
+// the household pieces are made in furnish.js
+const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO });
+Object.assign(BUILD, FURN.build);
+const splash = () => ctex('splash', (x) => { px(x, '#eef0ec', 0, 0, 32, 32); for (let k = 7; k < 32; k += 8) { px(x, '#c4c8c4', 0, k, 32, 1); px(x, '#c4c8c4', k, 0, 1, 32); } });   // white wall tiles
+
 // winder and spiral treads: the slice of the stair's square (or circle) between two angles, as an extruded wedge
 function wedge(a0, a1, round, h) {
   const s = new THREE.Shape(), R = .5, pts = [[0, 0]];
@@ -550,13 +560,14 @@ export function buildInterior(pl, opt = {}) {
   for (const [k, fn] of Object.entries(K.mat)) { keepM[k] = mat[k]; mat[k] = fn; }
   for (const [k, fn] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = fn; }
   TO = K.tex || null;
-  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null }); }
+  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }); }
   finally { TO = null; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
 }
 function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
   const levels = new Map(), mats = { stained: TO && TO.stained ? TO.stained() : (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };
+  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash }, opt.dress || null), hs = (pl.H && pl.H.id || 0) * 31 + Wi * 7 + Di;
   const coreKind = (S) => (S && S.kind) || (pl.core && pl.core.kind) || 'ladder';
   const oneKind = (k) => k === 'winder' || k === 'spiral' || k === 'newel' ? (stairStyle || k) : k === 'ladder' && ladderStyle ? ladderStyle : k;   // a kit's houses may climb to the loft by a stair, not a ladder
   const FLOORS = { pave: () => T('pave', { rough: .95, color: 0xe8e0d4 }), tiles: () => encaustic(), boards: () => mat.boards(), floor: () => mat.floor(), earth: () => mat.earth(), yard: () => mat.yardE(),
@@ -573,7 +584,7 @@ function buildInterior0(pl, opt = {}) {
     const g = new THREE.Group(); g.visible = false; scene.add(g);
     const rows = kind === 'yard' ? F.rows : Di, zOf = (y) => Di - (y + off);      // front edge (larger z) of plan row y
     const roomAt = (x, y) => (x < 0 || y < 0 || x >= Wi || y >= rows) ? null : F.rooms.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1) || null;
-    const L = { F, kind, g, off, rows, roomAt, segs: [], cut: [], block: new Set(), trig: new Map(), lights: [], flick: [] };
+    const L = { F, kind, g, off, rows, roomAt, segs: [], cut: [], block: new Set(), trig: new Map(), lights: [], flick: [], faces: [], pools: [] }, topAt = new Map();
     const wellSet = new Set((F.stair?.well || []).map(([x, y]) => x + ',' + y));
     // floors: per room, row runs that skip stairwell holes
     for (const q of F.rooms) { const m = floorMat(F, q);
@@ -640,7 +651,8 @@ function buildInterior0(pl, opt = {}) {
           if (horiz) tm.position.set(x0, 0, mz - t / 2); else { tm.rotation.y = -Math.PI / 2; tm.position.set(mx + t / 2, 0, z0); } full.add(tm); }
         mk(0, .14, mats.beam, full, .03); mk(0, LOW, wm, low); mk(LOW, LOW + .02, mats.cap, low, .01); L.segs.push([x0, z0, x1, z1]); L.cut.push({ z: Math.min(z0, z1), full, low }); return; }
       if (d) { mk(DOORH, wallH - .02, wm); mk(DOORH - .1, DOORH + .02, mats.beam);   // door: a lintel over the opening (and in a setting kit, its frame)
-        if (TO && TO.jamb) { const jm = TO.jamb(); for (const u of [.06, len - .06]) box(horiz ? .08 : t + .05, DOORH, horiz ? t + .05 : .08, jm, horiz ? x0 + u : mx, DOORH / 2, horiz ? mz : z0 + u, full); } }
+        if (TO && TO.jamb) { const jm = TO.jamb(); for (const u of [.06, len - .06]) box(horiz ? .08 : t + .05, DOORH, horiz ? t + .05 : .08, jm, horiz ? x0 + u : mx, DOORH / 2, horiz ? mz : z0 + u, full); }
+        else if (kind !== 'cellar') for (const u of [.05, len - .05]) box(horiz ? .1 : t + .07, DOORH - .06, horiz ? t + .07 : .1, mats.beam, horiz ? x0 + u : mx, (DOORH - .06) / 2, horiz ? mz : z0 + u, full); }
       else if (wn && wn.kind === 'shopfront') { mk(0, .8, wm); mk(1.9, wallH - .02, wm); mk(.8, .86, mats.wood); mk(1.86, 1.94, mats.beam); }
       else if (wn && (wn.kind === 'lancet' || wn.kind === 'louvre')) { const lv = wn.kind === 'louvre', a = lv ? 1.0 : 1.15, b = lv ? 1.9 : wallH - .75;   // a tall church lancet of coloured glass, or a belfry opening with oak louvres
         mk(0, a, wm); mk(b, wallH - .02, wm); const gl = mk(a, b, lv ? mats.beam : mats.stained); gl.scale.set(horiz ? .42 : .3, 1, horiz ? .3 : .42);
@@ -654,11 +666,15 @@ function buildInterior0(pl, opt = {}) {
       else if (wn) { mk(0, .9, wm); mk(1.8, wallH - .02, wm); const gl = mk(.9, 1.8, mats.glass); gl.scale.set(horiz ? .64 : .3, 1, horiz ? .3 : .64); mk(.84, .92, mats.wood, full, .05); mk(1.78, 1.86, mats.beam, full, .03);
         for (const s of [-1, 1]) { const j = mk(.9, 1.8, mats.beam); j.scale.set(horiz ? .1 / (len + t) : 1, 1, horiz ? 1 : .1 / (len + t)); j.position[horiz ? 'x' : 'z'] += s * .36; }
         const inward = horiz ? (z0 >= Di - off - .01 && kind !== 'yard' ? -1 : 1) * (e.endsWith(',0') && !e.startsWith('v') ? -1 : 1) : 0;
-        { const [sx, sz] = inSide(e); L.lights.push({ win: true, x: horiz ? mx : mx + sx * .5, z: horiz ? mz + sz * .5 : mz, side: wn.side, horiz }); } }
+        { const [sx, sz] = inSide(e); L.lights.push({ win: true, x: horiz ? mx : mx + sx * .95, z: horiz ? mz + sz * .95 : mz, side: wn.side, horiz }); L.pools.push([mx + sx * t / 2, mz + sz * t / 2, sx, sz]); } }
       else mk(0, wallH - .02, wm);
       if (kind !== 'cellar' && pl.kind !== 'church') { if (!(wn && !d)) mk(0, .14, mats.beam, full, .03); mk(wallH - .16, wallH - .02, mats.beam, full, .03); }
       else if (pl.kind === 'church') mk(0, .18, mats.stone, full, .04);   /* a stone plinth, no timber plates */   // skirting and the plate under the joists
       mk(wallH - .02, wallH, mats.cap, full, .01);
+      // its faces onto the rooms either side: dressed below, once the furniture is in
+      if (kind !== 'yard') { const [, ex, ey] = e.split(',').map(Number), fk = d ? 'door' : wn ? (wn.kind ? 'other' : 'window') : 'wall';
+        for (const [side, cx, cy, px0, pz0, ry] of horiz ? [['n', ex, ey - 1, mx, mz + t / 2, 0]] : [['w', ex, ey, mx + t / 2, mz, Math.PI / 2], ['e', ex - 1, ey, mx - t / 2, mz, -Math.PI / 2]]) { const q = roomAt(cx, cy); if (!q || q.open) continue;
+          const fg = new THREE.Group(); fg.position.set(px0, 0, pz0); fg.rotation.y = ry; full.add(fg); L.faces.push({ g: fg, x: cx, y: cy, side, q, room: F.rooms.indexOf(q), len, wallH, kind: fk, stone: !opt.dress && wm === mats.lime, cellar: kind === 'cellar', k: ex * 3 + ey * 5 }); } }
       // the cut-down wall: knee height, dark top, the opening left open
       if (!d) { mk(0, LOW, wm, low); mk(LOW, LOW + .02, mats.cap, low, .01); if (kind !== 'cellar') mk(0, .14, mats.beam, low, .03); }
       if (!d) L.segs.push([x0, z0, x1, z1]); L.cut.push({ z: Math.min(z0, z1), full, low });
@@ -693,7 +709,8 @@ function buildInterior0(pl, opt = {}) {
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(m);
       if (p.type === 'pier') { const low = box(.62, .45, .62, mats.lime, wx, .22, wz, g); low.visible = false; L.cut.push({ z: wz - .1, full: m, low }); }   // an arcade pier in front of the party drops to its base, like a wall
       m.updateMatrixWorld(true);
-      if (m.userData.fire) L.lights.push({ x: wx, z: wz, fire: true });
+      { const tp = p.type === 'trap' || p.walk ? 0 : new THREE.Box3().setFromObject(m).max.y; for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) topAt.set((p.x + i) + ',' + (p.y + j), p.type === 'trap' ? -1 : m.userData.fire ? 9 : tp); }
+      if (m.userData.fire) { const f = m.userData.fire, v = Array.isArray(f) && f[2] > .3 ? new THREE.Vector3(f[0], 0, f[2] + .2).applyMatrix4(m.matrixWorld) : { x: wx, z: wz }; L.lights.push({ x: v.x, z: v.z, fire: true }); }   /* a fire at a stove's mouth lights the floor in front of it */
       m.traverse((o) => { if (o.userData.candle && !day) { const v = new THREE.Vector3(...o.userData.candle).applyMatrix4(o.matrixWorld); L.lights.push({ x: v.x, z: v.z, y: v.y, candle: true }); } });
       if (p.type !== 'trap' && !p.walk) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) L.block.add((p.x + i) + ',' + (p.y + off + j));
       if (p.type === 'trap') L.trap = [p.x, p.y]; }
@@ -703,6 +720,15 @@ function buildInterior0(pl, opt = {}) {
     if ((S.well || []).length && F.f > 0) { const below = pl.floors.find((q) => q.f === F.f - 1); if (below) g.add(stairMesh(below.stair, oneKind(coreKind(below.stair)), -SH, below, true));
       for (const [x, y] of S.well) railAround(g, x, y, wellSet, F, L); }
     L.wellSet = wellSet;
+    // dress the walls and the floor round the furniture (dressing.js)
+    if (kind !== 'yard') { for (const c of [...(S.block || []), ...(S.well || [])]) topAt.set(c[0] + ',' + c[1], 9);
+      for (const f of L.faces) f.top = Math.max(0, topAt.get(f.x + ',' + f.y) || 0);
+      doorLeaves(L.faces, F);
+      for (const f of L.faces) if (f.kind === 'window') { if (f.top > 1.5) f.kind = 'other'; else dress.windowIn(f, day); }
+      dress.walls(L.faces, pl, hs + F.f * 101, !day);
+      dress.floors(F.rooms, pl, (y) => Di - off - y, (x, y) => { const v = topAt.get(x + ',' + y); return v === undefined ? 0 : v < 0 || v >= 9 ? 2 : 1; }, hs + F.f * 57, g);
+      g.updateMatrixWorld(true); for (const f of L.faces) if (f.g.userData.candle) { const v = new THREE.Vector3(...f.g.userData.candle).applyMatrix4(f.g.matrixWorld); L.lights.push({ x: v.x, z: v.z, y: v.y, candle: true, far: true }); }
+      if (day && kind !== 'cellar') for (const p of L.pools) dress.lightPool(g, ...p); }
     // the street outside the front door, to walk back out onto (the cellar's own street steps too)
     const sd = kind === 'cellar' && F.doors.find((d) => d.street);
     if (sd && F.csteps) { // steps up out of the cellar to the street door, along the inside of the front wall: a landing behind the door, stone steps down to the floor
@@ -715,33 +741,32 @@ function buildInterior0(pl, opt = {}) {
     if (kind === 'ground') { const st = box(Wi + 6, .1, 3, mat.cobble(), Wi / 2, -.07, Di + 1.5, g); st.castShadow = false;
       if (kind === 'ground') for (let x = 0; x < Wi; x++) if (!F.doors.some((d) => d.street && d.e === `h,${x},0`)) { /* plinth under the front wall */ box(1, .12, .3, mats.stone, x + .5, .03, Di + .2, g); } }
     // lights: a soft fill, a pool of daylight under each window (a shaft of it in the air), the fire's warm glow, candles at night
-    const amb = new THREE.HemisphereLight(day ? 0xfff0dc : 0x6a78a0, 0x4a3a2c, (kind === 'cellar' ? .6 : day ? 1.05 : .42) * (pl.tier === 'civic' && kind !== 'cellar' ? 1.3 : 1)); g.add(amb);   /* big civic rooms: more fill, their windows can't light the whole floor */
+    const pale = opt.dress && (opt.dress.name === 'modern' || opt.dress.name === 'space');   // white rooms need less light, or a small one burns out
+    const amb = new THREE.HemisphereLight(day ? 0xfff0dc : 0x6a78a0, 0x4a3a2c, (kind === 'cellar' ? .6 : day ? 1.05 : .42) * (pl.tier === 'civic' && kind !== 'cellar' ? 1.3 : 1) * (pale && day ? .86 : 1)); g.add(amb);   /* big civic rooms: more fill, their windows can't light the whole floor */
     const key = new THREE.DirectionalLight(day ? 0xffe8c8 : 0x8090c0, kind === 'cellar' ? .25 : kind === 'yard' ? (day ? 2.2 : .45) : day ? 1.3 : .36);
     key.position.set(Wi / 2 - 6, 12, Di - off - rows / 2 + 9); key.target.position.set(Wi / 2, 0, Di - off - rows / 2); key.castShadow = !!opt.shadows; Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 }); key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0008; key.shadow.normalBias = .02; g.add(key, key.target); L.key = key;
     let nl = 0; for (const s of L.lights) { if (nl > 8) break;
-      if (s.win && day) { const l = new THREE.PointLight(0xfff0dc, 4.5, 5, 1.5); l.position.set(s.x, 1.5, s.z); g.add(l); nl++; }
+      if (s.win && day) { const l = new THREE.PointLight(0xfff0dc, pale ? .45 : 1.9, 5, 1.3); l.position.set(s.x, 1.9, s.z); g.add(l); nl++; }
       if (s.win && !day && kind !== 'yard') { /* moonlight: the glass glows faintly, nothing more */ }
       if (s.fire) { const l = new THREE.PointLight(0xff9040, day ? 5 : 12, day ? 6 : 9, 1.4); l.position.set(s.x, .9, s.z); l.userData.base = l.intensity; l.userData.seed = Math.random() * 10; l.castShadow = !!opt.shadows && !day; if (l.castShadow) { l.shadow.mapSize.set(512, 512); l.shadow.bias = -.002; } g.add(l); L.flick.push(l); nl++; }
-      if (s.candle) { const l = new THREE.PointLight(0xffb060, 3.2, 4.5, 1.5); l.position.set(s.x, (s.y || 1.4) + .1, s.z); l.userData.base = l.intensity; l.userData.seed = Math.random() * 10; g.add(l); L.flick.push(l); nl++; } }
+      if (s.candle) { const l = new THREE.PointLight(0xffb060, s.far ? 1.5 : 3.2, 4.5, 1.5); l.position.set(s.x, (s.y || 1.4) + .1, s.z); l.userData.base = l.intensity; l.userData.seed = Math.random() * 10; g.add(l); L.flick.push(l); nl++; } }
     if (kind === 'cellar') { const t = (S.block || [])[0] || [Wi / 2, 1]; const l = new THREE.PointLight(0xffd8a0, 4, 6, 1.3); l.position.set(t[0] + .5, 2.0, Di - t[1] - .5); g.add(l);
       const ext = L.F.rooms[0]; const lan = new THREE.PointLight(0xffb868, 6, 8, 1.3); lan.position.set(Wi / 2, 1.9, Di - (ext.y1 + 1) / 2); lan.userData.base = 6; lan.userData.seed = 3; g.add(lan); L.flick.push(lan);
       const hook = new THREE.Group(); box(.04, .35, .04, mat.iron(), 0, .17, 0, hook); box(.16, .2, .16, plain(0xffd890, { emissive: 0xffb050, ei: 2 }), 0, -.1, 0, hook); hook.position.set(Wi / 2, 2.0, Di - (ext.y1 + 1) / 2); g.add(hook);
       if (F.doors.some((d) => d.street)) { const d = F.doors.find((q) => q.street); const l2 = new THREE.PointLight(day ? 0xfff0dc : 0x8090c0, day ? 4 : 1, 5, 1.5); l2.position.set(d.x + .5, 1.8, Di - .6); g.add(l2); } }
     if (kind === 'yard') scene.userData.yardSky = true;
-    for (const q of F.rooms) if (q.open || q.openSides) { const w = q.x1 - q.x0 + 1, h = q.y1 - q.y0 + 1, l = new THREE.PointLight(day ? 0xfff4e0 : 0x8090c0, (day ? 6 : 1.2) * Math.sqrt(w * h) / 3, Math.max(w, h) * 1.4 + 3, 1.2);
+    for (const q of F.rooms) if (q.open || q.openSides) { const w = q.x1 - q.x0 + 1, h = q.y1 - q.y0 + 1, l = new THREE.PointLight(day ? 0xfff4e0 : 0x8090c0, Math.min(day ? 11 : 2.4, (day ? 6 : 1.2) * Math.sqrt(w * h) / 3), Math.max(w, h) * 1.4 + 3, 1.2);
       l.position.set(q.x0 + w / 2, 4.5, Di - (q.y0 + off + h / 2)); g.add(l); }   /* the sky over an open court */
+    L.cut = mergeLevel(g, L.cut); delete L.faces; delete L.pools;
     return L;
   }
-  // a shaft of daylight from a window, slanting down into the room
-  function shaft(g, s) {
-    const c = document.createElement('canvas'); c.width = 8; c.height = 64; const x = c.getContext('2d'); const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,240,210,0.55)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); x.fillStyle = gr; x.fillRect(0, 0, 8, 64);
-    const t = new THREE.CanvasTexture(c); const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .35, side: THREE.DoubleSide });
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(.7, 2.2), m); p.renderOrder = 5;
-    const dirX = s.horiz ? 0 : (s.side === 'l' ? 1 : -1), dirZ = s.horiz ? (s.side === 'f' ? -1 : 1) : 0;
-    p.position.set(s.x - dirX * .5 + dirX * .7, 1.0, s.z - dirZ * .5 + dirZ * .7);
-    if (s.horiz) { p.rotation.x = dirZ * -.55; } else { p.rotation.y = Math.PI / 2; p.rotation.x = dirX * .55; }
-    g.add(p);
-  }
+  // a door stands open against the wall beside its opening, where that stretch of wall is free
+  function doorLeaves(faces, F) { const name = opt.dress ? opt.dress.name : null; if (name && name !== 'modern') return;
+    for (const f of faces) { if (f.kind !== 'door' || f.side !== 'n') continue; const n = [1, -1].map((s) => [s, faces.find((q) => q.side === 'n' && q.y === f.y && q.x === f.x + s && q.room === f.room && q.kind === 'wall' && q.top < .1)]).find(([, q]) => q); if (!n) continue;
+      const [s, q] = n, a = name ? plain(0xf0ede6, { rough: .5 }) : FURN.wd('oak'), b = name ? a : FURN.wd('walnut'), lf = new THREE.Group(); lf.position.set(s * .42, 0, .05); lf.rotation.y = s * -.09; f.g.add(lf); q.kind = 'taken'; const W = .84, H = DOORH - .08;
+      if (name) { box(W, H, .045, a, s * W / 2, H / 2, 0, lf); for (const y of [.45, 1.25]) FURN.panel(W * .74, .66, s * W / 2, y, .02, lf, plain(0xdcd8ce, { rough: .5 }), a, .03); }
+      else { for (let i = 0; i < 4; i++) box(W / 4 - .008, H, .045, a, s * (i + .5) * W / 4, H / 2, 0, lf); for (const y of [.28, H - .28]) { box(W, .1, .025, b, s * W / 2, y, .03, lf); box(W * .8, .035, .012, mat.iron(), s * W * .42, y, .048, lf); } }
+      box(.04, .1, .05, name ? mat.iron() : FURN.brass(), s * (W - .1), .92, .05, lf); } }
   // a rail round a stairwell, left open where the stair arrives
   function railAround(g, x, y, wellSet, F, L) { const wd = mat.dark(), need = (F.stair.need || []).map(([a, b]) => a + ',' + b);
     for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const nx = x + dx, ny = y + dy; if (wellSet.has(nx + ',' + ny) || need.includes(nx + ',' + ny)) continue;
