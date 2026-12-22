@@ -154,7 +154,13 @@ import {
   gameDay,
 } from "./dungeon-spawns.service.js";
 import { loadGameWorld } from "./game-world.service.js";
-import { activeGamePartyCards } from "@marinara-engine/shared";
+import {
+  activeGamePartyCards,
+  companyCalledIn,
+  companySplitFightCards,
+  gameReservesFromMetadata,
+} from "@marinara-engine/shared";
+import { gameRosterPlace } from "./game-roster-place.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 /** A persona card row read as its fields (null when missing). */
@@ -485,6 +491,14 @@ export function createCombatDirectorSessions(
   // Keep the live room roster out of saves. If a guest disconnects partway through
   // an activation, the host can finish it until that player rejoins.
   const roomSeats = new WeakMap<CombatDirectorState, NonNullable<ReturnType<typeof roomFightPlayers>>>();
+  /** The reserves who fought in this Classic fight (called in where they waited), with their cards. */
+  const reservesInFight = (
+    meta: Record<string, unknown>,
+    fight: { fighters: { id: string }[]; left?: { id: string }[] },
+  ) => {
+    const ids = new Set([...fight.fighters, ...(fight.left ?? [])].map((f) => f.id));
+    return gameReservesFromMetadata(meta).filter((r) => ids.has(r.id) && r.card);
+  };
   function seatClassicParty(chatId: string, meta: Record<string, unknown>, party: Combatant[]) {
     const players = roomFightPlayers(meta, party);
     if (!players) return;
@@ -828,10 +842,11 @@ export function createCombatDirectorSessions(
           await chats.patchMetadata(
             chatId,
             (current) => {
+              const joined = reservesInFight(current, marinara);
               const end = marinaraFightEnd({
                 state: marinara,
                 outcome: s.outcome!,
-                cards: activeGamePartyCards(current),
+                cards: [...activeGamePartyCards(current), ...joined.map((r) => r.card!)],
                 seed: s.seed,
                 permadeath: (current.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
               });
@@ -844,7 +859,13 @@ export function createCombatDirectorSessions(
                 [...marinara.fighters, ...(marinara.left ?? [])],
               );
               return {
-                ...(end.cards ? { gameCharacterCards: end.cards } : {}),
+                ...(end.cards
+                  ? companySplitFightCards(
+                      current,
+                      end.cards,
+                      joined.map((r) => r.id),
+                    )
+                  : {}),
                 gameMarinaraKnown: known,
                 // A won dungeon fight clears its area (dungeon spawns).
                 ...dungeonFightEndPatch(current, s.outcome),
@@ -1065,6 +1086,25 @@ export function createCombatDirectorSessions(
           // all the same (Codex play 9: the objective done, the site never counted cleared).
           const held = storyFight ? null : holders;
           if (site && holders) dungeonFight = { key: site.key, area: holders.area.area };
+          // Reserves the player called in join a fight that breaks out where they wait, beside the party (plan
+          // item 8); never in a dungeon, where nobody waits. Their own cards carry their level, XP and wounds.
+          const called = meta.gameDungeonMap
+            ? []
+            : companyCalledIn(meta, (await gameRosterPlace(db, input.chatId, meta)).id).filter(
+                (r) => !input.party.some((member) => member.id === r.id),
+              );
+          for (const r of called)
+            input.party.push({
+              id: r.id,
+              name: r.name,
+              side: "player",
+              hp: 1,
+              maxHp: 1,
+              attack: 1,
+              defense: 1,
+              speed: 1,
+              level: 1,
+            } as (typeof input.party)[number]);
           marinara = marinaraFightStart({
             ...(held ? { placeFoes: held.foes } : {}),
             gameId: input.chatId,
@@ -1073,7 +1113,7 @@ export function createCombatDirectorSessions(
               chat,
               (setup as { personaId?: string | null }).personaId ?? null,
             ),
-            cards: activeGamePartyCards(meta),
+            cards: [...activeGamePartyCards(meta), ...called.map((r) => r.card!)],
             party: input.party as Combatant[],
             enemies: input.enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[],
             difficulty: normalizeGameDifficulty(setup.difficulty),
@@ -1108,10 +1148,20 @@ export function createCombatDirectorSessions(
                     typeof card.name === "string" ? [normalizeCharacterLookupName(card.name)] : [],
                   ),
                 );
-                // A card made now for a player the setup wrote none for (marinaraFightStart).
-                const fresh = startCards.filter(
-                  (card) => typeof card.name === "string" && !names.has(normalizeCharacterLookupName(card.name)),
+                // A card made now for a player the setup wrote none for (marinaraFightStart); a called-in reserve's
+                // card stays theirs.
+                const reserveNames = new Set(
+                  called.flatMap((r) =>
+                    typeof r.card?.name === "string" ? [normalizeCharacterLookupName(r.card.name)] : [],
+                  ),
                 );
+                const fresh = startCards.filter(
+                  (card) =>
+                    typeof card.name === "string" &&
+                    !names.has(normalizeCharacterLookupName(card.name)) &&
+                    !reserveNames.has(normalizeCharacterLookupName(card.name)),
+                );
+                const reserves = gameReservesFromMetadata(current);
                 return {
                   gameCharacterCards: [
                     ...held.map((card) =>
@@ -1121,6 +1171,19 @@ export function createCombatDirectorSessions(
                     ),
                     ...fresh,
                   ],
+                  ...(called.some((r) => !r.card?.marinara)
+                    ? {
+                        gameReserves: reserves.map((r) =>
+                          called.some((c) => c.id === r.id) &&
+                          r.card &&
+                          !r.card.marinara &&
+                          typeof r.card.name === "string" &&
+                          made.has(r.card.name)
+                            ? { ...r, card: { ...r.card, marinara: made.get(r.card.name) } }
+                            : r,
+                        ),
+                      }
+                    : {}),
                 };
               },
               { touchUpdatedAt: false },
@@ -1514,16 +1577,23 @@ export function createCombatDirectorSessions(
           await chats.patchMetadata(
             input.chatId,
             (current) => {
+              const joined = reservesInFight(current, fought);
               const end = marinaraFightEnd({
                 state: fought,
                 outcome: state.outcome!,
-                cards: activeGamePartyCards(current),
+                cards: [...activeGamePartyCards(current), ...joined.map((r) => r.card!)],
                 seed: state.seed,
                 permadeath: (current.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
               });
               fought.growth = end.growth;
               return {
-                ...(end.cards ? { gameCharacterCards: end.cards } : {}),
+                ...(end.cards
+                  ? companySplitFightCards(
+                      current,
+                      end.cards,
+                      joined.map((r) => r.id),
+                    )
+                  : {}),
                 ...dungeonFightEndPatch(current, state.outcome),
               };
             },
