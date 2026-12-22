@@ -220,12 +220,17 @@ export function guessMarinaraArchetype(card: {
   shortDescription?: string;
 }): MarinaraArchetype {
   const sources = [card.class ?? "", (card.abilities ?? []).join(" "), card.shortDescription ?? ""];
-  for (const source of sources) {
-    const found = marinaraArchetypeInText(source);
-    if (found) return found;
-  }
-  return "blade";
+  const read = sources.map(marinaraArchetypeInText);
+  const found = read.find((archetype) => archetype) ?? "blade";
+  // A scout, soldier or smuggler who carries a rifle shoots it: those trades say little of the weapon.
+  const arms = sources.join(" ");
+  if ((found === "scout" || found === "blade") && SHOOTS.test(arms) && !STRIKES.test(arms)) return "marksman";
+  return found;
 }
+const SHOOTS =
+  /\b(?:(?:long|short|cross)?bows?|archery|rifles?|carbines?|shotguns?|muskets?|pistols?|revolvers?|guns?|sniper|sharpshooter|overwatch)\b/iu;
+const STRIKES =
+  /\b(?:\w*swords?|\w*blades?|knife|knives|daggers?|axes?|spears?|clubs?|machetes?|cutlass|sabres?|sabers?|katanas?|maces?|hammers?|halberds?|melee|martial arts)\b/iu;
 
 /** The archetype the earliest tree word in a text points at, or null when it names none (the library
  *  card's Game Mode section shows what an Auto starting tree would read). */

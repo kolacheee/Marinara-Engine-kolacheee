@@ -109,3 +109,14 @@ try {
   await closeDB();
   rmSync(dataDir, { recursive: true, force: true });
 }
+
+// The weapon a card carries settles what a scout or a soldier fights as.
+{
+  const { guessMarinaraArchetype } = await import("../../packages/shared/src/index.js");
+  const guess = (cls: string, ...abilities: string[]) => guessMarinaraArchetype({ class: cls, abilities });
+  assert.equal(guess("Scout", "Overwatch", "Hunting rifle"), "marksman");
+  assert.equal(guess("Mercenary", "Pistol draw"), "marksman");
+  assert.equal(guess("Scout", "Pickpocket"), "scout");
+  assert.equal(guess("Pirate", "Cutlass and pistol"), "scout");
+  assert.equal(guess("Medic", "Service pistol"), "mender");
+}
