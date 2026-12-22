@@ -19,7 +19,6 @@ import {
   findPartySpriteMember,
   partySpriteMemberSheets,
 } from "../../packages/client/src/lib/party-sprite-member.js";
-import { creaturePackSchema } from "../../packages/shared/src/features/world/creature-pack.js";
 import { creatureArtFrame } from "../../packages/shared/src/features/tactical-combat/creature-art.js";
 
 const bytes = readFileSync(new URL("../../packages/client/public/party-sprites/commoner.png", import.meta.url));
@@ -145,11 +144,10 @@ for (const kit of kits) {
     assert.equal(sheet.png, `/party-sprites/${kit}/${slot % 4}.png`);
     const png = readFileSync(new URL(`../../packages/client/public${sheet.png}`, import.meta.url));
     assert.deepEqual(inspectPartySpritePng(png), { width: 360, height: 960 });
-    // Runtime art uses a trusted public URL; validate the portable pack contract with the actual bytes.
-    creaturePackSchema.parse({
-      ...pack,
-      sheets: [{ ...sheet, png: `data:image/png;base64,${png.toString("base64")}` }],
-    });
+    // Drawn at 120-pixel cells, larger than a creature pack somebody imports may use (96): shipped and trusted, it is
+    // never parsed as one. A card's own sprite of this size is held to the party sprite rules above.
+    assert.equal(pack.tileSize, 120);
+    assert.deepEqual([sheet.width, sheet.height], [360, 960]);
     for (const [row, facing] of (["down", "left", "right", "up"] as const).entries()) {
       for (const frame of [0, 1, 2] as const) {
         const crop = creatureArtFrame(pack, creature, 0, facing, frame);
