@@ -110,6 +110,28 @@ try {
       (await view()).company.buildings.some((b) => b.kind === "field" && b.words === "field on the edge of town"),
     );
   }
+  {
+    // A house's own card shows and moves what is in the place's shared store, so nothing left there seems lost.
+    const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
+    const overworld = createOverworld(db);
+    const home = (await view()).company.buildings.find((b) => b.kind === "warehouse")!.words;
+    const seen = async () => (await overworld.readHomeStore(chat.id, { home })) as { kept: Array<{ id: string }> };
+    assert.deepEqual(await overworld.storeAtHome(chat.id, { home, id: "tool", take: false }), { ok: true });
+    await view();
+    const kept = (await seen()).kept;
+    assert.equal(kept.length, 1);
+    assert.deepEqual(await overworld.storeAtHome(chat.id, { home, id: kept[0]!.id, take: true }), { ok: true });
+    assert.equal((await seen()).kept.length, 0);
+    const bag = (await meta()).gameInventory as Array<{ id: string; name: string; quantity: number }>;
+    const hammer = bag.filter((s) => s.name === "Hammer");
+    assert.deepEqual(
+      hammer.map((s) => s.quantity),
+      [2],
+    );
+    await chats.patchMetadata(chat.id, {
+      gameInventory: bag.map((s) => (s.id === hammer[0]!.id ? { ...s, id: "tool" } : s)),
+    });
+  }
   result = await act({ action: "post", memberId: "npc:ada", placeId: town.id });
   assert.equal(result.statusCode, 200, result.body);
   const move = { action: "convoy", placeId: town.id, stackId: "tool", count: 1, from: {}, to: { stash: true } };

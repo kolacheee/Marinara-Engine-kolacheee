@@ -1,8 +1,12 @@
 import {
   activeGamePartyCards,
   applyGameInventoryOps,
+  companyBuildingId,
+  companyBuildingsHere,
   companyCartsHere,
+  companyConvoy,
   companyFromMetadata,
+  companyStash,
   gameCraftQuality,
   gameStuffGrade,
   gameStuffQuality,
@@ -1771,7 +1775,15 @@ export function createOverworld(db: DB) {
       const stores = worldHomeStoresFromMetadata(metadata);
       let next = [...stacks];
       const journal: Array<{ item: string; action: "acquired"; quantity: number }> = [];
-      for (const kept of stores[storeKey] ?? []) {
+      // With the company's last property here gone, what the place's shared store holds comes along too.
+      const company = companyFromMetadata(metadata);
+      const stash = company.stashes[id];
+      const last =
+        !companyCartsHere(company, id).length &&
+        !companyBuildingsHere(company, id).some((b) => companyBuildingId(b) !== storeKey);
+      const carriedOut = last && stash?.items.length ? stash.items : [];
+      if (carriedOut.length) company.stashes[id] = { ...stash!, items: [] };
+      for (const kept of [...(stores[storeKey] ?? []), ...carriedOut]) {
         const back = { ...(kept as unknown as GameInventoryStack), id: newGameInventoryStackId(next) };
         delete back.holder;
         next.push(back);
@@ -1803,7 +1815,11 @@ export function createOverworld(db: DB) {
                 : `${home.owners.join(" and ")} gave up ${home.words} in ${settlement.name}.`,
           },
         ],
-        metadata: { gameHomesPending: [...pending, tag], gameHomeStores: otherStores },
+        metadata: {
+          gameHomesPending: [...pending, tag],
+          gameHomeStores: otherStores,
+          ...(carriedOut.length ? { gameCompany: company } : {}),
+        },
         value: true,
       };
     });
@@ -1830,21 +1846,58 @@ export function createOverworld(db: DB) {
       (stacks, metadata) => {
         const stores = worldHomeStoresFromMetadata(metadata);
         const kept = stores[key] ?? [];
+        // A home the company knows shares one store with the company's other buildings in the settlement.
+        const company = companyFromMetadata(metadata);
+        const shared = companyBuildingsHere(company, home.placeId).some((b) => companyBuildingId(b) === key);
+        const items = shared ? companyStash(company, home.placeId).items : [];
         if (take) {
-          const stack = kept.find((each) => each.id === id);
+          const stack = kept.find((each) => each.id === id) ?? items.find((each) => each.id === id);
           if (!stack) return { stacks, journal: [], value: { ok: false, reason: "missing" } };
           const back = { ...(stack as unknown as GameInventoryStack), id: newGameInventoryStackId(stacks) };
           delete back.holder;
           return {
             stacks: [...stacks, back],
             journal: [{ item: stack.name, action: "acquired" as const, quantity: stack.quantity }],
-            metadata: { gameHomeStores: { ...stores, [key]: kept.filter((each) => each.id !== id) } },
+            metadata: kept.includes(stack as WorldHomeStores[string][number])
+              ? { gameHomeStores: { ...stores, [key]: kept.filter((each) => each.id !== id) } }
+              : {
+                  gameCompany: {
+                    ...company,
+                    stashes: {
+                      ...company.stashes,
+                      [home.placeId]: {
+                        ...companyStash(company, home.placeId),
+                        items: items.filter((each) => each.id !== id),
+                      },
+                    },
+                  },
+                },
             value: { ok: true, reason: "" },
           };
         }
         const stack = stacks.find((each) => each.id === id && !each.holder);
         if (!stack) return { stacks, journal: [], value: { ok: false, reason: "missing" } };
         if (stack.equipped || stack.bound) return { stacks, journal: [], value: { ok: false, reason: "worn" } };
+        if (shared) {
+          const moved = companyConvoy(
+            company,
+            stacks,
+            { placeId: home.placeId, stackId: id, count: stack.quantity, from: {}, to: { stash: true } },
+            [undefined],
+          );
+          if (!moved.ok)
+            return {
+              stacks,
+              journal: [],
+              value: { ok: false, reason: moved.reason === "stash-full" ? "full" : moved.reason },
+            };
+          return {
+            stacks: moved.stacks,
+            journal: [{ item: stack.name, action: "removed" as const, quantity: stack.quantity }],
+            metadata: { gameCompany: moved.company },
+            value: { ok: true, reason: "" },
+          };
+        }
         if (kept.length >= WORLD_HOME_STORE_MAX) return { stacks, journal: [], value: { ok: false, reason: "full" } };
         const left = { ...stack } as GameInventoryStack & Record<string, unknown>;
         return {
@@ -1881,7 +1934,14 @@ export function createOverworld(db: DB) {
     const carried = gameHomeStacks(chat.metadata)
       .filter((each) => !each.holder && !each.equipped && !each.bound)
       .map((each) => ({ id: each.id, name: each.nickname ?? each.name, quantity: each.quantity }));
-    const kept = (worldHomeStoresFromMetadata(meta)[worldHomeStoreKey(home)] ?? []).map((each) => ({
+    const company = companyFromMetadata(meta);
+    const shared = companyBuildingsHere(company, home.placeId).some(
+      (b) => companyBuildingId(b) === worldHomeStoreKey(home),
+    );
+    const kept = [
+      ...(worldHomeStoresFromMetadata(meta)[worldHomeStoreKey(home)] ?? []),
+      ...(shared ? ((company.stashes[home.placeId]?.items ?? []) as unknown as WorldHomeStores[string]) : []),
+    ].map((each) => ({
       id: each.id,
       name: (typeof each.nickname === "string" && each.nickname) || each.name,
       quantity: each.quantity,

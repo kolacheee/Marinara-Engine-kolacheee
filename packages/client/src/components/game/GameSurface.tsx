@@ -2647,12 +2647,10 @@ function GameSurfaceComponent({
     (experienceSurfaceActive && experienceDrawsOwnView) ||
     (gameExperienceId !== null && installedCapabilityPackagesPending);
   // A game made without a world may be given one from the journal, written for its own
-  // setting with its own connection; never one an Experience decides, nor one made as Classic Game Mode.
+  // setting with its own connection; never one an Experience decides. A Classic
+  // game given one becomes an Overworld game.
   const canMakeWorld =
-    chatMeta.gameWorld == null &&
-    gameExperienceId === null &&
-    chatMeta.gameStyle !== "classic" &&
-    chatMeta.gameSessionStatus !== "concluded";
+    chatMeta.gameWorld == null && gameExperienceId === null && chatMeta.gameSessionStatus !== "concluded";
   const makeWorldRequest = useMemo(() => {
     const setup = chatMeta.gameSetupConfig as GameSetupConfig | undefined;
     return {
