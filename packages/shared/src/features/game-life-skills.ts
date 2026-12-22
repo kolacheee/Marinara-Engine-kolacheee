@@ -33,18 +33,12 @@ export const GAME_GATHER_SKILL: Readonly<Record<WorldGatherKind, GameLifeSkill>>
   salvage: "salvaging",
 });
 
-/** The skill a built-in recipe is made with; any other recipe (a ruleset's own) is tinkering until it says. */
-const RECIPE_SKILL: Readonly<Record<string, GameLifeSkill>> = {
-  remedy: "medicine",
-  tonic: "medicine",
-  ingot: "smithing",
-  planks: "woodworking",
-  kit: "tinkering",
-  torch: "tinkering",
-  cook: "cooking",
-};
-export function gameRecipeSkill(recipeId: string): GameLifeSkill {
-  return Object.hasOwn(RECIPE_SKILL, recipeId) ? RECIPE_SKILL[recipeId]! : "tinkering";
+/** The skill a recipe is made with; one that doesn't say (a ruleset's own) is tinkering of middling difficulty. */
+export function gameRecipeWork(recipe: { skill?: GameLifeSkill; difficulty?: number }): {
+  skill: GameLifeSkill;
+  difficulty: number;
+} {
+  return { skill: recipe.skill ?? "tinkering", difficulty: recipe.difficulty ?? 3 };
 }
 
 /** Points that reach a level: 20 for the second, 20 more than the last step for each after it (900 for the tenth).
@@ -89,6 +83,17 @@ export function gameLifeSkillBest(book: GameLifeSkillBook, names: readonly strin
         : best,
     names[0] ?? "",
   );
+}
+
+/** The one asked for, where they are there to do it, else the best at it. */
+export function gameLifeSkillWorker(
+  book: GameLifeSkillBook,
+  names: readonly string[],
+  skill: GameLifeSkill,
+  asked?: string,
+): string {
+  const named = asked ? names.find((name) => keyOf(name) === keyOf(asked)) : undefined;
+  return named ?? gameLifeSkillBest(book, names, skill);
 }
 
 export interface GameLifeSkillPractice {

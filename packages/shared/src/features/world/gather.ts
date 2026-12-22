@@ -7,6 +7,8 @@
 // A node regrows a few days after it was taken.
 // ──────────────────────────────────────────────
 import type { GameWorld } from "./game-world.js";
+import type { GameLifeSkill } from "../game-life-skills.js";
+import { worldRegionBand } from "./spawns.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
 import { worldKitArtFamily } from "./art-family.js";
@@ -222,6 +224,13 @@ export interface WorldGatherTake {
   line: string;
 }
 
+/** How hard a node is to work, as the life skill level it suits: the land's own danger, so the best practice is
+ *  far from home. */
+export function worldGatherDifficulty(game: GameWorld, node: WorldGatherNode): number {
+  const at = { x: Math.round(node.at.x), y: Math.round(node.at.y) };
+  return Math.min(10, Math.max(1, worldRegionBand(game, at).low));
+}
+
 /** What a take gives: seeded by the game seed and the action counter, so a take is the same if asked again.
  *  `perks` are the worker's (gameLifeSkillPerks): quicker, and more often a rare find or a piece extra. */
 export function worldGatherRoll(
@@ -280,6 +289,10 @@ export interface WorldRecipe {
   inputs: Array<{ item: string; count: number }>;
   output: { item: string; count: number };
   minutes: number;
+  /** The life skill it is made with, and the level it suits (1 to 10): easier than the maker's level by three, it
+   *  teaches nothing more. */
+  skill?: GameLifeSkill;
+  difficulty?: number;
 }
 
 /** Outputs per art family, by recipe id. */
@@ -348,6 +361,8 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
   return [
     {
       id: "remedy",
+      skill: "medicine",
+      difficulty: 1,
       station: "camp",
       inputs: [{ item: y.herb[0], count: 3 }],
       output: { item: o.remedy!, count: 1 },
@@ -355,6 +370,8 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "tonic",
+      skill: "medicine",
+      difficulty: 4,
       station: "camp",
       inputs: [
         { item: y.herb[1], count: 1 },
@@ -365,6 +382,8 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "torch",
+      skill: "tinkering",
+      difficulty: 1,
       station: "camp",
       inputs: [{ item: y.timber[0], count: 2 }],
       output: { item: o.torch!, count: 3 },
@@ -372,6 +391,8 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "cook",
+      skill: "cooking",
+      difficulty: 1,
       station: "camp",
       inputs: [{ item: y.fish[0], count: 2 }],
       output: { item: o.cook!, count: 2 },
@@ -379,6 +400,8 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "ingot",
+      skill: "smithing",
+      difficulty: 2,
       station: "town",
       inputs: [{ item: y.ore[0], count: 3 }],
       output: { item: o.ingot!, count: 1 },
@@ -386,6 +409,8 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "planks",
+      skill: "woodworking",
+      difficulty: 1,
       station: "town",
       inputs: [{ item: y.timber[0], count: 3 }],
       output: { item: o.planks!, count: 2 },
@@ -393,6 +418,8 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
     },
     {
       id: "kit",
+      skill: "tinkering",
+      difficulty: 3,
       station: "town",
       inputs: [
         { item: y.salvage[0], count: 2 },

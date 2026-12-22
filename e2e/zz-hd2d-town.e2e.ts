@@ -101,6 +101,8 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
       timeout: 400_000,
     });
     console.log("town up", Date.now() - entering, "ms after entering");
+    await expect(page.getByText("Building the town…")).toBeHidden({ timeout: 120_000 });
+    console.log("town drawn", Date.now() - entering, "ms after entering");
     await page.waitForTimeout(6000);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-arrive.png`) });
     // The player and one companion walk the streets, each in their own sheet, and nobody else.

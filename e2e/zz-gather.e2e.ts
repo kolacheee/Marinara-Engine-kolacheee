@@ -38,6 +38,12 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await request.patch(`/api/chats/${chatId}/metadata`, {
       data: {
         gameId: `gather-${chatId}`,
+        // life skills: Ana has mined, cut and picked for years, the rest have not
+        gameCharacterCards: [{ name: "Ana" }, { name: "Bo" }],
+        gameLifeSkills: {
+          ana: { herbalism: 400, mining: 400, woodcutting: 400, salvaging: 400, fishing: 400 },
+          bo: { medicine: 19 },
+        },
         gameSessionStatus: "active",
         gameIntroPresented: true,
         gameImageAutoGenerationEnabled: false,
@@ -131,6 +137,8 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
         (line) => !/^(set out|used|ran short|rested without|the party is now)|running low/u.test(line),
       ).length,
     ).toBe(1);
+    // whoever is best at it does the work, by name (the land by the start is too easy to teach her anything more)
+    expect((after.gameActsPending as { lines: string[] }).lines.some((line) => /^Ana (?!got)/u.test(line))).toBe(true);
     expect(JSON.stringify(after.gameTime)).not.toBe(JSON.stringify(before.gameTime));
     expect(Object.keys(after.gameNodesTaken as object)).toContain(node.id);
     // Collections: the World tab's journal counts what was taken.
@@ -168,9 +176,19 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await expect(panel).toBeVisible();
     const remedy = panel.locator("li").filter({ hasText: "Herbal remedy" });
     await expect(remedy.getByRole("button", { name: "Make" })).toBeEnabled({ timeout: 20_000 });
+    // the panel says who will make it; Ana is asked instead, and then Bo again, who gets better at it
+    const who = panel.locator('[data-component="WorldOverworld.Worker"]');
+    await expect(remedy).toContainText("Medicine level 1");
+    await who.selectOption("Ana");
+    await expect(remedy).toContainText("Ana: Medicine level 1");
+    await who.selectOption("Bo");
+    await expect(remedy).toContainText("Bo: Medicine level 1");
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-craft.png`) });
     await remedy.getByRole("button", { name: "Make" }).click();
-    await expect(page.getByText(/made at camp 1 × Herbal remedy/u).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/Bo made 1 × Herbal remedy at camp/u).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Bo is better at Medicine now: level 2")).toBeVisible();
+    await expect(remedy).toContainText("Bo: Medicine level 2");
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-level.png`) });
     // a workshop recipe is refused out here
     const ingot = await request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "craft", recipe: "ingot" } });
     expect(ingot.status()).toBe(409);

@@ -8,7 +8,8 @@ import {
   gameLifeSkillPointsAt,
   gameLifeSkillPractise,
   gameLifeSkillsOf,
-  gameRecipeSkill,
+  gameLifeSkillWorker,
+  gameRecipeWork,
   worldGatherRoll,
   type GameLifeSkillBook,
   type GameWorld,
@@ -43,8 +44,15 @@ assert.equal(gameLifeSkillBest(book, ["Hero", "Bo", "Cy"], "fishing"), "Hero", "
 
 assert.deepEqual(gameLifeSkillPerks(1), { time: 1, rare: 0, extra: 0 });
 assert.ok(Math.abs(gameLifeSkillPerks(10).time - 2 / 3) < 1e-9);
-assert.equal(gameRecipeSkill("ingot"), "smithing");
-assert.equal(gameRecipeSkill("toString"), "tinkering");
+assert.deepEqual(gameRecipeWork({ skill: "smithing", difficulty: 2 }), { skill: "smithing", difficulty: 2 });
+assert.deepEqual(gameRecipeWork({}), { skill: "tinkering", difficulty: 3 });
+// the one asked for does the work; somebody who isn't there leaves it to the best
+{
+  const known = { ana: { mining: 200 } };
+  assert.equal(gameLifeSkillWorker(known, ["Bo", "Ana"], "mining"), "Ana");
+  assert.equal(gameLifeSkillWorker(known, ["Bo", "Ana"], "mining", "bo"), "Bo");
+  assert.equal(gameLifeSkillWorker(known, ["Bo", "Ana"], "mining", "Cato"), "Ana");
+}
 assert.deepEqual(
   gameLifeSkillBook({ gameLifeSkills: { ana: { mining: 5, flying: 9, cooking: "x" }, bo: 3, cy: {} } }),
   { ana: { mining: 5 } },

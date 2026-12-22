@@ -3,6 +3,14 @@ import {
   environmentHeldPlaces,
   gameInventoryCoinRef,
   gameInventoryCoinWorth,
+  gameLifeSkillBook,
+  gameLifeSkillLevel,
+  gameLifeSkillPerks,
+  gameLifeSkillPractise,
+  gameLifeSkillsOf,
+  gameLifeSkillWorker,
+  gameRecipeWork,
+  GAME_GATHER_SKILL,
   gameRouteOverworldWalkBodySchema,
   gameStoryFromMetadata,
   lastGamePlace,
@@ -35,6 +43,8 @@ import {
   worldCellHabitats,
   worldCellPoints,
   worldEnvironmentHolds,
+  worldGatherDifficulty,
+  worldGatherHash,
   worldGatherNode,
   worldGatherRoll,
   worldHomeAsk,
@@ -108,6 +118,7 @@ import {
   worldWaystoneStep,
   worldWaystoneWords,
   type GameInventoryStack,
+  type GameLifeSkill,
   type GameWorld,
   type WorldActsPending,
   type WorldHomeStores,
@@ -195,9 +206,21 @@ export const roamOverworldSchema = z.object({
 });
 export const actOverworldSchema = z.discriminatedUnion("kind", [
   z
-    .object({ kind: z.literal("gather"), target: z.string().regex(/^g\d+$/), at: overworldPointSchema.optional() })
+    .object({
+      kind: z.literal("gather"),
+      target: z.string().regex(/^g\d+$/),
+      by: z.string().max(200).optional(),
+      at: overworldPointSchema.optional(),
+    })
     .strict(),
-  z.object({ kind: z.literal("craft"), recipe: z.string().max(40), at: overworldPointSchema.optional() }).strict(),
+  z
+    .object({
+      kind: z.literal("craft"),
+      recipe: z.string().max(40),
+      by: z.string().max(200).optional(),
+      at: overworldPointSchema.optional(),
+    })
+    .strict(),
   z.object({ kind: z.literal("camp"), at: overworldPointSchema.optional() }).strict(),
   z
     .object({
@@ -229,6 +252,32 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
 ]);
+
+/** One piece of work by one of the party (life skills, phase 9): who does it, what their skill is worth, and what
+ *  they learn from it. A level reached is told to the Game Master and the player. */
+function overworldLabour(
+  current: Record<string, unknown>,
+  names: readonly string[],
+  work: { skill: GameLifeSkill; difficulty: number },
+  asked?: string,
+) {
+  const book = gameLifeSkillBook(current);
+  const who = gameLifeSkillWorker(book, names, work.skill, asked);
+  return {
+    who,
+    perks: gameLifeSkillPerks(gameLifeSkillLevel(gameLifeSkillsOf(book, who)[work.skill])),
+    learn: (minutes: number) => {
+      const learnt = gameLifeSkillPractise(book, who, { ...work, minutes });
+      const up = learnt.level > learnt.before ? { name: who, skill: work.skill, level: learnt.level } : null;
+      return {
+        up,
+        lines: up ? [`${who} got better at ${work.skill} (level ${up.level})`] : [],
+        metadata: { gameLifeSkills: learnt.book },
+      };
+    },
+  };
+}
+type OverworldLevelUp = ReturnType<ReturnType<typeof overworldLabour>["learn"]>["up"];
 
 export function worldCollectionsOf(meta: Record<string, unknown>, world: GameWorld) {
   const kept = (meta.gameCollected as Record<string, { kind?: string; count?: number; rare?: boolean }>) ?? {};
@@ -361,11 +410,17 @@ export function createOverworld(db: DB) {
     return names.slice(0, 8);
   };
 
+  /** Who can do the party's work: the active members, by name. */
+  async function overworldWorkers(chatId: string, meta: Record<string, unknown>): Promise<string[]> {
+    const names = await homeParty(chatId, meta);
+    return names.length > 1 ? names.filter((name) => name !== "the party") : names;
+  }
+
   async function overworldCraftOrCamp(
     chatId: string,
     meta: Record<string, unknown>,
     world: GameWorld,
-    body: { kind: "craft"; recipe: string; at?: WorldPoint } | { kind: "camp"; at?: WorldPoint },
+    body: { kind: "craft"; recipe: string; by?: string; at?: WorldPoint } | { kind: "camp"; at?: WorldPoint },
   ) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
@@ -441,9 +496,12 @@ export function createOverworld(db: DB) {
     let line = "";
     let clock: GameTime | null = null;
     let roughNight = false;
+    let levelUp: OverworldLevelUp = null;
+    const workers = recipe ? await overworldWorkers(chatId, meta) : [];
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
       let next = stacks;
       let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
+      let learnt: ReturnType<ReturnType<typeof overworldLabour>["learn"]> | null = null;
       if (lodging) {
         const paid = gameHomePay(stacks, lodging.money, lodging.price);
         // no money for rooms: the night in a doorway, nothing restored, but the morning comes (loop panel r3: a broke
@@ -457,6 +515,17 @@ export function createOverworld(db: DB) {
           line = `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${WORLD_CAMP_HOURS} h (a long rest)`;
         }
       } else if (recipe) {
+        const labour = overworldLabour(
+          current,
+          workers,
+          gameRecipeWork(recipe),
+          body.kind === "craft" ? body.by : undefined,
+        );
+        // a practised hand is quicker, and now and then gets one more out of the same goods
+        minutes = Math.max(1, Math.round(recipe.minutes * labour.perks.time));
+        const extra =
+          worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 17) < labour.perks.extra ? 1 : 0;
+        const count = recipe.output.count + extra;
         const outcome = applyGameInventoryOps(
           stacks,
           [
@@ -466,7 +535,7 @@ export function createOverworld(db: DB) {
               count: input.count,
               as: "used" as const,
             })),
-            { op: "add" as const, name: recipe.output.item, count: recipe.output.count, log: true },
+            { op: "add" as const, name: recipe.output.item, count, log: true },
           ],
           undefined,
           rules,
@@ -478,7 +547,9 @@ export function createOverworld(db: DB) {
         }
         next = outcome.stacks;
         journal = outcome.journal;
-        line = `${station === "camp" ? (world.kit.scale === "sector" ? "made aboard" : "made at camp") : "made in a workshop"} ${recipe.output.count} × ${recipe.output.item}`;
+        learnt = labour.learn(minutes);
+        levelUp = learnt.up;
+        line = `${labour.who} made ${count} × ${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : "at camp") : "in a workshop"}`;
       } else if (!lodging)
         line = ambush
           ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
@@ -510,10 +581,11 @@ export function createOverworld(db: DB) {
           gameActCount: Number(current.gameActCount ?? 0) + 1,
           gameTime: clock,
           gameActsPending: {
-            lines: [...pending.lines, line].slice(-60),
+            lines: [...pending.lines, line, ...(learnt?.lines ?? [])].slice(-60),
             ...(pending.notable || metWalk ? { notable: true } : {}),
           },
           ...(metWalk ? { gameWorldWalk: metWalk } : {}),
+          ...learnt?.metadata,
         },
       };
     });
@@ -565,6 +637,7 @@ export function createOverworld(db: DB) {
       formatted: formatGameTime(time),
       inventory: committed.stacks,
       met: !!ambush,
+      ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),
       ...(roughNight ? { rest: "none" as const } : supplied?.rest ? { rest: supplied.rest } : {}),
       supplies: supplied?.lines ?? [],
     };
@@ -1767,6 +1840,11 @@ export function createOverworld(db: DB) {
         walk,
         nodesTaken,
         jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
+        // Who can be asked to do the work, with what each has practised (life skills, phase 9).
+        workers: (await overworldWorkers(chatId, meta)).map((name) => ({
+          name,
+          skills: gameLifeSkillsOf(gameLifeSkillBook(meta), name),
+        })),
         // Transport lines for hire (fork): the game's everyday price and coins, so the card can quote a fare.
         ...(await (async () => {
           if (!worldTransportLines(world).length) return {};
@@ -2163,7 +2241,9 @@ export function createOverworld(db: DB) {
       node.kind,
     );
     let refused: string | null = null;
-    let took: ReturnType<typeof worldGatherRoll> | null = null;
+    let took: (ReturnType<typeof worldGatherRoll> & { by: string }) | null = null;
+    let levelUp: OverworldLevelUp = null;
+    const workers = await overworldWorkers(chatId, meta);
     let clock: GameTime | null = null;
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
       const time = (current.gameTime as GameTime) ?? createInitialTime();
@@ -2174,7 +2254,13 @@ export function createOverworld(db: DB) {
         return { stacks, journal: [], value: null };
       }
       const counter = Number(current.gameActCount ?? 0) + 1;
-      let roll = worldGatherRoll(world, node, counter);
+      const labour = overworldLabour(
+        current,
+        workers,
+        { skill: GAME_GATHER_SKILL[node.kind], difficulty: worldGatherDifficulty(world, node) },
+        body.by,
+      );
+      let roll = worldGatherRoll(world, node, counter, labour.perks);
       let ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
         { op: "add", name: roll.item, count: roll.count, log: true },
       ];
@@ -2199,7 +2285,10 @@ export function createOverworld(db: DB) {
         }));
       }
       const outcome = applyGameInventoryOps(stacks, ops, undefined, rules, rollDieSecurely);
-      took = roll;
+      const learnt = labour.learn(roll.minutes);
+      const line = `${labour.who} ${roll.line}`;
+      took = { ...roll, line, by: labour.who };
+      levelUp = learnt.up;
       clock = addMinutes(time, roll.minutes);
       taken[node.id] = now + WORLD_GATHER_REGROW_DAYS * 24 * 60;
       for (const [id, until] of Object.entries(taken)) if (until <= now) delete taken[id];
@@ -2222,13 +2311,17 @@ export function createOverworld(db: DB) {
             },
           },
           gameTime: clock,
-          gameActsPending: { lines: [...pending.lines, roll.line].slice(-60), notable: !!pending.notable || roll.rare },
+          gameActsPending: {
+            lines: [...pending.lines, line, ...learnt.lines].slice(-60),
+            notable: !!pending.notable || roll.rare,
+          },
+          ...learnt.metadata,
         },
       };
     });
     if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
     if (refused) return new GameRouteRefusal(409, { error: refused });
-    const roll = took as ReturnType<typeof worldGatherRoll> | null;
+    const roll = took as (ReturnType<typeof worldGatherRoll> & { by: string }) | null;
     const time = clock as GameTime | null;
     if (!roll || !time) return new GameRouteRefusal(500, { error: "Nothing was taken." });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
@@ -2239,6 +2332,8 @@ export function createOverworld(db: DB) {
       count: roll.count,
       rare: roll.rare,
       line: roll.line,
+      by: roll.by,
+      ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),
       time,
       formatted: formatGameTime(time),
       inventory: committed.stacks,

@@ -62,6 +62,8 @@ import type {
   WorldHomeHouse,
   WorldSeason,
   WorldWalk,
+  GameLifeSkill,
+  GameLifeSkillPoints,
   WorldRecipe,
   GameLightHold,
   WeatherType,
@@ -1164,6 +1166,8 @@ export interface OverworldState {
     purse?: number;
     members?: number;
   };
+  /** Who can be asked to gather or craft, with what each has practised (life skills). */
+  workers?: Array<{ name: string; skills: GameLifeSkillPoints }>;
   /** A ruleset's own recipes (Capability API 1.870), in place of the setting's (none: the setting's). */
   recipes?: WorldRecipe[];
   /** Waystones the party touched (waystones.ts; older servers: none). */
@@ -1296,16 +1300,34 @@ export function useOverworldWalk() {
   });
 }
 
+/** A life skill level one of the party reached by the work just done. */
+export interface OverworldLevelUp {
+  name: string;
+  skill: GameLifeSkill;
+  level: number;
+}
+
 /** Gathering on the map (gameplay plan): a take from the node the party stands by, resolved by the Engine from
  *  data (no model call); the items go into the inventory and the GM hears of it on the next turn. */
 export function useOverworldAct() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; target: string; at?: { x: number; y: number } }) =>
-      api.post<{ node: string; item: string; count: number; rare: boolean; line: string; formatted: string }>(
-        `/game/${data.chatId}/overworld/act`,
-        { kind: "gather", target: data.target, ...(data.at ? { at: data.at } : {}) },
-      ),
+    mutationFn: (data: { chatId: string; target: string; by?: string; at?: { x: number; y: number } }) =>
+      api.post<{
+        node: string;
+        item: string;
+        count: number;
+        rare: boolean;
+        line: string;
+        formatted: string;
+        by?: string;
+        levelUp?: OverworldLevelUp;
+      }>(`/game/${data.chatId}/overworld/act`, {
+        kind: "gather",
+        target: data.target,
+        ...(data.by ? { by: data.by } : {}),
+        ...(data.at ? { at: data.at } : {}),
+      }),
     onSuccess: (res, variables) => {
       qc.setQueriesData<{ overworld: OverworldState | null }>(
         { queryKey: gameKeys.overworld(variables.chatId) },
@@ -1316,6 +1338,7 @@ export function useOverworldAct() {
       );
     },
     onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
     },
   });
@@ -1372,17 +1395,20 @@ export function useOverworldCraft() {
     mutationFn: (data: {
       chatId: string;
       body:
-        | { kind: "craft"; recipe: string }
+        | { kind: "craft"; recipe: string; by?: string }
         | { kind: "camp" }
         | { kind: "job"; job: string }
         | { kind: "work" }
         | { kind: "buy"; item: string; count: number };
       at?: { x: number; y: number };
     }) =>
-      api.post<{ line: string; formatted: string; met?: boolean }>(`/game/${data.chatId}/overworld/act`, {
-        ...data.body,
-        ...(data.at ? { at: data.at } : {}),
-      }),
+      api.post<{ line: string; formatted: string; met?: boolean; levelUp?: OverworldLevelUp }>(
+        `/game/${data.chatId}/overworld/act`,
+        {
+          ...data.body,
+          ...(data.at ? { at: data.at } : {}),
+        },
+      ),
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });

@@ -43,6 +43,9 @@ import {
   WORLD_ROAM_AT_PLACE,
   type WeatherType,
   type WorldSeason,
+  gameLifeSkillLevel,
+  gameRecipeWork,
+  type GameLifeSkill,
 } from "@marinara-engine/shared";
 import {
   loadOverworldWeatherArt,
@@ -56,6 +59,7 @@ import {
   useDungeonEnter,
   useOverworld,
   useOverworldAct,
+  type OverworldLevelUp,
   useOverworldCraft,
   useOverworldRoam,
   useOverworldWalk,
@@ -137,6 +141,34 @@ export function WorldOverworld({
     .map((supply) => supply.label);
   const walkMutation = useOverworldWalk();
   const roamMutation = useOverworldRoam();
+  // Who does the gathering and crafting (life skills): the one picked, or whoever is best at each task.
+  const [askedWorker, setAskedWorker] = useState("");
+  const workers = overworld?.workers ?? [];
+  // (someone picked who has since gone to the reserve is no longer asked)
+  const worker = workers.some((each) => each.name === askedWorker) ? askedWorker : "";
+  const makerOf = (skill: GameLifeSkill) => {
+    const levelled = workers.map((each) => ({ name: each.name, level: gameLifeSkillLevel(each.skills[skill]) }));
+    return (
+      levelled.find((each) => each.name === worker) ??
+      levelled.reduce<(typeof levelled)[number] | undefined>(
+        (best, each) => (best && best.level >= each.level ? best : each),
+        undefined,
+      )
+    );
+  };
+  const tellLevel = useCallback(
+    (up?: OverworldLevelUp) => {
+      if (up)
+        toast.success(
+          t("game.overworld3d.levelUp", {
+            name: up.name,
+            skill: t(`game.lifeSkills.${up.skill}`),
+            level: up.level,
+          }),
+        );
+    },
+    [t],
+  );
   const actMutation = useOverworldAct();
   const stoneMutation = useOverworldWaystone();
   // Waystones (fork): the stone whose network panel is open (the one the party stands at).
@@ -416,6 +448,7 @@ export function WorldOverworld({
         const res = await actMutation.mutateAsync({
           chatId,
           target: node.id,
+          ...(worker ? { by: worker } : {}),
           ...(spot ? { at: { x: spot[0], y: spot[1] } } : {}),
         });
         const snapshot = useGameStateStore.getState().current;
@@ -425,12 +458,14 @@ export function WorldOverworld({
           res.rare
             ? t("game.overworld3d.gatheredRare", { item: res.item })
             : t("game.overworld3d.gathered", { count: res.count, item: res.item }),
+          res.by ? { description: res.by } : undefined,
         );
+        tellLevel(res.levelUp);
       } catch (error) {
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [actMutation, chatId, flush, t, stoneAct],
+    [actMutation, chatId, flush, t, stoneAct, worker, tellLevel],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
   const held = useMemo(() => {
@@ -473,7 +508,7 @@ export function WorldOverworld({
   const craft = useCallback(
     async (
       body:
-        | { kind: "craft"; recipe: string }
+        | { kind: "craft"; recipe: string; by?: string }
         | { kind: "camp" }
         | { kind: "job"; job: string }
         | { kind: "work" }
@@ -491,6 +526,7 @@ export function WorldOverworld({
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
         toast.success(t("game.overworld3d.done", { what: res.line }));
+        tellLevel(res.levelUp);
         // set upon in the night: the Game Master is asked at once, as a roam's meeting is
         if (res.met) {
           setCraftOpen(false);
@@ -500,7 +536,7 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [chatId, craftMutation, flush, onSendTurn, t],
+    [chatId, craftMutation, flush, onSendTurn, t, tellLevel],
   );
   // The weather over the 3D map, cell by cell as the 2D map drew it: holds, the party's own block, the blocks.
   const partyCell = roamAt ? [Math.floor(roamAt.x), Math.floor(roamAt.y)] : homeAt ? [homeAt.at.x, homeAt.at.y] : null;
@@ -1352,8 +1388,28 @@ export function WorldOverworld({
                   {t("game.overworld3d.campPoor", { names: restOut.join(", ") })}
                 </div>
               )}
+              {workers.length > 1 && (
+                <label className="mb-2 flex items-center justify-between gap-2 text-[0.6875rem] text-white/70">
+                  {t("game.overworld3d.worker")}
+                  <select
+                    value={worker}
+                    onChange={(event) => setAskedWorker(event.target.value)}
+                    className="min-w-0 flex-1 rounded border border-white/20 bg-black/60 px-1.5 py-0.5 text-white"
+                    data-component="WorldOverworld.Worker"
+                  >
+                    <option value="">{t("game.overworld3d.workerBest")}</option>
+                    {workers.map((each) => (
+                      <option key={each.name} value={each.name}>
+                        {each.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <ul className="flex flex-col gap-1">
                 {recipes.map((recipe) => {
+                  const work = gameRecipeWork(recipe);
+                  const maker = makerOf(work.skill);
                   const enough = recipe.inputs.every(
                     (input) => (held.get(input.item.toLowerCase()) ?? 0) >= input.count,
                   );
@@ -1369,7 +1425,9 @@ export function WorldOverworld({
                         <button
                           type="button"
                           disabled={!enough || craftMutation.isPending || roamHeld}
-                          onClick={() => void craft({ kind: "craft", recipe: recipe.id })}
+                          onClick={() =>
+                            void craft({ kind: "craft", recipe: recipe.id, ...(worker ? { by: worker } : {}) })
+                          }
                           className="rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
                         >
                           {t("game.overworld3d.make")}
@@ -1384,6 +1442,15 @@ export function WorldOverworld({
                           .map((input) => `${input.count} × ${input.item} (${held.get(input.item.toLowerCase()) ?? 0})`)
                           .join(", ")}
                       </div>
+                      {maker && (
+                        <div className="text-[0.65rem] text-white/55">
+                          {t("game.overworld3d.maker", {
+                            name: maker.name,
+                            skill: t(`game.lifeSkills.${work.skill}`),
+                            level: maker.level,
+                          })}
+                        </div>
+                      )}
                       {goodsEffects[recipe.output.item] && (
                         <div className="text-[0.65rem] italic text-white/45">{goodsEffects[recipe.output.item]}</div>
                       )}
