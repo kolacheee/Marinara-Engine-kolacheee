@@ -240,6 +240,11 @@ for (const name of ["River Rat", "Gnatcam A", "Security Drone", "Hull Slick", "Z
 for (const emoji of ["🕴️", "🧢", "👤", "🥷", "💂", "👮🏽", "🧔", "👩‍💻"]) {
   assert.ok(foeSpriteArt("modern_day", { name: "Unknown", emoji }, "fight", "x"), emoji);
 }
+// Codex playtest 19: "Ripcord Kid" with a knife emoji was drawn as the emoji.
+assert.ok(foeSpriteArt("cyberpunk", { name: "Ripcord Kid A" }, "fight", "kid-a"));
+assert.ok(foeSpriteArt("cyberpunk", { name: "Ripcord", emoji: "🔪" }, "fight", "kid-b"));
+assert.equal(foeSpriteArt("cyberpunk", { name: "Sewer Rat", emoji: "🔪" }, "fight", "rat"), null);
+assert.equal(foeSpriteArt("cyberpunk", { name: "Scout Drone" }, "fight", "drone"), null);
 assert.equal(foeSpriteArt("modern_day", { name: "Benny", emoji: "🤖" }, "fight", "x"), null);
 assert.equal(foeSpriteArt(null, { name: "Benny" }, "fight", "x"), null);
 assert.equal(

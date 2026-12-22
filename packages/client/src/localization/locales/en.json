@@ -6271,6 +6271,7 @@
   "game.overworld3d.gatheredRare": "Rare find: {{item}}",
   "game.overworld3d.gatherHold": "Hold E to gather {{item}}",
   "game.overworld3d.gatherHoldFish": "Hold E to fish for {{item}}",
+  "game.overworld3d.goBy": "Go by {{ways}}",
   "game.overworld3d.handIn": "Hand in",
   "game.overworld3d.hireCost": "{{days}}, {{fare}}",
   "game.overworld3d.hired": "Booked and on the way to {{name}}",

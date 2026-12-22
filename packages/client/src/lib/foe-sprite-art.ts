@@ -3,14 +3,15 @@ import { defaultPartySpriteArt } from "./party-sprite-member";
 
 type Art = ReturnType<typeof defaultPartySpriteArt>;
 const roles =
-  /\b(gangster|hood|goon|thug|enforcer|heavy|crook|bootlegger|cop|officer|guard|agent|soldier|mercenary|pirate|raider|bandit|assassin|ganger|merc|trooper|smuggler|lookout|brigand|cutthroat|acolyte|cultist|biker|netrunner|samurai|monk|scavenger|slaver)\b/i;
+  /\b(gangster|hood|goon|thug|enforcer|heavy|crook|bootlegger|cop|officer|guard|agent|soldier|mercenary|pirate|raider|bandit|assassin|ganger|merc|trooper|smuggler|lookout|brigand|cutthroat|acolyte|cultist|biker|netrunner|samurai|monk|scavenger|slaver|kid|punk|runner|thief|pickpocket|boss|captain|chief|fixer|hitman|sniper|gunman|gunner|shooter|brawler|bruiser|duelist|swordsman|scout|sentry|marauder|outlaw|highwayman|rogue|knight|warrior|archer|sellsword|ronin|ninja|yakuza|mobster|dealer|zealot|cutpurse)\b/i;
 // A capitalized unknown word is not enough evidence: it may be an invented beast.
 const givenNames =
   /^(benny|mick|frankie|frank|john|jack|james|tom|thomas|sam|samuel|joe|joseph|tony|anthony|michael|mike|robert|bob|william|bill|david|henry|george|charlie|charles|eddie|edward|arthur|alice|anna|mary|jane|sarah|nell|nora|rosa|maria|mei|li|wei)$/i;
 const nonhuman =
   /\b(rats?|gnatcam|drone|slick|beast|monster|machine|robot|automaton|turret|golem|construct|wolf|wolves|dog|hound|cat|bear|boar|spider|snake|serpent|dragon|drake|goblin|orc|ogre|troll|skeleton|zombie|ghost|specter|demon|devil|slime|ooze|bat|swarm|alien|android|cyborg)\b/i;
 const nonhumanEmoji = /[🐀🐁🐭🐺🐕🐈🐻🐗🕷🐍🐉🐲👹👺👻👽🤖🧟🦇🦑🦈]/u;
-const personEmoji = /[🕴🧢👤👥🥷💂👮🧔👨👩🧑👴👵👲👳🕵👷🤵👰🦸🦹]/u;
+// A held weapon is a person's (a beast's own teeth come as its own emoji, which nonhumanEmoji turns away first).
+const personEmoji = /[🕴🧢👤👥🥷💂👮🧔👨👩🧑👴👵👲👳🕵👷🤵👰🦸🦹🔪🗡🔫🏹⚔]/u;
 
 /** Creature matches and portraits are resolved by the caller before this conservative fallback. */
 export function foeSpriteArt(

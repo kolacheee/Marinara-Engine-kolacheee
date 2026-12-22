@@ -1114,19 +1114,20 @@ export function WorldOverworld({
                   className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
                 >
                   <Footprints size={13} />
-                  {/* A trip that pays a fare is ridden, not walked (Codex playtest 15: "Walk there" took the rail fare
-                      while the unpaid way sat below it). */}
-                  {tripFare > 0
-                    ? t("game.overworld3d.rideThere", {
-                        ways: [
-                          ...new Set(
-                            route.legs
-                              .filter((leg) => worldTripFare(kit, [leg], 1, 1).fare > 0)
-                              .map((leg) => kit.travel.find((way) => way.id === leg.way)?.label ?? leg.way),
-                          ),
-                        ].join(", "),
-                      })
-                    : t("game.overworld.walk")}
+                  {/* A trip by a paid line or the party's own vehicle is ridden, not walked (Codex playtests 15 and
+                      19: "Walk there" took the rail fare, and said so for a bought motorbike). */}
+                  {(() => {
+                    const ridden = [
+                      ...new Set(
+                        route.legs
+                          .map((leg) => kit.travel.find((way) => way.id === leg.way))
+                          .filter((way) => way && (way.needs?.length || WORLD_FARE_WAY.test(`${way.id} ${way.label}`)))
+                          .map((way) => way!.label),
+                      ),
+                    ].join(", ");
+                    if (tripFare > 0) return t("game.overworld3d.rideThere", { ways: ridden });
+                    return ridden ? t("game.overworld3d.goBy", { ways: ridden }) : t("game.overworld.walk");
+                  })()}
                 </button>
                 {footRoute && (
                   <button
