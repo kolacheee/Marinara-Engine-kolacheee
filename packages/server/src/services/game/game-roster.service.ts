@@ -67,6 +67,9 @@ export function moveInGameMetadata(input: GameRosterMoveInput):
   if (current.gameDungeonMap) return { ok: false, why: "dungeon" };
   // someone held captive comes back only once freed, by a fight won where they are held or a ransom
   if (call && companyFromMetadata(current).members[call]?.captive) return { ok: false, why: "captive" };
+  // someone sent with a company cart is on its road until it arrives (playtest 2026-12-22: they could be called in)
+  if (call && (companyFromMetadata(current).carts ?? []).some((cart) => cart.trip?.members.includes(call)))
+    return { ok: false, why: "elsewhere" };
   const setup = (current.gameSetupConfig ?? {}) as GameSetupConfig;
   const cards = Array.isArray(current.gameCharacterCards)
     ? (current.gameCharacterCards as Array<Record<string, unknown>>)

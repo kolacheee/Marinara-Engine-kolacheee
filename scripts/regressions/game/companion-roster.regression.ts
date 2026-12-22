@@ -150,6 +150,38 @@ assert.deepEqual(
   moveInGameMetadata({ current: { ...meta, gameDungeonMap: { id: "crypt" } }, chatCharacterIds: [], call: "lib-a" }),
   { ok: false, why: "dungeon" },
 );
+// Playtest 2026-12-22: someone riding with a company cart is on its road and can't be called in until it arrives.
+const onRoad = {
+  ...meta,
+  ...rested.patch,
+  gameCompany: {
+    buildings: [],
+    stashes: {},
+    members: {},
+    carts: [
+      {
+        id: "cart-1",
+        words: "Cart 1",
+        placeId: "p1",
+        trip: {
+          from: "p1",
+          to: "p2",
+          toName: "Far",
+          fromName: "Near",
+          arrive: 9999,
+          days: 3,
+          members: ["lib-a"],
+          hired: 0,
+          cargo: [],
+        },
+      },
+    ],
+  },
+};
+assert.deepEqual(moveInGameMetadata({ current: onRoad, chatCharacterIds: [], call: "lib-a" }), {
+  ok: false,
+  why: "elsewhere",
+});
 console.log("companion roster ok");
 
 // Every consumer uses the branch's separated cards/ids, even if an old mirror still names a reserve.

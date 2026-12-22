@@ -138,15 +138,22 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
   const { data: chat } = useChat(chatId);
   const why = rosterLockWhy(roster, chat?.metadata);
   const { data: hiring } = useGameHiring(chatId);
-  const members = companyFromMetadata((chat?.metadata ?? {}) as Record<string, unknown>).members;
+  const company = companyFromMetadata((chat?.metadata ?? {}) as Record<string, unknown>);
+  const members = company.members;
+  // Someone sent with a cart is on its road, not waiting at the post they left (playtest 2026-12-22).
+  const riding = (id: string) => (company.carts ?? []).find((cart) => cart.trip?.members.includes(id))?.trip;
+  // Held captive, or on a cart's road: they can't be called into the party until back.
+  const away = (id: string) => (members[id]?.captive ? "captive" : riding(id) ? "elsewhere" : undefined);
   const posts = new Map(
     gameReservesFromMetadata(chat?.metadata).map(({ id, post }) => [
       id,
       members[id]?.captive
         ? t("game.company.heldAt", { place: members[id].captive.name })
-        : post.kind === "camp"
-          ? t("game.roster.atCamp")
-          : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
+        : riding(id)
+          ? t("game.roster.onRoad", { place: riding(id)!.toName, day: Math.floor(riding(id)!.arrive / 1440) })
+          : post.kind === "camp"
+            ? t("game.roster.atCamp")
+            : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
     ]),
   );
   if (!roster.reserves.length) return null;
@@ -194,8 +201,14 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
               <button
                 type="button"
                 className="ov-gpane__link"
-                disabled={roster.locked || !!why}
-                title={why ? t(`game.roster.why.${why}`) : undefined}
+                disabled={roster.locked || !!why || !!away(reserve.id)}
+                title={
+                  why
+                    ? t(`game.roster.why.${why}`)
+                    : away(reserve.id)
+                      ? t(`game.roster.why.${away(reserve.id)}`)
+                      : undefined
+                }
                 aria-label={
                   swapOut
                     ? t("game.roster.swapNamed", { out: swapOut.name, in: reserve.name })

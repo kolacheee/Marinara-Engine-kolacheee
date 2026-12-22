@@ -422,7 +422,7 @@ function SendCart({
         >
           {view.destinations.map((d) => (
             <option key={d.id} value={d.id}>
-              {t("game.company.destinationDays", { name: d.name, days: d.days })}
+              {t("game.company.destinationDays", { name: d.name, days: d.days, count: d.days })}
             </option>
           ))}
         </select>
