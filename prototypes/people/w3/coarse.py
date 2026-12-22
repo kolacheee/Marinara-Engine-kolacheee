@@ -20,6 +20,8 @@ def grain(c,t,fine=(11,10,12),line=True,keep=False):
         w=(B==k).sum(2)*(1. if k!=9 else .9)+(np.isin(k,(7,8,5))*.35 if k!=9 else 0)*((B==k).any(2)); w=np.where((B==k).any(2),w,0); m=w>best; C[m]=k; best[m]=w[m]
     for k in fine: C[(B==k).sum(2)>=2]=k
     C[~fg]=0; n=(B==C[...,None]); T=np.where(n.any(2),(np.where(n,Tn,0).sum(2)/np.maximum(n.sum(2),1)+(.25 if keep else .5)).astype(int),0)
+    if not keep:   # a fold is thinner than a dot: where two of the four are darker than the rest, the dot is the fold
+        near=np.sort(np.where(n,Tn,9),2)[:,:,1]; T=np.where((near<T)&np.isin(C,(1,3,4,6,8)),near,T)
     # lone dots inside a family
     for k in ks:
         if k in fine or k==9: continue
@@ -31,7 +33,7 @@ def grain(c,t,fine=(11,10,12),line=True,keep=False):
         P=np.pad(T,1,mode='edge'); Q=np.pad(C,1); same=[(Q[1+a:Q.shape[0]-1+a,1+b:Q.shape[1]-1+b]==C)&(P[1+a:P.shape[0]-1+a,1+b:P.shape[1]-1+b]==T) for a,b in((0,1),(0,-1),(1,0),(-1,0))]; lone=(sum(x.astype(int) for x in same)==0)&(C>0)&(C!=9)&~np.isin(C,fine)
         nb=np.stack([np.where(Q[1+a:Q.shape[0]-1+a,1+b:Q.shape[1]-1+b]==C,P[1+a:P.shape[0]-1+a,1+b:P.shape[1]-1+b],-1) for a,b in((0,1),(0,-1),(1,0),(-1,0))]); v=np.stack([(nb==k).sum(0) for k in range(4)]); T=np.where(lone&(v.max(0)>0),v.argmax(0),T)
     # and shades lie in patches: each dot takes the shade most of its neighbours have, its own counting double
-    v=np.stack([ndi.convolve(((T==k)&(C>0)&(C!=9)).astype(int),np.array([[1,1,1],[1,2,1],[1,1,1]]),mode='constant') for k in range(4)]); same=np.isin(C,(1,2,3,4,6,8))&(not keep); T=np.where(same,v.argmax(0),T)
+    v=np.stack([ndi.convolve(((T==k)&(C>0)&(C!=9)).astype(int),np.array([[1,1,1],[1,2,1],[1,1,1]]),mode='constant') for k in range(4)]); same=np.isin(C,(1,2,3,4,6,8))&(not keep)&np.isin(C,(1,2)); T=np.where(same,v.argmax(0),T)
     if line:   # outline: a dot of dark where the figure meets the air. Thin things grow by it, the rest carries it inside
         four=ndi.generate_binary_structure(2,1); edge=(C>0)&ndi.binary_dilation(C==0,four); solid=ndi.binary_dilation(ndi.binary_erosion(C>0,four),four)
         C=np.where(edge&solid,9,C); thin=(C>0)&(C!=9)&ndi.binary_dilation(C==0,four); ring=(C==0)&ndi.binary_dilation(thin,four); C=np.where(ring,9,C)

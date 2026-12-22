@@ -57,14 +57,19 @@ function toHsv([r, g, b]) { r /= 255; g /= 255; b /= 255; const v = Math.max(r, 
   if (d) h = v === r ? ((g - b) / d + 6) % 6 : v === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, v ? d / v : 0, v]; }
 function toRgb(h, s, v) { const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
   return [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6].map((c) => Math.round(c * 255)); }
-/** One colour as an outline and four shades: shadows lean to violet, the light to amber. */
-export function ramp(hex, sat = 1) { const [h, s, v] = toHsv(rgbOf(hex)), toward = (to, by) => { const d = ((((to - h + .5) % 1) + 1) % 1) - .5; return (((h + d * by) % 1) + 1) % 1; };
-  return [[.25, .15, 1], [.22, .46, 1.15], [.12, .72, 1.1], [0, 1, 1], [.16, 1.2, .75]].map(([hs, vs, ss], i) => toRgb(i === 3 ? h : toward(i === 4 ? .12 : .72, hs), Math.min(1, s * ss * sat), Math.min(1, i === 4 ? v + (1 - v) * .42 : v * vs))); }
+/** One colour as an outline and four shades: shadows lean to violet, the light to amber. `gloss`: how bright the lightest is (cloth is matte). */
+export function ramp(hex, sat = 1, gloss = .42) { const [h, s, v] = toHsv(rgbOf(hex)), toward = (to, by) => { const d = ((((to - h + .5) % 1) + 1) % 1) - .5; return (((h + d * by) % 1) + 1) % 1; };
+  return [[.25, .15, 1], [.14, .46, 1.02], [.07, .72, 1.02], [0, 1, 1], [Math.min(.12, gloss * .28), 1.2, .85]].map(([hs, vs, ss], i) => toRgb(i === 3 ? h : toward(i === 4 ? .12 : .72, hs), Math.min(1, s * ss * sat), Math.min(1, i === 4 ? Math.min(v + (1 - v) * gloss, v * (1 + gloss * 1.4) + .01) : v * vs))); }
+// The drawings carry their light: a number is a colour + LV for the side turned to the sun, + LV * 2 for the side turned away.
+const LV = 76, LIT = [1.32, 1.2, 1], AWAY = [.36, .4, .54], AWAY_SKIN = [.64, .5, .5];
+const litColour = (c, w) => c.map((v, i) => Math.round(255 * Math.min(1, (v / 255) ** 2.2 * w[i]) ** (1 / 2.2)));
+/** Cloth and leather are not smooth: is this dot of the drawing a darker thread? (The crowd's shader has the same.) */
+const woven = (k, x, y) => [3, 4, 6, 8].includes(Math.floor((((k - 1) % LV) / 5))) && Math.abs(Math.sin(Math.floor(x / 2) * 12.99 + Math.floor(y / 4) * 78.23) * 437.5) % 1 < .34;
 /** The 256 colours of one person, RGBA. */
 export function palette({ skin, hair, main, second, accent, leather, metal = '#d9a93f', white = '#e9e2d0', horn = '#d8cbb0', eye }) {
   const out = new Uint8Array(256 * 4), set = (i, c) => { out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2]; out[i * 4 + 3] = 255; };
-  const sk = ramp(skin, .95), E = rgbOf(eye);
-  for (const [k, r] of Object.entries({ 1: sk, 2: ramp(hair), 3: ramp(main), 4: ramp(second), 5: ramp(accent), 6: ramp(leather), 7: ramp(metal), 8: ramp(white), 13: ramp(horn) })) r.forEach((c, t) => set(k * 5 + t + 1, c));
+  const sk = ramp(skin, .95, .3), E = rgbOf(eye);
+  for (const [k, r] of Object.entries({ 1: sk, 2: ramp(hair, 1, .44), 3: ramp(main, .9, .1), 4: ramp(second, .9, .1), 5: ramp(accent, 1, .3), 6: ramp(leather, 1, .26), 7: ramp(metal), 8: ramp(white, 1, .3), 13: ramp(horn) })) r.forEach((c, t) => { const i = k * 5 + t + 1; set(i, c); set(i + LV, litColour(c, LIT)); set(i + LV * 2, litColour(c, k === '1' ? AWAY_SKIN : AWAY)); });
   set(71, [36, 22, 31]); set(72, mix(E, [30, 22, 30], .3)); set(73, E); set(74, mix(sk[1], [150, 50, 60], .45)); set(75, [250, 247, 242]);
   return out; }
 
@@ -119,7 +124,7 @@ export async function personSheet(set, id, colours) {
   const g = c.getContext('2d'), im = g.createImageData(c.width, c.height), side = (CELL_W - W) / 2;
   [0, 1, 1, 2].forEach((row, r) => [3, 0, 5].forEach((col, f) => { const flip = r === 1;   // (the drawings look right)
     for (let y = 0; y < CELL_H; y++) for (let x = 0; x < W; x++) { const k = ix[(row * CELL_H + y) * SW + col * CELL_W + side + (flip ? W - 1 - x : x)]; if (!k) continue;
-      const at = ((r * H + 8 + y) * c.width + f * W + x) * 4; for (let j = 0; j < 4; j++) im.data[at + j] = pal[k * 4 + j]; } }));
+      const at = ((r * H + 8 + y) * c.width + f * W + x) * 4; const w = woven(k, x, y) ? .93 : 1; for (let j = 0; j < 3; j++) im.data[at + j] = pal[k * 4 + j] * w; im.data[at + 3] = 255; } }));
   g.putImageData(im, 0, 0); return c; }
 
 // ---------- a crowd ----------
@@ -132,17 +137,18 @@ export function crowdOf(set, seed, who, opt = {}) {
   const one = new THREE.DataArrayTexture(new Uint8Array(1), 1, 1, 1); one.format = THREE.RedFormat; one.needsUpdate = true;
   const U = { uPpl: { value: one }, uPpal: { value: null } };
   const patch = (m, lit) => { m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute vec4 aCell; attribute vec2 aWear; varying vec2 vAt; flat varying ivec4 vWho;\nvoid main() {')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvAt = vec2(mix(uv.x, 1. - uv.x, aCell.z) * ${CELL_W}., (1. - uv.y) * ${CELL_H}.); vWho = ivec4(int(aCell.x) * ${CELL_W}, int(aCell.y) * ${CELL_H}, int(aWear.x), int(aWear.y));`);
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform lowp sampler2DArray uPpl; uniform sampler2D uPpal; varying vec2 vAt; flat varying ivec4 vWho;
-vec4 personAt(vec2 p) { ivec2 q = ivec2(clamp(floor(p), vec2(0.), vec2(${CELL_W - 1}., ${CELL_H - 1}.))) + vWho.xy; int k = int(texelFetch(uPpl, ivec3(q, vWho.z), 0).r * 255. + .5); return k == 0 ? vec4(0.) : vec4(texelFetch(uPpal, ivec2(k, vWho.w), 0).rgb, 1.); }
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute vec4 aCell; attribute vec2 aWear; varying vec2 vAt; flat varying ivec4 vWho; flat varying int vMir;\nvoid main() {')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvAt = vec2(mix(uv.x, 1. - uv.x, aCell.z) * ${CELL_W}., (1. - uv.y) * ${CELL_H}.); vWho = ivec4(int(aCell.x) * ${CELL_W}, int(aCell.y) * ${CELL_H}, int(aWear.x), int(aWear.y)); vMir = int(aCell.z + .5);`);
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform lowp sampler2DArray uPpl; uniform sampler2D uPpal; varying vec2 vAt; flat varying ivec4 vWho; flat varying int vMir;
+float weave(vec2 p, int k) { k = (k - 1) % ${LV} / 5; if (k != 3 && k != 4 && k != 6 && k != 8) return 1.; vec2 q = floor(p / vec2(2., 4.)) + float(vWho.w); return fract(sin(dot(q, vec2(12.99, 78.23))) * 437.5) < .34 ? .86 : 1.; }   // cloth and leather are not smooth
+vec4 personAt(vec2 p) { ivec2 q = ivec2(clamp(floor(p), vec2(0.), vec2(${CELL_W - 1}., ${CELL_H - 1}.))) + vWho.xy; int k = int(texelFetch(uPpl, ivec3(q, vWho.z), 0).r * 255. + .5); if (vMir > 0 && k > ${LV}) k += k < ${LV * 2} ? ${LV} : -${LV}; return k == 0 ? vec4(0.) : vec4(texelFetch(uPpal, ivec2(k, vWho.w), 0).rgb * weave(p, k), 1.); }
 vec4 person() { vec2 f = vec2(length(vec2(dFdx(vAt.x), dFdy(vAt.x))), length(vec2(dFdx(vAt.y), dFdy(vAt.y)))); float s = max(f.x, f.y); vec4 c = vec4(0.);
   if (s <= 1.1) return personAt(vAt);   // near: the drawing's own pixels
   int n = s < 2.6 ? 2 : 3; for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) c += personAt(vAt + ((vec2(x, y) + .5) / float(n) - .5) * f);   // far: the average of what a screen pixel covers
   return c.a > 0. ? vec4(c.rgb / c.a, c.a / float(n * n)) : c; }
-void main() {`).replace('#include <map_fragment>', 'vec4 who4 = person(); if (who4.a < .5) discard; diffuseColor.rgb *= who4.rgb;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= who4.rgb;'); };
+void main() {`).replace('#include <map_fragment>', 'vec4 who4 = person(); if (who4.a < .5) discard; diffuseColor.rgb *= who4.rgb * mix(.98, .68, smoothstep(20., 210., vAt.y));   // the head stands in more light than the feet').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= who4.rgb;'); };
     m.customProgramCacheKey = () => 'people' + (lit ? 1 : 0); return m; };
-  const mesh = new THREE.InstancedMesh(geo, patch(new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: .12 }), true), n);
+  const mesh = new THREE.InstancedMesh(geo, patch(new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: .06 }), true), n);
   mesh.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), false); mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = who.length; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.visible = false;
   let gone = false; mesh.addEventListener('dispose', () => { gone = true; U.uPpl.value.dispose(); U.uPpal.value?.dispose(); });
   const ready = (async () => {

@@ -15,6 +15,11 @@ def fin(ct,s,i,n,b):
             elif q2.any(): c[q2]=cl[q2]
     if n.endswith('ruqun'): c[(c==1)&(np.arange(200)[:,None]>150)]=6
     t[(c==1)&(t==0)]=1
+    if n.endswith('blouse'):   # a white fleck on the skirt
+        l,k=ndi.label(c==8,np.ones((3,3)))
+        for j in range(1,k+1):
+            q=l==j; o=ndi.binary_dilation(q,np.ones((3,3)))&~q
+            if q.sum()<=30 and (c[o]==4).mean()>.6: c[q]=4; t[q]=2
     for q0 in((5,6,7) if n.endswith('raincoat') else (5,7)):      # a badge or a glow that the plan did not have there
         if not (b==q0).any(): w=c==q0
         else: w=(c==q0)&~ndi.binary_dilation(b==q0,np.ones((3,3)),iterations=9)

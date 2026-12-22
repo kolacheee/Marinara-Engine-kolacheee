@@ -1,5 +1,5 @@
 """the default party and the human foes of every kit: heroes.py [kit] -> /tmp/h/<kit>.png + <kit>/<party|foe>/N.png at 360x960"""
-import json,sys,os,subprocess,numpy as np; from PIL import Image
+import json,sys,os,subprocess,numpy as np; from PIL import Image; from light import levels,tint,weave
 KITS=dict(high_fantasy='medieval',wuxia_xianxia='eastern',post_apocalyptic='scrap',modern_day='modern',cyberpunk='cyber',space_opera='space',the_1920s='twenties')
 def l(face,hair,outfit,gear,hue,skin=None,**k): return dict(face=face,hair=hair,outfit=outfit,gear=gear,race='human',sex='f' if face in('fa','fb','fc') else 'm',colours={**{a:[b] for a,b in hue.items()},**({'skin':[skin]} if skin else {})},**k)
 A,B,C_,D_='#f0c8a4','#d9a27a','#a8704c','#74462f'
@@ -33,7 +33,10 @@ if __name__=='__main__':
                 for t,cc in enumerate(rr): p[(26+g)*5+t]=[*cc,255]
             for r,q in enumerate((0,1,1,2)):
                 for c,k in enumerate((3,0,5)):
-                    z=o[q*216:(q+1)*216,k*128+4:k*128+124]; z=z[:,::-1] if r==1 else z; im=p[z]; im[...,3]=np.where(im[...,3]>0,255,0); im[im[...,3]==0]=0; S[r*240+8:r*240+224,c*120:(c+1)*120]=im
+                    z=o[q*216:(q+1)*216,k*128+4:k*128+124]; z=z[:,::-1] if r==1 else z; im=p[z]; lv=levels(z)
+                    for w_ in(1,2):
+                        for sk in(0,1): m=(lv==w_)&(z>0)&((z<71)|(z>75))&(((z>=6)&(z<=10))==bool(sk)); im[m,:3]=tint(im[m,:3],w_,sk)
+                    im=weave(im,z); im[...,3]=np.where(im[...,3]>0,255,0); im[im[...,3]==0]=0; S[r*240+8:r*240+224,c*120:(c+1)*120]=im
             O=f"{D}out/{('party','foe')[x['id'][0]=='f']}-sprites/{kit}"; os.makedirs(O,exist_ok=True); Image.fromarray(S).save(f"{O}/{x['id'][1]}.png",optimize=True); row.append(np.concatenate([S[:240,120:240],S[240:480,:120]],1))
         if row: T.append(np.concatenate(row,1))
     m=max(t.shape[1] for t in T); a=np.concatenate([np.pad(t,((0,0),(0,m-t.shape[1]),(0,0))) for t in T]); bg=np.array([106,120,112]); Image.fromarray(np.where(a[...,3:]>0,a[...,:3],bg).astype(np.uint8)).save('/tmp/heroes.png')

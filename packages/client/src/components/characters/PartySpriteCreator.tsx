@@ -62,6 +62,7 @@ export function PartySpriteCreator({
   const failed = useRef(onError);
   failed.current = onError;
   useEffect(() => {
+    const latest = request;
     let active = true;
     void loadPeople()
       .then((lib) => lib.people())
@@ -73,7 +74,7 @@ export function PartySpriteCreator({
       });
     return () => {
       active = false;
-      request.current++;
+      latest.current++;
     };
   }, []);
   const looks = useMemo(() => catalogue?.[set]?.looks ?? [], [catalogue, set]);
