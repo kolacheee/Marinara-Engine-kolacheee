@@ -6164,6 +6164,7 @@
   "game.company.reason.recipe": "Choose a matching recipe.",
   "game.company.reason.same_bag": "Choose a different destination.",
   "game.company.reason.stash_full": "The stash is full.",
+  "game.company.reason.station_field": "A field is open ground for crops: a station goes in a building.",
   "game.company.reason.station_installed": "This station is already installed.",
   "game.company.reason.station_unavailable": "This station is unavailable in this setting.",
   "game.company.reason.unavailable": "Property is unavailable here.",

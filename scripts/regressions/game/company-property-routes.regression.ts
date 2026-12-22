@@ -185,6 +185,9 @@ try {
     job: { kind: "craft", station: "workbench", recipe: "planks" },
   });
   assert.equal(result.statusCode, 200, result.body);
+  // The pane says why the job can't run as soon as it is set, before a day of it is lost (no timber in the stash).
+  assert.equal((await view()).company.members["npc:ada"]!.jobStopped, "needs-inputs");
+  assert.equal(((await meta()).gameCompany as GameCompany).members["npc:ada"]!.jobStopped, undefined, "not saved");
   result = await act({ action: "orders", placeId: town.id, orders: [{ kind: "keep", item: "Planks", count: 20 }] });
   assert.equal(result.statusCode, 200, result.body);
   result = await act({ action: "orders", placeId: town.id, orders: [{ kind: "keep", item: "Planks", count: -1 }] });

@@ -80,6 +80,8 @@ const reserves = [{ id: "a", name: "Ana", card: null, post: { kind: "place", pla
 const meta = { gameCompany: company, gameReserves: reserves, gameInventory: [] };
 assert.equal(companyCanInstall(building, "forge", ["forge"]), undefined);
 assert.equal(companyCanInstall(undefined, "forge", ["forge"]), "needs-building");
+// A field is open ground for crops: no crafting station goes in one.
+assert.equal(companyCanInstall({ ...building, kind: "field" }, "workbench", ["workbench"]), "station-field");
 assert.equal(companyJobReason(company, town.id, { kind: "craft", station: "forge" }), "needs-forge");
 assert.equal(companyJobReason(company, town.id, { kind: "craft", station: "workbench" }), undefined);
 assert.equal(companyJobReason(company, "away", { kind: "sell" }), "needs-shop");

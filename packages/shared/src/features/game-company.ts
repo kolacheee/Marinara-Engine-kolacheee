@@ -417,6 +417,8 @@ export function companyCanInstall(
   available: readonly CompanyStation[],
 ): string | undefined {
   if (!building || building.lapsed) return "needs-building";
+  // A field is open ground for crops: a forge or a loom goes under a roof (playtest, 2026-12-22).
+  if (building.kind === "field") return "station-field";
   if (!available.includes(station)) return "station-unavailable";
   if (building.stations.includes(station)) return "station-installed";
   return undefined;
