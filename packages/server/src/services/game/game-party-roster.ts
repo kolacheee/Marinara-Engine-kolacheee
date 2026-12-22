@@ -114,6 +114,16 @@ export function findExistingGameCharacterCardIndex(
   return likelyMatches.length === 1 ? likelyMatches[0]!.index : -1;
 }
 
+/** The game cards of people who left the company, so that they return as they were. */
+export function gameFormerCards(meta: Record<string, unknown>): Array<Record<string, unknown>> {
+  return Array.isArray(meta.gameFormerCards) ? (meta.gameFormerCards as Array<Record<string, unknown>>) : [];
+}
+
+export function gameFormerCardOf(cards: Array<Record<string, unknown>>, name: string) {
+  const lookup = normalizeCharacterLookupName(name);
+  return cards.find((card) => typeof card.name === "string" && normalizeCharacterLookupName(card.name) === lookup);
+}
+
 export function buildPartyNpcId(name: string): string {
   const legacySlug = name
     .trim()
@@ -186,6 +196,7 @@ export interface MergeRecruitResult {
     gamePartyCharacterIds: string[];
     gameCharacterCards: Array<Record<string, unknown>>;
     gameReserves: GameReserve[];
+    gameFormerCards?: Array<Record<string, unknown>>;
   };
   /** Library-character (non-NPC) party ids to mirror onto the denormalized `characterIds` column. */
   mergedChatCharacterIds: string[];
@@ -230,12 +241,16 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
 
   const freshExistingCardIndex = findExistingGameCharacterCardIndex(freshCards, recruitName);
   const mergedCards = [...freshCards];
+  // Somebody who left and comes back is who they were: their own card, not the new one.
+  const former = gameFormerCards(current);
+  const returning = freshExistingCardIndex < 0 && !alreadyHere ? gameFormerCardOf(former, recruitName) : undefined;
   // Only write a card when this request actually generated/built one (existingCardIndex < 0). On the
   // reuse path (existingCardIndex >= 0, no LLM call) we never touch gameCharacterCards: if the fresh
   // array still has the card we keep it as-is (don't clobber a concurrent edit), and if it no longer
   // matches recruitName (a concurrent rename/remove) we do not resurrect the stale snapshot copy — that
   // would duplicate or revive a card while the handler reports cardCreated: false.
-  if (!toReserve && existingCardIndex < 0) {
+  if (!toReserve && returning) mergedCards.push(returning);
+  else if (!toReserve && existingCardIndex < 0) {
     if (freshExistingCardIndex >= 0) {
       mergedCards[freshExistingCardIndex] = nextCard;
     } else {
@@ -256,12 +271,13 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
             {
               id: recruitId,
               name: recruitName,
-              card: freshCards[freshExistingCardIndex] ?? nextCard,
+              card: freshCards[freshExistingCardIndex] ?? returning ?? nextCard,
               post: gameCampRoom(reserves)
                 ? { kind: "camp" }
                 : (input.reservePost ?? { kind: "place", placeId: "Unknown place" }),
             },
           ],
+    ...(returning ? { gameFormerCards: former.filter((card) => card !== returning) } : {}),
   };
   if (
     npcToTrack &&
@@ -298,8 +314,10 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
 export interface RemoveMemberInput {
   /** Fresh metadata read inside the patchMetadata queue (the queue-serialized current snapshot). */
   current: Record<string, unknown>;
-  /** The resolved party id (library id or `npc:<slug>`) to drop from the party. */
+  /** The resolved party id (library id or `npc:<slug>`) to drop from the party or the reserve. */
   removedId: string;
+  /** Whose card is put away with them. */
+  removedName: string;
   /** Setup-config from the request-time snapshot; used only when `current` carries none. */
   fallbackSetupConfig: GameSetupConfig;
   /** Chat `characterIds` column from the request; used only as a fallback party source. */
@@ -310,6 +328,9 @@ export interface RemoveMemberResult {
   patch: {
     gameSetupConfig: GameSetupConfig;
     gamePartyCharacterIds: string[];
+    gameReserves: GameReserve[];
+    gameCharacterCards: Array<Record<string, unknown>>;
+    gameFormerCards: Array<Record<string, unknown>>;
   };
   /** Library-character (non-NPC) party ids to mirror onto the denormalized `characterIds` column. */
   mergedChatCharacterIds: string[];
@@ -321,21 +342,31 @@ export interface RemoveMemberResult {
  * Mirror of mergeRecruitIntoGameMetadata for the /party/remove handler: the prune is applied to the
  * fresh `current` party read inside the patchMetadata queue rather than the request-time snapshot, so a
  * concurrent /party/recruit (or another /party/remove) that committed first is not reverted by a stale
- * blob write. gameCharacterCards is intentionally left out of the patch — removing a member from the
- * party never deletes its card — so the fresh card array is preserved untouched (#2627, residual
- * concurrency facet of #2613).
+ * blob write (#2627, residual concurrency facet of #2613). Their card is not deleted: it moves out of the
+ * party's cards, which count who eats, fights and is paid, into gameFormerCards, and comes back if they do.
  */
 export function removeMemberFromGameMetadata(input: RemoveMemberInput): RemoveMemberResult {
-  const { current, removedId, fallbackSetupConfig, chatCharacterIds } = input;
+  const { current, removedId, removedName, fallbackSetupConfig, chatCharacterIds } = input;
 
   const freshSetupConfig = (current.gameSetupConfig as GameSetupConfig | null) ?? fallbackSetupConfig;
   const freshPartyIds = getStoredPartyCharacterIds(current, freshSetupConfig, chatCharacterIds);
   const mergedPartyIds = freshPartyIds.filter((id) => id !== removedId);
+  const reserves = gameReservesFromMetadata(current);
+  const cards = Array.isArray(current.gameCharacterCards)
+    ? (current.gameCharacterCards as Array<Record<string, unknown>>)
+    : [];
+  const left = reserves.find((reserve) => reserve.id === removedId)?.card ?? gameFormerCardOf(cards, removedName);
+  const former = gameFormerCards(current);
 
   return {
     patch: {
       gameSetupConfig: syncSetupConfigPartyIds(freshSetupConfig, mergedPartyIds),
       gamePartyCharacterIds: mergedPartyIds,
+      gameReserves: reserves.filter((reserve) => reserve.id !== removedId),
+      gameCharacterCards: cards.filter((card) => card !== left),
+      gameFormerCards: left
+        ? [...former.filter((card) => card !== gameFormerCardOf(former, removedName)), left]
+        : former,
     },
     mergedChatCharacterIds: mergedPartyIds.filter((id) => !isPartyNpcId(id)),
   };

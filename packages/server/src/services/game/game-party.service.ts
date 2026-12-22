@@ -55,6 +55,8 @@ import {
   findGameNpcByName,
   buildNpcRecruitCharacterSourceCard,
   findExistingGameCharacterCardIndex,
+  gameFormerCardOf,
+  gameFormerCards,
   gameCardsForPrompt,
   characterNamesLikelyMatch,
   normalizeGeneratedGameCharacterCard,
@@ -699,7 +701,10 @@ export function createGameParty(db: DB) {
       };
     if (!currentPartyIds.includes(recruitId) && !gameCompanyRoom({ partyIds: currentPartyIds, reserves }))
       throw new GameCompanyFullError();
-    const existingCardIndex = findExistingGameCharacterCardIndex(currentCards, recruitName);
+    // (a card kept from an earlier stay counts: nobody is written anew when they come back)
+    const formerCard = gameFormerCardOf(gameFormerCards(meta), recruitName);
+    const knownCards = formerCard ? [...currentCards, formerCard] : currentCards;
+    const existingCardIndex = findExistingGameCharacterCardIndex(knownCards, recruitName);
     const alreadyInParty = currentPartyIds.includes(recruitId);
     if (alreadyInParty && existingCardIndex >= 0) {
       return {
@@ -740,7 +745,7 @@ export function createGameParty(db: DB) {
     };
 
     if (existingCardIndex >= 0) {
-      nextCard = currentCards[existingCardIndex]!;
+      nextCard = knownCards[existingCardIndex]!;
     }
 
     if (existingCardIndex < 0) {
@@ -957,7 +962,8 @@ export function createGameParty(db: DB) {
     }
 
     const currentPartyIds = getStoredPartyCharacterIds(meta, setupConfig, chatCharacterIds);
-    if (currentPartyIds.length === 0) {
+    const reserves = gameReservesFromMetadata(meta);
+    if (currentPartyIds.length + reserves.length === 0) {
       throw new Error("There are no party members to remove");
     }
 
@@ -995,6 +1001,10 @@ export function createGameParty(db: DB) {
       currentParty.push({ id, row: null as never, name, lookup: normalizeCharacterLookupName(name) });
     }
 
+    // Somebody in reserve can leave, or die, as well.
+    for (const { id, name } of reserves)
+      currentParty.push({ id, row: null as never, name, lookup: normalizeCharacterLookupName(name) });
+
     let matches = currentParty.filter((candidate) => candidate.lookup === requestedLookup);
     if (matches.length === 0 && requestedLookup.length >= 3) {
       matches = currentParty.filter(
@@ -1013,9 +1023,8 @@ export function createGameParty(db: DB) {
     const removed = matches[0]!;
     // Apply the prune against the freshest committed party inside the patchMetadata updater rather than
     // the request-time snapshot, so a concurrent /party/recruit (or another /party/remove) committed
-    // during this handler is not reverted by a stale blob write. gameCharacterCards is left untouched —
-    // removing a member never deletes its card — which also preserves a concurrent recruit's freshly
-    // added card (#2627, residual concurrency facet of #2613).
+    // during this handler is not reverted by a stale blob write. The card is put away, not deleted, from the
+    // same fresh list, so a concurrent recruit's new card stays (#2627, residual concurrency facet of #2613).
     // The characterIds mirror rides in the same patchMetadataWithCharacterIds critical section as the
     // metadata patch, so both writes are serialized under the per-chat queue and the returned chat
     // reflects both.
@@ -1023,6 +1032,7 @@ export function createGameParty(db: DB) {
       const { patch, mergedChatCharacterIds } = removeMemberFromGameMetadata({
         current,
         removedId: removed.id,
+        removedName: removed.name,
         fallbackSetupConfig: setupConfig,
         chatCharacterIds,
       });

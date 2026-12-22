@@ -112,6 +112,7 @@ function withoutCompanions(
     const left = removeMemberFromGameMetadata({
       current,
       removedId,
+      removedName: name,
       fallbackSetupConfig: (meta.gameSetupConfig ?? {}) as GameSetupConfig,
       chatCharacterIds: characterIds,
     });

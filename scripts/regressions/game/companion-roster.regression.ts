@@ -234,3 +234,36 @@ console.log("active party, recruit capacity, reserve posts and Marinara welcome 
   assert.equal(gameMayJoinLine({}, null), "");
 }
 console.log("people who may ask to join ok");
+
+// Somebody who leaves is no longer counted, and comes back with the card they had.
+{
+  const { removeMemberFromGameMetadata } =
+    await import("../../../packages/server/src/services/game/game-party-roster.js");
+  const leave = (current: Record<string, unknown>, n: number) =>
+    removeMemberFromGameMetadata({
+      current,
+      removedId: `npc:member-${n}`,
+      removedName: `Member ${n}`,
+      fallbackSetupConfig: setup,
+      chatCharacterIds: [],
+    }).patch;
+  const fewer: Record<string, unknown> = { ...company, ...leave({ ...company }, 1) };
+  assert.equal(activeGamePartyCards(fewer).length, 3, "food, danger and pay count three");
+  const smaller: Record<string, unknown> = { ...fewer, ...leave(fewer, 5) };
+  assert.equal(gameReservesFromMetadata(smaller).length, GAME_COMPANY_MAX - 5, "a reserve can leave too");
+  const back = mergeRecruitIntoGameMetadata({
+    current: smaller,
+    recruitId: "npc:member-1",
+    recruitName: "Member 1",
+    nextCard: { name: "Member 1", hp: 99 },
+    existingCardIndex: 0,
+    fallbackSetupConfig: setup,
+    chatCharacterIds: [],
+  }).patch;
+  assert.equal(back.gameCharacterCards.find((card) => card.name === "Member 1")!.hp, 1);
+  assert.deepEqual(
+    back.gameFormerCards!.map((card) => card.name),
+    ["Member 5"],
+  );
+}
+console.log("leaving and coming back ok");
