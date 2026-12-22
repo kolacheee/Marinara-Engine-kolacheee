@@ -138,7 +138,7 @@ const hands: GameReserve[] = ["Ada", "Bo", "Cy", "Di"].map((name) => ({
   card: null,
   post: { kind: "place", placeId: "town" },
 }));
-const worked = (farm: CompanyLand, field = true, tool = true, who = 0) => {
+const worked = (farm: CompanyLand, field = true, tool = true, who = 0, kind: "farm" | "gather" = "farm") => {
   const company = {
     buildings: field
       ? [
@@ -157,15 +157,13 @@ const worked = (farm: CompanyLand, field = true, tool = true, who = 0) => {
         ]
       : [],
     stashes: { town: { items: tool ? [{ id: "hoe", name: "Hoe", quantity: 1 }] : [], money: 0, orders: [] } },
-    members: Object.fromEntries(
-      hands.map((r) => [r.id, { since: 0, wagePerDay: 0, morale: 50, job: { kind: "farm" } }]),
-    ),
+    members: Object.fromEntries(hands.map((r) => [r.id, { since: 0, wagePerDay: 0, morale: 50, job: { kind } }])),
     supplies: [],
     currency: [],
   } as unknown as GameCompany;
   const world = {
     seed: 7,
-    places: { town: { gather: [], farm, recipes: [], worth: {}, taste: null, dayFood: 10 } },
+    places: { town: { gather: [farm], farm, recipes: [], worth: {}, taste: null, dayFood: 10 } },
     skills: {},
     loyalty: {},
     magic: false,
@@ -175,7 +173,7 @@ const worked = (farm: CompanyLand, field = true, tool = true, who = 0) => {
   return companyJobDay({
     company,
     reserve: hands[who]!,
-    job: { kind: "farm" },
+    job: { kind },
     inventory: [],
     world,
     day: 3,
@@ -190,4 +188,11 @@ const grown = (["scarce", "some", "plenty"] as const).map((amount) => worked(lan
 assert.ok(grown[0]! < grown[1]! && grown[1]! < grown[2]!, grown.join());
 assert.ok(worked(land("plenty", "fine")).made["fine Barley"]! > 0);
 assert.equal(worked(land("some")).practice!.skill, "farming");
+// A field is worth having: its rows bring in more than picking the same crop wild (playtest, 2026-12-22: a gatherer
+// with the field's hoe brought in more barley than the farmer).
+for (const amount of ["scarce", "some", "plenty"] as const) {
+  const sown = worked(land(amount)).made.Barley!;
+  const wild = worked(land(amount), true, true, 0, "gather").made.Barley!;
+  assert.ok(sown >= 1.25 * wild, `${amount}: farmed ${sown}, gathered ${wild}`);
+}
 console.info("riches: every material has its rich and poor regions; quality carries through; farming");
