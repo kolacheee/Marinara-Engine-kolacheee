@@ -557,12 +557,24 @@ function wedge(a0, a1, round, h) {
 export function buildInterior(pl, opt = {}) {
   const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ }) : null;
   if (!K) return buildInterior0(pl, opt);
-  const keepM = {}, keepB = {};
-  for (const [k, fn] of Object.entries(K.mat)) { keepM[k] = mat[k]; mat[k] = fn; }
-  for (const [k, fn] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = fn; }
+  return inKit(K, () => buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }));
+}
+/** Run `fn` with a kit's materials and furniture standing in for the medieval ones. */
+function inKit(K, fn) {
+  const keepM = {}, keepB = {}, keepT = TO;
+  for (const [k, f] of Object.entries(K.mat)) { keepM[k] = mat[k]; mat[k] = f; }
+  for (const [k, f] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = f; }
   TO = K.tex || null;
-  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }); }
-  finally { TO = null; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
+  try { return fn(); }
+  finally { TO = keepT; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
+}
+const pieceKits = {};
+/** One piece of a setting's household furniture (kit null: the medieval house's), w x d cells, front facing +z, for a
+ *  room another scene draws (dungeon3d's manors, keeps and temples; a company's stations). `rnd` picks its colours. */
+export function furniturePiece(kit, type, w, d, o = {}, rnd = null) {
+  const K = kit ? (pieceKits[kit] ??= makeKit(kit, { box, cyl, flame, build, fitTo, SZ })) : null, keep = Math.random;
+  if (rnd) Math.random = rnd;
+  try { const make = () => BUILD[type]?.(w, d, { forms: true, p: {}, ...o }) || null; return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
 }
 function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;

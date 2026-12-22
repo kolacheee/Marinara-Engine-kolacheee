@@ -59,7 +59,7 @@ import {
   paintDungeonWall,
   paintDungeonWay,
 } from "../../lib/dungeon-paint";
-import type { Dungeon3dApi } from "../../lib/dungeon3d/scene";
+import type { Dungeon3dApi, Dungeon3dSite } from "../../lib/dungeon3d/scene";
 import { Dungeon3dView } from "./Dungeon3dView";
 import { overworld3dOn } from "./Overworld3dView";
 
@@ -425,6 +425,14 @@ export function DungeonMapView({
     return kept.rooms.filter((_, index) => !seen.has(index));
   }, [kept]);
   const foundTraps = useMemo(() => (kept?.traps ?? []).filter((trap) => trap.found), [kept]);
+  // What the 3D scene draws of a planned building beside its cells: the ways to its other floors and the found traps.
+  // Keyed by what it holds, so a step taken doesn't rebuild the scene.
+  const siteKey = kept?.links?.length || foundTraps.length ? JSON.stringify([kept?.site?.level ?? 0, kept?.links ?? [], foundTraps.map(({ x, y }) => ({ x, y }))]) : null;
+  const site3d = useMemo<Dungeon3dSite | null>(() => {
+    if (!siteKey) return null;
+    const [level, siteLinks, traps] = JSON.parse(siteKey) as [number, Dungeon3dSite["links"], Dungeon3dSite["traps"]];
+    return { level, links: siteLinks, traps };
+  }, [siteKey]);
   const draw = useCallback(
     (cam: Point, frame = 1) => {
       const canvas = canvasRef.current;
@@ -737,6 +745,7 @@ export function DungeonMapView({
             setting={setting}
             tilePack={pack === "loading" ? null : pack}
             map={cells}
+            site={site3d}
             at={kept.at}
             onApi={(api) => {
               api3d.current = api;

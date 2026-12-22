@@ -8,6 +8,7 @@ import { build, plain, M } from '../hd2d/models.js';
 import { chiselled } from './forge.js';
 import { FINE_PROPS, sarcophagus, kerb, grey, dressed } from './props-fine.js';
 import { STATION_PROPS, hatch } from './props-station.js';
+import { HOUSE_PROPS } from './props-house.js';
 
 const owLoader = new THREE.TextureLoader();
 const owCache = {};
@@ -124,4 +125,7 @@ const PLAIN_PROPS = {
   },
 };
 /** Builders per set: index = prop slot (0..7; 5 is always the way out). */
-export const SET_PROPS = Object.fromEntries(Object.entries(PLAIN_PROPS).map(([set, plain]) => [set, Array.from({ length: 8 }, (_, i) => plain[i] || (FINE_PROPS[set] || STATION_PROPS[set])[i])]));
+export const SET_PROPS = {
+  ...Object.fromEntries(Object.entries(PLAIN_PROPS).map(([set, plain]) => [set, Array.from({ length: 8 }, (_, i) => plain[i] || (FINE_PROPS[set] || STATION_PROPS[set])[i])])),
+  ...HOUSE_PROPS,
+};

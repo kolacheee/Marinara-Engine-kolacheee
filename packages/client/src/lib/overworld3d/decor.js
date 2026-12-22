@@ -5,6 +5,7 @@ import { Frame, box, gable, hip, cyl, spire } from './kit.js';
 import { hash2 } from './noise.js';
 import * as STY from './styles.js';
 import { tagMarks } from './landmarks.js';
+import { standingStones } from './landmarks-more.js';
 import { castle, church, windmill } from './grand-medieval.js';
 import { hall, medStall, ruinTower } from './refined.js';
 export { castle, church, windmill, hall, ruinTower };
@@ -263,19 +264,17 @@ export function outside(W, s, K, o) {
       const heap = new THREE.ConeGeometry(.35, .22, 7); heap.translate(.55, .11, .3); K.push('#6a6058', f.apply(heap));
       box(K, f, 'wood', .16, .08, .1, -.45, 0, .35); break; }
   }
-  // a mage's tower, a ruined tower, a wayside shrine
-  // rad: the footprint's half-size, kept clear of water, the streets of built-up ground, roads and towns all round
-  const near = (fn, rMin = 2, rMax = 5, rad = .6) => { const ring = [[0, 0], [rad, 0], [-rad, 0], [0, rad], [0, -rad]];
+  // a ruined tower, a wayside shrine; the rest of the tags are in landmarks.js
+  // rad: the footprint's half-size (trees keep off it and off the ground before it, so they never hide it); want: a further test of the spot; kept clear of water, the streets of built-up ground, roads and towns all round
+  const near = (fn, rMin = 2, rMax = 5, rad = .6, want) => { const ring = [[0, 0], [rad, 0], [-rad, 0], [0, rad], [0, -rad]];
     const bad = (x, z) => ring.some(([dx, dz]) => { const px = x + dx, pz = z + dz, u = Math.floor(pz) * W.UW + Math.floor(px); return W.own[u] >= 0 || W.isWater(px, pz) || W.roadDist(px, pz) < .5; });
     for (let t = 0; t < 300; t++) { const a = R() * 6.28, r = rMin + R() * (rMax - rMin); let x = o.M[0] + Math.cos(a) * r, z = o.M[1] + Math.sin(a) * r;
     // on built-up ground (cyberpunk sprawl) the landmark takes a whole block, centred between its streets, in place of the block's building
     if (W.urb?.[Math.floor(z) * W.UW + Math.floor(x)]) { const bx = Math.floor((x - 2) / 2) * 2 + 3, bz = Math.floor((z - 2) / 2) * 2 + 3, k = (W.urbBlocks || []).findIndex((b) => b.x === bx && b.z === bz);
-      if (k < 0 || W.isTaken(bx, bz, .9)) continue; x = bx; z = bz; W.urbBlocks.splice(k, 1); W.taken.push([x, z, .6]); fn(x, W.heightAt(x, z), z); return; }
-    if (bad(x, z) || W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0 || W.isWater(x, z) || W.roadDist(x, z) < .6 || W.riverDist(x, z) < .5 || W.lookName(x, z) === 'mountains' || W.isTaken(x, z, .6)) continue; W.taken.push([x, z, .6]); fn(x, W.heightAt(x, z), z); return; } };
-  if (tags.has('mage_tower')) near((x, y, z) => { const f = new Frame(x, y - .05, z, 0); cyl(K, f, 'limestone', .22, .17, 1.7, 0, 0, 0, 8); cyl(K, f, 'limestone', .26, .26, .12, 0, 1.4, 0, 8); spire(K, f, '#4a3a7a', .26, .7, 0, 1.7, 0, 8); box(K, f, '#3a2e24!e', .06, .1, .02, 0, 1.2, .18); });
+      if (k < 0 || W.isTaken(bx, bz, .9) || t < 220 && W.urbBlocks.some((b) => b.x === bx && b.z === bz + 2)) continue;   // best with nothing standing before it
+      x = bx; z = bz; W.urbBlocks.splice(k, 1); W.taken.push([x, z, .6]); fn(x, W.heightAt(x, z), z); return true; }
+    if (bad(x, z) || W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0 || W.isWater(x, z) || W.roadDist(x, z) < .6 || W.riverDist(x, z) < .5 || W.lookName(x, z) === 'mountains' || W.isTaken(x, z, .6) || want && !want(x, z)) continue; W.taken.push([x, z, Math.max(.6, rad)]); if (rad > .6) W.taken.push([x, z + rad + .3, .6], [x, z + rad + .95, .5]); fn(x, W.heightAt(x, z), z); return true; } };
   if (tags.has('ruin')) near((x, y, z) => { const f = new Frame(x, y - .05, z, R() * 6); ruinTower(K, f, R); });
-  if (tags.has('holy_site') || tags.has('temple') && o.rank === 0) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 6); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; box(K, f, 'rubble', .1, .3 + (i % 3) * .05, .07, Math.cos(a) * .45, 0, Math.sin(a) * .45, -a); } box(K, f, 'rubble', .22, .08, .14, 0, 0, 0); }, 1.5, 3);
-  if (tags.has('crossroads')) near((x, y, z) => { const f = new Frame(x, y - .03, z, 0); box(K, f, 'wallstone', .12, .05, .12, 0, 0, 0); box(K, f, 'wood', .035, .32, .035, 0, .05, 0); box(K, f, 'wood', .16, .03, .03, 0, .28, 0); }, 1.2, 2.5);
-  if (tags.has('forest_edge')) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 3); for (let i = 0; i < 5; i++) { const g = new THREE.CylinderGeometry(.04, .04, .5, 6); g.rotateZ(Math.PI / 2); g.translate(0, .04 + (i > 2 ? .07 : 0), (i % 3 - 1) * .08); K.push('bark', f.apply(g)); } box(K, f, 'wood', .5, .2, .35, .7, 0, 0); gable(K, f, ROOFW(o.winter, 'roof_brown'), .5, .35, .2, .9, .05, 'wood'); }, 1.5, 3.5);
+  if (tags.has('temple') && o.rank === 0 && !tags.has('holy_site')) near((x, y, z) => standingStones(K, new Frame(x, y - .03, z, R() * 6)), 1.5, 3, .8);
   tagMarks(K, W, o, tags, R, near);
 }
