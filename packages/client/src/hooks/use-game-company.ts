@@ -1,0 +1,41 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  GameCompany,
+  GameReserve,
+  CompanyBuildingKind,
+  CompanyStation,
+  GameInventoryStack,
+} from "@marinara-engine/shared";
+import { api } from "../lib/api-client";
+export interface CompanyView {
+  company: GameCompany;
+  reason?: string;
+  placeId: string;
+  placeName: string;
+  placeNames: Record<string, string>;
+  reserves: GameReserve[];
+  holders: Array<string | null>;
+  inventory: GameInventoryStack[];
+  offers: Array<{ kind: CompanyBuildingKind; price: number; rent: number }>;
+  stations: Array<{ kind: CompanyStation; words: string; price: number }>;
+  recipes: Array<{ id: string; name: string; station: CompanyStation }>;
+}
+export function useGameCompany(chatId: string) {
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: ["game-company", chatId],
+    queryFn: () => api.get<CompanyView>(`/game/roster/company?chatId=${encodeURIComponent(chatId)}`),
+    refetchInterval: 5000,
+  });
+  const change = useMutation({
+    mutationFn: (change: Record<string, unknown>) => api.post("/game/roster/company", { chatId, change }),
+    onSuccess: async () => {
+      await Promise.all(
+        ["game-company", "chats", "game", "game-inventory"].map((key) =>
+          client.invalidateQueries({ queryKey: key === "chats" || key === "game" ? [key] : [key, chatId] }),
+        ),
+      );
+    },
+  });
+  return { ...query, change };
+}

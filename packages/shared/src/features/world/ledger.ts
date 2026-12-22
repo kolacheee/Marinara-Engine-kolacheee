@@ -1,3 +1,4 @@
+import { COMPANY_BUILDINGS, COMPANY_STATIONS } from "../game-company.js";
 // A world's ledger: what the story does to the world. The Game Master writes a deed or a
 // fact as a `[world: ...]` tag in its reply, answered in place against the world and the kinds of change
 // it allows. The ledger is those answered tags in the visible replies, oldest first, so a swipe, a
@@ -98,6 +99,10 @@ export interface WorldLedgerEntry {
   origin?: string;
   /** A home of the players' characters (homes.ts): the house in words, its owners, how it came to them (or
    *  went), what it cost or its month's rent, and the kind of house it is. */
+  building?: string;
+  stations?: string;
+  shop?: string;
+  market?: string;
   owned?: string;
   owner?: string;
   how?: string;
@@ -268,6 +273,10 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "relation",
       "arrived",
       "origin",
+      "building",
+      "stations",
+      "shop",
+      "market",
       "owned",
       "owner",
       "how",
@@ -304,6 +313,13 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       if (entry.status && !WORLD_HOME_STATUSES.some((status) => status === entry.status)) delete entry.status;
       if (entry.price !== undefined && worldHomePrice(entry.price) === undefined) delete entry.price;
       if (entry.house !== undefined && !WORLD_HOME_KEY.test(entry.house)) delete entry.house;
+      if (entry.building && !COMPANY_BUILDINGS.some((k) => k === entry.building)) return refuse("unreadable");
+      if (
+        entry.stations &&
+        entry.stations !== "none" &&
+        entry.stations.split(",").some((k) => !COMPANY_STATIONS.some((s) => s === k))
+      )
+        return refuse("unreadable");
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -659,6 +675,10 @@ function foldPresent(
       present.homes = worldHomesWith(present.homes ?? [], {
         placeId: at,
         words: entry.owned.trim(),
+        kind: COMPANY_BUILDINGS.find((k) => k === entry.building),
+        ...(entry.stations ? { stations: COMPANY_STATIONS.filter((k) => entry.stations!.split(",").includes(k)) } : {}),
+        ...(entry.shop ? { shop: entry.shop === "yes" } : {}),
+        ...(entry.market ? { market: entry.market === "yes" } : {}),
         how,
         owners,
         day: present.day,

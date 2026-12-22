@@ -1,3 +1,4 @@
+import { gameCompanyRoutes } from "./game-company.routes.js";
 import { z } from "zod";
 import { createGameHiring } from "../services/game/game-hiring.service.js";
 import { GameRouteRefusal } from "../services/game/game-request-results.js";
@@ -6,6 +7,7 @@ import type { FastifyInstance } from "fastify";
 import { gameRosterMoveSchema, moveGameRoster } from "../services/game/game-roster.service.js";
 
 export async function gameRosterRoutes(app: FastifyInstance) {
+  await app.register(gameCompanyRoutes);
   const hiring = createGameHiring(app.db);
   const chatQuery = z.object({ chatId: z.string().min(1) });
   app.get("/hiring-board", async (req, reply) => {

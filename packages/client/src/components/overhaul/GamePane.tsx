@@ -1,4 +1,5 @@
 import { CompanionNotes } from "./CompanionNotes";
+import { GameCompanyProperty } from "../game/GameCompanyProperty";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { gameReservesFromMetadata } from "@marinara-engine/shared";
 import { useChat } from "../../hooks/use-chats";
@@ -625,6 +626,7 @@ export function OvGamePane({
           <>
             <PartyTab members={members} cards={cards} inventory={inventory} onEditSheet={onEditSheet} roster={roster} />
             <GameHiringBoard />
+            <GameCompanyProperty />
           </>
         ) : null}
         {tab === "inventory"

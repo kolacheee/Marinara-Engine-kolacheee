@@ -434,3 +434,5 @@ export * from "./schemas/sprite-catalog.js";
 export * from "./schemas/package-documentation.schema.js";
 
 export * from "./utils/party-sprite.js";
+
+export * from "./features/game-company.js";

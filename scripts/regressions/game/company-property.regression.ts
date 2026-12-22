@@ -1,0 +1,191 @@
+import assert from "node:assert/strict";
+import {
+  companyCanInstall,
+  companyContext,
+  applyWorldTags,
+  companyJobReason,
+  companyOrdersSchema,
+  companyConvoy,
+  companyCapacity,
+  companyStations,
+  companyRecipeStation,
+  settleCompany,
+  worldHomeTag,
+  readToldLedger,
+  worldPresent,
+  WORLD_STARTER_KITS,
+  parseWorldKit,
+  compileGameWorld,
+  worldBriefSchema,
+  type GameWorld,
+  type GameCompany,
+  type CompanyBuilding,
+} from "../../../packages/shared/src/index.js";
+const parsed = parseWorldKit(WORLD_STARTER_KITS.find((k) => k.id === "high_fantasy")!);
+assert.ok(parsed.ok);
+const basis = {
+  kit: parsed.kit,
+  seed: 5,
+  grounding: "expand" as const,
+  brief: worldBriefSchema.parse({ briefVersion: 1, premise: "A company town.", places: [] }),
+};
+const world: GameWorld = { ...basis, world: compileGameWorld(basis) };
+const town = world.world.places.find((p) => p.rank !== undefined)!;
+const building: CompanyBuilding = {
+  placeId: town.id,
+  words: "Market stall",
+  owners: ["Hero"],
+  how: "rented",
+  price: 10,
+  day: 1,
+  kind: "stall",
+  stations: ["workbench"],
+  shop: true,
+  rentPerMonth: 10,
+  nextRentDay: 31,
+};
+const company: GameCompany = {
+  buildings: [building],
+  stashes: {
+    [town.id]: {
+      items: [
+        { id: "food", name: "Rations", quantity: 3 },
+        { id: "water", name: "Water", quantity: 3 },
+      ],
+      money: 20,
+      orders: [],
+    },
+  },
+  members: { a: { since: 1440, wagePerDay: 0, morale: 50 } },
+  currency: [{ name: "Copper", item: "coin:copper", value: 1 }],
+  supplies: ["food", "water"].map((id) => ({
+    id: id === "food" ? "provisions" : id,
+    label: id,
+    names: [id === "food" ? "Rations" : "Water"],
+    use: "day",
+    per: "member",
+    count: 1,
+    every: 1,
+    start: 7,
+    out: { effects: [], after: 1 },
+  })),
+};
+const reserves = [{ id: "a", name: "Ana", card: null, post: { kind: "place", placeId: town.id } }];
+const meta = { gameCompany: company, gameReserves: reserves, gameInventory: [] };
+assert.equal(companyCanInstall(building, "forge", ["forge"]), undefined);
+assert.equal(companyCanInstall(undefined, "forge", ["forge"]), "needs-building");
+assert.equal(companyJobReason(company, town.id, { kind: "craft", station: "forge" }), "needs-forge");
+assert.equal(companyJobReason(company, town.id, { kind: "craft", station: "workbench" }), undefined);
+assert.equal(companyJobReason(company, "away", { kind: "sell" }), "needs-shop");
+assert.equal(companyJobReason(company, town.id, { kind: "sell" }), undefined);
+assert.equal(companyCapacity(company, town.id), 20);
+const context = companyContext(meta, (id) => (id === town.id ? town.name : undefined));
+assert.equal(context.length, 1);
+assert.ok(context[0]!.includes("workbench") && context[0]!.includes("Ana") && context[0]!.includes("shop: yes"));
+assert.equal(companyRecipeStation({ id: "ingot", skill: "smithing" }), "forge");
+const nonMagic = { ...world, kit: { ...world.kit, id: "modern", family: "modern", summary: "A modern city." } };
+assert.ok(!companyStations(nonMagic).some((s) => s.kind === "enchanting"));
+const tag = worldHomeTag({ ...building, price: "10", place: town.name });
+const old = worldHomeTag({ words: "Old cottage", place: town.name, owners: ["Hero"], how: "given" });
+const answered = applyWorldTags(old + tag, world, []);
+assert.ok(JSON.stringify(answered).includes("workbench"));
+const folded = worldPresent(world, readToldLedger(old + tag));
+assert.equal(folded.homes?.length, 2);
+assert.equal(folded.homes?.[0]?.kind, undefined);
+assert.equal(folded.homes?.[1]?.kind, "stall");
+assert.deepEqual(folded.homes?.[1]?.stations, ["workbench"]);
+assert.equal(folded.homes?.[1]?.shop, true);
+assert.ok(companyOrdersSchema.safeParse([{ kind: "protect", item: "Potion", count: 1 }]).success);
+for (const orders of [
+  [{ kind: "keep", item: "", count: 1 }],
+  [{ kind: "keep", item: "Arrow", count: -1 }],
+  [{ kind: "keep", item: "Arrow", count: 1.5 }],
+  [
+    { kind: "keep", item: "Arrow", count: 1 },
+    { kind: "keep", item: "arrow", count: 2 },
+  ],
+])
+  assert.equal(companyOrdersSchema.safeParse(orders).success, false);
+const gear = [{ id: "sword", name: "Sword", quantity: 2, charges: 3 }];
+const move = { placeId: town.id, stackId: "sword", count: 1, from: {}, to: { stash: true as const } };
+const into = companyConvoy(company, gear, move, [undefined, "Ana"]);
+assert.ok(into.ok);
+assert.equal(into.stacks[0]?.quantity, 1);
+const kept = into.company.stashes[town.id]!.items.find((s) => s.name === "Sword")!;
+assert.equal(kept.charges, 3);
+const back = companyConvoy(
+  into.company,
+  into.stacks,
+  { ...move, stackId: kept.id, from: { stash: true }, to: { holder: "Ana" } },
+  [undefined, "Ana"],
+);
+assert.ok(back.ok);
+assert.equal(back.stacks.find((s) => s.holder === "Ana")?.charges, 3);
+assert.equal(
+  back.stacks.reduce((n, s) => n + s.quantity, 0),
+  2,
+);
+assert.equal(companyConvoy(company, gear, { ...move, to: { holder: "Away" } }, [undefined]).ok, false);
+assert.equal(companyConvoy(company, gear, { ...move, count: 3 }, [undefined]).ok, false);
+assert.equal(companyConvoy(company, [{ ...gear[0]!, bound: true }], move, [undefined]).ok, false);
+assert.deepEqual(gear, [{ id: "sword", name: "Sword", quantity: 2, charges: 3 }]);
+const fed = settleCompany(meta, 4 * 1440);
+assert.deepEqual(fed.company.stashes[town.id]!.items, []);
+assert.equal(fed.company.members.a!.hungry, false);
+assert.equal(fed.company.members.a!.thirsty, false);
+assert.deepEqual(settleCompany({ ...meta, gameCompany: fed.company }, 4 * 1440).lines, []);
+const hungry = settleCompany({ ...meta, gameCompany: fed.company }, 5 * 1440);
+assert.equal(hungry.company.members.a!.hungry, true);
+assert.equal(hungry.company.members.a!.thirsty, true);
+assert.deepEqual(hungry.company.stashes[town.id]!.items, [], "upkeep grants no starting supplies");
+const due = settleCompany(meta, 61 * 1440);
+assert.equal(due.company.stashes[town.id]!.money, 0);
+assert.equal(due.company.buildings[0]!.nextRentDay, 91);
+const unpaid = settleCompany({ ...meta, gameCompany: due.company }, 91 * 1440);
+assert.equal(unpaid.company.buildings[0]!.warnedDay, 91);
+assert.equal(unpaid.company.buildings[0]!.lapsed, undefined);
+const lapse = settleCompany({ ...meta, gameCompany: unpaid.company }, 92 * 1440);
+assert.equal(lapse.ended.length, 1);
+assert.equal(companyJobReason(lapse.company, town.id, { kind: "sell" }), "needs-shop");
+const purse = settleCompany(
+  {
+    ...meta,
+    gameCompany: { ...company, stashes: { [town.id]: { items: [], orders: [], money: 0 } } },
+    gameInventory: [{ id: "purse", item: "coin:copper", name: "Copper", quantity: 20 }],
+  },
+  31 * 1440,
+);
+assert.equal(purse.inventory[0]?.quantity, 10);
+const wage = settleCompany(
+  { ...meta, gameCompany: { ...company, members: { a: { since: 1440, wagePerDay: 3, morale: 50 } } } },
+  3 * 1440,
+);
+assert.equal(wage.company.stashes[town.id]!.money, 14);
+assert.equal(wage.company.members.a!.morale, 50, "no morale execution in step B");
+// Legacy home storage moves exactly once, even when its stack id collides with a carried item.
+const legacy = settleCompany(
+  {
+    ...meta,
+    gameInventory: gear,
+    gameHomeStores: { [`${town.id}:market stall`]: [{ id: "sword", name: "Old blade", quantity: 1, charges: 2 }] },
+  },
+  1440,
+);
+assert.equal(legacy.company.stashes[town.id]!.items.find((s) => s.name === "Old blade")?.charges, 2);
+assert.notEqual(legacy.company.stashes[town.id]!.items.find((s) => s.name === "Old blade")?.id, "sword");
+assert.deepEqual(legacy.homeStores[`${town.id}:market stall`], []);
+const again = settleCompany({ ...meta, gameCompany: legacy.company, gameHomeStores: legacy.homeStores }, 1440);
+assert.equal(again.company.stashes[town.id]!.items.filter((s) => s.name === "Old blade").length, 1);
+assert.equal(
+  companyStations({ ...world, kit: { ...world.kit, magic: false } }).some((s) => s.kind === "enchanting"),
+  false,
+);
+// A long settlement is the same as daily settlement, including the rental warning and lapse.
+let daily: Record<string, unknown> = meta;
+for (let day = 2; day <= 95; day++) {
+  const result = settleCompany(daily, day * 1440);
+  daily = { ...daily, gameCompany: result.company, gameInventory: result.inventory };
+}
+const once = settleCompany(meta, 95 * 1440);
+assert.deepEqual(daily.gameCompany, once.company);
+console.info("company property shared regressions passed");

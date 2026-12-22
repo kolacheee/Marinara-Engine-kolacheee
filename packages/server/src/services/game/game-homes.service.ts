@@ -153,7 +153,14 @@ export async function collectGameHomeRent(
   day: number,
   placeName: (placeId: string) => string | undefined,
 ): Promise<{ owed: string[] }> {
-  const due = worldHomesRentDue(homes, day);
+  const { settleGameCompany } = await import("./game-company.service.js");
+  await settleGameCompany(db, chatId);
+  const fresh = readMetadata((await createChatsStorage(db).getById(chatId))?.metadata);
+  const managed = (fresh.gameCompany as { buildings?: WorldHome[] } | undefined)?.buildings ?? [];
+  const due = worldHomesRentDue(
+    homes.filter((home) => !managed.some((b) => b.placeId === home.placeId && b.words === home.words)),
+    day,
+  );
   if (!due.length) return { owed: [] };
   const money = await gameHomeMoney(db, chatId);
   if (!money) return { owed: [] };

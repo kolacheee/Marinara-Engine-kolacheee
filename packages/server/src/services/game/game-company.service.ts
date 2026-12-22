@@ -1,0 +1,421 @@
+import { z } from "zod";
+import {
+  COMPANY_BUILDINGS,
+  COMPANY_STATIONS,
+  WORLD_HOMES_PENDING_MAX,
+  companyFromMetadata,
+  companyStash,
+  companyBuildingId,
+  companyPropertyAsk,
+  companyStations,
+  companyCanInstall,
+  companyConvoy,
+  companyCapacity,
+  companyOrdersSchema,
+  companyJobSchema,
+  companyJobReason,
+  companyRecipeStation,
+  worldRecipes,
+  settleCompany,
+  gameReservesFromMetadata,
+  activeGamePartyCards,
+  worldHomeTag,
+  worldHomesPendingFromMetadata,
+  readToldLedger,
+  worldPresent,
+  worldSupplies,
+  type CompanyBuilding,
+  type GameWorld,
+} from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
+import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
+import { COMBAT_DIRECTOR_NAMESPACE } from "./combat-director-session.js";
+import { withCombatDirectorLock } from "./combat-director-queue.js";
+import { parseMeta } from "./game-chat-records.js";
+import { gameRosterPlace } from "./game-roster-place.js";
+import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
+import { applyGameInventoryChangeHeld, loadGameInventoryItemBook } from "./game-inventory.service.js";
+import { loadGameWorld } from "./game-world.service.js";
+import { gameRepliesBefore } from "./game-market.service.js";
+import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
+import { GameRouteRefusal } from "./game-request-results.js";
+import { payGameInventoryCoinsTogether } from "@marinara-engine/shared";
+
+const endSchema = z.union([
+  z.object({ stash: z.literal(true) }).strict(),
+  z.object({ holder: z.string().min(1).optional() }).strict(),
+]);
+export const companyActionSchema = z.discriminatedUnion("action", [
+  z
+    .object({ action: z.literal("acquire"), kind: z.enum(COMPANY_BUILDINGS), how: z.enum(["bought", "rented"]) })
+    .strict(),
+  z.object({ action: z.literal("install"), buildingId: z.string(), station: z.enum(COMPANY_STATIONS) }).strict(),
+  z.object({ action: z.literal("shop"), buildingId: z.string(), enabled: z.boolean() }).strict(),
+  z
+    .object({
+      action: z.literal("convoy"),
+      placeId: z.string(),
+      stackId: z.string(),
+      count: z.number().int().positive(),
+      from: endSchema,
+      to: endSchema,
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("money"),
+      placeId: z.string(),
+      amount: z.number().int().positive().max(100000000),
+      deposit: z.boolean(),
+    })
+    .strict(),
+  z.object({ action: z.literal("orders"), placeId: z.string(), orders: companyOrdersSchema }).strict(),
+  z.object({ action: z.literal("job"), memberId: z.string(), job: companyJobSchema }).strict(),
+  z.object({ action: z.literal("post"), memberId: z.string(), placeId: z.string() }).strict(),
+]);
+export type CompanyAction = z.infer<typeof companyActionSchema>;
+export const companyNow = (meta: Record<string, unknown>) => {
+  const time = meta.gameTime as { day: number; hour: number; minute: number } | undefined;
+  return time ? time.day * 1440 + time.hour * 60 + time.minute : 1440;
+};
+const refused = (reason: string) => new GameRouteRefusal(409, { error: `Company action refused: ${reason}`, reason });
+const holdersAt = (meta: Record<string, unknown>, placeId: string) => [
+  undefined,
+  ...activeGamePartyCards(meta).map((c) => String(c.name)),
+  ...gameReservesFromMetadata(meta)
+    .filter((r) => r.post.kind === "camp" || r.post.placeId === placeId)
+    .map((r) => r.name),
+];
+const activePayers = (meta: Record<string, unknown>) => [
+  undefined,
+  ...activeGamePartyCards(meta).map((c) => String(c.name)),
+];
+
+/** Read the same ledger as homes; settlement folds legacy home storage into the place stash. */
+async function hydrateCompany(
+  db: DB,
+  chatId: string,
+  meta: Record<string, unknown>,
+  world: GameWorld,
+  money: GameHomeMoney | null,
+  elapsed = 0,
+) {
+  const company = companyFromMetadata(meta);
+  const replies = await gameRepliesBefore(db, chatId);
+  const present = worldPresent(world, [
+    ...replies.ledger,
+    ...readToldLedger(worldHomesPendingFromMetadata(meta).join("")),
+  ]);
+  company.buildings = (present.homes ?? []).map((home) => {
+    const prior = company.buildings.find((b) => companyBuildingId(b) === companyBuildingId(home));
+    const rent =
+      home.priceWords && money ? (gameHomeWorth(home.priceWords, money) ?? home.price ?? 0) : (home.price ?? 0);
+    return {
+      ...home,
+      kind: home.kind ?? "home",
+      stations: home.stations ?? [],
+      shop: home.shop ?? false,
+      market: home.market ?? /market|merchant/i.test(home.words),
+      rentPerMonth: home.how === "rented" ? rent : 0,
+      nextRentDay: prior?.nextRentDay ?? home.day + 30,
+      warnedDay: prior?.warnedDay,
+      lapsed: prior?.lapsed,
+      lapseRecorded: prior?.lapseRecorded,
+    } satisfies CompanyBuilding;
+  });
+  // Keep lapsed records as tombstones so a delayed GM echo cannot renew a failed rental.
+  for (const b of companyFromMetadata(meta).buildings.filter((b) => b.lapsed))
+    if (!company.buildings.some((n) => companyBuildingId(n) === companyBuildingId(b))) company.buildings.push(b);
+  for (const b of company.buildings) companyStash(company, b.placeId);
+  const resolved = meta.gameRuleset ? resolveGameRuleset(meta, await loadRulesetRegistry()) : undefined;
+  const book = resolved?.status === "ok" ? await loadGameInventoryItemBook(db, { chatId }, "player") : null;
+  company.supplies = worldSupplies(
+    world,
+    resolved?.status === "ok" ? resolved.definition : undefined,
+    (ref) => book?.entries.find((e) => e.item === ref)?.name,
+  );
+  company.currency = money?.family ?? [];
+  company.usual = money?.usual ? [...money.usual] : undefined;
+  const reserves = gameReservesFromMetadata(meta);
+  company.members = Object.fromEntries(
+    Object.entries(company.members).filter(([id]) => reserves.some((r) => r.id === id)),
+  );
+  for (const r of reserves)
+    company.members[r.id] ??= { since: Math.max(0, companyNow(meta) - elapsed), wagePerDay: 0, morale: 50 };
+  return company;
+}
+function tagFor(building: CompanyBuilding, place: string, how = building.how as string) {
+  return worldHomeTag({
+    ...building,
+    place,
+    how: how as CompanyBuilding["how"],
+    price: String(building.how === "rented" ? building.rentPerMonth : (building.price ?? 0)),
+  });
+}
+function pendingWith(meta: Record<string, unknown>, tag: string) {
+  const pending = worldHomesPendingFromMetadata(meta);
+  const owned = tag.match(/owned="[^"]*" place="[^"]*"/)?.[0];
+  const next = pending.filter((t) => !owned || !t.includes(owned));
+  if (next.length >= WORLD_HOMES_PENDING_MAX) throw refused("ledger-full");
+  return [...next, tag];
+}
+
+/** Called by the shared clock hook. Currency, upkeep and journal changes commit together. */
+export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
+  const money = await gameHomeMoney(db, chatId);
+  return withChatMetadataPatchQueue(chatId, () =>
+    db.transaction(() =>
+      applyGameInventoryChangeHeld(db, chatId, async (stacks, meta) => {
+        const world = await loadGameWorld(db, chatId, meta);
+        if (!world) return { stacks, journal: [], value: null };
+        const company = await hydrateCompany(db, chatId, meta, world, money, elapsed);
+        const result = settleCompany({ ...meta, gameCompany: company, gameInventory: stacks }, companyNow(meta));
+        let pending = worldHomesPendingFromMetadata(meta);
+        for (const b of result.company.buildings.filter((b) => b.lapsed && !b.lapseRecorded)) {
+          const name = world.world.places.find((p) => p.id === b.placeId)?.name ?? b.placeId;
+          const tag = tagFor(b, name, "left");
+          // A busy pending ledger must not block upkeep. Retry the lapse tag after the next reply.
+          if (
+            pending.length < WORLD_HOMES_PENDING_MAX ||
+            pending.some((t) => t.includes(`owned="${b.words}" place="${name}"`))
+          ) {
+            pending = pendingWith({ gameHomesPending: pending }, tag);
+            b.lapseRecorded = true;
+          }
+        }
+        if (
+          !result.lines.length &&
+          JSON.stringify(result.company) === JSON.stringify(meta.gameCompany) &&
+          JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
+        )
+          return { stacks, journal: [], value: result.company };
+        return {
+          stacks: JSON.stringify(result.inventory) === JSON.stringify(stacks) ? stacks : result.inventory,
+          journal: [],
+          events: result.lines.map((content) => ({ title: "Company upkeep", content })),
+          metadata: { gameCompany: result.company, gameHomesPending: pending, gameHomeStores: result.homeStores },
+          value: result.company,
+        };
+      }),
+    ),
+  );
+}
+
+export function createGameCompany(db: DB) {
+  const chats = createChatsStorage(db);
+  async function context(chatId: string, meta: Record<string, unknown>) {
+    const place = await gameRosterPlace(db, chatId, meta);
+    const fight = await createGameEngineStateStorage(db).getLatest(chatId, COMBAT_DIRECTOR_NAMESPACE);
+    const reason =
+      meta.encounterActive === true || meta.gameActiveState === "combat" || (fight && !parseMeta(fight.state).outcome)
+        ? "combat"
+        : meta.gameDungeonMap
+          ? "dungeon"
+          : !place.settlement
+            ? "elsewhere"
+            : undefined;
+    return { place, reason };
+  }
+  async function view(chatId: string) {
+    const chat = await chats.getById(chatId);
+    if (!chat || chat.mode !== "game") return new GameRouteRefusal(404, { error: "Game not found" });
+    await settleGameCompany(db, chatId);
+    const meta = parseMeta((await chats.getById(chatId))!.metadata);
+    const { place, reason } = await context(chatId, meta);
+    const money = await gameHomeMoney(db, chatId);
+    const company = companyFromMetadata(meta);
+    const town = place.world?.world.places.find((p) => p.id === place.id);
+    return {
+      company,
+      reason,
+      placeId: place.id,
+      placeName: place.name,
+      reserves: gameReservesFromMetadata(meta),
+      placeNames: Object.fromEntries(place.world?.world.places.map((p) => [p.id, p.name]) ?? []),
+      inventory: meta.gameInventory ?? [],
+      holders: holdersAt(meta, place.id),
+      offers:
+        town && money
+          ? COMPANY_BUILDINGS.map((kind) => ({ kind, ...companyPropertyAsk(kind, town.rank ?? 0, money.everyday) }))
+          : [],
+      stations: place.world && money ? companyStations(place.world, money.everyday) : [],
+      recipes: place.world
+        ? worldRecipes(place.world).map((r) => ({ id: r.id, name: r.output.item, station: companyRecipeStation(r) }))
+        : [],
+    };
+  }
+  async function act(chatId: string, action: CompanyAction) {
+    const chat = await chats.getById(chatId);
+    if (!chat || chat.mode !== "game") return new GameRouteRefusal(404, { error: "Game not found" });
+    await settleGameCompany(db, chatId);
+    const money = await gameHomeMoney(db, chatId);
+    try {
+      const result = await withChatMetadataPatchQueue(chatId, () =>
+        db.transaction(() =>
+          applyGameInventoryChangeHeld(db, chatId, async (stacks, meta) => {
+            const { place, reason } = await context(chatId, meta);
+            if (reason) throw refused(reason);
+            if (!place.world || !money) throw refused("unavailable");
+            let company = await hydrateCompany(db, chatId, meta, place.world, money);
+            const now = companyNow(meta);
+            let inventory = stacks;
+            let pending = worldHomesPendingFromMetadata(meta);
+            let reserves = gameReservesFromMetadata(meta);
+            let line = "";
+            const pay = (cost: number) => {
+              const paid = payGameInventoryCoinsTogether(
+                inventory,
+                activePayers(meta),
+                money.family,
+                cost,
+                money.usual,
+              );
+              if (!paid.ok) throw refused("money");
+              inventory = paid.stacks;
+            };
+            const building =
+              "buildingId" in action
+                ? company.buildings.find(
+                    (b) => companyBuildingId(b) === action.buildingId && b.placeId === place.id && !b.lapsed,
+                  )
+                : undefined;
+            if ("placeId" in action && action.placeId !== place.id) throw refused("elsewhere");
+            if (action.action === "acquire") {
+              const words = `${action.kind} on the market street`;
+              if (company.buildings.some((b) => b.placeId === place.id && b.words === words && !b.lapsed))
+                throw refused("already-owned");
+              const town = place.world.world.places.find((p) => p.id === place.id)!;
+              const quote = companyPropertyAsk(action.kind, town.rank ?? 0, money.everyday);
+              pay(action.how === "bought" ? quote.price : quote.rent);
+              const b: CompanyBuilding = {
+                placeId: place.id,
+                words,
+                owners: ["Party"],
+                how: action.how,
+                price: action.how === "rented" ? quote.rent : quote.price,
+                kind: action.kind,
+                stations: [],
+                shop: action.kind === "stall" || action.kind === "storefront",
+                market: true,
+                day: Math.floor(now / 1440),
+                rentPerMonth: action.how === "rented" ? quote.rent : 0,
+                nextRentDay: Math.floor(now / 1440) + 30,
+              };
+              company.buildings = [
+                ...company.buildings.filter((old) => companyBuildingId(old) !== companyBuildingId(b)),
+                b,
+              ];
+              companyStash(company, place.id);
+              pending = pendingWith(meta, tagFor(b, place.name));
+              line = `${action.how === "bought" ? "Bought" : "Rented"} ${words} in ${place.name} for ${action.how === "bought" ? quote.price : quote.rent}.`;
+            } else if (action.action === "install") {
+              const offers = companyStations(place.world, money.everyday);
+              const why = companyCanInstall(
+                building,
+                action.station,
+                offers.map((o) => o.kind),
+              );
+              if (why || !building) throw refused(why ?? "needs-building");
+              const offer = offers.find((o) => o.kind === action.station)!;
+              pay(offer.price);
+              building.stations.push(action.station);
+              pending = pendingWith(meta, tagFor(building, place.name));
+              line = `Installed ${offer.words} in ${building.words} for ${offer.price}.`;
+            } else if (action.action === "shop") {
+              if (
+                !building ||
+                !(
+                  building.kind === "stall" ||
+                  building.kind === "storefront" ||
+                  (building.kind === "home" && building.market)
+                )
+              )
+                throw refused("needs-shop");
+              building.shop = action.enabled;
+              pending = pendingWith(meta, tagFor(building, place.name));
+              line = `${building.words}: shop ${action.enabled ? "opened" : "closed"}.`;
+            } else if (action.action === "convoy") {
+              const moved = companyConvoy(company, inventory, action, holdersAt(meta, place.id));
+              if (!moved.ok) throw refused(moved.reason);
+              company = moved.company;
+              inventory = moved.stacks;
+              line = `Moved ${action.count} item(s) through the convoy at ${place.name}.`;
+            } else if (action.action === "money") {
+              if (!companyCapacity(company, place.id)) throw refused("needs-building");
+              const stash = companyStash(company, place.id);
+              if (action.deposit) {
+                pay(action.amount);
+                stash.money += action.amount;
+              } else {
+                if (stash.money < action.amount) throw refused("money");
+                const coin = [...money.family].sort((a, b) => a.value - b.value)[0]!;
+                if (action.amount % coin.value) throw refused("money");
+                stash.money -= action.amount;
+                inventory = [
+                  ...inventory,
+                  {
+                    id: `company-money-${crypto.randomUUID()}`,
+                    name: coin.name,
+                    item: coin.item,
+                    quantity: action.amount / coin.value,
+                  },
+                ];
+              }
+              line = `${action.deposit ? "Deposited" : "Withdrew"} ${action.amount} at ${place.name}.`;
+            } else if (action.action === "orders") {
+              if (!companyCapacity(company, place.id)) throw refused("needs-building");
+              companyStash(company, place.id).orders = action.orders;
+              line = `Standing orders updated at ${place.name}.`;
+            } else {
+              const reserve = reserves.find((r) => r.id === action.memberId);
+              if (!reserve) throw refused("member");
+              const member = company.members[reserve.id]!;
+              if (action.action === "post") {
+                if (!companyCapacity(company, place.id)) throw refused("needs-building");
+                if (reserve.post.kind === "place" && reserve.post.placeId !== place.id) throw refused("elsewhere");
+                reserve.post = { kind: "place", placeId: place.id };
+                member.since = now;
+                line = `${reserve.name} waits at ${place.name}.`;
+              } else {
+                const why = companyJobReason(
+                  company,
+                  reserve.post.kind === "place" ? reserve.post.placeId : undefined,
+                  action.job,
+                );
+                if (why) throw refused(why);
+                const job = action.job;
+                if (
+                  job.kind === "craft" &&
+                  (!job.recipe ||
+                    !worldRecipes(place.world).some(
+                      (r) => r.id === job.recipe && companyRecipeStation(r) === job.station,
+                    ))
+                )
+                  throw refused("recipe");
+                member.job = action.job;
+                member.jobMinutes = 0;
+                line = `${reserve.name}: ${action.job.kind} order saved; work has not started.`;
+              }
+            }
+            return {
+              stacks: inventory,
+              journal: [],
+              events: [{ title: "Company", content: line }],
+              metadata: { gameCompany: company, gameHomesPending: pending, gameReserves: reserves },
+              value: true,
+            };
+          }),
+        ),
+      );
+      return { saved: result?.value === true };
+    } catch (error) {
+      if (error instanceof GameRouteRefusal) return error;
+      throw error;
+    }
+  }
+  return {
+    view,
+    act: (chatId: string, action: CompanyAction) => withCombatDirectorLock(chatId, () => act(chatId, action)),
+  };
+}

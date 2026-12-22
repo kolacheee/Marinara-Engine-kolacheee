@@ -5,6 +5,7 @@ import { gameRosterPlace } from "./game-roster-place.js";
 import { z } from "zod";
 import {
   GAME_PARTY_SIZE,
+  companyFromMetadata,
   gameReservesFromMetadata,
   gameRosterCall,
   gameRosterRest,
@@ -146,7 +147,17 @@ export async function moveGameRoster(db: DB, move: z.infer<typeof gameRosterMove
       });
       // thrown, so a refused move writes nothing
       if (!moved.ok) throw new RosterRefused(moved.why);
-      return { metadata: moved.patch, characterIds: moved.characterIds };
+      const company = companyFromMetadata(current);
+      if (move.call) delete company.members[move.call];
+      if (move.rest) {
+        const time = current.gameTime as { day: number; hour: number; minute: number } | undefined;
+        company.members[move.rest] = {
+          since: time ? time.day * 1440 + time.hour * 60 + time.minute : 1440,
+          wagePerDay: 0,
+          morale: 50,
+        };
+      }
+      return { metadata: { ...moved.patch, gameCompany: company }, characterIds: moved.characterIds };
     });
     return { ok: true as const, sessionChat };
   } catch (error) {

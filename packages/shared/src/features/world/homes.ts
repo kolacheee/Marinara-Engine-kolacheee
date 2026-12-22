@@ -20,6 +20,10 @@ export type WorldHomeStatus = (typeof WORLD_HOME_STATUSES)[number];
 import { z } from "zod";
 
 export interface WorldHome {
+  kind?: "home" | "stall" | "storefront" | "workshop" | "warehouse";
+  stations?: Array<"forge" | "workbench" | "still" | "loom" | "stove" | "enchanting">;
+  shop?: boolean;
+  market?: boolean;
   /** The settlement it stands in. */
   placeId: string;
   /** The house in words, as the story names it ("a house on Bell Street"). */
@@ -60,6 +64,10 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 export function worldHomesWith(
   homes: WorldHome[],
   change: {
+    kind?: WorldHome["kind"];
+    stations?: WorldHome["stations"];
+    shop?: boolean;
+    market?: boolean;
     placeId: string;
     words: string;
     how: WorldHomeHow;
@@ -82,6 +90,11 @@ export function worldHomesWith(
   return [
     ...rest,
     {
+      ...(before ?? {}),
+      ...(change.kind ? { kind: change.kind } : {}),
+      ...(change.stations ? { stations: change.stations } : {}),
+      ...(change.shop !== undefined ? { shop: change.shop } : {}),
+      ...(change.market !== undefined ? { market: change.market } : {}),
       placeId: change.placeId,
       // The house keeps the words it was first named by.
       words: before?.words ?? change.words,
@@ -152,6 +165,7 @@ export function worldHomesLines(
 /** How the Game Master records a home, and when a character starts with one. */
 export function worldHomesInstructions(): string[] {
   return [
+    `- Owned property tags may also name building="home|stall|storefront|workshop|warehouse", stations="forge,workbench,still,loom,stove,enchanting" (installed kinds only, or "none"), shop="yes|no", and market="yes|no". Rented property counts as owned. Keep these fields when retelling a property tag.`,
     `- A home that belongs to the players' characters: [world: owned="the house in a few words, e.g. a house on Bell Street" place="Settlement" owner="Character name" how="${WORLD_HOME_GAINS.join('" | "')}" price="what it cost, or a month's rent" status="${WORLD_HOME_STATUSES.join('" | "')}"]. Several owners: owner="Name, Name". When it stops being theirs: how="sold", how="left" (a rented home given up) or how="lost". status is the kind of house it is, by its owners' wealth and standing.`,
     `- At the start of a game (or when a character joins), when it makes sense that a character already has a home, or the player says where they live, record it with how="start": a house that fits their wealth and standing, in the settlement they live in.`,
   ];
@@ -271,6 +285,10 @@ const quoted = (text: string) => text.replace(/["\[\]]/g, "").trim();
 
 /** The tag the Engine writes for a home bought or rented at its door, told with the next reply. */
 export function worldHomeTag(home: {
+  kind?: WorldHome["kind"];
+  stations?: WorldHome["stations"];
+  shop?: boolean;
+  market?: boolean;
   words: string;
   place: string;
   owners: readonly string[];
@@ -288,7 +306,7 @@ export function worldHomeTag(home: {
       ", ",
     )}" how="${home.how}"${home.price ? ` price="${quoted(home.price)}"` : ""}${home.status ? ` status="${home.status}"` : ""}${
     home.key ? ` house="${home.key}"` : ""
-  }${home.note ? ` note="${quoted(home.note)}"` : ""}]`;
+  }${home.kind ? ` building="${home.kind}"` : ""}${home.stations ? ` stations="${home.stations.join(",") || "none"}"` : ""}${home.shop !== undefined ? ` shop="${home.shop ? "yes" : "no"}"` : ""}${home.market !== undefined ? ` market="${home.market ? "yes" : "no"}"` : ""}${home.note ? ` note="${quoted(home.note)}"` : ""}]`;
 }
 
 /** The home tags the Engine has written and the next reply tells, kept on the game. */

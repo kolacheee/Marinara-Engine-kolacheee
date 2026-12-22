@@ -1,0 +1,354 @@
+// Company property and stored orders. Jobs are declarations only; no production or XP runs here.
+import { z } from "zod";
+import type { WorldHome } from "./world/homes.js";
+import { worldHomeAsk, worldHomeStoreKey, worldHomeStoresFromMetadata } from "./world/homes.js";
+import { worldHasMagic, worldKitArtFamily } from "./world/art-family.js";
+import type { GameWorld } from "./world/game-world.js";
+import type { WorldRecipe } from "./world/gather.js";
+import { worldSupplyState, worldSupplyTick, type WorldSupply, type WorldSupplyState } from "./world/supplies.js";
+import { gameReservesFromMetadata, activeGamePartyCards } from "./game-companion-roster.js";
+import {
+  gameInventoryBagKey,
+  type GameInventoryCoin,
+  type GameInventoryStack,
+} from "../utils/game-inventory-stacks.js";
+import { payGameInventoryCoinsTogether } from "../utils/game-inventory-coins.js";
+
+export const COMPANY_BUILDINGS = ["home", "stall", "storefront", "workshop", "warehouse"] as const;
+export type CompanyBuildingKind = (typeof COMPANY_BUILDINGS)[number];
+export const COMPANY_STATIONS = ["forge", "workbench", "still", "loom", "stove", "enchanting"] as const;
+export type CompanyStation = (typeof COMPANY_STATIONS)[number];
+export const COMPANY_CAPACITY: Record<CompanyBuildingKind, number> = {
+  home: 60,
+  stall: 20,
+  storefront: 80,
+  workshop: 100,
+  warehouse: 240,
+};
+export interface CompanyBuilding extends WorldHome {
+  kind: CompanyBuildingKind;
+  stations: CompanyStation[];
+  shop: boolean;
+  market?: boolean;
+  rentPerMonth: number;
+  nextRentDay: number;
+  warnedDay?: number;
+  lapsed?: boolean;
+  lapseRecorded?: boolean;
+}
+export const companyOrderSchema = z
+  .object({
+    kind: z.enum(["keep", "sell-over", "protect"]),
+    item: z.string().trim().min(1).max(120),
+    count: z.number().int().min(0).max(100000),
+  })
+  .strict();
+export type CompanyOrder = z.infer<typeof companyOrderSchema>;
+export const companyOrdersSchema = z
+  .array(companyOrderSchema)
+  .max(100)
+  .superRefine((orders, ctx) => {
+    const seen = new Set<string>();
+    for (const order of orders) {
+      const key = `${order.kind}:${order.item.toLowerCase()}`;
+      if (seen.has(key)) ctx.addIssue({ code: "custom", message: "Duplicate order" });
+      seen.add(key);
+    }
+  });
+export const companyJobSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("craft"),
+      station: z.enum(COMPANY_STATIONS),
+      recipe: z.string().min(1).max(120).optional(),
+    })
+    .strict(),
+  ...(["gather", "sell", "work", "rest", "guard"] as const).map((kind) => z.object({ kind: z.literal(kind) }).strict()),
+]);
+export type CompanyJob = z.infer<typeof companyJobSchema>;
+export interface CompanyMemberState {
+  job?: CompanyJob;
+  /** Reserved for step C's partial job progress, never advanced in step B. */
+  jobMinutes?: number;
+  since: number;
+  wagePerDay: number;
+  wagesOwed?: number;
+  hungry?: boolean;
+  thirsty?: boolean;
+  morale: number;
+  supplies?: Record<string, WorldSupplyState>;
+}
+export interface CompanyStash {
+  items: GameInventoryStack[];
+  money: number;
+  orders: CompanyOrder[];
+}
+export interface GameCompany {
+  buildings: CompanyBuilding[];
+  stashes: Record<string, CompanyStash>;
+  members: Record<string, CompanyMemberState>;
+  supplies: WorldSupply[];
+  currency: GameInventoryCoin[];
+  usual?: string[];
+}
+export function companyFromMetadata(meta: Record<string, unknown>): GameCompany {
+  const raw = meta.gameCompany as Partial<GameCompany> | undefined;
+  return structuredClone({
+    buildings: raw?.buildings ?? [],
+    stashes: raw?.stashes ?? {},
+    members: raw?.members ?? {},
+    supplies: raw?.supplies ?? [],
+    currency: raw?.currency ?? [],
+    usual: raw?.usual,
+  });
+}
+export function companyStash(company: GameCompany, placeId: string): CompanyStash {
+  return (company.stashes[placeId] ??= { items: [], money: 0, orders: [] });
+}
+export const companyBuildingId = worldHomeStoreKey;
+export function companyBuildingsHere(company: GameCompany, placeId: string) {
+  return company.buildings.filter((b) => b.placeId === placeId && !b.lapsed);
+}
+export function companyCapacity(company: GameCompany, placeId: string) {
+  return companyBuildingsHere(company, placeId).reduce((sum, b) => sum + COMPANY_CAPACITY[b.kind], 0);
+}
+export function companyHasShop(company: GameCompany, placeId: string) {
+  return companyBuildingsHere(company, placeId).some(
+    (b) => b.shop && (b.kind === "stall" || b.kind === "storefront" || (b.kind === "home" && b.market)),
+  );
+}
+export function companyRecipeStation(recipe: Pick<WorldRecipe, "id" | "skill">): CompanyStation {
+  if (recipe.skill === "enchanting") return "enchanting";
+  if (recipe.skill === "smithing") return "forge";
+  if (recipe.skill === "medicine") return "still";
+  if (recipe.skill === "cooking") return "stove";
+  return "workbench";
+}
+export function companyStations(
+  game: GameWorld,
+  everyday = 1,
+): Array<{ kind: CompanyStation; words: string; price: number }> {
+  const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  // Kit shop words win when the setting already names a station.
+  const magic = worldHasMagic(game.kit);
+  const words: Record<CompanyStation, string> = {
+    forge: family === "scifi" ? "Fabricator" : "Forge",
+    workbench: "Workbench",
+    still: family === "scifi" ? "Chemistry bench" : "Still",
+    loom: "Loom",
+    stove: "Stove",
+    enchanting: "Enchanting table",
+  };
+  return COMPANY_STATIONS.filter((kind) => kind !== "enchanting" || magic).map((kind) => ({
+    kind,
+    words: game.kit.shop?.find((g) => g.name.toLowerCase() === words[kind].toLowerCase())?.name ?? words[kind],
+    price: Math.max(1, Math.round(everyday * (kind === "enchanting" ? 100 : kind === "forge" ? 50 : 20))),
+  }));
+}
+export function companyCanInstall(
+  building: CompanyBuilding | undefined,
+  station: CompanyStation,
+  available: readonly CompanyStation[],
+): string | undefined {
+  if (!building || building.lapsed) return "needs-building";
+  if (!available.includes(station)) return "station-unavailable";
+  if (building.stations.includes(station)) return "station-installed";
+  return undefined;
+}
+export function companyJobReason(
+  company: GameCompany,
+  placeId: string | undefined,
+  job: CompanyJob,
+): string | undefined {
+  if (job.kind === "craft")
+    return placeId && companyBuildingsHere(company, placeId).some((b) => b.stations.includes(job.station))
+      ? undefined
+      : `needs-${job.station}`;
+  if (job.kind === "sell") return placeId && companyHasShop(company, placeId) ? undefined : "needs-shop";
+  if ((job.kind === "work" || job.kind === "guard") && !placeId) return "needs-place";
+  return undefined;
+}
+export function companyPropertyAsk(kind: CompanyBuildingKind, rank: number, everyday: number, prosperity?: string) {
+  const size = { home: 3, stall: 1, storefront: 2, workshop: 3, warehouse: 5 }[kind];
+  return worldHomeAsk(
+    { w: size, d: size, st: 1, dist: kind === "workshop" ? "craft" : "ware" },
+    prosperity,
+    everyday * (1 + Math.max(0, rank) * 0.25),
+  );
+}
+
+export interface CompanyConvoyMove {
+  placeId: string;
+  stackId: string;
+  count: number;
+  from: { stash: true } | { holder?: string };
+  to: { stash: true } | { holder?: string };
+}
+/** The server supplies eligible bag names from the active roster and reserves physically here. */
+export function companyConvoy(
+  company: GameCompany,
+  inventory: GameInventoryStack[],
+  move: CompanyConvoyMove,
+  holders: readonly (string | undefined)[],
+) {
+  const fail = (reason: string) => ({ ok: false as const, reason });
+  if (!companyCapacity(company, move.placeId)) return fail("needs-building");
+  const accessible = (end: CompanyConvoyMove["from"]) =>
+    "stash" in end || holders.some((h) => gameInventoryBagKey(h) === gameInventoryBagKey(end.holder));
+  if (!accessible(move.from) || !accessible(move.to)) return fail("elsewhere");
+  if (JSON.stringify(move.from) === JSON.stringify(move.to)) return fail("same-bag");
+  const next = structuredClone(company);
+  const stash = companyStash(next, move.placeId);
+  const bag = "stash" in move.from ? stash.items : inventory;
+  const source = bag.find(
+    (s) =>
+      s.id === move.stackId &&
+      ("stash" in move.from || gameInventoryBagKey(s.holder) === gameInventoryBagKey(move.from.holder)),
+  );
+  if (!source || !Number.isSafeInteger(move.count) || move.count < 1 || move.count > source.quantity)
+    return fail("item");
+  // Equipped/bound gear must be put away through the existing equipment flow first.
+  if (source.equipped || source.bound) return fail("equipped");
+  if ("stash" in move.to && stash.items.length >= companyCapacity(company, move.placeId)) return fail("stash-full");
+  const rest = bag.flatMap((s) =>
+    s !== source ? [s] : s.quantity === move.count ? [] : [{ ...s, quantity: s.quantity - move.count }],
+  );
+  const ids = new Set([...inventory, ...Object.values(next.stashes).flatMap((s) => s.items)].map((s) => s.id));
+  let id = source.id;
+  if (move.count !== source.quantity) {
+    let n = 1;
+    while (ids.has(`${source.id}-convoy-${n}`)) n++;
+    id = `${source.id}-convoy-${n}`;
+  }
+  const moved = { ...source, id, quantity: move.count, holder: "stash" in move.to ? undefined : move.to.holder };
+  let stacks = "stash" in move.from ? [...inventory] : rest;
+  if ("stash" in move.from) stash.items = rest;
+  if ("stash" in move.to) stash.items.push(moved);
+  else stacks = [...stacks, moved];
+  return { ok: true as const, company: next, stacks };
+}
+
+/** Pure lazy settlement. `now` is absolute game minutes (day * 1440 + hour * 60 + minute). */
+export function settleCompany(meta: Record<string, unknown>, now: number) {
+  const company = companyFromMetadata(meta);
+  let inventory = structuredClone((meta.gameInventory ?? []) as GameInventoryStack[]);
+  const lines: string[] = [];
+  const ended: CompanyBuilding[] = [];
+  if (!Number.isFinite(now) || now < 0)
+    return { company, inventory, lines, ended, homeStores: worldHomeStoresFromMetadata(meta) };
+  const reserves = gameReservesFromMetadata(meta);
+  const payers = [
+    undefined,
+    ...activeGamePartyCards(meta).flatMap((c) => (typeof c.name === "string" ? [c.name] : [])),
+  ];
+  const homeStores = structuredClone(worldHomeStoresFromMetadata(meta));
+  const ids = new Set([...inventory, ...Object.values(company.stashes).flatMap((s) => s.items)].map((s) => s.id));
+  for (const building of company.buildings.filter((b) => !b.lapsed)) {
+    const key = worldHomeStoreKey(building);
+    const held = homeStores[key];
+    if (!held?.length) continue;
+    const stash = companyStash(company, building.placeId);
+    for (const item of held) {
+      let id = item.id;
+      let serial = 1;
+      while (ids.has(id)) id = `${item.id}-home-${serial++}`;
+      ids.add(id);
+      stash.items.push({ ...item, id, holder: undefined });
+    }
+    homeStores[key] = [];
+    lines.push(`Moved stored goods from ${building.words} into the place's company stash.`);
+  }
+  const pay = (stash: CompanyStash, amount: number) => {
+    const fromStash = Math.min(stash.money, amount);
+    const rest = amount - fromStash;
+    const paid = rest
+      ? payGameInventoryCoinsTogether(inventory, payers, company.currency, rest, company.usual)
+      : undefined;
+    if (rest && !paid?.ok) return false;
+    stash.money -= fromStash;
+    if (paid?.ok) inventory = paid.stacks;
+    return true;
+  };
+  // Advance in calendar order so a rental that lapses cannot feed reserves for later days.
+  const first = Math.min(
+    now,
+    ...reserves.map((r) => company.members[r.id]?.since ?? now),
+    ...company.buildings.filter((b) => !b.lapsed && b.how === "rented").map((b) => b.nextRentDay * 1440),
+  );
+  for (let day = Math.floor(first / 1440); day <= Math.floor(now / 1440); day++) {
+    for (const b of company.buildings) {
+      if (b.lapsed || b.how !== "rented" || b.nextRentDay > day) continue;
+      const stash = companyStash(company, b.placeId);
+      if (pay(stash, b.rentPerMonth)) {
+        b.nextRentDay += 30;
+        delete b.warnedDay;
+        lines.push(`Rent paid for ${b.words}: ${b.rentPerMonth}.`);
+      } else if (b.warnedDay === undefined) {
+        b.warnedDay = day;
+        lines.push(`Rent unpaid for ${b.words}; the rental ends after one day without payment.`);
+      } else if (day > b.warnedDay) {
+        b.lapsed = true;
+        ended.push(b);
+        lines.push(
+          `Rental ended: ${b.words}. Stored goods remain held for recovery if property is acquired here again.`,
+        );
+      }
+    }
+    for (const r of reserves) {
+      const member = (company.members[r.id] ??= { since: now, wagePerDay: 0, morale: 50 });
+      const until = Math.min(now, (day + 1) * 1440 - 1);
+      if (until - member.since < 1440) continue;
+      const days = Math.floor((until - member.since) / 1440);
+      member.since += days * 1440;
+      const place = r.post.kind === "place" ? r.post.placeId : undefined;
+      const stash = place ? companyStash(company, place) : { items: [], money: 0, orders: [] };
+      const accessible = !!place && companyCapacity(company, place) > 0;
+      member.supplies ??= {};
+      // Tick each day supply separately: supplies.ts shares its fractional away counter across supplies.
+      for (const supply of company.supplies.filter((s) => s.use === "day")) {
+        const held = (name: string) =>
+          accessible
+            ? stash.items
+                .filter((s) => s.name.toLowerCase() === name.toLowerCase())
+                .reduce((sum, s) => sum + s.quantity, 0)
+            : 0;
+        const result = worldSupplyTick(
+          [supply],
+          { ...worldSupplyState(member.supplies[supply.id]), started: true },
+          held,
+          { members: 1, awayMinutes: days * 1440 },
+        );
+        member.supplies[supply.id] = result.state;
+        for (const take of result.take) {
+          let left = take.count;
+          stash.items = stash.items.flatMap((s) => {
+            if (s.name.toLowerCase() !== take.name.toLowerCase()) return [s];
+            const used = Math.min(left, s.quantity);
+            left -= used;
+            return used === s.quantity ? [] : [{ ...s, quantity: s.quantity - used }];
+          });
+        }
+        const short = !!result.state.short[supply.id];
+        if (supply.id === "water") member.thirsty = short;
+        else member.hungry = short;
+      }
+      const wages = member.wagePerDay * days + (member.wagesOwed ?? 0);
+      member.wagesOwed = wages && !pay(stash, wages) ? wages : 0;
+      lines.push(
+        `${r.name}: ${days} day(s) of upkeep; ${member.hungry ? "hungry" : "fed"}${member.thirsty ? ", thirsty" : ""}${wages ? `; wages ${member.wagesOwed ? "owed" : "paid"}: ${wages}` : ""}.`,
+      );
+    }
+  }
+  return { company, inventory, lines, ended, homeStores };
+}
+
+export function companyContext(meta: Record<string, unknown>, nameOf: (id: string) => string | undefined): string[] {
+  const company = companyFromMetadata(meta);
+  return [...new Set(company.buildings.filter((b) => !b.lapsed).map((b) => b.placeId))].map((place) => {
+    const buildings = companyBuildingsHere(company, place);
+    const waiting = gameReservesFromMetadata(meta)
+      .filter((r) => r.post.kind === "place" && r.post.placeId === place)
+      .map((r) => `${r.name} (${company.members[r.id]?.job?.kind ?? "rest"}; order stored, not running)`);
+    return `Company at ${nameOf(place) ?? place}: ${buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"})`).join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}.`;
+  });
+}

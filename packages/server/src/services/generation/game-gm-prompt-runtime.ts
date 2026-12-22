@@ -1,3 +1,4 @@
+import { companyContext } from "@marinara-engine/shared";
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {
   activeGamePartyIds,
@@ -550,7 +551,11 @@ export async function injectGameGmPromptRuntime(args: {
   const reserveLine = reserves.length
     ? `\nReserves: ${reserves.map(({ name, post }) => `${name} at ${post.kind === "camp" ? "the party's camp" : (promptWorld?.world.places.find((place) => place.id === post.placeId)?.name ?? post.placeId)}`).join("; ")}. They do not fight, earn party XP or count toward the active party; show them only at their post or through a message.\n`
     : "";
-  const builtGmPrompt = buildGmSystemPrompt(gmCtx) + reserveLine;
+  const builtGmPrompt =
+    buildGmSystemPrompt(gmCtx) +
+    reserveLine +
+    "\n" +
+    companyContext(args.chatMetadata, (id) => promptWorld?.world.places.find((p) => p.id === id)?.name).join("\n");
   const customGmPrompt =
     typeof args.chatMetadata.customGmPrompt === "string" ? args.chatMetadata.customGmPrompt.trim() : "";
   let fullGmPrompt = customGmPrompt ? `${builtGmPrompt}\n\n${customGmPrompt}` : builtGmPrompt;

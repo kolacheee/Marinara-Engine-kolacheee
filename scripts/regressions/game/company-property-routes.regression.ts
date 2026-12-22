@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  parseWorldKit,
+  worldBriefSchema,
+  companyBuildingId,
+  type GameCompany,
+} from "../../../packages/shared/src/index.js";
+const dir = mkdtempSync(join(tmpdir(), "company-property-"));
+process.env.DATA_DIR = dir;
+process.env.FILE_STORAGE_DIR = join(dir, "files");
+process.env.MARINARA_ENV_FILE = join(dir, ".env");
+process.env.MARINARA_LITE = "true";
+const { default: Fastify } = await import("../../../packages/server/node_modules/fastify/fastify.js");
+const { getDB, closeDB } = await import("../../../packages/server/src/db/connection.js");
+const { createChatsStorage } = await import("../../../packages/server/src/services/storage/chats.storage.js");
+const { gameCompanyRoutes } = await import("../../../packages/server/src/routes/game-company.routes.js");
+const { gameHomeMoney } = await import("../../../packages/server/src/services/game/game-homes.service.js");
+const { loadGameWorld } = await import("../../../packages/server/src/services/game/game-world.service.js");
+const { createGameStateActions } =
+  await import("../../../packages/server/src/services/game/game-state-actions.service.js");
+const db = await getDB();
+const chats = createChatsStorage(db);
+const app = Fastify();
+app.decorate("db", db);
+await app.register(gameCompanyRoutes, { prefix: "/api/game/roster" });
+const chat = await chats.create({ name: "Property", mode: "game", characterIds: [] });
+const meta = async () => JSON.parse((await chats.getById(chat.id))!.metadata) as Record<string, unknown>;
+const act = (change: Record<string, unknown>) =>
+  app.inject({ method: "POST", url: "/api/game/roster/company", payload: { chatId: chat.id, change } });
+const view = async () => {
+  const response = await app.inject({ method: "GET", url: `/api/game/roster/company?chatId=${chat.id}` });
+  assert.equal(response.statusCode, 200, response.body);
+  return response.json<{ company: GameCompany; placeId: string; stations: unknown[] }>();
+};
+try {
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((k) => k.id === "high_fantasy")!);
+  assert.ok(parsed.ok);
+  await chats.patchMetadata(chat.id, {
+    gameWorldKit: parsed.kit,
+    gameWorld: {
+      seed: 5,
+      generatorVersion: WORLD_GENERATOR_VERSION,
+      grounding: "expand",
+      brief: worldBriefSchema.parse({ briefVersion: 1, premise: "A quiet market.", places: [] }),
+    },
+    gameSetupConfig: { genre: "fantasy", partyCharacterIds: [] },
+    gameCharacterCards: [{ name: "Hero" }],
+    gameTime: { day: 1, hour: 9, minute: 0 },
+  });
+  const world = await loadGameWorld(db, chat.id, await meta());
+  assert.ok(world);
+  const town = world.world.places.find((p) => p.rank !== undefined)!;
+  await chats.createMessage({
+    chatId: chat.id,
+    role: "assistant",
+    content: `[place: name="${town.name}" size="town" result="ok"]`,
+  });
+  const money = await gameHomeMoney(db, chat.id);
+  assert.ok(money);
+  let result = await act({ action: "acquire", kind: "stall", how: "rented" });
+  assert.equal(result.statusCode, 409, result.body);
+  assert.equal(result.json().reason, "money");
+  const coin = money.family[0]!;
+  await chats.patchMetadata(chat.id, {
+    gameInventory: [
+      { id: "purse", name: coin.name, item: coin.item, quantity: 100000 },
+      { id: "tool", name: "Hammer", quantity: 2 },
+    ],
+    gameReserves: [{ id: "npc:ada", name: "Ada", card: null, post: { kind: "camp" } }],
+  });
+  result = await act({ action: "acquire", kind: "stall", how: "rented" });
+  assert.equal(result.statusCode, 200, result.body);
+  let data = await view();
+  const building = data.company.buildings.find((b) => b.kind === "stall")!;
+  assert.ok(building);
+  const before = JSON.stringify((await meta()).gameInventory);
+  result = await act({ action: "install", buildingId: companyBuildingId(building), station: "workbench" });
+  assert.equal(result.statusCode, 200, result.body);
+  assert.notEqual(JSON.stringify((await meta()).gameInventory), before);
+  result = await act({ action: "acquire", kind: "warehouse", how: "bought" });
+  assert.equal(result.statusCode, 200, result.body);
+  result = await act({ action: "post", memberId: "npc:ada", placeId: town.id });
+  assert.equal(result.statusCode, 200, result.body);
+  const move = { action: "convoy", placeId: town.id, stackId: "tool", count: 1, from: {}, to: { stash: true } };
+  for (const [patch, reason] of [
+    [{ gameActiveState: "combat" }, "combat"],
+    [{ gameActiveState: "exploration", gameDungeonMap: {} }, "dungeon"],
+  ] as const) {
+    await chats.patchMetadata(chat.id, patch);
+    result = await act(move);
+    assert.equal(result.statusCode, 409, result.body);
+    assert.equal(result.json().reason, reason);
+  }
+  await chats.patchMetadata(chat.id, { gameDungeonMap: null });
+  result = await act({ ...move, placeId: "elsewhere" });
+  assert.equal(result.statusCode, 409, result.body);
+  assert.equal(result.json().reason, "elsewhere");
+  result = await act({ ...move, to: { holder: "Remote" } });
+  assert.equal(result.statusCode, 409, result.body);
+  result = await act(move);
+  assert.equal(result.statusCode, 200, result.body);
+  data = await view();
+  const stored = data.company.stashes[town.id]!.items.find((s) => s.name === "Hammer")!;
+  assert.ok(stored);
+  result = await act({ ...move, stackId: stored.id, from: { stash: true }, to: { holder: "Ada" } });
+  assert.equal(result.statusCode, 200, result.body);
+  result = await act({
+    action: "job",
+    memberId: "npc:ada",
+    job: { kind: "craft", station: "workbench", recipe: "planks" },
+  });
+  assert.equal(result.statusCode, 200, result.body);
+  result = await act({ action: "orders", placeId: town.id, orders: [{ kind: "keep", item: "Planks", count: 20 }] });
+  assert.equal(result.statusCode, 200, result.body);
+  result = await act({ action: "orders", placeId: town.id, orders: [{ kind: "keep", item: "Planks", count: -1 }] });
+  assert.ok(result.statusCode >= 400);
+  await createGameStateActions(db).advanceGameTime({ chatId: chat.id, minutes: 2880 });
+  const settled = (await meta()).gameCompany as GameCompany;
+  assert.equal(settled.members["npc:ada"]!.hungry, true);
+  assert.equal(settled.members["npc:ada"]!.jobMinutes, 0);
+  assert.equal(settled.stashes[town.id]!.items.length, 0, "orders did not execute");
+  const journal = JSON.stringify((await meta()).gameJournal);
+  await view();
+  assert.equal(JSON.stringify((await meta()).gameJournal), journal, "polling does not repeat upkeep");
+  console.info("company property route regressions passed");
+} finally {
+  await app.close();
+  closeDB();
+  rmSync(dir, { recursive: true, force: true });
+}

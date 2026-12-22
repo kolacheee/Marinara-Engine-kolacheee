@@ -1,0 +1,441 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  companyBuildingId,
+  companyBuildingsHere,
+  companyCapacity,
+  companyHasShop,
+  companyJobReason,
+  companyOrdersSchema,
+  type CompanyOrder,
+  type GameReserve,
+} from "@marinara-engine/shared";
+import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
+import { useGameModeStore } from "../../stores/game-mode.store";
+import { ApiError } from "../../lib/api-client";
+
+const keyPart = (value: string | undefined) => (value ?? "unknown").replaceAll("-", "_");
+const control = "max-w-full rounded border border-current bg-transparent p-1 text-sm";
+export function GameCompanyProperty() {
+  const chatId = useGameModeStore((s) => s.activeSessionChatId);
+  return chatId ? <CompanyProperty key={chatId} chatId={chatId} /> : null;
+}
+function CompanyProperty({ chatId }: { chatId: string }) {
+  const { t } = useTranslation();
+  const { data, error, isPending, refetch, change } = useGameCompany(chatId);
+  const send = (action: Record<string, unknown>) => change.mutate(action);
+  const reason = change.error instanceof ApiError ? (change.error.payload as { reason?: string })?.reason : undefined;
+  return (
+    <section className="ov-gpane__reserve min-w-0" aria-label={t("game.company.title")}>
+      <p className="ov-gpane__label">{t("game.company.title")}</p>
+      {isPending ? <p role="status">{t("game.company.loading")}</p> : null}
+      {error ? (
+        <p role="alert">
+          {t("game.company.failed")}{" "}
+          <button type="button" className="ov-gpane__link" onClick={() => void refetch()}>
+            {t("game.hiring.retry")}
+          </button>
+        </p>
+      ) : null}
+      {change.error ? (
+        <p role="alert">{t(`game.company.reason.${keyPart(reason)}`, { defaultValue: t("game.company.failed") })}</p>
+      ) : null}
+      {change.isSuccess ? <p role="status">{t("game.company.saved")}</p> : null}
+      {data ? (
+        <>
+          <p>{data.placeName}</p>
+          {data.reserves.map((r) => (
+            <Reserve key={r.id} reserve={r} view={data} send={send} busy={change.isPending || !!data.reason} />
+          ))}
+          {data.reason ? (
+            <p>{t(`game.company.reason.${keyPart(data.reason)}`, { defaultValue: t("game.company.failed") })}</p>
+          ) : (
+            <fieldset disabled={change.isPending} className="min-w-0 space-y-3">
+              <legend className="ov-gpane__label">{t("game.company.property")}</legend>
+              {data.offers
+                .filter(
+                  (o) =>
+                    !companyBuildingsHere(data.company, data.placeId).some(
+                      (b) => b.words === `${keyPart(o.kind)} on the market street`,
+                    ),
+                )
+                .map((o) => (
+                  <div key={o.kind}>
+                    <p>{t(`game.company.building.${keyPart(o.kind)}`)}</p>
+                    <button
+                      type="button"
+                      className="ov-gpane__link mr-2"
+                      onClick={() => send({ action: "acquire", kind: o.kind, how: "bought" })}
+                    >
+                      {t("game.company.buy", { price: o.price })}
+                    </button>
+                    <button
+                      type="button"
+                      className="ov-gpane__link"
+                      aria-label={t("game.company.rentNamed", {
+                        kind: t(`game.company.building.${keyPart(o.kind)}`),
+                        price: o.rent,
+                      })}
+                      onClick={() => send({ action: "acquire", kind: o.kind, how: "rented" })}
+                    >
+                      {t("game.company.rent", { price: o.rent })}
+                    </button>
+                  </div>
+                ))}
+              {companyBuildingsHere(data.company, data.placeId).map((b) => (
+                <div key={companyBuildingId(b)} className="ov-gpane__detail break-words">
+                  <p>
+                    {b.words} · {t(`game.company.tenure.${b.how}`)}
+                  </p>
+                  <p>
+                    {t("game.company.stations", {
+                      stations:
+                        b.stations
+                          .map(
+                            (s) =>
+                              data.stations.find((offer) => offer.kind === s)?.words ?? t(`game.company.station.${s}`),
+                          )
+                          .join(", ") || t("game.company.none"),
+                    })}
+                  </p>
+                  {data.stations
+                    .filter((s) => !b.stations.includes(s.kind))
+                    .map((s) => (
+                      <button
+                        type="button"
+                        key={s.kind}
+                        className="ov-gpane__link mr-2"
+                        onClick={() => send({ action: "install", buildingId: companyBuildingId(b), station: s.kind })}
+                      >
+                        {t("game.company.install", {
+                          station: s.words,
+                          price: s.price,
+                        })}
+                      </button>
+                    ))}
+                  {b.kind === "stall" || b.kind === "storefront" || (b.kind === "home" && b.market) ? (
+                    <label className="block">
+                      <input
+                        type="checkbox"
+                        checked={b.shop}
+                        onChange={(e) =>
+                          send({ action: "shop", buildingId: companyBuildingId(b), enabled: e.target.checked })
+                        }
+                      />{" "}
+                      {t("game.company.shop")}
+                    </label>
+                  ) : null}
+                </div>
+              ))}
+              {companyCapacity(data.company, data.placeId) ? (
+                <>
+                  <Convoy key={data.placeId} view={data} send={send} />
+                  <Orders
+                    key={`orders:${data.placeId}`}
+                    orders={data.company.stashes[data.placeId]?.orders ?? []}
+                    save={(orders) => send({ action: "orders", placeId: data.placeId, orders })}
+                  />
+                </>
+              ) : (
+                <p>{t("game.company.noStash")}</p>
+              )}
+            </fieldset>
+          )}
+        </>
+      ) : null}
+    </section>
+  );
+}
+function Reserve({
+  reserve: r,
+  view,
+  send,
+  busy,
+}: {
+  reserve: GameReserve;
+  view: CompanyView;
+  send: (action: Record<string, unknown>) => void;
+  busy: boolean;
+}) {
+  const { t } = useTranslation();
+  const savedJob = view.company.members[r.id]?.job;
+  const [recipe, setRecipe] = useState(
+    savedJob?.kind === "craft" ? (savedJob.recipe ?? "") : (view.recipes[0]?.id ?? ""),
+  );
+  const selected = view.recipes.find((one) => one.id === recipe);
+  const state = view.company.members[r.id];
+  const placeId = r.post.kind === "place" ? r.post.placeId : undefined;
+  const buildings = placeId ? companyBuildingsHere(view.company, placeId) : [];
+  return (
+    <div className="ov-gpane__detail break-words">
+      <p>
+        {r.name} · {placeId ? (view.placeNames[placeId] ?? placeId) : t("game.company.camp")} ·{" "}
+        {t(state?.hungry ? "game.company.hungry" : "game.company.fed")}
+        {state?.thirsty ? t("game.company.thirstySuffix") : ""}
+      </p>
+      <p>
+        {t("game.company.stations", {
+          stations:
+            buildings
+              .flatMap((b) => b.stations)
+              .map((s) => view.stations.find((offer) => offer.kind === s)?.words ?? t(`game.company.station.${s}`))
+              .join(", ") || t("game.company.none"),
+        })}{" "}
+        · {t(placeId && companyHasShop(view.company, placeId) ? "game.company.hasShop" : "game.company.noShop")}
+      </p>
+      <p className="text-sm">{t("game.company.jobStored")}</p>
+      <label>
+        {t("game.company.recipe")}{" "}
+        <select
+          className={control}
+          aria-label={t("game.company.recipe")}
+          value={recipe}
+          onChange={(e) => setRecipe(e.target.value)}
+        >
+          {view.recipes.map((one) => (
+            <option key={one.id} value={one.id}>
+              {one.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        {t("game.company.job")}{" "}
+        <select
+          className={control}
+          aria-label={t("game.company.job")}
+          disabled={busy}
+          value={state?.job?.kind ?? "rest"}
+          onChange={(e) =>
+            send({
+              action: "job",
+              memberId: r.id,
+              job:
+                e.target.value === "craft"
+                  ? { kind: "craft", station: selected?.station ?? "workbench", recipe }
+                  : { kind: e.target.value },
+            })
+          }
+        >
+          {(["gather", "craft", "sell", "work", "rest", "guard"] as const).map((kind) => {
+            const reason = companyJobReason(
+              view.company,
+              placeId,
+              kind === "craft" ? { kind, station: selected?.station ?? "workbench" } : { kind },
+            );
+            return (
+              <option key={kind} value={kind} disabled={!!reason}>
+                {reason
+                  ? t("game.company.jobReason", {
+                      job: t(`game.company.job.${kind}`),
+                      reason: t(`game.company.reason.${keyPart(reason)}`),
+                    })
+                  : t(`game.company.job.${kind}`)}
+              </option>
+            );
+          })}
+        </select>
+      </label>
+      {savedJob?.kind === "craft" ? (
+        <button
+          type="button"
+          className="ov-gpane__link"
+          disabled={
+            busy || !selected || !!companyJobReason(view.company, placeId, { kind: "craft", station: selected.station })
+          }
+          onClick={() =>
+            selected &&
+            send({ action: "job", memberId: r.id, job: { kind: "craft", recipe, station: selected.station } })
+          }
+        >
+          {t("game.company.saveCraft")}
+        </button>
+      ) : null}
+      {r.post.kind === "camp" && companyCapacity(view.company, view.placeId) > 0 ? (
+        <button
+          type="button"
+          className="ov-gpane__link"
+          disabled={busy}
+          onClick={() => send({ action: "post", memberId: r.id, placeId: view.placeId })}
+        >
+          {t("game.company.post")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+function Convoy({ view, send }: { view: CompanyView; send: (action: Record<string, unknown>) => void }) {
+  const { t } = useTranslation();
+  const [destination, setDestination] = useState("stash");
+  const [amount, setAmount] = useState(1);
+  const stash = view.company.stashes[view.placeId];
+  const rows = [
+    ...view.inventory
+      .filter((s) => view.holders.some((h) => (h ?? "").toLowerCase() === (s.holder ?? "").toLowerCase()))
+      .map((s) => ({ stack: s, from: { holder: s.holder } })),
+    ...(stash?.items ?? []).map((s) => ({ stack: s, from: { stash: true } })),
+  ];
+  return (
+    <div className="space-y-2">
+      <p className="ov-gpane__label">
+        {t("game.company.stash", {
+          used: stash?.items.length ?? 0,
+          capacity: companyCapacity(view.company, view.placeId),
+          money: stash?.money ?? 0,
+        })}
+      </p>
+      <label>
+        {t("game.company.destination")}{" "}
+        <select
+          className={control}
+          aria-label={t("game.company.destination")}
+          value={destination}
+          onChange={(e) => setDestination(e.target.value)}
+        >
+          <option value="stash">{t("game.company.stashName")}</option>
+          {view.holders.map((h, i) => (
+            <option key={i} value={`holder:${h ?? ""}`}>
+              {h ?? t("game.company.player")}
+            </option>
+          ))}
+        </select>
+      </label>
+      {rows.map(({ stack, from }, i) => (
+        <div key={`${stack.id}:${i}`} className="break-words">
+          <span>
+            {t("game.company.stackLine", {
+              name: stack.name,
+              count: stack.quantity,
+              holder: "stash" in from ? t("game.company.stashName") : (stack.holder ?? t("game.company.player")),
+            })}
+          </span>{" "}
+          <button
+            type="button"
+            className="ov-gpane__link"
+            disabled={
+              !!stack.equipped ||
+              !!stack.bound ||
+              (destination === "stash"
+                ? "stash" in from
+                : !("stash" in from) && destination === `holder:${stack.holder ?? ""}`)
+            }
+            aria-label={t("game.company.moveNamed", { name: stack.name })}
+            onClick={() =>
+              send({
+                action: "convoy",
+                placeId: view.placeId,
+                stackId: stack.id,
+                count: 1,
+                from,
+                to: destination === "stash" ? { stash: true } : { holder: destination.slice(7) || undefined },
+              })
+            }
+          >
+            {t("game.company.move")}
+          </button>
+        </div>
+      ))}
+      <label>
+        {t("game.company.moneyAmount")}{" "}
+        <input
+          className={control}
+          type="number"
+          min={1}
+          max={100000000}
+          value={amount}
+          onChange={(e) => setAmount(Number(e.target.value))}
+        />
+      </label>
+      <button
+        type="button"
+        className="ov-gpane__link mr-2"
+        onClick={() => send({ action: "money", placeId: view.placeId, amount, deposit: true })}
+      >
+        {t("game.company.deposit")}
+      </button>
+      <button
+        type="button"
+        className="ov-gpane__link"
+        onClick={() => send({ action: "money", placeId: view.placeId, amount, deposit: false })}
+      >
+        {t("game.company.withdraw")}
+      </button>
+    </div>
+  );
+}
+function Orders({ orders, save }: { orders: CompanyOrder[]; save: (orders: CompanyOrder[]) => void }) {
+  const { t } = useTranslation();
+  const [kind, setKind] = useState<CompanyOrder["kind"]>("keep");
+  const [item, setItem] = useState("");
+  const [count, setCount] = useState(1);
+  const next = [
+    ...orders.filter((o) => !(o.kind === kind && o.item.toLowerCase() === item.trim().toLowerCase())),
+    { kind, item: item.trim(), count },
+  ];
+  return (
+    <div className="space-y-2">
+      <p className="ov-gpane__label">{t("game.company.orders")}</p>
+      {orders.map((o, i) => (
+        <div key={`${keyPart(o.kind)}:${o.item}`}>
+          {t("game.company.orderLine", {
+            order: t(`game.company.order.${keyPart(o.kind)}`),
+            count: o.count,
+            item: o.item,
+          })}{" "}
+          <button
+            type="button"
+            className="ov-gpane__link mr-2"
+            onClick={() => {
+              setKind(o.kind);
+              setItem(o.item);
+              setCount(o.count);
+            }}
+          >
+            {t("game.company.edit")}
+          </button>
+          <button type="button" className="ov-gpane__link" onClick={() => save(orders.filter((_, n) => n !== i))}>
+            {t("game.company.remove")}
+          </button>
+        </div>
+      ))}
+      <label>
+        {t("game.company.orderKind")}{" "}
+        <select
+          className={control}
+          aria-label={t("game.company.orderKind")}
+          value={kind}
+          onChange={(e) => setKind(e.target.value as CompanyOrder["kind"])}
+        >
+          {(["keep", "sell-over", "protect"] as const).map((k) => (
+            <option key={k} value={k}>
+              {t(`game.company.order.${keyPart(k)}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        {t("game.company.item")}{" "}
+        <input className={control} value={item} maxLength={120} onChange={(e) => setItem(e.target.value)} />
+      </label>
+      <label className="block">
+        {t("game.company.count")}{" "}
+        <input
+          className={control}
+          type="number"
+          min={0}
+          max={100000}
+          value={count}
+          onChange={(e) => setCount(Number(e.target.value))}
+        />
+      </label>
+      <button
+        type="button"
+        className="ov-gpane__link"
+        disabled={!companyOrdersSchema.safeParse(next).success}
+        onClick={() => save(next)}
+      >
+        {t("game.company.saveOrder")}
+      </button>
+    </div>
+  );
+}
