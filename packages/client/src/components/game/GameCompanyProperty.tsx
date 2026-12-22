@@ -184,7 +184,11 @@ function Reserve({
         })}{" "}
         · {t(placeId && companyHasShop(view.company, placeId) ? "game.company.hasShop" : "game.company.noShop")}
       </p>
-      <p className="text-sm">{t("game.company.jobStored")}</p>
+      <p className="text-sm">
+        {state?.jobStopped
+          ? t("game.company.jobStopped", { reason: t(`game.company.reason.${keyPart(state.jobStopped)}`) })
+          : t("game.company.jobRuns")}
+      </p>
       <label>
         {t("game.company.recipe")}{" "}
         <select

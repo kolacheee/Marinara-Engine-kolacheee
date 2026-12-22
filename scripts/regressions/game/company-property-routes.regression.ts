@@ -146,6 +146,15 @@ try {
   assert.equal(settled.members["npc:ada"]!.hungry, true);
   assert.equal(settled.members["npc:ada"]!.jobMinutes, 0);
   assert.equal(settled.stashes[town.id]!.items.length, 0, "orders did not execute");
+  // Step C: the job ran, and with no timber in the stash it says why it stopped.
+  assert.equal(settled.members["npc:ada"]!.jobStopped, "needs-inputs");
+  result = await act({ action: "job", memberId: "npc:ada", job: { kind: "work" } });
+  assert.equal(result.statusCode, 200, result.body);
+  const moneyBefore = settled.stashes[town.id]!.money;
+  await createGameStateActions(db).advanceGameTime({ chatId: chat.id, minutes: 1440 });
+  const worked = (await meta()).gameCompany as GameCompany;
+  assert.ok(worked.stashes[town.id]!.money > moneyBefore, "a day's shift paid into the stash");
+  assert.match(JSON.stringify((await meta()).gameJournal), /Ada earned/);
   const journal = JSON.stringify((await meta()).gameJournal);
   await view();
   assert.equal(JSON.stringify((await meta()).gameJournal), journal, "polling does not repeat upkeep");

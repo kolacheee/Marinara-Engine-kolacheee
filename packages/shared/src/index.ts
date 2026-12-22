@@ -437,3 +437,4 @@ export * from "./schemas/package-documentation.schema.js";
 export * from "./utils/party-sprite.js";
 
 export * from "./features/game-company.js";
+export * from "./features/game-company-jobs.js";
