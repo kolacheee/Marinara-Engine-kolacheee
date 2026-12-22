@@ -650,7 +650,12 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
     }
     const stash = companyStash(company, trip.to);
-    stash.items.push(...cargo);
+    // two trips can bring parts of one stack, so an id already there gets its own
+    for (const load of cargo) {
+      let id = load.id;
+      for (let n = 2; stash.items.some((s) => s.id === id); n++) id = `${load.id}-${n}`;
+      stash.items.push({ ...load, id });
+    }
     cart.placeId = trip.to;
     delete cart.trip;
     for (const id of trip.members) {
