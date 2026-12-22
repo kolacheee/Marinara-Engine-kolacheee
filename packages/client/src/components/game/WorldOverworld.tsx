@@ -34,6 +34,7 @@ import {
   worldHomeSaid,
   worldTripFare,
   worldMeansWithoutFares,
+  WORLD_FARE_WAY,
   worldRecipes,
   worldGoodsEffects,
   worldTownJobs,
@@ -742,6 +743,14 @@ export function WorldOverworld({
       ? t("game.overworld.siteWords")
       : [sizeLabel(place), ...(ruined.has(place.id) ? [t("game.overworld.ruined")] : [])].join(", ");
   const walkedTo = overworld?.walk ? byId.get(overworld.walk.to) : undefined;
+  // How the party went, when it was not on its own feet (Codex playtest 17: a paid rail trip said "Walked to
+  // Kilbride"): the public lines it paid for and the means it owns (a motorcar, a ship), never a plain way.
+  const walkedBy = useMemo(() => {
+    const ridden = [...new Set(overworld?.walk?.ways ?? [])]
+      .map((id) => kit.travel.find((way) => way.id === id))
+      .filter((way) => way && (way.needs?.length || WORLD_FARE_WAY.test(`${way.id} ${way.label}`)));
+    return ridden.map((way) => way!.label).join(", ");
+  }, [kit, overworld?.walk?.ways]);
   const chosen = selected ? byId.get(selected) : undefined;
 
   return (
@@ -1419,7 +1428,9 @@ export function WorldOverworld({
                       WORLD_ROAM_AT_PLACE
                   )
                 ? t("game.overworld.roamed", { name: walkedTo.name })
-                : t("game.overworld.walked", { name: walkedTo.name })}
+                : walkedBy
+                  ? t("game.overworld3d.travelledBy", { name: walkedTo.name, ways: walkedBy })
+                  : t("game.overworld.walked", { name: walkedTo.name })}
           </div>
         )}
       </div>
