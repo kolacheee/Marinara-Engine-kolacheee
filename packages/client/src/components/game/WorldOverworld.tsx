@@ -643,6 +643,7 @@ export function WorldOverworld({
     else {
       void queryClient.invalidateQueries({ queryKey: gameKeys.overworld(chatId) });
       void queryClient.invalidateQueries({ queryKey: chatKeys.detail(chatId) });
+      void queryClient.invalidateQueries({ queryKey: ["game-company", chatId] });
     }
   }, [byId, chatId, choose, flush, onSendTurn, queryClient, roamMutation, t]);
   const onRoam = useCallback(
