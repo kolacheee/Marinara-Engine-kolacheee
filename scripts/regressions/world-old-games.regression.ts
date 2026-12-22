@@ -223,6 +223,16 @@ try {
   assert.equal(swapped.statusCode, 409, "another kit for a game with its own");
   assert.equal((await give(kitted, { worldKit: kit, world })).statusCode, 200, "its own kit");
 
+  // A VN (Classic) game is converted: given a world, it is an Overworld game from then on, its setup too.
+  const classic = await olderGame({ gameStyle: "classic" });
+  assert.equal((await give(classic, { worldKit: kit, world })).statusCode, 200, "a VN game takes a world");
+  const converted = JSON.parse((await chats.getById(classic))!.metadata as string);
+  assert.equal(converted.gameStyle, "overworld", "and plays as an Overworld game");
+  assert.equal((converted.gameSetupConfig as { gameStyle?: string }).gameStyle, "overworld", "its setup says so");
+  assert.equal(converted.gameWorld.seed, 777);
+  const plain = JSON.parse((await chats.getById(chatId))!.metadata as string);
+  assert.equal(plain.gameStyle, undefined, "a game made before the choice is given no style");
+
   // A game chat outside any session group takes a world too.
   const loose = (await chats.create({ name: "Loose", mode: "game", characterIds: [], connectionId: connection!.id }))!;
   await chats.patchMetadata(loose.id, { gameId: "loose-game", gameSessionStatus: "active", gameIntroPresented: true });
