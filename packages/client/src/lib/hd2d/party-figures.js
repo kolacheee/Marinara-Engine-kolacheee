@@ -12,7 +12,7 @@ export const partyFigure = (C) => Object.assign(C, { fallback: C.m.material.map,
 
 /** How much taller a sheet is drawn, so its people stand as high as the townsfolk (46 of 48 rows): a sheet cell keeps
  *  air over the head and under the feet, and a tall hat may stick out above. Read from the standing frame. */
-function fit(image) {
+export function figureFit(image) {
   const w = Math.round(image.width / 3), h = Math.round(image.height / 4), c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(image, w, 0, w, h, 0, 0, w, h);
   const px = g.getImageData(0, 0, w, h).data; let top = h, bottom = 0;
@@ -24,7 +24,7 @@ function fit(image) {
   return { size: tall > .9 ? 1.08 / tall : 1.28, feet: 1 - bottom / h };
 }
 function wear(C, texture, sheet) {
-  C.sheet = sheet; C.fit = sheet ? fit(texture.image) : { size: 1, feet: 0 };
+  C.sheet = sheet; C.fit = sheet ? figureFit(texture.image) : { size: 1, feet: 0 };
   C.m.scale.set((sheet ? .75 : 1) * C.fit.size, C.fit.size, 1);   // 48:96 sheet cells, 32:48 plain figures
   C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = texture;
   C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true;

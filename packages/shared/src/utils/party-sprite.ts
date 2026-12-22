@@ -9,7 +9,8 @@ const PREFIX = "data:image/png;base64,";
 
 export function partySpriteDimensions(width: number, height: number): boolean {
   const scale = width / 144;
-  return Number.isInteger(scale) && scale >= 1 && scale <= 4 && height === 384 * scale;
+  // (half steps too: the drawn people of the towns stand in 120 x 240 cells, two and a half times the small ones)
+  return Number.isInteger(scale * 2) && scale >= 1 && scale <= 4 && height * 144 === 384 * width;
 }
 
 /** Inspect before decoding, so a small compressed file cannot allocate an enormous canvas. */
