@@ -1,4 +1,4 @@
-// Company property and stored orders. Jobs are declarations only; no production or XP runs here.
+// Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import { z } from "zod";
 import type { WorldHome } from "./world/homes.js";
 import { worldHomeAsk, worldHomeStoreKey, worldHomeStoresFromMetadata } from "./world/homes.js";
@@ -13,6 +13,8 @@ import {
   type GameInventoryStack,
 } from "../utils/game-inventory-stacks.js";
 import { payGameInventoryCoinsTogether } from "../utils/game-inventory-coins.js";
+import { companyJobDay, companyJobLine, type CompanyJobWorld } from "./game-company-jobs.js";
+import type { WorldMarket } from "./world/market.js";
 
 export const COMPANY_BUILDINGS = ["home", "stall", "storefront", "workshop", "warehouse"] as const;
 export type CompanyBuildingKind = (typeof COMPANY_BUILDINGS)[number];
@@ -68,8 +70,10 @@ export const companyJobSchema = z.discriminatedUnion("kind", [
 export type CompanyJob = z.infer<typeof companyJobSchema>;
 export interface CompanyMemberState {
   job?: CompanyJob;
-  /** Reserved for step C's partial job progress, never advanced in step B. */
+  /** Unused: a job's day is settled whole. */
   jobMinutes?: number;
+  /** Why the job did nothing last time it was settled, for the Party pane. */
+  jobStopped?: string;
   since: number;
   wagePerDay: number;
   wagesOwed?: number;
@@ -231,13 +235,20 @@ export function companyConvoy(
 }
 
 /** Pure lazy settlement. `now` is absolute game minutes (day * 1440 + hour * 60 + minute). */
-export function settleCompany(meta: Record<string, unknown>, now: number) {
+/** Settle rent, upkeep and (given `jobs`, what the server knows of each place) the reserves' working days up to
+ *  `now`. Returns the market after any sales a shop made. */
+export function settleCompany(meta: Record<string, unknown>, now: number, jobs?: CompanyJobWorld) {
+  let market: WorldMarket = jobs?.market ?? {};
+  const worked: Record<
+    string,
+    { name: string; job: CompanyJob; days: number; made: Record<string, number>; earned: number; stopped?: string }
+  > = {};
   const company = companyFromMetadata(meta);
   let inventory = structuredClone((meta.gameInventory ?? []) as GameInventoryStack[]);
   const lines: string[] = [];
   const ended: CompanyBuilding[] = [];
   if (!Number.isFinite(now) || now < 0)
-    return { company, inventory, lines, ended, homeStores: worldHomeStoresFromMetadata(meta) };
+    return { company, inventory, lines, ended, homeStores: worldHomeStoresFromMetadata(meta), market };
   const reserves = gameReservesFromMetadata(meta);
   const payers = [
     undefined,
@@ -339,9 +350,35 @@ export function settleCompany(meta: Record<string, unknown>, now: number) {
       lines.push(
         `${r.name}: ${days} day(s) of upkeep; ${member.hungry ? "hungry" : "fed"}${member.thirsty ? ", thirsty" : ""}${wages ? `; wages ${member.wagesOwed ? "owed" : "paid"}: ${wages}` : ""}.`,
       );
+      // The days' work, after the day's food: a hungry worker still works (loyalty frets about hunger).
+      const job = member.job;
+      if (jobs && job && job.kind !== "rest" && job.kind !== "guard") {
+        const tally = (worked[r.id] ??= { name: r.name, job, days: 0, made: {}, earned: 0 });
+        for (let d = Math.floor(member.since / 1440) - days; d < Math.floor(member.since / 1440); d++) {
+          const one = companyJobDay({ company, reserve: r, job, inventory, world: jobs, day: d, market });
+          market = one.market;
+          tally.days += 1;
+          tally.earned += one.day.earned;
+          for (const [item, n] of Object.entries(one.day.made)) tally.made[item] = (tally.made[item] ?? 0) + n;
+          tally.stopped = one.day.stopped;
+        }
+        member.jobStopped = tally.stopped;
+      }
     }
   }
-  return { company, inventory, lines, ended, homeStores };
+  // One line a worker for the whole stretch, however many days passed.
+  for (const t of Object.values(worked))
+    lines.push(
+      companyJobLine(
+        t.name,
+        t.job,
+        t.days,
+        t.made,
+        t.earned ? (jobs?.say?.(t.earned) ?? String(t.earned)) : null,
+        t.stopped,
+      ),
+    );
+  return { company, inventory, lines, ended, homeStores, market };
 }
 
 export function companyContext(meta: Record<string, unknown>, nameOf: (id: string) => string | undefined): string[] {
@@ -350,7 +387,11 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
     const buildings = companyBuildingsHere(company, place);
     const waiting = gameReservesFromMetadata(meta)
       .filter((r) => r.post.kind === "place" && r.post.placeId === place)
-      .map((r) => `${r.name} (${company.members[r.id]?.job?.kind ?? "rest"}; order stored, not running)`);
+      .map((r) => {
+        const member = company.members[r.id];
+        const job = member?.job?.kind ?? "rest";
+        return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""})`;
+      });
     return `Company at ${nameOf(place) ?? place}: ${buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"})`).join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}.`;
   });
 }

@@ -24,6 +24,18 @@ import {
   readToldLedger,
   worldPresent,
   worldSupplies,
+  worldGatherNodes,
+  worldGoodsWorth,
+  worldTownTaste,
+  worldTownWork,
+  worldRecipesUnknown,
+  worldMarketFromMetadata,
+  worldHomeSaid,
+  gameLifeSkillBook,
+  type CompanyJobPlace,
+  type CompanyJobWorld,
+  type GameCompany,
+  type GameInventoryStack,
   type CompanyBuilding,
   type GameWorld,
 } from "@marinara-engine/shared";
@@ -159,6 +171,51 @@ function pendingWith(meta: Record<string, unknown>, tag: string) {
   return [...next, tag];
 }
 
+/** What each place where a reserve is posted offers their jobs (game-company-jobs.ts). */
+function companyJobWorld(
+  meta: Record<string, unknown>,
+  world: GameWorld,
+  company: GameCompany,
+  stacks: readonly GameInventoryStack[],
+  money: GameHomeMoney | null,
+): CompanyJobWorld | undefined {
+  if (!money) return undefined;
+  const day = Math.floor(companyNow(meta) / 1440);
+  const carried = [...stacks, ...Object.values(company.stashes).flatMap((s) => s.items)].map((s) => s.name);
+  const every = worldRecipes(world);
+  const unknown = new Set(worldRecipesUnknown(every, carried).map((r) => r.id));
+  // ponytail: the setting's own recipes; a ruleset's recipes (overworldRecipes) are not worked by reserves yet.
+  const recipes = every.filter((r) => !unknown.has(r.id));
+  const worth = Object.fromEntries(worldGoodsWorth(world, every));
+  const nodes = worldGatherNodes(world);
+  const places: Record<string, CompanyJobPlace> = {};
+  for (const r of gameReservesFromMetadata(meta)) {
+    if (r.post.kind !== "place" || places[r.post.placeId]) continue;
+    const at = world.world.places.find((p) => p.id === (r.post as { placeId: string }).placeId);
+    if (!at) continue;
+    const near = nodes.filter((n) => Math.hypot(n.at.x - at.at.x, n.at.y - at.at.y) <= 4);
+    const town = at.rank !== undefined;
+    places[at.id] = {
+      ...(town ? { townId: at.id, rank: at.rank } : {}),
+      gather: [...new Map(near.map((n) => [n.kind, { kind: n.kind, item: n.item, rare: n.rare }])).values()],
+      recipes,
+      worth,
+      taste: town ? worldTownTaste(world, at.id, day, every) : null,
+      // ponytail: a day's food at the money's everyday price, not the place's own provisions price.
+      dayFood: money.everyday,
+      workRate: worldTownWork(world, at.id, day)?.rate,
+    };
+  }
+  return {
+    seed: world.seed,
+    places,
+    skills: gameLifeSkillBook(meta),
+    market: worldMarketFromMetadata(meta),
+    supplies: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
+    say: (amount) => worldHomeSaid(amount, money.family),
+  };
+}
+
 /** Called by the shared clock hook. Currency, upkeep and journal changes commit together. */
 export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
   const money = await gameHomeMoney(db, chatId);
@@ -168,7 +225,12 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         const world = await loadGameWorld(db, chatId, meta);
         if (!world) return { stacks, journal: [], value: null };
         const company = await hydrateCompany(db, chatId, meta, world, money, elapsed);
-        const result = settleCompany({ ...meta, gameCompany: company, gameInventory: stacks }, companyNow(meta));
+        const result = settleCompany(
+          { ...meta, gameCompany: company, gameInventory: stacks },
+          companyNow(meta),
+          companyJobWorld(meta, world, company, stacks, money),
+        );
+        const marketChanged = JSON.stringify(result.market) !== JSON.stringify(worldMarketFromMetadata(meta));
         let pending = worldHomesPendingFromMetadata(meta);
         for (const b of result.company.buildings.filter((b) => b.lapsed && !b.lapseRecorded)) {
           const name = world.world.places.find((p) => p.id === b.placeId)?.name ?? b.placeId;
@@ -184,6 +246,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         }
         if (
           !result.lines.length &&
+          !marketChanged &&
           JSON.stringify(result.company) === JSON.stringify(meta.gameCompany) &&
           JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
         )
@@ -192,7 +255,12 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
           stacks: JSON.stringify(result.inventory) === JSON.stringify(stacks) ? stacks : result.inventory,
           journal: [],
           events: result.lines.map((content) => ({ title: "Company upkeep", content })),
-          metadata: { gameCompany: result.company, gameHomesPending: pending, gameHomeStores: result.homeStores },
+          metadata: {
+            gameCompany: result.company,
+            gameHomesPending: pending,
+            gameHomeStores: result.homeStores,
+            ...(marketChanged ? { gameMarket: result.market } : {}),
+          },
           value: result.company,
         };
       }),
