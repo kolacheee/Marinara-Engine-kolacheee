@@ -56,6 +56,8 @@ import {
   GAME_PARTY_SIZE,
   gameCampRoom,
   gameReservesFromMetadata,
+  gameLifeSkillBook,
+  gameLifeSkillsOf,
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
@@ -16023,6 +16025,7 @@ function GameSurfaceComponent({
                   (owner) => owner.toLowerCase() === partyCards[characterSheetCharId]!.title.trim().toLowerCase(),
                 ),
               )}
+              lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)}
               onClose={closeCharacterSheet}
               onRegenerate={async () => {
                 const result = await regenerateCharacterSheet.mutateAsync({

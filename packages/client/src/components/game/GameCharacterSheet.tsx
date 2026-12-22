@@ -16,6 +16,13 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import {
+  GAME_LIFE_SKILLS,
+  GAME_LIFE_SKILL_MAX,
+  gameLifeSkillLevel,
+  gameLifeSkillPointsAt,
+  type GameLifeSkillPoints,
+} from "@marinara-engine/shared";
 import type {
   AvatarCrop,
   RulesetDefinition,
@@ -126,6 +133,8 @@ interface GameCharacterSheetProps {
   marinara?: { chatId: string; stored: unknown };
   /** Homes (fork): the homes this character owns or rents, alone or with others. */
   homes?: ReadonlyArray<{ words: string; place: string; how: string; owners: string[]; priceWords?: string }>;
+  /** What this character has practised at gathering, crafting and trade (hookup plan, phase 9). */
+  lifeSkills?: GameLifeSkillPoints;
 }
 
 interface GameCardDraft {
@@ -364,6 +373,7 @@ export function GameCharacterSheet({
   rulesetPinned = false,
   marinara,
   homes,
+  lifeSkills,
 }: GameCharacterSheetProps) {
   const { t: localizeUi } = useUiTranslation();
   const backdropDismiss = useBackdropDismiss(onClose);
@@ -563,6 +573,16 @@ export function GameCharacterSheet({
       setIsAvatarUploading(false);
     }
   };
+
+  const practised = GAME_LIFE_SKILLS.flatMap((skill) => {
+    const points = lifeSkills?.[skill];
+    if (!points) return [];
+    const level = gameLifeSkillLevel(points);
+    const from = gameLifeSkillPointsAt(level);
+    const span = gameLifeSkillPointsAt(level + 1) - from;
+    const progress = level >= GAME_LIFE_SKILL_MAX ? 100 : Math.round(((points - from) / span) * 100);
+    return [{ skill, level, progress }];
+  });
 
   return (
     <div
@@ -770,6 +790,32 @@ export function GameCharacterSheet({
                   }),
                 )
                 .join("; ")}
+            </div>
+          )}
+          {practised.length > 0 && (
+            <div className="mt-2 text-[0.6875rem]" data-component="GameCharacterSheet.LifeSkills">
+              <span className="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                {localizeUi("game.lifeSkills.title")}
+              </span>
+              <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
+                {practised.map(({ skill, level, progress }) => (
+                  <li key={skill} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1">
+                      {localizeUi("game.lifeSkills.line", { skill: localizeUi(`game.lifeSkills.${skill}`), level })}
+                    </span>
+                    <span
+                      role="progressbar"
+                      aria-label={localizeUi("game.lifeSkills.progress", {
+                        skill: localizeUi(`game.lifeSkills.${skill}`),
+                      })}
+                      aria-valuenow={progress}
+                      className="h-1 w-14 overflow-hidden rounded-full bg-[var(--marinara-chat-chrome-panel-border)]"
+                    >
+                      <span className="block h-full bg-[var(--primary)]" style={{ width: `${progress}%` }} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
