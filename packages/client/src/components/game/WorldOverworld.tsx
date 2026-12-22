@@ -462,6 +462,12 @@ export function WorldOverworld({
     () => (selected && selected === here && today !== null ? worldTownWork(game, selected, today) : null), // on a sector map too (loop panel r2)
     [canRoam, game, here, selected, today],
   );
+  // What the shift pays the party, near enough to choose by: the server pays each member the shift's rate in days
+  // of food, and a night's rooms cost each half a day's (Codex playtest 21: a shift named its hours and no pay).
+  const workPay =
+    townWork && overworld?.lodging && overworld.fares
+      ? worldHomeSaid(Math.max(1, Math.round(overworld.lodging.price * 2 * townWork.rate)), overworld.fares.family)
+      : "";
   // the server takes on hands only from 6:00 to 17:00 (loop panel r3: the button stayed on at night)
   const workClosed = !!time && (time.hour < 6 || time.hour >= 17);
   const craft = useCallback(
@@ -1025,6 +1031,9 @@ export function WorldOverworld({
                       }
                     >
                       {t("game.overworld3d.workShift", { label: townWork.label, hours: townWork.hours })}
+                      {workPay && (
+                        <span className="block text-white/55">{t("game.overworld3d.workPay", { pay: workPay })}</span>
+                      )}
                     </span>
                     <button
                       type="button"
@@ -1173,6 +1182,8 @@ export function WorldOverworld({
                     </span>
                   </button>
                 ))}
+                {/* Why pay for a slower ride (Codex playtest 21): nothing on the road meets a party in a line's care. */}
+                <div className="mt-1 text-white/55">{t("game.overworld3d.hireSafe")}</div>
               </div>
             )}
           </div>

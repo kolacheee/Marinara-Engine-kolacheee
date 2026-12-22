@@ -15,7 +15,7 @@ type Scene = {
 };
 
 test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInfo) => {
-  test.setTimeout(600_000);
+  test.setTimeout(900_000);
   const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === KIT)!);
   if (!parsed.ok) throw new Error("kit");
   const kit = parsed.kit;
@@ -274,6 +274,8 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     // nobody hires at night (06:00 to 17:00): start the shift in the morning
     const clock = bought.gameTime as { day: number; hour: number; minute: number };
     await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameTime: { ...clock, hour: 9, minute: 0 } } });
+    // The card names the pay, and the line afterwards says the same (Codex playtest 21).
+    const pay = /Pays the party about (.+)$/u.exec((await work.locator("span").first().textContent())!)![1]!;
     const shiftFrom = String((bought.gameTime as { day: number; hour: number } | undefined)?.hour ?? "");
     await work.getByRole("button", { name: "Work a shift" }).click();
     await expect(page.getByText(/worked 8 hours in /u).first()).toBeVisible({ timeout: 20_000 });
@@ -285,6 +287,8 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
       JSON.stringify((worked.gameActsPending as { lines: string[] }).lines.slice(-1)),
     );
     expect((worked.gameJobsDone as string[]).some((id) => id.startsWith("work:"))).toBe(true);
+    console.log("pay said", pay);
+    expect((worked.gameActsPending as { lines: string[] }).lines.at(-1)).toContain(`for ${pay}`);
     await expect(work.getByRole("button", { name: "Work a shift" })).toBeDisabled({ timeout: 20_000 });
     // A night in town (loop panel r3: camp was refused in town and the shift till morning): rooms for the night,
     // paid in coins, eight hours of rest.

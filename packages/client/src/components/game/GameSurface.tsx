@@ -15943,7 +15943,14 @@ function GameSurfaceComponent({
                     <>
                       {/* Desktop: full widget cards */}
                       {/* Within a 90rem play area: on an ultrawide screen they sat ~2400 px apart in its far corners. */}
-                      <div className="pointer-events-none absolute inset-x-[max(0.75rem,calc(50%-45rem))] bottom-24 z-30 hidden items-end justify-between md:flex">
+                      {/* On the world map they sit under its cards and place list (z-25): over them, they covered the
+                          travel buttons and took the list's clicks (Codex playtest 21). */}
+                      <div
+                        className={cn(
+                          "pointer-events-none absolute inset-x-[max(0.75rem,calc(50%-45rem))] bottom-24 hidden items-end justify-between md:flex",
+                          overworldShown && !townShown ? "z-[24]" : "z-30",
+                        )}
+                      >
                         <div className="w-44" data-game-widget-rail="left">
                           <GameWidgetPanel
                             widgets={normalizedWidgets}
