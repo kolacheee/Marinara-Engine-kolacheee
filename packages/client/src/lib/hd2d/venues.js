@@ -3,7 +3,7 @@
 // teahouse, a garage, a factory, offices, a railway or maglev station, a barber's, a hall of arms, a mage's tower, a
 // laboratory, a glasshouse, a shop floor, a gaming hall. venueOf() reads the building's words; VENUES draws its plan,
 // the same shape as every other planner's (bkit.js). Its furniture is in venue-props.js.
-import { plan, props, R, door, spiral, noStair } from './bkit.js';
+import { plan, props, R, door, spiral, noStair, reach } from './bkit.js';
 
 const MODERN = new Set(['modern', 'cyber', 'space', 'scrap']);
 const old = (k) => !MODERN.has(k), powered = (k) => k === 'modern' || k === 'cyber' || k === 'space';
@@ -86,11 +86,11 @@ function magetower() { const S = spiral([8, 8], 3, (x, y) => x < 9 && y < 9), na
     fl(1, 'laboratory', 'floor', (P) => { P('alembics', 0, 8, 3, 1, 0); P('distillery', 4, 8, 2, 1, 0); P('enchantbench', 3, 4, 2, 1, 0); P('tank', 0, 5, 1, 1, 1); P('tank', 0, 3, 1, 1, 1); P('shelf', 0, 0, 1, 1, 1); P('cupboard', 2, 0, 1, 1, 2); P('barrel', 8, 0, 1, 1, 3); P('sack', 7, 0, 1, 1, 3); P('stool', 3, 5, 1, 1, 0); P('bookstack', 8, 2, 1, 3, 3); }),
     fl(2, 'observatory', 'floor', (P) => { P('orrery', 3, 4, 3, 3, 0); P('telescope', 1, 7, 1, 1, 0); P('desk', 4, 8, 1, 1, 0); P('bookstack', 0, 2, 1, 3, 1); P('bed', 8, 1, 1, 2, 2); P('chest', 8, 4, 1, 1, 3); P('crystals', 0, 0, 1, 1, 0); P('settle', 3, 0, 2, 1, 2); })] });
   pl.venue = 'magetower'; pl.roomNames = names; return pl; }
-function laboratory(o) { const k = o.kit, arc = old(k);
+function laboratory(o) { const k = o.kit, arc = old(k), jar = k ? 'tank' : 'vat';
   return one('laboratory', 18, 12, [['lab', 0, 0, 11, 11, 'tiles'], ['office', 12, 0, 17, 4, 'floor'], ['cold', 12, 5, 17, 11, 'tiles']], ['v,12,2', 'v,12,8'], [5, 6], [...front(2, 9, 14), ...left(4, 8), ...back(3, 8)],
     { lab: arc ? 'Laboratory' : 'Main lab', office: 'Study', cold: arc ? 'Specimen store' : 'Containment' }, (P) => {
-      P('labbench', 1, 3, 3, 1, 0); P('labbench', 7, 3, 3, 1, 0); P('labbench', 1, 7, 3, 1, 0); P('labbench', 7, 7, 3, 1, 0); for (const [x, y] of [[2, 4], [8, 4], [2, 8], [8, 8]]) P('stool', x, y, 1, 1, 0); P('labbench', 1, 11, 4, 1, 0); P('distillery', 6, 11, 2, 1, 0); P('cupboard', 9, 11, 1, 1, 0); P('tank', 11, 11, 1, 1, 0); P('washstand', 0, 0, 1, 1, 2); P('planter', 11, 0, 1, 1, 0);
-      P('desk', 14, 4, 1, 1, 0); P('chair', 14, 3, 1, 1, 2); P('bookstack', 15, 4, 3, 1, 0); P('settle', 15, 0, 2, 1, 2); for (const x of [13, 15, 17]) P('tank', x, 11, 1, 1, 0); P('holotable', 14, 7, 2, 2, 0); P('crate', 17, 5, 1, 1, 0); if (powered(k)) { P('serverrack', 17, 8, 1, 1, 3); P('serverrack', 17, 7, 1, 1, 3); } }); }
+      P('labbench', 1, 3, 3, 1, 0); P('labbench', 7, 3, 3, 1, 0); P('labbench', 1, 7, 3, 1, 0); P('labbench', 7, 7, 3, 1, 0); for (const [x, y] of [[2, 4], [8, 4], [2, 8], [8, 8]]) P('stool', x, y, 1, 1, 0); P('labbench', 1, 11, 4, 1, 0); P('distillery', 6, 11, 2, 1, 0); P('cupboard', 9, 11, 1, 1, 0); P(jar, 11, 11, 1, 1, 0); P('washstand', 0, 0, 1, 1, 2); P('planter', 11, 0, 1, 1, 0);
+      P('desk', 14, 4, 1, 1, 0); P('chair', 14, 3, 1, 1, 2); P('bookstack', 15, 4, 3, 1, 0); P('settle', 15, 0, 2, 1, 2); for (const x of [13, 15, 17]) P(jar, x, 11, 1, 1, 0); P('holotable', 14, 7, 2, 2, 0); P('crate', 17, 5, 1, 1, 0); if (powered(k)) { P('serverrack', 17, 8, 1, 1, 3); P('serverrack', 17, 7, 1, 1, 3); } }); }
 function glasshouse(o) { const k = o.kit; return one('glasshouse', 18, 12, [['beds', 0, 0, 12, 11, 'earth'], ['packing', 13, 0, 17, 5, 'floor'], ['pumps', 13, 6, 17, 11, 'earth']], ['v,13,2', 'v,13,8'], [6], [...front(1, 3, 9, 11), ...left(2, 5, 8), ...back(1, 4, 7, 10)],
     { beds: old(k) ? 'Glasshouse' : 'Growing hall', packing: 'Packing room', pumps: old(k) ? 'Potting shed' : 'Pump room' }, (P) => { for (const y of [2, 4, 6, 8, 10]) for (const x of [1, 5, 9]) P('growrack', x, y, 3, 1, 0); P('table', 14, 5, 3, 1, 0, { plain: 1 }); P('scales', 17, 3, 1, 1, 3); for (const [x, y] of [[13, 0], [14, 0], [17, 0]]) P('crate', x, y, 1, 1, 0); P('sack', 16, 0, 1, 1, 0); P('vat', 14, 11, 1, 1, 0); P('vat', 16, 11, 1, 1, 0); P('barrel', 17, 7, 1, 1, 0); P('workbench', 14, 6, 2, 1, 2); P('planter', 17, 9, 1, 1, 0); }); }
 function shopfloor(o) { const goods = o.goods || 'grocer', wear = goods === 'clothes', arms = goods === 'arms';
@@ -106,8 +106,49 @@ function gaming(o) { const k = o.kit, cas = o.casino || !powered(k);
       else { for (const x of [0, 1, 2, 4, 5, 6]) P('arcade', x, 9, 1, 1, 0); for (const y of [2, 3, 4, 5, 6]) P('arcade', 0, y, 1, 1, 1); P('pooltable', 3, 4, 3, 2, 0); P('pooltable', 9, 4, 3, 2, 0); P('jukebox', 10, 9, 1, 1, 0); P('fridges', 14, 9, 2, 1, 0); P('till', 13, 7, 2, 1, 0); P('booth', 15, 0, 2, 2, 0); P('booth', 15, 3, 2, 2, 0); }
       P('planter', 0, 0, 1, 1, 0); P('desk', 1, 12, 1, 1, 0); P('chair', 1, 11, 1, 1, 2); P('chest', 4, 12, 1, 1, 0); P('cupboard', 5, 12, 1, 1, 0); for (const x of [6, 7, 10]) P('crate', x, 12, 1, 1, 0); P('barrel', 9, 12, 1, 1, 0); wc(P, 11, 10, 16, 12); }); }
 
+// ---------------------------------------------------------------- what a company buys: a workshop, a warehouse, and its stations
+const STATION = { forge: [['forge', 2, 2], ['anvil', 1, 1]], stove: [['stove', 2, 1], ['worktop', 1, 1]], workbench: [['workbench', 2, 1], ['crate', 1, 1]], loom: [['loom', 2, 2], ['sack', 1, 1]], still: [['distillery', 2, 1], ['barrel', 1, 1]], enchanting: [['enchantbench', 2, 1], ['crystals', 1, 1]] };
+// what the older settings have in place of a piece they never made
+const STAND_IN = { medieval: { stove: 'hearth', worktop: 'cupboard', wardrobe: 'cupboard' }, eastern: { worktop: 'cupboard', wardrobe: 'cupboard' } };
+/** Company workshop: a bay along the back wall for each station it has (those not bought yet stand empty). */
+function workshop(o) { const own = Object.keys(STATION).filter((s) => (o.stations || []).includes(s));
+  return one('workshop', 20, 12, [['works', 0, 0, 19, 7, 'floor'], ['store', 0, 8, 6, 11, 'boards'], ['bunks', 7, 8, 13, 11, 'floor'], ['wc', 14, 8, 19, 11, 'tiles']], ['h,5,8', 'h,8,8', 'h,18,8'], [9, 10], [...front(2, 5, 14, 17), ...left(3), ...right(3), ...back(10)],
+    { works: 'Workshop', store: 'Materials', bunks: 'Crew quarters', wc: 'Washroom' }, (P) => {
+      // the bays: along the back wall between the doors, then the two side walls
+      const bays = [[1, 7], [10, 7], [14, 7], [1, 3], [12, 3], [16, 3]]; own.forEach((s) => { const [x, y] = bays[Object.keys(STATION).indexOf(s)], [[a, aw, ah], [b]] = STATION[s]; P(a, x, y - ah + 1, aw, ah, 0); P(b, x + aw, y, 1, 1, 0); });
+      P('table', 5, 4, 2, 1, 0, { plain: 1 }); P('stool', 5, 5, 1, 1, 0); P('stool', 6, 3, 1, 1, 2); P('toolwall', 0, 5, 1, 2, 1); P('shelf', 19, 5, 1, 1, 3); P('shelf', 19, 6, 1, 1, 3); P('crate', 0, 0, 1, 1, 0); P('barrel', 1, 0, 1, 1, 0); P('sack', 19, 0, 1, 1, 0); P('crate', 18, 0, 1, 1, 0);
+      for (const x of [0, 1, 3]) P('shelf', x, 11, 1, 1, 0); P('crate', 4, 11, 1, 1, 0); P('barrel', 6, 11, 1, 1, 0); P('sack', 0, 9, 1, 1, 1); P('crate', 6, 9, 1, 1, 0); P('bed', 10, 10, 1, 2, 0); P('bed', 12, 10, 1, 2, 0); P('chest', 11, 11, 1, 1, 0); P('wardrobe', 13, 11, 1, 1, 0); P('desk', 7, 11, 1, 1, 0); P('chair', 7, 10, 1, 1, 2); wc(P, 14, 8, 19, 11); }); }
+/** Company warehouse: ranks of goods, a loading floor, a watchman's room. */
+function depot(o) { const k = o.kit, racks = powered(k);
+  return one('depot', 21, 13, [['store', 0, 0, 15, 12, 'earth'], ['watch', 16, 0, 20, 5, 'floor'], ['cold', 16, 6, 20, 12, 'earth']], ['v,16,2', 'v,16,8'], [6, 7], [...front(2, 11, 18), ...left(4, 9), ...back(8)],
+    { store: racks ? 'Warehouse floor' : 'Storehouse', watch: "Watchman's room", cold: 'Strong room' }, (P) => {
+      for (const x of [1, 4, 10, 13]) for (const y of [3, 8]) P(racks ? 'palletrack' : 'aisle', x, y, 1, 3, 1, { goods: 'grocer' }); for (const [x, y] of [[0, 12], [1, 12], [5, 12], [6, 12], [9, 12], [15, 12], [15, 11], [0, 0], [15, 0]]) P('crate', x, y, 1, 1, 0); for (const [x, y] of [[3, 12], [4, 12], [1, 0], [14, 0]]) P('barrel', x, y, 1, 1, 0); for (const [x, y] of [[10, 12], [11, 12], [13, 0]]) P('sack', x, y, 1, 1, 0);
+      if (racks) P('forklift', 7, 9, 1, 2, 0); else P('openwagon', 6, 8, 2, 3, 0); P('scales', 9, 1, 1, 1, 0);
+      P('bed', 19, 4, 1, 2, 0); P('chest', 18, 5, 1, 1, 0); P('desk', 17, 5, 1, 1, 0); P('chair', 17, 4, 1, 1, 2); P('settle', 18, 0, 2, 1, 2); for (const [x, y] of [[17, 12], [18, 12], [20, 12], [20, 9]]) P('chest', x, y, 1, 1, 0); P('crate', 20, 6, 1, 1, 0); P('shelf', 19, 12, 1, 1, 0); }); }
+/** Stations bought for a building with other rooms of its own (a home, a storefront): each set against a ground-floor
+ *  wall where it blocks no way through. */
+const SPARE = new Set(['crate', 'sack', 'barrel', 'chest', 'settle', 'form', 'stool', 'chair', 'shelf', 'bench', 'cupboard', 'dresser', 'planter', 'tub', 'spinwheel', 'basket', 'cask', 'aumbry', 'press', 'cradle', 'bookstack']);
+export function fitStations(pl, stations, kit = null) {
+  const floors = (pl?.floors || []).filter((F) => F.f >= 0).sort((a, b) => a.f - b.f), wcs = /wc|bath|latrine|stair/;
+  const rank = (q) => (/work|shop|store|stock|goods|kitchen|back/.test(q.t) ? 0 : /hall|great|common|parlour|living/.test(q.t) ? 1 : 2);
+  const over = (p, x, y, w, h) => p.x < x + w && p.x + p.w > x && p.y < y + h && p.y + p.h > y;
+  const put = (F, type, sw, sh, clear) => { const was = new Set(reach(pl));
+    for (const q of [...F.rooms].filter((r) => !r.open && !wcs.test(r.t)).sort((a, b) => rank(a) - rank(b))) {
+      // the back wall first, then the sides; with `clear` a chest or a bench gives way to it
+      const at = []; for (let x = q.x0; x + sw - 1 <= q.x1; x++) at.push([x, q.y1 - sh + 1, sw, sh, 0]); for (let y = q.y0; y + sw - 1 <= q.y1; y++) at.push([q.x0, y, sh, sw, 1], [q.x1 - sh + 1, y, sh, sw, 3]);
+      for (const [x, y, w, h, rot] of at) { const under = F.props.filter((p) => !p.walk && over(p, x, y, w, h)); if (under.length && !(clear && under.every((p) => SPARE.has(p.type) && !p.fixed))) continue;
+        let ok = true; for (let i = 0; i < w && ok; i++) for (let j = 0; j < h && ok; j++) ok = F.rooms.find((r) => x + i >= r.x0 && x + i <= r.x1 && y + j >= r.y0 && y + j <= r.y1) === q; if (!ok) continue;
+        if (F.doors.some((d) => { const v = d.e[0] === 'v', cs = v ? [[d.x - 1, d.y], [d.x, d.y]] : [[d.x, d.y - 1], [d.x, d.y]]; return cs.some(([a, b]) => a >= x && a < x + w && b >= y && b < y + h); })) continue;
+        const c = [...((F.stair && F.stair.block) || []), ...((F.stair && F.stair.need) || []), ...((F.stair && F.stair.nbs) || [])]; if (c.some(([a, b]) => a >= x && a < x + w && b >= y && b < y + h)) continue;
+        const keep = F.props; F.props = [...keep.filter((p) => !under.includes(p)), { type, room: q.id, x, y, w, h, rot, comp: [], ...(type === 'hearth' ? { cook: 1 } : {}) }]; if (reach(pl).some((e) => !was.has(e))) { F.props = keep; continue; } return true; } }
+    return false; };
+  for (const s of stations || []) { const [t0, sw, sh] = STATION[s]?.[0] ?? [], type = STAND_IN[kit || 'medieval']?.[t0] ?? t0; if (!type || floors.some((F) => F.props.some((p) => p.type === type || s === 'stove' && /hearth|stove/.test(p.type)))) continue;
+    for (const clear of [false, true]) { if (floors.some((F) => put(F, type, sw, sh, clear) || sh > 1 && put(F, type, sw, 1, clear))) break; } }
+  return pl;
+}
+
 /** Venue planners by kind; each takes { kit, ...variant } (a venueOf() answer spread in). */
-export const VENUES = { cinema, club, library, cafe, garage, factory, office, station, barber, dojo, magetower, laboratory, glasshouse, shopfloor, gaming };
+export const VENUES = { cinema, club, library, cafe, garage, factory, office, station, barber, dojo, magetower, laboratory, glasshouse, shopfloor, gaming, workshop, depot };
 
 // A building's words, most particular first; `only` keeps a reading to the settings that have such a place.
 const W = [
@@ -134,4 +175,4 @@ export function venueOf(words, kit = null) {
   for (const [re, v, only] of W) { if (only === 'new' && old(kit)) continue; const m = re.exec(w); if (!m) continue; const t = TAKEN.exec(w); if (t && t.index < m.index) return null; return { ...v }; }
   return null;
 }
-export const planVenue = (v, kit) => { const f = VENUES[v?.kind]; return f ? f({ ...v, kit }) : null; };
+export const planVenue = (v, kit) => { const f = VENUES[v?.kind], pl = f ? f({ ...v, kit }) : null, swap = pl && STAND_IN[kit || 'medieval']; if (swap) for (const F of pl.floors) for (const p of F.props) if (swap[p.type]) { p.type = swap[p.type]; if (p.type === 'hearth') p.cook = 1; } return pl; };

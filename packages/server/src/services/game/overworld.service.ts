@@ -1,6 +1,8 @@
 import {
   activeGamePartyCards,
   applyGameInventoryOps,
+  companyCartsHere,
+  companyFromMetadata,
   gameCraftQuality,
   gameStuffGrade,
   gameStuffQuality,
@@ -1610,7 +1612,9 @@ export function createOverworld(db: DB) {
         }
       : null;
     const homes = (found.present.homes ?? []).filter((home) => home.placeId === id);
-    return { town: { ...found.town, at: found.at, visit: found.visit, hd2d, homes } };
+    // The company's carts standing here, drawn on the 3D town's square.
+    const carts = companyCartsHere(companyFromMetadata(meta), id).filter((cart) => !cart.trip).length;
+    return { town: { ...found.town, at: found.at, visit: found.visit, hd2d, homes, carts } };
   };
   const readHomes = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
