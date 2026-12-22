@@ -10,8 +10,19 @@ export const partySlots = (sheets) => (sheets?.length ? sheets.slice(0, PARTY_FI
 
 export const partyFigure = (C) => Object.assign(C, { fallback: C.m.material.map, last: C.pos.clone(), facing: 'down', step: 0, sheet: false, png: null, texture: null, dead: false });
 
+/** How much taller a sheet is drawn, so its people stand as high as the townsfolk (46 of 48 rows): a sheet cell keeps
+ *  air over the head and under the feet, and a tall hat may stick out above. Read from the standing frame. */
+function fit(image) {
+  const w = Math.round(image.width / 3), h = Math.round(image.height / 4), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(image, w, 0, w, h, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h).data; let top = h, bottom = 0;
+  for (let i = 3; i < px.length; i += 4) if (px[i] > 127) { const y = Math.floor(i / 4 / w); top = Math.min(top, y); bottom = Math.max(bottom, y + 1); }
+  if (bottom <= top) return { size: 1, feet: 0 };
+  return { size: Math.min(1.28, 1.08 * h / (bottom - top)), feet: 1 - bottom / h };
+}
 function wear(C, texture, sheet) {
-  C.sheet = sheet; C.m.scale.x = sheet ? .75 : 1;   // 48:96 sheet cells, 32:48 plain figures: the same height and feet
+  C.sheet = sheet; C.fit = sheet ? fit(texture.image) : { size: 1, feet: 0 };
+  C.m.scale.set((sheet ? .75 : 1) * C.fit.size, C.fit.size, 1);   // 48:96 sheet cells, 32:48 plain figures
   C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = texture;
   C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true;
 }
@@ -26,12 +37,12 @@ export function setFigureSheet(C, png) {
 }
 export function dropFigure(C) { C.dead = true; C.texture?.dispose(); C.texture = null; }
 
-/** Turns and steps a figure after it moved; returns how far a plain one bobs. */
+/** Turns and steps a figure after it moved; returns how far over its usual height it is drawn (a plain one bobs). */
 export function stepFigure(C, dt, clock, i) {
   const dx = C.pos.x - C.last.x, dy = C.pos.y - C.last.y, moved = Math.hypot(dx, dy) > 1e-6; C.last.copy(C.pos);
   if (!C.sheet) return C.moving ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0;
   if (moved) C.facing = creatureFacingToward(dx, dy, C.facing);
-  C.step = moved ? C.step + dt : 0; C.m.scale.x = .75;
+  C.step = moved ? C.step + dt : 0; C.m.scale.x = .75 * C.fit.size;
   C.texture.offset.set((moved ? [0, 1, 2, 1][Math.floor(C.step / .15) % 4] : 1) / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4);
-  return 0;
+  return C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet;   // feet on the ground
 }
