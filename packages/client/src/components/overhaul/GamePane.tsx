@@ -33,6 +33,22 @@ export interface OvGamePaneMember {
   avatarCrop?: AvatarCrop | null;
 }
 
+/** A companion kept in reserve, and what may be done about them now. */
+export interface OvGamePaneRoster {
+  /** Active members and their most, the player included; the company the same way. */
+  active: number;
+  size: number;
+  company: number;
+  companyMax: number;
+  reserves: Array<OvGamePaneMember & { level?: number }>;
+  /** Members who may be sent to the reserve (not the player, nor another room player). */
+  movable: ReadonlySet<string>;
+  campFull: boolean;
+  /** A fight is on, or a move is on its way. */
+  locked: boolean;
+  onMove: (move: { rest?: string; call?: string }) => void;
+}
+
 export interface OvGamePaneCard {
   title: string;
   subtitle?: string;
@@ -89,16 +105,63 @@ function Avatar({ member }: { member: OvGamePaneMember }) {
   );
 }
 
+function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?: OvGamePaneMember }) {
+  const { t } = useUiTranslation();
+  if (!roster.reserves.length) return null;
+  const full = roster.active >= roster.size;
+  const swapOut = full && selected && roster.movable.has(selected.id) ? selected : undefined;
+  return (
+    <section className="ov-gpane__reserve" aria-label={t("game.roster.reserve")}>
+      <p className="ov-gpane__label">{t("game.roster.reserve")}</p>
+      {full && !swapOut ? <p className="ov-gpane__none">{t("game.roster.pickToSwap")}</p> : null}
+      <ul className="ov-gpane__list">
+        {roster.reserves.map((reserve) => (
+          <li key={reserve.id}>
+            <span className="ov-gpane__who">
+              <Avatar member={reserve} />
+              <span>
+                {reserve.name}
+                <small>
+                  {[reserve.level ? t("game.roster.level", { level: reserve.level }) : null, t("game.roster.atCamp")]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </span>
+            </span>
+            {full && !swapOut ? null : (
+              <button
+                type="button"
+                className="ov-gpane__link"
+                disabled={roster.locked}
+                aria-label={
+                  swapOut
+                    ? t("game.roster.swapNamed", { out: swapOut.name, in: reserve.name })
+                    : t("game.roster.joinNamed", { name: reserve.name })
+                }
+                onClick={() => roster.onMove({ ...(swapOut ? { rest: swapOut.id } : {}), call: reserve.id })}
+              >
+                {swapOut ? t("game.roster.swap", { name: swapOut.name }) : t("game.roster.join")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function PartyTab({
   members,
   cards,
   inventory,
   onEditSheet,
+  roster,
 }: {
   members: OvGamePaneMember[];
   cards: Record<string, OvGamePaneCard>;
   inventory: GameInventoryStack[];
   onEditSheet?: (memberId: string) => (() => void) | undefined;
+  roster?: OvGamePaneRoster;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const localize = useLocalizedUiText();
@@ -113,6 +176,16 @@ function PartyTab({
   const editSheet = selected ? onEditSheet?.(selected.id) : undefined;
   return (
     <>
+      {roster ? (
+        <p className="ov-gpane__none">
+          {localizeUi("game.roster.counts", {
+            active: roster.active,
+            size: roster.size,
+            company: roster.company,
+            companyMax: roster.companyMax,
+          })}
+        </p>
+      ) : null}
       <table className="ov-gpane__table">
         <thead>
           <tr>
@@ -169,6 +242,17 @@ function PartyTab({
                 onClick={() => useGameModeStore.getState().openCharacterSheet(selected.id)}
               >
                 {localize("Open sheet")} ›
+              </button>
+            ) : null}
+            {roster?.movable.has(selected.id) ? (
+              <button
+                type="button"
+                className="ov-gpane__link"
+                disabled={roster.locked || roster.campFull}
+                title={roster.campFull ? localizeUi("game.roster.why.crowded") : undefined}
+                onClick={() => roster.onMove({ rest: selected.id })}
+              >
+                {localizeUi("game.roster.rest")}
               </button>
             ) : null}
             {editSheet ? (
@@ -241,6 +325,7 @@ function PartyTab({
           ) : null}
         </div>
       ) : null}
+      {roster ? <ReserveList roster={roster} selected={selected} /> : null}
     </>
   );
 }
@@ -308,6 +393,7 @@ export function OvGamePane({
   onOpenInventory,
   inventoryPanel,
   onEditSheet,
+  roster,
   heading,
   journal,
   map,
@@ -322,6 +408,8 @@ export function OvGamePane({
   inventoryPanel?: ReactNode;
   /** Opens a member's Game Mode sheet; returns nothing for members without one (NPCs). */
   onEditSheet?: (memberId: string) => (() => void) | undefined;
+  /** The company: party size, and who is in reserve. */
+  roster?: OvGamePaneRoster;
   /** Day, place and session, shown over the tabs. */
   heading: ReactNode;
   journal: ReactNode;
@@ -509,7 +597,7 @@ export function OvGamePane({
         role="tabpanel"
       >
         {tab === "party" ? (
-          <PartyTab members={members} cards={cards} inventory={inventory} onEditSheet={onEditSheet} />
+          <PartyTab members={members} cards={cards} inventory={inventory} onEditSheet={onEditSheet} roster={roster} />
         ) : null}
         {tab === "inventory"
           ? (inventoryPanel ?? (

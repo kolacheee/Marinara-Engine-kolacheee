@@ -11,8 +11,7 @@ export const GAME_COMPANY_MAX = 24;
 export const GAME_CAMP_RESERVES = 4;
 
 /** Where a companion in reserve is: with the party's own camp, or posted to a place on the world map. */
-export type GameReservePost =
-  { kind: "camp" } | { kind: "place"; placeId: string };
+export type GameReservePost = { kind: "camp" } | { kind: "place"; placeId: string };
 
 export interface GameReserve {
   /** The party id: a library character's, or `npc:<slug>`. */
@@ -30,56 +29,31 @@ export interface GameRoster {
 }
 
 /** Why a change to the roster was refused; the client says it in the player's language. */
-export type GameRosterRefusal =
-  | "full"
-  | "not-in-party"
-  | "not-in-reserve"
-  | "elsewhere"
-  | "already-here"
-  | "no-bed";
-export type GameRosterChange =
-  { ok: true; roster: GameRoster } | { ok: false; why: GameRosterRefusal };
+export type GameRosterRefusal = "full" | "not-in-party" | "not-in-reserve" | "elsewhere" | "already-here" | "crowded";
+export type GameRosterChange = { ok: true; roster: GameRoster } | { ok: false; why: GameRosterRefusal };
 
-const text = (value: unknown): string =>
-  typeof value === "string" ? value.trim() : "";
+const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
-const nameKey = (value: unknown): string =>
-  text(value).normalize("NFKC").toLowerCase();
+const nameKey = (value: unknown): string => text(value).normalize("NFKC").toLowerCase();
 
 /** Room left in the active party beside the player. A game begun before the limit may hold more than it: nobody is
  *  sent away for that, but nobody joins until there is room. */
-export function gamePartyRoom(
-  size: number,
-  partyIds: readonly string[],
-): number {
+export function gamePartyRoom(size: number, partyIds: readonly string[]): number {
   return Math.max(0, size - 1 - partyIds.length);
 }
 
 /** Room for one more person anywhere in the company. */
-export function gameCompanyRoom(
-  roster: Pick<GameRoster, "partyIds" | "reserves">,
-): number {
-  return Math.max(
-    0,
-    GAME_COMPANY_MAX - 1 - roster.partyIds.length - roster.reserves.length,
-  );
+export function gameCompanyRoom(roster: Pick<GameRoster, "partyIds" | "reserves">): number {
+  return Math.max(0, GAME_COMPANY_MAX - 1 - roster.partyIds.length - roster.reserves.length);
 }
 
 /** Room for one more reserve in the party's camp. */
-export function gameCampRoom(
-  reserves: readonly Pick<GameReserve, "post">[],
-): number {
-  return Math.max(
-    0,
-    GAME_CAMP_RESERVES -
-      reserves.filter((each) => each.post.kind === "camp").length,
-  );
+export function gameCampRoom(reserves: readonly Pick<GameReserve, "post">[]): number {
+  return Math.max(0, GAME_CAMP_RESERVES - reserves.filter((each) => each.post.kind === "camp").length);
 }
 
-export function gameReservesFromMetadata(
-  meta: Record<string, unknown> | null | undefined,
-): GameReserve[] {
+export function gameReservesFromMetadata(meta: Record<string, unknown> | null | undefined): GameReserve[] {
   if (!Array.isArray(meta?.gameReserves)) return [];
   const seen = new Set<string>();
   return meta.gameReserves.flatMap((raw): GameReserve[] => {
@@ -88,10 +62,7 @@ export function gameReservesFromMetadata(
     const name = text(raw.name);
     if (!id || !name || seen.has(id)) return [];
     seen.add(id);
-    const placeId =
-      isRecord(raw.post) && raw.post.kind === "place"
-        ? text(raw.post.placeId)
-        : "";
+    const placeId = isRecord(raw.post) && raw.post.kind === "place" ? text(raw.post.placeId) : "";
     return [
       {
         id,
@@ -104,14 +75,8 @@ export function gameReservesFromMetadata(
 }
 
 /** Whether the party can reach a reserve now: one who travels with it always, a posted one only at their place. */
-export function gameReserveHere(
-  reserve: Pick<GameReserve, "post">,
-  placeId: string | null | undefined,
-): boolean {
-  return (
-    reserve.post.kind === "camp" ||
-    (!!placeId && reserve.post.placeId === placeId)
-  );
+export function gameReserveHere(reserve: Pick<GameReserve, "post">, placeId: string | null | undefined): boolean {
+  return reserve.post.kind === "camp" || (!!placeId && reserve.post.placeId === placeId);
 }
 
 /** Sends an active member to the reserve, with their card. */
@@ -120,13 +85,9 @@ export function gameRosterRest(
   member: { id: string; name: string },
   post: GameReservePost = { kind: "camp" },
 ): GameRosterChange {
-  if (!roster.partyIds.includes(member.id))
-    return { ok: false, why: "not-in-party" };
-  if (post.kind === "camp" && !gameCampRoom(roster.reserves))
-    return { ok: false, why: "no-bed" };
-  const at = roster.cards.findIndex(
-    (card) => nameKey(card.name) === nameKey(member.name),
-  );
+  if (!roster.partyIds.includes(member.id)) return { ok: false, why: "not-in-party" };
+  if (post.kind === "camp" && !gameCampRoom(roster.reserves)) return { ok: false, why: "crowded" };
+  const at = roster.cards.findIndex((card) => nameKey(card.name) === nameKey(member.name));
   return {
     ok: true,
     roster: {
@@ -154,13 +115,9 @@ export function gameRosterCall(
   const reserve = roster.reserves.find((each) => each.id === id);
   if (!reserve) return { ok: false, why: "not-in-reserve" };
   if (roster.partyIds.includes(id)) return { ok: false, why: "already-here" };
-  if (!gameReserveHere(reserve, at.placeId))
-    return { ok: false, why: "elsewhere" };
-  if (!gamePartyRoom(at.size, roster.partyIds))
-    return { ok: false, why: "full" };
-  const others = roster.cards.filter(
-    (card) => nameKey(card.name) !== nameKey(reserve.name),
-  );
+  if (!gameReserveHere(reserve, at.placeId)) return { ok: false, why: "elsewhere" };
+  if (!gamePartyRoom(at.size, roster.partyIds)) return { ok: false, why: "full" };
+  const others = roster.cards.filter((card) => nameKey(card.name) !== nameKey(reserve.name));
   return {
     ok: true,
     roster: {

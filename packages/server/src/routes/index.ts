@@ -61,6 +61,7 @@ import { appSettingsRoutes } from "./app-settings.routes.js";
 import { achievementsRoutes } from "./achievements.routes.js";
 import { discoveryRoutes } from "./discovery.routes.js";
 import { gameRoutes } from "./game.routes.js";
+import { gameRosterRoutes } from "./game-roster.routes.js";
 import { combatDirectorRoutes } from "./combat-director.routes.js";
 import type { RoomFightBridge } from "../services/game/combat-director-session.js";
 import { gameInventoryRoutes } from "./game-inventory.routes.js";
@@ -194,6 +195,7 @@ export async function registerRoutes(app: FastifyInstance) {
       ready: (bridge: RoomFightBridge) => multiplayer.setFightBridge(bridge),
     },
   });
+  await app.register(gameRosterRoutes, { prefix: "/api/game/roster" });
   await app.register(gameInventoryRoutes, { prefix: "/api/game/inventory" });
   await app.register(gameAssetsRoutes, { prefix: "/api/game-assets" });
   await app.register(gameRulesetsRoutes, { prefix: "/api/game-rulesets" });

@@ -222,18 +222,25 @@ export interface WorldGatherTake {
   line: string;
 }
 
-/** What a take gives: seeded by the game seed and the action counter, so a take is the same if asked again. */
-export function worldGatherRoll(game: GameWorld, node: WorldGatherNode, counter: number): WorldGatherTake {
+/** What a take gives: seeded by the game seed and the action counter, so a take is the same if asked again.
+ *  `perks` are the worker's (gameLifeSkillPerks): quicker, and more often a rare find or a piece extra. */
+export function worldGatherRoll(
+  game: GameWorld,
+  node: WorldGatherNode,
+  counter: number,
+  perks: { time: number; rare: number; extra: number } = { time: 1, rare: 0, extra: 0 },
+): WorldGatherTake {
   const roll = worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 7);
-  const rare = roll > 0.9;
-  const count = rare ? 1 : 1 + Math.floor(worldGatherHash(game.seed, counter, 11) * 3);
+  const rare = roll > 0.9 - perks.rare;
+  const extra = worldGatherHash(game.seed, counter, 13) < perks.extra ? 1 : 0;
+  const count = rare ? 1 : 1 + Math.floor(worldGatherHash(game.seed, counter, 11) * 3) + extra;
   const item = rare ? node.rare : node.item;
   const verb = { herb: "gathered", ore: "mined", timber: "cut", salvage: "salvaged", fish: "caught" }[node.kind];
   return {
     item,
     count,
     rare,
-    minutes: WORLD_GATHER_MINUTES[node.kind],
+    minutes: Math.round(WORLD_GATHER_MINUTES[node.kind] * perks.time),
     line: `${verb} ${count} × ${item}${rare ? " (a rare find)" : ""}`,
   };
 }

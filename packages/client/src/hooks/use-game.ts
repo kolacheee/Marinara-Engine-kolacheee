@@ -719,6 +719,31 @@ export function useRemovePartyMember() {
   });
 }
 
+/** Moves a companion between the active party and the reserve; with both, they change places. */
+export function useMoveGameRoster() {
+  const qc = useQueryClient();
+  const { t } = useTranslation();
+
+  return useMutation({
+    mutationFn: (data: { chatId: string; rest?: string; call?: string }) =>
+      api.post<{ sessionChat: Chat }>("/game/roster/move", data),
+    onMutate: (variables) => ({ metadataVersion: captureChatMetadataVersion(variables.chatId) }),
+    onSuccess: (res, variables, context) => {
+      const guardedChat = guardServerChatSnapshot(qc, res.sessionChat, context?.metadataVersion ?? 0);
+      qc.setQueryData(chatKeys.detail(variables.chatId), guardedChat);
+      syncActiveChatIfCurrent(guardedChat);
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.list() });
+      qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+      toast.success(t("game.roster.moved"));
+    },
+    onError: (err) => {
+      const why = err instanceof ApiError ? (err.payload as { why?: string } | undefined)?.why : undefined;
+      toast.error(t(`game.roster.why.${why}`, { defaultValue: t("game.roster.why.other") }));
+    },
+  });
+}
+
 export function useRollDice() {
   const store = useGameModeStore;
 

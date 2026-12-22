@@ -12,6 +12,7 @@ import {
   gameRosterSwap,
   type GameRoster,
 } from "../../../packages/shared/src/index.js";
+import { moveInGameMetadata } from "../../../packages/server/src/services/game/game-roster.service.js";
 
 const card = (name: string, hp: number) => ({ name, hp });
 const roster: GameRoster = {
@@ -32,19 +33,14 @@ const roster: GameRoster = {
     },
   ],
 };
-const people = (r: GameRoster) =>
-  [...r.partyIds, ...r.reserves.map((each) => each.id)].sort();
+const people = (r: GameRoster) => [...r.partyIds, ...r.reserves.map((each) => each.id)].sort();
 const done = (change: ReturnType<typeof gameRosterCall>) => {
   assert.ok(change.ok, JSON.stringify(change));
   return change.roster;
 };
 
 assert.equal(gamePartyRoom(GAME_PARTY_SIZE, roster.partyIds), 0);
-assert.equal(
-  gamePartyRoom(4, ["a", "b", "c", "d", "e"]),
-  0,
-  "an older, larger party is left as it is",
-);
+assert.equal(gamePartyRoom(4, ["a", "b", "c", "d", "e"]), 0, "an older, larger party is left as it is");
 
 // A full party takes nobody; a swap goes through, card and wounds with each, and the one who leaves takes the post.
 assert.deepEqual(gameRosterCall(roster, "npc:dov", { size: 4 }), {
@@ -115,13 +111,9 @@ const camped: GameRoster = {
 assert.equal(gameCampRoom(camped.reserves), 0);
 assert.deepEqual(gameRosterRest(camped, { id: "a", name: "Ana" }), {
   ok: false,
-  why: "no-bed",
+  why: "crowded",
 });
-assert.equal(
-  done(gameRosterSwap(camped, { id: "a", name: "Ana" }, "x", { size: 4 }))
-    .reserves.length,
-  4,
-);
+assert.equal(done(gameRosterSwap(camped, { id: "a", name: "Ana" }, "x", { size: 4 })).reserves.length, 4);
 assert.equal(gameCompanyRoom(roster), GAME_COMPANY_MAX - 6);
 
 // Stored reserves are read back whole; broken and doubled rows are dropped.
@@ -132,4 +124,25 @@ assert.deepEqual(
   roster.reserves,
 );
 assert.deepEqual(gameReservesFromMetadata({}), []);
+// The server's move: the party ids, the setup's copy, the chat's library ids and the cards change together.
+const meta = {
+  gameSetupConfig: { partyCharacterIds: ["lib-a", "npc:bo"] },
+  gamePartyCharacterIds: ["lib-a", "npc:bo"],
+  gameCharacterCards: [card("Hero", 20), card("Ana Reed", 7), card("Bo", 9)],
+};
+const rested = moveInGameMetadata({ current: meta, chatCharacterIds: ["lib-a"], rest: { id: "lib-a", name: "Ana" } });
+assert.ok(rested.ok);
+assert.deepEqual(rested.characterIds, []);
+assert.deepEqual(rested.patch.gameSetupConfig.partyCharacterIds, ["npc:bo"]);
+assert.deepEqual(rested.patch.gameReserves, [
+  { id: "lib-a", name: "Ana Reed", card: card("Ana Reed", 7), post: { kind: "camp" } },
+]);
+const called = moveInGameMetadata({ current: { ...meta, ...rested.patch }, chatCharacterIds: [], call: "lib-a" });
+assert.ok(called.ok);
+assert.deepEqual(called.characterIds, ["lib-a"]);
+assert.equal(called.patch.gameCharacterCards.length, 3);
+assert.deepEqual(
+  moveInGameMetadata({ current: { ...meta, gameActiveState: "combat" }, chatCharacterIds: [], call: "x" }),
+  { ok: false, why: "fighting" },
+);
 console.log("companion roster ok");
