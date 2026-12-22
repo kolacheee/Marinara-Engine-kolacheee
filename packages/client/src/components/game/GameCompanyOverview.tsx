@@ -165,6 +165,11 @@ function Person({
     state?.hungry ? t("game.company.hungry") : null,
     state?.thirsty ? t("game.company.thirsty") : null,
     state?.wagesOwed ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) }) : null,
+    state?.jobStopped
+      ? t("game.company.jobStopped", {
+          reason: t(`game.company.reason.${state.jobStopped.replace(/-/g, "_")}`),
+        })
+      : null,
     typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
   ].filter(Boolean);
   return (

@@ -4,7 +4,7 @@ import { WORLD_RECIPE_BOOK } from "../../../packages/shared/src/features/world/r
 import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.js";
 import { worldSupplies } from "../../../packages/shared/src/features/world/supplies.js";
 import { worldMeals } from "../../../packages/shared/src/features/world/gather.js";
-import type { GameWorld } from "../../../packages/shared/src/features/world/index.js";
+import type { GameWorld } from "../../../packages/shared/src/features/world/game-world.js";
 import { GAME_LIFE_SKILLS } from "../../../packages/shared/src/features/game-life-skills.ts";
 import type { CombatItemEffect } from "../../../packages/shared/src/types/combat-encounter.js";
 
@@ -138,7 +138,7 @@ for (const [family, ids] of familyIds) {
 console.info("All 15 family pairs share at most 12 ids");
 
 // A new party sets out with the setting's staple food, never with a cook's fine meals.
-for (const kit of Object.values(WORLD_STARTER_KITS)) {
+for (const kit of WORLD_STARTER_KITS) {
   const game = { kit } as unknown as GameWorld;
   const provisions = worldSupplies(game).find((supply) => supply.id === "provisions")!;
   assert(provisions.stock && !worldMeals(game).fine.includes(provisions.stock), kit.id);
