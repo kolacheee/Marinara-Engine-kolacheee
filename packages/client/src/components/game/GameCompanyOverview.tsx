@@ -6,6 +6,7 @@ import {
   companyBuildingsHere,
   companyCapacity,
   companyHasShop,
+  companyTaxed,
   companyJobReason,
   worldHomeSaid,
   type CompanyJob,
@@ -114,10 +115,22 @@ function Property({ view, placeId }: { view: CompanyView; placeId: string }) {
               building.how === "rented"
                 ? t("game.overview.rent", { price: money(building.rentPerMonth), day: building.nextRentDay })
                 : t(`game.company.tenure.${building.how}`),
+              companyTaxed(building)
+                ? t("game.overview.tax", {
+                    tax: money(building.tax.perMonth),
+                    day: building.tax.nextDay,
+                  })
+                : null,
               ...building.stations.map((station) => t(`game.company.station.${station}`)),
-            ].join(" · ")}{" "}
+            ]
+              .filter(Boolean)
+              .join(" · ")}{" "}
             {building.lapsed ? (
-              <Trouble>{t("game.overview.lapsed")}</Trouble>
+              <Trouble>{t(building.seized ? "game.overview.seized" : "game.overview.lapsed")}</Trouble>
+            ) : companyTaxed(building) && building.tax.owed ? (
+              <Trouble>
+                {t("game.company.taxOwed", { owed: money(building.tax.owed), town: building.tax.townName })}
+              </Trouble>
             ) : building.warnedDay !== undefined ? (
               <Trouble>{t("game.overview.rentUnpaid")}</Trouble>
             ) : null}

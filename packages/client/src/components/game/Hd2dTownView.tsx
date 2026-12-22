@@ -707,6 +707,11 @@ export function Hd2dTownView({
               <p className="mt-1.5 text-xs text-white/85">
                 {t("game.town3d.home.asking", { price: forSale.quote.priceSaid, rent: forSale.quote.rentSaid })}
               </p>
+              {forSale.quote.taxSaid && (
+                <p className="mt-0.5 text-xs text-white/70">
+                  {t("game.town3d.home.tax", { tax: forSale.quote.taxSaid })}
+                </p>
+              )}
               <p className="mt-0.5 text-xs text-white/55">
                 {t("game.town3d.home.purse", { purse: forSale.quote.purseSaid })}
               </p>

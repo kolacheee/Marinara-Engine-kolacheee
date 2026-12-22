@@ -155,6 +155,12 @@ assert.ok(sold.day.earned > 0);
 assert.equal(company.stashes.town!.money, sold.day.earned);
 assert.ok(!company.stashes.town!.items.some((s) => s.name === "Iron knife"));
 assert.equal(company.stashes.town!.items.find((s) => s.name === "Rations")?.quantity, 5);
+// food past two weeks for the people posted there may go
+{
+  const larder = fresh([{ id: "r", name: "Rations", quantity: 16 }]);
+  day(larder, { kind: "sell" });
+  assert.equal(larder.stashes.town!.items[0]!.quantity, 14);
+}
 assert.equal(company.stashes.town!.items.find((s) => s.name === "Silver nugget")?.quantity, 4);
 assert.ok(sold.market.town?.["Iron knife"], "the town's shelves remember the sale");
 
