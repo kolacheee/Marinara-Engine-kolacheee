@@ -135,4 +135,40 @@ assert.ok(
 assert.deepEqual(meta.gameLifeSkills, { ada: { smithing: 400 } }, "no life skill gained off screen");
 // Without the jobs context (an old caller), jobs don't run.
 assert.equal(settleCompany(meta, 4 * 1440 + 60).company.stashes.town!.money, 0);
-console.info("company jobs: gather, craft, sell, work, settle");
+// Tool wear: a common pick breaks after forty working days, a masterwork one lasts twice as long.
+const wearOut = (quality?: "masterwork") => {
+  const c = fresh([{ id: "pick", name: "Miner's pick", quantity: 1, ...(quality ? { quality } : {}) }]);
+  building.kind = "warehouse"; // room for a long dig
+  for (let d = 0; d < 200; d++) {
+    const one = companyJobDay({
+      company: c,
+      reserve: ada,
+      job: { kind: "gather" },
+      inventory: [],
+      world: jobs,
+      day: d,
+      market: {},
+    });
+    if (one.day.broke)
+      return { days: d + 1, broke: one.day.broke, left: c.stashes.town!.items.some((s) => s.id === "pick") };
+  }
+  return null;
+};
+const common = wearOut();
+assert.deepEqual(common, { days: 40, broke: { id: "pick", name: "Miner's pick", carried: false }, left: false });
+assert.equal(wearOut("masterwork")?.days, 80);
+// A pick the worker carries: settleCompany takes it from the inventory, and says so.
+building.kind = "warehouse";
+const carriedMeta = {
+  gameCompany: {
+    ...fresh([]),
+    members: { "npc:ada": { since: 1440, wagePerDay: 0, morale: 50, job: { kind: "gather" } } },
+    wear: { pick: 39 * 480 },
+  },
+  gameReserves: [ada],
+  gameInventory: [{ id: "pick", name: "Miner's pick", quantity: 1, holder: "Ada" }],
+};
+const broke = settleCompany(carriedMeta, 2 * 1440 + 60, jobs);
+assert.ok(!broke.inventory.some((s) => s.id === "pick"));
+assert.ok(broke.lines.includes("Ada's Miner's pick wore out and broke."), broke.lines.join(" | "));
+console.info("company jobs: gather, craft, sell, work, settle, tool wear");

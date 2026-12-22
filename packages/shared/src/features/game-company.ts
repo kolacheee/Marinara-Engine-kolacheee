@@ -94,6 +94,8 @@ export interface GameCompany {
   supplies: WorldSupply[];
   currency: GameInventoryCoin[];
   usual?: string[];
+  /** Minutes of work each tool has done, by its stack id (game-company-jobs.ts): one wears out and breaks. */
+  wear?: Record<string, number>;
 }
 export function companyFromMetadata(meta: Record<string, unknown>): GameCompany {
   const raw = meta.gameCompany as Partial<GameCompany> | undefined;
@@ -104,6 +106,7 @@ export function companyFromMetadata(meta: Record<string, unknown>): GameCompany 
     supplies: raw?.supplies ?? [],
     currency: raw?.currency ?? [],
     usual: raw?.usual,
+    ...(raw?.wear ? { wear: raw.wear } : {}),
   });
 }
 export function companyStash(company: GameCompany, placeId: string): CompanyStash {
@@ -241,7 +244,15 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   let market: WorldMarket = jobs?.market ?? {};
   const worked: Record<
     string,
-    { name: string; job: CompanyJob; days: number; made: Record<string, number>; earned: number; stopped?: string }
+    {
+      name: string;
+      job: CompanyJob;
+      days: number;
+      made: Record<string, number>;
+      earned: number;
+      stopped?: string;
+      broke?: string[];
+    }
   > = {};
   const company = companyFromMetadata(meta);
   let inventory = structuredClone((meta.gameInventory ?? []) as GameInventoryStack[]);
@@ -360,6 +371,14 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           tally.days += 1;
           tally.earned += one.day.earned;
           for (const [item, n] of Object.entries(one.day.made)) tally.made[item] = (tally.made[item] ?? 0) + n;
+          if (one.day.broke) {
+            tally.broke = [...(tally.broke ?? []), one.day.broke.name];
+            // a tool the worker carried: one fewer in their hands (one kept in the stash went in companyJobDay)
+            if (one.day.broke.carried)
+              inventory = inventory.flatMap((s) =>
+                s.id !== one.day.broke!.id ? [s] : s.quantity > 1 ? [{ ...s, quantity: s.quantity - 1 }] : [],
+              );
+          }
           tally.stopped = one.day.stopped;
         }
         member.jobStopped = tally.stopped;
@@ -367,7 +386,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     }
   }
   // One line a worker for the whole stretch, however many days passed.
-  for (const t of Object.values(worked))
+  for (const t of Object.values(worked)) {
     lines.push(
       companyJobLine(
         t.name,
@@ -378,6 +397,8 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         t.stopped,
       ),
     );
+    for (const tool of t.broke ?? []) lines.push(`${t.name}'s ${tool} wore out and broke.`);
+  }
   return { company, inventory, lines, ended, homeStores, market };
 }
 
