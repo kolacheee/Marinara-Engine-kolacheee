@@ -29,7 +29,7 @@ import {
   type GameInventoryStack,
 } from "../utils/game-inventory-stacks.js";
 import { payGameInventoryCoinsTogether } from "../utils/game-inventory-coins.js";
-import { companyJobDay, companyJobLine, type CompanyJobWorld } from "./game-company-jobs.js";
+import { COMPANY_FOOD_DAYS, companyJobDay, companyJobLine, type CompanyJobWorld } from "./game-company-jobs.js";
 import { awardMarinaraXp, scaleMarinaraXp } from "./marinara-classes.js";
 import { marinaraFoeXp } from "./marinara-combat.js";
 import { marinaraPartyFighter, readMarinaraCardProgression } from "./marinara-party.js";
@@ -668,14 +668,26 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   }
   /** Food and water bought for each place in this stretch, told in one line. */
   const bought: Record<string, number> = {};
-  const pay = (stash: CompanyStash, amount: number) => {
-    const fromStash = Math.min(stash.money, amount);
-    const rest = amount - fromStash;
-    const paid = rest
+  /** Pays out of a place's money, then the purses. Given the place, rent and tax leave its money for the food of the
+   *  people posted there (a seller's two weeks) to the last, so a collector doesn't starve them while the party's
+   *  purse is full (playtest, 2026-12-22). */
+  const pay = (stash: CompanyStash, amount: number, placeId?: string) => {
+    const people = placeId ? reserves.filter((r) => r.post.kind === "place" && r.post.placeId === placeId).length : 0;
+    const keep = Math.min(stash.money, people * COMPANY_FOOD_DAYS * (jobs?.places[placeId ?? ""]?.dayFood ?? 0));
+    const spare = Math.min(stash.money - keep, amount);
+    let rest = amount - spare;
+    let paid = rest
       ? payGameInventoryCoinsTogether(inventory, payers, company.currency, rest, company.usual)
       : undefined;
-    if (rest && !paid?.ok) return false;
-    stash.money -= fromStash;
+    let last = 0;
+    if (rest && !paid?.ok) {
+      // the purses can't: the food money goes too, and the purses the rest of what they can't
+      last = Math.min(keep, rest);
+      rest -= last;
+      paid = rest ? payGameInventoryCoinsTogether(inventory, payers, company.currency, rest, company.usual) : undefined;
+      if (rest && !paid?.ok) return false;
+    }
+    stash.money -= spare + last;
     if (paid?.ok) inventory = paid.stacks;
     return true;
   };
@@ -690,7 +702,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     for (const b of company.buildings) {
       if (b.lapsed || b.how !== "rented" || b.nextRentDay > day) continue;
       const stash = companyStash(company, b.placeId);
-      if (pay(stash, b.rentPerMonth)) {
+      if (pay(stash, b.rentPerMonth, b.placeId)) {
         b.nextRentDay += 30;
         delete b.warnedDay;
         lines.push(`Paid ${coin(b.rentPerMonth)} rent for the ${b.words}.`);
@@ -714,7 +726,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       if (b.tax.nextDay > day) continue;
       const due = b.tax.perMonth + (b.tax.owed ?? 0);
       b.tax.nextDay += WORLD_LAND_TAX_DAYS;
-      if (pay(companyStash(company, b.placeId), due)) {
+      if (pay(companyStash(company, b.placeId), due, b.placeId)) {
         const town = collected.get(b.tax.townId) ?? { name: b.tax.townName, paid: 0, on: [] };
         town.paid += due;
         town.on.push(b.words);

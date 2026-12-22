@@ -875,6 +875,7 @@ export function combatDirectorView(s: CombatDirectorState): DirectedCombatView {
                     xp: Math.round(one.xp),
                     level: one.level,
                     levelUps: one.levelUps.length,
+                    ...(one.levelUps.length ? { ups: one.levelUps } : {}),
                     ...(one.tamed ? { tamed: one.tamed } : {}),
                     ...(one.fallen ? { fallen: true } : {}),
                   })),
