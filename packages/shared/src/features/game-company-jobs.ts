@@ -93,8 +93,9 @@ export interface CompanyJobWorld {
 /** Good spots a worker gets to in a day near their post: a spot grows back in days, so a day's walk finds only so many. */
 const COMPANY_GATHER_SPOTS = 16;
 
-/** Picks a farmer brings in from a field in a day, and how many people one field keeps busy. */
-const COMPANY_FARM_ROWS = 10;
+/** Picks a farmer brings in from a field in a day, and how many people one field keeps busy. Half again what a day's
+ *  walk finds of the same crop wild, and no walk between rows, so a field is worth its price. */
+const COMPANY_FARM_ROWS = 24;
 export const COMPANY_FIELD_HANDS = 3;
 
 /** Days of food a seller leaves in the store for each of the people posted there. */
@@ -321,7 +322,8 @@ export function companyJobDay(args: {
       Math.round(
         WORLD_RICH_TAKES[g.amount ?? "some"] *
           Math.min(
-            Math.floor(minutesToday / (WORLD_GATHER_MINUTES[g.kind] * perks.time)),
+            // the walk between wild spots; a field's rows are side by side
+            farming ? Infinity : Math.floor(minutesToday / (WORLD_GATHER_MINUTES[g.kind] * perks.time)),
             Math.round(
               ((farming ? COMPANY_FARM_ROWS : COMPANY_GATHER_SPOTS) * minutesToday) / COMPANY_JOB_MINUTES / perks.time,
             ),
