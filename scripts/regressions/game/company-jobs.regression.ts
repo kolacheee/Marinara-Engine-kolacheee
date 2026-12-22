@@ -8,6 +8,7 @@ import {
   companyPermitAsk,
   companyCartRisk,
   companyTheftRisk,
+  companyContext,
   createMarinaraCardProgression,
   MARINARA_PARTY_TEMPERAMENTS,
   readMarinaraCardProgression,
@@ -365,6 +366,44 @@ const oldSave = settleCompany(
   jobs,
 );
 assert.equal(oldSave.lines.filter((l) => l.startsWith("Thieves")).length, 0, "no break-ins backdated on an old save");
+// News: robberies and the like are kept for the Game Master a couple of days, with carts on the road.
+// Settled a day at a time, the first break-in is news on the day after it.
+let daily = rich();
+let breakInDay = 0;
+for (let d = 2; d <= 60 && !breakInDay; d++) {
+  const one = settleCompany({ gameCompany: daily, gameReserves: [] }, d * 1440 + 5, jobs);
+  daily = one.company;
+  if (one.lines.some((l) => l.startsWith("Thieves broke into"))) breakInDay = d;
+}
+assert.ok(breakInDay, "a rich, unguarded warehouse is broken into within two months");
+assert.ok(
+  daily.news?.some((n) => n.day === breakInDay - 1 && n.text.startsWith("Thieves broke into")),
+  JSON.stringify(daily.news),
+);
+assert.ok(!robbed.company.news?.some((n) => n.day < 58), "a long settle keeps only the last days' news");
+const told = companyContext(
+  { gameCompany: { ...daily, carts: roadCompany("cart-x").carts }, gameTime: { day: breakInDay, hour: 1, minute: 0 } },
+  (id) => (id === "town" ? "Harrow" : undefined),
+);
+assert.ok(
+  told.some((l) => l.startsWith("Company at Harrow: warehouse on the market street")),
+  told.join("\n"),
+);
+assert.ok(told.includes("Cart 1 is on the road from Harrow to Port."), told.join("\n"));
+assert.ok(
+  told.some((l) => l.startsWith("Word from the company's places") && l.includes("Thieves broke into")),
+  told.join("\n"),
+);
+const stale = companyContext(
+  { gameCompany: robbed.company, gameTime: { day: 70, hour: 1, minute: 0 } },
+  () => "Harrow",
+);
+assert.ok(!stale.some((l) => l.startsWith("Word from")), "old news is not told");
+const quiet = settleCompany({ gameCompany: daily, gameReserves: [] }, (breakInDay + 5) * 1440 + 5, {
+  ...jobs,
+  seed: 1,
+});
+assert.ok(!quiet.company.news?.some((n) => n.day < breakInDay + 3), "old news is dropped");
 console.info(
-  "company jobs: gather, craft, sell, work, settle, learning, loyalty, carts, permits, cart trips and theft",
+  "company jobs: gather, craft, sell, work, settle, learning, loyalty, carts, permits, cart trips, theft, news",
 );

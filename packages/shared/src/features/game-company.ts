@@ -129,6 +129,8 @@ export interface GameCompany {
   carts?: CompanyCart[];
   /** The last whole day thieves were rolled for, so each day is rolled once however often the company settles. */
   watchedDay?: number;
+  /** Word from the company's places for the Game Master to bring in as a letter or a rumour. */
+  news?: Array<{ day: number; text: string }>;
   /** Trading permits by settlement: the last day each is good for, and the settlement's name for the journal. */
   permits?: Record<string, { until: number; name: string; warned?: boolean }>;
 }
@@ -208,6 +210,7 @@ export function companyFromMetadata(meta: Record<string, unknown>): GameCompany 
     ...(raw?.carts ? { carts: raw.carts } : {}),
     ...(raw?.permits ? { permits: raw.permits } : {}),
     ...(raw?.watchedDay !== undefined ? { watchedDay: raw.watchedDay } : {}),
+    ...(raw?.news ? { news: raw.news } : {}),
   });
 }
 export function companyStash(company: GameCompany, placeId: string): CompanyStash {
@@ -437,9 +440,16 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     lines.push(`Moved stored goods from ${building.words} into the place's company stash.`);
   }
   let reservesMoved = false;
+  // A line the journal shows that is also news the Game Master hears: a robbery, a permit running out, a job stopped.
+  const today = Math.floor(now / 1440);
+  const tell = (line: string, day = today) => {
+    lines.push(line);
+    news.push({ day, text: line });
+  };
+  const news: Array<{ day: number; text: string }> = [];
   // Guards earn combat experience only for an attack actually fought off (owner 2026-12-22): a standard foe's worth
   // each, as in a Classic fight.
-  const guardsFoughtOff = (ids: readonly string[]) => {
+  const guardsFoughtOff = (ids: readonly string[], day: number) => {
     for (const id of ids) {
       const r = reserves.find((one) => one.id === id);
       const progression = readMarinaraCardProgression(r?.card?.marinara);
@@ -453,8 +463,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       const awarded = awardMarinaraXp(progression, xp);
       r.card = { ...r.card, marinara: { ...progression, ...awarded.progression } };
       reservesMoved = true;
-      lines.push(
+      tell(
         `${r.name} gained ${xp} XP fending off the attack${awarded.levelUps.length ? ` and reached level ${awarded.progression.level}` : ""}.`,
+        day,
       );
     }
   };
@@ -467,14 +478,16 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     const seed = [...cart.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, trip.arrive >>> 0);
     const roll = (n: number) => ((Math.imul(seed ^ n, 2654435761) >>> 0) % 10000) / 10000;
     let cargo = trip.cargo;
+    const arrived = Math.floor(trip.arrive / 1440);
     if (roll(1) < risk.attacked) {
       if (roll(2) < risk.foughtOff) {
-        lines.push(`${cart.words} was set upon on the road to ${trip.toName}; its guards fought the attackers off.`);
-        guardsFoughtOff(trip.members.slice(1));
+        tell(`${cart.words} was set upon on the road to ${trip.toName}; its guards fought the attackers off.`, arrived);
+        guardsFoughtOff(trip.members.slice(1), arrived);
       } else {
         const kept = Math.floor(cargo.length / 2);
-        lines.push(
+        tell(
           `${cart.words} was robbed on the road to ${trip.toName}${guards ? " despite its guards" : ""}: ${cargo.length - kept} of its ${cargo.length} loads were taken.`,
+          arrived,
         );
         cargo = cargo.slice(0, kept);
       }
@@ -488,10 +501,11 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       if (!r) continue;
       r.post = { kind: "place", placeId: trip.to };
       reservesMoved = true;
-      if (company.members[id]) company.members[id]!.since = now;
+      if (company.members[id]) company.members[id]!.since = trip.arrive;
     }
-    lines.push(
+    tell(
       `${cart.words} reached ${trip.toName} from ${trip.fromName}${trip.members.length ? ` with ${trip.members.map((id) => reserves.find((r) => r.id === id)?.name ?? id).join(", ")}` : ""}.`,
+      arrived,
     );
   }
   const pay = (stash: CompanyStash, amount: number) => {
@@ -521,23 +535,25 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         lines.push(`Rent paid for ${b.words}: ${b.rentPerMonth}.`);
       } else if (b.warnedDay === undefined) {
         b.warnedDay = day;
-        lines.push(`Rent unpaid for ${b.words}; the rental ends after one day without payment.`);
+        tell(`Rent unpaid for ${b.words}; the rental ends after one day without payment.`, day);
       } else if (day > b.warnedDay) {
         b.lapsed = true;
         ended.push(b);
-        lines.push(
+        tell(
           `Rental ended: ${b.words}. Stored goods remain held for recovery if property is acquired here again.`,
+          day,
         );
       }
     }
     for (const [placeId, permit] of Object.entries(company.permits ?? {})) {
       if (permit.until === day && !permit.warned) {
         permit.warned = true;
-        lines.push(`The trading permit in ${permit.name} runs out at the end of today.`);
+        tell(`The trading permit in ${permit.name} runs out at the end of today.`, day);
       } else if (permit.until < day) {
         delete company.permits![placeId];
-        lines.push(
+        tell(
           `The trading permit in ${permit.name} has run out; the cart there can't sell until a new one is bought.`,
+          day,
         );
       }
     }
@@ -623,12 +639,16 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           for (const [item, n] of Object.entries(one.day.made)) tally.made[item] = (tally.made[item] ?? 0) + n;
           tally.stopped = one.day.stopped;
         }
+        if (tally.stopped && tally.stopped !== member.jobStopped)
+          news.push({
+            day: Math.floor(member.since / 1440) - 1,
+            text: `${r.name} has stopped work (${job.kind}): ${tally.stopped.replace(/-/g, " ")}.`,
+          });
         member.jobStopped = tally.stopped;
       }
     }
   }
   // Thieves, once for each whole day since the last look: drawn by what a place holds, put off by its guards.
-  const today = Math.floor(now / 1440);
   if (company.watchedDay === undefined) company.watchedDay = today - 1;
   for (let day = company.watchedDay + 1; jobs && day < today; day++) {
     for (const [placeId, stash] of Object.entries(company.stashes)) {
@@ -656,8 +676,11 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         companyCartsHere(company, placeId)[0]?.words ??
         "the company's goods";
       if (roll(2) < risk.foughtOff) {
-        lines.push(`Thieves tried ${words} in the night; ${guards.map((g) => g.name).join(", ")} drove them off.`);
-        guardsFoughtOff(guards.map((g) => g.id));
+        tell(`Thieves tried ${words} in the night; ${guards.map((g) => g.name).join(", ")} drove them off.`, day);
+        guardsFoughtOff(
+          guards.map((g) => g.id),
+          day,
+        );
         continue;
       }
       const best = [...stash.items].sort((a, b) => valueOf(b) - valueOf(a))[0];
@@ -672,7 +695,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         lost.push(`${n} ${best.name}`);
       }
       if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
-      if (lost.length) lines.push(`Thieves broke into ${words} in the night and took ${lost.join(" and ")}.`);
+      if (lost.length) tell(`Thieves broke into ${words} in the night and took ${lost.join(" and ")}.`, day);
     }
   }
   company.watchedDay = Math.max(company.watchedDay, today - 1);
@@ -688,6 +711,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         t.stopped,
       ),
     );
+  // Word kept for the Game Master, each by the day it happened, so a long settle keeps what daily ones would.
+  company.news = [...(company.news ?? []), ...news].filter((n) => n.day >= today - COMPANY_NEWS_DAYS).slice(-8);
+  if (!company.news.length) delete company.news;
   return {
     company,
     inventory,
@@ -701,17 +727,48 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   };
 }
 
+/** How many days word from the company stays with the Game Master. */
+export const COMPANY_NEWS_DAYS = 2;
+
 export function companyContext(meta: Record<string, unknown>, nameOf: (id: string) => string | undefined): string[] {
   const company = companyFromMetadata(meta);
-  return [...new Set(company.buildings.filter((b) => !b.lapsed).map((b) => b.placeId))].map((place) => {
-    const buildings = companyBuildingsHere(company, place);
-    const waiting = gameReservesFromMetadata(meta)
-      .filter((r) => r.post.kind === "place" && r.post.placeId === place)
-      .map((r) => {
-        const member = company.members[r.id];
-        const job = member?.job?.kind ?? "rest";
-        return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""})`;
-      });
-    return `Company at ${nameOf(place) ?? place}: ${buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"})`).join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}.`;
-  });
+  const places = [
+    ...new Set([
+      ...company.buildings.filter((b) => !b.lapsed).map((b) => b.placeId),
+      ...(company.carts ?? []).filter((c) => !c.trip).map((c) => c.placeId),
+    ]),
+  ];
+  const time = meta.gameTime as { day?: number } | undefined;
+  const today = typeof time?.day === "number" ? time.day : Infinity;
+  const news = (company.news ?? []).filter((n) => n.day >= today - COMPANY_NEWS_DAYS || today === Infinity);
+  const onRoad = (company.carts ?? []).flatMap((c) =>
+    c.trip ? [`${c.words} is on the road from ${c.trip.fromName} to ${c.trip.toName}.`] : [],
+  );
+  return [
+    ...places.map((place) => companyPlaceContext(meta, company, place, nameOf)),
+    ...onRoad,
+    ...(news.length
+      ? [
+          `Word from the company's places, which the party may hear as a letter, a messenger or a rumour when it fits: ${news.map((n) => n.text).join(" ")}`,
+        ]
+      : []),
+  ];
+}
+function companyPlaceContext(
+  meta: Record<string, unknown>,
+  company: GameCompany,
+  place: string,
+  nameOf: (id: string) => string | undefined,
+): string {
+  const buildings = companyBuildingsHere(company, place);
+  const waiting = gameReservesFromMetadata(meta)
+    .filter((r) => r.post.kind === "place" && r.post.placeId === place)
+    .map((r) => {
+      const member = company.members[r.id];
+      const job = member?.job?.kind ?? "rest";
+      return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""})`;
+    });
+  const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
+  const permit = company.permits?.[place];
+  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}.`;
 }
