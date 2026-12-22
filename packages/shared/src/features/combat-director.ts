@@ -1,3 +1,4 @@
+import type { MarinaraFightGrowth } from "./marinara-combat.js";
 import type { RulesetCheckSource } from "./rulesets/check-effects.js";
 import type { RulesetItemEffectFact } from "./rulesets/item-book.js";
 import type { CombatWeather } from "./combat-conditions.js";
@@ -652,6 +653,14 @@ export interface DirectedCombatView {
    *  XP): the items added to the bags, and for a Classic party each member's XP and levels. */
   spoils?: {
     loot: Array<{ name: string; quantity: number }>;
-    growth?: Array<{ name: string; xp: number; level: number; levelUps: number; tamed?: string; fallen?: boolean }>;
+    growth?: Array<{
+      name: string;
+      xp: number;
+      level: number;
+      levelUps: number;
+      ups?: MarinaraFightGrowth["levelUps"];
+      tamed?: string;
+      fallen?: boolean;
+    }>;
   };
 }
