@@ -1156,7 +1156,7 @@ export function createCombatDirectorSessions(
           enemies:
             marinara?.enemies ??
             (input.enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[]),
-          ...(marinara ? { marinara: marinara.fighters } : {}),
+          ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
           ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
           id: crypto.randomUUID(),
           // Who the scene caught unaware: an opponent among them checks its morale first.

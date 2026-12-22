@@ -205,6 +205,7 @@ for (const tier of ["boss", "standard"] as const) {
   );
   assert.ok(start.enemies.length < 12, "a random fight is fitted to the encounter budget");
   assert.ok(start.notes.length > 0, "and says what it changed");
+  assert.equal(start.enemies.length + start.stayedOut.length, 12, "and names every opponent it kept out");
   const story = marinaraFightStart({
     gameId: "game",
     cards: [],
@@ -214,6 +215,7 @@ for (const tier of ["boss", "standard"] as const) {
     storyFight: true,
   });
   assert.equal(story.enemies.length, 12, "a story's fight keeps every opponent it wrote");
+  assert.deepEqual(story.stayedOut, []);
   // A player the setup wrote no card for gets one at the first fight, so their progression lasts
   // (fork: Codex play 5, blank Party pane HP and skills changing between fights). A summon does not.
   const persona = marinaraFightStart({

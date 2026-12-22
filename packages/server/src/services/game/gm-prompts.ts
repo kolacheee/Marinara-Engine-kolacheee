@@ -3000,8 +3000,9 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
           `Keep each list item concise and label-like when possible. Avoid long multi-clause sentences, because the same text may need to be referenced later for removal or swapping.`,
           ``,
           `Design up to 4 widgets that fit the genre. IMPORTANT: Party member bonds/reputation MUST be a SINGLE stat_block widget with one stat per member (e.g. stats: [{name: "Nadia", value: 50}, {name: "Vlad", value: 30}]) — do NOT create separate widgets per party member. That single widget counts as 1 of 4.`,
-          `Romance = stat_block for bonds + mood gauge. Horror = sanity gauge + clue list. RPG = health/mana bars.`,
+          `Romance = stat_block for bonds + mood gauge. Horror = sanity gauge + clue list. RPG = a threat clock + faction standing.`,
           `Inventory is handled separately — do NOT create inventory widgets.`,
+          `Each character's level, experience, HP and MP are kept and shown by the game itself — do NOT create widgets for them: nothing would ever move them.`,
           `</blueprint_widget_types>`,
           ``,
         ]

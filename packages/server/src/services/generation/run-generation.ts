@@ -113,6 +113,7 @@ import {
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
 import { loadGameWorld } from "../game/game-world.service.js";
+import { createOverworld } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
   gameNoncombatants,
@@ -6457,8 +6458,15 @@ export function createGenerationRunner(
                   promptWorld,
                   normalizeGameInventoryStacks(chatMeta.gameInventory).map((stack) => stack.name),
                 );
+                const pricesLine = await createOverworld(db)
+                  .overworldPricesLine(input.chatId, chatMeta, promptWorld)
+                  .catch((error: unknown) => {
+                    logger.warn(error, "[game/overworld] Could not read the town's prices for the Game Master");
+                    return "";
+                  });
                 const walked =
                   layoutLine +
+                  (pricesLine ? `${pricesLine}\n` : "") +
                   (actsLine ? `${actsLine}\n` : "") +
                   (goodsLine ? `${goodsLine}\n` : "") +
                   (walk && visit && visit.settlementId !== walk.to ? visitLine + walkLine : walkLine + visitLine) +

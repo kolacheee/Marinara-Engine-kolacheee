@@ -352,3 +352,50 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await request.delete(`/api/chats/${chatId}`);
   }
 });
+
+test("a space station lets rooms, and the bunks aboard are free", async ({ request }) => {
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "space_opera")!);
+  if (!parsed.ok) throw new Error("kit");
+  const created = await request.post("/api/chats", { data: { name: "Station rooms", mode: "game", characterIds: [] } });
+  const chatId = ((await created.json()) as { id: string }).id;
+  try {
+    await request.patch(`/api/chats/${chatId}/metadata`, {
+      data: {
+        gameId: `station-${chatId}`,
+        gameSessionStatus: "active",
+        gameWorldKit: parsed.kit,
+        gameWorld: {
+          seed: 21,
+          generatorVersion: WORLD_GENERATOR_VERSION,
+          grounding: "expand",
+          brief: {
+            briefVersion: 1,
+            premise: "A quiet season before trouble.",
+            placeNames: parsed.kit.cultures.map((culture) => ({ culture: culture.id, names: NAMES })),
+            peopleNames: [],
+            groups: [],
+            events: [],
+          },
+        },
+        gameTime: { day: 100, hour: 20, minute: 0 },
+      },
+    });
+    type Read = { overworld: { lodging?: { price: number; said: string }; supplyPurse?: { value: number } } };
+    const read = async () => ((await (await request.get(`/api/game/${chatId}/overworld`)).json()) as Read).overworld;
+    const before = await read();
+    console.log("station", JSON.stringify(before.lodging), JSON.stringify(before.supplyPurse));
+    expect(before.lodging!.price).toBeGreaterThan(0);
+    const act = async (data: object) => {
+      const res = await request.post(`/api/game/${chatId}/overworld/act`, { data });
+      const body = (await res.json()) as { line: string; rest?: string };
+      console.log(res.status(), body.line, body.rest);
+      return body;
+    };
+    expect((await act({ kind: "camp" })).line).toContain("rested aboard");
+    expect((await read()).supplyPurse!.value).toBe(before.supplyPurse!.value);
+    expect((await act({ kind: "camp", rooms: true })).line).toContain(`for ${before.lodging!.said}`);
+    expect((await read()).supplyPurse!.value).toBe(before.supplyPurse!.value - before.lodging!.price);
+  } finally {
+    await request.delete(`/api/chats/${chatId}`);
+  }
+});

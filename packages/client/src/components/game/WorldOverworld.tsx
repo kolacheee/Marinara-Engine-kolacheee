@@ -509,7 +509,7 @@ export function WorldOverworld({
     async (
       body:
         | { kind: "craft"; recipe: string; by?: string }
-        | { kind: "camp" }
+        | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }
         | { kind: "buy"; item: string; count: number },
@@ -1098,7 +1098,7 @@ export function WorldOverworld({
                     <button
                       type="button"
                       disabled={craftMutation.isPending || roamHeld}
-                      onClick={() => void craft({ kind: "camp" })}
+                      onClick={() => void craft({ kind: "camp", rooms: true })}
                       className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
                     >
                       {overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
@@ -1373,9 +1373,11 @@ export function WorldOverworld({
               )}
               <button
                 type="button"
-                disabled={craftMutation.isPending || roamHeld || !!overworld?.lodging}
+                disabled={craftMutation.isPending || roamHeld || (canRoam && !!overworld?.lodging)}
                 title={
-                  overworld?.lodging ? t("game.overworld3d.lodging", { price: overworld.lodging.said }) : undefined
+                  canRoam && overworld?.lodging
+                    ? t("game.overworld3d.lodging", { price: overworld.lodging.said })
+                    : undefined
                 }
                 onClick={() => void craft({ kind: "camp" })}
                 className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"

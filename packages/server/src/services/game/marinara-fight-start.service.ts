@@ -46,6 +46,8 @@ export interface MarinaraFightStart {
   /** The game's cards with new progressions written on, where any was made. */
   cards: Record<string, unknown>[] | null;
   notes: string[];
+  /** Opponents the story wrote that the budget keeps out, by name: the fight says so as it opens. */
+  stayedOut: string[];
 }
 
 /** What a Classic fighter carries out of a fight (owner 12-21: HP stays as it is until the member is healed or
@@ -261,6 +263,7 @@ export function marinaraFightStart(input: {
     ...(input.setting ? { setting: input.setting } : {}),
     ...(input.encounter ? { encounter: input.encounter } : {}),
   });
+  const stayedOut = placed ? [] : input.enemies.filter((foe) => foes.left.includes(foe.id)).map((foe) => foe.name);
   // A rare treasure foe: about 1 chance encounter in 32, or when the story found one.
   // Never in a story's own fight.
   if (input.setting && !input.storyFight && (input.chance || input.treasure)) {
@@ -321,7 +324,7 @@ export function marinaraFightStart(input: {
           ...fresh,
         ]
       : null;
-  return { party, enemies, fighters, cards, notes: foes.notes };
+  return { party, enemies, fighters, cards, notes: foes.notes, stayedOut };
 }
 
 /**

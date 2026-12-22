@@ -221,7 +221,7 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
       at: overworldPointSchema.optional(),
     })
     .strict(),
-  z.object({ kind: z.literal("camp"), at: overworldPointSchema.optional() }).strict(),
+  z.object({ kind: z.literal("camp"), rooms: z.boolean().optional(), at: overworldPointSchema.optional() }).strict(),
   z
     .object({
       kind: z.literal("buy"),
@@ -420,7 +420,9 @@ export function createOverworld(db: DB) {
     chatId: string,
     meta: Record<string, unknown>,
     world: GameWorld,
-    body: { kind: "craft"; recipe: string; by?: string; at?: WorldPoint } | { kind: "camp"; at?: WorldPoint },
+    body:
+      | { kind: "craft"; recipe: string; by?: string; at?: WorldPoint }
+      | { kind: "camp"; rooms?: boolean; at?: WorldPoint },
   ) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
@@ -441,8 +443,9 @@ export function createOverworld(db: DB) {
     // (on a star map the party rests aboard wherever it is: there is no wild to camp in)
     // In a settlement the party takes rooms for the night instead (loop panel r3: a party in town at night was stuck):
     // paid in the game's coins, no meeting in the night, no tent or light needed.
-    const lodging =
-      station === "camp" && inTown && world.kit.scale !== "sector" ? await overworldLodging(chatId, meta, world) : null;
+    // On a star map the ship is a bed anyway, so the party pays for rooms only when it asks for them.
+    const aboard = world.kit.scale === "sector" && !(body.kind === "camp" && body.rooms);
+    const lodging = station === "camp" && inTown && !aboard ? await overworldLodging(chatId, meta, world) : null;
     if (station === "camp" && inTown && world.kit.scale !== "sector" && !lodging)
       return new GameRouteRefusal(409, { error: "Make camp out in the wild." });
     const townName = lodging
@@ -606,6 +609,7 @@ export function createOverworld(db: DB) {
                 ? 0
                 : Math.min(120, overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), minutes)),
             rest: !ambush && !lodging, // a bed in town needs no tent
+            sheltered: world.kit.scale === "sector", // nor does a bunk aboard
             habitatShare: overworldHabitatShare(world, [Math.round(stood.y) * world.world.width + Math.round(stood.x)]),
           })
         : null;
@@ -1815,6 +1819,14 @@ export function createOverworld(db: DB) {
     if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
     return { ok: true };
   };
+  /** What a night's rooms and a day's food cost where the party stands, for the Game Master: the map's own prices, so
+   *  the story asks the same (Codex playtest 21: an innkeeper asked 100 for the rooms the map let for 8). */
+  const overworldPricesLine = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
+    const rooms = await overworldLodging(chatId, meta, world);
+    if (!rooms) return "";
+    const food = await overworldDayFood(chatId, meta, world, rooms.money.everyday);
+    return `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${worldHomeSaid(food, rooms.money.family)}. When the story has them pay for either, ask these prices.`;
+  };
   const readOverworld = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -2356,6 +2368,7 @@ export function createOverworld(db: DB) {
     readOverworldMeeting,
     roamOverworld,
     actOverworld,
+    overworldPricesLine,
     overworldPlace,
     townOf,
     overworldUseSupplies,

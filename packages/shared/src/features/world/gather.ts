@@ -272,7 +272,7 @@ export function worldActsDigest(pending: WorldActsPending | null): string {
   const folded = new Map<string, number>();
   for (const line of pending.lines) folded.set(line, (folded.get(line) ?? 0) + 1);
   const parts = [...folded].map(([line, n]) => (n > 1 ? `${line} (${n} times)` : line));
-  return `Since the last turn, on the map the party ${parts.join("; ")}. These are done and already in the inventory: acknowledge them briefly if it fits, do not narrate them again or add them twice.`;
+  return `On the map since the last turn, the party: ${parts.join("; ")}. These are done and already in the inventory: acknowledge them briefly if it fits, do not narrate them again or add them twice.`;
 }
 
 // ──────────────────────────────────────────────

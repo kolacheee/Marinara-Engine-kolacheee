@@ -913,6 +913,8 @@ export function createCombatDirector(input: {
   marinara?: MarinaraFighter[];
   /** Where a Classic fight is, so Steal can name what it takes as it happens. */
   marinaraPlace?: MarinaraItemPlace;
+  /** Opponents of the scene the encounter budget keeps out of the fight, by name. */
+  stayedOut?: string[];
 }): CombatDirectorState {
   const party = structuredClone(input.party),
     enemies = structuredClone(input.enemies);
@@ -993,6 +995,9 @@ export function createCombatDirector(input: {
     }
     // Bosses act on the timeline like everyone else; extra actions come from their own skills.
     for (const u of directorUnits(s)) if (u.boss) u.boss = { ...u.boss, points: 0 };
+    // (Codex playtest 21: three vipers in the story and one on the board, with no word of the others.)
+    if (input.stayedOut?.length)
+      log(s, `Keeping their distance, out of this fight: ${input.stayedOut.join(", ")}.`, "status");
     // Each party member's passives are named as the fight starts: the always-on ones (Fleet, Tailwind,
     // Deep Well) have no moment of their own in the log (testers never saw them work).
     for (const fighter of s.marinara.fighters.filter((one) => one.side === "party")) {

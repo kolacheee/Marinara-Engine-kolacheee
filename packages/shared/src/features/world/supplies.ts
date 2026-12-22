@@ -392,6 +392,8 @@ export interface WorldSupplyOccasion {
   darkMinutes?: number;
   /** A rest taken out on the land. */
   rest?: boolean;
+  /** That rest was under a roof (aboard a ship): nothing to pitch, so no tent is missed. */
+  sheltered?: boolean;
   /** Map cells a vehicle went, by the vehicle (its means' name). */
   vehicleCells?: Array<{ means: string; cells: number }>;
   /** The share (0..1) of the way that lay on each habitat, for harsh supplies. */
@@ -492,7 +494,7 @@ export function worldSupplyTick(
         state.dark -= uses * supply.every * 60;
         use(supply, uses * heads * supply.count, `${uses * supply.every} h in the dark`);
       }
-    } else if (supply.use === "rest" && at.rest) {
+    } else if (supply.use === "rest" && at.rest && !(supply.kept && at.sheltered)) {
       if (supply.kept) {
         const n = supply.names.reduce((sum, name) => sum + count(name), 0);
         if (n >= supply.count * heads) delete state.short[supply.id];
