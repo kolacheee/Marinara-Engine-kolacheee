@@ -132,6 +132,8 @@ assert.equal(
   "growing dome on the edge of the station",
 );
 assert.equal(companyBuildingWords("stall"), "stall on the market street");
+// A space setting has no market street: its shops stand on the station's concourse.
+assert.equal(companyBuildingWords("storefront", { id: "space_opera", family: "scifi" }), "storefront on the concourse");
 const fieldAsk = companyPropertyAsk("field", 2, 10);
 assert.ok(fieldAsk.price > 0 && fieldAsk.price < companyPropertyAsk("warehouse", 2, 10).price);
 const field = { ...owned("field on the edge of town", taxOf(3)), kind: "field" as const };
