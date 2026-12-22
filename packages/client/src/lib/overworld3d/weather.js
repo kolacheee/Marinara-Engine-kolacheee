@@ -205,7 +205,10 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
     group.visible = any;
   }
 
+  let lastT = 0;
   function tick(t, cam, tgt) {
+    // everything below goes by the time since the last draw, counted in sixtieths of a second (the map draws less often at rest)
+    const f = Math.max(0, Math.min(15, (t - lastT) * 60)); lastT = t;
     time.value = t;
     if (!tgt) return;
     center.value.set(tgt.x, tgt.y, tgt.z);
@@ -215,14 +218,14 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
     cloudU.uShift.value.set(sheet.position.x - W.UW / 2, sheet.position.z - W.UH / 2);
     // the weather where the view is
     const cx = Math.max(0, Math.min(GW - 1, Math.floor(tgt.x / C))), cy = Math.max(0, Math.min(GH - 1, Math.floor(tgt.z / C)));
-    for (let k = 0; k < N; k++) here[k] += (field[(cy * GW + cx) * N + k] - here[k]) * .03;
+    for (let k = 0; k < N; k++) here[k] += (field[(cy * GW + cx) * N + k] - here[k]) * (1 - .97 ** f);
     // clouds drift with the wind; repainted a few times a second
-    drift += (.6 + here[6] * .9) * (1 / 60);
+    drift += (.6 + here[6] * .9) * f / 60;
     cloudU.uDrift.value.set(drift, drift * .3);
     // storm lightning: a flash now and then while a storm is over the view
     const storm = Math.max(0, here[1] - .8) * 5 * Math.max(0, here[6] - 2);
     if (storm > .2 && t > nextBolt) { lightning = 1; nextBolt = t + 3 + Math.random() * 7 / storm; }
-    lightning *= .86; flash.value = lightning;
+    lightning *= .86 ** f; flash.value = lightning;
     const dim = Math.max(-.15, here[5]);
     sun.intensity = base.sun * (1 - dim) + lightning * 2;
     if (hemi) hemi.intensity = base.hemi * (1 - dim * .35) + lightning * 1.5;
@@ -239,5 +242,7 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
   function refit() { if (scene.fog) { base.fogNear = scene.fog.near; base.fogFar = scene.fog.far; } }
 
   set(null);
-  return { group, set, tick, refit };
+  /** How lively the weather at the view is: 2 a lightning flash, 1 rain, snow or dust falling, 0 still. */
+  const motion = () => (lightning > .03 ? 2 : here[1] + here[2] + here[4] > .05 ? 1 : 0);
+  return { group, set, tick, refit, motion };
 }

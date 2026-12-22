@@ -136,7 +136,7 @@ function planHaunts(W) {
 // ---------------- the models
 export async function build(W, o) {
   const season = o.season, winter = season === 3, night = !!o.night, R = rng(W.seed ^ 0x5eed);
-  const K = new Kit(), F = new Forest(), group = new THREE.Group();
+  const K = new Kit({ low: W.low }), F = new Forest(), group = new THREE.Group();
   const fam = STY.styleOf(W.data.family);
   const free = (x, z, r = .6) => { if (W.isWater(x, z) || W.roadDist(x, z) < r || W.riverDist(x, z) < r * .8) return false;
     if (W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] || W.isTaken(x, z, r * .5) || W.caves.some((c) => Math.hypot(c.x - x, c.z - z) < 1.6 + r)) return false;

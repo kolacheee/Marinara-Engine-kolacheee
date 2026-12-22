@@ -43,6 +43,7 @@ export async function mountOverworld3d(host, opts) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.debug });
   renderer.setPixelRatio(1); renderer.setSize(...size());
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;   // tick() asks for fresh shadows (each moving frame, a few times a second at rest)
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.domElement.style.display = 'block'; renderer.domElement.style.touchAction = 'none';
   host.appendChild(renderer.domElement);
@@ -128,7 +129,13 @@ export async function mountOverworld3d(host, opts) {
         c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
   }
   makeComposer();
-  const resize = () => { const [w, h] = size(); renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); makeComposer(); };
+  // ---- at rest the map draws less: after REST ms with no input, no walking and a settled camera only the water, the
+  // weather and the markers still move, so it draws CALM times a second (FALLING in rain, snow or space, where ships drift) and spares the battery
+  const REST = 1500, CALM = 15, FALLING = 30;
+  let wokenAt = performance.now(), drawn = 0, calmFrames = 0;
+  /** Something changed: back to full rate from the next frame. */
+  const wake = () => { wokenAt = performance.now(); drawn = 0; };
+  const resize = () => { const [w, h] = size(); renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); makeComposer(); wake(); };
   const ro = new ResizeObserver(resize); ro.observe(host);
 
   // ---- places: where each stands in the world, which one a click falls on, the party and the camera's goal
@@ -203,15 +210,15 @@ export async function mountOverworld3d(host, opts) {
   // ---- controls: drag to pan, wheel to zoom, WASD/arrows while the map has focus
   const el = renderer.domElement; el.tabIndex = 0; el.style.outline = 'none';
   const keys = new Set();
-  const onKeyDown = (e) => keys.add(e.key.toLowerCase()), onKeyUp = (e) => keys.delete(e.key.toLowerCase()), onBlur = () => keys.clear();
+  const onKeyDown = (e) => { keys.add(e.key.toLowerCase()); wake(); }, onKeyUp = (e) => keys.delete(e.key.toLowerCase()), onBlur = () => keys.clear();
   let drag = null;
-  const onDown = (e) => { drag = [e.clientX, e.clientY, 0]; el.focus(); el.setPointerCapture?.(e.pointerId); };
+  const onDown = (e) => { wake(); drag = [e.clientX, e.clientY, 0]; el.focus(); el.setPointerCapture?.(e.pointerId); };
   const onUp = (e) => {
     const d = drag; drag = null;
     if (d && d[2] < 6 && e?.type === 'pointerup' && opts.onPick) { const r = el.getBoundingClientRect(), at = ground(e.clientX - r.left, e.clientY - r.top); opts.onPick(at ? placeNear(at[0], at[1]) : null); }
   };
-  const onMove = (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag[2] += Math.abs(dx) + Math.abs(dy); if (drag[2] < 6) return; const k = P.d / 700; tgt.x -= dx * k; tgt.z -= dy * k * 1.3; goal = null; follow = false; drag[0] = e.clientX; drag[1] = e.clientY; };
-  const onWheel = (e) => { e.preventDefault(); P.d = Math.max(10, Math.min(120, P.d * (e.deltaY > 0 ? 1.1 : .9))); };
+  const onMove = (e) => { if (!drag) return; wake(); const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag[2] += Math.abs(dx) + Math.abs(dy); if (drag[2] < 6) return; const k = P.d / 700; tgt.x -= dx * k; tgt.z -= dy * k * 1.3; goal = null; follow = false; drag[0] = e.clientX; drag[1] = e.clientY; };
+  const onWheel = (e) => { wake(); e.preventDefault(); P.d = Math.max(10, Math.min(120, P.d * (e.deltaY > 0 ? 1.1 : .9))); };
   el.addEventListener('keydown', onKeyDown); el.addEventListener('keyup', onKeyUp); el.addEventListener('blur', onBlur);
   el.addEventListener('pointerdown', onDown); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp); el.addEventListener('pointermove', onMove);
   el.addEventListener('wheel', onWheel, { passive: false });
@@ -221,6 +228,14 @@ export async function mountOverworld3d(host, opts) {
     if (disposed) return;
     raf = requestAnimationFrame(tick);
     if (paused) { last = now; return; }
+    // moving: keys held, a drag, the party walking itself, or the camera still on its way
+    const heading = follow ? party : goal;
+    if (keys.size || drag || (roam && roam.on && roam.auto) || frames < 3 || (heading && Math.hypot(heading.x - tgt.x, heading.z - tgt.z) > .01) || WX?.motion() === 2) wokenAt = now;
+    const calm = now - wokenAt > REST;
+    // (4 ms early counts: a frame that lands just short of its time would otherwise wait for the next one)
+    if (calm && now - drawn < 1000 / (SPACE || WX?.motion() ? FALLING : CALM) - 4) return;
+    drawn = now; calmFrames = calm ? calmFrames + 1 : 0;
+    if (!calm || calmFrames % 4 === 1) renderer.shadowMap.needsUpdate = true;
     const real = Math.min(.25, (now - last) / 1000), dt = Math.min(.05, real), walkT = Math.min(1, (now - last) / 1000); last = now;
     const sp = P.d * .8 * dt;
     const kx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
@@ -243,7 +258,7 @@ export async function mountOverworld3d(host, opts) {
     const aim = follow ? party : goal;
     if (aim) { const k = 1 - Math.exp(-dt * (follow ? 8 : 5)); tgt.x += (aim.x - tgt.x) * k; tgt.z += (aim.z - tgt.z) * k; if (!follow && Math.hypot(aim.x - tgt.x, aim.z - tgt.z) < .02) goal = null; }
     tgt.x = Math.max(PAD * C, Math.min(W.UW - PAD * C, tgt.x)); tgt.z = Math.max(PAD * C, Math.min(W.UH - PAD * C, tgt.z));
-    tgt.y += (Math.max(0, W.heightAt(tgt.x, tgt.z)) - tgt.y) * .1;
+    tgt.y += (Math.max(0, W.heightAt(tgt.x, tgt.z)) - tgt.y) * (1 - Math.exp(-dt * 6.3));
     place(); fogFit();
     NODES.tick(now / 1000); UNSEEN?.tick(now / 1000);
     if (opts.onNodeNear) { const [pcx, pcy] = partyCell(), n = NODES.near(pcx, pcy, opts.nodeReach ?? 1.1), id = n ? n.id : null;
@@ -262,7 +277,7 @@ export async function mountOverworld3d(host, opts) {
   try { place(); await renderer.compileAsync(scene, cam); log('compiled'); } catch (e) { console.warn('[ow3d] compile', e); }
   raf = requestAnimationFrame(tick);
 
-  return {
+  const api = {
     W, scene, camera: cam, THREE, canvas: renderer.domElement,
     lookAt(x, y, distance) { lookAt(x, y); goal = null; follow = false; if (distance) P.d = distance; },
     /** Glides the view to a map cell, or to a place by id. */
@@ -295,7 +310,7 @@ export async function mountOverworld3d(host, opts) {
     pause(on) { paused = !!on; },
     isPaused() { return paused; },
     /** Dev chat: this frame as a PNG data URL (drawn again here, so the buffer is read before the browser clears it). */
-    capture() { place(); composer.render(); return renderer.domElement.toDataURL('image/png'); },
+    capture() { place(); renderer.shadowMap.needsUpdate = true; composer.render(); return renderer.domElement.toDataURL('image/png'); },
     /** Dev chat: where the camera looks (map cell with fractions), how far and how steep, and the scene's build options. */
     view() { return { target: [+(tgt.x / C - PAD - .5).toFixed(2), +(tgt.z / C - PAD - .5).toFixed(2)], distance: +P.d.toFixed(2), pitch: P.pitch, season: P.season, night: !!P.night, detail: P.low ? 'low' : 'high', party: partyCell() }; },
     dispose() {
@@ -309,6 +324,11 @@ export async function mountOverworld3d(host, opts) {
       composer?.dispose(); renderer.dispose(); renderer.forceContextLoss(); el.remove();
     },
   };
+  // whatever the Engine changes shows at full rate straight away
+  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'haltRoam', 'roamTo', 'follow', 'setSelected', 'pin', 'pause']) {
+    const run = api[name]; api[name] = (...a) => { wake(); return run(...a); };
+  }
+  return api;
 }
 
 // a soft additive pool of light on the ground under each street lamp (W.lampPts [x, z, colour], gathered while building)

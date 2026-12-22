@@ -1,5 +1,5 @@
-// Opus 5.6 remakes, medieval: castle, cathedral, windmill, ruined abbey. Same signatures and footprints as the originals.
-import { THREE, PI, at, box, cyl, spire, solid, lathe, bar, lerp3, wall, lancet, surround, slab, roof, flag, lump } from './kit6.js';
+// The medieval landmarks: castle, cathedral (and the parish church on small plots), windmill, ruined abbey.
+import { THREE, PI, at, box, cyl, solid, lathe, bar, lerp3, wall, lancet, surround, slab, roof, flag, lump } from './pieces.js';
 const R_ = (w, k) => (w ? 'roof_snow' : k), GLASS = '#26303e', LIT = '#4a3a28!e', DARK = '#15131a';
 
 // ---------------------------------------------------------------- castle

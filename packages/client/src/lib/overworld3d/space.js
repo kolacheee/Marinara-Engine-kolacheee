@@ -9,6 +9,7 @@ import { Kit, box, cyl, spire, TD } from './kit.js';
 import { mat, tex } from './mats.js';
 import { C, LID } from './worldmap.js';
 import { fbm, vnoise, hash2, rng, strSeed } from './noise.js';
+import { wheel } from './grand-settings.js';
 
 const SPACE_LOOKS = new Set(['space', 'nebula', 'asteroids', 'gravity_well']);
 export function isSpace(data) { let n = 0; for (const l of data.look) if (SPACE_LOOKS.has(l)) n++; return n > data.look.length * .6; }
@@ -76,15 +77,6 @@ function shipHauler(K, F) {
 const SHIPS = [shipCourier, (K, F) => shipFreighter(K, F, 3, 1), shipHauler, (K, F) => shipFreighter(K, F, 4, 3)];
 
 // ---- stations
-function wheel(K, F, s = 1) {
-  torus(K, F, 'space/win_a!e', 1.0 * s, .12 * s); torus(K, F, 'space/hull_o', .52 * s, .045 * s);
-  cyl(K, F, 'space/win_w!e', .2 * s, .2 * s, .62 * s, 0, -.31 * s, 0, 10); cyl(K, F, 'space/hull_b', .25 * s, .25 * s, .07 * s, 0, .3 * s, 0, 10); cyl(K, F, 'space/hull_b', .25 * s, .25 * s, .07 * s, 0, -.37 * s, 0, 10);
-  for (const ry of [0, Math.PI / 2]) box(K, F, 'space/hull_b', 1.92 * s, .05 * s, .08 * s, 0, -.025 * s, 0, ry);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; box(K, F, 'space/hull_w', .2 * s, .2 * s, .3 * s, Math.cos(a) * s, -.1 * s, Math.sin(a) * s, -a + Math.PI / 2); glow(K, F, i % 2 ? '60ff90' : 'ff5040', .05 * s, .05 * s, .05 * s, Math.cos(a) * 1.16 * s, .1 * s, Math.sin(a) * 1.16 * s); }
-  cyl(K, F, 'space/hull_a', .08 * s, .05 * s, .5 * s, 0, .37 * s, 0, 8); box(K, F, '#c8d4dc', .02 * s, .4 * s, .02 * s, 0, .87 * s, 0); glow(K, F, 'ff5040', .05 * s, .05 * s, .05 * s, 0, 1.27 * s, 0);
-  cyl(K, F, 'space/hull_a', .05 * s, .06 * s, .55 * s, 0, -.99 * s, 0, 8);
-  for (const sx of [-1, 1]) box(K, F, 'space/solar', .7 * s, .02 * s, .3 * s, sx * .45 * s, -.8 * s, 0);
-}
 function outpost(K, F) {
   cyl(K, F, 'space/win_w!e', .13, .13, .4, 0, -.2, 0, 8); cyl(K, F, 'space/hull_b', .16, .16, .05, 0, .2, 0, 8); cyl(K, F, 'space/hull_b', .16, .1, .08, 0, -.28, 0, 8);
   box(K, F, 'space/hull_b', .9, .025, .03, 0, 0, 0); for (const sx of [-1, 1]) box(K, F, 'space/solar', .3, .015, .2, sx * .34, -.01, 0);
@@ -327,7 +319,7 @@ export async function build(W, opt) {
   const pin = (g, y, col) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.06, y, .06), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(.9), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.y = y / 2 + .07; g.add(m); };
   const orbiter = (parent, obj, rad, speed, phase, incl = 0, y = 0, roll = incl * .6) => { const tilt = new THREE.Group(), piv = new THREE.Group(); tilt.rotation.set(incl, 0, roll); tilt.add(piv); piv.add(obj); obj.position.set(rad, y, 0); parent.add(tilt); anim.push((t) => { piv.rotation.y = phase + t * speed; }); return obj; };
   const long = (o) => { o.userData.long = true; return o; };
-  const station = (fn, ...a) => { const K = new Kit(); fn(K, F0(), ...a); const g = done(K); g.scale.setScalar(1.35); return g; };
+  const station = (fn, ...a) => { const K = new Kit({ low: W.low }); fn(K, F0(), ...a); const g = done(K); g.scale.setScalar(1.35); return g; };
 
   for (const p of W.data.places) {
     const [x, z] = W.cellPos(p.at.x, p.at.y), y0 = floorH(x, z), R = rng(strSeed(p.id) ^ (seed * 977)), g = new THREE.Group(); g.position.set(x, y0, z);

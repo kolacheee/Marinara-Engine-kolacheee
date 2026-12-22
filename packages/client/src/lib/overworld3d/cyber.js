@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Frame, box, cyl, spire } from './kit.js';
 import { panel } from './modern.js';
 import { rng } from './noise.js';
+import { arcology } from './grand-settings.js';
 const fR = (F) => rng((Math.floor(F.m.elements[12] * 97) * 7919) ^ Math.floor(F.m.elements[14] * 89));
 
 const NEON = ['cyber_neon_pink', 'cyber_neon_cyan', 'cyber_neon_amber', 'cyber_neon_green', 'cyber_neon_violet', 'cyber_neon_red'];
@@ -70,15 +71,6 @@ export function factory(K, F, w, d, R) {
   for (let i = 0; i < 1 + Math.floor(R() * 2); i++) { const x = (R() - .5) * w * .7; cyl(K, F, 'concrete', .05, .04, .9 + R() * .5, x, .2, -d / 2 + .06, 8); box(K, F, '#ff4a2a!c', .03, .03, .03, x, 1.05, -d / 2 + .06); }
   if (R() < .7) { const x = w / 2 + .14; cyl(K, F, 'iron', .12, .12, .3, x, -.05, 0, 10); cyl(K, F, 'iron', .02, .02, .5, x - .1, .2, 0, 4); }
   box(K, F, '#e8c040', w * .9, .015, .015, 0, .15, d / 2 + .005);
-}
-// arcology: a stepped pyramid of lit floors, gardens on its terraces, a crown of light
-export function arcology(K, F, sz, big, R) {
-  const tiers = big ? 6 : 4; let w = sz * .95, y = -.05;
-  for (let t = 0; t < tiers; t++) { const h = SH * (2 + (t === 0 ? 1 : 0)); box(K, F, 'cyber_facade_mega#d8d0f0', w, h, w, 0, y, 0); y += h;
-    box(K, F, t % 2 ? '#3a5a3a' : 'cyber_roof_tech', w + .02, .02, w + .02, 0, y, 0);
-    for (const s of [0, 1, 2, 3]) if (R() < .6) { const g = F.sub(0, 0, 0, s * Math.PI / 2); sign(K, g, R, (R() - .5) * w * .4, y - SH * .8, w / 2 + .012, 0, 1.2); }
-    w *= .78; }
-  cyl(K, F, 'iron', .02, .01, .9, 0, y, 0, 6); box(K, F, '#7affff!c', .08, .08, .08, 0, y + .85, 0);
 }
 function holoTower(K, F, w, d, big, rank, winter, R) {
   const h = big ? 1.6 : 1.1; box(K, F, '#2a3038', .3, .12, .3, 0, -.05, 0); cyl(K, F, 'iron', .04, .03, h, 0, .07, 0, 6);

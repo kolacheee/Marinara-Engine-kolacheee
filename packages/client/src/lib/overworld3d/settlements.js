@@ -229,7 +229,7 @@ export async function build(W, o) {
   };
   for (const s of W.settlements) {
     if (!s.plan) continue;
-    const K = new Kit();
+    const K = new Kit({ low: W.low });
     const n = buildOne(W, s, K, o);
     const g = K.mesh(material); g.name = s.name; group.add(g); stats.push(`${s.name}:${s.size}:${n}`);
   }

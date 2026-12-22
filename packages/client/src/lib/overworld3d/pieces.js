@@ -1,9 +1,16 @@
-// Extra piece builders for the Opus 5.6 remakes. They sit on top of the game's kit.js (same buckets, same texel
-// density), so a remake is a drop-in for the function it replaces.
+// Finer pieces for the grand models (castles, cathedrals, pagodas, arcologies, stations): turned bodies, pierced walls,
+// bars, sweeping roofs. They fill the same buckets as kit.js at the same texel density. On the low detail tier (K.low)
+// pieces too small to see at map distance are left out and turned bodies get fewer sides.
 import * as THREE from 'three';
-import { TD, tsz, box, cyl, spire } from '../../../packages/client/src/lib/overworld3d/kit.js';
-export { THREE, TD, tsz, box, cyl, spire };
+import { TD, tsz, box as kitBox, cyl as kitCyl } from './kit.js';
+export { THREE, TD, tsz };
 export const PI = Math.PI;
+const FINE = .06, THIN = .0125;   // world units: smaller pieces and thinner bars than these are ornament
+const scaleOf = (F) => Math.hypot(F.m.elements[0], F.m.elements[1], F.m.elements[2]);
+const tooFine = (K, F, ...size) => K.low && Math.max(...size) * scaleOf(F) < FINE;
+const sides = (K, n) => (K.low ? Math.min(n, 8) : n);
+export function box(K, F, key, w, h, d, ...at) { if (!tooFine(K, F, w, h, d)) kitBox(K, F, key, w, h, d, ...at); }
+export function cyl(K, F, key, r0, r1, h, x, y, z, segs = 8) { if (!tooFine(K, F, 2 * r0, 2 * r1, h)) kitCyl(K, F, key, r0, r1, h, x, y, z, sides(K, segs)); }
 
 /** A child frame with any rotation and scale. */
 export const at = (F, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => {
@@ -28,7 +35,8 @@ export function solid(K, F, key, geo) {
 }
 /** A turned or many-sided body from a profile of [radius, y]; phase turns it so a flat side can face front. */
 export function lathe(K, F, key, prof, segs = 12, x = 0, z = 0, phase = 0, y = 0) {
-  const [tw, th] = tsz(key), pos = [], uv = [], R = Math.max(...prof.map((p) => p[0])), P = (r, yy, i) => { const a = phase + i / segs * 2 * PI; return [x + Math.sin(a) * r, y + yy, z + Math.cos(a) * r]; };
+  if (tooFine(K, F, 2 * Math.max(...prof.map((p) => p[0])), Math.abs(prof.at(-1)[1] - prof[0][1]))) return;
+  segs = sides(K, segs); const [tw, th] = tsz(key), pos = [], uv = [], R = Math.max(...prof.map((p) => p[0])), P = (r, yy, i) => { const a = phase + i / segs * 2 * PI; return [x + Math.sin(a) * r, y + yy, z + Math.cos(a) * r]; };
   let v = 0;
   for (let k = 0; k + 1 < prof.length; k++) { const [r0, y0] = prof[k], [r1, y1] = prof[k + 1], v1 = v + Math.hypot(r1 - r0, y1 - y0) * TD / th;
     for (let i = 0; i < segs; i++) { const a = P(r0, y0, i), b = P(r0, y0, i + 1), c = P(r1, y1, i + 1), d = P(r1, y1, i), U = 2 * PI * R * TD / tw / segs, m = (i + .5) * U, w0 = U / 2 * r0 / R, w1 = U / 2 * r1 / R;
@@ -39,8 +47,9 @@ export function lathe(K, F, key, prof, segs = 12, x = 0, z = 0, phase = 0, y = 0
 }
 /** A bar between two points. */
 export function bar(K, F, key, a, b, t = .012, t2 = t) {
-  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(); if (L < 1e-5) return;
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(); if (L < 1e-5 || (K.low && Math.max(t, t2) * scaleOf(F) < THIN)) return;
   const g = new THREE.BoxGeometry(t, L, t2); const [tw, th] = tsz(key), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * t * TD / tw, uv.getY(i) * L * TD / th);
+  if (Math.max(t, t2) <= .026) { const i = Array.from(g.index.array); i.splice(12, 12); g.setIndex(i); }   // a thin bar's end caps are never seen
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); K.push(key, F.apply(g));
 }
 export const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -56,7 +65,7 @@ export function wall(K, F, key, tops, t, holes = [], y0 = 0) {
 }
 /** A flat pointed-arch panel standing just proud of a face (glass, a dark door), and its moulded surround. */
 export function lancet(K, F, key, x, y, z, w, h, t = .012) { const g = new THREE.ExtrudeGeometry(archPath(new THREE.Shape(), x, y, w, h), { depth: t, bevelEnabled: false, curveSegments: 3 }); g.translate(0, 0, z); solid(K, F, key, g); }
-export function surround(K, F, key, x, y, z, w, h, b = .02, t = .025) { const s = archPath(new THREE.Shape(), x, y, w + 2 * b, h + b); s.holes.push(archPath(new THREE.Path(), x, y + .001, w, h)); const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 3 }); g.translate(0, 0, z); solid(K, F, key, g); }
+export function surround(K, F, key, x, y, z, w, h, b = .02, t = .025) { if (K.low) return; const s = archPath(new THREE.Shape(), x, y, w + 2 * b, h + b); s.holes.push(archPath(new THREE.Path(), x, y + .001, w, h)); const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 3 }); g.translate(0, 0, z); solid(K, F, key, g); }
 /** A roof plane from its four corners (a, b along the eaves; c, d along the ridge), with thickness. */
 export function slab(K, F, key, a, b, c, d, t = .02) {
   const A = [a, b, c, d].map((p) => new THREE.Vector3(...p)), n = A[1].clone().sub(A[0]).cross(A[3].clone().sub(A[0])).normalize().multiplyScalar(t), B = A.map((p) => p.clone().sub(n)), pos = [];
@@ -78,6 +87,7 @@ export function flag(K, F, key, x, y, z, w = .24, h = .13) {
 }
 /** Lumpy boulder or bush: an icosahedron pushed about. */
 export function lump(K, F, key, x, y, z, s, r, sx = 1, sy = .7, sz = 1, det = 1) {
+  if (tooFine(K, F, 2 * s * Math.max(sx, sy, sz))) return;
   const g = new THREE.IcosahedronGeometry(s, det), p = g.attributes.position, seen = new Map(); const ry = r() * 6;
   for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => v.toFixed(3)).join(); if (!seen.has(k)) seen.set(k, .8 + r() * .4); const m = seen.get(k); p.setXYZ(i, p.getX(i) * m, p.getY(i) * m, p.getZ(i) * m); }
   g.scale(sx, sy, sz); g.rotateY(ry); g.translate(x, y, z); solid(K, F, key, g);

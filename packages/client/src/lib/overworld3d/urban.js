@@ -47,7 +47,7 @@ export function prepare(W) {
 export async function build(W, o) {
   const ST = STYLES[styleOf(W.data.family)];
   if (!ST?.urbanBlock || !W.urbBlocks.length) return null;
-  const K = new Kit(), group = new THREE.Group();
+  const K = new Kit({ low: W.low }), group = new THREE.Group();
   for (const b of W.urbBlocks) { const R = rng((b.x * 7919) ^ (b.z * 104729) ^ W.seed); ST.urbanBlock(K, new Frame(b.x, W.heightAt(b.x, b.z), b.z, 0), b.kind, R, b.tall); }
   for (const [x, z] of W.urbOpen || []) { const R = rng((x * 131) ^ (z * 977) ^ W.seed), y = W.heightAt(x, z);
     if (W.roadDist(x, z) < .3) continue;

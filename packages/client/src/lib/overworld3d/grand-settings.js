@@ -1,6 +1,6 @@
-// Opus 5.6 remakes, other settings: pagoda (eastern), bunker (wasteland), arcology (cyberpunk), wheel station (space).
-import { THREE, TD, tsz, PI, at, box, cyl, solid, lathe, bar, wall, slab, flag, lump } from './kit6.js';
-import { panel } from '../../../packages/client/src/lib/overworld3d/modern.js';
+// Landmarks of the other settings: pagoda (eastern), bunker (wasteland), arcology (cyberpunk), wheel station (space).
+import { THREE, TD, tsz, PI, at, box, cyl, solid, lathe, bar, wall, slab, flag, lump } from './pieces.js';
+import { panel } from './modern.js';
 const RED = '#8a2e22', REDD = '#5e1e18', LITP = '#e8a850!e';
 
 // ---------------------------------------------------------------- pagoda

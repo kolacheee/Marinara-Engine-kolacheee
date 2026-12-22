@@ -8,6 +8,7 @@ import { Frame, box, cyl, spire, windows, TD, tsz } from './kit.js';
 import { MODERN } from './modern.js';
 import { TWENTIES } from './twenties.js';
 import { CYBER } from './cyber.js';
+import { pagoda } from './grand-settings.js';
 
 export function styleOf(family) {
   if (family === 'wuxia') return 'eastern';
@@ -103,21 +104,6 @@ function eCourtHouse(K, F, w, d, c) {
   if (c.R() < .6) { const tx = (c.R() - .5) * w * .4, tz = z0 + yd * .5; cyl(K, F, 'wood#5a4030', .012, .016, .16, tx, -.04, tz, 5);
     const g = new THREE.IcosahedronGeometry(.075, 0); g.scale(1.2, .8, 1.2); g.translate(tx, .16, tz); K.push(c.R() < .25 ? '#b8607a' : '#3e6a3a', F.apply(g)); }
   else cyl(K, F, '#3a4a5a', .045, .035, .07, (c.R() - .5) * w * .4, -.045, z0 + yd * .5, 8);
-}
-function pagoda(K, F, levels, base, winter) {
-  box(K, F, 'greybrick', base + .2, .1, base + .2, 0, -.05, 0);
-  let y = .05, w = base;
-  for (let i = 0; i < levels; i++) {
-    const lh = i === 0 ? .32 : .24;
-    box(K, F, i % 2 ? 'plaster_white' : RED, w, lh, w, 0, y, 0);
-    for (const s of [1, -1]) { box(K, F, '#2a2a30', w * .3, lh * .5, .01, 0, y + lh * .25, s * (w / 2 + .005)); box(K, F, '#2a2a30', .01, lh * .5, w * .3, s * (w / 2 + .005), y + lh * .25, 0); }
-    y += lh;
-    if (i < levels - 1) { frustum(K, F, SNOW(winter, 'roof_etile_green'), w + .16, w + .16, w + .02, w + .02, y - .02, y + .06); y += .04; w *= .86; }
-  }
-  frustum(K, F, SNOW(winter, 'roof_etile_green'), w + .2, w + .2, w + .04, w + .04, y - .02, y + .07);
-  frustum(K, F, SNOW(winter, 'roof_etile_green'), w + .04, w + .04, .04, .04, y + .07, y + .07 + w * .5);
-  cyl(K, F, 'iron', .012, .012, .35, 0, y + .07 + w * .5, 0, 4);
-  for (let i = 0; i < 4; i++) cyl(K, F, '#8a7a40', .035, .035, .025, 0, y + .14 + w * .5 + i * .06, 0, 8);
 }
 function eHall(K, F, w, d, winter, big) {
   box(K, F, 'greybrick', w + .3, .12, d + .3, 0, -.05, 0);                    // terrace

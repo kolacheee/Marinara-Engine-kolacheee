@@ -16,6 +16,8 @@ import { vnoise, rng, strSeed } from './noise.js';
 import { Frame, box, gable, cyl } from './kit.js';
 import * as STY from './styles.js';
 import * as decor from './decor.js';
+import { abbey } from './grand-medieval.js';
+import { bunker } from './grand-settings.js';
 
 // the site's kind from its name, read the way the Engine reads a place's dungeon look (dungeon-map.ts
 // dungeonSetForPlace): a building gone bad first, then shelters, then the words of a place to go down into
@@ -156,31 +158,6 @@ function graveyard(K, f, r, roof) {
     for (let i = 0; i < 4; i++) { const g = new THREE.CylinderGeometry(.01, .022, .4, 4); g.translate(0, .2, 0); g.rotateZ(.7 + r() * .4); g.rotateY(i * 1.6 + r()); g.translate(x, .45 + i * .06, z); K.push('bark', f.apply(g)); } }
 }
 
-// ---- medieval: a roofless abbey church with a tower stump and a broken cloister
-function abbey(K, f, r) {
-  const L = 2.2, Wd = .9, z0 = -.2;
-  // nave walls as stretches of wall between window gaps, broken down unevenly toward the west end
-  for (const sx of [-1, 1]) for (let i = 0; i < 9; i++) { const t = i / 8, h = (.25 + .75 * (1 - t) * (.6 + r() * .5)) * .9, z = z0 - L / 2 + t * L;
-    if (r() < .1) continue; box(K, f, 'ashlar', .12, h, L / 9 + .01, sx * Wd / 2, 0, z);
-    if (h > .5 && i % 2) box(K, f, '#14121a', .13, .22, .06, sx * Wd / 2, h * .45, z);   // a lancet's dark slot
-    if (r() < .3) box(K, f, '#3e5a2c', .13, h * .5, .1, sx * (Wd / 2 + .005), h * .2, z); }   // ivy
-  // the east gable: the tall end wall, its great window an empty arch
-  const e = f.sub(0, 0, z0 - L / 2, 0);
-  for (let i = -3; i <= 3; i++) { const h = 1.35 - Math.abs(i) * .15; if (Math.abs(i) <= 1) { box(K, e, 'ashlar', Wd / 7 + .01, .3, .14, i * Wd / 7, 0, 0); box(K, e, 'ashlar', Wd / 7 + .01, .25, .14, i * Wd / 7, 1.0 + (i ? 0 : .05), 0); }
-    else box(K, e, 'ashlar', Wd / 7 + .01, h, .14, i * Wd / 7, 0, 0); }
-  box(K, e, 'limestone', .2, .04, .16, 0, 1.27, 0);
-  // a tower stump at the west end, one corner still high
-  const tw = f.sub(-Wd / 2 - .1, 0, z0 + L / 2 + .15, 0);
-  for (const [x, z, h] of [[-.25, -.25, .7 + r() * .3], [.25, -.25, 1.4], [.25, .25, .6 + r() * .2], [-.25, .25, .35]]) box(K, tw, 'towerstone', .14, h, .14, x, 0, z);
-  for (const [x, z, w, d, h] of [[0, -.25, .4, .1, .5], [.25, 0, .1, .4, .9], [0, .25, .4, .1, .3], [-.25, 0, .1, .4, .45]]) box(K, tw, 'towerstone', w, h, d, x, 0, z);
-  // the cloister: a row of arcade columns along the south side, half of them fallen
-  for (let i = 0; i < 6; i++) { const z = z0 - L / 2 + .25 + i * .34, x = Wd / 2 + .55;
-    if (r() < .65) { cyl(K, f, 'limestone', .04, .04, .38, x, 0, z, 8); if (i % 2 === 0 && r() < .7) box(K, f, 'limestone', .08, .06, .42, x, .38, z + .17); }
-    else { const g = new THREE.CylinderGeometry(.04, .04, .3, 8); g.rotateZ(Math.PI / 2); g.rotateY(r() * 3); g.translate(x + (r() - .5) * .2, .04, z); K.push('limestone', f.apply(g)); } }
-  // fallen drums, rubble heaps, a slab or two of the floor
-  for (let i = 0; i < 9; i++) { const g = new THREE.DodecahedronGeometry(.06 + r() * .09, 0); g.scale(1.4, .6, 1.1); g.translate((r() - .5) * 2.4, 0, (r() - .5) * 2.8); K.push('rubble', f.apply(g)); }
-  for (let i = 0; i < 4; i++) box(K, f, 'stone_big', .25, .015, .25, (r() - .5) * Wd * .7, 0, z0 + (r() - .5) * L * .8, r() * .3);
-}
 
 // ---- eastern: an imperial tomb (spirit way, stele pavilion, grass mound behind a round wall)
 function tomb(K, f, r, winter) {
@@ -219,20 +196,7 @@ function temple(K, f, r, winter) {
   for (let i = 0; i < 8; i++) { const g = new THREE.DodecahedronGeometry(.05 + r() * .06, 0); g.scale(1.4, .6, 1.1); g.translate((r() - .5) * 2.4, .12, (r() - .5) * 1.8); K.push(r() < .5 ? 'greybrick' : '#3a2420', f.apply(g)); }
 }
 
-// ---- wasteland / modern / neon: a bunker and a tunnel portal
-function bunker(K, f, r) {
-  STY.frustum(K, f, 'concrete', 1.0, .8, .8, .62, -.1, .38, true);
-  box(K, f, '#101014', .5, .05, .02, 0, .22, .405);   // the firing slit
-  // the blast door at the foot of a ramp beside it
-  const d = f.sub(.85, 0, .1, 0); box(K, d, 'concrete_dark', .5, .42, .14, 0, -.1, -.3); box(K, d, '#3a3e40', .28, .28, .02, 0, -.08, -.225); box(K, d, '#c8a020', .3, .03, .02, 0, .22, -.22);
-  for (const sx of [-1, 1]) box(K, d, 'concrete', .08, .2, .6, sx * .21, -.1, 0);
-  box(K, d, 'concrete_dark', .34, .01, .6, 0, -.08, 0);
-  // sandbags in a ring at the front, a mast with a dish, wire fence posts round about
-  for (let i = 0; i < 12; i++) { const a = -.6 + i * .1, g = f.sub(Math.sin(a) * .95 - .2, 0, Math.cos(a) * .95, a); for (let k = 0; k < 2; k++) box(K, g, '#8a7a56', .1, .06, .06, (k - .5) * .02, k * .06, 0); }
-  cyl(K, f, 'iron', .012, .012, 1.1, -.3, .3, -.2, 4); box(K, f, 'iron', .2, .02, .02, -.3, 1.2, -.2); cyl(K, f, '#cfd2d4', .1, .02, .05, -.3, 1.0, -.12, 8);
-  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; if (r() < .2) continue; const g = f.sub(Math.cos(a) * 1.35, 0, Math.sin(a) * 1.15, 0); box(K, g, 'iron', .02, .3, .02, 0, 0, 0); if (r() < .7) box(K, g, '#5a5a60', .02, .01, .55, 0, .2, 0, -a); }
-  STY.wreck(K, f.sub(-.9, .02, .6, 1.1), r);
-}
+// ---- wasteland / modern / neon: a tunnel portal (the bunker is in grand-settings.js)
 function portal(K, f, r) {
   // a sloping cut into the ground, retaining walls either side, a concrete face with a black arch, rails running in
   STY.frustum(K, f.sub(0, 0, -.4, 0), 'concrete', 1.1, .9, .9, .7, -.1, .5, true);

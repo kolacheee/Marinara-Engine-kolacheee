@@ -5,27 +5,11 @@ import { Frame, box, gable, hip, cyl, spire, windows } from './kit.js';
 import { hash2 } from './noise.js';
 import * as STY from './styles.js';
 import { tagMarks } from './landmarks.js';
+import { castle, church, windmill } from './grand-medieval.js';
+export { castle, church, windmill };
 
 const ROOFW = (winter, k) => (winter ? 'roof_snow' : k);
 
-export function church(K, F, w, d, big, rank, winter) {
-  // nave along x, tower at the west end (x-), apse east
-  const h = big ? .75 : .5, tw = big ? .42 : .3, th = big ? 1.5 : 1.0;
-  box(K, F, 'limestone', w - tw, h, d, tw / 2, 0, 0);
-  gable(K, F, ROOFW(winter, big ? 'roof_slate' : 'roof_brown'), w - tw, d, h - .02, 1.0, .04, 'limestone');
-  // aisles on a cathedral: lower lean-tos either side
-  if (big) for (const sz of [1, -1]) { box(K, F, 'limestone', w - tw - .2, h * .6, .22, tw / 2, 0, sz * (d / 2 + .1)); box(K, F, ROOFW(winter, 'roof_slate'), w - tw - .2, .04, .26, tw / 2, h * .6, sz * (d / 2 + .11)); }
-  cyl(K, F, 'limestone', d * .5, d * .5, h * .9, w / 2, 0, 0, 8);                 // apse
-  spire(K, F, ROOFW(winter, big ? 'roof_slate' : 'roof_brown'), d * .52, .3, w / 2, h * .9, 0, 8);
-  box(K, F, 'limestone', tw, th, tw, -w / 2 + tw / 2, 0, 0);                       // tower
-  box(K, F, 'wallstone', tw + .04, .05, tw + .04, -w / 2 + tw / 2, th, 0);
-  spire(K, F, ROOFW(winter, 'roof_slate'), tw * .62, big ? 1.0 : .6, -w / 2 + tw / 2, th + .05, 0, 4);
-  if (big) { box(K, F, 'limestone', tw * .9, th * .8, tw * .9, -w / 2 + tw / 2, 0, d / 2 - tw * .1); }
-  // lancet windows down the nave
-  const n = Math.round((w - tw) / .22);
-  for (let i = 0; i < n; i++) for (const sz of [1, -1]) box(K, F, i % 3 ? '#2a2a34' : '#3a2e24!e', .05, h * .45, .02, -w / 2 + tw + (i + .5) * (w - tw) / n, h * .25, sz * (d / 2 + .005));
-  box(K, F, '#2a2a34', .07, .14, .02, -w / 2 + tw / 2, th * .72, tw / 2 + .005);
-}
 
 export function hall(K, F, w, d, winter) {
   box(K, F, 'wallstone', w, .22, d, 0, -.05, 0);              // arcaded ground floor
@@ -38,26 +22,6 @@ export function hall(K, F, w, d, winter) {
   windows(K, F, w, .17, 1, .3, d / 2 + .005, 4, 2);
 }
 
-export function castle(K, F, sz, big, rank, winter) {
-  const half = sz / 2, wh = big ? .7 : .55;
-  // curtain wall square with corner towers
-  for (const [x, z, w, d] of [[0, -half, sz, .16], [0, half, sz, .16], [-half, 0, .16, sz], [half, 0, .16, sz]]) { box(K, F, 'wallstone', w, wh, d, x, 0, z); merlons(K, F, w, d, x, wh, z); }
-  for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) { cyl(K, F, 'wallstone', .2, .2, wh + .35, sx * half, 0, sz2 * half, 10); spire(K, F, ROOFW(winter, 'roof_slate'), .26, .4, sx * half, wh + .35, sz2 * half, 10); }
-  // gatehouse on the south wall
-  box(K, F, 'wallstone', .45, wh + .25, .3, 0, 0, half); box(K, F, '#1e1a18', .18, .26, .02, 0, 0, half + .155); merlons(K, F, .45, .3, 0, wh + .25, half);
-  // keep: a tall block with a roof and a flag
-  const kw = big ? .95 : .6, kh = big ? 1.7 : 1.2;
-  box(K, F, 'wallstone', kw, kh, kw * .85, -.15, 0, -.15); merlons(K, F, kw, kw * .85, -.15, kh, -.15);
-  if (big) { hip(K, F, ROOFW(winter, 'roof_slate'), kw * .7, kw * .6, kh + .02, .45); cyl(K, F, 'wallstone', .18, .18, kh + .5, .2, 0, -.45, 10); spire(K, F, ROOFW(winter, 'roof_slate'), .24, .55, .2, kh + .5, -.45, 10); }
-  cyl(K, F, 'iron', .012, .012, .5, -.15, kh + (big ? .4 : 0), -.15, 4);
-  box(K, F, rank >= 4 ? 'cloth_red' : 'cloth_teal', .22, .14, .01, -.04, kh + (big ? .7 : .3), -.15);
-  // a great hall inside the court
-  if (big) { box(K, F, 'limestone', .9, .45, .45, .3, 0, .35); gable(K, F, ROOFW(winter, 'roof_slate'), .9, .45, .43, 1, .04, 'limestone'); windows(K, F, .9, .0, 1, .4, .35 + .23, 4, 1); }
-}
-function merlons(K, F, w, d, x, y, z) {
-  const along = w > d, L = along ? w : d, n = Math.floor(L / .14);
-  for (let i = 0; i < n; i += 2) { const t = -L / 2 + (i + .5) * L / n; box(K, F, 'wallstone', along ? .07 : w + .01, .07, along ? d + .01 : .07, along ? x + t : x, y, along ? z : z + t); }
-}
 
 // ---- walls round a town: the footprint's outline, smoothed and set in, towers along it, gates where streets cross
 function outline(W, s, inset, square = false) {
@@ -328,12 +292,6 @@ export function outside(W, s, K, o) {
   if (tags.has('crossroads')) near((x, y, z) => { const f = new Frame(x, y - .03, z, 0); box(K, f, 'wallstone', .12, .05, .12, 0, 0, 0); box(K, f, 'wood', .035, .32, .035, 0, .05, 0); box(K, f, 'wood', .16, .03, .03, 0, .28, 0); }, 1.2, 2.5);
   if (tags.has('forest_edge')) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 3); for (let i = 0; i < 5; i++) { const g = new THREE.CylinderGeometry(.04, .04, .5, 6); g.rotateZ(Math.PI / 2); g.translate(0, .04 + (i > 2 ? .07 : 0), (i % 3 - 1) * .08); K.push('bark', f.apply(g)); } box(K, f, 'wood', .5, .2, .35, .7, 0, 0); gable(K, f, ROOFW(o.winter, 'roof_brown'), .5, .35, .2, .9, .05, 'wood'); }, 1.5, 3.5);
   tagMarks(K, W, o, tags, R, near);
-}
-export function windmill(K, x, y, z, ang, winter) {
-  const f = new Frame(x, y - .05, z, ang);
-  cyl(K, f, 'plaster_white', .22, .16, .8, 0, 0, 0, 8); spire(K, f, winter ? 'roof_snow' : 'roof_thatch', .22, .28, 0, .8, 0, 8);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4, g = new THREE.BoxGeometry(.06, .55, .01); g.translate(0, .3, 0); g.rotateZ(a); g.translate(0, .72, .2); K.push('cloth_linen', f.apply(g));
-    const sp = new THREE.BoxGeometry(.015, .6, .015); sp.translate(0, .3, 0); sp.rotateZ(a); sp.translate(0, .72, .21); K.push('wood', f.apply(sp)); }
 }
 export function ruinTower(K, f, R) {
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, h = .2 + R() * .7; if (R() < .2) continue; box(K, f, 'rubble', .2, h, .1, Math.cos(a) * .3, 0, Math.sin(a) * .3, -a + Math.PI / 2); }

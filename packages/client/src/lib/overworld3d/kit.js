@@ -8,13 +8,29 @@ export const TD = 24; // texels per world unit on buildings
 const TSIZE = { modern_facade_brick: [24.96, 12.48], modern_facade_office: [49.92, 24.96], modern_facade_concrete: [49.92, 24.96], modern_roof_flat: [64, 64], modern_lawn: [64, 64], modern_asphalt: [64, 64], modern_parking: [64, 64], modern_car_paint: [16, 16], modern_shopfront: [64, 16], cyber_facade_mega: [64, 64], cyber_facade_stack: [64, 32], cyber_roof_tech: [64, 64], cyber_asphalt_wet: [64, 64], roof_terra: [48, 40], roof_brown: [48, 40], roof_slate: [64, 64], roof_thatch: [64, 64], roof_snow: [48, 40], roof_etile: [32, 32], roof_etile_green: [32, 32], roof_etile_dark: [32, 32], greybrick: [32, 32], corr_rust: [32, 32], corr_grey: [32, 32], corr_blue: [32, 32], concrete: [64, 64], concrete_dark: [64, 64], plaster_cream: [128, 128], plaster_ochre: [128, 128],
   plaster_rose: [128, 128], plaster_white: [128, 128], beam: [32, 32], wood: [32, 32], wood_v: [32, 32], board: [32, 32], stone_block: [32, 32], stone_big: [32, 32], ashlar: [64, 64],
   cobble: [128, 128], brick_a: [32, 32], setts: [128, 128], pave: [128, 128], clay: [16, 16], iron: [16, 16], cloth_red: [32, 32], cloth_teal: [32, 32], cloth_linen: [32, 32], bark: [32, 64], wallstone: [32, 32], towerstone: [32, 32], rubble: [32, 32], limestone: [32, 32] };
+// plain colours ('#hex') and tints ('tex#hex') without a glow share one mesh per texture, the colour kept on the
+// vertices: a settlement is then one draw per texture, not one per shade. Roofs stay apart (settlements.js lifts them).
+const sharedBase = (key) => { const [name, hex] = key.split('#'); return hex && !key.includes('!') && !name.startsWith('roof_') ? name || '#ffffff' : null; };
+const tinted = new WeakMap();
+const vertexTinted = (m) => { let c = tinted.get(m); if (!c) { c = m.clone(); c.vertexColors = true; tinted.set(m, c); } return c; };
+function tint(g, hex) {   // linear colour in 16 bits, so near-black shades keep their hue
+  const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Uint16Array(n * 3), v = [c.r, c.g, c.b].map((x) => Math.round(x * 65535));
+  for (let i = 0; i < a.length; i++) a[i] = v[i % 3];
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3, true)); return g;
+}
 export class Kit {
-  constructor() { this.b = new Map(); }
+  /** low: the low detail tier (pieces.js leaves fine ornament out). */
+  constructor({ low = false } = {}) { this.b = new Map(); this.low = low; }
   push(key, g) { let a = this.b.get(key); if (!a) this.b.set(key, (a = [])); const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); if (!n.attributes.uv) n.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2)); a.push(n); }
   // material keys: 'tex' or 'tex#hex' (tinted) or '#hex' (plain colour) or with '!e' for emissive glow
   mesh(matFor) {
     const g = new THREE.Group();
-    for (const [key, list] of this.b) { if (!list.length) continue; const m = new THREE.Mesh(mergeGeometries(list), matFor(key)); m.castShadow = m.receiveShadow = true; g.add(m); }
+    const groups = new Map();
+    for (const [key, list] of this.b) { if (!list.length) continue; const base = sharedBase(key); const k = base ?? key; let e = groups.get(k); if (!e) groups.set(k, (e = [])); e.push([base ? parseInt(key.split('#')[1], 16) : 0xffffff, list]); }
+    for (const [key, parts] of groups) {
+      const shades = parts.some(([hex]) => hex !== 0xffffff), list = parts.flatMap(([hex, gs]) => (shades ? gs.map((x) => tint(x, hex)) : gs)), base = matFor(key);
+      const m = new THREE.Mesh(mergeGeometries(list), shades ? vertexTinted(base) : base); m.castShadow = m.receiveShadow = true; g.add(m);
+    }
     return g;
   }
 }
