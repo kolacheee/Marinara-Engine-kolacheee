@@ -768,7 +768,7 @@ function companyPlaceContext(
     .map((r) => {
       const member = company.members[r.id];
       const job = member?.job?.kind ?? "rest";
-      return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""})`;
+      return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""}${member?.joinsFights && r.card ? ", joins a fight here" : ""})`;
     });
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
