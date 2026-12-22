@@ -1,0 +1,66 @@
+// Life skills (hookup plan, phase 9): who does the work, what they learn, and where easy work stops teaching.
+import assert from "node:assert/strict";
+import {
+  gameLifeSkillBest,
+  gameLifeSkillBook,
+  gameLifeSkillLevel,
+  gameLifeSkillPerks,
+  gameLifeSkillPointsAt,
+  gameLifeSkillPractise,
+  gameLifeSkillsOf,
+  gameRecipeSkill,
+  worldGatherRoll,
+  type GameLifeSkillBook,
+  type GameWorld,
+  type WorldGatherNode,
+} from "../../../packages/shared/src/index.js";
+
+assert.deepEqual(
+  [0, 19.9, 20, 59, 60, 900, 5000].map((points) => gameLifeSkillLevel(points)),
+  [1, 1, 2, 2, 3, 10, 10],
+);
+
+// Four hours of mining reach the second level; a reserve needs twice that. The name's spelling doesn't matter.
+const mine = { skill: "mining" as const, minutes: 60, difficulty: 1 };
+const work = (hours: number, reserve = false) => {
+  let book: GameLifeSkillBook = {};
+  for (let i = 0; i < hours; i++) book = gameLifeSkillPractise(book, i % 2 ? "ANA" : " Ana", { ...mine, reserve }).book;
+  return gameLifeSkillLevel(gameLifeSkillsOf(book, "Ana").mining);
+};
+assert.deepEqual([work(3), work(4), work(4, true), work(8, true)], [1, 2, 1, 2]);
+
+// The simplest work never makes a master; harder work goes on teaching.
+const long = (difficulty: number) => {
+  let book: GameLifeSkillBook = {};
+  for (let i = 0; i < 1000; i++) book = gameLifeSkillPractise(book, "Ana", { ...mine, difficulty }).book;
+  return gameLifeSkillLevel(gameLifeSkillsOf(book, "Ana").mining);
+};
+assert.deepEqual([long(1), long(5), long(8)], [4, 8, 10]);
+
+const book = { bo: { mining: gameLifeSkillPointsAt(3) }, cy: { mining: gameLifeSkillPointsAt(5) } };
+assert.equal(gameLifeSkillBest(book, ["Hero", "Bo", "Cy"], "mining"), "Cy");
+assert.equal(gameLifeSkillBest(book, ["Hero", "Bo", "Cy"], "fishing"), "Hero", "nobody is better: the player");
+
+assert.deepEqual(gameLifeSkillPerks(1), { time: 1, rare: 0, extra: 0 });
+assert.ok(Math.abs(gameLifeSkillPerks(10).time - 2 / 3) < 1e-9);
+assert.equal(gameRecipeSkill("ingot"), "smithing");
+assert.equal(gameRecipeSkill("toString"), "tinkering");
+assert.deepEqual(
+  gameLifeSkillBook({ gameLifeSkills: { ana: { mining: 5, flying: 9, cooking: "x" }, bo: 3, cy: {} } }),
+  { ana: { mining: 5 } },
+);
+assert.deepEqual(gameLifeSkillBook({}), {});
+// A master's takes: quicker, more in all, more rare finds; nobody's level changes what an unskilled take gives.
+const land = { seed: 21 } as GameWorld;
+const node: WorldGatherNode = { id: "g7", kind: "ore", at: { x: 1, y: 1 }, item: "Ore", rare: "Gem" };
+const takes = (level: number) =>
+  Array.from({ length: 400 }, (_, i) => worldGatherRoll(land, node, i, gameLifeSkillPerks(level)));
+const sum = (level: number) => takes(level).reduce((all, take) => all + take.count, 0);
+const rares = (level: number) => takes(level).filter((take) => take.rare).length;
+assert.deepEqual(
+  takes(1),
+  Array.from({ length: 400 }, (_, i) => worldGatherRoll(land, node, i)),
+);
+assert.ok(sum(10) > sum(1) && rares(10) > rares(1));
+assert.deepEqual([takes(1)[0]!.minutes, takes(10)[0]!.minutes], [45, 30]);
+console.log("life skills ok");

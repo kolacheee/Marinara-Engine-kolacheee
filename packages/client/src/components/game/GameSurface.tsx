@@ -52,6 +52,12 @@ import {
   marinaraGameWorldKit,
   omitCharacterTrackerFields,
   escapeRegExp,
+  GAME_COMPANY_MAX,
+  GAME_PARTY_SIZE,
+  gameCampRoom,
+  gameReservesFromMetadata,
+  gameLifeSkillBook,
+  gameLifeSkillsOf,
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
@@ -142,6 +148,7 @@ import {
   useTransitionGameState,
   useRecruitPartyMember,
   useRegenerateCharacterSheet,
+  useMoveGameRoster,
   useRemovePartyMember,
   gameKeys,
   isRequestCancelled,
@@ -3468,6 +3475,7 @@ function GameSurfaceComponent({
   const recruitPartyMember = useRecruitPartyMember();
   const regenerateCharacterSheet = useRegenerateCharacterSheet();
   const removePartyMember = useRemovePartyMember();
+  const moveGameRoster = useMoveGameRoster();
   const availableMaps = useMemo(() => (maps.length > 0 ? maps : currentMap ? [currentMap] : []), [currentMap, maps]);
   const viewedMap = useMemo(() => {
     const findById = (mapId: string | null | undefined) =>
@@ -14671,6 +14679,34 @@ function GameSurfaceComponent({
     return next;
   })();
 
+  /** The company beside the active party (hookup plan, phase 9). */
+  const paneRoster = (() => {
+    if (!activeChatId || !sessionInteractive) return undefined;
+    const people = buildPartyNpcLookup(npcs, chatMeta.gameNpcs);
+    const reserves = gameReservesFromMetadata(chatMeta).map((reserve) => {
+      const character = characters.find((each) => each.id === reserve.id);
+      const level = (reserve.card?.marinara as { level?: unknown } | undefined)?.level ?? reserve.card?.level;
+      return {
+        id: reserve.id,
+        name: character?.name ?? reserve.name,
+        avatarUrl: character?.avatarUrl ?? people.get(reserve.id)?.avatarUrl ?? null,
+        avatarCrop: character?.avatarCrop ?? null,
+        ...(typeof level === "number" ? { level } : {}),
+      };
+    });
+    return {
+      active: partyMembers.length,
+      size: GAME_PARTY_SIZE,
+      company: partyMembers.length + reserves.length,
+      companyMax: GAME_COMPANY_MAX,
+      reserves,
+      movable: new Set(partyMembers.filter((member) => member.canRemove).map((member) => member.id)),
+      campFull: !gameCampRoom(gameReservesFromMetadata(chatMeta)),
+      locked: moveGameRoster.isPending || isStreaming || combatUiActive || combatGenerationPending,
+      onMove: (move: { rest?: string; call?: string }) => moveGameRoster.mutate({ chatId: activeChatId, ...move }),
+    };
+  })();
+
   const ovHeading = (
     <>
       <span>
@@ -14702,6 +14738,7 @@ function GameSurfaceComponent({
             ? () => useUIStore.getState().openCharacterDetail(memberId, { initialTab: "stats" })
             : undefined
         }
+        roster={paneRoster}
         heading={ovHeading}
         journal={
           <Suspense fallback={null}>
@@ -14951,7 +14988,8 @@ function GameSurfaceComponent({
                             }
                           : null,
                         clockRunning: !isStreaming && narrationDone && sessionInteractive,
-                        canWalk: !isStreaming && narrationDone && sessionInteractive,
+                        // not while a fight is being prepared: the party stands where it was met
+                        canWalk: !isStreaming && narrationDone && sessionInteractive && !combatGenerationPending,
                         handleRef: overworldClockRef,
                         partyWeather:
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
@@ -15987,6 +16025,7 @@ function GameSurfaceComponent({
                   (owner) => owner.toLowerCase() === partyCards[characterSheetCharId]!.title.trim().toLowerCase(),
                 ),
               )}
+              lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)}
               onClose={closeCharacterSheet}
               onRegenerate={async () => {
                 const result = await regenerateCharacterSheet.mutateAsync({

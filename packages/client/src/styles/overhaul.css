@@ -6985,6 +6985,18 @@ input.ov-edhead__title:focus {
   font-size: 0.6875rem;
   font-style: normal;
 }
+.ov-gpane__reserve {
+  margin-top: 1rem;
+}
+.ov-gpane__reserve li {
+  align-items: center;
+}
+.ov-gpane__reserve li > button {
+  margin-left: auto;
+}
+.ov-gpane__link:disabled {
+  opacity: 0.5;
+}
 .ov-gpane__bar {
   display: flex;
   align-items: center;

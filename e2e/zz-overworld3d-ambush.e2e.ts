@@ -15,7 +15,11 @@ const NAMES = ["Ashby", "Wending", "Calder", "Ravel", "Brennock", "Sallow", "Mer
  * fight's setup (not streamed) answers with a blueprint whose enemies the Engine must replace with the ones
  * the land rolled. Every Game Master prompt is kept, to check the meeting was told.
  */
-async function localModel(): Promise<{ server: Server; baseUrl: string; told: string[] }> {
+async function localModel(): Promise<{
+  server: Server;
+  baseUrl: string;
+  told: string[];
+}> {
   const told: string[] = [];
   const server = createServer(async (incoming, response) => {
     let body = "";
@@ -27,10 +31,15 @@ async function localModel(): Promise<{ server: Server; baseUrl: string; told: st
     const json = JSON.parse(body || "{}") as { stream?: boolean };
     if (json.stream) {
       told.push(body);
-      response.writeHead(200, { "content-type": "text/event-stream", connection: "close" });
+      response.writeHead(200, {
+        "content-type": "text/event-stream",
+        connection: "close",
+      });
       const write = (delta: unknown, finishReason: string | null = null) =>
         response.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: finishReason }] })}\n\n`);
-      write({ content: "Shapes break from the grass and circle the party. [state: combat]" });
+      write({
+        content: "Shapes break from the grass and circle the party. [state: combat]",
+      });
       write({}, "stop");
       response.end("data: [DONE]\n\n");
       return;
@@ -47,7 +56,11 @@ async function localModel(): Promise<{ server: Server; baseUrl: string; told: st
         id: "local-proof",
         object: "chat.completion",
         choices: [
-          { index: 0, message: { role: "assistant", content: JSON.stringify(blueprint) }, finish_reason: "stop" },
+          {
+            index: 0,
+            message: { role: "assistant", content: JSON.stringify(blueprint) },
+            finish_reason: "stop",
+          },
         ],
         usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
       }),
@@ -122,7 +135,10 @@ function worldMeta() {
   const brief = {
     briefVersion: 1 as const,
     premise: "A quiet season before trouble.",
-    placeNames: kit.cultures.map((culture) => ({ culture: culture.id, names: NAMES })),
+    placeNames: kit.cultures.map((culture) => ({
+      culture: culture.id,
+      names: NAMES,
+    })),
     peopleNames: [],
     groups: [],
     events: [],
@@ -134,7 +150,12 @@ function worldMeta() {
     enableAgents: false,
     enableTools: false,
     gameWorldKit: kit,
-    gameWorld: { seed: 21, generatorVersion: WORLD_GENERATOR_VERSION, grounding: "expand", brief },
+    gameWorld: {
+      seed: 21,
+      generatorVersion: WORLD_GENERATOR_VERSION,
+      grounding: "expand",
+      brief,
+    },
     gameTime: { day: 100, hour: 11, minute: 0 },
   };
 }
@@ -180,12 +201,19 @@ async function roamUntilAmbushed(page: Page, request: APIRequestContext, chatId:
   };
   expect(ow.overworld.at).toEqual(hit.at);
   // the map's banner, unless the fight already took the screen (a Classic battle starts within a second or two)
-  await expect(page.getByText(/Something stirs in the wild!|Battle starts\./u).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Something stirs in the wild!|Battle starts\./u).first()).toBeVisible({
+    timeout: 20_000,
+  });
   // No more walking until the meeting is told.
   const before = JSON.stringify(ow.overworld.at);
   const map = page.locator("[data-overworld3d] canvas").last();
-  if (await map.isVisible()) {
-    await map.focus();
+  // (the battle may take the screen between the look and the focus; then there is no map left to walk on)
+  if (
+    await map.focus({ timeout: 5_000 }).then(
+      () => true,
+      () => false,
+    )
+  ) {
     await page.keyboard.down("d");
     await page.waitForTimeout(2000);
     await page.keyboard.up("d");
@@ -216,10 +244,16 @@ test("3D Overworld: roaming a Classic game's wild meets the land's foes", async 
       data: {
         ...worldMeta(),
         gameId: `ow3d-ambush-${chatId}`,
-        gameSetupConfig: { marinaraClasses: true, genre: "fantasy", difficulty: "brutal" },
+        gameSetupConfig: {
+          marinaraClasses: true,
+          genre: "fantasy",
+          difficulty: "brutal",
+        },
       },
     });
-    await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The road waits." } });
+    await request.post(`/api/chats/${chatId}/messages`, {
+      data: { role: "assistant", content: "The road waits." },
+    });
     await page.addInitScript(() => localStorage.setItem("marinara.overworld3d", "1"));
     await openGame(page, chatId);
     await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
@@ -255,7 +289,9 @@ test("3D Overworld: roaming a ruleset game's wild meets its bestiary's creatures
   const creatures = doc.catalogs.find((one: { holds?: string }) => one.holds === "creatures");
   for (const entry of creatures.entries)
     if (entry.id === "rust-jackal") entry.creature.habitats = ["grassland", "forest"];
-  const imported = await request.post("/api/game-rulesets/import", { data: { definition: JSON.stringify(doc) } });
+  const imported = await request.post("/api/game-rulesets/import", {
+    data: { definition: JSON.stringify(doc) },
+  });
   expect(imported.ok(), await imported.text()).toBeTruthy();
   const rulesetId = (await imported.json()).rulesetId as string;
   const made = await request.post("/api/game/create", {
@@ -273,14 +309,21 @@ test("3D Overworld: roaming a ruleset game's wild meets its bestiary's creatures
         combatStyle: "classic",
         combatDirector: true,
         gmBossControl: false,
-        ruleset: { id: rulesetId, version: doc.version ?? 1, packageId: null, options: {} },
+        ruleset: {
+          id: rulesetId,
+          version: doc.version ?? 1,
+          packageId: null,
+          options: {},
+        },
       },
     },
   });
   expect(made.ok(), await made.text()).toBeTruthy();
   const chatId = (await made.json()).sessionChat.id as string;
   try {
-    const attached = await request.patch(`/api/chats/${chatId}`, { data: { connectionId } });
+    const attached = await request.patch(`/api/chats/${chatId}`, {
+      data: { connectionId },
+    });
     expect(attached.ok(), await attached.text()).toBeTruthy();
     // The player's Ember Roads sheet, so the ruleset's fight can read their numbers.
     const patched = await request.patch(`/api/chats/${chatId}/metadata`, {
@@ -291,14 +334,20 @@ test("3D Overworld: roaming a ruleset game's wild meets its bestiary's creatures
             name: "Player",
             rulesetSheet: {
               v: 1,
-              build: { abilities: { brawn: 2, wits: 2, heart: 1 }, fields: { toughness: 6 }, lists: {} },
+              build: {
+                abilities: { brawn: 2, wits: 2, heart: 1 },
+                fields: { toughness: 6 },
+                lists: {},
+              },
             },
           },
         ],
       },
     });
     expect(patched.ok(), await patched.text()).toBeTruthy();
-    await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The road waits." } });
+    await request.post(`/api/chats/${chatId}/messages`, {
+      data: { role: "assistant", content: "The road waits." },
+    });
     await page.addInitScript(() => localStorage.setItem("marinara.overworld3d", "1"));
     await openGame(page, chatId);
     await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
