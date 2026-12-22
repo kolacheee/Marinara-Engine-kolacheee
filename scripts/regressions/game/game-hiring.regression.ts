@@ -164,6 +164,31 @@ try {
   assert.deepEqual(await meta(), beforeFull, "company-full refusal happens before any model call or write");
   await chats.patchMetadata(chat.id, { gameActiveState: "combat" });
   assert.equal((await board()).reason, "combat");
+  // Play22 F05: the story's encounter flag stays up after a director fight is won; the won fight decides.
+  const { createGameEngineStateStorage } =
+    await import("../../../packages/server/src/services/storage/game-engine-state.storage.js");
+  const { COMBAT_DIRECTOR_NAMESPACE } =
+    await import("../../../packages/server/src/services/game/combat-director-session.js");
+  const fightRowId = await createGameEngineStateStorage(db).create({
+    chatId: chat.id,
+    messageId: "won-fight",
+    swipeIndex: 0,
+    gameType: COMBAT_DIRECTOR_NAMESPACE,
+    schemaVersion: 1,
+    state: JSON.stringify({ outcome: "victory" }),
+    committed: true,
+  });
+  await chats.patchMetadata(chat.id, { gameActiveState: "exploration", encounterActive: true });
+  assert.equal((await board()).reason, undefined, "a won fight does not keep the board locked");
+  await createGameEngineStateStorage(db).updateStateById(fightRowId, JSON.stringify({}), true, chat.id);
+  assert.equal((await board()).reason, "combat", "a fight with no outcome yet still locks it");
+  await createGameEngineStateStorage(db).updateStateById(
+    fightRowId,
+    JSON.stringify({ outcome: "victory" }),
+    true,
+    chat.id,
+  );
+  await chats.patchMetadata(chat.id, { encounterActive: false });
   await chats.patchMetadata(chat.id, { gameActiveState: "exploration", gameDungeonMap: { id: "dungeon" } });
   assert.equal((await board()).reason, "dungeon");
   console.log("hiring: real recruitment, fight exclusion, fees, refresh, concurrent hire and refusals passed");

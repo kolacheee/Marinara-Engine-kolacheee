@@ -255,6 +255,17 @@ export function worldTravelMeans(
   return { ways, kit: kit.travel };
 }
 
+/** The held thing that opens a way that needs one (play22 F14: "Go by Sailing boat", not "by sea lane"), if any. */
+export function worldWayVehicle(
+  kit: { travel: ReadonlyArray<{ id: string; needs?: readonly string[] }> },
+  wayId: string,
+  items: ReadonlyArray<string>,
+): string | undefined {
+  const needs = kit.travel.find((way) => way.id === wayId)?.needs;
+  if (!needs?.length) return undefined;
+  return items.find((item) => needs.some((need) => wordsIn(item).includes(wordsIn(need))));
+}
+
 /** What a closed way needs, said for the player: its first word with its article ("a ship"). */
 export function worldWayNeeds(
   kit: { travel: ReadonlyArray<{ id: string; needs?: string[] }> },

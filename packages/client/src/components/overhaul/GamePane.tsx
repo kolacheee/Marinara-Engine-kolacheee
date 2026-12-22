@@ -52,6 +52,8 @@ export interface OvGamePaneRoster {
   campFull: boolean;
   /** A fight is on, or a move is on its way. */
   locked: boolean;
+  /** Why nobody may join or leave now, when it is more than a move on its way. */
+  lockedWhy?: "fighting" | "dungeon";
   onMove: (move: { rest?: string; call?: string }) => void;
 }
 
@@ -111,10 +113,27 @@ function Avatar({ member }: { member: OvGamePaneMember }) {
   );
 }
 
+/** Why the party can't change now: the pane's own word, else a fight or a dungeon the game's state shows. */
+function rosterLockWhy(roster: OvGamePaneRoster, metadata: unknown): "fighting" | "dungeon" | undefined {
+  if (roster.lockedWhy) return roster.lockedWhy;
+  const meta = (typeof metadata === "string" ? safeJson(metadata) : metadata) as Record<string, unknown> | undefined;
+  if (meta?.gameActiveState === "combat") return "fighting";
+  if (meta?.gameDungeonMap) return "dungeon";
+  return undefined;
+}
+function safeJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
 function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?: OvGamePaneMember }) {
   const { t } = useUiTranslation();
   const chatId = useGameModeStore((state) => state.activeSessionChatId);
   const { data: chat } = useChat(chatId);
+  const why = rosterLockWhy(roster, chat?.metadata);
   const { data: hiring } = useGameHiring(chatId);
   const posts = new Map(
     gameReservesFromMetadata(chat?.metadata).map(({ id, post }) => [
@@ -130,7 +149,13 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
   return (
     <section className="ov-gpane__reserve" aria-label={t("game.roster.reserve")}>
       <p className="ov-gpane__label">{t("game.roster.reserve")}</p>
-      {full && !swapOut ? <p className="ov-gpane__none">{t("game.roster.pickToSwap")}</p> : null}
+      {why ? (
+        <p className="ov-gpane__none" role="status">
+          {t(`game.roster.why.${why}`)}
+        </p>
+      ) : full && !swapOut ? (
+        <p className="ov-gpane__none">{t("game.roster.pickToSwap")}</p>
+      ) : null}
       <ul className="ov-gpane__list">
         {roster.reserves.map((reserve) => (
           <li key={reserve.id}>
@@ -153,7 +178,8 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
               <button
                 type="button"
                 className="ov-gpane__link"
-                disabled={roster.locked}
+                disabled={roster.locked || !!why}
+                title={why ? t(`game.roster.why.${why}`) : undefined}
                 aria-label={
                   swapOut
                     ? t("game.roster.swapNamed", { out: swapOut.name, in: reserve.name })
@@ -187,7 +213,10 @@ function PartyTab({
   const { t: localizeUi } = useUiTranslation();
   const localize = useLocalizedUiText();
   const [picked, setPicked] = useState<string | null>(null);
+  const chatId = useGameModeStore((state) => state.activeSessionChatId);
+  const { data: chat } = useChat(chatId);
   const selected = members.find((member) => member.id === picked) ?? members[0];
+  const lockWhy = roster ? rosterLockWhy(roster, chat?.metadata) : undefined;
   if (!members.length) return <p className="ov-gpane__empty">{localizeUi("ui.overhaul.partytab.noPartyMembersYet")}</p>;
   const card = selected ? cards[selected.id] : undefined;
   const carried = selected
@@ -269,8 +298,14 @@ function PartyTab({
               <button
                 type="button"
                 className="ov-gpane__link"
-                disabled={roster.locked || roster.campFull}
-                title={roster.campFull ? localizeUi("game.roster.why.crowded") : undefined}
+                disabled={roster.locked || roster.campFull || !!lockWhy}
+                title={
+                  lockWhy
+                    ? localizeUi(`game.roster.why.${lockWhy}`)
+                    : roster.campFull
+                      ? localizeUi("game.roster.why.crowded")
+                      : undefined
+                }
                 onClick={() => roster.onMove({ rest: selected.id })}
               >
                 {localizeUi("game.roster.rest")}

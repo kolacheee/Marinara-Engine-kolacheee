@@ -36,7 +36,7 @@ export const gameRosterMoveSchema = z
   })
   .refine((move) => move.rest || move.call, "Say who rests or who joins");
 
-export type GameRosterMoveRefusal = GameRosterRefusal | "fighting";
+export type GameRosterMoveRefusal = GameRosterRefusal | "fighting" | "dungeon";
 
 export interface GameRosterMoveInput {
   /** Fresh metadata read inside the patchMetadata queue. */
@@ -63,6 +63,8 @@ export function moveInGameMetadata(input: GameRosterMoveInput):
   const { current, rest, call } = input;
   // who fights is settled when a fight starts; nobody walks in or out of one
   if (current.gameActiveState === "combat") return { ok: false, why: "fighting" };
+  // the camp and the towns are outside: nobody reaches the party, or is sent back, until it leaves the dungeon
+  if (current.gameDungeonMap) return { ok: false, why: "dungeon" };
   const setup = (current.gameSetupConfig ?? {}) as GameSetupConfig;
   const cards = Array.isArray(current.gameCharacterCards)
     ? (current.gameCharacterCards as Array<Record<string, unknown>>)

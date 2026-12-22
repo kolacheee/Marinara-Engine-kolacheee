@@ -157,6 +157,12 @@ const BUILT_IN_SHAPES: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:beetles?|roach(?:es)?)$/, "giant-fire-beetle"],
   [/\b(?:vipers?|pythons?|adders?)$/, "giant-poisonous-snake"],
   [/\blizards?$/, "giant-lizard"],
+  // play22: "Young Culvert Drake", "Humming Antler-Beast"
+  [/\b(?:young|hatchling|whelp|baby)\b.*\bdrakes?$/, "hatchling-drake"],
+  [/\b(?:drakes?|wyrms?)$/, "crag-drake"],
+  [/\bwyverns?$/, "wyvern"],
+  [/\b(?:deer|hinds?|antlered|antler beasts?)$/, "deer"],
+  [/\b(?:elks?|moose)$/, "elk"],
   [/\btoads?$/, "giant-toad"],
   [/\b(?:contract|summoned|ritual) imps?$/, "imp"],
   [/\b(?:slicks?|oozes?|slimes?|gels?|sludge)$/, "mire-gel"],

@@ -145,6 +145,11 @@ assert.deepEqual(
   moveInGameMetadata({ current: { ...meta, gameActiveState: "combat" }, chatCharacterIds: [], call: "x" }),
   { ok: false, why: "fighting" },
 );
+// Play22 F06: a camp reserve can't be swapped in inside a dungeon.
+assert.deepEqual(
+  moveInGameMetadata({ current: { ...meta, gameDungeonMap: { id: "crypt" } }, chatCharacterIds: [], call: "lib-a" }),
+  { ok: false, why: "dungeon" },
+);
 console.log("companion roster ok");
 
 // Every consumer uses the branch's separated cards/ids, even if an old mirror still names a reserve.

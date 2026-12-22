@@ -6497,6 +6497,7 @@
   "game.roster.swap": "Swap with {{name}}",
   "game.roster.swapNamed": "{{out}} goes to the reserve and {{in}} joins the party",
   "game.roster.why.crowded": "The camp already holds four reserves.",
+  "game.roster.why.dungeon": "Nobody can join or leave the party inside a dungeon.",
   "game.roster.why.elsewhere": "They are not here.",
   "game.roster.why.fighting": "Nobody can join or leave during a fight.",
   "game.roster.why.full": "The party is full. Swap someone out instead.",

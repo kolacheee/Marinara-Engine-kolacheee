@@ -11,7 +11,7 @@ import {
 } from "../packages/shared/src/index.js";
 
 test("rent a stall, install a workbench, and use the convoy both ways", async ({ page, request }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(90_000);
   const created = await request.post("/api/chats", {
     data: { name: "Company property", mode: "game", characterIds: [] },
   });

@@ -35,6 +35,7 @@ import {
   worldTripFare,
   worldMeansWithoutFares,
   WORLD_FARE_WAY,
+  worldWayVehicle,
   worldRecipes,
   worldGoodsEffects,
   worldTownJobs,
@@ -1254,7 +1255,14 @@ export function WorldOverworld({
                         route.legs
                           .map((leg) => kit.travel.find((way) => way.id === leg.way))
                           .filter((way) => way && (way.needs?.length || WORLD_FARE_WAY.test(`${way.id} ${way.label}`)))
-                          .map((way) => way!.label),
+                          .map(
+                            (way) =>
+                              worldWayVehicle(
+                                kit,
+                                way!.id,
+                                stacks.map((stack) => stack.name),
+                              ) ?? way!.label,
+                          ),
                       ),
                     ].join(", ");
                     if (tripFare > 0) return t("game.overworld3d.rideThere", { ways: ridden });

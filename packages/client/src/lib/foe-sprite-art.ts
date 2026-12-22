@@ -78,6 +78,9 @@ const EMOJI_CREATURES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^[🐛🐜🪲🦗🐝🦟]/u, "Swarm of Insects"],
   [/^🪳/u, "Glass Roach"],
   [/^🐻/u, "Barrow Bear"],
+  [/^🦌/u, "Deer"],
+  [/^[🐉🐲]/u, "Wyvern"],
+  [/^🦎/u, "Giant Lizard"],
   [/^[🤖🧹🦾🛸]/u, "Security Robot"],
 ];
 

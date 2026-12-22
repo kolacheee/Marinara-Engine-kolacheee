@@ -53,7 +53,9 @@ export function createGameHiring(db: DB) {
     const place = await gameRosterPlace(db, chatId, meta);
     const fight = await createGameEngineStateStorage(db).getLatest(chatId, COMBAT_DIRECTOR_NAMESPACE);
     const reason: GameHiringReason | undefined =
-      meta.encounterActive === true || meta.gameActiveState === "combat" || (fight && !parseMeta(fight.state).outcome)
+      // The last director fight says whether one is on; the story's encounter flag (set by the combat agent and
+      // never cleared by a director fight) counts only in a game that has had none.
+      meta.gameActiveState === "combat" || (fight ? !parseMeta(fight.state).outcome : meta.encounterActive === true)
         ? "combat"
         : meta.gameDungeonMap
           ? "dungeon"

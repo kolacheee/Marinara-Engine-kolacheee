@@ -252,9 +252,17 @@ assert.equal(creatureNameForEmoji(""), null);
     "🪳",
     "🐻",
     "🤖",
+    "🦌",
+    "🐉",
+    "🦎",
   ]) {
     assert.ok(findCreatureArt(pack, { name: creatureNameForEmoji(emoji)! }), `the pack draws ${emoji}`);
   }
+  // play22 F04/F10: named foes with no emoji the pack knows
+  const id = (name: string) => findCreatureArt(pack, { name })?.id ?? null;
+  assert.equal(id("Culvert Drake"), "crag-drake");
+  assert.equal(id("Young Culvert Drake"), "hatchling-drake");
+  assert.equal(id("Humming Antler-Beast"), "deer");
 }
 for (const name of ["Benny", "Calloway Lookout", "Calloway Smuggler", "Frankie", "Mick", "Mountain Bandit"]) {
   const result = foeSpriteArt("the_1920s", { name }, "939491058", name);
