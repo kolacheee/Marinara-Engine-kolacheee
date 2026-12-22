@@ -112,6 +112,22 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                     {t(`game.company.permit.${p.length}`, { price: worldHomeSaid(p.price, data.company.currency) })}
                   </button>
                 ))}
+                {companyCartsHere(data.company, data.placeId)
+                  .filter((c) => !c.trip)
+                  .map((c) => (
+                    <SendCart key={c.id} cart={c} view={data} send={send} />
+                  ))}
+                {(data.company.carts ?? [])
+                  .filter((c) => c.trip)
+                  .map((c) => (
+                    <p key={c.id}>
+                      {t("game.company.cartOnRoad", {
+                        cart: c.words,
+                        to: c.trip!.toName,
+                        day: Math.floor(c.trip!.arrive / 1440),
+                      })}
+                    </p>
+                  ))}
               </div>
               {companyBuildingsHere(data.company, data.placeId).map((b) => (
                 <div key={companyBuildingId(b)} className="ov-gpane__detail break-words">
@@ -299,6 +315,80 @@ function Reserve({
     </div>
   );
 }
+function SendCart({
+  cart,
+  view,
+  send,
+}: {
+  cart: { id: string; words: string };
+  view: CompanyView;
+  send: (action: Record<string, unknown>) => void;
+}) {
+  const { t } = useTranslation();
+  const [to, setTo] = useState(view.destinations?.[0]?.id ?? "");
+  const [members, setMembers] = useState<string[]>([]);
+  const [hired, setHired] = useState(0);
+  const here = view.reserves.filter((r) => r.post.kind === "place" && r.post.placeId === view.placeId);
+  const days = view.destinations?.find((d) => d.id === to)?.days ?? 1;
+  if (!view.destinations?.length) return null;
+  return (
+    <div className="space-y-1">
+      <label className="block">
+        {t("game.company.sendCart", { cart: cart.words })}{" "}
+        <select
+          className={control}
+          aria-label={t("game.company.sendCart", { cart: cart.words })}
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+        >
+          {view.destinations.map((d) => (
+            <option key={d.id} value={d.id}>
+              {t("game.company.destinationDays", { name: d.name, days: d.days })}
+            </option>
+          ))}
+        </select>
+      </label>
+      {here.map((r) => (
+        <label key={r.id} className="mr-3 inline-flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={members.includes(r.id)}
+            disabled={!members.includes(r.id) && members.length >= 3}
+            onChange={(e) => setMembers(e.target.checked ? [...members, r.id] : members.filter((one) => one !== r.id))}
+          />
+          {r.name}
+          {members.includes(r.id)
+            ? t("game.company.role", {
+                role: t(members.indexOf(r.id) === 0 ? "game.company.seller" : "game.company.guard"),
+              })
+            : null}
+        </label>
+      ))}
+      <label className="block">
+        {t("game.company.hiredGuards", {
+          price: view.guard ? worldHomeSaid(view.guard * days, view.company.currency) : "",
+        })}{" "}
+        <input
+          className={control}
+          type="number"
+          min={0}
+          max={3}
+          value={hired}
+          aria-label={t("game.company.hiredGuardsCount")}
+          onChange={(e) => setHired(Math.max(0, Math.min(3, Number(e.target.value) || 0)))}
+        />
+      </label>
+      <button
+        type="button"
+        className="ov-gpane__link"
+        onClick={() => send({ action: "send-cart", cartId: cart.id, to, members, hired })}
+      >
+        {t("game.company.sendCartGo", { cart: cart.words })}
+      </button>
+    </div>
+  );
+}
+
 function Convoy({ view, send }: { view: CompanyView; send: (action: Record<string, unknown>) => void }) {
   const { t } = useTranslation();
   const [destination, setDestination] = useState("stash");

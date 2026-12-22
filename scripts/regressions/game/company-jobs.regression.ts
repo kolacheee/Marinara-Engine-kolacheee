@@ -6,6 +6,7 @@ import {
   companyCapacity,
   companyJobReason,
   companyPermitAsk,
+  companyCartRisk,
   settleCompany,
   type CompanyBuilding,
   type CompanyJobWorld,
@@ -212,4 +213,60 @@ assert.equal(gone.company.permits?.town, undefined);
 // Permits cost more in a bigger place and less by the day when longer.
 assert.ok(companyPermitAsk(4, 10, "day") > companyPermitAsk(0, 10, "day"));
 assert.ok(companyPermitAsk(2, 10, "season") / 84 < companyPermitAsk(2, 10, "day"));
-console.info("company jobs: gather, craft, sell, work, settle, learning, loyalty, carts and permits");
+// A cart on the road: it arrives when its days are up, unloads into the destination's stash, and its people are
+// posted there. Guards make the road safer.
+assert.ok(companyCartRisk(3, 3).foughtOff > companyCartRisk(3, 1).foughtOff);
+assert.equal(companyCartRisk(3, 0).foughtOff, 0);
+const bo: GameReserve = { id: "npc:bo", name: "Bo", card: null, post: { kind: "place", placeId: "town" } };
+const roadCompany = (cart: string): GameCompany => ({
+  buildings: [],
+  stashes: {},
+  members: {},
+  supplies: [],
+  currency: [],
+  carts: [
+    {
+      id: cart,
+      words: "Cart 1",
+      placeId: "town",
+      trip: {
+        to: "port",
+        toName: "Port",
+        fromName: "Harrow",
+        arrive: 3 * 1440,
+        days: 2,
+        members: ["npc:ada", "npc:bo"],
+        hired: 0,
+        cargo: [
+          { id: "a", name: "Iron knife", quantity: 2 },
+          { id: "b", name: "Iron ingot", quantity: 4 },
+        ],
+      },
+    },
+  ],
+});
+const onRoad = settleCompany({ gameCompany: roadCompany("cart-a"), gameReserves: [ada, bo] }, 2 * 1440);
+assert.ok(onRoad.company.carts![0]!.trip, "still on the road before it arrives");
+assert.equal(onRoad.reserves, undefined);
+const outcomes = new Set<string>();
+for (const id of ["cart-a", "cart-b", "cart-c", "cart-d", "cart-e", "cart-f", "cart-g", "cart-h"]) {
+  const arrived = settleCompany({ gameCompany: roadCompany(id), gameReserves: [ada, bo] }, 3 * 1440 + 10);
+  assert.equal(arrived.company.carts![0]!.placeId, "port");
+  assert.equal(arrived.company.carts![0]!.trip, undefined);
+  assert.deepEqual(
+    arrived.reserves!.map((r) => r.post),
+    [
+      { kind: "place", placeId: "port" },
+      { kind: "place", placeId: "port" },
+    ],
+  );
+  assert.ok(
+    arrived.lines.some((l) => l.startsWith("Cart 1 reached Port from Harrow with Ada, Bo")),
+    arrived.lines.join(" | "),
+  );
+  const loads = arrived.company.stashes.port!.items.length;
+  outcomes.add(loads === 2 ? (arrived.lines.some((l) => l.includes("fought")) ? "fought" : "safe") : "robbed");
+  if (arrived.lines.some((l) => l.includes("fought"))) assert.equal(arrived.company.members["npc:bo"]?.foughtOff, 1);
+}
+assert.ok(outcomes.has("safe"), [...outcomes].join());
+console.info("company jobs: gather, craft, sell, work, settle, learning, loyalty, carts, permits and cart trips");
