@@ -16296,9 +16296,6 @@ function GameSurfaceComponent({
 
         {overhaulActive && ovGameSettingsSlot && createPortal(renderOvGameSettings(), ovGameSettingsSlot)}
 
-        {/* The top controls are windows that minimize to bubbles in a row at the top right (below the tactical
-          combat bar while it shows, as the old buttons moved down). */}
-        {overhaulActive && ovGameSettingsSlot && createPortal(renderOvGameSettings(), ovGameSettingsSlot)}
         {/* The new layout has no game controls window, and switching between the map and the scene is
           something a player does all game long: keep the switch on the surface, not only in Chat settings. */}
         {/* not over a fight's board: it covered the board's "Player Phase" label (board playtest 12-19) */}

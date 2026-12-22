@@ -116,8 +116,6 @@ for (const turnOrder of ["initiative", "side"] as const) {
         data: { role: "assistant", content: "The raider waits at the gate. [state: combat]" },
       });
       expect(message.ok(), await message.text()).toBeTruthy();
-      const savedPoint = { x: page.viewportSize()!.width - 60, y: 64 };
-      const savedVolume = { x: 100, y: 64, width: 280, height: 220, pinned: true, locked: true, minimized: false };
       const patched = await request.patch(`/api/chats/${chatId}/metadata`, {
         data: {
           gameSessionStatus: "active",
@@ -135,12 +133,6 @@ for (const turnOrder of ["initiative", "side"] as const) {
             formation: "line",
           },
           gameTacticalCombatSnapshot: state,
-          windowLayout: {
-            version: 1,
-            windows: { "control:volume": savedVolume },
-            bubbles: { "chat-settings-button": savedPoint },
-            phoneBubbles: { "chat-settings-button": savedPoint },
-          },
         },
       });
       expect(patched.ok(), await patched.text()).toBeTruthy();
@@ -166,28 +158,21 @@ for (const turnOrder of ["initiative", "side"] as const) {
           }),
         )
         .toEqual([]);
-      const settings = page.locator("[data-chat-settings-button]");
+      // The desktop shell keeps Chat settings in its top bar; phones keep the floating button.
+      const settings = page
+        .locator("[data-chat-settings-button]")
+        .or(page.getByRole("button", { name: "Chat settings", exact: true }))
+        .first();
       await settings.click();
-      const settingsWindow = page.locator('.mari-window[data-window="chat-settings"]');
-      await expect(settingsWindow).toBeVisible();
-      await settingsWindow.locator('[data-window-control="close"]').click();
+      // One copy of the game's own settings, then shut them the way they opened.
+      await expect(page.locator(".ov-gset--volume")).toHaveCount(1);
+      await settings.click();
+      await expect(page.locator(".ov-gset--volume")).toHaveCount(0);
       await battle.getByTitle("Toggle enemy threat range", { exact: true }).click({ trial: true });
       await battle.getByTitle("Combat log", { exact: true }).click();
       const log = battle.locator('[data-game-section="tactical-log"]');
       await expect(log).toBeVisible();
       await log.getByRole("button").click();
-      await page.locator('.mari-window-bubble[data-window="control:character-profiles"]').click({ trial: true });
-      if (!testInfo.project.name.includes("desktop")) {
-        await page.locator('.mari-window-bubble[data-window="control:map"]').click({ trial: true });
-      }
-      const volume = page.locator('.mari-window[data-window="control:volume"]');
-      if (testInfo.project.name.includes("desktop")) {
-        await expect(volume).toHaveAttribute("data-pinned", "true");
-        await expect(volume).toHaveAttribute("data-locked", "true");
-        expect((await volume.boundingBox())!.y).toBeGreaterThanOrEqual(
-          (await chrome.boundingBox())!.y + (await chrome.boundingBox())!.height,
-        );
-      }
       await page.screenshot({ path: testInfo.outputPath("tactical-toolbar-clear.png"), animations: "disabled" });
       if (turnOrder === "side") {
         await expect(battle.getByText("Player Phase")).toBeVisible({ timeout: 40_000 });
@@ -209,24 +194,12 @@ for (const turnOrder of ["initiative", "side"] as const) {
           .click();
         await expect(battle.getByRole("button", { name: "Wait", exact: true })).toBeVisible();
       }
-      // A real retreat removes the measured obstacle in place, without resetting the user's layout.
       await battle.getByTitle("Flee the battle", { exact: true }).click();
       await battle
         .locator('[data-game-section="tactical-confirm"]')
         .getByRole("button", { name: "Flee", exact: true })
         .click();
       await expect(battle).toHaveCount(0);
-      await expect.poll(async () => (await settings.boundingBox())?.y).toBe(savedPoint.y);
-      if (testInfo.project.name.includes("desktop")) {
-        await expect(volume).toHaveAttribute("data-pinned", "true");
-        await expect(volume).toHaveAttribute("data-locked", "true");
-        expect((await volume.boundingBox())!.y).toBe(savedVolume.y);
-      }
-      const savedChat = await (await request.get(`/api/chats/${chatId}`)).json();
-      const metadata = typeof savedChat.metadata === "string" ? JSON.parse(savedChat.metadata) : savedChat.metadata;
-      expect(metadata.windowLayout.windows["control:volume"]).toEqual(savedVolume);
-      expect(metadata.windowLayout.bubbles["chat-settings-button"]).toEqual(savedPoint);
-      expect(metadata.windowLayout.phoneBubbles["chat-settings-button"]).toEqual(savedPoint);
     } finally {
       if (chatId) await request.delete(`/api/chats/${chatId}?force=true`).catch(() => undefined);
     }
