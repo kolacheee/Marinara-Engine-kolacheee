@@ -6518,6 +6518,7 @@
   "game.roster.recruitFailed": "Failed to recruit party member.",
   "game.roster.reserve": "In reserve",
   "game.roster.rest": "Send to reserve",
+  "game.roster.sheetNamed": "Open {{name}}'s sheet",
   "game.roster.swap": "Swap with {{name}}",
   "game.roster.swapNamed": "{{out}} goes to the reserve and {{in}} joins the party",
   "game.roster.why.crowded": "The camp already holds four reserves.",

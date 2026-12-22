@@ -133,6 +133,7 @@ function safeJson(raw: string): unknown {
 
 function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?: OvGamePaneMember }) {
   const { t } = useUiTranslation();
+  const localize = useLocalizedUiText();
   const chatId = useGameModeStore((state) => state.activeSessionChatId);
   const { data: chat } = useChat(chatId);
   const why = rosterLockWhy(roster, chat?.metadata);
@@ -176,6 +177,14 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
                     .join(" · ")}
                 </small>
                 <CompanionNotes name={reserve.name} metadata={chat?.metadata} />
+                <button
+                  type="button"
+                  className="ov-gpane__link self-start"
+                  aria-label={t("game.roster.sheetNamed", { name: reserve.name })}
+                  onClick={() => useGameModeStore.getState().openCharacterSheet(reserve.id)}
+                >
+                  {localize("Open sheet")} ›
+                </button>
               </span>
             </span>
             {full && !swapOut ? null : (

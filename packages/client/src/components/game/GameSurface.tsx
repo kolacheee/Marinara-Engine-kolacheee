@@ -2464,6 +2464,25 @@ function rpgSheetStats(
   return stats;
 }
 
+/** A saved game card in the shape the character sheet reads. */
+function sheetGameCard(card: Record<string, unknown>) {
+  return {
+    shortDescription: (card.shortDescription as string) || "",
+    class: (card.class as string) || "",
+    abilities: (card.abilities as string[]) || [],
+    strengths: (card.strengths as string[]) || [],
+    weaknesses: (card.weaknesses as string[]) || [],
+    extra: (card.extra as Record<string, string>) || {},
+    rpgStats: card.rpgStats as
+      | {
+          attributes: Array<{ name: string; value: number }>;
+          hp: { value: number; max: number };
+          pools?: import("@marinara-engine/shared").RPGStatPool[];
+        }
+      | undefined,
+  };
+}
+
 function GameSurfaceComponent({
   activeChatId,
   chat,
@@ -11353,19 +11372,7 @@ function GameSurfaceComponent({
         stats?: Array<{ name: string; value: number; max?: number; color?: string }>;
         inventory?: Array<{ name: string; quantity?: number; location?: string }>;
         customFields?: Record<string, string>;
-        gameCard?: {
-          shortDescription: string;
-          class: string;
-          abilities: string[];
-          strengths: string[];
-          weaknesses: string[];
-          extra: Record<string, string>;
-          rpgStats?: {
-            attributes: Array<{ name: string; value: number }>;
-            hp: { value: number; max: number };
-            pools?: import("@marinara-engine/shared").RPGStatPool[];
-          };
-        };
+        gameCard?: ReturnType<typeof sheetGameCard>;
       }
     > = {};
 
@@ -11407,23 +11414,7 @@ function GameSurfaceComponent({
             readGameCardAttribute(gc as StoredGameCombatCard | undefined, "level", "lvl") ?? sessionNumber ?? 1,
           ),
         ),
-        gameCard: gc
-          ? {
-              shortDescription: (gc.shortDescription as string) || "",
-              class: (gc.class as string) || "",
-              abilities: (gc.abilities as string[]) || [],
-              strengths: (gc.strengths as string[]) || [],
-              weaknesses: (gc.weaknesses as string[]) || [],
-              extra: (gc.extra as Record<string, string>) || {},
-              rpgStats: gc.rpgStats as
-                | {
-                    attributes: Array<{ name: string; value: number }>;
-                    hp: { value: number; max: number };
-                    pools?: import("@marinara-engine/shared").RPGStatPool[];
-                  }
-                | undefined,
-            }
-          : undefined,
+        gameCard: gc ? sheetGameCard(gc) : undefined,
       };
     }
 
@@ -14696,6 +14687,7 @@ function GameSurfaceComponent({
         name: character?.name ?? reserve.name,
         avatarUrl: character?.avatarUrl ?? people.get(reserve.id)?.avatarUrl ?? null,
         avatarCrop: character?.avatarCrop ?? null,
+        card: reserve.card,
         ...(typeof level === "number" ? { level } : {}),
         ...(typeof reserve.card?.class === "string" ? { className: reserve.card.class } : {}),
         ...(typeof hurt === "number" && hurt > 0 ? { hurt: Math.round(hurt) } : {}),
@@ -14714,6 +14706,11 @@ function GameSurfaceComponent({
       onMove: (move: { rest?: string; call?: string }) => moveGameRoster.mutate({ chatId: activeChatId, ...move }),
     };
   })();
+
+  const sheetReserve =
+    characterSheetCharId && !partyCards[characterSheetCharId]
+      ? paneRoster?.reserves.find((reserve) => reserve.id === characterSheetCharId)
+      : undefined;
 
   const ovHeading = (
     <>
@@ -16073,6 +16070,29 @@ function GameSurfaceComponent({
                     },
                   }
                 : {})}
+            />
+          </Suspense>
+        )}
+
+        {/* Somebody in reserve: their sheet to read. It is edited once they are back in the party. */}
+        {characterSheetOpen && sheetReserve && (
+          <Suspense fallback={null}>
+            <GameCharacterSheet
+              key={`${activeChatId}:${sheetReserve.id}`}
+              card={{
+                title: sheetReserve.name,
+                avatarUrl: sheetReserve.avatarUrl,
+                avatarCrop: sheetReserve.avatarCrop,
+                level: sheetReserve.level,
+                ...(sheetReserve.card ? { gameCard: sheetGameCard(sheetReserve.card) } : {}),
+              }}
+              lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), sheetReserve.name)}
+              loyalty={{
+                value: gameLoyaltyOf(gameLoyaltyBook(chatMeta), sheetReserve.name).value,
+                magic: worldHasMagic(gameWorldKitFromMetadata(chatMeta)),
+              }}
+              onClose={closeCharacterSheet}
+              rulesetPinned={gameRuleset.status !== "none"}
             />
           </Suspense>
         )}

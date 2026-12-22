@@ -75,6 +75,12 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
     await expect(feels).toContainText("Devoted");
     await expect(feels).toContainText(/Likes .+, .+\. Dislikes .+\./u);
     await page.screenshot({ path: testInfo.outputPath("loyalty.png") });
+    await page.keyboard.press("Escape");
+    await expect(feels).toBeHidden();
+    // and the sheet of somebody in reserve can be read too
+    await reserve.getByRole("button", { name: "Open Cy's sheet" }).click();
+    await expect(feels).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("reserve-sheet.png") });
 
     const full = await request.post("/api/game/roster/move", { data: { chatId, call: "npc:cy" } });
     expect([full.status(), ((await full.json()) as { why: string }).why]).toEqual([409, "full"]);
