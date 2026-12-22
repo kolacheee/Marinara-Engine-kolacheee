@@ -14706,7 +14706,10 @@ function GameSurfaceComponent({
         journal={
           <Suspense fallback={null}>
             <GameJournal
+              // Another game opens a fresh Journal, so nothing half-written follows the player there.
+              key={activeChatId}
               chatId={activeChatId}
+              rulesetPin={chatMeta.gameRuleset}
               hasWorld={Boolean(chatMeta.gameWorld)}
               canMakeWorld={canMakeWorld}
               worldRequest={makeWorldRequest}
@@ -14718,7 +14721,10 @@ function GameSurfaceComponent({
               onNpcPortraitGenerate={handleNpcPortraitGenerate}
               npcPortraitGenerationEnabled={gameImageGenerationEnabled}
               generatingNpcPortraitNames={generatingNpcPortraitNames}
+              onNpcImageAppearanceSave={handleNpcImageAppearanceSave}
               onNpcRemove={handleRemoveNpcFromJournal}
+              gmVoice={chatMeta.gameGmVoice as GameNpcVoice | null | undefined}
+              onNpcVoiceChange={handleNpcVoiceChange}
               embedded
             />
           </Suspense>
