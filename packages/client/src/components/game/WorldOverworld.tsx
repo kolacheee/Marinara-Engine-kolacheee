@@ -1040,8 +1040,8 @@ export function WorldOverworld({
                     )}
                     <ul className="flex flex-col gap-1">
                       {overworld!.supplyShop!.map((good) => (
-                        <li key={good.name} className="flex items-center justify-between gap-2">
-                          <span className="min-w-0">
+                        <li key={good.name} className="flex flex-wrap items-center justify-between gap-x-2">
+                          <span className="min-w-0 flex-1">
                             <span className="block truncate text-white/85">{good.name}</span>
                             <span className="block text-[0.65rem] text-white/50">
                               {good.supply === "vehicle"

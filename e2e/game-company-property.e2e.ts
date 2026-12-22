@@ -10,7 +10,7 @@ import {
   rulesetItemBook,
 } from "../packages/shared/src/index.js";
 
-test("rent a stall, install a workbench, and use the convoy both ways", async ({ page, request }) => {
+test("rent a stall, install a workbench, and use the convoy both ways", async ({ page, request }, testInfo) => {
   test.setTimeout(90_000);
   const created = await request.post("/api/chats", {
     data: { name: "Company property", mode: "game", characterIds: [] },
@@ -39,6 +39,11 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
         gameSetupConfig: { partyCharacterIds: [], genre: "fantasy", setting: town.name },
         gamePartyCharacterIds: [],
         gameCharacterCards: [{ name: "Hero" }],
+        gameReserves: [
+          { id: "npc:dov", name: "Dov", card: { name: "Dov" }, post: { kind: "place", placeId: town.id } },
+          { id: "npc:eda", name: "Eda", card: { name: "Eda" }, post: { kind: "camp" } },
+        ],
+        gameLoyalty: { eda: { value: 5 } },
         gameWorldKit: kit,
         gameWorld: { seed: 5, generatorVersion: WORLD_GENERATOR_VERSION, grounding: "expand", brief },
         gameTime: { day: 1, hour: 9, minute: 0 },
@@ -81,6 +86,26 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
         );
       })
       .toBe(true);
+    // everyone waiting, and what the company has, on one page
+    await pane.getByRole("button", { name: "Company overview" }).click();
+    const overview = page.locator('[data-component="GameCompanyOverview"]');
+    const here = overview.getByRole("region", { name: town.name });
+    await expect(here).toContainText("Rented for");
+    await expect(here).toContainText("Workbench");
+    await expect(overview.getByRole("region", { name: "Camp" })).toContainText("Close to leaving");
+    await here.getByLabel("Dov's job").selectOption("craft");
+    await expect
+      .poll(async () => {
+        const response = await request.get(`/api/game/roster/company?chatId=${chatId}`);
+        return (await response.json()).company.members["npc:dov"].job;
+      })
+      .toMatchObject({ kind: "craft", station: "workbench", recipe: expect.any(String) });
+    await expect(here.getByLabel("Dov's job")).toHaveValue("craft");
+    const makes = here.getByLabel("What Dov makes");
+    await makes.selectOption({ index: 1 });
+    const second = await makes.locator("option").nth(1).getAttribute("value");
+    await expect(makes).toHaveValue(second!);
+    await page.screenshot({ path: testInfo.outputPath("overview.png") });
   } finally {
     await request.delete(`/api/chats/${chatId}?force=true`);
   }

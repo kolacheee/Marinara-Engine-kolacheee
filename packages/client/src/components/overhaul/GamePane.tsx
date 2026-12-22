@@ -1,4 +1,5 @@
 import { CompanionNotes } from "./CompanionNotes";
+import { GameCompanyOverview } from "../game/GameCompanyOverview";
 import { GameCompanyProperty } from "../game/GameCompanyProperty";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { gameReservesFromMetadata } from "@marinara-engine/shared";
@@ -237,6 +238,12 @@ function PartyTab({
             company: roster.company,
             companyMax: roster.companyMax,
           })}
+          {roster.company > 1 ? (
+            <>
+              {" "}
+              <GameCompanyOverview />
+            </>
+          ) : null}
         </p>
       ) : null}
       <table className="ov-gpane__table">

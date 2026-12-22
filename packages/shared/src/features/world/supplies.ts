@@ -19,6 +19,8 @@ export interface WorldSupply {
   label: string;
   /** Item names that count as it, one each, in the order they are used. */
   names: string[];
+  /** The one a party sets out with, when it is not the last named. */
+  stock?: string;
   use: WorldSupplyUse;
   per: "member" | "party" | "vehicle";
   count: number;
@@ -290,6 +292,7 @@ export function worldSupplies(
       id: "provisions",
       label: "Provisions",
       names: [...new Set([...meals.plain, ...shopped("provisions"), f.food, ...meals.fine])],
+      stock: f.food,
       use: "day",
       per: "member",
       count: 1,
@@ -445,7 +448,7 @@ export function worldSupplyTick(
       if (!supply.start) continue;
       if (supply.per === "vehicle" && !owned.some((name) => worldSupplyFeeds(supply, name))) continue;
       const n = supply.start * (supply.per === "member" ? members : 1);
-      const name = supply.names.at(-1)!;
+      const name = supply.stock ?? supply.names.at(-1)!;
       if (count(name) >= n) continue;
       add.push({ name, count: n - count(name) });
       have.set(name, n);

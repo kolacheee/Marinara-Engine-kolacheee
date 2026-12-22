@@ -32,8 +32,8 @@ export function SupplyBuy({
   const broke = purse !== undefined && purse.value < good.price * count;
   const total = count > 1 && money?.length ? worldHomeSaid(good.price * count, money) : null;
   return (
-    <span className="flex shrink-0 flex-col items-end gap-0.5">
-      <span className="flex gap-1">
+    <>
+      <span className="flex shrink-0 gap-1">
         {single ? null : (
           <input
             type="number"
@@ -58,13 +58,13 @@ export function SupplyBuy({
         </button>
       </span>
       {total ? (
-        <span className={`text-[0.65rem] ${broke ? "text-red-300" : "text-white/55"}`}>
+        <span className={`w-full text-right text-[0.65rem] ${broke ? "text-red-300" : "text-white/55"}`}>
           {t("game.overworld3d.supplyTotal", { price: total })}
           {good.supply === "provisions" ? (
             <> · {t("game.overworld3d.supplyDays", { count: Math.floor(count / Math.max(1, members)) })}</>
           ) : null}
         </span>
       ) : null}
-    </span>
+    </>
   );
 }

@@ -1,0 +1,220 @@
+import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  companyBuildingsHere,
+  companyCapacity,
+  companyHasShop,
+  companyJobReason,
+  worldHomeSaid,
+  type CompanyJob,
+  type GameReserve,
+} from "@marinara-engine/shared";
+import { useChat } from "../../hooks/use-chats";
+import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
+import { useGameModeStore } from "../../stores/game-mode.store";
+import { CompanionNotes } from "../overhaul/CompanionNotes";
+import { Modal } from "../ui/Modal";
+
+const JOBS = ["rest", "gather", "craft", "sell", "work", "guard"] as const;
+
+/** Everyone in reserve on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
+ *  and anything that has gone wrong. Reads what the Party pane reads; no model call. */
+export function GameCompanyOverview() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const chatId = useGameModeStore((state) => state.activeSessionChatId);
+  if (!chatId) return null;
+  return (
+    <>
+      <button type="button" className="ov-gpane__link" onClick={() => setOpen(true)}>
+        {t("game.overview.open")}
+      </button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t("game.overview.title")}
+        width="max-w-3xl"
+        dataComponent="GameCompanyOverview"
+      >
+        <Overview chatId={chatId} />
+      </Modal>
+    </>
+  );
+}
+
+function Overview({ chatId }: { chatId: string }) {
+  const { t } = useTranslation();
+  const { data: view, error, change } = useGameCompany(chatId);
+  const { data: chat } = useChat(chatId);
+  if (error) return <p role="alert">{t("game.company.failed")}</p>;
+  if (!view) return <p role="status">{t("game.company.loading")}</p>;
+  const company = view.company;
+  const placeOf = (reserve: GameReserve) => (reserve.post.kind === "place" ? reserve.post.placeId : "");
+  // the camp first, then every place with a building or somebody waiting
+  const places = [
+    ...new Set([
+      ...(view.reserves.some((reserve) => !placeOf(reserve)) ? [""] : []),
+      ...view.reserves.map(placeOf).filter(Boolean),
+      ...company.buildings.map((building) => building.placeId),
+    ]),
+  ];
+  if (!places.length) return <p>{t("game.overview.empty")}</p>;
+  return (
+    <div className="flex flex-col gap-4">
+      {change.error ? <p role="alert">{t("game.company.failed")}</p> : null}
+      {places.map((placeId) => (
+        <section key={placeId} aria-label={placeId ? (view.placeNames[placeId] ?? placeId) : t("game.company.camp")}>
+          <h3 className="mb-1 font-semibold">
+            {placeId ? (view.placeNames[placeId] ?? placeId) : t("game.company.camp")}
+          </h3>
+          {placeId ? <Property view={view} placeId={placeId} /> : null}
+          <ul className="flex flex-col">
+            {view.reserves
+              .filter((reserve) => placeOf(reserve) === placeId)
+              .map((reserve) => (
+                <Person
+                  key={reserve.id}
+                  view={view}
+                  reserve={reserve}
+                  metadata={chat?.metadata}
+                  busy={change.isPending || !!view.reason}
+                  onJob={(job) => change.mutate({ action: "job", memberId: reserve.id, job })}
+                />
+              ))}
+          </ul>
+        </section>
+      ))}
+      {view.reason ? <p className="text-xs opacity-70">{t("game.overview.jobsWhere")}</p> : null}
+    </div>
+  );
+}
+
+const Trouble = ({ children }: { children: ReactNode }) => (
+  <span className="mr-2 text-xs font-medium text-amber-300">{children}</span>
+);
+
+function Property({ view, placeId }: { view: CompanyView; placeId: string }) {
+  const { t } = useTranslation();
+  const { company } = view;
+  const money = (amount: number) => worldHomeSaid(amount, company.currency);
+  const stash = company.stashes[placeId];
+  const capacity = companyCapacity(company, placeId);
+  return (
+    <div className="mb-1 text-sm opacity-90">
+      {company.buildings
+        .filter((building) => building.placeId === placeId)
+        .map((building) => (
+          <p key={building.words}>
+            {[
+              building.words,
+              building.how === "rented"
+                ? t("game.overview.rent", { price: money(building.rentPerMonth), day: building.nextRentDay })
+                : t(`game.company.tenure.${building.how}`),
+              ...building.stations.map((station) => t(`game.company.station.${station}`)),
+            ].join(" · ")}{" "}
+            {building.lapsed ? (
+              <Trouble>{t("game.overview.lapsed")}</Trouble>
+            ) : building.warnedDay !== undefined ? (
+              <Trouble>{t("game.overview.rentUnpaid")}</Trouble>
+            ) : null}
+          </p>
+        ))}
+      {companyBuildingsHere(company, placeId).length ? (
+        <p>
+          {[
+            t("game.overview.store", { used: stash?.items.length ?? 0, capacity }),
+            stash?.money ? money(stash.money) : null,
+            companyHasShop(company, placeId) ? t("game.company.hasShop") : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}{" "}
+          {stash && stash.items.length >= capacity ? <Trouble>{t("game.company.reason.stash_full")}</Trouble> : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Person({
+  view,
+  reserve,
+  metadata,
+  busy,
+  onJob,
+}: {
+  view: CompanyView;
+  reserve: GameReserve;
+  metadata: Record<string, unknown> | undefined;
+  busy: boolean;
+  onJob: (job: CompanyJob) => void;
+}) {
+  const { t } = useTranslation();
+  const { company } = view;
+  const placeId = reserve.post.kind === "place" ? reserve.post.placeId : undefined;
+  const state = company.members[reserve.id];
+  const stations = placeId ? companyBuildingsHere(company, placeId).flatMap((each) => each.stations) : [];
+  const recipes = view.recipes.filter((each) => stations.includes(each.station));
+  const crafting = state?.job?.kind === "craft" ? state.job : null;
+  // a crafting job is always for a recipe the stations here can make: the first, until another is picked
+  const jobFor = (kind: (typeof JOBS)[number]): CompanyJob =>
+    kind !== "craft"
+      ? { kind }
+      : (crafting ?? { kind, station: recipes[0]?.station ?? "workbench", recipe: recipes[0]?.id });
+  const hurt = (reserve.card?.marinaraVitals as { hpLost?: unknown } | undefined)?.hpLost;
+  const trouble = [
+    state?.hungry ? t("game.company.hungry") : null,
+    state?.thirsty ? t("game.company.thirsty") : null,
+    state?.wagesOwed ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) }) : null,
+    typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
+  ].filter(Boolean);
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 border-t border-current/10 py-1.5">
+      <span className="flex min-w-0 flex-col">
+        <span>{reserve.name}</span>
+        <CompanionNotes name={reserve.name} metadata={metadata} />
+        <span>
+          {trouble.map((each) => (
+            <Trouble key={each}>{each}</Trouble>
+          ))}
+        </span>
+      </span>
+      <span className="flex items-center gap-2 text-sm">
+        {crafting ? (
+          <select
+            className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
+            aria-label={t("game.overview.recipeOf", { name: reserve.name })}
+            disabled={busy}
+            value={crafting.recipe ?? ""}
+            onChange={(event) => {
+              const picked = recipes.find((each) => each.id === event.target.value);
+              if (picked) onJob({ kind: "craft", station: picked.station, recipe: picked.id });
+            }}
+          >
+            {recipes.map((each) => (
+              <option key={each.id} value={each.id}>
+                {each.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        <select
+          className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
+          aria-label={t("game.overview.jobOf", { name: reserve.name })}
+          disabled={busy}
+          value={state?.job?.kind ?? "rest"}
+          onChange={(event) => onJob(jobFor(event.target.value as (typeof JOBS)[number]))}
+        >
+          {JOBS.map((kind) => (
+            <option
+              key={kind}
+              value={kind}
+              disabled={!!companyJobReason(company, placeId, jobFor(kind)) || (kind === "craft" && !recipes.length)}
+            >
+              {t(`game.company.job.${kind}`)}
+            </option>
+          ))}
+        </select>
+      </span>
+    </li>
+  );
+}
