@@ -66,6 +66,14 @@ export function foeSpriteArt(
   };
 }
 
+/** The people of the fantasy rules' bestiary, drawn in fantasy dress: right in a fantasy game only. */
+const FANTASY_PEOPLE = new Set(
+  "acolyte assassin bandit bandit-captain berserker commoner cultist druid gladiator guard knight mage noble priest scout spy thug tribal-warrior veteran archmage cult-fanatic".split(
+    " ",
+  ),
+);
+export const isFantasyPerson = (creatureId: string) => FANTASY_PEOPLE.has(creatureId);
+
 /** A creature the built-in pack draws, named by the GM's emoji for a foe whose own name it doesn't know (Codex
  *  playtest 21: "The Landlord" with a rat emoji, "Model K Cleaner" drones with a broom). First emoji only. */
 const EMOJI_CREATURES: ReadonlyArray<readonly [RegExp, string]> = [

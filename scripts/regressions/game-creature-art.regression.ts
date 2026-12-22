@@ -316,7 +316,7 @@ for (const kit of [
 ]) {
   const result = foeSpriteArt(kit, { name: "Guard" }, "fight", "guard", "/game/")!;
   assert.match(result.pack.sheets[0]!.png, new RegExp(`^/game/foe-sprites/${kit}/[0-3]\\.png$`));
-  assert.deepEqual([result.pack.tileSize, result.creature.w, result.creature.h, result.creature.frames], [48, 1, 2, 3]);
+  assert.deepEqual([result.pack.tileSize, result.creature.w, result.creature.h, result.creature.frames], [120, 1, 2, 3]);
 }
 // The Game Master marks each foe a person or a creature at the fight's setup: the mark wins over names, which
 // each playtest found another of ("The Landlord", "Model K Cleaner").

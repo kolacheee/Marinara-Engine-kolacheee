@@ -1,4 +1,3 @@
-import { creatureNameForEmoji, foeSpriteArt } from "../../lib/foe-sprite-art";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 // The board a positioned ruleset fight is fought on.
 //
@@ -67,7 +66,7 @@ import {
   type RulesetMenuStep,
 } from "../../lib/ruleset-combat-menu";
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
-import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
+import { CreatureArtFigure, foeFigure, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
 import { ArtIcon } from "./ArtIcon";
 import {
   Board3dBackdrop,
@@ -1066,27 +1065,19 @@ export function RulesetCombatBoard({
                   combatant.side === "party"
                     ? partySpriteArt(combatant.id, combatant.name, sprite.kind !== "url")
                     : sprite.kind !== "url"
-                      ? (findCreatureArtIn(creaturePacks, {
-                          creature: combatant.creature,
-                          rulesetId: view.ruleset.id,
-                          name: combatant.name,
-                        }) ??
-                        // a person the Game Master marked is never drawn as the beast its emoji shows
-                        (foeKinds.get(combatant.id) !== "person" && creatureNameForEmoji(sprites.get(combatant.id))
-                          ? findCreatureArtIn(creaturePacks, { name: creatureNameForEmoji(sprites.get(combatant.id))! })
-                          : null) ??
-                        foeSpriteArt(
+                      ? foeFigure(
+                          creaturePacks,
                           kitId,
                           {
+                            creature: combatant.creature,
+                            rulesetId: view.ruleset.id,
                             name: combatant.name,
                             emoji: sprites.get(combatant.id),
-                            creature: combatant.creature,
                             kind: foeKinds.get(combatant.id),
                           },
                           view.ruleset.id,
                           combatant.id,
-                          import.meta.env.BASE_URL,
-                        ))
+                        )
                       : null;
                 const percent = rulesetHealthPercent(combatant.health);
                 const bar = rulesetHealthTone(percent);
