@@ -1,100 +1,85 @@
 // Game: a game's maps and where the party is (#10605): the model drawing a map for a place, the party moving on it,
 // walking the overworld, a town and the maps it goes down into, and the weather where it is.
-import { z } from "zod";
 import {
-  gameRouteMapGenerateSchema,
-  gameWorldBattlefields,
-  extractLeadingThinkingBlocks,
-  type GameMap,
-  gameRouteMapMoveSchema,
-  gameRouteMapBindingSchema,
-  gameRouteWeatherUpdateBodySchema,
-  normalizeWeatherType,
-  type GameWorld,
-  worldPresent,
-  gameStoryFromMetadata,
-  worldSiteLocks,
-  storyPlaceSeasons,
-  storyState,
-  readStoryLedger,
-  worldWalkFromMetadata,
-  worldPlaceInForce,
-  lastGamePlace,
-  worldOverworldSpot,
-  worldIsSite,
-  worldSettlementOf,
-  worldTown,
-  worldTownSpotFromMetadata,
-  worldPlaceByName,
-  worldAddedPlace,
-  worldTownDoor,
-  worldTownVisitFromMetadata,
-  gameRouteTownInteriorQuerySchema,
-  worldInterior,
-  gameRouteTownVisitBodySchema,
-  worldTownPath,
-  worldTownMinutes,
-  type WorldTownVisit,
-  WORLD_WALK_STEPS_MAX,
-  gameDungeonMapFromMetadata,
-  gameDungeonWalkFromMetadata,
-  gameRouteMapWalkBodySchema,
-  type GameDungeonWalk,
   type GameDungeonMap,
+  type GameDungeonWalk,
+  type GameMap,
+  WORLD_WALK_STEPS_MAX,
+  WeatherType,
   dungeonFromGameDungeonMap,
   dungeonPath,
-  dungeonWalkMinutes,
-  gameRouteMapLeaveBodySchema,
-  gameDungeonOnWayOut,
-  gameRouteMapEnterBodySchema,
-  worldKitArtFamily,
-  gameWorldKitFromMetadata,
-  worldPlaceMap,
-  dungeonSetForPlace,
   dungeonSetFor,
-  gameDungeonMapSchema,
+  dungeonSetForPlace,
+  dungeonWalkMinutes,
+  extractLeadingThinkingBlocks,
+  gameDungeonLinkAt,
+  gameDungeonMapForFloor,
+  gameDungeonMapFromMetadata,
   gameDungeonMapFromPlaceMap,
-  worldCast,
+  gameDungeonMapSchema,
+  gameDungeonOnWayDown,
+  gameDungeonOnWayOut,
+  gameDungeonOnWayUp,
+  gameDungeonPlannedMap,
   gameDungeonSeed,
-  gameRouteOverworldWalkBodySchema,
-  worldTrip,
-  type WorldWalk,
-  worldWalkJoined } from "@marinara-engine/shared";
-import { normalizeMapGenerationContext, buildMapGenerationPrompt } from "./map.service.js";
-import { createChatsStorage } from "../storage/chats.storage.js";
-import { createConnectionsStorage } from "../storage/connections.storage.js";
-import {
-  resolveConnection,
-  createGameMainProvider,
-  createResponseAbortTracker,
-  runGameChatComplete,
-  gameGenOptions,
-  resolveStoredGameGenerationParameters,
-} from "./game-generation-runtime.js";
-import type { ChatMessage } from "../llm/base-provider.js";
-import { parseMeta, parseJSON, updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
+  gameDungeonSiteMap,
+  gameDungeonWalkFromMetadata,
+  gameRouteMapBindingSchema,
+  gameRouteMapEnterBodySchema,
+  gameRouteMapGenerateSchema,
+  gameRouteMapLeaveBodySchema,
+  gameRouteMapMoveSchema,
+  gameRouteMapWalkBodySchema,
+  gameRouteWeatherUpdateBodySchema,
+  gameWorldBattlefields,
+  gameWorldKitFromMetadata,
+  normalizeWeatherType,
+  sitePlanInputOf,
+  siteWalk,
+  worldCast,
+  worldIsSite,
+  worldKitArtFamily,
+  worldPlaceMap,
+} from "@marinara-engine/shared";
+import { z } from "zod";
 import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
-import { logger } from "../../lib/logger.js";
-import { getGameMapsFromMeta, ensureGameMapId, withActiveGameMapMeta, getGameMapId } from "./map-position.service.js";
 import type { DB } from "../../db/connection.js";
-import { createGameMetaLoaders } from "./game-meta-loaders.js";
-import { GameRouteRefusal } from "./game-request-results.js";
+import { logger } from "../../lib/logger.js";
+import type { ChatMessage } from "../llm/base-provider.js";
 import {
   type UpdateGameMapBindingInput,
-  updateGameMapBinding,
   GameMapBindingError,
+  updateGameMapBinding,
 } from "../spatial-context/game-map-binding.js";
 import { parseStoredSpatialDefinition } from "../spatial-context/state-resolution.js";
-import { loadGameWorld } from "./game-world.service.js";
-import { type GameTime, createInitialTime, addMinutes, formatGameTime } from "./time.service.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
+import { createConnectionsStorage } from "../storage/connections.storage.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { gameRepliesBefore } from "./game-market.service.js";
-import { resolveOwnerSpatialProjection } from "../spatial-context/projection.js";
+import {
+  dungeonCatchOnPath,
+  dungeonGuardMarks,
+  dungeonPlanContext,
+  dungeonSiteHere,
+  dungeonSiteReplies,
+  gameDay,
+} from "./dungeon-spawns.service.js";
+import { parseJSON, parseMeta, updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
+import {
+  createGameMainProvider,
+  createResponseAbortTracker,
+  gameGenOptions,
+  resolveConnection,
+  resolveStoredGameGenerationParameters,
+  runGameChatComplete,
+} from "./game-generation-runtime.js";
 import { passGameInventoryTime } from "./game-inventory.service.js";
-import { WeatherType, environmentHeldPlaces, gameDungeonLinkAt, gameDungeonMapForFloor, gameDungeonOnWayDown, gameDungeonOnWayUp, gameDungeonPlannedMap, gameDungeonSiteMap, readEnvironmentHolds, sitePlanInputOf, siteWalk, worldBandCells, worldEnvironmentHolds, worldSettlementBands } from "@marinara-engine/shared";
-import { dungeonCatchOnPath, dungeonGuardMarks, dungeonPlanContext, dungeonSiteHere, dungeonSiteReplies, gameDay } from "./dungeon-spawns.service.js";
+import { createGameMetaLoaders } from "./game-meta-loaders.js";
+import { GameRouteRefusal } from "./game-request-results.js";
+import { loadGameWorld } from "./game-world.service.js";
+import { ensureGameMapId, getGameMapId, getGameMapsFromMeta, withActiveGameMapMeta } from "./map-position.service.js";
+import { buildMapGenerationPrompt, normalizeMapGenerationContext } from "./map.service.js";
+import { type GameTime, addMinutes, createInitialTime, formatGameTime } from "./time.service.js";
 import { gameWeatherNow } from "./world-weather.service.js";
-import { regionSpawnGame } from "./region-spawns.service.js";
 
 export function createGameMaps(db: DB) {
   const { buildHydratedGameMeta } = createGameMetaLoaders(db);
@@ -269,6 +254,17 @@ export function createGameMaps(db: DB) {
 /** Where the party is and how it gets about: the overworld, the town it is in and the maps it goes down into, a
  *  Game map's place on the world map, and the weather where the party is, whose season the place can hold. */
 export function createGamePlaces(db: DB) {
+  const {
+    overworldPlace,
+    townOf,
+    readTown,
+    readTownInterior,
+    visitTown,
+    readOverworld,
+    walkOverworld,
+    overworldUseSupplies,
+  } = createOverworld(db);
+
   const bindGameMap = async (input: z.infer<typeof gameRouteMapBindingSchema>) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(input.chatId);
@@ -359,134 +355,6 @@ export function createGamePlaces(db: DB) {
       temperature: `${weather.temperature}°C`,
     });
     return { changed, weather };
-  };
-
-  // The overworld
-  // Where the party is on it: where a walk it has pending took it, else the settlement of the place in
-  // force, as a turn reads it.
-  const overworldPlace = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
-    const replies = await gameRepliesBefore(db, chatId);
-    const present = worldPresent(world, replies.ledger);
-    // The sites the story keeps closed until the Game Master opens them (design-game-overworld-sites.md).
-    // Reveals from every session (carried ones first), not only this one's.
-    const story = gameStoryFromMetadata(meta, world);
-    const locks = worldSiteLocks(world, story, replies.all);
-    // The places the story holds at a season whatever the day (1.351).
-    const storySeasons = story
-      ? storyPlaceSeasons(story, storyState(story, readStoryLedger(replies.all)).seasons, world)
-      : {};
-    // The Game Master's holds (environment.ts) draw over the story's: a cursed autumn, a city of night.
-    const holds = readEnvironmentHolds(replies.all, worldEnvironmentHolds(world));
-    const seasons = { ...storySeasons, ...environmentHeldPlaces(holds, world, "season") };
-    const lights = environmentHeldPlaces(holds, world, "light");
-    const walk = worldWalkFromMetadata(meta);
-    if (walk) return { here: walk.to, walk, present, placeName: undefined, locks, seasons, lights };
-    const place = worldPlaceInForce(
-      world,
-      lastGamePlace(replies.scoped),
-      (await resolveOwnerSpatialProjection(chatId, {}, meta))?.currentLocationId,
-    );
-    return {
-      here: worldOverworldSpot(world, present, place?.name)?.id ?? null,
-      walk: null,
-      present,
-      locks,
-      seasons,
-      lights,
-      placeName: place?.name,
-    };
-  };
-
-  // The town the party is in
-  // Laid out from the world, with where in it the party stands: where it last walked to there, else the
-  // building of the place in force when that is a place in town, else the square.
-  const townOf = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
-    const { here: overworldAt, present, placeName } = await overworldPlace(chatId, meta, world);
-    // At a site a few steps out of its settlement, the party is still by that settlement's town.
-    const here =
-      overworldAt && worldIsSite(world, overworldAt)
-        ? (worldSettlementOf(world, overworldAt)?.id ?? null)
-        : overworldAt;
-    const town = here ? worldTown(world, here, present) : null;
-    if (!town) return null;
-    const spot = worldTownSpotFromMetadata(meta);
-    const named = placeName
-      ? (worldPlaceByName(world.world, placeName)?.id ?? worldAddedPlace(world, present, placeName)?.place.id)
-      : undefined;
-    const at =
-      (spot?.settlementId === town.settlementId && worldTownDoor(town, spot.at) ? spot.at : undefined) ??
-      town.buildings.find((building) => named && building.placeId === named)?.id ??
-      "square";
-    const visit = worldTownVisitFromMetadata(meta);
-    return { town, at, visit: visit?.settlementId === town.settlementId ? visit : null, pending: visit };
-  };
-
-  const readTown = async (chatId: string) => {
-    const chat = await createChatsStorage(db).getById(chatId);
-    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
-    const meta = parseMeta(chat.metadata);
-    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
-    const found = world ? await townOf(chatId, meta, world) : null;
-    return { town: found ? { ...found.town, at: found.at, visit: found.visit } : null };
-  };
-
-  // The rooms of a building in the town the party is in, as the world keeps them.
-  const readTownInterior = async (
-    chatId: string,
-    building: z.infer<typeof gameRouteTownInteriorQuerySchema>["building"],
-  ) => {
-    const chat = await createChatsStorage(db).getById(chatId);
-    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
-    const meta = parseMeta(chat.metadata);
-    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
-    const found = world ? await townOf(chatId, meta, world) : null;
-    if (!world || !found) return new GameRouteRefusal(400, { error: "The party is not in a town." });
-    const interior = worldInterior(world, found.town, building);
-    return interior ? { interior } : new GameRouteRefusal(404, { error: "No such building in this town." });
-  };
-
-  // A walk across town to a building or the square: its minutes on the game's clock, where the party
-  // stands kept, and the visit kept for the next turn to tell the Game Master.
-  const visitTown = async (chatId: string, { to }: z.infer<typeof gameRouteTownVisitBodySchema>) => {
-    const chats = createChatsStorage(db);
-    const chat = await chats.getById(chatId);
-    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
-    const meta = parseMeta(chat.metadata);
-    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
-    const found = world ? await townOf(chatId, meta, world) : null;
-    if (!found) return new GameRouteRefusal(400, { error: "The party is not in a town." });
-    if (!worldTownDoor(found.town, to)) return new GameRouteRefusal(400, { error: "No such place in this town." });
-    if (to === found.at) return new GameRouteRefusal(400, { error: "The party is already there." });
-    const path = worldTownPath(found.town, found.at, to) ?? [];
-    const minutes = worldTownMinutes(found.town, found.at, to);
-    let visit: WorldTownVisit | undefined;
-    let time: GameTime | undefined;
-    const updated = await chats.patchMetadata(chatId, (fresh) => {
-      // A turn told the visit, another visit landed, or the party walked to another settlement, since the
-      // town was read.
-      if (
-        (worldTownVisitFromMetadata(fresh)?.id ?? null) !== (found.pending?.id ?? null) ||
-        (worldWalkFromMetadata(fresh)?.id ?? null) !== (worldWalkFromMetadata(meta)?.id ?? null)
-      ) {
-        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
-      }
-      visit = {
-        id: crypto.randomUUID(),
-        settlementId: found.town.settlementId,
-        to,
-        minutes: (found.visit?.minutes ?? 0) + minutes,
-        // Every cell walked since the last turn told, for the story's step events (map events).
-        steps: [...(found.visit?.steps ?? []), ...path].slice(-WORLD_WALK_STEPS_MAX),
-      };
-      time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
-      return { gameTownVisit: visit, gameTownSpot: { settlementId: found.town.settlementId, at: to }, gameTime: time };
-    });
-    if (!updated || !visit || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
-    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
-      time: formatGameTime(time),
-    });
-    await passGameInventoryTime(db, chatId, minutes);
-    return { visit, at: to, path, minutes, time, formatted: formatGameTime(time) };
   };
 
   const readDungeonMap = async (chatId: string) => {
@@ -595,7 +463,17 @@ export function createGamePlaces(db: DB) {
     await passGameInventoryTime(db, chatId, minutes);
     // This walk's own news (the walk record gathers every walk since the last turn): locks it opened, a
     // trap it set off.
-    return { map, walk, path, minutes, time, formatted: formatGameTime(time), step };
+    const chatNow = await chats.getById(chatId);
+    const metaNow = chatNow ? parseMeta(chatNow.metadata) : null;
+    const worldNow = chatNow?.mode === "game" && metaNow ? await loadGameWorld(db, chatId, metaNow) : null;
+    const supplied =
+      worldNow && metaNow
+        ? await overworldUseSupplies(chatId, metaNow, worldNow, {
+            awayMinutes: minutes,
+            darkMinutes: /^(cave|dungeon|mine)/.test(map.set) ? minutes : 0,
+          })
+        : null;
+    return { map, walk, path, minutes, time, formatted: formatGameTime(time), step, supplies: supplied?.lines ?? [] };
   };
 
   const leaveDungeonMap = async (chatId: string, body: z.infer<typeof gameRouteMapLeaveBodySchema>) => {
@@ -756,78 +634,6 @@ export function createGamePlaces(db: DB) {
     return { map };
   };
 
-  const readOverworld = async (chatId: string) => {
-    const chat = await createChatsStorage(db).getById(chatId);
-    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
-    const meta = parseMeta(chat.metadata);
-    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
-    if (!world) return { overworld: null };
-    const { here, walk, present, locks, seasons, lights } = await overworldPlace(chatId, meta, world);
-    // A hidden site is never sent: the player does not know it is there.
-    const locked = Object.fromEntries([...locks].filter(([, lock]) => lock === "sealed"));
-    const hidden = new Set([...locks].filter(([, lock]) => lock === "hidden").map(([id]) => id));
-    return {
-      overworld: {
-        here,
-        walk,
-        ruined: present.ruined,
-        // Only when the story keeps a site closed: an overworld without any reads as it always did.
-        ...(Object.keys(locked).length ? { locked } : {}),
-        ...(hidden.size ? { hidden: [...hidden] } : {}),
-        // Only when the story holds a place at a season (1.351).
-        ...(Object.keys(seasons).length ? { seasons } : {}),
-        // Only when the Game Master holds a place at night, dusk or day (environment.ts).
-        ...(Object.keys(lights).length ? { lights } : {}),
-        // Region spawns (MRPG games): each settlement's level band and each cell's, for the danger view
-        // and its band editor. Bands as set (story, hand or map), before the game's difficulty shifts them.
-        ...(await (async () => {
-          const spawns = regionSpawnGame(world, meta, (await gameRepliesBefore(db, chat.id)).all);
-          return spawns
-            ? {
-                bands: {
-                  settlements: worldSettlementBands(spawns.game),
-                  cells: worldBandCells(spawns.game),
-                  difficulty: spawns.difficulty,
-                },
-              }
-            : {};
-        })()),
-      },
-    };
-  };
-
-  // A walk to a settlement along the world's ways: its route and days read here, never the client's, the
-  // days passed on the game's clock, and the walk kept for the next turn to tell the Game Master.
-  const walkOverworld = async (chatId: string, { to }: z.infer<typeof gameRouteOverworldWalkBodySchema>) => {
-    const chats = createChatsStorage(db);
-    const chat = await chats.getById(chatId);
-    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
-    const meta = parseMeta(chat.metadata);
-    const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
-    if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
-    const { here, walk, locks } = await overworldPlace(chatId, meta, world);
-    if (locks.has(to)) return new GameRouteRefusal(400, { error: "That place is closed to the party for now." });
-    const route = here ? worldTrip(world, here, to) : null;
-    if (!route) return new GameRouteRefusal(400, { error: "No way leads there from where the party is." });
-    let walked: WorldWalk | undefined;
-    let time: GameTime | undefined;
-    const updated = await chats.patchMetadata(chatId, (fresh) => {
-      // A turn told the walk, or another walk landed, since the route was read: the party is elsewhere.
-      if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null)) {
-        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
-      }
-      walked = worldWalkJoined(walk, route, crypto.randomUUID());
-      time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(route.days * 24 * 60));
-      return { gameWorldWalk: walked, gameTime: time };
-    });
-    if (!updated || !walked || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
-    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
-      time: formatGameTime(time),
-    });
-    await passGameInventoryTime(db, chatId, Math.round(route.days * 24 * 60));
-    return { walk: walked, route, time, formatted: formatGameTime(time) };
-  };
-
   return {
     bindGameMap,
     updateWeather,
@@ -843,3 +649,5 @@ export function createGamePlaces(db: DB) {
     walkOverworld,
   };
 }
+
+import { createOverworld } from "./overworld.service.js";

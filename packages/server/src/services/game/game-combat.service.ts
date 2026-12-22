@@ -1,36 +1,37 @@
 // Game: the fights the screen plays itself (#10605): a round of classic combat, and a tactical battle's start and
 // turns. The model-run encounter is in combat-encounter.service.ts.
-import { z } from "zod";
 import {
-  gameRouteCombatRoundPartySchema,
+  applyTacticalTurn,
+  createTacticalCombat,
   gameInventoryNameKey,
-  normalizeGameDifficulty,
-  gameWorldElementSet,
+  gameRouteCombatRoundPartySchema,
+  gameRouteCombatTacticalActionBodySchema,
   gameRouteCombatTacticalStartBodySchema,
-  worldSceneLike,
   gameWorldBattlefields,
+  gameWorldElementSet,
+  normalizeGameDifficulty,
+  runInitiativeTurns,
+  tacticalHazardBrief,
   WORLD_DEFAULT_BATTLEFIELDS,
+  worldSceneLike,
+  type Combatant,
+  type TacticalAction,
   type TacticalCombatState,
   type TacticalEvent,
-  createTacticalCombat,
-  type Combatant,
-  runInitiativeTurns,
-  gameRouteCombatTacticalActionBodySchema,
-  applyTacticalTurn,
-  type TacticalAction,
 } from "@marinara-engine/shared";
-import { GameRouteRefusal } from "./game-request-results.js";
+import { z } from "zod";
+import type { DB } from "../../db/connection.js";
+import { logger } from "../../lib/logger.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
+import { createGameStateStorage } from "../storage/game-state.storage.js";
+import { resolveCombatRound, type CombatantStats } from "./combat.service.js";
 import { parseMeta } from "./game-chat-records.js";
 import { loadGameFightItems, loadGameFightUseEffects } from "./game-inventory.service.js";
 import { rollGameFightItemGate } from "./game-item-use.service.js";
-import { resolveCombatRound, type CombatantStats } from "./combat.service.js";
-import { resolveTacticalStartPreferences } from "./tactical-battlefield.service.js";
+import { GameRouteRefusal } from "./game-request-results.js";
 import { gameBattlefieldHere } from "./made-battlefield.service.js";
+import { resolveTacticalStartPreferences } from "./tactical-battlefield.service.js";
 import { resolveCombatWeather } from "./weather.service.js";
-import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { logger } from "../../lib/logger.js";
-import type { DB } from "../../db/connection.js";
 
 /** Why an item the fight does not offer is refused: one nobody holds, one of the ruleset's items with
  *  no use (or, in screen-played Tactical, any of them), or any item of Game Mode's own that the ruleset
@@ -153,6 +154,13 @@ export function createGameCombat(db: DB) {
       here?.scene ??
       worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
       input.environment;
+
+    if (!here)
+      preferences.battlefield = tacticalHazardBrief(
+        preferences.battlefield,
+        environment,
+        (meta.gameDungeonMap as { set?: string } | null | undefined)?.set,
+      );
 
     let state: TacticalCombatState;
     let opening: { before: TacticalCombatState; events: TacticalEvent[] } | undefined;

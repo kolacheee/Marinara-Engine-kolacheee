@@ -204,8 +204,19 @@ export function isLengthFinishReason(finishReason: unknown): boolean {
   return typeof finishReason === "string" && finishReason.trim().toLowerCase() === "length";
 }
 
+function isCleanStopFinishReason(finishReason: unknown): boolean {
+  return (
+    typeof finishReason === "string" &&
+    ["stop", "end_turn", "stop_sequence"].includes(finishReason.trim().toLowerCase())
+  );
+}
+
 export function isLikelyTruncatedJsonResponse(raw: string, finishReason: unknown): boolean {
-  return isLengthFinishReason(finishReason) || jsonishLooksTruncated(raw);
+  if (isLengthFinishReason(finishReason)) return true;
+  // Some proxies report "stop" on a reply they cut off, but a cut-off reply does not end by closing its JSON. One that
+  // said it was done and ends on a closing bracket mismatched its brackets earlier: malformed, worth another try.
+  if (isCleanStopFinishReason(finishReason) && /[}\]]\s*(?:```)?\s*$/.test(raw)) return false;
+  return jsonishLooksTruncated(raw);
 }
 
 export function assertCompleteGameJson(raw: string, finishReason: unknown) {
