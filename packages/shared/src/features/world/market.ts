@@ -11,6 +11,7 @@ import {
 } from "../../utils/game-inventory-stacks.js";
 import { GAME_LIFE_SKILL_MAX, GAME_QUALITY_WORTH } from "../game-life-skills.js";
 import type { GameWorld } from "./game-world.js";
+import { worldRichesAt } from "./riches.js";
 import {
   worldGatherHash,
   worldGatherNodes,
@@ -21,7 +22,14 @@ import {
 } from "./gather.js";
 
 /** A common piece straight from the land, in days of food. */
-const RAW_WORTH: Record<WorldGatherKind, number> = { herb: 0.3, fish: 0.4, timber: 0.35, salvage: 0.45, ore: 0.5 };
+const RAW_WORTH: Record<WorldGatherKind, number> = {
+  herb: 0.3,
+  fish: 0.4,
+  timber: 0.35,
+  salvage: 0.45,
+  ore: 0.5,
+  crop: 0.25,
+};
 /** A rare find beside a common one. */
 const RARE_WORTH = 4;
 /** An hour of plain making, and how much more each level of difficulty adds. */
@@ -31,23 +39,19 @@ const HARDER_WORTH = 0.25;
 /** What each good the setting's land and workshops give is worth, in days of food, whether or not this world has the
  *  land for it: a trader's stock or a find still has its price. */
 export const worldGoodsWorth = (game: GameWorld, recipes: readonly WorldRecipe[] = worldRecipes(game)) =>
-  pricedGoods(Object.entries(worldGatherYields(game)) as Array<[WorldGatherKind, readonly [string, string]]>, recipes);
+  pricedGoods(worldGatherYields(game), recipes);
 
 /** The same prices for only what this world's own land can give, and what can be made of it: what a settlement asks
  *  for, and which recipes its shops sell. */
-const goodsToBeHad = (game: GameWorld, recipes: readonly WorldRecipe[]) =>
-  pricedGoods(
-    worldGatherNodes(game).map((node) => [node.kind, [node.item, node.rare]] as const),
-    recipes,
-  );
+const goodsToBeHad = (game: GameWorld, recipes: readonly WorldRecipe[]) => pricedGoods(worldGatherNodes(game), recipes);
 
 /** A recipe may be made from other recipes' goods; one whose inputs no one can name a price for is left out. */
 function pricedGoods(
-  land: ReadonlyArray<readonly [WorldGatherKind, readonly [string, string]]>,
+  land: ReadonlyArray<{ kind: WorldGatherKind; item: string; rare: string }>,
   recipes: readonly WorldRecipe[],
 ): Map<string, number> {
   const worth = new Map<string, number>();
-  for (const [kind, [item, rare]] of land) {
+  for (const { kind, item, rare } of land) {
     worth.set(item, RAW_WORTH[kind]);
     worth.set(rare, RAW_WORTH[kind] * RARE_WORTH);
   }
@@ -100,7 +104,11 @@ export function worldTownTaste(
   const near = worldGatherNodes(game).filter(
     (node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= NEAR_CELLS,
   );
-  const plenty = [...new Set(near.map((node) => node.item))].sort();
+  // what its land has little of is no cheaper for being dug up there
+  const riches = worldRichesAt(game, town.at);
+  const plenty = [
+    ...new Set(near.map((node) => node.item).filter((item) => riches.get(item)?.amount !== "scarce")),
+  ].sort();
   const short = [...goodsToBeHad(game, recipes).keys()].filter((item) => !plenty.includes(item)).sort();
   const season = Math.floor(Math.max(0, day - 1) / TASTE_DAYS);
   const wants = seededPick(short, Math.min(3, 1 + town.rank), (n) =>

@@ -6,6 +6,7 @@
 import type { RulesetCatalogEntry, RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import { worldSupplyShopGoods, worldVehicleShopGoods } from "./supplies.js";
+import { worldToolShopGoods } from "./tools.js";
 
 /** The one catalog a kit's shop is, and the one coin family its money is. */
 export const WORLD_KIT_SHOP_CATALOG = "shop";
@@ -56,6 +57,8 @@ export function worldKitItems(kit: WorldKit | null | undefined): WorldKitItems |
   const shop: RulesetCatalogEntry[] = [
     ...(kit.shop ?? []),
     ...worldSupplyShopGoods(kit),
+    // and a tool for each kind of gathering and for farming (tools.ts)
+    ...worldToolShopGoods(kit).map(({ tool: _tool, ...thing }) => ({ ...thing, service: undefined })),
     ...worldVehicleShopGoods(kit).filter(
       (car) => !(kit.shop ?? []).some((thing) => thing.name.toLowerCase() === car.name.toLowerCase()),
     ),

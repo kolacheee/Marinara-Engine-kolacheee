@@ -20,7 +20,7 @@ export type WorldHomeStatus = (typeof WORLD_HOME_STATUSES)[number];
 import { z } from "zod";
 
 export interface WorldHome {
-  kind?: "home" | "stall" | "storefront" | "workshop" | "warehouse";
+  kind?: "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
   stations?: Array<"forge" | "workbench" | "still" | "loom" | "stove" | "enchanting">;
   shop?: boolean;
   market?: boolean;
@@ -165,7 +165,7 @@ export function worldHomesLines(
 /** How the Game Master records a home, and when a character starts with one. */
 export function worldHomesInstructions(): string[] {
   return [
-    `- Owned property tags may also name building="home|stall|storefront|workshop|warehouse", stations="forge,workbench,still,loom,stove,enchanting" (installed kinds only, or "none"), shop="yes|no", and market="yes|no". Rented property counts as owned. Keep these fields when retelling a property tag.`,
+    `- Owned property tags may also name building="home|stall|storefront|workshop|warehouse|field" (a field is land just outside the settlement, worked for crops), stations="forge,workbench,still,loom,stove,enchanting" (installed kinds only, or "none"), shop="yes|no", and market="yes|no". Rented property counts as owned. Keep these fields when retelling a property tag.`,
     `- A home that belongs to the players' characters: [world: owned="the house in a few words, e.g. a house on Bell Street" place="Settlement" owner="Character name" how="${WORLD_HOME_GAINS.join('" | "')}" price="what it cost, or a month's rent" status="${WORLD_HOME_STATUSES.join('" | "')}"]. Several owners: owner="Name, Name". When it stops being theirs: how="sold", how="left" (a rented home given up) or how="lost". status is the kind of house it is, by its owners' wealth and standing.`,
     `- At the start of a game (or when a character joins), when it makes sense that a character already has a home, or the player says where they live, record it with how="start": a house that fits their wealth and standing, in the settlement they live in.`,
   ];
@@ -381,4 +381,52 @@ export function worldHomesRentDue(
     const months = Math.floor((day - home.day) / WORLD_HOME_RENT_DAYS);
     return months >= 1 ? [{ home, months }] : [];
   });
+}
+
+// ── Land tax (owner 2026-12-22, like Kenshi): land the party owns in or near a settlement is taxed by it ──
+
+/** Days between one land tax and the next. */
+export const WORLD_LAND_TAX_DAYS = 30;
+/** Months of tax that can go unpaid: at the next one missed, the settlement takes the property. */
+export const WORLD_LAND_TAX_GRACE = 1;
+const TAX_PROSPERITY: Record<string, number> = { thriving: 1.2, modest: 1, struggling: 0.85 };
+
+/** The share of what owned land is worth that a settlement takes each month: more in a big or thriving place, and a
+ *  little of each settlement's own (seeded), from 0.3% to 1%. */
+export function worldLandTaxRate(
+  seed: number,
+  town: { id: string; rank?: number; prosperity?: string | null },
+): number {
+  let h = 2166136261 ^ (seed >>> 0);
+  for (const c of `tax|${town.id}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0;
+  const own = 0.85 + (((h ^ (h >>> 15)) >>> 0) / 4294967296) * 0.3;
+  const size = 0.003 + 0.001 * Math.min(4, Math.max(0, town.rank ?? 0));
+  const rate = size * (TAX_PROSPERITY[town.prosperity ?? ""] ?? 1) * own;
+  return Math.round(Math.min(0.01, Math.max(0.003, rate)) * 10000) / 10000;
+}
+
+/** The settlement that taxes land at a place: the place itself when it is one, else the nearest settlement within
+ *  `reach` cells (a day's walk); out past that, nobody collects. */
+export function worldTaxingTown<P extends { id: string; at: { x: number; y: number }; rank?: number }>(
+  places: readonly P[],
+  placeId: string,
+  reach: number,
+): P | undefined {
+  const at = places.find((p) => p.id === placeId);
+  if (!at) return undefined;
+  if (at.rank !== undefined) return at;
+  let best: P | undefined;
+  let far = reach;
+  for (const p of places) {
+    if (p.rank === undefined) continue;
+    const d = Math.hypot(p.at.x - at.at.x, p.at.y - at.at.y);
+    if (d <= far) [best, far] = [p, d];
+  }
+  return best;
+}
+
+/** A month's land tax on property worth `worth`, in the smallest coin. */
+export function worldLandTax(worth: number, rate: number): number {
+  return Math.max(1, Math.round(Math.max(0, worth) * rate));
 }

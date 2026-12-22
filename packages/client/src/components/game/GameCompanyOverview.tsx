@@ -17,7 +17,7 @@ import { useGameModeStore } from "../../stores/game-mode.store";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
 import { Modal } from "../ui/Modal";
 
-const JOBS = ["rest", "gather", "craft", "sell", "work", "guard"] as const;
+const JOBS = ["rest", "gather", "farm", "craft", "sell", "work", "guard"] as const;
 
 /** Everyone in reserve on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
  *  and anything that has gone wrong. Reads what the Party pane reads; no model call. */

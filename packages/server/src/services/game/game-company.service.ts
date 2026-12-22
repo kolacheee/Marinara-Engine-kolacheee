@@ -7,6 +7,7 @@ import {
   companyStash,
   companyBuildingId,
   companyPropertyAsk,
+  companyBuildingWords,
   companyStations,
   companyCanInstall,
   companyConvoy,
@@ -49,6 +50,7 @@ import {
   normalizeGameInventoryStacks,
   worldHasMagic,
   worldGatherDifficulty,
+  worldRichesAt,
   gameLoyaltyBook,
   type CompanyJobPlace,
   type CompanyJobWorld,
@@ -59,6 +61,11 @@ import {
   companyFreeCaptives,
   companyReserveHurt,
   worldSites,
+  worldLandTax,
+  worldLandTaxRate,
+  worldRoamGrid,
+  worldTaxingTown,
+  type CompanyLandTax,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
@@ -151,10 +158,28 @@ async function hydrateCompany(
     ...replies.ledger,
     ...readToldLedger(worldHomesPendingFromMetadata(meta).join("")),
   ]);
+  // Land tax (owner 2026-12-22, like Kenshi): owned land pays the settlement it stands in, or the nearest one within
+  // a day's walk.
+  const reach = 1 / Math.max(1 / 64, worldRoamGrid(world).perCell);
+  const taxOf = (home: (typeof present.homes & object)[number], worth: number, prior?: CompanyLandTax) => {
+    if (home.how === "rented" || !money) return undefined;
+    const town = worldTaxingTown(world.world.places, home.placeId, reach);
+    if (!town) return undefined;
+    const kind = home.kind ?? "home";
+    const value = worth > 0 ? worth : companyPropertyAsk(kind, town.rank ?? 0, money.everyday).price;
+    return {
+      townId: town.id,
+      townName: town.name,
+      perMonth: worldLandTax(value, worldLandTaxRate(world.world.seed, town)),
+      nextDay: prior?.nextDay ?? home.day + 30,
+      ...(prior?.owed ? { owed: prior.owed, missed: prior.missed ?? 1 } : {}),
+    } satisfies CompanyLandTax;
+  };
   company.buildings = (present.homes ?? []).map((home) => {
     const prior = company.buildings.find((b) => companyBuildingId(b) === companyBuildingId(home));
     const rent =
       home.priceWords && money ? (gameHomeWorth(home.priceWords, money) ?? home.price ?? 0) : (home.price ?? 0);
+    const tax = taxOf(home, rent, prior?.tax);
     return {
       ...home,
       kind: home.kind ?? "home",
@@ -167,6 +192,8 @@ async function hydrateCompany(
       lapsed: prior?.lapsed,
       lapseRecorded: prior?.lapseRecorded,
       ...(prior?.upgrades ? { upgrades: prior.upgrades } : {}),
+      ...(tax ? { tax } : {}),
+      ...(prior?.seized ? { seized: true } : {}),
     } satisfies CompanyBuilding;
   });
   // Keep lapsed records as tombstones so a delayed GM echo cannot renew a failed rental.
@@ -255,16 +282,23 @@ function companyJobWorld(
     if (!at) continue;
     const near = nodes.filter((n) => Math.hypot(n.at.x - at.at.x, n.at.y - at.at.y) <= 8); // a day's walk out and back
     const town = at.rank !== undefined;
+    // the land is the place's own, though the walk may cross into the next
+    const riches = worldRichesAt(world, at.at);
+    const soil = [...riches.values()].find((each) => each.kind === "crop");
     places[at.id] = {
       ...(town ? { townId: at.id, rank: at.rank } : {}),
       gather: [
         ...new Map(
           near.map((n) => [
-            n.kind,
-            { kind: n.kind, item: n.item, rare: n.rare, difficulty: worldGatherDifficulty(world, n) },
+            n.item,
+            {
+              ...(riches.get(n.item) ?? { kind: n.kind, item: n.item, rare: n.rare }),
+              difficulty: worldGatherDifficulty(world, n),
+            },
           ]),
         ).values(),
       ],
+      ...(soil ? { farm: { ...soil, difficulty: 3 } } : {}),
       recipes,
       worth,
       taste: town ? worldTownTaste(world, at.id, day, every) : null,
@@ -321,7 +355,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         let pending = worldHomesPendingFromMetadata(meta);
         for (const b of result.company.buildings.filter((b) => b.lapsed && !b.lapseRecorded)) {
           const name = world.world.places.find((p) => p.id === b.placeId)?.name ?? b.placeId;
-          const tag = tagFor(b, name, "left");
+          const tag = tagFor(b, name, b.seized ? "lost" : "left");
           // A busy pending ledger must not block upkeep. Retry the lapse tag after the next reply.
           if (
             pending.length < WORLD_HOMES_PENDING_MAX ||
@@ -395,7 +429,16 @@ export function createGameCompany(db: DB) {
       holders: holdersAt(meta, place.id),
       offers:
         town && money
-          ? COMPANY_BUILDINGS.map((kind) => ({ kind, ...companyPropertyAsk(kind, town.rank ?? 0, money.everyday) }))
+          ? COMPANY_BUILDINGS.map((kind) => {
+              const ask = companyPropertyAsk(kind, town.rank ?? 0, money.everyday);
+              // what owning it costs each month besides (owner 2026-12-22, like Kenshi)
+              return {
+                kind,
+                words: companyBuildingWords(kind, place.world!.kit),
+                ...ask,
+                tax: worldLandTax(ask.price, worldLandTaxRate(place.world!.world.seed, town)),
+              };
+            })
           : [],
       stations: place.world && money ? companyStations(place.world, money.everyday) : [],
       cart: town && money ? companyCartAsk(money.everyday) : null,
@@ -499,7 +542,7 @@ export function createGameCompany(db: DB) {
                 : undefined;
             if ("placeId" in action && action.placeId !== place.id) throw refused("elsewhere");
             if (action.action === "acquire") {
-              const words = `${action.kind} on the market street`;
+              const words = companyBuildingWords(action.kind, place.world.kit);
               if (company.buildings.some((b) => b.placeId === place.id && b.words === words && !b.lapsed))
                 throw refused("already-owned");
               const town = place.world.world.places.find((p) => p.id === place.id)!;

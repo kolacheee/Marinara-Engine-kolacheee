@@ -1490,6 +1490,9 @@ export interface TownHomeQuote {
   rent: number;
   priceSaid: string;
   rentSaid: string;
+  /** The settlement's land tax on it a month, once bought (owner 2026-12-22, like Kenshi). */
+  tax?: number;
+  taxSaid?: string;
   purse: number;
   purseSaid: string;
   owned: boolean;
