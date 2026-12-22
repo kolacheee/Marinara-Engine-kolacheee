@@ -243,6 +243,61 @@ assert.equal(settleCompany(meta, 4 * 1440 + 60).company.stashes.town!.money, 0);
   assert.ok(broke.lines.includes("Ada has nothing to eat."), broke.lines.join(" | "));
   const still = settleCompany({ ...poor(0), gameCompany: broke.company }, 3 * 1440 + 60, jobs);
   assert.deepEqual(still.lines, [], "the same hunger is not told again every day");
+  // With no food and no money, they eat the store's raw crops or fish, two for a day's meal, before they go hungry,
+  // and the journal says so once; ore and other goods are left alone (playtest: workers starved beside 992 barley).
+  const fields: CompanyJobWorld = {
+    ...jobs,
+    places: {
+      town: {
+        ...jobs.places.town!,
+        farm: { kind: "crop", item: "Barley", rare: "Golden wheat", difficulty: 3 },
+        gather: [...jobs.places.town!.gather, { kind: "fish", item: "Trout", rare: "Pike", difficulty: 2 }],
+      },
+    },
+  };
+  const stocked = (items: { name: string; quantity: number }[]) => {
+    const start = poor(0);
+    start.gameCompany.stashes.town!.items = items.map((item, i) => ({ id: `s${i}`, ...item }));
+    return start;
+  };
+  const farmed = settleCompany(
+    stocked([
+      { name: "Iron ore", quantity: 50 },
+      { name: "Barley", quantity: 3 },
+      { name: "Trout", quantity: 9 },
+    ]),
+    4 * 1440 + 60,
+    fields,
+  );
+  const left = (name: string) =>
+    farmed.company.stashes.town!.items.filter((s) => s.name === name).reduce((sum, s) => sum + s.quantity, 0);
+  assert.equal(farmed.company.members["npc:ada"]!.hungry, false, farmed.lines.join(" | "));
+  assert.equal(left("Iron ore"), 50, "ore is not food");
+  assert.equal(left("Barley") + left("Trout"), 12 - 6, "three days, two raw pieces a meal");
+  assert.equal(left("Bread"), 0, "no meal left over as bread");
+  assert.equal(farmed.lines.filter((line) => /eats raw/.test(line)).length, 1, farmed.lines.join(" | "));
+  const later = settleCompany({ ...poor(0), gameCompany: farmed.company }, 5 * 1440 + 60, fields);
+  assert.deepEqual(
+    later.lines.filter((line) => /eats raw/.test(line)),
+    [],
+    "told once",
+  );
+  // Bought food comes first: with money for it, the harvest is kept.
+  const paid = settleCompany(
+    {
+      ...stocked([{ name: "Barley", quantity: 10 }]),
+      gameCompany: {
+        ...stocked([]).gameCompany,
+        stashes: { town: { items: [{ id: "b", name: "Barley", quantity: 10 }], money: each * 10, orders: [] } },
+      },
+    },
+    4 * 1440 + 60,
+    fields,
+  );
+  assert.equal(paid.company.stashes.town!.items.find((s) => s.name === "Barley")?.quantity, 10);
+  // A single piece is not a meal: hungry with one barley left.
+  const scraps = settleCompany(stocked([{ name: "Barley", quantity: 1 }]), 2 * 1440 + 60, fields);
+  assert.ok(scraps.lines.includes("Ada has nothing to eat."), scraps.lines.join(" | "));
 }
 // The shop keeps what the smith posted beside it works with.
 {

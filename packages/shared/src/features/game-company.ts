@@ -139,6 +139,8 @@ export interface CompanyMemberState {
   wagePerDay: number;
   wagesOwed?: number;
   hungry?: boolean;
+  /** Living on the store's raw crops or fish, with no food and no money to buy it (told once when it starts). */
+  eatingRaw?: boolean;
   thirsty?: boolean;
   morale: number;
   supplies?: Record<string, WorldSupplyState>;
@@ -771,6 +773,14 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         );
       }
     }
+    // Raw food a store may hold: the crops and fish of the land around any of the company's places.
+    const rawFood = new Set(
+      Object.values(jobs?.places ?? {}).flatMap((p) =>
+        [...p.gather, ...(p.farm ? [p.farm] : [])]
+          .filter((land) => land.kind === "crop" || land.kind === "fish")
+          .flatMap((land) => [land.item.toLowerCase(), land.rare.toLowerCase()]),
+      ),
+    );
     for (const r of reserves) {
       // ponytail: someone on the road with a cart neither eats from nor works at a stash until it arrives.
       if ((company.carts ?? []).some((c) => c.trip?.members.includes(r.id))) continue;
@@ -808,6 +818,33 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
               stash.items.push({ id, name: item, quantity: n });
             }
           }
+        }
+        // The last resort before hunger (coordinator 2026-12-22, playtest: workers starved beside 992 barley): with no
+        // food and no money for it, they eat the store's raw crops or fish, two for a day's meal. Other goods stay.
+        if (accessible && supply.id !== "water") {
+          const names = supply.names.map((name) => name.toLowerCase());
+          const has = stash.items
+            .filter((s) => names.includes(s.name.toLowerCase()))
+            .reduce((sum, s) => sum + s.quantity, 0);
+          let meals = Math.max(0, supply.count * days - has);
+          const ate: string[] = [];
+          for (const stack of meals ? stash.items : []) {
+            if (!meals || !rawFood.has(stack.name.toLowerCase())) continue;
+            const eaten = Math.min(meals, Math.floor(stack.quantity / 2));
+            if (!eaten) continue;
+            stack.quantity -= eaten * 2;
+            meals -= eaten;
+            ate.push(stack.name);
+            const item = supply.stock ?? supply.names[0]!;
+            const there = stash.items.find((s) => s.name === item && !s.quality);
+            if (there) there.quantity += eaten;
+            else
+              stash.items.push({ id: `company-${supply.id}-${place}-${day}-${r.id}-raw`, name: item, quantity: eaten });
+          }
+          stash.items = stash.items.filter((s) => s.quantity > 0);
+          if (ate.length && !member.eatingRaw)
+            tell(`${r.name} has no food or money for it, and eats raw ${ate.join(" and ")} from the store.`, day);
+          member.eatingRaw = ate.length > 0;
         }
         const held = (name: string) =>
           accessible
