@@ -1313,6 +1313,8 @@ export function generatedEnemyToCombatant(enemy: CombatEnemy, index: number, fal
     element,
     combatClass,
     movementMode,
+    // How the board draws it: one of the setting's people, or a creature.
+    ...(enemy.is ? { foeKind: enemy.is } : {}),
     // The ruleset's own terms for this opponent, carried as the blueprint wrote them. The server is
     // what looks a creature up, clamps a proposal onto a tier and decides which of the three it
     // uses; a fight on any other style never reads them.
