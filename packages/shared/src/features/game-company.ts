@@ -101,6 +101,8 @@ export interface GameCompany {
   wear?: Record<string, number>;
   /** Carts the company owns, where each stands (owner 2026-12-22: sell from a cart in a settlement's square). */
   carts?: CompanyCart[];
+  /** The last whole day thieves were rolled for, so each day is rolled once however often the company settles. */
+  watchedDay?: number;
   /** Trading permits by settlement: the last day each is good for, and the settlement's name for the journal. */
   permits?: Record<string, { until: number; name: string; warned?: boolean }>;
 }
@@ -130,6 +132,14 @@ export function companyCartRisk(days: number, guards: number): { attacked: numbe
   return {
     attacked: Math.min(0.9, 0.08 * Math.max(1, days)),
     foughtOff: guards <= 0 ? 0 : Math.min(0.95, 0.45 + 0.2 * (guards - 1)),
+  };
+}
+/** The chance thieves try a company place on a given day, drawn by what it holds (in days of food) and put off by
+ *  its guards, and the chance the guards stop them (owner 2026-12-22). */
+export function companyTheftRisk(heldDays: number, guards: number): { attempt: number; foughtOff: number } {
+  return {
+    attempt: Math.min(0.15, Math.max(0, heldDays) / 2000) / (1 + guards),
+    foughtOff: guards <= 0 ? 0 : Math.min(0.95, 0.6 + 0.15 * (guards - 1)),
   };
 }
 /** What a hired guard asks for a trip: two days' food a day on the road. */
@@ -172,6 +182,7 @@ export function companyFromMetadata(meta: Record<string, unknown>): GameCompany 
     ...(raw?.wear ? { wear: raw.wear } : {}),
     ...(raw?.carts ? { carts: raw.carts } : {}),
     ...(raw?.permits ? { permits: raw.permits } : {}),
+    ...(raw?.watchedDay !== undefined ? { watchedDay: raw.watchedDay } : {}),
   });
 }
 export function companyStash(company: GameCompany, placeId: string): CompanyStash {
@@ -350,8 +361,29 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     homeStores[key] = [];
     lines.push(`Moved stored goods from ${building.words} into the place's company stash.`);
   }
-  // Carts on the road that have arrived: an attack on the way may have been fought off, or cost half the goods.
   let reservesMoved = false;
+  // Guards earn combat experience only for an attack actually fought off (owner 2026-12-22): a standard foe's worth
+  // each, as in a Classic fight.
+  const guardsFoughtOff = (ids: readonly string[]) => {
+    for (const id of ids) {
+      const r = reserves.find((one) => one.id === id);
+      const progression = readMarinaraCardProgression(r?.card?.marinara);
+      if (!r || !progression) continue;
+      const xp = scaleMarinaraXp({
+        base: marinaraFoeXp({ tier: "standard" }),
+        level: progression.level,
+        foeLevel: progression.level,
+        partyAverageLevel: progression.level,
+      });
+      const awarded = awardMarinaraXp(progression, xp);
+      r.card = { ...r.card, marinara: { ...progression, ...awarded.progression } };
+      reservesMoved = true;
+      lines.push(
+        `${r.name} gained ${xp} XP fending off the attack${awarded.levelUps.length ? ` and reached level ${awarded.progression.level}` : ""}.`,
+      );
+    }
+  };
+  // Carts on the road that have arrived: an attack on the way may have been fought off, or cost half the goods.
   for (const cart of company.carts ?? []) {
     const trip = cart.trip;
     if (!trip || trip.arrive > now) continue;
@@ -363,25 +395,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     if (roll(1) < risk.attacked) {
       if (roll(2) < risk.foughtOff) {
         lines.push(`${cart.words} was set upon on the road to ${trip.toName}; its guards fought the attackers off.`);
-        // Guards earn combat experience only for an attack actually fought off (owner 2026-12-22): a standard
-        // foe's worth each, as in a Classic fight.
-        for (const id of trip.members.slice(1)) {
-          const r = reserves.find((one) => one.id === id);
-          const progression = readMarinaraCardProgression(r?.card?.marinara);
-          if (!r || !progression) continue;
-          const xp = scaleMarinaraXp({
-            base: marinaraFoeXp({ tier: "standard" }),
-            level: progression.level,
-            foeLevel: progression.level,
-            partyAverageLevel: progression.level,
-          });
-          const awarded = awardMarinaraXp(progression, xp);
-          r.card = { ...r.card, marinara: { ...progression, ...awarded.progression } };
-          reservesMoved = true;
-          lines.push(
-            `${r.name} gained ${xp} XP fending off the attack${awarded.levelUps.length ? ` and reached level ${awarded.progression.level}` : ""}.`,
-          );
-        }
+        guardsFoughtOff(trip.members.slice(1));
       } else {
         const kept = Math.floor(cargo.length / 2);
         lines.push(
@@ -521,6 +535,55 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
     }
   }
+  // Thieves, once for each whole day since the last look: drawn by what a place holds, put off by its guards.
+  const today = Math.floor(now / 1440);
+  if (company.watchedDay === undefined) company.watchedDay = today - 1;
+  for (let day = company.watchedDay + 1; jobs && day < today; day++) {
+    for (const [placeId, stash] of Object.entries(company.stashes)) {
+      if (!companyCapacity(company, placeId)) continue;
+      const here = jobs.places[placeId] ?? Object.values(jobs.places)[0];
+      const worth = here?.worth ?? {};
+      const valueOf = (s: GameInventoryStack) => (worth[s.name.toLowerCase()] ?? worth[s.name] ?? 0) * s.quantity;
+      const held = stash.items.reduce((sum, s) => sum + valueOf(s), 0) + stash.money / Math.max(1, here?.dayFood ?? 1);
+      const guards = reserves.filter(
+        (r) =>
+          r.post.kind === "place" &&
+          r.post.placeId === placeId &&
+          company.members[r.id]?.job?.kind === "guard" &&
+          !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
+      );
+      const risk = companyTheftRisk(held, guards.length);
+      const seed = [...placeId].reduce(
+        (h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0,
+        (jobs.seed ^ Math.imul(day, 40503)) >>> 0,
+      );
+      const roll = (n: number) => ((Math.imul(seed ^ n, 2654435761) >>> 0) % 10000) / 10000;
+      if (roll(1) >= risk.attempt) continue;
+      const words =
+        companyBuildingsHere(company, placeId)[0]?.words ??
+        companyCartsHere(company, placeId)[0]?.words ??
+        "the company's goods";
+      if (roll(2) < risk.foughtOff) {
+        lines.push(`Thieves tried ${words} in the night; ${guards.map((g) => g.name).join(", ")} drove them off.`);
+        guardsFoughtOff(guards.map((g) => g.id));
+        continue;
+      }
+      const best = [...stash.items].sort((a, b) => valueOf(b) - valueOf(a))[0];
+      const takenMoney = Math.floor(stash.money / 4);
+      stash.money -= takenMoney;
+      const lost: string[] = [];
+      if (best) {
+        const n = Math.ceil(best.quantity / 2);
+        stash.items = stash.items.flatMap((s) =>
+          s !== best ? [s] : s.quantity > n ? [{ ...s, quantity: s.quantity - n }] : [],
+        );
+        lost.push(`${n} ${best.name}`);
+      }
+      if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
+      if (lost.length) lines.push(`Thieves broke into ${words} in the night and took ${lost.join(" and ")}.`);
+    }
+  }
+  company.watchedDay = Math.max(company.watchedDay, today - 1);
   // One line a worker for the whole stretch, however many days passed.
   for (const t of Object.values(worked)) {
     lines.push(

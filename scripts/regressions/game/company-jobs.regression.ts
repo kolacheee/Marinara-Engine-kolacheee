@@ -7,6 +7,7 @@ import {
   companyJobReason,
   companyPermitAsk,
   companyCartRisk,
+  companyTheftRisk,
   createMarinaraCardProgression,
   MARINARA_PARTY_TEMPERAMENTS,
   readMarinaraCardProgression,
@@ -301,4 +302,64 @@ for (const id of Array.from({ length: 120 }, (_, n) => `cart-${n}`)) {
   } else assert.equal(boAfter.xp, boProgression.xp, "no attack fought off, no XP");
 }
 assert.deepEqual([...outcomes].sort(), ["fought", "robbed", "safe"], "every outcome happens across trips");
-console.info("company jobs: gather, craft, sell, work, settle, tool wear, carts, permits and cart trips");
+// Thieves: drawn by what a place holds, put off by guards; each whole day is rolled once.
+assert.ok(companyTheftRisk(400, 0).attempt > companyTheftRisk(40, 0).attempt);
+assert.ok(companyTheftRisk(400, 2).attempt < companyTheftRisk(400, 0).attempt);
+assert.equal(companyTheftRisk(0, 0).attempt, 0);
+const rich = (): GameCompany => ({
+  buildings: [
+    {
+      placeId: "town",
+      words: "warehouse on the market street",
+      owners: ["Party"],
+      how: "bought",
+      price: 1,
+      kind: "warehouse",
+      stations: [],
+      shop: false,
+      market: true,
+      day: 0,
+      rentPerMonth: 0,
+      nextRentDay: 30,
+    },
+  ],
+  stashes: { town: { items: [{ id: "kn", name: "Iron knife", quantity: 2000 }], money: 4000, orders: [] } },
+  members: {},
+  supplies: [],
+  currency: [],
+  watchedDay: 0,
+});
+const robbed = settleCompany({ gameCompany: rich(), gameReserves: [] }, 60 * 1440 + 5, {
+  ...jobs,
+  say: (n) => `${n}c`,
+});
+const breakIns = robbed.lines.filter((l) => l.startsWith("Thieves broke into warehouse on the market street"));
+assert.ok(breakIns.length >= 2, robbed.lines.join(" | "));
+assert.match(breakIns[0]!, /took 1000 Iron knife and 1000c\.$/);
+assert.equal(robbed.company.watchedDay, 59);
+const robbedAgain = settleCompany({ gameCompany: robbed.company, gameReserves: [] }, 60 * 1440 + 600, jobs);
+assert.equal(
+  robbedAgain.lines.filter((l) => l.startsWith("Thieves")).length,
+  0,
+  "a day already rolled is not rolled again",
+);
+const guard: GameReserve = { ...bo, post: { kind: "place", placeId: "town" } };
+const guarded = rich();
+guarded.members["npc:bo"] = { since: 60 * 1440, wagePerDay: 0, morale: 50, job: { kind: "guard" } };
+const kept = settleCompany({ gameCompany: guarded, gameReserves: [guard] }, 60 * 1440 + 5, jobs);
+const tries = kept.lines.filter((l) => l.startsWith("Thieves"));
+assert.ok(tries.length < breakIns.length, "a guard puts thieves off");
+assert.ok(
+  kept.lines.some((l) => l.endsWith("Bo drove them off.")),
+  kept.lines.join(" | "),
+);
+assert.ok(
+  readMarinaraCardProgression(kept.reserves!.find((r) => r.id === "npc:bo")!.card?.marinara)!.xp > boProgression.xp,
+);
+const oldSave = settleCompany(
+  { gameCompany: { ...rich(), watchedDay: undefined }, gameReserves: [] },
+  60 * 1440 + 5,
+  jobs,
+);
+assert.equal(oldSave.lines.filter((l) => l.startsWith("Thieves")).length, 0, "no break-ins backdated on an old save");
+console.info("company jobs: gather, craft, sell, work, settle, tool wear, carts, permits, cart trips and theft");

@@ -206,9 +206,14 @@ function companyJobWorld(
   const worth = Object.fromEntries(worldGoodsWorth(world, every));
   const nodes = worldGatherNodes(world);
   const places: Record<string, CompanyJobPlace> = {};
-  for (const r of gameReservesFromMetadata(meta)) {
-    if (r.post.kind !== "place" || places[r.post.placeId]) continue;
-    const at = world.world.places.find((p) => p.id === (r.post as { placeId: string }).placeId);
+  // Where reserves are posted, and every company stash (thieves weigh what it holds).
+  const placeIds = [
+    ...gameReservesFromMetadata(meta).flatMap((r) => (r.post.kind === "place" ? [r.post.placeId] : [])),
+    ...Object.keys(company.stashes),
+  ];
+  for (const placeId of placeIds) {
+    if (places[placeId]) continue;
+    const at = world.world.places.find((p) => p.id === placeId);
     if (!at) continue;
     const near = nodes.filter((n) => Math.hypot(n.at.x - at.at.x, n.at.y - at.at.y) <= 4);
     const town = at.rank !== undefined;
