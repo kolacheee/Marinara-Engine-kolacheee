@@ -177,6 +177,13 @@ try {
     company: GameCompany;
   };
   assert.ok(routes.destinations.length);
+  // Each says what it pays well for and has plenty of, for a trade route.
+  assert.ok(
+    (routes.destinations as Array<{ wants?: string[]; plenty?: string[] }>).some(
+      (d) => d.wants?.length || d.plenty?.length,
+    ),
+    JSON.stringify(routes.destinations),
+  );
   const dest = routes.destinations[0]!;
   result = await act({
     action: "send-cart",

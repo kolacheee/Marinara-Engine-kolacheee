@@ -6076,6 +6076,7 @@
   "game.company.deposit": "Deposit",
   "game.company.destination": "Move to",
   "game.company.destinationDays": "{{name}} ({{days}} days)",
+  "game.company.destinationTaste": "Pays well for: {{wants}}. Has plenty of: {{plenty}}.",
   "game.company.edit": "Edit",
   "game.company.failed": "The company could not be updated.",
   "game.company.fed": "Fed",

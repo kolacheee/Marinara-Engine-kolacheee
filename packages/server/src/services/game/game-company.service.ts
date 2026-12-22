@@ -392,7 +392,23 @@ export function createGameCompany(db: DB) {
               .filter((p) => p.rank !== undefined && p.id !== town.id)
               .flatMap((p) => {
                 const route = worldTrip(place.world!, town.id, p.id);
-                return route ? [{ id: p.id, name: p.name, days: Math.max(1, Math.ceil(route.days)) }] : [];
+                if (!route) return [];
+                // What it pays well for and has plenty of now: carts buy cheap in one town and sell in another.
+                const taste = worldTownTaste(
+                  place.world!,
+                  p.id,
+                  Math.floor(companyNow(meta) / 1440),
+                  worldRecipes(place.world!),
+                );
+                return [
+                  {
+                    id: p.id,
+                    name: p.name,
+                    days: Math.max(1, Math.ceil(route.days)),
+                    wants: taste?.wants.slice(0, 4) ?? [],
+                    plenty: taste?.plenty.slice(0, 4) ?? [],
+                  },
+                ];
               })
               .sort((a, b) => a.days - b.days)
               .slice(0, 8)

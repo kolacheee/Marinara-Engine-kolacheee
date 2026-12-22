@@ -99,6 +99,17 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await company.getByRole("button", { name: /^Bigger store ·/ }).click();
     await expect(company.getByText("2 more beds, store 50% bigger")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("upgrades.png") });
+    // a cart, a week's permit, and a trip to another settlement with Dov selling
+    await company.getByRole("button", { name: /^Buy a cart ·/ }).click();
+    await expect(company.getByText(/^Carts here: 1 /)).toBeVisible();
+    await company.getByRole("button", { name: /^Permit for a week ·/ }).click();
+    await expect(company.getByText(/^Trading permit good through day \d+$/)).toBeVisible();
+    await expect(company.getByText(/^Pays well for: .*Has plenty of: /)).toBeVisible();
+    await company.getByRole("checkbox", { name: /^Dov/ }).check();
+    await expect(company.getByText("Dov (sells)")).toBeVisible();
+    await company.getByRole("button", { name: "Send Cart 1 with the stash's goods" }).click();
+    await expect(company.getByText(/^Cart 1 is on the road to .+, arriving on day \d+\.$/)).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("cart.png") });
     // everyone waiting, and what the company has, on one page
     await pane.getByRole("button", { name: "Company overview" }).click();
     const overview = page.locator('[data-component="GameCompanyOverview"]');

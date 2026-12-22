@@ -393,6 +393,17 @@ function SendCart({
           ))}
         </select>
       </label>
+      {(() => {
+        const dest = view.destinations.find((d) => d.id === to);
+        return dest?.wants?.length || dest?.plenty?.length ? (
+          <p>
+            {t("game.company.destinationTaste", {
+              wants: dest.wants?.join(", ") || "—",
+              plenty: dest.plenty?.join(", ") || "—",
+            })}
+          </p>
+        ) : null;
+      })()}
       {here.map((r) => (
         <label key={r.id} className="mr-3 inline-flex items-center gap-1">
           <input
