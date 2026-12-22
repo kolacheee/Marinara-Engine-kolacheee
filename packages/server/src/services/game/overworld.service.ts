@@ -133,6 +133,9 @@ import {
   worldTrip,
   worldTripFare,
   worldVehicleShopGoods,
+  worldToolShopGoods,
+  worldLandTax,
+  worldLandTaxRate,
   worldWalkFromMetadata,
   worldWalkJoined,
   worldWayNeeds,
@@ -437,7 +440,12 @@ export function createOverworld(db: DB) {
     const owned =
       (found.present.homes ?? []).some((home) => home.placeId === id && home.key === asked.key) ||
       pending.some((tag) => tag.includes(` house="${asked.key}"`));
-    const quote = gameHomeQuote(money, asked.house, prosperity, asked.empty, gameHomeStacks(chat.metadata));
+    const priced = gameHomeQuote(money, asked.house, prosperity, asked.empty, gameHomeStacks(chat.metadata));
+    // what owning it costs each month besides: the settlement's land tax (owner 2026-12-22, like Kenshi)
+    const tax = settlement
+      ? worldLandTax(priced.price, worldLandTaxRate(world.world.seed, { ...settlement, prosperity }))
+      : undefined;
+    const quote = tax === undefined ? priced : { ...priced, tax, taxSaid: worldHomeSaid(tax, money.family) };
     return { asked, meta, world, found, money, settlement, pending, owned, quote };
   };
 
@@ -997,6 +1005,7 @@ export function createOverworld(db: DB) {
     const kitGoods = [
       ...(world.kit.shop ?? []),
       ...worldSupplyShopGoods(world.kit),
+      ...worldToolShopGoods(world.kit),
       ...worldVehicleShopGoods(world.kit),
     ].filter((thing) => !thing.service);
     const kitEveryday = worldHomeEverydayPrice(
@@ -1054,6 +1063,18 @@ export function createOverworld(db: DB) {
         price,
         said: worldHomeSaid(price, money.family),
         ...(feeds ? { runsOn: feeds.names.at(-1)! } : {}),
+      });
+    }
+    // Tools (tools.ts): one for each kind of gathering and for farming, so the company's people can be set to the work.
+    for (const tool of worldToolShopGoods(world.kit)) {
+      const found = priced(tool.name);
+      if (!found || found.rank > town.rank) continue;
+      if (goods.some((each) => each.name === found.name)) continue;
+      goods.push({
+        supply: "tool",
+        name: found.name,
+        price: found.price,
+        said: worldHomeSaid(found.price, money.family),
       });
     }
     // Recipes to find (market.ts): the ones this town sells this season, until the party has them.

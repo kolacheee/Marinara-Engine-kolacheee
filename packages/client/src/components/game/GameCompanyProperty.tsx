@@ -5,6 +5,7 @@ import {
   companyBuildingsHere,
   companyCapacity,
   companyHasShop,
+  companyTaxed,
   companyJobReason,
   companyOrdersSchema,
   type CompanyOrder,
@@ -61,12 +62,15 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                   .filter(
                     (o) =>
                       !companyBuildingsHere(data.company, data.placeId).some(
-                        (b) => b.words === `${keyPart(o.kind)} on the market street`,
+                        (b) => b.words === (o.words ?? `${o.kind} on the market street`),
                       ),
                   )
                   .map((o) => (
                     <div key={o.kind}>
                       <p>{t(`game.company.building.${keyPart(o.kind)}`)}</p>
+                      {o.tax ? (
+                        <p>{t("game.company.taxOffer", { tax: worldHomeSaid(o.tax, data.company.currency) })}</p>
+                      ) : null}
                       <button
                         type="button"
                         className="ov-gpane__link mr-2"
@@ -140,6 +144,23 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                   <p className="first-letter:uppercase">
                     {b.words} · {t(`game.company.tenure.${b.how}`)}
                   </p>
+                  {companyTaxed(b) ? (
+                    <p>
+                      {t("game.company.tax", {
+                        tax: worldHomeSaid(b.tax.perMonth, data.company.currency),
+                        town: b.tax.townName,
+                        day: b.tax.nextDay,
+                      })}
+                    </p>
+                  ) : null}
+                  {companyTaxed(b) && b.tax.owed ? (
+                    <p>
+                      {t("game.company.taxOwed", {
+                        owed: worldHomeSaid(b.tax.owed, data.company.currency),
+                        town: b.tax.townName,
+                      })}
+                    </p>
+                  ) : null}
                   <p>
                     {t("game.company.stations", {
                       stations:

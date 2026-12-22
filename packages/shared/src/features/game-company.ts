@@ -1,7 +1,14 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import { z } from "zod";
 import type { WorldHome } from "./world/homes.js";
-import { worldHomeAsk, worldHomeSaid, worldHomeStoreKey, worldHomeStoresFromMetadata } from "./world/homes.js";
+import {
+  WORLD_LAND_TAX_DAYS,
+  WORLD_LAND_TAX_GRACE,
+  worldHomeAsk,
+  worldHomeSaid,
+  worldHomeStoreKey,
+  worldHomeStoresFromMetadata,
+} from "./world/homes.js";
 import { worldHasMagic, worldKitArtFamily } from "./world/art-family.js";
 import type { GameWorld } from "./world/game-world.js";
 import { worldGatherHash, type WorldRecipe } from "./world/gather.js";
@@ -29,7 +36,8 @@ import { marinaraPartyFighter, readMarinaraCardProgression } from "./marinara-pa
 import { readMarinaraVitals, restMarinaraVitals } from "./marinara-vitals.js";
 import type { WorldMarket } from "./world/market.js";
 
-export const COMPANY_BUILDINGS = ["home", "stall", "storefront", "workshop", "warehouse"] as const;
+/** A field is land just outside the settlement, worked for crops (a growing dome in a space setting). */
+export const COMPANY_BUILDINGS = ["home", "stall", "storefront", "workshop", "warehouse", "field"] as const;
 export type CompanyBuildingKind = (typeof COMPANY_BUILDINGS)[number];
 export const COMPANY_STATIONS = ["forge", "workbench", "still", "loom", "stove", "enchanting"] as const;
 export type CompanyStation = (typeof COMPANY_STATIONS)[number];
@@ -39,6 +47,7 @@ export const COMPANY_CAPACITY: Record<CompanyBuildingKind, number> = {
   storefront: 80,
   workshop: 100,
   warehouse: 240,
+  field: 20,
 };
 /** How many people a place can put up. Beyond the four in the party's camp, everyone needs one (hookup plan, phase 9). */
 export const COMPANY_BEDS: Record<CompanyBuildingKind, number> = {
@@ -47,6 +56,7 @@ export const COMPANY_BEDS: Record<CompanyBuildingKind, number> = {
   storefront: 2,
   workshop: 2,
   warehouse: 2,
+  field: 2,
 };
 /** A seller and two guards sleep by their cart. */
 const COMPANY_CART_BEDS = 3;
@@ -69,7 +79,24 @@ export interface CompanyBuilding extends WorldHome {
   lapseRecorded?: boolean;
   /** What was added to it: steps of two beds, steps of half its store, and the stations made better. */
   upgrades?: { beds?: number; store?: number; fine?: CompanyStation[] };
+  /** Land tax on what the party owns (owner 2026-12-22, like Kenshi), set by the server from the world: the settlement
+   *  that collects it, a month's tax, the day it next comes due, and what is owed from months that went unpaid. */
+  tax?: CompanyLandTax;
+  /** Taken by the settlement for unpaid land tax. */
+  seized?: boolean;
 }
+export interface CompanyLandTax {
+  townId: string;
+  townName: string;
+  perMonth: number;
+  nextDay: number;
+  owed?: number;
+  missed?: number;
+}
+/** Whether the company pays land tax on a building: one it owns (a rented one's rent covers it) that a settlement
+ *  near enough taxes. */
+export const companyTaxed = (b: CompanyBuilding): b is CompanyBuilding & { tax: CompanyLandTax } =>
+  !b.lapsed && b.how !== "rented" && !!b.tax;
 export const companyOrderSchema = z
   .object({
     kind: z.enum(["keep", "sell-over", "protect"]),
@@ -408,10 +435,17 @@ export function companyJobReason(
   if ((job.kind === "work" || job.kind === "guard") && !placeId) return "needs-place";
   return undefined;
 }
+/** What the company calls a building it takes at a place: on the market street, or a field on the edge of town. */
+export function companyBuildingWords(kind: CompanyBuildingKind, kit?: Parameters<typeof worldKitArtFamily>[0]): string {
+  if (kind !== "field") return `${kind} on the market street`;
+  return kit && worldKitArtFamily(kit) === "scifi"
+    ? "growing dome on the edge of the station"
+    : "field on the edge of town";
+}
 export function companyPropertyAsk(kind: CompanyBuildingKind, rank: number, everyday: number, prosperity?: string) {
-  const size = { home: 3, stall: 1, storefront: 2, workshop: 3, warehouse: 5 }[kind];
+  const size = { home: 3, stall: 1, storefront: 2, workshop: 3, warehouse: 5, field: 4 }[kind];
   return worldHomeAsk(
-    { w: size, d: size, st: 1, dist: kind === "workshop" ? "craft" : "ware" },
+    { w: size, d: size, st: 1, dist: kind === "workshop" ? "craft" : kind === "field" ? "cottage" : "ware" },
     prosperity,
     everyday * (1 + Math.max(0, rank) * 0.25),
   );
@@ -641,6 +675,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     now,
     ...reserves.map((r) => company.members[r.id]?.since ?? now),
     ...company.buildings.filter((b) => !b.lapsed && b.how === "rented").map((b) => b.nextRentDay * 1440),
+    ...company.buildings.filter(companyTaxed).map((b) => b.tax.nextDay * 1440),
   );
   for (let day = Math.floor(first / 1440); day <= Math.floor(now / 1440); day++) {
     for (const b of company.buildings) {
@@ -662,6 +697,42 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         );
       }
     }
+    // Land tax: each settlement's collector comes once a month for what the company owns there, told in one line a
+    // settlement. Paid from the place's own money first, then the purses; a month unpaid is owed, and at the next
+    // one missed the settlement takes the property.
+    const collected = new Map<string, { name: string; paid: number; on: string[] }>();
+    for (const b of company.buildings.filter(companyTaxed)) {
+      if (b.tax.nextDay > day) continue;
+      const due = b.tax.perMonth + (b.tax.owed ?? 0);
+      b.tax.nextDay += WORLD_LAND_TAX_DAYS;
+      if (pay(companyStash(company, b.placeId), due)) {
+        const town = collected.get(b.tax.townId) ?? { name: b.tax.townName, paid: 0, on: [] };
+        town.paid += due;
+        town.on.push(b.words);
+        collected.set(b.tax.townId, town);
+        delete b.tax.owed;
+        delete b.tax.missed;
+      } else if ((b.tax.missed ?? 0) < WORLD_LAND_TAX_GRACE) {
+        b.tax.owed = due;
+        b.tax.missed = (b.tax.missed ?? 0) + 1;
+        tell(
+          `${b.tax.townName}'s tax collector came for ${coin(due)} land tax on the ${b.words} and could not be paid; if next month's goes unpaid too, ${b.tax.townName} takes it.`,
+          day,
+        );
+      } else {
+        b.lapsed = true;
+        b.seized = true;
+        ended.push(b);
+        tell(
+          `${b.tax.townName} has seized the ${b.words} for unpaid land tax. Stored goods remain held for recovery if property is acquired here again.`,
+          day,
+        );
+      }
+    }
+    const listed = (words: string[]) =>
+      words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and the ${words.at(-1)}`;
+    for (const town of collected.values())
+      lines.push(`Paid ${coin(town.paid)} land tax to ${town.name} for the ${listed(town.on)}.`);
     for (const [placeId, permit] of Object.entries(company.permits ?? {})) {
       if (permit.until === day && !permit.warned) {
         permit.warned = true;
@@ -956,7 +1027,7 @@ function companyPlaceContext(
     });
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
-  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.`;
+  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.`;
 }
 
 /** Reserves who join a fight breaking out at this place: everyone posted here with a card of their own who isn't

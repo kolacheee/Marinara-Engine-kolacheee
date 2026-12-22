@@ -10,6 +10,8 @@ import {
   companyBuildingId,
   worldSites,
   type GameCompany,
+  worldLandTax,
+  worldLandTaxRate,
 } from "../../../packages/shared/src/index.js";
 const dir = mkdtempSync(join(tmpdir(), "company-property-"));
 process.env.DATA_DIR = dir;
@@ -85,6 +87,29 @@ try {
   assert.notEqual(JSON.stringify((await meta()).gameInventory), before);
   result = await act({ action: "acquire", kind: "warehouse", how: "bought" });
   assert.equal(result.statusCode, 200, result.body);
+  {
+    // Land tax (owner 2026-12-22, like Kenshi): what is owned pays the town each month; a rental pays none. The offers
+    // say it beside the price, and a field is for sale on the edge of town.
+    const taxed = await app.inject({ method: "GET", url: `/api/game/roster/company?chatId=${chat.id}` });
+    const seen = taxed.json<{
+      company: GameCompany;
+      offers: Array<{ kind: string; words: string; price: number; tax: number }>;
+    }>();
+    const rate = worldLandTaxRate(world.world.seed, town);
+    const warehouse = seen.company.buildings.find((b) => b.kind === "warehouse")!;
+    assert.equal(warehouse.tax?.townName, town.name);
+    assert.equal(warehouse.tax?.perMonth, worldLandTax(warehouse.price!, rate));
+    assert.equal(warehouse.tax?.nextDay, warehouse.day + 30);
+    assert.equal(seen.company.buildings.find((b) => b.kind === "stall")!.tax, undefined);
+    const offered = seen.offers.find((o) => o.kind === "field")!;
+    assert.equal(offered.words, "field on the edge of town");
+    assert.equal(offered.tax, worldLandTax(offered.price, rate));
+    result = await act({ action: "acquire", kind: "field", how: "rented" });
+    assert.equal(result.statusCode, 200, result.body);
+    assert.ok(
+      (await view()).company.buildings.some((b) => b.kind === "field" && b.words === "field on the edge of town"),
+    );
+  }
   result = await act({ action: "post", memberId: "npc:ada", placeId: town.id });
   assert.equal(result.statusCode, 200, result.body);
   const move = { action: "convoy", placeId: town.id, stackId: "tool", count: 1, from: {}, to: { stash: true } };

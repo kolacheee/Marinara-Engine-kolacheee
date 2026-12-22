@@ -17,7 +17,7 @@ export interface CompanyView {
   reserves: GameReserve[];
   holders: Array<string | null>;
   inventory: GameInventoryStack[];
-  offers: Array<{ kind: CompanyBuildingKind; price: number; rent: number }>;
+  offers: Array<{ kind: CompanyBuildingKind; words?: string; price: number; rent: number; tax?: number }>;
   stations: Array<{ kind: CompanyStation; words: string; price: number }>;
   /** A cart's price here, or null where none is sold. */
   cart?: number | null;
