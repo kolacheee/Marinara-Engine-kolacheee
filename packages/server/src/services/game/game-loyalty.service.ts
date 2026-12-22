@@ -2,6 +2,7 @@
 // how the story treats a companion, what the days bring, and one who has had enough walking out.
 import {
   activeGamePartyCards,
+  companyFromMetadata,
   gameLoyaltyAfter,
   gameLoyaltyBook,
   gameLoyaltyDay,
@@ -70,11 +71,17 @@ export function loyaltyDayPatch(
   const last = typeof meta.gameLoyaltyDay === "number" ? meta.gameLoyaltyDay : null;
   if (last !== null && now.day <= last) return null;
   if (meta.gameActiveState === "combat") return null; // nobody walks out of a fight
-  const names = gameCompanionNames(meta, now.player);
+  // Someone held captive can't walk out, and what they think of the company waits until they are freed.
+  const members = companyFromMetadata(meta).members;
+  const reserves = gameReservesFromMetadata(meta);
+  const captive = new Set(reserves.filter((r) => members[r.id]?.captive).map((r) => r.name));
+  // Those posted to a place eat there (settleCompany), not from the party's bags.
+  const posted = new Set(reserves.filter((r) => r.post.kind === "place").map((r) => r.name));
+  const names = gameCompanionNames(meta, now.player).filter((name) => !captive.has(name));
   let book = gameLoyaltyBook(meta);
   // a long journey told in one line is not a month of hunger
   if (now.hungry && last !== null)
-    for (const name of names)
+    for (const name of names.filter((each) => !posted.has(each)))
       for (let day = 0; day < Math.min(3, now.day - last); day++) book = gameLoyaltyAfter(book, name, "hungry").book;
   const told = gameLoyaltyDay(book, names, now.day);
   const lines = [

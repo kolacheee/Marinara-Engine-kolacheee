@@ -555,8 +555,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       return;
     }
     const progression = readMarinaraCardProgression(r.card?.marinara);
-    if (!r.card || !progression) return;
-    const most = marinaraPartyFighter(r.id, r.name, progression).maxHp;
+    if (!r.card) return;
+    // Someone whose card has no Classic fighter yet (never fought, or another ruleset's game) is hurt as a plain one.
+    const most = progression ? marinaraPartyFighter(r.id, r.name, progression).maxHp : 30;
     const vitals = readMarinaraVitals(r.card) ?? { hpLost: 0, mpLost: 0 };
     const hpLost = Math.min(most - 1, vitals.hpLost + Math.ceil(most * (0.3 + 0.4 * rolls[1])));
     if (hpLost <= vitals.hpLost) return;

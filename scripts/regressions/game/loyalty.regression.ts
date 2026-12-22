@@ -96,6 +96,28 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
   // a hungry day wears on everybody
   const starved = loyaltyDayPatch(meta, { ...now, day: 10, hungry: true })!;
   assert.equal(gameLoyaltyBook(starved.metadata).ana!.warned, 10);
+  // but not on someone posted to a place, who eats there; and a captive can't walk out
+  const away = {
+    ...meta,
+    gameReserves: [{ id: "npc:di", name: "Di", card: { name: "Di" }, post: { kind: "place", placeId: "town" } }],
+    gameLoyalty: { ...(meta.gameLoyalty as object), di: { value: 0, warned: 1 } },
+  };
+  assert.equal(
+    gameLoyaltyBook(loyaltyDayPatch({ ...away, gameLoyalty: {} }, { ...now, day: 10, hungry: true })!.metadata).di,
+    undefined,
+  );
+  const left = (more: object) =>
+    /Di has left/u.test(JSON.stringify(loyaltyDayPatch({ ...away, ...more }, { ...now, day: 10 })!.metadata));
+  const captive = { placeId: "cave", name: "the cave", ransom: 5, day: 8 };
+  const member = { since: 0, wagePerDay: 0, morale: 50 };
+  const held = {
+    buildings: [],
+    stashes: {},
+    supplies: [],
+    currency: [],
+    members: { "npc:di": { ...member, captive } },
+  };
+  assert.deepEqual([left({}), left({ gameCompany: held })], [true, false]);
 
   const bond = (action: string, npcId = "Ana") => loyaltyBondPatch(meta, [{ npcId, action }]);
   assert.equal(gameLoyaltyBook(bond("rescued")).ana!.value, 24);

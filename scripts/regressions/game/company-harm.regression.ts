@@ -125,6 +125,14 @@ for (let n = 0; n < 200; n++) {
   if (after.company.members["npc:ada"]?.captive) seen.add("ada taken");
 }
 assert.deepEqual([...seen].sort(), ["ada taken", "hurt", "taken"], [...seen].join());
+// Someone who never fought a Classic fight has no hit points written yet, and is hurt all the same.
+{
+  const plain = { ...bo, card: { name: "Bo" } };
+  const hurt = Array.from({ length: 40 }, (_, n) =>
+    settleCompany({ gameCompany: roadCompany(`cart-${n}`), gameReserves: [ada, plain] }, 3 * 1440 + 10, jobs),
+  ).find((after) => after.lines.some((l) => l.startsWith("Bo was hurt")))!;
+  assert.ok(companyLaidUp(hurt.reserves!.find((r) => r.id === "npc:bo")!));
+}
 
 // Hurt: no work while hurt; past half their hit points, no fights either; days in a bed mend them, told once.
 const hurtBo = (hpLost: number): GameReserve => ({
