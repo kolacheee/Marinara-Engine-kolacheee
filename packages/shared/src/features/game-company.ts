@@ -1,7 +1,7 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import { z } from "zod";
 import type { WorldHome } from "./world/homes.js";
-import { worldHomeAsk, worldHomeStoreKey, worldHomeStoresFromMetadata } from "./world/homes.js";
+import { worldHomeAsk, worldHomeSaid, worldHomeStoreKey, worldHomeStoresFromMetadata } from "./world/homes.js";
 import { worldHasMagic, worldKitArtFamily } from "./world/art-family.js";
 import type { GameWorld } from "./world/game-world.js";
 import type { WorldRecipe } from "./world/gather.js";
@@ -25,7 +25,8 @@ import { payGameInventoryCoinsTogether } from "../utils/game-inventory-coins.js"
 import { companyJobDay, companyJobLine, type CompanyJobWorld } from "./game-company-jobs.js";
 import { awardMarinaraXp, scaleMarinaraXp } from "./marinara-classes.js";
 import { marinaraFoeXp } from "./marinara-combat.js";
-import { readMarinaraCardProgression } from "./marinara-party.js";
+import { marinaraPartyFighter, readMarinaraCardProgression } from "./marinara-party.js";
+import { readMarinaraVitals, restMarinaraVitals } from "./marinara-vitals.js";
 import type { WorldMarket } from "./world/market.js";
 
 export const COMPANY_BUILDINGS = ["home", "stall", "storefront", "workshop", "warehouse"] as const;
@@ -112,6 +113,16 @@ export interface CompanyMemberState {
   thirsty?: boolean;
   morale: number;
   supplies?: Record<string, WorldSupplyState>;
+  /** Taken in an attack the company lost, and held until freed. */
+  captive?: CompanyCaptive;
+}
+/** Where a reserve taken by thieves or road attackers is held, at a real place on the map, and what the takers ask:
+ *  a fight won there or the ransom paid there frees them (owner 2026-12-22: hurt or taken, never killed). */
+export interface CompanyCaptive {
+  placeId: string;
+  name: string;
+  ransom: number;
+  day: number;
 }
 export interface CompanyStash {
   items: GameInventoryStack[];
@@ -142,6 +153,8 @@ export interface CompanyCart {
   trip?: CompanyCartTrip;
 }
 export interface CompanyCartTrip {
+  /** Where it set out from (trips sent before this was kept have only its name). */
+  from?: string;
   to: string;
   toName: string;
   fromName: string;
@@ -169,6 +182,54 @@ export function companyTheftRisk(heldDays: number, guards: number): { attempt: n
     attempt: Math.min(0.15, Math.max(0, heldDays) / 2000) / (1 + guards),
     foughtOff: guards <= 0 ? 0 : Math.min(0.95, 0.6 + 0.15 * (guards - 1)),
   };
+}
+/** The hit points a reserve is down, from their card. */
+export function companyReserveHurt(reserve: GameReserve): number {
+  return readMarinaraVitals(reserve.card ?? undefined)?.hpLost ?? 0;
+}
+/** Hurt past half their hit points (or hurt at all, where no fighter's card says how many they have): too badly hurt
+ *  to join a fight. Any hurt keeps a reserve from work until mended. */
+export function companyLaidUp(reserve: GameReserve): boolean {
+  const hurt = companyReserveHurt(reserve);
+  if (!hurt) return false;
+  const progression = readMarinaraCardProgression(reserve.card?.marinara);
+  const most = progression ? marinaraPartyFighter(reserve.id, reserve.name, progression).maxHp : 0;
+  return !most || hurt * 2 >= most;
+}
+/** What the takers ask for one of the company: ten days' food for each level. */
+export const companyRansomAsk = (everyday: number, level: number) =>
+  Math.max(1, Math.round(everyday * 10 * Math.max(1, level)));
+/** A reserve set free: they go back to their post, and their days count from now. */
+export function companyFreeCaptives(
+  meta: Record<string, unknown>,
+  placeId: string | undefined,
+  now: number,
+  how: "fight" | "ransom",
+  only?: string,
+): { company: GameCompany; freed: string[] } | null {
+  if (!placeId) return null;
+  const company = companyFromMetadata(meta);
+  const freed: string[] = [];
+  const today = Math.floor(now / 1440);
+  for (const r of gameReservesFromMetadata(meta)) {
+    const member = company.members[r.id];
+    if (!member?.captive || member.captive.placeId !== placeId || (only && only !== r.id)) continue;
+    const held = member.captive.name;
+    delete member.captive;
+    member.since = now;
+    freed.push(r.name);
+    company.news = [
+      ...(company.news ?? []),
+      {
+        day: today,
+        text:
+          how === "fight"
+            ? `${r.name} was freed at ${held} when the party won the fight there.`
+            : `${r.name} was let go at ${held} for the ransom.`,
+      },
+    ].slice(-8);
+  }
+  return freed.length ? { company, freed } : null;
 }
 /** What a hired guard asks for a trip: two days' food a day on the road. */
 export const companyGuardAsk = (everyday: number, days: number) =>
@@ -477,6 +538,32 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       );
     }
   };
+  const coin = (amount: number) => jobs?.say?.(amount) ?? String(amount);
+  // An attack the company lost: each of its people there is hurt or, now and then, taken and held at a real place
+  // nearby; never killed (owner 2026-12-22). Told once, as it happens.
+  const harm = (r: GameReserve, rolls: [number, number], near: readonly string[], day: number, attack: string) => {
+    const member = (company.members[r.id] ??= { since: now, wagePerDay: 0, morale: 50 });
+    const held = rolls[0] < 0.3 ? jobs?.hideout?.(near) : undefined;
+    if (held) {
+      const level = readMarinaraCardProgression(r.card?.marinara)?.level ?? 1;
+      const ransom = companyRansomAsk(jobs?.places[near[near.length - 1]!]?.dayFood ?? 1, level);
+      member.captive = { placeId: held.id, name: held.name, ransom, day };
+      tell(
+        `${r.name} was taken in ${attack} and is held at ${held.name}; the takers ask ${coin(ransom)} to let them go.`,
+        day,
+      );
+      return;
+    }
+    const progression = readMarinaraCardProgression(r.card?.marinara);
+    if (!r.card || !progression) return;
+    const most = marinaraPartyFighter(r.id, r.name, progression).maxHp;
+    const vitals = readMarinaraVitals(r.card) ?? { hpLost: 0, mpLost: 0 };
+    const hpLost = Math.min(most - 1, vitals.hpLost + Math.ceil(most * (0.3 + 0.4 * rolls[1])));
+    if (hpLost <= vitals.hpLost) return;
+    r.card = { ...r.card, marinaraVitals: { ...vitals, hpLost } };
+    reservesMoved = true;
+    tell(`${r.name} was hurt in ${attack} and can't work until mended.`, day);
+  };
   // Carts on the road that have arrived: an attack on the way may have been fought off, or cost half the goods.
   for (const cart of company.carts ?? []) {
     const trip = cart.trip;
@@ -498,6 +585,17 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           arrived,
         );
         cargo = cargo.slice(0, kept);
+        trip.members.forEach((id, n) => {
+          const r = reserves.find((one) => one.id === id);
+          if (r)
+            harm(
+              r,
+              [roll(10 + 2 * n), roll(11 + 2 * n)],
+              [trip.from ?? trip.to, trip.to],
+              arrived,
+              `the robbery on the road to ${trip.toName}`,
+            );
+        });
       }
     }
     const stash = companyStash(company, trip.to);
@@ -511,12 +609,12 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       reservesMoved = true;
       if (company.members[id]) company.members[id]!.since = trip.arrive;
     }
+    const came = trip.members.filter((id) => !company.members[id]?.captive);
     tell(
-      `${cart.words} reached ${trip.toName} from ${trip.fromName}${trip.members.length ? ` with ${trip.members.map((id) => reserves.find((r) => r.id === id)?.name ?? id).join(", ")}` : ""}.`,
+      `${cart.words} reached ${trip.toName} from ${trip.fromName}${came.length ? ` with ${came.map((id) => reserves.find((r) => r.id === id)?.name ?? id).join(", ")}` : ""}.`,
       arrived,
     );
   }
-  const coin = (amount: number) => jobs?.say?.(amount) ?? String(amount);
   /** Food and water bought for each place in this stretch, told in one line. */
   const bought: Record<string, number> = {};
   const pay = (stash: CompanyStash, amount: number) => {
@@ -571,6 +669,8 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     for (const r of reserves) {
       // ponytail: someone on the road with a cart neither eats from nor works at a stash until it arrives.
       if ((company.carts ?? []).some((c) => c.trip?.members.includes(r.id))) continue;
+      // ponytail: someone held captive neither eats nor works nor mends until freed, and their days start again then.
+      if (company.members[r.id]?.captive) continue;
       const member = (company.members[r.id] ??= { since: now, wagePerDay: 0, morale: 50 });
       const until = Math.min(now, (day + 1) * 1440 - 1);
       if (until - member.since < 1440) continue;
@@ -648,8 +748,24 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
             : `${r.name} was paid the wages owed.`,
           day,
         );
-      // The days' work, after the day's food: a hungry worker still works (loyalty frets about hunger).
+      // Wounds mend with days in a bed (a building's here, or the camp's): half of what is left each day, every
+      // other day while hungry. Any wound keeps them from work.
+      const hurt = companyReserveHurt(r);
+      if (hurt && (r.post.kind === "camp" || (!!place && companyBeds(company, place) > 0))) {
+        let card = r.card!;
+        for (let d = days - 1; d >= 0; d--)
+          if (!member.hungry || (day - d) % 2 === 0) card = restMarinaraVitals([card], "half")?.[0] ?? card;
+        r.card = card;
+        reservesMoved = true;
+        if (!companyReserveHurt(r)) tell(`${r.name} has mended and can work again.`, day);
+      }
       const job = member.job;
+      if (hurt && job && job.kind !== "rest") {
+        member.jobStopped = "hurt";
+        continue;
+      }
+      if (member.jobStopped === "hurt") delete member.jobStopped;
+      // The days' work, after the day's food: a hungry worker still works (loyalty frets about hunger).
       if (jobs && job && job.kind !== "rest" && job.kind !== "guard") {
         const tally = (worked[r.id] ??= {
           name: r.name,
@@ -712,6 +828,8 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           r.post.kind === "place" &&
           r.post.placeId === placeId &&
           company.members[r.id]?.job?.kind === "guard" &&
+          !company.members[r.id]?.captive &&
+          !companyReserveHurt(r) &&
           !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
       );
       const risk = companyTheftRisk(held, guards.length);
@@ -746,6 +864,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
       if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
       if (lost.length) tell(`Thieves broke into the ${words} in the night and took ${lost.join(" and ")}.`, day);
+      guards.forEach((g, n) =>
+        harm(g, [roll(10 + 2 * n), roll(11 + 2 * n)], [placeId], day, `the break-in at the ${words}`),
+      );
     }
   }
   company.watchedDay = Math.max(company.watchedDay, today - 1);
@@ -791,9 +912,18 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
   const onRoad = (company.carts ?? []).flatMap((c) =>
     c.trip ? [`${c.words} is on the road from ${c.trip.fromName} to ${c.trip.toName}.`] : [],
   );
+  const held = gameReservesFromMetadata(meta).flatMap((r) => {
+    const captive = company.members[r.id]?.captive;
+    return captive
+      ? [
+          `${r.name} of the company is held captive at ${captive.name}; a fight the party wins there, or a ransom of ${worldHomeSaid(captive.ransom, company.currency)} paid there, frees them.`,
+        ]
+      : [];
+  });
   return [
     ...places.map((place) => companyPlaceContext(meta, company, place, nameOf)),
     ...onRoad,
+    ...held,
     ...(news.length
       ? [
           `Word from the company's places, which the party may hear as a letter, a messenger or a rumour when it fits: ${news.map((n) => n.text).join(" ")}`,
@@ -809,11 +939,12 @@ function companyPlaceContext(
 ): string {
   const buildings = companyBuildingsHere(company, place);
   const waiting = gameReservesFromMetadata(meta)
-    .filter((r) => r.post.kind === "place" && r.post.placeId === place)
+    .filter((r) => r.post.kind === "place" && r.post.placeId === place && !company.members[r.id]?.captive)
     .map((r) => {
       const member = company.members[r.id];
       const job = member?.job?.kind ?? "rest";
-      return `${r.name} (${job}${member?.jobStopped ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""})`;
+      const hurt = companyLaidUp(r) ? ", badly hurt, not fighting" : companyReserveHurt(r) ? ", hurt" : "";
+      return `${r.name} (${job}${member?.jobStopped && member.jobStopped !== "hurt" ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""}${hurt})`;
     });
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
@@ -821,7 +952,7 @@ function companyPlaceContext(
 }
 
 /** Reserves who join a fight breaking out at this place: everyone posted here with a card of their own who isn't
- *  away on the road with a cart (plan item 8). They fight beside the active party, even past its size. */
+ *  away on the road with a cart, held captive or badly hurt (plan item 8). They fight beside the active party, even past its size. */
 export function companyFightersAt(meta: Record<string, unknown>, placeId: string | undefined): GameReserve[] {
   if (!placeId) return [];
   const company = companyFromMetadata(meta);
@@ -830,6 +961,8 @@ export function companyFightersAt(meta: Record<string, unknown>, placeId: string
       !!r.card &&
       r.post.kind === "place" &&
       r.post.placeId === placeId &&
+      !company.members[r.id]?.captive &&
+      !companyLaidUp(r) &&
       !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
   );
 }

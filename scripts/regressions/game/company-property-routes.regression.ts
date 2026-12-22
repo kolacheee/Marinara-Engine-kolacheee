@@ -8,6 +8,7 @@ import {
   parseWorldKit,
   worldBriefSchema,
   companyBuildingId,
+  worldSites,
   type GameCompany,
 } from "../../../packages/shared/src/index.js";
 const dir = mkdtempSync(join(tmpdir(), "company-property-"));
@@ -202,6 +203,33 @@ try {
     placeId: dest.id,
   });
   assert.match(JSON.stringify(after.gameJournal), /Cart 1 reached/);
+  // A captive is freed by a ransom paid where they are held, out at a site, and nowhere else.
+  const site = worldSites(world)[0]!;
+  assert.ok(site, "the world has a site to hold a captive at");
+  const company = (await meta()).gameCompany as GameCompany;
+  company.members["npc:ada"] = {
+    ...company.members["npc:ada"]!,
+    captive: { placeId: site.id, name: site.name, ransom: 50, day: 1 },
+  };
+  await chats.patchMetadata(chat.id, { gameCompany: company });
+  result = await act({ action: "ransom", memberId: "npc:ada" });
+  assert.equal(result.statusCode, 409, result.body);
+  assert.equal(result.json().reason, "elsewhere");
+  await chats.createMessage({
+    chatId: chat.id,
+    role: "assistant",
+    content: `[place: name="${site.name}" result="ok"]`,
+  });
+  assert.equal(((await view()) as unknown as { heldHere: string }).heldHere, site.id);
+  const purse = JSON.stringify((await meta()).gameInventory);
+  result = await act({ action: "ransom", memberId: "npc:ada" });
+  assert.equal(result.statusCode, 200, result.body);
+  const ransomed = await meta();
+  assert.equal((ransomed.gameCompany as GameCompany).members["npc:ada"]!.captive, undefined);
+  assert.notEqual(JSON.stringify(ransomed.gameInventory), purse, "the ransom is paid from the purse");
+  assert.match(JSON.stringify(ransomed.gameJournal), new RegExp(`to free Ada at ${site.name}`));
+  result = await act({ action: "ransom", memberId: "npc:ada" });
+  assert.equal(result.statusCode, 409, "nobody left to ransom");
   console.info("company property route regressions passed");
 } finally {
   await app.close();

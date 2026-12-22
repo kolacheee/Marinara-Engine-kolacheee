@@ -56,6 +56,9 @@ import {
   type GameInventoryStack,
   type CompanyBuilding,
   type GameWorld,
+  companyFreeCaptives,
+  companyReserveHurt,
+  worldSites,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
@@ -113,6 +116,7 @@ export const companyActionSchema = z.discriminatedUnion("action", [
     })
     .strict(),
   z.object({ action: z.literal("permit"), length: z.enum(["day", "week", "season"]) }).strict(),
+  z.object({ action: z.literal("ransom"), memberId: z.string() }).strict(),
 ]);
 export type CompanyAction = z.infer<typeof companyActionSchema>;
 export const companyNow = (meta: Record<string, unknown>) => {
@@ -278,6 +282,22 @@ function companyJobWorld(
     market: worldMarketFromMetadata(meta),
     supplies: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
     say: (amount) => worldHomeSaid(amount, money.family),
+    hideout: (near) => {
+      const at = near.flatMap((id) => world.world.places.find((p) => p.id === id)?.at ?? []);
+      if (!at.length) return undefined;
+      const x = at.reduce((sum, a) => sum + a.x, 0) / at.length;
+      const y = at.reduce((sum, a) => sum + a.y, 0) / at.length;
+      const away = (p: { at: { x: number; y: number } }) => Math.hypot(p.at.x - x, p.at.y - y);
+      // the nearest site (a cave, a ruin, a camp), else the nearest settlement that isn't one of these
+      const pick = (list: readonly (typeof world.world.places)[number][]) =>
+        list.reduce<(typeof list)[number] | undefined>(
+          (best, p) => (!best || away(p) < away(best) ? p : best),
+          undefined,
+        );
+      const held =
+        pick(worldSites(world)) ?? pick(world.world.places.filter((p) => p.rank !== undefined && !near.includes(p.id)));
+      return held ? { id: held.id, name: held.name } : undefined;
+    },
   };
 }
 
@@ -368,6 +388,7 @@ export function createGameCompany(db: DB) {
       reason,
       placeId: place.id,
       placeName: place.name,
+      heldHere: (meta.gameDungeonMap as { place?: string } | undefined)?.place ?? place.id,
       reserves: gameReservesFromMetadata(meta),
       placeNames: Object.fromEntries(place.world?.world.places.map((p) => [p.id, p.name]) ?? []),
       inventory: meta.gameInventory ?? [],
@@ -450,7 +471,8 @@ export function createGameCompany(db: DB) {
         db.transaction(() =>
           applyGameInventoryChangeHeld(db, chatId, async (stacks, meta) => {
             const { place, reason } = await context(chatId, meta);
-            if (reason) throw refused(reason);
+            // a ransom is paid where the captive is held, out of town as often as not
+            if (reason && !(action.action === "ransom" && reason !== "combat")) throw refused(reason);
             if (!place.world || !money) throw refused("unavailable");
             let company = await hydrateCompany(db, chatId, meta, place.world, money);
             const now = companyNow(meta);
@@ -590,7 +612,16 @@ export function createGameCompany(db: DB) {
               if (!route) throw refused("no-route");
               const days = Math.max(1, Math.ceil(route.days));
               const going = action.members.map((id) => reserves.find((r) => r.id === id));
-              if (going.some((r) => !r || r.post.kind !== "place" || r.post.placeId !== place.id))
+              if (
+                going.some(
+                  (r) =>
+                    !r ||
+                    r.post.kind !== "place" ||
+                    r.post.placeId !== place.id ||
+                    company.members[r.id]?.captive ||
+                    companyReserveHurt(r),
+                )
+              )
                 throw refused("member");
               if (action.hired) pay(companyGuardAsk(money.everyday, days) * action.hired);
               const stash = companyStash(company, place.id);
@@ -599,6 +630,7 @@ export function createGameCompany(db: DB) {
               const cargo = stash.items.filter((s) => !kept(s.name)).slice(0, COMPANY_CART_CAPACITY);
               stash.items = stash.items.filter((s) => !cargo.includes(s));
               cart.trip = {
+                from: place.id,
                 to: dest.id,
                 toName: dest.name,
                 fromName: place.name,
@@ -622,6 +654,21 @@ export function createGameCompany(db: DB) {
                 [place.id]: { until: Math.max(held, today - 1) + COMPANY_PERMIT_DAYS[action.length], name: place.name },
               };
               line = `Bought a trading permit in ${place.name} for ${worldHomeSaid(price, money.family)}, good through day ${company.permits[place.id]!.until}.`;
+            } else if (action.action === "ransom") {
+              const reserve = reserves.find((r) => r.id === action.memberId);
+              const captive = reserve && company.members[reserve.id]?.captive;
+              if (!reserve || !captive) throw refused("member");
+              const here = (meta.gameDungeonMap as { place?: string } | undefined)?.place ?? place.id;
+              if (captive.placeId !== here) throw refused("elsewhere");
+              pay(captive.ransom);
+              company = companyFreeCaptives(
+                { ...meta, gameCompany: company },
+                here,
+                now,
+                "ransom",
+                reserve.id,
+              )!.company;
+              line = `Paid ${worldHomeSaid(captive.ransom, money.family)} to free ${reserve.name} at ${captive.name}.`;
             } else if (action.action === "orders") {
               if (!companyCapacity(company, place.id)) throw refused("needs-building");
               companyStash(company, place.id).orders = action.orders;

@@ -36,7 +36,7 @@ export const gameRosterMoveSchema = z
   })
   .refine((move) => move.rest || move.call, "Say who rests or who joins");
 
-export type GameRosterMoveRefusal = GameRosterRefusal | "fighting" | "dungeon";
+export type GameRosterMoveRefusal = GameRosterRefusal | "fighting" | "dungeon" | "captive";
 
 export interface GameRosterMoveInput {
   /** Fresh metadata read inside the patchMetadata queue. */
@@ -65,6 +65,8 @@ export function moveInGameMetadata(input: GameRosterMoveInput):
   if (current.gameActiveState === "combat") return { ok: false, why: "fighting" };
   // the camp and the towns are outside: nobody reaches the party, or is sent back, until it leaves the dungeon
   if (current.gameDungeonMap) return { ok: false, why: "dungeon" };
+  // someone held captive comes back only once freed, by a fight won where they are held or a ransom
+  if (call && companyFromMetadata(current).members[call]?.captive) return { ok: false, why: "captive" };
   const setup = (current.gameSetupConfig ?? {}) as GameSetupConfig;
   const cards = Array.isArray(current.gameCharacterCards)
     ? (current.gameCharacterCards as Array<Record<string, unknown>>)

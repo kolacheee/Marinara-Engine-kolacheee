@@ -67,6 +67,9 @@ export interface CompanyJobWorld {
   supplies: readonly string[];
   /** An amount of money in the setting's words. */
   say?: (amount: number) => string;
+  /** Where people taken in an attack near these places are held: a real place on the map (the nearest site, or
+   *  else the nearest other settlement). None: nobody is taken. */
+  hideout?: (near: readonly string[]) => { id: string; name: string } | undefined;
 }
 
 /** Good spots a worker gets to in a day near their post: a spot grows back in days, so a day's walk finds only so many. */

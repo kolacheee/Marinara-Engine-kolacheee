@@ -442,17 +442,24 @@ assert.equal(
   "a day already rolled is not rolled again",
 );
 const guard: GameReserve = { ...bo, post: { kind: "place", placeId: "town" } };
-const guarded = rich();
-guarded.members["npc:bo"] = { since: 60 * 1440, wagePerDay: 0, morale: 50, job: { kind: "guard" } };
-const kept = settleCompany({ gameCompany: guarded, gameReserves: [guard] }, 60 * 1440 + 5, jobs);
-const tries = kept.lines.filter((l) => l.startsWith("Thieves"));
-assert.ok(tries.length < breakIns.length, "a guard puts thieves off");
+// Across nights and worlds a guard puts thieves off and drives some away, earning XP; one who loses is hurt and
+// stops guarding until mended (company-harm.regression.ts).
+let guardedBreakIns = 0;
+let openBreakIns = 0;
+let drove: ReturnType<typeof settleCompany> | undefined;
+for (let seed = 1; seed <= 12; seed++) {
+  const guarded = rich();
+  guarded.members["npc:bo"] = { since: 60 * 1440, wagePerDay: 0, morale: 50, job: { kind: "guard" } };
+  const kept = settleCompany({ gameCompany: guarded, gameReserves: [guard] }, 60 * 1440 + 5, { ...jobs, seed });
+  const open = settleCompany({ gameCompany: rich(), gameReserves: [] }, 60 * 1440 + 5, { ...jobs, seed });
+  guardedBreakIns += kept.lines.filter((l) => l.startsWith("Thieves broke into")).length;
+  openBreakIns += open.lines.filter((l) => l.startsWith("Thieves broke into")).length;
+  if (!drove && kept.lines.some((l) => l.endsWith("Bo drove them off."))) drove = kept;
+}
+assert.ok(guardedBreakIns < openBreakIns, `a guard puts thieves off (${guardedBreakIns} < ${openBreakIns})`);
+assert.ok(drove, "a guard drives thieves off");
 assert.ok(
-  kept.lines.some((l) => l.endsWith("Bo drove them off.")),
-  kept.lines.join(" | "),
-);
-assert.ok(
-  readMarinaraCardProgression(kept.reserves!.find((r) => r.id === "npc:bo")!.card?.marinara)!.xp > boProgression.xp,
+  readMarinaraCardProgression(drove.reserves!.find((r) => r.id === "npc:bo")!.card?.marinara)!.xp > boProgression.xp,
 );
 const oldSave = settleCompany(
   { gameCompany: { ...rich(), watchedDay: undefined }, gameReserves: [] },

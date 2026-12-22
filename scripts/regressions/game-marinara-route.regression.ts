@@ -244,7 +244,16 @@ try {
       stashes: {},
       supplies: [],
       currency: [],
-      members: { "npc:bo": { since: 0, wagePerDay: 0, morale: 50 } },
+      members: {
+        "npc:bo": { since: 0, wagePerDay: 0, morale: 50 },
+        // held where the fight breaks out: a win there frees them, and they don't fight it
+        "npc:cy": {
+          since: 0,
+          wagePerDay: 0,
+          morale: 50,
+          captive: { placeId: "Harrow", name: "Harrow", ransom: 9, day: 0 },
+        },
+      },
     };
     await chats.patchMetadata(callChat.id, {
       gameSetupConfig: { combatDirector: true, marinaraClasses: true, difficulty: "normal" },
@@ -255,6 +264,12 @@ try {
           name: "Bo",
           card: { name: "Bo", class: "Fighter" },
           post: { kind: "place", placeId: "Harrow" },
+        },
+        {
+          id: "npc:cy",
+          name: "Cy",
+          card: { name: "Cy", class: "Fighter" },
+          post: { kind: "place", placeId: "Port" },
         },
       ],
       gameCompany: company,
@@ -302,13 +317,18 @@ try {
     assert.equal(fight.outcome, "victory");
     meta = JSON.parse((await chats.getById(callChat.id))!.metadata || "{}");
     assert.ok(meta.gameReserves[0].card.marinara.xp > 0, "the reserve's XP is on their reserve card");
+    assert.equal(meta.gameCompany.members["npc:cy"].captive, undefined, "a win where Cy is held frees them");
+    assert.ok(
+      meta.gameCompany.news.some((n: { text: string }) => n.text.startsWith("Cy was freed at Harrow")),
+      JSON.stringify(meta.gameCompany.news),
+    );
     assert.deepEqual(
       meta.gameCharacterCards.map((c: { name: string }) => c.name),
       ["Ayla"],
     );
     // Posted elsewhere: they stay out.
     await chats.patchMetadata(callChat.id, {
-      gameReserves: meta.gameReserves.map((r: object) => ({ ...r, post: { kind: "place", placeId: "Port" } })),
+      gameReserves: meta.gameReserves.map((r: object) => ({ ...r, post: { kind: "place", placeId: "Elsewhere" } })),
     });
     const second = await chats.createMessage({ chatId: callChat.id, role: "assistant", content: "[state: combat]" });
     const alone = await post("/combat/start", {

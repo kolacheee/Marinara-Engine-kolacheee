@@ -32,6 +32,8 @@ export interface CompanyView {
   beds?: { all: number; free: number };
   upgrades?: Array<{ buildingId: string; what: CompanyUpgrade; price: number }>;
   recipes: Array<{ id: string; name: string; station: CompanyStation }>;
+  /** The place a ransom is paid at where the party stands (a site's own map counts as the site). */
+  heldHere?: string;
 }
 export function useGameCompany(chatId: string) {
   const client = useQueryClient();

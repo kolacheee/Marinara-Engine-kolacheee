@@ -112,6 +112,8 @@ export const MARINARA_YIELD_BELOW_HP = 0.5;
 
 export interface CombatDirectorState extends DirectedCombatView {
   schemaVersion: 1;
+  /** The world place the fight broke out at: a win there frees the company's people held there. */
+  place?: string;
   /** What the win dropped into the party's bags, once it is won: set on the step that wins, so a fight
    *  drops its loot once. Empty when it dropped nothing. */
   loot?: Array<{ name: string; quantity: number; left?: number }>;

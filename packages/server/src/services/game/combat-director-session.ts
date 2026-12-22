@@ -158,9 +158,11 @@ import {
   activeGamePartyCards,
   companyFightersAt,
   companySplitFightCards,
+  companyFreeCaptives,
   gameReservesFromMetadata,
 } from "@marinara-engine/shared";
 import { gameRosterPlace } from "./game-roster-place.js";
+import { companyNow } from "./game-company.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 /** A persona card row read as its fields (null when missing). */
@@ -498,6 +500,12 @@ export function createCombatDirectorSessions(
   ) => {
     const ids = new Set([...fight.fighters, ...(fight.left ?? [])].map((f) => f.id));
     return gameReservesFromMetadata(meta).filter((r) => ids.has(r.id) && r.card);
+  };
+  /** A won fight frees the company's people held where it was fought (owner 2026-12-22). */
+  const freedPatch = (meta: Record<string, unknown>, s: CombatDirectorState) => {
+    if (s.outcome !== "victory") return {};
+    const freed = companyFreeCaptives(meta, s.place, companyNow(meta), "fight");
+    return freed ? { gameCompany: freed.company } : {};
   };
   function seatClassicParty(chatId: string, meta: Record<string, unknown>, party: Combatant[]) {
     const players = roomFightPlayers(meta, party);
@@ -874,6 +882,11 @@ export function createCombatDirectorSessions(
             { metadataQueueHeld: true, touchUpdatedAt: false },
           );
         }
+        if (s.outcome === "victory" && !previous.state.outcome && s.place)
+          await chats.patchMetadata(chatId, (current) => freedPatch(current, s), {
+            metadataQueueHeld: true,
+            touchUpdatedAt: false,
+          });
         // A win already saved has dropped its loot: this one keeps what that one dropped.
         if (won) {
           const dropped = previous.state.loot
@@ -1253,6 +1266,11 @@ export function createCombatDirectorSessions(
             : {}),
         });
         if (seats) roomSeats.set(state, seats);
+        // where it broke out, for a win to free whoever of the company is held there (a site's own map says which)
+        const fightPlace =
+          (meta.gameDungeonMap as { place?: string } | undefined)?.place ??
+          (await gameRosterPlace(db, input.chatId, meta)).id;
+        if (fightPlace) state.place = fightPlace;
         let session: RulesetSession | null = null;
         let sheetsChanged = false;
         if (input.style === "ruleset" && resolved) {
@@ -1597,6 +1615,7 @@ export function createCombatDirectorSessions(
                     )
                   : {}),
                 ...dungeonFightEndPatch(current, state.outcome),
+                ...freedPatch(current, state),
               };
             },
             { touchUpdatedAt: false },

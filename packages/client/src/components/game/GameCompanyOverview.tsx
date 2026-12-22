@@ -81,6 +81,8 @@ function Overview({ chatId }: { chatId: string }) {
                   metadata={chat?.metadata}
                   busy={change.isPending || !!view.reason}
                   onJob={(job) => change.mutate({ action: "job", memberId: reserve.id, job })}
+                  ransoming={change.isPending || view.reason === "combat"}
+                  onRansom={() => change.mutate({ action: "ransom", memberId: reserve.id })}
                 />
               ))}
           </ul>
@@ -147,12 +149,16 @@ function Person({
   metadata,
   busy,
   onJob,
+  ransoming,
+  onRansom,
 }: {
   view: CompanyView;
   reserve: GameReserve;
   metadata: Record<string, unknown> | undefined;
   busy: boolean;
   onJob: (job: CompanyJob) => void;
+  ransoming: boolean;
+  onRansom: () => void;
 }) {
   const { t } = useTranslation();
   const { company } = view;
@@ -177,7 +183,14 @@ function Person({
         })
       : null,
     typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
+    state?.captive
+      ? t("game.company.captive", {
+          place: state.captive.name,
+          price: worldHomeSaid(state.captive.ransom, company.currency),
+        })
+      : null,
   ].filter(Boolean);
+  const freeHere = !!state?.captive && state.captive.placeId === view.heldHere;
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 border-t border-current/10 py-1.5">
       <span className="flex min-w-0 flex-col">
@@ -190,6 +203,16 @@ function Person({
         </span>
       </span>
       <span className="flex items-center gap-2 text-sm">
+        {freeHere ? (
+          <button
+            type="button"
+            className="rounded border border-current px-2 py-1 text-sm"
+            disabled={ransoming}
+            onClick={onRansom}
+          >
+            {t("game.company.payRansom", { price: worldHomeSaid(state!.captive!.ransom, company.currency) })}
+          </button>
+        ) : null}
         {crafting ? (
           <select
             className="max-w-full rounded border border-current bg-transparent p-1 text-sm"

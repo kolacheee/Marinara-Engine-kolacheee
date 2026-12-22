@@ -716,6 +716,9 @@ export interface RulesetFightSeed {
   roster?: { away: string[]; sitsOut: string[]; idFor: (name: string) => string };
   /** Every companion the player does not play themselves is the Engine's from the start ("companions should default to AI in solo games"). */
   companionsOnTheirOwn?: boolean;
+  /** Party members, by id, the Engine plays from the start whatever the game says of companions, and who never
+   *  stand in for the player: the company's reserves who joined where they wait (plan item 8). */
+  onTheirOwn?: string[];
   /** A shared room's players, by their character's name as a lookup key: whose own
    *  character each party member is. One that is not the host's is never the host's stand-in nor one
    *  of the host's companions. */
@@ -2241,8 +2244,11 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     if (player && named.length === 1) players[one.id] = { ...player };
   }
   const others = new Set(Object.keys(players).filter((id) => !players[id]!.host));
+  const theirOwn = new Set(input.onTheirOwn ?? []);
   const standInId =
-    deadLead || leadMissing ? combatants.find((one) => one.side === "party" && !others.has(one.id))?.id : undefined;
+    deadLead || leadMissing
+      ? combatants.find((one) => one.side === "party" && !others.has(one.id) && !theirOwn.has(one.id))?.id
+      : undefined;
   if (standInId) {
     const name = combatants.find((one) => one.id === standInId)!.name;
     const lead = deadLead ?? leadName;
@@ -2253,7 +2259,9 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     );
   }
   // Who the player plays: their own character, else the one in its place, else the first of the party.
-  const partyIds = combatants.filter((one) => one.side === "party" && !others.has(one.id)).map((one) => one.id);
+  const partyIds = combatants
+    .filter((one) => one.side === "party" && !others.has(one.id) && !theirOwn.has(one.id))
+    .map((one) => one.id);
   const leadId =
     standInId ??
     combatants.find((one) => one.side === "party" && leadKey && normalizeCharacterLookupName(one.name) === leadKey)
@@ -2263,6 +2271,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
   if (input.companionsOnTheirOwn)
     for (const id of partyIds)
       if (id !== leadId && party.some((member) => member.id === id)) fight.controllers[id] = "ai";
+  for (const id of theirOwn) if (combatants.some((one) => one.id === id)) fight.controllers[id] = "ai";
   // Each room player's own character is theirs, whoever else is at the table.
   if (Object.keys(players).length > 0) {
     fight.players = players;
