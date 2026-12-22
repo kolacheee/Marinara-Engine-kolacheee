@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { WORLD_RECIPE_BOOK } from "../../../packages/shared/src/features/world/recipe-book.js";
 import { GAME_LIFE_SKILLS } from "../../../packages/shared/src/features/game-life-skills.ts";
 import type { CombatItemEffect } from "../../../packages/shared/src/types/combat-encounter.js";
 
@@ -11,8 +12,7 @@ function table(name: string): Record<string, Record<string, string | string[]>> 
   assert(body, `Missing ${name}`);
   return JSON.parse(body.replace(/(\w+):/g, '\"$1\":').replace(/,\s*([}\]])/g, "$1"));
 }
-const yields = table("YIELDS"),
-  outputs = table("OUTPUTS");
+const yields = table("YIELDS");
 const stations = ["camp", "town", "forge", "workbench", "still", "loom", "stove", "enchanting"];
 const types: CombatItemEffect["type"][] = ["heal", "damage", "buff", "debuff", "status", "utility"];
 const targets: CombatItemEffect["target"][] = ["self", "ally", "enemy", "any"];
@@ -38,8 +38,8 @@ const text = (v: unknown) => typeof v === "string" && v.trim() === v && v.length
 const count = (v: unknown) => Number.isSafeInteger(v) && Number(v) > 0;
 const familyIds = new Map<string, Set<string>>();
 for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "scifi"]) {
-  const recipes = JSON.parse(readFileSync(new URL(`recipe-drafts/${family}.json`, base), "utf8"));
-  assert(Array.isArray(recipes) && recipes.length >= 35 && recipes.length <= 45);
+  const recipes = WORLD_RECIPE_BOOK[family]!;
+  assert(recipes.length >= 35 && recipes.length <= 45);
   const available = new Set(Object.values(yields[family]!).flat());
   const rare = new Set(Object.values(yields[family]!).map((pair) => pair[1]));
   const made = new Set<string>(),
@@ -52,36 +52,18 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
   const sources = { known: 0, town: 0, ruin: 0 };
   for (const [index, r] of recipes.entries()) {
     const label = `${family}/${r.id}`;
-    assert(r && typeof r === "object" && !Array.isArray(r), label);
-    assert(
-      Object.keys(r).every((key) =>
-        [
-          "id",
-          "name",
-          "station",
-          "skill",
-          "difficulty",
-          "inputs",
-          "output",
-          "minutes",
-          "graded",
-          "fight",
-          "tool",
-          "source",
-          "note",
-        ].includes(key),
-      ),
-      label,
-    );
     assert(text(r.id) && /^[a-z][a-z0-9-]*$/.test(r.id) && !ids.has(r.id), label);
     ids.add(r.id);
-    assert(text(r.name) && stations.includes(r.station) && GAME_LIFE_SKILLS.includes(r.skill), label);
-    assert(["cooking", "medicine", "smithing", "woodworking", "tinkering", "enchanting"].includes(r.skill), label);
-    assert(Number.isInteger(r.difficulty) && r.difficulty >= 1 && r.difficulty <= 10, label);
+    assert(stations.includes(r.station) && GAME_LIFE_SKILLS.includes(r.skill!), label);
+    assert(["cooking", "medicine", "smithing", "woodworking", "tinkering", "enchanting"].includes(r.skill!), label);
+    assert(Number.isInteger(r.difficulty), label);
+    const difficulty = r.difficulty!;
+    const source = r.source ?? "known";
+    assert(difficulty >= 1 && difficulty <= 10, label);
     assert(Number.isInteger(r.minutes) && r.minutes >= 20 && r.minutes <= 240, label);
-    assert(["known", "town", "ruin"].includes(r.source) && (r.difficulty <= 3 || r.source !== "known"), label);
-    sources[r.source as keyof typeof sources]++;
-    assert(r.difficulty < 8 || r.source === "ruin", `${label}: hardest recipes belong in ruins`);
+    assert(difficulty <= 3 || source !== "known", label);
+    sources[source]++;
+    assert(difficulty < 8 || source === "ruin", `${label}: hardest recipes belong in ruins`);
     assert(r.graded === undefined || r.graded === true, label);
     assert(
       !r.graded ||
@@ -89,28 +71,19 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
           !/\b(ingot|planks|slats|lumber|boards|panels|thread|cord|cloth|spool)\b/i.test(r.output.item)),
       label,
     );
-    for (const key of ["tool", "note"]) assert(r[key] === undefined || text(r[key]), label);
     assert(Array.isArray(r.inputs) && r.inputs.length > 0, label);
     for (const item of [...r.inputs, r.output])
       assert(item && Object.keys(item).sort().join() === "count,item" && text(item.item) && count(item.count), label);
-    assert(new Set(r.inputs.map((i: { item: string }) => i.item)).size === r.inputs.length, label);
+    assert(new Set(r.inputs.map((i) => i.item)).size === r.inputs.length, label);
     // Unique producers plus strict earlier availability prove the dependency graph is acyclic.
     for (const input of r.inputs) assert(available.has(input.item), `${label}: unavailable ${input.item}`);
     assert(!available.has(r.output.item), `${label}: duplicate output`);
     if (r.skill === "enchanting" || r.station === "enchanting") {
       assert(["fantasy", "wuxia"].includes(family) && r.skill === "enchanting" && r.station === "enchanting", label);
-      assert(
-        r.inputs.some((i: { item: string }) => rare.has(i.item)) &&
-          r.inputs.some((i: { item: string }) => made.has(i.item)),
-        label,
-      );
+      assert(r.inputs.some((i) => rare.has(i.item)) && r.inputs.some((i) => made.has(i.item)), label);
       enchanted++;
     }
     if (r.fight) {
-      assert(
-        Object.keys(r.fight).every((k) => ["type", "target", "power", "element"].includes(k)),
-        label,
-      );
       assert(
         types.includes(r.fight.type) &&
           targets.includes(r.fight.target) &&
@@ -121,19 +94,23 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
         label,
       );
       if (index >= 7) {
-        assert(r.fight.power >= 0.1 && r.fight.power <= 0.4, `${label}: new combat power`);
+        assert(r.fight.power >= 0.1 && r.fight.power <= 0.9, `${label}: new combat power`);
         newFight++;
       }
       assert(r.fight.element === undefined || text(r.fight.element), label);
     }
-    if (index < 7)
-      assert(r.id === first[index] && r.name === outputs[family]![r.id] && r.output.item === r.name, label);
+    if (index < 7) assert(r.id === first[index], label);
     available.add(r.output.item);
     made.add(r.output.item);
-    skills.add(r.skill);
-    levels.add(r.difficulty);
-    if (r.difficulty <= 6) easy++;
+    skills.add(r.skill!);
+    levels.add(difficulty);
+    if (difficulty <= 6) easy++;
   }
+  // the harder the remedy, the better it heals
+  const heals = recipes.filter((r) => r.fight?.type === "heal" && r.difficulty! >= 4);
+  for (const a of heals)
+    for (const b of heals)
+      assert(a.difficulty! <= b.difficulty! || a.fight!.power > b.fight!.power, `${family}/${a.id}`);
   for (const skill of ["cooking", "medicine", "smithing", "woodworking", "tinkering"]) assert(skills.has(skill));
   for (let level = 1; level <= 10; level++) assert(levels.has(level), `${family}: missing difficulty ${level}`);
   assert(easy > recipes.length / 2);

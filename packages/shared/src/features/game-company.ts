@@ -117,7 +117,9 @@ export function companyHasShop(company: GameCompany, placeId: string) {
     (b) => b.shop && (b.kind === "stall" || b.kind === "storefront" || (b.kind === "home" && b.market)),
   );
 }
-export function companyRecipeStation(recipe: Pick<WorldRecipe, "id" | "skill">): CompanyStation {
+export function companyRecipeStation(recipe: Pick<WorldRecipe, "id" | "skill" | "station">): CompanyStation {
+  const own = COMPANY_STATIONS.find((station) => station === recipe.station);
+  if (own) return own;
   if (recipe.skill === "enchanting") return "enchanting";
   if (recipe.skill === "smithing") return "forge";
   if (recipe.skill === "medicine") return "still";

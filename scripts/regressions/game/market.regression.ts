@@ -114,17 +114,17 @@ const held = [
 const taken = (count: number, quality?: "fine" | "masterwork") =>
   worldOrderStacks(held, { item: "tonic", count, quality })?.map((lot) => lot.count) ?? null;
 assert.deepEqual([taken(3), taken(2, "fine"), taken(2, "masterwork"), taken(5)], [[1, 1, 1], [1, 1], [2], null]);
-// plain recipes are known to all; a harder one only while the party holds it written down
+// plain recipes are known to all; one with a source only while the party holds it written down
 {
-  const recipe = (id: string, difficulty?: number) => ({
+  const recipe = (id: string, source?: "town" | "ruin") => ({
     id,
     station: "camp" as const,
     inputs: [],
     output: { item: id, count: 1 },
     minutes: 30,
-    difficulty,
+    source,
   });
-  const all = [recipe("Salve", 3), recipe("Elixir", 4), recipe("Greatsword", 8), recipe("Ruleset's own")];
+  const all = [recipe("Salve"), recipe("Elixir", "town"), recipe("Greatsword", "ruin")];
   const left = worldRecipesUnknown(all, ["recipe: elixir"]);
   assert.deepEqual(left.map(worldRecipeNotes), ["Recipe: Greatsword"]);
   assert.match(worldRecipesLine(left), /cannot yet make: Greatsword\. .*"Recipe: Greatsword"/u);

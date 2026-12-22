@@ -11346,6 +11346,7 @@ function GameSurfaceComponent({
         subtitle?: string;
         mood?: string;
         status?: string;
+        bio?: string;
         level?: number;
         avatarUrl?: string | null;
         avatarCrop?: AvatarCrop | null;
@@ -11397,7 +11398,7 @@ function GameSurfaceComponent({
         title: name,
         ...(carried.length > 0 ? { inventory: carried } : {}),
         subtitle: npc?.location || undefined,
-        status: npc?.description || undefined,
+        bio: npc?.description || undefined,
         avatarUrl: c?.avatarUrl ?? npc?.avatarUrl ?? null,
         avatarCrop: c?.avatarCrop ?? null,
         level: Math.max(
@@ -14689,12 +14690,15 @@ function GameSurfaceComponent({
     const reserves = gameReservesFromMetadata(chatMeta).map((reserve) => {
       const character = characters.find((each) => each.id === reserve.id);
       const level = (reserve.card?.marinara as { level?: unknown } | undefined)?.level ?? reserve.card?.level;
+      const hurt = (reserve.card?.marinaraVitals as { hpLost?: unknown } | undefined)?.hpLost;
       return {
         id: reserve.id,
         name: character?.name ?? reserve.name,
         avatarUrl: character?.avatarUrl ?? people.get(reserve.id)?.avatarUrl ?? null,
         avatarCrop: character?.avatarCrop ?? null,
         ...(typeof level === "number" ? { level } : {}),
+        ...(typeof reserve.card?.class === "string" ? { className: reserve.card.class } : {}),
+        ...(typeof hurt === "number" && hurt > 0 ? { hurt: Math.round(hurt) } : {}),
       };
     });
     return {
@@ -14705,6 +14709,7 @@ function GameSurfaceComponent({
       reserves,
       movable: new Set(partyMembers.filter((member) => member.canRemove).map((member) => member.id)),
       campFull: !gameCampRoom(gameReservesFromMetadata(chatMeta)),
+      lockedWhy: combatUiActive ? ("fighting" as const) : undefined,
       locked: moveGameRoster.isPending || isStreaming || combatUiActive || combatGenerationPending,
       onMove: (move: { rest?: string; call?: string }) => moveGameRoster.mutate({ chatId: activeChatId, ...move }),
     };

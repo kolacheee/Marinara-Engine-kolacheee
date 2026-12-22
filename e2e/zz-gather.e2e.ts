@@ -1,6 +1,7 @@
 // Gathering on the 3D Overworld (gameplay plan foundation): the party walks to a node near its start, the take
 // prompt shows, holding E takes from it with no model call (the item lands in the inventory, the clock moves,
 // the node shows taken and a line waits for the Game Master's next turn), and a second take is refused.
+import { WORLD_RECIPE_BOOK } from "../packages/shared/src/features/world/recipe-book.js";
 import { expect, test } from "@playwright/test";
 import {
   WORLD_GENERATOR_VERSION,
@@ -523,16 +524,29 @@ test("a town's special order takes a well made thing and pays for it", async ({ 
     // a recipe to find: the tonic is refused until its recipe is held, and the shop sells one
     const tonic = () => request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "craft", recipe: "tonic" } });
     expect(((await (await tonic()).json()) as { error: string }).error).toContain("yet to find the recipe");
-    await expect(page.locator('[data-component="WorldOverworld.SupplyShop"]')).toContainText("Recipe: Potent tonic");
+    const shop = page.locator('[data-component="WorldOverworld.SupplyShop"]');
+    const goods = (await read()).supplyShop as Array<{ name: string; supply: string }>;
+    const notes = goods.find((good) => good.supply === "recipe")!.name;
+    await expect(shop).toContainText(notes);
+    // food for a long walk is bought at once, with what it costs together and how long it lasts
+    const food = goods.find((good) => good.supply === "provisions")!.name;
+    await shop.getByLabel(`How many ${food}`).fill("14");
+    await expect(shop.getByRole("button", { name: "Buy 14" })).toBeVisible();
+    await expect(shop).toContainText(/in all · \d+ days for the party/u);
+    await page.screenshot({ path: testInfo.outputPath("buy-many.png") });
     await page.getByRole("button", { name: "Camp & craft" }).click();
-    await expect(page.getByText("1 more recipe to find", { exact: false })).toBeVisible();
+    await expect(page.getByText("more recipes to find", { exact: false })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("recipes-to-find.png") });
     await page.getByRole("button", { name: "Camp & craft" }).click();
     const buy = await request.post(`/api/game/${chatId}/overworld/act`, {
-      data: { kind: "buy", item: "Recipe: Potent tonic", count: 1 },
+      data: { kind: "buy", item: notes, count: 1 },
     });
     console.log("recipe", buy.status(), await buy.text().then((text) => text.slice(0, 160)));
-    if (buy.ok()) expect(((await (await tonic()).json()) as { error: string }).error).toContain("Not enough");
+    if (buy.ok()) {
+      const recipe = WORLD_RECIPE_BOOK.fantasy!.find((each) => `Recipe: ${each.output.item}` === notes)!.id;
+      const made = await request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "craft", recipe } });
+      expect(((await made.json()) as { error: string }).error).toContain("Not enough");
+    }
     await card.getByRole("button", { name: "Hand in" }).click();
     await expect(page.getByText(/filled a special order/u).first()).toBeVisible({ timeout: 20_000 });
     expect((await bag()).filter((stack) => stack.name === order!.item).map((stack) => stack.quality)).toEqual([

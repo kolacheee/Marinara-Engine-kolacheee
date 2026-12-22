@@ -193,7 +193,10 @@ async function dungeonHeartRecipe(
   const world = await loadGameWorld(db, chatId, metadata);
   if (!world) return null;
   const carried = normalizeGameInventoryStacks(metadata.gameInventory).map((stack) => stack.name);
-  const unknown = worldRecipesUnknown(worldRecipes(world), carried);
+  // a ruin hides the recipes no shop sells; once those are all found, one a shop might
+  const left = worldRecipesUnknown(worldRecipes(world), carried);
+  const hidden = left.filter((recipe) => recipe.source === "ruin");
+  const unknown = hidden.length ? hidden : left;
   const pick = [...seed].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7);
   return unknown.length ? worldRecipeNotes(unknown[pick % unknown.length]!) : null;
 }

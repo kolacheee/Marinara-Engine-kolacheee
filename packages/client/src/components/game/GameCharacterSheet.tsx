@@ -75,6 +75,8 @@ export interface CharacterSheetCard {
   subtitle?: string;
   mood?: string;
   status?: string;
+  /** Who they are, for somebody with no status to show. */
+  bio?: string;
   level?: number;
   avatarUrl?: string | null;
   avatarCrop?: AvatarCrop | null;
@@ -768,8 +770,10 @@ export function GameCharacterSheet({
                   </span>
                 </div>
               )}
-              {card.status && (
-                <p className="mt-1 line-clamp-2 text-[0.6875rem] text-[var(--muted-foreground)]">{card.status}</p>
+              {(card.status ?? card.bio) && (
+                <p className="mt-1 line-clamp-2 text-[0.6875rem] text-[var(--muted-foreground)]">
+                  {card.status ?? card.bio}
+                </p>
               )}
             </div>
             {headerLevel != null && (

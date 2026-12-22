@@ -179,11 +179,13 @@ export function worldSpecialOrder(
   recipes: readonly WorldRecipe[] = worldRecipes(game),
 ): WorldSpecialOrder | null {
   const town = game.world.places.find((place) => place.id === townId);
-  if (!town || !town.rank) return null;
+  if (!town?.rank) return null;
+  const { rank } = town;
   // only what this world's own land can make
   const worths = worldGoodsWorth(game, recipes);
   const made = recipes
-    .filter((recipe) => recipe.graded && worths.has(recipe.output.item))
+    // a village asks for plainer work than a capital
+    .filter((recipe) => recipe.graded && worths.has(recipe.output.item) && (recipe.difficulty ?? 1) <= 2 + rank * 2)
     .sort((a, b) => a.id.localeCompare(b.id));
   if (!made.length) return null;
   const term = Math.floor(Math.max(0, day - 1) / ORDER_DAYS);
@@ -232,12 +234,9 @@ export function worldOrderStacks(
   return left > 0 ? null : out;
 }
 
-// ── Recipes to find: the plain ones everybody knows; a harder one is known while the party holds it written down. A
+// ── Recipes to find: the plain ones everybody knows; any other is known while the party holds it written down. A
 // shop sells it, the heart of a ruin hides it, or somebody teaches it (the Game Master hands over the notes), so it
 // is an item like any other and every way of getting one is the same. ──
-
-/** The hardest recipe everybody knows. One with no difficulty is a ruleset's own, open to all. */
-export const WORLD_RECIPE_COMMON = 3;
 
 /** The written recipe, as the party carries it. */
 export const worldRecipeNotes = (recipe: Pick<WorldRecipe, "output">) => `Recipe: ${recipe.output.item}`;
@@ -245,12 +244,10 @@ export const worldRecipeNotes = (recipe: Pick<WorldRecipe, "output">) => `Recipe
 /** The recipes the party has yet to find, given the names of what it carries. */
 export function worldRecipesUnknown(recipes: readonly WorldRecipe[], carried: Iterable<string>): WorldRecipe[] {
   const names = new Set([...carried].map((name) => name.toLowerCase()));
-  return recipes.filter(
-    (recipe) => (recipe.difficulty ?? 1) > WORLD_RECIPE_COMMON && !names.has(worldRecipeNotes(recipe).toLowerCase()),
-  );
+  return recipes.filter((recipe) => recipe.source && !names.has(worldRecipeNotes(recipe).toLowerCase()));
 }
 
-/** The recipes a settlement sells this season, and each one's price in days of food: a town one, a big one two. */
+/** The recipes a settlement sells this season, and each one's price in days of food: a town two, a big one three. */
 export function worldTownRecipes(
   game: GameWorld,
   townId: string,
@@ -260,9 +257,9 @@ export function worldTownRecipes(
   const town = game.world.places.find((place) => place.id === townId);
   if (!town?.rank) return [];
   const worths = worldGoodsWorth(game, recipes);
-  const found = worldRecipesUnknown(recipes, []).sort((a, b) => a.id.localeCompare(b.id));
+  const found = recipes.filter((recipe) => recipe.source === "town").sort((a, b) => a.id.localeCompare(b.id));
   const season = Math.floor(Math.max(0, day - 1) / TASTE_DAYS);
-  return seededPick(found, town.rank > 1 ? 2 : 1, (n) => worldGatherHash(game.seed, keyOf(townId), season, 211, n)).map(
+  return seededPick(found, town.rank > 1 ? 3 : 2, (n) => worldGatherHash(game.seed, keyOf(townId), season, 211, n)).map(
     (recipe) => ({
       recipe,
       price: Math.round((recipe.difficulty ?? 1) * 2 + (worths.get(recipe.output.item) ?? 1) * 4),

@@ -249,7 +249,7 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("buy"),
       item: z.string().min(1).max(120),
-      count: z.number().int().min(1).max(50),
+      count: z.number().int().min(1).max(500),
       at: overworldPointSchema.optional(),
     })
     .strict(),
@@ -480,7 +480,7 @@ export function createOverworld(db: DB) {
         return new GameRouteRefusal(409, { error: `The party has yet to find the recipe for ${recipe.output.item}.` });
     }
     const station = body.kind === "camp" ? "camp" : recipe!.station;
-    if (station === "town" && !inTown)
+    if (station !== "camp" && !inTown)
       return new GameRouteRefusal(409, { error: "That needs a workshop in a settlement." });
     // (on a star map the party rests aboard wherever it is: there is no wild to camp in)
     // In a settlement the party takes rooms for the night instead (loop panel r3: a party in town at night was stuck):
@@ -2070,6 +2070,7 @@ export function createOverworld(db: DB) {
             ...(await overworldSupplyShop(chatId, meta, world).then((shop) => ({
               supplyShop: shop?.goods ?? [],
               supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
+              supplyMoney: shop?.money.family,
             }))),
             // a night's rooms where the party stands (a town has no wild to camp in)
             ...(await overworldLodging(chatId, meta, world).then((room) =>

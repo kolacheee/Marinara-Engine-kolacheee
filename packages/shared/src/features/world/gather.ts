@@ -9,6 +9,7 @@
 import type { CombatItemEffect } from "../../types/combat-encounter.js";
 import type { GameWorld } from "./game-world.js";
 import type { GameLifeSkill } from "../game-life-skills.js";
+import { WORLD_RECIPE_BOOK } from "./recipe-book.js";
 import { worldRegionBand } from "./spawns.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
@@ -282,7 +283,9 @@ export function worldActsDigest(pending: WorldActsPending | null): string {
 // data (inputs held, the station where the party is) and joins the digest; no model call.
 // ──────────────────────────────────────────────
 
-export type WorldCraftStation = "camp" | "town";
+/** Where a thing is made: at any campfire, or in a settlement, whose workshops have every other station. A company's
+ *  own stations (game-company.ts) are what its people work at while the party is away. */
+export type WorldCraftStation = "camp" | "town" | "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting";
 
 export interface WorldRecipe {
   id: string;
@@ -294,6 +297,8 @@ export interface WorldRecipe {
    *  teaches nothing more. */
   skill?: GameLifeSkill;
   difficulty?: number;
+  /** Where the recipe is found, for one nobody starts with: sold in towns, or written down in a ruin. */
+  source?: "town" | "ruin";
   /** How well it is made matters (crude to masterwork); materials such as planks and ingots are all alike. */
   graded?: true;
   /** What one piece does when it is used in a fight; `power` is the share of the target's health it heals or harms.
@@ -301,151 +306,13 @@ export interface WorldRecipe {
   fight?: Pick<CombatItemEffect, "type" | "target" | "element"> & { power: number };
 }
 
-/** Outputs per art family, by recipe id. */
-const OUTPUTS: Record<string, Record<string, string>> = {
-  fantasy: {
-    remedy: "Herbal remedy",
-    tonic: "Potent tonic",
-    ingot: "Iron ingot",
-    planks: "Timber planks",
-    kit: "Repair kit",
-    torch: "Torches",
-    cook: "Grilled fish",
-  },
-  wuxia: {
-    remedy: "Herbal decoction",
-    tonic: "Spirit elixir",
-    ingot: "Iron ingot",
-    planks: "Bamboo slats",
-    kit: "Repair kit",
-    torch: "Lantern candles",
-    cook: "Steamed fish",
-  },
-  modern: {
-    remedy: "Homemade salve",
-    tonic: "Wild herb tea",
-    ingot: "Copper wire spool",
-    planks: "Lumber",
-    kit: "Repair kit",
-    torch: "Flares",
-    cook: "Campfire fish",
-  },
-  jazz_age: {
-    remedy: "Herbal remedy",
-    tonic: "Strong tonic",
-    ingot: "Copper wire spool",
-    planks: "Lumber",
-    kit: "Repair kit",
-    torch: "Flares",
-    cook: "Campfire fish",
-  },
-  wasteland: {
-    remedy: "Weed poultice",
-    tonic: "Seed broth",
-    ingot: "Scrap plate",
-    planks: "Boards",
-    kit: "Repair kit",
-    torch: "Rag torches",
-    cook: "Smoked fish strips",
-  },
-  scifi: {
-    remedy: "Med gel",
-    tonic: "Stim shot",
-    ingot: "Refined ore",
-    planks: "Fibre panels",
-    kit: "Repair kit",
-    torch: "Glow sticks",
-    cook: "Seared fillet",
-  },
-};
-
-/** The recipes of a world's setting, named from its own gathered goods. */
+/** The recipes of a world's setting, made from its own gathered goods. */
 export function worldRecipes(game: Pick<GameWorld, "kit">): WorldRecipe[] {
   const magic = worldHasMagic(game.kit);
   return everyRecipe(game).filter((recipe) => magic || recipe.skill !== "enchanting");
 }
-function everyRecipe(game: Pick<GameWorld, "kit">): WorldRecipe[] {
-  const family = worldKitArtFamily(game.kit) ?? "fantasy";
-  const y = YIELDS[family] ?? YIELDS.fantasy!;
-  const o = OUTPUTS[family] ?? OUTPUTS.fantasy!;
-  return [
-    {
-      id: "remedy",
-      graded: true,
-      fight: { type: "heal", target: "ally", power: 0.25 },
-      skill: "medicine",
-      difficulty: 1,
-      station: "camp",
-      inputs: [{ item: y.herb[0], count: 3 }],
-      output: { item: o.remedy!, count: 1 },
-      minutes: 30,
-    },
-    {
-      id: "tonic",
-      graded: true,
-      fight: { type: "heal", target: "ally", power: 0.45 },
-      skill: "medicine",
-      difficulty: 4,
-      station: "camp",
-      inputs: [
-        { item: y.herb[1], count: 1 },
-        { item: y.herb[0], count: 2 },
-      ],
-      output: { item: o.tonic!, count: 1 },
-      minutes: 45,
-    },
-    {
-      id: "torch",
-      skill: "tinkering",
-      difficulty: 1,
-      station: "camp",
-      inputs: [{ item: y.timber[0], count: 2 }],
-      output: { item: o.torch!, count: 3 },
-      minutes: 20,
-    },
-    {
-      id: "cook",
-      graded: true,
-      skill: "cooking",
-      difficulty: 1,
-      station: "camp",
-      inputs: [{ item: y.fish[0], count: 2 }],
-      output: { item: o.cook!, count: 2 },
-      minutes: 30,
-    },
-    {
-      id: "ingot",
-      skill: "smithing",
-      difficulty: 2,
-      station: "town",
-      inputs: [{ item: y.ore[0], count: 3 }],
-      output: { item: o.ingot!, count: 1 },
-      minutes: 60,
-    },
-    {
-      id: "planks",
-      skill: "woodworking",
-      difficulty: 1,
-      station: "town",
-      inputs: [{ item: y.timber[0], count: 3 }],
-      output: { item: o.planks!, count: 2 },
-      minutes: 45,
-    },
-    {
-      id: "kit",
-      graded: true,
-      skill: "tinkering",
-      difficulty: 3,
-      station: "town",
-      inputs: [
-        { item: y.salvage[0], count: 2 },
-        { item: y.ore[0], count: 1 },
-      ],
-      output: { item: o.kit!, count: 1 },
-      minutes: 50,
-    },
-  ];
-}
+const everyRecipe = (game: Pick<GameWorld, "kit">): readonly WorldRecipe[] =>
+  WORLD_RECIPE_BOOK[worldKitArtFamily(game.kit) ?? "fantasy"] ?? WORLD_RECIPE_BOOK.fantasy!;
 
 /** Hours a camp rests the party. */
 export const WORLD_CAMP_HOURS = 8;
@@ -557,8 +424,21 @@ export function worldTownWork(game: GameWorld, townId: string, day: number): Wor
 export function worldGoodsEffects(game: GameWorld): Record<string, string> {
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   const y = YIELDS[family] ?? YIELDS.fantasy!;
-  const o = OUTPUTS[family] ?? OUTPUTS.fantasy!;
+  const o = Object.fromEntries(everyRecipe(game).map((recipe) => [recipe.id, recipe.output.item]));
   return {
+    ...Object.fromEntries(
+      everyRecipe(game).flatMap(({ skill, fight, output }) => {
+        const does =
+          fight?.type === "heal"
+            ? `heals about ${Math.round(fight.power * 100)}% of a character's health`
+            : fight
+              ? "thrown, it does a little harm to one enemy"
+              : skill === "cooking"
+                ? "a good meal: ends hunger for the day"
+                : "";
+        return does ? [[output.item, does]] : [];
+      }),
+    ),
     [y.herb[0]]:
       `bitter and mildly poisonous eaten raw (an upset stomach, a little harm); made into ${o.remedy} it heals`,
     [y.herb[1]]:
@@ -637,6 +517,12 @@ export function worldRulesetGatherTable(
 
 /** What a setting's camp recipe of this id makes, by name ("Torches", "Grilled fish"). */
 export function worldRecipeOutputName(game: GameWorld, id: string): string | undefined {
-  const family = worldKitArtFamily(game.kit) ?? "fantasy";
-  return (OUTPUTS[family] ?? OUTPUTS.fantasy!)[id];
+  return everyRecipe(game).find((recipe) => recipe.id === id)?.output.item;
+}
+
+/** The meals the setting's cooks make, by name: the plain ones anybody can cook, and the fine ones. */
+export function worldMeals(game: Pick<GameWorld, "kit">): { plain: string[]; fine: string[] } {
+  const meals = everyRecipe(game).filter((recipe) => recipe.skill === "cooking" && recipe.graded);
+  const names = (fine: boolean) => meals.filter((meal) => !!meal.source === fine).map((meal) => meal.output.item);
+  return { plain: names(false), fine: names(true) };
 }

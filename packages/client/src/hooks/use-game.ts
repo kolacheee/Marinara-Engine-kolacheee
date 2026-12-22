@@ -1187,6 +1187,8 @@ export interface OverworldState {
   /** Supplies for sale in the settlement the party stands in (none in the wild). */
   supplyShop?: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }>;
   supplyPurse?: { value: number; said: string };
+  /** The coins those prices are counted in. */
+  supplyMoney?: Array<{ name: string; value: number; one?: string }>;
   /** A night's rooms where the party stands (fork): taking them is the camp act in a settlement. */
   lodging?: { price: number; said: string };
   /** Exploration: the land seen, six cells to a character (explore.ts; older servers: none, no fog). */

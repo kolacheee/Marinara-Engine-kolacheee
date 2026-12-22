@@ -126,6 +126,7 @@ export * from "./features/world/beyond.js";
 export * from "./features/world/overworld3d.js";
 export * from "./features/world/roam.js";
 export * from "./features/world/gather.js";
+export * from "./features/world/recipe-book.js";
 export * from "./features/world/market.js";
 export * from "./features/world/supplies.js";
 export * from "./features/world/waystones.js";

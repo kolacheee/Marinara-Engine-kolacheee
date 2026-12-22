@@ -46,7 +46,8 @@ export interface OvGamePaneRoster {
   size: number;
   company: number;
   companyMax: number;
-  reserves: Array<OvGamePaneMember & { level?: number }>;
+  /** `hurt` is the health they are short of. */
+  reserves: Array<OvGamePaneMember & { level?: number; className?: string; hurt?: number }>;
   /** Members who may be sent to the reserve (not the player, nor another room player). */
   movable: ReadonlySet<string>;
   campFull: boolean;
@@ -166,6 +167,8 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
                 <small>
                   {[
                     reserve.level ? t("game.roster.level", { level: reserve.level }) : null,
+                    reserve.className,
+                    reserve.hurt ? t("game.roster.hurt", { count: reserve.hurt }) : null,
                     posts.get(reserve.id) ?? t("game.roster.atCamp"),
                   ]
                     .filter(Boolean)

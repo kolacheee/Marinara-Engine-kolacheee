@@ -10,7 +10,7 @@ import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { RulesetSupplyOut } from "../rulesets/supplies.js";
 import { worldKitArtFamily } from "./art-family.js";
 import type { GameWorld } from "./game-world.js";
-import { worldRecipeOutputName } from "./gather.js";
+import { worldMeals, worldRecipeOutputName } from "./gather.js";
 
 export type WorldSupplyUse = "day" | "rest" | "dark" | "distance";
 
@@ -274,7 +274,8 @@ export function worldSupplies(
   }
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   const f = FAMILY[family] ?? FAMILY.fantasy!;
-  const cooked = worldRecipeOutputName(game, "cook");
+  // plain cooking is eaten first, then the rations, and a fine meal only when nothing else is left
+  const meals = worldMeals(game);
   const torch = worldRecipeOutputName(game, "torch");
   const shopped = (id: string) =>
     (game.kit.shop ?? [])
@@ -288,7 +289,7 @@ export function worldSupplies(
     {
       id: "provisions",
       label: "Provisions",
-      names: [...new Set([...(cooked ? [cooked] : []), ...shopped("provisions"), f.food])],
+      names: [...new Set([...meals.plain, ...shopped("provisions"), f.food, ...meals.fine])],
       use: "day",
       per: "member",
       count: 1,

@@ -6,6 +6,7 @@
 // seconds, and a walk passes its days. The next turn tells the Game Master where the party walked.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { SupplyBuy } from "./SupplyBuy";
 import { DoorOpen, Footprints, Hammer, MapPin, Skull, Sparkles, Tent, X } from "lucide-react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -1057,33 +1058,16 @@ export function WorldOverworld({
                                   })}
                             </span>
                           </span>
-                          <span className="flex shrink-0 gap-1">
-                            {(good.supply === "vehicle" || good.supply === "recipe" ? [1] : [1, 5]).map((count) => (
-                              <button
-                                key={count}
-                                type="button"
-                                disabled={
-                                  craftMutation.isPending ||
-                                  roamHeld ||
-                                  (overworld?.supplyPurse !== undefined &&
-                                    overworld.supplyPurse.value < good.price * count)
-                                }
-                                title={
-                                  overworld?.supplyPurse !== undefined &&
-                                  overworld.supplyPurse.value < good.price * count
-                                    ? t("game.overworld3d.supplyBroke", { purse: overworld.supplyPurse.said })
-                                    : // greyed while the story is still being told, which said nothing (Codex playtest 19)
-                                      !canWalk
-                                      ? t("game.overworld3d.waitNarration")
-                                      : undefined
-                                }
-                                onClick={() => void craft({ kind: "buy", item: good.name, count })}
-                                className="rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
-                              >
-                                {t("game.overworld3d.supplyBuy", { count })}
-                              </button>
-                            ))}
-                          </span>
+                          <SupplyBuy
+                            good={good}
+                            single={good.supply === "vehicle" || good.supply === "recipe"}
+                            purse={overworld?.supplyPurse}
+                            money={overworld?.supplyMoney}
+                            members={workers.length}
+                            disabled={craftMutation.isPending || roamHeld}
+                            waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+                            onBuy={(count) => void craft({ kind: "buy", item: good.name, count })}
+                          />
                         </li>
                       ))}
                     </ul>
@@ -1528,6 +1512,9 @@ export function WorldOverworld({
                         {recipe.station === "camp"
                           ? t(canRoam ? "game.overworld3d.atCamp" : "game.overworld3d.atAboard")
                           : t("game.overworld3d.atWorkshop")}
+                        {recipe.station === "camp" || recipe.station === "town" ? null : (
+                          <> ({t(`game.company.station.${recipe.station}`)})</>
+                        )}
                         {" · "}
                         {recipe.inputs
                           .map((input) => `${input.count} × ${input.item} (${held.get(input.item.toLowerCase()) ?? 0})`)
