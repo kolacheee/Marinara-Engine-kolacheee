@@ -437,12 +437,12 @@ export function companyJobReason(
   if ((job.kind === "work" || job.kind === "guard") && !placeId) return "needs-place";
   return undefined;
 }
-/** What the company calls a building it takes at a place: on the market street, or a field on the edge of town. */
+/** What the company calls a building it takes at a place: on the market street (a station's concourse), or a field on
+ *  the edge of town (a growing dome on the edge of the station). */
 export function companyBuildingWords(kind: CompanyBuildingKind, kit?: Parameters<typeof worldKitArtFamily>[0]): string {
-  if (kind !== "field") return `${kind} on the market street`;
-  return kit && worldKitArtFamily(kit) === "scifi"
-    ? "growing dome on the edge of the station"
-    : "field on the edge of town";
+  const scifi = !!kit && worldKitArtFamily(kit) === "scifi";
+  if (kind !== "field") return `${kind} on the ${scifi ? "concourse" : "market street"}`;
+  return scifi ? "growing dome on the edge of the station" : "field on the edge of town";
 }
 export function companyPropertyAsk(kind: CompanyBuildingKind, rank: number, everyday: number, prosperity?: string) {
   const size = { home: 3, stall: 1, storefront: 2, workshop: 3, warehouse: 5, field: 4 }[kind];

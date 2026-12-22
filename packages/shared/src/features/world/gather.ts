@@ -217,12 +217,28 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
     const nodes: WorldGatherNode[] = world.places.map((place) => {
       const cell = Math.round(place.at.y) * world.width + Math.round(place.at.x),
         h = worldGatherHash(world.seed, cell, 7);
-      const kind: WorldGatherKind =
-        place.rank !== undefined ? (h < 0.4 ? "herb" : h < 0.7 ? "crop" : "fish") : h < 0.5 ? "salvage" : "ore";
+      const riches = worldRichesAt(game, place.at);
+      // One spot a place, so a region rich in a thing has it at more of its places, as a land region has more spots
+      // of it (playtest, 2026-12-22: "plenty of" on a sector's cards came with no more of it than "scarce").
+      const odds: Array<[WorldGatherKind, number]> = (
+        place.rank !== undefined
+          ? [
+              ["herb", 0.4],
+              ["crop", 0.3],
+              ["fish", 0.3],
+            ]
+          : [
+              ["salvage", 0.5],
+              ["ore", 0.5],
+            ]
+      ).map(([kind, base]) => [kind as WorldGatherKind, (base as number) * often(kind as WorldGatherKind, riches)]);
+      const total = odds.reduce((sum, [, weight]) => sum + weight, 0);
+      let left = h * total;
+      const kind = (odds.find(([, weight]) => (left -= weight) < 0) ?? odds.at(-1)!)[0];
       return {
         id: `g${cell}`,
         at: { x: place.at.x, y: place.at.y },
-        ...spot(kind, cell, worldRichesAt(game, place.at)),
+        ...spot(kind, cell, riches),
       };
     });
     cache.set(game.world, nodes);
