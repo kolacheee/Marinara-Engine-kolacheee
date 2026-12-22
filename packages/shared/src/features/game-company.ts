@@ -97,7 +97,9 @@ export const companyJobSchema = z.discriminatedUnion("kind", [
       recipe: z.string().min(1).max(120).optional(),
     })
     .strict(),
-  ...(["gather", "sell", "work", "rest", "guard"] as const).map((kind) => z.object({ kind: z.literal(kind) }).strict()),
+  ...(["gather", "farm", "sell", "work", "rest", "guard"] as const).map((kind) =>
+    z.object({ kind: z.literal(kind) }).strict(),
+  ),
 ]);
 export type CompanyJob = z.infer<typeof companyJobSchema>;
 export interface CompanyMemberState {
@@ -281,6 +283,10 @@ export const companyBuildingId = worldHomeStoreKey;
 export function companyBuildingsHere(company: GameCompany, placeId: string) {
   return company.buildings.filter((b) => b.placeId === placeId && !b.lapsed);
 }
+/** The fields the company has by a place (`field` is a kind of building: land just outside a settlement). */
+export function companyFieldsHere(company: GameCompany, placeId: string) {
+  return companyBuildingsHere(company, placeId).filter((b) => (b.kind as string) === "field").length;
+}
 export function companyCapacity(company: GameCompany, placeId: string) {
   return (
     companyBuildingsHere(company, placeId).reduce(
@@ -398,6 +404,7 @@ export function companyJobReason(
       ? undefined
       : `needs-${job.station}`;
   if (job.kind === "sell") return placeId ? companySellReason(company, placeId) : "needs-shop";
+  if (job.kind === "farm") return placeId && companyFieldsHere(company, placeId) ? undefined : "needs-field";
   if ((job.kind === "work" || job.kind === "guard") && !placeId) return "needs-place";
   return undefined;
 }

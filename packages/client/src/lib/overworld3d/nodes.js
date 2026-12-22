@@ -13,6 +13,7 @@ const FAM = {
   timber: { log: 0x7a5232, end: 0xd8b080, spark: 0xffe0a0 },
   salvage: { crate: 0x8a6a3a, sheet: 0x8a9098, rust: 0x9a5a2a, spark: 0xffd080 },
   fish: { spark: 0xa0e8ff },
+  crop: { stalk: 0xc8a040, ear: 0xe8c860, leaf: 0x5a9a40, soil: 0x5a4430, spark: 0xffe890 },
   waystone: { spark: 0x9ad0ff },
 };
 
@@ -174,9 +175,26 @@ function variant(g, kind, fam, taken, r) {
   return false;
 }
 
+// a corner of standing crop on turned soil: golden ears (medieval), rice in rows (eastern), leafy greens elsewhere, in a
+// lit trough in space and the neon cities; taken, only the stubble is left
+function crop(g, fam, taken, r) {
+  const ears = fam === 'medieval', rice = fam === 'eastern', trough = fam === 'space' || fam === 'neon';
+  const base = trough ? M(0xb8c0c8, { rough: .5 }) : M(FAM.crop.soil);
+  if (trough) { box(g, base, .4, .06, .26, 0, 0, 0); box(g, M(0x2a2e34), .36, .01, .22, 0, .055, 0); if (!taken) box(g, glow(0xe070ff, 0x8020c0, 1.1), .4, .015, .03, 0, .3, -.13); if (!taken) for (const x of [-.19, .19]) box(g, base, .015, .3, .015, x, 0, -.13); }
+  else for (const z of [-.12, 0, .12]) box(g, base, .4, .025, .07, 0, 0, z);
+  const S = M(taken ? 0x9a8850 : ears ? FAM.crop.stalk : rice ? 0x8ab048 : FAM.crop.leaf), E = M(ears ? FAM.crop.ear : 0xd8c060), L = M(0x78b850);
+  for (const z of trough ? [-.05, .05] : [-.12, 0, .12]) for (let i = 0; i < 5; i++) {
+    const x = -.16 + i * .08 + (r() - .5) * .02, y = trough ? .06 : .02;
+    if (taken) { box(g, S, .012, .03, .012, x, y, z); continue; }
+    if (ears || rice) { const h = .15 + r() * .05; box(g, S, .014, h, .014, x, y, z); box(g, S, .014, h * .8, .014, x + .02, y, z + .015); box(g, E, .024, .05, .024, x, y + h, z).rotation.z = rice ? .5 : .15; }
+    else { box(g, S, .05, .05 + r() * .03, .05, x, y, z, r() * 3); box(g, L, .07, .015, .03, x, y + .045, z, r() * 3); }
+  }
+}
+
 function model(kind, fam, taken, r, lit) {
   const g = new THREE.Group();
   if (kind === 'waystone') { waystone(g, fam, lit); return g; }
+  if (kind === 'crop') { crop(g, fam, taken, r); return g; }
   if (variant(g, kind, fam, taken, r)) return g;
   if (kind === 'herb') {
     const L = M(taken ? 0x7a7a50 : FAM.herb.leaf), L2 = M(taken ? 0x6a6a48 : FAM.herb.leaf2);

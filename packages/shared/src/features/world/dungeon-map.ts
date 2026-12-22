@@ -332,9 +332,7 @@ export function dungeonWalkable(map: DungeonMap, x: number, y: number): boolean 
   if (map.drawnProps) return map.ground[i] === "floor";
   if (map.blocked?.has(i)) return false;
   const prop = map.props[i]!;
-  return (
-    map.ground[i] === "floor" && (prop === -1 || prop === DUNGEON_EXIT_PROP || dungeonFloorProp(map.set, prop))
-  );
+  return map.ground[i] === "floor" && (prop === -1 || prop === DUNGEON_EXIT_PROP || dungeonFloorProp(map.set, prop));
 }
 
 /** The shortest walk between two cells, four ways, as the cells after the start; null when none. */

@@ -9,12 +9,17 @@ import {
   COMPANY_FINE_STATION,
   companyCapacity,
   companyBuildingsHere,
+  companyFieldsHere,
   companyRecipeStation,
   companySellReason,
 } from "./game-company.js";
 import type { GameReserve } from "./game-companion-roster.js";
 import {
   GAME_GATHER_SKILL,
+  GAME_QUALITY_WORTH,
+  GAME_STUFF_LEVELS,
+  gameStuffGrade,
+  gameStuffQuality,
   gameCraftQuality,
   gameLifeSkillLevel,
   gameLifeSkillPerks,
@@ -25,6 +30,7 @@ import {
 } from "./game-life-skills.js";
 import { GAME_LOYALTY_PACE, gameLoyaltyBand, gameLoyaltyOf, type GameLoyaltyBook } from "./game-loyalty.js";
 import { WORLD_GATHER_MINUTES, worldGatherHash, type WorldGatherKind, type WorldRecipe } from "./world/gather.js";
+import { WORLD_RICH_TAKES, type WorldRichAmount, type WorldRiches } from "./world/riches.js";
 import {
   worldMarketAfterSale,
   worldMarketPays,
@@ -36,13 +42,25 @@ import {
 /** A working day: eight hours, like a shift in town. */
 export const COMPANY_JOB_MINUTES = 8 * 60;
 
+/** One material of the land near a place: how much of it there is and how good (world/riches.ts). */
+export interface CompanyLand {
+  kind: WorldGatherKind;
+  item: string;
+  rare: string;
+  difficulty: number;
+  amount?: WorldRichAmount;
+  quality?: WorldRiches["quality"];
+}
+
 /** What a place offers its workers, worked out by the server from the world and the market. */
 export interface CompanyJobPlace {
   /** Its settlement's id and size, where it is one (selling and paid work need one). */
   townId?: string;
   rank?: number;
   /** What the land near it gives, by kind. */
-  gather: Array<{ kind: WorldGatherKind; item: string; rare: string; difficulty: number }>;
+  gather: CompanyLand[];
+  /** What a field there grows. */
+  farm?: CompanyLand;
   /** The recipes the company knows. */
   recipes: readonly WorldRecipe[];
   /** Goods' worth in days of food (worldGoodsWorth). */
@@ -75,6 +93,10 @@ export interface CompanyJobWorld {
 /** Good spots a worker gets to in a day near their post: a spot grows back in days, so a day's walk finds only so many. */
 const COMPANY_GATHER_SPOTS = 16;
 
+/** Picks a farmer brings in from a field in a day, and how many people one field keeps busy. */
+const COMPANY_FARM_ROWS = 10;
+export const COMPANY_FIELD_HANDS = 3;
+
 /** A good day's take of one thing: with a pile like that in store, a gatherer turns to something else. */
 const GATHER_PILE = 30;
 
@@ -85,6 +107,7 @@ export const COMPANY_GATHER_TOOLS: Readonly<Record<WorldGatherKind, RegExp>> = O
   timber: /\b(axe|hatchet|saw|chainsaw|cutter)\b/i,
   fish: /\b(net|rod|pole|line|hook|spear|trap)\b/i,
   salvage: /\b(crowbar|pry ?bar|wrench|toolkit|tool kit|tools|cutter)\b/i,
+  crop: /\b(sickle|scythe|hoe|spade|shovel|rake|trowel)\b/i,
 });
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -158,6 +181,13 @@ export function companyJobBlocked(
       : place.gather.length
         ? "needs-tool"
         : "nothing-near";
+  if (job.kind === "farm") {
+    if (!companyFieldsHere(company, placeId)) return "needs-field";
+    if (!place.farm) return "nothing-near";
+    return companyTools(reserve, stash, inventory).some((t) => COMPANY_GATHER_TOOLS.crop.test(t))
+      ? undefined
+      : "needs-tool";
+  }
   if (job.kind === "craft") {
     if (!companyBuildingsHere(company, placeId).some((b) => b.stations.includes(job.station)))
       return `needs-${job.station}`;
@@ -168,9 +198,13 @@ export function companyJobBlocked(
   return undefined;
 }
 
+/** What somebody has to work with: what they carry, and what lies in the store. */
+const companyTools = (reserve: GameReserve, stash: CompanyStash, inventory: readonly GameInventoryStack[]) =>
+  [...inventory.filter((s) => s.holder && same(s.holder, reserve.name)), ...stash.items].map((s) => s.name);
+
 /** The gathering a member can do here: a kind the land gives and they hold (or the stash holds) the tool for. What a
  *  crafter posted here is short of comes first, then what the store isn't already piled with, then what they are best
- *  at. */
+ *  at, then what the land is richest in. */
 function companyGatherKind(
   reserve: GameReserve,
   place: CompanyJobPlace,
@@ -179,16 +213,16 @@ function companyGatherKind(
   skills?: GameLifeSkillBook,
   wanted: readonly string[] = [],
 ): CompanyJobPlace["gather"][number] | undefined {
-  const tools = [...inventory.filter((s) => s.holder && same(s.holder, reserve.name)), ...stash.items].map(
-    (s) => s.name,
-  );
+  const tools = companyTools(reserve, stash, inventory);
   const can = place.gather.filter((g) => tools.some((t) => COMPANY_GATHER_TOOLS[g.kind].test(t)));
   const level = (g: (typeof can)[number]) =>
     skills ? gameLifeSkillLevel(gameLifeSkillsOf(skills, reserve.name)[GAME_GATHER_SKILL[g.kind]]) : 0;
   const short = (g: (typeof can)[number]) =>
     wanted.some((w) => (same(w, g.item) || same(w, g.rare)) && countIn(stash.items, w) < GATHER_PILE) ? 0 : 1;
   const piles = (g: (typeof can)[number]) => Math.floor(countIn(stash.items, g.item) / GATHER_PILE);
-  return can.sort((a, b) => short(a) - short(b) || piles(a) - piles(b) || level(b) - level(a))[0];
+  const rich = (g: (typeof can)[number]) =>
+    WORLD_RICH_TAKES[g.amount ?? "some"] * (g.quality ? GAME_QUALITY_WORTH[g.quality].sells : 1);
+  return can.sort((a, b) => short(a) - short(b) || piles(a) - piles(b) || level(b) - level(a) || rich(b) - rich(a))[0];
 }
 
 const companyRecipesFor = (job: Extract<CompanyJob, { kind: "craft" }>, place: CompanyJobPlace) =>
@@ -255,21 +289,38 @@ export function companyJobDay(args: {
     COMPANY_JOB_MINUTES * GAME_LOYALTY_PACE[gameLoyaltyBand(gameLoyaltyOf(world.loyalty, reserve.name).value)];
   let serial = 0;
   const id = () => `job-${placeId}-${day}-${who.toString(36)}-${serial++}`;
-  if (job.kind === "gather") {
-    const g = companyGatherKind(
-      reserve,
-      place,
-      stash,
-      args.inventory,
-      world.skills,
-      companyCraftInputs(company, args.reserves ?? [], placeId, place),
-    )!;
+  if (job.kind === "farm") {
+    // so many people to a field; whoever was posted first has the work
+    const hands = (args.reserves ?? [reserve]).filter(
+      (r) => r.post.kind === "place" && r.post.placeId === placeId && company.members[r.id]?.job?.kind === "farm",
+    );
+    if (hands.findIndex((r) => r.id === reserve.id) >= companyFieldsHere(company, placeId) * COMPANY_FIELD_HANDS)
+      return { day: { ...out, stopped: "field-full" }, market };
+  }
+  if (job.kind === "gather" || job.kind === "farm") {
+    const farming = job.kind === "farm";
+    const g = farming
+      ? place.farm!
+      : companyGatherKind(
+          reserve,
+          place,
+          stash,
+          args.inventory,
+          world.skills,
+          companyCraftInputs(company, args.reserves ?? [], placeId, place),
+        )!;
     const perks = gameLifeSkillPerks(gameLifeSkillLevel(skills[GAME_GATHER_SKILL[g.kind]]));
+    // a land rich in it gives more for the same day's work, a poor one less
     const takes = Math.max(
       1,
-      Math.min(
-        Math.floor(minutesToday / (WORLD_GATHER_MINUTES[g.kind] * perks.time)),
-        Math.round((COMPANY_GATHER_SPOTS * minutesToday) / COMPANY_JOB_MINUTES / perks.time),
+      Math.round(
+        WORLD_RICH_TAKES[g.amount ?? "some"] *
+          Math.min(
+            Math.floor(minutesToday / (WORLD_GATHER_MINUTES[g.kind] * perks.time)),
+            Math.round(
+              ((farming ? COMPANY_FARM_ROWS : COMPANY_GATHER_SPOTS) * minutesToday) / COMPANY_JOB_MINUTES / perks.time,
+            ),
+          ),
       ),
     );
     out.practice = { skill: GAME_GATHER_SKILL[g.kind], minutes: COMPANY_JOB_MINUTES, difficulty: g.difficulty };
@@ -277,11 +328,13 @@ export function companyJobDay(args: {
       const rare = roll(n, 7) > 0.9 - perks.rare;
       const count = rare ? 1 : 1 + Math.floor(roll(n, 11) * 3) + (roll(n, 13) < perks.extra ? 1 : 0);
       const item = rare ? g.rare : g.item;
-      if (!addTo(stash, capacity, item, count, undefined, id)) {
+      const quality = rare ? undefined : g.quality;
+      if (!addTo(stash, capacity, item, count, quality ? { quality } : undefined, id)) {
         out.stopped = "stash-full";
         break;
       }
-      out.made[item] = (out.made[item] ?? 0) + count;
+      const label = `${quality ? `${quality} ` : ""}${item}`;
+      out.made[label] = (out.made[label] ?? 0) + count;
     }
   } else if (job.kind === "craft") {
     let minutes = minutesToday;
@@ -298,18 +351,25 @@ export function companyJobDay(args: {
       const spent = Math.max(1, Math.round(recipe.minutes * perks.time * (fine ? COMPANY_FINE_STATION.time : 1)));
       if (spent > minutes && n) break;
       minutes -= spent;
-      const quality = recipe.graded ? gameCraftQuality(level, work.difficulty, roll(n, 19)) : undefined;
       const count = recipe.output.count + (roll(n, 17) < perks.extra ? 1 : 0);
       const before = structuredClone(stash.items);
       for (const input of recipe.inputs) takeFrom(stash, input.item, input.count);
-      // a crude piece is nobody's pride: only better ones carry their maker's name
+      const stuff = gameStuffGrade(
+        before,
+        stash.items,
+        recipe.inputs.map((input) => input.item),
+      );
+      const quality = recipe.graded
+        ? gameCraftQuality(level + stuff * GAME_STUFF_LEVELS, work.difficulty, roll(n, 19))
+        : gameStuffQuality(stuff);
+      // a crude piece is nobody's pride, and a material nobody's work: only better pieces carry their maker's name
       if (
         !addTo(
           stash,
           capacity,
           recipe.output.item,
           count,
-          quality ? { quality, ...(quality === "crude" ? {} : { maker: reserve.name }) } : undefined,
+          quality ? { quality, ...(quality === "crude" || !recipe.graded ? {} : { maker: reserve.name }) } : undefined,
           id,
         )
       ) {
@@ -385,7 +445,7 @@ export function companyJobLine(
   const got = goods.filter(([, n]) => n > 0).map(([item, n]) => `${n} × ${item}`);
   const sold = goods.filter(([, n]) => n < 0).map(([item, n]) => `${-n} × ${item}`);
   const what = [
-    got.length ? `${job.kind === "gather" ? "gathered" : "made"} ${got.join(", ")}` : "",
+    got.length ? `${{ gather: "gathered", farm: "harvested" }[job.kind as string] ?? "made"} ${got.join(", ")}` : "",
     sold.length ? `sold ${sold.join(", ")}` : "",
     earned ? `${job.kind === "work" ? "earned" : "took in"} ${earned}` : "",
   ].filter(Boolean);

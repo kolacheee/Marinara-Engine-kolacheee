@@ -49,6 +49,7 @@ import {
   normalizeGameInventoryStacks,
   worldHasMagic,
   worldGatherDifficulty,
+  worldRichesAt,
   gameLoyaltyBook,
   type CompanyJobPlace,
   type CompanyJobWorld,
@@ -255,16 +256,23 @@ function companyJobWorld(
     if (!at) continue;
     const near = nodes.filter((n) => Math.hypot(n.at.x - at.at.x, n.at.y - at.at.y) <= 8); // a day's walk out and back
     const town = at.rank !== undefined;
+    // the land is the place's own, though the walk may cross into the next
+    const riches = worldRichesAt(world, at.at);
+    const soil = [...riches.values()].find((each) => each.kind === "crop");
     places[at.id] = {
       ...(town ? { townId: at.id, rank: at.rank } : {}),
       gather: [
         ...new Map(
           near.map((n) => [
-            n.kind,
-            { kind: n.kind, item: n.item, rare: n.rare, difficulty: worldGatherDifficulty(world, n) },
+            n.item,
+            {
+              ...(riches.get(n.item) ?? { kind: n.kind, item: n.item, rare: n.rare }),
+              difficulty: worldGatherDifficulty(world, n),
+            },
           ]),
         ).values(),
       ],
+      ...(soil ? { farm: { ...soil, difficulty: 3 } } : {}),
       recipes,
       worth,
       taste: town ? worldTownTaste(world, at.id, day, every) : null,

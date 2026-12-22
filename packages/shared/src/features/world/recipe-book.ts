@@ -1,4 +1,4 @@
-// The recipe book: forty recipes for each setting family, from what a beginner makes at a campfire to a master's work
+// The recipe book: some forty-five recipes for each setting family, from what a beginner makes at a campfire to a master's work
 // (hookup plan, phase 9). A recipe's goods may go into later ones. `source` says where a recipe that nobody starts
 // with is found; the names are the setting's own gathered goods (gather.ts) and what is made from them.
 import type { WorldRecipe } from "./gather.js";
@@ -203,6 +203,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     }),
     recipe("silver-filigree-circlet", "forge", ["smithing", 9], 210, ["3 Silver nugget"], "1 Silver filigree circlet", {
       source: "ruin",
+    }),
+    recipe("copper-ingot", "town", ["smithing", 2], 60, ["3 Copper ore"], "1 Copper ingot"),
+    recipe("barley-bread", "camp", ["cooking", 1], 40, ["3 Barley"], "2 Barley bread", { graded: true }),
+    recipe("copper-cauldron", "forge", ["smithing", 4], 100, ["2 Copper ingot"], "1 Copper cauldron", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("saffron-loaf", "stove", ["cooking", 5], 70, ["1 Saffron", "3 Barley"], "2 Saffron loaf", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("tower-bell", "forge", ["smithing", 7], 200, ["4 Copper ingot", "1 Iron ingot"], "1 Tower bell", {
+      source: "ruin",
+      graded: true,
     }),
   ],
   wuxia: [
@@ -436,6 +450,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       "1 Hidden scripture tube",
       { source: "ruin", graded: true },
     ),
+    recipe("bronze-ingot", "town", ["smithing", 2], 60, ["3 Copper ore"], "1 Bronze ingot"),
+    recipe("rice-porridge", "camp", ["cooking", 1], 40, ["3 Rice"], "2 Rice porridge", { graded: true }),
+    recipe("bronze-mirror", "forge", ["smithing", 4], 100, ["2 Bronze ingot"], "1 Bronze mirror", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("tea-rice", "stove", ["cooking", 5], 60, ["1 Tea leaves", "3 Rice"], "2 Tea-steeped rice", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("temple-bell", "forge", ["smithing", 7], 200, ["4 Bronze ingot", "1 Iron ingot"], "1 Temple bell", {
+      source: "ruin",
+      graded: true,
+    }),
   ],
   modern: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Wild herbs"], "1 Homemade salve", { graded: true, heals: 0.25 }),
@@ -643,6 +671,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       "1 Portable ECG",
       { source: "ruin", graded: true },
     ),
+    recipe("iron-bar", "town", ["smithing", 2], 60, ["3 Iron ore"], "1 Iron bar"),
+    recipe("baked-potatoes", "camp", ["cooking", 1], 45, ["3 Potatoes"], "2 Baked potatoes", { graded: true }),
+    recipe("iron-skillet", "forge", ["smithing", 4], 100, ["2 Iron bar"], "1 Cast iron skillet", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("truffle-mash", "stove", ["cooking", 5], 60, ["1 Truffles", "3 Potatoes"], "2 Truffle mash", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("truss-jack", "forge", ["smithing", 7], 200, ["4 Iron bar", "1 Copper wire spool"], "1 Rescue truss jack", {
+      source: "ruin",
+      graded: true,
+    }),
   ],
   jazz_age: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Wild herbs"], "1 Herbal remedy", { graded: true, heals: 0.25 }),
@@ -851,6 +893,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       "1 Clockwork bar timer",
       { source: "ruin", graded: true },
     ),
+    recipe("iron-billet", "town", ["smithing", 2], 60, ["3 Iron ore"], "1 Iron billet"),
+    recipe("cornbread", "camp", ["cooking", 1], 40, ["3 Corn"], "2 Cornbread", { graded: true }),
+    recipe("iron-griddle", "forge", ["smithing", 4], 100, ["2 Iron billet"], "1 Iron griddle", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("house-cigars", "workbench", ["tinkering", 5], 90, ["2 Tobacco leaf"], "3 House cigars", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("speakeasy-door", "forge", ["smithing", 7], 200, ["4 Iron billet", "2 Lumber"], "1 Speakeasy door", {
+      source: "ruin",
+      graded: true,
+    }),
   ],
   wasteland: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Edible weeds"], "1 Weed poultice", { graded: true, heals: 0.25 }),
@@ -1065,6 +1121,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       "1 Scrap distiller",
       { source: "ruin", graded: true },
     ),
+    recipe("lead-slab", "town", ["smithing", 2], 60, ["3 Lead scrap"], "1 Lead slab"),
+    recipe("tuber-mash", "camp", ["cooking", 1], 40, ["3 Hardy tubers"], "2 Tuber mash", { graded: true }),
+    recipe("rad-apron", "forge", ["smithing", 4], 100, ["2 Lead slab"], "1 Lead apron", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("clean-flatbread", "stove", ["cooking", 5], 60, ["2 Clean grain", "2 Hardy tubers"], "3 Clean flatbread", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("shelter-hatch", "forge", ["smithing", 7], 200, ["4 Lead slab", "2 Scrap plate"], "1 Shelter hatch", {
+      source: "ruin",
+      graded: true,
+    }),
   ],
   scifi: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Bio samples"], "1 Med gel", { graded: true, heals: 0.25 }),
@@ -1282,5 +1352,24 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       "1 Memory archive cradle",
       { source: "ruin", graded: true },
     ),
+    recipe("titanium-billet", "town", ["smithing", 2], 60, ["3 Titanium ore"], "1 Titanium billet"),
+    recipe("greens-bowl", "camp", ["cooking", 1], 30, ["3 Hydro greens"], "2 Greens bowl", { graded: true }),
+    recipe("titanium-toolset", "forge", ["smithing", 4], 100, ["2 Titanium billet"], "1 Titanium toolset", {
+      source: "town",
+      graded: true,
+    }),
+    recipe(
+      "vanilla-synthcake",
+      "stove",
+      ["cooking", 5],
+      60,
+      ["1 Vanilla orchid", "3 Hydro greens"],
+      "2 Vanilla synthcake",
+      { source: "town", graded: true },
+    ),
+    recipe("pressure-door", "forge", ["smithing", 7], 200, ["4 Titanium billet", "1 Refined ore"], "1 Pressure door", {
+      source: "ruin",
+      graded: true,
+    }),
   ],
 });

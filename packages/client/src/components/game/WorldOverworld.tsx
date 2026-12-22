@@ -41,6 +41,7 @@ import {
   worldGoodsEffects,
   worldTownJobs,
   worldTownTaste,
+  worldRichesTold,
   worldSpecialOrder,
   worldRecipesUnknown,
   worldOrderStacks,
@@ -518,6 +519,15 @@ export function WorldOverworld({
     () => (selected && selected === here && today !== null ? worldTownJobs(game, selected, today) : []),
     [canRoam, game, here, selected, today],
   );
+  // What a settlement's land is rich and poor in, of what can be found near it (riches.ts).
+  const landTold = useMemo(() => {
+    const place = selected && world.places.find((each) => each.id === selected);
+    if (!place || place.rank === undefined) return [];
+    const near = worldGatherNodes(game).filter(
+      (node) => Math.hypot(node.at.x - place.at.x, node.at.y - place.at.y) <= 8,
+    );
+    return worldRichesTold(game, place.at, new Set(near.map((node) => node.item)));
+  }, [game, selected, world]);
   // What that town wants and has plenty of this season, and its special order for a made thing (market.ts).
   const townTaste = useMemo(
     () => (selected && selected === here && today !== null ? worldTownTaste(game, selected, today, allRecipes) : null),
@@ -913,6 +923,17 @@ export function WorldOverworld({
                 {t("game.overworld.bandTitle", {
                   low: bands.settlements[chosen.id]!.low,
                   high: bands.settlements[chosen.id]!.high,
+                })}
+              </div>
+            )}
+            {landTold.length > 0 && !dangerView && (
+              <div className="mt-1 text-white/60" data-component="WorldOverworld.Land">
+                {t("game.overworld3d.land", {
+                  goods: landTold
+                    .map((each) =>
+                      t(`game.overworld3d.land_${each.amount}_${each.quality ?? "common"}`, { item: each.item }),
+                    )
+                    .join(", "),
                 })}
               </div>
             )}

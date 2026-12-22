@@ -313,7 +313,7 @@ function Reserve({
             })
           }
         >
-          {(["gather", "craft", "sell", "work", "rest", "guard"] as const).map((kind) => {
+          {(["gather", "farm", "craft", "sell", "work", "rest", "guard"] as const).map((kind) => {
             const reason = companyJobReason(
               view.company,
               placeId,

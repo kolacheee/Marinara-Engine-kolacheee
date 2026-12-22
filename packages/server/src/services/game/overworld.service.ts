@@ -2,6 +2,11 @@ import {
   activeGamePartyCards,
   applyGameInventoryOps,
   gameCraftQuality,
+  gameStuffGrade,
+  gameStuffQuality,
+  GAME_STUFF_LEVELS,
+  worldGatherNodes,
+  worldRichesLine,
   environmentHeldPlaces,
   gameInventoryCoinRef,
   gameInventoryCoinWorth,
@@ -573,29 +578,36 @@ export function createOverworld(db: DB) {
         const extra =
           worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 17) < labour.perks.extra ? 1 : 0;
         const count = recipe.output.count + extra;
+        const used = recipe.inputs.map((input) => ({
+          op: "take" as const,
+          name: input.item,
+          count: input.count,
+          as: "used" as const,
+        }));
+        // how good the stuff is, from what taking it would leave
+        const stuff = gameStuffGrade(
+          stacks,
+          applyGameInventoryOps(stacks, used, undefined, rules, rollDieSecurely).stacks,
+          recipe.inputs.map((input) => input.item),
+        );
         const quality = recipe.graded
           ? gameCraftQuality(
-              labour.level,
+              labour.level + stuff * GAME_STUFF_LEVELS,
               gameRecipeWork(recipe).difficulty,
               worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 19),
             )
-          : undefined;
+          : gameStuffQuality(stuff);
         const outcome = applyGameInventoryOps(
           stacks,
           [
-            ...recipe.inputs.map((input) => ({
-              op: "take" as const,
-              name: input.item,
-              count: input.count,
-              as: "used" as const,
-            })),
+            ...used,
             {
               op: "add" as const,
               name: recipe.output.item,
               count,
               log: true,
-              // a crude piece is nobody's pride: only better ones carry their maker's name
-              ...(quality ? { quality, ...(quality === "crude" ? {} : { maker: labour.who }) } : {}),
+              // a crude piece is nobody's pride, and a material nobody's work: only better pieces carry their maker's name
+              ...(quality ? { quality, ...(quality === "crude" || !recipe.graded ? {} : { maker: labour.who }) } : {}),
             },
           ],
           undefined,
@@ -1926,8 +1938,23 @@ export function createOverworld(db: DB) {
     const rooms = await overworldLodging(chatId, meta, world);
     if (!rooms) return "";
     const food = await overworldDayFood(chatId, meta, world, rooms.money.everyday);
+    const { here } = await overworldPlace(chatId, meta, world);
+    const town = world.world.places.find((place) => place.id === here);
+    const near = new Set(
+      town
+        ? worldGatherNodes(world)
+            .filter((node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= 8)
+            .map((node) => node.item)
+        : [],
+    );
+    const riches = town ? worldRichesLine(world, town.at, near) : "";
+    const land = riches
+      ? `The land round ${town!.name}: ${riches}. Keep to this when its mines, woods or fields come up.`
+      : "";
     const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${worldHomeSaid(food, rooms.money.family)}. When the story has them pay for either, ask these prices.`;
-    return [prices, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)].filter(Boolean).join(" ");
+    return [prices, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
+      .filter(Boolean)
+      .join(" ");
   };
   /** What the settlement wants and has plenty of, and what its shops pay for the goods the party carries, so a sale
    *  told in the story asks the prices the map does (market.ts). */
@@ -2452,7 +2479,13 @@ export function createOverworld(db: DB) {
       );
       let roll = worldGatherRoll(world, node, counter, labour.perks);
       let ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
-        { op: "add", name: roll.item, count: roll.count, log: true },
+        {
+          op: "add",
+          name: roll.item,
+          count: roll.count,
+          log: true,
+          ...(roll.quality ? { quality: roll.quality } : {}),
+        },
       ];
       const drops =
         definition && rulesetTable && rules
@@ -2465,7 +2498,14 @@ export function createOverworld(db: DB) {
           : [];
       if (drops.length) {
         const said = drops.map((drop) => `${drop.count} × ${drop.name}`).join(", ");
-        roll = { ...roll, item: drops[0]!.name, count: drops[0]!.count, rare: false, line: `gathered ${said}` };
+        roll = {
+          ...roll,
+          item: drops[0]!.name,
+          count: drops[0]!.count,
+          quality: undefined,
+          rare: false,
+          line: `gathered ${said}`,
+        };
         ops = drops.map((drop) => ({
           op: "add" as const,
           name: drop.name,

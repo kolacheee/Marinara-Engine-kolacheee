@@ -6,6 +6,7 @@ import type { WorldGatherKind } from "./world/gather.js";
 
 export const GAME_LIFE_SKILLS = Object.freeze([
   "herbalism",
+  "farming",
   "mining",
   "woodcutting",
   "fishing",
@@ -28,6 +29,7 @@ export type GameLifeSkillBook = Record<string, GameLifeSkillPoints>;
 
 export const GAME_GATHER_SKILL: Readonly<Record<WorldGatherKind, GameLifeSkill>> = Object.freeze({
   herb: "herbalism",
+  crop: "farming",
   ore: "mining",
   timber: "woodcutting",
   fish: "fishing",
@@ -164,6 +166,33 @@ export function gameCraftQuality(level: number, difficulty: number, roll: number
   return score >= 6 ? "masterwork" : score >= 3 ? "fine" : score < -2 ? "crude" : undefined;
 }
 
+/** How good the stuff that went into a piece of work was, from what the bags held before and after: -1 all crude, 0
+ *  common, 1 all fine or better. */
+export function gameStuffGrade(
+  before: ReadonlyArray<{ id: string; name: string; quantity: number; quality?: GameInventoryQuality }>,
+  after: ReadonlyArray<{ id: string; quantity: number }>,
+  names: readonly string[],
+): number {
+  const left = new Map(after.map((stack) => [stack.id, stack.quantity]));
+  const wanted = new Set(names.map((name) => name.toLowerCase()));
+  let used = 0;
+  let sum = 0;
+  for (const stack of before) {
+    if (!wanted.has(stack.name.toLowerCase())) continue;
+    const count = Math.max(0, stack.quantity - (left.get(stack.id) ?? 0));
+    used += count;
+    sum += count * (stack.quality ? (stack.quality === "crude" ? -1 : 1) : 0);
+  }
+  return used ? sum / used : 0;
+}
+
+/** Work with good stuff goes as if its maker were a level and a half better, with poor stuff as much worse. */
+export const GAME_STUFF_LEVELS = 1.5;
+
+/** A material (ingots, planks) is as good as most of what it was made of. */
+export const gameStuffQuality = (grade: number): Extract<GameInventoryQuality, "crude" | "fine"> | undefined =>
+  grade >= 0.5 ? "fine" : grade <= -0.5 ? "crude" : undefined;
+
 /** What a quality is worth beside a common piece: how well it works, and what it sells for. */
 export const GAME_QUALITY_WORTH: Readonly<Record<GameInventoryQuality, { works: number; sells: number }>> =
   Object.freeze({
@@ -189,7 +218,8 @@ const TRADES: ReadonlyArray<[GameLifeSkill, RegExp]> = [
   ["woodcutting", /\b(?:woodcut\w*|lumber\w*|logger|forester)\b/iu],
   ["woodworking", /\b(?:carpent\w*|joiner|shipwright|cooper|bowyer|fletcher|cartwright|wheelwright)\b/iu],
   ["smithing", /\b(?:\w*smith|armou?rer|welder|founder|farrier)\b/iu],
-  ["herbalism", /\b(?:herb\w*|gardener|farmer|forager|botanist|druid|hunter|ranger)\b/iu],
+  ["herbalism", /\b(?:herb\w*|forager|botanist|druid|hunter|ranger)\b/iu],
+  ["farming", /\b(?:farm\w*|gardener|peasant|shepherd|planter|plough\w*)\b/iu],
   ["medicine", /\b(?:heal\w*|doctor|physician|medic\w*|nurse|surgeon|apothecary|midwife|priest\w*)\b/iu],
   ["cooking", /\b(?:cook\w*|chef|baker|brewer|innkeeper|butcher)\b/iu],
   ["tinkering", /\b(?:tinker\w*|mechanic|engineer|technician|artificer|clockmaker|hacker|inventor)\b/iu],
