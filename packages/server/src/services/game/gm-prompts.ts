@@ -2948,7 +2948,7 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
       // the opening named a fee in "crowns" a game of silver and copper has none of (Sonnet company playtest, 2026-12-23)
       ...(ctx.worldKit.money && !rulesetWorldGuidance
         ? [
-            `The only money: ${ctx.worldKit.money.units.map((unit) => normalizePromptText(unit.label)).join(", ")}. Write every price, fee and debt in these coins.`,
+            `The only money: ${ctx.worldKit.money.units.map((unit) => normalizePromptText(unit.label)).join(", ")}. Write every price, fee and debt in these coins. The Engine hands the party its purse when the game starts, so never say how much money they have, and give money no HUD widget.`,
           ]
         : []),
     );

@@ -1,6 +1,10 @@
 // A day's hired work told in the story takes its eight hours; a turn that pays for anything else does not.
 import assert from "node:assert/strict";
-import { STORY_SHIFT_MINUTES, storyShiftMinutes } from "../../../packages/server/src/services/game/story-shift.js";
+import {
+  STORY_SHIFT_MINUTES,
+  gameToldRemovals,
+  storyShiftMinutes,
+} from "../../../packages/server/src/services/game/story-shift.js";
 
 const paid = 'You haul crates till dusk. [inventory: action="add" item="copper" count="5"]';
 for (const asked of ["We work a shift at the docks.", "I look for a day's work", "Hire ourselves out", "I do odd jobs"])
@@ -18,4 +22,10 @@ assert.equal(
   "told to its end with no pay tag, and days=0 says nothing of the hours",
 );
 assert.equal(storyShiftMinutes("The foreman nods: work starts at the bell.", "We work a shift."), 0, "only offered");
+assert.deepEqual(
+  gameToldRemovals(
+    '[world: days="3"] [inventory: action="remove" item="Trail rations" count="9"] [inventory: action="add" item="Rope" count="1"]',
+  ),
+  [{ name: "Trail rations", count: 9 }],
+);
 console.log("story-shift: ok");

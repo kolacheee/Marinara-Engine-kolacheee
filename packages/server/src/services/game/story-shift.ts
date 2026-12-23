@@ -1,3 +1,5 @@
+import { createInventoryTagRegex, parseInventoryTagBody } from "@marinara-engine/shared";
+
 /** Eight hours, as a shift taken on the map. */
 export const STORY_SHIFT_MINUTES = 8 * 60;
 
@@ -23,4 +25,13 @@ export function storyShiftMinutes(content: string, asked = ""): number {
   return ASKED_WORK.test(asked) && (EARNED.test(content) || (WORKED.test(content) && EVENING.test(content)))
     ? STORY_SHIFT_MINUTES
     : 0;
+}
+
+/** What a reply takes from the party's bags with its own [inventory: action="remove"] or "use" tags. */
+export function gameToldRemovals(content: string): Array<{ name: string; count: number }> {
+  return [...content.matchAll(createInventoryTagRegex())].flatMap((match) => {
+    const tag = parseInventoryTagBody(match[1] ?? "");
+    if (tag?.action !== "remove" && tag?.action !== "use") return [];
+    return tag.items.map((name) => ({ name, count: tag.count }));
+  });
 }

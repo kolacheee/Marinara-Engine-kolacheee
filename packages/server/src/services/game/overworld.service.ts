@@ -1234,8 +1234,13 @@ export function createOverworld(db: DB) {
   }
 
   /** The days a reply told, eaten as the map's days are (Sonnet company playtest, 2026-12-23: two days told in the
-   *  story took one day's rations). In a town nobody starves by the telling: what the bags lack was had at a table. */
-  async function overworldEatToldTime(chatId: string, minutes: number): Promise<void> {
+   *  story took one day's rations). In a town nobody starves by the telling: what the bags lack was had at a table.
+   *  `told` is what the same reply took from the bags itself: the days that food covers are not eaten again. */
+  async function overworldEatToldTime(
+    chatId: string,
+    minutes: number,
+    told: ReadonlyArray<{ name: string; count: number }> = [],
+  ): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat || minutes <= 0) return;
     const meta = parseMeta(chat.metadata);
@@ -1249,20 +1254,28 @@ export function createOverworld(db: DB) {
         (place) =>
           place.rank !== undefined && Math.hypot(place.at.x - stood.x, place.at.y - stood.y) <= worldPlaceReach(place),
       );
-    let away = minutes;
-    if (inTown) {
-      const members = await overworldMembers(chatId, meta);
-      const held = overworldHeld(normalizeGameInventoryStacks(meta.gameInventory));
-      const days = (await overworldSupplyList(chatId, meta, world))
-        .filter((supply) => supply.use === "day" && supply.count > 0)
-        .map((supply) =>
-          Math.floor(
-            supply.names.reduce((sum, name) => sum + held(name), 0) /
-              ((supply.per === "member" ? members : 1) * supply.count),
-          ),
-        );
+    const members = await overworldMembers(chatId, meta);
+    const daily = (await overworldSupplyList(chatId, meta, world)).filter(
+      (supply) => supply.use === "day" && supply.count > 0,
+    );
+    const daysOf = (count: (name: string) => number) =>
+      daily.map((supply) =>
+        Math.floor(
+          supply.names.reduce((sum, name) => sum + count(name), 0) /
+            ((supply.per === "member" ? members : 1) * supply.count),
+        ),
+      );
+    const eaten = Math.max(
+      0,
+      ...daysOf((name) =>
+        told.reduce((sum, each) => sum + (each.name.toLowerCase() === name.toLowerCase() ? each.count : 0), 0),
+      ),
+    );
+    let away = Math.max(0, minutes - eaten * 1440);
+    if (inTown && away > 0) {
+      const days = daysOf(overworldHeld(normalizeGameInventoryStacks(meta.gameInventory)));
       const left = days.length ? Math.min(...days) * 1440 - worldSupplyState(meta.gameSupplies).away : 0;
-      away = Math.min(minutes, Math.max(0, left));
+      away = Math.min(away, Math.max(0, left));
     }
     if (away > 0) await overworldUseSupplies(chatId, meta, world, { awayMinutes: away });
   }
@@ -2233,18 +2246,30 @@ export function createOverworld(db: DB) {
       { touchUpdatedAt: false },
     );
   };
+  /** The provisions and the purse a party sets out with, given once; the chat's metadata after it. */
+  const overworldSetOut = async (chatId: string, before: Record<string, unknown>, world: GameWorld) => {
+    let meta = before;
+    const again = async () => parseMeta((await createChatsStorage(db).getById(chatId))?.metadata);
+    if (!worldSupplyState(meta.gameSupplies).started && (await overworldUseSupplies(chatId, meta, world, {})))
+      meta = await again();
+    if (!meta.gamePurseStarted && (await overworldStartingPurse(chatId, meta, world))) meta = await again();
+    return meta;
+  };
+  /** Given before the opening is written, so the Game Master tells the purse the party really has (Sonnet company
+   *  playtest, 2026-12-23: it opened on twenty-two silver, and the map then handed out four). */
+  const startOverworld = async (chatId: string) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    const meta = parseMeta(chat?.metadata);
+    const world = chat?.mode === "game" ? await loadGameWorld(db, chatId, meta) : null;
+    if (world) await overworldSetOut(chatId, meta, world);
+  };
   const readOverworld = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
     let meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
     if (!world) return { overworld: null };
-    if (!worldSupplyState(meta.gameSupplies).started && (await overworldUseSupplies(chat.id, meta, world, {}))) {
-      meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
-    }
-    if (!meta.gamePurseStarted && (await overworldStartingPurse(chat.id, meta, world))) {
-      meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
-    }
+    meta = await overworldSetOut(chat.id, meta, world);
     if (
       meta.gameActiveState !== "combat" &&
       ((meta.gameTime as GameTime) ?? createInitialTime()).day !== meta.gameLoyaltyDay
@@ -2809,6 +2834,7 @@ export function createOverworld(db: DB) {
     visitTown,
     saveTownHd2d,
     readOverworld,
+    startOverworld,
     walkOverworld,
     readOverworldMeeting,
     roamOverworld,

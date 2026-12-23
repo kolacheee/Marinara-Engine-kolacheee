@@ -114,7 +114,7 @@ import {
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
 import { loadGameWorld } from "../game/game-world.service.js";
-import { storyShiftMinutes } from "../game/story-shift.js";
+import { gameToldRemovals, storyShiftMinutes } from "../game/story-shift.js";
 import { createOverworld, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
@@ -12698,7 +12698,11 @@ export function createGenerationRunner(
             }
             if (!tx) {
               await passGameInventoryTime(db, input.chatId, turnPassed());
-              await createOverworld(db).overworldEatToldTime(input.chatId, turnPassed());
+              await createOverworld(db).overworldEatToldTime(
+                input.chatId,
+                turnPassed(),
+                gameToldRemovals(fullResponse),
+              );
             }
           };
 

@@ -67,6 +67,7 @@ import { isOverworldGamesEnabled, getChatGenerationTimeoutMs } from "../../confi
 import { normalizeStoryboardKeyframeCount } from "./game-storyboards.js";
 import { getCustomAgentImportPolicy } from "../agents/custom-agent-import-policy.service.js";
 import { createWorldWriting } from "./world-writing.service.js";
+import { createOverworld } from "./overworld.service.js";
 import { gameStyleWorldIssue, readNewGameWorld, saveGameWorldSnapshot, loadGameWorld } from "./game-world.service.js";
 import { type MapPack, readMapPack, mapPackLockIssue } from "./map-pack.service.js";
 import { capabilityPackageManager } from "../capability-packages/package-manager.service.js";
@@ -1588,6 +1589,12 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       }
       throw new Error(`Cannot start game: status is "${latestStatus}", expected "ready"`);
     }
+
+    await createOverworld(db)
+      .startOverworld(chatId)
+      .catch((error: unknown) =>
+        logger.warn(error, "[game/start] Could not hand out the starting purse for chatId=%s", chatId),
+      );
 
     if (worldMapStartState.resolution === "standard_fallback") {
       logger.info("[game/start] Hierarchical map unavailable; promoted the staged Game map for chatId=%s", chatId);

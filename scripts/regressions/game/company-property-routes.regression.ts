@@ -110,6 +110,22 @@ try {
   await overworld.overworldEatToldTime(chat.id, 30 * 1440);
   assert.equal((await bag()).food, 0);
   assert.deepEqual((await bag()).supplies.short, {});
+  // Food the reply took from the bags itself is not eaten a second time; what it left out still is.
+  await chats.patchMetadata(chat.id, {
+    gameSupplies: { started: true, away: 0, dark: 0, short: {} },
+    gameInventory: [{ id: "food", name: "Trail rations", quantity: 10 }],
+  });
+  await overworld.overworldEatToldTime(chat.id, 2 * 1440, [{ name: "trail rations", count: 4 }]);
+  assert.equal((await bag()).food, 10);
+  await overworld.overworldEatToldTime(chat.id, 2 * 1440, [{ name: "Trail rations", count: 2 }]);
+  assert.equal((await bag()).food, 8);
+  // The purse and provisions are there before the opening is written, and only once.
+  await chats.patchMetadata(chat.id, { gameInventory: [], gameSupplies: null, gamePurseStarted: null });
+  await overworld.startOverworld(chat.id);
+  const setOut = (await meta()).gameInventory as Array<{ name: string; quantity: number }>;
+  assert.ok(setOut.some((stack) => money.family.some((coin) => coin.name === stack.name)));
+  await overworld.startOverworld(chat.id);
+  assert.deepEqual((await meta()).gameInventory, setOut);
   await chats.patchMetadata(chat.id, { gameInventory: [], gameSupplies: null, gameActsPending: null });
   let result = await act({ action: "acquire", kind: "stall", how: "rented" });
   assert.equal(result.statusCode, 409, result.body);
