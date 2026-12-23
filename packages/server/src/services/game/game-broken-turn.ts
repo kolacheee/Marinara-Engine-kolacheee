@@ -11,6 +11,8 @@ const words = (text: string) =>
 const OUT_OF_STORY =
   /^(?:(?:i(?:'m|’m| am) sorry|sorry|hi|hello|hey)[,.!]?\s+(?:but\s+)?)?(?:i(?:'m|’m| am)|as) (?:(?:claude|chatgpt|gemini|grok|deepseek|glm|qwen|mistral|llama|kimi)\b|an? (?:ai|artificial intelligence|(?:large )?language model)\b)/i;
 const LONGEST_REFUSAL = 700;
+/** About two hundred words. */
+const SHORT_TURN = 1200;
 
 /** A reply that stops inside a tag or a sentence. */
 function stopsShort(text: string): boolean {
@@ -32,5 +34,7 @@ export function gameBrokenTurn(
   const told = words(text);
   if (!told) return turn.thinkingLifted && text.trim() ? "wordless" : null;
   if (told.length <= LONGEST_REFUSAL && OUT_OF_STORY.test(told)) return "refusal";
-  return turn.finishReason === "length" && stopsShort(text) ? "cut" : null;
+  // A provider that never says why it stopped is taken at its last line, in a turn short enough to have been cut.
+  const stopped = turn.finishReason === "length" || (!turn.finishReason && told.length < SHORT_TURN);
+  return stopped && stopsShort(text) ? "cut" : null;
 }

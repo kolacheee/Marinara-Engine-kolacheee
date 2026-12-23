@@ -18352,7 +18352,7 @@
   "ui.game.gamenarration.autoPlaySegments": "Auto-play segments",
   "ui.game.gamenarration.branchBeforeThisDecision": "Branch before this decision",
   "ui.game.gamenarration.branchFromHere": "Branch from here",
-  "ui.game.gamenarration.brokenTurnCut": "This turn stops mid-sentence because the model reached its reply length limit. Regenerate it, or raise Max Output Tokens in Chat settings.",
+  "ui.game.gamenarration.brokenTurnCut": "This turn stops mid-sentence. Regenerate it, or raise Max Output Tokens in Chat settings if it keeps happening.",
   "ui.game.gamenarration.brokenTurnRefusal": "The model answered as itself instead of telling the story. Regenerate this turn to try again.",
   "ui.game.gamenarration.brokenTurnWordless": "The Game Master sent commands but no story for this turn. Regenerate it to try again.",
   "ui.game.gamenarration.collapseNarration": "Collapse narration",

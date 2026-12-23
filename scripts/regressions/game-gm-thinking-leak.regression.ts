@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { extractLeadingThinkingBlocks } from "../../packages/shared/src/utils/thinking-tags.js";
+import { extractLeadingThinkingBlocks, unclosedThinking } from "../../packages/shared/src/utils/thinking-tags.js";
 import { buildGmFormatReminder } from "../../packages/server/src/services/game/gm-prompts.js";
 import { thinkingOnlyReplyPromotable } from "../../packages/server/src/services/generation/empty-response-reason.js";
 import { extractLeadingGmPlanning, stripStrayRuleLines } from "../../packages/server/src/services/game/gm-planning.js";
@@ -257,3 +257,15 @@ assert.equal(gameBrokenTurn("The gate opens.\n\n[Bryn Ashdown (Son", cut), "cut"
 assert.equal(gameBrokenTurn("The gate opens onto a yard full of", cut), "cut");
 assert.equal(gameBrokenTurn('The gate opens. "Come in."\n[place: name="Mill"]', cut), null);
 assert.equal(gameBrokenTurn("The gate opens onto a yard full of", told), null);
+
+// A provider that says nothing of why it stopped: a short turn ending mid-sentence is cut, a longer one is trusted.
+const silent = { thinkingLifted: false, finishReason: undefined };
+assert.equal(gameBrokenTurn("The gate opens onto a yard full of", silent), "cut");
+assert.equal(gameBrokenTurn("The gate opens.", silent), null);
+assert.equal(gameBrokenTurn(`${"The road goes on. ".repeat(90)}And on`, silent), null);
+assert.equal(
+  unclosedThinking("<think>\nCurrent state: Day 76, 00:07 (midnight) in Zandorhold ("),
+  "Current state: Day 76, 00:07 (midnight) in Zandorhold (",
+);
+assert.equal(unclosedThinking("<think>plan</think>\nThe gate opens."), null);
+assert.equal(unclosedThinking("The gate opens."), null);
