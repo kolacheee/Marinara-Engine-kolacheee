@@ -21,6 +21,9 @@ assert.equal(
   'Read [note: "Keep me"] and [Book: "Chapter one"]',
 );
 assert.equal(stripUnknownBracketTags('A [unknown: {"quoted": "]", "nested": [1,2]}] B'), "A  B");
+// An apostrophe inside a word is no quote: the tag still ends at its `]`, and the tags after it go too.
+assert.equal(stripUnknownBracketTags(`[bg: an inn on Keep Hill's slope]\n[ambient: a kettle]\nFog.`), "\n\nFog.");
+assert.equal(stripUnknownBracketTags(`A [x: name='Una' says hi] B`), "A  B");
 assert.equal(stripBalancedTag('A [choices: ["one", "two"]] B [choices: []] C', "[choices:"), "A  B  C");
 assert.equal(stripBalancedTag("A [choices: broken [choices: []] B", "[choices:"), "A [choices: broken  B");
 assert.equal(stripMapUpdateTag("Before [map_update: broken\nAfter"), "Before After");
