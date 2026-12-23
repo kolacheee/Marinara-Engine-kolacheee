@@ -90,7 +90,12 @@ function findStat(card: OvGamePaneCard | undefined, pattern: RegExp) {
 
 function Meter({ stat }: { stat?: { value: number; max?: number; color?: string } }) {
   const { t: localizeUi } = useUiTranslation();
-  if (!stat) return <span className="ov-gpane__na">—</span>;
+  if (!stat)
+    return (
+      <span className="ov-gpane__na" title={localizeUi("ui.overhaul.partytab.noStats")}>
+        —
+      </span>
+    );
   const pct = stat.max ? Math.max(0, Math.min(100, (stat.value / stat.max) * 100)) : 100;
   return (
     <span className="ov-gpane__meter">
