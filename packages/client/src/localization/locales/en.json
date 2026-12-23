@@ -6211,6 +6211,7 @@
   "game.company.reason.ledger_full": "Continue the story before making another property change.",
   "game.company.reason.member": "This reserve is no longer available.",
   "game.company.reason.money": "There is not enough money.",
+  "game.company.reason.needs_any_station": "Needs a crafting station in a building here (a workbench, forge, still...): improve the building first.",
   "game.company.reason.needs_building": "Needs a building you own or rent here.",
   "game.company.reason.needs_field": "Needs a field you own or rent here.",
   "game.company.reason.needs_inputs": "The stash lacks what the recipe takes.",

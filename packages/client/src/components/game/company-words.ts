@@ -1,6 +1,6 @@
 // The company's words shared by its pane and its overview: a station by the setting's own name, and why a job can't run.
 import type { TFunction } from "i18next";
-import { COMPANY_STATIONS, type CompanyStation } from "@marinara-engine/shared";
+import { COMPANY_STATIONS, companyBuildingsHere, type CompanyJob, type CompanyStation } from "@marinara-engine/shared";
 import type { CompanyView } from "../../hooks/use-game-company";
 
 export const stationWords = (t: TFunction, view: Pick<CompanyView, "stations">, station: CompanyStation) =>
@@ -19,4 +19,24 @@ export function companyReasonWords(
   return station
     ? t("game.company.reason.needs_station", { station: stationWords(t, view, station) })
     : t(`game.company.reason.${(reason ?? "unknown").replaceAll("-", "_")}`);
+}
+
+/** What a crafter posted at a place can make there, the job Craft starts as (the first of them), and why there is
+ *  none. The pane and the overview both read this, so they name the same thing (Sonnet company playtest, 2026-12-23:
+ *  one said a still was missing, the other a workbench). */
+export function companyCraftHere(view: Pick<CompanyView, "company" | "recipes">, placeId: string | undefined) {
+  const buildings = placeId ? companyBuildingsHere(view.company, placeId) : [];
+  const stations = buildings.flatMap((each) => each.stations);
+  const recipes = view.recipes.filter((each) => stations.includes(each.station));
+  const first: CompanyJob | undefined = recipes[0]
+    ? { kind: "craft", station: recipes[0].station, recipe: recipes[0].id }
+    : undefined;
+  const reason = first
+    ? undefined
+    : !placeId
+      ? "needs-place"
+      : buildings.length
+        ? "needs-any-station"
+        : "needs-building";
+  return { recipes, first, reason };
 }
