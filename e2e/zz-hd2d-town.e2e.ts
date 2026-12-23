@@ -400,6 +400,9 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     }, sale);
     await expect(homeCard.getByRole("button", { name: "Sell" })).toBeVisible({ timeout: 20_000 });
     await homeCard.getByRole("button", { name: "Sell" }).click();
+    // The price is said first, and the sale waits for a yes.
+    const askSale = page.getByRole("dialog").last();
+    await askSale.getByRole("button", { name: "Sell" }).click();
     await expect(homeCard).toBeHidden({ timeout: 20_000 });
     const soldMeta = (await (await request.get(`/api/chats/${chatId}`)).json()) as { metadata: unknown };
     const afterSale = (typeof soldMeta.metadata === "string" ? JSON.parse(soldMeta.metadata) : soldMeta.metadata) as {

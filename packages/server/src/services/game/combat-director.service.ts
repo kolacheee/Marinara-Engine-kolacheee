@@ -878,6 +878,8 @@ export function combatDirectorView(s: CombatDirectorState): DirectedCombatView {
                     ...(one.levelUps.length ? { ups: one.levelUps } : {}),
                     ...(one.tamed ? { tamed: one.tamed } : {}),
                     ...(one.fallen ? { fallen: true } : {}),
+                    ...(one.promotionReady ? { promotionReady: true } : {}),
+                    ...(one.stableFull ? { stableFull: true } : {}),
                   })),
                 }
               : {}),

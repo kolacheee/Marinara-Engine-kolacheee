@@ -344,6 +344,7 @@ export function DirectedCombatUI(props: Props) {
       </RulesetFightContexts>
     );
   }
+  const spoilsShown = s.outcome === "victory" && !!s.spoils;
   const stripShows =
     !!error ||
     !!fight ||
@@ -493,8 +494,10 @@ export function DirectedCombatUI(props: Props) {
                   party={s.party}
                   enemies={s.enemies}
                   actorId={s.actorId}
-                  growth={s.summary?.marinara}
-                  loot={s.summary?.loot}
+                  // The victory card already lists the loot and each member's XP: said twice, the strip took the
+                  // room the fighters' cards needed (sonnet-cyber).
+                  growth={spoilsShown ? undefined : s.summary?.marinara}
+                  loot={spoilsShown ? undefined : s.summary?.loot}
                   over={!!s.outcome || !!s.mercy}
                   busy={busy}
                   onLoadAmmo={(unitId, type) => send({ type: "loadAmmo", unitId, ammo: type as MarinaraDamageType })}
