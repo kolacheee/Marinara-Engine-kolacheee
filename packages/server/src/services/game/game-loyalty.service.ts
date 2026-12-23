@@ -115,7 +115,7 @@ export function loyaltyDayPatch(
       journal = addEventEntry(
         journal,
         "Company",
-        `${name} will leave within the week unless things change${starved.has(name) ? ", after going hungry on the road" : ""}. Food, kind treatment in the story and work they like win a companion back.`,
+        `${name} will leave within the week unless things change${starved.has(name) ? ", after going hungry on the road" : ""}. Feeding them stops the harm; work they enjoy and kind treatment in the story win a companion back.`,
       );
     for (const name of told.leaves) journal = addEventEntry(journal, "Company", `${name} has left the company.`);
     metadata.gameJournal = journal;

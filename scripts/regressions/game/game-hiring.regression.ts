@@ -116,7 +116,11 @@ try {
   assert.deepEqual(await meta(), beforePoor, "an unaffordable hire changes neither money nor roster");
   const coin = money.family[0]!;
   const stacks = normalizeGameInventoryStacks([{ id: "purse", name: coin.name, item: coin.item, quantity: 100000 }]);
-  await chats.patchMetadata(chat.id, { gameInventory: stacks });
+  // an earlier time with the company, warning and all (Sonnet company playtest, 2026-12-23)
+  await chats.patchMetadata(chat.id, {
+    gameInventory: stacks,
+    gameLoyalty: { [offer.name.toLowerCase()]: { value: 0, warned: 1 }, other: { value: 40 } },
+  });
   const worth = () =>
     meta().then((m) => gameInventoryCoinWorth(normalizeGameInventoryStacks(m.gameInventory), undefined, money.family));
   const beforeWorth = await worth();
@@ -130,6 +134,7 @@ try {
   assert.equal((current.gamePartyCharacterIds as unknown[]).length, 3);
   assert.equal((current.gameReserves as { name: string }[]).filter((r) => r.name === offer.name).length, 1);
   assert.ok((await board()).offers.find((o) => o.id === offer.id)?.hired);
+  assert.deepEqual(current.gameLoyalty, { other: { value: 40 } }, "a hire starts afresh");
   await chats.patchMetadata(chat.id, { gameTime: { day: 3, hour: 23, minute: 59 } });
   assert.deepEqual(
     (await board()).offers.map((o) => o.id),
