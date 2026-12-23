@@ -235,6 +235,8 @@ const beast = (o) => ({ skin: FUR, fur: 'skin', iris: AMBER, hair: 'none', beard
 const small = (tall, wide, headK) => ({ tall, wide, headK });
 /** skin, hairs, iris, horn, glow, fur, inner: colours to pick from ('skin' or 'hair' = the same as that); hair: 'none' or styles; add: KIN parts, or a function that picks them;
  *  bottom: a KIN part instead of what they wear below; head: a KIN part instead of the head; tall, wide, headK: their build; face: see faces.js */
+/** the shapes these are made of, for whoever builds on */
+export const SHAPES = { pipe, blade, swayed, flip, beastFace, EAR, LEAF, FEATHER, WEB };
 export const PEOPLES = {
   // folk of old tales
   elf: { bones: 'elfface', skin: NAT.slice(0, 6), add: ({ r }) => [r() < .5 ? 'elfears' : 'longears'], tall: 1.04, wide: .93, beard: 0, face: ({ pick }) => ({ eye: pick(['almond', 'cat', 'sharp', 'tall']), jaw: -.5, chin: .5, cheek: -.3 }) },
