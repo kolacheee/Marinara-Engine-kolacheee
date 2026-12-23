@@ -15066,11 +15066,12 @@ function GameSurfaceComponent({
                     {/* Inline minimap from a tablet held upright up (720px): there the stage is tall and was left
                         empty, with the map only in landscape (tablet panel p8-14). Phones keep it in the Map tab. */}
                     {/* Not while the game pane shows its Map tab: the same map twice (panel p10-11). */}
-                    {/* Nor in a 3D town: it covered the town's name, its weather and the way to the party's own doors. */}
+                    {/* Nor in a 3D town: it covered the town's name, its weather and the way to the party's own doors.
+                        Nor over the 3D map: the screen is the map, and an empty box stood under its switch. */}
                     <div
                       className={cn(
                         "hidden",
-                        !(overhaulActive && gamePaneShowsMap) && !townShown && "min-[720px]:block",
+                        !(overhaulActive && gamePaneShowsMap) && !overworldShown && "min-[720px]:block",
                       )}
                     >
                       <GameMapPanel
@@ -16317,9 +16318,9 @@ function GameSurfaceComponent({
             <div
               className={cn(
                 "pointer-events-auto absolute top-3 z-[30] flex gap-1.5",
-                // in a dungeon the docked map holds the top-left corner (its title is what folds it): the switch
-                // stands at the top's middle, above the dungeon's name
-                dungeonShown ? "left-1/2 -translate-x-1/2" : "left-3",
+                // where the docked map holds the top-left corner (its title is what folds it: a dungeon, the scene),
+                // the switch stands at the top's middle, above the dungeon's name
+                !overworldShown ? "left-1/2 -translate-x-1/2" : "left-3",
               )}
               data-ov-view-switch
             >
