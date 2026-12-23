@@ -16,7 +16,7 @@ const TABLE = [
   [/gore|\bhorns?\b|tusk|antler|butt\b|headbutt/i, ['thrust'], ['gore', 'bite'], 'strike'],
   [/tail|sweep|whip|lash/i, ['sweep', 'spin'], ['tailsweep', 'claw'], 'strike', { wide: 1 }],
   [/trample|stomp|slam|stagger|smash|crush|pummel|bash|hoof|hooves/i, ['smash', 'bonk', 'punch'], ['slam'], 'strike', { heavy: 1 }],
-  [/maul|rend|multiattack|frenzy|savage/i, ['flurry', 'slash', 'punch'], ['maul', 'claw'], 'strike', { claws: 1 }],
+  [/maul|rend|multiattack|frenzy|savage/i, ['flurry', 'sweep', 'spin', 'bonk', 'punch'], ['maul', 'claw'], 'strike', { claws: 1 }],
   [/claw|talon|rake|scratch|pincer/i, ['slash', 'punch'], ['claw'], 'strike', { claws: 1 }],
   [/constrict|squeeze|grapple|tentacle|strangle|root snare|entangle|snare/i, ['touch', 'point'], ['constrict', 'maul'], 'bind'],
   [/\bwebs?\b|\bnet\b|glue|silk/i, ['throw'], ['web', 'spit'], 'web'],
@@ -51,22 +51,26 @@ const TABLE = [
   [/life sap|drain|vampir|siphon|leech|chill touch|life steal/i, ['touch', 'bolt'], ['bite', 'cast'], 'drain', { el: 'necrotic' }],
   [/lightning|chain light|\bspark\b|\bzap\b|electro/i, ['bolt'], ['cast', 'spit'], 'zap', { el: 'lightning' }],
   [/doom|hex|curse|bane|mark target|hunter's mark|bewitch|charm|confus|sleep|hold person|slow\b|fear|dread|weaken|blind/i, ['point', 'bolt'], ['cast', 'roar'], 'mark', { el: 'psychic' }],
-  [/smite|divine|guiding|sacred flame|moonbeam|pillar/i, ['slash', 'chop', 'bolt'], ['cast'], 'pillar', { el: 'radiant' }],
+  [/smite|divine|guiding|sacred flame|moonbeam|pillar/i, ['chop', 'smash', 'stab', 'bolt'], ['cast'], 'pillar', { el: 'radiant' }],
   [/magic missile|missile/i, ['bolt'], ['cast'], 'fly', { what: 'missile', el: 'force', shots: 3 }],
   [/beam|ray\b|eldritch|disintegrat/i, ['bolt'], ['breath', 'cast'], 'zap', { beam: 1 }],
   [/teleport|misty step|blink|vanish|dimension/i, ['point'], ['shake'], 'step', { el: 'force' }],
   [/summon|conjure|call |animate|raise dead/i, ['nova', 'bless'], ['howl', 'cast'], 'summon'],
   [/shrapnel|bramble|clod|ember|rime|bolt\b|\borb\b/i, ['bolt'], ['cast', 'spit'], 'fly', { what: 'orb' }],
   // how blades and blows are named
-  [/flurry|combo|double|twin|dual|rapid|barrage of/i, ['flurry', 'slash', 'punch'], ['maul'], 'strike'],
+  [/flurry|combo|double|twin|dual|rapid|barrage of/i, ['flurry', 'spin', 'sweep', 'bonk', 'jab'], ['maul'], 'strike'],
   [/thrust|pierc|stab|lunge|impale|skewer/i, ['thrust', 'stab', 'jab'], ['bite'], 'strike'],
-  [/cleave|whirl|spin|arc\b|reap/i, ['sweep', 'spin', 'slash'], ['tailsweep', 'claw'], 'strike', { wide: 1 }],
-  [/sunder|power|heavy|mighty|great|hammer|overhead|chop|execut/i, ['smash', 'chop', 'slash', 'bonk'], ['slam', 'maul'], 'strike', { heavy: 1 }],
+  [/cleave|whirl|spin|arc\b|reap/i, ['whirl', 'sweep', 'spin', 'kick'], ['tailsweep', 'claw'], 'strike', { wide: 1 }],
+  [/sunder|power|heavy|mighty|great|hammer|overhead|chop|execut/i, ['smash', 'chop', 'spin', 'bonk', 'uppercut'], ['slam', 'maul'], 'strike', { heavy: 1 }],
   [/kick/i, ['kick'], ['claw'], 'strike'],
-  [/punch|fist|uppercut|unarmed/i, ['punch'], ['claw'], 'strike'],
+  [/rising|upward|launch|uppercut/i, ['rising', 'uppercut'], ['claw'], 'strike'],
+  [/punch|fist|unarmed/i, ['punch'], ['claw'], 'strike'],
   [/trick|sand|throw/i, ['throw'], ['spit'], 'fly', { what: 'knife' }],
 ];
 const RANGED = { bow: ['loose', 'arrow'], gun: ['shoot', 'bullet'], aim: ['fire', 'bullet'] };
+/** the moves that need a certain grip; everything else anybody can do */
+const FITS = Object.fromEntries(Object.entries({ slash: 'one dual', chop: 'one dual', thrust: 'one dual', rising: 'one dual', whirl: 'one dual', flurry: 'dual one fist none', sweep: 'great', smash: 'great fist none', spin: 'spear staff', stab: 'spear staff', bonk: 'staff gun aim one book cast' }).map(([move, held]) => [move, held.split(' ')]));
+export const suits = (move, held) => !FITS[move] || FITS[move].includes(held);
 const DEFAULT = { none: 'punch', fist: 'punch', carry: 'punch', one: 'slash', dual: 'flurry', great: 'sweep', spear: 'stab', staff: 'bonk', gun: 'bonk', aim: 'bonk', bow: 'kick', cast: 'bolt', book: 'bolt' };
 /** the attacks a creature makes when nobody says which (its kind, see creatures.js), nearest first */
 export const HABITS = { wolf: ['bite', 'bite', 'pounce'], bear: ['claw', 'maul', 'bite'], boar: ['gore', 'bite'], rat: ['bite', 'snap'], dragon: ['bite', 'claw', 'tailsweep'], spider: ['bite', 'claw'], snake: ['bite'], slime: ['slam', 'bite'], eagle: ['claw', 'bite'] };
@@ -80,7 +84,7 @@ const FIRES = { turret: ['spit', 'fly', { what: 'bullet', shots: 3 }], drone: ['
  *  → { move, fx, el, ...more } */
 export function lookOf(b, who) {
   const name = b.name ?? '', el = elementOf(b.element, name) ?? who.el ?? null, row = name ? TABLE.find(([re]) => re.test(name)) : null, far = (b.far ?? 1) > 1.7, can = (list) => list?.find((m) => who.has(m));
-  if (row) { const [, person, beast, fx, more = {}] = row; let move = can(who.beast ? beast : person), how = { ...more, el: el ?? more.el ?? null, fx };
+  if (row) { const [, person, beast, fx, more = {}] = row; let move = can(who.beast ? beast : person) ?? (who.beast ? undefined : DEFAULT[who.held]), how = { ...more, el: el ?? more.el ?? null, fx };
     if (!who.beast && RANGED[who.held] && fx === 'fly' && !['orb', 'boulder', 'missile'].includes(more.what)) { const [m, what] = RANGED[who.held]; if (move !== 'burst' && move !== 'throw') move = m; how.what = move === 'throw' ? more.what : what; }
     if (!who.beast && who.held === 'staff') move = { bolt: 'staffbolt', nova: 'staffnova' }[move] ?? move;
     if (fx === 'strike' && far && !more.leap) { how = { ...how, fx: 'fly', what: how.el && how.el !== 'physical' ? 'orb' : RANGED[who.held]?.[1] ?? 'knife' }; if (!who.beast) move = how.el && how.el !== 'physical' ? (who.held === 'staff' ? 'staffbolt' : 'bolt') : RANGED[who.held]?.[0] ?? 'throw'; else move = can(['spit', 'cast']) ?? move; }

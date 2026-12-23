@@ -20,7 +20,7 @@ export function mountStage3d(host, { low = false, calm = false } = {}) {
   // looking from the south (y runs away from the viewer, z is up)
   cam.up.set(0, 0, 1); cam.position.set(0, -COS * 60, SIN * 60); cam.lookAt(0, 0, 0);
   const F = mountFighters(S, { low, lift: 0, charge: true, toCamera: true }); F.lay(1, 1, 0);
-  let gone = false, size = [0, 0], unit = 100, raf = 0, last = 0, stirred = 0, lost = false;
+  let gone = false, size = [0, 0], unit = 100, raf = 0, last = 0, stirred = 0, lost = false, bare = false;
   const onLost = (e) => { e.preventDefault(); lost = true; }, onBack = () => { lost = false; stir(); }; el.addEventListener('webglcontextlost', onLost); el.addEventListener('webglcontextrestored', onBack);
   /** keeps the picture going for a while */
   const stir = (seconds = 1) => { stirred = Math.max(stirred, performance.now() + seconds * 1000); };
@@ -29,12 +29,14 @@ export function mountStage3d(host, { low = false, calm = false } = {}) {
   raf = requestAnimationFrame(frame);
   return {
     /** The stage's own size, and the height of a card's picture, in css px. */
-    layout(w, h, art) { const k = art * TALL / 1.33; if (w === size[0] && h === size[1] && Math.abs(k - unit) < 0.01) return; size = [w, h]; unit = k; R.setSize(w, h, false); cam.left = -w / 2 / k; cam.right = w / 2 / k; cam.top = h / 2 / k; cam.bottom = -h / 2 / k; cam.updateProjectionMatrix(); stir(0.4); },
+    layout(w, h, art) { const k = art * TALL / 1.33; if (w === size[0] && h === size[1] && Math.abs(k - unit) < 0.01) return; size = [w, h]; unit = k; R.setSize(w, h, false); bare = true; cam.left = -w / 2 / k; cam.right = w / 2 / k; cam.top = h / 2 / k; cam.bottom = -h / 2 / k; cam.updateProjectionMatrix(); stir(0.4); },
     /** Who stands where: as the board's fighters, but x and y are the feet on the stage in css px. */
     place(fighters) {
       /** how far it is to whoever stands next to them, so nobody's wings cover their neighbours */
       const beside = (f) => fighters.reduce((far, q) => (q.id !== f.id && Math.abs(q.y - f.y) < unit * 0.8 ? Math.min(far, Math.abs(q.x - f.x)) : far), unit * 2.6);
       F.set(fighters.map((f) => { const span = SPAN[f.who.size] ?? 1, X = (f.x - size[0] / 2) / unit, Y = (size[1] / 2 - f.y) / unit / SIN; return { ...f, z: 0, span, x: X - (span - 1) / 2, y: 0.5 - Y - span * 0.6, snap: true, fit: { tall: Math.max(0.5, (f.y - 6) / unit / 0.955), wide: (beside(f) / unit) * 1.25 } }; })); stir(1.2);
+      // a new size wipes the picture: put it back at once, or everybody blinks
+      if (bare && !lost) { bare = false; draw(0); }
     },
     /** The light they stand in: the hour's, out of doors. Never so dim that a face is lost. */
     light(hour) { const [a, i, c, k] = { night: ['#b8c6ff', 1.9, '#a4b0e0', 1.55], dusk: ['#ffcfa4', 2.5, '#c8c0e8', 1.6], dawn: ['#ffdcc0', 2.5, '#d0d0f0', 1.6] }[hour] ?? ['#fff0d8', 2.6, '#dfe8ff', 1.7]; sun.color.set(a); sun.intensity = i; sky.color.set(c); sky.intensity = k; stir(0.4); },
