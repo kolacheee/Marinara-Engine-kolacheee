@@ -22,11 +22,13 @@ export function partySpriteMemberSheets<T extends { id: string; name: string }>(
   return members.map((member) => sheetFor(member.id, member.name));
 }
 
-/** Shipped, trusted walk sheets use the same crop contract as validated card art. */
+/** Shipped, trusted walk sheets use the same crop contract as validated card art. who: somebody besides the leader; their
+ * 3D figure is made from this name, so it stays theirs when the party changes. */
 export function defaultPartySpriteArt(
   kitId: string | null | undefined,
   slot: number,
   baseUrl = "/",
+  who = "",
 ): { pack: CreaturePack; creature: CreaturePackCreature } {
   const kits = [
     "high_fantasy",
@@ -57,7 +59,14 @@ export function defaultPartySpriteArt(
       name: id,
       version: 1,
       tileSize: 120,
-      sheets: [{ id, png: `${baseUrl}party-sprites/${kit}/${index}.png`, width: 360, height: 960 }],
+      sheets: [
+        {
+          id,
+          png: `${baseUrl}party-sprites/${kit}/${index}.png${who.trim() ? `?who=${encodeURIComponent(who.trim())}` : ""}`,
+          width: 360,
+          height: 960,
+        },
+      ],
       creatures: [creature],
     },
   };

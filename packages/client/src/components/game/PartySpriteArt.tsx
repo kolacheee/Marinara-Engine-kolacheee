@@ -69,7 +69,10 @@ export function PartySpriteProvider({
     };
   }, [members]);
   const defaults = useMemo(
-    () => members.map((_, slot) => defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL)),
+    () =>
+      members.map((member, slot) =>
+        defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL, slot > 0 ? member.name : ""),
+      ),
     [members, kitId],
   );
   const artFor = useMemo(
