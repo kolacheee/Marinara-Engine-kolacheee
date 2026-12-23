@@ -21,9 +21,17 @@ import { Modal } from "../ui/Modal";
 
 const JOBS = ["rest", "gather", "farm", "craft", "sell", "work", "guard"] as const;
 
-/** Everyone in reserve on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
+type Active = {
+  /** Who walks with the player now, the player included; `movable` ones may be sent to the reserve. */
+  active: Array<{ id: string; name: string; movable: boolean }>;
+  /** Nobody can be sent to the reserve now. */
+  locked: boolean;
+  onRest: (id: string) => void;
+};
+
+/** Everyone in the company on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
  *  and anything that has gone wrong. Reads what the Party pane reads; no model call. */
-export function GameCompanyOverview() {
+export function GameCompanyOverview(party: Active) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const chatId = useGameModeStore((state) => state.activeSessionChatId);
@@ -40,13 +48,13 @@ export function GameCompanyOverview() {
         width="max-w-3xl"
         dataComponent="GameCompanyOverview"
       >
-        <Overview chatId={chatId} />
+        <Overview chatId={chatId} {...party} />
       </Modal>
     </>
   );
 }
 
-function Overview({ chatId }: { chatId: string }) {
+function Overview({ chatId, active, locked, onRest }: { chatId: string } & Active) {
   const { t } = useTranslation();
   const { data: view, error, change } = useGameCompany(chatId);
   const { data: chat } = useChat(chatId);
@@ -62,10 +70,37 @@ function Overview({ chatId }: { chatId: string }) {
       ...company.buildings.map((building) => building.placeId),
     ]),
   ];
-  if (!places.length) return <p>{t("game.overview.empty")}</p>;
   return (
     <div className="flex flex-col gap-4">
       {change.error ? <p role="alert">{t("game.company.failed")}</p> : null}
+      {/* The people walking along come first: a page called the company that named nobody read as broken. */}
+      <section aria-label={t("game.overview.party")}>
+        <h3 className="mb-1 font-semibold">{t("game.overview.party")}</h3>
+        <ul className="flex flex-col">
+          {active.map((member) => (
+            <li
+              key={member.id}
+              className="flex flex-wrap items-center justify-between gap-2 border-t border-current/10 py-1.5"
+            >
+              <span>{member.name}</span>
+              {member.movable ? (
+                <button
+                  type="button"
+                  className="rounded border border-current px-2 py-1 text-sm disabled:opacity-50"
+                  disabled={locked}
+                  onClick={() => onRest(member.id)}
+                >
+                  {t("game.roster.rest")}
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {active.some((member) => member.movable) ? (
+          <p className="text-xs opacity-70">{t("game.overview.partyHelp")}</p>
+        ) : null}
+      </section>
+      {!places.length ? <p>{t("game.overview.empty")}</p> : null}
       {places.map((placeId) => (
         <section key={placeId} aria-label={placeId ? (view.placeNames[placeId] ?? placeId) : t("game.company.camp")}>
           <h3 className="mb-1 font-semibold">

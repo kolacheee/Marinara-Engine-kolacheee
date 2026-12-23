@@ -269,7 +269,15 @@ function PartyTab({
           {roster.company > 1 ? (
             <>
               {" "}
-              <GameCompanyOverview />
+              <GameCompanyOverview
+                active={members.map((member) => ({
+                  id: member.id,
+                  name: member.name,
+                  movable: roster.movable.has(member.id),
+                }))}
+                locked={roster.locked || roster.campFull || !!lockWhy}
+                onRest={(id) => roster.onMove({ rest: id })}
+              />
             </>
           ) : null}
         </p>

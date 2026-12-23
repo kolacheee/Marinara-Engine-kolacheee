@@ -210,11 +210,17 @@ const hashOf = (s) => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCode
 const WARDS = {
   cyber: (n, h) => ['Sector ' + (h % 9 + 1), 'Neon Row', 'Stack ' + String.fromCharCode(65 + h % 6), 'Grid ' + (h % 12 + 1), 'Arcology Block', 'Chrome Mile', 'Lowline'][h % 7],
   space: (n, h) => ['Ring ' + String.fromCharCode(65 + h % 5), 'Deck ' + (h % 12 + 1), 'Hab ' + (h % 9 + 1), 'Spoke ' + (h % 6 + 1), 'Dome ' + String.fromCharCode(65 + h % 4)][h % 5],
-  scrap: (n, h) => ['Rust Row', 'Salvage Yard', 'Tin Quarter', 'Pipe End', 'Old Depot', 'Wreck Lane', 'Gear Town', 'Ash Flats'][h % 8],
+  scrap: (n, h) => ['Rust Row', 'Salvage Yard', 'Tin Quarter', 'Pipe End', 'Old Depot', 'Wreck Lane', 'Gear Town', 'Ash Flats', 'Tyre Hill', 'Bolt Alley', 'Tanker Side', 'Bus Yard', 'Wire Corner', 'Drum Town', 'Cinder Row', 'Slag Bank', 'Canvas Row', 'Pylon Foot', 'Dry Dock', 'Crane End', 'Silo Side', 'Scrap Heights', 'Boiler Row', 'Dust Gate', 'Overpass', 'Sheet Metal Row', 'Hubcap Hill', 'Engine Yard', 'Culvert Side', 'Rail Cut'][h % 30],
   // a 1920s town's districts: the depot, the yards and mills a railroad town grew round (Codex playtest 15: 'All Saints', 'Abbey')
-  twenties: (n, h) => ['Depot District', 'Freight Yards', 'Mill District', 'Courthouse Square', 'Warehouse Row', 'Union Square', 'Riverside', 'Elm Heights', 'Market District', 'Brick Row', 'Foundry Flats', 'Maple Hill'][h % 12],
-  eastern: (n, h) => ['Plum Blossom', 'Jade Gate', 'Lotus Pond', 'Pine Hill', 'Crane Bridge', 'Willow Bank', 'Bamboo Grove', 'Peony Court', 'Golden Carp', 'Red Lantern'][h % 10] + ' Ward',
+  twenties: (n, h) => ['Depot District', 'Freight Yards', 'Mill District', 'Courthouse Square', 'Warehouse Row', 'Union Square', 'Riverside', 'Elm Heights', 'Market District', 'Brick Row', 'Foundry Flats', 'Maple Hill', 'Lakeview', 'Cannery Row', 'Streetcar Junction', 'Garment District', 'Theatre Row', 'Oak Park', 'Stockyards', 'Prospect Hill', 'Harbor Street', 'Printers’ Row', 'College Hill', 'Railroad Avenue', 'Lincoln Square', 'Cedar Grove', 'Tenement Row', 'Highland Park', 'Bankers’ Corner', 'Washington Heights'][h % 30],
+  eastern: (n, h) => ['Plum Blossom', 'Jade Gate', 'Lotus Pond', 'Pine Hill', 'Crane Bridge', 'Willow Bank', 'Bamboo Grove', 'Peony Court', 'Golden Carp', 'Red Lantern', 'White Tiger', 'Drum Tower', 'Silver Bell', 'Autumn Moon', 'Cloud Terrace', 'Nine Wells', 'Magpie', 'Orchid Lane', 'Stone Lion', 'Green Dragon', 'Swallow Nest', 'Tea Garden', 'Morning Mist', 'Phoenix Hill', 'Chrysanthemum', 'Old Ferry', 'Paper Kite', 'Quiet Water', 'Vermilion Bird', 'Ginkgo'][h % 30] + ' Ward',
 };
+// Every saint the planner can name a ward after (gen2/city2.js): each gets a ward name no other has, so one city never
+// holds two quarters called Neon Row (playtest, 2026-12-23).
+const SAINTS = ['Mary', 'Peter', 'Andrew', 'Michael', 'John', 'Martin', 'Giles', 'Nicholas', 'Margaret', 'Laurence', 'Botolph', 'Clement', 'Stephen', 'Helen', 'Gregory', 'Edmund', 'Swithin', 'All Saints', 'Holy Trinity', 'Saviour', 'Lambert', 'Bavo', 'Jacob', 'Walburga', 'Gertrude', 'Denis', 'Pancras', 'Olave', 'Benet', 'Faith'];
+for (const [k, name] of Object.entries(WARDS)) { const of = new Map(), used = new Set();
+  for (const n of SAINTS) { let h = hashOf(n), w = name(n, h); for (let i = 0; used.has(w) && i < 400; i++) w = name(n, ++h); used.add(w); of.set(n, w); }
+  WARDS[k] = (n, h) => of.get(n) ?? name(n, h); }
 const WORDS = {
   modern: [['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewellers'], ['mercers', 'clothes shops'], ['drapers', 'fabric shops'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
     ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Wall lane', 'Ring road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Town gate', 'Town gateway'], ['Almshouse', 'Care home'], ['almshouse', 'care home'], ['Brewhouse', 'Brewpub'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],

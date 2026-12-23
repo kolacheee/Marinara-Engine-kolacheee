@@ -27,6 +27,9 @@ export function figureFit(image, tall0 = 48 / 36 * 1.15) {
   const tall = (bottom - top) / h;
   return { size: tall > .9 ? 1.08 / tall : 1.28, feet: 1 - bottom / h };
 }
+const RING = new THREE.RingGeometry(.205, .24, 32), ringMat = new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .8, depthWrite: false });
+/** A thin gold ring under the player's own figure, hung on its shadow so it comes and goes with it: in a crowd of 3D people nothing told who the keys move. */
+export function markLead(C) { const m = new THREE.Mesh(RING, ringMat); m.position.z = .006; m.scale.set(1, 1.35, 1); m.renderOrder = 2; C.sh.add(m); return C; }
 /** A figure's plane that takes less light towards the feet, as the crowd does (material: vertexColors). */
 export function figurePlane(w, h, head = .98, feet = .68) { const g = new THREE.PlaneGeometry(w, h), c = [head, head, feet, feet].flatMap((v) => [v, v, v]);
   g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; }

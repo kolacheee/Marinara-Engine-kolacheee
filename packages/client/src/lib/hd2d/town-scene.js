@@ -29,7 +29,7 @@ import { buildShell, buildCross, buildTenter } from './shell3d.js';
 import { has3dFolk, townFolk } from './folk3d/town-folk.js';
 import { pastimes } from './folk3d/pastimes.js';
 import { rigNormals } from './folk3d/folk.js';
-import { figurePlane, PARTY_FIGURES, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
+import { figurePlane, PARTY_FIGURES, markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 import { crowdOf, standing, KID_SCALE, PX, CELL_W, CELL_H } from './people.js';
 import { extKitFor, sweptSlope, sweptGable, towerTop } from './extkits.js';
 
@@ -38,7 +38,7 @@ const hostW = () => Math.max(1, host.clientWidth), hostH = () => Math.max(1, hos
 const listeners = []; const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); listeners.push([t, ev, fn, o]); };
 let paused = false, disposed = false, partySheets = opts.partySheets ?? null;
 // keys move the party only while the town view holds the focus, so typing in the chat never walks it
-const owns = () => document.activeElement === renderer.domElement;
+const owns = () => !paused && (document.activeElement === renderer.domElement || document.activeElement === document.body);   // (a pressed button that left the page leaves the focus on nothing: the keys are the town's again)
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 const XK = extKitFor(opts.townKit || opts.kit);   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
@@ -1501,7 +1501,7 @@ function buildWorld(spec, day, season, arriveAt) {
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
     return { m, sh, h, cell: [...start], pos: new THREE.Vector2(start[0] + .5, start[1] + .5), queue: [] }; };
-  const figures = PARTY_FIGURES.map((n) => partyFigure(mkChar(n))), party = [...figures], lead = party[0];
+  const figures = PARTY_FIGURES.map((n) => partyFigure(mkChar(n))), party = [...figures], lead = markLead(party[0]);
   const folk = [];
   { // (they stand in for nobody until their drawing is in)
     const stand = (cell, x, z, role) => { const C = mkCharT(null, cell, 1.15, [CELL_W * PX, CELL_H * PX]); C.pos.set(x, z); C.home = null; C[role] = true; C.wait = 0; C.tex = null; C.away = true; folk.push(C);
@@ -1860,7 +1860,14 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
   const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
   if (IN) { IN.W.walkTo(Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)); return; }
-  const L = world.lead, p = world.path(L.cell[0], L.cell[1], Math.floor(hit.x), Math.floor(hit.z)); if (p) L.queue = p; });
+  // a door pressed (its leaf stands up to two cells high, so the press is read at a few heights): walk there and go in
+  world.goIn = null;
+  for (const y of [1.2, .7, .2]) { const q = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(world.hAt(hit.x, hit.z) + y)), q)) continue;
+    const h = doorNear(.6, { pos: { x: q.x, y: q.z } }); if (h) { world.goIn = h; break; } }
+  const near = doorNear(1);   // or the house whose door they already stand at
+  if (!world.goIn && near && world.hits(hit.x, hit.z)) { const [ix, iy] = inward(near), dx = hit.x - near.door[0], dy = hit.z - near.door[1]; if (dx * ix + dy * iy > 0 && Math.hypot(dx, dy) < 4) world.goIn = near; }
+  if (world.goIn && doorNear(1) === world.goIn) { const h = world.goIn; world.goIn = null; enterHouse(h); return; }
+  const L = world.lead, to = world.goIn ? world.goIn.door.map((v, i) => Math.floor(v - inward(world.goIn)[i] * .5)) : [Math.floor(hit.x), Math.floor(hit.z)], p = world.path(L.cell[0], L.cell[1], to[0], to[1]); if (p) L.queue = p; });
 const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
 let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null;
@@ -1925,6 +1932,7 @@ function tick(dt, force) {
   if (vx || vy) { L.queue = []; const n = Math.hypot(vx, vy), st = SPEED * dt / n; const nx = L.pos.x + vx * st; if (!W.hits(nx, L.pos.y)) L.pos.x = nx; const ny = L.pos.y + vy * st; if (!W.hits(L.pos.x, ny)) L.pos.y = ny; }
   else if (L.queue.length) { const [tx, ty] = L.queue[0], gx = tx + .5 - L.pos.x, gy = ty + .5 - L.pos.y, dd = Math.hypot(gx, gy), st = SPEED * dt;
     if (dd <= st) { L.pos.set(tx + .5, ty + .5); L.queue.shift(); } else { L.pos.x += gx / dd * st; L.pos.y += gy / dd * st; } }
+  if (W.goIn && (vx || vy)) W.goIn = null; else if (W.goIn && !L.queue.length) { const h = W.goIn; W.goIn = null; if (doorNear(1) === h) { enterHouse(h); return; } }
   L.moving = L.pos.x !== ox0 || L.pos.y !== oy0; if (L.moving && dt > 0) walkedAcc += Math.hypot(L.pos.x - ox0, L.pos.y - oy0); L.cell = [Math.floor(L.pos.x), Math.floor(L.pos.y)];
   if ((vx || vy) && dt > 0) { const h = doorNear(.6); if (h && h !== W.leftDoor) { const [ax, ay] = inward(h), n = 1; if ((vx * ax + vy * ay) / (n * Math.hypot(vx, vy)) > .5) { enterHouse(h); return; } } else if (!h) W.leftDoor = null; }
   if (!W.trail) W.trail = [];
@@ -2015,7 +2023,7 @@ function talkNear() { const W = world; if (!W || !W.lead) return null; const L =
   // a passer-by strolling past a stall doesn't take its place: they must stand well closer
   const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', where: here() };
   return best; }
-function doorNear(maxD = .7) { const L = world.lead; let best = null, bd = maxD; for (const h of [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])]) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
+function doorNear(maxD = .7, L = world.lead) { let best = null, bd = maxD; for (const h of [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])]) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
 // test hook: walk into a hand-made plan (prop sheets)
 // a modern setting's lodging is a hotel block, not the coaching inn round its yard (same lot, its own plan)
 const MODERN_SWAP = { courtinn: 'hotel', mansion: 'villa', townhall: 'townhallm', guildhall: 'townhallm', hospital: 'clinic', school: 'schoolm' };

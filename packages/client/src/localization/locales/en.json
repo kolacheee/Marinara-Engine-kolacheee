@@ -6419,6 +6419,8 @@
   "game.overview.lapsed": "The rental ended",
   "game.overview.open": "Company overview",
   "game.overview.owed": "Owed {{price}}",
+  "game.overview.party": "Walking with the party",
+  "game.overview.partyHelp": "Jobs are for people in reserve: send someone there to give them one.",
   "game.overview.recipeOf": "What {{name}} makes",
   "game.overview.rent": "Rented for {{price}} a month, next on day {{day}}",
   "game.overview.rentUnpaid": "Rent is unpaid",

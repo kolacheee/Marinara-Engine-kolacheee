@@ -12,7 +12,7 @@ import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
 import { venueProps } from './venue-props.js';
 import { mergeLevel } from './merge-static.js';
-import { partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
+import { markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 
 const SH = 2.4;          // storey height (floor to floor)
 const WT = .16;          // wall thickness
@@ -864,7 +864,7 @@ function buildInterior0(pl, opt = {}) {
 const SPEED = 3.4;
 export function makeWalk(I, tex, opt = {}) {
   const { scene, levels, Wi, Di } = I, R = .2;
-  const blob = opt.blob, party = partySlots(opt.sheets).map((png, i) => { const C = partyFigure(sprite(tex[i])); setFigureSheet(C, png); return C; });
+  const blob = opt.blob, party = partySlots(opt.sheets).map((png, i) => { const C = partyFigure(sprite(tex[i])); setFigureSheet(C, png); return i ? C : markLead(C); });
   function sprite(t, sc = 1.15) { const w = 32 / 36 * sc, h = 48 / 36 * sc;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 })); m.rotation.x = -.18; m.castShadow = true;
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
