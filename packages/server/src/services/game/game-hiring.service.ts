@@ -100,9 +100,18 @@ export function createGameHiring(db: DB) {
           );
           return {};
         }
-        const people = worldCast(place.world, place.worldPlaceId).filter(
+        const cast = worldCast(place.world, place.worldPlaceId).filter(
           (person) => !names.has(person.name.normalize("NFKC").toLowerCase()),
         );
+        // Two people in the company called by the same first name are hard to tell apart in the story (Sonnet village
+        // playtest, 2026-12-23): someone with another name is offered while the settlement has anyone.
+        const calledBy = (name: string) => name.normalize("NFKC").toLowerCase().trim().split(/\s+/)[0]!;
+        const called = new Set([...names].map(calledBy));
+        const apart = cast.filter((person) => {
+          const first = calledBy(person.name);
+          return !called.has(first) && called.add(first);
+        });
+        const people = apart.length ? apart : cast;
         view.offers = Array.from({ length: Math.min(1 + (period % 3), people.length) }, (_, i) => {
           const person = people[(period * 3 + i) % people.length]!;
           const fee = Math.max(1, Math.round(money.everyday * (5 + i * 2)));

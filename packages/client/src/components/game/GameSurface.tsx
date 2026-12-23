@@ -329,7 +329,7 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { worldTownHd2dSpotsFromMetadata } from "@marinara-engine/shared";
+import { worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -12282,6 +12282,17 @@ function GameSurfaceComponent({
   );
 
   const handleDismissChoices = useCallback(() => setChoicesPutAway(activeChoices), [activeChoices]);
+
+  // Choices of a place the party has since walked away from are put away, with the button to bring them back (Sonnet
+  // village playtest, 2026-12-23: a capital's choices were still offered in the village it had walked to).
+  const walkSinceTurn = useMemo(() => worldWalkFromMetadata(chatMeta), [chatMeta]);
+  const walkedTo = walkSinceTurn && walkSinceTurn.from !== walkSinceTurn.to ? walkSinceTurn.to : null;
+  const activeChoicesRef = useRef(activeChoices);
+  activeChoicesRef.current = activeChoices;
+  // Only as the walk happens: the choices of the turn that tells it arrive while it may still be on record.
+  useEffect(() => {
+    if (walkedTo) setChoicesPutAway(activeChoicesRef.current);
+  }, [walkedTo]);
 
   const handleGenerateMap = useCallback(() => {
     if (isStreaming || !sessionInteractive) return;
