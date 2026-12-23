@@ -17,6 +17,8 @@ import {
 } from "@marinara-engine/shared";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
+import { useChat } from "../../hooks/use-chats";
+import { usePersona } from "../../hooks/use-characters";
 import { ApiError } from "../../lib/api-client";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
 
@@ -562,6 +564,11 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
   const { t } = useTranslation();
   const [destination, setDestination] = useState("stash");
   const [amount, setAmount] = useState(1);
+  // the player's own bag under the persona's name, not "Player" beside it as another person (Sonnet modern
+  // supernatural playtest, 2026-12-23)
+  const { data: chat } = useChat(useGameModeStore((s) => s.activeSessionChatId));
+  const { data: persona } = usePersona(chat?.personaId ?? null, { inChat: true });
+  const playerName = persona?.name || t("game.company.player");
   const stash = view.company.stashes[view.placeId];
   // The party's coins are put in with the store's own money control below, not stack by stack.
   const coins = new Set(view.company.currency.map((coin) => coin.item));
@@ -592,7 +599,7 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
           <option value="stash">{t("game.company.stashName")}</option>
           {view.holders.map((h, i) => (
             <option key={i} value={`holder:${h ?? ""}`}>
-              {h ?? t("game.company.player")}
+              {h ?? playerName}
             </option>
           ))}
         </select>
@@ -613,7 +620,7 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
             {t("game.company.stackLine", {
               name: stack.name,
               count: stack.quantity,
-              holder: "stash" in from ? t("game.company.stashName") : (stack.holder ?? t("game.company.player")),
+              holder: "stash" in from ? t("game.company.stashName") : (stack.holder ?? playerName),
             })}
           </span>{" "}
           {[1, 10, stack.quantity]
