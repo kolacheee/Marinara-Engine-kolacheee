@@ -440,8 +440,10 @@ export function companyJobDay(args: {
     const people = (args.reserves ?? [reserve]).filter(
       (r) => r.post.kind === "place" && r.post.placeId === placeId,
     ).length;
+    let unbought = false;
     for (const stack of [...stash.items].sort((a, b) => (place.worth[b.name] ?? 0) - (place.worth[a.name] ?? 0))) {
       const worth = place.worth[stack.name];
+      if (worth === undefined && !stack.holder) unbought = true;
       if (!pieces || worth === undefined || stack.holder) continue;
       const count = Math.min(pieces, stack.quantity, sellable(stash, stack.name, kept, world.supplies, people));
       if (count <= 0) continue;
@@ -469,7 +471,9 @@ export function companyJobDay(args: {
       out.made[stack.name] = (out.made[stack.name] ?? 0) - count;
       pieces -= count;
     }
-    if (!out.earned) out.stopped = "nothing-to-sell";
+    // goods nobody here buys are named as such, not as an empty stash (Sonnet company playtest, 2026-12-23: 18 lamp
+    // oil sat on the counter four days, the log saying there was nothing to sell)
+    if (!out.earned) out.stopped = unbought ? "no-buyers" : "nothing-to-sell";
     // a bigger place has the harder customers
     else
       out.practice = {

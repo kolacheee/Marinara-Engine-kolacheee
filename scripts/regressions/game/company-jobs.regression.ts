@@ -161,6 +161,12 @@ assert.equal(company.stashes.town!.items.find((s) => s.name === "Rations")?.quan
   day(larder, { kind: "sell" });
   assert.equal(larder.stashes.town!.items[0]!.quantity, 14);
 }
+// goods the town has no price for: nobody buys them, which is not an empty stash
+{
+  const oil = fresh([{ id: "o", name: "Moon-lamp oil", quantity: 18 }]);
+  assert.equal(day(oil, { kind: "sell" }).day.stopped, "no-buyers");
+  assert.equal(day(fresh([]), { kind: "sell" }).day.stopped, "nothing-to-sell");
+}
 assert.equal(company.stashes.town!.items.find((s) => s.name === "Silver nugget")?.quantity, 4);
 assert.ok(sold.market.town?.["Iron knife"], "the town's shelves remember the sale");
 
