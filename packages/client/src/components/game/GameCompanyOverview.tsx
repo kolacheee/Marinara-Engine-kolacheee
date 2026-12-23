@@ -73,6 +73,7 @@ function Overview({ chatId, active, locked, onRest }: { chatId: string } & Activ
   return (
     <div className="flex flex-col gap-4">
       {change.error ? <p role="alert">{t("game.company.failed")}</p> : null}
+      <Summary view={view} />
       {/* The people walking along come first: a page called the company that named nobody read as broken. */}
       <section aria-label={t("game.overview.party")}>
         <h3 className="mb-1 font-semibold">{t("game.overview.party")}</h3>
@@ -127,6 +128,60 @@ function Overview({ chatId, active, locked, onRest }: { chatId: string } & Activ
       ))}
       {view.reason ? <p className="text-xs opacity-70">{t("game.overview.jobsWhere")}</p> : null}
     </div>
+  );
+}
+
+/** The company's books on one line each (Sonnet company playtest, 2026-12-23: checking that the numbers add up took
+ *  the Inventory, Party and Journal in turn): the party's purse, what rent and land tax take each month and when next,
+ *  the carts and the trading permits. */
+function Summary({ view }: { view: CompanyView }) {
+  const { t } = useTranslation();
+  const { company } = view;
+  const money = (amount: number) => worldHomeSaid(amount, company.currency);
+  const purse = view.inventory.reduce((sum, stack) => {
+    const coin = company.currency.find((each) => (stack.item ? each.item === stack.item : each.name === stack.name));
+    return sum + (coin ? coin.value * stack.quantity : 0);
+  }, 0);
+  const kept = company.buildings.filter((building) => !building.lapsed);
+  const monthly = kept.reduce(
+    (sum, building) =>
+      sum +
+      (building.how === "rented" ? building.rentPerMonth : 0) +
+      (companyTaxed(building) ? building.tax.perMonth : 0),
+    0,
+  );
+  const due = kept
+    .flatMap((building) => [
+      ...(building.how === "rented" ? [building.nextRentDay] : []),
+      ...(companyTaxed(building) ? [building.tax.nextDay] : []),
+    ])
+    .sort((a, b) => a - b)[0];
+  const carts = company.carts ?? [];
+  const permits = Object.values(company.permits ?? {}).filter(
+    (permit) => view.day === undefined || permit.until >= view.day,
+  );
+  return (
+    <section aria-label={t("game.overview.books")} className="text-sm">
+      <h3 className="mb-1 font-semibold">{t("game.overview.books")}</h3>
+      <p>{t("game.overview.purse", { money: purse ? money(purse) : t("game.overview.nothing") })}</p>
+      <p>
+        {monthly ? t("game.overview.monthly", { money: money(monthly), day: due }) : t("game.overview.monthlyNone")}
+      </p>
+      <p>
+        {[
+          carts.length
+            ? t("game.overview.carts", { count: carts.length, away: carts.filter((cart) => cart.trip).length })
+            : t("game.overview.cartsNone"),
+          permits.length
+            ? t("game.overview.permits", {
+                list: permits.map((permit) => t("game.overview.permitUntil", permit)).join(", "),
+              })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
+    </section>
   );
 }
 
