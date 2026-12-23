@@ -847,6 +847,8 @@ export function GameCombatUI({
   const popupCounter = useRef(0);
   const combatLogCounter = useRef(0);
   const combatLogEndRef = useRef<HTMLDivElement | null>(null);
+  const actionPanelRef = useRef<HTMLDivElement>(null);
+  const actionPanelHeight = useRef(0);
   const introTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const combatVoiceAudioRef = useRef<HTMLAudioElement | null>(null);
   const combatVoiceCacheRef = useRef<Map<string, CombatVoiceEntry>>(new Map());
@@ -1093,6 +1095,24 @@ export function GameCombatUI({
     const box = combatLogEndRef.current?.closest(".overflow-y-auto");
     if (box) box.scrollTop = box.scrollHeight;
   }, [combatLogEntries.length]);
+
+  // Beside each other the fighters stand in whatever room the panel leaves, so a panel that shrinks and grows with every
+  // menu and every line of the log makes the whole stage jump. It keeps the greatest height it has had in this fight.
+  useLayoutEffect(() => {
+    const panel = actionPanelRef.current;
+    if (!panel) return;
+    if (!eastWest) {
+      panel.style.minHeight = "";
+      actionPanelHeight.current = 0;
+      return;
+    }
+    const height = Math.round(
+      Math.min(Math.max(actionPanelHeight.current, panel.offsetHeight), window.innerHeight * 0.38),
+    );
+    if (height === actionPanelHeight.current) return;
+    actionPanelHeight.current = height;
+    panel.style.minHeight = `${height}px`;
+  });
 
   const visibleCombatDialogue = useMemo(() => {
     const combatants = [...party, ...enemies];
@@ -3261,6 +3281,7 @@ export function GameCombatUI({
 
       {/* Bottom panel: Action menu / Narration */}
       <div
+        ref={actionPanelRef}
         data-game-section="combat-actions"
         className={cn(
           GAME_SECTION_CLASS,
@@ -3707,7 +3728,7 @@ export function GameCombatUI({
               <ScrollText size={11} />
               {localizeUi("ui.game.gamecombatui.combatLog")}
             </div>
-            <div className="max-h-24 space-y-1 overflow-y-auto pr-1 sm:max-h-32">
+            <div className={cn("space-y-1 overflow-y-auto pr-1", eastWest ? "h-20" : "max-h-24 sm:max-h-32")}>
               {combatLogEntries.map((entry) => (
                 <div
                   key={entry.id}

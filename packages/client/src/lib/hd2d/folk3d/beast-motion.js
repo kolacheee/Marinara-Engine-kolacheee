@@ -5,6 +5,7 @@
 // Lengths in a pose are measured in the creature's own height (rig.h), so one move fits a rat and a dragon.
 // Turns are [nod, turn, tilt] in radians: a positive nod looks down, a positive turn looks to the creature's left.
 import * as THREE from 'three';
+import { blink } from './motion.js';
 
 const { sin, cos, min, max, abs, hypot, PI } = Math, TAU = PI * 2;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -155,7 +156,7 @@ const STAND = {
 };
 /** a turn for every point of a curve: z runs along it, and it never twists; it starts with its underside down */
 function frames(pts) { const out = [], f = V(0, -1, 0), T = V(), X = V(); for (let i = 0; i < pts.length; i++) { T.copy(pts[min(pts.length - 1, i + 1)]).sub(pts[max(0, i - 1)]).normalize(); f.addScaledVector(T, -f.dot(T)); if (f.lengthSq() < 1e-6) f.set(1, 0, 0).addScaledVector(T, -T.x); f.normalize(); X.crossVectors(f, T); out.push(new THREE.Quaternion().setFromRotationMatrix(M.makeBasis(X, f, T))); } return out; }
-function jaws(S, p) { const { rig } = S; S.set('jaw', turn([p.jaw[0] * rig.gape, 0, 0])); const g = S.set('gullet', turn([p.jaw[0] * rig.gape * 0.5, 0, 0])), k = clamp(p.jaw[0] * 5); g.p.add(V(0, 0, -rig.deep * k).applyQuaternion(g.q)); g.s.set(1 - 0.35 * k, 1, 1); }
+function jaws(S, p) { const { rig } = S; S.set('jaw', turn([p.jaw[0] * rig.gape, 0, 0])); const g = S.set('gullet', turn([p.jaw[0] * rig.gape * 0.5, 0, 0])), k = clamp(p.jaw[0] * 5); g.p.add(V(0, 0, -(rig.deep ?? 0.04) * k).applyQuaternion(g.q)); g.s.set(1 - 0.35 * k, 1, 1); }
 /** neck, head, jaws, tail and wings, which nearly everything has */
 function spine(S, p) {
   const { rig, W } = S, { J, h } = rig;
@@ -198,8 +199,16 @@ const GAITS = {
 };
 const CYCLES = { walk: 0.48 / 0.66, trot: 0.6 / 0.5, run: 0.92 / 0.36 };
 export const cycleOf = (rig, kind) => (CYCLES[kind] ?? 1) * rig.h * (rig.pace ?? 1);
+/** Frogs and hares: down on their haunches, off with both hind legs, stretched out in the air, and down on the forefeet. */
+function hop(p, k, u) {
+  const v = clamp((u - 0.32) / 0.68), up = sin(PI * v), off = v > 0 && v < 1, way = cos(PI * v), low = u < 0.32 ? sin((PI * u) / 0.32) : 0;
+  p.hip = [0, -0.2 * low + 0.75 * k * up, -0.08 * low]; p.hips = [off ? -0.42 * way * k : 0.05 * low, 0, 0]; p.chest = [0.1 * low - 0.08 * up, 0, 0]; p.neck = [0.2 * way * up - 0.1 * low, 0, 0];
+  if (off) { const h = min(1, up * 3); p.fl = [0, 0.08 * up, 0.22 - 0.2 * way, 0.5 * up, h]; p.fr = [0, 0.08 * up, 0.26 - 0.2 * way, 0.5 * up, h]; const back = [0, 0, -0.42 * clamp(1.4 * (1 - v)) * k + 0.12 * v, 1.1 * up * (1 - v), h]; p.bl = [...back]; p.br = [...back]; }
+  p.tail = [-0.2 * up, 0, 0]; return p;
+}
 const GO = {
   legs(p, rig, kind, t) {
+    if (rig.hops) return hop(p, kind === 'run' ? 1 : 0.6, t - Math.floor(t));
     const g = GAITS[kind], c = t * TAU, k = rig.pace ?? 1;
     for (const f of FEET) { const at = rig.twoLegs ? (f[1] === 'l' ? 0 : 0.5) : g.at[f], [y, z, toes] = step(t - at, rig.twoLegs ? min(0.6, g.down + 0.1) : g.down, g.high); p[f] = [kind === 'run' ? -0.01 : 0, y * (f[0] === 'f' ? 1.1 : 1), z * g.reach * k, toes * (rig.toes ?? 1), 0]; }
     if (rig.twoLegs) { p.hip = [0.03 * sin(c), -0.03 + 0.02 * cos(2 * c), 0]; p.hips = [kind === 'run' ? 0.25 : 0.08, 0.1 * cos(c), 0.06 * sin(c)]; p.neck = [kind === 'run' ? -0.2 : -0.06, 0, 0]; p.head = [0.12 * cos(2 * c), 0, 0]; p.tail = [-0.05, 0.12 * sin(c), 0]; p.wing = kind === 'run' ? [0.25 + 0.3 * sin(c * 2), 0.2] : [0, -1]; return p; }
@@ -227,19 +236,19 @@ const flying = { fl: [0, 0.12, 0.3, 0.2, 1], fr: [0, 0.16, 0.36, 0.2, 1], bl: [0
 const landed = { fl: [0, 0, 0, 0, 0], fr: [0, 0, 0, 0, 0], bl: [0, 0, 0, 0, 0], br: [0, 0, 0, 0, 0] };
 const curled = { fl: [0, 0.16, -0.06, 0.8, 0], fr: [0, 0.2, 0.08, 0.8, 0], bl: [0, 0.14, 0.06, 0.8, 0], br: [0, 0.2, -0.06, 0.8, 0] };
 export const MOVES = {
-  bite: { hit: 0.36, keys: [[0], [0.22, { ...crouch, neck: [-0.35, 0, 0], head: [0.15, 0, 0], jaw: [0.3] }], [0.34, { hip: [0, -0.06, 0.26], hips: [0, 0, 0], chest: [-0.04, 0, 0], neck: [0.3, 0, 0], head: [-0.3, 0, 0], jaw: [1], fl: [0, 0, 0.3, 0, 0], fr: [0, 0, 0.36, 0, 0], tail: [-0.4, 0, 0] }, 'in'], [0.39, { jaw: [0.06], head: [-0.12, 0, 0] }, 'in'], [0.5, { head: [-0.1, 0.25, 0.4], neck: [0.3, 0.12, 0] }], [0.62, { head: [-0.1, -0.25, -0.35], neck: [0.3, -0.12, 0] }], [0.95]] },
-  snap: { hit: 0.22, keys: [[0], [0.12, { neck: [-0.3, 0, 0], jaw: [0.5] }], [0.21, { hip: [0, -0.04, 0.14], neck: [0.34, 0, 0], head: [-0.2, 0, 0], jaw: [0.9] }, 'in'], [0.25, { jaw: [0] }], [0.55]] },
-  claw: { hit: 0.36, keys: [[0], [0.24, { hip: [0, -0.04, -0.06], hips: [-0.1, 0.06, 0], chest: [-0.12, -0.24, 0.1], neck: [-0.05, 0.2, 0], fr: [0.12, 0.62, 0.22, -0.5, 0], jaw: [0.3] }], [0.38, { hip: [0, -0.08, 0.16], hips: [0.06, 0, 0], chest: [0.1, 0.34, -0.08], neck: [0.06, -0.24, 0], fr: [-0.22, 0.2, 0.56, 0.5, 0], jaw: [0.7] }, 'in'], [0.5, { fr: [-0.26, 0, 0.34, 0.1, 0] }, 'out'], [0.66, {}], [1]] },
+  bite: { hit: 0.36, keys: [[0], [0.22, { hip: [0, -0.2, -0.2], hips: [-0.04, 0, 0], chest: [0.14, 0, 0], neck: [-0.5, 0.12, 0], head: [0.28, 0, 0.1], jaw: [0.35], tail: [0.2, 0.2, 0] }], [0.35, { all: [0, 0.02, 0.34, 0, 0, 0], hip: [0, -0.1, 0.2], hips: [0.06, 0, 0], chest: [-0.06, 0, 0], neck: [0.42, 0, 0], head: [-0.45, 0, 0], jaw: [1.1], fl: [0, 0, 0.26, 0, 0], fr: [0, 0.06, 0.4, 0, 0], bl: [0, 0, -0.34, 0.8, 0], br: [0, 0, -0.26, 0.8, 0], tail: [-0.6, 0, 0] }, 'in'], [0.4, { jaw: [0.04], head: [-0.16, 0, 0], fr: [0, 0, 0.36, 0, 0] }, 'in'], [0.51, { head: [-0.1, 0.4, 0.6], neck: [0.4, 0.25, 0], chest: [0, 0.1, 0.06] }], [0.63, { head: [-0.1, -0.4, -0.55], neck: [0.4, -0.25, 0], chest: [0, -0.1, -0.06] }], [0.76, { all: [0, 0, 0.16, 0, 0, 0], head: [0, 0, 0], neck: [0.1, 0, 0], ...landed }], [1.05]] },
+  snap: { hit: 0.22, keys: [[0], [0.12, { hip: [0, -0.1, -0.1], neck: [-0.4, 0, 0], head: [0.15, 0.1, 0], jaw: [0.5] }], [0.21, { all: [0, 0, 0.16, 0, 0, 0], hip: [0, -0.06, 0.16], neck: [0.42, 0, 0], head: [-0.3, 0, 0], jaw: [1], fr: [0, 0, 0.2, 0, 0], tail: [-0.4, 0, 0] }, 'in'], [0.25, { jaw: [0], head: [-0.1, 0, 0.2] }], [0.38, {}], [0.62]] },
+  claw: { hit: 0.36, keys: [[0], [0.24, { hip: [0, -0.06, -0.14], hips: [-0.36, 0.08, 0], chest: [-0.14, -0.36, 0.16], neck: [0.12, 0.34, 0], head: [0.1, 0, 0], fr: [0.2, 1, 0.24, -0.5, 0], fl: [0, 0, 0.06, 0.3, 0], jaw: [0.5], tail: [0.3, 0.3, 0] }], [0.37, { all: [0, 0, 0.2, 0, 0, 0], hip: [0, -0.12, 0.2], hips: [0.04, 0, 0], chest: [0.12, 0.46, -0.12], neck: [0.1, -0.36, 0], head: [-0.15, 0, 0], fr: [-0.3, 0.26, 0.62, 0.5, 0], bl: [0, 0, -0.2, 0.6, 0], jaw: [1], tail: [-0.4, -0.3, 0] }, 'in'], [0.48, { fr: [-0.4, 0, 0.36, 0.1, 0], chest: [0.16, 0.56, -0.14] }, 'out'], [0.68, { chest: [0.06, 0.2, 0], jaw: [0.4] }], [1.05]] },
   maul: { hit: 0.36, hits: [0.36, 0.62], keys: [[0], [0.24, { hip: [0, 0.02, -0.1], hips: [-0.5, 0, 0], chest: [-0.2, -0.2, 0], neck: [0.4, 0.1, 0], fr: [0.12, 0.7, 0.3, -0.5, 0], fl: [0, 0.3, 0.2, 0.5, 0], jaw: [0.6] }], [0.38, { chest: [0, 0.3, 0], fr: [-0.2, 0.3, 0.56, 0.5, 0], fl: [0.12, 0.66, 0.3, -0.5, 0] }, 'in'], [0.62, { hip: [0, -0.08, 0.14], hips: [0, 0, 0], chest: [0.06, -0.3, 0], neck: [0.1, 0.2, 0], fl: [-0.2, 0.2, 0.54, 0.5, 0], fr: [-0.1, 0, 0.3, 0, 0], jaw: [0.8] }, 'in'], [0.76, { fl: [-0.2, 0, 0.32, 0, 0] }], [1.2]] },
   slam: { hit: 0.72, shake: 1, keys: [[0], [0.16, { ...crouch }], [0.5, { hip: [0, 0.02, -0.16], hips: [-0.85, 0, 0], chest: [-0.14, 0, 0], neck: [0.55, 0, 0], head: [0.1, 0, 0], fl: [0, 0.2, 0.2, 0.7, 1], fr: [0, 0.26, 0.24, 0.7, 1], jaw: [0.7], tail: [0.7, 0, 0], wing: [0.5, 0.6] }], [0.72, { hip: [0, -0.13, 0.12], hips: [0.1, 0, 0], chest: [0.12, 0, 0], neck: [0.12, 0, 0], head: [-0.1, 0, 0], fl: [0.06, 0, 0.26, 0, 0], fr: [0.06, 0, 0.26, 0, 0], tail: [-0.5, 0, 0], wing: [-0.2, 0.4] }, 'in'], [0.95, { jaw: [0.3], tail: [0, 0, 0] }], [1.4]] },
   pounce: { hit: 0.62, keys: [[0], [0.3, { hip: [0, -0.24, -0.16], hips: [-0.06, 0, 0], chest: [0.16, 0, 0], neck: [-0.2, 0, 0], tail: [0.1, 0.2, 0] }], [0.48, { ...flying, all: [0, 0.42, 0.3, -0.34, 0, 0], hip: [0, 0, 0], hips: [0, 0, 0], chest: [-0.12, 0, 0], neck: [0.1, 0, 0], jaw: [0.6], tail: [-0.3, 0, 0] }, 'out'], [0.63, { ...flying, all: [0, 0.12, 0.56, 0.2, 0, 0], fl: [0, 0.1, 0.42, -0.3, 1], fr: [0, 0.1, 0.46, -0.3, 1], jaw: [1], neck: [0.3, 0, 0] }, 'line'], [0.74, { ...landed, all: [0, 0, 0.5, 0, 0, 0], hip: [0, -0.16, 0.04], chest: [0.1, 0, 0], jaw: [0.1], fl: [0, 0, 0.16, 0, 0], fr: [0, 0, 0.2, 0, 0] }, 'out'], [1.02, { ...landed, all: [0, 0.1, 0.22, 0, 0, 0], hip: [0, -0.04, 0], fl: [0, 0.1, 0, 0.4, 0], br: [0, 0.1, 0, 0.6, 0] }], [1.25]] },
-  gore: { hit: 0.5, keys: [[0], [0.2, { hip: [0, -0.08, -0.1], neck: [0.35, 0, 0], head: [0.2, 0, 0], fr: [0, 0.14, 0.1, 0.6, 0] }], [0.32, { fr: [0, 0, -0.2, 0.4, 0] }], [0.48, { all: [0, 0, 0.4, 0, 0, 0], hip: [0, -0.12, 0.1], neck: [0.55, 0, 0], head: [0.2, 0, 0], fl: [0, 0, 0.3, 0, 0], fr: [0, 0, 0.2, 0, 0], bl: [0, 0, -0.25, 0.7, 0], br: [0, 0, -0.18, 0.7, 0], tail: [-0.6, 0, 0] }, 'in'], [0.6, { hips: [0.08, 0, 0], chest: [-0.2, 0, 0], neck: [-0.45, 0.1, 0.1], head: [-0.4, 0, 0.2], jaw: [0.5] }, 'out'], [0.8, { all: [0, 0, 0.3, 0, 0, 0], ...landed }], [1.25]] },
+  gore: { hit: 0.5, keys: [[0], [0.12, { hip: [0, -0.1, -0.12], neck: [0.4, 0, 0], head: [0.25, 0, 0], fr: [0, 0.18, 0.14, 0.6, 0] }], [0.22, { fr: [0, 0, -0.24, 0.5, 0] }], [0.32, { fr: [0, 0.16, 0.12, 0.6, 0], hip: [0, -0.16, -0.18], neck: [0.55, 0, 0] }], [0.48, { all: [0, 0, 0.5, 0, 0, 0], hip: [0, -0.16, 0.14], hips: [0.1, 0, 0], neck: [0.6, 0, 0], head: [0.25, 0, 0], fl: [0, 0, 0.34, 0, 0], fr: [0, 0, 0.22, 0, 0], bl: [0, 0, -0.34, 0.8, 0], br: [0, 0, -0.26, 0.8, 0], tail: [-0.6, 0, 0] }, 'in'], [0.6, { hip: [0, 0, 0.12], hips: [-0.16, 0, 0], chest: [-0.26, 0.1, 0.1], neck: [-0.5, 0.2, 0.2], head: [-0.5, 0.1, 0.3], jaw: [0.7], fl: [0, 0.12, 0.3, 0.4, 0] }, 'out'], [0.84, { all: [0, 0, 0.3, 0, 0, 0], hips: [0, 0, 0], chest: [0, 0, 0], ...landed }], [1.3]] },
   /** the tail comes over the back and stabs down in front */
   sting: { hit: 0.46, keys: [[0], [0.26, { hip: [0, -0.06, -0.12], hips: [0.1, 0, 0], chest: [0.06, 0, 0], neck: [0.1, 0, 0], tail: [0.05, 0, -0.2], swell: [0.4] }], [0.45, { all: [0, 0, 0.22, 0, 0, 0], hip: [0, 0.02, 0.12], hips: [0.2, 0, 0], chest: [0.06, 0, 0], neck: [0.3, 0, 0], jaw: [0.4], tail: [-0.75, 0, 0.45] }, 'in'], [0.6, { tail: [-0.65, 0.08, 0.42] }], [1.0]] },
   tailsweep: { hit: 0.62, keys: [[0], [0.3, { all: [0, 0, 0, 0, -0.5, 0], hip: [0, -0.1, 0], chest: [0, 0.3, 0], neck: [0, 0.4, 0], tail: [0.1, 0.55, 0] }], [0.62, { all: [0, 0, 0.1, 0, 2.5, 0], hip: [0, -0.12, 0], chest: [0, -0.3, 0], neck: [0, -0.5, 0], tail: [0.05, -0.6, 0], fl: [0, 0, 0.12, 0, 0], br: [0, 0.05, -0.12, 0.4, 0] }, 'in'], [0.76, { all: [0, 0, 0.1, 0, 2.9, 0], tail: [0.05, 0.75, 0], neck: [0, 0.5, 0] }, 'out'], [1.3, { all: [0, 0, 0, 0, 0, 0], tail: [0, 0, 0], neck: [0, 0, 0], chest: [0, 0, 0] }], [1.5]] },
   breath: { hit: 0.72, spray: [0.66, 1.5], keys: [[0], [0.5, { hip: [0, -0.02, -0.14], hips: [-0.1, 0, 0], chest: [-0.12, 0, 0], neck: [-0.5, 0, 0], head: [0.45, 0, 0], jaw: [0.12], swell: [1], wing: [0.5, 0.6] }], [0.68, { hip: [0, -0.08, 0.1], hips: [0.02, 0, 0], chest: [0.06, 0, 0], neck: [0.25, 0.28, 0], head: [-0.2, 0.1, 0], jaw: [1], swell: [0.7], wing: [0.1, 0.8] }, 'in'], [1.45, { neck: [0.25, -0.28, 0], head: [-0.2, -0.1, 0], swell: [0] }, 'line'], [1.6, { jaw: [0.2], neck: [0.1, 0, 0] }], [2]] },
   spit: { hit: 0.42, keys: [[0], [0.28, { hip: [0, -0.02, -0.1], neck: [-0.4, 0, 0], head: [0.35, 0, 0], swell: [0.8], jaw: [0.05] }], [0.42, { hip: [0, -0.05, 0.12], neck: [0.3, 0, 0], head: [-0.25, 0, 0], jaw: [0.9], swell: [0] }, 'in'], [0.6, {}], [0.95]] },
-  roar: { hit: 0.5, shout: [0.45, 1.2], keys: [[0], [0.28, { ...crouch, head: [0.3, 0, 0], neck: [0.1, 0, 0], swell: [0.8] }], [0.48, { hip: [0, -0.04, 0.03], hips: [-0.06, 0, 0], chest: [-0.14, 0, 0], neck: [-0.3, 0, 0], head: [-0.2, 0, 0], jaw: [1], swell: [0.3], tail: [-0.4, 0, 0], wing: [0.7, 0.9], fl: [0.06, 0, 0.1, 0, 0], fr: [0.06, 0, 0.1, 0, 0] }, 'out'], [0.8, { head: [-0.22, 0.12, 0.06] }], [1.15, { head: [-0.2, -0.12, -0.06], jaw: [0.9] }], [1.6]] },
+  roar: { hit: 0.5, shout: [0.45, 1.2], keys: [[0], [0.28, { ...crouch, hip: [0, -0.2, -0.12], head: [0.4, 0, 0], neck: [0.25, 0, 0], swell: [1], tail: [0.3, 0, 0] }], [0.46, { hip: [0, -0.02, 0.06], hips: [-0.12, 0, 0], chest: [-0.2, 0, 0], neck: [-0.38, 0, 0], head: [-0.2, 0, 0], jaw: [1.1], swell: [0.4], tail: [-0.6, 0, 0], wing: [0.9, 1], fl: [0.1, 0, 0.14, 0, 0], fr: [0.1, 0, 0.14, 0, 0] }, 'out'], [0.66, { neck: [-0.2, 0.22, 0], head: [-0.3, 0.16, 0.14] }], [0.9, { neck: [-0.2, -0.22, 0], head: [-0.3, -0.16, -0.14] }], [1.15, { neck: [-0.25, 0, 0], head: [-0.2, 0, 0], jaw: [0.8] }], [1.6]] },
   howl: { hit: 0.6, shout: [0.5, 1.6], keys: [[0], [0.5, { hip: [0, -0.02, -0.04], chest: [-0.06, 0, 0], neck: [-0.5, 0, 0], head: [-0.75, 0, 0], jaw: [0.4], swell: [0.8] }], [1.5, { swell: [0], head: [-0.8, 0.06, 0] }], [2]] },
   buffet: { hit: 0.6, hits: [0.6, 1.05], keys: [[0], [0.4, { hip: [0, 0.02, -0.08], hips: [-0.3, 0, 0], neck: [0.2, 0, 0], wing: [1.1, 0.8], fl: [0, 0.1, 0.1, 0.5, 0.6], fr: [0, 0.1, 0.1, 0.5, 0.6] }], [0.6, { wing: [-0.75, 1], hip: [0, 0.03, -0.06] }, 'in'], [0.86, { wing: [1, 0.7] }], [1.06, { wing: [-0.75, 1] }, 'in'], [1.3, { hips: [0, 0, 0], ...landed, wing: [0.2, 0] }], [1.6]] },
   /** a spell: the creature gathers itself, then lets go */
@@ -252,9 +261,9 @@ export const MOVES = {
   // keeping safe
   guard: { loop: 1, keys: [[0, { hip: [0, -0.1, -0.06], chest: [0.1, 0, 0], neck: [0.12, 0, 0], head: [-0.05, 0, 0], jaw: [0.14], tail: [0.2, 0, 0], wing: [0.1, -0.4] }], [0.9, { hip: [0, -0.106, -0.06] }], [1.8, { hip: [0, -0.1, -0.06] }]] },
   block: { hit: 0.14, keys: [[0], [0.12, { hip: [0, -0.12, -0.12], chest: [0.12, 0, 0], neck: [0.2, 0.25, 0], head: [0.2, 0.2, 0] }, 'out'], [0.4, {}], [0.7]] },
-  dodge: { keys: [[0], [0.18, { all: [-0.3, 0.12, -0.16, 0, 0, 0], hip: [0, -0.06, 0], hips: [0, 0, 0.12], chest: [0, 0.15, 0.1], fl: [0, 0.12, 0, 0.4, 1], fr: [0, 0.12, 0, 0.4, 1], bl: [0, 0.1, 0, 0.5, 1], br: [0, 0.1, 0, 0.5, 1] }, 'out'], [0.34, { ...landed, all: [-0.42, 0, -0.2, 0, 0, 0], hip: [0, -0.16, 0], hips: [0, 0, 0] }, 'in'], [0.72]] },
+  dodge: { keys: [[0], [0.08, { hip: [0, -0.2, 0], hips: [0, 0, -0.06], chest: [0.05, 0, 0] }], [0.24, { all: [-0.42, 0.24, -0.24, 0, 0.12, 0], hip: [0, 0, 0], hips: [0, 0, 0.2], chest: [0, 0.2, 0.16], neck: [0, 0.2, 0], fl: [0, 0.16, 0, 0.5, 1], fr: [0, 0.16, 0, 0.5, 1], bl: [0, 0.14, 0, 0.7, 1], br: [0, 0.14, 0, 0.7, 1], tail: [-0.3, 0.3, 0] }, 'out'], [0.38, { ...landed, all: [-0.56, 0, -0.3, 0, 0, 0], hip: [0, -0.26, 0], hips: [0, 0, 0], neck: [0.2, 0, 0] }, 'in'], [0.52, { hip: [0, -0.1, 0] }], [0.86]] },
   // being hit
-  hurt: { keys: [[0], [0.09, { hip: [0, -0.04, -0.1], hips: [0, 0.05, 0], chest: [-0.1, 0.16, 0.08], neck: [-0.3, 0.3, 0.1], head: [-0.2, 0.2, 0.2], jaw: [0.6], tail: [0.4, -0.3, 0] }, 'out'], [0.24, { hip: [0, -0.1, -0.06], chest: [0.08, 0, 0], neck: [0.2, 0, 0], head: [0.1, 0, 0], jaw: [0.2] }], [0.55]] },
+  hurt: { keys: [[0], [0.09, { all: [0, 0, -0.08, 0, 0, 0], hip: [0, -0.06, -0.12], hips: [0, 0.1, 0.08], chest: [-0.14, 0.26, 0.14], neck: [-0.38, 0.45, 0.2], head: [-0.25, 0.3, 0.35], jaw: [0.9], tail: [0.5, -0.4, 0], fr: [0, 0.14, 0, 0.5, 0] }, 'out'], [0.25, { hip: [0, -0.17, -0.08], hips: [0, 0, 0], chest: [0.12, -0.06, 0], neck: [0.32, 0, 0], head: [0.15, 0, 0], jaw: [0.25], fr: [0, 0, 0, 0, 0] }], [0.36, {}], [0.65]] },
   heavy: { keys: [[0], [0.12, { all: [0, 0, -0.22, 0, 0, 0], hip: [0, 0, -0.1], hips: [-0.28, 0, 0.12], chest: [-0.2, 0.2, 0.14], neck: [-0.4, 0.4, 0.2], head: [-0.3, 0.3, 0.2], jaw: [0.9], fl: [0, 0.3, 0.16, 0.5, 0], fr: [0, 0.2, 0.1, 0.5, 0] }, 'out'], [0.36, { all: [0, 0, -0.34, 0, 0, 0], hip: [0, -0.24, -0.04], hips: [0.04, 0, 0], chest: [0.16, 0, 0], neck: [0.4, 0, 0], head: [0.2, 0, 0], jaw: [0.2], ...landed }], [0.62, { hip: [0, -0.2, -0.02] }], [1.05]] },
   stunned: { loop: 1, keys: [[0, { hip: [0.03, -0.1, 0], hips: [0, 0, 0.05], chest: [0.06, 0.06, 0], neck: [0.35, 0.2, 0.1], head: [0.1, 0.1, 0.25], jaw: [0.25], fl: [0.08, 0, 0.06, 0, 0], fr: [0.08, 0, -0.06, 0, 0], tail: [0.4, 0, 0] }], [0.8, { hip: [0, -0.12, 0.02], neck: [0.45, 0, 0], head: [0.2, 0, 0] }], [1.6, { hip: [-0.03, -0.1, 0], hips: [0, 0, -0.05], neck: [0.35, -0.2, -0.1], head: [0.1, -0.1, -0.25] }], [2.4, { hip: [0, -0.12, -0.02], neck: [0.45, 0, 0], head: [0.2, 0, 0] }], [3.2, { hip: [0.03, -0.1, 0], hips: [0, 0, 0.05], neck: [0.35, 0.2, 0.1], head: [0.1, 0.1, 0.25] }]] },
   afraid: { loop: 1, keys: [[0, { hip: [0, -0.2, -0.14], hips: [0.08, 0, 0], chest: [0.12, 0, 0], neck: [0.3, 0.2, 0], head: [-0.2, 0.1, 0], tail: [0.75, 0, 0], wing: [-0.2, -0.8] }], [0.07, { hip: [0.006, -0.2, -0.14] }, 'line'], [0.14, { hip: [-0.006, -0.2, -0.14] }, 'line'], [0.21, { hip: [0, -0.2, -0.14] }, 'line']] },
@@ -314,7 +323,7 @@ const OWN = {
   },
   blob: {
     bite: { hit: 0.44, keys: [[0], [0.26, { squash: [0.75], neck: [-0.2, 0, 0] }], [0.4, { all: [0, 0.35, 0.45, 0, 0, 0], squash: [-0.45], neck: [0.5, 0, 0] }, 'out'], [0.5, { all: [0, 0, 0.7, 0, 0, 0], squash: [0.7], neck: [0.2, 0, 0] }, 'in'], [0.66, { squash: [-0.2] }], [0.82, { all: [0, 0.2, 0.3, 0, 0, 0], squash: [-0.2] }], [0.95, { all: [0, 0, 0, 0, 0, 0], squash: [0.4] }, 'in'], [1.25]] },
-    slam: { hit: 0.72, shake: 1, keys: [[0], [0.3, { squash: [0.9] }], [0.5, { all: [0, 1.3, 0.3, 0, 0, 0], squash: [-0.5] }, 'out'], [0.72, { all: [0, 0, 0.45, 0, 0, 0], squash: [1] }, 'in'], [0.9, { squash: [-0.3] }], [1.05, { squash: [0.2] }], [1.4]] },
+    slam: { hit: 0.72, shake: 1, keys: [[0], [0.3, { squash: [0.9] }], [0.5, { all: [0, 0.85, 0.3, 0, 0, 0], squash: [-0.55] }, 'out'], [0.72, { all: [0, 0, 0.45, 0, 0, 0], squash: [1] }, 'in'], [0.9, { squash: [-0.3] }], [1.05, { squash: [0.2] }], [1.4]] },
     /** draws itself up like a wave and falls over somebody */
     engulf: { hit: 0.78, keys: [[0], [0.5, { squash: [-1.1], neck: [-0.35, 0, 0], all: [0, 0, 0.1, 0, 0, 0] }], [0.78, { all: [0, 0, 0.6, 0, 0, 0], squash: [0.5], neck: [0.9, 0, 0], chest: [0.4, 0, 0] }, 'in'], [1.05, { squash: [0.1], neck: [0.2, 0, 0], chest: [0, 0, 0], swell: [1] }], [1.3, { swell: [0.3] }], [1.7]] },
     split: { hit: 0.55, keys: [[0], [0.2, { squash: [-0.4], chest: [0, 0, 0.3] }], [0.38, { chest: [0, 0, -0.3] }], [0.55, { squash: [1], chest: [0, 0, 0] }, 'in'], [0.8, { squash: [-0.3] }], [1.1]] },
@@ -334,7 +343,63 @@ const OWN = {
     sleep: { loop: 1, keys: [[0, { squash: [0.75] }], [1.8, { squash: [0.62] }], [3.8, { squash: [0.75] }]] },
   },
 };
-/** what big winged beasts do instead: they sink onto their bellies */
+/** Bodies without legs that must not hop about like a slime. What has roots stays where it stands: it sways back and whips forward. */
+export const ROOTED = {
+  bite: { hit: 0.42, keys: [[0], [0.28, { chest: [-0.4, 0, 0.12], neck: [-0.5, 0.3, 0] }], [0.42, { chest: [0.62, 0, -0.06], neck: [0.8, -0.2, 0], squash: [-0.15] }, 'in'], [0.52, { chest: [0.72, 0, 0], neck: [0.95, 0, 0] }, 'out'], [0.7, { chest: [0.4, 0, 0], neck: [0.4, 0, 0] }], [1.2]] },
+  slam: { hit: 0.6, shake: 1, keys: [[0], [0.36, { all: [0, 0, 0, 0, -0.75, 0], chest: [-0.2, 0, 0.4], neck: [-0.35, -0.6, 0], squash: [-0.12] }], [0.6, { all: [0, 0, 0, 0, 0.45, 0], chest: [0.6, 0, -0.35], neck: [0.75, 0.5, 0], squash: [0.1] }, 'in'], [0.72, { all: [0, 0, 0, 0, 0.8, 0], chest: [0.5, 0, -0.5], neck: [0.6, 0.8, 0] }, 'out'], [0.95, {}], [1.5]] },
+  dodge: { keys: [[0], [0.18, { chest: [-0.2, 0, 0.6], neck: [-0.3, 0, 0], squash: [0.15] }, 'out'], [0.36, {}], [0.85]] },
+};
+/** it wilts */
+ROOTED.die = { hold: 1, keys: [[0], [0.2, { chest: [-0.35, 0, 0.2], neck: [-0.4, 0, 0], squash: [-0.12] }, 'out'], [0.9, { chest: [0.85, 0, 0.1], neck: [1.1, 0.3, 0], squash: [0.35] }, 'in'], [1.05, { chest: [0.75, 0, 0.1], neck: [1, 0.3, 0] }, 'out'], [1.5, { chest: [0.95, 0, 0.12], neck: [1.35, 0.3, 0], squash: [0.62] }]] };
+ROOTED.rise = { keys: [[0, { chest: [0.95, 0, 0.12], neck: [1.35, 0.3, 0], squash: [0.62] }], [0.7, { chest: [-0.15, 0, 0], neck: [-0.2, 0, 0], squash: [-0.1] }], [1.1]] };
+/** something soft with a shape of its own: it sinks together, but is no puddle */
+export const SAGGING = { die: { hold: 1, keys: [[0], [0.14, { squash: [-0.35], neck: [-0.3, 0, 0] }, 'out'], [0.5, { squash: [0.7], neck: [0.2, 0, 0.1] }, 'in'], [1.2, { squash: [1], neck: [0.35, 0.1, 0.25] }]] }, rise: { keys: [[0, { squash: [1], neck: [0.35, 0.1, 0.25] }], [0.5, { squash: [-0.3], neck: [0, 0, 0] }], [1]] } };
+ROOTED.pounce = ROOTED.engulf = ROOTED.slam;
+/** The same, for wood: it creaks over, it does not fold up. */
+const stiffer = (moves, k) => Object.fromEntries(Object.entries(moves).filter(([name]) => name !== 'die' && name !== 'rise').map(([name, m]) => [name, { ...m, keys: m.keys.map(([t, q, how]) => [t, q && Object.fromEntries(Object.entries(q).map(([part, v]) => [part, part === 'all' ? v : v.map((n) => n * k)])), how]) }]));
+export const WOODEN = stiffer(ROOTED, 0.5);
+export const BUSHY = { ...WOODEN, die: ROOTED.die, rise: ROOTED.rise };
+/** What floats comes at somebody and goes through them, trailing behind itself. */
+export const DRIFTING = {
+  bite: { hit: 0.42, keys: [[0], [0.28, { all: [0, 0.14, -0.32, -0.32, 0, 0], neck: [-0.25, 0, 0], squash: [0.12] }], [0.42, { all: [0, 0, 0.62, 0.5, 0, 0], neck: [0.1, 0, 0], squash: [-0.35] }, 'in'], [0.54, { all: [0, 0.02, 0.78, 0.25, 0, 0.1], squash: [0.05] }, 'out'], [0.85, { all: [0, 0.16, 0.3, -0.2, 0, 0] }], [1.2]] },
+  slam: { hit: 0.62, keys: [[0], [0.36, { all: [0, 0.24, -0.15, -0.2, -0.9, 0], squash: [-0.25] }, 'out'], [0.62, { all: [0, -0.02, 0.55, 0.45, 4.6, 0], squash: [0.1], swell: [0.5] }, 'in'], [0.86, { all: [0, 0.08, 0.4, 0, TAU, 0], swell: [0] }, 'out'], [0.861, { all: [0, 0.08, 0.4, 0, 0, 0] }, 'line'], [1.35]] },
+  dodge: { keys: [[0], [0.2, { all: [-0.55, 0.12, -0.1, 0, 0.5, 0.45], squash: [-0.2] }, 'out'], [0.4, {}], [0.85]] },
+};
+DRIFTING.pounce = DRIFTING.slam;
+/** What was never quite there: it is drawn up into a thread and is gone. */
+export const FADING = { ...DRIFTING,
+  die: { hold: 1, keys: [[0], [0.18, { all: [0, 0, -0.2, -0.4, 0, 0.2], squash: [0.3] }, 'out'], [0.5, { all: [0, 0.2, -0.1, 0, 2.4, 0], squash: [-0.6] }], [1.15, { all: [0, 1.1, 0, 0, 9, 0], squash: [-3.3] }, 'in'], [1.16, { all: [0, 90, 0, 0, 9, 0] }, 'line']] },
+  rise: { keys: [[0, { all: [0, 90, 0, 0, 9, 0], squash: [-3.3] }], [0.05, { all: [0, 1.1, 0, 0, 9, 0] }, 'line'], [0.6, { all: [0, 0.1, 0, 0, TAU, 0], squash: [-0.3] }, 'out'], [0.601, { all: [0, 0.1, 0, 0, 0, 0] }, 'line'], [1.1]] } };
+/** What hung in the air drops, and lies as it fell. */
+const DROPPED = { die: { hold: 1, keys: [[0], [0.14, { all: [0, 0.12, -0.15, -0.35, 0.3, 0.2] }, 'out'], [0.5, { all: [0, 0.2, -0.1, -1.25, 0.6, 0.15] }, 'in'], [0.64, { all: [0, 0.3, -0.12, -1.15, 0.7, 0.1] }, 'out'], [0.8, { all: [0, 0.18, -0.12, -1.42, 0.75, 0.1] }, 'in']] }, rise: { keys: [[0, { all: [0, 0.18, -0.12, -1.42, 0.75, 0.1] }], [0.7, { all: [0, 0.15, 0, 0.1, 0, 0] }], [1.1]] } };
+export const HANGING = { ...DRIFTING, ...DROPPED };
+/** Many small bodies: they spread, pour over somebody, go round them and come back. */
+export const TEEMING = {
+  bite: { hit: 0.42, hits: [0.42, 0.62], keys: [[0], [0.24, { all: [0, 0, -0.22, 0, 0, 0], squash: [-0.2] }], [0.42, { all: [0, 0.06, 0.6, 0, 0.7, 0], squash: [0.12] }, 'in'], [0.72, { all: [0, 0.04, 0.72, 0, 3.6, 0], squash: [-0.08] }, 'line'], [1, { all: [0, 0, 0.3, 0, TAU, 0], squash: [0.1] }, 'out'], [1.001, { all: [0, 0, 0.3, 0, 0, 0] }, 'line'], [1.35]] },
+  slam: { hit: 0.62, keys: [[0], [0.36, { all: [0, 0.22, -0.1, 0, -1.2, 0], squash: [-0.55] }], [0.62, { all: [0, 0, 0.62, 0, 1, 0], squash: [0.3] }, 'in'], [0.8, { squash: [0.12] }], [1.35]] },
+};
+TEEMING.die = { hold: 1, keys: [[0], [0.16, { squash: [-0.35], all: [0, 0, -0.1, 0, 0.3, 0] }, 'out'], [0.6, { squash: [0.7], all: [0, 0, 0, 0, 0.9, 0] }, 'in'], [1.1, { squash: [1.15] }]] };
+TEEMING.pounce = TEEMING.slam;
+/** Something heavy with no give: it rocks back and drives its weight in. */
+export const RAMMING = {
+  bite: { hit: 0.42, keys: [[0], [0.28, { all: [0, 0, -0.2, -0.22, 0, 0], neck: [-0.15, 0, 0] }], [0.42, { all: [0, 0.03, 0.5, 0.34, 0, 0], neck: [0.2, 0, 0] }, 'in'], [0.52, { all: [0, 0, 0.44, -0.08, 0, 0] }, 'out'], [0.64, { all: [0, 0, 0.42, 0.04, 0, 0] }], [1.1]] },
+  slam: { hit: 0.66, shake: 1, keys: [[0], [0.24, { all: [0, 0, -0.08, -0.12, -0.2, 0] }], [0.46, { all: [0, 0.42, 0.2, -0.3, 0.1, 0] }, 'out'], [0.66, { all: [0, 0, 0.42, 0.16, 0, 0] }, 'in'], [0.76, { all: [0, 0.03, 0.4, -0.06, 0, 0.05] }, 'out'], [0.88, { all: [0, 0, 0.38, 0, 0, 0] }], [1.35]] },
+};
+RAMMING.pounce = RAMMING.slam;
+/** A sword nobody holds: it levels itself and stabs, or goes round in a cut. */
+export const WIELDED = {
+  bite: { hit: 0.42, keys: [[0], [0.28, { all: [0, 0.5, -0.2, -1.35, 0, 0], squash: [0] }], [0.42, { all: [0, 0.46, 0.95, -1.6, 0, 0] }, 'in'], [0.54, { all: [0, 0.46, 0.88, -1.56, 0, 0.3] }, 'out'], [0.72, { all: [0, 0.5, 0.3, -1.2, 0, 0] }], [1.15]] },
+  slam: { hit: 0.56, keys: [[0], [0.32, { all: [0, 0.55, 0.05, -1.3, -1.3, 0] }], [0.56, { all: [0, 0.4, 0.5, -1.62, 0.3, 0] }, 'in'], [0.74, { all: [0, 0.45, 0.35, -1.5, 4.4, 0] }, 'line'], [0.92, { all: [0, 0.3, 0.1, -0.7, TAU, 0] }, 'out'], [0.921, { all: [0, 0.3, 0.1, -0.7, 0, 0] }, 'line'], [1.3]] },
+  dodge: DRIFTING.dodge, ...DROPPED,
+};
+WIELDED.pounce = WIELDED.slam;
+/** Guns on a mount: every shot knocks them back. */
+export const FIRING = {
+  spit: { hit: 0.32, hits: [0.32, 0.46, 0.6], keys: [[0], [0.24, { neck: [0.04, 0, 0] }], ...[0.32, 0.46, 0.6].flatMap((t) => [[t, { hip: [0, 0, 0], neck: [0.04, 0, 0] }], [t + 0.03, { hip: [0, 0, -0.07], neck: [-0.14, 0, 0] }, 'out']]), [0.85, { hip: [0, 0, 0], neck: [0, 0, 0] }], [1.05]] },
+  bite: RAMMING.bite, slam: RAMMING.slam,
+};
+export const FLYING_GUN = { ...FIRING, ...DROPPED, dodge: DRIFTING.dodge, die: { hold: 1, keys: [[0], [0.16, { all: [0, 0.1, -0.2, -0.3, 0.4, 0.3] }, 'out'], [0.55, { all: [0, -0.24, 0, 0.35, 2.6, 0.4] }, 'in'], [0.68, { all: [0, -0.1, 0.06, 0.1, 3, 0.3] }, 'out'], [0.84, { all: [0, -0.27, 0.08, 0.2, 3.1, 0.42] }, 'in']] }, rise: { keys: [[0, { all: [0, -0.27, 0.08, 0.2, 3.1, 0.42] }], [0.7, { all: [0, 0.1, 0, 0, 0, 0] }], [1.1]] } };
+/** What big winged beasts do instead: they sink onto their bellies */
 const flat = { hip: [0, -0.42, 0], hips: [0.02, 0, 0.06], chest: [0.05, 0, -0.04], tail: [0.12, 0.1, 0], fl: [0.16, 0, 0.3, 0, 0], fr: [0.2, 0, 0.22, 0, 0], bl: [0.16, 0, -0.1, 0.2, 0], br: [0.14, 0, 0.12, 0, 0] };
 export const HEAVY = {
   die: { hold: 1, shake: 1, hit: 0.8, keys: [[0], [0.25, { hip: [0, 0, -0.12], hips: [-0.2, 0, 0.06], chest: [-0.12, 0, 0], neck: [-0.5, 0.2, 0.1], head: [-0.5, 0.1, 0], jaw: [1], wing: [0.7, 0.6] }, 'out'], [0.8, { ...flat, neck: [0.5, 0.2, 0], head: [-0.1, 0, 0], wing: [-0.1, 0.4], jaw: [0.7] }, 'in'], [0.95, { hip: [0, -0.4, 0], neck: [0.42, 0.25, 0] }, 'out'], [1.35, { hip: [0, -0.43, 0], neck: [0.98, 0.3, 0.12], head: [-0.62, 0.1, 0.25], wing: [-0.42, 0.5], jaw: [0.35] }, 'in']] },
@@ -371,7 +436,7 @@ export function beastMoment(out, rig, name, t) {
 /** What is stiff topples instead of melting. What flies, swims or hovers: held off the ground (high, in heights), its feet drawn up, its wings beating (flap, beats a
  *  second), its tail swinging as it goes (swim). It comes down when it falls or sleeps. */
 function aloft(p, rig, t, name, u = 1) {
-  if (rig.stiff) { p.squash[0] *= 0.1; p.hip[1] *= 0.45; if (name === 'die' || name === 'rise') { const k = name === 'die' ? min(1, u) ** 2 : 1 - min(1, u); p.all[1] += 0.2 * k; p.all[3] -= 1.42 * k; p.squash[0] = 0; } }
+  if (rig.stiff) { p.squash[0] *= 0.1; p.hip[1] *= 0.45; if (!rig.roots && (name === 'die' || name === 'rise')) { const k = name === 'die' ? min(1, u) ** 2 : 1 - min(1, u); p.all[1] += 0.2 * k; p.all[3] -= 1.42 * k; p.squash[0] = 0; } }
   const a = rig.air; if (!a) return p;
   const off = name === 'die' || name === 'sleep' ? min(1, u) ** 2 : name === 'rise' ? 1 - min(1, u) : 0, up = 1 - off;
   p.all[1] += up * (a.high + (a.bob ?? 0.05) * sin(t * (a.slow ?? 1.9)));
@@ -382,8 +447,11 @@ function aloft(p, rig, t, name, u = 1) {
   return p;
 }
 /** Drives one creature: how fast it goes, how it stands, and the move it is in the middle of. The same calls as motion.js Mover. */
+/** What carries on when the rest stops, from the hips out to the tip of the tail: [how tight, how soon it settles]. */
+const LOOSE = { hips: [32, 0.65], chest: [30, 0.6], neck: [26, 0.52], head: [28, 0.5], tail: [11, 0.34], swell: [16, 0.5], squash: [20, 0.3], reach: [24, 0.5], wing: [22, 0.55] };
+
 export class BeastMover {
-  constructor(rig) { this.rig = rig; this.held = 'none'; this.ready = false; this.t = Math.random() * 9; this.stride = 0; this.go = 0; this.run = 0; this.now = rest(); this.was = rest(); this.next = rest(); this.tmp = rest(); this.tmp2 = rest(); this.fade = 1; this.over = 0.12; this.move = null; this.rest = null; }
+  constructor(rig) { this.rig = rig; this.held = 'none'; this.ready = false; this.t = Math.random() * 9; this.stride = 0; this.go = 0; this.run = 0; this.now = rest(); this.aim = rest(); this.pace = null; this.was = rest(); this.next = rest(); this.tmp = rest(); this.tmp2 = rest(); this.fade = 1; this.over = 0.12; this.move = null; this.rest = null; }
   has(name) { return !!moveOf(this.rig, name); }
   play(name, { speed = 1, after, hit, done, over = 0.1 } = {}) { const m = moveOf(this.rig, name); if (!m) return 0; mix(this.was, this.now, this.now, 0); this.fade = 0; this.over = over; this.move = { name, m, t: 0, speed, hit, done, hits: [...(m.hits ?? [m.hit ?? 1e9])] }; if (after !== undefined) this.rest = after; return beastLasts(this.rig, name) / speed; }
   keep(name) { if (this.rest === name) return; this.rest = name; if (!this.move) { mix(this.was, this.now, this.now, 0); this.fade = 0; this.over = 0.25; } }
@@ -397,7 +465,21 @@ export class BeastMover {
     else if (this.rest && moveOf(rig, this.rest)) beastMoment(P, rig, this.rest, moveOf(rig, this.rest).loop ? this.t : 99);
     else IDLE[rig.kind](put(mix(P, REST, REST, 0), {}), this.t, rig);
     if (this.go > 0.01 && !X && !(this.rest && this.rest !== 'guard')) { const G = GO[rig.kind](mix(this.tmp, REST, REST, 0), rig, 'walk', this.stride); if (this.run > 0.01) mix(G, G, GO[rig.kind](mix(this.tmp2, REST, REST, 0), rig, 'run', this.stride), this.run); mix(P, P, G, soft(min(1, this.go))); }
-    this.fade = min(1, this.fade + dt / this.over); if (rig.air || rig.stiff) { const m = X?.name ?? this.rest, len = X && beastLasts(rig, X.name); aloft(P, rig, this.t, m, X ? min(1, X.t / (len * 0.55)) : 1); } if (this.fade < 1) mix(this.now, this.was, P, soft(this.fade)); else mix(this.now, P, P, 0); return this.now;
+    this.fade = min(1, this.fade + dt / this.over); if (rig.air || rig.stiff) { const m = X?.name ?? this.rest, len = X && beastLasts(rig, X.name); aloft(P, rig, this.t, m, X ? min(1, X.t / (len * 0.55)) : 1); } if (this.fade < 1) mix(this.aim, this.was, P, soft(this.fade)); else mix(this.aim, P, P, 0); const N = this.swing(dt); N.shut = [this.eyes(X?.name ?? this.rest, X?.t ?? 9)]; return N;
+  }
+  /** How far its eyes are closed. Snakes, insects and machines have no lids. */
+  eyes(doing, t) { const { rig } = this; if (rig.stiff || rig.kind === 'many' || rig.kind === 'coil') return 0; return doing === 'die' ? min(1, t / 0.4) : doing === 'sleep' ? 1 : doing === 'hurt' ? (t < 0.35 ? 1 : 0) : doing === 'stunned' ? 0.45 : blink(this); }
+  /** Follows the pose with some give, instead of being in it at once. Beating wings keep their own time, and what is made of iron does not bend. */
+  swing(dt) {
+    const N = this.now, A = this.aim, set = !this.pace || dt <= 0 || dt > 0.3 || this.rig.stiff; this.pace ??= Object.fromEntries(Object.keys(LOOSE).map((k) => [k, REST[k].map(() => 0)]));
+    const n = Math.ceil(dt / 0.012), h = dt / n;
+    for (const k of KEYS) {
+      const a = A[k], o = N[k], L = k === 'wing' && this.rig.air ? null : LOOSE[k];
+      if (set || !L) { for (let i = 0; i < o.length; i++) o[i] = a[i]; if (L) this.pace[k].fill(0); continue; }
+      const v = this.pace[k], [w, z] = L;
+      for (let i = 0; i < o.length; i++) for (let j = 0; j < n; j++) { v[i] += ((a[i] - o[i]) * w * w - 2 * z * w * v[i]) * h; o[i] += v[i] * h; }
+    }
+    return N;
   }
 }
 /** One picture out of a move (t in seconds), a gait (t: how far round) or standing still. */

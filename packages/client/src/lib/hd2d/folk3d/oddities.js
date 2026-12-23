@@ -8,7 +8,7 @@ import { addBeasts, CREATURES, WORKSHOP } from './creatures.js';
 import { KIN, TAILOR } from './folk.js';
 import { SHAPES } from './peoples.js';
 import { clay, egg, limb, onSkin, skinAlong } from './sculpt.js';
-import { HEAVY, WINGED } from './beast-motion.js';
+import { BUSHY, FADING, FIRING, FLYING_GUN, HANGING, HEAVY, RAMMING, ROOTED, SAGGING, TEEMING, WIELDED, WINGED, WOODEN } from './beast-motion.js';
 import './menagerie.js';
 
 const { V, m, H, lerp } = TAILOR, { pipe, blade, swayed, flip, LEAF, beastHead, browed } = SHAPES, PI = Math.PI, TAU = PI * 2;
@@ -161,8 +161,9 @@ const CRITTER = {
   shard: (p, x, y, z, s, a) => put(p, new THREE.OctahedronGeometry(.055 * s, 0).scale(.6, 1.5, .6).rotateZ(a).translate(x, y, z), plain(a > 0 ? 'skin' : 'glow'), a > 0 ? {} : GLOW),
 };
 const swarm = (kind, n, ground = 0, s = 1) => (p) => { for (let i = 0; i < n; i++) { const a = i * 2.39996, r = Math.sqrt((i + .5) / n) * (ground ? .58 : .5), y = ground ? .05 : .16 + (i * .7548777) % 1 * .88, k = s * (.85 + rnd(i + 31) * .4); tie(p, ['hips', 'chest', 'head'][ground ? i % 2 : Math.min(2, Math.floor(y * 2.6))], () => CRITTER[kind](p, Math.sin(a) * r, y, Math.cos(a) * r, k, rnd(i + 77) * 2 - 1)); } };
-for (const k of ['bats', 'bugs', 'wasps', 'fishes', 'ravens', 'bots', 'shards']) RIGS[k] = blobRig({ air: { high: .18, bob: .09, slow: 3.4 } }); for (const k of ['rats', 'spiders', 'snakes', 'beetles']) RIGS[k] = blobRig();
-for (const k of ['mote', 'wisp', 'spirit', 'ghost', 'cloak', 'blade', 'eyeball', 'drone', 'lattice', 'crystal', 'mask']) RIGS[k] = blobRig({ air: FLOAT }); for (const k of ['octopus', 'bush', 'mushroom', 'bloom', 'mouther', 'flamebody', 'leech', 'vine', 'otyugh']) RIGS[k] = blobRig(); for (const k of ['turret', 'dummy', 'idol', 'tree', 'roper', 'tentacle', 'bot', 'cube']) RIGS[k] = blobRig({ stiff: 1 });
+for (const k of ['bats', 'bugs', 'wasps', 'fishes', 'ravens', 'bots', 'shards']) RIGS[k] = blobRig({ air: { high: .18, bob: .09, slow: 3.4 }, moves: TEEMING }); for (const k of ['rats', 'spiders', 'snakes', 'beetles']) RIGS[k] = blobRig({ moves: TEEMING });
+for (const k of ['mote', 'wisp', 'spirit', 'ghost', 'cloak', 'blade', 'eyeball', 'drone', 'lattice', 'crystal', 'mask']) RIGS[k] = blobRig({ air: FLOAT, moves: { blade: WIELDED, drone: FLYING_GUN, eyeball: HANGING, crystal: HANGING, lattice: HANGING, mask: HANGING }[k] ?? FADING }); for (const k of ['octopus', 'mushroom', 'mouther', 'leech', 'otyugh']) RIGS[k] = blobRig({ moves: k === 'mushroom' ? { die: ROOTED.die, rise: ROOTED.rise } : SAGGING }); for (const k of ['bush', 'bloom', 'vine']) RIGS[k] = blobRig({ moves: k === 'bush' ? BUSHY : ROOTED }); RIGS.flamebody = blobRig({ moves: FADING });
+for (const k of ['turret', 'dummy', 'idol', 'tree', 'roper', 'tentacle', 'bot', 'cube']) RIGS[k] = blobRig({ stiff: 1, roots: k === 'roper' || k === 'tentacle', moves: { turret: FIRING, tree: WOODEN, roper: ROOTED, tentacle: ROOTED }[k] ?? RAMMING });
 RIGS.mimic = () => ['legs', .7, { hips: { at: [0, .3, -.1], to: [0, .3, .2], r: .3 }, chest: { at: [0, .3, 0], up: 'hips', to: [0, .3, .3], r: .3 }, head: { at: [0, .46, -.26], up: 'chest', to: [0, .7, .2], r: .3 }, jaw: { at: [0, .46, -.26], up: 'chest' }, gullet: { at: [0, .46, -.2], up: 'chest' } }, { legs: [], tail: [], girth: .35, middle: .35, gape: -.8, deep: 0 }];
 const leaves = (p, n, at, l, w, slots = ['fur', 'skin']) => { for (let i = 0; i < n; i++) { const [q, d] = at(i); put(p, blade([q, [q[0] + d[0] * l * .55, q[1] + d[1] * l * .55 + l * .08, q[2] + d[2] * l * .55], [q[0] + d[0] * l, q[1] + d[1] * l - l * .06, q[2] + d[2] * l]], Math.abs(d[1]) > .8 ? [1, 0, 0] : V(d[2], 0, -d[0]).normalize().toArray(), w, { cup: .25, shape: LEAF }), plain(slots[i % slots.length])); } };
 const tuftOver = (f, n, l, w, slots, low = .1, R = .5) => (p) => leaves(p, n, (i) => { const y = 1 - (i + .5) / n * 1.5, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, d = [Math.sin(a) * r, y, Math.cos(a) * r]; return [onSkin(f, d[0] * R, Math.max(low, .55 + y * .5), d[2] * R, -.03), d]; }, l, w, slots);

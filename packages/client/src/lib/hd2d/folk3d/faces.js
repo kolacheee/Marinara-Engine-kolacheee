@@ -195,7 +195,9 @@ export function faceSpec(f, skin, hair = '#3a2a24') { const s = rgb(skin), h = r
 const contourOf = (s) => s.contour * (s.mark === 'cheekbones' || s.mark2 === 'cheekbones' ? .4 : 1);
 /** how a person's face is written into the crowd's table */
 export const FACE_W = 17;
-export function faceRow(f, skin, hair) { const s = faceSpec(f, skin, hair); return [at('eye', s.eye + (s.lashes ? '+' : '')), at('pupil', s.pupil), at('brow', s.brow), s.gaze, s.eyeX, s.eyeY, s.size, s.size * s.tall, s.tilt, s.irisK * .09, s.irisY ?? 0, s.glow ?? 0, s.browY, s.browA, .098 * s.browK, .098 * (s.browH ?? s.browK), at('nose', s.nose), s.noseY, .118 * s.noseK, s.noseSoft ?? 1, at('mouth', s.mouth), s.mouthY, .118 * s.mouthK, s.lip || /full|plush|bow|pout|sculpted/.test(s.mouth) ? 1 : 0, at('mark', s.mark), at('mark', s.mark2), s.flushY, s.flushNose, ...s.blushC, s.flush, ...s.lipC, s.whiteC[0], ...s.iris, s.whiteC[1], ...s.iris2, s.whiteC[2], ...s.lashC, 1, ...s.browC, 1, ...s.shadowC, s.shadowK, ...s.paintC, s.paintGlow ?? 0, ...s.lineC, 1, contourOf(s), formOf(f)[5], formOf(f)[3], 0]; }
+/** whether their eyes can close (some are closed, or no eyes at all), and with which lashes: 0 no, 1 plain, 2 long */
+const blinks = (s) => { const e = EYE_SHAPES[s.eye] ?? EYE_SHAPES.round; return e.none || e.half || e.art || s.eye === 'socket' ? 0 : s.lashes ? 2 : 1; };
+export function faceRow(f, skin, hair) { const s = faceSpec(f, skin, hair); return [at('eye', s.eye + (s.lashes ? '+' : '')), at('pupil', s.pupil), at('brow', s.brow), s.gaze, s.eyeX, s.eyeY, s.size, s.size * s.tall, s.tilt, s.irisK * .09, s.irisY ?? 0, s.glow ?? 0, s.browY, s.browA, .098 * s.browK, .098 * (s.browH ?? s.browK), at('nose', s.nose), s.noseY, .118 * s.noseK, s.noseSoft ?? 1, at('mouth', s.mouth), s.mouthY, .118 * s.mouthK, s.lip || /full|plush|bow|pout|sculpted/.test(s.mouth) ? 1 : 0, at('mark', s.mark), at('mark', s.mark2), s.flushY, s.flushNose, ...s.blushC, s.flush, ...s.lipC, s.whiteC[0], ...s.iris, s.whiteC[1], ...s.iris2, s.whiteC[2], ...s.lashC, 1, ...s.browC, 1, ...s.shadowC, s.shadowK, ...s.paintC, s.paintGlow ?? 0, ...s.lineC, blinks(s), contourOf(s), formOf(f)[5], formOf(f)[3], 0]; }
 /** all six in one number, for the crowd: fifteen steps each */
 export const facePack = (f) => formOf(f).reduce((n, x, i) => n + Math.round((x * .5 + .5) * 14) * 16 ** i, 0);
 export const FACE_SHAPE = `float nib(float n, float k) { return mod(floor(n / k), 16.) / 7. - 1.; }
@@ -225,7 +227,8 @@ const SHADE = [[.74, .66, .7], [.8, .66, .65]], LIT = .13;
 /** the shader's side: colours are as on screen, not linear */
 export const FACE_GLSL = `uniform highp sampler2DArray uFace; uniform highp sampler2D uWho; vec2 fdx, fdy;
 vec4 cell(float n, vec2 q, float k) { vec2 t = vec2(.5 + q.x / ${(SPAN * 2).toFixed(2)}, .5 - q.y / ${(SPAN * 2).toFixed(2)}); if (t.x < .003 || t.y < .003 || t.x > .997 || t.y > .997) return vec4(0.); k *= ${(1 / SPAN / 2).toFixed(5)}; return textureGrad(uFace, vec3(t, n), fdx * k, fdy * k); }
-${CONTOUR}vec3 faceOn(vec3 c, vec2 uv, int who) {
+${CONTOUR}/* shut: 0 open to .45 closed, and from .5 the same with a smile in it */
+vec3 faceOn(vec3 c, vec2 uv, int who, float shut) {
 #define W(i) texelFetch(uWho, ivec2(i, who), 0)
   vec2 p = vec2(uv.x - .5, 1. - uv.y); fdx = dFdx(uv); fdy = dFdy(uv); float s = p.x < 0. ? -1. : 1.; vec4 a = W(0), b = W(1), e = W(2), w = W(3), n = W(4), m = W(5), k = W(6), bl = W(7), lip = W(8), sh = W(13), pt = W(14); vec3 ln = W(15).rgb, lash = W(11).rgb;
   vec4 ck = W(16); vec2 ct = contour(p, ck, m.y); c *= mix(vec3(1.), mix(vec3(${SHADE[0]}), vec3(${SHADE[1]}), smoothstep(.3, .75, dot(c, vec3(.3, .59, .11)))), ct.x); c = min(vec3(1.), c * (1. + ${LIT} * ct.y) + .02 * ct.y);
@@ -233,7 +236,9 @@ ${CONTOUR}vec3 faceOn(vec3 c, vec2 uv, int who) {
   vec2 q = vec2(uv.x, clamp(uv.y, .003, .997)); vec4 mk = textureGrad(uFace, vec3(q, k.x), fdx, fdy), mk2 = textureGrad(uFace, vec3(q, k.y), fdx, fdy); mk = 1. - (1. - mk) * (1. - mk2); c = mix(c, min(vec3(1.), c * vec3(1.12, 1.16, 1.18) + vec3(.1, .085, .08)), mk.g * .8); c = mix(c, mix(c * vec3(.6, .5, .48), ln, .25), mk.r); c = mix(c, pt.rgb, mk.b * .88);
   vec4 t = cell(n.x, (p - vec2(0., n.y)) / n.z, 1. / n.z); c = mix(c, c * vec3(.86, .76, .76), t.b); c = min(vec3(1.), c * (1. + .16 * t.g)); c = mix(c, ln, t.r * .82 * n.w);
   t = cell(m.x, (p - vec2(0., m.y)) / m.z, 1. / m.z); c = mix(c, lip.rgb, t.g * .9); c = mix(c, min(vec3(1.), lip.rgb * 1.2 + .1), t.a * m.w); c = mix(c, mix(ln, lip.rgb * .5, .35), t.r); c = mix(c, vec3(.97, .95, .93), t.b);
-  float si = sin(e.x), co = cos(e.x); q = vec2(s * p.x - b.x, p.y - b.y); q = vec2(co * q.x + si * q.y, co * q.y - si * q.x); vec4 y = cell(a.x, q / b.zw, 1. / b.z); c = mix(c, sh.rgb, y.a * max(sh.a, .22)); 
+  float si = sin(e.x), co = cos(e.x); q = vec2(s * p.x - b.x, p.y - b.y); q = vec2(co * q.x + si * q.y, co * q.y - si * q.x); float closing = W(15).a > .5 ? min(1., (shut >= .5 ? shut - .5 : shut) / .45) : 0.; bool gone = closing > .62;
+  if (gone) { a.x = (shut >= .5 ? ${at('eye', 'shuthappy')}. : ${at('eye', 'shut')}.) + (W(15).a > 1.5 ? 1. : 0.); q.y += b.w * (shut >= .5 ? .1 : .32); b.w = b.z; } else if (closing > 0.) { q.y += b.w * closing * .4; b.w *= 1. - closing; }
+  vec4 y = cell(a.x, q / b.zw, 1. / b.z); c = mix(c, sh.rgb, y.a * max(sh.a, .22)); 
   if (y.r > .004) { vec3 g = vec3(lip.a, W(9).a, W(10).a); g = mix(g, g * vec3(.71, .66, .78), y.b * .62); vec3 ir = s < 0. ? W(9).rgb : W(10).rgb; vec4 i = cell(a.y, vec2(p.x - s * (b.x - .003) - a.w, p.y - b.y - e.z) / vec2(e.y, e.y * 1.12), 1. / e.y); vec3 v = mix(ir, min(vec3(1.), ir * 1.35 + .16), i.b); v = mix(v, ir * .2 + vec3(.02, .012, .02), i.g); v = mix(v, v * .72, y.b * .5); v = mix(v, vec3(1.), i.a); g = mix(g, v, i.r); c = mix(c, g, y.r); }
   c = mix(c, lash, y.g);
   si = sin(w.y); co = cos(w.y); q = vec2(s * p.x - b.x, p.y - w.x); q = vec2(co * q.x + si * q.y, co * q.y - si * q.x); c = mix(c, W(12).rgb, cell(a.z, q / w.zw, 1. / w.z).r * .94); return c; }\n`;

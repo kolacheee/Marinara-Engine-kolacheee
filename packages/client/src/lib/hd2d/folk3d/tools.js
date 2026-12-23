@@ -15,6 +15,12 @@ Object.assign(EXTRA, {
     p.add('body', loft([[-.2, .02, .012], [-.17, .1, .045], [-.09, .142, .068], [0, .128, .06], [.1, .066, .036], [.17, .028, .02]], { seg: 26, sub: 3 }), wood, o); p.add('body', loft([[-.185, .05, .004], [-.09, .125, .006], [0, .112, .006], [.1, .056, .005]], { seg: 20, sub: 3 }), m('linen', 'plain'), { ...o, at: at(0, 0, .058).at });
     p.add('body', loft([[.13, .02, .014], [.5, .016, .012], [.52, .02, .012], [.62, .024, .01]], { seg: 10 }), dark, { ...o, at: at(0, 0, .02).at }); p.add('body', ball(.034, .034, .004), dark, { ...o, at: at(-.01, -.004, .066).at }); },
   rod: (p) => { pole(p, -.22, .5, .012); p.add('gripR', tube([[0, .5, 0], [0, 1.1, .0], [0, 1.62, .06]], [.008, .004], { n: 8, seg: 6 }), wood, R); p.add('gripR', tube([[0, 1.62, .06], [0, 1.45, .8], [0, 1.0, 1.55]], [.0028, .0028], { n: 8, seg: 4 }), m('linen', 'plain'), R); },
+  spoon: (p) => { pole(p, -.24, .1, .009); p.add('gripR', ball(.026, .034, .012), wood, { ...R, at: [0, -.26, 0] }); },
+  quill: (p) => { p.add('gripR', tube([[0, -.05, 0], [0, .05, 0]], [.003, .005], { n: 3, seg: 6 }), dark, R); p.add('gripR', loft([[.03, .004, .003], [.08, .024, .004], [.2, .03, .004], [.28, .005, .003]], { n: 10, seg: 10 }), m('linen', 'plain'), R); },
+  tray: (p) => { const on = (x, y, z) => ({ ...R, at: [x, .035 + y, .05 + z] }); p.add('gripL', loft([[0, .15, .15], [.006, .165, .165], [.022, .172, .172], [.02, .16, .16], [.01, .152, .152], [.009, .002, .002]], { seg: 28, cap: 0 }), wood, on(0, 0, 0));
+    for (const [x, z] of [[-.07, .03], [.05, .06]]) p.add('gripL', loft([[0, .03, .03], [.004, .034, .034], [.085, .032, .032], [.09, .028, .028], [.078, .026, .026], [.074, .001, .001]], { seg: 16, cap: 0 }), metal, on(x, .012, z)); p.add('gripL', ball(.05, .032, .04), m('leather', 'plain'), on(.03, .035, -.065)); },
+  cloth: (p) => p.add('gripR', ball(.065, .014, .05), m('linen'), { ...R, at: [0, -.01, .045] }),
+  pipe: (p) => { p.add('gripR', tube([[0, .06, -.075], [0, .045, -.03], [0, .02, .02]], [.005, .007], { n: 8, seg: 7 }), dark, R); p.add('gripR', loft([[-.005, .01, .01], [.005, .019, .019], [.045, .02, .02], [.05, .016, .016], [.04, .013, .013], [.036, .001, .001]], { seg: 14, cap: 0 }), wood, { ...R, at: [0, .01, .03] }); },
 });
 /** what each doing needs in hand */
-export const NEEDS = { sweep_floor: 'broom', hoe: 'hoe', hammering: 'mallet', sitdrink: 'mug', sitread: 'openbook', lute: 'lute', fish: 'rod' };
+export const NEEDS = { sweep_floor: 'broom', hoe: 'hoe', hammering: 'mallet', sitdrink: 'mug', sitread: 'openbook', lute: 'lute', fish: 'rod', stir: 'spoon', writing: 'quill', tray: 'tray', scrub: 'cloth', lecture: 'openbook', smoke: 'pipe' };

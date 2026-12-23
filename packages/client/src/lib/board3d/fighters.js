@@ -4,7 +4,7 @@
 // tokens for clicks, bars and marks; this only draws.
 import * as THREE from 'three';
 import { bodyOf, rolesFor } from './casting.js';
-import { bearing, lookOf, markOf } from './abilities.js';
+import { bearing, lookOf, markOf, suits } from './abilities.js';
 import { mountEffects } from './effects.js';
 import { ATTACKS, MOVES } from '../hd2d/folk3d/motion.js';
 
@@ -33,7 +33,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     const ring = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.8 })), shade = new THREE.Mesh(DISC, shadeMat); ring.renderOrder = 4; shade.renderOrder = 3; ring.position.z = 0.025; shade.position.z = 0.018; stand.add(ring, shade); group.add(stand);
     if (body.mover) body.mover.ready = true; const M = body.mover;
     const o = { id: f.id, key: keyOf(f), body, beast, stand, lean, turn, ring, shade, k, height, role, n: 0, yaw: 0, to: 0, pos: V(), goal: V(), path: null, slow: 0, whole: { k, height, broad }, push: V(), pushTo: V(), pushT: 0, fade: 1, gone: false, down: false, busy: 0, f,
-      as: { beast, held: M.held, kind: role.kind, el: role.el, attacks: ATTACKS[M.held] ?? ATTACKS.none, has: (m) => (beast ? M.has(m) : !!MOVES[m]), n: 0 } };
+      as: { beast, held: M.held, kind: role.kind, el: role.el, attacks: ATTACKS[M.held] ?? ATTACKS.none, has: (m) => (beast ? M.has(m) : !!MOVES[m] && suits(m, M.held)), n: 0 } };
     all.set(f.id, o); fit(o, f.fit); return o; };
   /** Somebody too big for the room they have ({ tall, wide } in squares) stands there smaller. */
   const fit = (o, room) => { const { k, height, broad } = o.whole, by = room ? min(1, room.tall / height, room.wide / broad) : 1; o.k = k * by; o.height = height * by; o.body.root.scale.setScalar(o.k); };
@@ -78,7 +78,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
         const to = () => (T ? chest(T) : reachOut(A, 0.5, 2));
         if (T && T !== A && ['strike', 'bind', 'drain'].includes(L.fx)) { const gap = max(0, dist - 0.62), step = L.leap ? min(gap, 3) : L.fx === 'drain' && dist > 1.7 ? 0 : charge ? gap : min(gap, 0.62); if (step > 0.02) { A.pushTo.copy(T.goal).sub(A.goal).setZ(0).normalize().multiplyScalar(step); A.pushT = hit + 0.14; } }
         switch (L.fx) {
-          case 'strike': land(() => { if (T && !b.miss && !A.beast && ['slash', 'chop', 'sweep', 'flurry', 'thrust', 'stab', 'spin'].includes(L.move)) fx.slash(chest(T), { chop: 1.4, thrust: 0, stab: 0, sweep: -0.1, spin: -0.1 }[L.move] ?? 0.6, 0.75 + T.height * 0.2, el && el !== 'physical' ? undefined : '#fff6e0', L.move === 'flurry'); if (L.heavy) fx.dust(T ? T.pos : A.pos, 1.1, 10); tell(); }); return done();
+          case 'strike': land(() => { if (T && !b.miss && !A.beast && ['slash', 'chop', 'sweep', 'flurry', 'thrust', 'stab', 'spin', 'rising', 'whirl'].includes(L.move)) fx.slash(chest(T), { chop: 1.4, thrust: 0, stab: 0, sweep: -0.1, spin: -0.1, whirl: -0.1, rising: 2.3 }[L.move] ?? 0.6, 0.75 + T.height * 0.2, el && el !== 'physical' ? undefined : '#fff6e0', L.move === 'flurry'); if (L.heavy) fx.dust(T ? T.pos : A.pos, 1.1, 10); tell(); }); return done();
           case 'bind': land(() => { if (T && !b.miss) fx.mark(chest(T, 0.8), 'web', '#d8c8a0', 2); tell(); }); return done();
           case 'fly': case 'lob': { const what = L.fx === 'lob' ? 'boulder' : L.what ?? (A.beast ? 'spit' : 'orb'), n = L.shots ?? 1; let extra = 0; if (T && T !== A) { const d = A.pos.distanceTo(T.pos); extra = what === 'bullet' || el === 'lightning' ? 0.05 : d / ({ arrow: 13, knife: 10, orb: 8, boulder: 7, spit: 8, missile: 7 }[what] ?? 9); }
             const shot = (i) => { const from = muzzle(A), end = to(); if (b.miss) end.add(V(sign(i % 2 - 0.5) * 0.5, 0.6, 0.2)); if (what === 'bullet') fx.impact(from, null, 0.35); fx.fly(from, end, what, what === 'orb' ? el ?? 'force' : el, () => { if (i === n - 1) { if (L.fx === 'lob') fx.blast(T ? T.pos : end, el ?? 'fire', 1.8); tell(); } else fx.impact(end, el, 0.5); }); }; land(() => { for (let i = 0; i < n; i++) fx.later(i * 0.1, () => shot(i)); }); return done(extra + (n - 1) * 0.1); }

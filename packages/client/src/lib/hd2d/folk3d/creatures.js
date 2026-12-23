@@ -60,7 +60,7 @@ function quadRig(o) {
     legs.push({ bones: n, pts: Q, front, s, r: front ? [leg * 1.7, leg * 1.12, leg * .82, leg * .86] : [leg * 2 * thigh, leg * 1.25, leg * .78, leg * .84], on: front ? 'chest' : 'hips', foot: (front || o.two ? 'f' : 'b') + (s > 0 ? 'l' : 'r'), out: s, bend: front ? -1 : 1, paw: leg * 1.6, home: V(Q[3][0], Q[3][1], Q[3][2] - (front ? f : -f) * .5) });
   }
   const tail = o.tail ? tailJoints(J, o.tail.pts, 'hips', o.tail.r[0] * 1.5) : [];
-  return [J, { legs, tail, girth: chest * .82, middle: y, gape: .62, deep: .1, core: ['hips', 'chest', 'neck', 'head', ...legs.map((L) => L.bones[0])], air: o.air, ...(o.two ? { twoLegs: 1 } : {}), supple: o.supple, pace: o.pace, toes: o.foot === 'hoof' ? .8 : 1, moves: o.moves }];
+  return [J, { legs, tail, girth: chest * .82, middle: y, gape: .62, deep: .1, core: ['hips', 'chest', 'neck', 'head', ...legs.map((L) => L.bones[0])], air: o.air, ...(o.two ? { twoLegs: 1 } : {}), supple: o.supple, pace: o.pace, hops: o.hops, toes: o.foot === 'hoof' ? .8 : 1, moves: o.moves }];
 }
 /** joints down a tail, one to each stretch between its points */
 function tailJoints(J, pts, up, r) { return pts.slice(0, -1).map((q, i) => { const name = 'tail' + i; J[name] = { at: q, up: i ? 'tail' + (i - 1) : up, to: pts[i + 1], r: r * (1 - i / pts.length * .5) }; return name; }); }
