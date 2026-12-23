@@ -743,6 +743,9 @@ export function useMoveGameRoster() {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.list() });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+      // who is posted where, and the beds they held (Sonnet company playtest, 2026-12-23: one called into the party
+      // still read as posted at the stall until a reload)
+      qc.invalidateQueries({ queryKey: ["game-company", variables.chatId] });
       toast.success(t("game.roster.moved"));
     },
     onError: (err) => {
