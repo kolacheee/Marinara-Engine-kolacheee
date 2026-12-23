@@ -85,7 +85,7 @@ const FACE_LIST: Record<string, "eye" | "pupil" | "brow" | "nose" | "mouth" | "m
 };
 const BODY_MEASURES = new Set(["tall", "wide", "headK"]);
 /** Shelves whose pictures carry a name of their own underneath. */
-const NAMED = new Set(["people", "outfit", "style", "pose"]);
+const NAMED = new Set(["people", "outfit", "pose"]);
 const OUTFITS_PER_SET = 3;
 
 interface Choice {
