@@ -151,6 +151,33 @@ try {
     });
   }
   {
+    // A home with no price of its own (one the party started with) is valued once: its land tax stays as first set
+    // rather than moving with the prices seen since (playtest, 2026-12-23: 1611, then 530, then 403 copper cash).
+    const tag = worldHomeTag({ words: "an old courtyard", place: town.name, owners: ["Hero"], how: "start" });
+    const pending = ((await meta()).gameHomesPending as string[] | undefined) ?? [];
+    await chats.patchMetadata(chat.id, { gameHomesPending: [...pending, tag] });
+    const first = (await view()).company.buildings.find((b) => b.words === "an old courtyard")!;
+    assert.ok(first?.tax, "a home of one's own pays land tax");
+    const company = (await meta()).gameCompany as GameCompany;
+    await chats.patchMetadata(chat.id, {
+      gameCompany: {
+        ...company,
+        buildings: company.buildings.map((b) =>
+          b.words === "an old courtyard" ? { ...b, tax: { ...b.tax!, perMonth: first.tax!.perMonth + 7 } } : b,
+        ),
+      },
+    });
+    const again = (await view()).company.buildings.find((b) => b.words === "an old courtyard")!;
+    assert.equal(again.tax?.perMonth, first.tax!.perMonth + 7, "the tax stays as first set");
+    await chats.patchMetadata(chat.id, {
+      gameHomesPending: pending,
+      gameCompany: {
+        ...((await meta()).gameCompany as GameCompany),
+        buildings: ((await meta()).gameCompany as GameCompany).buildings.filter((b) => b.words !== "an old courtyard"),
+      },
+    });
+  }
+  {
     // A house the party owns in the town is its bed: the night's rest there is free, and the overworld offers it as
     // such rather than rooms at the inn (playtest, 2026-12-23).
     const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
