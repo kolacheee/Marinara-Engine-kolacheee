@@ -93,6 +93,8 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
   const lines = (next.metadata.gameActsPending as { lines: string[] }).lines;
   assert.match(lines.join("\n"), /told of a personal matter.*Cy[\s\S]*lost Bo/u);
   assert.match(JSON.stringify(next.metadata.gameJournal), /Bo has left the company\./u);
+  // and is forgotten, so a rehire starts afresh instead of walking out again unwarned
+  assert.equal(gameLoyaltyBook(next.metadata).bo, undefined);
   // a warning not yet heard in a turn holds them: one long walk can't warn and lose them unseen (Sonnet company
   // playtest, 2026-12-23)
   const unheard = {
