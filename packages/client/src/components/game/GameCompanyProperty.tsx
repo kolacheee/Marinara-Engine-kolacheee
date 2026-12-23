@@ -297,7 +297,7 @@ function Reserve({
           : placeId
             ? (view.placeNames[placeId] ?? placeId)
             : t("game.company.camp")}{" "}
-        · {t(state?.hungry ? "game.company.hungry" : "game.company.fed")}
+        · {t(state?.hungry ? (placeId ? "game.company.hungryHint" : "game.company.hungry") : "game.company.fed")}
         {state?.thirsty ? t("game.company.thirstySuffix") : ""}
       </p>
       <p>

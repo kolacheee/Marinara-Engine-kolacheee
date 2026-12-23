@@ -223,7 +223,8 @@ function Person({
       : (crafting ?? { kind, station: recipes[0]?.station ?? "workbench", recipe: recipes[0]?.id });
   const hurt = (reserve.card?.marinaraVitals as { hpLost?: unknown } | undefined)?.hpLost;
   const trouble = [
-    state?.hungry ? t("game.company.hungry") : null,
+    // where to put the food, not only that there is none (playtest, 2026-12-23)
+    state?.hungry ? t(reserve.post?.kind === "place" ? "game.company.hungryHint" : "game.company.hungry") : null,
     state?.thirsty ? t("game.company.thirsty") : null,
     state?.wagesOwed ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) }) : null,
     state?.jobStopped
