@@ -1302,13 +1302,18 @@ export function WorldOverworld({
                   );
                 })()}
                 <div className="text-white/55">
-                  {t("game.overworld.tripBy", {
-                    ways: [
+                  {(() => {
+                    const ways = [
                       ...new Set(
                         route.legs.map((leg) => kit.travel.find((way) => way.id === leg.way)?.label ?? leg.way),
                       ),
-                    ].join(", "),
-                  })}
+                    ].join(", ");
+                    // a way the world named with its own preposition ("on foot") is not said "By on foot" (Sonnet
+                    // post-apocalyptic playtest, 2026-12-23)
+                    return /^(on|by|via|aboard|in)\s/i.test(ways)
+                      ? t("game.overworld.tripWays", { ways: ways.charAt(0).toUpperCase() + ways.slice(1) })
+                      : t("game.overworld.tripBy", { ways });
+                  })()}
                 </div>
                 {tripFare > 0 && overworld?.fares && (
                   <div
