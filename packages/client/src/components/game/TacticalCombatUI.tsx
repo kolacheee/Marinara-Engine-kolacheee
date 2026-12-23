@@ -1349,6 +1349,7 @@ export function TacticalCombatUI({
 
   // The same fighters for the 3D board, which draws whoever has a 3D body as a figure.
   const seedKey = String(liveState?.seed ?? "");
+  const seats = new Map(renderUnits.filter(({ unit }) => unit.side === "party").map(({ unit }, i) => [unit.id, i]));
   const fighters3d = !view3d
     ? undefined
     : renderUnits.map(({ unit, x, y }): Board3dFighter => {
@@ -1377,7 +1378,9 @@ export function TacticalCombatUI({
             name: unit.name,
             kit: kitId,
             ...(unit.side === "party"
-              ? { png: art?.pack.sheets[0]?.png ?? null }
+              ? art
+                ? { png: art.pack.sheets[0]?.png ?? null }
+                : { png: null, ally: plain, seat: seats.get(unit.id) ?? 0 }
               : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null }),
           },
           flying: unit.movementMode === "fly",
@@ -2617,7 +2620,8 @@ function UnitToken({
             ? "aspect-[3/4]"
             : "aspect-square rounded-full border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover/token:scale-[1.09]",
           !figure && selected && "ring-2 ring-[var(--primary)] ring-offset-1 ring-offset-slate-900",
-          !figure && targetable && "ring-2 ring-[var(--destructive)] animate-pulse",
+          targetable && "animate-pulse",
+          !figure && targetable && "ring-2 ring-[var(--destructive)]",
           !figure && forecastTarget && "ring-2 ring-[var(--destructive)] ring-offset-1 ring-offset-slate-900",
           !figure && preview && "outline-dashed outline-2 outline-offset-2 outline-[var(--primary)]",
         )}

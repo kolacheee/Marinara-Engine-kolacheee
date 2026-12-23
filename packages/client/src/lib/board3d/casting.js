@@ -2,6 +2,7 @@
 // Who stands on the 3D board: which 3D body a fighter of the bestiary, of a party or of a setting gets.
 import { Solo, TAILOR } from '../hd2d/folk3d/folk.js';
 import { creature, CREATURES } from '../hd2d/folk3d/creatures.js';
+import '../hd2d/folk3d/oddities.js';
 import { foe, FOES } from '../hd2d/folk3d/foes.js';
 import { makeKin, PEOPLES } from '../hd2d/folk3d/peoples.js';
 import { standIn } from '../hd2d/folk3d/stand-in.js';
@@ -112,7 +113,6 @@ medusa priest:naga
 guardian-naga,spirit-naga priest:naga
 service-frame corpsec:robot
 war-frame heavytrooper:robot
-flesh-golem thug:mutant wide=1.4
 animated-armor,runeforged-colossus,bronze-warder veteran:construct
 doppelganger spy:grey
 night-hag,green-hag,sea-hag cultist:fae skin=#7c9a68
@@ -133,7 +133,6 @@ blink-dog =wolf skin=#c89a58 fur=#e0c080
 black-bear =bear skin=#3a3238 fur=#2c262c inner=#8a6a50
 brown-bear,barrow-bear,cragback,stonepelt-elder =bear
 polar-bear =bear skin=#e8e6e0 fur=#d0d0d0 inner=#fff8ec
-owlbear =bear skin=#8a6c4c fur=#6a4e38
 boar,thornhide-boar,ironbristle,bristleback,oldtusk-the-unfelled =boar
 giant-boar =boar skin=#5a4238 fur=#2c2226
 scrap-boar =boar skin=#7c6a5c fur=#8a4a2c
@@ -150,13 +149,223 @@ green-slime,mire-gel =slime
 bile-gel,ochre-jelly =slime skin=#d0b040 inner=#f0e090 dark=#5a4418
 quicksilver-gel,quicksilver-bead,quicksilver-pool,quicksilver-puddle,gray-ooze =slime skin=#9aa4b0 inner=#e0e8f0 dark=#3a4250
 gilt-gloop,crown-gold-ooze,gilded-ooze =slime skin=#e0b040 inner=#fff0a8 dark=#6a4a18
-quickglass-gel,gelatinous-cube =slime skin=#90d8e0 inner=#d8fbff dark=#2a5a68
+quickglass-gel =slime skin=#90d8e0 inner=#d8fbff dark=#2a5a68
 black-pudding,nanite-sludge =slime skin=#3a3444 inner=#6a5c80 dark=#100c18
 hatchling-drake,crag-drake,sky-tyrant-drake =dragon skin=#8a7050 fur=#c8a870
 crater-wyrm,flood-jiao =dragon skin=#4a7a8a fur=#8ad0c8
 `);
+// ...and the rest of them (menagerie.js, oddities.js). el= is what their blows are made of
+cast(`
+lion =lion
+tiger =tiger
+panther =panther
+saber-toothed-tiger =sabertooth
+cat =cat
+black-eyed-stray =cat skin=#3a343c fur=#2a242c inner=#5a5058
+ninefold-fox =ninetails el=fire
+jade-guardian-lion =guardlion
+riding-horse,draft-horse,warhorse =horse
+mule,pony =horse skin=#9a7a5c fur=#5a4434 tall=.85
+unicorn =unicorn el=radiant
+pegasus =pegasus
+nightmare =nightmare el=fire
+deer,sterling-stag =deer
+elk,giant-elk =elk
+goat,giant-goat =goat
+cloud-ram =ram fur=#f4f6fc skin=#6a7898 horn=#e0c070 el=lightning
+bramble-ox =bull skin=#5a6a3c fur=#3e5a30 horn=#c8b890
+gorgon =gorgon el=poison
+camel =camel
+rhinoceros =rhino
+elephant =elephant
+mammoth =mammoth
+triceratops =triceratops
+tyrannosaurus-rex =rex
+tarrasque =tarrasque
+crocodile,giant-crocodile =croc
+lizard,giant-lizard =lizard
+basilisk =basilisk el=earth
+giant-frog,glow-hopper =frog
+giant-toad =frog skin=#7a6a48 fur=#5a4a34
+copper-cash-toad =frog skin=#b8783c fur=#8a5428 inner=#f0d088
+qi-pearl-hopper =frog skin=#4a9a90 fur=#2e7068 inner=#e8f4ec el=water
+dragon-turtle =tortoise skin=#4a7a68 fur=#5a4a3c horn=#e0d0a0 el=fire
+giant-ape =ape
+ape =ape skin=#5a4a44 fur=#7a6a5c
+baboon =ape skin=#8a7458 fur=#a08a6c inner=#c87a70
+badger,giant-badger =badger
+weasel,giant-weasel =weasel
+sterling-hare =hare skin=#b8bcc8 inner=#f0f2f8
+sterling-squirrel =squirrel skin=#a8acb8 inner=#f0f2f8
+mound-glutton =hippo skin=#8a7458 inner=#c8a888
+griffon =griffon
+hippogriff =hippogriff
+androsphinx =sphinx el=radiant
+gynosphinx =sphinx fur=#3a5a90 skin=#d8b070 el=radiant
+manticore =manticore
+chimera =chimera el=fire
+owlbear =owlbear
+thorn-beast =boar skin=#5a6a40 fur=#3a5a2c inner=#9aa070 horn=#d8c890
+bulette =bulette
+behir =behir el=lightning
+hydra =hydra
+pseudodragon =drake
+flying-snake =drake skin=#5a8a5c fur=#a8c070 inner=#e0e0a8
+couatl =phoenix skin=#3a9a88 fur=#4ab0c8 inner=#e8c050 accent=#d85a40 el=radiant
+jade-phoenix =phoenix skin=#3a9a78 fur=#70c8a0 inner=#d8f0c8 accent=#e0b848 el=fire
+owl,giant-owl =owl
+bladefeather-crane =crane
+territorial-swan =goose skin=#f0f0ee fur=#dcdee4 inner=#ffffff
+angry-goose =goose
+axe-beak =axebeak
+cockatrice =cockatrice el=earth
+wyvern =wyvern el=poison
+bat,giant-bat =bat
+darkmantle =darkmantle
+vrock =hornbird skin=#6a5a6c fur=#4a3c50 horn=#c8a060
+reef-shark,giant-shark,hunter-shark =shark
+killer-whale =whale
+plesiosaurus =plesiosaur
+quipper =fish
+giant-sea-horse =seahorse
+aboleth =aboleth el=psychic
+paddy-leech =leech
+crab,giant-crab =crab
+chuul =crab skin=#6a5a7a fur=#4c4058 inner=#a898b0
+giant-scorpion,scorpion =scorpion
+giant-fire-beetle =beetle el=fire
+hull-mite,ore-tick =tick skin=#6a7480 fur=#3c444e glow=#ffb040
+mire-tick =tick
+glass-roach =roach skin=#8ab0b8 fur=#b0d0d4 inner=#e0f4f8
+giant-wasp,queen-guard-wasp =wasp
+bloodwasp,stirge =wasp skin=#a83c38 fur=#5a2428
+hornet-kite =wasp skin=#d89a30 fur=#4a5464 dark=#2a3038 inner=#c8e0f0
+hive-lancer =lancer
+cinder-moth =moth skin=#a86a48 fur=#5a3a34 glow=#ff8a38 el=fire
+lore-moth =moth skin=#b0a8d0 fur=#6a608a glow=#80e0ff el=psychic
+xorn =xorn
+ankheg =ankheg el=acid
+rust-monster =rust
+giant-centipede =crawler skin=#8a4a38 inner=#c88a5c accent=#e0b070
+carrion-crawler,brood-apex =crawler
+tunnel-lurker,tunnel-brood =ankheg skin=#6a5a70 fur=#4a3e54
+remorhaz =remorhaz el=fire
+purple-worm,dune-swallower =leech skin=#7a4a8a fur=#a06aa8 el=earth
+grick =leech skin=#6a7060 fur=#8a8c70
+vent-larva =larva
+octopus,giant-octopus =octopus
+kraken =octopus skin=#4a5a7c fur=#34405c inner=#a8b0c8 el=lightning
+otyugh =otyugh
+roper =roper
+ritual-tentacle =tentacle el=necrotic
+gibbering-mouther =mouther el=psychic
+violet-fungus,spore-shambler =mushroom el=poison
+toxic-bloom,snap-pod =bloom el=poison
+reclaimer-bloom =bloom skin=#e0a040 accent=#f0d890 fur=#5a7a4c
+awakened-shrub,brambleling =bush
+shambling-mound =bush skin=#5a6a3c fur=#46542e dark=#2a2a1c horn=#4a5a30
+gallows-vine =vine
+awakened-tree,treant,old-thornwood =tree
+elderbough-colossus =woodhulk
+fire-elemental,bonfire-heart =flamebody el=fire
+water-elemental,wishing-well-sprite =flamebody skin=#4a90c8 fur=#2c68a8 glow=#a0e0ff dark=#1a2c4a el=water
+air-elemental,rooftop-gale =flamebody skin=#c8d4e0 fur=#a0b4c8 glow=#f4faff dark=#4a5a70 el=wind
+invisible-stalker =flamebody skin=#a8b4c4 fur=#8a98ac glow=#d8e4f0 dark=#4a5668 el=wind
+ember-mote =mote el=fire
+rime-mote,window-frost =mote skin=#a0d8f0 fur=#70b0e0 glow=#e8faff dark=#2c4a68 el=ice
+spark-mote,live-wire =mote skin=#ffe060 fur=#a888ff glow=#fff8c0 dark=#4a3c18 el=lightning
+sapling-mote,ginseng-sprite =mote skin=#7ab850 fur=#4a8a3c glow=#d8f0a0 dark=#26401c el=nature
+pebble-mote =mote skin=#8a7a6c fur=#6a5c50 glow=#c8b8a4 dark=#30261e el=earth
+dew-mote =mote skin=#5aa8d8 fur=#3a80c0 glow=#c8f0ff dark=#1c3450 el=water
+filing-mote =mote skin=#8a94a4 fur=#5c6676 glow=#d0d8e4 dark=#262c36 el=physical
+breeze-mote =mote skin=#d8e8ec fur=#a8c8d4 glow=#ffffff dark=#405460 el=wind
+blaze-spirit =spirit el=fire
+hoarfrost-spirit =spirit skin=#90c8e8 fur=#6098c8 glow=#e8faff dark=#1c3450 el=ice
+thunder-spirit =spirit skin=#8a7ad0 fur=#5c4cb0 glow=#ffe870 dark=#241c4a el=lightning
+briarheart-spirit =spirit skin=#5a8a40 fur=#3c6630 glow=#d8e870 dark=#1e3018 el=nature
+bedrock-spirit,faultline-core =spirit skin=#8a7868 fur=#645648 glow=#e8b060 dark=#2a221c el=earth
+undertow-spirit =spirit skin=#3a80b8 fur=#285c90 glow=#a0e8ff dark=#12283c el=water
+swordsong-spirit =spirit skin=#98a4b4 fur=#6c7888 glow=#f0f4fa dark=#2a3038 el=physical
+galeborn-spirit =spirit skin=#c8dce4 fur=#98b8c8 glow=#ffffff dark=#38505c el=wind
+will-o-wisp,marsh-light,remembering-light =wisp el=lightning
+ghost,specter,wraith,weeping-shade,veiled-haunt =ghost el=necrotic
+bell-tolled-wraith =ghost skin=#5a5870 fur=#46445c inner=#a8a4c0 glow=#c0a0ff el=necrotic
+static-ghost =ghost skin=#8ac8d0 fur=#5a98a8 glow=#ffffff el=lightning
+cold-spot =ghost skin=#d0e8f4 fur=#a0c4dc glow=#60b0ff el=ice
+derelict-choir =ghost skin=#7a8a78 fur=#586a58 glow=#d0ffb0 el=psychic
+shadow =ghost skin=#2c2834 fur=#201c28 inner=#4a4458 glow=#a080ff el=necrotic
+cloaker =cloak
+rug-of-smothering =cloak skin=#a83c44 inner=#c8843c
+flying-sword =blade
+prism-seraph =mask el=radiant
+halo-overseer =eyeball el=radiant
+gnatcam,picket-mote,cutter-drone,vane-glider =drone
+hull-popgun,rail-picket,lance-battery,tollgate-turret =turret
+lattice-node =lattice el=lightning
+lobby-bulkbot =bot
+mimic =mimic
+sparring-dummy =dummy
+clay-golem,clay-warder =claygolem
+stone-golem,rubble-giant,peak-colossus =golem
+iron-golem,shield-guardian,anvil-colossus =irongolem
+flesh-golem =claygolem skin=#8a9a80 fur=#6a7a68 glow=#e0f0a0
+scrap-golem =scraphulk
+chromejaw =scraphulk skin=#c0c8d4 fur=#8a96a8 trim=#e04858
+earth-elemental,mountains-heart =golem skin=#7a6650 fur=#5e4c3a glow=#ffb050 el=earth
+pyre-colossus =firehulk el=fire
+glacier-colossus =icehulk el=ice
+tempest-colossus =firehulk skin=#3a3468 fur=#7a68d0 glow=#ffe870 el=lightning
+tidewrack-colossus =firehulk skin=#1c4468 fur=#3a88c0 glow=#a0e8ff el=water
+skyrend-colossus =firehulk skin=#8aa4b8 fur=#c4dae6 glow=#ffffff el=wind
+hezrou,dretch =toadfiend
+glabrezu =dogfiend
+nalfeshnee =boarfiend
+lemure =mouther skin=#b87868 el=necrotic
+warhorse-skeleton =bonehorse
+bronze-idol =idol el=radiant
+gelatinous-cube =cube el=acid
+swarm-of-bats =bats
+swarm-of-beetles =beetles
+swarm-of-centipedes =beetles skin=#8a4a38
+swarm-of-insects =bugs
+swarm-of-poisonous-snakes =snakes
+swarm-of-quippers =fishes
+swarm-of-rats =rats
+swarm-of-ravens =ravens
+swarm-of-spiders =spiders
+swarm-of-wasps =wasps
+glitch-swarm =shards el=lightning
+bulkhead-swarm =bots
+`);
+// people of flesh, stone and iron
+cast(`
+balor berserker:demon skin=#a83424 hair=#ff8a30 glow=#ffb040 wide=1.3 el=fire
+bearded-devil tribalwarrior:demon skin=#8a4a3c hair=#4a6a3c
+bone-devil scout:demon skin=#c8b898 hair=#e8dcc0
+chain-devil executioner:demon skin=#8a7a7c metal=#6a7078
+ice-devil tribalwarrior:demon skin=#90c0d8 hair=#e0f4ff el=ice
+marilith tribalwarrior:naga skin=#8a4a6c hair=#2c2430
+sulfur-duke noble:demon skin=#c8a83c hair=#4a3a20 el=fire
+ash-imp,imp bandit:demon skin=#8a4440 tall=.62 el=fire
+quasit bandit:demon skin=#5a7a4c tall=.62
+homunculus bandit:demon skin=#b89080 tall=.6
+magmin,magma-mephit bandit:elemental tall=.66 el=fire
+dust-mephit bandit:demon skin=#b8a078 hair=#8a7450 tall=.66 el=earth
+ice-mephit bandit:demon skin=#a8d8ec hair=#e8f8ff tall=.66 el=ice
+steam-mephit bandit:demon skin=#c0ccd4 hair=#ffffff tall=.66 el=water
+gargoyle berserker:demon skin=#8a8888 hair=#6a6868
+djinni noble:elemental skin=#7ab0d8 hair=#e8f4ff tall=1.2 el=wind
+efreeti noble:elemental skin=#c84c2c hair=#ffa040 tall=1.2 el=fire
+ettin berserker:giantkin skin=#a8906c wide=1.35
+ogre-zombie thug:undead wide=1.4 tall=1.25
+minotaur-skeleton berserker:minotaur skin=#e8e0cc fur=#d0c4a8
+drider,ettercap assassin:insectoid skin=#5a4a68
+lamia priest:naga skin=#d0a878
+merrow tribalwarrior:sharkfolk skin=#5a8a78 wide=1.2
+siege-walker heavytrooper:robot wide=1.3
+`);
 for (const [c, col] of Object.entries({ red: {}, black: { skin: '#3a3842', fur: '#6a5c78', inner: '#8a8494' }, blue: { skin: '#3a5a9c', fur: '#80a8e0', inner: '#d8d0b0' }, green: { skin: '#3e7a48', fur: '#8ab84c', inner: '#d8dc9c' }, white: { skin: '#dfe6ec', fur: '#a8c4d8', inner: '#ffffff' }, brass: { skin: '#b08a40', fur: '#d8a850', inner: '#f0dca0' }, bronze: { skin: '#8a5e30', fur: '#4c8a70', inner: '#e0b878' }, copper: { skin: '#b0603a', fur: '#5aa088', inner: '#e8b088' }, gold: { skin: '#d8a838', fur: '#f0d070', inner: '#fff0b8' }, silver: { skin: '#a8b2c0', fur: '#d8e0ea', inner: '#f0f4f8' } }))
-  for (const id of [`${c}-dragon-wyrmling`, `young-${c}-dragon`, `adult-${c}-dragon`, `ancient-${c}-dragon`]) CAST[id] = { beast: true, kind: 'dragon', col };
+  for (const id of [`${c}-dragon-wyrmling`, `young-${c}-dragon`, `adult-${c}-dragon`, `ancient-${c}-dragon`]) CAST[id] = { beast: true, kind: 'dragon', col, el: { black: 'acid', copper: 'acid', blue: 'lightning', bronze: 'lightning', green: 'poison', white: 'ice', silver: 'ice' }[c] ?? 'fire' };
 
 /** The people of each setting, by what they are called; the first is anybody. */
 const FOLK = {
@@ -175,6 +384,8 @@ const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.char
  *  there is no 3D body for it yet, and its picture stays. */
 export function rolesFor(who) {
   if (who.png) return /party-sprites\/(\w+)\/([0-3])\.png$/.test(who.png) ? { party: who.png } : null;
+  // an ally with neither a card sprite nor a picture stands as one of the setting's own four
+  if (who.ally) return { party: `/party-sprites/${FOLK[who.kit] ? who.kit : 'high_fantasy'}/${(who.seat ?? 0) % 4}.png` };
   const seed = 1 + (hash(who.id ?? who.name) % 900), kit = FOLK[who.kit] ? who.kit : 'high_fantasy';
   if (who.creature && !/^foe-/.test(who.creature)) { const c = CAST[who.creature]; return c ? { ...c, seed, size: who.size } : null; }
   if (!who.creature) return null;

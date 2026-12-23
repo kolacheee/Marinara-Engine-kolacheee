@@ -19,7 +19,14 @@ export function tacticalBeat(event: TacticalEvent, before?: TacticalEvent): Boar
     case "crit":
     case "miss": {
       if (!to) return null;
-      const blow = { to, name, element, amount: event.amount, crit: event.kind === "crit", miss: event.kind === "miss" };
+      const blow = {
+        to,
+        name,
+        element,
+        amount: event.amount,
+        crit: event.kind === "crit",
+        miss: event.kind === "miss",
+      };
       return again || !by ? { do: "hurt", ...blow } : { do: "attack", by, spell: !!name, ...blow };
     }
     case "heal":
@@ -84,7 +91,8 @@ export function rulesetBeats(events: ReadonlyArray<DirectedRulesetEvent>): Board
     for (let i = from + 1; i < Math.min(events.length, from + 9); i++) {
       const next = events[i]!;
       if (next.type === "attack" || next.type === "turn") return null;
-      if (next.type === "damage" && next.targetId === targetId && (!sourceId || next.sourceId === sourceId)) return next;
+      if (next.type === "damage" && next.targetId === targetId && (!sourceId || next.sourceId === sourceId))
+        return next;
     }
     return null;
   };

@@ -69,11 +69,16 @@ const RANGED = { bow: ['loose', 'arrow'], gun: ['shoot', 'bullet'], aim: ['fire'
 const DEFAULT = { none: 'punch', fist: 'punch', carry: 'punch', one: 'slash', dual: 'flurry', great: 'sweep', spear: 'stab', staff: 'bonk', gun: 'bonk', aim: 'bonk', bow: 'kick', cast: 'bolt', book: 'bolt' };
 /** the attacks a creature makes when nobody says which (its kind, see creatures.js), nearest first */
 export const HABITS = { wolf: ['bite', 'bite', 'pounce'], bear: ['claw', 'maul', 'bite'], boar: ['gore', 'bite'], rat: ['bite', 'snap'], dragon: ['bite', 'claw', 'tailsweep'], spider: ['bite', 'claw'], snake: ['bite'], slime: ['slam', 'bite'], eagle: ['claw', 'bite'] };
+const likes = (moves, kinds) => { for (const k of kinds.split(' ')) HABITS[k] = moves; };
+likes(['claw', 'bite', 'pounce', 'maul'], 'cat lion tiger panther leopard sabertooth guardlion sphinx griffon hippogriff manticore chimera'); likes(['bite', 'pounce', 'snap'], 'fox ninetails weasel badger hare squirrel'); likes(['slam', 'bite', 'gore'], 'horse nightmare pegasus camel hippo'); likes(['gore', 'gore', 'slam'], 'unicorn deer elk goat ram bull gorgon rhino triceratops elephant mammoth'); likes(['claw', 'maul', 'bite'], 'owlbear ape bulette'); likes(['bite', 'tailsweep'], 'croc lizard basilisk tortoise rex behir drake'); likes(['bite', 'claw', 'tailsweep', 'slam'], 'tarrasque hydra'); likes(['bite', 'pounce'], 'frog larva shark whale fish seahorse plesiosaur aboleth bat darkmantle');
+likes(['bite', 'bite', 'claw'], 'owl crane goose axebeak cockatrice hornbird phoenix wyvern'); likes(['claw', 'bite'], 'crab scorpion xorn ankheg crawler remorhaz'); likes(['bite', 'pounce'], 'wasp lancer moth tick beetle roach rust'); likes(['slam', 'bite'], 'octopus otyugh roper tentacle mouther bush tree vine mushroom bloom leech flamebody spirit mote ghost cloak blade idol dummy cube bot bats bugs wasps fishes ravens bots shards rats spiders snakes beetles'); likes(['slam', 'claw', 'maul'], 'golem claygolem irongolem scraphulk firehulk icehulk woodhulk toadfiend dogfiend boarfiend'); likes(['slam', 'bite'], 'bonehorse'); HABITS.mimic = ['bite', 'pounce'];
+/** what shoots or throws light instead of coming close: [move, effect, more] */
+const FIRES = { turret: ['spit', 'fly', { what: 'bullet', shots: 3 }], drone: ['spit', 'fly', { what: 'bullet', shots: 2 }], bot: ['spit', 'zap', { el: 'lightning' }], lattice: ['cast', 'zap', { el: 'lightning' }], wisp: ['cast', 'zap', { el: 'lightning' }], eyeball: ['cast', 'zap', { beam: 1, el: 'radiant' }], crystal: ['cast', 'zap', { beam: 1 }], mask: ['cast', 'pillar', { el: 'radiant' }] };
 
 /** b: { name, element, far (squares between them), good (it helps), self, spell }, who: { beast, held, has(move), kind, n (how many attacks it made) }
  *  → { move, fx, el, ...more } */
 export function lookOf(b, who) {
-  const name = b.name ?? '', el = elementOf(b.element, name), row = name ? TABLE.find(([re]) => re.test(name)) : null, far = (b.far ?? 1) > 1.7, can = (list) => list?.find((m) => who.has(m));
+  const name = b.name ?? '', el = elementOf(b.element, name) ?? who.el ?? null, row = name ? TABLE.find(([re]) => re.test(name)) : null, far = (b.far ?? 1) > 1.7, can = (list) => list?.find((m) => who.has(m));
   if (row) { const [, person, beast, fx, more = {}] = row; let move = can(who.beast ? beast : person), how = { ...more, el: el ?? more.el ?? null, fx };
     if (!who.beast && RANGED[who.held] && fx === 'fly' && !['orb', 'boulder', 'missile'].includes(more.what)) { const [m, what] = RANGED[who.held]; if (move !== 'burst' && move !== 'throw') move = m; how.what = move === 'throw' ? more.what : what; }
     if (!who.beast && who.held === 'staff') move = { bolt: 'staffbolt', nova: 'staffnova' }[move] ?? move;
@@ -84,6 +89,7 @@ export function lookOf(b, who) {
   // a named skill or spell nobody here knows: its element says the rest
   if ((name && b.spell) || (el && el !== 'physical' && name)) return { move: can(who.beast ? [far ? 'spit' : 'cast', 'cast'] : [who.held === 'staff' ? 'staffbolt' : 'bolt']), fx: el === 'lightning' ? 'zap' : 'fly', what: 'orb', el: el ?? 'force' };
   // a plain attack: with what they hold
+  if (who.beast && FIRES[who.kind]) { const [move, fx, more] = FIRES[who.kind]; return { move: can([move, 'spit', 'cast', 'bite']), fx, ...more, el: elementOf(b.element, name) ?? more.el ?? el }; }
   if (who.beast) { const list = HABITS[who.kind] ?? ['bite']; return far ? { move: can(['spit', 'pounce', 'bite']), fx: who.has('spit') && who.kind !== 'eagle' && who.kind !== 'wolf' ? 'fly' : 'strike', leap: 1, what: 'spit', el } : { move: can([list[who.n % list.length], ...list]), fx: 'strike', el, claws: 1 }; }
   if (RANGED[who.held] && (far || who.held !== 'bow')) return { move: RANGED[who.held][0], fx: 'fly', what: RANGED[who.held][1], el };
   if (far) return who.held === 'staff' || who.held === 'book' || who.held === 'cast' ? { move: who.held === 'staff' ? 'staffbolt' : 'bolt', fx: 'fly', what: 'orb', el: el ?? 'force' } : who.held === 'spear' ? { move: 'throw', fx: 'fly', what: 'arrow', el } : { move: 'throw', fx: 'fly', what: 'knife', el };

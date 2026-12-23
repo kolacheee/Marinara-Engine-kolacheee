@@ -41,6 +41,9 @@ export interface Board3dFighter {
     name: string;
     /** A party member's walk sheet (the stock ones have a 3D figure). */
     png?: string | null;
+    /** A party member with neither a sheet nor a picture: drawn as one of the setting's own four, by `seat`. */
+    ally?: boolean;
+    seat?: number;
     /** The creature pack's entry they are drawn as, and its size. */
     creature?: string | null;
     size?: string | null;

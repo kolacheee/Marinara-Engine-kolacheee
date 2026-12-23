@@ -638,6 +638,7 @@ export function RulesetCombatBoard({
   // Everybody on the board for the 3D scene, which draws whoever has a 3D body as a figure.
   const stage3d = useRef<Board3dApi | null>(null);
   const [figures3d, setFigures3d] = useState<ReadonlySet<string>>(NOBODY);
+  let allies3d = 0;
   const fighters3d = !view3d
     ? undefined
     : cells.flatMap((cell): Board3dFighter[] => {
@@ -658,7 +659,11 @@ export function RulesetCombatBoard({
               name: one.name,
               kit: kitId,
               ...(party
-                ? { png: art?.pack.sheets[0]?.png ?? null }
+                ? {
+                    png: art?.pack.sheets[0]?.png ?? null,
+                    ally: !art && !one.creature && resolveSprite(sprites.get(one.id)).kind !== "url",
+                    seat: allies3d++,
+                  }
                 : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null }),
             },
             down: !!(one.defeated || one.down) && !one.surrendered,

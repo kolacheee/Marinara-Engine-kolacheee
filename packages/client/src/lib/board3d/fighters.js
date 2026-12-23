@@ -12,7 +12,7 @@ const { PI, sin, cos, min, max, hypot, atan2, sign } = Math, V = (x = 0, y = 0, 
 /** how far the figures lean back from upright, so that a camera high above still sees their faces */
 const LEAN = 0.42;
 /** a grown person's height, and how long a creature of each size is, in squares */
-const PERSON = 1.16, LONG = { tiny: 0.62, small: 0.85, medium: 1.12, large: 1.95, huge: 2.9, gargantuan: 3.9 };
+const PERSON = 1.36, LONG = { tiny: 0.62, small: 0.95, medium: 1.3, large: 2.1, huge: 2.9, gargantuan: 3.9 };
 const UP = new THREE.Vector3(0, 1, 0), RIGHT = new THREE.Vector3(1, 0, 0), RIFLE = ['gun', 'aim'];
 const wrap = (a) => atan2(sin(a), cos(a));
 /** a disc and a ring that lie under somebody's feet */
@@ -26,15 +26,15 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange } = {}) 
   const add = (f) => {
     const role = rolesFor(f.who); let body = null; try { body = role && bodyOf(role, low ? 0.35 : 0.5); } catch (e) { console.error('[board3d] fighter', f.id, e); } if (!body) return null;
     const beast = !!body.who.rig, stand = new THREE.Group(), lean = new THREE.Group(), turn = new THREE.Group(); stand.add(lean); lean.add(turn); turn.add(body.root); lean.rotation.x = PI / 2 - LEAN;
-    let k; if (beast) { const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position), s = box.getSize(V()), tall = body.who.tall, long = LONG[role.size ?? f.who.size ?? 'medium'] ?? 1.12; k = min(long, (f.span ?? 1) * 1.3) / max(s.z, s.y * 0.95, s.x * 0.6) / tall; }
+    let k; if (beast) { const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position), s = box.getSize(V()), tall = body.who.tall, long = LONG[role.size ?? f.who.size ?? 'medium'] ?? 1.3; k = min(long, (f.span ?? 1) * 1.3) / max(s.z, s.y * 0.95, s.x * 0.6) / tall; }
     else k = PERSON * (f.span > 1 ? f.span * 0.86 : 1) / 1.78;
     body.root.scale.setScalar(k); const height = beast ? new THREE.Box3().setFromBufferAttribute(body.g.attributes.position).max.y * body.who.tall * k : 1.78 * k * (body.who.tall ?? 1);
     const ring = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.8 })), shade = new THREE.Mesh(DISC, shadeMat); ring.renderOrder = 4; shade.renderOrder = 3; ring.position.z = 0.025; shade.position.z = 0.018; stand.add(ring, shade); group.add(stand);
     if (body.mover) body.mover.ready = true; const M = body.mover;
     const o = { id: f.id, key: keyOf(f), body, beast, stand, lean, turn, ring, shade, k, height, role, n: 0, yaw: 0, to: 0, pos: V(), goal: V(), path: null, slow: 0, push: V(), pushTo: V(), pushT: 0, fade: 1, gone: false, down: false, busy: 0, f,
-      as: { beast, held: M.held, kind: role.kind, attacks: ATTACKS[M.held] ?? ATTACKS.none, has: (m) => (beast ? M.has(m) : !!MOVES[m]), n: 0 } };
+      as: { beast, held: M.held, kind: role.kind, el: role.el, attacks: ATTACKS[M.held] ?? ATTACKS.none, has: (m) => (beast ? M.has(m) : !!MOVES[m]), n: 0 } };
     all.set(f.id, o); return o; };
-  const keyOf = (f) => [f.who.png, f.who.creature, f.who.name, f.who.kit, f.span].join('|');
+  const keyOf = (f) => [f.who.png, f.who.ally, f.who.creature, f.who.name, f.who.kit, f.span].join('|');
   const drop = (o) => { o.body.dispose(); o.ring.material.dispose(); o.stand.removeFromParent(); all.delete(o.id); };
   /** the middle of somebody's chest, their mouth or hand, in the board's space */
   const chest = (o, up = 0.55) => { const h = o.height * up; return V(o.pos.x + o.push.x, o.pos.y + o.push.y + h * sin(LEAN), o.pos.z + o.push.z + h * cos(LEAN)); };

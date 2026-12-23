@@ -151,7 +151,19 @@ export function Board3dBackdrop({
     () => cells.map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}`).join(","),
     [cells],
   );
-  const live = useRef({ width, height, environment, boardPack, cells, weather, fighters, onFigures, onFailed, place, turn });
+  const live = useRef({
+    width,
+    height,
+    environment,
+    boardPack,
+    cells,
+    weather,
+    fighters,
+    onFigures,
+    onFailed,
+    place,
+    turn,
+  });
   live.current = { width, height, environment, boardPack, cells, weather, fighters, onFigures, onFailed, place, turn };
   const remeasure = useRef<() => void>(() => {});
   /** Puts the fighters where they stand now, and says who has a figure (once their code is there). */

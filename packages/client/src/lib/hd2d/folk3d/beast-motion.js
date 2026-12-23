@@ -208,14 +208,14 @@ const GO = {
   },
   many(p, rig, kind, t) { const run = kind === 'run', far = run ? 0.24 : 0.17, down = run ? 0.5 : 0.62; for (let i = 0; i < 8; i++) { const side = i > 3 ? 1 : 0, n = i % 4, [y, z] = step(t + ((n + side) % 2) * 0.5 + n * 0.06, down, run ? 0.2 : 0.14); p.many[i * 3 + 1] = y; p.many[i * 3 + 2] = z * far; } p.hip = [0, 0.012 * sin(t * TAU * 2), 0]; p.hips = [run ? 0.05 : 0, 0.03 * sin(t * TAU), 0.02 * sin(t * TAU)]; p.tail = [0.05 * sin(t * TAU * 2), 0.04 * sin(t * TAU + 1), 0]; return p; },
   coil(p, rig, kind, t) { p.line = [1]; p.wave = [t, 1]; p.head = [0.05, 0.12 * sin(t * TAU + 1), 0]; p.reach = [kind === 'run' ? -0.3 : 0, 0, 0]; return p; },
-  blob(p, rig, kind, t) { const u = t - Math.floor(t), run = kind === 'run', up = clamp((u - 0.3) / 0.5), air = sin(PI * up); p.hip = [0, air * (run ? 0.5 : 0.22), 0]; p.squash = [u < 0.3 ? 0.55 * sin((PI * u) / 0.3) : up < 1 ? -0.35 * air : 0.5 * sin(PI * (u - 0.8) / 0.2)]; p.neck = [run ? 0.2 * cos(PI * up) : 0.1 * cos(PI * up), 0, 0]; return p; },
+  blob(p, rig, kind, t) { if (rig.air) { p.chest = [kind === 'run' ? 0.35 : 0.18, 0, 0.05 * sin(t * TAU)]; p.neck = [-0.08, 0, 0]; return p; } if (rig.stiff) { p.hip = [0, 0.03 * abs(sin(t * TAU)), 0]; p.chest = [0.05, 0, 0.07 * sin(t * TAU)]; return p; } const u = t - Math.floor(t), run = kind === 'run', up = clamp((u - 0.3) / 0.5), air = sin(PI * up); p.hip = [0, air * (run ? 0.5 : 0.22), 0]; p.squash = [u < 0.3 ? 0.55 * sin((PI * u) / 0.3) : up < 1 ? -0.35 * air : 0.5 * sin(PI * (u - 0.8) / 0.2)]; p.neck = [run ? 0.2 * cos(PI * up) : 0.1 * cos(PI * up), 0, 0]; return p; },
 };
 /** Breathing, looking about, a tail that swings: over any pose that stands still. */
 const IDLE = {
   legs(p, t, rig, k = 1) { const s = sin(t * 1.7), look = max(0, sin(t * 0.31)) * sin(t * 0.53); p.swell[0] += 0.25 * k * (0.5 + 0.5 * s); p.hip[1] += 0.004 * s * k; p.neck[0] += 0.025 * s * k; p.neck[1] += 0.22 * look * k; p.head[1] += 0.2 * look * k; p.head[2] += 0.05 * look * k; p.tail[1] += 0.2 * sin(t * 1.1) * k; p.wave = [t * 0.18, 0.12 * k]; if (rig.J.wingL) { p.wing[0] += 0.05 * s; if (rig.twoLegs) p.wing[1] = -1; } return p; },
   many(p, t, rig, k = 1) { const s = sin(t * 1.5); p.hip[1] += 0.014 * s * k; p.tail[0] += 0.05 * s * k; p.jaw[0] += max(0, sin(t * 2.3)) * 0.35 * k; for (const i of [0, 4]) { const u = max(0, sin(t * 0.9 + i)) ** 6; p.many[i * 3 + 1] += 0.12 * u * k; } return p; },
   coil(p, t, rig, k = 1) { p.wave = [t * 0.16, 0.55 * k]; p.reach[0] += 0.05 * sin(t * 1.2) * k; p.head[0] += 0.05 * sin(t * 1.2 + 1) * k; p.head[1] += 0.14 * sin(t * 0.7) * k; return p; },
-  blob(p, t, rig, k = 1) { p.squash[0] += 0.13 * sin(t * 2.4) * k; p.chest[2] += 0.05 * sin(t * 1.3) * k; p.neck[1] += 0.2 * sin(t * 0.5) * k; return p; },
+  blob(p, t, rig, k = 1) { if (rig.stiff) { p.neck[1] += 0.35 * sin(t * 0.5) * k; p.chest[2] += 0.012 * sin(t * 1.3) * k; return p; } p.squash[0] += 0.13 * sin(t * 2.4) * k; p.chest[2] += 0.05 * sin(t * 1.3) * k; p.neck[1] += 0.2 * sin(t * 0.5) * k; return p; },
 };
 
 // ---------------------------------------------------------------- the moves
@@ -364,6 +364,19 @@ export function beastMoment(out, rig, name, t) {
   return out;
 }
 
+/** What is stiff topples instead of melting. What flies, swims or hovers: held off the ground (high, in heights), its feet drawn up, its wings beating (flap, beats a
+ *  second), its tail swinging as it goes (swim). It comes down when it falls or sleeps. */
+function aloft(p, rig, t, name, u = 1) {
+  if (rig.stiff) { p.squash[0] *= 0.1; p.hip[1] *= 0.45; if (name === 'die' || name === 'rise') { const k = name === 'die' ? min(1, u) ** 2 : 1 - min(1, u); p.all[1] += 0.2 * k; p.all[3] -= 1.42 * k; p.squash[0] = 0; } }
+  const a = rig.air; if (!a) return p;
+  const off = name === 'die' || name === 'sleep' ? min(1, u) ** 2 : name === 'rise' ? 1 - min(1, u) : 0, up = 1 - off;
+  p.all[1] += up * (a.high + (a.bob ?? 0.05) * sin(t * (a.slow ?? 1.9)));
+  if (rig.twoLegs && up > 0.3) for (const f of ['fl', 'fr']) if (!p[f][4]) p[f] = [0, 0.16 * up, -0.14 * up, 0.9 * up, 1];
+  if (rig.kind === 'many') for (let i = 0; i < 24; i += 3) { p.many[i] -= 0.22 * up; p.many[i + 1] += (0.12 + 0.03 * sin(t * 3 + i)) * up; p.many[i + 2] -= 0.12 * up; }
+  if (a.flap && up > 0.05) { const b = sin(t * a.flap * TAU); p.wing = [p.wing[0] * 0.5 + (0.15 + (a.sweep ?? 0.62) * b) * up, p.wing[1] * off + (0.45 - 0.25 * b) * up]; p.all[1] -= 0.035 * b * up; }
+  if (a.swim) { p.wave = [t * a.swim, a.sway ?? 1]; p.hips[1] += 0.07 * sin(t * a.swim * TAU + 1.2) * up; p.head[1] -= 0.05 * sin(t * a.swim * TAU + 1.2) * up; }
+  return p;
+}
 /** Drives one creature: how fast it goes, how it stands, and the move it is in the middle of. The same calls as motion.js Mover. */
 export class BeastMover {
   constructor(rig) { this.rig = rig; this.held = 'none'; this.ready = false; this.t = Math.random() * 9; this.stride = 0; this.go = 0; this.run = 0; this.now = rest(); this.was = rest(); this.next = rest(); this.tmp = rest(); this.tmp2 = rest(); this.fade = 1; this.over = 0.12; this.move = null; this.rest = null; }
@@ -380,10 +393,10 @@ export class BeastMover {
     else if (this.rest && moveOf(rig, this.rest)) beastMoment(P, rig, this.rest, moveOf(rig, this.rest).loop ? this.t : 99);
     else IDLE[rig.kind](put(mix(P, REST, REST, 0), {}), this.t, rig);
     if (this.go > 0.01 && !X && !(this.rest && this.rest !== 'guard')) { const G = GO[rig.kind](mix(this.tmp, REST, REST, 0), rig, 'walk', this.stride); if (this.run > 0.01) mix(G, G, GO[rig.kind](mix(this.tmp2, REST, REST, 0), rig, 'run', this.stride), this.run); mix(P, P, G, soft(min(1, this.go))); }
-    this.fade = min(1, this.fade + dt / this.over); if (this.fade < 1) mix(this.now, this.was, P, soft(this.fade)); else mix(this.now, P, P, 0); return this.now;
+    this.fade = min(1, this.fade + dt / this.over); if (rig.air || rig.stiff) { const m = X?.name ?? this.rest, len = X && beastLasts(rig, X.name); aloft(P, rig, this.t, m, X ? min(1, X.t / (len * 0.55)) : 1); } if (this.fade < 1) mix(this.now, this.was, P, soft(this.fade)); else mix(this.now, P, P, 0); return this.now;
   }
 }
 /** One picture out of a move (t in seconds), a gait (t: how far round) or standing still. */
-export const beastPose = (rig, name, t) => (GAITS[name] ? GO[rig.kind](rest(), rig, name, t) : moveOf(rig, name) ? beastMoment(rest(), rig, name, t) : IDLE[rig.kind](rest(), t, rig));
+export const beastPose = (rig, name, t) => aloft(GAITS[name] ? GO[rig.kind](rest(), rig, name, t) : moveOf(rig, name) ? beastMoment(rest(), rig, name, t) : IDLE[rig.kind](rest(), t, rig), rig, t, name, min(1, t / (0.55 * beastLasts(rig, name) || 1)));
 export { Stand as BeastStand };
 void abs;
