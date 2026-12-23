@@ -107,6 +107,7 @@ import type { ChatMessage, ChatOptions, ChatCompletionResult } from "../llm/base
 import { buildSetupPrompt } from "./gm-prompts.js";
 import { clampGenerationMaxOutputTokens } from "../generation/output-token-limits.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
+import { startingMapEmoji } from "./starting-map-emoji.js";
 import type { DB } from "../../db/connection.js";
 
 export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, ActiveAgentRun> | undefined) {
@@ -261,18 +262,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
           const radius = 35;
           return {
             id: (r.id as string) || `region_${i + 1}`,
-            emoji:
-              r.type === "town"
-                ? "🏘️"
-                : r.type === "wilderness"
-                  ? "🌲"
-                  : r.type === "dungeon"
-                    ? "🏰"
-                    : r.type === "building"
-                      ? "🏛️"
-                      : r.type === "camp"
-                        ? "⛺"
-                        : "📍",
+            emoji: startingMapEmoji(r.type, r.name),
             label: (r.name as string) || `Region ${i + 1}`,
             x: Math.round(50 + radius * Math.cos(angle)),
             y: Math.round(50 + radius * Math.sin(angle)),
