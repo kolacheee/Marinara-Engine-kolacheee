@@ -155,7 +155,7 @@ const STAND = {
 };
 /** a turn for every point of a curve: z runs along it, and it never twists; it starts with its underside down */
 function frames(pts) { const out = [], f = V(0, -1, 0), T = V(), X = V(); for (let i = 0; i < pts.length; i++) { T.copy(pts[min(pts.length - 1, i + 1)]).sub(pts[max(0, i - 1)]).normalize(); f.addScaledVector(T, -f.dot(T)); if (f.lengthSq() < 1e-6) f.set(1, 0, 0).addScaledVector(T, -T.x); f.normalize(); X.crossVectors(f, T); out.push(new THREE.Quaternion().setFromRotationMatrix(M.makeBasis(X, f, T))); } return out; }
-function jaws(S, p) { const { rig } = S; S.set('jaw', turn([p.jaw[0] * rig.gape, 0, 0])); const g = S.set('gullet', turn([p.jaw[0] * rig.gape * 0.5, 0, 0])), k = clamp(p.jaw[0] * 5); g.p.add(V(0, 0, -rig.deep * k).applyQuaternion(g.q)); g.s.set(1 - 0.35 * k, 1, 1); }
+function jaws(S, p) { const { rig } = S; S.set('jaw', turn([p.jaw[0] * rig.gape, 0, 0])); const g = S.set('gullet', turn([p.jaw[0] * rig.gape * 0.5, 0, 0])), k = clamp(p.jaw[0] * 5); g.p.add(V(0, 0, -(rig.deep ?? 0.04) * k).applyQuaternion(g.q)); g.s.set(1 - 0.35 * k, 1, 1); }
 /** neck, head, jaws, tail and wings, which nearly everything has */
 function spine(S, p) {
   const { rig, W } = S, { J, h } = rig;
