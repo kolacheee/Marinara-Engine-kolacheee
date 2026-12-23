@@ -1,4 +1,5 @@
 import { PartySpriteProvider } from "./PartySpriteArt";
+import { figureKit } from "../../lib/party-sprite-member";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
   audioConnectionSupportsGeneration,
@@ -2573,6 +2574,9 @@ function GameSurfaceComponent({
       (chatMeta.gameSetupConfig as { genre?: string } | null | undefined)?.genre,
       (chatMeta.gameSetupConfig as { setting?: string } | null | undefined)?.setting,
     );
+  // Whose clothes the party and the foes wear, where the game has no kit or one of its own making.
+  const peopleSetup = chatMeta.gameSetupConfig as { genre?: string; setting?: string } | null | undefined;
+  const peopleKit = figureKit(gameKit?.id, artFamily, peopleSetup?.genre, peopleSetup?.setting);
   // A game started with an Experience's map pack (worldgen W9e) draws with the pack's tiles while the
   // Experience is installed; otherwise with its setting family's.
   const mapPackId =
@@ -14924,7 +14928,7 @@ function GameSurfaceComponent({
       peopleSprites={mapPackPeopleSprites}
       iconPack={iconPackChoice(chatMeta.gameIconPack)}
       partyMembers={partyMembers}
-      kitId={gameKit?.id}
+      kitId={peopleKit}
     >
       <div
         className={cn(
