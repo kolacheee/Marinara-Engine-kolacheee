@@ -349,5 +349,6 @@ export const NEIGHBOURS = {
   cyber: { share: .25, races: ['android', 'android', 'robot', 'catfolk', 'elf', 'orc', 'gnome', 'beastfolk'] },
   space: { share: .4, races: ['android', 'robot', 'grey', 'antennaed', 'aquatic', 'avian', 'amphibian', 'cephalopod', 'crystalline', 'cyclopean', 'headtailed', 'insectoid', 'reptilian', 'ridged', 'threeeyed', 'ooze', 'beastfolk', 'dwarf', 'gnome'] },
   scrap: { share: .15, races: ['mutant', 'mutant', 'robot', 'orc', 'goblin', 'dwarf', 'cyclopean', 'beastfolk', 'reptilian', 'minotaur', 'revenant'] },
-  eastern: { share: .15, races: ['foxfolk', 'foxfolk', 'rabbitfolk', 'catfolk', 'oni', 'oni', 'naga', 'birdfolk', 'dragonborn', 'elf'] },
+  // the fox and snake spirits, demons and ghosts of the tales; dragon-folk, bird-folk or elves only where a world's brief names them
+  eastern: { share: .12, races: ['foxfolk', 'foxfolk', 'foxfolk', 'naga', 'naga', 'oni', 'oni', 'vampire', 'shadowfolk', 'revenant', 'rabbitfolk', 'catfolk'] },
 };

@@ -242,7 +242,7 @@ export class Solo { constructor(who, { q = .7 } = {}) { this.who = who; const C 
   /** Moves them on by dt seconds while they go this fast over the ground (in the figure's own size). See Mover for the moves they can play. */
   update(dt, speed = 0) { this.show(this.mover.update(dt, speed / this.who.tall), Math.min(1, .06 + speed * .35), this.mover.stride); }
   /** Stands them in this pose. */
-  show(P, wind = .06, phase = 0) { const W = JOINTS * 12, A = this.g.attributes.iA, B = this.g.attributes.iB; (this.who.rig ? standBeast : writeRow)(this.frame, P, liveTable().image.data, this.row * W); liveTable().needsUpdate = true; A.setXY(0, LIVE.row + this.row, closed(P.shut?.[0] ?? 0)); B.setXYZW(0, this.C.bend[0], wind, phase % 1, this.who.rig ? -1 : 0); A.needsUpdate = B.needsUpdate = true; }
+  show(P, wind = .06, phase = 0) { if (this.who.sheathes) this.frame.J.gripR.scale.setScalar(this.mover.ready || this.mover.move ? 1 : .001); const W = JOINTS * 12, A = this.g.attributes.iA, B = this.g.attributes.iB; (this.who.rig ? standBeast : writeRow)(this.frame, P, liveTable().image.data, this.row * W); liveTable().needsUpdate = true; A.setXY(0, LIVE.row + this.row, closed(P.shut?.[0] ?? 0)); B.setXYZW(0, this.C.bend[0], wind, phase % 1, this.who.rig ? -1 : 0); A.needsUpdate = B.needsUpdate = true; }
   /** The pose t seconds into a move, or t of the way round a gait: for pictures. */
   at(name, t) { this.show(this.who.rig ? beastPose(this.who.rig, name, t) : poseAt(this.mover, name, t)); }
   /** Where a joint is just now, in the figure's own space (its mouth, its hand). Null when it has none of that name. */
