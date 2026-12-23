@@ -1,5 +1,13 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+/** The trigger's name may carry the picked value ("Prompt Preset: None"); its window keeps the field's label alone. */
+function pickerTitle(name: string | null): RegExp | undefined {
+  if (!name) return undefined;
+  const parts = name.split(": ");
+  const titles = parts.map((_, at) => parts.slice(0, at + 1).join(": ").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"));
+  return new RegExp(`^(?:${titles.join("|")})$`, "u");
+}
+
 /**
  * Pick `label` in a shared Select (#9400), the app's replacement for a native <select>. The trigger is a
  * role="combobox" button whose aria-label also titles the picker window (a popover on desktop, a sheet on a phone),
@@ -7,9 +15,9 @@ import { expect, type Locator, type Page } from "@playwright/test";
  * Use this where a spec called `selectOption` on the old native select.
  */
 export async function chooseOption(page: Page, trigger: Locator, label: string) {
-  const title = await trigger.getAttribute("aria-label");
+  const title = pickerTitle(await trigger.getAttribute("aria-label"));
   await trigger.click();
-  const picker = page.getByRole("dialog", { name: title ?? undefined, exact: true });
+  const picker = page.getByRole("dialog", { name: title });
   await expect(picker).toBeVisible();
   // A phone sheet (#8795) waits a frame below the screen, then slides up. The click's stable check can pass in that
   // wait, so the click pressed a row as the slide began and released over the next row once the sheet had risen: the
@@ -29,9 +37,9 @@ export async function chooseOption(page: Page, trigger: Locator, label: string) 
 
 /** Open a shared Select, read its option labels in order, and close it again (a native select's `option` list). */
 export async function pickerLabels(page: Page, trigger: Locator): Promise<string[]> {
-  const title = await trigger.getAttribute("aria-label");
+  const title = pickerTitle(await trigger.getAttribute("aria-label"));
   await trigger.click();
-  const picker = page.getByRole("dialog", { name: title ?? undefined, exact: true });
+  const picker = page.getByRole("dialog", { name: title });
   const rows = picker.locator("[data-pick-row]");
   await expect(rows.first()).toBeVisible();
   const labels = (await rows.allInnerTexts()).map((label) => label.trim());
