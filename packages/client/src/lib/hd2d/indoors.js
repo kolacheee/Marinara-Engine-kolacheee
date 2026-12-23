@@ -22,7 +22,7 @@ const ALTARS = new Set(['altar', 'highaltar', 'lectern', 'pulpit', 'readingdesk'
 const LIVING = { has: (t) => /^(hall|kitchen|parlour|tap|great|open|bedsit|bosshall|crewkitchen|refectory|foyer|lobby|atrium|canteen|dining|veranda|warming|solar|court|mcourt|garth|garden)$|lounge|living|barroom|staffroom|breakroom|commonroom|guesthall|greathall|mainhall|masterhall|undercover/.test(t) }, QUIET = { has: (t) => /chamber|^guest$|garret|loft|dorter|boarders|ward$|bed|bunk|podhall|cots|cell|lodging|infirmary|quarantine|oncall|kidsroom|masterroom|bossroom|solar|^great$/.test(t) };
 
 /**
- * I: the built interior; W: the party's walk in it. people: [{ who (as townFolk drew them), seed, kid, job, doing, staff, home:
+ * I: the built interior; W: the party's walk in it. people: [{ who (as townFolk drew them), seed, kid, job, doing, staff, lives:
  * they live here, brief: they came for a moment }]; waiting: the same, for whoever may come in later. most: how many at once.
  */
 export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most = 26, evening = false } = {}) {
@@ -89,8 +89,9 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
       case 'tavern': w('seat', (s) => s.table && (s.t === 'tap' || living(s)), 'sitdrink'); w('seat', (s) => living(s) || s.t === 'open', 'sitdrink'); w('floor', (s) => s.t === 'tap' || living(s), 'talk'); break;
       case 'beat': w('floor', (s) => s.f === 0, 'armsfold'); break;
       case 'chores': case 'sweep': if (rnd() < .5) w('cook', () => true, 'stir'); if (!broom()) w('floor', (s) => s.t !== 'yard' && !QUIET.has(s.t), 'sweep_floor'); break;
-      case 'meal': w('seat', (s) => s.table && living(s), 'sitdrink'); w('board', living, 'offer'); break; }
+      case 'meal': w('seat', (s) => s.table && living(s), can('siteat', 'sitdrink')); w('board', living, can('eat', 'offer')); break; }
     if (p.kid) { w('floor', (s) => living(s) || s.t === 'yard', rnd() < .5 ? 'squat' : 'hop'); }
+    if (p.doing === 'family' && p.lives && !p.kid && !S.some((q) => q?.act === 'sitsew') && can('sitsew')) w('seat', (s) => living(s) && !s.pew, 'sitsew');   // someone mends by the fire of an evening
     w('seat', (s) => living(s), 'sit'); w('floor', (s) => (living(s) || !QUIET.has(s.t)) && s.t !== 'yard', 'talk'); w('seat', () => true, 'sit'); w('floor', () => true, 'talk'); return n; };
   const S = all.map(() => null);   // each one's state, or null while they are out
   const canReach = (s) => { let ok = reached.get(s); if (ok === undefined) { const F = floors.get(s.f), start = s.f === 0 ? doorAt : (F.L.F.stair?.need || [])[0]; ok = !start || !F.open(...start) || !!path(F, start, s.c); reached.set(s, ok); } return ok; };
@@ -106,7 +107,7 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
   const settle = (i, s, act) => { const q = S[i]; q.spot = s; s.busy = i; q.act = act; q.doing = acting(all[i], s, act); q.stay = s.kind === 'bed' ? 1e9 : all[i].brief ? 14 + rnd() * 34 : (s.kind === 'floor' ? 9 : s.kind === 'seat' ? 45 : 22) * (1 + rnd() * 1.6); };
   const seatOf = (q) => q.spot && (q.spot.kind === 'seat' || q.spot.kind === 'bed');
   const come = (i, walk) => { const p = all[i], from = walk ? { f: 0, c: doorAt } : null, got = find(i, from); if (!got) return false; S[i] = { f: got.s.f, c: walk ? doorAt : got.s.c, x: walk ? doorAt[0] + .5 : got.s.c[0] + .5, z: walk ? Di - .1 : Di - got.s.c[1] - .5, way: got.way, k: walk ? 0 : 1, t: rnd() * 5, spot: null, leaves: false, wait: 0 }; settle(i, got.s, got.act); if (!walk) S[i].stay *= rnd(); return true; };
-  let inside = 0; const order = people.map((p, i) => i).sort((u, v) => (all[v].staff ? 2 : all[v].home ? 1 : 0) - (all[u].staff ? 2 : all[u].home ? 1 : 0)); for (const i of order) if (inside < most && come(i, false)) inside++;
+  let inside = 0; const order = people.map((p, i) => i).sort((u, v) => (all[v].staff ? 2 : all[v].lives ? 1 : 0) - (all[u].staff ? 2 : all[u].lives ? 1 : 0)); for (const i of order) if (inside < most && come(i, false)) inside++;
   let next = 6 + rnd() * 14, clock = 0; const M = new THREE.Matrix4(), look = { x: 0, y: 0 }, act = { sx: 0, sz: 0, up: 0, seat: null, doing: null };
   const inUse = (i) => S[i] && !S[i].leaves;
 

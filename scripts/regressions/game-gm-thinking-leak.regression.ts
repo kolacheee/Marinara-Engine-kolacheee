@@ -183,3 +183,22 @@ assert.equal(stripStrayRuleLines(book), book);
 assert.equal(stripStrayRuleLines("A list:\n- one\n- two"), "A list:\n- one\n- two");
 
 console.log("game-gm-thinking-leak regression passed");
+
+// A thinking model's summary came back as the whole reply and stood in the story (wuxia playtest, 2026-12-23).
+{
+  const summary =
+    "**Analyzing current time and setting**\n\nI am assessing the exact temporal and environmental context, noting the quiet pre-dawn hours. The cool spring air frames the struggles of the prefecture.";
+  const scene = "**Longling** wakes slowly.\n\nI am tired, the innkeeper says, and sets down the tea.";
+  assert.deepEqual(extractLeadingGmPlanning(summary), { content: "", planning: summary }, "a summary is no reply");
+  assert.deepEqual(
+    extractLeadingGmPlanning(`${summary}\n\n**Planning the scene**\nI've settled on the inn.\n\n${scene}`),
+    { content: scene, planning: `${summary}\n\n**Planning the scene**\nI've settled on the inn.` },
+    "the scene behind it stays",
+  );
+  for (const story of [
+    scene,
+    "**Morning in Longling**\n\nThe rain has stopped.",
+    "**Burning Lantern Inn**\n\nMist hangs over the yard.",
+  ])
+    assert.deepEqual(extractLeadingGmPlanning(story), { content: story, planning: "" }, "a titled scene stays");
+}

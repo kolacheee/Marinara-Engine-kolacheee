@@ -72,7 +72,7 @@ export function combatSetupFailureKind(message: string | null | undefined): Comb
   if (/\b(insufficient|quota|credits?|balance|billing|payment required|402)\b/.test(value)) return "quota";
   if (/\b(rate limit|too many requests|429|overloaded|529)\b/.test(value)) return "rateLimit";
   if (/\b(unauthorized|forbidden|invalid api key|api key|401|403|permission denied)\b/.test(value)) return "auth";
-  if (/\b(timed?\s*out|timeout|etimedout|deadline)\b/.test(value)) return "timeout";
+  if (/\b(timed?\s*out|timeout|etimedout|deadline|said nothing for|no answer within)\b/.test(value)) return "timeout";
   if (/\b(network|fetch failed|econnrefused|econnreset|enotfound|socket hang up)\b/.test(value)) return "network";
   return null;
 }

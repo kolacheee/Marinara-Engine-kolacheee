@@ -458,6 +458,7 @@ interface GameNarrationProps {
   combatGenerationReason?: string | null;
   /** Retry combat state generation. */
   onRetryCombatGeneration?: () => void;
+  onCancelCombatGeneration?: () => void;
   /** Open the standard delete-message flow for a backing chat message. */
   onDeleteMessage?: (messageId: string) => void;
   /** Show the exact provider prompt cached for a generated Game Mode turn. */
@@ -1203,6 +1204,22 @@ function formatSkillCheckLogContent(
   ];
 }
 
+/** How long something has been under way, counted from when it appears: 0:07, 1:32. */
+function ElapsedSeconds() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const from = Date.now();
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - from) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  return (
+    <span className="tabular-nums" aria-hidden="true">
+      {clock}
+    </span>
+  );
+}
+
 export function GameNarration({
   passThrough = false,
   messages,
@@ -1246,6 +1263,7 @@ export function GameNarration({
   combatGenerationCutOff,
   combatGenerationReason,
   onRetryCombatGeneration,
+  onCancelCombatGeneration,
   onDeleteMessage,
   onPeekPrompt,
   onBranchMessage,
@@ -4414,7 +4432,9 @@ export function GameNarration({
           {combatStarting ? <Spinner size="sm" className="shrink-0" /> : <AlertTriangle size={13} />}
           <span className="min-w-0">
             {combatStarting ? (
-              localizeUi("ui.game.gamenarration.combatStartingPleaseWait")
+              <>
+                {localizeUi("ui.game.gamenarration.combatStartingPleaseWait")} <ElapsedSeconds />
+              </>
             ) : combatGenerationCutOff ? (
               localizeUi("ui.game.gamenarration.combatGenerationCutOff")
             ) : plainCombatFailureKey ? (
@@ -4437,6 +4457,15 @@ export function GameNarration({
             )}
           </span>
         </span>
+        {combatStarting && onCancelCombatGeneration && (
+          <button
+            type="button"
+            onClick={onCancelCombatGeneration}
+            className="shrink-0 rounded-md border border-current/30 px-2 py-1 font-semibold transition-colors hover:bg-amber-500/15 touch:min-h-11 touch:px-3"
+          >
+            {localizeUi("game.combat.setupCancel")}
+          </button>
+        )}
         {combatGenerationFailed && onRetryCombatGeneration && (
           <button
             type="button"

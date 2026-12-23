@@ -11,6 +11,9 @@ const doc = { activeElement: null, body: {} };
 class Element {
   style = {};
   children = [];
+  getBoundingClientRect() {
+    return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
+  }
   focus() {
     doc.activeElement = this;
   }
@@ -62,6 +65,8 @@ const mount = async (el, opts) => {
 };
 const fixtureKey = "__overworld3dFocusRegression";
 const priorDocument = globalThis.document;
+const priorWindow = globalThis.window;
+globalThis.window = { setInterval: () => 0, clearInterval() {}, addEventListener() {}, removeEventListener() {} };
 globalThis.document = Object.assign(doc, { createElement: () => new Element(), querySelector: () => null });
 globalThis[fixtureKey] = { hooks, mount };
 const dir = await mkdtemp(join(tmpdir(), "overworld3d-focus-"));
@@ -131,6 +136,7 @@ try {
 } finally {
   for (const state of slots) state.cleanup?.();
   globalThis.document = priorDocument;
+  globalThis.window = priorWindow;
   delete globalThis[fixtureKey];
   await rm(dir, { recursive: true, force: true });
 }

@@ -3281,6 +3281,8 @@ function GameSurfaceComponent({
    *  requests all read the stale state, the ref does not. Declared early so the turn-retry handler,
    *  which must abandon an in-flight generation, can reach it. #5094. */
   const combatGenerationInFlightRef = useRef(false);
+  /** Stops the fight setup's request (the player pressed Cancel). */
+  const combatGenerationAbortRef = useRef<AbortController | null>(null);
   // The message whose fight a registered combat style took over (#8109), so it is started once.
   const combatStyleStartedMessageIdRef = useRef<string | null>(null);
   /** The directed fight (chat and starting message) this screen last ended, so a fight already over
@@ -10542,14 +10544,20 @@ function GameSurfaceComponent({
       // state, set an error, or clear the lock for a different request, turn, or chat.
       const requestChatId = activeChatId;
       const requestId = ++combatGenerationRequestIdRef.current;
+      const stop = new AbortController();
+      combatGenerationAbortRef.current = stop;
       api
-        .post<EncounterInitResponse>("/encounter/init", {
-          chatId: activeChatId,
-          connectionId: null,
-          settings: GAME_COMBAT_GENERATION_SETTINGS,
-          spellbookId: null,
-          debugMode,
-        })
+        .post<EncounterInitResponse>(
+          "/encounter/init",
+          {
+            chatId: activeChatId,
+            connectionId: null,
+            settings: GAME_COMBAT_GENERATION_SETTINGS,
+            spellbookId: null,
+            debugMode,
+          },
+          { signal: stop.signal },
+        )
         .then(async (response) => {
           if (combatGenerationRequestIdRef.current !== requestId || activeChatIdRef.current !== requestChatId) return; // superseded
           const combatants = hydrateGeneratedCombatState(response.combatState);
@@ -10945,6 +10953,21 @@ function GameSurfaceComponent({
     queuedCombatGeneration?.messageId,
     localizeUi,
   ]);
+
+  /** Cancel beside the fight setup's timer: the request is dropped and the notice offers Retry, so the turn isn't held
+   *  by a model that never answers. Remembered as a failure, or reopening the chat would ask again by itself. */
+  const cancelCombatGeneration = useCallback(() => {
+    const messageId = queuedCombatGeneration?.messageId ?? latestAssistantMsg?.id;
+    combatGenerationRequestIdRef.current += 1;
+    combatGenerationInFlightRef.current = false;
+    combatGenerationAbortRef.current?.abort();
+    combatGenerationAbortRef.current = null;
+    const message = localizeUi("game.combat.setupStopped");
+    if (activeChatId && messageId) rememberCombatSetupFailure(activeChatId, messageId, { message, cutOff: false });
+    setCombatGenerationPending(false);
+    setCombatGenerationCutOff(false);
+    setCombatGenerationError(message);
+  }, [activeChatId, latestAssistantMsg?.id, localizeUi, queuedCombatGeneration?.messageId]);
 
   /** Keeps the identity-stable combat seam pointing at the CURRENT generator
    *  (whose own identity tracks its render-state deps). */
@@ -15668,6 +15691,7 @@ function GameSurfaceComponent({
                             combatGenerationCutOff={combatGenerationCutOff}
                             combatGenerationReason={combatGenerationError}
                             onRetryCombatGeneration={retryCombatGeneration}
+                            onCancelCombatGeneration={cancelCombatGeneration}
                             onDeleteMessage={onDeleteMessage}
                             onPeekPrompt={onPeekPrompt}
                             onBranchMessage={handleBranchMessage}
@@ -15778,6 +15802,7 @@ function GameSurfaceComponent({
                         combatGenerationCutOff={combatGenerationCutOff}
                         combatGenerationReason={combatGenerationError}
                         onRetryCombatGeneration={retryCombatGeneration}
+                        onCancelCombatGeneration={cancelCombatGeneration}
                         onDeleteMessage={onDeleteMessage}
                         onPeekPrompt={onPeekPrompt}
                         onBranchMessage={handleBranchMessage}
