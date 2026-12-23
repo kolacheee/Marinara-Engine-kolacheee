@@ -6204,6 +6204,7 @@
   "game.company.reason.station_installed": "This station is already installed.",
   "game.company.reason.station_unavailable": "This station is unavailable in this setting.",
   "game.company.reason.stocked": "The stash already holds more of it than can be sold in a few days.",
+  "game.company.reason.tool_stolen": "Thieves took the tool for this work: buy or bring another.",
   "game.company.reason.unavailable": "Property is unavailable here.",
   "game.company.reason.upgraded": "This can't be improved any further.",
   "game.company.recipe": "Recipe",

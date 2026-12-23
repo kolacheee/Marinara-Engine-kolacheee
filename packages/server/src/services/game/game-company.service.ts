@@ -461,6 +461,8 @@ export function createGameCompany(db: DB) {
           normalizeGameInventoryStacks(meta.gameInventory),
           Math.floor(companyNow(meta) / 1440),
         );
+        // a stolen tool keeps saying so until another is there
+        if (now === "needs-tool" && member.jobStopped === "tool-stolen") continue;
         if (now) member.jobStopped = now;
         else delete member.jobStopped;
       }

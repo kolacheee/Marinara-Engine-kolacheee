@@ -29,7 +29,13 @@ import {
   type GameInventoryStack,
 } from "../utils/game-inventory-stacks.js";
 import { payGameInventoryCoinsTogether } from "../utils/game-inventory-coins.js";
-import { COMPANY_FOOD_DAYS, companyJobDay, companyJobLine, type CompanyJobWorld } from "./game-company-jobs.js";
+import {
+  COMPANY_FOOD_DAYS,
+  COMPANY_GATHER_TOOLS,
+  companyJobDay,
+  companyJobLine,
+  type CompanyJobWorld,
+} from "./game-company-jobs.js";
 import { awardMarinaraXp, scaleMarinaraXp } from "./marinara-classes.js";
 import { marinaraFoeXp } from "./marinara-combat.js";
 import { marinaraPartyFighter, readMarinaraCardProgression } from "./marinara-party.js";
@@ -953,6 +959,8 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           for (const [item, n] of Object.entries(one.day.made)) tally.made[item] = (tally.made[item] ?? 0) + n;
           tally.stopped = one.day.stopped;
         }
+        // a worker whose tool was stolen stays "tool-stolen" (not a plain "needs tool") until it is replaced
+        if (tally.stopped === "needs-tool" && member.jobStopped === "tool-stolen") tally.stopped = "tool-stolen";
         if (tally.stopped && tally.stopped !== member.jobStopped)
           news.push({
             day: Math.floor(member.since / 1440) - 1,
@@ -1012,6 +1020,27 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
       if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
       if (lost.length) tell(`Thieves broke into the ${words} in the night and took ${lost.join(" and ")}.`, day);
+      // a stolen tool stops whoever is left with no tool for anything the land here gives, and the company is told at
+      // once (coordinator 2026-12-23)
+      if (best && Object.values(COMPANY_GATHER_TOOLS).some((re) => re.test(best.name))) {
+        const idle = reserves.filter((r) => {
+          const job = company.members[r.id]?.job?.kind;
+          if (r.post.kind !== "place" || r.post.placeId !== placeId || (job !== "gather" && job !== "farm"))
+            return false;
+          const tools = [
+            ...inventory.filter((s) => s.holder && s.holder.toLowerCase() === r.name.toLowerCase()),
+            ...stash.items,
+          ].map((s) => s.name);
+          const lands = job === "farm" ? (here?.farm ? [here.farm] : []) : (here?.gather ?? []);
+          return !lands.some((land) => tools.some((t) => COMPANY_GATHER_TOOLS[land.kind].test(t)));
+        });
+        for (const r of idle) company.members[r.id]!.jobStopped = "tool-stolen";
+        if (idle.length)
+          tell(
+            `With the ${best.name} gone, ${idle.map((r) => r.name).join(" and ")} cannot work until another is bought or brought.`,
+            day,
+          );
+      }
       guards.forEach((g, n) =>
         harm(g, [roll(10 + 2 * n), roll(11 + 2 * n)], [placeId], day, `the break-in at the ${words}`),
       );
