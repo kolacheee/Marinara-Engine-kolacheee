@@ -292,6 +292,9 @@ export function worldSupplies(
   }
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   const f = FAMILY[family] ?? FAMILY.fantasy!;
+  // a city's people set out with no tent on their back: they sleep in rooms, and a shop sells one to who wants it
+  // (Sonnet 1920s and modern playtests, 2026-12-23: an ambulance medic began with a tent and eighteen batteries)
+  const town = family === "modern" || family === "jazz_age";
   // plain cooking is eaten first, then the rations, and a fine meal only when nothing else is left
   const meals = worldMeals(game);
   const torch = worldRecipeOutputName(game, "torch");
@@ -342,7 +345,7 @@ export function worldSupplies(
       count: 1,
       every: 3,
       out: { effects: ["short-sight", "more-ambush"], after: 0 },
-      start: 18, // about a week of nights
+      start: town ? 6 : 18, // about a week of nights; townsfolk start with a couple
     },
     {
       id: "tent",
@@ -354,7 +357,7 @@ export function worldSupplies(
       every: 1,
       kept: true,
       out: { effects: ["half-rest"], after: 0 },
-      start: 1,
+      start: town ? 0 : 1,
     },
     ...f.upkeep.map(([label, item, vehicles, every], index): WorldSupply => ({
       id: index ? `upkeep_${index}` : "upkeep",

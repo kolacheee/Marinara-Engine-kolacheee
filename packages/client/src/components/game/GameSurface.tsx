@@ -12,6 +12,7 @@ import {
   withKeptTemperament,
   combatTacticsSchema,
   gameWorldKitFromMetadata,
+  worldSupplies,
   worldAssetsForFamily,
   genreArtFamily,
   worldBattlefields,
@@ -3432,15 +3433,21 @@ function GameSurfaceComponent({
   // uses while any is left (#6909), and the rest only while the ruleset leaves Game Mode's own items on,
   // as the server offers them.
   const rulesetItems = gameRuleset.status === "ok" ? gameRuleset.definition.items : undefined;
-  const fightInventoryLines = useMemo(
-    () =>
-      gameFightOffers(
-        inventoryItems,
-        combatItemEffects,
-        rulesetItems ? { native: rulesetItems.native !== false } : undefined,
-      ),
-    [inventoryItems, rulesetItems, combatItemEffects],
-  );
+  const fightInventoryLines = useMemo(() => {
+    // Money, tents, lights and fuel do nothing in a fight, so they are not offered there (Sonnet modern playtest,
+    // 2026-12-23: "dollar x119, use on the active party member").
+    const idle = new Set([
+      ...(gameWorldKitFromMetadata(chatMeta)?.money?.units ?? []).map((unit) => unit.label.toLowerCase()),
+      ...(gameWorldQuery.data ? worldSupplies(gameWorldQuery.data) : [])
+        .filter((supply) => supply.id !== "provisions" && supply.id !== "water")
+        .flatMap((supply) => supply.names.map((name) => name.toLowerCase())),
+    ]);
+    return gameFightOffers(
+      inventoryItems.filter((stack) => stack.item || !idle.has(stack.name.trim().toLowerCase())),
+      combatItemEffects,
+      rulesetItems ? { native: rulesetItems.native !== false } : undefined,
+    );
+  }, [chatMeta, gameWorldQuery.data, inventoryItems, rulesetItems, combatItemEffects]);
   const fightItemEffects = useMemo(
     () => gameInventoryFightEffects(fightInventoryLines, combatItemEffects),
     [fightInventoryLines, combatItemEffects],

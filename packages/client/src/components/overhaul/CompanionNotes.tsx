@@ -1,4 +1,4 @@
-import { useTranslation as useUiTranslation } from "react-i18next";
+import { useSettingWords } from "../../hooks/use-setting-words";
 import {
   GAME_LIFE_SKILLS,
   gameLifeSkillBook,
@@ -15,7 +15,7 @@ import {
 /** How a companion feels about the company, and what they do best (hookup plan, phase 9): one line in the Party pane,
  *  with what work they like and can't stand on hover. */
 export function CompanionNotes({ name, metadata }: { name: string; metadata: Record<string, unknown> | undefined }) {
-  const { t } = useUiTranslation();
+  const { t } = useSettingWords();
   const practised = gameLifeSkillsOf(gameLifeSkillBook(metadata), name);
   const best = GAME_LIFE_SKILLS.map((skill) => ({ skill, level: gameLifeSkillLevel(practised[skill]) }))
     .filter((each) => each.level > 1)

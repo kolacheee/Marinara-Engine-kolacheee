@@ -2212,7 +2212,10 @@ export function compileLinks(
       } else {
         // Over the mountains (a pass the land leaves no way round) by the way that crosses anything.
         const climbs = path.some((cell) => terrain[kinds[cell]!]!.kind === "barrier");
-        way = ((climbs ? first("any") : fastest("open")) ?? first("open") ?? fastest("any") ?? ways[0])!;
+        // A public airline is no way over a pass: an age of planes has roads there (Sonnet modern playtest,
+        // 2026-12-23: a town an hour's walk off was reached "by plane", and the 1920s needed an airplane of one's own).
+        const over = kit.travel.some((each) => /plane\b/i.test(each.id)) ? undefined : first("any");
+        way = ((climbs && over ? over : fastest("open")) ?? first("open") ?? fastest("any") ?? ways[0])!;
         if (way.crosses === "open" || climbs) {
           cells = path;
           for (const cell of path) road.add(cell);

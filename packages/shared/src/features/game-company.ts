@@ -420,13 +420,14 @@ export function companyStations(
   everyday = 1,
 ): Array<{ kind: CompanyStation; words: string; price: number }> {
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  const today = family === "modern" || family === "jazz_age";
   // Kit shop words win when the setting already names a station.
   const magic = worldHasMagic(game.kit);
   const words: Record<CompanyStation, string> = {
-    forge: family === "scifi" ? "Fabricator" : "Forge",
+    forge: family === "scifi" ? "Fabricator" : today ? "Metal shop" : "Forge",
     workbench: "Workbench",
     still: family === "scifi" ? "Chemistry bench" : "Still",
-    loom: "Loom",
+    loom: today ? "Sewing machine" : "Loom",
     stove: "Stove",
     enchanting: "Enchanting table",
   };

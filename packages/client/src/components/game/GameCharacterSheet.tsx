@@ -52,7 +52,7 @@ import {
   syncRpgHpFromPools,
   type RPGStatPool,
 } from "@marinara-engine/shared";
-import { useTranslation as useUiTranslation } from "react-i18next";
+import { useSettingWords } from "../../hooks/use-setting-words";
 import { Checkbox } from "../ui/Checkbox";
 import { ColorField } from "../ui/ColorPicker";
 
@@ -383,7 +383,7 @@ export function GameCharacterSheet({
   lifeSkills,
   loyalty,
 }: GameCharacterSheetProps) {
-  const { t: localizeUi } = useUiTranslation();
+  const { t: localizeUi } = useSettingWords();
   const backdropDismiss = useBackdropDismiss(onClose);
   // With the game's ruleset, the level is the ruleset sheet's (none when it has no `level`); the game
   // card's own level is from before the ruleset and can be stale.

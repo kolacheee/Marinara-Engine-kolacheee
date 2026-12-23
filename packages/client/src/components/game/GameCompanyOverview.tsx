@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 import {
   companyBeds,
   companyBedsFree,
@@ -12,6 +11,7 @@ import {
   type CompanyJob,
   type GameReserve,
 } from "@marinara-engine/shared";
+import { useSettingWords } from "../../hooks/use-setting-words";
 import { useChat } from "../../hooks/use-chats";
 import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
@@ -33,7 +33,7 @@ type Active = {
 /** Everyone in the company on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
  *  and anything that has gone wrong. Reads what the Party pane reads; no model call. */
 export function GameCompanyOverview(party: Active) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const [open, setOpen] = useState(false);
   const chatId = useGameModeStore((state) => state.activeSessionChatId);
   if (!chatId) return null;
@@ -56,7 +56,7 @@ export function GameCompanyOverview(party: Active) {
 }
 
 function Overview({ chatId, active, locked, onRest }: { chatId: string } & Active) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const { data: view, error, change } = useGameCompany(chatId);
   const { data: chat } = useChat(chatId);
   if (error) return <p role="alert">{t("game.company.failed")}</p>;
@@ -145,7 +145,7 @@ function Overview({ chatId, active, locked, onRest }: { chatId: string } & Activ
  *  the Inventory, Party and Journal in turn): the party's purse, what rent and land tax take each month and when next,
  *  the carts and the trading permits. */
 function Summary({ view }: { view: CompanyView }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const { company } = view;
   const money = (amount: number) => worldHomeSaid(amount, company.currency);
   // every coin, not rounded to two kinds as a price is (Sonnet company playtest, 2026-12-23: 9 copper left out of
@@ -225,7 +225,7 @@ const Trouble = ({ children }: { children: ReactNode }) => (
 );
 
 function Property({ view, placeId }: { view: CompanyView; placeId: string }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const { company } = view;
   const money = (amount: number) => worldHomeSaid(amount, company.currency);
   const stash = company.stashes[placeId];
@@ -302,7 +302,7 @@ function Person({
   ransoming: boolean;
   onRansom: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const { company } = view;
   const placeId = reserve.post.kind === "place" ? reserve.post.placeId : undefined;
   const state = company.members[reserve.id];

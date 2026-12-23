@@ -8,7 +8,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { SupplyBuy } from "./SupplyBuy";
 import { DoorOpen, Footprints, Hammer, MapPin, Skull, Sparkles, Tent, X } from "lucide-react";
-import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
+import { useTranslation as useUiTranslation } from "react-i18next";
+import { useSettingWords } from "../../hooks/use-setting-words";
 import { toast } from "sonner";
 import {
   worldSites,
@@ -152,7 +153,7 @@ export function WorldOverworld({
   onSendTurn,
 }: WorldOverworldProps) {
   const { t: localizeUi } = useUiTranslation();
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSettingWords();
   const { data: overworld } = useOverworld(chatId, turnKey, true);
   // supplies gone: none held and a use already missed (the map's warning), and what a rest would want and lacks
   const outOf = (overworld?.supplies ?? [])
@@ -1772,7 +1773,7 @@ function BandEditor({
   saving: boolean;
   onSave: (band: { low: number; high: number } | null) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const low = draft?.low ?? String(band.low);
   const high = draft?.high ?? String(band.high);
   const lowNumber = Math.round(Number(low));

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import {
   companyBuildingId,
   companyBuildingsHere,
@@ -15,6 +14,7 @@ import {
   companyCartsHere,
   COMPANY_CART_CAPACITY,
 } from "@marinara-engine/shared";
+import { useSettingWords } from "../../hooks/use-setting-words";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { useChat } from "../../hooks/use-chats";
@@ -29,7 +29,7 @@ export function GameCompanyProperty() {
   return chatId ? <CompanyProperty key={chatId} chatId={chatId} /> : null;
 }
 function CompanyProperty({ chatId }: { chatId: string }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const { data, error, isPending, refetch, change } = useGameCompany(chatId);
   const send = (action: Record<string, unknown>) => change.mutate(action);
   const reason = change.error instanceof ApiError ? (change.error.payload as { reason?: string })?.reason : undefined;
@@ -289,7 +289,7 @@ function Reserve({
   send: (action: Record<string, unknown>) => void;
   busy: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const savedJob = view.company.members[r.id]?.job;
   const state = view.company.members[r.id];
   const placeId = r.post.kind === "place" ? r.post.placeId : undefined;
@@ -447,7 +447,7 @@ function SendCart({
   view: CompanyView;
   send: (action: Record<string, unknown>) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const [to, setTo] = useState(view.destinations?.[0]?.id ?? "");
   const [members, setMembers] = useState<string[]>([]);
   const [hired, setHired] = useState(0);
@@ -561,7 +561,7 @@ function SendCart({
 }
 
 function Convoy({ view, send }: { view: CompanyView; send: (action: Record<string, unknown>) => void }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const [destination, setDestination] = useState("stash");
   const [amount, setAmount] = useState(1);
   // the player's own bag under the persona's name, not "Player" beside it as another person (Sonnet modern
@@ -687,7 +687,7 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
   );
 }
 function Orders({ orders, save }: { orders: CompanyOrder[]; save: (orders: CompanyOrder[]) => void }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const [kind, setKind] = useState<CompanyOrder["kind"]>("keep");
   const [item, setItem] = useState("");
   const [count, setCount] = useState(1);

@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
 import {
   gameLifeSkillLevel,
   gameRecruitSkills,
@@ -7,6 +6,7 @@ import {
   worldHasMagic,
   type GameHiringReason,
 } from "@marinara-engine/shared";
+import { useSettingWords } from "../../hooks/use-setting-words";
 import { useChat } from "../../hooks/use-chats";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { useGameModeStore } from "../../stores/game-mode.store";
@@ -27,7 +27,7 @@ export function GameHiringBoard() {
   return chatId ? <HiringBoard key={chatId} chatId={chatId} /> : null;
 }
 function HiringBoard({ chatId }: { chatId: string }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const { data, isPending, error, hire, refetch } = useGameHiring(chatId);
   const { data: chat } = useChat(chatId);
   const magic = worldHasMagic(gameWorldKitFromMetadata(chat?.metadata));

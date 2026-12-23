@@ -68,7 +68,7 @@ const pmat = (c, o = {}) => std({ color: c, roughness: o.rough ?? .7, metalness:
 // ground: the material for a ground texture kind; gt: which ground kind each plan cell kind wears
 const KITS = {
   modern: {
-    walls: 'old', stele: true, roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: true, balc: true, mixed: true, bay: true, fascia: true, cellar: false,
+    walls: 'none', stele: true, roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: true, balc: true, mixed: true, bay: true, fascia: true, cellar: false,
     gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', lot: 'grass', road: 'cobble', bridge: 'setts', pier: 'pave' },
     ground: (day) => ({ setts: tmat(G.asphalt('#4a4a4e', '#424246', '#56565a'), { rough: .9 }), cobble: tmat(G.asphalt('#525256', '#4a4a4e', '#5e5e62'), { rough: .9 }),
       pave: tmat(G.slabs('#b8b4ac', '#aca8a0', '#8a8680')), path: tmat(G.slabs('#a8a49c', '#9c988f', '#807c74', 32)) }),
@@ -137,7 +137,7 @@ const KITS = {
   },
   // the 1920s: brick terraces and shopfronts with stone cornices, slate roofs on the houses, granite setts, gas lamps
   twenties: {
-    walls: 'old', roof: 'flat', mixed: true, timber: false, jetty: false, shutters: false, dormers: true, ale: false, flowers: true, balc: false, bay: true, fascia: true, cellar: true, gaslamp: true, lampC: 0xffd8a0,
+    walls: 'none', roof: 'flat', mixed: true, timber: false, jetty: false, shutters: false, dormers: true, ale: false, flowers: true, balc: false, bay: true, fascia: true, cellar: true, gaslamp: true, lampC: 0xffd8a0,
     gt: { lane: 'cobble', main: 'setts', street: 'setts', alley: 'cobble', quay: 'setts', lot: 'grass', bridge: 'setts', pier: 'floor_wood' },
     ground: () => ({ setts: tmat(G.setts('#7e7c78', '#74726e', '#8a8680', '#5e5c58'), { rough: .85 }), pave: tmat(G.slabs('#b4aea4', '#a8a298', '#8a847a', 32)) }),
     mats: (day) => ({

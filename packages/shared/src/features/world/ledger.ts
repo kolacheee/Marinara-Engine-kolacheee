@@ -82,6 +82,8 @@ export interface WorldLedgerEntry {
   note?: string;
   /** Time passing: how many days, 1 to 365. */
   days?: string;
+  /** Time passing within a day: how many hours, 1 to 23. The clock takes it; the world's own business does not. */
+  hours?: string;
   /** Something the Game Master narrates beyond the party, of a kind of change (`kind`). */
   event?: string;
   /** A pending outcome the Game Master holds, and on which ground; or lets go. */
@@ -255,6 +257,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "fact",
       "event",
       "days",
+      "hours",
       "hold",
       "release",
       "ground",
@@ -389,6 +392,13 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       const days = Number(entry.days);
       if (!Number.isInteger(days) || days < 1) return refuse("unreadable");
       entry.days = String(Math.min(WORLD_DAYS_CAP, days));
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    if (entry.hours !== undefined && !entry.deed) {
+      const hours = Math.round(Number(entry.hours));
+      if (!Number.isFinite(hours) || hours < 1) return refuse("unreadable");
+      entry.hours = String(Math.min(23, hours));
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -834,7 +844,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
     `- A named person of this world dies: [world: died="Their full name" place="Where they lived" note="how"]. Someone steps into their work and house; name them with successor="Full name" relation="${WORLD_SUCCESSIONS.join('" | "')}", or leave it and the world names them.`,
     `- People come to a settlement: [world: arrived="refugees" origin="where they came from" place="Name"], or arrived="settlers".`,
     ...worldHomesInstructions(),
-    `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"]. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
+    `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive). The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
     ...(kindsOn.length
       ? [
           `- Something you narrate beyond the party: [world: event="what happened" kind="..." place="Name"], kind one of ${kindsOn.join(", ")}.`,

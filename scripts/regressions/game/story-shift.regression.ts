@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
+  storyHoursMinutes,
   storyShiftMinutes,
 } from "../../../packages/server/src/services/game/story-shift.js";
 
@@ -28,4 +29,12 @@ assert.deepEqual(
   ),
   [{ name: "Trail rations", count: 9 }],
 );
+for (const [told, hours] of [
+  ["Six hours pass before the drain stirs.", 6],
+  ['[world: hours="3" result="ok"] The street empties. Two hours later a van pulls up.', 3],
+  ['"Two hours later he was dead," she says.', 0],
+  ['Ten hours later, dawn. [world: days="1"]', 0],
+  ["She has worked here for six hours.", 0],
+] as const)
+  assert.equal(storyHoursMinutes(told), hours * 60, told);
 console.log("story-shift: ok");
