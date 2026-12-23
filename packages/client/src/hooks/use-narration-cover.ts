@@ -10,24 +10,25 @@ export function useNarrationCover(hostRef: RefObject<HTMLElement | null>, on: bo
     const measure = () => {
       const host = hostRef.current;
       const box = document.querySelector<HTMLElement>('[data-game-narration="true"]');
-      if (!host) return;
+      if (!host || !box) {
+        setCover(0);
+        return;
+      }
       const h = host.getBoundingClientRect();
-      const b = box?.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
       // only a box shown over the view counts (in a town it is often laid out but behind the view)
       const shown =
-        !!box &&
-        !!b &&
         b.height > 0 &&
         b.left < h.right &&
         b.right > h.left &&
         box.contains(document.elementFromPoint(b.left + b.width / 2, Math.max(b.top, h.top) + 12));
-      const covers = shown ? h.bottom - Math.max(b!.top, h.top) : 0;
+      const covers = shown ? h.bottom - Math.max(b.top, h.top) : 0;
       setCover(Math.round(Math.max(0, Math.min(h.height, covers))));
     };
     measure();
-    const timer = window.setInterval(measure, 400);
+    const timer = setInterval(measure, 400);
     return () => {
-      window.clearInterval(timer);
+      clearInterval(timer);
       setCover(0);
     };
   }, [hostRef, on]);

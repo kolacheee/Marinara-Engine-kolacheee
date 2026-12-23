@@ -184,7 +184,12 @@ async function hydrateCompany(
     return {
       townId: town.id,
       townName: town.name,
-      perMonth: worldLandTax(value, worldLandTaxRate(world.world.seed, town)),
+      // a home with no price of its own is valued once: its tax stays as first set, not moving with the prices the
+      // party has seen since (playtest, 2026-12-23: a courtyard's tax read 1611, then 530, then 403 copper cash)
+      perMonth:
+        worth <= 0 && prior?.townId === town.id
+          ? prior.perMonth
+          : worldLandTax(value, worldLandTaxRate(world.world.seed, town)),
       // a home from before taxes were kept owes nothing for the past
       nextDay: prior?.nextDay ?? (first >= sinceDay ? first : sinceDay + WORLD_LAND_TAX_DAYS),
       ...(prior?.owed ? { owed: prior.owed, missed: prior.missed ?? 1 } : {}),
