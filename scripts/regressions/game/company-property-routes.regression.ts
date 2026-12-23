@@ -186,6 +186,16 @@ try {
   await chats.patchMetadata(chat.id, { gameWorldAt: null });
   assert.equal((await view()).placeId, town.id);
   await chats.patchMetadata(chat.id, { gameWorldAt: { ...town.at, place: town.name } });
+  // A walk that arrived at another town, not yet told: the company stands there, as the overworld shows it (P9).
+  const other = world.world.places.find((p) => p.rank !== undefined && p.id !== town.id)!;
+  await chats.patchMetadata(chat.id, {
+    gameWorldWalk: { id: "walk-1", from: town.id, to: other.id, days: 2, ways: ["road"] },
+  });
+  const walked = (await view()) as unknown as { placeId: string; reason?: string };
+  assert.equal(walked.placeId, other.id);
+  assert.notEqual(walked.reason, "elsewhere");
+  await chats.patchMetadata(chat.id, { gameWorldWalk: null });
+  assert.equal((await view()).placeId, town.id);
   result = await act(move);
   assert.equal(result.statusCode, 200, result.body);
   data = await view();

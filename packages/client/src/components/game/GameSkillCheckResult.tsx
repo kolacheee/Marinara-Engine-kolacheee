@@ -22,7 +22,9 @@ export function GameSkillCheckResult({ result, onDismiss }: GameSkillCheckResult
   return (
     <div
       className={cn(
-        "pointer-events-auto mx-auto mb-2 flex w-full max-w-md justify-center transition-all duration-300",
+        // In a short window the slot above the narration is lower than the card: it scrolls inside the slot rather
+        // than losing its top, dismiss button and all, under the slot's clipped edge (P9 playtest, 757 px high).
+        "pointer-events-auto mx-auto mb-2 flex min-h-0 w-full max-w-md shrink justify-center overflow-y-auto transition-all duration-300",
         animate ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
       )}
     >
