@@ -3,7 +3,7 @@
 import {
   activeGamePartyCards,
   marinaraBestiaryMenu,
-  marinaraBestiarySetting,
+  marinaraGameBestiarySetting,
   readMarinaraCardProgression,
   normalizeCharacterLookupName,
   rulesetBestiaryReactionNames,
@@ -276,10 +276,7 @@ export function marinaraEncounterBrief(
   hasRuleset: boolean,
 ): { menu: ReturnType<typeof marinaraBestiaryMenu>; region?: string } | null {
   if (hasRuleset || setupConfig?.marinaraClasses !== true) return null;
-  const setting = marinaraBestiarySetting(
-    typeof chatMeta?.gameWorldKit?.id === "string" ? chatMeta.gameWorldKit.id : null,
-    typeof setupConfig?.genre === "string" ? setupConfig.genre : null,
-  );
+  const setting = marinaraGameBestiarySetting({ ...chatMeta, gameSetupConfig: setupConfig });
   const levels = activeGamePartyCards(chatMeta).flatMap((card: Record<string, unknown>) => {
     const progression = readMarinaraCardProgression(card.marinara);
     return progression && !progression.fallen ? [progression.level] : [];

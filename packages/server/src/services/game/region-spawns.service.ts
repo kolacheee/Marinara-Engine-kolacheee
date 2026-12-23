@@ -13,7 +13,7 @@ import {
   gameDungeonMapFromMetadata,
   lastGamePlace,
   marinaraBestiaryMenu,
-  marinaraBestiarySetting,
+  marinaraGameBestiarySetting,
   marinaraEnemyFamily,
   marinaraEnemyName,
   marinaraRandom,
@@ -83,10 +83,7 @@ export function regionSpawnGame(
   if (!game || setup?.marinaraClasses !== true || chatMeta?.gameRuleset) return null;
   // On a dungeon map the site's own foes hold (the dungeon spawns): the region's never apply there.
   if (gameDungeonMapFromMetadata(chatMeta) !== null) return null;
-  const setting = marinaraBestiarySetting(
-    typeof chatMeta?.gameWorldKit?.id === "string" ? chatMeta.gameWorldKit.id : null,
-    typeof setup?.genre === "string" ? setup.genre : null,
-  );
+  const setting = marinaraGameBestiarySetting(chatMeta);
   if (!setting) return null;
   const partyLevels = activeGamePartyCards(chatMeta ?? {}).flatMap((card: Record<string, unknown>) => {
     const progression = readMarinaraCardProgression(card.marinara);

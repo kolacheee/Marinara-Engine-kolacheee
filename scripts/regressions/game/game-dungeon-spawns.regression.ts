@@ -329,6 +329,12 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
   if (held.role === "guard") assert.ok(!dungeonGuardMarks(later, 5).some((mark) => mark.area === held.area));
   // A game without Classic classes has no dungeon foes.
   assert.equal(dungeonSiteHere({ meta, setup: { marinaraClasses: false }, world: null }), null);
+  // A kit of the game's own and a genre that names no setting still say whose foes live here, by the kit's family;
+  // such a game's caves stood empty (wuxia playtest, 2026-12-23).
+  const starter = WORLD_STARTER_KITS.find((kit) => kit.id === "wuxia_xianxia")!;
+  const own = { marinaraClasses: true, genre: "Historical drama" };
+  const named = { ...meta, gameWorldKit: { ...starter, id: "nine_rivers", family: "wuxia" } };
+  assert.equal(dungeonSiteHere({ meta: named, setup: own, world: null })?.setting, "wuxia_xianxia");
 }
 
 // Floors (owner 2026-11-13: separate maps per floor): a place's floors are its own maps, the first the

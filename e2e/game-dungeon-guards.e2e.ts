@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   dungeonFromGameDungeonMap,
+  dungeonPath,
   dungeonWalkable,
   gameDungeonMapFromDungeon,
   gameDungeonSiteMap,
@@ -56,6 +57,69 @@ test("a crypt's holders stand guard on its map", async ({ page, request }, testI
   await expect(view).toHaveAttribute("data-tiles", /plain|image/);
   await page.waitForTimeout(1500);
   await view.screenshot({ path: testInfo.outputPath("dungeon-guards.png") });
+});
+
+/** Walking in on the guards stops the party there and starts the fight (the 3D view let it stroll past, 2026-12-23). */
+test("a guard post catches the party that walks in", async ({ page, request }) => {
+  test.setTimeout(180_000);
+  const created = await request.post("/api/chats", { data: { name: "Caves", mode: "game", characterIds: [] } });
+  const chatId = ((await created.json()) as { id: string }).id;
+  const map = gameDungeonMapFromDungeon(generateDungeonMap("cave_rock", 9, "medium"), "Grey Caves", "map-1");
+  const patch = (gameDungeonMap: typeof map) =>
+    request.patch(`/api/chats/${chatId}/metadata`, {
+      data: {
+        gameId: `caves-${chatId}`,
+        gameSessionStatus: "active",
+        gameIntroPresented: true,
+        gameStyle: "overworld",
+        gameImageAutoGenerationEnabled: false,
+        enableAgents: false,
+        enableTools: false,
+        gameTime: { day: 2, hour: 9, minute: 0 },
+        gameSetupConfig: { marinaraClasses: true, genre: "fantasy" },
+        gameWorldKit: { id: "high_fantasy" },
+        gameDungeonMap,
+        gameDungeonView: "map",
+      },
+    });
+  await patch(map);
+  await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The cave is quiet." } });
+  const { guards } = (await (await request.get(`/api/game/${chatId}/map`)).json()) as {
+    guards: Array<{ x: number; y: number; area: number }>;
+  };
+  // The party stands just outside a guarded room: the last cell of the way there that is in no room of the guards'.
+  const cells = dungeonFromGameDungeonMap(map);
+  const guard = guards[0]!;
+  const room = map.rooms[guard.area - 1]!;
+  const inside = (at: { x: number; y: number }) =>
+    at.x >= room.x && at.x < room.x + room.w && at.y >= room.y && at.y < room.y + room.h;
+  const way = dungeonPath(cells, map.entrance, guard)!;
+  const door = way.findIndex(inside);
+  await patch({ ...map, at: way[door - 1] ?? map.entrance });
+  await openGame(page, chatId);
+  const view = page.locator('[data-component="DungeonMapView"]');
+  await expect(view).toHaveAttribute("data-can-walk", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => "__dungeon3d" in window, null, { timeout: 60_000 });
+  const init = page.waitForRequest((sent) => sent.url().includes("/encounter/init"), { timeout: 60_000 });
+  await page.waitForTimeout(2000);
+  const target = way[door]!;
+  await view
+    .locator("canvas")
+    .first()
+    .evaluate(
+      (element, [x, y]) => {
+        const scene = (
+          window as unknown as { __dungeon3d: { screenOf(x: number, y: number): { x: number; y: number } } }
+        ).__dungeon3d;
+        const rect = element.getBoundingClientRect();
+        const at = scene.screenOf(x!, y!);
+        const point = { clientX: rect.left + at.x, clientY: rect.top + at.y, bubbles: true, pointerId: 1 };
+        element.dispatchEvent(new PointerEvent("pointerdown", point));
+        element.dispatchEvent(new PointerEvent("pointerup", point));
+      },
+      [target.x, target.y],
+    );
+  await init;
 });
 
 /** Floors (owner 2026-11-13: separate maps per floor): from the way down the party goes to the next floor,

@@ -19,7 +19,7 @@ import {
   gameDungeonSitesFromMetadata,
   gameDungeonSitesWith,
   dungeonSiteAfterWin,
-  marinaraBestiarySetting,
+  marinaraGameBestiarySetting,
   normalizeGameDifficulty,
   readMarinaraCardProgression,
   worldHistory,
@@ -60,11 +60,7 @@ export function dungeonSpawnSetting(
   setup: Record<string, unknown> | null | undefined,
 ): MarinaraBestiarySetting | null {
   if (setup?.marinaraClasses !== true || meta.gameRuleset) return null;
-  const kit = meta.gameWorldKit as { id?: unknown } | undefined;
-  return marinaraBestiarySetting(
-    typeof kit?.id === "string" ? kit.id : null,
-    typeof setup.genre === "string" ? setup.genre : null,
-  );
+  return marinaraGameBestiarySetting({ ...meta, gameSetupConfig: setup });
 }
 
 /** The game's day, for cleared areas. */

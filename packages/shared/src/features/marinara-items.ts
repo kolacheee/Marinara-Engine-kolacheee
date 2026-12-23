@@ -2289,7 +2289,8 @@ export function marinaraRollLoot(input: {
       if (boon) items.push(boon);
     }
   }
-  return { gold: Math.round(gold * (1 + (input.goldPct ?? 0))), items };
+  // Kept to a hundredth of a mark: a mark is worth 30 cash or 20 dollars, so whole marks paid small fights alike.
+  return { gold: Math.round(gold * (1 + (input.goldPct ?? 0)) * 100) / 100, items };
 }
 
 /**

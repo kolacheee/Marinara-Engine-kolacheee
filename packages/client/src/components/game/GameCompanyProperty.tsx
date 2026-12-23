@@ -31,7 +31,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
   const send = (action: Record<string, unknown>) => change.mutate(action);
   const reason = change.error instanceof ApiError ? (change.error.payload as { reason?: string })?.reason : undefined;
   return (
-    <section className="ov-gpane__reserve min-w-0" aria-label={t("game.company.title")}>
+    <section id="game-company" className="ov-gpane__reserve min-w-0" aria-label={t("game.company.title")}>
       <p className="ov-gpane__label">{t("game.company.title")}</p>
       {isPending ? <p role="status">{t("game.company.loading")}</p> : null}
       {error ? (

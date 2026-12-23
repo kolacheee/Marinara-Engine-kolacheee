@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { ArrowDownToLine, ArrowLeft, DoorOpen, Loader2 } from "lucide-react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
+import { useOverhaulStore } from "../../stores/overhaul.store";
 import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
@@ -88,6 +89,15 @@ const SCENE_CSS = `
 
 /** The scene's season from the world's: the town generator draws summer, autumn and winter. */
 const sceneSeason = (season: string | undefined) => (season === "autumn" || season === "winter" ? season : "summer");
+
+/** Opens the game pane on the company's page, over the scene where there is no room beside it. */
+function openCompanyPage() {
+  const pane = useOverhaulStore.getState();
+  pane.setGamePaneTab("party");
+  if (!pane.gamePaneOpen || pane.gamePaneMadeRoom) pane.setGamePaneForced(true);
+  pane.setGamePaneOpen(true);
+  window.setTimeout(() => document.getElementById("game-company")?.scrollIntoView({ block: "start" }), 150);
+}
 
 /** The party's property that is a building in the town: a stall and a field stand out of doors, in no house. */
 const housed = (homes: readonly WorldHome[] | undefined) =>
@@ -499,6 +509,8 @@ export function Hd2dTownView({
           },
           // E beside a stall, a guard or a passer-by: the story is told the party goes up to them, as a door is.
           onTalk: (who) => {
+            // The party's own stall or cart: its page, where goods, prices and whoever sells there are set.
+            if (who.kind === "company") openCompanyPage();
             if (!live.current.canWalk) return;
             const label =
               (who.kind === "indoors" || who.kind === "person" || who.kind === "child"

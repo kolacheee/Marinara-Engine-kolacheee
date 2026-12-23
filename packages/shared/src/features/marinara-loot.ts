@@ -5,7 +5,7 @@
 // the inventory and gold in the setting's own coin. Pure: the server adds what this returns.
 
 import type { MarinaraFighter } from "./marinara-combat.js";
-import { marinaraBestiarySetting, marinaraEnemyFamily } from "./marinara-bestiary.js";
+import { marinaraBestiarySetting, marinaraEnemyFamily, type MarinaraBestiarySetting } from "./marinara-bestiary.js";
 import {
   MARINARA_ACCESSORY_SLOTS,
   MARINARA_ITEM_SETTINGS,
@@ -29,8 +29,37 @@ import {
   type MarinaraItemSetting,
 } from "./marinara-items.js";
 import { gameWorldKitFromMetadata, type WorldKit } from "../schemas/world-kit.schema.js";
-import { worldKitArtFamily } from "./world/art-family.js";
+import { gameArtFamily, worldKitArtFamily } from "./world/art-family.js";
 import type { GameInventoryQuality } from "../utils/game-inventory-stacks.js";
+
+/** The bestiary setting an art family stands for, when neither the kit's id nor the genre names one. */
+const FAMILY_BESTIARY: Readonly<Record<string, MarinaraBestiarySetting>> = {
+  fantasy: "high_fantasy",
+  wuxia: "wuxia_xianxia",
+  modern: "modern_day",
+  jazz_age: "the_1920s",
+  scifi: "space_opera",
+  wasteland: "post_apocalyptic",
+};
+
+/**
+ * Whose foes a game meets: its starter kit's, else its genre's, else its kit's or premise's art family's. A game on a
+ * kit of its own whose genre names no setting ("historical drama") had nobody in its caves and none on its roads.
+ */
+export function marinaraGameBestiarySetting(
+  metadata: Record<string, unknown> | null | undefined,
+): MarinaraBestiarySetting | null {
+  const kit = metadata?.gameWorldKit as { id?: unknown } | null | undefined;
+  const setup = metadata?.gameSetupConfig as { genre?: unknown } | null | undefined;
+  return (
+    marinaraBestiarySetting(
+      typeof kit?.id === "string" ? kit.id : null,
+      typeof setup?.genre === "string" ? setup.genre : null,
+    ) ??
+    FAMILY_BESTIARY[gameArtFamily(metadata) ?? ""] ??
+    null
+  );
+}
 
 /** Where a game's items come from: its starter kit, else its own kit's art family, else its genre. */
 export function marinaraGameItemPlace(metadata: Record<string, unknown> | null | undefined): MarinaraItemPlace {

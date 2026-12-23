@@ -545,6 +545,12 @@ export function DungeonMapView({
       if (result.step?.trap) toast.warning(t("game.dungeon.trapSprung"));
       const points = [centreOf(kept.at), ...result.path.map(centreOf)];
       const duration = Math.min(WALK_LONGEST_MS, Math.max(300, result.path.length * WALK_MS_PER_CELL));
+      // Walked in on foes: they have the party, and the fight starts where it stands.
+      const caught = () => {
+        if (!result.step?.met || !mountedRef.current) return;
+        toast.warning(t("game.dungeon.caught", { room: result.step.met.name }));
+        onCaught?.();
+      };
       setWalking(true);
       if (api3d.current) {
         // The 3D scene walks the path itself; the clock moves once it arrives (or by the clock, should it stall).
@@ -559,6 +565,7 @@ export function DungeonMapView({
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
+        caught();
         return;
       }
       const started = performance.now();
@@ -577,11 +584,7 @@ export function DungeonMapView({
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
-        // Walked in on foes: they have the party, and the fight starts where it stands.
-        if (result.step?.met && mountedRef.current) {
-          toast.warning(t("game.dungeon.caught", { room: result.step.met.name }));
-          onCaught?.();
-        }
+        caught();
       };
       const fallback = setTimeout(end, duration + 500);
       endWalkRef.current = end;
