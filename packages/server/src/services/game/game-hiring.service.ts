@@ -16,6 +16,7 @@ import {
   type GameSetupConfig,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
+import type { WorldActsPending } from "@marinara-engine/shared";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
@@ -209,6 +210,20 @@ export function createGameHiring(db: DB) {
             events: [{ title: "Companion hired", content: `${offer.name}: ${offer.feeSaid}.` }],
             metadata: {
               ...merged.patch,
+              // The Game Master hears of the hire at the next turn, or it meets them as a stranger (Sonnet wuxia
+              // playtest, 2026-12-23: Pan Peizhi, hired from the board, sat eating alone and was offered as someone to
+              // go and talk to).
+              gameActsPending: {
+                lines: [
+                  ...(((current.gameActsPending as WorldActsPending | undefined)?.lines ?? []) as string[]),
+                  `hired ${offer.name} from the hiring board in ${place.name} for ${offer.feeSaid}; ${offer.name} is ${
+                    (merged.patch.gameReserves ?? []).some((r) => r.id === recruitId)
+                      ? "now one of the company, in reserve"
+                      : "now travelling with the party"
+                  }, not a stranger`,
+                ].slice(-60),
+                notable: true,
+              },
               // a hire starts afresh, whatever an earlier time with the company left in the book (Sonnet company
               // playtest, 2026-12-23: Aldren, rehired for 8 silver, walked out at the first day's upkeep)
               gameLoyalty: Object.fromEntries(

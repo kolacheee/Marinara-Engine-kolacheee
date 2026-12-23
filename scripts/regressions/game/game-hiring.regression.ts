@@ -135,6 +135,12 @@ try {
   assert.equal((current.gameReserves as { name: string }[]).filter((r) => r.name === offer.name).length, 1);
   assert.ok((await board()).offers.find((o) => o.id === offer.id)?.hired);
   assert.deepEqual(current.gameLoyalty, { other: { value: 40 } }, "a hire starts afresh");
+  // the Game Master hears of the hire at the next turn, so it does not meet them as a stranger
+  const told = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined)?.lines ?? [];
+  assert.ok(
+    told.some((line) => line.startsWith(`hired ${offer.name} from the hiring board`) && line.includes("in reserve")),
+    JSON.stringify(told),
+  );
   await chats.patchMetadata(chat.id, { gameTime: { day: 3, hour: 23, minute: 59 } });
   assert.deepEqual(
     (await board()).offers.map((o) => o.id),
