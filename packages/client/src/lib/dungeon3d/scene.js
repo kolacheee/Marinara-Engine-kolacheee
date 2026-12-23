@@ -584,7 +584,7 @@ export async function mountDungeon3d(host, opts) {
   tick(0, true);
   try { await renderer.compileAsync(scene, cam); } catch { /* older drivers: compiled on first draw */ }
   if (disposed) return null;
-  renderer.setAnimationLoop((now) => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (disposed) return; tick(dt); composer.render(); });
+  renderer.setAnimationLoop((now) => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (disposed || window.PAUSE) return; tick(dt); composer.render(); }); // window.PAUSE: the dev chat's capture holds it still, as the town
   if (opts.focus !== false) setTimeout(() => el.focus({ preventScroll: true }), 0);
   opts.onReady?.();
 

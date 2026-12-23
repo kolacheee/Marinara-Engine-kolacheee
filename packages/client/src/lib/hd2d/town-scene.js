@@ -1967,9 +1967,10 @@ function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav) { cv.hi
   const labels = [];
   for (const l of seen) { const al = Math.max(.42, Math.min(.95, 1.15 - l.d / 260)); c.fillStyle = ink + al + ')'; shape(l.kind, l.u, l.s);
     if (l.h >= 1.4 || l.d < 60) labels.push(l); }
-  c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center'; const used = [];
-  for (const l of labels.sort((a, b) => b.h - a.h || a.d - b.d)) { const w = c.measureText(l.name).width + 10; if (used.some(([a, b]) => l.u + w / 2 > a && l.u - w / 2 < b)) continue; used.push([l.u - w / 2, l.u + w / 2]);
-    c.fillStyle = day ? 'rgba(40,44,56,.85)' : 'rgba(220,226,240,.9)'; c.fillText(NM(l.name), l.u, Hd - 4); }
+  c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center'; const used = [], said = new Set();
+  // one label a name, on the nearest of them: a wuxia city's skyline read "Monastery" five times
+  for (const l of labels.sort((a, b) => b.h - a.h || a.d - b.d)) { const name = NM(l.name), w = c.measureText(name).width + 10; if (said.has(name) || used.some(([a, b]) => l.u + w / 2 > a && l.u - w / 2 < b)) continue; used.push([l.u - w / 2, l.u + w / 2]);
+    c.fillStyle = day ? 'rgba(40,44,56,.85)' : 'rgba(220,226,240,.9)'; said.add(name); c.fillText(name, l.u, Hd - 4); }
 }
 function inward(h) { const [dx, dy] = h.door; if (dy < h.y) return [0, 1]; if (dy > h.y + h.d) return [0, -1]; if (dx < h.x) return [1, 0]; if (dx > h.x + h.w) return [-1, 0]; const ax = h.x + h.w / 2 - dx, ay = h.y + h.d / 2 - dy; return Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]; }
 function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD; for (const h of world.P.HOUSES || []) { if (!h.cellarAt) continue; const d = Math.hypot(h.cellarAt[0] - L.pos.x, h.cellarAt[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
