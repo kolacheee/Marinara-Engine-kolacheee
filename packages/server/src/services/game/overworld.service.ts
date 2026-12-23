@@ -1163,6 +1163,7 @@ export function createOverworld(db: DB) {
   function overworldSupplyChips(
     supplies: Awaited<ReturnType<typeof overworldSupplyList>>,
     meta: Record<string, unknown>,
+    members?: number,
   ) {
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
     const held = overworldHeld(stacks);
@@ -1176,6 +1177,8 @@ export function createOverworld(db: DB) {
         names: supply.names,
         held: supply.names.reduce((sum, name) => sum + held(name), 0),
         short: state.short[supply.id] ?? 0,
+        // how many each use takes (a day's food for the whole party), for the map to warn a walk longer than the food
+        ...(members ? { perUse: (supply.per === "member" ? Math.max(1, members) : 1) * supply.count } : {}),
       }));
   }
 
@@ -2233,7 +2236,7 @@ export function createOverworld(db: DB) {
           return {
             ...(means ? { means: [...means.ways] } : {}),
             // a vehicle's upkeep only for a vehicle the party has
-            supplies: overworldSupplyChips(supplies, meta),
+            supplies: overworldSupplyChips(supplies, meta, await overworldMembers(chatId, meta)),
             sight: await overworldSight(chatId, meta, world),
             // Buildings the story placed beside another (ledger "stands", fork): each such town's named buildings, so the
             // map's miniature town is planned with the real building beside its anchor, as the walked town is.

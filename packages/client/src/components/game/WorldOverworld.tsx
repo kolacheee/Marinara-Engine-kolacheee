@@ -1264,6 +1264,23 @@ export function WorldOverworld({
             ) : route ? (
               <>
                 <div className="mt-2">{tripText(route.days)}</div>
+                {/* a trip longer than the food carried says so before setting out: the outOf chip only shows once
+                    the food has already run out on the road */}
+                {(() => {
+                  const food = overworld?.supplies?.find((supply) => supply.use === "day" && supply.perUse);
+                  if (!food?.perUse) return null;
+                  const fed = Math.floor(food.held / food.perUse);
+                  if (fed >= Math.ceil(route.days)) return null;
+                  return (
+                    <div className="text-amber-200" data-component="WorldOverworld.FoodShort">
+                      {t("game.overworld3d.foodShortTrip", {
+                        count: fed,
+                        food: food.label,
+                        trip: tripText(route.days),
+                      })}
+                    </div>
+                  );
+                })()}
                 <div className="text-white/55">
                   {t("game.overworld.tripBy", {
                     ways: [

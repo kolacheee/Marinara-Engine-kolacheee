@@ -1181,7 +1181,16 @@ export interface OverworldState {
   /** Fast travel only by what the party can take: the kit's way ids open to it (none: every way). */
   means?: string[];
   /** Supplies (supplies.ts, fork): what the party holds of each and how many uses each has gone short. */
-  supplies?: Array<{ id: string; label: string; use: string; names: string[]; held: number; short: number }>;
+  /** perUse: how many one use takes (a day's food for the party), when the read counted the party. */
+  supplies?: Array<{
+    id: string;
+    label: string;
+    use: string;
+    names: string[];
+    held: number;
+    short: number;
+    perUse?: number;
+  }>;
   /** How far the party sees now, in map cells (light sets it at night). */
   sight?: number;
   /** Supplies for sale in the settlement the party stands in (none in the wild). */
