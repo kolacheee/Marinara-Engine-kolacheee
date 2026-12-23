@@ -184,6 +184,9 @@ export async function mountOverworld3d(host, opts) {
   const UNSEEN = SPACE ? null : buildUnseen(W, C, PAD); if (UNSEEN) scene.add(UNSEEN.mesh);
   // ---- danger view (region spawns): the land's level bands, a stepped wash (setDanger; none until it is given)
   const DANGER = SPACE ? null : buildDanger(W, C, PAD, day); if (DANGER) scene.add(DANGER.mesh);
+  // At night the view turns up a plain light over the map, so the houses and trees on the wash are read, not cut out in
+  // black (company campaign, 2026-12-23). Built with the scene, so no shader is rebuilt when the view opens.
+  const reading = DANGER && !day ? new THREE.HemisphereLight(0xc8d2ea, 0x6a6470, 0) : null; if (reading) scene.add(reading);
 
   // ---- free roaming (WASD moves the party; the Engine's own rules say where it may step): the steps are
   // gathered as map points and handed over in batches (opts.onRoam), at most a second's walk at a time
@@ -304,7 +307,7 @@ export async function mountOverworld3d(host, opts) {
     setNodes(list) { NODES.set(list || []); nodeNear = undefined; },
     nodeList() { return NODES.list(); },
     setSeen(width, height, bits) { UNSEEN?.set(width, height, bits); },
-    setDanger(width, height, levels) { DANGER?.set(width, height, levels); },
+    setDanger(width, height, levels) { DANGER?.set(width, height, levels); if (reading) reading.intensity = DANGER.on() ? 2.4 : 0; },
     haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; roam.auto = null; if (at) setParty(at[0], at[1]); },
     /** Free roaming: the party walks itself toward a map cell (fractions allowed) until it is `within` of it, the way
      *  the keys walk it (same rules, same batches to the Engine); a key pressed takes over. False when not roaming. */

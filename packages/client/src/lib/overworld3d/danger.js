@@ -28,6 +28,7 @@ export function buildDanger(W, C, PAD, day = true) {
   const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 6; mesh.name = 'danger';
   return {
     mesh,
+    on: () => mat.visible,
     // levels: per map cell (y * width + x) the band's low level, 0 for none; null hides the view
     set(width, height, levels) {
       if (!levels || width !== w || height !== h) { mat.visible = false; return; }
