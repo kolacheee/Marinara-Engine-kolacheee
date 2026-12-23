@@ -1626,6 +1626,15 @@ export function GameCombatUI({
     [party, enemies, round],
   );
 
+  // A scene fight the party got out of ends at once, as an ordinary Flee does: the battle used to stay on "Resolving
+  // actions..." with the only way on a button in the strip under it (playtest, 2026-12-23: ten minutes on the spinner).
+  const fledEnded = useRef(false);
+  useEffect(() => {
+    if (directedOutcome !== "flee" || fledEnded.current) return;
+    fledEnded.current = true;
+    onCombatEnd("flee", buildSummary("flee"));
+  }, [directedOutcome, onCombatEnd, buildSummary]);
+
   const activePlayer = party[activePlayerIndex] ?? null;
   const selectedSkill = activePlayer?.skills?.find((skill) => skill.id === selectedSkillId) ?? null;
   const selectedItemEffect = selectedItemName ? getCombatItemEffect(selectedItemName, combatItemEffects) : undefined;
