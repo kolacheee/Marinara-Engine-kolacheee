@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { openGame, savedInventory, seedFight, startFight, withImports } from "./game-ruleset-fight-fixture.js";
+import {
+  fightLog,
+  openGame,
+  savedInventory,
+  seedFight,
+  startFight,
+  withImports,
+} from "./game-ruleset-fight-fixture.js";
 import { openItems } from "./game-screen.js";
 
 /**
@@ -73,7 +80,7 @@ test("a bow shoots what its archer carries, and a won fight picks some of it up"
       creature: "road_trouble/cinder-moth",
     });
     await page.goto("/");
-    const bow = page.getByRole("button", { name: /Hunting bow/ });
+    const bow = page.locator(".gm-tiles").getByRole("button", { name: /^Hunting bow/ });
     await expect(bow).toBeVisible({ timeout: 60_000 });
     await expect(bow).toContainText("3 to shoot");
     await bow.click();
@@ -81,10 +88,13 @@ test("a bow shoots what its archer carries, and a won fight picks some of it up"
       (r) =>
         r.url().endsWith("/api/game/combat/director/command") && r.request().postDataJSON().command.type === "ruleset",
     );
-    await page.getByRole("button", { name: /Cinder-moth/ }).click();
+    await page
+      .locator(".gm-rulewin")
+      .getByRole("button", { name: /^Cinder-moth/ })
+      .click();
     const shot = await response;
     expect(shot.ok(), await shot.text()).toBeTruthy();
-    const fight = page.getByRole("region", { name: "Combat decisions" });
+    const fight = await fightLog(page);
     await expect(fight.getByText("Hunting bow: 1 left to shoot.", { exact: true })).toBeVisible();
     await expect(fight.getByText("Juno picks up 1 of their Arrows after the fight.", { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("ruleset-ammo-shot.png"), fullPage: true });
@@ -141,7 +151,7 @@ test("an empty pistol is reloaded from the fight menu, and stays loaded on its s
     await page.goto("/");
 
     // Emptied last time: no shot, and a reload that says what it holds.
-    const reload = page.getByRole("button", { name: /^Reload Watch pistol/ });
+    const reload = page.locator(".gm-tiles").getByRole("button", { name: /^Reload Watch pistol/ });
     await expect(reload).toBeVisible({ timeout: 60_000 });
     await expect(reload).toContainText("0 of 1 loaded · 3 to load");
     await expect(page.getByRole("button", { name: /^Watch pistol/ })).toHaveCount(0);
@@ -153,7 +163,7 @@ test("an empty pistol is reloaded from the fight menu, and stays loaded on its s
     await reload.click();
     const loaded = await response;
     expect(loaded.ok(), await loaded.text()).toBeTruthy();
-    const fight = page.getByRole("region", { name: "Combat decisions" });
+    const fight = await fightLog(page);
     await expect(fight.getByText("Ada loads 1 into Watch pistol: 1 of 1 loaded.", { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("ruleset-ammo-reload.png"), fullPage: true });
     await expect

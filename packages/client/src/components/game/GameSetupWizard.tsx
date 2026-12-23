@@ -26,7 +26,18 @@ import {
 } from "@marinara-engine/shared";
 // Game: Setup Wizard (initial game setup modal)
 // ──────────────────────────────────────────────
-import { lazy, Suspense, useState, useMemo, useCallback, useEffect, useRef, useId, type ChangeEvent } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  type ReactNode,
+  useMemo,
+  useCallback,
+  useEffect,
+  useRef,
+  useId,
+  type ChangeEvent,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
@@ -61,7 +72,7 @@ import {
 } from "lucide-react";
 import { useOverhaulLook, useOverhaulStore } from "../../stores/overhaul.store";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
-import { SetupBlock, SetupMoreOptions, SetupPage, SetupSection, SetupTitleField } from "../chat/ChatSetupPage";
+import { SetupBlock, SetupPage, SetupSection, SetupTitleField } from "../chat/ChatSetupPage";
 import { OvRow } from "../overhaul/EditorChrome";
 import { OvIdeasMenu, OvMultiPick, type IdeaItem } from "../overhaul/OvMultiPick";
 import { Select } from "../ui/Select";
@@ -121,7 +132,8 @@ import { gameSetupStartPersonaId } from "../../lib/new-chat-persona";
 import { GameRulesetUpdate } from "./GameRulesetUpdate";
 import { GameSetupRulesChooser, GameSetupRulesetSheetStatus } from "./GameSetupRulesChooser";
 import { getCombatStyle, isBuiltInCombatStyle, listCombatStyles, resolveCombatStyle } from "./combat-styles";
-import { GameSetupWorldKitChooser, MapPackLock } from "./GameSetupWorldKitChooser";
+import { GameSetupWorldKitChooser, MapPackLock, worldKitPicture } from "./GameSetupWorldKitChooser";
+import { Key } from "./menu/parts";
 import { useExperienceMapPack } from "../../hooks/use-map-pack";
 import { useOverworldGamesEnabled } from "../../hooks/use-world-library";
 import {
@@ -596,6 +608,8 @@ function GameSetupWizardInner({
   const { t: localizeUi } = useUiTranslation();
   const prefersReducedMotion = useReducedMotion();
   const [step, setStep] = useState(0);
+  /** Which part of the setup page is open (new layout). */
+  const [pageStep, setPageStep] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
   const { data: installedPackages, isLoading: experiencesLoading } = useInstalledCapabilityPackages(true);
   const experiences = useMemo(
@@ -4738,51 +4752,81 @@ function GameSetupWizardInner({
     disabled?: boolean;
   }) => <SettingsSwitch className="ov-gsp__switch" labelPosition="start" labelClassName="flex-1" {...props} />;
 
-  const renderPageGame = () => (
-    <SetupSection title={localizeUi("game.setupPage.game")}>
-      <OvRow
-        label={localizeUi("ui.game.gamesetupwizard.sceneEffectsConnection")}
-        hint={localizeUi("ui.game.gamesetupwizard.handlesBackgroundsMusicWeatherAndCinematicEffectsAfterEach")}
-        top
-      >
+  // The setup's six steps. Each is one part of the same form, so any of them can be opened first.
+  const renderPageSetting = () => (
+    <SetupSection title={localizeUi("game.setupPage.steps.setting")}>
+      {isNewGame && (mapPack || mapPackUnreadable) && (
+        <MapPackLock
+          name={activeExperience?.manifest.name ?? ""}
+          pack={mapPack}
+          error={mapPackQuery.error instanceof Error ? mapPackQuery.error.message : null}
+          worldPath={mapPackWorld?.path ?? null}
+          onPickWorld={(path) => activeExperience && setMapPackPick({ experienceId: activeExperience.id, path })}
+        />
+      )}
+      {isNewGame && overworldChosen && !mapPack && !mapPackUnreadable && !mapPackPending && (
+        <GameSetupWorldKitChooser
+          required
+          kit={worldKit}
+          onChange={chooseWorldKit}
+          onImportWorld={(kit, world, story, snapshot) => {
+            chooseWorldKit(kit);
+            setWorldDraft(worldDraftFromWorld(world, story, snapshot));
+          }}
+          writeRequest={worldWriteRequest}
+        />
+      )}
+      <OvRow label={localizeUi("game.setupPage.genre")}>
         <div className="ov-grow ov-setup__field">
-          <ConnectionSelect
-            job={localizeUi("connections.picker.job.sceneEffects")}
-            value={sceneModelValue === "local" ? LOCAL_SIDECAR_CONNECTION_ID : sceneConnectionId}
-            onChange={(id) => {
-              if (id === LOCAL_SIDECAR_CONNECTION_ID) {
-                setUseLocalScene(true);
-                setSceneConnectionId(null);
-              } else {
-                setUseLocalScene(false);
-                setSceneConnectionId(id);
-              }
+          <OvMultiPick
+            label={localizeUi("game.setupPage.genre")}
+            options={GENRES}
+            learned={learnedGameSetupOptions?.genres ?? []}
+            value={genres}
+            onChange={(next) => {
+              genresChosenRef.current = true;
+              setGenres(next);
             }}
-            defaultLabel={localizeUi("ui.game.gamesetupwizard.skipUseInlineTagsFromGm")}
-            includeLocalSidecar={sidecarAvailable}
+            onForget={(value) => forgetGameSetupOption("genres", value)}
+            placeholder={localizeUi("game.setupPage.pickGenres")}
+            addLabel={localizeUi("game.setupPage.addYourOwn")}
             className={pageInput}
           />
         </div>
       </OvRow>
-      {pageSwitch({
-        label: localizeUi("game.setupPage.customParameters"),
-        description: localizeUi("ui.game.gamesetupwizard.leaveThisOffToUseTheSelectedConnectionS"),
-        checked: customizeParameters,
-        onChange: setCustomizeParameters,
-      })}
-      {customizeParameters && (
-        <div className="ov-gsp__nested">
-          <GenerationParametersFields
-            value={generationParameters}
-            provider={selectedGmConnection?.provider ?? null}
-            model={selectedGmConnection?.model ?? null}
-            baseUrl={typeof selectedGmConnection?.baseUrl === "string" ? selectedGmConnection.baseUrl : null}
-            treatAsLocalEndpoint={selectedGmConnection?.treatAsLocalEndpoint}
-            modelCapabilities={gmModelCapabilities}
-            onChange={setGenerationParameters}
+      <OvRow label={<label htmlFor={`${activeChatId}:setting`}>{localizeUi("ui.game.gamesetupwizard.setting")}</label>}>
+        <div className="ov-grow ov-setup__field ov-gsp__withideas">
+          <input
+            id={`${activeChatId}:setting`}
+            type="text"
+            value={setting}
+            onChange={(e) => setSetting(e.target.value)}
+            placeholder={localizeUi("ui.game.gamesetupwizard.describeYourWorld")}
+            className={pageInput}
+          />
+          <OvIdeasMenu
+            title={localizeUi("game.setupPage.settingIdeas")}
+            buttonLabel={localizeUi("game.setupPage.ideas")}
+            items={[...suggestionIdeas(settingSuggestions), ...learnedIdeas("settings", learnedSettings, setSetting)]}
+            onPick={(value) => applySuggestion(setSetting, value)}
           />
         </div>
-      )}
+      </OvRow>
+      <OvRow label={localizeUi("game.setupPage.tone")}>
+        <div className="ov-grow ov-setup__field">
+          <OvMultiPick
+            label={localizeUi("game.setupPage.tone")}
+            options={TONES}
+            learned={learnedGameSetupOptions?.tones ?? []}
+            value={tones}
+            onChange={setTones}
+            onForget={(value) => forgetGameSetupOption("tones", value)}
+            placeholder={localizeUi("game.setupPage.pickTones")}
+            addLabel={localizeUi("game.setupPage.addYourOwn")}
+            className={pageInput}
+          />
+        </div>
+      </OvRow>
       {isNewGame && !mapPack && (
         <OvRow
           label={localizeUi("game.style.label")}
@@ -4839,58 +4883,78 @@ function GameSetupWizardInner({
   );
 
   const renderPageWorld = () => (
-    <SetupSection title={localizeUi("game.setupPage.world")}>
-      <OvRow label={localizeUi("game.setupPage.genre")}>
-        <div className="ov-grow ov-setup__field">
-          <OvMultiPick
-            label={localizeUi("game.setupPage.genre")}
-            options={GENRES}
-            learned={learnedGameSetupOptions?.genres ?? []}
-            value={genres}
-            onChange={(next) => {
-              genresChosenRef.current = true;
-              setGenres(next);
-            }}
-            onForget={(value) => forgetGameSetupOption("genres", value)}
-            placeholder={localizeUi("game.setupPage.pickGenres")}
-            addLabel={localizeUi("game.setupPage.addYourOwn")}
-            className={pageInput}
-          />
-        </div>
-      </OvRow>
-      <OvRow label={<label htmlFor={`${activeChatId}:setting`}>{localizeUi("ui.game.gamesetupwizard.setting")}</label>}>
+    <SetupSection title={localizeUi("game.setupPage.steps.world")}>
+      {checkedWorldKit?.ok && !mapPackWorld && !mapPackUnreadable && !mapPackPending && (
+        <GameSetupWorldChooser
+          required
+          kit={checkedWorldKit.kit}
+          draft={worldDraft}
+          onChange={setWorldDraft}
+          lorebooks={lorebooks}
+          request={worldWriteRequest && { ...worldWriteRequest, playerGoals: playerGoals || undefined }}
+        />
+      )}
+      <OvRow
+        label={<label htmlFor={`${activeChatId}:language`}>{localizeUi("settings.application.language.label")}</label>}
+        hint={localizeUi("ui.game.gamesetupwizard.allNarrationAndDialogueWillBeWrittenInThis")}
+        top
+      >
         <div className="ov-grow ov-setup__field ov-gsp__withideas">
           <input
-            id={`${activeChatId}:setting`}
+            id={`${activeChatId}:language`}
             type="text"
-            value={setting}
-            onChange={(e) => setSetting(e.target.value)}
-            placeholder={localizeUi("ui.game.gamesetupwizard.describeYourWorld")}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            placeholder={localizeUi("ui.game.gamesetupwizard.english")}
             className={pageInput}
           />
           <OvIdeasMenu
-            title={localizeUi("game.setupPage.settingIdeas")}
-            buttonLabel={localizeUi("game.setupPage.ideas")}
-            items={[...suggestionIdeas(settingSuggestions), ...learnedIdeas("settings", learnedSettings, setSetting)]}
-            onPick={(value) => applySuggestion(setSetting, value)}
+            title={localizeUi("game.setupPage.languages")}
+            buttonLabel={localizeUi("game.setupPage.pick")}
+            icon={<Globe2 size={13} aria-hidden="true" />}
+            items={GAME_LANGUAGE_OPTIONS.map((option) => ({
+              value: option.label,
+              label: option.label === option.value ? option.label : `${option.label} (${option.value})`,
+            }))}
+            onPick={setLanguage}
           />
         </div>
       </OvRow>
-      <OvRow label={localizeUi("game.setupPage.tone")}>
-        <div className="ov-grow ov-setup__field">
-          <OvMultiPick
-            label={localizeUi("game.setupPage.tone")}
-            options={TONES}
-            learned={learnedGameSetupOptions?.tones ?? []}
-            value={tones}
-            onChange={setTones}
-            onForget={(value) => forgetGameSetupOption("tones", value)}
-            placeholder={localizeUi("game.setupPage.pickTones")}
-            addLabel={localizeUi("game.setupPage.addYourOwn")}
-            className={pageInput}
-          />
-        </div>
-      </OvRow>
+      {pageSwitch({
+        label: localizeUi("ui.chatSettings.translationsection.autoTranslateResponses"),
+        description: autoTranslate ? undefined : localizeUi("game.setup.translation.help"),
+        checked: autoTranslate,
+        onChange: setAutoTranslate,
+      })}
+      {autoTranslate && (
+        <OvRow
+          label={
+            <label htmlFor={`${activeChatId}:my-language`}>
+              {localizeUi("ui.chatSettings.translationsection.myLanguage")}
+            </label>
+          }
+          hint={localizeUi("game.setup.translation.help")}
+          top
+        >
+          <div className="ov-grow ov-setup__field">
+            <input
+              id={`${activeChatId}:my-language`}
+              value={translationLanguage}
+              onChange={(event) => setTranslationLanguage(event.target.value)}
+              maxLength={100}
+              className={pageInput}
+            />
+          </div>
+        </OvRow>
+      )}
+      <SetupBlock title={localizeUi("chat.setupPage.lorebooks")}>
+        <div className="ov-gsp space-y-4">{renderStep(4)}</div>
+      </SetupBlock>
+    </SetupSection>
+  );
+
+  const renderPageRules = () => (
+    <SetupSection title={localizeUi("game.setupPage.steps.rules")}>
       <OvRow label={localizeUi("ui.game.gamesetupwizard.difficulty")}>
         <div className="ov-grow ov-setup__field">
           <Select
@@ -4981,248 +5045,11 @@ function GameSetupWizardInner({
           {rulesetImportNotice}
         </p>
       )}
-      {isNewGame && (mapPack || mapPackUnreadable) && (
-        <MapPackLock
-          name={activeExperience?.manifest.name ?? ""}
-          pack={mapPack}
-          error={mapPackQuery.error instanceof Error ? mapPackQuery.error.message : null}
-          worldPath={mapPackWorld?.path ?? null}
-          onPickWorld={(path) => activeExperience && setMapPackPick({ experienceId: activeExperience.id, path })}
-        />
-      )}
-      {isNewGame && overworldChosen && !mapPack && !mapPackUnreadable && !mapPackPending && (
-        <GameSetupWorldKitChooser
-          required
-          kit={worldKit}
-          onChange={chooseWorldKit}
-          onImportWorld={(kit, world, story, snapshot) => {
-            chooseWorldKit(kit);
-            setWorldDraft(worldDraftFromWorld(world, story, snapshot));
-          }}
-          writeRequest={worldWriteRequest}
-        />
-      )}
-      {checkedWorldKit?.ok && !mapPackWorld && !mapPackUnreadable && !mapPackPending && (
-        <GameSetupWorldChooser
-          required
-          kit={checkedWorldKit.kit}
-          draft={worldDraft}
-          onChange={setWorldDraft}
-          lorebooks={lorebooks}
-          request={worldWriteRequest && { ...worldWriteRequest, playerGoals: playerGoals || undefined }}
-        />
-      )}
-      <OvRow
-        label={localizeUi("game.setupPage.rating")}
-        hint={
-          rating === "nsfw"
-            ? localizeUi("ui.game.gamesetupwizard.nsfwSexualContentOnlyHelp")
-            : localizeUi("ui.game.gamesetupwizard.sfwSexualContentOnlyHelp")
-        }
-        top
-      >
-        <div className="ov-grow ov-setup__field">
-          <Select
-            label={localizeUi("game.setupPage.rating")}
-            value={rating}
-            options={[
-              { value: "sfw", label: localizeUi("ui.game.gamesetupwizard.sfw") },
-              { value: "nsfw", label: localizeUi("ui.game.gamesetupwizard.nsfw") },
-            ]}
-            onChange={(value) => setRating(value === "nsfw" ? "nsfw" : "sfw")}
-            className={pageInput}
-          />
-          <details className="ov-gsp__details">
-            <summary>{localizeUi("ui.game.gamesetupwizard.editRatingGuidelines")}</summary>
-            <textarea
-              value={ratingGuidelinesDraft ?? defaultGameRatingGuidelines(rating, ratingOptions)}
-              onChange={(e) =>
-                // Text that matches the built-in guidelines stays unset, so it keeps following the rating.
-                setRatingGuidelinesDraft(
-                  e.target.value === defaultGameRatingGuidelines(rating, ratingOptions) ? null : e.target.value,
-                )
-              }
-              aria-label={localizeUi("ui.game.gamesetupwizard.editRatingGuidelines")}
-              maxLength={GAME_RATING_GUIDELINES_MAX_CHARS}
-              rows={7}
-              spellCheck={false}
-              className={cn(pageInput, "resize-y font-mono")}
-            />
-            <div className="ov-gsp__detailsfoot">
-              <span>{localizeUi("ui.game.gamesetupwizard.ratingGuidelinesHelp")}</span>
-              {ratingGuidelinesDraft !== null && (
-                <button type="button" className="ov-setup__btn" onClick={() => setRatingGuidelinesDraft(null)}>
-                  {localizeUi("ui.game.gamesetupwizard.resetRatingGuidelines")}
-                </button>
-              )}
-            </div>
-          </details>
-        </div>
-      </OvRow>
-      <div className="ov-gsp space-y-4">
-        <GameStoryBoundariesFields
-          compact
-          value={{ storyStyle, violence: ratingOptions.violence, contentBoundaries }}
-          onChange={(patch) => {
-            if (patch.storyStyle) setStoryStyle(patch.storyStyle);
-            if (patch.violence) setViolence(patch.violence);
-            if (patch.contentBoundaries !== undefined) setContentBoundaries(patch.contentBoundaries);
-          }}
-        />
-      </div>
-      <OvRow
-        label={<label htmlFor={`${activeChatId}:language`}>{localizeUi("settings.application.language.label")}</label>}
-        hint={localizeUi("ui.game.gamesetupwizard.allNarrationAndDialogueWillBeWrittenInThis")}
-        top
-      >
-        <div className="ov-grow ov-setup__field ov-gsp__withideas">
-          <input
-            id={`${activeChatId}:language`}
-            type="text"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            placeholder={localizeUi("ui.game.gamesetupwizard.english")}
-            className={pageInput}
-          />
-          <OvIdeasMenu
-            title={localizeUi("game.setupPage.languages")}
-            buttonLabel={localizeUi("game.setupPage.pick")}
-            icon={<Globe2 size={13} aria-hidden="true" />}
-            items={GAME_LANGUAGE_OPTIONS.map((option) => ({
-              value: option.label,
-              label: option.label === option.value ? option.label : `${option.label} (${option.value})`,
-            }))}
-            onPick={setLanguage}
-          />
-        </div>
-      </OvRow>
-      {pageSwitch({
-        label: localizeUi("ui.chatSettings.translationsection.autoTranslateResponses"),
-        description: autoTranslate ? undefined : localizeUi("game.setup.translation.help"),
-        checked: autoTranslate,
-        onChange: setAutoTranslate,
-      })}
-      {autoTranslate && (
-        <OvRow
-          label={
-            <label htmlFor={`${activeChatId}:my-language`}>
-              {localizeUi("ui.chatSettings.translationsection.myLanguage")}
-            </label>
-          }
-          hint={localizeUi("game.setup.translation.help")}
-          top
-        >
-          <div className="ov-grow ov-setup__field">
-            <input
-              id={`${activeChatId}:my-language`}
-              value={translationLanguage}
-              onChange={(event) => setTranslationLanguage(event.target.value)}
-              maxLength={100}
-              className={pageInput}
-            />
-          </div>
-        </OvRow>
-      )}
     </SetupSection>
   );
 
   const renderPageParty = () => (
-    <SetupSection title={localizeUi("game.setupPage.gameMaster")}>
-      <OvRow
-        label={localizeUi("game.setupPage.gameMaster")}
-        hint={
-          gmMode === "standalone"
-            ? localizeUi("ui.game.gamesetupwizard.aSnarkyNarratorRunningTheShow")
-            : localizeUi("ui.game.gamesetupwizard.useAnExistingCharacterAsGm")
-        }
-        top
-      >
-        <div className="ov-grow ov-setup__field">
-          <Select
-            label={localizeUi("game.setupPage.gameMaster")}
-            value={gmMode}
-            options={[
-              { value: "standalone", label: localizeUi("ui.game.gamesetupwizard.standaloneGm") },
-              { value: "character", label: localizeUi("ui.game.gamesetupwizard.characterGm") },
-            ]}
-            onChange={(mode) => setGmMode(mode as GameGmMode)}
-            className={pageInput}
-          />
-          {/* The Game Master's voice, under who runs the game; shown only once a voice is set up. */}
-          <GameVoicePicker
-            gmVoice={gmVoice}
-            onChange={(voice) => {
-              gmVoiceEdited.current = true;
-              setGmVoice(voice);
-            }}
-          />
-        </div>
-      </OvRow>
-      {gmMode === "character" && (
-        <OvRow label={localizeUi("game.setupPage.gmCharacter")} top>
-          <div className="ov-grow ov-setup__field">
-            <CharacterSelect kind="character" allowNone value={gmCharacterId} onChange={setGmCharacterId} />
-          </div>
-        </OvRow>
-      )}
-      {activeRuleset && (
-        <GameSetupRulesetSheetStatus
-          ruleset={activeRuleset}
-          partyCharacterIds={partyCharacterIds}
-          personaId={personaId}
-        />
-      )}
-      <div className="ov-gsp space-y-4">
-        <GameSetupGmIntro
-          value={gameIntro}
-          onChange={setGameIntro}
-          {...(experienceIntro ? { experience: experienceIntro } : {})}
-        />
-      </div>
-      <OvRow
-        label={<label htmlFor={`${activeChatId}:preferences`}>{localizeUi("game.setupPage.preferences")}</label>}
-        hint={localizeUi("ui.game.gamesetupwizard.optional")}
-        top
-      >
-        <div className="ov-grow ov-setup__field">
-          <div className="ov-gsp__withideas is-top">
-            <textarea
-              id={`${activeChatId}:preferences`}
-              value={preferences}
-              onChange={(e) => setPreferences(e.target.value)}
-              placeholder={localizeUi("ui.game.gamesetupwizard.anyExtraDetailsForTheGm")}
-              rows={3}
-              className={cn(pageInput, "resize-y")}
-            />
-            <OvIdeasMenu
-              title={localizeUi("game.setupPage.preferenceIdeas")}
-              buttonLabel={localizeUi("game.setupPage.ideas")}
-              items={[
-                ...PREFERENCE_SUGGESTIONS.map((value) => ({
-                  value,
-                  label: value,
-                  group: localizeUi("game.setupPage.suggestions"),
-                })),
-                ...learnedIdeas("preferences", learnedPreferences, setPreferences),
-              ]}
-              onPick={(value) => setPreferences((prev) => (prev ? `${prev}, ${value.toLowerCase()}` : value))}
-            />
-          </div>
-          {rememberedSetupText.preferences && preferences === rememberedSetupText.preferences && (
-            <RememberedTextNote onClear={() => setPreferences("")} />
-          )}
-        </div>
-      </OvRow>
-      {multiplayerRoster}
-    </SetupSection>
-  );
-
-  /**
-   * The quick path (panel p8-03): the party, who's playing, the goal and the Game Master's model, then Start. The
-   * game, world, Game Master and content settings sit folded under More options on the same page.
-   */
-  const renderPageQuick = () => (
-    <SetupSection title={localizeUi("game.setupPage.whosPlaying")}>
+    <SetupSection title={localizeUi("game.setupPage.steps.party")}>
       {multiplayerPlayers ? <p className="ov-setup__sub">{localizeUi("multiplayer.game.preparationHelp")}</p> : null}
       <OvRow
         label={
@@ -5294,6 +5121,13 @@ function GameSetupWizardInner({
           </div>
         </OvRow>
       )}
+      {multiplayerRoster}
+      {!multiplayerPlayers && <MultiplayerPrepareButton chatId={activeChatId} />}
+    </SetupSection>
+  );
+
+  const renderPageStory = () => (
+    <SetupSection title={localizeUi("game.setupPage.steps.story")}>
       <OvRow label={<label htmlFor={`${activeChatId}:goals`}>{localizeUi("game.setupPage.playerGoals")}</label>} top>
         <div className="ov-grow ov-setup__field">
           <div className="ov-gsp__withideas is-top">
@@ -5318,6 +5152,103 @@ function GameSetupWizardInner({
         </div>
       </OvRow>
       <OvRow
+        label={<label htmlFor={`${activeChatId}:preferences`}>{localizeUi("game.setupPage.preferences")}</label>}
+        hint={localizeUi("ui.game.gamesetupwizard.optional")}
+        top
+      >
+        <div className="ov-grow ov-setup__field">
+          <div className="ov-gsp__withideas is-top">
+            <textarea
+              id={`${activeChatId}:preferences`}
+              value={preferences}
+              onChange={(e) => setPreferences(e.target.value)}
+              placeholder={localizeUi("ui.game.gamesetupwizard.anyExtraDetailsForTheGm")}
+              rows={3}
+              className={cn(pageInput, "resize-y")}
+            />
+            <OvIdeasMenu
+              title={localizeUi("game.setupPage.preferenceIdeas")}
+              buttonLabel={localizeUi("game.setupPage.ideas")}
+              items={[
+                ...PREFERENCE_SUGGESTIONS.map((value) => ({
+                  value,
+                  label: value,
+                  group: localizeUi("game.setupPage.suggestions"),
+                })),
+                ...learnedIdeas("preferences", learnedPreferences, setPreferences),
+              ]}
+              onPick={(value) => setPreferences((prev) => (prev ? `${prev}, ${value.toLowerCase()}` : value))}
+            />
+          </div>
+          {rememberedSetupText.preferences && preferences === rememberedSetupText.preferences && (
+            <RememberedTextNote onClear={() => setPreferences("")} />
+          )}
+        </div>
+      </OvRow>
+      <OvRow
+        label={localizeUi("game.setupPage.rating")}
+        hint={
+          rating === "nsfw"
+            ? localizeUi("ui.game.gamesetupwizard.nsfwSexualContentOnlyHelp")
+            : localizeUi("ui.game.gamesetupwizard.sfwSexualContentOnlyHelp")
+        }
+        top
+      >
+        <div className="ov-grow ov-setup__field">
+          <Select
+            label={localizeUi("game.setupPage.rating")}
+            value={rating}
+            options={[
+              { value: "sfw", label: localizeUi("ui.game.gamesetupwizard.sfw") },
+              { value: "nsfw", label: localizeUi("ui.game.gamesetupwizard.nsfw") },
+            ]}
+            onChange={(value) => setRating(value === "nsfw" ? "nsfw" : "sfw")}
+            className={pageInput}
+          />
+          <details className="ov-gsp__details">
+            <summary>{localizeUi("ui.game.gamesetupwizard.editRatingGuidelines")}</summary>
+            <textarea
+              value={ratingGuidelinesDraft ?? defaultGameRatingGuidelines(rating, ratingOptions)}
+              onChange={(e) =>
+                // Text that matches the built-in guidelines stays unset, so it keeps following the rating.
+                setRatingGuidelinesDraft(
+                  e.target.value === defaultGameRatingGuidelines(rating, ratingOptions) ? null : e.target.value,
+                )
+              }
+              aria-label={localizeUi("ui.game.gamesetupwizard.editRatingGuidelines")}
+              maxLength={GAME_RATING_GUIDELINES_MAX_CHARS}
+              rows={7}
+              spellCheck={false}
+              className={cn(pageInput, "resize-y font-mono")}
+            />
+            <div className="ov-gsp__detailsfoot">
+              <span>{localizeUi("ui.game.gamesetupwizard.ratingGuidelinesHelp")}</span>
+              {ratingGuidelinesDraft !== null && (
+                <button type="button" className="ov-setup__btn" onClick={() => setRatingGuidelinesDraft(null)}>
+                  {localizeUi("ui.game.gamesetupwizard.resetRatingGuidelines")}
+                </button>
+              )}
+            </div>
+          </details>
+        </div>
+      </OvRow>
+      <div className="ov-gsp space-y-4">
+        <GameStoryBoundariesFields
+          compact
+          value={{ storyStyle, violence: ratingOptions.violence, contentBoundaries }}
+          onChange={(patch) => {
+            if (patch.storyStyle) setStoryStyle(patch.storyStyle);
+            if (patch.violence) setViolence(patch.violence);
+            if (patch.contentBoundaries !== undefined) setContentBoundaries(patch.contentBoundaries);
+          }}
+        />
+      </div>
+    </SetupSection>
+  );
+
+  const renderPageMaster = () => (
+    <SetupSection title={localizeUi("game.setupPage.steps.gm")}>
+      <OvRow
         // "Model", as on the other setup pages; the hint says it is the Game Master's (QC panel 7, p1-07).
         label={<label htmlFor={`${activeChatId}:gm-model`}>{localizeUi("chat.settings.connectionModel.label")}</label>}
         hint={localizeUi("ui.game.gamesetupwizard.gmModelHint")}
@@ -5337,18 +5268,129 @@ function GameSetupWizardInner({
           {languageConnections.length === 0 && <NeedsModelChip kind="chat" className="mt-1" />}
         </div>
       </OvRow>
+      <OvRow
+        label={localizeUi("game.setupPage.gameMaster")}
+        hint={
+          gmMode === "standalone"
+            ? localizeUi("ui.game.gamesetupwizard.aSnarkyNarratorRunningTheShow")
+            : localizeUi("ui.game.gamesetupwizard.useAnExistingCharacterAsGm")
+        }
+        top
+      >
+        <div className="ov-grow ov-setup__field">
+          <Select
+            label={localizeUi("game.setupPage.gameMaster")}
+            value={gmMode}
+            options={[
+              { value: "standalone", label: localizeUi("ui.game.gamesetupwizard.standaloneGm") },
+              { value: "character", label: localizeUi("ui.game.gamesetupwizard.characterGm") },
+            ]}
+            onChange={(mode) => setGmMode(mode as GameGmMode)}
+            className={pageInput}
+          />
+          {/* The Game Master's voice, under who runs the game; shown only once a voice is set up. */}
+          <GameVoicePicker
+            gmVoice={gmVoice}
+            onChange={(voice) => {
+              gmVoiceEdited.current = true;
+              setGmVoice(voice);
+            }}
+          />
+        </div>
+      </OvRow>
+      {gmMode === "character" && (
+        <OvRow label={localizeUi("game.setupPage.gmCharacter")} top>
+          <div className="ov-grow ov-setup__field">
+            <CharacterSelect kind="character" allowNone value={gmCharacterId} onChange={setGmCharacterId} />
+          </div>
+        </OvRow>
+      )}
+      {activeRuleset && (
+        <GameSetupRulesetSheetStatus
+          ruleset={activeRuleset}
+          partyCharacterIds={partyCharacterIds}
+          personaId={personaId}
+        />
+      )}
+      <div className="ov-gsp space-y-4">
+        <GameSetupGmIntro
+          value={gameIntro}
+          onChange={setGameIntro}
+          {...(experienceIntro ? { experience: experienceIntro } : {})}
+        />
+      </div>
+      <OvRow
+        label={localizeUi("ui.game.gamesetupwizard.sceneEffectsConnection")}
+        hint={localizeUi("ui.game.gamesetupwizard.handlesBackgroundsMusicWeatherAndCinematicEffectsAfterEach")}
+        top
+      >
+        <div className="ov-grow ov-setup__field">
+          <ConnectionSelect
+            job={localizeUi("connections.picker.job.sceneEffects")}
+            value={sceneModelValue === "local" ? LOCAL_SIDECAR_CONNECTION_ID : sceneConnectionId}
+            onChange={(id) => {
+              if (id === LOCAL_SIDECAR_CONNECTION_ID) {
+                setUseLocalScene(true);
+                setSceneConnectionId(null);
+              } else {
+                setUseLocalScene(false);
+                setSceneConnectionId(id);
+              }
+            }}
+            defaultLabel={localizeUi("ui.game.gamesetupwizard.skipUseInlineTagsFromGm")}
+            includeLocalSidecar={sidecarAvailable}
+            className={pageInput}
+          />
+        </div>
+      </OvRow>
+      {pageSwitch({
+        label: localizeUi("game.setupPage.customParameters"),
+        description: localizeUi("ui.game.gamesetupwizard.leaveThisOffToUseTheSelectedConnectionS"),
+        checked: customizeParameters,
+        onChange: setCustomizeParameters,
+      })}
+      {customizeParameters && (
+        <div className="ov-gsp__nested">
+          <GenerationParametersFields
+            value={generationParameters}
+            provider={selectedGmConnection?.provider ?? null}
+            model={selectedGmConnection?.model ?? null}
+            baseUrl={typeof selectedGmConnection?.baseUrl === "string" ? selectedGmConnection.baseUrl : null}
+            treatAsLocalEndpoint={selectedGmConnection?.treatAsLocalEndpoint}
+            modelCapabilities={gmModelCapabilities}
+            onChange={setGenerationParameters}
+          />
+        </div>
+      )}
+      <SetupBlock title={localizeUi("game.setupPage.features")}>
+        <div className="ov-gsp space-y-4">{renderStep(5)}</div>
+      </SetupBlock>
+      <SetupBlock title={localizeUi("game.setupPage.gmInstructions")}>
+        <div className="ov-gsp space-y-4">{renderStep(6)}</div>
+      </SetupBlock>
     </SetupSection>
   );
 
+  const pageSteps: Array<{ key: string; render: () => ReactNode }> = [
+    { key: "setting", render: renderPageSetting },
+    { key: "world", render: renderPageWorld },
+    { key: "rules", render: renderPageRules },
+    { key: "party", render: renderPageParty },
+    { key: "story", render: renderPageStory },
+    { key: "gm", render: renderPageMaster },
+  ];
   const pageMissing = !gmConnectionId ? localizeUi("game.setupPage.needsModel") : canStartMessage;
-  /** Something under More options must be fixed before Start works, so that part unfolds to show it. */
-  const foldedFieldNeedsFix =
-    experienceSeedInvalid ||
-    !!introProblem ||
-    mapPackUnreadable ||
-    !!(checkedWorldKit && !checkedWorldKit.ok) ||
-    !!(checkedWorld && !checkedWorld.ok) ||
-    (enableAgents && hierarchicalMapsInstalled && !!draftSpatialMap && !spatialMapTargetLocationCountValid);
+  /** The step whose field holds Start back; null when nothing does. */
+  const stepToFix =
+    experienceSeedInvalid || mapPackUnreadable || (checkedWorldKit && !checkedWorldKit.ok)
+      ? 0
+      : checkedWorld && !checkedWorld.ok
+        ? 1
+        : pageMissing
+          ? multiplayerPlayers?.some((player) => !player.personaName?.trim())
+            ? 3
+            : 5
+          : null;
   const pageFailure = setupFailureMessage ? (
     <div role="alert" className="ov-gsp__failure">
       <p>{setupFailureMessage}</p>
@@ -5371,6 +5413,14 @@ function GameSetupWizardInner({
         <SetupPage
           kind="game"
           eyebrow={localizeUi("navigation.chatSidebar.new.game")}
+          steps={pageSteps.map(({ key }) => localizeUi(`game.setupPage.steps.${key}`))}
+          step={pageStep}
+          onStep={setPageStep}
+          backdrop={
+            worldKit && overworldChosen && WORLD_STARTER_KITS.some((kit) => kit.id === worldKit.id)
+              ? worldKitPicture(worldKit.id)
+              : undefined
+          }
           title={
             <SetupTitleField
               name={gameName}
@@ -5378,7 +5428,6 @@ function GameSetupWizardInner({
               onRename={setGameName}
             />
           }
-          subtitle={localizeUi("game.setupPage.intro")}
           onClose={() => void cancelSetup()}
           inert={isLoading}
           footer={
@@ -5442,11 +5491,15 @@ function GameSetupWizardInner({
                       {localizeUi("ui.noodle.stageprofileview.s")}
                     </span>
                   </>
+                ) : pageMissing && stepToFix !== null && stepToFix !== pageStep ? (
+                  <button type="button" className="ov-setup__link" onClick={() => setPageStep(stepToFix)}>
+                    {pageMissing}
+                  </button>
                 ) : (
                   pageMissing
                 )}
               </span>
-              {isNewGame && !multiplayerPlayers && !isLoading && (
+              {pageStep === pageSteps.length - 1 && isNewGame && !multiplayerPlayers && !isLoading && (
                 <span className="ov-setup__defaults">
                   <button
                     type="button"
@@ -5457,6 +5510,16 @@ function GameSetupWizardInner({
                     {localizeUi(defaultsApplied ? "chat.wizard.defaults.reset" : "chat.wizard.defaults.save")}
                   </button>
                 </span>
+              )}
+              {pageStep < pageSteps.length - 1 && !isLoading && (
+                <button
+                  type="button"
+                  className="ov-setup__btn gm-setup__next"
+                  onClick={() => setPageStep(pageStep + 1)}
+                >
+                  {localizeUi("onboarding.actions.next")}
+                  <Key name="E" />
+                </button>
               )}
               <button
                 type="button"
@@ -5494,23 +5557,7 @@ function GameSetupWizardInner({
               {localizeUi("game.setupLore.missingImport", { count: missingImportedEntryCount })}
             </p>
           )}
-          {renderPageQuick()}
-          {/* Opens by itself when what holds Start back is one of its fields (a world kit or map to fix). */}
-          <SetupMoreOptions summary={localizeUi("game.setupPage.more")} openWhen={foldedFieldNeedsFix}>
-            {!multiplayerPlayers && <MultiplayerPrepareButton chatId={activeChatId} />}
-            {renderPageGame()}
-            {renderPageWorld()}
-            {renderPageParty()}
-            <SetupBlock title={localizeUi("chat.setupPage.lorebooks")}>
-              <div className="ov-gsp space-y-4">{renderStep(4)}</div>
-            </SetupBlock>
-            <SetupBlock title={localizeUi("game.setupPage.features")}>
-              <div className="ov-gsp space-y-4">{renderStep(5)}</div>
-            </SetupBlock>
-            <SetupBlock title={localizeUi("game.setupPage.gmInstructions")}>
-              <div className="ov-gsp space-y-4">{renderStep(6)}</div>
-            </SetupBlock>
-          </SetupMoreOptions>
+          {pageSteps[pageStep]!.render()}
         </SetupPage>
         {legacyExperienceDialog}
         {spatialTemplatePicker}

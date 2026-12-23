@@ -1,3 +1,4 @@
+import { fightLog } from "./game-ruleset-fight-fixture.js";
 import { getMovementRange, type RulesetDefinition } from "../packages/shared/src/index.js";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -181,20 +182,21 @@ for (const mode of ["classic", "tactical"] as const) {
       );
       await page.goto("/");
       const conditions = page.getByLabel("Combat conditions", { exact: true });
+      const choices = page.getByRole("region", { name: "Combat decisions" });
+      await expect(choices).toBeVisible({ timeout: 40000 });
+      await page.keyboard.press("i");
       await expect(conditions).toContainText("Storm");
       await expect(conditions).toContainText("Fire damage −15%; lightning damage +15%");
       await expect(conditions).toContainText(
         mode === "tactical" ? "Projectile accuracy −15 points" : "Projectile attack rolls −3",
       );
-      const choices = page.getByRole("region", { name: "Combat decisions" });
-      await expect(choices).toBeVisible({ timeout: 40000 });
+      await page.keyboard.press("Escape");
       const react = choices.getByRole("button", { name: /Unweave.*Level 3 slot/ });
       await expect(react).toBeVisible();
       await expect(choices.getByRole("button", { name: "Pass", exact: true })).toBeVisible();
       await page.reload();
       await expect(react).toBeVisible({ timeout: 40000 });
-      await expect(react).toBeFocused();
-      await expect(conditions).toContainText("Storm");
+      await expect(react).toHaveClass(/is-on/);
       // Change a catalog entry to prove saved events are localized at render time after reload.
       await page.evaluate(async () => {
         const { i18n } = (await import("/src/localization/i18n.ts" as string)) as PageI18nModule;
@@ -209,8 +211,8 @@ for (const mode of ["classic", "tactical"] as const) {
         const { useUIStore } = await import("/src/stores/ui.store.ts" as string);
         useUIStore.getState().setDebugMode(true);
       });
-      await choices.getByText("Recent combat events", { exact: true }).click();
-      await expect(choices.getByText(/^Translated event: .*Fireball\.$/)).toBeVisible();
+      await page.getByText("Recent combat events", { exact: true }).click();
+      await expect(page.getByText(/^Translated event: .*Fireball\.$/)).toBeVisible();
 
       await react.click({ trial: true });
       await page.screenshot({ path: testInfo.outputPath(`${mode}-reaction.png`), fullPage: true });
@@ -226,7 +228,7 @@ for (const mode of ["classic", "tactical"] as const) {
       expect(accepted.party[0]!.mp).toBe(22);
       // Reload cannot reopen the accepted counter or charge its last spell slot again.
       await page.reload();
-      await expect(choices).toBeVisible({ timeout: 40000 });
+      await expect(choices).toBeAttached({ timeout: 40000 });
       await expect(react).toHaveCount(0);
       const persisted = await request.get(`/api/game/combat/director/state?chatId=${chatId}&anchor=${anchor}`);
       expect((await persisted.json()).session.party[0].spellSlots["3"]).toBe(0);
@@ -411,18 +413,15 @@ test("Combat director ruleset: the ruleset's own menu resolves the fight and wri
     await expect(axeDetails).toContainText("1d6");
     await page.keyboard.press("Escape");
     await expect(axeDetails).toHaveCount(0);
-    // The ruleset's contests sit in a group of their own, and breaking free is not there while
-    // nothing holds on. A phone hides the group names to leave the stage its room (71bccc1de), so the
-    // group is found by its name and the heading is only looked for where it is shown.
+    // The ruleset's contests sit behind a button of their own, and breaking free is not there while nothing holds on.
+    await page.getByRole("button", { name: /^Contests/ }).click();
     const contests = page.getByRole("region", { name: "Contests", exact: true });
-    if ((page.viewportSize()?.width ?? 0) >= 640)
-      await expect(contests.getByText("Contests", { exact: true })).toBeVisible();
     // Its forecast is the chance to win it, not to hit.
     await expect(contests.getByRole("button", { name: /^Grab/ })).toContainText(/\d+% to win/);
     await expect(contests.getByRole("button", { name: /^Shove back/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Break free/ })).toHaveCount(0);
     await axe.click();
-    const target = page.getByRole("button", { name: /Cinder-moth/ });
+    const target = page.locator(".gm-rulewin").getByRole("button", { name: /^Cinder-moth/ });
     await expect(target).toBeVisible();
     const response = page.waitForResponse(
       (r) =>
@@ -434,7 +433,7 @@ test("Combat director ruleset: the ruleset's own menu resolves the fight and wri
 
     // The log prints the real arithmetic, in Ember Roads' own words: two six-sided dice plus the
     // stat the axe swings with, against a Guard.
-    const fight = page.getByRole("region", { name: "Combat decisions" });
+    const fight = await fightLog(page);
     await expect(
       fight.getByText(/^Juno attacks Cinder-moth with Road axe: \d+ \(\d+ \+ \d+\) \+ 3 = \d+ against Guard 5, a/u),
     ).toBeVisible();
@@ -631,21 +630,23 @@ test("Combat director ruleset: an attack is made in a style where initiative is 
 
     const spade = page.getByRole("button", { name: /^Spade/ });
     await expect(spade).toBeVisible({ timeout: 60000 });
-    // Everybody's number is on the status panel, since a player spends it. A phone folds the turn
-    // order away until it is tapped (71bccc1de); anywhere wider it is open from the start.
-    const fight = page.getByRole("region", { name: "Combat decisions" });
-    if ((page.viewportSize()?.width ?? 0) < 640) await fight.getByText("Turn order", { exact: true }).click();
-    await expect(fight.getByText(/^Initiative -?\d+$/).first()).toBeVisible();
+    // Everybody's number is in the fighters' window, since a player spends it.
+    await page.keyboard.press("i");
+    const fighters = page.getByRole("dialog", { name: "Fighters" });
+    await expect(fighters.locator("[data-combatant-row]")).toHaveCount(2);
+    await page.keyboard.press("Escape");
     // The option says only its chance: what it does depends on the style.
-    await expect(spade).toContainText(/\d+% to hit/);
-    await expect(spade).not.toContainText(/damage/);
+    await spade.focus();
+    const spadeDetails = page.getByRole("tooltip", { name: "Spade" });
+    await expect(spadeDetails).toContainText(/\d+% to hit/);
+    await expect(spadeDetails).not.toContainText(/damage/);
     await spade.click();
     // The style comes first, each with what it would do.
     await expect(page.getByText("How is Spade made?")).toBeVisible();
     const press = page.getByRole("button", { name: /^Press/ });
     await expect(press).toContainText(/initiative taken/);
     await press.click();
-    const target = page.getByRole("button", { name: /Grave-rat swarm/ });
+    const target = page.locator(".gm-rulewin").getByRole("button", { name: /^Grave-rat swarm/ });
     await expect(target).toBeVisible();
     const response = page.waitForResponse(
       (r) =>
@@ -655,7 +656,9 @@ test("Combat director ruleset: an attack is made in a style where initiative is 
     const swung = await response;
     expect(swung.ok(), await swung.text()).toBeTruthy();
     expect(swung.request().postDataJSON().command.style).toBe("press");
-    await expect(fight.getByText(/^Ada attacks Grave-rat swarm with Spade \(Press\): /u)).toBeVisible();
+    await expect(
+      (await fightLog(page)).getByText(/^Ada attacks Grave-rat swarm with Spade \(Press\): /u),
+    ).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("ruleset-style.png"), fullPage: true });
   } finally {
     if (createdChatId) await request.delete(`/api/chats/${createdChatId}`);
@@ -858,15 +861,8 @@ test("Combat director ruleset on a board: the walk, the log in paces, and the sw
     // A phone shows the board and the turn's options as two tabs; a wider screen shows both at once.
     const fight = page.getByRole("region", { name: "Combat decisions" });
     await expect(fight).toBeVisible({ timeout: 45000 });
-    const showTab = async (name: string) => {
-      const tab = page.getByRole("tab", { name, exact: true });
-      if (await tab.isVisible()) await tab.click();
-    };
 
-    // If the moth goes first, the start of Juno's turn switches a phone back to Actions.
-    // Wait for her turn before opening Board so it stays mounted while we read her starting cell.
     const move = page.getByRole("button", { name: /^Move/ });
-    await showTab("Actions");
     await expect(move).toBeVisible({ timeout: 45000 });
     await expect(move).toBeEnabled();
 
@@ -876,6 +872,10 @@ test("Combat director ruleset on a board: the walk, the log in paces, and the sw
       if (req.url().endsWith("/api/game/combat/director/command") && req.postDataJSON()?.command?.type === "ruleset")
         choices.push(req.postDataJSON().command.optionId);
     });
+    await page
+      .locator(".gm-tiles")
+      .getByRole("button", { name: /^Abilities/ })
+      .click();
     const toss = page.getByRole("button", { name: /^Coldfire Toss/ });
     const inspectAction = (name: string) =>
       page.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "Inspect action" });
@@ -905,7 +905,6 @@ test("Combat director ruleset on a board: the walk, the log in paces, and the sw
 
     // The board itself, one focusable square per cell, with the ruleset's own allowance beside it.
     const board = page.getByRole("group", { name: "Battlefield" });
-    await showTab("Board");
     await expect(board).toBeVisible({ timeout: 45000 });
     const token = page.locator('[data-combatant="juno"]');
     await expect(token).toBeVisible();
@@ -913,8 +912,6 @@ test("Combat director ruleset on a board: the walk, the log in paces, and the sw
     expect(from).toMatch(/^\d+,\d+$/u);
 
     // Walking: the menu offers it, the squares carry their cost in paces, and one of them is taken.
-    // A phone's "Turn and options" tab is "Actions", beside Board, Turn order and Log, since #8138.
-    await showTab("Actions");
     await expect(move).toBeVisible({ timeout: 45000 });
     await move.click();
     const reachable = board.locator('button[aria-label*="Can be walked to"]');
@@ -934,9 +931,11 @@ test("Combat director ruleset on a board: the walk, the log in paces, and the sw
     expect(walkResponse.ok(), await walkResponse.text()).toBeTruthy();
     await expect(token).not.toHaveAttribute("data-cell", from!);
 
-    // And the log says it in the ruleset's own distance, never in cells. A phone shows it on its Log tab.
-    await showTab("Log");
-    await expect(fight.getByText(/^Juno moves to \d+, \d+ for \d+ paces and has \d+ paces left\.$/u)).toBeVisible();
+    // And the log says it in the ruleset's own distance, never in cells.
+    await expect(
+      (await fightLog(page)).getByText(/^Juno moves to \d+, \d+ for \d+ paces and has \d+ paces left\.$/u),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
 
     // Walk until the axe has somebody to swing at, then swing by clicking the square they stand on.
     // Movement may be spent before and after an action, so the menu simply comes back with what is
@@ -982,13 +981,11 @@ test("Combat director ruleset on a board: the walk, the log in paces, and the sw
     }
     await page.reload();
     await expect(fight).toBeVisible({ timeout: 45000 });
-    await showTab("Board");
     await expect(board).toBeVisible({ timeout: 45000 });
     // Eight paces a turn on a board this size does not always close the distance inside the guard,
     // and a fight that ended while walking has nobody left to swing at. Either way the walk above is
     // what this case is for, and the swing is asked for only when the rules really offer it.
     if (inReach && !s.outcome) {
-      await showTab("Actions");
       await expect(axe).toBeVisible({ timeout: 45000 });
       await axe.click();
       const target = board.locator('button[aria-label*="Can be chosen as a target"]');
@@ -1001,11 +998,12 @@ test("Combat director ruleset on a board: the walk, the log in paces, and the sw
       await target.first().click();
       const swung = await swing;
       expect(swung.ok(), await swung.text()).toBeTruthy();
-      await showTab("Log");
       // Two six-sided dice plus the stat the axe swings with, against a Guard. Never who acts first
       // and never what a die showed: the server draws its own seed.
       await expect(
-        fight.getByText(/^Juno attacks Cinder-moth with Road axe: \d+ \(\d+ \+ \d+\) \+ 3 = \d+ against Guard \d+, a/u),
+        (await fightLog(page)).getByText(
+          /^Juno attacks Cinder-moth with Road axe: \d+ \(\d+ \+ \d+\) \+ 3 = \d+ against Guard \d+, a/u,
+        ),
       ).toBeVisible();
     }
     await page.screenshot({ path: testInfo.outputPath("ruleset-board.png"), fullPage: true });

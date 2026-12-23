@@ -408,6 +408,7 @@ import { createPortal } from "react-dom";
 import { useOverhaulLook, useOverhaulStore } from "../../stores/overhaul.store";
 import { openLibrarySection } from "../overhaul/library-navigation";
 import { GameMenu } from "./menu/GameMenu";
+import { SessionEnd } from "./menu/SessionEnd";
 import { CampPage } from "./menu/CampPage";
 import type { StoredMenuCard } from "./menu/game-menu-types";
 import { GameHudBar, GameHudPlace, GameHudQuest } from "./GameHud";
@@ -2818,6 +2819,8 @@ function GameSurfaceComponent({
   const updateChat = useUpdateChat();
   const branchChat = useBranchChat();
   const [replaySessionNumber, setReplaySessionNumber] = useState<number | null>(null);
+  /** The finished session whose summary screen was put away. */
+  const [sessionEndClosed, setSessionEndClosed] = useState<number | null>(null);
   const [replayBackgroundTag, setReplayBackgroundTag] = useState<string | null>(null);
   const [replaySpriteMessages, setReplaySpriteMessages] = useState<Message[]>([]);
   const replayActive = replaySessionNumber != null;
@@ -10255,7 +10258,7 @@ function GameSurfaceComponent({
       : null;
   // A fight on a board takes the whole chat area while its screen is up: the map, the party bar and the
   // Game toolbar's bubbles step aside, and the chat list folds away, coming back as it was after.
-  const boardFightOnScreen = useCombatScreenStore((state) => state.round !== null);
+  const boardFightOnScreen = useCombatScreenStore((state) => state.showing === "ruleset");
   useEffect(() => {
     if (!boardFightOnScreen) return;
     useUIStore.getState().hideSidebarForFight(true);
@@ -14985,6 +14988,24 @@ function GameSurfaceComponent({
       />
     ) : null;
 
+  const endedSession = sessionStatus === "concluded" ? sessionSummaries[sessionSummaries.length - 1] : undefined;
+  const sessionEnd =
+    endedSession &&
+    overhaulActive &&
+    sessionEndClosed !== endedSession.sessionNumber &&
+    !introCinematicActive &&
+    !replayActive &&
+    !combatUiActive ? (
+      <SessionEnd
+        summary={endedSession}
+        members={partyMembers}
+        starting={startSessionLocked}
+        onStart={handleStartNewSession}
+        onReplay={() => handleReplaySession(endedSession.sessionNumber)}
+        onClose={() => setSessionEndClosed(endedSession.sessionNumber)}
+      />
+    ) : null;
+
   const ovWrap = (surface: React.ReactElement) =>
     overhaulActive ? <div className="ov-gwrap">{surface}</div> : surface;
 
@@ -16264,6 +16285,7 @@ function GameSurfaceComponent({
         </GameTransitionManager>
 
         {gameMenu}
+        {sessionEnd}
 
         {/* Character sheet modal */}
         {characterSheetOpen && characterSheetCharId && partyCards[characterSheetCharId] && (

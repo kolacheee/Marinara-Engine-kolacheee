@@ -259,7 +259,9 @@ test("Hybrid battlefield preserves landmarks through a flying move, reload and r
     const start = (await snapshot(request, chatId))!;
     expect(Number.isInteger(start.seed)).toBeTruthy();
     expect(start.weather?.type).toBe("rain");
+    await page.keyboard.press("i");
     await expect(page.getByLabel("Combat conditions", { exact: true })).toContainText("Rain");
+    await page.keyboard.press("Escape");
     expect([start.grid.width, start.grid.height]).toEqual([14, 10]);
     expect(start.battlefield?.kind).toBe("generated");
     expect(start.battlefield?.kind === "generated" && start.battlefield.brief?.features).toEqual(brief.features);

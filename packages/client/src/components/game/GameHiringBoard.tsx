@@ -11,6 +11,10 @@ import { useChat } from "../../hooks/use-chats";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { ApiError } from "../../lib/api-client";
+import { figureLookQuery } from "../../lib/figure-look";
+import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
+import { PartyFigure } from "./menu/PartyFigure";
+import { usePartySpriteKit } from "./PartySpriteArt";
 
 const reasons: Record<GameHiringReason, string> = {
   place: "game.hiring.place",
@@ -30,73 +34,88 @@ function HiringBoard({ chatId }: { chatId: string }) {
   const { t } = useSettingWords();
   const { data, isPending, error, hire, refetch } = useGameHiring(chatId);
   const { data: chat } = useChat(chatId);
+  const kit = usePartySpriteKit();
   const magic = worldHasMagic(gameWorldKitFromMetadata(chat?.metadata));
   // A hire's note and error belong to the board it was made at: put them away when the board shows another place or
   // another day's recruits (Sonnet company playtest, 2026-12-23: "The recruit joined" under a town's new board).
   const boardKey = data ? `${data.placeName}:${data.refreshDay}` : "";
   const { reset } = hire;
   useEffect(() => reset(), [boardKey, reset]);
-  // The board belongs to a settlement's Party pane. It disappears when the party leaves.
+  // The board belongs to a settlement: it goes when the party leaves.
   if (data?.reason === "place") return null;
   const reason =
     hire.error instanceof ApiError
       ? (hire.error.payload as { reason?: GameHiringReason } | undefined)?.reason
       : undefined;
+  const waiting = data?.offers.filter((offer) => !offer.hired) ?? [];
+  const closed = data?.companyFull ? "game.hiring.full" : data?.noBed ? "game.hiring.bed" : null;
   return (
-    <section className="ov-gpane__reserve" aria-label={t("game.hiring.title")}>
-      <p className="ov-gpane__label">{t("game.hiring.title")}</p>
+    <section className="gm-hiring" aria-label={t("game.hiring.title")}>
+      {data ? (
+        <p className="gm-muted">{t("game.hiring.refresh", { place: data.placeName, day: data.refreshDay })}</p>
+      ) : null}
       {isPending ? <p role="status">{t("game.hiring.loading")}</p> : null}
       {error ? (
         <p role="alert">
           {t("game.hiring.failed")}{" "}
-          <button type="button" className="ov-gpane__link" onClick={() => void refetch()}>
+          <button type="button" className="gm-button is-small" onClick={() => void refetch()}>
             {t("game.hiring.retry")}
           </button>
         </p>
       ) : null}
-      {data ? (
+      {hire.error ? (
+        <p role="alert" className="gm-bad">
+          {t(reason && reasons[reason] ? reasons[reason] : "game.hiring.failed")}
+        </p>
+      ) : null}
+      {hire.isSuccess ? <p role="status">{t("game.hiring.hired")}</p> : null}
+      {data?.reason ? (
+        <p>{t(reasons[data.reason])}</p>
+      ) : data ? (
         <>
-          <p className="ov-gpane__none">{t("game.hiring.refresh", { place: data.placeName, day: data.refreshDay })}</p>
-          {data.reason ? (
-            <p>{t(reasons[data.reason])}</p>
-          ) : (
-            <>
-              {data.companyFull ? <p>{t("game.hiring.full")}</p> : data.noBed ? <p>{t("game.hiring.bed")}</p> : null}
-              {!data.offers.some((offer) => !offer.hired) ? <p>{t("game.hiring.empty")}</p> : null}
-              {data.offers
-                .filter((offer) => !offer.hired)
-                .map((offer) => (
-                  <div key={offer.id} className="ov-gpane__detail break-words" data-hiring-offer={offer.id}>
-                    <p className="font-semibold">{offer.name}</p>
-                    <p className="text-sm">{offer.look}</p>
-                    <p className="text-sm">{offer.line}</p>
-                    <p className="ov-gpane__none">
-                      {Object.entries(gameRecruitSkills(offer.name, `${offer.look}. ${offer.line}`, magic))
-                        .map(([skill, points]) =>
-                          t("game.lifeSkills.line", {
-                            skill: t(`game.lifeSkills.${skill}`),
-                            level: gameLifeSkillLevel(points),
-                          }),
-                        )
-                        .join(" · ")}
-                    </p>
-                    <button
-                      type="button"
-                      className="ov-gpane__link"
-                      disabled={hire.isPending || data.companyFull || data.noBed}
-                      aria-label={t("game.hiring.hireNamed", { name: offer.name, fee: offer.feeSaid })}
-                      onClick={() => hire.mutate(offer.id)}
-                    >
-                      {t("game.hiring.hire", { fee: offer.feeSaid })}
-                    </button>
-                  </div>
-                ))}
-            </>
-          )}
+          {closed ? <p className="gm-low">{t(closed)}</p> : null}
+          {waiting.length ? null : <p>{t("game.hiring.empty")}</p>}
+          <ul className="gm-recruits">
+            {waiting.map((offer) => {
+              // drawn as they will be once hired: from their name and what is said of their looks
+              const sheet = defaultPartySpriteArt(
+                kit,
+                1,
+                import.meta.env.BASE_URL,
+                offer.name,
+                figureLookQuery(offer.look),
+              ).pack.sheets[0]?.png;
+              return (
+                <li key={offer.id} className="gm-window" data-hiring-offer={offer.id}>
+                  {sheet ? <PartyFigure key={sheet} sheet={sheet} view="bust" /> : null}
+                  <h4>{offer.name}</h4>
+                  <p>
+                    {Object.entries(gameRecruitSkills(offer.name, `${offer.look}. ${offer.line}`, magic))
+                      .map(([skill, points]) =>
+                        t("game.lifeSkills.line", {
+                          skill: t(`game.lifeSkills.${skill}`),
+                          level: gameLifeSkillLevel(points),
+                        }),
+                      )
+                      .join(" · ")}
+                  </p>
+                  <p className="gm-muted">{offer.look}</p>
+                  <p className="gm-muted">{offer.line}</p>
+                  <button
+                    type="button"
+                    className="gm-button is-primary"
+                    disabled={hire.isPending || !!closed}
+                    aria-label={t("game.hiring.hireNamed", { name: offer.name, fee: offer.feeSaid })}
+                    onClick={() => hire.mutate(offer.id)}
+                  >
+                    {t("game.hiring.hire", { fee: offer.feeSaid })}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </>
       ) : null}
-      {hire.error ? <p role="alert">{t(reason && reasons[reason] ? reasons[reason] : "game.hiring.failed")}</p> : null}
-      {hire.isSuccess ? <p role="status">{t("game.hiring.hired")}</p> : null}
     </section>
   );
 }

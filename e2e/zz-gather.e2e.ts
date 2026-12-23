@@ -301,17 +301,18 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     console.log("after job", JSON.stringify(paid.gameActsPending), JSON.stringify(paid.gameInventory).slice(0, 400));
     expect((paid.gameJobsDone as string[]).length).toBe(1);
     // Supplies for sale in town (supplies.ts): bought on the town card, paid in the game's coins, no GM turn.
-    const shop = page.locator('[data-component="WorldOverworld.SupplyShop"]');
-    await expect(shop).toBeVisible({ timeout: 20_000 });
+    await page.locator('[data-component="WorldOverworld.SupplyShop"]').click({ timeout: 20_000 });
+    const shop = page.locator('[data-component="GameShop"]');
+    await expect(shop).toBeVisible();
     console.log("supply shop", (await shop.textContent())?.slice(0, 300));
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-supply-shop.png`) });
-    // the first good the purse can pay for (orders now pay in days of food, so a tent may be out of reach)
-    await shop.getByRole("button", { name: "Buy 1" }).and(page.locator(":enabled")).first().click();
+    await shop.getByRole("button", { name: "Buy 1" }).click();
     await expect(page.getByText(/bought 1 × /u).first()).toBeVisible({ timeout: 20_000 });
     const bought = await meta();
     const boughtLines = (bought.gameActsPending as { lines: string[] }).lines;
     console.log("after buy", JSON.stringify(boughtLines.slice(-2)));
     expect(boughtLines.some((line) => line.startsWith("bought 1 × "))).toBe(true);
+    await page.keyboard.press("Escape");
     // A day's paid shift (gather.ts worldTownWork): eight hours pass, the wage comes in coins, once a day.
     const work = page.locator('[data-component="WorldOverworld.Work"]');
     await expect(work).toBeVisible({ timeout: 20_000 });
@@ -531,16 +532,19 @@ test("a town's special order takes a well made thing and pays for it", async ({ 
     // a recipe to find: the tonic is refused until its recipe is held, and the shop sells one
     const tonic = () => request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "craft", recipe: "tonic" } });
     expect(((await (await tonic()).json()) as { error: string }).error).toContain("yet to find the recipe");
-    const shop = page.locator('[data-component="WorldOverworld.SupplyShop"]');
+    await page.locator('[data-component="WorldOverworld.SupplyShop"]').click();
+    const shop = page.locator('[data-component="GameShop"]');
     const goods = (await read()).supplyShop as Array<{ name: string; supply: string }>;
     const notes = goods.find((good) => good.supply === "recipe")!.name;
     await expect(shop).toContainText(notes);
     // food for a long walk is bought at once, with what it costs together and how long it lasts
     const food = goods.find((good) => good.supply === "provisions")!.name;
+    await shop.locator("li button").filter({ hasText: food }).first().click();
     await shop.getByLabel(`How many ${food}`).fill("14");
     await expect(shop.getByRole("button", { name: "Buy 14" })).toBeVisible();
-    await expect(shop).toContainText(/in all · \d+ days for the party/u);
+    await expect(shop).toContainText(/Feeds the party\s*\d+ days/u);
     await page.screenshot({ path: testInfo.outputPath("buy-many.png") });
+    await page.keyboard.press("Escape");
     await openGamePage(page, "Camp and craft");
     await expect(page.getByText("more recipes to find", { exact: false })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("recipes-to-find.png") });

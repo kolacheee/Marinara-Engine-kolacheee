@@ -29,7 +29,8 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   /** A tamer's beast stands at their side, half a step ahead. It is nobody's target and has no ring; it strikes when it is sent in. */
   const PET = '~pet', withPets = (list) => { const mid = (side) => { const q = list.filter((f) => (f.side === 'party') === side); return q.length ? q.reduce((n, f) => n + f.x, 0) / q.length : 0; }, ahead = sign(mid(false) - mid(true)) || 1;
     return list.flatMap((f) => (f.who.beast ? [f, { ...f, id: f.id + PET, of: f.id, who: { id: f.id + PET, name: f.who.beast, pet: f.who.beast }, by: charge ? [ahead * 0.5, -0.34] : [ahead * 0.02, -0.33], ring: null, down: false, conditions: [], guarding: false, surrendered: false, flying: false, fit: null }] : [f])); };
-  const spot = (f) => { const p = at(f.x, f.y, f.span, f.z); if (f.of) p.add(V(f.by[0], f.by[1], 0)); return p; };
+  // a beast longer than its tamer is broad stands behind them, a small one before them
+  const spot = (f) => { const p = at(f.x, f.y, f.span, f.z); if (f.of) { const big = charge && rolesFor(f.who).long > 1.2; p.add(V(f.by[0] * (big ? 1.7 : 1), big ? 0.42 : f.by[1], 0)); } return p; };
   const add = (f) => {
     const role = rolesFor(twins.has(f.who.name) ? { ...f.who, many: true } : f.who); let body = null; try { body = role && bodyOf(role, low ? 0.35 : 0.5); } catch (e) { console.error('[board3d] fighter', f.id, e); } if (!body) return null;
     const beast = !!body.who.rig, stand = new THREE.Group(), lean = new THREE.Group(), turn = new THREE.Group(); stand.add(lean); lean.add(turn); turn.add(body.root); lean.rotation.x = PI / 2 - LEAN;

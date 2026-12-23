@@ -399,7 +399,7 @@ const TAME_KIND = { gnawer: 'giant-rat', hound: 'mastiff', tusker: 'boar', 'grea
 const LONG = { rat: .95, rats: 1.1, eagle: 1.05, crane: 1.4, tick: .8, roach: .85, beetle: 1, beetles: 1.1, crawler: 1.35, wasp: .9, wasps: 1.1, spider: 1.15, snake: 1.4, frog: .95, larva: .9, ape: 1.35, panther: 1.6, wolf: 1.5, boar: 1.4, bear: 1.75, bull: 2, horse: 2.1, elk: 2.1 };
 /** The beast that goes with a tamer. pet: its name, then its family after a "~" (lib/tamed-beast.ts). Always a beast, never a person. */
 function petRole(pet) { const [name, family] = pet.split('~'), low = name.toLowerCase(), has = new Set(words(name)); byName(name);
-  const own = NAMES.find(([id, w]) => CAST[id].beast && w.every((x) => has.has(x)))?.[0], said = TAME.find((row) => row.slice(0, -1).every((re) => re.test(low)))?.at(-1), id = [own, said, TAME_KIND[family], 'mastiff'].find((x) => CAST[x]?.beast && CREATURES[CAST[x].kind]); return { ...CAST[id], id, long: id === 'raven' ? .7 : LONG[CAST[id].kind] ?? 1.4, seed: 1 + (hash(name) % 900) }; }
+  const own = NAMES.find(([id, w]) => CAST[id].beast && w.every((x) => has.has(x)))?.[0], said = TAME.find((row) => row.slice(0, -1).every((re) => re.test(low)))?.at(-1), id = [own, said, TAME_KIND[family], 'mastiff'].find((x) => CAST[x]?.beast && CREATURES[CAST[x].kind]); return { ...CAST[id], id, long: id === 'raven' ? .7 : /^(poisonous-snake|fen-adder)$/.test(id) ? .8 : LONG[CAST[id].kind] ?? 1.4, seed: 1 + (hash(name) % 900) }; }
 
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */

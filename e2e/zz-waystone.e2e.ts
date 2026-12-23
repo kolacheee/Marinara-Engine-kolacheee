@@ -300,7 +300,7 @@ test("fantasy: touch a wild waystone, then step through to a town", async ({ pag
     const before = touched.gameTime as { day: number; hour: number; minute: number };
     await givePurse(request, chatId);
     await page.waitForTimeout(800);
-    await panel.getByRole("button", { name: "Travel" }).first().click();
+    await panel.locator("li button").first().click();
     await expect(page.locator("[data-sonner-toast]").filter({ hasText: "Arrived at" }).first()).toBeVisible({
       timeout: 20_000,
     });

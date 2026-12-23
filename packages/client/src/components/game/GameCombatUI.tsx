@@ -1,7 +1,6 @@
 import { artPortraitFor } from "@marinara-engine/shared";
 import { ArtIcon } from "./ArtIcon";
 import { CombatAiControls } from "./CombatAiControls";
-import { RulesetSpendToggle } from "./RulesetSpendToggle";
 // Game: Turn-Based Combat UI
 //
 // Classic JRPG/FF-style battle screen with:
@@ -49,12 +48,18 @@ import type {
   CombatMechanic,
   CombatSkill,
   CombatStatus,
+  CombatWeather,
   DirectedRulesetView,
+  RulesetDefinition,
   PartyDialogueLine,
   TTSConfig,
 } from "@marinara-engine/shared";
 import { RulesetCombatMenu } from "./RulesetCombatMenu";
-import { RulesetInHand } from "./RulesetInHand";
+import { rulesetBudgetMarks } from "./RulesetBudgetPip";
+import { CombatWeatherSummary } from "./CombatWeatherSummary";
+import { RulesetFightWindows } from "./RulesetCombatScreen";
+import { RulesetCallouts } from "./RulesetTurnBar";
+import { useRulesetText } from "../../lib/ruleset-text";
 import {
   Backpack,
   Flag,
@@ -476,6 +481,8 @@ interface GameCombatUIProps {
     loads?: (actor: Combatant) => ReactNode;
     /** What else is worth knowing of the fighters (a boss's points, reactions left). */
     notes?: string[];
+    /** The battle's weather, with what it does to it. */
+    weather?: CombatWeather;
     onAction: (action: CombatPlayerAction) => void;
     onControl: (id: string, controller: "manual" | "ai") => void;
     /** The director's log, its lines already in the player's language: what the combat log shows. */
@@ -493,7 +500,10 @@ interface GameCombatUIProps {
      *  attack/skill/defend menu with the ruleset's own legal menu. Absent, every path below is the
      *  Classic one it has always been. */
     ruleset?: {
+      definition: RulesetDefinition;
       view: DirectedRulesetView;
+      /** How it ended, once it has. */
+      end?: ReactNode;
       /** The ruleset's own name for a budget id. */
       budgetLabel: (id: string) => string;
       /** What the ruleset calls its defense. */
@@ -1886,27 +1896,12 @@ export function GameCombatUI({
   // A fight the game's own ruleset resolves brings its whole menu with it, so none of the Classic
   // menu, its sub-phases or its keyboard handling is reachable while this is set.
   const rulesetFight = directed?.ruleset;
-  const rulesetMenu = rulesetFight ? (
-    <>
-      {rulesetFight.onDraw && rulesetFight.onAmmo && (
-        <RulesetInHand
-          view={rulesetFight.view}
-          busy={rulesetFight.busy}
-          onDraw={rulesetFight.onDraw}
-          onAmmo={rulesetFight.onAmmo}
-        />
-      )}
-      <RulesetCombatMenu
-        view={rulesetFight.view}
-        budgetLabel={rulesetFight.budgetLabel}
-        defenseLabel={rulesetFight.defenseLabel}
-        busy={rulesetFight.busy}
-        onChoose={rulesetFight.onChoose}
-        onFlee={rulesetFight.onFlee}
-        onYield={rulesetFight.onYield}
-      />
-    </>
-  ) : null;
+  const byRuleset = !!rulesetFight;
+  const text = useRulesetText();
+  const rulesetMarks = useMemo(
+    () => rulesetBudgetMarks(directed?.ruleset?.definition, text),
+    [directed?.ruleset?.definition, text],
+  );
 
   const actionMenu = (
     activePlayerIndex === party.findIndex((c) => c.hp > 0)
@@ -2034,17 +2029,8 @@ export function GameCombatUI({
     [selectedAction, selectedItemEffect, selectedItemName, selectedSkillId, playSfx, resolveRound],
   );
 
-  const spendsShown = rulesetFight?.view.spends;
   const aiControls = (
     <>
-      {spendsShown && rulesetFight?.onSpends && (
-        <RulesetSpendToggle
-          choose={spendsShown.choose}
-          locked={rulesetFight.busy}
-          onChange={rulesetFight.onSpends}
-          className="px-3 py-1"
-        />
-      )}
       <CombatAiControls
         // In a shared room's ruleset fight only the viewer's own are offered, as on a board.
         party={
@@ -2078,7 +2064,8 @@ export function GameCombatUI({
   ];
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || !fightTakesKey(event)) return;
+      // A ruleset fight has windows of its own (RulesetFightWindows).
+      if (byRuleset || event.repeat || !fightTakesKey(event)) return;
       const window = { l: "log", i: "fighters", o: "orders" }[event.key.toLowerCase()];
       if (!window) return;
       event.preventDefault();
@@ -2086,7 +2073,7 @@ export function GameCombatUI({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [byRuleset]);
 
   // Who is aimed at: whoever was last, while they stand, else the first in the front line.
   const [aim, setAim] = useState<string | null>(null);
@@ -2166,8 +2153,6 @@ export function GameCombatUI({
 
   /** The command window of whoever acts, or what stands in its place. */
   const commandWindow = () => {
-    if (phase === "player-turn" && rulesetMenu)
-      return <section className="gm-window gm-list gm-fightmenu is-rules">{rulesetMenu}</section>;
     if (!activePlayer) return null;
     if (phase === "player-turn") {
       const ready = skillCommands.filter((skill) => !skill.disabled).length;
@@ -2338,7 +2323,7 @@ export function GameCombatUI({
 
   return (
     <div
-      className={cn("gm-fight gm-skin", ended && "is-over")}
+      className={cn("gm-fight gm-skin", rulesetFight && "is-rules", (ended || rulesetFight?.end) && "is-over")}
       data-game-section="combat"
       data-phase={phase}
       data-component="GameCombatUI"
@@ -2387,27 +2372,31 @@ export function GameCombatUI({
         </div>
       </div>
 
-      {!ended && (
+      {!ended && !rulesetFight?.end && (
         <div className="gm-fighttop">
-          <FightOrder order={order.slice(0, 8)} party={party} />
-          <div className="gm-fighttools">
-            {combatVoiceControls}
-            {tools.map((tool) => (
-              <button key={tool.id} type="button" className="gm-hint" onClick={() => setOver(tool.id)}>
-                <Key name={tool.key} />
-                {tool.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="gm-round"
-              onClick={() => setOver("tools")}
-              aria-label={localizeUi("game.fight.more")}
-            >
-              <Menu size={20} aria-hidden="true" />
-            </button>
-          </div>
-          {message && (
+          {!rulesetFight && (
+            <>
+              <FightOrder order={order.slice(0, 8)} party={party} />
+              <div className="gm-fighttools">
+                {combatVoiceControls}
+                {tools.map((tool) => (
+                  <button key={tool.id} type="button" className="gm-hint" onClick={() => setOver(tool.id)}>
+                    <Key name={tool.key} />
+                    {tool.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="gm-round"
+                  onClick={() => setOver("tools")}
+                  aria-label={localizeUi("game.fight.more")}
+                >
+                  <Menu size={20} aria-hidden="true" />
+                </button>
+              </div>
+            </>
+          )}
+          {message && !rulesetFight && (
             <p className="gm-fightsay" role="status" data-game-section="combat-banner">
               {message}
             </p>
@@ -2426,7 +2415,39 @@ export function GameCombatUI({
         </div>
       )}
 
-      {!ended && (
+      {rulesetFight && !rulesetFight.end && (
+        <>
+          <RulesetFightWindows
+            definition={rulesetFight.definition}
+            view={rulesetFight.view}
+            units={allCombatants}
+            weather={directed.weather}
+            busy={rulesetFight.busy}
+            onControl={directed.onControl}
+            onSpends={rulesetFight.onSpends}
+            controls={aiControls}
+            onFlee={rulesetFight.onFlee}
+            onYield={rulesetFight.onYield}
+          />
+          <div className="gm-ruledock">
+            <RulesetCallouts view={rulesetFight.view} />
+            <RulesetCombatMenu
+              view={rulesetFight.view}
+              units={allCombatants}
+              marks={rulesetMarks}
+              budgetLabel={rulesetFight.budgetLabel}
+              defenseLabel={rulesetFight.defenseLabel}
+              busy={rulesetFight.busy}
+              onChoose={rulesetFight.onChoose}
+              onDraw={rulesetFight.onDraw}
+              onAmmo={rulesetFight.onAmmo}
+            />
+          </div>
+        </>
+      )}
+      {rulesetFight?.end}
+
+      {!ended && !rulesetFight && (
         <div className="gm-fightdock">
           {activeMobileCombatDialogue && phase !== "intro" && (
             <button type="button" onClick={showNextMobileCombatDialogue} className="gm-bark is-docked">
@@ -2455,9 +2476,10 @@ export function GameCombatUI({
         </div>
       )}
 
-      {ended && (
+      {ended && !rulesetFight && (
         <FightEnd
           title={localizeUi(phase === "victory" ? "game.fight.victory" : "game.fight.defeat")}
+          lost={phase === "defeat"}
           note={phase === "defeat" ? localizeUi("game.combat.banner.partyFallen") : undefined}
           onContinue={() => onCombatEnd(phase, buildSummary(phase))}
         >
@@ -2514,6 +2536,7 @@ export function GameCombatUI({
               {note}
             </p>
           ))}
+          <CombatWeatherSummary weather={directed?.weather} tactical={false} />
           <CombatMechanicsPanel mechanics={combatMechanics} round={round} />
           <FightersList party={party} enemies={enemies} />
         </FightWindow>

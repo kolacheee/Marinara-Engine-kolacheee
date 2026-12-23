@@ -627,7 +627,7 @@ export function App() {
   const reduceMotion = useReducedMotionSetting();
   // In a fight on a board colour is information (whose turn, what may be aimed at), so the accent
   // holds still while one is on screen rather than drifting as if something changed.
-  const fightOnScreen = useCombatScreenStore((state) => state.round !== null || state.tacticalShowing);
+  const fightOnScreen = useCombatScreenStore((state) => state.showing !== null);
   const chatChromeTextColor = useUIStore(selectChatChromeTextColor);
   const hasModalOpen = useUIStore((s) => s.modal !== null);
   useRestartSheetFromOtherTabs();

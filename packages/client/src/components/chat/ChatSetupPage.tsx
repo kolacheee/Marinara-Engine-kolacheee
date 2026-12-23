@@ -8,6 +8,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { Pencil, Plus, Minus, X } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { cn } from "../../lib/utils";
+import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
+import { isAnyLayerOpen } from "../../lib/layer-stack";
 import { OvEyebrow } from "../overhaul/EditorChrome";
 
 const COVERED_CHAT_SELECTOR = '[data-mari-part="composer"], [data-chat-scroll]';
@@ -62,6 +64,10 @@ export function SetupPage({
   footer,
   onClose,
   inert,
+  steps,
+  step = 0,
+  onStep,
+  backdrop,
 }: {
   kind: "roleplay" | "conversation" | "game";
   eyebrow: string;
@@ -75,6 +81,12 @@ export function SetupPage({
   footer?: ReactNode;
   onClose: () => void;
   inert?: boolean;
+  /** A game's setup comes in parts, listed beside the form; `children` is the open one. Q and E go through them. */
+  steps?: string[];
+  step?: number;
+  onStep?: (step: number) => void;
+  /** A picture behind the page, out of focus. */
+  backdrop?: string;
 }) {
   const { t } = useUiTranslation();
   const pageRef = useRef<HTMLDivElement | null>(null);
@@ -91,18 +103,55 @@ export function SetupPage({
     // Only on arrival: a later re-render must not pull focus back to the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const count = steps?.length ?? 0;
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [step]);
+  useEffect(() => {
+    if (!onStep || inert) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (takesLetterKeys(event.target) || isAnyLayerOpen()) return;
+      const key = event.key.toLowerCase();
+      const next = key === "q" ? step - 1 : key === "e" ? step + 1 : /^[1-9]$/.test(key) ? Number(key) - 1 : -1;
+      if (next < 0 || next >= count) return;
+      event.preventDefault();
+      onStep(next);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [count, inert, onStep, step]);
   return (
     <div
       ref={pageRef}
       data-component={kind === "game" ? "GameSetupWizard" : "ChatSetupWizard"}
       data-setup-page={kind}
-      className={cn("ov-setup", `ov-setup--${kind}`)}
+      className={cn("ov-setup", `ov-setup--${kind}`, steps && "gm-skin gm-setup")}
       tabIndex={-1}
       role="region"
       aria-labelledby={kickerId}
     >
+      {backdrop ? <img key={backdrop} src={backdrop} alt="" className="gm-setup__backdrop" /> : null}
+      {steps ? (
+        <ol className="gm-setup__steps gm-window" inert={inert}>
+          {steps.map((label, index) => (
+            <li key={label}>
+              <button
+                type="button"
+                aria-current={index === step ? "step" : undefined}
+                aria-label={label}
+                onClick={() => onStep?.(index)}
+              >
+                <b aria-hidden="true">{index + 1}</b>
+                <span>{label}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : null}
       {/* Only what is filled in is put aside while the chat is being made: the bar holds the Stop button. */}
-      <div className="ov-setup__scroll" inert={inert}>
+      <div ref={scrollRef} className="ov-setup__scroll" inert={inert}>
         <div className="ov-setup__inner">
           <div className="ov-setup__head">
             <h2 id={kickerId} className="ov-setup__kicker">

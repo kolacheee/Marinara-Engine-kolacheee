@@ -39,7 +39,7 @@ export function RulesetInHand({ view, busy, onDraw, onAmmo }: RulesetInHandProps
     <section
       aria-label={localizeUi("game.combat.ruleset.inHand.title")}
       data-game-section="ruleset-in-hand"
-      className="shrink-0 space-y-1.5 border-t border-[var(--border)] px-3.5 py-2 text-[0.72rem]"
+      className="shrink-0 space-y-1.5 border-t border-[var(--border)] px-3.5 py-2 text-[0.8125rem]"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="shrink-0 font-semibold text-[var(--muted-foreground)]">

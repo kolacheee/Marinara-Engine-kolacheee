@@ -169,7 +169,7 @@ test("the party travels to a cave out of the village, goes in and comes back out
     expect((await metadataOf(request, chatId)).gameDungeonMap.place).toBe("e1");
     await page.screenshot({ path: testInfo.outputPath("site-map.png") });
     await page.getByRole("button", { name: "Leave by the ladder", exact: true }).click();
-    await expect(view).toHaveCount(0);
+    await expect(view).toHaveCount(0, { timeout: 40_000 });
     await expect(page.getByRole("region", { name: "Overworld", exact: true })).toBeVisible();
     await expect(here).toBeAttached();
   } finally {

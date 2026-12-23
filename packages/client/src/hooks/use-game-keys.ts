@@ -26,6 +26,20 @@ export function stepFocus(list: NodeListOf<HTMLButtonElement>, key: string) {
   buttons[at < 0 ? 0 : (at + (key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length]?.focus();
 }
 
+/** Another window over the game has the keys, also while a pressed button of its own is off and the focus is nowhere. */
+const windowHasKeys = (target: EventTarget | null) =>
+  (target instanceof Element && !!target.closest("[role='dialog'], [data-chat-floating-panel]")) ||
+  !!document.querySelector("[data-chat-floating-panel][aria-modal='true']");
+
+/** A key the scene may take: nothing typed in, no menu, dialog or other window in front. */
+export function gameKeysFree(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || event.repeat) return false;
+  if (event.ctrlKey || event.metaKey || event.altKey || takesLetterKeys(event.target)) return false;
+  if (useGameMenuStore.getState().page || isAnyLayerOpen() || useGameModeStore.getState().characterSheetOpen)
+    return false;
+  return !windowHasKeys(event.target);
+}
+
 /** Asks the story's window whether it takes a key; true when it did. */
 const offer = (event: string) => !window.dispatchEvent(new Event(event, { cancelable: true }));
 
@@ -63,9 +77,7 @@ export function useGameKeys({
         }
         return;
       }
-      // another window over the game has the keys
-      if (event.target instanceof Element && event.target.closest("[role='dialog'], [data-chat-floating-panel]"))
-        return;
+      if (windowHasKeys(event.target)) return;
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       const take = (run: () => void) => {
         event.preventDefault();

@@ -43,6 +43,9 @@ import { Select } from "../ui/Select";
 import { ColorField } from "../ui/ColorPicker";
 import { pickFiles } from "../../lib/pick-files";
 
+/** A town of the setting, drawn by the game's own towns. */
+export const worldKitPicture = (id: string) => `${import.meta.env.BASE_URL}overworld3d/settings/${id}.webp`;
+
 export interface WorldKitWriteRequest {
   connectionId?: string;
   genre: string;
@@ -325,7 +328,34 @@ export function GameSetupWorldKitChooser({
       <p className="mb-1.5 text-[0.6875rem] text-[var(--muted-foreground)]">
         {t(required ? "game.worldKit.setup.helpOverworld" : "game.worldKit.setup.help")}
       </p>
-      <div className="mb-2 flex flex-wrap gap-2">
+      <div className="gm-setup__kits grid gap-2 sm:grid-cols-2">
+        {!required && (
+          <button type="button" onClick={() => choose(null)} aria-pressed={!kit} className={cardClass(!kit)}>
+            <span className="block font-medium text-[var(--foreground)]">{t("game.worldKit.setup.none")}</span>
+            <span className="mt-1 block text-[var(--muted-foreground)]">
+              {t("game.worldKit.setup.noneDescription")}
+            </span>
+          </button>
+        )}
+        {WORLD_STARTER_KITS.map((starter) => {
+          const selected = kit?.id === starter.id;
+          return (
+            <button
+              key={starter.id}
+              type="button"
+              onClick={() => choose(starter)}
+              aria-pressed={selected}
+              className={cardClass(selected)}
+            >
+              <img src={worldKitPicture(starter.id)} alt="" loading="lazy" decoding="async" />
+              <span className="block font-medium text-[var(--foreground)]">{starter.label}</span>
+              <span className="mt-1 line-clamp-3 block text-[var(--muted-foreground)]">{starter.summary}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mb-2 mt-2 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() =>
@@ -388,32 +418,6 @@ export function GameSetupWorldKitChooser({
           {fileNote.text}
         </p>
       )}
-      <div className="grid gap-2 sm:grid-cols-2">
-        {!required && (
-          <button type="button" onClick={() => choose(null)} aria-pressed={!kit} className={cardClass(!kit)}>
-            <span className="block font-medium text-[var(--foreground)]">{t("game.worldKit.setup.none")}</span>
-            <span className="mt-1 block text-[var(--muted-foreground)]">
-              {t("game.worldKit.setup.noneDescription")}
-            </span>
-          </button>
-        )}
-        {WORLD_STARTER_KITS.map((starter) => {
-          const selected = kit?.id === starter.id;
-          return (
-            <button
-              key={starter.id}
-              type="button"
-              onClick={() => choose(starter)}
-              aria-pressed={selected}
-              className={cardClass(selected)}
-            >
-              <span className="block font-medium text-[var(--foreground)]">{starter.label}</span>
-              <span className="mt-1 line-clamp-3 block text-[var(--muted-foreground)]">{starter.summary}</span>
-            </button>
-          );
-        })}
-      </div>
-
       {kit && (
         <div className="mt-2 space-y-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 text-xs">
           <div className="space-y-1.5">

@@ -253,6 +253,10 @@
 .gm-page > [role="tablist"] {
   flex: none;
 }
+.gm-page > [role="tablist"] > [role="tab"] {
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
 .gm-page .gm-window {
   padding: 0.875rem 1.25rem;
 }
@@ -377,6 +381,38 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+.gm-hiring {
+  display: grid;
+  gap: 0.75rem;
+}
+.gm-recruits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+.gm-recruits > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem;
+}
+.gm-recruits > li > .gm-figure {
+  height: min(17rem, 34svh);
+  margin-bottom: 0.25rem;
+  background: linear-gradient(#3a2b50, #241a35);
+}
+.gm-recruits h4 {
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+.gm-recruits > li > p:last-of-type {
+  margin-bottom: 0.625rem;
+}
+.gm-recruits > li > .gm-button {
+  margin-top: auto;
 }
 .gm-party {
   display: grid;
@@ -917,5 +953,338 @@
   }
   .gm-keys {
     display: none;
+  }
+}
+
+/* ─── New game: the steps on the left, the open one beside them, the chosen setting's town behind ─── */
+.gm-setup__kits img {
+  display: none;
+}
+.gm-setup {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto auto / 15.5rem minmax(0, 1fr);
+  gap: 0 1.25rem;
+  padding: 1.5rem 1.5rem 0;
+  background: #120b1d;
+  font-size: 0.9375rem;
+}
+.gm-setup > * {
+  position: relative;
+  grid-column: 1 / -1;
+}
+.gm-setup > .gm-setup__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.32) saturate(0.85);
+  animation: gm-in 0.3s ease-out;
+}
+.gm-setup > .gm-setup__steps {
+  grid-column: 1;
+  align-self: start;
+  margin: 0;
+  padding: 0.625rem;
+  list-style: none;
+}
+.gm-setup__steps button {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.625rem;
+  border-radius: 0.1875rem;
+  color: var(--gm-muted);
+  font-size: 1rem;
+  text-align: start;
+}
+.gm-setup__steps b {
+  display: grid;
+  width: 1.875rem;
+  height: 1.875rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--gm-line);
+  border-radius: 50%;
+  color: var(--gm-text);
+  font-size: 0.875rem;
+}
+.gm-setup__steps [aria-current] {
+  color: var(--gm-text);
+}
+.gm-setup__steps [aria-current] b {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.gm-setup > .ov-setup__scroll {
+  grid-column: 2;
+}
+.gm-setup .ov-setup__inner {
+  max-width: 68rem;
+  margin: 0;
+  padding: 0 0.75rem 1.5rem 0.25rem;
+}
+.gm-setup :is(.ov-setup__kicker, .ov-setup__section > h3, .ov-setup__block h4) {
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.gm-setup .ov-setup__kicker {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.gm-setup .ov-setup__section > h3 {
+  font-size: 1.375rem;
+}
+.gm-setup .ov-setup__block h4 {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+}
+.gm-setup .ov-setup__title {
+  margin: 0.375rem 0 0;
+}
+.gm-setup .ov-setup__title input {
+  font-size: 1.125rem;
+}
+.gm-setup .ov-setup__close {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.gm-setup .ov-row {
+  grid-template-columns: 12rem minmax(0, 1fr);
+  padding: 0.4375rem 0;
+}
+.gm-setup .ov-row__label,
+.gm-setup .ov-setup__field > :is(select, input, button[aria-haspopup]:not(.ov-ideas)),
+.gm-setup :is(.ov-setup__field, .ov-gsp) :is(textarea, input:not([type="checkbox"], [type="radio"])) {
+  font-size: 0.9375rem !important;
+}
+.gm-setup .ov-row__label small,
+.gm-setup .ov-setup__sub,
+.gm-setup :is([class*="text-[0.5"], [class*="text-[0.6"], [class*="text-[0.7"], .text-xs) {
+  font-size: 0.8125rem !important;
+}
+.gm-setup .ov-setup__field > :is(select, input, button[aria-haspopup]:not(.ov-ideas)) {
+  min-height: 2.75rem;
+  border-radius: 0.1875rem !important;
+}
+.gm-setup .gm-setup__kits {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.gm-setup__kits > button {
+  background: var(--gm-pane);
+}
+.gm-setup .gm-setup__kits > button {
+  padding: 0.625rem;
+  border-radius: 0.1875rem;
+  box-shadow: 0 0 0 1px var(--gm-line-soft);
+}
+.gm-setup .gm-setup__kits > [aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--primary);
+}
+.gm-setup .gm-setup__kits img {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  aspect-ratio: 8 / 5;
+  border-radius: 0.125rem;
+  object-fit: cover;
+}
+.gm-setup .gm-setup__kits img + span {
+  font-family: var(--gm-head);
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+.gm-setup .gm-setup__kits img ~ .line-clamp-3 {
+  display: -webkit-box;
+}
+/* The cards say what they are; the heading above them has it already. */
+.gm-setup :has(> .gm-setup__kits) > span:first-child {
+  display: none;
+}
+.gm-setup :is(.rounded, .rounded-md, .rounded-lg, .rounded-xl) {
+  border-radius: 0.1875rem;
+}
+.gm-setup .ov-setup__field > :is(select, input, button[aria-haspopup]:not(.ov-ideas)),
+.gm-setup :is(.ov-setup__field, .ov-gsp) :is(textarea, input:not([type="checkbox"], [type="radio"])) {
+  background-color: #241a35 !important;
+  border-color: var(--gm-line-soft) !important;
+}
+.gm-setup .ov-gsp__switch > span:first-child > span label {
+  font-size: 0.9375rem;
+}
+.gm-setup .ov-gsp__switch > span:first-child > label {
+  color: var(--gm-muted);
+  font-size: 0.8125rem;
+}
+.gm-setup .ov-gsp.space-y-4 > div:has(> :is(label, span).mb-1\.5:first-child) {
+  grid-template-columns: 12rem minmax(0, 1fr);
+}
+.gm-setup > .ov-setup__bar {
+  margin: 0 -1.5rem;
+  padding: 0.625rem 1.5rem max(0.625rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  background: rgb(18 11 29 / 0.88);
+}
+.gm-setup .ov-setup__barin {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.gm-setup .ov-setup__btn {
+  min-height: 2.75rem;
+  border-color: var(--gm-line-soft);
+  border-radius: 0.1875rem;
+  font-size: 0.9375rem;
+}
+.gm-setup .ov-setup__btn.is-primary {
+  min-width: 7rem;
+  border-color: var(--primary);
+}
+.gm-setup .ov-setup__status {
+  justify-content: flex-end;
+  color: var(--gm-muted);
+  font-size: 0.875rem;
+  text-align: end;
+}
+@container ov-setup (max-width: 60rem) {
+  .gm-setup .gm-setup__kits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .gm-setup {
+    grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+    padding: 0.75rem 0.75rem 0;
+  }
+  .gm-setup > .gm-setup__steps,
+  .gm-setup > .ov-setup__scroll {
+    grid-column: 1;
+  }
+  .gm-setup > .gm-setup__steps {
+    display: flex;
+    align-self: auto;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem;
+  }
+  .gm-setup__steps button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    gap: 0.5rem;
+    padding: 0 0.4375rem;
+  }
+  .gm-setup__steps button:not([aria-current]) span {
+    display: none;
+  }
+  .gm-setup .ov-setup__inner {
+    padding: 0 0.25rem 1rem;
+  }
+  .gm-setup .ov-row,
+  .gm-setup .ov-gsp.space-y-4 > div:has(> :is(label, span).mb-1\.5:first-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gm-setup > .ov-setup__bar {
+    margin: 0 -0.75rem;
+    padding-inline: 0.75rem;
+  }
+  .gm-setup__next .gm-key {
+    display: none;
+  }
+}
+
+/* ─── A finished session ─── */
+.gm-sessionend {
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.25rem;
+  padding: clamp(1rem, 5vh, 3.5rem) max(1.25rem, calc(50% - 37.5rem));
+}
+.gm-sessionend > h2 {
+  grid-column: 1 / -1;
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.gm-sessionend > .gm-window {
+  max-height: 100%;
+  align-self: start;
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  font-size: 1.0625rem;
+}
+.gm-sessionend h3 {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+.gm-sessionend h3:first-child {
+  margin-top: 0;
+}
+.gm-sessionend p {
+  white-space: pre-line;
+}
+.gm-sessionend__story ul {
+  padding-inline-start: 1.125rem;
+  list-style: disc;
+}
+.gm-sessionend__party li {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-bottom: 0.875rem;
+}
+.gm-sessionend__party li p {
+  color: var(--gm-muted);
+  font-size: 0.9375rem;
+}
+.gm-sessionend > .gm-actions {
+  grid-column: 1 / -1;
+}
+@container game-menu (max-width: 760px) {
+  .gm-sessionend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1rem 0.75rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    overflow-y: auto;
+  }
+  .gm-sessionend > h2 {
+    font-size: 1.875rem;
+  }
+  .gm-sessionend > .gm-window {
+    max-height: none;
+    flex: none;
+    align-self: stretch;
+    padding: 1rem;
+    overflow: visible;
+  }
+  .gm-sessionend > .gm-actions {
+    position: sticky;
+    bottom: calc(-1 * max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom))));
+    margin: auto -0.75rem calc(-1 * max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom))));
+    padding: 0.75rem 0.75rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    gap: 0.5rem;
+    background: rgb(12 7 20 / 0.94);
+  }
+  .gm-sessionend > .gm-actions > .gm-button {
+    flex: 1 1 40%;
+    min-height: 3.25rem;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+  .gm-sessionend > .gm-actions > .is-primary {
+    flex-basis: 100%;
   }
 }

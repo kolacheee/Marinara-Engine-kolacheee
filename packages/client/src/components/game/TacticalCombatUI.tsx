@@ -396,11 +396,11 @@ export function TacticalCombatUI({
   /** The commands stand at the side the fighter isn't. */
   const [dockSide, setDockSide] = useState<"left" | "right">("right");
   // The accent holds still while this board is up (see App).
-  const setTacticalShowing = useCombatScreenStore((store) => store.setTacticalShowing);
+  const setShowing = useCombatScreenStore((store) => store.setShowing);
   useEffect(() => {
-    setTacticalShowing(true);
-    return () => setTacticalShowing(false);
-  }, [setTacticalShowing]);
+    setShowing("tactical");
+    return () => setShowing(null);
+  }, [setShowing]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   // Animation state.
@@ -2210,9 +2210,7 @@ export function TacticalCombatUI({
             )}
             {/* What it does to the fight is told in the Fighters window. */}
             {liveState.weather && liveState.weather.type !== "clear" && (
-              <span className="gm-muted" aria-label={localizeUi("game.combat.weather.label")}>
-                {localizeUi(`game.combat.weather.type.${liveState.weather.type}`)}
-              </span>
+              <span className="gm-muted">{localizeUi(`game.combat.weather.type.${liveState.weather.type}`)}</span>
             )}
           </div>
           {liveState.initiative && (
@@ -2392,6 +2390,7 @@ export function TacticalCombatUI({
                 ? "game.fight.defeat"
                 : "ui.game.tacticalcombatui.retreated",
           )}
+          lost={outcomeShown === "defeat"}
           note={outcomeShown === "defeat" ? localizeUi("game.combat.banner.partyFallen") : undefined}
           onContinue={() => {
             clearTimers();
@@ -2436,7 +2435,7 @@ export function TacticalCombatUI({
               {note}
             </p>
           ))}
-          <CombatWeatherSummary weather={liveState.weather} tactical inline />
+          <CombatWeatherSummary weather={liveState.weather} tactical />
           <FightersList party={ours} enemies={foes} />
           <small
             className="gm-muted"

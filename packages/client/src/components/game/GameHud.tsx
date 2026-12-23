@@ -203,6 +203,7 @@ export interface GamePlaceRow {
   id: string;
   name: string;
   note?: string;
+  disabled?: boolean;
   onPick: () => void;
 }
 
@@ -220,15 +221,26 @@ export function GamePlaces({ title, rows, more }: { title: string; rows: GamePla
     : null;
 }
 
+/** The same window for another list of places (a waystone's), open while it is shown. */
+export function GamePicks(props: Omit<Parameters<typeof OpenPlaces>[0], "more">) {
+  const layer = document.querySelector("[data-gm-layer]");
+  return layer ? createPortal(<OpenPlaces {...props} more={[]} />, layer) : null;
+}
+
 function OpenPlaces({
   title,
   rows,
   more,
+  note,
+  component = "GamePlaces",
   onClose,
 }: {
   title: string;
   rows: GamePlaceRow[];
   more: GamePlaceRow[];
+  /** Said over the list, or in its place. */
+  note?: string;
+  component?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -259,6 +271,7 @@ function OpenPlaces({
     <li key={each.id}>
       <button
         type="button"
+        disabled={each.disabled}
         onClick={() => {
           onClose();
           each.onPick();
@@ -281,7 +294,7 @@ function OpenPlaces({
         aria-modal="true"
         aria-label={title}
         data-chat-floating-panel=""
-        data-component="GamePlaces"
+        data-component={component}
       >
         <header>
           <h3>{title}</h3>
@@ -289,6 +302,7 @@ function OpenPlaces({
             <X size={20} aria-hidden="true" />
           </button>
         </header>
+        {note ? <p className="gm-muted">{note}</p> : null}
         <ul data-gm-list="">
           {rows.map(row)}
           {rows.length && more.length ? <li role="separator" /> : null}

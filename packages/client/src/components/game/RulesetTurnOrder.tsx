@@ -93,7 +93,7 @@ export function RulesetSideBadge({
     <span
       aria-hidden="true"
       className={cn(
-        "grid h-6 w-6 shrink-0 place-items-center text-[0.6rem] font-extrabold text-white",
+        "grid h-6 w-6 shrink-0 place-items-center text-[0.8125rem] font-extrabold text-white",
         party
           ? "rounded-full bg-[#2a4778] ring-[1.5px] ring-[#9dbdff]"
           : "rounded-[24%] bg-[#6a2133] ring-[1.5px] ring-[#ff9aaa]",
@@ -160,14 +160,8 @@ export function RulesetTurnOrder({
 
   return (
     <section aria-label={t("game.combat.ruleset.status.order")} data-game-section="ruleset-turn-order">
-      <div className="flex items-baseline gap-2 px-3.5 pb-1.5 pt-2.5">
-        <h3 className="flex-1 text-base font-bold text-[var(--foreground)]">{t("game.combat.ruleset.status.order")}</h3>
-        <span className="text-xs text-[var(--muted-foreground)]">
-          {t("game.combat.ruleset.status.round", { round: view.round })}
-        </span>
-      </div>
       {onControlCompanions && companions.length > 0 && (
-        <div className="flex items-center gap-2 px-3.5 pb-1.5 text-xs text-[var(--muted-foreground)]">
+        <div className="flex items-center gap-2 px-3.5 pb-1.5 text-sm text-[var(--muted-foreground)]">
           <span className="flex-1">{t("game.combat.ai.allCompanions")}</span>
           <Select
             label={t("game.combat.ai.allCompanions")}
@@ -175,7 +169,7 @@ export function RulesetTurnOrder({
             placeholder={t("game.combat.ai.allCompanionsMixed")}
             disabled={locked}
             onChange={(next) => onControlCompanions(next as CombatController)}
-            className="h-6 min-w-0 rounded-md border border-[var(--border)] bg-[var(--background)] px-1 text-[0.7rem] text-[var(--foreground)] disabled:opacity-60"
+            className="h-6 min-w-0 rounded-md border border-[var(--border)] bg-[var(--background)] px-1 text-[0.8125rem] text-[var(--foreground)] disabled:opacity-60"
             options={[
               { value: "ai", label: t("game.combat.ai.allCompanionsAi") },
               { value: "manual", label: t("game.combat.ai.allCompanionsManual") },
@@ -189,7 +183,7 @@ export function RulesetTurnOrder({
       <div
         aria-hidden="true"
         className={cn(
-          "grid h-6 items-center gap-2 px-3.5 text-[0.6rem] font-semibold uppercase tracking-[0.08em] text-[var(--muted-foreground)]",
+          "grid h-6 items-center gap-2 px-3.5 text-[0.8125rem] font-semibold text-[var(--muted-foreground)]",
           columns,
         )}
       >
@@ -252,18 +246,18 @@ export function RulesetTurnOrder({
               <div
                 data-combatant-row={combatant.id}
                 className={cn(
-                  "grid min-h-9 items-center gap-2 px-3.5 text-[0.78rem]",
+                  "grid min-h-9 items-center gap-2 px-3.5 text-[0.8125rem]",
                   columns,
                   onTurn && "bg-[var(--foreground)]/[0.06]",
                   asked && "bg-amber-400/[0.12]",
                   selected && "bg-[var(--primary)]/[0.12]",
                 )}
               >
-                <span className="text-right text-[0.7rem] font-semibold tabular-nums text-[var(--muted-foreground)]">
+                <span className="text-right text-[0.8125rem] font-semibold tabular-nums text-[var(--muted-foreground)]">
                   {onTurn || asked ? (
                     <span
                       aria-hidden="true"
-                      className={cn("mr-0.5 text-[0.6rem]", asked ? "text-amber-500" : "text-[var(--foreground)]")}
+                      className={cn("mr-0.5 text-[0.8125rem]", asked ? "text-amber-500" : "text-[var(--foreground)]")}
                     >
                       ▶
                     </span>
@@ -279,10 +273,10 @@ export function RulesetTurnOrder({
                 >
                   <span className="block truncate font-semibold text-[var(--foreground)]">{combatant.name}</span>
                   {second && (
-                    <span className="block truncate text-[0.66rem] text-[var(--muted-foreground)]">{second}</span>
+                    <span className="block truncate text-[0.8125rem] text-[var(--muted-foreground)]">{second}</span>
                   )}
                 </button>
-                <span className="grid gap-0.5 text-[0.66rem] tabular-nums text-[var(--muted-foreground)]">
+                <span className="grid gap-0.5 text-[0.8125rem] tabular-nums text-[var(--muted-foreground)]">
                   <span className="h-1.5 overflow-hidden rounded-full bg-[var(--foreground)]/10">
                     <span
                       className={cn("block h-full rounded-full", rulesetHealthTone(percent))}
@@ -300,7 +294,7 @@ export function RulesetTurnOrder({
                 </span>
                 {showDefense && (
                   <span
-                    className="text-center text-xs font-semibold tabular-nums text-[var(--foreground)]"
+                    className="text-center text-sm font-semibold tabular-nums text-[var(--foreground)]"
                     title={
                       combatant.cover
                         ? t("game.combat.ruleset.screen.defenseCover", { amount: combatant.cover })
@@ -309,7 +303,7 @@ export function RulesetTurnOrder({
                   >
                     {combatant.defense - (combatant.cover ?? 0)}
                     {combatant.cover ? (
-                      <span className="ml-0.5 text-[0.625rem] font-normal text-[var(--muted-foreground)]">
+                      <span className="ml-0.5 text-[0.8125rem] font-normal text-[var(--muted-foreground)]">
                         +{combatant.cover}
                       </span>
                     ) : null}
@@ -317,7 +311,7 @@ export function RulesetTurnOrder({
                 )}
                 {party && !yours(combatant.id) ? (
                   <span
-                    className="inline-flex h-6 min-w-0 items-center truncate rounded-md border border-dashed border-[var(--border)] px-1.5 text-[0.7rem] text-[var(--muted-foreground)]"
+                    className="inline-flex h-6 min-w-0 items-center truncate rounded-md border border-dashed border-[var(--border)] px-1.5 text-[0.8125rem] text-[var(--muted-foreground)]"
                     title={playedBy || undefined}
                   >
                     {player ? player.name : t("game.combat.ruleset.screen.host")}
@@ -328,14 +322,14 @@ export function RulesetTurnOrder({
                     value={unit?.controller ?? "ai"}
                     disabled={locked || combatant.down || combatant.defeated}
                     onChange={(next) => onControl(combatant.id, next as CombatController)}
-                    className="h-6 min-w-0 rounded-md border border-[var(--border)] bg-[var(--background)] px-1 text-[0.7rem] text-[var(--foreground)] disabled:opacity-60"
+                    className="h-6 min-w-0 rounded-md border border-[var(--border)] bg-[var(--background)] px-1 text-[0.8125rem] text-[var(--foreground)] disabled:opacity-60"
                     options={[
                       { value: "manual", label: t("game.combat.ai.manual") },
                       { value: "ai", label: t("game.combat.ai.automatic") },
                     ]}
                   />
                 ) : (
-                  <span className="inline-flex h-6 items-center rounded-md border border-dashed border-[var(--border)] px-1.5 text-[0.7rem] text-[var(--muted-foreground)]">
+                  <span className="inline-flex h-6 items-center rounded-md border border-dashed border-[var(--border)] px-1.5 text-[0.8125rem] text-[var(--muted-foreground)]">
                     {party ? t("game.combat.ruleset.screen.you") : t("game.combat.ruleset.screen.enemy")}
                   </span>
                 )}
@@ -384,7 +378,7 @@ function RulesetCombatantDetail({
   return (
     <div
       data-combatant-detail={combatant.id}
-      className="grid gap-1.5 border-t border-[var(--border)]/60 bg-[var(--primary)]/[0.06] px-3.5 py-2 pl-[4.25rem] text-[0.72rem] text-[var(--muted-foreground)]"
+      className="grid gap-1.5 border-t border-[var(--border)]/60 bg-[var(--primary)]/[0.06] px-3.5 py-2 pl-[4.25rem] text-[0.8125rem] text-[var(--muted-foreground)]"
     >
       {(combatant.conditions.length > 0 || combatant.concentrating || profile) && (
         <div className="flex flex-wrap gap-1">
@@ -471,4 +465,17 @@ function RulesetCombatantDetail({
 }
 
 const CHIP =
-  "inline-flex h-5 items-center gap-1 rounded-[5px] border border-[var(--border)] bg-[var(--foreground)]/[0.04] px-1.5 text-[0.68rem] text-[var(--foreground)]";
+  "inline-flex h-5 items-center gap-1 rounded-[5px] border border-[var(--border)] bg-[var(--foreground)]/[0.04] px-1.5 text-[0.8125rem] text-[var(--foreground)]";
+
+/** One standing zone, in words: whose it is and how many of its caster's turns are left. */
+export function rulesetZoneLine(
+  zone: NonNullable<DirectedRulesetView["zones"]>[number],
+  view: DirectedRulesetView,
+  t: TFunction,
+): string {
+  const caster = view.combatants.find((one) => one.id === zone.casterId)?.name ?? zone.casterId;
+  // More turns than a fight runs (Spirit Guardians' ten minutes, ball bearings left for a day) is no
+  // count anybody reads: it lasts the fight.
+  if (zone.rounds > 20) return t("game.combat.ruleset.status.zoneLasting", { caster, label: zone.label });
+  return t("game.combat.ruleset.status.zone", { caster, label: zone.label, count: zone.rounds });
+}

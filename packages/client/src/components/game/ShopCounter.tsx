@@ -1,10 +1,19 @@
-import { useState } from "react";
+// The shop window (mockups "Game Mode UI", approved 2026-12-23): what is for sale or can be sold on the left, the picked
+// one with its price and how many on the right. The same at a counter or stall in town and from a town's card on the map.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Coins, Minus, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { worldHomeSaid } from "@marinara-engine/shared";
+import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import type { OverworldState } from "../../hooks/use-game";
-import { SupplyBuy } from "./SupplyBuy";
+import { stepFocus } from "../../hooks/use-game-keys";
+import { useOverlayFocus } from "../../hooks/use-overlay-focus";
+import { cn } from "../../lib/utils";
+import { Tabs } from "../ui/Tabs";
+import { Key } from "./menu/parts";
 
-type Offer = NonNullable<OverworldState["shopBuys"]>["offers"][number];
+const MOST = 500;
 
 const FOOD_SHOP =
   /\b(bak\w+|butcher\w*|fish\w*|grocer\w*|provision\w*|deli|dairy|greengrocer\w*|food|confection\w*|noodle\w*)\b/iu;
@@ -37,173 +46,340 @@ export function shopGoodsFor<T extends { supply: string }>(words: string, goods:
   return kept.length ? kept : [...goods];
 }
 
-/** The settlement's supplies, each with how many to buy. */
-export function ShopGoods({
+type Good = NonNullable<OverworldState["supplyShop"]>[number];
+
+export interface GameShopProps {
+  title: string;
+  overworld: OverworldState;
+  /** How many the party holds, by lower-case name. */
+  held: ReadonlyMap<string, number>;
+  /** What this shop sells; everything the settlement has when left out. */
+  goods?: readonly Good[];
+  disabled: boolean;
+  /** Why nothing can be bought or sold yet, if the story is still being told or the shop is shut. */
+  waiting?: string;
+  onBuy: (item: string, count: number) => void;
+  onSell: (goods: string, count: number) => void;
+  onClose: () => void;
+}
+
+/** One line of the shop: what it is, what is said under it, and what so many of it cost or bring. */
+interface Ware {
+  id: string;
+  name: string;
+  note: string;
+  mood?: "is-good" | "is-low";
+  /** How many are traded unless another number is asked for: the fewest that bring a coin. */
+  least: number;
+  /** The most that can be traded at once. */
+  most: number;
+  price: (count: number) => number;
+  /** How the price of one is told. */
+  said: string;
+  food?: boolean;
+}
+
+export function GameShop(props: GameShopProps) {
+  const layer = document.querySelector("[data-gm-layer]");
+  return layer ? createPortal(<OpenShop {...props} />, layer) : null;
+}
+
+function OpenShop({
+  title,
   overworld,
   held,
   goods = overworld.supplyShop ?? [],
   disabled,
   waiting,
   onBuy,
-}: {
-  overworld: OverworldState;
-  /** How many the party holds, by lower-case name. */
-  held: ReadonlyMap<string, number>;
-  goods?: NonNullable<OverworldState["supplyShop"]>;
-  disabled: boolean;
-  waiting?: string;
-  onBuy: (item: string, count: number) => void;
-}) {
-  const { t } = useTranslation();
-  if (!goods.length) return <p className="text-[0.65rem] text-white/50">{t("game.overworld3d.shopNothingToBuy")}</p>;
-  return (
-    <ul className="flex flex-col gap-1">
-      {goods.map((good) => {
-        // all of the supply held, whatever its name, so it is told by the supply (a playtester's "Sandwich, 14 held"
-        // were cans of food); once, on the supply's first ware, the others tell their own count (modern playtest,
-        // 2026-12-23: every food row said "28 provisions held")
-        const supply = overworld.supplies?.find((each) => each.id === good.supply);
-        const first = goods.find((each) => each.supply === good.supply) === good;
-        return (
-          <li key={good.name} className="flex flex-wrap items-center justify-between gap-x-2">
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-white/85">{good.name}</span>
-              <span className="block text-[0.65rem] text-white/50">
-                {good.supply === "vehicle"
-                  ? good.runsOn
-                    ? t("game.overworld3d.vehicleGoodRuns", { price: good.said, fuel: good.runsOn })
-                    : t("game.overworld3d.vehicleGood", { price: good.said })
-                  : supply && first
-                    ? t("game.overworld3d.supplyGoodOf", {
-                        price: good.said,
-                        have: supply.held,
-                        supply: supply.label.toLowerCase(),
-                      })
-                    : t("game.overworld3d.supplyGood", {
-                        price: good.said,
-                        have: held.get(good.name.toLowerCase()) ?? 0,
-                      })}
-              </span>
-            </span>
-            <SupplyBuy
-              good={good}
-              single={good.supply === "vehicle" || good.supply === "recipe"}
-              purse={overworld.supplyPurse}
-              money={overworld.supplyMoney}
-              members={overworld.workers?.length ?? 1}
-              disabled={disabled}
-              waiting={waiting}
-              onBuy={(count) => onBuy(good.name, count)}
-            />
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function SellRow({
-  offer,
-  money,
-  disabled,
-  waiting,
   onSell,
-}: {
-  offer: Offer;
-  money?: OverworldState["supplyMoney"];
-  disabled: boolean;
-  waiting?: string;
-  onSell: (count: number) => void;
-}) {
+  onClose,
+}: GameShopProps) {
   const { t } = useTranslation();
-  const most = offer.prices.length;
-  const [typed, setTyped] = useState("1");
-  const count = Math.min(Math.max(1, most), Math.max(1, Math.floor(Number(typed)) || 1));
-  const price = offer.prices[count - 1] ?? 0;
-  const name = offer.quality ? `${t(`game.quality.${offer.quality}`)} ${offer.item}` : offer.item;
+  const root = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState<"buy" | "sell">("buy");
+  const [picked, setPicked] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
+  const { supplyPurse: purse, supplyMoney: money, shopBuys: counter } = overworld;
+  const told = (value: number) => (money?.length ? worldHomeSaid(value, money) : String(value));
+
+  const wares: Ware[] =
+    side === "buy"
+      ? goods.map((good) => {
+          // all of the supply held, whatever its name, so it is told by the supply (a playtester's "Sandwich, 14 held"
+          // were cans of food); once, on the supply's first ware, the others tell their own count (modern playtest,
+          // 2026-12-23: every food row said "28 provisions held")
+          const supply = overworld.supplies?.find((each) => each.id === good.supply);
+          const first = goods.find((each) => each.supply === good.supply) === good;
+          const single = good.supply === "vehicle" || good.supply === "recipe";
+          return {
+            id: good.name,
+            name: good.name,
+            note:
+              good.supply === "vehicle"
+                ? good.runsOn
+                  ? t("game.shop.vehicleRuns", { fuel: good.runsOn })
+                  : t("game.shop.vehicle")
+                : supply && first
+                  ? t("game.shop.haveOf", { have: supply.held, supply: supply.label.toLowerCase() })
+                  : t("game.shop.have", { have: held.get(good.name.toLowerCase()) ?? 0 }),
+            least: 1,
+            most: single ? 1 : MOST,
+            price: (count) => good.price * count,
+            said: good.said,
+            food: good.supply === "provisions",
+          };
+        })
+      : (counter?.offers ?? []).map((offer) => {
+          const least = offer.prices.findIndex((price) => price > 0) + 1;
+          return {
+            id: offer.kind,
+            name: offer.quality ? `${t(`game.quality.${offer.quality}`)} ${offer.item}` : offer.item,
+            note: [
+              t("game.shop.have", { have: offer.held }),
+              offer.asked === "usual"
+                ? null
+                : t(offer.asked === "wanted" ? "game.overworld3d.shopWanted" : "game.overworld3d.shopPlenty"),
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            mood: offer.asked === "wanted" ? "is-good" : offer.asked === "plenty" ? "is-low" : undefined,
+            least: Math.max(1, least),
+            most: offer.prices.length,
+            price: (count) => offer.prices[count - 1] ?? 0,
+            // past the day's limit there is no price to tell
+            said: !offer.prices.length
+              ? ""
+              : !least
+                ? t("game.overworld3d.shopTooFew")
+                : least > 1
+                  ? t("game.shop.priceFor", { price: told(offer.prices[least - 1]!), count: least })
+                  : told(offer.prices[0]!),
+          };
+        });
+
+  const ware = wares.find((each) => each.id === picked) ?? wares[0];
+  const count = ware ? Math.min(Math.max(1, ware.most), Math.max(1, Math.floor(Number(typed)) || ware.least)) : 1;
+  const price = ware?.price(count) ?? 0;
+  const broke = side === "buy" && !!purse && purse.value < price;
+  const closed = disabled || !ware || broke || (side === "sell" && (price < 1 || (counter?.left ?? 0) < 1));
+  // told in the largest coins, which can leave out what so small a sum changes
+  const left = purse && !broke && price > 0 ? told(purse.value + (side === "buy" ? -price : price)) : null;
+  const mouths = Math.max(1, overworld.workers?.length ?? 1);
+  const pick = (id: string) => {
+    setPicked(id);
+    setTyped("");
+  };
+  const show = (next: "buy" | "sell") => {
+    setSide(next);
+    setPicked(null);
+    setTyped("");
+  };
+  const trade = () => {
+    if (closed || !ware) return;
+    if (side === "buy") onBuy(ware.id, count);
+    else onSell(ware.id, count);
+    setTyped("");
+  };
+
+  useOverlayFocus(root, { initialFocus: "li button" });
+  useBackDismiss(true, onClose);
+  const latest = useRef({ count, onClose, show, side, trade });
+  useLayoutEffect(() => {
+    latest.current = { count, onClose, show, side, trade };
+  });
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      const now = latest.current;
+      const take = (run: () => void) => {
+        event.preventDefault();
+        event.stopPropagation();
+        run();
+      };
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const at = event.target instanceof Element ? event.target : null;
+      if (key === "Escape") return take(now.onClose);
+      if (key === "Enter") {
+        // the tabs, the steps and the close button keep Enter for themselves
+        if (!at?.closest("button") || at.closest("li")) {
+          if (event.repeat) event.preventDefault();
+          else take(now.trade);
+        }
+        return;
+      }
+      if (key === "z" || key === "x") return take(() => now.show(now.side === "buy" ? "sell" : "buy"));
+      if (key === "ArrowUp" || key === "ArrowDown") {
+        const rows = root.current?.querySelectorAll<HTMLButtonElement>("li button");
+        if (rows?.length) take(() => stepFocus(rows, key));
+      } else if ((key === "ArrowLeft" || key === "ArrowRight") && !at?.closest("input, [role='tablist']"))
+        take(() => setTyped(String(Math.max(1, now.count + (key === "ArrowLeft" ? -1 : 1)))));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-2">
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-white/85">{name}</span>
-        <span className="block text-[0.65rem] text-white/50">
-          {t("game.overworld3d.shopHeld", { have: offer.held })}
-          {offer.asked === "usual" ? null : (
-            <span className={offer.asked === "wanted" ? "text-emerald-300" : "text-amber-200/80"}>
-              {" · "}
-              {t(offer.asked === "wanted" ? "game.overworld3d.shopWanted" : "game.overworld3d.shopPlenty")}
+    <div
+      ref={root}
+      className="gm gm-shop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      data-chat-floating-panel=""
+      data-component="GameShop"
+    >
+      <header className="gm-head">
+        <h2>{title}</h2>
+        {purse ? (
+          <div className="gm-facts">
+            <span>
+              <Coins size={15} aria-hidden="true" />
+              {purse.said}
             </span>
-          )}
-        </span>
-      </span>
-      <span className="flex shrink-0 items-center gap-1">
-        <span className="text-[0.65rem] text-white/70">
-          {/* past the day's limit there is no price to tell */}
-          {most < 1
-            ? null
-            : price > 0 && money?.length
-              ? worldHomeSaid(price, money)
-              : t("game.overworld3d.shopTooFew")}
-        </span>
-        <input
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={most}
-          value={typed}
-          disabled={most < 1}
-          aria-label={t("game.overworld3d.shopSellCount", { name })}
-          onChange={(event) => setTyped(event.target.value)}
-          onBlur={() => setTyped(String(count))}
-          className="w-14 rounded border border-white/20 bg-black/40 px-1.5 py-0.5 text-right text-[0.65rem]"
-        />
-        <button
-          type="button"
-          disabled={disabled || price < 1}
-          title={waiting}
-          onClick={() => onSell(count)}
-          className="rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
-        >
-          {t("game.overworld3d.shopSell", { count })}
+          </div>
+        ) : null}
+        <button type="button" className="gm-round" onClick={onClose} aria-label={t("game.shop.leave")}>
+          <X size={20} aria-hidden="true" />
         </button>
-      </span>
-    </li>
-  );
-}
-
-/** What the shops here give for the party's own goods, by the piece. */
-export function ShopSell({
-  overworld,
-  disabled,
-  waiting,
-  onSell,
-}: {
-  overworld: OverworldState;
-  disabled: boolean;
-  waiting?: string;
-  onSell: (goods: string, count: number) => void;
-}) {
-  const { t } = useTranslation();
-  const counter = overworld.shopBuys;
-  if (!counter) return null;
-  if (!counter.offers.length)
-    return <p className="text-[0.65rem] text-white/50">{t("game.overworld3d.shopNothingToSell")}</p>;
-  return (
-    <>
-      <p className="mb-1 text-[0.65rem] text-white/50">
-        {counter.left > 0 ? t("game.overworld3d.shopLeft", { count: counter.left }) : t("game.overworld3d.shopFull")}
-      </p>
-      <ul className="flex flex-col gap-1">
-        {counter.offers.map((offer) => (
-          <SellRow
-            key={offer.kind}
-            offer={offer}
-            money={overworld.supplyMoney}
-            disabled={disabled || counter.left < 1}
-            waiting={waiting}
-            onSell={(count) => onSell(offer.kind, count)}
+      </header>
+      <div className="gm-shopbody">
+        <section className="gm-window gm-list">
+          <Tabs
+            variant="underline"
+            label={title}
+            value={side}
+            onChange={show}
+            items={[
+              { id: "buy", label: t("game.town3d.counter.buy") },
+              { id: "sell", label: t("game.town3d.counter.sell") },
+            ]}
           />
-        ))}
-      </ul>
-    </>
+          {waiting ? (
+            <p className="gm-muted" role="status">
+              {waiting}
+            </p>
+          ) : null}
+          {side === "sell" && counter?.offers.length ? (
+            <p className="gm-muted">
+              {counter.left > 0
+                ? t("game.overworld3d.shopLeft", { count: counter.left })
+                : t("game.overworld3d.shopFull")}
+            </p>
+          ) : null}
+          {wares.length ? (
+            <ul>
+              {wares.map((each) => (
+                <li key={each.id}>
+                  <button
+                    type="button"
+                    className={cn(each === ware && "is-on")}
+                    aria-pressed={each === ware}
+                    onClick={() => pick(each.id)}
+                    onFocus={() => each !== ware && pick(each.id)}
+                  >
+                    <span>
+                      {each.name}
+                      <small className={each.mood}>{each.note}</small>
+                    </span>
+                    <span>{each.said}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="gm-muted">
+              {t(side === "buy" ? "game.overworld3d.shopNothingToBuy" : "game.overworld3d.shopNothingToSell")}
+            </p>
+          )}
+        </section>
+        {ware ? (
+          <section className="gm-window gm-ware" aria-label={ware.name}>
+            <h3>{ware.name}</h3>
+            {ware.most > 1 ? (
+              <div className="gm-count">
+                <span>{t("game.shop.quantity")}</span>
+                <button
+                  type="button"
+                  className="gm-button"
+                  disabled={count <= 1}
+                  onClick={() => setTyped(String(count - 1))}
+                  aria-label={t("game.shop.fewer")}
+                >
+                  <Minus size={16} aria-hidden="true" />
+                </button>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={ware.most}
+                  value={typed || ware.least}
+                  aria-label={t(side === "buy" ? "game.overworld3d.supplyCount" : "game.overworld3d.shopSellCount", {
+                    name: ware.name,
+                  })}
+                  onChange={(event) => setTyped(event.target.value)}
+                  onBlur={() => setTyped(String(count))}
+                />
+                <button
+                  type="button"
+                  className="gm-button"
+                  disabled={count >= ware.most}
+                  onClick={() => setTyped(String(count + 1))}
+                  aria-label={t("game.shop.more")}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
+            <ul className="gm-rows">
+              <li>
+                <span>{t(side === "buy" ? "game.shop.cost" : "game.shop.earn")}</span>
+                <b className={cn(broke && "is-bad")}>
+                  {count === 1 && side === "buy"
+                    ? ware.said
+                    : price > 0
+                      ? told(price)
+                      : t("game.overworld3d.shopTooFew")}
+                </b>
+              </li>
+              {left && left !== purse?.said ? (
+                <li>
+                  <span>{t("game.shop.remaining")}</span>
+                  <b>{left}</b>
+                </li>
+              ) : null}
+              {ware.food && side === "buy" && count >= mouths ? (
+                <li>
+                  <span>{t("game.shop.lasts")}</span>
+                  <b>{t("game.shop.days", { count: Math.floor(count / mouths) })}</b>
+                </li>
+              ) : null}
+            </ul>
+            {broke ? <p className="gm-bad">{t("game.shop.broke")}</p> : null}
+            <button type="button" className="gm-button is-primary" disabled={closed} onClick={trade}>
+              {t(side === "buy" ? "game.overworld3d.supplyBuy" : "game.overworld3d.shopSell", { count })}
+              <Key name="Enter" />
+            </button>
+          </section>
+        ) : null}
+      </div>
+      <footer className="gm-keys" aria-hidden="true">
+        <span>
+          <Key name="Z" /> <Key name="X" /> {t("game.menu.keys.tabs")}
+        </span>
+        <span>
+          <Key name="↑↓" /> {t("game.menu.keys.choose")}
+        </span>
+        <span>
+          <Key name="←→" /> {t("game.shop.quantity")}
+        </span>
+        <span>
+          <Key name="Enter" /> {t(`game.town3d.counter.${side}`)}
+        </span>
+        <span>
+          <Key name="Esc" /> {t("game.shop.leave")}
+        </span>
+      </footer>
+    </div>
   );
 }

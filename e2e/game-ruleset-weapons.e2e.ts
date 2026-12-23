@@ -1,3 +1,4 @@
+import { fightLog } from "./game-ruleset-fight-fixture.js";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { DirectedCombatView } from "../packages/shared/src/features/combat-director.js";
@@ -164,7 +165,7 @@ test("a held weapon's details say its attack, and a ruleset fight offers it", as
     await expect(axe).toBeVisible({ timeout: 60_000 });
     await expect(page.getByRole("button", { name: /Hunting bow/ })).toHaveCount(0);
     await axe.click();
-    const target = page.getByRole("button", { name: /Cinder-moth/ });
+    const target = page.locator(".gm-rulewin").getByRole("button", { name: /^Cinder-moth/ });
     await expect(target).toBeVisible();
     const response = page.waitForResponse(
       (r) =>
@@ -174,7 +175,7 @@ test("a held weapon's details say its attack, and a ruleset fight offers it", as
     const swung = await response;
     expect(swung.ok(), await swung.text()).toBeTruthy();
     // Two six-sided dice and her Brawn, against the moth's Guard.
-    const fight = page.getByRole("region", { name: "Combat decisions" });
+    const fight = await fightLog(page);
     await expect(
       fight.getByText(/^Juno attacks Cinder-moth with Hand axe: \d+ \(\d+ \+ \d+\) \+ 3 = \d+ against Guard 5, a/u),
     ).toBeVisible();

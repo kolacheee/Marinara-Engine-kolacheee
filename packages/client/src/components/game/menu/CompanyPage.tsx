@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useChat } from "../../../hooks/use-chats";
 import { useGameHiring } from "../../../hooks/use-game-hiring";
 import { useGameModeStore } from "../../../stores/game-mode.store";
+import { useGameMenuStore } from "../../../stores/game-menu.store";
 import { Tabs } from "../../ui/Tabs";
 import { CompanyOverview } from "../GameCompanyOverview";
 import { GameCompanyProperty } from "../GameCompanyProperty";
@@ -16,7 +16,7 @@ export function CompanyPage({ members, roster }: { members: GameMenuMember[]; ro
   const chatId = useGameModeStore((state) => state.activeSessionChatId);
   const { data: chat } = useChat(chatId);
   const { data: hiring } = useGameHiring(chatId);
-  const [tab, setTab] = useState<"overview" | "property" | "hiring">("overview");
+  const { companyTab: tab, setCompanyTab: setTab } = useGameMenuStore();
   if (!chatId) return null;
   const metadata = chat?.metadata as Record<string, unknown> | undefined;
   return (

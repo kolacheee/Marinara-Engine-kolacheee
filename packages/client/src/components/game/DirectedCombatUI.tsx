@@ -18,7 +18,6 @@ import { RulesetCombatScreen, RulesetFightEnd } from "./RulesetCombatScreen";
 import { RulesetKindsContext } from "./RulesetKindsContext";
 import { RulesetTextContext, rulesetTextLookup, translateRulesetView } from "../../lib/ruleset-text";
 import { useRulesetStrings } from "../../hooks/use-capability-packages";
-import { RulesetCombatStatus } from "./RulesetCombatStatus";
 import { readSpendChoice, writeSpendChoice } from "./RulesetSpendToggle";
 import { rulesetValueLabel } from "../../lib/ruleset-combat-log";
 import { rulesetSpendCarry, runRulesetSpendCarry, type RulesetSpendCarried } from "../../lib/ruleset-combat-menu";
@@ -278,8 +277,18 @@ export function DirectedCombatUI(props: Props) {
       ...(alters?.length && heightens ? { heightens } : {}),
     });
   };
-  // A fight on a board is its own screen: the board, the log under it and the combat pane, with
-  // nothing of the bottom strip the other styles keep.
+  const rulesetEnd =
+    fight && definition && s.outcome ? (
+      <RulesetFightEnd
+        definition={definition}
+        view={fight}
+        outcome={s.outcome}
+        ended={s.summary}
+        loot={s.summary?.loot}
+        onFinish={finish}
+      />
+    ) : null;
+  // A fight on a board is its own screen.
   if (board && definition) {
     return (
       <RulesetFightContexts kinds={nameKinds} narration={rulesetNarration}>
@@ -318,30 +327,15 @@ export function DirectedCombatUI(props: Props) {
               />
             }
             notice={
-              <>
-                {error && (
-                  <div
-                    role="alert"
-                    className="shrink-0 border-b border-[var(--border)] px-3.5 py-2.5 text-sm text-[var(--destructive)]"
-                  >
-                    {t("game.combat.director.error")}{" "}
-                    <button className="min-h-9 px-2 underline" onClick={() => void refresh()}>
-                      {t("game.combat.director.retry")}
-                    </button>
-                  </div>
-                )}
-                {s.outcome && (
-                  <RulesetFightEnd
-                    view={board}
-                    outcome={s.outcome}
-                    ended={s.summary}
-                    loot={s.summary?.loot}
-                    onFinish={finish}
-                  />
-                )}
-              </>
+              error ? (
+                <FightNotice alert text={t("game.combat.director.error")}>
+                  <button type="button" className="gm-button" onClick={() => void refresh()}>
+                    {t("game.combat.director.retry")}
+                  </button>
+                </FightNotice>
+              ) : null
             }
-            ended={!!s.outcome}
+            end={rulesetEnd}
           />
         </RulesetTextContext.Provider>
       </RulesetFightContexts>
@@ -370,7 +364,7 @@ export function DirectedCombatUI(props: Props) {
           .filter((u) => u.hp > 0 && u.skills?.some((k) => k.reaction))
           .map((u) => t("game.combat.director.reactions", { name: u.name, count: s.budgets[u.id]?.reaction ?? 0 })),
       ];
-  const stripShows = !!fight || debugMode;
+  const stripShows = debugMode;
   const loads = (actor: Combatant) => (
     <FightLoads
       actor={actor}
@@ -381,7 +375,7 @@ export function DirectedCombatUI(props: Props) {
   );
   /** What the fight waits for, over it: a failure, yielded foes to spare, somebody's reaction. */
   const asks = (
-    <div className="gm-ask gm-skin" aria-live="polite">
+    <div role="region" aria-label={t("game.combat.director.title")} className="gm-ask gm-skin" aria-live="polite">
       {error ? (
         <FightNotice alert text={t("game.combat.director.error")}>
           <button type="button" className="gm-button" onClick={() => void refresh()}>
@@ -451,7 +445,7 @@ export function DirectedCombatUI(props: Props) {
       ) : null}
       {/* A won or lost Classic fight (a ruleset's too) and every Tactical end has its own Continue on the battle, which
           does the same; only an escape needs this one (game panel 6, M1: two buttons ended the same fight). */}
-      {s.outcome === "flee" && s.style !== "tactical" ? (
+      {s.outcome === "flee" && s.style !== "tactical" && !fight ? (
         <FightNotice text="">
           <button type="button" className="gm-button is-primary" onClick={finish}>
             {t("game.combat.director.finish")}
@@ -525,6 +519,7 @@ export function DirectedCombatUI(props: Props) {
                   paused: !!s.mercy || !!waiting,
                   outcome: s.outcome,
                   notes,
+                  weather: s.weather,
                   loads,
                   ...(s.spoils ? { spoils: s.spoils } : {}),
                   onAction: (action) => send(action.type === "flee" ? { type: "flee" } : { type: "classic", action }),
@@ -532,9 +527,11 @@ export function DirectedCombatUI(props: Props) {
                   // A Classic fight's log is its combat log; a ruleset fight keeps its own beside the menu.
                   ...(fight ? {} : { log: classicLog }),
                   onOrders: (unitId, orders) => send({ type: "orders", unitId, orders }),
-                  ...(fight
+                  ...(fight && definition
                     ? {
                         ruleset: {
+                          definition,
+                          end: rulesetEnd,
                           view: fight,
                           // Shown in the player's language, as on a board (the summary sent back stays the ruleset's own).
                           budgetLabel: (id: string) => rulesetText(budgetLabel(id)),
@@ -558,21 +555,16 @@ export function DirectedCombatUI(props: Props) {
               both rows and their HP and MP bars while a target or a skill is picked (game panel 6, M3). */}
           {stripShows && (
             <section
-              aria-label={t("game.combat.director.title")}
+              aria-label={t("game.combat.director.events")}
               data-game-section="combat-director"
               className={cn(
                 GAME_SECTION_CLASS,
                 "shrink-0 overflow-y-auto border-t border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]",
-                // A ruleset fight's log scrolls inside its own box, so this strip stays short and the
-                // stage keeps the room its two rows need.
-                fight
-                  ? "max-h-[20svh] px-3 py-1.5 sm:max-h-[26svh] sm:p-3"
-                  : [...s.party, ...s.enemies].some((u) => u.marinara) && !s.mercy && !s.window
-                    ? "max-h-[42svh] p-3 sm:max-h-[24svh] sm:py-2"
-                    : "max-h-[42svh] p-3",
+                [...s.party, ...s.enemies].some((u) => u.marinara) && !s.mercy && !s.window
+                  ? "max-h-[42svh] p-3 sm:max-h-[24svh] sm:py-2"
+                  : "max-h-[42svh] p-3",
               )}
             >
-              {fight && definition && <RulesetCombatStatus definition={definition} view={fight} />}
               {/* Every style shows its own combat log, so this raw list (with the AI's reasons) is for debugging
                 (game panel 6, M2). */}
               {debugMode && s.log.length > 0 && (

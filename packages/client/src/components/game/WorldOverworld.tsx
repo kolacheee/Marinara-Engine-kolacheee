@@ -5,14 +5,16 @@
 // world does: while it is in front and the game waits on the player, a game minute passes every five real
 // seconds, and a walk passes its days. The next turn tells the Game Master where the party walked.
 // ──────────────────────────────────────────────
-import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ShopGoods, ShopSell } from "./ShopCounter";
-import { DoorOpen, Footprints, Skull, Sparkles, X } from "lucide-react";
-import { useTranslation as useUiTranslation } from "react-i18next";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
+import { GameShop } from "./ShopCounter";
+import { DoorOpen, Footprints, ShoppingBag, Skull, Sparkles, Users, X } from "lucide-react";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { toast } from "sonner";
 import { useGameMenuStore } from "../../stores/game-menu.store";
-import { GamePlaces } from "./GameHud";
+import { GamePicks, GamePlaces } from "./GameHud";
+import { useGameHiring } from "../../hooks/use-game-hiring";
+import { useNarrationCover } from "../../hooks/use-narration-cover";
+import { gameKeysFree } from "../../hooks/use-game-keys";
 import {
   worldSites,
   worldTrip,
@@ -141,7 +143,6 @@ export function WorldOverworld({
   weatherEffects = true,
   onSendTurn,
 }: WorldOverworldProps) {
-  const { t: localizeUi } = useUiTranslation();
   const { t, i18n } = useSettingWords();
   const { data: overworld } = useOverworld(chatId, turnKey, true);
   // supplies gone: none held and a use already missed (the map's warning), and what a rest would want and lacks
@@ -184,13 +185,14 @@ export function WorldOverworld({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const walkChipRef = useRef<HTMLSpanElement>(null);
-  /** The 3D scene's handle, once it is drawn, and the card's pin on it. */
+  /** The 3D scene's handle, once it is drawn. */
   const [scene3d, setScene3d] = useState<Overworld3dApi | null>(null);
-  const cardPinRef = useRef<HTMLDivElement | null>(null);
   /** The scene a walk's frames move the party in (a new one may be swapped in mid-walk, at nightfall). */
   const scene3dRef = useRef<Overworld3dApi | null>(null);
   scene3dRef.current = scene3d;
   const [selected, setSelected] = useState<string | null>(null);
+  /** The town's shop is open over the map. */
+  const [shopping, setShopping] = useState(false);
   /** Where the view looks, in world pixels; none: at the party. */
   const [walking, setWalking] = useState(false);
   const walkingRef = useRef(false);
@@ -631,8 +633,21 @@ export function WorldOverworld({
   useEffect(() => scene3d?.setPickable(settlements.map(({ place }) => place.id)), [scene3d, settlements]);
   useEffect(() => {
     scene3d?.setSelected(selected);
-    scene3d?.pin(cardPinRef.current, selected);
   }, [scene3d, selected]);
+  // A place's card stands above the story, beside its choices. Escape puts it away.
+  const storyCover = useNarrationCover(containerRef, !!selected);
+  useEffect(() => setShopping(false), [selected]);
+  useEffect(() => {
+    // The shop opened from the card takes Escape first.
+    if (!selected || shopping) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !gameKeysFree(event)) return;
+      event.preventDefault();
+      setSelected(null);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [selected, shopping]);
   const pick3d = useCallback(
     (id: string | null) => {
       if (walkingRef.current) return;
@@ -661,6 +676,7 @@ export function WorldOverworld({
   );
   // Transport lines for hire (fork): each line with an office here and at the chosen place, its days and fare.
   const hireMutation = useOverworldHire();
+  const { data: hiring } = useGameHiring(chatId);
   const hireOptions = useMemo(() => {
     if (!here || !selected || selected === here) return [];
     return worldTransportLines(game).flatMap((line) => {
@@ -798,6 +814,37 @@ export function WorldOverworld({
     days < 1
       ? t("game.overworld.tripHours", { count: Math.max(1, Math.round(days * 24)) })
       : t("game.overworld.tripDays", { count: Math.round(days * 2) / 2 });
+  /** Where a waystone leads, nearest first, each with its time and toll (a step costs hours by the distance and a toll). */
+  const stoneRows = () => {
+    const from =
+      stonesOpen.find((each) => each.id === stoneAt) ?? worldWaystones(game).find((each) => each.id === stoneAt);
+    const base = worldWaystoneWords(game)?.minutes ?? 60;
+    const fares = overworld?.fares;
+    return stonesOpen
+      .filter((stone) => stone.id !== stoneAt)
+      .map((stone) => ({
+        stone,
+        d: from ? Math.hypot(stone.at.x - from.at.x, stone.at.y - from.at.y) : 0,
+        step: from ? worldWaystoneStep(game, from.at, stone.at, base, fares?.everyday ?? 0) : null,
+      }))
+      .sort((a, b) => a.d - b.d)
+      .map(({ stone, step }) => ({
+        id: stone.id,
+        name: stone.name,
+        note: step
+          ? [
+              tripText(step.minutes / (24 * 60)),
+              step.toll && fares
+                ? t("game.overworld3d.waystoneToll", { toll: worldHomeSaid(step.toll, fares.family) })
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : undefined,
+        disabled: stoneMutation.isPending || roamHeld,
+        onPick: () => void stoneAct(stoneAt!, stone.id),
+      }));
+  };
   const sizeLabel = (place: WorldPlace) =>
     kit.sizes.find((entry) => entry.id === place.size)?.label ?? place.size ?? "";
   const placeWords = (place: WorldPlace) =>
@@ -889,36 +936,34 @@ export function WorldOverworld({
         </ul>
       </div>
       {/* Above the narration: the card, the places and what the walk is doing. Clicks pass between them. */}
-      <div className="pointer-events-none absolute inset-0 z-[25] overflow-clip" data-component="WorldOverworld.Chrome">
+      <div
+        className="gm-skin pointer-events-none absolute inset-0 z-[25] overflow-clip"
+        data-component="WorldOverworld.Chrome"
+      >
         {chosen && (
-          <div
-            // In 3D the scene keeps the card on the chosen place's spot each frame, standing above it.
-            ref={cardPinRef}
+          <section
+            aria-label={chosen.name}
             data-game-section="world-card"
-            className={cn(
-              GAME_SECTION_CLASS,
-              "gm-window gm-card pointer-events-auto absolute z-10 max-h-[calc(100%-8rem)] w-72 -translate-x-1/2 overflow-y-auto",
-              "-translate-y-full",
-            )}
-            style={{ marginTop: -28 }}
+            className={cn(GAME_SECTION_CLASS, "gm-window gm-card gm-placecard")}
+            style={{ "--gm-cover": `${storyCover}px` } as CSSProperties}
             data-component="WorldOverworld.Card"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="break-words text-sm font-semibold text-white">{chosen.name}</div>
-                <div className="text-white/55">{placeWords(chosen)}</div>
+            <header>
+              <div>
+                <h3>{chosen.name}</h3>
+                <small>{placeWords(chosen)}</small>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded p-0.5 text-white/50 hover:text-white"
+                className="gm-round"
                 aria-label={t("game.overworld.close")}
               >
-                <X size={12} />
+                <X size={18} aria-hidden="true" />
               </button>
-            </div>
+            </header>
             {bands?.settlements[chosen.id] && !dangerView && (
-              <div className="mt-1 text-white/55" data-component="WorldOverworld.BandChip">
+              <div className="gm-muted" data-component="WorldOverworld.BandChip">
                 {t("game.overworld.bandTitle", {
                   low: bands.settlements[chosen.id]!.low,
                   high: bands.settlements[chosen.id]!.high,
@@ -926,7 +971,7 @@ export function WorldOverworld({
               </div>
             )}
             {landTold.length > 0 && !dangerView && (
-              <div className="mt-1 text-white/60" data-component="WorldOverworld.Land">
+              <div className="gm-muted" data-component="WorldOverworld.Land">
                 {t("game.overworld3d.land", {
                   goods: landTold
                     .map((each) =>
@@ -964,7 +1009,7 @@ export function WorldOverworld({
             roamAt &&
             Math.hypot(chosen.at.x - roamAt.x, chosen.at.y - roamAt.y) > worldPlaceReach(chosen) ? (
               <>
-                <div className="mt-2 text-white/60">{t("game.overworld.roamCloser")}</div>
+                <div className="gm-muted">{t("game.overworld.roamCloser")}</div>
                 {/* loop panel r2: a step short of a town, nothing on the card took the party in but the keys */}
                 {canRoam && (
                   <button
@@ -976,7 +1021,7 @@ export function WorldOverworld({
                       // wild near Longling").
                       if (scene3d?.roamTo([chosen.at.x, chosen.at.y])) walkInRef.current = chosen.id;
                     }}
-                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
+                    className="gm-button is-primary"
                     data-component="WorldOverworld.WalkIn"
                   >
                     {t("game.overworld3d.walkIn", { name: chosen.name })}
@@ -985,13 +1030,13 @@ export function WorldOverworld({
               </>
             ) : chosen.id === here ? (
               <>
-                <div className="mt-2 text-white/60">{t("game.overworld.here")}</div>
+                <div className="gm-muted">{t("game.overworld.here")}</div>
                 {orbitNode && (
                   <button
                     type="button"
                     disabled={orbitNode.taken || actMutation.isPending}
                     onClick={() => void onGather(orbitNode)}
-                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 font-semibold text-white/90 hover:bg-white/10 disabled:opacity-40"
+                    className="gm-button"
                     data-component="WorldOverworld.OrbitTake"
                   >
                     {orbitNode.taken
@@ -1000,7 +1045,7 @@ export function WorldOverworld({
                   </button>
                 )}
                 {siteIds.has(chosen.id) && !canWalk && (
-                  <p className="mt-2 text-xs text-white/60">{t("game.overworld3d.waitNarration")}</p>
+                  <p className="gm-muted">{t("game.overworld3d.waitNarration")}</p>
                 )}
                 {siteIds.has(chosen.id) ? (
                   <button
@@ -1018,20 +1063,15 @@ export function WorldOverworld({
                         },
                       )
                     }
-                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+                    className="gm-button is-primary"
                   >
-                    <DoorOpen size={13} />
+                    <DoorOpen size={16} aria-hidden="true" />
                     {t("game.overworld.enter", { name: chosen.name })}
                   </button>
                 ) : (
                   onEnterTown && (
-                    <button
-                      type="button"
-                      disabled={walking}
-                      onClick={onEnterTown}
-                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
-                    >
-                      <DoorOpen size={13} />
+                    <button type="button" disabled={walking} onClick={onEnterTown} className="gm-button is-primary">
+                      <DoorOpen size={16} aria-hidden="true" />
                       {t("game.overworld.enter", { name: chosen.name })}
                     </button>
                   )
@@ -1041,70 +1081,50 @@ export function WorldOverworld({
                     type="button"
                     disabled={walking || stoneMutation.isPending || roamHeld}
                     onClick={() => setStoneAt(`t${chosen.id}`)}
-                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-300/40 bg-sky-900/40 px-3 py-1.5 text-xs font-semibold text-sky-50 hover:bg-sky-900/70 disabled:opacity-40"
+                    className="gm-button"
                     data-component="WorldOverworld.TownStone"
                   >
-                    <Sparkles size={13} />
+                    <Sparkles size={16} aria-hidden="true" />
                     {t("game.overworld3d.waystoneUse", {
                       name: stonesOpen.find((stone) => stone.town === chosen.id)!.name,
                     })}
                   </button>
                 )}
-                {chosen.id === here && (overworld?.supplyShop?.length ?? 0) > 0 && (
-                  <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.SupplyShop">
-                    <div className="mb-1 flex items-baseline justify-between gap-2">
-                      <span className="font-semibold text-white/80">{t("game.overworld3d.supplyShop")}</span>
-                      {overworld?.supplyPurse && (
-                        <span className="text-[0.65rem] text-white/50">
-                          {t("game.overworld3d.supplyPurse", { purse: overworld.supplyPurse.said })}
-                        </span>
-                      )}
-                    </div>
-                    {!canWalk && (
-                      <p className="mb-1 text-[0.65rem] italic text-white/50">{t("game.overworld3d.waitNarration")}</p>
-                    )}
-                    <ShopGoods
-                      overworld={overworld!}
-                      held={held}
-                      disabled={craftMutation.isPending || roamHeld}
-                      waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
-                      onBuy={(item, count) => void craft({ kind: "buy", item, count })}
-                    />
-                    {(overworld?.shopBuys?.offers.length ?? 0) > 0 && (
-                      <details className="mt-1.5" data-component="WorldOverworld.ShopSell">
-                        <summary className="cursor-pointer font-semibold text-white/80">
-                          {t("game.overworld3d.shopSellTitle")}
-                        </summary>
-                        <ShopSell
-                          overworld={overworld!}
-                          disabled={craftMutation.isPending || roamHeld}
-                          waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
-                          onSell={(goods, count) => void craft({ kind: "sell", goods, count })}
-                        />
-                      </details>
-                    )}
-                  </div>
+                {(overworld?.supplyShop?.length ?? 0) > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShopping(true)}
+                    className="gm-button"
+                    data-component="WorldOverworld.SupplyShop"
+                  >
+                    <ShoppingBag size={16} aria-hidden="true" />
+                    {t("game.shop.open")}
+                  </button>
+                )}
+                {hiring && !hiring.reason && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      useGameMenuStore.getState().setCompanyTab("hiring");
+                      useGameMenuStore.getState().open("company");
+                    }}
+                    className="gm-button"
+                  >
+                    <Users size={16} aria-hidden="true" />
+                    {t("game.hiring.title")}
+                  </button>
                 )}
                 {townWork && (
-                  <div
-                    className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2"
-                    data-component="WorldOverworld.Work"
-                  >
-                    <span
-                      className={
-                        (overworld?.jobsDone ?? []).includes(townWork.id)
-                          ? "text-white/40 line-through"
-                          : "text-white/80"
-                      }
-                    >
+                  <div className="gm-cardrow" data-component="WorldOverworld.Work">
+                    <span className={(overworld?.jobsDone ?? []).includes(townWork.id) ? "gm-done" : undefined}>
                       {t("game.overworld3d.workShift", { label: townWork.label, hours: townWork.hours })}
                       {workPay && (
-                        <span className="block text-white/55">{t("game.overworld3d.workPay", { pay: workPay })}</span>
+                        <span className="gm-muted block">{t("game.overworld3d.workPay", { pay: workPay })}</span>
                       )}
                       {(overworld?.jobsDone ?? []).includes(townWork.id) ? (
-                        <span className="ml-1 inline-block no-underline">{t("game.overworld3d.workDone")}</span>
+                        <span className="gm-muted block">{t("game.overworld3d.workDone")}</span>
                       ) : (
-                        workClosed && <span className="block text-white/55">{t("game.overworld3d.workHours")}</span>
+                        workClosed && <span className="gm-muted block">{t("game.overworld3d.workHours")}</span>
                       )}
                     </span>
                     <button
@@ -1117,18 +1137,15 @@ export function WorldOverworld({
                       }
                       title={workClosed ? t("game.overworld3d.workHours") : undefined}
                       onClick={() => void craft({ kind: "work" })}
-                      className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                      className="gm-button is-small"
                     >
                       {t("game.overworld3d.work")}
                     </button>
                   </div>
                 )}
                 {overworld?.lodging && selected === here && (
-                  <div
-                    className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2"
-                    data-component="WorldOverworld.Lodging"
-                  >
-                    <span className="text-white/80">
+                  <div className="gm-cardrow" data-component="WorldOverworld.Lodging">
+                    <span>
                       {overworld.lodging.home
                         ? t("game.overworld3d.lodgingHome", { home: overworld.lodging.home })
                         : t("game.overworld3d.lodging", { price: overworld.lodging.said })}
@@ -1137,7 +1154,7 @@ export function WorldOverworld({
                       type="button"
                       disabled={craftMutation.isPending || roamHeld}
                       onClick={() => void craft({ kind: "camp", rooms: true })}
-                      className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                      className="gm-button is-small"
                     >
                       {overworld.lodging.home
                         ? t("game.overworld3d.restHome")
@@ -1148,18 +1165,18 @@ export function WorldOverworld({
                   </div>
                 )}
                 {townJobs.length > 0 && (
-                  <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.Jobs">
-                    <div className="mb-1 font-semibold text-white/80">{t("game.overworld3d.jobs")}</div>
-                    <ul className="flex flex-col gap-1">
+                  <div className="gm-cardpart" data-component="WorldOverworld.Jobs">
+                    <h4>{t("game.overworld3d.jobs")}</h4>
+                    <ul>
                       {townJobs.map((job) => {
                         const have = held.get(job.item.toLowerCase()) ?? 0;
                         const done = (overworld?.jobsDone ?? []).includes(job.id);
                         return (
-                          <li key={job.id} className="flex items-center justify-between gap-2">
-                            <span className={done ? "text-white/40 line-through" : ""}>
+                          <li key={job.id} className="gm-cardrow">
+                            <span className={done ? "gm-done" : undefined}>
                               {t("game.overworld3d.jobBring", { count: job.count, item: job.item, have })}
                               {overworld?.orderPays?.[job.id] && (
-                                <span className="block text-white/55">
+                                <span className="gm-muted block">
                                   {t("game.overworld3d.orderPay", { pay: overworld.orderPays[job.id] })}
                                 </span>
                               )}
@@ -1168,7 +1185,7 @@ export function WorldOverworld({
                               type="button"
                               disabled={done || have < job.count || craftMutation.isPending || roamHeld}
                               onClick={() => void craft({ kind: "job", job: job.id })}
-                              className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                              className="gm-button is-small"
                             >
                               {t("game.overworld3d.handIn")}
                             </button>
@@ -1183,10 +1200,10 @@ export function WorldOverworld({
                     const done = (overworld?.jobsDone ?? []).includes(townOrder.id);
                     const ready = !!worldOrderStacks(stacks, townOrder);
                     return (
-                      <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.SpecialOrder">
-                        <div className="mb-1 font-semibold text-white/80">{t("game.overworld3d.specialOrder")}</div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={done ? "text-white/40 line-through" : ""}>
+                      <div className="gm-cardpart" data-component="WorldOverworld.SpecialOrder">
+                        <h4>{t("game.overworld3d.specialOrder")}</h4>
+                        <div className="gm-cardrow">
+                          <span className={done ? "gm-done" : undefined}>
                             {t("game.overworld3d.specialOrderLine", {
                               count: townOrder.count,
                               item: townOrder.item,
@@ -1200,7 +1217,7 @@ export function WorldOverworld({
                               day: townOrder.until,
                             })}
                             {overworld?.orderPays?.[townOrder.id] && (
-                              <span className="block text-white/55">
+                              <span className="gm-muted block">
                                 {t("game.overworld3d.orderPay", { pay: overworld.orderPays[townOrder.id] })}
                               </span>
                             )}
@@ -1209,7 +1226,7 @@ export function WorldOverworld({
                             type="button"
                             disabled={done || !ready || craftMutation.isPending || roamHeld}
                             onClick={() => void craft({ kind: "job", job: townOrder.id })}
-                            className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                            className="gm-button is-small"
                           >
                             {t("game.overworld3d.handIn")}
                           </button>
@@ -1218,10 +1235,7 @@ export function WorldOverworld({
                     );
                   })()}
                 {townTaste && (townTaste.wants.length > 0 || townTaste.plenty.length > 0) && (
-                  <div
-                    className="mt-2 border-t border-white/10 pt-2 text-white/60"
-                    data-component="WorldOverworld.Taste"
-                  >
+                  <div className="gm-cardpart" data-component="WorldOverworld.Taste">
                     {townTaste.wants.length > 0 && (
                       <div>
                         {t("game.overworld3d.townWants", {
@@ -1242,7 +1256,7 @@ export function WorldOverworld({
                 )}
               </>
             ) : sealed(chosen.id) ? (
-              <div className="mt-2 text-white/60">{t("game.overworld.sealed")}</div>
+              <div className="gm-muted">{t("game.overworld.sealed")}</div>
             ) : route ? (
               <>
                 <div className="mt-2">{tripText(route.days)}</div>
@@ -1254,7 +1268,7 @@ export function WorldOverworld({
                   const fed = Math.floor(food.held / food.perUse);
                   if (fed >= Math.ceil(route.days)) return null;
                   return (
-                    <div className="text-amber-200" data-component="WorldOverworld.FoodShort">
+                    <div className="gm-low" data-component="WorldOverworld.FoodShort">
                       {t("game.overworld3d.foodShortTrip", {
                         count: fed,
                         food: food.label,
@@ -1263,7 +1277,7 @@ export function WorldOverworld({
                     </div>
                   );
                 })()}
-                <div className="text-white/55">
+                <div className="gm-muted">
                   {(() => {
                     const ways = [
                       ...new Set(
@@ -1278,10 +1292,7 @@ export function WorldOverworld({
                   })()}
                 </div>
                 {tripFare > 0 && overworld?.fares && (
-                  <div
-                    className={tripBroke ? "text-amber-200/90" : "text-white/55"}
-                    data-component="WorldOverworld.Fare"
-                  >
+                  <div className={tripBroke ? "gm-low" : "gm-muted"} data-component="WorldOverworld.Fare">
                     {t(tripBroke ? "game.overworld3d.tripFareBroke" : "game.overworld3d.tripFare", {
                       fare: worldHomeSaid(tripFare, overworld.fares.family),
                     })}
@@ -1291,9 +1302,9 @@ export function WorldOverworld({
                   type="button"
                   disabled={!canWalk || walking || walkMutation.isPending || tripBroke}
                   onClick={() => void startWalk(chosen.id)}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+                  className="gm-button is-primary"
                 >
-                  <Footprints size={13} />
+                  <Footprints size={16} aria-hidden="true" />
                   {/* A trip by a paid line or the party's own vehicle is ridden, not walked (Codex playtests 15 and
                       19: "Walk there" took the rail fare, and said so for a bought motorbike). */}
                   {(() => {
@@ -1321,33 +1332,33 @@ export function WorldOverworld({
                     type="button"
                     disabled={!canWalk || walking || walkMutation.isPending}
                     onClick={() => void startWalk(chosen.id, true)}
-                    className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/85 transition-colors hover:bg-white/10 disabled:opacity-40"
+                    className="gm-button"
                     data-component="WorldOverworld.OnFoot"
                   >
-                    <Footprints size={13} />
+                    <Footprints size={16} aria-hidden="true" />
                     {t("game.overworld3d.walkOnFoot", { time: tripText(footRoute.days) })}
                   </button>
                 )}
               </>
             ) : routeNeeds ? (
-              <div className="mt-2 text-white/60" data-component="WorldOverworld.Needs">
+              <div className="gm-muted" data-component="WorldOverworld.Needs">
                 {t("game.overworld.needsWay", { needs: routeNeeds })}
               </div>
             ) : (
-              <div className="mt-2 text-white/60">{t("game.overworld.noWay")}</div>
+              <div className="gm-muted">{t("game.overworld.noWay")}</div>
             )}
             {chosen.id !== here && hireOptions.length > 0 && (
-              <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.Hire">
+              <div className="gm-cardpart" data-component="WorldOverworld.Hire">
                 {hireOptions.map(({ line, days, fareSaid }) => (
                   <button
                     key={line.id}
                     type="button"
                     disabled={walking || hireMutation.isPending || roamHeld}
                     onClick={() => void hire(line.id, chosen.id)}
-                    className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg border border-white/20 px-2.5 py-1.5 text-left text-xs hover:bg-white/10 disabled:opacity-40"
+                    className="gm-button"
                   >
                     <span className="font-semibold">{t("game.overworld3d.hireTake", { line: line.word })}</span>
-                    <span className="text-white/60">
+                    <span className="gm-muted">
                       {fareSaid
                         ? t("game.overworld3d.hireCost", { days: tripText(days), fare: fareSaid })
                         : tripText(days)}
@@ -1355,10 +1366,22 @@ export function WorldOverworld({
                   </button>
                 ))}
                 {/* Why pay for a slower ride (Codex playtest 21): nothing on the road meets a party in a line's care. */}
-                <div className="mt-1 text-white/55">{t("game.overworld3d.hireSafe")}</div>
+                <div className="gm-muted">{t("game.overworld3d.hireSafe")}</div>
               </div>
             )}
-          </div>
+          </section>
+        )}
+        {shopping && chosen && chosen.id === here && overworld && (
+          <GameShop
+            title={t("game.shop.title", { place: chosen.name })}
+            overworld={overworld}
+            held={held}
+            disabled={!canWalk || craftMutation.isPending || roamHeld}
+            waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+            onBuy={(item, count) => void craft({ kind: "buy", item, count })}
+            onSell={(goods, count) => void craft({ kind: "sell", goods, count })}
+            onClose={() => setShopping(false)}
+          />
         )}
 
         {/* The places, nearest first: the same choice as the map, by keyboard or for a place off screen. */}
@@ -1367,10 +1390,7 @@ export function WorldOverworld({
         <div className={cn("gm-hudright", choosing && "invisible")}>
           {/* a supply that has run out, on the map itself: running short was only a line in the story */}
           {outOf.length > 0 && (
-            <div
-              className="whitespace-nowrap rounded-full bg-red-950/85 px-3 py-1 text-xs font-semibold text-red-100 shadow-lg"
-              data-component="WorldOverworld.OutOf"
-            >
+            <div className="gm-chip is-bad" data-component="WorldOverworld.OutOf">
               {t("game.overworld3d.outOf", { names: outOf.join(", ") })}
             </div>
           )}
@@ -1389,7 +1409,7 @@ export function WorldOverworld({
           {/* what the wash means (Sonnet company playtest, 2026-12-23: no key said what the colours were) */}
           {bands && dangerView && (
             <div className="gm-window gm-card w-56" data-component="WorldOverworld.DangerKey">
-              <div className="mb-1 text-white/70">{t("game.overworld3d.dangerKey")}</div>
+              <div className="gm-muted mb-1">{t("game.overworld3d.dangerKey")}</div>
               {DANGER_KEY.map(([from, rgb], index) => {
                 const next = DANGER_KEY[index + 1]?.[0];
                 return (
@@ -1403,75 +1423,16 @@ export function WorldOverworld({
               })}
             </div>
           )}
-          {stoneAt && (
-            <div className="gm-window gm-card w-80" data-component="WorldOverworld.Waystones">
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="font-semibold text-sky-100">
-                  {worldWaystones(game).find((stone) => stone.id === stoneAt)?.name ?? ""}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setStoneAt(null)}
-                  className="rounded p-0.5 text-white/60 hover:bg-white/10 hover:text-white"
-                  aria-label={t("game.overworld3d.waystoneClose")}
-                >
-                  <X size={12} />
-                </button>
-              </div>
-              {stonesOpen.filter((stone) => stone.id !== stoneAt).length === 0 ? (
-                <div className="text-white/55">{t("game.overworld3d.waystoneNone")}</div>
-              ) : (
-                <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
-                  {(() => {
-                    // nearest first, each with its time and toll (a step costs hours by the distance and a toll)
-                    const from =
-                      stonesOpen.find((each) => each.id === stoneAt) ??
-                      worldWaystones(game).find((each) => each.id === stoneAt);
-                    const base = worldWaystoneWords(game)?.minutes ?? 60;
-                    const fares = overworld?.fares;
-                    return stonesOpen
-                      .filter((stone) => stone.id !== stoneAt)
-                      .map((stone) => ({
-                        stone,
-                        d: from ? Math.hypot(stone.at.x - from.at.x, stone.at.y - from.at.y) : 0,
-                        step: from ? worldWaystoneStep(game, from.at, stone.at, base, fares?.everyday ?? 0) : null,
-                      }))
-                      .sort((a, b) => a.d - b.d);
-                  })().map(({ stone, step }) => (
-                    <li
-                      key={stone.id}
-                      className="flex items-center justify-between gap-2 rounded px-1 py-0.5 hover:bg-white/5"
-                    >
-                      <span className="min-w-0">
-                        <span className="block">{stone.name}</span>
-                        {step && (
-                          <span className="block text-[0.65rem] text-white/50">
-                            {tripText(step.minutes / (24 * 60))}
-                            {step.toll && overworld?.fares
-                              ? localizeUi("ui.characters.characterversionhistorypanel.value1", {
-                                  value1: t("game.overworld3d.waystoneToll", {
-                                    toll: worldHomeSaid(step.toll, overworld.fares.family),
-                                  }),
-                                })
-                              : ""}
-                          </span>
-                        )}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={stoneMutation.isPending || roamHeld}
-                        onClick={() => void stoneAct(stoneAt, stone.id)}
-                        className="shrink-0 rounded border border-sky-200/40 px-2 py-0.5 text-[0.65rem] hover:bg-sky-200/15 disabled:opacity-35"
-                      >
-                        {t("game.overworld3d.waystoneGo")}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
         </div>
+        {stoneAt && (
+          <GamePicks
+            title={worldWaystones(game).find((stone) => stone.id === stoneAt)?.name ?? ""}
+            note={stonesOpen.some((stone) => stone.id !== stoneAt) ? undefined : t("game.overworld3d.waystoneNone")}
+            rows={stoneRows()}
+            onClose={() => setStoneAt(null)}
+            component="WorldOverworld.Waystones"
+          />
+        )}
         <GamePlaces
           title={t("game.overworld.places")}
           rows={settlements.map(({ place, days }) => ({
@@ -1490,23 +1451,17 @@ export function WorldOverworld({
         />
 
         {walking && (
-          <div className="pointer-events-none absolute left-1/2 top-16 max-sm:top-28 z-10 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white shadow-lg">
+          <div className="gm-pill">
             <span ref={walkChipRef} />
           </div>
         )}
         {!walking && met && (
-          <div
-            className="pointer-events-none absolute left-1/2 top-16 max-sm:top-28 z-10 max-w-[60%] -translate-x-1/2 rounded-full bg-red-950/80 px-3 py-1 text-center text-xs font-semibold text-white shadow-lg"
-            role="status"
-          >
+          <div className="gm-pill is-bad" role="status">
             {t("game.overworld.ambushed")}
           </div>
         )}
         {!walking && !met && walkedTo && walkTold !== walkKey && (
-          <div
-            className="pointer-events-none absolute left-1/2 top-16 max-sm:top-28 z-10 max-w-[60%] -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-center text-xs text-white/85 shadow-lg"
-            role="status"
-          >
+          <div className="gm-pill" role="status">
             {overworld?.walk?.by
               ? t("game.overworld3d.waystoneTold", { name: walkedTo.name })
               : overworld?.walk?.at &&
@@ -1558,17 +1513,13 @@ function BandEditor({
       : band.from === "edit"
         ? t("game.overworld.bandFromEdit")
         : t("game.overworld.bandFromMap");
-  const input =
-    "w-12 rounded border border-white/20 bg-black/40 px-1.5 py-0.5 text-center text-xs text-white outline-none focus:border-white/60";
   return (
-    <div className="mt-2 rounded-lg border border-white/10 bg-white/5 p-2" data-component="WorldOverworld.Band">
-      <div className="font-semibold text-white">
-        {t("game.overworld.bandTitle", { low: band.low, high: band.high })}
-      </div>
-      <div className="text-white/55">{from}</div>
-      {band.from === "story" && <div className="mt-1 text-white/55">{t("game.overworld.bandStoryNote")}</div>}
-      <div className="mt-2 flex items-center gap-1.5">
-        <label className="flex items-center gap-1 text-white/70">
+    <div className="gm-cardpart" data-component="WorldOverworld.Band">
+      <h4>{t("game.overworld.bandTitle", { low: band.low, high: band.high })}</h4>
+      <div className="gm-muted">{from}</div>
+      {band.from === "story" && <div className="gm-muted">{t("game.overworld.bandStoryNote")}</div>}
+      <div className="gm-actions">
+        <label className="flex items-center gap-2">
           {t("game.overworld.bandLow")}
           <input
             type="number"
@@ -1577,10 +1528,10 @@ function BandEditor({
             value={low}
             onChange={(event) => onDraft(event.target.value, high)}
             onKeyDown={(event) => event.stopPropagation()}
-            className={input}
+            className="gm-number"
           />
         </label>
-        <label className="flex items-center gap-1 text-white/70">
+        <label className="flex items-center gap-2">
           {t("game.overworld.bandHigh")}
           <input
             type="number"
@@ -1589,26 +1540,21 @@ function BandEditor({
             value={high}
             onChange={(event) => onDraft(low, event.target.value)}
             onKeyDown={(event) => event.stopPropagation()}
-            className={input}
+            className="gm-number"
           />
         </label>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="gm-actions">
         <button
           type="button"
           disabled={!valid || saving}
           onClick={() => onSave({ low: lowNumber, high: highNumber })}
-          className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+          className="gm-button is-small is-primary"
         >
           {t("game.overworld.bandSave")}
         </button>
         {band.from === "edit" && (
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => onSave(null)}
-            className="rounded-lg border border-white/20 px-2.5 py-1 text-xs text-white/80 hover:bg-white/10 disabled:opacity-40"
-          >
+          <button type="button" disabled={saving} onClick={() => onSave(null)} className="gm-button is-small">
             {t("game.overworld.bandReset", { low: band.map.low, high: band.map.high })}
           </button>
         )}

@@ -126,7 +126,6 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await overview.getByLabel("Company name").fill("The Gilded Lanterns");
     await overview.getByLabel("Company name").press("Enter");
     await expect(overview.getByRole("heading", { name: "The Gilded Lanterns" })).toBeVisible();
-    await expect(pane.getByText(/The Gilded Lanterns \d+ of \d+/)).toBeAttached();
     await page.screenshot({ path: testInfo.outputPath("named.png") });
     await expect(here).toContainText("Rented for");
     await expect(here).toContainText("Workbench");

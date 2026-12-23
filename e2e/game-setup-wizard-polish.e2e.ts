@@ -92,20 +92,20 @@ async function mountWizard(
   });
   const wizard = page.locator('[data-component="GameSetupWizard"]');
   await expect(wizard).toBeVisible();
+  if (layout === "page") await wizard.getByRole("button", { name: "Game Master", exact: true }).click();
   // The GM model <select> became a ConnectionSelect and its picker in #8456.
   await chooseConnection(page, wizard.locator("[data-connection-value]").first(), "wizard-connection");
   return wizard;
 }
 
 /**
- * Walks on with Next to the step whose heading is `title`. On the page, Lorebooks and Preferences (with the goals'
- * step) sit under More options.
+ * Walks on with Next to the step whose heading is `title`. The page lists its own six steps beside the form.
  */
 async function stepTo(wizard: Locator, title: string, layout: Layout) {
   if (layout === "page") {
-    if (title !== "Lorebooks" && title !== "Goals") return;
-    const more = wizard.getByRole("button", { name: /More options/ });
-    if (await more.count()) await more.click();
+    const step = title === "Lorebooks" ? "World" : title === "Goals" ? "Story and tone" : "Your party";
+    await wizard.getByRole("button", { name: step, exact: true }).click();
+    await expect(wizard.getByRole("heading", { level: 3, name: step, exact: true })).toBeVisible();
     return;
   }
   const heading = wizard.getByRole("heading", { level: 4 }).first();
@@ -193,7 +193,7 @@ test("a card imported from the Party step joins the party, and the setup keeps w
     await expect(wizard).toBeVisible({ timeout: 40_000 });
     const gameName = wizard.getByPlaceholder("Name your adventure...");
     await gameName.fill("The Ashen Choir");
-    await stepTo(wizard, "Party");
+    await stepTo(wizard, "Party", "page");
     if (testInfo.project.name === "desktop-chromium") {
       await wizard.screenshot({ path: testInfo.outputPath("party-import-button.png") });
     }
@@ -205,7 +205,7 @@ test("a card imported from the Party step joins the party, and the setup keeps w
     const imported = page.waitForResponse(
       (response) => new URL(response.url()).pathname === "/api/import/st-character/batch",
     );
-    await chooseFiles(importWindow.getByText("Drop one or more files here or click to browse", { exact: true }), {
+    await chooseFiles(importWindow.getByRole("button", { name: /^Browse/ }), {
       name: "scout.json",
       mimeType: "application/json",
       buffer: Buffer.from(
@@ -225,12 +225,11 @@ test("a card imported from the Party step joins the party, and the setup keeps w
     await importWindow.getByRole("button", { name: "Close", exact: true }).last().click();
     await expect(importWindow).toHaveCount(0);
 
-    // The wizard stayed open on Party, the card is in the party picker, and the name typed earlier is kept.
-    await expect(wizard.getByRole("heading", { level: 4 }).first()).toHaveText("Party");
+    // The setup stayed open on the party, the card is in its picker, and the name typed earlier is kept.
+    await expect(wizard.getByRole("heading", { level: 3, name: "Your party", exact: true })).toBeVisible();
     await chooseCharacter(page, wizard.getByRole("button", { name: "Choose a character" }), "Characters", name);
-    await expect(wizard.getByText("Party Members (1 selected)", { exact: true })).toBeVisible();
-    await wizard.getByRole("button", { name: "Back", exact: true }).click();
-    await wizard.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(wizard.getByRole("button", { name: new RegExp(name) }).first()).toBeVisible();
+    await wizard.getByRole("button", { name: "Setting", exact: true }).click();
     await expect(gameName).toHaveValue("The Ashen Choir");
   } finally {
     await request.delete(`/api/chats/${chat.id}`);

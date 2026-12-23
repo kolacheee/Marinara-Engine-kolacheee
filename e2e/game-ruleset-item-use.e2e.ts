@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { openGame, savedInventory, seedFight, startFight, withImports } from "./game-ruleset-fight-fixture.js";
+import {
+  fightLog,
+  openGame,
+  savedInventory,
+  seedFight,
+  startFight,
+  withImports,
+} from "./game-ruleset-fight-fixture.js";
 import { openItems } from "./game-screen.js";
 
 /**
@@ -55,8 +62,7 @@ test("a poultice is used from the Items group and is gone from the bag", async (
       creature: "road_trouble/cinder-moth",
     });
     await page.goto("/");
-    const fight = page.getByRole("region", { name: "Combat decisions" });
-    const poultice = page.getByRole("region", { name: "Items" }).getByRole("button", { name: /^Poultice/ });
+    const poultice = page.locator(".gm-tiles").getByRole("button", { name: /^Poultice/ });
     await expect(poultice).toBeVisible({ timeout: 60_000 });
     await expect(poultice).toContainText("2 left");
     await page.screenshot({ path: testInfo.outputPath("ruleset-item-use-menu.png"), fullPage: true });
@@ -65,11 +71,14 @@ test("a poultice is used from the Items group and is gone from the bag", async (
       (r) =>
         r.url().endsWith("/api/game/combat/director/command") && r.request().postDataJSON().command.type === "ruleset",
     );
-    await page.getByRole("button", { name: /^Juno\b/ }).click();
+    await page
+      .locator(".gm-rulewin")
+      .getByRole("button", { name: /^Juno\b/ })
+      .click();
     const used = await response;
     expect(used.ok(), await used.text()).toBeTruthy();
     expect(used.request().postDataJSON().command.optionId).toBe("use:0");
-    await expect(fight.getByText("Poultice: 1 of 2 left.", { exact: true })).toBeVisible();
+    await expect((await fightLog(page)).getByText("Poultice: 1 of 2 left.", { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("ruleset-item-used.png"), fullPage: true });
     await expect
       .poll(
@@ -131,8 +140,7 @@ test("a bound bell spends a charge and the bag keeps the count", async ({ page, 
 
     await startFight(request, seeded, "Ada", { id: "rats", name: "Grave-rat swarm", creature: "night/grave-rats" });
     await page.goto("/");
-    const fight = page.getByRole("region", { name: "Combat decisions" });
-    const bell = page.getByRole("region", { name: "Items" }).getByRole("button", { name: /^Dawn bell/ });
+    const bell = page.locator(".gm-tiles").getByRole("button", { name: /^Dawn bell/ });
     await expect(bell).toBeVisible({ timeout: 60_000 });
     await expect(bell).toContainText("2 left");
     await bell.click();
@@ -140,10 +148,13 @@ test("a bound bell spends a charge and the bag keeps the count", async ({ page, 
       (r) =>
         r.url().endsWith("/api/game/combat/director/command") && r.request().postDataJSON().command.type === "ruleset",
     );
-    await page.getByRole("button", { name: /Grave-rat swarm/ }).click();
+    await page
+      .locator(".gm-rulewin")
+      .getByRole("button", { name: /^Grave-rat swarm/ })
+      .click();
     const rung = await response;
     expect(rung.ok(), await rung.text()).toBeTruthy();
-    await expect(fight.getByText("Dawn bell: 1 of 3 left.", { exact: true })).toBeVisible();
+    await expect((await fightLog(page)).getByText("Dawn bell: 1 of 3 left.", { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("ruleset-item-charges.png"), fullPage: true });
     await expect
       .poll(async () => (await savedInventory(request, seeded.chatId)).find((stack) => stack.id === "st-bell")?.charges)

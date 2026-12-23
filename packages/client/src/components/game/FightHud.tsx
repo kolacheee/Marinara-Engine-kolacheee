@@ -37,14 +37,16 @@ export function FightPortrait({ combatant, seat }: { combatant: Combatant; seat?
   const sheet =
     seat === undefined || sprite.kind === "url" || kit === undefined
       ? null
-      : (art(combatant.id, combatant.name, true) ?? defaultPartySpriteArt(kit, seat, import.meta.env.BASE_URL)).pack
-          .sheets[0]?.png;
+      : (
+          art(combatant.id, combatant.name, true) ??
+          defaultPartySpriteArt(kit, seat, import.meta.env.BASE_URL, combatant.name)
+        ).pack.sheets[0]?.png;
   return (
     <span className={cn("gm-portrait", combatant.side === "enemy" ? "is-foe" : "is-ally")} title={combatant.name}>
       {sprite.kind === "url" ? (
         <TokenPicture src={sprite.value} alt="" className="h-full w-full object-cover" fallback={letter} />
       ) : sheet ? (
-        <PartyFigure key={sheet} sheet={sheet} view="bust" />
+        <PartyFigure key={sheet} sheet={sheet} view="head" />
       ) : sprite.kind === "emoji" ? (
         <span aria-hidden="true">{sprite.value}</span>
       ) : (
@@ -439,11 +441,14 @@ export function FightNotice({ text, alert, children }: { text: string; alert?: b
 export function FightEnd({
   title,
   note,
+  lost,
   onContinue,
   children,
 }: {
   title: string;
   note?: string;
+  /** The party was beaten: an earlier save is offered beside the way on. */
+  lost?: boolean;
   onContinue: () => void;
   children?: ReactNode;
 }) {
@@ -459,6 +464,11 @@ export function FightEnd({
         {t("game.fight.continue")}
         <Key name="Enter" />
       </button>
+      {lost ? (
+        <button type="button" className="gm-button" onClick={() => useGameMenuStore.getState().open("saves")}>
+          {t("game.fight.loadSave")}
+        </button>
+      ) : null}
     </section>
   );
 }
