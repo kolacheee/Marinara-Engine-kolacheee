@@ -225,16 +225,21 @@ export async function collectGameHomeRent(
 
 /** A price said in a family's coins ("2 silver 3 copper") as its worth in the smallest coin. */
 export function gameHomeWorth(words: string, money: GameHomeMoney): number | undefined {
+  // each number is followed by its coin's name, and perhaps by more words ("6 copper a month", "1 gold and 4 silver"):
+  // the longest coin name the text after the number starts with (Sonnet village playtest, 2026-12-23: "1 silver 6
+  // copper a month" was read as 1 copper)
+  const names = money.family
+    .flatMap((coin) =>
+      [coin.name, coin.one].filter((n): n is string => !!n).map((n) => [n.toLowerCase(), coin.value] as const),
+    )
+    .sort((a, b) => b[0].length - a[0].length);
   let worth = 0;
   let found = false;
-  for (const [, count, name] of words.matchAll(/(\d+)\s+([^\d]+?)(?=\s+\d|$)/g)) {
-    const coin = money.family.find(
-      (each) =>
-        each.name.toLowerCase() === name!.trim().toLowerCase() ||
-        each.one?.toLowerCase() === name!.trim().toLowerCase(),
-    );
+  for (const match of words.toLowerCase().matchAll(/(\d+)\s+/g)) {
+    const rest = words.toLowerCase().slice(match.index! + match[0].length);
+    const coin = names.find(([name]) => rest.startsWith(name) && !/^[a-z]/.test(rest.slice(name.length)));
     if (!coin) return undefined;
-    worth += Number(count) * coin.value;
+    worth += Number(match[1]) * coin[1];
     found = true;
   }
   return found ? worth : undefined;

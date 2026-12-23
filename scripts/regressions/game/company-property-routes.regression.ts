@@ -26,7 +26,8 @@ const { default: Fastify } = await import("../../../packages/server/node_modules
 const { getDB, closeDB } = await import("../../../packages/server/src/db/connection.js");
 const { createChatsStorage } = await import("../../../packages/server/src/services/storage/chats.storage.js");
 const { gameCompanyRoutes } = await import("../../../packages/server/src/routes/game-company.routes.js");
-const { gameHomeMoney } = await import("../../../packages/server/src/services/game/game-homes.service.js");
+const { gameHomeMoney, gameHomeWorth } =
+  await import("../../../packages/server/src/services/game/game-homes.service.js");
 const { loadGameWorld } = await import("../../../packages/server/src/services/game/game-world.service.js");
 const { createGameStateActions } =
   await import("../../../packages/server/src/services/game/game-state-actions.service.js");
@@ -483,6 +484,21 @@ try {
     );
   }
   console.info("company property route regressions passed");
+  // a price told with words after it is still read whole (Sonnet village playtest, 2026-12-23: "1 silver 6 copper a
+  // month" was read as 1 copper)
+  {
+    const coins = {
+      family: [
+        { item: "coin:gold", name: "gold", value: 100 },
+        { item: "coin:silver", name: "silver", value: 10 },
+        { item: "coin:copper", name: "copper", value: 1 },
+      ],
+      everyday: 4,
+    };
+    assert.equal(gameHomeWorth("1 silver 6 copper a month", coins), 16);
+    assert.equal(gameHomeWorth("1 gold and 4 silver", coins), 140);
+    assert.equal(gameHomeWorth("3 crowns", coins), undefined);
+  }
 } finally {
   await app.close();
   closeDB();
