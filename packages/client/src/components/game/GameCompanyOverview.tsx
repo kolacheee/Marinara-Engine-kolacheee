@@ -195,6 +195,8 @@ function Summary({ view }: { view: CompanyView }) {
     <section aria-label={t("game.overview.books")} className="text-sm">
       <h3 className="mb-1 font-semibold">{t("game.overview.books")}</h3>
       <p>{t("game.overview.purse", { money: purse || t("game.overview.nothing") })}</p>
+      {/* what came of the work, without looking through the journal (Sonnet village playtest, 2026-12-23) */}
+      {company.lastWork ? <p>{t("game.overview.lastWork", company.lastWork)}</p> : null}
       <p>
         {monthly
           ? t("game.overview.monthly", { money: money(monthly), next: money(dueThen), day: due })

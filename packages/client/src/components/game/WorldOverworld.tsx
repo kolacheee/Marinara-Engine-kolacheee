@@ -855,6 +855,14 @@ export function WorldOverworld({
       ? t("game.overworld.siteWords")
       : [sizeLabel(place), ...(ruined.has(place.id) ? [t("game.overworld.ruined")] : [])].join(", ");
   const walkedTo = overworld?.walk ? byId.get(overworld.walk.to) : undefined;
+  // Said for a while after each walk, not for days of camping and work since (Sonnet village playtest, 2026-12-23).
+  const walkKey = overworld?.walk ? JSON.stringify(overworld.walk) : null;
+  const [walkTold, setWalkTold] = useState<string | null>(null);
+  useEffect(() => {
+    if (!walkKey || walking) return;
+    const timer = setTimeout(() => setWalkTold(walkKey), 12_000);
+    return () => clearTimeout(timer);
+  }, [walkKey, walking]);
   // How the party went, when it was not on its own feet (Codex playtest 17: a paid rail trip said "Walked to
   // Kilbride"): the public lines it paid for and the means it owns (a motorcar, a ship), never a plain way.
   const walkedBy = useMemo(() => {
@@ -1712,7 +1720,7 @@ export function WorldOverworld({
             {t("game.overworld.ambushed")}
           </div>
         )}
-        {!walking && !met && walkedTo && (
+        {!walking && !met && walkedTo && walkTold !== walkKey && (
           <div
             className="pointer-events-none absolute left-1/2 top-16 max-sm:top-28 z-10 max-w-[60%] -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-center text-xs text-white/85 shadow-lg"
             role="status"

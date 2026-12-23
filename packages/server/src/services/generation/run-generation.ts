@@ -13036,6 +13036,7 @@ export function createGenerationRunner(
                 acquired,
                 journal: elapsed ? [...elapsed.journal, ...outcome.journal] : outcome.journal,
                 events: elapsed?.events,
+                retold: pending.telling.kind === "regenerate" && plan.start !== (elapsed?.stacks ?? stacks),
                 // What this telling left, remembered in the same write as the stacks, with any
                 // item its tags invented, so a stack never names an item the game does not keep.
                 // Only what the stacks or a remembered telling still hold is kept: a switch back

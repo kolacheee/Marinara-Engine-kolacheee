@@ -6489,6 +6489,7 @@
   "game.overview.jobOf": "{{name}}'s job",
   "game.overview.jobsWhere": "Jobs can be changed while the party is in a settlement.",
   "game.overview.lapsed": "The rental ended",
+  "game.overview.lastWork": "Latest work, day {{day}}: {{text}}",
   "game.overview.monthly": "Rent and land tax: {{money}} a month; next {{next}} due on day {{day}}",
   "game.overview.monthlyNone": "No rent or land tax to pay",
   "game.overview.nothing": "nothing",

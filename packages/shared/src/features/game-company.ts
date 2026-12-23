@@ -189,6 +189,8 @@ export interface GameCompany {
   /** Word from the company's places for the Game Master to bring in as a letter or a rumour. */
   /** `work`: what the places earned, for the Game Master only (one entry, the latest); the rest happened to them. */
   news?: Array<{ day: number; text: string; work?: true }>;
+  /** What the last settled days of work brought, for the company's page. */
+  lastWork?: { day: number; text: string };
   /** Trading permits by settlement: the last day each is good for, and the settlement's name for the journal. */
   permits?: Record<string, { until: number; name: string; warned?: boolean }>;
 }
@@ -323,6 +325,7 @@ export function companyFromMetadata(meta: Record<string, unknown>): GameCompany 
     ...(raw?.permits ? { permits: raw.permits } : {}),
     ...(raw?.watchedDay !== undefined ? { watchedDay: raw.watchedDay } : {}),
     ...(raw?.news ? { news: raw.news } : {}),
+    ...(raw?.lastWork ? { lastWork: raw.lastWork } : {}),
   });
 }
 export function companyStash(company: GameCompany, placeId: string): CompanyStash {
@@ -1099,7 +1102,10 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   // Board alone is no news on an ordinary day.
   if (spent && (work.length || today - Math.floor(first / 1440) > 1))
     work.push(`Food and drink for the people waiting cost ${coin(spent)}.`);
-  if (work.length) lines.push(work.join(" "));
+  if (work.length) {
+    lines.push(work.join(" "));
+    company.lastWork = { day: today, text: work.join(" ") };
+  }
   // Word kept for the Game Master, each by the day it happened, so a long settle keeps what daily ones would.
   company.news = [
     ...(company.news ?? []).filter((n) => !n.work || !earned.length),
