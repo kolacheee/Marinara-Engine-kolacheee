@@ -51,6 +51,12 @@ assert.match(settle(home(), ask.price), /result="ok"/);
 assert.equal(paid(settle(home({ price: undefined, priceWords: undefined }), ask.price)), ask.price);
 // what the reply already pays is not taken twice
 assert.equal(paid(settle(home(), ask.price, [], `[inventory: action="pay" amount="${ask.price} copper"]`)), ask.price);
+// the reply's own payment and the Engine's are taken from every purse, not the player's alone
+{
+  const both = settle(home(), ask.price, [], `[inventory: action="pay" amount="5 copper"]`);
+  assert.match(both, /\[inventory: action="pay" amount="5 copper" who="party"\]/);
+  assert.ok([...both.matchAll(/action="pay"[^\]]*\]/g)].every(([one]) => /who="party"/.test(one)));
+}
 // a rent takes its first month
 const rented = home({ how: "rented", price: ask.rent, priceWords: worldHomeSaid(ask.rent, money.family) });
 assert.equal(paid(settle(rented, ask.price)), ask.rent);

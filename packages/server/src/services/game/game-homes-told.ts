@@ -80,7 +80,7 @@ function payTags(amount: number, money: GameHomeMoney): string {
     .map((coin) => {
       const count = Math.floor(rest / coin.value);
       rest -= count * coin.value;
-      return count ? `[inventory: action="pay" amount="${count} ${coin.name}"]` : "";
+      return count ? `[inventory: action="pay" amount="${count} ${coin.name}" who="party"]` : "";
     })
     .join("");
 }
@@ -108,6 +108,15 @@ export function settleGameHomesTold(
     (home) => (home.how === "bought" || home.how === "rented") && !gameHomeHeldBefore(home, args.before),
   );
   if (!fresh.length) return content;
+  // the property is the company's, paid from every purse: a payment the reply wrote for one bag only is taken from
+  // all of them (Sonnet story-purchase check, 2026-12-23: 5 copper of a rent was refused from the player's 2 while a
+  // companion held 4, and the rent went a coin short)
+  content = content.replace(createInventoryTagRegex(), (whole, body: string) => {
+    const tag = parseInventoryTagBody(body ?? "");
+    return tag?.action === "pay" && !tag.who && !/\bresult\s*=/i.test(body)
+      ? whole.replace(/\]$/, ' who="party"]')
+      : whole;
+  });
   const told = toldCoins(content, money);
   let purse =
     told.earned +
