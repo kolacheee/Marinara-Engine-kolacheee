@@ -340,6 +340,9 @@ export function Hd2dTownView({
     setAtHome({ words, door, store: null, error: null });
     void loadHome(words);
   };
+  // a company building says what it is (1920s playtest, 2026-12-23: a rented storefront was headed "Home")
+  const atHomeKind = town?.homes?.find((home) => home.words === atHome?.words)?.kind;
+  const atHomeTitle = atHomeKind ? (`game.company.building.${atHomeKind}` as const) : "game.town3d.home.home";
   const endHome = async (how: "sold" | "left") => {
     if (!atHome) return;
     const { words, door } = atHome;
@@ -794,13 +797,13 @@ export function Hd2dTownView({
           className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-emerald-200/25 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
           data-component="Hd2dTownView.Home"
           role="dialog"
-          aria-label={t("game.town3d.home.home")}
+          aria-label={t(atHomeTitle)}
         >
           <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-emerald-200/90">
-            {t("game.town3d.home.home")}
+            {t(atHomeTitle)}
           </div>
           <div className="mt-0.5 text-sm font-semibold first-letter:uppercase">{atHome.words}</div>
-          <p className="mt-0.5 text-xs text-white/55">{t("game.town3d.home.rest")}</p>
+          {!atHomeKind && <p className="mt-0.5 text-xs text-white/55">{t("game.town3d.home.rest")}</p>}
           {atHome.error ? (
             <p className="mt-1.5 text-xs text-white/70">{atHome.error}</p>
           ) : !atHome.store ? (

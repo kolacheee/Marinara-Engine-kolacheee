@@ -90,7 +90,8 @@ export function setTimeOfDay(current: GameTime, label: TimeOfDay): GameTime {
 
 /** Format time as a human-readable string for narration injection. */
 export function formatGameTime(time: GameTime): string {
-  const tod = getTimeOfDay(time.hour);
+  // two in the morning is the night, not midnight (1920s playtest, 2026-12-23)
+  const tod = time.hour >= 1 && time.hour < 5 ? "night" : getTimeOfDay(time.hour);
   const hourStr = time.hour.toString().padStart(2, "0");
   const minStr = time.minute.toString().padStart(2, "0");
   return `Day ${time.day}, ${hourStr}:${minStr} (${tod})`;
