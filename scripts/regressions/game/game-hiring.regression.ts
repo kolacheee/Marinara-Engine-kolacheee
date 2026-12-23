@@ -140,6 +140,24 @@ try {
   assert.equal(refreshed.refreshDay, 7);
   assert.ok(refreshed.offers.length >= 1 && refreshed.offers.length <= 3);
   assert.ok(refreshed.offers.every((o) => o.id !== offer.id));
+  {
+    // Someone who joins by the story while the board is up leaves it (Sonnet company playtest, 2026-12-23: a member
+    // in reserve was still offered for 2 gold).
+    const joined = refreshed.offers.at(-1)!;
+    const reserves = (await meta()).gameReserves as Array<Record<string, unknown>>;
+    await chats.patchMetadata(chat.id, {
+      gameReserves: [...reserves, { ...reserves[0]!, id: "npc:story-joined", name: joined.name }],
+    });
+    assert.ok(
+      (await board()).offers.every((o) => o.id !== joined.id),
+      "a member is not offered",
+    );
+    await chats.patchMetadata(chat.id, { gameReserves: reserves });
+    assert.ok(
+      (await board()).offers.some((o) => o.id === joined.id),
+      "the offer is the same period's",
+    );
+  }
   const beforeExpired = await meta();
   reply = await post("roster/hire", { offerId: offer.id });
   assert.equal(reply.json().reason, "offer");
