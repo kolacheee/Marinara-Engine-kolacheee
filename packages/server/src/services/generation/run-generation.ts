@@ -11965,6 +11965,7 @@ export function createGenerationRunner(
               turnRestMinutes = marinaraRestMinutes(
                 fullResponse,
                 (chatMeta.gameTime as GameTime) ?? createInitialTime(),
+                input.userMessage ?? "",
               );
             await chats.patchMetadata(input.chatId, (current) => {
               const applied = applyMarinaraMendTags(activeGamePartyCards(current), fullResponse);

@@ -419,6 +419,11 @@ for (const tier of ["boss", "standard"] as const) {
     0,
   );
   assert.equal(marinaraRestMinutes('Mira rests. [mend: who="Mira" amount="full"]', { hour: 12, minute: 0 }), 0);
+  // The player asked to rest and somebody was mended by a few points: an hour passed (12-23 replays).
+  const sat = 'For a while you just sit. [mend: who="Mira" amount="6"]';
+  assert.equal(marinaraRestMinutes(sat, { hour: 19, minute: 29 }, "We rest for a while."), 60);
+  assert.equal(marinaraRestMinutes(sat, { hour: 19, minute: 29 }, "I hand Mira the potion."), 0);
+  assert.equal(marinaraRestMinutes("No time for that.", { hour: 19, minute: 29 }, "We rest for a while."), 0);
   const night = applyMarinaraMendTags(cards, 'You sleep at the inn. [mend: who="party" amount="full"]');
   assert.ok(
     night.cards?.every((card) => readMarinaraVitals(card) === null),

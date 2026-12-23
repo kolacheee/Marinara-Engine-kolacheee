@@ -1,6 +1,7 @@
 import {
   activeGamePartyCards,
   applyGameInventoryOps,
+  gameDungeonMapFromMetadata,
   companyBuildingId,
   companyBuildingsHere,
   companyCartsHere,
@@ -347,6 +348,13 @@ export function worldCollectionsOf(meta: Record<string, unknown>, world: GameWor
     ...(discovered.length ? { discovered } : {}),
   };
 }
+/** What setting out changes for a party that stood inside a dungeon: its map closes and the Game Master is told they
+ *  left (playtest, 2026-12-23: a metro ride reached the town, and the screen kept showing the derelict). */
+export function overworldLeavesDungeon(meta: Record<string, unknown>): Record<string, unknown> {
+  const map = gameDungeonMapFromMetadata(meta);
+  return map ? { gameDungeonMap: null, gameDungeonWalk: null, gameDungeonLeft: map.name } : {};
+}
+
 export function createOverworld(db: DB) {
   const roamFromMetadata = (meta: Record<string, unknown>) => {
     const at = meta.gameWorldAt as { x?: unknown; y?: unknown; near?: unknown; place?: unknown } | null | undefined;
@@ -828,6 +836,7 @@ export function createOverworld(db: DB) {
           value: null,
           metadata: {
             gameWorldWalk: walked,
+            ...overworldLeavesDungeon(fresh),
             gameTime: time,
             gameWorldAt: dest.town ? null : dest.at,
             gameWaystones,
@@ -932,6 +941,7 @@ export function createOverworld(db: DB) {
         value: null,
         metadata: {
           gameWorldWalk: walked,
+          ...overworldLeavesDungeon(current),
           gameTime: clock,
           gameWorldAt: null,
           gameSeen: worldSeenMark(current.gameSeen as string | undefined, width, height, [
@@ -2356,7 +2366,7 @@ export function createOverworld(db: DB) {
         ...(dest ? [dest.at] : []),
       ]);
       // fast travel ends at the place: the party no longer stands out in the wild
-      return { gameWorldWalk: walked, gameTime: time, gameWorldAt: null, gameSeen };
+      return { gameWorldWalk: walked, ...overworldLeavesDungeon(fresh), gameTime: time, gameWorldAt: null, gameSeen };
     });
     if (!updated || !walked || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
@@ -2492,6 +2502,7 @@ export function createOverworld(db: DB) {
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(days * 24 * 60));
       return {
         gameWorldWalk: roamed,
+        ...overworldLeavesDungeon(fresh),
         gameTime: time,
         gameWorldAt: { ...roamed.at!, near: near.id, place: told?.name ?? null },
         gameSeen: seenNow,

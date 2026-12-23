@@ -26,11 +26,15 @@ const foes = (count: number) =>
     speed: 1,
   }));
 
-for (const count of [3, 5]) {
-  test(`Classic fight stage at 1440x757 against ${count}`, async ({ page, request }, testInfo) => {
+for (const [count, height] of [
+  [3, 757],
+  [5, 757],
+  [3, 620],
+] as const) {
+  test(`Classic fight stage at 1440x${height} against ${count}`, async ({ page, request }, testInfo) => {
     test.skip(!testInfo.project.name.includes("desktop"), "phones keep the stacked stage");
     test.setTimeout(150_000);
-    await page.setViewportSize({ width: 1440, height: 757 });
+    await page.setViewportSize({ width: 1440, height });
     const enemies = foes(count);
     const created = await request.post("/api/game/create", {
       data: {
@@ -114,11 +118,11 @@ for (const count of [3, 5]) {
       const attack = page.getByRole("button", { name: /^Attack/ }).first();
       await expect(attack).toBeVisible({ timeout: 40_000 });
       await expect.poll(cutBy).toBeLessThanOrEqual(1);
-      await page.screenshot({ path: testInfo.outputPath(`stage-${count}-menu.png`) });
+      await page.screenshot({ path: testInfo.outputPath(`stage-${count}-${height}-menu.png`) });
       await attack.click();
       await expect(page.getByText("Select a target...")).toBeVisible();
       await expect.poll(cutBy).toBeLessThanOrEqual(1);
-      await page.screenshot({ path: testInfo.outputPath(`stage-${count}-target.png`) });
+      await page.screenshot({ path: testInfo.outputPath(`stage-${count}-${height}-target.png`) });
     } finally {
       await request.delete(`/api/chats/${chatId}`);
     }

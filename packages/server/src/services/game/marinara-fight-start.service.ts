@@ -61,20 +61,25 @@ const MEND_TAG = /\[mend:([^\]]*)\]/gi;
 /** How long a rest the reply tells took, in minutes, when it says nothing of the time itself (playtests: a night at the
  *  inn healed everyone and the clock stood still). A whole party healed by a rest slept: from evening or the small
  *  hours to seven in the morning, by day eight hours; half healed is an hour's breather. 0 for any other healing. */
-export function marinaraRestMinutes(content: string, clock: { hour: number; minute: number }): number {
-  const party = [...content.matchAll(MEND_TAG)]
-    .map(([, body]) => body ?? "")
-    .filter((body) => !/who\s*=/i.test(body) || /who\s*=\s*"(?:party|all|everyone)"/i.test(body));
-  if (!party.length) return 0;
+export function marinaraRestMinutes(content: string, clock: { hour: number; minute: number }, asked = ""): number {
+  const mends = [...content.matchAll(MEND_TAG)].map(([, body]) => body ?? "");
+  // The player asked to rest and the reply mends somebody: the rest happened, however few points it gave back
+  // ("We rest for a while", and one member mended by 6, left the clock standing in both 12-23 replays).
+  const askedRest =
+    mends.length > 0 &&
+    /\b(?:rest(?:s|ed|ing)?|sleep(?:s|ing)?|camp|nap|breather|catch (?:our|my) breath)\b/i.test(asked);
+  const party = mends.filter((body) => !/who\s*=/i.test(body) || /who\s*=\s*"(?:party|all|everyone)"/i.test(body));
+  if (!party.length) return askedRest ? 60 : 0;
   const told = content.replace(/\[[^\]]*\]/g, " ");
   if (
+    !askedRest &&
     !/\b(?:rest(?:s|ed|ing|ful)?|sle(?:ep|eps|eping|pt)|camp(?:s|ed)?|beds?|nap|night|dawn|wak(?:e|es|ing)|woke|breather)\b/i.test(
       told,
     )
   )
     return 0;
   if (party.some((body) => /amount\s*=\s*"half"/i.test(body))) return 60;
-  if (party.some((body) => /amount\s*=\s*"(?!full")/i.test(body))) return 0;
+  if (party.some((body) => /amount\s*=\s*"(?!full")/i.test(body))) return askedRest ? 60 : 0;
   const now = clock.hour * 60 + clock.minute;
   return now >= 18 * 60 ? 31 * 60 - now : now < 5 * 60 ? 7 * 60 - now : 8 * 60;
 }

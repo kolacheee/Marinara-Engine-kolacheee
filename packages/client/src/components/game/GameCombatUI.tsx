@@ -905,7 +905,7 @@ export function GameCombatUI({
     }
     if (best && best.art >= 32) return { perColumn: best.perColumn, artSize: Math.round(best.art), tight: false };
     // A whole company beside the party, or a stage too low for full cards: cards with name and HP only, in columns 84px across.
-    let tight = { perColumn: 8, art: 0 };
+    let tight = { perColumn: 8, art: -Infinity };
     for (const perColumn of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const columns = [...stageColumns(enemies, "enemy", perColumn), ...stageColumns(party, "player", perColumn)];
       const tallest = Math.max(1, ...columns.map((column) => column.length));
@@ -1026,7 +1026,9 @@ export function GameCombatUI({
   }, [combatLogEntries.length, narration]);
 
   useEffect(() => {
-    combatLogEndRef.current?.scrollIntoView({ block: "end" });
+    // Only the log's own box: scrolling its end into view also scrolled the menu above it out of sight.
+    const box = combatLogEndRef.current?.closest(".overflow-y-auto");
+    if (box) box.scrollTop = box.scrollHeight;
   }, [combatLogEntries.length]);
 
   const visibleCombatDialogue = useMemo(() => {
@@ -2958,9 +2960,10 @@ export function GameCombatUI({
       <div
         className={cn(
           // The enemy row keeps its cards' height and the scene scrolls, rather than the cards spilling over the party when the menu below grows.
-          "relative grid min-h-0 flex-1 gap-y-[clamp(0.25rem,2svh,1.25rem)] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "relative grid flex-1 gap-y-[clamp(0.25rem,2svh,1.25rem)] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           // An east-west stage fills the scene and sizes its cards to it, so it never grows the row.
-          eastWest ? "grid-rows-[minmax(0,1fr)]" : "grid-rows-[minmax(min-content,1fr)_auto]",
+          // It keeps the height one row of whole cards needs: the menu and the log below scroll instead.
+          eastWest ? "min-h-60 grid-rows-[minmax(0,1fr)]" : "min-h-0 grid-rows-[minmax(min-content,1fr)_auto]",
           activeImpactTone === "critical" && "game-combat-scene--critical",
           activeImpactTone === "hit" && "game-combat-scene--hit",
           activeImpactTone === "reaction" && "game-combat-scene--reaction",
@@ -3203,7 +3206,8 @@ export function GameCombatUI({
         data-game-section="combat-actions"
         className={cn(
           GAME_SECTION_CLASS,
-          "relative z-20 max-h-[52svh] shrink-0 overflow-y-auto border-t border-white/10 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md sm:max-h-none",
+          "relative z-20 max-h-[52svh] overflow-y-auto border-t border-white/10 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md sm:max-h-none",
+          eastWest ? "min-h-0 shrink" : "shrink-0",
         )}
       >
         {/* Resolving / animating state */}
