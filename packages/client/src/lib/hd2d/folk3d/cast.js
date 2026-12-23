@@ -2,7 +2,7 @@
 // The four main figures (the party until a member has a sprite of their own), and the pieces of dress the townsfolk share.
 import * as THREE from 'three';
 import { bendHead, composeFace, IRISES } from './faces.js';
-import { LOD, fuse, figure, Person, loft, sheet, tube, ball, lock, locks, toon, painted, hairMat, scalpMat, wisps, headGeo, capGeo, massGeo, fringeGeo, framing, kicks, pulledGeo, asHair, shade, smooth } from './anime.js';
+import { LOD, neckGeo, fuse, figure, Person, loft, sheet, tube, ball, lock, locks, toon, painted, hairMat, scalpMat, wisps, headGeo, capGeo, massGeo, fringeGeo, framing, kicks, pulledGeo, asHair, shade, smooth } from './anime.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), GOLD = '#d8aa4c';
 const gold = () => toon(GOLD, { metal: 1 }), S6 = 6.28318;
 function base(k) { const p = new Person(k), b = k.b ?? 1; Object.assign(p, { sx: .148 * b * (k.sh ?? 1), hip: k.hip ?? .84, hs: k.hs ?? .302 });
@@ -11,7 +11,7 @@ function base(k) { const p = new Person(k), b = k.b ?? 1; Object.assign(p, { sx:
   p.root.userData.J = p.J; return p; }
 const fold = (at, w, k = .03) => (u, v) => 1 + k * Math.sin(v * 62 + Math.sin(u * S6) * 2.4) * Math.exp(-(((v - at) / w) ** 2));
 function torso(p, mat, o = {}) { const b = p.k.b ?? 1, B = o.bust ?? 0, g = o.g ?? 0, w = o.waist ?? 1, h = o.hem ?? 0; return p.add('body', loft([[-.1 - h, .108 * b + g + h * 2, .078 + g + h, .088 + g + h * 1.4], [-.02, .122 * b + g + h, .083 * b + g + h * .4, .092 + g + h * .6], [.07, .11 * b * w + g, .078 * b + g, .076 + g], [.15, .1 * b * w + g, .074 * b + g, .066 + g], [.26, .128 * b + g, .083 * b + B + g, .076 + g], [.345, .147 * b + g, .08 * b + B * .5 + g, .08 + g], [.405, .142 * b + g, .064 + g, .068 + g], [.437, .1 * b + g, .054 + g, .056 + g], [.465, .05 + g, .044 + g, .046 + g]], { n: 2.4, seg: 32 }), mat); }
-function neckHead(p, skin, face) { p.add('body', loft([[.42, .044, .04], [.47, .036, .034], [.56, .036, .034]], { cap: 0 }), toon(skin)); p.add('head', bendHead(headGeo(), face), toon(skin, { map: composeFace(face, skin, face.hair), rim: .1 }), { s: p.hs }); }
+function neckHead(p, skin, face) { p.add('body', neckGeo(), toon(skin)); p.add('head', bendHead(headGeo(), face), toon(skin, { map: composeFace(face, skin, face.hair), rim: .1 }), { s: p.hs }); }
 const H = (p, geo, mat, o = {}) => { const m = p.add('head', geo, mat, { s: p.hs, ...o }); m.castShadow = false; return m; };
 function ears(p, skin, o = {}) { p.both((n, s) => H(p, ball(.03, .075, .05), toon(skin), { at: [s * .372 * p.hs, .38 * p.hs, .0], rot: [0, s * .35, -s * .1], s: p.hs })); }
 function legs(p, mat, o = {}) { const b = p.k.b ?? 1, h = p.hip / .84; p.both((n) => { p.add('leg' + n, loft([...(o.cut ? [] : [[-.785 * h, .024, .025, .027], [-.72 * h, .029 * b, .028, .036], [-.65 * h, .039 * b, .036, .048]]), [-.51 * h, .045 * b, .043, .052], [-.4 * h, .045 * b, .049, .043], [-.3 * h, .052 * b, .056, .05], [-.12 * h, .066 * b, .07, .068], [.02, .068 * b, .074, .08]], { cap: 1, sub: 6, fold: (u, v) => 1 + .03 * Math.sin(v * 80 + Math.sin(u * S6) * 2.4) * Math.exp(-(((v - (o.cut ? .3 : .52)) / .1) ** 2)) }), mat); }); }
