@@ -15,6 +15,7 @@ import {
   type GameCompany,
   worldLandTax,
   worldLandTaxRate,
+  worldHomeTag,
 } from "../../../packages/shared/src/index.js";
 const dir = mkdtempSync(join(tmpdir(), "company-property-"));
 process.env.DATA_DIR = dir;
@@ -148,6 +149,25 @@ try {
     await chats.patchMetadata(chat.id, {
       gameInventory: bag.map((s) => (s.id === hammer[0]!.id ? { ...s, id: "tool" } : s)),
     });
+  }
+  {
+    // A house the party owns in the town is its bed: the night's rest there is free, and the overworld offers it as
+    // such rather than rooms at the inn (playtest, 2026-12-23).
+    const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
+    const overworld = createOverworld(db);
+    const lodgingOf = async () =>
+      ((await overworld.readOverworld(chat.id)) as { overworld: { lodging?: { price: number; home?: string } } })
+        .overworld.lodging;
+    assert.equal((await lodgingOf())?.home, undefined, "a stall and a warehouse are no bed");
+    const tag = worldHomeTag({ words: "a courtyard house", place: town.name, owners: ["Hero"], how: "bought" });
+    const pending = ((await meta()).gameHomesPending as string[] | undefined) ?? [];
+    await chats.patchMetadata(chat.id, { gameHomesPending: [...pending, tag] });
+    assert.equal((await lodgingOf())?.home, "a courtyard house");
+    const purse = JSON.stringify((await meta()).gameInventory);
+    const rest = await overworld.actOverworld(chat.id, { kind: "camp", rooms: true });
+    assert.ok(!(rest instanceof Error) && !("statusCode" in (rest as object)), JSON.stringify(rest));
+    assert.equal(JSON.stringify((await meta()).gameInventory), purse, "a night at home costs nothing");
+    await chats.patchMetadata(chat.id, { gameHomesPending: pending });
   }
   result = await act({ action: "post", memberId: "npc:ada", placeId: town.id });
   assert.equal(result.statusCode, 200, result.body);

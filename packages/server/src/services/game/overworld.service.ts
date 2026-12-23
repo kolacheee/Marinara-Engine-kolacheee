@@ -583,7 +583,9 @@ export function createOverworld(db: DB) {
       let next = stacks;
       let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
       let learnt: ReturnType<ReturnType<typeof overworldLabour>["learn"]> | null = null;
-      if (lodging) {
+      if (lodging?.home) {
+        line = `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${WORLD_CAMP_HOURS} h (a long rest)`;
+      } else if (lodging?.money) {
         const paid = gameHomePay(stacks, lodging.money, lodging.price);
         // no money for rooms: the night in a doorway, nothing restored, but the morning comes (loop panel r3: a broke
         // party in town at night was stuck, with no camp, no shift and no rooms)
@@ -1412,13 +1414,19 @@ export function createOverworld(db: DB) {
   }
 
   async function overworldLodging(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    // A house the party owns or rents in this town is their bed for the night, free (playtest, 2026-12-23: the party
+    // was offered rooms at the inn while its own courtyard house stood in the same town). A stall or warehouse is no bed.
+    const found = await townOf(chatId, meta, world);
+    const home = (found?.present.homes ?? []).find(
+      (each) => each.placeId === found?.town.settlementId && (!each.kind || each.kind === "home"),
+    );
     const money = await gameHomeMoney(db, chatId);
     const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
-    if (!money || !shop) return null;
+    if (!money || !shop) return home ? { price: 0, said: "", money: null, home: home.words } : null;
     const members = await overworldMembers(chatId, meta);
     const food = shop.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
     const price = Math.max(1, Math.round(food * 0.5 * members));
-    return { price, said: worldHomeSaid(price, money.family), money };
+    return { price, said: worldHomeSaid(price, money.family), money, ...(home ? { home: home.words } : {}) };
   }
 
   async function overworldDayFood(chatId: string, meta: Record<string, unknown>, world: GameWorld, everyday: number) {
@@ -2069,7 +2077,7 @@ export function createOverworld(db: DB) {
    *  the story asks the same (Codex playtest 21: an innkeeper asked 100 for the rooms the map let for 8). */
   const overworldPricesLine = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
     const rooms = await overworldLodging(chatId, meta, world);
-    if (!rooms) return "";
+    if (!rooms?.money) return "";
     const food = await overworldDayFood(chatId, meta, world, rooms.money.everyday);
     const { here } = await overworldPlace(chatId, meta, world);
     const town = world.world.places.find((place) => place.id === here);
@@ -2253,7 +2261,9 @@ export function createOverworld(db: DB) {
             orderPays: await overworldOrderPays(chatId, meta, world),
             // a night's rooms where the party stands (a town has no wild to camp in)
             ...(await overworldLodging(chatId, meta, world).then((room) =>
-              room ? { lodging: { price: room.price, said: room.said } } : {},
+              room
+                ? { lodging: { price: room.price, said: room.said, ...(room.home ? { home: room.home } : {}) } }
+                : {},
             )),
           };
         })()),
