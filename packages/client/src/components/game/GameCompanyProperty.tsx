@@ -658,6 +658,10 @@ function Orders({ orders, save }: { orders: CompanyOrder[]; save: (orders: Compa
   return (
     <div className="space-y-2">
       <p className="ov-gpane__label">{t("game.company.orders")}</p>
+      {/* a sell order sits idle with nobody to carry it out (Sonnet company playtest, 2026-12-23: 25 days, nothing sold) */}
+      {orders.some((o) => o.kind === "sell-over") && (
+        <p className="text-xs opacity-70">{t("game.company.ordersSeller")}</p>
+      )}
       {orders.map((o, i) => (
         <div key={`${keyPart(o.kind)}:${o.item}`}>
           {t("game.company.orderLine", {
