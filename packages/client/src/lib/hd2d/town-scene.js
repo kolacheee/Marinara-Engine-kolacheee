@@ -190,7 +190,10 @@ function mats0(day, season) {
       const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return seeThrough(new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, roughness: 1 }), false, false); })(),
   };
   // a setting's kit replaces the finishes (before the roof and awning variants below are cloned from them)
-  if (XK) for (const [k, m] of Object.entries(XK.mats(day))) O[k] = seeThrough(m, false, true);
+  // (its timbers open a little wider than the walls, as the plain ones do, and dark ones catch some moonlight: they stood
+  // as black bars and spikes round the cut-out at night, Sonnet wuxia playtest, 2026-12-23)
+  if (XK) for (const [k, m] of Object.entries(XK.mats(day))) { const bar = /^(beam|ridge_)/.test(k); O[k] = seeThrough(m, false, true, bar ? .35 : 0);
+    if (bar && !day && !m.map && m.color.getHSL({}).l < .3) { m.emissive = new THREE.Color(0x3a4460); m.emissiveIntensity = .28; } }
   // per-building roof variants: the same tiles fired or weathered a little differently
   const TINT = { roof_terra: [0xffffff, 0xf0d8c8, 0xe0c0b0, 0xfff0e0], roof_slate: [0xffffff, 0xd8dce8, 0xc8ccd8, 0xe8e0e0], roof_brown: [0xffffff, 0xe8d8c8, 0xd0c0b0, 0xf8e8d0], roof_thatch: [0xffffff, 0xe8e0c8, 0xd8ccb0, 0xf0e8d0] };
   for (const k of ['cloth_red', 'cloth_teal', 'cloth_green', 'cloth_ochre', 'cloth_linen']) { O['sc_' + k] = seeThrough(O[k].clone()); O['sc_' + k].side = THREE.FrontSide; }
@@ -1095,6 +1098,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   for (const [sx, sz] of stallTry) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.6)) continue;
     if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.6) || Math.abs(sx - (P.mx + 1.5)) < 2.4 || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.3 && Math.abs(b - sz) < 1.6)) continue; stallSpots.push([sx, sz]); }
   const SK = XK?.name === 'twenties' ? null : XK?.name;   // a 1920s market keeps the old cloth-roofed stalls
+  // the ground a stall takes: its counter and the room under its roof behind it, so nobody stands among the wares
+  const stallBox = (sx, sz) => [sx - .75, sz - .75, sx + .75, sz + .45];
   stallSpots.forEach(([sx, sz], i) => { const [ck, gc] = STALL[i % STALL.length];
     if (SK && SK !== 'scrap') { const M4 = (x2, y2, z2) => new THREE.Matrix4().makeTranslation(x2, y2, z2);   // the setting's own stall: a market gazebo, a neon food kiosk, a hab vending pod, a parasol stand
       if (SK === 'modern') { cube('parapet', sx - .7, .62, sz - .1, sx + .7, .68, sz + .4, 32, 32, ''); for (const px of [-.6, .6]) cube('iron', sx + px - .02, 0, sz + .1, sx + px + .02, .62, sz + .14, 16, 16, '');
@@ -1110,7 +1115,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         for (const px of [-.6, .6]) { cube('iron', sx + px - .01, 1.55, sz + .5, sx + px + .01, 1.84, sz + .52, 16, 16, ''); geo('cloth_red', new THREE.SphereGeometry(.09, 8, 6).scale(1, 1.3, 1), M4(sx + px, 1.48, sz + .51)); } if (!day) addLight(sx, 1.5, sz + .5, 1.6, 3.5, 0xff7040, 1); }
       const gm = [seeThrough(new THREE.MeshStandardMaterial({ color: gc[0], roughness: .8 })), seeThrough(new THREE.MeshStandardMaterial({ color: gc[1], roughness: .8 }))], top = SK === 'modern' ? .7 : .78;
       for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(k % 2 ? new THREE.SphereGeometry(.1, 6, 4) : new THREE.BoxGeometry(.24, .14, .2), gm[k % 2]); m.position.set(sx - .5 + k * .33, top, sz + .15); m.castShadow = true; scene.add(m); }
-      place(i % 2 ? 'barrel' : 'crate_sacks', sx + .95, sz - .3, i, .75); solids.push([sx - .75, sz - .3, sx + .75, sz + .45]); return; }
+      place(i % 2 ? 'barrel' : 'crate_sacks', sx + .95, sz - .3, i, .75); solids.push(stallBox(sx, sz)); return; }
     cube('wood', sx - .7, .55, sz - .1, sx + .7, .7, sz + .4, 32, 32, ''); cube('wood', sx - .65, 0, sz, sx + .65, .55, sz + .35, 32, 32, '');
     for (const px of [-.7, .7]) for (const pz of [-.25, .45]) cube('beam', sx + px - .04, 0, sz + pz - .04, sx + px + .04, pz < 0 ? 1.85 : 1.6, sz + pz + .04, 32, 32, '');
     quad('sc_' + ck, V(sx - .85, 1.55, sz + .65), V(sx + .85, 1.55, sz + .65), V(sx + .85, 1.95, sz - .4), V(sx - .85, 1.95, sz - .4), 32, 32);
@@ -1119,7 +1124,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const gm = [seeThrough(new THREE.MeshStandardMaterial({ color: gc[0], roughness: .8 })), seeThrough(new THREE.MeshStandardMaterial({ color: gc[1], roughness: .8 }))];
     for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(k % 2 ? new THREE.SphereGeometry(.1, 6, 4) : new THREE.BoxGeometry(.24, .14, .2), gm[k % 2]); m.position.set(sx - .5 + k * .33, .78, sz + .15); m.castShadow = true; scene.add(m); }
     place(i % 2 ? 'barrel' : 'crate_sacks', sx + .95, sz - .3, i, .75);
-    solids.push([sx - .75, sz - .3, sx + .75, sz + .45]); });
+    solids.push(stallBox(sx, sz)); });
   const sqTrees = []; if (sq) for (const [tx, tz] of [[sq.x0 + 1.5, sq.y1 - 1.5], [sq.x1 - 1.5, sq.y1 - 1.5], [sq.x1 - 1.5, sq.y0 + 3.5], [sq.x0 + 1.5, sq.y0 + 3.5], [sq.x1 - 3.5, sq.y1 - .8]]) {
     if (sqTrees.length >= 3 || !sqAll(tx - 1, tz - 1, tx + 1, tz + 1) || Math.hypot(tx - fx, tz - fz) < 3.2 || inGh(tx, tz, 1.5) || Math.abs(tx - (P.mx + 1.5)) < 2.5 || (ch && Math.abs(tx - ch.cx) < 3.5 && tz < ch.y + 15) || stallSpots.some(([a, b]) => Math.abs(a - tx) < 2.2 && Math.abs(b - tz) < 1.8)) continue;
     sqTrees.push([tx, tz]); const t = place('tree', tx, tz, r() * 6, .9, true, Math.floor(tx * 3 + tz));
@@ -1540,7 +1545,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (has3dFolk(FOLK)) { C.away = false; C.m.material.visible = false; C.m.castShadow = false; return; }   // drawn with the crowd, below
       standing(FOLK, seed * 31 + folk.length * 7, role === 'guard' ? 'guard' : null).then((t) => { if (C.gone) return t.dispose(); C.tex = t; C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = t; C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true; C.away = false; }).catch(() => {}); };
     // a merchant behind each stall, guards either side of the gate: they stand
-    for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.3), Math.floor(sz + .5)], sx - 1.3, sz + .5, 'stall');
+    for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
     for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
   const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y));
@@ -1573,7 +1578,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const sqCells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((at(x, y) === 'square' || at(x, y) === 'quay') && free[I(x, y)]) sqCells.push([x, y]);
     // the square's spots lie apart, so people stand in small groups with room to walk between (playtest 21: tight crowds hid the party)
     { const spots = []; for (let k = 0; k < sqCells.length * 3 && spots.length < 90; k++) { const [cx, cy] = sqCells[Math.floor(rc() * sqCells.length)], x = cx + .2 + rc() * .6, y = cy + .2 + rc() * .6;
-      if (spots.some((s) => Math.hypot(s[0] - x, s[1] - y) < 1.7)) continue; spots.push([x, y]); addP(x, y, 'square'); } }
+      if (spots.some((s) => Math.hypot(s[0] - x, s[1] - y) < 1.7) || hits(x, y, .3)) continue; spots.push([x, y]); addP(x, y, 'square'); } }
     // seats people can walk up to: a spot of their own in front of each
     if (has3dFolk(FOLK)) for (const s of seatsAt) { if (HOUSES.some((h) => h.door && Math.hypot(h.door[0] - s.x, h.door[1] - s.z) < .7)) continue; const before = PL.length, p = addP(s.x + s.tx * .55, s.z + s.tz * .55, 'square'); if (p < 0) continue; const Q = PL[p]; if (Math.hypot(Q.x - s.x, Q.y - s.z) > 1.25) { PL.length = before; continue; } Q.seat = s; }
     const idx = (kind) => PL.map((p, i) => i).filter((i) => PL[i].kind === kind);
@@ -1634,7 +1639,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const row = new Uint8Array(n);   // which side of them shows: front, side, back
     const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp' || PL[p].kind === 'gate');
     const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
-    const arrive = (i, p) => { at0[i] = p; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(wantStop(i, plan[i] ?? blockAt(dayOf(i), S.hour)), rc()); };
+    // nobody stands in a stall, a bench or a barrel: a spot of theirs that lies in one moves to the nearest side of it
+    // (Sonnet wuxia playtest, 2026-12-23: shoppers stood inside the market stalls)
+    const clearOf = (i) => { if (PL[at0[i]]?.seat || !hits(ax[i], ay[i], .24)) return; for (let r = .2; r < 2; r += .2) for (let k = 0; k < 12; k++) { const x = ax[i] + Math.cos(ph[i] + k * Math.PI / 6) * r, y = ay[i] + Math.sin(ph[i] + k * Math.PI / 6) * r; if (free[I(Math.floor(x), Math.floor(y))] && !hits(x, y, .24)) { ax[i] = x; ay[i] = y; return; } } };
+    const arrive = (i, p) => { at0[i] = p; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(wantStop(i, plan[i] ?? blockAt(dayOf(i), S.hour)), rc()); if (st[i] === ST_STAND) clearOf(i); };
     // those with one thing to do all day: hands in the fields, anglers at the water's edge, someone who plays on the square
     const extras = []; if (has3dFolk(FOLK)) { const take = (list, k) => { const out = []; for (let i = 0; i < k && list.length; i++) out.push(...list.splice(Math.floor(rc() * list.length), 1)); return out; }, fieldsC = [], edge = [], WET = new Set(['river', 'sea', 'stream']);
       for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!free[I(x, y)]) continue; const k = at(x, y); if (k === 'field') fieldsC.push([x, y]); else if (k === 'quay' || k === 'pier') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (WET.has(at(x + dx, y + dy))) { edge.push([x, y, dx, dy]); break; } }
@@ -1651,7 +1659,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     let clockC = 0, lastHour = S.hour;
     // everyone where the hour has them, some way into it: when the town opens, and after a jump of the clock
     const settle = (h) => { lastHour = h; for (let i = 0; i < n; i++) { const B = plan[i] = blockAt(dayOf(i), h); let u = rc() * B.stops.reduce((a, s) => a + Math.min(400, s.stay[0] + s.stay[1]), 0); sk[i] = 0; for (let k = 0; k < B.stops.length; k++) { u -= Math.min(400, B.stops[k].stay[0] + B.stops[k].stay[1]); if (u <= 0) { sk[i] = k; break; } }
-      const s = wantStop(i, B); let p = s.p; if (p < 0 || !reach(P_home[i], p)) p = P_home[i]; const P0 = PL[p], own = outdoor(p) && !P0.seat ? 1 : 0; at0[i] = p; ax[i] = P0.x + ox[i] * own; ay[i] = P0.y + oy[i] * own; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(s, rc()) * rc(); } };
+      const s = wantStop(i, B); let p = s.p; if (p < 0 || !reach(P_home[i], p)) p = P_home[i]; const P0 = PL[p], own = outdoor(p) && !P0.seat ? 1 : 0; at0[i] = p; ax[i] = P0.x + ox[i] * own; ay[i] = P0.y + oy[i] * own; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(s, rc()) * rc(); if (st[i] === ST_STAND) clearOf(i); } };
     for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; row[i] = rc() < .6 ? 0 : 1; }
     yield;
     settle(S.hour);
@@ -1987,7 +1995,9 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const near = doorNear(1);   // or the house whose door they already stand at
   if (!world.goIn && near && world.hits(hit.x, hit.z)) { const [ix, iy] = inward(near), dx = hit.x - near.door[0], dy = hit.z - near.door[1]; if (dx * ix + dy * iy > 0 && Math.hypot(dx, dy) < 4) world.goIn = near; }
   if (world.goIn && doorNear(1) === world.goIn) { const h = world.goIn; world.goIn = null; enterHouse(h); return; }
-  const L = world.lead, to = world.goIn ? world.goIn.door.map((v, i) => Math.floor(v - inward(world.goIn)[i] * .5)) : [Math.floor(hit.x), Math.floor(hit.z)], p = world.path(L.cell[0], L.cell[1], to[0], to[1]); if (p) L.queue = p; });
+  // a click on a stall goes to the front of its counter (one on its canopy went round behind it)
+  const stall = (world.stalls || []).find(([sx, sz]) => Math.abs(hit.x - sx) < .95 && hit.z > sz - 1.8 && hit.z < sz + .7), at = stall ? [Math.floor(stall[0]), Math.floor(stall[1] + 1.1)] : [Math.floor(hit.x), Math.floor(hit.z)];
+  const L = world.lead, to = world.goIn ? world.goIn.door.map((v, i) => Math.floor(v - inward(world.goIn)[i] * .5)) : at, p = world.path(L.cell[0], L.cell[1], to[0], to[1]); if (p) L.queue = p; });
 const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
 let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null;
@@ -2128,6 +2138,19 @@ function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav) { cv.hi
     seen.push({ ...l, d, u: Wd / 2 + a / FOV * (Wd / 2 - 24), s: 1.35 * Math.max(.4, Math.min(1, 80 / d)) * Math.min(1.25, .55 + l.h * .3) }); }
   seen.sort((a, b) => b.d - a.d);   // far first, near drawn over them
   const shape = (k, x, s) => { const R = (x0, w, h) => c.fillRect(x - x0 * s, base - h * s, w * s, h * s), sp = (x0, w, h0, h1) => { c.beginPath(); c.moveTo((x - x0) * 1, base - h0 * s); c.lineTo(x - x0 + w * s / 2, base - h1 * s); c.lineTo(x - x0 + w * s, base - h0 * s); c.fill(); };
+    // temples, pagodas and gate towers under swept roofs, not steeples (Sonnet wuxia playtest, 2026-12-23)
+    if (opts.kit === 'eastern' && k !== 'mill' && k !== 'ruin') {
+      const roof = (cx, w, h, y) => { c.beginPath(); c.moveTo(x + (cx - w / 2 - 1.6) * s, base - (y + 1.4) * s); c.quadraticCurveTo(x + (cx - w / 2 + .6) * s, base - (y + .4) * s, x + (cx - w * .22) * s, base - (y + h) * s); c.lineTo(x + (cx + w * .22) * s, base - (y + h) * s); c.quadraticCurveTo(x + (cx + w / 2 - .6) * s, base - (y + .4) * s, x + (cx + w / 2 + 1.6) * s, base - (y + 1.4) * s); c.lineTo(x + (cx + w / 2 - 1) * s, base - y * s); c.lineTo(x + (cx - w / 2 + 1) * s, base - y * s); c.closePath(); c.fill(); };
+      const hall = (cx, w, h) => { R(-cx + w * .42, w * .84, h); roof(cx, w, 5, h); }, pagoda = (cx, n, w0) => { let y = 0; for (let i = 0; i < n; i++) { const w = w0 * (1 - i * .11); R(-cx + w * .32, w * .64, y + 3.4); roof(cx, w, 2.2, y + 3.4); y += 4.6; } R(-cx + .35, .7, y + 3); };
+      switch (k) {
+        case 'cathedral': hall(-6, 34, 9); pagoda(18, 7, 11); return;
+        case 'abbey': hall(-3, 26, 8); pagoda(15, 5, 9); return;
+        case 'church': hall(-2, 18, 7); pagoda(11, 4, 7); return;
+        case 'steeple': pagoda(0, 3, 6); return;
+        case 'castle': R(15, 30, 9); roof(0, 26, 5, 9); hall(0, 18, 15); return;
+        case 'belfry': R(6, 12, 10); hall(0, 14, 12); return;
+        case 'hall': hall(0, 18, 7); return;
+        default: hall(0, 10, 5); return; } }
     switch (k) {
       case 'cathedral': R(26, 52, 15); R(26, 7, 28); R(19, 7, 28); R(1, 8, 26); sp(-(-1 + 0) * s, 8 * s / s, 26, 48); break;
       case 'abbey': R(16, 34, 12); R(2, 9, 22); break;
@@ -2190,7 +2213,9 @@ function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellar
   L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x + ax / n * .3 * (i + 1), L.pos.y + ay / n * .3 * (i + 1)));
   // what stands before the door (a stall, a planter) doesn't hold them there
   if (world.hits(L.pos.x, L.pos.y)) { const c = world.nearFree(Math.floor(L.pos.x), Math.floor(L.pos.y)); L.pos.set(c[0] + .5, c[1] + .5); world.party.slice(1).forEach((C) => C.pos.copy(L.pos)); }
-  world.leftDoor = h; makeComposer(MS); tick(0, true); opts.onExit?.(); }
+  world.leftDoor = h; makeComposer(MS); tick(0, true);
+  $('fade').style.opacity = 0;   // walking out faded the room to black, and the street stayed under it (Sonnet wuxia playtest, 2026-12-23)
+  opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
   W.tick(dt, [vx, vy]); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;

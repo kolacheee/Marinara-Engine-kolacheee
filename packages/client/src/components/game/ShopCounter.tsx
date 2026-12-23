@@ -10,19 +10,29 @@ const FOOD_SHOP =
   /\b(bak\w+|butcher\w*|fish\w*|grocer\w*|provision\w*|deli|dairy|greengrocer\w*|food|confection\w*|noodle\w*)\b/iu;
 const TOOL_SHOP = /\b(hardware|iron\w*|smith\w*|tools?)\b/iu;
 const CORNER_SHOP = /\b(convenience|corner)\b/iu;
+const CLOTH_SHOP =
+  /\b(silk|cloth\w*|drap\w*|fabric\w*|fashion|mercer\w*|rag|weav\w*|synth-fabric|tanner\w*|leather)\b/iu;
+const LIGHT_SHOP = /\b(chandler\w*|candle\w*|lamp\w*)\b/iu;
+/** Trades that sell nothing a traveller needs. They still buy. */
+const OTHER_TRADE = /\b(gold\w*|silver\w*|jewel\w*|chrome|cooper\w*|cordwain\w*|shoe\w*)\b/iu;
 const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper)\b/iu;
 
 /** What the shop behind a door has on its counter, by its words: food at a grocer's, tools at an ironmonger's, recipes at
- *  a bookshop, and everything anywhere else or where its own goods are not to be had here. */
+ *  a bookshop, and everything at a general store, a stall or where its own goods are not to be had here. Nothing at a
+ *  goldsmith's (Sonnet wuxia playtest, 2026-12-23: one sold buns, a tent and a fishing rod). */
 export function shopGoodsFor<T extends { supply: string }>(words: string, goods: readonly T[]): T[] {
+  if (OTHER_TRADE.test(words)) return [];
+  if (CLOTH_SHOP.test(words)) return goods.filter(({ supply }) => supply === "tent");
   const kept = goods.filter(({ supply }) =>
     FOOD_SHOP.test(words)
       ? supply === "provisions" || supply === "water"
       : TOOL_SHOP.test(words)
         ? !["provisions", "water", "recipe"].includes(supply)
-        : CORNER_SHOP.test(words)
-          ? !["tool", "recipe", "vehicle"].includes(supply)
-          : !PAPER_SHOP.test(words) || supply === "recipe",
+        : LIGHT_SHOP.test(words)
+          ? supply === "light"
+          : CORNER_SHOP.test(words)
+            ? !["tool", "recipe", "vehicle"].includes(supply)
+            : !PAPER_SHOP.test(words) || supply === "recipe",
   );
   return kept.length ? kept : [...goods];
 }
@@ -45,6 +55,7 @@ export function ShopGoods({
   onBuy: (item: string, count: number) => void;
 }) {
   const { t } = useTranslation();
+  if (!goods.length) return <p className="text-[0.65rem] text-white/50">{t("game.overworld3d.shopNothingToBuy")}</p>;
   return (
     <ul className="flex flex-col gap-1">
       {goods.map((good) => {
@@ -126,7 +137,12 @@ function SellRow({
       </span>
       <span className="flex shrink-0 items-center gap-1">
         <span className="text-[0.65rem] text-white/70">
-          {price > 0 && money?.length ? worldHomeSaid(price, money) : t("game.overworld3d.shopTooFew")}
+          {/* past the day's limit there is no price to tell */}
+          {most < 1
+            ? null
+            : price > 0 && money?.length
+              ? worldHomeSaid(price, money)
+              : t("game.overworld3d.shopTooFew")}
         </span>
         <input
           type="number"
@@ -134,6 +150,7 @@ function SellRow({
           min={1}
           max={most}
           value={typed}
+          disabled={most < 1}
           aria-label={t("game.overworld3d.shopSellCount", { name })}
           onChange={(event) => setTyped(event.target.value)}
           onBlur={() => setTyped(String(count))}

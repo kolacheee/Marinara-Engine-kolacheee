@@ -534,6 +534,20 @@ export function worldPlaceReach(place: { rank?: number }): number {
   return Math.max(WORLD_ROAM_AT_PLACE, (Math.sqrt(area / Math.PI) / 4) * 1.25 + 0.75);
 }
 
+/** The place a spot on the map belongs to: the nearest, but in a settlement's reach the settlement itself unless the
+ *  party stands right at a site (a cave a cell off its walls doesn't take a town's name). */
+export function worldPlaceNearest<P extends { at: { x: number; y: number }; rank?: number }>(
+  places: readonly P[],
+  at: { x: number; y: number },
+): P | undefined {
+  const far = (place: P) => Math.hypot(place.at.x - at.x, place.at.y - at.y);
+  const nearest = (list: readonly P[]) =>
+    list.reduce<P | undefined>((best, place) => (!best || far(place) < far(best) ? place : best), undefined);
+  const place = nearest(places);
+  if (!place || place.rank !== undefined || far(place) <= 0.6) return place;
+  return nearest(places.filter((each) => each.rank !== undefined && far(each) <= worldPlaceReach(each))) ?? place;
+}
+
 /** Where a roaming party stands, for the Game Master ("about 3 hours' walk north-east of Hollin, on the
  *  hills"), or nothing when it stands at a place (or did not roam). */
 export function worldWalkWild(game: GameWorld, walk: WorldWalk): string {

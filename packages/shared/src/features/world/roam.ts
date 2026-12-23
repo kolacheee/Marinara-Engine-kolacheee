@@ -106,6 +106,8 @@ export function worldRoamOpen(game: GameWorld, at: WorldPoint): boolean {
  */
 /** The longest a cell of a settlement's own streets takes to cross on the map: an hour. */
 export const WORLD_STREET_DAYS_PER_CELL = 1 / 24;
+/** How many cells past a settlement's edge its outskirts go on. */
+export const WORLD_OUTSKIRTS = 1.5;
 
 export function worldRoamSteps(
   game: GameWorld,
@@ -126,14 +128,23 @@ export function worldRoamSteps(
   // 2026-12-23: walking from Longling's houses to its middle took nine hours and two rations). A map cell is a long
   // way, so the steps that cross the town are taken at a cell an hour at most.
   const towns = game.world.places.filter((place) => place.rank !== undefined);
-  const inTown = (point: WorldPoint) =>
-    towns.some((place) => Math.hypot(place.at.x - point.x, place.at.y - point.y) <= worldPlaceReach(place));
+  // How far past the nearest settlement's edge a point lies. The outskirts are walked at a pace that slows from the
+  // streets' to the open road's over WORLD_OUTSKIRTS cells (Sonnet wuxia playtest, 2026-12-23: a second and a half of
+  // walking from the fields beside the walls into the market took seven and a half hours).
+  const beyond = (point: WorldPoint) =>
+    towns.reduce(
+      (least, place) =>
+        Math.min(least, Math.hypot(place.at.x - point.x, place.at.y - point.y) - worldPlaceReach(place)),
+      Infinity,
+    );
   for (const at of path) {
     if (Math.hypot(at.x - before.x, at.y - before.y) > 1.01) return { error: "The party cannot leap." };
     const next = cellOf(grid, at);
     if (next < 0 || grid.days[next]! <= 0) return { error: "The party cannot cross there." };
     const road = pace > 1 ? Math.min(grid.days[next]!, grid.perCell / pace) : grid.days[next]!;
-    const step = inTown(before) && inTown(at) ? Math.min(road, WORLD_STREET_DAYS_PER_CELL) : road;
+    const out = Math.min(1, Math.max(0, (beyond(before) + beyond(at)) / 2 / WORLD_OUTSKIRTS));
+    const street = Math.min(road, WORLD_STREET_DAYS_PER_CELL);
+    const step = street + (road - street) * out;
     days += step * Math.hypot(at.x - before.x, at.y - before.y);
     if (next !== cell) cells.push(next);
     cell = next;

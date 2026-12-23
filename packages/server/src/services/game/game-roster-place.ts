@@ -7,6 +7,7 @@ import {
   worldPlaceByName,
   worldPresent,
   worldWalkFromMetadata,
+  worldPlaceNearest,
   worldPlaceReach,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
@@ -36,9 +37,10 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
   // the nearest place whose reach the spot is in (a capital's walls reach further than a hamlet's)
   const near = (at: { x: number; y: number } | undefined) =>
     at
-      ? world?.world.places
-          .filter((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) <= worldPlaceReach(p))
-          .sort((a, b) => Math.hypot(a.at.x - at.x, a.at.y - at.y) - Math.hypot(b.at.x - at.x, b.at.y - at.y))[0]
+      ? worldPlaceNearest(
+          (world?.world.places ?? []).filter((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) <= worldPlaceReach(p)),
+          at,
+        )
       : undefined;
   // A spot the story names inside a settlement ("East Market") is not a place of the world: the settlement the
   // party stands at is still where it is (play23: the hiring board emptied in its own market).
