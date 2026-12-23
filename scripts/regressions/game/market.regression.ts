@@ -1,6 +1,7 @@
 // The market (hookup plan, phase 9): what goods are worth, what each settlement wants, how a town sold too much pays
 // less and recovers, and special orders for made goods.
 import assert from "node:assert/strict";
+import { storySalesMetadata, storySoldGoods } from "../../../packages/server/src/services/game/story-sales.js";
 import {
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
@@ -55,6 +56,32 @@ for (const id of ["high_fantasy", "space_opera"]) {
   };
   const game: GameWorld = { kit, ...stored, world: compileGameWorld({ kit, ...stored }) };
   const worth = worldGoodsWorth(game);
+  {
+    // Goods sold in the story fill the shelves and the day's count; telling the reply again counts them once.
+    const [item] = [...worth.keys()];
+    const town = game.world.places.find((place) => place.rank !== undefined)!;
+    const earned = `[inventory: action="earn" item="Coin" count="4" result="ok"]`;
+    const journal = [{ item: item!.toUpperCase(), action: "removed", quantity: 5 }];
+    assert.deepEqual(storySoldGoods("They hand it over.", journal), [], "a gift is no sale");
+    const sold = storySoldGoods(earned, journal);
+    assert.equal(sold.length, 1);
+    const tell = (metadata: Record<string, unknown>, more: object = {}) => ({
+      ...metadata,
+      ...storySalesMetadata({ metadata, world: game, placeName: town.name, day: 3, messageId: "m1", sold, ...more }),
+    });
+    const counts = (metadata: Record<string, unknown>) => worldShopSoldFromMetadata(metadata)[town.id]?.count ?? 0;
+    const once = tell({});
+    assert.equal(counts(once), 5);
+    assert.ok(worldMarketFromMetadata(once)[town.id]?.[item!]);
+    assert.deepEqual(tell(once), once, "told again");
+    assert.equal(counts(tell(once, { continues: true })), 10, "the rest of a reply sells more");
+    assert.equal(counts(tell(once, { messageId: "m2" })), 10, "the next reply too");
+    assert.equal(counts(tell(once, { sold: [] })), 0, "a telling without the sale takes it back");
+    assert.deepEqual(
+      storySalesMetadata({ metadata: once, world: game, placeName: undefined, day: 3, messageId: "m2", sold }),
+      {},
+    );
+  }
   // everything the setting's workshops make has a price, even where the land gives none of what goes into it
   for (const recipe of worldRecipes(game))
     assert.ok(worth.has(recipe.output.item), `${kit.id}: ${recipe.id} has no price`);

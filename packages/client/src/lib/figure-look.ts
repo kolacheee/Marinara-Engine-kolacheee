@@ -8,7 +8,7 @@ export interface FigureLook {
   fem?: boolean;
   kid?: boolean;
   old?: boolean;
-  build?: "wide" | "slim";
+  build?: "huge" | "wide" | "slim";
   height?: "tall" | "short";
   hair?: string;
   hairColor?: string;
@@ -20,11 +20,15 @@ export interface FigureLook {
   hat?: string;
   hatColor?: string;
   extras?: string[];
+  /** The weapon they carry. */
+  arm?: string;
   skin?: string;
   eyes?: string;
 }
 
 const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:gr[ae]y-blue|blue-gr[ae]y|slate|slate blue)\b/, "#5c7088"],
+  [/\b(?:indigo)\b/, "#34406e"],
   [/\b(?:navy|dark blue|midnight blue)\b/, "#2c3a5e"],
   [/\b(?:light blue|sky blue|pale blue|powder blue)\b/, "#8ab0d0"],
   [/\b(?:blue|denim|sapphire|cobalt)\b/, "#40618f"],
@@ -100,7 +104,39 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:long ?coat|lab coat|overcoat|duster)\b/, "longcoat"],
   [/\bstriped (?:shirt|top|tee)\b/, "striped"],
   [/\b(?:t-?shirt|tee|tank top)\b/, "tee"],
+  [/\bruqun\b/, "ruqun", "qun"],
+  [/\b(?:hanfu|changshan|changpao|daopao)\b/, "robe"],
+  [/\blamellar\b/, "lamellar"],
+  // Plain words, cut to the setting where the figure is made (folk3d/companion.js PLAIN): a wuxia jacket is no bomber.
+  [/\brobes?\b(?! of office)/, "robe"],
+  [/\b(?:dress|gown)\b/, "dress"],
+  [/\b(?:jacket|short coat)\b/, "jacket"],
+  [/\b(?:coat|greatcoat)\b/, "coat"],
+  [/\b(?:vest|jerkin)\b/, "vest"],
+  [/\b(?:armou?r)\b/, "armor"],
+  [/\b(?:shirt|blouse)\b/, "shirt"],
 ];
+const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:jian|straight sword)\b/, "jian"],
+  [/\b(?:dao|sab(?:er|re))\b/, "dao"],
+  [/\bkatana\b/, "katana"],
+  [/\b(?:greatsword|two-handed sword|claymore|zweihander)\b/, "greatsword"],
+  [/\b(?:greataxe|battle ?axe)\b/, "greataxe"],
+  [/\b(?:spear|halberd|glaive|polearm)\b/, "spear"],
+  [/\bcrossbow\b/, "crossbow"],
+  [/\b(?:longbow|shortbow|recurve bow|hunting bow)\b/, "bow"],
+  [/\b(?:shotgun)\b/, "shotgun"],
+  [/\b(?:rifle)\b/, "rifle"],
+  [/\brevolver\b/, "revolver"],
+  [/\b(?:pistol|handgun)\b/, "pistol"],
+  [/\b(?:quarterstaff|bo staff|wooden staff|walking staff)\b/, "staff"],
+  [/\b(?:warhammer|sledgehammer)\b/, "hammer"],
+  [/\bmace\b/, "mace"],
+  [/\b(?:dagger|dirk|knife)\b/, "dirk"],
+  [/\b(?:sword|longsword|blade)\b/, "sword"],
+];
+/** What says that the colours after it are of the clothes ("dresses in grey-blue and indigo"). */
+const WEARS = /\b(?:wear(?:s|ing)?|dress(?:ed|es)|clad|clothed|attired|clothes|clothing|garb|outfit|attire)\b/;
 const BOTTOMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bjeans\b/, "jeans"],
   [/\bcargo (?:pants|trousers)\b/, "cargo"],
@@ -125,7 +161,10 @@ const HATS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   // [words, style, the style on a man when it is another]
-  [/\b(?:bald(?:ing)?|shaved head|shaven head|hairless)\b/, "bald"],
+  [
+    /\b(?:bald(?:ing)?|shave[dn] (?:head|scalp|pate|skull)|(?:head|scalp) (?:is )?(?:clean-)?shave[dn]|(?:clean-)?shaven-headed|(?<!clean-|clean )shaven|hairless)\b(?! (?:face|chin|jaw|cheeks))/,
+    "bald",
+  ],
   [/\b(?:buzz ?cut|buzzed|crew ?cut)\b/, "buzz"],
   [/\bmohawk\b/, "mohawk"],
   [/\bundercut\b/, "undercut"],
@@ -211,6 +250,12 @@ export function figureLook(about: string | null | undefined): FigureLook {
   )
     look.old = true;
   if (
+    /\b(?:huge|enormous|gigantic|giant of a|massive|hulking|mountain of a)\b(?! (?:sword|axe|eyes|hat|smile))/.test(
+      said,
+    )
+  )
+    look.build = "huge";
+  else if (
     /\b(?:heavyset|heavy-set|stocky|burly|broad-shouldered|barrel-chested|plump|fat|stout|bulky|muscular)\b/.test(said)
   )
     look.build = "wide";
@@ -219,7 +264,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
   else if (/\b(?:short (?:man|woman|person|stature)|petite|diminutive)\b/.test(said)) look.height = "short";
 
   const hairClauses = clauses.filter((clause) =>
-    /\b(?:hair|haired|bald\w*|braids?|curls|locs|dreads?|pony ?tail|bun|bob|afro|mohawk|buzz ?cut|undercut|shaved head|finger waves|blonde?|brunette|redhead)\b/.test(
+    /\b(?:hair|haired|bald\w*|braids?|curls|locs|dreads?|pony ?tail|bun|bob|afro|mohawk|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|finger waves|blonde?|brunette|redhead)\b/.test(
       clause,
     ),
   );
@@ -257,6 +302,18 @@ export function figureLook(about: string | null | undefined): FigureLook {
     look.bottom = bottom[1];
     look.bottomColor = coloured(clauses, bottom[0], CLOTH) ?? (bottom[1] === "jeans" ? "#40557c" : undefined);
   }
+  // the colours of clothes nobody named, or of the ones named without a colour: the first on top, the next below
+  if (!look.topColor) {
+    const worn = clauses.map((clause) => clause.slice(clause.match(WEARS)?.index ?? clause.length)).find(Boolean);
+    const colors = CLOTH.flatMap(([words, color]) => {
+      const found = worn?.match(words);
+      return found ? [[found.index!, color, found[0].length] as const] : [];
+    }).sort((a, b) => a[0] - b[0] || b[2] - a[2]);
+    // of "grey-blue" only the whole, not its "blue"
+    const apart = colors.filter(([at], i) => !colors.slice(0, i).some(([from, , length]) => at < from + length));
+    look.topColor = apart[0]?.[1];
+    if (!look.bottomColor && apart[1]) look.bottomColor = apart[1][1];
+  }
   const hat = HATS.find(([words]) => words.test(said));
   if (hat) {
     look.hat = hat[1];
@@ -264,6 +321,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
   }
   const extras = EXTRAS.filter(([words]) => words.test(said)).map(([, part]) => part);
   if (extras.length) look.extras = extras;
+  look.arm = ARMS.find(([words]) => words.test(said))?.[1];
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)) as FigureLook;
 }
 

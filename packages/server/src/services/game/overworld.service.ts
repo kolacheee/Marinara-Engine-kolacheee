@@ -52,6 +52,7 @@ import {
   WORLD_HOME_KEY,
   WORLD_HOME_STORE_MAX,
   WORLD_HOMES_PENDING_MAX,
+  worldPlaceNearest,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
@@ -2287,8 +2288,12 @@ export function createOverworld(db: DB) {
       };
     });
     if (!updated || !visit || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
+    // Walking its streets, the party is in the town, wherever the last turn left it (Sonnet wuxia playtest, 2026-12-23:
+    // back from a ruined landing upstream, the header said "Old Ferry Ruins" for a day in Wutong).
+    const town = world!.world.places.find((place) => place.id === found.town.settlementId)?.name;
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
+      ...(town ? { location: town } : {}),
     });
     await passGameInventoryTime(db, chatId, minutes);
     return { visit, at: to, path, minutes, time, formatted: formatGameTime(time) };
@@ -2754,13 +2759,11 @@ export function createOverworld(db: DB) {
         .map((each) => each.id)
         .filter((id) => locks.get(id) !== "hidden"),
     );
-    let near = place;
-    for (const each of world.world.places)
-      if (
-        (each.rank !== undefined || shown.has(each.id)) &&
-        Math.hypot(each.at.x - at.x, each.at.y - at.y) < Math.hypot(near.at.x - at.x, near.at.y - at.y)
-      )
-        near = each;
+    const near =
+      worldPlaceNearest(
+        world.world.places.filter((each) => each === place || each.rank !== undefined || shown.has(each.id)),
+        at,
+      ) ?? place;
     let roamed: WorldWalk | undefined;
     let time: GameTime | undefined;
     let found: typeof world.world.places = [];

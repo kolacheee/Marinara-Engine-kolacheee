@@ -117,6 +117,17 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await menu.getByRole("tab", { name: "Overview", exact: true }).click();
     const overview = menu.locator(".gm-company");
     const here = overview.getByRole("region", { name: town.name });
+    // the player names the company; Escape gives up the renaming, not the page
+    await overview.getByRole("button", { name: "Name your company" }).click();
+    await overview.getByLabel("Company name").fill("Not this");
+    await page.keyboard.press("Escape");
+    await expect(overview.getByLabel("Company name")).toBeHidden();
+    await overview.getByRole("button", { name: "Name your company" }).click();
+    await overview.getByLabel("Company name").fill("The Gilded Lanterns");
+    await overview.getByLabel("Company name").press("Enter");
+    await expect(overview.getByRole("heading", { name: "The Gilded Lanterns" })).toBeVisible();
+    await expect(pane.getByText(/The Gilded Lanterns \d+ of \d+/)).toBeAttached();
+    await page.screenshot({ path: testInfo.outputPath("named.png") });
     await expect(here).toContainText("Rented for");
     await expect(here).toContainText("Workbench");
     await expect(overview.getByRole("region", { name: "Camp" })).toContainText("Close to leaving");

@@ -312,6 +312,16 @@ export function companySellReason(company: GameCompany, placeId: string, day?: n
   const permit = company.permits?.[placeId];
   return permit && (day === undefined || permit.until >= day) ? undefined : "needs-permit";
 }
+/** The longest name a company can be given. */
+export const GAME_COMPANY_NAME_MAX = 48;
+/** The name the player gave the company, or "" for none. Kept apart from `gameCompany`, which every day's work rewrites.
+ *  On one line and without the marks tags are written in, as the Game Master reads it. */
+export const gameCompanyNameClean = (name: unknown): string =>
+  typeof name === "string"
+    ? [...name.replace(/[[\]"<>{}\s]+/g, " ").trim()].slice(0, GAME_COMPANY_NAME_MAX).join("").trim()
+    : "";
+export const gameCompanyName = (meta: Record<string, unknown> | null | undefined): string =>
+  gameCompanyNameClean(meta?.gameCompanyName);
 export function companyFromMetadata(meta: Record<string, unknown>): GameCompany {
   const raw = meta.gameCompany as Partial<GameCompany> | undefined;
   return structuredClone({
@@ -1159,7 +1169,9 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
   const reserves = gameReservesFromMetadata(meta).length;
   const carts = (company.carts ?? []).length;
   const count = places.length || onRoad.length || reserves;
+  const name = gameCompanyName(meta);
   return [
+    ...(name ? [`The party's company is called "${name}"; the player chose the name, so the story uses it.`] : []),
     ...places.map((place) => companyPlaceContext(meta, company, place, nameOf)),
     ...onRoad,
     ...held,

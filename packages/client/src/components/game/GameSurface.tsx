@@ -15268,44 +15268,41 @@ function GameSurfaceComponent({
                     {/* Nor in a 3D town: it covered the town's name, its weather and the way to the party's own doors.
                         Nor over the 3D map: the screen is the map, and an empty box stood under its switch.
                         Nor in the new layout, whose menu has the map; a dungeon's own is under its name (gm-minimap). */}
-                    <div
-                      className={cn(
-                        "hidden",
-                        !overhaulActive && !gameMenuOpen && !overworldShown && "min-[720px]:block",
-                      )}
-                    >
-                      <GameMapPanel
-                        map={viewedMap}
-                        maps={availableMaps}
-                        activeMapId={activeMapId}
-                        viewedMapId={effectiveViewedMapId}
-                        onViewedMapChange={handleViewedMapChange}
-                        onMove={handleMapMove}
-                        selectedPosition={viewedMapIsActive ? (pendingMapMove?.position ?? null) : null}
-                        onGenerateMap={handleGenerateMap}
-                        generateMapDisabled={isStreaming || !sessionInteractive}
-                        disabled={isStreaming || !narrationDone || !sessionInteractive}
-                        gameState={gameState}
-                        timeOfDay={gameSnapshot?.time ?? metaTime ?? null}
-                        day={currentGameDay}
-                        onDayChange={handleGameDayChange}
-                        onTimeChange={handleGameTimeChange}
-                        spatialContext={activeSpatialContext}
-                        spatialContextLoading={activeSpatialContextLoading}
-                        chatId={activeChatId}
-                        constraintsRef={hudSurfaceRef}
-                        inFight={combatUiActive}
-                        dungeonName={dungeonShown ? keptDungeonMap?.name : undefined}
-                        dungeon={
-                          dungeonShown && keptDungeonMap ? (
-                            <DungeonMiniMap
-                              map={keptDungeonMap}
-                              label={t("game.dungeon.miniMap", { name: keptDungeonMap.name })}
-                            />
-                          ) : undefined
-                        }
-                      />
-                    </div>
+                    {!overhaulActive && (
+                      <div className={cn("hidden", !gameMenuOpen && !overworldShown && "min-[720px]:block")}>
+                        <GameMapPanel
+                          map={viewedMap}
+                          maps={availableMaps}
+                          activeMapId={activeMapId}
+                          viewedMapId={effectiveViewedMapId}
+                          onViewedMapChange={handleViewedMapChange}
+                          onMove={handleMapMove}
+                          selectedPosition={viewedMapIsActive ? (pendingMapMove?.position ?? null) : null}
+                          onGenerateMap={handleGenerateMap}
+                          generateMapDisabled={isStreaming || !sessionInteractive}
+                          disabled={isStreaming || !narrationDone || !sessionInteractive}
+                          gameState={gameState}
+                          timeOfDay={gameSnapshot?.time ?? metaTime ?? null}
+                          day={currentGameDay}
+                          onDayChange={handleGameDayChange}
+                          onTimeChange={handleGameTimeChange}
+                          spatialContext={activeSpatialContext}
+                          spatialContextLoading={activeSpatialContextLoading}
+                          chatId={activeChatId}
+                          constraintsRef={hudSurfaceRef}
+                          inFight={combatUiActive}
+                          dungeonName={dungeonShown ? keptDungeonMap?.name : undefined}
+                          dungeon={
+                            dungeonShown && keptDungeonMap ? (
+                              <DungeonMiniMap
+                                map={keptDungeonMap}
+                                label={t("game.dungeon.miniMap", { name: keptDungeonMap.name })}
+                              />
+                            ) : undefined
+                          }
+                        />
+                      </div>
+                    )}
 
                     {gameRuleset?.status === "ok" &&
                       gameRuleset.definition.clocks &&

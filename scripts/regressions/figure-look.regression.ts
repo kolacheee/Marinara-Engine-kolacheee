@@ -33,4 +33,26 @@ assert.equal(figureLook("He never wears a hat and has no beard.").hat, undefined
 assert.equal(figureLook("He never wears a hat and has no beard.").beard, undefined);
 assert.equal(figureLookQuery(""), "");
 assert.equal(figureLookQuery("Loves rainy days."), "");
+// Clothes of other settings than today's (Sonnet wuxia playtest, 2026-12-23: every companion wore the same white top).
+const lin = figureLook(
+  "A lean young swordsman with long black hair tied back. He dresses in grey-blue and indigo and carries a jian.",
+);
+assert.deepEqual(
+  [lin.fem, lin.topColor, lin.bottomColor, lin.arm, lin.build],
+  [false, "#5c7088", "#34406e", "jian", "slim"],
+);
+const bai = figureLook(
+  "She has near-black hair in a braid and wears a crimson jacket over loose trousers, with a satchel.",
+);
+assert.deepEqual(
+  [bai.top, bai.topColor, bai.hair, bai.hairColor, bai.extras],
+  ["jacket", "#7a2a36", "plait", "#2c2630", ["satchel"]],
+);
+const ox = figureLook("Big Ox is a huge man with a shaven head and a wooden staff.");
+assert.deepEqual([ox.build, ox.hair, ox.arm], ["huge", "bald", "staff"]);
+assert.deepEqual(
+  [figureLook("A clean-shaven man in white robes.").hair, figureLook("A man in white robes.").top],
+  [undefined, "robe"],
+);
+assert.equal(figureLook("He has blue eyes and brown hair.").topColor, undefined);
 console.log("figure-look: ok");

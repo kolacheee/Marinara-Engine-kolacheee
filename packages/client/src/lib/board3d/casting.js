@@ -380,6 +380,8 @@ const FOLK = {
   post_apocalyptic: [['raider', /./], ['scrapgunner', /gun|shooter|sniper|rifle/i], ['waster', /cannibal|scav|wast|mutant|ghoul|cult/i], ['warlord', /warlord|boss|chief|leader|captain/i]],
   wuxia_xianxia: [['brigand', /./], ['blackninja', /ninja|assassin|shadow|killer|spy/i], ['imperial', /guard|soldier|imperial|officer|captain|constable/i], ['swordmaster', /master|sword|disciple|adept|elder|duel/i]],
 };
+/** Names for people who live by robbing others: the setting's own first sort, armed, never a passer-by in good robes. */
+const ROUGH = /raider|bandit|brigand|pirate|robber|outlaw|marauder|reaver|looter|smuggler|poacher|highway|thug|goon|ruffian|cutthroat|mugger|hooligan|gang/i;
 /** not somebody's calling unless their name says so */
 const LAWFUL = 'guard knight priest noble commoner executioner beatcop riotcop corpsec trooper heavytrooper imperial'.split(' ');
 const dice = (s) => { let x = (Math.abs(s) * 48271 + 11) % 2147483647 || 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
@@ -412,6 +414,7 @@ export function rolesFor(who) {
   const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? '')), known = said && kit !== 'high_fantasy' ? null : byName(who.name); if (known && !(CAST[known].beast && who.creature)) return { ...CAST[known], seed, size: who.size };
   if (!who.creature) return null;
   if (said) return { kind: said[0], seed, col: {} };
+  if (ROUGH.test(who.name ?? '')) return { kind: FOLK[kit][0][0], seed, col: {} };
   // nobody's calling is known. By name, half are somebody of their own (folk3d/companion.js), the rest the setting's rougher sort
   const own = `/party-sprites/${kit}/0.png?who=${encodeURIComponent(who.name ?? who.id)}`; if (who.name && seed % 2) return { party: own };
   const rough = FOLK[kit].map(([k]) => k).filter((k) => !LAWFUL.includes(k)); return { kind: rough[(seed >> 1) % rough.length], seed, col: {} };

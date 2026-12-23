@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import {
+  GAME_COMPANY_NAME_MAX,
+  gameCompanyName,
   companyBeds,
   companyBedsFree,
   companyBuildingsHere,
@@ -16,9 +18,7 @@ import { useChat } from "../../hooks/use-chats";
 import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
-import { useGameModeStore } from "../../stores/game-mode.store";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
-import { Modal } from "../ui/Modal";
 
 const JOBS = ["rest", "gather", "farm", "craft", "sell", "work", "guard"] as const;
 
@@ -30,32 +30,62 @@ type Active = {
   onRest: (id: string) => void;
 };
 
-/** Everyone in the company on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
- *  and anything that has gone wrong. Reads what the Party pane reads; no model call. */
-export function GameCompanyOverview(party: Active) {
+/** The company's name, for the player to change. An empty one puts the plain words back. */
+function CompanyName({ chatId, name }: { chatId: string; name: string }) {
   const { t } = useSettingWords();
-  const [open, setOpen] = useState(false);
-  const chatId = useGameModeStore((state) => state.activeSessionChatId);
-  if (!chatId) return null;
+  const { change } = useGameCompany(chatId);
+  const [draft, setDraft] = useState<string | null>(null);
+  if (draft === null)
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-2xl [font-family:var(--gm-head)]">{name || t("game.overview.title")}</h2>
+        <button type="button" className="gm-button" onClick={() => setDraft(name)}>
+          {t(name ? "game.overview.rename" : "game.overview.giveName")}
+        </button>
+      </div>
+    );
   return (
-    <>
-      <button type="button" className="ov-gpane__link" onClick={() => setOpen(true)}>
-        {t("game.overview.open")}
+    <form
+      className="flex flex-wrap items-end gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        change.mutate({ action: "rename", name: draft }, { onSuccess: () => setDraft(null) });
+      }}
+    >
+      <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm">
+        {t("game.overview.nameLabel")}
+        <input
+          autoFocus
+          value={draft}
+          maxLength={GAME_COMPANY_NAME_MAX}
+          placeholder={t("game.overview.title")}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            // only the renaming is given up, not the page
+            event.stopPropagation();
+            setDraft(null);
+          }}
+          className="min-h-11 w-full rounded border border-current bg-transparent px-2 py-1"
+        />
+      </label>
+      <button type="submit" className="gm-button is-primary" disabled={change.isPending}>
+        {t("game.overview.nameSave")}
       </button>
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title={t("game.overview.title")}
-        width="max-w-3xl"
-        dataComponent="GameCompanyOverview"
-      >
-        <CompanyOverview chatId={chatId} {...party} />
-      </Modal>
-    </>
+      <button type="button" className="gm-button" onClick={() => setDraft(null)}>
+        {t("game.overview.nameCancel")}
+      </button>
+      {change.error ? (
+        <p role="alert" className="w-full">
+          {t("game.company.failed")}
+        </p>
+      ) : null}
+    </form>
   );
 }
 
-/** The page itself, for the window and for the game menu's Company page. */
+/** Everyone in the company on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
+ *  and anything that has gone wrong. No model call. */
 export function CompanyOverview({ chatId, active, locked, onRest }: { chatId: string } & Active) {
   const { t } = useSettingWords();
   const { data: view, error, change } = useGameCompany(chatId);
@@ -63,6 +93,7 @@ export function CompanyOverview({ chatId, active, locked, onRest }: { chatId: st
   if (error) return <p role="alert">{t("game.company.failed")}</p>;
   if (!view) return <p role="status">{t("game.company.loading")}</p>;
   const company = view.company;
+  const companyName = gameCompanyName(chat?.metadata);
   const changeReason =
     change.error instanceof ApiError ? (change.error.payload as { reason?: string } | undefined)?.reason : undefined;
   const placeOf = (reserve: GameReserve) => (reserve.post.kind === "place" ? reserve.post.placeId : "");
@@ -84,6 +115,7 @@ export function CompanyOverview({ chatId, active, locked, onRest }: { chatId: st
           })}
         </p>
       ) : null}
+      <CompanyName key={companyName} chatId={chatId} name={companyName} />
       <Summary view={view} />
       {/* The people walking along come first: a page called the company that named nobody read as broken. */}
       <section aria-label={t("game.overview.party")}>

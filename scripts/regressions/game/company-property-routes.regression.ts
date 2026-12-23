@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  companyContext,
   companyHasShop,
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
@@ -128,7 +129,15 @@ try {
   await overworld.startOverworld(chat.id);
   assert.deepEqual((await meta()).gameInventory, setOut);
   await chats.patchMetadata(chat.id, { gameInventory: [], gameSupplies: null, gameActsPending: null });
-  let result = await act({ action: "acquire", kind: "stall", how: "rented" });
+  // The player names the company, and the Game Master is told; an empty name takes it away.
+  let result = await act({ action: "rename", name: '  The "Gilded"  [Lanterns] ' });
+  assert.equal(result.statusCode, 200, result.body);
+  assert.equal((await meta()).gameCompanyName, "The Gilded Lanterns");
+  assert.match(companyContext(await meta(), () => undefined)[0]!, /called "The Gilded Lanterns"/);
+  await act({ action: "rename", name: "  " });
+  assert.equal((await meta()).gameCompanyName ?? null, null);
+  assert.ok(!companyContext(await meta(), () => undefined).some((line) => /is called/.test(line)));
+  result = await act({ action: "acquire", kind: "stall", how: "rented" });
   assert.equal(result.statusCode, 409, result.body);
   assert.equal(result.json().reason, "money");
   const coin = money.family[0]!;

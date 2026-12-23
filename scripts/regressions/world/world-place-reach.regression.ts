@@ -13,6 +13,7 @@ import {
   checkWorldBrief,
   compileGameWorld,
   parseWorldKit,
+  worldPlaceNearest,
   worldPlaceReach,
   worldRoamOpen,
   worldRoamSteps,
@@ -25,6 +26,14 @@ assert.equal(worldPlaceReach({}), WORLD_ROAM_AT_PLACE);
 assert.equal(worldPlaceReach({ rank: 0 }), WORLD_ROAM_AT_PLACE);
 for (let rank = 1; rank <= 4; rank++) assert.ok(worldPlaceReach({ rank }) >= worldPlaceReach({ rank: rank - 1 }));
 assert.ok(worldPlaceReach({ rank: 4 }) > 2.8, "a capital reaches past its third cell");
+
+// inside a town's reach a site a step nearer doesn't take its name, unless the party stands at the site
+{
+  const town = { id: "town", at: { x: 10, y: 10 }, rank: 1 };
+  const site = { id: "site", at: { x: 11.4, y: 10 } };
+  const at = (x: number) => worldPlaceNearest([town, site], { x, y: 10 })?.id;
+  assert.deepEqual([at(10), at(10.75), at(11.2), at(13)], ["town", "town", "site", "site"]);
+}
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);
@@ -71,3 +80,26 @@ for (let seed = 1; seed <= 12 && tested < 3; seed++) {
   }
 }
 assert.ok(tested >= 1, "a big town was walked");
+
+// the outskirts cost between the streets' pace and the open road's
+{
+  const inputs = { kit, seed: 3, grounding: "expand" as const, brief: checked.brief };
+  const game: GameWorld = { ...inputs, world: compileGameWorld(inputs) };
+  let seen = 0;
+  for (const town of game.world.places.filter((place) => place.rank !== undefined)) {
+    const edge = worldPlaceReach(town);
+    const others = game.world.places.filter((place) => place.rank !== undefined && place !== town);
+    const spot = (out: number) => ({ x: town.at.x + edge + out, y: town.at.y });
+    if (others.some((place) => Math.hypot(place.at.x - spot(2).x, place.at.y - spot(2).y) < 8)) continue;
+    const cost = (from: number, to: number) => {
+      const walked = worldRoamSteps(game, spot(from), [spot(to)]);
+      return "error" in walked ? undefined : walked.days / Math.abs(to - from);
+    };
+    const near = cost(0.2, 0);
+    const far = cost(2.4, 2.2);
+    if (near === undefined || far === undefined || far <= WORLD_STREET_DAYS_PER_CELL * 2) continue;
+    assert.ok(near < far / 2, `${town.name}: beside its walls ${near}, on the road ${far}`);
+    seen++;
+  }
+  assert.ok(seen >= 1, "a town's outskirts were walked");
+}

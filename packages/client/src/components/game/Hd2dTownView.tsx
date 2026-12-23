@@ -260,6 +260,8 @@ export function Hd2dTownView({
   const weather: WeatherType | null =
     (settlementId && heldWeather?.[settlementId]) || partyWeather || heldWeather?.["*"] || null;
   const sceneWeather = weatherEffects ? (weather ?? "clear") : "clear";
+  // A shop's own people sleep above it: nobody serves before half past six or after nine (the city that never sleeps: 3 am).
+  const shopShut = game.kit?.id === "cyberpunk" ? hour >= 3 && hour < 6.5 : hour < 6.5 || hour >= 21;
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
   const live = useRef({ hour, day, season, canWalk, town, spots, sceneWeather, partySheets });
@@ -880,39 +882,45 @@ export function Hd2dTownView({
           {!canWalk && (
             <p className="mt-1 text-[0.65rem] italic text-white/50">{t("game.overworld3d.waitNarration")}</p>
           )}
-          <div className="mt-1.5 flex gap-1" role="tablist">
-            {(["buy", "sell"] as const).map((side) => (
-              <button
-                key={side}
-                type="button"
-                role="tab"
-                aria-selected={counterSide === side}
-                onClick={() => setCounterSide(side)}
-                className={`flex-1 rounded-md px-2 py-1 font-semibold transition-colors ${counterSide === side ? "bg-white/15 text-white" : "text-white/55 hover:bg-white/10"}`}
-              >
-                {t(`game.town3d.counter.${side}`)}
-              </button>
-            ))}
-          </div>
-          <div className="mt-1.5 min-h-0 overflow-y-auto pr-1">
-            {counterSide === "buy" ? (
-              <ShopGoods
-                overworld={overworld}
-                held={carried}
-                goods={shopGoodsFor(counter, overworld.supplyShop)}
-                disabled={!canWalk || tradeMutation.isPending}
-                waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
-                onBuy={(item, count) => trade({ kind: "buy", item, count })}
-              />
-            ) : (
-              <ShopSell
-                overworld={overworld}
-                disabled={!canWalk || tradeMutation.isPending}
-                waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
-                onSell={(goods, count) => trade({ kind: "sell", goods, count })}
-              />
-            )}
-          </div>
+          {shopShut ? (
+            <p className="mt-1.5 text-white/70">{t("game.town3d.counter.shut")}</p>
+          ) : (
+            <>
+              <div className="mt-1.5 flex gap-1" role="tablist">
+                {(["buy", "sell"] as const).map((side) => (
+                  <button
+                    key={side}
+                    type="button"
+                    role="tab"
+                    aria-selected={counterSide === side}
+                    onClick={() => setCounterSide(side)}
+                    className={`flex-1 rounded-md px-2 py-1 font-semibold transition-colors ${counterSide === side ? "bg-white/15 text-white" : "text-white/55 hover:bg-white/10"}`}
+                  >
+                    {t(`game.town3d.counter.${side}`)}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-1.5 min-h-0 overflow-y-auto pr-1">
+                {counterSide === "buy" ? (
+                  <ShopGoods
+                    overworld={overworld}
+                    held={carried}
+                    goods={shopGoodsFor(counter, overworld.supplyShop)}
+                    disabled={!canWalk || tradeMutation.isPending}
+                    waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+                    onBuy={(item, count) => trade({ kind: "buy", item, count })}
+                  />
+                ) : (
+                  <ShopSell
+                    overworld={overworld}
+                    disabled={!canWalk || tradeMutation.isPending}
+                    waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+                    onSell={(goods, count) => trade({ kind: "sell", goods, count })}
+                  />
+                )}
+              </div>
+            </>
+          )}
           <button
             type="button"
             onClick={() => {
