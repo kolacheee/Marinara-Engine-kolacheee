@@ -17,7 +17,7 @@ import {
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { ApiError } from "../../lib/api-client";
-import { companyReasonWords, stationWords } from "./company-words";
+import { companyCraftHere, companyReasonWords, stationWords } from "./company-words";
 
 const keyPart = (value: string | undefined) => (value ?? "unknown").replaceAll("-", "_");
 const control = "max-w-full rounded border border-current bg-transparent p-1 text-sm";
@@ -288,12 +288,13 @@ function Reserve({
 }) {
   const { t } = useTranslation();
   const savedJob = view.company.members[r.id]?.job;
-  const [recipe, setRecipe] = useState(
-    savedJob?.kind === "craft" ? (savedJob.recipe ?? "") : (view.recipes[0]?.id ?? ""),
-  );
-  const selected = view.recipes.find((one) => one.id === recipe);
   const state = view.company.members[r.id];
   const placeId = r.post.kind === "place" ? r.post.placeId : undefined;
+  const craft = companyCraftHere(view, placeId);
+  const [recipe, setRecipe] = useState(
+    savedJob?.kind === "craft" ? (savedJob.recipe ?? "") : (craft.first?.recipe ?? ""),
+  );
+  const selected = craft.recipes.find((one) => one.id === recipe);
   const buildings = placeId ? companyBuildingsHere(view.company, placeId) : [];
   // each worker's block set off from the next (Sonnet company playtest, 2026-12-23: they ran together)
   return (
@@ -335,7 +336,7 @@ function Reserve({
             value={recipe}
             onChange={(e) => setRecipe(e.target.value)}
           >
-            {view.recipes.map((one) => (
+            {craft.recipes.map((one) => (
               <option key={one.id} value={one.id}>
                 {one.name}
               </option>
@@ -356,18 +357,17 @@ function Reserve({
               memberId: r.id,
               job:
                 e.target.value === "craft"
-                  ? { kind: "craft", station: selected?.station ?? "workbench", recipe }
+                  ? selected
+                    ? { kind: "craft", station: selected.station, recipe }
+                    : craft.first
                   : { kind: e.target.value },
             })
           }
         >
           {(["gather", "farm", "craft", "sell", "work", "rest", "guard"] as const).map((kind) => {
             const reason =
-              companyJobReason(
-                view.company,
-                placeId,
-                kind === "craft" ? { kind, station: selected?.station ?? "workbench" } : { kind },
-              ) ?? (kind === "gather" ? view.gather?.[r.id]?.reason : undefined);
+              (kind === "craft" ? craft.reason : companyJobReason(view.company, placeId, { kind })) ??
+              (kind === "gather" ? view.gather?.[r.id]?.reason : undefined);
             return (
               <option key={kind} value={kind} disabled={!!reason}>
                 {reason

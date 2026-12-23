@@ -15,7 +15,7 @@ import {
 import { useChat } from "../../hooks/use-chats";
 import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
-import { companyReasonWords, stationWords } from "./company-words";
+import { companyCraftHere, companyReasonWords, stationWords } from "./company-words";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
 import { Modal } from "../ui/Modal";
@@ -304,14 +304,12 @@ function Person({
   const { company } = view;
   const placeId = reserve.post.kind === "place" ? reserve.post.placeId : undefined;
   const state = company.members[reserve.id];
-  const stations = placeId ? companyBuildingsHere(company, placeId).flatMap((each) => each.stations) : [];
-  const recipes = view.recipes.filter((each) => stations.includes(each.station));
+  const craft = companyCraftHere(view, placeId);
+  const recipes = craft.recipes;
   const crafting = state?.job?.kind === "craft" ? state.job : null;
   // a crafting job is always for a recipe the stations here can make: the first, until another is picked
-  const jobFor = (kind: (typeof JOBS)[number]): CompanyJob =>
-    kind !== "craft"
-      ? { kind }
-      : (crafting ?? { kind, station: recipes[0]?.station ?? "workbench", recipe: recipes[0]?.id });
+  const jobFor = (kind: (typeof JOBS)[number]): CompanyJob | undefined =>
+    kind !== "craft" ? { kind } : (crafting ?? craft.first);
   const hurt = (reserve.card?.marinaraVitals as { hpLost?: unknown } | undefined)?.hpLost;
   const trouble = [
     // where to put the food, not only that there is none (playtest, 2026-12-23)
@@ -375,15 +373,19 @@ function Person({
           aria-label={t("game.overview.jobOf", { name: reserve.name })}
           disabled={busy}
           value={state?.job?.kind ?? "rest"}
-          onChange={(event) => onJob(jobFor(event.target.value as (typeof JOBS)[number]))}
+          onChange={(event) => {
+            const job = jobFor(event.target.value as (typeof JOBS)[number]);
+            if (job) onJob(job);
+          }}
         >
           {JOBS.map((kind) => {
             // the same reasons as the Party tab's list, said beside the job (playtest, 2026-12-23)
+            const job = jobFor(kind);
             const reason =
-              companyJobReason(company, placeId, jobFor(kind)) ??
+              (job ? companyJobReason(company, placeId, job) : craft.reason) ??
               (kind === "gather" ? view.gather?.[reserve.id]?.reason : undefined);
             return (
-              <option key={kind} value={kind} disabled={!!reason || (kind === "craft" && !recipes.length)}>
+              <option key={kind} value={kind} disabled={!!reason}>
                 {reason
                   ? t("game.company.jobReason", {
                       job: t(`game.company.job.${kind}`),
