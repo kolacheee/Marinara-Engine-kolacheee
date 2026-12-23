@@ -874,6 +874,8 @@ export function GameCombatUI({
       setFigures((prev) => (prev.size === ids.size && [...ids].every((id) => prev.has(id)) ? prev : ids)),
     [],
   );
+  /** Where the fighters furthest back stand: the ground behind the fight reaches past them. */
+  const [backFeet, setBackFeet] = useState<number | null>(null);
   const eastWestStageRef = useRef<HTMLDivElement>(null);
   const [eastWestBox, setEastWestBox] = useState<{ width: number; height: number } | null>(null);
   useEffect(() => {
@@ -1877,12 +1879,18 @@ export function GameCombatUI({
       outcome={phase === "victory" || phase === "defeat" ? phase : null}
       stage={stage3d}
       onFigures={showFigures}
+      onFeet={setBackFeet}
       onFailed={() => setFailed3d(true)}
     />
   );
 
   const backdrop = scenery && overworld3dOn() && (
-    <FightScenery environment={environment} weather={weather} seed={`${chatId}:${directed?.instanceId ?? ""}`} />
+    <FightScenery
+      environment={environment}
+      weather={weather}
+      seed={`${chatId}:${directed?.instanceId ?? ""}`}
+      feet={backFeet}
+    />
   );
 
   // Animate round results one action at a time
@@ -3164,7 +3172,8 @@ export function GameCombatUI({
                     data-row={column[0]?.marinara?.row}
                     style={stands ? { rowGap: Math.round((eastWestLayout?.artSize ?? 0) * FIGURE_HEAD) } : undefined}
                     className={cn(
-                      "flex shrink-0 flex-col items-center justify-center",
+                      // Too much for the height runs out at the bottom, never over the top: a head cut off reads worst.
+                      "flex shrink-0 flex-col items-center [justify-content:safe_center]",
                       eastWestLayout?.tight ? "min-w-[84px] gap-1" : "min-w-[120px] gap-2",
                     )}
                   >

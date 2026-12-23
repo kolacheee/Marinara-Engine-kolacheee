@@ -4,6 +4,10 @@ import { BoardPlaceContext } from "./Board3dBackdrop";
 
 /** The stage has to grow or shrink by this many px before its scenery is drawn anew; until then the picture stretches. */
 const NOTICED = 40;
+/** The same for where the fighters furthest back stand, in px. */
+const STEPPED = 12;
+/** How long the first picture waits to hear where they stand, in ms. */
+const PATIENCE = 2500;
 
 /**
  * What lies behind a fight without a board: a picture of the place it is fought in, drawn once from the boards' own 3D
@@ -13,11 +17,15 @@ export function FightScenery({
   environment,
   weather,
   seed,
+  feet,
 }: {
   environment?: string;
   weather?: SceneryOptions["weather"];
   /** The same seed gives the same trees in the same spots. */
   seed: string;
+  /** Where the fighters furthest back stand, down from the window's top in px (null: not known yet). The ground
+   *  reaches behind them, so nobody stands on the wall. */
+  feet?: number | null;
 }) {
   const place = useContext(BoardPlaceContext);
   const host = useRef<HTMLDivElement>(null);
@@ -50,6 +58,20 @@ export function FightScenery({
     };
   }, [size]);
 
+  // The feet settle over a few frames as the cards find their size: one picture for where they end up.
+  const [stood, setStood] = useState<number | null | undefined>(undefined);
+  useEffect(() => {
+    const wait = setTimeout(
+      () => {
+        const box = host.current;
+        const y = feet == null || !box ? null : Math.round(feet - box.getBoundingClientRect().top);
+        setStood((had) => (y === null || (had != null && Math.abs(had - y) < STEPPED) ? (had ?? null) : y));
+      },
+      feet == null ? PATIENCE : 500,
+    );
+    return () => clearTimeout(wait);
+  }, [feet, size]);
+
   // The weather's look, not its object: a new round hands over an equal one.
   const sky = JSON.stringify(weather ?? null);
   const scene = useMemo(
@@ -64,7 +86,7 @@ export function FightScenery({
 
   useEffect(() => {
     const canvas = picture.current;
-    if (!size || !canvas) return;
+    if (!size || !canvas || stood === undefined) return;
     let cancelled = false;
     let stop: (() => void) | undefined;
     void import("../../lib/board3d/scenery.js").then(
@@ -74,6 +96,7 @@ export function FightScenery({
         stop = paintScenery(canvas, {
           ...scene,
           ...size,
+          feet: stood,
           low: (navigator.hardwareConcurrency || 4) <= 2 || memory <= 2,
           onDrawn: () => setDrawn(true),
         });
@@ -84,7 +107,7 @@ export function FightScenery({
       cancelled = true;
       stop?.();
     };
-  }, [size, scene]);
+  }, [size, scene, stood]);
 
   return (
     <div
