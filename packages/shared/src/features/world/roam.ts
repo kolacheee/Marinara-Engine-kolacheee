@@ -8,7 +8,7 @@
 // ──────────────────────────────────────────────
 import { WORLD_DAYS_PER_CELL } from "./compile.js";
 import type { GameWorld } from "./game-world.js";
-import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
+import { WORLD_ROAM_AT_PLACE, worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 
 export interface WorldPoint {
   x: number;
@@ -104,6 +104,9 @@ export function worldRoamOpen(game: GameWorld, at: WorldPoint): boolean {
  * cell from the one before, and every cell it enters is crossable. The cells it entered (each once per entry)
  * and the days it took, or why it cannot be.
  */
+/** The longest a cell of a settlement's own streets takes to cross on the map: an hour. */
+export const WORLD_STREET_DAYS_PER_CELL = 1 / 24;
+
 export function worldRoamSteps(
   game: GameWorld,
   from: WorldPoint,
@@ -119,11 +122,18 @@ export function worldRoamSteps(
   let cell = cellOf(grid, from);
   const cells: number[] = [];
   let days = 0;
+  // Streets: a step that starts and ends within a settlement's reach is a walk across town, not a day's road (playtest,
+  // 2026-12-23: walking from Longling's houses to its middle took nine hours and two rations). A map cell is a long
+  // way, so the steps that cross the town are taken at a cell an hour at most.
+  const towns = game.world.places.filter((place) => place.rank !== undefined);
+  const inTown = (point: WorldPoint) =>
+    towns.some((place) => Math.hypot(place.at.x - point.x, place.at.y - point.y) <= WORLD_ROAM_AT_PLACE);
   for (const at of path) {
     if (Math.hypot(at.x - before.x, at.y - before.y) > 1.01) return { error: "The party cannot leap." };
     const next = cellOf(grid, at);
     if (next < 0 || grid.days[next]! <= 0) return { error: "The party cannot cross there." };
-    const step = pace > 1 ? Math.min(grid.days[next]!, grid.perCell / pace) : grid.days[next]!;
+    const road = pace > 1 ? Math.min(grid.days[next]!, grid.perCell / pace) : grid.days[next]!;
+    const step = inTown(before) && inTown(at) ? Math.min(road, WORLD_STREET_DAYS_PER_CELL) : road;
     days += step * Math.hypot(at.x - before.x, at.y - before.y);
     if (next !== cell) cells.push(next);
     cell = next;

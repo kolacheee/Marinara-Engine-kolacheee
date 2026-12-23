@@ -982,10 +982,12 @@ export function WorldOverworld({
                 {canRoam && (
                   <button
                     type="button"
-                    disabled={roamHeld || !scene3d?.spotOf(chosen.id)}
+                    disabled={roamHeld || !scene3d}
                     onClick={() => {
-                      const spot = scene3d?.spotOf(chosen.id);
-                      if (spot && scene3d?.roamTo(spot)) walkInRef.current = chosen.id;
+                      // To the place itself, which the Engine measures "at the town" from, not the middle of its drawn
+                      // houses: those can lie past its reach (playtest, 2026-12-23: Walk into Longling ended "in the
+                      // wild near Longling").
+                      if (scene3d?.roamTo([chosen.at.x, chosen.at.y])) walkInRef.current = chosen.id;
                     }}
                     className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
                     data-component="WorldOverworld.WalkIn"
