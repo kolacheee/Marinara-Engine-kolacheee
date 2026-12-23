@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { SceneryOptions } from "../../lib/board3d/scenery";
+import { FightWeather } from "./FightWeather";
 import { BoardPlaceContext } from "./Board3dBackdrop";
 import { weakDevice } from "../../lib/weak-device";
 
@@ -7,6 +8,8 @@ import { weakDevice } from "../../lib/weak-device";
 const NOTICED = 40;
 /** The same for where the fighters furthest back stand, in px. */
 const STEPPED = 12;
+/** Where no weather comes in. */
+const INDOORS = ["castle", "mansion", "dungeon", "cave", "spaceship"];
 /** How long the first picture waits to hear where they stand, in ms. */
 const PATIENCE = 2500;
 
@@ -109,6 +112,9 @@ export function FightScenery({
     };
   }, [size, scene, stood]);
 
+  const indoors = !!place.dungeonSet || INDOORS.includes(scene.environment);
+  const falling = !indoors && drawn ? scene.weather : null;
+
   return (
     <div
       ref={host}
@@ -121,6 +127,7 @@ export function FightScenery({
         // a little darker than a board, so the fighters stand out from it
         className={`h-full w-full brightness-[0.82] transition-opacity duration-700 motion-reduce:transition-none ${drawn ? "opacity-100" : "opacity-0"}`}
       />
+      {falling && <FightWeather weather={falling} />}
     </div>
   );
 }

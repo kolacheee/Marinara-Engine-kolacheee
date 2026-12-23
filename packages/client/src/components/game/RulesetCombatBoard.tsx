@@ -1,3 +1,4 @@
+import type { CombatWeather } from "@marinara-engine/shared";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 // The board a positioned ruleset fight is fought on.
 //
@@ -108,6 +109,8 @@ export interface RulesetCombatBoardProps {
   units: Combatant[];
   /** The scene's terrain theme, which is the same string the board was generated from. */
   environment?: string;
+  /** The fight's weather, seen on the 3D board out of doors. */
+  weather?: CombatWeather | null;
   busy: boolean;
   onChoose: (
     optionId: string,
@@ -140,6 +143,7 @@ export function RulesetCombatBoard({
   view,
   units,
   environment,
+  weather,
   busy,
   onChoose,
   step,
@@ -747,6 +751,7 @@ export function RulesetCombatBoard({
             environment={grid.environment ?? environment}
             boardPack={boardArt.board}
             cells={cells}
+            weather={weather}
             fighters={fightersSteady}
             stage={stage3d}
             onFigures={setFigures3d}
