@@ -481,9 +481,11 @@ export async function applyGameInventoryChangeHeld<T>(
       if (outcome.journal.length > 0 || outcome.events?.length) {
         let journal = (current.gameJournal as Journal | undefined) ?? createJournal();
         const day = (current.gameTime as { day?: number } | undefined)?.day;
-        for (const entry of outcome.journal) {
-          journal = addInventoryEntry(journal, entry.item, entry.action, entry.quantity, day);
-        }
+        // each of the reply's own changes is a row, two equal ones too (Sonnet company playtest, 2026-12-23: two days'
+        // wages of 25 copper in one reply left one row, so the log fell 25 short of the purse)
+        outcome.journal.forEach((entry, i) => {
+          journal = addInventoryEntry(journal, entry.item, entry.action, entry.quantity, day, i > 0);
+        });
         for (const event of outcome.events ?? []) journal = addEventEntry(journal, event.title, event.content);
         patch.gameJournal = journal;
       }

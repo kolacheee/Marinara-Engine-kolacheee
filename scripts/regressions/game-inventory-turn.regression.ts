@@ -161,6 +161,18 @@ try {
   assert.doesNotMatch(second.response.body, /"type":"metadata_patch","data":\{"gameInventory":/);
   assert.equal(normalizeGameInventoryStacks((await readInventory()).stacks).length, after.stacks.length);
 
+  // Two equal changes in one reply are two rows (Sonnet company playtest, 2026-12-23: two days' wages, one row)
+  const logged = ((await readInventory()).journal?.inventoryLog ?? []).length;
+  await turn(
+    `Two days of work. [inventory: action="add" item="Nail" count="3"] [inventory: action="add" item="Nail" count="3"]`,
+  );
+  assert.deepEqual(
+    ((await readInventory()).journal?.inventoryLog ?? [])
+      .slice(logged)
+      .map((entry: { item: string; quantity: number }) => `${entry.item} ${entry.quantity}`),
+    ["Nail 3", "Nail 3"],
+  );
+
   // An impersonated turn is the player writing: nothing in it is applied.
   reply = `I take the crown. [inventory: action="add" item="Crown"]`;
   const impersonated = await app.inject({
