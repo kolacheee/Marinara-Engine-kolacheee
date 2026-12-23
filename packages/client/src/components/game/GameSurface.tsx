@@ -11251,7 +11251,7 @@ function GameSurfaceComponent({
                 // of a fight with them in it (playtest, 2026-12-23: Leon fought from the reserve and Nadia sat out).
                 .filter(
                   (allyName) =>
-                    !gameReservesFromMetadata(chatMeta).some(
+                    !gameReservesFromMetadata({ gameReserves: chatMeta.gameReserves }).some(
                       (reserve) =>
                         characterNamesMatch(reserve.name, allyName) ||
                         (typeof reserve.card?.name === "string" && characterNamesMatch(reserve.card.name, allyName)),
@@ -11374,6 +11374,7 @@ function GameSurfaceComponent({
     activeChatId,
     chatMeta.gameCharacterCards,
     chatMeta.gameNpcs,
+    chatMeta.gameReserves,
     characters,
     characterMap,
     combatStartMessageId,
