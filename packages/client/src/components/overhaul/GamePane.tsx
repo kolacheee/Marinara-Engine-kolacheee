@@ -270,20 +270,20 @@ function PartyTab({
             companyMax: roster.companyMax,
           })}{" "}
           <CombatPracticeLink />
-          {roster.company > 1 ? (
-            <>
-              {" "}
-              <GameCompanyOverview
-                active={members.map((member) => ({
-                  id: member.id,
-                  name: member.name,
-                  movable: roster.movable.has(member.id),
-                }))}
-                locked={roster.locked || roster.campFull || !!lockWhy}
-                onRest={(id) => roster.onMove({ rest: id })}
-              />
-            </>
-          ) : null}
+          {/* always, a lone member too: the Books (rent, tax, purse) matter while anything is rented or owned (Sonnet
+              company playtest, 2026-12-23: two buildings rented and no way to open the Books) */}
+          <>
+            {" "}
+            <GameCompanyOverview
+              active={members.map((member) => ({
+                id: member.id,
+                name: member.name,
+                movable: roster.movable.has(member.id),
+              }))}
+              locked={roster.locked || roster.campFull || !!lockWhy}
+              onRest={(id) => roster.onMove({ rest: id })}
+            />
+          </>
         </p>
       ) : null}
       <table className="ov-gpane__table">
