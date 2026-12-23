@@ -1483,9 +1483,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
   scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .35 : .6));
   U.inner.value = day ? .62 : .22;
   const rim = new THREE.DirectionalLight(day ? 0xa8b8e8 : 0x8090d0, day ? .45 : .2); scene.add(rim); scene.add(rim.target);
-  // lantern shadows only at night (by day the sun swamps them); their maps are redrawn on demand, not every frame
+  // lantern shadows only at night (by day the sun swamps them); their maps are redrawn on demand, not every frame. By day
+  // the three lights stay, dark: fewer shadowed lights would be another light rig, and changing rigs at dawn made every
+  // material's shader anew in one frame (1.7 s on a real graphics card, 2026-12-23)
   const POOL = 18, SHADOWED = 3, pool = [];
-  for (let i = 0; i < POOL; i++) { const pl = new THREE.PointLight(0xffffff, 0, 1, 1.6); if (i < SHADOWED && !day) { pl.castShadow = true; pl.shadow.mapSize.set(512, 512); pl.shadow.bias = -.004; pl.shadow.autoUpdate = false; } scene.add(pl); pool.push(pl); }
+  for (let i = 0; i < POOL; i++) { const pl = new THREE.PointLight(0xffffff, 0, 1, 1.6); if (i < SHADOWED) { pl.castShadow = true; pl.shadow.needsUpdate = true; pl.shadow.mapSize.set(day ? 16 : 512, day ? 16 : 512); pl.shadow.bias = -.004; pl.shadow.autoUpdate = false; } scene.add(pl); pool.push(pl); }
   const lit = lights.filter((L) => L.power > 0);
   if (!day) { const pm = new THREE.MeshBasicMaterial({ map: blob, color: XK ? 0xffffff : 0xffa850, vertexColors: !!XK, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }); const pg = [];
     for (const L of lit) { const rad = Math.min(2.6, L.dist * .42); const g = new THREE.PlaneGeometry(rad * 2, rad * 2); g.rotateX(-Math.PI / 2); g.translate(L.x, .02 + hAt(L.x, L.z + .2), L.z + .2);
@@ -1494,7 +1496,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (pg.length) { const pool2 = new THREE.Mesh(mergeGeometries(pg), pm); pool2.material.map = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const rg = x.createRadialGradient(32, 32, 2, 32, 32, 32); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.5, 'rgba(255,255,255,.4)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rg; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(); scene.add(pool2); } }
   const assign = (px, pz) => {
     const near = lit.map((L) => ({ L, d: Math.hypot(L.x - px, L.z - pz) })).filter((o) => o.d < 16).sort((a, b) => a.d - b.d);
-    const sh = near.filter((o) => o.L.prio >= 2 && o.d < 8).slice(0, SHADOWED), rest = near.filter((o) => !sh.includes(o)).slice(0, POOL - SHADOWED);
+    const sh = day ? [] : near.filter((o) => o.L.prio >= 2 && o.d < 8).slice(0, SHADOWED), rest = near.filter((o) => !sh.includes(o)).slice(0, POOL - SHADOWED);
     // a lantern that keeps its shadow keeps its light, so its shadow map is not drawn again (six faces each) for a step
     const slot = new Array(SHADOWED).fill(null), left = sh.filter((o) => { const k = pool.slice(0, SHADOWED).findIndex((pl) => pl.userData.lamp === o.L); if (k < 0) return true; slot[k] = o; return false; });
     for (let i = 0; i < SHADOWED; i++) if (!slot[i]) slot[i] = left.shift() || null;
