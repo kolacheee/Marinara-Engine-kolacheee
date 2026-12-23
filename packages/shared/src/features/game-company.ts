@@ -184,7 +184,8 @@ export interface GameCompany {
   /** The last whole day thieves were rolled for, so each day is rolled once however often the company settles. */
   watchedDay?: number;
   /** Word from the company's places for the Game Master to bring in as a letter or a rumour. */
-  news?: Array<{ day: number; text: string }>;
+  /** `work`: what the places earned, for the Game Master only (one entry, the latest); the rest happened to them. */
+  news?: Array<{ day: number; text: string; work?: true }>;
   /** Trading permits by settlement: the last day each is good for, and the settlement's name for the journal. */
   permits?: Record<string, { until: number; name: string; warned?: boolean }>;
 }
@@ -592,7 +593,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     lines.push(line);
     news.push({ day, text: line });
   };
-  const news: Array<{ day: number; text: string }> = [];
+  const news: NonNullable<GameCompany["news"]> = [];
   // Guards earn combat experience only for an attack actually fought off (owner 2026-12-22): a standard foe's worth
   // each, as in a Classic fight.
   const guardsFoughtOff = (ids: readonly string[], day: number) => {
@@ -1076,12 +1077,23 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     .filter((t) => t.earned || Object.values(t.made).some(Boolean) || t.stopped !== t.before)
     .map((t) => companyJobLine(t.name, t.job, t.days, t.made, t.earned ? coin(t.earned) : null, t.stopped));
   const spent = Object.values(bought).reduce((sum, n) => sum + n, 0);
+  // What was sold and earned, so the Game Master can speak of it (Sonnet company playtest, 2026-12-23: a stall sold for
+  // days and the story never knew).
+  const earned = Object.values(worked)
+    .filter((t) => t.earned)
+    .map((t) => companyJobLine(t.name, t.job, t.days, t.made, coin(t.earned), t.stopped));
   // Board alone is no news on an ordinary day.
   if (spent && (work.length || today - Math.floor(first / 1440) > 1))
     work.push(`Food and drink for the people waiting cost ${coin(spent)}.`);
   if (work.length) lines.push(work.join(" "));
   // Word kept for the Game Master, each by the day it happened, so a long settle keeps what daily ones would.
-  company.news = [...(company.news ?? []), ...news].filter((n) => n.day >= today - COMPANY_NEWS_DAYS).slice(-8);
+  company.news = [
+    ...(company.news ?? []).filter((n) => !n.work || !earned.length),
+    ...(earned.length ? [{ day: today, text: earned.join(" "), work: true as const }] : []),
+    ...news,
+  ]
+    .filter((n) => n.day >= today - COMPANY_NEWS_DAYS)
+    .slice(-8);
   if (!company.news.length) delete company.news;
   return {
     company,

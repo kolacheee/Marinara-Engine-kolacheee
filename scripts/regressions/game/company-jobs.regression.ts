@@ -190,6 +190,11 @@ assert.ok(
   settled.lines.some((l) => l === "Ada earned 60 copper over 3 days."),
   settled.lines.join(" | "),
 );
+assert.deepEqual(
+  settled.company.news?.filter((n) => n.work).map((n) => n.text),
+  ["Ada earned 60 copper over 3 days."],
+  "the Game Master hears what was earned",
+);
 // Making something teaches its craft, at a pace of its own for a reserve.
 const smith = settleCompany(
   {
