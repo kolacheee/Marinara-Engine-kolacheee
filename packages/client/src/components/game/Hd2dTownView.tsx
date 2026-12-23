@@ -73,6 +73,8 @@ const SCENE_CSS = `
 .hd2d-host canvas{display:block;touch-action:none}
 .hd2d-where{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(22,19,24,.82);color:#efe8de;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 14px;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none}
 .hd2d-where small{font-weight:400;color:#a49a8e;margin-left:8px}
+/* the town's name stands below the skyline band where there is one (a big city) */
+.hd2d-host:has(.hd2d-sky:not([hidden])) ~ .hd2d-plate{top:5.5rem}
 .hd2d-sky{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(640px,70%);height:auto;pointer-events:none;z-index:2}
 .hd2d-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
 .hd2d-prompt{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:6;background:rgba(22,19,24,.86);color:#efe8de;border-radius:10px;padding:5px 12px;font:600 13px system-ui,sans-serif}
@@ -587,7 +589,7 @@ export function Hd2dTownView({
     >
       <style>{SCENE_CSS}</style>
       <div ref={hostRef} className="hd2d-host" />
-      <div className="pointer-events-none absolute left-3 top-14 z-10 flex max-w-[45%] flex-col items-start gap-1">
+      <div className="hd2d-plate pointer-events-none absolute left-3 top-14 z-10 flex max-w-[45%] flex-col items-start gap-1">
         <div className="flex items-center gap-2 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 shadow-lg backdrop-blur-md">
           <span className="truncate text-sm font-semibold text-white">{settlement?.name ?? ""}</span>
           {where?.quarter && (
