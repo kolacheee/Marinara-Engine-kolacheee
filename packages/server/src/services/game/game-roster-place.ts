@@ -41,9 +41,13 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
   // town can be entered, so the company and the hiring board stand there too before the next turn tells it (P9: back
   // in Silvaron, the Company pane still said "Drenmar Ruins: visit this settlement first").
   const arrived = world && walk && !walk.at && !walk.met ? world.world.places.find((p) => p.id === walk.to) : undefined;
+  // A walk on the map (roaming) that stopped with nothing met is a spot like any other: at a town when within its
+  // reach (playtest, 2026-12-23: standing 0.8 cells from Fengling's centre after roaming its streets, the company
+  // read "Visit this settlement first" and the stall, stash and hiring board were gone).
+  const roaming = !!walk?.at && !walk.met;
   const place = arrived
     ? arrived
-    : world && !walk
+    : world && (!walk || roaming)
       ? stood
         ? near(stood)
         : named?.name
@@ -61,7 +65,7 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
     name: place?.name ?? named?.name ?? "Wilderness",
     settlement: arrived
       ? arrived.rank !== undefined
-      : !walk && (place ? place.rank !== undefined : !stood && !!named?.size),
+      : (!walk || roaming) && (place ? place.rank !== undefined : !stood && !!named?.size),
     worldPlaceId: place?.id,
     world,
   };
