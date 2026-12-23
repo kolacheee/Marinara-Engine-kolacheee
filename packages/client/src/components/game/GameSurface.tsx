@@ -386,6 +386,7 @@ import { GameTransitionManager } from "./GameTransitionManager";
 import { GameChoiceCards } from "./GameChoiceCards";
 import { GameQteOverlay } from "./GameQteOverlay";
 import type { DirectedFightOrigin } from "./DirectedCombatUI";
+import { usePracticeStore } from "../../lib/combat-practice";
 import { GameJsonRepairModal } from "./GameJsonRepairModal";
 import { CapabilityElement } from "../capabilities/CapabilityElement";
 import {
@@ -1777,6 +1778,8 @@ const GameAssetsBrowserView = lazy(async () => {
   return { default: module.GameAssetsBrowserView };
 });
 
+const CombatPractice = lazy(() => import("./CombatPractice").then((m) => ({ default: m.CombatPractice })));
+const CombatPracticeOffer = lazy(() => import("./CombatPractice").then((m) => ({ default: m.CombatPracticeOffer })));
 const DirectedCombatUI = lazy(() => import("./DirectedCombatUI").then((m) => ({ default: m.DirectedCombatUI })));
 
 // Panels that show on demand load with it, not with the surface: opening a Game chat downloaded the character
@@ -9670,6 +9673,17 @@ function GameSurfaceComponent({
         listCombatStyles(),
       ),
   );
+  // The practice bout (fork): over the game while it is open, on a copy of the party. Not in a shared room, whose
+  // players have one fight between them.
+  const practiceStyle =
+    combatSetupConfig?.combatDirector === true && !sheetBase?.roomId && isBuiltInCombatStyle(effectiveCombatStyle)
+      ? effectiveCombatStyle
+      : null;
+  const practiceOpen = usePracticeStore((state) => state.open) && practiceStyle !== null;
+  useEffect(() => {
+    usePracticeStore.setState({ available: practiceStyle !== null, open: false });
+    return () => usePracticeStore.setState({ available: false, open: false });
+  }, [activeChatId, practiceStyle]);
   const combatStyleSurface = getCombatStyle(effectiveCombatStyle);
   // A style that keeps its own state (#8109) counts as an active fight while it says so.
   const combatStyleActive = useSyncExternalStore(
@@ -15031,6 +15045,16 @@ function GameSurfaceComponent({
                   data-chat-resource-drop-surface
                   className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", experienceSurfaceClass)}
                 >
+                  {practiceOpen && practiceStyle && (
+                    <Suspense fallback={null}>
+                      <CombatPractice
+                        key={activeChatId}
+                        chatId={activeChatId}
+                        style={practiceStyle}
+                        rulesetDefinition={gameRuleset.status === "ok" ? gameRuleset.definition : undefined}
+                      />
+                    </Suspense>
+                  )}
                   {dungeonShown && (
                     <Suspense fallback={null}>
                       <DungeonMapView
@@ -15625,34 +15649,44 @@ function GameSurfaceComponent({
                                 combatParty &&
                                 combatEnemies &&
                                 directedCombatStyle ? (
-                                <DirectedCombatUI
-                                  key={`${activeChatId}:${combatStartMessageId}`}
-                                  chatId={activeChatId}
-                                  anchor={combatStartMessageId}
-                                  roomTurn={roomId && roomRoundId ? { roomId, roundId: roomRoundId } : undefined}
-                                  style={directedCombatStyle}
-                                  rulesetDefinition={rulesetFightDefinition ?? undefined}
-                                  positioned={rulesetFightPositioned}
-                                  battlefield={combatSceneMeta?.battlefield ?? undefined}
-                                  party={combatParty}
-                                  enemies={combatEnemies}
-                                  inventoryItems={fightInventoryLines}
-                                  combatItemEffects={fightItemEffects}
-                                  combatMechanics={combatMechanics}
-                                  environment={combatSceneMeta?.environmentType ?? undefined}
-                                  environmentLike={
-                                    gameKit?.scenes
-                                      ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta?.environmentType)
-                                      : undefined
-                                  }
-                                  // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
-                                  scenery={sceneHasNoPicture || gameWorld !== null}
-                                  tileWords={gameKit?.tiles}
-                                  formation={combatSceneMeta?.formation ?? undefined}
-                                  onCombatEnd={handleCombatEnd}
-                                  onInventoryItemUsed={handleUseCombatInventoryItem}
-                                  onCombatantsChange={handleCombatantsChange}
-                                />
+                                practiceOpen ? null : (
+                                  <div className="flex h-full min-h-0 flex-col">
+                                    {practiceStyle && <CombatPracticeOffer />}
+                                    <div className="relative min-h-0 flex-1">
+                                      <DirectedCombatUI
+                                        key={`${activeChatId}:${combatStartMessageId}`}
+                                        chatId={activeChatId}
+                                        anchor={combatStartMessageId}
+                                        roomTurn={roomId && roomRoundId ? { roomId, roundId: roomRoundId } : undefined}
+                                        style={directedCombatStyle}
+                                        rulesetDefinition={rulesetFightDefinition ?? undefined}
+                                        positioned={rulesetFightPositioned}
+                                        battlefield={combatSceneMeta?.battlefield ?? undefined}
+                                        party={combatParty}
+                                        enemies={combatEnemies}
+                                        inventoryItems={fightInventoryLines}
+                                        combatItemEffects={fightItemEffects}
+                                        combatMechanics={combatMechanics}
+                                        environment={combatSceneMeta?.environmentType ?? undefined}
+                                        environmentLike={
+                                          gameKit?.scenes
+                                            ? worldSceneLike(
+                                                worldBattlefields(gameKit),
+                                                combatSceneMeta?.environmentType,
+                                              )
+                                            : undefined
+                                        }
+                                        // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
+                                        scenery={sceneHasNoPicture || gameWorld !== null}
+                                        tileWords={gameKit?.tiles}
+                                        formation={combatSceneMeta?.formation ?? undefined}
+                                        onCombatEnd={handleCombatEnd}
+                                        onInventoryItemUsed={handleUseCombatInventoryItem}
+                                        onCombatantsChange={handleCombatantsChange}
+                                      />
+                                    </div>
+                                  </div>
+                                )
                               ) : (
                                 combatStyleSurface.render(combatSurfaceContext)
                               )}

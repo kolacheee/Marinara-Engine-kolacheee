@@ -4,6 +4,7 @@ import {
   combatDirectorMarinaraProgressionSchema,
   combatDirectorStartSchema,
   combatDirectorStateSchema,
+  combatPracticeStartSchema,
 } from "@marinara-engine/shared";
 import { guardSoloGameWrite } from "../services/multiplayer/pending-game-reply.js";
 import type { chooseGmCombatOption } from "../services/game/combat-boss.service.js";
@@ -13,6 +14,7 @@ import {
   type CombatDirectorAnswer,
   type RoomFightHooks,
 } from "../services/game/combat-director-session.js";
+import { createCombatPractice } from "../services/game/combat-practice.service.js";
 import { logger } from "../lib/logger.js";
 
 /** Sends a fight service's answer: its body on 200, otherwise its status with the body. */
@@ -41,6 +43,17 @@ export async function combatDirectorRoutes(
     }
     return sendAnswer(reply, await sessions.startFight(parsed.data));
   });
+  const practice = createCombatPractice(app.db);
+  app.post("/practice", async (req, reply) => {
+    const parsed = combatPracticeStartSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: parsed.error.issues[0]?.message });
+    const { chatId, style, partner } = parsed.data;
+    const made = await practice.start(chatId, style, partner);
+    return made ?? reply.code(404).send({ error: "Chat not found." });
+  });
+  app.delete<{ Params: { chatId: string } }>("/practice/:chatId", async (req, reply) =>
+    (await practice.end(req.params.chatId)) ? { ok: true } : reply.code(404).send({ error: "Practice not found." }),
+  );
   app.post("/marinara/progression", async (req, reply) => {
     const parsed = combatDirectorMarinaraProgressionSchema.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.issues[0]?.message });

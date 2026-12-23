@@ -1,5 +1,6 @@
 import { CompanionNotes } from "./CompanionNotes";
 import { GameCompanyOverview } from "../game/GameCompanyOverview";
+import { CombatPracticeLink } from "../game/CombatPracticeLink";
 import { GameCompanyProperty } from "../game/GameCompanyProperty";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { companyFromMetadata, gameReservesFromMetadata } from "@marinara-engine/shared";
@@ -265,7 +266,8 @@ function PartyTab({
             size: roster.size,
             company: roster.company,
             companyMax: roster.companyMax,
-          })}
+          })}{" "}
+          <CombatPracticeLink />
           {roster.company > 1 ? (
             <>
               {" "}

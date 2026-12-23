@@ -379,6 +379,13 @@ export const combatDirectorMarinaraProgressionSchema = z.object({
     .optional(),
 });
 
+/** A practice bout for this game's party, against a partner named in the player's language (fork). */
+export const combatPracticeStartSchema = z.object({
+  chatId: combatDirectorKeySchema,
+  style: z.enum(["classic", "tactical"]),
+  partner: z.string().trim().min(1).max(80),
+});
+
 export const combatDirectorStateSchema = z.object({ chatId: combatDirectorKeySchema, anchor: combatDirectorKeySchema });
 
 export const combatDirectorCommandBodySchema = z.object({

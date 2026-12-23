@@ -1021,6 +1021,10 @@ export function agentLoreSwipeRemovalChange(entry: AgentLoreProvenance, messageI
   return { ...change, sourceMessageRefs, previousSourceMessageRefs };
 }
 
+/** Read off the text, so listing every chat parses none of them; a quote inside a value is escaped and never matches. */
+const isPracticeChat = (row: { metadata: unknown }) =>
+  typeof row.metadata === "string" && row.metadata.includes('"practiceOf":"');
+
 export function createChatsStorage(db: DB) {
   // Characters are read and written through their own storage, never the table: a package bundles this file, and
   // its overlay answers that storage from the live Engine (Pasta-Devs/Marinara-Engine#9035).
@@ -1923,7 +1927,13 @@ export function createChatsStorage(db: DB) {
     /** Every chat that isn't in Recently deleted. */
     async list() {
       await ensureChatLastMessageAtBackfilled();
-      return db.select().from(chats).where(isNull(chats.deletedAt)).orderBy(desc(chats.updatedAt));
+      const rows = await db.select().from(chats).where(isNull(chats.deletedAt)).orderBy(desc(chats.updatedAt));
+      return rows.filter((row) => !isPracticeChat(row));
+    },
+
+    /** The throwaway copies practice bouts are fought in (combat-practice.service.ts), which no list shows. */
+    async listPractice() {
+      return (await db.select().from(chats)).filter(isPracticeChat);
     },
 
     /** Every chat, Recently deleted ones too: for passes that keep stored references in step (renames, cleanups). */

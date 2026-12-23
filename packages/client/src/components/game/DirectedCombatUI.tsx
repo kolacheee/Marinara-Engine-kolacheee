@@ -55,6 +55,8 @@ type Props = Omit<ComponentProps<typeof GameCombatUI>, "onCombatEnd"> & {
   /** Ask for a fight the ruleset resolves to be fought on a board. The ruleset still has to say
    *  what a cell is worth, and the screen decides from the VIEW rather than from this. */
   positioned?: boolean;
+  /** Told the fight as the server has it after every step (a practice bout's coach reads along). */
+  onView?: (view: DirectedCombatView) => void;
 };
 export function DirectedCombatUI(props: Props) {
   const { t, i18n } = useTranslation();
@@ -91,6 +93,10 @@ export function DirectedCombatUI(props: Props) {
   useEffect(() => {
     if (s) onCombatantsChange?.(s.party, s.enemies);
   }, [s?.instanceId, s?.revision, onCombatantsChange]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onView = props.onView;
+  useEffect(() => {
+    if (s) onView?.(s);
+  }, [s?.instanceId, s?.revision, onView]); // eslint-disable-line react-hooks/exhaustive-deps
   const firstChoice = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (s?.window?.controller === "manual") firstChoice.current?.focus();
