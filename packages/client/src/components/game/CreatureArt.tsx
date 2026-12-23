@@ -92,7 +92,13 @@ export function foeFigure(
 ) {
   const named = findCreatureArtIn(packs, who);
   const person = () =>
-    foeSpriteArt(kitId, { ...who, name: who.name ?? "" }, fightKey, fighterId, import.meta.env.BASE_URL);
+    foeSpriteArt(
+      kitId ?? "high_fantasy",
+      { ...who, name: who.name ?? "" },
+      fightKey,
+      fighterId,
+      import.meta.env.BASE_URL,
+    );
   // The bestiary's guard is a spearman in mail: a space station's guard is one of its own people.
   if (named) return (isFantasyPerson(named.creature.id) && kitId !== "high_fantasy" ? person() : null) ?? named;
   // A person the Game Master marked is never drawn as the beast its emoji shows.

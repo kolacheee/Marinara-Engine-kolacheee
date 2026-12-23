@@ -22,6 +22,51 @@ export function partySpriteMemberSheets<T extends { id: string; name: string }>(
   return members.map((member) => sheetFor(member.id, member.name));
 }
 
+/** The settings that have people of their own to draw. */
+const FIGURE_KITS = [
+  "high_fantasy",
+  "wuxia_xianxia",
+  "post_apocalyptic",
+  "modern_day",
+  "cyberpunk",
+  "space_opera",
+  "the_1920s",
+] as const;
+type FigureKit = (typeof FIGURE_KITS)[number];
+const FAMILY_FIGURES: Readonly<Record<string, FigureKit>> = {
+  fantasy: "high_fantasy",
+  wuxia: "wuxia_xianxia",
+  wasteland: "post_apocalyptic",
+  modern: "modern_day",
+  scifi: "space_opera",
+  jazz_age: "the_1920s",
+};
+/** A game without a kit, or with a made one: the first of these its genre and setting speak of. */
+const SETTING_WORDS: ReadonlyArray<readonly [FigureKit, RegExp]> = [
+  ["cyberpunk", /\bcyber|\bneon\b|\bmegacit|\bmegacorp/i],
+  ["post_apocalyptic", /\bpost[\s-]?apocal|\bwasteland|\bapocalyp/i],
+  ["wuxia_xianxia", /\bwuxia|\bxianxia|\bjianghu|\bcultivation\b|\bsamurai|\bfeudal japan/i],
+  ["the_1920s", /\b1920s?\b|\bjazz age|\bprohibition|\broaring twenties|\bnoir\b/i],
+  ["space_opera", /\bsci[\s-]?fi|\bscience fiction|\bspace\b|\bstarship|\bgalactic|\binterstellar|\bfuturistic/i],
+  ["modern_day", /\bmodern|\burban|\bcontemporary|\bpresent[\s-]day|\bslice of life|\bhigh school|\bsuperhero/i],
+];
+
+/** Whose clothes and weapons a game's people have: its kit's, else its kit's family's, else what its genre and setting
+ *  speak of. Null when nothing says (fantasy is drawn then). */
+export function figureKit(
+  kitId: string | null | undefined,
+  family?: string | null,
+  ...about: Array<string | null | undefined>
+): string | null {
+  const own = FIGURE_KITS.find((each) => each === kitId);
+  if (own) return own;
+  if (kitId === "modern_supernatural") return "modern_day";
+  const said = SETTING_WORDS.find(([, words]) => about.some((text) => text && words.test(text)))?.[0];
+  // science fiction is starships or neon streets: the words tell which
+  if (family && (family !== "scifi" || !said)) return FAMILY_FIGURES[family] ?? said ?? null;
+  return said ?? null;
+}
+
 /** Shipped, trusted walk sheets use the same crop contract as validated card art. who: somebody besides the leader; their
  * 3D figure is made from this name, so it stays theirs when the party changes. */
 export function defaultPartySpriteArt(
@@ -30,16 +75,7 @@ export function defaultPartySpriteArt(
   baseUrl = "/",
   who = "",
 ): { pack: CreaturePack; creature: CreaturePackCreature } {
-  const kits = [
-    "high_fantasy",
-    "wuxia_xianxia",
-    "post_apocalyptic",
-    "modern_day",
-    "cyberpunk",
-    "space_opera",
-    "the_1920s",
-  ];
-  const kit = kitId === "modern_supernatural" ? "modern_day" : kits.includes(kitId ?? "") ? kitId! : "high_fantasy";
+  const kit = FIGURE_KITS.find((each) => each === kitId) ?? figureKit(kitId) ?? "high_fantasy";
   const index = Number.isInteger(slot) && slot >= 0 ? slot % 4 : 0;
   const id = `party-${kit}-${index}`;
   const creature: CreaturePackCreature = {

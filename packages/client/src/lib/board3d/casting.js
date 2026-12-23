@@ -380,6 +380,8 @@ const FOLK = {
   post_apocalyptic: [['raider', /./], ['scrapgunner', /gun|shooter|sniper|rifle/i], ['waster', /cannibal|scav|wast|mutant|ghoul|cult/i], ['warlord', /warlord|boss|chief|leader|captain/i]],
   wuxia_xianxia: [['brigand', /./], ['blackninja', /ninja|assassin|shadow|killer|spy/i], ['imperial', /guard|soldier|imperial|officer|captain|constable/i], ['swordmaster', /master|sword|disciple|adept|elder|duel/i]],
 };
+/** not somebody's calling unless their name says so */
+const LAWFUL = 'guard knight priest noble commoner executioner beatcop riotcop corpsec trooper heavytrooper imperial'.split(' ');
 const dice = (s) => { let x = (Math.abs(s) * 48271 + 11) % 2147483647 || 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
 
@@ -394,12 +396,15 @@ export function rolesFor(who) {
   if (who.png) return isStock(who.png) || readRecipe(who.png) ? { party: who.png } : null;
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
   if (who.ally) return { party: `/party-sprites/${FOLK[who.kit] ? who.kit : 'high_fantasy'}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ''}` };
-  const seed = 1 + (hash(who.id ?? who.name) % 900), kit = FOLK[who.kit] ? who.kit : 'high_fantasy';
+  // (who.creature is foe-...: a person already, so a "Rat Catcher" is no rat.) The same name is the same person in every fight; of several with one name, each is somebody else
+  const seed = 1 + (hash(who.name && !who.many ? who.name : `${who.name ?? ''}${who.id}`) % 900), kit = FOLK[who.kit] ? who.kit : 'high_fantasy';
   if (who.creature && !/^foe-/.test(who.creature)) { const c = CAST[who.creature]; return c ? { ...c, seed, size: who.size } : null; }
-  const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? '')), known = said && kit !== 'high_fantasy' ? null : byName(who.name); if (known) return { ...CAST[known], seed, size: who.size };
+  const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? '')), known = said && kit !== 'high_fantasy' ? null : byName(who.name); if (known && !(CAST[known].beast && who.creature)) return { ...CAST[known], seed, size: who.size };
   if (!who.creature) return null;
   if (said) return { kind: said[0], seed, col: {} };
-  return { kind: FOLK[kit][seed % 3 ? 0 : seed % FOLK[kit].length][0], seed, col: {} };
+  // nobody's calling is known. By name, half are somebody of their own (folk3d/companion.js), the rest the setting's rougher sort
+  const own = `/party-sprites/${kit}/0.png?who=${encodeURIComponent(who.name ?? who.id)}`; if (who.name && seed % 2) return { party: own };
+  const rough = FOLK[kit].map(([k]) => k).filter((k) => !LAWFUL.includes(k)); return { kind: rough[(seed >> 1) % rough.length], seed, col: {} };
 }
 /** The figure itself: { root, update(dt, speed), mover, who, dispose, beast } */
 export function bodyOf(role, q) {

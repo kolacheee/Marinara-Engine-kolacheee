@@ -302,6 +302,20 @@ assert.ok(foeSpriteArt("cyberpunk", { name: "Ripcord", emoji: "🔪" }, "fight",
 assert.equal(foeSpriteArt("cyberpunk", { name: "Sewer Rat", emoji: "🔪" }, "fight", "rat"), null);
 assert.equal(foeSpriteArt("cyberpunk", { name: "Scout Drone" }, "fight", "drone"), null);
 assert.equal(foeSpriteArt("modern_day", { name: "Benny", emoji: "🤖" }, "fight", "x"), null);
+// a name that says nothing is somebody (12-23): a letter in a square is the worse mistake
+for (const name of ["Vessa Crane", "Corporate Security Officer", "Odd Marrow"])
+  assert.ok(foeSpriteArt("cyberpunk", { name }, "fight", name), name);
+assert.ok(foeSpriteArt("high_fantasy", { name: "Rat Catcher Bram", kind: "person" }, "fight", "bram"));
+assert.equal(foeSpriteArt("high_fantasy", { name: "Vessa", kind: "creature" }, "fight", "v"), null);
+{
+  const { figureKit } = await import("../../packages/client/src/lib/party-sprite-member.js");
+  assert.equal(figureKit("modern_supernatural"), "modern_day");
+  assert.equal(figureKit(null, undefined, "Cyberpunk", "An alley"), "cyberpunk");
+  assert.equal(figureKit("my-own", "scifi", "Sci-Fi", "Neon megacity"), "cyberpunk");
+  assert.equal(figureKit("my-own", "scifi", "Sci-Fi", "A frontier moon"), "space_opera");
+  assert.equal(figureKit(null, undefined, "Urban Fantasy"), "modern_day");
+  assert.equal(figureKit(null, undefined, "Mystery"), null);
+}
 assert.equal(foeSpriteArt(null, { name: "Benny" }, "fight", "x"), null);
 assert.equal(
   foeSpriteArt("modern_day", { name: "Benny", creature: { catalogId: "creatures", entryId: "wolf" } }, "fight", "x"),

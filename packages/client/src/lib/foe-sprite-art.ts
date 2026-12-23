@@ -2,16 +2,12 @@ import { creatureArtVariant } from "@marinara-engine/shared";
 import { defaultPartySpriteArt } from "./party-sprite-member";
 
 type Art = ReturnType<typeof defaultPartySpriteArt>;
-const roles =
-  /\b(gangster|hood|goon|thug|enforcer|heavy|crook|bootlegger|cop|officer|guard|agent|soldier|mercenary|pirate|raider|bandit|assassin|ganger|merc|trooper|smuggler|lookout|brigand|cutthroat|acolyte|cultist|biker|netrunner|samurai|monk|scavenger|slaver|kid|punk|runner|thief|pickpocket|boss|captain|chief|fixer|hitman|sniper|gunman|gunner|shooter|brawler|bruiser|duelist|swordsman|scout|sentry|marauder|outlaw|highwayman|rogue|knight|warrior|archer|sellsword|ronin|ninja|yakuza|mobster|dealer|zealot|cutpurse|foreman|overseer|warlord|sheriff|deputy|marshal|matron|preacher|priest|medic|trader|merchant|warden|jailer|taskmaster|ringleader)\b/i;
-// A capitalized unknown word is not enough evidence: it may be an invented beast.
-const givenNames =
-  /^(benny|mick|frankie|frank|john|jack|james|tom|thomas|sam|samuel|joe|joseph|tony|anthony|michael|mike|robert|bob|william|bill|david|henry|george|charlie|charles|eddie|edward|arthur|alice|anna|mary|jane|sarah|nell|nora|rosa|maria|mei|li|wei)$/i;
+/** Words for what is no person. A foe the Game Master didn't mark, and whose name and emoji say none of this, is drawn
+ *  as somebody: a letter in a square is the worse mistake. */
 const nonhuman =
-  /\b(rats?|gnatcam|drone|slick|beast|monster|machine|robot|automaton|turret|golem|construct|wolf|wolves|dog|hound|cat|bear|boar|spider|snake|serpent|dragon|drake|goblin|orc|ogre|troll|skeleton|zombie|ghost|specter|demon|devil|slime|ooze|bat|swarm|alien|android|cyborg)\b/i;
-const nonhumanEmoji = /[🐀🐁🐭🐺🐕🐈🐻🐗🕷🐍🐉🐲👹👺👻👽🤖🧟🦇🦑🦈]/u;
-// A held weapon is a person's (a beast's own teeth come as its own emoji, which nonhumanEmoji turns away first).
-const personEmoji = /[🕴🧢👤👥🥷💂👮🧔👨👩🧑👴👵👲👳🕵👷🤵👰🦸🦹🔪🗡🔫🏹⚔]/u;
+  /\b(?:rats?|gnatcam|drones?|slick|beasts?|monsters?|machines?|robots?|automatons?|turrets?|golems?|constructs?|wol(?:f|ves)|dogs?|hounds?|cats?|lions?|tigers?|bears?|boars?|birds?|crows?|ravens?|eagles?|hawks?|spiders?|snakes?|serpents?|worms?|wasps?|bees?|moths?|beetles?|ants?|crabs?|scorpions?|sharks?|fish|dragons?|drakes?|goblins?|orcs?|ogres?|trolls?|giants?|skeletons?|zombies?|ghouls?|ghosts?|specters?|spectres?|wraiths?|spirits?|shades?|phantoms?|demons?|devils?|fiends?|horrors?|abominations?|aberrations?|elementals?|slimes?|oozes?|blobs?|bats?|swarms?|crawlers?|stalkers?|lurkers?|aliens?|androids?|cyborgs?|mechs?|tanks?|vehicles?|cars?|trucks?|sentry guns?|cameras?|probes?|plants?|vines?|trees?|treants?|fung(?:us|i)|mushrooms?|statues?|gargoyles?|totems?|crystals?|things?|creatures?|critters?|vermin|insects?|bugs?|larva|hatchlings?|broods?)\b|(?:fang|maw|claw|wing|tail|hide|spawn|beast|wyrm)s?$/i;
+const nonhumanEmoji =
+  /[🐀🐁🐭🐹🐺🐕🐶🐩🐈🐱🐻🐼🐗🐷🐖🐂🐃🐄🐏🐐🐎🐴🐘🦏🦛🦁🐯🐅🐆🦊🦝🦡🦌🐒🐵🦍🦧🐊🐢🦎🐍🐲🐉🦕🦖🐋🐳🐬🐟🐠🦈🐙🦑🦀🦞🦐🦂🕷🕸🐛🐜🐝🪲🪳🪰🪱🦗🦟🦋🐌🦇🐔🐓🦃🦅🦆🦉🦢🐧🐸👹👺👻👽👾🤖🛸🧟💀☠🎃🌿🌱🌲🌳🍄🪨🗿🔥🌪🌀]/u;
 
 /** Creature matches and portraits are resolved by the caller before this conservative fallback. */
 export function foeSpriteArt(
@@ -30,10 +26,9 @@ export function foeSpriteArt(
   if (!kitId || who.kind === "creature") return null;
   const name = who.name.trim().replace(/\s+(?:#?\d+|[A-Z])$/, "");
   const evidence = `${name} ${who.creature?.entryId ?? ""}`;
-  // Marked a person, it is drawn as one whatever its name; unmarked, only a name or emoji that says so.
+  // Marked a person, it is drawn as one whatever its name; unmarked, unless its name or emoji says it is something else.
   if (who.kind !== "person") {
     if (nonhuman.test(evidence) || nonhumanEmoji.test(who.emoji ?? "")) return null;
-    if (!roles.test(name) && !givenNames.test(name) && !personEmoji.test(who.emoji ?? "")) return null;
   }
   const defaults = Array.from({ length: 4 }, (_, slot) => defaultPartySpriteArt(kitId, slot, baseUrl));
   const creature = {

@@ -24,8 +24,9 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   const shadeMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false });
   /** a place on the board (squares, the middle of a fighter that covers `span` of them) in the turned board's space */
   const at = (x, y, span = 1, z = 0) => { let X = x + span / 2, Y = y + span / 2, h = board.H, w = board.W; for (let k = 0; k < board.turn; k++) { [X, Y] = [h - Y, X]; [w, h] = [h, w]; } return V(X - w / 2, h / 2 - Y - 0.1 * span, z * lift); };
+  const twins = new Set();   // names more than one here goes by
   const add = (f) => {
-    const role = rolesFor(f.who); let body = null; try { body = role && bodyOf(role, low ? 0.35 : 0.5); } catch (e) { console.error('[board3d] fighter', f.id, e); } if (!body) return null;
+    const role = rolesFor(twins.has(f.who.name) ? { ...f.who, many: true } : f.who); let body = null; try { body = role && bodyOf(role, low ? 0.35 : 0.5); } catch (e) { console.error('[board3d] fighter', f.id, e); } if (!body) return null;
     const beast = !!body.who.rig, stand = new THREE.Group(), lean = new THREE.Group(), turn = new THREE.Group(); stand.add(lean); lean.add(turn); turn.add(body.root); lean.rotation.x = PI / 2 - LEAN;
     let k, broad = 0.9; if (beast) { const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position), s = box.getSize(V()), tall = body.who.tall, long = LONG[role.size ?? f.who.size ?? 'medium'] ?? 1.3; k = min(long, (f.span ?? 1) * 1.3) / max(s.z, s.y * 0.95, s.x * 0.6) / tall; broad = max(s.z * 0.9, s.x) * tall * k; }
     else k = PERSON * (f.span > 1 ? f.span * 0.86 : 1) / 1.78;
@@ -115,6 +116,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     /** Who is there now. f: { id, who, x, y, z (level), span, side, down, hidden, faint, surrendered, conditions, guarding, ring, flying } */
     set(list) {
       const seen = new Set(); let fresh = [];
+      for (const f of list) { const n = f.who.name; if (n && list.some((q) => q !== f && q.who.name === n)) twins.add(n); }
       for (const f of list) { seen.add(f.id); let o = all.get(f.id); if (o && o.key !== keyOf(f)) { drop(o); o = null; } if (!o) { if (o === null || !all.has(f.id)) o = add(f); if (!o) continue; o.goal = at(f.x, f.y, f.span, f.z); o.pos.copy(o.goal); fresh.push(o); if (f.down) fall(o, true); if (!first) { fx.poof(chest(o), 'force', o.height); } }
         const goal = at(f.x, f.y, f.span, f.z); if (f.snap) { if (goal.distanceTo(o.goal) > 0.01) { o.goal = goal; o.pos.copy(goal); fresh.push(o); } } else if (goal.distanceTo(o.goal) > 0.01) { const d = hypot(goal.x - o.pos.x, goal.y - o.pos.y); o.goal = goal; if (f.jump || d > 14) { fx.poof(chest(o), 'force', o.height); o.pos.copy(goal); fx.poof(chest(o), 'force', o.height); } else if (d > 0.02) { o.path = { from: o.pos.clone(), to: goal.clone(), t: 0, T: min(1.15, max(0.32, d / 5.2)), d }; face(o, goal); } }
         fit(o, f.fit); const was = o.f; o.f = { ...f, guarding: f.guarding ?? was.guarding }; settle(o); }
