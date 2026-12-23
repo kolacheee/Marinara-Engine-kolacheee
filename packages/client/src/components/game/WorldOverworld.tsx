@@ -1514,7 +1514,7 @@ export function WorldOverworld({
                 {canRoam && overworld?.lodging
                   ? overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
                     ? t("game.overworld3d.sleepRough")
-                    : `${t("game.overworld3d.lodge")} · ${overworld.lodging.said}`
+                    : [t("game.overworld3d.lodge"), overworld.lodging.said].join(" · ")
                   : canRoam
                     ? t("game.overworld3d.camp")
                     : t("game.overworld3d.restAboard")}
