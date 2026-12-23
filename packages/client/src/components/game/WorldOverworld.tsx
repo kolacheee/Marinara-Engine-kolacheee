@@ -152,7 +152,7 @@ export function WorldOverworld({
   onSendTurn,
 }: WorldOverworldProps) {
   const { t: localizeUi } = useUiTranslation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: overworld } = useOverworld(chatId, turnKey, true);
   // supplies gone: none held and a use already missed (the map's warning), and what a rest would want and lacks
   const outOf = (overworld?.supplies ?? [])
@@ -550,6 +550,9 @@ export function WorldOverworld({
     return worldRichesTold(game, place.at, new Set(near.map((node) => node.item)));
   }, [game, selected, world]);
   // What that town wants and has plenty of this season, and its special order for a made thing (market.ts).
+  // "Short of drops, flares and lamps, and pays well for them", not "drops, flares, lamps, and pays well for it"
+  const tasteList = (goods: string[]) =>
+    new Intl.ListFormat(i18n.resolvedLanguage ?? i18n.language, { type: "conjunction" }).format(goods);
   const townTaste = useMemo(
     () => (selected && selected === here && today !== null ? worldTownTaste(game, selected, today, allRecipes) : null),
     [allRecipes, game, here, selected, today],
@@ -1271,10 +1274,20 @@ export function WorldOverworld({
                     data-component="WorldOverworld.Taste"
                   >
                     {townTaste.wants.length > 0 && (
-                      <div>{t("game.overworld3d.townWants", { goods: townTaste.wants.join(", ") })}</div>
+                      <div>
+                        {t("game.overworld3d.townWants", {
+                          goods: tasteList(townTaste.wants),
+                          count: townTaste.wants.length,
+                        })}
+                      </div>
                     )}
                     {townTaste.plenty.length > 0 && (
-                      <div>{t("game.overworld3d.townPlenty", { goods: townTaste.plenty.join(", ") })}</div>
+                      <div>
+                        {t("game.overworld3d.townPlenty", {
+                          goods: tasteList(townTaste.plenty),
+                          count: townTaste.plenty.length,
+                        })}
+                      </div>
                     )}
                   </div>
                 )}
