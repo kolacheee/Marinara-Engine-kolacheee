@@ -21,6 +21,11 @@ export function companyReasonWords(
     : t(`game.company.reason.${(reason ?? "unknown").replaceAll("-", "_")}`);
 }
 
+/** What a member can be told to gather, with what they were told before though the tool for it is gone. */
+export const companyGatherChoices = (view: Pick<CompanyView, "gather">, memberId: string, picked?: string) => [
+  ...new Set([...(view.gather?.[memberId]?.items ?? []), ...(picked ? [picked] : [])]),
+];
+
 /** What a crafter posted at a place can make there, the job Craft starts as (the first of them), and why there is
  *  none. The pane and the overview both read this, so they name the same thing (Sonnet company playtest, 2026-12-23:
  *  one said a still was missing, the other a workbench). */

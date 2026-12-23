@@ -18,7 +18,7 @@ import {
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { ApiError } from "../../lib/api-client";
-import { companyCraftHere, companyReasonWords, stationWords } from "./company-words";
+import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
 
 const keyPart = (value: string | undefined) => (value ?? "unknown").replaceAll("-", "_");
 const control = "max-w-full rounded border border-current bg-transparent p-1 text-sm";
@@ -340,6 +340,31 @@ function Reserve({
             {craft.recipes.map((one) => (
               <option key={one.id} value={one.id}>
                 {one.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      {savedJob?.kind === "gather" && view.gather?.[r.id]?.items?.length ? (
+        <label className="block">
+          {t("game.company.gatherWhat")}{" "}
+          <select
+            className={control}
+            aria-label={t("game.company.gatherWhat")}
+            disabled={busy}
+            value={savedJob.item ?? ""}
+            onChange={(e) =>
+              send({
+                action: "job",
+                memberId: r.id,
+                job: { kind: "gather", ...(e.target.value ? { item: e.target.value } : {}) },
+              })
+            }
+          >
+            <option value="">{t("game.company.gatherAny")}</option>
+            {companyGatherChoices(view, r.id, savedJob.item).map((item) => (
+              <option key={item} value={item}>
+                {item}
               </option>
             ))}
           </select>

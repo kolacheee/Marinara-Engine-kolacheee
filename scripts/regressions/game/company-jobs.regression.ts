@@ -107,7 +107,7 @@ assert.ok(Object.values(gathered.day.made).reduce((a, b) => a + b, 0) >= 8, "a d
     },
     skills: { ada: { woodcutting: 400 } },
   };
-  const brings = (piled: number, smith: boolean) => {
+  const brings = (piled: number, smith: boolean, item?: string) => {
     const held = fresh([
       { id: "pick", name: "Miner's pick", quantity: 1 },
       { id: "axe", name: "Axe", quantity: 1 },
@@ -121,11 +121,23 @@ assert.ok(Object.values(gathered.day.made).reduce((a, b) => a + b, 0) >= 8, "a d
         morale: 50,
         job: { kind: "craft", station: "forge", recipe: "ingot" },
       };
-    const args = { company: held, reserve: ada, job: { kind: "gather" as const }, inventory: [], day: 3, market: {} };
+    const args = {
+      company: held,
+      reserve: ada,
+      job: { kind: "gather" as const, item },
+      inventory: [],
+      day: 3,
+      market: {},
+    };
     const made = companyJobDay({ ...args, world: both, reserves: [ada, bea] }).day.made;
     return made["Iron ore"] ? "ore" : "wood";
   };
   assert.deepEqual([brings(0, false), brings(40, false), brings(0, true)], ["wood", "ore", "ore"]);
+  // told what to gather, they gather that; what the land there hasn't is left to them
+  assert.deepEqual(
+    [brings(0, false, "Iron ore"), brings(0, true, "Firewood"), brings(0, false, "Pearls")],
+    ["ore", "wood", "wood"],
+  );
 }
 // The same day gives the same take (seeded), so settling twice can't differ.
 const again = fresh([{ id: "pick", name: "Miner's pick", quantity: 1 }]);

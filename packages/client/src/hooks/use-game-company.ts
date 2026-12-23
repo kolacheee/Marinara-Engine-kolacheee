@@ -41,7 +41,7 @@ export interface CompanyView {
   upgrades?: Array<{ buildingId: string; what: CompanyUpgrade; price: number }>;
   recipes: Array<{ id: string; name: string; station: CompanyStation }>;
   /** Per member: why they couldn't gather where they are posted, and the setting's tools for what the land there gives. */
-  gather?: Record<string, { reason?: string; tools: string[] }>;
+  gather?: Record<string, { reason?: string; tools: string[]; items?: string[] }>;
   /** The place a ransom is paid at where the party stands (a site's own map counts as the site). */
   heldHere?: string;
 }

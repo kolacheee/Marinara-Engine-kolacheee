@@ -15,7 +15,7 @@ import {
 import { useChat } from "../../hooks/use-chats";
 import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
-import { companyCraftHere, companyReasonWords, stationWords } from "./company-words";
+import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
 import { Modal } from "../ui/Modal";
@@ -369,6 +369,22 @@ function Person({
             {recipes.map((each) => (
               <option key={each.id} value={each.id}>
                 {each.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        {state?.job?.kind === "gather" && !trip && view.gather?.[reserve.id]?.items?.length ? (
+          <select
+            className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
+            aria-label={t("game.overview.gathersOf", { name: reserve.name })}
+            disabled={busy}
+            value={state.job.item ?? ""}
+            onChange={(event) => onJob({ kind: "gather", ...(event.target.value ? { item: event.target.value } : {}) })}
+          >
+            <option value="">{t("game.company.gatherAny")}</option>
+            {companyGatherChoices(view, reserve.id, state.job.item).map((item) => (
+              <option key={item} value={item}>
+                {item}
               </option>
             ))}
           </select>

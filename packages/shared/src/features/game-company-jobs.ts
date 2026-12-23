@@ -189,7 +189,7 @@ export function companyJobBlocked(
   const placeId = reserve.post.placeId;
   const stash = company.stashes[placeId] ?? { items: [], money: 0, orders: [] };
   if (job.kind === "gather")
-    return companyGatherKind(reserve, place, stash, inventory)
+    return companyGatherKind(reserve, place, stash, inventory, job.item)
       ? undefined
       : place.gather.length
         ? "needs-tool"
@@ -215,7 +215,21 @@ export function companyJobBlocked(
 const companyTools = (reserve: GameReserve, stash: CompanyStash, inventory: readonly GameInventoryStack[]) =>
   [...inventory.filter((s) => s.holder && same(s.holder, reserve.name)), ...stash.items].map((s) => s.name);
 
-/** The gathering a member can do here: a kind the land gives and they hold (or the stash holds) the tool for. What a
+/** What a member can gather here: what the land gives that they hold (or the stash holds) the tool for. Only `picked`
+ *  when the land has it. */
+export function companyGatherable(
+  reserve: GameReserve,
+  place: CompanyJobPlace,
+  stash: CompanyStash,
+  inventory: readonly GameInventoryStack[],
+  picked?: string,
+): CompanyJobPlace["gather"] {
+  const tools = companyTools(reserve, stash, inventory);
+  const asked = picked ? place.gather.filter((g) => same(g.item, picked)) : [];
+  return (asked.length ? asked : place.gather).filter((g) => tools.some((t) => COMPANY_GATHER_TOOLS[g.kind].test(t)));
+}
+
+/** The gathering a member does here when nobody picked it: a kind the land gives and they hold (or the stash holds) the tool for. What a
  *  crafter posted here is short of comes first, then what the store isn't already piled with, then what they are best
  *  at, then what the land is richest in. */
 function companyGatherKind(
@@ -223,11 +237,11 @@ function companyGatherKind(
   place: CompanyJobPlace,
   stash: CompanyStash,
   inventory: readonly GameInventoryStack[],
+  picked?: string,
   skills?: GameLifeSkillBook,
   wanted: readonly string[] = [],
 ): CompanyJobPlace["gather"][number] | undefined {
-  const tools = companyTools(reserve, stash, inventory);
-  const can = place.gather.filter((g) => tools.some((t) => COMPANY_GATHER_TOOLS[g.kind].test(t)));
+  const can = companyGatherable(reserve, place, stash, inventory, picked);
   const level = (g: (typeof can)[number]) =>
     skills ? gameLifeSkillLevel(gameLifeSkillsOf(skills, reserve.name)[GAME_GATHER_SKILL[g.kind]]) : 0;
   const short = (g: (typeof can)[number]) =>
@@ -348,7 +362,17 @@ export function companyJobDay(args: {
   if (job.kind === "gather" || job.kind === "farm") {
     const farming = job.kind === "farm";
     const wanted = companyCraftInputs(company, args.reserves ?? [], placeId, place);
-    const g = farming ? place.farm! : companyGatherKind(reserve, place, stash, args.inventory, world.skills, wanted)!;
+    const g = farming
+      ? place.farm!
+      : companyGatherKind(
+          reserve,
+          place,
+          stash,
+          args.inventory,
+          job.kind === "gather" ? job.item : undefined,
+          world.skills,
+          wanted,
+        )!;
     // where someone sells, a store already holding days of what can be sold of it (and no crafter here wants it) is
     // not given more; goods kept for the carts to take elsewhere pile as they like
     const sellers = (args.reserves ?? []).filter(

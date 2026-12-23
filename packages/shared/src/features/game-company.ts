@@ -139,9 +139,9 @@ export const companyJobSchema = z.discriminatedUnion("kind", [
       recipe: z.string().min(1).max(120).optional(),
     })
     .strict(),
-  ...(["gather", "farm", "sell", "work", "rest", "guard"] as const).map((kind) =>
-    z.object({ kind: z.literal(kind) }).strict(),
-  ),
+  // what to gather, among what the land there gives; without one, what is most wanted
+  z.object({ kind: z.literal("gather"), item: z.string().min(1).max(120).optional() }).strict(),
+  ...(["farm", "sell", "work", "rest", "guard"] as const).map((kind) => z.object({ kind: z.literal(kind) }).strict()),
 ]);
 export type CompanyJob = z.infer<typeof companyJobSchema>;
 export interface CompanyMemberState {

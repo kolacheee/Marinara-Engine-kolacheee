@@ -55,6 +55,7 @@ import {
   gameLoyaltyBook,
   type CompanyJobPlace,
   type CompanyJobWorld,
+  companyGatherable,
   companyJobBlocked,
   worldTools,
   companyCartLoad,
@@ -494,7 +495,7 @@ export function createGameCompany(db: DB) {
     const gather = Object.fromEntries(
       gameReservesFromMetadata(meta).flatMap((r) => {
         const here = jobs && r.post.kind === "place" ? jobs.places[r.post.placeId] : undefined;
-        if (!here || !tools) return [];
+        if (!here || !tools || r.post.kind !== "place") return [];
         const reason = companyJobBlocked(
           company,
           r,
@@ -502,7 +503,13 @@ export function createGameCompany(db: DB) {
           here,
           normalizeGameInventoryStacks(meta.gameInventory),
         );
-        return [[r.id, { reason, tools: [...new Set(here.gather.map((g) => tools[g.kind]))] }]];
+        const stash = company.stashes[r.post.placeId] ?? { items: [], money: 0, orders: [] };
+        const items = companyGatherable(r, here, stash, normalizeGameInventoryStacks(meta.gameInventory)).map(
+          (g) => g.item,
+        );
+        return [
+          [r.id, { reason, tools: [...new Set(here.gather.map((g) => tools[g.kind]))], items: [...new Set(items)] }],
+        ];
       }),
     );
     return {
