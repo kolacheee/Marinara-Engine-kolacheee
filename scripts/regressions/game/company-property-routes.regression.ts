@@ -416,6 +416,22 @@ try {
   assert.match(JSON.stringify(ransomed.gameJournal), new RegExp(`to free Ada at ${site.name}`));
   result = await act({ action: "ransom", memberId: "npc:ada" });
   assert.equal(result.statusCode, 409, "nobody left to ransom");
+  {
+    // A month on, the rent the company's day takes is a row in the item log too, so the log adds up to the purse
+    // (Sonnet company playtest, 2026-12-23)
+    const { settleGameCompany } = await import("../../../packages/server/src/services/game/game-company.service.js");
+    const rows = () =>
+      meta().then((m) => m.gameJournal) as Promise<{ inventoryLog: Array<{ item: string; action: string }> }>;
+    const logged = (await rows()).inventoryLog.length;
+    const later = (await meta()).gameTime as { day: number };
+    await chats.patchMetadata(chat.id, { gameTime: { day: later.day + 35, hour: 9, minute: 0 } });
+    await settleGameCompany(db, chat.id);
+    const after = (await rows()).inventoryLog.slice(logged);
+    assert.ok(
+      after.some((entry) => entry.action === "used"),
+      `the month's upkeep is in the item log: ${JSON.stringify(after)}`,
+    );
+  }
   console.info("company property route regressions passed");
 } finally {
   await app.close();
