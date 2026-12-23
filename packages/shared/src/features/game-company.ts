@@ -91,6 +91,12 @@ export interface CompanyBuilding extends WorldHome {
   /** Taken by the settlement for unpaid land tax. */
   seized?: boolean;
 }
+/** "the" before a building's words, unless they already start with an article or a possessive ("the a cooper's
+ *  workshop" read in the journal: Sonnet company playtest, 2026-12-23). */
+export const companyThe = (words: string) =>
+  /^(?:the|a|an|our|my|your|their|his|her)\s/i.test(words.trim())
+    ? words.trim().replace(/^(?:a|an)\s/i, "the ")
+    : `the ${words.trim()}`;
 export interface CompanyLandTax {
   townId: string;
   townName: string;
@@ -726,7 +732,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       if (pay(stash, b.rentPerMonth, b.placeId)) {
         b.nextRentDay += 30;
         delete b.warnedDay;
-        lines.push(`Paid ${coin(b.rentPerMonth)} rent for the ${b.words}.`);
+        lines.push(`Paid ${coin(b.rentPerMonth)} rent for ${companyThe(b.words)}.`);
       } else if (b.warnedDay === undefined) {
         b.warnedDay = day;
         tell(`Rent unpaid for the ${b.words}; the rental ends after one day without payment.`, day);
@@ -1021,7 +1027,8 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         lost.push(`${n} ${best.name}`);
       }
       if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
-      if (lost.length) tell(`Thieves broke into the ${words} in the night and took ${lost.join(" and ")}.`, day);
+      if (lost.length)
+        tell(`Thieves broke into ${companyThe(words)} in the night and took ${lost.join(" and ")}.`, day);
       // a stolen tool stops whoever is left with no tool for anything the land here gives, and the company is told at
       // once (coordinator 2026-12-23)
       if (best && Object.values(COMPANY_GATHER_TOOLS).some((re) => re.test(best.name))) {
