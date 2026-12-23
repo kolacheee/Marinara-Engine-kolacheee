@@ -346,7 +346,8 @@ export function makeKit(name, h) {
         for (const a of [0, 1.57, 3.14, 4.71]) box(.012, .16, .012, met(), Math.cos(a) * .07, .53, Math.sin(a) * .07, g); cyl(.07, .05, .03, met(), 0, .62, 0, g); lampAt(g, 0, .55, 0); return g; }
       cyl(.15, .15, .03, met(), 0, .015, 0, g); cyl(.02, .02, 1.4, met(), 0, .7, 0, g);   // a floor lamp
       cyl(.14, .2, .26, glowM(P.glow, name === 'cyber' ? 2 : 1.1), 0, 1.45, 0, g); lampAt(g, 0, 1.45, 0); return g; },
-    scales: (w, d) => { const g = new THREE.Group(); box(.4, .14, .32, black, 0, .07, 0, g); box(.3, .02, .24, met(), 0, .15, 0, g); const s = box(.16, .06, .01, glowM(0x60ff90, 1.6), 0, .09, .165, g); s.castShadow = false; return g; },
+    scales: () => { const g = new THREE.Group(), H = .74; box(.46, H, .4, name === 'scrap' ? wd() : pl(0xb8bcc0, { rough: .5 }), 0, H / 2, 0, g);   // on a stand: a scale has a cell of its own, and stood on the floor
+      box(.4, .14, .32, black, 0, H + .07, 0, g); box(.36, .02, .28, met(), 0, H + .15, 0, g); const s = box(.16, .06, .01, glowM(0x60ff90, 1.6), 0, H + .09, .165, g); s.castShadow = false; return g; },
     counter: (w, d) => { const g = new THREE.Group(), front = name === 'cyber' ? dk() : name === 'space' ? white : name === 'scrap' ? tm(TEX.corr('#7a7c78', '#6a6c68', '#7a4a2a')) : wd();
       box(w * .96, .92, d * .55, front, 0, .46, 0, g); box(w * .98, .05, d * .64, name === 'scrap' ? wd() : pl(name === 'space' ? 0xc8ced6 : name === 'cyber' ? 0x56606e : 0x8a7a68, { rough: .3 }), 0, .95, 0, g);   // a lit top: a near-black one read as a black box from the room's high camera (QC r3)
       box(.36, .14, .3, black, w * .3, 1.04, 0, g); const s = box(.2, .1, .01, glowM(0x60ff90, 1.6), w * .3, 1.06, .16, g); s.castShadow = false; neon(g, w * .9, 0, .9, d * .28, P.glow); return g; },

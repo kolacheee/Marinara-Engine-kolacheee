@@ -725,6 +725,10 @@ function buildInterior0(pl, opt = {}) {
       if (p.type === 'pier') { const low = box(.62, .45, .62, mats.lime, wx, .22, wz, g); low.visible = false; L.cut.push({ z: wz - .1, full: m, low }); }   // an arcade pier in front of the party drops to its base, like a wall
       m.updateMatrixWorld(true);
       { const tp = p.type === 'trap' || p.walk ? 0 : new THREE.Box3().setFromObject(m).max.y; for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) topAt.set((p.x + i) + ',' + (p.y + j), p.type === 'trap' ? -1 : m.userData.fire ? 9 : tp); }
+      // tall furniture between the camera and somebody of the party drops to its base too: from behind a cupboard or a pinboard was a black box over the player (Sonnet modern playtest, 2026-12-23)
+      if (p.type !== 'pier' && p.type !== 'trap' && !p.walk) { const bb = new THREE.Box3().setFromObject(m), tall = bb.max.y;
+        const hides = tall > 1.1 && Array.from({ length: p.w }, (_, i) => p.x + i).some((x) => [0, 1].some((k) => { const y = p.y + p.h + k; return F.rooms.some((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1) && !F.props.some((q) => q !== p && !q.walk && x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); }));
+        if (hides) { const low = m.clone(); low.scale.y = .22 / tall; low.visible = false; g.add(low); L.cut.push({ z: bb.min.z, over: [bb.min.x, bb.max.x, bb.min.z, tall], full: m, low }); } }
       if (m.userData.fire) { const f = m.userData.fire, v = Array.isArray(f) && f[2] > .3 ? new THREE.Vector3(f[0], 0, f[2] + .2).applyMatrix4(m.matrixWorld) : { x: wx, z: wz }; L.lights.push({ x: v.x, z: v.z, fire: true }); }   /* a fire at a stove's mouth lights the floor in front of it */
       m.traverse((o) => { if (o.userData.candle && !day) { const v = new THREE.Vector3(...o.userData.candle).applyMatrix4(o.matrixWorld); L.lights.push({ x: v.x, z: v.z, y: v.y, candle: true }); } });
       if (p.type !== 'trap' && !p.walk) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) L.block.add((p.x + i) + ',' + (p.y + off + j));
@@ -944,7 +948,9 @@ export function makeWalk(I, tex, opt = {}) {
     if (!W.exiting && Ld.pos.y > Di + .9) W.exiting = 1e-6;
     // cutaway: every wall wholly in front of the leader drops to knee height
     const zc = Ld.pos.y + .25, cuts = W.f === 0 && L.yard ? L.cut.concat(L.yard.cut) : L.cut;
-    for (const c of cuts) { const front = c.z > zc - .02 && Ld.pos.y < Di + .2; c.full.visible = !front; if (c.low) c.low.visible = front; }
+    for (const c of cuts) { const front = c.over
+      ? W.party.some((C) => { const [x0, x1, z0, tall] = c.over, gap = z0 - C.pos.y; return gap > -.15 && gap < tall - .3 && C.pos.x > x0 - .3 && C.pos.x < x1 + .3; })
+      : c.z > zc - .02 && Ld.pos.y < Di + .2; c.full.visible = !front; if (c.low) c.low.visible = front; }
     for (const l of L.flick) l.intensity = l.userData.base * (1 + .08 * Math.sin(W.clock * 9 + l.userData.seed) + .05 * Math.sin(W.clock * 23 + l.userData.seed * 2));
   };
   W.cellOK = cellOK; W.hits = hits;
