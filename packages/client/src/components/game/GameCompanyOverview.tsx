@@ -148,10 +148,18 @@ function Summary({ view }: { view: CompanyView }) {
   const { t } = useTranslation();
   const { company } = view;
   const money = (amount: number) => worldHomeSaid(amount, company.currency);
-  const purse = view.inventory.reduce((sum, stack) => {
+  // every coin as carried, not rounded to two kinds as a price is (Sonnet company playtest, 2026-12-23: 9 copper left
+  // out of "2 gold 6 silver")
+  const held = new Map<(typeof company.currency)[number], number>();
+  for (const stack of view.inventory) {
     const coin = company.currency.find((each) => (stack.item ? each.item === stack.item : each.name === stack.name));
-    return sum + (coin ? coin.value * stack.quantity : 0);
-  }, 0);
+    if (coin) held.set(coin, (held.get(coin) ?? 0) + stack.quantity);
+  }
+  const purse = [...held]
+    .filter(([, count]) => count > 0)
+    .sort(([a], [b]) => b.value - a.value)
+    .map(([coin, count]) => worldHomeSaid(count * coin.value, [coin]))
+    .join(" ");
   const kept = company.buildings.filter((building) => !building.lapsed);
   const monthly = kept.reduce(
     (sum, building) =>
@@ -173,7 +181,7 @@ function Summary({ view }: { view: CompanyView }) {
   return (
     <section aria-label={t("game.overview.books")} className="text-sm">
       <h3 className="mb-1 font-semibold">{t("game.overview.books")}</h3>
-      <p>{t("game.overview.purse", { money: purse ? money(purse) : t("game.overview.nothing") })}</p>
+      <p>{t("game.overview.purse", { money: purse || t("game.overview.nothing") })}</p>
       <p>
         {monthly ? t("game.overview.monthly", { money: money(monthly), day: due }) : t("game.overview.monthlyNone")}
       </p>
