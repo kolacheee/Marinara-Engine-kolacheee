@@ -108,12 +108,12 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     console.log("town drawn", Date.now() - entering, "ms after entering");
     await page.waitForTimeout(6000);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-arrive.png`) });
-    // The player and one companion walk the streets, each in their own sheet, and nobody else.
+    // The player and one companion walk the streets, each in their own sheet or as a 3D figure, and nobody else.
     const figures = (where: "town" | "room") =>
       page.evaluate((room) => {
-        type Walk = { party: Array<{ sheet: boolean; m: { visible: boolean } }> };
+        type Walk = { party: Array<{ sheet: boolean; body: unknown; m: { visible: boolean } }> };
         const api = (window as unknown as { __hd2d: { world: Walk; inside: { W: Walk } } }).__hd2d;
-        return (room ? api.inside.W : api.world).party.map((each) => each.sheet && each.m.visible);
+        return (room ? api.inside.W : api.world).party.map((each) => (each.sheet || !!each.body) && each.m.visible);
       }, where === "room");
     await expect.poll(() => figures("town"), { timeout: 20_000 }).toEqual([true, true]);
     // The weather is drawn over the town and changes without a rebuild.

@@ -36,6 +36,8 @@ export interface Hd2dTownOptions {
   kit?: string | null;
   /** The streets' own kit where a period shares another's interiors (extkits.js: "twenties" over the modern flat). */
   townKit?: string | null;
+  /** Who lives here besides humans, and how many homes are theirs; left out, the setting's usual mix. */
+  people?: { share?: number; races: string[] } | null;
   /** The party's walk sheets, one per member in order (null: a plain figure); none given: the four plain figures. */
   partySheets?: readonly (string | null)[] | null;
   /** The town map to open on (-1: the town's own start) and the cell there. */
@@ -76,8 +78,8 @@ export interface Hd2dTownApi {
   setVenues(venues: Iterable<readonly [string, string]> | null): void;
   setCompany(company: Hd2dCompany | null): void;
   focus(): void;
-  /** Walks the party to the door of house `plot`; false when the town has no such house. */
-  goTo(plot: number): boolean;
+  /** Walks the party to the door of house `plot`, or to the company's own cart or stall; false when it isn't there. */
+  goTo(to: number | "cart" | "stall"): boolean;
   takeWalked(): number;
   position(): { tcell: number; x: number; y: number } | null;
   readonly inside: unknown;

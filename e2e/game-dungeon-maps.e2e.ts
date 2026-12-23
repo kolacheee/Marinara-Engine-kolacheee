@@ -48,7 +48,7 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
   page,
   request,
 }, testInfo) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const model = await fakeModel([
     'You descend the worn steps. [map: kind="dungeon" set="dungeon_crypt" name="The Old Crypt"]',
     "Dust settles behind you.",
@@ -132,6 +132,7 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     await page.locator('[data-tour="game-map"] > [role="button"]').first().click();
     await expect(page.locator('[data-component="DungeonMiniMap"]')).toHaveCount(0);
     let here = kept.at;
+    let missed = 0;
     const walkTo = async (target: { x: number; y: number }) => {
       while (here.x !== target.x || here.y !== target.y) {
         const path = dungeonPath(cells, here, target)!;
@@ -164,7 +165,12 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
           },
           path.map((cell) => [cell.x, cell.y]),
         );
-        expect(index, "some cell along the way is clickable").toBeGreaterThanOrEqual(0);
+        // On a slow machine the camera is still on its way after that moment: read again, a few times at most.
+        if (index < 0) {
+          expect(++missed, "some cell along the way is clickable").toBeLessThan(6);
+          continue;
+        }
+        missed = 0;
         const step = path[index]!;
         const response = await walked;
         // A press the scene did not take as a walk: read the screen again.

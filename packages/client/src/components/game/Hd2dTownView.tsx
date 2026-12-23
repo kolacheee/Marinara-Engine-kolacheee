@@ -15,6 +15,7 @@ import {
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   dungeonSetForPlace,
   worldKitArtFamily,
+  worldTownPeoples,
   worldPlaceMap,
   worldDrawnSeason,
   worldTownHd2dSpec,
@@ -229,7 +230,7 @@ export function Hd2dTownView({
       const home = (live.current.town?.homes ?? []).find((each) => each.words === words);
       const owners = home?.owners ?? [];
       const whose =
-        owners.length === 0
+        owners.length === 0 || (owners.length === 1 && /^(the )?party$/i.test(owners[0]!))
           ? "the party's"
           : owners.length === 1
             ? `${owners[0]}'s`
@@ -387,6 +388,7 @@ export function Hd2dTownView({
           clock: false,
           kit: interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id),
           townKit: worldKitArtFamily(game.kit) === "jazz_age" ? "twenties" : null,
+          people: settlement ? worldTownPeoples(game, settlement) : null,
           partySheets: live.current.partySheets,
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
@@ -556,8 +558,15 @@ export function Hd2dTownView({
     return () => window.clearInterval(timer);
   }, [ready, keepSpot, addMinutes]);
 
+  // What the party has here: its houses, and the cart and stall it keeps on the square.
+  const stall = (town?.homes ?? []).find((home) => home.kind === "stall");
+  const places: Array<readonly [string, string]> = [
+    ...homeWordsRef.current,
+    ...(stall ? [["stall", stall.words] as const] : []),
+    ...(town?.carts ? [["cart", t("game.town3d.yourCart")] as const] : []),
+  ];
   const goHome = (key: string) => {
-    if (apiRef.current?.goTo(Number(key.slice(1)))) apiRef.current.focus();
+    if (apiRef.current?.goTo(key === "stall" || key === "cart" ? key : Number(key.slice(1)))) apiRef.current.focus();
     else toast.error(t("game.town.walkFailed"));
   };
   const leave = () => {
@@ -615,14 +624,14 @@ export function Hd2dTownView({
             {t("game.town3d.help")}
           </div>
         )}
-        {ready && canWalk && homeWordsRef.current.size > 0 && (
+        {ready && canWalk && places.length > 0 && (
           <details
             className="pointer-events-auto rounded-md bg-black/65 px-2 py-1 text-xs text-white/85"
             data-component="Hd2dTownView.Places"
           >
             <summary className="cursor-pointer font-semibold">{t("game.town3d.places")}</summary>
             <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto">
-              {[...homeWordsRef.current].map(([key, words]) => (
+              {places.map(([key, words]) => (
                 <li key={key}>
                   <button
                     type="button"
@@ -706,8 +715,9 @@ export function Hd2dTownView({
                     {list.map((stack) => (
                       <li key={stack.id} className="flex items-center gap-1">
                         <span className="min-w-0 flex-1 truncate" title={stack.name}>
-                          {stack.quantity > 1 ? localizeUi("ui.game.npcsview.value1", { value1: stack.quantity }) : ""}
-                          {stack.name}
+                          {stack.quantity > 1
+                            ? t("game.town3d.home.stack", { count: stack.quantity, name: stack.name })
+                            : stack.name}
                         </span>
                         <button
                           type="button"

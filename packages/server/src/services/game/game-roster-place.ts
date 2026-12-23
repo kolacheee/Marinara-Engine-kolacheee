@@ -37,14 +37,20 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
     at && world?.world.places.find((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) <= WORLD_ROAM_AT_PLACE);
   // A spot the story names inside a settlement ("East Market") is not a place of the world: the settlement the
   // party stands at is still where it is (play23: the hiring board emptied in its own market).
-  const place =
-    world && !walk
+  // A walk to a place that met nothing on the way has arrived: the overworld already shows the party there and its
+  // town can be entered, so the company and the hiring board stand there too before the next turn tells it (P9: back
+  // in Silvaron, the Company pane still said "Drenmar Ruins: visit this settlement first").
+  const arrived = world && walk && !walk.at && !walk.met ? world.world.places.find((p) => p.id === walk.to) : undefined;
+  const place = arrived
+    ? arrived
+    : world && !walk
       ? stood
         ? near(stood)
         : named?.name
           ? (worldPlaceByName(world.world, named.name) ??
-            (listed?.name ? worldOverworldSpot(world, present!, listed.name) : undefined) ??
-            near(roam))
+            (listed?.name ? undefined : near(roam)) ??
+            // (before the story names any listed place: where the world starts the party, as the overworld shows it)
+            worldOverworldSpot(world, present!, listed?.name))
           : world.world.places.find((p) => p.id === world.world.startId)
       : undefined;
   return {
@@ -53,7 +59,9 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
       place?.id ??
       (stood ? `wild:${world?.world.seed ?? chatId}:${stood.x}:${stood.y}` : (named?.name ?? "Unknown place")),
     name: place?.name ?? named?.name ?? "Wilderness",
-    settlement: !walk && (place ? place.rank !== undefined : !stood && !!named?.size),
+    settlement: arrived
+      ? arrived.rank !== undefined
+      : !walk && (place ? place.rank !== undefined : !stood && !!named?.size),
     worldPlaceId: place?.id,
     world,
   };

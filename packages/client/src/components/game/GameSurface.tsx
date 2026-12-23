@@ -14819,6 +14819,8 @@ function GameSurfaceComponent({
     !overworldShown &&
     !dungeonShown &&
     !boardFightOnScreen &&
+    // nor across a card fight, where it lay over the player's own card (sonnet-cyber)
+    !combatUiActive &&
     !replayActive;
 
   return ovWrap(
@@ -15064,7 +15066,13 @@ function GameSurfaceComponent({
                     {/* Inline minimap from a tablet held upright up (720px): there the stage is tall and was left
                         empty, with the map only in landscape (tablet panel p8-14). Phones keep it in the Map tab. */}
                     {/* Not while the game pane shows its Map tab: the same map twice (panel p10-11). */}
-                    <div className={cn("hidden", !(overhaulActive && gamePaneShowsMap) && "min-[720px]:block")}>
+                    {/* Nor in a 3D town: it covered the town's name, its weather and the way to the party's own doors. */}
+                    <div
+                      className={cn(
+                        "hidden",
+                        !(overhaulActive && gamePaneShowsMap) && !townShown && "min-[720px]:block",
+                      )}
+                    >
                       <GameMapPanel
                         map={viewedMap}
                         maps={availableMaps}
@@ -15280,8 +15288,10 @@ function GameSurfaceComponent({
                       !(compactHudWidgets && visibleChoices) ? (
                         <div
                           data-component="GameSurface.MobileWidgetTray"
+                          // the gap between the two sides lets clicks through to the map behind (important: the slot above sets each
+                          // child to pointer-events-auto, which otherwise wins; P9 playtest)
                           className={cn(
-                            "pointer-events-auto mb-2 flex items-end justify-between",
+                            "pointer-events-none! mb-2 flex items-end justify-between *:pointer-events-auto",
                             !compactHudWidgets && "md:hidden",
                           )}
                         >
