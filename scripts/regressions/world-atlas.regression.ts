@@ -120,6 +120,21 @@ for (const kitId of ["high_fantasy", "modern_day", "space_opera", "wuxia_xianxia
   );
 }
 
+// A settlement called by what it is gets sent back for a name, unless the player's lore called it so (Sonnet 1920s
+// playtest, 2026-12-23: "River mill town" and "Neighbouring town" reached the map)
+{
+  const kit = kitOf("the_1920s");
+  const city = kit.layers.find((layer) => layer.settlements)!.id;
+  const brief = (name: string) => ({ briefVersion: 1, premise: "x", places: [{ name, layer: city }] });
+  for (const name of ["River mill town", "Neighbouring town"]) {
+    const checked = checkWorldBrief(kit, brief(name));
+    assert.ok(!checked.ok && checked.issues.some((issue) => issue.includes("proper name")), name);
+    assert.ok(checkWorldBrief(kit, brief(name), [name]).ok, `${name} from lore`);
+  }
+  for (const name of ["Harlan Falls", "Old Town", "Sobieski", "Pell City Junction"])
+    assert.ok(checkWorldBrief(kit, brief(name)).ok, name);
+}
+
 // Past World Maps' limits, the map is cut from the smallest places, and stays valid.
 {
   const game = gameOf("high_fantasy", 5);

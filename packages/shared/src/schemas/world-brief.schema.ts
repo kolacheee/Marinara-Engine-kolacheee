@@ -331,9 +331,25 @@ export function worldBriefDeepestLayer(kit: WorldKit): number {
  * every reference the kit or the brief does not have is dropped with a note, so one stray tag never
  * costs the player their world.
  */
+/** A settlement called by what it is rather than by a name: "River mill town", "Neighbouring town" (Sonnet 1920s
+ *  playtest, 2026-12-23: both came from the setting's own words and reached the map as names). */
+const PLACE_KIND_WORDS = new Set(
+  "town city village hamlet settlement township borough port outpost camp capital".split(" "),
+);
+export function isPlaceDescription(name: string): boolean {
+  const words = name.trim().split(/\s+/);
+  return (
+    words.length >= 2 &&
+    PLACE_KIND_WORDS.has(words.at(-1)!) &&
+    words.slice(1).every((word) => word === word.toLowerCase())
+  );
+}
+
 export function checkWorldBrief(
   kit: WorldKit,
   input: unknown,
+  /** Names the player's lore gave, kept as written. */
+  lore: readonly string[] = [],
 ): { ok: true; brief: WorldBrief; repairs: string[] } | { ok: false; issues: string[] } {
   const parsed = worldBriefSchema.safeParse(input);
   if (!parsed.success) {
@@ -349,6 +365,22 @@ export function checkWorldBrief(
   const sizes = new Set(kit.sizes.map((size) => size.id));
   const tags = new Set(kit.placeTags.map((tag) => tag.id));
   const cultures = new Set(kit.cultures.map((culture) => culture.id));
+
+  const unnamed = parsed.data.places.filter(
+    (place) =>
+      layerAt.get(place.layer) === settlements &&
+      isPlaceDescription(place.name) &&
+      !lore.some((name) => name.toLowerCase() === place.name.toLowerCase()),
+  );
+  if (unnamed.length) {
+    return {
+      ok: false,
+      issues: unnamed.map(
+        (place) =>
+          `places: "${place.name}" says what the place is, not what it is called; give it a proper name of its own (the note can keep the description), and use that name wherever the brief names it`,
+      ),
+    };
+  }
 
   const seen = new Set<string>();
   let started = false;
