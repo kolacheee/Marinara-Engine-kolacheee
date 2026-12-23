@@ -434,7 +434,13 @@ export function companyJobReason(
     return placeId && companyBuildingsHere(company, placeId).some((b) => b.stations.includes(job.station))
       ? undefined
       : `needs-${job.station}`;
-  if (job.kind === "sell") return placeId ? companySellReason(company, placeId) : "needs-shop";
+  if (job.kind === "sell") {
+    if (!placeId) return "needs-shop";
+    // a seller with nothing in the store would stand at the stall all day (playtest, 2026-12-23)
+    return (
+      companySellReason(company, placeId) ?? (company.stashes[placeId]?.items.length ? undefined : "nothing-to-sell")
+    );
+  }
   if (job.kind === "farm") return placeId && companyFieldsHere(company, placeId) ? undefined : "needs-field";
   if ((job.kind === "work" || job.kind === "guard") && !placeId) return "needs-place";
   return undefined;

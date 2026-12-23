@@ -894,6 +894,14 @@ export function makeWalk(I, tex, opt = {}) {
     W.party.forEach((C, i) => C.pos.set(d.x + .5, Di - .5 + i * .75)); W.trail = []; for (let i = 0; i < 80; i++) W.trail.push([d.x + .5, Di - .5 + i * .05]); };
   // in from the street by the cellar flaps: down the steps, into the cellar's doorway
   W.enterCellar = () => { const C = levels.get(-1), CS = C && C.csteps; if (!CS) return false; const ft = CS.foot, lo = CS.cells[0]; place(-1, ft, [Math.sign(lo[0] - ft[0]) * .5, -Math.sign(lo[1] - ft[1]) * .5]); return true; };   // the party strung out behind, back toward the steps
+  // a click walks there: the way over the floor to that cell, or up to the stairs, the door or the street beyond it
+  W.queue = [];
+  W.walkTo = (X, Y) => { if (W.pending || W.exiting || W.prompt) return false; const K = (x, y) => x + ',' + y, sx = Math.floor(W.lead.pos.x), sy = Math.floor(Di - W.lead.pos.y), trig = lv().trig.get(K(X, Y));
+    const free = (x, y) => cellOK(x, y) && !hits(x + .5, Di - y - .5), step = (x, y, a, b) => (free(a, b) && !hits((x + a) / 2 + .5, Di - (y + b) / 2 - .5)) || (trig && a === X && b === Y && (!trig.from?.length || trig.from.some((q) => q[0] === x && q[1] === y)));
+    const prev = new Map([[K(sx, sy), null]]), q = [[sx, sy]]; let best = null, bd = Infinity;
+    for (let i = 0; i < q.length && i < 6000; i++) { const [x, y] = q[i], d = Math.hypot(x - X, y - Y); if (d < bd) { bd = d; best = q[i]; } if (!d) break;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [x + dx, y + dy]; if (prev.has(K(...n)) || !step(x, y, ...n)) continue; prev.set(K(...n), q[i]); q.push(n); } }
+    if (!best || bd > 1.5) return false; const way = []; for (let c = best; c && (c[0] !== sx || c[1] !== sy); c = prev.get(K(...c))) way.unshift(c); W.queue = way; W.stuck = 0; return way.length > 0; };
   W.go = (to, at, from) => { W.pending = { to, at, from, t: 0 }; };
   W.press = (code) => { if (!W.prompt) { if (code === 'KeyE' && W.hint && !W.pending) { const h = W.hint; W.hint = null; W.go(h.to, h.at, h.c); return true; } return false; } const P = W.prompt;
     if (code === 'KeyW' || code === 'ArrowUp') { W.prompt = null; W.go(P.up.to, P.up.at, P.from); return true; }
@@ -911,6 +919,8 @@ export function makeWalk(I, tex, opt = {}) {
       if (P.done) { W.fade = Math.max(0, 1 - (P.t - .22) / .25); if (P.t > .5) { W.pending = null; W.fade = 0; } } }
     else if (W.exiting) { W.exiting += dt; W.fade = Math.min(1, W.exiting / .25); if (W.exiting > .3) W.exited = true; }
     const ox = Ld.pos.x, oz = Ld.pos.y; let [vx, vy] = mv || [0, 0];
+    if (W.prompt || W.pending || W.exiting || vx || vy) W.queue = [];
+    else if (W.queue.length) { const [cx, cy] = W.queue[0], gx = cx + .5 - ox, gz = Di - cy - .5 - oz, lone = SPEED * dt; if (Math.hypot(gx, gz) < Math.max(.06, lone)) { if (!hits(cx + .5, Di - cy - .5)) Ld.pos.set(cx + .5, Di - cy - .5); W.queue.shift(); } else { vx = Math.abs(gx) > .03 ? gx : 0; vy = Math.abs(gz) > .03 ? gz : 0; } }
     if (W.prompt || W.pending || W.exiting) vx = vy = 0;
     if (vx || vy) { const n = Math.hypot(vx, vy), st = SPEED * dt / n; const nx = Ld.pos.x + vx * st; if (!hits(nx, Ld.pos.y)) Ld.pos.x = nx; const nz = Ld.pos.y + vy * st; if (!hits(Ld.pos.x, nz)) Ld.pos.y = nz;
       // a stair cell is entered by walking into it (it is solid to the collision); test the cell just ahead
@@ -921,6 +931,7 @@ export function makeWalk(I, tex, opt = {}) {
     // a cellar hatch is plain floor to walk over; standing on it or beside it (in its room) offers E to climb down
     W.hint = null; if (L.trap && !W.pending && !W.exiting) { const t = L.trig.get(L.trap[0] + ',' + L.trap[1]), hx = Math.floor(Ld.pos.x), hy = Math.floor(Di - Ld.pos.y);
       if (t && t.key && ((hx === L.trap[0] && hy === L.trap[1]) || (t.from || []).some((q) => q[0] === hx && q[1] === hy))) W.hint = { ...t, c: L.trap }; }
+    if (W.queue.length && Ld.pos.x === ox && Ld.pos.y === oz) { if ((W.stuck += dt) > .4) W.queue = []; } else W.stuck = 0;
     Ld.moving = Ld.pos.x !== ox || Ld.pos.y !== oz; if (vx) Ld.m.scale.x = vx < 0 ? -1 : 1;
     if (Ld.moving) { if (!W.trail.length || Math.hypot(W.trail[0][0] - Ld.pos.x, W.trail[0][1] - Ld.pos.y) > .05) W.trail.unshift([Ld.pos.x, Ld.pos.y]); if (W.trail.length > 200) W.trail.length = 200; }
     W.party.slice(1).forEach((C, i) => { const want = (i + 1) * .9; let acc = 0, prev = [Ld.pos.x, Ld.pos.y], tgt = null;

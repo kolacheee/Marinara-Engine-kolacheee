@@ -7,7 +7,7 @@
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ArrowDownToLine, ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, DoorOpen, Loader2 } from "lucide-react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -27,6 +27,7 @@ import {
 import {
   townHomeAsk,
   townHomeStore,
+  askTownHomeEnd,
   useTownHomeEnd,
   useTownHomeStore,
   type TownHomeStore,
@@ -40,6 +41,7 @@ import {
   type TownState,
 } from "../../hooks/use-game";
 import { ApiError } from "../../lib/api-client";
+import { showConfirmDialog } from "../../lib/app-dialogs";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartySpriteSheets } from "./PartySpriteArt";
 import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dWhere } from "../../lib/hd2d/town-scene";
@@ -150,6 +152,8 @@ export function Hd2dTownView({
   // Storage at home: the Home card, while the party is inside one of its homes.
   // A place in town to go down into (a cave, a mine, a crypt, a sewer: a map made for it by hand, or its words
   // say so), offered while the party stands in its door, as the 2D town offered it on the building's card.
+  /** Whether the party is inside a building of the town. */
+  const [inside, setInside] = useState(false);
   const [below, setBelow] = useState<{ at: string; name: string } | null>(null);
   const enterMutation = useDungeonEnter();
   const belowOf = (at: string) => {
@@ -288,9 +292,30 @@ export function Hd2dTownView({
     setAtHome({ words, door, store: null, error: null });
     void loadHome(words);
   };
-  const endHome = (how: "sold" | "left") => {
+  const endHome = async (how: "sold" | "left") => {
     if (!atHome) return;
     const { words, door } = atHome;
+    // Neither can be taken back, so the price is said first (a playtester sold their flat with one click).
+    try {
+      const { said } = await askTownHomeEnd(chatId, {
+        home: words,
+        how,
+        ...(door.house ? { house: door.house } : {}),
+      });
+      const sure = await showConfirmDialog({
+        title: t(how === "sold" ? "game.town3d.home.sell" : "game.town3d.home.giveUp"),
+        message: t(how === "sold" ? "game.town3d.home.sellSure" : "game.town3d.home.giveUpSure", {
+          words,
+          price: said ?? "",
+        }),
+        confirmLabel: t(how === "sold" ? "game.town3d.home.sell" : "game.town3d.home.giveUp"),
+        tone: "destructive",
+      });
+      if (!sure) return;
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : t("game.town3d.home.failed"));
+      return;
+    }
     endMutation.mutate(
       { chatId, home: words, how, ...(door.house ? { house: door.house } : {}) },
       {
@@ -352,6 +377,7 @@ export function Hd2dTownView({
     let cancelled = false;
     let api: Hd2dTownApi | null = null;
     setReady(false);
+    setInside(false);
     setFailed(null);
     void (async () => {
       try {
@@ -362,6 +388,8 @@ export function Hd2dTownView({
           import("../../lib/hd2d/kits.js"),
         ]);
         if (cancelled) return;
+        const plainKit = interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id);
+        const townKit = worldKitArtFamily(game.kit) === "jazz_age" ? "twenties" : null;
         // The town as the story placed its buildings (fork: "the inn by the church" plans an inn beside the church).
         const wishes = indexLib.townWishes(live.current.town);
         const planSpec = (wishes.length ? { ...spec, wish: wishes } : spec) as unknown as Record<string, unknown>;
@@ -372,9 +400,7 @@ export function Hd2dTownView({
         let earlyIndex: Hd2dTownIndex | null = null;
         const keyless = homes.filter((home) => !home.key);
         if (keyless.length) {
-          earlyIndex = indexLib.townIndex(
-            indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)),
-          );
+          earlyIndex = indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
           for (const found of indexLib.homeLots(earlyIndex, keyless, chron, [...plots.keys()])) {
             plots.set(found.plot, found.words);
           }
@@ -388,8 +414,8 @@ export function Hd2dTownView({
           season: live.current.season,
           weather: live.current.sceneWeather,
           clock: false,
-          kit: interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id),
-          townKit: worldKitArtFamily(game.kit) === "jazz_age" ? "twenties" : null,
+          kit: plainKit,
+          townKit,
           people: settlement ? worldTownPeoples(game, settlement) : null,
           partySheets: live.current.partySheets,
           tcell: kept ? kept.c : -1,
@@ -399,11 +425,13 @@ export function Hd2dTownView({
           debug: true,
           onWhere: (next) => setWhere(next),
           onExit: () => {
+            setInside(false);
             setForSale(null);
             setAtHome(null);
             setBelow(null);
           },
           onEnter: (door) => {
+            setInside(true);
             offerHome(door);
             openHome(door);
             const placing = placingRef.current;
@@ -466,10 +494,7 @@ export function Hd2dTownView({
               if (cancelled) return;
               try {
                 const index =
-                  earlyIndex ??
-                  indexLib.townIndex(
-                    indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)),
-                  );
+                  earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
                 // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
                 api?.setVenues(indexLib.venueDoors(live.current.town, byKey));
@@ -623,7 +648,7 @@ export function Hd2dTownView({
         )}
         {ready && (
           <div className="rounded-md bg-black/50 px-2 py-1 text-[0.6875rem] text-white/75 max-sm:hidden">
-            {t("game.town3d.help")}
+            {t(inside ? "game.town3d.helpInside" : "game.town3d.help")}
           </div>
         )}
         {ready && canWalk && places.length > 0 && (
@@ -648,7 +673,20 @@ export function Hd2dTownView({
           </details>
         )}
       </div>
-      <div className="pointer-events-auto absolute right-3 top-14 z-10">
+      <div className="pointer-events-auto absolute right-3 top-14 z-10 flex flex-col items-end gap-1">
+        {inside && (
+          <button
+            type="button"
+            onClick={() => {
+              apiRef.current?.stepOut();
+              apiRef.current?.focus();
+            }}
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white max-sm:px-2"
+          >
+            <DoorOpen size={13} />
+            {t("game.town3d.stepOut")}
+          </button>
+        )}
         <button
           type="button"
           onClick={leave}
@@ -741,7 +779,7 @@ export function Hd2dTownView({
               <button
                 type="button"
                 disabled={endMutation.isPending}
-                onClick={() => endHome(atHome.store!.home.how === "rented" ? "left" : "sold")}
+                onClick={() => void endHome(atHome.store!.home.how === "rented" ? "left" : "sold")}
                 className="rounded-md bg-white/10 px-2.5 py-1 text-xs transition-colors hover:bg-white/20 disabled:opacity-40"
               >
                 {t(atHome.store.home.how === "rented" ? "game.town3d.home.giveUp" : "game.town3d.home.sell")}

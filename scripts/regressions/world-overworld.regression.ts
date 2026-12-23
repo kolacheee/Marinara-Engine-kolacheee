@@ -58,6 +58,7 @@ const { getDB, closeDB } = await import("../../packages/server/src/db/connection
 const { createChatsStorage } = await import("../../packages/server/src/services/storage/chats.storage.js");
 const { createConnectionsStorage } = await import("../../packages/server/src/services/storage/connections.storage.js");
 const { gameRoutes } = await import("../../packages/server/src/routes/game.routes.js");
+const { createGameStateStorage } = await import("../../packages/server/src/services/storage/game-state.storage.js");
 const { generateRoutes } = await import("../../packages/server/src/routes/generate.routes.js");
 
 const gameOf = (id: string, seed: number): GameWorld => {
@@ -430,6 +431,11 @@ try {
     const saved = await lastReply();
     assert.match(saved.content, new RegExp(`\\[place: name="${to.name}"[^\\]]*result="ok"`, "u"));
     assert.equal((await meta()).gameWorldWalk, null, "no longer pending");
+    assert.equal(
+      (await createGameStateStorage(db).getLatest(chatId))?.location,
+      to.name,
+      "the scene's header follows the party without a map update",
+    );
     assert.equal(JSON.parse(saved.extra as string).worldWalk.id, pending.id, "kept with the reply");
     assert.deepEqual((await meta()).gameTime, clockBefore, "the walk's days are not passed twice");
     const replyTexts = (await chats.listMessages(chatId))

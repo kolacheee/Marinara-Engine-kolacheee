@@ -1517,6 +1517,10 @@ export interface TownHomeStore {
 export function townHomeStore(chatId: string, home: string) {
   return api.get<TownHomeStore>(`/game/${chatId}/town/home/store?home=${encodeURIComponent(home)}`);
 }
+/** What selling the home would bring, said in the setting's money; nothing is sold. */
+export function askTownHomeEnd(chatId: string, body: { home: string; how: "sold" | "left"; house?: WorldHomeHouse }) {
+  return api.post<{ ok: true; said?: string }>(`/game/${chatId}/town/home/end`, { ...body, ask: true });
+}
 export function useTownHomeEnd() {
   const qc = useQueryClient();
   return useMutation({

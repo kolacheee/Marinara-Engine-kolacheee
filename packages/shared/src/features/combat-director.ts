@@ -661,6 +661,8 @@ export interface DirectedCombatView {
       ups?: MarinaraFightGrowth["levelUps"];
       tamed?: string;
       fallen?: boolean;
+      promotionReady?: boolean;
+      stableFull?: boolean;
     }>;
   };
 }

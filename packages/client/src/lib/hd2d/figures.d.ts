@@ -15,7 +15,10 @@ type Drawable = CanvasImageSource;
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 export declare function tintMap(layer: string, tint: number | string | undefined | null): Map<number, number[]> | null;
 export declare function recolour(data: Uint8ClampedArray, map: Map<number, number[]> | null): Uint8ClampedArray;
-export declare function figureSheet(layers: FigureLayer[], image: (layer: string) => Drawable | null | undefined): AnyCanvas;
+export declare function figureSheet(
+  layers: FigureLayer[],
+  image: (layer: string) => Drawable | null | undefined,
+): AnyCanvas;
 export declare function figureAtlas(sheets: Drawable[]): {
   canvas: AnyCanvas;
   cols: number;

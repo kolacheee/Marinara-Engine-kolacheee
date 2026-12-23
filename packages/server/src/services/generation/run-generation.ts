@@ -1,6 +1,6 @@
 // One generation from the request to its last event (#10605): the chat's checks, the prompt, the agents, the reply
 // and the work after it. routes/generate.routes.ts registers the routes and passes in the registries it shares.
-import { applyMarinaraMendTags } from "../game/marinara-fight-start.service.js";
+import { applyMarinaraMendTags, marinaraRestMinutes } from "../game/marinara-fight-start.service.js";
 import { isDeepStrictEqual } from "../../platform/deep-equal.js";
 import {
   characterDepthPeekBlocks,
@@ -11949,6 +11949,7 @@ export function createGenerationRunner(
             }
           }
 
+          let turnRestMinutes = 0;
           // Classic wounds (owner 12-21): a rest or healing the Game Master tells mends the cards' carried HP/MP.
           if (
             chatMode === "game" &&
@@ -11959,6 +11960,12 @@ export function createGenerationRunner(
           ) {
             let mendedCards: Record<string, unknown>[] | null = null;
             const mended = applyMarinaraMendTags([], fullResponse);
+            // The rest's own hours, unless the reply says how long passed; a regeneration does not rest again.
+            if (!input.regenerateMessageId && !/\[world:[^\]]*\bdays\s*=/i.test(fullResponse))
+              turnRestMinutes = marinaraRestMinutes(
+                fullResponse,
+                (chatMeta.gameTime as GameTime) ?? createInitialTime(),
+              );
             await chats.patchMetadata(input.chatId, (current) => {
               const applied = applyMarinaraMendTags(activeGamePartyCards(current), fullResponse);
               const changed = new Map(applied.cards?.map((card) => [card.name, card]));
@@ -12534,9 +12541,12 @@ export function createGenerationRunner(
             return projectGameSnapshotLocation(current, await ownerSpatialProjectionPromise);
           };
 
+          // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).
+          const turnPassed = () =>
+            turnClockDays > 0 ? turnClockDays * 24 * 60 : turnToldWalk && turnToldWalk.days > 0 ? 0 : turnRestMinutes;
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
-            if (!turnToldWalk && !turnToldVisit && !turnToldHomes.length && !turnToldActs && !(turnClockDays > 0))
+            if (!turnToldWalk && !turnToldVisit && !turnToldHomes.length && !turnToldActs && !(turnPassed() > 0))
               return;
             // Cleared first, so a failed write never leaves a told walk pending to be told twice.
             let clock: GameTime | undefined;
@@ -12564,12 +12574,9 @@ export function createGenerationRunner(
                       return { gameActsPending: left.length ? { lines: left } : null };
                     })()
                   : {}),
-                ...(turnClockDays > 0
+                ...(turnPassed() > 0
                   ? {
-                      gameTime: (clock = addMinutes(
-                        (fresh.gameTime as GameTime) ?? createInitialTime(),
-                        turnClockDays * 24 * 60,
-                      )),
+                      gameTime: (clock = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), turnPassed())),
                     }
                   : {}),
               }),
@@ -12600,7 +12607,7 @@ export function createGenerationRunner(
                 });
               else await state.updateLatest(input.chatId, patch);
             }
-            if (!tx) await passGameInventoryTime(db, input.chatId, turnClockDays * 24 * 60);
+            if (!tx) await passGameInventoryTime(db, input.chatId, turnPassed());
           };
 
           let inventoryLive: RulesetLiveStates | undefined;
@@ -13868,6 +13875,13 @@ export function createGenerationRunner(
 
             if (chatMode === "game" && !input.impersonate) {
               const mapUpdates = parseMapUpdateCommands(fullResponse);
+              // A reply that moves the party by its place tag alone moves the scene's header and small map too
+              // (playtests: both stood at the last town all through the next one).
+              const movedTo =
+                !mapUpdates.length && turnWorld && turnPlace?.name && turnPlace.name !== turnPlaceBefore?.name
+                  ? turnPlace.name
+                  : null;
+              if (movedTo) mapUpdates.push({ newLocation: movedTo, connectedTo: null, nodeEmoji: null });
               if (mapUpdates.length > 0) {
                 try {
                   const freshChat = await chats.getById(input.chatId);
@@ -13883,14 +13897,19 @@ export function createGenerationRunner(
                     latestLocation = command.newLocation;
                   }
 
-                  if (nextMap && nextMap !== originalMap) {
+                  // A game with no map of its own, or a drawn grid without that place, still has its header.
+                  if (movedTo) latestLocation = movedTo;
+                  const mapMoved = !!nextMap && nextMap !== originalMap;
+                  if (nextMap && mapMoved) {
                     const nextMeta = withActiveGameMapMeta(freshMeta, nextMap);
                     await chats.updateMetadata(input.chatId, nextMeta);
                     chatMeta.gameMap = nextMeta.gameMap;
                     chatMeta.gameMaps = nextMeta.gameMaps;
                     chatMeta.activeGameMapId = nextMeta.activeGameMapId;
                     sendSseEvent(reply, { type: "game_map_update", data: nextMeta.gameMap });
+                  }
 
+                  if (mapMoved || movedTo) {
                     const persistedMsg = refreshedMsg ?? savedMsg;
                     if (latestLocation && persistedMsg?.id && ownerSpatialProjection?.ownerMode !== "game") {
                       const persistedSwipeIndex = persistedMsg.activeSwipeIndex ?? 0;

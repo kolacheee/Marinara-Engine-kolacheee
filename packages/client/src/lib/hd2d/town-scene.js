@@ -304,6 +304,7 @@ function buildWorld(spec, day, season, arriveAt) {
     if (t === 'snowdust') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snowpatch'), alphaTest: .5, roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }
     const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
+  for (const t of Object.keys(byTex)) delete byTex[t];   // merged above; the loose squares held another 32 MB
   // banks: dressed stone where water meets land, timber under piers; the beach slopes in on its own
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (!WATERK.has(at(x, y))) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (WATERK.has(n) || n === 'beach') continue; const k = n === 'pier' || (LAKE && !spec.cpop) ? 'wood' : 'stone';
@@ -1437,7 +1438,7 @@ function buildWorld(spec, day, season, arriveAt) {
       if (dy) g.translate(0, dy, 0); if (a && !done.has(a)) { done.add(a); a[1] += dy; } } }
   for (const [k, geos] of Object.entries(Bk.B)) for (const g of geos) { const lim = g.userData.whole ? 99 : /^(cloth|iron|lamp)/.test(k) ? 1.4 : /^ashlar/.test(k) ? .45 : 0; let a = g.userData.anc; if (!a) { g.computeBoundingBox(); bb.copy(g.boundingBox); bb.getCenter(bc); bb.getSize(bs); a = [bc.x, bc.y, bc.z, bs.length() / 2]; }
     const n = g.attributes.position.count, arr = new Float32Array(n * 4), w = a[3] <= lim ? -(a[3] + .01) : 1; for (let i = 0; i < n; i++) arr.set([a[0], a[1], a[2], w], i * 4); g.setAttribute('aAnc', new THREE.BufferAttribute(arr, 4)); }
-  for (const [k, geos] of Object.entries(Bk.B)) { const m = new THREE.Mesh(mergeGeometries(geos), Mt[k] || Mt.stone); m.customDepthMaterial = depthSee; m.castShadow = k !== 'glass' && k !== 'glass_lit' && k !== 'lamp' && k !== 'stained' && k !== 'floor'; m.receiveShadow = k !== 'floor'; scene.add(m); }
+  for (const [k, geos] of Object.entries(Bk.B)) { const m = new THREE.Mesh(mergeGeometries(geos), Mt[k] || Mt.stone); m.customDepthMaterial = depthSee; m.castShadow = k !== 'glass' && k !== 'glass_lit' && k !== 'lamp' && k !== 'stained' && k !== 'floor'; m.receiveShadow = k !== 'floor'; scene.add(m); geos.length = 0; }   // the pieces are merged: kept, they held 138 MB for as long as the town stood
   // see-through for the Blender props too (trees in front of the party)
   const seen = new Map(), see = (m) => { if (!seen.has(m)) { const c = seeThrough(m.clone()); seen.set(m, c); } return seen.get(m); };
   for (const g of props) g.traverse((o) => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(see) : see(o.material); if (!o.customDepthMaterial) o.customDepthMaterial = depthSee; } });
@@ -1488,7 +1489,12 @@ function buildWorld(spec, day, season, arriveAt) {
         if (nx < -8 || ny < -8 || nx >= MW + 8 || ny >= MH + 8) continue;   // searches stay on this map and just over its edges
         if (prev.has(K(nx, ny)) || !cellFree(nx, ny)) continue; if (dx && dy && (!cellFree(cx + dx, cy) || !cellFree(cx, cy + dy))) continue; prev.set(K(nx, ny), [cx, cy]); q.push([nx, ny]); } }
     if (!prev.has(K(tx, ty))) return null; const out = []; let c = [tx, ty]; while (c[0] !== sx || c[1] !== sy) { out.unshift(c); c = prev.get(K(c[0], c[1])); } return out; };
-  const start = arriveAt && WALKK.has(at(arriveAt[0], arriveAt[1])) && !WATERK.has(at(arriveAt[0], arriveAt[1])) ? arriveAt : P.start;
+  // the free cell nearest a spot, from where the party can walk on (a modern square's fountain stood on the plan's own
+  // starting cell, and the party in its basin)
+  const nearFree = (x0, y0) => { const roomy = (x, y) => { const seen = new Set([I(x, y)]), q = [[x, y]]; for (let i = 0; i < q.length && q.length < 40; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [q[i][0] + dx, q[i][1] + dy], k = I(...n); if (n[0] < 0 || n[1] < 0 || n[0] >= MW || n[1] >= MH || seen.has(k) || !cellFree(...n)) continue; seen.add(k); q.push(n); } return q.length >= 40; };
+    for (let r = 0; r < 14; r++) { let best = null, bd = Infinity; for (let y = y0 - r; y <= y0 + r; y++) for (let x = x0 - r; x <= x0 + r; x++) { if (Math.max(Math.abs(x - x0), Math.abs(y - y0)) !== r || x < 0 || y < 0 || x >= MW || y >= MH || !cellFree(x, y)) continue; const d = Math.hypot(x - x0, y - y0) - (y > y0 ? .1 : 0); if (d < bd && roomy(x, y)) { bd = d; best = [x, y]; } } if (best) return best; }
+    return [x0, y0]; };
+  const start = nearFree(...(arriveAt && WALKK.has(at(arriveAt[0], arriveAt[1])) && !WATERK.has(at(arriveAt[0], arriveAt[1])) ? arriveAt : P.start));
   const mkChar = (name) => mkCharT(charTex[name], start);
   const mkCharT = (t, at0, sc = 1.15, size = null) => { const [w, h] = size || [32 / 36 * sc, 48 / 36 * sc], start = at0;
     const m = new THREE.Mesh(figurePlane(w, h), new THREE.MeshStandardMaterial({ map: t, vertexColors: true, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .06 })); m.rotation.x = -.18; m.castShadow = true;
@@ -1655,7 +1661,7 @@ function buildWorld(spec, day, season, arriveAt) {
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, path, canWalk, cellFree, lead, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells };
+  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -1850,9 +1856,10 @@ on(window, 'blur', () => { keys.clear(); });
 renderer.domElement.addEventListener('pointerdown', () => { renderer.domElement.focus({ preventScroll: true }); $('tap').classList.add('off'); });
 renderer.domElement.addEventListener('wheel', (e) => { S.zoom = Math.min(2.4, Math.max(.7, S.zoom * (e.deltaY > 0 ? 1.08 : 1 / 1.08))); e.preventDefault(); }, { passive: false });
 renderer.domElement.addEventListener('pointerdown', (e) => {
-  if (!world || IN) return; const rc = renderer.domElement.getBoundingClientRect();
+  if (!world) return; const rc = renderer.domElement.getBoundingClientRect();
   const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
   const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
+  if (IN) { IN.W.walkTo(Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)); return; }
   const L = world.lead, p = world.path(L.cell[0], L.cell[1], Math.floor(hit.x), Math.floor(hit.z)); if (p) L.queue = p; });
 const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
@@ -1957,7 +1964,9 @@ function tick(dt, force) {
   U.inside.value = W.P.walls && W.P.walls.ins[W.I(Math.max(0, Math.min(MW - 1, L.cell[0])), Math.max(0, Math.min(MH - 1, L.cell[1])))] ? 1 : 0; U.party.value.set(L.pos.x, .8 + W.hAt(L.pos.x, L.pos.y), L.pos.y); { const T = world.party[world.party.length - 1]; U.tail.value.set(T.pos.x, .8 + W.hAt(T.pos.x, T.pos.y), T.pos.y); const pm = (i) => world.party[Math.min(i, world.party.length - 1)]; for (const [u, C] of [[U.p1, pm(1)], [U.p2, pm(2)]]) u.value.set(C.pos.x, .8 + W.hAt(C.pos.x, C.pos.y), C.pos.y); } U.cam.value.copy(cam.position);
 }
 let last = performance.now();
-renderer.setAnimationLoop((now) => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!world || window.PAUSE || paused) return; clock += dt; if (IN) inTick(dt); else tick(dt); composer.render(); });
+renderer.setAnimationLoop((now) => { let left = Math.min(.25, (now - last) / 1000); last = now; if (!world || window.PAUSE || paused) return;
+  // a slow frame is walked in short steps, so the party keeps its pace on a slow machine (a step at most .05 s: no walking through walls)
+  do { const dt = Math.min(.05, left); left -= dt; clock += dt; if (IN) inTick(dt); else tick(dt); } while (left > .001 && world); composer.render(); });
 // ---------- going indoors: a home's door leads to its own interior scene, planned from the house shell and its household ----------
 let IN = null;
 function gridOf(P) { const o = []; for (let y = 0; y < MH; y++) { let r = ''; for (let x = 0; x < MW; x++) r += (P.at(x, y) || '?')[0]; o.push(r); } return o; }
@@ -2031,6 +2040,8 @@ function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellar
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
   L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x + ax / n * .3 * (i + 1), L.pos.y + ay / n * .3 * (i + 1)));
+  // what stands before the door (a stall, a planter) doesn't hold them there
+  if (world.hits(L.pos.x, L.pos.y)) { const c = world.nearFree(Math.floor(L.pos.x), Math.floor(L.pos.y)); L.pos.set(c[0] + .5, c[1] + .5); world.party.slice(1).forEach((C) => C.pos.copy(L.pos)); }
   world.leftDoor = h; makeComposer(MS); tick(0, true); opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   W.tick(dt, [vx, vy]); $('fade').style.opacity = W.fade;
@@ -2062,6 +2073,8 @@ const api = {
   focus() { renderer.domElement.focus({ preventScroll: true }); },
   /** To the door of house `plot` (one of the party's own). False when the town has no such house. */
   goTo,
+  /** Out of the building the party is in, onto the street before its door. */
+  stepOut() { if (IN) leaveHouse(); },
   takeWalked() { const w = walkedAcc; walkedAcc = 0; return w; },
   position() { if (!world) return null; const L = world.lead; return { tcell: S.tcell, x: L.pos.x, y: L.pos.y }; },
   dispose() { disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); for (const [t, ev, fn, o] of listeners) t.removeEventListener(ev, fn, o); listeners.length = 0;

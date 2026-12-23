@@ -43,7 +43,13 @@ function CompanyProperty({ chatId }: { chatId: string }) {
         </p>
       ) : null}
       {change.error ? (
-        <p role="alert">{t(`game.company.reason.${keyPart(reason)}`, { defaultValue: t("game.company.failed") })}</p>
+        <p role="alert">
+          {reason === "needs-tool" && data
+            ? companyReasonWords(t, data, reason, [
+                ...new Set(Object.values(data.gather ?? {}).flatMap((g) => g.tools)),
+              ])
+            : t(`game.company.reason.${keyPart(reason)}`, { defaultValue: t("game.company.failed") })}
+        </p>
       ) : null}
       {/* always a line high, so nothing below moves under the pointer between two clicks */}
       <p role="status" className="min-h-[1lh]">
@@ -306,7 +312,9 @@ function Reserve({
       </p>
       <p className="text-sm">
         {state?.jobStopped
-          ? t("game.company.jobStopped", { reason: companyReasonWords(t, view, state.jobStopped) })
+          ? t("game.company.jobStopped", {
+              reason: companyReasonWords(t, view, state.jobStopped, view.gather?.[r.id]?.tools),
+            })
           : t("game.company.jobRuns")}
       </p>
       <label>
@@ -343,17 +351,18 @@ function Reserve({
           }
         >
           {(["gather", "farm", "craft", "sell", "work", "rest", "guard"] as const).map((kind) => {
-            const reason = companyJobReason(
-              view.company,
-              placeId,
-              kind === "craft" ? { kind, station: selected?.station ?? "workbench" } : { kind },
-            );
+            const reason =
+              companyJobReason(
+                view.company,
+                placeId,
+                kind === "craft" ? { kind, station: selected?.station ?? "workbench" } : { kind },
+              ) ?? (kind === "gather" ? view.gather?.[r.id]?.reason : undefined);
             return (
               <option key={kind} value={kind} disabled={!!reason}>
                 {reason
                   ? t("game.company.jobReason", {
                       job: t(`game.company.job.${kind}`),
-                      reason: companyReasonWords(t, view, reason),
+                      reason: companyReasonWords(t, view, reason, view.gather?.[r.id]?.tools),
                     })
                   : t(`game.company.job.${kind}`)}
               </option>

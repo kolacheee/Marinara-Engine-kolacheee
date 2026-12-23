@@ -8,7 +8,8 @@ export interface Hd2dTownIndex {
   lots: Array<{ key: string; street: string; ward: number }>;
 }
 export function g2specOf(spec: Record<string, unknown>, kit?: string | null): Record<string, unknown>;
-export function townIndex(spec: Record<string, unknown>): Hd2dTownIndex;
+/** kit: the setting's exterior kit (null: medieval), whose words name the town's buildings and quarters. */
+export function townIndex(spec: Record<string, unknown>, kit?: string | null): Hd2dTownIndex;
 export function placeWorldTown(
   index: Hd2dTownIndex,
   town: WorldTown | null | undefined,

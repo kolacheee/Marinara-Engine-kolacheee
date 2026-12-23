@@ -80,6 +80,8 @@ export interface Hd2dTownApi {
   focus(): void;
   /** Walks the party to the door of house `plot`, or to the company's own cart or stall; false when it isn't there. */
   goTo(to: number | "cart" | "stall"): boolean;
+  /** Out of the building the party is in, onto the street before its door. */
+  stepOut(): void;
   takeWalked(): number;
   position(): { tcell: number; x: number; y: number } | null;
   readonly inside: unknown;

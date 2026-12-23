@@ -15,6 +15,7 @@ import { RulesetSpendToggle } from "./RulesetSpendToggle";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -869,36 +870,51 @@ export function GameCombatUI({
     observer.observe(stage);
     return () => observer.disconnect();
   }, [eastWest]);
+  // What a full card takes besides its art (a two-line name, stamina, MP, an aura's row), read off the
+  // cards on screen: guessed too low, a short stage pushed portraits under its top edge and MP bars
+  // under the menu.
+  const [cardChrome, setCardChrome] = useState(110);
+  useLayoutEffect(() => {
+    const stage = eastWestStageRef.current;
+    if (!eastWest || !stage) return;
+    let tallest = 0;
+    for (const card of stage.querySelectorAll<HTMLElement>("[data-stage-card='full']")) {
+      const art = card.querySelector<HTMLElement>("[data-stage-art]");
+      if (art) tallest = Math.max(tallest, card.offsetHeight - art.offsetHeight);
+    }
+    // Only ever grows: a wider card fits its name on one line, and the size would flip back and forth.
+    setCardChrome((known) => Math.max(known, tallest));
+  }, [eastWest, eastWestBox, enemies, party]);
   // One card size for both sides, fitting the tallest column in the stage height and every column in its width.
   const eastWestLayout = useMemo(() => {
     if (!eastWest || !eastWestBox) return undefined;
     // How many cards a column holds: whichever of 3, 2 or 1 gives the biggest cards. A short stage
     // (a laptop at 720px with the skill menu open) spreads a row over more columns rather than
-    // squeezing its cards (a card is its width of art plus about 110px of name and bars).
+    // squeezing its cards (a card is its width of art plus its name and bars).
     // A column is 120px across (the card's name and bars), 24px between columns, 48px between the
     // sides and 48px of padding; an arrangement wider than the stage is never taken. The art is
-    // what's left of the column's height after about 80px of name and bars a card.
+    // what's left of the column's height after each card's name and bars.
     let best: { perColumn: number; art: number } | null = null;
     for (const perColumn of [3, 2, 1]) {
       const columns = [...stageColumns(enemies, "enemy", perColumn), ...stageColumns(party, "player", perColumn)];
       const count = Math.max(1, columns.length);
       const tallest = Math.max(1, ...columns.map((column) => column.length));
       if (count * 120 + Math.max(0, count - 2) * 24 + 48 + 48 > eastWestBox.width) continue;
-      const art = Math.min(96, (eastWestBox.height - (tallest - 1) * 8) / tallest - 80);
+      const art = Math.min(96, (eastWestBox.height - (tallest - 1) * 8) / tallest - cardChrome);
       if (!best || art > best.art + 4) best = { perColumn, art };
     }
-    if (best) return { perColumn: best.perColumn, artSize: Math.round(Math.max(32, best.art)), tight: false };
-    // A whole company beside the party: cards with name and HP only, in columns 84px across.
-    let tight = { perColumn: 8, art: 24 };
-    for (const perColumn of [3, 4, 5, 6, 7, 8]) {
+    if (best && best.art >= 32) return { perColumn: best.perColumn, artSize: Math.round(best.art), tight: false };
+    // A whole company beside the party, or a stage too low for full cards: cards with name and HP only, in columns 84px across.
+    let tight = { perColumn: 8, art: 0 };
+    for (const perColumn of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const columns = [...stageColumns(enemies, "enemy", perColumn), ...stageColumns(party, "player", perColumn)];
       const tallest = Math.max(1, ...columns.map((column) => column.length));
       if (columns.length * 84 + Math.max(0, columns.length - 2) * 8 + 24 + 48 > eastWestBox.width) continue;
-      const art = Math.min(56, (eastWestBox.height - (tallest - 1) * 4) / tallest - 48);
+      const art = Math.min(56, (eastWestBox.height - (tallest - 1) * 4) / tallest - 58);
       if (art > tight.art) tight = { perColumn, art };
     }
-    return { perColumn: tight.perColumn, artSize: Math.round(tight.art), tight: true };
-  }, [eastWest, eastWestBox, enemies, party]);
+    return { perColumn: tight.perColumn, artSize: Math.round(Math.max(24, tight.art)), tight: true };
+  }, [eastWest, eastWestBox, cardChrome, enemies, party]);
   const [openDrawer, setOpenDrawer] = useState<MobileDrawerKind>(null);
 
   const appendCombatLog = useCallback(
@@ -3877,6 +3893,7 @@ function CombatantCard({
       onClick={canSelect ? onSelect : undefined}
       onKeyDown={handleKeyDown}
       style={cardStyle}
+      data-stage-card={artSize ? (slim ? "slim" : "full") : undefined}
       className={cn(
         "relative flex min-w-0 flex-col items-center rounded-2xl border border-transparent p-1 text-center transition-all duration-200",
         "w-[var(--combat-card-width)]",
@@ -3946,6 +3963,7 @@ function CombatantCard({
 
       {/* Combatant sprite / avatar area */}
       <div
+        data-stage-art=""
         className={cn(
           "relative flex aspect-square shrink-0 items-center justify-center rounded-xl border-2 transition-all duration-200",
           "h-[var(--combat-avatar-size)] w-[var(--combat-avatar-size)]",
