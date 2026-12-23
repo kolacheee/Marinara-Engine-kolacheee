@@ -101,8 +101,14 @@ export function loyaltyDayPatch(
   // The player reads it too, whatever the story makes of it.
   if (told.warns.length || told.leaves.length) {
     let journal = (meta.gameJournal as Journal | undefined) ?? createJournal();
+    // why, and what would change it (Sonnet company playtest, 2026-12-23: five warnings with no reason)
+    const starved = now.hungry ? new Set(names.filter((each) => !posted.has(each))) : new Set<string>();
     for (const name of told.warns)
-      journal = addEventEntry(journal, "Company", `${name} will leave within the week unless things change.`);
+      journal = addEventEntry(
+        journal,
+        "Company",
+        `${name} will leave within the week unless things change${starved.has(name) ? ", after going hungry on the road" : ""}. Food, kind treatment in the story and work they like win a companion back.`,
+      );
     for (const name of told.leaves) journal = addEventEntry(journal, "Company", `${name} has left the company.`);
     metadata.gameJournal = journal;
   }
