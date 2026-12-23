@@ -323,6 +323,9 @@ type UiMode =
 
 const DEFAULT_ITEM_NAME = "Potion";
 
+/** How long the board keeps playing after a fight is decided, so the last fall is seen (a fall takes 1.1 s). */
+const OUTCOME_HOLD_MS = 1200;
+
 export function TacticalCombatUI({
   tileWords,
   directed,
@@ -564,6 +567,19 @@ export function TacticalCombatUI({
 
   // Derived: units currently rendered (anim positions during playback)
   const liveState = state;
+  // The outcome screen waits for the last fall: the board acts the killing blow out after the events are played, and
+  // the screen used to cover it at once, so nobody was ever seen to go down (playtest, 2026-12-23). A fight restored
+  // already over shows it straight away.
+  const endedOutcome = liveState?.outcome ?? null;
+  const [shownOutcome, setShownOutcome] = useState(initialState?.outcome ?? null);
+  useEffect(() => {
+    if (!endedOutcome) {
+      setShownOutcome(null);
+      return;
+    }
+    const t = setTimeout(() => setShownOutcome(endedOutcome), OUTCOME_HOLD_MS);
+    return () => clearTimeout(t);
+  }, [endedOutcome]);
   const logLength = liveState?.log.length ?? 0;
   useLayoutEffect(() => {
     const box = logBox.current;
@@ -839,7 +855,7 @@ export function TacticalCombatUI({
       const t = setTimeout(() => {
         persistSnapshot(null);
         onCombatEnd(summary.outcome, summary);
-      }, 1400);
+      }, OUTCOME_HOLD_MS + 1400);
       timersRef.current.push(t);
     },
     [onCombatEnd, persistSnapshot],
@@ -1464,7 +1480,7 @@ export function TacticalCombatUI({
     );
   }
 
-  const outcome = liveState.outcome;
+  const outcome = shownOutcome && liveState.outcome;
   const isPlayerPhase = isPlayerPhaseNow;
   // Raw player-phase flag (ignores `animating`) so the End Turn / Flee controls
   // stay visible-but-disabled during resolution instead of vanishing — dropped
