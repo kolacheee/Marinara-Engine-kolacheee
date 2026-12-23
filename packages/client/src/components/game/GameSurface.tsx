@@ -10189,6 +10189,7 @@ function GameSurfaceComponent({
   // A fight on a board takes the whole chat area while its screen is up: the map, the party bar and the
   // Game toolbar's bubbles step aside, and the chat list folds away, coming back as it was after.
   const boardFightOnScreen = useCombatScreenStore((state) => state.round !== null);
+  const tacticalShowing = useCombatScreenStore((state) => state.tacticalShowing);
   useEffect(() => {
     if (!boardFightOnScreen) return;
     useUIStore.getState().hideSidebarForFight(true);
@@ -16314,6 +16315,7 @@ function GameSurfaceComponent({
           !introCinematicActive &&
           !replayActive &&
           !boardFightOnScreen &&
+          !tacticalShowing &&
           (dungeonMapOpen || gameWorld) && (
             <div
               className={cn(

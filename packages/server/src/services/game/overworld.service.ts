@@ -866,7 +866,12 @@ export function createOverworld(db: DB) {
           };
         });
     if (!updated || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
-    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    // The town the party now stands in: the header kept the one it left until the next turn.
+    const arrived = dest?.town ? world.world.places.find((place) => place.id === dest.town)?.name : undefined;
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
+      time: formatGameTime(time),
+      ...(arrived ? { location: arrived } : {}),
+    });
     await passGameInventoryTime(db, chatId, minutes);
     // Supplies: a waystone's step is short, but its time still counts toward the day's food.
     const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: minutes });
@@ -958,7 +963,10 @@ export function createOverworld(db: DB) {
     if (refused) return new GameRouteRefusal(409, { error: refused });
     const time = clock as GameTime | undefined;
     if (!walked || !time) return new GameRouteRefusal(500, { error: "Nothing was booked." });
-    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
+      time: formatGameTime(time),
+      location: dest.name,
+    });
     await passGameInventoryTime(db, chatId, minutes);
     // Supplies: the days aboard are days away from town; the party eats its own food on the way (the fare is the
     // passage only), harder through deserts and wastelands.
@@ -2369,8 +2377,11 @@ export function createOverworld(db: DB) {
       return { gameWorldWalk: walked, ...overworldLeavesDungeon(fresh), gameTime: time, gameWorldAt: null, gameSeen };
     });
     if (!updated || !walked || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
+    // The header names where the party stands now, not where it was at the last turn.
+    const arrived = world.world.places.find((place) => place.id === to)?.name;
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
+      ...(arrived ? { location: arrived } : {}),
     });
     await passGameInventoryTime(db, chatId, Math.round(route.days * 24 * 60));
     const routeCells = route.legs.flatMap((leg) => leg.path ?? []);

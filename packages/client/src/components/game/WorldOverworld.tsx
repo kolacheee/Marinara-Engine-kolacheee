@@ -213,6 +213,14 @@ export function WorldOverworld({
 
   const { world, kit } = game;
   const byId = useMemo(() => new Map(world.places.map((place) => [place.id, place])), [world]);
+  /** Where the party arrives, for the game's header: it named the town left behind until the next turn. */
+  const placeNamed = useCallback(
+    (id: string | null | undefined) => {
+      const name = id ? byId.get(id)?.name : undefined;
+      return name ? { location: name } : {};
+    },
+    [byId],
+  );
   const here = overworld?.here ?? null;
   // HD-2D towns (fork): the cities near the party made ahead, so entering one is quick.
   useHd2dPrebuild(game, here, overworld?.walk?.to ?? null);
@@ -424,6 +432,7 @@ export function WorldOverworld({
       try {
         await flush();
         const spot = scene3dRef.current?.partyAt();
+        const stoneTown = to ? worldWaystones(game).find((stone) => stone.id === to)?.town : undefined;
         const res = await stoneMutation.mutateAsync({
           chatId,
           target,
@@ -432,7 +441,7 @@ export function WorldOverworld({
         });
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
-          useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+          useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted, ...placeNamed(stoneTown) });
         if (to) {
           // the party is put down where the Engine now keeps it
           roamedRef.current = 0;
@@ -450,7 +459,7 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [chatId, flush, game, overworld?.waystones, stoneMutation, stonesOpen, t],
+    [chatId, flush, game, overworld?.waystones, placeNamed, stoneMutation, stonesOpen, t],
   );
   const onGather = useCallback(
     async (node: { id: string; kind?: string }) => {
@@ -707,7 +716,7 @@ export function WorldOverworld({
         const res = await hireMutation.mutateAsync({ chatId, line, to });
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
-          useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+          useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted, ...placeNamed(to) });
         roamedRef.current = 0;
         setSelected(null);
         toast.success(t("game.overworld3d.hired", { name: byId.get(to)?.name ?? "" }));
@@ -715,7 +724,7 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [byId, chatId, flush, hireMutation, t],
+    [byId, chatId, flush, hireMutation, placeNamed, t],
   );
   // What the party would need to get there, when only its means close the way (a ship, a flying sword).
   const routeNeeds = useMemo(() => {
@@ -783,7 +792,9 @@ export function WorldOverworld({
         arrivalRef.current = null;
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId) {
-          useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
+          useGameStateStore
+            .getState()
+            .setGameState({ ...snapshot, time: result.formatted, ...placeNamed(result.walk.to) });
         }
       };
       const frame = (now: number) => {
@@ -818,7 +829,7 @@ export function WorldOverworld({
       };
       frameRef.current = requestAnimationFrame(frame);
     },
-    [byId, canWalk, chatId, flush, scene3d, t, time, walkMutation, world],
+    [byId, canWalk, chatId, flush, placeNamed, scene3d, t, time, walkMutation, world],
   );
 
   const tripText = (days: number) =>
@@ -1341,7 +1352,8 @@ export function WorldOverworld({
         )}
 
         {/* The places, nearest first: the same choice as the map, by keyboard or for a place off screen. */}
-        <div className="pointer-events-auto absolute right-3 top-14 z-10 flex flex-col items-end gap-1.5">
+        {/* Only its own buttons take a press: the empty part of the column lay over the choices' close button. */}
+        <div className="pointer-events-none absolute right-3 top-14 z-10 flex flex-col items-end gap-1.5 *:pointer-events-auto">
           {weatherBadge}
           {/* a supply that has run out, on the map itself: running short was only a line in the story */}
           {outOf.length > 0 && (
