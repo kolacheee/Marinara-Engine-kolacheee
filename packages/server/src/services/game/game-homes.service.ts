@@ -17,6 +17,8 @@ import {
   worldHomeSaid,
   worldHomeLine,
   worldHomeTag,
+  gameWorldKitFromMetadata,
+  worldKitItems,
   worldHomesPendingFromMetadata,
   worldHomesRentDue,
   WORLD_HOMES_PENDING_MAX,
@@ -41,6 +43,17 @@ export interface GameHomeMoney {
   everyday: number;
 }
 
+/** The names of the goods a game with no ruleset sells whoever is in the party, or null for a game with one. */
+async function plainKitGoods(db: DB, chatId: string): Promise<Set<string> | null> {
+  const chat = await createChatsStorage(db).getById(chatId);
+  const meta = chat ? readMetadata(chat.metadata) : {};
+  if (!chat || meta.gameRuleset != null) return null;
+  const names = Object.values(worldKitItems(gameWorldKitFromMetadata(meta))?.entries ?? {}).flatMap((entries) =>
+    entries.map((entry) => entry.label.toLowerCase()),
+  );
+  return names.length ? new Set(names) : null;
+}
+
 /** The game's money for a house: its main family of coins (the one most prices are written in) and an
  *  everyday price of it. Null for a game with no coins. */
 export async function gameHomeMoney(db: DB, chatId: string): Promise<GameHomeMoney | null> {
@@ -48,10 +61,13 @@ export async function gameHomeMoney(db: DB, chatId: string): Promise<GameHomeMon
   if (!book?.coinNamed || !book.coins.length) return null;
   const familyOf = new Map(book.coins.map((coin) => [coin.item, coin.coin!.family]));
   const valueOf = new Map(book.coins.map((coin) => [coin.item, coin.coin!.value]));
+  // The setting's own goods set what everything costs. A Classic game's shops also sell gear for the party's classes and
+  // levels, and a fighter joining cut every rent and house price by more than half (Sonnet company playtest, 2026-12-23).
+  const plain = await plainKitGoods(db, chatId);
   const priced = new Map<string, number[]>();
   const second = worldSecondMeals(book.entries.map((one) => one.name));
   for (const one of book.entries) {
-    if (second.has(one.name)) continue;
+    if (second.has(one.name) || (plain && !plain.has(one.name.toLowerCase()))) continue;
     const item = one.entry.item;
     if (!item?.cost || item.service) continue;
     const ref = gameInventoryCoinRef(item.cost.unit);

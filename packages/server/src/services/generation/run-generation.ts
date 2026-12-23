@@ -12696,7 +12696,10 @@ export function createGenerationRunner(
                 });
               else await state.updateLatest(input.chatId, patch);
             }
-            if (!tx) await passGameInventoryTime(db, input.chatId, turnPassed());
+            if (!tx) {
+              await passGameInventoryTime(db, input.chatId, turnPassed());
+              await createOverworld(db).overworldEatToldTime(input.chatId, turnPassed());
+            }
           };
 
           let inventoryLive: RulesetLiveStates | undefined;

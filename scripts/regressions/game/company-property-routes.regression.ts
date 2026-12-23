@@ -76,6 +76,41 @@ try {
   });
   const money = await gameHomeMoney(db, chat.id);
   assert.ok(money);
+  // A Classic game's shops also sell gear for its classes; who is in the party moves no price of a house or a rent.
+  for (const cards of [
+    [{ name: "Hero" }],
+    [{ name: "Hero" }, { name: "Bo", marinara: { activeClass: "blade", level: 1 } }],
+  ]) {
+    await chats.patchMetadata(chat.id, {
+      gameSetupConfig: { genre: "fantasy", partyCharacterIds: [], marinaraClasses: true },
+      gameCharacterCards: cards,
+    });
+    assert.equal((await gameHomeMoney(db, chat.id))?.everyday, money.everyday, `${cards.length} in the party`);
+  }
+  await chats.patchMetadata(chat.id, {
+    gameSetupConfig: { genre: "fantasy", partyCharacterIds: [] },
+    gameCharacterCards: [{ name: "Hero" }],
+  });
+  // Days told in the story are eaten; in a town nobody starves by the telling.
+  const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
+  const overworld = createOverworld(db);
+  const bag = async () => {
+    const now = await meta();
+    const food = (now.gameInventory as Array<{ name: string; quantity: number }>).find(
+      (s) => s.name === "Trail rations",
+    );
+    return { food: food?.quantity ?? 0, supplies: now.gameSupplies as { short: Record<string, number> } };
+  };
+  await chats.patchMetadata(chat.id, {
+    gameSupplies: { started: true, away: 0, dark: 0, short: {} },
+    gameInventory: [{ id: "food", name: "Trail rations", quantity: 10 }],
+  });
+  await overworld.overworldEatToldTime(chat.id, 2 * 1440);
+  assert.equal((await bag()).food, 6); // two people, two days
+  await overworld.overworldEatToldTime(chat.id, 30 * 1440);
+  assert.equal((await bag()).food, 0);
+  assert.deepEqual((await bag()).supplies.short, {});
+  await chats.patchMetadata(chat.id, { gameInventory: [], gameSupplies: null, gameActsPending: null });
   let result = await act({ action: "acquire", kind: "stall", how: "rented" });
   assert.equal(result.statusCode, 409, result.body);
   assert.equal(result.json().reason, "money");
@@ -304,7 +339,6 @@ try {
   assert.match(JSON.stringify((await meta()).gameJournal), /Ada earned/);
   // A reserve buys a day's food at what the shops ask for provisions, not at the money's everyday price (playtest,
   // 2026-12-22: a space worker paid 40 credits a day while the dock shop sold a Ration Pack for 5).
-  const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
   const ration = await createOverworld(db).overworldProvisionsPrice(chat.id, await meta(), world);
   assert.ok(ration && ration !== money.everyday, `provisions ${ration}, everyday ${money.everyday}`);
   // Gathering says before it starts whether it can run here, and with which of the setting's tools (playtest, 2026-12-23).

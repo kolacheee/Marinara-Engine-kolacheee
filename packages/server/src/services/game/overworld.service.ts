@@ -1233,6 +1233,40 @@ export function createOverworld(db: DB) {
     return Math.max(1, cards + (player ? 0 : 1));
   }
 
+  /** The days a reply told, eaten as the map's days are (Sonnet company playtest, 2026-12-23: two days told in the
+   *  story took one day's rations). In a town nobody starves by the telling: what the bags lack was had at a table. */
+  async function overworldEatToldTime(chatId: string, minutes: number): Promise<void> {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat || minutes <= 0) return;
+    const meta = parseMeta(chat.metadata);
+    const world = await loadGameWorld(db, chatId, meta);
+    if (!world) return;
+    const { here, walk, at } = await overworldPlace(chatId, meta, world);
+    const stood = walk?.at ?? at ?? world.world.places.find((place) => place.id === here)?.at;
+    const inTown =
+      !stood ||
+      world.world.places.some(
+        (place) =>
+          place.rank !== undefined && Math.hypot(place.at.x - stood.x, place.at.y - stood.y) <= worldPlaceReach(place),
+      );
+    let away = minutes;
+    if (inTown) {
+      const members = await overworldMembers(chatId, meta);
+      const held = overworldHeld(normalizeGameInventoryStacks(meta.gameInventory));
+      const days = (await overworldSupplyList(chatId, meta, world))
+        .filter((supply) => supply.use === "day" && supply.count > 0)
+        .map((supply) =>
+          Math.floor(
+            supply.names.reduce((sum, name) => sum + held(name), 0) /
+              ((supply.per === "member" ? members : 1) * supply.count),
+          ),
+        );
+      const left = days.length ? Math.min(...days) * 1440 - worldSupplyState(meta.gameSupplies).away : 0;
+      away = Math.min(minutes, Math.max(0, left));
+    }
+    if (away > 0) await overworldUseSupplies(chatId, meta, world, { awayMinutes: away });
+  }
+
   async function overworldUseSupplies(
     chatId: string,
     meta: Record<string, unknown>,
@@ -2129,7 +2163,7 @@ export function createOverworld(db: DB) {
     const shift = town ? worldTownWork(world, town.id, ((meta.gameTime as GameTime) ?? createInitialTime()).day) : null;
     const wage = Math.max(1, Math.round(food * (shift?.rate ?? 1)));
     const everyday = rooms.money.everyday;
-    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work (eight hours, once a day) pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices.`;
+    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work (eight hours, once a day) pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices. A wage counts only once it is tagged: in the very turn that tells a day's work done, pay it to each worker with an earn tag.`;
     return [prices, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
       .filter(Boolean)
       .join(" ");
@@ -2783,6 +2817,7 @@ export function createOverworld(db: DB) {
     overworldPlace,
     townOf,
     overworldUseSupplies,
+    overworldEatToldTime,
     overworldProvisionsPrice,
   };
 }

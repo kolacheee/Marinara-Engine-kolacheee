@@ -9,4 +9,13 @@ for (const asked of ["I sell the wood.", "Does this lock work?", "I ask how thei
   assert.equal(storyShiftMinutes(paid, asked), 0, asked);
 assert.equal(storyShiftMinutes("Nobody is hiring today.", "We work a shift."), 0, "no pay, no shift");
 assert.equal(storyShiftMinutes(`${paid}[world: days="1"]`, "We work a shift."), 0, "the reply told its own time");
+assert.equal(
+  storyShiftMinutes(
+    'You work the whole shift. Evening settles over the yard. [world: days="0" result="done"]',
+    "a full paid day of work for all three of us",
+  ),
+  STORY_SHIFT_MINUTES,
+  "told to its end with no pay tag, and days=0 says nothing of the hours",
+);
+assert.equal(storyShiftMinutes("The foreman nods: work starts at the bell.", "We work a shift."), 0, "only offered");
 console.log("story-shift: ok");

@@ -1,4 +1,5 @@
 import { PartySpriteProvider } from "./PartySpriteArt";
+import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
   audioConnectionSupportsGeneration,
   parseCombatIconChoice,
@@ -15086,7 +15087,13 @@ function GameSurfaceComponent({
                               minute: normalizeGameMinute(gameTimeMeta.minute),
                             }
                           : null,
-                        clockRunning: !isStreaming && narrationDone && sessionInteractive,
+                        // nor while a turn that came back broken waits to be written again: the clock ran on under a
+                        // refusal (Sonnet company playtest, 2026-12-23)
+                        clockRunning:
+                          !isStreaming &&
+                          narrationDone &&
+                          sessionInteractive &&
+                          !parseMessageExtraRecord(latestAssistantMsg?.extra).gameBrokenTurn,
                         // not while a fight is being prepared: the party stands where it was met
                         canWalk: !isStreaming && narrationDone && sessionInteractive && !combatGenerationPending,
                         handleRef: overworldClockRef,

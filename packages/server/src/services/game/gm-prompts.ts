@@ -2459,7 +2459,7 @@ export function buildGmFormatReminder(
               : []),
             ...(coins.length
               ? [
-                  `- [inventory: action="pay" amount="5 ${coins[0]!.units.at(-1)!.label}" who="Name"] and [inventory: action="earn" amount="12 ${coins[0]!.units[0]!.label}" who="Name"] - when a character pays for something or is paid, in the ${ctx.ruleset ? "ruleset's coins" : "setting's money"} (${promptCoins(coins)}). Coins are items in each character's purse: a payment comes out of that character's purse (the player's with who left out, everyone's together with who="party"), inside the coin's own family, with change in its smaller coins, and one they cannot afford is refused; an earning goes into the bags as an add does. The answer says what was paid and what is left: narrate exactly that. ${market ? "Buying is a buy (below)" : "Buying is a payment and then an add"}; never add or remove coins any other way.`,
+                  `- [inventory: action="pay" amount="5 ${coins[0]!.units.at(-1)!.label}" who="Name"] and [inventory: action="earn" amount="12 ${coins[0]!.units[0]!.label}" who="Name"] - when a character pays for something or is paid, in the ${ctx.ruleset ? "ruleset's coins" : "setting's money"} (${promptCoins(coins)}). There is no other money: every price, purse and debt you write, from the opening scene on, is in these coins. Coins are items in each character's purse: a payment comes out of that character's purse (the player's with who left out, everyone's together with who="party"), inside the coin's own family, with change in its smaller coins, and one they cannot afford is refused; an earning goes into the bags as an add does. The answer says what was paid and what is left: narrate exactly that. ${market ? "Buying is a buy (below)" : "Buying is a payment and then an add"}; never add or remove coins any other way.`,
                 ]
               : []),
             ...(market
@@ -2945,6 +2945,12 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
     contextSections.push(
       `Design the world in the words of the setting below: its places, groups, travel and names.`,
       worldKitPromptText(ctx.worldKit),
+      // the opening named a fee in "crowns" a game of silver and copper has none of (Sonnet company playtest, 2026-12-23)
+      ...(ctx.worldKit.money && !rulesetWorldGuidance
+        ? [
+            `The only money: ${ctx.worldKit.money.units.map((unit) => normalizePromptText(unit.label)).join(", ")}. Write every price, fee and debt in these coins.`,
+          ]
+        : []),
     );
   }
   if (ctx.world) {
