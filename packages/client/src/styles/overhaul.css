@@ -21536,7 +21536,7 @@ button.ov-conn-card__name:hover b {
 }
 [data-sonner-toast]:is(.mari-toast-stacked, :has(> [data-content] > [data-description]):has(> [data-button]))
   [data-content] {
-  flex: 1 1 calc(100% - 2rem);
+  flex: 1 1 calc(100% - 2rem) !important;
 }
 [data-sonner-toast]:is(.mari-toast-stacked, :has(> [data-content] > [data-description]):has(> [data-button]))
   [data-button] {

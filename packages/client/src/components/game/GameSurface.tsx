@@ -12852,7 +12852,11 @@ function GameSurfaceComponent({
           recapLines.push(`Fled the fight: ${fledEnemies.map((e) => `${e.name} (${e.hp}/${e.maxHp} HP)`).join(", ")}`);
         }
         if (yieldedEnemies.length > 0 && !fought) {
-          recapLines.push(`Surrendered to the party, alive: ${yieldedEnemies.map((e) => e.name).join(", ")}`);
+          recapLines.push(
+            `Surrendered to the party, which spared them; alive and still here: ${yieldedEnemies.map((e) => e.name).join(", ")}`,
+          );
+          // The story told of fallen bandits after the one foe was spared (company campaign, 12-23).
+          if (!defeatedEnemies.length) recapLines.push("No foe fell in this fight.");
         }
         if (tamedEnemies.length > 0)
           recapLines.push(

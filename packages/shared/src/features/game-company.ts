@@ -1099,6 +1099,11 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
         ]
       : [];
   });
+  // A ledger the story keeps beside these drifted from them: a hand-cart nobody owned, three hired hands who were seven
+  // people (company campaign, 12-23).
+  const reserves = gameReservesFromMetadata(meta).length;
+  const carts = (company.carts ?? []).length;
+  const count = places.length || onRoad.length || reserves;
   return [
     ...places.map((place) => companyPlaceContext(meta, company, place, nameOf)),
     ...onRoad,
@@ -1106,6 +1111,11 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
     ...(news.length
       ? [
           `Word from the company's places, which the party may hear as a letter, a messenger or a rumour when it fits: ${news.map((n) => n.text).join(" ")}`,
+        ]
+      : []),
+    ...(count
+      ? [
+          `The company besides the active party: ${reserves || "no"} ${reserves === 1 ? "person" : "people"} in reserve, ${carts || "no"} cart${carts === 1 ? "" : "s"}. A widget or a line of the story that counts the company says these numbers.`,
         ]
       : []),
   ];

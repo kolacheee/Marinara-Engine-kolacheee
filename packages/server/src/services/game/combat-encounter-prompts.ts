@@ -436,7 +436,7 @@ export function buildInitPrompt(
   inst += `- Describe the environment at THIS encounter's current location, using current scene details. Do not reuse a world-creation terrain template.\n`;
   inst += `- attacks: each has "name" and "type" (single-target, AoE, or both). Add cooldown/status/element only when useful.\n`;
   inst += `- allies: include ${personaName} and any party members or nearby NPCs clearly fighting on ${personaName}'s side. Every party member at the scene fights, however hurt: one on 1 health is in the fight unless the story has them unconscious, held or elsewhere. Give allies battle-specific attacks inspired by their cards/context.\n`;
-  inst += `- enemies: weak enemies can have one simple attack; bosses and elites should have multiple attacks and one memorable mechanic.\n`;
+  inst += `- enemies: weak enemies can have one simple attack; bosses and elites should have multiple attacks and one memorable mechanic. Every foe the scene put in this fight is an entry of its own, up to eight: three brigands told are three enemies, never one standing for them.\n`;
   inst += items.guess
     ? `- items: DO NOT invent inventory. itemEffects must only describe how existing inventory items from context work in this encounter. Examples: potion heals, bottle of alcohol can wet/prime a target for fire.${
         items.ruleset.length

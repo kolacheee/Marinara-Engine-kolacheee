@@ -164,19 +164,23 @@ function showError(msg: string, options?: Pick<ExternalToast, "action" | "id" | 
   return formatted;
 }
 
+/** One notice a chat for a reply that failed, so the next that arrives can put it away. */
+const replyErrorToastId = (chatId: string) => `reply-error:${chatId}`;
+
 /**
  * A failed reply's toast. A provider's own error (an HTTP status, a request id, a quota in yuan) becomes one plain
  * sentence, like a fight that couldn't start (game panel 6, M7). It carries no Retry of its own: every mode already
  * shows one where the reply would have been (the "Failed · Retry" line, or the game narration's Retry). The raw text
  * stays in the console and in the omnibar's "fix this" row. Returns the message for that row.
  */
-function showReplyError(msg: string, mode: string | null | undefined, connectionId?: string | null) {
+function showReplyError(msg: string, mode: string | null | undefined, chatId: string, connectionId?: string | null) {
+  const id = replyErrorToastId(chatId);
   // Marinara's own access checks and a provider's concurrency limit already have their own, more specific wording.
   // The reply's own "Failed · Retry" line is the way back; the connection is not at fault, so no Open connection.
   if (BROWSER_FETCH_FAILURE.test(msg.trim())) {
     const plain = translate("generation.errors.serverUnreachable");
     console.error("[Generation]", msg);
-    toast.error(plain, mode === "game" ? {} : { duration: 6000 });
+    toast.error(plain, mode === "game" ? { id } : { id, duration: 6000 });
     return plain;
   }
   const specific = isPrivilegedAccessError(msg) || isConcurrencyLimitError(msg);
@@ -193,6 +197,7 @@ function showReplyError(msg: string, mode: string | null | undefined, connection
   // With Open connection on it, the toast stays until it is closed: it went before anyone could reach the action
   // (QC panel 8 V-69).
   const options = {
+    id,
     ...(action ? { duration: Infinity } : mode === "game" ? {} : { duration: 6000 }),
     ...(action ? { action } : {}),
   };
@@ -3816,6 +3821,7 @@ export function useGenerate() {
                 showReplyError(
                   (event.data as string) || "Generation failed",
                   chatModeForGeneration,
+                  params.chatId,
                   chatConnectionIdOf(params.chatId, qc),
                 ),
                 params.chatId,
@@ -3999,7 +4005,7 @@ export function useGenerate() {
             : "Generation failed";
         replyErrorSeen = true;
         setGenerateReplyError(
-          showReplyError(msg, chatModeForGeneration, chatConnectionIdOf(params.chatId, qc)),
+          showReplyError(msg, chatModeForGeneration, params.chatId, chatConnectionIdOf(params.chatId, qc)),
           params.chatId,
           qc,
         );
@@ -4052,6 +4058,8 @@ export function useGenerate() {
         }
         if (linkedChatRecordsChanged) void qc.invalidateQueries({ queryKey: chatKeys.messages(params.chatId) });
         if (sawDoneEvent && !replyErrorSeen) {
+          // The failed try's notice stays until closed; the reply it was about is here now.
+          toast.dismiss(replyErrorToastId(params.chatId));
           // The reply itself succeeded. Replace a stale "Generate reply failed" row with this
           // run's real agent error if one happened, otherwise clear it (review finding: a prior
           // run's reply-error row must not survive to mask this run's own outcome).

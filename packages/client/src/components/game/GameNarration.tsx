@@ -4642,7 +4642,10 @@ export function GameNarration({
   useEffect(() => {
     if (!narrationInputVisible) setCollapsedOverInput(false);
   }, [narrationInputVisible]);
-  const effectiveCollapsed = narrationInputVisible ? collapsedOverInput : collapsePreferred;
+  // A fight being set up (or one that failed to) opens it as well: its timer, Cancel and Retry are in it, and a put-away
+  // box looked as if walking in on foes had done nothing (company campaign, 12-23).
+  const fightHoldsOpen = !requestsCollapsedNarration && (!!combatStarting || !!combatGenerationFailed);
+  const effectiveCollapsed = narrationInputVisible ? collapsedOverInput : collapsePreferred && !fightHoldsOpen;
   const toggleNarrationCollapsed = useCallback(() => {
     if (narrationInputVisible) setCollapsedOverInput((v) => !v);
     else handleToggleNarrationCollapsed();

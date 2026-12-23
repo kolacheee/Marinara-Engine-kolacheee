@@ -135,7 +135,9 @@ assert.equal(companyCapacity(company, town.id), 20);
   assert.equal(companyUpgradeReason({ ...stall, how: "rented" }, "store"), "needs-owned");
 }
 const context = companyContext(meta, (id) => (id === town.id ? town.name : undefined));
-assert.equal(context.length, 1);
+// a line for the place, and one with the company's own count of people and carts
+assert.equal(context.length, 2);
+assert.match(context[1]!, /The company besides the active party: .* carts?\./);
 assert.ok(context[0]!.includes("workbench") && context[0]!.includes("Ana") && context[0]!.includes("shop: yes"));
 assert.equal(companyRecipeStation({ id: "ingot", skill: "smithing" }), "forge");
 const nonMagic = { ...world, kit: { ...world.kit, id: "modern", family: "modern", summary: "A modern city." } };
