@@ -3093,7 +3093,11 @@ export function GameCombatUI({
           "relative grid flex-1 gap-y-[clamp(0.25rem,2svh,1.25rem)] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           // An east-west stage fills the scene and sizes its cards to it, so it never grows the row.
           // It keeps the height two rows of cards need: the menu and the log below scroll instead.
-          "min-h-80 grid-rows-[minmax(0,1fr)]",
+          // While a list is open below (items, skills), the scene gives up room to it and scrolls, or on a
+          // short window the list was a sliver with its Back out of sight (Sonnet modern supernatural playtest,
+          // 2026-12-23, 1440 by 757).
+          phase === "item-select" || phase === "skill-select" ? "min-h-48" : "min-h-80",
+          "grid-rows-[minmax(0,1fr)]",
           activeImpactTone === "critical" && "game-combat-scene--critical",
           activeImpactTone === "hit" && "game-combat-scene--hit",
           activeImpactTone === "reaction" && "game-combat-scene--reaction",
@@ -3293,7 +3297,8 @@ export function GameCombatUI({
         className={cn(
           GAME_SECTION_CLASS,
           "relative z-20 max-h-[52svh] overflow-y-auto border-t border-white/10 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md sm:max-h-none",
-          "min-h-0 shrink",
+          phase === "item-select" || phase === "skill-select" ? "min-h-[min(13rem,40svh)]" : "min-h-0",
+          "shrink",
         )}
       >
         {/* Resolving / animating state */}
