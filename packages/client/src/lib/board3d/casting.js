@@ -311,7 +311,7 @@ clay-golem,clay-warder =claygolem
 stone-golem,rubble-giant,peak-colossus =golem
 iron-golem,shield-guardian,anvil-colossus =irongolem
 flesh-golem =claygolem skin=#8a9a80 fur=#6a7a68 glow=#e0f0a0
-scrap-golem =scraphulk
+scrap-golem,scrap-hulk =scraphulk
 chromejaw =scraphulk skin=#c0c8d4 fur=#8a96a8 trim=#e04858
 earth-elemental,mountains-heart =golem skin=#7a6650 fur=#5e4c3a glow=#ffb050 el=earth
 pyre-colossus =firehulk el=fire
@@ -392,6 +392,14 @@ const words = (s) => String(s ?? '').toLowerCase().split(/[^a-z]+/).filter(Boole
 function byName(name) { if (!name) return null; if (named.has(name)) return named.get(name); NAMES ??= Object.keys(CAST).map((id) => [id, words(id)]).sort((a, b) => b[1].length - a[1].length || b[0].length - a[0].length);
   const has = new Set(words(name)), hit = NAMES.find(([, w]) => w.every((x) => has.has(x)))?.[0] ?? null; named.set(name, hit); return hit; }
 
+/** Shapes a name speaks of, for a foe whose bestiary creature only stands in for what it is (Sonnet wasteland playtest,
+ *  2026-12-23: a "Tar Crawler", a plated bug in the story, was a smiling green slime). */
+const SHAPES = [[/crawler|centipede|millipede/i, 'giant-centipede'], [/roach/i, 'glass-roach'], [/beetle|\bbugs?\b/i, 'giant-fire-beetle'], [/\bticks?\b|\bmites?\b/i, 'mire-tick'], [/spider/i, 'spider'], [/scorpion/i, 'scorpion'], [/wasp|hornet/i, 'giant-wasp'], [/\bmoths?\b/i, 'lore-moth'], [/\bcrabs?\b/i, 'crab'], [/leech/i, 'paddy-leech'], [/golem/i, 'scrap-golem']];
+const TONES = [[/\b(tar|oil|pitch|black|soot|asphalt)\b/i, { skin: '#34302e', fur: '#1e1c1c', inner: '#5a4e44', dark: '#141212', glow: '#d89040' }], [/\b(rust|scrap|iron)\b/i, { skin: '#8a5438', fur: '#5a3a2a', inner: '#b08a68' }], [/\b(ash|dust|bone|pale)\b/i, { skin: '#b0a490', fur: '#8a7e6c', inner: '#d8ccb4' }], [/sludge|sewage|\bwaste\b/i, { skin: '#6a6a3c', inner: '#a8a868', dark: '#26261a' }]];
+/** The creature a foe's own name speaks of, when the bestiary's isn't the same kind of beast. */
+function shapeOf(name, given) { const id = name && CAST[given]?.beast && SHAPES.find(([re]) => re.test(name))?.[1], c = id && CAST[id], tone = TONES.find(([re]) => re.test(name ?? ''))?.[1], own = CAST[given];
+  if (!c || c.kind === own.kind) return tone && own?.kind === 'slime' ? { ...own, col: { ...own.col, ...tone } } : null; return { ...c, el: CAST[given].el, col: { ...c.col, ...tone } }; }
+
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */
 export function rolesFor(who) {
@@ -400,7 +408,7 @@ export function rolesFor(who) {
   if (who.ally) return { party: `/party-sprites/${FOLK[who.kit] ? who.kit : 'high_fantasy'}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ''}` };
   // (who.creature is foe-...: a person already, so a "Rat Catcher" is no rat.) The same name is the same person in every fight; of several with one name, each is somebody else
   const seed = 1 + (hash(who.name && !who.many ? who.name : `${who.name ?? ''}${who.id}`) % 900), kit = FOLK[who.kit] ? who.kit : 'high_fantasy';
-  if (who.creature && !/^foe-/.test(who.creature)) { const c = CAST[who.creature]; return c ? { ...c, seed, size: who.size } : null; }
+  if (who.creature && !/^foe-/.test(who.creature)) { const c = shapeOf(who.name, who.creature) ?? CAST[who.creature]; return c ? { ...c, seed, size: who.size } : null; }
   const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? '')), known = said && kit !== 'high_fantasy' ? null : byName(who.name); if (known && !(CAST[known].beast && who.creature)) return { ...CAST[known], seed, size: who.size };
   if (!who.creature) return null;
   if (said) return { kind: said[0], seed, col: {} };

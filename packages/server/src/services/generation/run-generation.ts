@@ -116,7 +116,7 @@ import {
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
 import { loadGameWorld } from "../game/game-world.service.js";
-import { gameToldRemovals, storyHoursMinutes, storyShiftMinutes } from "../game/story-shift.js";
+import { gameToldRemovals, storyHoursMinutes, storyMealTold, storyShiftMinutes } from "../game/story-shift.js";
 import { createOverworld, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
@@ -13168,6 +13168,8 @@ export function createGenerationRunner(
           if (!roomGame && savedMsg?.id) {
             try {
               await saveTurnClock(chats, savedMsg.id, savedSwipeIndex ?? 0);
+              if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
+                await createOverworld(db).overworldFedByStory(input.chatId);
             } catch (err) {
               logger.error(err, "[generate] Overworld walk and clock update failed for chat %s", input.chatId);
             }

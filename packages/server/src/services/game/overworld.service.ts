@@ -1302,6 +1302,30 @@ export function createOverworld(db: DB) {
     if (away > 0) await overworldUseSupplies(chatId, meta, world, { awayMinutes: away });
   }
 
+  /** A meal the story served a hungry party: the hunger ends, and the next day's food is due a day from now. */
+  async function overworldFedByStory(chatId: string): Promise<void> {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return;
+    const meta = parseMeta(chat.metadata);
+    if (!Object.keys(worldSupplyState(meta.gameSupplies).short).length) return;
+    const world = await loadGameWorld(db, chatId, meta);
+    if (!world) return;
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    if (!(overworldFoodShort(supplies, worldSupplyState(meta.gameSupplies)) > 0)) return;
+    const food = overworldFood(supplies)!;
+    await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
+      const state = worldSupplyState(fresh.gameSupplies);
+      delete state.short[food.id];
+      return { gameSupplies: { ...state, away: 0 } };
+    });
+    const back = await starveGameRulesetParty(db, chatId, { fed: true });
+    if (back.length)
+      await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
+        const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+        return { gameActsPending: { ...pending, lines: [...pending.lines, ...back].slice(-60) } };
+      });
+  }
+
   async function overworldUseSupplies(
     chatId: string,
     meta: Record<string, unknown>,
@@ -1391,10 +1415,15 @@ export function createOverworld(db: DB) {
     return { ...(done.rest ? { rest: done.rest } : {}), lines: [...done.lines, ...starved] };
   }
 
-  function overworldFoodShort(supplies: readonly WorldSupply[], state: { short: Record<string, number> }) {
-    const food =
+  function overworldFood(supplies: readonly WorldSupply[]) {
+    return (
       supplies.find((each) => each.id === "provisions") ??
-      supplies.find((each) => each.use === "day" && each.per === "member");
+      supplies.find((each) => each.use === "day" && each.per === "member")
+    );
+  }
+
+  function overworldFoodShort(supplies: readonly WorldSupply[], state: { short: Record<string, number> }) {
+    const food = overworldFood(supplies);
     return food ? (state.short[food.id] ?? 0) : 0;
   }
 
@@ -3026,6 +3055,7 @@ export function createOverworld(db: DB) {
     overworldPlace,
     townOf,
     overworldUseSupplies,
+    overworldFedByStory,
     overworldEatToldTime,
     overworldProvisionsPrice,
   };

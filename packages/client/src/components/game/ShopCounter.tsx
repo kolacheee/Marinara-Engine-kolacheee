@@ -66,7 +66,7 @@ export function ShopGoods({
         const first = goods.find((each) => each.supply === good.supply) === good;
         return (
           <li key={good.name} className="flex flex-wrap items-center justify-between gap-x-2">
-            <span className="min-w-0 flex-1">
+            <span className="min-w-32 flex-1">
               <span className="block truncate text-white/85">{good.name}</span>
               <span className="block text-[0.65rem] text-white/50">
                 {good.supply === "vehicle"
@@ -123,7 +123,7 @@ function SellRow({
   const name = offer.quality ? `${t(`game.quality.${offer.quality}`)} ${offer.item}` : offer.item;
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-2">
-      <span className="min-w-0 flex-1">
+      <span className="min-w-32 flex-1">
         <span className="block truncate text-white/85">{name}</span>
         <span className="block text-[0.65rem] text-white/50">
           {t("game.overworld3d.shopHeld", { have: offer.held })}

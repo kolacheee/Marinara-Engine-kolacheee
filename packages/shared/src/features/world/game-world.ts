@@ -426,6 +426,12 @@ export function worldWhereYouAreText(
       around.length ? `, in ${around.map((each) => describe(kit, each, present)).join(", ")}` : ""
     }.`,
   );
+  // (Sonnet wasteland playtest, 2026-12-23: asked for work in a shop, the party was put back on the highway to another
+  // town and ambushed there)
+  if (place.rank !== undefined)
+    lines.push(
+      `- They have arrived and are there now. The scene plays in ${place.name} until the player leaves it: don't put them back on the road or in another settlement.`,
+    );
   if (place.tags.length) lines.push(`- Known for: ${place.tags.map((tag) => labelOf(kit.placeTags, tag)).join(", ")}.`);
   if (place.note) lines.push(`- ${place.note}`);
   lines.push(

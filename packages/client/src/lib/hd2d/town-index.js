@@ -218,7 +218,7 @@ export function shopKind(kit, key) {
 export function spotWords(index, key, info = {}) {
   const g = index.greats.find((each) => each.key === key), say = index.say;
   const q = index.quarterOf(g ? g.ward : info.ward);
-  const where = q ? ` in ${say(q.name)}` : info.street ? ` on ${info.street}` : '';
+  const where = q ? ` in ${say(q.name)}` : info.street ? ` on ${say(info.street)}` : '';
   if (g) return `the ${lc(say(g.label))}${where}`;
   // "a goldsmith's shop", and of a trade already told as its shops: "a seafood shop", "a noodle bar", "a bakery"
   const an = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');

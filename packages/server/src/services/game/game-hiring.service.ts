@@ -56,12 +56,13 @@ export function createGameHiring(db: DB) {
   const chats = createChatsStorage(db);
   async function context(chatId: string, meta: Record<string, unknown>) {
     const place = await gameRosterPlace(db, chatId, meta);
-    const reason: GameHiringReason | undefined = (await gameFightOn(db, chatId, meta))
-      ? "combat"
-      : meta.gameDungeonMap
-        ? "dungeon"
-        : !place.settlement
-          ? "place"
+    // Away from a settlement there is no board at all, in a fight too (Sonnet wasteland playtest, 2026-12-23).
+    const reason: GameHiringReason | undefined = !place.settlement
+      ? "place"
+      : (await gameFightOn(db, chatId, meta))
+        ? "combat"
+        : meta.gameDungeonMap
+          ? "dungeon"
           : undefined;
     return { place, reason };
   }
