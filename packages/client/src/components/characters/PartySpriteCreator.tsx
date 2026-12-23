@@ -104,7 +104,10 @@ function usePictureQueue(studio: Studio | null) {
   const timer = useRef(0);
   const drain = useCallback(() => {
     timer.current = 0;
-    const next = waiting.current.entries().next().value;
+    // in reading order, whichever came into view first
+    const [next] = [...waiting.current].sort(([a], [b]) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    );
     if (!next) return;
     waiting.current.delete(next[0]);
     next[1]();
