@@ -93,6 +93,13 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
   const lines = (next.metadata.gameActsPending as { lines: string[] }).lines;
   assert.match(lines.join("\n"), /told of a personal matter.*Cy[\s\S]*lost Bo/u);
   assert.match(JSON.stringify(next.metadata.gameJournal), /Bo has left the company\./u);
+  // a warning not yet heard in a turn holds them: one long walk can't warn and lose them unseen (Sonnet company
+  // playtest, 2026-12-23)
+  const unheard = {
+    ...meta,
+    gameActsPending: { lines: ["heard from Bo that they will leave within the week unless things change"] },
+  };
+  assert.deepEqual(loyaltyDayPatch(unheard, { ...now, day: 10 })!.characterIds, ["id-ana", "id-bo"]);
   // a hungry day wears on everybody
   const starved = loyaltyDayPatch(meta, { ...now, day: 10, hungry: true })!;
   assert.equal(gameLoyaltyBook(starved.metadata).ana!.warned, 10);

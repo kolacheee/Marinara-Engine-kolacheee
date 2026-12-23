@@ -18,6 +18,8 @@ export function useGameHiring(chatId: string | null) {
         client.invalidateQueries({ queryKey: ["chats"] }),
         client.invalidateQueries({ queryKey: ["game"] }),
         client.invalidateQueries({ queryKey: ["game-inventory", chatId] }),
+        // the company's books and reserve change with a hire (Sonnet company playtest, 2026-12-23: Books stale)
+        client.invalidateQueries({ queryKey: ["game-company", chatId] }),
       ]);
     },
   });

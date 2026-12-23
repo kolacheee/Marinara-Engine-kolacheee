@@ -4,6 +4,7 @@ import {
   companyContext,
   applyWorldTags,
   companyJobReason,
+  companyThe,
   companyOrdersSchema,
   companyConvoy,
   companyCapacity,
@@ -269,3 +270,8 @@ for (let day = 2; day <= 95; day++) {
 const once = settleCompany(meta, 95 * 1440);
 assert.deepEqual(daily.gameCompany, once.company);
 console.info("company property shared regressions passed");
+// a building's words read once with their article (Sonnet company playtest, 2026-12-23: "the a cooper's workshop")
+assert.deepEqual(
+  ["a cooper's workshop", "the old mill", "warehouse on the market street", "our stall"].map(companyThe),
+  ["the cooper's workshop", "the old mill", "the warehouse on the market street", "our stall"],
+);

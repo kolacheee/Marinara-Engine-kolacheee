@@ -83,7 +83,15 @@ export function loyaltyDayPatch(
   if (now.hungry && last !== null)
     for (const name of names.filter((each) => !posted.has(each)))
       for (let day = 0; day < Math.min(3, now.day - last); day++) book = gameLoyaltyAfter(book, name, "hungry").book;
-  const told = gameLoyaltyDay(book, names, now.day);
+  const day = gameLoyaltyDay(book, names, now.day);
+  // Nobody walks out before the party has heard their warning in a turn: a warning still waiting in the acts to be told
+  // holds them, so one long walk can't warn and lose the whole company unseen (Sonnet company playtest, 2026-12-23: a
+  // 9-day walk ended with five gone and only journal lines to say so).
+  const unheard = ((meta.gameActsPending as WorldActsPending | undefined)?.lines ?? []).join("\n");
+  const told = {
+    ...day,
+    leaves: day.leaves.filter((name) => !unheard.includes(`heard from ${name} that they will leave`)),
+  };
   const lines = [
     ...told.warns.map((name) => `heard from ${name} that they will leave within the week unless things change`),
     ...told.raises.map(

@@ -8,6 +8,7 @@
 
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { RulesetSupplyOut } from "../rulesets/supplies.js";
+import { MARINARA_CONSUMABLES } from "../marinara-items.js";
 import { worldKitArtFamily } from "./art-family.js";
 import type { GameWorld } from "./game-world.js";
 import { worldMeals, worldRecipeOutputName } from "./gather.js";
@@ -99,6 +100,14 @@ const SHOP_ALIASES: Record<string, RegExp> = {
   water:
     /\b(clean|fresh|drinking|bottled|purified|boiled) water\b|\bwater (rations?|bottles?|jugs?|flasks?|skins?)\b|\b(canteens?|waterskins?)\b/i,
 };
+
+/** The rations a fight leaves or a shop sells as a stamina item (Hard-tack, a Ration Bar, Steamed Buns): food too,
+ *  eaten after the party's own (Sonnet company playtest, 2026-12-23: out of provisions with a Hard-tack in the bag). */
+const FIGHT_RATIONS = [
+  ...new Set(
+    MARINARA_CONSUMABLES.filter((each) => each.id === "stamina-1").flatMap((each) => Object.values(each.names)),
+  ),
+];
 
 /** What a settlement's shop sells of the setting's supplies (fork): food and light in every place, a tent and
  *  a vehicle's upkeep from a village up, priced off the kit's cheapest everyday good (a meal). Goods the kit's
@@ -298,7 +307,7 @@ export function worldSupplies(
     {
       id: "provisions",
       label: "Provisions",
-      names: [...new Set([...meals.plain, ...shopped("provisions"), f.food, ...meals.fine])],
+      names: [...new Set([...meals.plain, ...shopped("provisions"), f.food, ...FIGHT_RATIONS, ...meals.fine])],
       stock: f.food,
       use: "day",
       per: "member",

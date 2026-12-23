@@ -140,3 +140,12 @@ for (const kit of WORLD_STARTER_KITS) {
   const provisions = worldSupplies(game).find((supply) => supply.id === "provisions")!;
   assert(provisions.stock && !worldMeals(game).fine.includes(provisions.stock), kit.id);
 }
+
+// A fight's ration (Hard-tack, a Ration Bar) is food too, eaten before a fine meal (Sonnet company playtest,
+// 2026-12-23: out of provisions with a Hard-tack in the bag).
+for (const kit of WORLD_STARTER_KITS) {
+  const game = { kit } as unknown as GameWorld;
+  const names = worldSupplies(game).find((supply) => supply.id === "provisions")!.names;
+  assert(names.includes("Hard-tack") && names.includes("Ration Bar"), kit.id);
+  for (const fine of worldMeals(game).fine) assert(names.indexOf("Hard-tack") < names.indexOf(fine), kit.id);
+}
