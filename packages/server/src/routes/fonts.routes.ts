@@ -1,5 +1,7 @@
 import type { FastifyInstance } from "fastify";
+import { RESOURCE_LIST_RATE_LIMIT } from "../middleware/rate-limit.js";
 import { logger } from "../lib/logger.js";
+import { NotAvailableOnDeviceError } from "../lib/app-error.js";
 import { extname, basename } from "../platform/host-path.js";
 import { listFolderEntries, makeFolderSync } from "../platform/files.js";
 import { openMediaStore } from "../platform/media-store.js";
@@ -313,7 +315,7 @@ async function replaceManagedGoogleFontFiles(
 
 export async function fontsRoutes(app: FastifyInstance) {
   /** List available custom fonts from data/fonts/ */
-  app.get("/", async () => {
+  app.get("/", { config: { rateLimit: RESOURCE_LIST_RATE_LIMIT } }, async () => {
     ensureDir();
     const names = await fontFolderFileNames();
     const metadata = await readFontMetadata();
@@ -376,6 +378,7 @@ export async function fontsRoutes(app: FastifyInstance) {
     try {
       await openFolderInFileManager(fontFiles.root);
     } catch (err) {
+      if (err instanceof NotAvailableOnDeviceError) throw err;
       logger.warn(err, "Could not open fonts folder");
       return reply.status(500).send({ error: "Could not open fonts folder" });
     }

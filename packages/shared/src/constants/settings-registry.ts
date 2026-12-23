@@ -19,6 +19,8 @@ export type SettingsSectionId =
   | "game-playback"
   | "overall-generations"
   | "image-generation"
+  | "style-profiles"
+  | "image-canvases"
   | "video-generation"
   | "game-assets"
   | "app-style"

@@ -132,6 +132,8 @@ import {
 import { scrollBehavior } from "../../lib/reduced-motion";
 import { overworld3dOn } from "./Overworld3dView";
 
+const TACTICAL_PANEL_CLASS = cn(GAME_SECTION_CLASS, "mari-tactical-panel");
+
 // Props
 
 interface TacticalCombatUIProps {
@@ -2037,8 +2039,8 @@ export function TacticalCombatUI({
             style={{ x: actionMenuX, y: actionMenuY }}
             data-game-section="tactical-actions"
             className={cn(
-              GAME_SECTION_CLASS,
-              "pointer-events-auto w-full max-w-md rounded-2xl border border-[var(--border)] bg-slate-900/85 p-3 shadow-2xl backdrop-blur-md sm:w-72",
+              TACTICAL_PANEL_CLASS,
+              "pointer-events-auto w-full max-w-md rounded-2xl border border-[var(--border)] p-3 shadow-2xl backdrop-blur-md sm:w-72",
             )}
           >
             <div className="mb-2 flex cursor-grab items-center justify-between active:cursor-grabbing">
@@ -2062,7 +2064,7 @@ export function TacticalCombatUI({
             {ui.kind === "unit" && (
               <>
                 {selectedUnit.hasMoved && !selectedUnit.hasActed && (
-                  <p className="mb-2 flex items-center gap-1.5 rounded-lg bg-white/5 px-2 py-1.5 text-[0.7rem] italic text-white/60">
+                  <p className="mb-2 flex items-center gap-1.5 rounded-lg bg-white/5 px-2 py-1.5 text-[0.7rem] italic text-white/70">
                     <Footprints className="h-3.5 w-3.5 text-[var(--primary)]" />
                     {localizeUi("ui.game.tacticalcombatui.alreadyMovedChooseAnAction")}
                   </p>
@@ -2120,7 +2122,7 @@ export function TacticalCombatUI({
                     <ActionButton
                       icon={Wind}
                       label={localizeUi("ui.game.tacticalcombatui.resetMove")}
-                      color="text-white/60"
+                      color="text-white/70"
                       onClick={() => setStagedMove(null)}
                       disabled={animating}
                     />
@@ -2189,7 +2191,7 @@ export function TacticalCombatUI({
                         )}
                       >
                         <span className="font-semibold">{skill.name}</span>
-                        <span className="flex items-center gap-1.5 text-[0.65rem] text-white/60">
+                        <span className="flex items-center gap-1.5 text-[0.65rem] text-white/70">
                           <span className="uppercase">{skill.type}</span>
                           {(skill.slotLevel || skill.mpCost > 0) && (
                             <span className="text-sky-300">
@@ -2228,7 +2230,7 @@ export function TacticalCombatUI({
                 <button
                   type="button"
                   onClick={() => setUi({ kind: "unit", unitId: selectedUnit.id })}
-                  className="mt-1 text-center text-xs text-white/50 hover:text-white"
+                  className="mt-1 text-center text-xs text-white/70 hover:text-white"
                 >
                   {localizeUi("ui.game.tacticalcombatui.back")}
                 </button>
@@ -2256,7 +2258,7 @@ export function TacticalCombatUI({
                           : localizeUi("ui.game.tacticalcombatui.selectAnAlly")}
                 </p>
                 {targetIds.size === 0 && (
-                  <p className="text-xs italic text-white/50">
+                  <p className="text-xs italic text-white/70">
                     {(() => {
                       if (ui.action === "item") {
                         if (itemScope === "enemy") return localizeUi("game.combat.target.noEnemies");
@@ -2298,8 +2300,8 @@ export function TacticalCombatUI({
                       onClick={confirmTarget}
                       disabled={animating}
                       className={cn(
-                        "flex-1 rounded-lg border border-[var(--destructive)]/50 bg-[var(--destructive)]/80 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-[var(--destructive)]",
-                        animating && "cursor-not-allowed opacity-40 hover:bg-[var(--destructive)]/80",
+                        "flex-1 rounded-lg border border-[var(--destructive)]/50 bg-[var(--destructive)] px-3 py-2 text-sm font-bold text-[var(--destructive-foreground)] transition-[filter] enabled:hover:brightness-95",
+                        animating && "cursor-not-allowed opacity-40",
                       )}
                     >
                       {localizeUi("ui.game.tacticalcombatui.confirm")}
@@ -2329,14 +2331,14 @@ export function TacticalCombatUI({
           <div
             data-game-section="tactical-log"
             className={cn(
-              GAME_SECTION_CLASS,
-              "ml-auto h-full w-full max-w-sm border-l border-[var(--border)] bg-slate-950/95 backdrop-blur",
+              TACTICAL_PANEL_CLASS,
+              "ml-auto h-full w-full max-w-sm border-l border-[var(--border)] backdrop-blur",
             )}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
               <span className="text-sm font-bold">{localizeUi("ui.game.gamecombatui.combatLog")}</span>
-              <button type="button" onClick={() => setLogOpen(false)} className="text-white/50 hover:text-white">
+              <button type="button" onClick={() => setLogOpen(false)} className="text-white/70 hover:text-white">
                 <X size={18} />
               </button>
             </div>
@@ -2351,7 +2353,7 @@ export function TacticalCombatUI({
                       ev.kind === "crit" && "font-semibold text-amber-300",
                       ev.kind === "defeat" && "text-red-300",
                       ev.kind === "heal" && "text-emerald-300",
-                      ev.kind === "miss" && "italic text-white/50",
+                      ev.kind === "miss" && "italic text-white/70",
                     )}
                   >
                     {ev.message ? localizeUi(ev.message.key, { ...ev.message.params, defaultValue: ev.text }) : ev.text}
@@ -2370,8 +2372,8 @@ export function TacticalCombatUI({
           <div
             data-game-section="tactical-confirm"
             className={cn(
-              GAME_SECTION_CLASS,
-              "w-full max-w-xs rounded-2xl border border-[var(--border)] bg-slate-900 p-5 text-center",
+              TACTICAL_PANEL_CLASS,
+              "w-full max-w-xs rounded-2xl border border-[var(--border)] p-5 text-center",
             )}
           >
             <Flag className="mx-auto mb-2 h-6 w-6 text-amber-300" />
@@ -2382,7 +2384,7 @@ export function TacticalCombatUI({
               <button
                 type="button"
                 onClick={confirmFlee}
-                className="flex-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/20 px-3 py-2 text-sm font-bold text-[var(--primary)] transition-colors hover:bg-[var(--primary)]/30"
+                className="flex-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/20 px-3 py-2 text-sm font-bold text-[var(--mari-tactical-primary-text)] transition-colors hover:bg-[var(--primary)]/30"
               >
                 {localizeUi("ui.game.tacticalcombatui.flee")}
               </button>
@@ -2404,8 +2406,8 @@ export function TacticalCombatUI({
           <div
             data-game-section="tactical-confirm"
             className={cn(
-              GAME_SECTION_CLASS,
-              "w-full max-w-xs rounded-2xl border border-[var(--border)] bg-slate-900 p-5 text-center",
+              TACTICAL_PANEL_CLASS,
+              "w-full max-w-xs rounded-2xl border border-[var(--border)] p-5 text-center",
             )}
           >
             <RotateCcw className="mx-auto mb-2 h-6 w-6 text-[var(--primary)]" />
@@ -2419,7 +2421,7 @@ export function TacticalCombatUI({
                   setRestartConfirm(false);
                   restartBattle();
                 }}
-                className="flex-1 rounded-lg border border-[var(--destructive)]/40 bg-[var(--destructive)]/20 px-3 py-2 text-sm font-bold text-[var(--destructive)] transition-colors hover:bg-[var(--destructive)]/30"
+                className="flex-1 rounded-lg border border-[var(--destructive)]/40 bg-[var(--destructive)]/20 px-3 py-2 text-sm font-bold text-[var(--mari-tactical-danger-text)] transition-colors hover:bg-[var(--destructive)]/30"
               >
                 {localizeUi("ui.game.tacticalcombatui.restart")}
               </button>
@@ -2740,7 +2742,7 @@ function ForecastPanel({
     >
       <ForecastSide
         unit={attacker}
-        tone="text-[var(--primary)]"
+        tone="text-[var(--mari-tactical-primary-text)]"
         headerBg="bg-[var(--primary)]/20"
         damage={forecast.damage}
         hit={forecast.hitChance}
@@ -2749,7 +2751,7 @@ function ForecastPanel({
       {forecast.counter && defender ? (
         <ForecastSide
           unit={defender}
-          tone="text-[var(--destructive)]"
+          tone="text-[var(--mari-tactical-danger-text)]"
           headerBg="bg-[var(--destructive)]/20"
           label={localizeUi("ui.game.forecastpanel.counters")}
           damage={forecast.counter.damage}
@@ -2757,7 +2759,7 @@ function ForecastPanel({
           crit={forecast.counter.critChance}
         />
       ) : (
-        <div className="flex flex-col items-center justify-center gap-1 rounded-lg bg-white/5 text-center text-[0.65rem] text-white/40">
+        <div className="flex flex-col items-center justify-center gap-1 rounded-lg bg-white/5 text-center text-[0.65rem] text-white/70">
           <span className="font-semibold">{defender?.name ?? "Target"}</span>
           {defender && <ClassChip unit={defender} muted />}
           <span>{localizeUi("ui.game.forecastpanel.noCounter")}</span>
@@ -2789,21 +2791,21 @@ function ForecastSide({
     <div className="overflow-hidden rounded-lg bg-white/5">
       <div className={cn("truncate px-1.5 py-1 text-[0.65rem] font-bold", headerBg, tone)}>
         {unit.name}
-        {label && <span className="font-normal text-white/50"> {label}</span>}
+        {label && <span className="font-normal text-white/70"> {label}</span>}
       </div>
       <div className="px-1.5 pb-1.5 pt-1">
         <div className="mb-1">
           <ClassChip unit={unit} />
         </div>
         <div className="flex items-baseline gap-1">
-          <Sword className="h-3 w-3 text-white/50" />
+          <Sword className="h-3 w-3 text-white/70" />
           <span className="text-base font-black text-white">{damage}</span>
         </div>
-        <div className="flex justify-between text-[0.6rem] text-white/60">
+        <div className="flex justify-between text-[0.6rem] text-white/70">
           <span>
             {localizeUi("ui.game.forecastside.hit")} {Math.round(hit)}%
           </span>
-          <span className="text-amber-300/80">
+          <span className="text-amber-300">
             {localizeUi("ui.game.forecastside.crit")} {Math.round(crit)}%
           </span>
         </div>
@@ -2825,12 +2827,12 @@ function ClassChip({ unit, muted }: { unit: TacticalUnit; muted?: boolean }) {
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold",
-        muted ? "text-white/50" : "text-white/80",
+        muted ? "text-white/70" : "text-white/80",
       )}
     >
-      <Icon className={cn("h-3 w-3", muted ? "text-white/50" : "text-[var(--primary)]")} />
+      <Icon className={cn("h-3 w-3", muted ? "text-white/70" : "text-[var(--primary)]")} />
       <span>{own ?? profile.label}</span>
-      <span className="text-white/45">· {rangeText(unit.attackRange)}</span>
+      <span className="text-white/70">· {rangeText(unit.attackRange)}</span>
     </span>
   );
 }
@@ -2865,8 +2867,8 @@ function TileInspect({
       dragConstraints={constraintsRef}
       data-game-section="tactical-inspect"
       className={cn(
-        GAME_SECTION_CLASS,
-        "pointer-events-auto absolute left-2 top-24 z-20 w-44 rounded-xl border border-[var(--border)] bg-slate-900/95 p-2.5 text-xs shadow-xl backdrop-blur sm:left-4 sm:top-16",
+        TACTICAL_PANEL_CLASS,
+        "pointer-events-auto absolute left-2 top-24 z-20 w-44 rounded-xl border border-[var(--border)] p-2.5 text-xs shadow-xl backdrop-blur sm:left-4 sm:top-16",
       )}
     >
       <div className="mb-1 flex cursor-grab items-center justify-between active:cursor-grabbing">
@@ -2874,11 +2876,11 @@ function TileInspect({
           <GripVertical className="h-3 w-3 text-white/40" />
           {tileWords?.[terrain] ?? info.label}
         </span>
-        <button type="button" onClick={onClose} className="text-white/40 hover:text-white">
+        <button type="button" onClick={onClose} className="text-white/70 hover:text-white">
           <X size={13} />
         </button>
       </div>
-      <div className="flex gap-2 text-[0.65rem] text-white/60">
+      <div className="flex gap-2 text-[0.65rem] text-white/70">
         {elevationAt(state.grid, tile.x, tile.y) > 0 && (
           <span>{localizeUi("ui.game.tileinspect.height", { height: elevationAt(state.grid, tile.x, tile.y) })}</span>
         )}
@@ -2903,7 +2905,7 @@ function TileInspect({
             {unit.isPlayer && <Crown className="h-3 w-3 text-amber-300" />}
             {unit.isBoss && <Skull className="h-3 w-3 text-[var(--destructive)]" />}
             <span className="truncate">{unit.name}</span>
-            <span className="ml-auto text-[0.6rem] text-white/40">
+            <span className="ml-auto text-[0.6rem] text-white/70">
               {localizeUi("ui.game.tileinspect.lv")} {unit.level}
             </span>
           </div>
@@ -2923,7 +2925,7 @@ function TileInspect({
               </>
             )}
           </div>
-          <div className="mt-1 flex flex-wrap gap-x-2 text-[0.6rem] text-white/50">
+          <div className="mt-1 flex flex-wrap gap-x-2 text-[0.6rem] text-white/70">
             <span>
               {localizeUi("ui.game.tileinspect.atk")} {unit.attack}
             </span>

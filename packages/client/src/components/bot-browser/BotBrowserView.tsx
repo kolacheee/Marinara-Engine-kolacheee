@@ -4,6 +4,7 @@
 import { saveBlobToDevice } from "../../lib/file-download";
 import { crc32 } from "../../lib/crc32";
 import { readBlobAsDataUrl } from "../../lib/read-file";
+import { api } from "../../lib/api-client";
 import { useState, useCallback, useEffect, useId, useLayoutEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -45,7 +46,7 @@ import { HelpTooltip } from "../ui/HelpTooltip";
 import { DescriptionSplitDialog } from "../characters/DescriptionSplitDialog";
 import { requestMariDescriptionSplit } from "../../lib/description-split-mari";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
-import { characterKeys, fetchAllCharacterPages } from "../../hooks/use-characters";
+import { characterKeys } from "../../hooks/use-characters";
 import { fetchAllLorebookPages, lorebookKeys } from "../../hooks/use-lorebooks";
 import { regexKeys } from "../../hooks/use-regex-scripts";
 import { parsePngCharacterCard } from "../../lib/png-parser";
@@ -458,13 +459,13 @@ async function filterPersonaImportTags(sourceTags: string[], mode: TagImportMode
   if (mode === "all" || sourceTags.length === 0) return sourceTags;
   if (mode === "none") return [];
 
-  // #9114: one page per request; the whole library is drained for the tag comparison.
-  const characters = await fetchAllCharacterPages<{ data?: unknown }>();
-  const existingTagKeys = new Set(
-    characters
-      .flatMap((character) => readCardTags(optionalRecord(character.data)?.tags))
-      .map((tag) => tag.toLocaleLowerCase()),
-  );
+  // Tags a character or a persona already has, as the Import Persona window keeps (#11301).
+  const libraries = await Promise.all([
+    api.get<string[]>("/characters/catalog/tags"),
+    api.get<string[]>("/characters/catalog/tags?library=persona"),
+  ]);
+  // Source tags come trimmed (readCardTags); a stored tag may keep its spaces.
+  const existingTagKeys = new Set(libraries.flat().map((tag) => tag.trim().toLocaleLowerCase()));
   return sourceTags.filter((tag) => existingTagKeys.has(tag.toLocaleLowerCase()));
 }
 
@@ -2811,7 +2812,7 @@ export function BotBrowserView() {
       className={
         overhaulLook
           ? "mari-chrome-token-scope ov-bb flex h-full min-h-0 flex-col overflow-hidden bg-[var(--background)] text-[var(--ov-text)]"
-          : "mari-chrome-token-scope flex h-full min-h-0 flex-col overflow-hidden bg-[radial-gradient(circle_at_top_left,_color-mix(in_srgb,var(--marinara-chat-chrome-accent)_14%,transparent),_transparent_30%),radial-gradient(circle_at_top_right,_color-mix(in_srgb,var(--marinara-chat-chrome-text)_10%,transparent),_transparent_26%),var(--background)] text-[var(--marinara-chat-chrome-panel-text)]"
+          : "mari-chrome-token-scope flex h-full min-h-0 flex-col overflow-hidden bg-[var(--marinara-editor-bg)] text-[var(--marinara-chat-chrome-panel-text)]"
       }
     >
       {/* ═══ Header ═══ */}
@@ -4224,7 +4225,7 @@ function DetailView({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-center gap-2 bg-[var(--background)] px-4 py-2">
+      <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-center gap-2 bg-[var(--marinara-editor-bg)] px-4 py-2">
         <button
           type="button"
           onClick={onBack}
