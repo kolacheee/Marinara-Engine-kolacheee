@@ -1,5 +1,5 @@
 // A practice bout (fork): offered over the first real fight, coached a card at a time, and gone without a trace.
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { openGame, seedFight } from "./game-ruleset-fight-fixture.js";
 
@@ -17,8 +17,7 @@ const unit = (id: string, name: string, side: "player" | "enemy") => ({
   level: 1,
 });
 
-test("the first fight offers a practice bout, which teaches and leaves no trace", async ({ page, request }) => {
-  test.setTimeout(240_000);
+async function openFight(page: Page, request: APIRequestContext, combatStyle: "classic" | "tactical") {
   const created = await request.post("/api/game/create", {
     data: {
       name: "Practice",
@@ -31,7 +30,7 @@ test("the first fight offers a practice bout, which teaches and leaves no trace"
         gmMode: "standalone",
         rating: "sfw",
         partyCharacterIds: [],
-        combatStyle: "classic",
+        combatStyle,
         combatDirector: true,
         marinaraClasses: true,
       },
@@ -60,12 +59,18 @@ test("the first fight offers a practice bout, which teaches and leaves no trace"
         mechanics: [],
         dialogueCues: [],
         startMessageId: anchor,
-        combatStyle: "classic",
+        combatStyle,
       },
     },
   });
   expect(patched.ok(), await patched.text()).toBeTruthy();
   await openGame(page, chatId);
+  return chatId;
+}
+
+test("the first fight offers a practice bout, which teaches and leaves no trace", async ({ page, request }) => {
+  test.setTimeout(240_000);
+  const chatId = await openFight(page, request, "classic");
   const offer = page.getByTestId("combat-practice-offer");
   await expect(offer).toBeVisible({ timeout: 60_000 });
   await page.screenshot({ path: test.info().outputPath("offer.png") });
@@ -101,6 +106,28 @@ test("the first fight offers a practice bout, which teaches and leaves no trace"
   const chats = (await (await request.get("/api/chats")).json()) as Array<{ name: string }>;
   expect(chats.some((chat) => chat.name === "Practice bout")).toBe(false);
   await request.delete(`/api/chats/${chatId}?force=true`);
+});
+
+test("on a Tactical board the coach says how a turn begins before it speaks of lit squares", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(240_000);
+  await openFight(page, request, "tactical");
+  await page.getByTestId("combat-practice-offer").getByRole("button", { name: "Practice first" }).click();
+  const bout = page.getByTestId("combat-practice");
+  const step = bout.getByTestId("combat-practice-step");
+  await expect(step).toContainText("Begin Ayla’s turn", { timeout: 60_000 });
+  await bout.getByRole("button", { name: "Begin Ayla’s turn", exact: true }).click();
+  await expect(step).toContainText("lit squares", { timeout: 30_000 });
+  const confirm = bout.getByRole("button", { name: "Confirm Move" });
+  await page.screenshot({ path: test.info().outputPath("lit.png") });
+  for (const tile of await bout.locator("[data-tile]").all()) {
+    await tile.dispatchEvent("click");
+    if (await confirm.isVisible()) break;
+  }
+  await confirm.click();
+  await expect(step).toHaveAttribute("data-step", "attack", { timeout: 30_000 });
 });
 
 test("a game on a ruleset practises by its own rules, against its weakest kind of foe", async ({ request }) => {

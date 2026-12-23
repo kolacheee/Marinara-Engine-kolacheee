@@ -19,7 +19,6 @@ const chats = createChatsStorage(db);
 const app = Fastify();
 app.decorate("db", db);
 await app.register(combatDirectorRoutes, { prefix: "/d" });
-const DEBUG = !!process.env.PRACTICE_DEBUG;
 try {
   const game = (await chats.create({ name: "Real", mode: "game", characterIds: [] } as never))!;
   await chats.patchMetadata(game.id, {
@@ -87,16 +86,6 @@ try {
         await send({ type: "tactical", action: { type: "wait", unitId: me.id } });
         if (turns > 6) break;
       }
-      if (DEBUG)
-        console.log(
-          style,
-          turns,
-          view.stage,
-          view.actorId,
-          view.enemies.map((one) => `${one.hp}/${one.maxHp}`).join(),
-          view.party.map((one) => `${one.hp}/${one.maxHp} mp${one.mp}`).join(),
-          JSON.stringify(view.log.filter((line) => line.source === "manual").slice(-3)),
-        );
     }
     if (style === "classic") {
       assert.equal(view.outcome, "victory", "the partner loses to plain attacks");

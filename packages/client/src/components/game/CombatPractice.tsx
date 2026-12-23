@@ -175,6 +175,7 @@ function PracticeCoach({
     () => ({
       name: view?.party[0]?.name ?? "",
       partner: view?.enemies[0]?.name ?? t("game.combat.practice.partner"),
+      action: t("game.combat.director.begin", { name: view?.party[0]?.name ?? "" }),
     }),
     [view, t],
   );
@@ -196,7 +197,9 @@ function PracticeCoach({
                     ? "game.combat.practice.step.mercy"
                     : view?.style === "ruleset" && step === "attack"
                       ? "game.combat.practice.step.act"
-                      : `game.combat.practice.step.${step}`,
+                      : view?.style === "tactical" && view.stage === "select" && step !== "companions"
+                        ? "game.combat.practice.step.begin"
+                        : `game.combat.practice.step.${step}`,
                   words,
                 )
               : t("game.combat.practice.free")}

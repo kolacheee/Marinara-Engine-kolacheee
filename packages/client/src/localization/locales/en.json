@@ -4857,6 +4857,7 @@
   "game.combat.practice.start": "Practice first",
   "game.combat.practice.step.act": "Choose an action for {{name}}, then who it is for. Each one tells you what it costs.",
   "game.combat.practice.step.attack": "Choose Attack, then pick {{partner}}.",
+  "game.combat.practice.step.begin": "Press “{{action}}” below. On this board you choose whose turn comes first.",
   "game.combat.practice.step.companions": "Companions fight on their own. To play one yourself, take them over in the turn order.",
   "game.combat.practice.step.defend": "Defend once. You take less damage until your next turn, which helps when you are hurt or low on MP.",
   "game.combat.practice.step.finish": "Bring {{partner}} down to end it. In a real fight you can also use items, or flee.",
