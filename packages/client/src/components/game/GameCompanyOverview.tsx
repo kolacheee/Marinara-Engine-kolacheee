@@ -148,17 +148,21 @@ function Summary({ view }: { view: CompanyView }) {
   const { t } = useTranslation();
   const { company } = view;
   const money = (amount: number) => worldHomeSaid(amount, company.currency);
-  // every coin as carried, not rounded to two kinds as a price is (Sonnet company playtest, 2026-12-23: 9 copper left
-  // out of "2 gold 6 silver")
-  const held = new Map<(typeof company.currency)[number], number>();
-  for (const stack of view.inventory) {
+  // every coin, not rounded to two kinds as a price is (Sonnet company playtest, 2026-12-23: 9 copper left out of
+  // "2 gold 6 silver"), and carried up into the larger coins (then "1 gold 1 silver 188 copper" was hard to read)
+  const total = view.inventory.reduce((sum, stack) => {
     const coin = company.currency.find((each) => (stack.item ? each.item === stack.item : each.name === stack.name));
-    if (coin) held.set(coin, (held.get(coin) ?? 0) + stack.quantity);
-  }
-  const purse = [...held]
-    .filter(([, count]) => count > 0)
-    .sort(([a], [b]) => b.value - a.value)
-    .map(([coin, count]) => worldHomeSaid(count * coin.value, [coin]))
+    return sum + (coin ? coin.value * stack.quantity : 0);
+  }, 0);
+  let rest = total;
+  const purse = [...company.currency]
+    .filter((coin) => coin.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .flatMap((coin) => {
+      const count = Math.floor(rest / coin.value);
+      rest -= count * coin.value;
+      return count > 0 ? [worldHomeSaid(count * coin.value, [coin])] : [];
+    })
     .join(" ");
   const kept = company.buildings.filter((building) => !building.lapsed);
   const monthly = kept.reduce(
@@ -174,6 +178,15 @@ function Summary({ view }: { view: CompanyView }) {
       ...(companyTaxed(building) ? [building.tax.nextDay] : []),
     ])
     .sort((a, b) => a - b)[0];
+  // what falls due on that day, not the month's whole (Sonnet company playtest, 2026-12-23: "1 gold 2 silver ... next
+  // due on day 69" when only the stall's 1 gold 1 silver was)
+  const dueThen = kept.reduce(
+    (sum, building) =>
+      sum +
+      (building.how === "rented" && building.nextRentDay === due ? building.rentPerMonth : 0) +
+      (companyTaxed(building) && building.tax.nextDay === due ? building.tax.perMonth : 0),
+    0,
+  );
   const carts = company.carts ?? [];
   const permits = Object.values(company.permits ?? {}).filter(
     (permit) => view.day === undefined || permit.until >= view.day,
@@ -183,7 +196,9 @@ function Summary({ view }: { view: CompanyView }) {
       <h3 className="mb-1 font-semibold">{t("game.overview.books")}</h3>
       <p>{t("game.overview.purse", { money: purse || t("game.overview.nothing") })}</p>
       <p>
-        {monthly ? t("game.overview.monthly", { money: money(monthly), day: due }) : t("game.overview.monthlyNone")}
+        {monthly
+          ? t("game.overview.monthly", { money: money(monthly), next: money(dueThen), day: due })
+          : t("game.overview.monthlyNone")}
       </p>
       <p>
         {[
@@ -221,9 +236,12 @@ function Property({ view, placeId }: { view: CompanyView; placeId: string }) {
           <p key={building.words} className="first-letter:uppercase">
             {[
               building.words,
-              building.how === "rented"
-                ? t("game.overview.rent", { price: money(building.rentPerMonth), day: building.nextRentDay })
-                : t(`game.company.tenure.${building.how}`),
+              // an ended rental says only that it ended (Sonnet company playtest, 2026-12-23)
+              building.lapsed
+                ? null
+                : building.how === "rented"
+                  ? t("game.overview.rent", { price: money(building.rentPerMonth), day: building.nextRentDay })
+                  : t(`game.company.tenure.${building.how}`),
               companyTaxed(building)
                 ? t("game.overview.tax", {
                     tax: money(building.tax.perMonth),
