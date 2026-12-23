@@ -8,7 +8,7 @@
 // ──────────────────────────────────────────────
 import { WORLD_DAYS_PER_CELL } from "./compile.js";
 import type { GameWorld } from "./game-world.js";
-import { WORLD_ROAM_AT_PLACE, worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
+import { worldPlaceReach, worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 
 export interface WorldPoint {
   x: number;
@@ -127,7 +127,7 @@ export function worldRoamSteps(
   // way, so the steps that cross the town are taken at a cell an hour at most.
   const towns = game.world.places.filter((place) => place.rank !== undefined);
   const inTown = (point: WorldPoint) =>
-    towns.some((place) => Math.hypot(place.at.x - point.x, place.at.y - point.y) <= WORLD_ROAM_AT_PLACE);
+    towns.some((place) => Math.hypot(place.at.x - point.x, place.at.y - point.y) <= worldPlaceReach(place));
   for (const at of path) {
     if (Math.hypot(at.x - before.x, at.y - before.y) > 1.01) return { error: "The party cannot leap." };
     const next = cellOf(grid, at);

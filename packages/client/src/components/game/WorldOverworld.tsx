@@ -48,7 +48,7 @@ import {
   normalizeGameInventoryStacks,
   worldTownWork,
   worldSeenBits,
-  WORLD_ROAM_AT_PLACE,
+  worldPlaceReach,
   type WeatherType,
   type WorldSeason,
   gameLifeSkillKey,
@@ -636,7 +636,7 @@ export function WorldOverworld({
         const aimed = walkInRef.current ? byId.get(walkInRef.current) : undefined;
         walkInRef.current = null;
         const near = aimed ?? (res.walk.to ? byId.get(res.walk.to) : undefined);
-        if (near && Math.hypot(near.at.x - res.at.x, near.at.y - res.at.y) <= WORLD_ROAM_AT_PLACE) choose(near.id);
+        if (near && Math.hypot(near.at.x - res.at.x, near.at.y - res.at.y) <= worldPlaceReach(near)) choose(near.id);
       }
     } catch (error) {
       // the Engine did not take the steps: the party goes back to where it last stood
@@ -975,7 +975,7 @@ export function WorldOverworld({
             )}
             {chosen.id === here &&
             roamAt &&
-            Math.hypot(chosen.at.x - roamAt.x, chosen.at.y - roamAt.y) > WORLD_ROAM_AT_PLACE ? (
+            Math.hypot(chosen.at.x - roamAt.x, chosen.at.y - roamAt.y) > worldPlaceReach(chosen) ? (
               <>
                 <div className="mt-2 text-white/60">{t("game.overworld.roamCloser")}</div>
                 {/* loop panel r2: a step short of a town, nothing on the card took the party in but the keys */}
@@ -1661,7 +1661,7 @@ export function WorldOverworld({
                   !(
                     walkedTo.rank !== undefined &&
                     Math.hypot(walkedTo.at.x - overworld.walk.at.x, walkedTo.at.y - overworld.walk.at.y) <=
-                      WORLD_ROAM_AT_PLACE
+                      worldPlaceReach(walkedTo)
                   )
                 ? t("game.overworld.roamed", { name: walkedTo.name })
                 : walkedBy

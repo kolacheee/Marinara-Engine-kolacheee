@@ -52,7 +52,7 @@ import {
   WORLD_HOME_KEY,
   WORLD_HOME_STORE_MAX,
   WORLD_HOMES_PENDING_MAX,
-  WORLD_ROAM_AT_PLACE,
+  worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
@@ -503,7 +503,8 @@ export function createOverworld(db: DB) {
     const stood = walk?.at ?? stoodAt ?? place?.at;
     if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
     const inTown = world.world.places.some(
-      (each) => each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= WORLD_ROAM_AT_PLACE,
+      (each) =>
+        each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= worldPlaceReach(each),
     );
     const recipe =
       body.kind === "craft"
@@ -767,7 +768,8 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
     if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
-    const reach = stone.town ? WORLD_ROAM_AT_PLACE : WORLD_WAYSTONE_REACH;
+    const stoneTown = stone.town ? world.world.places.find((each) => each.id === stone.town) : undefined;
+    const reach = stone.town ? worldPlaceReach(stoneTown ?? {}) : WORLD_WAYSTONE_REACH;
     const near = (p: { x: number; y: number }) => Math.hypot(p.x - stone.at.x, p.y - stone.at.y) <= reach;
     const from = body.at;
     if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
@@ -901,7 +903,7 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const town = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? town?.at;
-    if (!town || !stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+    if (!town || !stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town))
       return new GameRouteRefusal(409, { error: "Book it in town." });
     if (!line.offices.includes(town.id))
       return new GameRouteRefusal(409, { error: `The ${line.word} has no office in ${town.name}.` });
@@ -1080,7 +1082,7 @@ export function createOverworld(db: DB) {
     const town = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? town?.at;
     if (!town || town.rank === undefined || !stood) return null;
-    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE) return null;
+    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town)) return null;
     const pricer = await overworldPricer(chatId, meta, world);
     if (!pricer) return null;
     const { money, priced } = pricer;
@@ -1358,7 +1360,7 @@ export function createOverworld(db: DB) {
     if (!job) return new GameRouteRefusal(404, { error: "That order is no longer posted." });
     const town = world.world.places.find((place) => place.id === job.town)!;
     const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
-    if (!stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+    if (!stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town))
       return new GameRouteRefusal(409, { error: `Hand it in at ${town.name}.` });
     const money = await gameHomeMoney(db, chatId);
     const earned = money ? await overworldOrderPay(chatId, meta, world, money.everyday, job) : 0;
@@ -1485,7 +1487,7 @@ export function createOverworld(db: DB) {
     if (!shift) return new GameRouteRefusal(409, { error: "Nobody is hiring here." });
     const town = world.world.places.find((place) => place.id === shift.town)!;
     const stood = walk?.at ?? stoodAt ?? town.at;
-    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town))
       return new GameRouteRefusal(409, { error: `Work is to be had in ${town.name}.` });
     const clock = (meta.gameTime as GameTime) ?? createInitialTime();
     if (clock.hour < 6 || clock.hour >= 17)

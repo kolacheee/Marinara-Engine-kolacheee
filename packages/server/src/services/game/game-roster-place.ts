@@ -7,7 +7,7 @@ import {
   worldPlaceByName,
   worldPresent,
   worldWalkFromMetadata,
-  WORLD_ROAM_AT_PLACE,
+  worldPlaceReach,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { gameRepliesBefore } from "./game-market.service.js";
@@ -33,8 +33,13 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
     (listed ? listed.since.has((roam.place ?? "").toLowerCase()) : (roam.place ?? null) === (told?.name ?? null))
       ? roam
       : undefined);
+  // the nearest place whose reach the spot is in (a capital's walls reach further than a hamlet's)
   const near = (at: { x: number; y: number } | undefined) =>
-    at && world?.world.places.find((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) <= WORLD_ROAM_AT_PLACE);
+    at
+      ? world?.world.places
+          .filter((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) <= worldPlaceReach(p))
+          .sort((a, b) => Math.hypot(a.at.x - at.x, a.at.y - at.y) - Math.hypot(b.at.x - at.x, b.at.y - at.y))[0]
+      : undefined;
   // A spot the story names inside a settlement ("East Market") is not a place of the world: the settlement the
   // party stands at is still where it is (play23: the hiring board emptied in its own market).
   // A walk to a place that met nothing on the way has arrived: the overworld already shows the party there and its

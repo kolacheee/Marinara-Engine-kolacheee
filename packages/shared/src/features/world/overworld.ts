@@ -516,8 +516,23 @@ export function worldWalkTags(game: GameWorld, walk: WorldWalk): string {
   return tags.join("");
 }
 
-/** Cells from a place within which a roaming party counts as at it. */
+/** Cells from a place within which a roaming party counts as at it (the least: a settlement reaches as far as its houses). */
 export const WORLD_ROAM_AT_PLACE = 1.5;
+
+/** The ground a settlement's houses cover on the map by its rank, in map units (four to a cell): the 3D map grows each
+ *  town's footprint to this (overworld3d/worldmap.js AREA). */
+export const WORLD_TOWN_AREA = Object.freeze([10, 26, 48, 88, 150] as const);
+
+/** Cells from a place within which a party counts as at it: a settlement's reach is its houses' footprint with a margin
+ *  for its wobbling edge and its walls, never less than WORLD_ROAM_AT_PLACE (playtest, 2026-12-23: inside Longling's
+ *  walls, nearly three cells from its middle, the map said "Walk closer to go in" and the company stayed locked).
+ *  ponytail: a modern town that sprawls with its neighbourhoods reaches further than this; measure the drawn footprint
+ *  if that comes up. */
+export function worldPlaceReach(place: { rank?: number }): number {
+  if (place.rank === undefined) return WORLD_ROAM_AT_PLACE;
+  const area = WORLD_TOWN_AREA[Math.max(0, Math.min(4, Math.round(place.rank)))]!;
+  return Math.max(WORLD_ROAM_AT_PLACE, (Math.sqrt(area / Math.PI) / 4) * 1.25 + 0.75);
+}
 
 /** Where a roaming party stands, for the Game Master ("about 3 hours' walk north-east of Hollin, on the
  *  hills"), or nothing when it stands at a place (or did not roam). */
@@ -528,7 +543,7 @@ export function worldWalkWild(game: GameWorld, walk: WorldWalk): string {
   const dx = walk.at.x - near.at.x;
   const dy = walk.at.y - near.at.y;
   const cells = Math.hypot(dx, dy);
-  if (cells <= WORLD_ROAM_AT_PLACE) return "";
+  if (cells <= worldPlaceReach(near)) return "";
   const dirs = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
   const dir = dirs[((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]!;
   const { width } = game.world;
