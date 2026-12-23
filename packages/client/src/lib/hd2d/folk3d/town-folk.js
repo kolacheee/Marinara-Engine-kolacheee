@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Crowd, OUTFITS, person } from './folk.js';
 import './wardrobe.js';
+import { makeKin, NEIGHBOURS, PEOPLES } from './peoples.js';
 
 /** Settings whose clothes are made for the 3D figures; the others still wear the drawn people. */
 const DRESSED = new Set(['medieval', ...Object.keys(OUTFITS)]);
@@ -10,9 +11,17 @@ export const has3dFolk = (set) => DRESSED.has(set);
 
 const near = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
-/** list: [{ seed, kid, role }]. place() them between begin() and end(), each by its number in the list. */
-export function townFolk(list, { q = .3, set } = {}) {
-  const who = list.map((p) => person(p.seed, { ...p, set })), C = new Crowd(who, { q }), n = who.length;
+const dice = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/** Someone of a setting; race: one of PEOPLES, or none for a human */
+export function resident(p, set, race) { const r = dice(p.seed * 7 + 3), who = person(p.seed, { ...p, set }); return race && PEOPLES[race] ? makeKin(who, race, r, who) : who; }
+/** n different ones of a list */
+const some = (list, n, r) => { const left = [...list], out = []; while (left.length && new Set(out).size < n) out.push(...left.splice(Math.floor(r() * left.length), 1)); return out; };
+/** Who shares a roof is of one people. people: { share: 0..1, races: names } for this town, else six to nine peoples the setting is used to, others in the next town */
+function peopling(list, set, people, seed) { const N = NEIGHBOURS[set] ?? NEIGHBOURS.medieval, all = (people?.races ?? N.races).filter((x) => PEOPLES[x]), r = dice(seed * 131 + 17), races = people?.races ? all : some(all, 6 + Math.floor(r() * 4), r), share = races.length ? people?.share ?? N.share : 0, homes = new Map(); return list.map((p) => { const key = p.home ?? 'own' + p.seed; if (!homes.has(key)) homes.set(key, r() < share ? races[Math.floor(r() * races.length)] : null); return p.role === 'guard' ? null : homes.get(key); }); }
+
+/** list: [{ seed, kid, role, home }]. place() them between begin() and end(), each by its number in the list. */
+export function townFolk(list, { q = .3, set, people, seed = 1 } = {}) {
+  const race = peopling(list, set, people, seed), who = list.map((p, i) => resident(p, set, race[i])), C = new Crowd(who, { q }), n = who.length;
   const x = new Float32Array(n).fill(NaN), z = new Float32Array(n), turn = new Float32Array(n), step = new Float32Array(n), go = new Float32Array(n);
   const box = new THREE.Frustum(), M = new THREE.Matrix4(), at = new THREE.Sphere(new THREE.Vector3(), 1.6); let seen = null;
   who.forEach((_, i) => { turn[i] = list[i].turn ?? Math.sin(i * 7.3) * 1.3; step[i] = (i * .377) % 1; });

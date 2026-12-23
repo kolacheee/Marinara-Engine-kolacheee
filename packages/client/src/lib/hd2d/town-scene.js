@@ -1576,7 +1576,7 @@ function buildWorld(spec, day, season, arriveAt) {
       const w = want(i, h0); let p = w === -2 ? (rc() < .3 ? errandPick(i) : P_home[i]) : w; if (w === -2 && p !== P_home[i]) errand[i] = 1;
       at0[i] = p; const P0 = PL[p]; ax[i] = P0.x + (outdoor(p) ? ox[i] : 0); ay[i] = P0.y + (outdoor(p) ? oy[i] : 0); st[i] = outdoor(p) ? ST_STAND : ST_IN; until[i] = h0 + (p === P_home[i] && w === -2 ? rc() * 6 : rc() * .5); }
     // the settings with 3D people: residents first, then those who stand at the stalls and gates
-    const F3 = has3dFolk(FOLK) ? townFolk([...Array.from({ length: n }, (_, i) => ({ seed: seed * 977 + i, kid: P_role[i] === 2 })), ...folk.map((C, i) => ({ seed: seed * 31 + i * 7 + 5, role: C.guard ? 'guard' : 'keeper', turn: C.guard ? 0 : 1.2 }))], { set: FOLK }) : null;
+    const F3 = has3dFolk(FOLK) ? townFolk([...Array.from({ length: n }, (_, i) => ({ seed: seed * 977 + i, kid: P_role[i] === 2, home: P_home[i] })), ...folk.map((C, i) => ({ seed: seed * 31 + i * 7 + 5, role: C.guard ? 'guard' : 'keeper', turn: C.guard ? 0 : 1.2 }))], { set: FOLK, people: opts.people, seed }) : null;
     const FK = F3 ? null : crowdOf(FOLK, seed, Array.from({ length: n }, (_, i) => ({ kid: P_role[i] === 2, home: P_home[i] })), opts.people), mesh = F3 ? F3.group : FK.mesh, hgt = FK?.height; scene.add(mesh);
     const bg = new THREE.CircleGeometry(.24, 16); bg.rotateX(-Math.PI / 2);
     const blobs = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false }), Math.max(1, n)); blobs.frustumCulled = false; blobs.count = n; blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(blobs);
