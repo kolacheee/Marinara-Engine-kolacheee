@@ -1157,7 +1157,9 @@ export function WorldOverworld({
                     data-component="WorldOverworld.Lodging"
                   >
                     <span className="text-white/80">
-                      {t("game.overworld3d.lodging", { price: overworld.lodging.said })}
+                      {overworld.lodging.home
+                        ? t("game.overworld3d.lodgingHome", { home: overworld.lodging.home })
+                        : t("game.overworld3d.lodging", { price: overworld.lodging.said })}
                     </span>
                     <button
                       type="button"
@@ -1165,9 +1167,11 @@ export function WorldOverworld({
                       onClick={() => void craft({ kind: "camp", rooms: true })}
                       className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
                     >
-                      {overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
-                        ? t("game.overworld3d.sleepRough")
-                        : t("game.overworld3d.lodge")}
+                      {overworld.lodging.home
+                        ? t("game.overworld3d.restHome")
+                        : overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
+                          ? t("game.overworld3d.sleepRough")
+                          : t("game.overworld3d.lodge")}
                     </button>
                   </div>
                 )}
@@ -1512,9 +1516,11 @@ export function WorldOverworld({
               >
                 <Tent size={13} />
                 {canRoam && overworld?.lodging
-                  ? overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
-                    ? t("game.overworld3d.sleepRough")
-                    : [t("game.overworld3d.lodge"), overworld.lodging.said].join(" · ")
+                  ? overworld.lodging.home
+                    ? t("game.overworld3d.restHome")
+                    : overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
+                      ? t("game.overworld3d.sleepRough")
+                      : t("game.overworld3d.lodgeFor", { price: overworld.lodging.said })
                   : canRoam
                     ? t("game.overworld3d.camp")
                     : t("game.overworld3d.restAboard")}

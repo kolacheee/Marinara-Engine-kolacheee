@@ -18,6 +18,7 @@ import {
 } from "@marinara-engine/shared";
 import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
 import { usePartySpriteSheets } from "./PartySpriteArt";
+import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 /** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
  *  drawn; dungeons and combat boards fall back to their flat drawing. Asked once. */
@@ -85,6 +86,7 @@ export function Overworld3dView({
   const leaderSheet = usePartySpriteSheets()?.[0] ?? null;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
+  const narrationCover = useNarrationCover(hostRef, ready);
   const [failed, setFailed] = useState<string | null>(null);
   // The game object is new after each read of the chat; the scene is built again only when its world changed.
   const kept = useRef<{ key: string; data: WorldOverworld3dData } | null>(null);
@@ -278,6 +280,8 @@ export function Overworld3dView({
       {ready && nearNode && onGather && (
         <div
           className="pointer-events-auto absolute bottom-[38%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-md border border-amber-200/60 bg-black/70 px-3 py-1.5 text-sm text-amber-50 shadow-lg"
+          // above the narration box when it reaches higher than the prompt's usual place (playtest, 2026-12-23)
+          style={narrationCover ? { bottom: `max(38%, ${narrationCover + 8}px)` } : undefined}
           data-gather-prompt={nearNode.id}
         >
           <kbd className="relative grid h-6 w-6 place-items-center rounded border border-amber-200/70 text-xs font-semibold">

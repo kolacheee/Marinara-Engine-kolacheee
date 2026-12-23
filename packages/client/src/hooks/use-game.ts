@@ -1192,7 +1192,8 @@ export interface OverworldState {
   /** What each order posted where the party stands pays, by its id. */
   orderPays?: Record<string, string>;
   /** A night's rooms where the party stands (fork): taking them is the camp act in a settlement. */
-  lodging?: { price: number; said: string };
+  /** A night's rooms in this town; home names the party's own house here, where the night is free. */
+  lodging?: { price: number; said: string; home?: string };
   /** Exploration: the land seen, six cells to a character (explore.ts; older servers: none, no fog). */
   seen?: string;
   /** Sites the story keeps closed until the Game Master opens them, shown sealed (older servers: none). */

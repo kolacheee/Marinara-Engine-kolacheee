@@ -1830,6 +1830,10 @@ function standAt(to) {
   const h = (world?.P.HOUSES || []).find((q) => q.plot === plot && q.door); if (!h) return false;
   const [ix, iy] = inward(h), L = world.lead;
   L.pos.set(h.door[0] - ix * .35, h.door[1] - iy * .35); L.queue = []; world.trail = []; world.leftDoor = null;
+  // a door in a compound's front wall or on a narrow lane: step out until the party stands on open ground, never inside
+  // the wall's own top (playtest, 2026-12-23: "go to" a house on Wall lane left the party on the wall's ridge)
+  for (let k = 1; k <= 4 && world.hits(L.pos.x, L.pos.y); k++) L.pos.set(h.door[0] - ix * (.35 + k * .4), h.door[1] - iy * (.35 + k * .4));
+  if (world.hits(L.pos.x, L.pos.y)) { const c = world.nearFree(Math.floor(L.pos.x), Math.floor(L.pos.y)); L.pos.set(c[0] + .5, c[1] + .5); }
   world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x - ix * .3 * (i + 1), L.pos.y - iy * .3 * (i + 1)));
   return true; }
 /** Stands the party before the company's own cart or stall on this map. */
