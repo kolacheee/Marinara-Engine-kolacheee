@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@marinara-engine/shared";
+import { figureLookQuery } from "../../lib/figure-look";
 import { decodePartySprite } from "../../lib/party-sprite-image";
 import { defaultPartySpriteArt, findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
 
@@ -7,6 +8,8 @@ interface Member {
   id: string;
   name: string;
   partySprite?: unknown;
+  /** What their card says they look like: its appearance, else its description. */
+  about?: string;
 }
 type Art = { pack: CreaturePack; creature: CreaturePackCreature };
 const PartySpriteKitContext = createContext<string | null | undefined>(undefined);
@@ -70,9 +73,10 @@ export function PartySpriteProvider({
   }, [members]);
   const defaults = useMemo(
     () =>
-      members.map((member, slot) =>
-        defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL, slot > 0 ? member.name : ""),
-      ),
+      members.map((member, slot) => {
+        const look = figureLookQuery(member.about);
+        return defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL, slot > 0 || look ? member.name : "", look);
+      }),
     [members, kitId],
   );
   const artFor = useMemo(

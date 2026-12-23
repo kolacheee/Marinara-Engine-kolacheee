@@ -4,6 +4,7 @@
 import { person, Solo, TAILOR } from './folk.js';
 import { foe } from './foes.js';
 import { PARTIES } from './party.js';
+import { CLOTHES, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from './recipe.js';
 
 const { SLOT } = TAILOR;
 /** whose wardrobe each setting dips into, and what companions of the fantasy one are */
@@ -12,7 +13,8 @@ const WARDROBE = { cyberpunk: 'cyber', modern_day: 'modern', post_apocalyptic: '
 export const seedOf = (name) => { let h = 2166136261; for (const c of String(name).trim().toLowerCase()) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
 
 /** kit: a folder of party-sprites. name: who they are. As person() gives them. */
-export function companion(kit, name) {
+export function companion(kit, name, look) {
+  if (look) { const own = described(kit, name, look); if (own) return own; }
   const h = seedOf(name), seed = 1 + (h % 9973), set = WARDROBE[kit];
   if (!set || !PARTIES[kit]) { const p = foe(CALLINGS[(h >>> 8) % CALLINGS.length], seed), own = person(seed + 400, { fem: p.fem }); p.face = { ...own.face, eye: own.face.eye === 'shut' ? 'almond' : own.face.eye }; for (const k of ['accent', ...(p.kind === 'priest' ? [] : ['top'])]) p.col[SLOT[k]] = own.col[SLOT[k]]; p.sheathes = p.held === 'one'; return p; }
   const base = PARTIES[kit][(h >>> 8) % 4], fem = !!base.face.lashes, own = person(seed, { set, fem }), hatted = base.parts.some((x) => x.startsWith('hat:')), col = [...base.col];
@@ -21,4 +23,30 @@ export function companion(kit, name) {
   const parts = [...base.parts.filter((x) => !x.startsWith('beard:') && !(x.startsWith('hair:') && hair && !hatted && !own.parts.some((y) => y.startsWith('hat:')))), ...(fem ? [] : beard)]; if (!parts.some((x) => x.startsWith('hair:')) && hair) parts.push(hair);
   return { ...base, parts, col, face: { ...own.face, ...(own.face.eye === 'shut' ? { eye: 'almond' } : {}) }, wide: base.wide + ((h >>> 11) % 9 - 4) * .012, tall: base.tall + ((h >>> 15) % 9 - 4) * .009 };
 }
-export const companionFigure = (kit, name, q) => new Solo(companion(kit, name), { q });
+export const companionFigure = (kit, name, q, look) => new Solo(companion(kit, name, look), { q });
+
+const HEX = /^#[0-9a-f]{6}$/, lighter = (h, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('');
+/** what goes with a top when the card names none below it */
+const BELOW = { cyberpunk: 'cargo', modern_day: 'jeans', post_apocalyptic: 'ripped', space_opera: 'spacepants', the_1920s: 'oxfords', wuxia_xianxia: 'loose' }, SKIRTED = new Set(['pleats', 'midi', 'pencil', 'dressy', 'tassel', 'skirt', 'hem', 'gown', 'robe']);
+/** Somebody as their card describes them (lib/figure-look.ts): the setting's own companion of that name, with what the
+ *  words say put over them. Weapons and tools stay. Null for a look with nothing in it that is known here. */
+function described(kit, name, L) {
+  const know = (kind, x) => (typeof x === 'string' && CLOTHES[kind].includes(x) ? x : null), hex = (h) => (typeof h === 'string' && HEX.test(h) ? h : null);
+  // the same name with a few letters after it is somebody else of the kind: the first who is a woman or a man, as told
+  let base = null; for (let i = 0; i < 24 && !base; i++) { const c = companion(kit, i ? name + ' '.repeat(i) + i : name); if (typeof L.fem !== 'boolean' || !!(c.fem ?? c.face.lashes) === L.fem) base = c; } base ??= companion(kit, name);
+  let R = recipeOf({ ...base, fem: L.fem ?? base.fem ?? !!base.face.lashes }); if (!R) return null;
+  const col = { ...R.col }, face = { ...R.face }, hair = know('hair', L.hair), top = know('top', L.top), bottom = know('bottom', L.bottom), hat = know('hat', L.hat), beard = know('beard', L.beard), told = hair || hex(L.hairColor);
+  if (hat) R = wear(R, 'hat', hat); else if (told || top) R = wear(R, 'hat', null);
+  if (hair) R = wear(R, 'hair', hair); else if (!hat && (told || top) && R.parts.some((x) => /^hair:under/.test(x))) R = wear(R, 'hair', R.fem ? 'long' : 'crop');
+  if (!hair && !R.fem && told + (top ?? '') && /^hair:(messybun|bun|braidbun|plait|braids|twintails|pony|long|wavy|ringlets)/.test(R.parts.find((x) => x.startsWith('hair:')) ?? '')) R = wear(R, 'hair', 'crop');
+  if (beard && !R.fem) R = wear(R, 'beard', beard); else if (R.fem || told) R = wear(R, 'beard', null);
+  if (top) { R = wear(R, 'top', top); R = { ...R, parts: R.parts.filter((x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf)$/.test(x)) }; const now = R.parts.find((x) => x.startsWith('bottom:'))?.slice(7), dress = SKIRTED.has(now) || /^(robeskirt|qun|robes|techskirt|starskirt|ragskirt|wrapped)$/.test(now); if (!bottom && dress) R = wear(R, 'bottom', BELOW[kit] ?? 'trousers'); }
+  if (bottom) R = wear(R, 'bottom', bottom);
+  for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : []) if (CLOTHES.extra.includes(x) && !R.parts.includes('extra:' + x)) R = toggle(R, 'extra:' + x);
+  const hc = hex(L.hairColor) ?? (L.old ? '#a8a4a4' : null); if (hc) { col.hair = hc; col.tip = lighter(hc, .28); }
+  if (hex(L.topColor)) { col.top = L.topColor; col.trim = lighter(L.topColor, .35); } if (hex(L.bottomColor)) col.bottom = L.bottomColor; if (hat && hex(L.hatColor)) col.accent = L.hatColor; if (hex(L.skin)) col.skin = L.skin;
+  if (hex(L.eyes)) { face.iris = L.eyes; delete face.iris2; } if (L.old && !L.kid) face.mark = 'elder';
+  const kid = L.kid === true; if (kid) R = { ...R, parts: R.parts.filter((x) => !(x.startsWith('extra:') && GEAR.arms.includes(x.slice(6))) && !x.startsWith('beard:')) };
+  const wide = R.wide * (L.build === 'wide' ? 1.13 : L.build === 'slim' ? .93 : 1), tall = kid ? .64 : R.tall * (L.height === 'tall' ? 1.06 : L.height === 'short' ? .92 : 1);
+  const F = figureOf(cleanRecipe({ ...R, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK })); return { ...F, ...(base.sheathes ? { sheathes: true } : {}), ...(base.kind ? { kind: base.kind } : {}) };
+}

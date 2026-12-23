@@ -812,6 +812,8 @@ type GamePartyMemberInfo = {
   /** The card's Game Mode Icon choice; missing means the avatar. */
   combatIcon?: CombatIconChoice | null;
   partySprite?: unknown;
+  /** What the card says they look like, for their 3D figure. */
+  about?: string;
   nameColor?: string;
   dialogueColor?: string;
   canRemove?: boolean;
@@ -9440,6 +9442,7 @@ function GameSurfaceComponent({
             avatarCrop: c.avatarCrop ?? fromMap?.avatarCrop ?? null,
             combatIcon: c.combatIcon ?? null,
             partySprite: c.partySprite,
+            about: c.appearance?.trim() || c.description,
             nameColor: fromMap?.nameColor,
             dialogueColor: fromMap?.dialogueColor,
             canRemove: true,
@@ -9451,6 +9454,7 @@ function GameSurfaceComponent({
         return {
           id,
           name: npc.name,
+          about: npc.description,
           avatarUrl: npc.avatarUrl ?? null,
           canRemove: true,
         };
@@ -9468,6 +9472,7 @@ function GameSurfaceComponent({
           avatarCrop: personaInfo.avatarCrop ?? null,
           combatIcon: personaInfo.combatIcon ?? null,
           partySprite: personaInfo.partySprite,
+          about: personaInfo.appearance?.trim() || personaInfo.description,
           nameColor: personaInfo.nameColor,
           dialogueColor: personaInfo.dialogueColor,
           canRemove: false,

@@ -74,6 +74,8 @@ export function defaultPartySpriteArt(
   slot: number,
   baseUrl = "/",
   who = "",
+  /** What their card says they look like (lib/figure-look.ts), for the 3D figure to wear. */
+  look = "",
 ): { pack: CreaturePack; creature: CreaturePackCreature } {
   const kit = FIGURE_KITS.find((each) => each === kitId) ?? figureKit(kitId) ?? "high_fantasy";
   const index = Number.isInteger(slot) && slot >= 0 ? slot % 4 : 0;
@@ -98,7 +100,7 @@ export function defaultPartySpriteArt(
       sheets: [
         {
           id,
-          png: `${baseUrl}party-sprites/${kit}/${index}.png${who.trim() ? `?who=${encodeURIComponent(who.trim())}` : ""}`,
+          png: `${baseUrl}party-sprites/${kit}/${index}.png${who.trim() ? `?who=${encodeURIComponent(who.trim())}${look ? `&look=${encodeURIComponent(look)}` : ""}` : ""}`,
           width: 360,
           height: 960,
         },
