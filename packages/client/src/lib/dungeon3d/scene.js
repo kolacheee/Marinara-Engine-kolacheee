@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { compileAhead } from '../hd2d/compile-ahead.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -582,7 +583,7 @@ export async function mountDungeon3d(host, opts) {
     cam.position.lerp(camGoal(), force ? 1 : Math.min(1, dt * 5)); cam.lookAt(cam.position.x, .75, cam.position.z - 9.9 * Z - .5);
   };
   tick(0, true);
-  try { await renderer.compileAsync(scene, cam); } catch { /* older drivers: compiled on first draw */ }
+  try { await compileAhead(renderer, composer, scene, cam); } catch { /* older drivers: compiled on first draw */ }
   if (disposed) return null;
   renderer.setAnimationLoop((now) => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (disposed || window.PAUSE) return; tick(dt); composer.render(); }); // window.PAUSE: the dev chat's capture holds it still, as the town
   if (opts.focus !== false) setTimeout(() => el.focus({ preventScroll: true }), 0);

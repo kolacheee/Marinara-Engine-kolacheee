@@ -5,6 +5,7 @@
 // ──────────────────────────────────────────────
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { compileAhead } from './compile-ahead.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -1838,7 +1839,7 @@ function swapIn(N) {
   MS.fog = N.scene.fog; MS.background = N.scene.background; for (const W of new Set([N, ...worlds.values()])) linkWalk(W); if (MULTI()) placeRoots(); else N.root.position.set(0, 0, 0); rebuildWalk(); lastCell = -1; setBloom(); }
 /** Everything of a map on the graphics card before it is seen: its shaders made in the background, its pieces drawn a few at a time out of sight. */
 async function warm(N) {
-  activeVisual(world, false); activeVisual(N, true); const made = renderer.compileAsync(MS, cam); activeVisual(N, false); activeVisual(world, true);
+  activeVisual(world, false); activeVisual(N, true); const made = compileAhead(renderer, composer, MS, cam); activeVisual(N, false); activeVisual(world, true);
   N.root.position.y = -900; const all = []; N.root.traverse((o) => { if (o.isMesh && o.visible) { o.visible = false; all.push([o, o.frustumCulled]); } });
   await made;
   const drawn = async () => { const was = renderer.info.render.frame; for (let i = 0; i < 12 && renderer.info.render.frame === was; i++) await new Promise((done) => setTimeout(done, 16)); };

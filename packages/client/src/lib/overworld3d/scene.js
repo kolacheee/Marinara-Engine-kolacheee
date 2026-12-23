@@ -3,6 +3,7 @@
 // world object made by the shared worldOverworld3dData (see index.d.ts for the options and the handle).
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { compileAhead } from '../hd2d/compile-ahead.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -285,7 +286,7 @@ export async function mountOverworld3d(host, opts) {
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }
   // shaders compiled ahead (in parallel where the driver can), so the first frame is not one long stall
-  try { place(); await renderer.compileAsync(scene, cam); log('compiled'); } catch (e) { console.warn('[ow3d] compile', e); }
+  try { place(); await compileAhead(renderer, composer, scene, cam); log('compiled'); } catch (e) { console.warn('[ow3d] compile', e); }
   raf = requestAnimationFrame(tick);
 
   const api = {
