@@ -728,7 +728,7 @@ export function makeKit(name, h) {
   // stairs, ladders and door frames: steel for the contemporary kits, lacquered timber for the eastern
   if (name === 'eastern') Object.assign(tex, { ladder: () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })), jamb: () => (MK.jamb ??= pl(P.lacquer, { rough: .35 })) });
   else Object.assign(tex, { ladder: () => (MK.ladder ??= pl(name === 'scrap' ? 0x7a7a74 : name === 'space' ? 0xd0d6dc : name === 'cyber' ? 0x6a6e7a : 0x9aa0a8, { metal: .6, rough: .4 })), spiral: () => M.tread, newel: () => M.metal, drum: () => M.wallLow,
-    jamb: () => (MK.jamb ??= name === 'cyber' ? pl(0x3a3c46, { emissive: 0xb02a8a, ei: .45, rough: .4 }) : name === 'space' ? pl(0xd8dce2, { emissive: 0x60d0ff, ei: .25, rough: .4 }) : name === 'scrap' ? pl(0x6a6a66, { metal: .5, rough: .7 }) : pl(0xf2f0ea, { rough: .4 })) });
+    jamb: () => (MK.jamb ??= name === 'cyber' ? pl(0x3a3c46, { emissive: 0xb02a8a, ei: .45, rough: .4 }) : name === 'space' ? pl(0xd8dce2, { emissive: 0x60d0ff, ei: .25, rough: .4 }) : name === 'scrap' ? pl(0x6a6a66, { metal: .5, rough: .7 }) : pl(period ? 0x4a2e20 : 0xf2f0ea, { rough: .4 })) });
   if (period) Object.assign(build2, twentiesPieces({ box, cyl, pl, wood: wd, dark: dk }));
   return { name, period, pal: P, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null, ladder: name === 'modern' || name === 'cyber' || name === 'space' ? 'spiral' : null };
 }

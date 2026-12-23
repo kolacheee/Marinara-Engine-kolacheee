@@ -41,6 +41,20 @@ const pots = (W, list) => { for (const [x, z, s, c] of list) { const m = paint(c
 const kiosk = (W, c, w, h, d, x, face, kind) => { const m = paint(c, .1, .5), k = paint(shade(c, .55), .1, .6); W.box(k, w * .94, .04, d * .92, x, 0, 0, 0, .006).box(m, w, h - .04, d, x, .04, 0, 0, .02).box(k, w * .8, h * .62, .012, x - w * .02, h * .28, d / 2, 0, .004).box(face, w * .52, h * .5, .008, x - w * .13, h * .34, d / 2 + .007, 0, .002); for (let j = 0; j < 3; j++) { W.box(k, w * .5, .01, .02, x - w * .13, h * (.34 + j * .165), d / 2 + .012, 0, .002); for (let i = 0; i < 4; i++) W.cyl(paint([0xd84030, 0x3a9a50, 0xe0a828, 0x3a70c0][(i + j) % 4], 0, .5), .015, .015, .05, x - w * .3 + i * w * .115, h * (.34 + j * .165) + .01, d / 2 + .014, 6); } W.box(steel(), w * .1, h * .2, .01, x + w * .32, h * .52, d / 2 + .006, 0, .002).box(dark(), w * .5, .05, .012, x - w * .1, h * .15, d / 2 + .004, 0, .003).box(face, w * .7, .05, .008, x, h * .9, d / 2 + .003, 0, .002); };
 const tyres = (W, list) => { for (const [x, y, z, t] of list) { W.ring(tyre(), .115, .046, x, y, z, [PI / 2 + (t || 0), 0, 0], 16, 2 * PI, 7); for (let i = 0; i < 12; i++) { const a = i * PI / 6; W.at(x, y, z, [t || 0, 0, 0], () => W.box(tyre(), .012, .07, .022, Math.cos(a) * .158, -.035, Math.sin(a) * .158, [0, -a, 0], .002)); } } };
 
+/** A slatted packing case, `s` wide. */
+function packing(W, x, y, z, s, a) { const m = wood(0x9a7448), k = wood(0x5a3e28), h = s * .84; W.at(x, y, z, [0, a, 0], () => { W.box(k, s - .02, h - .01, s - .02, 0, 0, 0, 0, .002); for (let i = 0; i < 4; i++) { const q = i * h / 4 + .006; W.box(m, s, h / 4 - .014, s, 0, q, 0, 0, .004); } for (const e of [-1, 1]) for (const f of [-1, 1]) W.box(m, .03, h, .012, e * (s / 2 - .03), 0, f * (s / 2 + .004), 0, .002); }); }
+/** A 1920s motor car: a long hood, an upright cab under a canvas or steel top, running boards, spoked wheels. */
+function tourer(o, c, open) {
+  const W = forge(o), m = paint(c, .25, .4), k = paint(0x17181b, .1, .5), top = open ? paint(0x3a342c, 0, 1) : m, gl = glass(), nick = paint(0xb8b4a8, .5, .35), sp = wood(0x8a6a42), R = .105;
+  W.box(k, .82, .03, .26, 0, .1, 0, 0, .006).box(m, .26, .15, .24, .24, .13, 0, 0, .02).box(nick, .02, .16, .22, .378, .125, 0, 0, .008).box(k, .008, .125, .18, .388, .142, 0, 0, .002);
+  W.box(m, .44, .17, .36, -.1, .125, 0, 0, .02); if (!open) { W.box(gl, .4, .13, .34, -.1, .295, 0, 0, .006); for (const x of [-.3, -.11, .1]) for (const s of [-1, 1]) W.box(m, .025, .14, .012, x, .292, s * .172, 0, .003); }
+  else { for (const x of [-.29, .08]) for (const s of [-1, 1]) W.box(k, .012, .14, .012, x, .29, s * .165, 0, .002); W.box(gl, .008, .12, .3, .1, .295, 0, 0, .002); for (const x of [-.02, -.2]) W.box(paint(0x4a2e20, 0, .8), .05, .1, .3, x - .06, .27, 0, 0, .015); }
+  W.box(top, .46, .03, .38, -.1, .425, 0, 0, .013);
+  for (const s of [-1, 1]) { W.box(k, .34, .014, .07, -.02, .085, s * .215, 0, .004); W.ball(paint(0xffe8b0, .1, .3), .032, .385, .235, s * .13, [.7, 1, 1], 10); W.cyl(k, .008, .008, .06, .375, .17, s * .13, 6);
+    for (const x of [-.29, .27]) { W.ring(tyre(), R - .018, .02, x, R, s * .2, [0, 0, 0], 20); W.cyl(sp, .022, .022, .05, x, R - .025, s * .2, 10, SIDE); for (let i = 0; i < 5; i++) { const a = i * PI / 5; W.at(x, R, s * .2, [0, 0, a], () => W.box(sp, .15, .012, .014, 0, -.006, 0, 0, .002)); } W.ring(k, R + .022, .013, x, R - .005, s * .205, [0, 0, 0], 14, PI); } }
+  W.ring(tyre(), R - .02, .02, -.345, .22, 0, [0, PI / 2, 0], 18); W.done(); return o;
+}
+
 /** Street cover by town kit: { heavy, light } lists of builders (one may return a named model instead). */
 export const STREET = {
   eastern: {
@@ -82,6 +96,18 @@ export const STREET = {
       (o) => { const W = forge(o), m = paint(0xc8662a, .1, .5); for (const x of [-.18, .18]) barrelOf(W, m, x, 0, 0, .135, .4); for (const x of [-.18, .18]) W.box(paint(0xe8e4d8, 0, .6), .09, .07, .004, x, .165, .134, 0, .001); W.box(steel(), .5, .025, .02, 0, .26, .145, 0, .004).done(); },
       (o) => { const W = forge(o), m = paint(0xa2aab6, .2, .45), k = paint(0x2e3440, 0, .7), S = [0, 0, PI / 2]; for (const x of [-.15, .15]) { W.cyl(m, .21, .21, .025, x, .2, 0, 20, S).ring(m, .21, .014, x, .212, 0, [0, PI / 2, 0], 22, 2 * PI, 5); for (let i = 0; i < 5; i++) { const a = i * 1.257; W.cyl(k, .035, .035, .03, x, .197 + Math.sin(a) * .13, Math.cos(a) * .13, 8, S); } } for (let i = 0; i < 9; i++) W.ring(k, .14, .017, -.125 + i * .031, .212, 0, [0, PI / 2, 0], 18, 2 * PI, 5); W.pipe(k, [[.1, .1, .1], [.12, .02, .2], [.2, .02, .28], [.32, .02, .24]], .016, 5).done(); },
       (o) => { const W = forge(o), a = paint(0xb8bec8, .1, .5), b = paint(0xd09a3a, .1, .5), k = dark(); W.box(a, .3, .2, .26, -.13, 0, 0, [0, .1, 0], .03).box(k, .26, .03, .27, -.13, .13, 0, [0, .1, 0], .006).box(k, .1, .025, .03, -.13, .205, 0, [0, .1, 0], .008).box(b, .24, .15, .22, .17, 0, .06, [0, -.2, 0], .025).box(k, .06, .03, .235, .17, .09, .06, [0, -.2, 0], .004).cyl(a, .05, .05, .13, .12, 0, -.15, 10).cyl(k, .04, .04, .02, .12, .13, -.15, 8).done(); }],
+  },
+  twenties: {
+    heavy: [
+      (o, r) => tourer(o, pick(r, 1, [0x22242a, 0x22242a, 0x2f4238, 0x5a2a2a, 0x2e3a50]), r(4) < .4),
+      (o) => { const W = forge(o); for (const [x, y, z, s, a] of [[-.2, 0, .02, .36, .05], [.2, 0, -.04, .34, -.12], [-.02, .3, 0, .3, .3]]) packing(W, x, y, z, s, a); W.done(); },
+      (o, r) => { const W = forge(o), c = wood(0x7a5232); [[-.22, 0, -.02], [.09, 0, .1], [.06, 0, -.17], [-.08, .345, .02]].forEach(([x, y, z], i) => { if (i < 3 || r(6) < .5) barrelOf(W, c, x, y, z); }); W.done(); },
+      (o) => { const W = forge(o), s = paint(0xb8a884, 0, 1); cart(W, 0x5e4432); for (const [x, y, z, a] of [[-.24, .28, -.05, .2], [0, .28, .05, -.3], [-.14, .38, 0, .1]]) W.at(x, y, z, [0, a, 0], () => W.box(s, .24, .12, .26, 0, 0, 0, 0, .05)); W.done(); },
+      (o, r) => { const W = forge(o); stall(W, 0x6a4a30, 0xdcd0b4, r(5) < .5 ? 0x2f5a44 : 0x7a2e2a, [[-.24, 0xb83c34], [0, 0xd8a040], [.24, 0x84a440]], r); W.done(); }],
+    light: [
+      (o) => { const W = forge(o); packing(W, -.12, 0, .02, .28, .1); packing(W, .17, 0, -.05, .24, -.2); W.done(); },
+      (o) => { const W = forge(o), m = paint(0x9aa0a0, .3, .5), k = dark(); [[-.18, 0], [.16, .05]].forEach(([x, z]) => W.turn(m, [[.1, 0], [.125, .03], [.135, .3], [.14, .31]], x, 0, z, 16).turn(k, [[.145, .31], [.13, .345], [0, .37]], x, 0, z, 16)); W.done(); },
+      (o) => { const W = forge(o), s = paint(0xb8a884, 0, 1); for (const [x, y, z, a] of [[-.15, 0, 0, .15], [.15, 0, .04, -.2], [0, .12, .01, .05]]) W.at(x, y, z, [0, a, 0], () => W.box(s, .3, .13, .24, 0, 0, 0, 0, .055)); W.done(); }],
   },
   town: {
     heavy: [
