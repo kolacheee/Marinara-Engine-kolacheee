@@ -125,6 +125,15 @@ const centre = (place: WorldPlace): Point => ({
   y: place.at.y * OVERWORLD_TILE + OVERWORLD_TILE / 2,
 });
 
+/** The Danger view's bands, lowest foe level and colour: the same steps as overworld3d/danger.js draws. */
+const DANGER_KEY: ReadonlyArray<readonly [number, readonly [number, number, number]]> = [
+  [1, [70, 170, 90]],
+  [5, [190, 190, 70]],
+  [10, [220, 140, 50]],
+  [16, [200, 70, 60]],
+  [24, [150, 70, 170]],
+];
+
 export function WorldOverworld({
   chatId,
   game,
@@ -1425,6 +1434,26 @@ export function WorldOverworld({
               <Skull size={13} />
               {t("game.overworld.danger")}
             </button>
+          )}
+          {/* what the wash means (Sonnet company playtest, 2026-12-23: no key said what the colours were) */}
+          {bands && dangerView && (
+            <div
+              className="w-52 rounded-xl border border-white/15 bg-black/80 p-2 text-xs text-white/85 shadow-xl backdrop-blur-md"
+              data-component="WorldOverworld.DangerKey"
+            >
+              <div className="mb-1 text-white/70">{t("game.overworld3d.dangerKey")}</div>
+              {DANGER_KEY.map(([from, rgb], index) => {
+                const next = DANGER_KEY[index + 1]?.[0];
+                return (
+                  <div key={from} className="flex items-center gap-2">
+                    <span className="inline-block h-3 w-3 rounded-sm" style={{ background: `rgb(${rgb.join(",")})` }} />
+                    {next
+                      ? t("game.overworld3d.dangerLevels", { from, to: next - 1 })
+                      : t("game.overworld3d.dangerLevelsUp", { from })}
+                  </div>
+                );
+              })}
+            </div>
           )}
           {stoneAt && (
             <div

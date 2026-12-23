@@ -176,7 +176,7 @@ export async function mountOverworld3d(host, opts) {
   // ---- exploration: a light fog over the land the party has not seen (setSeen; none until it is given)
   const UNSEEN = SPACE ? null : buildUnseen(W, C, PAD); if (UNSEEN) scene.add(UNSEEN.mesh);
   // ---- danger view (region spawns): the land's level bands, a stepped wash (setDanger; none until it is given)
-  const DANGER = SPACE ? null : buildDanger(W, C, PAD); if (DANGER) scene.add(DANGER.mesh);
+  const DANGER = SPACE ? null : buildDanger(W, C, PAD, day); if (DANGER) scene.add(DANGER.mesh);
 
   // ---- free roaming (WASD moves the party; the Engine's own rules say where it may step): the steps are
   // gathered as map points and handed over in batches (opts.onRoam), at most a second's walk at a time

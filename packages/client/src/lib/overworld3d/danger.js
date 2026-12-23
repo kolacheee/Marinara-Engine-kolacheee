@@ -3,11 +3,12 @@
 // from a small texture of the cells' band low levels (nearest filtered: bands have edges, never a blur).
 import * as THREE from 'three';
 
-// band low level -> colour: easy land green, then yellow, orange, red, the deepest violet
+// band low level -> colour: easy land green, then yellow, orange, red, the deepest violet (the map's key in
+// WorldOverworld.tsx, DANGER_KEY, keeps the same steps)
 const STEPS = [[1, [70, 170, 90]], [5, [190, 190, 70]], [10, [220, 140, 50]], [16, [200, 70, 60]], [24, [150, 70, 170]]];
 export const dangerColour = (low) => { let c = STEPS[0][1]; for (const [at, rgb] of STEPS) if (low >= at) c = rgb; return c; };
 
-export function buildDanger(W, C, PAD) {
+export function buildDanger(W, C, PAD, day = true) {
   const w = W.GW - PAD * 2, h = W.GH - PAD * 2;
   const K = 4, tw = w * K, th = h * K;
   const data = new Uint8Array(tw * th * 4);
@@ -15,6 +16,9 @@ export function buildDanger(W, C, PAD) {
   tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 1 });
   mat.visible = false;
+  // unlit, so at night it is dimmed to the dark land's light (Sonnet company playtest, 2026-12-23: a bright flat wash
+  // over a night map left every house and tree a black cut-out)
+  if (!day) mat.color.setScalar(.38);
   const g = new THREE.PlaneGeometry(w * C, h * C, Math.round(w * C / 1.5), Math.round(h * C / 1.5)); g.rotateX(-Math.PI / 2);
   g.translate((PAD + w / 2) * C, 0, (PAD + h / 2) * C);
   const pos = g.attributes.position;
