@@ -2,7 +2,7 @@ import { SILENT_AUDIO_DATA_URI } from "../packages/client/src/lib/silent-audio.j
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
-import { openGameJournal } from "./game-journal.js";
+import { openGameJournal } from "./game-screen.js";
 
 /**
  * The World tab, on screen: a world game's journal shows where the party is, its standing

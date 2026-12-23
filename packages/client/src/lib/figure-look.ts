@@ -3,6 +3,8 @@
 // (Sonnet modern playtest, 2026-12-23). Only what the words say plainly is read; the rest stays made from the name.
 
 export interface FigureLook {
+  /** Somebody of the town, in its everyday clothes, rather than an adventurer. */
+  folk?: boolean;
   fem?: boolean;
   kid?: boolean;
   old?: boolean;

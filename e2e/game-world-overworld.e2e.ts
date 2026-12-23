@@ -8,7 +8,7 @@ import {
   worldRoute,
 } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
-import { chatSettingsWindow, openChatTool } from "./chat-settings-tools.js";
+import { openPlaces, takeGameTurn } from "./game-screen.js";
 
 /**
  * The overworld, on screen: a game with a world opens on it; the party walks along the
@@ -72,25 +72,8 @@ async function metadataOf(request: APIRequestContext, chatId: string) {
   return (typeof row.metadata === "string" ? JSON.parse(row.metadata) : row.metadata) as Record<string, any>;
 }
 
-/** On a phone the toolbar's buttons sit in the game's actions menu. */
-/** A button in the Game controls window, opened from its bubble (or the phone's Chat tools menu). */
-async function toolbarButton(page: Page, name: string) {
-  // The new layout (desktop) has no game controls window: the map and scene switch sits on the surface.
-  if (await page.locator(".ov-gwrap").first().isVisible()) {
-    return page.locator("[data-ov-view-switch]").getByRole("button", { name, exact: true });
-  }
-  const controls = page.locator('.mari-window[data-window="control:game"]');
-  // The window may already be open from an earlier click, and then its bubble is not shown.
-  await expect(
-    page
-      .locator(
-        '.mari-window[data-window="control:game"], .mari-window-bubble[data-window="control:game"], [data-chat-tools-menu-button]',
-      )
-      .first(),
-  ).toBeVisible({ timeout: 40_000 });
-  if (!(await controls.isVisible())) await openChatTool(page, "control:game");
-  return controls.getByRole("button", { name, exact: true });
-}
+/** The bar's button that switches between the map and the scene. */
+const viewButton = (page: Page, name: string) => page.locator(".gm-hints").getByRole("button", { name, exact: true });
 
 test("a world game opens on the overworld, and a walk moves the party and the clock and is told next turn", async ({
   page,
@@ -159,9 +142,8 @@ test("a world game opens on the overworld, and a walk moves the party and the cl
     await expect(card).toHaveCount(0);
 
     // Places, nearest first: Thornmere, with its days on the way.
-    await page.getByRole("button", { name: "Places", exact: true }).click();
-    const places = page.getByRole("list", { name: "Places" });
-    await expect(places.getByRole("button").first()).toContainText("Hollin");
+    const places = await openPlaces(page);
+    await expect(places.locator("li button").first()).toContainText("Hollin");
     await places.getByRole("button", { name: /^Thornmere/u }).click();
     await expect(card).toContainText("Thornmere");
     await expect(card).toContainText(trip.days < 1 ? /hours? on the way/u : /days? on the way/u);
@@ -184,8 +166,7 @@ test("a world game opens on the overworld, and a walk moves the party and the cl
     await page.screenshot({ path: testInfo.outputPath("overworld-walked.png") });
 
     // The next turn tells the Game Master, and the walk is no longer pending.
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("We look for an inn.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "We look for an inn.");
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText(
       "The gates of the river port stand open.",
       { timeout: 30_000 },
@@ -199,24 +180,11 @@ test("a world game opens on the overworld, and a walk moves the party and the cl
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).not.toContainText("[world:");
 
     // The scene view is a switch away, and the game remembers the choice.
-    await (await toolbarButton(page, "Show the scene")).click();
+    await viewButton(page, "Picture").click();
     await expect(overworld).toBeHidden();
     await expect.poll(async () => (await metadataOf(request, chatId)).gameWorldView).toBe("scene");
-    await (await toolbarButton(page, "Show the overworld")).click();
+    await viewButton(page, "Map view").click();
     await expect(page.getByRole("region", { name: "Overworld", exact: true })).toBeVisible();
-
-    // On a phone, with Game controls put back in Chat Settings, a switch closes the Chat Settings sheet.
-    if (await page.evaluate(() => matchMedia("(max-width: 767px)").matches)) {
-      const controls = await openChatTool(page, "control:game");
-      await controls.locator('[data-window-control="put-back"]').click();
-      const settings = chatSettingsWindow(page);
-      await settings
-        .locator('[data-docked-chat-control="control:game"]')
-        .getByRole("button", { name: "Show the scene", exact: true })
-        .click();
-      await expect(overworld).toBeHidden();
-      await expect(settings).toHaveCount(0);
-    }
   } finally {
     if (chatId) await request.delete(`/api/chats/${chatId}`).catch(() => undefined);
     if (connectionId) await request.delete(`/api/connections/${connectionId}`).catch(() => undefined);
@@ -248,7 +216,7 @@ test("a game without a world has no overworld", async ({ page, request }) => {
       timeout: 40_000,
     });
     await expect(page.getByRole("region", { name: "Overworld", exact: true })).toHaveCount(0);
-    await expect(await toolbarButton(page, "Show the overworld")).toHaveCount(0);
+    await expect(viewButton(page, "Map view")).toHaveCount(0);
   } finally {
     await request.delete(`/api/chats/${chatId}`).catch(() => undefined);
   }

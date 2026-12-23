@@ -7,10 +7,12 @@
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { ShopGoods, ShopSell } from "./ShopCounter";
-import { DoorOpen, Footprints, Hammer, MapPin, Skull, Sparkles, Tent, X } from "lucide-react";
+import { DoorOpen, Footprints, Skull, Sparkles, X } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { toast } from "sonner";
+import { useGameMenuStore } from "../../stores/game-menu.store";
+import { GamePlaces } from "./GameHud";
 import {
   worldSites,
   worldTrip,
@@ -39,12 +41,10 @@ import {
   WORLD_FARE_WAY,
   worldWayVehicle,
   worldRecipes,
-  worldGoodsEffects,
   worldTownJobs,
   worldTownTaste,
   worldRichesTold,
   worldSpecialOrder,
-  worldRecipesUnknown,
   worldOrderStacks,
   normalizeGameInventoryStacks,
   worldTownWork,
@@ -52,19 +52,8 @@ import {
   worldPlaceReach,
   type WeatherType,
   type WorldSeason,
-  gameLifeSkillKey,
-  gameLifeSkillLevel,
-  gameLifeSkillTeacher,
-  gameRecipeWork,
-  type GameLifeSkill,
 } from "@marinara-engine/shared";
-import {
-  loadOverworldWeatherArt,
-  overworldCellWeather,
-  type OverworldWeatherArt,
-  type OverworldWeatherScene,
-  overworldWeatherIcon,
-} from "./overworld-weather";
+import { overworldCellWeather, type OverworldWeatherScene } from "./overworld-weather";
 import {
   gameKeys,
   useDungeonEnter,
@@ -159,29 +148,13 @@ export function WorldOverworld({
   const outOf = (overworld?.supplies ?? [])
     .filter((supply) => supply.held === 0 && supply.short > 0)
     .map((supply) => supply.label);
-  const restOut = (overworld?.supplies ?? [])
-    .filter((supply) => supply.held === 0 && (supply.use === "rest" || supply.use === "day"))
-    .map((supply) => supply.label);
   const walkMutation = useOverworldWalk();
   const roamMutation = useOverworldRoam();
   // Who does the gathering and crafting (life skills): the one picked, or whoever is best at each task.
-  const [askedWorker, setAskedWorker] = useState("");
+  const askedWorker = useGameMenuStore((state) => state.worker);
   const workers = overworld?.workers ?? [];
   // (someone picked who has since gone to the reserve is no longer asked)
   const worker = workers.some((each) => each.name === askedWorker) ? askedWorker : "";
-  const makerOf = (skill: GameLifeSkill) => {
-    const levelled = workers.map((each) => ({ name: each.name, level: gameLifeSkillLevel(each.skills[skill]) }));
-    const maker =
-      levelled.find((each) => each.name === worker) ??
-      levelled.reduce<(typeof levelled)[number] | undefined>(
-        (best, each) => (best && best.level >= each.level ? best : each),
-        undefined,
-      );
-    if (!maker) return undefined;
-    const book = Object.fromEntries(workers.map((each) => [gameLifeSkillKey(each.name), each.skills]));
-    const names = workers.map((each) => each.name);
-    return { ...maker, teacher: gameLifeSkillTeacher(book, maker.name, names, skill)?.name };
-  };
   const tellLevel = useCallback(
     (up?: OverworldLevelUp) => {
       if (up)
@@ -201,7 +174,6 @@ export function WorldOverworld({
   const [stoneAt, setStoneAt] = useState<string | null>(null);
   const craftMutation = useOverworldCraft();
   const { data: chatDetail } = useChat(chatId);
-  const [craftOpen, setCraftOpen] = useState(false);
   // Danger view (region spawns, ported from the 2D map): the land's level bands over the map, and a band
   // editor on each settlement's card.
   const [dangerView, setDangerView] = useState(false);
@@ -219,7 +191,6 @@ export function WorldOverworld({
   const scene3dRef = useRef<Overworld3dApi | null>(null);
   scene3dRef.current = scene3d;
   const [selected, setSelected] = useState<string | null>(null);
-  const [placesOpen, setPlacesOpen] = useState(false);
   /** Where the view looks, in world pixels; none: at the party. */
   const [walking, setWalking] = useState(false);
   const walkingRef = useRef(false);
@@ -277,15 +248,6 @@ export function WorldOverworld({
   );
 
   // ── The weather over the map (art round 16): each block's own, the Game Master's holds over it ──
-  const [weatherArt, setWeatherArt] = useState<OverworldWeatherArt | null>(null);
-  useEffect(() => {
-    if (!weatherEffects) return;
-    let live = true;
-    void loadOverworldWeatherArt().then((art) => live && setWeatherArt(art));
-    return () => {
-      live = false;
-    };
-  }, [weatherEffects]);
   const weatherDay = time?.day;
   // Read again each quarter hour of the game's clock: the systems drift a few km in that time.
   const weatherHour = time ? time.hour + Math.floor(time.minute / 15) / 4 : undefined;
@@ -305,29 +267,6 @@ export function WorldOverworld({
   // ── The view: where it looks, kept inside the world ──
   const homeAt = here ? byId.get(here) : undefined;
   // The weather where the party stands, in the corner: the sheet's 24 px icon drawn at twice its size.
-  const weatherIcon =
-    weatherArt && partyWeather ? weatherArt.frames[overworldWeatherIcon(partyWeather, time?.hour ?? 12)] : null;
-  const weatherBadge = weatherArt && partyWeather && weatherIcon && (
-    <div
-      className="pointer-events-none flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 py-0.5 pl-1 pr-2.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md"
-      data-component="WorldOverworld.Weather"
-      role="status"
-    >
-      <span
-        aria-hidden
-        className="block shrink-0"
-        style={{
-          width: weatherIcon[2] * 2,
-          height: weatherIcon[3] * 2,
-          backgroundImage: `url(${weatherArt.image.src})`,
-          backgroundPosition: `${-weatherIcon[0] * 2}px ${-weatherIcon[1] * 2}px`,
-          backgroundSize: `${weatherArt.image.naturalWidth * 2}px ${weatherArt.image.naturalHeight * 2}px`,
-          imageRendering: "pixelated",
-        }}
-      />
-      {t(`game.combat.weather.type.${partyWeather}`)}
-    </div>
-  );
   // The walk's frames draw with the latest view (the screen may turn mid-walk) and stop with the overworld.
   const frameRef = useRef<number | null>(null);
   const arrivalRef = useRef<(() => void) | null>(null);
@@ -348,6 +287,15 @@ export function WorldOverworld({
     },
     [byId, scene3d],
   );
+  const menuOpen = useGameMenuStore((state) => state.page !== null);
+  const showPlace = useGameMenuStore((state) => state.showPlace);
+  useEffect(() => {
+    if (!scene3d || !showPlace) return;
+    useGameMenuStore.setState({ showPlace: null });
+    choose(showPlace);
+  }, [choose, scene3d, showPlace]);
+  // Under the open menu nothing moves, so the map is not drawn again and again behind it.
+  useEffect(() => scene3d?.pause(menuOpen), [menuOpen, scene3d]);
   // ── The 3D scene: where the party stands, which places a click picks, the chosen one and its card ──
   const roamAt = overworld?.at ?? null;
   useEffect(() => {
@@ -521,20 +469,6 @@ export function WorldOverworld({
     () => rulesetRecipes ?? worldRecipes(game),
     [game, rulesetRecipes],
   );
-  // The ones it knows how to make (market.ts); the rest are found, bought or taught.
-  const { recipes, toFind } = useMemo(() => {
-    const unknown = worldRecipesUnknown(
-      allRecipes,
-      stacks.map((stack) => stack.name),
-    );
-    // what the party has the goods for comes first, so a long list still opens on what it can make
-    const ready = (recipe: (typeof allRecipes)[number]) =>
-      recipe.inputs.every((input) => (held.get(input.item.toLowerCase()) ?? 0) >= input.count) ? 0 : 1;
-    const known = allRecipes.filter((recipe) => !unknown.includes(recipe)).sort((a, b) => ready(a) - ready(b));
-    return { recipes: known, toFind: unknown.length };
-  }, [allRecipes, held, stacks]);
-  // What the made goods do (world data, as the item names are).
-  const goodsEffects = useMemo(() => worldGoodsEffects(game), [game]);
   // The gathering orders the town the party stands in posts this week (gather.ts).
   const today = time?.day ?? null;
   const townJobs = useMemo(
@@ -601,7 +535,6 @@ export function WorldOverworld({
         tellLevel(res.levelUp);
         // set upon in the night: the Game Master is asked at once, as a roam's meeting is
         if (res.met) {
-          setCraftOpen(false);
           onSendTurn?.(t("game.overworld.ambushTurn"));
         }
       } catch (error) {
@@ -610,6 +543,18 @@ export function WorldOverworld({
     },
     [chatId, craftMutation, flush, onSendTurn, t, tellLevel],
   );
+  // The menu's Camp and craft page rests and makes things where the party has walked to.
+  useEffect(() => {
+    const partySpot = async () => {
+      await flush();
+      const spot = scene3dRef.current?.partyAt();
+      return spot ? { x: spot[0]!, y: spot[1]! } : undefined;
+    };
+    useGameMenuStore.setState({ partySpot });
+    return () => {
+      if (useGameMenuStore.getState().partySpot === partySpot) useGameMenuStore.setState({ partySpot: null });
+    };
+  }, [flush]);
   // The weather over the 3D map, cell by cell as the 2D map drew it: holds, the party's own block, the blocks.
   const partyCell = roamAt ? [Math.floor(roamAt.x), Math.floor(roamAt.y)] : homeAt ? [homeAt.at.x, homeAt.at.y] : null;
   useEffect(() => {
@@ -877,6 +822,23 @@ export function WorldOverworld({
     return ridden.map((way) => way!.label).join(", ");
   }, [kit, overworld?.walk?.ways]);
   const chosen = selected ? byId.get(selected) : undefined;
+  // The place window (GameHud) names where the party is and its weather.
+  const herePlace = here ? byId.get(here) : undefined;
+  const away =
+    !!herePlace &&
+    !!roamAt &&
+    Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace);
+  const spotName = herePlace ? (away ? t("game.hud.near", { name: herePlace.name }) : herePlace.name) : undefined;
+  const spotDetail = [
+    herePlace && !away ? placeWords(herePlace) : null,
+    partyWeather ? t(`game.combat.weather.type.${partyWeather}`) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  useEffect(() => {
+    useGameMenuStore.setState({ spot: spotName ? { name: spotName, detail: spotDetail } : null });
+    return () => useGameMenuStore.setState({ spot: null });
+  }, [spotDetail, spotName]);
 
   return (
     <>
@@ -935,7 +897,7 @@ export function WorldOverworld({
             data-game-section="world-card"
             className={cn(
               GAME_SECTION_CLASS,
-              "pointer-events-auto absolute z-10 max-h-[calc(100%-8rem)] w-64 -translate-x-1/2 overflow-y-auto rounded-xl border border-white/15 bg-black/80 p-3 text-xs text-white/85 shadow-xl backdrop-blur-md",
+              "gm-window gm-card pointer-events-auto absolute z-10 max-h-[calc(100%-8rem)] w-72 -translate-x-1/2 overflow-y-auto",
               "-translate-y-full",
             )}
             style={{ marginTop: -28 }}
@@ -1397,13 +1359,7 @@ export function WorldOverworld({
         {/* The places, nearest first: the same choice as the map, by keyboard or for a place off screen. */}
         {/* Only its own buttons take a press: the empty part of the column lay over the choices' close button. */}
         {/* Put aside while the story offers choices: its lists opened over them (company playtest, 2026-12-23). */}
-        <div
-          className={cn(
-            "pointer-events-none absolute right-3 top-14 z-10 flex flex-col items-end gap-1.5 *:pointer-events-auto",
-            choosing && "invisible",
-          )}
-        >
-          {weatherBadge}
+        <div className={cn("gm-hudright", choosing && "invisible")}>
           {/* a supply that has run out, on the map itself: running short was only a line in the story */}
           {outOf.length > 0 && (
             <div
@@ -1413,38 +1369,11 @@ export function WorldOverworld({
               {t("game.overworld3d.outOf", { names: outOf.join(", ") })}
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => setPlacesOpen((open) => !open)}
-            className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white"
-            aria-expanded={placesOpen}
-          >
-            <MapPin size={13} />
-            {t("game.overworld.places")}
-          </button>
-          {recipes.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                // fresh counts each time it opens (the inventory may have changed in another panel)
-                if (!craftOpen) void queryClient.invalidateQueries({ queryKey: chatKeys.detail(chatId) });
-                setCraftOpen((open) => !open);
-              }}
-              className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white"
-              aria-expanded={craftOpen}
-            >
-              <Hammer size={13} />
-              {t("game.overworld3d.craft")}
-            </button>
-          )}
           {bands && (
             <button
               type="button"
               onClick={() => setDangerView((on) => !on)}
-              className={cn(
-                "flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white",
-                dangerView && "border-rose-400/60 text-rose-100",
-              )}
+              className={cn("gm-chip", dangerView && "is-on")}
               aria-pressed={dangerView}
               data-component="WorldOverworld.Danger"
             >
@@ -1454,10 +1383,7 @@ export function WorldOverworld({
           )}
           {/* what the wash means (Sonnet company playtest, 2026-12-23: no key said what the colours were) */}
           {bands && dangerView && (
-            <div
-              className="w-52 rounded-xl border border-white/15 bg-black/80 p-2 text-xs text-white/85 shadow-xl backdrop-blur-md"
-              data-component="WorldOverworld.DangerKey"
-            >
+            <div className="gm-window gm-card w-56" data-component="WorldOverworld.DangerKey">
               <div className="mb-1 text-white/70">{t("game.overworld3d.dangerKey")}</div>
               {DANGER_KEY.map(([from, rgb], index) => {
                 const next = DANGER_KEY[index + 1]?.[0];
@@ -1473,10 +1399,7 @@ export function WorldOverworld({
             </div>
           )}
           {stoneAt && (
-            <div
-              className="w-72 rounded-xl border border-sky-300/30 bg-black/80 p-2 text-xs text-white/85 shadow-xl backdrop-blur-md"
-              data-component="WorldOverworld.Waystones"
-            >
+            <div className="gm-window gm-card w-80" data-component="WorldOverworld.Waystones">
               <div className="mb-1 flex items-center justify-between gap-2">
                 <span className="font-semibold text-sky-100">
                   {worldWaystones(game).find((stone) => stone.id === stoneAt)?.name ?? ""}
@@ -1543,169 +1466,23 @@ export function WorldOverworld({
               )}
             </div>
           )}
-          {craftOpen && recipes.length > 0 && (
-            <div
-              className="w-72 rounded-xl border border-white/15 bg-black/80 p-2 text-xs text-white/85 shadow-xl backdrop-blur-md"
-              data-component="WorldOverworld.Craft"
-            >
-              {(overworld?.supplies?.length ?? 0) > 0 && (
-                <div className="mb-2 flex flex-wrap gap-1" data-component="WorldOverworld.Supplies">
-                  {overworld!.supplies!.map((supply) => (
-                    <span
-                      key={supply.id}
-                      title={supply.names.join(", ")}
-                      className={`rounded border px-1.5 py-0.5 text-[0.65rem] ${
-                        supply.short > 0 && supply.held === 0
-                          ? "border-red-400/50 bg-red-900/40 text-red-100"
-                          : supply.held === 0 || supply.short > 0
-                            ? "border-amber-300/40 bg-amber-900/30 text-amber-100"
-                            : "border-white/15 bg-white/5 text-white/80"
-                      }`}
-                    >
-                      {supply.label} {supply.held}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {/* In a town with rooms to let the rest is taken there: the button says so and does it, rather than
-                  sitting greyed with the price only in its hover title (playtest, 2026-12-23). */}
-              <button
-                type="button"
-                disabled={craftMutation.isPending || roamHeld}
-                onClick={() =>
-                  void craft(canRoam && overworld?.lodging ? { kind: "camp", rooms: true } : { kind: "camp" })
-                }
-                className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
-              >
-                <Tent size={13} />
-                {canRoam && overworld?.lodging
-                  ? overworld.lodging.home
-                    ? t("game.overworld3d.restHome")
-                    : overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
-                      ? t("game.overworld3d.sleepRough")
-                      : t("game.overworld3d.lodgeFor", { price: overworld.lodging.said })
-                  : canRoam
-                    ? t("game.overworld3d.camp")
-                    : t("game.overworld3d.restAboard")}
-              </button>
-              {restOut.length > 0 && (
-                <div className="-mt-1 mb-2 text-center text-[0.65rem] text-amber-200/90">
-                  {t("game.overworld3d.campPoor", { names: restOut.join(", ") })}
-                </div>
-              )}
-              {workers.length > 1 && (
-                <label className="mb-2 flex items-center justify-between gap-2 text-[0.6875rem] text-white/70">
-                  {t("game.overworld3d.worker")}
-                  <select
-                    value={worker}
-                    onChange={(event) => setAskedWorker(event.target.value)}
-                    className="min-w-0 flex-1 rounded border border-white/20 bg-black/60 px-1.5 py-0.5 text-white"
-                    data-component="WorldOverworld.Worker"
-                  >
-                    <option value="">{t("game.overworld3d.workerBest")}</option>
-                    {workers.map((each) => (
-                      <option key={each.name} value={each.name}>
-                        {each.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <ul className="flex max-h-[45vh] flex-col gap-1 overflow-y-auto">
-                {recipes.map((recipe) => {
-                  const work = gameRecipeWork(recipe);
-                  const maker = makerOf(work.skill);
-                  const enough = recipe.inputs.every(
-                    (input) => (held.get(input.item.toLowerCase()) ?? 0) >= input.count,
-                  );
-                  return (
-                    <li key={recipe.id} className="rounded-lg px-2 py-1.5 hover:bg-white/5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-white">
-                          {recipe.output.count > 1
-                            ? localizeUi("ui.game.worldoverworld.value1", { value1: recipe.output.count })
-                            : ""}{" "}
-                          {recipe.output.item}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={!enough || craftMutation.isPending || roamHeld}
-                          onClick={() =>
-                            void craft({ kind: "craft", recipe: recipe.id, ...(worker ? { by: worker } : {}) })
-                          }
-                          className="rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
-                        >
-                          {t("game.overworld3d.make")}
-                        </button>
-                      </div>
-                      <div className="text-[0.65rem] text-white/55">
-                        {recipe.station === "camp"
-                          ? t(canRoam ? "game.overworld3d.atCamp" : "game.overworld3d.atAboard")
-                          : t("game.overworld3d.atWorkshop")}
-                        {recipe.station === "camp" || recipe.station === "town" ? null : (
-                          <> ({t(`game.company.station.${recipe.station}`)})</>
-                        )}
-                        {" · "}
-                        {recipe.inputs
-                          .map((input) => `${input.count} × ${input.item} (${held.get(input.item.toLowerCase()) ?? 0})`)
-                          .join(", ")}
-                      </div>
-                      {maker && (
-                        <div className="text-[0.65rem] text-white/55">
-                          {t("game.overworld3d.maker", {
-                            name: maker.name,
-                            skill: t(`game.lifeSkills.${work.skill}`),
-                            level: maker.level,
-                          })}
-                          {maker.teacher ? <> {t("game.lifeSkills.taught", { name: maker.teacher })}</> : null}
-                        </div>
-                      )}
-                      {goodsEffects[recipe.output.item] && (
-                        <div className="text-[0.65rem] italic text-white/45">{goodsEffects[recipe.output.item]}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              {toFind > 0 && (
-                <div className="mt-1.5 border-t border-white/10 pt-1.5 text-white/55">
-                  {t("game.overworld3d.recipesToFind", { count: toFind })}
-                </div>
-              )}
-            </div>
-          )}
-          {placesOpen && (
-            <ul
-              className="max-h-[45vh] w-60 overflow-y-auto rounded-xl border border-white/15 bg-black/80 p-1 text-xs text-white/85 shadow-xl backdrop-blur-md"
-              aria-label={t("game.overworld.places")}
-            >
-              {settlements.map(({ place, days }) => (
-                <li key={place.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      choose(place.id);
-                      setPlacesOpen(false);
-                    }}
-                    className="flex w-full items-baseline justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-white/10"
-                  >
-                    {/* the kind beside the name (Sonnet company playtest, 2026-12-23: choosing where to go meant
-                        opening each card to see a hamlet from a city) */}
-                    <span className="min-w-0 break-words">
-                      <span className="font-medium text-white">{place.name}</span>
-                      {placeWords(place) ? (
-                        <span className="ml-1 text-[0.625rem] text-white/50">{placeWords(place)}</span>
-                      ) : null}
-                    </span>
-                    <span className="shrink-0 text-[0.625rem] text-white/50">
-                      {place.id === here ? t("game.overworld.youAreHere") : Number.isFinite(days) ? tripText(days) : ""}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
+        <GamePlaces
+          title={t("game.overworld.places")}
+          rows={settlements.map(({ place, days }) => ({
+            id: place.id,
+            name: place.name,
+            // the kind beside the name (Sonnet company playtest, 2026-12-23: choosing where to go meant opening each
+            // card to see a hamlet from a city)
+            note: [
+              placeWords(place),
+              place.id === here ? t("game.overworld.youAreHere") : Number.isFinite(days) ? tripText(days) : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            onPick: () => choose(place.id),
+          }))}
+        />
 
         {walking && (
           <div className="pointer-events-none absolute left-1/2 top-16 max-sm:top-28 z-10 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white shadow-lg">

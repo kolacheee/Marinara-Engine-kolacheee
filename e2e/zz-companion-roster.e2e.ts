@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { openMainMenu } from "./game-screen.js";
 
-// Companion roster (hookup plan, phase 9 step 1): the Party pane sends a member to the reserve, takes one back,
+// Companion roster (hookup plan, phase 9 step 1): the main menu sends a member to the reserve, takes one back,
 // and swaps one for one when the party of four is full.
-test("the Party pane rests, calls and swaps companions", async ({ page, request }, testInfo) => {
+test("the main menu rests, calls and swaps companions", async ({ page, request }, testInfo) => {
   test.setTimeout(180_000);
   const names = ["Ana", "Bo", "Cy"];
   const id = (name: string) => `npc:${name.toLowerCase()}`;
@@ -41,13 +42,14 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
     });
     await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The camp is quiet." } });
     await openGame(page, chatId);
-    const pane = page.locator(".ov-gpane");
-    const reserve = pane.getByRole("region", { name: "In reserve" });
-    await expect(pane.getByText("Party 4 of 4 · Company 5 of 24")).toBeVisible({ timeout: 60_000 });
-    await expect(reserve.getByText("Pick a member above")).toBeVisible();
-    await expect(reserve.getByText("Content · Cooking 3")).toBeVisible();
+    const menu = await openMainMenu(page);
+    const reserve = menu.getByRole("region", { name: "In reserve" });
+    await expect(reserve.getByText("1 of 20")).toBeVisible();
+    await expect(reserve.getByText("In good spirits · Cooking 3")).toBeVisible();
+    await reserve.getByRole("button", { name: "Edit party" }).click();
+    await expect(reserve.getByRole("status")).toContainText("Pick a member above");
 
-    await pane.getByRole("row", { name: /Bo/u }).click();
+    await menu.locator(".gm-member", { hasText: "Bo" }).click();
     await page.screenshot({ path: testInfo.outputPath("roster-swap.png") });
     await reserve.getByRole("button", { name: "Bo goes to the reserve and Dov joins the party" }).click();
     await expect(reserve.getByText("Bo", { exact: false }).first()).toBeVisible();
@@ -57,9 +59,9 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
       cards: ["Ana", "Cy", "Dov"],
     });
 
-    await pane.getByRole("row", { name: /Cy/u }).click();
-    await pane.getByRole("button", { name: "Send to reserve" }).click();
-    await expect(pane.getByText("Party 3 of 4 · Company 5 of 24")).toBeVisible();
+    await menu.locator(".gm-member", { hasText: "Cy" }).click();
+    await menu.getByRole("button", { name: "Send Cy to the reserve" }).click();
+    await expect(reserve.getByText("2 of 20")).toBeVisible();
     await reserve.getByRole("button", { name: "Bo joins the party" }).click();
     await expect.poll(roster).toEqual({
       party: ["npc:ana", "npc:dov", "npc:bo"],
@@ -69,8 +71,9 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
     await page.screenshot({ path: testInfo.outputPath("roster-after.png") });
 
     // the sheet says how she feels about the company and what work she likes
-    await pane.getByRole("row", { name: /Ana/u }).click();
-    await pane.getByRole("button", { name: /Open sheet/u }).click();
+    await reserve.getByRole("button", { name: "Done" }).click();
+    await menu.locator(".gm-member", { hasText: "Ana" }).click();
+    await menu.getByRole("button", { name: "Full character sheet" }).click();
     const feels = page.locator('[data-component="GameCharacterSheet.Loyalty"]');
     await expect(feels).toContainText("Devoted");
     await expect(feels).toContainText(/Likes .+, .+\. Dislikes .+\./u);
@@ -78,6 +81,7 @@ test("the Party pane rests, calls and swaps companions", async ({ page, request 
     await page.keyboard.press("Escape");
     await expect(feels).toBeHidden();
     // and the sheet of somebody in reserve can be read too
+    await page.keyboard.press("Escape");
     await reserve.getByRole("button", { name: "Open Cy's sheet" }).click();
     await expect(feels).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("reserve-sheet.png") });

@@ -18,8 +18,17 @@ export const GAME_ACTIONS_PHONE_QUERY = "(max-width: 639.98px), (orientation: po
 /** Asks the game's message box to open its dice picker, as its own Roll dice button does. */
 export const GAME_OPEN_DICE_EVENT = "marinara:game-open-dice";
 
-/** Asks the narration box to open its log, as its own Logs button does; the game pane's Logs button sends it. */
+/** Asks the narration box to open its log, as its own Logs button does; the L key sends it. */
 export const GAME_OPEN_LOGS_EVENT = "marinara:game-open-logs";
+
+/** Asks the 3D map or town on screen to open its list of places. */
+export const GAME_OPEN_PLACES_EVENT = "marinara:game-open-places";
+
+/** Asks the narration box to fold away or come back, as its own Collapse button does. */
+/** Enter and A in the story: cancelled by the story's window when it had a use for the key. */
+export const GAME_NEXT_LINE_EVENT = "marinara:game-next-line";
+export const GAME_AUTO_PLAY_EVENT = "marinara:game-auto-play";
+export const GAME_TOGGLE_NARRATION_EVENT = "marinara:game-toggle-narration";
 
 export type GameActionId = "logs" | "inventory" | "combat" | "map" | "party" | "journal" | "dice" | "collapse";
 
@@ -49,7 +58,7 @@ export type GameActionAvailability = {
   combat: boolean;
   /** A fight is being set up. */
   combatStarting: boolean;
-  /** The game pane exists (the new layout), so Map, Party and Journal can open it on their tab. */
+  /** The game menu exists (the new layout), so Map, Party and Journal can open it on their page. */
   pane: boolean;
   /** The message box with its Roll dice button is on screen. */
   diceReady: boolean;

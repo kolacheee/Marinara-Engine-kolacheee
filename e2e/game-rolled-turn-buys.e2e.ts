@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame, savedInventory } from "./game-ruleset-fight-fixture.js";
+import { takeGameTurn } from "./game-screen.js";
 
 /**
  * A buy on a rolled turn: the Game Master says where the party is, asks for
@@ -83,8 +84,7 @@ for (const oneRequest of [true, false])
       await openGame(page, chatId);
       const narration = page.locator('[data-component="GameNarration.ActivePanel"]');
       await expect(narration).toContainText("The bus drops you at the edge of town.", { timeout: 30_000 });
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill("I haggle on Elm Street.");
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, "I haggle on Elm Street.");
       await expect(narration).toContainText(oneRequest ? "We reach Elm Street." : "the shopkeeper warms to you", {
         timeout: 30_000,
       });

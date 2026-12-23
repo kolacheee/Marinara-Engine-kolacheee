@@ -37,6 +37,26 @@ function useWhen() {
 
 export function GameCheckpointsModal({ open, onClose, chatId, highlight }: GameCheckpointsModalProps) {
   const { t: localizeUi } = useUiTranslation();
+  return (
+    <Modal open={open} onClose={onClose} title={localizeUi("ui.game.checkpoints.title")} width="max-w-xl">
+      <div className="flex max-h-[min(70dvh,36rem)] flex-col gap-2 overflow-y-auto">
+        <GameCheckpointList chatId={chatId} highlight={highlight} onLoaded={onClose} />
+      </div>
+    </Modal>
+  );
+}
+
+/** The rows themselves, for the window and for the game menu's Saves page. */
+export function GameCheckpointList({
+  chatId,
+  highlight,
+  onLoaded,
+}: {
+  chatId: string;
+  highlight?: GameCheckpoint["triggerType"];
+  onLoaded: () => void;
+}) {
+  const { t: localizeUi } = useUiTranslation();
   const qc = useQueryClient();
   /** The checkpoint a load or delete is running for; both buttons wait while it does. */
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -45,7 +65,7 @@ export function GameCheckpointsModal({ open, onClose, chatId, highlight }: GameC
   const checkpoints = useQuery({
     queryKey,
     queryFn: () => api.get<GameCheckpoint[]>(`/game/${chatId}/checkpoints`),
-    enabled: open && !!chatId,
+    enabled: !!chatId,
     staleTime: 0,
   });
 
@@ -78,19 +98,19 @@ export function GameCheckpointsModal({ open, onClose, chatId, highlight }: GameC
         const restored = await api.get<GameState | null>(`/chats/${chatId}/game-state`);
         useGameStateStore.getState().setGameState(restored);
         toast.success(localizeUi("ui.game.checkpoints.loaded"));
-        onClose();
+        onLoaded();
       } catch {
         // Its own failure is not the load's, but the tracker shown is the pre-load one: say so, and clear
         // it rather than keep showing it; the next turn writes the restored game's state, and reopening
         // the chat fetches it.
         useGameStateStore.getState().setGameState(null);
         toast.warning(localizeUi("ui.game.checkpoints.loadedStale"));
-        onClose();
+        onLoaded();
       } finally {
         setBusyId(null);
       }
     },
-    [chatId, localizeUi, onClose, qc],
+    [chatId, localizeUi, onLoaded, qc],
   );
 
   const remove = useCallback(
@@ -120,78 +140,76 @@ export function GameCheckpointsModal({ open, onClose, chatId, highlight }: GameC
   const marked = highlight ? rows.find((row) => row.triggerType === highlight)?.id : undefined;
 
   return (
-    <Modal open={open} onClose={onClose} title={localizeUi("ui.game.checkpoints.title")} width="max-w-xl">
-      <div className="flex max-h-[min(70dvh,36rem)] flex-col gap-2 overflow-y-auto">
-        {checkpoints.isPending ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-sm text-[var(--muted-foreground)]">
-            <Spinner size="md" />
-            {localizeUi("ui.game.checkpoints.loading")}
-          </div>
-        ) : checkpoints.isError ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-sm text-[var(--muted-foreground)]">
-            <AlertTriangle size="1rem" />
-            {localizeUi("ui.game.checkpoints.readFailed")}
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-12 text-center text-sm text-[var(--muted-foreground)]">
-            <History size="1.25rem" />
-            {localizeUi("ui.game.checkpoints.empty")}
-          </div>
-        ) : (
-          rows.map((checkpoint) => (
-            <div
-              key={checkpoint.id}
-              className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-3 py-2.5 ${
-                checkpoint.id === marked
-                  ? "ring-2 ring-[var(--marinara-app-accent-static)]"
-                  : "ring-1 ring-[var(--border)]"
-              }`}
-              ref={checkpoint.id === marked ? (node) => node?.scrollIntoView({ block: "nearest" }) : undefined}
-            >
-              <Flag size="0.875rem" className="shrink-0 text-[var(--marinara-app-accent-static)]" />
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm text-[var(--foreground)]">
-                  {checkpoint.label}
-                  {checkpoint.id === marked ? (
-                    <span className="ml-2 text-xs text-[var(--marinara-app-accent-static)]">
-                      {localizeUi("ui.game.checkpoints.suggested")}
-                    </span>
-                  ) : null}
-                </div>
-                <div className="truncate text-xs text-[var(--muted-foreground)]">
-                  {localizeUi(`ui.game.checkpoints.triggers.${checkpoint.triggerType}`)} ·{" "}
-                  {when.format(new Date(checkpoint.createdAt))}
-                  {checkpoint.location ? (
-                    <>
-                      {" · "}
-                      {checkpoint.location}
-                    </>
-                  ) : null}
-                </div>
+    <>
+      {checkpoints.isPending ? (
+        <div className="flex items-center justify-center gap-2 py-12 text-sm text-[var(--muted-foreground)]">
+          <Spinner size="md" />
+          {localizeUi("ui.game.checkpoints.loading")}
+        </div>
+      ) : checkpoints.isError ? (
+        <div className="flex items-center justify-center gap-2 py-12 text-sm text-[var(--muted-foreground)]">
+          <AlertTriangle size="1rem" />
+          {localizeUi("ui.game.checkpoints.readFailed")}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 py-12 text-center text-sm text-[var(--muted-foreground)]">
+          <History size="1.25rem" />
+          {localizeUi("ui.game.checkpoints.empty")}
+        </div>
+      ) : (
+        rows.map((checkpoint) => (
+          <div
+            key={checkpoint.id}
+            className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-3 py-2.5 ${
+              checkpoint.id === marked
+                ? "ring-2 ring-[var(--marinara-app-accent-static)]"
+                : "ring-1 ring-[var(--border)]"
+            }`}
+            ref={checkpoint.id === marked ? (node) => node?.scrollIntoView({ block: "nearest" }) : undefined}
+          >
+            <Flag size="0.875rem" className="shrink-0 text-[var(--marinara-app-accent-static)]" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm text-[var(--foreground)]">
+                {checkpoint.label}
+                {checkpoint.id === marked ? (
+                  <span className="ml-2 text-xs text-[var(--marinara-app-accent-static)]">
+                    {localizeUi("ui.game.checkpoints.suggested")}
+                  </span>
+                ) : null}
               </div>
-              <button
-                type="button"
-                onClick={() => void load(checkpoint)}
-                disabled={busyId !== null}
-                className="inline-flex min-h-8 max-sm:min-h-11 items-center gap-1 rounded-md bg-[var(--secondary)] px-2.5 text-xs font-medium text-[var(--foreground)] ring-1 ring-[var(--border)] hover:bg-[var(--accent)]"
-              >
-                <History size="0.75rem" />
-                {localizeUi("ui.game.checkpoints.load")}
-              </button>
-              <button
-                type="button"
-                onClick={() => void remove(checkpoint)}
-                disabled={busyId !== null}
-                aria-label={localizeUi("ui.game.checkpoints.delete")}
-                title={localizeUi("ui.game.checkpoints.delete")}
-                className="inline-flex size-8 max-sm:min-h-11 max-sm:min-w-11 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[var(--destructive)]/15 hover:text-[var(--destructive)]"
-              >
-                <Trash2 size="0.875rem" />
-              </button>
+              <div className="truncate text-xs text-[var(--muted-foreground)]">
+                {localizeUi(`ui.game.checkpoints.triggers.${checkpoint.triggerType}`)} ·{" "}
+                {when.format(new Date(checkpoint.createdAt))}
+                {checkpoint.location ? (
+                  <>
+                    {" · "}
+                    {checkpoint.location}
+                  </>
+                ) : null}
+              </div>
             </div>
-          ))
-        )}
-      </div>
-    </Modal>
+            <button
+              type="button"
+              onClick={() => void load(checkpoint)}
+              disabled={busyId !== null}
+              className="inline-flex min-h-8 max-sm:min-h-11 items-center gap-1 rounded-md bg-[var(--secondary)] px-2.5 text-xs font-medium text-[var(--foreground)] ring-1 ring-[var(--border)] hover:bg-[var(--accent)]"
+            >
+              <History size="0.75rem" />
+              {localizeUi("ui.game.checkpoints.load")}
+            </button>
+            <button
+              type="button"
+              onClick={() => void remove(checkpoint)}
+              disabled={busyId !== null}
+              aria-label={localizeUi("ui.game.checkpoints.delete")}
+              title={localizeUi("ui.game.checkpoints.delete")}
+              className="inline-flex size-8 max-sm:min-h-11 max-sm:min-w-11 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[var(--destructive)]/15 hover:text-[var(--destructive)]"
+            >
+              <Trash2 size="0.875rem" />
+            </button>
+          </div>
+        ))
+      )}
+    </>
   );
 }

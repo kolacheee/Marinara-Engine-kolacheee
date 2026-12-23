@@ -49,13 +49,14 @@ export function GameCompanyOverview(party: Active) {
         width="max-w-3xl"
         dataComponent="GameCompanyOverview"
       >
-        <Overview chatId={chatId} {...party} />
+        <CompanyOverview chatId={chatId} {...party} />
       </Modal>
     </>
   );
 }
 
-function Overview({ chatId, active, locked, onRest }: { chatId: string } & Active) {
+/** The page itself, for the window and for the game menu's Company page. */
+export function CompanyOverview({ chatId, active, locked, onRest }: { chatId: string } & Active) {
   const { t } = useSettingWords();
   const { data: view, error, change } = useGameCompany(chatId);
   const { data: chat } = useChat(chatId);

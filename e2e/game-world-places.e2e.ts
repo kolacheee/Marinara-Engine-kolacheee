@@ -13,6 +13,7 @@ import {
   type GameNpc,
 } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { takeGameTurn } from "./game-screen.js";
 
 /** A local model that answers by what the player just said, and keeps every prompt it was sent. */
 async function fakeModel(
@@ -147,8 +148,7 @@ test("the Game Master is told where the party is in its world, and a place it na
     );
 
     // Before the Game Master has said where, the party is where the world starts it.
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("I take the boat to Thornmere.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "I take the boat to Thornmere.");
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText(
       "The boat noses into Thornmere.",
       { timeout: 30_000 },
@@ -173,8 +173,7 @@ test("the Game Master is told where the party is in its world, and a place it na
 
     // The next turn: the party is where the Game Master said, and can see where it can go.
     const before = model.prompts.length;
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("I look around the docks.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "I look around the docks.");
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText(
       "Gulls wheel over the tall houses.",
       { timeout: 30_000 },
@@ -268,8 +267,7 @@ test("the Game Master meets the world's people: offered by name, brought in once
     );
 
     // The Game Master is offered the place's people, by name.
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("I knock on the first door.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "I knock on the first door.");
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText(
       `${first!.name} opens the door.`,
       { timeout: 30_000 },
@@ -293,8 +291,7 @@ test("the Game Master meets the world's people: offered by name, brought in once
 
     // The next turn offers only people not yet met, and the tracked list knows what they do.
     const before = model.prompts.length;
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("I ask about the mist.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "I ask about the mist.");
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("The mist thickens", {
       timeout: 30_000,
     });
@@ -376,8 +373,7 @@ test("what the story does to the world is remembered: deeds and places answered,
     await expect(narration).toContainText("Mist lies on the reeds around Hollin.", { timeout: 30_000 });
     const send = async (said: string, shown: string) => {
       const before = model.prompts.length;
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill(said);
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, said);
       await expect(narration).toContainText(shown, { timeout: 30_000 });
       return model.prompts.slice(before).find((body) => body.includes(said))!;
     };
@@ -483,8 +479,7 @@ test("the world goes on as time passes: told in the Game Master's block as the s
     await expect(narration).toContainText("Mist lies on the reeds around Hollin.", { timeout: 30_000 });
     const send = async (said: string, shown: string) => {
       const before = model.prompts.length;
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill(said);
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, said);
       await expect(narration).toContainText(shown, { timeout: 30_000 });
       return model.prompts.slice(before).find((body) => body.includes(said))!;
     };

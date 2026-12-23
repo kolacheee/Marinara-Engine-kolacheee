@@ -1,0 +1,44 @@
+import { useTranslation } from "react-i18next";
+import type { MemberBar } from "./member-bars";
+
+/** A key on the keyboard. Hidden where there is no keyboard to press it on. */
+export function Key({ name }: { name: string | number }) {
+  return (
+    <kbd className="gm-key" aria-hidden="true">
+      {name}
+    </kbd>
+  );
+}
+
+/** A slanted bar with its name and numbers over it. */
+export function Bar({ kind, value, max }: MemberBar) {
+  const { t } = useTranslation();
+  return <Meter label={t(`game.menu.bar.${kind}`)} value={value} max={max} className={`is-${kind}`} />;
+}
+
+export function Meter({
+  label,
+  value,
+  max,
+  className = "",
+}: {
+  label: string;
+  value: number;
+  max: number;
+  className?: string;
+}) {
+  const share = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+  return (
+    <span className={`gm-bar ${className}`}>
+      <span>
+        <em>{label}</em>
+        <span>
+          <b>{value}</b>/{max}
+        </span>
+      </span>
+      <i>
+        <i style={{ width: `${share}%` }} />
+      </i>
+    </span>
+  );
+}

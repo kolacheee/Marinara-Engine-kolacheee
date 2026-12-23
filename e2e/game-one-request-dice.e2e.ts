@@ -2,6 +2,7 @@ import { expect, test, type Locator } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
+import { takeGameTurn } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -173,8 +174,7 @@ test("Game finishes a rolled turn in one request, and leaves the shipped two-req
       }
     };
     const sendTurn = async (action: string) => {
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill(action);
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, action);
     };
 
     await page.goto("/");
@@ -488,8 +488,7 @@ test("Game spends the sighted pool in order and leaves an overflowed check for t
     // ── The turn: one request, the pool shown, six spends and one overflow ──
     providerRequests.length = 0;
     liveRolls.length = 0;
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("Count your chances.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "Count your chances.");
     await expect.poll(async () => (await savedMessages()).at(-1)?.content ?? "").toContain("You move along the crates");
     expect(providerRequests).toHaveLength(1);
     expect(providerRequests[0]).toContain("<dice_pool>");

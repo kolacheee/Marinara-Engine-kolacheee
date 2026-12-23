@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createChat, openChat } from "./chat-fixture.js";
 import { showMessageActions } from "./message-actions.js";
 import { seedUIState } from "./ui-state-fixture.js";
+import { openAct } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -181,10 +182,7 @@ for (const mode of ["roleplay", "conversation", "game"] as const) {
         { id: chat.id, version },
       );
       await page.goto("/");
-      const composer =
-        mode === "game"
-          ? page.getByRole("textbox", { name: "What do you do?", exact: true })
-          : page.locator("textarea[data-chat-composer]");
+      const composer = mode === "game" ? await openAct(page) : page.locator("textarea[data-chat-composer]");
       await composer.fill("Begin the scene.");
       if (mode === "game") await page.getByRole("button", { name: "Send game turn", exact: true }).click();
       else await composer.press("Enter");

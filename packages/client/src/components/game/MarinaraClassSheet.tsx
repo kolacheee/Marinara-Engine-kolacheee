@@ -54,7 +54,13 @@ import { Tabs } from "../ui/Tabs";
 
 const blockKey = (block: string) => block.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
-type Props = { chatId: string; name: string; stored: unknown };
+type Props = {
+  chatId: string;
+  name: string;
+  stored: unknown;
+  /** Only these tabs, without the pools on top: the game menu's Status, Skills and Equipment pages. */
+  only?: readonly Tab[];
+};
 type Tab = "status" | "classes" | "skills" | "gear";
 const TABS: readonly Tab[] = ["status", "classes", "skills", "gear"];
 type Save = (change: {
@@ -89,12 +95,12 @@ function Meter({ label, value, max, color }: { label: string; value: number; max
   );
 }
 
-export function MarinaraClassSheet({ chatId, name, stored }: Props) {
+export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const debugMode = useUIStore((state) => state.debugMode);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<Tab>("status");
+  const [tab, setTab] = useState<Tab>(only?.[0] ?? "status");
   const { data: chat } = useChat(chatId);
   const progression = readMarinaraCardProgression(stored);
   const save: Save = async (change) => {
@@ -152,56 +158,66 @@ export function MarinaraClassSheet({ chatId, name, stored }: Props) {
   return (
     <div className="space-y-3 text-xs" data-testid="marinara-class-sheet">
       {/* The class and its level sit in the sheet's header, above. */}
-      <div className="space-y-1.5">
-        {progression.fallen && (
-          <p>
-            <span className="rounded-full border border-[var(--destructive)] px-2 text-[var(--destructive)]">
-              {t("game.combat.marinara.sheet.fallen")}
-            </span>
-          </p>
-        )}
-        <div className="grid max-w-[26rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 tabular-nums text-[var(--muted-foreground)]">
-          <span>{t("game.combat.marinara.level", { level: progression.level })}</span>
-          <span className="h-[0.3125rem] overflow-hidden rounded-full bg-[var(--marinara-chat-chrome-highlight-bg)]">
-            <span
-              className="block h-full rounded-full bg-[var(--primary)]"
-              style={{ width: `${(progression.xp / MARINARA_XP_PER_LEVEL) * 100}%` }}
+      {only ? null : (
+        <>
+          <div className="space-y-1.5">
+            {progression.fallen && (
+              <p>
+                <span className="rounded-full border border-[var(--destructive)] px-2 text-[var(--destructive)]">
+                  {t("game.combat.marinara.sheet.fallen")}
+                </span>
+              </p>
+            )}
+            <div className="grid max-w-[26rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 tabular-nums text-[var(--muted-foreground)]">
+              <span>{t("game.combat.marinara.level", { level: progression.level })}</span>
+              <span className="h-[0.3125rem] overflow-hidden rounded-full bg-[var(--marinara-chat-chrome-highlight-bg)]">
+                <span
+                  className="block h-full rounded-full bg-[var(--primary)]"
+                  style={{ width: `${(progression.xp / MARINARA_XP_PER_LEVEL) * 100}%` }}
+                />
+              </span>
+              <span>{t("game.combat.marinara.sheet2.exp", { xp: progression.xp, next: MARINARA_XP_PER_LEVEL })}</span>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Meter
+              label={t("game.combat.marinara.stat.hp")}
+              value={fighter.maxHp}
+              max={fighter.maxHp}
+              color="#e0566f"
             />
-          </span>
-          <span>{t("game.combat.marinara.sheet2.exp", { xp: progression.xp, next: MARINARA_XP_PER_LEVEL })}</span>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Meter label={t("game.combat.marinara.stat.hp")} value={fighter.maxHp} max={fighter.maxHp} color="#e0566f" />
-        <Meter
-          label={t("game.combat.marinara.sheet.resource.mp")}
-          value={fighter.maxMp}
-          max={fighter.maxMp}
-          color="#4fb8c9"
+            <Meter
+              label={t("game.combat.marinara.sheet.resource.mp")}
+              value={fighter.maxMp}
+              max={fighter.maxMp}
+              color="#4fb8c9"
+            />
+            <Meter
+              label={t("game.combat.marinara.sheet2.st")}
+              value={fighter.maxStamina}
+              max={fighter.maxStamina}
+              color="#d9a441"
+            />
+          </div>
+        </>
+      )}
+      {only?.length === 1 ? null : (
+        <Tabs
+          variant="underline"
+          idPrefix="marinara-sheet"
+          className={only ? undefined : "-mx-5 px-4"}
+          label={t("game.combat.marinara.sheet2.tabs")}
+          value={tab}
+          onChange={setTab}
+          items={(only ?? TABS).map((one) => ({ id: one, label: t(`game.combat.marinara.sheet2.tab.${one}`) }))}
         />
-        <Meter
-          label={t("game.combat.marinara.sheet2.st")}
-          value={fighter.maxStamina}
-          max={fighter.maxStamina}
-          color="#d9a441"
-        />
-      </div>
-
-      <Tabs
-        variant="underline"
-        idPrefix="marinara-sheet"
-        className="-mx-5 px-4"
-        label={t("game.combat.marinara.sheet2.tabs")}
-        value={tab}
-        onChange={setTab}
-        items={TABS.map((one) => ({ id: one, label: t(`game.combat.marinara.sheet2.tab.${one}`) }))}
-      />
+      )}
 
       {/* A floor on the panel's height keeps the tab row still while switching tabs on a desktop. */}
       <div
         role="tabpanel"
-        className="sm:min-h-[min(26rem,calc(85dvh-22rem))]"
+        className={only ? undefined : "sm:min-h-[min(26rem,calc(85dvh-22rem))]"}
         id={`marinara-sheet-panel-${tab}`}
         aria-labelledby={`marinara-sheet-tab-${tab}`}
       >

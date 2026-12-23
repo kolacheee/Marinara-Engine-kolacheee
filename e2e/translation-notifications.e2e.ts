@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { seedUIState } from "./ui-state-fixture.js";
+import { openAct } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 for (const mode of ["conversation", "roleplay", "game"] as const) {
@@ -191,10 +192,7 @@ for (const mode of ["conversation", "roleplay", "game"] as const) {
           const { useChatStore } = await import("/src/stores/chat.store.ts" as string);
           useChatStore.getState().setActiveChatId(id);
         }, chat.id);
-        const composer =
-          mode === "game"
-            ? page.getByRole("textbox", { name: "What do you do?", exact: true })
-            : page.locator("textarea[data-chat-composer]");
+        const composer = mode === "game" ? await openAct(page) : page.locator("textarea[data-chat-composer]");
         await composer.fill("Continue.");
         if (mode === "game") await page.getByRole("button", { name: "Send game turn", exact: true }).click();
         else await composer.press("Enter");
@@ -279,10 +277,7 @@ for (const mode of ["conversation", "roleplay", "game"] as const) {
       generation = undefined;
       translation = undefined;
       const send = async (target: Page) => {
-        const composer =
-          mode === "game"
-            ? target.getByRole("textbox", { name: "What do you do?", exact: true })
-            : target.locator("textarea[data-chat-composer]");
+        const composer = mode === "game" ? await openAct(target) : target.locator("textarea[data-chat-composer]");
         await composer.fill("Continue after the page closes.");
         if (mode === "game") await target.getByRole("button", { name: "Send game turn", exact: true }).click();
         else await composer.press("Enter");

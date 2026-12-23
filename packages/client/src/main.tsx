@@ -27,6 +27,7 @@ import { installUiCheckHook } from "./lib/ui-check-hook";
 import { installBootOmnibarShortcut } from "./lib/omnibar-key-buffer";
 import { installKeyboardDetection } from "./lib/hardware-keyboard";
 import "@fontsource/gloock/400.css";
+import "@fontsource/marcellus/400.css";
 import "@fontsource-variable/figtree";
 import "./styles/globals.css";
 import { prepareLiveRegion } from "./lib/live-announcer";

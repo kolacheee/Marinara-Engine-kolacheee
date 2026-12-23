@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, withImports } from "./game-ruleset-fight-fixture.js";
 import { chooseOption } from "./select-field.js";
+import { takeGameTurn } from "./game-screen.js";
 
 /**
  * Money (#6901), on screen. A ruleset's coins are stacks in the bags: the purse line above them says
@@ -154,8 +155,7 @@ test("coins show their worth, are picked from the Coins list, and the Game Maste
       await expect(inventory).toBeHidden();
 
       // A turn: the Game Master charges 3 shillings and gives 2 pennies back.
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill("I pay the ferryman.");
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, "I pay the ferryman.");
       // Both toasts waited for at once: waited for one after the other, the second can come and go while
       // the first is still awaited on a busy machine. The coins below are what was paid and earned.
       await Promise.all([

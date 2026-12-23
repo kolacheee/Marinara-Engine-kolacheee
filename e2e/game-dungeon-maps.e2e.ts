@@ -9,6 +9,7 @@ import {
   generateDungeonMap,
 } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { takeGameTurn } from "./game-screen.js";
 
 /**
  * A dungeon map on screen: the Game Master's [map:] opens it over the scene, a click walks the party by
@@ -97,8 +98,7 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     });
 
     // The Game Master opens the crypt.
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("We go down.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "We go down.");
     const view = page.locator('[data-component="DungeonMapView"]');
     await expect(view).toBeVisible({ timeout: 30_000 });
     const kept = (await metadataOf(request, chatId)).gameDungeonMap;
@@ -186,8 +186,7 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     await page.screenshot({ path: testInfo.outputPath("dungeon-crypt.png") });
 
     // The next turn tells the walk.
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("We look around.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "We look around.");
     await expect.poll(() => model.prompts.some((body) => body.includes("The party walked from"))).toBe(true);
     await expect.poll(async () => (await metadataOf(request, chatId)).gameDungeonWalk).toBeNull();
 

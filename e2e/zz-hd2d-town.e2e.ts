@@ -4,6 +4,7 @@
 import { expect, test } from "@playwright/test";
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { openPlaces } from "./game-screen.js";
 
 const SIZE = process.env.HD2D_SIZE ?? "town";
 
@@ -323,7 +324,7 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
         { timeout: 20_000 },
       )
       .toContain("home, the house on");
-    // "Your places": from anywhere in town, straight to the house's door.
+    // Fast travel: from anywhere in town, straight to the house's door.
     const doorAway = () =>
       page.evaluate((key) => {
         const { world } = (
@@ -353,9 +354,12 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
       ).__hd2d;
       world.lead.pos.set(world.P.start[0] + 0.5, world.P.start[1] + 0.5);
     });
-    const places = page.locator('[data-component="Hd2dTownView.Places"]');
-    await places.locator("summary").click();
-    await places.getByRole("button", { name: /^Go to the house on/ }).click();
+    await (
+      await openPlaces(page)
+    )
+      .getByRole("button", { name: /^the house on/iu })
+      .first()
+      .click();
     await expect.poll(doorAway, { timeout: 60_000 }).toBeLessThan(1);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-go-home.png`) });
     // E beside a market stall, no door at hand: the party goes up to it, told on the next turn.

@@ -7,9 +7,9 @@
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ArrowDownToLine, ArrowLeft, DoorOpen, Loader2 } from "lucide-react";
-import { useTranslation as useUiTranslation } from "react-i18next";
-import { useOverhaulStore } from "../../stores/overhaul.store";
+import { ArrowDownToLine, DoorOpen, Loader2 } from "lucide-react";
+import { GamePlaces } from "./GameHud";
+import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
@@ -50,7 +50,6 @@ import { usePartySpriteSheets } from "./PartySpriteArt";
 import { weakDevice } from "../../lib/weak-device";
 import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dTownOptions, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
-import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
 import { useChat } from "../../hooks/use-chats";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { ShopGoods, ShopSell, shopGoodsFor } from "./ShopCounter";
@@ -81,14 +80,12 @@ const SAVE_EVERY_MS = 6000;
 const SCENE_CSS = `
 .hd2d-host{position:absolute;inset:0;overflow:hidden;background:#0b0c10}
 .hd2d-host canvas{display:block;touch-action:none}
-.hd2d-where{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(22,19,24,.82);color:#efe8de;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 14px;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none}
+.hd2d-where{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(22,19,24,.82);color:#efe8de;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 14px;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none}
 .hd2d-where small{font-weight:400;color:#a49a8e;margin-left:8px}
-/* the town's name stands below the skyline band where there is one (a big city) */
-.hd2d-host:has(.hd2d-sky:not([hidden])) ~ .hd2d-plate{top:5.5rem}
 .hd2d-sky{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(640px,70%);height:auto;pointer-events:none;z-index:2}
-@media (max-width:639px){.hd2d-sky{top:auto;bottom:54px;width:calc(100% - 24px)}.hd2d-host:has(.hd2d-sky:not([hidden])) ~ .hd2d-plate{top:3.5rem}}
+@media (max-width:639px){.hd2d-sky{top:auto;bottom:54px;width:calc(100% - 24px)}}
 .hd2d-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
-.hd2d-prompt{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:6;background:rgba(22,19,24,.86);color:#efe8de;border-radius:10px;padding:5px 12px;font:600 13px system-ui,sans-serif}
+.hd2d-prompt{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;background:var(--primary);color:var(--primary-foreground);border-radius:3px;padding:8px 16px;font:600 15px var(--mari-font-ui),system-ui,sans-serif}
 .hd2d-tap{display:none}
 .hd2d-busy{position:absolute;inset:0;display:grid;place-items:center;color:#d8cfc4;background:#0b0c10;font:15px system-ui,sans-serif;z-index:4;transition:opacity .3s}
 .hd2d-busy.off{opacity:0;pointer-events:none}
@@ -97,14 +94,7 @@ const SCENE_CSS = `
 /** The scene's season from the world's: the town generator draws summer, autumn and winter. */
 const sceneSeason = (season: string | undefined) => (season === "autumn" || season === "winter" ? season : "summer");
 
-/** Opens the game pane on the company's page, over the scene where there is no room beside it. */
-function openCompanyPage() {
-  const pane = useOverhaulStore.getState();
-  pane.setGamePaneTab("party");
-  if (!pane.gamePaneOpen || pane.gamePaneMadeRoom) pane.setGamePaneForced(true);
-  pane.setGamePaneOpen(true);
-  window.setTimeout(() => document.getElementById("game-company")?.scrollIntoView({ block: "start" }), 150);
-}
+const openCompanyPage = () => useGameMenuStore.getState().open("company");
 
 /** The party's property that is a building in the town: a stall and a field stand out of doors, in no house. */
 const housed = (homes: readonly WorldHome[] | undefined) =>
@@ -173,7 +163,6 @@ export function Hd2dTownView({
   handleRef,
   onLeave,
 }: Hd2dTownViewProps) {
-  const { t: localizeUi } = useUiTranslation();
   const { t } = useSettingWords();
   const { data: town } = useTown(chatId, turnKey, true);
   const { data: overworld } = useOverworld(chatId, turnKey, true);
@@ -190,6 +179,9 @@ export function Hd2dTownView({
   const saveMutation = useTownHd2dSave();
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<Hd2dTownApi | null>(null);
+  // Under the open menu nothing moves, so the town is not drawn again and again behind it.
+  const menuOpen = useGameMenuStore((state) => state.page !== null);
+  useEffect(() => apiRef.current?.pause(menuOpen), [menuOpen]);
   const movingRef = useRef(false);
   const walkedRef = useRef(0);
   const placingRef = useRef<{
@@ -198,6 +190,8 @@ export function Hd2dTownView({
     spotWords: (key: string, info: Hd2dDoor) => string;
   } | null>(null);
   const [ready, setReady] = useState(false);
+  /** The buildings the Places window lists, by their door. */
+  const [named, setNamed] = useState<Array<readonly [string, string]>>([]);
   const [where, setWhere] = useState<Hd2dWhere | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   // Homes (fork): an empty house for sale, its card shown while the party is inside it.
@@ -266,15 +260,6 @@ export function Hd2dTownView({
   const weather: WeatherType | null =
     (settlementId && heldWeather?.[settlementId]) || partyWeather || heldWeather?.["*"] || null;
   const sceneWeather = weatherEffects ? (weather ?? "clear") : "clear";
-  const [weatherArt, setWeatherArt] = useState<OverworldWeatherArt | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void loadOverworldWeatherArt().then((art) => alive && setWeatherArt(art));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  const weatherIcon = weatherArt && weather ? weatherArt.frames[overworldWeatherIcon(weather, Math.floor(hour))] : null;
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartySpriteSheets() ?? null;
   const live = useRef({ hour, day, season, canWalk, town, spots, sceneWeather, partySheets });
@@ -586,6 +571,20 @@ export function Hd2dTownView({
                 // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
                 api?.setVenues(indexLib.venueDoors(live.current.town, byKey));
                 placingRef.current = { index, byKey, spotWords: (key, info) => indexLib.spotWords(index, key, info) };
+                // For the Places window: what the story knows by name, then the town's own great buildings near its middle.
+                const story = [...byKey].flatMap(([key, id]) => {
+                  const name = live.current.town?.buildings.find((each) => each.id === id)?.name;
+                  return name && !homeWordsRef.current.has(key) ? [[key, name] as const] : [];
+                });
+                const seen = new Set<string>();
+                const greats = index.greats.flatMap(({ key }) => {
+                  if (story.some(([known]) => known === key)) return [];
+                  const words = indexLib.spotWords(index, key).replace(/^the /, "");
+                  if (seen.has(words)) return [];
+                  seen.add(words);
+                  return [[key, words.charAt(0).toUpperCase() + words.slice(1)] as const];
+                });
+                setNamed([...story, ...greats].slice(0, 12));
                 // For the end-to-end check: where the world's buildings stand.
                 (window as unknown as { __hd2dPlacing?: unknown }).__hd2dPlacing = { byKey: [...byKey] };
                 saveMutation.mutate({
@@ -685,9 +684,10 @@ export function Hd2dTownView({
     ...homeWordsRef.current,
     ...(stall ? [["stall", stall.words] as const] : []),
     ...(town?.carts ? [["cart", t("game.town3d.yourCart")] as const] : []),
+    ...named,
   ];
   const goHome = (key: string) => {
-    if (apiRef.current?.goTo(key === "stall" || key === "cart" ? key : Number(key.slice(1)))) apiRef.current.focus();
+    if (apiRef.current?.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key)) apiRef.current.focus();
     else toast.error(t("game.town.walkFailed"));
   };
   const trade = (body: Parameters<typeof tradeMutation.mutate>[0]["body"]) =>
@@ -709,6 +709,19 @@ export function Hd2dTownView({
           toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed")),
       },
     );
+  // The place window (GameHud) names the town, its quarter and its weather while the party is in it.
+  const spotName = settlement?.name;
+  const spotDetail = [
+    where?.quarter,
+    where?.trade,
+    weather && !inside ? t(`game.combat.weather.type.${weather}`) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  useEffect(() => {
+    useGameMenuStore.setState({ spot: spotName ? { name: spotName, detail: spotDetail } : null });
+    return () => useGameMenuStore.setState({ spot: null });
+  }, [spotDetail, spotName]);
   const leave = () => {
     keepSpot();
     // The walk since the last door, on the clock before the party leaves town.
@@ -727,95 +740,32 @@ export function Hd2dTownView({
     >
       <style>{SCENE_CSS}</style>
       <div ref={hostRef} className="hd2d-host" />
-      <div className="hd2d-plate pointer-events-none absolute left-3 top-14 z-10 flex max-w-[45%] flex-col items-start gap-1">
-        <div className="flex items-center gap-2 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 shadow-lg backdrop-blur-md">
-          <span className="truncate text-sm font-semibold text-white">{settlement?.name ?? ""}</span>
-          {where?.quarter && (
-            <span className="truncate text-xs text-white/60">
-              {where.quarter}
-              {where.trade ? localizeUi("ui.noodle.noodlehome.value1", { value1: where.trade }) : ""}
-            </span>
-          )}
-          {!ready && !failed && <Loader2 size={13} className="animate-spin text-white/60" />}
-        </div>
-        {weatherArt && weather && weatherIcon && (
-          <div
-            className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 py-0.5 pl-1 pr-2.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md"
-            data-component="Hd2dTownView.Weather"
-            role="status"
-          >
-            <span
-              aria-hidden
-              className="block shrink-0"
-              style={{
-                width: weatherIcon[2] * 2,
-                height: weatherIcon[3] * 2,
-                backgroundImage: `url(${weatherArt.image.src})`,
-                backgroundPosition: `${-weatherIcon[0] * 2}px ${-weatherIcon[1] * 2}px`,
-                backgroundSize: `${weatherArt.image.naturalWidth * 2}px ${weatherArt.image.naturalHeight * 2}px`,
-                imageRendering: "pixelated",
-              }}
-            />
-            {t(`game.combat.weather.type.${weather}`)}
-          </div>
-        )}
-        {ready && (
-          <div className="rounded-md bg-black/50 px-2 py-1 text-[0.6875rem] text-white/75 max-sm:hidden">
-            {t(inside ? "game.town3d.helpInside" : "game.town3d.help")}
-          </div>
-        )}
-        {ready && canWalk && places.length > 0 && (
-          <details
-            className="pointer-events-auto rounded-md bg-black/65 px-2 py-1 text-xs text-white/85"
-            data-component="Hd2dTownView.Places"
-          >
-            <summary className="cursor-pointer font-semibold">{t("game.town3d.places")}</summary>
-            <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto">
-              {places.map(([key, words]) => (
-                <li key={key}>
-                  <button
-                    type="button"
-                    className="rounded bg-white/10 px-2 py-0.5 text-left hover:bg-white/20"
-                    onClick={() => goHome(key)}
-                  >
-                    {t("game.town3d.goThere", { place: words })}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </div>
-      {/* the chat's round buttons sit below these, not on Leave town */}
-      <div
-        data-chat-window-top-obstacle
-        className="pointer-events-auto absolute right-3 top-14 z-10 flex flex-col items-end gap-1"
-      >
-        {inside && (
+      {ready && (
+        <GamePlaces
+          title={t("game.hud.fastTravel")}
+          rows={canWalk ? places.map(([key, words]) => ({ id: key, name: words, onPick: () => goHome(key) })) : []}
+          more={[{ id: "leave", name: t("game.town.leave"), note: t("game.hud.leaveTown"), onPick: leave }]}
+        />
+      )}
+      {/* the chat's round buttons sit below this, not on it */}
+      {inside && (
+        <div data-chat-window-top-obstacle className="gm-hudright">
           <button
             type="button"
             onClick={() => {
               apiRef.current?.stepOut();
               apiRef.current?.focus();
             }}
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white max-sm:px-2"
+            className="gm-chip"
           >
-            <DoorOpen size={13} />
+            <DoorOpen size={16} />
             {t("game.town3d.stepOut")}
           </button>
-        )}
-        <button
-          type="button"
-          onClick={leave}
-          className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white max-sm:px-2"
-        >
-          <ArrowLeft size={13} />
-          {t("game.town.leave")}
-        </button>
-      </div>
+        </div>
+      )}
       {below && (
         <div
-          className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-white/15 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
+          className="pointer-events-auto absolute bottom-28 left-1/2 z-20 w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 gm-window gm-card"
           data-component="Hd2dTownView.Below"
           role="dialog"
           aria-label={below.name}
@@ -843,7 +793,7 @@ export function Hd2dTownView({
       )}
       {atHome && (
         <div
-          className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-emerald-200/25 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
+          className="pointer-events-auto absolute bottom-28 left-1/2 z-20 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 gm-window gm-card"
           data-component="Hd2dTownView.Home"
           role="dialog"
           aria-label={t(atHomeTitle)}
@@ -914,7 +864,7 @@ export function Hd2dTownView({
       )}
       {counter && !atHome && !forSale && !below && overworld?.supplyShop?.length ? (
         <div
-          className="pointer-events-auto absolute bottom-16 right-3 z-20 flex max-h-[min(26rem,calc(100%-9rem))] w-[min(22rem,calc(100%-1.5rem))] flex-col rounded-xl border border-white/20 bg-black/80 p-3 text-xs text-white shadow-2xl backdrop-blur-md"
+          className="pointer-events-auto absolute bottom-28 right-3 z-20 flex max-h-[min(26rem,calc(100%-9rem))] w-[min(22rem,calc(100%-1.5rem))] flex-col gm-window gm-card"
           data-component="Hd2dTownView.Counter"
           role="dialog"
           aria-label={counter}
@@ -977,7 +927,7 @@ export function Hd2dTownView({
       ) : null}
       {forSale && (
         <div
-          className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-amber-200/25 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
+          className="pointer-events-auto absolute bottom-28 left-1/2 z-20 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 gm-window gm-card"
           data-component="Hd2dTownView.ForSale"
           role="dialog"
           aria-label={t("game.town3d.home.forSale")}

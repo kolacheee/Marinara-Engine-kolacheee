@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame, savedInventory } from "./game-ruleset-fight-fixture.js";
+import { takeGameTurn } from "./game-screen.js";
 
 /**
  * A refused buy on a later turn: a turn that already told the player of a
@@ -77,17 +78,12 @@ for (const rolled of [false, true])
       await openGame(page, chatId);
       const narration = page.locator('[data-component="GameNarration.ActivePanel"]');
       await expect(narration).toContainText("The bus drops you at the edge of town.", { timeout: 30_000 });
-      const input = page.getByPlaceholder("What do you do?", { exact: true });
-      const sendTurn = page.getByRole("button", { name: "Send game turn", exact: true });
 
-      await input.fill("I buy a first-aid kit on Elm Street.");
-      await sendTurn.click();
+      await takeGameTurn(page, "I buy a first-aid kit on Elm Street.");
       await expect(narration).toContainText("We reach Elm Street.", { timeout: 30_000 });
       await expect(page.getByText(/^You bought First-Aid Kit/)).toBeVisible({ timeout: 15_000 });
 
-      await expect(sendTurn).toBeVisible({ timeout: 30_000 });
-      await input.fill("I buy the bicycle too.");
-      await sendTurn.click();
+      await takeGameTurn(page, "I buy the bicycle too.");
       await expect(narration).toContainText("The shop has a bicycle in the window.", { timeout: 30_000 });
       await expect
         .poll(async () =>

@@ -13,6 +13,8 @@ import {
   type GameWorld,
 } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { chooseOption } from "./select-field.js";
+import { openGamePage, openPlaces } from "./game-screen.js";
 
 const KIT = process.env.GATHER_KIT ?? "high_fantasy";
 const NAMES = ["Ashby", "Wending", "Calder", "Ravel", "Brennock", "Sallow", "Merrow", "Tarn", "Hale", "Oakes"];
@@ -195,23 +197,22 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await request.post(`/api/game/inventory`, {
       data: { chatId, ops: [{ op: "add", name: "Wild herbs", count: 3 }] },
     });
-    await page.getByRole("button", { name: "Camp & craft" }).click();
-    const panel = page.locator('[data-component="WorldOverworld.Craft"]');
-    await expect(panel).toBeVisible();
-    const remedy = panel.locator("li").filter({ hasText: "Herbal remedy" });
-    await expect(remedy.getByRole("button", { name: "Make" })).toBeEnabled({ timeout: 20_000 });
+    const menu = await openGamePage(page, "Camp and craft");
+    const recipe = (name: string) => menu.locator(".gm-recipes").getByRole("button", { name });
+    await recipe("Herbal remedy").click();
+    const remedy = menu.locator(".gm-recipe");
+    await expect(remedy.getByRole("button", { name: "Craft" })).toBeEnabled({ timeout: 20_000 });
     // the panel says who will make it; Ana is asked instead, and then Bo again, who gets better at it
-    const who = panel.locator('[data-component="WorldOverworld.Worker"]');
+    const who = remedy.getByRole("combobox");
     await expect(remedy).toContainText("Medicine level 1");
-    await who.selectOption("Ana");
+    await chooseOption(page, who, "Ana");
     await expect(remedy).toContainText("Ana: Medicine level 1");
-    await who.selectOption("Bo");
+    await chooseOption(page, who, "Bo");
     await expect(remedy).toContainText("Bo: Medicine level 1");
     // Ana knows the forge and the workbench, and shows Bo
-    await expect(panel.getByText("Learns faster beside Ana.").first()).toBeAttached();
     await expect(remedy).not.toContainText("Learns faster");
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-craft.png`) });
-    await remedy.getByRole("button", { name: "Make" }).click();
+    await remedy.getByRole("button", { name: "Craft" }).click();
     await expect(page.getByText(/Bo made 1 × Herbal remedy at camp/u).first()).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText("Bo is better at Medicine now: level 2")).toBeVisible();
     await expect(remedy).toContainText("Bo: Medicine level 2");
@@ -219,7 +220,7 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     // a workshop recipe is refused out here
     const ingot = await request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "craft", recipe: "ingot" } });
     expect(ingot.status()).toBe(409);
-    await panel.getByRole("button", { name: "Make camp and rest" }).click();
+    await menu.getByRole("button", { name: "Make camp and rest" }).click();
     await expect(page.getByText(/made camp and rested/u).first()).toBeVisible({ timeout: 20_000 });
     const done = await meta();
     console.log("after camp", JSON.stringify(done.gameActsPending), JSON.stringify(done.gameTime));
@@ -243,12 +244,9 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     expect(list.find((each) => each.id === "tent")!.held).toBe(1);
     await page.reload();
     await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
-    await page.getByRole("button", { name: "Camp & craft" }).click();
-    await expect(page.locator('[data-component="WorldOverworld.Supplies"]')).toContainText("Provisions", {
-      timeout: 20_000,
-    });
+    await openGamePage(page, "Camp and craft");
+    await expect(menu.getByRole("list", { name: "Supplies" })).toContainText("Provisions", { timeout: 20_000 });
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-supplies.png`) });
-    await page.getByRole("button", { name: "Camp & craft" }).click();
     // Step 3: back in town, a gathering order is handed in for the game's money.
     const back = await meta();
     const stoodNow = (back.gameWorldWalk as { at: { x: number; y: number } }).at;
@@ -267,9 +265,9 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     expect(returned.ok()).toBe(true);
     await page.reload();
     await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
-    await page.getByRole("button", { name: "Places", exact: true }).click();
+    await openPlaces(page);
     await page
-      .getByRole("list", { name: "Places" })
+      .locator('[data-component="GamePlaces"]')
       .getByRole("button")
       .filter({ hasText: "You are here" })
       .first()
@@ -290,9 +288,10 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await request.post(`/api/game/inventory`, {
       data: { chatId, ops: [{ op: "add", name: wanted[2], count: Number(wanted[1]) }] },
     });
-    // the card's counts come from the chat: open the craft panel once to read them again
-    await page.getByRole("button", { name: "Camp & craft" }).click();
-    await page.getByRole("button", { name: "Camp & craft" }).click();
+    // the card's counts come from the chat: open the camp page once to read them again
+    await openGamePage(page, "Camp and craft");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
     const handIn = jobs.locator("li").first().getByRole("button", { name: "Hand in" });
     await expect(handIn).toBeEnabled({ timeout: 20_000 });
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-jobs.png`) });
@@ -516,9 +515,9 @@ test("a town's special order takes a well made thing and pays for it", async ({ 
     await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The road waits." } });
     await openGame(page, chatId);
     await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
-    await page.getByRole("button", { name: "Places", exact: true }).click();
+    await openPlaces(page);
     await page
-      .getByRole("list", { name: "Places" })
+      .locator('[data-component="GamePlaces"]')
       .getByRole("button")
       .filter({ hasText: "You are here" })
       .first()
@@ -542,10 +541,11 @@ test("a town's special order takes a well made thing and pays for it", async ({ 
     await expect(shop.getByRole("button", { name: "Buy 14" })).toBeVisible();
     await expect(shop).toContainText(/in all · \d+ days for the party/u);
     await page.screenshot({ path: testInfo.outputPath("buy-many.png") });
-    await page.getByRole("button", { name: "Camp & craft" }).click();
+    await openGamePage(page, "Camp and craft");
     await expect(page.getByText("more recipes to find", { exact: false })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("recipes-to-find.png") });
-    await page.getByRole("button", { name: "Camp & craft" }).click();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
     const buy = await request.post(`/api/game/${chatId}/overworld/act`, {
       data: { kind: "buy", item: notes, count: 1 },
     });

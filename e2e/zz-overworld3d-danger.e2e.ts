@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { openPlaces } from "./game-screen.js";
 
 const KITS = "high_fantasy".split(",");
 const NAMES = [
@@ -79,9 +80,8 @@ for (const kitId of KITS)
       if (kitId !== "space_opera") {
         // Phase 2: a click on the map's open ground picks nothing; a place chosen from the list is ringed, its card
         // stands over it, and walking there moves the party along the road and the game to that place.
-        await page.getByRole("button", { name: "Places", exact: true }).click();
-        const list = page.getByRole("list", { name: "Places" });
-        const other = list.getByRole("button").filter({ hasNotText: "You are here" }).first();
+        const list = await openPlaces(page);
+        const other = list.locator("li button").filter({ hasNotText: "You are here" }).first();
         const name = (await other.locator("span").first().textContent())!.trim();
         await other.click();
         const card = page.locator('[data-component="WorldOverworld.Card"]');

@@ -16,6 +16,7 @@ export const seedOf = (name) => { let h = 2166136261; for (const c of String(nam
 export function companion(kit, name, look) {
   if (look) { const own = described(kit, name, look); if (own) return own; }
   const h = seedOf(name), seed = 1 + (h % 9973), set = WARDROBE[kit];
+  if (look?.folk) return person(seed, { set, ...(typeof look.fem === 'boolean' ? { fem: look.fem } : {}) });
   if (!set || !PARTIES[kit]) { const p = foe(CALLINGS[(h >>> 8) % CALLINGS.length], seed), own = person(seed + 400, { fem: p.fem }); p.face = { ...own.face, eye: own.face.eye === 'shut' ? 'almond' : own.face.eye }; for (const k of ['accent', ...(p.kind === 'priest' ? [] : ['top'])]) p.col[SLOT[k]] = own.col[SLOT[k]]; p.sheathes = p.held === 'one'; return p; }
   const base = PARTIES[kit][(h >>> 8) % 4], fem = !!base.face.lashes, own = person(seed, { set, fem }), hatted = base.parts.some((x) => x.startsWith('hat:')), col = [...base.col];
   for (const k of ['skin', 'hair', 'tip', 'accent', ...(base.parts.some((x) => /^top:(marine|uniform)$/.test(x)) ? [] : ['top', 'trim'])]) col[SLOT[k]] = own.col[SLOT[k]];
@@ -25,15 +26,18 @@ export function companion(kit, name, look) {
 }
 export const companionFigure = (kit, name, q, look) => new Solo(companion(kit, name, look), { q });
 
+/** nothing told but that they are one of the townsfolk */
+const FOLK = Object.freeze({ folk: true });
 const HEX = /^#[0-9a-f]{6}$/, lighter = (h, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('');
 /** what goes with a top when the card names none below it */
 const BELOW = { cyberpunk: 'cargo', modern_day: 'jeans', post_apocalyptic: 'ripped', space_opera: 'spacepants', the_1920s: 'oxfords', wuxia_xianxia: 'loose' }, SKIRTED = new Set(['pleats', 'midi', 'pencil', 'dressy', 'tassel', 'skirt', 'hem', 'gown', 'robe']);
 /** Somebody as their card describes them (lib/figure-look.ts): the setting's own companion of that name, with what the
  *  words say put over them. Weapons and tools stay. Null for a look with nothing in it that is known here. */
 function described(kit, name, L) {
+  if (L === FOLK) return null;
   const know = (kind, x) => (typeof x === 'string' && CLOTHES[kind].includes(x) ? x : null), hex = (h) => (typeof h === 'string' && HEX.test(h) ? h : null);
   // the same name with a few letters after it is somebody else of the kind: the first who is a woman or a man, as told
-  let base = null; for (let i = 0; i < 24 && !base; i++) { const c = companion(kit, i ? name + ' '.repeat(i) + i : name); if (typeof L.fem !== 'boolean' || !!(c.fem ?? c.face.lashes) === L.fem) base = c; } base ??= companion(kit, name);
+  let base = null; for (let i = 0; i < 24 && !base; i++) { const c = companion(kit, i ? name + ' '.repeat(i) + i : name, L.folk ? FOLK : undefined); if (typeof L.fem !== 'boolean' || !!(c.fem ?? c.face.lashes) === L.fem) base = c; } base ??= companion(kit, name, L.folk ? FOLK : undefined);
   let R = recipeOf({ ...base, fem: L.fem ?? base.fem ?? !!base.face.lashes }); if (!R) return null;
   const col = { ...R.col }, face = { ...R.face }, hair = know('hair', L.hair), top = know('top', L.top), bottom = know('bottom', L.bottom), hat = know('hat', L.hat), beard = know('beard', L.beard), told = hair || hex(L.hairColor);
   if (hat) R = wear(R, 'hat', hat); else if (told || top) R = wear(R, 'hat', null);

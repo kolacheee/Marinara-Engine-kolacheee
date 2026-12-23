@@ -721,7 +721,7 @@ export function GameInventory({
           {/* Bags: the shared view, then one tab per party member. A stack dropped on a tab is given. */}
           {showBags && (
             <div className="overflow-x-auto border-b border-white/8 px-3 py-2 scrollbar-hide [-webkit-overflow-scrolling:touch]">
-              <div className="flex w-max min-w-full gap-1">
+              <div data-gm-tabs="" className="flex w-max min-w-full gap-1">
                 <button
                   type="button"
                   onClick={() => setView({ kind: "all" })}

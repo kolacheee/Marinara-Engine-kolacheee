@@ -225,6 +225,8 @@ for (const mode of ["conversation", "roleplay", "game"] as const) {
           // Finish reading the fixture's current GM segments before submitting another turn.
           await expect
             .poll(async () => {
+              const act = page.locator(".gm-hints").getByRole("button", { name: "Act", exact: true }).first();
+              if (!(await input.isVisible()) && (await act.isVisible())) await act.click();
               if (await input.isVisible()) return true;
               const next = page.getByRole("button", { name: "Next", exact: true });
               if (await next.isVisible()) await next.click();

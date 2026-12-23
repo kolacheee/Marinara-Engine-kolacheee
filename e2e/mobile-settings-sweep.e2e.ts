@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { prepareApp, type UIStateSeed } from "./ui-state-fixture.js";
 import { openChatSettings } from "./chat-settings-tools.js";
 import { chooseOption } from "./select-field.js";
+import { openAct } from "./game-screen.js";
 
 const prepare = (page: Page, theme: "dark" | "light", ui: UIStateSeed = {}) =>
   prepareApp(page, { ui: { theme, ...ui } });
@@ -117,7 +118,7 @@ for (const theme of ["dark", "light"] as const) {
         const chatStore = await import("/src/stores/chat.store.ts" as string);
         chatStore.useChatStore.getState().setActiveChatId(id);
       }, gameId);
-      await expect(page.getByRole("textbox", { name: "What do you do?", exact: true })).toBeVisible();
+      await openAct(page);
       const gameSettingsButton = page.locator("[data-chat-settings-button]");
       if ((await gameSettingsButton.getAttribute("aria-expanded")) !== "true") await gameSettingsButton.click();
       const gameSettings = page.locator('[data-window="chat-settings"]');

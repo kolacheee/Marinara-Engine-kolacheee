@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, withImports } from "./game-ruleset-fight-fixture.js";
+import { takeGameTurn } from "./game-screen.js";
 
 /**
  * Markets (#6917), on a real turn. The Game Master says the party is in a market town and buys there:
@@ -132,8 +133,7 @@ test("the Game Master buys at a market town: priced, paid with change, a service
         { timeout: 30_000 },
       );
 
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill("I buy a coat and a bed.");
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, "I buy a coat and a bed.");
       await expect(page.getByText(/^You bought Lantern-keeper's coat for 12 shillings\.$/)).toBeVisible({
         timeout: 30_000,
       });
@@ -165,8 +165,7 @@ test("the Game Master buys at a market town: priced, paid with change, a service
       // The next turn: the place said last turn is still where the party is, and the Game Master
       // is shown what it sells.
       const before = model.prompts.length;
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill("I look around the square.");
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, "I look around the square.");
       await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText(
         "Stalls and lanterns crowd the square.",
         { timeout: 30_000 },
@@ -245,8 +244,7 @@ test("a game with no ruleset buys, pays and earns in its setting kit's money", a
     await expect(narration).toContainText("The bus drops you at the edge of town.", { timeout: 30_000 });
 
     const first = model.prompts.length;
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("I shop on Elm Street.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "I shop on Elm Street.");
     await expect(narration).toContainText("We reach Elm Street.", { timeout: 30_000 });
     // The Game Master was taught the setting's money and how to buy.
     const taught = model.prompts.slice(first).find((body) => body.includes("I shop on Elm Street."))!;
@@ -275,8 +273,7 @@ test("a game with no ruleset buys, pays and earns in its setting kit's money", a
 
     // The next turn shows the Game Master what the town sells, in the setting's own money.
     const before = model.prompts.length;
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("I look in the shop windows.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "I look in the shop windows.");
     await expect(narration).toContainText("Shop windows glow along the street.", { timeout: 30_000 });
     const prompt = model.prompts.slice(before).find((body) => body.includes("I look in the shop windows."))!;
     expect(prompt).toContain("MARKET: Elm Street, a town. Prices at fair, the default level");
@@ -382,8 +379,7 @@ test("a market day: the smith's stock sells out, a coat is sold back, and a new 
               seen.add(line.trim());
           }).observe(document.body, { childList: true, subtree: true, characterData: true });
         });
-        await page.getByPlaceholder("What do you do?", { exact: true }).fill(said);
-        await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+        await takeGameTurn(page, said);
         if (notices.length > 0) {
           await expect
             .poll(() => page.evaluate(() => [...(window as unknown as { marketNotices: Set<string> }).marketNotices]), {

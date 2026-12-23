@@ -28,9 +28,8 @@ const PAGE_HEAD_ROWS = [
   ".ov-gallery__head",
   ".ov-vw__top",
   ".ov-edhead",
-  // The game pane: its head and its Party / Inventory / Map tabs (QC panel Dec 1, p8-10).
-  ".ov-gpane__head",
-  ".ov-gpane__tabs",
+  // The game menu's head (QC panel Dec 1, p8-10).
+  ".gm-head",
 ];
 const PAGE_HEAD_SELECTOR = PAGE_HEAD_ROWS.join(",");
 
