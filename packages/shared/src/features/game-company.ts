@@ -292,7 +292,9 @@ export function companyPermitAsk(rank: number, everyday: number, length: Company
 }
 export const companyCartAsk = (everyday: number) => Math.max(1, Math.round(everyday * 40));
 export function companyCartsHere(company: GameCompany, placeId: string) {
-  return (company.carts ?? []).filter((c) => c.placeId === placeId);
+  // a cart on the road is not here until it arrives: no beds or store at the place it left (Sonnet company playtest,
+  // 2026-12-23: two people were posted into an away cart's beds)
+  return (company.carts ?? []).filter((c) => c.placeId === placeId && !c.trip);
 }
 export function companyPermitValid(company: GameCompany, placeId: string, day: number) {
   return (company.permits?.[placeId]?.until ?? -1) >= day;
@@ -660,7 +662,13 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       } else {
         const kept = Math.floor(cargo.length / 2);
         tell(
-          `${cart.words} was robbed on the road to ${trip.toName}${guards ? " despite its guards" : ""}: ${cargo.length - kept} of its ${cargo.length} loads were taken.`,
+          `${cart.words} was robbed on the road to ${trip.toName}${guards ? " despite its guards" : ""}: ${
+            cargo.length === 1
+              ? "its one load was taken"
+              : kept === 0
+                ? `all ${cargo.length} of its loads were taken`
+                : `${cargo.length - kept} of its ${cargo.length} loads were taken`
+          }.`,
           arrived,
         );
         cargo = cargo.slice(0, kept);

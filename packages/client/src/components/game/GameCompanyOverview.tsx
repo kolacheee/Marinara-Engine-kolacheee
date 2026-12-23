@@ -311,24 +311,29 @@ function Person({
   const jobFor = (kind: (typeof JOBS)[number]): CompanyJob | undefined =>
     kind !== "craft" ? { kind } : (crafting ?? craft.first);
   const hurt = (reserve.card?.marinaraVitals as { hpLost?: unknown } | undefined)?.hpLost;
-  const trouble = [
-    // where to put the food, not only that there is none (playtest, 2026-12-23)
-    state?.hungry ? t(reserve.post?.kind === "place" ? "game.company.hungryHint" : "game.company.hungry") : null,
-    state?.thirsty ? t("game.company.thirsty") : null,
-    state?.wagesOwed ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) }) : null,
-    state?.jobStopped
-      ? t("game.company.jobStopped", {
-          reason: companyReasonWords(t, view, state.jobStopped, view.gather?.[reserve.id]?.tools),
-        })
-      : null,
-    typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
-    state?.captive
-      ? t("game.company.captive", {
-          place: state.captive.name,
-          price: worldHomeSaid(state.captive.ransom, company.currency),
-        })
-      : null,
-  ].filter(Boolean);
+  // someone sent with a cart is on its road: no job or hunger at the post they left (Sonnet company playtest,
+  // 2026-12-23: the rider still read as working at the stall, hungry, after a reload)
+  const trip = (company.carts ?? []).find((cart) => cart.trip?.members.includes(reserve.id))?.trip;
+  const trouble = trip
+    ? [t("game.roster.onRoad", { place: trip.toName, day: Math.floor(trip.arrive / 1440) })]
+    : [
+        // where to put the food, not only that there is none (playtest, 2026-12-23)
+        state?.hungry ? t(reserve.post?.kind === "place" ? "game.company.hungryHint" : "game.company.hungry") : null,
+        state?.thirsty ? t("game.company.thirsty") : null,
+        state?.wagesOwed ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) }) : null,
+        state?.jobStopped
+          ? t("game.company.jobStopped", {
+              reason: companyReasonWords(t, view, state.jobStopped, view.gather?.[reserve.id]?.tools),
+            })
+          : null,
+        typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
+        state?.captive
+          ? t("game.company.captive", {
+              place: state.captive.name,
+              price: worldHomeSaid(state.captive.ransom, company.currency),
+            })
+          : null,
+      ].filter(Boolean);
   const freeHere = !!state?.captive && state.captive.placeId === view.heldHere;
   return (
     // two columns, so a long note wraps beside the job instead of pushing it onto a line of its own (Sonnet company
@@ -350,7 +355,7 @@ function Person({
             {t("game.company.payRansom", { price: worldHomeSaid(state!.captive!.ransom, company.currency) })}
           </button>
         ) : null}
-        {crafting ? (
+        {crafting && !trip ? (
           <select
             className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
             aria-label={t("game.overview.recipeOf", { name: reserve.name })}
@@ -368,34 +373,36 @@ function Person({
             ))}
           </select>
         ) : null}
-        <select
-          className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
-          aria-label={t("game.overview.jobOf", { name: reserve.name })}
-          disabled={busy}
-          value={state?.job?.kind ?? "rest"}
-          onChange={(event) => {
-            const job = jobFor(event.target.value as (typeof JOBS)[number]);
-            if (job) onJob(job);
-          }}
-        >
-          {JOBS.map((kind) => {
-            // the same reasons as the Party tab's list, said beside the job (playtest, 2026-12-23)
-            const job = jobFor(kind);
-            const reason =
-              (job ? companyJobReason(company, placeId, job) : craft.reason) ??
-              (kind === "gather" ? view.gather?.[reserve.id]?.reason : undefined);
-            return (
-              <option key={kind} value={kind} disabled={!!reason}>
-                {reason
-                  ? t("game.company.jobReason", {
-                      job: t(`game.company.job.${kind}`),
-                      reason: companyReasonWords(t, view, reason, view.gather?.[reserve.id]?.tools),
-                    })
-                  : t(`game.company.job.${kind}`)}
-              </option>
-            );
-          })}
-        </select>
+        {trip ? null : (
+          <select
+            className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
+            aria-label={t("game.overview.jobOf", { name: reserve.name })}
+            disabled={busy}
+            value={state?.job?.kind ?? "rest"}
+            onChange={(event) => {
+              const job = jobFor(event.target.value as (typeof JOBS)[number]);
+              if (job) onJob(job);
+            }}
+          >
+            {JOBS.map((kind) => {
+              // the same reasons as the Party tab's list, said beside the job (playtest, 2026-12-23)
+              const job = jobFor(kind);
+              const reason =
+                (job ? companyJobReason(company, placeId, job) : craft.reason) ??
+                (kind === "gather" ? view.gather?.[reserve.id]?.reason : undefined);
+              return (
+                <option key={kind} value={kind} disabled={!!reason}>
+                  {reason
+                    ? t("game.company.jobReason", {
+                        job: t(`game.company.job.${kind}`),
+                        reason: companyReasonWords(t, view, reason, view.gather?.[reserve.id]?.tools),
+                      })
+                    : t(`game.company.job.${kind}`)}
+                </option>
+              );
+            })}
+          </select>
+        )}
       </span>
     </li>
   );
