@@ -303,6 +303,7 @@ function buildWorld(spec, day, season, arriveAt) {
     if (t === 'snowdust') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snowpatch'), alphaTest: .5, roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }
     const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
+  for (const t of Object.keys(byTex)) delete byTex[t];   // merged above; the loose squares held another 32 MB
   // banks: dressed stone where water meets land, timber under piers; the beach slopes in on its own
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (!WATERK.has(at(x, y))) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (WATERK.has(n) || n === 'beach') continue; const k = n === 'pier' || (LAKE && !spec.cpop) ? 'wood' : 'stone';
@@ -1428,7 +1429,7 @@ function buildWorld(spec, day, season, arriveAt) {
       if (dy) g.translate(0, dy, 0); if (a && !done.has(a)) { done.add(a); a[1] += dy; } } }
   for (const [k, geos] of Object.entries(Bk.B)) for (const g of geos) { const lim = g.userData.whole ? 99 : /^(cloth|iron|lamp)/.test(k) ? 1.4 : /^ashlar/.test(k) ? .45 : 0; let a = g.userData.anc; if (!a) { g.computeBoundingBox(); bb.copy(g.boundingBox); bb.getCenter(bc); bb.getSize(bs); a = [bc.x, bc.y, bc.z, bs.length() / 2]; }
     const n = g.attributes.position.count, arr = new Float32Array(n * 4), w = a[3] <= lim ? -(a[3] + .01) : 1; for (let i = 0; i < n; i++) arr.set([a[0], a[1], a[2], w], i * 4); g.setAttribute('aAnc', new THREE.BufferAttribute(arr, 4)); }
-  for (const [k, geos] of Object.entries(Bk.B)) { const m = new THREE.Mesh(mergeGeometries(geos), Mt[k] || Mt.stone); m.customDepthMaterial = depthSee; m.castShadow = k !== 'glass' && k !== 'glass_lit' && k !== 'lamp' && k !== 'stained' && k !== 'floor'; m.receiveShadow = k !== 'floor'; scene.add(m); }
+  for (const [k, geos] of Object.entries(Bk.B)) { const m = new THREE.Mesh(mergeGeometries(geos), Mt[k] || Mt.stone); m.customDepthMaterial = depthSee; m.castShadow = k !== 'glass' && k !== 'glass_lit' && k !== 'lamp' && k !== 'stained' && k !== 'floor'; m.receiveShadow = k !== 'floor'; scene.add(m); geos.length = 0; }   // the pieces are merged: kept, they held 138 MB for as long as the town stood
   // see-through for the Blender props too (trees in front of the party)
   const seen = new Map(), see = (m) => { if (!seen.has(m)) { const c = seeThrough(m.clone()); seen.set(m, c); } return seen.get(m); };
   for (const g of props) g.traverse((o) => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(see) : see(o.material); if (!o.customDepthMaterial) o.customDepthMaterial = depthSee; } });

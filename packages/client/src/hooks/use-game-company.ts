@@ -48,7 +48,9 @@ export function useGameCompany(chatId: string) {
   const query = useQuery({
     queryKey: ["game-company", chatId],
     queryFn: () => api.get<CompanyView>(`/game/roster/company?chatId=${encodeURIComponent(chatId)}`),
-    refetchInterval: 5000,
+    // A turn or a click refreshes it at once; asked every 5 seconds, each changed answer cost a walking
+    // party a 200 ms frame.
+    refetchInterval: 20_000,
   });
   const change = useMutation({
     mutationFn: (change: Record<string, unknown>) => api.post("/game/roster/company", { chatId, change }),

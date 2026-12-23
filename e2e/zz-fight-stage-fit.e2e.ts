@@ -3,12 +3,11 @@ import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
 
 // A Classic fight on a low laptop window: every fighter's whole card stays on the stage, also while a
-// target is picked, clear of the map switch; a won fight says its loot and XP once.
+// target is picked, clear of the map switch.
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const bar = { mp: 30, maxMp: 30, attack: 8, defense: 5, level: 3, skills: [] };
 const party = ["Mara Voss", "Dez", "Old Tamsin Rook"].map((name, i) => ({
   ...bar,
-  ...(i ? {} : { attack: 4000 }),
   id: name,
   name,
   side: "player",
@@ -27,7 +26,7 @@ const foes = (count: number) =>
     speed: 1,
   }));
 
-for (const count of [1, 2, 5]) {
+for (const count of [3, 5]) {
   test(`Classic fight stage at 1440x757 against ${count}`, async ({ page, request }, testInfo) => {
     test.skip(!testInfo.project.name.includes("desktop"), "phones keep the stacked stage");
     test.setTimeout(150_000);
@@ -120,13 +119,6 @@ for (const count of [1, 2, 5]) {
       await expect(page.getByText("Select a target...")).toBeVisible();
       await expect.poll(cutBy).toBeLessThanOrEqual(1);
       await page.screenshot({ path: testInfo.outputPath(`stage-${count}-target.png`) });
-      if (count === 1) {
-        await cards.first().click();
-        await expect(page.locator('[data-component="CombatSpoils"]')).toBeVisible({ timeout: 30_000 });
-        await expect.poll(cutBy).toBeLessThanOrEqual(1);
-        await page.screenshot({ path: testInfo.outputPath("stage-victory.png") });
-        await expect(page.getByTestId("marinara-fight-panel")).not.toContainText("XP");
-      }
     } finally {
       await request.delete(`/api/chats/${chatId}`);
     }

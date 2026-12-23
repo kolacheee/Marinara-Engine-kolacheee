@@ -8,7 +8,7 @@ export function useGameHiring(chatId: string | null) {
     queryKey: ["game-hiring", chatId],
     enabled: !!chatId,
     queryFn: () => api.get<GameHiringBoard>(`/game/roster/hiring-board?chatId=${encodeURIComponent(chatId!)}`),
-    refetchInterval: 5000,
+    refetchInterval: 20_000,
   });
   const hire = useMutation({
     mutationFn: (offerId: string) => api.post("/game/roster/hire", { chatId, offerId }),
