@@ -448,7 +448,9 @@ export function companyJobReason(
     );
   }
   if (job.kind === "farm") return placeId && companyFieldsHere(company, placeId) ? undefined : "needs-field";
-  if ((job.kind === "work" || job.kind === "guard") && !placeId) return "needs-place";
+  // gathering is done from a post at a place, never from the camp (Sonnet company playtest, 2026-12-23: Gather was
+  // offered in the camp and refused with needs-place)
+  if ((job.kind === "work" || job.kind === "guard" || job.kind === "gather") && !placeId) return "needs-place";
   return undefined;
 }
 /** What the company calls a building it takes at a place: on the market street (a station's concourse), or a field on
