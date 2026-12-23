@@ -18,6 +18,7 @@ const SHELVES = {
   hair: ["hair", "beard"],
   clothes: ["outfit", "top", "bottom", "hat", "extra"],
   carried: ["arms", "hands"],
+  pose: ["pose"],
   colours: ["body", "cloth"],
 } as const;
 type Tab = keyof typeof SHELVES;
@@ -47,6 +48,7 @@ const VIEW: Record<string, StudioView> = {
   top: "bust",
   extra: "bust",
   outfit: "whole",
+  pose: "pose",
   people: "whole",
   arms: "hands",
   hands: "hands",
@@ -82,6 +84,8 @@ const FACE_LIST: Record<string, "eye" | "pupil" | "brow" | "nose" | "mouth" | "m
   mark2: "mark",
 };
 const BODY_MEASURES = new Set(["tall", "wide", "headK"]);
+/** Shelves whose pictures carry a name of their own underneath. */
+const NAMED = new Set(["people", "outfit", "style", "pose"]);
 const OUTFITS_PER_SET = 3;
 
 interface Choice {
@@ -298,6 +302,8 @@ function choicesOf(parts: Parts, shelf: string, person: Recipe, outfits: number)
     }));
   }
   if (shelf === "style") return parts.STYLES.map((id) => ({ id, recipe: parts.refaced(person, 7, id), chosen: false }));
+  if (shelf === "pose")
+    return parts.posesFor(person).map((id) => ({ id, recipe: { ...person, pose: id }, chosen: person.pose === id }));
   if (shelf === "people")
     return ["human", ...parts.RACES.filter((race) => race !== "human")].map((race, i) => ({
       id: race,
@@ -354,6 +360,7 @@ export function PartySpriteCreator({
     hair: "hair",
     clothes: "outfit",
     carried: "arms",
+    pose: "pose",
     colours: "body",
   });
   const [setting, setSetting] = useState("medieval");
@@ -397,15 +404,17 @@ export function PartySpriteCreator({
       ? t(`${KEY}.none`)
       : shelf === "people"
         ? t(`${KEY}.race.${id}`)
-        : shelf === "outfit"
-          ? t(`${KEY}.outfitNumber`, {
-              set: t(`${KEY}.set.${id.split("-")[0]}`),
-              number: Number(id.split("-")[1]) + 1,
-            })
-          : t(`${KEY}.choiceNumber`, { shelf: t(`${KEY}.shelf.${shelf}`), number: index });
+        : shelf === "style" || shelf === "pose"
+          ? t(`${KEY}.${shelf}.${id}`)
+          : shelf === "outfit"
+            ? t(`${KEY}.outfitNumber`, {
+                set: t(`${KEY}.set.${id.split("-")[0]}`),
+                number: Number(id.split("-")[1]) + 1,
+              })
+            : t(`${KEY}.choiceNumber`, { shelf: t(`${KEY}.shelf.${shelf}`), number: index });
   const numbers = choices[0]?.id === "none" ? 0 : 1;
   const pick = (choice: Omit<Choice, "label">) => {
-    if (shelf === "people") setPerson({ ...choice.recipe, fem: person.fem, kid: person.kid });
+    if (shelf === "people") setPerson({ ...choice.recipe, fem: person.fem, kid: person.kid, pose: person.pose });
     else if (choice.chosen && ["arms", "hands", "extra"].includes(shelf))
       setPerson(parts.toggle(person, `extra:${choice.id}`));
     else setPerson(choice.recipe);
@@ -538,7 +547,7 @@ export function PartySpriteCreator({
               )}
             >
               <Picture studio={studio} recipe={choice.recipe} view={VIEW[shelf] ?? "face"} queue={queue} />
-              {(shelf === "people" || shelf === "outfit" || choice.id === "none") && (
+              {(NAMED.has(shelf) || choice.id === "none") && (
                 <span aria-hidden="true">
                   {shelf === "outfit" ? t(`${KEY}.set.${choice.id.split("-")[0]}`) : label}
                 </span>
