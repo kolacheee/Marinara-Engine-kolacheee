@@ -564,8 +564,18 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
           ))}
         </select>
       </label>
+      {/* what the party carries, then what the stash holds, each under its own head (Sonnet company playtest,
+          2026-12-23: one mixed list, and the stash's Move buttons greyed with no hint) */}
+      {destination === "stash" && !!stash?.items.length && (
+        <p className="text-xs opacity-70">{t("game.company.stashTakeHint")}</p>
+      )}
       {rows.map(({ stack, from }, i) => (
         <div key={`${stack.id}:${i}`} className="break-words">
+          {(i === 0 || ("stash" in from && !("stash" in rows[i - 1]!.from))) && (
+            <p className="ov-gpane__label mt-2">
+              {"stash" in from ? t("game.company.stashName") : t("game.company.carriedHere")}
+            </p>
+          )}
           <span>
             {t("game.company.stackLine", {
               name: stack.name,
@@ -607,6 +617,7 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
             })}
         </div>
       ))}
+      {!!(stash?.items.length || stash?.money) && <p className="text-xs opacity-70">{t("game.company.theftHint")}</p>}
       <label>
         {t("game.company.moneyAmount")}{" "}
         <input

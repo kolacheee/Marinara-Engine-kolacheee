@@ -735,12 +735,12 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         lines.push(`Paid ${coin(b.rentPerMonth)} rent for ${companyThe(b.words)}.`);
       } else if (b.warnedDay === undefined) {
         b.warnedDay = day;
-        tell(`Rent unpaid for the ${b.words}; the rental ends after one day without payment.`, day);
+        tell(`Rent unpaid for ${companyThe(b.words)}; the rental ends after one day without payment.`, day);
       } else if (day > b.warnedDay) {
         b.lapsed = true;
         ended.push(b);
         tell(
-          `Rental ended: the ${b.words}. Stored goods remain held for recovery if property is acquired here again.`,
+          `Rental ended: ${companyThe(b.words)}. Stored goods remain held for recovery if property is acquired here again.`,
           day,
         );
       }
@@ -764,7 +764,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         b.tax.owed = due;
         b.tax.missed = (b.tax.missed ?? 0) + 1;
         tell(
-          `${b.tax.townName}'s tax collector came for ${coin(due)} land tax on the ${b.words} and could not be paid; if next month's goes unpaid too, ${b.tax.townName} takes it.`,
+          `${b.tax.townName}'s tax collector came for ${coin(due)} land tax on ${companyThe(b.words)} and could not be paid; if next month's goes unpaid too, ${b.tax.townName} takes it.`,
           day,
         );
       } else {
@@ -772,15 +772,17 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         b.seized = true;
         ended.push(b);
         tell(
-          `${b.tax.townName} has seized the ${b.words} for unpaid land tax. Stored goods remain held for recovery if property is acquired here again.`,
+          `${b.tax.townName} has seized ${companyThe(b.words)} for unpaid land tax. Stored goods remain held for recovery if property is acquired here again.`,
           day,
         );
       }
     }
-    const listed = (words: string[]) =>
-      words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and the ${words.at(-1)}`;
+    const listed = (words: string[]) => {
+      const each = words.map(companyThe);
+      return each.length < 2 ? each.join("") : `${each.slice(0, -1).join(", ")} and ${each.at(-1)}`;
+    };
     for (const town of collected.values())
-      lines.push(`Paid ${coin(town.paid)} land tax to ${town.name} for the ${listed(town.on)}.`);
+      lines.push(`Paid ${coin(town.paid)} land tax to ${town.name} for ${listed(town.on)}.`);
     for (const [placeId, permit] of Object.entries(company.permits ?? {})) {
       if (permit.until === day && !permit.warned) {
         permit.warned = true;
@@ -1008,7 +1010,10 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         companyCartsHere(company, placeId)[0]?.words ??
         "company's goods";
       if (roll(2) < risk.foughtOff) {
-        tell(`Thieves tried the ${words} in the night; ${guards.map((g) => g.name).join(", ")} drove them off.`, day);
+        tell(
+          `Thieves tried ${companyThe(words)} in the night; ${guards.map((g) => g.name).join(", ")} drove them off.`,
+          day,
+        );
         guardsFoughtOff(
           guards.map((g) => g.id),
           day,
@@ -1051,7 +1056,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           );
       }
       guards.forEach((g, n) =>
-        harm(g, [roll(10 + 2 * n), roll(11 + 2 * n)], [placeId], day, `the break-in at the ${words}`),
+        harm(g, [roll(10 + 2 * n), roll(11 + 2 * n)], [placeId], day, `the break-in at ${companyThe(words)}`),
       );
     }
   }

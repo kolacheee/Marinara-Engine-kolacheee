@@ -157,6 +157,13 @@ function withoutCompanions(
       ...metadata,
       gameReserves: gameReservesFromMetadata(meta).filter((reserve) => stay(reserve.name)),
       gameCharacterCards: cards.filter((card) => stay(card.name)),
+      // one who left starts afresh if hired again: their old warning made a rehired companion walk out within days,
+      // unwarned (Sonnet company playtest, 2026-12-23: Aldren and Lyra, rehired for 8 silver each)
+      gameLoyalty: Object.fromEntries(
+        Object.entries((metadata.gameLoyalty ?? meta.gameLoyalty ?? {}) as Record<string, unknown>).filter(([key]) =>
+          stay(key),
+        ),
+      ),
     },
     characterIds,
   };

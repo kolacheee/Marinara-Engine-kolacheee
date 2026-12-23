@@ -315,13 +315,15 @@ function Person({
   ].filter(Boolean);
   const freeHere = !!state?.captive && state.captive.placeId === view.heldHere;
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 border-t border-current/10 py-1.5">
+    // two columns, so a long note wraps beside the job instead of pushing it onto a line of its own (Sonnet company
+    // playtest, 2026-12-23)
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 border-t border-current/10 py-1.5">
       <span className="flex min-w-0 flex-col">
         <span>{reserve.name}</span>
         <CompanionNotes name={reserve.name} metadata={metadata} />
         {trouble.length ? <Trouble>{trouble.join(" · ")}</Trouble> : null}
       </span>
-      <span className="flex items-center gap-2 text-sm">
+      <span className="flex max-w-[14rem] flex-col items-end gap-1 text-sm">
         {freeHere ? (
           <button
             type="button"

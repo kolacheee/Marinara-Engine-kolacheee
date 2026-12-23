@@ -480,8 +480,9 @@ export async function applyGameInventoryChangeHeld<T>(
       if (outcome.stacks !== before) patch.gameInventory = outcome.stacks;
       if (outcome.journal.length > 0 || outcome.events?.length) {
         let journal = (current.gameJournal as Journal | undefined) ?? createJournal();
+        const day = (current.gameTime as { day?: number } | undefined)?.day;
         for (const entry of outcome.journal) {
-          journal = addInventoryEntry(journal, entry.item, entry.action, entry.quantity);
+          journal = addInventoryEntry(journal, entry.item, entry.action, entry.quantity, day);
         }
         for (const event of outcome.events ?? []) journal = addEventEntry(journal, event.title, event.content);
         patch.gameJournal = journal;

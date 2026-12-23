@@ -42,6 +42,8 @@ export interface Journal {
     action: "acquired" | "used" | "lost" | "removed" | "sold";
     quantity: number;
     timestamp: string;
+    /** The game day it happened on, when known (Sonnet company playtest, 2026-12-23: no way to reconcile the purse). */
+    day?: number;
   }>;
 }
 
@@ -188,6 +190,7 @@ export function addInventoryEntry(
   item: string,
   action: "acquired" | "used" | "lost" | "removed" | "sold",
   quantity: number = 1,
+  day?: number,
 ): Journal {
   const normalizedItem = typeof item === "string" ? item.trim() : "";
   if (!normalizedItem) return journal;
@@ -218,7 +221,16 @@ export function addInventoryEntry(
 
   return {
     ...journal,
-    inventoryLog: [...journal.inventoryLog, { item: normalizedItem, action, quantity, timestamp: now.toISOString() }],
+    inventoryLog: [
+      ...journal.inventoryLog,
+      {
+        item: normalizedItem,
+        action,
+        quantity,
+        timestamp: now.toISOString(),
+        ...(typeof day === "number" && Number.isFinite(day) ? { day } : {}),
+      },
+    ],
     entries: [
       ...journal.entries,
       {
