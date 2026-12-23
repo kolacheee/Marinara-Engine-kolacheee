@@ -12,6 +12,7 @@ import * as decor from './decor.js';
 import * as STY from './styles.js';
 import * as SITES from './sites.js';
 import * as WASTES from './wastes.js';
+import * as SUBURBIA from './suburbia.js';
 import { inn, hamlet, teaStop, fillingStation, tradingPost, ruinHall, ruinTower } from './refined.js';
 
 // ---------------- field layout (before the ground is built; the ground shader reads it)
@@ -53,6 +54,7 @@ export function prepare(W) {
   // modern supernatural: a cemetery, a derelict manor, a stone circle, the bog's mist; sites reserved before the trees
   W.haunts = W.data.kit === 'modern_supernatural' ? planHaunts(W) : null;
   SITES.plan(W);   // crypts, ruins, bunkers: planned (ground reserved and levelled) before the woods
+  SUBURBIA.plan(W);   // a metropolis's streets, out where its suburbs run on for miles
 }
 // the bridges: one where each way crosses a river (a way ending in the river is carried over to the far bank). Their
 // landings and the way's first stretch beyond are reserved, so mills and sheds built later keep off the approach.
@@ -244,6 +246,7 @@ export async function build(W, o) {
   // the downtown towers and razed suburbs (post-apocalyptic), the dressed wastes between the cities (cyberpunk): wastes.js
   if (fam === 'scrap') WASTES.scrapRuins(W, K, free);
   if (W.data.kit === 'cyberpunk') WASTES.neonWaste(W, K, free);
+  SUBURBIA.build(W, K, free, winter);
   for (let y = 0; y < W.GH; y++) for (let x = 0; x < W.GW; x++) { if (fam === 'scrap' || LOOKS[W.cl(x, y)] !== 'ruins' || hash2(x, y, 121) > .65) continue;
     const [cx, cz] = cellCenter(x, y), px = cx + (hash2(x, y, 122) - .5) * 2, pz = cz + (hash2(x, y, 123) - .5) * 2; if (!free(px, pz, .8) || ownD(W, px, pz) < 6) continue;
     const r = rng(strSeed(`r${x},${y}`)); const f = new Frame(px, W.heightAt(px, pz) - .04, pz, r() * 6);

@@ -32,7 +32,7 @@ export function buildUnseen(W, C, PAD) {
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); let top = 0;
     for (const [dx, dz] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) top = Math.max(top, W.heightAt(x + dx, z + dz));
-    pos.setY(i, top + 1.9); }
+    pos.setY(i, top + 2.8); }
   g.computeVertexNormals();
   const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 5; mesh.name = 'unseen';
   return {

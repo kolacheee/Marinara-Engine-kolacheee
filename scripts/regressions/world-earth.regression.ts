@@ -26,6 +26,8 @@ import {
   worldBriefSchema,
   worldEarthCentre,
   worldEarthCitiesIn,
+  worldEarthOldProvince,
+  worldEarthRealmNames,
   worldEarthDecode,
   worldEarthHistoricalPlace,
   worldEarthPeopleIn,
@@ -287,4 +289,19 @@ assert.ok(
   "and France over the Channel",
 );
 assert.ok(!medievalWorld.places.some((place) => place.name === "United Kingdom"), "no United Kingdom in 1300");
+// The land inside a realm goes by its old name, not by the province it became, and a realm the records file
+// by a tie between crowns by its own.
+assert.ok(
+  !medieval.cities.some((city) => /Poitou-Charentes|Normandie|Tyne and Wear|-on-Trent/u.test(city.state ?? "")),
+  "no modern province in 1300",
+);
+assert.equal(worldEarthOldProvince("France", "Haute-Normandie", 1300), "Normandy");
+assert.equal(worldEarthOldProvince("France", "Haute-Normandie", 1950), "Haute-Normandie", "today's stays today's");
+assert.deepEqual(worldEarthRealmNames("Vassalage of Kingdom of Bohemia to Holy Roman Empire", "Kingdom of Bohemia"), {
+  realm: "Kingdom of Bohemia",
+});
+assert.deepEqual(worldEarthRealmNames("Kingdom of France", "Capetian House of Anjou"), {
+  realm: "Kingdom of France",
+  land: "Anjou",
+});
 console.log("world-earth: ok");

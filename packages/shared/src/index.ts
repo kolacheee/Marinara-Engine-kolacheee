@@ -121,6 +121,7 @@ export * from "./features/world/faiths.js";
 export * from "./features/world/earth.js";
 export * from "./features/world/earth-sample.js";
 export * from "./features/world/earth-history.js";
+export * from "./features/world/earth-old-names.js";
 export * from "./features/world/earth-news.js";
 export * from "./features/world/beyond.js";
 export * from "./features/world/overworld3d.js";

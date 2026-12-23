@@ -4,6 +4,7 @@
 // Chandler and Modelski's city populations as Reba, Reitsma and Seto digitised them, and Seshat's Cliopatria
 // polities). Read where the data is (the server), when an Earth world's area is sampled.
 // ──────────────────────────────────────────────
+import { worldEarthOldProvince, worldEarthRealmNames } from "./earth-old-names.js";
 import type { WorldEarthFeatures } from "./earth-sample.js";
 
 type City = WorldEarthFeatures["cities"][number];
@@ -201,6 +202,10 @@ function landOf(country: string | undefined, year: number) {
     Pakistan: [1947, "India"],
     Bangladesh: [1971, "Bengal"],
     "Saudi Arabia": [1932, "Arabia"],
+    Uruguay: [1828, "South America"],
+    Ghana: [1957, "Gold Coast"],
+    Benin: [1975, "Dahomey"],
+    Iraq: [1921, "Mesopotamia"],
   };
   if (!country) return "Unclaimed lands";
   const rule = late[country];
@@ -225,9 +230,10 @@ export function worldEarthCitiesIn(
   const cache = new Map<number, Uint8Array>();
   const realm = (lon: number, lat: number, now: City | undefined) => {
     const held = worldEarthPolityAt(history, lon, lat, year, cache);
-    const state = held && held.member !== held.union ? held.member : now?.state;
+    const names = held && worldEarthRealmNames(held.union, held.member);
+    const state = names?.land ?? worldEarthOldProvince(now?.country, now?.state, year);
     return {
-      country: held ? held.union : landOf(now?.country, year),
+      country: names ? names.realm : landOf(now?.country, year),
       ...(state ? { state } : {}),
     };
   };
