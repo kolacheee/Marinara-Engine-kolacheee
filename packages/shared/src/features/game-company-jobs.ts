@@ -104,6 +104,13 @@ export const COMPANY_FOOD_DAYS = 14;
 /** A good day's take of one thing: with a pile like that in store, a gatherer turns to something else. */
 const GATHER_PILE = 30;
 
+/** Pieces a seller moves in a day: more passers-by in a bigger place, and more to a practised trader. */
+export const companySellPieces = (rank: number, tradeLevel = 0) => 6 + 3 * rank + tradeLevel;
+/** Days of a seller's work a store holds of one good before the gatherers stop bringing it, unless a crafter there
+ *  works with it: a store piled past what can be sold is wasted days (company simulation, 2026-12-23: 500-900 goods
+ *  piled up in 90 days with one gatherer and one seller). */
+const STOCKED_DAYS = 3;
+
 /** The tool a gathering job needs, in the words most kits use; the member or the stash must hold one. */
 export const COMPANY_GATHER_TOOLS: Readonly<Record<WorldGatherKind, RegExp>> = Object.freeze({
   herb: /\b(sickle|knife|shears|herb(alist)?'?s? (kit|pouch|satchel)|trowel|scalpel)\b/i,
@@ -340,16 +347,16 @@ export function companyJobDay(args: {
   }
   if (job.kind === "gather" || job.kind === "farm") {
     const farming = job.kind === "farm";
-    const g = farming
-      ? place.farm!
-      : companyGatherKind(
-          reserve,
-          place,
-          stash,
-          args.inventory,
-          world.skills,
-          companyCraftInputs(company, args.reserves ?? [], placeId, place),
-        )!;
+    const wanted = companyCraftInputs(company, args.reserves ?? [], placeId, place);
+    const g = farming ? place.farm! : companyGatherKind(reserve, place, stash, args.inventory, world.skills, wanted)!;
+    // where someone sells, a store already holding days of what can be sold of it (and no crafter here wants it) is
+    // not given more; goods kept for the carts to take elsewhere pile as they like
+    const sellers = (args.reserves ?? []).filter(
+      (r) => r.post.kind === "place" && r.post.placeId === placeId && company.members[r.id]?.job?.kind === "sell",
+    ).length;
+    const stocked = STOCKED_DAYS * sellers * companySellPieces(place.rank ?? 0);
+    if (sellers && countIn(stash.items, g.item) >= stocked && !wanted.some((w) => same(w, g.item)))
+      return { day: { ...out, stopped: "stocked" }, market };
     const perks = gameLifeSkillPerks(gameLifeSkillLevel(skills[GAME_GATHER_SKILL[g.kind]]));
     // a land rich in it gives more for the same day's work, a poor one less
     const takes = Math.max(
@@ -425,8 +432,8 @@ export function companyJobDay(args: {
     }
   } else if (job.kind === "sell") {
     // a stall or shop serves the passers-by of a day: more of them in a bigger place
-    let pieces = 5 + 3 * (place.rank ?? 0);
     const trade = gameLifeSkillLevel(skills.trading);
+    let pieces = companySellPieces(place.rank ?? 0, trade);
     // what a crafter posted here works with is not for sale
     const kept = companyCraftInputs(company, args.reserves ?? [], placeId, place);
     const people = (args.reserves ?? [reserve]).filter(

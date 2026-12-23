@@ -1471,8 +1471,12 @@ function buildWorld(spec, day, season, arriveAt) {
   const assign = (px, pz) => {
     const near = lit.map((L) => ({ L, d: Math.hypot(L.x - px, L.z - pz) })).filter((o) => o.d < 16).sort((a, b) => a.d - b.d);
     const sh = near.filter((o) => o.L.prio >= 2 && o.d < 8).slice(0, SHADOWED), rest = near.filter((o) => !sh.includes(o)).slice(0, POOL - SHADOWED);
-    pool.forEach((pl, i) => { const o = i < SHADOWED ? sh[i] : rest[i - SHADOWED]; if (!o) { pl.intensity = 0; pl.userData.base = 0; return; }
-      pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; if (pl.castShadow) { pl.shadow.camera.far = Math.max(1.5, o.L.dist); pl.shadow.camera.updateProjectionMatrix(); pl.shadow.needsUpdate = true; } pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; }); };
+    // a lantern that keeps its shadow keeps its light, so its shadow map is not drawn again (six faces each) for a step
+    const slot = new Array(SHADOWED).fill(null), left = sh.filter((o) => { const k = pool.slice(0, SHADOWED).findIndex((pl) => pl.userData.lamp === o.L); if (k < 0) return true; slot[k] = o; return false; });
+    for (let i = 0; i < SHADOWED; i++) if (!slot[i]) slot[i] = left.shift() || null;
+    pool.forEach((pl, i) => { const o = i < SHADOWED ? slot[i] : rest[i - SHADOWED]; if (!o) { pl.intensity = 0; pl.userData.base = 0; pl.userData.lamp = null; return; }
+      const moved = pl.userData.lamp !== o.L; pl.userData.lamp = o.L;
+      pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; if (pl.castShadow && moved) { pl.shadow.camera.far = Math.max(1.5, o.L.dist); pl.shadow.camera.updateProjectionMatrix(); pl.shadow.needsUpdate = true; } pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; }); };
   const partyLight = new THREE.PointLight(0xffe2c0, day ? .6 : 1.6, 4.2, 1.6); scene.add(partyLight);
 
   // ---------- walking ----------
@@ -1832,7 +1836,7 @@ function load(arriveAt) {
     resize(); tick(0, true); cam.position.copy(camGoal());
     const built = performance.now();
     // compile every shader now (main, shadow-depth, AO normals), not the first time a house scrolls into view: that compile was the walking hitch
-    { const off = []; const hid = []; MS.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } if (!o.visible && (o.isMesh || o.isSprite)) { o.visible = true; hid.push(o); } }); const sh = world.pool.filter((pl) => pl.castShadow); sh.forEach((pl) => (pl.shadow.needsUpdate = true)); composer.render(); off.forEach((o) => (o.frustumCulled = true)); hid.forEach((o) => (o.visible = false)); sh.forEach((pl) => (pl.shadow.needsUpdate = true)); }
+    { const off = []; const hid = []; MS.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } if (!o.visible && (o.isMesh || o.isSprite)) { o.visible = true; hid.push(o); } }); const sh = world.pool.filter((pl) => pl.castShadow); sh.forEach((pl) => (pl.shadow.needsUpdate = true)); renderer.shadowMap.needsUpdate = true; composer.render(); off.forEach((o) => (o.frustumCulled = true)); hid.forEach((o) => (o.visible = false)); sh.forEach((pl) => (pl.shadow.needsUpdate = true)); }
     const drawn = performance.now();
     // where a slow entry went: the plan and buildings, or the graphics card making its shaders (Codex playtest 19)
     console.info(`[hd2d] town drawn in ${Math.round(drawn - started)} ms (plan ${Math.round(window.__cityPrep?.ms ?? 0)}, build ${Math.round(window.__bt)}, first picture ${Math.round(drawn - built)})`);
@@ -1958,10 +1962,12 @@ function tick(dt, force) {
   { const hl = W.hAt(L.pos.x, L.pos.y); W.camY = force || W.camY === undefined ? hl : W.camY + (hl - W.camY) * Math.min(1, dt * 3); }
   const cellKey = W.I(L.cell[0], L.cell[1]); if (force || cellKey !== lastCell) { W.assign(L.pos.x, L.pos.y); lastCell = cellKey;
     { const qa = W.P.nav && W.P.nav.quarterAt(L.cell[0], L.cell[1]); opts.onWhere?.({ where: NM(W.where(L.cell[0], L.cell[1])), quarter: qa ? NM(qa.name) : null, trade: qa ? NM(qa.trade) : null }); $('where').innerHTML = `${NM(W.where(L.cell[0], L.cell[1]))}<small>${qa ? `${NM(qa.name)}, ${NM(qa.trade)} · ` : ''}${S.season[0].toUpperCase() + S.season.slice(1)}, <span data-h2="clock"></span></small>`; } W.lastMin = -1; drawSky(W); }
-  W.sun.position.set(L.pos.x - 8, 14 + W.camY, L.pos.y + 7); W.sun.target.position.set(L.pos.x, W.camY, L.pos.y - 2);
+  // the sun's shadow box moves in whole cells, so its map is redrawn when it shifts and otherwise only now and then (for the people walking)
+  { const sx = Math.round(L.pos.x), sy = Math.round(L.pos.y), sz = Math.round(W.camY * 2) / 2; if (sx !== sunAt[0] || sy !== sunAt[1] || sz !== sunAt[2] || force || W !== sunW) { sunAt = [sx, sy, sz]; sunW = W; sunMoved = true; }
+    W.sun.position.set(sx - 8, 14 + sz, sy + 7); W.sun.target.position.set(sx, sz, sy - 2); }
   W.rim.position.set(L.pos.x + 3, 5 + W.camY, L.pos.y - 9); W.rim.target.position.set(L.pos.x, W.camY, L.pos.y);
   W.partyLight.position.set(L.pos.x, 1.7 + W.hAt(L.pos.x, L.pos.y + 1.6), L.pos.y + 1.6);
-  if (L.moving && (++shadowTick % 3 === 0)) for (const pl of W.pool) if (pl.castShadow) pl.shadow.needsUpdate = true;
+  if (L.moving && (++shadowTick % 3 === 0)) for (const pl of W.pool) if (pl.castShadow && pl.userData.lamp && Math.hypot(pl.position.x - L.pos.x, pl.position.z - L.pos.y) < pl.distance + 1) pl.shadow.needsUpdate = true;
   for (const pl of W.pool) if (pl.userData.base) pl.intensity = pl.userData.base * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
   for (const s of W.puffs) { const t = (clock * .18 + s.userData.ph) % 1; s.position.set(s.userData.base.x + t * .5, s.userData.base.y + t * 1.6, s.userData.base.z - t * .2); s.scale.setScalar(.25 + t * .45); s.material.opacity = .26 * Math.sin(t * Math.PI); }
   { const want = S.zoom * (W.P.at(L.cell[0], L.cell[1]) === 'square' ? 1.22 : 1); zEff = force ? want : zEff + (want - zEff) * Math.min(1, dt * 2.5); }
@@ -1974,7 +1980,12 @@ function tick(dt, force) {
 let last = performance.now();
 renderer.setAnimationLoop((now) => { let left = Math.min(.25, (now - last) / 1000); last = now; if (!world || window.PAUSE || paused) return;
   // a slow frame is walked in short steps, so the party keeps its pace on a slow machine (a step at most .05 s: no walking through walls)
-  do { const dt = Math.min(.05, left); left -= dt; clock += dt; if (IN) inTick(dt); else tick(dt); } while (left > .001 && world); composer.render(); });
+  const step = left; do { const dt = Math.min(.05, left); left -= dt; clock += dt; if (IN) inTick(dt); else tick(dt); } while (left > .001 && world); aoTick(step); composer.render(); });
+// ambient occlusion draws the whole town a second time (for its normals), about half a frame's work: it is
+// kept for the party at rest and eased out while the camera travels, where the eye cannot hold a contact shadow
+let aoFade = 1, sunAt = [NaN, NaN, NaN], sunW = null, sunMoved = true, sunTick = 0;
+function aoTick(dt) { renderer.shadowMap.autoUpdate = false; if (sunMoved || IN || ++sunTick % 3 === 0 || world?.pool.some((pl) => pl.castShadow && pl.shadow.needsUpdate)) renderer.shadowMap.needsUpdate = true; sunMoved = false; if (!gtao || !world) return; const moving = !IN && !!world.lead?.moving;
+  aoFade = Math.max(0, Math.min(1, aoFade + (moving ? -dt / .25 : dt / .45))); gtao.blendIntensity = .8 * aoFade; gtao.enabled = S.hq && aoFade > .02; }
 // ---------- going indoors: a home's door leads to its own interior scene, planned from the house shell and its household ----------
 let IN = null;
 function gridOf(P) { const o = []; for (let y = 0; y < MH; y++) { let r = ''; for (let x = 0; x < MW; x++) r += (P.at(x, y) || '?')[0]; o.push(r); } return o; }
