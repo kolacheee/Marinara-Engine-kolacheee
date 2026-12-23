@@ -346,6 +346,8 @@ import {
   dropForgedStorySources,
   dropGameLootRepeats,
   applyGamePlaceTags,
+  createPlaceTagRegex,
+  gamePlaceTagBeginsDay,
   worldKitSize,
   worldPlaceByName,
   worldPlaceInForce,
@@ -958,6 +960,7 @@ import {
   createInitialTime,
   formatGameTime,
   gameClockMinutes,
+  toldDaysMinutes,
   type GameTime,
 } from "../game/time.service.js";
 import { runTurnGameBotTurns } from "../turn-games/turn-game-bot-runner.service.js";
@@ -12574,7 +12577,15 @@ export function createGenerationRunner(
 
           // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).
           const turnPassed = () =>
-            turnClockDays > 0 ? turnClockDays * 24 * 60 : turnToldWalk && turnToldWalk.days > 0 ? 0 : turnRestMinutes;
+            turnClockDays > 0
+              ? toldDaysMinutes(
+                  (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime(),
+                  turnClockDays,
+                  (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay),
+                )
+              : turnToldWalk && turnToldWalk.days > 0
+                ? 0
+                : turnRestMinutes;
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
             if (!turnToldWalk && !turnToldVisit && !turnToldHomes.length && !turnToldActs && !(turnPassed() > 0))

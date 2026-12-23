@@ -43,6 +43,16 @@ export function advanceTime(current: GameTime, action: string): GameTime {
   return addMinutes(current, minutes);
 }
 
+/** The minutes a reply's told days move the clock. Days told with a new day begun (`[place: day="new"]`, a night slept)
+ *  end in that day's morning, as the story wakes the party then; other days pass whole, hour for hour (playtest,
+ *  2026-12-23: a night at the herbalist's told as one day woke the party to "morning sun" at 16:26). */
+export function toldDaysMinutes(current: GameTime, days: number, newDay: boolean): number {
+  const whole = days * 24 * 60;
+  if (!newDay || days <= 0) return whole;
+  const morning = { day: current.day + days, hour: TIME_OF_DAY_HOURS.morning, minute: 0 };
+  return Math.max(60, gameTimeMinutes(morning) - gameTimeMinutes(current));
+}
+
 /** The clock as minutes since day 0, for how long passed between two times. */
 export function gameTimeMinutes(time: GameTime): number {
   return time.day * 24 * 60 + time.hour * 60 + time.minute;
