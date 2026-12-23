@@ -106,7 +106,8 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
           vA = step(seed.w, amount) * smoothstep(0., 3., p.y) * smoothstep(H, H - 4., p.y);
           vec4 mv = modelViewMatrix * vec4(w, 1.);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = vA > 0. ? uSize * (300. / -mv.z) : 0.;
+          // a drop right by a close camera stays a streak, not a slab as tall as a house (Sonnet 1920s playtest, 2026-12-23)
+          gl_PointSize = vA > 0. ? min(uSize * (300. / -mv.z), 28.) : 0.;
           if (vA <= 0.) gl_Position = vec4(2., 2., 2., 1.);
         }`,
       fragmentShader: `uniform vec3 uColor; uniform float uFlash; varying float vA;
