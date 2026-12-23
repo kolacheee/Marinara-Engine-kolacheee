@@ -14819,6 +14819,8 @@ function GameSurfaceComponent({
     !overworldShown &&
     !dungeonShown &&
     !boardFightOnScreen &&
+    // nor across a card fight, where it lay over the player's own card (sonnet-cyber)
+    !combatUiActive &&
     !replayActive;
 
   return ovWrap(
