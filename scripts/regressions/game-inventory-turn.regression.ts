@@ -241,8 +241,25 @@ try {
       assert.equal(response.statusCode, 200, response.body);
     };
 
+    // the first telling's rows are an hour old by the time the turn is told again, past any guard against repeats
+    {
+      const journal = (await readInventory()).journal as { inventoryLog: Array<{ timestamp: string }> };
+      const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+      await chats.patchMetadata(chat.id, {
+        gameJournal: {
+          ...journal,
+          inventoryLog: journal.inventoryLog.map((entry) => ({ ...entry, timestamp: hourAgo })),
+        },
+      });
+    }
     await regenerate(sword);
     assert.equal(await swords(), 1, "the second telling starts where the turn began, not where the first left it");
+    // and the item log shows the sword once, not once a telling (Sonnet story-purchase check, 2026-12-23)
+    assert.equal(
+      ((await readInventory()).journal?.inventoryLog ?? []).filter((entry: { item: string }) => entry.item === "Sword")
+        .length,
+      1,
+    );
     // And the Game Master is shown the inventory it starts from, without the first telling's sword.
     const shown = prompts
       .at(-1)!

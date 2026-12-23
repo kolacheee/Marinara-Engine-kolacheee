@@ -44,6 +44,8 @@ export interface Journal {
     timestamp: string;
     /** The game day it happened on, when known (Sonnet company playtest, 2026-12-23: no way to reconcile the purse). */
     day?: number;
+    /** The Game Master's turn that made it, so a telling of that turn told again replaces its rows. */
+    turn?: string;
   }>;
 }
 

@@ -483,9 +483,19 @@ export async function applyGameInventoryChangeHeld<T>(
         const day = (current.gameTime as { day?: number } | undefined)?.day;
         // each of the reply's own changes is a row, two equal ones too (Sonnet company playtest, 2026-12-23: two days'
         // wages of 25 copper in one reply left one row, so the log fell 25 short of the purse)
+        // a turn told again replaces the rows its earlier telling wrote (Sonnet story-purchase check, 2026-12-23: a
+        // retried rent showed its 9 copper twice in the log, though the purse paid once)
+        const told = (outcome.metadata?.gameInventoryTurn as { messageId?: string } | undefined)?.messageId;
+        if (told) journal = { ...journal, inventoryLog: journal.inventoryLog.filter((entry) => entry.turn !== told) };
+        const start = journal.inventoryLog.length;
         outcome.journal.forEach((entry, i) => {
           journal = addInventoryEntry(journal, entry.item, entry.action, entry.quantity, day, i > 0);
         });
+        if (told)
+          journal = {
+            ...journal,
+            inventoryLog: journal.inventoryLog.map((entry, i) => (i >= start ? { ...entry, turn: told } : entry)),
+          };
         for (const event of outcome.events ?? []) journal = addEventEntry(journal, event.title, event.content);
         patch.gameJournal = journal;
       }
