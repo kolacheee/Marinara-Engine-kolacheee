@@ -89,8 +89,10 @@ import {
 import { CombatSpoils } from "./CombatSpoils";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { TokenPicture } from "./TokenPicture";
+import { FightScenery } from "./FightScenery";
 import { Stage3dFigures } from "./Stage3dFigures";
 import { overworld3dOn } from "./Overworld3dView";
+import type { SceneryOptions } from "../../lib/board3d/scenery";
 import { resolveSpriteKind } from "./sprite-kind";
 import { namedBeat, roundBeat, rulesetBeats } from "../../lib/board3d/beats";
 import type { Stage3dApi } from "../../lib/board3d/stage";
@@ -483,6 +485,11 @@ function CombatantSpriteVisual({
 interface GameCombatUIProps {
   /** The game's elements, whose own colours mark an aura. */
   elements?: WorldElementSet;
+  /** The kind of place the fight is in (forest, castle, ...) and its weather, for the scenery behind it. */
+  environment?: string;
+  weather?: SceneryOptions["weather"];
+  /** false: the scene's own picture stays behind the fight. */
+  scenery?: boolean;
   directed?: {
     /** The fight's own identity: a restored or branched fight under the same screen is told afresh. */
     instanceId?: string;
@@ -767,6 +774,9 @@ function combatItemTargetsEnemies(effect?: CombatItemEffect): boolean {
 
 export function GameCombatUI({
   elements,
+  environment,
+  weather,
+  scenery = true,
   directed,
   chatId,
   party: initialParty,
@@ -847,8 +857,8 @@ export function GameCombatUI({
   // (Mechanics / Cues / Log / Party) replace inline panels that don't fit on small screens.
   // Tailwind's `sm` boundary, so the desktop classes (`sm:`, `md:`, `lg:`, `xl:`) still apply on the desktop branch.
   const isMobile = useMatchMedia(NARROW_PHONE_QUERY);
-  // Classic Marinara fights stand east-west on wide screens; phones keep the stacked stage.
-  const eastWest = !isMobile && [...enemies, ...party].some((combatant) => combatant.marinara);
+  // Fights stand east-west on wide screens, foes left and party right; phones keep the stacked stage.
+  const eastWest = !isMobile;
   const crowdedStage = enemies.length > 4 || party.length > 4;
   // The fighters as 3D figures on their cards' spots, where the browser can draw them.
   const [failed3d, setFailed3d] = useState(false);
@@ -890,39 +900,52 @@ export function GameCombatUI({
   // One card size for both sides, fitting the tallest column in the stage height and every column in its width.
   const eastWestLayout = useMemo(() => {
     if (!eastWest || !eastWestBox) return undefined;
-    // How many cards a column holds: whichever of 3, 2 or 1 gives the biggest cards. A short stage
-    // (a laptop at 720px with the skill menu open) spreads a row over more columns rather than
-    // squeezing its cards (a card is its width of art plus its name and bars).
+    // A side stands in one or two columns: how many cards a column holds is whichever of 3, 2 or 1 gives the
+    // biggest cards without a third. A stage too low for that drops the cards to name and HP before it spreads them.
     // A column is 120px across (the card's name and bars), 24px between columns, 48px between the
     // sides and 48px of padding; an arrangement wider than the stage is never taken. The art is
     // what's left of the column's height after each card's name and bars.
+    const arranged = (perColumn: number) => {
+      const sides = [stageColumns(enemies, "enemy", perColumn), stageColumns(party, "player", perColumn)];
+      const columns = sides.flat();
+      return {
+        count: Math.max(1, columns.length),
+        tallest: Math.max(1, ...columns.map((column) => column.length)),
+        spread: sides.some((side) => side.length > 2),
+      };
+    };
+    const { width, height } = eastWestBox;
     let best: { perColumn: number; art: number } | null = null;
     for (const perColumn of [3, 2, 1]) {
-      const columns = [...stageColumns(enemies, "enemy", perColumn), ...stageColumns(party, "player", perColumn)];
-      const count = Math.max(1, columns.length);
-      const tallest = Math.max(1, ...columns.map((column) => column.length));
-      if (count * 120 + Math.max(0, count - 2) * 24 + 48 + 48 > eastWestBox.width) continue;
-      // A figure is a little taller than its square, and wants room to swing: bigger squares, as wide as fit.
+      const { count, tallest, spread } = arranged(perColumn);
+      if (spread || count * 120 + Math.max(0, count - 2) * 24 + 48 + 48 > width) continue;
+      const room = (height - (tallest - 1) * 8) / tallest - cardChrome;
+      // A figure is taller than its square, and wants room to swing: bigger squares, as wide as fit, with
+      // room between the lines (FIGURE_HEAD) so nobody's head is behind the bars of whoever stands above.
       const art = stands
-        ? Math.min(
-            190,
-            (eastWestBox.width - 96 - Math.max(0, count - 2) * 24) / (count + 1) - 24,
-            ((eastWestBox.height - (tallest - 1) * 8) / tallest - cardChrome) / 1.12,
-          )
-        : Math.min(96, (eastWestBox.height - (tallest - 1) * 8) / tallest - cardChrome);
+        ? Math.min(190, (width - 96 - Math.max(0, count - 2) * 24) / (count + 1) - 24, room / (1 + FIGURE_HEAD))
+        : Math.min(96, room);
       if (!best || art > best.art + 4) best = { perColumn, art };
     }
-    if (best && best.art >= 32) return { perColumn: best.perColumn, artSize: Math.round(best.art), tight: false };
-    // A whole company beside the party, or a stage too low for full cards: cards with name and HP only, in columns 84px across.
-    let tight = { perColumn: 8, art: -Infinity };
-    for (const perColumn of [1, 2, 3, 4, 5, 6, 7, 8]) {
-      const columns = [...stageColumns(enemies, "enemy", perColumn), ...stageColumns(party, "player", perColumn)];
-      const tallest = Math.max(1, ...columns.map((column) => column.length));
-      if (columns.length * 84 + Math.max(0, columns.length - 2) * 8 + 24 + 48 > eastWestBox.width) continue;
-      const art = Math.min(56, (eastWestBox.height - (tallest - 1) * 4) / tallest - 58);
-      if (art > tight.art) tight = { perColumn, art };
+    if (best && best.art >= (stands ? 64 : 32))
+      return { perColumn: best.perColumn, artSize: Math.round(best.art), tight: false };
+    // A whole company beside the party, or a stage too low for full cards: cards with name and HP only, in columns
+    // 84px across (104px beside figures). Only a company too many for two columns takes more.
+    let tight = null as { perColumn: number; art: number } | null;
+    const column = stands ? 104 : 84;
+    for (const spreads of [false, true]) {
+      for (const perColumn of [1, 2, 3, 4, 5, 6, 7, 8]) {
+        const { count, tallest, spread } = arranged(perColumn);
+        if (spread !== spreads || count * column + Math.max(0, count - 2) * 8 + 24 + 48 > width) continue;
+        const room = (height - (tallest - 1) * 4) / tallest - 58;
+        const art = stands
+          ? Math.min(110, (width - 72) / (count + 1) - 8, room / (1 + FIGURE_HEAD))
+          : Math.min(56, room);
+        if (!tight || art > tight.art) tight = { perColumn, art };
+      }
+      if (tight && tight.art >= 24) break;
     }
-    return { perColumn: tight.perColumn, artSize: Math.round(Math.max(24, tight.art)), tight: true };
+    return { perColumn: tight?.perColumn ?? 8, artSize: Math.round(Math.max(24, tight?.art ?? 24)), tight: true };
   }, [eastWest, eastWestBox, cardChrome, enemies, party, stands]);
   const [openDrawer, setOpenDrawer] = useState<MobileDrawerKind>(null);
 
@@ -1824,6 +1847,10 @@ export function GameCombatUI({
     />
   );
 
+  const backdrop = scenery && overworld3dOn() && (
+    <FightScenery environment={environment} weather={weather} seed={`${chatId}:${directed?.instanceId ?? ""}`} />
+  );
+
   // Animate round results one action at a time
   const animateRoundResults = useCallback(
     (result: CombatRoundResult, updatedCombatants: Combatant[]) => {
@@ -2223,6 +2250,7 @@ export function GameCombatUI({
   if (isMobile) {
     return (
       <div className="absolute inset-0 z-30 flex h-full flex-col overflow-hidden">
+        {backdrop}
         {/* Impact flash overlay */}
         {activeImpactTone && activeImpactTone !== "miss" && (
           <div
@@ -3035,14 +3063,15 @@ export function GameCombatUI({
 
   return (
     <div className="absolute inset-0 z-30 flex min-h-0 flex-col overflow-hidden">
+      {backdrop}
       {/* Battle scene */}
       <div
         className={cn(
           // The enemy row keeps its cards' height and the scene scrolls, rather than the cards spilling over the party when the menu below grows.
           "relative grid flex-1 gap-y-[clamp(0.25rem,2svh,1.25rem)] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           // An east-west stage fills the scene and sizes its cards to it, so it never grows the row.
-          // It keeps the height one row of whole cards needs: the menu and the log below scroll instead.
-          eastWest ? "min-h-60 grid-rows-[minmax(0,1fr)]" : "min-h-0 grid-rows-[minmax(min-content,1fr)_auto]",
+          // It keeps the height two rows of cards need: the menu and the log below scroll instead.
+          "min-h-80 grid-rows-[minmax(0,1fr)]",
           activeImpactTone === "critical" && "game-combat-scene--critical",
           activeImpactTone === "hit" && "game-combat-scene--hit",
           activeImpactTone === "reaction" && "game-combat-scene--reaction",
@@ -3077,149 +3106,76 @@ export function GameCombatUI({
           </div>
         )}
 
-        {eastWest ? (
-          // Classic Marinara: an east-west stage, foes on the left and the party on the right, each
-          // side's front row the column nearer the other side; a row of more than three takes two
-          // columns.
-          <div
-            ref={eastWestStageRef}
-            className={cn(
-              "relative flex h-full min-h-0 w-full flex-nowrap items-stretch justify-evenly overflow-visible px-3 pb-[clamp(0.25rem,1.5svh,0.75rem)] pt-10 sm:px-6",
-              eastWestLayout?.tight ? "gap-6" : "gap-12",
-            )}
-          >
-            {(["enemy", "player"] as const).map((side) => {
-              const list = side === "enemy" ? enemies : party;
-              const columns = stageColumns(list, side, eastWestLayout?.perColumn ?? 3);
-              return (
-                <div
-                  key={side}
-                  data-stage-side={side}
-                  className={cn("flex flex-nowrap items-stretch", eastWestLayout?.tight ? "gap-2" : "gap-6")}
-                >
-                  {columns.map((column, c) => (
-                    <div
-                      key={`${side}-${c}`}
-                      data-row={column[0]?.marinara?.row}
-                      className={cn(
-                        "flex shrink-0 flex-col items-center justify-center",
-                        eastWestLayout?.tight ? "min-w-[84px] gap-1" : "min-w-[120px] gap-2",
-                      )}
-                    >
-                      {column.map((combatant) => {
-                        const i = party.indexOf(combatant);
-                        return (
-                          <div key={combatant.id} className="relative flex shrink-0 flex-col items-center">
-                            <CombatantCard
-                              elements={elements}
-                              combatant={combatant}
-                              figure={figures.has(combatant.id)}
-                              roomy={stands}
-                              side={side}
-                              isTargetable={
-                                phase === "target-select" &&
-                                (side === "enemy" ? selectingEnemyTarget : selectingAllyTarget)
-                              }
-                              isActive={
-                                side === "player"
-                                  ? (phase === "player-turn" && i === activePlayerIndex) ||
-                                    (turnOrder[0]?.id === combatant.id && phase === "animating")
-                                  : turnOrder[0]?.id === combatant.id && phase === "animating"
-                              }
-                              onSelect={
-                                side === "enemy"
+        {/* An east-west stage, foes on the left and the party on the right, each side's front row the column
+            nearer the other side; a side takes two columns at most, unless it is a whole company. */}
+        <div
+          ref={eastWestStageRef}
+          className={cn(
+            "relative flex h-full min-h-0 w-full flex-nowrap items-stretch justify-evenly overflow-visible px-3 pb-[clamp(0.25rem,1.5svh,0.75rem)] pt-10 sm:px-6",
+            eastWestLayout?.tight ? "gap-6" : "gap-12",
+          )}
+        >
+          {(["enemy", "player"] as const).map((side) => {
+            const list = side === "enemy" ? enemies : party;
+            const columns = stageColumns(list, side, eastWestLayout?.perColumn ?? 3);
+            return (
+              <div
+                key={side}
+                data-stage-side={side}
+                className={cn("flex flex-nowrap items-stretch", eastWestLayout?.tight ? "gap-2" : "gap-6")}
+              >
+                {columns.map((column, c) => (
+                  <div
+                    key={`${side}-${c}`}
+                    data-row={column[0]?.marinara?.row}
+                    style={stands ? { rowGap: Math.round((eastWestLayout?.artSize ?? 0) * FIGURE_HEAD) } : undefined}
+                    className={cn(
+                      "flex shrink-0 flex-col items-center justify-center",
+                      eastWestLayout?.tight ? "min-w-[84px] gap-1" : "min-w-[120px] gap-2",
+                    )}
+                  >
+                    {column.map((combatant) => {
+                      const i = party.indexOf(combatant);
+                      return (
+                        <div key={combatant.id} className="relative flex shrink-0 flex-col items-center">
+                          <CombatantCard
+                            elements={elements}
+                            combatant={combatant}
+                            figure={figures.has(combatant.id)}
+                            roomy={stands}
+                            side={side}
+                            isTargetable={
+                              phase === "target-select" &&
+                              (side === "enemy" ? selectingEnemyTarget : selectingAllyTarget)
+                            }
+                            isActive={
+                              side === "player"
+                                ? (phase === "player-turn" && i === activePlayerIndex) ||
+                                  (turnOrder[0]?.id === combatant.id && phase === "animating")
+                                : turnOrder[0]?.id === combatant.id && phase === "animating"
+                            }
+                            onSelect={
+                              side === "enemy"
+                                ? () => handleTargetSelect(combatant.id)
+                                : phase === "target-select" && selectingAllyTarget
                                   ? () => handleTargetSelect(combatant.id)
-                                  : phase === "target-select" && selectingAllyTarget
-                                    ? () => handleTargetSelect(combatant.id)
-                                    : undefined
-                              }
-                              damagePopups={damagePopups.filter((p) => p.targetId === combatant.id)}
-                              dialogueLines={combatDialogueLayout.byCombatantId.get(combatant.id)}
-                              artSize={eastWestLayout?.artSize}
-                              tight={eastWestLayout?.tight}
-                              onDismissDialogue={dismissCombatDialogueLine}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <>
-            {/* Enemy area (top section) */}
-            <div
-              className={cn(
-                "relative flex flex-nowrap items-start justify-center overflow-visible px-3 pt-[clamp(3.25rem,13svh,5.5rem)] sm:px-6",
-                stands ? "gap-[clamp(0.25rem,5vw,6rem)]" : "gap-[clamp(0.25rem,1vw,1rem)]",
-              )}
-            >
-              {enemies.map((enemy) => (
-                <div key={enemy.id} className="relative flex flex-col items-center">
-                  <CombatantCard
-                    elements={elements}
-                    combatant={enemy}
-                    figure={figures.has(enemy.id)}
-                    roomy={stands}
-                    side="enemy"
-                    isTargetable={phase === "target-select" && selectingEnemyTarget}
-                    isActive={turnOrder[0]?.id === enemy.id && phase === "animating"}
-                    onSelect={() => handleTargetSelect(enemy.id)}
-                    damagePopups={damagePopups.filter((p) => p.targetId === enemy.id)}
-                    dialogueLines={combatDialogueLayout.byCombatantId.get(enemy.id)}
-                    sideCount={enemies.length}
-                    onDismissDialogue={dismissCombatDialogueLine}
-                  />
-                  {enemy.marinara?.row === "back" && (
-                    <span className="pointer-events-none absolute right-1 top-1 z-10 rounded bg-black/60 px-1 text-[0.5rem] uppercase tracking-wide text-white/70">
-                      {localizeUi("game.combat.marinara.row.back")}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Party area (bottom section) */}
-            <div
-              className={cn(
-                "relative flex shrink-0 flex-nowrap items-end justify-center overflow-visible px-3 pb-[clamp(0.25rem,2svh,1rem)] sm:px-6",
-                stands ? "gap-[clamp(0.25rem,5vw,6rem)]" : "gap-[clamp(0.25rem,1vw,1rem)]",
-              )}
-            >
-              {party.map((member, i) => (
-                <div key={member.id} className="relative flex flex-col items-center">
-                  <CombatantCard
-                    elements={elements}
-                    combatant={member}
-                    figure={figures.has(member.id)}
-                    roomy={stands}
-                    side="player"
-                    isTargetable={phase === "target-select" && selectingAllyTarget}
-                    isActive={
-                      (phase === "player-turn" && i === activePlayerIndex) ||
-                      (turnOrder[0]?.id === member.id && phase === "animating")
-                    }
-                    onSelect={
-                      phase === "target-select" && selectingAllyTarget ? () => handleTargetSelect(member.id) : undefined
-                    }
-                    damagePopups={damagePopups.filter((p) => p.targetId === member.id)}
-                    dialogueLines={combatDialogueLayout.byCombatantId.get(member.id)}
-                    sideCount={party.length}
-                    onDismissDialogue={dismissCombatDialogueLine}
-                  />
-                  {member.marinara?.row === "back" && (
-                    <span className="pointer-events-none absolute right-1 top-1 z-10 rounded bg-black/60 px-1 text-[0.5rem] uppercase tracking-wide text-white/70">
-                      {localizeUi("game.combat.marinara.row.back")}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
+                                  : undefined
+                            }
+                            damagePopups={damagePopups.filter((p) => p.targetId === combatant.id)}
+                            dialogueLines={combatDialogueLayout.byCombatantId.get(combatant.id)}
+                            artSize={eastWestLayout?.artSize}
+                            tight={eastWestLayout?.tight}
+                            onDismissDialogue={dismissCombatDialogueLine}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {combatDialogueLayout.unanchored.length > 0 && phase !== "intro" && (
@@ -3304,7 +3260,7 @@ export function GameCombatUI({
         className={cn(
           GAME_SECTION_CLASS,
           "relative z-20 max-h-[52svh] overflow-y-auto border-t border-white/10 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md sm:max-h-none",
-          eastWest ? "min-h-0 shrink" : "shrink-0",
+          "min-h-0 shrink",
         )}
       >
         {/* Resolving / animating state */}
@@ -3871,6 +3827,9 @@ function CombatMechanicsPanel({ mechanics, round }: { mechanics: CombatMechanic[
  * then its back row, each at most `perColumn` to a column. The foes stand on the left, so their columns
  * are given back to front; the party's front to back.
  */
+/** How far a 3D figure's head stands above its card's square, in squares. */
+const FIGURE_HEAD = 0.3;
+
 function stageColumns(list: readonly Combatant[], side: "player" | "enemy", perColumn = 3): Combatant[][] {
   const chunk = (row: Combatant[]) => {
     const out: Combatant[][] = [];
@@ -3964,7 +3923,7 @@ function CombatantCard({
   const compactFitWidth = `calc((100vw - 2.5rem) / ${combatantCount})`;
   const cardStyle: CombatantCardStyle = {
     "--combat-card-width": artSize
-      ? `${tight ? 84 : Math.max(120, artSize + 24)}px`
+      ? `${tight ? Math.max(roomy ? 104 : 84, artSize + 8) : Math.max(120, artSize + 24)}px`
       : slim
         ? // A crowded phone stage: a line's share of the width (three across at most), for name and HP.
           `min(calc((100vw - 2.5rem) / ${combatantCount}), 7.5rem)`
@@ -3986,7 +3945,11 @@ function CombatantCard({
           ? "calc(var(--combat-card-width) - 1rem)"
           : "calc(var(--combat-card-width) - 1.5rem)",
     "--combat-info-width":
-      artSize || slim ? "calc(var(--combat-card-width) - 0.5rem)" : "calc(var(--combat-avatar-size) + 1rem)",
+      artSize || slim
+        ? roomy
+          ? "min(calc(var(--combat-card-width) - 0.5rem), 9.5rem)"
+          : "calc(var(--combat-card-width) - 0.5rem)"
+        : `calc(var(--combat-avatar-size) + ${roomy ? 0.6 : 1}rem)`,
     "--combat-dialogue-width": compact
       ? "var(--combat-avatar-size)"
       : `clamp(6.5rem, min(15rem, ${desktopDialogueFitWidth}), 15rem)`,
@@ -4183,65 +4146,68 @@ function CombatantCard({
         )}
       </div>
 
-      {/* The name wraps by words onto a second line rather than being cut to "Hu…" (game panel 6, L9). */}
-      <div
-        title={combatant.name}
-        className={cn(
-          "mt-1.5 line-clamp-2 max-w-[var(--combat-info-width)] text-center text-[0.68rem] font-semibold leading-tight sm:text-xs",
-          isKo ? "text-white/30" : "text-white/90",
-        )}
-      >
-        {combatant.name}
-      </div>
-
-      {/* HP bar */}
-      <div className="mt-1 w-[var(--combat-info-width)]">
-        <div className="flex items-center gap-1">
-          <Heart size={9} className={cn(isKo ? "text-white/20" : "text-red-400")} />
-          <div className={cn("h-2 flex-1 overflow-hidden rounded-full bg-white/10", !isKo && `shadow-sm ${hpGlow}`)}>
-            <div
-              className={cn("h-full rounded-full transition-all duration-500 ease-out", hpColor)}
-              style={{ width: `${hpPercent}%` }}
-            />
-          </div>
-          <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/50">
-            {combatant.hp}/{combatant.maxHp}
-          </span>
+      {/* On a stage with figures the ground is drawn: a dark plate keeps the name and the numbers readable. */}
+      <div className={cn("flex flex-col items-center", roomy && "mt-1.5 rounded-lg bg-black/55 px-1.5 pb-1")}>
+        {/* The name wraps by words onto a second line rather than being cut to "Hu…" (game panel 6, L9). */}
+        <div
+          title={combatant.name}
+          className={cn(
+            "mt-1.5 line-clamp-2 max-w-[var(--combat-info-width)] text-center text-[0.68rem] font-semibold leading-tight sm:text-xs",
+            isKo ? "text-white/30" : "text-white/90",
+          )}
+        >
+          {combatant.name}
         </div>
 
-        {/* Stamina bar (Classic Marinara fighters) */}
-        {!slim && combatant.marinara && combatant.marinara.maxStamina > 0 && (
-          <div className="mt-0.5 flex items-center gap-1">
-            <Zap size={9} className="text-emerald-400" />
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+        {/* HP bar */}
+        <div className="mt-1 w-[var(--combat-info-width)]">
+          <div className="flex items-center gap-1">
+            <Heart size={9} className={cn(isKo ? "text-white/20" : "text-red-400")} />
+            <div className={cn("h-2 flex-1 overflow-hidden rounded-full bg-white/10", !isKo && `shadow-sm ${hpGlow}`)}>
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                style={{
-                  width: `${Math.max(0, Math.min(100, (combatant.marinara.stamina / combatant.marinara.maxStamina) * 100))}%`,
-                }}
+                className={cn("h-full rounded-full transition-all duration-500 ease-out", hpColor)}
+                style={{ width: `${hpPercent}%` }}
               />
             </div>
-            <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/40">
-              {combatant.marinara.stamina}/{combatant.marinara.maxStamina}
+            <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/75">
+              {combatant.hp}/{combatant.maxHp}
             </span>
           </div>
-        )}
 
-        {/* MP bar (if applicable) */}
-        {!slim && mpPercent !== null && (
-          <div className="mt-0.5 flex items-center gap-1">
-            <Droplets size={9} className="text-blue-400" />
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full bg-blue-500 transition-all duration-500"
-                style={{ width: `${mpPercent}%` }}
-              />
+          {/* Stamina bar (Classic Marinara fighters) */}
+          {!slim && combatant.marinara && combatant.marinara.maxStamina > 0 && (
+            <div className="mt-0.5 flex items-center gap-1">
+              <Zap size={9} className="text-emerald-400" />
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                  style={{
+                    width: `${Math.max(0, Math.min(100, (combatant.marinara.stamina / combatant.marinara.maxStamina) * 100))}%`,
+                  }}
+                />
+              </div>
+              <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/70">
+                {combatant.marinara.stamina}/{combatant.marinara.maxStamina}
+              </span>
             </div>
-            <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/40">
-              {combatant.mp}/{combatant.maxMp}
-            </span>
-          </div>
-        )}
+          )}
+
+          {/* MP bar (if applicable) */}
+          {!slim && mpPercent !== null && (
+            <div className="mt-0.5 flex items-center gap-1">
+              <Droplets size={9} className="text-blue-400" />
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-blue-500 transition-all duration-500"
+                  style={{ width: `${mpPercent}%` }}
+                />
+              </div>
+              <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/70">
+                {combatant.mp}/{combatant.maxMp}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Element aura indicator keeps a reserved row so one status never shifts the card. */}

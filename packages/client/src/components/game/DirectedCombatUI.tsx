@@ -406,6 +406,8 @@ export function DirectedCombatUI(props: Props) {
             ) : (
               <GameCombatUI
                 {...props}
+                environment={props.environmentLike ?? props.environment}
+                weather={s.weather}
                 party={s.party}
                 enemies={s.enemies}
                 inventoryItems={s.inventory}

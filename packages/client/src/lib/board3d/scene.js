@@ -154,7 +154,7 @@ const hash = (x, y, k = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 7
 /**
  * Mount the backdrop on `host` (a box filling the board's room). Returns { layout(l), update(b), dispose() }.
  * layout: { roomW, roomH, perspective, cx, cy, size (px per cell), tilt } (cx, cy = the board's middle in the room).
- * update: { width, height, environment, boardPack? (resolved BoardPack), cells: [{ x, y, terrain, height, solid, outside }] }.
+ * update: { width, height, environment, boardPack? (resolved BoardPack), cells: [{ x, y, terrain, height, solid, outside }], open? (scenery, not a board: no squares, no cover marks) }.
  */
 export async function mountBoard3d(host, opts = {}) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
@@ -211,7 +211,7 @@ export async function mountBoard3d(host, opts = {}) {
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId) : null;
-    const town = !D && (b.place?.town || b.environment === 'city');
+    const town = !D && (b.environment === 'city' || (b.place?.town && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street)
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
     const TG = townKit && TOWN_GROUND[townKit];
     const base = TG ? { ...LOOKS.city, tint: townKit === 'space' ? 0xc4c8d2 : 0xffffff, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;
@@ -297,7 +297,7 @@ export async function mountBoard3d(host, opts = {}) {
         list.forEach((q) => q.dispose()); (g.userData.packMats ||= []).push(m); mesh.name = 'board-pack:' + sheet.id; mesh.receiveShadow = true; g.add(mesh);
       });
     }
-    { const seam = [], drop = [], rim = [], Z = .006, seen = new Set();
+    if (!b.open) { const seam = [], drop = [], rim = [], Z = .006, seen = new Set();
       for (const c of b.cells) { if (c.outside) continue; const z = top(c), x0 = c.x - W / 2, y1 = H / 2 - c.y;
         for (const [dx, dy, ax, ay, bx, by] of [[1, 0, 1, 0, 1, -1], [0, 1, 0, -1, 1, -1], [-1, 0, 0, 0, 0, -1], [0, -1, 0, 0, 1, 0]]) {
           const n = C(c.x + dx, c.y + dy), nz = n && !n.outside ? top(n) : null, key = [c.x * 2 + dx, c.y * 2 + dy].join();
@@ -611,11 +611,11 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
           // a copse round the back and sides of the square: the fighter stands in among the trees, in front of them
           const spots = [[-.22, .2], [.22, .22], [0, .26], [-.25, -.04], [.25, -.02]], n = 3 + Math.floor(r(1) * 2);   // kept in: a canopy spilling onto the next square hid it
           for (let i = 0; i < n; i++) { const [dx, dy] = spots[(i + Math.floor(r(2) * 5)) % 5], t = build('tree', Math.floor(r(10 + i) * 9)); if (!t) continue;
-            if (look.snow) t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.lerp(new THREE.Color(0xf0f4ff), .62); } });
+            if (look.snow) t.traverse((m) => { if (!m.isMesh || !m.material?.color) return; const n = m.material.name; m.material = m.material.clone(); if (/^(leaves|leafcard)/.test(n)) { m.material.map = tex('m/' + (n.startsWith('leafcard') ? 'leafcard' : 'leaves') + '_snow'); m.material.color.setRGB(2.7, 2.35, 2.9); } else m.material.color.lerp(new THREE.Color(0xf0f4ff), .4); });
             if (b.environment === 'swamp') t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0xb8c090)).multiplyScalar(1.7); } });
-            if (b.environment === 'forest') t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiplyScalar(1.7); } });   // (lighter than the wood round the board, and than its own shadow)
-            t.rotation.y = r(20 + i) * 6.28; const p = stand(t, c, .2 + r(30 + i) * .07); p.position.x += dx + (r(40 + i) - .5) * .08; p.position.y += dy + (r(50 + i) - .5) * .06; }
-          const tf = build('tufts', 10, .9, .9, Math.floor(r(9) * 99)); if (tf) stand(tf, c);
+            if (b.environment === 'forest' || (b.open && look.growth === 'tree')) t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiplyScalar(1.7); } });   // (lighter than the wood round the board, and than its own shadow)
+            t.rotation.y = r(20 + i) * 6.28; const p = stand(t, c, (.2 + r(30 + i) * .07) * (b.open ? 1.75 : 1)); p.position.x += dx + (r(40 + i) - .5) * .08; p.position.y += dy + (r(50 + i) - .5) * .06; }
+          const tf = !(look.snow && b.open) && build('tufts', 10, .9, .9, Math.floor(r(9) * 99)); if (tf) stand(tf, c);
         }
         else if (look.growth === 'crystal') { const o = new THREE.Group(); for (let i = 0; i < 4; i++) { const k = new THREE.Mesh(new THREE.ConeGeometry(.06 + r(i) * .05, .3 + r(i + 5) * .35, 5), new THREE.MeshStandardMaterial({ color: 0x9a70ff, emissive: 0x6a40e0, emissiveIntensity: .8, flatShading: true })); k.position.set((r(i + 9) - .5) * .5, .15, (r(i + 13) - .5) * .5); k.rotation.z = (r(i + 2) - .5) * .6; o.add(k); } stand(o, c); }
         else if (look.growth === 'column') { const t = build('column'); if (t) stand(dress(t), c, .5); }
@@ -672,7 +672,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       const FLOWER = [0xf0e070, 0xf4f4f0, 0xe07090, 0x90a8f0], flowerG = new THREE.IcosahedronGeometry(.028, 0), flowerM = FLOWER.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, emissive: c, emissiveIntensity: .12 }));
       const reedM = new THREE.MeshStandardMaterial({ color: 0x8a8a50, roughness: .9 }), boneM = new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: .8 });
       const dryTint = env === 'wasteland' ? 0xf0d0a0 : 0xfff0b0;
-      if (kinds) for (const c of b.cells) { if (c.outside || c.solid || c.terrain !== 'plains') continue; const r = (k) => hash(c.x, c.y, 300 + k); if (r(0) > .32) continue;
+      if (kinds) for (const c of b.cells) { if (c.outside || c.solid || c.terrain !== 'plains') continue; const r = (k) => b.open ? hash(c.x * 1.37 + c.y * .61, c.y * 1.91 - c.x * .47, 300 + k) : hash(c.x, c.y, 300 + k); if (r(0) > .32) continue;
         const kind = kinds[Math.floor(r(1) * kinds.length)];
         // cracks too keep to lava and the board's edge: floating mid-board they read as dashes
         if (kind === 'crack' && (r(9) > .5 || !(c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy))))) continue;
@@ -696,7 +696,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       const ap = new THREE.PlaneGeometry(X1 - X0, Y1 - Y0, (W + 2 * A) * 2, (H + 2 * A) * 2); ap.translate(0, 0, 0);
       const p = ap.attributes.position, uv = ap.attributes.uv, col = new Float32Array(p.count * 3);
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k); uv.setXY(k, (x + UO[0]) / (look.span || 4), (y + UO[1]) / (look.span || 4));
-        const d = Math.max(Math.abs(x) - W / 2, Math.abs(y) - H / 2, 0), f = Math.max(0, 1 - d / A), v = (.1 + (look.indoor || D ? .8 : .64) * Math.pow(f, 1.3)) * ((look.indoor || D) && !D?.cave && b.environment !== 'cave' && (Math.abs(x) > W / 2 + 1 || y > H / 2 + 1) ? .3 : 1); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v;   // a step darker right off the board, so its edge reads; inside, past the walls the floor falls to dark, so a room ends at its walls
+        const d = Math.max(Math.abs(x) - W / 2, Math.abs(y) - H / 2, 0), f = Math.max(0, 1 - d / A), v = (b.open ? .55 + .4 * f : .1 + (look.indoor || D ? .8 : .64) * Math.pow(f, 1.3)) * ((look.indoor || D) && !D?.cave && b.environment !== 'cave' && (Math.abs(x) > W / 2 + 1 || y > H / 2 + 1) ? .3 : 1); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v;   // a step darker right off the board, so its edge reads; inside, past the walls the floor falls to dark, so a room ends at its walls
         if (d === 0 && (Math.abs(x) < W / 2 - .01 && Math.abs(y) < H / 2 - .01)) p.setZ(k, BASE); }   // under the board it sinks away, out of the pools' way
       ap.setAttribute('color', new THREE.BufferAttribute(col, 3));
       const am = mat(look.ground(), { color: tint, vertexColors: true }), apron = new THREE.Mesh(ap, am); apron.receiveShadow = true; g.add(apron);
@@ -759,7 +759,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     // ---------- cover marks: a small shield in the far corner of each covering square (in the near one a wall in front had them on its top), half filled for light
     // cover and whole for heavy (user, 2026-12-20: a pair of dots read as a creature's eyes), drawn
     // over everything so a prop of any kind reads as the cover it is
-    { const pipM = new THREE.MeshBasicMaterial({ color: 0xd2ccbe, transparent: true, opacity: .97, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
+    if (!b.open) { const pipM = new THREE.MeshBasicMaterial({ color: 0xd2ccbe, transparent: true, opacity: .97, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
       const halfM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .92, depthTest: false }), halves = [];
       // a heater shield: a flat top, straight sides, curving to a point; `side` -1 or 1 keeps only that half
       const shield = (k, side = 0) => { const sh = new THREE.Shape(), L = side > 0 ? 0 : -.62 * k, R = side < 0 ? 0 : .62 * k;
@@ -840,6 +840,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     built.lamps = lamps;
     // the mood: what the board fades into, the grade, what drifts in the air over it
     const moodKey = town ? 'city' : D ? (D.cave ? 'cave' : D.station ? 'spaceship' : 'dungeon') : b.environment;
+    tilts.forEach((t) => { t.uniforms.amount.value = b.open ? 0 : 1.5; });   // (scenery is sharp to its edges: figures and cards stand all over it)
     const mood = MOOD[townKit === 'cyber' ? 'cyber' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
     if (grade) { grade.uniforms.lo.value.set(...mood.lo); grade.uniforms.hi.value.set(...mood.hi); }
     { const wt = !D && !look.indoor && b.weather?.exposure !== 'sheltered' ? b.weather?.type : null;

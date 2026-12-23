@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { mountFighters } from './fighters.js';
 
-/** how far above the ground the camera looks from */
-const HIGH = 0.72, SIN = Math.sin(HIGH), COS = Math.cos(HIGH);
+/** how far above the ground the camera looks from, as the scenery behind is seen (scenery.js SCENERY_TILT) */
+const HIGH = 0.56, SIN = Math.sin(HIGH), COS = Math.cos(HIGH);
 /** a grown person's height on the stage, in heights of the card's picture */
 const TALL = 1.24;
 /** how much more room the big ones take than a card's spot */

@@ -14834,7 +14834,8 @@ function GameSurfaceComponent({
       <div
         className={cn(
           "relative flex h-full overflow-hidden mari-card-css",
-          sceneHasNoPicture ? "mari-game-surface--no-bg" : "bg-black",
+          // A fight is drawn for a dark ground: its names and numbers are white in every theme.
+          sceneHasNoPicture && !combatUiActive ? "mari-game-surface--no-bg" : "bg-black",
           (isStreaming || scenePreparing || sceneAnalysis.isPending || agentsProcessing) &&
             "mari-generation-render-paused",
         )}
@@ -15569,6 +15570,8 @@ function GameSurfaceComponent({
                                       ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta?.environmentType)
                                       : undefined
                                   }
+                                  // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
+                                  scenery={sceneHasNoPicture || gameWorld !== null}
                                   tileWords={gameKit?.tiles}
                                   formation={combatSceneMeta?.formation ?? undefined}
                                   onCombatEnd={handleCombatEnd}
