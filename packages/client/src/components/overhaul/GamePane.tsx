@@ -664,6 +664,7 @@ export function OvGamePane({
     <aside
       ref={paneRef}
       className={cn("ov-gpane", overlay && "is-overlay")}
+      data-chat-side-obstacle=""
       aria-label={localizeUi("ui.overhaul.ovgamepane.gamePane")}
     >
       <div className="ov-gpane__head">

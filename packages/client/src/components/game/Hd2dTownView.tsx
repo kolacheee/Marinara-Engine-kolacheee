@@ -734,7 +734,11 @@ export function Hd2dTownView({
           </details>
         )}
       </div>
-      <div className="pointer-events-auto absolute right-3 top-14 z-10 flex flex-col items-end gap-1">
+      {/* the chat's round buttons sit below these, not on Leave town */}
+      <div
+        data-chat-window-top-obstacle
+        className="pointer-events-auto absolute right-3 top-14 z-10 flex flex-col items-end gap-1"
+      >
         {inside && (
           <button
             type="button"
