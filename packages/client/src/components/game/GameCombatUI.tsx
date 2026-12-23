@@ -1048,6 +1048,8 @@ export function GameCombatUI({
   // The new layout has no floating buttons over the stage, so the newest blow shows at its top, clear of the
   // party's bars; the old layout keeps it at the foot, clear of its buttons.
   const blowAtTop = useOverhaulLook();
+  // Figures act out the blow a phone's banner tells: it lies between the two sides, not over their heads.
+  const bannerSpot = stands && !crowdedStage ? "top-[47%] -translate-y-1/2" : null;
   // The newest blow stays up a while, longer once its prose is in, then makes way for the stage.
   const directedBlowTold = directedBlow?.beat ? narrated.has(directedBlow.beat) : false;
   useEffect(() => {
@@ -2256,7 +2258,8 @@ export function GameCombatUI({
               data-game-section="combat-banner"
               className={cn(
                 GAME_SECTION_CLASS,
-                "pointer-events-none absolute inset-x-2 top-2 z-10 rounded-lg border border-white/10 bg-black/75 px-3 py-2 backdrop-blur-md",
+                "pointer-events-none absolute inset-x-2 z-10 rounded-lg border border-white/10 bg-black/75 px-3 py-2 backdrop-blur-md",
+                bannerSpot ?? "top-2",
               )}
             >
               <ActionNarration
@@ -2274,7 +2277,7 @@ export function GameCombatUI({
               className={cn(
                 GAME_SECTION_CLASS,
                 "pointer-events-none absolute inset-x-2 z-10 rounded-lg border border-white/10 bg-black/75 px-3 py-2 text-sm leading-snug text-white/85 backdrop-blur-md",
-                blowAtTop ? "top-2" : "bottom-2",
+                bannerSpot ?? (blowAtTop ? "top-2" : "bottom-2"),
               )}
             >
               <CombatLogLine
