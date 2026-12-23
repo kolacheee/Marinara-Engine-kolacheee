@@ -50,7 +50,8 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   const foeOf = (o) => { let best = null, far = 1e9; for (const q of all.values()) if (q.f.side !== o.f.side && !q.down) { const d = q.goal.distanceTo(o.goal); if (d < far) { far = d; best = q; } } return best; };
   const shove = (o, dir, amount, hold = 0.1) => { o.pushTo.copy(dir).setZ(0).normalize().multiplyScalar(amount); o.pushT = hold; };
   const settle = (o) => { const M = o.body.mover; if (!M) return; if (o.down) return; M.keep(o.f.surrendered ? 'yield' : bearing(o.f.conditions ?? []) ?? (o.f.guarding ? 'guard' : null)); };
-  const fall = (o, still) => { if (o.down) return; o.down = true; const M = o.body.mover; if (still) { M.play('die', { after: 'die', speed: 50 }); } else { M.play('die', { after: 'die' }); fx.later(0.55, () => fx.dust(o.pos, o.height, 8)); } };
+  let rested = 0;   // when the last fall is over (ms)
+  const fall = (o, still) => { if (o.down) return; o.down = true; if (!still) rested = performance.now() + 1500; const M = o.body.mover; if (still) { M.play('die', { after: 'die', speed: 50 }); } else { M.play('die', { after: 'die' }); fx.later(0.55, () => fx.dust(o.pos, o.height, 8)); } };
   const stir = (o) => { if (!o.down) return; o.down = false; o.body.mover.rest = null; o.body.mover.play('rise'); };
   /** What somebody does when it lands on them */
   const suffer = (o, b, from, el, how) => { const dir = from ? o.pos.clone().sub(from.pos) : V(0, 1, 0), p = chest(o); if (b.miss) { if (!o.down && o.body.mover) { o.body.mover.play('dodge'); } fx.miss(p); return; }
@@ -126,6 +127,8 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     /** Things that happened one after another: each waits for the last, and for those who are still walking. done: when all are over. */
     perform(list) { queue.push(...list); },
     get playing() { return queue.length > 0 || wait > 0; },
+    /** something is still being acted out, or somebody is still falling */
+    get busy() { return queue.length > 0 || wait > 0 || performance.now() < rested || [...all.values()].some((o) => o.path || (!o.left && !!o.f.down !== o.down)); },
     get walking() { for (const o of all.values()) if (o.path) return true; return false; },
     step(dt) {
       if (dead) return; if (queue.length > 5) dt *= 1.5; if (queue.length) { wait -= dt; if (wait <= 0 && ![...all.values()].some((o) => o.path)) { const b = queue.shift(), r = act(b); b.shown?.(r); wait = max(b.do === 'attack' ? 0.5 : 0.12, r.end * 0.82); } } else if (wait > 0) wait -= dt;

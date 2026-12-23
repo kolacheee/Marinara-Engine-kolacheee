@@ -71,7 +71,7 @@ import { pickFiles } from "../../lib/pick-files";
 import { readStoredText, writeStoredJson, writeStoredText } from "../../lib/stored-settings";
 import { useExperienceMapPack } from "../../hooks/use-map-pack";
 import { ExperiencePeopleSpritesContext } from "../../hooks/use-overworld-view";
-import { BoardPlaceContext } from "./Board3dBackdrop";
+import { BoardPlaceContext, type BoardPlace } from "./Board3dBackdrop";
 import {
   getCombatStyle,
   isBuiltInCombatStyle,
@@ -9706,9 +9706,26 @@ function GameSurfaceComponent({
   const keptDungeonMap = useMemo(() => gameDungeonMapFromMetadata(chatMeta), [chatMeta]);
   const boardDungeonSet = keptDungeonMap?.set ?? null;
   const boardInTown = chatMeta.gameWorldView === "town";
-  const boardPlace = useMemo(
-    () => ({ dungeonSet: boardDungeonSet, town: boardInTown, family: artFamily, kitId: gameKit?.id ?? null }),
-    [boardDungeonSet, boardInTown, artFamily, gameKit?.id],
+  const boardHour = gameTimeMeta?.hour == null ? null : normalizeGameHour(gameTimeMeta.hour);
+  const boardLight =
+    boardHour === null
+      ? null
+      : boardHour >= 20 || boardHour < 5
+        ? "night"
+        : boardHour < 7
+          ? "dawn"
+          : boardHour >= 18
+            ? "dusk"
+            : "day";
+  const boardPlace = useMemo<BoardPlace>(
+    () => ({
+      dungeonSet: boardDungeonSet,
+      town: boardInTown,
+      family: artFamily,
+      kitId: gameKit?.id ?? null,
+      light: boardLight,
+    }),
+    [boardDungeonSet, boardInTown, artFamily, gameKit?.id, boardLight],
   );
   const dungeonShown =
     dungeonMapOpen && chatMeta.gameDungeonView !== "scene" && !experienceOwnsGame && !combatUiActive && !replayActive;
@@ -14835,7 +14852,8 @@ function GameSurfaceComponent({
       <div
         className={cn(
           "relative flex h-full overflow-hidden mari-card-css",
-          sceneHasNoPicture ? "mari-game-surface--no-bg" : "bg-black",
+          // A fight is drawn for a dark ground: its names and numbers are white in every theme.
+          sceneHasNoPicture && !combatUiActive ? "mari-game-surface--no-bg" : "bg-black",
           (isStreaming || scenePreparing || sceneAnalysis.isPending || agentsProcessing) &&
             "mari-generation-render-paused",
         )}
@@ -15570,6 +15588,8 @@ function GameSurfaceComponent({
                                       ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta?.environmentType)
                                       : undefined
                                   }
+                                  // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
+                                  scenery={sceneHasNoPicture || gameWorld !== null}
                                   tileWords={gameKit?.tiles}
                                   formation={combatSceneMeta?.formation ?? undefined}
                                   onCombatEnd={handleCombatEnd}

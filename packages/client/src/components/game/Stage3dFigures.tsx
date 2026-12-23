@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useContext, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { Combatant } from "@marinara-engine/shared";
 import type { Board3dFighter } from "../../lib/board3d/scene";
 import type { Stage3dApi } from "../../lib/board3d/stage";
+import { BoardPlaceContext } from "./Board3dBackdrop";
 import { foeFigure, useCreaturePacks } from "./CreatureArt";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
@@ -22,6 +23,7 @@ const FEET = 0.15;
 export function Stage3dFigures({
   party,
   enemies,
+  indoors = false,
   fight,
   activeId,
   targetIds,
@@ -32,6 +34,8 @@ export function Stage3dFigures({
 }: {
   party: readonly Combatant[];
   enemies: readonly Combatant[];
+  /** The fight is under a roof: the hour outside does not colour its light. */
+  indoors?: boolean;
   /** Which fight it is: a foe the Game Master made up keeps one look through it. */
   fight: string;
   activeId?: string;
@@ -47,6 +51,8 @@ export function Stage3dFigures({
   const packs = useCreaturePacks();
   const partyArt = usePartySpriteArt();
   const kit = usePartySpriteKit();
+  const place = useContext(BoardPlaceContext);
+  const hour = indoors || place.dungeonSet ? null : (place.light ?? null);
 
   const people = [
     ...party.map((one, seat): Standing => {
@@ -78,12 +84,12 @@ export function Stage3dFigures({
   // A render that changes nobody leaves the figures as they are.
   const key = JSON.stringify(people);
   const steady = useMemo(() => JSON.parse(key) as Standing[], [key]);
-  const live = useRef({ steady, onFigures, onFailed });
-  live.current = { steady, onFigures, onFailed };
+  const live = useRef({ steady, onFigures, onFailed, hour });
+  live.current = { steady, onFigures, onFailed, hour };
 
   /** Puts everybody on their card's spot, if a spot or somebody changed. */
   const placed = useRef("");
-  const place = useRef(() => {
+  const put = useRef(() => {
     const box = host.current;
     const scene = box?.parentElement;
     if (!stage.current || !box || !scene) return;
@@ -124,7 +130,7 @@ export function Stage3dFigures({
     if (!box || !scene) return;
     let cancelled = false;
     let made: Stage3dApi | null = null;
-    const follow = () => place.current();
+    const follow = () => put.current();
     const sizes = new ResizeObserver(follow);
     let watch: ReturnType<typeof setInterval> | undefined;
     void (async () => {
@@ -137,6 +143,7 @@ export function Stage3dFigures({
           calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         });
         stage.current = made;
+        made.light(live.current.hour);
         placed.current = "";
         follow();
         sizes.observe(scene);
@@ -162,7 +169,9 @@ export function Stage3dFigures({
     };
   }, [stage]);
 
-  useEffect(() => place.current(), [steady]);
+  useEffect(() => put.current(), [steady]);
+
+  useEffect(() => stage.current?.light(hour), [hour, stage]);
 
   useEffect(() => {
     if (outcome === "victory") stage.current?.perform([{ do: "cheer", side: "party" }]);

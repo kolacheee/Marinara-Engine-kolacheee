@@ -105,6 +105,8 @@ export interface BoardPlace {
   /** The setting's art family and kit id: a town board is built in that setting's street kit (else medieval). */
   family?: string | null;
   kitId?: string | null;
+  /** The light of the game's hour, for a fight out of doors. */
+  light?: "dawn" | "day" | "dusk" | "night" | null;
 }
 export const BoardPlaceContext = createContext<BoardPlace>({ dungeonSet: null, town: false });
 

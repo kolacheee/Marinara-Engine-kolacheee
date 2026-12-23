@@ -1,0 +1,103 @@
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { SceneryOptions } from "../../lib/board3d/scenery";
+import { BoardPlaceContext } from "./Board3dBackdrop";
+
+/** The stage has to grow or shrink by this many px before its scenery is drawn anew; until then the picture stretches. */
+const NOTICED = 40;
+
+/**
+ * What lies behind a fight without a board: a picture of the place it is fought in, drawn once from the boards' own 3D
+ * ground, trees, walls and furniture. Fills the box it is in, under everything else, and fades in when it is ready.
+ */
+export function FightScenery({
+  environment,
+  weather,
+  seed,
+}: {
+  environment?: string;
+  weather?: SceneryOptions["weather"];
+  /** The same seed gives the same trees in the same spots. */
+  seed: string;
+}) {
+  const place = useContext(BoardPlaceContext);
+  const host = useRef<HTMLDivElement>(null);
+  const picture = useRef<HTMLCanvasElement>(null);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [drawn, setDrawn] = useState(false);
+
+  useEffect(() => {
+    const box = host.current;
+    if (!box) return;
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry!.contentRect;
+      if (width < 50 || height < 50) return;
+      clearTimeout(wait);
+      wait = setTimeout(
+        () =>
+          setSize((had) =>
+            had && Math.abs(had.width - width) < NOTICED && Math.abs(had.height - height) < NOTICED
+              ? had
+              : { width: Math.round(width), height: Math.round(height) },
+          ),
+        size ? 400 : 0,
+      );
+    });
+    observer.observe(box);
+    return () => {
+      clearTimeout(wait);
+      observer.disconnect();
+    };
+  }, [size]);
+
+  // The weather's look, not its object: a new round hands over an equal one.
+  const sky = JSON.stringify(weather ?? null);
+  const scene = useMemo(
+    () => ({
+      environment: environment || (place.town ? "city" : place.dungeonSet ? "dungeon" : "plains"),
+      place,
+      weather: JSON.parse(sky) as SceneryOptions["weather"],
+      seed,
+    }),
+    [environment, place, sky, seed],
+  );
+
+  useEffect(() => {
+    const canvas = picture.current;
+    if (!size || !canvas) return;
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    void import("../../lib/board3d/scenery.js").then(
+      ({ paintScenery }) => {
+        if (cancelled) return;
+        const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 4;
+        stop = paintScenery(canvas, {
+          ...scene,
+          ...size,
+          low: (navigator.hardwareConcurrency || 4) <= 2 || memory <= 2,
+          onDrawn: () => setDrawn(true),
+        });
+      },
+      (error) => console.error("[scenery]", error),
+    );
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [size, scene]);
+
+  return (
+    <div
+      ref={host}
+      data-fight-scenery={drawn ? "ready" : "building"}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <canvas
+        ref={picture}
+        // a little darker than a board, so the fighters stand out from it
+        className={`h-full w-full brightness-[0.82] transition-opacity duration-700 motion-reduce:transition-none ${drawn ? "opacity-100" : "opacity-0"}`}
+      />
+    </div>
+  );
+}

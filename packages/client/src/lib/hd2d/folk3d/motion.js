@@ -13,6 +13,7 @@ const REST = {
   all: [0, 0, 0, 0, 0, 0],        // the whole figure: moved, then turned about the ground between its feet
   hip: [0, 0, 0], turn: [0],      // the hips: moved, turned
   body: [.02, 0, 0], head: [0, 0, 0],
+  sh: [0, 0, 0],                  // the shoulders: right one raised, left one raised, both forward (they also follow the hands by themselves)
   r: [-.215, -.05, .06], l: [.215, -.05, .06], er: [-.5, -.5, -1], el: [.5, -.5, -1], // hands, and which way the elbows point
   wr: [-.08, -.22, 1], wl: [.08, -.22, 1], roll: [0, 0], // which way a weapon points, and how it is turned round its own length
   two: [0, 0],                    // where the left hand holds the right hand's weapon, and how firmly (0..1)
@@ -37,13 +38,16 @@ function limb(at, to, la, lb, pole, knee, qUp, qLow) {
   const mid = V().copy(d).multiplyScalar(la * c).addScaledVector(side, la * Math.sqrt(max(0, 1 - c * c))), end = V().copy(d).multiplyScalar(L), low = end.clone().sub(mid), front = knee ? side.clone() : side.clone().multiplyScalar(-1);
   facing(qUp, mid, front); facing(qLow, low, front); return end.add(at); }
 
+/** How far a shoulder goes with its hand: up when the hand is raised over it, forward when it reaches out. */
+const lift = V(), shrug = (p, s, hand) => lift.set(-s * max(0, s * -hand.x) * .08, p.sh[s > 0 ? 1 : 0] + max(0, min(.04, (hand.y - .36) * .11)), p.sh[2] + max(-.02, min(.035, (hand.z - .17) * .11)));
+
 /** Stands the joints of a figure (cast.js base) in a pose. */
 export function stand(root, p) { const J = root.userData.J, at = (n) => J[n].userData.at, body = J.body, H = at('body')[1];
   root.userData.pose = p; if (root.userData.beast) p = onManyLegs(p, root.userData.beast); const [x, y, z, rx, ry, rz] = p.all, rig = root.userData.rig ?? (root.userData.rig = {}); rig.all ??= V(); rig.q ??= new THREE.Quaternion(); rig.all.set(x, y, z); rig.q.setFromEuler(E.set(rx, ry, rz, 'YXZ'));
   body.position.set(p.hip[0], H + p.hip[1], p.hip[2]); body.quaternion.setFromEuler(E.set(p.body[0], p.body[1], p.body[2], 'YXZ'));
   const R = J.head.userData.rest; J.head.quaternion.setFromEuler(E.set(R[0] + p.head[0], p.head[1], p.head[2], 'YXZ'));
   // hands: the right one first, since the left may hold what it holds
-  const hold = (s, target) => { const n = s > 0 ? 'L' : 'R', S = t2.fromArray(at('arm' + n)).clone(), qU = J['arm' + n].quaternion, qF = J['fore' + n].quaternion, end = limb(S, target, .225, .258, t2.fromArray(p[s > 0 ? 'el' : 'er']).clone(), false, qU, qF), low = qF.clone();
+  const hold = (s, target) => { const n = s > 0 ? 'L' : 'R', S = t2.fromArray(at('arm' + n)).clone().add(shrug(p, s, target)), qU = J['arm' + n].quaternion, qF = J['fore' + n].quaternion, end = limb(J['arm' + n].position.copy(S), target, .225, .258, t2.fromArray(p[s > 0 ? 'el' : 'er']).clone(), false, qU, qF), low = qF.clone();
     qF.premultiply(qa.copy(qU).invert()); const g = J['grip' + n] ?? (s < 0 ? J.lance ?? J.staff : null); if (!g) return end; const w = t2.fromArray(p[s > 0 ? 'wl' : 'wr']).normalize(), dir = w.clone();
     // the edge leads down when the weapon points forward and forward when it points up; roll turns it from there
     const edge = V(1, 0, 0).cross(dir); if (edge.lengthSq() < .02) edge.set(0, 0, 1); edge.normalize(); X.crossVectors(dir, edge); qb.setFromRotationMatrix(M.makeBasis(X, dir, edge)); qb.multiply(qc.setFromAxisAngle(Y, p.roll[s > 0 ? 1 : 0])); g.quaternion.copy(low.invert()).multiply(qb); return end; };
@@ -121,6 +125,11 @@ export function gait(p, kind, t, held = 'none', small = 1) { const g = GAIT[kind
 
 /** Breathing and looking about, over any pose that stands still. */
 export function breath(p, t, k = 1, look = sin(t * .47)) { const s = sin(t * 1.9) * k; p.hip[1] += s * .002; p.body[0] += s * .012; p.r[1] += s * .007; p.l[1] += s * .007; p.head[0] -= s * .012; p.head[1] += look * .1 * k * (p.body[1] ? .4 : 1); p.tail[1] += sin(t * 1.3) * .14 * k; p.wing[1] += s * .05; p.cape[0] += s * .012; return p; }
+
+/** What a body does by itself while it stands: it breathes with its shoulders, sways a little over its feet and never holds its head quite still. */
+function alive(p, t, planted) { const s = sin(t * 1.7), slow = sin(t * .61 + 1) * .6 + sin(t * .37) * .4, w = sin(t * .83 + 2) * .5 + sin(t * 1.31) * .3;
+  p.body[0] += s * .013; p.sh[0] += .004 + s * .005; p.sh[1] += .004 + s * .005; p.r[1] += s * .006; p.l[1] += s * .006; p.head[0] += -s * .01 + w * .018; p.head[1] += slow * .05; p.head[2] += w * .02; p.cape[0] += s * .02; p.tail[1] += sin(t * 1.3) * .14; p.wing[1] += s * .05;
+  if (!planted) { p.hip[0] += slow * .006; p.body[2] += slow * .012; } p.r[2] += w * .004; p.l[2] -= w * .004; }
 
 // ---------------------------------------------------------------- the moves
 // [seconds, what changes, how it gets there]: every line keeps what the line before it had; a line of only a time comes back to the stance.
@@ -208,9 +217,12 @@ export class Mover {
   /** Stays in a looping move (stunned, afraid, guard...), or none. */
   keep(name) { if (this.rest === name) return; this.rest = name; if (!this.move) { mix(this.was, this.now, this.now, 0); this.fade = 0; this.over = .25; } }
   /** Stands about in the pose of a made person: hands that hold something keep it, and legs that are no legs stay put. */
-  standing(P, held) { moment(P, this.pose, this.t, 'none'); const own = STANCE[held] ?? {}, keep = (...ks) => { for (const k of ks) P[k] = [...(own[k] ?? REST[k])]; }, H = this.held, right = MOVES[this.pose].right;
+  standing(P, held) { moment(P, this.pose, this.t, 'none');
+    // nobody moves all at once: the eyes lead, the hands come after the shoulders and what hangs comes last
+    if (!MOVES[this.pose].stiff) { const { end } = lines(this.pose, 'none'), t = this.t + end, Q = this.tmp; const late = (by, ...ks) => { moment(Q, this.pose, t - by, 'none'); for (const k of ks) for (let i = 0; i < P[k].length; i++) P[k][i] = Q[k][i]; }; late(-.1, 'head'); late(.05, 'sh'); late(.08, 'r', 'l', 'wr', 'roll'); late(.12, 'er', 'el'); late(.2, 'cape', 'tail', 'coat', 'wing'); }
+    const own = STANCE[held] ?? {}, keep = (...ks) => { for (const k of ks) P[k] = [...(own[k] ?? REST[k])]; }, H = this.held, right = MOVES[this.pose].right;
     if (!['none', 'fist', 'cast'].includes(H) && !right) { if (MOVES[this.pose].low && !own.wr) { P.wr = [-.3, .3, 1]; P.roll = [0, 0]; } else keep('r', 'er', 'wr', 'roll'); } if (this.shield || ['dual', 'bow', 'book', 'carry'].includes(H)) keep('l', 'el', 'wl'); if (this.planted) keep('all', 'hip', 'turn', 'fl', 'fr');
-    breath(P, this.t, .6, 0); }
+    const stiff = MOVES[this.pose].stiff; if (!stiff) alive(P, this.t, this.planted); }
   /** speed: how fast the figure goes over the ground, in its own heights of 1.7 a second */
   update(dt, speed = 0) { this.t += dt; const P = this.next, kind = this.legless ? 'walk' : this.how ?? (speed > 2.1 ? 'run' : 'walk'); this.go += ((speed > .05 ? 1 : 0) - this.go) * min(1, dt * 11); this.run += ((kind === 'run' ? 1 : 0) - this.run) * min(1, dt * 7); if (speed > .05) { const c = kind === 'run' || kind === 'walk' ? CYCLE.walk + (CYCLE.run - CYCLE.walk) * this.run : CYCLE[kind]; this.stride += speed * dt / (c * (this.legless ? .8 : this.small)); }
     const held = this.ready || this.held === 'carry' || this.held === 'book' ? this.held : this.held === 'staff' || this.held === 'spear' ? 'staff' : 'none', M = this.move;

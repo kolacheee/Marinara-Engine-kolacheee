@@ -8,6 +8,10 @@ export interface Stage3dApi {
   place(fighters: ReadonlyArray<Board3dFighter>): void;
   /** Whether somebody stands there as a figure (one without a 3D body keeps its picture). */
   figure(id: string): boolean;
+  /** The hour's light (null: day, or indoors). */
+  light(hour: "dawn" | "day" | "dusk" | "night" | null): void;
+  /** Something is still being acted out, or somebody is still falling. */
+  readonly busy: boolean;
   /** Acts one thing out now. In seconds: when it lands, when it is over. */
   act(beat: Board3dBeat): { hit: number; end: number };
   /** Acts things out one after another. */
