@@ -6667,6 +6667,7 @@
   "game.overworld3d.waystoneUse": "Use {{name}}",
   "game.overworld3d.waystoneWent": "Arrived at {{name}}",
   "game.overworld3d.work": "Work a shift",
+  "game.overworld3d.workDone": "Worked today",
   "game.overworld3d.worker": "Who does the work",
   "game.overworld3d.workerBest": "Whoever is best at it",
   "game.overworld3d.workHours": "Nobody hires before 6:00 or after 17:00",

@@ -484,7 +484,7 @@ export function DirectedCombatUI(props: Props) {
               {!fight && (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--muted-foreground)]">
                   {s.enemies
-                    .filter((u) => u.boss)
+                    .filter((u) => u.boss && u.boss.points > 0)
                     .map((u) => (
                       <span key={u.id}>
                         {t("game.combat.director.budget", {

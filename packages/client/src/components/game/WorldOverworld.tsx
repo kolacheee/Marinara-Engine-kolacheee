@@ -1114,7 +1114,11 @@ export function WorldOverworld({
                                     // all of the supply held, whatever its name, so it is told by the supply (a playtester's
                                     // "Sandwich, 14 held" were cans of food)
                                     const supply = overworld?.supplies?.find((each) => each.id === good.supply);
-                                    return supply
+                                    // the total once, on the supply's first ware; the others tell their own count (modern
+                                    // playtest, 2026-12-23: every food row said "28 provisions held")
+                                    const first =
+                                      overworld!.supplyShop!.find((each) => each.supply === good.supply) === good;
+                                    return supply && first
                                       ? t("game.overworld3d.supplyGoodOf", {
                                           price: good.said,
                                           have: supply.held,
@@ -1157,6 +1161,11 @@ export function WorldOverworld({
                       {t("game.overworld3d.workShift", { label: townWork.label, hours: townWork.hours })}
                       {workPay && (
                         <span className="block text-white/55">{t("game.overworld3d.workPay", { pay: workPay })}</span>
+                      )}
+                      {(overworld?.jobsDone ?? []).includes(townWork.id) ? (
+                        <span className="ml-1 inline-block no-underline">{t("game.overworld3d.workDone")}</span>
+                      ) : (
+                        workClosed && <span className="block text-white/55">{t("game.overworld3d.workHours")}</span>
                       )}
                     </span>
                     <button

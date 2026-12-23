@@ -533,7 +533,7 @@ export function createMultiplayerRoomStore(db: DB, chatId: string, roomId: strin
           if (!origin.anchor || meta.gameActiveState !== "combat" || anchor !== origin.anchor)
             throw new MultiplayerError("stale-action");
           text =
-            "*The party flees from battle!*\n\n[combat_result]\nOUTCOME: FLEE (before combat began)\n[/combat_result]";
+            "*The party flees from battle!*\n\n[combat_result]\nOUTCOME: FLEE (at once, before a blow was struck)\n[/combat_result]";
         }
         if (meta.gameActiveState === "combat")
           await chats.patchMetadata(

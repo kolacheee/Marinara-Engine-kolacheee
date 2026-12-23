@@ -12872,7 +12872,7 @@ function GameSurfaceComponent({
           outcome === "flee" && rounds <= 1
             ? begun
               ? "during round 1"
-              : "before combat began"
+              : "at once, before a blow was struck"
             : `after ${rounds} round${rounds === 1 ? "" : "s"}`;
 
         const recapLines: string[] = [];
