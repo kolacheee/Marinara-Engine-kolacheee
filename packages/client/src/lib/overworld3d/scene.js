@@ -168,6 +168,7 @@ export async function mountOverworld3d(host, opts) {
   const setParty = (cx, cy) => { const [x, z] = cellToWorld(cx, cy); party.set(x, 0, z); overlay.setParty?.(x, z); };
   if (opts.party) setParty(opts.party[0], opts.party[1]);
   const pins = new Map();
+  let pinInset = 0; // pixels the narration box covers at the bottom: a pinned card stays above it
   // ---- gathering nodes (gameplay plan): drawn from the list the Engine gives (opts.nodes / setNodes); the one the
   // party stands by is outlined and reported (opts.onNodeNear) for the take prompt
   const NODES = buildNodes(W, opts.nodes || [], cellToWorld, SPACE ? 'space' : styleOf(W.data.family)); scene.add(NODES.group);
@@ -269,7 +270,7 @@ export async function mountOverworld3d(host, opts) {
       // the card stands above its place: kept clear of the top bar and the banners under it (a tall town card ran off
       // the top) and inside the sides; whole pixels, so a card at rest stays still (clickable)
       const ph = pel.offsetHeight, pw = pel.offsetWidth;
-      const L = Math.round(Math.min(w - pw / 2 - 8, Math.max(pw / 2 + 8, (hit.x + 1) / 2 * w))) + 'px', T = Math.round(Math.max(132 + ph, (1 - hit.y) / 2 * h)) + 'px';
+      const L = Math.round(Math.min(w - pw / 2 - 8, Math.max(pw / 2 + 8, (hit.x + 1) / 2 * w))) + 'px', T = Math.round(Math.max(132 + ph, Math.min((1 - hit.y) / 2 * h, h - pinInset - 12))) + 'px';
       if (pel.style.left !== L) pel.style.left = L; if (pel.style.top !== T) pel.style.top = T; pel.style.visibility = hit.z > 1 ? 'hidden' : ''; } }
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }
@@ -309,6 +310,8 @@ export async function mountOverworld3d(host, opts) {
     setSelected(id) { const at = id ? placeSpot(id) : null; overlay.setSelected?.(at ? [at[0], at[1], Math.max(1.4, at[2] * .9)] : null); },
     /** Keeps an element (absolutely placed in the host's box) on a place's spot on screen, each frame; null lets go. */
     pin(pel, id) { if (!pel) return; if (id) pins.set(pel, id); else pins.delete(pel); },
+    // the narration box's cover (Sonnet company playtest, 2026-12-23: a place near the bottom put its card over the box)
+    setPinInset(px) { pinInset = Math.max(0, px | 0); },
     pause(on) { paused = !!on; },
     isPaused() { return paused; },
     /** Dev chat: this frame as a PNG data URL (drawn again here, so the buffer is read before the browser clears it). */

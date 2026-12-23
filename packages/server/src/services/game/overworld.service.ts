@@ -135,6 +135,8 @@ import {
   worldTownSpotFromMetadata,
   worldTownVisitFromMetadata,
   worldTownWork,
+  companyCartAsk,
+  companyGuardAsk,
   worldTransportFare,
   worldTransportLines,
   worldTransportTrip,
@@ -2100,7 +2102,13 @@ export function createOverworld(db: DB) {
     const land = riches
       ? `The land round ${town!.name}: ${riches}. Keep to this when its mines, woods or fields come up.`
       : "";
-    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${worldHomeSaid(food, rooms.money.family)}. When the story has them pay for either, ask these prices.`;
+    // wages and big buys on the game's own scale too (Sonnet company playtest, 2026-12-23: the story paid 12 copper
+    // for a day's work and sold a hand-cart for 14 copper where the company's cart costs 16 gold)
+    const said = (price: number) => worldHomeSaid(price, rooms.money!.family);
+    const shift = town ? worldTownWork(world, town.id, ((meta.gameTime as GameTime) ?? createInitialTime()).day) : null;
+    const wage = Math.max(1, Math.round(food * (shift?.rate ?? 1)));
+    const everyday = rooms.money.everyday;
+    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices.`;
     return [prices, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
       .filter(Boolean)
       .join(" ");

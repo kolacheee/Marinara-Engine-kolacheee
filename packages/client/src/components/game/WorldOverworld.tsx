@@ -1643,7 +1643,14 @@ export function WorldOverworld({
                     }}
                     className="flex w-full items-baseline justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-white/10"
                   >
-                    <span className="min-w-0 truncate font-medium text-white">{place.name}</span>
+                    {/* the kind beside the name (Sonnet company playtest, 2026-12-23: choosing where to go meant
+                        opening each card to see a hamlet from a city) */}
+                    <span className="min-w-0 truncate">
+                      <span className="font-medium text-white">{place.name}</span>
+                      {placeWords(place) ? (
+                        <span className="ml-1 text-[0.625rem] text-white/50">{placeWords(place)}</span>
+                      ) : null}
+                    </span>
                     <span className="shrink-0 text-[0.625rem] text-white/50">
                       {place.id === here ? t("game.overworld.youAreHere") : Number.isFinite(days) ? tripText(days) : ""}
                     </span>

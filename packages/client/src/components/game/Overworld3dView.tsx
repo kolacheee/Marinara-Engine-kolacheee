@@ -117,8 +117,8 @@ export function Overworld3dView({
   }, [game, hiddenKey, ruinedKey, townsKey, placedKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
-  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet });
-  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet };
+  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, narrationCover });
+  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, narrationCover };
   // The node the party stands by, and how far the hold to take from it has come (0..1).
   const [nearNode, setNearNode] = useState<GatherNodeView | null>(null);
   const [hold, setHold] = useState(0);
@@ -195,6 +195,9 @@ export function Overworld3dView({
     shown.current?.api.setPartySheet(leaderSheet);
   }, [leaderSheet]);
   useEffect(() => {
+    shown.current?.api.setPinInset(narrationCover);
+  }, [narrationCover, ready]);
+  useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
@@ -241,6 +244,7 @@ export function Overworld3dView({
             live.current.onApi?.(shown.current.api);
             shown.current.api.setNodes(live.current.nodes ?? []);
             shown.current.api.setPartySheet(live.current.leaderSheet);
+            shown.current.api.setPinInset(live.current.narrationCover ?? 0);
             // dev builds: the browser checks reach the scene
             if (import.meta.env.DEV) (window as { __ow3dScene?: unknown }).__ow3dScene = shown.current.api;
           },
