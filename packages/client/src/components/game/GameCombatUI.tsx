@@ -2293,20 +2293,6 @@ export function GameCombatUI({
     return (
       <div className="absolute inset-0 z-30 flex h-full flex-col overflow-hidden">
         {backdrop}
-        {/* Impact flash overlay */}
-        {activeImpactTone && activeImpactTone !== "miss" && (
-          <div
-            key={`${animatingActionIndex}-${activeImpactTone}-mobile`}
-            className={cn(
-              "pointer-events-none absolute inset-0 z-20",
-              activeImpactTone === "critical" && "game-combat-impact-flash game-combat-impact-flash--critical",
-              activeImpactTone === "reaction" && "game-combat-impact-flash game-combat-impact-flash--reaction",
-              activeImpactTone === "hit" && "game-combat-impact-flash",
-              activeImpactTone === "heal" && "game-combat-impact-flash game-combat-impact-flash--heal",
-            )}
-          />
-        )}
-
         {/* Intro overlay */}
         {phase === "intro" && (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/85 animate-in fade-in duration-300">
@@ -3119,19 +3105,6 @@ export function GameCombatUI({
           activeImpactTone === "reaction" && "game-combat-scene--reaction",
         )}
       >
-        {activeImpactTone && activeImpactTone !== "miss" && (
-          <div
-            key={`${animatingActionIndex}-${activeImpactTone}`}
-            className={cn(
-              "pointer-events-none absolute inset-0 z-20",
-              activeImpactTone === "critical" && "game-combat-impact-flash game-combat-impact-flash--critical",
-              activeImpactTone === "reaction" && "game-combat-impact-flash game-combat-impact-flash--reaction",
-              activeImpactTone === "hit" && "game-combat-impact-flash",
-              activeImpactTone === "heal" && "game-combat-impact-flash game-combat-impact-flash--heal",
-            )}
-          />
-        )}
-
         {figureStage}
 
         {/* Intro overlay */}

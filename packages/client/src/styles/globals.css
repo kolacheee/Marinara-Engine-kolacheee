@@ -9343,26 +9343,6 @@ html[data-marinara-reduced-effects="true"] .mari-window {
   animation: combat-shake 220ms ease-out;
 }
 
-@keyframes combat-impact-flash {
-  0% {
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.game-combat-impact-flash {
-  background:
-    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.2), transparent 34%),
-    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
-  animation: combat-impact-flash 360ms ease-out forwards;
-  mix-blend-mode: screen;
-}
-
 @keyframes rps-clank-left {
   0% {
     transform: translateX(0) scale(1);
@@ -9401,22 +9381,6 @@ html[data-marinara-reduced-effects="true"] .mari-window {
   52% {
     transform: scale(1.18);
   }
-}
-
-.game-combat-impact-flash--critical {
-  background:
-    radial-gradient(circle at 50% 45%, rgba(248, 113, 113, 0.42), transparent 36%),
-    linear-gradient(90deg, rgba(127, 29, 29, 0.18), rgba(255, 255, 255, 0.18), rgba(127, 29, 29, 0.18));
-}
-
-.game-combat-impact-flash--reaction {
-  background:
-    radial-gradient(circle at 50% 45%, rgba(253, 224, 71, 0.38), transparent 36%),
-    linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(255, 255, 255, 0.18), rgba(251, 191, 36, 0.14));
-}
-
-.game-combat-impact-flash--heal {
-  background: radial-gradient(circle at 50% 55%, rgba(52, 211, 153, 0.34), transparent 38%);
 }
 
 .game-combatant-impact--hit {
@@ -9467,7 +9431,6 @@ html[data-marinara-reduced-effects="true"] .mari-window {
   .game-combat-scene--hit,
   .game-combat-scene--critical,
   .game-combat-scene--reaction,
-  .game-combat-impact-flash,
   .game-combatant-impact--hit,
   .game-combatant-impact--critical,
   .game-combatant-impact--reaction,

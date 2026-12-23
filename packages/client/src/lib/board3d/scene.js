@@ -847,11 +847,11 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const mood = MOOD[townKit === 'cyber' ? 'cyber' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
     if (grade) { grade.uniforms.lo.value.set(...mood.lo); grade.uniforms.hi.value.set(...mood.hi); }
     { const wt = !D && !look.indoor && b.weather?.exposure !== 'sheltered' ? b.weather?.type : null;
-      const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : mood.air, A2 = AIR[kind], n = opts.low ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : 1));
+      const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : mood.air, A2 = AIR[kind], n = opts.low || (b.open && ['snow', 'blizzard', 'sandstorm'].includes(wt)) ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : wt === 'snow' ? 2 : 1)), flakes = wt === 'snow' || wt === 'blizzard';
       if (n) { const pos = new Float32Array(n * 3), ph = new Float32Array(n), hx = W / 2 + 3, hy = H / 2 + 3, topZ = 3.5;
         for (let k = 0; k < n; k++) { pos[k * 3] = (Math.random() * 2 - 1) * hx; pos[k * 3 + 1] = (Math.random() * 2 - 1) * hy; pos[k * 3 + 2] = Math.random() * topZ; ph[k] = Math.random() * 6.3; }
         const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        air = new THREE.Points(pg, new THREE.PointsMaterial({ color: A2.c, map: halo(), size: A2.s * 60 * renderer.getPixelRatio() * Math.min(1, Math.max(.4, (renderer.domElement.clientWidth || 1000) / 1000)), transparent: true, opacity: A2.o, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
+        air = new THREE.Points(pg, new THREE.PointsMaterial({ color: A2.c, map: halo(), size: A2.s * (flakes ? 100 : 60) * renderer.getPixelRatio() * Math.min(1, Math.max(.4, (renderer.domElement.clientWidth || 1000) / 1000)), transparent: true, opacity: A2.o, depthWrite: false, blending: flakes ? THREE.NormalBlending : THREE.AdditiveBlending, sizeAttenuation: false }));
         air.userData = { v: A2.v, ph, hx, top: topZ }; g.add(air); } else air = null; }
     // light: daylight outdoors, a dim cool cellar light indoors
     hemi.intensity = look.dark ? 1.7 : look.indoor ? 1.6 : 1.35; sun.intensity = look.dark ? 2.2 : 3.1; sun.color.set(look.dark ? 0xb8c4ff : 0xffe6c4);
@@ -882,6 +882,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     // ---------- the fight's weather, out of doors: a duller sun, rain or snow falling, haze, a storm's flashes
     rain = null; storm = false; if (grade) { grade.uniforms.haze.value = 0; }
     const WX = b.weather, outside = !D && !look.indoor;
+    // (b.open: a picture drawn once behind a fight. What falls there is FightWeather's, or it would hang still in the air.)
     if (WX && outside) { const t = WX.type, open = WX.exposure !== 'sheltered', windK = { calm: 0, breezy: .3, windy: .8, gale: 1.6 }[WX.wind] || 0;
       const dim = { cloudy: .75, overcast: .5, rain: .5, heavy_rain: .38, storm: .3, snow: .65, blizzard: .42, fog: .55, hail: .42, sandstorm: .5 }[t];
       if (dim) { sun.intensity *= dim; hemi.color.lerp(new THREE.Color(0xb8bcc4), .5); if (built.clouds) g.children.forEach((m) => { if (m.material?.alphaMap === built.clouds) m.material.opacity = .16 + (1 - dim) * .3; }); }
@@ -889,7 +890,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (grade) { grade.uniforms.haze.value = haze; grade.uniforms.hazeC.value.set(t === 'sandstorm' ? 0xc8a878 : 0xa8b0b8); if (t === 'heat_wave') grade.uniforms.hi.value.set(1.14, 1, .82); }
       if (t === 'heat_wave') { sun.intensity *= 1.15; sun.color.set(0xffe0b0); }
       storm = t === 'storm';
-      if (open && !opts.low && ['rain', 'heavy_rain', 'storm', 'hail'].includes(t)) { const n = t === 'rain' ? 400 : 800, pos = new Float32Array(n * 6), hx = W / 2 + 3, hy = H / 2 + 3, top = 4, len = t === 'hail' ? .08 : .35;
+      if (open && !b.open && !opts.low && ['rain', 'heavy_rain', 'storm', 'hail'].includes(t)) { const n = t === 'rain' ? 400 : 800, pos = new Float32Array(n * 6), hx = W / 2 + 3, hy = H / 2 + 3, top = 4, len = t === 'hail' ? .08 : .35;
         for (let k = 0; k < n; k++) { const x = (Math.random() * 2 - 1) * hx, y = (Math.random() * 2 - 1) * hy, z = Math.random() * top; pos.set([x, y, z, x + windK * .12, y, z + len], k * 6); }
         const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
         rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: t === 'hail' ? 0xffffff : 0xc8d8f0, transparent: true, opacity: t === 'hail' ? .8 : .45, depthWrite: false }));

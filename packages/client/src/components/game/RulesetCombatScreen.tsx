@@ -378,6 +378,7 @@ export function RulesetCombatScreen({
         view={view}
         units={units}
         environment={environment}
+        weather={weather}
         busy={busy}
         onChoose={onChoose}
         step={step}

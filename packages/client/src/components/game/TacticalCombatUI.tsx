@@ -421,7 +421,6 @@ export function TacticalCombatUI({
   const [animUnits, setAnimUnits] = useState<Map<string, RenderUnit> | null>(null);
   const [popups, setPopups] = useState<FloatingPopup[]>([]);
   const [banner, setBanner] = useState<PhaseBanner | null>(null);
-  const [critFlash, setCritFlash] = useState(false);
   const animatingRef = useRef(false);
   const [localAnimating, setAnimating] = useState(false);
   const animating = directed?.busy ?? localAnimating;
@@ -793,9 +792,6 @@ export function TacticalCombatUI({
             if (u) u.hp = Math.max(0, u.hp - ev.amount);
             spawnPopup(u, `-${ev.amount}!`, "crit");
           }
-          setCritFlash(true);
-          const t = setTimeout(() => setCritFlash(false), 220);
-          timersRef.current.push(t);
           playSfx(SFX.crit);
           break;
         }
@@ -985,7 +981,6 @@ export function TacticalCombatUI({
     setAnimUnits(null);
     setPopups([]);
     setBanner(null);
-    setCritFlash(false);
     resetSelection();
     setInspectTile(null);
     setFleeConfirm(false);
@@ -1514,9 +1509,6 @@ export function TacticalCombatUI({
         }}
       />
 
-      {/* Crit flash overlay */}
-      {critFlash && <div className="pointer-events-none absolute inset-0 z-30 animate-pulse bg-white/25" />}
-
       {/* The bar and the turn order, measured so the game's own floating controls (the map, the party,
           the menu) sit below them rather than over the order. */}
       <div
@@ -1996,23 +1988,23 @@ export function TacticalCombatUI({
           </div>
         </div>
 
-        {/* Phase banner sweep (FE-style, tinted by side) */}
+        {/* Whose phase it is: a small label at the board's top edge. A coloured band over the middle hid the fighters. */}
         <AnimatePresence>
           {banner && (
             <motion.div
               key={banner.text}
-              initial={{ x: "-100%", opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: "100%", opacity: 0 }}
-              transition={{ duration: 0.45 }}
-              className={cn(
-                "pointer-events-none absolute left-0 right-0 top-1/2 z-30 -translate-y-1/2 py-4 text-center text-2xl font-black uppercase tracking-widest text-white drop-shadow-lg",
-                banner.tone === "enemy"
-                  ? "bg-gradient-to-r from-[var(--destructive)]/0 via-[var(--destructive)]/70 to-[var(--destructive)]/0"
-                  : "bg-gradient-to-r from-[var(--primary)]/0 via-[var(--primary)]/70 to-[var(--primary)]/0",
-              )}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="pointer-events-none absolute inset-x-0 top-2 z-30 flex justify-center px-2"
             >
-              {banner.text}
+              <span
+                data-combat-phase={banner.tone}
+                className="max-w-full truncate rounded-full border border-white/15 bg-black/75 px-3 py-1 text-xs font-semibold text-white shadow-lg"
+              >
+                {banner.text}
+              </span>
             </motion.div>
           )}
         </AnimatePresence>
