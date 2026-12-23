@@ -6132,6 +6132,7 @@
   "game.company.captive": "Held at {{place}}: the takers ask {{price}}",
   "game.company.carriedHere": "Carried by the party",
   "game.company.cartOnRoad": "{{cart}} is on the road to {{to}}, arriving on day {{day}}.",
+  "game.company.cartRisk": "On this road: {{attacked}}% chance of an attack, {{lost}}% of losing half the load (or a lone load) and getting hurt. Each guard, of the company or hired, makes it safer.",
   "game.company.carts": "Carts here: {{count}} (each holds {{capacity}} stacks; selling from one needs a permit)",
   "game.company.count": "Count",
   "game.company.deposit": "Deposit",

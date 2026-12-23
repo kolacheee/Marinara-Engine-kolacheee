@@ -11,6 +11,7 @@ import {
   type CompanyOrder,
   type GameReserve,
   worldHomeSaid,
+  companyCartRisk,
   companyCartsHere,
   COMPANY_CART_CAPACITY,
 } from "@marinara-engine/shared";
@@ -514,6 +515,13 @@ function SendCart({
           onChange={(e) => setHired(Math.max(0, Math.min(3, Number(e.target.value) || 0)))}
         />
       </label>
+      {/* the road's danger beside the guards that answer it (Sonnet company playtest, 2026-12-23: an unguarded cart
+          lost its load with no word of the risk) */}
+      {(() => {
+        const risk = companyCartRisk(days, Math.max(0, members.length - 1) + hired);
+        const lost = Math.round(100 * risk.attacked * (1 - risk.foughtOff));
+        return <p role="note">{t("game.company.cartRisk", { attacked: Math.round(100 * risk.attacked), lost })}</p>;
+      })()}
       <button
         type="button"
         className="ov-gpane__link"

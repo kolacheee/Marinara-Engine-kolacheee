@@ -129,6 +129,23 @@ assert.equal(companyCapacity(company, town.id), 20);
   assert.equal(companyUpgradeAsk(stall, "beds", prices), 30, "each step costs more");
   companyUpgrade(stall, "store");
   assert.deepEqual([companyBeds(kept, town.id), companyCapacity(kept, town.id)], [3, 30]);
+  // a cart on the road gives no beds or store at the place it left until it is back
+  {
+    const cart = { id: "cart-1", words: "the cart", placeId: town.id };
+    const home = { ...kept, carts: [cart] };
+    const withCart = [companyBeds(home, town.id), companyCapacity(home, town.id)];
+    assert.ok(withCart[0]! > 3 && withCart[1]! > 30, "a cart at home adds beds and store");
+    const away = {
+      ...kept,
+      carts: [
+        {
+          ...cart,
+          trip: { to: "far", toName: "Far", fromName: "Here", arrive: 9999, days: 2, members: [], hired: 0, cargo: [] },
+        },
+      ],
+    };
+    assert.deepEqual([companyBeds(away, town.id), companyCapacity(away, town.id)], [3, 30]);
+  }
   assert.equal(companyUpgradeReason(stall, "forge"), "needs-forge");
   assert.equal(companyUpgradeReason(stall, "workbench"), undefined);
   companyUpgrade(stall, "workbench");
