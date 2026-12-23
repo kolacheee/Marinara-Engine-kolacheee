@@ -591,7 +591,7 @@ export function RulesetCombatBoard({
   const [failed3d, setFailed3d] = useState(false);
   const view3d = !drawn && !failed3d && overworld3dOn();
   const board = useRef<HTMLDivElement>(null);
-  const turn3d = useBoard3dTurn();
+  const turn3d = useBoard3dTurn(grid.width, grid.height);
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
   // The squares and the fighters are each on a plane of their own, tipped back alike.
   const plane3d: CSSProperties | undefined = view3d

@@ -1310,7 +1310,7 @@ export function TacticalCombatUI({
       behavior: scrollBehavior(),
     });
   }, [frameUnitId, gridW, gridH]);
-  const turn3d = useBoard3dTurn();
+  const turn3d = useBoard3dTurn(gridW, gridH);
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
   // The squares and the fighters are each on a plane of their own, tipped back alike.
   const plane3d: CSSProperties | undefined = view3d
@@ -2582,7 +2582,7 @@ function UnitToken({
   behind,
   seeThrough,
 }: UnitTokenProps) {
-  const turn3d = useBoard3dTurn();
+  const turn3d = useBoard3dTurn(gridW, gridH);
   const [feetX, feetY] = stand ? board3dFeet(turn3d) : [0, 0];
   const left = ((x + 0.5 + feetX) / gridW) * 100;
   const top = ((y + 0.5 + feetY) / gridH) * 100;

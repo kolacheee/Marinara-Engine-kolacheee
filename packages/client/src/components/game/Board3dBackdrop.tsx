@@ -17,20 +17,29 @@ export const BOARD3D_TILT = 36;
  *  squares turn with a CSS rotateZ, its tokens turn back to face the camera, and the 3D ground is built from the
  *  board turned the same way, so whichever side is far is drawn as the back (its walls, its treeline). */
 const TURN_KEY = "marinara.board3d.turn";
-/** The turn is kept between visits (a player who likes the board from one side keeps it). */
-let turnNow = (() => {
+/** The turn is kept between visits (a player who likes the board from one side keeps it); null until one is picked. */
+let turnPicked: number | null = (() => {
   try {
-    const v = Number(globalThis.localStorage?.getItem(TURN_KEY));
-    return Number.isInteger(v) && v >= 0 && v < 4 ? v : 0;
+    const kept = globalThis.localStorage?.getItem(TURN_KEY);
+    const v = Number(kept);
+    return kept && Number.isInteger(v) && v >= 0 && v < 4 ? v : null;
   } catch {
-    return 0;
+    return null;
   }
 })();
+/** A screen held upright, as a phone is: a wide board laid across it has squares too small for a finger, and half the
+ *  screen stands empty above it, so there it starts turned on its side, the party's end nearest, and grows to the screen's width. */
+const uprightScreen = () => typeof window !== "undefined" && window.innerHeight > window.innerWidth * 1.3;
+/** Up to this many squares across, a board is fitted whole into its room; a bigger one scrolls. */
+const FITTED = 14;
+const startTurn = (w: number, h: number) => (w > h && w <= FITTED && uprightScreen() ? 3 : 0);
+/** The turn on screen, which the turn buttons go on from. */
+let turnShown = 0;
 const turnSubs = new Set<() => void>();
 export function turnBoard3d(by: number): void {
-  turnNow = (((turnNow + by) % 4) + 4) % 4;
+  turnPicked = (((turnShown + by) % 4) + 4) % 4;
   try {
-    globalThis.localStorage?.setItem(TURN_KEY, String(turnNow));
+    globalThis.localStorage?.setItem(TURN_KEY, String(turnPicked));
   } catch {
     /* storage refused (private mode): the turn lasts for this page */
   }
@@ -77,19 +86,33 @@ export const board3dHides = (turn: number, x: number, y: number, standing: (x: n
 };
 /** Where in its square (or squares) a standing token's feet are, from the middle: toward the viewer. */
 export const board3dFeet = (turn: number, span = 1) => board3dStep(turn, [0, 0.22 * span]);
-export function useBoard3dTurn(): number {
-  return useSyncExternalStore(
-    (f) => {
-      turnSubs.add(f);
-      return () => turnSubs.delete(f);
-    },
-    () => turnNow,
+const onTurn = (f: () => void) => {
+  turnSubs.add(f);
+  window.addEventListener("resize", f);
+  return () => {
+    turnSubs.delete(f);
+    window.removeEventListener("resize", f);
+  };
+};
+/** The view's turn, for a board of `w` by `h` squares. Its callers draw again when the screen is turned, too. */
+export function useBoard3dTurn(w: number, h: number): number {
+  useSyncExternalStore(onTurn, uprightScreen, () => false);
+  const turn = useSyncExternalStore(
+    onTurn,
+    () => turnPicked ?? startTurn(w, h),
     () => 0,
   );
+  useEffect(() => {
+    turnShown = turn;
+  }, [turn]);
+  return turn;
 }
 /** How much a board turned on its side is shrunk to fit the room it was laid out for (a wide board turned stands
- *  tall: its far wall would run under the bar above), never below .72 so its squares stay big enough to use. */
-export const board3dFit = (turn: number, w: number, h: number) => (turn % 2 && w > h ? Math.max(0.72, h / w) : 1);
+ *  tall: its far wall would run under the bar above), never below .72 so its squares stay big enough to use. On an
+ *  upright screen there is room above, and it grows to the screen's width instead
+ *  (less a little: the near end is drawn wider). */
+export const board3dFit = (turn: number, w: number, h: number) =>
+  !(turn % 2) || w <= h ? 1 : w <= FITTED && uprightScreen() ? Math.min(1.28, (w / h) * 0.86) : Math.max(0.72, h / w);
 /** The board plane's transform: tipped back, turned, and fitted (in height too, or what stands on it is stretched tall). */
 export const board3dPlane = (turn: number, w = 1, h = 1) => {
   const k = board3dFit(turn, w, h);
@@ -147,7 +170,7 @@ export function Board3dBackdrop({
 }) {
   const host = useRef<HTMLDivElement | null>(null);
   const place = useContext(BoardPlaceContext);
-  const turn = useBoard3dTurn();
+  const turn = useBoard3dTurn(width, height);
   const api = useRef<Board3dApi | null>(null);
   // Only the ground counts: the cells change on every step (reach, aim), the ground only when the fight reshapes it.
   const ground = useMemo(
