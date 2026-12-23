@@ -191,7 +191,11 @@ function Person({
     state?.hungry ? t("game.company.hungry") : null,
     state?.thirsty ? t("game.company.thirsty") : null,
     state?.wagesOwed ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) }) : null,
-    state?.jobStopped ? t("game.company.jobStopped", { reason: companyReasonWords(t, view, state.jobStopped) }) : null,
+    state?.jobStopped
+      ? t("game.company.jobStopped", {
+          reason: companyReasonWords(t, view, state.jobStopped, view.gather?.[reserve.id]?.tools),
+        })
+      : null,
     typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
     state?.captive
       ? t("game.company.captive", {
@@ -244,15 +248,22 @@ function Person({
           value={state?.job?.kind ?? "rest"}
           onChange={(event) => onJob(jobFor(event.target.value as (typeof JOBS)[number]))}
         >
-          {JOBS.map((kind) => (
-            <option
-              key={kind}
-              value={kind}
-              disabled={!!companyJobReason(company, placeId, jobFor(kind)) || (kind === "craft" && !recipes.length)}
-            >
-              {t(`game.company.job.${kind}`)}
-            </option>
-          ))}
+          {JOBS.map((kind) => {
+            // the same reasons as the Party tab's list, said beside the job (playtest, 2026-12-23)
+            const reason =
+              companyJobReason(company, placeId, jobFor(kind)) ??
+              (kind === "gather" ? view.gather?.[reserve.id]?.reason : undefined);
+            return (
+              <option key={kind} value={kind} disabled={!!reason || (kind === "craft" && !recipes.length)}>
+                {reason
+                  ? t("game.company.jobReason", {
+                      job: t(`game.company.job.${kind}`),
+                      reason: companyReasonWords(t, view, reason, view.gather?.[reserve.id]?.tools),
+                    })
+                  : t(`game.company.job.${kind}`)}
+              </option>
+            );
+          })}
         </select>
       </span>
     </li>
