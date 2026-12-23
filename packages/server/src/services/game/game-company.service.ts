@@ -599,6 +599,9 @@ export function createGameCompany(db: DB) {
             let pending = worldHomesPendingFromMetadata(meta);
             let reserves = gameReservesFromMetadata(meta);
             let line = "";
+            // The coins paid and the change, for the journal's item log, as a hire writes them (playtest,
+            // 2026-12-23: a stall's 160 copper rent was missing from the log).
+            const coins: Array<{ item: string; action: "used" | "acquired"; quantity: number }> = [];
             const pay = (cost: number) => {
               const paid = payGameInventoryCoinsTogether(
                 inventory,
@@ -609,6 +612,10 @@ export function createGameCompany(db: DB) {
               );
               if (!paid.ok) throw refused("money");
               inventory = paid.stacks;
+              coins.push(
+                ...paid.paid.map((p) => ({ item: p.name, action: "used" as const, quantity: p.count })),
+                ...paid.change.map((p) => ({ item: p.name, action: "acquired" as const, quantity: p.count })),
+              );
             };
             const building =
               "buildingId" in action
@@ -710,6 +717,7 @@ export function createGameCompany(db: DB) {
                     quantity: action.amount / coin.value,
                   },
                 ];
+                coins.push({ item: coin.name, action: "acquired", quantity: action.amount / coin.value });
               }
               line = `${action.deposit ? "Deposited" : "Withdrew"} ${worldHomeSaid(action.amount, money.family)} in ${place.name}.`;
             } else if (action.action === "cart") {
@@ -848,7 +856,7 @@ export function createGameCompany(db: DB) {
             }
             return {
               stacks: inventory,
-              journal: [],
+              journal: coins,
               events: [{ title: "Company", content: line }],
               metadata: { gameCompany: company, gameHomesPending: pending, gameReserves: reserves },
               value: true,

@@ -18972,7 +18972,7 @@
   "ui.game.inventoryslot.value1Value2": "{{value1}} ×{{value2}}",
   "ui.game.inventoryslot.value1XValue2": "{{value1}} x{{value2}}",
   "ui.game.inventoryview.noItemsInInventoryLog": "No items in inventory log.",
-  "ui.game.inventoryview.value1X": "{{value1}}x",
+  "ui.game.inventoryview.value1X": "{{value1}} × ",
   "ui.game.learnedoptionchips.forgetThisOption": "Forget this option",
   "ui.game.learnedoptionchips.forgetValue1": "Forget {{value1}}",
   "ui.game.learnedoptionchips.showLess": "Show less",

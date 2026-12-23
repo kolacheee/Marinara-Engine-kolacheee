@@ -88,6 +88,13 @@ try {
   });
   result = await act({ action: "acquire", kind: "stall", how: "rented" });
   assert.equal(result.statusCode, 200, result.body);
+  // the rent's coins are in the journal's item log, as a hire's are
+  assert.ok(
+    ((await meta()).gameJournal as { inventoryLog: Array<{ item: string; action: string }> }).inventoryLog.some(
+      (entry) => entry.item === coin.name && entry.action === "used",
+    ),
+    "rent is in the item log",
+  );
   let data = await view();
   const building = data.company.buildings.find((b) => b.kind === "stall")!;
   assert.ok(building);
