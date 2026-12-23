@@ -3512,25 +3512,30 @@ export function GameCombatUI({
             </div>
             {selectingEnemyTarget && (
               <div className="flex max-w-full flex-wrap gap-2">
-                {enemies.map((enemy) => (
-                  <button
-                    key={enemy.id}
-                    type="button"
-                    disabled={enemy.hp <= 0}
-                    onClick={() => handleTargetSelect(enemy.id)}
-                    className={cn(
-                      "rounded-lg border px-3 py-2 text-left text-xs transition-colors",
-                      enemy.hp <= 0
-                        ? "cursor-not-allowed border-white/10 bg-white/5 text-white/30"
-                        : "border-amber-400/25 bg-amber-500/10 text-white/85 hover:border-amber-300/45 hover:bg-amber-500/15",
-                    )}
-                  >
-                    <div className="font-semibold text-white/90">{enemy.name}</div>
-                    <div className="mt-0.5 text-[0.65rem] tabular-nums text-white/45">
-                      {localizeUi("ui.game.gamecharactersheet.hp")} {enemy.hp}/{enemy.maxHp}
-                    </div>
-                  </button>
-                ))}
+                {/* The fallen are not targets (sonnet-cyber: a dead "Ripcord Kid" stood beside the living one). */}
+                {enemies
+                  .filter((enemy) => enemy.hp > 0)
+                  .map((enemy) => (
+                    <button
+                      key={enemy.id}
+                      type="button"
+                      disabled={enemy.hp <= 0}
+                      onClick={() => handleTargetSelect(enemy.id)}
+                      className={cn(
+                        "rounded-lg border px-3 py-2 text-left text-xs transition-colors",
+                        enemy.hp <= 0
+                          ? "cursor-not-allowed border-white/10 bg-white/5 text-white/30"
+                          : "border-amber-400/25 bg-amber-500/10 text-white/85 hover:border-amber-300/45 hover:bg-amber-500/15",
+                      )}
+                    >
+                      <div className="font-semibold text-white/90">{enemy.name}</div>
+                      {/* The level, as on the card's corner, tells two foes of one name apart. */}
+                      <div className="mt-0.5 text-[0.65rem] tabular-nums text-white/45">
+                        {localizeUi("ui.game.combatantcard.lv")}
+                        {enemy.level} · {localizeUi("ui.game.gamecharactersheet.hp")} {enemy.hp}/{enemy.maxHp}
+                      </div>
+                    </button>
+                  ))}
               </div>
             )}
             {selectingAllyTarget && (
