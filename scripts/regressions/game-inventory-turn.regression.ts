@@ -87,6 +87,7 @@ try {
   await chats.patchMetadata(chat.id, {
     enableAgents: false,
     enableTools: false,
+    gameTime: { day: 4, hour: 8, minute: 0 },
     // Bram left the party but still carries the arrows, so the Game Master can still name him.
     gameInventory: [
       { id: "st-rope", name: "Rope", quantity: 1 },
@@ -144,6 +145,8 @@ try {
     ),
     ["acquired Lantern", "lost Rope"],
   );
+  // each with the game day, to reconcile the purse by (Sonnet company playtest, 2026-12-23)
+  for (const entry of after.journal?.inventoryLog ?? []) assert.ok((entry as { day?: number }).day! >= 4, entry.item);
   assert.match(first.response.body, /"type":"metadata_patch","data":\{"gameInventory":/, "the client is told");
 
   // The next turn's prompt carries the answered tags, so the Game Master reads its own refusal.
