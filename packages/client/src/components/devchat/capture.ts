@@ -73,6 +73,151 @@ type DevScene = Overworld3dApi;
 const overworldScene = () => (window as { __ow3dScene?: DevScene }).__ow3dScene ?? null;
 const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 
+/** The style properties a picture of the page needs. Copying every computed property of every node took the draw
+ *  15-20 s in a 3D town and froze playtesters' tabs (P9, 2026-12-23): about 80 cover what a screenshot shows. */
+const SHOT_STYLES = [
+  "display",
+  "position",
+  "top",
+  "right",
+  "bottom",
+  "left",
+  "z-index",
+  "box-sizing",
+  "width",
+  "height",
+  "min-width",
+  "min-height",
+  "max-width",
+  "max-height",
+  "margin-top",
+  "margin-right",
+  "margin-bottom",
+  "margin-left",
+  "padding-top",
+  "padding-right",
+  "padding-bottom",
+  "padding-left",
+  "overflow-x",
+  "overflow-y",
+  "visibility",
+  "opacity",
+  "transform",
+  "transform-origin",
+  "flex-direction",
+  "flex-wrap",
+  "flex-grow",
+  "flex-shrink",
+  "flex-basis",
+  "align-items",
+  "align-self",
+  "align-content",
+  "justify-content",
+  "justify-items",
+  "justify-self",
+  "order",
+  "gap",
+  "row-gap",
+  "column-gap",
+  "grid-template-columns",
+  "grid-template-rows",
+  "grid-column-start",
+  "grid-column-end",
+  "grid-row-start",
+  "grid-row-end",
+  "grid-auto-flow",
+  "color",
+  "background-color",
+  "background-image",
+  "background-size",
+  "background-position",
+  "background-repeat",
+  "background-clip",
+  "border-top-width",
+  "border-right-width",
+  "border-bottom-width",
+  "border-left-width",
+  "border-top-style",
+  "border-right-style",
+  "border-bottom-style",
+  "border-left-style",
+  "border-top-color",
+  "border-right-color",
+  "border-bottom-color",
+  "border-left-color",
+  "border-top-left-radius",
+  "border-top-right-radius",
+  "border-bottom-right-radius",
+  "border-bottom-left-radius",
+  "box-shadow",
+  "outline-style",
+  "outline-width",
+  "outline-color",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "line-height",
+  "letter-spacing",
+  "text-align",
+  "text-decoration-line",
+  "text-transform",
+  "text-overflow",
+  "text-shadow",
+  "white-space",
+  "word-break",
+  "overflow-wrap",
+  "vertical-align",
+  "object-fit",
+  "object-position",
+  "filter",
+  "backdrop-filter",
+  "mix-blend-mode",
+  "clip-path",
+  "mask-image",
+  "-webkit-line-clamp",
+  "-webkit-box-orient",
+  "list-style-type",
+  "cursor",
+  "pointer-events",
+  "fill",
+  "stroke",
+  "stroke-width",
+  "table-layout",
+  "text-wrap-mode",
+  "white-space-collapse",
+  "text-wrap-style",
+  "word-spacing",
+  "font-stretch",
+  "font-variant-numeric",
+  "font-kerning",
+  "font-optical-sizing",
+  "font-variant-ligatures",
+  "font-synthesis-weight",
+  "font-size-adjust",
+  "text-rendering",
+  "-webkit-font-smoothing",
+  "text-indent",
+  "hyphens",
+  "font-feature-settings",
+  "aspect-ratio",
+  "translate",
+  "scale",
+  "rotate",
+  "contain",
+  "border-collapse",
+];
+/** The longest the page draw may take before the shot falls back to the 3D frame alone (a frozen tab is worse). */
+const SHOT_TIMEOUT_MS = 12_000;
+/** Whether a node is worth drawing: shown, and on the screen (a long chat list scrolled away is most of the page). */
+function onScreen(node: Node, width: number, height: number): boolean {
+  if (!(node instanceof Element)) return true;
+  if (node === document.body || node === document.documentElement) return true;
+  const box = node.getBoundingClientRect();
+  if (box.width === 0 && box.height === 0) return getComputedStyle(node).display === "contents";
+  return box.right >= 0 && box.bottom >= 0 && box.left <= width && box.top <= height;
+}
+
 /**
  * The page as it looks now. WebGL canvases clear their picture once it is shown, so each one is read in the frame it
  * was drawn: the 3D Overworld draws one on demand (capture()); any other (dungeon, combat board) is read in a frame
@@ -122,16 +267,39 @@ export async function captureFrame(skip?: Element | null): Promise<DevShot> {
   const hold = sceneCanvas && scene && !scene.isPaused() ? scene : null;
   hold?.pause(true);
   restore.push(() => hold?.pause(false));
+  // ...and so do the 3D town and the dungeon, whose loops stop on window.PAUSE (set by the dev tools before this).
+  const held = window as { PAUSE?: unknown };
+  const pausedBefore = held.PAUSE;
+  held.PAUSE = true;
+  restore.push(() => {
+    held.PAUSE = pausedBefore;
+  });
   try {
-    const png = await domToPng(document.body, {
+    const drawn = domToPng(document.body, {
       width,
       height,
       scale: 1,
       backgroundColor: getComputedStyle(document.body).backgroundColor || "#000",
-      filter: (node) => !(skip && node instanceof Element && skip.contains(node) && node !== document.body),
+      filter: (node) =>
+        !(skip && node instanceof Element && skip.contains(node) && node !== document.body) &&
+        onScreen(node, width, height),
+      includeStyleProperties: SHOT_STYLES,
       timeout: 8000,
     });
-    return { png, width, height, at, took: { frames: Math.round(t1 - t0), page: Math.round(performance.now() - t1) } };
+    // Past the limit, the biggest 3D frame stands for the page: a picture of the scene beats a frozen tab.
+    const fallback = [...frames.entries()].sort(([a], [b]) => b.width * b.height - a.width * a.height)[0]?.[1];
+    const png = await Promise.race([
+      drawn,
+      new Promise<string | null>((resolve) => setTimeout(() => resolve(null), SHOT_TIMEOUT_MS)),
+    ]);
+    if (png === null && !fallback) throw new Error("The page took too long to draw for the dev note.");
+    return {
+      png: png ?? fallback!,
+      width,
+      height,
+      at,
+      took: { frames: Math.round(t1 - t0), page: Math.round(performance.now() - t1) },
+    };
   } finally {
     for (const undo of restore) undo();
   }
