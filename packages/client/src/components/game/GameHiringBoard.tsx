@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   gameLifeSkillLevel,
@@ -30,6 +31,11 @@ function HiringBoard({ chatId }: { chatId: string }) {
   const { data, isPending, error, hire, refetch } = useGameHiring(chatId);
   const { data: chat } = useChat(chatId);
   const magic = worldHasMagic(gameWorldKitFromMetadata(chat?.metadata));
+  // A hire's note and error belong to the board it was made at: put them away when the board shows another place or
+  // another day's recruits (Sonnet company playtest, 2026-12-23: "The recruit joined" under a town's new board).
+  const boardKey = data ? `${data.placeName}:${data.refreshDay}` : "";
+  const { reset } = hire;
+  useEffect(() => reset(), [boardKey, reset]);
   // The board belongs to a settlement's Party pane. It disappears when the party leaves.
   if (data?.reason === "place") return null;
   const reason =
