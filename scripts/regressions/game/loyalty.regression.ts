@@ -108,7 +108,7 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
   // the warning says why and what wins them back (Sonnet company playtest, 2026-12-23)
   assert.match(
     JSON.stringify(starved.metadata.gameJournal),
-    /Ana will leave within the week[^"]*after going hungry[^"]*Food/u,
+    /Ana will leave within the week[^"]*after going hungry[^"]*Feeding them stops the harm; work they enjoy/u,
   );
   // but not on someone posted to a place, who eats there; and a captive can't walk out
   const away = {

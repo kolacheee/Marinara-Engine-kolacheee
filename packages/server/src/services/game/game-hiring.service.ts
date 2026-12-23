@@ -196,6 +196,13 @@ export function createGameHiring(db: DB) {
             events: [{ title: "Companion hired", content: `${offer.name}: ${offer.feeSaid}.` }],
             metadata: {
               ...merged.patch,
+              // a hire starts afresh, whatever an earlier time with the company left in the book (Sonnet company
+              // playtest, 2026-12-23: Aldren, rehired for 8 silver, walked out at the first day's upkeep)
+              gameLoyalty: Object.fromEntries(
+                Object.entries((current.gameLoyalty ?? {}) as Record<string, unknown>).filter(
+                  ([key]) => key.trim().toLowerCase() !== offer.name.trim().toLowerCase(),
+                ),
+              ),
               gameHiringBoards: {
                 ...boards,
                 [place.id]: {
