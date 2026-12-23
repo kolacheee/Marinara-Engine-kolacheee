@@ -361,7 +361,7 @@ export const BUSHY = { ...WOODEN, die: ROOTED.die, rise: ROOTED.rise };
 /** What floats comes at somebody and goes through them, trailing behind itself. */
 export const DRIFTING = {
   bite: { hit: 0.42, keys: [[0], [0.28, { all: [0, 0.14, -0.32, -0.32, 0, 0], neck: [-0.25, 0, 0], squash: [0.12] }], [0.42, { all: [0, 0, 0.62, 0.5, 0, 0], neck: [0.1, 0, 0], squash: [-0.35] }, 'in'], [0.54, { all: [0, 0.02, 0.78, 0.25, 0, 0.1], squash: [0.05] }, 'out'], [0.85, { all: [0, 0.16, 0.3, -0.2, 0, 0] }], [1.2]] },
-  slam: { hit: 0.62, keys: [[0], [0.36, { all: [0, 0.5, -0.15, -0.2, -0.9, 0], squash: [-0.25] }, 'out'], [0.62, { all: [0, -0.02, 0.55, 0.45, 4.6, 0], squash: [0.1], swell: [0.5] }, 'in'], [0.86, { all: [0, 0.08, 0.4, 0, TAU, 0], swell: [0] }, 'out'], [0.861, { all: [0, 0.08, 0.4, 0, 0, 0] }, 'line'], [1.35]] },
+  slam: { hit: 0.62, keys: [[0], [0.36, { all: [0, 0.24, -0.15, -0.2, -0.9, 0], squash: [-0.25] }, 'out'], [0.62, { all: [0, -0.02, 0.55, 0.45, 4.6, 0], squash: [0.1], swell: [0.5] }, 'in'], [0.86, { all: [0, 0.08, 0.4, 0, TAU, 0], swell: [0] }, 'out'], [0.861, { all: [0, 0.08, 0.4, 0, 0, 0] }, 'line'], [1.35]] },
   dodge: { keys: [[0], [0.2, { all: [-0.55, 0.12, -0.1, 0, 0.5, 0.45], squash: [-0.2] }, 'out'], [0.4, {}], [0.85]] },
 };
 DRIFTING.pounce = DRIFTING.slam;
