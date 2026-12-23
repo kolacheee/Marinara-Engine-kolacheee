@@ -1073,14 +1073,21 @@ export function WorldOverworld({
                                 ? good.runsOn
                                   ? t("game.overworld3d.vehicleGoodRuns", { price: good.said, fuel: good.runsOn })
                                   : t("game.overworld3d.vehicleGood", { price: good.said })
-                                : t("game.overworld3d.supplyGood", {
-                                    price: good.said,
-                                    // all of the supply held, whatever its name (the starting "Scavenged tins" are food too)
-                                    have:
-                                      overworld?.supplies?.find((supply) => supply.id === good.supply)?.held ??
-                                      held.get(good.name.toLowerCase()) ??
-                                      0,
-                                  })}
+                                : (() => {
+                                    // all of the supply held, whatever its name, so it is told by the supply (a playtester's
+                                    // "Sandwich, 14 held" were cans of food)
+                                    const supply = overworld?.supplies?.find((each) => each.id === good.supply);
+                                    return supply
+                                      ? t("game.overworld3d.supplyGoodOf", {
+                                          price: good.said,
+                                          have: supply.held,
+                                          supply: supply.label.toLowerCase(),
+                                        })
+                                      : t("game.overworld3d.supplyGood", {
+                                          price: good.said,
+                                          have: held.get(good.name.toLowerCase()) ?? 0,
+                                        });
+                                  })()}
                             </span>
                           </span>
                           <SupplyBuy

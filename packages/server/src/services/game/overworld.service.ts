@@ -218,6 +218,8 @@ export const endHomeSchema = z
     home: z.string().trim().min(1).max(120),
     how: z.enum(["sold", "left"]),
     house: worldHomeHouseSchema.optional(),
+    /** Only says what it would sell for; nothing is sold. */
+    ask: z.boolean().optional(),
   })
   .strict();
 export const storeAtHomeSchema = z
@@ -1786,6 +1788,7 @@ export function createOverworld(db: DB) {
       earned = Math.round(worth * 0.8);
     }
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
+    if (body.ask) return { ok: true, how: body.how, ...(said ? { said } : {}) };
     const tag = worldHomeTag({
       words: home.words,
       place: settlement.name,

@@ -43,8 +43,9 @@ const wordsOf = (b) => `${b.name || ''} ${b.role || ''} ${b.use || ''} ${b.kind 
 /** kit: the setting's exterior kit name (hd2d/kits interiorKitFor), whose wall rule changes the plan */
 export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '' , ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls } : {}) });
 
-/** The town's index: its planned buildings and house lots town-wide, its quarters and landmarks. */
-export function townIndex(spec) {
+/** The town's index: its planned buildings and house lots town-wide, its quarters and landmarks. kit: the setting's
+ *  exterior kit, whose words name them. */
+export function townIndex(spec, kit = null) {
   const T = townOf(spec), { Q, gm } = T, city = !!T.L;
   const [mw, mh] = T.maps;
   const mk = Q.market ? { x: Q.market.cx, y: Q.market.cy } : { x: (mw * MW) / 2, y: (mh * MH) / 2 };
@@ -66,7 +67,7 @@ export function townIndex(spec) {
   lots.sort((a, b) => a.d - b.d || (a.key < b.key ? -1 : 1));
   const marks = S ? landmarks(S, T.L, CITY_LATIN) : [];
   return {
-    spec, city, maps: T.maps, market: mk, greats, lots, quarterOf: qOf,
+    spec, kit, say: extKitFor(kit)?.rename ?? ((words) => words), city, maps: T.maps, market: mk, greats, lots, quarterOf: qOf,
     quarters: S ? S.wards.filter((w) => w.cells > 0).map((w) => qOf(w.id)).filter(Boolean) : [],
     landmarks: marks, gates: S ? S.gates.length : Q.gates.filter((g) => !g.water).length,
     pop: city ? Q.pf.pop : Q.pf.pop, walled: !!Q.pf.walled, basis: Q.pf.basis,
@@ -179,29 +180,34 @@ function anchorOf(index, worldTown, wb, byWorld, at) {
 
 /** The town as the Game Master is told it: its size, market, quarters and landmarks, gates. */
 export function townBrief(index) {
-  const parts = [];
+  // every name as the setting says it: the Game Master was told of a modern city's castle and fishmongers
+  const parts = [], say = index.say, walls = !['modern', 'twenties', 'cyber', 'space'].includes(index.kit);
   const pop = Math.round((index.pop || 0) / 50) * 50;
-  parts.push(index.city ? `A walled city of about ${pop.toLocaleString('en')} people.` : `A ${index.walled ? 'walled town' : index.basis === 'fishing' ? 'fishing village' : (index.pop || 0) < 400 ? 'village' : 'town'} of about ${pop} people.`);
+  parts.push(index.city ? `A ${walls ? 'walled ' : ''}city of about ${pop.toLocaleString('en')} people.` : `A ${index.walled && walls ? 'walled town' : index.basis === 'fishing' ? 'fishing village' : (index.pop || 0) < 400 ? 'village' : 'town'} of about ${pop} people.`);
   const kinds = new Map();
-  for (const g of index.greats) if (!g.ruin) kinds.set(g.label, (kinds.get(g.label) || 0) + 1);
-  const ruins = index.greats.filter((g) => g.ruin).map((g) => g.label);
+  for (const g of index.greats) if (!g.ruin) { const label = say(g.label); kinds.set(label, (kinds.get(label) || 0) + 1); }
+  const ruins = index.greats.filter((g) => g.ruin).map((g) => say(g.label));
   const named = [...kinds].map(([label, n]) => (n > 1 ? `${n} ${plural(lc(label))}` : lc(label)));
   if (named.length) parts.push(`${index.city ? 'Round the main market' : 'In town'}: ${named.slice(0, 14).join(', ')}.`);
   if (ruins.length) parts.push(`Ruins: ${[...new Set(ruins)].map(lc).join(', ')}.`);
-  if (index.quarters.length) parts.push(`Quarters: ${index.quarters.slice(0, 12).map((q) => `${q.name} (${q.trade})`).join(', ')}.`);
-  const marks = [...new Set(index.landmarks.filter((l) => l.h >= 1.4).map((l) => l.name))];
+  if (index.quarters.length) parts.push(`Quarters: ${index.quarters.slice(0, 12).map((q) => `${say(q.name)} (${say(q.trade)})`).join(', ')}.`);
+  const marks = [...new Set(index.landmarks.filter((l) => l.h >= 1.4).map((l) => say(l.name)))];
   if (marks.length) parts.push(`Landmarks seen across the city: ${marks.slice(0, 8).join(', ')}.`);
-  if (index.gates) parts.push(`${index.gates} gate${index.gates > 1 ? 's' : ''} in the walls.`);
+  if (index.gates && walls) parts.push(`${index.gates} gate${index.gates > 1 ? 's' : ''} in the walls.`);
   return parts.join(' ').slice(0, 1500);
 }
 
 /** The words for a building the party walks into, when the world never named it. */
 export function spotWords(index, key, info = {}) {
-  const g = index.greats.find((each) => each.key === key);
+  const g = index.greats.find((each) => each.key === key), say = index.say;
   const q = index.quarterOf(g ? g.ward : info.ward);
-  const where = q ? ` in ${q.name}` : info.street ? ` on ${info.street}` : '';
-  if (g) return `the ${lc(g.label)}${where}`;
-  const kind = info.empty ? 'an empty house' : info.inn ? 'an alehouse' : info.shop ? (q ? `a ${q.trade.replace(/s$/, '')}'s shop` : 'a shop') : 'a house';
+  const where = q ? ` in ${say(q.name)}` : info.street ? ` on ${info.street}` : '';
+  if (g) return `the ${lc(say(g.label))}${where}`;
+  // "a goldsmith's shop", and of a trade already told as its shops: "a seafood shop", "a noodle bar", "a bakery"
+  const an = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
+  const trade = q ? say(q.trade) : '', one = trade.replace(/ies$/, 'y').replace(/s$/, '');
+  const shop = !q ? 'a shop' : /(shop|stall|store|bar|garage|bakery|kitchen)$/.test(one) ? `${an(one)} ${one}` : `${an(one)} ${one}'s shop`;
+  const kind = info.empty ? 'an empty house' : info.inn ? (index.kit ? 'an inn' : 'an alehouse') : info.shop ? shop : 'a house';
   return `${kind}${where}`.slice(0, 120);
 }
 
