@@ -2,6 +2,7 @@
 // Walls and floors of the planned buildings (manor, keep, temple) in every setting: each wall is one small pixel picture,
 // two cells wide and as tall as the wall, so skirting, panels and friezes sit where they should; floors repeat every four.
 import * as THREE from 'three';
+import { setKitPeriod } from '../hd2d/kits.js';
 
 /** The interior kit a world kit's rooms are furnished with (null: the medieval one). */
 export const HOUSE_KIT = { modern_day: 'modern', modern_supernatural: 'modern', the_1920s: 'modern', cyberpunk: 'cyber', space_opera: 'space', post_apocalyptic: 'scrap', wuxia_xianxia: 'eastern', wuxia: 'eastern' };
@@ -75,6 +76,7 @@ const FAMILY = { building_manor: 'manor', building_keep: 'keep', building_temple
 export const HOUSE_SETS = Object.keys(FAMILY);
 /** The look of a planned building's set in a setting (the shape of scene.js lookOf's entries). */
 export function houseLook(set, setting) {
+  setKitPeriod(setting);
   const kind = FAMILY[set], kit = houseKit(setting), k = kit || 'medieval';
   const floor = () => draw(`house-floor-${kind}-${k}`, 128, 128, FLOORS[kind][k]);
   return { cave: false, house: { kind, kit, period: setting === 'the_1920s' }, wall: () => draw(`house-wall-${kind}-${k}`, W, H, WALLS[kind][k]), wallTint: 0xffffff, floor, floorTint: 0xffffff,

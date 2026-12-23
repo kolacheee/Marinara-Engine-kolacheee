@@ -1033,7 +1033,7 @@ const twenties: WorldKitInput = {
     { label: "Speakeasy", like: "mansion" as const },
     { label: "Docks", like: "water" as const },
     { label: "Back alley", like: "city" as const },
-    { label: "Train yard", like: "plains" as const },
+    { label: "Train yard", like: "city" as const },
     { label: "Warehouse", like: "dungeon" as const },
     { label: "Mansion", like: "mansion" as const },
     { label: "Country road", like: "plains" as const },

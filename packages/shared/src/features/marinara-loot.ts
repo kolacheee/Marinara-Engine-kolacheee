@@ -17,7 +17,7 @@ import {
   marinaraItemInPlace,
   marinaraItemName,
   marinaraItemPlace,
-  marinaraItemPrice,
+  marinaraItemPriceInCoin,
   marinaraPriceInCoin,
   marinaraRollLoot,
   marinaraRollSteal,
@@ -344,11 +344,11 @@ export function marinaraGameWorldKit(metadata: Record<string, unknown> | null | 
   const from = { small: 0, town: Math.min(1, last), city: last } as const;
   const taken = new Set((kit.shop ?? []).map((thing) => thing.name.trim().toLowerCase()));
   const wares = marinaraShopCatalog(marinaraTierForLevel(level), place, wearers).flatMap(({ id, size }) => {
-    const marks = marinaraItemPrice(id);
+    const price = marinaraItemPriceInCoin(id, place);
     const name = marinaraItemName(id, place);
-    if (marks === null || taken.has(name.toLowerCase())) return [];
+    if (price === null || taken.has(name.toLowerCase())) return [];
     taken.add(name.toLowerCase());
-    return [{ name, price: Math.max(1, marinaraPriceInCoin(marks, place)), from: from[size] }];
+    return [{ name, price, from: from[size] }];
   });
   return { ...kit, shop: [...(kit.shop ?? []), ...wares] };
 }

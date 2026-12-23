@@ -903,7 +903,7 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       source: "town",
       graded: true,
     }),
-    recipe("speakeasy-door", "forge", ["smithing", 7], 200, ["4 Iron billet", "2 Lumber"], "1 Speakeasy door", {
+    recipe("steel-strongbox", "forge", ["smithing", 7], 200, ["4 Iron billet", "2 Lumber"], "1 Steel strongbox", {
       source: "ruin",
       graded: true,
     }),

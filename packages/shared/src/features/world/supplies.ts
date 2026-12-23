@@ -63,11 +63,11 @@ const FAMILY: Record<
     starving: "Starving",
   },
   jazz_age: {
-    food: "Tinned provisions",
-    light: "Lamp oil",
+    food: "Canned goods",
+    light: "Flashlight batteries",
     tent: "Canvas tent",
     upkeep: [
-      ["Fuel", "Petrol cans", ["motorcar", "car", "airplane", "aeroplane", "truck"], 8],
+      ["Fuel", "Gas cans", ["motorcar", "car", "airplane", "aeroplane", "truck"], 8],
       ["Fodder", "Fodder sacks", ["horse", "horses", "wagon", "carriage"], 6],
     ],
     starving: "Starving",

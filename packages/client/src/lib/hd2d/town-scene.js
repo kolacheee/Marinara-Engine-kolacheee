@@ -12,7 +12,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { kitModels } from './kits.js';
+import { kitModels, setKitPeriod } from './kits.js';
 import { venueOf, planVenue, fitStations } from './venues.js';
 import { venueFront } from './venue-fronts.js';
 import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
@@ -48,6 +48,7 @@ let paused = false, disposed = false, partySheets = opts.partySheets ?? null;
 const owns = () => !paused && (document.activeElement === renderer.domElement || document.activeElement === document.body);   // (a pressed button that left the page leaves the focus on nothing: the keys are the town's again)
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
+setKitPeriod(opts.townKit);
 const XK = extKitFor(opts.townKit || opts.kit);   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)

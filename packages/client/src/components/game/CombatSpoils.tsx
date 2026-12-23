@@ -18,7 +18,8 @@ export function CombatSpoils({ spoils }: { spoils?: DirectedCombatView["spoils"]
             {spoils.loot.map((item, index) => (
               <li key={`${item.name}-${index}`} className="flex justify-between gap-3">
                 <span className="truncate">{item.name}</span>
-                {item.quantity > 1 && <span className="text-white/50">×{item.quantity}</span>}
+                {/* always, so a coin says how many ("dollar" alone read as nothing) */}
+                <span className="text-white/50">×{item.quantity}</span>
               </li>
             ))}
           </ul>

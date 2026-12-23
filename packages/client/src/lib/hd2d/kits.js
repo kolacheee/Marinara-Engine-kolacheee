@@ -8,12 +8,19 @@ import * as THREE from 'three';
 import { worksC, worksE } from './kits-works.js';
 import { cloneGLB, plain } from './models.js';
 import { easternFurniture } from './furnish.js';
+import { twentiesPieces } from './twenties.js';
+
+/** A period with rooms of its own over another kit's: the 1920s over the present day. A page shows one world, so each
+ *  scene sets it for its world before it furnishes a room. */
+let PERIOD = null;
+export const setKitPeriod = (setting) => { PERIOD = setting === 'the_1920s' || setting === 'twenties' ? 'twenties' : null; };
+export const kitPeriod = () => PERIOD;
 
 /** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
 export function interiorKitFor(family, kitId) {
   if (kitId === 'cyberpunk') return 'cyber';
   switch (family) {
-    case 'modern': case 'jazz_age': return 'modern';   // ponytail: the 1920s share the present-day flat until a period kit exists
+    case 'modern': case 'jazz_age': return 'modern';   // the 1920s' own pieces and finishes go over it (setKitPeriod, twenties.js)
     case 'scifi': return 'space';
     case 'wasteland': return 'scrap';
     case 'wuxia': return 'eastern';
@@ -84,6 +91,10 @@ const pl = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness:
   ...(o.emissive ? { emissive: new THREE.Color(o.emissive), emissiveIntensity: o.ei ?? 1 } : {}), ...(o.transparent ? { transparent: true, opacity: o.opacity ?? .5, depthWrite: false } : {}) });
 
 // ---------------------------------------------------------------- palettes: what each kit's rooms are finished in
+const PAL_TWENTIES = {   // papered walls over dark wainscot, varnished floors, black-and-white tile
+  wall: () => tm(TEX.paint('#d9cba6', '#d1c29c', '#e0d3b0')), wallLow: () => tm(TEX.paper('#a98f68', '#927850')), beam: () => pl(0x5a3a24, { rough: .55 }), cap: () => pl(0x4a3020),
+  floor: () => tm(TEX.parquet('#7e5230', '#714829', '#442a18')), boards: () => tm(TEX.parquet('#8a5c38', '#7b5030', '#4a3020')), worn: () => tm(TEX.tile('#ded6c4', '#3c3a38', '#8a8478', 4)), hall: () => tm(TEX.tile('#ded6c4', '#4a4440', '#8a8478', 4)),
+  stairWood: () => pl(0x6a4226, { rough: .5 }), tread: () => tm(TEX.carpet('#7a2e28', '#6a2620', '#8a3a30')), fence: () => pl(0x5a3a24, { rough: .6 }), wood: () => pl(0x84552f, { rough: .5 }), dark: () => pl(0x482c1a, { rough: .5 }), fabric: [0x5a2e2a, 0x3e5040, 0x8a6a3a, 0x2f3f54, 0x6a5440], metal: () => pl(0xa89468, { metal: .4, rough: .45 }), glow: 0xffdca0, screen: null };
 const PAL = {
   modern: { street: () => tm(TEX.tile('#b8b4ac', '#aca8a0', '#8a8680', 2)), tread: () => tm(TEX.carpet('#7a6a5a', '#6a5a4a', '#8a7a6a')), stairWood: () => pl(0xa07a52, { rough: .55 }), wall: () => tm(TEX.paint('#e4ded2', '#dcd6ca', '#ece6da')), wallLow: () => tm(TEX.paper('#d8cfbc', '#cbbfa8')), beam: () => pl(0xf0ece4, { rough: .6 }), cap: () => pl(0x9a9084),
     floor: () => tm(TEX.parquet('#b07a4c', '#a06c40', '#6a4428')), boards: () => tm(TEX.parquet('#c08a5a', '#b07c4e', '#7a5232')), worn: () => tm(TEX.tile('#e8e4dc', '#d8d4cc', '#a8a49c')),
@@ -117,7 +128,7 @@ const PAL = {
  * Returns { mat: overrides of the scene's material makers, build: models by prop type, posts }.
  */
 export function makeKit(name, h) {
-  const P = PAL[name]; if (!P) return null;
+  const period = name === 'modern' ? PERIOD : null, P = period ? { ...PAL.modern, ...PAL_TWENTIES } : PAL[name]; if (!P) return null;
   const { box, cyl, flame, build, fitTo, SZ } = h;
   for (const t of Object.values(TX)) SZ[t.__name] = 32;
   const reg = (m) => { if (m.map) SZ[m.map.__name] = 32; return m; };
@@ -718,5 +729,6 @@ export function makeKit(name, h) {
   if (name === 'eastern') Object.assign(tex, { ladder: () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })), jamb: () => (MK.jamb ??= pl(P.lacquer, { rough: .35 })) });
   else Object.assign(tex, { ladder: () => (MK.ladder ??= pl(name === 'scrap' ? 0x7a7a74 : name === 'space' ? 0xd0d6dc : name === 'cyber' ? 0x6a6e7a : 0x9aa0a8, { metal: .6, rough: .4 })), spiral: () => M.tread, newel: () => M.metal, drum: () => M.wallLow,
     jamb: () => (MK.jamb ??= name === 'cyber' ? pl(0x3a3c46, { emissive: 0xb02a8a, ei: .45, rough: .4 }) : name === 'space' ? pl(0xd8dce2, { emissive: 0x60d0ff, ei: .25, rough: .4 }) : name === 'scrap' ? pl(0x6a6a66, { metal: .5, rough: .7 }) : pl(0xf2f0ea, { rough: .4 })) });
-  return { name, pal: P, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null, ladder: name === 'modern' || name === 'cyber' || name === 'space' ? 'spiral' : null };
+  if (period) Object.assign(build2, twentiesPieces({ box, cyl, pl, wood: wd, dark: dk }));
+  return { name, period, pal: P, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null, ladder: name === 'modern' || name === 'cyber' || name === 'space' ? 'spiral' : null };
 }

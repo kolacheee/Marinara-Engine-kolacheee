@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { build, M, plain, flame } from './models.js';
 import { PROP, ROOM } from './interior.js';
-import { makeKit } from './kits.js';
+import { kitPeriod, makeKit } from './kits.js';
 import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
 import { venueProps } from './venue-props.js';
@@ -539,7 +539,7 @@ const BUILD = {
 
 // the household pieces are made in furnish.js
 const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO });
-Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN }));
+Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod }));
 const splash = () => ctex('splash', (x) => { px(x, '#eef0ec', 0, 0, 32, 32); for (let k = 7; k < 32; k += 8) { px(x, '#c4c8c4', 0, k, 32, 1); px(x, '#c4c8c4', k, 0, 1, 32); } });   // white wall tiles
 
 // winder and spiral treads: the slice of the stair's square (or circle) between two angles, as an extruded wedge
@@ -574,7 +574,7 @@ const pieceKits = {};
 /** One piece of a setting's household furniture (kit null: the medieval house's), w x d cells, front facing +z, for a
  *  room another scene draws (dungeon3d's manors, keeps and temples; a company's stations). `rnd` picks its colours. */
 export function furniturePiece(kit, type, w, d, o = {}, rnd = null) {
-  const K = kit ? (pieceKits[kit] ??= makeKit(kit, { box, cyl, flame, build, fitTo, SZ })) : null, keep = Math.random;
+  const K = kit ? (pieceKits[kit + (kitPeriod() || '')] ??= makeKit(kit, { box, cyl, flame, build, fitTo, SZ })) : null, keep = Math.random;
   if (rnd) Math.random = rnd;
   try { const make = () => BUILD[type]?.(w, d, { forms: true, p: {}, ...o }) || null; return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
 }
@@ -778,8 +778,8 @@ function buildInterior0(pl, opt = {}) {
   // a door stands open against the wall beside its opening, where that stretch of wall is free
   function doorLeaves(faces, F) { const name = opt.dress ? opt.dress.name : null; if (name && name !== 'modern') return;
     for (const f of faces) { if (f.kind !== 'door' || f.side !== 'n') continue; const n = [1, -1].map((s) => [s, faces.find((q) => q.side === 'n' && q.y === f.y && q.x === f.x + s && q.room === f.room && q.kind === 'wall' && q.top < .1)]).find(([, q]) => q); if (!n) continue;
-      const [s, q] = n, a = name ? plain(0xf0ede6, { rough: .5 }) : FURN.wd('oak'), b = name ? a : FURN.wd('walnut'), lf = new THREE.Group(); lf.position.set(s * .42, 0, .05); lf.rotation.y = s * -.09; f.g.add(lf); q.kind = 'taken'; const W = .84, H = DOORH - .08;
-      if (name) { box(W, H, .045, a, s * W / 2, H / 2, 0, lf); for (const y of [.45, 1.25]) FURN.panel(W * .74, .66, s * W / 2, y, .02, lf, plain(0xdcd8ce, { rough: .5 }), a, .03); }
+      const [s, q] = n, period = opt.dress?.period, a = name ? (period ? mat.wood() : plain(0xf0ede6, { rough: .5 })) : FURN.wd('oak'), b = name ? a : FURN.wd('walnut'), lf = new THREE.Group(); lf.position.set(s * .42, 0, .05); lf.rotation.y = s * -.09; f.g.add(lf); q.kind = 'taken'; const W = .84, H = DOORH - .08;
+      if (name) { box(W, H, .045, a, s * W / 2, H / 2, 0, lf); for (const y of [.45, 1.25]) FURN.panel(W * .74, .66, s * W / 2, y, .02, lf, period ? mat.dark() : plain(0xdcd8ce, { rough: .5 }), a, .03); }
       else { for (let i = 0; i < 4; i++) box(W / 4 - .008, H, .045, a, s * (i + .5) * W / 4, H / 2, 0, lf); for (const y of [.28, H - .28]) { box(W, .1, .025, b, s * W / 2, y, .03, lf); box(W * .8, .035, .012, mat.iron(), s * W * .42, y, .048, lf); } }
       box(.04, .1, .05, name ? mat.iron() : FURN.brass(), s * (W - .1), .92, .05, lf); } }
   // a rail round a stairwell, left open where the stair arrives

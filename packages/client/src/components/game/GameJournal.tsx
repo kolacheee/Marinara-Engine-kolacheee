@@ -534,7 +534,12 @@ export function GameJournal({
           />
         )}
         {activeTab === "locations" && <LocationsView locations={journal.locations} />}
-        {activeTab === "inventory" && <InventoryView items={journal.inventoryLog} />}
+        {activeTab === "inventory" && (
+          <InventoryView
+            items={journal.inventoryLog}
+            coins={worldKit?.money?.units.map((unit) => unit.label.toLowerCase()) ?? []}
+          />
+        )}
         {activeTab === "library" && (
           <LibraryView
             entries={visibleEntries.filter((e) => e.type === "note")}
@@ -1161,7 +1166,10 @@ function LocationsView({ locations }: { locations: string[] }) {
 
 function InventoryView({
   items,
+  coins,
 }: {
+  /** The setting's coin names: money is received and spent, not picked up like a thing. */
+  coins: string[];
   items: Array<{
     item: string;
     action: "acquired" | "used" | "lost" | "removed" | "sold";
@@ -1191,25 +1199,33 @@ function InventoryView({
 
   return (
     <div className="flex flex-col gap-1">
-      {[...visibleItems].reverse().map((item, i) => (
-        <div
-          key={i}
-          className="flex items-center justify-between rounded-lg border border-white/5 bg-white/3 px-3 py-1.5"
-        >
-          <span className="text-xs text-white/70">
-            {item.quantity > 1 ? localizeUi("ui.game.inventoryview.value1X", { value1: item.quantity }) : ""}
-            {item.item}
-          </span>
-          <span className={cn("shrink-0 text-[0.625rem] font-medium", actionColors[item.action])}>
-            {typeof item.day === "number" && (
-              <span className="mr-2 font-normal text-white/40">
-                {localizeUi("ui.game.inventoryview.day", { day: item.day })}
-              </span>
-            )}
-            {item.action}
-          </span>
-        </div>
-      ))}
+      {[...visibleItems].reverse().map((item, i) => {
+        const money = coins.includes(item.item.trim().toLowerCase());
+        return (
+          <div
+            key={i}
+            className="flex items-center justify-between rounded-lg border border-white/5 bg-white/3 px-3 py-1.5"
+          >
+            <span className="text-xs text-white/70">
+              {money
+                ? localizeUi("ui.game.inventoryview.coins", { coin: item.item, count: item.quantity })
+                : `${item.quantity > 1 ? localizeUi("ui.game.inventoryview.value1X", { value1: item.quantity }) : ""}${item.item}`}
+            </span>
+            <span className={cn("shrink-0 text-[0.625rem] font-medium", actionColors[item.action])}>
+              {typeof item.day === "number" && (
+                <span className="mr-2 font-normal text-white/40">
+                  {localizeUi("ui.game.inventoryview.day", { day: item.day })}
+                </span>
+              )}
+              {money && item.action === "acquired"
+                ? localizeUi("ui.game.inventoryview.received")
+                : money && item.action === "used"
+                  ? localizeUi("ui.game.inventoryview.spent")
+                  : item.action}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }

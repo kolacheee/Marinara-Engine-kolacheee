@@ -2076,6 +2076,18 @@ export function marinaraItemPrice(id: string): number | null {
   return Math.max(1, Math.round(tierPrice(MARINARA_PRICES.consumable, def.tier) * (def.priceMult ?? 1)));
 }
 
+/** Everyday food costs next to nothing where money is counted in cents: a ham sandwich was a dollar beside a
+ *  35-cent diner meal. */
+const CHEAP_FOOD: Partial<Record<MarinaraItemSetting, number>> = { modern: 0.25, jazz_age: 0.15 };
+
+/** What a shop in this place asks for an item, in its smallest coin; null for one that is never sold. */
+export function marinaraItemPriceInCoin(id: string, place: MarinaraItemPlace): number | null {
+  const marks = marinaraItemPrice(id);
+  if (marks === null) return null;
+  const cheap = (id === "stamina-1" && place.setting && CHEAP_FOOD[place.setting]) || 1;
+  return Math.max(1, marinaraPriceInCoin(marks * cheap, place));
+}
+
 /** A price in marks as the place's own smallest coin. */
 export function marinaraPriceInCoin(marks: number, place: MarinaraItemPlace): number {
   return Math.round(marks * MARINARA_MARK_VALUE[place.setting ?? "neutral"]);

@@ -18,7 +18,7 @@ import { owTex, owBase, lump, SET_PROPS, SET_BOARD_PROPS } from '../dungeon3d/pr
 import { dungeonLook } from '../dungeon3d/scene.js';
 import { houseLamp, houseWallItem } from '../dungeon3d/props-house.js';
 import { wallFixture } from '../dungeon3d/dressing.js';
-import { interiorKitFor, makeKit } from '../hd2d/kits.js';
+import { interiorKitFor, kitPeriod, makeKit, setKitPeriod } from '../hd2d/kits.js';
 import { pavingTex } from './paving.js';
 import { STREET } from './street.js';
 import { dressed, sarcophagus } from '../dungeon3d/props-fine.js';
@@ -124,7 +124,7 @@ const KSZ = {}, kBox = (w, h, d, m, x = 0, y = 0, z = 0, parent) => { const g = 
   const o = new THREE.Mesh(g, m); o.position.set(x, y, z); parent?.add(o); return o; };
 const kCyl = (a, b, h, m, x, y, z, parent, n = 10) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), m); o.position.set(x, y, z); parent.add(o); return o; };
 const kFit = (g, fw, fd, grow = 1.25) => { const fp = g.userData.fp || { w: 1, d: 1 }; g.scale.setScalar(Math.min(fw / fp.w, fd / fp.d, grow)); return g; };
-const kitCache = {}, roomKitOf = (name) => (kitCache[name] ??= makeKit(name, { box: kBox, cyl: kCyl, flame, build, fitTo: kFit, SZ: KSZ }));
+const kitCache = {}, roomKitOf = (name) => (kitCache[name + (kitPeriod() || '')] ??= makeKit(name, { box: kBox, cyl: kCyl, flame, build, fitTo: kFit, SZ: KSZ }));
 /** A room fought in, by setting: the interior kit's floor and walls, its furniture as cover ([model, size]), a rug, and
  *  the light on its back wall. `mansion` is any furnished room (a flat, a school, an office, a teahouse), `dungeon` a bare
  *  one (a car park, a warehouse, a bunker), `castle` a temple's court. */
@@ -212,6 +212,7 @@ export async function mountBoard3d(host, opts = {}) {
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId) : null;
     const town = !D && (b.environment === 'city' || (b.place?.town && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street)
+    setKitPeriod(b.place?.family === 'jazz_age' ? 'twenties' : null);
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
     const TG = townKit && TOWN_GROUND[townKit];
     const base = TG ? { ...LOOKS.city, tint: townKit === 'space' ? 0xc4c8d2 : 0xffffff, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;

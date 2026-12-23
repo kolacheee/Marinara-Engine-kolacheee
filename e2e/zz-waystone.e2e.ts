@@ -349,7 +349,7 @@ test("1920s: the rail is paid for by the ride", async ({ request }) => {
         chatId,
         ops: [
           { op: "add", name: "Airplane", count: 1 },
-          { op: "add", name: "Petrol cans", count: 3 },
+          { op: "add", name: "Gas cans", count: 3 },
         ],
       },
     });
