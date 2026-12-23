@@ -106,7 +106,11 @@ export function createGameHiring(db: DB) {
         // Two people in the company called by the same first name are hard to tell apart in the story (Sonnet village
         // playtest, 2026-12-23): someone with another name is offered while the settlement has anyone.
         const calledBy = (name: string) => name.normalize("NFKC").toLowerCase().trim().split(/\s+/)[0]!;
-        const called = new Set([...names].map(calledBy));
+        // nor two people of the same first name on the boards of two towns (Sonnet 1920s playtest, 2026-12-23)
+        const elsewhere = Object.entries(boards).flatMap(([id, each]) =>
+          id === place.id ? [] : each.offers.map((offer) => offer.name),
+        );
+        const called = new Set([...names, ...elsewhere].map(calledBy));
         const apart = cast.filter((person) => {
           const first = calledBy(person.name);
           return !called.has(first) && called.add(first);

@@ -788,14 +788,18 @@ export function GameInventory({
                   key={family.id}
                   className="rounded bg-white/8 px-1.5 py-0.5 text-[0.6rem] tabular-nums text-white/70"
                 >
-                  {localizeUi("ui.game.gameinventory.purse", {
-                    family: family.label,
-                    coins: family.coins
-                      .map((coin) => `${coin.name} ${localizeUi("ui.panels.imagedimensionrow.x")}${coin.count}`)
-                      .join(", "),
-                    worth: family.worth,
-                    smallest: family.smallest,
-                  })}
+                  {localizeUi(
+                    // one kind of coin says its own worth ("dollar ×98 (worth 9800 cent)", modern playtest, 2026-12-23)
+                    family.coins.length > 1 ? "ui.game.gameinventory.purse" : "ui.game.gameinventory.purseOne",
+                    {
+                      family: family.label,
+                      coins: family.coins
+                        .map((coin) => `${coin.name} ${localizeUi("ui.panels.imagedimensionrow.x")}${coin.count}`)
+                        .join(", "),
+                      worth: family.worth,
+                      smallest: family.smallest,
+                    },
+                  )}
                 </span>
               ))}
             </div>

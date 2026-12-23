@@ -151,7 +151,10 @@ export function worldTownHd2dSpec(
   const step = Math.min(1, Math.max(0, place.rank / top));
   const prosperity = prosperityNow ?? place.prosperity ?? "modest";
   const around = groundAround(game, place, 1);
-  const coast = around.water >= 0.12 || around.harbour || /port|harbo|coast|fishing|dock/.test(tags);
+  const coast =
+    around.water >= 0.12 ||
+    around.harbour ||
+    /port|harbo|coast|fishing|dock|wharf|wharves|\bquays?\b|\bpiers?\b|waterfront/.test(tags);
   const river = around.river > 0 || /river|bridge|ford/.test(tags);
   // The ladder: hamlets and villages are villages, towns towns (walled when thriving or a fort), cities
   // ten to twenty thousand by prosperity, the capital forty thousand (twenty when struggling).

@@ -943,7 +943,7 @@ export function WorldOverworld({
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold text-white">{chosen.name}</div>
+                <div className="break-words text-sm font-semibold text-white">{chosen.name}</div>
                 <div className="text-white/55">{placeWords(chosen)}</div>
               </div>
               <button
@@ -1691,7 +1691,7 @@ export function WorldOverworld({
                   >
                     {/* the kind beside the name (Sonnet company playtest, 2026-12-23: choosing where to go meant
                         opening each card to see a hamlet from a city) */}
-                    <span className="min-w-0 truncate">
+                    <span className="min-w-0 break-words">
                       <span className="font-medium text-white">{place.name}</span>
                       {placeWords(place) ? (
                         <span className="ml-1 text-[0.625rem] text-white/50">{placeWords(place)}</span>
