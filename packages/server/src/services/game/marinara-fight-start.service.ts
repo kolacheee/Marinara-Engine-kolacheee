@@ -58,6 +58,27 @@ export { readMarinaraVitals, restMarinaraVitals, withMarinaraVitals, type Marina
 
 const MEND_TAG = /\[mend:([^\]]*)\]/gi;
 
+/** How long a rest the reply tells took, in minutes, when it says nothing of the time itself (playtests: a night at the
+ *  inn healed everyone and the clock stood still). A whole party healed by a rest slept: from evening or the small
+ *  hours to seven in the morning, by day eight hours; half healed is an hour's breather. 0 for any other healing. */
+export function marinaraRestMinutes(content: string, clock: { hour: number; minute: number }): number {
+  const party = [...content.matchAll(MEND_TAG)]
+    .map(([, body]) => body ?? "")
+    .filter((body) => !/who\s*=/i.test(body) || /who\s*=\s*"(?:party|all|everyone)"/i.test(body));
+  if (!party.length) return 0;
+  const told = content.replace(/\[[^\]]*\]/g, " ");
+  if (
+    !/\b(?:rest(?:s|ed|ing|ful)?|sle(?:ep|eps|eping|pt)|camp(?:s|ed)?|beds?|nap|night|dawn|wak(?:e|es|ing)|woke|breather)\b/i.test(
+      told,
+    )
+  )
+    return 0;
+  if (party.some((body) => /amount\s*=\s*"half"/i.test(body))) return 60;
+  if (party.some((body) => /amount\s*=\s*"(?!full")/i.test(body))) return 0;
+  const now = clock.hour * 60 + clock.minute;
+  return now >= 18 * 60 ? 31 * 60 - now : now < 5 * 60 ? 7 * 60 - now : 8 * 60;
+}
+
 /** The Game Master's `[mend: who="party|Name" amount="full|half|N"]` lines (owner 12-21: wounds carried between
  *  Classic fights stay until a member is healed or rests): a rest or healing told in the story heals the cards,
  *  and the lines leave the reply. N is hit points back. */

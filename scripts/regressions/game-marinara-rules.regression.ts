@@ -30,6 +30,7 @@ import {
   marinaraFightEnd,
   marinaraFightStart,
   applyMarinaraMendTags,
+  marinaraRestMinutes,
   readMarinaraVitals,
   restMarinaraVitals,
 } from "../../packages/server/src/services/game/marinara-fight-start.service.js";
@@ -407,6 +408,17 @@ for (const tier of ["boss", "standard"] as const) {
   assert.deepEqual(readMarinaraVitals(one.cards?.[0]), { hpLost: 6, mpLost: 4 }, "N hit points back");
   assert.deepEqual(readMarinaraVitals(one.cards?.[1]), { hpLost: 6, mpLost: 0 }, "only the one named");
   assert.equal(one.content, "Mira binds the cut.\nThey walk on.", "the line leaves the reply");
+  // A rest told without its hours: from the evening to seven, a short one an hour, a healer's cure none.
+  const inn = 'You sleep at the inn. [mend: who="party" amount="full"]';
+  assert.equal(marinaraRestMinutes(inn, { hour: 21, minute: 30 }), 570);
+  assert.equal(marinaraRestMinutes(inn, { hour: 2, minute: 0 }), 300);
+  assert.equal(marinaraRestMinutes(inn, { hour: 12, minute: 0 }), 480);
+  assert.equal(marinaraRestMinutes('A short rest. [mend: who="party" amount="half"]', { hour: 12, minute: 0 }), 60);
+  assert.equal(
+    marinaraRestMinutes('The priest heals you all. [mend: who="party" amount="full"]', { hour: 12, minute: 0 }),
+    0,
+  );
+  assert.equal(marinaraRestMinutes('Mira rests. [mend: who="Mira" amount="full"]', { hour: 12, minute: 0 }), 0);
   const night = applyMarinaraMendTags(cards, 'You sleep at the inn. [mend: who="party" amount="full"]');
   assert.ok(
     night.cards?.every((card) => readMarinaraVitals(card) === null),
