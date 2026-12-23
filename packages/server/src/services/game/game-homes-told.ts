@@ -7,7 +7,9 @@ import {
   COMPANY_BUILDINGS,
   companyPropertyAsk,
   createInventoryTagRegex,
+  gameInventoryBagKey,
   gameInventoryCoinWorth,
+  gameReservesFromMetadata,
   parseInventoryTagBody,
   readWorldLedger,
   readGameInventoryTurn,
@@ -176,11 +178,15 @@ export async function settleGameHomesToldInTurn(
   if (!money) return content;
   const meta = readMetadata((await createChatsStorage(db).getById(chatId))?.metadata);
   const turn = args.retells ? readGameInventoryTurn(meta.gameInventoryTurn) : null;
+  const reserves = new Set(gameReservesFromMetadata(meta).map((each) => gameInventoryBagKey(each.name)));
   return settleGameHomesTold(content, {
     before,
     after: args.after,
     money,
-    stacks: turn?.messageId === args.retells && turn ? turn.before : gameHomeStacks(meta),
+    // a pay tag never reaches a reserve's purse, so what they hold doesn't count
+    stacks: (turn?.messageId === args.retells && turn ? turn.before : gameHomeStacks(meta)).filter(
+      (stack) => !stack.holder || !reserves.has(gameInventoryBagKey(stack.holder)),
+    ),
     rankOf: (placeId) => args.world.world.places.find((place) => place.id === placeId)?.rank ?? 0,
   });
 }
