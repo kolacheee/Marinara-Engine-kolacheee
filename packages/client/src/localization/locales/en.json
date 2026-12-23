@@ -18729,7 +18729,7 @@
   "ui.game.gamesurfacecomponent.generateABackgroundForTheCurrentScene": "Generate a background for the current scene",
   "ui.game.gamesurfacecomponent.generateASceneIllustrationBeforeGeneratingASceneVideo": "Generate a scene illustration before generating a scene video.",
   "ui.game.gamesurfacecomponent.generateASceneVideoFromTheLatestIllustration": "Generate a scene video from the latest illustration",
-  "ui.game.gamesurfacecomponent.generateATacticalCombatEncounterFromTheCurrentGame": "Generate a tactical combat encounter from the current game state?",
+  "ui.game.gamesurfacecomponent.generateATacticalCombatEncounterFromTheCurrentGame": "Start a fight from where the story stands now?",
   "ui.game.gamesurfacecomponent.generateBackground": "Generate background",
   "ui.game.gamesurfacecomponent.generateVideo": "Generate video",
   "ui.game.gamesurfacecomponent.gmPartyModel": "Game Master model",
