@@ -380,6 +380,11 @@ const FOLK = {
 const dice = (s) => { let x = (Math.abs(s) * 48271 + 11) % 2147483647 || 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
 
+const words = (s) => String(s ?? '').toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/ves$/, 'f').replace(/(?<![su])s$/, '') : w)); let NAMES = null; const named = new Map();
+/** The bestiary entry someone's name speaks of ("Gnoll Brute" -> gnoll): the one that takes up most of the name. */
+function byName(name) { if (!name) return null; if (named.has(name)) return named.get(name); NAMES ??= Object.keys(CAST).map((id) => [id, words(id)]).sort((a, b) => b[1].length - a[1].length || b[0].length - a[0].length);
+  const has = new Set(words(name)), hit = NAMES.find(([, w]) => w.every((x) => has.has(x)))?.[0] ?? null; named.set(name, hit); return hit; }
+
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */
 export function rolesFor(who) {
@@ -388,8 +393,9 @@ export function rolesFor(who) {
   if (who.ally) return { party: `/party-sprites/${FOLK[who.kit] ? who.kit : 'high_fantasy'}/${(who.seat ?? 0) % 4}.png` };
   const seed = 1 + (hash(who.id ?? who.name) % 900), kit = FOLK[who.kit] ? who.kit : 'high_fantasy';
   if (who.creature && !/^foe-/.test(who.creature)) { const c = CAST[who.creature]; return c ? { ...c, seed, size: who.size } : null; }
+  const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? '')), known = said && kit !== 'high_fantasy' ? null : byName(who.name); if (known) return { ...CAST[known], seed, size: who.size };
   if (!who.creature) return null;
-  const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? '')); if (said) return { kind: said[0], seed, col: {} };
+  if (said) return { kind: said[0], seed, col: {} };
   return { kind: FOLK[kit][seed % 3 ? 0 : seed % FOLK[kit].length][0], seed, col: {} };
 }
 /** The figure itself: { root, update(dt, speed), mover, who, dispose, beast } */

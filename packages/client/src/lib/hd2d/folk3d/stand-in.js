@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { castFigure } from './cast.js';
 import { Mover, poseAt, stand } from './motion.js';
 import { PARTIES, partyFigure } from './party.js';
+import './life.js';
 
 const STOCK = /party-sprites\/(\w+)\/([0-3])\.png$/;
 /** what the fantasy four hold: a lance, a book, a sword that stays at the hip until it is needed, a staff */
@@ -21,13 +22,18 @@ export class Cast {
   dispose() { this.root.removeFromParent(); this.figure.userData.skeleton.dispose(); }
 }
 
+/** what a party member gets up to when nobody goes anywhere for a while; those with something in hand keep to what one hand can do */
+const IDLE = { free: ['stretch', 'listen', 'tell', 'floor', 'laugh', 'listen'], full: [null, 'laugh', null] };
 /** png: the member's walk sheet. Null when it is their own drawing, or none. */
 export function standIn(png) {
   const m = png && STOCK.exec(png); if (!m || !(m[1] === 'high_fantasy' || PARTIES[m[1]])) return null;
-  const F = m[1] === 'high_fantasy' ? new Cast(+m[2]) : partyFigure(m[1], +m[2]), root = F.root, I = { root, figure: F, turn: 0, speed: 0 };
+  const F = m[1] === 'high_fantasy' ? new Cast(+m[2]) : partyFigure(m[1], +m[2]), root = F.root, M = F.mover, busy = m[1] === 'high_fantasy' ? +m[2] !== 2 : !!M && !['none', undefined].includes(M.held), I = { root, figure: F, turn: 0, speed: 0, still: 0, next: 16 + +m[2] * 7, round: +m[2] };
+  /** standing about for long: a while of something, then a while of nothing */
+  const idle = (dt, walks) => { if (!M?.keep) return; if (walks) { if (I.still > 0 && M.rest === I.doing && I.doing) M.keep(null); I.doing = null; I.still = 0; I.next = 16 + +m[2] * 7; return; }
+    I.still += dt; if (I.still < I.next) return; const list = busy ? IDLE.full : F.who?.skirted ? IDLE.free.filter((x) => x !== 'floor') : IDLE.free, name = I.doing ? null : list[I.round++ % list.length]; if (I.doing && M.rest !== I.doing) { I.doing = null; return; } M.keep(name); I.doing = name; I.next = I.still + (name === 'floor' ? 24 : name === 'stretch' ? 4.2 : name === 'laugh' ? 3.7 : name ? 9 : 12); };
   /** dx, dz: how far they went since the last step, in the figure's own size */
   I.step = (dt, dx, dz) => { const d = Math.hypot(dx, dz), walks = d > 1e-6 && d < 1; if (dt <= 0) return;
-    if (walks) { const to = Math.atan2(dx, dz) - I.turn; I.turn += Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 12); }
+    idle(dt, walks); if (walks) { const to = Math.atan2(dx, dz) - I.turn; I.turn += Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 12); }
     I.speed += ((walks ? d / dt : 0) - I.speed) * Math.min(1, dt * 14); root.rotation.y = I.turn; F.update(dt, I.speed); };
   I.drop = () => F.dispose();
   return I;
