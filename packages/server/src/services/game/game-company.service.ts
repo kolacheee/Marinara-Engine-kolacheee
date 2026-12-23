@@ -399,9 +399,24 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
           JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
         )
           return { stacks, journal: [], value: result.company };
+        // what the company's day took from or put in the party's bags, in the item log too, so it adds up to the purse
+        // (Sonnet company playtest, 2026-12-23: rent paid, and no row for the money leaving)
+        const counted = (list: typeof stacks) => {
+          const by = new Map<string, number>();
+          for (const one of list) by.set(one.name, (by.get(one.name) ?? 0) + one.quantity);
+          return by;
+        };
+        const was = counted(stacks);
+        const now = counted(result.inventory);
+        const moved = [...new Set([...was.keys(), ...now.keys()])].flatMap((item) => {
+          const change = (now.get(item) ?? 0) - (was.get(item) ?? 0);
+          return change
+            ? [{ item, action: change > 0 ? ("acquired" as const) : ("used" as const), quantity: Math.abs(change) }]
+            : [];
+        });
         return {
           stacks: JSON.stringify(result.inventory) === JSON.stringify(stacks) ? stacks : result.inventory,
-          journal: [],
+          journal: moved,
           events: result.lines.map((content) => ({ title: "Company upkeep", content })),
           metadata: {
             gameCompany: result.company,
