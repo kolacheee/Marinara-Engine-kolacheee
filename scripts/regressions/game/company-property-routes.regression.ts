@@ -7,6 +7,8 @@ import {
   WORLD_STARTER_KITS,
   parseWorldKit,
   worldBriefSchema,
+  worldOverworldHere,
+  worldPresent,
   companyBuildingId,
   worldSites,
   type GameCompany,
@@ -58,6 +60,13 @@ try {
   const world = await loadGameWorld(db, chat.id, await meta());
   assert.ok(world);
   const town = world.world.places.find((p) => p.rank !== undefined)!;
+  // A story that opens somewhere the world doesn't list: the company is where the overworld shows the party.
+  await chats.createMessage({
+    chatId: chat.id,
+    role: "assistant",
+    content: `[place: name="The Old Inn By Nowhere" result="ok"]`,
+  });
+  assert.equal((await view()).placeId, worldOverworldHere(world, worldPresent(world, []), undefined)!.id);
   await chats.createMessage({
     chatId: chat.id,
     role: "assistant",

@@ -43,8 +43,9 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
         ? near(stood)
         : named?.name
           ? (worldPlaceByName(world.world, named.name) ??
-            (listed?.name ? worldOverworldSpot(world, present!, listed.name) : undefined) ??
-            near(roam))
+            (listed?.name ? undefined : near(roam)) ??
+            // (before the story names any listed place: where the world starts the party, as the overworld shows it)
+            worldOverworldSpot(world, present!, listed?.name))
           : world.world.places.find((p) => p.id === world.world.startId)
       : undefined;
   return {
