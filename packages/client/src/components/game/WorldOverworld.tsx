@@ -1500,19 +1500,24 @@ export function WorldOverworld({
                   ))}
                 </div>
               )}
+              {/* In a town with rooms to let the rest is taken there: the button says so and does it, rather than
+                  sitting greyed with the price only in its hover title (playtest, 2026-12-23). */}
               <button
                 type="button"
-                disabled={craftMutation.isPending || roamHeld || (canRoam && !!overworld?.lodging)}
-                title={
-                  canRoam && overworld?.lodging
-                    ? t("game.overworld3d.lodging", { price: overworld.lodging.said })
-                    : undefined
+                disabled={craftMutation.isPending || roamHeld}
+                onClick={() =>
+                  void craft(canRoam && overworld?.lodging ? { kind: "camp", rooms: true } : { kind: "camp" })
                 }
-                onClick={() => void craft({ kind: "camp" })}
                 className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
               >
                 <Tent size={13} />
-                {canRoam ? t("game.overworld3d.camp") : t("game.overworld3d.restAboard")}
+                {canRoam && overworld?.lodging
+                  ? overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
+                    ? t("game.overworld3d.sleepRough")
+                    : `${t("game.overworld3d.lodge")} · ${overworld.lodging.said}`
+                  : canRoam
+                    ? t("game.overworld3d.camp")
+                    : t("game.overworld3d.restAboard")}
               </button>
               {restOut.length > 0 && (
                 <div className="-mt-1 mb-2 text-center text-[0.65rem] text-amber-200/90">
