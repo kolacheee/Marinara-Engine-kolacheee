@@ -25,6 +25,13 @@ export interface LeadingPlanningExtraction {
  * leaves empty content for the caller's normal no-output handling; the first non-plan paragraph stays behind.
  */
 export function extractLeadingGmPlanning(text: string): LeadingPlanningExtraction {
+  // Commands the turn opened with ("[world: ...][place: ...]**Assessing ...**") stay with the reply.
+  const commands = /^\s*(?:\[[a-z_]+:[^\]\n]*\]\s*)+/.exec(text)?.[0];
+  if (commands) {
+    const behind = extractThoughtSummary(text.slice(commands.length));
+    if (!behind.planning) return { content: text, planning: "" };
+    return { content: `${commands.trim()}${behind.content ? `\n\n${behind.content}` : ""}`, planning: behind.planning };
+  }
   const summary = extractThoughtSummary(text);
   if (summary.planning) {
     const rest = summary.content.trim() ? extractLeadingGmPlanning(summary.content) : null;

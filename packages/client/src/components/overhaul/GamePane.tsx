@@ -67,6 +67,8 @@ export interface OvGamePaneCard {
   status?: string;
   level?: number;
   stats?: Array<{ name: string; value: number; max?: number; color?: string }>;
+  /** What the engine holds them in (starving), told in words beside their status. */
+  conditions?: string[];
   inventory?: Array<{ name: string; quantity?: number; location?: string }>;
   customFields?: Record<string, string>;
 }
@@ -380,11 +382,11 @@ function PartyTab({
               ))}
             </div>
           ) : null}
-          {card?.status || card?.mood ? (
+          {card?.status || card?.mood || card?.conditions?.length ? (
             <>
               <p className="ov-gpane__label">{localizeUi("game.ruleset.sheet.conditions")}</p>
               <div className="ov-gpane__chips">
-                {[card.status, card.mood].filter(Boolean).map((value) => (
+                {[...(card.conditions ?? []), card.status, card.mood].filter(Boolean).map((value) => (
                   <span key={value}>{value}</span>
                 ))}
               </div>

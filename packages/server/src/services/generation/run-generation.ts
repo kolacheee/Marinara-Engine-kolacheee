@@ -1014,6 +1014,7 @@ import {
   supportsNativeToolCalls,
 } from "@marinara-engine/shared";
 import { planGameToolCalls } from "./game-tool-planning.js";
+import { gameBrokenTurn } from "../game/game-broken-turn.js";
 import { extractLeadingGmPlanning, stripStrayRuleLines } from "../game/gm-planning.js";
 import { countProfessorMariCommands, handleProfessorMariCommand } from "./professor-mari-command-runtime.js";
 import { handleTurnGameCommand } from "./turn-game-command-runtime.js";
@@ -11138,6 +11139,7 @@ export function createGenerationRunner(
 
           let contentReplaced = false;
           let gameOutcomeNarrationFailed = false;
+          let brokenTurn: ReturnType<typeof gameBrokenTurn> = null;
           let gameDiceTurnNotice: GameDiceTurnNotice | null = null;
           /** Live sheet state after any check in this turn bought something with a pool. Set by the
            *  check pass and read by the sheet-command pass, which is the order they happened in. */
@@ -11170,6 +11172,12 @@ export function createGenerationRunner(
             if (writtenPlan.planning) {
               fullThinking = fullThinking ? `${fullThinking}\n\n${writtenPlan.planning}` : writtenPlan.planning;
               fullResponse = writtenPlan.content;
+              contentReplaced = true;
+            }
+            brokenTurn = gameBrokenTurn(fullResponse, { thinkingLifted: !!writtenPlan.planning, finishReason });
+            // The tag it stopped inside names nobody and does nothing, and hides the line it opens.
+            if (brokenTurn === "cut" && fullResponse.lastIndexOf("[") > fullResponse.lastIndexOf("]")) {
+              fullResponse = fullResponse.slice(0, fullResponse.lastIndexOf("[")).trimEnd();
               contentReplaced = true;
             }
           }
@@ -11888,6 +11896,8 @@ export function createGenerationRunner(
                 sendSseEvent(reply, { type: "game_outcome_narration_failed", data: { chatId: input.chatId } });
               }
               debugLog("[generate/game/raw] rewrite after rolls: %s", narration);
+              brokenTurn =
+                addressMode === "gm" ? null : gameBrokenTurn(narration, { thinkingLifted: false, finishReason });
               // What the draft spent to act at all, and what it traded, happen whatever the dice say,
               // even where the rewrite left them out or failed.
               narration = keepDraftCosts(
@@ -13530,6 +13540,7 @@ export function createGenerationRunner(
             const extraUpdate = buildGenerationInfoExtra({
               chatMode,
               gameOutcomeNarrationFailed,
+              gameBrokenTurn: brokenTurn,
               marketWorldPlace,
               gameToolPlan,
               gameToolConnection,

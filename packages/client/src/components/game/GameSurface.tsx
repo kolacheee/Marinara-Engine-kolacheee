@@ -11438,6 +11438,7 @@ function GameSurfaceComponent({
         avatarUrl?: string | null;
         avatarCrop?: AvatarCrop | null;
         stats?: Array<{ name: string; value: number; max?: number; color?: string }>;
+        conditions?: string[];
         inventory?: Array<{ name: string; quantity?: number; location?: string }>;
         customFields?: Record<string, string>;
         gameCard?: ReturnType<typeof sheetGameCard>;
@@ -11644,6 +11645,7 @@ function GameSurfaceComponent({
         const vitals = (
           gameCard as { marinaraVitals?: { hpLost?: number; mpLost?: number; starved?: number } } | undefined
         )?.marinaraVitals;
+        const starved = Math.max(0, Number(vitals?.starved) || 0);
         const hpNow = Math.max(1, fighter.maxHp - Math.max(0, Number(vitals?.hpLost) || 0));
         const mpNow = Math.max(0, fighter.maxMp - Math.max(0, Number(vitals?.mpLost) || 0));
         const others = (card.stats ?? []).filter((stat) => !/^(hp|health|mp|mana)$/i.test(stat.name.trim()));
@@ -11652,10 +11654,11 @@ function GameSurfaceComponent({
           subtitle: marinaraClass(progression.activeClass)?.label ?? card.subtitle,
           level: progression.level,
           stats: [
-            { name: "HP", value: hpNow, max: Math.max(1, fighter.maxHp - Math.max(0, Number(vitals?.starved) || 0)) },
+            { name: "HP", value: hpNow, max: Math.max(1, fighter.maxHp - starved) },
             { name: "MP", value: mpNow, max: fighter.maxMp },
             ...others,
           ],
+          ...(starved > 0 ? { conditions: [t("game.party.starving", { count: starved })] } : {}),
         };
       }
     }
@@ -11673,6 +11676,7 @@ function GameSurfaceComponent({
     inventoryItems,
     roomHumans,
     gameRuleset.status,
+    t,
   ]);
 
   const handleSaveCharacterSheet = useCallback(
