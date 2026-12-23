@@ -36,6 +36,8 @@ export interface Hd2dTownOptions {
   kit?: string | null;
   /** The streets' own kit where a period shares another's interiors (extkits.js: "twenties" over the modern flat). */
   townKit?: string | null;
+  /** Who lives here besides humans, and how many homes are theirs; left out, the setting's usual mix. */
+  people?: { share?: number; races: string[] } | null;
   /** The party's walk sheets, one per member in order (null: a plain figure); none given: the four plain figures. */
   partySheets?: readonly (string | null)[] | null;
   /** The town map to open on (-1: the town's own start) and the cell there. */

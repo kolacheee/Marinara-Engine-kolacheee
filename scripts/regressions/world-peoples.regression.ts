@@ -16,6 +16,8 @@
  *   - The Game Master brings a people in with `[world: fact="people"]`: refused for a name the world has
  *     or a place it does not; once in, the reminder by their home gives them with a past of their own,
  *     and the world's own peoples are unchanged.
+ *   - A settlement's streets hold the peoples the brief names, more of those living by it and none that is
+ *     hostile; humans only on Earth, without magic, or where the premise says so; else the setting's usual mix.
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -32,6 +34,7 @@ import {
   worldOverviewPromptText,
   worldPeoples,
   worldPeoplesNear,
+  worldTownPeoples,
   worldTerrainEntries,
   worldWhereYouAreText,
   type GameWorld,
@@ -263,6 +266,35 @@ for (const input of WORLD_STARTER_KITS) {
   assert.ok(reminder.includes("The Sallowmen"), "the reminder by their home gives them");
   assert.ok(/Sallowmen[\s\S]*Their past: /.test(reminder), "with a past of their own");
   assert.deepEqual(worldPeoples(base.kit, base.world), own, "the world's own peoples are unchanged");
+}
+
+{
+  const base = game(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!, 7, 9);
+  const at = base.world.places.find((place) => place.name === "Ashby")!;
+  const far = base.world.places
+    .filter((place) => place.rank !== undefined)
+    .sort((a, b) => Math.hypot(b.at.x - at.at.x, b.at.y - at.at.y) - Math.hypot(a.at.x - at.at.x, a.at.y - at.at.y))[0]!;
+  const brief = (more: Record<string, unknown>) => {
+    const checked = checkWorldBrief(base.kit, { ...base.brief, ...more });
+    assert.ok(checked.ok);
+    return { ...base, brief: checked.brief };
+  };
+  assert.equal(worldTownPeoples(base, at), null, "a world that names no peoples keeps the setting's mix");
+  const named = brief({
+    peoples: [
+      { name: "The Aelin", kind: "wood elves", temper: "benevolent", home: "Ashby" },
+      { name: "The Gorrak", kind: "orc raiders", temper: "malevolent", home: "Ashby" },
+    ],
+  });
+  const near = worldTownPeoples(named, at)!;
+  assert.ok(near.races.length && near.races.every((race) => race === "elf"), "its named neighbours, not its enemies");
+  assert.ok(near.share! > 0.3, "more of them near their home");
+  assert.equal(worldTownPeoples(named, far)!.share, undefined, "the usual share far from it");
+  assert.deepEqual(worldTownPeoples(brief({ premise: "Dwarves and halflings trade as orcs march." }), at), {
+    races: ["dwarf", "halfling"],
+  });
+  assert.deepEqual(worldTownPeoples(brief({ premise: "A land of humans only." }), at), { races: [] });
+  assert.deepEqual(worldTownPeoples({ ...base, kit: { ...base.kit, magic: false } }, at), { races: [] });
 }
 
 assert.ok(told > 20, `peoples' deeds are told in the histories (${told})`);
