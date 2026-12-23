@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { bodyOf, rolesFor } from './casting.js';
 import { bearing, lookOf, markOf, suits } from './abilities.js';
 import { mountEffects } from './effects.js';
+import { petSize } from '../hd2d/folk3d/pet.js';
 import { ATTACKS, MOVES } from '../hd2d/folk3d/motion.js';
 
 const { PI, sin, cos, min, max, hypot, atan2, sign } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -25,10 +26,14 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   /** a place on the board (squares, the middle of a fighter that covers `span` of them) in the turned board's space */
   const at = (x, y, span = 1, z = 0) => { let X = x + span / 2, Y = y + span / 2, h = board.H, w = board.W; for (let k = 0; k < board.turn; k++) { [X, Y] = [h - Y, X]; [w, h] = [h, w]; } return V(X - w / 2, h / 2 - Y - 0.1 * span, z * lift); };
   const twins = new Set();   // names more than one here goes by
+  /** A tamer's beast stands at their side, half a step ahead. It is nobody's target and has no ring; it strikes when it is sent in. */
+  const PET = '~pet', withPets = (list) => { const mid = (side) => { const q = list.filter((f) => (f.side === 'party') === side); return q.length ? q.reduce((n, f) => n + f.x, 0) / q.length : 0; }, ahead = sign(mid(false) - mid(true)) || 1;
+    return list.flatMap((f) => (f.who.beast ? [f, { ...f, id: f.id + PET, of: f.id, who: { id: f.id + PET, name: f.who.beast, pet: f.who.beast }, by: charge ? [ahead * 0.5, -0.34] : [ahead * 0.02, -0.33], ring: null, down: false, conditions: [], guarding: false, surrendered: false, flying: false, fit: null }] : [f])); };
+  const spot = (f) => { const p = at(f.x, f.y, f.span, f.z); if (f.of) p.add(V(f.by[0], f.by[1], 0)); return p; };
   const add = (f) => {
     const role = rolesFor(twins.has(f.who.name) ? { ...f.who, many: true } : f.who); let body = null; try { body = role && bodyOf(role, low ? 0.35 : 0.5); } catch (e) { console.error('[board3d] fighter', f.id, e); } if (!body) return null;
     const beast = !!body.who.rig, stand = new THREE.Group(), lean = new THREE.Group(), turn = new THREE.Group(); stand.add(lean); lean.add(turn); turn.add(body.root); lean.rotation.x = PI / 2 - LEAN;
-    let k, broad = 0.9; if (beast) { const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position), s = box.getSize(V()), tall = body.who.tall, long = LONG[role.size ?? f.who.size ?? 'medium'] ?? 1.3; k = min(long, (f.span ?? 1) * 1.3) / max(s.z, s.y * 0.95, s.x * 0.6) / tall; broad = max(s.z * 0.9, s.x) * tall * k; }
+    let k, broad = 0.9; if (role.long) { const s = petSize(body, (charge ? role.long * 1.1 : min(1.5, role.long) * 0.68) * PERSON / 1.78); k = s.k; broad = s.wide; } else if (beast) { const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position), s = box.getSize(V()), tall = body.who.tall, long = LONG[role.size ?? f.who.size ?? 'medium'] ?? 1.3; k = min(long, (f.span ?? 1) * 1.3) / max(s.z, s.y * 0.95, s.x * 0.6) / tall; broad = max(s.z * 0.9, s.x) * tall * k; }
     else k = PERSON * (f.span > 1 ? f.span * 0.86 : 1) / 1.78;
     const height = beast ? new THREE.Box3().setFromBufferAttribute(body.g.attributes.position).max.y * body.who.tall * k : 1.78 * k * (body.who.tall ?? 1);
     const ring = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.8 })), shade = new THREE.Mesh(DISC, shadeMat); ring.renderOrder = 4; shade.renderOrder = 3; ring.position.z = 0.025; shade.position.z = 0.018; stand.add(ring, shade); group.add(stand);
@@ -38,7 +43,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     all.set(f.id, o); fit(o, f.fit); return o; };
   /** Somebody too big for the room they have ({ tall, wide } in squares) stands there smaller. */
   const fit = (o, room) => { const { k, height, broad } = o.whole, by = room ? min(1, room.tall / height, room.wide / broad) : 1; o.k = k * by; o.height = height * by; o.body.root.scale.setScalar(o.k); };
-  const keyOf = (f) => [f.who.png, f.who.ally, f.who.creature, f.who.name, f.who.kit, f.span].join('|');
+  const keyOf = (f) => [f.who.png, f.who.pet, f.who.ally, f.who.creature, f.who.name, f.who.kit, f.span].join('|');
   const drop = (o) => { o.body.dispose(); o.ring.material.dispose(); o.stand.removeFromParent(); all.delete(o.id); };
   /** the middle of somebody's chest, their mouth or hand, in the board's space */
   const chest = (o, up = 0.55) => { const h = o.height * up; return V(o.pos.x + o.push.x, o.pos.y + o.push.y + h * sin(LEAN), o.pos.z + o.push.z + h * cos(LEAN)); };
@@ -48,7 +53,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   /** where what they shoot, throw, cast or breathe comes from */
   const muzzle = (o) => { if (o.beast) return joint(o, 'jaw') ?? joint(o, 'head') ?? reachOut(o, 0.68, o.height * 0.62); const p = joint(o, 'gripR') ?? joint(o, 'foreR') ?? reachOut(o, 0.62, 0.34); if (RIFLE.includes(o.as.held)) p.add(V(sin(o.yaw) * 0.38, -cos(o.yaw) * 0.38, 0.04)); return p; };
   const face = (o, p) => { const dx = p.x - o.pos.x, dy = p.y - o.pos.y; if (hypot(dx, dy) < 0.05) return; o.to = atan2(dx, -dy); if (toCamera) { const a = Math.abs(o.to); o.to = sign(o.to || 1) * (a < 2.1 ? min(a, 1.08) : 2.3); } };
-  const foeOf = (o) => { let best = null, far = 1e9; for (const q of all.values()) if (q.f.side !== o.f.side && !q.down) { const d = q.goal.distanceTo(o.goal); if (d < far) { far = d; best = q; } } return best; };
+  const foeOf = (o) => { let best = null, far = 1e9; for (const q of all.values()) if (q.f.side !== o.f.side && !q.down && !q.f.of) { const d = q.goal.distanceTo(o.goal); if (d < far) { far = d; best = q; } } return best; };
   const shove = (o, dir, amount, hold = 0.1) => { o.pushTo.copy(dir).setZ(0).normalize().multiplyScalar(amount); o.pushT = hold; };
   const settle = (o) => { const M = o.body.mover; if (!M) return; if (o.down) return; M.keep(o.f.surrendered ? 'yield' : bearing(o.f.conditions ?? []) ?? (o.f.guarding ? 'guard' : null)); };
   let rested = 0;   // when the last fall is over (ms)
@@ -62,14 +67,16 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   /** Acts out one thing that happened. b: { do, by, to, name, element, crit, miss, amount, good, again, spell, status, far }.
    *  Answers when it lands and when it is over, in seconds. */
   const act = (b) => {
-    const A = b.by && all.get(b.by), T = b.to && all.get(b.to), none = { hit: 0, end: 0 };
+    const sent = b.by && /^sic\b/i.test(b.name ?? '') && all.get(b.by + PET), A = sent || (b.by && all.get(b.by)), T = b.to && all.get(b.to), none = { hit: 0, end: 0 };
+    // a beast sent in runs up and strikes with what it was born with
+    if (sent) b = { ...b, do: b.to ? 'attack' : 'help', name: undefined, spell: false, element: undefined, status: false };
     switch (b.do) {
       case 'attack': case 'help': case 'cast': case 'curse': {
         if (b.do === 'cast') b = { ...b, do: !T || T === A || (A && T.f.side === A.f.side) ? 'help' : b.status ? 'curse' : 'attack', to: b.to ?? b.by };
         if (b.do === 'help' && !T && A) return act({ ...b, to: b.by });
         if (!A && !T) return none;
         if (!A || A.down) { const el = lookOf({ ...b }, { beast: false, held: 'none', has: () => true, attacks: [], n: 0 }).el; if (b.do === 'help') fx.bless(T.pos, 'heal', 1); else suffer(T, b, null, el); return { hit: 0, end: 0.5 }; }
-        const dist = T && T !== A ? hypot(T.goal.x - A.goal.x, T.goal.y - A.goal.y) - ((A.f.span ?? 1) + (T.f.span ?? 1) - 2) / 2 : 0, L = lookOf({ name: b.name, element: b.element, far: charge && !['bow', 'staff', 'book', 'cast'].includes(A.as.held) ? 0 : dist, good: b.do === 'help', self: T === A, spell: b.spell, status: b.do === 'curse' }, { ...A.as, n: A.n++ }), M = A.body.mover;
+        const dist = T && T !== A ? hypot(T.goal.x - A.goal.x, T.goal.y - A.goal.y) - ((A.f.span ?? 1) + (T.f.span ?? 1) - 2) / 2 : 0, L = lookOf({ name: b.name, element: b.element, far: sent || (charge && !['bow', 'staff', 'book', 'cast'].includes(A.as.held)) ? 0 : dist, good: b.do === 'help', self: T === A, spell: b.spell, status: b.do === 'curse' }, { ...A.as, n: A.n++ }), M = A.body.mover;
         if (T && T !== A) face(A, T.goal); if (T && T !== A && !T.down && b.do !== 'help') face(T, A.goal);
         let when = 0.4; const later = []; const go = () => later.forEach((f) => f());
         const X = A.beast ? null : MOVES[L.move], len = M.play(L.move, { hit: () => { if (!later.done) { later.done = true; go(); } } }) || 0.6, el = L.el; let hit = A.beast ? hitOf(M) : X?.hit ?? 0.35; if (!len) hit = 0.2;
@@ -77,7 +84,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
         const magic = ['orb', 'missile'].includes(L.what) || ['nova', 'blast', 'mark', 'pillar', 'zap', 'summon', 'bless', 'drain'].includes(L.fx);
         if (magic && el && L.fx !== 'shout') fx.gather(A.pos, el, hit, A.height * 0.55);
         const to = () => (T ? chest(T) : reachOut(A, 0.5, 2));
-        if (T && T !== A && ['strike', 'bind', 'drain'].includes(L.fx)) { const gap = max(0, dist - 0.62), step = L.leap ? min(gap, 3) : L.fx === 'drain' && dist > 1.7 ? 0 : charge ? gap : min(gap, 0.62); if (step > 0.02) { A.pushTo.copy(T.goal).sub(A.goal).setZ(0).normalize().multiplyScalar(step); A.pushT = hit + 0.14; } }
+        if (T && T !== A && ['strike', 'bind', 'drain'].includes(L.fx)) { const gap = max(0, dist - 0.62), step = L.leap ? min(gap, 3) : L.fx === 'drain' && dist > 1.7 ? 0 : charge || sent ? gap : min(gap, 0.62); if (step > 0.02) { A.pushTo.copy(T.goal).sub(A.goal).setZ(0).normalize().multiplyScalar(step); A.pushT = hit + 0.14; } }
         switch (L.fx) {
           case 'strike': land(() => { if (T && !b.miss && !A.beast && ['slash', 'chop', 'sweep', 'flurry', 'thrust', 'stab', 'spin', 'rising', 'whirl'].includes(L.move)) fx.slash(chest(T), { chop: 1.4, thrust: 0, stab: 0, sweep: -0.1, spin: -0.1, whirl: -0.1, rising: 2.3 }[L.move] ?? 0.6, 0.75 + T.height * 0.2, el && el !== 'physical' ? undefined : '#fff6e0', L.move === 'flurry'); if (L.heavy) fx.dust(T ? T.pos : A.pos, 1.1, 10); tell(); }); return done();
           case 'bind': land(() => { if (T && !b.miss) fx.mark(chest(T, 0.8), 'web', '#d8c8a0', 2); tell(); }); return done();
@@ -112,13 +119,13 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   return {
     group, fx,
     /** the board they stand on: how many squares, and how it is turned */
-    lay(W, H, turn) { const was = board.turn, same = board.W === W && board.H === H; board = { W, H, turn: ((turn % 4) + 4) % 4 }; if (was !== board.turn || !same) for (const o of all.values()) { o.goal = at(o.f.x, o.f.y, o.f.span, o.f.z); o.pos.copy(o.goal); o.path = null; const e = foeOf(o); if (e) { face(o, e.goal); o.yaw = o.to; } } },
+    lay(W, H, turn) { const was = board.turn, same = board.W === W && board.H === H; board = { W, H, turn: ((turn % 4) + 4) % 4 }; if (was !== board.turn || !same) for (const o of all.values()) { o.goal = spot(o.f); o.pos.copy(o.goal); o.path = null; const e = foeOf(o); if (e) { face(o, e.goal); o.yaw = o.to; } } },
     /** Who is there now. f: { id, who, x, y, z (level), span, side, down, hidden, faint, surrendered, conditions, guarding, ring, flying } */
     set(list) {
-      const seen = new Set(); let fresh = [];
+      const seen = new Set(); let fresh = []; list = withPets(list);
       for (const f of list) { const n = f.who.name; if (n && list.some((q) => q !== f && q.who.name === n)) twins.add(n); }
-      for (const f of list) { seen.add(f.id); let o = all.get(f.id); if (o && o.key !== keyOf(f)) { drop(o); o = null; } if (!o) { if (o === null || !all.has(f.id)) o = add(f); if (!o) continue; o.goal = at(f.x, f.y, f.span, f.z); o.pos.copy(o.goal); fresh.push(o); if (f.down) fall(o, true); if (!first) { fx.poof(chest(o), 'force', o.height); } }
-        const goal = at(f.x, f.y, f.span, f.z); if (f.snap) { if (goal.distanceTo(o.goal) > 0.01) { o.goal = goal; o.pos.copy(goal); fresh.push(o); } } else if (goal.distanceTo(o.goal) > 0.01) { const d = hypot(goal.x - o.pos.x, goal.y - o.pos.y); o.goal = goal; if (f.jump || d > 14) { fx.poof(chest(o), 'force', o.height); o.pos.copy(goal); fx.poof(chest(o), 'force', o.height); } else if (d > 0.02) { o.path = { from: o.pos.clone(), to: goal.clone(), t: 0, T: min(1.15, max(0.32, d / 5.2)), d }; face(o, goal); } }
+      for (const f of list) { seen.add(f.id); let o = all.get(f.id); if (o && o.key !== keyOf(f)) { drop(o); o = null; } if (!o) { if (o === null || !all.has(f.id)) o = add(f); if (!o) continue; o.goal = spot(f); o.pos.copy(o.goal); fresh.push(o); if (f.down) fall(o, true); if (!first) { fx.poof(chest(o), 'force', o.height); } }
+        const goal = spot(f); if (f.snap) { if (goal.distanceTo(o.goal) > 0.01) { o.goal = goal; o.pos.copy(goal); fresh.push(o); } } else if (goal.distanceTo(o.goal) > 0.01) { const d = hypot(goal.x - o.pos.x, goal.y - o.pos.y); o.goal = goal; if (f.jump || d > 14) { fx.poof(chest(o), 'force', o.height); o.pos.copy(goal); fx.poof(chest(o), 'force', o.height); } else if (d > 0.02) { o.path = { from: o.pos.clone(), to: goal.clone(), t: 0, T: min(1.15, max(0.32, d / 5.2)), d }; face(o, goal); } }
         fit(o, f.fit); const was = o.f; o.f = { ...f, guarding: f.guarding ?? was.guarding }; settle(o); }
       for (const o of all.values()) if (!seen.has(o.id)) o.left = true; else o.left = o.gone = false;
       for (const o of fresh) { const e = foeOf(o); if (e) { face(o, e.goal); o.yaw = o.to; } else { o.yaw = o.to = o.f.side === 'party' ? PI : 0; } }

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { DirectedCombatView } from "../packages/shared/src/features/combat-director.js";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { seedUIState } from "./ui-state-fixture.js";
+import { openItems } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -104,7 +104,7 @@ test("a held weapon's details say its attack, and a ruleset fight offers it", as
     await expect(narration).toContainText("Wings beat in the dark", { timeout: 30_000 });
 
     // The axe says what it does as a weapon.
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: "Hand axe, worn", exact: true }).click();
     await expect(
       page.getByText("Attack (Action): Brawn to hit, 1d6 + Brawn cut damage", { exact: true }),

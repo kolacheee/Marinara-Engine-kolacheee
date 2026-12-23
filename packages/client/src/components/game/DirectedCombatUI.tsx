@@ -1,7 +1,7 @@
-import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ApiError } from "../../lib/api-client";
 import type {
+  Combatant,
   CombatDecisionOption,
   CombatSummary,
   DirectedCombatView,
@@ -12,6 +12,7 @@ import type {
 } from "@marinara-engine/shared";
 import { useTranslation } from "react-i18next";
 import { isRulesetRefusal, useDirectedCombat } from "../../hooks/use-directed-combat";
+import { FightLoads, FightMenu, FightNotice } from "./FightHud";
 import { GameCombatUI } from "./GameCombatUI";
 import { RulesetCombatScreen, RulesetFightEnd } from "./RulesetCombatScreen";
 import { RulesetKindsContext } from "./RulesetKindsContext";
@@ -24,7 +25,6 @@ import { rulesetSpendCarry, runRulesetSpendCarry, type RulesetSpendCarried } fro
 import type { RulesetCellChoice } from "../../lib/ruleset-aim";
 import { TacticalCombatUI } from "./TacticalCombatUI";
 import { CombatAiControls } from "./CombatAiControls";
-import { MarinaraFightPanel } from "./MarinaraFightPanel";
 import { RulesetNarrationContext, useRulesetFightNarration } from "../../lib/ruleset-combat-narration";
 import { cn } from "../../lib/utils";
 import { useUIStore } from "../../stores/ui.store";
@@ -97,10 +97,6 @@ export function DirectedCombatUI(props: Props) {
   useEffect(() => {
     if (s) onView?.(s);
   }, [s?.instanceId, s?.revision, onView]); // eslint-disable-line react-hooks/exhaustive-deps
-  const firstChoice = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (s?.window?.controller === "manual") firstChoice.current?.focus();
-  }, [s?.window?.id, s?.window?.controller]);
   const definition = props.rulesetDefinition;
   const budgetLabel = useMemo(() => {
     const labels = new Map((definition?.combat?.economy.budgets ?? []).map((budget) => [budget.id, budget.label]));
@@ -351,18 +347,119 @@ export function DirectedCombatUI(props: Props) {
       </RulesetFightContexts>
     );
   }
-  const spoilsShown = s.outcome === "victory" && !!s.spoils;
-  const stripShows =
-    !!error ||
-    !!fight ||
-    debugMode ||
-    !!s.mercy ||
-    !!s.window ||
-    (s.outcome === "flee" && s.style !== "tactical") ||
-    s.stage === "select" ||
-    s.enemies.some((u) => u.boss) ||
-    s.party.some((u) => u.hp > 0 && u.skills?.some((k) => k.reaction)) ||
-    [...s.party, ...s.enemies].some((u) => u.marinara);
+  const windowText = s.window
+    ? t(`game.combat.director.window.${s.window.kind}`, {
+        name: name(s.window.actorId),
+        trigger: name(s.window.triggerActorId),
+        skill: s.window.triggerSkillName ?? "",
+      })
+    : "";
+  const notes = fight
+    ? []
+    : [
+        ...s.enemies
+          .filter((u) => u.boss && u.boss.points > 0)
+          .map((u) =>
+            t("game.combat.director.budget", {
+              name: u.name,
+              points: s.budgets[u.id]?.legendary ?? 0,
+              max: u.boss!.points,
+            }),
+          ),
+        ...s.party
+          .filter((u) => u.hp > 0 && u.skills?.some((k) => k.reaction))
+          .map((u) => t("game.combat.director.reactions", { name: u.name, count: s.budgets[u.id]?.reaction ?? 0 })),
+      ];
+  const stripShows = !!fight || debugMode;
+  const loads = (actor: Combatant) => (
+    <FightLoads
+      actor={actor}
+      busy={busy}
+      onLoadAmmo={(unitId, type) => send({ type: "loadAmmo", unitId, ammo: type as MarinaraDamageType })}
+      onChannel={(unitId, element) => send({ type: "channelElement", unitId, element: element as MarinaraDamageType })}
+    />
+  );
+  /** What the fight waits for, over it: a failure, yielded foes to spare, somebody's reaction. */
+  const asks = (
+    <div className="gm-ask gm-skin" aria-live="polite">
+      {error ? (
+        <FightNotice alert text={t("game.combat.director.error")}>
+          <button type="button" className="gm-button" onClick={() => void refresh()}>
+            {t("game.combat.director.retry")}
+          </button>
+        </FightNotice>
+      ) : null}
+      {/* Only foes who yielded are left: the party spares them or finishes them (Alyssa 2026-11-01);
+          both pay loot and XP. */}
+      {s.mercy && !s.outcome ? (
+        <div data-testid="combat-mercy">
+          <FightMenu
+            title={t("game.combat.director.mercy.ask", {
+              names: s.mercy.foeIds.map((id) => name(id)).join(", "),
+              count: s.mercy.foeIds.length,
+            })}
+            commands={(["spare", "finish"] as const).map((choice) => ({
+              id: choice,
+              label: t(`game.combat.director.mercy.${choice}`),
+              disabled: busy,
+              onPick: () => send({ type: "mercy", choice }),
+            }))}
+          >
+            <p className="gm-muted">{t("game.combat.director.mercy.help")}</p>
+          </FightMenu>
+        </div>
+      ) : waiting ? (
+        <FightNotice text={t("multiplayer.guest.fightWaitingOn", { name: waiting.name })} />
+      ) : s.window ? (
+        s.window.controller === "gm" ? (
+          <FightNotice text={[windowText, t("game.combat.director.thinking")].join(" ")}>
+            <button type="button" className="gm-button" onClick={() => send({ type: "fallback" })}>
+              {t("game.combat.director.fallback")}
+            </button>
+          </FightNotice>
+        ) : (
+          <FightMenu
+            key={s.window.id}
+            title={windowText}
+            commands={s.window.options.map((c) => ({
+              id: c.id,
+              label: label(c),
+              detail:
+                c.kind === "pass"
+                  ? undefined
+                  : `${
+                      c.slotLevel
+                        ? t("game.combat.director.slotCost", { level: c.slotLevel })
+                        : t("game.combat.director.mpCost", { amount: c.mpCost })
+                    } · ${t("game.combat.director.reactionCost")}`,
+              disabled: busy,
+              onPick: () => send({ type: "choose", candidateId: c.id }),
+            }))}
+          />
+        )
+      ) : s.stage === "select" && s.style === "classic" && !s.outcome ? (
+        <FightNotice text="">
+          <button
+            type="button"
+            className="gm-button is-primary"
+            disabled={busy}
+            onClick={() => send({ type: "continue" })}
+          >
+            {t("game.combat.director.waitRound")}
+          </button>
+        </FightNotice>
+      ) : null}
+      {/* A won or lost Classic fight (a ruleset's too) and every Tactical end has its own Continue on the battle, which
+          does the same; only an escape needs this one (game panel 6, M1: two buttons ended the same fight). */}
+      {s.outcome === "flee" && s.style !== "tactical" ? (
+        <FightNotice text="">
+          <button type="button" className="gm-button is-primary" onClick={finish}>
+            {t("game.combat.director.finish")}
+          </button>
+        </FightNotice>
+      ) : null}
+    </div>
+  );
   return (
     <RulesetFightContexts kinds={nameKinds} narration={rulesetNarration}>
       <RulesetTextContext.Provider value={rulesetText}>
@@ -390,12 +487,14 @@ export function DirectedCombatUI(props: Props) {
                   actorId: s.actorId,
                   canAct,
                   busy: busy || !!s.window || !!waiting,
-                  log: s.log.map((line) => ({
-                    id: line.id,
-                    kind: line.blow ? "action" : line.kind,
-                    actorId: line.actorId,
-                    params: line.message?.params ?? line.blow,
-                  })),
+                  log: classicLog,
+                  notes,
+                  ready:
+                    s.stage === "select" && !busy && !s.mercy && !s.window && !waiting
+                      ? readyUnits(s, seats?.yours)
+                      : [],
+                  onBegin: (unitId) => send({ type: "begin", unitId }),
+                  loads,
                   ...(s.spoils ? { spoils: s.spoils } : {}),
                   onAction: (action) =>
                     send(
@@ -425,6 +524,8 @@ export function DirectedCombatUI(props: Props) {
                   round: s.round,
                   paused: !!s.mercy || !!waiting,
                   outcome: s.outcome,
+                  notes,
+                  loads,
                   ...(s.spoils ? { spoils: s.spoils } : {}),
                   onAction: (action) => send(action.type === "flee" ? { type: "flee" } : { type: "classic", action }),
                   onControl: (unitId, controller) => send({ type: "control", unitId, controller }),
@@ -451,8 +552,8 @@ export function DirectedCombatUI(props: Props) {
                 }}
               />
             )}
+            {asks}
           </div>
-          <CombatWeatherSummary weather={s.weather} tactical={s.style === "tactical"} />
           {/* Nothing to show here (a plain Classic fight): no empty strip, so the battle keeps the room for
               both rows and their HP and MP bars while a target or a skill is picked (game panel 6, M3). */}
           {stripShows && (
@@ -471,150 +572,7 @@ export function DirectedCombatUI(props: Props) {
                     : "max-h-[42svh] p-3",
               )}
             >
-              {error && (
-                <div role="alert" className="mb-2 text-[var(--destructive)]">
-                  {t("game.combat.director.error")}{" "}
-                  <button className="min-h-11 px-3 underline" onClick={() => void refresh()}>
-                    {t("game.combat.director.retry")}
-                  </button>
-                </div>
-              )}
-              {/* The Engine's own legendary points and reactions belong to the other two styles: a fight
-            the ruleset resolves spends the ruleset's budgets, which the panel below reports. */}
-              {!fight && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--muted-foreground)]">
-                  {s.enemies
-                    .filter((u) => u.boss && u.boss.points > 0)
-                    .map((u) => (
-                      <span key={u.id}>
-                        {t("game.combat.director.budget", {
-                          name: u.name,
-                          points: s.budgets[u.id]?.legendary ?? 0,
-                          max: u.boss!.points,
-                        })}
-                      </span>
-                    ))}
-                  {s.party
-                    .filter((u) => u.hp > 0 && u.skills?.some((k) => k.reaction))
-                    .map((u) => (
-                      <span key={u.id}>
-                        {t("game.combat.director.reactions", { name: u.name, count: s.budgets[u.id]?.reaction ?? 0 })}
-                      </span>
-                    ))}
-                  {/* The battle already marks whose turn it is; the name here is for debugging. */}
-                  {debugMode && s.actorId && !s.outcome && (
-                    <span>{t("game.combat.director.active", { name: name(s.actorId) })}</span>
-                  )}
-                </div>
-              )}
               {fight && definition && <RulesetCombatStatus definition={definition} view={fight} />}
-              {!fight && (
-                <MarinaraFightPanel
-                  party={s.party}
-                  enemies={s.enemies}
-                  actorId={s.actorId}
-                  // The victory card already lists the loot and each member's XP: said twice, the strip took the
-                  // room the fighters' cards needed (sonnet-cyber).
-                  growth={spoilsShown ? undefined : s.summary?.marinara}
-                  loot={spoilsShown ? undefined : s.summary?.loot}
-                  over={!!s.outcome || !!s.mercy}
-                  busy={busy}
-                  onLoadAmmo={(unitId, type) => send({ type: "loadAmmo", unitId, ammo: type as MarinaraDamageType })}
-                  onChannel={(unitId, element) =>
-                    send({ type: "channelElement", unitId, element: element as MarinaraDamageType })
-                  }
-                />
-              )}
-              {/* Only foes who yielded are left: the party spares them or finishes them (Alyssa 2026-11-01);
-                both pay loot and XP. */}
-              {s.mercy && !s.outcome && (
-                <div className="mt-2" role="group" aria-live="polite" data-testid="combat-mercy">
-                  <p className="font-medium">
-                    {t("game.combat.director.mercy.ask", {
-                      names: s.mercy.foeIds.map((id) => name(id)).join(", "),
-                      count: s.mercy.foeIds.length,
-                    })}
-                  </p>
-                  <p className="text-xs text-[var(--muted-foreground)]">{t("game.combat.director.mercy.help")}</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <button
-                      disabled={busy}
-                      className="min-h-11 rounded-md bg-[var(--primary)] px-4 text-[var(--primary-foreground)] disabled:opacity-50"
-                      onClick={() => send({ type: "mercy", choice: "spare" })}
-                    >
-                      {t("game.combat.director.mercy.spare")}
-                    </button>
-                    <button
-                      disabled={busy}
-                      className="min-h-11 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-4 disabled:opacity-50"
-                      onClick={() => send({ type: "mercy", choice: "finish" })}
-                    >
-                      {t("game.combat.director.mercy.finish")}
-                    </button>
-                  </div>
-                </div>
-              )}
-              {s.stage === "select" && s.style === "classic" && !s.mercy && (
-                <button
-                  disabled={busy}
-                  className="mt-2 min-h-11 rounded-md bg-[var(--secondary)] px-3"
-                  onClick={() => send({ type: "continue" })}
-                >
-                  {t("game.combat.director.waitRound")}
-                </button>
-              )}
-              {s.stage === "select" && s.style === "tactical" && !busy && !s.mercy && (
-                <BeginTurns view={s} yours={seats?.yours} onBegin={(unitId) => send({ type: "begin", unitId })} />
-              )}
-              {waiting && (
-                <p role="status" className="mt-2 font-medium">
-                  {t("multiplayer.guest.fightWaitingOn", { name: waiting.name })}
-                </p>
-              )}
-              {s.window && !waiting && (
-                <div className="mt-2" aria-live="polite">
-                  <p className="font-medium">
-                    {t(`game.combat.director.window.${s.window.kind}`, {
-                      name: name(s.window.actorId),
-                      trigger: name(s.window.triggerActorId),
-                      skill: s.window.triggerSkillName ?? "",
-                    })}
-                  </p>
-                  {s.window.controller === "gm" ? (
-                    <div className="mt-2 flex items-center gap-3">
-                      <span role="status">{t("game.combat.director.thinking")}</span>
-                      <button
-                        className="min-h-11 rounded-md border border-[var(--border)] px-3"
-                        onClick={() => send({ type: "fallback" })}
-                      >
-                        {t("game.combat.director.fallback")}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {s.window.options.map((c, i) => (
-                        <button
-                          ref={i === 0 ? firstChoice : undefined}
-                          key={c.id}
-                          disabled={busy}
-                          onClick={() => send({ type: "choose", candidateId: c.id })}
-                          className="min-h-11 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-left disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
-                        >
-                          <span>{label(c)}</span>
-                          {c.kind !== "pass" && (
-                            <span className="ml-2 text-xs text-[var(--muted-foreground)]">
-                              {c.slotLevel
-                                ? t("game.combat.director.slotCost", { level: c.slotLevel })
-                                : t("game.combat.director.mpCost", { amount: c.mpCost })}{" "}
-                              · {t("game.combat.director.reactionCost")}
-                            </span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
               {/* Every style shows its own combat log, so this raw list (with the AI's reasons) is for debugging
                 (game panel 6, M2). */}
               {debugMode && s.log.length > 0 && (
@@ -629,17 +587,6 @@ export function DirectedCombatUI(props: Props) {
                       ))}
                   </ol>
                 </details>
-              )}
-              {/* A won or lost Classic fight (a ruleset's too) and every Tactical end has its own Continue on the
-                battle, which does the same; only an escape needs this one (game panel 6, M1: two buttons ended the
-                same fight). */}
-              {s.outcome === "flee" && s.style !== "tactical" && (
-                <button
-                  className="mt-2 min-h-11 rounded-md bg-[var(--primary)] px-4 text-[var(--primary-foreground)]"
-                  onClick={finish}
-                >
-                  {t("game.combat.director.finish")}
-                </button>
               )}
             </section>
           )}
@@ -666,97 +613,24 @@ function RulesetFightContexts({
   );
 }
 
-/** Who may begin their turn now. A few companions who act on their own each keep a button, so one can go early; a
- *  whole company posted beside the party folds away, since they all go once the player's own have. */
-function BeginTurns({
-  view,
-  yours,
-  onBegin,
-}: {
-  view: DirectedCombatView;
-  yours?: readonly string[];
-  onBegin: (unitId: string) => void;
-}) {
-  const { t } = useTranslation();
-  const ready = view.party.filter(
-    (u) =>
-      (!yours || yours.includes(u.id)) &&
-      u.hp > 0 &&
-      !view.tactical?.units.find((unit) => unit.id === u.id)?.hasActed &&
-      u.speed +
-        (u.statusEffects ?? [])
-          .filter((e) => e.stat === "speed" && e.turnsLeft > 0)
-          .reduce((n, e) => n + e.modifier, 0) >
-        0 &&
-      !(u.statusEffects ?? []).some(
-        (e) =>
-          e.turnsLeft > 0 &&
-          /^(frozen|stun|stunned|imprisoned|paralyzed|incapacitated|sleep|asleep)$/i.test(e.name.trim()),
-      ),
-  );
-  const leader = view.party.find((u) => u.hp > 0)?.id;
-  const alone = ready.filter((u) => u.id !== leader && u.controller === "ai");
-  const folded = alone.length > 4;
-  const button = (u: (typeof ready)[number]) => (
-    <button
-      key={u.id}
-      className="min-h-11 rounded-md bg-[var(--secondary)] px-3 focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
-      onClick={() => onBegin(u.id)}
-    >
-      {t("game.combat.director.begin", { name: u.name })}
-    </button>
-  );
-  return (
-    <div className="mt-2 flex flex-wrap gap-2">
-      <CombatBeginHint text={t("game.combat.director.beginHint")} />
-      {ready.filter((u) => !folded || !alone.includes(u)).map(button)}
-      {folded && (
-        <details className="w-full text-xs">
-          <summary className="min-h-11 cursor-pointer content-center text-[var(--muted-foreground)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
-            {t("game.combat.director.beginOthers", { count: alone.length })}
-          </summary>
-          <div className="flex flex-wrap gap-2 pt-1">{alone.map(button)}</div>
-        </details>
-      )}
-    </div>
-  );
-}
-
-const BEGIN_HINT_SEEN = "marinara.combatHint.begin.seen";
-
-/** The "choose who begins" tip shows in full the first time only; after that it waits behind a "?" button. */
-function CombatBeginHint({ text }: { text: string }) {
-  const [seen] = useState(() => {
-    try {
-      return localStorage.getItem(BEGIN_HINT_SEEN) === "1";
-    } catch {
-      return false;
-    }
-  });
-  const [open, setOpen] = useState(!seen);
-  useEffect(
-    () => () => {
-      try {
-        localStorage.setItem(BEGIN_HINT_SEEN, "1");
-      } catch {
-        /* storage off: the tip just keeps showing */
-      }
-    },
-    [],
-  );
-  return (
-    <div className="flex w-full items-start gap-1.5 text-xs text-[var(--muted-foreground)]">
-      <button
-        type="button"
-        aria-label={text}
-        aria-expanded={open}
-        title={text}
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[var(--border)] font-semibold"
-        onClick={() => setOpen((v) => !v)}
-      >
-        ?
-      </button>
-      {open && <p className="pt-0.5">{text}</p>}
-    </div>
-  );
+/** Who may begin their turn now. */
+function readyUnits(view: DirectedCombatView, yours?: readonly string[]): string[] {
+  return view.party
+    .filter(
+      (u) =>
+        (!yours || yours.includes(u.id)) &&
+        u.hp > 0 &&
+        !view.tactical?.units.find((unit) => unit.id === u.id)?.hasActed &&
+        u.speed +
+          (u.statusEffects ?? [])
+            .filter((e) => e.stat === "speed" && e.turnsLeft > 0)
+            .reduce((n, e) => n + e.modifier, 0) >
+          0 &&
+        !(u.statusEffects ?? []).some(
+          (e) =>
+            e.turnsLeft > 0 &&
+            /^(frozen|stun|stunned|imprisoned|paralyzed|incapacitated|sleep|asleep)$/i.test(e.name.trim()),
+        ),
+    )
+    .map((u) => u.id);
 }

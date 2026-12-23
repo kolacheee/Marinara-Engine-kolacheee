@@ -131,7 +131,9 @@ for (const environment of ENVS) {
       expect(box, "the party's square is on screen").toBeTruthy();
       // Every point over the squares takes a click: tipped back, the planes they lie on once caught one in five.
       const lost = await page.evaluate(() => {
-        const cells = [...document.querySelectorAll('[data-board-view="3d"] [style*="grid-template-columns"] > button')];
+        const cells = [
+          ...document.querySelectorAll('[data-board-view="3d"] [style*="grid-template-columns"] > button'),
+        ];
         let n = 0;
         for (const cell of cells) {
           const r = cell.getBoundingClientRect();
@@ -176,7 +178,9 @@ for (const environment of ENVS) {
       await page.reload();
       await expect(page.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
       expect(
-        await page.locator('[data-board-view="3d"]').evaluate((el) => (el.firstElementChild as HTMLElement).style.transform),
+        await page
+          .locator('[data-board-view="3d"]')
+          .evaluate((el) => (el.firstElementChild as HTMLElement).style.transform),
         "the turn is kept",
       ).toContain("rotateZ(90deg)");
     });

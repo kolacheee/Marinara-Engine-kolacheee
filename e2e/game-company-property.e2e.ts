@@ -115,7 +115,7 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await page.screenshot({ path: testInfo.outputPath("upgrades.png") });
     // everyone waiting, and what the company has, on one page
     await menu.getByRole("tab", { name: "Overview", exact: true }).click();
-    const overview = page.locator('[data-component="GameCompanyOverview"]');
+    const overview = menu.locator(".gm-company");
     const here = overview.getByRole("region", { name: town.name });
     await expect(here).toContainText("Rented for");
     await expect(here).toContainText("Workbench");
@@ -147,7 +147,6 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
       .toEqual({ kind: "gather", item });
     await page.screenshot({ path: testInfo.outputPath("gathers.png") });
     await menu.getByRole("tab", { name: "Property and jobs", exact: true }).click();
-    await expect(overview).toBeHidden();
     // a cart, a week's permit, and a trip to another settlement with Dov selling
     await company.getByText("Carts and trading permits").click();
     await company.getByRole("button", { name: /^Buy a cart ·/ }).click();

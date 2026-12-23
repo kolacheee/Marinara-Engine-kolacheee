@@ -1,0 +1,1260 @@
+/* A fight's windows (mockups "Classic", "Tactical", "Ruleset", approved 2026-12-23), in the menu's colors
+   (game-menu.css). The fight fills the screen; the order and the newest blow lie over its top, the commands, the target
+   and the party over its foot. On a phone the last three are a sheet under it. */
+.gm-fight {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.gm-fightstage {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.gm-fightground {
+  position: absolute;
+  inset: 8rem 2.5rem min(calc(40svh + 1rem), calc(var(--gm-party, 4) * 3.4rem + 2.5rem));
+}
+
+/* ─── Over the top: who is next, what happens, the tools ─── */
+.gm-fighttop {
+  position: absolute;
+  z-index: 3;
+  inset: 0.75rem 1rem auto;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.gm-fighttop > * {
+  pointer-events: auto;
+}
+.gm-order {
+  display: flex;
+  min-height: 3.25rem;
+  max-width: calc(100% - 26rem);
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.3125rem 0.75rem;
+  background: rgb(27 19 40 / 0.86);
+}
+.gm-order > b {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.gm-order ol {
+  display: flex;
+  min-width: 0;
+  gap: 0.375rem;
+  overflow: hidden;
+}
+.gm-order .gm-portrait {
+  width: 2.625rem;
+  height: 2.625rem;
+}
+.gm-order li:first-child .gm-portrait {
+  border: 2px solid var(--primary);
+}
+.gm-fight .gm-portrait {
+  font-weight: 600;
+}
+.gm-fight .gm-portrait > :is(img, canvas) {
+  width: 100%;
+  height: 100%;
+}
+.gm-order .is-ally {
+  border-color: var(--gm-mp);
+}
+.gm-fight .gm-portrait.is-foe {
+  border-color: var(--gm-bad);
+  background: linear-gradient(#5b2f3d, #33202f);
+}
+.gm-fighttools {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0.375rem;
+  background: rgb(27 19 40 / 0.86);
+}
+.gm-fighttools > .gm-round {
+  display: none;
+}
+.gm-fightsay {
+  display: flex;
+  max-width: min(46rem, 100%);
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.5rem 1.5rem;
+  background: rgb(27 19 40 / 0.86);
+  font-size: 1.0625rem;
+  text-align: center;
+}
+.gm-mechanics {
+  display: grid;
+  gap: 0.375rem;
+}
+.gm-mechanics b {
+  color: var(--gm-gold);
+  font-weight: 600;
+}
+.gm-mechanics.is-charging {
+  max-width: 40rem;
+  padding: 0.375rem 1rem;
+  background: rgb(60 22 34 / 0.9);
+  font-size: 0.9375rem;
+}
+.gm-fightbanner {
+  position: absolute;
+  z-index: 4;
+  inset: 38% 0 auto;
+  padding: 1rem;
+  background: linear-gradient(90deg, transparent, rgb(27 19 40 / 0.9) 30%, rgb(27 19 40 / 0.9) 70%, transparent);
+  text-align: center;
+}
+.gm-fightbanner h2,
+.gm-fightend h2 {
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-size: 2.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* ─── The fighters ─── */
+.gm-fighter {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -100%);
+}
+.gm-fighter__spot {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  place-items: center;
+  border: 2px solid rgb(243 236 247 / 0.3);
+  border-radius: 0.25rem;
+  background: rgb(27 19 40 / 0.6);
+  cursor: default;
+}
+.gm-fighter__spot:not(:disabled) {
+  cursor: pointer;
+}
+.is-figure > .gm-fighter__spot {
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+/* a figure is taller than its square */
+.is-figure > .gm-fighter__spot::before {
+  position: absolute;
+  inset: -25% 0 0;
+  content: "";
+}
+.gm-fighter.is-active:not(.is-figure) > .gm-fighter__spot {
+  border-color: var(--gm-mp);
+}
+.gm-fighter.is-aimed:not(.is-figure) > .gm-fighter__spot {
+  border-color: var(--primary);
+}
+.gm-fighter.is-down:not(.is-figure) > .gm-fighter__spot {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.gm-plate {
+  position: absolute;
+  bottom: calc(100% + 0.125rem);
+  left: 50%;
+  display: grid;
+  min-width: 4.5rem;
+  max-width: 9rem;
+  justify-items: center;
+  gap: 0.125rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.is-figure > .gm-plate {
+  bottom: calc(130% + 0.125rem);
+}
+.gm-plate b {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 6px #000;
+  white-space: nowrap;
+}
+.gm-plate > i {
+  display: block;
+  width: 100%;
+  height: 0.4375rem;
+  overflow: hidden;
+  background: rgb(20 12 32 / 0.8);
+  transform: skewX(-24deg);
+}
+.gm-plate > i > i {
+  display: block;
+  height: 100%;
+  background: var(--gm-bad);
+  transition: width 0.4s ease-out;
+}
+.is-ally > .gm-plate > i > i {
+  background: var(--gm-hp);
+}
+.gm-plate em {
+  padding: 0 0.5rem;
+  background: var(--gm-gold);
+  color: var(--gm-ink);
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 600;
+}
+.is-aimed > .gm-plate b {
+  color: var(--gm-gold);
+}
+.is-down > .gm-plate {
+  display: none;
+}
+.gm-badges {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  gap: 0.25rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.gm-badges > span,
+.gm-statuses > span {
+  padding: 0 0.375rem;
+  border-radius: 0.1875rem;
+  background: rgb(27 19 40 / 0.86);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.gm-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.gm-statuses > span {
+  background: rgb(243 236 247 / 0.12);
+}
+.gm-statuses > .is-bad,
+.gm-badges > .is-bad {
+  color: var(--gm-bad);
+}
+.gm-damage {
+  position: absolute;
+  z-index: 2;
+  top: 5%;
+  left: 50%;
+  font-family: var(--gm-head);
+  font-size: 2.125rem;
+  line-height: 1.1;
+  pointer-events: none;
+  text-align: center;
+  text-shadow:
+    0 2px 3px #000,
+    0 0 8px #000;
+  white-space: nowrap;
+}
+.gm-damage small {
+  display: block;
+  font-family: var(--mari-font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.gm-damage.is-critical {
+  color: var(--gm-gold);
+  font-size: 2.75rem;
+}
+.gm-damage.is-heal {
+  color: var(--gm-hp);
+}
+.gm-damage.is-miss {
+  font-family: var(--mari-font-ui);
+  font-size: 1.125rem;
+}
+.gm-bark {
+  position: absolute;
+  bottom: 158%;
+  left: 50%;
+  width: max-content;
+  max-width: 15rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.375rem;
+  background: #f3ecf7;
+  color: #1b1328;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  transform: translateX(-50%);
+}
+.gm-bark b {
+  margin-right: 0.25rem;
+  color: #6a3f7d;
+}
+.gm-bark.is-shout {
+  font-weight: 700;
+}
+.gm-bark:is(.is-thought, .is-whisper) {
+  font-style: italic;
+}
+.gm-bark:is(.is-loose, .is-docked) {
+  position: static;
+  max-width: min(40rem, 100%);
+  transform: none;
+}
+
+/* ─── Over the foot: commands, target, party ─── */
+.gm-fightdock {
+  position: absolute;
+  z-index: 3;
+  inset: auto 1.5rem 1.5rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  pointer-events: none;
+}
+.gm-fightdock > * {
+  pointer-events: auto;
+}
+.gm-fightmenu {
+  display: flex;
+  flex-direction: column;
+}
+.gm-fightmenu > header {
+  padding: 0.125rem 0.625rem 0;
+}
+.gm-fightmenu > header > small {
+  color: var(--gm-muted);
+  font-size: 0.875rem;
+}
+.gm-fightmenu h3::after {
+  content: none;
+}
+.gm-fightmenu ul {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--gm-line-soft) transparent;
+  scrollbar-width: thin;
+}
+.gm-fightmenu li > button {
+  min-height: 2.625rem;
+  gap: 0.75rem;
+}
+.gm-fightmenu li > button > svg {
+  display: none;
+}
+.gm-fightmenu li > button > span {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.gm-fightmenu li > button > em {
+  flex: none;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 400;
+}
+.gm-fightmenu li small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.gm-fightmenu .gm-back {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+.gm-fightmenu textarea {
+  min-height: 6rem;
+  margin: 0.625rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.1875rem;
+  background: rgb(20 12 32 / 0.6);
+  font-size: 1rem;
+  resize: none;
+}
+.gm-fightdock > .gm-fightmenu {
+  width: 21rem;
+  max-height: min(26rem, 58svh);
+  flex: none;
+  order: -2;
+}
+.gm-fightdock > .gm-fightmenu:not(.is-root) {
+  width: 24rem;
+}
+.gm-loads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem 0.25rem;
+}
+.gm-loads small {
+  margin-right: 0.25rem;
+  color: var(--gm-muted);
+  font-size: 0.875rem;
+}
+.gm-loads button::first-letter {
+  text-transform: uppercase;
+}
+.gm-loads button {
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.1875rem;
+  font-size: 0.875rem;
+}
+.gm-loads button[aria-pressed="true"] {
+  border-color: var(--gm-line);
+  background: rgb(200 169 112 / 0.22);
+  color: var(--gm-gold);
+}
+.gm-fighttarget {
+  width: 15.5rem;
+  flex: 0 1 auto;
+  padding: 0.75rem 1rem;
+  order: -1;
+}
+.gm-fighttarget .gm-rows {
+  margin-top: 0.5rem;
+}
+.gm-fighttarget .gm-rows li {
+  padding: 0.125rem 0;
+}
+.gm-fighttarget .is-hp {
+  --bar: var(--gm-bad);
+}
+.gm-fighttarget .is-good {
+  color: var(--gm-hp);
+}
+.gm-fighttarget .is-low {
+  color: var(--gm-st);
+}
+.gm-fighttarget .is-bad {
+  color: var(--gm-bad);
+}
+.gm-fightparty {
+  width: 36rem;
+  min-width: 18rem;
+  max-height: 40svh;
+  flex: 0 1 auto;
+  margin-left: auto;
+  padding: 0.625rem 0.75rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.gm-fightparty li > * {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 2.75rem minmax(5rem, 1fr) minmax(0, 2.6fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.1875rem 0.5rem;
+  border-left: 3px solid transparent;
+  text-align: left;
+}
+.gm-fightparty .gm-portrait {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.gm-fightparty.is-many .gm-portrait {
+  width: 2rem;
+  height: 2rem;
+}
+.gm-fightparty.is-many li > * {
+  grid-template-columns: 2rem minmax(5rem, 1fr) minmax(0, 2.6fr);
+}
+.gm-fightparty .is-active > * {
+  border-left-color: var(--primary);
+  background: rgb(243 236 247 / 0.07);
+}
+.gm-fightparty .is-down {
+  opacity: 0.5;
+}
+.gm-fightparty b {
+  overflow-wrap: anywhere;
+}
+.gm-fightparty__name > b {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.gm-fightparty__bars {
+  display: flex;
+  gap: 0.75rem;
+}
+.gm-fightparty__bars > * {
+  min-width: 0;
+  flex: 1;
+}
+.gm-fightparty__bars > .is-hp {
+  flex: 1.3;
+}
+.gm-fightparty button {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .gm-fightparty button:hover {
+    background: rgb(200 169 112 / 0.18);
+  }
+}
+
+/* ─── A fight on a board: it fills the screen, one column of windows beside it ─── */
+.gm-boardroom {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  padding: 4.5rem 1rem 1rem;
+  container-type: size;
+}
+.is-board [data-board3d] > div {
+  top: 4.25rem;
+  right: 1rem;
+}
+.is-board [data-board3d-turn] {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-color: var(--gm-line-soft);
+  background: rgb(27 19 40 / 0.86);
+}
+.is-board > .gm-fighttop {
+  z-index: 11;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+  pointer-events: none;
+}
+.gm-turnbox {
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  gap: 0 0.875rem;
+  padding: 0.25rem 1.125rem;
+  background: rgb(27 19 40 / 0.86);
+}
+.gm-turnbox h2 {
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+.is-board .gm-fighttools {
+  position: static;
+  grid-area: 1 / 2;
+}
+.is-board .gm-fighttools > .gm-round {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: 0.25rem;
+}
+.gm-hint[aria-pressed="true"] {
+  background: rgb(200 169 112 / 0.22);
+  color: var(--gm-gold);
+}
+.is-board .gm-order {
+  max-width: 100%;
+  grid-row: 2;
+}
+.is-board .gm-fightsay {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: min(40rem, 100%);
+  padding: 0.375rem 1.25rem;
+  font-size: 1rem;
+}
+.gm-boarddock {
+  position: absolute;
+  z-index: 12;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: flex;
+  width: 24rem;
+  max-height: calc(100% - 6rem);
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.gm-boarddock.is-left {
+  right: auto;
+  left: 1.25rem;
+}
+.gm-boarddock > * {
+  min-height: 0;
+  pointer-events: auto;
+}
+.gm-boarddock > .gm-fighttarget {
+  width: auto;
+  flex: none;
+}
+.gm-fighttarget > .gm-button {
+  display: flex;
+  width: 100%;
+  margin-top: 0.625rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+}
+.gm-boardtools {
+  display: none;
+}
+.gm-unitcard {
+  display: grid;
+  flex: none;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 0.5rem 0.875rem;
+  padding: 0.75rem 1rem;
+}
+.gm-unitcard > .gm-portrait {
+  width: 4rem;
+  height: 4rem;
+}
+.gm-unitcard h3 {
+  font-size: 1.25rem;
+}
+.gm-unitcard h3::after {
+  content: none;
+}
+.gm-unitcard small {
+  display: block;
+  color: var(--gm-muted);
+  font-size: 0.875rem;
+}
+.gm-unitcard > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.75rem;
+}
+.gm-unitcard > div > .gm-bar {
+  min-width: 0;
+  flex: 1;
+}
+.gm-unitcard > div > .is-hp {
+  flex: 1.3;
+}
+.gm-unitcard > div > small {
+  flex: 1 0 100%;
+}
+.gm-unitcard > :is(p, .gm-statuses) {
+  grid-column: 1 / -1;
+}
+.gm-unitcard > p > span {
+  color: var(--gm-muted);
+}
+.gm-fightwait {
+  display: grid;
+  padding: 1rem;
+  place-items: center;
+}
+.gm-fightwait > .gm-notice {
+  max-width: 32rem;
+}
+.gm-onlyphone {
+  display: none;
+}
+
+/* ─── Questions and the end ─── */
+.gm-ask {
+  position: absolute;
+  z-index: 40;
+  inset: auto 1.5rem 1.5rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  background: none;
+  pointer-events: none;
+}
+.gm-ask > * {
+  width: min(100%, 30rem);
+  pointer-events: auto;
+}
+.gm-ask h3 {
+  font-size: 1.1875rem;
+}
+.gm-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1.125rem;
+}
+.gm-practice {
+  position: absolute;
+  z-index: 35;
+  top: 6.75rem;
+  left: 50%;
+  width: 28rem;
+  max-width: calc(100% - 1rem);
+  font-size: 0.9375rem;
+  translate: -50% 0;
+}
+/* the offer waits while a window is open */
+:has(.gm-ask > *) > .gm-practice {
+  display: none;
+}
+.gm-fightend {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 3rem 3.5rem 2.5rem;
+  overflow-y: auto;
+  background: linear-gradient(90deg, rgb(12 7 20 / 0.82), rgb(12 7 20 / 0.6) 45%, transparent 75%);
+}
+.gm-spoils {
+  display: grid;
+  width: min(100%, 30rem);
+  gap: 1rem;
+}
+.gm-spoils > .gm-window {
+  padding: 1rem 1.25rem;
+}
+.gm-fightend > .gm-button {
+  min-width: 14rem;
+}
+
+/* ─── The windows over a fight ─── */
+.gm-over > .gm-fightwindow {
+  width: min(100%, 42rem);
+}
+.gm-fightwindow__body {
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: 1rem;
+  overflow-y: auto;
+}
+.gm-fightwindow__body ul {
+  overflow: visible;
+}
+.gm-fightlog {
+  display: grid;
+  gap: 0.375rem;
+}
+.gm-fightlog .is-system {
+  color: var(--gm-muted);
+}
+.gm-fightlog .is-status {
+  color: var(--gm-gold);
+}
+.gm-fighters h4 {
+  margin-bottom: 0.375rem;
+  color: var(--gm-gold);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.gm-fighters ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.75rem 1rem;
+}
+.gm-fighters li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.gm-fighters li.is-down {
+  opacity: 0.5;
+}
+.gm-fighters small {
+  display: block;
+  color: var(--gm-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 1100px) {
+  .gm-fightdock > .gm-fightmenu,
+  .gm-fightdock > .gm-fightmenu:not(.is-root) {
+    width: 18rem;
+  }
+  .gm-fighttarget {
+    width: 13rem;
+  }
+  .gm-fightparty .is-st {
+    display: none;
+  }
+}
+@media (min-width: 640px) and (max-height: 560px) {
+  .gm-fightground {
+    inset: 5rem 2rem 6rem;
+  }
+  .gm-fightdock {
+    inset: auto 0.5rem 0.5rem;
+  }
+  .gm-fightparty .is-st,
+  .gm-fightparty .gm-portrait {
+    display: none;
+  }
+  .gm-fightparty li > * {
+    grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
+  }
+  /* no room for a card and the commands: the commands win */
+  .gm-boarddock,
+  .gm-boarddock.is-left {
+    bottom: 0.5rem;
+    width: 19rem;
+    max-height: calc(100% - 4rem);
+  }
+  .gm-boarddock:has(> .gm-fightmenu) > .gm-unitcard {
+    display: none;
+  }
+  .gm-boarddock > .gm-window {
+    padding: 0.5rem 0.75rem;
+  }
+  .is-board .gm-fightsay {
+    justify-self: start;
+    max-width: calc(100% - 20rem);
+  }
+  .gm-practice {
+    top: auto;
+    width: 23rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    translate: none;
+  }
+}
+
+/* room enough: the card in the corner, the commands under it, the fight between them */
+@media (min-width: 1101px) and (min-height: 700px) {
+  .gm-boarddock {
+    top: 7.25rem;
+    justify-content: space-between;
+  }
+  .gm-boarddock > :only-child {
+    margin-top: auto;
+  }
+}
+
+/* ─── Phones: the fight on top, a sheet with the party and large buttons under it ─── */
+@media (max-width: 639px) {
+  .gm-fight {
+    display: flex;
+    flex-direction: column;
+  }
+  .gm-fightstage {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+    inset: auto;
+  }
+  .gm-fightground {
+    inset: 6.25rem 0.25rem 0.75rem;
+  }
+  .gm-fighttop {
+    inset: 0.5rem 0.5rem auto;
+    justify-items: start;
+  }
+  .gm-order {
+    max-width: calc(100% - 3.5rem);
+    padding: 0.25rem 0.375rem;
+  }
+  .gm-order > b {
+    display: none;
+  }
+  .gm-order ol {
+    gap: 0.25rem;
+  }
+  .gm-order .gm-portrait {
+    width: 1.9375rem;
+    height: 1.9375rem;
+    font-size: 0.9375rem;
+  }
+  .gm-fighttools {
+    padding: 0;
+    background: none;
+  }
+  .gm-fighttools > .gm-hint {
+    display: none;
+  }
+  .gm-fighttools > .gm-round {
+    display: grid;
+  }
+  .gm-fightsay {
+    max-width: calc(100% - 3.5rem);
+    justify-content: flex-start;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+  .gm-plate {
+    min-width: 3rem;
+  }
+  .gm-plate b {
+    display: none;
+  }
+  .is-aimed > .gm-plate b,
+  .gm-fighter:not(.is-figure) > .gm-plate b {
+    display: block;
+    font-size: 0.8125rem;
+  }
+
+  .gm-fightdock {
+    position: relative;
+    display: grid;
+    max-height: 60%;
+    align-items: stretch;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    border-top: 2px solid var(--gm-line);
+    background: var(--gm-ink);
+    inset: auto;
+  }
+  .gm-fightdock > .gm-window,
+  .gm-fightdock > .gm-fightmenu:not(.is-root) {
+    width: auto;
+    min-width: 0;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .gm-fightparty ul {
+    display: grid;
+    grid-auto-columns: minmax(4rem, 1fr);
+    grid-auto-flow: column;
+    gap: 0.375rem;
+    overflow-x: auto;
+  }
+  .gm-fightdock > .gm-fightparty li > * {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.25rem 0.375rem;
+    padding: 0.1875rem;
+    border-bottom: 2px solid transparent;
+    border-left: 0;
+  }
+  .gm-fightparty .gm-portrait {
+    width: 2rem;
+    height: 2rem;
+  }
+  .gm-fightdock > .is-many li > * {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .is-many .gm-portrait {
+    display: none;
+  }
+  .gm-fightparty__name > b {
+    display: block;
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gm-fightparty .gm-statuses {
+    display: none;
+  }
+  .gm-fightparty__bars {
+    display: grid;
+    gap: 0.1875rem;
+    grid-column: 1 / -1;
+  }
+  .gm-fightparty .is-active > * {
+    border-bottom-color: var(--primary);
+  }
+  .gm-fightparty .gm-bar > i {
+    height: 0.375rem;
+  }
+  .gm-fightparty .gm-bar em,
+  .gm-fightparty .is-mp > span {
+    display: none;
+  }
+  .gm-fightparty .is-hp > span {
+    justify-content: flex-start;
+    font-size: 0.8125rem;
+  }
+
+  .gm-fightdock > .gm-fighttarget {
+    display: flex;
+    min-height: 2.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.75rem;
+    padding: 0.25rem 0.75rem;
+    background: rgb(243 236 247 / 0.08);
+    order: 0;
+  }
+  .gm-fighttarget > h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+  .gm-fighttarget > h3::after,
+  .gm-fighttarget > .gm-bar,
+  .gm-fighttarget li:nth-child(n + 3) {
+    display: none;
+  }
+  .gm-fighttarget .gm-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  .gm-fighttarget .gm-rows li {
+    gap: 0.375rem;
+  }
+
+  .gm-boardroom {
+    --gm-board: 97cqw;
+    padding: 3.5rem 0.25rem 0.25rem;
+  }
+  .is-board > .gm-fighttop {
+    gap: 0.25rem;
+  }
+  .gm-turnbox {
+    min-height: 2.5rem;
+    padding: 0.125rem 0.75rem;
+  }
+  .gm-turnbox h2 {
+    font-size: 1.125rem;
+  }
+  .is-board .gm-fighttools > .gm-round {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .is-board .gm-fightsay {
+    justify-self: start;
+    max-width: calc(100% - 6.5rem);
+    padding: 0.125rem 0.75rem;
+    font-size: 0.875rem;
+  }
+  .gm-onlyphone {
+    display: list-item;
+  }
+  /* one height through the whole turn, so the board above keeps its size */
+  .gm-boarddock,
+  .gm-boarddock.is-left {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: auto;
+    height: 20.5rem;
+    max-height: 56%;
+    flex: none;
+    justify-content: flex-start;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    border-top: 2px solid var(--gm-line);
+    background: var(--gm-ink);
+  }
+  .gm-boarddock > .gm-window {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .gm-boarddock > .gm-fightmenu {
+    flex: 1;
+  }
+  .gm-boardtools {
+    position: absolute;
+    right: 0.625rem;
+    bottom: calc(100% + 0.75rem);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .gm-boardtools button {
+    display: grid;
+    justify-items: center;
+    gap: 0.125rem;
+    font-size: 0.8125rem;
+    text-shadow:
+      0 1px 2px #000,
+      0 0 6px #000;
+  }
+  .gm-boardtools [aria-pressed="true"] > .gm-round {
+    background: var(--gm-line);
+    color: var(--gm-ink);
+  }
+  .gm-boarddock > .gm-unitcard {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.25rem 0.625rem;
+  }
+  .gm-unitcard > .gm-portrait {
+    width: 3rem;
+    height: 3rem;
+  }
+  .gm-unitcard h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+  .gm-unitcard > p {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .gm-boarddock > .gm-fighttarget > h3 {
+    width: 100%;
+  }
+  .gm-boarddock > .gm-fighttarget li.is-counter {
+    display: flex;
+  }
+
+  /* as high as the buttons whatever is shown, so the fight above doesn't jump */
+  .gm-fightdock > .gm-fightmenu {
+    height: 13.25rem;
+    order: 0;
+  }
+  .gm-fightdock > .gm-fightmenu > header {
+    margin-bottom: 0.25rem;
+    padding: 0;
+  }
+  .gm-fightdock > .is-root {
+    height: auto;
+    min-height: 13.25rem;
+  }
+  .gm-fightdock > .is-root > header {
+    display: none;
+  }
+  .is-root > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    gap: 0.5rem;
+  }
+  .is-root > ul > li > button {
+    min-height: 4rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    border: 1px solid var(--gm-line);
+    font-size: 1rem;
+    text-align: center;
+  }
+  .is-root > ul > li > button > span {
+    flex: none;
+  }
+  .is-root > ul > li > button > svg {
+    display: block;
+    color: var(--gm-line);
+  }
+  .is-root > ul > li > button > em {
+    display: none;
+  }
+  .is-root > ul > li > button.is-on {
+    background: none;
+    color: inherit;
+  }
+  .is-root > ul > .is-main {
+    grid-column: 1 / -1;
+  }
+  .is-root > ul > .is-main > button {
+    border-color: transparent;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 1.125rem;
+    font-weight: 600;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+  }
+  .is-root > ul > .is-main > button > svg {
+    display: none;
+  }
+  .gm-fightmenu:not(.is-root) li > button {
+    min-height: 3.25rem;
+  }
+  .gm-fightmenu li small {
+    -webkit-line-clamp: 2;
+  }
+  .gm-loads button {
+    min-height: 2.75rem;
+  }
+
+  .gm-ask {
+    inset: auto 0 0;
+    gap: 0;
+  }
+  .gm-ask > * {
+    width: 100%;
+  }
+  .gm-ask .gm-window {
+    padding: 1rem 1rem max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    border-width: 2px 0 0;
+    box-shadow: none;
+  }
+  .gm-fightend {
+    padding: 1.5rem 1rem max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    background: rgb(12 7 20 / 0.7);
+  }
+  .gm-boarddock > .is-root {
+    overflow-y: auto;
+  }
+  .gm-boarddock > .is-root > ul {
+    flex: none;
+    grid-template-columns: repeat(auto-fit, minmax(3.4rem, 1fr));
+    gap: 0.375rem;
+    overflow: visible;
+  }
+  .gm-boarddock > .is-root li:has(> :disabled) {
+    display: none;
+  }
+  .gm-boarddock > .is-root > ul > li > button {
+    min-height: 3.75rem;
+    padding: 0.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+  .gm-boarddock > .is-root > ul > li > button > span {
+    flex: none;
+  }
+  .gm-boarddock > .is-root > ul > .is-main > button {
+    min-height: 3rem;
+    font-size: 1.125rem;
+  }
+  .gm-boarddock > .is-root > ul > .is-main {
+    order: -1;
+  }
+  .gm-boarddock > .is-root > ul > li > button {
+    height: 100%;
+  }
+  .gm-boarddock .gm-loads {
+    flex-wrap: nowrap;
+    padding: 0.625rem 0 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gm-boarddock .gm-loads > * {
+    flex: none;
+  }
+  .gm-boarddock > .is-root > header,
+  .gm-boarddock .gm-fightmenu > header {
+    margin-bottom: 0.25rem;
+    padding: 0;
+  }
+  .gm-boarddock > .is-root > header {
+    display: none;
+  }
+  .gm-fightend > .gm-button {
+    width: 100%;
+    min-height: 3.25rem;
+    margin-top: auto;
+  }
+}

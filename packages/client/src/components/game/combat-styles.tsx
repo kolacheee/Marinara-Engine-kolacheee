@@ -107,7 +107,6 @@ const classicStyle: CombatStyleSurface = {
         onCombatEnd={ctx.onCombatEnd}
         onInventoryItemUsed={ctx.onInventoryItemUsed}
         onCombatantsChange={ctx.onCombatantsChange}
-        onOpenInventory={ctx.onOpenInventory}
         onCustomInstruction={ctx.onCustomInstruction}
         onSpriteSuggestionChange={ctx.onSpriteSuggestionChange}
         isStreaming={ctx.isStreaming}

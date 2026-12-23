@@ -28,6 +28,19 @@ export async function openGamePage(page: Page, name: string): Promise<Locator> {
   return menu;
 }
 
+export async function openItems(page: Page) {
+  await openGamePage(page, "Items");
+}
+
+/** Goes back out of the menu, from whichever page. */
+export async function closeMenu(page: Page) {
+  const menu = page.locator('[data-component="GameMenu"]');
+  await expect(async () => {
+    if (await menu.isVisible()) await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden({ timeout: 300 });
+  }).toPass();
+}
+
 export async function openGameJournal(page: Page) {
   await openGamePage(page, "Journal");
 }
@@ -35,11 +48,10 @@ export async function openGameJournal(page: Page) {
 /** Opens the Act box and returns where the player types. */
 export async function openAct(page: Page): Promise<Locator> {
   const input = page.getByPlaceholder("What do you do?", { exact: true });
-  if (!(await input.isVisible())) {
-    const act = hint(page, "Act");
-    await expect(act).toBeVisible({ timeout: 40_000 });
-    await act.click();
-  }
+  const act = hint(page, "Act");
+  // A game with no turn yet shows the box at once.
+  await expect(input.or(act).first()).toBeVisible({ timeout: 40_000 });
+  if (!(await input.isVisible())) await act.click();
   await expect(input).toBeVisible();
   return input;
 }
@@ -58,4 +70,31 @@ export async function openPlaces(page: Page): Promise<Locator> {
   const places = page.locator('[data-component="GamePlaces"]');
   await expect(places).toBeVisible();
   return places;
+}
+
+/** Opens the Session Logs (L). */
+export async function openLogs(page: Page) {
+  // the key waits for the screen to be there
+  await expect(page.locator(".gm-hints, .gm-story").first()).toBeVisible({ timeout: 40_000 });
+  await expect(async () => {
+    await page.keyboard.press("l");
+    await expect(page.getByRole("heading", { name: "Session Logs" })).toBeVisible({ timeout: 1_500 });
+  }).toPass();
+}
+
+/** Opens a member's full character sheet from their Status page. */
+export async function openSheet(page: Page, name: string) {
+  const menu = await openGamePage(page, "Status");
+  // one alone has no portraits to pick from
+  const portrait = menu.locator(".gm-switch").getByRole("button", { name, exact: true });
+  if (await portrait.isVisible()) await portrait.click();
+  await menu.getByRole("button", { name: "Full character sheet", exact: true }).click();
+}
+
+/** Starts a Tactical battle over, from the board's own list. */
+export async function restartBattle(page: Page) {
+  const battle = page.locator('[data-component="TacticalCombatUI"]');
+  await battle.getByRole("button", { name: "More", exact: true }).click();
+  await battle.getByRole("dialog").getByRole("button", { name: "Restart the battle", exact: true }).click();
+  await battle.locator('[data-game-section="tactical-confirm"] button').first().click();
 }

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { ONE_THEME, seedUIState } from "./ui-state-fixture.js";
-import { openAct, takeGameTurn } from "./game-screen.js";
+import { openAct, openLogs, takeGameTurn } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -242,7 +242,7 @@ for (const theme of ONE_THEME) {
       await expect(skillCard).toHaveCount(0);
       await page.reload();
       await expect(narration).toContainText("The gate opens.");
-      await page.getByRole("button", { name: "Logs", exact: true }).click();
+      await openLogs(page);
       const logs = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Session Logs" }) });
       for (const roll of returnedRolls) {
         await expect(logs).toContainText(`🎲 ${roll.notation}: ${roll.rolls.join(" + ")}`);

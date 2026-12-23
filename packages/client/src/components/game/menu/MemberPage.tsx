@@ -14,7 +14,7 @@ import { cn } from "../../../lib/utils";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
 import { useGameModeStore } from "../../../stores/game-mode.store";
 import { MarinaraClassSheet } from "../MarinaraClassSheet";
-import { usePartySpriteSheets } from "../PartySpriteArt";
+import { usePartySpriteSheets, usePartyWalkers } from "../PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./game-menu-types";
 import { memberAttributes, memberBars, memberClass } from "./member-bars";
 import { Bar, Key, Meter } from "./parts";
@@ -42,11 +42,12 @@ export function MemberPage({
 }) {
   const { t } = useSettingWords();
   const sheets = usePartySpriteSheets();
+  const walkers = usePartyWalkers();
   const { data: chat } = useChat(chatId);
   const metadata = (chat?.metadata ?? {}) as Record<string, unknown>;
   const progression = stored ? readMarinaraCardProgression(stored.marinara) : null;
   const role = memberClass(card, progression);
-  const sheet = sheets?.[members.indexOf(member)];
+  const sheet = walkers?.[members.indexOf(member)];
   const openSheet = () => useGameModeStore.getState().openCharacterSheet(member.id);
   const classic = stored ? (
     <MarinaraClassSheet

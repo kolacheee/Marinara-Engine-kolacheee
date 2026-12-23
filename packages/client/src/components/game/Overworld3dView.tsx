@@ -17,7 +17,7 @@ import {
   type WorldTownHd2dSpec,
 } from "@marinara-engine/shared";
 import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
-import { usePartySpriteSheets } from "./PartySpriteArt";
+import { usePartyWalkers } from "./PartySpriteArt";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 /** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
@@ -83,7 +83,7 @@ export function Overworld3dView({
 }: Overworld3dViewProps) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
-  const leaderSheet = usePartySpriteSheets()?.[0] ?? null;
+  const leaderSheet = usePartyWalkers()?.[0] ?? null;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   const narrationCover = useNarrationCover(hostRef, ready);

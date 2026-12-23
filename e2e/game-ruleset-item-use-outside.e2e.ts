@@ -1,7 +1,7 @@
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, seedFight, withImports } from "./game-ruleset-fight-fixture.js";
+import { closeMenu, openItems, openLogs, openSheet } from "./game-screen.js";
 
 /**
  * Using an item outside a fight (#6881), on screen. In an Ember Roads game Juno is down to no Grit and
@@ -50,7 +50,7 @@ test("the Use button heals with a poultice and tells the Game Master @desktop-on
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Juno is bleeding", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: /^Poultice/ }).click();
     await page.screenshot({ path: testInfo.outputPath("ruleset-use-outside-before.png"), fullPage: true });
     const used = page.waitForResponse((r) => r.url().endsWith("/api/game/inventory/use"));
@@ -83,7 +83,7 @@ test("the Use button heals with a poultice and tells the Game Master @desktop-on
     });
     expect(saved.ok(), await saved.text()).toBeTruthy();
     await page.goto("/");
-    await page.getByRole("button", { name: "Logs", exact: true }).click({ timeout: 30_000 });
+    await openLogs(page);
     const logs = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Session Logs" }) });
     await expect(logs.getByText("🎒 Item used", { exact: true })).toBeVisible();
     await expect(logs.getByText(body.line)).toBeVisible();
@@ -127,7 +127,7 @@ test("while the ruleset's items are still loading, Use asks the Engine before sa
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("The road is quiet", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: /^Arrows/ }).click();
     const asked = page.waitForResponse((r) => r.url().endsWith("/api/game/inventory/use"));
     await page.getByRole("button", { name: "Use", exact: true }).click();
@@ -221,7 +221,7 @@ async function withHeldUse(
       });
       await run({
         use: async () => {
-          await inventoryButton(page).click({ timeout: 30_000 });
+          await openItems(page);
           await page.getByRole("button", { name: /^Poultice/ }).click();
           await page.getByRole("button", { name: "Use", exact: true }).click();
         },
@@ -238,13 +238,7 @@ async function withHeldUse(
 }
 
 async function openJunoSheet(page: Page): Promise<void> {
-  const portrait = page.getByTitle("Juno - Click to open character sheet", { exact: true }).filter({ visible: true });
-  const members = page
-    .locator('.mari-window-bubble[data-window="control:character-profiles"]')
-    .filter({ visible: true });
-  await expect(portrait.or(members).first()).toBeVisible({ timeout: 30_000 });
-  if (await members.isVisible()) await members.click();
-  await portrait.first().click();
+  await openSheet(page, "Juno");
 }
 
 test("an older Use answer arriving last never puts back the sheet a newer one wrote @desktop-only", async ({
@@ -279,7 +273,7 @@ test("a Use answer overtaken only by a plain inventory save still shows its shee
     const saved = page.waitForResponse(
       (r) => r.url().endsWith("/api/game/inventory") && r.request().method() === "POST",
     );
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: /^Apple/ }).click();
     const amount = page.getByLabel("Apple amount", { exact: true });
     await amount.fill("+1");
@@ -288,7 +282,7 @@ test("a Use answer overtaken only by a plain inventory save still shows its shee
     await expect(page.getByRole("button", { name: /^Apple x4/ })).toBeVisible();
     juno.release();
     await expect.poll(juno.said).toBe(1);
-    await page.getByRole("heading", { name: "Inventory", exact: true }).locator("xpath=../../button").click();
+    await closeMenu(page);
     await openJunoSheet(page);
     await expect(juno.grit()).toHaveValue(String(juno.first()!.rulesetLive.juno?.pools?.grit?.value));
   });

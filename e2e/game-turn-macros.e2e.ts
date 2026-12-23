@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext, type Page, type Route } from "@pl
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
-import { takeGameTurn } from "./game-screen.js";
+import { openLogs, takeGameTurn } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -164,7 +164,7 @@ test("a Game turn stores its macros resolved, and the log and the model read tha
 
       const narration = page.locator('[data-component="GameNarration.ActivePanel"]');
       await expect(narration).toContainText(/The gate creaks open\.|I shout/u);
-      await page.getByRole("button", { name: "Logs", exact: true }).click();
+      await openLogs(page);
       const logs = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Session Logs" }) });
       await expect(logs).toContainText(turn!);
       await logs.getByRole("button", { name: "Close logs", exact: true }).click();

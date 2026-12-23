@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, seedFight, startFight, withImports } from "./game-ruleset-fight-fixture.js";
+import { openItems } from "./game-screen.js";
 
 /**
  * Using items in a fight (#6880), on screen. In an Ember Roads game a hurt Juno carries two
@@ -45,7 +45,7 @@ test("a poultice is used from the Items group and is gone from the bag", async (
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Wings beat", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: /^Poultice/ }).click();
     await expect(page.getByText("Use (Action): heals 1d4 + 1, range 0 paces, used up", { exact: true })).toBeVisible();
 
@@ -119,7 +119,7 @@ test("a bound bell spends a charge and the bag keeps the count", async ({ page, 
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Something stirs", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: /^Dawn bell/ }).click();
     await expect(
       page.getByText(

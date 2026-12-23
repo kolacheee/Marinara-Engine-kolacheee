@@ -2,9 +2,8 @@ import { expect, test } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { readFileSync } from "node:fs";
 import { WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, withImports } from "./game-ruleset-fight-fixture.js";
-import { takeGameTurn } from "./game-screen.js";
+import { openItems, takeGameTurn } from "./game-screen.js";
 
 /**
  * Markets (#6917), on a real turn. The Game Master says the party is in a market town and buys there:
@@ -176,7 +175,7 @@ test("the Game Master buys at a market town: priced, paid with change, a service
       expect(prompt).toContain("- smith: Grave spade 3 shillings, Silver coffin nail 2 crowns");
 
       // The picker never offers a service: a bed at the watch-house is bought, not carried.
-      await inventoryButton(page).click();
+      await openItems(page);
       await page.getByRole("button", { name: "From the ruleset", exact: true }).click();
       const picker = page.getByRole("dialog", { name: "Add items from the ruleset" });
       await expect(picker.getByRole("checkbox", { name: "Lantern-keeper's coat", exact: true })).toBeVisible();
@@ -279,7 +278,7 @@ test("a game with no ruleset buys, pays and earns in its setting kit's money", a
     expect(prompt).toContain("MARKET: Elm Street, a town. Prices at fair, the default level");
     expect(prompt).toContain("Flashlight 18 dollar");
     // The purse shows the setting's money.
-    await inventoryButton(page).click();
+    await openItems(page);
     await expect(page.getByText("money: dollar x10", { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("kit-market.png") });
   } finally {

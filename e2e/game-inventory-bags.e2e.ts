@@ -1,8 +1,8 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { chooseOption } from "./select-field.js";
+import { openItems } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -74,7 +74,7 @@ test("each party member carries their own bag, and stacks are given between them
   };
   try {
     await openGameChat(page, chatId);
-    await inventoryButton(page).click({ timeout: 30000 });
+    await openItems(page);
     const slot = (label: string) => page.getByRole("button", { name: label, exact: true });
     const tab = (name: string) => page.getByRole("button", { name: `${name}'s things`, exact: true });
 
@@ -90,7 +90,7 @@ test("each party member carries their own bag, and stacks are given between them
     await page.getByRole("button", { name: "All", exact: true }).click();
 
     // Escape in the give's own fields drops the give and leaves the inventory open.
-    const inventory = page.getByRole("dialog", { name: "Inventory", exact: true });
+    const inventory = page.locator('[data-component="GameMenu"]');
     await slot("Rope x3, carried by Player").click();
     await page.getByRole("button", { name: "Give Rope to someone", exact: true }).click();
     await page.getByLabel("Give to").focus();

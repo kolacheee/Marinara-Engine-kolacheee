@@ -45,8 +45,8 @@ export function PartyFigure({ sheet, view, className }: { sheet: string; view: F
     }
     let active = true;
     void takeStudio()
-      .then((studio) => {
-        if (!active || !studio.figure(sheet, view, context, width, height)) return;
+      .then(async (studio) => {
+        if (!active || !(await studio.figure(sheet, view, context, width, height)) || !active) return;
         const copy = document.createElement("canvas");
         copy.width = width;
         copy.height = height;

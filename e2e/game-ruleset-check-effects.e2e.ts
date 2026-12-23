@@ -2,8 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { seedUIState } from "./ui-state-fixture.js";
-import { inventoryButton } from "./game-inventory-fixture.js";
-import { takeGameTurn } from "./game-screen.js";
+import { closeMenu, openItems, takeGameTurn } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -122,11 +121,10 @@ test("a worn item's effect is shown on the item and on the check it changes", as
     await expect(narration).toContainText("Guards pace the gate", { timeout: 30_000 });
 
     // The coat says what it does while worn.
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: "Leather coat, worn", exact: true }).click();
     await expect(page.getByText("While worn: -1 on checks (Sneak)", { exact: true })).toBeVisible();
-    // The inventory's close button is its header's only button, and shows only an icon.
-    await page.getByRole("heading", { name: "Inventory", exact: true }).locator("xpath=../../button").click();
+    await closeMenu(page);
 
     // And the check it changes says so.
     await takeGameTurn(page, "I sneak past the guards.");

@@ -5,8 +5,8 @@ import { openChatSettings, openChatTool } from "./chat-settings-tools.js";
 import { clickTopbarChats, clickTopbarPanel } from "./topbar-navigation.js";
 import { prepareApp } from "./ui-state-fixture.js";
 import { prepareViteFixtureDependencies } from "./vite-fixture-dependencies.js";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { createChat as createApiChat, activeGame } from "./chat-fixture.js";
+import { openItems } from "./game-screen.js";
 
 const TOAST_ID = "phone-toast-headers";
 const CHAT_NAME_WINDOW = "drawer:chat-settings:chat-name";
@@ -309,8 +309,8 @@ test.describe("phone toasts", () => {
     try {
       await prepare(page, chatId);
       await page.goto("/");
-      await expect(inventoryButton(page)).toBeVisible({ timeout: 60_000 });
-      await inventoryButton(page).click();
+      await expect(page.locator(".gm-hints").first()).toBeVisible({ timeout: 60_000 });
+      await openItems(page);
       const inventory = page.getByRole("dialog", { name: "Inventory", exact: true });
       await expect(inventory.locator("[data-phone-toast-header]")).toBeVisible();
       const close = inventory.getByRole("button", { name: "Close inventory", exact: true });

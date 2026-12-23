@@ -168,19 +168,26 @@ for (const turnOrder of ["initiative", "side"] as const) {
       await expect(page.locator(".ov-gset--volume")).toHaveCount(1);
       await settings.click();
       await expect(page.locator(".ov-gset--volume")).toHaveCount(0);
-      await battle.getByTitle("Toggle enemy threat range", { exact: true }).click({ trial: true });
-      await battle.getByTitle("Combat log", { exact: true }).click();
+      await battle
+        .locator("button[aria-pressed]")
+        .filter({ hasText: "Enemy range", visible: true })
+        .click({ trial: true });
+      await page.keyboard.press("l");
       const log = battle.locator('[data-game-section="tactical-log"]');
       await expect(log).toBeVisible();
-      await log.getByRole("button").click();
+      await page.keyboard.press("Escape");
+      await expect(log).toHaveCount(0);
       await page.screenshot({ path: testInfo.outputPath("tactical-toolbar-clear.png"), animations: "disabled" });
       if (turnOrder === "side") {
-        await expect(battle.getByText("Player Phase")).toBeVisible({ timeout: 40_000 });
+        await expect(battle.getByRole("heading", { name: "Your turn" })).toBeVisible({ timeout: 40_000 });
         await expect(order).toHaveCount(0);
       } else {
         await expect(order).toBeVisible({ timeout: 40_000 });
-        await expect(order.getByRole("listitem")).toHaveText(["Turn Guard", "Turn Scout", "Turn Raider"]);
-        await expect(order.locator('[aria-current="step"]')).toHaveText("Turn Guard");
+        await expect
+          .poll(() =>
+            order.getByRole("listitem").evaluateAll((all) => all.map((one) => one.getAttribute("aria-label"))),
+          )
+          .toEqual(["Turn Guard", "Turn Scout", "Turn Raider"]);
         await expect(battle.getByText("Turn Guard's turn")).toBeVisible();
         // The scout's turn has not come: choosing it opens nothing; choosing the guard opens its menu.
         await battle
@@ -188,13 +195,15 @@ for (const turnOrder of ["initiative", "side"] as const) {
           .first()
           .click();
         await expect(battle.getByRole("button", { name: "Wait", exact: true })).toHaveCount(0);
+        await battle.getByRole("heading", { name: "Choose who acts" }).waitFor();
         await battle
           .getByRole("button", { name: /^Turn Guard/ })
           .first()
           .click();
         await expect(battle.getByRole("button", { name: "Wait", exact: true })).toBeVisible();
       }
-      await battle.getByTitle("Flee the battle", { exact: true }).click();
+      await battle.getByRole("button", { name: "More", exact: true }).click();
+      await battle.getByRole("dialog").getByRole("button", { name: "Flee", exact: true }).click();
       await battle
         .locator('[data-game-section="tactical-confirm"]')
         .getByRole("button", { name: "Flee", exact: true })
@@ -260,11 +269,11 @@ test("a fight by initiative plays out the turns taken before the party's first",
     expect(patched.ok(), await patched.text()).toBeTruthy();
     // The opening can finish playing before a locator looks, so the page notes whether it was ever shown.
     await page.addInitScript(() => {
-      const seen = window as unknown as { sawResolving?: boolean };
+      const seen = window as unknown as { sawPlayed?: boolean };
       new MutationObserver(() => {
-        if (seen.sawResolving) return;
+        // While the turns play, nobody of the party has commands.
         const battle = document.querySelector('[data-component="TacticalCombatUI"]');
-        if (battle?.textContent?.includes("Resolving")) seen.sawResolving = true;
+        if (battle?.querySelector(".gm-turnbox") && !battle.querySelector(".gm-fightmenu")) seen.sawPlayed = true;
       }).observe(document, { subtree: true, childList: true, characterData: true });
     });
     const started = page.waitForResponse((response) => response.url().endsWith("/api/game/combat/tactical/start"));
@@ -275,11 +284,11 @@ test("a fight by initiative plays out the turns taken before the party's first",
     const battle = page.locator('[data-component="TacticalCombatUI"]');
     // The raider's turn is played on the board, then it is a party unit's.
     await expect
-      .poll(() => page.evaluate(() => (window as unknown as { sawResolving?: boolean }).sawResolving === true), {
+      .poll(() => page.evaluate(() => (window as unknown as { sawPlayed?: boolean }).sawPlayed === true), {
         timeout: 40_000,
       })
       .toBe(true);
-    await expect(battle.getByText("Resolving")).toHaveCount(0, { timeout: 20_000 });
+    await expect(battle.locator(".gm-fightmenu")).toBeVisible({ timeout: 20_000 });
     await expect(battle.getByText(/^Turn (Scout|Guard)'s turn$/)).toBeVisible();
   } finally {
     if (chatId) await request.delete(`/api/chats/${chatId}?force=true`).catch(() => undefined);

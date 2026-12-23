@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
+import { openLogs } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -124,7 +125,7 @@ for (const stacked of [false, true]) {
       if (stacked) {
         log = page.locator(".mari-game-stacked-log");
       } else {
-        await page.getByRole("button", { name: "Logs", exact: true }).filter({ visible: true }).first().click();
+        await openLogs(page);
         log = page
           .getByRole("dialog")
           .filter({ has: page.getByRole("heading", { name: "Session Logs" }) })

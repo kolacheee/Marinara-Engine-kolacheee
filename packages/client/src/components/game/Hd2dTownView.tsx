@@ -46,7 +46,7 @@ import {
 import { ApiError } from "../../lib/api-client";
 import { showConfirmDialog } from "../../lib/app-dialogs";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
-import { usePartySpriteSheets } from "./PartySpriteArt";
+import { usePartyWalkers } from "./PartySpriteArt";
 import { weakDevice } from "../../lib/weak-device";
 import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dTownOptions, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
@@ -261,7 +261,7 @@ export function Hd2dTownView({
     (settlementId && heldWeather?.[settlementId]) || partyWeather || heldWeather?.["*"] || null;
   const sceneWeather = weatherEffects ? (weather ?? "clear") : "clear";
   // Read once a town is mounted, never to remount it.
-  const partySheets = usePartySpriteSheets() ?? null;
+  const partySheets = usePartyWalkers() ?? null;
   const live = useRef({ hour, day, season, canWalk, town, spots, sceneWeather, partySheets });
   live.current = { hour, day, season, canWalk, town, spots, sceneWeather, partySheets };
 

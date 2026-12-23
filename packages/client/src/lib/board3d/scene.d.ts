@@ -44,6 +44,8 @@ export interface Board3dFighter {
     /** A party member with neither a sheet nor a picture: drawn as one of the setting's own four, by `seat`. */
     ally?: boolean;
     seat?: number;
+    /** The tamed beast that fights at their side (lib/tamed-beast.ts). */
+    beast?: string;
     /** The creature pack's entry they are drawn as, and its size. */
     creature?: string | null;
     size?: string | null;

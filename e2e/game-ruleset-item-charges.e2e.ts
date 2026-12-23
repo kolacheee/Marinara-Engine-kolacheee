@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, withImports } from "./game-ruleset-fight-fixture.js";
+import { closeMenu, openItems, openSheet } from "./game-screen.js";
 
 /**
  * Charges over time (#6888), on screen. In a Gravewatch game Bram wears a bound dawn bell rung empty:
@@ -67,7 +67,7 @@ test("a rest on the sheet brings a bell's charges back", async ({ page, request 
       await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Dawn greys", {
         timeout: 30_000,
       });
-      await inventoryButton(page).click({ timeout: 30_000 });
+      await openItems(page);
       await page.getByRole("button", { name: /^Dawn bell/ }).click();
       await expect(
         page.getByText(
@@ -76,18 +76,10 @@ test("a rest on the sheet brings a bell's charges back", async ({ page, request 
         ),
       ).toBeVisible();
       await expect(page.getByText("0 of 3 charges left", { exact: true })).toBeVisible();
-      await page.getByRole("heading", { name: "Inventory", exact: true }).locator("xpath=../../button").click();
+      await closeMenu(page);
 
       // Bram stands down from the vigil on his own sheet.
-      const portrait = page
-        .getByTitle("Bram - Click to open character sheet", { exact: true })
-        .filter({ visible: true });
-      const members = page
-        .locator('.mari-window-bubble[data-window="control:character-profiles"]')
-        .filter({ visible: true });
-      await expect(portrait.or(members).first()).toBeVisible({ timeout: 30_000 });
-      if (await members.isVisible()) await members.click();
-      await portrait.first().click();
+      await openSheet(page, "Bram");
       let rests = 0;
       page.on("request", (r) => {
         if (r.url().endsWith("/api/game/inventory/rest")) rests += 1;

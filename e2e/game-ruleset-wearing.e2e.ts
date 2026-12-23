@@ -1,8 +1,8 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { chooseOption } from "./select-field.js";
+import { closeMenu, openItems, openSheet } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -70,7 +70,7 @@ async function openGame(page: Page, chatId: string) {
 
 async function openInventory(page: Page, chatId: string) {
   await openGame(page, chatId);
-  await inventoryButton(page).click({ timeout: 30000 });
+  await openItems(page);
 }
 
 async function pick(page: Page, names: string[]) {
@@ -180,7 +180,7 @@ test("a ruleset's items are placed by who can carry them, worn with Equipped, an
     });
     expect(heavier.ok(), await heavier.text()).toBeTruthy();
     await page.reload();
-    await inventoryButton(page).click({ timeout: 30000 });
+    await openItems(page);
     await page.getByRole("button", { name: "All", exact: true }).click();
     const playerArrows = page.getByRole("button", { name: /^Arrows x2, carried by / });
     const bramArrows = slot("Arrows x9, carried by Bram");
@@ -297,15 +297,7 @@ test("a worn item counts on the in-game sheet, and one in the pack does not", as
     const closeSheet = page.getByRole("button", { name: "Close character sheet", exact: true });
     // Both layouts open party portraits from the shared Character Profiles button.
     const openBramsSheet = async () => {
-      const portrait = page
-        .getByTitle("Bram - Click to open character sheet", { exact: true })
-        .filter({ visible: true });
-      const members = page
-        .locator('.mari-window-bubble[data-window="control:character-profiles"]')
-        .filter({ visible: true });
-      await expect(portrait.or(members).first()).toBeVisible({ timeout: 30000 });
-      if (await members.isVisible()) await members.click();
-      await portrait.first().click();
+      await openSheet(page, "Bram");
       await expect(guard()).toBeVisible();
     };
     await openGame(page, chatId);
@@ -315,13 +307,13 @@ test("a worn item counts on the in-game sheet, and one in the pack does not", as
     await expect(guard()).toBeHidden();
 
     // He puts it on in the inventory, and his sheet reads it.
-    await inventoryButton(page).click({ timeout: 30000 });
+    await openItems(page);
     await page.getByRole("button", { name: "Bram's things", exact: true }).click();
     await page.getByRole("button", { name: "Leather coat", exact: true }).click();
     await page.getByRole("button", { name: "Equipped", exact: true }).click();
     await expect(page.getByRole("button", { name: "Leather coat, worn", exact: true })).toBeVisible();
     // The inventory's close button is its header's only button, and shows only an icon.
-    await page.getByRole("heading", { name: "Inventory", exact: true }).locator("xpath=../../button").click();
+    await closeMenu(page);
     await openBramsSheet();
     await expect(guard()).toHaveText("7");
     await page.screenshot({ path: testInfo.outputPath("ruleset-sheet-worn-guard.png") });
@@ -387,20 +379,14 @@ test("an item that sets an ability changes the sheet, and an item's details say 
     });
     expect(seeded.ok(), await seeded.text()).toBeTruthy();
     await openGame(page, roadId);
-    const portrait = page.getByTitle("Bram - Click to open character sheet", { exact: true }).filter({ visible: true });
-    const members = page
-      .locator('.mari-window-bubble[data-window="control:character-profiles"]')
-      .filter({ visible: true });
-    await expect(portrait.or(members).first()).toBeVisible({ timeout: 30000 });
-    if (await members.isVisible()) await members.click();
-    await portrait.first().click();
+    await openSheet(page, "Bram");
     // The tile shows the score, then what it adds to a roll.
     const brawn = page.getByTitle("Brawn", { exact: true }).locator("span");
     await expect(brawn.nth(1)).toHaveText("2");
     await expect(brawn.nth(2)).toHaveText("+2");
     await page.screenshot({ path: testInfo.outputPath("ruleset-sheet-ability-from-item.png") });
     await page.getByRole("button", { name: "Close character sheet", exact: true }).click();
-    await inventoryButton(page).click({ timeout: 30000 });
+    await openItems(page);
     await page.getByRole("button", { name: "Bram's things", exact: true }).click();
     await page.getByRole("button", { name: "Ox-hide gauntlets, worn", exact: true }).click();
     await expect(page.getByText("While worn: Brawn at least 2", { exact: true })).toBeVisible();
@@ -497,14 +483,7 @@ test("a rolled list column is filled by the Engine's dice from the sheet editor"
       [characterId],
     );
     await openGame(page, chatId);
-    const portrait = page.getByTitle("Bram - Click to open character sheet", { exact: true }).filter({ visible: true });
-    // Both layouts open party portraits from the shared Character Profiles button.
-    const members = page
-      .locator('.mari-window-bubble[data-window="control:character-profiles"]')
-      .filter({ visible: true });
-    await expect(portrait.or(members).first()).toBeVisible({ timeout: 30000 });
-    if (await members.isVisible()) await members.click();
-    await portrait.first().click();
+    await openSheet(page, "Bram");
     await page.getByRole("button", { name: "Edit ruleset sheet", exact: true }).last().click();
     await page.getByRole("button", { name: "Add", exact: true }).last().click();
     const roll = page.getByRole("button", { name: /^Roll 1d6 for Hit point rolls 1: Roll$/ });
@@ -585,14 +564,7 @@ test("the in-game sheet hides what the build hides, names pool groups in words, 
       [characterId],
     );
     await openGame(page, chatId);
-    const portrait = page.getByTitle("Bram - Click to open character sheet", { exact: true }).filter({ visible: true });
-    // Both layouts open party portraits from the shared Character Profiles button.
-    const members = page
-      .locator('.mari-window-bubble[data-window="control:character-profiles"]')
-      .filter({ visible: true });
-    await expect(portrait.or(members).first()).toBeVisible({ timeout: 30000 });
-    if (await members.isVisible()) await members.click();
-    await portrait.first().click();
+    await openSheet(page, "Bram");
     const watch = page.getByText("Watch", { exact: true }).locator("xpath=following-sibling::span[1]");
     await expect(watch).toHaveText("dawn");
     await expect(page.getByText("Lantern oil", { exact: true })).toHaveCount(0);

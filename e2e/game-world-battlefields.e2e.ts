@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Page, type TestInfo } from "
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, checkWorldBrief, parseWorldKit } from "@marinara-engine/shared";
 import { prepareViteFixtureDependencies } from "./vite-fixture-dependencies.js";
 import { seedUIState } from "./ui-state-fixture.js";
+import { restartBattle } from "./game-screen.js";
 
 /**
  * A battlefield painted for a world's place, on screen: a tactical fight that starts
@@ -38,7 +39,14 @@ const world = {
 const rows = ["ffpp#ppp", "ffpp#pww", "pppp#pww", "prrp#ppp", "pppp#mpp", "pfpp#mmp", "pfpppppp", "pppppppp"].map(
   (row) => `pp${row}pp`,
 );
-const WORDS: Record<string, string> = { p: "Plains", f: "Forest", m: "Mountain", r: "Ruins", w: "Water", "#": "Wall" };
+const WORDS: Record<string, string> = {
+  p: "Open ground",
+  f: "Forest",
+  m: "Mountain",
+  r: "Ruins",
+  w: "Water",
+  "#": "Wall",
+};
 
 const party = [
   { id: "hero", name: "Hero", hp: 30, maxHp: 30, attack: 8, defense: 5, speed: 8, level: 1, side: "player" },
@@ -129,11 +137,11 @@ async function mountBattle(page: Page, testInfo: TestInfo, chatId: string) {
 async function boardOnScreen(page: Page): Promise<string[]> {
   const letters = Object.fromEntries(Object.entries(WORDS).map(([letter, word]) => [word, letter]));
   const labels = await page
-    .getByRole("button", { name: /^(Plains|Forest|Mountain|Ruins|Water|Wall), row \d+, column \d+$/ })
+    .getByRole("button", { name: /^(Open ground|Forest|Mountain|Ruins|Water|Wall), row \d+, column \d+$/ })
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label") ?? ""));
   const board: string[][] = [];
   for (const label of labels) {
-    const [, word, row, column] = /^(\w+), row (\d+), column (\d+)$/.exec(label)!;
+    const [, word, row, column] = /^([\w ]+), row (\d+), column (\d+)$/.exec(label)!;
     (board[Number(row) - 1] ??= [])[Number(column) - 1] = letters[word!]!;
   }
   return board.map((row) => row.join(""));
@@ -150,12 +158,14 @@ test("A tactical fight at a place with a hand-made battlefield is fought on it a
   });
   try {
     await mountBattle(page, testInfo, chatId);
-    await expect(page.getByRole("button", { name: "End Turn", exact: true })).toBeVisible({ timeout: 20_000 });
-    // Named in the battlefield line (shown on wide screens, read out on every one).
+    await expect(page.getByRole("button", { name: "End turn", exact: true })).toBeVisible({ timeout: 20_000 });
+    // Named under the list of fighters.
+    await page.keyboard.press("i");
     await expect(page.locator('[aria-label^="Battlefield:"]')).toHaveAttribute(
       "aria-label",
       /Hand-made map: Mill yard$/,
     );
+    await page.keyboard.press("Escape");
     await expect.poll(() => boardOnScreen(page)).toEqual(rows);
 
     // Kept with the game as it was started.
@@ -167,16 +177,17 @@ test("A tactical fight at a place with a hand-made battlefield is fought on it a
     await expect.poll(kept).toEqual({ kind: "hand-made", size: "small", id: "b1", name: "Mill yard", scene: "ruins" });
 
     // A restart is fought on the same board, never on a brief.
-    await page.getByTitle("Restart the battle", { exact: true }).click();
-    await page.getByRole("button", { name: "Restart", exact: true }).last().click();
+    await restartBattle(page);
     await expect.poll(() => starts.length).toBe(2);
     expect(starts[1]?.battlefield).toBeUndefined();
-    await expect(page.getByRole("button", { name: "End Turn", exact: true })).toBeVisible();
-    // Named in the battlefield line (shown on wide screens, read out on every one).
+    await expect(page.getByRole("button", { name: "End turn", exact: true })).toBeVisible();
+    // Named under the list of fighters.
+    await page.keyboard.press("i");
     await expect(page.locator('[aria-label^="Battlefield:"]')).toHaveAttribute(
       "aria-label",
       /Hand-made map: Mill yard$/,
     );
+    await page.keyboard.press("Escape");
     await expect.poll(() => boardOnScreen(page)).toEqual(rows);
   } finally {
     await page.evaluate(() => window.__madeBattlefieldFixture?.unmount()).catch(() => {});

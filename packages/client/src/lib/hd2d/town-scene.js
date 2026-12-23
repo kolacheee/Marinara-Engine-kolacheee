@@ -1762,7 +1762,7 @@ const ro = new ResizeObserver(() => { if (world) resize(); }); ro.observe(host);
 
 // as many figures as the party has, each in its own sheet; the rest of the four stay hidden
 function dressParty(W) { const slots = partySlots(partySheets), on = W.lead.m.visible;
-  W.figures.forEach((C, i) => { const here = i < slots.length; if (here && !W.party.includes(C)) { C.pos.copy(W.lead.pos); C.last.copy(C.pos); } C.m.visible = C.sh.visible = here && on; if (here) setFigureSheet(C, slots[i]); });
+  W.figures.forEach((C, i) => { const here = i < slots.length; if (here && !W.party.includes(C)) { C.pos.copy(W.lead.pos); C.last.copy(C.pos); } C.m.visible = C.sh.visible = here && on; if (here) setFigureSheet(C, slots[i]); else if (C.pet) setFigureSheet(C, null); });
   W.party.splice(0, W.party.length, ...W.figures.slice(0, slots.length)); }
 // The venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words, read once as venues.
 // Each gets its front on the street here, and its own rooms when entered (enterHouse).

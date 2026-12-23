@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, seedFight, withImports } from "./game-ruleset-fight-fixture.js";
+import { openItems } from "./game-screen.js";
 
 /**
  * Item gates (#6892), on screen. In a Gravewatch game Ada reads a page of the vigil litany with the
@@ -44,7 +44,7 @@ async function readPage(page: Page, request: APIRequestContext, nerve: number, i
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("lanterns gutter", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: /^Page of the vigil litany/ }).click();
     await expect(
       page.getByText(

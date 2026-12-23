@@ -139,9 +139,9 @@ for (const raised of [false, true]) {
         .getByRole("button", { name: /Sight Caster/ })
         .first()
         .click();
-      const attack = battle.getByRole("button", { name: "Attack", exact: true });
-      if (raised) await expect(attack).toBeVisible();
-      else await expect(attack).toHaveCount(0);
+      const attack = battle.getByRole("button", { name: /^Attack/ });
+      if (raised) await expect(attack).toBeEnabled();
+      else await expect(attack).toBeDisabled();
     } finally {
       if (chatId) await request.delete(`/api/chats/${chatId}?force=true`).catch(() => undefined);
     }

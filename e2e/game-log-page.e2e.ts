@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
+import { openLogs } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -61,7 +62,7 @@ test("a long Session Log opens on its newest page when Messages per page loads a
   try {
     await openGameChat(page, chatId);
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Logs", exact: true }).filter({ visible: true }).first().click();
+    await openLogs(page);
     const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Session Logs" }) });
     const log = dialog.locator('[data-game-section="logs"]');
     await expect(log).toContainText(`Turn ${TURNS} begins`);
@@ -96,8 +97,7 @@ test("a long Session Log shows edits to older lines and depth-limited regex scri
   try {
     await openGameChat(page, chatId);
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toBeVisible({ timeout: 30_000 });
-    const logsButton = page.getByRole("button", { name: "Logs", exact: true }).filter({ visible: true }).first();
-    await logsButton.click();
+    await openLogs(page);
     const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Session Logs" }) });
     const log = dialog.locator('[data-game-section="logs"]');
     await expect(log).toContainText(`Turn ${TURNS} begins (newest) at the gatehouse.`);
@@ -118,7 +118,7 @@ test("a long Session Log shows edits to older lines and depth-limited regex scri
 
     await page.getByRole("button", { name: /close logs/i }).click();
     await expect(dialog).toBeHidden();
-    await logsButton.click();
+    await openLogs(page);
     await expect(log).toContainText(`Turn ${TURNS - 5} was rewritten.`);
     await expect(log).toContainText(`Turn ${TURNS} begins (newest) at the gatehouse.`);
   } finally {

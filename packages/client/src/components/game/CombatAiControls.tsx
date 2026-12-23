@@ -21,6 +21,7 @@ export function CombatAiControls({
   onChange,
   onOrders,
   className,
+  bare = false,
 }: {
   party: Member[];
   defaultController: CombatController;
@@ -30,6 +31,8 @@ export function CombatAiControls({
   onOrders?: (id: string, orders: CombatOrders | null) => void;
   /** GAME_SECTION_CLASS where the controls stand alone, outside another Game section. */
   className?: string;
+  /** In a window of its own, which has the title: nothing to fold. */
+  bare?: boolean;
 }) {
   const { t } = useTranslation();
   const leader = party.find((u) => u.hp > 0)?.id;
@@ -74,21 +77,10 @@ export function CombatAiControls({
   const orderLine = [...orderList.slice(0, 4), ...(orderList.length > 4 ? [`+${orderList.length - 4}`] : [])].join(
     ", ",
   );
-  return (
-    <details
-      data-game-section="combat-ai"
-      className={cn(
-        "relative z-10 shrink-0 border-b border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs text-[var(--foreground)]",
-        className,
-      )}
-    >
-      <summary className="cursor-pointer font-medium focus-visible:outline focus-visible:outline-[var(--primary)]">
-        {t("game.combat.ai.controls")}
-        {/* Each AI companion's orders, read while the panel is closed (hidden). */}
-        {orderLine && <span className="ml-2 font-normal text-[var(--muted-foreground)]">{orderLine}</span>}
-      </summary>
+  const rows = (
+    <>
       <p className="my-2 text-[var(--muted-foreground)]">{t("game.combat.ai.help")}</p>
-      <div className="max-h-40 space-y-2 overflow-y-auto">
+      <div className={cn("space-y-2", !bare && "max-h-40 overflow-y-auto")}>
         {party.map((member) => (
           <div key={member.id} className="flex flex-wrap items-center justify-between gap-2">
             <span>{describe(member)}</span>
@@ -149,6 +141,23 @@ export function CombatAiControls({
           </div>
         ))}
       </div>
+    </>
+  );
+  if (bare) return <div data-game-section="combat-ai">{rows}</div>;
+  return (
+    <details
+      data-game-section="combat-ai"
+      className={cn(
+        "relative z-10 shrink-0 border-b border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs text-[var(--foreground)]",
+        className,
+      )}
+    >
+      <summary className="cursor-pointer font-medium focus-visible:outline focus-visible:outline-[var(--primary)]">
+        {t("game.combat.ai.controls")}
+        {/* Each AI companion's orders, read while the panel is closed (hidden). */}
+        {orderLine && <span className="ml-2 font-normal text-[var(--muted-foreground)]">{orderLine}</span>}
+      </summary>
+      {rows}
     </details>
   );
 }

@@ -390,9 +390,19 @@ const words = (s) => String(s ?? '').toLowerCase().split(/[^a-z]+/).filter(Boole
 function byName(name) { if (!name) return null; if (named.has(name)) return named.get(name); NAMES ??= Object.keys(CAST).map((id) => [id, words(id)]).sort((a, b) => b[1].length - a[1].length || b[0].length - a[0].length);
   const has = new Set(words(name)), hit = NAMES.find(([, w]) => w.every((x) => has.has(x)))?.[0] ?? null; named.set(name, hit); return hit; }
 
+/** Bodies for tamed beasts whose names the bestiary doesn't hold: what a word in the name speaks of, else the family's own. */
+const TAME = [[/hornet|wasp/, /swarm/, 'swarm-of-wasps'], [/hornet|wasp|\bbee/, 'giant-wasp'], [/swarm|brood/, /rat|gnaw|cellar/, 'swarm-of-rats'], [/crow|rook|raven|magpie/, 'raven'], [/buzzard|condor|carrion/, 'vulture'], [/crane|swan|goose|heron|stork/, 'bladefeather-crane'], [/centipede|leg\b/, 'giant-centipede'], [/roach|scuttl/, 'glass-roach'], [/mite|tick/, 'mire-tick'], [/beetle|chitin|lancer/, 'giant-fire-beetle'], [/weaver|spider/, 'giant-spider'], [/viper|adder|snake|serpent/, 'poisonous-snake'], [/coil|eel|python|cobra|swallower/, 'constrictor-snake'], [/toad|frog/, 'giant-toad'], [/larva|hatchling/, 'vent-larva'], [/ape|monkey/, 'ape'], [/\bcat\b|panther|lynx|leopard/, 'panther'], [/dog|hound|cur\b|mutt|lurcher|k-9|stray/, 'mastiff'], [/hog|pig|tusk/, 'boar'], [/hulk|bear/, 'brown-bear'], [/rat|gnaw/, 'giant-rat'], [/wolf|lupine/, 'wolf']];
+const TAME_KIND = { gnawer: 'giant-rat', hound: 'mastiff', tusker: 'boar', 'great-beast': 'brown-bear', raptor: 'eagle', stinger: 'giant-wasp', serpent: 'constrictor-snake', stalker: 'dire-wolf' };
+/** How long (or tall, those who stand up) they are next to a person of 1.78. */
+const LONG = { rat: .95, rats: 1.1, eagle: 1.05, crane: 1.4, tick: .8, roach: .85, beetle: 1, beetles: 1.1, crawler: 1.35, wasp: .9, wasps: 1.1, spider: 1.15, snake: 1.4, frog: .95, larva: .9, ape: 1.35, panther: 1.6, wolf: 1.5, boar: 1.4, bear: 1.75, bull: 2, horse: 2.1, elk: 2.1 };
+/** The beast that goes with a tamer. pet: its name, then its family after a "~" (lib/tamed-beast.ts). Always a beast, never a person. */
+function petRole(pet) { const [name, family] = pet.split('~'), low = name.toLowerCase(), has = new Set(words(name)); byName(name);
+  const own = NAMES.find(([id, w]) => CAST[id].beast && w.every((x) => has.has(x)))?.[0], said = TAME.find((row) => row.slice(0, -1).every((re) => re.test(low)))?.at(-1), id = [own, said, TAME_KIND[family], 'mastiff'].find((x) => CAST[x]?.beast && CREATURES[CAST[x].kind]); return { ...CAST[id], id, long: id === 'raven' ? .7 : LONG[CAST[id].kind] ?? 1.4, seed: 1 + (hash(name) % 900) }; }
+
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */
 export function rolesFor(who) {
+  if (who.pet) return petRole(who.pet);
   if (who.png) return isStock(who.png) || readRecipe(who.png) ? { party: who.png } : null;
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
   if (who.ally) return { party: `/party-sprites/${FOLK[who.kit] ? who.kit : 'high_fantasy'}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ''}` };

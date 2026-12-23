@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, seedFight, startFight, withImports } from "./game-ruleset-fight-fixture.js";
+import { openItems } from "./game-screen.js";
 
 /**
  * Fire modes and off-hand attacks (#6875), on screen. In an Ember Roads game Juno's hunting bow says
@@ -48,7 +48,7 @@ test("a bow asks how it is used, and a volley shoots two arrows", async ({ page,
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Wings beat", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: "Hunting bow, worn", exact: true }).click();
     await expect(page.getByText("Modes: Volley (2 shots, -2 to hit, up to 2 targets)", { exact: true })).toBeVisible();
 
@@ -129,7 +129,7 @@ test("a nail in the other hand strikes on the quick budget after the first", asy
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Something stirs", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: /^Left nail/ }).click();
     await expect(
       page.getByText("Off hand (Quick), Marked for 2 rounds when a hit deals 2 or more", { exact: true }),

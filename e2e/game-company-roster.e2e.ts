@@ -11,7 +11,7 @@ import {
 } from "../packages/shared/src/index.js";
 import { openGamePage } from "./game-screen.js";
 
-test("the Party pane shows a fifth person in reserve and hires from the tavern board", async ({
+test("the menu shows a fifth person in reserve and hires from the tavern board", async ({
   page,
   request,
 }, testInfo) => {
@@ -71,7 +71,7 @@ test("the Party pane shows a fifth person in reserve and hires from the tavern b
     await openGame(page, chatId);
     const menu = await openGamePage(page, "Company");
     await menu.getByRole("tab", { name: "Hiring", exact: true }).click();
-    const board = menu.getByRole("region", { name: "Tavern hiring board" });
+    const board = menu.getByRole("region", { name: "Hiring board" });
     await expect(board).toBeVisible();
     const offered = await (await request.get(`/api/game/roster/hiring-board?chatId=${chatId}`)).json();
     const offer = offered.offers.find((one: { hired?: boolean }) => !one.hired);

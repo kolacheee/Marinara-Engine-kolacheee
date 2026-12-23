@@ -1,5 +1,6 @@
 import { PartySpriteProvider } from "./PartySpriteArt";
 import { figureKit } from "../../lib/party-sprite-member";
+import { tamedBeast } from "../../lib/tamed-beast";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
   audioConnectionSupportsGeneration,
@@ -820,6 +821,8 @@ type GamePartyMemberInfo = {
   partySprite?: unknown;
   /** What the card says they look like, for their 3D figure. */
   about?: string;
+  /** The tamed beast at their side (lib/tamed-beast.ts). */
+  beast?: string;
   nameColor?: string;
   dialogueColor?: string;
   canRemove?: boolean;
@@ -9490,7 +9493,14 @@ function GameSurfaceComponent({
       baseMembers.splice(1, 0, { id: guest.id, name: guest.name, avatarUrl: null, canRemove: false });
     }
 
-    return baseMembers;
+    // A tamer's beast is on their game card.
+    const cards = Array.isArray(chatMeta.gameCharacterCards) ? (chatMeta.gameCharacterCards as StoredMenuCard[]) : [];
+    return baseMembers.map((member) => {
+      const beast = tamedBeast(
+        cards.find((card) => String(card.name).toLowerCase() === member.name.toLowerCase())?.marinara,
+      );
+      return beast ? { ...member, beast } : member;
+    });
   }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, personaInfo, roomHumans]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
@@ -9794,10 +9804,12 @@ function GameSurfaceComponent({
   }, [activeChatId, overworldShown, setWorldView]);
   // What was being written belongs to the game it was written in.
   useEffect(() => () => useGameMenuStore.getState().setActing(false), [activeChatId]);
+  /** V: between the map, town or dungeon the party is in and the scene's picture. */
+  const togglePicture = dungeonMapOpen ? handleToggleDungeonView : gameWorld ? handleToggleWorldView : undefined;
   useGameKeys({
     enabled: !combatUiActive && !introCinematicActive && !replayActive && !experienceOwnsGame,
     hasCamp: !!gameWorld,
-    onTogglePicture: gameWorld ? handleToggleWorldView : undefined,
+    onTogglePicture: togglePicture,
   });
   // Live snapshot for the identity-stable combat seam (#5094): a package may
   // cache requestCombat at mount, so the callback must read CURRENT values, not
@@ -10244,7 +10256,6 @@ function GameSurfaceComponent({
   // A fight on a board takes the whole chat area while its screen is up: the map, the party bar and the
   // Game toolbar's bubbles step aside, and the chat list folds away, coming back as it was after.
   const boardFightOnScreen = useCombatScreenStore((state) => state.round !== null);
-  const tacticalShowing = useCombatScreenStore((state) => state.tacticalShowing);
   useEffect(() => {
     if (!boardFightOnScreen) return;
     useUIStore.getState().hideSidebarForFight(true);
@@ -13269,7 +13280,9 @@ function GameSurfaceComponent({
         compactHudReleaseWidthRef.current = null;
       }
 
-      const nextCompact = surfaceRect.width < 768 || estimatedOverlap || measuredOverlap || heldByPreviousOverlap;
+      // The new screen keeps them at its top, clear of the story at its foot.
+      const nextCompact =
+        surfaceRect.width < 768 || (!overhaulActive && (estimatedOverlap || measuredOverlap || heldByPreviousOverlap));
 
       setCompactLayout(nextCompact);
     };
@@ -13305,7 +13318,7 @@ function GameSurfaceComponent({
     // with no observer attached, so every compact decision that depends on the
     // overlap estimate rather than the width shortcut above stays wrong until a
     // window resize happens to run the measurement again (#5654).
-  }, [combatUiActive, hudSurfaceEl, normalizedWidgets.length]);
+  }, [combatUiActive, hudSurfaceEl, normalizedWidgets.length, overhaulActive]);
 
   // The minimap (and party sheet) float over the top left. Where it reaches over the narration column (tablets
   // sideways, a computer with side panes open), the narration and its choices start below it instead of under it
@@ -14837,12 +14850,12 @@ function GameSurfaceComponent({
     name: activeQuest.name,
     next: activeQuest.objectives.find((objective) => !objective.completed)?.text,
   };
-  const pictureLabel = localizeUi(overworldShown ? "game.hud.picture" : "game.hud.mapView");
+  const pictureLabel = localizeUi(overworldShown || dungeonShown ? "game.hud.picture" : "game.hud.mapView");
   // The new screens (components/game/GameHud.tsx): the story is a window over the walking view.
   const storyHud = overhaulActive
     ? {
         writing: !sessionInteractive || hostedRoom || pendingMapMove !== null,
-        onPicture: gameWorld && !dungeonShown ? handleToggleWorldView : undefined,
+        onPicture: togglePicture,
         pictureLabel,
         looks: (name: string) => {
           const wanted = name.trim().toLowerCase();
@@ -14856,7 +14869,7 @@ function GameSurfaceComponent({
             cards={paneCards}
             storedCard={storedMenuCard}
             hasPlaces={overworldShown}
-            onPicture={gameWorld && !dungeonShown ? handleToggleWorldView : undefined}
+            onPicture={togglePicture}
             pictureLabel={pictureLabel}
             story={story}
           />
@@ -15253,8 +15266,14 @@ function GameSurfaceComponent({
                         empty, with the map only in landscape (tablet panel p8-14). Phones keep it in the Map tab. */}
                     {/* Not under the open menu: its Map page would show the same map twice (panel p10-11). */}
                     {/* Nor in a 3D town: it covered the town's name, its weather and the way to the party's own doors.
-                        Nor over the 3D map: the screen is the map, and an empty box stood under its switch. */}
-                    <div className={cn("hidden", !gameMenuOpen && !overworldShown && "min-[720px]:block")}>
+                        Nor over the 3D map: the screen is the map, and an empty box stood under its switch.
+                        Nor in the new layout, whose menu has the map; a dungeon's own is under its name (gm-minimap). */}
+                    <div
+                      className={cn(
+                        "hidden",
+                        !overhaulActive && !gameMenuOpen && !overworldShown && "min-[720px]:block",
+                      )}
+                    >
                       <GameMapPanel
                         map={viewedMap}
                         maps={availableMaps}
@@ -16192,7 +16211,12 @@ function GameSurfaceComponent({
 
                 {/* The story's clocks (Capability API 1.342): small dials the player watches fill. */}
                 {!replayActive && !combatUiActive && !experienceOwnsGame && storyClocks.length > 0 && (
-                  <div className="pointer-events-none absolute left-3 top-14 z-30 max-w-[70%]">
+                  <div
+                    className={cn(
+                      "pointer-events-none absolute left-3 z-30 max-w-[70%]",
+                      overhaulActive ? "top-24" : "top-14",
+                    )}
+                  >
                     <StoryClockStrip clocks={storyClocks} />
                   </div>
                 )}
@@ -16211,7 +16235,10 @@ function GameSurfaceComponent({
                           travel buttons and took the list's clicks (Codex playtest 21). */}
                       <div
                         className={cn(
-                          "pointer-events-none absolute inset-x-[max(0.75rem,calc(50%-45rem))] bottom-24 hidden items-end justify-between md:flex",
+                          "pointer-events-none absolute hidden justify-between md:flex",
+                          overhaulActive
+                            ? cn("gm-skin gm-trackers", storyClocks.length > 0 && "has-clocks")
+                            : "inset-x-[max(0.75rem,calc(50%-45rem))] bottom-24 items-end",
                           overworldShown && !townShown ? "z-[24]" : "z-30",
                         )}
                       >
@@ -16519,37 +16546,6 @@ function GameSurfaceComponent({
 
         {overhaulActive && ovGameSettingsSlot && createPortal(renderOvGameSettings(), ovGameSettingsSlot)}
 
-        {/* The new layout has no game controls window, and switching between the map and the scene is
-          something a player does all game long: keep the switch on the surface, not only in Chat settings. */}
-        {/* not over a fight's board: it covered the board's "Player Phase" label (board playtest 12-19) */}
-        {overhaulActive &&
-          !introCinematicActive &&
-          !replayActive &&
-          !boardFightOnScreen &&
-          !tacticalShowing &&
-          !practiceOpen &&
-          dungeonMapOpen && (
-            <div
-              className={cn(
-                "pointer-events-auto absolute top-3 z-[30] flex gap-1.5",
-                // where the docked map holds the top-left corner (its title is what folds it: a dungeon, the scene),
-                // the switch stands at the top's middle, above the dungeon's name
-                !overworldShown ? "left-1/2 -translate-x-1/2" : "left-3",
-              )}
-              data-ov-view-switch
-            >
-              {dungeonMapOpen && (
-                <button
-                  type="button"
-                  onClick={handleToggleDungeonView}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white"
-                >
-                  {dungeonShown ? <Film size={13} /> : <MapIcon size={13} />}
-                  {dungeonShown ? t("game.dungeon.showScene") : t("game.dungeon.show")}
-                </button>
-              )}
-            </div>
-          )}
         {overhaulActive &&
           !introCinematicActive &&
           !replayActive &&
@@ -16557,13 +16553,21 @@ function GameSurfaceComponent({
           !combatUiActive &&
           !practiceOpen && (
             <div className="gm-hud gm-skin">
-              {dungeonShown ? null : (
+              <div className="grid justify-items-start gap-2">
                 <GameHudPlace
                   place={gameSnapshot?.location ?? undefined}
                   weather={gameSnapshot?.weather}
                   time={gameTimeLabel}
                 />
-              )}
+                {dungeonShown && keptDungeonMap ? (
+                  <div className="gm-window gm-minimap">
+                    <DungeonMiniMap
+                      map={keptDungeonMap}
+                      label={t("game.dungeon.miniMap", { name: keptDungeonMap.name })}
+                    />
+                  </div>
+                ) : null}
+              </div>
               <GameHudQuest quest={menuQuest} />
             </div>
           )}

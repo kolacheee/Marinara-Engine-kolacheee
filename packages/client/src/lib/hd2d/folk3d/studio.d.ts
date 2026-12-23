@@ -15,7 +15,7 @@ export interface Studio {
   live(recipe: Recipe): LivePerson;
   thumb(recipe: Recipe, view: StudioView, to: CanvasRenderingContext2D, width: number, height: number): void;
   /** A party member's picture from their walk sheet. False for a drawing that is no 3D person. */
-  figure(sheet: string, view: FigureView, to: CanvasRenderingContext2D, width: number, height: number): boolean;
+  figure(sheet: string, view: FigureView, to: CanvasRenderingContext2D, width: number, height: number): Promise<boolean>;
   /** The walk sheet as a PNG data URL, with the recipe inside. */
   sheet(recipe: Recipe): string;
   dispose(): void;

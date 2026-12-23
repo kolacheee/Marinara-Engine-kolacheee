@@ -42,7 +42,7 @@ export function CombatPracticeOffer() {
     setOpen(false);
   };
   return (
-    <div className={BAR_CLASS} data-testid="combat-practice-offer">
+    <div className="gm-skin gm-window gm-notice gm-practice" data-testid="combat-practice-offer">
       <GraduationCap size={16} aria-hidden="true" className="shrink-0" />
       <span className="min-w-0 flex-1 basis-48">{t("game.combat.practice.offer")}</span>
       <Button
@@ -175,7 +175,6 @@ function PracticeCoach({
     () => ({
       name: view?.party[0]?.name ?? "",
       partner: view?.enemies[0]?.name ?? t("game.combat.practice.partner"),
-      action: t("game.combat.director.begin", { name: view?.party[0]?.name ?? "" }),
     }),
     [view, t],
   );

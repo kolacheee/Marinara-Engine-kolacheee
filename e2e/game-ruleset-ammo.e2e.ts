@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, seedFight, startFight, withImports } from "./game-ruleset-fight-fixture.js";
+import { openItems } from "./game-screen.js";
 
 /**
  * Ammunition and reloading (#6871), on screen. In an Ember Roads game Juno holds her hunting bow and
@@ -60,7 +60,7 @@ test("a bow shoots what its archer carries, and a won fight picks some of it up"
     });
 
     // The bow says what it shoots.
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: "Hunting bow, worn", exact: true }).click();
     await expect(
       page.getByText("Ammunition: Arrow, 2 an attack, 50% picked up after a won fight", { exact: true }),
@@ -132,7 +132,7 @@ test("an empty pistol is reloaded from the fight menu, and stays loaded on its s
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Something stirs", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: "Watch pistol, worn", exact: true }).click();
     await expect(page.getByText("Holds 1, reload (Act)", { exact: false })).toBeVisible();
     await expect(page.getByText("0 of 1 loaded", { exact: true })).toBeVisible();

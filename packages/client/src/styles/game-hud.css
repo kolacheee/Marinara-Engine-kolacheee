@@ -26,6 +26,17 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+/* a dungeon's floor, under its name; on a phone the menu's map has it */
+.gm-minimap {
+  width: 12rem;
+  padding: 0.625rem;
+  background: rgb(27 19 40 / 0.86);
+}
+@media (max-width: 767px), (max-height: 560px) {
+  .gm-minimap {
+    display: none;
+  }
+}
 .gm-place > span::first-letter {
   text-transform: uppercase;
 }
@@ -86,6 +97,24 @@
   border-color: transparent;
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+/* the story's own trackers: under the place on the left, under the quest and the view's buttons on the right */
+.gm-trackers {
+  --marinara-chat-chrome-panel-bg: rgb(27 19 40 / 0.9);
+  --marinara-chat-chrome-panel-title: var(--gm-gold);
+  inset: 6rem 0.75rem auto;
+  align-items: flex-start;
+}
+.gm-trackers > * {
+  /* their small letters, readable at arm's length */
+  zoom: 1.2;
+}
+.gm-trackers.has-clocks > :first-child {
+  margin-top: 3.5rem;
+}
+.gm-trackers > :last-child {
+  margin-top: 4.5rem;
 }
 
 /* ─── The party and the keys ─── */

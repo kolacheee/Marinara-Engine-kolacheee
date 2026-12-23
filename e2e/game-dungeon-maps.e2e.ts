@@ -107,7 +107,7 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     // The map the Engine made is the one the seed makes (nothing random on the way).
     const cells = dungeonFromGameDungeonMap(kept);
     // A crypt is laid out to a plan (building plans): its levels and rooms by name, the way in in its hall.
-    await expect(page.getByRole("status").filter({ hasText: /The Old Crypt · .+ · in the hall/u })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /The Old Crypt .+ · in the hall/u })).toBeVisible();
     const leave = page.getByRole("button", { name: "Leave by the stairs", exact: true });
     await expect(leave).toBeVisible();
 
@@ -127,10 +127,8 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     await expect(page.locator("[data-dungeon3d]")).toHaveAttribute("data-dungeon3d", "ready", { timeout: 60_000 });
     type Dg = { screenOf(x: number, y: number): { x: number; y: number } };
     const canvas = page.locator("[data-dungeon3d-canvas]");
-    // The docked map shows the crypt's own floor; folded, so the walk below reads the whole canvas.
+    // The crypt's own floor is under its name.
     await expect(page.locator('[data-component="DungeonMiniMap"]')).toBeVisible();
-    await page.locator('[data-tour="game-map"] > [role="button"]').first().click();
-    await expect(page.locator('[data-component="DungeonMiniMap"]')).toHaveCount(0);
     let here = kept.at;
     let missed = 0;
     const walkTo = async (target: { x: number; y: number }) => {

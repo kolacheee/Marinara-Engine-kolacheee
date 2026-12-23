@@ -133,12 +133,12 @@ for (const walled of [false, true]) {
         .getByRole("button", { name: /Sight Caster/ })
         .first()
         .click({ timeout: 40_000 });
-      await battle.getByRole("button", { name: "Skills", exact: true }).click();
+      await battle.getByRole("button", { name: /^Skills/ }).click();
       await battle.getByRole("button", { name: /Bolt/ }).click();
-      const none = battle.getByText(/^No targets in range/);
+      const none = battle.getByText(/^No target in range/);
       if (walled) await expect(none).toBeVisible();
       else {
-        await expect(battle.getByText("Select a target", { exact: false }).first()).toBeVisible();
+        await expect(battle.getByRole("heading", { name: "Target", exact: true })).toBeVisible();
         await expect(none).toHaveCount(0);
       }
     } finally {

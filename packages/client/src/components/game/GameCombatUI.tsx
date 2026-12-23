@@ -12,22 +12,10 @@ import { RulesetSpendToggle } from "./RulesetSpendToggle";
 // - Floating damage numbers
 // - Status effect icons
 // - Victory / defeat overlays
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { marinaraSkillEstimateLabel } from "../../lib/marinara-skill-estimate";
 import { cn } from "../../lib/utils";
-import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { useRenderTimer } from "../../lib/perf-diagnostics";
-import { useOverhaulLook } from "../../stores/overhaul.store";
 import { audioManager } from "../../lib/game-audio";
 import { getOrCreateCachedTTSAudioBlob } from "../../lib/tts-audio-cache";
 import {
@@ -41,6 +29,7 @@ import { ttsService } from "../../lib/tts-service";
 import { useGameAssetManifest } from "../../hooks/use-game-assets";
 import { useCombatRound } from "../../hooks/use-game";
 import { useTTSConfig } from "../../hooks/use-tts";
+import { useGameMenuStore } from "../../stores/game-menu.store";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { AnimatedText } from "./AnimatedText";
 import {
@@ -67,26 +56,33 @@ import type {
 import { RulesetCombatMenu } from "./RulesetCombatMenu";
 import { RulesetInHand } from "./RulesetInHand";
 import {
-  Heart,
-  Droplets,
-  Sword,
-  Shield,
-  Sparkles,
   Backpack,
-  Wind,
-  Skull,
-  Zap,
-  ChevronRight,
-  Trophy,
-  SkullIcon,
-  ScrollText,
-  X,
+  Flag,
+  Menu,
   Pause,
   Play,
   RotateCcw,
+  ScrollText,
+  Shield,
+  Sparkles,
+  Sword,
+  Users,
   VolumeX,
+  Wind,
+  Zap,
 } from "lucide-react";
 import { CombatSpoils } from "./CombatSpoils";
+import {
+  FightEnd,
+  FightersList,
+  FightMenu,
+  FightOrder,
+  FightParty,
+  fightTakesKey,
+  FightTarget,
+  FightWindow,
+} from "./FightHud";
+import { Key } from "./menu/parts";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { TokenPicture } from "./TokenPicture";
 import { FightScenery } from "./FightScenery";
@@ -102,15 +98,6 @@ import { COMBAT_NARRATION_MAX_BEATS, type CombatNarrationBeat } from "@marinara-
 import type { TFunction } from "i18next";
 import { Spinner } from "../ui/Spinner";
 import { NARROW_PHONE_QUERY, useMatchMedia } from "../../hooks/use-match-media";
-import { useDismiss } from "../../hooks/use-dismiss";
-
-type CombatantCardStyle = CSSProperties & {
-  "--combat-card-width": string;
-  "--combat-avatar-size": string;
-  "--combat-dialogue-width": string;
-  "--combat-dialogue-max-height": string;
-  "--combat-info-width": string;
-};
 
 type CombatSkillType = NonNullable<Combatant["skills"]>[number]["type"];
 type CombatStatusStat = NonNullable<Combatant["statusEffects"]>[number]["stat"];
@@ -144,17 +131,6 @@ function normalizeCombatSkillType(value: unknown): CombatSkillType {
 
 function combatSkillTargetsAllies(type: CombatSkillType | undefined): boolean {
   return type === "heal" || type === "buff";
-}
-
-function combatSkillTargetsEnemies(type: CombatSkillType | undefined): boolean {
-  return type === "attack" || type === "debuff";
-}
-
-function combatSkillTypeLabelKey(type: CombatSkillType): string {
-  if (type === "heal") return "ui.game.gamecombatui.heal";
-  if (type === "buff") return "ui.game.gamecombatui.buff";
-  if (type === "debuff") return "ui.game.gamecombatui.debuff";
-  return "ui.game.gamecombatui.atk";
 }
 
 function combatSkillDescriptionKey(type: CombatSkillType): string {
@@ -397,10 +373,6 @@ function sanitizeCombatantForRound(combatant: Combatant): Omit<Combatant, "sprit
   };
 }
 
-type MobileDrawerKind = null | "mechanics" | "cues" | "log" | "party";
-
-// Types
-
 type CombatPhase =
   | "intro"
   | "player-turn"
@@ -434,8 +406,6 @@ interface CombatLogEntry {
   /** The blow's numbers, shown after its prose ("24 damage!"). */
   tail?: string;
 }
-
-type CombatImpactTone = "hit" | "critical" | "miss" | "heal" | "reaction";
 
 type CombatVoiceEntry =
   { status: "loading"; urls?: undefined } | { status: "ready"; urls: string[] } | { status: "error"; urls?: undefined };
@@ -502,6 +472,10 @@ interface GameCombatUIProps {
     outcome?: "victory" | "defeat" | "flee";
     /** What the won fight gave, once it is over. */
     spoils?: import("@marinara-engine/shared").DirectedCombatView["spoils"];
+    /** What the acting fighter has loaded or channels, with its choices, for the command window. */
+    loads?: (actor: Combatant) => ReactNode;
+    /** What else is worth knowing of the fighters (a boss's points, reactions left). */
+    notes?: string[];
     onAction: (action: CombatPlayerAction) => void;
     onControl: (id: string, controller: "manual" | "ai") => void;
     /** The director's log, its lines already in the player's language: what the combat log shows. */
@@ -548,8 +522,6 @@ interface GameCombatUIProps {
   onInventoryItemUsed?: (itemName: string) => void | Promise<void>;
   /** Mirrors internal combatant HP/status changes back to the game surface. */
   onCombatantsChange?: (party: Combatant[], enemies: Combatant[]) => void;
-  /** Opens the full inventory panel for inspection/management. */
-  onOpenInventory?: () => void;
   /** Lets the GM adjudicate a freeform combat maneuver. */
   onCustomInstruction?: (instruction: string) => void;
   /** GM narration to display alongside combat. */
@@ -577,12 +549,12 @@ interface GameCombatUIProps {
 // Constants
 
 const ACTION_MENU = [
-  { id: "attack", label: "Attack", icon: Sword, color: "text-red-400" },
-  { id: "skill", label: "Skills", icon: Sparkles, color: "text-blue-400" },
-  { id: "custom", label: "Special", icon: Zap, color: "text-violet-300" },
-  { id: "defend", label: "Defend", icon: Shield, color: "text-amber-400" },
-  { id: "item", label: "Items", icon: Backpack, color: "text-green-400" },
-  { id: "flee", label: "Flee", icon: Wind, color: "text-gray-400" },
+  { id: "attack", icon: Sword },
+  { id: "skill", icon: Sparkles },
+  { id: "custom", icon: Zap },
+  { id: "defend", icon: Shield },
+  { id: "item", icon: Backpack },
+  { id: "flee", icon: Wind },
 ] as const;
 
 const COMBAT_SFX = {
@@ -786,7 +758,6 @@ export function GameCombatUI({
   onCombatEnd,
   onInventoryItemUsed,
   onCombatantsChange,
-  onOpenInventory,
   onCustomInstruction,
   narration,
   combatDialogue = [],
@@ -824,7 +795,6 @@ export function GameCombatUI({
   const [damagePopups, setDamagePopups] = useState<DamagePopup[]>([]);
   const [roundResult, setRoundResult] = useState<CombatRoundResult | null>(null);
   const [animatingActionIndex, setAnimatingActionIndex] = useState(-1);
-  const [actionMenuIndex, setActionMenuIndex] = useState(0);
   const [customInstruction, setCustomInstruction] = useState("");
   const [customInstructionPending, setCustomInstructionPending] = useState(false);
   const [customInstructionSawStreaming, setCustomInstructionSawStreaming] = useState(false);
@@ -846,23 +816,14 @@ export function GameCombatUI({
 
   const popupCounter = useRef(0);
   const combatLogCounter = useRef(0);
-  const combatLogEndRef = useRef<HTMLDivElement | null>(null);
-  const actionPanelRef = useRef<HTMLDivElement>(null);
-  const actionPanelHeight = useRef(0);
   const introTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const combatVoiceAudioRef = useRef<HTMLAudioElement | null>(null);
   const combatVoiceCacheRef = useRef<Map<string, CombatVoiceEntry>>(new Map());
   const combatVoicePendingRef = useRef<Map<string, AbortController>>(new Map());
   const combatVoiceSequenceRef = useRef(0);
   const lastAutoPlayedCombatVoiceGroupRef = useRef<string | null>(null);
-  // Mobile is treated as a separate render path below — `isMobile` toggles
-  // between the existing desktop tree and a sticky-bottom-action-sheet layout. Drawers
-  // (Mechanics / Cues / Log / Party) replace inline panels that don't fit on small screens.
-  // Tailwind's `sm` boundary, so the desktop classes (`sm:`, `md:`, `lg:`, `xl:`) still apply on the desktop branch.
+  // A phone shows one line of battle dialogue at a time, over the party.
   const isMobile = useMatchMedia(NARROW_PHONE_QUERY);
-  // Fights stand east-west on wide screens, foes left and party right; phones keep the stacked stage.
-  const eastWest = !isMobile;
-  const crowdedStage = enemies.length > 4 || party.length > 4;
   // The fighters as 3D figures on their cards' spots, where the browser can draw them.
   const [failed3d, setFailed3d] = useState(false);
   const stage3d = useRef<Stage3dApi | null>(null);
@@ -876,77 +837,19 @@ export function GameCombatUI({
   );
   /** Where the fighters furthest back stand: the ground behind the fight reaches past them. */
   const [backFeet, setBackFeet] = useState<number | null>(null);
-  const eastWestStageRef = useRef<HTMLDivElement>(null);
-  const [eastWestBox, setEastWestBox] = useState<{ width: number; height: number } | null>(null);
+  /** The ground the fighters stand on, as large as the windows leave it. */
+  const stageBoxRef = useRef<HTMLDivElement>(null);
+  const [stageBox, setStageBox] = useState<{ width: number; height: number } | null>(null);
   useEffect(() => {
-    const stage = eastWestStageRef.current;
-    if (!eastWest || !stage || typeof ResizeObserver === "undefined") return;
+    const stage = stageBoxRef.current;
+    if (!stage) return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setEastWestBox({ width: entry.contentRect.width, height: entry.contentRect.height });
+      if (entry)
+        setStageBox({ width: Math.round(entry.contentRect.width), height: Math.round(entry.contentRect.height) });
     });
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [eastWest]);
-  // What a full card takes besides its art (a two-line name, stamina, MP, an aura's row), read off the
-  // cards on screen: guessed too low, a short stage pushed portraits under its top edge and MP bars
-  // under the menu.
-  const [cardChrome, setCardChrome] = useState(110);
-  useLayoutEffect(() => {
-    const stage = eastWestStageRef.current;
-    if (!eastWest || !stage) return;
-    let tallest = 0;
-    for (const card of stage.querySelectorAll<HTMLElement>("[data-stage-card='full']")) {
-      const art = card.querySelector<HTMLElement>("[data-stage-art]");
-      if (art) tallest = Math.max(tallest, card.offsetHeight - art.offsetHeight);
-    }
-    // Only ever grows: a wider card fits its name on one line, and the size would flip back and forth.
-    setCardChrome((known) => Math.max(known, tallest));
-  }, [eastWest, eastWestBox, enemies, party]);
-  // One card size for both sides, fitting the tallest column in the stage height and every column in its width.
-  const eastWestLayout = useMemo(() => {
-    if (!eastWest || !eastWestBox) return undefined;
-    // A side stands in one or two lines, never more, however low the stage or many the fighters (owner, 12-23).
-    // First full cards: a line is 120px across (the card's name and bars), 24px between lines, 48px between the
-    // sides and 48px of padding. The art is what's left of the line's height after each card's name and bars.
-    const lines = [...stageColumns(enemies, "enemy"), ...stageColumns(party, "player")];
-    const count = Math.max(1, lines.length);
-    const tallest = Math.max(1, ...lines.map((line) => line.length));
-    const { width, height } = eastWestBox;
-    const between = Math.max(0, count - 2);
-    if (count * 120 + between * 24 + 48 + 48 <= width) {
-      const room = (height - (tallest - 1) * 8) / tallest - cardChrome;
-      // A figure is taller than its square, and wants room to swing: bigger squares, as wide as fit, with
-      // room between those in line (FIGURE_HEAD) so nobody's head is behind the bars of whoever stands above.
-      const art = stands
-        ? Math.min(190, (width - 96 - between * 24) / (count + 1) - 24, room / (1 + FIGURE_HEAD))
-        : Math.min(96, room);
-      if (art >= (stands ? 64 : 32)) return { artSize: Math.round(art), tight: false, beside: 0, slant: 0 };
-    }
-    // Too long a line for that: name and HP only, under the art (84px across, 104px with figures) or beside it
-    // (BESIDE), whichever leaves the bigger art.
-    const each = (height - (tallest - 1) * 4) / tallest;
-    const across = (width - 72 - between * 8) / count;
-    const under =
-      across < (stands ? 104 : 84)
-        ? 0
-        : Math.min(stands ? 110 : 56, across - 8, (each - 58) / (stands ? 1 + FIGURE_HEAD : 1));
-    const plate = across < 200 ? 88 : BESIDE;
-    const beside = Math.min(
-      stands ? 110 : 72,
-      (across - plate - 14) / (stands ? 1 + (tallest - 1) * BESIDE_SLANT[0] : 1),
-      (height - (tallest - 1) * 4 - tallest * 12) / (tallest + (stands ? (tallest - 1) * BESIDE_HEAD : 0)),
-    );
-    const artSize = Math.round(Math.max(24, under, beside));
-    if (beside <= under) return { artSize, tight: true, beside: 0, slant: 0 };
-    const slant = (across - plate - 14 - artSize) / Math.max(1, (tallest - 1) * artSize);
-    return {
-      artSize,
-      tight: true,
-      beside: plate,
-      slant: stands ? Math.max(BESIDE_SLANT[0], Math.min(BESIDE_SLANT[1], slant)) : 0,
-    };
-  }, [eastWest, eastWestBox, cardChrome, enemies, party, stands]);
-  const [openDrawer, setOpenDrawer] = useState<MobileDrawerKind>(null);
+  }, []);
 
   const appendCombatLog = useCallback(
     (text: string, tone: CombatLogEntry["tone"] = "action", told?: { beat: string; tail: string }) => {
@@ -1053,25 +956,6 @@ export function GameCombatUI({
     const timer = setTimeout(flushDirected, 15_000);
     return () => clearTimeout(timer);
   }, [directedWaits, directedLog, flushDirected]);
-  // The phone stage scrolls when the action panel under it grows (a target or skill list): it stays at its
-  // foot, so the party's HP and MP bars stay in view and the room above the foes goes first (game panel 6, M3).
-  const stageObserver = useRef<ResizeObserver | null>(null);
-  const stageRef = useCallback((el: HTMLDivElement | null) => {
-    stageObserver.current?.disconnect();
-    stageObserver.current = null;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const keepFoot = () => {
-      if (el.scrollHeight > el.clientHeight + 1) el.scrollTop = el.scrollHeight;
-    };
-    keepFoot();
-    stageObserver.current = new ResizeObserver(keepFoot);
-    stageObserver.current.observe(el);
-  }, []);
-  // The new layout has no floating buttons over the stage, so the newest blow shows at its top, clear of the
-  // party's bars; the old layout keeps it at the foot, clear of its buttons.
-  const blowAtTop = useOverhaulLook();
-  // Figures act out the blow a phone's banner tells: it lies between the two sides, not over their heads.
-  const bannerSpot = stands && !crowdedStage ? "top-[47%] -translate-y-1/2" : null;
   // The newest blow stays up a while, longer once its prose is in, then makes way for the stage.
   const directedBlowTold = directedBlow?.beat ? narrated.has(directedBlow.beat) : false;
   useEffect(() => {
@@ -1085,30 +969,6 @@ export function GameCombatUI({
       setCombatLogEntries([{ id: "combat-start", text: narration, tone: "system" }]);
     }
   }, [combatLogEntries.length, narration]);
-
-  useEffect(() => {
-    // Only the log's own box: scrolling its end into view also scrolled the menu above it out of sight.
-    const box = combatLogEndRef.current?.closest(".overflow-y-auto");
-    if (box) box.scrollTop = box.scrollHeight;
-  }, [combatLogEntries.length]);
-
-  // Beside each other the fighters stand in whatever room the panel leaves, so a panel that shrinks and grows with every
-  // menu and every line of the log makes the whole stage jump. It keeps the greatest height it has had in this fight.
-  useLayoutEffect(() => {
-    const panel = actionPanelRef.current;
-    if (!panel) return;
-    if (!eastWest) {
-      panel.style.minHeight = "";
-      actionPanelHeight.current = 0;
-      return;
-    }
-    const height = Math.round(
-      Math.min(Math.max(actionPanelHeight.current, panel.offsetHeight), window.innerHeight * 0.38),
-    );
-    if (height === actionPanelHeight.current) return;
-    actionPanelHeight.current = height;
-    panel.style.minHeight = `${height}px`;
-  });
 
   const visibleCombatDialogue = useMemo(() => {
     const combatants = [...party, ...enemies];
@@ -1355,14 +1215,6 @@ export function GameCombatUI({
   const activeMobileCombatDialogueKey = activeMobileCombatDialogue
     ? buildCombatDialogueLineKey(activeMobileCombatDialogue)
     : null;
-  const activeMobileCombatDialogueMatch = activeMobileCombatDialogue
-    ? findDialogueCombatant(activeMobileCombatDialogue, party, enemies)
-    : null;
-  const activeMobileCombatDialogueIsEnemy =
-    activeMobileCombatDialogueMatch?.combatant.side === "enemy" ||
-    (!activeMobileCombatDialogueMatch &&
-      !!activeMobileCombatDialogue &&
-      !voicedCombatSpeakerSet.has(normalizeTTSCharacterName(activeMobileCombatDialogue.character)));
   const showNextMobileCombatDialogue = useCallback(() => {
     if (!isMobile || !activeMobileCombatDialogue || !activeMobileCombatDialogueKey) return;
     const currentIndex = displayableCombatDialogue.findIndex(
@@ -1659,15 +1511,10 @@ export function GameCombatUI({
     (selectedAction === "item" &&
       combatItemTargetsAllies(selectedItemEffect) &&
       !combatItemTargetsEnemies(selectedItemEffect));
-  const selectingEnemyTarget =
-    selectedAction === "attack" ||
-    (selectedAction === "skill" && combatSkillTargetsEnemies(selectedSkill?.type)) ||
-    (selectedAction === "item" && combatItemTargetsEnemies(selectedItemEffect));
   const activeCombatAction =
     phase === "animating" && roundResult && animatingActionIndex >= 0
       ? (roundResult.actions[animatingActionIndex] ?? null)
       : null;
-  const activeImpactTone = activeCombatAction ? getCombatImpactTone(activeCombatAction) : null;
 
   const combatSpriteSuggestion = useMemo(() => {
     if (phase === "victory") {
@@ -1856,28 +1703,6 @@ export function GameCombatUI({
       : phase === "resolving" || phase === "intro"
         ? undefined
         : (directed?.actorId ?? activePlayer?.id);
-  const figureStage = overworld3dOn() && !failed3d && (
-    <Stage3dFigures
-      party={party}
-      enemies={enemies}
-      fight={`${chatId}:${directed?.instanceId ?? ""}`}
-      indoors={["castle", "mansion", "dungeon", "cave", "spaceship"].includes(environment ?? "")}
-      activeId={actingId}
-      targetIds={
-        phase !== "target-select"
-          ? []
-          : [...(selectingEnemyTarget ? enemies : []), ...(selectingAllyTarget ? party : [])]
-              .filter((one) => one.hp > 0)
-              .map((one) => one.id)
-      }
-      outcome={phase === "victory" || phase === "defeat" ? phase : null}
-      stage={stage3d}
-      onFigures={showFigures}
-      onFeet={setBackFeet}
-      onFailed={() => setFailed3d(true)}
-    />
-  );
-
   const backdrop = scenery && overworld3dOn() && (
     <FightScenery
       environment={environment}
@@ -2228,6 +2053,7 @@ export function GameCombatUI({
         defaultController="ai"
         // A ruleset fight has no queued orders and lets anybody be handed over at any point, so the
         // only thing that locks the toggle is a step already on its way to the server.
+        bare
         locked={rulesetFight ? rulesetFight.busy : phase !== "player-turn" || Object.keys(queuedOrders).length > 0}
         onChange={(id, controller) => {
           if (directed) {
@@ -2243,1695 +2069,638 @@ export function GameCombatUI({
     </>
   );
 
-  // Keyboard navigation for action menu
+  // The windows over the fight, one at a time.
+  const [over, setOver] = useState<"tools" | "log" | "fighters" | "orders" | null>(null);
+  const tools = [
+    { id: "log" as const, key: "L", label: localizeUi("game.fight.log"), icon: ScrollText },
+    { id: "fighters" as const, key: "I", label: localizeUi("game.fight.fighters"), icon: Users },
+    { id: "orders" as const, key: "O", label: localizeUi("game.fight.orders"), icon: Flag },
+  ];
   useEffect(() => {
-    // The ruleset's own menu is a list of ordinary buttons, reached with Tab, so the Classic
-    // menu's arrow keys must not also be sending Classic actions the fight would refuse.
-    if (phase !== "player-turn" || rulesetFight) return;
-
-    const handleKey = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLElement &&
-        e.target.closest(
-          "input, select, [role='combobox'], textarea, summary, [data-chat-floating-panel], [role='dialog']",
-        )
-      )
-        return;
-      if (e.key === "ArrowUp" || e.key === "w") {
-        e.preventDefault();
-        setActionMenuIndex((i) => (i - 1 + actionMenu.length) % actionMenu.length);
-        playSfx(COMBAT_SFX.menuHover);
-      } else if (e.key === "ArrowDown" || e.key === "s") {
-        e.preventDefault();
-        setActionMenuIndex((i) => (i + 1) % actionMenu.length);
-        playSfx(COMBAT_SFX.menuHover);
-      } else if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        handleActionSelect(actionMenu[actionMenuIndex % actionMenu.length]!.id);
-      }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || !fightTakesKey(event)) return;
+      const window = { l: "log", i: "fighters", o: "orders" }[event.key.toLowerCase()];
+      if (!window) return;
+      event.preventDefault();
+      setOver(window as "log" | "fighters" | "orders");
     };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [phase, actionMenuIndex, handleActionSelect, playSfx, actionMenu, rulesetFight]);
+  // Who is aimed at: whoever was last, while they stand, else the first in the front line.
+  const [aim, setAim] = useState<string | null>(null);
+  const targets =
+    phase === "target-select"
+      ? (selectingAllyTarget ? party : [...enemies].sort((a, b) => rowOf(a) - rowOf(b))).filter((one) => one.hp > 0)
+      : [];
+  const aimed = targets.find((one) => one.id === aim) ?? targets[0];
 
-  // Mobile layout state
-  // Keyboard parity for tablets / external keyboards: Escape dismisses the drawer, like its close button and a tap on
-  // its backdrop. The backdrop is the press outside, and the drawer never closed on Back.
-  const drawerRef = useRef<HTMLDivElement | null>(null);
-  useDismiss(drawerRef, !!openDrawer, () => setOpenDrawer(null), { outsideClick: false, back: false });
+  const figureStage = overworld3dOn() && !failed3d && (
+    <Stage3dFigures
+      party={party}
+      enemies={enemies}
+      fight={`${chatId}:${directed?.instanceId ?? ""}`}
+      indoors={["castle", "mansion", "dungeon", "cave", "spaceship"].includes(environment ?? "")}
+      activeId={actingId}
+      targetIds={aimed ? [aimed.id] : []}
+      outcome={phase === "victory" || phase === "defeat" ? phase : null}
+      stage={stage3d}
+      onFigures={showFigures}
+      onFeet={setBackFeet}
+      onFailed={() => setFailed3d(true)}
+    />
+  );
 
-  // Render
+  const toMenu = () => {
+    setPhase("player-turn");
+    setSelectedAction(null);
+    setSelectedSkillId(null);
+    setSelectedItemName(null);
+    setCustomInstruction("");
+  };
 
-  if (isMobile) {
-    return (
-      <div className="absolute inset-0 z-30 flex h-full flex-col overflow-hidden">
-        {backdrop}
-        {/* Intro overlay */}
-        {phase === "intro" && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/85 animate-in fade-in duration-300">
-            <div className="flex flex-col items-center gap-3 px-6 text-center animate-in zoom-in-50 duration-500">
-              <Sword className="h-9 w-9 text-red-400" />
-              <AnimatedText
-                html={localizeUi("game.combat.banner.battleStart")}
-                className="text-xl font-bold tracking-wide text-white"
-              />
-              <span className="text-xs text-white/60">{enemies.map((e) => e.name).join(", ")}</span>
-            </div>
-          </div>
-        )}
+  const skillCommands = (activePlayer?.skills ?? [])
+    .filter((skill) => !skill.reaction)
+    .map((skill) => {
+      const why = skill.readyIn
+        ? localizeUi("game.combat.marinara.readyIn", { turns: skill.readyIn })
+        : skill.unavailable && SKILL_REASONS[skill.unavailable]
+          ? localizeUi(SKILL_REASONS[skill.unavailable]!)
+          : skill.takesAction && !skill.unavailable
+            ? localizeUi("game.combat.marinara.bonusSpent")
+            : null;
+      return {
+        id: skill.id,
+        label: skill.name,
+        note: skillCostLabel(skill, localizeUi),
+        detail: [
+          why,
+          marinaraSkillEstimateLabel(skill, localizeUi),
+          skill.description || localizeUi(combatSkillDescriptionKey(skill.type)),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        disabled:
+          // A Classic Marinara skill says itself why it can't be used now (cost, cooldown, once a fight).
+          !!skill.unavailable ||
+          (activePlayer?.skillCooldowns?.[skill.id] ?? 0) > 0 ||
+          (skill.slotLevel
+            ? (activePlayer?.spellSlots?.[String(skill.slotLevel)] ?? 0) <= 0
+            : (activePlayer?.mp ?? 0) < skill.mpCost),
+        onPick: () => {
+          // A skill on the user, the whole party or every foe has no one to pick: it goes at once.
+          if (skill.aims === "self" || skill.aims === "party" || skill.aims === "all-enemies") {
+            playSfx(COMBAT_SFX.magic);
+            resolveRound({ type: "skill", skillId: skill.id, targetId: activePlayer!.id });
+            return;
+          }
+          playSfx(COMBAT_SFX.menuSelect);
+          setSelectedAction("skill");
+          setSelectedSkillId(skill.id);
+          setSelectedItemName(null);
+          setPhase("target-select");
+        },
+      };
+    });
 
-        {/* Middle: touch battle stage */}
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-          {phase === "animating" && roundResult && animatingActionIndex >= 0 && (
-            <div
-              data-game-section="combat-banner"
-              className={cn(
-                GAME_SECTION_CLASS,
-                "pointer-events-none absolute inset-x-2 z-10 rounded-lg border border-white/10 bg-black/75 px-3 py-2 backdrop-blur-md",
-                bannerSpot ?? "top-2",
-              )}
-            >
-              <ActionNarration
-                action={roundResult.actions[animatingActionIndex]!}
-                allCombatants={allCombatants}
-                told={narrated.get(classicBeatId(roundResult, animatingActionIndex))}
-              />
-            </div>
-          )}
-          {directedBlow && phase !== "resolving" && (
-            // A phone keeps the log in a drawer, so a directed fight's newest blow is shown at the foot of the
-            // stage, clear of the floating buttons along its top.
-            <div
-              data-game-section="combat-banner"
-              className={cn(
-                GAME_SECTION_CLASS,
-                "pointer-events-none absolute inset-x-2 z-10 rounded-lg border border-white/10 bg-black/75 px-3 py-2 text-sm leading-snug text-white/85 backdrop-blur-md",
-                bannerSpot ?? (blowAtTop ? "top-2" : "bottom-2"),
-              )}
-            >
-              <CombatLogLine
-                entry={directedBlow}
-                told={directedBlow.beat ? narrated.get(directedBlow.beat) : undefined}
-              />
-            </div>
-          )}
-          {phase === "resolving" && !directed?.paused && (
-            <div
-              data-game-section="combat-banner"
-              className={cn(
-                GAME_SECTION_CLASS,
-                "absolute inset-x-2 top-2 z-10 flex items-center gap-2 rounded-lg border border-white/10 bg-black/75 px-3 py-2 text-xs text-white/70 backdrop-blur-md",
-              )}
-            >
-              <Spinner size="sm" className="text-white" />
-              {selectedAction === "custom"
-                ? localizeUi("ui.game.gamecombatui.theGameMasterIsAdjudicatingYourManeuver")
-                : localizeUi("ui.game.gamecombatui.resolvingActions")}
-            </div>
-          )}
-
-          {figureStage}
-          <div
-            ref={stageRef}
-            // Both rows are sized to their cards, foes at the top and the party at the foot: WebKit squeezed the
-            // party's auto row to 34 px beside a 1fr row, which cut it off at the avatars (game panel 6, M3).
-            className={cn(
-              "relative z-0 grid min-h-0 flex-1 content-between overflow-y-auto overflow-x-hidden px-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-              // A whole company beside the party scrolls in what the foes leave, so they stay in reach.
-              party.length > 6 ? "grid-rows-[max-content_minmax(0,1fr)]" : "grid-rows-[auto_max-content]",
-              // A crowded stage (more than four on a side) spends its height on cards, not spacing.
-              crowdedStage ? "gap-y-2 py-1" : "gap-y-[clamp(1.25rem,5svh,2.5rem)] py-[clamp(0.5rem,2svh,1rem)]",
-            )}
-          >
-            <div
-              className={cn(
-                // A scroll box's automatic minimum height is 0: hold it to its cards.
-                "min-h-min overflow-x-auto overflow-y-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                // Clear of the floating buttons over the stage's top (about 44px).
-                crowdedStage ? "pt-11" : "pt-[clamp(2.75rem,9svh,4rem)]",
-              )}
-            >
-              <div
-                className={cn(
-                  "items-start justify-center gap-x-[clamp(0.25rem,1.5vw,0.5rem)]",
-                  // More than four to a side on a phone: lines of three rather than one line off the edge.
-                  enemies.length > 4
-                    ? "grid w-full grid-cols-3 justify-items-center gap-y-2"
-                    : "flex w-max min-w-full flex-nowrap",
-                )}
-              >
-                {enemies.map((enemy) => (
-                  <div
-                    key={`stage-${enemy.id}`}
-                    className="relative flex flex-col items-center"
-                    data-row={enemy.marinara?.row}
-                  >
-                    <CombatantCard
-                      elements={elements}
-                      combatant={enemy}
-                      figure={figures.has(enemy.id)}
-                      roomy={stands}
-                      side="enemy"
-                      isTargetable={phase === "target-select" && selectingEnemyTarget}
-                      isActive={turnOrder[0]?.id === enemy.id && phase === "animating"}
-                      onSelect={() => handleTargetSelect(enemy.id)}
-                      damagePopups={damagePopups.filter((p) => p.targetId === enemy.id)}
-                      sideCount={enemies.length > 4 ? 3 : enemies.length}
-                      lines={(enemies.length > 4 ? 2 : 1) + (party.length > 4 ? 2 : 1)}
-                      compact
-                    />
-                    {enemy.marinara?.row === "back" && (
-                      <span className="pointer-events-none absolute right-1 top-1 z-10 rounded bg-black/60 px-1 text-[0.5rem] uppercase tracking-wide text-white/70">
-                        {localizeUi("game.combat.marinara.row.back")}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div
-              className={cn(
-                party.length > 6
-                  ? "min-h-0 overflow-y-auto"
-                  : "min-h-min shrink-0 overflow-x-auto overflow-y-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                crowdedStage ? "pb-1" : "pb-[clamp(0.75rem,3svh,1.5rem)]",
-              )}
-            >
-              <div
-                className={cn(
-                  "items-end justify-center gap-x-[clamp(0.25rem,1.5vw,0.5rem)]",
-                  // More than four to a side on a phone: lines of three rather than one line off the edge.
-                  party.length > 4
-                    ? "grid w-full grid-cols-3 justify-items-center gap-y-2"
-                    : "flex w-max min-w-full flex-nowrap",
-                )}
-              >
-                {party.map((member, i) => (
-                  <div
-                    key={`stage-${member.id}`}
-                    className="relative flex flex-col items-center"
-                    data-row={member.marinara?.row}
-                  >
-                    <CombatantCard
-                      elements={elements}
-                      combatant={member}
-                      figure={figures.has(member.id)}
-                      roomy={stands}
-                      side="player"
-                      isTargetable={phase === "target-select" && selectingAllyTarget}
-                      isActive={
-                        (phase === "player-turn" && i === activePlayerIndex) ||
-                        (turnOrder[0]?.id === member.id && phase === "animating")
-                      }
-                      onSelect={
-                        phase === "target-select" && selectingAllyTarget
-                          ? () => handleTargetSelect(member.id)
-                          : undefined
-                      }
-                      damagePopups={damagePopups.filter((p) => p.targetId === member.id)}
-                      sideCount={party.length > 4 ? 3 : party.length}
-                      lines={(enemies.length > 4 ? 2 : 1) + (party.length > 4 ? 2 : 1)}
-                      compact
-                    />
-                    {member.marinara?.row === "back" && (
-                      <span className="pointer-events-none absolute right-1 top-1 z-10 rounded bg-black/60 px-1 text-[0.5rem] uppercase tracking-wide text-white/70">
-                        {localizeUi("game.combat.marinara.row.back")}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-          {/* Victory / defeat overlays — full-screen on mobile, not buried in the bottom sheet */}
-          {phase === "victory" && (
-            <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/85 px-6 text-center animate-in fade-in duration-500">
-              <Trophy className="h-12 w-12 text-amber-400" />
-              <AnimatedText
-                html={`{bounce:${localizeUi("game.combat.banner.victory")}}`}
-                className="text-2xl font-bold text-amber-200"
-              />
-              <button
-                onClick={() => onCombatEnd("victory", buildSummary("victory"))}
-                className="rounded-lg bg-amber-500/20 px-6 py-2.5 text-sm font-semibold text-amber-200 ring-1 ring-amber-400/30 transition-colors hover:bg-amber-500/30"
-              >
-                {localizeUi("ui.noodle.wizardfooter.continue")}
-              </button>
-            </div>
-          )}
-          {phase === "defeat" && (
-            <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/85 px-6 text-center animate-in fade-in duration-500">
-              <SkullIcon className="h-12 w-12 text-red-400" />
-              <AnimatedText
-                html={`{shake:${localizeUi("game.combat.banner.defeat")}}`}
-                className="text-2xl font-bold text-red-200"
-              />
-              <AnimatedText
-                html={`{pulse:${localizeUi("game.combat.banner.partyFallen")}}`}
-                className="text-xs text-white/55"
-              />
-              <button
-                onClick={() => onCombatEnd("defeat", buildSummary("defeat"))}
-                className="rounded-lg bg-red-500/20 px-6 py-2.5 text-sm font-semibold text-red-200 ring-1 ring-red-400/30 transition-colors hover:bg-red-500/30"
-              >
-                {localizeUi("ui.noodle.wizardfooter.continue")}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {activeMobileCombatDialogue && phase !== "intro" && phase !== "victory" && phase !== "defeat" && (
-          <div className="relative z-30 shrink-0 px-2 pb-2">
-            <button
-              type="button"
-              onClick={showNextMobileCombatDialogue}
-              className={cn(
-                "game-combat-action-bark mx-auto block max-h-[18svh] w-full overflow-y-auto rounded-xl border px-3 py-2 text-left shadow-lg backdrop-blur-md animate-party-slide-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
-                activeMobileCombatDialogueIsEnemy
-                  ? "border-red-300/25 bg-red-950/70 text-red-50/90"
-                  : "border-sky-300/25 bg-sky-950/70 text-sky-50/90",
-                isShoutedCombatDialogue(activeMobileCombatDialogue) && "game-combat-action-bark--shout",
-              )}
-            >
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <span
-                  className={cn(
-                    "truncate text-[0.68rem] font-bold",
-                    activeMobileCombatDialogueIsEnemy ? "text-red-200" : "text-sky-200",
-                  )}
-                >
-                  {activeMobileCombatDialogue.character}
-                </span>
-                {activeMobileCombatDialogue.expression && (
-                  <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.5rem] font-semibold uppercase tracking-wide text-white/55">
-                    {activeMobileCombatDialogue.expression}
-                  </span>
-                )}
-              </div>
-              <p
-                className={cn(
-                  "mt-0.5 break-words text-xs leading-relaxed [overflow-wrap:anywhere]",
-                  activeMobileCombatDialogue.type === "thought" && "italic opacity-80",
-                  activeMobileCombatDialogue.type === "whisper" && "italic",
-                )}
-              >
-                {activeMobileCombatDialogue.content}
-              </p>
-            </button>
-          </div>
-        )}
-
-        {/* Bottom action sheet — sticky, always shows current player + active phase content */}
-        <div
-          data-game-section="combat-sheet"
-          className={cn(
-            GAME_SECTION_CLASS,
-            "relative z-30 shrink-0 border-t border-white/10 bg-gradient-to-t from-black/95 to-black/85 backdrop-blur-md",
-          )}
+  /** The command window of whoever acts, or what stands in its place. */
+  const commandWindow = () => {
+    if (phase === "player-turn" && rulesetMenu)
+      return <section className="gm-window gm-list gm-fightmenu is-rules">{rulesetMenu}</section>;
+    if (!activePlayer) return null;
+    if (phase === "player-turn") {
+      const ready = skillCommands.filter((skill) => !skill.disabled).length;
+      return (
+        <FightMenu
+          key="turn"
+          root
+          title={activePlayer.name}
+          note={
+            activePlayer.marinara
+              ? localizeUi(`game.fight.rows.${activePlayer.marinara.row}`)
+              : localizeUi("game.fight.round", { round })
+          }
+          commands={actionMenu.map((action) => ({
+            id: action.id,
+            main: action.id === "attack",
+            label: localizeUi(`game.fight.command.${action.id}`),
+            icon: action.icon,
+            note:
+              action.id === "skill"
+                ? localizeUi("game.fight.skillsReady", { count: ready })
+                : action.id === "item"
+                  ? localizeUi("game.fight.itemsCarried", { count: inventoryItems.length })
+                  : undefined,
+            onPick: () => handleActionSelect(action.id),
+          }))}
         >
-          {/* Drawer toggle bar */}
-          <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-white/5 px-1.5 py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {combatControlsSlot && <div className="flex shrink-0 items-center gap-1">{combatControlsSlot}</div>}
+          {directed?.loads?.(activePlayer)}
+        </FightMenu>
+      );
+    }
+    if (phase === "skill-select")
+      return (
+        <FightMenu
+          key="skills"
+          title={localizeUi("game.fight.command.skill")}
+          note={activePlayer.name}
+          commands={skillCommands}
+          empty={localizeUi("ui.game.gamecombatui.noCombatSkillsAreAvailableForThisCombatant")}
+          onBack={toMenu}
+        />
+      );
+    if (phase === "item-select")
+      return (
+        <FightMenu
+          key="items"
+          title={localizeUi("game.fight.command.item")}
+          note={activePlayer.name}
+          commands={inventoryItems.map((item) => ({
+            id: item.name,
+            label: item.name,
+            note: `×${item.quantity}`,
+            detail:
+              getCombatItemEffect(item.name, combatItemEffects)?.description ||
+              localizeUi("game.fight.itemOn", { name: activePlayer.name }),
+            onPick: () => handleItemSelect(item.name),
+          }))}
+          empty={localizeUi("ui.game.gamecombatui.noItemsAreAvailableInYourInventory")}
+          onBack={toMenu}
+        />
+      );
+    if (phase === "target-select")
+      return (
+        <FightMenu
+          key="targets"
+          title={localizeUi("game.fight.target")}
+          note={
+            selectedAction === "skill" && selectedSkill
+              ? selectedSkill.name
+              : selectedAction === "item" && selectedItemName
+                ? selectedItemName
+                : localizeUi("game.fight.command.attack")
+          }
+          commands={targets.map((one) => ({
+            id: one.id,
+            label: one.name,
+            // The level tells two foes of one name apart.
+            detail: [
+              localizeUi("game.fight.levelOf", { level: one.marinara?.level ?? one.level }),
+              one.marinara ? localizeUi(`game.fight.rows.${one.marinara.row}`) : null,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            note: localizeUi("game.fight.hpOf", { hp: one.hp, max: one.maxHp }),
+            onPick: () => handleTargetSelect(one.id),
+          }))}
+          at={aimed?.id}
+          onAt={setAim}
+          onBack={() => {
+            if (selectedAction === "skill" || selectedAction === "item") setPhase(`${selectedAction}-select`);
+            else toMenu();
+          }}
+        />
+      );
+    if (phase === "custom-action")
+      return (
+        <section className="gm-window gm-list gm-fightmenu">
+          <header>
+            <h3>{localizeUi("game.fight.command.custom")}</h3>
+          </header>
+          <p className="gm-muted">{localizeUi("ui.game.gamecombatui.describeWhatYouAttemptTheGmResolvesIt")}</p>
+          <textarea
+            value={customInstruction}
+            onChange={(event) => setCustomInstruction(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") toMenu();
+              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                event.preventDefault();
+                submitCustomInstruction();
+              }
+            }}
+            aria-label={localizeUi("game.fight.command.custom")}
+            placeholder={localizeUi("ui.game.gamecombatui.iKickSandIntoTheRuinGuardSCracked")}
+            autoFocus
+          />
+          <div className="gm-actions">
             <button
               type="button"
-              onClick={() => setOpenDrawer((d) => (d === "party" ? null : "party"))}
-              className={cn(
-                "shrink-0 rounded border px-2 py-1 text-[0.6rem] font-semibold uppercase tracking-wide",
-                openDrawer === "party"
-                  ? "border-blue-400/40 bg-blue-500/15 text-blue-100"
-                  : "border-white/10 bg-white/5 text-white/55 hover:bg-white/10",
-              )}
+              className="gm-button is-primary"
+              onClick={submitCustomInstruction}
+              disabled={!customInstruction.trim() || !onCustomInstruction}
             >
-              {localizeUi("ui.game.gamecombatui.party")}
+              {localizeUi("ui.game.gamecombatui.askGm")}
             </button>
-            {combatMechanics.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setOpenDrawer((d) => (d === "mechanics" ? null : "mechanics"))}
-                className={cn(
-                  "shrink-0 rounded border px-2 py-1 text-[0.6rem] font-semibold uppercase tracking-wide",
-                  openDrawer === "mechanics"
-                    ? "border-amber-400/40 bg-amber-500/15 text-amber-100"
-                    : "border-white/10 bg-white/5 text-white/55 hover:bg-white/10",
-                )}
-              >
-                {localizeUi("ui.game.gamecombatui.mech")} {combatMechanics.length}
-              </button>
-            )}
-            {visibleCombatDialogue.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setOpenDrawer((d) => (d === "cues" ? null : "cues"))}
-                className={cn(
-                  "shrink-0 rounded border px-2 py-1 text-[0.6rem] font-semibold uppercase tracking-wide",
-                  openDrawer === "cues"
-                    ? "border-sky-400/40 bg-sky-500/15 text-sky-100"
-                    : "border-white/10 bg-white/5 text-white/55 hover:bg-white/10",
-                )}
-              >
-                {localizeUi("ui.game.gamecombatui.cues")}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setOpenDrawer((d) => (d === "log" ? null : "log"))}
-              className={cn(
-                "shrink-0 rounded border px-2 py-1 text-[0.6rem] font-semibold uppercase tracking-wide",
-                openDrawer === "log"
-                  ? "border-white/30 bg-white/15 text-white"
-                  : "border-white/10 bg-white/5 text-white/55 hover:bg-white/10",
-              )}
-            >
-              {localizeUi("ui.game.gamecombatui.log")}
+            <button type="button" className="gm-button" onClick={toMenu}>
+              {localizeUi("game.menu.back")}
             </button>
-            {turnOrder.length > 0 && (
-              <span className="ml-auto shrink-0 truncate rounded bg-white/5 px-2 py-1 text-[0.55rem] font-semibold uppercase tracking-wide text-white/45">
-                {localizeUi("ui.game.gamecombatui.next")} {turnOrder[0]?.name ?? "—"}
-              </span>
-            )}
           </div>
+        </section>
+      );
+    return null;
+  };
 
-          {/* Active player mini bar (shown when an action is required) */}
-          {activePlayer &&
-            (phase === "player-turn" ||
-              phase === "skill-select" ||
-              phase === "item-select" ||
-              phase === "custom-action" ||
-              phase === "target-select") && (
-              <div className="flex shrink-0 items-center gap-2 border-b border-white/5 px-3 py-1.5">
-                <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-blue-500/20 text-blue-300 ring-1 ring-blue-400/40">
-                  <CombatantSpriteVisual
-                    combatant={activePlayer}
-                    imageClassName="h-full w-full object-cover"
-                    textClassName="text-[0.65rem] font-bold"
-                    emojiClassName="text-base leading-none"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-semibold text-white">{activePlayer.name}</div>
-                  <div className="text-[0.55rem] tabular-nums text-white/45">
-                    {localizeUi("ui.game.gamecharactersheet.hp")} {activePlayer.hp}/{activePlayer.maxHp}
-                    {activePlayer.marinara
-                      ? [
-                          " · ",
-                          localizeUi("game.combat.marinara.stamina", {
-                            amount: activePlayer.marinara.stamina,
-                            max: activePlayer.marinara.maxStamina,
-                          }),
-                        ].join("")
-                      : ""}
-                    {activePlayer.maxMp
-                      ? localizeUi("ui.game.gamecombatui.mpValue1Value2", {
-                          value1: activePlayer.mp ?? 0,
-                          value2: activePlayer.maxMp,
-                        })
-                      : ""}
-                  </div>
-                </div>
-                <div className="flex shrink-0 flex-col items-center gap-0.5 text-center">
-                  <span className="min-w-[4.25rem] rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[0.5rem] font-semibold uppercase tracking-wide text-white/45">
-                    {localizeUi("ui.game.gamecombatui.round")} {round}
-                  </span>
-                  <span className="min-w-[4.25rem] rounded bg-amber-500/20 px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-wide text-amber-200">
-                    {localizeUi("ui.game.gamecombatui.yourTurn")}
-                  </span>
-                </div>
-              </div>
-            )}
+  /** The line under the order: the blow that lands, else what the fight waits for. */
+  const toldAction = phase === "animating" && roundResult ? roundResult.actions[animatingActionIndex] : undefined;
+  const message = toldAction ? (
+    <ActionNarration
+      action={toldAction}
+      allCombatants={allCombatants}
+      told={narrated.get(classicBeatId(roundResult!, animatingActionIndex))}
+    />
+  ) : directedBlow && phase !== "target-select" ? (
+    <CombatLogLine entry={directedBlow} told={directedBlow.beat ? narrated.get(directedBlow.beat) : undefined} />
+  ) : phase === "resolving" && !directed?.paused ? (
+    <>
+      <Spinner size="sm" />
+      {selectedAction === "custom"
+        ? localizeUi("ui.game.gamecombatui.theGameMasterIsAdjudicatingYourManeuver")
+        : localizeUi("ui.game.gamecombatui.resolvingActions")}
+    </>
+  ) : phase === "target-select" ? (
+    localizeUi(selectingAllyTarget ? "game.fight.chooseAlly" : "game.fight.chooseEnemy")
+  ) : phase === "player-turn" && activePlayer && !rulesetFight ? (
+    localizeUi("game.fight.turn", { name: activePlayer.name })
+  ) : null;
 
-          {aiControls}
-          {/* Phase-specific content — bounded so the action sheet never grows past ~half the screen */}
-          <div className="max-h-[42svh] overflow-y-auto">
-            {phase === "player-turn" && rulesetMenu}
-            {phase === "player-turn" && activePlayer && !rulesetFight && (
-              <div className="grid grid-cols-3 gap-1.5 p-2">
-                {actionMenu.map((action, i) => (
-                  <button
-                    key={action.id}
-                    onClick={() => {
-                      setActionMenuIndex(i);
-                      handleActionSelect(action.id);
-                    }}
-                    className={cn(
-                      "flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-[0.65rem] font-medium transition-all duration-150",
-                      actionMenuIndex === i
-                        ? "border-[var(--primary)]/50 bg-[var(--primary)]/20 text-white"
-                        : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white",
-                    )}
-                  >
-                    <action.icon size={16} className={action.color} />
-                    {action.label}
-                  </button>
-                ))}
-              </div>
-            )}
+  // Who acts next: a Classic Marinara fight knows it from its timeline, any other as its round is played.
+  const order: Combatant[] = allCombatants.some((one) => one.marinara)
+    ? allCombatants
+        .filter((one) => one.marinara && one.hp > 0)
+        .sort((a, b) =>
+          a.id === directed?.actorId ? -1 : b.id === directed?.actorId ? 1 : a.marinara!.next - b.marinara!.next,
+        )
+    : turnOrder.flatMap((entry) => allCombatants.find((one) => one.id === entry.id) ?? []);
 
-            {phase === "skill-select" && activePlayer && (
-              <div className="flex flex-col gap-2 p-2">
-                <div className="flex items-center gap-2">
-                  <Sparkles size={13} className="text-blue-400" />
-                  <div className="text-[0.65rem] text-white/60">
-                    {localizeUi("ui.game.gamecombatui.pickASkillThenATargetGreyedOutNot")}
-                  </div>
-                </div>
-                {activePlayer.skills && activePlayer.skills.some((skill) => !skill.reaction) ? (
-                  <div className="grid grid-cols-1 gap-1.5">
-                    {activePlayer.skills
-                      .filter((s) => !s.reaction)
-                      .map((skill) => {
-                        const insufficientMp =
-                          // A Classic Marinara skill says itself why it can't be used now (cost, cooldown, once a fight).
-                          !!skill.unavailable ||
-                          (activePlayer.skillCooldowns?.[skill.id] ?? 0) > 0 ||
-                          (skill.slotLevel
-                            ? (activePlayer.spellSlots?.[String(skill.slotLevel)] ?? 0) <= 0
-                            : (activePlayer.mp ?? 0) < skill.mpCost);
-                        return (
-                          <button
-                            key={skill.id}
-                            type="button"
-                            disabled={insufficientMp}
-                            onClick={() => {
-                              // A Classic skill on the user, the whole party or every foe has no one to
-                              // pick (Fortress asked for a target): it goes at once.
-                              if (skill.aims === "self" || skill.aims === "party" || skill.aims === "all-enemies") {
-                                playSfx(COMBAT_SFX.magic);
-                                resolveRound({ type: "skill", skillId: skill.id, targetId: activePlayer.id });
-                                return;
-                              }
-                              setSelectedAction("skill");
-                              setSelectedSkillId(skill.id);
-                              setSelectedItemName(null);
-                              setPhase("target-select");
-                            }}
-                            className={cn(
-                              "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-all",
-                              insufficientMp
-                                ? "cursor-not-allowed border-white/10 bg-white/5 text-white/30"
-                                : "border-blue-400/20 bg-blue-500/10 text-white/85 hover:border-blue-400/40 hover:bg-blue-500/15",
-                            )}
-                          >
-                            <span className="min-w-0 truncate font-semibold text-white/90">{skill.name}</span>
-                            <span className="shrink-0 text-[0.6rem] tabular-nums text-white/45">
-                              {[
-                                localizeUi(combatSkillTypeLabelKey(skill.type)),
-                                marinaraSkillEstimateLabel(skill, localizeUi),
-                                skillCostLabel(skill, localizeUi),
-                                skill.readyIn
-                                  ? localizeUi("game.combat.marinara.readyIn", { turns: skill.readyIn })
-                                  : null,
-                                skill.unavailable === "row" ? localizeUi("game.combat.marinara.frontRowOnly") : null,
-                                skill.unavailable === "immune"
-                                  ? localizeUi("game.combat.marinara.noneCanBeAffected")
-                                  : null,
-                                skill.unavailable === "companion"
-                                  ? localizeUi("game.combat.marinara.needsCompanion")
-                                  : null,
-                                skill.unavailable === "unchanneled"
-                                  ? localizeUi("game.combat.marinara.channelFirst")
-                                  : null,
-                                skill.takesAction && !skill.unavailable
-                                  ? localizeUi("game.combat.marinara.bonusSpent")
-                                  : null,
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </span>
-                          </button>
-                        );
-                      })}
-                  </div>
-                ) : (
-                  <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/45">
-                    {localizeUi("ui.game.gamecombatui.noCombatSkillsAreAvailableForThisCombatant")}
-                  </div>
-                )}
-                <button
-                  onClick={() => {
-                    setPhase("player-turn");
-                    setSelectedAction(null);
-                    setSelectedSkillId(null);
-                    setSelectedItemName(null);
-                  }}
-                  className="self-start rounded border border-white/15 px-2 py-0.5 text-[0.65rem] text-white/60 hover:bg-white/10 hover:text-white"
-                >
-                  {localizeUi("ui.noodle.noodlerframe.back")}
-                </button>
-              </div>
-            )}
-
-            {phase === "item-select" && activePlayer && (
-              <div className="flex flex-col gap-2 p-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Backpack size={13} className="text-green-400" />
-                    <span className="text-[0.65rem] text-white/60">
-                      {localizeUi("ui.game.gamecombatui.pickAnItemToUseThisTurn")}
-                    </span>
-                  </div>
-                  {onOpenInventory && (
-                    <button
-                      type="button"
-                      onClick={onOpenInventory}
-                      className="rounded border border-white/15 px-2 py-0.5 text-[0.6rem] text-white/60 hover:bg-white/10 hover:text-white"
-                    >
-                      {localizeUi("ui.game.gamecombatui.fullInventory")}
-                    </button>
-                  )}
-                </div>
-                {inventoryItems.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-1.5">
-                    {inventoryItems.map((item) => {
-                      const itemEffect = getCombatItemEffect(item.name, combatItemEffects);
-                      return (
-                        <button
-                          key={item.name}
-                          type="button"
-                          onClick={() => handleItemSelect(item.name)}
-                          className="rounded-lg border border-green-400/20 bg-green-500/10 px-3 py-2 text-left text-xs text-white/85 transition-all hover:border-green-400/40 hover:bg-green-500/15"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="min-w-0 flex-1 whitespace-normal break-words font-semibold leading-tight text-white/90 [overflow-wrap:anywhere]">
-                              {item.name}
-                            </span>
-                            {item.quantity > 1 && (
-                              <span className="shrink-0 rounded-full bg-white/10 px-1.5 text-[0.55rem] tabular-nums text-white/60">
-                                {localizeUi("ui.panels.imagedimensionrow.x")}
-                                {item.quantity}
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-0.5 line-clamp-2 text-[0.6rem] text-white/45">
-                            {itemEffect?.description || "Use on the active party member."}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/45">
-                    {localizeUi("ui.game.gamecombatui.noItemsAreAvailableInYourInventory")}
-                  </div>
-                )}
-                <button
-                  onClick={() => {
-                    setPhase("player-turn");
-                    setSelectedAction(null);
-                    setSelectedSkillId(null);
-                    setSelectedItemName(null);
-                  }}
-                  className="self-start rounded border border-white/15 px-2 py-0.5 text-[0.65rem] text-white/60 hover:bg-white/10 hover:text-white"
-                >
-                  {localizeUi("ui.noodle.noodlerframe.back")}
-                </button>
-              </div>
-            )}
-
-            {phase === "custom-action" && activePlayer && (
-              <div className="flex flex-col gap-2 p-2">
-                <div className="flex items-center gap-2">
-                  <Zap size={13} className="text-violet-300" />
-                  <span className="text-[0.65rem] text-white/60">
-                    {localizeUi("ui.game.gamecombatui.describeWhatYouAttemptTheGmResolvesIt")}
-                  </span>
-                </div>
-                <textarea
-                  value={customInstruction}
-                  onChange={(event) => setCustomInstruction(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") {
-                      setPhase("player-turn");
-                      setSelectedAction(null);
-                      setSelectedItemName(null);
-                      setCustomInstruction("");
-                    }
-                    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-                      event.preventDefault();
-                      submitCustomInstruction();
-                    }
-                  }}
-                  className="min-h-20 w-full resize-none rounded-lg border border-violet-300/20 bg-violet-500/10 px-2.5 py-2 text-sm leading-relaxed text-white/85 outline-none transition-colors placeholder:text-white/35 focus:border-violet-300/45"
-                  placeholder={localizeUi("ui.game.gamecombatui.iKickSandIntoTheRuinGuardSCracked")}
-                  autoFocus
-                />
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={submitCustomInstruction}
-                    disabled={!customInstruction.trim() || !onCustomInstruction}
-                    className="rounded-lg border border-violet-300/25 bg-violet-500/15 px-3 py-1.5 text-xs font-semibold text-violet-100 transition-colors hover:bg-violet-500/25 disabled:cursor-not-allowed disabled:opacity-45"
-                  >
-                    {localizeUi("ui.game.gamecombatui.askGm")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPhase("player-turn");
-                      setSelectedAction(null);
-                      setSelectedItemName(null);
-                      setCustomInstruction("");
-                    }}
-                    className="rounded border border-white/15 px-2 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
-                  >
-                    {localizeUi("ui.noodle.noodlerframe.back")}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {phase === "target-select" && (
-              <div className="flex flex-col gap-2 px-3 py-2">
-                <div className="flex items-start gap-2">
-                  <Zap size={13} className="mt-0.5 shrink-0 text-amber-400" />
-                  <AnimatedText
-                    html={
-                      selectedAction === "skill" && selectedSkill
-                        ? `Tap a ${selectingAllyTarget ? "party member" : "target"} for ${selectedSkill.name}...`
-                        : selectedAction === "item" && selectedItemName
-                          ? `Tap a ${selectingAllyTarget ? "party member" : "target"} for ${selectedItemName}...`
-                          : "Tap a target..."
-                    }
-                    className="min-w-0 break-words text-xs text-amber-200 [overflow-wrap:anywhere]"
-                  />
-                </div>
-                {selectingAllyTarget && (
-                  <div className="grid grid-cols-1 gap-1.5">
-                    {party.map((member) => (
-                      <button
-                        key={member.id}
-                        type="button"
-                        disabled={member.hp <= 0}
-                        onClick={() => handleTargetSelect(member.id)}
-                        className={cn(
-                          "flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs",
-                          member.hp <= 0
-                            ? "cursor-not-allowed border-white/10 bg-white/5 text-white/30"
-                            : "border-blue-400/30 bg-blue-500/10 text-white/85 hover:bg-blue-500/15",
-                        )}
-                      >
-                        <span className="min-w-0 truncate font-semibold">{member.name}</span>
-                        <span className="shrink-0 text-[0.6rem] tabular-nums text-white/55">
-                          {localizeUi("ui.game.gamecharactersheet.hp")} {member.hp}/{member.maxHp}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {selectingEnemyTarget && (
-                  <div className="grid grid-cols-1 gap-1.5">
-                    {enemies.map((enemy) => (
-                      <button
-                        key={enemy.id}
-                        type="button"
-                        disabled={enemy.hp <= 0}
-                        onClick={() => handleTargetSelect(enemy.id)}
-                        className={cn(
-                          "flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs",
-                          enemy.hp <= 0
-                            ? "cursor-not-allowed border-white/10 bg-white/5 text-white/30"
-                            : "border-amber-400/30 bg-amber-500/10 text-white/85 hover:bg-amber-500/15",
-                        )}
-                      >
-                        <span className="min-w-0 truncate font-semibold">{enemy.name}</span>
-                        <span className="shrink-0 text-[0.6rem] tabular-nums text-white/55">
-                          {localizeUi("ui.game.gamecharactersheet.hp")} {enemy.hp}/{enemy.maxHp}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <button
-                  onClick={() => {
-                    setPhase(
-                      selectedAction === "skill"
-                        ? "skill-select"
-                        : selectedAction === "item"
-                          ? "item-select"
-                          : "player-turn",
-                    );
-                    if (selectedAction !== "skill" && selectedAction !== "item") {
-                      setSelectedAction(null);
-                      setSelectedSkillId(null);
-                      setSelectedItemName(null);
-                    }
-                  }}
-                  className="self-start rounded border border-white/15 px-2 py-0.5 text-[0.65rem] text-white/60 hover:bg-white/10 hover:text-white"
-                >
-                  {localizeUi("ui.noodle.noodlerframe.back")}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Slide-up drawer */}
-        {openDrawer && (
-          <div
-            ref={drawerRef}
-            className="absolute inset-0 z-40 flex flex-col bg-black/55 backdrop-blur-sm animate-in fade-in duration-150"
-            onClick={() => setOpenDrawer(null)}
-          >
-            <div className="mt-auto" />
-            <div
-              data-game-section="combat-drawer"
-              className={cn(
-                GAME_SECTION_CLASS,
-                "relative max-h-[60svh] min-h-[20svh] overflow-y-auto rounded-t-xl border-t border-white/10 bg-gradient-to-t from-black/95 to-black/90 px-3 py-3 animate-in slide-in-from-bottom-4 duration-200",
-              )}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <div className="text-[0.65rem] font-semibold uppercase tracking-wide text-white/65">
-                  {openDrawer === "party" && "Party"}
-                  {openDrawer === "mechanics" && "Boss Mechanics"}
-                  {openDrawer === "cues" && "Dialogue"}
-                  {openDrawer === "log" && "Combat Log"}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setOpenDrawer(null)}
-                  className="rounded p-1 text-white/55 hover:bg-white/10 hover:text-white"
-                  aria-label={localizeUi("ui.game.gamecombatui.closeDrawer")}
-                >
-                  <X size={14} />
-                </button>
-              </div>
-              {openDrawer === "party" && (
-                <div className="grid grid-cols-2 gap-2">
-                  {party.map((member, i) => (
-                    <CombatantCard
-                      elements={elements}
-                      key={member.id}
-                      combatant={member}
-                      side="player"
-                      isTargetable={phase === "target-select" && selectingAllyTarget}
-                      isActive={
-                        (phase === "player-turn" && i === activePlayerIndex) ||
-                        (turnOrder[0]?.id === member.id && phase === "animating")
-                      }
-                      onSelect={
-                        phase === "target-select" && selectingAllyTarget
-                          ? () => {
-                              handleTargetSelect(member.id);
-                              setOpenDrawer(null);
-                            }
-                          : undefined
-                      }
-                      damagePopups={damagePopups.filter((p) => p.targetId === member.id)}
-                    />
-                  ))}
-                </div>
-              )}
-              {openDrawer === "mechanics" && <CombatMechanicsPanel mechanics={combatMechanics} round={round} />}
-              {openDrawer === "cues" && (
-                <CombatDialoguePanel
-                  lines={visibleCombatDialogue}
-                  voiceableSpeakers={voicedCombatSpeakerSet}
-                  voiceControls={combatVoiceControls}
-                />
-              )}
-              {openDrawer === "log" && (
-                <div className="space-y-1 pr-1">
-                  {combatLogEntries.length === 0 ? (
-                    <div className="rounded border border-white/10 bg-white/5 px-2 py-1.5 text-[0.65rem] text-white/45">
-                      {localizeUi("ui.game.gamecombatui.noCombatEventsRecordedYet")}
-                    </div>
-                  ) : (
-                    combatLogEntries.map((entry) => (
-                      <div
-                        key={entry.id}
-                        className={cn(
-                          "min-w-0 break-words rounded border px-2 py-1 text-xs leading-relaxed [overflow-wrap:anywhere]",
-                          entry.tone === "system" && "border-white/5 bg-white/[0.03] text-white/55",
-                          entry.tone === "status" && "border-amber-300/10 bg-amber-500/8 text-amber-100/75",
-                          (!entry.tone || entry.tone === "action") && "border-white/5 bg-black/20 text-white/75",
-                        )}
-                      >
-                        <CombatLogLine entry={entry} told={entry.beat ? narrated.get(entry.beat) : undefined} />
-                      </div>
-                    ))
-                  )}
-                  <div ref={combatLogEndRef} />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
+  const ended = phase === "victory" || phase === "defeat";
+  const spots = stageSpots(enemies, party, stageBox, stands);
 
   return (
-    <div className="absolute inset-0 z-30 flex min-h-0 flex-col overflow-hidden">
+    <div
+      className={cn("gm-fight gm-skin", ended && "is-over")}
+      data-game-section="combat"
+      data-phase={phase}
+      data-component="GameCombatUI"
+      style={{ "--gm-party": Math.min(party.length, 6) } as CSSProperties}
+    >
       {backdrop}
-      {/* Battle scene */}
-      <div
-        className={cn(
-          // The enemy row keeps its cards' height and the scene scrolls, rather than the cards spilling over the party when the menu below grows.
-          "relative grid flex-1 gap-y-[clamp(0.25rem,2svh,1.25rem)] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-          // An east-west stage fills the scene and sizes its cards to it, so it never grows the row.
-          // It keeps the height two rows of cards need: the menu and the log below scroll instead.
-          // While a list is open below (items, skills), the scene gives up room to it and scrolls, or on a
-          // short window the list was a sliver with its Back out of sight (Sonnet modern supernatural playtest,
-          // 2026-12-23, 1440 by 757).
-          phase === "item-select" || phase === "skill-select" ? "min-h-48" : "min-h-80",
-          "grid-rows-[minmax(0,1fr)]",
-          activeImpactTone === "critical" && "game-combat-scene--critical",
-          activeImpactTone === "hit" && "game-combat-scene--hit",
-          activeImpactTone === "reaction" && "game-combat-scene--reaction",
-        )}
-      >
+      <div className="gm-fightstage">
         {figureStage}
-
-        {/* Intro overlay */}
-        {phase === "intro" && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 animate-in fade-in duration-300">
-            <div className="flex flex-col items-center gap-3 animate-in zoom-in-50 duration-500">
-              <Sword className="h-10 w-10 text-red-400" />
-              <AnimatedText
-                html={localizeUi("game.combat.banner.battleStart")}
-                className="text-xl font-bold tracking-wide text-white"
-              />
-              <span className="text-sm text-white/60">{enemies.map((e) => e.name).join(", ")}</span>
-            </div>
-          </div>
-        )}
-
-        {/* An east-west stage, foes on the left and the party on the right, each side's front row the column
-            nearer the other side; a side takes two columns at most. */}
-        <div
-          ref={eastWestStageRef}
-          className={cn(
-            "relative flex h-full min-h-0 w-full flex-nowrap items-stretch justify-evenly overflow-visible px-3 pb-[clamp(0.25rem,1.5svh,0.75rem)] pt-10 sm:px-6",
-            eastWestLayout?.tight ? "gap-6" : "gap-12",
-          )}
-        >
-          {(["enemy", "player"] as const).map((side) => {
-            const list = side === "enemy" ? enemies : party;
-            const columns = stageColumns(list, side);
-            return (
-              <div
-                key={side}
-                data-stage-side={side}
-                className={cn("flex flex-nowrap items-stretch", eastWestLayout?.tight ? "gap-2" : "gap-6")}
-              >
-                {columns.map((column, c) => (
-                  <div
-                    key={`${side}-${c}`}
-                    data-row={column[0]?.marinara?.row}
-                    style={
-                      stands && !eastWestLayout?.beside
-                        ? { rowGap: Math.round((eastWestLayout?.artSize ?? 0) * FIGURE_HEAD) }
-                        : undefined
+        <div ref={stageBoxRef} className="gm-fightground">
+          {(["enemy", "player"] as const).map((side) => (
+            <div key={side} data-stage-side={side} className="contents">
+              {(side === "enemy" ? enemies : party).map((one) => {
+                const spot = spots?.get(one.id);
+                if (!spot) return null;
+                const canAim = targets.includes(one);
+                return (
+                  <StageFighter
+                    key={one.id}
+                    combatant={one}
+                    side={side}
+                    spot={spot}
+                    elements={elements}
+                    figure={figures.has(one.id)}
+                    isActive={one.id === actingId}
+                    isAimed={aimed?.id === one.id}
+                    onAim={canAim ? () => setAim(one.id) : undefined}
+                    onPick={
+                      canAim
+                        ? () => handleTargetSelect(one.id)
+                        : // A foe pressed while the commands show is aimed at.
+                          phase === "player-turn" && side === "enemy" && one.hp > 0 && !rulesetFight
+                          ? () => {
+                              setAim(one.id);
+                              handleActionSelect("attack");
+                            }
+                          : undefined
                     }
-                    className={cn(
-                      // Too much for the height runs out at the bottom, never over the top: a head cut off reads worst.
-                      "flex shrink-0 flex-col items-center [justify-content:safe_center]",
-                      eastWestLayout?.tight ? "min-w-[84px] gap-1" : "min-w-[120px] gap-2",
-                    )}
-                  >
-                    {column.map((combatant, place) => {
-                      const i = party.indexOf(combatant);
-                      return (
-                        <div
-                          key={combatant.id}
-                          className="relative flex shrink-0 flex-col items-center"
-                          // A long line slants, whoever is nearer the viewer further in: nobody hides who is behind, or their name.
-                          style={
-                            stands && eastWestLayout?.beside
-                              ? {
-                                  marginTop: place ? Math.round(eastWestLayout.artSize * BESIDE_HEAD) : undefined,
-                                  left: Math.round(
-                                    (place - (column.length - 1) / 2) *
-                                      eastWestLayout.artSize *
-                                      eastWestLayout.slant *
-                                      (side === "enemy" ? 1 : -1),
-                                  ),
-                                }
-                              : undefined
-                          }
-                        >
-                          <CombatantCard
-                            elements={elements}
-                            combatant={combatant}
-                            figure={figures.has(combatant.id)}
-                            roomy={stands}
-                            side={side}
-                            isTargetable={
-                              phase === "target-select" &&
-                              (side === "enemy" ? selectingEnemyTarget : selectingAllyTarget)
-                            }
-                            isActive={
-                              side === "player"
-                                ? (phase === "player-turn" && i === activePlayerIndex) ||
-                                  (turnOrder[0]?.id === combatant.id && phase === "animating")
-                                : turnOrder[0]?.id === combatant.id && phase === "animating"
-                            }
-                            onSelect={
-                              side === "enemy"
-                                ? () => handleTargetSelect(combatant.id)
-                                : phase === "target-select" && selectingAllyTarget
-                                  ? () => handleTargetSelect(combatant.id)
-                                  : undefined
-                            }
-                            damagePopups={damagePopups.filter((p) => p.targetId === combatant.id)}
-                            dialogueLines={combatDialogueLayout.byCombatantId.get(combatant.id)}
-                            artSize={eastWestLayout?.artSize}
-                            tight={eastWestLayout?.tight}
-                            beside={eastWestLayout?.beside}
-                            onDismissDialogue={dismissCombatDialogueLine}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {combatDialogueLayout.unanchored.length > 0 && phase !== "intro" && (
-        <CombatDialoguePanel
-          lines={combatDialogueLayout.unanchored}
-          voiceableSpeakers={voicedCombatSpeakerSet}
-          voiceControls={combatVoiceControls}
-        />
-      )}
-
-      {combatDialogueLayout.unanchored.length === 0 &&
-        visibleCombatDialogue.length > 0 &&
-        phase !== "intro" &&
-        combatVoiceControls && (
-          <div className="relative z-30 flex shrink-0 justify-end px-3 pb-1.5 sm:px-4 sm:pb-2">
-            {combatVoiceControls}
-          </div>
-        )}
-
-      {combatMechanics.length > 0 && phase !== "intro" && (
-        <CombatMechanicsPanel mechanics={combatMechanics} round={round} />
-      )}
-
-      {(combatControlsSlot || phase !== "intro") && (
-        <div className="relative z-30 flex shrink-0 items-center justify-between gap-2 px-3 pb-1.5 sm:px-4 sm:pb-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">{combatControlsSlot}</div>
-          {phase !== "intro" && (
-            <div
-              data-game-section="combat-round"
-              className={cn(
-                GAME_SECTION_CLASS,
-                "shrink-0 rounded-lg border border-white/10 bg-black/65 px-2.5 py-1 text-center shadow-lg backdrop-blur-md",
-              )}
-            >
-              <div className="text-[0.55rem] font-semibold uppercase tracking-widest text-white/40">
-                {localizeUi("ui.game.gamecombatui.round")}
-              </div>
-              <div className="text-lg font-bold leading-none tabular-nums text-white">{round}</div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {turnOrder.length > 0 && phase !== "intro" && (
-        <div
-          data-game-section="combat-turn-order"
-          className={cn(
-            GAME_SECTION_CLASS,
-            "relative z-30 shrink-0 border-y border-white/10 bg-black/60 px-3 py-1.5 backdrop-blur-md sm:px-4",
-          )}
-        >
-          <div className="flex items-center gap-1 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="mr-1 shrink-0 text-[0.6rem] font-semibold uppercase tracking-widest text-white/50">
-              {localizeUi("ui.game.gamesurfacecomponent.turn")}
-            </span>
-            {turnOrder.map((entry, i) => {
-              const isParty = party.some((p) => p.id === entry.id);
-              return (
-                <div
-                  key={`${entry.id}-${i}`}
-                  className={cn(
-                    "flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-medium transition-all",
-                    i === 0
-                      ? "bg-amber-500/30 text-amber-200 ring-1 ring-amber-400/40"
-                      : isParty
-                        ? "bg-blue-500/15 text-blue-300/80"
-                        : "bg-red-500/15 text-red-300/80",
-                  )}
-                >
-                  <ChevronRight size={10} className={i === 0 ? "text-amber-400" : "opacity-0"} />
-                  <span className="max-w-28 truncate sm:max-w-40">{entry.name}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Bottom panel: Action menu / Narration */}
-      <div
-        ref={actionPanelRef}
-        data-game-section="combat-actions"
-        className={cn(
-          GAME_SECTION_CLASS,
-          "relative z-20 max-h-[52svh] overflow-y-auto border-t border-white/10 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md sm:max-h-none",
-          phase === "item-select" || phase === "skill-select" ? "min-h-[min(13rem,40svh)]" : "min-h-0",
-          "shrink",
-        )}
-      >
-        {/* Resolving / animating state */}
-        {(phase === "resolving" || phase === "animating") && (
-          <div className="flex flex-col gap-2 px-4 py-3">
-            {phase === "resolving" && !directed?.paused && (
-              <div className="flex items-center gap-2 text-sm text-white/60">
-                <Spinner size="sm" className="text-white" />
-                {selectedAction === "custom"
-                  ? localizeUi("ui.game.gamecombatui.theGameMasterIsAdjudicatingYourManeuver")
-                  : localizeUi("ui.game.gamecombatui.resolvingActions")}
-              </div>
-            )}
-            {phase === "animating" && roundResult && animatingActionIndex >= 0 && (
-              <ActionNarration
-                action={roundResult.actions[animatingActionIndex]!}
-                allCombatants={allCombatants}
-                told={narrated.get(classicBeatId(roundResult, animatingActionIndex))}
-              />
-            )}
-          </div>
-        )}
-
-        {aiControls}
-        {/* Player turn: action menu */}
-        {phase === "player-turn" && rulesetMenu}
-        {phase === "player-turn" && activePlayer && !rulesetFight && (
-          <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-end sm:gap-4">
-            {/* Active character indicator */}
-            <div className="mb-1 flex items-center gap-2 sm:mb-0 sm:min-w-[140px]">
-              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-blue-500/20 text-blue-300 ring-1 ring-blue-400/40">
-                <CombatantSpriteVisual
-                  combatant={activePlayer}
-                  imageClassName="h-full w-full object-cover"
-                  textClassName="text-xs font-bold"
-                  emojiClassName="text-lg leading-none"
-                />
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-white">{activePlayer.name}</div>
-                <div className="text-[0.6rem] text-white/40">{localizeUi("ui.game.gamecombatui.chooseAction")}</div>
-              </div>
-            </div>
-
-            {/* Action buttons */}
-            <div className="flex flex-wrap gap-1.5">
-              {actionMenu.map((action, i) => (
-                <button
-                  key={action.id}
-                  onClick={() => {
-                    setActionMenuIndex(i);
-                    handleActionSelect(action.id);
-                  }}
-                  onMouseEnter={() => {
-                    setActionMenuIndex(i);
-                    playSfx(COMBAT_SFX.menuHover);
-                  }}
-                  className={cn(
-                    "group flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition-all duration-150",
-                    actionMenuIndex === i
-                      ? "border-[var(--primary)]/50 bg-[var(--primary)]/20 text-white shadow-[0_0_12px_rgba(var(--primary-rgb),0.15)]"
-                      : "border-white/10 bg-white/5 text-white/70 hover:border-white/20 hover:bg-white/10 hover:text-white",
-                  )}
-                >
-                  <action.icon size={14} className={action.color} />
-                  {action.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {phase === "skill-select" && activePlayer && (
-          <div className="flex flex-col gap-3 p-3">
-            <div className="flex items-center gap-2">
-              <Sparkles size={14} className="text-blue-400" />
-              <div>
-                <div className="text-xs font-semibold text-white">
-                  {activePlayer.name}
-                  {localizeUi("ui.game.gamecombatui.sSkills")}
-                </div>
-                <div className="text-[0.65rem] text-white/45">
-                  {localizeUi("ui.game.gamecombatui.chooseACombatAbilityThenPickATarget")}
-                </div>
-              </div>
-            </div>
-
-            {activePlayer.skills && activePlayer.skills.some((skill) => !skill.reaction) ? (
-              <div className="flex flex-wrap gap-2">
-                {activePlayer.skills
-                  .filter((s) => !s.reaction)
-                  .map((skill) => {
-                    const insufficientMp =
-                      !!skill.unavailable ||
-                      (activePlayer.skillCooldowns?.[skill.id] ?? 0) > 0 ||
-                      (skill.slotLevel
-                        ? (activePlayer.spellSlots?.[String(skill.slotLevel)] ?? 0) <= 0
-                        : (activePlayer.mp ?? 0) < skill.mpCost);
-                    return (
-                      <button
-                        key={skill.id}
-                        type="button"
-                        disabled={insufficientMp}
-                        onClick={() => {
-                          setSelectedAction("skill");
-                          setSelectedSkillId(skill.id);
-                          setSelectedItemName(null);
-                          setPhase("target-select");
-                        }}
-                        className={cn(
-                          "rounded-lg border px-3 py-2 text-left text-xs transition-all",
-                          insufficientMp
-                            ? "cursor-not-allowed border-white/10 bg-white/5 text-white/30"
-                            : "border-blue-400/20 bg-blue-500/10 text-white/80 hover:border-blue-400/40 hover:bg-blue-500/15",
-                        )}
-                      >
-                        <div className="font-semibold text-white/90">{skill.name}</div>
-                        <div className="mt-0.5 text-[0.65rem] text-white/45">
-                          {localizeUi(combatSkillTypeLabelKey(skill.type))} ·{" "}
-                          {skill.description || localizeUi(combatSkillDescriptionKey(skill.type))}
-                          {marinaraSkillEstimateLabel(skill, localizeUi)
-                            ? [" · ", marinaraSkillEstimateLabel(skill, localizeUi)].join("")
-                            : ""}
-                          {skillCostLabel(skill, localizeUi) ? [" • ", skillCostLabel(skill, localizeUi)].join("") : ""}
-                          {skill.readyIn
-                            ? [" · ", localizeUi("game.combat.marinara.readyIn", { turns: skill.readyIn })].join("")
-                            : ""}
-                          {skill.unavailable === "row"
-                            ? [" · ", localizeUi("game.combat.marinara.frontRowOnly")].join("")
-                            : ""}
-                          {skill.unavailable === "immune"
-                            ? [" · ", localizeUi("game.combat.marinara.noneCanBeAffected")].join("")
-                            : ""}
-                          {skill.unavailable === "companion"
-                            ? [" · ", localizeUi("game.combat.marinara.needsCompanion")].join("")
-                            : ""}
-                          {skill.unavailable === "unchanneled"
-                            ? [" · ", localizeUi("game.combat.marinara.channelFirst")].join("")
-                            : ""}
-                          {skill.takesAction && !skill.unavailable
-                            ? [" · ", localizeUi("game.combat.marinara.bonusSpent")].join("")
-                            : ""}
-                        </div>
-                      </button>
-                    );
-                  })}
-              </div>
-            ) : (
-              <div className="text-xs text-white/45">
-                {localizeUi("ui.game.gamecombatui.noCombatSkillsAreAvailableForThisCombatant")}
-              </div>
-            )}
-
-            <div>
-              <button
-                onClick={() => {
-                  setPhase("player-turn");
-                  setSelectedAction(null);
-                  setSelectedSkillId(null);
-                  setSelectedItemName(null);
-                }}
-                className="rounded border border-white/15 px-2 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
-              >
-                {localizeUi("ui.noodle.noodlerframe.back")}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {phase === "item-select" && activePlayer && (
-          <div className="flex flex-col gap-3 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Backpack size={14} className="text-green-400" />
-                <div>
-                  <div className="text-xs font-semibold text-white">
-                    {activePlayer.name}
-                    {localizeUi("ui.game.gamecombatui.sItems")}
-                  </div>
-                  <div className="text-[0.65rem] text-white/45">
-                    {localizeUi("ui.game.gamecombatui.chooseAnItemToUseThisTurn")}
-                  </div>
-                </div>
-              </div>
-              {onOpenInventory && (
-                <button
-                  type="button"
-                  onClick={onOpenInventory}
-                  className="rounded border border-white/15 px-2 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
-                >
-                  {localizeUi("ui.game.gamecombatui.openInventory")}
-                </button>
-              )}
-            </div>
-
-            {inventoryItems.length > 0 ? (
-              <div className="grid max-h-[24svh] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:max-h-44 sm:grid-cols-2 lg:grid-cols-3">
-                {inventoryItems.map((item) => {
-                  const itemEffect = getCombatItemEffect(item.name, combatItemEffects);
-                  return (
-                    <button
-                      key={item.name}
-                      type="button"
-                      onClick={() => handleItemSelect(item.name)}
-                      className="rounded-lg border border-green-400/20 bg-green-500/10 px-3 py-2 text-left text-xs text-white/80 transition-all hover:border-green-400/40 hover:bg-green-500/15"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 flex-1 whitespace-normal break-words font-semibold leading-tight text-white/90 [overflow-wrap:anywhere]">
-                          {item.name}
-                        </span>
-                        {item.quantity > 1 && (
-                          <span className="shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[0.6rem] tabular-nums text-white/60">
-                            {localizeUi("ui.panels.imagedimensionrow.x")}
-                            {item.quantity}
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-0.5 line-clamp-2 text-[0.65rem] text-white/45">
-                        {itemEffect?.description || "Use on the active party member."}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-3 text-xs text-white/45">
-                {localizeUi("ui.game.gamecombatui.noItemsAreAvailableInYourInventory")}
-              </div>
-            )}
-
-            <div>
-              <button
-                onClick={() => {
-                  setPhase("player-turn");
-                  setSelectedAction(null);
-                  setSelectedSkillId(null);
-                  setSelectedItemName(null);
-                }}
-                className="rounded border border-white/15 px-2 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
-              >
-                {localizeUi("ui.noodle.noodlerframe.back")}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {phase === "custom-action" && activePlayer && (
-          <div className="flex flex-col gap-3 p-3">
-            <div className="flex items-center gap-2">
-              <Zap size={14} className="text-violet-300" />
-              <div>
-                <div className="text-xs font-semibold text-white">
-                  {activePlayer.name}
-                  {localizeUi("ui.game.gamecombatui.sSpecialManeuver")}
-                </div>
-                <div className="text-[0.65rem] text-white/45">
-                  {localizeUi("ui.game.gamecombatui.describeWhatYouAttemptTheGmCanApplyStatuses")}
-                </div>
-              </div>
-            </div>
-
-            <textarea
-              value={customInstruction}
-              onChange={(event) => setCustomInstruction(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  setPhase("player-turn");
-                  setSelectedAction(null);
-                  setSelectedItemName(null);
-                  setCustomInstruction("");
-                }
-                if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-                  event.preventDefault();
-                  submitCustomInstruction();
-                }
-              }}
-              className="min-h-24 w-full resize-none rounded-lg border border-violet-300/20 bg-violet-500/10 px-3 py-2 text-sm leading-relaxed text-white/85 outline-none transition-colors placeholder:text-white/35 focus:border-violet-300/45"
-              placeholder={localizeUi("ui.game.gamecombatui.exampleIKickSandIntoTheRuinGuardS")}
-              autoFocus
-            />
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={submitCustomInstruction}
-                disabled={!customInstruction.trim() || !onCustomInstruction}
-                className="rounded-lg border border-violet-300/25 bg-violet-500/15 px-3 py-1.5 text-xs font-semibold text-violet-100 transition-colors hover:bg-violet-500/25 disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                {localizeUi("ui.game.gamecombatui.askGm")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPhase("player-turn");
-                  setSelectedAction(null);
-                  setSelectedItemName(null);
-                  setCustomInstruction("");
-                }}
-                className="rounded border border-white/15 px-2 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white"
-              >
-                {localizeUi("ui.noodle.noodlerframe.back")}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Target selection hint */}
-        {phase === "target-select" && (
-          <div className="flex flex-col items-start gap-2 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <Zap size={14} className="shrink-0 text-amber-400" />
-              <AnimatedText
-                html={
-                  selectedAction === "skill" && selectedSkill
-                    ? `Select a ${selectingAllyTarget ? "party member" : "target"} for ${selectedSkill.name}...`
-                    : selectedAction === "item" && selectedItemName
-                      ? `Select a ${selectingAllyTarget ? "party member" : "target"} for ${selectedItemName}...`
-                      : "Select a target..."
-                }
-                className="min-w-0 break-words text-sm text-amber-200 [overflow-wrap:anywhere]"
-              />
-            </div>
-            {selectingEnemyTarget && (
-              <div className="flex max-w-full flex-wrap gap-2">
-                {/* The fallen are not targets (sonnet-cyber: a dead "Ripcord Kid" stood beside the living one). */}
-                {enemies
-                  .filter((enemy) => enemy.hp > 0)
-                  .map((enemy) => (
-                    <button
-                      key={enemy.id}
-                      type="button"
-                      disabled={enemy.hp <= 0}
-                      onClick={() => handleTargetSelect(enemy.id)}
-                      className={cn(
-                        "rounded-lg border px-3 py-2 text-left text-xs transition-colors",
-                        enemy.hp <= 0
-                          ? "cursor-not-allowed border-white/10 bg-white/5 text-white/30"
-                          : "border-amber-400/25 bg-amber-500/10 text-white/85 hover:border-amber-300/45 hover:bg-amber-500/15",
-                      )}
-                    >
-                      <div className="font-semibold text-white/90">{enemy.name}</div>
-                      {/* The level, as on the card's corner, tells two foes of one name apart. */}
-                      <div className="mt-0.5 text-[0.65rem] tabular-nums text-white/45">
-                        {localizeUi("ui.game.combatantcard.lv")}
-                        {enemy.level} · {localizeUi("ui.game.gamecharactersheet.hp")} {enemy.hp}/{enemy.maxHp}
-                      </div>
-                    </button>
-                  ))}
-              </div>
-            )}
-            {selectingAllyTarget && (
-              <div className="flex max-w-full flex-wrap gap-2">
-                {party.map((member) => (
-                  <button
-                    key={member.id}
-                    type="button"
-                    disabled={member.hp <= 0}
-                    onClick={() => handleTargetSelect(member.id)}
-                    className={cn(
-                      "rounded-lg border px-3 py-2 text-left text-xs transition-colors",
-                      member.hp <= 0
-                        ? "cursor-not-allowed border-white/10 bg-white/5 text-white/30"
-                        : "border-blue-400/25 bg-blue-500/10 text-white/85 hover:border-blue-300/45 hover:bg-blue-500/15",
-                    )}
-                  >
-                    <div className="font-semibold text-white/90">{member.name}</div>
-                    <div className="mt-0.5 text-[0.65rem] tabular-nums text-white/45">
-                      {localizeUi("ui.game.gamecharactersheet.hp")} {member.hp}/{member.maxHp}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-            <button
-              onClick={() => {
-                setPhase(
-                  selectedAction === "skill"
-                    ? "skill-select"
-                    : selectedAction === "item"
-                      ? "item-select"
-                      : "player-turn",
+                    damagePopups={damagePopups.filter((popup) => popup.targetId === one.id)}
+                    dialogue={isMobile ? undefined : combatDialogueLayout.byCombatantId.get(one.id)?.at(-1)}
+                    onDismissDialogue={dismissCombatDialogueLine}
+                  />
                 );
-                if (selectedAction !== "skill" && selectedAction !== "item") {
-                  setSelectedAction(null);
-                  setSelectedSkillId(null);
-                  setSelectedItemName(null);
-                }
-              }}
-              className="rounded border border-white/15 px-2 py-0.5 text-xs text-white/60 hover:bg-white/10 hover:text-white"
-            >
-              {localizeUi("ui.noodle.noodlerframe.back")}
-            </button>
-          </div>
-        )}
-
-        {/* Victory overlay */}
-        {phase === "victory" && (
-          <div className="flex flex-col items-center gap-3 px-3 py-4 animate-in fade-in slide-in-from-bottom-4 duration-500 sm:px-4 sm:py-6">
-            <Trophy className="h-8 w-8 text-amber-400" />
-            <AnimatedText
-              html={`{bounce:${localizeUi("game.combat.banner.victory")}}`}
-              className="text-lg font-bold text-amber-200"
-            />
-            <CombatSpoils spoils={directed?.spoils} />
-            <button
-              onClick={() => onCombatEnd("victory", buildSummary("victory"))}
-              className="mt-2 rounded-lg bg-amber-500/20 px-6 py-2 text-sm font-semibold text-amber-200 ring-1 ring-amber-400/30 transition-colors hover:bg-amber-500/30"
-            >
-              {localizeUi("ui.noodle.wizardfooter.continue")}
-            </button>
-          </div>
-        )}
-
-        {/* Defeat overlay */}
-        {phase === "defeat" && (
-          <div className="flex flex-col items-center gap-3 px-3 py-4 animate-in fade-in slide-in-from-bottom-4 duration-500 sm:px-4 sm:py-6">
-            <SkullIcon className="h-8 w-8 text-red-400" />
-            <AnimatedText
-              html={`{shake:${localizeUi("game.combat.banner.defeat")}}`}
-              className="text-lg font-bold text-red-200"
-            />
-            <AnimatedText
-              html={`{pulse:${localizeUi("game.combat.banner.partyFallen")}}`}
-              className="text-xs text-white/50"
-            />
-            <button
-              onClick={() => onCombatEnd("defeat", buildSummary("defeat"))}
-              className="mt-2 rounded-lg bg-red-500/20 px-6 py-2 text-sm font-semibold text-red-200 ring-1 ring-red-400/30 transition-colors hover:bg-red-500/30"
-            >
-              {localizeUi("ui.noodle.wizardfooter.continue")}
-            </button>
-          </div>
-        )}
-
-        {/* Live combat log */}
-        {combatLogEntries.length > 0 && phase !== "victory" && phase !== "defeat" && (
-          <div className="border-t border-white/5 px-3 py-2 sm:px-4">
-            <div className="mb-1 flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-wide text-white/40">
-              <ScrollText size={11} />
-              {localizeUi("ui.game.gamecombatui.combatLog")}
+              })}
             </div>
-            <div className={cn("space-y-1 overflow-y-auto pr-1", eastWest ? "h-20" : "max-h-24 sm:max-h-32")}>
-              {combatLogEntries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className={cn(
-                    "min-w-0 break-words rounded border px-2 py-1 text-xs leading-relaxed [overflow-wrap:anywhere]",
-                    entry.tone === "system" && "border-white/5 bg-white/[0.03] text-white/50",
-                    entry.tone === "status" && "border-amber-300/10 bg-amber-500/8 text-amber-100/75",
-                    (!entry.tone || entry.tone === "action") && "border-white/5 bg-black/20 text-white/70",
-                  )}
-                >
-                  <CombatLogLine entry={entry} told={entry.beat ? narrated.get(entry.beat) : undefined} />
-                </div>
-              ))}
-              <div ref={combatLogEndRef} />
-            </div>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
+
+      {!ended && (
+        <div className="gm-fighttop">
+          <FightOrder order={order.slice(0, 8)} party={party} />
+          <div className="gm-fighttools">
+            {combatVoiceControls}
+            {tools.map((tool) => (
+              <button key={tool.id} type="button" className="gm-hint" onClick={() => setOver(tool.id)}>
+                <Key name={tool.key} />
+                {tool.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="gm-round"
+              onClick={() => setOver("tools")}
+              aria-label={localizeUi("game.fight.more")}
+            >
+              <Menu size={20} aria-hidden="true" />
+            </button>
+          </div>
+          {message && (
+            <p className="gm-fightsay" role="status" data-game-section="combat-banner">
+              {message}
+            </p>
+          )}
+          <CombatMechanicsPanel mechanics={combatMechanics} round={round} chargingOnly />
+          {!isMobile && combatDialogueLayout.unanchored.length > 0 && phase !== "intro" && (
+            <CombatDialoguePanel lines={combatDialogueLayout.unanchored} voiceableSpeakers={voicedCombatSpeakerSet} />
+          )}
+        </div>
+      )}
+
+      {phase === "intro" && (
+        <div className="gm-fightbanner">
+          <h2>{localizeUi("game.fight.start")}</h2>
+          <p>{enemies.map((one) => one.name).join(", ")}</p>
+        </div>
+      )}
+
+      {!ended && (
+        <div className="gm-fightdock">
+          {activeMobileCombatDialogue && phase !== "intro" && (
+            <button type="button" onClick={showNextMobileCombatDialogue} className="gm-bark is-docked">
+              <b>{activeMobileCombatDialogue.character}</b> {activeMobileCombatDialogue.content}
+            </button>
+          )}
+          <FightParty
+            party={party}
+            activeId={phase === "resolving" || phase === "intro" ? undefined : actingId}
+            onPick={phase === "target-select" && selectingAllyTarget ? handleTargetSelect : undefined}
+          />
+          {phase === "target-select" && aimed && (
+            <FightTarget
+              target={aimed}
+              odds={selectedAction === "attack" ? activePlayer?.marinaraAttackOdds?.[aimed.id] : undefined}
+              estimate={
+                selectedAction === "skill" && selectedSkill
+                  ? marinaraSkillEstimateLabel(selectedSkill, localizeUi)
+                  : selectedAction === "item"
+                    ? selectedItemEffect?.description
+                    : undefined
+              }
+            />
+          )}
+          {commandWindow()}
+        </div>
+      )}
+
+      {ended && (
+        <FightEnd
+          title={localizeUi(phase === "victory" ? "game.fight.victory" : "game.fight.defeat")}
+          note={phase === "defeat" ? localizeUi("game.combat.banner.partyFallen") : undefined}
+          onContinue={() => onCombatEnd(phase, buildSummary(phase))}
+        >
+          {phase === "victory" && <CombatSpoils spoils={directed?.spoils} />}
+        </FightEnd>
+      )}
+
+      {over === "tools" && (
+        <FightWindow title={localizeUi("game.fight.more")} onClose={() => setOver(null)}>
+          <ul>
+            {tools.map((tool) => (
+              <li key={tool.id}>
+                <button type="button" onClick={() => setOver(tool.id)}>
+                  <span>{tool.label}</span>
+                  <tool.icon size={20} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setOver(null);
+                  useGameMenuStore.getState().open("main");
+                }}
+              >
+                <span>{localizeUi("game.fight.mainMenu")}</span>
+                <Menu size={20} aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
+        </FightWindow>
+      )}
+      {over === "log" && (
+        <FightWindow title={localizeUi("game.fight.log")} onClose={() => setOver(null)}>
+          {combatLogEntries.length === 0 ? (
+            <p className="gm-muted">{localizeUi("ui.game.gamecombatui.noCombatEventsRecordedYet")}</p>
+          ) : (
+            <ol className="gm-fightlog" ref={(list) => list?.lastElementChild?.scrollIntoView({ block: "nearest" })}>
+              {combatLogEntries.map((entry) => (
+                <li key={entry.id} className={entry.tone && `is-${entry.tone}`}>
+                  <CombatLogLine entry={entry} told={entry.beat ? narrated.get(entry.beat) : undefined} />
+                </li>
+              ))}
+            </ol>
+          )}
+          {combatControlsSlot && <div className="gm-actions">{combatControlsSlot}</div>}
+        </FightWindow>
+      )}
+      {over === "fighters" && (
+        <FightWindow title={localizeUi("game.fight.fighters")} onClose={() => setOver(null)}>
+          {directed?.notes?.map((note) => (
+            <p key={note} className="gm-muted">
+              {note}
+            </p>
+          ))}
+          <CombatMechanicsPanel mechanics={combatMechanics} round={round} />
+          <FightersList party={party} enemies={enemies} />
+        </FightWindow>
+      )}
+      {over === "orders" && (
+        <FightWindow title={localizeUi("game.fight.orders")} onClose={() => setOver(null)}>
+          {aiControls}
+        </FightWindow>
+      )}
     </div>
   );
 }
 
 // Sub-components
 
+/** Who is in front: 0 in the front line, 1 behind it. */
+const rowOf = (one: Combatant) => (one.marinara?.row === "back" ? 1 : 0);
+
+const SKILL_REASONS: Partial<Record<NonNullable<CombatSkill["unavailable"]>, string>> = {
+  row: "game.combat.marinara.frontRowOnly",
+  immune: "game.combat.marinara.noneCanBeAffected",
+  companion: "game.combat.marinara.needsCompanion",
+  unchanneled: "game.combat.marinara.channelFirst",
+};
+
+/** Lines of battle dialogue whose speaker isn't on the stage. */
 function CombatDialoguePanel({
   lines,
   voiceableSpeakers,
-  voiceControls,
 }: {
   lines: PartyDialogueLine[];
   voiceableSpeakers: Set<string>;
-  voiceControls?: ReactNode;
 }) {
-  return (
-    <div className="relative z-30 shrink-0 px-3 pb-1.5 sm:px-4 sm:pb-2">
-      {voiceControls && <div className="mb-1 flex justify-end">{voiceControls}</div>}
-      <div className="max-h-[18svh] space-y-1.5 overflow-y-auto pr-1 sm:max-h-28">
-        {lines.map((line, index) => {
-          const isEnemyLine = !voiceableSpeakers.has(normalizeTTSCharacterName(line.character));
-          return (
-            <div
-              key={`${line.character}-${line.type}-${index}-${line.content}`}
-              className={cn(
-                "game-combat-action-bark mx-auto w-fit max-w-full rounded-xl border px-3 py-2 shadow-lg backdrop-blur-md animate-party-slide-in sm:max-w-[75%]",
-                isEnemyLine
-                  ? "border-red-300/20 bg-red-950/40 text-red-50/85"
-                  : "border-sky-300/20 bg-sky-950/40 text-sky-50/90",
-                isShoutedCombatDialogue(line) && "game-combat-action-bark--shout",
-              )}
-              style={{ animationDelay: `${index * 70}ms` }}
-            >
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <span className={cn("text-[0.6875rem] font-bold", isEnemyLine ? "text-red-200" : "text-sky-200")}>
-                  {line.character}
-                </span>
-                {line.expression && (
-                  <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-wide text-white/50">
-                    {line.expression}
-                  </span>
-                )}
-                {line.type === "whisper" && line.target && (
-                  <span className="text-[0.5625rem] text-white/40">→ {line.target}</span>
-                )}
-              </div>
-              <p
-                className={cn(
-                  "mt-0.5 min-w-0 whitespace-normal break-words text-xs leading-relaxed [overflow-wrap:anywhere]",
-                  line.type === "thought" && "italic opacity-80",
-                  line.type === "whisper" && "italic",
-                )}
-              >
-                {line.content}
-              </p>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return lines.map((line, index) => (
+    <p
+      key={`${line.character}-${line.type}-${index}-${line.content}`}
+      className={cn(
+        "gm-bark is-loose",
+        !voiceableSpeakers.has(normalizeTTSCharacterName(line.character)) && "is-foe",
+        isShoutedCombatDialogue(line) && "is-shout",
+        `is-${line.type}`,
+      )}
+    >
+      <b>{line.character}</b> {line.content}
+    </p>
+  ));
 }
 
-function CombatMechanicsPanel({ mechanics, round }: { mechanics: CombatMechanic[]; round: number }) {
+/** The fight's special rules; with `chargingOnly`, just the one that comes this round. */
+function CombatMechanicsPanel({
+  mechanics,
+  round,
+  chargingOnly = false,
+}: {
+  mechanics: CombatMechanic[];
+  round: number;
+  chargingOnly?: boolean;
+}) {
   const { t: localizeUi } = useUiTranslation();
-  const visibleMechanics = mechanics.filter((mechanic) => mechanic.name?.trim() && mechanic.description?.trim());
-  if (visibleMechanics.length === 0) return null;
-
+  const shown = mechanics
+    .filter((mechanic) => mechanic.name?.trim() && mechanic.description?.trim())
+    .map((mechanic) => {
+      const interval = Math.max(0, Math.floor(Number(mechanic.interval) || 0));
+      return {
+        mechanic,
+        interval,
+        charging: mechanic.trigger === "round_interval" && interval > 0 && round % interval === 0,
+      };
+    })
+    .filter((one) => !chargingOnly || one.charging);
+  if (shown.length === 0) return null;
   return (
-    <div className="relative z-30 shrink-0 px-3 pb-1.5 sm:px-4 sm:pb-2">
-      <div className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {visibleMechanics.map((mechanic, index) => {
-          const interval = Math.max(0, Math.floor(Number(mechanic.interval) || 0));
-          const charging = mechanic.trigger === "round_interval" && interval > 0 && round % interval === 0;
-          return (
-            <div
-              key={`${mechanic.name}-${index}`}
-              className={cn(
-                "min-w-[13rem] max-w-[18rem] rounded-lg border bg-black/55 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur-md",
-                charging ? "border-red-300/35 text-red-50" : "border-amber-300/15 text-amber-50/80",
-              )}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate font-semibold">{mechanic.name}</span>
-                {interval > 0 && (
-                  <span className="shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[0.55rem] text-white/50">
-                    {localizeUi("ui.game.combatmechanicspanel.every")} {interval}
-                  </span>
-                )}
-              </div>
-              <div className="mt-0.5 line-clamp-2 text-[0.65rem] leading-relaxed text-white/55">
-                {charging && mechanic.counterplay ? mechanic.counterplay : mechanic.description}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <ul className={cn("gm-mechanics", chargingOnly && "is-charging")}>
+      {shown.map(({ mechanic, interval, charging }, index) => (
+        <li key={`${mechanic.name}-${index}`}>
+          <b>{mechanic.name}</b>{" "}
+          {interval > 0 && !charging && (
+            <small>
+              {localizeUi("ui.game.combatmechanicspanel.every")} {interval}
+            </small>
+          )}{" "}
+          {charging && mechanic.counterplay ? mechanic.counterplay : mechanic.description}
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/** How far a 3D figure's head stands above its card's square, in squares. */
+/** How far a 3D figure's head stands above its square, in squares. */
 const FIGURE_HEAD = 0.3;
-/** Name and HP beside the art, on a line too long to have them under it: px across. */
-const BESIDE = 112;
-/** On such a line heads may reach past the feet of whoever is behind, since each stands this much further in: in squares. */
-const BESIDE_HEAD = -0.15;
-const BESIDE_SLANT = [0.1, 0.4] as const;
+
+interface StageSpot {
+  /** The middle of the square's foot, and the square's side, in px. */
+  x: number;
+  y: number;
+  art: number;
+}
 
 /**
- * One side of an east-west stage as its lines, from the middle of the stage outward: the front row, then the back
- * row. A side with only one row and more than three in it stands two deep. The foes stand on the left, so their
- * lines are given back to front; the party's front to back.
+ * Where everybody stands: the foes on the left and the party on the right, each side in a front line and a line behind
+ * it, never more (owner, 2026-12-23). A side with only one row and more than three in it stands two deep. Lines slant,
+ * whoever is nearer the viewer further in, so nobody hides whoever is behind.
  */
-function stageColumns(list: readonly Combatant[], side: "player" | "enemy"): Combatant[][] {
-  const front = list.filter((one) => one.marinara?.row !== "back");
-  const back = list.filter((one) => one.marinara?.row === "back");
-  let outward = [front, back].filter((line) => line.length > 0);
-  if (outward.length === 1 && list.length > 3) {
+function stageSpots(
+  enemies: readonly Combatant[],
+  party: readonly Combatant[],
+  box: { width: number; height: number } | null,
+  stands: boolean,
+): Map<string, StageSpot> | null {
+  if (!box) return null;
+  const sides = [enemies, party].map((list) => {
+    const lines = [0, 1].map((row) => list.filter((one) => rowOf(one) === row)).filter((line) => line.length > 0);
+    if (lines.length !== 1 || list.length <= 3) return lines;
     const half = Math.ceil(list.length / 2);
-    outward = [list.slice(0, half), list.slice(half)];
+    return [list.slice(0, half), list.slice(half)];
+  });
+  const tallest = Math.max(1, ...sides.flat().map((line) => line.length));
+  const narrow = box.width < 640;
+  // in squares: from one fighter to the next in line, how much further in they stand, a line's width, the ground between
+  const step = stands ? (tallest > 3 ? 0.62 : 0.86) : 1.42;
+  const slant = stands ? (narrow ? 0.16 : tallest > 3 ? 0.24 : 0.34) : 0;
+  let across = stands ? (narrow ? 0.78 : 1.02) : 1.2;
+  let between = narrow ? 0.55 : 0.95;
+  const plate = 34;
+  const deepest = Math.max(...sides.map((lines) => lines.length));
+  const wide = 2 * (deepest * across + slant * (tallest - 1)) + between;
+  const high = 1 + (stands ? FIGURE_HEAD : 0.35) + step * (tallest - 1);
+  const art = Math.max(28, Math.floor(Math.min(stands ? 210 : 104, box.width / wide, (box.height - plate) / high)));
+  // Ground left over on a wide stage goes between the lines, up to half as much again.
+  const loose = Math.min(1.5, (box.width / art - 2 * slant * (tallest - 1)) / (wide - 2 * slant * (tallest - 1)));
+  if (loose > 1) {
+    across *= loose;
+    between *= loose;
   }
-  return side === "enemy" ? outward.reverse() : outward;
+  const spots = new Map<string, StageSpot>();
+  // The two lines of a side don't stand level: a step's part further up behind.
+  const foot = Math.min(box.height, box.height / 2 + ((high * art) / 2 + plate / 2));
+  sides.forEach((lines, s) => {
+    const out = s === 0 ? -1 : 1;
+    lines.forEach((line, l) => {
+      line.forEach((one, place) => {
+        const behind = line.length - 1 - place;
+        const spare = ((tallest - line.length) * step) / 2;
+        spots.set(one.id, {
+          x: box.width / 2 + out * art * (between / 2 + (l + 0.5) * across + (behind + spare / (step || 1)) * slant),
+          y: foot - art * ((behind + spare) * step + (l && stands ? 0.12 : 0)),
+          art,
+        });
+      });
+    });
+  });
+  return spots;
 }
 
-/** Individual combatant card with HP bar, sprite, and status effects. */
-function CombatantCard({
+/** Somebody on the stage: a 3D figure's spot or their picture, a foe's name and HP over it, and what is on them. */
+function StageFighter({
   combatant,
   side,
-  isTargetable,
+  spot,
+  figure,
   isActive,
-  onSelect,
+  isAimed,
+  onAim,
+  onPick,
   damagePopups,
-  dialogueLines,
-  sideCount = 1,
+  dialogue,
   onDismissDialogue,
-  compact = false,
-  artSize,
-  tight = false,
-  beside = 0,
-  lines = 2,
   elements,
-  figure = false,
-  roomy = false,
 }: {
   combatant: Combatant;
   side: "player" | "enemy";
-  isTargetable: boolean;
+  spot: StageSpot;
+  /** They stand on this spot as a 3D figure: no picture, no frame. */
+  figure: boolean;
   isActive: boolean;
-  onSelect?: () => void;
+  isAimed: boolean;
+  /** Set while they can be picked: the pointer over them marks them. */
+  onAim?: () => void;
+  onPick?: () => void;
   damagePopups: DamagePopup[];
-  dialogueLines?: PartyDialogueLine[];
-  sideCount?: number;
-  onDismissDialogue?: (line: PartyDialogueLine) => void;
-  compact?: boolean;
-  /** An east-west stage's art size in px: the card takes its column's 120px, its art this square. */
-  artSize?: number;
-  /** Too many fighters for full cards on an east-west stage: name and HP only, 84px across. */
-  /** Name and HP next to the art, on the side away from the other party: how many px across. */
-  beside?: number;
-  tight?: boolean;
-  /** Lines of cards on a phone's stacked stage, both sides together. */
-  lines?: number;
-  /** They stand on this card's spot as a 3D figure: no picture, no frame. */
-  figure?: boolean;
-  /** The stage has figures on it, which are drawn larger than pictures. */
-  roomy?: boolean;
+  dialogue?: PartyDialogueLine;
+  onDismissDialogue: (line: PartyDialogueLine) => void;
   elements?: WorldElementSet;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  // A crowded phone stage (three or more lines of cards) shows name and HP only; stamina and MP are
-  // in the Fighters list.
-  const slim = tight || (compact && lines > 2);
+  const isKo = combatant.hp <= 0;
+  const share = combatant.maxHp > 0 ? Math.max(0, Math.min(100, (combatant.hp / combatant.maxHp) * 100)) : 0;
   // An aura's colour is its element's own in a setting kit's set, else the older colours by its word, as a
   // game without a kit (Classic Game Mode) always drew them.
   const auraColor = combatant.elementAura
@@ -3940,353 +2709,95 @@ function CombatantCard({
             ?.color
         : undefined) ?? ELEMENT_AURA_COLORS[combatant.elementAura.element])
     : undefined;
-  const hpPercent = combatant.maxHp > 0 ? (combatant.hp / combatant.maxHp) * 100 : 0;
-  const mpPercent = combatant.maxMp && combatant.maxMp > 0 ? ((combatant.mp ?? 0) / combatant.maxMp) * 100 : null;
-  const isKo = combatant.hp <= 0;
-  const canSelect = isTargetable && !isKo && !!onSelect;
-
-  const hpColor = hpPercent > 60 ? "bg-emerald-500" : hpPercent > 25 ? "bg-amber-500" : "bg-red-500";
-  const hpGlow =
-    hpPercent > 60 ? "shadow-emerald-500/30" : hpPercent > 25 ? "shadow-amber-500/30" : "shadow-red-500/30";
-  const latestPopup = damagePopups[damagePopups.length - 1] ?? null;
-  const impactTone = latestPopup
-    ? latestPopup.isHeal
-      ? "heal"
-      : latestPopup.isMiss
-        ? "miss"
-        : latestPopup.reactionLabel
-          ? "reaction"
-          : latestPopup.isCritical
-            ? "critical"
-            : "hit"
-    : null;
-  // A figure is hurt, dodges or is blessed itself: its frame stays out of sight.
-  const tone = figure ? null : impactTone;
-  const combatantCount = Math.max(1, sideCount);
-  const desktopFitVw = Math.max(2.5, Math.min(40, 70 / combatantCount));
-  const desktopDialogueFitWidth = `calc((100vw - 3rem) / ${combatantCount})`;
-  const compactFitWidth = `calc((100vw - 2.5rem) / ${combatantCount})`;
-  const cardStyle: CombatantCardStyle = {
-    "--combat-card-width": artSize
-      ? `${beside ? artSize + beside + 10 : tight ? Math.max(roomy ? 104 : 84, artSize + 8) : Math.max(120, artSize + 24)}px`
-      : slim
-        ? // A crowded phone stage: a line's share of the width (three across at most), for name and HP.
-          `min(calc((100vw - 2.5rem) / ${combatantCount}), 7.5rem)`
-        : compact
-          ? roomy
-            ? `clamp(2.75rem, min(30vw, 14svh, ${compactFitWidth}), 8rem)`
-            : `clamp(2.75rem, min(22vw, 9svh, ${compactFitWidth}), 5.5rem)`
-          : roomy
-            ? `clamp(4rem, min(14vw, 20svh, ${desktopFitVw}vw), 13rem)`
-            : `clamp(4rem, min(10vw, 12svh, ${desktopFitVw}vw), 7.5rem)`,
-    "--combat-avatar-size": artSize
-      ? `${artSize}px`
-      : slim
-        ? // Lines of cards share about 28svh of art, less ~2.25rem of name and HP bar a line.
-          roomy
-          ? `clamp(2rem, calc(42svh / ${lines} - 2.25rem), 6rem)`
-          : `clamp(2rem, calc(28svh / ${lines} - 2.25rem), 4rem)`
-        : compact
-          ? "calc(var(--combat-card-width) - 1rem)"
-          : "calc(var(--combat-card-width) - 1.5rem)",
-    "--combat-info-width": beside
-      ? `${beside - 12}px`
-      : artSize || slim
-        ? roomy
-          ? "min(calc(var(--combat-card-width) - 0.5rem), 9.5rem)"
-          : "calc(var(--combat-card-width) - 0.5rem)"
-        : `calc(var(--combat-avatar-size) + ${roomy ? 0.6 : 1}rem)`,
-    "--combat-dialogue-width": compact
-      ? "var(--combat-avatar-size)"
-      : `clamp(6.5rem, min(15rem, ${desktopDialogueFitWidth}), 15rem)`,
-    "--combat-dialogue-max-height": compact ? "clamp(3rem, 16svh, 5rem)" : "clamp(3rem, 12svh, 7rem)",
-  };
-
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (!canSelect) return;
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    onSelect?.();
-  };
-
   return (
     <div
-      role={canSelect ? "button" : undefined}
-      tabIndex={canSelect ? 0 : undefined}
-      aria-disabled={!canSelect}
-      onClick={canSelect ? onSelect : undefined}
-      onKeyDown={handleKeyDown}
-      style={cardStyle}
-      data-stage-card={artSize ? (slim ? "slim" : "full") : undefined}
+      data-stage-card=""
+      data-row={combatant.marinara?.row}
       className={cn(
-        "relative flex min-w-0 items-center rounded-2xl border border-transparent p-1 text-center transition-all duration-200",
-        !beside ? "flex-col" : side === "enemy" ? "flex-row-reverse" : "flex-row",
-        "w-[var(--combat-card-width)]",
-        isTargetable && !isKo && "cursor-pointer border-amber-400/35 bg-amber-400/5",
-        !isTargetable && "cursor-default",
+        "gm-fighter",
+        side === "enemy" ? "is-foe" : "is-ally",
+        figure && "is-figure",
+        isKo && "is-down",
+        isActive && "is-active",
+        isAimed && "is-aimed",
       )}
+      style={{ left: spot.x, top: spot.y, width: spot.art, zIndex: Math.round(spot.y) }}
     >
-      {dialogueLines && dialogueLines.length > 0 && onDismissDialogue && (
-        <div
-          className={cn(
-            "pointer-events-auto absolute left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-1",
-            side === "enemy" ? "top-full mt-2" : "bottom-full mb-2",
-            "w-[var(--combat-dialogue-width)]",
-          )}
-        >
-          {dialogueLines.slice(-1).map((line, index) => (
-            <button
-              key={`${buildCombatDialogueLineKey(line)}-${index}`}
-              type="button"
-              title={localizeUi("ui.game.combatantcard.dismissDialogue")}
-              onClick={(event) => {
-                event.stopPropagation();
-                onDismissDialogue(line);
-              }}
-              className={cn(
-                "game-combat-action-bark max-h-[var(--combat-dialogue-max-height)] w-full overflow-y-auto rounded-xl border px-2 py-1.5 text-left shadow-lg backdrop-blur-md transition-colors animate-party-slide-in hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
-                side === "enemy"
-                  ? "border-red-300/25 bg-red-950/70 text-red-50/90"
-                  : "border-sky-300/25 bg-sky-950/70 text-sky-50/90",
-                isShoutedCombatDialogue(line) && "game-combat-action-bark--shout",
-              )}
-              style={{ animationDelay: `${index * 70}ms` }}
-            >
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <span
-                  className={cn(
-                    "truncate text-[0.65rem] font-bold",
-                    side === "enemy" ? "text-red-200" : "text-sky-200",
-                  )}
-                >
-                  {line.character}
-                </span>
-                {line.expression && (
-                  <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.5rem] font-semibold uppercase tracking-wide text-white/55">
-                    {line.expression}
-                  </span>
-                )}
-              </div>
-              <p
-                className={cn(
-                  "mt-0.5 break-words text-[0.68rem] leading-snug [overflow-wrap:anywhere]",
-                  line.type === "thought" && "italic opacity-80",
-                  line.type === "whisper" && "italic",
-                )}
-              >
-                {line.content}
-              </p>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Damage popups */}
       {damagePopups.map((popup) => (
         <DamageNumber key={popup.id} popup={popup} />
       ))}
-
-      {/* Combatant sprite / avatar area */}
-      <div
+      <button
+        type="button"
+        tabIndex={-1}
+        disabled={!onPick}
+        onClick={onPick}
+        onPointerEnter={(event) => event.pointerType === "mouse" && onAim?.()}
+        aria-label={combatant.name}
         data-stage-art=""
         data-stage-fighter={combatant.id}
         data-stage-figure={figure || undefined}
-        className={cn(
-          "relative flex aspect-square shrink-0 items-center justify-center rounded-xl border-2 transition-all duration-200",
-          "h-[var(--combat-avatar-size)] w-[var(--combat-avatar-size)]",
-          isKo && !figure && "grayscale opacity-40",
-          isTargetable &&
-            !isKo &&
-            !figure &&
-            "cursor-pointer border-amber-400/60 hover:border-amber-400 hover:shadow-[0_0_20px_rgba(251,191,36,0.2)]",
-          isActive && !isKo && !figure && "border-white/40 shadow-[0_0_16px_rgba(255,255,255,0.1)]",
-          !isTargetable && !isActive && !figure && "border-white/10",
-          figure ? "border-transparent" : side === "enemy" ? "bg-red-500/10" : "bg-blue-500/10",
-          tone === "critical" && "game-combatant-impact--critical",
-          tone === "hit" && "game-combatant-impact--hit",
-          tone === "reaction" && "game-combatant-impact--reaction",
-          tone === "heal" && "game-combatant-impact--heal",
-          tone === "miss" && "game-combatant-impact--miss",
-        )}
+        className="gm-fighter__spot"
       >
-        {/* Only the sprite is clipped to the box: the status badges and the turn marker sit past its edge. */}
-        <div className="flex h-full min-h-0 w-full min-w-0 items-center justify-center overflow-hidden rounded-[10px]">
-          {!figure && (
-            <CombatantSpriteVisual
-              combatant={combatant}
-              imageClassName="h-full w-full rounded-lg object-cover"
-              textClassName={cn(
-                compact ? "text-lg font-bold" : "text-xl font-bold sm:text-2xl xl:text-3xl",
-                side === "enemy" ? "text-red-300/60" : "text-blue-300/60",
-              )}
-              emojiClassName={compact ? "text-2xl leading-none" : "text-2xl leading-none sm:text-3xl xl:text-4xl"}
-            />
-          )}
+        {!figure && (
+          <CombatantSpriteVisual
+            combatant={combatant}
+            imageClassName="h-full w-full object-cover"
+            textClassName="text-2xl font-semibold"
+            emojiClassName="text-3xl leading-none"
+          />
+        )}
+      </button>
+      {(side === "enemy" || !figure) && (
+        <div className="gm-plate">
+          <b>{combatant.name}</b>
+          <i>
+            <i style={{ width: `${share}%` }} />
+          </i>
+          {combatant.marinara?.yielded && !isKo && <em>{localizeUi("game.combat.marinara.yielded")}</em>}
         </div>
-
-        {combatant.statusEffects && combatant.statusEffects.length > 0 && (
-          <div className="pointer-events-none absolute -right-1.5 -top-1.5 z-10 flex max-w-[calc(100%+0.75rem)] flex-wrap justify-end gap-0.5">
-            {combatant.statusEffects.slice(0, 4).map((effect, i) => (
-              <div
-                key={`${effect.name}-${effect.turnsLeft}-${i}`}
-                title={localizeUi("ui.game.combatantcard.value1Value2Turns", {
-                  value1: effect.name,
-                  value2: effect.turnsLeft,
-                })}
-                className={cn(
-                  "relative flex h-5 min-w-5 items-center justify-center rounded-full border px-0.5 text-[0.65rem] shadow-[0_4px_12px_rgba(0,0,0,0.35)] backdrop-blur-sm",
-                  effect.modifier > 0
-                    ? "border-emerald-300/35 bg-emerald-500/25"
-                    : "border-[color-mix(in_srgb,var(--destructive)_35%,transparent)] bg-[color-mix(in_srgb,var(--destructive)_25%,transparent)]",
-                )}
-              >
-                <span aria-hidden="true">{getStatusEffectEmoji(effect)}</span>
-                <span className="absolute -bottom-1 -right-1 rounded-full bg-black/85 px-0.5 text-[0.42rem] font-bold leading-none text-white/80">
-                  {effect.turnsLeft}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* A foe who yielded waits on the party's spare-or-finish choice. */}
-        {combatant.marinara?.yielded && !isKo && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 rounded-b-[10px] bg-amber-500/85 py-0.5 text-center text-[0.55rem] font-semibold uppercase tracking-wide text-black">
-            {localizeUi("game.combat.marinara.yielded")}
-          </div>
-        )}
-
-        {/* Level, on the portrait's corner, so the name below has the card's whole width (game panel 6, L9). */}
-        <span
-          className={cn(
-            "pointer-events-none absolute -bottom-1 z-10 whitespace-nowrap rounded-full bg-black/80 px-1 text-[0.5rem] tabular-nums text-white/60 ring-1 ring-white/10",
-            // Beside a figure's feet, not over them.
-            figure && compact ? "-right-3" : "-right-1",
-          )}
-        >
-          {localizeUi("ui.game.combatantcard.lv")}
-          {combatant.level}
-        </span>
-
-        {/* KO overlay */}
-        {isKo && (
-          <div
-            className={cn(
-              "absolute flex items-center justify-center",
-              figure ? "inset-x-0 bottom-1/3" : "inset-0 rounded-xl bg-black/50",
-            )}
-          >
-            <Skull className={cn("text-red-400/80", figure ? "h-5 w-5" : "h-6 w-6")} />
-          </div>
-        )}
-
-        {/* Targeting ring */}
-        {isTargetable && !isKo && !figure && (
-          <div className="absolute -inset-1 animate-pulse rounded-xl border-2 border-amber-400/40" />
-        )}
-
-        {/* Active turn indicator */}
-        {isActive && !isKo && !figure && (
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2">
-            <div className="h-1.5 w-6 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]" />
-          </div>
-        )}
-      </div>
-
-      {/* On a stage with figures the ground is drawn: a dark plate keeps the name and the numbers readable. */}
-      <div
-        className={cn(
-          "flex flex-col items-center",
-          roomy && cn("rounded-lg bg-black/55 px-1.5 pb-1", !beside && "mt-1.5"),
-        )}
-      >
-        {/* The name wraps by words onto a second line rather than being cut to "Hu…" (game panel 6, L9). */}
-        <div
-          title={combatant.name}
-          className={cn(
-            beside ? cn("mt-1", (artSize ?? 0) >= 52 ? "line-clamp-2" : "line-clamp-1") : "mt-1.5 line-clamp-2",
-            "max-w-[var(--combat-info-width)] text-center text-[0.68rem] font-semibold leading-tight sm:text-xs",
-            isKo ? "text-white/30" : "text-white/90",
-          )}
-        >
-          {combatant.name}
-        </div>
-
-        {/* HP bar */}
-        <div className="mt-1 w-[var(--combat-info-width)]">
-          <div className="flex items-center gap-1">
-            <Heart size={9} className={cn(isKo ? "text-white/20" : "text-red-400")} />
-            <div className={cn("h-2 flex-1 overflow-hidden rounded-full bg-white/10", !isKo && `shadow-sm ${hpGlow}`)}>
-              <div
-                className={cn("h-full rounded-full transition-all duration-500 ease-out", hpColor)}
-                style={{ width: `${hpPercent}%` }}
-              />
-            </div>
-            <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/75">
-              {combatant.hp}/{combatant.maxHp}
+      )}
+      {((combatant.statusEffects?.length ?? 0) > 0 || combatant.elementAura) && (
+        <div className="gm-badges">
+          {combatant.elementAura && (
+            <span
+              style={{ color: auraColor }}
+              title={localizeUi("ui.game.combatantcard.value1AuraGaugeValue2", {
+                value1: combatant.elementAura.element,
+                value2: combatant.elementAura.gauge,
+              })}
+            >
+              {combatant.elementAura.element}
             </span>
-          </div>
-
-          {/* Stamina bar (Classic Marinara fighters) */}
-          {!slim && combatant.marinara && combatant.marinara.maxStamina > 0 && (
-            <div className="mt-0.5 flex items-center gap-1">
-              <Zap size={9} className="text-emerald-400" />
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, (combatant.marinara.stamina / combatant.marinara.maxStamina) * 100))}%`,
-                  }}
-                />
-              </div>
-              <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/70">
-                {combatant.marinara.stamina}/{combatant.marinara.maxStamina}
-              </span>
-            </div>
           )}
-
-          {/* MP bar (if applicable) */}
-          {!slim && mpPercent !== null && (
-            <div className="mt-0.5 flex items-center gap-1">
-              <Droplets size={9} className="text-blue-400" />
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-blue-500 transition-all duration-500"
-                  style={{ width: `${mpPercent}%` }}
-                />
-              </div>
-              <span className="min-w-[2.5rem] text-right text-[0.55rem] tabular-nums text-white/70">
-                {combatant.mp}/{combatant.maxMp}
-              </span>
-            </div>
-          )}
+          {combatant.statusEffects?.slice(0, 4).map((effect, index) => (
+            <span
+              key={`${effect.name}-${index}`}
+              className={effect.modifier > 0 ? "is-good" : "is-bad"}
+              title={localizeUi("ui.game.combatantcard.value1Value2Turns", {
+                value1: effect.name,
+                value2: effect.turnsLeft,
+              })}
+            >
+              <span aria-hidden="true">{getStatusEffectEmoji(effect)}</span>
+              {effect.turnsLeft}
+            </span>
+          ))}
         </div>
-      </div>
-
-      {/* Element aura indicator keeps a reserved row so one status never shifts the card. */}
-      <div
-        className={cn(
-          "flex items-center justify-center",
-          beside ? "absolute bottom-0 right-1" : "mt-0.5",
-          slim && !combatant.elementAura ? "hidden" : compact ? "h-3" : "h-4",
-        )}
-      >
-        {combatant.elementAura && (
-          <div
-            className="rounded-full px-1.5 py-0 text-[0.5rem] font-bold uppercase tracking-wider"
-            style={{
-              backgroundColor: `${auraColor ?? "#888"}20`,
-              color: auraColor ?? "#aaa",
-            }}
-            title={localizeUi("ui.game.combatantcard.value1AuraGaugeValue2", {
-              value1: combatant.elementAura.element,
-              value2: combatant.elementAura.gauge,
-            })}
-          >
-            {combatant.elementAura.element}
-          </div>
-        )}
-      </div>
+      )}
+      {dialogue && (
+        <button
+          type="button"
+          title={localizeUi("ui.game.combatantcard.dismissDialogue")}
+          onClick={() => onDismissDialogue(dialogue)}
+          className={cn(
+            "gm-bark",
+            isShoutedCombatDialogue(dialogue) && "is-shout",
+            dialogue.type !== "side" && `is-${dialogue.type}`,
+          )}
+        >
+          <b>{dialogue.character}</b> {dialogue.content}
+        </button>
+      )}
     </div>
   );
 }
@@ -4297,27 +2808,16 @@ function DamageNumber({ popup }: { popup: DamagePopup }) {
   return (
     <div
       className={cn(
-        "pointer-events-none absolute -top-4 left-1/2 z-50 -translate-x-1/2 animate-in fade-in slide-in-from-bottom-2 duration-300",
-        "text-sm font-bold tabular-nums drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]",
+        "gm-damage",
         popup.isMiss
-          ? "text-gray-400"
-          : popup.reactionLabel
-            ? "text-lg text-amber-200"
-            : popup.isCritical
-              ? "text-lg text-amber-300"
-              : popup.isHeal
-                ? "text-emerald-400"
-                : "text-red-300",
+          ? "is-miss"
+          : popup.isHeal
+            ? "is-heal"
+            : (popup.isCritical || popup.reactionLabel) && "is-critical",
       )}
-      style={{
-        animation: `combat-damage-float ${DAMAGE_DISPLAY_MS}ms ease-out forwards`,
-      }}
+      style={{ animation: `combat-damage-float ${DAMAGE_DISPLAY_MS}ms ease-out forwards` }}
     >
-      {popup.reactionLabel && (
-        <div className="mb-0.5 text-center text-[0.6rem] font-bold uppercase tracking-wider text-yellow-300/90 drop-shadow-[0_0_8px_rgba(253,224,71,0.5)]">
-          {popup.reactionLabel}
-        </div>
-      )}
+      {popup.reactionLabel && <small>{popup.reactionLabel}</small>}
       {popup.isMiss
         ? localizeUi("ui.game.damagenumber.miss")
         : popup.isCritical
@@ -4473,14 +2973,6 @@ function formatCombatActionNarration(action: CombatAttackResult, allCombatants: 
   return text;
 }
 
-function getCombatImpactTone(action: CombatAttackResult): CombatImpactTone {
-  if (action.isHeal) return "heal";
-  if (action.isMiss) return "miss";
-  if (action.reaction) return "reaction";
-  if (action.isCritical || action.isKo) return "critical";
-  return "hit";
-}
-
 /** Narration text for an individual combat action. */
 function ActionNarration({
   action,
@@ -4496,39 +2988,13 @@ function ActionNarration({
   const text = told
     ? `${told} ${classicActionTail(action, allCombatants, t as unknown as TFunction)}`
     : formatCombatActionNarration(action, allCombatants);
-  const tone = getCombatImpactTone(action);
-
   return (
-    <div
+    <AnimatedText
+      html={text}
       className={cn(
-        "game-combat-action-bark flex min-w-0 max-w-full items-start gap-2 rounded-xl border px-3 py-2 text-sm shadow-lg backdrop-blur-md",
-        tone === "critical" && "game-combat-action-bark--shout border-red-300/30 bg-red-500/15",
-        tone === "reaction" && "game-combat-action-bark--shout border-amber-200/30 bg-amber-500/15",
-        tone === "heal" && "border-emerald-300/20 bg-emerald-500/10",
-        tone === "miss" && "border-white/10 bg-white/5",
-        tone === "hit" && "border-white/10 bg-black/30",
+        "min-w-0 break-words [overflow-wrap:anywhere]",
+        (action.isCritical || action.isKo) && "font-semibold",
       )}
-    >
-      <Sword
-        size={14}
-        className={cn(
-          "mt-0.5 shrink-0",
-          tone === "critical" && "text-red-300",
-          tone === "reaction" && "text-amber-200",
-          tone === "heal" && "text-emerald-300",
-          tone === "miss" && "text-white/40",
-          tone === "hit" && "text-red-400",
-        )}
-      />
-      <AnimatedText
-        html={text}
-        className={cn(
-          "min-w-0 flex-1 break-words leading-relaxed text-white/80 [overflow-wrap:anywhere]",
-          tone === "critical" && "font-bold text-red-50",
-          tone === "reaction" && "font-bold text-amber-50",
-          tone === "heal" && "text-emerald-50",
-        )}
-      />
-    </div>
+    />
   );
 }
