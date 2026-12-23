@@ -165,7 +165,11 @@ export async function mountOverworld3d(host, opts) {
     return null;
   }
   const party = new THREE.Vector3(); let follow = false, goal = null;
-  const setParty = (cx, cy) => { const [x, z] = cellToWorld(cx, cy); party.set(x, 0, z); overlay.setParty?.(x, z); };
+  // at night the party carries a light: a warm pool on the ground round it (Sonnet company playtest, 2026-12-23: at night
+  // in heavy rain the party and the ground round it were near black)
+  const lantern = P.night && !SPACE ? lightPool(7, .7, 0xffc890) : null; if (lantern) scene.add(lantern);
+  const setParty = (cx, cy) => { const [x, z] = cellToWorld(cx, cy); party.set(x, 0, z); overlay.setParty?.(x, z);
+    if (lantern) { let top = 0; for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) top = Math.max(top, W.heightAt(x + dx, z + dz)); lantern.position.set(x, top + .05, z); } };
   if (opts.party) setParty(opts.party[0], opts.party[1]);
   const pins = new Map();
   let pinInset = 0; // pixels the narration box covers at the bottom: a pinned card stays above it
@@ -337,6 +341,15 @@ export async function mountOverworld3d(host, opts) {
 }
 
 // a soft additive pool of light on the ground under each street lamp (W.lampPts [x, z, colour], gathered while building)
+/** One soft pool of light on the ground, `size` across, as the street lamps' are drawn. */
+function lightPool(size, opacity, color) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(.7, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+  const g = new THREE.PlaneGeometry(size, size); g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity, fog: false, toneMapped: false }));
+  m.renderOrder = 2; return m;
+}
+
 function lampPools(W) {
   const pts = W.lampPts; if (!pts?.length) return null;
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
