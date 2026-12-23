@@ -5,6 +5,7 @@
 // Lengths in a pose are measured in the creature's own height (rig.h), so one move fits a rat and a dragon.
 // Turns are [nod, turn, tilt] in radians: a positive nod looks down, a positive turn looks to the creature's left.
 import * as THREE from 'three';
+import { blink } from './motion.js';
 
 const { sin, cos, min, max, abs, hypot, PI } = Math, TAU = PI * 2;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -464,8 +465,10 @@ export class BeastMover {
     else if (this.rest && moveOf(rig, this.rest)) beastMoment(P, rig, this.rest, moveOf(rig, this.rest).loop ? this.t : 99);
     else IDLE[rig.kind](put(mix(P, REST, REST, 0), {}), this.t, rig);
     if (this.go > 0.01 && !X && !(this.rest && this.rest !== 'guard')) { const G = GO[rig.kind](mix(this.tmp, REST, REST, 0), rig, 'walk', this.stride); if (this.run > 0.01) mix(G, G, GO[rig.kind](mix(this.tmp2, REST, REST, 0), rig, 'run', this.stride), this.run); mix(P, P, G, soft(min(1, this.go))); }
-    this.fade = min(1, this.fade + dt / this.over); if (rig.air || rig.stiff) { const m = X?.name ?? this.rest, len = X && beastLasts(rig, X.name); aloft(P, rig, this.t, m, X ? min(1, X.t / (len * 0.55)) : 1); } if (this.fade < 1) mix(this.aim, this.was, P, soft(this.fade)); else mix(this.aim, P, P, 0); return this.swing(dt);
+    this.fade = min(1, this.fade + dt / this.over); if (rig.air || rig.stiff) { const m = X?.name ?? this.rest, len = X && beastLasts(rig, X.name); aloft(P, rig, this.t, m, X ? min(1, X.t / (len * 0.55)) : 1); } if (this.fade < 1) mix(this.aim, this.was, P, soft(this.fade)); else mix(this.aim, P, P, 0); const N = this.swing(dt); N.shut = [this.eyes(X?.name ?? this.rest, X?.t ?? 9)]; return N;
   }
+  /** How far its eyes are closed. Snakes, insects and machines have no lids. */
+  eyes(doing, t) { const { rig } = this; if (rig.stiff || rig.kind === 'many' || rig.kind === 'coil') return 0; return doing === 'die' ? min(1, t / 0.4) : doing === 'sleep' ? 1 : doing === 'hurt' ? (t < 0.35 ? 1 : 0) : doing === 'stunned' ? 0.45 : blink(this); }
   /** Follows the pose with some give, instead of being in it at once. Beating wings keep their own time, and what is made of iron does not bend. */
   swing(dt) {
     const N = this.now, A = this.aim, set = !this.pace || dt <= 0 || dt > 0.3 || this.rig.stiff; this.pace ??= Object.fromEntries(Object.keys(LOOSE).map((k) => [k, REST[k].map(() => 0)]));
