@@ -43,7 +43,7 @@ const tellingWords = (words: string) =>
   words
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word && !COMMON_WORDS.has(word));
+    .filter((word) => word.length > 1 && !COMMON_WORDS.has(word));
 
 /** Whether the party already holds this property: a later telling may word it a little differently, and is not
  *  charged again. */
@@ -57,7 +57,12 @@ export function gameHomeHeldBefore(home: WorldHome, before: readonly WorldHome[]
     if ((held.kind ?? "home") !== (home.kind ?? "home")) return false;
     const mine = tellingWords(home.words);
     const theirs = tellingWords(held.words);
-    return !mine.length || !theirs.length || mine.some((word) => theirs.includes(word));
+    if (!mine.length || !theirs.length) return true;
+    // the same place when the fewer telling words all come again in the other: one shared landmark is not enough
+    // (Sonnet story-purchase check, 2026-12-23: "a second market stall ... across from the chandler's front" was taken
+    // for "a market stall ... beside the chandler's front" and rented free)
+    const [few, many] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
+    return few.every((word) => many.includes(word));
   });
 }
 

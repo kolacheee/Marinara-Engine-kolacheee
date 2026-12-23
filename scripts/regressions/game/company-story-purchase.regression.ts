@@ -64,6 +64,16 @@ assert.equal(paid(settle(rented, ask.price)), ask.rent);
 assert.equal(paid(settle(home(), ask.price, [home()])), 0);
 assert.equal(paid(settle(home({ words: "chandlery, Mill Lane" }), ask.price, [home()])), 0);
 assert.equal(paid(settle(home(), ask.price, [rented])), ask.price);
+// one shared landmark does not make two stalls one
+{
+  const stall = (words: string) => home({ words, kind: "stall", how: "rented" });
+  const first = stall("a market stall on the square, beside the chandler's front");
+  assert.ok(
+    paid(settle(stall("a second market stall on the square, across from the chandler's front"), ask.price, [first])) >
+      0,
+  );
+  assert.equal(paid(settle(stall("the market stall beside the chandler's front"), ask.price, [first])), 0);
+}
 // a second property is another purchase
 assert.equal(paid(settle(home({ words: "the tannery by the weir" }), ask.price, [home()])), ask.price);
 // too poor, or a price nobody would sell for: no deal, and the reason names the price
