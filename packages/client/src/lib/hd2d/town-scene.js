@@ -1696,7 +1696,7 @@ function buildWorld(spec, day, season, arriveAt) {
 
 // ---------- camera and post (as the dungeon walk) ----------
 const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
-let composer, gtao, tilts = [];
+let composer, gtao, tilts = [], insetPx = 0;
 const vs = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 function makeComposer(scene) {
   const w = hostW(), h = hostH();
@@ -1710,7 +1710,7 @@ function makeComposer(scene) {
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
     void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.55 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
       vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` });
-  tilts = [tilt(new THREE.Vector2(1, 0)), tilt(new THREE.Vector2(0, 1))]; tilts.forEach((p) => { p.enabled = S.hq; composer.addPass(p); });
+  tilts = [tilt(new THREE.Vector2(1, 0)), tilt(new THREE.Vector2(0, 1))]; tilts.forEach((p) => { p.enabled = S.hq; p.uniforms.focus.value = .55 + Math.max(0, Math.min(h * .7, insetPx)) / 2 / h; composer.addPass(p); });
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 p = vUv - .5; float v = smoothstep(.9, .3, length(p * vec2(1.05, 1.25))); gl_FragColor = vec4(c.rgb * mix(.72, 1., v), 1.); }` }));
   composer.addPass(new OutputPass());
@@ -1718,7 +1718,12 @@ function makeComposer(scene) {
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
       c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
 }
-function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; cam.updateProjectionMatrix(); if (world) makeComposer(IN ? IN.I.scene : MS); }
+function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; frame(); if (world) makeComposer(IN ? IN.I.scene : MS); }
+// what the page lays over the bottom of the view (the narration box): the picture is moved up by half of it, so the party
+// stands in the middle of what is left to see, out of doors and in, and the tilt-shift's sharp band moves with it
+function frame() { const w = hostW(), h = hostH(), dy = Math.max(0, Math.min(h * .7, insetPx)) / 2;
+  if (dy > .5) cam.setViewOffset(w, h, 0, dy, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix();
+  tilts.forEach((p) => (p.uniforms.focus.value = .55 + dy / h)); }
 const ro = new ResizeObserver(() => { if (world) resize(); }); ro.observe(host);
 
 // as many figures as the party has, each in its own sheet; the rest of the four stay hidden
@@ -2127,6 +2132,8 @@ const api = {
   /** Out of the building the party is in, onto the street before its door. */
   stepOut() { if (IN) leaveHouse(); },
   takeWalked() { const w = walkedAcc; walkedAcc = 0; return w; },
+  /** Pixels the page covers at the bottom of the view (0 for none): the party is kept in the middle of the rest. */
+  setInset(px) { const v = Math.max(0, Math.round(px || 0)); if (v === insetPx) return; insetPx = v; frame(); },
   position() { if (!world) return null; const L = world.lead; return { tcell: S.tcell, x: L.pos.x, y: L.pos.y }; },
   dispose() { disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); for (const [t, ev, fn, o] of listeners) t.removeEventListener(ev, fn, o); listeners.length = 0;
     ringGen++; if (IN) { try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;

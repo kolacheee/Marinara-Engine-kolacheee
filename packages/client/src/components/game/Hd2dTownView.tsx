@@ -596,6 +596,35 @@ export function Hd2dTownView({
     if (ready) apiRef.current?.setCompany(companyScene(live.current.town, homeWordsRef.current));
   }, [companyKey, ready]);
 
+  // The narration box lies over the bottom of the view: the town is told how much it covers, so the party is kept in
+  // the middle of what is left to see (playtest, 2026-12-23: the party stood half hidden behind the box's top edge).
+  useEffect(() => {
+    if (!ready) return;
+    const measure = () => {
+      const host = hostRef.current;
+      const box = document.querySelector<HTMLElement>('[data-game-narration="true"]');
+      if (!host) return;
+      const h = host.getBoundingClientRect();
+      const b = box?.getBoundingClientRect();
+      // only a box that is shown over the town counts (in town it is often laid out but behind the view)
+      const shown =
+        !!box &&
+        !!b &&
+        b.height > 0 &&
+        b.left < h.right &&
+        b.right > h.left &&
+        box.contains(document.elementFromPoint(b.left + b.width / 2, Math.max(b.top, h.top) + 12));
+      const covers = shown ? h.bottom - Math.max(b!.top, h.top) : 0;
+      apiRef.current?.setInset(Math.max(0, Math.min(h.height, covers)));
+    };
+    measure();
+    const timer = window.setInterval(measure, 400);
+    return () => {
+      window.clearInterval(timer);
+      apiRef.current?.setInset(0);
+    };
+  }, [ready]);
+
   // The clock holds while the party walks (a walk's minutes go on the clock with the visit), and the
   // party's spot is kept now and then.
   useEffect(() => {

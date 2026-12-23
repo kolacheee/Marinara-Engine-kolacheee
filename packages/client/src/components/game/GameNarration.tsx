@@ -4596,7 +4596,7 @@ export function GameNarration({
     (!!sceneAnalysisFailed && !active) ||
     (!!generationFailed && !isStreaming && !scenePreparing && !sceneAnalysisFailed && !!onRetryGeneration) ||
     !!combatGenerationFailed;
-  // The box NEVER collapses over the player's input — that is the one thing that
+  // The box never collapses over the player's input on its own (only by their click, below) — that is the one thing that
   // would leave them with no way to take their turn, and it is why the input has
   // two render sites checked above rather than one.
   //
@@ -4606,7 +4606,18 @@ export function GameNarration({
   // An earlier revision force-expanded on `showNav` too, which was strictly safer but
   // made the feature inert: the advance controls are live for most of a turn, so both
   // the toggle and an experience's request silently did nothing.
-  const effectiveCollapsed = collapsePreferred && !narrationInputVisible;
+  // A click while it is the player's turn still folds the box, for now only: the saved preference is left alone and
+  // the next turn shows the box again (playtest, 2026-12-23: the chevron flipped its label and did nothing, as it
+  // does whenever the input is showing, as after a failed turn). The handle is one click from bringing it back.
+  const [collapsedOverInput, setCollapsedOverInput] = useState(false);
+  useEffect(() => {
+    if (!narrationInputVisible) setCollapsedOverInput(false);
+  }, [narrationInputVisible]);
+  const effectiveCollapsed = narrationInputVisible ? collapsedOverInput : collapsePreferred;
+  const toggleNarrationCollapsed = useCallback(() => {
+    if (narrationInputVisible) setCollapsedOverInput((v) => !v);
+    else handleToggleNarrationCollapsed();
+  }, [narrationInputVisible, handleToggleNarrationCollapsed]);
   useEffect(() => {
     const previous = collapseRenderedRef.current;
     collapseRenderedRef.current = effectiveCollapsed;
@@ -4627,21 +4638,21 @@ export function GameNarration({
     <button
       type="button"
       ref={collapseToggleRef}
-      onClick={handleToggleNarrationCollapsed}
+      onClick={toggleNarrationCollapsed}
       className={NARRATION_META_BTN}
       aria-expanded={!effectiveCollapsed}
       title={
-        collapsePreferred
+        effectiveCollapsed
           ? localizeUi("ui.game.gamenarration.expandNarration")
           : localizeUi("ui.game.gamenarration.collapseNarration")
       }
       aria-label={
-        collapsePreferred
+        effectiveCollapsed
           ? localizeUi("ui.game.gamenarration.expandNarration")
           : localizeUi("ui.game.gamenarration.collapseNarration")
       }
     >
-      {collapsePreferred ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+      {effectiveCollapsed ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
     </button>
   );
   // Phones: one labelled Actions button opens a bottom sheet with every game tool, each with a word and a line (fix
@@ -4667,7 +4678,7 @@ export function GameNarration({
     party: onOpenGamePaneTab ? () => onOpenGamePaneTab("party") : undefined,
     journal: onOpenGamePaneTab ? () => onOpenGamePaneTab("journal") : undefined,
     dice: () => window.dispatchEvent(new Event(GAME_OPEN_DICE_EVENT)),
-    collapse: handleToggleNarrationCollapsed,
+    collapse: toggleNarrationCollapsed,
   };
   /** The tool row under the narration. On a note or book (`readable`) it has Logs and Collapse only, as before. */
   const renderGameTools = (readable: boolean) => (
@@ -4677,7 +4688,7 @@ export function GameNarration({
           // The collapse toggle's focus target: after Expand, focus comes back here (the sheet holds the toggle).
           ref={collapseToggleRef}
           className={cn(NARRATION_META_BTN, "relative h-10 px-3 text-[0.8125rem] font-medium")}
-          collapsed={collapsePreferred}
+          collapsed={effectiveCollapsed}
           handlers={gameActionHandlers}
           rows={gameActionRows({
             logs: showLogsButton,
@@ -4836,7 +4847,7 @@ export function GameNarration({
     <button
       ref={collapsedHandleRef}
       type="button"
-      onClick={handleToggleNarrationCollapsed}
+      onClick={toggleNarrationCollapsed}
       data-game-skip-bg-nav="true"
       data-component="GameNarration.CollapsedHandle"
       aria-expanded={false}
