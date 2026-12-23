@@ -72,6 +72,8 @@ import {
 } from "../../packages/server/src/services/llm/provider-registry.js";
 import { resolveBaseUrl } from "../../packages/server/src/services/generation/connection-base-url.js";
 import {
+  fallbackEmptyReason,
+  rememberFallbackNotice,
   runWithGenerationFallbackNotifier,
   type GenerationFallbackNotice,
 } from "../../packages/server/src/services/generation/fallback-notification.js";
@@ -5496,6 +5498,29 @@ try {
   } finally {
     await new Promise<void>((resolve) => prefixServer.close(() => resolve()));
   }
+}
+
+// An empty reply after a fallback says why the primary failed and that the fallback returned nothing too.
+{
+  const request = {};
+  assert.equal(fallbackEmptyReason(request), undefined, "no fallback, no reason of its own");
+  rememberFallbackNotice(request, {
+    category: "main",
+    connectionId: "gem",
+    connectionName: "princess gem",
+    model: "models/gemini",
+    failed: {
+      connectionId: "c1",
+      connectionName: "my api",
+      model: "claude-x",
+      reason: "timeout",
+      detail: "The model said nothing for 90 s.",
+    },
+  });
+  assert.equal(
+    fallbackEmptyReason(request),
+    "my api (claude-x) failed: The model said nothing for 90 s. The fallback, princess gem (models/gemini), then returned nothing. Try again, or pick another connection for this chat in Chat settings.",
+  );
 }
 
 process.stdout.write("Provider compatibility regression passed.\n");

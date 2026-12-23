@@ -1207,6 +1207,7 @@ import {
   resolveEffectiveAgentSettings,
 } from "./agent-resolution.js";
 import { createReplyFallbackNotifier } from "../../routes/generate/fallback-notification.js";
+import { fallbackEmptyReason } from "./fallback-notification.js";
 import {
   applyChatModelOverride,
   readChatDeletedModel,
@@ -12689,12 +12690,13 @@ export function createGenerationRunner(
             // cap; the fix is a setting, not a retry (#5963).
             const emptyResponseMessage = gmVerbRefusals.length
               ? gmVerbRefusals.join("\n")
-              : describeEmptyModelResponse({
+              : (fallbackEmptyReason(reply) ??
+                describeEmptyModelResponse({
                   finishReason,
                   usage,
                   maxTokens: sentOutputBudget(effectiveMaxTokensForSend, conn.maxTokensOverride),
                   hadThinking: providerThinking.trim().length > 0 || fullThinking.trim().length > 0,
-                });
+                }));
             logger.warn(
               {
                 chatId: input.chatId,
