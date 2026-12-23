@@ -71,6 +71,7 @@ import {
   rewriteStickerNamesWrittenAsEmojis,
 } from "./conversation-emoji-vision.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
+import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
 import { keepWorldTravel, placeTagBeyond, worldMapInForce, worldTravelFor } from "../game/world-travel.service.js";
@@ -13037,6 +13038,18 @@ export function createGenerationRunner(
                 swipeIndex,
                 outcome.stacks,
               );
+              // What the reply sold in a town fills its shelves there, as a sale over the counter does.
+              const sales = turnWorld
+                ? storySalesMetadata({
+                    metadata,
+                    world: turnWorld,
+                    placeName: turnPlace?.name ?? turnPlaceBefore?.name,
+                    day: ((metadata.gameTime as GameTime | undefined) ?? createInitialTime()).day,
+                    messageId: pending.messageId ?? messageId,
+                    continues: pending.telling.kind === "continue",
+                    sold: storySoldGoods(outcome.content, outcome.journal),
+                  })
+                : {};
               return {
                 stacks: outcome.stacks,
                 acquired,
@@ -13048,6 +13061,7 @@ export function createGenerationRunner(
                 // Only what the stacks or a remembered telling still hold is kept: a switch back
                 // to another telling finds the item it holds.
                 metadata: {
+                  ...sales,
                   gameInventoryTurn: turnRecord,
                   ...(pending.rules?.inventedChanged()
                     ? {
