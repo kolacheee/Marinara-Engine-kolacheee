@@ -1390,7 +1390,7 @@ export function WorldOverworld({
           {/* a supply that has run out, on the map itself: running short was only a line in the story */}
           {outOf.length > 0 && (
             <div
-              className="rounded-full bg-red-950/85 px-3 py-1 text-xs font-semibold text-red-100 shadow-lg"
+              className="whitespace-nowrap rounded-full bg-red-950/85 px-3 py-1 text-xs font-semibold text-red-100 shadow-lg"
               data-component="WorldOverworld.OutOf"
             >
               {t("game.overworld3d.outOf", { names: outOf.join(", ") })}
