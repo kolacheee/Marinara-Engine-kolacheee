@@ -131,6 +131,7 @@ import {
 } from "./Board3dBackdrop";
 import { scrollBehavior } from "../../lib/reduced-motion";
 import { overworld3dOn } from "./Overworld3dView";
+import { useOutcomeAfterFigures } from "./use-outcome-after-figures";
 
 // Props
 
@@ -1416,6 +1417,9 @@ export function TacticalCombatUI({
     if (beats.length) stage3d.current?.perform(beats);
   }, [directedLog, state]);
 
+  // The last blow and the fall are seen before the outcome screen covers the board.
+  const outcomeShown = useOutcomeAfterFigures(state?.outcome, stage3d);
+
   // Loading / error states (translucent so the scene shows through)
   if (starting) {
     return (
@@ -2436,7 +2440,7 @@ export function TacticalCombatUI({
       )}
 
       {/* Outcome screen */}
-      {outcome && (
+      {outcomeShown && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/80 p-6 text-center backdrop-blur">
           {outcome === "victory" && <Trophy className="h-14 w-14 text-amber-300" />}
           {outcome === "defeat" && <SkullIcon className="h-14 w-14 text-[var(--destructive)]" />}

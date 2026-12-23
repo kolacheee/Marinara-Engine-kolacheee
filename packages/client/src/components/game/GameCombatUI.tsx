@@ -92,6 +92,7 @@ import { TokenPicture } from "./TokenPicture";
 import { FightScenery } from "./FightScenery";
 import { Stage3dFigures } from "./Stage3dFigures";
 import { overworld3dOn } from "./Overworld3dView";
+import { useOutcomeAfterFigures } from "./use-outcome-after-figures";
 import type { SceneryOptions } from "../../lib/board3d/scenery";
 import { resolveSpriteKind } from "./sprite-kind";
 import { namedBeat, roundBeat, rulesetBeats } from "../../lib/board3d/beats";
@@ -1555,7 +1556,9 @@ export function GameCombatUI({
 
   const directedRound = directed?.round,
     directedActorId = directed?.actorId,
-    directedOutcome = directed?.outcome,
+    // The last blow and the fall are seen before the end of the fight is told.
+    directedOutcome = useOutcomeAfterFigures(directed?.outcome, stage3d),
+    directedEnds = !!directed?.outcome,
     directedCanAct = directed?.canAct;
   useEffect(() => {
     if (directedRound === undefined) return;
@@ -1564,6 +1567,7 @@ export function GameCombatUI({
     setRound(directedRound);
     const index = initialParty.findIndex((c) => c.id === directedActorId);
     if (index >= 0) setActivePlayerIndex(index);
+    if (directedEnds && !directedOutcome) return;
     setPhase(
       directedOutcome === "victory"
         ? "victory"
@@ -1573,7 +1577,7 @@ export function GameCombatUI({
             ? "player-turn"
             : "resolving",
     );
-  }, [directedRound, directedActorId, directedOutcome, directedCanAct, initialParty, initialEnemies]);
+  }, [directedRound, directedActorId, directedOutcome, directedEnds, directedCanAct, initialParty, initialEnemies]);
 
   // Intro phase
   useEffect(() => {
@@ -1832,6 +1836,7 @@ export function GameCombatUI({
       party={party}
       enemies={enemies}
       fight={`${chatId}:${directed?.instanceId ?? ""}`}
+      indoors={["castle", "mansion", "dungeon", "cave", "spaceship"].includes(environment ?? "")}
       activeId={actingId}
       targetIds={
         phase !== "target-select"

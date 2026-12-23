@@ -7,7 +7,7 @@ export interface SceneryOptions {
   width: number;
   height: number;
   environment: string;
-  place?: { dungeonSet: string | null; town: boolean; family?: string | null; kitId?: string | null };
+  place?: Board["place"];
   weather?: Board["weather"] | null;
   /** The same seed gives the same scenery. */
   seed?: string;

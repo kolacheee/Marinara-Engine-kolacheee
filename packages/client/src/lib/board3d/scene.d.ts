@@ -94,6 +94,8 @@ export interface Board3dApi {
       family?: string | null;
       kitId?: string | null;
       kit?: string | null;
+      /** The hour's light, out of doors. */
+      light?: "dawn" | "day" | "dusk" | "night" | null;
     };
     /** The fight's weather (out of doors only): precipitation, haze, a duller or harsher sun. */
     weather?: { type: string; wind?: string; visibility?: string; exposure?: string } | null;
@@ -116,6 +118,8 @@ export interface Board3dApi {
   act(beat: Board3dBeat): { hit: number; end: number };
   /** Acts things out one after another, once everybody has stopped walking. */
   perform(beats: ReadonlyArray<Board3dBeat>): void;
+  /** Something is still being acted out, or somebody is still falling. */
+  readonly busy: boolean;
   /** Stops the clock and draws the board some seconds on (skip: moves on without drawing). For films and tests. */
   film(seconds: number): HTMLCanvasElement;
   skip(seconds: number): void;

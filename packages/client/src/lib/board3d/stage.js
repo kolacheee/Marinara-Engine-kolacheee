@@ -36,7 +36,10 @@ export function mountStage3d(host, { low = false, calm = false } = {}) {
       const beside = (f) => fighters.reduce((far, q) => (q.id !== f.id && Math.abs(q.y - f.y) < unit * 0.8 ? Math.min(far, Math.abs(q.x - f.x)) : far), unit * 2.6);
       F.set(fighters.map((f) => { const span = SPAN[f.who.size] ?? 1, X = (f.x - size[0] / 2) / unit, Y = (size[1] / 2 - f.y) / unit / SIN; return { ...f, z: 0, span, x: X - (span - 1) / 2, y: 0.5 - Y - span * 0.6, snap: true, fit: { tall: Math.max(0.5, (f.y - 6) / unit / 0.955), wide: (beside(f) / unit) * 1.25 } }; })); stir(1.2);
     },
+    /** The light they stand in: the hour's, out of doors. Never so dim that a face is lost. */
+    light(hour) { const [a, i, c, k] = { night: ['#b8c6ff', 1.9, '#a4b0e0', 1.55], dusk: ['#ffcfa4', 2.5, '#c8c0e8', 1.6], dawn: ['#ffdcc0', 2.5, '#d0d0f0', 1.6] }[hour] ?? ['#fff0d8', 2.6, '#dfe8ff', 1.7]; sun.color.set(a); sun.intensity = i; sky.color.set(c); sky.intensity = k; stir(0.4); },
     figure: (id) => F.has(id),
+    get busy() { return F.busy; },
     act: (beat) => { stir(3); return F.act(beat); },
     perform: (beats) => { stir(3); F.perform(beats); },
     /** Moves on by some seconds and draws, for tests and pictures. */

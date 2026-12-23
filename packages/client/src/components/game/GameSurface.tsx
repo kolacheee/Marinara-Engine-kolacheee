@@ -71,7 +71,7 @@ import { pickFiles } from "../../lib/pick-files";
 import { readStoredText, writeStoredJson, writeStoredText } from "../../lib/stored-settings";
 import { useExperienceMapPack } from "../../hooks/use-map-pack";
 import { ExperiencePeopleSpritesContext } from "../../hooks/use-overworld-view";
-import { BoardPlaceContext } from "./Board3dBackdrop";
+import { BoardPlaceContext, type BoardPlace } from "./Board3dBackdrop";
 import {
   getCombatStyle,
   isBuiltInCombatStyle,
@@ -9706,9 +9706,26 @@ function GameSurfaceComponent({
   const keptDungeonMap = useMemo(() => gameDungeonMapFromMetadata(chatMeta), [chatMeta]);
   const boardDungeonSet = keptDungeonMap?.set ?? null;
   const boardInTown = chatMeta.gameWorldView === "town";
-  const boardPlace = useMemo(
-    () => ({ dungeonSet: boardDungeonSet, town: boardInTown, family: artFamily, kitId: gameKit?.id ?? null }),
-    [boardDungeonSet, boardInTown, artFamily, gameKit?.id],
+  const boardHour = gameTimeMeta?.hour == null ? null : normalizeGameHour(gameTimeMeta.hour);
+  const boardLight =
+    boardHour === null
+      ? null
+      : boardHour >= 20 || boardHour < 5
+        ? "night"
+        : boardHour < 7
+          ? "dawn"
+          : boardHour >= 18
+            ? "dusk"
+            : "day";
+  const boardPlace = useMemo<BoardPlace>(
+    () => ({
+      dungeonSet: boardDungeonSet,
+      town: boardInTown,
+      family: artFamily,
+      kitId: gameKit?.id ?? null,
+      light: boardLight,
+    }),
+    [boardDungeonSet, boardInTown, artFamily, gameKit?.id, boardLight],
   );
   const dungeonShown =
     dungeonMapOpen && chatMeta.gameDungeonView !== "scene" && !experienceOwnsGame && !combatUiActive && !replayActive;

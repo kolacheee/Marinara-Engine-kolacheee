@@ -226,6 +226,8 @@ export async function mountBoard3d(host, opts = {}) {
       water: b.place.dungeonSet === 'dungeon_sewer' ? 0x56622e : D.liquid, glow: b.place.dungeonSet === 'dungeon_sewer' ? .14 : Math.min(.4, D.liquidGlow || .35),   // (bright green sludge read as a move-range highlight)
       lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
       ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: RM.span || 1 } : base;
+    // the hour's light, out of doors (a neon street is always night)
+    const HOUR = !D && !look.indoor && townKit !== 'cyber' ? b.place?.light : null;
     const cover = D || RM ? null : COVER[town ? 'town' : b.environment] || null;
     const ice = b.place?.dungeonSet === 'cave_ice', pale = ice || (!!D && new THREE.Color(D.wallTint).getHSL({}).l > .8);
     const W = b.width, H = b.height, g = new THREE.Group(); built = g; root.add(g);
@@ -350,7 +352,7 @@ export async function mountBoard3d(host, opts = {}) {
     // a prop on the board keeps to about a wall's height, or it hides the squares behind it
     const keepLow = (o, s, max = .95) => { const hi = new THREE.Box3().setFromObject(o).max.y * s; if (hi > max) o.scale.y *= max / hi; };
     // what stands on a cell, in a group per cell laid in board space (models are y-up: stood upright by a turn about x)
-    const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(cx(c.x), cy(c.y), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p);
+    const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(cx(c.x), cy(c.y), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p); if (c.terrain === 'forest' && !c.off) (g.userData.covers ||= []).push([p, c.x + ',' + c.y]);
       o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return p; };
     if (D?.lava) { D.basaltMat = D.basaltMat.clone(); D.basaltMat.color.set(0xb4acae); }
     const rockM = D ? (D.lava ? D.basaltMat : D.rockMat) : new THREE.MeshStandardMaterial({ map: look.rock(), color: new THREE.Color(look.snow ? 0xa8acb8 : look.rockTint || 0x9c968c).multiplyScalar(look.indoor ? 1.6 : 1), roughness: .95, flatShading: true });
@@ -784,8 +786,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       rug.receiveShadow = true; g.add(rug);
       const border = new THREE.Mesh(new THREE.PlaneGeometry(W * .5 + .16, H * .4 + .16), new THREE.MeshStandardMaterial({ color: 0xb08a40, roughness: .9, depthWrite: false })); border.position.set(0, 0, .006); border.renderOrder = .6; g.add(border); }
     // ---------- a cave's camp: a fire in a ring of stones just off the board at each side (on a square it read as something in the way), the warm light against the cave's cold
-    if ((D?.cave && !D.lava) || (!D && b.environment === 'cave')) {
-      for (const [x, k] of [[-.95, 1], [W - .05, 2]]) { const c = { x, y: 1 + Math.floor(hash(k, H, 700) * Math.max(1, H - 3)), height: 0, terrain: 'plains' }; const o = new THREE.Group();
+    if ((D?.cave && !D.lava) || (!D && b.environment === 'cave') || (HOUR === 'night' && !town)) {
+      for (const [x, k] of b.open ? [[Math.round(W * .2), 1], [Math.round(W * .8), 2]] : [[-.95, 1], [W - .05, 2]]) { const c = { x, y: b.open && HOUR ? Math.round(H * .36) : 1 + Math.floor(hash(k, H, 700) * Math.max(1, H - 3)), height: 0, terrain: 'plains' }; const o = new THREE.Group();
         for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.05, 0), rockM); st.position.set(Math.cos(a) * .17, .03, Math.sin(a) * .17); o.add(st); }
         for (let i = 0; i < 3; i++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .24, 5), SM(0x5a3a22)); lg.rotation.set(Math.PI / 2, 0, i * 1.05); lg.position.y = .04; o.add(lg); }
         flame(o, 0, .2, 0, 1.6); stand(o, c); const fl = new THREE.PointLight(0xff9040, 4, 4.5, 1.4); fl.position.set(cx(c.x), cy(c.y), top(c) + .6); fl.userData.base = 4; g.add(fl); lamps.push(fl); } }
@@ -826,6 +828,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
           if (kind !== 'mansion') { const em = new THREE.Mesh(new THREE.CircleGeometry(.1, 12), SM(0xd8b050, { metalness: .5, roughness: .4 })); em.position.set(1.5, 1.45, .04); o.add(em); } }
         const p = stand(o, at); lampOf(p, lightAt); } }
     // ---------- a town street's lamps along the back of the board, in its setting's light (sodium, neon, hab white, paper lanterns)
+    if (town && !townKit && (HOUR === 'night' || HOUR === 'dusk')) for (let x = 1; x < W - 1; x += 4) { const o = build('brazier'); if (!o) break; const p = stand(o, { x, y: -0.5, height: 0, terrain: 'plains' }, .8); lampOf(p, [0, .9, .2, 2, 4, 0xff9a48]); }
     if (townKit) { const LC = { modern: [0xffc070], cyber: [0xff40c0, 0x40e0ff, 0xb060ff], space: [0xc8ecff], scrap: [0xffa850], eastern: [0xff6040] }[townKit], postM = SM(0x2a2c30, { metalness: .4, roughness: .5 });
       for (let x = 1, i = 0; x < W - 1; x += 4, i++) { const o = new THREE.Group(), col = LC[i % LC.length], at = { x, y: -0.5, height: 0, terrain: 'plains' };
         if (townKit === 'eastern') { cyl(o, .025, 1.1, SM(0x5a3a28), 0, .55); const l = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), SM(0x000000, { emissive: col, emissiveIntensity: 1.6 })); l.scale.y = 1.3; l.position.set(0, 1.0, .08); o.add(l); }
@@ -871,6 +874,11 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     if (townKit === 'space') { sun.intensity *= .8; hemi.intensity *= .8; }
     if (!D && (b.environment === 'forest' || b.environment === 'swamp')) { sun.intensity *= 1.2; hemi.intensity *= 1.15; sun.color.set(0xffdcae); }   // under the trees the key light still lands warm
     if (townKit === 'cyber') { hemi.color.set(0xc4bce0); hemi.groundColor.set(0x4a3a60); hemi.intensity = 4; sun.color.set(0xd8d0ff); sun.intensity = 3.2; }   // night, but the street must still read
+    // ---------- the hour, out of doors: a low warm sun at dawn and dusk, moonlight at night (dimmer and blue, but every
+    // square still readable), with the lamps and fires doing more of the work. A neon street is always night.
+    if (HOUR === 'night') { const under = b.environment === 'forest' || b.environment === 'swamp' ? 1.7 : 1; sun.color.set(0xb0c0f4); sun.intensity *= (look.snow ? .5 : .55) * under; hemi.color.set(0x98a6dc); hemi.groundColor.set(0x2a2e48); hemi.intensity *= (look.snow ? .7 : 1.05) * under;
+      lamps.forEach((l) => { l.intensity *= 1.7; l.userData.base = l.intensity; }); if (grade) { grade.uniforms.lo.value.set(.88, .95, 1.12); grade.uniforms.hi.value.set(1, 1, 1.03); } }
+    else if (HOUR === 'dusk' || HOUR === 'dawn') { sun.color.set(HOUR === 'dusk' ? 0xffc294 : 0xffd4b4); sun.intensity *= .9; hemi.color.set(HOUR === 'dusk' ? 0xb8b0e0 : 0xc8c8ec); hemi.intensity *= .95; if (grade) grade.uniforms.hi.value.set(1.09, .99, .9); }
     // ---------- the fight's weather, out of doors: a duller sun, rain or snow falling, haze, a storm's flashes
     rain = null; storm = false; if (grade) { grade.uniforms.haze.value = 0; }
     const WX = b.weather, outside = !D && !look.indoor;
@@ -917,10 +925,16 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
   const turned = (b) => { const t = (((b.turn | 0) % 4) + 4) % 4; let W = b.width, H = b.height, cells = b.cells;
     for (let k = 0; k < t; k++) { const h = H; cells = cells.map((c) => ({ ...c, x: h - 1 - c.y, y: c.x })); [W, H] = [H, W]; }
     return { ...b, width: W, height: H, cells, src: b }; };
+  // light cover somebody stands in is pressed low, so a rat in a hedge is seen over it
+  let taken = null;
+  const inCover = () => { if (taken || !lastB) return taken; taken = new Set(); const src = lastB.src;
+    for (const f of wanted ?? []) { if (f.down || f.hidden) continue; for (let j = 0; j < (f.span ?? 1); j++) for (let i = 0; i < (f.span ?? 1); i++) { let x = f.x + i, y = f.y + j, h = src.height, w = src.width;
+      for (let k = 0; k < (((src.turn | 0) % 4) + 4) % 4; k++) { [x, y] = [h - 1 - y, x]; [w, h] = [h, w]; } taken.add(x + ',' + y); } } return taken; };
   let raf = 0, clock = 0, last = performance.now();
   const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; draw(dt); };
   const draw = (dt) => { clock += dt;
-    if (!L || !built) return; built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
+    if (!L || !built) return; if (built.userData.covers) { const at = inCover(); for (const [p, cell] of built.userData.covers) { const to = at?.has(cell) ? .42 : 1; if (p.scale.y !== to) p.scale.y = Math.abs(p.scale.y - to) < .01 ? to : p.scale.y + (to - p.scale.y) * Math.min(1, dt * 7); } }
+    built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
     // the scrolled maps are this board's own copies, made once the cached image is in (the cache is shared with the
     // town and dungeon views, which must not drift with the board)
     const cl = built.clouds; if (cl && own(cl, ['alphaMap'], (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.5, 1.5); })) cl.alphaMap.offset.set(clock * .006, clock * .004);
@@ -936,14 +950,15 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
   raf = requestAnimationFrame(frame);
   return {
     layout,
-    update: (b) => { if (!disposed) { lastB = turned(b); build3d(lastB); lay(); } },
+    update: (b) => { if (!disposed) { taken = null; lastB = turned(b); build3d(lastB); lay(); } },
     /** Rebuild with some of the last board's fields changed (weather, place): for tests and previews. */
     rebuild: (patch) => { if (!disposed && lastB) { lastB = turned({ ...lastB.src, ...patch }); build3d(lastB); lay(); } },
     /** The fighters as 3D figures (see fighters.js set). figure(id): whether one stands for somebody. */
-    fighters: (list) => { wanted = list; if (fighters) fighters.set(list); else return figures(); },
+    fighters: (list) => { wanted = list; taken = null; if (fighters) fighters.set(list); else return figures(); },
     figure: (id) => !!fighters?.has(id),
     act: (b) => fighters?.act(b) ?? { hit: 0, end: 0 },
     perform: (list) => fighters?.perform(list),
+    get busy() { return !!fighters?.busy; },
     /** Stops the clock and draws one frame dt seconds on: for films and tests. */
     skip: (dt) => { cancelAnimationFrame(raf); clock += dt; fighters?.step(dt); },
     film: (dt) => { cancelAnimationFrame(raf); draw(dt); return el; },   // (skip moves the clock on without drawing)
