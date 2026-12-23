@@ -83,6 +83,8 @@ export interface Hd2dTownApi {
   /** Out of the building the party is in, onto the street before its door. */
   stepOut(): void;
   takeWalked(): number;
+  /** Pixels the page covers at the bottom of the view (0 for none): the party is kept in the middle of the rest. */
+  setInset(px: number): void;
   position(): { tcell: number; x: number; y: number } | null;
   readonly inside: unknown;
   dispose(): void;
