@@ -186,6 +186,15 @@ try {
       ((await overworld.readOverworld(chat.id)) as { overworld: { lodging?: { price: number; home?: string } } })
         .overworld.lodging;
     assert.equal((await lodgingOf())?.home, undefined, "a stall and a warehouse are no bed");
+    // The Game Master is told a day's wage and a cart's price on the game's own scale, not only rooms and food
+    // (Sonnet company playtest, 2026-12-23: the story sold a hand-cart for 14 copper where the cart costs 16 gold).
+    const told = await overworld.overworldPricesLine(
+      chat.id,
+      await meta(),
+      (await loadGameWorld(db, chat.id, await meta()))!,
+    );
+    assert.match(told, /a day's hired work pays one worker about \S/);
+    assert.match(told, /a cart or wagon \S/);
     const tag = worldHomeTag({ words: "a courtyard house", place: town.name, owners: ["Hero"], how: "bought" });
     const pending = ((await meta()).gameHomesPending as string[] | undefined) ?? [];
     await chats.patchMetadata(chat.id, { gameHomesPending: [...pending, tag] });
