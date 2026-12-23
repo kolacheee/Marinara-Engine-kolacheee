@@ -108,7 +108,7 @@ test("the first fight offers a practice bout, which teaches and leaves no trace"
   await request.delete(`/api/chats/${chatId}?force=true`);
 });
 
-test("on a Tactical board the coach says how a turn begins before it speaks of lit squares", async ({
+test("on a Tactical board the coach says how a turn begins before it speaks of marked squares", async ({
   page,
   request,
 }) => {
@@ -119,7 +119,7 @@ test("on a Tactical board the coach says how a turn begins before it speaks of l
   const step = bout.getByTestId("combat-practice-step");
   await expect(step).toContainText("Begin Ayla’s turn", { timeout: 60_000 });
   await bout.getByRole("button", { name: "Begin Ayla’s turn", exact: true }).click();
-  await expect(step).toContainText("lit squares", { timeout: 30_000 });
+  await expect(step).toContainText("marked squares", { timeout: 30_000 });
   const confirm = bout.getByRole("button", { name: "Confirm Move" });
   await page.screenshot({ path: test.info().outputPath("lit.png") });
   for (const tile of await bout.locator("[data-tile]").all()) {

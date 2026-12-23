@@ -199,7 +199,9 @@ function PracticeCoach({
                       ? "game.combat.practice.step.act"
                       : view?.style === "tactical" && view.stage === "select" && step !== "companions"
                         ? "game.combat.practice.step.begin"
-                        : `game.combat.practice.step.${step}`,
+                        : view?.style === "tactical" && step === "attack"
+                          ? "game.combat.practice.step.reach"
+                          : `game.combat.practice.step.${step}`,
                   words,
                 )
               : t("game.combat.practice.free")}
