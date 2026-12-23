@@ -1,6 +1,6 @@
 // What a fight's own events ask of the figures on its 3D board (lib/board3d/fighters.js): one line of the fight, one
 // thing to act out. Nothing here decides anything; a line the figures have no use for is left out.
-import type { DirectedRulesetEvent, TacticalEvent } from "@marinara-engine/shared";
+import type { CombatAttackResult, DirectedRulesetEvent, TacticalEvent } from "@marinara-engine/shared";
 import type { Board3dBeat } from "./scene";
 
 /** A Classic board's event. `before`: the event before it (one spell over many is acted out once). */
@@ -78,6 +78,25 @@ export function namedBeat(line: NamedBlow, idOf: (name: string) => string | unde
     spell: !!name,
     crit: told.outcome === "critical",
     miss: told.outcome === "miss",
+  };
+}
+
+/** One action of a Classic round. */
+export function roundBeat(action: CombatAttackResult): Board3dBeat | null {
+  const { attackerId: by, defenderId: to, skillName: name, element } = action;
+  // Something that came to nothing (an item its user could not use) is only told.
+  if (action.note) return null;
+  if (action.isHeal) return { do: "help", by, to, name, element };
+  return {
+    do: "attack",
+    by,
+    to,
+    name,
+    element,
+    amount: action.finalDamage,
+    spell: !!name,
+    crit: action.isCritical,
+    miss: action.isMiss,
   };
 }
 

@@ -89,6 +89,11 @@ import {
 import { CombatSpoils } from "./CombatSpoils";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { TokenPicture } from "./TokenPicture";
+import { Stage3dFigures } from "./Stage3dFigures";
+import { overworld3dOn } from "./Overworld3dView";
+import { resolveSpriteKind } from "./sprite-kind";
+import { namedBeat, roundBeat, rulesetBeats } from "../../lib/board3d/beats";
+import type { Stage3dApi } from "../../lib/board3d/stage";
 import { useCombatNarration } from "../../lib/combat-narration";
 import { COMBAT_NARRATION_MAX_BEATS, type CombatNarrationBeat } from "@marinara-engine/shared";
 import type { TFunction } from "i18next";
@@ -96,13 +101,6 @@ import { Spinner } from "../ui/Spinner";
 import { NARROW_PHONE_QUERY, useMatchMedia } from "../../hooks/use-match-media";
 import { useDismiss } from "../../hooks/use-dismiss";
 
-// `combatant.sprite` is populated either from a real avatar URL (player party,
-// from the character sheet's `avatarUrl`) or from the encounter LLM, which is
-// instructed to emit "emoji or brief visual description" (see
-// `packages/server/src/services/game/combat-encounter-prompts.ts`). Treat the field as a
-// shape-tagged value so the renderer picks `<img>`, an emoji glyph, or the
-// initials fallback instead of stuffing free text into `<img src>`.
-type SpriteKind = { kind: "url"; value: string } | { kind: "emoji"; value: string } | { kind: "none" };
 type CombatantCardStyle = CSSProperties & {
   "--combat-card-width": string;
   "--combat-avatar-size": string;
@@ -113,19 +111,6 @@ type CombatantCardStyle = CSSProperties & {
 
 type CombatSkillType = NonNullable<Combatant["skills"]>[number]["type"];
 type CombatStatusStat = NonNullable<Combatant["statusEffects"]>[number]["stat"];
-
-function resolveSpriteKind(sprite: string | null | undefined): SpriteKind {
-  if (!sprite) return { kind: "none" };
-  const trimmed = sprite.trim();
-  if (!trimmed) return { kind: "none" };
-  if (/^(https?:|\/|data:|blob:)/i.test(trimmed)) return { kind: "url", value: trimmed };
-  // Emoji / single glyph: short strings (≤12 chars to allow ZWJ sequences and
-  // skin-tone modifiers) that contain at least one Extended_Pictographic codepoint.
-  if (trimmed.length <= 12 && /\p{Extended_Pictographic}/u.test(trimmed)) {
-    return { kind: "emoji", value: trimmed };
-  }
-  return { kind: "none" };
-}
 
 function stringFromUnknown(value: unknown): string | undefined {
   if (typeof value === "string") {
@@ -512,7 +497,13 @@ interface GameCombatUIProps {
     onAction: (action: CombatPlayerAction) => void;
     onControl: (id: string, controller: "manual" | "ai") => void;
     /** The director's log, its lines already in the player's language: what the combat log shows. */
-    log?: Array<{ id: number; kind: string; text: string; params?: Record<string, string | number> }>;
+    log?: Array<{
+      id: number;
+      kind: string;
+      actorId?: string;
+      text: string;
+      params?: Record<string, string | number>;
+    }>;
     /** A companion's standing orders, or null to go back to its default. */
     onOrders?: (id: string, orders: CombatOrders | null) => void;
     /** Present only for a fight the game's own ruleset resolves. The stage above is unchanged (the
@@ -859,6 +850,17 @@ export function GameCombatUI({
   // Classic Marinara fights stand east-west on wide screens; phones keep the stacked stage.
   const eastWest = !isMobile && [...enemies, ...party].some((combatant) => combatant.marinara);
   const crowdedStage = enemies.length > 4 || party.length > 4;
+  // The fighters as 3D figures on their cards' spots, where the browser can draw them.
+  const [failed3d, setFailed3d] = useState(false);
+  const stage3d = useRef<Stage3dApi | null>(null);
+  const [figures, setFigures] = useState<ReadonlySet<string>>(() => new Set());
+  /** Somebody stands there as a figure: the cards make room for them. */
+  const stands = figures.size > 0;
+  const showFigures = useCallback(
+    (ids: ReadonlySet<string>) =>
+      setFigures((prev) => (prev.size === ids.size && [...ids].every((id) => prev.has(id)) ? prev : ids)),
+    [],
+  );
   const eastWestStageRef = useRef<HTMLDivElement>(null);
   const [eastWestBox, setEastWestBox] = useState<{ width: number; height: number } | null>(null);
   useEffect(() => {
@@ -900,7 +902,14 @@ export function GameCombatUI({
       const count = Math.max(1, columns.length);
       const tallest = Math.max(1, ...columns.map((column) => column.length));
       if (count * 120 + Math.max(0, count - 2) * 24 + 48 + 48 > eastWestBox.width) continue;
-      const art = Math.min(96, (eastWestBox.height - (tallest - 1) * 8) / tallest - cardChrome);
+      // A figure is a little taller than its square, and wants room to swing: bigger squares, as wide as fit.
+      const art = stands
+        ? Math.min(
+            190,
+            (eastWestBox.width - 96 - Math.max(0, count - 2) * 24) / (count + 1) - 24,
+            ((eastWestBox.height - (tallest - 1) * 8) / tallest - cardChrome) / 1.12,
+          )
+        : Math.min(96, (eastWestBox.height - (tallest - 1) * 8) / tallest - cardChrome);
       if (!best || art > best.art + 4) best = { perColumn, art };
     }
     if (best && best.art >= 32) return { perColumn: best.perColumn, artSize: Math.round(best.art), tight: false };
@@ -914,7 +923,7 @@ export function GameCombatUI({
       if (art > tight.art) tight = { perColumn, art };
     }
     return { perColumn: tight.perColumn, artSize: Math.round(Math.max(24, tight.art)), tight: true };
-  }, [eastWest, eastWestBox, cardChrome, enemies, party]);
+  }, [eastWest, eastWestBox, cardChrome, enemies, party, stands]);
   const [openDrawer, setOpenDrawer] = useState<MobileDrawerKind>(null);
 
   const appendCombatLog = useCallback(
@@ -943,6 +952,21 @@ export function GameCombatUI({
     narrate(beats);
   }, [narrate]);
   const [directedBlow, setDirectedBlow] = useState<CombatLogEntry | null>(null);
+  // A log line names its fighters; the figures go by id. (A ref: a wound does not make the log new.)
+  const fightersNow = useRef<Combatant[]>([]);
+  fightersNow.current = [...party, ...enemies];
+  const fighterNamed = useCallback((name: string) => fightersNow.current.find((one) => one.name === name)?.id, []);
+  // A ruleset fight's figures act out what each new view adds to its events.
+  const rulesetEvents = directed?.ruleset?.view.events;
+  const rulesetEventSeen = useRef<number | null>(null);
+  useEffect(() => {
+    if (!rulesetEvents) return;
+    const seen = rulesetEventSeen.current;
+    rulesetEventSeen.current = rulesetEvents.at(-1)?.seq ?? seen ?? 0;
+    if (seen === null) return;
+    const beats = rulesetBeats(rulesetEvents.filter((one) => one.seq > seen).map((one) => one.event));
+    if (beats.length) stage3d.current?.perform(beats);
+  }, [rulesetEvents]);
   const directedInstance = useRef(directed?.instanceId);
   useEffect(() => {
     if (directedInstance.current !== directed?.instanceId) {
@@ -961,6 +985,10 @@ export function GameCombatUI({
       return;
     }
     directedLogSeen.current = fresh.at(-1)!.id;
+    if (!first) {
+      const acted = fresh.flatMap((line) => namedBeat(line, fighterNamed) ?? []);
+      if (acted.length) stage3d.current?.perform(acted);
+    }
     const beats: CombatNarrationBeat[] = [];
     let blow: CombatLogEntry | null = null;
     for (const entry of first ? fresh.slice(-12) : fresh) {
@@ -982,7 +1010,16 @@ export function GameCombatUI({
       if (directedPending.current.beats.length >= COMBAT_NARRATION_MAX_BEATS) flushDirected();
     }
     if (blow) setDirectedBlow(blow);
-  }, [directedLog, directed?.round, directed?.instanceId, appendCombatLog, flushDirected, resetNarration, localizeUi]);
+  }, [
+    directedLog,
+    directed?.round,
+    directed?.instanceId,
+    appendCombatLog,
+    flushDirected,
+    resetNarration,
+    localizeUi,
+    fighterNamed,
+  ]);
   const directedWaits = !!(directed?.canAct || directed?.outcome || directed?.paused);
   useEffect(() => {
     if (directedWaits) {
@@ -1759,6 +1796,32 @@ export function GameCombatUI({
     [party, enemies, onCombatantsChange, playSfx],
   );
 
+  const actingId =
+    phase === "animating"
+      ? roundResult?.actions[animatingActionIndex]?.attackerId
+      : phase === "resolving" || phase === "intro"
+        ? undefined
+        : (directed?.actorId ?? activePlayer?.id);
+  const figureStage = overworld3dOn() && !failed3d && (
+    <Stage3dFigures
+      party={party}
+      enemies={enemies}
+      fight={`${chatId}:${directed?.instanceId ?? ""}`}
+      activeId={actingId}
+      targetIds={
+        phase !== "target-select"
+          ? []
+          : [...(selectingEnemyTarget ? enemies : []), ...(selectingAllyTarget ? party : [])]
+              .filter((one) => one.hp > 0)
+              .map((one) => one.id)
+      }
+      outcome={phase === "victory" || phase === "defeat" ? phase : null}
+      stage={stage3d}
+      onFigures={showFigures}
+      onFailed={() => setFailed3d(true)}
+    />
+  );
+
   // Animate round results one action at a time
   const animateRoundResults = useCallback(
     (result: CombatRoundResult, updatedCombatants: Combatant[]) => {
@@ -1793,35 +1856,43 @@ export function GameCombatUI({
             : { beat, tail: classicActionTail(action, combatantsForLog, localizeUi as unknown as TFunction) },
         );
 
-        if (action.isMiss) playSfx(COMBAT_SFX.miss);
-        else if (action.isCritical) playSfx(COMBAT_SFX.criticalHit);
-        else playSfx(COMBAT_SFX.hit);
+        // A figure's blow lands a moment after it starts: the sound, the number and the wound wait for it.
+        const acted = roundBeat(action);
+        const { hit = 0, end = 0 } = (acted && stage3d.current?.act(acted)) || {};
+        const land = () => {
+          if (action.isMiss) playSfx(COMBAT_SFX.miss);
+          else if (action.isCritical) playSfx(COMBAT_SFX.criticalHit);
+          else playSfx(COMBAT_SFX.hit);
 
-        // Show reaction text if an elemental reaction triggered
-        if (action.reaction) {
-          spawnDamage(
-            action.defenderId,
-            action.finalDamage,
-            action.isCritical,
-            action.isMiss,
-            action.reaction.reaction,
-            action.isHeal ?? false,
-          );
-        } else {
-          spawnDamage(
-            action.defenderId,
-            action.finalDamage,
-            action.isCritical,
-            action.isMiss,
-            undefined,
-            action.isHeal ?? false,
-          );
-        }
+          // Show reaction text if an elemental reaction triggered
+          if (action.reaction) {
+            spawnDamage(
+              action.defenderId,
+              action.finalDamage,
+              action.isCritical,
+              action.isMiss,
+              action.reaction.reaction,
+              action.isHeal ?? false,
+            );
+          } else {
+            spawnDamage(
+              action.defenderId,
+              action.finalDamage,
+              action.isCritical,
+              action.isMiss,
+              undefined,
+              action.isHeal ?? false,
+            );
+          }
 
-        if (!action.isMiss) updateCombatantHp(action.defenderId, action.remainingHp);
+          if (!action.isMiss) updateCombatantHp(action.defenderId, action.remainingHp);
+        };
+        if (hit > 0) setTimeout(land, hit * 1000);
+        else land();
 
         actionIdx++;
-        setTimeout(playNextAction, action.reaction ? COMBAT_REACTION_DELAY_MS : COMBAT_ACTION_DELAY_MS);
+        const pause = action.reaction ? COMBAT_REACTION_DELAY_MS : COMBAT_ACTION_DELAY_MS;
+        setTimeout(playNextAction, Math.max(pause, hit * 1000 + 900, end * 1000 + 150));
       };
 
       setTimeout(playNextAction, COMBAT_ACTION_START_DELAY_MS);
@@ -2227,6 +2298,7 @@ export function GameCombatUI({
             </div>
           )}
 
+          {figureStage}
           <div
             ref={stageRef}
             // Both rows are sized to their cards, foes at the top and the party at the foot: WebKit squeezed the
@@ -2265,6 +2337,8 @@ export function GameCombatUI({
                     <CombatantCard
                       elements={elements}
                       combatant={enemy}
+                      figure={figures.has(enemy.id)}
+                      roomy={stands}
                       side="enemy"
                       isTargetable={phase === "target-select" && selectingEnemyTarget}
                       isActive={turnOrder[0]?.id === enemy.id && phase === "animating"}
@@ -2310,6 +2384,8 @@ export function GameCombatUI({
                     <CombatantCard
                       elements={elements}
                       combatant={member}
+                      figure={figures.has(member.id)}
+                      roomy={stands}
                       side="player"
                       isTargetable={phase === "target-select" && selectingAllyTarget}
                       isActive={
@@ -2982,6 +3058,8 @@ export function GameCombatUI({
           />
         )}
 
+        {figureStage}
+
         {/* Intro overlay */}
         {phase === "intro" && (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 animate-in fade-in duration-300">
@@ -3032,6 +3110,8 @@ export function GameCombatUI({
                             <CombatantCard
                               elements={elements}
                               combatant={combatant}
+                              figure={figures.has(combatant.id)}
+                              roomy={stands}
                               side={side}
                               isTargetable={
                                 phase === "target-select" &&
@@ -3068,12 +3148,19 @@ export function GameCombatUI({
         ) : (
           <>
             {/* Enemy area (top section) */}
-            <div className="relative flex flex-nowrap items-start justify-center gap-[clamp(0.25rem,1vw,1rem)] overflow-visible px-3 pt-[clamp(3.25rem,13svh,5.5rem)] sm:px-6">
+            <div
+              className={cn(
+                "relative flex flex-nowrap items-start justify-center overflow-visible px-3 pt-[clamp(3.25rem,13svh,5.5rem)] sm:px-6",
+                stands ? "gap-[clamp(0.25rem,5vw,6rem)]" : "gap-[clamp(0.25rem,1vw,1rem)]",
+              )}
+            >
               {enemies.map((enemy) => (
                 <div key={enemy.id} className="relative flex flex-col items-center">
                   <CombatantCard
                     elements={elements}
                     combatant={enemy}
+                    figure={figures.has(enemy.id)}
+                    roomy={stands}
                     side="enemy"
                     isTargetable={phase === "target-select" && selectingEnemyTarget}
                     isActive={turnOrder[0]?.id === enemy.id && phase === "animating"}
@@ -3093,12 +3180,19 @@ export function GameCombatUI({
             </div>
 
             {/* Party area (bottom section) */}
-            <div className="relative flex shrink-0 flex-nowrap items-end justify-center gap-[clamp(0.25rem,1vw,1rem)] overflow-visible px-3 pb-[clamp(0.25rem,2svh,1rem)] sm:px-6">
+            <div
+              className={cn(
+                "relative flex shrink-0 flex-nowrap items-end justify-center overflow-visible px-3 pb-[clamp(0.25rem,2svh,1rem)] sm:px-6",
+                stands ? "gap-[clamp(0.25rem,5vw,6rem)]" : "gap-[clamp(0.25rem,1vw,1rem)]",
+              )}
+            >
               {party.map((member, i) => (
                 <div key={member.id} className="relative flex flex-col items-center">
                   <CombatantCard
                     elements={elements}
                     combatant={member}
+                    figure={figures.has(member.id)}
+                    roomy={stands}
                     side="player"
                     isTargetable={phase === "target-select" && selectingAllyTarget}
                     isActive={
@@ -3802,6 +3896,8 @@ function CombatantCard({
   tight = false,
   lines = 2,
   elements,
+  figure = false,
+  roomy = false,
 }: {
   combatant: Combatant;
   side: "player" | "enemy";
@@ -3819,6 +3915,10 @@ function CombatantCard({
   tight?: boolean;
   /** Lines of cards on a phone's stacked stage, both sides together. */
   lines?: number;
+  /** They stand on this card's spot as a 3D figure: no picture, no frame. */
+  figure?: boolean;
+  /** The stage has figures on it, which are drawn larger than pictures. */
+  roomy?: boolean;
   elements?: WorldElementSet;
 }) {
   const { t: localizeUi } = useUiTranslation();
@@ -3853,6 +3953,8 @@ function CombatantCard({
             ? "critical"
             : "hit"
     : null;
+  // A figure is hurt, dodges or is blessed itself: its frame stays out of sight.
+  const tone = figure ? null : impactTone;
   const combatantCount = Math.max(1, sideCount);
   const desktopFitVw = Math.max(2.5, Math.min(40, 70 / combatantCount));
   const desktopDialogueFitWidth = `calc((100vw - 3rem) / ${combatantCount})`;
@@ -3864,13 +3966,19 @@ function CombatantCard({
         ? // A crowded phone stage: a line's share of the width (three across at most), for name and HP.
           `min(calc((100vw - 2.5rem) / ${combatantCount}), 7.5rem)`
         : compact
-          ? `clamp(2.75rem, min(22vw, 9svh, ${compactFitWidth}), 5.5rem)`
-          : `clamp(4rem, min(10vw, 12svh, ${desktopFitVw}vw), 7.5rem)`,
+          ? roomy
+            ? `clamp(2.75rem, min(30vw, 14svh, ${compactFitWidth}), 8rem)`
+            : `clamp(2.75rem, min(22vw, 9svh, ${compactFitWidth}), 5.5rem)`
+          : roomy
+            ? `clamp(4rem, min(14vw, 20svh, ${desktopFitVw}vw), 13rem)`
+            : `clamp(4rem, min(10vw, 12svh, ${desktopFitVw}vw), 7.5rem)`,
     "--combat-avatar-size": artSize
       ? `${artSize}px`
       : slim
         ? // Lines of cards share about 28svh of art, less ~2.25rem of name and HP bar a line.
-          `clamp(2rem, calc(28svh / ${lines} - 2.25rem), 4rem)`
+          roomy
+          ? `clamp(2rem, calc(42svh / ${lines} - 2.25rem), 6rem)`
+          : `clamp(2rem, calc(28svh / ${lines} - 2.25rem), 4rem)`
         : compact
           ? "calc(var(--combat-card-width) - 1rem)"
           : "calc(var(--combat-card-width) - 1.5rem)",
@@ -3968,34 +4076,39 @@ function CombatantCard({
       {/* Combatant sprite / avatar area */}
       <div
         data-stage-art=""
+        data-stage-fighter={combatant.id}
+        data-stage-figure={figure || undefined}
         className={cn(
           "relative flex aspect-square shrink-0 items-center justify-center rounded-xl border-2 transition-all duration-200",
           "h-[var(--combat-avatar-size)] w-[var(--combat-avatar-size)]",
-          isKo && "grayscale opacity-40",
+          isKo && !figure && "grayscale opacity-40",
           isTargetable &&
             !isKo &&
+            !figure &&
             "cursor-pointer border-amber-400/60 hover:border-amber-400 hover:shadow-[0_0_20px_rgba(251,191,36,0.2)]",
-          isActive && !isKo && "border-white/40 shadow-[0_0_16px_rgba(255,255,255,0.1)]",
-          !isTargetable && !isActive && "border-white/10",
-          side === "enemy" ? "bg-red-500/10" : "bg-blue-500/10",
-          impactTone === "critical" && "game-combatant-impact--critical",
-          impactTone === "hit" && "game-combatant-impact--hit",
-          impactTone === "reaction" && "game-combatant-impact--reaction",
-          impactTone === "heal" && "game-combatant-impact--heal",
-          impactTone === "miss" && "game-combatant-impact--miss",
+          isActive && !isKo && !figure && "border-white/40 shadow-[0_0_16px_rgba(255,255,255,0.1)]",
+          !isTargetable && !isActive && !figure && "border-white/10",
+          figure ? "border-transparent" : side === "enemy" ? "bg-red-500/10" : "bg-blue-500/10",
+          tone === "critical" && "game-combatant-impact--critical",
+          tone === "hit" && "game-combatant-impact--hit",
+          tone === "reaction" && "game-combatant-impact--reaction",
+          tone === "heal" && "game-combatant-impact--heal",
+          tone === "miss" && "game-combatant-impact--miss",
         )}
       >
         {/* Only the sprite is clipped to the box: the status badges and the turn marker sit past its edge. */}
         <div className="flex h-full min-h-0 w-full min-w-0 items-center justify-center overflow-hidden rounded-[10px]">
-          <CombatantSpriteVisual
-            combatant={combatant}
-            imageClassName="h-full w-full rounded-lg object-cover"
-            textClassName={cn(
-              compact ? "text-lg font-bold" : "text-xl font-bold sm:text-2xl xl:text-3xl",
-              side === "enemy" ? "text-red-300/60" : "text-blue-300/60",
-            )}
-            emojiClassName={compact ? "text-2xl leading-none" : "text-2xl leading-none sm:text-3xl xl:text-4xl"}
-          />
+          {!figure && (
+            <CombatantSpriteVisual
+              combatant={combatant}
+              imageClassName="h-full w-full rounded-lg object-cover"
+              textClassName={cn(
+                compact ? "text-lg font-bold" : "text-xl font-bold sm:text-2xl xl:text-3xl",
+                side === "enemy" ? "text-red-300/60" : "text-blue-300/60",
+              )}
+              emojiClassName={compact ? "text-2xl leading-none" : "text-2xl leading-none sm:text-3xl xl:text-4xl"}
+            />
+          )}
         </div>
 
         {combatant.statusEffects && combatant.statusEffects.length > 0 && (
@@ -4031,25 +4144,36 @@ function CombatantCard({
         )}
 
         {/* Level, on the portrait's corner, so the name below has the card's whole width (game panel 6, L9). */}
-        <span className="pointer-events-none absolute -bottom-1 -right-1 z-10 whitespace-nowrap rounded-full bg-black/80 px-1 text-[0.5rem] tabular-nums text-white/60 ring-1 ring-white/10">
+        <span
+          className={cn(
+            "pointer-events-none absolute -bottom-1 z-10 whitespace-nowrap rounded-full bg-black/80 px-1 text-[0.5rem] tabular-nums text-white/60 ring-1 ring-white/10",
+            // Beside a figure's feet, not over them.
+            figure && compact ? "-right-3" : "-right-1",
+          )}
+        >
           {localizeUi("ui.game.combatantcard.lv")}
           {combatant.level}
         </span>
 
         {/* KO overlay */}
         {isKo && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/50">
-            <Skull className="h-6 w-6 text-red-400/80" />
+          <div
+            className={cn(
+              "absolute flex items-center justify-center",
+              figure ? "inset-x-0 bottom-1/3" : "inset-0 rounded-xl bg-black/50",
+            )}
+          >
+            <Skull className={cn("text-red-400/80", figure ? "h-5 w-5" : "h-6 w-6")} />
           </div>
         )}
 
         {/* Targeting ring */}
-        {isTargetable && !isKo && (
+        {isTargetable && !isKo && !figure && (
           <div className="absolute -inset-1 animate-pulse rounded-xl border-2 border-amber-400/40" />
         )}
 
         {/* Active turn indicator */}
-        {isActive && !isKo && (
+        {isActive && !isKo && !figure && (
           <div className="absolute -bottom-1 left-1/2 -translate-x-1/2">
             <div className="h-1.5 w-6 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]" />
           </div>

@@ -76,7 +76,9 @@ const LOOSE = words('headset visor halfmask headband guan gogglesup facecloth sk
 /** hats that leave no hair to be seen */
 const COVER = words('riothelm marinehelm greathelm executioner balaclava coif');
 /** can this person stand like that? */
-const canPose = (R, name) => { const P = POSES[name], low = placed(R.parts, 'lower'); return !!P && !(P.armed && !isArmed(R)) && !(P.legs && (low ? low !== 'kin:goatlegs' : SKIRTS.includes(inside(R.parts, 'bottom')))); };
+/** What hangs down over the legs from above: it stands out like a board on somebody who squats. */
+const TAILS = /^(top:(gown|coat|longcoat|trench|furcoat|patchcoat|redingote|tunic|doublet|surcoat|vestments|lamellar|mail|leatherarmor)|extra:(apron|work|tabard))$/;
+const canPose = (R, name) => { const P = POSES[name], low = placed(R.parts, 'lower'); return !!P && !(P.armed && !isArmed(R)) && !(P.legs && (low ? low !== 'kin:goatlegs' : SKIRTS.includes(inside(R.parts, 'bottom')) || R.parts.some((x) => TAILS.test(x)))); };
 /** the poses there are for this person */
 export const posesFor = (R) => POSE_NAMES.filter((x) => canPose(R, x));
 const inside = (parts, kind) => parts.find((x) => x.startsWith(kind + ':'))?.slice(kind.length + 1), placed = (parts, where) => parts.find((x) => PLACE[x] === where);

@@ -223,6 +223,7 @@ export function DirectedCombatUI(props: Props) {
       id: e.id,
       // A Classic Marinara blow is told like any other attack line.
       kind: e.blow ? "action" : e.kind,
+      actorId: e.actorId,
       text: logLine(e),
       params: e.message?.params ?? e.blow,
     }));
