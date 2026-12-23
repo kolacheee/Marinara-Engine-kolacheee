@@ -73,7 +73,7 @@ orc berserker:orc
 half-red-dragon-veteran veteran:dragonborn skin=#a83c30
 kobold bandit:kobold
 lizardfolk tribalwarrior:lizardfolk
-gnoll tribalwarrior:beastfolk fur=#a08458
+gnoll tribalwarrior:beastfolk as=wolf skin=#a8895a fur=#6a5236
 sahuagin tribalwarrior:sharkfolk skin=#4c7a68
 merfolk tribalwarrior:merfolk
 satyr scout:satyr
@@ -103,9 +103,10 @@ skeleton,barrow-bones soldier:revenant skin=#e8e0cc
 grave-legionary,grave-sentinel,ossuary-knight veteran:revenant skin=#e8e0cc
 mummy-lord,mummy acolyte:undead skin=#c8b890
 werewolf,full-moon-brute berserker:wolfkin
-wererat bandit:mousefolk
-weretiger berserker:catfolk skin=#d88a3c
-wereboar,werebear berserker:beastfolk
+wererat bandit:beastfolk as=mouse skin=#7a6a60
+weretiger berserker:beastfolk as=tiger skin=#d88a3c fur=#d88a3c
+wereboar berserker:beastfolk as=boar
+werebear berserker:beastfolk as=bear
 harpy scout:birdfolk
 salamander tribalwarrior:naga skin=#c84c24
 yuan-ti spy:naga
@@ -116,7 +117,7 @@ war-frame heavytrooper:robot
 animated-armor,runeforged-colossus,bronze-warder veteran:construct
 doppelganger spy:grey
 night-hag,green-hag,sea-hag cultist:fae skin=#7c9a68
-rakshasa noble:catfolk
+rakshasa noble:beastfolk as=tiger
 grimlock waster:mutant
 `);
 // beasts with a body of their own so far
@@ -403,7 +404,7 @@ export function bodyOf(role, q) {
   if (role.party) { const I = standIn(role.party); return I && I.figure; }
   if (role.beast) return CREATURES[role.kind] ? new Solo(creature(role.kind, role.seed, role.col), { q }) : null;
   if (!FOES[role.kind]) return null; let p = foe(role.kind, role.seed);
-  if (role.race && PEOPLES[role.race]) p = makeKin(p, role.race, dice(role.seed * 7 + 3), p);
+  if (role.race && PEOPLES[role.race]) p = makeKin(p, role.race, dice(role.seed * 7 + 3), role.as ? { ...p, variant: role.as } : p);
   const { SLOT } = TAILOR; for (const k in role.col) if (SLOT[k] !== undefined) p.col[SLOT[k]] = role.col[k]; if (role.tall) p.tall = (p.tall ?? 1) * role.tall; if (role.wide) p.wide = role.wide; return new Solo(p, { q });
 }
 export const knownBodies = () => Object.keys(CAST);
