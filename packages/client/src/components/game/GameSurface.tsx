@@ -16442,6 +16442,7 @@ function GameSurfaceComponent({
           !replayActive &&
           !boardFightOnScreen &&
           !tacticalShowing &&
+          !practiceOpen &&
           (dungeonMapOpen || gameWorld) && (
             <div
               className={cn(

@@ -1,6 +1,7 @@
 import { gameRosterPlace } from "./game-roster-place.js";
 // Game: changes to a game's party (#10605): a character sheet redrawn, a recruit or a removal, a room player joining
 // an MRPG game under way, and a Legacy game's upgrade to Classic classes.
+import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
 import { z } from "zod";
 import {
   gameRouteRegenerateCharacterSheetSchema,
@@ -104,7 +105,6 @@ import {
   companionNames,
 } from "./experience-companions.service.js";
 import { resolveGameRuleset, loadRulesetRegistry } from "./ruleset-registry.service.js";
-import type { Journal } from "./journal.service.js";
 import { buildFallbackGameCharacterCard } from "./game-party-cards.js";
 import type { DB } from "../../db/connection.js";
 
@@ -921,7 +921,21 @@ export function createGameParty(db: DB) {
         reservePost: { kind: "place", placeId: (await gameRosterPlace(db, chat.id, current)).id },
       });
       added = didAdd;
-      return { metadata: patch, characterIds: mergedChatCharacterIds };
+      return {
+        // The notice on screen is gone in seconds; the journal keeps who joined and when (Sonnet company playtest,
+        // 2026-12-23: a story recruit was in the party with no line anywhere saying so).
+        metadata: didAdd
+          ? {
+              ...patch,
+              gameJournal: addEventEntry(
+                (current.gameJournal as Journal | undefined) ?? createJournal(),
+                "Company",
+                `${recruitName} joined the ${patch.gameReserves.some((reserve) => reserve.id === recruitId) ? "company's reserve" : "party"}.`,
+              ),
+            }
+          : patch,
+        characterIds: mergedChatCharacterIds,
+      };
     });
     if (!updatedSession) throw new Error("Failed to update game session");
 

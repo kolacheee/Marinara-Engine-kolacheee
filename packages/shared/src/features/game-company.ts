@@ -470,15 +470,18 @@ export function companyBuildingWords(kind: CompanyBuildingKind, kit?: Parameters
   return scifi ? "growing dome on the edge of the station" : "field on the edge of town";
 }
 export function companyPropertyAsk(kind: CompanyBuildingKind, rank: number, everyday: number, prosperity?: string) {
-  // A place to work from rents for half what a house of its worth does: at the full rent a gatherer and a seller in a
-  // capital brought home less than two day labourers (60 simulated days, 2026-12-23).
+  // A place to work from rents and sells for half what a house of its worth does. At the full rent a gatherer and a
+  // seller in a capital brought home less than two day labourers (60 simulated days), and at the full price the first
+  // stall was a year of a company's savings away (a played company of five, both 2026-12-23).
   const size = { home: 3, stall: 1, storefront: 2, workshop: 3, warehouse: 5, field: 4 }[kind];
   const ask = worldHomeAsk(
     { w: size, d: size, st: 1, dist: kind === "workshop" ? "craft" : kind === "field" ? "cottage" : "ware" },
     prosperity,
     everyday * (1 + Math.max(0, rank) * 0.25),
   );
-  return kind === "home" ? ask : { ...ask, rent: Math.max(1, Math.round(ask.rent / 2)) };
+  return kind === "home"
+    ? ask
+    : { ...ask, price: Math.max(1, Math.round(ask.price / 2)), rent: Math.max(1, Math.round(ask.rent / 2)) };
 }
 
 export interface CompanyConvoyMove {
