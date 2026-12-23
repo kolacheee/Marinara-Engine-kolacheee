@@ -5609,6 +5609,7 @@ export function GameNarration({
     );
   };
 
+  const rolledSlot = diceResultSlot ?? skillCheckSlot;
   return (
     <div
       className={cn(
@@ -5675,7 +5676,7 @@ export function GameNarration({
           {activeSideLines.length > 0 && doneTyping && !sideLinesRead && (
             <div
               data-game-skip-bg-nav="true"
-              className="relative z-20 mb-2 flex max-h-[min(16rem,38vh)] w-full flex-col space-y-1.5 overflow-x-hidden overflow-y-auto pr-1"
+              className="relative z-20 mb-2 flex max-h-[min(16rem,38vh)] min-h-14 w-full flex-col space-y-1.5 overflow-x-hidden overflow-y-auto pr-1"
             >
               {activeSideLines.map((line, i) => {
                 const expressionAvatar =
@@ -5796,17 +5797,26 @@ export function GameNarration({
             </div>
           )}
 
-          {/* Choice cards from GM — rendered above narration so they don't overlap */}
-          {choicesSlot}
+          {/* Choice cards from GM — rendered above narration so they don't overlap. A roll's result stands beside them:
+              one above the other they squeezed each other to strips in a low window (company playtest, 2026-12-23).
+              Where there is no room beside, the result comes first and the choices once it is closed. */}
+          {choicesSlot && rolledSlot ? (
+            <div className="mb-2 flex min-h-0 w-full shrink items-end justify-center gap-2">
+              <div className="hidden min-h-0 min-w-0 flex-1 self-stretch md:flex md:items-end">{choicesSlot}</div>
+              <div className="flex max-h-full min-h-0 w-full max-w-md md:w-80 md:shrink-0">{rolledSlot}</div>
+            </div>
+          ) : (
+            choicesSlot
+          )}
 
           {/* Widget slot — mobile widget icons sit above the narration box */}
           {widgetSlot}
 
           {/* Skill check result — shown above the narration box until dismissed */}
-          {skillCheckSlot}
+          {!choicesSlot && skillCheckSlot}
 
           {/* Dice roll result — shown closest to the narration box until dismissed */}
-          {diceResultSlot}
+          {!choicesSlot && diceResultSlot}
         </div>
 
         {/* Collapsed: the panel unmounts and the handle takes its place. The

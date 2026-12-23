@@ -5381,7 +5381,16 @@ function GameSetupWizardInner({
           subtitle={localizeUi("game.setupPage.intro")}
           onClose={() => void cancelSetup()}
           inert={isLoading}
-          footer={pageFailure}
+          footer={
+            // A line of its own over the bar: beside the buttons it was a column a few words wide.
+            isLoading && generationElapsedSeconds >= 60 && !isDraftingMap && !isLinkingSharedWorld ? (
+              <p className="ov-gsp__waiting" role="status">
+                {localizeUi("game.setup.stillWaiting")}
+              </p>
+            ) : (
+              pageFailure
+            )
+          }
           bar={
             <>
               {isLoading && onStopGeneration ? (
@@ -5403,19 +5412,21 @@ function GameSetupWizardInner({
                   <span className="ov-setup__wide">{localizeUi("ui.game.gamesetupwizard.importSetup")}</span>
                 </button>
               )}
-              <button
-                type="button"
-                onClick={handleExportSetup}
-                disabled={isLoading || setupDownloadBlocked}
-                className="ov-setup__btn"
-                aria-label={localizeUi("ui.game.gamesetupsummary.exportSetup")}
-                title={localizeUi("ui.game.gamesetupsummary.exportSetupHint")}
-              >
-                {/* Export uses the out-arrow, as in every Library ⋯ menu; Import the in-arrow (QC panel 7, p6-10). The
+              {!isLoading && (
+                <button
+                  type="button"
+                  onClick={handleExportSetup}
+                  disabled={setupDownloadBlocked}
+                  className="ov-setup__btn"
+                  aria-label={localizeUi("ui.game.gamesetupsummary.exportSetup")}
+                  title={localizeUi("ui.game.gamesetupsummary.exportSetupHint")}
+                >
+                  {/* Export uses the out-arrow, as in every Library ⋯ menu; Import the in-arrow (QC panel 7, p6-10). The
                     word shows where the bar has room and stays the button's name on a phone. */}
-                <Upload size={14} aria-hidden="true" />
-                <span className="ov-setup__wide">{localizeUi("ui.game.gamesetupsummary.exportSetup")}</span>
-              </button>
+                  <Upload size={14} aria-hidden="true" />
+                  <span className="ov-setup__wide">{localizeUi("ui.game.gamesetupsummary.exportSetup")}</span>
+                </button>
+              )}
               <span className="ov-setup__status" role="status">
                 {isLoading ? (
                   <>
@@ -5424,9 +5435,7 @@ function GameSetupWizardInner({
                         ? localizeUi("ui.game.gamesetupwizard.draftingMap")
                         : isLinkingSharedWorld
                           ? localizeUi("ui.game.gamesetupwizard.linkingWorld")
-                          : generationElapsedSeconds >= 60
-                            ? localizeUi("game.setup.stillWaiting")
-                            : localizeUi("game.setupPage.creating")}
+                          : localizeUi("game.setupPage.creating")}
                     </span>
                     <span className="tabular-nums">
                       {generationElapsedSeconds}
@@ -5437,7 +5446,7 @@ function GameSetupWizardInner({
                   pageMissing
                 )}
               </span>
-              {isNewGame && !multiplayerPlayers && (
+              {isNewGame && !multiplayerPlayers && !isLoading && (
                 <span className="ov-setup__defaults">
                   <button
                     type="button"

@@ -999,3 +999,27 @@ test("Game setup after reload preserves a chat whose creation provenance is no l
     await page.request.delete(`/api/connections/${connection.id}`);
   }
 });
+
+test("Stop can be pressed while a game's world is being made", async ({ page }) => {
+  test.setTimeout(120_000);
+  // The setup page was inert as a whole while it waited, its Stop button with it.
+  const connection = await seedConnection(page);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/game/setup", async (route) => {
+    await held;
+    await route.abort().catch(() => {});
+  });
+  await page.goto("/");
+  const { chat, wizard } = await launch(page, "game");
+  try {
+    await wizard.locator("[data-setup-start]").click();
+    const asked = page.waitForRequest((sent) => sent.url().includes("/api/generate/abort"));
+    await wizard.getByRole("button", { name: "Stop", exact: true }).click();
+    await asked;
+  } finally {
+    release();
+    await page.request.delete(`/api/chats/${chat.id}`);
+    await page.request.delete(`/api/connections/${connection.id}`);
+  }
+});

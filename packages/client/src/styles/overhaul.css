@@ -19756,6 +19756,15 @@ input.ov-edhead__title:not(#ov-x) {
   line-height: 1.4;
   width: calc(100% - 2rem);
 }
+.ov-gsp__waiting {
+  width: calc(100% - 2rem);
+  max-width: 41rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.625rem;
+  color: var(--ov-dim);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
 .ov-gsp__failure p {
   flex: 1 1 auto;
   margin: 0.25rem 0 0;

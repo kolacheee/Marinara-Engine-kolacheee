@@ -124,10 +124,9 @@ export function worldSupplyShopGoods(kit: {
   // the rest is priced off a day's food (loop panel r3: off the cheapest good, a 1920s matchbook, a tent was 12 cents)
   const meal = goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? round(base * 1.5);
   return [
-    // a kit that already sells a meal or a torch sells that as the supply
-    ...(goods.some((thing) => SHOP_ALIASES.provisions!.test(thing.name))
-      ? []
-      : [{ name: f.food, price: meal, from: 0 }]),
+    // the food a party sets out with, also beside a kit's own meal: a story buys more of what it carries
+    { name: f.food, price: meal, from: 0 },
+    // a kit that already sells a torch sells that as the light
     ...(goods.some((thing) => SHOP_ALIASES.light!.test(thing.name))
       ? []
       : [{ name: f.light, price: round(Math.max(base, meal / 3)), from: 0 }]),

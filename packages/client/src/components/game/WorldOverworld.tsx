@@ -97,6 +97,8 @@ interface WorldOverworldProps {
   tilePack?: TilePack | null;
   /** Changes after each turn, so where the party is is read again. */
   turnKey: string | null;
+  /** The story is offering its choices over the map. */
+  choosing?: boolean;
   /** The game's clock, as the chat has it. */
   time: { day: number; hour: number; minute: number } | null;
   /** The clock runs: the overworld is in front and the game waits on the player. */
@@ -130,6 +132,7 @@ export function WorldOverworld({
   game,
   tilePack,
   turnKey,
+  choosing,
   time,
   clockRunning,
   canWalk,
@@ -1376,7 +1379,13 @@ export function WorldOverworld({
 
         {/* The places, nearest first: the same choice as the map, by keyboard or for a place off screen. */}
         {/* Only its own buttons take a press: the empty part of the column lay over the choices' close button. */}
-        <div className="pointer-events-none absolute right-3 top-14 z-10 flex flex-col items-end gap-1.5 *:pointer-events-auto">
+        {/* Put aside while the story offers choices: its lists opened over them (company playtest, 2026-12-23). */}
+        <div
+          className={cn(
+            "pointer-events-none absolute right-3 top-14 z-10 flex flex-col items-end gap-1.5 *:pointer-events-auto",
+            choosing && "invisible",
+          )}
+        >
           {weatherBadge}
           {/* a supply that has run out, on the map itself: running short was only a line in the story */}
           {outOf.length > 0 && (

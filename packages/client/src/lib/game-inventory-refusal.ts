@@ -9,6 +9,7 @@ const SAID = new Set([
   "no-market",
   "no-place",
   "not-for-sale",
+  "unknown-item",
   "not-here",
   "no-seller",
   "not-to-you",

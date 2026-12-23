@@ -1725,7 +1725,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
 
 // ---------- camera and post (as the dungeon walk) ----------
 const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
-let composer, gtao, tilts = [], insetPx = 0;
+let composer, gtao, bloom, tilts = [], insetPx = 0;
 const vs = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 function makeComposer(scene) {
   const w = hostW(), h = hostH();
@@ -1734,7 +1734,7 @@ function makeComposer(scene) {
   composer.addPass(new RenderPass(scene, cam));
   gtao = new GTAOPass(scene, cam, w, h); gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1, thickness: .25, scale: 1.1 }); seeThrough(gtao.normalMaterial); if (has3dFolk(FOLK)) rigNormals(gtao); gtao.normalMaterial.side = THREE.DoubleSide; gtao.blendIntensity = .8; gtao.enabled = S.hq; composer.addPass(gtao);
   { const orig = gtao.render.bind(gtao); gtao.render = (...a) => { const fx = world ? world.puffs : []; fx.forEach((s) => (s.visible = false)); orig(...a); fx.forEach((s) => (s.visible = true)); }; }
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), S.day ? .18 : .4, .4, S.day ? .97 : .85));
+  composer.addPass(bloom = new UnrealBloomPass(new THREE.Vector2(w, h), .4, .4, .85)); setBloom();
   const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .55 }, band: { value: .36 }, amount: { value: 2.6 * Math.min(1, w / 1600) + .8 } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
     void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.55 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
@@ -1747,6 +1747,7 @@ function makeComposer(scene) {
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
       c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
 }
+const setBloom = () => { bloom.strength = S.day ? .18 : .4; bloom.threshold = S.day ? .97 : .85; };
 function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; frame(); if (world) makeComposer(IN ? IN.I.scene : MS); }
 // what the page lays over the bottom of the view (the narration box): the picture is moved up by half of it, so the party
 // stands in the middle of what is left to see, out of doors and in, and the tilt-shift's sharp band moves with it
@@ -1826,29 +1827,52 @@ const curCell = () => S.tcell >= 0 && S.tcell < townNow().W * townNow().H ? S.tc
 function cellAtG(x, y) { const P = townNow(); return x < 0 || y < 0 || x >= P.W || y >= P.H ? -1 : y * P.W + x; }
 function specFor(cell) { const T = townNow(); return { ...g2spec(), win: [cell % T.W, (cell / T.W) | 0] }; }
 function linkWalk(W) { W.ext.fn = !MULTI() ? null : (x, y) => { const dx = x < 0 ? -1 : x >= MW ? 1 : 0, dz = y < 0 ? -1 : y >= MH ? 1 : 0; const N = worlds.get(wkey(W.gx + dx, W.gy + dz)); return !!N && N !== W && N.canWalk(x - dx * MW, y - dz * MH); }; }
-// the maps around the party: build the missing ones one at a time (nearest first), drop the far ones
+/** Morning and nightfall: the maps change over one at a time, the party's own first, each raised a little a frame while
+ *  the old one still shows (rebuilding them all at once held the picture for a second, and the streets beside vanished). */
+function turnDay() { S.day = !S.day; save(); scheduleRing(); }
+/** Puts a map raised anew where the party's own is, everyone and the camera where they were. */
+function swapIn(N) {
+  const O = world; N.party.forEach((C, i) => { const Q = O.party[i]; if (Q) standAs(C, Q, 0, 0); });
+  N.lead.queue = O.lead.queue; N.trail = O.trail; N.camY = O.camY; N.lastMin = -1;
+  activeVisual(O, false); activeVisual(N, true); world = N; if (MULTI()) worlds.set(wkey(N.gx, N.gy), N); dispose(O);
+  MS.fog = N.scene.fog; MS.background = N.scene.background; for (const W of new Set([N, ...worlds.values()])) linkWalk(W); if (MULTI()) placeRoots(); else N.root.position.set(0, 0, 0); rebuildWalk(); lastCell = -1; setBloom(); }
+/** Everything of a map on the graphics card before it is seen: its shaders made in the background, its pieces drawn a few at a time out of sight. */
+async function warm(N) {
+  activeVisual(world, false); activeVisual(N, true); const made = renderer.compileAsync(MS, cam); activeVisual(N, false); activeVisual(world, true);
+  N.root.position.y = -900; const all = []; N.root.traverse((o) => { if (o.isMesh && o.visible) { o.visible = false; all.push([o, o.frustumCulled]); } });
+  await made;
+  const drawn = async () => { const was = renderer.info.render.frame; for (let i = 0; i < 12 && renderer.info.render.frame === was; i++) await new Promise((done) => setTimeout(done, 16)); };
+  // forty pictures or fewer, and fewer still where a picture is slow to draw
+  let at = Math.max(4, Math.ceil(all.length / 40));
+  for (let i = 0; i < all.length;) { const from = performance.now(), few = all.slice(i, i += at); for (const [o] of few) { o.visible = true; o.frustumCulled = false; } await drawn(); for (const [o] of few) o.visible = false; if (performance.now() - from > 250) at *= 2; }
+  for (const [o, culled] of all) { o.visible = true; o.frustumCulled = culled; } }
+// the maps around the party: build the missing ones and those of the other half of the day one at a time (nearest first), drop the far ones
 function scheduleRing() {
-  if (!MULTI()) return; const gen = ++ringGen;
+  const gen = ++ringGen; if (!MULTI() && world?.day === S.day) return;
   for (const [k, W] of worlds) if (Math.max(Math.abs(W.gx - AC.x), Math.abs(W.gy - AC.y)) > 2) { dispose(W); worlds.delete(k); }
   const step = () => { if (gen !== ringGen || !world) return; const L = world.lead; let best = null;
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const gx = AC.x + dx, gy = AC.y + dz; if (worlds.has(wkey(gx, gy)) || cellAtG(gx, gy) < 0) continue;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const gx = AC.x + dx, gy = AC.y + dz; const has = dx || dz ? worlds.get(wkey(gx, gy)) : world; if (has?.day === S.day || (!dx && !dz ? false : cellAtG(gx, gy) < 0)) continue;
       const rx = Math.max(dx * MW - L.pos.x, 0, L.pos.x - (dx * MW + MW)), rz = Math.max(dz * MH - L.pos.y, 0, L.pos.y - (dz * MH + MH)), d = Math.hypot(rx, rz); if (!best || d < best[2]) best = [gx, gy, d]; }
     if (!best) return;
     const work = raiseWorld(specFor(cellAtG(best[0], best[1])), S.day, S.season, null), steps = (window.__ringSteps ??= []); steps.push(-1); let last = performance.now();
     // about a third of each frame's time goes to the work: 8 ms on a quick machine, more where frames are slow anyway
     const go = () => { if (gen !== ringGen || !world || disposed) return; const t0 = performance.now(), until = t0 + Math.max(8, Math.min(400, (t0 - last) * .4)); last = t0;
       for (let b = t0; ;) { const s = work.next(), n = performance.now(); steps.push(n - b); b = n; if (s.done) return put(s.value); if (n >= until) break; } last = performance.now(); setTimeout(go, 8); };
-    const put = (raised) => { const W = adopt(raised, best[0], best[1]); W.camY = 0; activeVisual(W, false); worlds.set(wkey(W.gx, W.gy), W); placeRoots(); rebuildWalk();
+    const put = (raised) => { const W = adopt(raised, best[0], best[1]), was = worlds.get(wkey(best[0], best[1])); W.camY = 0; activeVisual(W, false);
+      if (best[0] === AC.x && best[1] === AC.y) { warm(W).then(() => { if (gen !== ringGen || disposed) return dispose(W); swapIn(W); setTimeout(step, 60); }); return; }
+      if (was) dispose(was); worlds.set(wkey(W.gx, W.gy), W); linkWalk(world); placeRoots(); rebuildWalk();
       // its pieces are shown a few at a time: each goes to the graphics card the first time it is drawn
       const later = []; W.root.traverse((o) => { if (o.isMesh && o.visible) { o.visible = false; later.push(o); } }); W.unveil = (k = later.length) => { for (const o of later.splice(0, k)) o.visible = true; return later.length; };
       const show = () => { if (W.unveil(4) && worlds.get(wkey(W.gx, W.gy)) === W) setTimeout(show, 16); else step(); }; show(); };
     go(); };
   setTimeout(step, 120); }
+/** One of the party on the map ahead, standing as they do on this one, which lies (ox, oz) away. */
+function standAs(C, Q, ox, oz) { C.pos.set(Q.pos.x - ox, Q.pos.y - oz); C.cell = [Math.floor(C.pos.x), Math.floor(C.pos.y)]; C.moving = Q.moving; C.m.scale.x = Q.m.scale.x; if (C.body && Q.body) Object.assign(C.body, { turn: Q.body.turn, stride: Q.body.stride, going: Q.body.going }); }
 // walking over an edge: the map ahead becomes the active one; everything shifts so it sits at the origin
 function shiftTo(dx, dz) {
   const N = worlds.get(wkey(AC.x + dx, AC.y + dz)), O = world; if (!N) return false;
   const ox = dx * MW, oz = dz * MH, yo = (N.lo - O.lo) * HK;
-  N.party.forEach((C, i) => { const Q = O.party[i]; C.pos.set(Q.pos.x - ox, Q.pos.y - oz); C.cell = [Math.floor(C.pos.x), Math.floor(C.pos.y)]; C.moving = Q.moving; C.m.scale.x = Q.m.scale.x; if (C.body && Q.body) Object.assign(C.body, { turn: Q.body.turn, stride: Q.body.stride, going: Q.body.going }); });
+  N.party.forEach((C, i) => standAs(C, O.party[i], ox, oz));
   N.lead.queue = O.lead.queue.map(([x, y]) => [x - ox, y - oz]); N.trail = (O.trail || []).map((p) => [p[0] - ox, p[1] - oz]); N.camY = (O.camY ?? 0) - yo; N.lastMin = -1;
   cam.position.x -= ox; cam.position.z -= oz; cam.position.y -= yo;
   N.unveil?.(); activeVisual(O, false); activeVisual(N, true); world = N; AC = { x: N.gx, y: N.gy }; S.tcell = cellAtG(AC.x, AC.y);
@@ -1978,7 +2002,7 @@ function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', bas
     : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xbf9a68, leaf: 0x7a8a3a }[kind], size: { snow: .15, hail: .07, dust: .07, leaf: .14 }[kind], transparent: true, opacity: kind === 'dust' ? .45 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
 // each frame: what falls round the party, the light, the sky and fog drawn from the world's own (never changed)
-function wxTick(W, L, dt) { const day = S.day, fog = MS.fog;
+function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   if (!W.wxBase) W.wxBase = { sky: W.scene.background.clone(), fog: W.scene.fog.color.clone() };
   if (WX.tint) { wxTint.setHex(WX.tint); if (!day) wxTint.multiplyScalar(.22); }
   wxSky.copy(W.wxBase.sky); if (WX.tint) wxSky.lerp(wxTint, WX.tm); MS.background = wxSky;
@@ -2031,7 +2055,7 @@ function tick(dt, force) {
       let hid = false; for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !hid; d += .2) if (W.topW(Math.floor(C.pos.x + ox), Math.floor(C.pos.y + d)) - W.hAt(C.pos.x, C.pos.y) > d * 1.12 - .15) hid = true; C.m.visible = C.sh.visible = !hid && !C.away; C.tex?.userData.breathe?.(clock); }
     const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 10 + C.speed * 7)) * .035 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }
   if (opts.clock !== false) S.hour = (S.hour + dt / 60) % 24;   // one game minute a second
-  if (!W.switching && S.day !== (S.hour >= 6 && S.hour < 20)) { W.switching = true; S.day = !S.day; save(); load(W.lead.cell); }
+  if (S.day !== (S.hour >= 6 && S.hour < 20)) turnDay();
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.crowd.update(Math.min(dt, .05), W.party.map((C) => C.pos), S.hour);
   W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
@@ -2160,7 +2184,7 @@ load(opts.arriveAt || null);
 if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fetched behind the standing town for when a door is opened
 const api = {
   S, __in, __walk, get world() { return world; }, get inside() { return IN; },
-  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day && !world.switching) { world.switching = true; S.day = d; load(world.lead.cell); } },
+  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
   setSeason(s) { if (s && s !== S.season && world) { S.season = s; load(world.lead.cell); } },
   setWeather(w) { setWeather(w || 'clear'); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },

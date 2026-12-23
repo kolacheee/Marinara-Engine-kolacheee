@@ -3245,6 +3245,8 @@ function GameSurfaceComponent({
     onSwitchChat?.();
   }, [onCloseSettings, onSwitchChat]);
   const [activeChoices, setActiveChoices] = useState<string[] | null>(null);
+  /** The choices the player closed: put away behind a button, not lost, until they pick one or the story goes on. */
+  const [choicesPutAway, setChoicesPutAway] = useState<string[] | null>(null);
   const [experienceChoiceSlotEl, setExperienceChoiceSlotEl] = useState<HTMLDivElement | null>(null);
   const [activeQte, setActiveQte] = useState<{
     actions: string[];
@@ -12257,9 +12259,7 @@ function GameSurfaceComponent({
     [activeChatId, hostedRoom, sendMessage, sessionInteractive],
   );
 
-  const handleDismissChoices = useCallback(() => {
-    setActiveChoices(null);
-  }, []);
+  const handleDismissChoices = useCallback(() => setChoicesPutAway(activeChoices), [activeChoices]);
 
   const handleGenerateMap = useCallback(() => {
     if (isStreaming || !sessionInteractive) return;
@@ -13589,9 +13589,15 @@ function GameSurfaceComponent({
       setupFailure?.chatId === activeChatId && !gameSetup.isPending
         ? setupFailure.running && setupFailure.message
           ? setupFailure.message
-          : localizeUi("ui.game.gamesurfacecomponent.setupDidNotFinish", {
-              reason: setupFailure.message || localizeUi("ui.game.gamesurfacecomponent.setupNoReason"),
-            })
+          : // A reason that already says what to try is not told twice.
+            localizeUi(
+              /\btry again\b/i.test(setupFailure.message ?? "")
+                ? "ui.game.gamesurfacecomponent.setupDidNotFinishAdvised"
+                : "ui.game.gamesurfacecomponent.setupDidNotFinish",
+              {
+                reason: setupFailure.message || localizeUi("ui.game.gamesurfacecomponent.setupNoReason"),
+              },
+            )
         : null;
     const classicSetup = (
       <>
@@ -15074,6 +15080,7 @@ function GameSurfaceComponent({
                           ) : (
                             <WorldOverworld
                               {...view}
+                              choosing={narrationDone && !!activeChoices && activeChoices !== choicesPutAway}
                               tilePack={mapPackQuery.data?.tiles}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
                               onEnterTown={() => setWorldView("town")}
@@ -15329,10 +15336,11 @@ function GameSurfaceComponent({
 
                   {/* Game content — Combat UI / GameTravelView / Narration */}
                   {(() => {
-                    const visibleChoices =
+                    const offeredChoices =
                       narrationDone && !roomTurnBlocked && !activeExperienceChrome?.providesChoices
                         ? activeChoices
                         : null;
+                    const visibleChoices = offeredChoices === choicesPutAway ? null : offeredChoices;
 
                     // Mobile widget slot — rendered inside GameNarration to sit above the narration box
                     const mobileWidgetSlot =
@@ -15407,6 +15415,16 @@ function GameSurfaceComponent({
                           />
                         </div>
                       )
+                    ) : offeredChoices ? (
+                      <div className="pointer-events-none mb-2 flex w-full shrink-0 justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setChoicesPutAway(null)}
+                          className="pointer-events-auto rounded-full border border-white/20 bg-black/60 px-3 py-1 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/80"
+                        >
+                          {t("game.choices.showAgain", { count: offeredChoices.length })}
+                        </button>
+                      </div>
                     ) : // An in-flow anchor the experience portals its own choice menu into, so it lands
                     // where the Classic cards go instead of floating over the narration. Collapses to zero
                     // height when empty; Classic never takes this branch.

@@ -97,12 +97,12 @@ export function SetupPage({
       data-component={kind === "game" ? "GameSetupWizard" : "ChatSetupWizard"}
       data-setup-page={kind}
       className={cn("ov-setup", `ov-setup--${kind}`)}
-      inert={inert}
       tabIndex={-1}
       role="region"
       aria-labelledby={kickerId}
     >
-      <div className="ov-setup__scroll">
+      {/* Only what is filled in is put aside while the chat is being made: the bar holds the Stop button. */}
+      <div className="ov-setup__scroll" inert={inert}>
         <div className="ov-setup__inner">
           <div className="ov-setup__head">
             <h2 id={kickerId} className="ov-setup__kicker">

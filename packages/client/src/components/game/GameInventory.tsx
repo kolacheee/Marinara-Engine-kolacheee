@@ -1718,6 +1718,8 @@ function InventorySlot({
     [setDragRef, setDropRef],
   );
 
+  // Clear of the carrier's name along the top edge.
+  const iconGap = holderName ? "mt-3.5" : "mt-1.5";
   return (
     <button
       ref={setRefs}
@@ -1753,7 +1755,7 @@ function InventorySlot({
       }
       aria-pressed={enabled ? isDragging : undefined}
       className={cn(
-        "group relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded border transition-all",
+        "group relative flex h-20 min-w-0 flex-col items-center justify-start overflow-hidden rounded border transition-all",
         // touch-action: none lets the TouchSensor activate without browser scroll-gestures stealing the touch.
         // Scrolling the inventory panel is still possible by touching the modal background / pagination row.
         enabled && "touch-none",
@@ -1785,26 +1787,37 @@ function InventorySlot({
         <>
           <ArtIcon
             ids={icons ?? []}
-            className="h-8 w-8"
+            className={cn("h-8 w-8", iconGap)}
             fallback={
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-gradient-to-b from-white/8 to-white/[0.02] text-sm font-bold text-amber-400/80 ring-1 ring-white/8">
+              <div
+                className={cn(
+                  "flex h-8 w-8 shrink-0 items-center justify-center rounded bg-gradient-to-b from-white/8 to-white/[0.02] text-sm font-bold text-amber-400/80 ring-1 ring-white/8",
+                  iconGap,
+                )}
+              >
                 {label.charAt(0).toUpperCase()}
               </div>
             }
           />
-          <div className="mt-1 flex min-h-0 w-full min-w-0 flex-1 flex-col items-center justify-center px-1">
+          <div className="my-0.5 flex min-h-0 w-full min-w-0 flex-1 flex-col items-center justify-center px-1">
             <div className="flex max-h-full min-h-0 w-full min-w-0 flex-col items-center gap-0.5 overflow-hidden max-md:overflow-y-auto max-md:overscroll-contain max-md:touch-pan-y">
               <span className="block w-full whitespace-normal break-words text-center text-[0.58rem] font-medium leading-tight text-white/80 [overflow-wrap:anywhere]">
                 {label}
               </span>
-              {item.quantity > 1 && (
-                <span className="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[0.55rem] font-semibold tabular-nums text-white">
-                  {localizeUi("ui.panels.imagedimensionrow.x")}
-                  {item.quantity}
-                </span>
-              )}
             </div>
           </div>
+          {/* On the icon's corner: under a long name it was cut off with it. */}
+          {item.quantity > 1 && (
+            <span
+              className={cn(
+                "absolute right-0.5 rounded bg-black/70 px-1 text-[0.55rem] font-semibold leading-tight tabular-nums text-white",
+                holderName ? "top-8" : "top-6",
+              )}
+            >
+              {localizeUi("ui.panels.imagedimensionrow.x")}
+              {item.quantity}
+            </span>
+          )}
         </>
       )}
     </button>

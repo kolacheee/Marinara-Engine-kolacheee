@@ -57,7 +57,7 @@ const GAME_WIDGET_SHELL_CLASS =
 const GAME_WIDGET_HEADER_CLASS =
   "flex w-full cursor-pointer items-center gap-1.5 px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--marinara-chat-chrome-highlight-bg-hover)]";
 const GAME_WIDGET_TITLE_CLASS =
-  "flex-1 overflow-x-auto scrollbar-hide whitespace-nowrap text-[0.6875rem] font-semibold text-[var(--marinara-chat-chrome-panel-title)]";
+  "min-w-0 flex-1 text-[0.6875rem] font-semibold leading-tight [overflow-wrap:anywhere] text-[var(--marinara-chat-chrome-panel-title)]";
 const GAME_WIDGET_MUTED_CLASS = "text-[var(--marinara-chat-chrome-panel-muted)]";
 const GAME_WIDGET_BODY_DIVIDER_CLASS = "border-t border-[var(--marinara-chat-chrome-panel-divider)]";
 const GAME_WIDGET_ICON_BUTTON_CLASS =
@@ -1132,11 +1132,15 @@ function StatBlockWidget({ widget }: { widget: HudWidget }) {
   const accent = widget.accent ?? "#6366f1";
 
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+    // As many columns as fit whole words: two in a narrow card ran "Standing" into "Uncharted".
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-x-3 gap-y-1">
       {stats.map((s, i) => (
-        <div key={s.name ?? i} className="flex items-center justify-between text-[0.5625rem]">
+        <div key={s.name ?? i} className="flex min-w-0 items-baseline justify-between gap-2 text-[0.5625rem]">
           <span className={GAME_WIDGET_MUTED_CLASS}>{s.name}</span>
-          <span className="font-mono font-bold" style={accentTextStyle(accent)}>
+          <span
+            className="min-w-0 text-right font-mono font-bold [overflow-wrap:anywhere]"
+            style={accentTextStyle(accent)}
+          >
             {s.value}
           </span>
         </div>
