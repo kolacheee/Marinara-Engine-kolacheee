@@ -51,6 +51,12 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
         gameInventory: [
           { id: "purse", item: coin.item, name: coin.name, quantity: 100000 },
           { id: "hammer", name: "Company hammer", quantity: 1 },
+          ...["Miner's pick", "Axe", "Fishing rod", "Herb knife"].map((name, n) => ({
+            id: `tool-${n}`,
+            name,
+            holder: "Dov",
+            quantity: 1,
+          })),
         ],
       },
     });
@@ -106,22 +112,6 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await company.getByRole("button", { name: /^Bigger store ·/ }).click();
     await expect(company.getByText("2 more beds, store 50% bigger")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("upgrades.png") });
-    // a cart, a week's permit, and a trip to another settlement with Dov selling
-    await company.getByText("Carts and trading permits").click();
-    await company.getByRole("button", { name: /^Buy a cart ·/ }).click();
-    await expect(company.getByText(/^Carts here: 1 /)).toBeVisible();
-    await company.getByRole("button", { name: /^Permit for a week ·/ }).click();
-    await expect(company.getByText(/^Trading permit good through day \d+$/)).toBeVisible();
-    await expect(company.getByText(/^Pays well for: .*Has plenty of: /)).toBeVisible();
-    await company.getByRole("checkbox", { name: /^Dov/ }).check();
-    await expect(company.getByText("Dov (sells)")).toBeVisible();
-    // the seller needs that town's permit too, and it can be bought from here
-    await expect(company.getByText(/^No trading permit in /)).toBeVisible();
-    await company.getByRole("button", { name: /: Permit for a week ·/ }).click();
-    await expect(company.getByText(/^Trading permit in .+ good through day \d+\.$/)).toBeVisible();
-    await company.getByRole("button", { name: "Send Cart 1 with the stash's goods" }).click();
-    await expect(company.getByText(/^Cart 1 is on the road to .+, arriving on day \d+\.$/)).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath("cart.png") });
     // everyone waiting, and what the company has, on one page
     await pane.getByRole("button", { name: "Company overview" }).click();
     const overview = page.locator('[data-component="GameCompanyOverview"]');
@@ -142,6 +132,37 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     const second = await makes.locator("option").nth(1).getAttribute("value");
     await expect(makes).toHaveValue(second!);
     await page.screenshot({ path: testInfo.outputPath("overview.png") });
+    // a gatherer brings what they are told to, of what the land gives and they have the tool for
+    await here.getByLabel("Dov's job").selectOption("gather");
+    const gathers = here.getByLabel("What Dov gathers");
+    await expect(gathers).toHaveValue("");
+    await gathers.selectOption({ index: 1 });
+    const item = await gathers.locator("option").nth(1).getAttribute("value");
+    await expect
+      .poll(async () => {
+        const response = await request.get(`/api/game/roster/company?chatId=${chatId}`);
+        return (await response.json()).company.members["npc:dov"].job;
+      })
+      .toEqual({ kind: "gather", item });
+    await page.screenshot({ path: testInfo.outputPath("gathers.png") });
+    await page.keyboard.press("Escape");
+    await expect(overview).toBeHidden();
+    // a cart, a week's permit, and a trip to another settlement with Dov selling
+    await company.getByText("Carts and trading permits").click();
+    await company.getByRole("button", { name: /^Buy a cart ·/ }).click();
+    await expect(company.getByText(/^Carts here: 1 /)).toBeVisible();
+    await company.getByRole("button", { name: /^Permit for a week ·/ }).click();
+    await expect(company.getByText(/^Trading permit good through day \d+$/)).toBeVisible();
+    await expect(company.getByText(/^Pays well for: .*Has plenty of: /)).toBeVisible();
+    await company.getByRole("checkbox", { name: /^Dov/ }).check();
+    await expect(company.getByText("Dov (sells)")).toBeVisible();
+    // the seller needs that town's permit too, and it can be bought from here
+    await expect(company.getByText(/^No trading permit in /)).toBeVisible();
+    await company.getByRole("button", { name: /: Permit for a week ·/ }).click();
+    await expect(company.getByText(/^Trading permit in .+ good through day \d+\.$/)).toBeVisible();
+    await company.getByRole("button", { name: "Send Cart 1 with the stash's goods" }).click();
+    await expect(company.getByText(/^Cart 1 is on the road to .+, arriving on day \d+\.$/)).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("cart.png") });
   } finally {
     await request.delete(`/api/chats/${chatId}?force=true`);
   }

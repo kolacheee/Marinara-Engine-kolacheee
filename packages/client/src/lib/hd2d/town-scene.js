@@ -1859,7 +1859,10 @@ function scheduleRing() {
     if (!best) return;
     const work = raiseWorld(specFor(cellAtG(best[0], best[1])), S.day, S.season, null), steps = (window.__ringSteps ??= []); steps.push(-1); let last = performance.now();
     // about a third of each frame's time goes to the work: 8 ms on a quick machine, more where frames are slow anyway
-    const go = () => { if (gen !== ringGen || !world || disposed) return; const t0 = performance.now(), until = t0 + Math.max(8, Math.min(400, (t0 - last) * .4)); last = t0;
+    // (the shortest of the last few waits says how slow: one long frame made the next one long too, 0.4 s at dawn on a quick machine)
+    const waits = [];
+    const go = () => { if (gen !== ringGen || !world || disposed) return; const t0 = performance.now(); waits.push(t0 - last); if (waits.length > 4) waits.shift();
+      const until = t0 + Math.max(8, Math.min(400, Math.min(...waits) * .4)); last = t0;
       for (let b = t0; ;) { const s = work.next(), n = performance.now(); steps.push(n - b); b = n; if (s.done) return put(s.value); if (n >= until) break; } last = performance.now(); setTimeout(go, 8); };
     const put = (raised) => { const W = adopt(raised, best[0], best[1]), was = worlds.get(wkey(best[0], best[1])); W.camY = 0; activeVisual(W, false);
       if (best[0] === AC.x && best[1] === AC.y) { warm(W).then(() => { if (gen !== ringGen || disposed) return dispose(W); swapIn(W); setTimeout(step, 60); }); return; }
