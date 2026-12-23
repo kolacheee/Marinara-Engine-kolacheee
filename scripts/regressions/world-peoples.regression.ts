@@ -269,11 +269,17 @@ for (const input of WORLD_STARTER_KITS) {
 }
 
 {
-  const base = game(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!, 7, 9);
+  const base = game(
+    WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!,
+    7,
+    9,
+  );
   const at = base.world.places.find((place) => place.name === "Ashby")!;
   const far = base.world.places
     .filter((place) => place.rank !== undefined)
-    .sort((a, b) => Math.hypot(b.at.x - at.at.x, b.at.y - at.at.y) - Math.hypot(a.at.x - at.at.x, a.at.y - at.at.y))[0]!;
+    .sort(
+      (a, b) => Math.hypot(b.at.x - at.at.x, b.at.y - at.at.y) - Math.hypot(a.at.x - at.at.x, a.at.y - at.at.y),
+    )[0]!;
   const brief = (more: Record<string, unknown>) => {
     const checked = checkWorldBrief(base.kit, { ...base.brief, ...more });
     assert.ok(checked.ok);
@@ -282,7 +288,7 @@ for (const input of WORLD_STARTER_KITS) {
   assert.equal(worldTownPeoples(base, at), null, "a world that names no peoples keeps the setting's mix");
   const named = brief({
     peoples: [
-      { name: "The Aelin", kind: "wood elves", temper: "benevolent", home: "Ashby" },
+      { name: "The Aelin", kind: "wood elves", temper: "kindly", home: "Ashby" },
       { name: "The Gorrak", kind: "orc raiders", temper: "malevolent", home: "Ashby" },
     ],
   });

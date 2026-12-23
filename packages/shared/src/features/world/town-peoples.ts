@@ -61,7 +61,17 @@ const FIGURE_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
 ];
 
 /** Peoples a premise names as neighbours; the rest it tells of are as often what the party fights. */
-const NEIGHBOURLY = new Set(["elf", "dwarf", "halfling", "gnome", "tiefling", "dragonborn", "catfolk", "foxfolk", "android"]);
+const NEIGHBOURLY = new Set([
+  "elf",
+  "dwarf",
+  "halfling",
+  "gnome",
+  "tiefling",
+  "dragonborn",
+  "catfolk",
+  "foxfolk",
+  "android",
+]);
 
 const HUMANS_ONLY =
   /\b(?:only humans|humans only|all[- ]human|humans are the only|no (?:non-?humans?|other (?:races|peoples|species)|elves))\b/iu;
