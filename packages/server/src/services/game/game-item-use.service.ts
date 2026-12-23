@@ -3,6 +3,7 @@
 // the bag in the chat's metadata and the sheet on the game-state row the player sees, inside the
 // chat's metadata queue and one transaction, so a use either changes both or changes neither.
 import {
+  activeGamePartyCards,
   applyRulesetSheetOp,
   readRulesetLive,
   defaultRulesetSheetBuild,
@@ -26,6 +27,11 @@ import {
   type RulesetItemUseSaid,
   type RulesetLiveStates,
   applyRulesetRestRecoveries,
+  marinaraPartyFighter,
+  readMarinaraCardProgression,
+  readMarinaraVitals,
+  starveMarinaraVitals,
+  withMarinaraVitals,
   rulesetRestRecoveries,
   type RulesetRestRecovery,
   type RulesetUseRecover,
@@ -522,7 +528,7 @@ export async function starveGameRulesetParty(
   change: { starvedDays: number; newDays: number } | { fed: true },
 ): Promise<string[]> {
   const context = await loadGameRulesetSheetContext(db, chatId);
-  if (!context) return [];
+  if (!context) return starveMarinaraParty(db, chatId, change);
   const rule = context.definition.combat?.health ?? context.definition.battle?.health;
   if (!rule || !("pool" in rule)) return [];
   const poolId = rule.pool;
@@ -586,6 +592,40 @@ export async function starveGameRulesetParty(
       if (changed) await writeGameRulesetLive(db, chatId, visibleAnchor, next);
     }),
   );
+  return lines;
+}
+
+/** The same in a Classic game, on the health its party's cards keep between fights. */
+async function starveMarinaraParty(
+  db: DB,
+  chatId: string,
+  change: { starvedDays: number; newDays: number } | { fed: true },
+): Promise<string[]> {
+  const lines: string[] = [];
+  await createChatsStorage(db).patchMetadata(chatId, (current) => {
+    lines.length = 0;
+    const active = new Set(activeGamePartyCards(current).map((card) => card.name));
+    const cards = Array.isArray(current.gameCharacterCards)
+      ? (current.gameCharacterCards as Record<string, unknown>[])
+      : [];
+    const next = cards.map((card) => {
+      const progression = readMarinaraCardProgression(card.marinara);
+      if (!progression || typeof card.name !== "string" || !active.has(card.name)) return card;
+      const was = readMarinaraVitals(card);
+      if ("fed" in change) {
+        if (!was?.starved) return card;
+        lines.push(`${card.name} has eaten: their most HP is back up by ${was.starved}`);
+        return withMarinaraVitals(card, { hpLost: was.hpLost, mpLost: was.mpLost });
+      }
+      const maxHp = marinaraPartyFighter(card.name, card.name, progression).maxHp;
+      const now = starveMarinaraVitals(was, maxHp, { starved: change.starvedDays, new: change.newDays });
+      if (!now) return card;
+      const lost = now.hpLost - (was?.hpLost ?? 0);
+      lines.push(`${card.name} is starving: loses ${lost} HP and the same off their most HP until fed`);
+      return withMarinaraVitals(card, now);
+    });
+    return lines.length ? { gameCharacterCards: next } : {};
+  });
   return lines;
 }
 

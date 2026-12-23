@@ -13,6 +13,7 @@ import {
   gatherGameInventoryCoins,
   worldHomeAsk,
   worldHomeEverydayPrice,
+  worldSecondMeals,
   worldHomeSaid,
   worldHomeLine,
   worldHomeTag,
@@ -48,7 +49,9 @@ export async function gameHomeMoney(db: DB, chatId: string): Promise<GameHomeMon
   const familyOf = new Map(book.coins.map((coin) => [coin.item, coin.coin!.family]));
   const valueOf = new Map(book.coins.map((coin) => [coin.item, coin.coin!.value]));
   const priced = new Map<string, number[]>();
+  const second = worldSecondMeals(book.entries.map((one) => one.name));
   for (const one of book.entries) {
+    if (second.has(one.name)) continue;
     const item = one.entry.item;
     if (!item?.cost || item.service) continue;
     const ref = gameInventoryCoinRef(item.cost.unit);

@@ -101,6 +101,7 @@ import {
   worldSites,
   worldSupplies,
   worldSupplyFeeds,
+  worldSecondMeals,
   worldSupplyShopGoods,
   worldSupplyStandingVehicles,
   worldSupplyState,
@@ -1055,8 +1056,9 @@ export function createOverworld(db: DB) {
       ...worldToolShopGoods(world.kit),
       ...worldVehicleShopGoods(world.kit),
     ].filter((thing) => !thing.service);
+    const second = worldSecondMeals(kitGoods.map((thing) => thing.name));
     const kitEveryday = worldHomeEverydayPrice(
-      kitGoods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price),
+      kitGoods.filter((thing) => (thing.from ?? 0) === 0 && !second.has(thing.name)).map((thing) => thing.price),
     );
     const priced = (name: string): { name: string; price: number; rank: number } | null => {
       const found = book.entries.find((one) => one.name.toLowerCase() === name.toLowerCase());
@@ -1288,7 +1290,10 @@ export function createOverworld(db: DB) {
     const foodAfter = overworldFoodShort(supplies, (done as WorldSupplyOutcome).state);
     // a ruleset that says what going without food puts on a member (its own condition) keeps to that alone (loop
     // panel r3: the two starvings ran side by side)
-    const ownStarving = supplies.some((each) => each.use === "day" && each.per === "member" && each.out.condition);
+    // (a game with no ruleset has only the setting's word for it, and its party still goes hungry: 12-23 campaign)
+    const ownStarving =
+      meta.gameRuleset != null &&
+      supplies.some((each) => each.use === "day" && each.per === "member" && each.out.condition);
     const starved = ownStarving
       ? []
       : foodAfter > foodBefore

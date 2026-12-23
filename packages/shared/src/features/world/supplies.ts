@@ -135,6 +135,14 @@ export function worldSupplyShopGoods(kit: {
   ].filter((thing) => !have.has(thing.name.toLowerCase()));
 }
 
+/** Of these goods, the food a party sets out with where the shop has a meal of its own too: the same food twice says
+ *  nothing more of what things cost, so everyday prices leave it out. */
+export function worldSecondMeals(names: readonly string[]): Set<string> {
+  const packed = new Set(Object.values(FAMILY).map((each) => each.food.toLowerCase()));
+  const other = names.some((name) => SHOP_ALIASES.provisions!.test(name) && !packed.has(name.toLowerCase()));
+  return new Set(other ? names.filter((name) => packed.has(name.toLowerCase())) : []);
+}
+
 /** The word a vehicle for sale is named after, of a way's `needs`: the plain vehicle where the list has one. */
 const VEHICLE_WORDS = [
   "boat",

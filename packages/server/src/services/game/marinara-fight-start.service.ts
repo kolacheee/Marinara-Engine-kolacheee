@@ -35,6 +35,7 @@ import {
   type MarinaraDamageType,
   marinaraAddCompanion,
   marinaraApplyCompanions,
+  healedMarinaraVitals,
   readMarinaraVitals,
   restMarinaraVitals,
   withMarinaraVitals,
@@ -109,11 +110,17 @@ export function applyMarinaraMendTags(
       const points = Number(amount);
       const healed =
         amount === "full"
-          ? null
+          ? healedMarinaraVitals(vitals, { hpLost: 0, mpLost: 0 })
           : amount === "half"
-            ? { hpLost: Math.floor(vitals.hpLost / 2), mpLost: Math.floor(vitals.mpLost / 2) }
+            ? healedMarinaraVitals(vitals, {
+                hpLost: Math.floor(vitals.hpLost / 2),
+                mpLost: Math.floor(vitals.mpLost / 2),
+              })
             : Number.isFinite(points) && points > 0
-              ? { hpLost: Math.max(0, vitals.hpLost - Math.round(points)), mpLost: vitals.mpLost }
+              ? healedMarinaraVitals(vitals, {
+                  hpLost: Math.max(0, vitals.hpLost - Math.round(points)),
+                  mpLost: vitals.mpLost,
+                })
               : vitals;
       return withMarinaraVitals(card, healed);
     });
@@ -237,6 +244,8 @@ export function marinaraFightStart(input: {
     const vitals = readMarinaraVitals(gameCardFor(named, member.name));
     if (!vitals) continue;
     fighter.hp = Math.max(1, fighter.maxHp - vitals.hpLost);
+    // Going hungry lowers the most they can have, so nothing in the fight heals it back (owner 12-19).
+    if (vitals.starved) fighter.maxHp = Math.max(1, fighter.maxHp - vitals.starved);
     fighter.mp = Math.max(0, fighter.maxMp - vitals.mpLost);
   }
   for (const { fighter, member } of keepers) party.push(marinaraCombatant(fighter, kept(member)));
@@ -358,8 +367,10 @@ export function marinaraFightEnd(input: {
     const card = gameCardFor(named, fighter.name);
     const progression = readMarinaraCardProgression(card?.marinara);
     if (!card || !progression) continue;
+    const starved = readMarinaraVitals(card)?.starved ?? 0;
     wounds.set(normalizeCharacterLookupName(card.name), {
-      hpLost: Math.max(0, fighter.maxHp - Math.max(1, Math.round(fighter.hp))),
+      ...(starved ? { starved } : {}),
+      hpLost: starved + Math.max(0, fighter.maxHp - Math.max(1, Math.round(fighter.hp))),
       mpLost: Math.max(0, fighter.maxMp - Math.max(0, Math.round(fighter.mp))),
     });
     const share = 0.5 / party.length + (total > 0 ? (0.5 * shareOf(fighter.id)) / total : 0.5 / party.length);

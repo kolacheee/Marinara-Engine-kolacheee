@@ -195,10 +195,18 @@ console.log("game-gm-thinking-leak regression passed");
     { content: scene, planning: `${summary}\n\n**Planning the scene**\nI've settled on the inn.` },
     "the scene behind it stays",
   );
+  // The same with no title over it (company campaign, 2026-12-23).
+  const untitled = "I am verifying the exact syntax for our resource adjustments and the scene that follows.";
+  assert.deepEqual(extractLeadingGmPlanning(untitled), { content: "", planning: untitled }, "nor is one with no title");
+  assert.deepEqual(extractLeadingGmPlanning(`${untitled}\n\nMist hangs over the yard.`), {
+    content: "Mist hangs over the yard.",
+    planning: untitled,
+  });
   for (const story of [
     scene,
     "**Morning in Longling**\n\nThe rain has stopped.",
     "**Burning Lantern Inn**\n\nMist hangs over the yard.",
+    "I am checking the horses when the bell rings.\n\nThe yard falls quiet.",
   ])
     assert.deepEqual(extractLeadingGmPlanning(story), { content: story, planning: "" }, "a titled scene stays");
 }

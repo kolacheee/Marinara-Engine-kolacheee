@@ -33,7 +33,9 @@ import {
   marinaraRestMinutes,
   readMarinaraVitals,
   restMarinaraVitals,
+  withMarinaraVitals,
 } from "../../packages/server/src/services/game/marinara-fight-start.service.js";
+import { starveMarinaraVitals } from "../../packages/shared/src/features/marinara-vitals.js";
 import type { Combatant } from "../../packages/shared/src/types/game.js";
 
 const ctx = (): MarinaraFightContext => ({ random: marinaraRandom("rules"), events: [] });
@@ -386,6 +388,12 @@ for (const tier of ["boss", "standard"] as const) {
   const full = restMarinaraVitals(ended.cards!, "full");
   assert.equal(readMarinaraVitals(full?.[0]), null, "a long rest heals it all");
   assert.equal(restMarinaraVitals(cards, "full"), null, "the whole need no rest");
+  // Two days without food: 5% and then 10% of their health, off their most too, so no rest gives it back (owner 12-19).
+  const hungry = starveMarinaraVitals({ hpLost: 3, mpLost: 0 }, 40, { starved: 2, new: 2 });
+  assert.deepEqual(hungry, { hpLost: 9, mpLost: 0, starved: 6 });
+  const slept = restMarinaraVitals([withMarinaraVitals({ name: "Ayla" }, hungry)], "full");
+  assert.deepEqual(readMarinaraVitals(slept?.[0]), { hpLost: 6, mpLost: 0, starved: 6 }, "hunger outlasts a rest");
+  assert.equal(starveMarinaraVitals({ hpLost: 39, mpLost: 0 }, 40, { starved: 9, new: 1 }), null, "it never kills");
   again.hp = 0;
   const downed = marinaraFightEnd({
     state: { fighters: second.fighters, draws: 0, credit: {} },

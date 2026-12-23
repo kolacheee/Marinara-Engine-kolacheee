@@ -50,6 +50,13 @@ const THOUGHT_TITLE = /^\s*\*\*\p{Lu}\p{L}+ing\b[^*\n\]"“”]{0,90}\*\*\s*$/u;
 const THOUGHT_VOICE =
   /(?:^|[.!?]\s+)(?:(?:now|next|so|currently),?\s+)?(?:i(?:'m|’m| am|'ve|’ve| have|'ll|’ll| will)\b|my (?:current |main |next )?(?:focus|goal|aim|plan|approach|task|thinking|attention)\b)/i;
 
+/** The same summary with its title left off: "I am verifying the exact syntax for our resource adjustments ...". Only a
+ *  doing of the desk, about the writing itself, and nobody speaking: a story told in the first person stays. */
+const UNTITLED_THOUGHT =
+  /^\s*(?:(?:now|next|so|currently),?\s+)?i(?:'m|’m| am)\s+(?:now |currently |also )?(?:verify|check|assess|analy[sz]|consider|review|evaluat|determin|calculat|plann|draft|craft|formulat|refin|focus|ensur|integrat|finali[sz]|structur|examin|process|interpret|defin|confirm|outlin|synthesi[sz]|construct)ing\b/i;
+const DESK_WORDS =
+  /\b(?:syntax|narrati(?:on|ve)|tags?|commands?|format(?:ting)?|player(?:['’]s)?|prompt|instructions?|context|mechanics?|resource adjustments?|scene|turn|output|response|json|parameters?|game state|guidelines?|constraints?)\b/i;
+
 /**
  * A thinking model's summary sent as the reply itself (Gemini behind some relays: a bold "**Analyzing ...**" title,
  * then a paragraph of "I am assessing ..."). Each leading title is lifted with the paragraphs in that voice under it;
@@ -58,6 +65,11 @@ const THOUGHT_VOICE =
 function extractThoughtSummary(text: string): LeadingPlanningExtraction {
   const paragraphs = text.trimStart().split(/(\n\s*\n)/);
   let at = 0;
+  const opening = paragraphs[0] ?? "";
+  if (UNTITLED_THOUGHT.test(opening) && DESK_WORDS.test(opening) && !/["“”[]/.test(opening)) {
+    at = 2;
+    while (THOUGHT_VOICE.test((paragraphs[at] ?? "").trim()) && !/["“”[]/.test(paragraphs[at] ?? "")) at += 2;
+  }
   while (at < paragraphs.length) {
     // The title may share its paragraph with the first line under it.
     const [title = "", ...under] = (paragraphs[at] ?? "").split("\n");
