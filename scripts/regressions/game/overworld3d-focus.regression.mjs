@@ -62,7 +62,7 @@ const mount = async (el, opts) => {
 };
 const fixtureKey = "__overworld3dFocusRegression";
 const priorDocument = globalThis.document;
-globalThis.document = Object.assign(doc, { createElement: () => new Element() });
+globalThis.document = Object.assign(doc, { createElement: () => new Element(), querySelector: () => null });
 globalThis[fixtureKey] = { hooks, mount };
 const dir = await mkdtemp(join(tmpdir(), "overworld3d-focus-"));
 try {
