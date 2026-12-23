@@ -916,7 +916,7 @@ export function createOverworld(db: DB) {
     if (!updated || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
     // The town the party now stands in: the header kept the one it left until the next turn.
     const arrived = dest?.town ? world.world.places.find((place) => place.id === dest.town)?.name : undefined;
-    if (arrived) await placeMapFollows(chatId, arrived);
+    if (arrived) await placeMapFollows(chatId, arrived, world);
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
       ...(arrived ? { location: arrived } : {}),
@@ -1012,7 +1012,7 @@ export function createOverworld(db: DB) {
     if (refused) return new GameRouteRefusal(409, { error: refused });
     const time = clock as GameTime | undefined;
     if (!walked || !time) return new GameRouteRefusal(500, { error: "Nothing was booked." });
-    await placeMapFollows(chatId, dest.name);
+    await placeMapFollows(chatId, dest.name, world);
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
       location: dest.name,
@@ -2729,7 +2729,7 @@ export function createOverworld(db: DB) {
     if (!updated || !walked || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
     // The header names where the party stands now, not where it was at the last turn.
     const arrived = world.world.places.find((place) => place.id === to)?.name;
-    if (arrived) await placeMapFollows(chatId, arrived);
+    if (arrived) await placeMapFollows(chatId, arrived, world);
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
       ...(arrived ? { location: arrived } : {}),
@@ -2747,8 +2747,18 @@ export function createOverworld(db: DB) {
     return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [] };
   };
   /** The place map stands where the party has travelled to, not where it was at the last turn. */
-  async function placeMapFollows(chatId: string, place: string) {
-    await createChatsStorage(db).patchMetadata(chatId, (fresh) => gameMapMetaAfterTravel(fresh, place));
+  async function placeMapFollows(chatId: string, place: string, world: GameWorld) {
+    const settlements = world.world.places.filter((each) => each.rank !== undefined).map((each) => each.name);
+    await createChatsStorage(db).patchMetadata(chatId, (fresh) => gameMapMetaAfterTravel(fresh, place, settlements));
+  }
+  /** The place map after the story itself brought the party into another settlement than the map is of. */
+  async function overworldMapArrives(chatId: string, placeName: string, world: GameWorld) {
+    const place = worldPlaceByName(world.world, placeName);
+    if (place?.rank === undefined) return;
+    const chat = await createChatsStorage(db).getById(chatId);
+    const shown = (chat && (parseMeta(chat.metadata).gameMap as { name?: string } | null | undefined))?.name;
+    const settled = world.world.places.some((each) => each.rank !== undefined && each.name === shown);
+    if (settled && shown !== place.name) await placeMapFollows(chatId, place.name, world);
   }
   const readOverworldMeeting = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
@@ -3088,6 +3098,7 @@ export function createOverworld(db: DB) {
     overworldUseSupplies,
     overworldFedByStory,
     overworldTripTold,
+    overworldMapArrives,
     overworldEatToldTime,
     overworldProvisionsPrice,
   };

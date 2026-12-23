@@ -387,7 +387,13 @@ export function syncGameMapMetaPartyPosition(
 
 /** The place map after the party has travelled over the world (a walk, a metro, a waystone): it stands at the place
  *  it reached, which joins the map by a line from the last one when it is not on it yet. */
-export function gameMapMetaAfterTravel(meta: Record<string, unknown>, place: string): Record<string, unknown> {
+export function gameMapMetaAfterTravel(
+  meta: Record<string, unknown>,
+  place: string,
+  /** The world's settlements: a map called after one of them takes the name of the one the party is in now (Sonnet
+   *  wasteland playtest, 2026-12-23: the map still said "Bentbridge" in Mile Forty). */
+  settlements: readonly string[] = [],
+): Record<string, unknown> {
   const maps = getGameMapsFromMeta(meta);
   if (maps.length === 0) return {};
   let next = syncGameMapMetaPartyPosition(meta, place);
@@ -399,5 +405,8 @@ export function gameMapMetaAfterTravel(meta: Record<string, unknown>, place: str
     });
     if (grown) next = withActiveGameMapMeta(next, grown);
   }
+  const shown = next.gameMap as GameMap | null;
+  if (shown && shown.name !== place && settlements.includes(place) && settlements.includes(shown.name))
+    next = withActiveGameMapMeta(next, { ...shown, id: getGameMapId(shown) ?? undefined, name: place });
   return { gameMap: next.gameMap, gameMaps: next.gameMaps, activeGameMapId: next.activeGameMapId };
 }

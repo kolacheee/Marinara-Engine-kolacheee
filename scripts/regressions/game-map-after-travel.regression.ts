@@ -16,6 +16,7 @@ const map = {
 };
 type Out = {
   gameMap: {
+    name: string;
     partyPosition: string;
     nodes: Array<{ id: string; label: string; discovered: boolean }>;
     edges: unknown[];
@@ -34,6 +35,19 @@ assert.ok(added, "the place joins the map");
 assert.equal(fresh.gameMap.partyPosition, added.id);
 assert.equal(fresh.gameMap.edges.length, 2);
 assert.equal(fresh.gameMaps.length, 1);
+
+assert.equal(fresh.gameMap.name, "Wards", "a map with a name of its own keeps it");
+
+const town = { ...map, name: "Bentbridge" };
+const settlements = ["Bentbridge", "Mile Forty"];
+const arrived = gameMapMetaAfterTravel(
+  { gameMap: town, gameMaps: [town], activeGameMapId: "m1" },
+  "Mile Forty",
+  settlements,
+) as Out;
+assert.equal(arrived.gameMap.name, "Mile Forty", "a map called after a settlement names the one the party is in");
+assert.equal(arrived.gameMaps.length, 1);
+assert.equal((gameMapMetaAfterTravel(arrived, "Bentbridge", settlements) as Out).gameMap.name, "Bentbridge");
 
 assert.deepEqual(gameMapMetaAfterTravel({}, "Anywhere"), {}, "a game without a map keeps none");
 console.log("The place map follows the party's travels.");
