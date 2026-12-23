@@ -206,6 +206,9 @@ function isDuplicateInventoryEntry(
   const leftTime = Date.parse(left.timestamp);
   const rightTime = Date.parse(right.timestamp);
   if (!Number.isFinite(leftTime) || !Number.isFinite(rightTime)) return true;
+  // One reply's changes are written together with one time: equal ones there are separate payments (three wages of
+  // 15 copper), not a repeat (Sonnet company playtest, 2026-12-23: the log showed one row of three)
+  if (leftTime === rightTime) return false;
   return Math.abs(leftTime - rightTime) <= 10_000;
 }
 
