@@ -105,7 +105,7 @@ export const COMPANY_FOOD_DAYS = 14;
 const GATHER_PILE = 30;
 
 /** Pieces a seller moves in a day: more passers-by in a bigger place, and more to a practised trader. */
-export const companySellPieces = (rank: number, tradeLevel = 0) => 6 + 3 * rank + tradeLevel;
+export const companySellPieces = (rank: number, tradeLevel = 0) => 10 + 4 * rank + 2 * tradeLevel;
 /** Days of a seller's work a store holds of one good before the gatherers stop bringing it, unless a crafter there
  *  works with it: a store piled past what can be sold is wasted days (company simulation, 2026-12-23: 500-900 goods
  *  piled up in 90 days with one gatherer and one seller). */
@@ -375,9 +375,10 @@ export function companyJobDay(args: {
     out.practice = { skill: GAME_GATHER_SKILL[g.kind], minutes: COMPANY_JOB_MINUTES, difficulty: g.difficulty };
     for (let n = 0; n < takes; n++) {
       const rare = roll(n, 7) > 0.9 - perks.rare;
-      const count = rare ? 1 : 1 + Math.floor(roll(n, 11) * 3) + (roll(n, 13) < perks.extra ? 1 : 0);
-      const item = rare ? g.rare : g.item;
-      const quality = rare ? undefined : g.quality;
+      const count = 1 + Math.floor(roll(n, 11) * 3) + (roll(n, 13) < perks.extra ? 1 : 0);
+      const { item, quality } = g;
+      // a rare find comes on top of the haul
+      if (rare && addTo(stash, capacity, g.rare, 1, undefined, id)) out.made[g.rare] = (out.made[g.rare] ?? 0) + 1;
       if (!addTo(stash, capacity, item, count, quality ? { quality } : undefined, id)) {
         out.stopped = "stash-full";
         break;

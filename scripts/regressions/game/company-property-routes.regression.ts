@@ -193,7 +193,7 @@ try {
       await meta(),
       (await loadGameWorld(db, chat.id, await meta()))!,
     );
-    assert.match(told, /a day's hired work pays one worker about \S/);
+    assert.match(told, /a day's hired work \(eight hours, once a day\) pays one worker about \S/);
     assert.match(told, /a cart or wagon \S/);
     const tag = worldHomeTag({ words: "a courtyard house", place: town.name, owners: ["Hero"], how: "bought" });
     const pending = ((await meta()).gameHomesPending as string[] | undefined) ?? [];

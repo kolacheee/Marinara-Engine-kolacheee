@@ -97,7 +97,8 @@ for (const id of ["high_fantasy", "post_apocalyptic", "space_opera"]) {
     ).get(node.item)!;
     assert.deepEqual([node.amount, node.quality], [land.amount, land.quality]);
     const take = worldGatherRoll(game, node, 3);
-    assert.equal(take.quality, take.rare ? undefined : node.quality);
+    assert.equal(take.quality, node.quality);
+    assert.equal(take.found, take.rare ? node.rare : undefined, "a rare find comes on top of the haul");
   }
   // Plenty means more of it to gather: a sector's places (one spot each) yield what their region is rich in more often
   // than what it is poor in (playtest, 2026-12-22: on a star map "plenty" came with no more than "scarce").

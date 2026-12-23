@@ -19,7 +19,7 @@ export type GameLoyaltyBook = Record<string, GameLoyalty>;
 
 export const GAME_LOYALTY_START = 50;
 /** Days between a companion's warning and their leaving. */
-export const GAME_LOYALTY_NOTICE_DAYS = 7;
+export const GAME_LOYALTY_NOTICE_DAYS = 14;
 
 export type GameLoyaltyBand = "devoted" | "loyal" | "steady" | "unhappy" | "leaving";
 export function gameLoyaltyBand(value: number): GameLoyaltyBand {
@@ -45,6 +45,9 @@ export const GAME_LOYALTY_EVENTS = Object.freeze({
   unpaid: -8,
   /** gone hungry for a day */
   hungry: -4,
+  /** a day fed and looked after, for one who had thought of leaving (company campaign, 12-23: a warning could not be
+   *  answered in time, so it always ended in a goodbye) */
+  kept: 1,
   hurt: -5,
   captured: -10,
   rescued: 15,
@@ -127,7 +130,13 @@ export function gameLoyaltyWorked(
   return moved;
 }
 
-/** What the days bring: a companion at the end of their patience warns the party, and a week later leaves; a devoted
+/** A day with food and nobody owed: it slowly brings back one who was unhappy, and changes nothing for the rest. */
+export function gameLoyaltyKept(book: GameLoyaltyBook, name: string): GameLoyaltyBook {
+  const band = gameLoyaltyBand(gameLoyaltyOf(book, name).value);
+  return band === "unhappy" || band === "leaving" ? gameLoyaltyAfter(book, name, "kept").book : book;
+}
+
+/** What the days bring: a companion at the end of their patience warns the party, and two weeks later leaves; a devoted
  *  one brings up a matter of their own, once. The caller acts on what is returned. */
 export function gameLoyaltyDay(
   book: GameLoyaltyBook,

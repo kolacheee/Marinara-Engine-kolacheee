@@ -489,8 +489,8 @@ export function WorldOverworld({
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
         toast.success(
-          res.rare
-            ? t("game.overworld3d.gatheredRare", { item: res.item })
+          res.found
+            ? t("game.overworld3d.gatheredFound", { count: res.count, item: res.item, found: res.found })
             : t("game.overworld3d.gathered", { count: res.count, item: res.item }),
           res.by ? { description: res.by } : undefined,
         );

@@ -136,7 +136,7 @@ export function worldMarketFromMetadata(meta: Record<string, unknown> | null | u
 }
 
 /** Pieces a settlement uses up in a day: a village a little, a capital a good deal. */
-const usedUp = (rank: number) => 2 + rank * 2;
+const usedUp = (rank: number) => 4 + rank * 3;
 
 /** How many pieces sold to a settlement are still on its shelves today. */
 export function worldMarketStock(market: WorldMarket, townId: string, item: string, day: number, rank: number): number {

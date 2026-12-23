@@ -114,7 +114,8 @@ import {
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
 import { loadGameWorld } from "../game/game-world.service.js";
-import { createOverworld, OVERWORLD_RESTED } from "../game/overworld.service.js";
+import { storyShiftMinutes } from "../game/story-shift.js";
+import { createOverworld, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
   gameNoncombatants,
@@ -12018,6 +12019,11 @@ export function createGenerationRunner(
           }
 
           let turnRestMinutes = 0;
+          // A day's hired work told in the story takes its day, as a shift taken on the map does.
+          const turnShiftMinutes =
+            chatMode === "game" && !input.impersonate && !input.regenerateMessageId && chatMeta.gameWorld
+              ? storyShiftMinutes(fullResponse, input.userMessage ?? "")
+              : 0;
           // Classic wounds (owner 12-21): a rest or healing the Game Master tells mends the cards' carried HP/MP.
           if (
             chatMode === "game" &&
@@ -12624,7 +12630,9 @@ export function createGenerationRunner(
                   // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
                   turnToldActs?.lines.some((line) => OVERWORLD_RESTED.test(line))
                   ? 0
-                  : turnRestMinutes;
+                  : turnShiftMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
+                    ? turnShiftMinutes
+                    : turnRestMinutes;
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
             if (!turnToldWalk && !turnToldVisit && !turnToldHomes.length && !turnToldActs && !(turnPassed() > 0))

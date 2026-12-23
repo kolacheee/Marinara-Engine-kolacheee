@@ -283,6 +283,15 @@ console.log("game-marinara-items regression passed");
     .filter((line) => line.item)
     .reduce((sum, line) => sum + line.count * coins.find((c) => c.item === line.item)!.value, 0);
   assert.ok(Math.abs(paid - won.gold * 10) < 100, `coins add up (${paid} vs ${won.gold * 10})`);
+  // In a world where a day's work pays a few coins, a person's purse is half and a beast has none.
+  const purse = (one: ReturnType<typeof foe>, creatures: string[] = []) =>
+    [false, true].map(
+      (worldPrices) => marinaraVictoryLoot({ ...input, fighters: [ally, one], worldPrices, creatures }).gold,
+    );
+  const [full, half] = purse(foe("a", "boss", "sellsword"));
+  assert.ok(Math.abs(half! - full! / 2) < 0.02, `half a purse (${half} of ${full})`);
+  assert.equal(purse(foe("b", "standard", "hound"))[1], 0, "a hound carries no coin");
+  assert.equal(purse(foe("c", "standard"), ["c"])[1], 0, "nor does a creature the bestiary doesn't know");
   // Items are named in the setting.
   for (const line of won.lines.filter((line) => !line.item)) assert.ok(!/-t\d$/.test(line.name), line.name);
   // A fight nobody was beaten in drops nothing; a game with no money gets "Coins".

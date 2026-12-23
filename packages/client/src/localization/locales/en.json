@@ -6559,7 +6559,7 @@
   "game.overworld3d.foodShortTrip_other": "{{food}} for {{count}} days; this trip takes {{trip}}. Buy food first or the party goes hungry on the way.",
   "game.overworld3d.gatherButton": "Gather",
   "game.overworld3d.gathered": "+{{count}} {{item}}",
-  "game.overworld3d.gatheredRare": "Rare find: {{item}}",
+  "game.overworld3d.gatheredFound": "{{count}} × {{item}}, and a rare find: {{found}}",
   "game.overworld3d.gatherHold": "Hold E to gather {{item}}",
   "game.overworld3d.gatherHoldFish": "Hold E to fish for {{item}}",
   "game.overworld3d.goBy": "Go by {{ways}}",

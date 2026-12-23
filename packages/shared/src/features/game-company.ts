@@ -22,7 +22,7 @@ import {
   type GameReserve,
 } from "./game-companion-roster.js";
 import { gameLifeSkillBook, gameLifeSkillPractise } from "./game-life-skills.js";
-import { gameLoyaltyAfter, gameLoyaltyBook, gameLoyaltyWorked } from "./game-loyalty.js";
+import { gameLoyaltyAfter, gameLoyaltyBook, gameLoyaltyKept, gameLoyaltyWorked } from "./game-loyalty.js";
 import {
   gameInventoryBagKey,
   type GameInventoryCoin,
@@ -898,6 +898,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       member.wagesOwed = wages && !pay(stash, wages) ? wages : 0;
       // each hungry day is felt, and once a week whether the wages were paid
       if (member.hungry) loyalty = gameLoyaltyAfter(loyalty, r.name, "hungry").book;
+      else if (!member.wagesOwed) loyalty = gameLoyaltyKept(loyalty, r.name);
       if (wages && day % 7 === 0)
         loyalty = gameLoyaltyAfter(loyalty, r.name, member.wagesOwed ? "unpaid" : "paid").book;
       // Told when it changes, not every day it goes on; the overview shows how each of them stands.

@@ -1339,6 +1339,7 @@ export function useOverworldAct() {
         item: string;
         count: number;
         rare: boolean;
+        found?: string;
         line: string;
         formatted: string;
         by?: string;

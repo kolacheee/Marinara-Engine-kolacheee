@@ -107,11 +107,17 @@ export function marinaraVictoryLoot(input: {
   coins?: readonly MarinaraLootCoin[];
   equipment?: ReadonlyArray<MarinaraEquipment | null | undefined>;
   stealOnly?: boolean;
+  /** Foes the Game Master marked as creatures, for those the bestiary doesn't know. */
+  creatures?: readonly string[];
+  /** A game with a world of its own, where people work for a few coins a day: a person's purse is half, and a beast
+   *  carries none (company campaign, 12-23: one level 1 rat paid 27 days of work). */
+  worldPrices?: boolean;
 }): { lines: MarinaraLootLine[]; gold: number; items: string[] } {
   const party = input.fighters.filter((fighter) => fighter.side === "party");
   // A treasure foe that got away takes its windfall with it.
   const away = (input.left ?? []).filter((fighter) => fighter.side === "enemy" && !fighter.dummy && !fighter.windfall);
   const fled = new Set(input.fled ?? []);
+  const creatures = new Set(input.creatures ?? []);
   // A party that ran beat no one: it keeps only what it stole.
   const beaten = input.stealOnly
     ? []
@@ -129,12 +135,14 @@ export function marinaraVictoryLoot(input: {
         tier: marinaraTierForLevel(partyLevel),
         foes: beaten.map((fighter) => {
           const family = fighter.familyId ? marinaraEnemyFamily(fighter.familyId) : undefined;
+          const purseless = family ? family.kind !== "humanoid" : creatures.has(fighter.id);
           return {
             rank: (fighter.tier ?? "standard") as MarinaraFoeRank,
             tier: marinaraTierForLevel(fighter.level),
             ...(fighter.familyId ? { family: fighter.familyId } : {}),
             // A beast, spirit or machine carries no purse; a foe the bestiary doesn't know is taken as a person.
-            ...(family && family.kind !== "humanoid" ? { carriesCoin: false } : {}),
+            ...(purseless ? { carriesCoin: false } : {}),
+            ...(input.worldPrices ? { coinScale: purseless ? 0 : fled.has(fighter.id) ? 0.25 : 0.5 } : {}),
             ...(fled.has(fighter.id) ? { fled: true } : {}),
             ...(fighter.windfall ? { coinScale: fighter.windfall.gold } : {}),
           };

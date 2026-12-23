@@ -311,10 +311,12 @@ export function worldGatherNode(game: GameWorld, id: string): WorldGatherNode | 
 
 export interface WorldGatherTake {
   item: string;
-  /** Crude or fine, by the land it came from; a rare find has none. */
+  /** Crude or fine, by the land it came from. */
   quality?: WorldRiches["quality"];
   count: number;
+  /** Whether a rare thing turned up beside it, and what: one of it, on top of the haul. */
   rare: boolean;
+  found?: string;
   minutes: number;
   /** One line for the GM's digest. */
   line: string;
@@ -338,8 +340,8 @@ export function worldGatherRoll(
   const roll = worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 7);
   const rare = roll > 0.9 - perks.rare;
   const extra = worldGatherHash(game.seed, counter, 13) < perks.extra ? 1 : 0;
-  const count = rare ? 1 : 1 + Math.floor(worldGatherHash(game.seed, counter, 11) * 3) + extra;
-  const item = rare ? node.rare : node.item;
+  const count = 1 + Math.floor(worldGatherHash(game.seed, counter, 11) * 3) + extra;
+  const item = node.item;
   const verb = {
     herb: "gathered",
     ore: "mined",
@@ -348,14 +350,15 @@ export function worldGatherRoll(
     fish: "caught",
     crop: "harvested",
   }[node.kind];
-  const quality = rare ? undefined : node.quality;
+  const quality = node.quality;
   return {
     item,
     ...(quality ? { quality } : {}),
     count,
     rare,
+    ...(rare ? { found: node.rare } : {}),
     minutes: Math.round(WORLD_GATHER_MINUTES[node.kind] * perks.time),
-    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${rare ? " (a rare find)" : ""}`,
+    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}`,
   };
 }
 

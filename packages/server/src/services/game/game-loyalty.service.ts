@@ -4,6 +4,7 @@ import {
   activeGamePartyCards,
   companyFromMetadata,
   gameLoyaltyAfter,
+  gameLoyaltyKept,
   gameLoyaltyBook,
   gameLoyaltyDay,
   gameLoyaltyFromBond,
@@ -83,6 +84,9 @@ export function loyaltyDayPatch(
   if (now.hungry && last !== null)
     for (const name of names.filter((each) => !posted.has(each)))
       for (let day = 0; day < Math.min(3, now.day - last); day++) book = gameLoyaltyAfter(book, name, "hungry").book;
+  else if (last !== null)
+    for (const name of names.filter((each) => !posted.has(each)))
+      for (let day = last; day < now.day; day++) book = gameLoyaltyKept(book, name);
   const day = gameLoyaltyDay(book, names, now.day);
   // Nobody walks out before the party has heard their warning in a turn: a warning still waiting in the acts to be told
   // holds them, so one long walk can't warn and lose the whole company unseen (Sonnet company playtest, 2026-12-23: a
@@ -93,7 +97,7 @@ export function loyaltyDayPatch(
     leaves: day.leaves.filter((name) => !unheard.includes(`heard from ${name} that they will leave`)),
   };
   const lines = [
-    ...told.warns.map((name) => `heard from ${name} that they will leave within the week unless things change`),
+    ...told.warns.map((name) => `heard from ${name} that they will leave within two weeks unless things change`),
     ...told.raises.map(
       (name) =>
         `earned enough of ${name}'s trust to be told of a personal matter: invent one from who ${name} is, bring it up in a quiet scene and let the party help; once it is seen through, add [reputation: npc="${name}" action="${LOYALTY_MATTER_SETTLED}"]`,
@@ -115,7 +119,7 @@ export function loyaltyDayPatch(
       journal = addEventEntry(
         journal,
         "Company",
-        `${name} will leave within the week unless things change${starved.has(name) ? ", after going hungry on the road" : ""}. Feeding them stops the harm; work they enjoy and kind treatment in the story win a companion back.`,
+        `${name} will leave within two weeks unless things change${starved.has(name) ? ", after going hungry on the road" : ""}. Every day they are fed wins a little back; work they enjoy and kind treatment in the story win more.`,
       );
     for (const name of told.leaves) journal = addEventEntry(journal, "Company", `${name} has left the company.`);
     metadata.gameJournal = journal;

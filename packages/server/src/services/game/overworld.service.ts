@@ -362,6 +362,8 @@ export function overworldLeavesDungeon(meta: Record<string, unknown>): Record<st
 /** A rest taken on the map, as its line for the Game Master reads: the clock already moved for it, so a turn that tells
  *  it again (a [mend:] and "a solid stretch of rest") must not move the clock a second time. */
 export const OVERWORLD_RESTED = /\(a long rest\)|slept rough/;
+/** The same for a shift worked on the map. */
+export const OVERWORLD_WORKED = /worked \d+ hours in /;
 
 export function createOverworld(db: DB) {
   const roamFromMetadata = (meta: Record<string, unknown>) => {
@@ -2125,7 +2127,7 @@ export function createOverworld(db: DB) {
     const shift = town ? worldTownWork(world, town.id, ((meta.gameTime as GameTime) ?? createInitialTime()).day) : null;
     const wage = Math.max(1, Math.round(food * (shift?.rate ?? 1)));
     const everyday = rooms.money.everyday;
-    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices.`;
+    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work (eight hours, once a day) pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices.`;
     return [prices, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
       .filter(Boolean)
       .join(" ");
@@ -2671,6 +2673,7 @@ export function createOverworld(db: DB) {
           log: true,
           ...(roll.quality ? { quality: roll.quality } : {}),
         },
+        ...(roll.found ? [{ op: "add" as const, name: roll.found, count: 1, log: true }] : []),
       ];
       const drops =
         definition && rulesetTable && rules
@@ -2689,6 +2692,7 @@ export function createOverworld(db: DB) {
           count: drops[0]!.count,
           quality: undefined,
           rare: false,
+          found: undefined,
           line: `gathered ${said}`,
         };
         ops = drops.map((drop) => ({
@@ -2705,6 +2709,10 @@ export function createOverworld(db: DB) {
       took = { ...roll, line, by: labour.who };
       levelUp = learnt.up;
       clock = addMinutes(time, roll.minutes);
+      const collected = (current.gameCollected ?? {}) as Record<
+        string,
+        { kind: string; count: number; rare?: boolean }
+      >;
       taken[node.id] = now + WORLD_GATHER_REGROW_DAYS * 24 * 60;
       for (const [id, until] of Object.entries(taken)) if (until <= now) delete taken[id];
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
@@ -2716,14 +2724,11 @@ export function createOverworld(db: DB) {
           gameNodesTaken: taken,
           gameActCount: counter,
           gameCollected: {
-            ...((current.gameCollected as Record<string, { kind: string; count: number; rare?: boolean }>) ?? {}),
-            [roll.item]: {
-              kind: node.kind,
-              count:
-                ((current.gameCollected as Record<string, { count?: number }> | undefined)?.[roll.item]?.count ?? 0) +
-                roll.count,
-              ...(roll.rare ? { rare: true } : {}),
-            },
+            ...collected,
+            [roll.item]: { kind: node.kind, count: (collected[roll.item]?.count ?? 0) + roll.count },
+            ...(roll.found
+              ? { [roll.found]: { kind: node.kind, count: (collected[roll.found]?.count ?? 0) + 1, rare: true } }
+              : {}),
           },
           gameTime: clock,
           gameActsPending: {
@@ -2746,6 +2751,7 @@ export function createOverworld(db: DB) {
       item: roll.item,
       count: roll.count,
       rare: roll.rare,
+      ...(roll.found ? { found: roll.found } : {}),
       line: roll.line,
       by: roll.by,
       ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),

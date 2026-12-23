@@ -701,6 +701,7 @@ export function createCombatDirectorSessions(
             fled: (s.gone ?? []).filter((one) => one.left === "fled").map((one) => one.id),
             // A party that got away keeps only what it stole.
             stealOnly: s.outcome === "flee",
+            creatures: s.enemies.filter((one) => one.foeKind === "creature").map((one) => one.id),
           })
         : won
           ? await planGameVictoryLoot(

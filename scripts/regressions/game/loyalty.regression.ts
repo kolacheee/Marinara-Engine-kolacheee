@@ -6,6 +6,7 @@ import {
   gameLoyaltyBook,
   gameLoyaltyDay,
   gameLoyaltyFromBond,
+  gameLoyaltyKept,
   gameLoyaltyLine,
   gameLoyaltyMove,
   gameLoyaltyOf,
@@ -37,13 +38,20 @@ assert.equal(gameLoyaltyOf(book, "ANA").value, 52);
 book = gameLoyaltyWorked(book, "Ana", { task: dislikes, day: 4 });
 assert.equal(gameLoyaltyOf(book, "Ana").value, 49);
 
-// a warning first, then a week's grace; made up to in time, the warning is forgotten
+// a warning first, then two weeks' grace; made up to in time, the warning is forgotten
 book = gameLoyaltyMove({}, "Bo", -40).book;
 let days = gameLoyaltyDay(book, ["Bo"], 10);
 assert.deepEqual([days.warns, days.leaves], [["Bo"], []]);
-assert.deepEqual(gameLoyaltyDay(days.book, ["Bo"], 16).leaves, []);
-assert.deepEqual(gameLoyaltyDay(days.book, ["Bo"], 17).leaves, ["Bo"]);
+assert.deepEqual(gameLoyaltyDay(days.book, ["Bo"], 23).leaves, []);
+assert.deepEqual(gameLoyaltyDay(days.book, ["Bo"], 24).leaves, ["Bo"]);
 assert.match(gameLoyaltyLine(days.book, ["Bo"], true), /Bo: leaving, .*will leave soon/u);
+// fed for ten days of them, one at five is won back; a content one gains nothing by it
+let fed = gameLoyaltyMove({}, "Bo", -45).book;
+fed = gameLoyaltyDay(fed, ["Bo"], 10).book;
+for (let day = 0; day < 10; day++) fed = gameLoyaltyKept(fed, "Bo");
+assert.deepEqual(gameLoyaltyDay(fed, ["Bo"], 24).leaves, []);
+assert.equal(gameLoyaltyOf(fed, "Bo").warned, undefined);
+assert.equal(gameLoyaltyOf(gameLoyaltyKept({}, "Ana"), "Ana").value, 50);
 const mended = gameLoyaltyAfter(days.book, "Bo", "rescued");
 assert.equal(mended.after, "unhappy");
 assert.equal(gameLoyaltyOf(mended.book, "Bo").warned, undefined);
@@ -71,7 +79,7 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
     gamePartyCharacterIds: ["id-ana", "id-bo"],
     gameSetupConfig: { partyCharacterIds: ["id-ana", "id-bo"] },
     gameReserves: [{ id: "id-cy", name: "Cy", card: { name: "Cy" }, post: { kind: "camp" } }],
-    gameLoyalty: { bo: { value: 5, warned: 3 }, cy: { value: 90 }, ana: { value: 16 } },
+    gameLoyalty: { bo: { value: 5, warned: -4 }, cy: { value: 90 }, ana: { value: 16 } },
     gameLoyaltyDay: 9,
   };
   assert.deepEqual(gameCompanionNames(meta, "Hero"), ["Ana", "Bo", "Cy"]);
@@ -99,7 +107,7 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
   // playtest, 2026-12-23)
   const unheard = {
     ...meta,
-    gameActsPending: { lines: ["heard from Bo that they will leave within the week unless things change"] },
+    gameActsPending: { lines: ["heard from Bo that they will leave within two weeks unless things change"] },
   };
   assert.deepEqual(loyaltyDayPatch(unheard, { ...now, day: 10 })!.characterIds, ["id-ana", "id-bo"]);
   // a hungry day wears on everybody
@@ -108,13 +116,13 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
   // the warning says why and what wins them back (Sonnet company playtest, 2026-12-23)
   assert.match(
     JSON.stringify(starved.metadata.gameJournal),
-    /Ana will leave within the week[^"]*after going hungry[^"]*Feeding them stops the harm; work they enjoy/u,
+    /Ana will leave within two weeks[^"]*after going hungry[^"]*Every day they are fed wins a little back; work they enjoy/u,
   );
   // but not on someone posted to a place, who eats there; and a captive can't walk out
   const away = {
     ...meta,
     gameReserves: [{ id: "npc:di", name: "Di", card: { name: "Di" }, post: { kind: "place", placeId: "town" } }],
-    gameLoyalty: { ...(meta.gameLoyalty as object), di: { value: 0, warned: 1 } },
+    gameLoyalty: { ...(meta.gameLoyalty as object), di: { value: 0, warned: -4 } },
   };
   assert.equal(
     gameLoyaltyBook(loyaltyDayPatch({ ...away, gameLoyalty: {} }, { ...now, day: 10, hungry: true })!.metadata).di,
