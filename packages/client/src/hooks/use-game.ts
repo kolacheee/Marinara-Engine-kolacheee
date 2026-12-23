@@ -1105,6 +1105,7 @@ export function useAdvanceTime() {
       ),
     onSuccess: (res, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      qc.invalidateQueries({ queryKey: ["game-company", variables.chatId] });
       // Sync time into the game state snapshot so WeatherEffects updates immediately
       if (res.formatted) {
         const current = useGameStateStore.getState().current;
@@ -1392,6 +1393,8 @@ export function useOverworldWaystone() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+      // time passed: the company's jobs ran and its stashes changed (Sonnet village playtest, 2026-12-23)
+      qc.invalidateQueries({ queryKey: ["game-company", variables.chatId] });
     },
   });
 }
@@ -1409,6 +1412,8 @@ export function useOverworldHire() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+      // time passed: the company's jobs ran and its stashes changed (Sonnet village playtest, 2026-12-23)
+      qc.invalidateQueries({ queryKey: ["game-company", variables.chatId] });
     },
   });
 }
@@ -1437,6 +1442,8 @@ export function useOverworldCraft() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+      // time passed: the company's jobs ran and its stashes changed (Sonnet village playtest, 2026-12-23)
+      qc.invalidateQueries({ queryKey: ["game-company", variables.chatId] });
     },
   });
 }
