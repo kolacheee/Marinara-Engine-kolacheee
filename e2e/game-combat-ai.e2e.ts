@@ -141,7 +141,10 @@ for (const directed of [false, true]) {
             ).session;
           if (mode === "classic") {
             await expect.poll(async () => (await readState()).actorId).toBe("Companion");
-            await expect(page.getByText("Active: Companion", { exact: true })).toBeVisible();
+            // The action bar names whose turn it is.
+            await expect(
+              page.getByText("Choose action", { exact: true }).locator("..").getByText("Companion", { exact: true }),
+            ).toBeVisible();
             await page.getByRole("button", { name: "Defend", exact: true }).click();
           }
           await expect.poll(async () => (await readState()).round).toBe(2);
@@ -319,7 +322,8 @@ test("Combat AI Classic items spend only after the accepted action executes", as
     await expect(page.getByRole("button", { name: "Skills", exact: true })).toBeVisible({ timeout: 20000 });
     await page.getByRole("button", { name: "Skills", exact: true }).click();
     await expect(page.getByRole("button", { name: /Mend/ })).toBeDisabled();
-    await page.getByRole("button", { name: "Back", exact: true }).click();
+    // The tab bar has a Back of its own.
+    await page.getByRole("button", { name: "Back", exact: true }).and(page.locator(":not([data-tour])")).click();
     skipNext = true;
     expect((await usePotion()).ok()).toBeTruthy();
     await expect(page.getByRole("button", { name: "Items", exact: true })).toBeVisible({ timeout: 20000 });
