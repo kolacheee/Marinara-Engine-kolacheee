@@ -95,7 +95,7 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
   const S = all.map(() => null);   // each one's state, or null while they are out
   const canReach = (s) => { let ok = reached.get(s); if (ok === undefined) { const F = floors.get(s.f), start = s.f === 0 ? doorAt : (F.L.F.stair?.need || [])[0]; ok = !start || !F.open(...start) || !!path(F, start, s.c); reached.set(s, ok); } return ok; };
   const find = (i, from) => { const p = all[i], fl = from && floors.get(from.f);
-    for (const [kind, test, act] of wants(p)) { const list = spots.filter((s) => s.kind === kind && s.busy < 0 && test(s) && (!from || s.f === from.f)); if (!list.length) continue;
+    for (const [kind, test, act] of wants(p)) { const list = spots.filter((s) => s.kind === kind && s.busy < 0 && test(s) && (!from || s.f === from.f) && !(s.f === 0 && s.kind !== 'till' && depth(...s.c) < 1.6)); if (!list.length) continue;
       if (kind === 'floor' && (act === 'talk' || act === 'pray')) list.sort((u, v) => (talkers(v) ? 1 : 0) - (talkers(u) ? 1 : 0)); else for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [list[k], list[j]] = [list[j], list[k]]; }
       for (const s of list.slice(0, 5)) { if (from) { const way = path(fl, from.c, s.c); if (!way) continue; return { s, act, way }; }
         // someone who can't be walked to from the stairs or the street stands in a cut-off corner: not used
