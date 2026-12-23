@@ -191,13 +191,15 @@ export function addInventoryEntry(
   action: "acquired" | "used" | "lost" | "removed" | "sold",
   quantity: number = 1,
   day?: number,
+  /** A second, real change of the same kind in one batch (two days' wages in one reply), not a repeat to drop. */
+  repeat = false,
 ): Journal {
   const normalizedItem = typeof item === "string" ? item.trim() : "";
   if (!normalizedItem) return journal;
 
   const now = new Date();
   const lastEntry = journal.inventoryLog[journal.inventoryLog.length - 1];
-  if (lastEntry) {
+  if (lastEntry && !repeat) {
     const lastTime = Date.parse(lastEntry.timestamp);
     const isRecentDuplicate =
       lastEntry.item.trim().toLowerCase() === normalizedItem.toLowerCase() &&
