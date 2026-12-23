@@ -84,7 +84,7 @@ Object.assign(EXTRA, {
 });
 HAIR.buzz = (p) => cap(p, .022, (x) => .77 - Math.abs(x) * .45, .2, CAP);
 HAIR.messybun = (p) => { HAIR.bun(p); hair(p, [[[[.33, .8, .05], [.31, .5, .1], [.32, .16, .09]], .045], [[[.67, .8, .05], [.69, .5, .1], [.68, .16, .09]], .045]]); };
-const SKIRTS = ['pleats', 'midi', 'pencil', 'techskirt', 'ragskirt'], TUCKED = ['sweater', 'striped', 'tee', 'hoodie', 'techjacket', 'meshvest', 'bodysuit', 'puffer', 'layered', 'ragvest'], PRESSED = ['ballcap', 'beanie', 'fedora', 'flatcap', 'cloche', 'douli', 'headset', 'scraphelm'];
+const SKIRTS = ['pleats', 'midi', 'pencil', 'techskirt', 'ragskirt'], TUCKED = ['sweater', 'striped', 'tee', 'hoodie', 'techjacket', 'meshvest', 'bodysuit', 'puffer', 'layered', 'ragvest'], PRESSED = ['ballcap', 'beanie', 'fedora', 'flatcap', 'cloche', 'douli', 'scraphelm'];
 const dress = (d) => ({ still: undefined, ...d, parts: [...(d.hair ? [`hair:${d.hair}${PRESSED.includes(d.hat) ? '~hat' : ''}`] : []), `top:${d.top}${SKIRTS.includes(d.bottom) && TUCKED.includes(d.top) ? '~tuck' : ''}`, `bottom:${d.bottom}`, ...(d.extra ?? []).filter(Boolean).map((x) => 'extra:' + x), ...(d.hat ? ['hat:' + d.hat] : []), ...(d.beard ? ['beard:' + d.beard] : [])] });
 const beardOf = (w, k = .3) => (!w.fem && !w.kid && w.r() < (w.old ? .55 : k) ? w.pick(w.old ? ['full', 'tache', 'long'] : ['full', 'goatee', 'tache']) : null);
 const loud = (w, dyes, k) => (w.r() < k ? { hair: w.pick(dyes), tip: w.pick(dyes) } : {});
