@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { Combatant } from "@marinara-engine/shared";
 import type { Board3dFighter } from "../../lib/board3d/scene";
 import type { Stage3dApi } from "../../lib/board3d/stage";
+import { prefersReducedMotion } from "../../lib/reduced-motion";
 import { BoardPlaceContext } from "./Board3dBackdrop";
 import { foeFigure, useCreaturePacks } from "./CreatureArt";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
@@ -140,7 +141,7 @@ export function Stage3dFigures({
         const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 4;
         made = mountStage3d(box, {
           low: (navigator.hardwareConcurrency || 4) <= 2 || memory <= 2,
-          calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          calm: prefersReducedMotion(),
         });
         stage.current = made;
         made.light(live.current.hour);
