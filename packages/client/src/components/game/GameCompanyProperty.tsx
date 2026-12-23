@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  gameCompanyName,
   companyBuildingId,
   companyBuildingsHere,
   companyCapacity,
@@ -31,11 +32,12 @@ export function GameCompanyProperty() {
 function CompanyProperty({ chatId }: { chatId: string }) {
   const { t } = useSettingWords();
   const { data, error, isPending, refetch, change } = useGameCompany(chatId);
+  const { data: named } = useChat(chatId);
   const send = (action: Record<string, unknown>) => change.mutate(action);
   const reason = change.error instanceof ApiError ? (change.error.payload as { reason?: string })?.reason : undefined;
   return (
     <section id="game-company" className="ov-gpane__reserve min-w-0" aria-label={t("game.company.title")}>
-      <p className="ov-gpane__label">{t("game.company.title")}</p>
+      <p className="ov-gpane__label">{gameCompanyName(named?.metadata) || t("game.company.title")}</p>
       {isPending ? <p role="status">{t("game.company.loading")}</p> : null}
       {error ? (
         <p role="alert">

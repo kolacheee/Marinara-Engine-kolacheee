@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import {
+  GAME_COMPANY_NAME_MAX,
+  gameCompanyName,
   companyBeds,
   companyBedsFree,
   companyBuildingsHere,
@@ -36,7 +38,9 @@ export function GameCompanyOverview(party: Active) {
   const { t } = useSettingWords();
   const [open, setOpen] = useState(false);
   const chatId = useGameModeStore((state) => state.activeSessionChatId);
+  const { data: chat } = useChat(chatId);
   if (!chatId) return null;
+  const name = gameCompanyName(chat?.metadata);
   return (
     <>
       <button type="button" className="ov-gpane__link" onClick={() => setOpen(true)}>
@@ -45,13 +49,71 @@ export function GameCompanyOverview(party: Active) {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title={t("game.overview.title")}
+        title={name || t("game.overview.title")}
         width="max-w-3xl"
         dataComponent="GameCompanyOverview"
       >
+        <CompanyName key={name} chatId={chatId} name={name} />
         <Overview chatId={chatId} {...party} />
       </Modal>
     </>
+  );
+}
+
+/** The company's name, for the player to change. An empty one puts the plain words back. */
+function CompanyName({ chatId, name }: { chatId: string; name: string }) {
+  const { t } = useSettingWords();
+  const { change } = useGameCompany(chatId);
+  const [draft, setDraft] = useState<string | null>(null);
+  if (draft === null)
+    return (
+      <p className="mb-4">
+        <button type="button" className="ov-gpane__link" onClick={() => setDraft(name)}>
+          {t(name ? "game.overview.rename" : "game.overview.giveName")}
+        </button>
+      </p>
+    );
+  return (
+    <form
+      className="mb-4 flex flex-wrap items-end gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        change.mutate({ action: "rename", name: draft }, { onSuccess: () => setDraft(null) });
+      }}
+    >
+      <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm">
+        {t("game.overview.nameLabel")}
+        <input
+          autoFocus
+          value={draft}
+          maxLength={GAME_COMPANY_NAME_MAX}
+          placeholder={t("game.overview.title")}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            // only the renaming is given up, not the page
+            event.stopPropagation();
+            setDraft(null);
+          }}
+          className="w-full rounded border border-current bg-transparent px-2 py-1"
+        />
+      </label>
+      <button
+        type="submit"
+        className="rounded border border-current px-2 py-1 text-sm disabled:opacity-50"
+        disabled={change.isPending}
+      >
+        {t("game.overview.nameSave")}
+      </button>
+      <button type="button" className="rounded border border-current px-2 py-1 text-sm" onClick={() => setDraft(null)}>
+        {t("game.overview.nameCancel")}
+      </button>
+      {change.error ? (
+        <p role="alert" className="w-full">
+          {t("game.company.failed")}
+        </p>
+      ) : null}
+    </form>
   );
 }
 

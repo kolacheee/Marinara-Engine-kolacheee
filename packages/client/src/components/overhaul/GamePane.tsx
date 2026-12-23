@@ -3,7 +3,7 @@ import { GameCompanyOverview } from "../game/GameCompanyOverview";
 import { CombatPracticeLink } from "../game/CombatPracticeLink";
 import { GameCompanyProperty } from "../game/GameCompanyProperty";
 import { useGameHiring } from "../../hooks/use-game-hiring";
-import { companyFromMetadata, gameReservesFromMetadata } from "@marinara-engine/shared";
+import { companyFromMetadata, gameCompanyName, gameReservesFromMetadata } from "@marinara-engine/shared";
 import { useChat } from "../../hooks/use-chats";
 import { GameHiringBoard } from "../game/GameHiringBoard";
 // ──────────────────────────────────────────────
@@ -249,6 +249,7 @@ function PartyTab({
   const { data: chat } = useChat(chatId);
   const selected = members.find((member) => member.id === picked) ?? members[0];
   const lockWhy = roster ? rosterLockWhy(roster, chat?.metadata) : undefined;
+  const companyName = gameCompanyName(chat?.metadata);
   if (!members.length) return <p className="ov-gpane__empty">{localizeUi("ui.overhaul.partytab.noPartyMembersYet")}</p>;
   const card = selected ? cards[selected.id] : undefined;
   // The player's own things name no holder.
@@ -263,7 +264,8 @@ function PartyTab({
     <>
       {roster ? (
         <p className="ov-gpane__none">
-          {localizeUi("game.roster.counts", {
+          {localizeUi(companyName ? "game.roster.countsNamed" : "game.roster.counts", {
+            name: companyName,
             active: roster.active,
             size: roster.size,
             company: roster.company,

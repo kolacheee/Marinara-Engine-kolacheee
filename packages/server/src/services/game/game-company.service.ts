@@ -4,6 +4,7 @@ import {
   COMPANY_STATIONS,
   WORLD_HOMES_PENDING_MAX,
   companyFromMetadata,
+  gameCompanyNameClean,
   companyStash,
   companyBuildingId,
   companyPropertyAsk,
@@ -92,6 +93,8 @@ const endSchema = z.union([
   z.object({ holder: z.string().min(1).optional() }).strict(),
 ]);
 export const companyActionSchema = z.discriminatedUnion("action", [
+  /** The company's own name; an empty one takes it away. */
+  z.object({ action: z.literal("rename"), name: z.string().max(200) }).strict(),
   z
     .object({ action: z.literal("acquire"), kind: z.enum(COMPANY_BUILDINGS), how: z.enum(["bought", "rented"]) })
     .strict(),
@@ -611,6 +614,12 @@ export function createGameCompany(db: DB) {
   async function act(chatId: string, action: CompanyAction) {
     const chat = await chats.getById(chatId);
     if (!chat || chat.mode !== "game") return new GameRouteRefusal(404, { error: "Game not found" });
+    // A name can be changed anywhere and at any time: on the road, in a fight, with no world.
+    if (action.action === "rename") {
+      const name = gameCompanyNameClean(action.name);
+      await chats.patchMetadata(chatId, { gameCompanyName: name || null });
+      return { saved: true };
+    }
     await settleGameCompany(db, chatId);
     const money = await gameHomeMoney(db, chatId);
     try {
