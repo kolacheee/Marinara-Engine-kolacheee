@@ -96,6 +96,11 @@ assert.equal(gameLoyaltyLine({}, [], true), "");
   // a hungry day wears on everybody
   const starved = loyaltyDayPatch(meta, { ...now, day: 10, hungry: true })!;
   assert.equal(gameLoyaltyBook(starved.metadata).ana!.warned, 10);
+  // the warning says why and what wins them back (Sonnet company playtest, 2026-12-23)
+  assert.match(
+    JSON.stringify(starved.metadata.gameJournal),
+    /Ana will leave within the week[^"]*after going hungry[^"]*Food/u,
+  );
   // but not on someone posted to a place, who eats there; and a captive can't walk out
   const away = {
     ...meta,
