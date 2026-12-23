@@ -72,14 +72,18 @@ export function sceneryFit({ width, height, unit, top, line }) {
 const small = (canvas) => { const c = document.createElement('canvas'); c.width = 24; c.height = 14; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(canvas, 0, 0, 24, 14); return x.getImageData(0, 0, 24, 14).data; };
 /** A square's size in css px: small enough that a wall or a house fits over the fighters' heads. */
 const unitFor = (width, height) => Math.round(Math.min(104, Math.max(60, Math.min(width, height) * 0.11)));
+/** How much ground lies between the wall and the fighters furthest back, in squares on the picture: room for what stands
+ *  along the wall. */
+const BEHIND = 0.95;
 /** Draws the scenery into `canvas`, again while its pictures are still coming in, and lets go of the 3D when it is done.
- *  o: { width, height (css px), environment, place, weather, seed, low, onDrawn }. Answers a way to stop. */
+ *  o: { width, height (css px), environment, place, weather, seed, feet (where the
+ *  fighters furthest back stand, px down), low, onDrawn }. Answers a way to stop. */
 export function paintScenery(canvas, o) {
   let over = false, board = null, shot = null; const box = document.createElement('div'); Object.assign(box.style, { position: 'fixed', left: '-99999px', top: '0', width: o.width + 'px', height: o.height + 'px' });
   const end = () => { if (over) return; over = true; board?.dispose(); (shot?.getContext('webgl2') ?? null)?.getExtension('WEBGL_lose_context')?.loseContext(); box.remove(); };
   (async () => {
     board = await mountBoard3d(box, { low: o.low }); if (over) { board.dispose(); return; }
-    const unit = unitFor(o.width, o.height), kind = sceneryKind(o), line = Math.min(o.height * (o.width < o.height ? 0.16 : 0.2), LINE[kind].squares ? LINE[kind].squares * unit : o.height * LINE[kind].share), { W, H, cy, perspective, back } = sceneryFit({ ...o, unit, line, top: kind === 'wild' ? -unit * 0.5 : line });
+    const unit = unitFor(o.width, o.height), kind = sceneryKind(o), line = Math.min(o.height * (o.width < o.height ? 0.16 : 0.2), LINE[kind].squares ? LINE[kind].squares * unit : o.height * LINE[kind].share, o.feet == null ? Infinity : Math.max(unit * 0.4, o.feet - unit * BEHIND)), { W, H, cy, perspective, back } = sceneryFit({ ...o, unit, line, top: kind === 'wild' ? -unit * 0.5 : line });
     board.update({ width: W, height: H, environment: o.environment, cells: sceneryCells(W, H, back, o.width / unit, o), place: o.place, weather: o.weather, turn: 0, open: true });
     board.layout({ roomW: o.width, roomH: o.height, perspective, cx: o.width / 2, cy, size: unit, tilt: SCENERY_TILT });
     let was = null; const t0 = performance.now();

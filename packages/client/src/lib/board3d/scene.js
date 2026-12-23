@@ -66,7 +66,7 @@ const WASTE_AS = { ruins: 'wasteland', plains: 'wasteland', forest: 'wasteland',
 const COVER = {
   mansion: { light: ['table_small', 'bench', 'shelf', 'wardrobe', 'barrel', 'desk'], heavy: ['tipped_stool', 'crate', 'table_long', 'wine_rack'], solid: ['column', 'statue'] },
   castle: { light: ['weapon_rack', 'armour_stand', 'brazier', 'barrel', 'shield_stack'], heavy: ['crate', 'table_long', 'rubble'], solid: ['column', 'statue'] },
-  dungeon: { light: ['crate', 'barrel', 'chains', 'skulls', 'brazier'], heavy: ['rubble', 'bones', 'tomb'], solid: ['column'] },
+  dungeon: { light: ['crate', 'barrel', 'crate_sacks', 'brazier'], heavy: ['rubble', 'bones', 'tomb'], solid: ['column'] },
   ruins: { light: null, heavy: null, solid: ['column', 'statue'] },
   spaceship: { light: null, heavy: ['crate', 'pallet'], solid: null },
   town: { light: ['hay', 'barrel', 'crate_sacks', 'planter', 'woodpile'], heavy: ['crate', 'barrel', 'crate_sacks'], solid: null },

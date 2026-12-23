@@ -223,6 +223,9 @@ assert.equal(creatureNameForEmoji("🧹"), "Security Robot");
 assert.equal(creatureNameForEmoji("🕷️"), "Giant Spider");
 assert.equal(creatureNameForEmoji("🔪"), null);
 assert.equal(creatureNameForEmoji(""), null);
+// one crawling thing is one creature, a cloud of them only when the name says so
+assert.equal(creatureNameForEmoji("🐛", "Bloated Tunnel-Crawler"), "Giant Centipede");
+assert.equal(creatureNameForEmoji("🐛", "Cloud of Biting Flies"), "Swarm of Insects");
 {
   const pack = JSON.parse(
     await (
@@ -249,6 +252,10 @@ assert.equal(creatureNameForEmoji(""), null);
     "🐍",
     "😈",
     "🐝",
+    "🐛",
+    "🐜",
+    "🪲",
+    "🦗",
     "🪳",
     "🐻",
     "🤖",
@@ -316,7 +323,10 @@ for (const kit of [
 ]) {
   const result = foeSpriteArt(kit, { name: "Guard" }, "fight", "guard", "/game/")!;
   assert.match(result.pack.sheets[0]!.png, new RegExp(`^/game/foe-sprites/${kit}/[0-3]\\.png$`));
-  assert.deepEqual([result.pack.tileSize, result.creature.w, result.creature.h, result.creature.frames], [120, 1, 2, 3]);
+  assert.deepEqual(
+    [result.pack.tileSize, result.creature.w, result.creature.h, result.creature.frames],
+    [120, 1, 2, 3],
+  );
 }
 // The Game Master marks each foe a person or a creature at the fight's setup: the mark wins over names, which
 // each playtest found another of ("The Landlord", "Model K Cleaner").

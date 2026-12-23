@@ -96,7 +96,7 @@ export function foeFigure(
   // The bestiary's guard is a spearman in mail: a space station's guard is one of its own people.
   if (named) return (isFantasyPerson(named.creature.id) && kitId !== "high_fantasy" ? person() : null) ?? named;
   // A person the Game Master marked is never drawn as the beast its emoji shows.
-  const beast = who.kind === "person" ? null : creatureNameForEmoji(who.emoji);
+  const beast = who.kind === "person" ? null : creatureNameForEmoji(who.emoji, who.name);
   return (beast ? findCreatureArtIn(packs, { name: beast }) : null) ?? person();
 }
 

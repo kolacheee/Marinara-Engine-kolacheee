@@ -92,7 +92,11 @@ const EMOJI_CREATURES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^🦅/u, "Eagle"],
   [/^🐍/u, "Poisonous Snake"],
   [/^😈/u, "Imp"],
-  [/^[🐛🐜🪲🦗🐝🦟]/u, "Swarm of Insects"],
+  [/^🐛/u, "Giant Centipede"],
+  [/^🐜/u, "Ankheg"],
+  [/^🪲/u, "Giant Fire Beetle"],
+  [/^🦗/u, "Glass Roach"],
+  [/^[🐝🦟]/u, "Giant Wasp"],
   [/^🪳/u, "Glass Roach"],
   [/^🐻/u, "Barrow Bear"],
   [/^🦌/u, "Deer"],
@@ -101,8 +105,15 @@ const EMOJI_CREATURES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^[🤖🧹🦾🛸]/u, "Security Robot"],
 ];
 
-export function creatureNameForEmoji(emoji: string | null | undefined): string | null {
+/** An insect's emoji is one of its kind, and a cloud of them only when the foe's name says so: a lone "Bloated
+ *  Tunnel-Crawler" was drawn as a swarm of specks. */
+const INSECTS = /^[🐛🐜🪲🦗🐝🦟🪳🪰]/u;
+const MANY =
+  /\b(?:swarms?|clouds?|hives?|nests?|colony|mass|horde|plague|flies|bugs|insects|ants|bees|wasps|locusts|mites|gnats|midges|mosquitoe?s|beetles|roaches|cockroaches|maggots|larvae|grubs|vermin)\b/i;
+
+export function creatureNameForEmoji(emoji: string | null | undefined, name?: string | null): string | null {
   const text = (emoji ?? "").trim();
   if (!text) return null;
+  if (INSECTS.test(text) && MANY.test(name ?? "")) return "Swarm of Insects";
   return EMOJI_CREATURES.find(([pattern]) => pattern.test(text))?.[1] ?? null;
 }

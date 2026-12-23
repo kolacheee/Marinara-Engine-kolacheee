@@ -30,6 +30,7 @@ export function Stage3dFigures({
   outcome,
   stage,
   onFigures,
+  onFeet,
   onFailed,
 }: {
   party: readonly Combatant[];
@@ -45,6 +46,8 @@ export function Stage3dFigures({
   stage: RefObject<Stage3dApi | null>;
   /** Who stands there as a figure now: their cards hide their pictures. */
   onFigures: (ids: ReadonlySet<string>) => void;
+  /** Where the fighters furthest back stand, down from the window's top in px. */
+  onFeet?: (y: number) => void;
   onFailed: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -84,8 +87,8 @@ export function Stage3dFigures({
   // A render that changes nobody leaves the figures as they are.
   const key = JSON.stringify(people);
   const steady = useMemo(() => JSON.parse(key) as Standing[], [key]);
-  const live = useRef({ steady, onFigures, onFailed, hour });
-  live.current = { steady, onFigures, onFailed, hour };
+  const live = useRef({ steady, onFigures, onFeet, onFailed, hour });
+  live.current = { steady, onFigures, onFeet, onFailed, hour };
 
   /** Puts everybody on their card's spot, if a spot or somebody changed. */
   const placed = useRef("");
@@ -121,6 +124,8 @@ export function Stage3dFigures({
     placed.current = now;
     stage.current.layout(view.width, view.height, art);
     stage.current.place(list);
+    if (list.length)
+      live.current.onFeet?.(Math.round(view.top + scene.scrollTop + Math.min(...list.map((one) => one.y))));
     live.current.onFigures(new Set(list.filter((one) => stage.current!.figure(one.id)).map((one) => one.id)));
   });
 
