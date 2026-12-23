@@ -232,6 +232,7 @@ const KEEPS_ESCAPE_SELECTOR =
 const CENTER_CONTENT_SELECTOR = '[data-component="CenterContent"]';
 // A shared room's header sits above the host's Game screen, outside its chat mode, and keeps its
 // buttons clear of the bubbles too.
+const CHAT_SIDE_OBSTACLE_SELECTOR = "[data-chat-side-obstacle]";
 const CHAT_WINDOW_TOP_OBSTACLE_SELECTOR =
   "[data-chat-mode] [data-chat-window-top-obstacle], [data-multiplayer-room-header][data-chat-window-top-obstacle]";
 
@@ -391,10 +392,17 @@ export function usePhoneBubbleBounds(active: boolean): WindowBounds {
 function readWindowBubbleBounds(): WindowBounds {
   const base = readFloatingWindowBounds();
   const chat = document.querySelector<HTMLElement>("[data-dock-chat]")?.getBoundingClientRect();
-  if (!chat || chat.width < 1) return base;
-  const left = Math.max(base.left, chat.left);
-  const right = Math.min(base.right, chat.right);
-  return right - left >= 120 ? { ...base, left, right } : base;
+  const within =
+    chat && chat.width >= 1
+      ? { left: Math.max(base.left, chat.left), right: Math.min(base.right, chat.right) }
+      : { left: base.left, right: base.right };
+  // A side pane inside the chat area (the game's side panel) is a column of its own: the buttons stay left of it,
+  // not over its header (company playtest, 2026-12-23: gallery, context and branches covered the panel's clock)
+  for (const element of document.querySelectorAll<HTMLElement>(CHAT_SIDE_OBSTACLE_SELECTOR)) {
+    const rect = element.getBoundingClientRect();
+    if (rect.width > 1 && rect.left > within.left && rect.left < within.right) within.right = rect.left;
+  }
+  return within.right - within.left >= 120 ? { ...base, ...within } : base;
 }
 
 /** Where a computer's buttons may sit (the chat area below the topbar), kept current. */
@@ -415,7 +423,7 @@ function observeWindowBounds(update: () => void) {
       }
     }
     for (const element of document.querySelectorAll(
-      `${CENTER_CONTENT_SELECTOR}, [data-dock-chat], [data-component="TopBar"], [data-chat-mode] .chat-input-container, [data-chat-input-container], ${CHAT_WINDOW_TOP_OBSTACLE_SELECTOR}`,
+      `${CENTER_CONTENT_SELECTOR}, [data-dock-chat], [data-component="TopBar"], [data-chat-mode] .chat-input-container, [data-chat-input-container], ${CHAT_WINDOW_TOP_OBSTACLE_SELECTOR}, ${CHAT_SIDE_OBSTACLE_SELECTOR}`,
     )) {
       if (observed.has(element)) continue;
       observed.add(element);
@@ -425,8 +433,8 @@ function observeWindowBounds(update: () => void) {
   };
   const containsBoundsElement = (node: Node) =>
     node instanceof Element &&
-    (node.matches("[data-chat-composer], [data-chat-window-top-obstacle]") ||
-      node.querySelector("[data-chat-composer], [data-chat-window-top-obstacle]") !== null);
+    (node.matches("[data-chat-composer], [data-chat-window-top-obstacle], [data-chat-side-obstacle]") ||
+      node.querySelector("[data-chat-composer], [data-chat-window-top-obstacle], [data-chat-side-obstacle]") !== null);
   const mounts = new MutationObserver((records) => {
     if (records.some((record) => [...record.addedNodes, ...record.removedNodes].some(containsBoundsElement))) refresh();
   });
