@@ -5,6 +5,7 @@ import { creature, CREATURES } from '../hd2d/folk3d/creatures.js';
 import '../hd2d/folk3d/oddities.js';
 import { foe, FOES } from '../hd2d/folk3d/foes.js';
 import { makeKin, PEOPLES } from '../hd2d/folk3d/peoples.js';
+import { readRecipe } from '../hd2d/folk3d/recipe.js';
 import { standIn } from '../hd2d/folk3d/stand-in.js';
 
 /** A creature of the bestiary -> its body. `kind:people` dresses one of the foes (foes.js) as one of the peoples
@@ -389,7 +390,7 @@ function byName(name) { if (!name) return null; if (named.has(name)) return name
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */
 export function rolesFor(who) {
-  if (who.png) return /party-sprites\/(\w+)\/([0-3])\.png$/.test(who.png) ? { party: who.png } : null;
+  if (who.png) return /party-sprites\/(\w+)\/([0-3])\.png$/.test(who.png) || readRecipe(who.png) ? { party: who.png } : null;
   // an ally with neither a card sprite nor a picture stands as one of the setting's own four
   if (who.ally) return { party: `/party-sprites/${FOLK[who.kit] ? who.kit : 'high_fantasy'}/${(who.seat ?? 0) % 4}.png` };
   const seed = 1 + (hash(who.id ?? who.name) % 900), kit = FOLK[who.kit] ? who.kit : 'high_fantasy';

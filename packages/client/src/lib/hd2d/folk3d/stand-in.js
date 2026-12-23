@@ -1,9 +1,12 @@
 // @ts-nocheck
-// The 3D figure that stands in for a party member without a sprite of their own: in towns, rooms, dungeons and on the map.
+// A party member's 3D figure, in towns, rooms, dungeons and on the map: the person put together on their card, or one of the
+// setting's own four when the card has no sprite.
 import * as THREE from 'three';
 import { castFigure } from './cast.js';
 import { Mover, poseAt, stand } from './motion.js';
+import { Solo } from './folk.js';
 import { PARTIES, partyFigure } from './party.js';
+import { figureOf, readRecipe } from './recipe.js';
 import './life.js';
 
 const STOCK = /party-sprites\/(\w+)\/([0-3])\.png$/;
@@ -26,8 +29,8 @@ export class Cast {
 const IDLE = { free: ['stretch', 'listen', 'tell', 'floor', 'laugh', 'listen'], full: [null, 'laugh', null] };
 /** png: the member's walk sheet. Null when it is their own drawing, or none. */
 export function standIn(png) {
-  const m = png && STOCK.exec(png); if (!m || !(m[1] === 'high_fantasy' || PARTIES[m[1]])) return null;
-  const F = m[1] === 'high_fantasy' ? new Cast(+m[2]) : partyFigure(m[1], +m[2]), root = F.root, M = F.mover, busy = m[1] === 'high_fantasy' ? +m[2] !== 2 : !!M && !['none', undefined].includes(M.held), I = { root, figure: F, turn: 0, speed: 0, still: 0, next: 16 + +m[2] * 7, round: +m[2] };
+  const made = readRecipe(png), m = made ? [png, '', String(made.parts.length % 4)] : png && STOCK.exec(png); if (!m || !(made || m[1] === 'high_fantasy' || PARTIES[m[1]])) return null;
+  const F = made ? new Solo(figureOf(made)) : m[1] === 'high_fantasy' ? new Cast(+m[2]) : partyFigure(m[1], +m[2]), root = F.root, M = F.mover, busy = m[1] === 'high_fantasy' ? +m[2] !== 2 : !!M && !['none', undefined].includes(M.held), I = { root, figure: F, turn: 0, speed: 0, still: 0, next: 16 + +m[2] * 7, round: +m[2] };
   /** standing about for long: a while of something, then a while of nothing */
   const idle = (dt, walks) => { if (!M?.keep) return; if (walks) { if (I.still > 0 && M.rest === I.doing && I.doing) M.keep(null); I.doing = null; I.still = 0; I.next = 16 + +m[2] * 7; return; }
     I.still += dt; if (I.still < I.next) return; const list = busy ? IDLE.full : F.who?.skirted ? IDLE.free.filter((x) => x !== 'floor') : IDLE.free, name = I.doing ? null : list[I.round++ % list.length]; if (I.doing && M.rest !== I.doing) { I.doing = null; return; } M.keep(name); I.doing = name; I.next = I.still + (name === 'floor' ? 24 : name === 'stretch' ? 4.2 : name === 'laugh' ? 3.7 : name ? 9 : 12); };

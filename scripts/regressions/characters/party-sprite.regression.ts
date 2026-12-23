@@ -19,6 +19,14 @@ import {
   findPartySpriteMember,
   partySpriteMemberSheets,
 } from "../../../packages/client/src/lib/party-sprite-member.js";
+import {
+  cleanRecipe,
+  readRecipe,
+  rollRecipe,
+  wear,
+  worn,
+  writeRecipe,
+} from "../../../packages/client/src/lib/hd2d/folk3d/recipe.js";
 import { creatureArtFrame } from "../../../packages/shared/src/features/tactical-combat/creature-art.js";
 
 const bytes = readFileSync(new URL("../../../packages/client/public/party-sprites/commoner.png", import.meta.url));
@@ -162,6 +170,33 @@ for (const kit of [null, undefined, "unknown", "../../bad"]) {
 assert.deepEqual(defaultPartySpriteArt("modern_supernatural", 0), defaultPartySpriteArt("modern_day", 0));
 for (const slot of [-1, NaN, 1.5])
   assert.deepEqual(defaultPartySpriteArt("the_1920s", slot), defaultPartySpriteArt("the_1920s", 0));
+// A person made in the creator travels inside the PNG. Cards come from strangers, so only known parts and sane numbers count.
+const person = rollRecipe(5, { race: "elf", set: "eastern" });
+const sheet = writeRecipe(sprite.png, person);
+assert.deepEqual(readRecipe(sheet), person);
+assert.ok(parsePartySprite({ version: 1, png: sheet }), "the recipe leaves a valid PNG");
+assert.equal(readRecipe(sprite.png), null);
+assert.equal(readRecipe("https://example.com/a.png"), null);
+for (const bad of [null, [], "x", { v: 2, parts: [] }, { v: 1 }]) assert.equal(cleanRecipe(bad), null);
+const hostile = cleanRecipe({
+  ...person,
+  parts: ["top:nothing", "__proto__", 7, "top:barechest", "hair:bob", "hair:bob"],
+  fem: true,
+  race: "constructor",
+  tall: 900,
+  wide: "NaN",
+  col: { skin: "url(https://example.com)" },
+  face: { eye: "nope", size: 1e9, iris: "red" },
+})!;
+assert.deepEqual([hostile.race, hostile.tall, hostile.wide], [null, 1.35, 1]);
+assert.match(hostile.col.skin!, /^#[0-9a-f]{6}$/);
+assert.equal(hostile.face.eye, undefined);
+assert.ok(Number(hostile.face.size) <= 0.13);
+assert.ok(!hostile.parts.includes("top:nothing") && !hostile.parts.includes("top:barechest"));
+assert.ok(worn(hostile, "top") && worn(hostile, "bottom"), "everybody wears something");
+assert.equal(worn(wear(person, "tail", "foxtail"), "tail"), "foxtail");
+assert.equal(readRecipe(writeRecipe(sprite.png, { ...person, parts: Array(9000).fill("x") })), null, "too long");
+
 process.stdout.write(
   "Party sprite validation, projection, identity, ordered scene-list and kit-default crop regressions passed.\n",
 );

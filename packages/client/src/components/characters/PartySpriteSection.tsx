@@ -3,8 +3,9 @@ import { useTranslation } from "react-i18next";
 import { parsePartySprite, type PartySprite } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
 import { prefersReducedMotion } from "../../lib/reduced-motion";
-import { createPartySprite, decodePartySprite, uploadPartySprite } from "../../lib/party-sprite-image";
-import { PartySpriteCreator, type PersonChoice } from "./PartySpriteCreator";
+import { decodePartySprite, recipeOfSprite, uploadPartySprite } from "../../lib/party-sprite-image";
+import type { Recipe } from "../../lib/hd2d/folk3d/recipe.js";
+import { PartySpriteCreator } from "./PartySpriteCreator";
 
 const DIRECTIONS = ["down", "left", "right", "up"] as const;
 const ERROR_CODES = ["png", "size", "dimensions", "frames", "transparency"];
@@ -21,8 +22,8 @@ export function PartySpriteSection({
   const [mode, setMode] = useState<"default" | "upload" | "create">(() =>
     parsePartySprite(value) ? "upload" : "default",
   );
-  const [person, setPerson] = useState<PersonChoice | null>(null);
-  const [created, setCreated] = useState<PartySprite | null>(null);
+  /** The made person in the stored sprite, to go on from. Null for a drawing. */
+  const [person, setPerson] = useState<Recipe | null>(null);
   const [stored, setStored] = useState<PartySprite | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,10 +39,14 @@ export function PartySpriteSection({
   useEffect(() => {
     let active = true;
     setStored(null);
+    setPerson(null);
     if (value)
       void decodePartySprite(value)
-        .then((sprite) => {
-          if (active) setStored(sprite);
+        .then(async (sprite) => {
+          const recipe = await recipeOfSprite(sprite);
+          if (!active) return;
+          setStored(sprite);
+          setPerson(recipe);
         })
         .catch(() => {
           if (active) setError("png");
@@ -50,21 +55,6 @@ export function PartySpriteSection({
       active = false;
     };
   }, [value]);
-  useEffect(() => {
-    let active = true;
-    setCreated(null);
-    if (mode === "create" && person)
-      void createPartySprite(person.set, person.id, person.colours)
-        .then((sprite) => {
-          if (active) setCreated(sprite);
-        })
-        .catch(() => {
-          if (active) setError("png");
-        });
-    return () => {
-      active = false;
-    };
-  }, [mode, person]);
   useEffect(() => {
     if (paused) return;
     const timer = window.setInterval(() => setTick((n) => (n + 1) % 4), 180);
@@ -91,12 +81,7 @@ export function PartySpriteSection({
       if (ticket === request.current) setBusy(false);
     }
   };
-  const preview =
-    mode === "create"
-      ? created?.png
-      : mode === "default"
-        ? `${import.meta.env.BASE_URL}party-sprites/high_fantasy/2.png`
-        : stored?.png;
+  const preview = mode === "default" ? `${import.meta.env.BASE_URL}party-sprites/high_fantasy/2.png` : stored?.png;
   const frame = paused ? 1 : [0, 1, 2, 1][tick]!;
   return (
     <section className="space-y-3 border-t border-[var(--border)] pt-6" data-testid="party-sprite">
@@ -137,41 +122,43 @@ export function PartySpriteSection({
           />
         </label>
       )}
-      {mode === "create" && <PartySpriteCreator value={person} onChange={setPerson} onError={() => setError("png")} />}
-      <div className="flex flex-wrap justify-around gap-2 rounded-lg bg-[var(--secondary)] p-3">
-        {DIRECTIONS.map((direction, row) => (
-          <figure key={direction} className="text-center">
-            <div
-              aria-hidden="true"
-              className="mx-auto h-40 w-20"
-              style={{
-                backgroundImage: preview ? `url("${preview}")` : undefined,
-                backgroundSize: "300% 400%",
-                backgroundPosition: `${frame * 50}% ${(row * 100) / 3}%`,
-              }}
-            />
-            <figcaption className="text-xs">{t(`ui.characters.partySprite.direction.${direction}`)}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <button type="button" className="min-h-10 text-xs underline" onClick={() => setPaused((v) => !v)}>
-        {t(paused ? "ui.characters.partySprite.play" : "ui.characters.partySprite.pause")}
-      </button>
+      {mode === "upload" && person && (
+        <p className="text-xs text-[var(--muted-foreground)]">{t("ui.characters.partySprite.madeHint")}</p>
+      )}
       {mode === "create" && (
-        <button
-          type="button"
-          disabled={!created}
-          className="ml-3 min-h-10 rounded-lg bg-[var(--primary)] px-3 text-sm text-[var(--primary-foreground)] disabled:opacity-50"
-          onClick={() => {
-            if (created) {
-              onChange(created);
-              setMode("upload");
-              setError("");
-            }
+        <PartySpriteCreator
+          key={person ? "made" : "new"}
+          start={person}
+          onError={() => setError("workshop")}
+          onUse={(sprite) => {
+            onChange(sprite);
+            setMode("upload");
+            setError("");
           }}
-        >
-          {t("ui.characters.partySprite.use")}
-        </button>
+        />
+      )}
+      {mode !== "create" && (
+        <>
+          <div className="flex flex-wrap justify-around gap-2 rounded-lg bg-[var(--secondary)] p-3">
+            {DIRECTIONS.map((direction, row) => (
+              <figure key={direction} className="text-center">
+                <div
+                  aria-hidden="true"
+                  className="mx-auto h-40 w-20"
+                  style={{
+                    backgroundImage: preview ? `url("${preview}")` : undefined,
+                    backgroundSize: "300% 400%",
+                    backgroundPosition: `${frame * 50}% ${(row * 100) / 3}%`,
+                  }}
+                />
+                <figcaption className="text-xs">{t(`ui.characters.partySprite.direction.${direction}`)}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <button type="button" className="min-h-10 text-xs underline" onClick={() => setPaused((v) => !v)}>
+            {t(paused ? "ui.characters.partySprite.play" : "ui.characters.partySprite.pause")}
+          </button>
+        </>
       )}
       {busy && (
         <p role="status" className="text-xs">

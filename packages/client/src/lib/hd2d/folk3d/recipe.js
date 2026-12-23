@@ -58,21 +58,25 @@ const single = (id) => { const [kind] = id.split(':'); return kind === 'kin' ? P
 export function cleanRecipe(x) {
   if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.parts)) return null;
   const parts = [], held = new Set(); for (const id of x.parts.slice(0, 60)) { if (typeof id !== 'string' || !KNOWN.has(id) || parts.includes(id) || parts.length >= MOST) continue; const s = single(id); if (s && held.has(s)) continue; if (s) held.add(s); parts.push(id); }
+  // everybody wears something, whatever the card says
+  const i = parts.indexOf('top:barechest'); if (i >= 0 && (x.fem === true || x.kid === true)) parts[i] = 'top:tee'; for (const [kind, plain] of [['top:', 'top:tee'], ['bottom:', 'bottom:shorts']]) if (!parts.some((p) => p.startsWith(kind))) parts.push(plain);
   const col = {}; for (const k of COLOURS) { const h = x.col?.[k]; col[k] = typeof h === 'string' && HEX.test(h) ? h.toLowerCase() : PLAIN[k]; }
   const face = {}, F = x.face && typeof x.face === 'object' ? x.face : {}; for (const [k, list] of Object.entries(FACE_NAME)) if (FACE_PARTS[list].includes(F[k])) face[k] = F[k];
   for (const k in FACE_NUM) { const n = within(F[k], FACE_NUM[k]); if (n !== undefined) face[k] = n; } for (const k of FACE_COL) if (typeof F[k] === 'string' && HEX.test(F[k])) face[k] = F[k].toLowerCase(); face.lashes = F.lashes === true; if (FLUSH.includes(F.blush)) face.blush = F.blush;
-  const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, race: typeof x.race === 'string' && PEOPLES[x.race] ? x.race : null, parts, col, face, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02) };
+  const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, race: typeof x.race === 'string' && Object.keys(PEOPLES).includes(x.race) ? x.race : null, parts, col, face, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02) };
 }
 const PLAIN = { skin: '#efc39c', hair: '#3c2a24', tip: '#6a4a3a', top: '#546c86', trim: '#e0d8c8', bottom: '#4a4650', shoe: '#33303a', accent: '#c05a40', linen: '#ece6da', leather: '#4a3a32', wood: '#8a6440', metal: '#c0c6ce', horn: '#d8cbb0', fur: '#8a6a4c', inner: '#e8cdb8', glow: '#f0e0a0', dark: '#322a30' };
 
 const SKIRTS = words('dressy pleats midi pencil tassel robeskirt qun skirt hem gown robe robes techskirt starskirt ragskirt wrapped'), TUCKED = words('sweater striped tee hoodie techjacket meshvest bodysuit puffer layered ragvest'), LONG = /^top:(gown|vest|coat|longcoat|trench|furcoat|tunic|doublet)$/;
 /** hats that sit over the hair without pressing it flat */
 const LOOSE = words('headset visor halfmask headband guan gogglesup facecloth skullmask ragwrap gasmask');
+/** hats that leave no hair to be seen */
+const COVER = words('riothelm marinehelm greathelm executioner balaclava coif');
 const inside = (parts, kind) => parts.find((x) => x.startsWith(kind + ':'))?.slice(kind.length + 1), placed = (parts, where) => parts.find((x) => PLACE[x] === where);
 /** What Solo needs to draw them. */
 export function figureOf(recipe) {
   const R = recipe, lower = placed(R.parts, 'lower'), skull = placed(R.parts, 'head') ?? placed(R.parts, 'bones'), hat = inside(R.parts, 'hat'), bottom = lower ? null : inside(R.parts, 'bottom'), legless = lower === 'kin:snakebody' || lower === 'kin:fishbody', skirted = legless || SKIRTS.includes(bottom), beast = !!placed(R.parts, 'head');
-  const parts = R.parts.filter((x) => x !== skull && !(beast && (PLACE[x] === 'bones' || PLACE[x] === 'nose' || x.startsWith('beard:'))) && !(lower && /^bottom:|^extra:(apron|work)$/.test(x)))
+  const parts = R.parts.filter((x) => x !== skull && !(COVER.includes(hat) && x.startsWith('hair:')) && !(beast && (PLACE[x] === 'bones' || PLACE[x] === 'nose' || x.startsWith('beard:'))) && !(lower && /^bottom:|^extra:(apron|work)$/.test(x)))
     .map((x) => (hat && !LOOSE.includes(hat) && x.startsWith('hair:') ? x + '~hat' : skirted && TUCKED.some((t) => x === 'top:' + t) ? x + '~tuck' : lower && LONG.test(x) ? (R.fem ? 'top:bodice' : 'top:jerkin') : x));
   if (lower === 'kin:snakebody' && parts.some((x) => /^top:(bodice|jerkin)$/.test(x))) parts.push('kin:sash');
   parts.unshift(skull ?? (R.bare || placed(R.parts, 'ears') ? 'head:bare' : 'head'));
