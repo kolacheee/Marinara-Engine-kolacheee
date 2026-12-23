@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  companyHasShop,
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
   parseWorldKit,
@@ -235,6 +236,18 @@ try {
   const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
   const ration = await createOverworld(db).overworldProvisionsPrice(chat.id, await meta(), world);
   assert.ok(ration && ration !== money.everyday, `provisions ${ration}, everyday ${money.everyday}`);
+  // Gathering says before it starts whether it can run here, and with which of the setting's tools (playtest, 2026-12-23).
+  const gather = (await view()).gather?.["npc:ada"];
+  assert.ok(gather && gather.tools.every((tool) => typeof tool === "string"), JSON.stringify(gather));
+  result = await act({ action: "job", memberId: "npc:ada", job: { kind: "gather" } });
+  if (gather.reason) assert.equal(JSON.parse(result.body).reason, gather.reason, result.body);
+  else assert.equal(result.statusCode, 200, result.body);
+  // Selling from an empty store is refused with its reason, not left to stand at the stall all day.
+  const emptied = (await meta()).gameCompany as GameCompany;
+  if (!emptied.stashes[town.id]?.items.length && companyHasShop(emptied, town.id)) {
+    result = await act({ action: "job", memberId: "npc:ada", job: { kind: "sell" } });
+    assert.equal(JSON.parse(result.body).reason, "nothing-to-sell", result.body);
+  }
   result = await act({ action: "job", memberId: "npc:ada", job: { kind: "rest" } });
   assert.equal(result.statusCode, 200, result.body);
   const fed = (await meta()).gameCompany as GameCompany;

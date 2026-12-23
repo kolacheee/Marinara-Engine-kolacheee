@@ -6163,6 +6163,7 @@
   "game.company.reason.needs_shop": "Needs a shop you own here.",
   "game.company.reason.needs_station": "Needs this station in a building you own or rent here: {{station}}.",
   "game.company.reason.needs_tool": "Needs the right tool, carried or in the stash (a pick, an axe, a net...).",
+  "game.company.reason.needs_tool_named": "Needs a tool for the work here, carried or in the stash: {{tools}}.",
   "game.company.reason.no_bed": "There is no free bed here.",
   "game.company.reason.no_cart_there": "No cart of the company is there or on its way there.",
   "game.company.reason.no_route": "No road leads there from here.",

@@ -55,6 +55,7 @@ import {
   type CompanyJobPlace,
   type CompanyJobWorld,
   companyJobBlocked,
+  worldTools,
   companyCartLoad,
   type GameCompany,
   type GameInventoryStack,
@@ -463,9 +464,28 @@ export function createGameCompany(db: DB) {
         if (now) member.jobStopped = now;
         else delete member.jobStopped;
       }
+    // Whether each member could gather where they are posted, said before the job is set (playtest, 2026-12-23: a
+    // gatherer set to work with no tool learnt so only a day later), with the setting's own tools for what the land there
+    // gives, so the pane can say which to buy.
+    const tools = place.world ? worldTools(place.world.kit) : undefined;
+    const gather = Object.fromEntries(
+      gameReservesFromMetadata(meta).flatMap((r) => {
+        const here = jobs && r.post.kind === "place" ? jobs.places[r.post.placeId] : undefined;
+        if (!here || !tools) return [];
+        const reason = companyJobBlocked(
+          company,
+          r,
+          { kind: "gather" },
+          here,
+          normalizeGameInventoryStacks(meta.gameInventory),
+        );
+        return [[r.id, { reason, tools: [...new Set(here.gather.map((g) => tools[g.kind]))] }]];
+      }),
+    );
     return {
       company,
       reason,
+      gather,
       placeId: place.id,
       placeName: place.name,
       heldHere: (meta.gameDungeonMap as { place?: string } | undefined)?.place ?? place.id,
@@ -805,6 +825,12 @@ export function createGameCompany(db: DB) {
                 );
                 if (why) throw refused(why);
                 const job = action.job;
+                if (job.kind === "gather") {
+                  const jobs = companyJobWorld(meta, place.world, company, inventory, money);
+                  const here = reserve.post.kind === "place" ? jobs?.places[reserve.post.placeId] : undefined;
+                  const blocked = companyJobBlocked(company, reserve, job, here, inventory);
+                  if (blocked) throw refused(blocked);
+                }
                 if (
                   job.kind === "craft" &&
                   (!job.recipe ||
