@@ -4,7 +4,12 @@ import { expect, type Locator, type Page } from "@playwright/test";
 function pickerTitle(name: string | null): RegExp | undefined {
   if (!name) return undefined;
   const parts = name.split(": ");
-  const titles = parts.map((_, at) => parts.slice(0, at + 1).join(": ").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"));
+  const titles = parts.map((_, at) =>
+    parts
+      .slice(0, at + 1)
+      .join(": ")
+      .replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"),
+  );
   return new RegExp(`^(?:${titles.join("|")})$`, "u");
 }
 
