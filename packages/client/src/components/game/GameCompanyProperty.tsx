@@ -295,8 +295,9 @@ function Reserve({
   const state = view.company.members[r.id];
   const placeId = r.post.kind === "place" ? r.post.placeId : undefined;
   const buildings = placeId ? companyBuildingsHere(view.company, placeId) : [];
+  // each worker's block set off from the next (Sonnet company playtest, 2026-12-23: they ran together)
   return (
-    <div className="ov-gpane__detail break-words">
+    <div className="ov-gpane__detail break-words border-t border-current/15 pt-2 mt-2">
       <p>
         {r.name} ·{" "}
         {state?.captive
@@ -324,21 +325,24 @@ function Reserve({
             })
           : t("game.company.jobRuns")}
       </p>
-      <label>
-        {t("game.company.recipe")}{" "}
-        <select
-          className={control}
-          aria-label={t("game.company.recipe")}
-          value={recipe}
-          onChange={(e) => setRecipe(e.target.value)}
-        >
-          {view.recipes.map((one) => (
-            <option key={one.id} value={one.id}>
-              {one.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {/* only a crafter has a recipe to pick (Sonnet company playtest, 2026-12-23: every worker showed one) */}
+      {savedJob?.kind === "craft" ? (
+        <label>
+          {t("game.company.recipe")}{" "}
+          <select
+            className={control}
+            aria-label={t("game.company.recipe")}
+            value={recipe}
+            onChange={(e) => setRecipe(e.target.value)}
+          >
+            {view.recipes.map((one) => (
+              <option key={one.id} value={one.id}>
+                {one.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <label className="block">
         {t("game.company.job")}{" "}
         <select
