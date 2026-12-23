@@ -210,7 +210,7 @@ export function bendHead(g, f) { const [jaw, chin, cheek, bridge, taper, hollow]
 // Contour: the planes of a face, painted on, because one soft light over the whole head would leave it a ball. x, y: a place on the face;
 // k: strength, hollow and bridge as above, my: the mouth's height. Gives how much shade (first) and light (second) falls there. Kept twice, for the shader and for a canvas.
 const CONTOUR = `float sq(float x) { return x * x; }
-vec2 contour(vec2 p, vec4 k, float my) { float x = abs(p.x), y = p.y, h = .5 + .5 * k.y, b = .5 + .5 * k.z;
+vec2 contour(vec2 p, vec4 k, float my) { if (p.y > 1.1) return vec2(.75 * (1. - clamp(p.y - 2., 0., 1.)) * k.x, 0.); float x = abs(p.x), y = p.y, h = .5 + .5 * k.y, b = .5 + .5 * k.z;
   float under = y - (.315 - (.36 - x) * .62), deep = max(.002, (x - .13) * .95), cheek = smoothstep(.012, -.03, under) * smoothstep(-deep, -deep * .1, under) * smoothstep(.17, .3, x) * (.3 + .7 * h);
   float side = smoothstep(.29, .345, x + (y - .3) * .06) * smoothstep(.03, .12, y) * .75, jaw = smoothstep(.05, .0, y - x * x * 1.7) * .8;
   float nose = smoothstep(.012, .022, p.x) * smoothstep(.062, .03, p.x) * smoothstep(.235, .27, y) * smoothstep(.47, .36, y) * (.25 + .5 * b), socket = exp(-sq((x - .078) / .036) - sq((y - .475) / .05)) * (.35 + .4 * b), lip = exp(-sq(p.x / .05) - sq((y - my + .047) / .013)) * .55, brow = smoothstep(.6, .78, y) * .35;
