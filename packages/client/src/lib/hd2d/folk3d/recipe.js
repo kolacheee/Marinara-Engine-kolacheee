@@ -23,7 +23,7 @@ export const FEATURES = {
   bones: words('elfface dwarfface smallface giantface orcface trollface goblinface onibone devilface paleface skullface greyface treeface fishface snakeface goatface bullface twistedface ridgeface'),
   tail: words('cattail ringtail foxtail ninetails wolftail bobtail cowtail horsetail deviltail scaletail sharktail mousetail feathertail'),
   wings: words('featherwings darkwings birdwings batwings fairywings bugwings backfin shell sailfin dorsal'),
-  lower: words('goatlegs snakebody fishbody horsebody'),
+  lower: words('goatlegs snakebody fishbody horsebody spiderbody'),
 };
 for (const k in FEATURES) FEATURES[k] = FEATURES[k].filter((x) => KIN[x]);
 const PLACE = Object.fromEntries(Object.entries(FEATURES).flatMap(([k, list]) => list.map((x) => ['kin:' + x, k])));
@@ -88,7 +88,7 @@ export function figureOf(recipe) {
   if (lower === 'kin:snakebody' && parts.some((x) => /^top:(bodice|jerkin)$/.test(x))) parts.push('kin:sash');
   parts.unshift(skull ?? (R.bare || placed(R.parts, 'ears') ? 'head:bare' : 'head'));
   const col = []; for (const k of COLOURS) col[SLOT[k]] = R.col[k]; const how = holds(parts), armed = parts.some((x) => GEAR.arms.includes(x.slice(6)) && x.startsWith('extra:')), basket = parts.includes('extra:basket');
-  return { parts, col, face: { form: 'oval', ...R.face }, kid: R.kid, fem: R.fem, skirted, legless, wide: R.wide, tall: R.tall, headK: R.headK, race: R.race ?? undefined, carry: basket, ...(armed ? { held: how, carry: true } : {}), planted: legless || lower === 'kin:horsebody', pose: poseMove(canPose(R, R.pose) ? R.pose : PLAIN_POSE), also: POSES[R.pose]?.also ?? [], still: basket ? 'stillC' : legless ? 'still0' : 'still1' };
+  return { parts, col, face: { form: 'oval', ...R.face }, kid: R.kid, fem: R.fem, skirted, legless, wide: R.wide, tall: R.tall, headK: R.headK, race: R.race ?? undefined, carry: basket, ...(armed ? { held: how, carry: true } : {}), planted: legless || lower === 'kin:horsebody' || lower === 'kin:spiderbody', pose: poseMove(canPose(R, R.pose) ? R.pose : PLAIN_POSE), also: POSES[R.pose]?.also ?? [], still: basket ? 'stillC' : legless ? 'still0' : 'still1' };
 }
 /** The recipe of somebody the town or the party made. */
 export function recipeOf(who) { const col = {}; for (const k of COLOURS) if (who.col[SLOT[k]]) col[k] = who.col[SLOT[k]];
