@@ -11247,6 +11247,16 @@ function GameSurfaceComponent({
           ? [
               ...playerMembers,
               ...enc.allies
+                // A reserve does not fight: the GM may name one who is in the scene, and the server refuses every round
+                // of a fight with them in it (playtest, 2026-12-23: Leon fought from the reserve and Nadia sat out).
+                .filter(
+                  (allyName) =>
+                    !gameReservesFromMetadata(chatMeta).some(
+                      (reserve) =>
+                        characterNamesMatch(reserve.name, allyName) ||
+                        (typeof reserve.card?.name === "string" && characterNamesMatch(reserve.card.name, allyName)),
+                    ),
+                )
                 .map(resolveAllyMember)
                 .filter((member): member is GamePartyMemberInfo => !!member && !member.id.startsWith("persona:")),
             ]
