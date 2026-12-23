@@ -6,7 +6,7 @@
 // seconds, and a walk passes its days. The next turn tells the Game Master where the party walked.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { SupplyBuy } from "./SupplyBuy";
+import { ShopGoods, ShopSell } from "./ShopCounter";
 import { DoorOpen, Footprints, Hammer, MapPin, Skull, Sparkles, Tent, X } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { useSettingWords } from "../../hooks/use-setting-words";
@@ -583,7 +583,8 @@ export function WorldOverworld({
         | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }
-        | { kind: "buy"; item: string; count: number },
+        | { kind: "buy"; item: string; count: number }
+        | { kind: "sell"; goods: string; count: number },
     ) => {
       try {
         await flush();
@@ -1100,50 +1101,26 @@ export function WorldOverworld({
                     {!canWalk && (
                       <p className="mb-1 text-[0.65rem] italic text-white/50">{t("game.overworld3d.waitNarration")}</p>
                     )}
-                    <ul className="flex flex-col gap-1">
-                      {overworld!.supplyShop!.map((good) => (
-                        <li key={good.name} className="flex flex-wrap items-center justify-between gap-x-2">
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-white/85">{good.name}</span>
-                            <span className="block text-[0.65rem] text-white/50">
-                              {good.supply === "vehicle"
-                                ? good.runsOn
-                                  ? t("game.overworld3d.vehicleGoodRuns", { price: good.said, fuel: good.runsOn })
-                                  : t("game.overworld3d.vehicleGood", { price: good.said })
-                                : (() => {
-                                    // all of the supply held, whatever its name, so it is told by the supply (a playtester's
-                                    // "Sandwich, 14 held" were cans of food)
-                                    const supply = overworld?.supplies?.find((each) => each.id === good.supply);
-                                    // the total once, on the supply's first ware; the others tell their own count (modern
-                                    // playtest, 2026-12-23: every food row said "28 provisions held")
-                                    const first =
-                                      overworld!.supplyShop!.find((each) => each.supply === good.supply) === good;
-                                    return supply && first
-                                      ? t("game.overworld3d.supplyGoodOf", {
-                                          price: good.said,
-                                          have: supply.held,
-                                          supply: supply.label.toLowerCase(),
-                                        })
-                                      : t("game.overworld3d.supplyGood", {
-                                          price: good.said,
-                                          have: held.get(good.name.toLowerCase()) ?? 0,
-                                        });
-                                  })()}
-                            </span>
-                          </span>
-                          <SupplyBuy
-                            good={good}
-                            single={good.supply === "vehicle" || good.supply === "recipe"}
-                            purse={overworld?.supplyPurse}
-                            money={overworld?.supplyMoney}
-                            members={workers.length}
-                            disabled={craftMutation.isPending || roamHeld}
-                            waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
-                            onBuy={(count) => void craft({ kind: "buy", item: good.name, count })}
-                          />
-                        </li>
-                      ))}
-                    </ul>
+                    <ShopGoods
+                      overworld={overworld!}
+                      held={held}
+                      disabled={craftMutation.isPending || roamHeld}
+                      waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+                      onBuy={(item, count) => void craft({ kind: "buy", item, count })}
+                    />
+                    {(overworld?.shopBuys?.offers.length ?? 0) > 0 && (
+                      <details className="mt-1.5" data-component="WorldOverworld.ShopSell">
+                        <summary className="cursor-pointer font-semibold text-white/80">
+                          {t("game.overworld3d.shopSellTitle")}
+                        </summary>
+                        <ShopSell
+                          overworld={overworld!}
+                          disabled={craftMutation.isPending || roamHeld}
+                          waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+                          onSell={(goods, count) => void craft({ kind: "sell", goods, count })}
+                        />
+                      </details>
+                    )}
                   </div>
                 )}
                 {townWork && (

@@ -180,6 +180,88 @@ export function worldMarketPays(args: {
   return Math.round(sum * 100) / 100;
 }
 
+// ── Selling over the counter: what a settlement's shops give for the goods the party carries, piece by piece. ──
+
+/** How many pieces the party sold in each settlement, and on which day (`gameShopSold`). */
+export type WorldShopSold = Record<string, { day: number; count: number }>;
+
+export const worldShopSoldFromMetadata = (meta: Record<string, unknown> | null | undefined): WorldShopSold => {
+  const raw = meta?.gameShopSold;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, { day?: unknown; count?: unknown } | null>).filter(
+      ([, each]) => typeof each?.day === "number" && typeof each?.count === "number" && each.count > 0,
+    ),
+  ) as WorldShopSold;
+};
+
+export interface WorldShopOffer {
+  /** Which goods: one item of one quality by one maker (gameInventoryStackKind). */
+  kind: string;
+  item: string;
+  quality?: GameInventoryQuality;
+  held: number;
+  asked: "wanted" | "plenty" | "usual";
+  /** What the shops give for 1, 2, 3... of them, in the smallest coin. 0: too few to be worth a coin. */
+  prices: number[];
+}
+
+/** What the shops here give for each kind of goods the party carries, dearest first. Nothing worn, bound or fake is
+ *  offered, and no price runs past `left`, the pieces the shops still take today. */
+export function worldShopOffers(args: {
+  stacks: readonly GameInventoryStack[];
+  /** worldGoodsWorth */
+  worths: ReadonlyMap<string, number>;
+  taste: WorldTownTaste | null;
+  market: WorldMarket;
+  town: { id: string; rank: number };
+  day: number;
+  /** The seller's trade level. */
+  trade: number;
+  /** A day's food in the smallest coin. */
+  dayFood: number;
+  left: number;
+}): WorldShopOffer[] {
+  const kinds = new Map<string, { stack: GameInventoryStack; held: number }>();
+  for (const stack of args.stacks) {
+    if (stack.equipped || stack.bound || stack.truly || !args.worths.has(stack.name)) continue;
+    const kind = gameInventoryStackKind(stack);
+    kinds.set(kind, { stack, held: (kinds.get(kind)?.held ?? 0) + stack.quantity });
+  }
+  return [...kinds]
+    .map(([kind, { stack, held }]) => {
+      const stock = worldMarketStock(args.market, args.town.id, stack.name, args.day, args.town.rank);
+      const most = Math.max(0, Math.min(held, Math.floor(args.left)));
+      return {
+        kind,
+        item: stack.name,
+        ...(stack.quality ? { quality: stack.quality } : {}),
+        held,
+        asked: args.taste?.wants.includes(stack.name)
+          ? ("wanted" as const)
+          : args.taste?.plenty.includes(stack.name)
+            ? ("plenty" as const)
+            : ("usual" as const),
+        prices: Array.from({ length: most }, (_, i) =>
+          Math.floor(
+            args.dayFood *
+              worldMarketPays({
+                worth: args.worths.get(stack.name)!,
+                item: stack.name,
+                count: i + 1,
+                taste: args.taste,
+                stock,
+                quality: stack.quality,
+                trade: args.trade,
+              }) +
+              1e-6,
+          ),
+        ),
+      };
+    })
+    .sort((a, b) => (b.prices[0] ?? 0) - (a.prices[0] ?? 0) || a.item.localeCompare(b.item));
+}
+
 // ── Special orders: once a fortnight a settlement of some size asks for one made thing, sometimes well made. It pays
 // about twice what a shop would, since someone has to be able to make it. ──
 

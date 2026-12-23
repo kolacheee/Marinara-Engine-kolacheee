@@ -129,6 +129,9 @@ import {
   worldMarketFromMetadata,
   worldMarketPays,
   worldMarketStock,
+  worldMarketAfterSale,
+  worldShopOffers,
+  worldShopSoldFromMetadata,
   worldOrderStacks,
   worldSpecialOrder,
   worldTownMinutes,
@@ -277,6 +280,14 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("buy"),
       item: z.string().min(1).max(120),
+      count: z.number().int().min(1).max(500),
+      at: overworldPointSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("sell"),
+      goods: z.string().min(1).max(400),
       count: z.number().int().min(1).max(500),
       at: overworldPointSchema.optional(),
     })
@@ -1752,6 +1763,129 @@ export function createOverworld(db: DB) {
       formatted: formatGameTime((meta.gameTime as GameTime) ?? createInitialTime()),
     };
   }
+  /** The shops' counter where the party stands: what they give for each kind of goods it carries, and how many pieces
+   *  they still take today. As many as a shop of the party's own would sell in a day (companySellPieces). */
+  async function overworldShopCounter(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    shop?: Awaited<ReturnType<typeof overworldSupplyShop>>,
+  ) {
+    const open = shop ?? (await overworldSupplyShop(chatId, meta, world));
+    if (!open) return null;
+    const { town, money } = open;
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const recipes = await overworldRecipes(chatId, meta, world);
+    const dayFood = open.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
+    const names = await overworldWorkers(chatId, meta);
+    const worths = worldGoodsWorth(world, recipes);
+    const taste = worldTownTaste(world, town.id, day, recipes);
+    const read = (stacks: readonly GameInventoryStack[], current: Record<string, unknown>) => {
+      const trade = Math.max(
+        1,
+        ...names.map((name) => gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(current), name).trading)),
+      );
+      const sold = worldShopSoldFromMetadata(current)[town.id];
+      const left = Math.max(0, companySellPieces(town.rank ?? 0, trade) - (sold?.day === day ? sold.count : 0));
+      const market = worldMarketFromMetadata(current);
+      const spot = { id: town.id, rank: town.rank ?? 0 };
+      return {
+        left,
+        market,
+        offers: worldShopOffers({ stacks, worths, taste, market, town: spot, day, trade, dayFood, left }),
+      };
+    };
+    return { town, money, day, names, read, ...read(normalizeGameInventoryStacks(meta.gameInventory), meta) };
+  }
+
+  /** Goods sold over a settlement's counter, at the prices the story and the party's own shops get. */
+  async function overworldSell(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { goods: string; count: number },
+  ) {
+    const counter = await overworldShopCounter(chatId, meta, world);
+    if (!counter) return new GameRouteRefusal(409, { error: "Sell goods in a settlement." });
+    const { town, money, day, names } = counter;
+    const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
+    const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
+    let refused: string | null = null;
+    let line = "";
+    let levelUp: OverworldLevelUp = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const no = (why: string) => {
+        refused = why;
+        return { stacks, journal: [], value: null };
+      };
+      const now = counter.read(stacks, current);
+      const offer = now.offers.find((each) => each.kind === body.goods);
+      if (!offer) return no(`The shops of ${town.name} do not buy that.`);
+      if (body.count > offer.held) return no(`The party has only ${offer.held} of those.`);
+      if (body.count > now.left)
+        return no(
+          now.left
+            ? `The shops of ${town.name} take ${now.left} more pieces today.`
+            : `The shops of ${town.name} take no more from the party today.`,
+        );
+      const earned = offer.prices[body.count - 1] ?? 0;
+      if (earned < 1) return no("So few are not worth a coin; sell more of them together.");
+      const label = `${offer.quality ? `${offer.quality} ` : ""}${offer.item}`;
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
+        { op: "take", name: offer.item, count: body.count, as: "sold", kind: offer.kind },
+      ];
+      let rest = earned;
+      for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+        const count = Math.floor(rest / coin.value);
+        if (count > 0) ops.push({ op: "add", name: coin.name, item: coin.item, count, log: true });
+        rest -= count * coin.value;
+      }
+      const outcome = applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely);
+      if (outcome.results.some((result) => !result.ok)) return no(`The ${label} could not be sold.`);
+      line = `sold ${body.count} × ${label} in ${town.name} for ${worldHomeSaid(earned, money.family)}`;
+      // whoever trades best does the talking and learns by it, a little for each piece
+      const labour = overworldLabour(
+        current,
+        names,
+        { skill: "trading", difficulty: Math.min(10, 1 + 2 * (town.rank ?? 0)) },
+        crew,
+      );
+      const learnt = labour.learn(body.count * 3);
+      levelUp = learnt.up;
+      const sold = worldShopSoldFromMetadata(current);
+      const today = sold[town.id]?.day === day ? sold[town.id]!.count : 0;
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: gameHomeGatherCoins(outcome.stacks, money),
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          ...learnt.metadata,
+          gameMarket: worldMarketAfterSale(now.market, {
+            townId: town.id,
+            item: offer.item,
+            count: body.count,
+            day,
+            rank: town.rank ?? 0,
+          }),
+          gameShopSold: { ...sold, [town.id]: { day, count: today + body.count } },
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: {
+            lines: [...pending.lines, line, ...learnt.lines].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    return {
+      line,
+      ...(levelUp ? { levelUp } : {}),
+      inventory: committed.stacks,
+      formatted: formatGameTime((meta.gameTime as GameTime) ?? createInitialTime()),
+    };
+  }
   const readTown = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -2388,7 +2522,13 @@ export function createOverworld(db: DB) {
               return out;
             })(),
             // Supplies for sale where the party stands (none out in the wild).
-            ...(await overworldSupplyShop(chatId, meta, world).then((shop) => ({
+            ...(await overworldSupplyShop(chatId, meta, world).then(async (shop) => ({
+              // What the shops here give for the party's own goods, by the piece (market.ts).
+              ...(shop
+                ? await overworldShopCounter(chatId, meta, world, shop).then((counter) =>
+                    counter ? { shopBuys: { offers: counter.offers, left: counter.left } } : {},
+                  )
+                : {}),
               supplyShop: shop?.goods ?? [],
               supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
               supplyMoney: shop?.money.family,
@@ -2723,6 +2863,7 @@ export function createOverworld(db: DB) {
     if (body.kind === "waystone") return overworldWaystone(chatId, meta, world, body);
     if (body.kind === "hire") return overworldHire(chatId, meta, world, body);
     if (body.kind === "buy") return overworldBuy(chatId, meta, world, body);
+    if (body.kind === "sell") return overworldSell(chatId, meta, world, body);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body);
     const target = body.target;
     const node = worldGatherNode(world, target);

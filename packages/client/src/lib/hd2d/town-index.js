@@ -198,6 +198,23 @@ export function townBrief(index) {
 }
 
 /** The words for a building the party walks into, when the world never named it. */
+/** What a shop outside the trade quarters deals in, by its door: a town of nothing but "Shop"s told the party apart by
+ *  nothing (Sonnet modern playtest, 2026-12-23). The words also say what its counter has (ShopCounter's shopSells). */
+const SHOP_KINDS = {
+  medieval: ['a general dealer', "a provisioner's shop", "an ironmonger's shop", "a scrivener's shop"],
+  modern: ['a convenience store', 'a grocery store', 'a hardware store', 'a bookshop'],
+  twenties: ['a general store', "a grocer's shop", 'a hardware store', "a stationer's shop"],
+  cyber: ['a corner shop', 'a food counter', 'a hardware shop', 'a data shop'],
+  space: ['a general store', 'a provisions counter', 'a hardware shop', 'a data shop'],
+  scrap: ['a trading post', "a food trader's shop", "a tool trader's shop", "a paper trader's shop"],
+  eastern: ['a general shop', 'a grain and food shop', 'an ironware shop', 'a bookshop'],
+};
+export function shopKind(kit, key) {
+  let n = 2166136261; for (const c of String(key)) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0;
+  n = (n ^ (n >>> 15)) >>> 0;
+  return (SHOP_KINDS[kit || 'medieval'] ?? SHOP_KINDS.medieval)[[0, 0, 0, 0, 1, 1, 1, 2, 2, 3][n % 10]];
+}
+
 export function spotWords(index, key, info = {}) {
   const g = index.greats.find((each) => each.key === key), say = index.say;
   const q = index.quarterOf(g ? g.ward : info.ward);
@@ -206,7 +223,7 @@ export function spotWords(index, key, info = {}) {
   // "a goldsmith's shop", and of a trade already told as its shops: "a seafood shop", "a noodle bar", "a bakery"
   const an = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
   const trade = q ? say(q.trade) : '', one = trade.replace(/ies$/, 'y').replace(/s$/, '');
-  const shop = !q ? 'a shop' : /(shop|stall|store|bar|garage|bakery|kitchen)$/.test(one) ? `${an(one)} ${one}` : `${an(one)} ${one}'s shop`;
+  const shop = !q || !one ? shopKind(index.kit, key) : /(shop|stall|store|bar|garage|bakery|kitchen)$/.test(one) ? `${an(one)} ${one}` : `${an(one)} ${one}'s shop`;
   const kind = info.empty ? 'an empty house' : info.inn ? (index.kit ? 'an inn' : 'an alehouse') : info.shop ? shop : 'a house';
   return `${kind}${where}`.slice(0, 120);
 }

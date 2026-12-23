@@ -42,6 +42,7 @@ import type {
   TacticalAction,
   TacticalEvent,
   RPGStatPool,
+  WorldShopOffer,
 } from "@marinara-engine/shared";
 import type {
   Chat,
@@ -1199,6 +1200,8 @@ export interface OverworldState {
   sight?: number;
   /** Supplies for sale in the settlement the party stands in (none in the wild). */
   supplyShop?: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }>;
+  /** What the shops here give for the party's own goods, and how many pieces they still take today. */
+  shopBuys?: { offers: WorldShopOffer[]; left: number };
   supplyPurse?: { value: number; said: string };
   /** The coins those prices are counted in. */
   supplyMoney?: Array<{ name: string; value: number; one?: string }>;
@@ -1429,7 +1432,8 @@ export function useOverworldCraft() {
         | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }
-        | { kind: "buy"; item: string; count: number };
+        | { kind: "buy"; item: string; count: number }
+        | { kind: "sell"; goods: string; count: number };
       at?: { x: number; y: number };
     }) =>
       api.post<{ line: string; formatted: string; met?: boolean; levelUp?: OverworldLevelUp }>(

@@ -18,6 +18,8 @@ import {
   worldRecipeNotes,
   worldRecipesLine,
   worldRecipesUnknown,
+  worldShopOffers,
+  worldShopSoldFromMetadata,
   worldTownRecipes,
   worldTownTaste,
   type GameWorld,
@@ -132,5 +134,39 @@ assert.deepEqual([taken(3), taken(2, "fine"), taken(2, "masterwork"), taken(5)],
   assert.deepEqual(left.map(worldRecipeNotes), ["Recipe: Greatsword"]);
   assert.match(worldRecipesLine(left), /cannot yet make: Greatsword\. .*"Recipe: Greatsword"/u);
   assert.equal(worldRecipesLine([]), "");
+}
+// selling over the counter: only goods with a price, nothing worn or fake, no further than the shops take today
+{
+  const offers = worldShopOffers({
+    stacks: [stack("1", 3), stack("2", 2, { holder: "Bo" }), stack("3", 1, { quality: "fine", maker: "Bo" })].concat([
+      { ...stack("4", 1), name: "Keepsake" },
+      { ...stack("5", 40), name: "Herb" },
+      stack("6", 1, { equipped: true }),
+      stack("7", 1, { truly: "Water" }),
+    ]),
+    worths: new Map([
+      ["Tonic", 10],
+      ["Herb", 0.05],
+    ]),
+    taste,
+    market: {},
+    town: { id: "a", rank: 0 },
+    day: 1,
+    trade: 1,
+    dayFood: 2,
+    left: 12,
+  });
+  assert.deepEqual(
+    offers.map((each) => [each.item, each.quality, each.held, each.asked, each.prices.length, each.prices[0]]),
+    [
+      ["Tonic", "fine", 1, "wanted", 1, offers[0]!.prices[0]],
+      ["Tonic", undefined, 5, "wanted", 5, 18],
+      ["Herb", undefined, 40, "plenty", 12, 0],
+    ],
+  );
+  assert.ok(offers[0]!.prices[0]! > 18 && offers[1]!.prices[4]! < 18 * 5 && offers[1]!.prices[4]! > 18 * 4);
+  assert.deepEqual(worldShopSoldFromMetadata({ gameShopSold: { a: { day: 2, count: 4 }, b: null, c: { day: 1 } } }), {
+    a: { day: 2, count: 4 },
+  });
 }
 console.log("market ok");
