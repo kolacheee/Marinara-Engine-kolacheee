@@ -203,6 +203,14 @@ try {
     const rest = await overworld.actOverworld(chat.id, { kind: "camp", rooms: true });
     assert.ok(!(rest instanceof Error) && !("statusCode" in (rest as object)), JSON.stringify(rest));
     assert.equal(JSON.stringify((await meta()).gameInventory), purse, "a night at home costs nothing");
+    // The rest is on the clock already: the turn that tells it must know it for one (Sonnet company playtest,
+    // 2026-12-23: a turn telling rooms taken moved the clock 8 h more).
+    const { OVERWORLD_RESTED } = await import("../../../packages/server/src/services/game/overworld.service.js");
+    const acts = ((await meta()).gameActsPending as { lines: string[] } | undefined)?.lines ?? [];
+    assert.ok(
+      acts.some((line) => OVERWORLD_RESTED.test(line)),
+      JSON.stringify(acts),
+    );
     await chats.patchMetadata(chat.id, { gameHomesPending: pending });
   }
   result = await act({ action: "post", memberId: "npc:ada", placeId: town.id });

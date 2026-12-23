@@ -358,6 +358,10 @@ export function overworldLeavesDungeon(meta: Record<string, unknown>): Record<st
   return map ? { gameDungeonMap: null, gameDungeonWalk: null, gameDungeonLeft: map.name } : {};
 }
 
+/** A rest taken on the map, as its line for the Game Master reads: the clock already moved for it, so a turn that tells
+ *  it again (a [mend:] and "a solid stretch of rest") must not move the clock a second time. */
+export const OVERWORLD_RESTED = /\(a long rest\)|slept rough/;
+
 export function createOverworld(db: DB) {
   const roamFromMetadata = (meta: Record<string, unknown>) => {
     const at = meta.gameWorldAt as { x?: unknown; y?: unknown; near?: unknown; place?: unknown } | null | undefined;
@@ -587,8 +591,14 @@ export function createOverworld(db: DB) {
       let next = stacks;
       let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
       let learnt: ReturnType<ReturnType<typeof overworldLabour>["learn"]> | null = null;
+      // by day the rooms are a day's rest, not a night's sleep (Sonnet company playtest, 2026-12-23: rooms at 08:46
+      // "for the night", waking at 16:49)
+      const hour = ((current.gameTime as GameTime | undefined) ?? createInitialTime()).hour;
+      const byDay = hour >= 6 && hour < 16;
       if (lodging?.home) {
-        line = `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${WORLD_CAMP_HOURS} h (a long rest)`;
+        line = byDay
+          ? `rested at home (${lodging.home}) in ${townName ?? "town"}, ${WORLD_CAMP_HOURS} h (a long rest)`
+          : `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${WORLD_CAMP_HOURS} h (a long rest)`;
       } else if (lodging?.money) {
         const paid = gameHomePay(stacks, lodging.money, lodging.price);
         // no money for rooms: the night in a doorway, nothing restored, but the morning comes (loop panel r3: a broke
@@ -599,7 +609,9 @@ export function createOverworld(db: DB) {
         } else {
           next = paid.stacks;
           journal = paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count }));
-          line = `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${WORLD_CAMP_HOURS} h (a long rest)`;
+          line = byDay
+            ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${WORLD_CAMP_HOURS} h (a long rest)`
+            : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${WORLD_CAMP_HOURS} h (a long rest)`;
         }
       } else if (recipe) {
         const labour = overworldLabour(
