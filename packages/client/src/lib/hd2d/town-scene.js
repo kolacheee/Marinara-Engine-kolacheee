@@ -29,7 +29,7 @@ import { buildShell, buildCross, buildTenter } from './shell3d.js';
 import { has3dFolk, townFolk } from './folk3d/town-folk.js';
 import { pastimes } from './folk3d/pastimes.js';
 import { rigNormals } from './folk3d/folk.js';
-import { figurePlane, PARTY_FIGURES, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
+import { figurePlane, PARTY_FIGURES, markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 import { crowdOf, standing, KID_SCALE, PX, CELL_W, CELL_H } from './people.js';
 import { extKitFor, sweptSlope, sweptGable, towerTop } from './extkits.js';
 
@@ -1501,7 +1501,7 @@ function buildWorld(spec, day, season, arriveAt) {
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
     return { m, sh, h, cell: [...start], pos: new THREE.Vector2(start[0] + .5, start[1] + .5), queue: [] }; };
-  const figures = PARTY_FIGURES.map((n) => partyFigure(mkChar(n))), party = [...figures], lead = party[0];
+  const figures = PARTY_FIGURES.map((n) => partyFigure(mkChar(n))), party = [...figures], lead = markLead(party[0]);
   const folk = [];
   { // (they stand in for nobody until their drawing is in)
     const stand = (cell, x, z, role) => { const C = mkCharT(null, cell, 1.15, [CELL_W * PX, CELL_H * PX]); C.pos.set(x, z); C.home = null; C[role] = true; C.wait = 0; C.tex = null; C.away = true; folk.push(C);

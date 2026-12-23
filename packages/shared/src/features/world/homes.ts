@@ -263,6 +263,15 @@ export function worldHomeAsk(
   return { price, rent: roundPrice(Math.max(1, price * WORLD_HOME_RENT_SHARE)) };
 }
 
+/** A coin's name for more than one of it: "20 dollars", "3 taels of silver". A metal or a scrip counts as it is
+ *  ("5 gold"), and so does a currency this doesn't know. */
+function coinsNamed(name: string): string {
+  return name.replace(
+    /^(.*?\b)?(dollar|cent|credit|coin|crown|pound|euro|franc|ruble|token|tael|ducat|florin|shilling)(?= of |$)/iu,
+    "$&s",
+  );
+}
+
 /** An amount of the smallest coin said in a family's coins, largest first ("61 gold", "6 gold 5 silver"). */
 export function worldHomeSaid(
   amount: number,
@@ -274,11 +283,11 @@ export function worldHomeSaid(
   const parts: string[] = [];
   for (const coin of coins) {
     const count = Math.floor(rest / coin.value);
-    if (count > 0) parts.push(`${count} ${count === 1 && coin.one ? coin.one : coin.name}`);
+    if (count > 0) parts.push(`${count} ${count === 1 ? (coin.one ?? coin.name) : coinsNamed(coin.name)}`);
     rest -= count * coin.value;
     if (parts.length === 2) break;
   }
-  return parts.join(" ") || `0 ${coins.at(-1)!.name}`;
+  return parts.join(" ") || `0 ${coinsNamed(coins.at(-1)!.name)}`;
 }
 
 const quoted = (text: string) => text.replace(/["\[\]]/g, "").trim();

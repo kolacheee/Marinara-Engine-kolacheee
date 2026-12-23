@@ -21,7 +21,7 @@ import { SET_PROPS, owTex, owBase } from './props.js';
 import { HOUSE_SETS, houseLook } from './house-look.js';
 import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, portcullis, siteLink } from './props-house.js';
 import { mergeStill } from '../hd2d/merge-static.js';
-import { embody, figureFit, figurePlane, fine, stepBody } from '../hd2d/party-figures.js';
+import { embody, figureFit, figurePlane, fine, markLead, stepBody } from '../hd2d/party-figures.js';
 
 const WH = 2.3, STUB = .42, EXIT = 5;
 const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -499,7 +499,7 @@ export async function mountDungeon3d(host, opts) {
     while (party.length < slots.length) { const C = initChar(mkChar(defaults[party.length % defaults.length])); C.pos.copy(lead.pos); C.last.copy(C.pos); party.push(C); }
     party.forEach((C, i) => setSheet(C, slots[i] ?? null));
   };
-  setPartySheets(opts.partySheets);
+  setPartySheets(opts.partySheets); markLead(lead);
   disposers.push(() => { party.forEach(disposeChar); blob.dispose(); });
   let trail = [];
   const hits = (px, py, r = .2) => { for (let y = Math.floor(py - r); y <= Math.floor(py + r); y++) for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++) if (!open(x, y) || G(x, y) === 'liquid') { const qx = Math.max(x, Math.min(px, x + 1)), qy = Math.max(y, Math.min(py, y + 1)); if ((px - qx) ** 2 + (py - qy) ** 2 < r * r) return true; }
