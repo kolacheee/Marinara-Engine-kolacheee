@@ -35,6 +35,10 @@ import { figurePlane, PARTY_FIGURES, markLead, partySlots, partyFigure, setFigur
 import { crowdOf, standing, KID_SCALE, PX, CELL_W, CELL_H } from './people.js';
 import { extKitFor, sweptSlope, sweptGable, towerTop } from './extkits.js';
 
+// A town gate's open passage, in cells: as wide as the road the plan runs through it (a main avenue is three), never less than
+// two. The gatehouse's towers stand either side of it (playtest, 2026-12-23: Fengling's avenue ran into a tower on its third lane).
+export const gatePassage = (G) => Math.max(2, G.wide || 2);
+
 export async function mountHd2dTown(host, opts = {}) {
 const hostW = () => Math.max(1, host.clientWidth), hostH = () => Math.max(1, host.clientHeight);
 const listeners = []; const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); listeners.push([t, ev, fn, o]); };
@@ -910,7 +914,7 @@ function buildWorld(spec, day, season, arriveAt) {
     const XF = !!XK, CAP = XK?.roof === 'pitch' ? 'roof_slate' : 'stone';   // a setting's wall: a plain coped barrier (tiled in the east), no battlements or spires
     const WH2 = 3.0 + (WSD % 4) * .2, WK = XK?.roof === 'shed' ? 'brick_old' : WSD % 3 === 2 ? 'brick_old' : 'ashlar_dark', TR = snow ? 'roof_snow' : WSD % 2 ? 'roof_terra' : 'roof_slate';   // each town builds its wall in its own stone or brick
     const ins = (x, y) => inG(x, y) && P.walls.ins[I(x, y)] === 1;
-    const gateAt = (x, y) => P.gates.some((G) => { const h = G.dir === 's' || G.dir === 'n', along = h ? x : y, across = h ? y : x; return across === G.line && along >= G.u - 2 && along <= G.u + 3; });
+    const gateAt = (x, y) => P.gates.some((G) => { const h = G.dir === 's' || G.dir === 'n', along = h ? x : y, across = h ? y : x; return across === G.line && along >= G.u - 2 && along <= G.u + gatePassage(G) + 1; });
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'wall' || gateAt(x, y)) continue;
       cube(WK, x, 0, y, x + 1, WH2, y + 1, 64, 64, 'b');
       const n = x * 7 + y * 3;
@@ -952,16 +956,16 @@ function buildWorld(spec, day, season, arriveAt) {
     for (const G of P.gates) {
       const W2 = (u, v) => G.dir === 's' ? [u, G.line + v] : G.dir === 'n' ? [u, G.line + 1 - v] : G.dir === 'e' ? [G.line + v, u] : [G.line + 1 - v, u];
       const gc = (key, u0, y0, v0, u1, y1, v1, tw = 64, th = 64, skip = '') => { const [xa, za] = W2(u0, v0), [xb, zb] = W2(u1, v1); cube(key, Math.min(xa, xb), y0, Math.min(za, zb), Math.max(xa, xb), y1, Math.max(za, zb), tw, th, skip); };
-      const gx = G.u, gw = WSD % 2 ? 2.6 : 2, g0 = gx - gw, g1 = gx + 2 + gw, z0 = -1, z1 = 1.3 + (WSD % 2) * .3, H = 4.7 + (WSD % 3) * .5, ban = XK?.paper ? 'cloth_red' : ['cloth_red', 'cloth_teal', 'cloth_green', 'cloth_ochre'][WSD % 4];
-      gc('ashlar', g0, 0, z0, gx, H, z1, 64, 64, 'b'); gc('ashlar', gx + 2, 0, z0, g1, H, z1, 64, 64, 'b');
-      gc('ashlar', gx, 2.5, z0, gx + 2, 3.6, z1, 64, 64, '');
-      if (!XF) for (let x = gx; x < gx + 1.9; x += .5) { gc('ashlar', x + .05, 3.6, z1 - .24, x + .3, 4.0, z1, 64, 64, 'b'); gc('ashlar', x + .05, 3.6, z0, x + .3, 4.0, z0 + .24, 64, 64, 'b'); }
-      for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { gc(XF ? (snow ? 'roof_snow' : XK.roof === 'pitch' ? 'roof_slate' : 'roof_flat') : 'flags', a + .02, H + .01, z0 + .02, b - .02, H + .05, z1 - .02, 64, 64, 'b'); if (XF) continue; for (let x = a; x < b - .1; x += .5) for (const [za, zb] of [[z1 - .22, z1 + .1], [z0 - .1, z0 + .22]]) gc('ashlar', x + .06, H, za, x + .32, H + .5, zb, 64, 64, 'b');
+      const gx = G.u, pw = gatePassage(G), gw = WSD % 2 ? 2.6 : 2, g0 = gx - gw, g1 = gx + pw + gw, z0 = -1, z1 = 1.3 + (WSD % 2) * .3, H = 4.7 + (WSD % 3) * .5, ban = XK?.paper ? 'cloth_red' : ['cloth_red', 'cloth_teal', 'cloth_green', 'cloth_ochre'][WSD % 4];
+      gc('ashlar', g0, 0, z0, gx, H, z1, 64, 64, 'b'); gc('ashlar', gx + pw, 0, z0, g1, H, z1, 64, 64, 'b');
+      gc('ashlar', gx, 2.5, z0, gx + pw, 3.6, z1, 64, 64, '');
+      if (!XF) for (let x = gx; x < gx + pw - .1; x += .5) { gc('ashlar', x + .05, 3.6, z1 - .24, x + .3, 4.0, z1, 64, 64, 'b'); gc('ashlar', x + .05, 3.6, z0, x + .3, 4.0, z0 + .24, 64, 64, 'b'); }
+      for (const [a, b] of [[g0, gx], [gx + pw, g1]]) { gc(XF ? (snow ? 'roof_snow' : XK.roof === 'pitch' ? 'roof_slate' : 'roof_flat') : 'flags', a + .02, H + .01, z0 + .02, b - .02, H + .05, z1 - .02, 64, 64, 'b'); if (XF) continue; for (let x = a; x < b - .1; x += .5) for (const [za, zb] of [[z1 - .22, z1 + .1], [z0 - .1, z0 + .22]]) gc('ashlar', x + .06, H, za, x + .32, H + .5, zb, 64, 64, 'b');
         for (let z = z0 + .4; z < z1 - .3; z += .5) for (const [xa, xb] of [[a - .1, a + .22], [b - .22, b + .1]]) gc('ashlar', xa, H, z, xb, H + .5, z + .26, 64, 64, 'b'); }
-      gc('stone', gx - .1, 2.3, z1, gx + 2.1, 2.55, z1 + .08, 32, 32, '');
+      gc('stone', gx - .1, 2.3, z1, gx + pw + .1, 2.55, z1 + .08, 32, 32, '');
       if (XK?.paper) { // eastern gate: the lintel rises to the tower tops, a red-posted pavilion with a swept tile roof spans the whole gate
-        gc('ashlar', gx, 3.6, z0, gx + 2, H, z1, 64, 64, ''); gc('beam', g0 - .05, H, z0 - .05, g1 + .05, H + .12, z1 + .05, 32, 32, '');
-        const PH = 1.25, yT = H + .12 + PH; for (const u of [g0 + .2, gx - .3, gx + .3 + 2 - .6, gx + 2.3, g1 - .45]) for (const v of [z0 + .15, z1 - .4]) gc('cloth_red', u, H + .12, v, u + .25, yT, v + .25, 16, 16, '');
+        gc('ashlar', gx, 3.6, z0, gx + pw, H, z1, 64, 64, ''); gc('beam', g0 - .05, H, z0 - .05, g1 + .05, H + .12, z1 + .05, 32, 32, '');
+        const PH = 1.25, yT = H + .12 + PH; for (const u of [g0 + .2, gx - .3, gx + .3 + pw - .6, gx + pw + .3, g1 - .45]) for (const v of [z0 + .15, z1 - .4]) gc('cloth_red', u, H + .12, v, u + .25, yT, v + .25, 16, 16, '');
         gc('shoji', g0 + .3, H + .12, (z0 + z1) / 2 - .02, g1 - .3, yT - .25, (z0 + z1) / 2 + .02, 32, 32, ''); gc('beam', g0 + .1, yT - .18, z0 + .1, g1 - .1, yT, z1 - .1, 32, 32, '');
         const ov = .55, rr = 1.5, eY = yT - .08, uA = g0 - ov, uB = g1 + ov, vA = z0 - ov, vB = z1 + ov, vm = (z0 + z1) / 2, P3 = (u, y, v) => { const [x, z] = W2(u, v); return new THREE.Vector3(x, y, z); };
         const em = (k, hint) => (p0, p1, p2, p3) => { quadF('roof_slate', [p0, p1, p2, p3], hint); quadF('beam', [p0, p1, p2, p3].map((q) => q.clone().setY(q.y - .03)), P3((g0 + g1) / 2, -99, vm)); };
@@ -970,20 +974,20 @@ function buildWorld(spec, day, season, arriveAt) {
         for (const [u, d] of [[uA, -1], [uB, 1]]) sweptGable((c, p, q) => quadF('plaster_cream', [c, p, q], P3(u + d * 9, eY, vm)), P3(u + d * -.4, eY, vA + .3), P3(u + d * -.4, eY, vB - .3), P3(u + d * -.4, eY + rr - .05, vm), .1, .1, rr);
         gc('roof_slate', uA, eY + rr - .06, vm - .1, uB, eY + rr + .12, vm + .1, 32, 32, ''); for (const u of [uA - .15, uB - .1]) gc('roof_slate', u, eY + rr + .05, vm - .12, u + .25, eY + rr + .4, vm + .12, 16, 16, '');
       }
-      if (XK?.neon) { for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { gc('neon_cloth_teal', a + .05, H - .32, z1, b - .05, H - .26, z1 + .03, 16, 16, ''); gc('neon_cloth_red', a + .3, 1.2, z1, a + .36, H - .5, z1 + .03, 16, 16, ''); }
-        gc('neon_cloth_ochre', gx + .1, 2.56, z1, gx + 1.9, 2.62, z1 + .03, 16, 16, ''); }
-      for (const [a, b] of [[g0, gx], [gx + 2, g1]]) gc('stone', a - .1, H - .2, z0 - .1, b + .1, H, z1 + .1, 32, 32, 'b');
-      if (!XF) for (const x of [gx - .55, gx + 2.55]) { gc('stone', x - .16, 3.05, z1, x + .16, 4.35, z1 + .04, 32, 32, ''); gc('dark', x - .04, 3.15, z1 + .04, x + .04, 4.25, z1 + .05, 16, 16, ''); gc('dark', x - .13, 3.62, z1 + .04, x + .13, 3.7, z1 + .05, 16, 16, ''); }
-      for (let x = gx + .15; x < gx + 1.95; x += .25) gc('iron', x, 2.28, z1 - .62, x + .05, 2.5, z1 - .57, 16, 16, ''); gc('iron', gx, 2.44, z1 - .63, gx + 2, 2.5, z1 - .56, 16, 16, '');
+      if (XK?.neon) { for (const [a, b] of [[g0, gx], [gx + pw, g1]]) { gc('neon_cloth_teal', a + .05, H - .32, z1, b - .05, H - .26, z1 + .03, 16, 16, ''); gc('neon_cloth_red', a + .3, 1.2, z1, a + .36, H - .5, z1 + .03, 16, 16, ''); }
+        gc('neon_cloth_ochre', gx + .1, 2.56, z1, gx + pw - .1, 2.62, z1 + .03, 16, 16, ''); }
+      for (const [a, b] of [[g0, gx], [gx + pw, g1]]) gc('stone', a - .1, H - .2, z0 - .1, b + .1, H, z1 + .1, 32, 32, 'b');
+      if (!XF) for (const x of [gx - .55, gx + pw + .55]) { gc('stone', x - .16, 3.05, z1, x + .16, 4.35, z1 + .04, 32, 32, ''); gc('dark', x - .04, 3.15, z1 + .04, x + .04, 4.25, z1 + .05, 16, 16, ''); gc('dark', x - .13, 3.62, z1 + .04, x + .13, 3.7, z1 + .05, 16, 16, ''); }
+      for (let x = gx + .15; x < gx + pw - .05; x += .25) gc('iron', x, 2.28, z1 - .62, x + .05, 2.5, z1 - .57, 16, 16, ''); gc('iron', gx, 2.44, z1 - .63, gx + pw, 2.5, z1 - .56, 16, 16, '');
       if (!XF || XK.roof === 'pitch') group(() => gc(ban, g0 + .45, 2.6, z1 + .01, g0 + 1.05, 4.6, z1 + .05, 32, 32, '')); if (!XF || XK.roof === 'pitch') group(() => gc(ban, g1 - 1.05, 2.6, z1 + .01, g1 - .45, 4.6, z1 + .05, 32, 32, ''));
-      for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { const [xa, za] = W2(a, z0), [xb, zb] = W2(b, z1); const X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
+      for (const [a, b] of [[g0, gx], [gx + pw, g1]]) { const [xa, za] = W2(a, z0), [xb, zb] = W2(b, z1); const X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
         solids.push([X0, Z0, X1, Z1]); for (let y = Math.floor(Z0); y < Math.ceil(Z1); y++) for (let x = Math.floor(X0); x < Math.ceil(X1); x++) if (x + .5 > X0 && x + .5 < X1 && y + .5 > Z0 && y + .5 < Z1) blockedCell.add(I(x, y)); }
-      for (const x of [gx - .3, gx + 2.3]) { const [lx, lz] = W2(x, z1 + .5); addLight(lx, 2.2, lz, day ? 0 : 3.2, 6, LC, 2); }
-      for (const x of [gx - .25, gx + 2.05]) { gc('iron', x, 1.9, z1, x + .2, 1.95, z1 + .3, 16, 16, ''); if (XF) { gc('lamp', x + .02, 1.95, z1 + .12, x + .18, 2.1, z1 + .28, 16, 16, ''); continue; } const [fx2, fz2] = W2(x + .1, z1 + .3); flame(scene, fx2, 2.15, fz2, 1); }
+      for (const x of [gx - .3, gx + pw + .3]) { const [lx, lz] = W2(x, z1 + .5); addLight(lx, 2.2, lz, day ? 0 : 3.2, 6, LC, 2); }
+      for (const x of [gx - .25, gx + pw + .05]) { gc('iron', x, 1.9, z1, x + .2, 1.95, z1 + .3, 16, 16, ''); if (XF) { gc('lamp', x + .02, 1.95, z1 + .12, x + .18, 2.1, z1 + .28, 16, 16, ''); continue; } const [fx2, fz2] = W2(x + .1, z1 + .3); flame(scene, fx2, 2.15, fz2, 1); }
       // the watch room's door opens off the gate passage in the left tower's side (the interior is planned by works.js)
       { const vm = (z0 + z1) / 2 - .2; gc('door', gx - .01, .08, vm - .34, gx + .03, 1.65, vm + .34, 32, 32, ''); gc('stone', gx - .02, 1.65, vm - .44, gx + .05, 1.78, vm + .44, 32, 32, '');
         const [xa, za] = W2(g0, z0), [xb, zb] = W2(gx, z1); P.GATES.push({ gate: true, id: 'gate' + P.GATES.length, door: W2(gx + .35, vm), x: Math.min(xa, xb), y: Math.min(za, zb), w: Math.abs(xb - xa), d: Math.abs(zb - za), G: { ...G, gw } }); }
-      zoneName.set(I(...W2(gx, .5).map(Math.floor)), 'Town gate'); zoneName.set(I(...W2(gx + 1, .5).map(Math.floor)), 'Town gate');
+      for (let k = 0; k < pw; k++) zoneName.set(I(...W2(gx + k, .5).map(Math.floor)), 'Town gate');
     }
   }
 
@@ -1964,7 +1968,12 @@ function tick(dt, force) {
     N.root.visible = Math.hypot(rx, rz * 1.4) < 34; if (N.root.visible && dt > 0) N.crowd.update(Math.min(dt, .05), [], S.hour); }
   let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   const ox0 = L.pos.x, oy0 = L.pos.y;
-  if (vx || vy) { L.queue = []; const n = Math.hypot(vx, vy), st = SPEED * dt / n; const nx = L.pos.x + vx * st; if (!W.hits(nx, L.pos.y)) L.pos.x = nx; const ny = L.pos.y + vy * st; if (!W.hits(L.pos.x, ny)) L.pos.y = ny; }
+  if (vx || vy) { L.queue = []; const n = Math.hypot(vx, vy), st = SPEED * dt / n, x0 = L.pos.x, y0 = L.pos.y; const nx = L.pos.x + vx * st; if (!W.hits(nx, L.pos.y)) L.pos.x = nx; const ny = L.pos.y + vy * st; if (!W.hits(L.pos.x, ny)) L.pos.y = ny;
+    // corner slide: walking straight into the end of a rail or a post, the party steps round it toward the nearer open side
+    // instead of standing still (playtest, 2026-12-23: held W at a bridge rail's end in Fengling and never moved)
+    if (L.pos.x === x0 && L.pos.y === y0 && (!vx || !vy)) { const fx = vx * st, fy = vy * st, side = SPEED * dt;
+      for (const d of [.15, -.15, .3, -.3, .45, -.45]) { const ox = vy ? d : 0, oy = vx ? d : 0; if (W.hits(x0 + ox + fx, y0 + oy + fy)) continue;
+        const mx = x0 + Math.sign(ox) * Math.min(side, Math.abs(ox)), my = y0 + Math.sign(oy) * Math.min(side, Math.abs(oy)); if (!W.hits(mx, my)) L.pos.set(mx, my); break; } } }
   else if (L.queue.length) { const [tx, ty] = L.queue[0], gx = tx + .5 - L.pos.x, gy = ty + .5 - L.pos.y, dd = Math.hypot(gx, gy), st = SPEED * dt;
     if (dd <= st) { L.pos.set(tx + .5, ty + .5); L.queue.shift(); } else { L.pos.x += gx / dd * st; L.pos.y += gy / dd * st; } }
   if (W.goIn && (vx || vy)) W.goIn = null; else if (W.goIn && !L.queue.length) { const h = W.goIn; W.goIn = null; if (doorNear(1) === h) { enterHouse(h); return; } }

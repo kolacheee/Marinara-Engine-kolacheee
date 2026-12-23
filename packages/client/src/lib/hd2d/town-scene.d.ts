@@ -100,3 +100,4 @@ export interface Hd2dTownApi {
   dispose(): void;
 }
 export function mountHd2dTown(host: HTMLElement, opts: Hd2dTownOptions): Promise<Hd2dTownApi>;
+export function gatePassage(gate: { wide?: number }): number;
