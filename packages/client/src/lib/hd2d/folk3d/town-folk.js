@@ -22,8 +22,8 @@ const some = (list, n, r) => { const left = [...list], out = []; while (left.len
 function peopling(list, set, people, seed) { const N = NEIGHBOURS[set] ?? NEIGHBOURS.medieval, all = (people?.races ?? N.races).filter((x) => PEOPLES[x]), r = dice(seed * 131 + 17), races = people?.races ? all : some(all, 6 + Math.floor(r() * 4), r), share = races.length ? people?.share ?? N.share : 0, homes = new Map(); return list.map((p) => { const key = p.home ?? 'own' + p.seed; if (!homes.has(key)) homes.set(key, r() < share ? races[Math.floor(r() * races.length)] : null); return p.role === 'guard' ? null : homes.get(key); }); }
 
 /** list: [{ seed, kid, role, home }]. place() them between begin() and end(), each by its number in the list. */
-export function townFolk(list, { q = .3, set, people, seed = 1 } = {}) {
-  const race = peopling(list, set, people, seed), who = list.map((p, i) => resident(p, set, race[i])), C = new Crowd(who, { q, tools: TOOLS }), n = who.length;
+export function townFolk(list, { q = .3, set, people, seed = 1, tools } = {}) {
+  const race = peopling(list, set, people, seed), who = list.map((p, i) => p.who ?? resident(p, set, race[i])), C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
   const x = new Float32Array(n).fill(NaN), z = new Float32Array(n), turn = new Float32Array(n), step = new Float32Array(n), go = new Float32Array(n), pace = new Float32Array(n);
   const box = new THREE.Frustum(), M = new THREE.Matrix4(), at = new THREE.Sphere(new THREE.Vector3(), 1.6); let seen = null;
   who.forEach((_, i) => { turn[i] = list[i].turn ?? Math.sin(i * 7.3) * 1.3; step[i] = (i * .377) % 1; });
@@ -42,5 +42,7 @@ export function townFolk(list, { q = .3, set, people, seed = 1 } = {}) {
       if (act?.seat) { px += act.sx; pz += act.sz; y += act.up; } at.center.set(px, y + .8, pz); if (seen && !seen.intersectsSphere(at)) return;
       C.put(i, px, y, pz, turn[i], step[i], go[i] > .5 ? (pace[i] > 2.1 ? 2 : 1) : 0, act?.doing); },
     end() { C.end(); },
+    /** lets go of the figures (a room's people, when the party leaves it) */
+    drop() { C.group.removeFromParent(); C.drop(); C.pal?.dispose?.(); },
   };
 }

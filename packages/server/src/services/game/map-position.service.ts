@@ -384,3 +384,20 @@ export function syncGameMapMetaPartyPosition(
     activeGameMapId: getGameMapId(activeMap),
   };
 }
+
+/** The place map after the party has travelled over the world (a walk, a metro, a waystone): it stands at the place
+ *  it reached, which joins the map by a line from the last one when it is not on it yet. */
+export function gameMapMetaAfterTravel(meta: Record<string, unknown>, place: string): Record<string, unknown> {
+  const maps = getGameMapsFromMeta(meta);
+  if (maps.length === 0) return {};
+  let next = syncGameMapMetaPartyPosition(meta, place);
+  if (!maps.some((map) => gameMapContainsLocation(map, place))) {
+    const grown = applyMapUpdateCommand(next.gameMap as GameMap | null, {
+      newLocation: place,
+      connectedTo: null,
+      nodeEmoji: null,
+    });
+    if (grown) next = withActiveGameMapMeta(next, grown);
+  }
+  return { gameMap: next.gameMap, gameMaps: next.gameMaps, activeGameMapId: next.activeGameMapId };
+}

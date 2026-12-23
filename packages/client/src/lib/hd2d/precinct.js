@@ -22,7 +22,7 @@ export function planCourtInn(opt = {}) {
   for (const x of [5, 6, 9]) d0.push(door(`h,${x},${sy0}`, 7, 8)); for (const x of [12, 13, 14]) d0.push(door(`h,${x},${sy0}`, 7, 9));
   const A = props(rooms0), P = A.P;
   // the tap room: the fire, settles and tables, a cask on its stillage
-  P('fireplace', 0, 2, 1, 2, 1); P('settle', 1, 4, 2, 1, 2); P('table', 2, 1, 2, 1, 0); P('form', 2, 2, 2, 1, 2); P('table', 4, 4, 1, 2, 3); P('stillage', 4, 0, 1, 2, 3); P('form', 1, 0, 1, 1, 2);
+  P('fireplace', 0, 2, 1, 2, 1); P('settle', 1, 4, 2, 1, 2); P('table', 2, 1, 2, 1, 0); P('form', 2, 2, 2, 1, 2); P('table', 4, 4, 1, 2, 3); P('stillage', 4, 0, 1, 2, 3); P('form', 0, 1, 1, 1, 1);
   // the parlour for better guests: table and chairs, a cupboard of plate; the innholder's office with his book and coffer
   P('longtable', 10, 2, 2, 3, 1, { nochair: 1 }); P('chair', 10, 1, 1, 1, 0); P('form', 12, 2, 1, 3, 3); P('cupboard', 12, 0, 1, 1, 2); P('fireplace', 11, fy1, 2, 1, 0);
   P('desk', E, 1, 1, 1, 3); P('stool', E - 1, 1, 1, 1, 1); P('coffer', E, 4, 1, 1, 3); P('shelf', 14, fy1, 1, 1, 0);

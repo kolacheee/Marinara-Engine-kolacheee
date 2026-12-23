@@ -770,22 +770,62 @@ function townUses(town: WorldTown) {
   return found;
 }
 
-/** Where a person is at an hour: at work by day (07-18); at dusk (18-21) in the square, at a tavern or
- *  home, a third of the town each (by who they are, so the same person each evening); home at night.
- *  Someone with no workplace spends the day in the square. A tavern's people keep it from 11 until
- *  midnight. A building id, or "square". (before, everyone was in the square at dusk.) */
-export function worldTownWhere(town: WorldTown, personId: string, hour: number): string {
+/** A steady number for who someone is, so the same person keeps the same habits. */
+const habit = (personId: string) => [...personId].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+
+/** Every seventh day of the game nobody but a tavern's people works. */
+export const worldTownRestDay = (day: number | undefined) => day !== undefined && day > 0 && day % 7 === 0;
+
+/** Where a person is at an hour: at work by day (07-18) but for the midday meal, taken at home, at a
+ *  tavern or where they work; at dusk (18-21) in the square, at a tavern or home, a third of the town
+ *  each (by who they are, so the same person each evening); home at night. Someone with no workplace
+ *  is in the square in the morning and late afternoon and home between. A tavern's people keep it from
+ *  11 until midnight. On a rest day (`day`) the others' work waits. A building id, or "square". The 3D
+ *  town's crowd keeps the same hours (the client's hd2d/rounds.js). */
+export function worldTownWhere(town: WorldTown, personId: string, hour: number, day?: number): string {
   const { taverns, firstTavern } = townUses(town);
   const workId = town.workOf[personId];
-  if (workId && taverns.has(workId)) return hour >= 11 ? workId : (town.homeOf[personId] ?? "square");
-  if (hour >= 7 && hour < 18) return workId ?? "square";
+  const home = town.homeOf[personId];
+  if (workId && taverns.has(workId)) return hour >= 11 ? workId : (home ?? "square");
+  const third = habit(personId) % 3;
+  if (hour >= 7 && hour < 18) {
+    const eating = hour >= 12 && hour < 13;
+    if (eating && third === 1 && firstTavern) return firstTavern;
+    if (eating && third === 2 && home) return home;
+    if (workId && !worldTownRestDay(day)) return workId;
+    return (eating || (hour >= 13 && hour < 15)) && home ? home : "square";
+  }
   if (hour >= 18 && hour < 21) {
-    const third = [...personId].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 3;
     if (third === 1 && firstTavern) return firstTavern;
-    if (third === 2 && town.homeOf[personId]) return town.homeOf[personId]!;
+    if (third === 2 && home) return home;
     return "square";
   }
-  return town.homeOf[personId] ?? "square";
+  return home ?? "square";
+}
+
+/** What the Game Master is told of a town's day at this hour: what its people are at, and where the
+ *  ones it has names for are, so nobody is found at the forge at midnight. */
+export function worldTownHoursText(town: WorldTown, hour: number, day?: number): string {
+  const h = ((hour % 24) + 24) % 24;
+  const doing =
+    h < 6
+      ? "the town sleeps; only a night watch is about"
+      : h < 8
+        ? "people get up, eat and open up for the day"
+        : h >= 12 && h < 13
+          ? "people stop for the midday meal"
+          : h < 18
+            ? worldTownRestDay(day)
+              ? "a rest day: most work waits, and people visit, stroll and worship"
+              : "people are at their work, and those without are out for their errands"
+            : h < 21
+              ? "work is over; people are out for the evening, at a tavern or home with their families"
+              : "most have gone home; the taverns keep open until midnight";
+  const named = town.people
+    .filter((person) => person.named)
+    .slice(0, 12)
+    .map((person) => `${person.name}: ${spotWords(town, worldTownWhere(town, person.id, h, day))}`);
+  return `At this hour ${doing}.${named.length ? ` Where people are now, unless the story has them elsewhere: ${named.join("; ")}.` : ""}`;
 }
 
 // A visit in town, told on the next turn
@@ -940,8 +980,8 @@ export function worldTownMinutes(town: WorldTown, from: string, to: string): num
 }
 
 /** The people at a spot at an hour. */
-export function worldTownPeopleAt(town: WorldTown, at: string, hour: number): WorldPerson[] {
-  return town.people.filter((person) => worldTownWhere(town, person.id, hour) === at);
+export function worldTownPeopleAt(town: WorldTown, at: string, hour: number, day?: number): WorldPerson[] {
+  return town.people.filter((person) => worldTownWhere(town, person.id, hour, day) === at);
 }
 
 /** HD-2D towns (fork): a visit to a building the world never named, told by the client's words. */
@@ -972,9 +1012,10 @@ export function worldTownVisitText(
   visit: WorldTownVisit,
   hour: number,
   inside?: string,
+  day?: number,
 ): string {
   const settlement = game.world.places.find((place) => place.id === town.settlementId);
-  const there = worldTownPeopleAt(town, visit.to, hour)
+  const there = worldTownPeopleAt(town, visit.to, hour, day)
     .filter((person) => person.named)
     .slice(0, 6)
     .map((person) => `${person.name} (${person.role})`);

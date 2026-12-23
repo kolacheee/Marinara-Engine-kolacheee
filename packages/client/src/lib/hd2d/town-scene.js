@@ -28,6 +28,8 @@ import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
 import { has3dFolk, townFolk } from './folk3d/town-folk.js';
 import { pastimes } from './folk3d/pastimes.js';
+import { blockAt, roundOf, stayAt } from './rounds.js';
+import { peopleIndoors } from './indoors.js';
 import { rigNormals } from './folk3d/folk.js';
 import { figurePlane, PARTY_FIGURES, markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 import { crowdOf, standing, KID_SCALE, PX, CELL_W, CELL_H } from './people.js';
@@ -1524,15 +1526,20 @@ function buildWorld(spec, day, season, arriveAt) {
   const cellTopW = new Float32Array(MW * MH); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) cellTopW[I(x, y)] = cellTop[I(x, y)] ? cellTop[I(x, y)] + hAt(x + .5, y + .5) : -99;
   const topW = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? -99 : cellTopW[I(x, y)];   // roof height above sea level, -99 where nothing stands
   // ---------- the townsfolk: every resident has a home, most a workplace, and a day (the game's town schedule, W13) ----------
-  // work 07-18; at dusk (18-21) a third each to the square, the tavern or home (the same third every evening); home at night.
-  // The tavern's people keep it 11-24. Children, carers and the old run errands by day. Indoors = not drawn. ONE instanced draw for all.
+  // rounds.js gives everyone their day: the hour says what they are at, and the seconds on screen carry them from one place of
+  // it to the next, so the town goes on while the party stands still. Indoors = not drawn here (indoors.js draws the room the
+  // party is in). ONE instanced draw for all.
   const crowd = (() => {
     const rc = rngOf(seed * 53 + 11);
     const free = new Uint8Array(MW * MH); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) free[I(x, y)] = cellFree(x, y) ? 1 : 0;
     const nearFree = (x, y) => { const cx = Math.floor(x), cy = Math.floor(y); for (let rr = 0; rr < 3; rr++) for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) { const X = cx + dx, Y = cy + dy; if (X >= 0 && Y >= 0 && X < MW && Y < MH && free[I(X, Y)]) return I(X, Y); } return -1; };
     // places: every door (home, shop, inn), spots on the square, the gates
     const PL = []; const addP = (x, y, kind, hid) => { const c = nearFree(x, y); if (c < 0) return -1; const same = c === I(Math.floor(x), Math.floor(y)); PL.push({ x: same ? x : c % MW + .5, y: same ? y : Math.floor(c / MW) + .5, c, kind, hid }); return PL.length - 1; };
-    for (const h of houseInfo) if (h.door && !h.empty) addP(h.door[0], h.door[1], h.kind || 'home', h.hid);
+    for (const h of houseInfo) if (h.door && !h.empty && !HOUSES.find((q) => q.id === h.hid)?.owned) addP(h.door[0], h.door[1], h.kind || 'home', h.hid);
+    // the town's own buildings: where people pray, learn, drink and hold office
+    const publicKind = (h) => { const p = h.church ? 'parish' : h.guild ? 'guildhall' : h.planner || ''; return /parish|chapel|church|abbey|priory|minster|cathedral|temple|shrine|friary|mosque|monastery/.test(p) ? 'temple' : /school|academy|college/.test(p) ? 'school' : /courtinn|flophouse|hotel|hostel/.test(p) ? 'inn' : 'civic'; };
+    const placeId = (h) => (h.bid != null ? 'b' + h.bid : h.id);   // a house's own number is not a public building's
+    for (const h of [P.CHURCH, P.GUILD, ...(P.WORKS || []), ...(P.BENTRY || [])]) if (h?.door && !PL.some((q) => q.hid === placeId(h))) addP(h.door[0], h.door[1], publicKind(h), placeId(h));
     // refugees (the chronicle): a household to each tent of the camp, at home in the open
     for (const t of campTents) addP(t[0], t[1] + 1.1, 'camp');
     const sqCells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((at(x, y) === 'square' || at(x, y) === 'quay') && free[I(x, y)]) sqCells.push([x, y]);
@@ -1542,7 +1549,9 @@ function buildWorld(spec, day, season, arriveAt) {
     // seats people can walk up to: a spot of their own in front of each
     if (has3dFolk(FOLK)) for (const s of seatsAt) { if (HOUSES.some((h) => h.door && Math.hypot(h.door[0] - s.x, h.door[1] - s.z) < .7)) continue; const before = PL.length, p = addP(s.x + s.tx * .55, s.z + s.tz * .55, 'square'); if (p < 0) continue; const Q = PL[p]; if (Math.hypot(Q.x - s.x, Q.y - s.z) > 1.25) { PL.length = before; continue; } Q.seat = s; }
     const idx = (kind) => PL.map((p, i) => i).filter((i) => PL[i].kind === kind);
-    const homes = PL.map((p, i) => i).filter((i) => PL[i].kind === 'home' || PL[i].kind === 'shop' || PL[i].kind === 'camp'), shops = idx('shop'), inns = idx('inn'), squares = idx('square');
+    const homes = PL.map((p, i) => i).filter((i) => PL[i].kind === 'home' || PL[i].kind === 'shop' || PL[i].kind === 'camp'), shops = idx('shop'), inns = idx('inn'), squares = idx('square'), publics = PL.map((p, i) => i).filter((i) => PL[i].kind === 'civic' || PL[i].kind === 'temple' || PL[i].kind === 'school'), gates = [];
+    // where the watch stands: inside each gate the maps show
+    for (const C of folk) if (C.guard) { const p = addP(C.pos.x + (gates.length % 2 ? .9 : -.9), C.pos.y - 1.2, 'gate'); if (p >= 0) gates.push(p); }
     const fields = new Map(), q = new Int32Array(MW * MH);
     const field = (c) => { let f = fields.get(c); if (f) return f; f = new Int16Array(MW * MH).fill(-1); let h = 0, t = 0; f[c] = 0; q[t++] = c;
       while (h < t) { const i = q[h++], x = i % MW, d = f[i] + 1; if (x > 0 && free[i - 1] && f[i - 1] < 0) { f[i - 1] = d; q[t++] = i - 1; } if (x < MW - 1 && free[i + 1] && f[i + 1] < 0) { f[i + 1] = d; q[t++] = i + 1; }
@@ -1555,7 +1564,7 @@ function buildWorld(spec, day, season, arriveAt) {
       for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !h; d += .2) if (topW(Math.floor(x + ox), Math.floor(y + d)) - g0 > d * 1.12 - .15) h = 1; hid[sy * MW * HS + sx] = h; }
     const hiddenAt = (x, y) => { const sx = Math.floor(x * HS), sy = Math.floor(y * HS); return sx < 0 || sy < 0 || sx >= MW * HS || sy >= MH * HS ? 0 : hid[sy * MW * HS + sx]; };
     // households: 2-7 people (mean ~4.75, Laslett); shopkeepers work at home; others at a shop, the inn, a market spot; children, carers and the old run errands
-    const P_home = [], P_work = [], P_role = [], P_third = [], P_sc = [], P_spd = [], P_jit = [];
+    const P_job = [], P_home = [], P_work = [], P_role = [], P_third = [], P_sc = [], P_spd = [], P_jit = [];
     const CAP = window.CROWD_CAP || 5000;
     const HH = []; window.__HH = HH; P.HH = HH;   // households by door, read by the interior planner
     // household size follows the house: its tier (district) and its floor area (bays x storeys), so a one-bay cottage never holds six adults
@@ -1567,31 +1576,36 @@ function buildWorld(spec, day, season, arriveAt) {
       return Math.max(lo, Math.min(hi, base + (rich === 2 ? 4 : rich === 1 ? 1 : 0) + (d === 'poor' && bays >= 8 ? 2 + Math.floor(rc() * 2) : 0))); };
     for (const hm of homes) { const hs = HOUSES.find((q) => q.id === PL[hm].hid) || houseAt(PL[hm].x, PL[hm].y), size = hhSize(hs); const isShop = PL[hm].kind === 'shop'; const hh = { x: PL[hm].x, y: PL[hm].y, size, kids: 0, house: hs ? hs.id : null }; HH.push(hh);
       for (let k = 0; k < size && P_home.length < CAP; k++) { let role = 1, work = -1; const kid = k >= 2 && hh.kids < 5 && rc() < (size >= 7 || hs && (hs.dist === 'rich' || hs.dist === 'ware') ? .3 : .6);   // merchants keep servants   // big households are mostly servants, apprentices or lodgers
-        if (!kid && k < 2 && (k === 0 || rc() < .45)) { role = 0; const u = rc(); const pool = isShop && k === 0 ? [hm] : inns.length && u < .06 ? inns : shops.length && u < .62 ? shops : squares.length && u < .70 ? squares : homes; work = pool[0]; let bd = 1e9;   // work near home, mostly
+        if (!kid && k < 2 && (k === 0 || rc() < .45)) { role = 0; const u = rc(); const pool = isShop && k === 0 ? [hm] : inns.length && u < .06 ? inns : shops.length && u < .54 ? shops : squares.length && u < .62 ? squares : publics.length && u < .8 ? publics : homes; work = pool[0]; let bd = 1e9;   // work near home, mostly
           for (let t = 0; t < 3; t++) { const j = pool[Math.floor(rc() * pool.length)], d = Math.hypot(PL[j].x - PL[hm].x, PL[j].y - PL[hm].y); if (d < bd) { bd = d; work = j; } }
           if (inns.includes(work)) role = 3; if (!reach(hm, work)) { work = -1; role = 1; } }
-        if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_sc.push(kid ? KID_SCALE : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
+        if (kid) hh.kids++; P_job.push(kid ? 'child' : role === 3 ? 'tavern' : role === 0 ? (isShop && k === 0 ? 'keeper' : squares.includes(work) ? 'market' : publics.includes(work) ? 'clerk' : 'worker') : 'carer'); P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_sc.push(kid ? KID_SCALE : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
     const n = window.CROWD_N ? Math.min(window.CROWD_N, P_home.length) : P_home.length, residents = n;
-    // where someone wants to be at hour h: a place index, or -2 = free (errands)
-    // the square holds about three to two spots of an evening; past that the rest stay at home, so there is room to walk
-    let seats = 0; const seat = P_third.map((t) => (t === 0 ? seats++ : -1)), onSquare = (i) => (seat[i] >= 0 && seat[i] < squares.length * 1.5 ? squares[seat[i] % squares.length] : P_home[i]);
+    // a household needs one to mind it: the others who have no post work at a shop, on the square or at someone else's house
+    { const minded = new Set(); for (let i = 0; i < n; i++) { if (P_job[i] !== 'carer') continue; const hm = P_home[i]; if (!minded.has(hm)) { minded.add(hm); continue; } const u = rc(), pool = u < .4 ? shops : u < .55 ? squares.filter((p) => !PL[p].seat) : u < .85 ? homes : []; let w = -1, bd = 1e9;
+      for (let t = 0; t < 4 && pool.length; t++) { const j = pool[Math.floor(rc() * pool.length)], d = Math.hypot(PL[j].x - PL[hm].x, PL[j].y - PL[hm].y); if (j !== hm && d < bd) { bd = d; w = j; } }
+      if (w >= 0 && reach(hm, w)) { P_job[i] = PL[w].kind === 'square' ? 'market' : 'worker'; P_work[i] = w; P_role[i] = 0; } } }
+    // a watch walks the streets, by day and by night: about one in forty-five
+    { let left = Math.max(1, Math.round(n / 45)); const step = 7; for (let k = 0; k < n && left > 0; k++) { const i = (k * step + 3) % n; if ((P_job[i] === 'worker' && PL[P_work[i]]?.kind === 'home') || P_job[i] === 'carer') { P_job[i] = 'watch'; P_work[i] = -1; left--; } } }
+    // nobody's shop, inn, church or school stands without hands: whoever lives nearest and has no fixed place of work takes it on
+    for (const p of [...inns, ...publics, ...shops]) { let has = 0; for (let i = 0; i < n; i++) if (P_work[i] === p) has++; for (let need = (PL[p].kind === 'inn' ? 3 : PL[p].kind === 'shop' ? 1 : 2) - has; need > 0; need--) { let best = -1, bd = 60; for (let i = 0; i < n; i++) if (P_job[i] === 'carer' || (P_job[i] === 'worker' && PL[P_work[i]]?.kind === 'home')) { const d = Math.hypot(PL[P_home[i]].x - PL[p].x, PL[P_home[i]].y - PL[p].y) + (P_job[i] === 'carer' ? 9 : 0); if (d < bd && reach(P_home[i], p)) { bd = d; best = i; } } if (best < 0) break; P_work[best] = p; P_role[best] = PL[p].kind === 'inn' ? 3 : 0; P_job[best] = PL[p].kind === 'inn' ? 'tavern' : PL[p].kind === 'shop' ? 'keeper' : 'clerk'; } }
     const LATE = XK?.neon ? 27 : XK ? 23 : 21;   // when the evening crowd goes home: the stacks' night market runs till three, the newer settings till eleven
-    const want = (i, h) => { h = ((h - P_jit[i]) % 24 + 24) % 24; const role = P_role[i], home = P_home[i];
-      if (WX.indoors && ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) < WX.indoors) return home;   // the weather keeps them in
-      if (role === 3) return h >= 11 ? P_work[i] : home;
-      if (h >= 7 && h < 18) return role === 0 ? (P_work[i] >= 0 ? P_work[i] : -2) : -2;
-      if ((h >= 21 && h < LATE) || h < LATE - 24) return i % 5 === 0 ? (P_third[i] === 1 && inns.length ? inns[i % inns.length] : onSquare(i)) : home;   // a late few stay out
-      if (h >= 18 && h < 21) { const t = P_third[i]; if (t === 1 && inns.length) return inns[i % inns.length]; if (t === 2) return home; return onSquare(i); }
-      return home; };
+    // the few nearest places of a kind to a home that can be walked to; each person has their own order of them
+    const nearby = new Map(), POOL = { shop: shops, inn: inns, home: homes, gate: gates, temple: publics.filter((p) => PL[p].kind === 'temple'), school: publics.filter((p) => PL[p].kind === 'school'), civic: publics.filter((p) => PL[p].kind === 'civic'), square: squares.filter((p) => !PL[p].seat), seat: squares.filter((p) => PL[p].seat) };
+    const nearOf = (hm, kind) => { const k = hm + kind; let l = nearby.get(k); if (!l) { const H = PL[hm], most = kind === 'square' ? 14 : kind === 'seat' ? 8 : kind === 'home' ? 7 : kind === 'shop' ? 6 : 3; l = (POOL[kind] || []).map((p) => [Math.hypot(PL[p].x - H.x, PL[p].y - H.y), p]).filter(([, p]) => p !== hm).sort((u, v) => u[0] - v[0]).slice(0, most * 2).filter(([, p]) => reach(hm, p)).slice(0, most).map(([, p]) => p); nearby.set(k, l); } return l; };
+    const days = new Array(n).fill(null); let dayNo = S.dayNo ?? 0;
+    const dayOf = (i) => (days[i] ??= roundOf(i + seed * 13, { job: P_job[i], home: P_home[i], work: P_work[i] }, (kind, k) => { const l = nearOf(P_home[i], kind); return l.length ? l[(k * 5 + i * 3 + (i >> 3)) % l.length] : -1; }, { late: LATE, day: dayNo, rest: dayNo > 0 && dayNo % 7 === 0, lit: !!XK?.neon }));
+    const sk = new Uint16Array(n), stay = new Float32Array(n), plan = new Array(n).fill(null), indoorsy = (i) => WX.indoors && ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) < WX.indoors;
+    // where someone wants to be at hour h: a place's number
+    const wantStop = (i, B) => { const s = B.stops[sk[i] % B.stops.length], out = PL[s.p]?.kind; return indoorsy(i) && B.doing !== 'beat' && (out === 'square' || out === 'gate') ? { p: P_home[i], stay: s.stay } : s; };
+    const want = (i, h) => wantStop(i, blockAt(dayOf(i), h)).p;
     const ST_IN = 0, ST_WALK = 1, ST_STAND = 2;
     const st = new Uint8Array(n), at0 = new Int32Array(n), dest = new Int32Array(n), until = new Float32Array(n), errand = new Uint8Array(n);
     const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n);
     const row = new Uint8Array(n);   // which side of them shows: front, side, back
-    const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp');
+    const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp' || PL[p].kind === 'gate');
     const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
-    const arrive = (i, p, clock) => { at0[i] = p; if (outdoor(p)) { st[i] = ST_STAND; until[i] = clock + (5 + rc() * 25) / 60; } else st[i] = ST_IN; if (errand[i] && p !== P_home[i]) until[i] = clock + (outdoor(p) ? (P_role[i] === 2 ? 30 + rc() * 60 : 15 + rc() * 35) : 10 + rc() * 25) / 60; else if (errand[i]) { errand[i] = 0; until[i] = clock + (90 + rc() * 120) / 60; } };   // an errand or two a day: walking takes real seconds, so time at home is long
-    const errandPick = (i) => { const u = rc(), pool = u < (P_role[i] === 2 ? .8 : .45) && squares.length ? squares : shops.length && u < .85 ? shops : homes, H = PL[P_home[i]]; let best = pool[0], bd = 1e9;   // the nearest of a few: people shop close to home
-      for (let k = 0; k < 4; k++) { const j = pool[Math.floor(rc() * pool.length)], d = Math.hypot(PL[j].x - H.x, PL[j].y - H.y); if (d < bd) { bd = d; best = j; } } return best; };
+    const arrive = (i, p) => { at0[i] = p; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(wantStop(i, plan[i] ?? blockAt(dayOf(i), S.hour)), rc()); };
     // those with one thing to do all day: hands in the fields, anglers at the water's edge, someone who plays on the square
     const extras = []; if (has3dFolk(FOLK)) { const take = (list, k) => { const out = []; for (let i = 0; i < k && list.length; i++) out.push(...list.splice(Math.floor(rc() * list.length), 1)); return out; }, fieldsC = [], edge = [], WET = new Set(['river', 'sea', 'stream']);
       for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!free[I(x, y)]) continue; const k = at(x, y); if (k === 'field') fieldsC.push([x, y]); else if (k === 'quay' || k === 'pier') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (WET.has(at(x + dx, y + dy))) { edge.push([x, y, dx, dy]); break; } }
@@ -1599,33 +1613,38 @@ function buildWorld(spec, day, season, arriveAt) {
       for (const [x, y, dx, dy] of take(edge, Math.min(4, Math.ceil(edge.length / 12)))) { const s = { x: x + .5 + dx * .36, z: y + .5 + dy * .36, h: .02, tx: dx, tz: dy }; extras.push({ x: x + .5, y: y + .5, from: 5, to: 20, own: { name: 'fish', seat: s } }); }
       // whoever plays keeps clear of stalls and seats, and nobody else is sent to stand on the same spot
       const stage = squares.map((p) => { const Q = PL[p]; return [p, Math.min(4, ...[...stallSpots, ...seatsAt.map((t) => [t.x, t.z]), ...solids.map((b) => [Math.max(b[0], Math.min(Q.x, b[2])), Math.max(b[1], Math.min(Q.y, b[3]))])].map(([a, b]) => Math.hypot(a - Q.x, b - Q.y)))]; }).filter(([p, d]) => !PL[p].seat && d > .9).sort((a, b) => b[1] - a[1])[0]?.[0]; if (stage !== undefined) { const Q = PL[stage]; for (let k = squares.length - 1; k >= 0; k--) if (Math.hypot(PL[squares[k]].x - Q.x, PL[squares[k]].y - Q.y) < 1.35 && squares.length > 3) squares.splice(k, 1); } if (stage !== undefined) extras.push({ x: PL[stage].x, y: PL[stage].y, from: 16, to: 22.5, music: true, own: { name: 'lute', face: [PL[stage].x + .6, PL[stage].y + 9] } }); }
-    const h0 = S.hour;
-    for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; row[i] = rc() < .6 ? 0 : 1;
-      const w = want(i, h0); let p = w === -2 ? (rc() < .3 ? errandPick(i) : P_home[i]) : w; if (w === -2 && p !== P_home[i]) errand[i] = 1;
-      at0[i] = p; const P0 = PL[p]; ax[i] = P0.x + (outdoor(p) && !P0.seat ? ox[i] : 0); ay[i] = P0.y + (outdoor(p) && !P0.seat ? oy[i] : 0); st[i] = outdoor(p) ? ST_STAND : ST_IN; until[i] = h0 + (p === P_home[i] && w === -2 ? rc() * 6 : rc() * .5); }
     // the settings with 3D people: residents first, then those who stand at the stalls and gates
-    const F3 = has3dFolk(FOLK) ? townFolk([...Array.from({ length: n }, (_, i) => ({ seed: seed * 977 + i, kid: P_role[i] === 2, home: P_home[i] })), ...folk.map((C, i) => ({ seed: seed * 31 + i * 7 + 5, role: C.guard ? 'guard' : 'keeper', turn: C.guard ? 0 : 1.2 })), ...extras.map((E, i) => ({ seed: seed * 17 + i * 13 + 3, turn: E.turn }))], { set: FOLK, people: opts.people, seed }) : null;
+    const F3 = has3dFolk(FOLK) ? townFolk([...Array.from({ length: n }, (_, i) => ({ seed: seed * 977 + i, kid: P_role[i] === 2, home: P_home[i], role: P_job[i] === 'watch' ? 'guard' : P_job[i] === 'keeper' || P_job[i] === 'tavern' ? 'keeper' : undefined })), ...folk.map((C, i) => ({ seed: seed * 31 + i * 7 + 5, role: C.guard ? 'guard' : 'keeper', turn: C.guard ? 0 : 1.2 })), ...extras.map((E, i) => ({ seed: seed * 17 + i * 13 + 3, turn: E.turn }))], { set: FOLK, people: opts.people, seed }) : null;
     const FK = F3 ? null : crowdOf(FOLK, seed, Array.from({ length: n }, (_, i) => ({ kid: P_role[i] === 2, home: P_home[i] })), opts.people), mesh = F3 ? F3.group : FK.mesh, hgt = FK?.height; scene.add(mesh);
+    for (let i = 0; i < n; i++) if (P_job[i] === 'carer' && F3?.who(i).old) P_job[i] = 'old';
+    let clockC = 0, lastHour = S.hour;
+    // everyone where the hour has them, some way into it: when the town opens, and after a jump of the clock
+    const settle = (h) => { lastHour = h; for (let i = 0; i < n; i++) { const B = plan[i] = blockAt(dayOf(i), h); let u = rc() * B.stops.reduce((a, s) => a + Math.min(400, s.stay[0] + s.stay[1]), 0); sk[i] = 0; for (let k = 0; k < B.stops.length; k++) { u -= Math.min(400, B.stops[k].stay[0] + B.stops[k].stay[1]); if (u <= 0) { sk[i] = k; break; } }
+      const s = wantStop(i, B); let p = s.p; if (p < 0 || !reach(P_home[i], p)) p = P_home[i]; const P0 = PL[p], own = outdoor(p) && !P0.seat ? 1 : 0; at0[i] = p; ax[i] = P0.x + ox[i] * own; ay[i] = P0.y + oy[i] * own; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(s, rc()) * rc(); } };
+    for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; row[i] = rc() < .6 ? 0 : 1; }
+    settle(S.hour);
     const PT = F3 ? pastimes({ count: n + folk.length + extras.length, who: F3.who, seats: seatsAt }) : null, bard = extras.find((E) => E.music), stage = bard && [bard.x, bard.y], standsAt = (j) => (j < n && st[j] === ST_STAND ? [ax[j], ay[j]] : null), close = [], ask = { at: standsAt, near: close };
     extras.forEach((E, k) => PT.set(n + folk.length + k, E.own)); folk.forEach((C, k) => { if (C.stall) PT.set(n + k, { name: 'offer', face: [C.pos.x + 4, C.pos.y + 1.5] }); });
     const bg = new THREE.CircleGeometry(.24, 16); bg.rotateX(-Math.PI / 2);
     const blobs = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false }), Math.max(1, n)); blobs.frustumCulled = false; blobs.count = n; blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(blobs);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.18, 0, 0)), Q0 = new THREE.Quaternion(), Pv = new THREE.Vector3(), Sv = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 0);
-    const HB = new Int32Array(MW * MH), NX = new Int32Array(Math.max(1, n)); let clockC = 0, outside = 0;
+    const HB = new Int32Array(MW * MH), NX = new Int32Array(Math.max(1, n)); let outside = 0;
+    // a stall stands open by day (the night market's far into the night); its keeper goes home when nobody is looking
+    const stallHours = (hour) => (hour >= 6.8 && hour < (XK?.neon ? 24 : XK ? 20.5 : 18.6)) || (XK?.neon && hour < 3), stallOpen = (C, hour, partyPos) => { const open = stallHours(hour); if (C.shut === undefined || partyPos.every((p) => Math.hypot(p.x - C.pos.x, p.y - C.pos.y) > 11)) C.shut = !open; return !C.shut; };
     const cellOf = (x, y) => I(Math.min(MW - 1, Math.max(0, Math.floor(x))), Math.min(MH - 1, Math.max(0, Math.floor(y))));
-    const update = (dt, partyPos, hour) => { clockC += dt; F3?.begin(F3.group.parent?.parent ? cam : null); PT?.tick(dt); const playing = bard && hour >= bard.from && hour < bard.to; HB.fill(-1); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }
+    const update = (dt, partyPos, hour) => { clockC += dt; if ((S.dayNo ?? 0) !== dayNo) { dayNo = S.dayNo ?? 0; days.fill(null); }
+      { const jump = Math.abs(((hour - lastHour + 36) % 24) - 12); if (jump > .75) settle(hour); else lastHour = hour; } F3?.begin(F3.group.parent?.parent ? cam : null); PT?.tick(dt); const playing = bard && hour >= bard.from && hour < bard.to; HB.fill(-1); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }
       outside = 0;
       for (let i = 0; i < n; i++) { let moving = false;
         // the schedule: a few people a frame look at the clock (cheap), everyone within about a second
         if (((i + Math.floor(clockC * 60)) & 63) === 0 || st[i] === ST_STAND) {
-          const w = want(i, hour);
-          if (w === -2) { if (st[i] !== ST_WALK && hour >= until[i]) { if (at0[i] !== P_home[i]) { errand[i] = 1; goTo(i, P_home[i]); } else { errand[i] = 1; goTo(i, errandPick(i)); } } }
-          else if (st[i] !== ST_WALK && at0[i] !== w) { errand[i] = 0; goTo(i, w); }
-          else if (st[i] === ST_STAND && hour >= until[i] && squares.length) { const near = squares[Math.floor(rc() * squares.length)]; if (Math.hypot(PL[near].x - ax[i], PL[near].y - ay[i]) < 7) goTo(i, near); else until[i] = hour + .1; } }
+          const B = blockAt(dayOf(i), hour); let go = false;
+          if (B !== plan[i]) { plan[i] = B; sk[i] = 0; go = true; } else if (st[i] !== ST_WALK && B.stops.length > 1 && clockC >= stay[i]) { sk[i] = (sk[i] + 1) % B.stops.length; go = true; }
+          const w = wantStop(i, B).p; if (go && st[i] !== ST_WALK && w === at0[i]) stay[i] = clockC + stayAt(wantStop(i, B), rc()); else if (w >= 0 && st[i] !== ST_WALK && w !== at0[i]) { goTo(i, w); if (st[i] !== ST_WALK) { at0[i] = w; stay[i] = clockC + 20; } } else if (go && w >= 0 && st[i] === ST_WALK && dest[i] !== w && field(PL[w].c)[cellOf(ax[i], ay[i])] >= 0) dest[i] = w; }
         if (st[i] === ST_IN) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         if (st[i] === ST_WALK) { const T = PL[dest[i]], f = field(T.c), c = cellOf(ax[i], ay[i]); let tx, ty;
           if (f[c] < 0) { st[i] = ST_IN; at0[i] = P_home[i]; }
-          else if (f[c] === 0) { const own = outdoor(dest[i]) && !T.seat ? 1 : 0; tx = T.x + ox[i] * own; ty = T.y + oy[i] * own; if (Math.hypot(tx - ax[i], ty - ay[i]) < .2) { arrive(i, dest[i], hour); tx = undefined; } }
+          else if (f[c] === 0) { const own = outdoor(dest[i]) && !T.seat ? 1 : 0; tx = T.x + ox[i] * own; ty = T.y + oy[i] * own; if (Math.hypot(tx - ax[i], ty - ay[i]) < .2) { arrive(i, dest[i]); tx = undefined; } }
           else { let best = c, bv = f[c]; const x0 = c % MW, y0 = (c / MW) | 0;
             for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x0 + dx, Y = y0 + dy; if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue; const k = I(X, Y);
               if (!free[k] || f[k] < 0) continue; if (dx && dy && (!free[I(x0 + dx, y0)] || !free[I(x0, y0 + dy)])) continue; const v = f[k] + (dx && dy ? .4 : 0); if (v < bv) { bv = v; best = k; } }
@@ -1637,7 +1656,7 @@ function buildWorld(spec, day, season, arriveAt) {
             for (const p of partyPos) if (Math.hypot(nx - p.x, ny - p.y) < .42 && Math.hypot(nx - p.x, ny - p.y) < Math.hypot(ax[i] - p.x, ay[i] - p.y)) pb = true;   // never walk through the party: wait instead
             if (!pb) { if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } else if (!hits(ax[i] + (tx - ax[i]) / d * sp, ay[i] + (ty - ay[i]) / d * sp, .14)) { ax[i] += (tx - ax[i]) / d * sp; ay[i] += (ty - ay[i]) / d * sp; }
               else { ox[i] *= .5; oy[i] *= .5; const bx = Math.floor(tx - ox[i]) + .5, by = Math.floor(ty - oy[i]) + .5, bd = Math.hypot(bx - ax[i], by - ay[i]) || 1; ax[i] += (bx - ax[i]) / bd * Math.min(sp, bd); ay[i] += (by - ay[i]) / bd * Math.min(sp, bd); } }   // wedged on a prop corner: walk the cell centres, which are always clear
-            if (!pb && f[c] <= 1 && Math.abs(ax[i] - (nx - vx * sp)) + Math.abs(ay[i] - (ny - vy * sp)) < 1e-4 && Math.hypot(T.x - ax[i], T.y - ay[i]) < 1.2) { arrive(i, dest[i], hour); continue; }   // a door step a prop half-covers: close enough, go in
+            if (!pb && f[c] <= 1 && Math.abs(ax[i] - (nx - vx * sp)) + Math.abs(ay[i] - (ny - vy * sp)) < 1e-4 && Math.hypot(T.x - ax[i], T.y - ay[i]) < 1.2) { arrive(i, dest[i]); continue; }   // a door step a prop half-covers: close enough, go in
             moving = !pb; if (vx < -.05) face[i] = -1; else if (vx > .05) face[i] = 1; row[i] = Math.abs(vx) >= Math.abs(vy) * .8 ? 1 : vy > 0 ? 0 : 2; } }
         if (st[i] === ST_STAND) { let vx = 0, vy = 0; const cx = Math.floor(ax[i]), cy = Math.floor(ay[i]);
           for (let yy = cy - 1; yy <= cy + 1; yy++) for (let xx = cx - 1; xx <= cx + 1; xx++) { if (xx < 0 || yy < 0 || xx >= MW || yy >= MH) continue; for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) { if (j === i) continue; const qx = ax[i] - ax[j], qy = ay[i] - ay[j], dd = Math.hypot(qx, qy); if (dd < .7) { if (dd < 1e-3) { vx += Math.cos(ph[i]); vy += Math.sin(ph[i]); } else { vx += qx / dd * (.7 - dd); vy += qy / dd * (.7 - dd); } } } }
@@ -1654,14 +1673,21 @@ function buildWorld(spec, day, season, arriveAt) {
         const s = P_sc[i];
         const gy = hAt(ax[i], ay[i]); Pv.set(ax[i], hgt * s / 2 - 1 / 32 + gy, ay[i] + .05); Sv.set(s, s, s); M.compose(Pv, Q, Sv); mesh.setMatrixAt(i, M);
         Pv.set(ax[i], .012 + gy, ay[i] + .07); Sv.set(1.5 * s, 1, .9 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); }
-      if (F3) { folk.forEach((C, k) => { const near = partyPos.find((p) => Math.hypot(C.pos.x - p.x, C.pos.y - p.y) < 1.8); F3.place(n + k, C.pos.x, hAt(C.pos.x, C.pos.y), C.pos.y, dt, near, C.stall ? PT.of(n + k, dt, { going: false }) : null); });
+      if (F3) { folk.forEach((C, k) => { if (C.stall && !stallOpen(C, hour, partyPos)) return; const near = partyPos.find((p) => Math.hypot(C.pos.x - p.x, C.pos.y - p.y) < 1.8); F3.place(n + k, C.pos.x, hAt(C.pos.x, C.pos.y), C.pos.y, dt, near, C.stall ? PT.of(n + k, dt, { going: false }) : null); });
         extras.forEach((E, k) => { if (hour < E.from || hour >= E.to) return; const act = PT.of(n + folk.length + k, dt, { x: E.x, z: E.y, going: false }); F3.place(n + folk.length + k, E.x, hAt(E.x, E.y), E.y, dt, act.look, act); }); F3.end(); }
       else { mesh.instanceMatrix.needsUpdate = true; FK.flush(); }
       blobs.instanceMatrix.needsUpdate = true; };
     update(0, [], S.hour);
     // the one out of doors nearest a spot (E speaks to them), or null
-    const nearest = (x, y, r) => { let best = null, bd = r; for (let i = 0; i < n; i++) { if (st[i] === ST_IN) continue; const d = Math.hypot(ax[i] - x, ay[i] - y); if (d < bd) { bd = d; best = { i, kid: P_role[i] === 2, d }; } } return best; };
-    return { get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
+    const nearest = (x, y, r) => { let best = null, bd = r; for (let i = 0; i < n; i++) { if (st[i] === ST_IN) continue; const d = Math.hypot(ax[i] - x, ay[i] - y); if (d < bd) { bd = d; best = { i, kid: P_role[i] === 2, job: P_job[i], doing: plan[i]?.doing, d }; } } return best; };
+    // who is in a building at this hour, and who else may drop in (indoors.js)
+    const inside = (h) => { if (!F3 || !h || h.owned || h.empty) return null; const id = placeId(h), here = [], due = [], one = (i, p, B) => ({ i, who: F3.who(i), seed: seed * 977 + i, kid: P_role[i] === 2, job: P_job[i], doing: B.doing, staff: P_work[i] === p && B.doing !== 'pray' || (P_work[i] === p && P_job[i] === 'clerk'), lives: P_home[i] === p, brief: B.stops.length > 1 && P_work[i] !== p && P_home[i] !== p });
+      for (let i = 0; i < n; i++) { const p = at0[i], B = plan[i]; if (st[i] === ST_IN && PL[p].hid === id && PL[p].hid !== undefined) here.push(one(i, p, B)); else if (due.length < 10) { const q = B.stops.find((s) => PL[s.p]?.hid === id && PL[s.p]?.hid !== undefined && s.stay[1] < 1e5); if (q && P_home[i] !== q.p && P_work[i] !== q.p) due.push({ ...one(i, q.p, B), brief: true }); } }
+      const pl = PL.find((q) => q.hid === id); for (const q of [...here, ...due]) if (q.brief) q.doing = pl?.kind === 'shop' ? 'shopping' : pl?.kind === 'inn' ? 'tavern' : pl?.kind === 'temple' ? 'pray' : 'visit';
+      if (pl?.kind === 'school' || pl?.kind === 'temple') { const pupils = here.filter((q) => q.doing === 'lessons'), clerk = here.find((q) => q.staff); if (clerk && pupils.length) clerk.doing = 'lessons'; }
+      return { here, due }; };
+    const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
+    return { inside, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
@@ -1850,7 +1876,7 @@ function fill() { opts.onLabel?.(world ? world.P.label : ''); }
 
 const keys = new Set();
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-on(window, 'keydown', (e) => { if (!owns()) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && !IN && world) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); e.preventDefault(); return; } const h = doorNear(1.0); if (h) { enterHouse(h); e.preventDefault(); return; } const who = talkNear(); if (who) { opts.onTalk?.(who); e.preventDefault(); return; } }
+on(window, 'keydown', (e) => { if (!owns()) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (IN && e.code === 'KeyE' && !e.repeat) { const who = talkIndoors(); if (who) { opts.onTalk?.(who); e.preventDefault(); } return; } if (e.code === 'KeyE' && !e.repeat && !IN && world) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); e.preventDefault(); return; } const h = doorNear(1.0); if (h) { enterHouse(h); e.preventDefault(); return; } const who = talkNear(); if (who) { opts.onTalk?.(who); e.preventDefault(); return; } }
   // wherever focus drifted (the city map, the seed box, the page itself), a movement key hands it back to the game view so held letters never open the accent picker
   if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement)) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 on(window, 'keyup', (e) => keys.delete(e.code));
@@ -2028,11 +2054,11 @@ function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD
 // Who E speaks to with no door at hand (Codex playtests: folk and stalls did nothing): a stall's keeper, a guard, a
 // passer-by. The story is told of it; the Game Master plays them.
 function talkNear() { const W = world; if (!W || !W.lead) return null; const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
-  for (const C of W.folk || []) { const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
+  for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
   for (const [sx, sz] of W.stalls || []) { const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here() }; } }
   for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field
   // a passer-by strolling past a stall doesn't take its place: they must stand well closer
-  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', where: here() };
+  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, where: here() };
   return best; }
 function doorNear(maxD = .7, L = world.lead) { let best = null, bd = maxD; for (const h of [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])]) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
 // test hook: walk into a hand-made plan (prop sheets)
@@ -2043,6 +2069,11 @@ const EASTERN_SWAP = { parish: 'temple', townhall: 'yamen', guildhall: 'yamen', 
 const SCRAP_SWAP = { courtinn: 'flophouse', mansion: 'bossmanor', townhall: 'bosshouse', guildhall: 'bosshouse', hospital: 'sickhouse', school: 'shelterschool' };
 const CHURCH_OF = { modern: 'churchm', cyber: 'megachurch', space: 'chapelspace' };
 function planOf(name, o) { return PLANNERS[(name === 'parish' && CHURCH_OF[opts.kit]) || (opts.kit === 'cyber' && name === 'courtinn' && 'capsule') || (opts.kit === 'space' && name === 'courtinn' && 'hostel') || (opts.kit === 'scrap' && SCRAP_SWAP[name]) || (MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || ((opts.kit === 'modern' || opts.kit === 'cyber' || opts.kit === 'space') && NOW_SWAP[name]) || (opts.kit === 'eastern' && EASTERN_SWAP[name]) || name](o); }
+/** The people of the building the party is in, at this hour. */
+function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour; const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
+  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18 }); }
+/** Who stands or sits next to the party in a room: E speaks to them. */
+function talkIndoors() { const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: S.hq, stair: null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
@@ -2053,9 +2084,9 @@ function enterHouse(h, o = {}) {
   if (pl && opts.kit && !v) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: S.hq, stair: o.stair || window.STAIR || null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day });
-  if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); opts.onEnter?.(doorInfo(h));
+  if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
-function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; W.dispose(); IN = null; keys.clear();
+function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
   L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x + ax / n * .3 * (i + 1), L.pos.y + ay / n * .3 * (i + 1)));
@@ -2063,22 +2094,23 @@ function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellar
   if (world.hits(L.pos.x, L.pos.y)) { const c = world.nearFree(Math.floor(L.pos.x), Math.floor(L.pos.y)); L.pos.set(c[0] + .5, c[1] + .5); world.party.slice(1).forEach((C) => C.pos.copy(L.pos)); }
   world.leftDoor = h; makeComposer(MS); tick(0, true); opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
-  W.tick(dt, [vx, vy]); $('fade').style.opacity = W.fade;
+  if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
+  W.tick(dt, [vx, vy]); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   const pr = $('prompt'); if (W.prompt) { pr.hidden = false; pr.textContent = 'Stairs: W to go up, S to go down'; } else if (W.hint) { pr.hidden = false; pr.textContent = 'Cellar hatch: E to climb down'; } else pr.hidden = true;
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
   if (W.exited) leaveHouse(); }
-const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
+const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, talkIndoors, fillRoom, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
 setWeather(S.weather || 'clear');
 
-Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, season: opts.season || S.season, hq: opts.hq ?? S.hq });
+Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, hq: opts.hq ?? S.hq });
 S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 load(opts.arriveAt || null);
 if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fetched behind the standing town for when a door is opened
 const api = {
   S, __in, __walk, get world() { return world; }, get inside() { return IN; },
-  setHour(h) { if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day && !world.switching) { world.switching = true; S.day = d; load(world.lead.cell); } },
+  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day && !world.switching) { world.switching = true; S.day = d; load(world.lead.cell); } },
   setSeason(s) { if (s && s !== S.season && world) { S.season = s; load(world.lead.cell); } },
   setWeather(w) { setWeather(w || 'clear'); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },

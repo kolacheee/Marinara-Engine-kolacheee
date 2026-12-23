@@ -250,9 +250,9 @@ export function worldTownHd2dBriefFromMetadata(
   return parsed.success ? parsed.data : null;
 }
 
-/** What the Game Master is told of the 3D town the party is in, once it is there. */
-export function worldTownHd2dBriefText(brief: WorldTownHd2dBrief, settlementName: string): string {
-  return `<town_layout>\nThe party is in ${settlementName}, walking its streets. ${brief.text}\nUse these streets, quarters and landmarks when the party moves about the town.\n</town_layout>`;
+/** What the Game Master is told of the 3D town the party is in, once it is there; `hours`: what its people are at now (worldTownHoursText). */
+export function worldTownHd2dBriefText(brief: WorldTownHd2dBrief, settlementName: string, hours?: string): string {
+  return `<town_layout>\nThe party is in ${settlementName}, walking its streets. ${brief.text}\n${hours ? `${hours}\n` : ""}Use these streets, quarters and landmarks when the party moves about the town.\n</town_layout>`;
 }
 
 // ── The town as first seen, kept with the game (the chronicle draws over it, never moves its streets) ──

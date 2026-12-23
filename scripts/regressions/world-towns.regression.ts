@@ -25,6 +25,7 @@ import {
   worldTownDoor,
   worldTownMinutes,
   worldTownTier,
+  worldTownHoursText,
   worldTownWhere,
   type GameWorld,
 } from "../../packages/shared/src/index.js";
@@ -147,6 +148,15 @@ try {
     "someone is in the square at dusk",
   );
   assert.equal(worldTownWhere(town, worker.id, 23), town.homeOf[worker.id], "home at night");
+  // Midday meals: nobody without a post spends it anywhere but home, a tavern or the square; a rest day keeps workplaces shut.
+  for (const person of town.people) {
+    const noon = worldTownWhere(town, person.id, 12.5);
+    assert.ok([town.workOf[person.id], town.homeOf[person.id], taverns[0], "square"].includes(noon), "a place to eat");
+  }
+  if (!taverns.includes(town.workOf[worker.id]!))
+    assert.notEqual(worldTownWhere(town, worker.id, 10, 7), town.workOf[worker.id], "no work on a rest day");
+  assert.match(worldTownHoursText(town, 3), /the town sleeps/u);
+  assert.match(worldTownHoursText(town, 10, 3), /at their work/u);
   const known = game.kit.people?.roles.find((role) => role.tags?.some((tag) => city.tags.includes(tag)));
   if (known && town.people.some((person) => person.role === known.label)) {
     assert.ok(

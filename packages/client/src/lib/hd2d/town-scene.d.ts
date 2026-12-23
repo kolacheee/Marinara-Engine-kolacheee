@@ -30,6 +30,8 @@ export interface Hd2dCompany {
 export interface Hd2dTownOptions {
   spec: Record<string, unknown>;
   hour?: number;
+  /** The game's day number: every seventh is a rest day in town. */
+  day?: number;
   season?: string;
   hq?: boolean;
   /** The setting's interior kit (kits.js interiorKitFor): houses entered are furnished for that world. */
@@ -56,7 +58,14 @@ export interface Hd2dTownOptions {
   onEnter?: (door: Hd2dDoor) => void;
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
   onTalk?: (who: {
-    kind: "stall" | "guard" | "person" | "child" | "company";
+    kind: "stall" | "guard" | "person" | "child" | "company" | "indoors";
+    /** Their work and what they are at just now (rounds.js). */
+    job?: string;
+    doing?: string;
+    /** Indoors: they work there, they live there, and what the building is. */
+    staff?: boolean;
+    lives?: boolean;
+    building?: string | null;
     /** For the company's own: which piece. */
     what?: "cart" | "stall" | "field";
     where: string | null;
@@ -67,7 +76,8 @@ export interface Hd2dTownOptions {
   onSave?: (at: { tcell: number; hour: number }) => void;
 }
 export interface Hd2dTownApi {
-  setHour(hour: number): void;
+  /** `day`: the game's day number, for rest days. */
+  setHour(hour: number, day?: number): void;
   setSeason(season: string): void;
   /** The weather where the party stands (WeatherType): sky, light, fog, what falls, and how many stay in. */
   setWeather(weather: string | null): void;

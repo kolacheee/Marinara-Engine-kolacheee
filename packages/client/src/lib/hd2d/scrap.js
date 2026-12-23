@@ -60,7 +60,7 @@ export function planBossHouse(opt = {}) {
   const A = props(rooms), P = A.P;
   P('dais', c - 2, hy - 3, 4, 3, 0, { walk: 1 }); P('chairstate', c - 1, hy - 1, 1, 1, 0); P('crate', c - 2, hy - 1, 1, 1, 0); P('crate', c + 1, hy - 1, 1, 1, 0);   // the seat on its crates, against the back wall
   P('longtable', c - 2, 4, 4, 1, 0, { nochair: 1 }); for (let x = c - 2; x <= c + 1; x++) { P('stool', x, 3, 1, 1, 2); P('stool', x, 5, 1, 1, 0); }   // the lieutenants' table clear of the street door (QC r3)
-  P('desk', a, 0, 1, 1, 1); P('stool', a + 1, 0, 1, 1, 3); P('shelf', a, 6, 1, 1, 1); P('brazier', k - 1, hy - 4, 1, 1, 0); P('armsrack', k - 1, 2, 1, 1, 3);
+  P('desk', a, 0, 1, 1, 1); P('stool', a + 1, 0, 1, 1, 3); P('shelf', a, hy - 4, 1, 1, 1); P('brazier', k - 1, hy - 4, 1, 1, 0); P('armsrack', k - 1, 2, 1, 1, 3);
   P('kingbed', 0, N - 1, 2, 2, 1); P('chest', 0, hy + 1, 1, 1, 1); P('crate', a - 1, N, 1, 1, 3); P('hanging', a - 2, hy, 1, 1, 2);
   for (let x = a; x < b - 1; x += 2) P('armsrack', x, N, 1, 1, 0); P('coffer', b - 1, hy + 1, 1, 1, 3); P('crate', b - 1, N - 1, 1, 1, 3);
   P('wagon', 1, 2, 2, 3, 0); P('barrel', 0, hy - 1, 1, 1, 1); P('barrel', a - 1, 0, 1, 1, 3); P('workbench', 0, 6, 1, 2, 1);

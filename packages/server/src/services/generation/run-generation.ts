@@ -409,6 +409,7 @@ import {
   worldTownVisitFromMetadata,
   worldTownHd2dBriefFromMetadata,
   worldTownHd2dBriefText,
+  worldTownHoursText,
   worldTownHd2dSpotsFromMetadata,
   worldTownVisitSchema,
   worldTownVisitTags,
@@ -2698,6 +2699,7 @@ export function createGenerationRunner(
               })()
             : Promise.resolve(null));
       const turnHour = Number((chatMeta.gameTime as { hour?: unknown } | undefined)?.hour ?? 8) || 0;
+      const turnDay = Number((chatMeta.gameTime as { day?: unknown } | undefined)?.day ?? 0) || 0;
       // Taken before the tracker baseline below is read, so a pick between the two still counts as made since.
       const npcPortraitsAtStart = (chatMeta.trackerNpcPortraits ?? {}) as NonNullable<
         ChatMetadata["trackerNpcPortraits"]
@@ -6427,7 +6429,7 @@ export function createGenerationRunner(
                 const visitInside = visit && visitTown ? worldInterior(promptWorld, visitTown, visit.to) : null;
                 const visitLine =
                   visit && visitTown
-                    ? `${worldTownVisitText(promptWorld, visitTown, visit, turnHour, visitInside ? worldInteriorWords(visitInside, worldKitArtFamily(promptWorld.kit)) : undefined)}\n`
+                    ? `${worldTownVisitText(promptWorld, visitTown, visit, turnHour, visitInside ? worldInteriorWords(visitInside, worldKitArtFamily(promptWorld.kit)) : undefined, turnDay)}\n`
                     : "";
                 // HD-2D towns (fork): the town's own streets, quarters and landmarks, while the party walks it.
                 const hd2dBrief = worldTownHd2dBriefFromMetadata(chatMeta);
@@ -6437,8 +6439,11 @@ export function createGenerationRunner(
                   worldTownHd2dSpotsFromMetadata(chatMeta)[0]?.settlementId === hd2dBrief.settlementId
                     ? promptWorld.world.places.find((place) => place.id === hd2dBrief.settlementId)
                     : undefined;
+                const hd2dTown = hd2dPlace ? worldTown(promptWorld, hd2dPlace.id, present) : null;
                 const layoutLine =
-                  hd2dBrief && hd2dPlace ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name)}\n` : "";
+                  hd2dBrief && hd2dPlace
+                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay) : undefined)}\n`
+                    : "";
                 // Homes bought or rented at a door since the last turn (fork): the Game Master narrates them.
                 const homesTold = (await turnHomesPromise).length
                   ? readToldLedger((await turnHomesPromise).join("")).flatMap((entry) => {

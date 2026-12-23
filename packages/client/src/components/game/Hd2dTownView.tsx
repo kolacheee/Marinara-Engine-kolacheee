@@ -44,7 +44,7 @@ import { ApiError } from "../../lib/api-client";
 import { showConfirmDialog } from "../../lib/app-dialogs";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartySpriteSheets } from "./PartySpriteArt";
-import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dWhere } from "../../lib/hd2d/town-scene";
+import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dTownOptions, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
 import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
 
@@ -107,6 +107,40 @@ const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap
     ],
   };
 };
+
+/** Someone in town in the story's words: their work, and what they are at when the party comes up to them. */
+function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0]): string {
+  const child = who.kind === "child";
+  if (who.doing === "sleep") return child ? "a sleeping child" : "someone asleep";
+  const job: Record<string, string> = {
+    keeper: "a shopkeeper",
+    clerk: "one of the staff",
+    tavern: "one of the house's people",
+    market: "a trader",
+    watch: "a watchman on patrol",
+    old: "an elderly local",
+  };
+  const doing: Record<string, string> = {
+    meal: "having a meal",
+    cook: "cooking",
+    pray: "at prayer",
+    lessons: child ? "at lessons" : "teaching",
+    play: "playing",
+    tavern: "with a drink",
+    shopping: "out shopping",
+    stroll: "out for a stroll",
+    visit: "on a visit",
+    sit: "sitting down for a while",
+    chores: "at their chores",
+    family: "with their family",
+    work: who.staff ? "at work" : "on the way about their work",
+    serve: "serving guests",
+  };
+  const name = child ? "a child" : ((who.staff || who.kind === "person" ? job[who.job ?? ""] : null) ?? "a local");
+  return [name, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
+    .filter(Boolean)
+    .join(" ");
+}
 
 export function Hd2dTownView({
   chatId,
@@ -190,6 +224,7 @@ export function Hd2dTownView({
   const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + homesKey : "";
   const clockMinutes = time ? (time.day * 24 + time.hour) * 60 + time.minute + pendingMinutes : null;
   const hour = clockMinutes === null ? 11 : (clockMinutes / 60) % 24;
+  const day = clockMinutes === null ? 0 : Math.floor(clockMinutes / 1440);
   const held = overworld?.seasons;
   const season = sceneSeason(
     (settlementId && held?.[settlementId]) || held?.["*"] || (time ? worldDrawnSeason(game, time.day) : undefined),
@@ -211,8 +246,8 @@ export function Hd2dTownView({
   const weatherIcon = weatherArt && weather ? weatherArt.frames[overworldWeatherIcon(weather, Math.floor(hour))] : null;
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartySpriteSheets() ?? null;
-  const live = useRef({ hour, season, canWalk, town, spots, sceneWeather, partySheets });
-  live.current = { hour, season, canWalk, town, spots, sceneWeather, partySheets };
+  const live = useRef({ hour, day, season, canWalk, town, spots, sceneWeather, partySheets });
+  live.current = { hour, day, season, canWalk, town, spots, sceneWeather, partySheets };
 
   const keepSpot = useCallback(() => {
     const at = apiRef.current?.position();
@@ -411,6 +446,7 @@ export function Hd2dTownView({
         api = await mountHd2dTown(host, {
           spec: { ...planSpec, chron: sceneChron },
           hour: live.current.hour,
+          day: live.current.day,
           season: live.current.season,
           weather: live.current.sceneWeather,
           clock: false,
@@ -464,20 +500,22 @@ export function Hd2dTownView({
           onTalk: (who) => {
             if (!live.current.canWalk) return;
             const label =
-              (who.kind === "company"
-                ? `the party's own ${who.what ?? "stall"}`
-                : who.kind === "stall"
-                  ? "a market stall and its keeper"
-                  : who.kind === "guard"
-                    ? "the guards at the gate"
-                    : who.kind === "child"
-                      ? "a child at play"
-                      : "a passer-by") + (who.where ? ` (${who.where})` : "");
+              (who.kind === "indoors" || who.kind === "person" || who.kind === "child"
+                ? townsperson(who)
+                : who.kind === "company"
+                  ? `the party's own ${who.what ?? "stall"}`
+                  : who.kind === "stall"
+                    ? "a market stall and its keeper"
+                    : who.kind === "guard"
+                      ? "the guards at the gate"
+                      : "a passer-by") +
+              (who.building ? ` in ${who.building}` : "") +
+              (who.where ? ` (${who.where})` : "");
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
             keepSpot();
             visitMutation.mutate(
-              { chatId, to: WORLD_TOWN_SPOT, label, walked },
+              { chatId, to: WORLD_TOWN_SPOT, label: label.slice(0, 120), walked },
               {
                 onSuccess: () => toast.success(t("game.town.approached", { name: label })),
                 onError: (error) =>
@@ -538,8 +576,8 @@ export function Hd2dTownView({
 
   // The hour and season follow the game's clock.
   useEffect(() => {
-    apiRef.current?.setHour(hour);
-  }, [Math.floor(hour * 4)]); // eslint-disable-line react-hooks/exhaustive-deps
+    apiRef.current?.setHour(hour, day);
+  }, [Math.floor(hour * 4), day]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     apiRef.current?.setSeason(season);
   }, [season]);
