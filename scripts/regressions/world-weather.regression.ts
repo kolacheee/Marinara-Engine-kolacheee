@@ -343,4 +343,20 @@ assert.equal(worldDrawnSeason(places.mumbai, 300), "summer", "the tropics are ne
   assert.ok(seen.size >= 3, `the map's weather varies over a season (${[...seen].join(", ")})`);
 }
 
+{
+  // The party's told weather covers the ground round it, past the 3D map's two-cell blend, not only its own block
+  // (Sonnet company playtest, 2026-12-23: a party at a block's edge stood in the next block's rain under "Wind").
+  const { overworldCellWeather } = await import("../../packages/client/src/components/game/overworld-weather.js");
+  const blocks = { cols: 4, rows: 4, types: Array.from({ length: 16 }, () => "rain" as const) };
+  const scene = { width: 16, height: 16, blocks, held: null, party: { x: 3, y: 3, weather: "wind" as const } };
+  for (const [x, y] of [
+    [3, 3],
+    [5, 3],
+    [3, 5],
+    [1, 2],
+  ])
+    assert.equal(overworldCellWeather(scene as never, x!, y!), "wind", `cell ${x},${y} next to the party`);
+  assert.equal(overworldCellWeather(scene as never, 12, 12), "rain", "far off, the block's own weather");
+}
+
 console.log("world-weather regression passed");

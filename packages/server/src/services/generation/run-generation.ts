@@ -114,7 +114,7 @@ import {
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
 import { loadGameWorld } from "../game/game-world.service.js";
-import { createOverworld } from "../game/overworld.service.js";
+import { createOverworld, OVERWORLD_RESTED } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
   gameNoncombatants,
@@ -12590,7 +12590,11 @@ export function createGenerationRunner(
                 )
               : turnToldWalk && turnToldWalk.days > 0
                 ? 0
-                : turnRestMinutes;
+                : // a rest taken on the map is already on the clock, and the turn only tells it (Sonnet company
+                  // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
+                  turnToldActs?.lines.some((line) => OVERWORLD_RESTED.test(line))
+                  ? 0
+                  : turnRestMinutes;
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
             if (!turnToldWalk && !turnToldVisit && !turnToldHomes.length && !turnToldActs && !(turnPassed() > 0))

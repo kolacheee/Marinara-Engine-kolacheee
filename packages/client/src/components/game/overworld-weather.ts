@@ -107,9 +107,17 @@ export interface OverworldWeatherScene {
 }
 
 /** The weather drawn at a cell: a hold, else the party's own block, else its block's, with ragged edges. */
+/** Cells round the party that keep its own weather, past the 3D map's blend of two cells. */
+const PARTY_WEATHER_REACH = 3;
+
 export function overworldCellWeather(scene: OverworldWeatherScene, x: number, y: number): WeatherType {
   const held = scene.held?.[y * scene.width + x];
   if (held) return held;
+  // The weather the party is told it has covers the ground round it too, not only its block: the 3D map blends each
+  // cell with two on every side, so a party at a block's edge stood in its neighbour's rain under a "Wind" chip (Sonnet
+  // company playtest, 2026-12-23).
+  if (scene.party && Math.hypot(x - scene.party.x, y - scene.party.y) <= PARTY_WEATHER_REACH)
+    return scene.party.weather;
   // A cell near a block's edge may take its neighbour's weather, so a weather's edge is ragged, not square.
   const jitter = hash(x, y);
   const jx = x + ((jitter & 3) - 1.5) * 0.6;

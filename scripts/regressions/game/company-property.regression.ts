@@ -86,6 +86,9 @@ assert.equal(companyJobReason(company, town.id, { kind: "craft", station: "forge
 assert.equal(companyJobReason(company, town.id, { kind: "craft", station: "workbench" }), undefined);
 assert.equal(companyJobReason(company, "away", { kind: "sell" }), "needs-shop");
 assert.equal(companyJobReason(company, town.id, { kind: "sell" }), undefined);
+// gathering needs a post at a place: offered in the camp it was refused (Sonnet company playtest, 2026-12-23)
+assert.equal(companyJobReason(company, undefined, { kind: "gather" }), "needs-place");
+assert.equal(companyJobReason(company, town.id, { kind: "gather" }), undefined);
 assert.equal(companyCapacity(company, town.id), 20);
 // Beds: a place holds as many as it has beds, and an owned building can be given more, a bigger store or a better station.
 {

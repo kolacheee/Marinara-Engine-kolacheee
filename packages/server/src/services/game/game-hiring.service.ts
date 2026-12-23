@@ -86,16 +86,20 @@ export function createGameHiring(db: DB) {
         if (view.reason || !place.world || !money || !place.worldPlaceId) return {};
         const boards = boardsFrom(current);
         const saved = boards[place.id];
-        if (saved?.period === period) {
-          view.offers = saved.offers;
-          return {};
-        }
         const names = new Set([
           ...(Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : []).map(
             (c: { name?: unknown }) => String(c.name).normalize("NFKC").toLowerCase(),
           ),
           ...gameReservesFromMetadata(current).map((r) => r.name.normalize("NFKC").toLowerCase()),
         ]);
+        if (saved?.period === period) {
+          // someone who joined since the board went up (by the story, for free) is no longer on it (Sonnet company
+          // playtest, 2026-12-23: a member in reserve was offered for 2 gold just below)
+          view.offers = saved.offers.filter(
+            (offer) => offer.hired || !names.has(offer.name.normalize("NFKC").toLowerCase()),
+          );
+          return {};
+        }
         const people = worldCast(place.world, place.worldPlaceId).filter(
           (person) => !names.has(person.name.normalize("NFKC").toLowerCase()),
         );

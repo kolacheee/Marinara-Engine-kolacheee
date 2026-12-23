@@ -13,6 +13,7 @@ import {
   type GameReserve,
 } from "@marinara-engine/shared";
 import { useChat } from "../../hooks/use-chats";
+import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { companyReasonWords, stationWords } from "./company-words";
 import { useGameModeStore } from "../../stores/game-mode.store";
@@ -61,6 +62,8 @@ function Overview({ chatId, active, locked, onRest }: { chatId: string } & Activ
   if (error) return <p role="alert">{t("game.company.failed")}</p>;
   if (!view) return <p role="status">{t("game.company.loading")}</p>;
   const company = view.company;
+  const changeReason =
+    change.error instanceof ApiError ? (change.error.payload as { reason?: string } | undefined)?.reason : undefined;
   const placeOf = (reserve: GameReserve) => (reserve.post.kind === "place" ? reserve.post.placeId : "");
   // the camp first, then every place with a building or somebody waiting
   const places = [
@@ -72,7 +75,14 @@ function Overview({ chatId, active, locked, onRest }: { chatId: string } & Activ
   ];
   return (
     <div className="flex flex-col gap-4">
-      {change.error ? <p role="alert">{t("game.company.failed")}</p> : null}
+      {/* why, not only that it failed (Sonnet company playtest, 2026-12-23: "could not be updated" for needs-place) */}
+      {change.error ? (
+        <p role="alert">
+          {t(`game.company.reason.${(changeReason ?? "unknown").replaceAll("-", "_")}`, {
+            defaultValue: t("game.company.failed"),
+          })}
+        </p>
+      ) : null}
       <Summary view={view} />
       {/* The people walking along come first: a page called the company that named nobody read as broken. */}
       <section aria-label={t("game.overview.party")}>
