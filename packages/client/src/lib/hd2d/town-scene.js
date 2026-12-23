@@ -1471,8 +1471,12 @@ function buildWorld(spec, day, season, arriveAt) {
   const assign = (px, pz) => {
     const near = lit.map((L) => ({ L, d: Math.hypot(L.x - px, L.z - pz) })).filter((o) => o.d < 16).sort((a, b) => a.d - b.d);
     const sh = near.filter((o) => o.L.prio >= 2 && o.d < 8).slice(0, SHADOWED), rest = near.filter((o) => !sh.includes(o)).slice(0, POOL - SHADOWED);
-    pool.forEach((pl, i) => { const o = i < SHADOWED ? sh[i] : rest[i - SHADOWED]; if (!o) { pl.intensity = 0; pl.userData.base = 0; return; }
-      pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; if (pl.castShadow) { pl.shadow.camera.far = Math.max(1.5, o.L.dist); pl.shadow.camera.updateProjectionMatrix(); pl.shadow.needsUpdate = true; } pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; }); };
+    // a lantern that keeps its shadow keeps its light, so its shadow map is not drawn again (six faces each) for a step
+    const slot = new Array(SHADOWED).fill(null), left = sh.filter((o) => { const k = pool.slice(0, SHADOWED).findIndex((pl) => pl.userData.lamp === o.L); if (k < 0) return true; slot[k] = o; return false; });
+    for (let i = 0; i < SHADOWED; i++) if (!slot[i]) slot[i] = left.shift() || null;
+    pool.forEach((pl, i) => { const o = i < SHADOWED ? slot[i] : rest[i - SHADOWED]; if (!o) { pl.intensity = 0; pl.userData.base = 0; pl.userData.lamp = null; return; }
+      const moved = pl.userData.lamp !== o.L; pl.userData.lamp = o.L;
+      pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; if (pl.castShadow && moved) { pl.shadow.camera.far = Math.max(1.5, o.L.dist); pl.shadow.camera.updateProjectionMatrix(); pl.shadow.needsUpdate = true; } pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; }); };
   const partyLight = new THREE.PointLight(0xffe2c0, day ? .6 : 1.6, 4.2, 1.6); scene.add(partyLight);
 
   // ---------- walking ----------
@@ -1963,7 +1967,7 @@ function tick(dt, force) {
     W.sun.position.set(sx - 8, 14 + sz, sy + 7); W.sun.target.position.set(sx, sz, sy - 2); }
   W.rim.position.set(L.pos.x + 3, 5 + W.camY, L.pos.y - 9); W.rim.target.position.set(L.pos.x, W.camY, L.pos.y);
   W.partyLight.position.set(L.pos.x, 1.7 + W.hAt(L.pos.x, L.pos.y + 1.6), L.pos.y + 1.6);
-  if (L.moving && (++shadowTick % 3 === 0)) for (const pl of W.pool) if (pl.castShadow) pl.shadow.needsUpdate = true;
+  if (L.moving && (++shadowTick % 3 === 0)) for (const pl of W.pool) if (pl.castShadow && pl.userData.lamp && Math.hypot(pl.position.x - L.pos.x, pl.position.z - L.pos.y) < pl.distance + 1) pl.shadow.needsUpdate = true;
   for (const pl of W.pool) if (pl.userData.base) pl.intensity = pl.userData.base * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
   for (const s of W.puffs) { const t = (clock * .18 + s.userData.ph) % 1; s.position.set(s.userData.base.x + t * .5, s.userData.base.y + t * 1.6, s.userData.base.z - t * .2); s.scale.setScalar(.25 + t * .45); s.material.opacity = .26 * Math.sin(t * Math.PI); }
   { const want = S.zoom * (W.P.at(L.cell[0], L.cell[1]) === 'square' ? 1.22 : 1); zEff = force ? want : zEff + (want - zEff) * Math.min(1, dt * 2.5); }
