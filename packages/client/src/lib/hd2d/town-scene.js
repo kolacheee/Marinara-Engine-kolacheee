@@ -1905,6 +1905,20 @@ function standBy(kind) {
   for (const [dx, dz] of [[0, q.d / 2 + .35], [-q.w / 2 - .5, 0], [q.w / 2 + .5, 0], [0, -q.d / 2 - .5]]) { const x = q.x + dx, z = q.z + dz; if (world.hits(x, z)) continue;
     L.pos.set(x, z); L.queue = []; world.trail = []; world.party.slice(1).forEach((C, i) => C.pos.set(x + .4 * (i + 1), z)); return true; }
   return false; }
+/** Where the others stand while the leader rests: at the nearest side of the street within a few steps, else close round
+ *  the leader. A spot that can't be reached in a straight walk is null, and that one stays on the trail. */
+function restSpots(W, count) {
+  const { x, y } = W.lead.pos, free = (px, py) => !W.hits(px, py, .3) && Math.abs(W.hAt(px, py) - W.hAt(x, y)) < .5;
+  const reach = (from, to) => { const d = Math.hypot(to[0] - from.x, to[1] - from.y), n = Math.ceil(d / .2); for (let k = 1; k <= n; k++) if (!free(from.x + (to[0] - from.x) * k / n, from.y + (to[1] - from.y) * k / n)) return false; return true; };
+  let side = null;   // the shortest way to something that stands: a house front, a wall, a rail
+  for (let k = 0; k < 8; k++) { const ax = Math.cos(k * Math.PI / 4), ay = Math.sin(k * Math.PI / 4); let d = 0; while (d < 4 && free(x + ax * (d + .2), y + ay * (d + .2))) d += .2;
+    if (d < 4 && (!side || d < side.d)) side = { ax, ay, d }; }
+  const near = side && side.d > .3 ? side : { ax: 0, ay: -1, d: .7 }, taken = [];
+  return W.party.slice(1, count + 1).map((C) => { let best = null;
+    for (const out of [near.d, near.d - .5, near.d - 1]) for (const along of [0, .9, -.9, 1.8, -1.8, 2.7, -2.7]) { if (out < 0 && side) continue;
+      const to = [x + near.ax * out - near.ay * along, y + near.ay * out + near.ax * along]; if (Math.hypot(to[0] - x, to[1] - y) < .65 || taken.some((T) => Math.hypot(T[0] - to[0], T[1] - to[1]) < .65) || !reach(C.pos, to)) continue;
+      const cost = (near.d - out) * 2 + Math.hypot(to[0] - C.pos.x, to[1] - C.pos.y) * .3; if (!best || cost < best.cost) best = { to, cost }; }
+    if (best) taken.push(best.to); return best?.to ?? null; }); }
 /** Walks the party there (plot: a house; 'cart' or 'stall': the company's own, on the main square's map): the way is counted as walked, and the map is drawn again when it is another one. */
 function goTo(plot) {
   if (!world || goingTo != null) return false;
@@ -2048,8 +2062,11 @@ function tick(dt, force) {
   if ((vx || vy) && dt > 0) { const h = doorNear(.6); if (h && h !== W.leftDoor) { const [ax, ay] = inward(h), n = 1; if ((vx * ax + vy * ay) / (n * Math.hypot(vx, vy)) > .5) { enterHouse(h); return; } } else if (!h) W.leftDoor = null; }
   if (!W.trail) W.trail = [];
   if (L.moving) { const tl = W.trail; if (!tl.length || Math.hypot(tl[0][0] - L.pos.x, tl[0][1] - L.pos.y) > .05) tl.unshift([L.pos.x, L.pos.y]); if (tl.length > 200) tl.length = 200; }
+  // at rest the others come out of the road and stand together at its side, instead of strung out along the way they came
+  if (L.moving || L.queue.length) { W.rest = null; W.stood = 0; } else if ((W.stood = (W.stood ?? 0) + dt) > 1.2 && !W.rest) W.rest = restSpots(W, W.party.length - 1);
   W.party.slice(1).forEach((C, i) => { const want = (i + 1) * 1.0; let acc = 0, prev = [L.pos.x, L.pos.y], tgt = null;
     for (const p of W.trail) { acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; if (acc >= want) { tgt = p; break; } }
+    if (W.rest && dt > 0) tgt = W.rest[i] ?? tgt;
     const px = C.pos.x, py = C.pos.y; if (tgt) { const gx = tgt[0] - px, gy = tgt[1] - py, dd = Math.hypot(gx, gy), st = Math.min(dd, SPEED * 1.25 * dt); if (dd > .02) { C.pos.x += gx / dd * st; C.pos.y += gy / dd * st; } }
     C.moving = C.pos.x !== px || C.pos.y !== py; });
   for (const C of W.folk) { let near = null; for (const Pm of W.party) { const d = Math.hypot(Pm.pos.x - C.pos.x, Pm.pos.y - C.pos.y); if (d < 1.5 && (!near || d < near.d)) near = { d, Pm }; }
