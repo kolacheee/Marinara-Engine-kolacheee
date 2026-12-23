@@ -382,6 +382,12 @@ export function DirectedCombatUI(props: Props) {
                   actorId: s.actorId,
                   canAct,
                   busy: busy || !!s.window || !!waiting,
+                  log: s.log.map((line) => ({
+                    id: line.id,
+                    kind: line.blow ? "action" : line.kind,
+                    actorId: line.actorId,
+                    params: line.message?.params ?? line.blow,
+                  })),
                   ...(s.spoils ? { spoils: s.spoils } : {}),
                   onAction: (action) =>
                     send(

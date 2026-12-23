@@ -26,6 +26,55 @@ export interface Board3dCell {
   outside?: boolean;
 }
 
+/** Somebody on the board, as the 3D figures need them. */
+export interface Board3dFighter {
+  id: string;
+  side: string;
+  x: number;
+  y: number;
+  /** How high the ground is they stand on, in levels. */
+  z: number;
+  /** How many squares they cover, across. */
+  span?: number;
+  who: {
+    id: string;
+    name: string;
+    /** A party member's walk sheet (the stock ones have a 3D figure). */
+    png?: string | null;
+    /** The creature pack's entry they are drawn as, and its size. */
+    creature?: string | null;
+    size?: string | null;
+    /** The setting's kit: whose people they are. */
+    kit?: string | null;
+  };
+  down?: boolean;
+  flying?: boolean;
+  surrendered?: boolean;
+  guarding?: boolean;
+  /** Moves by magic: gone here, there at once. */
+  jump?: boolean;
+  /** The names of what is on them. */
+  conditions?: readonly string[];
+  /** The ring on the ground round their feet. */
+  ring?: { color: string; strong?: boolean };
+}
+
+/** One thing that happened, for the figures to act out. */
+export interface Board3dBeat {
+  do: "attack" | "help" | "cast" | "hurt" | "mark" | "guard" | "fall" | "rise" | "poof" | "cheer";
+  by?: string;
+  to?: string;
+  /** What it is called: an ability, a weapon, a condition. */
+  name?: string;
+  element?: string;
+  amount?: number;
+  crit?: boolean;
+  miss?: boolean;
+  spell?: boolean;
+  status?: boolean;
+  side?: string;
+}
+
 export interface Board3dApi {
   layout(l: Board3dLayout): void;
   update(b: {
@@ -56,6 +105,17 @@ export interface Board3dApi {
     want: { left: number; right: number; cy: number };
     corner: [number, number];
   } | null;
+  /** The fighters as 3D figures: who stands where now. The first call loads their code. */
+  fighters(list: ReadonlyArray<Board3dFighter>): Promise<unknown> | undefined;
+  /** Whether somebody stands there as a figure (one without a 3D body keeps its picture). */
+  figure(id: string): boolean;
+  /** Acts one thing out now. In seconds: when it lands, when it is over. */
+  act(beat: Board3dBeat): { hit: number; end: number };
+  /** Acts things out one after another, once everybody has stopped walking. */
+  perform(beats: ReadonlyArray<Board3dBeat>): void;
+  /** Stops the clock and draws the board some seconds on (skip: moves on without drawing). For films and tests. */
+  film(seconds: number): HTMLCanvasElement;
+  skip(seconds: number): void;
   dispose(): void;
 }
 

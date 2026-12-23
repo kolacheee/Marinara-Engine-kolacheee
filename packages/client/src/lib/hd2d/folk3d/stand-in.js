@@ -14,6 +14,8 @@ export class Cast {
   constructor(i) { this.root = new THREE.Group(); this.figure = castFigure(i); this.root.add(this.figure); this.mover = new Mover(HOLD[i % 4], { small: [1, .55, 1, .6][i % 4], sheathed: i % 4 === 2 }); this.who = { tall: 1 }; this.update(0); }
   update(dt, speed = 0) { this.show(this.mover.update(dt, speed), Math.min(1, speed * .4), this.mover.stride); }
   show(P, wind = 0, phase = 0) { const f = this.figure, J = f.userData.J, M = this.mover; stand(f, P); if (J.gripR) J.gripR.scale.setScalar(M.ready || M.move ? 1 : .001); f.position.copy(f.userData.rig.all); f.quaternion.copy(f.userData.rig.q); f.userData.wind = [0, -.05 - .2 * wind, .18 + .55 * wind, wind > .3 ? phase % 1 : this.mover.t * .25]; }
+  /** where a joint is just now, in the figure's own space */
+  spot(name, out = new THREE.Vector3()) { const j = this.figure.userData.J[name]; if (!j) return null; let m = j; out.set(0, 0, 0); while (m && m !== this.root) { m.updateMatrix(); out.applyMatrix4(m.matrix); m = m.parent; } return out; }
   /** t seconds into a move, or t of the way round a gait: for pictures */
   at(name, t) { this.mover.ready = true; this.show(poseAt(this.mover, name, t)); }
   dispose() { this.root.removeFromParent(); this.figure.userData.skeleton.dispose(); }

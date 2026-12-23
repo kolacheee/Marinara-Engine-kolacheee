@@ -198,6 +198,11 @@ export async function mountBoard3d(host, opts = {}) {
     composer.addPass(grade);
   }
 
+  // the 3D figures of the fight, made when the board first asks for them (their code is big, and a board of plain tokens never needs it)
+  let fighters = null, wanted = null, making = null;
+  const lay = () => { if (fighters && lastB) fighters.lay(lastB.src.width, lastB.src.height, lastB.src.turn | 0); };
+  const figures = () => (making ??= import('./fighters.js').then(({ mountFighters }) => { if (disposed) return null; fighters = mountFighters(root, { low: opts.low, lift: BOARD3D_LIFT }); lay(); if (wanted) fighters.set(wanted); opts.onFighters?.(); return fighters; }));
+
   const build3d = (b) => {
     // Outdoors in a wasteland setting, a green battlefield is the setting's own wasteland (playtest 20: a salt-desert
     // scrap yard, laid out like ruins, drew as summer grass with trees, classical statues and columns).
@@ -912,7 +917,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     for (let k = 0; k < t; k++) { const h = H; cells = cells.map((c) => ({ ...c, x: h - 1 - c.y, y: c.x })); [W, H] = [H, W]; }
     return { ...b, width: W, height: H, cells, src: b }; };
   let raf = 0, clock = 0, last = performance.now();
-  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; draw(dt); };
+  const draw = (dt) => { clock += dt;
     if (!L || !built) return; built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
     // the scrolled maps are this board's own copies, made once the cached image is in (the cache is shared with the
     // town and dungeon views, which must not drift with the board)
@@ -924,13 +930,22 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     if (air) { const P = air.geometry.attributes.position, a = air.userData, v = a.v; for (let k = 0; k < P.count; k++) { const ph = a.ph[k];
         let x = P.getX(k) + (v[0] + Math.sin(clock * .7 + ph) * .08) * dt, y = P.getY(k) + (v[1] + Math.cos(clock * .6 + ph) * .08) * dt, z = P.getZ(k) + v[2] * dt;
         if (z > a.top) z = 0; if (z < 0) z = a.top; if (x > a.hx) x = -a.hx; if (x < -a.hx) x = a.hx; P.setXYZ(k, x, y, z); } P.needsUpdate = true; }
+    if (fighters) { fighters.step(dt); const l = fighters.fx.light, k = L.size || 1; l.intensity = (l.userData.base || 0) * k * k ** .6; l.distance = 5 * k; const q = fighters.shake; root.position.x = L.cx - L.roomW / 2 + Math.sin(clock * 71) * q * k * .3; root.position.y = L.roomH / 2 - L.cy + Math.sin(clock * 83) * q * k * .3; }
     if (composer) composer.render(dt); else renderer.render(scene, cam); };
   raf = requestAnimationFrame(frame);
   return {
     layout,
-    update: (b) => { if (!disposed) { lastB = turned(b); build3d(lastB); } },
+    update: (b) => { if (!disposed) { lastB = turned(b); build3d(lastB); lay(); } },
     /** Rebuild with some of the last board's fields changed (weather, place): for tests and previews. */
-    rebuild: (patch) => { if (!disposed && lastB) { lastB = turned({ ...lastB.src, ...patch }); build3d(lastB); } },
+    rebuild: (patch) => { if (!disposed && lastB) { lastB = turned({ ...lastB.src, ...patch }); build3d(lastB); lay(); } },
+    /** The fighters as 3D figures (see fighters.js set). figure(id): whether one stands for somebody. */
+    fighters: (list) => { wanted = list; if (fighters) fighters.set(list); else return figures(); },
+    figure: (id) => !!fighters?.has(id),
+    act: (b) => fighters?.act(b) ?? { hit: 0, end: 0 },
+    perform: (list) => fighters?.perform(list),
+    /** Stops the clock and draws one frame dt seconds on: for films and tests. */
+    skip: (dt) => { cancelAnimationFrame(raf); clock += dt; fighters?.step(dt); },
+    film: (dt) => { cancelAnimationFrame(raf); draw(dt); return el; },   // (skip moves the clock on without drawing)
     /* where the board's middle row falls on screen (css px in the room), and where the layout says it should: the row
        lies in the screen plane, so with the camera fitted the two agree to a pixel (a check for tests) */
     frame: () => { if (!L || !lastB) return null; root.updateMatrixWorld(true); const pr = (x) => { const v = new THREE.Vector3(x, 0, 0).applyMatrix4(root.matrixWorld).project(cam); return [(v.x + 1) / 2 * L.roomW, (1 - v.y) / 2 * L.roomH]; };
@@ -939,6 +954,6 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       let cx = 0, cy = 0, h = lastB.src.height; for (let k = 0; k < ((((lastB.src.turn | 0) % 4) + 4) % 4); k++) { [cx, cy] = [h - cy, cx]; h = k % 2 ? lastB.src.height : lastB.src.width; }
       const v = new THREE.Vector3(cx - lastB.width / 2, lastB.height / 2 - cy, 0).applyMatrix4(root.matrixWorld).project(cam);
       return { got: { left: l, right: r, cy: y }, want: { left: L.cx - lastB.width * L.size / 2, right: L.cx + lastB.width * L.size / 2, cy: L.cy }, corner: [(v.x + 1) / 2 * L.roomW, (1 - v.y) / 2 * L.roomH] }; },
-    dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); } renderer.dispose(); el.remove(); },
+    dispose: () => { disposed = true; cancelAnimationFrame(raf); fighters?.dispose(); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); } renderer.dispose(); el.remove(); },
   };
 }

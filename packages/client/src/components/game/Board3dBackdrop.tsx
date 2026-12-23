@@ -5,7 +5,7 @@
 // keeps its clicks, highlights and tokens; this only draws, and says when it could not (onFailed).
 // ──────────────────────────────────────────────
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
-import type { Board3dApi, Board3dCell } from "../../lib/board3d/scene";
+import type { Board3dApi, Board3dCell, Board3dFighter } from "../../lib/board3d/scene";
 
 type Board3dWeather = Parameters<Board3dApi["update"]>[0]["weather"];
 
@@ -120,6 +120,9 @@ export function Board3dBackdrop({
   boardPack,
   cells,
   weather,
+  fighters,
+  stage,
+  onFigures,
   onFailed,
 }: {
   room: RefObject<HTMLDivElement | null>;
@@ -131,6 +134,12 @@ export function Board3dBackdrop({
   cells: ReadonlyArray<Board3dCell>;
   /** The fight's weather, drawn on an outdoor board (rain, snow, haze). */
   weather?: Board3dWeather | null;
+  /** Who stands on it, to be drawn as 3D figures. */
+  fighters?: ReadonlyArray<Board3dFighter>;
+  /** Handed the scene while it is up, so that the board can have its fighters act things out. */
+  stage?: RefObject<Board3dApi | null>;
+  /** Which fighters stand there as 3D figures now: the board hides their pictures. */
+  onFigures?: (ids: ReadonlySet<string>) => void;
   onFailed?: () => void;
 }) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -142,9 +151,23 @@ export function Board3dBackdrop({
     () => cells.map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}`).join(","),
     [cells],
   );
-  const live = useRef({ width, height, environment, boardPack, cells, weather, onFailed, place, turn });
-  live.current = { width, height, environment, boardPack, cells, weather, onFailed, place, turn };
+  const live = useRef({ width, height, environment, boardPack, cells, weather, fighters, onFigures, onFailed, place, turn });
+  live.current = { width, height, environment, boardPack, cells, weather, fighters, onFigures, onFailed, place, turn };
   const remeasure = useRef<() => void>(() => {});
+  /** Puts the fighters where they stand now, and says who has a figure (once their code is there). */
+  const stand = useRef(() => {
+    const scene = api.current;
+    const list = live.current.fighters;
+    if (!scene || !list) return;
+    const tell = () => {
+      if (api.current !== scene) return;
+      const now = live.current.fighters ?? [];
+      live.current.onFigures?.(new Set(now.filter((one) => scene.figure(one.id)).map((one) => one.id)));
+    };
+    const loading = scene.fighters(list);
+    if (loading) loading.then(tell, (error) => console.error("[board3d] figures", error));
+    else tell();
+  });
 
   // The board's perspective and the square's size (for the lifts) follow the board's size; the camera with them.
   useEffect(() => {
@@ -210,6 +233,7 @@ export function Board3dBackdrop({
           return;
         }
         api.current = made;
+        if (stage) stage.current = made;
         const now = live.current;
         made.update({
           width: now.width,
@@ -222,6 +246,7 @@ export function Board3dBackdrop({
           turn: now.turn,
         });
         remeasure.current();
+        stand.current();
         // a handle on the scene for tests and previews (a weather or setting change without a fight to stage it)
         (el as HTMLDivElement & { board3d?: Board3dApi }).board3d = made;
         el.dataset.board3d = "ready";
@@ -234,8 +259,9 @@ export function Board3dBackdrop({
       cancelled = true;
       api.current?.dispose();
       api.current = null;
+      if (stage) stage.current = null;
     };
-  }, []);
+  }, [stage]);
 
   useEffect(() => {
     const now = live.current;
@@ -266,6 +292,8 @@ export function Board3dBackdrop({
     weather?.visibility,
     weather?.exposure,
   ]);
+
+  useEffect(() => stand.current(), [fighters]);
 
   // Rendered beside the room (its sibling), sized onto the room's box by `measure`.
   // The turn buttons ride in the backdrop's box (over the room's top right corner); the canvas itself is hidden from

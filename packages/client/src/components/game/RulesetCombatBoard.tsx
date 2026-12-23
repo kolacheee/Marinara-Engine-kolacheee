@@ -83,8 +83,12 @@ import {
 } from "./Board3dBackdrop";
 import { overworld3dOn } from "./Overworld3dView";
 import { cn } from "../../lib/utils";
+import { rulesetBeats } from "../../lib/board3d/beats";
+import type { Board3dApi, Board3dFighter } from "../../lib/board3d/scene";
 import { rulesetHealthTone } from "./RulesetTurnOrder";
 import { COARSE_POINTER_QUERY, matchesMediaQuery, useMatchMedia } from "../../hooks/use-match-media";
+
+const NOBODY: ReadonlySet<string> = new Set();
 
 /** The tints lasting areas are drawn in, one for each kind (`rulesetZoneTint`), none of them the blue
  *  of water. */
@@ -603,6 +607,26 @@ export function RulesetCombatBoard({
   const creaturePacks = useCreaturePacks();
   const partySpriteArt = usePartySpriteArt();
   const kitId = usePartySpriteKit();
+  /** The art somebody is drawn with: an opponent with no picture of its own has its creature's when the pack has it. */
+  const figureOf = (one: NonNullable<(typeof cells)[number]["occupant"]>) => {
+    const plain = resolveSprite(sprites.get(one.id)).kind !== "url";
+    if (one.side === "party") return partySpriteArt(one.id, one.name, plain);
+    return plain
+      ? foeFigure(
+          creaturePacks,
+          kitId,
+          {
+            creature: one.creature,
+            rulesetId: view.ruleset.id,
+            name: one.name,
+            emoji: sprites.get(one.id),
+            kind: foeKinds.get(one.id),
+          },
+          view.ruleset.id,
+          one.id,
+        )
+      : null;
+  };
   const facings = useCreatureFacings(
     cells.flatMap((cell) =>
       cell.occupant && cell.anchor ? [{ id: cell.occupant.id, x: cell.x, y: cell.y, side: cell.occupant.side }] : [],
@@ -610,6 +634,68 @@ export function RulesetCombatBoard({
     // A ruleset fight has no id of its own on screen: its fighters, as it began, tell one from the next.
     view.order.join(","),
   );
+
+  // Everybody on the board for the 3D scene, which draws whoever has a 3D body as a figure.
+  const stage3d = useRef<Board3dApi | null>(null);
+  const [figures3d, setFigures3d] = useState<ReadonlySet<string>>(NOBODY);
+  const fighters3d = !view3d
+    ? undefined
+    : cells.flatMap((cell): Board3dFighter[] => {
+        const one = cell.occupant;
+        if (!one || !cell.anchor) return [];
+        const party = one.side === "party";
+        const art = figureOf(one);
+        return [
+          {
+            id: one.id,
+            side: one.side,
+            x: cell.x,
+            y: cell.y,
+            z: ground3d(cell),
+            span: Math.max(1, one.span ?? 1),
+            who: {
+              id: one.id,
+              name: one.name,
+              kit: kitId,
+              ...(party
+                ? { png: art?.pack.sheets[0]?.png ?? null }
+                : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null }),
+            },
+            down: !!(one.defeated || one.down) && !one.surrendered,
+            surrendered: !!one.surrendered,
+            flying: !!one.flying,
+            guarding: (one.stances ?? []).includes("dodging"),
+            conditions: one.conditions.filter((condition) => !condition.trait).map((condition) => condition.label),
+            ring:
+              one.defeated && !one.surrendered
+                ? undefined
+                : cell.targetable
+                  ? { color: "#ff4d63", strong: true }
+                  : one.id === view.actorId
+                    ? { color: "#ffffff", strong: true }
+                    : alliesCaught.has(one.id)
+                      ? { color: "#ef4444", strong: true }
+                      : caught.has(one.id)
+                        ? { color: "#f5c97a", strong: true }
+                        : { color: party ? "#6aa8ff" : "#e8626f" },
+          },
+        ];
+      });
+  const fightersKey = fighters3d && JSON.stringify(fighters3d);
+  // A render that changes nobody gives the board the list it has.
+  const fightersSteady = useMemo(
+    () => (fightersKey ? (JSON.parse(fightersKey) as Board3dFighter[]) : undefined),
+    [fightersKey],
+  );
+  // The figures act out what every view adds to the fight (what was there when the board opened is over).
+  const lastEvent = useRef<number | null>(null);
+  useEffect(() => {
+    const seen = lastEvent.current;
+    lastEvent.current = view.events.at(-1)?.seq ?? seen ?? 0;
+    if (seen === null) return;
+    const beats = rulesetBeats(view.events.filter((one) => one.seq > seen).map((one) => one.event));
+    if (beats.length) stage3d.current?.perform(beats);
+  }, [view]);
 
   // What the strip under the board says: the square being read, or, failing that, the one line a
   // fight nobody can reach has to say out loud.
@@ -656,6 +742,9 @@ export function RulesetCombatBoard({
             environment={grid.environment ?? environment}
             boardPack={boardArt.board}
             cells={cells}
+            fighters={fightersSteady}
+            stage={stage3d}
+            onFigures={setFigures3d}
             onFailed={() => setFailed3d(true)}
           />
         )}
@@ -1060,25 +1149,8 @@ export function RulesetCombatBoard({
                 const party = combatant.side === "party";
                 const ai = party && played.has(combatant.id);
                 const sprite = resolveSprite(sprites.get(combatant.id));
-                // An opponent with no picture of its own is drawn with its creature art when the pack has it.
-                const creature =
-                  combatant.side === "party"
-                    ? partySpriteArt(combatant.id, combatant.name, sprite.kind !== "url")
-                    : sprite.kind !== "url"
-                      ? foeFigure(
-                          creaturePacks,
-                          kitId,
-                          {
-                            creature: combatant.creature,
-                            rulesetId: view.ruleset.id,
-                            name: combatant.name,
-                            emoji: sprites.get(combatant.id),
-                            kind: foeKinds.get(combatant.id),
-                          },
-                          view.ruleset.id,
-                          combatant.id,
-                        )
-                      : null;
+                const creature = figureOf(combatant);
+                const figure = view3d && figures3d.has(combatant.id);
                 const percent = rulesetHealthPercent(combatant.health);
                 const bar = rulesetHealthTone(percent);
                 // What they are doing (dodging, hidden), beside what the fight put on them, which the
@@ -1145,17 +1217,23 @@ export function RulesetCombatBoard({
                         if (event.pointerType !== "touch") setReading(null);
                       }}
                       className={cn(
-                        "relative flex aspect-square w-full items-center justify-center border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] @container",
+                        "relative flex aspect-square w-full items-center justify-center @container",
                         view3d && "pointer-events-auto",
-                        party ? "rounded-full" : "rounded-[24%]",
+                        // One standing there as a 3D figure keeps only its marks and its bar here.
+                        !figure && "border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]",
+                        !figure && (party ? "rounded-full" : "rounded-[24%]"),
                       )}
-                      style={{
-                        borderColor: party ? "#9dbdff" : "#ff9aaa",
-                        backgroundColor: party ? "rgba(42,71,120,0.92)" : "rgba(106,33,51,0.92)",
-                        boxShadow: glow,
-                      }}
+                      style={
+                        figure
+                          ? undefined
+                          : {
+                              borderColor: party ? "#9dbdff" : "#ff9aaa",
+                              backgroundColor: party ? "rgba(42,71,120,0.92)" : "rgba(106,33,51,0.92)",
+                              boxShadow: glow,
+                            }
+                      }
                     >
-                      {creature ? (
+                      {figure ? null : creature ? (
                         // The token is smaller than its cell: its art is drawn at the creature's own size, on the cell.
                         <span
                           className={cn(

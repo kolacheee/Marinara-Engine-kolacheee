@@ -60,6 +60,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
+import { namedBeat, tacticalBeat, type NamedBlow } from "../../lib/board3d/beats";
+import type { Board3dApi, Board3dFighter } from "../../lib/board3d/scene";
 import { marinaraSkillEstimateLabel } from "../../lib/marinara-skill-estimate";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
@@ -145,6 +147,8 @@ interface TacticalCombatUIProps {
     canAct: boolean;
     busy: boolean;
     onAction: (action: TacticalAction) => void;
+    /** The fight's own lines, for its figures on the 3D board to act out as they come. */
+    log?: ReadonlyArray<NamedBlow>;
     /** What the won fight gave, once it is over. */
     spoils?: DirectedCombatView["spoils"];
   };
@@ -197,6 +201,8 @@ const SFX = {
 } as const;
 
 // Animation timing (per event kind)
+
+const NOBODY: ReadonlySet<string> = new Set();
 
 const EVENT_DELAY: Record<string, number> = {
   move: 340,
@@ -414,6 +420,11 @@ export function TacticalCombatUI({
   const [localAnimating, setAnimating] = useState(false);
   const animating = directed?.busy ?? localAnimating;
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  /** The 3D board, while it is up, and who stands on it as a 3D figure (their picture is hidden). */
+  const stage3d = useRef<Board3dApi | null>(null);
+  const [figures3d, setFigures3d] = useState<ReadonlySet<string>>(NOBODY);
+  const figures3dRef = useRef(figures3d);
+  figures3dRef.current = figures3d;
   const popupIdRef = useRef(0);
   const endedRef = useRef(false);
   const launchGenerationRef = useRef(0);
@@ -890,19 +901,10 @@ export function TacticalCombatUI({
       }
       setAnimUnits(new Map(working));
 
-      let elapsed = 0;
-      events.forEach((ev, i) => {
-        elapsed += i === 0 ? 0 : (EVENT_DELAY[events[i - 1].kind] ?? 500);
-        const t = setTimeout(() => {
-          applyEventVisual(ev, working);
-          setAnimUnits(new Map(working));
-        }, elapsed);
-        timersRef.current.push(t);
-      });
-
-      // Finalize after the last event's dwell time.
-      const finishAt = elapsed + (EVENT_DELAY[events[events.length - 1].kind] ?? 500);
-      const done = setTimeout(() => {
+      const later = (run: () => void, delay: number) => {
+        timersRef.current.push(setTimeout(run, delay));
+      };
+      const finish = () => {
         animatingRef.current = false;
         setAnimating(false);
         optimisticMoveRef.current = null;
@@ -913,8 +915,26 @@ export function TacticalCombatUI({
         persistSnapshot(finalState);
         maybeEnd(finalState);
         onSettled?.(finalState);
-      }, finishAt);
-      timersRef.current.push(done);
+      };
+      // One after another. On the 3D board the fighters act each event out: its numbers show as the blow lands, and the
+      // next waits until it is over.
+      const play = (i: number) => {
+        const ev = events[i];
+        if (!ev) {
+          finish();
+          return;
+        }
+        const beat = tacticalBeat(ev, events[i - 1]);
+        const shown = (beat && stage3d.current?.act(beat)) || { hit: 0, end: 0 };
+        const walked = ev.kind === "move" && ev.from && ev.to && figures3dRef.current.has(ev.actorId ?? "");
+        const walk = walked ? Math.hypot(ev.to!.x - ev.from!.x, ev.to!.y - ev.from!.y) * 190 + 60 : 0;
+        later(() => {
+          applyEventVisual(ev, working);
+          setAnimUnits(new Map(working));
+        }, shown.hit * 1000);
+        later(() => play(i + 1), Math.max(EVENT_DELAY[ev.kind] ?? 500, shown.end * 900, Math.min(1150, walk)));
+      };
+      play(0);
     },
     [clearTimers, persistSnapshot, applyEventVisual, maybeEnd],
   );
@@ -1327,6 +1347,72 @@ export function TacticalCombatUI({
     String(liveState?.seed ?? ""),
   );
 
+  // The same fighters for the 3D board, which draws whoever has a 3D body as a figure.
+  const seedKey = String(liveState?.seed ?? "");
+  const fighters3d = !view3d
+    ? undefined
+    : renderUnits.map(({ unit, x, y }): Board3dFighter => {
+        const plain = resolveSprite(unit.sprite).kind !== "url";
+        const art =
+          unit.side === "party"
+            ? partySpriteArt(unit.id, unit.name, plain)
+            : plain
+              ? foeFigure(
+                  creaturePacks,
+                  kitId,
+                  { name: unit.name, emoji: unit.sprite, kind: unit.foeKind },
+                  seedKey,
+                  unit.id,
+                )
+              : null;
+        const targeted = ui.kind === "target" && targetIds.has(unit.id);
+        return {
+          id: unit.id,
+          side: unit.side,
+          x,
+          y,
+          z: ground3d(x, y),
+          who: {
+            id: unit.id,
+            name: unit.name,
+            kit: kitId,
+            ...(unit.side === "party"
+              ? { png: art?.pack.sheets[0]?.png ?? null }
+              : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null }),
+          },
+          flying: unit.movementMode === "fly",
+          jump: unit.movementMode === "teleport",
+          guarding: unit.defending,
+          conditions: unit.statusEffects.map((effect) => effect.name),
+          ring: targeted
+            ? { color: "#ff4d63", strong: true }
+            : selectedUnitId === unit.id
+              ? { color: "#ffffff", strong: true }
+              : { color: unit.side !== "party" ? "#e8626f" : unit.hasActed ? "#77809a" : "#6aa8ff" },
+        };
+      });
+  const fightersKey = fighters3d && JSON.stringify(fighters3d);
+  // A render that changes nobody gives the board the list it has.
+  const fightersSteady = useMemo(
+    () => (fightersKey ? (JSON.parse(fightersKey) as Board3dFighter[]) : undefined),
+    [fightersKey],
+  );
+  // A directed fight comes as a new state and new lines of its log: its figures act the new lines out.
+  const directedLog = directed?.log;
+  const lastLine = useRef<number | null>(null);
+  useEffect(() => {
+    if (!directedLog) return;
+    const seen = lastLine.current;
+    lastLine.current = directedLog.at(-1)?.id ?? seen ?? 0;
+    // What was on the log when the board opened is over.
+    if (seen === null) return;
+    const byName = new Map((state?.units ?? []).map((unit) => [unit.name, unit.id]));
+    const beats = directedLog
+      .filter((line) => line.id > seen)
+      .flatMap((line) => namedBeat(line, (name) => byName.get(name)) ?? []);
+    if (beats.length) stage3d.current?.perform(beats);
+  }, [directedLog, state]);
+
   // Loading / error states (translucent so the scene shows through)
   if (starting) {
     return (
@@ -1565,6 +1651,9 @@ export function TacticalCombatUI({
           boardPack={boardArt.board}
           cells={cells3d}
           weather={liveState.weather}
+          fighters={fightersSteady}
+          stage={stage3d}
+          onFigures={setFigures3d}
           onFailed={() => setFailed3d(true)}
         />
       )}
@@ -1790,6 +1879,7 @@ export function TacticalCombatUI({
                     key={unit.id}
                     unit={unit}
                     hp={hp}
+                    figure={view3d && figures3d.has(unit.id)}
                     art={
                       creature
                         ? {
@@ -2435,6 +2525,8 @@ interface UnitTokenProps {
   ready: boolean;
   ariaLabel: string;
   onClick: (event: ReactMouseEvent) => void;
+  /** It stands on the 3D board as a figure: only its bars and marks are drawn here. */
+  figure?: boolean;
   /** Its creature art, when the creature pack has it (design-game-creature-art.md). */
   art?: {
     pack: CreaturePack;
@@ -2446,6 +2538,7 @@ interface UnitTokenProps {
 }
 
 function UnitToken({
+  figure,
   unit,
   hp,
   gridW,
@@ -2519,19 +2612,26 @@ function UnitToken({
     >
       <div
         className={cn(
-          "relative flex aspect-square w-full origin-bottom items-center justify-center rounded-full border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover/token:scale-[1.09]",
-          selected && "ring-2 ring-[var(--primary)] ring-offset-1 ring-offset-slate-900",
-          targetable && "ring-2 ring-[var(--destructive)] animate-pulse",
-          forecastTarget && "ring-2 ring-[var(--destructive)] ring-offset-1 ring-offset-slate-900",
-          preview && "outline-dashed outline-2 outline-offset-2 outline-[var(--primary)]",
+          "relative flex w-full origin-bottom items-center justify-center",
+          figure
+            ? "aspect-[3/4]"
+            : "aspect-square rounded-full border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover/token:scale-[1.09]",
+          !figure && selected && "ring-2 ring-[var(--primary)] ring-offset-1 ring-offset-slate-900",
+          !figure && targetable && "ring-2 ring-[var(--destructive)] animate-pulse",
+          !figure && forecastTarget && "ring-2 ring-[var(--destructive)] ring-offset-1 ring-offset-slate-900",
+          !figure && preview && "outline-dashed outline-2 outline-offset-2 outline-[var(--primary)]",
         )}
-        style={{
-          borderColor: ring,
-          backgroundColor: unit.side === "party" ? "rgba(30,58,90,0.9)" : "rgba(90,30,40,0.9)",
-          animation: ready ? "tc-ready-glow 1.8s ease-in-out infinite" : undefined,
-        }}
+        style={
+          figure
+            ? undefined
+            : {
+                borderColor: ring,
+                backgroundColor: unit.side === "party" ? "rgba(30,58,90,0.9)" : "rgba(90,30,40,0.9)",
+                animation: ready ? "tc-ready-glow 1.8s ease-in-out infinite" : undefined,
+              }
+        }
       >
-        {art ? (
+        {figure ? null : art ? (
           // The token is smaller than its cell: its art is drawn at the creature's own size, standing on the cell.
           <span className={cn("pointer-events-none absolute inset-0 transition-opacity", seeThrough && "opacity-45")}>
             <CreatureArtFigure {...art} cellFraction={1 / size} label={unit.name} />
