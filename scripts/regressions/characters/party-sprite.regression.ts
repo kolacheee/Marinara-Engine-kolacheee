@@ -183,12 +183,14 @@ const hostile = cleanRecipe({
   parts: ["top:nothing", "__proto__", 7, "top:barechest", "hair:bob", "hair:bob"],
   fem: true,
   race: "constructor",
+  pose: "__proto__",
   tall: 900,
   wide: "NaN",
   col: { skin: "url(https://example.com)" },
   face: { eye: "nope", size: 1e9, iris: "red" },
 })!;
 assert.deepEqual([hostile.race, hostile.tall, hostile.wide], [null, 1.35, 1]);
+assert.equal(hostile.pose, "casual", "a pose nobody knows becomes the plain one");
 assert.match(hostile.col.skin!, /^#[0-9a-f]{6}$/);
 assert.equal(hostile.face.eye, undefined);
 assert.ok(Number(hostile.face.size) <= 0.13);

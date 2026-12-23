@@ -1,5 +1,5 @@
 import type { Recipe } from "./recipe.js";
-export type StudioView = "whole" | "face" | "feature" | "head" | "back" | "bust" | "legs" | "hands";
+export type StudioView = "whole" | "face" | "feature" | "head" | "back" | "bust" | "legs" | "hands" | "pose";
 export interface LivePerson {
   draw(
     to: CanvasRenderingContext2D,

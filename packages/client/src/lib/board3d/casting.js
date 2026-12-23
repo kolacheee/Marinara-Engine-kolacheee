@@ -358,10 +358,11 @@ steam-mephit bandit:demon skin=#c0ccd4 hair=#ffffff tall=.66 el=water
 gargoyle berserker:demon skin=#8a8888 hair=#6a6868
 djinni noble:elemental skin=#7ab0d8 hair=#e8f4ff tall=1.2 el=wind
 efreeti noble:elemental skin=#c84c2c hair=#ffa040 tall=1.2 el=fire
-ettin berserker:giantkin skin=#a8906c wide=1.35
+ettin berserker:giantkin skin=#a8906c wide=1.5 twin=1
 ogre-zombie thug:undead wide=1.4 tall=1.25
 minotaur-skeleton berserker:minotaur skin=#e8e0cc fur=#d0c4a8
-drider,ettercap assassin:insectoid skin=#5a4a68
+drider assassin:drider fur=#38303e accent=#a83450 bare=1
+ettercap assassin:insectoid skin=#5a4a68
 lamia priest:naga skin=#d0a878
 merrow tribalwarrior:sharkfolk skin=#5a8a78 wide=1.2
 siege-walker heavytrooper:robot wide=1.3
@@ -406,6 +407,10 @@ export function bodyOf(role, q) {
   if (role.beast) return CREATURES[role.kind] ? new Solo(creature(role.kind, role.seed, role.col), { q }) : null;
   if (!FOES[role.kind]) return null; let p = foe(role.kind, role.seed);
   if (role.race && PEOPLES[role.race]) p = makeKin(p, role.race, dice(role.seed * 7 + 3), role.as ? { ...p, variant: role.as } : p);
-  const { SLOT } = TAILOR; for (const k in role.col) if (SLOT[k] !== undefined) p.col[SLOT[k]] = role.col[k]; if (role.tall) p.tall = (p.tall ?? 1) * role.tall; if (role.wide) p.wide = role.wide; return new Solo(p, { q });
+  const { SLOT } = TAILOR; for (const k in role.col) if (SLOT[k] !== undefined) p.col[SLOT[k]] = role.col[k]; if (role.tall) p.tall = (p.tall ?? 1) * role.tall; if (role.wide) p.wide = role.wide;
+  if (role.bare) p.parts = p.parts.filter((x) => !x.startsWith('hat:')).map((x) => (x.startsWith('hair:') ? 'hair:long' : x));
+  // the second head goes without a beard and wears its hair another way
+  if (role.twin) p.twin = p.parts.filter((x) => !x.startsWith('beard:')).map((x) => (x.startsWith('hair:') ? (x === 'hair:mohawk' ? 'hair:long' : 'hair:mohawk') : x));
+  return new Solo(p, { q });
 }
 export const knownBodies = () => Object.keys(CAST);

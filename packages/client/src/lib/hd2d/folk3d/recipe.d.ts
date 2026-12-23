@@ -8,6 +8,8 @@ export interface Recipe {
   parts: string[];
   col: Record<string, string>;
   face: Record<string, string | number | boolean | undefined>;
+  /** how they stand about when nothing happens */
+  pose: string;
   wide: number;
   tall: number;
   headK: number;
@@ -22,6 +24,8 @@ export declare const FEATURES: Record<string, string[]>;
 export declare const GEAR: { arms: string[]; hands: string[] };
 export declare const CLOTHES: Record<"hair" | "beard" | "top" | "bottom" | "hat" | "extra", string[]>;
 export declare const FACE_PARTS: Record<"eye" | "pupil" | "brow" | "nose" | "mouth" | "mark" | "form", string[]>;
+/** the ways of standing there are for this person */
+export declare function posesFor(recipe: Recipe): string[];
 export declare const STYLES: string[];
 export declare const RACES: string[];
 export declare const SETTINGS: string[];

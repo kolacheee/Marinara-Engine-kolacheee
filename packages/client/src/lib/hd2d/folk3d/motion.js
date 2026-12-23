@@ -39,7 +39,7 @@ function limb(at, to, la, lb, pole, knee, qUp, qLow) {
 
 /** Stands the joints of a figure (cast.js base) in a pose. */
 export function stand(root, p) { const J = root.userData.J, at = (n) => J[n].userData.at, body = J.body, H = at('body')[1];
-  root.userData.pose = p; const [x, y, z, rx, ry, rz] = p.all, rig = root.userData.rig ?? (root.userData.rig = {}); rig.all ??= V(); rig.q ??= new THREE.Quaternion(); rig.all.set(x, y, z); rig.q.setFromEuler(E.set(rx, ry, rz, 'YXZ'));
+  root.userData.pose = p; if (root.userData.beast) p = onManyLegs(p, root.userData.beast); const [x, y, z, rx, ry, rz] = p.all, rig = root.userData.rig ?? (root.userData.rig = {}); rig.all ??= V(); rig.q ??= new THREE.Quaternion(); rig.all.set(x, y, z); rig.q.setFromEuler(E.set(rx, ry, rz, 'YXZ'));
   body.position.set(p.hip[0], H + p.hip[1], p.hip[2]); body.quaternion.setFromEuler(E.set(p.body[0], p.body[1], p.body[2], 'YXZ'));
   const R = J.head.userData.rest; J.head.quaternion.setFromEuler(E.set(R[0] + p.head[0], p.head[1], p.head[2], 'YXZ'));
   // hands: the right one first, since the left may hold what it holds
@@ -59,9 +59,21 @@ export function stand(root, p) { const J = root.userData.J, at = (n) => J[n].use
   const [sl, sr] = spread, mean = (sl + sr) / 2, wide = Math.abs(sl - sr); if (J.coat) { J.coat.rotation.set(-mean * .55 - p.body[0] * .8 + p.coat[0], -p.body[1] * .8, 0); J.coat.scale.set(1 + max(0, Math.abs(p.fl[0] - p.fr[0]) - .16) * .8, 1, 1 + .3 * min(1.1, wide)); }
   if (J.tailL) { J.tailL.rotation.x = -sl * .3 + .05; J.tailR.rotation.x = -sr * .3 + .05; }
   if (J.cape) J.cape.rotation.set(.06 + p.cape[0] - p.body[0] * .75, 0, -p.body[2] * .6); if (J.pony) J.pony.rotation.set(-p.head[0] * .6 - p.body[0] * .5 + p.cape[0] * .5, -p.head[1] * .4, 0);
-  if (J.rump) { J.rump.position.set(p.hip[0], at('rump')[1], p.hip[2]); J.rump.rotation.set(0, p.turn[0] * .3 + p.tail[1] * .8, 0); J.hindL.rotation.x = -sr * .75; J.hindR.rotation.x = -sl * .75; }
+  if (J.rump) { J.rump.position.set(p.hip[0], at('rump')[1], p.hip[2]); J.rump.rotation.set(0, p.turn[0] * .3 + p.tail[1] * .8, 0); J.hindL.rotation.x = (sl - sr) * .375; J.hindR.rotation.x = (sr - sl) * .375; }
+  if (root.userData.beast === 'spider') eightLegs(J, at, p);
   if (J.wingL) for (const [n, s] of [['wingL', 1], ['wingR', -1]]) J[n].rotation.set(0, s * (-p.wing[0] * .5), s * (p.wing[1] * .9 + p.wing[0] * .15)); if (J.tail) J.tail.rotation.set(p.tail[0] - p.body[0] * .6, p.tail[1], 0);
   if (J.nock) J.nock.position.z = -.09 - .31 * p.nock[0]; }
+
+/** The poses are made for two legs. On the body of a horse or a spider the hips hardly give, and whoever falls does not go over
+ *  backwards: a horse rolls onto its side, a spider goes down with its legs spread and its person slumped over. */
+function onManyLegs(p, beast) { const [x, y, z, rx, ry, rz] = p.all, tip = min(1, hypot(rx, rz) / 1.4), o = { ...p, hip: p.hip.map((v) => v * .35), down: tip }; if (tip < .02) return o;
+  if (beast === 'horse') o.all = [x, y * (1 - tip) + .17 * tip, z, rx * (1 - tip), ry, 1.42 * tip]; else { o.all = [x, y * (1 - tip) - .5 * tip, z, rx * (1 - tip), ry, rz * (1 - tip)]; o.body = [p.body[0] * (1 - tip) + .95 * tip, p.body[1] * (1 - tip), .25 * tip]; o.head = [.3 * tip + p.head[0] * (1 - tip), p.head[1], p.head[2]]; } return o; }
+/** A spider's legs under a person: the two feet of a pose lead two sets of four, each with a pair on either side. A set swings
+ *  round the middle of the body, so its feet stay on the ground, and lifts when the foot that leads it does. */
+function eightLegs(J, at, p) { const mid = (p.fl[2] + p.fr[2]) / 2, H = at('rump')[1];
+  for (const [n, s, f] of [['hindL', 1, p.fl], ['hindR', -1, p.fr], ['legL', 1, p.fr], ['legR', -1, p.fl]]) { const j = J[n], hind = n[0] === 'h', turn = -s * (f[2] - mid) * .85, lift = min(.34, f[1] * 1.9) * (1 - (p.down ?? 0)) + (p.down ?? 0) * (hind ? .66 : .56), a = at(n); j.rotation.set(0, turn, s * lift);
+    // the joint sits elsewhere: carry it round the middle
+    t1.set(a[0], hind ? a[1] : a[1] - H, a[2]).applyQuaternion(j.quaternion); j.position.set(t1.x, t1.y + (hind ? 0 : H), t1.z); if (!hind) j.position.add(t0.set(p.hip[0], 0, p.hip[2])); } }
 
 // ---------------------------------------------------------------- how a weapon is held while nothing happens
 /** the same stance for everyone: left foot in front, knees soft */
@@ -190,16 +202,21 @@ export const ATTACKS = { none: ['punch', 'kick', 'jab'], carry: ['punch', 'kick'
 
 /** Drives one figure: how fast it goes, how it stands, and the move it is in the middle of. */
 export class Mover {
-  constructor(held = 'none', { small = 1, idle, legless = false, sheathed = false } = {}) { this.held = held; this.idle = idle && typeof idle === 'object' ? idle : null; this.small = small; this.legless = legless; this.sheathed = sheathed; this.ready = false; this.t = Math.random() * 9; this.stride = 0; this.go = 0; this.run = 0; this.now = copy(REST); this.was = copy(REST); this.next = copy(REST); this.tmp = copy(REST); this.fade = 1; this.over = .12; this.move = null; this.rest = null; this.lag = 0; this.how = null; }
+  constructor(held = 'none', { small = 1, idle, pose, legless = false, planted = legless, shield = false, sheathed = false } = {}) { this.held = held; this.idle = idle && typeof idle === 'object' ? idle : null; this.pose = pose && MOVES[pose] ? pose : null; this.planted = planted; this.shield = shield; this.small = small; this.legless = legless; this.sheathed = sheathed; this.ready = false; this.t = Math.random() * 9; this.stride = 0; this.go = 0; this.run = 0; this.now = copy(REST); this.was = copy(REST); this.next = copy(REST); this.tmp = copy(REST); this.fade = 1; this.over = .12; this.move = null; this.rest = null; this.lag = 0; this.how = null; }
   /** Starts a move. after: a move to stay in when it is over. hit: called when the blow lands. */
   play(name, { speed = 1, after, hit, done, over = .1 } = {}) { if (!MOVES[name]) return 0; mix(this.was, this.now, this.now, 0); this.fade = 0; this.over = over; this.move = { name, t: 0, speed, hit, done, hits: [...(MOVES[name].hits ?? [MOVES[name].hit ?? 1e9])] }; if (after !== undefined) this.rest = after; return lasts(name) / speed; }
   /** Stays in a looping move (stunned, afraid, guard...), or none. */
   keep(name) { if (this.rest === name) return; this.rest = name; if (!this.move) { mix(this.was, this.now, this.now, 0); this.fade = 0; this.over = .25; } }
+  /** Stands about in the pose of a made person: hands that hold something keep it, and legs that are no legs stay put. */
+  standing(P, held) { moment(P, this.pose, this.t, 'none'); const own = STANCE[held] ?? {}, keep = (...ks) => { for (const k of ks) P[k] = [...(own[k] ?? REST[k])]; }, H = this.held, right = MOVES[this.pose].right;
+    if (!['none', 'fist', 'cast'].includes(H) && !right) { if (MOVES[this.pose].low && !own.wr) { P.wr = [-.3, .3, 1]; P.roll = [0, 0]; } else keep('r', 'er', 'wr', 'roll'); } if (this.shield || ['dual', 'bow', 'book', 'carry'].includes(H)) keep('l', 'el', 'wl'); if (this.planted) keep('all', 'hip', 'turn', 'fl', 'fr');
+    breath(P, this.t, .6, 0); }
   /** speed: how fast the figure goes over the ground, in its own heights of 1.7 a second */
   update(dt, speed = 0) { this.t += dt; const P = this.next, kind = this.legless ? 'walk' : this.how ?? (speed > 2.1 ? 'run' : 'walk'); this.go += ((speed > .05 ? 1 : 0) - this.go) * min(1, dt * 11); this.run += ((kind === 'run' ? 1 : 0) - this.run) * min(1, dt * 7); if (speed > .05) { const c = kind === 'run' || kind === 'walk' ? CYCLE.walk + (CYCLE.run - CYCLE.walk) * this.run : CYCLE[kind]; this.stride += speed * dt / (c * (this.legless ? .8 : this.small)); }
     const held = this.ready || this.held === 'carry' || this.held === 'book' ? this.held : this.held === 'staff' || this.held === 'spear' ? 'staff' : 'none', M = this.move;
     if (M) { const before = M.t; M.t += dt * M.speed; while (M.hits.length && M.t >= M.hits[0] && before <= M.hits[0]) { M.hits.shift(); M.hit?.(); } moment(P, M.name, M.t, this.held); if (M.t >= lasts(M.name) && !MOVES[M.name].loop) { if (!MOVES[M.name].hold || this.rest) { this.move = null; } M.done?.(); M.done = null; } }
     else if (this.rest && MOVES[this.rest]) moment(P, this.rest, MOVES[this.rest].loop ? this.t : 99, this.held);
+    else if (this.pose && !this.ready) this.standing(P, held);
     else { put(mix(P, REST, REST, 0), held === 'none' && this.idle ? this.idle : STANCE[held] ?? {}); breath(P, this.t); }
     if (this.go > .01 && !M && !(this.rest && this.rest !== 'guard')) { const G = this.tmp, g = (k) => gait(put(mix(k === 'run' && this.run < .99 ? copy(REST) : G, REST, REST, 0), {}), k, this.stride, this.sheathed && !this.ready ? 'none' : this.held, this.small); let W; if (kind === 'walk' || kind === 'run') { W = this.run > .99 ? g('run') : g('walk'); if (this.run > .01 && this.run < .99) mix(W, W, g('run'), this.run); } else W = g(kind); mix(P, P, W, ease(min(1, this.go))); }
     this.fade = min(1, this.fade + dt / this.over); if (this.fade < 1) mix(this.now, this.was, P, ease(this.fade)); else mix(this.now, P, P, 0); return this.now; }

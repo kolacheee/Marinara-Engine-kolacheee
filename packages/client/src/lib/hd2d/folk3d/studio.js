@@ -5,10 +5,11 @@ import * as THREE from 'three';
 import './life.js';
 import { Solo } from './folk.js';
 import { figureOf, writeRecipe } from './recipe.js';
+import { POSES } from './poses.js';
 
 const CELL = [120, 240], TURNS = { down: 0, left: -Math.PI / 2, right: Math.PI / 2, up: Math.PI }, TALLEST = 2.3;
 /** what a thumbnail looks at: the height of its middle and how much height it shows, in the person's own size; turn */
-const VIEWS = { whole: [.98, 2.2, .35], face: [1.52, .4, .16], feature: [1.505, .27, .12], head: [1.56, .74, .45], back: [1.1, 1.7, 2.5], bust: [1.3, 1.02, .4], legs: [.5, 1.16, .5], hands: [1, 1.9, .7] };
+const VIEWS = { pose: [.93, 2.1, .42], whole: [.98, 2.2, .35], face: [1.52, .4, .16], feature: [1.505, .27, .12], head: [1.56, .74, .45], back: [1.1, 1.7, 2.5], bust: [1.3, 1.02, .4], legs: [.5, 1.16, .5], hands: [1, 1.9, .7] };
 
 export function studio() {
   const canvas = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); R.setPixelRatio(1); R.setClearColor(0, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
@@ -25,9 +26,9 @@ export function studio() {
     /** a live person: draw(ctx, w, h, { dt, turn, speed, zoom 0..1 }) */
     live(recipe) { const who = figureOf(recipe), fig = new Solo(who, { q: .7 }); let shut = false;
       return { who, draw(to, w, h, { dt = 0, turn = 0, speed = 0, zoom = 0 } = {}) { if (shut || gone) return; const [m0, s0] = [1.02, TALLEST], [m1, s1] = frameOf(who, 'head'), k = zoom * zoom * (3 - 2 * zoom); fig.update(dt, speed); sized(w, h); aim(m0 + (m1 - m0) * k, s0 + (s1 - s0) * k, w, h, .13 - .06 * k); shoot(fig, turn, to, w, h); }, drop() { shut = true; fig.dispose(); } }; },
-    thumb(recipe, view, to, w, h) { if (gone) return; const who = figureOf(recipe), fig = new Solo(who, { q: .42 }), [mid, span, turn] = frameOf(who, view); fig.at('walk', .02); fig.update(0); sized(w, h); aim(mid, span, w, h, .08); shoot(fig, turn, to, w, h); fig.dispose(); },
+    thumb(recipe, view, to, w, h) { if (gone) return; const who = figureOf(recipe), fig = new Solo(who, { q: .42 }), [mid, span, turn] = frameOf(who, view); if (view === 'pose') { fig.mover.t = POSES[recipe.pose]?.look ?? 0; fig.mover.fade = 1; } else fig.mover.pose = null; fig.update(0); sized(w, h); aim(mid, span, w, h, .08); shoot(fig, turn, to, w, h); fig.dispose(); },
     /** The walk sheet as a PNG data URL with the recipe inside: rows down, left, right, up; step, stand, step. */
-    sheet(recipe) { const who = { ...figureOf(recipe), still: 'still0' }, fig = new Solo(who, { q: .7 }), out = document.createElement('canvas'), [w, h] = CELL; out.width = w * 3; out.height = h * 4; const to = out.getContext('2d', { willReadFrequently: true });
+    sheet(recipe) { const who = { ...figureOf(recipe), still: 'still0', pose: undefined }, fig = new Solo(who, { q: .7 }), out = document.createElement('canvas'), [w, h] = CELL; out.width = w * 3; out.height = h * 4; const to = out.getContext('2d', { willReadFrequently: true });
       const row = () => Object.values(TURNS).forEach((turn, y) => [.12, null, .62].forEach((t, x) => { t === null ? fig.update(0) : fig.at('walk', t); shoot(fig, turn, to, w, h, x * w, y * h); }));
       sized(w, h); let tall = TALLEST, mid = TALLEST / 2 - .08; aim(mid, tall, w, h); row();
       // wings, horns and long weapons that would be cut off: step back far enough for all twelve pictures
