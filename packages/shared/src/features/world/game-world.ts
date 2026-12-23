@@ -23,6 +23,7 @@ import { worldCastNow, worldCastSize, worldPersonSheet } from "./people.js";
 import { worldHistory, worldHistoryLine, worldNotablePast, worldPlacePast } from "./history.js";
 import { worldFaithsAt, worldFolkAndFaithLines, worldFolkOf } from "./faiths.js";
 import { worldAddedPeoples, worldPeopleLines, worldPeoples, worldPeoplesNear } from "./peoples.js";
+import { worldWaystones, worldWaystoneWords } from "./waystones.js";
 import {
   worldAddedPlace,
   worldBrewingNear,
@@ -517,9 +518,20 @@ export function worldWhereYouAreText(
         .filter((way) => way?.needs?.length);
       if (gated.length)
         lines.push(
-          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), add it to the inventory; someone who takes them there you play out yourself.`,
+          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), or says it already has one of its own, add it to the inventory with that word in its name ("Second Wind, freighter"); someone who takes them there you play out yourself.`,
         );
     }
+  }
+  // The stones and gates the player travels by (fork): untold, the Game Master said there was none (space playtest).
+  const stones = settlement ? worldWaystones(game).filter((stone) => stone.town) : [];
+  if (stones.length > 1 && stones.some((stone) => stone.town === settlement!.id)) {
+    const others = stones.filter((stone) => stone.town !== settlement!.id);
+    lines.push(
+      `- A ${worldWaystoneWords(game)!.town} stands here; for a toll it takes travellers to the one at ${others
+        .slice(0, 6)
+        .map((stone) => byId.get(stone.town!)!.name)
+        .join(", ")}${others.length > 6 ? " and others" : ""}. The player can use it at any time.`,
+    );
   }
   // The living world: the news that has reached here, and what is brewing near it.
   if (present) {

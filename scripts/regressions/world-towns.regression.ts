@@ -41,6 +41,8 @@ const { default: Fastify } = await import("../../packages/server/node_modules/fa
 const { getDB, closeDB } = await import("../../packages/server/src/db/connection.js");
 const { createChatsStorage } = await import("../../packages/server/src/services/storage/chats.storage.js");
 const { createConnectionsStorage } = await import("../../packages/server/src/services/storage/connections.storage.js");
+const { createGameStateStorage } = await import("../../packages/server/src/services/storage/game-state.storage.js");
+const { formatGameTime } = await import("../../packages/server/src/services/game/time.service.js");
 const { gameRoutes } = await import("../../packages/server/src/routes/game.routes.js");
 const { generateRoutes } = await import("../../packages/server/src/routes/generate.routes.js");
 
@@ -327,6 +329,11 @@ try {
     assert.ok(onRoad, "the party stands on the road");
     const toGo = (at: { x: number; y: number }) => Math.hypot(at.x - goal.at.x, at.y - goal.at.y);
     assert.ok(toGo(onRoad) > 0 && toGo(onRoad) < toGo(next.at), "nearer its end, and not there yet");
+    // Hours told in the reply that names a new place are on that reply's own row, which the header shows.
+    await turn(`You reach the gate long after dark. [world: hours="17"][place: name="${goal.name}"]`);
+    const shown = await createGameStateStorage(db).getLatest(chatId);
+    assert.equal(shown?.time, formatGameTime((await meta()).gameTime), "the header's hour is the clock's");
+    assert.equal(shown?.location, goal.name);
     // Hungry, then served a meal in the telling: fed.
     await chats.patchMetadata(chatId, (fresh) => ({
       gameSupplies: { ...(fresh.gameSupplies as object), started: true, short: { provisions: 2 } },

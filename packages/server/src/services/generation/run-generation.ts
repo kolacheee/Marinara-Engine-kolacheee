@@ -12705,19 +12705,21 @@ export function createGenerationRunner(
 
             if (!clock) return;
             const state = tx ? createGameStateStorage(tx) : gameStateStore;
-            const latest = tx
-              ? ((await state.getByChatAndMessage(input.chatId, messageId, swipeIndex)) ?? (await turnBase(tx)))
-              : await state.getLatest(input.chatId);
+            // On this reply's own row: written to the last reply's, the row the scene's new place then made still held the
+            // hour the turn began at (Sonnet space playtest, 2026-12-23: seventeen hours told, and the header stayed at
+            // 22:32 over a town in daylight).
+            const latest =
+              (await state.getByChatAndMessage(input.chatId, messageId, swipeIndex)) ??
+              (tx ? await turnBase(tx) : await state.getLatest(input.chatId));
             if (latest) {
               const patch = applyTrackerFieldLocksToGameStatePatch(
                 { time: formatGameTime(clock) },
                 parseGameStateRow(latest as Record<string, unknown>),
               );
-              if (tx)
-                await state.updateByMessage(messageId, swipeIndex, input.chatId, patch, undefined, {
-                  baseSnapshot: latest,
-                });
-              else await state.updateLatest(input.chatId, patch);
+              await state.updateByMessage(messageId, swipeIndex, input.chatId, patch, undefined, {
+                baseSnapshot: latest,
+              });
+              if (!tx) sendSseEvent(reply, { type: "game_state_patch", data: patch });
             }
             if (!tx) {
               await passGameInventoryTime(db, input.chatId, turnPassed());
@@ -13171,7 +13173,11 @@ export function createGenerationRunner(
               if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
                 await createOverworld(db).overworldFedByStory(input.chatId);
               if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
-                await createOverworld(db).overworldTripTold(input.chatId, turnPlace.name, turnClockDays);
+                await createOverworld(db).overworldTripTold(
+                  input.chatId,
+                  turnPlace.name,
+                  turnClockDays || turnPassed() / (24 * 60),
+                );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);
             } catch (err) {

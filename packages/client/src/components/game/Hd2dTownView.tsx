@@ -20,6 +20,7 @@ import {
   worldPlaceMap,
   worldDrawnSeason,
   worldTownHd2dSpec,
+  worldShopNeverShuts,
   type GameWorld,
   type WeatherType,
   type WorldHome,
@@ -53,7 +54,7 @@ import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
 import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
 import { useChat } from "../../hooks/use-chats";
 import { useSettingWords } from "../../hooks/use-setting-words";
-import { ShopGoods, ShopSell, shopGoodsFor } from "./ShopCounter";
+import { OnlineShop, SHOP_WORDS, ShopGoods, ShopSell, shopGoodsFor } from "./ShopCounter";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 interface Hd2dTownViewProps {
@@ -234,6 +235,9 @@ export function Hd2dTownView({
   const storeMutation = useTownHomeStore();
   // Buying and selling at a shop's counter or a stall, with no model call: what it is called, while the party is there.
   const [counter, setCounter] = useState<string | null>(null);
+  /** The shop never shuts: it says so, and serves at night. */
+  const [allNight, setAllNight] = useState(false);
+  const [online, setOnline] = useState(false);
   const [counterSide, setCounterSide] = useState<"buy" | "sell">("buy");
   const tradeMutation = useOverworldCraft();
   const endMutation = useTownHomeEnd();
@@ -275,7 +279,9 @@ export function Hd2dTownView({
     };
   }, []);
   // A shop's own people sleep above it: nobody serves before half past six or after nine (the city that never sleeps: 3 am).
-  const shopShut = game.kit?.id === "cyberpunk" ? hour >= 3 && hour < 6.5 : hour < 6.5 || hour >= 21;
+  // Some shops of a modern or sci-fi town never shut (owner, 2026-12-23).
+  const shutNow = game.kit?.id === "cyberpunk" ? hour >= 3 && hour < 6.5 : hour < 6.5 || hour >= 21;
+  const shopShut = shutNow && !allNight;
   const weatherIcon = weatherArt && weather ? weatherArt.frames[overworldWeatherIcon(weather, Math.floor(hour))] : null;
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartySpriteSheets() ?? null;
@@ -517,7 +523,11 @@ export function Hd2dTownView({
             setInside(true);
             offerHome(door);
             openHome(door);
-            setCounter(door.shop && !door.owned && !door.empty ? counterName(door) : null);
+            // (a building the story names a shop has a counter too, whatever house it stands in)
+            const sells = !door.owned && !door.empty && (door.shop || SHOP_WORDS.test(counterName(door)));
+            setCounter(sells ? counterName(door) : null);
+            setAllNight(sells && worldShopNeverShuts(game.kit, counterName(door), `${settlementId}|${door.key}`));
+            setOnline(false);
             const placing = placingRef.current;
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
@@ -548,7 +558,11 @@ export function Hd2dTownView({
           onTalk: (who) => {
             // The party's own stall or cart: its page, where goods, prices and whoever sells there are set.
             if (who.kind === "company") openCompanyPage();
-            if (who.kind === "stall") setCounter(t("game.town3d.counter.stall"));
+            if (who.kind === "stall") {
+              setCounter(t("game.town3d.counter.stall"));
+              setAllNight(false);
+              setOnline(false);
+            }
             if (!live.current.canWalk) return;
             const label =
               (who.kind === "indoors" || who.kind === "person" || who.kind === "child"
@@ -814,6 +828,21 @@ export function Hd2dTownView({
           <ArrowLeft size={13} />
           {t("game.town.leave")}
         </button>
+        {ready && overworld?.onlineShop && (
+          <button
+            type="button"
+            onClick={() => setOnline((now) => !now)}
+            aria-expanded={online}
+            className="whitespace-nowrap rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white max-sm:px-2"
+            data-component="Hd2dTownView.OnlineButton"
+          >
+            {t(
+              overworld.onlineShop.orders.some((order) => order.ready && order.here)
+                ? "game.overworld3d.online.waiting"
+                : "game.overworld3d.online.title",
+            )}
+          </button>
+        )}
       </div>
       {below && (
         <div
@@ -914,7 +943,44 @@ export function Hd2dTownView({
           </div>
         </div>
       )}
-      {counter && !atHome && !forSale && !below && overworld?.supplyShop?.length ? (
+      {online && overworld?.onlineShop && (
+        <div
+          className="pointer-events-auto absolute bottom-16 right-3 z-20 flex max-h-[min(26rem,calc(100%-9rem))] w-[min(22rem,calc(100%-1.5rem))] flex-col rounded-xl border border-white/20 bg-black/80 p-3 text-xs text-white shadow-2xl backdrop-blur-md"
+          data-component="Hd2dTownView.Online"
+          role="dialog"
+          aria-label={t("game.overworld3d.online.title")}
+        >
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-sm font-semibold">{t("game.overworld3d.online.title")}</span>
+            {overworld.supplyPurse && (
+              <span className="text-[0.65rem] text-white/50">
+                {t("game.overworld3d.supplyPurse", { purse: overworld.supplyPurse.said })}
+              </span>
+            )}
+          </div>
+          <div className="mt-1.5 min-h-0 overflow-y-auto pr-1">
+            <OnlineShop
+              overworld={overworld}
+              held={carried}
+              disabled={!canWalk || tradeMutation.isPending}
+              waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+              onOrder={(item, count) => trade({ kind: "order", item, count })}
+              onCollect={() => trade({ kind: "collect" })}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOnline(false);
+              apiRef.current?.focus();
+            }}
+            className="ml-auto mt-2 rounded-md px-2 py-1 text-white/65 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            {t("game.town3d.home.close")}
+          </button>
+        </div>
+      )}
+      {counter && !online && !atHome && !forSale && !below && overworld?.supplyShop?.length ? (
         <div
           className="pointer-events-auto absolute bottom-16 right-3 z-20 flex max-h-[min(26rem,calc(100%-9rem))] w-[min(22rem,calc(100%-1.5rem))] flex-col rounded-xl border border-white/20 bg-black/80 p-3 text-xs text-white shadow-2xl backdrop-blur-md"
           data-component="Hd2dTownView.Counter"
@@ -931,6 +997,11 @@ export function Hd2dTownView({
           </div>
           {!canWalk && (
             <p className="mt-1 text-[0.65rem] italic text-white/50">{t("game.overworld3d.waitNarration")}</p>
+          )}
+          {allNight && (
+            <p className="mt-0.5 text-[0.65rem] text-emerald-300/90" data-component="Hd2dTownView.AllNight">
+              {t(shutNow ? "game.town3d.counter.allNightNow" : "game.town3d.counter.allNight")}
+            </p>
           )}
           {shopShut ? (
             <p className="mt-1.5 text-white/70">{t("game.town3d.counter.shut")}</p>

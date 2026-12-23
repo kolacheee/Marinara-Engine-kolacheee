@@ -1,0 +1,131 @@
+/**
+ * Modern and sci-fi settings have shops that never shut and ordering online (owner, 2026-12-23): the parcel is paid for
+ * with its delivery, comes hours later, and is picked up in the settlement it was ordered to. A fantasy world has
+ * neither, and no counter lists the same food twice.
+ */
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  parseWorldKit,
+  worldBriefSchema,
+  worldOnlineDelivery,
+  worldShopNeverShuts,
+  worldShopOrdersFromMetadata,
+} from "../../../packages/shared/src/index.js";
+
+const dir = mkdtempSync(join(tmpdir(), "online-shop-"));
+process.env.DATA_DIR = dir;
+process.env.FILE_STORAGE_DIR = join(dir, "files");
+process.env.MARINARA_ENV_FILE = join(dir, ".env");
+process.env.MARINARA_LITE = "true";
+const { getDB, closeDB } = await import("../../../packages/server/src/db/connection.js");
+const { createChatsStorage } = await import("../../../packages/server/src/services/storage/chats.storage.js");
+const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
+const { gameHomeMoney } = await import("../../../packages/server/src/services/game/game-homes.service.js");
+const { loadGameWorld } = await import("../../../packages/server/src/services/game/game-world.service.js");
+
+const kitOf = (id: string) => {
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === id)!);
+  assert.ok(parsed.ok, id);
+  return parsed.kit;
+};
+for (const id of ["high_fantasy", "the_1920s", "post_apocalyptic", "wuxia_xianxia"]) {
+  assert.equal(worldOnlineDelivery(kitOf(id)), null, id);
+  assert.equal(worldShopNeverShuts(kitOf(id), "Convenience store", "a"), false, id);
+}
+for (const id of ["modern_day", "cyberpunk", "space_opera"]) {
+  assert.ok(worldOnlineDelivery(kitOf(id))! > 0, id);
+  assert.ok(worldShopNeverShuts(kitOf(id), "Convenience store", "a"), id);
+  const open = Array.from({ length: 200 }, (_, n) => worldShopNeverShuts(kitOf(id), "Bookshop", `p${n}`));
+  const count = open.filter(Boolean).length;
+  assert.ok(count > 15 && count < 80, `some of ${id}'s other shops, not all: ${count} of 200`);
+}
+
+const db = await getDB();
+const chats = createChatsStorage(db);
+const overworld = createOverworld(db);
+try {
+  const game = async (id: string) => {
+    const chat = (await chats.create({ name: id, mode: "game", characterIds: [] }))!;
+    await chats.patchMetadata(chat.id, {
+      gameWorldKit: kitOf(id),
+      gameWorld: {
+        seed: 5,
+        generatorVersion: WORLD_GENERATOR_VERSION,
+        grounding: "expand",
+        brief: worldBriefSchema.parse({ briefVersion: 1, premise: "A busy port.", places: [] }),
+      },
+      gameSetupConfig: { genre: id, partyCharacterIds: [] },
+      gameCharacterCards: [{ name: "Hero" }],
+      gameTime: { day: 1, hour: 23, minute: 0 },
+    });
+    const meta = async () => JSON.parse((await chats.getById(chat.id))!.metadata as string) as Record<string, any>;
+    const world = (await loadGameWorld(db, chat.id, await meta()))!;
+    const towns = world.world.places.filter((place) => place.rank !== undefined);
+    const town = towns.reduce((small, each) => (each.rank! < small.rank! ? each : small));
+    await chats.createMessage({
+      chatId: chat.id,
+      role: "assistant",
+      content: `[place: name="${town.name}" result="ok"]`,
+    });
+    const money = (await gameHomeMoney(db, chat.id))!;
+    const coin = money.family.reduce((small, each) => (each.value < small.value ? each : small));
+    await chats.patchMetadata(chat.id, {
+      gamePurseStarted: true,
+      gameSupplies: { started: true, away: 0, dark: 0, short: {} },
+      gameInventory: [{ id: "purse", name: coin.name, item: coin.item, quantity: 90_000 }],
+    });
+    return { id: chat.id, meta, town, coin };
+  };
+  const read = async (id: string) => (await overworld.readOverworld(id)) as Record<string, any>;
+  const held = (meta: Record<string, any>, name: string) =>
+    (meta.gameInventory as Array<{ name: string; quantity?: number }>)
+      .filter((stack) => stack.name === name)
+      .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
+
+  const space = await game("space_opera");
+  const seen = await read(space.id);
+  const { onlineShop, supplyShop } = seen.overworld ?? seen;
+  assert.ok(onlineShop.goods.length >= supplyShop.filter((good: any) => good.supply !== "recipe").length - 1);
+  assert.ok(!onlineShop.goods.some((good: any) => good.supply === "vehicle" || good.supply === "recipe"));
+  const same = (name: string) => name.toLowerCase().replace(/s$/, "");
+  const names = supplyShop.map((good: any) => same(good.name));
+  assert.equal(new Set(names).size, names.length, `nothing listed twice: ${names.join(", ")}`);
+
+  const want = onlineShop.goods[0];
+  const before = held(await space.meta(), space.coin.name);
+  const ordered = (await overworld.actOverworld(space.id, { kind: "order", item: want.name, count: 3 })) as any;
+  assert.match(ordered.line ?? JSON.stringify(ordered), /ordered 3 × /);
+  let now = await space.meta();
+  assert.equal(held(now, want.name), 0, "nothing in hand yet");
+  assert.equal(before - held(now, space.coin.name), 3 * want.price + onlineShop.fee.value, "paid with the delivery");
+  assert.equal(worldShopOrdersFromMetadata(now).length, 1);
+  assert.match(now.gameActsPending.lines.join("\n"), /online/, "the Game Master hears of it");
+  assert.ok(!("line" in ((await overworld.actOverworld(space.id, { kind: "collect" })) as object)), "not come yet");
+  // It comes; a party short of food eats from the parcel.
+  const food = want.supply === "provisions";
+  await chats.patchMetadata(space.id, {
+    gameTime: { day: 3, hour: 2, minute: 0 },
+    gameSupplies: { started: true, away: 0, dark: 0, short: food ? { provisions: 2 } : {} },
+  });
+  const collected = (await overworld.actOverworld(space.id, { kind: "collect" })) as any;
+  assert.match(collected.line ?? JSON.stringify(collected), /picked up 3 × /);
+  now = await space.meta();
+  assert.equal(worldShopOrdersFromMetadata(now).length, 0);
+  assert.ok(held(now, want.name) >= 1 && held(now, want.name) <= 3);
+  assert.equal(now.gameSupplies.short.provisions, undefined, "fed from the parcel");
+
+  const old = await game("high_fantasy");
+  const oldSeen = await read(old.id);
+  assert.equal((oldSeen.overworld ?? oldSeen).onlineShop, undefined);
+  assert.ok(
+    !("line" in ((await overworld.actOverworld(old.id, { kind: "order", item: "Torch", count: 1 })) as object)),
+  );
+} finally {
+  await closeDB();
+  rmSync(dir, { recursive: true, force: true });
+}

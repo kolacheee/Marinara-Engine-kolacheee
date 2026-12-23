@@ -7,7 +7,7 @@ import { SupplyBuy } from "./SupplyBuy";
 type Offer = NonNullable<OverworldState["shopBuys"]>["offers"][number];
 
 const FOOD_SHOP =
-  /\b(bak\w+|butcher\w*|fish\w*|grocer\w*|provision\w*|deli|dairy|greengrocer\w*|food|confection\w*|noodle\w*)\b/iu;
+  /\b(bak\w+|butcher\w*|fish\w*|grocer\w*|provision\w*|deli|dairy|greengrocer\w*|food|protein|ration\w*|confection\w*|noodle\w*)\b/iu;
 const TOOL_SHOP = /\b(hardware|iron\w*|smith\w*|tools?)\b/iu;
 const CORNER_SHOP = /\b(convenience|corner)\b/iu;
 const CLOTH_SHOP =
@@ -15,13 +15,23 @@ const CLOTH_SHOP =
 const LIGHT_SHOP = /\b(chandler\w*|candle\w*|lamp\w*)\b/iu;
 /** Trades that sell nothing a traveller needs. They still buy. */
 const OTHER_TRADE = /\b(gold\w*|silver\w*|jewel\w*|chrome|cooper\w*|cordwain\w*|shoe\w*)\b/iu;
+/** Where vehicles are sold: a stall sold a starship (Sonnet space playtest, 2026-12-23). The map's town card still lists
+ *  what the whole settlement has. */
+const VEHICLE_SHOP =
+  /\b(garage|motor\w*|vehicles?|cars?|boats?|shipyard|spaceport|hangar|stables?|livery|cart\w*|wagon\w*)\b/iu;
+/** Words that say a building of the story's own sells things over a counter. */
+export const SHOP_WORDS = /\b(shops?|stores?|grocer\w*|baker\w*|butcher\w*|chandler\w*|market stalls?)\b/iu;
 const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper)\b/iu;
+
+const SMALL_GOODS = new Set(["provisions", "water", "light", "tent", "tool", "recipe"]);
 
 /** What the shop behind a door has on its counter, by its words: food at a grocer's, tools at an ironmonger's, recipes at
  *  a bookshop, and everything at a general store or a stall. Nothing at a
  *  goldsmith's (Sonnet wuxia playtest, 2026-12-23: one sold buns, a tent and a fishing rod). */
 export function shopGoodsFor<T extends { supply: string }>(words: string, goods: readonly T[]): T[] {
   if (OTHER_TRADE.test(words)) return [];
+  if (VEHICLE_SHOP.test(words)) return goods.filter(({ supply }) => !SMALL_GOODS.has(supply));
+  goods = goods.filter(({ supply }) => supply !== "vehicle");
   if (CLOTH_SHOP.test(words)) return goods.filter(({ supply }) => supply === "tent");
   // a shop with nothing of its own trade to sell here says so, rather than selling another's
   return goods.filter(({ supply }) =>
@@ -32,7 +42,7 @@ export function shopGoodsFor<T extends { supply: string }>(words: string, goods:
         : LIGHT_SHOP.test(words)
           ? supply === "light"
           : CORNER_SHOP.test(words)
-            ? !["tool", "recipe", "vehicle"].includes(supply)
+            ? !["tool", "recipe"].includes(supply)
             : !PAPER_SHOP.test(words) || supply === "recipe",
   );
 }
@@ -77,7 +87,7 @@ export function ShopGoods({
                     ? t("game.overworld3d.supplyGoodOf", {
                         price: good.said,
                         have: supply.held,
-                        supply: supply.label.toLowerCase(),
+                        supply: supply.label,
                       })
                     : t("game.overworld3d.supplyGood", {
                         price: good.said,
@@ -205,5 +215,72 @@ export function ShopSell({
         ))}
       </ul>
     </>
+  );
+}
+
+/** Ordering online: the parcels of the party, and the catalogue, at any hour. */
+export function OnlineShop({
+  overworld,
+  held,
+  disabled,
+  waiting,
+  onOrder,
+  onCollect,
+}: {
+  overworld: OverworldState;
+  held: ReadonlyMap<string, number>;
+  disabled: boolean;
+  waiting?: string;
+  onOrder: (item: string, count: number) => void;
+  onCollect: () => void;
+}) {
+  const { t } = useTranslation();
+  const shop = overworld.onlineShop;
+  if (!shop) return null;
+  const purse = overworld.supplyPurse;
+  return (
+    <div data-component="ShopCounter.OnlineShop">
+      <p className="mb-1 text-[0.65rem] text-white/50">
+        {t("game.overworld3d.online.terms", { fee: shop.fee.said, count: shop.hours })}
+      </p>
+      {shop.orders.length > 0 && (
+        <ul className="mb-1.5 flex flex-col gap-0.5 border-b border-white/10 pb-1.5">
+          {shop.orders.map((order) => (
+            <li key={order.id} className="flex items-baseline justify-between gap-2 text-[0.65rem]">
+              <span className="text-white/80">{t("game.overworld3d.online.parcel", order)}</span>
+              <span className={order.ready ? "text-emerald-300" : "text-white/50"}>
+                {order.ready && order.here
+                  ? t("game.overworld3d.online.ready")
+                  : t(order.ready ? "game.overworld3d.online.readyIn" : "game.overworld3d.online.coming", {
+                      name: order.townName,
+                    })}
+              </span>
+            </li>
+          ))}
+          {shop.orders.some((order) => order.ready && order.here) && (
+            <li>
+              <button
+                type="button"
+                disabled={disabled}
+                title={waiting}
+                onClick={onCollect}
+                className="mt-0.5 rounded border border-emerald-300/40 bg-emerald-900/40 px-2 py-0.5 text-[0.65rem] font-semibold hover:bg-emerald-900/70 disabled:opacity-35"
+              >
+                {t("game.overworld3d.online.collect")}
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+      <ShopGoods
+        // the delivery is paid from the same purse
+        overworld={purse ? { ...overworld, supplyPurse: { ...purse, value: purse.value - shop.fee.value } } : overworld}
+        held={held}
+        goods={shop.goods}
+        disabled={disabled}
+        waiting={waiting}
+        onBuy={onOrder}
+      />
+    </div>
   );
 }

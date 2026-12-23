@@ -6,7 +6,7 @@
 // seconds, and a walk passes its days. The next turn tells the Game Master where the party walked.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ShopGoods, ShopSell } from "./ShopCounter";
+import { OnlineShop, ShopGoods, ShopSell } from "./ShopCounter";
 import { DoorOpen, Footprints, Hammer, MapPin, Skull, Sparkles, Tent, X } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { useSettingWords } from "../../hooks/use-setting-words";
@@ -583,7 +583,8 @@ export function WorldOverworld({
         | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }
-        | { kind: "buy"; item: string; count: number }
+        | { kind: "buy" | "order"; item: string; count: number }
+        | { kind: "collect" }
         | { kind: "sell"; goods: string; count: number },
     ) => {
       try {
@@ -1118,6 +1119,21 @@ export function WorldOverworld({
                           disabled={craftMutation.isPending || roamHeld}
                           waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
                           onSell={(goods, count) => void craft({ kind: "sell", goods, count })}
+                        />
+                      </details>
+                    )}
+                    {overworld?.onlineShop && (
+                      <details className="mt-1.5" data-component="WorldOverworld.OnlineShop">
+                        <summary className="cursor-pointer font-semibold text-white/80">
+                          {t("game.overworld3d.online.title")}
+                        </summary>
+                        <OnlineShop
+                          overworld={overworld}
+                          held={held}
+                          disabled={craftMutation.isPending || roamHeld}
+                          waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+                          onOrder={(item, count) => void craft({ kind: "order", item, count })}
+                          onCollect={() => void craft({ kind: "collect" })}
                         />
                       </details>
                     )}
