@@ -168,8 +168,11 @@ export async function mountOverworld3d(host, opts) {
   // at night the party carries a light: a warm pool on the ground round it (Sonnet company playtest, 2026-12-23: at night
   // in heavy rain the party and the ground round it were near black)
   const lantern = P.night && !SPACE ? lightPool(7, .7, 0xffc890) : null; if (lantern) scene.add(lantern);
+  // and a real light in it, so the party and the houses beside it are lit too, not black shapes on a glow (retest,
+  // 2026-12-23). Built with the night's scene, so no shader is recompiled when it comes or goes.
+  const lamp = lantern ? new THREE.PointLight(0xffc890, 8, 7, 1.6) : null; if (lamp) scene.add(lamp);
   const setParty = (cx, cy) => { const [x, z] = cellToWorld(cx, cy); party.set(x, 0, z); overlay.setParty?.(x, z);
-    if (lantern) { let top = 0; for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) top = Math.max(top, W.heightAt(x + dx, z + dz)); lantern.position.set(x, top + .05, z); } };
+    if (lantern) { let top = 0; for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) top = Math.max(top, W.heightAt(x + dx, z + dz)); lantern.position.set(x, top + .05, z); lamp?.position.set(x, top + 1.6, z); } };
   if (opts.party) setParty(opts.party[0], opts.party[1]);
   const pins = new Map();
   let pinInset = 0; // pixels the narration box covers at the bottom: a pinned card stays above it
