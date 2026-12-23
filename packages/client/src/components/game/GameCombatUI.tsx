@@ -905,52 +905,46 @@ export function GameCombatUI({
   // One card size for both sides, fitting the tallest column in the stage height and every column in its width.
   const eastWestLayout = useMemo(() => {
     if (!eastWest || !eastWestBox) return undefined;
-    // A side stands in one or two columns: how many cards a column holds is whichever of 3, 2 or 1 gives the
-    // biggest cards without a third. A stage too low for that drops the cards to name and HP before it spreads them.
-    // A column is 120px across (the card's name and bars), 24px between columns, 48px between the
-    // sides and 48px of padding; an arrangement wider than the stage is never taken. The art is
-    // what's left of the column's height after each card's name and bars.
-    const arranged = (perColumn: number) => {
-      const sides = [stageColumns(enemies, "enemy", perColumn), stageColumns(party, "player", perColumn)];
-      const columns = sides.flat();
-      return {
-        count: Math.max(1, columns.length),
-        tallest: Math.max(1, ...columns.map((column) => column.length)),
-        spread: sides.some((side) => side.length > 2),
-      };
-    };
+    // A side stands in one or two lines, never more, however low the stage or many the fighters (owner, 12-23).
+    // First full cards: a line is 120px across (the card's name and bars), 24px between lines, 48px between the
+    // sides and 48px of padding. The art is what's left of the line's height after each card's name and bars.
+    const lines = [...stageColumns(enemies, "enemy"), ...stageColumns(party, "player")];
+    const count = Math.max(1, lines.length);
+    const tallest = Math.max(1, ...lines.map((line) => line.length));
     const { width, height } = eastWestBox;
-    let best: { perColumn: number; art: number } | null = null;
-    for (const perColumn of [3, 2, 1]) {
-      const { count, tallest, spread } = arranged(perColumn);
-      if (spread || count * 120 + Math.max(0, count - 2) * 24 + 48 + 48 > width) continue;
+    const between = Math.max(0, count - 2);
+    if (count * 120 + between * 24 + 48 + 48 <= width) {
       const room = (height - (tallest - 1) * 8) / tallest - cardChrome;
       // A figure is taller than its square, and wants room to swing: bigger squares, as wide as fit, with
-      // room between the lines (FIGURE_HEAD) so nobody's head is behind the bars of whoever stands above.
+      // room between those in line (FIGURE_HEAD) so nobody's head is behind the bars of whoever stands above.
       const art = stands
-        ? Math.min(190, (width - 96 - Math.max(0, count - 2) * 24) / (count + 1) - 24, room / (1 + FIGURE_HEAD))
+        ? Math.min(190, (width - 96 - between * 24) / (count + 1) - 24, room / (1 + FIGURE_HEAD))
         : Math.min(96, room);
-      if (!best || art > best.art + 4) best = { perColumn, art };
+      if (art >= (stands ? 64 : 32)) return { artSize: Math.round(art), tight: false, beside: 0, slant: 0 };
     }
-    if (best && best.art >= (stands ? 64 : 32))
-      return { perColumn: best.perColumn, artSize: Math.round(best.art), tight: false };
-    // A whole company beside the party, or a stage too low for full cards: cards with name and HP only, in columns
-    // 84px across (104px beside figures). Only a company too many for two columns takes more.
-    let tight = null as { perColumn: number; art: number } | null;
-    const column = stands ? 104 : 84;
-    for (const spreads of [false, true]) {
-      for (const perColumn of [1, 2, 3, 4, 5, 6, 7, 8]) {
-        const { count, tallest, spread } = arranged(perColumn);
-        if (spread !== spreads || count * column + Math.max(0, count - 2) * 8 + 24 + 48 > width) continue;
-        const room = (height - (tallest - 1) * 4) / tallest - 58;
-        const art = stands
-          ? Math.min(110, (width - 72) / (count + 1) - 8, room / (1 + FIGURE_HEAD))
-          : Math.min(56, room);
-        if (!tight || art > tight.art) tight = { perColumn, art };
-      }
-      if (tight && tight.art >= 24) break;
-    }
-    return { perColumn: tight?.perColumn ?? 8, artSize: Math.round(Math.max(24, tight?.art ?? 24)), tight: true };
+    // Too long a line for that: name and HP only, under the art (84px across, 104px with figures) or beside it
+    // (BESIDE), whichever leaves the bigger art.
+    const each = (height - (tallest - 1) * 4) / tallest;
+    const across = (width - 72 - between * 8) / count;
+    const under =
+      across < (stands ? 104 : 84)
+        ? 0
+        : Math.min(stands ? 110 : 56, across - 8, (each - 58) / (stands ? 1 + FIGURE_HEAD : 1));
+    const plate = across < 200 ? 88 : BESIDE;
+    const beside = Math.min(
+      stands ? 110 : 72,
+      (across - plate - 14) / (stands ? 1 + (tallest - 1) * BESIDE_SLANT[0] : 1),
+      (height - (tallest - 1) * 4 - tallest * 12) / (tallest + (stands ? (tallest - 1) * BESIDE_HEAD : 0)),
+    );
+    const artSize = Math.round(Math.max(24, under, beside));
+    if (beside <= under) return { artSize, tight: true, beside: 0, slant: 0 };
+    const slant = (across - plate - 14 - artSize) / Math.max(1, (tallest - 1) * artSize);
+    return {
+      artSize,
+      tight: true,
+      beside: plate,
+      slant: stands ? Math.max(BESIDE_SLANT[0], Math.min(BESIDE_SLANT[1], slant)) : 0,
+    };
   }, [eastWest, eastWestBox, cardChrome, enemies, party, stands]);
   const [openDrawer, setOpenDrawer] = useState<MobileDrawerKind>(null);
 
@@ -3122,7 +3116,7 @@ export function GameCombatUI({
         )}
 
         {/* An east-west stage, foes on the left and the party on the right, each side's front row the column
-            nearer the other side; a side takes two columns at most, unless it is a whole company. */}
+            nearer the other side; a side takes two columns at most. */}
         <div
           ref={eastWestStageRef}
           className={cn(
@@ -3132,7 +3126,7 @@ export function GameCombatUI({
         >
           {(["enemy", "player"] as const).map((side) => {
             const list = side === "enemy" ? enemies : party;
-            const columns = stageColumns(list, side, eastWestLayout?.perColumn ?? 3);
+            const columns = stageColumns(list, side);
             return (
               <div
                 key={side}
@@ -3143,17 +3137,38 @@ export function GameCombatUI({
                   <div
                     key={`${side}-${c}`}
                     data-row={column[0]?.marinara?.row}
-                    style={stands ? { rowGap: Math.round((eastWestLayout?.artSize ?? 0) * FIGURE_HEAD) } : undefined}
+                    style={
+                      stands && !eastWestLayout?.beside
+                        ? { rowGap: Math.round((eastWestLayout?.artSize ?? 0) * FIGURE_HEAD) }
+                        : undefined
+                    }
                     className={cn(
                       // Too much for the height runs out at the bottom, never over the top: a head cut off reads worst.
                       "flex shrink-0 flex-col items-center [justify-content:safe_center]",
                       eastWestLayout?.tight ? "min-w-[84px] gap-1" : "min-w-[120px] gap-2",
                     )}
                   >
-                    {column.map((combatant) => {
+                    {column.map((combatant, place) => {
                       const i = party.indexOf(combatant);
                       return (
-                        <div key={combatant.id} className="relative flex shrink-0 flex-col items-center">
+                        <div
+                          key={combatant.id}
+                          className="relative flex shrink-0 flex-col items-center"
+                          // A long line slants, whoever is nearer the viewer further in: nobody hides who is behind, or their name.
+                          style={
+                            stands && eastWestLayout?.beside
+                              ? {
+                                  marginTop: place ? Math.round(eastWestLayout.artSize * BESIDE_HEAD) : undefined,
+                                  left: Math.round(
+                                    (place - (column.length - 1) / 2) *
+                                      eastWestLayout.artSize *
+                                      eastWestLayout.slant *
+                                      (side === "enemy" ? 1 : -1),
+                                  ),
+                                }
+                              : undefined
+                          }
+                        >
                           <CombatantCard
                             elements={elements}
                             combatant={combatant}
@@ -3181,6 +3196,7 @@ export function GameCombatUI({
                             dialogueLines={combatDialogueLayout.byCombatantId.get(combatant.id)}
                             artSize={eastWestLayout?.artSize}
                             tight={eastWestLayout?.tight}
+                            beside={eastWestLayout?.beside}
                             onDismissDialogue={dismissCombatDialogueLine}
                           />
                         </div>
@@ -3839,23 +3855,27 @@ function CombatMechanicsPanel({ mechanics, round }: { mechanics: CombatMechanic[
   );
 }
 
-/**
- * One side of an east-west stage as columns, from the middle of the stage outward: its front row,
- * then its back row, each at most `perColumn` to a column. The foes stand on the left, so their columns
- * are given back to front; the party's front to back.
- */
 /** How far a 3D figure's head stands above its card's square, in squares. */
 const FIGURE_HEAD = 0.3;
+/** Name and HP beside the art, on a line too long to have them under it: px across. */
+const BESIDE = 112;
+/** On such a line heads may reach past the feet of whoever is behind, since each stands this much further in: in squares. */
+const BESIDE_HEAD = -0.15;
+const BESIDE_SLANT = [0.1, 0.4] as const;
 
-function stageColumns(list: readonly Combatant[], side: "player" | "enemy", perColumn = 3): Combatant[][] {
-  const chunk = (row: Combatant[]) => {
-    const out: Combatant[][] = [];
-    for (let at = 0; at < row.length; at += perColumn) out.push(row.slice(at, at + perColumn));
-    return out;
-  };
+/**
+ * One side of an east-west stage as its lines, from the middle of the stage outward: the front row, then the back
+ * row. A side with only one row and more than three in it stands two deep. The foes stand on the left, so their
+ * lines are given back to front; the party's front to back.
+ */
+function stageColumns(list: readonly Combatant[], side: "player" | "enemy"): Combatant[][] {
   const front = list.filter((one) => one.marinara?.row !== "back");
   const back = list.filter((one) => one.marinara?.row === "back");
-  const outward = [...chunk(front), ...chunk(back)];
+  let outward = [front, back].filter((line) => line.length > 0);
+  if (outward.length === 1 && list.length > 3) {
+    const half = Math.ceil(list.length / 2);
+    outward = [list.slice(0, half), list.slice(half)];
+  }
   return side === "enemy" ? outward.reverse() : outward;
 }
 
@@ -3873,6 +3893,7 @@ function CombatantCard({
   compact = false,
   artSize,
   tight = false,
+  beside = 0,
   lines = 2,
   elements,
   figure = false,
@@ -3891,6 +3912,8 @@ function CombatantCard({
   /** An east-west stage's art size in px: the card takes its column's 120px, its art this square. */
   artSize?: number;
   /** Too many fighters for full cards on an east-west stage: name and HP only, 84px across. */
+  /** Name and HP next to the art, on the side away from the other party: how many px across. */
+  beside?: number;
   tight?: boolean;
   /** Lines of cards on a phone's stacked stage, both sides together. */
   lines?: number;
@@ -3940,7 +3963,7 @@ function CombatantCard({
   const compactFitWidth = `calc((100vw - 2.5rem) / ${combatantCount})`;
   const cardStyle: CombatantCardStyle = {
     "--combat-card-width": artSize
-      ? `${tight ? Math.max(roomy ? 104 : 84, artSize + 8) : Math.max(120, artSize + 24)}px`
+      ? `${beside ? artSize + beside + 10 : tight ? Math.max(roomy ? 104 : 84, artSize + 8) : Math.max(120, artSize + 24)}px`
       : slim
         ? // A crowded phone stage: a line's share of the width (three across at most), for name and HP.
           `min(calc((100vw - 2.5rem) / ${combatantCount}), 7.5rem)`
@@ -3961,8 +3984,9 @@ function CombatantCard({
         : compact
           ? "calc(var(--combat-card-width) - 1rem)"
           : "calc(var(--combat-card-width) - 1.5rem)",
-    "--combat-info-width":
-      artSize || slim
+    "--combat-info-width": beside
+      ? `${beside - 12}px`
+      : artSize || slim
         ? roomy
           ? "min(calc(var(--combat-card-width) - 0.5rem), 9.5rem)"
           : "calc(var(--combat-card-width) - 0.5rem)"
@@ -3990,7 +4014,8 @@ function CombatantCard({
       style={cardStyle}
       data-stage-card={artSize ? (slim ? "slim" : "full") : undefined}
       className={cn(
-        "relative flex min-w-0 flex-col items-center rounded-2xl border border-transparent p-1 text-center transition-all duration-200",
+        "relative flex min-w-0 items-center rounded-2xl border border-transparent p-1 text-center transition-all duration-200",
+        !beside ? "flex-col" : side === "enemy" ? "flex-row-reverse" : "flex-row",
         "w-[var(--combat-card-width)]",
         isTargetable && !isKo && "cursor-pointer border-amber-400/35 bg-amber-400/5",
         !isTargetable && "cursor-default",
@@ -4164,12 +4189,18 @@ function CombatantCard({
       </div>
 
       {/* On a stage with figures the ground is drawn: a dark plate keeps the name and the numbers readable. */}
-      <div className={cn("flex flex-col items-center", roomy && "mt-1.5 rounded-lg bg-black/55 px-1.5 pb-1")}>
+      <div
+        className={cn(
+          "flex flex-col items-center",
+          roomy && cn("rounded-lg bg-black/55 px-1.5 pb-1", !beside && "mt-1.5"),
+        )}
+      >
         {/* The name wraps by words onto a second line rather than being cut to "Hu…" (game panel 6, L9). */}
         <div
           title={combatant.name}
           className={cn(
-            "mt-1.5 line-clamp-2 max-w-[var(--combat-info-width)] text-center text-[0.68rem] font-semibold leading-tight sm:text-xs",
+            beside ? cn("mt-1", (artSize ?? 0) >= 52 ? "line-clamp-2" : "line-clamp-1") : "mt-1.5 line-clamp-2",
+            "max-w-[var(--combat-info-width)] text-center text-[0.68rem] font-semibold leading-tight sm:text-xs",
             isKo ? "text-white/30" : "text-white/90",
           )}
         >
@@ -4230,7 +4261,8 @@ function CombatantCard({
       {/* Element aura indicator keeps a reserved row so one status never shifts the card. */}
       <div
         className={cn(
-          "mt-0.5 flex items-center justify-center",
+          "flex items-center justify-center",
+          beside ? "absolute bottom-0 right-1" : "mt-0.5",
           slim && !combatant.elementAura ? "hidden" : compact ? "h-3" : "h-4",
         )}
       >

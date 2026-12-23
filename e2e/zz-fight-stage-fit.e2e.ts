@@ -104,6 +104,9 @@ for (const [count, height] of [
       await page.goto("/");
       const cards = page.locator("[data-stage-card]");
       await expect(cards).toHaveCount(count + party.length, { timeout: 40_000 });
+      // A front line and a back line, never a third (owner, 12-23).
+      for (const side of await page.locator("[data-stage-side]").all())
+        expect(await side.locator(":scope > *").count()).toBeLessThanOrEqual(2);
       // How far any card stands past the scene it is in, or under the map switch at its top (40px), in px.
       const cutBy = () =>
         cards.evaluateAll((all) => {
