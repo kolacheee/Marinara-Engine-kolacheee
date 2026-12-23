@@ -8,6 +8,7 @@ import {
   companyBuildingId,
   companyPropertyAsk,
   companyBuildingWords,
+  companyThe,
   companyStations,
   companyCanInstall,
   companyConvoy,
@@ -684,7 +685,7 @@ export function createGameCompany(db: DB) {
               pay(offer.price);
               building.stations.push(action.station);
               pending = pendingWith(meta, tagFor(building, place.name));
-              line = `Installed ${/^[aeiou]/i.test(offer.words) ? "an" : "a"} ${offer.words.toLowerCase()} in the ${building.words} for ${worldHomeSaid(offer.price, money.family)}.`;
+              line = `Installed ${/^[aeiou]/i.test(offer.words) ? "an" : "a"} ${offer.words.toLowerCase()} in ${companyThe(building.words)} for ${worldHomeSaid(offer.price, money.family)}.`;
             } else if (action.action === "upgrade") {
               const why = companyUpgradeReason(building, action.what);
               if (why || !building) throw refused(why ?? "needs-building");
