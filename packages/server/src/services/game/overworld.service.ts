@@ -533,8 +533,10 @@ export function createOverworld(db: DB) {
     // paid in the game's coins, no meeting in the night, no tent or light needed.
     // On a star map the ship is a bed anyway, so the party pays for rooms only when it asks for them.
     const aboard = world.kit.scale === "sector" && !(body.kind === "camp" && body.rooms);
-    const lodging = station === "camp" && inTown && !aboard ? await overworldLodging(chatId, meta, world) : null;
-    if (station === "camp" && inTown && world.kit.scale !== "sector" && !lodging)
+    // Only a night's rest takes rooms: a campfire recipe made in town took the party's coin for rooms and made nothing
+    // (gathering test, 2026-12-23). There it is made at a hearth in town.
+    const lodging = body.kind === "camp" && inTown && !aboard ? await overworldLodging(chatId, meta, world) : null;
+    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging)
       return new GameRouteRefusal(409, { error: "Make camp out in the wild." });
     const townName = lodging
       ? world.world.places
@@ -673,7 +675,7 @@ export function createOverworld(db: DB) {
         journal = outcome.journal;
         learnt = labour.learn(minutes);
         levelUp = learnt.up;
-        line = `${labour.who} made ${count} × ${quality ? `${quality} ` : ""}${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : "at camp") : "in a workshop"}`;
+        line = `${labour.who} made ${count} × ${quality ? `${quality} ` : ""}${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : inTown ? "at a hearth in town" : "at camp") : "in a workshop"}`;
       } else if (!lodging)
         line = ambush
           ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`

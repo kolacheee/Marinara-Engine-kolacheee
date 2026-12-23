@@ -3,6 +3,7 @@
 // each node that can be taken, and a ring under the one the party stands by (the interaction outline). A node
 // taken and not grown back shows bare (stub, rubble) with no sparkle.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? .8, metalness: 0, flatShading: true, ...(o.emissive ? { emissive: new THREE.Color(o.emissive), emissiveIntensity: o.ei ?? 1 } : {}) });
 const box = (g, m, w, h, d, x, y, z, ry = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y + h / 2, z); b.rotation.y = ry; b.castShadow = true; g.add(b); return b; };
@@ -220,6 +221,26 @@ function model(kind, fam, taken, r, lit) {
   return g;
 }
 
+// A model is up to forty little boxes, and a map has hundreds of models: each is drawn as one piece instead, its plain
+// colours kept on the corners (glowing and see-through parts stay their own, one a colour).
+const PLAIN = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, flatShading: true });
+function onePiece(g) {
+  g.updateMatrixWorld(true);
+  const lots = new Map();
+  g.traverse((o) => { if (!o.isMesh) return;
+    const m = o.material, plain = m.isMeshStandardMaterial && !m.transparent && !m.emissive.getHex(), k = plain ? PLAIN : m;
+    const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld), n = geo.attributes.position.count;
+    for (const name of Object.keys(geo.attributes)) if (name !== 'position' && name !== 'normal') geo.deleteAttribute(name);
+    geo.clearGroups(); geo.morphAttributes = {};
+    if (plain) { const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) m.color.toArray(c, i * 3); geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+    const lot = lots.get(k) ?? { geos: [], shade: false }; lot.geos.push(geo); lot.shade ||= o.castShadow; lots.set(k, lot); o.geometry.dispose(); });
+  const out = new THREE.Group();
+  for (const [m, { geos, shade }] of lots) { const mesh = new THREE.Mesh(mergeGeometries(geos), m); mesh.castShadow = shade; out.add(mesh); }
+  return out;
+}
+
+const scrap = (obj) => { for (const m of obj.children) m.geometry.dispose(); };
+
 export function buildNodes(W, nodes, cellToWorld, fam) {
   if (fam === 'jazz_age') fam = 'medieval';   // 1920s country: herb tufts, ore rocks and log piles as in the old world
   const group = new THREE.Group(); group.name = 'gather-nodes';
@@ -231,10 +252,10 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   ring.visible = false; group.add(ring);
   let seed = 1; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const draw = (n) => {
-    const old = byId.get(n.id); if (old) { group.remove(old.obj); if (old.sp) spark.remove(old.sp); }
+    const old = byId.get(n.id); if (old) { group.remove(old.obj); scrap(old.obj); if (old.sp) spark.remove(old.sp); }
     const [x, z] = cellToWorld(n.at.x, n.at.y), y = W.heightAt(x, z) - .02;
     seed = (Number(n.id.slice(1)) || 7) % 2147483646 + 1;
-    const obj = model(n.kind, fam, !!n.taken, r, !!n.lit); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : 2.2); group.add(obj);
+    const obj = onePiece(model(n.kind, fam, !!n.taken, r, !!n.lit)); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : 2.2); group.add(obj);
     // a fishing spot turns its rod and rings to the water (the sea or lake beside it, or the river through it)
     if (n.kind === 'fish') { let best = null; for (let k = 0; k < 16 && !best; k++) for (const d of [.45, .8]) { const a = k / 16 * 6.283, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (W.isWater?.(px, pz) || (W.riverDist?.(px, pz) ?? 9) < .12) { best = a; break; } }
       if (best !== null) obj.rotation.y = -best; }
@@ -246,7 +267,7 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   let active = null;
   return {
     group,
-    set(list) { const keep = new Set(list.map((n) => n.id)); for (const [id, e] of byId) if (!keep.has(id)) { group.remove(e.obj); if (e.sp) spark.remove(e.sp); byId.delete(id); }
+    set(list) { const keep = new Set(list.map((n) => n.id)); for (const [id, e] of byId) if (!keep.has(id)) { group.remove(e.obj); scrap(e.obj); if (e.sp) spark.remove(e.sp); byId.delete(id); }
       for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit) draw(n); } },
     // the node the party stands by (within reach, in cells), not taken
     near(cx, cy, reach) { let best = null, bd = reach; for (const e of byId.values()) { if (e.n.taken) continue; const d = Math.hypot(e.n.at.x - cx, e.n.at.y - cy); if (d <= bd) { bd = d; best = e.n; } } return best; },

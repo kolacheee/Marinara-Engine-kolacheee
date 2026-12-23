@@ -2149,7 +2149,7 @@ function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(
   IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18 }); }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
-function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: S.hq, stair: null });
+function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: true, stair: null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
@@ -2157,7 +2157,7 @@ function enterHouse(h, o = {}) {
   const v = roomsAt(h) ?? venueAt(h), pl = v ? planVenue(v, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
   if (pl && opts.kit && !v) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
-  const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: S.hq, stair: o.stair || window.STAIR || null });
+  const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day });
   if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }

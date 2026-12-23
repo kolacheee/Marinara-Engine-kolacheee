@@ -45,6 +45,7 @@ import { ApiError } from "../../lib/api-client";
 import { showConfirmDialog } from "../../lib/app-dialogs";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartySpriteSheets } from "./PartySpriteArt";
+import { weakDevice } from "../../lib/weak-device";
 import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dTownOptions, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
 import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
@@ -80,6 +81,7 @@ const SCENE_CSS = `
 /* the town's name stands below the skyline band where there is one (a big city) */
 .hd2d-host:has(.hd2d-sky:not([hidden])) ~ .hd2d-plate{top:5.5rem}
 .hd2d-sky{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(640px,70%);height:auto;pointer-events:none;z-index:2}
+@media (max-width:639px){.hd2d-sky{top:auto;bottom:54px;width:calc(100% - 24px)}.hd2d-host:has(.hd2d-sky:not([hidden])) ~ .hd2d-plate{top:3.5rem}}
 .hd2d-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
 .hd2d-prompt{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:6;background:rgba(22,19,24,.86);color:#efe8de;border-radius:10px;padding:5px 12px;font:600 13px system-ui,sans-serif}
 .hd2d-tap{display:none}
@@ -461,6 +463,7 @@ export function Hd2dTownView({
           season: live.current.season,
           weather: live.current.sceneWeather,
           clock: false,
+          hq: !weakDevice(),
           kit: plainKit,
           townKit,
           people: settlement ? worldTownPeoples(game, settlement) : null,

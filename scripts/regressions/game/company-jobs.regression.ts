@@ -494,7 +494,7 @@ const robbed = settleCompany({ gameCompany: rich(), gameReserves: [] }, 60 * 144
 });
 const breakIns = robbed.lines.filter((l) => l.startsWith("Thieves broke into the warehouse on the market street"));
 assert.ok(breakIns.length >= 2, robbed.lines.join(" | "));
-assert.match(breakIns[0]!, /took 1000 Iron knife and 1000c\.$/);
+assert.match(breakIns[0]!, /took 1000 Iron knife and 80c\.$/);
 assert.equal(robbed.company.watchedDay, 59);
 const robbedAgain = settleCompany({ gameCompany: robbed.company, gameReserves: [] }, 60 * 1440 + 600, jobs);
 assert.equal(

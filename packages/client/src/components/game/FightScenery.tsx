@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { SceneryOptions } from "../../lib/board3d/scenery";
 import { BoardPlaceContext } from "./Board3dBackdrop";
+import { weakDevice } from "../../lib/weak-device";
 
 /** The stage has to grow or shrink by this many px before its scenery is drawn anew; until then the picture stretches. */
 const NOTICED = 40;
@@ -92,12 +93,11 @@ export function FightScenery({
     void import("../../lib/board3d/scenery.js").then(
       ({ paintScenery }) => {
         if (cancelled) return;
-        const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 4;
         stop = paintScenery(canvas, {
           ...scene,
           ...size,
           feet: stood,
-          low: (navigator.hardwareConcurrency || 4) <= 2 || memory <= 2,
+          low: weakDevice(),
           onDrawn: () => setDrawn(true),
         });
       },

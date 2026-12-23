@@ -218,6 +218,8 @@ export function companyCartRisk(days: number, guards: number): { attacked: numbe
     foughtOff: guards <= 0 ? 0 : Math.min(0.95, 0.45 + 0.2 * (guards - 1)),
   };
 }
+/** The most coin one break-in takes, in days of food. */
+const COMPANY_THEFT_COIN_DAYS = 8;
 /** The chance thieves try a company place on a given day, drawn by what it holds (in days of food) and put off by
  *  its guards, and the chance the guards stop them (owner 2026-12-22). */
 export function companyTheftRisk(heldDays: number, guards: number): { attempt: number; foughtOff: number } {
@@ -467,12 +469,15 @@ export function companyBuildingWords(kind: CompanyBuildingKind, kit?: Parameters
   return scifi ? "growing dome on the edge of the station" : "field on the edge of town";
 }
 export function companyPropertyAsk(kind: CompanyBuildingKind, rank: number, everyday: number, prosperity?: string) {
+  // A place to work from rents for half what a house of its worth does: at the full rent a gatherer and a seller in a
+  // capital brought home less than two day labourers (60 simulated days, 2026-12-23).
   const size = { home: 3, stall: 1, storefront: 2, workshop: 3, warehouse: 5, field: 4 }[kind];
-  return worldHomeAsk(
+  const ask = worldHomeAsk(
     { w: size, d: size, st: 1, dist: kind === "workshop" ? "craft" : kind === "field" ? "cottage" : "ware" },
     prosperity,
     everyday * (1 + Math.max(0, rank) * 0.25),
   );
+  return kind === "home" ? ask : { ...ask, rent: Math.max(1, Math.round(ask.rent / 2)) };
 }
 
 export interface CompanyConvoyMove {
@@ -1022,7 +1027,11 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         continue;
       }
       const best = [...stash.items].sort((a, b) => valueOf(b) - valueOf(a))[0];
-      const takenMoney = Math.floor(stash.money / 4);
+      // a handful out of the cash box: a quarter of a full one was two weeks' earnings (2026-12-23)
+      const takenMoney = Math.min(
+        Math.floor(stash.money / 4),
+        Math.round(COMPANY_THEFT_COIN_DAYS * Math.max(1, here?.dayFood ?? 1)),
+      );
       stash.money -= takenMoney;
       const lost: string[] = [];
       if (best) {

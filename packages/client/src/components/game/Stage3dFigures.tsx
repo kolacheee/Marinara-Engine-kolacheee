@@ -7,6 +7,7 @@ import { BoardPlaceContext } from "./Board3dBackdrop";
 import { foeFigure, useCreaturePacks } from "./CreatureArt";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
+import { weakDevice } from "../../lib/weak-device";
 
 type Standing = Omit<Board3dFighter, "x" | "y" | "z">;
 
@@ -143,9 +144,8 @@ export function Stage3dFigures({
       try {
         const { mountStage3d } = await import("../../lib/board3d/stage.js");
         if (cancelled) return;
-        const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 4;
         made = mountStage3d(box, {
-          low: (navigator.hardwareConcurrency || 4) <= 2 || memory <= 2,
+          low: weakDevice(),
           calm: prefersReducedMotion(),
         });
         stage.current = made;

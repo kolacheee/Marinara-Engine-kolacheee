@@ -80,8 +80,14 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     const nodes = await page.evaluate(() => (window as unknown as { __ow3dScene: Scene }).__ow3dScene.nodeList());
     console.log("party", JSON.stringify(start), "nodes", nodes.length);
     expect(nodes.length).toBeGreaterThan(5);
-    // Walk (through the Engine's own roam check) to the nearest node that a straight walk reaches.
-    const byDistance = [...nodes].sort(
+    // Walk (through the Engine's own roam check) to the nearest node in the wild that a straight walk reaches: near a
+    // settlement (a capital's own ground is three cells across) the party takes rooms instead of making camp.
+    const drawn = (await request.get(`/api/game/${chatId}/world`).then((r) => r.json())) as {
+      world: { world: { places: Array<{ rank?: number; at: { x: number; y: number } }> } };
+    };
+    const towns = drawn.world.world.places.filter((place) => place.rank !== undefined);
+    const wild = nodes.filter((n) => towns.every((town) => Math.hypot(n.at.x - town.at.x, n.at.y - town.at.y) > 3.3));
+    const byDistance = [...wild].sort(
       (a, b) => Math.hypot(a.at.x - start[0]!, a.at.y - start[1]!) - Math.hypot(b.at.x - start[0]!, b.at.y - start[1]!),
     );
     let target: (typeof nodes)[number] | null = null;
@@ -125,7 +131,8 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     expect(before.gamePurseStarted).toBe(true);
     expect((before.gameInventory as unknown[] | undefined)?.length ?? 0).toBeGreaterThan(1);
     page.on("response", async (r) => {
-      if (r.url().includes("/overworld/act")) console.log("act", r.status(), (await r.text()).slice(0, 200));
+      if (r.url().includes("/overworld/act"))
+        console.log("act", r.request().postData()?.slice(0, 160), r.status(), (await r.text()).slice(0, 200));
     });
     page.on("console", (m) => {
       if (m.type() === "error" || m.text().includes("[gather]")) console.log("console error", m.text().slice(0, 200));
@@ -134,7 +141,7 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await page.keyboard.down("e");
     await page.waitForTimeout(900);
     await page.keyboard.up("e");
-    await expect(page.getByText(/^(\+\d+ |Rare find: )/u).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/^(\+\d+ |\d+ × .+rare find)/u).first()).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(800);
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-taken.png`) });
     const after = await meta();
@@ -163,7 +170,7 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
       journal: { collection?: Array<{ item: string; count: number }> };
     };
     console.log("collection", JSON.stringify(wj.journal.collection));
-    expect(wj.journal.collection?.length).toBe(1);
+    expect(wj.journal.collection?.length).toBeGreaterThanOrEqual(1); // and a rare find, if there was one
     // Taken: the prompt goes, and the Engine refuses a second take until it grows back.
     await expect(prompt).toBeHidden({ timeout: 10_000 });
     const again = await request.post(`/api/game/${chatId}/overworld/act`, {
@@ -248,7 +255,7 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     const town = { x: start[0]!, y: start[1]! };
     // stopped a couple of cells short of the town: the card's Walk in takes the party the rest of the way
     const gap = Math.hypot(town.x - stoodNow.x, town.y - stoodNow.y);
-    const short = gap > 2.2 ? 2.2 / gap : 0;
+    const short = gap > 3.4 ? 3.4 / gap : 0; // outside a capital's own ground
     const home = { x: town.x + (stoodNow.x - town.x) * short, y: town.y + (stoodNow.y - town.y) * short };
     const steps = Math.max(2, Math.ceil(Math.hypot(home.x - stoodNow.x, home.y - stoodNow.y) / 0.5));
     const way = Array.from({ length: steps + 1 }, (_, i) => ({
@@ -382,12 +389,12 @@ test("a space station lets rooms, and the bunks aboard are free", async ({ reque
     await request.patch(`/api/chats/${chatId}/metadata`, {
       data: {
         gameId: `station-${chatId}`,
-        // Bo gave notice ten days ago, Ana trusts the company with anything (loyalty, phase 9)
+        // Bo gave notice fifteen days ago, Ana trusts the company with anything (loyalty, phase 9)
         gameSetupConfig: { genre: "space opera", partyCharacterIds: ["npc:ana", "npc:bo"] },
         gamePartyCharacterIds: ["npc:ana", "npc:bo"],
         gameCharacterCards: [{ name: "Ana" }, { name: "Bo" }],
         gameNpcs: ["Ana", "Bo"].map((name) => ({ id: `npc:${name.toLowerCase()}`, name, description: "", met: true })),
-        gameLoyalty: { ana: { value: 90 }, bo: { value: 5, warned: 90 } },
+        gameLoyalty: { ana: { value: 90 }, bo: { value: 5, warned: 85 } },
         gameSessionStatus: "active",
         gameWorldKit: parsed.kit,
         gameWorld: {

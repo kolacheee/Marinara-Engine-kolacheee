@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
 import type { Dungeon3dApi, Dungeon3dSite } from "../../lib/dungeon3d/scene";
 import { usePartySpriteSheets } from "./PartySpriteArt";
+import { weakDevice } from "../../lib/weak-device";
 
 export function Dungeon3dView({
   map,
@@ -50,9 +51,7 @@ export function Dungeon3dView({
       try {
         const { mountDungeon3d } = await import("../../lib/dungeon3d/scene.js");
         if (cancelled) return;
-        const weak =
-          (navigator.hardwareConcurrency || 4) <= 2 ||
-          ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) <= 2;
+        const weak = weakDevice();
         api = await mountDungeon3d(host, {
           map,
           setting,

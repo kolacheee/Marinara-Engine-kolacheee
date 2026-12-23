@@ -6,6 +6,7 @@
 // ──────────────────────────────────────────────
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
 import type { Board3dApi, Board3dCell, Board3dFighter } from "../../lib/board3d/scene";
+import { weakDevice } from "../../lib/weak-device";
 
 type Board3dWeather = Parameters<Board3dApi["update"]>[0]["weather"];
 
@@ -238,10 +239,7 @@ export function Board3dBackdrop({
       try {
         const { mountBoard3d } = await import("../../lib/board3d/scene.js");
         if (cancelled) return;
-        const weak =
-          (navigator.hardwareConcurrency || 4) <= 2 ||
-          ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) <= 2;
-        const made = await mountBoard3d(el, { low: weak });
+        const made = await mountBoard3d(el, { low: weakDevice() });
         if (cancelled) {
           made.dispose();
           return;

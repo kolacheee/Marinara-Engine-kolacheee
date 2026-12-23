@@ -24,12 +24,11 @@ import { buildNodes } from './nodes.js';
 import { buildUnseen } from './unseen.js';
 import { buildDanger } from './danger.js';
 import { styleOf } from './styles.js';
+import { weakDevice } from '../weak-device.ts';
 
 export { loadTownPlans } from './townplans.js';
 // a pause between build steps: the page (its loading spinner) keeps moving while the world is built
 const breathe = () => new Promise((r) => setTimeout(r, 0));
-const weakDevice = () => { const n = globalThis.navigator; if (!n) return false;
-  return (n.hardwareConcurrency && n.hardwareConcurrency <= 2) || (n.deviceMemory && n.deviceMemory <= 2) || /Android|iPhone|iPad|Mobi/i.test(n.userAgent || ''); };
 export async function mountOverworld3d(host, opts) {
   const data = opts.data;
   // the detail tier: 'low' on weak devices (few cores, little memory, phones): no tilt-shift blur, half the trees,
@@ -82,8 +81,23 @@ export async function mountOverworld3d(host, opts) {
   const sky = day ? 0x9fc3e0 : neonNight ? 0x1a1030 : 0x0c1226;
   const sun = new THREE.DirectionalLight(day ? 0xffe2b8 : 0xa3b9df, day ? 3.1 : 1.15);
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140);
-  let fitD = 0;
-  const fogFit = () => { if (fitD === P.d) return; fitD = P.d; const e = Math.max(45, P.d * 1.05); Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(60, P.d * 1.6); scene.fog.far = Math.max(140, P.d * 3.2); WX?.refit(); };
+  let fitD = 0, fitA = 0;
+  // the sun draws only the ground the camera sees (a sun's shadow falls straight along its light, so a thing outside
+  // that frame cannot shade it): fewer models drawn again for the shadows, most of all on a tall narrow phone screen
+  const SUN_AT = new THREE.Vector3(30, 55, 38), RELIEF = 7;
+  const shadowFrame = () => {
+    const back = SUN_AT.clone().normalize(), right = new THREE.Vector3(0, 1, 0).cross(back).normalize(), up = back.clone().cross(right);
+    const a = THREE.MathUtils.degToRad(P.pitch), eye = new THREE.Vector3(0, Math.sin(a) * P.d, Math.cos(a) * P.d), v = new THREE.Vector3(), tan = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), max = Math.max(45, P.d * 1.05);
+    const F = { left: 0, right: 0, top: 0, bottom: 0 };
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const h of [-RELIEF, Math.min(RELIEF * 1.7, eye.y * .9)]) {
+      // a ray through a corner of the picture, down to the lowest and the highest ground
+      const fall = Math.sin(a) - sy * tan * Math.cos(a); v.set(sx * tan * cam.aspect, -fall, -Math.cos(a) - sy * tan * Math.sin(a));
+      const p = fall > .05 ? eye.clone().addScaledVector(v, (eye.y - h) / fall) : eye.clone().addScaledVector(v, max * 2);
+      const x = p.dot(right), y = p.dot(up); F.left = Math.min(F.left, x); F.right = Math.max(F.right, x); F.bottom = Math.min(F.bottom, y); F.top = Math.max(F.top, y);
+    }
+    return { left: Math.max(-max, F.left - 1), right: Math.min(max, F.right + 1), top: Math.min(max, F.top + 1), bottom: Math.max(-max, F.bottom - 1) };
+  };
+  const fogFit = () => { if (fitD === P.d && fitA === cam.aspect) return; fitD = P.d; fitA = cam.aspect; Object.assign(sun.shadow.camera, shadowFrame(), { far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(60, P.d * 1.6); scene.fog.far = Math.max(140, P.d * 3.2); WX?.refit(); };
   sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
   scene.add(sun, sun.target);
@@ -103,7 +117,7 @@ export async function mountOverworld3d(host, opts) {
   function place() {
     const a = THREE.MathUtils.degToRad(P.pitch);
     cam.position.set(tgt.x, tgt.y + Math.sin(a) * P.d, tgt.z + Math.cos(a) * P.d); cam.lookAt(tgt);
-    sun.position.set(tgt.x + 30, tgt.y + 55, tgt.z + 38); sun.target.position.copy(tgt);
+    sun.position.copy(tgt).add(SUN_AT); sun.target.position.copy(tgt);
   }
   place();
 
