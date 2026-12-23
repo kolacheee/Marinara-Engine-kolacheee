@@ -1207,9 +1207,10 @@ function InventoryView({
             className="flex items-center justify-between rounded-lg border border-white/5 bg-white/3 px-3 py-1.5"
           >
             <span className="text-xs text-white/70">
-              {money
-                ? localizeUi("ui.game.inventoryview.coins", { coin: item.item, count: item.quantity })
-                : `${item.quantity > 1 ? localizeUi("ui.game.inventoryview.value1X", { value1: item.quantity }) : ""}${item.item}`}
+              {!money && item.quantity > 1
+                ? localizeUi("ui.game.inventoryview.value1X", { value1: item.quantity })
+                : ""}
+              {money ? localizeUi("ui.game.inventoryview.coins", { coin: item.item, count: item.quantity }) : item.item}
             </span>
             <span className={cn("shrink-0 text-[0.625rem] font-medium", actionColors[item.action])}>
               {typeof item.day === "number" && (

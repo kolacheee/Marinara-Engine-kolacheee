@@ -604,12 +604,16 @@ export function createOverworld(db: DB) {
       let learnt: ReturnType<ReturnType<typeof overworldLabour>["learn"]> | null = null;
       // by day the rooms are a day's rest, not a night's sleep (Sonnet company playtest, 2026-12-23: rooms at 08:46
       // "for the night", waking at 16:49)
-      const hour = ((current.gameTime as GameTime | undefined) ?? createInitialTime()).hour;
-      const byDay = hour >= 6 && hour < 16;
+      const now = (current.gameTime as GameTime | undefined) ?? createInitialTime();
+      const byDay = now.hour >= 6 && now.hour < 16;
+      // taken in the late afternoon they are for the evening and the night (1920s playtest, 2026-12-23: rooms at
+      // 17:14, awake at 01:14 with every door in town shut)
+      if (lodging && now.hour >= 16) minutes = Math.max(minutes, 31 * 60 - (now.hour * 60 + now.minute));
+      const slept = Math.round(minutes / 60);
       if (lodging?.home) {
         line = byDay
-          ? `rested at home (${lodging.home}) in ${townName ?? "town"}, ${WORLD_CAMP_HOURS} h (a long rest)`
-          : `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${WORLD_CAMP_HOURS} h (a long rest)`;
+          ? `rested at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`
+          : `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`;
       } else if (lodging?.money) {
         const paid = gameHomePay(stacks, lodging.money, lodging.price);
         // no money for rooms: the night in a doorway, nothing restored, but the morning comes (loop panel r3: a broke
@@ -621,8 +625,8 @@ export function createOverworld(db: DB) {
           next = paid.stacks;
           journal = paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count }));
           line = byDay
-            ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${WORLD_CAMP_HOURS} h (a long rest)`
-            : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${WORLD_CAMP_HOURS} h (a long rest)`;
+            ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
+            : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
         }
       } else if (recipe) {
         const labour = overworldLabour(
