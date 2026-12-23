@@ -66,6 +66,9 @@ export const COMPANY_BEDS: Record<CompanyBuildingKind, number> = {
 };
 /** A seller and two guards sleep by their cart. */
 const COMPANY_CART_BEDS = 3;
+/** The title of a journal event the player is also shown as a notice: someone about to leave, someone starving. */
+export const COMPANY_WARNING_TITLE = "Company warning";
+
 /** What can be made better in a building the company owns: more beds, a bigger store, or one of its stations. */
 export const companyUpgradeSchema = z.union([z.enum(["beds", "store"]), z.enum(COMPANY_STATIONS)]);
 export type CompanyUpgrade = z.infer<typeof companyUpgradeSchema>;

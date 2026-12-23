@@ -1,6 +1,7 @@
 // Game: companions' loyalty (hookup plan, phase 9). The rules are shared (game-loyalty.ts); here they meet the game:
 // how the story treats a companion, what the days bring, and one who has had enough walking out.
 import {
+  COMPANY_WARNING_TITLE,
   activeGamePartyCards,
   companyFromMetadata,
   gameLoyaltyAfter,
@@ -118,10 +119,11 @@ export function loyaltyDayPatch(
     for (const name of told.warns)
       journal = addEventEntry(
         journal,
-        "Company",
+        COMPANY_WARNING_TITLE,
         `${name} will leave within two weeks unless things change${starved.has(name) ? ", after going hungry on the road" : ""}. Every day they are fed wins a little back; work they enjoy and kind treatment in the story win more.`,
       );
-    for (const name of told.leaves) journal = addEventEntry(journal, "Company", `${name} has left the company.`);
+    for (const name of told.leaves)
+      journal = addEventEntry(journal, COMPANY_WARNING_TITLE, `${name} has left the company.`);
     metadata.gameJournal = journal;
   }
   if (!told.leaves.length) return { metadata, characterIds: now.characterIds };

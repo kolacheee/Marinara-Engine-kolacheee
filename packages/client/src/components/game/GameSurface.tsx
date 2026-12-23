@@ -2735,7 +2735,7 @@ function GameSurfaceComponent({
   const musicPlayerSource = useUIStore((s) => s.musicPlayerSource);
   const generationPhase = useChatStore((s) => s.generationPhase);
   const gameSnapshot = useGameStateStore((s) => (s.current?.chatId === activeChatId ? s.current : null));
-  useCompanyNewsToasts(activeChatId, chatMeta.gameCompany);
+  useCompanyNewsToasts(activeChatId, chatMeta.gameCompany, chatMeta.gameJournal);
   const gameSceneShelter = useSceneShelter(activeChatId, chatMeta, gameSnapshot?.location ?? null);
   const chatCharacterIds = useMemo(
     () => getChatCharacterIds(chat.characterIds).filter((id) => id !== PROFESSOR_MARI_ID),

@@ -140,6 +140,7 @@ import {
   companyPropertyAsk,
   companySellPieces,
   COMPANY_BEDS,
+  COMPANY_WARNING_TITLE,
   COMPANY_BUILDINGS,
   companyGuardAsk,
   worldTransportFare,
@@ -200,6 +201,7 @@ import {
 } from "./game-inventory.service.js";
 import { starveGameRulesetParty } from "./game-item-use.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
+import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { restMarinaraVitals } from "./marinara-fight-start.service.js";
@@ -1359,7 +1361,16 @@ export function createOverworld(db: DB) {
     if (starved.length)
       await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
         const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
-        return { gameActsPending: { lines: [...pending.lines, ...starved].slice(-60), notable: true } };
+        return {
+          gameActsPending: { lines: [...pending.lines, ...starved].slice(-60), notable: true },
+          // the player is told as well (Sonnet village playtest, 2026-12-23: a companion went from 27 HP to 1 of 1
+          // over the hungry days, and only the Game Master heard why)
+          gameJournal: addEventEntry(
+            (fresh.gameJournal as Journal | undefined) ?? createJournal(),
+            COMPANY_WARNING_TITLE,
+            `${starved.join(". ")}.`,
+          ),
+        };
       });
     return { ...(done.rest ? { rest: done.rest } : {}), lines: [...done.lines, ...starved] };
   }
