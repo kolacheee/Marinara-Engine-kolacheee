@@ -368,7 +368,7 @@ export function worldOverviewPromptText(game: GameWorld): string {
       : []),
     `To recall the past of a place or group not shown here, write [history: place="Name"] or [history: group="Name"]; the answer comes with your next turn.`,
     worldLedgerInstructions(game),
-    `Use these places and names. When the party goes somewhere, say where with [place: name="..."], using a name from this world when it is one; a place this world does not list (a farmhouse, a camp, a ship) gets a name of its own.`,
+    `Use these places and names. When the party goes somewhere, say where with [place: name="..."], using a name from this world when it is one; a place this world does not list (a farmhouse, a camp, a ship) gets a name of its own. When the party sets out for another settlement in the story and the scene stops on the way, name the road by its end, [place: name="The road to ..."], with the days walked: the map moves the party along it.`,
     `</world_places>`,
   ];
   return lines.join("\n");

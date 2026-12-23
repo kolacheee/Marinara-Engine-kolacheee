@@ -13170,6 +13170,8 @@ export function createGenerationRunner(
               await saveTurnClock(chats, savedMsg.id, savedSwipeIndex ?? 0);
               if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
                 await createOverworld(db).overworldFedByStory(input.chatId);
+              if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
+                await createOverworld(db).overworldTripTold(input.chatId, turnPlace.name, turnClockDays);
             } catch (err) {
               logger.error(err, "[generate] Overworld walk and clock update failed for chat %s", input.chatId);
             }

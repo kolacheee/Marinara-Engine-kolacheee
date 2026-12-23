@@ -23,6 +23,7 @@ import {
   worldIsSite,
   worldTown,
   worldTownDoor,
+  worldRoute,
   worldTownMinutes,
   worldTownTier,
   worldTownHoursText,
@@ -314,6 +315,24 @@ try {
       .filter((m: any) => m.role === "assistant")
       .map((m: any) => m.content);
     assert.equal(lastGamePlace(after)?.name, next.name, "the place in force is where it walked");
+
+    // A trip the story tells only as far as the road moves the party along it on the map.
+    const goal = game.world.places.find((place) => {
+      const route = place.rank !== undefined ? worldRoute(game.world, next.id, place.id) : null;
+      return route?.legs.every((leg) => leg.path) && route.legs.flatMap((leg) => leg.path!).length > 5;
+    });
+    assert.ok(goal, "somewhere further by road");
+    await turn(`You walk until dark. [world: days="1"][place: name="The road to ${goal.name}"]`);
+    const onRoad = (await meta()).gameWorldAt;
+    assert.ok(onRoad, "the party stands on the road");
+    const toGo = (at: { x: number; y: number }) => Math.hypot(at.x - goal.at.x, at.y - goal.at.y);
+    assert.ok(toGo(onRoad) > 0 && toGo(onRoad) < toGo(next.at), "nearer its end, and not there yet");
+    // Hungry, then served a meal in the telling: fed.
+    await chats.patchMetadata(chatId, (fresh) => ({
+      gameSupplies: { ...(fresh.gameSupplies as object), started: true, short: { provisions: 2 } },
+    }));
+    await turn("The host sets down three bowls of bean stew.");
+    assert.equal((await meta()).gameSupplies.short.provisions, undefined, "the meal ends the hunger");
   } finally {
     await app.close();
     await closeDB();

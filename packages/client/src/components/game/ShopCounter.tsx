@@ -18,12 +18,13 @@ const OTHER_TRADE = /\b(gold\w*|silver\w*|jewel\w*|chrome|cooper\w*|cordwain\w*|
 const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper)\b/iu;
 
 /** What the shop behind a door has on its counter, by its words: food at a grocer's, tools at an ironmonger's, recipes at
- *  a bookshop, and everything at a general store, a stall or where its own goods are not to be had here. Nothing at a
+ *  a bookshop, and everything at a general store or a stall. Nothing at a
  *  goldsmith's (Sonnet wuxia playtest, 2026-12-23: one sold buns, a tent and a fishing rod). */
 export function shopGoodsFor<T extends { supply: string }>(words: string, goods: readonly T[]): T[] {
   if (OTHER_TRADE.test(words)) return [];
   if (CLOTH_SHOP.test(words)) return goods.filter(({ supply }) => supply === "tent");
-  const kept = goods.filter(({ supply }) =>
+  // a shop with nothing of its own trade to sell here says so, rather than selling another's
+  return goods.filter(({ supply }) =>
     FOOD_SHOP.test(words)
       ? supply === "provisions" || supply === "water"
       : TOOL_SHOP.test(words)
@@ -34,7 +35,6 @@ export function shopGoodsFor<T extends { supply: string }>(words: string, goods:
             ? !["tool", "recipe", "vehicle"].includes(supply)
             : !PAPER_SHOP.test(words) || supply === "recipe",
   );
-  return kept.length ? kept : [...goods];
 }
 
 /** The settlement's supplies, each with how many to buy. */

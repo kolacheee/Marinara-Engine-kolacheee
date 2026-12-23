@@ -53,6 +53,8 @@ import {
   WORLD_HOME_STORE_MAX,
   WORLD_HOMES_PENDING_MAX,
   worldPlaceNearest,
+  worldRoadPoint,
+  worldRoadTo,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
@@ -1300,6 +1302,35 @@ export function createOverworld(db: DB) {
       away = Math.min(away, Math.max(0, left));
     }
     if (away > 0) await overworldUseSupplies(chatId, meta, world, { awayMinutes: away });
+  }
+
+  /** A trip the story tells as far as the road ("The road to Mile Forty", three days walked): the map's party goes that
+   *  far along it (Sonnet wasteland playtest, 2026-12-23: three days of road told, and the map kept it in town). */
+  async function overworldTripTold(chatId: string, placeName: string, days: number): Promise<void> {
+    if (!(days > 0)) return;
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return;
+    const meta = parseMeta(chat.metadata);
+    const world = await loadGameWorld(db, chatId, meta);
+    const to = world && !worldPlaceByName(world.world, placeName) ? worldRoadTo(world.world, placeName) : undefined;
+    if (!world || !to) return;
+    const { here, walk, at } = await overworldPlace(chatId, meta, world);
+    if (walk) return;
+    const last = world.world.places.find((place) => place.id === here);
+    const settled = world.world.places.filter((place) => place.rank !== undefined);
+    const from = last && last.rank === undefined ? worldPlaceNearest(settled, last.at) : last;
+    const spot = from && worldRoadPoint(world.world, from.id, to.id, days, at);
+    if (!spot) return;
+    const near = worldPlaceNearest(world.world.places, spot);
+    if (!near) return;
+    const { width, height } = world.world;
+    await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+      gameWorldAt: { ...spot, near: near.id, place: placeName },
+      // (a game that keeps no seen land yet shows the party's surroundings by itself)
+      ...(typeof fresh.gameSeen === "string"
+        ? { gameSeen: worldSeenMark(fresh.gameSeen, width, height, [spot], WORLD_SEEN_RADIUS) }
+        : {}),
+    }));
   }
 
   /** A meal the story served a hungry party: the hunger ends, and the next day's food is due a day from now. */
@@ -3056,6 +3087,7 @@ export function createOverworld(db: DB) {
     townOf,
     overworldUseSupplies,
     overworldFedByStory,
+    overworldTripTold,
     overworldEatToldTime,
     overworldProvisionsPrice,
   };
