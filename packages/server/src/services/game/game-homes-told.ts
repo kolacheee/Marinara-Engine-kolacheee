@@ -1,0 +1,187 @@
+// ──────────────────────────────────────────────
+// Property bought or rented in the Game Master's telling. The map's Buy button takes the price from the party's
+// purses; a `[world: owned=... how="bought"]` tag the story wrote took nothing, so a storefront came free (Sonnet
+// village company playtest, 2026-12-23). Here such a purchase is paid as it is told, or refused.
+// ──────────────────────────────────────────────
+import {
+  COMPANY_BUILDINGS,
+  companyPropertyAsk,
+  createInventoryTagRegex,
+  gameInventoryCoinWorth,
+  parseInventoryTagBody,
+  readWorldLedger,
+  readGameInventoryTurn,
+  worldHomeSaid,
+  worldPresent,
+  type CompanyBuildingKind,
+  type GameInventoryStack,
+  type GameWorld,
+  type WorldHome,
+  type WorldLedgerEntry,
+} from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
+import { readMetadata } from "./game-inventory.service.js";
+import {
+  gameHomeMoney,
+  gameHomePayers,
+  gameHomeStacks,
+  gameHomeWorth,
+  type GameHomeMoney,
+} from "./game-homes.service.js";
+
+/** How far below the listed price a bargain struck in the story may go. A house without a kind may be any hovel. */
+const LEAST_OF_LISTED = { workplace: 0.5, house: 0.25 };
+
+const COMMON_WORDS = new Set(
+  `a an the of on in at by near to and with old small large little house home cottage room rooms building shop place
+  street lane road square market edge town village city ${COMPANY_BUILDINGS.join(" ")}`.split(/\s+/),
+);
+const tellingWords = (words: string) =>
+  words
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word && !COMMON_WORDS.has(word));
+
+/** Whether the party already holds this property: a later telling may word it a little differently, and is not
+ *  charged again. */
+export function gameHomeHeldBefore(home: WorldHome, before: readonly WorldHome[]): boolean {
+  return before.some((held) => {
+    if (held.placeId !== home.placeId) return false;
+    // buying what was only rented is a purchase
+    if (held.how === "rented" && home.how === "bought") return false;
+    if (held.words.trim().toLowerCase() === home.words.trim().toLowerCase()) return true;
+    if (held.key && home.key) return held.key === home.key;
+    if ((held.kind ?? "home") !== (home.kind ?? "home")) return false;
+    const mine = tellingWords(home.words);
+    const theirs = tellingWords(held.words);
+    return !mine.length || !theirs.length || mine.some((word) => theirs.includes(word));
+  });
+}
+
+/** What the reply's own inventory tags pay and earn, in the family's smallest coin. */
+function toldCoins(content: string, money: GameHomeMoney): { paid: number; earned: number } {
+  const sum = { paid: 0, earned: 0 };
+  for (const [, body] of content.matchAll(createInventoryTagRegex())) {
+    const tag = parseInventoryTagBody(body ?? "");
+    if (tag?.action !== "pay" && tag?.action !== "earn") continue;
+    const worth = gameHomeWorth(`${tag.count} ${tag.items[0]}`, money) ?? 0;
+    sum[tag.action === "pay" ? "paid" : "earned"] += worth;
+  }
+  return sum;
+}
+
+/** The pay tags for an amount, a coin each, largest first. */
+function payTags(amount: number, money: GameHomeMoney): string {
+  let rest = Math.round(amount);
+  return [...money.family]
+    .filter((coin) => coin.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .map((coin) => {
+      const count = Math.floor(rest / coin.value);
+      rest -= count * coin.value;
+      return count ? `[inventory: action="pay" amount="${count} ${coin.name}"]` : "";
+    })
+    .join("");
+}
+
+/**
+ * Settle the property the reply says the party bought or rented (its `[world:]` tags already answered): what the
+ * reply's own payments leave open is paid with a pay tag at its end. Property at a fraction of its listed price, or
+ * past what the purses hold, is refused in its tag, with the listed price for the Game Master to read.
+ */
+export function settleGameHomesTold(
+  content: string,
+  args: {
+    /** The homes before the Game Master's own tags, those the Engine tells this turn among them. */
+    before: readonly WorldHome[];
+    /** The homes once every tag of the reply counts. */
+    after: readonly WorldHome[];
+    money: GameHomeMoney;
+    /** The purses the turn began with. */
+    stacks: readonly GameInventoryStack[];
+    rankOf: (placeId: string) => number;
+  },
+): string {
+  const { money } = args;
+  const fresh = args.after.filter(
+    (home) => (home.how === "bought" || home.how === "rented") && !gameHomeHeldBefore(home, args.before),
+  );
+  if (!fresh.length) return content;
+  const told = toldCoins(content, money);
+  let purse =
+    told.earned +
+    gameHomePayers(args.stacks).reduce(
+      (sum, holder) => sum + gameInventoryCoinWorth(args.stacks, holder, money.family),
+      0,
+    );
+  let paid = told.paid;
+  let owed = 0;
+  let next = content;
+  for (const home of fresh) {
+    const ask = companyPropertyAsk(
+      (home.kind ?? "home") as CompanyBuildingKind,
+      args.rankOf(home.placeId),
+      money.everyday,
+    );
+    const listed = home.how === "rented" ? ask.rent : ask.price;
+    const said = home.priceWords ? (gameHomeWorth(home.priceWords, money) ?? home.price) : home.price;
+    const price = Math.round(said ?? listed);
+    const least = listed * (home.kind && home.kind !== "home" ? LEAST_OF_LISTED.workplace : LEAST_OF_LISTED.house);
+    const reason =
+      price < least
+        ? `far-below-its-price-of-${worldHomeSaid(listed, money.family)}`
+        : price > purse
+          ? `the-party-cannot-pay-${worldHomeSaid(price, money.family)}`
+          : null;
+    if (reason) {
+      next = refuseHome(next, home, reason.replace(/\s+/g, "-"));
+      continue;
+    }
+    purse -= price;
+    const covered = Math.min(paid, price);
+    paid -= covered;
+    owed += price - covered;
+  }
+  return owed > 0 ? `${next}\n${payTags(owed, money)}` : next;
+}
+
+/** The same for a turn: the game's money and the purses it began with read from the chat. A turn told again begins
+ *  with the purses its first telling began with. */
+export async function settleGameHomesToldInTurn(
+  db: DB,
+  chatId: string,
+  content: string,
+  args: {
+    world: GameWorld;
+    before: WorldLedgerEntry[];
+    after: readonly WorldHome[];
+    retells: string | null;
+  },
+): Promise<string> {
+  const before = worldPresent(args.world, args.before).homes ?? [];
+  const isNew = (home: WorldHome) =>
+    (home.how === "bought" || home.how === "rented") && !gameHomeHeldBefore(home, before);
+  if (!args.after.some(isNew)) return content;
+  const money = await gameHomeMoney(db, chatId);
+  if (!money) return content;
+  const meta = readMetadata((await createChatsStorage(db).getById(chatId))?.metadata);
+  const turn = args.retells ? readGameInventoryTurn(meta.gameInventoryTurn) : null;
+  return settleGameHomesTold(content, {
+    before,
+    after: args.after,
+    money,
+    stacks: turn?.messageId === args.retells && turn ? turn.before : gameHomeStacks(meta),
+    rankOf: (placeId) => args.world.world.places.find((place) => place.id === placeId)?.rank ?? 0,
+  });
+}
+
+/** The home's answered tags turned from ok to refused. */
+function refuseHome(content: string, home: WorldHome, reason: string): string {
+  return content.replace(/\[world:[^\]]*\]/gi, (tag) => {
+    const [entry] = readWorldLedger([tag]);
+    return entry?.owned?.trim().toLowerCase() === home.words.trim().toLowerCase()
+      ? tag.replace(/ result="ok"/, ` result="refused" reason="${reason}"`)
+      : tag;
+  });
+}

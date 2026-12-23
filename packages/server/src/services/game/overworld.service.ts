@@ -137,6 +137,10 @@ import {
   worldTownVisitFromMetadata,
   worldTownWork,
   companyCartAsk,
+  companyPropertyAsk,
+  companySellPieces,
+  COMPANY_BEDS,
+  COMPANY_BUILDINGS,
   companyGuardAsk,
   worldTransportFare,
   worldTransportLines,
@@ -1495,13 +1499,17 @@ export function createOverworld(db: DB) {
     // A house the party owns or rents in this town is their bed for the night, free (playtest, 2026-12-23: the party
     // was offered rooms at the inn while its own courtyard house stood in the same town). A stall or warehouse is no bed.
     const found = await townOf(chatId, meta, world);
-    const home = (found?.present.homes ?? []).find(
-      (each) => each.placeId === found?.town.settlementId && (!each.kind || each.kind === "home"),
-    );
+    const owned = (found?.present.homes ?? []).filter((each) => each.placeId === found?.town.settlementId);
+    const members = await overworldMembers(chatId, meta);
+    const home =
+      owned.find((each) => !each.kind || each.kind === "home") ??
+      // rooms over a shop or workshop do as well, with beds for everyone (Sonnet village company playtest, 2026-12-23)
+      owned.find(
+        (each) => (each.kind === "storefront" || each.kind === "workshop") && COMPANY_BEDS[each.kind] >= members,
+      );
     const money = await gameHomeMoney(db, chatId);
     const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
     if (!money || !shop) return home ? { price: 0, said: "", money: null, home: home.words } : null;
-    const members = await overworldMembers(chatId, meta);
     const food = shop.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
     const price = Math.max(1, Math.round(food * 0.5 * members));
     return { price, said: worldHomeSaid(price, money.family), money, ...(home ? { home: home.words } : {}) };
@@ -2177,7 +2185,16 @@ export function createOverworld(db: DB) {
     const wage = Math.max(1, Math.round(food * (shift?.rate ?? 1)));
     const everyday = rooms.money.everyday;
     const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work (eight hours, once a day) pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices. A wage counts only once it is tagged: in the very turn that tells a day's work done, pay it to each worker with an earn tag.`;
-    return [prices, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
+    // Property on the map's own list: a storefront the story sold came at a tenth of it (same playtest).
+    const property = town
+      ? `Property in ${town.name}, to buy or by the month: ${COMPANY_BUILDINGS.map((kind) => {
+          const ask = companyPropertyAsk(kind, town.rank ?? 0, everyday);
+          return `${kind} ${said(ask.price)} or ${said(ask.rent)}`;
+        }).join(
+          "; ",
+        )}. A bargain may take something off, never more than half. The Engine takes the price from the party's purses when the property tag says how="bought" or how="rented" (for a rent, the first month), so add no pay tag for it; a tag refused means the deal did not happen.`
+      : "";
+    return [prices, property, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
       .filter(Boolean)
       .join(" ");
   };
@@ -2210,14 +2227,21 @@ export function createOverworld(db: DB) {
       const label = `${stack.quality ? `${stack.quality} ` : ""}${stack.name}`;
       if (worth === undefined || asked.has(label) || asked.size >= 8) continue;
       const stock = worldMarketStock(market, town.id, stack.name, day, town.rank ?? 0);
-      const pays = worldMarketPays({ worth, item: stack.name, count: 1, taste, stock, quality: stack.quality, trade });
-      asked.set(label, `${label} ${worldHomeSaid(Math.max(1, Math.round(pays * food)), family)}`);
+      const pays = (count: number) =>
+        food * worldMarketPays({ worth, item: stack.name, count, taste, stock, quality: stack.quality, trade });
+      // Cheap goods by the ten: one ore at a fifth of a copper was said as a whole copper, and the story sold forty of
+      // them at that, five times what the company's own shop got (Sonnet village company playtest, 2026-12-23).
+      const lot = pays(1) < 3 ? 10 : 1;
+      asked.set(
+        label,
+        `${lot > 1 ? `${lot} × ` : ""}${label} ${worldHomeSaid(Math.max(1, Math.round(pays(lot))), family)}`,
+      );
     }
     return [
       taste.wants.length ? `${town.name} is short of ${taste.wants.join(", ")} and pays well for it.` : "",
       taste.plenty.length ? `It has plenty of ${taste.plenty.join(", ")} and pays little for it.` : "",
       asked.size
-        ? `Its shops pay, for one: ${[...asked.values()].join("; ")}. Ask these prices when the party sells.`
+        ? `Its shops pay: ${[...asked.values()].join("; ")}. Ask these prices when the party sells, a little less for each more of a kind, and take no more than ${companySellPieces(town.rank ?? 0, trade)} pieces from the party in a day.`
         : "",
     ]
       .filter(Boolean)

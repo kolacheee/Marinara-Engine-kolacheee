@@ -71,6 +71,7 @@ import {
   rewriteStickerNamesWrittenAsEmojis,
 } from "./conversation-emoji-vision.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
+import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
 import { keepWorldTravel, placeTagBeyond, worldMapInForce, worldTravelFor } from "../game/world-travel.service.js";
 import { fixedTextProvider } from "../llm/fixed-text-provider.js";
@@ -12243,6 +12244,21 @@ export function createGenerationRunner(
                 }
               }
               turnPresent = worldPresent(turnWorld, [...ledger, ...readWorldLedger([fullResponse])]);
+              // Property the story has the party buy or rent is paid as it is told. What the first reply tells was theirs
+              // before the game began.
+              if (turnPresent.homes?.length && replies.all.some((reply) => reply.trim())) {
+                const settled = await settleGameHomesToldInTurn(db, input.chatId, fullResponse, {
+                  world: turnWorld,
+                  before: [...ledger, ...readWorldLedger([applyWorldTags(told, turnWorld, ledger)])],
+                  after: turnPresent.homes,
+                  retells: input.regenerateMessageId ?? null,
+                });
+                if (settled !== fullResponse) {
+                  fullResponse = settled;
+                  contentReplaced = true;
+                  turnPresent = worldPresent(turnWorld, [...ledger, ...readWorldLedger([fullResponse])]);
+                }
+              }
               // The days the Game Master's telling passed (not the walk's, already on the clock) move the
               // game's clock, on a new turn: a regeneration does not move it again.
               // ponytail: a regeneration that tells other days leaves the clock as the first telling set

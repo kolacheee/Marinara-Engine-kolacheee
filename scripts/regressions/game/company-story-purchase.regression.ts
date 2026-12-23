@@ -1,0 +1,74 @@
+// Property the Game Master's telling has the party buy or rent is paid for, once, near its listed price.
+import assert from "node:assert/strict";
+import {
+  companyPropertyAsk,
+  worldHomeSaid,
+  type GameInventoryStack,
+  type WorldHome,
+} from "../../../packages/shared/src/index.js";
+import { settleGameHomesTold } from "../../../packages/server/src/services/game/game-homes-told.js";
+import type { GameHomeMoney } from "../../../packages/server/src/services/game/game-homes.service.js";
+
+const coin = (name: string, value: number) => ({ item: name, name, value, family: "coins" });
+const money = {
+  family: [coin("gold", 100), coin("silver", 10), coin("copper", 1)],
+  everyday: 4,
+} as unknown as GameHomeMoney;
+const purse = (copper: number) =>
+  [{ id: "c", name: "copper", item: "copper", quantity: copper }] as unknown as GameInventoryStack[];
+const ask = companyPropertyAsk("storefront", 0, money.everyday);
+const home = (over: Partial<WorldHome> = {}): WorldHome => ({
+  placeId: "p1",
+  words: "the old chandlery on Mill Lane",
+  owners: ["Ada"],
+  how: "bought",
+  kind: "storefront",
+  price: ask.price,
+  priceWords: worldHomeSaid(ask.price, money.family),
+  day: 3,
+  ...over,
+});
+const tag = (each: WorldHome) =>
+  `She signs. [world: owned="${each.words}" place="Mill" owner="Ada" how="${each.how}" building="storefront" result="ok"]`;
+const settle = (each: WorldHome, coins: number, before: WorldHome[] = [], more = "") =>
+  settleGameHomesTold(tag(each) + more, {
+    before,
+    after: [...before.filter((held) => held.words !== each.words), each],
+    money,
+    stacks: purse(coins),
+    rankOf: () => 0,
+  });
+const paid = (text: string) =>
+  [...text.matchAll(/action="pay" amount="(\d+) (\w+)"/g)].reduce(
+    (sum, [, count, name]) => sum + Number(count) * money.family.find((each) => each.name === name)!.value,
+    0,
+  );
+
+// paid in full when the reply takes nothing itself
+assert.equal(paid(settle(home(), ask.price)), ask.price);
+assert.match(settle(home(), ask.price), /result="ok"/);
+// a price left out is the listed one
+assert.equal(paid(settle(home({ price: undefined, priceWords: undefined }), ask.price)), ask.price);
+// what the reply already pays is not taken twice
+assert.equal(paid(settle(home(), ask.price, [], `[inventory: action="pay" amount="${ask.price} copper"]`)), ask.price);
+// a rent takes its first month
+const rented = home({ how: "rented", price: ask.rent, priceWords: worldHomeSaid(ask.rent, money.family) });
+assert.equal(paid(settle(rented, ask.price)), ask.rent);
+// told again, in the same words or nearly, it costs nothing more; bought after it was rented, it does
+assert.equal(paid(settle(home(), ask.price, [home()])), 0);
+assert.equal(paid(settle(home({ words: "chandlery, Mill Lane" }), ask.price, [home()])), 0);
+assert.equal(paid(settle(home(), ask.price, [rented])), ask.price);
+// a second property is another purchase
+assert.equal(paid(settle(home({ words: "the tannery by the weir" }), ask.price, [home()])), ask.price);
+// too poor, or a price nobody would sell for: no deal, and the reason names the price
+const poor = settle(home(), ask.price - 1);
+assert.equal(paid(poor), 0);
+assert.match(poor, /result="refused" reason="the-party-cannot-pay-/);
+const cheap = settle(home({ price: 3, priceWords: "3 copper" }), ask.price);
+assert.equal(paid(cheap), 0);
+assert.match(cheap, /result="refused" reason="far-below-its-price-of-/);
+// gifts and what they always had stay free
+assert.equal(paid(settle(home({ how: "given" }), 0)), 0);
+assert.match(settle(home({ how: "given" }), 0), /result="ok"/);
+
+console.info("Company story purchase regression passed.");
