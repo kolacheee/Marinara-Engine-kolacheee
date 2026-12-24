@@ -1,6 +1,7 @@
 // Loyalty (3D Overworld plan, phase 9): how content each companion is with the company, from 0 to 100, what each likes
 // and dislikes doing, and when one brings up a matter of their own or walks out. Pure: the server says what happened,
 // the Party pane shows where they stand and the Game Master plays it. The player's own character has none.
+import { isJsonRecord } from "../utils/json-record.js";
 import { GAME_LIFE_SKILLS, type GameLifeSkill } from "./game-life-skills.js";
 
 export type GameLoyaltyWork = GameLifeSkill | "guarding";
@@ -59,13 +60,11 @@ export const GAME_LOYALTY_EVENTS = Object.freeze({
 export type GameLoyaltyEvent = keyof typeof GAME_LOYALTY_EVENTS;
 
 const keyOf = (name: string) => name.trim().toLowerCase();
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === "object" && !Array.isArray(value);
 
 export function gameLoyaltyBook(meta: Record<string, unknown> | null | undefined): GameLoyaltyBook {
   const out: GameLoyaltyBook = {};
-  for (const [name, kept] of Object.entries(isRecord(meta?.gameLoyalty) ? meta.gameLoyalty : {})) {
-    if (!isRecord(kept) || typeof kept.value !== "number" || !Number.isFinite(kept.value)) continue;
+  for (const [name, kept] of Object.entries(isJsonRecord(meta?.gameLoyalty) ? meta.gameLoyalty : {})) {
+    if (!isJsonRecord(kept) || typeof kept.value !== "number" || !Number.isFinite(kept.value)) continue;
     out[keyOf(name)] = {
       value: Math.min(100, Math.max(0, kept.value)),
       ...(typeof kept.worked === "number" ? { worked: kept.worked } : {}),

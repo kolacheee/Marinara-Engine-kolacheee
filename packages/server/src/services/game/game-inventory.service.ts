@@ -927,13 +927,4 @@ export async function removeGameInventoryTelling(
 }
 
 /** A chat's metadata as an object: the stored JSON string parsed, an object kept, anything else empty. */
-export function readMetadata(raw: unknown): Record<string, unknown> {
-  if (raw && typeof raw === "object" && !Array.isArray(raw)) return raw as Record<string, unknown>;
-  if (typeof raw !== "string") return {};
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
-  } catch {
-    return {};
-  }
-}
+export const readMetadata = parseJsonRecord;

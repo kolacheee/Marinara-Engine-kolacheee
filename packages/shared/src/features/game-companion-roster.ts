@@ -2,6 +2,8 @@
 // has room for. The active party stays what it was (gamePartyCharacterIds and gameCharacterCards), so everything
 // that counts it (fights, food, wages, the Game Master) needs no change; a companion in reserve is kept whole beside
 // it, card and all, and swapping moves them across. No model call.
+import { isJsonRecord } from "../utils/json-record.js";
+import { trimmedStringOrEmpty } from "../utils/trimmed-string.js";
 
 /** The active party, the player included (the owner, 2026-12-22: four in every game). */
 export const GAME_PARTY_SIZE = 4;
@@ -32,10 +34,7 @@ export interface GameRoster {
 export type GameRosterRefusal = "full" | "not-in-party" | "not-in-reserve" | "elsewhere" | "already-here" | "crowded";
 export type GameRosterChange = { ok: true; roster: GameRoster } | { ok: false; why: GameRosterRefusal };
 
-const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === "object" && !Array.isArray(value);
-const nameKey = (value: unknown): string => text(value).normalize("NFKC").toLowerCase();
+const nameKey = (value: unknown): string => trimmedStringOrEmpty(value).normalize("NFKC").toLowerCase();
 
 /** Room left in the active party beside the player. A game begun before the limit may hold more than it: nobody is
  *  sent away for that, but nobody joins until there is room. */
@@ -57,17 +56,17 @@ export function gameReservesFromMetadata(meta: Record<string, unknown> | null | 
   if (!Array.isArray(meta?.gameReserves)) return [];
   const seen = new Set<string>();
   return meta.gameReserves.flatMap((raw): GameReserve[] => {
-    if (!isRecord(raw)) return [];
-    const id = text(raw.id);
-    const name = text(raw.name);
+    if (!isJsonRecord(raw)) return [];
+    const id = trimmedStringOrEmpty(raw.id);
+    const name = trimmedStringOrEmpty(raw.name);
     if (!id || !name || seen.has(id)) return [];
     seen.add(id);
-    const placeId = isRecord(raw.post) && raw.post.kind === "place" ? text(raw.post.placeId) : "";
+    const placeId = isJsonRecord(raw.post) && raw.post.kind === "place" ? trimmedStringOrEmpty(raw.post.placeId) : "";
     return [
       {
         id,
         name,
-        card: isRecord(raw.card) ? raw.card : null,
+        card: isJsonRecord(raw.card) ? raw.card : null,
         post: placeId ? { kind: "place", placeId } : { kind: "camp" },
       },
     ];
@@ -170,7 +169,7 @@ export function activeGamePartyFromMetadata(
   const reserveNames = new Set(
     reserves.flatMap((reserve) => [nameKey(reserve.name), nameKey(reserve.card?.name)]).filter(Boolean),
   );
-  const setup = isRecord(meta?.gameSetupConfig) ? meta.gameSetupConfig : {};
+  const setup = isJsonRecord(meta?.gameSetupConfig) ? meta.gameSetupConfig : {};
   const rawIds = Array.isArray(meta?.gamePartyCharacterIds)
     ? meta.gamePartyCharacterIds
     : [...(Array.isArray(setup.partyCharacterIds) ? setup.partyCharacterIds : []), ...fallbackIds];
@@ -179,7 +178,7 @@ export function activeGamePartyFromMetadata(
       ...new Set(rawIds.filter((id): id is string => typeof id === "string" && !!id.trim() && !reserveIds.has(id))),
     ],
     cards: (Array.isArray(meta?.gameCharacterCards) ? meta.gameCharacterCards : []).filter(
-      (card): card is Record<string, unknown> => isRecord(card) && !reserveNames.has(nameKey(card.name)),
+      (card): card is Record<string, unknown> => isJsonRecord(card) && !reserveNames.has(nameKey(card.name)),
     ),
   };
 }
@@ -205,7 +204,7 @@ export function gameMayJoinLine(meta: Record<string, unknown> | null | undefined
     [player, ...cards.map((card) => card.name), ...reserves.map((each) => each.name)].map(nameKey),
   );
   const people = (Array.isArray(meta?.gameNpcs) ? meta.gameNpcs : [])
-    .filter(isRecord)
+    .filter(isJsonRecord)
     .filter(
       (npc) =>
         typeof npc.reputation === "number" &&
@@ -215,7 +214,7 @@ export function gameMayJoinLine(meta: Record<string, unknown> | null | undefined
     )
     .sort((a, b) => (b.reputation as number) - (a.reputation as number))
     .slice(0, 3)
-    .map((npc) => text(npc.name));
+    .map((npc) => trimmedStringOrEmpty(npc.name));
   if (!people.length) return "";
   const waits = gamePartyRoom(GAME_PARTY_SIZE, partyIds)
     ? ""
