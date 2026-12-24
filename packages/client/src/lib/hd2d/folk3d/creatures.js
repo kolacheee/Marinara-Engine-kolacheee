@@ -173,7 +173,7 @@ export const CREATURES = {
   bear: K({ skin: '#6e563f', fur: '#36271e', inner: '#8c745a', dark: '#1a1514' }, { eye: 'round', iris: '#4a3024', size: .1, pupil: 'dark', lids: 0 }, { tall: 1.25 }),
   boar: K({ skin: '#544a42', fur: '#2c2624', inner: '#a08a7a', dark: '#1e1a1a', horn: '#4a3e3a', linen: '#efe4cc' }, { iris: '#8a5a2c', size: .088, eye: 'round' }),
   rat: K({ skin: '#71635a', fur: '#3e3532', inner: '#cf9c92', dark: '#241c1a' }, { eye: 'round', iris: '#3a2018', pupil: 'dark', size: .08 }),
-  spider: K({ skin: '#3e3644', accent: '#c8483c', glow: '#d83c34', dark: '#241e26' }),
+  spider: K({ skin: '#4a3a36', accent: '#94481f', glow: '#d83c34', dark: '#1e191c' }),
   snake: K({ skin: '#7d8a4e', fur: '#3f4a2a', dark: '#23281c', inner: '#d8cf9c', accent: '#b03040', glow: '#e8b830' }, { pupil: 'slit', iris: '#f0c040', eyeX: .235, eyeY: .51 }),
   dragon: K({ skin: '#a83a34', fur: '#d88a4c', inner: '#ecd0a0', horn: '#d8ccb0', dark: '#3a2228' }, { pupil: 'slit', iris: '#f4c840', size: .08, eyeX: .235, eyeY: .51 }, { tall: 1.5 }),
   slime: K({ skin: '#5cc07c', inner: '#a8ecb8', dark: '#1e4a3c' }),

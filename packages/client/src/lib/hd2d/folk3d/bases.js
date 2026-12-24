@@ -9,12 +9,17 @@ import doe from './bases/doe.js';
 import donkey from './bases/donkey.js';
 import dragon from './bases/dragon.js';
 import elk from './bases/elk.js';
+import hammerhead from './bases/hammerhead.js';
 import hippo from './bases/hippo.js';
+import hornet from './bases/hornet.js';
+import orca from './bases/orca.js';
 import rat from './bases/rat.js';
 import rex from './bases/rex.js';
+import scorpion from './bases/scorpion.js';
 import shark from './bases/shark.js';
+import spider from './bases/spider.js';
 
-const { max, min, abs, sin } = Math, near = (x, y, z, X, Y, Z, r, soft = 0.5) => smooth(r, r * soft, Math.hypot(x - X, y - Y, z - Z));
+const { max, min, abs, sin, hypot } = Math, near = (x, y, z, X, Y, Z, r, soft = 0.5) => smooth(r, r * soft, Math.hypot(x - X, y - Y, z - Z));
 const HOOVED = { foot: 'hoof', len: 0.66, chest: 0.25, waist: 0.22, hip: 0.22, leg: 0.036, stance: 0.09, headS: 1, neckR: 0.13, stride: 0 };
 /** how far this world leaves nature behind: every model gets the same */
 const STYLE = { head: 1.1, eye: 1.25, ear: 1.12, horn: 1.06, chest: 0.022, waist: 0.022, hoof: 1.11, slim: 0.95, muzzle: 0.95, calm: 2, paint: 0.62, ball: 0.97 };
@@ -71,6 +76,21 @@ export const SHARK = {
   base: shark, h: 0.72, legless: 1, len: 0.6, chest: 0.24, waist: 0.2, hip: 0.15, headS: 1.1, neckR: 0.15, headAt: [0, 0.88, 0.9], style: { ...STYLE, head: 1.03, muzzle: 1, chest: 0, waist: 0, slim: 1, hoof: 1, eye: 1.5, horn: 1 }, air: { high: 0.3, bob: 0.04, swim: 0.9 }, stride: 0.1,
   paint: (x, y, z) => { const line = 0.8 + (z > 1 ? 0.25 + (z - 1) * 0.04 : z > 0.2 ? 0.25 : 0.25 - (z - 0.2) * 0.14); return [0, 0.35 * smooth(line + 0.12, line + 0.4, y), smooth(line + 0.02, line - 0.02, y) * smooth(0.32, 0.26, x) * smooth(-0.98, -0.9, z)]; },
 };
+/** the hammerhead's own colours: grey over white, dark at the fin tips */
+export const HAMMERHEAD = {
+  ...SHARK, base: hammerhead, headAt: [0, 0.88, 0.85], style: { ...SHARK.style, head: 1, eye: 1.25, calm: 0, paint: 1 },
+  paint: (x, y, z, [tips, , pale]) => [0.8 * tips, 0.4 * smooth(1.28, 1.5, y) * (1 - pale), pale],
+};
+/** An orca beats its flukes up and down (air.up). */
+export const ORCA = {
+  ...SHARK, base: orca, h: 1, len: 0.9, headAt: [0, 0.78, 0.95], style: { ...SHARK.style, head: 1, eye: 1.3, calm: 0, paint: 1 }, air: { high: 0.55, bob: 0.04, swim: 0.6, up: 1 },
+  // eye patch, chin and throat, the narrow belly with its lobe up the flank, and the grey saddle behind the fin
+  paint: (x, y, z, [mouth, , pale]) => {
+    const soft = (d, w = 0.03) => smooth(w, -w, d), oval = (Z, Y, a, b, tilt = 0) => (Math.hypot((z - Z) / a, (y - Y - tilt * (z - Z)) / b) - 1) * b, chin = max(y - (0.775 + (1.22 - z) * 0.1), 0.72 - z + 0.35 * max(0, y - 0.6)), belly = max(x - 0.1 + 0.05 * abs(z - 0.2), y - 0.66, -1.0 - z), lobe = max(oval(-0.36, 0.645, 0.36, 0.085, 0.28), 0.06 - x);
+    const white = max(soft(oval(0.895, 0.873, 0.135, 0.042, 0.1), 0.02), soft(chin), soft(belly), soft(lobe), z < -1.05 ? pale : 0) * (1 - mouth), saddle = soft(max(oval(-0.12, 1.02, 0.2, 0.16, -0.45), oval(0.02, 1.02, 0.2, 0.2) * -1 - 0.09), 0.035) * smooth(0.8, 0.95, y) * (1 - white);
+    return [mouth, saddle, white];
+  },
+};
 /** where a base's wings leave the body, bend and end, in metres */
 export const wingsOf = (Q) => Q.base.joints.wing.map((q) => q.map((c) => c * Q.h));
 export const DRAGON = {
@@ -81,6 +101,18 @@ export const DRAGON = {
 export const resized = (Q, h, style = {}) => { const k = h / Q.h, up = (v) => (Array.isArray(v) ? v.map(up) : v * k), R = { ...Q, style: { ...Q.style, ...style } }; for (const w of ['h', 'len', 'chest', 'waist', 'hip', 'leg', 'stance', 'headS', 'neckR', 'headAt', 'stride']) R[w] = up(Q[w]); return R; };
 /** a snake's head, at the end of the coiled body in shades.js */
 export const MAMBA = { base: mamba, h: 1, raw: 1, beads: 'none', paint: (x, y, z, T) => T, style: { ...STYLE, calm: 0, paint: 1 } };
+const LEGGED = { h: 1, raw: 1, beads: 'none', paint: (x, y, z, T) => T, style: { ...STYLE, calm: 0, paint: 1 } };
+/** a tarantula, bristly all over but for its feet; its second colour is the accent */
+const KNEES = Object.entries(spider.joints.legs).filter(([k]) => k[0] === 'L').map(([, at]) => at);
+/** how far along a leg a point lies: 1 at the knee, 2 at the foot; 0 off the legs */
+const along = (x, y, z) => { let best = 0.13, t = 0; for (const [a, b, c] of KNEES) for (const [p, q, from] of [[a, b, 0], [b, c, 1]]) { const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], k = min(1, max(0, ((x - p[0]) * d[0] + (y - p[1]) * d[1] + (z - p[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2))), far = hypot(x - p[0] - d[0] * k, y - p[1] - d[1] * k, z - p[2] - d[2] * k); if (far < best) { best = far; t = from + k; } } return t; };
+const tarantula = (x, y, z, [dark]) => {
+  const t = along(x, y, z), leg = smooth(0.2, 0.5, t), knee = smooth(0.7, 0.86, t) * smooth(1.2, 1.08, t), shin = 0.8 * smooth(1.38, 1.47, t) * smooth(1.62, 1.53, t), back = (1 - leg) * smooth(-0.2, -0.12, z), shield = hypot(x / 0.25, (z - 0.14) / 0.3), rim = back * smooth(0.42, 0.48, y) * (0.3 + 0.6 * smooth(0.55, 0.8, shield)), streak = back * 0.6 * smooth(0.5, 0.8, sin(Math.atan2(x, z - 0.12) * 9)) * smooth(0.2, 0.4, shield);
+  return [max(0.55 * smooth(1.78, 1.88, t), 0.3 * dark * back, 0.35 * (1 - leg) * smooth(-0.3, -0.45, z)), max(leg * max(knee, shin), rim * (1 - streak)), 0];
+};
+export const SPIDER = { ...LEGGED, base: spider, paint: tarantula, second: 'accent', fur: (x, y, z) => (z < -0.3 && x < 0.45 ? 0.03 : y < 0.1 ? 0 : 0.016) };
+export const SCORPION = { ...LEGGED, base: scorpion };
+export const HORNET = { ...LEGGED, base: hornet };
 export const CRAB = { base: crab, h: 1, raw: 1, beads: 'hips', paint: (x, y, z, T) => T, style: { ...STYLE, calm: 0, paint: 1 } };
 export const BAT = {
   base: bat, h: 0.86, two: 0.001, len: 0.5, chest: 0.24, waist: 0.2, hip: 0.18, leg: 0.03, stance: 0.12, headS: 0.8, neckR: 0.13, headAt: [0, 0.95, 0.4], stride: 0, style: { ...STYLE, chest: 0, waist: 0, slim: 1, hoof: 1, head: 1.2, ear: 1.25, eye: 1.25, calm: 1, paint: 1 },

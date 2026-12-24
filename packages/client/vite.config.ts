@@ -164,6 +164,9 @@ function manualChunks(id: string) {
     if (/^(?:dragon|elk)$/u.test(figure[2]!)) return "figure-shapes-dragon";
     if (/^(?:rex|crab)$/u.test(figure[2]!)) return "figure-shapes-rex";
     if (/^(?:shark|rat|bear)$/u.test(figure[2]!)) return "figure-shapes-bear";
+    if (/^(?:orca|hammerhead)$/u.test(figure[2]!)) return "figure-shapes-sea";
+    if (/^(?:spider|scorpion)$/u.test(figure[2]!)) return "figure-shapes-bugs";
+    if (/^(?:hornet|mamba)$/u.test(figure[2]!)) return "figure-shapes-hornet";
     return "figure-shapes-beasts";
   }
   if (figure && /^(?:peoples|wardrobe|textured-hair)$/u.test(figure[2]!)) return "figure-peoples";
