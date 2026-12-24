@@ -1,6 +1,7 @@
 // @ts-nocheck
 // Smooth anime-style 3D people: lofted bodies, hair built from locks, a drawn face, two-tone shading.
 import * as THREE from 'three';
+import FACE from './bases/face.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, sp = (v, e) => Math.sign(v) * Math.abs(v) ** e;
 export const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const cr = (R, t) => { const n = R.length - 1, f = Math.min(n - 1e-6, Math.max(0, t * n)), i = Math.floor(f), k = f - i, p = [R[Math.max(0, i - 1)], R[i], R[i + 1], R[Math.min(n, i + 2)]]; return p[1].map((_, q) => { const [a, b, c, d] = p.map((r) => r[q]); return .5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k ** 3); }); };
@@ -52,14 +53,18 @@ export function neckGeo() {
     const back = smooth(1.5, 2.6, a) * .003, k = 1 + (cord + apple - pit + back) / r; P.setX(i, x * k); P.setZ(i, z * k); }
   g.computeVertexNormals(); return g; }
 const NECK = [[.42, .046, .042], [.455, .038, .036], [.49, .036, .035], [.52, .038, .038, , , -.003], [.545, .046, .044, , , -.009], [.575, .056, .05, , , -.014]];
-export function headGeo() { const g = grid(176, 132, (u, v) => { const y = 1 - Math.cos(v * Math.PI * .5) ** 1; const yy = v < .5 ? lerp(0, .5, (v * 2) ** 1.4) : .5 + .5 * Math.sin((v - .5) * Math.PI); const q = headAt(yy), D = Math.min(.09, .02 + yy * .5, .02 + (1 - yy) * .5), sm = [-1, -.66, -.33, 0, .33, .66, 1].map((k) => headAt(Math.max(0, Math.min(1, yy + D * k)))).reduce((a, b) => a.map((k, i) => k + b[i] / 7), [0, 0, 0, 0]), a = u * 6.28318, s = Math.sin(a), c = -Math.cos(a); const X = -sm[1] * sp(s, .93); let Z = (c > 0 ? sm[2] : sm[3]) * sp(c, .93); if (c > 0) { const G = (x0, y0, sx, sy) => Math.exp(-(((X - x0) / sx) ** 2) - ((yy - y0) / sy) ** 2); const B = (x0, y0, sx, sy) => G(x0, y0, sx, sy) + G(-x0, y0, sx, sy), up = smooth(.235, .3, yy) * smooth(.5, .42, yy);
-    // forehead and brow, the hollows the eyes lie in, a nose with a bridge, a tip and wings, cheekbones, lips, chin
-    const bridge = Math.exp(-((X / (.026 + .014 * smooth(.42, .27, yy))) ** 2)), lidded = smooth(.072, .02, Math.hypot(Math.abs(X) - .168, (yy - .402) * 1.35));
-    Z += .02 * B(.12, .5, .085, .024) + .01 * G(0, .505, .06, .03) - .052 * B(.162, .418, .088, .046) + .03 * lidded - .026 * B(.075, .43, .03, .045) - .016 * G(0, .465, .05, .028) + .05 * up * bridge + .066 * G(0, .272, .034, .036) + .03 * G(0, .315, .03, .05) + .03 * B(.04, .252, .018, .018) - .016 * B(.074, .262, .018, .034) - .012 * G(0, .228, .05, .012)
-      + .024 * B(.215, .325, .07, .035) - .022 * B(.205, .19, .065, .055) + .014 * G(0, .185, .09, .05) + .018 * G(0, .167, .05, .011) + .024 * G(0, .131, .044, .014) - .018 * G(0, .15, .066, .006) - .018 * B(.082, .15, .014, .016) - .022 * G(0, .1, .06, .016) + .03 * G(0, .05, .055, .032) - .008 * G(0, .2, .01, .022); } return v < .001 ? [X * .02, yy, .06 + Z * .02] : [X, yy - (c > 0 ? .014 * Math.exp(-((X / .07) ** 2) - (yy / .03) ** 2) : 0), Z]; }, true);
+let front;
+/** how far a head reaches from its middle at height y in direction a (0 = the nose, in radians), from bases/face.js, read smoothly between its points */
+export function faceAt(a, y) {
+  front ??= new Int16Array(Uint8Array.from(atob(FACE), (c) => c.charCodeAt(0)).buffer);
+  const fx = Math.min(55.999, 56 * (Math.abs(a) / 1.91986) ** (1 / 1.4)), fy = Math.max(0, Math.min(71.999, ((y + .02) / .72) * 72)), i = Math.floor(fx), j = Math.floor(fy), at = (u, v) => front[Math.min(72, Math.max(0, v)) * 57 + Math.min(56, Math.abs(u))] / 30000;
+  const four = (p, q, r, s, t) => q + .5 * t * (r - p + t * (2 * p - 5 * q + 4 * r - s + t * (3 * (q - r) + s - p))), line = (v) => four(at(i - 1, v), at(i, v), at(i + 1, v), at(i + 2, v), fx - i);
+  return four(line(j - 1), line(j), line(j + 1), line(j + 2), fy - j);
+}
+export function headGeo() { const g = grid(176, 132, (u, v) => { const y = 1 - Math.cos(v * Math.PI * .5) ** 1; const yy = v < .5 ? lerp(0, .5, (v * 2) ** 1.4) : .5 + .5 * Math.sin((v - .5) * Math.PI); const q = headAt(yy), D = Math.min(.09, .02 + yy * .5, .02 + (1 - yy) * .5), sm = [-1, -.66, -.33, 0, .33, .66, 1].map((k) => headAt(Math.max(0, Math.min(1, yy + D * k)))).reduce((a, b) => a.map((k, i) => k + b[i] / 7), [0, 0, 0, 0]), a = u * 6.28318, s = Math.sin(a), c = -Math.cos(a); let X = -sm[1] * sp(s, .93), Z = (c > 0 ? sm[2] : sm[3]) * sp(c, .93); const way = Math.atan2(X, Z), on = smooth(1.75, 1.15, Math.abs(way)) * smooth(.72, .56, yy) * (c < 0 ? smooth(.05, 0, Z) : 1) /* the back of the lowest rings runs under the chin */; if (on > 0) { const r = Math.hypot(X, Z), k = 1 + (faceAt(way, yy) / r - 1) * on; X *= k; Z *= k; } return v < .001 ? [X * .02, yy, .06 + Z * .02] : [X, yy - (c > 0 ? .03 * Math.exp(-((X / .085) ** 2) - (yy / .07) ** 2) * smooth(.1, .24, Z) : 0), Z]; }, true);
   const p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (z > .02) uv.setXY(i, x + .5, y); else uv.setXY(i, .5 + Math.sign(x) * .47, backV(x, y, z));
     // a face is lit as one soft oval, so no harsh shapes fall across it
-    const q = V(x * 1.1, (y - .3) * .35, z + .12).normalize(), k = z > 0 ? .3 : .3; q.lerp(V(n.getX(i), n.getY(i), n.getZ(i)), 1 - k).normalize(); const low = smooth(.3, .06, y) * smooth(.12, -.06, z); if (low > 0) { q.y = q.y * (1 - low) + .04 * low; q.normalize(); } n.setXYZ(i, q.x, q.y, q.z); } return backSeam(g); }
+    const q = V(x * 1.1, (y - .3) * .35, z + .12).normalize(), k = z > 0 ? .3 : .3; q.lerp(V(n.getX(i), n.getY(i), n.getZ(i)), 1 - k * smooth(0, .07, y)).normalize(); const low = smooth(.3, .06, y) * smooth(-.02, -.14, z); if (low > 0) { q.y = q.y * (1 - low) + .04 * low; q.normalize(); } n.setXYZ(i, q.x, q.y, q.z); } return backSeam(g); }
 /** The face map ends behind the ears: a triangle that lies half in front keeps the front's side of the map, and the
  *  column down the middle of the back goes with whichever side its triangle is on. */
 export function backSeam(g) { const A = g.attributes, p = A.position, U = A.uv, I = [...g.index.array], n0 = p.count, more = [], twin = new Map(), front = (i) => U.getY(i) < 1.5, mid = (i) => Math.abs(p.getX(i)) < .004;

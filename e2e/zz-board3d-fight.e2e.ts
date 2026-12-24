@@ -260,7 +260,10 @@ for (const spec of ENVS) {
             const marks = battle.locator("button[aria-label*=' HP, row ']:has(.animate-pulse)");
             await marks.first().waitFor({ timeout: 5_000 });
             await click(marks.first(), `${name}'s target`);
-            await click(battle.locator(".gm-fighttarget").getByRole("button", { name: /^Attack/ }), "Confirm");
+            // the first target is picked already, and a click on it strikes at once; another one is only picked by it
+            const confirm = battle.locator(".gm-fighttarget").getByRole("button", { name: /^Attack/ });
+            await page.waitForTimeout(1500);
+            if ((await confirm.isVisible()) && (await confirm.isEnabled())) await click(confirm, "Confirm");
             strikes++;
           } else await click(wait, "Wait");
           await settled();

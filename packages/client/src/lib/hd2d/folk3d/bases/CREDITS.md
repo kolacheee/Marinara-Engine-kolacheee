@@ -15,3 +15,9 @@ The files in this folder hold the shape of these models, cut down, reshaped and 
 
 What was changed: turned, scaled, thinned out, reshaped towards the style of this game, colours reduced to a small palette,
 new joints and movements.
+
+# People
+
+- `face.js`, `body.js` and `parts.js` (a hand, a fist, an ear, a bare trunk): measured from the base mesh of
+  [MakeHuman](https://static.makehumancommunity.org/) and its body shapes, as shipped with MPFB2, released under
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). What was changed: peoples averaged, reshaped and simplified for this game.
