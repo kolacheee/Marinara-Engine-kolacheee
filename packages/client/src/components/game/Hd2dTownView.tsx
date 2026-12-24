@@ -269,7 +269,9 @@ export function Hd2dTownView({
   // A shop's own people sleep above it: nobody serves before half past six or after nine (the city that never sleeps: 3 am).
   // Some shops of a modern or sci-fi town never shut (owner, 2026-12-23).
   const shutNow = game.kit?.id === "cyberpunk" ? hour >= 3 && hour < 6.5 : hour < 6.5 || hour >= 21;
-  const shopShut = shutNow && !allNight;
+  /** The keeper of the stall at hand has gone home, which they do earlier than a shop shuts. */
+  const [stallShut, setStallShut] = useState(false);
+  const shopShut = stallShut || (shutNow && !allNight);
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
   const live = useRef({ hour, day, season, canWalk, town, spots, sceneWeather, partySheets });
@@ -526,6 +528,7 @@ export function Hd2dTownView({
             // (a building the story names a shop has a counter too, whatever house it stands in)
             const sells = !door.owned && !door.empty && (door.shop || SHOP_WORDS.test(counterName(door)));
             setCounter(sells ? counterName(door) : null);
+            setStallShut(false);
             setAllNight(sells && worldShopNeverShuts(game.kit, counterName(door), `${settlementId}|${door.key}`));
             const placing = placingRef.current;
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
@@ -560,7 +563,10 @@ export function Hd2dTownView({
             if (who.kind === "stall") {
               setCounter(t("game.town3d.counter.stall"));
               setAllNight(false);
+              setStallShut(!!who.shut);
               setShopping("counter");
+              // nobody is there to walk up to
+              if (who.shut) return;
             }
             if (!live.current.canWalk) return;
             const label =

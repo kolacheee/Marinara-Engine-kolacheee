@@ -12,6 +12,8 @@ import { ATTACKS, MOVES } from '../hd2d/folk3d/motion.js';
 const { PI, sin, cos, min, max, hypot, atan2, sign } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** how far the figures lean back from upright, so that a camera high above still sees their faces */
 const LEAN = 0.42;
+// much of these is tail or wings: measured by their whole length their bodies would come out too small
+const TAILED = { dragon: 1.4, drake: 1.35, wyvern: 1.4, hydra: 1.25, behir: 1.25, rex: 1.3, basilisk: 1.2, lizard: 1.2, plesiosaur: 1.2, phoenix: 1.25, griffon: 1.15, manticore: 1.2 };
 /** a grown person's height, and how long a creature of each size is, in squares */
 const PERSON = 1.36, LONG = { tiny: 0.62, small: 0.95, medium: 1.3, large: 2.1, huge: 2.9, gargantuan: 3.9 };
 const UP = new THREE.Vector3(0, 1, 0), RIGHT = new THREE.Vector3(1, 0, 0), RIFLE = ['gun', 'aim'];
@@ -34,7 +36,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   const add = (f) => {
     const role = rolesFor(twins.has(f.who.name) ? { ...f.who, many: true } : f.who); let body = null; try { body = role && bodyOf(role, low ? 0.35 : 0.5); } catch (e) { console.error('[board3d] fighter', f.id, e); } if (!body) return null;
     const beast = !!body.who.rig, stand = new THREE.Group(), lean = new THREE.Group(), turn = new THREE.Group(); stand.add(lean); lean.add(turn); turn.add(body.root); lean.rotation.x = PI / 2 - LEAN;
-    let k, broad = 0.9; if (role.long) { const s = petSize(body, (charge ? role.long * 1.1 : min(1.5, role.long) * 0.68) * PERSON / 1.78); k = s.k; broad = s.wide; } else if (beast) { const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position), s = box.getSize(V()), tall = body.who.tall, long = LONG[role.size ?? f.who.size ?? 'medium'] ?? 1.3; k = min(long, (f.span ?? 1) * 1.3) / max(s.z, s.y * 0.95, s.x * 0.6) / tall; broad = max(s.z * 0.9, s.x) * tall * k; }
+    let k, broad = 0.9; if (role.long) { const s = petSize(body, (charge ? role.long * 1.1 : min(1.5, role.long) * 0.68) * PERSON / 1.78); k = s.k; broad = s.wide; } else if (beast) { const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position), s = box.getSize(V()), tall = body.who.tall, long = LONG[role.size ?? f.who.size ?? 'medium'] ?? 1.3; k = min(long, (f.span ?? 1) * 1.3) / max(s.z, s.y * 0.95, s.x * 0.6) / tall * (TAILED[role.kind] ?? 1); broad = max(s.z * 0.9, s.x) * tall * k; }
     else k = PERSON * (f.span > 1 ? f.span * 0.86 : 1) / 1.78;
     const height = beast ? new THREE.Box3().setFromBufferAttribute(body.g.attributes.position).max.y * body.who.tall * k : 1.78 * k * (body.who.tall ?? 1);
     const ring = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.8 })), shade = new THREE.Mesh(DISC, shadeMat); ring.renderOrder = 4; shade.renderOrder = 3; ring.position.z = 0.025; shade.position.z = 0.018; stand.add(ring, shade); group.add(stand);

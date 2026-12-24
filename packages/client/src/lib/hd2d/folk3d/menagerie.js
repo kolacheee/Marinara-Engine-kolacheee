@@ -2,15 +2,24 @@
 // The rest of the bestiary's beasts: most are a four-legged body (creatures.js quad) with proportions, a head and a few
 // parts of their own. Loaded where every creature is wanted (the battle board), not with the towns.
 import * as THREE from 'three';
-import { ball, loft, sheet, smooth } from './anime.js';
+import { FAUNA, stretched } from './fauna.js';
+import { BEAR, DOE, DONKEY, ELK, HIPPO, RAT, STAG } from './bases.js';
+import { FORMS } from './form.js';
+import { SKULLS } from './skulls.js';
+import { SMALL } from './small.js';
+import { WILDS } from './wilds.js';
+import { bushy, carapace, eased, leather, MIXED, nemes, plumed, secondHead, snakehead, spines } from './mixed.js';
+import { ball, sheet, smooth } from './anime.js';
 import { addBeasts, CREATURES, WORKSHOP } from './creatures.js';
 import { KIN, TAILOR } from './folk.js';
 import { SHAPES } from './peoples.js';
-import { clay, egg, limb, onSkin, skinAlong } from './sculpt.js';
-import { HEAVY, WINGED } from './beast-motion.js';
+import { egg, limb } from './sculpt.js';
+import { HEAVY } from './beast-motion.js';
+/** where a lion's mane grows: from the withers and the breast forward, with a ragged edge */
+const maned = (x, y, z) => { const e = .1 + .16 * smooth(.9, .5, y) + .025 * Math.sin(y * 23 + x * 9) + .015 * Math.sin(y * 51); return smooth(e, e + .1, z) * smooth(.42, .54, y - .12 * smooth(.25, .4, z) + .12 * smooth(.3, .2, z)); };
 
-const { V, m, H, lerp } = TAILOR, { pipe, blade, swayed, flip, LEAF, FEATHER, beastHead, twice, lump, jowls, browed } = SHAPES, PI = Math.PI;
-const { put, paint, tie, graft, paw, hoof, quad, quadRig, tailJoints, mane, wing, both, QUADS, RIGS, K, SKIN, HORN, DARK, GLOW, EIGHT, lerp3 } = WORKSHOP;
+const { m, H, lerp } = TAILOR, { pipe, flip, beastHead, twice, lump, browed } = SHAPES, PI = Math.PI;
+const { put, tie, quad, quadRig, mane, wing, QUADS, RIGS, K, SKIN, HORN, DARK } = WORKSHOP;
 const plain = (slot) => m(slot, 'plain');
 
 // ---------------------------------------------------------------- heads the peoples have no use for
@@ -51,17 +60,20 @@ const COAT = {
 };
 /** a cat's or a dog's loose tail */
 const whip = (y, z, l, r, tip = 1, up = 0) => ({ pts: [[0, y, z], [0, y - .02 + up * .3, z - l * .3], [0, y - l * .22 + up * .7, z - l * .56], [0, y - l * .3 + up, z - l * .8], [0, y - l * .2 + up * 1.3, z - l]], r: [r * 1.2, r, r * .92, r * .9 * tip, r * .16 * tip] });
-/** long hair hanging down, as a horse's tail */
-const brush = (y, z, l, r) => ({ pts: [[0, y, z], [0, y + .04, z - .1], [0, y - l * .3, z - .2], [0, y - l * .68, z - .2], [0, y - l, z - .15]], r: [r * .45, r * .85, r, r * .85, r * .1] });
 
 Object.assign(QUADS, {
   cat: { h: .34, len: .34, chest: .085, waist: .075, hip: .085, leg: .021, stance: .05, head: 'cathead', parts: ['catears'], headS: .58, headAt: [0, .42, .27], headRot: [.05, 0, 0], neckR: .055, stride: .04, sock: 'inner', colour: COAT.belly(.24), tail: whip(.31, -.2, .34, .019, 1, .22) },
-  lion: { h: .9, len: .94, chest: .24, waist: .17, hip: .2, leg: .056, thigh: 1.05, stance: .13, head: 'bigcathead', parts: ['roundears'], headS: 1.35, headAt: [0, 1.02, .76], headRot: [.1, 0, 0], neckR: .15, claws: .35, colour: COAT.belly(.62), tail: whip(.8, -.6, .8, .026, 1, .05) },
+  lion: { form: 'lion', skull: 'bigcat', h: .92, len: .62, chest: .24, waist: .2, hip: .2, leg: .05, stance: .1, hairline: .45, face: 'top', headL: .44, headS: 1.2, headAt: [0, .8, .42], headRot: [.42, 0, 0], neckR: .15, claws: .15, pawK: 1.15,
+    paint: (x, y, z, leg) => (maned(x, y, z) > .1 && leg < .75 ? ['fur', 'top', smooth(.24, .62, z + .05 * Math.sin(y * 40) + .03 * Math.sin(y * 91 + x * 30)) * smooth(.45, .75, y)] : ((t) => ['skin', t > .03 ? 'inner' : 'skin', t])(Math.max(.9 * smooth(.6, .47, y) * (1 - leg) * smooth(.13, .06, Math.abs(x)) * smooth(-.3, -.2, z), .55 * leg * smooth(.5, .1, y)))),
+    fur: (x, y, z, hx, hy, hz) => (hz > .47 ? .011 * smooth(.98, .8, hz) : z > .16 && y > .5 ? .17 * maned(x * .92, y * .92, z * .92) * (hz > .1 ? smooth(.47, .3, hz) * .75 + .1 : 1) : 0),
+    flow: (x, y, z) => (z > .12 && y > .4 ? [...flowing(x, y, z), 1] : null),
+    tail: { pts: [[0, .8, -.4], [0, .74, -.5], [0, .56, -.58], [0, .36, -.64], [0, .25, -.72], [0, .2, -.8]], r: [.03, .024, .019, .016, .036, .004], slot2: 'fur' } },
   bigcat: { h: .84, len: .94, chest: .21, waist: .16, hip: .19, leg: .055, thigh: 1.08, stance: .125, head: 'bigcathead', parts: ['roundears'], headS: 1.22, headAt: [0, .94, .74], headRot: [.12, 0, 0], neckR: .13, claws: .35, colour: COAT.striped(.62), legs: (x, y, z) => (y < .14 ? 'inner' : Math.sin(y * 34 + z * 6) > .66 ? 'dark' : 'skin'), tail: whip(.76, -.6, .84, .03) },
   panther: { h: .8, len: .92, chest: .18, waist: .14, hip: .17, leg: .046, thigh: 1.08, stance: .11, head: 'bigcathead', parts: ['roundears'], headS: .92, headAt: [0, .9, .7], headRot: [.12, 0, 0], neckR: .11, claws: .35, tail: whip(.72, -.58, .86, .026) },
   leopard: { h: .8, len: .92, chest: .18, waist: .14, hip: .17, leg: .046, thigh: 1.08, stance: .11, head: 'bigcathead', parts: ['roundears'], headS: .92, headAt: [0, .9, .7], headRot: [.12, 0, 0], neckR: .11, claws: .35, colour: COAT.spotted(.6, 27), tail: whip(.72, -.58, .86, .026) },
   fox: { h: .42, len: .42, chest: .095, waist: .07, hip: .085, leg: .021, stance: .055, head: 'foxhead', parts: ['foxears'], headS: .62, headLong: 1.16, headAt: [0, .5, .36], headRot: [.12, 0, 0], neckR: .06, colour: (x, y, z) => (y < .3 && Math.abs(x) < .07 || (z > .2 && y < .4 && Math.abs(x) < .07) ? 'inner' : 'skin'), legs: (x, y) => (y < .2 ? 'dark' : 'skin'), sock: 'dark', tail: { pts: [[0, .38, -.25], [0, .34, -.36], [0, .27, -.5], [0, .26, -.62], [0, .32, -.74]], r: [.025, .06, .085, .065, .006], slot2: 'inner' } },
-  horse: { h: 1.32, len: 1.08, chest: .27, waist: .25, hip: .27, leg: .05, thigh: 1.12, stance: .13, foot: 'hoof', head: 'horsehead', parts: ['horseears'], headS: 1.5, headLong: 1.1, headAt: [0, 1.86, .98], headRot: [.38, 0, 0], neckR: .15, stride: .09, tail: { ...brush(1.22, -.72, .78, .085), slot: 'fur', tex: 'strands', slot2: 'fur' }, legs: (x, y) => (y < .3 ? 'dark' : 'skin'), pace: 1.1 },
+  horse: { form: 'horse', skull: 'horse', h: 1.36, len: .62, chest: .3, waist: .28, hip: .29, leg: .036, stance: .1, foot: 'hoof', headL: .585, headS: 1.5, headAt: [0, 1.6, .81], headRot: [.86, 0, 0], neckR: .15, stride: .05, pace: 1.1,
+    paint: (x, y, z, leg) => z < -.55 && y > .5 ? ['fur', 'fur', 1] : ['skin', 'fur', leg * smooth(.72, .46, y)], tail: { pts: [[0, 1.2, -.5], [0, 1.17, -.61], [0, .96, -.71], [0, .72, -.74], [0, .5, -.74]], r: [.026, .034, .034, .03, .01], slot2: 'fur' } },
   deer: { h: 1.0, len: .8, chest: .19, waist: .16, hip: .185, leg: .031, thigh: 1.15, stance: .09, foot: 'hoof', head: 'deerhead', parts: ['cowears', 'antlers'], headS: 1.12, headLong: 1.1, headAt: [0, 1.42, .64], headRot: [.16, 0, 0], neckR: .095, stride: .07, colour: (x, y, z) => (y < .76 && Math.abs(x) < .1 || z < -.5 && Math.abs(x) < .09 ? 'inner' : 'skin'), tail: { pts: [[0, .9, -.55], [0, .88, -.64], [0, .8, -.68]], r: [.03, .045, .005], slot: 'inner' } },
   elk: { h: 1.25, len: 1.0, chest: .27, waist: .22, hip: .24, leg: .042, thigh: 1.15, stance: .12, foot: 'hoof', head: 'deerhead', parts: ['cowears', 'antlers'], headS: 1.45, headLong: 1.1, headAt: [0, 1.68, .82], headRot: [.2, 0, 0], neckR: .14, stride: .08, hump: 1, colour: (x, y, z) => (z > .28 && y > .8 ? 'fur' : z < -.62 && Math.abs(x) < .12 ? 'inner' : 'skin'), legs: (x, y) => (y < .5 ? 'fur' : 'skin'), tail: { pts: [[0, 1.12, -.68], [0, 1.08, -.76], [0, 1.0, -.8]], r: [.035, .05, .005], slot: 'inner' } },
   goat: { h: .74, len: .62, chest: .19, waist: .18, hip: .18, leg: .031, thigh: 1.05, stance: .09, foot: 'hoof', head: 'goathead', parts: ['cowears', 'goathorns'], headS: .85, headAt: [0, 1.0, .5], headRot: [.24, 0, 0], neckR: .095, stride: .05, tail: { pts: [[0, .74, -.42], [0, .8, -.48], [0, .8, -.54]], r: [.03, .035, .004] } },
@@ -84,74 +96,94 @@ Object.assign(QUADS, {
 });
 
 // ---------------------------------------------------------------- things that go on them
-const feathered = (at, s, tail = null) => (p) => { for (const g of [['wingL', 'tipL'], ['wingR', 'tipR']]) tie(p, g, () => graft(p, ['birdwings'], at, { joint: 'body', y0: .84, s, side: g[0] === 'wingL' ? 1 : -1 })); if (tail) tie(p, tail.tie, () => graft(p, ['feathertail'], tail.at, { joint: 'body', y0: .84, s: tail.s, rot: [.7, 0, 0] })); };
-const leathery = (S, W, F, slot = 'fur') => (p) => both((s) => tie(p, s > 0 ? ['chest', 'wingL', 'tipL'] : ['chest', 'wingR', 'tipR'], () => { put(p, swayed(sheet(34, 7, (u, v) => { const k = u * (F.length - 1), i = Math.min(F.length - 2, Math.floor(k)), t = k - i, a = V(...F[i]).lerp(V(...F[i + 1]), t), bay = 1 - .16 * Math.sin(t * PI), c = V(...W).lerp(V(...S), smooth(.55, 1, u)), q = c.lerp(a, v * bay); q.z -= .1 * Math.sin(t * PI) * v; return [q.x * s, q.y, q.z]; }), .1), m(slot, 'membrane')); const arm = (pts, r) => put(p, pipe(flip(pts, s), r, { n: 9, seg: 8 }), SKIN), k = W[0] / .62; arm([S, lerp3(S, W, .45).map((x, i) => x + (i === 1 ? .05 * k : 0)), W], [.065 * k, .048 * k, .036 * k]); for (const q of F.slice(0, -1)) arm([W, lerp3(W, q, .5).map((x, i) => x + (i < 2 ? .03 * k : 0)), q], [.028 * k, .021 * k, .004]); }));
 /** a lion's collar of hair: locks round the head */
-const collar = (at, r, l, slot = 'fur') => (p) => tie(p, ['neck', 'head', 'chest'], () => { for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 15; i++) { const a = (i + ring * .5) / 15 * 2 * PI, R = r * (1 + ring * .12), z = at[2] - ring * .11, c = Math.cos(a), s = Math.sin(a), L = l * (1 + .25 * Math.sin(i * 5.1 + ring)) * (c < 0 ? 1.25 : 1); put(p, pipe([[s * R * .72, at[1] + c * R * .72, z + .04], [s * (R + L * .35), at[1] + c * (R + L * .35), z - .02], [s * (R + L * .7), at[1] + c * (R + L * .7) - L * .15, z - L * .5]], [.075, .07, .004], { n: 7, seg: 7 }), plain(slot)); } });
 const crestOf = (line, o) => (p, f) => tie(p, p.rig.core, () => mane(p, f, line, o));
-/** a round shell over the back */
-const dome = (at, r, slot = 'fur', rim = 'inner') => (p) => tie(p, ['hips', 'chest'], () => { put(p, loft([[0, r[0], r[2]], [r[1] * .3, r[0] * .97, r[2] * .97], [r[1] * .62, r[0] * .8, r[2] * .8], [r[1] * .86, r[0] * .5, r[2] * .5], [r[1], r[0] * .12, r[2] * .12]].map(([y, a, b]) => [y + at[1], a, b, b, at[0], at[2]]), { seg: 34 }), m(slot, 'scales', 'dark')); put(p, new THREE.TorusGeometry(1, .06, 7, 40).rotateX(PI / 2).scale(r[0], r[0] * .7, r[2]).translate(at[0], at[1] + .01, at[2]), plain(rim)); for (const [x, z] of [[0, 0], [0, .5], [0, -.5], [.5, .22], [-.5, .22], [.5, -.25], [-.5, -.25]]) { const h = Math.sqrt(Math.max(0, 1 - x * x - z * z)); put(p, pipe([[at[0] + x * r[0] * .9, at[1] + h * r[1] * .86, at[2] + z * r[2] * .9], [at[0] + x * r[0], at[1] + h * r[1] * 1.14 + .02, at[2] + z * r[2]]], [r[0] * .16, .006], { n: 5, seg: 7 }), plain(rim)); } });
 // the same shape, another coat
-const same = (k, of) => { QUADS[k] = QUADS[of]; };
+Object.assign(QUADS, FAUNA);
 /** a body with these laid over it */
 const beast = (name, ...over) => (p) => { const f = quad(p, QUADS[name]); for (const g of over) g(p, f); };
 /** a rig like that of a four-legged body, with wings to it */
 const winged = (name, S, W, F, more = {}) => () => { const [J, x] = quadRig(QUADS[name]); wing(J, S, W, F, .13); return ['legs', QUADS[name].h, J, { ...x, moves: { ...x.moves, ...HEAVY }, ...more }]; };
 const copy = (from, change) => ({ ...QUADS[from], ...change });
 Object.assign(QUADS, {
-  griffon: copy('lion', { head: 'hawkhead', parts: [], headS: 1.4, headAt: [0, 1.12, .7], colour: (x, y, z) => (z > .12 ? 'inner' : 'skin'), legs: (x, y, z) => (z > .1 && y < .4 ? 'horn' : 'skin'), claws: .7 }),
-  hippogriff: copy('horse', { head: 'hawkhead', parts: [], headS: 1.55, headAt: [0, 1.72, .8], headRot: [.1, 0, 0], colour: (x, y, z) => (z > .14 ? 'inner' : 'skin'), legs: (x, y, z) => (z > .1 && y < .5 ? 'horn' : y < .3 ? 'dark' : 'skin') }),
-  pegasus: copy('horse', {}), sphinx: copy('lion', {}), manticore: copy('lion', { tail: { pts: [[0, .8, -.58], [0, .8, -.86], [0, 1.0, -1.1], [0, 1.32, -1.12], [0, 1.52, -.94]], r: [.05, .042, .036, .034, .06] } }), chimera: copy('lion', { tail: { pts: [[0, .8, -.58], [0, .78, -.86], [.05, .94, -1.12], [.04, 1.2, -1.14], [0, 1.32, -.98]], r: [.07, .06, .052, .048, .04], slot: 'accent' } }),
-  basilisk: copy('croc', { h: .46, chest: .23, waist: .22, headS: 1.1, head: 'lizardhead', headAt: [0, .46, .72] }), owlbear: copy('bear', { head: 'owlhead', parts: ['hornedtufts'], headS: 1.5, headAt: [0, 1.14, .74], headRot: [.1, 0, 0], colour: (x, y, z) => (z > .28 ? 'inner' : 'skin') }),
-  tarrasque: { h: 1.15, len: 1.2, chest: .42, waist: .36, hip: .4, leg: .12, thigh: 1.15, stance: .28, rump: .05, head: 'rexhead', parts: ['crownhorns'], headS: 2.4, headAt: [0, 1.4, 1.15], headRot: [.1, 0, 0], neckR: .26, claws: .9, stride: .08, colour: COAT.belly(.75), tail: { pts: [[0, .95, -.8], [0, .72, -1.2], [.1, .45, -1.6], [.3, .28, -1.9], [.45, .2, -2.1]], r: [.3, .22, .14, .09, .012] }, moves: HEAVY },
-  sabertooth: copy('bigcat', { parts: ['roundears', 'sabres'], colour: COAT.belly(.62), legs: undefined }),
-  unicorn: copy('horse', { parts: ['horseears', 'onehorn'] }), mammoth: copy('elephant', { parts: ['roundears', 'mammothtusks'], colour: () => 'fur', legs: (x, y) => (y > .3 ? 'fur' : 'skin') }), gorgon: copy('bull', {}), foxninth: copy('fox', { h: .62, len: .62, chest: .14, waist: .1, hip: .125, leg: .029, stance: .08, headS: .92, headAt: [0, .76, .54], neckR: .085 }), winterdeer: copy('elk', {}),
-  guardlion: copy('lion', { colour: COAT.plain }),
+  pegasus: copy('horse', {}),
+  unicorn: copy('horse', { parts: ['horseears', 'onehorn'] }), mammoth: copy('elephant', { parts: ['roundears', 'mammothtusks'], colour: () => 'fur', legs: (x, y) => (y > .3 ? 'fur' : 'skin') }),
 });
-/** the clay joins its lumps over a fixed distance, so the small ones are modelled large (a fighter's size is set where it stands) */
-const enlarge = (o, f) => { const q = { ...o }, n = (k) => { if (o[k] !== undefined) q[k] = Array.isArray(o[k]) ? o[k].map((v) => v * f) : o[k] * f; }; for (const k of ['h', 'len', 'chest', 'waist', 'hip', 'leg', 'stance', 'headAt', 'headS', 'neckR', 'stride', 'rump', 'belly']) n(k); for (const k of ['colour', 'legs']) if (o[k]) q[k] = (x, y, z) => o[k](x / f, y / f, z / f); if (o.tail) q.tail = { ...o.tail, pts: o.tail.pts.map((a) => a.map((v) => v * f)), r: o.tail.r.map((v) => v * f) }; return q; };
-for (const [k, f] of Object.entries({ cat: 2.1, fox: 1.8, lizard: 2, frog: 2.2, badger: 2.2, weasel: 3, hare: 2.8, squirrel: 3.4, croc: 1.7, basilisk: 1.6, goat: 1.2, ram: 1.2 })) QUADS[k] = enlarge(QUADS[k], f);
-same('tiger', 'bigcat'); same('nightmare', 'horse'); same('ninetails', 'foxninth');
-QUADS.foxninth.colour = (x, y, z) => (y < .46 && Math.abs(x) < .1 || (z > .3 && y < .6 && Math.abs(x) < .1) ? 'inner' : 'skin'); QUADS.foxninth.tail = undefined;
+Object.assign(QUADS, WILDS, SMALL);
+// a step away from nature, the same for everybody: a little more head, and more eye in it
+for (const Q of new Set(Object.values(QUADS))) if (Q.skull) Q.headL *= 1.07;
+for (const e of new Set(Object.values(SKULLS).map((Q) => Q.eye))) if (e.open) { e.r *= 1.2; e.open = [e.open[0] * 1.04, e.open[1] * 1.12]; }
+const BRUIN = QUADS.bear;
+Object.assign(QUADS, { elk: ELK, donkey: DONKEY, bear: BEAR, doe: DOE, deer: STAG, hippo: HIPPO, rat: RAT });
+/** the same animal, larger or smaller */
+const sized = (from, h) => { const Q = QUADS[from], k = h / Q.h, up = (v) => (Array.isArray(v) ? v.map(up) : v * k), R = { ...Q }; for (const w of ['h', 'len', 'chest', 'waist', 'hip', 'leg', 'stance', 'headL', 'headS', 'neckR', 'headAt', 'rump']) if (Q[w] !== undefined) R[w] = up(Q[w]); if (Q.tail?.pts) R.tail = { ...Q.tail, pts: up(Q.tail.pts), r: up(Q.tail.r) }; return R; };
+Object.assign(QUADS, MIXED, { nightmare: { ...QUADS.horse } });
 
-const LIONWING = [[.14, .98, .18], [.5, 1.34, -.02], [.98, .86, -.34]];
-Object.assign(RIGS, {
-  griffon: winged('griffon', ...LIONWING), sphinx: winged('sphinx', ...LIONWING), manticore: winged('manticore', ...LIONWING), chimera: winged('chimera', ...LIONWING),
-  hippogriff: winged('hippogriff', [.14, 1.4, .2], [.56, 1.84, -.02], [1.1, 1.24, -.4]), pegasus: winged('pegasus', [.14, 1.4, .2], [.56, 1.84, -.02], [1.1, 1.24, -.4]),
-});
 const HORSEMANE = [[0, 2.12, .82], [0, 2.0, .72], [0, 1.84, .62], [0, 1.66, .53], [0, 1.5, .42]], horsehair = (slot) => crestOf(HORSEMANE, { n: 11, l: .24, r: .036, rows: 3, wide: .03, back: 1.3, slot });
-const BATTING = [[1.12, 1.3, -.28], [1.05, .86, -.48], [.8, .62, -.54], [.46, .6, -.54], [.14, .8, -.36]];
-const lionmane = collar([0, 1.08, .74], .24, .24);
-const wool = (p, f) => tie(p, p.rig.core, () => { for (let i = 0; i < 130; i++) { const a = i * 2.39996, t = (i + .5) / 130, z = lerp(-.48, .43, t), c = Math.cos(a), s = Math.sin(a) * .9 + .25, q = onSkin(f, c * .19, .67 + s * .2, z, .0); put(p, ball(.1, .085, .1).translate(...q), plain('fur')); } });
-addBeasts({
-  cat: beast('cat'), lion: beast('lion', lionmane), tiger: beast('bigcat'), panther: beast('panther'), leopard: beast('leopard'), fox: beast('fox'),
-  sabertooth: beast('sabertooth'),
-  horse: beast('horse', horsehair('fur')), unicorn: beast('unicorn', horsehair('fur')), pegasus: beast('pegasus', horsehair('fur'), feathered([0, 1.02, .22], 1.9)), nightmare: beast('horse', horsehair('glow')),
-  deer: beast('deer'), elk: beast('elk'), goat: beast('goat'), ram: beast('ram', wool), bull: beast('bull'), gorgon: beast('gorgon'),
-  camel: beast('camel', (p) => tie(p, ['hips', 'chest'], () => { for (const z of [.22, -.32]) put(p, loft([[1.4, .2, .22, .22, 0, z], [1.56, .17, .19, .19, 0, z], [1.7, .11, .12, .12, 0, z], [1.76, .03, .03, .03, 0, z]], { seg: 20 }), plain('fur')); })),
-  rhino: beast('rhino'),
-  elephant: beast('elephant'), mammoth: beast('mammoth', (p, f) => tie(p, p.rig.core, () => mane(p, f, [[0, 2.5, 1.0], [0, 2.36, .7], [0, 2.3, .3], [0, 2.24, -.1], [0, 2.1, -.6]], { n: 20, l: .3, r: .06, rows: 5, wide: .1, back: .9 }))),
-  triceratops: beast('triceratops'),
-  croc: beast('croc', crestOf([[0, .85, .7], [0, .85, .2], [0, .85, -.34], [0, .78, -.85]], { n: 11, l: .11, r: .046, rows: 3, wide: .12, back: .5 })), lizard: beast('lizard'), basilisk: beast('basilisk', crestOf([[0, 1.2, 1.0], [0, 1.1, .75], [0, 1.02, .3], [0, 1.0, -.16], [0, .9, -.72]], { n: 13, l: .24, r: .055, rows: 1, wide: 0, back: .5, slot: 'horn' })),
-  frog: beast('frog'), tortoise: beast('tortoise', dome([0, .42, .03], [.55, .5, .74])), ape: beast('ape'), badger: beast('badger'), weasel: beast('weasel'), hare: beast('hare'), squirrel: beast('squirrel'), hippo: beast('hippo'),
-  griffon: beast('griffon', feathered([0, .62, .2], 1.75), crestOf([[0, 1.5, .62], [0, 1.36, .5], [0, 1.2, .36]], { n: 7, l: .15, r: .035, rows: 3, wide: .06, back: 1.2, slot: 'inner' })), hippogriff: beast('hippogriff', feathered([0, 1.02, .22], 1.9)), sphinx: beast('sphinx', lionmane, feathered([0, .62, .2], 1.75)),
-  manticore: beast('manticore', lionmane, leathery(...LIONWING.slice(0, 2), BATTING, 'accent'), (p) => tie(p, p.rig.tail.at(-1), () => { for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .06, d = [Math.cos(a), Math.sin(a) * .8 + .5, .5]; put(p, pipe([[0, 1.52, -.94], [d[0] * .2, 1.52 + d[1] * .16, -.94 + d[2] * .2]], [.02, .002], { n: 4, seg: 5 }), HORN); void r; } })),
-  chimera: beast('chimera', collar([0, 1.08, .74], .24, .15), leathery(...LIONWING.slice(0, 2), BATTING), (p) => { for (const [head, s, more] of [['goathead', 1, ['goathorns']], ['dragonhead', -1, ['backhorns']]]) { const at = [.52 * s, 1.0, .82], J = p.rig.id; tie(p, (P) => { const k = Math.max(0, Math.min(1, (P.z - .3) / .36)), w = k * k * (3 - 2 * k); return [[J.neck, w], [J.chest, 1 - w]]; }, () => put(p, pipe([[.08 * s, .8, .3], [.32 * s, .98, .56], [.52 * s, 1.1, .8]], [.15, .13, .1], { n: 9, seg: 12 }), plain(s < 0 ? 'accent' : 'inner'))); const jaw = p.rig.id.jaw; p.rig.id.jaw = undefined; graft(p, [head, ...more], at, { rot: [.12, .42 * s, 0], s: .92, to: 'neck' }); p.rig.id.jaw = jaw; } }),
-  owlbear: beast('owlbear', (p) => tie(p, 'hips', () => put(p, ball(.07, .06, .06).translate(0, .9, -.68), SKIN)), crestOf([[0, 1.36, .5], [0, 1.3, .2], [0, 1.24, -.1]], { n: 9, l: .18, r: .045, rows: 5, wide: .07, back: 1, slot: 'inner' })),
-  tarrasque: beast('tarrasque', dome([0, .98, -.02], [.5, .56, .72], 'fur', 'horn')),
-  guardlion: beast('guardlion', collar([0, 1.08, .74], .24, .17)),
-  ninetails: beast('foxninth', (p) => { for (let i = 0; i < 9; i++) { const a = (i - 4) * .3, c = Math.cos(a), s = Math.sin(a), at = (r, z, y) => [s * r, .54 + c * r + y, z]; tie(p, 'hips', () => put(p, pipe([[0, .55, -.32], at(.22, -.46, -.02), at(.55, -.62, 0), at(.8, -.6, .04), at(.98, -.48, .06)], [.03, .07, .1, .08, .006], { n: 16, seg: 10 }), m('skin', 'plain', 'inner'))); tie(p, 'hips', () => put(p, pipe([at(.78, -.606, .036), at(.88, -.55, .05), at(.99, -.475, .06)], [.084, .06, .004], { n: 8, seg: 9 }), plain('inner'))); } }),
+const flowing = (x, y, z) => { const near = smooth(.36, .56, z); return [x * lerp(1.2, 4.5, near), (y - .86) * lerp(.8, 4.5, near) - .55, lerp(-1, -.8, near)]; };
+QUADS.lion.shag = [{ n: 1150, l: .24, w: .0125, lift: .3, curl: .35, stray: .26, where: maned, flow: flowing }];
+QUADS.lion = stretched(QUADS.lion, 0.08, QUADS.lion.h); QUADS.wolf = stretched(QUADS.wolf, 0.05, QUADS.wolf.h);
+const HORSEHAIR = (slot) => [{ n: 760, l: .28, w: .015, slot, lift: .06, curl: .2, stray: .25, where: (x, y, z) => smooth(.36, .44, z) * smooth(.9, .84, z) * smooth(1.26, 1.36, y - (z - .34) * .62), flow: (x, y, z) => [Math.abs(x) < .05 ? Math.sign(x) * .9 : 0, -1.4, -.3], hang: .35 }, { n: 150, l: .22, w: .006, slot, lift: .1, curl: .2, stray: .5, where: (x, y, z) => smooth(.055, .03, Math.abs(x)) * smooth(.82, .85, z) * smooth(1.6, 1.64, y), flow: () => [.1, -.8, 1], hang: .3 }, { n: 420, l: .5, w: .012, slot, lift: .03, curl: .12, stray: .1, tail: 1, where: (x, y, z) => smooth(-.54, -.6, z) * smooth(.62, .7, y), flow: () => [0, -1, -.06], hang: .85 }];
+for (const [k, slot] of Object.entries({ horse: 'fur', unicorn: 'fur', pegasus: 'fur' })) QUADS[k].shag = HORSEHAIR(slot);
+// made of others: whose body, whose coat (mixed.js has the rest)
+const LIONWING = [[.1, .88, .17], [.5, 1.4, -.02], [1.1, 1.02, -.42]], HORSEWING = [[.12, 1.26, .22], [.62, 1.9, -.02], [1.36, 1.42, -.54]], WYRMWING = [[.17, 1.0, .2], [.8, 1.7, -.06], [1.7, 1.2, -.6]];
+const LIONSKIN = [[1.3, 1.22, -.38], [1.14, .68, -.66], [.76, .44, -.76], [.4, .48, -.68], [.1, .7, -.32]], WYRMSKIN = [[1.95, 1.5, -.5], [1.72, .74, -.9], [1.14, .42, -1.06], [.58, .48, -.96], [.14, .8, -.45]];
+const LEO = QUADS.lion, glowing = HORSEHAIR('glow').map((q) => ({ ...q }));
+Object.assign(QUADS, {
+  sphinx: { ...sized('panther', .95), fur: () => .012, paint: (x, y, z, leg) => ['skin', 'inner', Math.max(.85 * smooth(.62, .5, y) * smooth(-.6, -.45, z) * (1 - leg) * smooth(.13, .06, Math.abs(x)), .4 * leg * smooth(.4, .1, y))] },
+  manticore: { ...LEO, tail: { pts: eased([[0, .82, -.44], [0, .74, -.72], [0, .86, -1.02], [0, 1.18, -1.12], [0, 1.46, -.98], [0, 1.54, -.76]], 9), r: [.055, .05, .046, .044, .042, .04, .038, .036, .05] } },
+  chimera: { ...LEO, tail: { pts: eased([[0, .82, -.44], [0, .72, -.7], [.05, .84, -1.0], [.05, 1.12, -1.12], [0, 1.3, -.96]], 8), r: [.06, .056, .05, .046, .042, .038, .034, .03] } },
+  guardlion: { ...LEO, shag: [{ ...LEO.shag[0], n: 900, l: .2, w: .02, curl: 1.5, lift: .42 }] },
+  owlbear: { ...BRUIN, skull: 'owl', headL: BRUIN.headL * 1.02, claws: 1, shag: [{ n: 900, l: .17, w: .034, lift: .16, curl: .12, stray: .25, flow: (x, y, z) => [x * .4, -.8, -1], where: (x, y, z) => smooth(-.05, .3, z) * smooth(.45, .65, y) }] },
+  basilisk: { ...QUADS.lizard, claws: 1.1, paint: (x, y, z, leg) => { const low = .9 * smooth(.3, .2, y + .12 * Math.abs(x)) * (1 - leg); return low > .1 ? ['skin', 'inner', low] : ['skin', 'fur', .8 * smooth(.2, .7, Math.sin(z * 19 + Math.sin(x * 16) * 1.5) * Math.sin(y * 21 + z * 6))]; } },
+  ninetails: { ...QUADS.fox, tail: undefined, paint: (x, y, z, leg) => { const sock = .9 * leg * smooth(.34, .1, y); return sock > .02 ? ['skin', 'dark', sock] : ['skin', 'inner', .8 * smooth(.3, .42, z) * smooth(.72, .5, y) * smooth(.1, .04, Math.abs(x))]; } },
+  nightmare: { ...QUADS.horse, shag: glowing, paint: (x, y, z, leg) => (z < -.55 && y > .5 ? ['glow', 'glow', 1] : ['skin', 'dark', .8 * leg * smooth(.72, .46, y)]), tail: { ...QUADS.horse.tail, slot2: 'glow' } },
 });
-void hoof; void paw; void clay; void egg; void limb; void skinAlong; void tailJoints; void blade; void FEATHER; void LEAF; void jowls; void EIGHT; void GLOW; void WINGED;
+Object.assign(RIGS, Object.fromEntries([['griffon', LIONWING], ['sphinx', LIONWING], ['manticore', LIONWING], ['chimera', LIONWING], ['hippogriff', HORSEWING], ['pegasus', HORSEWING], ['dragon', WYRMWING]].map(([k, w]) => [k, winged(k, ...w)])));
+/** a neck and head of its own beside the lion's */
+const beside = (s, skull, L, more) => secondHead({ h: 1, len: .3, chest: .2, waist: .2, hip: .2, leg: .02, stance: .1, form: 'aside', skull, headL: L, headAt: [0, 1.2, .5], headRot: [.3, 0, 0], neckR: .1, ...more }, new THREE.Matrix4().makeRotationY(s * .5).setPosition(s * .1, -.02, .06), (P, id) => { const k = smooth(.86, 1.14, P.y); return k < .02 ? [[id.chest, 1]] : [[id.neck, k], [id.chest, 1 - k]]; });
+FORMS.aside = { trunk: [[.02, .84, .2, .58, 0], [.05, .86, .28, .6, .1], [.2, .99, .4, .76, .088], [.31, 1.13, .49, .93, .074]].map(([a, b, c, d, w]) => [a, b, c, d, w, 0, 0]), neck: [[.2, .99, .4, .76, .088], [.31, 1.13, .49, .93, .074], [.38, 1.24, .53, 1.03, .068]], more: [] };
+const NINE = Array.from({ length: 9 }, (_, i) => { const a = (i - 4) * .3, c = Math.cos(a), s = Math.sin(a), k = .9 + .1 * (i % 2); return bushy([[s * .03, .62, -.36], [s * .2, .68 + c * .1, -.6], [s * .5 * k, .72 + c * .44 * k, -.82], [s * .74 * k, .74 + c * .74 * k, -.8], [s * .86 * k, .74 + c * 1.0 * k, -.62]], [.024, .05, .07, .062, .008], .055, (t) => ['skin', 'inner', smooth(.66, .82, t)], 'hips'); });
+addBeasts({
+  cat: beast('cat'), lion: beast('lion'), tiger: beast('tiger'), panther: beast('panther'), leopard: beast('leopard'), fox: beast('fox'),
+  sabertooth: beast('sabertooth'),
+  horse: beast('horse'), unicorn: beast('unicorn', horsehair('fur')), pegasus: beast('pegasus', horsehair('fur'), plumed(...HORSEWING)), nightmare: beast('nightmare', horsehair('glow')),
+  deer: beast('deer'), elk: beast('elk'), donkey: beast('donkey'), doe: beast('doe'), goat: beast('goat'), ram: beast('ram'), bull: beast('bull'), gorgon: beast('gorgon'),
+  camel: beast('camel'),
+  rhino: beast('rhino'),
+  elephant: beast('elephant'), mammoth: beast('mammoth'),
+  triceratops: beast('triceratops'),
+  croc: beast('croc'), lizard: beast('lizard'), basilisk: beast('basilisk', spines([[0, .64, .5], [0, .635, .2], [0, .62, -.2], [0, .54, -.5], [0, .42, -.84], [0, .32, -1.26]], .17, 17)),
+  frog: beast('frog'), tortoise: beast('tortoise'), ape: beast('ape'), badger: beast('badger'), weasel: beast('weasel'), hare: beast('hare'), squirrel: beast('squirrel'), hippo: beast('hippo'),
+  griffon: beast('griffon', plumed(...LIONWING)), hippogriff: beast('hippogriff', plumed(...HORSEWING)), sphinx: beast('sphinx', plumed(...LIONWING, { cols: ['skin', 'inner', 'accent'] }), nemes(QUADS.sphinx)), dragon: beast('dragon', leather(...WYRMWING.slice(0, 2), WYRMSKIN), spines([[0, 1.86, .84], [0, 1.6, .62], [0, 1.24, .4], [0, 1.02, .1], [0, 1.0, -.3], [0, .94, -.64], [.03, .74, -1.0], [.09, .5, -1.36]], .17, 26)),
+  manticore: beast('manticore', leather(...LIONWING.slice(0, 2), LIONSKIN, { cols: ['accent', 'fur', 'skin'] }), (p) => tie(p, p.rig.tail.at(-1), () => { for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .06, d = [Math.cos(a), Math.sin(a) * .8 + .5, .5]; put(p, pipe([[0, 1.54, -.77], [d[0] * .2, 1.54 + d[1] * .14, -.75 + d[2] * .26]], [.02, .002], { n: 4, seg: 5 }), HORN); void r; } })),
+  chimera: beast('chimera', leather(...LIONWING.slice(0, 2), LIONSKIN, { cols: ['accent', 'fur', 'accent'] }), snakehead([0, 1.33, -.9], [0, -.15, 1], .3, 'tail6'), beside(1, 'goat', .4, { horns: 'goat', paint: () => ['inner', 'inner', 0] }), beside(-1, 'dragon', .42, { paint: () => ['accent', 'accent', 0] })),
+  owlbear: beast('owlbear'),
+  tarrasque: beast('tarrasque', carapace(1.2)),
+  guardlion: beast('guardlion'),
+  ninetails: beast('ninetails', ...NINE),
+});
 
+const HIDE = { made: { skin: 'hide', fur: 'hide', inner: 'hide', dark: 'nap', horn: 'horn' } };
+const REPTILE = { made: { skin: 'scales', fur: 'scales', inner: 'scales', dark: 'nap', horn: 'horn' } };
+const SLEEK = { made: { skin: 'coat', inner: 'coat', dark: 'nap', fur: 'coat' } };
+const FEATHERY = { made: { skin: 'coat', inner: 'plumes', fur: 'plumes', dark: 'nap', horn: 'horn' } }, LEONINE = { made: { skin: 'coat', inner: 'coat', top: 'coat', fur: 'coat', dark: 'nap', horn: 'horn' } };
 const BROWN = { iris: '#3c2a22', pupil: 'dark', eye: 'round', size: .092 }, SLIT = { pupil: 'slit', iris: '#f0c040', eyeX: .235, eyeY: .53 };
 Object.assign(CREATURES, {
-  cat: K({ skin: '#8a7a68', fur: '#5a4a3c', inner: '#efe6d8' }, { iris: '#a0c040', size: .1, pupil: 'slit' }), lion: K({ skin: '#c89a58', fur: '#8a5030', inner: '#ecd8b0' }), tiger: K({ skin: '#d8843c', inner: '#f4ead8', dark: '#2e2426' }), panther: K({ skin: '#34303c', inner: '#4a4450' }, { iris: '#d8d040' }), leopard: K({ skin: '#d0a45c', inner: '#f0e4c8', dark: '#4a3428' }), sabertooth: K({ skin: '#b88a5c', inner: '#ecdcc0', dark: '#7a5236', horn: '#f0e6d0' }), fox: K({ skin: '#c86a34', inner: '#f4ece0', dark: '#3a2a2a' }),
-  horse: K({ skin: '#8a5a3c', fur: '#2e2628', inner: '#7a5048', dark: '#3a2c2c', horn: '#4a4040' }, BROWN), unicorn: K({ skin: '#f2eef0', fur: '#e4d8ec', inner: '#e8d0d0', dark: '#e0d8dc', horn: '#e8c870' }, { ...BROWN, iris: '#6a78c0' }), pegasus: K({ skin: '#eceef4', fur: '#d8e0ee', inner: '#d8c8c8', dark: '#d8dce4', horn: '#8a8078' }, BROWN), nightmare: K({ skin: '#2c2834', fur: '#ff7a28', glow: '#ff7a28', inner: '#4a2a30', dark: '#1c1820', horn: '#5a4a48' }, { iris: '#ff5a28', size: .09 }),
-  deer: K({ skin: '#a87448', inner: '#efe2cc', horn: '#b09a78' }, BROWN), elk: K({ skin: '#9a7854', fur: '#54402e', inner: '#d8c4a0', horn: '#b8a280' }, BROWN), goat: K({ skin: '#d8d0c4', inner: '#f0ece4', fur: '#a89c8c', horn: '#6a5e54' }, { iris: '#c8a040', pupil: 'plain' }), ram: K({ skin: '#5a5058', fur: '#efe8dc', inner: '#7a7078', dark: '#3c363e', horn: '#c0a880' }, BROWN),
-  bull: K({ skin: '#6a4634', fur: '#4a3026', inner: '#b89888', horn: '#e4dac4' }, BROWN), gorgon: K({ skin: '#6a7480', fur: '#4c545e', inner: '#98a4ae', horn: '#b8b4a4', dark: '#2a3036' }, { iris: '#60e070' }), camel: K({ skin: '#c8a068', fur: '#a8804c', inner: '#d8c0a0', horn: '#8a7458' }, BROWN), rhino: K({ skin: '#8c8a90', inner: '#a8a0a0', horn: '#d0c8b4' }, { ...BROWN, size: .07 }), elephant: K({ skin: '#8e8a92', inner: '#b0a0a0', horn: '#f0e8d8' }, { ...BROWN, size: .062 }), mammoth: K({ skin: '#7a5a48', fur: '#6a4430', inner: '#8a6a58', horn: '#f0e8d4' }, { ...BROWN, size: .062 }), triceratops: K({ skin: '#7a8a5c', fur: '#b86a44', inner: '#d8cca0', horn: '#ece0c8' }, { ...SLIT, size: .07 }),
-  croc: K({ skin: '#5e6e48', fur: '#46543a', inner: '#d8d0a0' }, { ...SLIT, eyeX: .2, eyeY: .62, size: .07 }), lizard: K({ skin: '#6a8a5a', fur: '#465e40', inner: '#dcd4a4' }, SLIT), basilisk: K({ skin: '#6a7a6c', fur: '#8a7a5a', inner: '#c8c8a4', horn: '#a89a80' }, { ...SLIT, iris: '#80ff90' }), frog: K({ skin: '#6a9a48', fur: '#46703a', inner: '#e8e4b4', glow: '#e8c040' }, { eye: 'round', iris: '#e8c040', eyeX: .24, eyeY: .66, size: .1 }), tortoise: K({ skin: '#7c8a5c', fur: '#6a5a3c', inner: '#c8b888', horn: '#a89a70' }, BROWN),
-  ape: K({ skin: '#4a4048', fur: '#6e6a74', inner: '#8a7470' }, { ...BROWN, size: .07, eyeX: .15 }), badger: K({ skin: '#7c7a80', inner: '#f0ece4', dark: '#2c282e' }, { ...BROWN, size: .07 }), weasel: K({ skin: '#8a5a38', inner: '#f0e8d8', dark: '#3a2a24' }, BROWN), hare: K({ skin: '#a08a70', inner: '#f0e8dc' }, BROWN), squirrel: K({ skin: '#a8643c', inner: '#f0e4d4' }, BROWN), hippo: K({ skin: '#7a6470', inner: '#b08a8c' }, { eye: 'none', brow: 'none', size: .001 }),
-  griffon: K({ skin: '#b88a50', fur: '#7a5434', inner: '#e8dcc4', horn: '#d8a040' }, { brow: 'angled' }), hippogriff: K({ skin: '#8a6a50', fur: '#5e4636', inner: '#d8ccb8', horn: '#d0a048', dark: '#3c3030' }, { brow: 'angled' }), sphinx: K({ skin: '#d0a468', fur: '#5a3a30', inner: '#f0e0c0' }), manticore: K({ skin: '#b06a48', fur: '#5a2c2c', inner: '#e0bc98', accent: '#7a3038', horn: '#d8ccb0' }, { iris: '#e04030' }), chimera: K({ skin: '#c0905a', fur: '#7a4a30', inner: '#e4dcd0', accent: '#a83a34', horn: '#6a5a50' }, { iris: '#e8a030' }), owlbear: K({ skin: '#7a5a40', fur: '#5a4230', inner: '#c8b090', horn: '#c8a050' }, { eye: 'round', iris: '#f0b030', size: .12 }), tarrasque: K({ skin: '#8a5c3c', fur: '#5a4636', inner: '#d0b088', horn: '#d8ccb0' }, { ...SLIT, iris: '#ff6030' }),
-  guardlion: K({ skin: '#58a080', fur: '#3a7c64', inner: '#98d0b0', dark: '#2a5444', horn: '#e0d8b0' }, { iris: '#e8c850' }), ninetails: K({ skin: '#f0e4d8', inner: '#e88a4c', dark: '#7a3a34' }, { iris: '#e84030' }),
+  cat: K({ skin: '#85786a', fur: '#3e342c', inner: '#d6cdc0', dark: '#241e1c' }, { iris: '#7e8c44', size: .1, pupil: 'slit' }), lion: K({ skin: '#988470', fur: '#3a2c24', inner: '#cdbda2', top: '#94764f', dark: '#1e1716' }, { iris: '#a06a28' }, { made: { ...SLEEK.made, top: 'coat' } }), tiger: K({ skin: '#aa723a', inner: '#d8cbb4', dark: '#231c1c' }, { iris: '#a8782c' }), panther: K({ skin: '#1f1c20', inner: '#3c363c', fur: '#141216', dark: '#0e0c0e' }, { iris: '#d8d040' }), leopard: K({ skin: '#ab8a58', inner: '#d6c9b0', dark: '#2a201c' }, { iris: '#a8782c' }), sabertooth: K({ skin: '#a08058', fur: '#5a4230', inner: '#d6c8ae', dark: '#241c18', horn: '#e6dcc4', linen: '#e6dcc4' }), fox: K({ skin: '#8c6240', inner: '#dcd2c4', fur: '#4a3026', dark: '#231c1c' }, { iris: '#a8782c' }),
+  horse: K({ skin: '#684733', fur: '#1b1718', inner: '#7a5048', dark: '#1c1617', horn: '#3c3432' }, BROWN, SLEEK), unicorn: K({ skin: '#f2eef0', fur: '#e4d8ec', inner: '#e8d0d0', dark: '#e0d8dc', horn: '#e8c870' }, { ...BROWN, iris: '#6a78c0' }), pegasus: K({ skin: '#eceef4', fur: '#d8e0ee', inner: '#d8c8c8', dark: '#d8dce4', horn: '#8a8078' }, BROWN), nightmare: K({ skin: '#2c2830', fur: '#ff7a28', glow: '#ff7a28', inner: '#4a2a30', dark: '#17141a', horn: '#3a302e' }, { iris: '#ff5a28', size: .09 }, { made: { skin: 'coat', inner: 'coat', dark: 'coat' } }),
+  donkey: K({ skin: '#8f8580', fur: '#5a504c', inner: '#d8d4cc', horn: '#4a423e', dark: '#262120' }, BROWN),
+  deer: K({ skin: '#86664a', fur: '#4c382a', inner: '#d6cab6', horn: '#9a8468', dark: '#221c1a' }, BROWN), elk: K({ skin: '#a5815c', fur: '#4e3526', inner: '#dcc9a6', horn: '#8a7252', dark: '#221c1a' }, BROWN), goat: K({ skin: '#bcb3a6', inner: '#dcd6ca', fur: '#7d6f60', horn: '#5e5448', dark: '#2a2422' }, { iris: '#c8a040', pupil: 'plain' }), ram: K({ skin: '#8a745c', fur: '#4e3e32', inner: '#d2c8b6', dark: '#2c2624', horn: '#a08a68' }, BROWN),
+  bull: K({ skin: '#4a3429', fur: '#241b18', inner: '#a08c7a', horn: '#cfc3a8', dark: '#1c1716' }, BROWN), gorgon: K({ skin: '#6a7480', fur: '#4c545e', inner: '#98a4ae', horn: '#b8b4a4', dark: '#2a3036' }, { iris: '#60e070' }), camel: K({ skin: '#a98a62', fur: '#6e5236', inner: '#c4b08e', horn: '#6e5c46', dark: '#2a211c' }, BROWN), rhino: K({ skin: '#7b7268', fur: '#5a5048', inner: '#94887c', horn: '#5e564c', dark: '#2a2522', iris: '#4a2f1c' }, BROWN, HIDE), elephant: K({ skin: '#7a736e', fur: '#5c5551', inner: '#8d8078', horn: '#d8cbb0', dark: '#2a2624', iris: '#6a4526' }, BROWN, HIDE), mammoth: K({ skin: '#54382a', fur: '#33231c', inner: '#5e4a3e', horn: '#d8c79e', dark: '#1e1815', iris: '#5a3a20' }, BROWN), triceratops: K({ skin: '#6c6344', fur: '#84482c', inner: '#a8986a', horn: '#6a5c48', dark: '#2a241c', iris: '#c08a34' }, SLIT, HIDE),
+  croc: K({ skin: '#585a3e', fur: '#33352a', inner: '#b4a87c', dark: '#1c1a16', iris: '#b09a3c' }, SLIT, REPTILE), lizard: K({ skin: '#6d7c52', fur: '#3c4a35', inner: '#cfc592', dark: '#23231c' }, SLIT, REPTILE), basilisk: K({ skin: '#5c6e62', fur: '#3a4a48', inner: '#b8b88e', horn: '#a89a80', dark: '#1e2624' }, { ...SLIT, iris: '#80ff90' }, REPTILE), frog: K({ skin: '#6f8a44', fur: '#3f5630', inner: '#dcd8a8', dark: '#22261a' }, { iris: '#d89a34' }, { made: { skin: 'damp', fur: 'damp', inner: 'damp', dark: 'nap' } }), tortoise: K({ skin: '#77704e', fur: '#94743f', inner: '#c9b684', horn: '#a89a70', dark: '#33291e' }, BROWN, { made: { skin: 'scales', inner: 'scales', fur: 'husk', dark: 'husk', horn: 'horn' } }),
+  ape: K({ skin: '#2b292b', fur: '#74726f', inner: '#403b3b', iris: '#6a3f1e' }, BROWN, { made: { inner: 'skin' } }), badger: K({ skin: '#7d7670', fur: '#2e2826', inner: '#e6e0d4', dark: '#1e1a1a' }, BROWN), weasel: K({ skin: '#7c5236', fur: '#4a2f20', inner: '#ece2d0', dark: '#201917' }, BROWN), hare: K({ skin: '#a08865', fur: '#5e4b38', inner: '#e8dfce', dark: '#221c1a' }, { ...BROWN, iris: '#8a5a26' }), squirrel: K({ skin: '#a55f35', fur: '#6e3a20', inner: '#eee4d4', dark: '#221a18' }, BROWN), hippo: K({ skin: '#75606a', fur: '#51434e', inner: '#b98d8c', dark: '#241c22' }, { ...BROWN, iris: '#5a3220' }, HIDE),
+  griffon: K({ skin: '#a47a46', fur: '#6b4a30', inner: '#e0d6c4', horn: '#c89a3c', dark: '#2a211c' }, { iris: '#e0a030' }, FEATHERY), hippogriff: K({ skin: '#7a5c46', fur: '#54402f', inner: '#cfc6b8', horn: '#b88f42', dark: '#2a2220' }, { iris: '#e0a030' }, FEATHERY),
+  sphinx: K({ skin: '#b8925c', fur: '#7a5634', inner: '#e4d6bc', accent: '#2f5a86', trim: '#c9a24a', dark: '#2a201a' }, { iris: '#c89a30' }, { made: { skin: 'coat', inner: 'coat', accent: 'cloth', trim: 'cloth', dark: 'nap' } }), manticore: K({ skin: '#94523c', fur: '#4a2424', top: '#8a4030', inner: '#cda584', accent: '#6a2c34', horn: '#d8ccb0', dark: '#221616' }, { iris: '#e0502c' }, LEONINE), chimera: K({ skin: '#a98050', fur: '#5e3a28', top: '#9a6a3c', inner: '#cfc6b8', accent: '#8e3830', horn: '#6a5a50', dark: '#241a18' }, { iris: '#e8a030' }, { made: { ...LEONINE.made, accent: 'scales' } }),
+  owlbear: K({ skin: '#6c4f39', fur: '#4a3628', inner: '#c4b094', horn: '#c09a4c', dark: '#241c18' }, { eye: 'round', iris: '#f0a828', size: .12 }, { made: { skin: 'coat', inner: 'coat', fur: 'coat', horn: 'horn', dark: 'nap' } }), tarrasque: K({ skin: '#7c5238', fur: '#54402f', inner: '#c4a47c', horn: '#d8ccb0', dark: '#2c1f1a' }, { ...SLIT, iris: '#ff6030' }, { made: { ...REPTILE.made, fur: 'husk' } }),
+  dragon: K({ skin: '#96342e', fur: '#5a2028', inner: '#d6b07c', horn: '#cfc2a4', dark: '#2a1a1e' }, { ...SLIT, iris: '#f4c840' }, { ...REPTILE, tall: 1.5 }),
+  guardlion: K({ skin: '#5c9a80', fur: '#2f6a56', top: '#4f9078', inner: '#a8d0b8', dark: '#1f4438', horn: '#e0d8b0' }, { iris: '#e8c850' }, LEONINE), ninetails: K({ skin: '#ded2c6', inner: '#c8703a', dark: '#6a3630', fur: '#b8a898' }, { iris: '#d84030' }),
 });
+
+const PAINTED = { made: { skin: 'coat', inner: 'coat', fur: 'coat', dark: 'nap', horn: 'horn' } };
+CREATURES.doe = { ...CREATURES.deer };
+for (const n of ['elk', 'donkey', 'deer', 'doe']) Object.assign(CREATURES[n], PAINTED);

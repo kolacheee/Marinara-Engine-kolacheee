@@ -59,6 +59,8 @@ export interface Hd2dTownOptions {
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors";
+    /** A stall that is shut for the night. */
+    shut?: boolean;
     /** Their work and what they are at just now (rounds.js). */
     job?: string;
     doing?: string;

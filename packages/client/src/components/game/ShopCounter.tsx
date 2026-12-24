@@ -124,6 +124,8 @@ function OpenShop({
   const [side, setSide] = useState<ShopSide>(sides[0]!);
   const [picked, setPicked] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
+  /** What costs more than half the purse is asked twice: the ware and count the first press was for. */
+  const [asked, setAsked] = useState<string | null>(null);
   const { supplyPurse: purse, supplyMoney: money, shopBuys: counter } = overworld;
   const online = side === "order" ? overworld.onlineShop : undefined;
   const stock = side === "order" ? (online?.goods ?? []) : goods;
@@ -185,6 +187,9 @@ function OpenShop({
   const price = ware?.price(count) ?? 0;
   const broke = side !== "sell" && !!purse && purse.value < price;
   const closed = disabled || !ware || broke || (side === "sell" && (price < 1 || (counter?.left ?? 0) < 1));
+  const dear = side !== "sell" && !!purse && price * 2 > purse.value && !closed;
+  const order = ware ? `${side}:${ware.id}:${count}` : null;
+  const asking = dear && asked === order;
   // told in the largest coins, which can leave out what so small a sum changes
   const left = purse && !broke && price > 0 ? told(purse.value + (side === "sell" ? price : -price)) : null;
   const mouths = Math.max(1, overworld.workers?.length ?? 1);
@@ -199,6 +204,8 @@ function OpenShop({
   };
   const trade = () => {
     if (closed || !ware) return;
+    if (dear && !asking) return setAsked(order);
+    setAsked(null);
     ({ buy: onBuy, sell: onSell, order: onOrder })[side](ware.id, count);
     setTyped("");
   };
@@ -420,13 +427,20 @@ function OpenShop({
               ) : null}
             </ul>
             {broke ? <p className="gm-bad">{t("game.shop.broke")}</p> : null}
+            {asking ? (
+              <p className="gm-bad" role="status">
+                {t("game.shop.dear")}
+              </p>
+            ) : null}
             <button type="button" className="gm-button is-primary" disabled={closed} onClick={trade}>
               {t(
-                side === "buy"
-                  ? "game.overworld3d.supplyBuy"
-                  : side === "sell"
-                    ? "game.overworld3d.shopSell"
-                    : "game.shop.order",
+                asking
+                  ? "game.shop.confirm"
+                  : side === "buy"
+                    ? "game.overworld3d.supplyBuy"
+                    : side === "sell"
+                      ? "game.overworld3d.shopSell"
+                      : "game.shop.order",
                 { count },
               )}
               <Key name="Enter" />

@@ -271,8 +271,8 @@ awakened-tree,treant,old-thornwood =tree
 elderbough-colossus =woodhulk
 fire-elemental,bonfire-heart =flamebody el=fire
 water-elemental,wishing-well-sprite =flamebody skin=#4a90c8 fur=#2c68a8 glow=#a0e0ff dark=#1a2c4a el=water
-air-elemental,rooftop-gale =flamebody skin=#c8d4e0 fur=#a0b4c8 glow=#f4faff dark=#4a5a70 el=wind
-invisible-stalker =flamebody skin=#a8b4c4 fur=#8a98ac glow=#d8e4f0 dark=#4a5668 el=wind
+air-elemental,rooftop-gale =flamebody skin=#7f98b4 fur=#5a7a9c glow=#aac4da dark=#3a4a60 el=wind
+invisible-stalker =flamebody skin=#66768c fur=#4a586e glow=#8c9cb2 dark=#2e384a el=wind
 ember-mote =mote el=fire
 rime-mote,window-frost =mote skin=#a0d8f0 fur=#70b0e0 glow=#e8faff dark=#2c4a68 el=ice
 spark-mote,live-wire =mote skin=#ffe060 fur=#a888ff glow=#fff8c0 dark=#4a3c18 el=lightning
@@ -282,13 +282,13 @@ dew-mote =mote skin=#5aa8d8 fur=#3a80c0 glow=#c8f0ff dark=#1c3450 el=water
 filing-mote =mote skin=#8a94a4 fur=#5c6676 glow=#d0d8e4 dark=#262c36 el=physical
 breeze-mote =mote skin=#d8e8ec fur=#a8c8d4 glow=#ffffff dark=#405460 el=wind
 blaze-spirit =spirit el=fire
-hoarfrost-spirit =spirit skin=#90c8e8 fur=#6098c8 glow=#e8faff dark=#1c3450 el=ice
+hoarfrost-spirit =spirit skin=#90c8e8 fur=#6098c8 glow=#b0e0f8 dark=#1c3450 el=ice
 thunder-spirit =spirit skin=#8a7ad0 fur=#5c4cb0 glow=#ffe870 dark=#241c4a el=lightning
 briarheart-spirit =spirit skin=#5a8a40 fur=#3c6630 glow=#d8e870 dark=#1e3018 el=nature
 bedrock-spirit,faultline-core =spirit skin=#8a7868 fur=#645648 glow=#e8b060 dark=#2a221c el=earth
 undertow-spirit =spirit skin=#3a80b8 fur=#285c90 glow=#a0e8ff dark=#12283c el=water
-swordsong-spirit =spirit skin=#98a4b4 fur=#6c7888 glow=#f0f4fa dark=#2a3038 el=physical
-galeborn-spirit =spirit skin=#c8dce4 fur=#98b8c8 glow=#ffffff dark=#38505c el=wind
+swordsong-spirit =spirit skin=#76839a fur=#505c72 glow=#b2bccc dark=#2a3038 el=physical
+galeborn-spirit =spirit skin=#84aab8 fur=#548094 glow=#b4d4de dark=#38505c el=wind
 will-o-wisp,marsh-light,remembering-light =wisp el=lightning
 ghost,specter,wraith,weeping-shade,veiled-haunt =ghost el=necrotic
 bell-tolled-wraith =ghost skin=#5a5870 fur=#46445c inner=#a8a4c0 glow=#c0a0ff el=necrotic
@@ -318,7 +318,7 @@ pyre-colossus =firehulk el=fire
 glacier-colossus =icehulk el=ice
 tempest-colossus =firehulk skin=#3a3468 fur=#7a68d0 glow=#ffe870 el=lightning
 tidewrack-colossus =firehulk skin=#1c4468 fur=#3a88c0 glow=#a0e8ff el=water
-skyrend-colossus =firehulk skin=#8aa4b8 fur=#c4dae6 glow=#ffffff el=wind
+skyrend-colossus =firehulk skin=#6e8aa0 fur=#8eaec4 glow=#c4dce8 el=wind
 hezrou,dretch =toadfiend
 glabrezu =dogfiend
 nalfeshnee =boarfiend
