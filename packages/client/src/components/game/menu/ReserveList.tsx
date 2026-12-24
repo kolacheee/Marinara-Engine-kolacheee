@@ -49,7 +49,9 @@ export function ReserveList({
           ? t("game.roster.onRoad", { place: riding(id)!.toName, day: Math.floor(riding(id)!.arrive / 1440) })
           : post.kind === "camp"
             ? t("game.roster.atCamp")
-            : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
+            : people[id]?.job && people[id].job.kind !== "rest" && !people[id].jobStopped
+              ? `${t(`game.company.job.${people[id].job.kind}`)} · ${hiring?.placeNames[post.placeId] ?? post.placeId}`
+              : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
     ]),
   );
   const full = roster.active >= roster.size;

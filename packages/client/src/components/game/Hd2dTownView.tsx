@@ -6,6 +6,7 @@
 // is told by its own words. Where the party stands is kept with the game, and the town's layout is given
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
+import { townDoorNamed, type TownTold } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { ArrowDownToLine, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces } from "./GameHud";
@@ -63,8 +64,8 @@ interface Hd2dTownViewProps {
   chatId: string;
   game: GameWorld;
   turnKey: string | null;
-  /** Where the latest reply says the party is, and whether the player said they were leaving where they stood. */
-  told?: { place: string; leaving: boolean } | null;
+  /** Where the latest turn left the party. */
+  told?: TownTold | null;
   time: { day: number; hour: number; minute: number } | null;
   clockRunning: boolean;
   canWalk: boolean;
@@ -813,29 +814,32 @@ export function Hd2dTownView({
     else toast.error(t("game.town.walkFailed"));
   };
   // The story moved on inside the town (Sonnet company playtest, 2026-12-24: it left the guildhall and later stood at the
-  // Lantern Temple, and the screen stayed in the hall): out of the building once the player left it and the reply names
-  // the town, or to the door of the building it names.
+  // Lantern Temple, and the screen stayed in the hall): to the door of the building the turn names, else out of the one
+  // the player left.
   useEffect(() => {
     if (!placed || !turnKey) return;
     const followed = followedTurns.get(chatId);
     followedTurns.set(chatId, turnKey);
     if (!followed || followed === turnKey) return;
-    const place = told?.place.trim().toLowerCase().replace(/^the /, "");
     const view = apiRef.current;
-    if (!place || !view) return;
-    const same = (name: string | undefined) => name?.toLowerCase().replace(/^the /, "") === place;
-    if (same(settlement?.name)) {
-      if (told?.leaving) view.stepOut();
+    if (!told || !view) return;
+    const here = !told.place || told.place.toLowerCase() === settlement?.name.toLowerCase();
+    const doors = [
+      ...[...(placingRef.current?.byKey ?? [])].flatMap(([key, id]) => {
+        const name = town?.buildings.find((building) => building.id === id)?.name;
+        return name ? [[key, name] as const] : [];
+      }),
+      ...places,
+    ];
+    for (const name of here ? told.toward : [told.place!]) {
+      if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
+      const key = townDoorNamed(name, doors);
+      if (!key) continue;
+      if (readPartyWithin(chatId)?.key === key) return;
+      if (view.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key)) view.takeWalked(); // the telling's own time counts
       return;
     }
-    const id = town?.buildings.find((building) => same(building.name))?.id;
-    const key =
-      [...(placingRef.current?.byKey ?? [])].find(([, each]) => each === id)?.[0] ??
-      places.find(([, words]) => same(words))?.[0] ??
-      // "the Lantern Temple" is the town's temple, which the Places window calls "Temple in Old Ward"
-      places.find(([, words]) => ` ${place}`.endsWith(` ${words.toLowerCase().split(" in ")[0]}`))?.[0];
-    if (!key || readPartyWithin(chatId)?.key === key) return;
-    if (view.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key)) view.takeWalked(); // the telling's own time counts
+    if (here && told.leaving) view.stepOut();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed, turnKey, told]);
   const trade = (body: Parameters<typeof tradeMutation.mutate>[0]["body"]) =>
