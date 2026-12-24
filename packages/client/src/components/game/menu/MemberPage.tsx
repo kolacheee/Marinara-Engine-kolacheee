@@ -171,12 +171,7 @@ export function MemberPage({
                       ))}
                     </ul>
                   ) : (
-                    <>
-                      <p className="gm-muted">{t("game.menu.onSheet")}</p>
-                      <button type="button" className="gm-button" onClick={openSheet}>
-                        {t("game.menu.fullSheet")}
-                      </button>
-                    </>
+                    <p className="gm-muted">{t("game.menu.onSheet")}</p>
                   ))}
               </section>
               <section className="gm-window">
