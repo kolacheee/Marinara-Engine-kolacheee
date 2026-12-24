@@ -150,7 +150,8 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:baseball bat|bat(?:ter)?)\b(?!-)/, "bat"],
   [/\b(?:hatchet|axe|woodcutter|lumberjack|woodsman)\b/, "axe"],
   [/\b(?:cudgel|club|truncheon)\b/, "club"],
-  [/\b(?:crowbar|lead pipe|iron pipe)\b/, "pipe"],
+  [/\b(?:crowbar|tire iron|(?:lead|iron|steel|metal) pipe|(?:pipe|monkey) wrench|length of (?:pipe|rebar))\b/, "pipe"],
+  [/\b(?:cleaver|rebar blade)\b/, "cleaver"],
   [/\b(?:rapier|estoc|cutlass|machete|sword(?:s?man|swoman)?|longsword|blade)\b/, "sword"],
 ];
 /** What says that the colours after it are of the clothes ("dresses in grey-blue and indigo"). */
@@ -408,6 +409,9 @@ const ARM_OF_KIND: Readonly<Record<string, string>> = {
 };
 /** Where nobody walks about with a pole: a staff or a spear there is a cane or a hook, and stays out of the picture. */
 const NO_POLES = new Set(["modern_day", "the_1920s"]);
+
+/** Whether a thing by this name is a weapon a figure can hold. */
+export const isDrawnWeapon = (name: string) => ARMS.some(([words]) => words.test(name.toLowerCase()));
 
 /** The weapon somebody has equipped, as their figure holds it; undefined when it has no picture. */
 function armOf(weapon: EquippedWeapon | undefined, kit: string | null | undefined): string | undefined {

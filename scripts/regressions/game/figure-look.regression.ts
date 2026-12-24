@@ -88,4 +88,14 @@ const brenna = figureLook(
   ]),
 );
 assert.deepEqual([brenna.hair, brenna.arm], ["plait", "spear"]);
+// An attacker the story never names is who it says (Sonnet post-apocalyptic playtest, 2026-12-24).
+assert.equal(foeLook("Rust Jackal", ["An attacker drops from the gantry. He swings a chain at Mara."])?.fem, false);
+assert.equal(foeLook("Rust Jackal", ["The stranger lowers her hood and draws a knife."])?.fem, true);
+assert.equal(foeLook("Rust Jackal", ["The stranger nods. Mara grips her spear."])?.fem, undefined);
+assert.equal(figureLookQuery("", { name: "Pipe Wrench" }, "post_apocalyptic"), '{"arm":"pipe"}');
+assert.equal(
+  figureLookQuery("", { name: "Scrap Rebar Blade", kind: "longblade" }, "post_apocalyptic"),
+  '{"arm":"cleaver"}',
+);
+
 console.log("figure-look: ok");

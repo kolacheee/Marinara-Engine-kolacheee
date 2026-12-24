@@ -122,9 +122,15 @@
 [data-chat-mode="game"]:has(.gm-speaker) .gm-prompt {
   display: none;
 }
-/* in a town it steps aside for them */
+/* in a town it steps aside for them, into what they and their margins on the right leave free */
 [data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) .hd2d-prompt {
-  left: 25%;
+  left: 0.75rem;
+  right: 37.75rem;
+  overflow: hidden;
+  max-width: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  transform: none;
 }
 /* the picked place's card takes the left side, where some of them stand */
 [data-chat-mode="game"]:has(.gm-placecard) .gm-trackers {
@@ -573,6 +579,34 @@
     top: 5.75rem;
     max-width: calc(100% - 2rem);
   }
+}
+/* what came into the bags or left them, and what a shop refused: below the place's window and a town's compass strip */
+.gm-notes {
+  position: absolute;
+  z-index: 40;
+  top: 10.25rem;
+  left: 50%;
+  display: grid;
+  width: max-content;
+  max-width: min(34rem, 100% - 2rem);
+  justify-items: center;
+  gap: 0.25rem;
+  background: none;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.gm-notes > p {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--gm-hp);
+  border-radius: 0.1875rem;
+  background: rgb(27 19 40 / 0.95);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+.gm-notes > .is-bad {
+  border-color: var(--gm-bad);
 }
 /* a place chosen on the map: under the party's own place, above the story and beside its choices */
 .gm-window.gm-placecard,

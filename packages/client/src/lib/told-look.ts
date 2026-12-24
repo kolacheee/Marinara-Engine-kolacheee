@@ -233,13 +233,36 @@ function toldGroup(story: readonly string[]): boolean | undefined {
   return undefined;
 }
 
+/** Somebody who is a foe and has no name yet. */
+const STRANGER =
+  /\b(?:attackers?|assailants?|ambushers?|aggressors?|raiders?|bandits?|robbers?|muggers?|scavengers?|intruders?|strangers?|figure|foe|enemy)\b/i;
+/** Whether the latest of the story calls an attacker it does not name he or she. */
+function toldStranger(story: readonly string[]): boolean | undefined {
+  for (const text of story.slice(-2).reverse()) {
+    const sentences = sentencesOf(text);
+    let she = 0;
+    let he = 0;
+    sentences.forEach((sentence, at) => {
+      const own = STRANGER.exec(sentence);
+      if (!own) return;
+      const rest = sentence.slice(own.index + own[0].length).split(/\s\p{Lu}/u)[0]!;
+      const next = /^\s*(?:(he|his)|(she|her))\b/i.exec(sentences[at + 1] ?? "");
+      const said = THEIRS.exec(rest) ?? next;
+      if (said?.[1]) he += 1;
+      else if (said?.[2]) she += 1;
+    });
+    if (she !== he) return she > he;
+  }
+  return undefined;
+}
+
 /** How a foe looks: what the story told, over what their name says. A beard in the name settles it. */
 export function foeLook(name: string, story: readonly string[]): FigureLook | undefined {
   const called = figureLook(name);
   const told = figureLook(toldLook(name, story));
   const look: FigureLook = { ...called, ...told };
   if (called.beard) Object.assign(look, { fem: false, beard: called.beard });
-  look.fem ??= toldGroup(story);
+  look.fem ??= toldGroup(story) ?? toldStranger(story);
   if (look.fem === undefined) delete look.fem;
   return Object.keys(look).length ? look : undefined;
 }

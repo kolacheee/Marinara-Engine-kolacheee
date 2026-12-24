@@ -16407,19 +16407,14 @@ function GameSurfaceComponent({
 
                 {/* Inventory notifications */}
                 {inventoryNotifications.length > 0 && (
-                  <div className="pointer-events-none absolute left-1/2 top-20 z-40 -translate-x-1/2 flex flex-col gap-1">
+                  <div className="gm-skin gm-notes" role="status">
                     {inventoryNotifications.map((n, i) => (
-                      <div
+                      <p
                         key={i}
-                        className={cn(
-                          "animate-in fade-in-0 slide-in-from-bottom-2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-lg backdrop-blur-sm",
-                          n.gain
-                            ? "border-emerald-400/30 bg-emerald-900/80 text-emerald-200"
-                            : "border-red-400/30 bg-red-900/80 text-red-200",
-                        )}
+                        className={cn("animate-in fade-in-0 slide-in-from-bottom-2", n.gain ? "is-good" : "is-bad")}
                       >
                         {n.text}
-                      </div>
+                      </p>
                     ))}
                   </div>
                 )}

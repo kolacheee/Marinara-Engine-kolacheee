@@ -479,7 +479,9 @@ export function DirectedCombatUI(props: Props) {
                     ),
                   ),
                   items: s.inventory.flatMap((item) => {
-                    const effect = props.combatItemEffects?.find((effect) => effect.name === item.name);
+                    const effect = (s.itemEffects ?? props.combatItemEffects)?.find(
+                      (effect) => effect.name === item.name,
+                    );
                     return effect && item.quantity > 0 ? [{ ...item, effect }] : [];
                   }),
                   actorId: s.actorId,
@@ -514,6 +516,7 @@ export function DirectedCombatUI(props: Props) {
                 party={s.party}
                 enemies={s.enemies}
                 inventoryItems={s.inventory}
+                combatItemEffects={s.itemEffects ?? props.combatItemEffects}
                 onCombatEnd={finish}
                 directed={{
                   instanceId: s.instanceId ?? s.id,

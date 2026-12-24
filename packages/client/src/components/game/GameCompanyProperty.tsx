@@ -176,7 +176,8 @@ function CompanyProperty({ chatId }: { chatId: string }) {
               {companyBuildingsHere(data.company, data.placeId).map((b) => (
                 <div key={companyBuildingId(b)} className="gm-propcard">
                   <p className="gm-propname">
-                    {b.words} ·{" "}
+                    {b.words[0]?.toLocaleUpperCase()}
+                    {b.words.slice(1)} ·{" "}
                     {/* a rented one says its rent and when it is next due (Sonnet company playtest, 2026-12-23) */}
                     {b.how === "rented" && !b.lapsed && b.rentPerMonth > 0
                       ? t("game.overview.rent", {

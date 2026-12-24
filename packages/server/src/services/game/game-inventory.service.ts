@@ -262,7 +262,14 @@ export async function loadGameFightItems(
     return name ? [{ ...effect, name }] : [];
   });
   const names = new Set(known.map((effect) => effect.name.toLowerCase()));
-  const effects = [...fight.effects.filter((effect) => !names.has(effect.name.toLowerCase())), ...known];
+  // Food and medicine can be handed to anybody: a guess that they heal only their user asked nobody and was wasted on
+  // the healthy (Sonnet post-apocalyptic playtest, 2026-12-24).
+  const effects = [...fight.effects.filter((effect) => !names.has(effect.name.toLowerCase())), ...known].map(
+    (effect) =>
+      effect.type === "heal" && effect.target === "self" && !effect.ruleset
+        ? { ...effect, target: "ally" as const }
+        : effect,
+  );
   if (!kit) return { lines: fight.lines, effects, ruleset: book !== undefined };
   // In a setting's own game food and medicine do a little when no guess says what they do, and whatever does nothing
   // (money, a tent, candles) is not offered: using it broke the turn (Sonnet wuxia playtest, 2026-12-24).

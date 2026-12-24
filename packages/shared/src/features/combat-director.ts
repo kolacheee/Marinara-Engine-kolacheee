@@ -5,6 +5,7 @@ import type { CombatWeather } from "./combat-conditions.js";
 import type { CombatOrders } from "./combat-ai.js";
 import type { MarinaraDamageType } from "./marinara-classes.js";
 import { z } from "zod";
+import type { CombatItemEffect } from "../types/combat-encounter.js";
 import type { Combatant, CombatPlayerAction, CombatSummary } from "../types/game.js";
 import type {
   RulesetCombatAmount,
@@ -628,6 +629,8 @@ export interface DirectedCombatView {
   /** One line per item, shown by `name`. `ownName` is the item's own name when `name` is a nickname:
    *  what a spend is taken by, so a nickname never spends another item. */
   inventory: Array<{ name: string; quantity: number; description?: string; ownName?: string }>;
+  /** What each of those does in this fight, under the line's name: what a use is resolved by, and who it may be used on. */
+  itemEffects?: CombatItemEffect[];
   tactical?: TacticalCombatState;
   /** Present exactly when the style is `ruleset`. */
   ruleset?: DirectedRulesetView;

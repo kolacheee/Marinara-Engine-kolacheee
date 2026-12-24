@@ -856,6 +856,7 @@ export function combatDirectorView(s: CombatDirectorState): DirectedCombatView {
     party,
     enemies,
     inventory,
+    itemEffects: s.itemEffects,
     tactical,
     weather,
     window,
