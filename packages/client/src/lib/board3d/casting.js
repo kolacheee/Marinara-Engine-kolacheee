@@ -239,7 +239,8 @@ wyvern =wyvern el=poison
 bat,giant-bat =bat
 darkmantle =darkmantle
 vrock =hornbird skin=#6a5a6c fur=#4a3c50 horn=#c8a060
-reef-shark,giant-shark,hunter-shark =shark
+reef-shark,giant-shark =shark
+hunter-shark =hammerhead
 killer-whale =whale
 plesiosaurus =plesiosaur
 quipper =fish
@@ -595,6 +596,8 @@ const SHAPES = [
   [/\bmoths?\b/i, "lore-moth"],
   [/\bcrabs?\b/i, "crab"],
   [/leech/i, "paddy-leech"],
+  [/hammerhead/i, "hunter-shark"],
+  [/\borcas?\b|killer whale/i, "killer-whale"],
   [/golem/i, "scrap-golem"],
   // (Sonnet screens playtest, 2026-12-24: a "Hunting Hound" was a tiny rat)
   [/hound|\bdogs?\b|\bcurs?\b|mastiff|mongrel/i, "mastiff"],

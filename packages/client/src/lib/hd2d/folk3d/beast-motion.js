@@ -176,7 +176,7 @@ function spine(S, p) {
   const n = rig.tail?.length ?? 0;
   // a tail that lies out behind along the ground has nowhere to go down to; one that swims only beats a little
   const from = n && rig.J[rig.tail[0]].at, to = n && rig.J[rig.tail[n - 1]].at, low = n && Math.abs(to.z - from.z) > from.y * 0.75, drop = rig.air ? p.tail[0] * 0.4 : low ? Math.max(-0.3, Math.min(0.06, p.tail[0] * 0.6)) : n > 3 && to.y > from.y + Math.abs(to.z - from.z) ? p.tail[0] * 0.25 : p.tail[0]; // and one that stands up stays up
-  for (let i = 0; i < n; i++) { const w = i === 0 ? 1 : 0.62, late = p.wave[1] * sin(p.wave[0] * TAU - i * 0.9) * (0.3 + i * 0.12); S.set(rig.tail[i], turn([-drop * w + (i ? p.tail[2] * 0.45 : 0), p.tail[1] * w + late, 0])); }
+  for (let i = 0; i < n; i++) { const w = i === 0 ? 1 : 0.62, late = p.wave[1] * sin(p.wave[0] * TAU - i * 0.9) * (0.3 + i * 0.12); S.set(rig.tail[i], turn([-drop * w + (i ? p.tail[2] * 0.45 : 0) + (rig.air?.up ? late * 0.8 : 0), p.tail[1] * w + (rig.air?.up ? 0 : late), 0])); }
   if (J.wingL) for (const [s, a, b] of [[1, 'wingL', 'tipL'], [-1, 'wingR', 'tipR']]) { const up = p.wing[0], wide = p.wing[1]; const fold = max(0, -wide), open = max(0, wide); const q = turn([0, s * (fold * (rig.twoLegs ? 0 : 0.95) - open * 0.25), s * (up - fold * (rig.twoLegs ? 0 : 0.1))]), r = turn([0, s * (fold * (rig.twoLegs ? 0 : 0.55) - open * 0.2), s * (up * 0.55 - fold * (rig.twoLegs ? 0 : 0.2))]); if (rig.twoLegs && fold) { const [A, B] = shutWing(rig, s, a, b); q.slerp(A, min(1, fold)); r.slerp(B, min(1, fold)); } S.set(a, q); if (J[b]) S.set(b, r); }
   void W; void h;
 }
@@ -428,6 +428,15 @@ export const WINGED = {
   hurt: { keys: [[0, { wing: [0, -1] }], [0.09, { hip: [0, -0.04, -0.1], hips: [-0.35, 0, 0.1], neck: [-0.2, 0.3, 0], jaw: [0.8], wing: [0.6, 0.3] }, 'out'], [0.26, { hips: [0.2, 0, 0], neck: [0.2, 0, 0], wing: [0.3, 0] }], [0.55, { wing: [0, -1], hip: [0, 0, 0], hips: [0, 0, 0], neck: [0, 0, 0], jaw: [0] }]] },
 };
 /** What moves a person makes become, for a creature without hands */
+/** eight legs in the air: onto the back, `top` heights up */
+export const ONTO_BACK = (top) => ({ die: { hold: 1, keys: [[0], [0.16, { hip: [0, 0.05, -0.1], hips: [-0.35, 0, 0.2], many: feet([0, 0.5, 0]), jaw: [1] }, 'out'], [0.6, { all: [0, top + 0.15, 0, 0, 0, 2.6], hip: [0, 0, 0], hips: [0, 0, 0], many: curl(0.5) }], [0.78, { all: [0, top - 0.02, 0, 0, 0, 3.05], many: curl(0.62) }, 'in'], [1.15, { all: [0, top, 0, 0, 0, 3.14], many: curl(0.76), jaw: [0.2] }]] }, rise: { keys: [[0, { all: [0, top, 0, 0, 0, 3.14], many: curl(0.76) }], [0.35, { all: [0, top + 0.2, 0, 0, 0, 1.6], many: curl(0.4) }], [0.6, { all: [0, 0, 0, 0, 0, 0], many: curl(0) }, 'in'], [1]] } });
+/** the tail does the work: it whips over the back, and falls behind the body at the end */
+const SPLAYED = { hip: [0, -0.13, 0], hips: [0, 0, 0], many: feet([0.12, 0, 0]), tail: [0, 0.22, -4.6] };
+export const STINGING = {
+  sting: { hit: 0.44, keys: [[0], [0.27, { hip: [0, -0.04, -0.1], hips: [0.04, 0, 0], tail: [0.05, 0, -1.3], jaw: [0.7] }], [0.44, { all: [0, 0, 0.5, 0, 0, 0], hip: [0, 0.05, 0.12], hips: [0.16, 0, 0], tail: [-0.3, 0, 2.9], jaw: [0.2] }, 'in'], [0.56, { tail: [-0.28, 0, 2.7] }], [1.05]] },
+  die: { hold: 1, keys: [[0], [0.18, { hip: [0, 0.06, -0.08], hips: [-0.22, 0.1, 0.08], many: feet([0, 0.4, 0]), tail: [-0.2, 0, 1.6], jaw: [1] }, 'out'], [0.5, { ...SPLAYED, tail: [0, 0.1, -1.5], jaw: [0.5] }, 'in'], [0.85, { tail: [0, 0.2, -4.7] }, 'in'], [0.95, { tail: [0, 0.21, -4.3] }, 'out'], [1.1, { tail: [0, 0.22, -4.6], jaw: [0.25] }, 'in']] },
+  rise: { keys: [[0, SPLAYED], [0.5, { tail: [0, 0, 0.8] }], [1]] },
+};
 const ALIKE = { attack: 'bite', shoot: 'spit', bolt: 'cast', nova: 'roar', shout: 'roar', rally: 'howl', bless: 'cast', mend: 'cast', touch: 'cast', gather: 'cast', point: 'roar', fall: 'die', cheer: 'howl', drink: 'eat', punch: 'claw', slash: 'claw', smash: 'slam', throw: 'spit' };
 
 const filled = new Map();

@@ -84,7 +84,7 @@ export function based(p, o, { tie, put }) {
       v.fromArray(q.P, i * 3); if (horn && S.horn !== 1) { const c = V(0.035 * Math.sign(v.x), 1.13, 0.68); v.sub(c).multiplyScalar(S.horn ?? 1).add(c); v.sub(root).multiplyScalar(S.head ?? 1).add(root); } else form(v, H0 < 0 ? 0 : A[i * w + 4 + H0] + A[i * w + 4 + J0]);
       v.multiplyScalar(h).toArray(pos, i * 3);
       if (horn) continue; const own = o.paint && (S.paint ?? 1), x = q.P[i * 3], y = q.P[i * 3 + 1], z = q.P[i * 3 + 2], [dark, fur, pale] = [0, 1, 3].map((c) => A[i * w + c]), mine = own ? o.paint(Math.abs(x), y, z, [dark, fur, pale]) : [0, 0, 0], C = [dark, fur, pale].map((c, k) => lerp(c, mine[k], own || 0)), top = C.indexOf(Math.max(...C)); // always our main colour and one other, so that no line shows where the other changes
-      a[i] = TAILOR.SLOT.skin; b[i] = TAILOR.SLOT[['dark', 'fur', 'inner'][top]]; uv[i * 2] = Math.min(1, sum(C)); uv[i * 2 + 1] = 1;
+      a[i] = TAILOR.SLOT.skin; b[i] = TAILOR.SLOT[['dark', o.second ?? 'fur', 'inner'][top]]; uv[i * 2] = Math.min(1, sum(C)); uv[i * 2 + 1] = 1;
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(q.I); g.computeVertexNormals();
     if (!horn) { g.setAttribute('slot', new THREE.BufferAttribute(a, 1)); g.setAttribute('slot2', new THREE.BufferAttribute(b, 1)); }
