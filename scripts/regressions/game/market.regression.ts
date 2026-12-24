@@ -1,6 +1,7 @@
 // The market (hookup plan, phase 9): what goods are worth, what each settlement wants, how a town sold too much pays
 // less and recovers, and special orders for made goods.
 import assert from "node:assert/strict";
+import { marketWithRooms } from "../../../packages/server/src/services/game/game-market.service.js";
 import { storySalesMetadata, storySoldGoods } from "../../../packages/server/src/services/game/story-sales.js";
 import {
   WORLD_GENERATOR_VERSION,
@@ -21,6 +22,9 @@ import {
   worldRecipesUnknown,
   worldShopOffers,
   worldShopWorth,
+  marinaraItemName,
+  marinaraItemPlace,
+  worldWareOnShelves,
   worldWareTrade,
   worldShopSoldFromMetadata,
   worldTownRecipes,
@@ -68,6 +72,39 @@ for (const id of ["high_fantasy", "space_opera"]) {
     assert.equal(worldWareTrade("Healing Potion"), "remedy");
     assert.equal(worldWareTrade("Boar spear", "weapon"), "arms");
     assert.equal(worldWareTrade("Rope (50ft)"), "sundry");
+    const today = marinaraItemPlace("modern_day");
+    const named = (id: string) => marinaraItemName(id, today);
+    assert.equal(worldWareTrade(named("leathers-t1"), undefined, today), "dress");
+    assert.equal(worldWareTrade(named("smoke-bomb"), undefined, today), "arms", "a smoke grenade is no medicine");
+    assert.equal(worldWareOnShelves(named("bomb-fire-1"), today), false, "no counter sells grenades today");
+    assert.equal(worldWareOnShelves(named("ammo-fire"), today), false);
+    assert.equal(worldWareOnShelves(named("ammo-pierce"), today), true);
+    const fantasy = marinaraItemPlace("high_fantasy");
+    assert.equal(worldWareOnShelves(marinaraItemName("bomb-fire-1", fantasy), fantasy), true);
+  }
+  {
+    // The inn asks in the story what the town card does, however the reply counts the beds.
+    const quoter = {
+      quote: ({ item }: { item: string }) => ({
+        ok: true as const,
+        item,
+        name: item,
+        service: true,
+        family: [],
+        owed: 5,
+        price: "5 copper",
+        level: "fair",
+      }),
+    };
+    const market = marketWithRooms(quoter, { price: 3, said: "3 copper", members: 3 });
+    const asked = (item: string, count: number) => {
+      const quote = market.quote({ item, count, stacks: [] });
+      return quote.ok ? [quote.owed, quote.price] : null;
+    };
+    assert.deepEqual(asked("A night at the inn", 1), [3, "3 copper"]);
+    assert.deepEqual(asked("A night at the inn", 3), [3, "3 copper"]);
+    assert.equal(asked("A night at the inn", 4)![0], 6);
+    assert.equal(asked("A haircut", 1)![0], 5);
   }
   {
     // Goods sold in the story fill the shelves and the day's count; telling the reply again counts them once.

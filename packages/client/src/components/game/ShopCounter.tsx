@@ -47,7 +47,7 @@ const COUNTERS: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
   [OTHER_TRADE, []],
   [VEHICLE_SHOP, ["vehicle", "ride", "upkeep"]],
   [CHARM_SHOP, ["charm"]],
-  [ARMS_SHOP, ["arms"]],
+  [ARMS_SHOP, ["arms", "dress"]],
   [REMEDY_SHOP, ["remedy"]],
   [SHOE_SHOP, ["dress"]],
   [CLOTH_SHOP, ["tent", "dress"]],
@@ -232,6 +232,15 @@ function OpenShop({
   const ware = wares.find((each) => each.id === picked) ?? wares[0];
   const count = ware ? Math.min(Math.max(1, ware.most), Math.max(1, Math.floor(Number(typed)) || ware.least)) : 1;
   const price = ware?.price(count) ?? 0;
+  // What sells at a coin for several goes by the coin: a fifth of four a copper would only be given away
+  // (Sonnet high fantasy playtest, 2026-12-24).
+  const stepCount = (step: 1 | -1) => {
+    if (!ware || side !== "sell") return Math.max(1, count + step);
+    let next = count + step;
+    if (step > 0) while (next < ware.most && ware.price(next) === price) next++;
+    else while (next > ware.least && ware.price(next - 1) === ware.price(next)) next--;
+    return step > 0 && ware.price(Math.min(next, ware.most)) === price ? count : Math.max(ware.least, next);
+  };
   const broke = side !== "sell" && !!purse && purse.value < price;
   const closed = disabled || !ware || broke || (side === "sell" && (price < 1 || (counter?.left ?? 0) < 1));
   const dear = side !== "sell" && !!purse && price * 2 > purse.value && !closed;
@@ -277,9 +286,9 @@ function OpenShop({
 
   useOverlayFocus(root, { initialFocus: "li button" });
   useBackDismiss(true, onClose);
-  const latest = useRef({ count, onClose, show, side, sides, stepKind, trade });
+  const latest = useRef({ onClose, show, side, sides, stepCount, stepKind, trade });
   useLayoutEffect(() => {
-    latest.current = { count, onClose, show, side, sides, stepKind, trade };
+    latest.current = { onClose, show, side, sides, stepCount, stepKind, trade };
   });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -311,7 +320,7 @@ function OpenShop({
         const rows = root.current?.querySelectorAll<HTMLButtonElement>("li button");
         if (rows?.length) take(() => stepFocus(rows, key));
       } else if ((key === "ArrowLeft" || key === "ArrowRight") && !at?.closest("input, [role='tablist']"))
-        take(() => setTyped(String(Math.max(1, now.count + (key === "ArrowLeft" ? -1 : 1)))));
+        take(() => setTyped(String(now.stepCount(key === "ArrowLeft" ? -1 : 1))));
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -446,8 +455,8 @@ function OpenShop({
                 <button
                   type="button"
                   className="gm-button"
-                  disabled={count <= 1}
-                  onClick={() => setTyped(String(count - 1))}
+                  disabled={count <= 1 || stepCount(-1) >= count}
+                  onClick={() => setTyped(String(stepCount(-1)))}
                   aria-label={t("game.shop.fewer")}
                 >
                   <Minus size={16} aria-hidden="true" />
@@ -467,8 +476,8 @@ function OpenShop({
                 <button
                   type="button"
                   className="gm-button"
-                  disabled={count >= ware.most}
-                  onClick={() => setTyped(String(count + 1))}
+                  disabled={count >= ware.most || stepCount(1) <= count}
+                  onClick={() => setTyped(String(stepCount(1)))}
                   aria-label={t("game.shop.more")}
                 >
                   <Plus size={16} aria-hidden="true" />

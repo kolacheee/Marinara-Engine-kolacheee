@@ -408,12 +408,22 @@ export const worldNameTold = (name: string, text: string): boolean => {
   const words = name.split(/\s+/).filter((word) => word.length > 2);
   // the first of several words may be a title, which names nobody by itself
   const own = words.length > 1 && NAME_TITLE.test(words[0]!) ? words.slice(1) : words;
-  return own.some((word) => /^\p{Lu}/u.test(word) && fullNameSensitive(word).test(text));
+  return own.some(
+    (word, i) => /^\p{Lu}/u.test(word) && (i === 0 ? fullNameSensitive(word) : familyNameAlone(word)).test(text),
+  );
 };
 const NAME_TITLE =
   /^(?:detective|doctor|captain|sergeant|lieutenant|officer|father|mother|brother|sister|master|mistress|lord|lady|sir|dame|professor|old|aunt|uncle|elder|the|mrs?|ms|dr|commander|chief|sheriff|judge|king|queen|prince|princess|madame?)\.?$/iu;
 const fullNameSensitive = (word: string) =>
   new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}])`, "u");
+
+/** A family name by itself, but not a house or a place called after the family: "Greyvane Hall", "a Greyvane quarry
+ *  crew" (Sonnet high fantasy playtest, 2026-12-24: a princess nobody had met stood in the journal for it). */
+const familyNameAlone = (word: string) =>
+  new RegExp(
+    `(?<![\\p{L}\\p{N}]|(?:^|[^\\p{L}])(?:[Aa]n?|[Tt]he|[Hh]ouse|[Oo]f)\\s)${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}]|\\s+\\p{Lu})`,
+    "u",
+  );
 
 /** A name standing on its own: between non-letters in a spaced script ("Ann" is not inside "Anne"),
  *  and anywhere in a script without spaces, where nothing marks where a word ends. */

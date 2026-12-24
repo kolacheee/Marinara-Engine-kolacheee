@@ -385,17 +385,44 @@ export function syncGameMapMetaPartyPosition(
   };
 }
 
+/** A settlement's own map as the party first comes to it: where it stands, and the places the world names there. */
+function settlementMap(name: string, within: readonly string[], maps: readonly GameMap[]): GameMap {
+  let map: GameMap = {
+    type: "node",
+    name,
+    description: "",
+    nodes: [{ id: buildNodeId(name, []), label: name, emoji: "📍", x: 50, y: 50, discovered: true }],
+    edges: [],
+    partyPosition: buildNodeId(name, []),
+  };
+  const start = map.partyPosition;
+  for (const label of within.slice(0, 8)) {
+    const grown = applyMapUpdateCommand(map, { newLocation: label, connectedTo: name, nodeEmoji: null });
+    if (grown) map = { ...grown, partyPosition: start };
+  }
+  return ensureGameMapId(map, maps);
+}
+
 /** The place map after the party has travelled over the world (a walk, a metro, a waystone): it stands at the place
  *  it reached, which joins the map by a line from the last one when it is not on it yet. */
 export function gameMapMetaAfterTravel(
   meta: Record<string, unknown>,
   place: string,
-  /** The world's settlements: a map called after one of them takes the name of the one the party is in now (Sonnet
-   *  wasteland playtest, 2026-12-23: the map still said "Bentbridge" in Mile Forty). */
+  /** The world's settlements: a map called after one of them is that one's own, so the next settlement gets a map of
+   *  its own (Sonnet high fantasy playtest, 2026-12-24: the village was shown with the capital's streets). */
   settlements: readonly string[] = [],
+  /** The places the world names inside the settlement, which a new map begins with. */
+  within: readonly string[] = [],
 ): Record<string, unknown> {
   const maps = getGameMapsFromMeta(meta);
   if (maps.length === 0) return {};
+  const active = (meta.gameMap as GameMap | null | undefined) ?? maps[0]!;
+  if (settlements.includes(place) && settlements.includes(active.name)) {
+    const own = maps.find((map) => map.name === place) ?? settlementMap(place, within, maps);
+    const at = own === active ? own : (syncGameMapPartyPosition(own, place) ?? own);
+    const next = withActiveGameMapMeta(meta, at);
+    return { gameMap: next.gameMap, gameMaps: next.gameMaps, activeGameMapId: next.activeGameMapId };
+  }
   let next = syncGameMapMetaPartyPosition(meta, place);
   if (!maps.some((map) => gameMapContainsLocation(map, place))) {
     const grown = applyMapUpdateCommand(next.gameMap as GameMap | null, {
@@ -405,8 +432,5 @@ export function gameMapMetaAfterTravel(
     });
     if (grown) next = withActiveGameMapMeta(next, grown);
   }
-  const shown = next.gameMap as GameMap | null;
-  if (shown && shown.name !== place && settlements.includes(place) && settlements.includes(shown.name))
-    next = withActiveGameMapMeta(next, { ...shown, id: getGameMapId(shown) ?? undefined, name: place });
   return { gameMap: next.gameMap, gameMaps: next.gameMaps, activeGameMapId: next.activeGameMapId };
 }

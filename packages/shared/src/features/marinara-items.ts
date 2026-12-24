@@ -119,7 +119,7 @@ export const MARINARA_GRADES: Readonly<Record<MarinaraItemSetting | "neutral", r
   neutral: ["Plain", "Sturdy", "Fine", "Superb", "Masterful", "Peerless"],
   fantasy: ["Bog-iron", "Hammered", "Bluesteel", "Emberforged", "Skyglass", "Heartwrought"],
   scifi: ["Surplus", "Mil-spec", "Carbide", "Phase-tuned", "Prototype", "Singularity-forged"],
-  modern: ["Hardware-store", "Duty", "Tactical", "Competition", "Custom-built", "One-of-a-kind"],
+  modern: ["Budget", "Duty", "Tactical", "Competition", "Custom-built", "One-of-a-kind"],
   wuxia: ["Village-forged", "Sect-issued", "Cold-iron", "Spirit-tempered", "Heaven-quenched", "Immortal-grade"],
   jazz_age: ["Pawnshop", "Catalog", "Gunsmith's", "Engraved", "Bespoke", "Heirloom"],
   wasteland: ["Scrap", "Patched", "Rebuilt", "Old-World", "Cache-sealed", "Relic"],

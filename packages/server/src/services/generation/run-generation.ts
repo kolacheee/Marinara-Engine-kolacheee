@@ -12468,11 +12468,17 @@ export function createGenerationRunner(
                     )
                   : undefined;
               // A fresh market for each reading, as the ruleset's is: a market counts what the reply buys.
+              const rooms =
+                turnMarket && turnKitItems && turnWorld && /action\s*=\s*"?buy/iu.test(requested)
+                  ? await createOverworld(db).overworldRoomsAsk(input.chatId, currentMeta, turnWorld)
+                  : null;
               const kitMarket =
-                rules && turnMarket && turnKitItems ? loadGameKitMarket(turnKitItems, rules, turnPlace) : undefined;
+                rules && turnMarket && turnKitItems
+                  ? loadGameKitMarket(turnKitItems, rules, turnPlace, rooms)
+                  : undefined;
               const market =
                 kitMarket && rules && turnKitItems
-                  ? () => loadGameKitMarket(turnKitItems, rules, turnPlace) ?? kitMarket
+                  ? () => loadGameKitMarket(turnKitItems, rules, turnPlace, rooms) ?? kitMarket
                   : rules && marketDay
                     ? await loadGameMarket(
                         db,
@@ -13252,8 +13258,13 @@ export function createGenerationRunner(
             await chats.patchMetadata(input.chatId, (current) => {
               const npcs = Array.isArray(current.gameNpcs) ? (current.gameNpcs as GameNpc[]) : [];
               const known = new Set(npcs.flatMap((npc) => (npc.worldId ? [npc.worldId] : [])));
+              // Someone hired is one of the company under their own name, and no second person of the town.
+              const listed = new Set([
+                ...npcs.map((npc) => npc.name.trim().toLowerCase()),
+                ...canonicalGamePartyNames.map((name) => name.trim().toLowerCase()),
+              ]);
               const added = named
-                .filter((person) => !known.has(person.id))
+                .filter((person) => !known.has(person.id) && !listed.has(person.name.trim().toLowerCase()))
                 .map((person) => experienceDressedNpc(worldPersonNpc(namedWorld, person), people));
               return added.length > 0 ? { gameNpcs: [...npcs, ...added] } : {};
             });
@@ -13274,7 +13285,9 @@ export function createGenerationRunner(
           }
           // Someone the setup made is in the story once a reply names them, and in the journal from then on.
           if (savedMsg?.id && chatMode === "game" && !generationSignal.aborted) {
-            const told = (npc: GameNpc) => npc.unmet === true && worldNameTold(npc.name, fullResponse);
+            // What the world's own tags say (a far-off event) is not told in the scene.
+            const scene = fullResponse.replace(/\[(?:world|place|map|map_update|inventory|state)\b[^\]]*\]/giu, " ");
+            const told = (npc: GameNpc) => npc.unmet === true && worldNameTold(npc.name, scene);
             if (Array.isArray(chatMeta.gameNpcs) && (chatMeta.gameNpcs as GameNpc[]).some(told)) {
               await chats.patchMetadata(input.chatId, (current) => ({
                 gameNpcs: ((current.gameNpcs as GameNpc[] | undefined) ?? []).map((npc) => {
@@ -14118,6 +14131,8 @@ export function createGenerationRunner(
                   let latestLocation: string | null = null;
 
                   for (const command of onTheWay ? [] : mapUpdates) {
+                    // Back in the town the map is of: the town is no spot inside itself (playtest, 2026-12-24).
+                    if (movedTo && nextMap?.name === command.newLocation) continue;
                     const updatedMap = applyMapUpdateCommand(nextMap, command);
                     if (!updatedMap) continue;
                     nextMap = updatedMap;

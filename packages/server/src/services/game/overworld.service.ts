@@ -133,6 +133,7 @@ import {
   marinaraItemPriceInCoin,
   worldShopWorth,
   worldWareDearest,
+  worldWareOnShelves,
   worldWareTrade,
   type WorldWareTrade,
   worldMarketFromMetadata,
@@ -827,6 +828,7 @@ export function createOverworld(db: DB) {
       met: !!ambush,
       ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),
       ...(restored ? { restored } : {}),
+      ...(supplied?.hungry ? { hungry: true } : {}),
       ...(roughNight ? { rest: "none" as const } : supplied?.rest ? { rest: supplied.rest } : {}),
       supplies: supplied?.lines ?? [],
     };
@@ -1264,6 +1266,7 @@ export function createOverworld(db: DB) {
       const found = priced(name);
       if (!found || found.rank > rank || (found.rank < 0 && found.price > dearest)) continue;
       const trade = worldWareTrade(name, String(entry.item?.category ?? ""), place);
+      if (!worldWareOnShelves(name, place)) continue;
       if (online && (trade === "arms" || trade === "ride")) continue;
       listed.add(same(name));
       wares.push({
@@ -1454,7 +1457,7 @@ export function createOverworld(db: DB) {
     meta: Record<string, unknown>,
     world: GameWorld,
     at: Omit<WorldSupplyOccasion, "members" | "vehicles">,
-  ): Promise<{ rest?: "half" | "none"; lines: string[] } | null> {
+  ): Promise<{ rest?: "half" | "none"; lines: string[]; hungry: boolean } | null> {
     const supplies = await overworldSupplyList(chatId, meta, world);
     if (!supplies.length) return null;
     const members = await overworldMembers(chatId, meta);
@@ -1535,7 +1538,7 @@ export function createOverworld(db: DB) {
           ),
         };
       });
-    return { ...(done.rest ? { rest: done.rest } : {}), lines: [...done.lines, ...starved] };
+    return { ...(done.rest ? { rest: done.rest } : {}), lines: [...done.lines, ...starved], hungry: foodAfter > 0 };
   }
 
   function overworldFood(supplies: readonly WorldSupply[]) {
@@ -1693,6 +1696,13 @@ export function createOverworld(db: DB) {
     const price = Math.max(1, Math.round(food * 0.5 * members));
     return { price, said: worldHomeSaid(price, money.family), money, ...(home ? { home: home.words } : {}) };
   }
+
+  /** The rooms the town card offers for coin, for the story's own inns to ask the same. */
+  const overworldRoomsAsk = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
+    const rooms = await overworldLodging(chatId, meta, world);
+    if (!rooms?.money) return null;
+    return { price: rooms.price, said: rooms.said, members: await overworldMembers(chatId, meta) };
+  };
 
   async function overworldDayFood(chatId: string, meta: Record<string, unknown>, world: GameWorld, everyday: number) {
     const shop = await overworldSupplyShop(chatId, meta, world);
@@ -2991,7 +3001,13 @@ export function createOverworld(db: DB) {
   /** The place map stands where the party has travelled to, not where it was at the last turn. */
   async function placeMapFollows(chatId: string, place: string, world: GameWorld) {
     const settlements = world.world.places.filter((each) => each.rank !== undefined).map((each) => each.name);
-    await createChatsStorage(db).patchMetadata(chatId, (fresh) => gameMapMetaAfterTravel(fresh, place, settlements));
+    const id = world.world.places.find((each) => each.rank !== undefined && each.name === place)?.id;
+    const within = id
+      ? world.world.places.filter((each) => each.parentId === id && each.named).map((each) => each.name)
+      : [];
+    await createChatsStorage(db).patchMetadata(chatId, (fresh) =>
+      gameMapMetaAfterTravel(fresh, place, settlements, within),
+    );
   }
   /** The place map after the story itself brought the party into another settlement than the map is of. */
   async function overworldMapArrives(chatId: string, placeName: string, world: GameWorld) {
@@ -3342,6 +3358,7 @@ export function createOverworld(db: DB) {
     roamOverworld,
     actOverworld,
     overworldPricesLine,
+    overworldRoomsAsk,
     overworldPlace,
     townOf,
     overworldUseSupplies,

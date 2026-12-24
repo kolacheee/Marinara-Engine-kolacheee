@@ -39,15 +39,32 @@ const CATEGORIES: ReadonlyArray<readonly [WorldWareTrade, RegExp]> = [
   ["meal", /food|drink|provision/u],
 ];
 
+/** The settings with laws and licences like today's. */
+const OPEN_LAW = new Set<string>(["modern", "jazz_age"]);
+
+/** Whether a shop has it out for anyone to buy: today no counter sells grenades or incendiary rounds (Sonnet modern
+ *  playtest, 2026-12-24). The Game Master may still have someone who does. */
+export function worldWareOnShelves(name: string, place?: MarinaraItemPlace | null): boolean {
+  if (!place || !OPEN_LAW.has(place.setting ?? "")) return true;
+  const id = marinaraItemIdByName(name, place);
+  const effect = id ? marinaraItem(id)?.consumable?.effect : undefined;
+  if (effect?.kind === "bomb") return false;
+  return effect?.kind !== "ammo" || ["pierce", "slash", "blunt"].includes(effect.type);
+}
+
 /** The trade a ware is sold by. `place`: the setting of a game with Classic Marinara items, whose tables know. */
 export function worldWareTrade(name: string, category?: string, place?: MarinaraItemPlace | null): WorldWareTrade {
   const id = place ? marinaraItemIdByName(name, place) : undefined;
   const item = id ? marinaraItem(id) : undefined;
   if (item) {
+    // leathers and robes hang at the tailor's and the cordwainer's, whose counters stood empty (playtest, 2026-12-24)
+    if (item.kind === "armour" && (item.family === "leathers" || item.family === "robes")) return "dress";
     if (item.kind === "weapon" || item.kind === "armour") return "arms";
     if (item.accessory) return /shield|guard|buckler|cover/iu.test(name) ? "arms" : "charm";
     const kind = item.consumable?.effect.kind;
-    if (kind === "ammo" || kind === "bomb" || kind === "coat") return "arms";
+    // rat poison and lighter fluid are bought off a hardware shelf
+    if (kind === "coat" && OPEN_LAW.has(place!.setting ?? "")) return "sundry";
+    if (kind === "ammo" || kind === "bomb" || kind === "coat" || kind === "escape") return "arms";
     return kind === "stamina" || /\bwater\b/iu.test(name) ? "meal" : "remedy";
   }
   const lower = name.toLowerCase();

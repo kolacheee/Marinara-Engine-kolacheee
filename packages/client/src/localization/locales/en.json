@@ -6626,6 +6626,7 @@
   "game.menu.reserveNone": "Nobody is in reserve.",
   "game.menu.rest": "Rest",
   "game.menu.rested": "The party rested. It is {{time}}.",
+  "game.menu.restedHungry": "But the party is still hungry, and loses health until it eats.",
   "game.menu.restHelp": "A rest takes about 8 hours.",
   "game.menu.restHelpClassic": "A rest takes about 8 hours and restores HP and MP.",
   "game.menu.restNamed": "Send {{name}} to the reserve",
