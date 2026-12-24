@@ -116,7 +116,11 @@ DRAW.snake = (p) => {
     coated(g, (x, y, z, i) => { const t = T[i], q = c.getPoint(t), d = V(x - q.x, y - q.y, z - q.z).normalize(), Tn = c.getTangent(t), low = t < 0.62 ? V(0, -1, 0) : V(0, -1, 0).lerp(V(0, 0, 1), smooth(0.62, 0.72, t)), L = low.addScaledVector(Tn, -low.dot(Tn)).normalize(), side = Tn.clone().cross(L), b = d.dot(L), s = d.dot(side); if (b > 0.42) return ['inner', 'fur', 0.35 * smooth(0.75, 0.95, sin(t * 320))]; const u = t * len * 4, w = abs(((u % 2) + 2) % 2 - 1) * 1.1 - 0.55, zig = abs(s - w * 0.75) < 0.36 && b < 0.1; return zig ? ['fur', 'dark', 0.55 * smooth(0.36, 0.26, abs(abs(s - w * 0.75) - 0.33) + 0.26)] : ['skin', 'inner', 0.25 * smooth(0.1, 0.4, b)]; }); void Pg; put(p, g, mixed, COAT); });
   based(p, { ...MAMBA, bones: { neck: rig.spine[n] } }, { tie, put });
   tie(p, 'head', () => { for (const { at, r } of MAMBA.base.eyes) eyeOn(p, at, [Math.sign(at[0]) * 0.93, 0.12, 0.34], r, { white: 'glow', pupil: 'slit', wide: 0.8 }); });
-  tie(p, 'jaw', () => { put(p, pipe([[0, 0.965, 0.46], [0, 0.958, 0.63], [0, 0.94, 0.7]], [0.008, 0.007, 0.005], { n: 8, seg: 6 }), plain('accent')); for (const s of SIDES) put(p, pipe([[0, 0.941, 0.696], [s * 0.022, 0.93, 0.735], [s * 0.04, 0.934, 0.765]], [0.0045, 0.004, 0.001], { n: 5, seg: 5 }), plain('accent')); });
+  // the tongue lies on the floor of the mouth and slips out between the lips
+  tie(p, 'jaw', () => {
+    put(p, pipe([[0, 0.994, 0.46], [0, 1.014, 0.52], [0, 1.036, 0.58], [0, 1.034, 0.64], [0, 1.014, 0.7]], [0.007, 0.008, 0.007, 0.0065, 0.005], { n: 12, seg: 6 }), plain('accent'));
+    for (const s of SIDES) put(p, pipe([[0, 1.016, 0.696], [s * 0.022, 1.002, 0.735], [s * 0.04, 1.004, 0.765]], [0.0045, 0.004, 0.001], { n: 5, seg: 5 }), plain('accent'));
+  });
 };
 export const SHADES = DRAW;
 const of = (s, more = {}) => ({ made: { skin: s, fur: s, inner: s, dark: 'matte', accent: s, glow: 'matte', horn: 'horn', ...more } });
