@@ -17,6 +17,8 @@ export interface JournalEntry {
   readableType?: "note" | "book";
   sourceMessageId?: string;
   sourceSegmentIndex?: number;
+  /** The Game Master's turn whose bag changes made it, as on the item log. */
+  turn?: string;
 }
 
 export interface QuestEntry {

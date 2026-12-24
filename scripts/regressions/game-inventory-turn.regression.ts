@@ -254,6 +254,13 @@ try {
     }
     await regenerate(sword);
     assert.equal(await swords(), 1, "the second telling starts where the turn began, not where the first left it");
+    // nor does the timeline (Sonnet fantasy playtest, 2026-12-24)
+    assert.equal(
+      ((await readInventory()).journal?.entries ?? []).filter((entry: { title: string }) =>
+        entry.title.includes("Sword"),
+      ).length,
+      1,
+    );
     // and the item log shows the sword once, not once a telling (Sonnet story-purchase check, 2026-12-23)
     assert.equal(
       ((await readInventory()).journal?.inventoryLog ?? []).filter((entry: { item: string }) => entry.item === "Sword")

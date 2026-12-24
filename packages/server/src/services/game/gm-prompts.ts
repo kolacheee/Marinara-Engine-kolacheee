@@ -283,6 +283,7 @@ function normalizePromptNpcs(value: unknown): GameNpc[] {
         emoji: normalizePromptText(source.emoji, "NPC"),
         description: normalizePromptText(source.description),
         descriptionSource: source.descriptionSource as GameNpc["descriptionSource"],
+        ...(typeof source.secret === "string" && source.secret.trim() ? { secret: source.secret.trim() } : {}),
         gender: typeof source.gender === "string" ? source.gender : null,
         pronouns: typeof source.pronouns === "string" ? source.pronouns : null,
         location: normalizePromptText(source.location),
@@ -459,6 +460,7 @@ function buildTrackedNpcLines(npcs: GameNpc[]): string[] {
     if (npc.notes.length > 0) {
       parts.push(npc.notes.slice(0, 2).join("; "));
     }
+    if (npc.secret) parts.push(`secret, let the player find it out: ${npc.secret}`);
     return parts.join(" | ");
   });
 
@@ -3079,7 +3081,8 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
     `    {`,
     `      "name": "NPC Name",`,
     `      "role": "merchant|quest_giver|ally|antagonist|neutral|other",`,
-    `      "description": "One sentence: first impression, voice/cadence, desire, and one secret or complication if useful",`,
+    `      "description": "One sentence the player may read: first impression, voice/cadence, what they openly want",`,
+    `      "secret": "What they hide, or a complication, if useful: kept from the player",`,
     `      "location": "region_1",`,
     `      "reputation": 0`,
     `      "_note_reputation": "integer: 0 = neutral, positive = friendly, negative = hostile"`,

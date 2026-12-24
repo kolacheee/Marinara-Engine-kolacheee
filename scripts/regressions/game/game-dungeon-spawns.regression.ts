@@ -24,6 +24,7 @@ import {
   gameDungeonOnWayUp,
   generateDungeonMap,
 } from "../../../packages/shared/src/features/world/dungeon-map.js";
+import { marinaraVictoryLoot } from "../../../packages/shared/src/features/marinara-loot.js";
 import { marinaraFightStart } from "../../../packages/server/src/services/game/marinara-fight-start.service.js";
 import {
   dungeonFightEndPatch,
@@ -290,6 +291,37 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
   assert.ok(!start.enemies.some((one) => one.name.includes("dragon")), "the player's wish does not fight");
   const levels = start.fighters.filter((one) => one.familyId).map((one) => one.level);
   assert.ok(levels.length > 0 && levels.every((level) => level >= 12 && level <= 16), `levels ${levels}`);
+  // Foes only named after the setting's creatures are those creatures (Sonnet fantasy playtest, 2026-12-24: a boar and
+  // slimes yielded and paid coins like people).
+  const byName = marinaraFightStart({
+    gameId: "g",
+    cards: [],
+    party: [unit("p1", "Ayla", "player")],
+    enemies: [
+      { ...unit("e1", "Mire Gel (minion)", "enemy"), marinara: { archetype: "blade", tier: "minion" } } as Combatant,
+      unit("e2", "Hesk the Reeve", "enemy"),
+    ],
+    difficulty: "normal",
+    storyFight: true,
+    setting: "high_fantasy",
+  });
+  const [gel, reeve] = ["e1", "e2"].map((id) => byName.fighters.find((one) => one.id === id)!);
+  assert.equal(gel!.familyId, "gel");
+  assert.equal(gel!.tier, "minion");
+  assert.equal(byName.enemies.find((one) => one.id === "e1")!.aiHints?.mind, "mindless");
+  assert.equal(reeve!.familyId, undefined, "a person of the story stays one");
+  assert.equal(
+    marinaraVictoryLoot({
+      fighters: byName.fighters
+        .map((one) => (one.id === "e1" ? { ...one, hp: 0 } : one))
+        .filter((one) => one.id !== "e2"),
+      place: { setting: "high_fantasy" } as never,
+      seed: "gel",
+      worldPrices: true,
+    }).gold,
+    0,
+    "a slime carries no purse",
+  );
   // A story's own fight keeps its own foes.
   const story = marinaraFightStart({
     gameId: "g",

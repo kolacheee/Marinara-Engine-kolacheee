@@ -8,6 +8,7 @@ import {
   createMarinaraCardProgression,
   marinaraClassBlock,
   marinaraEnemyFamily,
+  marinaraEnemyFamilyByName,
   marinaraEnemyName,
   marinaraFoeAiHints,
   marinaraFoeXp,
@@ -254,7 +255,21 @@ export function marinaraFightStart(input: {
   // swap, at the levels the world gave them.
   const placed =
     input.setting && input.placeFoes?.length && !input.storyFight ? placeBriefs(input.placeFoes, input.setting) : null;
-  const written = input.enemies as unknown as MarinaraFoeBrief[];
+  // One the Game Master only named after a creature of the setting is that creature.
+  const written = (input.enemies as unknown as MarinaraFoeBrief[]).map((foe) => {
+    if (!input.setting || foe.marinara?.family || foe.combatClass || foe.aiHints?.named) return foe;
+    const family = marinaraEnemyFamilyByName(foe.name, input.setting);
+    if (!family) return foe;
+    const { tier, level, region, levelOffset } = foe.marinara ?? {};
+    return {
+      ...foe,
+      marinara: {
+        ...(region ? { region } : {}),
+        ...(levelOffset !== undefined ? { levelOffset } : {}),
+        family: { familyId: family.id, ...(tier ? { tier } : {}), ...(level !== undefined ? { level } : {}) },
+      },
+    };
+  });
   const foes = marinaraFoeFighters({
     foes: placed ?? written,
     partyLevels: fighters.map((one) => one.level),

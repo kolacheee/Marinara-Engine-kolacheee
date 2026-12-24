@@ -6436,7 +6436,9 @@ export function createGenerationRunner(
                     : rulesetSpawns && walk
                       ? rulesetWalkEncounterText(rulesetSpawns, walk)
                       : "";
-                const walkLine = walk ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met}` : ""}\n` : "";
+                const walkLine = walk
+                  ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met} This reply is that meeting, out on the land where it finds the party, not indoors and not in a town. The player took none of the choices offered before it: tell none of them as done, and buy, hire, pay, travel and decide nothing for the party.` : ""}\n`
+                  : "";
                 const danger = (place: { at: { x: number; y: number } } | undefined) => (where: string) =>
                   spawns && place
                     ? where.replace(

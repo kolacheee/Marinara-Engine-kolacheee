@@ -78,6 +78,8 @@ export interface Overworld3dApi {
   /** The id of the map pack whose tiles the ground is drawn with, or null for the setting family's own. */
   groundPack(): string | null;
   haltRoam(on: boolean, at?: [number, number] | null): void;
+  /** Stops the walk until a key is pressed anew (nightfall, the last food eaten). */
+  stopRoam(at?: [number, number] | null): void;
   /** Free roaming: the party walks itself toward a map cell until it is `within` of it; a key pressed takes over. */
   roamTo(at: [number, number], within?: number): boolean;
   /** The view follows the party. */

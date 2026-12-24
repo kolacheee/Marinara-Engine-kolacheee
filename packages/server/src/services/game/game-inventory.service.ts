@@ -489,8 +489,14 @@ export async function applyGameInventoryChangeHeld<T>(
         // retried rent showed its 9 copper twice in the log, though the purse paid once)
         const told = (outcome.metadata?.gameInventoryTurn as { messageId?: string } | undefined)?.messageId;
         if (told && outcome.retold)
-          journal = { ...journal, inventoryLog: journal.inventoryLog.filter((entry) => entry.turn !== told) };
+          journal = {
+            ...journal,
+            inventoryLog: journal.inventoryLog.filter((entry) => entry.turn !== told),
+            // the timeline's rows too (Sonnet fantasy playtest, 2026-12-24: a retried wage stood in it twice)
+            entries: journal.entries.filter((entry) => entry.turn !== told),
+          };
         const start = journal.inventoryLog.length;
+        const startEntries = journal.entries.length;
         const coins = new Set(gameWorldKitFromMetadata(current)?.money?.units.map((unit) => unit.label.toLowerCase()));
         outcome.journal.forEach((entry, i) => {
           journal = addInventoryEntry(
@@ -507,6 +513,7 @@ export async function applyGameInventoryChangeHeld<T>(
           journal = {
             ...journal,
             inventoryLog: journal.inventoryLog.map((entry, i) => (i >= start ? { ...entry, turn: told } : entry)),
+            entries: journal.entries.map((entry, i) => (i >= startEntries ? { ...entry, turn: told } : entry)),
           };
         for (const event of outcome.events ?? []) journal = addEventEntry(journal, event.title, event.content);
         patch.gameJournal = journal;

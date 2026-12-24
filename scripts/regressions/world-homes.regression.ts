@@ -78,7 +78,9 @@ const bought = homes.find((home) => home.words === "the empty house by the well"
 assert.deepEqual(bought.owners, ["Mara", "Tobin"]);
 assert.equal(bought.price, 120);
 assert.ok(
-  (now().done[town.id] ?? []).some((line) => /Mara and Tobin bought the empty house by the well for 120 crowns/u.test(line)),
+  (now().done[town.id] ?? []).some((line) =>
+    /Mara and Tobin bought the empty house by the well for 120 crowns/u.test(line),
+  ),
 );
 
 // ── Told to the Game Master, here and elsewhere ──
@@ -133,6 +135,7 @@ const common = worldHomeAsk({ w: 3, d: 4, st: 2, dist: "common" }, "modest", eve
 assert.deepEqual(common, { price: 6000, rent: 60 });
 assert.equal(worldHomeSaid(common.price, coins), "60 gold");
 assert.equal(worldHomeSaid(825, coins), "8 gold 2 silver");
+assert.match(worldHomeSaid(825, coins, true), /^8 gold 2 silver 5 /, "a purse is told to the last coin");
 const rich = worldHomeAsk({ w: 4, d: 5, st: 3, dist: "rich" }, "thriving", everyday).price;
 const poor = worldHomeAsk({ w: 2, d: 3, st: 1, dist: "cottage" }, "struggling", everyday, true).price;
 assert.ok(rich > common.price * 4 && poor < common.price / 8, "a rich house costs many cottages");
@@ -154,21 +157,59 @@ assert.equal(readToldLedger(tag)[0]!.house, "p12");
 assert.match(say(`${tag}The keys are yours.`), /result="ok"/u);
 const doorHome = now().homes!.find((home) => home.key === "p12")!;
 assert.equal(doorHome.priceWords, "60 gold");
-assert.match(worldWhereYouAreText(game, { place: town, present: now() }), /Mara bought the house on Bell Street for 60 gold/u);
+assert.match(
+  worldWhereYouAreText(game, { place: town, present: now() }),
+  /Mara bought the house on Bell Street for 60 gold/u,
+);
 // A second house with the same words is another house, by its key.
-say(worldHomeTag({ words: "the house on Bell Street", place: town.name, owners: ["Tobin"], how: "rented", price: "6 silver", key: "p13" }));
+say(
+  worldHomeTag({
+    words: "the house on Bell Street",
+    place: town.name,
+    owners: ["Tobin"],
+    how: "rented",
+    price: "6 silver",
+    key: "p13",
+  }),
+);
 assert.equal(now().homes!.filter((home) => home.words === "the house on Bell Street").length, 2);
 
 // What the house is like goes to the Game Master with the buy, in its tag's note.
 const described = worldHomeHouseWords({ w: 3, d: 4, st: 2, dist: "ware" }, true);
 assert.equal(described, "two storeys, 3 by 4 bays, a merchants' street, left empty for a while");
-const withNote = worldHomeTag({ words: "the house on Quay Row", place: town.name, owners: ["Mara"], how: "bought", price: "60 gold", key: "p14", note: described });
+const withNote = worldHomeTag({
+  words: "the house on Quay Row",
+  place: town.name,
+  owners: ["Mara"],
+  how: "bought",
+  price: "60 gold",
+  key: "p14",
+  note: described,
+});
 assert.equal(readToldLedger(withNote)[0]!.note, described);
 
 // ── Several players: co-owners, a rent given up, a sale told with its price ──
-say(worldHomeTag({ words: "the tall house", place: town.name, owners: ["Mara", "Tobin"], how: "bought", price: "90 gold", key: "p20" }));
+say(
+  worldHomeTag({
+    words: "the tall house",
+    place: town.name,
+    owners: ["Mara", "Tobin"],
+    how: "bought",
+    price: "90 gold",
+    key: "p20",
+  }),
+);
 assert.deepEqual(now().homes!.find((home) => home.key === "p20")!.owners, ["Mara", "Tobin"]);
-say(worldHomeTag({ words: "the tall house", place: town.name, owners: ["Mara", "Tobin"], how: "sold", price: "72 gold", key: "p20" }));
+say(
+  worldHomeTag({
+    words: "the tall house",
+    place: town.name,
+    owners: ["Mara", "Tobin"],
+    how: "sold",
+    price: "72 gold",
+    key: "p20",
+  }),
+);
 assert.ok(!now().homes!.some((home) => home.key === "p20"));
 assert.ok((now().done[town.id] ?? []).some((line) => /Mara and Tobin sold the tall house for 72 gold/u.test(line)));
 say(worldHomeTag({ words: "the house on Bell Street", place: town.name, owners: ["Tobin"], how: "left", key: "p13" }));
@@ -176,14 +217,26 @@ assert.ok(!now().homes!.some((home) => home.key === "p13"));
 assert.ok((now().done[town.id] ?? []).some((line) => /Tobin gave up the house on Bell Street/u.test(line)));
 
 // ── Rent due: a month of game days after the rent was paid ──
-const rented = { placeId: town.id, words: "rooms", owners: ["Tobin"], how: "rented" as const, price: 23, priceWords: "2 silver 3 copper", day: 10 };
+const rented = {
+  placeId: town.id,
+  words: "rooms",
+  owners: ["Tobin"],
+  how: "rented" as const,
+  price: 23,
+  priceWords: "2 silver 3 copper",
+  day: 10,
+};
 assert.deepEqual(worldHomesRentDue([rented], 39), []);
 assert.equal(worldHomesRentDue([rented], 40)[0]!.months, 1);
 assert.equal(worldHomesRentDue([rented], 75)[0]!.months, 2);
 assert.deepEqual(worldHomesRentDue([{ ...rented, how: "bought" }], 99), []);
 
 // ── What is kept at home, told to the Game Master ──
-const storesLine = worldHomeStoresLine([rented], { [worldHomeStoreKey(rented)]: [{ id: "s1", name: "Rope", quantity: 2 }] }, () => town.name);
+const storesLine = worldHomeStoresLine(
+  [rented],
+  { [worldHomeStoreKey(rented)]: [{ id: "s1", name: "Rope", quantity: 2 }] },
+  () => town.name,
+);
 assert.match(storesLine!, /Kept at the party's homes .*rooms \(.*\): 2 Rope\./u);
 
 console.log("world-homes: ok");

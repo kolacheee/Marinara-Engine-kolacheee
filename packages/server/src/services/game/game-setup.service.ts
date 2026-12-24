@@ -326,6 +326,8 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
           emoji: typeof n.emoji === "string" && n.emoji ? n.emoji : "🧑",
           description,
           descriptionSource: description ? "model" : undefined,
+          // the Game Master's alone (Sonnet fantasy playtest, 2026-12-24: the journal's people list told what they hid)
+          ...(typeof n.secret === "string" && n.secret.trim() ? { secret: n.secret.trim().slice(0, 400) } : {}),
           gender: typeof n.gender === "string" ? n.gender : null,
           pronouns: typeof n.pronouns === "string" ? n.pronouns : null,
           location:
