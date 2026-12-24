@@ -4430,7 +4430,13 @@ function CombatLogLine({ entry, told }: { entry: CombatLogEntry; told?: string }
   return (
     <span data-combat-narration="">
       {told}
-      {entry.tail && <strong className="ml-1 font-semibold text-white/90">{entry.tail}</strong>}
+      {/* A real space, not only a margin: copied or read aloud, "a step back." ran into "8 damage!". */}
+      {entry.tail && (
+        <>
+          {" "}
+          <strong className="font-semibold text-white/90">{entry.tail}</strong>
+        </>
+      )}
     </span>
   );
 }
