@@ -1977,7 +1977,7 @@ function fill() { opts.onLabel?.(world ? world.P.label : ''); }
 
 const keys = new Set();
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-on(window, 'keydown', (e) => { if (!owns(e)) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (IN && e.code === 'KeyE' && !e.repeat) { const who = talkIndoors(); if (who) { opts.onTalk?.(who); e.preventDefault(); } return; } if (e.code === 'KeyE' && !e.repeat && !IN && world) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); e.preventDefault(); return; } const h = doorNear(1.0); if (h) { enterHouse(h); e.preventDefault(); return; } const who = talkNear(); if (who) { opts.onTalk?.(who); e.preventDefault(); return; } }
+on(window, 'keydown', (e) => { if (!owns(e)) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && world) { if (useHere()) { e.preventDefault(); return; } if (IN) return; }
   // wherever focus drifted (the city map, the seed box, the page itself), a movement key hands it back to the game view so held letters never open the accent picker
   if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement) && !(e.code.startsWith('Arrow') && document.querySelector('[data-gm-choices]'))) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 on(window, 'keyup', (e) => keys.delete(e.code));
@@ -2054,8 +2054,7 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
     a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .04; a[j++] = Y - .6; a[j++] = Z; } }
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 function tick(dt, force) {
-  if (world && !IN) { const pr = $('prompt'), c = flapNear(.55); if (c) { pr.hidden = false; pr.textContent = 'Cellar steps: E to go down'; } else { const h = doorNear(.6);   // a door in a side wall is easy to miss: which one is at hand, and how to go in
-      if (h) { pr.hidden = false; const said = `${doorInfo(h).label}: E to go in`; if (pr.textContent !== said) pr.textContent = said; } else if (!pr.hidden) pr.hidden = true; } }
+  if (world && !IN) promptOutdoors();
   if (MULTI() && !force) { const L0 = world.lead, dx = L0.pos.x < 0 ? -1 : L0.pos.x >= MW ? 1 : 0, dz = L0.pos.y < 0 ? -1 : L0.pos.y >= MH ? 1 : 0; if ((dx || dz) && shiftTo(dx, dz)) return tick(dt, true); }
   const W = world, L = W.lead;
   for (const N of worlds.values()) { if (N === W) { N.root.visible = true; continue; } const ox = (N.gx - AC.x) * MW, oz = (N.gy - AC.y) * MH, rx = Math.max(ox - L.pos.x, 0, L.pos.x - ox - MW), rz = Math.max(oz - L.pos.y, 0, L.pos.y - oz - MH);
@@ -2190,6 +2189,21 @@ function inward(h) { const [dx, dy] = h.door; if (dy < h.y) return [0, 1]; if (d
 function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD; for (const h of world.P.HOUSES || []) { if (!h.cellarAt) continue; const d = Math.hypot(h.cellarAt[0] - L.pos.x, h.cellarAt[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
 // Who E speaks to with no door at hand (Codex playtests: folk and stalls did nothing): a stall's keeper, a guard, a
 // passer-by. The story is told of it; the Game Master plays them.
+// What E does where the party stands: down the cellar steps, in at the door, or up to whoever is near.
+function useHere() {
+  if (!IN) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); return true; } const h = doorNear(1.0); if (h) { enterHouse(h); return true; } }
+  const who = IN ? talkIndoors() : talkNear(); if (!who) return false; opts.onTalk?.(who); return true; }
+// The line over the scene that says what is at hand. Each part is a button, so a phone can press what a keyboard types.
+let promptKey = '', talkTicks = 0;
+function showPrompt(parts) { const pr = $('prompt'), key = parts ? parts.map(([id, name]) => `${id}:${name || ''}`).join('|') : ''; if (key === promptKey) return; promptKey = key; pr.hidden = !parts;
+  pr.replaceChildren(...(parts || []).map(([id, name, code]) => { const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.textContent = opts.promptText?.(id, name) ?? name ?? id; if (code) { const k = document.createElement('kbd'); k.textContent = code.slice(3); b.prepend(k); }
+    b.addEventListener('click', () => { renderer.domElement.focus({ preventScroll: true }); if (code && !(IN && IN.W.press(code))) useHere(); }); return b; })); }
+const talkTurn = () => talkTicks++ % 8 === 0;   // who is near changes slowly: no need to look every frame
+function promptTalk(who) { const goods = who && (who.kind === 'stall' || who.kind === 'company');
+  showPrompt(who && (goods || opts.canTalk?.() !== false) ? [[who.kind === 'stall' && who.shut ? 'stallShut' : who.kind === 'company' ? `own_${who.what || 'stall'}` : who.kind === 'stall' || who.kind === 'guard' ? who.kind : 'person', null, who.kind === 'stall' && who.shut ? null : 'KeyE']] : null); }
+function promptOutdoors() { const c = flapNear(.55); if (c) return showPrompt([['cellar', null, 'KeyE']]);
+  const h = doorNear(1.0); if (h) return showPrompt([['door', doorInfo(h).label, 'KeyE']]);   // a door in a side wall is easy to miss: which one is at hand, and how to go in
+  if (talkTurn()) promptTalk(talkNear()); }
 function talkNear() { const W = world; if (!W || !W.lead) return null; const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
   for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
   for (const [sx, sz] of W.stalls || []) { const shut = (W.folk || []).some((C) => C.stall && C.shut && Math.hypot(C.pos.x - sx, C.pos.y - sz) < 1.4);   // for the night: it says so
@@ -2236,7 +2250,7 @@ function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellar
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
   W.tick(dt, [vx, vy]); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
-  const pr = $('prompt'); if (W.prompt) { pr.hidden = false; pr.textContent = 'Stairs: W to go up, S to go down'; } else if (W.hint) { pr.hidden = false; pr.textContent = 'Cellar hatch: E to climb down'; } else pr.hidden = true;
+  if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([['hatch', null, 'KeyE']]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
   if (W.exited) leaveHouse(); }
