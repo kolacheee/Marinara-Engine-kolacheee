@@ -264,7 +264,11 @@ export const roamOverworldSchema = z.object({
     .array(overworldPointSchema)
     .min(2)
     .max(WORLD_ROAM_MAX_STEPS + 1),
+  /** Walked by the keys: the party stops at nightfall, where the walk stands at that hour. */
+  untilNight: z.boolean().optional(),
 });
+/** The hour a walk by the keys stops for the night. */
+const ROAM_NIGHTFALL = 21;
 export const actOverworldSchema = z.discriminatedUnion("kind", [
   z
     .object({
@@ -2938,7 +2942,7 @@ export function createOverworld(db: DB) {
     const rulesetSpawns = await rulesetSpawnGame(world, meta, replies);
     return { text: rulesetSpawns ? rulesetWalkEncounterText(rulesetSpawns, walk) : "" };
   };
-  const roamOverworld = async (chatId: string, { path }: z.infer<typeof roamOverworldSchema>) => {
+  const roamOverworld = async (chatId: string, { path, untilNight }: z.infer<typeof roamOverworldSchema>) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -2964,7 +2968,11 @@ export function createOverworld(db: DB) {
         )
         .map((way) => way.speed ?? 1),
     );
-    const steps = worldRoamSteps(world, path[0]!, path.slice(1), pace);
+    // The answer to a batch of steps comes after the next is walked, so a key held for two seconds went past the night
+    // it should have stopped at (Sonnet fantasy playtest, 2026-12-24): the stop is made here, to the minute.
+    const setOut = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
+    const toNight = (ROAM_NIGHTFALL * 60 - setOut.hour * 60 - setOut.minute + 1440) % 1440 || 1440;
+    const steps = worldRoamSteps(world, path[0]!, path.slice(1), pace, untilNight ? toNight / 1440 : Infinity);
     if ("error" in steps) return new GameRouteRefusal(400, { error: steps.error });
     const roamId = randomUUID();
     const sight = await overworldSight(chatId, meta, world);
@@ -2987,7 +2995,7 @@ export function createOverworld(db: DB) {
     const width = world.world.width;
     const at: WorldPoint = met
       ? { x: steps.cells[met.step]! % width, y: Math.floor(steps.cells[met.step]! / width) }
-      : path.at(-1)!;
+      : steps.at;
     const days = met && steps.cells.length ? (steps.days * (met.step + 1)) / steps.cells.length : steps.days;
     const shown = new Set(
       worldSites(world)
@@ -3083,6 +3091,7 @@ export function createOverworld(db: DB) {
       walk: roamed,
       at: roamed.at,
       met: !!met,
+      ...(steps.cut && !met ? { nightfall: true } : {}),
       time,
       formatted: formatGameTime(time),
       discovered: found.map((each) => each.name),

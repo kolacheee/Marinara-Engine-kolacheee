@@ -2854,12 +2854,18 @@ export async function chatsRoutes(app: FastifyInstance) {
     const gameStateStore = createGameStateStorage(app.db);
     const msgs = await storage.listMessages(req.params.id);
     const visibleAnchor = resolveVisibleGameStateAnchor(msgs);
-    const rawRow = await gameStateStore.getForGeneration(req.params.id, {
-      preferLatestVisible: true,
-      visibleAnchor,
-    });
-    if (!rawRow) return reply.send(null);
     const chat = await storage.getById(req.params.id);
+    const gameMeta = chat?.mode === "game" ? parseChatMetadata(chat.metadata) : null;
+    const visibleRow =
+      gameMeta?.gameWorld && visibleAnchor?.messageId
+        ? await gameStateStore.getByChatAndMessage(req.params.id, visibleAnchor.messageId, visibleAnchor.swipeIndex)
+        : null;
+    // What is done on the map between turns is kept on the newest row, committed or not: a reply without a row of its
+    // own (a retold turn) shows that one, not the last committed state from before it.
+    const rawRow = gameMeta?.gameWorld
+      ? (visibleRow ?? (await gameStateStore.getLatest(req.params.id)))
+      : await gameStateStore.getForGeneration(req.params.id, { preferLatestVisible: true, visibleAnchor });
+    if (!rawRow) return reply.send(null);
     if (!chat) return notFound(reply, "Chat not found");
     const ownerSpatialProjection = await resolveOwnerSpatialProjection(
       req.params.id,

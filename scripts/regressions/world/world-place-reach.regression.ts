@@ -102,6 +102,14 @@ assert.ok(tested >= 1, "a big town was walked");
     const far = cost(2.4, 2.2);
     if (near === undefined || far === undefined || far <= WORLD_STREET_DAYS_PER_CELL * 2) continue;
     assert.ok(near < far / 2, `${town.name}: beside its walls ${near}, on the road ${far}`);
+    // a walk with an end to it (nightfall) stops on its way there, at that hour to the minute
+    const road = [2.3, 2.6, 2.9].map(spot);
+    const whole = worldRoamSteps(game, spot(2.2), road);
+    if (!("error" in whole)) {
+      const half = worldRoamSteps(game, spot(2.2), road, 1, whole.days / 2);
+      assert.ok(!("error" in half) && half.cut && Math.abs(half.days - whole.days / 2) < 1e-9);
+      assert.ok(!whole.cut && half.at.x > spot(2.2).x && half.at.x < whole.at.x);
+    }
     seen++;
   }
   assert.ok(seen >= 1, "a town's outskirts were walked");

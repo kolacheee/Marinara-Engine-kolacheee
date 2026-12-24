@@ -366,6 +366,7 @@ import {
   worldPlaceForTag,
   worldWhereYouAreText,
   worldPeopleNamed,
+  worldNameTold,
   worldPersonNpc,
   experienceDressedNpc,
   experienceCompanionsPromptText,
@@ -1760,8 +1761,16 @@ export function createGenerationRunner(
             .catch(releaseActiveGenerationAndRethrow);
           if (gs && input.pendingSpatialTransition && requestChatMode === "game") {
             spatialGameStateSnapshotId = gs.id;
-          } else if (gs) {
-            await gameStateStore.commit(gs.id, gs.chatId).catch(releaseActiveGenerationAndRethrow);
+          } else {
+            // A retold turn of a game may have no row of its own: what the game has done since is on the newest one, and
+            // with nothing committed every later turn went back to the state before it (Sonnet fantasy playtest,
+            // 2026-12-24: the clock fell six days back at each reply).
+            const played =
+              gs ??
+              (requestChatMode === "game"
+                ? await gameStateStore.getLatest(input.chatId).catch(releaseActiveGenerationAndRethrow)
+                : null);
+            if (played) await gameStateStore.commit(played.id, played.chatId).catch(releaseActiveGenerationAndRethrow);
           }
           break;
         }
@@ -6437,7 +6446,7 @@ export function createGenerationRunner(
                       ? rulesetWalkEncounterText(rulesetSpawns, walk)
                       : "";
                 const walkLine = walk
-                  ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met} This reply is that meeting, out on the land where it finds the party, not indoors and not in a town. The player took none of the choices offered before it: tell none of them as done, and buy, hire, pay, travel and decide nothing for the party.` : ""}\n`
+                  ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met} This reply is that meeting and nothing else, out on the land where it finds the party, not indoors and not in a town. The player set out on foot instead of answering the last reply, so whatever it offered or asked stays unanswered: nobody takes it up, no companion settles it for them, and nobody is sent off, bound, hired, paid or given a ride. Decide nothing for the party, and stop where the player must act.` : ""}\n`
                   : "";
                 const danger = (place: { at: { x: number; y: number } } | undefined) => (where: string) =>
                   spawns && place
@@ -13239,6 +13248,19 @@ export function createGenerationRunner(
                 .map((person) => experienceDressedNpc(worldPersonNpc(namedWorld, person), people));
               return added.length > 0 ? { gameNpcs: [...npcs, ...added] } : {};
             });
+          }
+          // Someone the setup made is in the story once a reply names them, and in the journal from then on.
+          if (savedMsg?.id && chatMode === "game" && !generationSignal.aborted) {
+            const told = (npc: GameNpc) => npc.unmet === true && worldNameTold(npc.name, fullResponse);
+            if (Array.isArray(chatMeta.gameNpcs) && (chatMeta.gameNpcs as GameNpc[]).some(told)) {
+              await chats.patchMetadata(input.chatId, (current) => ({
+                gameNpcs: ((current.gameNpcs as GameNpc[] | undefined) ?? []).map((npc) => {
+                  if (!told(npc)) return npc;
+                  const { unmet: _unmet, ...met } = npc;
+                  return met;
+                }),
+              }));
+            }
           }
           // Dungeon, cave and station maps
           // The walk and the leaving this reply told stay with it and are no longer pending; its `[map:]`

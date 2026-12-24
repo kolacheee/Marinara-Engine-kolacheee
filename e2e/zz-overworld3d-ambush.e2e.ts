@@ -179,12 +179,12 @@ async function roamUntilAmbushed(page: Page, request: APIRequestContext, chatId:
     // the game may take the keyboard (its turn box), so the map is given it back each time
     await page.locator("[data-overworld3d] canvas").last().focus();
     await page.keyboard.down(keys[turn % 4]!);
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(6000);
     await page.keyboard.up(keys[turn % 4]!);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1000);
     if (met.some((one) => one.met)) break;
     const to = spot();
-    if (Math.hypot(to.x - from.x, to.y - from.y) < 0.5 || press % 6 === 5) turn += 1 + (press % 2);
+    if (Math.hypot(to.x - from.x, to.y - from.y) < 0.25 || press % 6 === 5) turn += 1 + (press % 2);
   }
   console.log(
     "roams",

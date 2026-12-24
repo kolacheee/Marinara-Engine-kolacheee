@@ -116,7 +116,9 @@ export function worldRoamSteps(
   /** Times walking pace the party's own craft goes over any ground (an owned flier, a ship on a star map): a step
    *  takes no longer than that (loop panel r3: a party with a starship drifted at walking pace). */
   pace = 1,
-): { cells: number[]; days: number } | { error: string } {
+  /** The days the party walks at most: it stops on its way there (a walk that ends at nightfall). */
+  most = Infinity,
+): { cells: number[]; days: number; at: WorldPoint; cut: boolean } | { error: string } {
   const grid = worldRoamGrid(game);
   if (!path.length) return { error: "No steps." };
   if (path.length > WORLD_ROAM_MAX_STEPS) return { error: "Too many steps at once." };
@@ -124,6 +126,7 @@ export function worldRoamSteps(
   let cell = cellOf(grid, from);
   const cells: number[] = [];
   let days = 0;
+  let cut = false;
   // Streets: a step that starts and ends within a settlement's reach is a walk across town, not a day's road (playtest,
   // 2026-12-23: walking from Longling's houses to its middle took nine hours and two rations). A map cell is a long
   // way, so the steps that cross the town are taken at a cell an hour at most.
@@ -137,18 +140,26 @@ export function worldRoamSteps(
         Math.min(least, Math.hypot(place.at.x - point.x, place.at.y - point.y) - worldPlaceReach(place)),
       Infinity,
     );
-  for (const at of path) {
+  for (const to of path) {
+    let at = to;
     if (Math.hypot(at.x - before.x, at.y - before.y) > 1.01) return { error: "The party cannot leap." };
     const next = cellOf(grid, at);
     if (next < 0 || grid.days[next]! <= 0) return { error: "The party cannot cross there." };
     const road = pace > 1 ? Math.min(grid.days[next]!, grid.perCell / pace) : grid.days[next]!;
     const out = Math.min(1, Math.max(0, (beyond(before) + beyond(at)) / 2 / WORLD_OUTSKIRTS));
     const street = Math.min(road, WORLD_STREET_DAYS_PER_CELL);
-    const step = street + (road - street) * out;
-    days += step * Math.hypot(at.x - before.x, at.y - before.y);
-    if (next !== cell) cells.push(next);
-    cell = next;
+    const took = (street + (road - street) * out) * Math.hypot(at.x - before.x, at.y - before.y);
+    if (days + took > most) {
+      const part = Math.max(0, (most - days) / took);
+      at = { x: before.x + (at.x - before.x) * part, y: before.y + (at.y - before.y) * part };
+      cut = true;
+    }
+    days = Math.min(most, days + took);
+    const stood = cut ? cellOf(grid, at) : next;
+    if (stood !== cell) cells.push(stood);
+    cell = stood;
     before = at;
+    if (cut) break;
   }
-  return { cells, days };
+  return { cells, days, at: before, cut };
 }

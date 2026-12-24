@@ -468,6 +468,7 @@ export function reconcileJournal(
   }
 
   for (const npc of (meta.gameNpcs as GameNpc[]) ?? []) {
+    if (npc.unmet) continue;
     const interaction = buildNpcTrackedInteraction(npc);
     const hasInteraction = next.npcLog.some(
       (entry) => entry.npcName === npc.name && entry.interactions.includes(interaction),

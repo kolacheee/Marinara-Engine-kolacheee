@@ -189,6 +189,7 @@ function shouldShowNpcDescription(npc: GameNpc): boolean {
 }
 
 function shouldShowJournalNpc(npc: GameNpc): boolean {
+  if (npc.unmet) return false;
   const source = (npc as GameNpc & { descriptionSource?: string }).descriptionSource;
   const hasReputationChange = Number.isFinite(npc.reputation) && npc.reputation !== 0;
   const hasRelationshipNotes = Array.isArray(npc.notes) && npc.notes.some((note) => !!note.trim());

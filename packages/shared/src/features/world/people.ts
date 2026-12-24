@@ -396,6 +396,25 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     .join("; ");
 }
 
+/** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
+const worldPersonLook = (person: WorldPerson): string =>
+  [`${person.age}, ${person.build}, with ${person.hair} and ${person.mark}`, `${person.temperament}, ${person.speech}`]
+    .map((line) => `${line.charAt(0).toUpperCase()}${line.slice(1)}.`)
+    .join(" ");
+
+/** Whether a text names someone by their whole name or by one name of it ("Bauer" for "Detective Ilse Bauer"). */
+export const worldNameTold = (name: string, text: string): boolean => {
+  if (fullNameMatcher(name).test(text)) return true;
+  const words = name.split(/\s+/).filter((word) => word.length > 2);
+  // the first of several words may be a title, which names nobody by itself
+  const own = words.length > 1 && NAME_TITLE.test(words[0]!) ? words.slice(1) : words;
+  return own.some((word) => /^\p{Lu}/u.test(word) && fullNameSensitive(word).test(text));
+};
+const NAME_TITLE =
+  /^(?:detective|doctor|captain|sergeant|lieutenant|officer|father|mother|brother|sister|master|mistress|lord|lady|sir|dame|professor|old|aunt|uncle|elder|the|mrs?|ms|dr|commander|chief|sheriff|judge|king|queen|prince|princess|madame?)\.?$/iu;
+const fullNameSensitive = (word: string) =>
+  new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}])`, "u");
+
 /** A name standing on its own: between non-letters in a spaced script ("Ann" is not inside "Anne"),
  *  and anywhere in a script without spaces, where nothing marks where a word ends. */
 const fullNameMatcher = (name: string) => {
@@ -435,7 +454,7 @@ export function worldPersonNpc(game: GameWorld, person: WorldPerson): GameNpc {
     id: `world-${person.id}`,
     name: person.name,
     emoji: "👤",
-    description: worldPersonSheet(game.kit, person),
+    description: worldPersonLook(person),
     descriptionSource: "world",
     location: place?.name ?? "",
     reputation: 0,

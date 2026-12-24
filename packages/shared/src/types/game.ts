@@ -197,6 +197,8 @@ export interface GameNpc {
   descriptionSource?: "model" | "library" | "narration" | "user" | "world";
   /** What they hide, as the setup wrote it: told to the Game Master, never shown to the player. */
   secret?: string;
+  /** Someone the setup made whom no reply has named yet: the Game Master's alone until one does. */
+  unmet?: true;
   /** Optional presentation hint used for systems like NPC voice matching. */
   gender?: string | null;
   /** Optional pronoun hint used for systems like NPC voice matching. */

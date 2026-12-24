@@ -354,6 +354,42 @@ try {
       await turn('The cab drops you two streets on. [world: minutes="25"]');
       assert.equal(minutesOf((await meta()).gameTime) - then, 25, "minutes told count");
     }
+    // A retold turn, then the next: what was done since stays committed, so the clock never falls back to the state
+    // before it (Sonnet fantasy playtest, 2026-12-24). Someone the setup made is met once a reply names them.
+    {
+      await chats.patchMetadata(chatId, () => ({
+        gameNpcs: [
+          {
+            id: "n1",
+            name: "Detective Ilse Bauer",
+            unmet: true,
+            notes: [],
+            reputation: 0,
+            location: "",
+            emoji: "",
+            description: "x",
+          },
+          {
+            id: "n2",
+            name: "Detective Tom Marsh",
+            unmet: true,
+            notes: [],
+            reputation: 0,
+            location: "",
+            emoji: "",
+            description: "x",
+          },
+        ],
+      }));
+      const last = (await chats.listMessages(chatId)).filter((m: any) => m.role === "assistant").at(-1)!;
+      await turn("The rain eases.", { regenerateMessageId: last.id, userMessage: undefined });
+      const states = createGameStateStorage(db);
+      await states.updateLatest(chatId, { time: "Day 90, 09:00" });
+      await turn("Bauer waves you over.");
+      assert.equal((await states.getLatestCommitted(chatId))?.time, "Day 90, 09:00", "the newest state is committed");
+      const met = (await meta()).gameNpcs as Array<{ id: string; unmet?: true }>;
+      assert.deepEqual([met[0]!.unmet, met[1]!.unmet], [undefined, true], "only who the reply named");
+    }
     await turn("The host sets down three bowls of bean stew.");
     assert.equal((await meta()).gameSupplies.short.provisions, undefined, "the meal ends the hunger");
   } finally {

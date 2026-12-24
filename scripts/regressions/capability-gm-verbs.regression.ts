@@ -851,8 +851,9 @@ assert.equal(
   // Fork (upstream 20): +1 chats.routes.ts rolls a game's whole prior metadata back when a recruit past the company's
   // size is refused (GameCompanyFullError: restores keys it read, adds none); +1 combat-director-session.ts frees
   // captives after a won fight (freedPatch writes only gameCompany, in the reserved `game` namespace); -1
-  // game-state-actions.service.ts, whose NPC write the fork spells as an object literal (hydratedMeta plus the loyalty patch).
-  21,
+  // game-state-actions.service.ts, whose NPC write the fork spells as an object literal (hydratedMeta plus the loyalty patch);
+  // +1 overworld.service.ts hands gameMapMetaAfterTravel to the patch (gameMap, gameMaps and activeGameMapId, all reserved).
+  22,
   `chat-metadata writes this sweep cannot read statically changed: expected 24, found ${unreadableWriteCalls}. ` +
     "This count is a boundary marker, not a budget, so do not simply edit the number to match. Read the " +
     "call this added by hand — the sites are listed below — and decide what it writes: if it commits a key " +

@@ -1466,17 +1466,19 @@ export function useOverworldCraft() {
 export function useOverworldRoam() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; path: Array<{ x: number; y: number }> }) =>
+    mutationFn: (data: { chatId: string; path: Array<{ x: number; y: number }>; untilNight?: boolean }) =>
       api.post<{
         walk: WorldWalk;
         at: { x: number; y: number };
         met: boolean;
+        /** The walk ended at nightfall, short of the last step sent. */
+        nightfall?: boolean;
         time: { day: number; hour: number; minute: number };
         formatted: string;
         discovered?: string[];
         supplies?: string[];
         supplyChips?: OverworldState["supplies"];
-      }>(`/game/${data.chatId}/overworld/roam`, { path: data.path }),
+      }>(`/game/${data.chatId}/overworld/roam`, { path: data.path, untilNight: data.untilNight }),
     onSuccess: (res, variables) => {
       qc.setQueriesData<{ overworld: OverworldState | null }>(
         { queryKey: gameKeys.overworld(variables.chatId) },

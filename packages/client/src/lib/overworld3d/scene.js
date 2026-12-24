@@ -212,7 +212,7 @@ export async function mountOverworld3d(host, opts) {
     if (!roam || roam.path.length < 2) return;
     const path = roam.path; roam.path = [path.at(-1)]; roam.since = 0; opts.onRoam?.(path);
   };
-  function roamStep(kx, kz, dt) {
+  function roamStep(kx, kz, dt, self = false) {
     if (!kx && !kz) {
       // keys let go: the last bit walked (under half a cell) is handed over too
       const last = roam.path.at(-1), [cx, cy] = partyCell();
@@ -223,7 +223,7 @@ export async function mountOverworld3d(host, opts) {
     if (roam.held) return;
     follow = true; goal = null;
     const len = Math.hypot(kx, kz), [cx, cy] = partyCell();
-    const v = (opts.roam.speed ?? 1.2) * dt, dx = kx / len * v, dy = kz / len * v;
+    const pace = opts.roam.speed, v = (typeof pace === 'function' ? pace(cx, cy, self) : pace ?? 1.2) * dt, dx = kx / len * v, dy = kz / len * v;
     const ok = (x, y) => opts.roam.open(x, y) && (opts.roam.road?.(x, y) || SPACE || !W.isWater((x + PAD + .5) * C, (y + PAD + .5) * C));
     let nx = cx, ny = cy;
     if (ok(cx + dx, cy + dy)) { nx += dx; ny += dy; } else if (ok(cx + dx, cy)) nx += dx; else if (ok(cx, cy + dy)) ny += dy; else return;
@@ -278,7 +278,7 @@ export async function mountOverworld3d(host, opts) {
       // stuck: no real gain on the goal for most of a second (loop panel r3: sliding along an edge kept the clock running)
       if (d < a.best - .05) { a.best = d; a.stuck = 0; }
       if (d <= a.within || (a.stuck += real) > .8) { roam.auto = null; roamStep(0, 0, real); opts.onRoamTo?.(d <= a.within); }
-      else roamStep(gx, gy, real);
+      else roamStep(gx, gy, real, true);
     } else if (roam && roam.on) {
       // walking keeps pace on slow frames (a slow device drew a frame a second or two and the party barely
       // moved): the time since the last frame is walked in short steps, each checked against the ground
@@ -329,6 +329,8 @@ export async function mountOverworld3d(host, opts) {
     nodeList() { return NODES.list(); },
     setSeen(width, height, bits) { UNSEEN?.set(width, height, bits); },
     setDanger(width, height, levels) { DANGER?.set(width, height, levels); if (reading) reading.intensity = DANGER.on() ? 2.4 : 0; },
+    /** Whether the party is walking itself somewhere (roamTo) and not there yet. */
+    walkingItself() { return !!roam?.auto; },
     stopRoam(at) { keys.clear(); this.haltRoam(false, at); },
     haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; roam.auto = null; if (at) setParty(at[0], at[1]); },
     /** Free roaming: the party walks itself toward a map cell (fractions allowed) until it is `within` of it, the way

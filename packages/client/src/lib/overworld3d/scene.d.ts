@@ -47,8 +47,9 @@ export interface Overworld3dOptions {
   gallery?: [number, number] | null;
   debug?: boolean;
   onReady?: () => void;
-  /** Free roaming: WASD moves the party where `open` (and, over water, `road`) allows, at `speed` cells a second. */
-  roam?: { open: (x: number, y: number) => boolean; road?: (x: number, y: number) => boolean; speed?: number } | null;
+  /** Free roaming: WASD moves the party where `open` (and, over water, `road`) allows, at `speed` cells a second (or as many as it says for a cell, and
+   *  whether the party walks itself there). */
+  roam?: { open: (x: number, y: number) => boolean; road?: (x: number, y: number) => boolean; speed?: number | ((x: number, y: number, self: boolean) => number) } | null;
   /** Free roaming: the party's steps since the last batch, as map points (cells with fractions). */
   onRoam?: (path: Array<[number, number]>) => void;
   /** Gathering nodes to draw (shared gather.ts), `taken` when not grown back. */
@@ -78,6 +79,8 @@ export interface Overworld3dApi {
   /** The id of the map pack whose tiles the ground is drawn with, or null for the setting family's own. */
   groundPack(): string | null;
   haltRoam(on: boolean, at?: [number, number] | null): void;
+  /** Whether the party is walking itself somewhere (roamTo) and not there yet. */
+  walkingItself(): boolean;
   /** Stops the walk until a key is pressed anew (nightfall, the last food eaten). */
   stopRoam(at?: [number, number] | null): void;
   /** Free roaming: the party walks itself toward a map cell until it is `within` of it; a key pressed takes over. */

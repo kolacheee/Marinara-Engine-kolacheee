@@ -27,6 +27,7 @@ import {
   stripReputationTags,
   worldCast,
   worldPeopleNamed,
+  worldNameTold,
   worldPersonNpc,
   worldPersonSheet,
   worldWhereYouAreText,
@@ -313,7 +314,8 @@ const thornmere = placeNamed("Thornmere");
     id: `world-${first!.id}`,
     name: first!.name,
     emoji: "👤",
-    description: worldPersonSheet(fantasy, first!),
+    // a line for the player, not the Game Master's sheet with its raw notes
+    description: npc.description,
     descriptionSource: "world",
     location: "Thornmere",
     reputation: 0,
@@ -321,6 +323,12 @@ const thornmere = placeNamed("Thornmere");
     worldId: first!.id,
     role: first!.role,
   });
+
+  assert.ok(npc.description.includes(first!.hair) && !npc.description.includes(";"), npc.description);
+  assert.ok(
+    worldNameTold("Detective Ilse Bauer", "Bauer waves.") &&
+      !worldNameTold("Detective Ilse Bauer", "Detective Marsh waves."),
+  );
 
   const where = worldWhereYouAreText(game, { place: thornmere, met: new Set([first!.id]) });
   assert.ok(

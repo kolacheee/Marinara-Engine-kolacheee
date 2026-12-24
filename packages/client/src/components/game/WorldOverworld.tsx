@@ -25,6 +25,7 @@ import {
   worldWeatherBlocks,
   worldRoamGrid,
   worldRoamOpen,
+  worldRoamSteps,
   worldGatherNodes,
   worldWaystones,
   worldWaystoneStep,
@@ -123,8 +124,9 @@ type Point = { x: number; y: number };
 const WALK_CELLS_PER_SECOND = 6;
 const WALK_SHORTEST_MS = 1200;
 const WALK_LONGEST_MS = 6000;
-/** The hour a walk by the keys stops for the night. */
-const NIGHTFALL = 21;
+/** The days of the story a second of walking takes by the keys, and when the party walks itself into a town. */
+const ROAM_DAYS_A_SECOND = 0.06;
+const WALK_IN_DAYS_A_SECOND = 0.2;
 const daysOfFood = (supplies: OverworldState["supplies"]) => {
   const food = supplies?.find((supply) => supply.use === "day" && supply.perUse);
   return food?.perUse ? food.held / food.perUse : null;
@@ -382,22 +384,25 @@ export function WorldOverworld({
         const [cx, cy] = [Math.round(x), Math.round(y)];
         return cx >= 0 && cy >= 0 && cx < grid.width && cy < grid.height && grid.road[cy * grid.width + cx] === 1;
       },
-      // Cells a second. A cell is hours of walking, half a day on the biggest maps: a tap of a key was fourteen hours
-      // (Sonnet fantasy playtest, 2026-12-24).
-      speed: Math.min(1.2, Math.max(0.2, 0.1 / grid.perCell)),
+      // Cells a second. A cell is hours of walking, half a day on the biggest maps and three times that in the
+      // mountains: a tap of a key was fourteen hours (Sonnet fantasy playtest, 2026-12-24). So the hours go by evenly.
+      speed: (x: number, y: number, self: boolean) => {
+        // what the Engine will charge for this ground: a town's streets are a cell an hour, not a day's road
+        const step = worldRoamSteps(game, { x, y }, [{ x: x + 0.01, y }]);
+        const days = "error" in step ? grid.perCell : step.days / 0.01;
+        return Math.min(self ? 1.2 : 0.6, (self ? WALK_IN_DAYS_A_SECOND : ROAM_DAYS_A_SECOND) / days);
+      },
     };
   }, [canRoam, game]);
   const roamBusyRef = useRef(false);
   const roamedRef = useRef(0);
   const roamQueueRef = useRef<Array<{ x: number; y: number }>>([]);
   const walkInRef = useRef<string | null>(null);
-  /** The clock and the days of food as the walk last left them, to stop it at nightfall and at the last meal. */
-  const roamClockRef = useRef<{ day: number; hour: number } | null>(null);
+  /** The days of food as the walk last left them, to stop it at the last meal. */
   const roamFoodRef = useRef<number | null>(null);
   useEffect(() => {
     if (roamBusyRef.current) return;
     roamFoodRef.current = daysOfFood(overworld?.supplies);
-    roamClockRef.current = time;
   }, [overworld?.supplies, time]);
   const met = Boolean(overworld?.walk?.met);
   const roamHeld = met || !canWalk || walking;
@@ -658,23 +663,22 @@ export function WorldOverworld({
     roamedRef.current = Date.now();
     try {
       await flush();
-      const res = await roamMutation.mutateAsync({ chatId, path });
+      // the card's Walk in goes on through the night; a walk by the keys stops at nightfall
+      const untilNight = !(walkInRef.current && scene3dRef.current?.walkingItself());
+      const res = await roamMutation.mutateAsync({ chatId, path, untilNight });
       // the answer can come seconds later on a slow server: the scene is not put back to an older spot meanwhile
       roamedRef.current = Date.now();
       const snapshot = useGameStateStore.getState().current;
       if (snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
       for (const name of res.discovered ?? []) toast(t("game.overworld3d.discovered", { name }));
-      const [was, foodWas, food] = [roamClockRef.current, roamFoodRef.current, daysOfFood(res.supplyChips)];
-      roamClockRef.current = res.time;
+      const [foodWas, food] = [roamFoodRef.current, daysOfFood(res.supplyChips)];
       if (food !== null) roamFoodRef.current = food;
-      const nights = (at: { day: number; hour: number }) => Math.floor(at.day + (at.hour - NIGHTFALL) / 24);
-      const nightFell = !walkInRef.current && !!was && nights(res.time) > nights(was);
       const foodGone = foodWas !== null && foodWas >= 1 && food !== null && food < 1;
       if (res.met) {
         roamQueueRef.current = [];
         scene3dRef.current?.haltRoam(true, [res.at.x, res.at.y]);
         onSendTurn?.(t("game.overworld.ambushTurn"));
-      } else if (nightFell || foodGone) {
+      } else if (res.nightfall || foodGone) {
         // Holding a key ran two days and all the food away with nothing said (Sonnet fantasy playtest, 2026-12-24).
         roamQueueRef.current = [];
         toast(t(foodGone ? "game.overworld3d.roamFoodGone" : "game.overworld3d.roamNight"));
@@ -683,9 +687,10 @@ export function WorldOverworld({
         // stopped by a place: its card, to go in
         // the town the card's Walk in was for, else the place the Engine says the party stopped by
         const aimed = walkInRef.current ? byId.get(walkInRef.current) : undefined;
-        walkInRef.current = null;
         const near = aimed ?? (res.walk.to ? byId.get(res.walk.to) : undefined);
-        if (near && Math.hypot(near.at.x - res.at.x, near.at.y - res.at.y) <= worldPlaceReach(near)) choose(near.id);
+        const arrived = !!near && Math.hypot(near.at.x - res.at.x, near.at.y - res.at.y) <= worldPlaceReach(near);
+        if (arrived || !scene3dRef.current?.walkingItself()) walkInRef.current = null;
+        if (arrived && near) choose(near.id);
       }
     } catch (error) {
       // the Engine did not take the steps: the party goes back to where it last stood
