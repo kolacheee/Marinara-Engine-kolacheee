@@ -22,7 +22,7 @@ export function studio() {
   /** mid: height looked at; tall: metres of height shown; tilt: how far the camera looks down */
   const aim = (mid, tall, w, h, tilt = .13) => { cam.top = tall / 2; cam.bottom = -tall / 2; cam.right = tall * w / h / 2; cam.left = -cam.right; cam.position.set(0, mid + Math.sin(tilt) * 10, Math.cos(tilt) * 10); cam.lookAt(0, mid, 0); cam.updateProjectionMatrix(); };
   /** a picture has its own light, whatever the hour of the fight around it */
-  const draw = () => { const lift = LIFT.value; LIFT.value = 0; R.render(S, cam); LIFT.value = lift; };
+  const draw = () => { if (R.getContext().isContextLost()) gone = true; const lift = LIFT.value; LIFT.value = 0; R.render(S, cam); LIFT.value = lift; };
   const shoot = (fig, turn, to, w, h, dx = 0, dy = 0) => { fig.root.rotation.y = turn; S.add(fig.root); draw(); S.remove(fig.root); to.clearRect(dx, dy, w, h); to.drawImage(canvas, 0, 0, w, h, dx, dy, w, h); };
   /** headK and tall move the face about: where the camera has to look for this person */
   const frameOf = (who, view) => { const [mid, span, turn] = VIEWS[view] ?? VIEWS.whole, k = who.headK ?? 1, high = view === 'face' || view === 'feature' || view === 'head'; return [(high ? 1.44 + (mid - 1.44) * k : mid) * who.tall, span * who.tall * (high ? k : 1), turn]; };
@@ -35,7 +35,7 @@ export function studio() {
     /** a party member's picture from their walk sheet, whoever they are made by, with their beast where all of them is seen; false for somebody's own drawing */
     async figure(sheet, view, to, w, h) { const [png, name] = splitPet(sheet), cast = name && view === 'whole' ? await import('../../board3d/casting.js') : null; if (gone) return false; const f = standIn(png); if (!f) return false;
       const role = cast?.rolesFor({ pet: name }), pet = role && cast.bodyOf(role, .6); if (pet) { const s = petSize(pet, Math.min(1.5, role.long)); pet.root.scale.setScalar(s.k); f.root.position.x = -.16; pet.root.position.set(.36, 0, .35); pet.root.rotation.y = -.35; pet.update(.4, 0); S.add(pet.root); }
-      const [mid, span, turn] = frameOf({ headK: 1, tall: 1, ...f.figure.who }, view); f.step(.4, 0, 0); f.root.rotation.y = turn; sized(w, h); aim(mid, span, w, h, .06); S.add(f.root); draw(); S.remove(f.root); if (pet) { S.remove(pet.root); pet.dispose(); } to.clearRect(0, 0, w, h); to.drawImage(canvas, 0, 0, w, h); f.drop(); return true; },
+      const [mid, span, turn] = frameOf({ headK: 1, tall: 1, ...f.figure.who }, view); f.step(.4, 0, 0); f.root.rotation.y = turn; sized(w, h); aim(mid, span, w, h, .06); S.add(f.root); draw(); S.remove(f.root); if (pet) { S.remove(pet.root); pet.dispose(); } if (gone) { f.drop(); return false; } to.clearRect(0, 0, w, h); to.drawImage(canvas, 0, 0, w, h); f.drop(); return true; },
     /** a foe's picture, drawn as the fight draws them (who: see rolesFor): a person's head, all of a creature. False when there is no 3D body for it. */
     async foe(who, to, w, h) { const { rolesFor, bodyOf } = await import('../../board3d/casting.js'); if (gone) return false; const role = rolesFor(who); if (!role) return false; if (role.party) return this.figure(role.party, 'head', to, w, h);
       const fig = bodyOf(role, .4); if (!fig) return false; fig.update(.4, 0); let turn = .6; sized(w, h);
@@ -44,7 +44,7 @@ export function studio() {
         sized(n, n); aim(0, wide, n, n, .16); shoot(fig, turn, p, n, n); const d = p.getImageData(0, 0, n, n).data; let [l, r, t, b] = [n, 0, n, 0]; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 40) { l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
         const m = wide / n, span = Math.max((b - t) * 1.1, (r - l) * 1.06 * h / w) * m; sized(w, h); aim((n / 2 - (t + b) / 2) * m, span, w, h, .16); const mx = ((l + r) / 2 - n / 2) * m; cam.left += mx; cam.right += mx; cam.updateProjectionMatrix(); }
       else { const [mid, span, t] = frameOf(fig.who, 'head'); turn = t; aim(mid, span, w, h, .06); }
-      shoot(fig, turn, to, w, h); fig.dispose(); return true; },
+      shoot(fig, turn, to, w, h); fig.dispose(); return !gone; },
     /** The walk sheet as a PNG data URL with the recipe inside: rows down, left, right, up; step, stand, step. */
     sheet(recipe) { const who = { ...figureOf(recipe), still: 'still0', pose: undefined }, fig = new Solo(who, { q: .7 }), out = document.createElement('canvas'), [w, h] = CELL; out.width = w * 3; out.height = h * 4; const to = out.getContext('2d', { willReadFrequently: true });
       const row = () => Object.values(TURNS).forEach((turn, y) => [.12, null, .62].forEach((t, x) => { t === null ? fig.update(0) : fig.at('walk', t); shoot(fig, turn, to, w, h, x * w, y * h); }));

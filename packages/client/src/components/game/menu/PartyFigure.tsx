@@ -11,6 +11,9 @@ let closing = 0;
 function takeStudio(): Promise<Studio> {
   users++;
   window.clearTimeout(closing);
+  return openStudio();
+}
+function openStudio(): Promise<Studio> {
   shared ??= import("../../../lib/hd2d/folk3d/studio.js").then((module) => module.studio());
   return shared;
 }
@@ -107,7 +110,17 @@ function useFigure(
     let active = true;
     void takeStudio()
       .then(async (studio) => {
-        if (!active || !(await latest.current.draw(studio, context, width, height)) || !active) return;
+        if (!active) return;
+        let done = await latest.current.draw(studio, context, width, height);
+        // The browser took the renderer's memory for the scenes beside it: a new one draws the picture.
+        if (!done && active && studio.lost) {
+          if (shared && (await shared) === studio) {
+            studio.dispose();
+            shared = null;
+          }
+          done = await latest.current.draw(await openStudio(), context, width, height);
+        }
+        if (!done || !active) return;
         const copy = document.createElement("canvas");
         copy.width = width;
         copy.height = height;

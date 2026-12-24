@@ -6002,7 +6002,12 @@ export function GameNarration({
             )}
           >
             {hud && active?.type === "dialogue" && active.speaker && !writing ? (
-              <SpeakerFigure key={active.speaker} name={active.speaker} about={hud.looks(active.speaker)} />
+              <SpeakerFigure
+                key={active.speaker}
+                name={active.speaker}
+                about={hud.looks(active.speaker)}
+                pictured={!!activeAvatar}
+              />
             ) : null}
             {writing ? (
               <>

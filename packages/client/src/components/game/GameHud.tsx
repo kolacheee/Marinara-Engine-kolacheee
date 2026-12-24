@@ -9,6 +9,7 @@ import { stepFocus } from "../../hooks/use-game-keys";
 import { useOverlayFocus } from "../../hooks/use-overlay-focus";
 import { shortcutGroupsFor, shortcutKeyLabel, shortcutKeysFor, takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { figureLook } from "../../lib/figure-look";
+import { nameLook } from "../../lib/told-look";
 import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
@@ -187,13 +188,14 @@ export function GameHudBar({
 }
 
 /** Whoever speaks, large above the story's window: a member's own figure, anyone else's as the town draws them. */
-export function SpeakerFigure({ name, about }: { name: string; about?: string }) {
+export function SpeakerFigure({ name, about, pictured }: { name: string; about?: string; pictured?: boolean }) {
   const kit = usePartySpriteKit();
   const art = usePartySpriteArt();
   const own = art(name, name, true);
-  if (!own && kit === undefined) return null;
+  // somebody with a portrait of their own is shown as in that picture, beside their words
+  if (!own && (pictured || kit === undefined)) return null;
   // one of the townsfolk, not an adventurer (folk3d/companion.js)
-  const told = figureLook(about);
+  const told = figureLook([about, nameLook(name, kit)].filter(Boolean).join(". "));
   // until the game has told: a picture for "Marta" is likelier right as a woman's than as whoever the name happens to make
   const fem = told.fem ?? (/(?:a|elle|ette|ine|lyn|wen|ys)$/iu.test(name.trim()) || undefined);
   const look = JSON.stringify({ ...told, fem, folk: true });

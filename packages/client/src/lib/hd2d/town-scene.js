@@ -2128,7 +2128,7 @@ function gridOf(P) { const o = []; for (let y = 0; y < MH; y++) { let r = ''; fo
 // the way into a house through its door: across the lot edge the door stands outside of
 // ---------- the skyline band: the city's tall landmarks beyond the loaded maps, drawn on the north horizon by their bearing ----------
 // the camera looks north and never sees the horizon, so the band stands in for it: towers and spires to steer by, named
-function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav) { cv.hidden = true; return; } cv.hidden = false; if (cv.width !== 760 * 2) { cv.width = 760 * 2; cv.height = 84 * 2; } cv.getContext('2d').setTransform(2, 0, 0, 2, 0, 0);
+function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav || IN) { cv.hidden = true; return; } cv.hidden = false; if (cv.width !== 760 * 2) { cv.width = 760 * 2; cv.height = 84 * 2; } cv.getContext('2d').setTransform(2, 0, 0, 2, 0, 0);
   const c = cv.getContext('2d'), Wd = 760, Hd = 84, base = Hd - 18, L = W.lead, px = L.pos.x, py = L.pos.y, FOV = 80 * Math.PI / 180;
   c.clearRect(0, 0, Wd, Hd); const day = S.day, g = c.createLinearGradient(0, 0, 0, Hd);
   g.addColorStop(0, day ? 'rgba(214,226,238,.92)' : 'rgba(22,28,48,.9)'); g.addColorStop(1, day ? 'rgba(238,232,218,.92)' : 'rgba(34,36,52,.9)');
@@ -2228,7 +2228,7 @@ function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: true, stair: null });
-  const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
+  const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); $('sky').hidden = true; IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
@@ -2237,7 +2237,7 @@ function enterHouse(h, o = {}) {
   if (pl && opts.kit && !v) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day });
-  if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
+  if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it

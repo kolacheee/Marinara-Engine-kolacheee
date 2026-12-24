@@ -118,9 +118,13 @@
 }
 
 /* they make way for the choices and for a roll, which they would lie over */
-[data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, .gm-prompt),
+[data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, .gm-prompt:not(.hd2d-prompt)),
 [data-chat-mode="game"]:has(.gm-speaker) .gm-prompt {
   display: none;
+}
+/* in a town it steps aside for them */
+[data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) .hd2d-prompt {
+  left: 25%;
 }
 /* the picked place's card takes the left side, where some of them stand */
 [data-chat-mode="game"]:has(.gm-placecard) .gm-trackers {
@@ -890,6 +894,11 @@ li.gm-cardrow {
     top: 50%;
     right: 0.5rem;
     transform: translateY(-50%);
+  }
+  /* on a phone the choices lie where the prompt stands, and a speaker's face where the place and the quest do */
+  [data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) .gm-prompt,
+  [data-chat-mode="game"]:has(.gm-speaker) :is(.gm-place, .gm-quest) {
+    display: none;
   }
   .gm-play:has(.gm-choices) .gm-story.gm-window {
     padding-bottom: 0.25rem;

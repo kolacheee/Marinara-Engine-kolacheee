@@ -85,8 +85,8 @@ const SCENE_CSS = `
 .hd2d-host canvas{display:block;touch-action:none}
 .hd2d-where{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(22,19,24,.82);color:#efe8de;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 14px;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none}
 .hd2d-where small{font-weight:400;color:#a49a8e;margin-left:8px}
-.hd2d-sky{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(640px,70%);height:auto;pointer-events:none;z-index:2}
-@media (max-width:639px){.hd2d-sky{top:auto;bottom:54px;width:calc(100% - 24px)}}
+.hd2d-sky{position:absolute;left:50%;top:5.75rem;transform:translateX(-50%);width:min(560px,50%);height:auto;pointer-events:none;z-index:2}
+@media (max-width:639px){.hd2d-sky{display:none}}
 .hd2d-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
 .hd2d-prompt{position:absolute;left:50%;bottom:max(34%,calc(var(--hd2d-cover,0px) + 10px));transform:translateX(-50%);z-index:6}
 .hd2d-tap{display:none}
