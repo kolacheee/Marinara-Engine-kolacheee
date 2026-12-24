@@ -156,6 +156,18 @@ function manualChunks(id: string) {
   if (id.endsWith("/components/chat/ChatMessageMarksPanels.tsx")) return "chat-message-marks";
   if (/\/lib\/(?:board-art|board-art-cells|art-pack)\.ts$/u.test(id) || id.endsWith("/components/game/ArtIcon.tsx"))
     return "game-art";
+  // The 3D figures of the Overworld (people and creatures) load with the first town, map or board. Their base shapes
+  // are vertex data that grow with every creature, so they are split by weight, creatures apart from people.
+  const figure = id.match(/\/lib\/hd2d\/folk3d\/(bases\/)?([\w-]+)\.js$/u);
+  if (figure?.[1]) {
+    if (/^(?:body|parts|face)$/u.test(figure[2]!)) return "figure-shapes-people";
+    if (/^(?:dragon|elk)$/u.test(figure[2]!)) return "figure-shapes-dragon";
+    if (/^(?:rex|crab)$/u.test(figure[2]!)) return "figure-shapes-rex";
+    if (/^(?:shark|rat|bear)$/u.test(figure[2]!)) return "figure-shapes-bear";
+    return "figure-shapes-beasts";
+  }
+  if (figure && /^(?:peoples|wardrobe|textured-hair)$/u.test(figure[2]!)) return "figure-peoples";
+  if (figure && /^(?:menagerie|small|wilds|bugs|fowl|sea|shades|wyrms)$/u.test(figure[2]!)) return "figure-creatures";
   // Rolldown otherwise coalesces the shared package's unassigned exports into
   // one chunk. Keep its top-level modules within the same per-chunk budget.
   const sharedModule = id.match(/\/shared\/(?:dist|src)\/([^/]+)\//u);
