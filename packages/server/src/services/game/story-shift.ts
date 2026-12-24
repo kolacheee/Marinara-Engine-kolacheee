@@ -41,14 +41,47 @@ export function storyHoursMinutes(content: string): number {
   let hours = 0;
   for (const [tag, told] of content.matchAll(/\[world:[^\]]*\bhours\s*=\s*"?(\d+)[^\]]*\]/gi))
     if (!/result\s*=\s*"refused"/i.test(tag)) hours += Number(told);
-  if (!hours) {
+  let minutes = 0;
+  for (const [tag, told] of content.matchAll(/\[world:[^\]]*\bminutes\s*=\s*"?(\d+)[^\]]*\]/gi))
+    if (!/result\s*=\s*"refused"/i.test(tag)) minutes += Number(told);
+  if (!hours && !minutes) {
     const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
     for (const [, said] of prose.matchAll(HOURS_TOLD)) {
       const word = said!.toLowerCase();
       hours = Math.max(hours, word === "one" ? 1 : Number(word) || HOUR_WORDS.indexOf(word) + 1);
     }
   }
-  return Math.min(23, hours) * 60;
+  return Math.min(23 * 60, hours * 60 + minutes);
+}
+
+const CLOCK_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?`;
+/** The narrator telling what the clock says now: "The dashboard clock reads 22:06", "It's 11:30 p.m.". */
+const CLOCK_SAYS = new RegExp(
+  String.raw`\b(?:(?:clock|phone|watch|display|screen|dashboard|timestamp|chronometer|time)\b[^.!?\n]{0,30}\b(?:reads?|says?|shows?|is|glows?|blinks?|ticks? over to)|it(?:['’]s| is)(?: now| already| nearly| almost| just past| past)?)\s+${CLOCK_TIME}(?![\d%]|\s*(?:minutes?|hours?|dollars?|credits?|degrees?|°|years?|days?|per|of|to|in the|more|blocks?|miles?|km)\b)`,
+  "gi",
+);
+
+/**
+ * How far the clock lags behind the hour a reply tells outside anyone's speech, in minutes, when it says so in figures
+ * with the minutes or am/pm (Sonnet modern playtest, 2026-12-24: the story at 22:06 and the clock at 10:02). 0 when it
+ * tells none, or an hour the clock has only just passed.
+ */
+export function storyClockLag(content: string, now: { hour: number; minute: number }): number {
+  const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
+  let lag = 0;
+  for (const [, h, m, half] of prose.matchAll(CLOCK_SAYS)) {
+    if (m === undefined && !half) continue;
+    let hour = Number(h);
+    if (hour > 23 || Number(m ?? 0) > 59 || (half && (hour < 1 || hour > 12))) continue;
+    if (half) hour = (hour % 12) + (/^p/i.test(half) ? 12 : 0);
+    const at = (minuteOfDay: number) => (((minuteOfDay - now.hour * 60 - now.minute) % 1440) + 1440) % 1440;
+    const told = hour * 60 + Number(m ?? 0);
+    // figures up to twelve without am or pm can be either half of the day: only a few hours on is surely meant
+    const either = !half && hour >= 1 && hour <= 12;
+    lag = either ? Math.min(at(told), at(told + 720)) : at(told);
+    if (either && lag > 6 * 60) lag = 0;
+  }
+  return lag <= 16 * 60 ? lag : 0;
 }
 
 /** What a reply takes from the party's bags with its own [inventory: action="remove"] or "use" tags. */

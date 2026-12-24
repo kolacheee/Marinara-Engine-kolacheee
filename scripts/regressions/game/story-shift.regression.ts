@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
+  storyClockLag,
   storyHoursMinutes,
   storyMealTold,
   storyShiftMinutes,
@@ -38,6 +39,20 @@ for (const [told, hours] of [
   ["She has worked here for six hours.", 0],
 ] as const)
   assert.equal(storyHoursMinutes(told), hours * 60, told);
+assert.equal(storyHoursMinutes('The taxi drops you off. [world: minutes="25" result="ok"]'), 25);
+// An hour the narrator reads off a clock moves a clock that is behind it, and never one that is only just past it.
+for (const [told, lag] of [
+  ["The dashboard clock reads 22:06.", 724],
+  ["It's 11:30 p.m. and the street is empty.", 808],
+  ["It is already 10:20 when the bell goes.", 18],
+  ['"It is 22:06," she says.', 0],
+  ["Her phone says 9:58.", 0],
+  ["The train leaves at 22:10.", 0],
+  ["It is 12 dollars.", 0],
+  ["The screen shows 22 messages.", 0],
+] as const) {
+  assert.equal(storyClockLag(told, { hour: 10, minute: 2 }), lag, told);
+}
 for (const [told, fed] of [
   ["Copper sets down three bowls of bean-and-onion stew with a whole flatbread each.", true],
   ["You eat until the shaking stops.", true],

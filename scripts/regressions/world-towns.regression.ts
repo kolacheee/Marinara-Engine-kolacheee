@@ -338,6 +338,17 @@ try {
     await chats.patchMetadata(chatId, (fresh) => ({
       gameSupplies: { ...(fresh.gameSupplies as object), started: true, short: { provisions: 2 } },
     }));
+    // an hour the story reads off a clock moves the clock there, ahead only (Sonnet modern playtest, 2026-12-24)
+    {
+      await chats.patchMetadata(chatId, (fresh) => ({
+        gameTime: { ...(fresh.gameTime as { day: number; hour: number; minute: number }), hour: 15, minute: 5 },
+      }));
+      await turn("The clock over the bar reads 22:06.");
+      assert.equal(minutesOf((await meta()).gameTime) % 1440, 22 * 60 + 6, "the clock follows the hour told");
+      const then = minutesOf((await meta()).gameTime);
+      await turn('The cab drops you two streets on. [world: minutes="25"]');
+      assert.equal(minutesOf((await meta()).gameTime) - then, 25, "minutes told count");
+    }
     await turn("The host sets down three bowls of bean stew.");
     assert.equal((await meta()).gameSupplies.short.provisions, undefined, "the meal ends the hunger");
   } finally {

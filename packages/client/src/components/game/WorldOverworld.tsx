@@ -1003,7 +1003,9 @@ export function WorldOverworld({
             roamAt &&
             Math.hypot(chosen.at.x - roamAt.x, chosen.at.y - roamAt.y) > worldPlaceReach(chosen) ? (
               <>
-                <div className="mt-2 text-white/60">{t("game.overworld.roamCloser")}</div>
+                <div className="mt-2 text-white/60">
+                  {t(canRoam ? "game.overworld.roamCloser" : "game.overworld3d.onTheWay")}
+                </div>
                 {/* loop panel r2: a step short of a town, nothing on the card took the party in but the keys */}
                 {canRoam && (
                   <button
@@ -1719,7 +1721,15 @@ export function WorldOverworld({
                       ) : null}
                     </span>
                     <span className="shrink-0 text-[0.625rem] text-white/50">
-                      {place.id === here ? t("game.overworld.youAreHere") : Number.isFinite(days) ? tripText(days) : ""}
+                      {place.id === here
+                        ? t(
+                            roamAt && Math.hypot(place.at.x - roamAt.x, place.at.y - roamAt.y) > worldPlaceReach(place)
+                              ? "game.overworld3d.nearest"
+                              : "game.overworld.youAreHere",
+                          )
+                        : Number.isFinite(days)
+                          ? tripText(days)
+                          : ""}
                     </span>
                   </button>
                 </li>

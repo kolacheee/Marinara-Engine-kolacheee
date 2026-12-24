@@ -177,6 +177,7 @@ export type CombatController = "manual" | "ai";
 
 export interface AiCombatant {
   id: string;
+  name?: string;
   hp: number;
   maxHp: number;
   attack: number;
@@ -201,6 +202,15 @@ export function combatAiHash(value: string): number {
   return hash >>> 0;
 }
 
+/** An animal by its name's last word, for one the Game Master gave no kind (Sonnet modern playtest, 2026-12-24: a wild
+ *  boar threw down its arms and begged for mercy). */
+const ANIMAL =
+  /\b(?:boar|bear|wolf|dog|hound|mastiff|coyote|jackal|hyena|fox|cougar|puma|panther|leopard|lynx|lion|lioness|tiger|jaguar|bobcat|rat|bat|snake|viper|cobra|python|crocodile|alligator|shark|eagle|hawk|vulture|crow|raven|spider|scorpion|centipede|beetle|wasp|elk|moose|stag|bull|bison|ox|horse|mule|goat|ram|ape|gorilla|baboon|wolverine|badger|raccoon|pig|sow|lizard|eel|crab|toad|frog)s?(?:\s+(?:\d+|[A-Z]|pup|cub|mother|alpha))?$/i;
+/** Words people go by too: an animal only with another word before it ("Night Raven"). */
+const NICKNAME =
+  /^(?:raven|crow|fox|hawk|viper|cobra|python|lynx|jaguar|panther|tiger|badger|wolverine|scorpion|rat|bull)$/i;
+const namedAsAnimal = (name = "") => ANIMAL.test(name.trim()) && !NICKNAME.test(name.trim());
+
 /**
  * A combatant's profile, made once and kept. `mind` is what its own data says it is (a ruleset's
  * creature, see `rulesetCombatantMind`); the Game Master's hint wins over it only where it puts less
@@ -219,7 +229,9 @@ export function assignCombatTactics(
   if (unit.tactics) return combatTacticsSchema.parse(unit.tactics);
   const minded: CombatMind =
     combatMindWithHint(hints.mind ?? (hints.temperament === "mindless" ? "mindless" : undefined), mind) ??
-    (hints.category === "beast" ? "instinct" : "tactical");
+    (hints.category === "beast" || (hints.category === undefined && !hints.named && namedAsAnimal(unit.name))
+      ? "instinct"
+      : "tactical");
   const skills = unit.skills ?? [];
   const support = skills.some((s) => s.type === "heal" || s.type === "buff");
   const control = skills.some((s) => s.type === "debuff");

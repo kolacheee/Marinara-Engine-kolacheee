@@ -51,6 +51,11 @@ const wolf = {
   aiHints: { category: "beast" as const, temperament: "cautious" as const, proficiency: "master" as const },
 };
 assert.equal(assignCombatTactics(wolf, 7).mind, "instinct");
+// an animal the Game Master gave no kind is still one by its name; a person called after one is not
+const plain = (name: string) => assignCombatTactics({ ...actor(`plain-${name}`), name }, 7).mind;
+assert.equal(plain("Wild Boar"), "instinct");
+assert.equal(plain("Raven"), "tactical");
+assert.equal(plain("Bear Clan Raider"), "tactical");
 for (const seed of [0, 7, 21, 33, 99]) {
   const adjective = assignCombatTactics({ ...wolf, aiHints: { category: "beast" as const } }, seed).adjective;
   assert.ok(

@@ -195,6 +195,8 @@ export function addInventoryEntry(
   day?: number,
   /** A second, real change of the same kind in one batch (two days' wages in one reply), not a repeat to drop. */
   repeat = false,
+  /** Money is paid and received, not found and used up ("Used: dollar, 3x dollar used", Sonnet modern playtest, 2026-12-24). */
+  money = false,
 ): Journal {
   const normalizedItem = typeof item === "string" ? item.trim() : "";
   if (!normalizedItem) return journal;
@@ -212,6 +214,7 @@ export function addInventoryEntry(
     if (isRecentDuplicate) return journal;
   }
 
+  const moneyLabel = !money ? null : action === "acquired" ? "Received" : action === "used" ? "Paid" : null;
   const actionLabel =
     action === "acquired"
       ? "Found"
@@ -240,8 +243,10 @@ export function addInventoryEntry(
       {
         timestamp: now.toISOString(),
         type: "item",
-        title: `${actionLabel}: ${normalizedItem}`,
-        content: `${quantity}x ${normalizedItem} ${action}.`,
+        title: moneyLabel ? `${moneyLabel}: ${normalizedItem} × ${quantity}` : `${actionLabel}: ${normalizedItem}`,
+        content: moneyLabel
+          ? `${moneyLabel} ${quantity} × ${normalizedItem}.`
+          : `${quantity}x ${normalizedItem} ${action}.`,
       },
     ],
   };

@@ -491,8 +491,17 @@ export async function applyGameInventoryChangeHeld<T>(
         if (told && outcome.retold)
           journal = { ...journal, inventoryLog: journal.inventoryLog.filter((entry) => entry.turn !== told) };
         const start = journal.inventoryLog.length;
+        const coins = new Set(gameWorldKitFromMetadata(current)?.money?.units.map((unit) => unit.label.toLowerCase()));
         outcome.journal.forEach((entry, i) => {
-          journal = addInventoryEntry(journal, entry.item, entry.action, entry.quantity, day, i > 0);
+          journal = addInventoryEntry(
+            journal,
+            entry.item,
+            entry.action,
+            entry.quantity,
+            day,
+            i > 0,
+            coins.has(entry.item.toLowerCase()),
+          );
         });
         if (told)
           journal = {
