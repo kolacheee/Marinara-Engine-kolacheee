@@ -309,6 +309,8 @@ export function WorldOverworld({
   useEffect(() => scene3d?.pause(menuOpen), [menuOpen, scene3d]);
   // ── The 3D scene: where the party stands, which places a click picks, the chosen one and its card ──
   const roamAt = overworld?.at ?? null;
+  /** Counts the walks the Engine refused: each puts the party back where the Engine last kept it. */
+  const [refused, setRefused] = useState(0);
   useEffect(() => {
     // while the party roams, the scene is ahead of what the Engine last kept: it is not put back
     if (!scene3d || walkingRef.current || roamBusyRef.current || Date.now() - roamedRef.current < 3000) return;
@@ -322,7 +324,7 @@ export function WorldOverworld({
     scene3d.setParty(spot[0], spot[1]);
     scene3d.glideTo(homeAt.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene3d, homeAt, roamAt?.x, roamAt?.y]);
+  }, [scene3d, homeAt, roamAt?.x, roamAt?.y, refused]);
   // ── Free roaming (3D): WASD steps sent to the Engine in batches, one at a time ──
   const canRoam = kit.scale !== "sector";
   const roamOptions = useMemo(() => {
@@ -644,11 +646,15 @@ export function WorldOverworld({
       roamQueueRef.current = [];
       toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       await queryClient.invalidateQueries({ queryKey: gameKeys.overworld(chatId) });
+      // (the time was set again below, so the party stayed ahead and every later walk was refused too)
+      scene3dRef.current?.stopRoam();
       roamedRef.current = 0;
-    } finally {
       roamBusyRef.current = false;
-      roamedRef.current = Date.now();
+      setRefused((count) => count + 1);
+      return;
     }
+    roamBusyRef.current = false;
+    roamedRef.current = Date.now();
     if (roamQueueRef.current.length) void sendRoam();
     else {
       void queryClient.invalidateQueries({ queryKey: gameKeys.overworld(chatId) });
@@ -1518,7 +1524,13 @@ export function WorldOverworld({
                     Math.hypot(walkedTo.at.x - overworld.walk.at.x, walkedTo.at.y - overworld.walk.at.y) <=
                       worldPlaceReach(walkedTo)
                   )
-                ? `${overworld.walk.days >= 1 / 24 ? `${t("game.overworld3d.roamedFor", { time: tripText(overworld.walk.days) })} ` : ""}${t("game.overworld.roamed", { name: walkedTo.name })}`
+                ? [
+                    overworld.walk.days >= 1 / 24 &&
+                      t("game.overworld3d.roamedFor", { time: tripText(overworld.walk.days) }),
+                    t("game.overworld.roamed", { name: walkedTo.name }),
+                  ]
+                    .filter(Boolean)
+                    .join(" ")
                 : walkedBy
                   ? t("game.overworld3d.travelledBy", { name: walkedTo.name, ways: walkedBy })
                   : t("game.overworld.walked", { name: walkedTo.name })}

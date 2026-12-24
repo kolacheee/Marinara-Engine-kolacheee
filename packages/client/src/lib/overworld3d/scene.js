@@ -307,7 +307,9 @@ export async function mountOverworld3d(host, opts) {
     /** Glides the view to a map cell, or to a place by id. */
     glideTo(where) { follow = false; if (typeof where === 'string') { const at = placeSpot(where); if (at) goal = new THREE.Vector3(at[0], 0, at[1]); } else { const [x, z] = cellToWorld(where[0], where[1]); goal = new THREE.Vector3(x, 0, z); } },
     /** The party on a map cell (fractions between cells while it walks). */
-    setParty,
+    // Put down elsewhere, a walk under way starts anew from there: its next steps joined on to the old ones were a leap,
+    // and the Engine refused them.
+    setParty(cx, cy) { if (roam?.path.length) roam.path = []; setParty(cx, cy); },
     setPartySheet: (sheet) => overlay.setPartySheet(sheet),
     /** Where a place stands in the scene, as a map cell with fractions (a town's square, a site's mouth). */
     spotOf(id) { const at = placeSpot(id); return at ? [at[0] / C - PAD - .5, at[1] / C - PAD - .5] : null; },
@@ -323,7 +325,7 @@ export async function mountOverworld3d(host, opts) {
     setDanger(width, height, levels) { DANGER?.set(width, height, levels); if (reading) reading.intensity = DANGER.on() ? 2.4 : 0; },
     /** Whether the party is walking itself somewhere (roamTo) and not there yet. */
     walkingItself() { return !!roam?.auto; },
-    stopRoam(at) { keys.clear(); this.haltRoam(false, at); },
+    stopRoam(at) { keys.clear(); api.haltRoam(false, at); },
     haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; roam.auto = null; if (at) setParty(at[0], at[1]); },
     /** Free roaming: the party walks itself toward a map cell (fractions allowed) until it is `within` of it, the way
      *  the keys walk it (same rules, same batches to the Engine); a key pressed takes over. False when not roaming. */
@@ -354,7 +356,7 @@ export async function mountOverworld3d(host, opts) {
     },
   };
   // whatever the Engine changes shows at full rate straight away
-  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setSelected', 'pin', 'pause']) {
+  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setSelected', 'pause']) {
     const run = api[name]; api[name] = (...a) => { wake(); return run(...a); };
   }
   return api;

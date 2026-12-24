@@ -5291,8 +5291,6 @@ try {
     const { rulesetBoardCells, rulesetCellSentences } =
       await import("../../../../packages/client/src/lib/ruleset-combat-board.js");
     const { GameRulesetSheet } = await import("../../../../packages/client/src/components/game/GameRulesetSheet.js");
-    const { RulesetCombatStatus } =
-      await import("../../../../packages/client/src/components/game/RulesetCombatStatus.js");
     const { RulesetTurnOrder } = await import("../../../../packages/client/src/components/game/RulesetTurnOrder.js");
     const viewOf = (encounter: RulesetEncounterState) =>
       directedRulesetView(rules, {
@@ -5358,7 +5356,6 @@ try {
       who(state).tracked.push({ condition: "slowed", rounds: 3, points: 2 }, { condition: "off_guard", rounds: 4 });
       const view = viewOf(state);
       const listed = {
-        status: plain(html(createElement(RulesetCombatStatus, { definition: rules, view }))),
         "turn order": ["hero", "fighter"]
           .map((selectedId) =>
             plain(
@@ -5386,7 +5383,7 @@ try {
           assert.ok(shown.includes(name), `${where} says ${name}: ${shown}`);
     }
 
-    // What somebody holds that changes damage is named with its number in both lists of their details.
+    // What somebody holds that changes damage is named with its number in their details.
     {
       const sore = accepted(
         fightDocument((d) => {
@@ -5406,7 +5403,6 @@ try {
       } as any)!;
       const props = { definition: sore, view, units: [], onSelect: () => {}, onControl: () => {}, locked: false };
       assert.match(html(createElement(RulesetTurnOrder, { ...props, selectedId: "fighter" })), />Weakened 2\.</);
-      assert.match(plain(html(createElement(RulesetCombatStatus, { definition: sore, view }))), /Weakened 2:/);
     }
 
     // The sheet: a chip with its number, lowered and raised by a button each, and 0 taking it off.

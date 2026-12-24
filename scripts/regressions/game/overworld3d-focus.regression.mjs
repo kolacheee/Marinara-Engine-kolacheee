@@ -75,7 +75,8 @@ try {
     "@marinara-engine/shared":
       "export const worldDrawnSeason = () => 'spring'; export const worldOverworld3dData = game => game;",
     // The party's card sprites (PartySpriteArt) come from a React context this fixture has no provider for.
-    "./PartySpriteArt": "export const usePartySpriteSheets = () => undefined;",
+    "./PartySpriteArt":
+      "export const usePartySpriteSheets = () => undefined; export const usePartyWalkers = () => undefined;",
     scene: `export const mountOverworld3d = globalThis.${fixtureKey}.mount; export const loadTownPlans = async () => ({});`,
   };
   const outfile = join(dir, "view.mjs");

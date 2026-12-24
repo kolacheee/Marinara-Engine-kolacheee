@@ -390,8 +390,7 @@ try {
     },
   });
   const { GameRulesetSheet } = await import("../../../../packages/client/src/components/game/GameRulesetSheet.js");
-  const { RulesetCombatStatus } =
-    await import("../../../../packages/client/src/components/game/RulesetCombatStatus.js");
+  const { RulesetTurnOrder } = await import("../../../../packages/client/src/components/game/RulesetTurnOrder.js");
   for (const component of [
     createElement(GameRulesetSheet, {
       definition,
@@ -401,7 +400,15 @@ try {
       items: sheet.items,
       readOnly: true,
     }),
-    createElement(RulesetCombatStatus, { definition, view }),
+    createElement(RulesetTurnOrder, {
+      definition,
+      view,
+      units: [],
+      selectedId: "holder",
+      onSelect: () => {},
+      onControl: () => {},
+      locked: false,
+    }),
   ]) {
     const html = renderToStaticMarkup(
       createElement(QueryClientProvider, { client: queryClient }, createElement(I18nextProvider, { i18n }, component)),

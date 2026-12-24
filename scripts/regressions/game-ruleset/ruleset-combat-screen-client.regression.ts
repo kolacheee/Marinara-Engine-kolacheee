@@ -146,7 +146,9 @@ const sources = [
   "packages/client/src/lib/ruleset-combat-board.ts",
   "packages/client/src/components/game/RulesetCombatBoard.tsx",
   "packages/client/src/components/game/RulesetCombatMenu.tsx",
-  "packages/client/src/components/game/RulesetCombatStatus.tsx",
+  "packages/client/src/components/game/RulesetCombatScreen.tsx",
+  "packages/client/src/components/game/RulesetTurnBar.tsx",
+  "packages/client/src/components/game/RulesetTurnOrder.tsx",
   "packages/client/src/components/game/GameSetupRulesChooser.tsx",
   "packages/client/src/components/agents/RulesetImportReviewModal.tsx",
   "packages/client/src/features/chat-settings/sections/CombatStyleSection.tsx",
@@ -154,17 +156,21 @@ const sources = [
 const referenced = new Set<string>();
 for (const source of sources) for (const match of source.matchAll(keyPattern)) referenced.add(match[1]!);
 for (const key of [
-  "game.combat.ruleset.menu.flee",
   "game.combat.ruleset.status.order",
   "game.ruleset.setup.combatOwnRules",
   "game.ruleset.import.combatOwnRules",
   "game.combat.ruleset.preferenceIgnored",
   "game.combat.ruleset.preferencePositions",
   "game.combat.ruleset.board.nothingInReach",
-  "game.combat.ruleset.status.movement",
+  "game.combat.ruleset.screen.movement",
 ]) {
   assert.ok(referenced.has(key), `the screen no longer asks for ${key}`);
 }
+assert.match(
+  readSource("packages/client/src/components/game/RulesetCombatScreen.tsx"),
+  /"game\.fight\.fleeAsk"/u,
+  "the screen still lets the party leave the fight",
+);
 for (const key of referenced) {
   const present = key in messages || (`${key}_one` in messages && `${key}_other` in messages);
   assert.ok(present, `en.json is missing ${key}`);
@@ -2676,7 +2682,7 @@ function drawn(...rows: string[]): TacticalGrid {
   );
   assert.equal(
     rulesetCellSentences(at(plain, 0, 1), view, t).join(" "),
-    "Plains. Brenna stands here, health 60 of 60. On turn.",
+    "Open ground. Brenna stands here, health 60 of 60. On turn.",
     "the numbers are the view's own, read off her sheet as the server reads them",
   );
   assert.equal(
@@ -2686,7 +2692,7 @@ function drawn(...rows: string[]): TacticalGrid {
   );
   assert.equal(
     rulesetCellSentences(at(targeted, 6, 1), near, t).join(" "),
-    "Plains. Thorn Lurker stands here, health 30 of 30. Can be chosen as a target.",
+    "Open ground. Thorn Lurker stands here, health 30 of 30. Can be chosen as a target.",
   );
   // Stepping back out of its reach is a walk somebody strikes at, and the square says who.
   const back = near.options!.find((option) => option.id === RULESET_MOVE_OPTION);
@@ -2707,7 +2713,7 @@ function drawn(...rows: string[]): TacticalGrid {
   };
   assert.equal(
     rulesetCellSentences(at(rulesetBoardCells(downed, null), 6, 1), downed, t).join(" "),
-    "Plains. Thorn Lurker lies here, health 30 of 30. Down.",
+    "Open ground. Thorn Lurker lies here, health 30 of 30. Down.",
   );
   // What a spell called up is drawn where it strikes from, and striking with it is told apart from
   // casting it again; each kind of lasting area takes its own tint, the same one every time.
@@ -3210,7 +3216,6 @@ function drawn(...rows: string[]): TacticalGrid {
     const line = messages[`game.combat.ruleset.board.${key}`];
     assert.ok(line && /^Tap /u.test(line) && !/Enter|Escape/u.test(line), `${key}: ${line}`);
   }
-  assert.equal(messages["game.combat.ruleset.menu.fleeConfirmTouch"], "Leave the fight? Tap again");
 }
 
 // ── A companion is handed to the Engine whenever no decision is open ──
