@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { bodyOf, bone, flesh, hollow, lump, smooth } from './anatomy.js';
 import { coated, coatOf, shag } from './animals.js';
 import { LOD, sheet } from './anime.js';
+import { based } from './base.js';
+import { CRAB } from './bases.js';
 import { WORKSHOP } from './creatures.js';
 import { TAILOR } from './folk.js';
 import { ribs } from './form.js';
@@ -44,13 +46,7 @@ const veined = (p, root, tip, w, { slot = 'inner', vein = 'dark', n = 5 } = {}) 
   const line = (list, r) => put(p, pipe(list.map(([u, v]) => { const q = at(u, v); return [q.x * s, q.y + 0.002, q.z]; }), list.map((_, i) => r * (1 - i / list.length) + 0.0012), { n: list.length * 4, seg: 5 }), plain(vein)); line([[0.02, 0], [0.0, 0.3], [0, 0.6], [0.04, 0.95]], 0.009); for (let i = 0; i < n; i++) { const u = 0.16 + (i / (n - 1)) * 0.76; line([[0.1, 0.05], [lerp(0.1, u, 0.55), 0.3], [u, 0.62], [u, 0.93 - 0.16 * abs(u - 0.4)]], 0.006); } for (const [a, b, v] of [[0.16, 0.35, 0.5], [0.35, 0.54, 0.62], [0.54, 0.73, 0.52]]) line([[a * 0.8, v], [b * 0.9, v + 0.03]], 0.004); } };
 
 const DRAW = {};
-DRAW.crab = (p) => {
-  const teeth = Array.from({ length: 5 }, (_, i) => { const a = 0.32 + i * 0.2; return bone([sin(a) * 0.4, 0.5, 0.06 + cos(a) * 0.29], [sin(a) * 0.475, 0.51, 0.09 + cos(a) * 0.335], 0.035, 0.006, 0.02); });
-  skin(p, 'hips', [lump(0, 0.5, 0.05, 0.44, 0.135, 0.3, 0.05), bone([0.12, 0.52, -0.1], [0.3, 0.52, 0.08], 0.13, 0.12, 0.08), lump(0, 0.42, 0.12, 0.27, 0.12, 0.22, 0.06), ...teeth, hollow(bone([0.07, 0.655, 0.1], [0.16, 0.65, -0.08], 0.012, 0.014), 0.03), hollow(bone([0, 0.66, -0.05], [0, 0.63, -0.2], 0.01, 0.014), 0.03), hollow(lump(0.1, 0.53, 0.345, 0.045, 0.035, 0.04), 0.02)], [[-0.56, 0.24, -0.34], [0.56, 0.7, 0.45]], 0.0135, (x, y, z) => (y < 0.44 ? ['skin', 'inner', smooth(0.45, 0.36, y)] : ['skin', 'fur', 0.85 * smooth(0.52, 0.62, y + 0.05 * sin(x * 21) * sin(z * 24))]));
-  legs(p, { r: 1.05, cols: ['skin', 'fur', 0.6], skip: [0], spiny: 0, thick: 1.15, claw: 0 }); pincers(p, [[0.24, 0.44, 0.2], [0.5, 0.5, 0.34], [0.5, 0.45, 0.5]], 0.066, [0.24, 0.12, 0.1], 0.95, (x, y, z) => (y < 0.4 ? ['skin', 'inner', 0.8 * smooth(0.41, 0.35, y)] : ['skin', 'fur', 0.7 * smooth(0.44, 0.54, y)]), 1.25);
-  tie(p, 'hips', () => { for (const s of [1, -1]) { put(p, pipe([[s * 0.1, 0.52, 0.32], [s * 0.105, 0.6, 0.36], [s * 0.11, 0.655, 0.365]], [0.022, 0.017, 0.02], { n: 6, seg: 8 }), plain('skin')); put(p, new THREE.SphereGeometry(0.034, 14, 10).scale(0.9, 1.15, 0.9).translate(s * 0.11, 0.685, 0.37), plain('dark')); put(p, new THREE.SphereGeometry(0.008, 8, 6).translate(s * 0.1, 0.705, 0.398), plain('linen'), GLOW); put(p, pipe([[s * 0.04, 0.5, 0.37], [s * 0.06, 0.54, 0.46], [s * 0.1, 0.52, 0.52]], [0.009, 0.006, 0.001], { n: 8, seg: 5 }), plain('fur')); } });
-  tie(p, 'jaw', () => { for (const s of [1, -1]) put(p, coated(pipe([[s * 0.09, 0.45, 0.31], [s * 0.05, 0.42, 0.365], [s * 0.035, 0.36, 0.35]], [0.034, 0.036, 0.018], { n: 7, seg: 9 }), () => ['skin', 'inner', 0.7]), mixed, LOOSE); });
-};
+DRAW.crab = (p) => based(p, CRAB, { tie, put });
 DRAW.scorpion = (p) => {
   const g = groove(0.2, -0.42, 7);
   skin(p, 'hips', [ringed(0.2, -0.42, 7, (t) => 0.53 - 0.015 * t, (t) => 0.36 + 0.03 * t, (t) => 0.2 + 0.035 * sin(t * PI) - 0.07 * t * t), lump(0, 0.44, 0.24, 0.185, 0.095, 0.17, 0.03), bone([0.1, 0.45, 0.3], [0.09, 0.43, 0.4], 0.075, 0.05, 0.03), hollow(bone([0, 0.55, 0.36], [0, 0.55, 0.12], 0.012, 0.01), 0.03), lump(0.03, 0.535, 0.3, 0.03, 0.022, 0.034, 0.02)], [[-0.32, 0.26, -0.5], [0.32, 0.62, 0.5]], 0.012, (x, y, z) => (y < 0.41 ? ['skin', 'inner', 0] : z < 0.18 && g(z) < 0.1 ? ['dark', 'dark', 0] : ['fur', 'skin', 0.8 * smooth(0.12, 0.4, z < 0.18 ? g(z) : 0.4)]));

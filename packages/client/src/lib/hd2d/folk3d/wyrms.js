@@ -4,12 +4,13 @@ import * as THREE from 'three';
 import { bodyOf, bone, flesh, lump, smooth } from './anatomy.js';
 import { coated } from './animals.js';
 import { LOD } from './anime.js';
+import { DRAGON, resized, wingsOf } from './bases.js';
 import { HEAVY } from './beast-motion.js';
 import { WORKSHOP } from './creatures.js';
 import { standing } from './fauna.js';
 import { TAILOR } from './folk.js';
 import { along, FORMS } from './form.js';
-import { eased, leather, MIXED, plated, secondHead, spines } from './mixed.js';
+import { eased, plated, secondHead, spines } from './mixed.js';
 import { SHAPES } from './peoples.js';
 import { line, SKULLS } from './skulls.js';
 
@@ -53,10 +54,9 @@ const other = (turn, tip, k, down) => { const X = new THREE.Matrix4().makeTransl
 beast('hydra', other(0.62, -0.13, 1, 0), other(-0.62, 0.13, 1, 0), other(1.12, -0.3, 0.88, 0.06), other(-1.12, 0.3, 0.88, 0.06), spines([[0, 1.9, 0.72], [0, 1.6, 0.52], [0, 1.24, 0.42], [0, 1.1, 0.2], [0, 1.08, -0.2], [0, 1.0, -0.6], [0.04, 0.74, -1.1], [0.16, 0.42, -1.6]], 0.13, 24));
 
 // a small dragon
-const D = MIXED.dragon, small = (Q, k) => { const up = (v) => (Array.isArray(v) ? v.map(up) : v * k), R = { ...Q }; for (const w of ['h', 'len', 'chest', 'waist', 'hip', 'leg', 'stance', 'headS', 'neckR', 'headAt', 'stride']) R[w] = up(Q[w]); R.headL = Q.headL * k * 1.22; R.tail = { ...Q.tail, pts: up(Q.tail.pts), r: up(Q.tail.r) }; R.paint = (x, y, z, l) => Q.paint(x / k, y / k, z / k, l); return R; };
-QUADS.drake = { ...small(D, 0.56) }; const DW = [[0.17, 1.0, 0.2], [0.72, 1.62, -0.06], [1.5, 1.15, -0.55]].map((q) => q.map((c) => c * 0.56));
-RIGS.drake = () => { const [J, x] = quadRig(QUADS.drake); wing(J, ...DW, 0.08); return ['legs', QUADS.drake.h, J, x]; };
-beast('drake', leather(...DW.slice(0, 2), [[1.72, 1.42, -0.46], [1.52, 0.7, -0.84], [1.02, 0.42, -0.98], [0.54, 0.48, -0.9], [0.14, 0.8, -0.42]].map((q) => q.map((c) => c * 0.56))), spines([[0, 1.86, 0.84], [0, 1.6, 0.62], [0, 1.24, 0.4], [0, 1.02, 0.1], [0, 1.0, -0.3], [0, 0.94, -0.64], [0.03, 0.74, -1.0]].map((q) => q.map((c) => c * 0.56)), 0.09, 20));
+QUADS.drake = resized(DRAGON, 0.66, { head: 1.22, eye: 1.3 });
+RIGS.drake = () => { const [J, x] = quadRig(QUADS.drake); wing(J, ...wingsOf(QUADS.drake), 0.08); return ['legs', QUADS.drake.h, J, x]; };
+beast('drake');
 
 // long and low, with two more pairs of legs
 QUADS.behir = standing(0.56, { ...WY, form: 'behir', skull: 'dragon', len: 1.7, chest: 0.34, waist: 0.34, hip: 0.32, leg: 0.065, stance: 0.6, headL: 0.9, headS: 2, headAt: [0, 1.5, 1.26], headRot: [0.12, 0, 0], neckR: 0.2, stride: 0.14, claws: 0.9,

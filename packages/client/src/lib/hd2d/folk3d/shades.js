@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { bodyOf, bone, flesh, hollow, lump, smooth } from './anatomy.js';
 import { coated } from './animals.js';
 import { LOD, sheet } from './anime.js';
+import { based } from './base.js';
+import { MAMBA } from './bases.js';
 import { WORKSHOP } from './creatures.js';
 import { TAILOR } from './folk.js';
 import { eyeOn, onto, skin, tapered, teethIn, welded } from './growths.js';
@@ -108,15 +110,13 @@ DRAW.cube = (p) => {
 };
 /** the coiled body of a snake: weights go by how far along it a point lies */
 DRAW.snake = (p) => {
-  const { rig } = p, n = rig.spine.length - 1, COIL = rig.path, c = curve(COIL), base = p.d.position.length / 3, seg = fine() ? 26 : 12, rows = fine() ? 150 : 60, T = [], R = [0.006, 0.035, 0.06, 0.08, 0.095, 0.105, 0.11, 0.108, 0.1, 0.088, 0.074, 0.06];
+  const { rig } = p, n = rig.spine.length - 1, COIL = rig.path, c = curve(COIL), base = p.d.position.length / 3, seg = fine() ? 26 : 12, rows = fine() ? 150 : 60, T = [], R = [0.006, 0.035, 0.06, 0.08, 0.095, 0.105, 0.11, 0.108, 0.1, 0.09, 0.074, 0.034];
   tie(p, (P, i) => { const k = T[i - base] * n, a = min(n - 1, Math.floor(k)); return [[rig.id[rig.spine[a]], 1 - (k - a)], [rig.id[rig.spine[a + 1]], k - a]]; }, () => {
     const g = pipe(COIL, R, { n: rows, seg, front: [0, -1, 0] }), U = g.attributes.uv, Pg = g.attributes.position; for (let i = 0; i < U.count; i++) T.push(U.getY(i)); const len = 15;
     coated(g, (x, y, z, i) => { const t = T[i], q = c.getPoint(t), d = V(x - q.x, y - q.y, z - q.z).normalize(), Tn = c.getTangent(t), low = t < 0.62 ? V(0, -1, 0) : V(0, -1, 0).lerp(V(0, 0, 1), smooth(0.62, 0.72, t)), L = low.addScaledVector(Tn, -low.dot(Tn)).normalize(), side = Tn.clone().cross(L), b = d.dot(L), s = d.dot(side); if (b > 0.42) return ['inner', 'fur', 0.35 * smooth(0.75, 0.95, sin(t * 320))]; const u = t * len * 4, w = abs(((u % 2) + 2) % 2 - 1) * 1.1 - 0.55, zig = abs(s - w * 0.75) < 0.36 && b < 0.1; return zig ? ['fur', 'dark', 0.55 * smooth(0.36, 0.26, abs(abs(s - w * 0.75) - 0.33) + 0.26)] : ['skin', 'inner', 0.25 * smooth(0.1, 0.4, b)]; }); void Pg; put(p, g, mixed, COAT); });
-  const at = rig.J.head.at.toArray?.() ?? rig.J.head.at, X = ([x, y, z]) => [x, at[1] + 0.045 + y, at[2] + z], tint = (x, y, z) => { const Y = y - at[1] - 0.045, Z = z - at[2]; return Y < -0.012 - 0.03 * smooth(0.1, 0.3, Z) ? ['inner', 'skin', 0.2] : abs(Y - 0.028 + 0.12 * (Z - 0.17)) < 0.012 && Z < 0.2 && abs(x) > 0.055 ? ['dark', 'dark', 0] : hypot(x / 0.045, (Z - 0.02) / 0.1) < 1 && Y > 0.05 ? ['fur', 'dark', 0.3] : ['skin', 'fur', 0.25 * sin(x * 50) * sin(z * 44)]; };
-  const box = [[-0.2, at[1] - 0.12, at[2] - 0.2], [0.2, at[1] + 0.2, at[2] + 0.42]]; skin(p, 'head', [bone([0, at[1] - 0.06, at[2] - 0.08], X([0, 0.01, -0.02]), 0.066, 0.075, 0.04), lump(...X([0, 0.022, 0.06]), 0.095, 0.062, 0.12, 0.04), lump(...X([0.07, 0.01, 0.03]), 0.055, 0.05, 0.075, 0.04), bone(X([0, 0.022, 0.12]), X([0, 0.004, 0.29]), 0.068, 0.036, 0.04, 1.25), bone(X([0.045, 0.062, 0.1]), X([0.04, 0.05, 0.19]), 0.02, 0.014, 0.02), hollow(lump(...X([0.032, 0.012, 0.315]), 0.008, 0.007, 0.012), 0.005), hollow(lump(...X([0.062, 0.018, 0.225]), 0.009, 0.008, 0.012), 0.006)], box, 0.0105, tint);
-  skin(p, 'jaw', [bone(X([0.05, -0.036, 0.0]), X([0.022, -0.034, 0.27]), 0.03, 0.02, 0.03), bone(X([0, -0.04, 0.05]), X([0, -0.034, 0.28]), 0.036, 0.02, 0.03)], box, 0.0105, () => ['inner', 'skin', 0.25]);
-  tie(p, 'head', () => { for (const s of SIDES) { const e = X([s * 0.062, 0.04, 0.155]); eyeOn(p, e, [s * 0.82, 0.12, 0.56], 0.021, { white: 'glow', pupil: 'slit', wide: 0.7 }); put(p, pipe([X([s * 0.032, -0.012, 0.27]), X([s * 0.032, -0.04, 0.282]), X([s * 0.03, -0.068, 0.268])], [0.008, 0.006, 0.0005], { n: 7, seg: 7 }), plain('linen')); } });
-  tie(p, 'jaw', () => { put(p, pipe([X([0, -0.018, 0.2]), X([0, -0.016, 0.36]), X([0, -0.03, 0.43])], [0.007, 0.006, 0.004], { n: 8, seg: 6 }), plain('accent')); for (const s of SIDES) put(p, pipe([X([0, -0.029, 0.426]), X([s * 0.02, -0.04, 0.46]), X([s * 0.036, -0.036, 0.485])], [0.004, 0.0035, 0.001], { n: 5, seg: 5 }), plain('accent')); });
+  based(p, { ...MAMBA, bones: { neck: rig.spine[n] } }, { tie, put });
+  tie(p, 'head', () => { for (const { at, r } of MAMBA.base.eyes) eyeOn(p, at, [Math.sign(at[0]) * 0.93, 0.12, 0.34], r, { white: 'glow', pupil: 'slit', wide: 0.8 }); });
+  tie(p, 'jaw', () => { put(p, pipe([[0, 0.965, 0.46], [0, 0.958, 0.63], [0, 0.94, 0.7]], [0.008, 0.007, 0.005], { n: 8, seg: 6 }), plain('accent')); for (const s of SIDES) put(p, pipe([[0, 0.941, 0.696], [s * 0.022, 0.93, 0.735], [s * 0.04, 0.934, 0.765]], [0.0045, 0.004, 0.001], { n: 5, seg: 5 }), plain('accent')); });
 };
 export const SHADES = DRAW;
 const of = (s, more = {}) => ({ made: { skin: s, fur: s, inner: s, dark: 'matte', accent: s, glow: 'matte', horn: 'horn', ...more } });

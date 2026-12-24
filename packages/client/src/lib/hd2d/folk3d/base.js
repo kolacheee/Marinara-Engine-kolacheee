@@ -28,15 +28,15 @@ function opened(B) {
 function joined(I, n) {
   const E = new Map(), near = Array.from({ length: n }, () => []), rim = Array.from({ length: n }, () => []);
   for (let i = 0; i < I.length; i += 3) for (let k = 0; k < 3; k++) { const a = I[i + k], b = I[i + ((k + 1) % 3)], c = I[i + ((k + 2) % 3)], key = Math.min(a, b) * 65536 + Math.max(a, b); if (E.has(key)) E.get(key).push(c); else E.set(key, [c]); }
-  for (const [key, c] of E) { const a = Math.floor(key / 65536), b = key % 65536; near[a].push(b); near[b].push(a); if (c.length === 1) { rim[a].push(b); rim[b].push(a); } }
+  for (const [key, c] of E) { const a = Math.floor(key / 65536), b = key % 65536; near[a].push(b); near[b].push(a); if (c.length !== 2) { rim[a].push(b); rim[b].push(a); } }
   return { E, near, rim };
 }
 
-/** every face in four and the whole rounded off (Loop) */
-function finer({ P, I, A, w, ...rest }) {
+/** every face in four and the whole rounded off (Loop); pin: thin skins keep their edges */
+function finer({ P, I, A, w, ...rest }, pin) {
   const n = P.length / 3, { E, near, rim } = joined(I, n), all = n + E.size, Q = new Float32Array(all * 3), B = new Float32Array(all * w), id = new Map(), out = [];
   for (let i = 0; i < n; i++) {
-    const L = rim[i].length ? rim[i] : near[i], k = L.length, b = rim[i].length ? 0.25 : k === 3 ? 3 / 16 : 3 / 8;
+    const L = rim[i].length ? rim[i] : near[i], k = L.length, b = rim[i].length ? (pin ? 0 : 0.25) : k === 3 ? 3 / 16 : 3 / 8;
     for (let c = 0; c < 3; c++) Q[i * 3 + c] = k ? P[i * 3 + c] * (1 - b) + (b / k) * sum(L.map((j) => P[j * 3 + c])) : P[i * 3 + c];
     for (let c = 0; c < w; c++) B[i * w + c] = A[i * w + c];
   }
@@ -76,12 +76,12 @@ export function bent(B, o) {
 export const baseJoints = (B, front, s) => B.joints[(front ? 'fore' : 'hind') + (s > 0 ? 'L' : 'R')];
 
 export function based(p, o, { tie, put }) {
-  const B = o.base, { h } = o, { rig } = p, form = bent(B, o), v = V(0, 0, 0), S = o.style ?? {}, bones = B.bones.map((q) => rig.id[q] ?? rig.id.hips), H0 = B.bones.indexOf('head'), J0 = B.bones.indexOf('jaw');
+  const B = o.base, { h } = o, { rig } = p, form = o.raw ? (q) => q : bent(B, o), v = V(0, 0, 0), S = o.style ?? {}, bones = B.bones.map((q) => rig.id[o.bones?.[q] ?? q] ?? rig.id.hips), H0 = B.bones.indexOf('head'), J0 = B.bones.indexOf('jaw');
   for (const part of opened(B)) {
-    let q = { ...part, A: part.A.slice() }; const horn = part.kind === 'horn'; if (!horn && S.calm) calmer(q, S.calm); if (LOD.q > 0.6 && !B.fine) q = finer(q); const n = q.P.length / 3, { A, w } = q, pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), a = new Float32Array(n), b = new Float32Array(n);
+    let q = { ...part, A: part.A.slice() }; const horn = part.kind === 'horn'; if (!horn && S.calm) calmer(q, S.calm); if (LOD.q > 0.6 && !B.fine) q = finer(q, B.pin); const n = q.P.length / 3, { A, w } = q, pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), a = new Float32Array(n), b = new Float32Array(n);
     const root = horn && V(...B.joints.head);
     for (let i = 0; i < n; i++) {
-      v.fromArray(q.P, i * 3); if (horn && S.horn !== 1) { const c = V(0.035 * Math.sign(v.x), 1.13, 0.68); v.sub(c).multiplyScalar(S.horn ?? 1).add(c); v.sub(root).multiplyScalar(S.head ?? 1).add(root); } else form(v, A[i * w + 4 + H0] + A[i * w + 4 + J0]);
+      v.fromArray(q.P, i * 3); if (horn && S.horn !== 1) { const c = V(0.035 * Math.sign(v.x), 1.13, 0.68); v.sub(c).multiplyScalar(S.horn ?? 1).add(c); v.sub(root).multiplyScalar(S.head ?? 1).add(root); } else form(v, H0 < 0 ? 0 : A[i * w + 4 + H0] + A[i * w + 4 + J0]);
       v.multiplyScalar(h).toArray(pos, i * 3);
       if (horn) continue; const own = o.paint && (S.paint ?? 1), x = q.P[i * 3], y = q.P[i * 3 + 1], z = q.P[i * 3 + 2], [dark, fur, pale] = [0, 1, 3].map((c) => A[i * w + c]), mine = own ? o.paint(Math.abs(x), y, z, [dark, fur, pale]) : [0, 0, 0], C = [dark, fur, pale].map((c, k) => lerp(c, mine[k], own || 0)), top = C.indexOf(Math.max(...C)); // always our main colour and one other, so that no line shows where the other changes
       a[i] = TAILOR.SLOT.skin; b[i] = TAILOR.SLOT[['dark', 'fur', 'inner'][top]]; uv[i * 2] = Math.min(1, sum(C)); uv[i * 2 + 1] = 1;
@@ -97,7 +97,9 @@ export function based(p, o, { tie, put }) {
     }
     if (!horn && o.shag) { const near = V(0, 0, 0), P = g.attributes.position, owner = (Q) => { let best = 0, d = 9; for (let i = 0; i < n; i += 1) { const e = near.fromBufferAttribute(P, i).distanceToSquared(Q); if (e < d) { d = e; best = i; } } return who(Q, best + from); }; for (const s of o.shag) tie(p, owner, () => put(p, shag(null, g, null, s), m('skin', 'plain', 'inner'), LOOSE)); }
   }
-  tie(p, 'head', () => { for (const { at, r } of B.eyes) { const s = Math.sign(at[0]), R0 = r * (S.eye ?? 1) * (S.head ?? 1) * h * (S.ball ?? 1), D = V(0.9 * s, 0.1, 0.36).normalize(), R = V(0, 1, 0).cross(D).normalize(), T = D.clone().cross(R), ball = new THREE.SphereGeometry(R0, 18, 12), P = ball.attributes.position, uv = ball.attributes.uv; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); uv.setXY(i, 0.5 + (v.dot(R) / R0) * 0.36, 0.5 + (v.dot(T) / R0) * 0.36); } ball.setAttribute('color', new THREE.BufferAttribute(new Float32Array(P.count).fill(0), 1)); const c = form(V(...at), 1).multiplyScalar(h).addScaledVector(D, -r * h * ((S.eye ?? 1) - 1) * 0.95); put(p, ball.translate(c.x, c.y, c.z), m('skin', 'plain', 'dark'), EYE); } });
+  if (o.beads === 'none') return null;
+  if (o.beads) tie(p, o.beads, () => { for (const { at, r } of B.eyes) { const [x, y, z] = at.map((c) => c * h), R0 = r * h; put(p, new THREE.SphereGeometry(R0, 14, 10).translate(x, y, z), m('dark', 'plain')); put(p, new THREE.SphereGeometry(R0 * 0.24, 8, 6).translate(x - Math.sign(x) * R0 * 0.3, y + R0 * 0.5, z + R0 * 0.76), m('linen', 'plain'), { kind: 3 }); } });
+  else tie(p, 'head', () => { for (const { at, r } of B.eyes) { const s = Math.sign(at[0]), R0 = r * (S.eye ?? 1) * (S.head ?? 1) * h * (S.ball ?? 1), D = V(0.9 * s, 0.1, 0.36).normalize(), R = V(0, 1, 0).cross(D).normalize(), T = D.clone().cross(R), ball = new THREE.SphereGeometry(R0, 18, 12), P = ball.attributes.position, uv = ball.attributes.uv; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); uv.setXY(i, 0.5 + (v.dot(R) / R0) * 0.36, 0.5 + (v.dot(T) / R0) * 0.36); } ball.setAttribute('color', new THREE.BufferAttribute(new Float32Array(P.count).fill(0), 1)); const c = form(V(...at), 1).multiplyScalar(h).addScaledVector(D, -r * h * ((S.eye ?? 1) - 1) * 0.95); put(p, ball.translate(c.x, c.y, c.z), m('skin', 'plain', 'dark'), EYE); } });
   if (o.horns) tie(p, 'head', () => { const M = headStand(o); for (const q of HORNS[o.horns]) for (const s of q.one ? [1] : [1, -1]) put(p, pipe(q.pts.map(([x, y, z]) => [x * s, y, z]), q.r, { n: Math.max(10, q.pts.length * 2), seg: 9 }).applyMatrix4(M), m(q.slot ?? 'horn', 'plain')); });
   if (o.tail && !o.tail.own) tie(p, ['hips', ...rig.tail], () => { // a tail of ours: a dock with a brush of hair
     const T = pipe(o.tail.pts, o.tail.r, { n: 26, seg: 10, front: [0, 1, 0] }), n = T.attributes.position.count; for (const k of ['slot', 'slot2']) T.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n).fill(TAILOR.SLOT.skin), 1)); for (let i = 0; i < n; i++) T.attributes.uv.setXY(i, 0, 1);

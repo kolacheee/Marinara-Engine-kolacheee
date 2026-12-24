@@ -29,11 +29,14 @@ const hairs = (start, n, len, wide, lean) => tile(start, 104, (g, wrap) => {
 /** rows of plates lapping over each other, tips down the picture */
 const lapped = (start, cols, rows, tip, quill) => tile(start, 60, (g, wrap) => {
   const w = N / cols, h = N / rows;
-  for (let r = rows - 1; r >= 0; r--) for (let c = 0; c < cols; c++) {
-    const x = (c + (r % 2 ? 0.5 : 0)) * w, y = (rows - 1 - r) * h, v = 150 + dice() * 50;
+  // from the bottom row up, so that each lies over the next; the bottom one again at the top, where the picture repeats
+  for (const r of [...Array(rows).keys(), 0].map((q, i) => (i === rows ? -1 : q))) for (let c = 0; c < cols; c++) {
+    if (r < 0 && !c) { g.beginPath(); g.rect(0, 0, N, h * tip); g.rect(0, N - h * 0.45, N, h); g.clip(); }
+    const x = (c + (r > 0 && r % 2 ? 0.5 : 0)) * w, y = (rows - 1 - Math.max(0, r)) * h, v = 150 + dice() * 50;
     wrap(x, y, h * 3, () => {
       const L = h * tip, q = g.createLinearGradient(0, -h * 0.4, 0, L); q.addColorStop(0, grey(v * 0.35)); q.addColorStop(0.6, grey(v)); q.addColorStop(0.94, grey(v * 1.25)); q.addColorStop(1, grey(v * 0.8));
-      g.fillStyle = q; g.beginPath(); g.moveTo(-w * 0.52, -h * 0.4); g.bezierCurveTo(-w * 0.56, L * 0.6, -w * 0.3, L * 0.95, 0, L); g.bezierCurveTo(w * 0.3, L * 0.95, w * 0.56, L * 0.6, w * 0.52, -h * 0.4); g.fill(); g.strokeStyle = grey(40, 0.8); g.lineWidth = 1.4; g.stroke();
+      g.fillStyle = q; g.beginPath(); g.moveTo(-w * 0.52, -h * 0.4); if (quill) { g.bezierCurveTo(-w * 0.56, L * 0.6, -w * 0.3, L * 0.95, 0, L); g.bezierCurveTo(w * 0.3, L * 0.95, w * 0.56, L * 0.6, w * 0.52, -h * 0.4); } else { g.bezierCurveTo(-w * 0.62, L * 0.42, -w * 0.2, L * 0.86, 0, L); g.bezierCurveTo(w * 0.2, L * 0.86, w * 0.62, L * 0.42, w * 0.52, -h * 0.4); } // a scale runs to a point
+      g.fill(); g.strokeStyle = grey(40, quill ? 0.8 : 0.5); g.lineWidth = 1.4; g.stroke();
       if (quill) { g.strokeStyle = grey(v * 0.6, 0.8); g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L * 0.9); g.stroke(); g.lineWidth = 0.7; for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, L * (0.1 + i * 0.1)); g.lineTo(s * w * 0.42, L * (0.24 + i * 0.1)); g.stroke(); } }
     });
   }
@@ -62,7 +65,7 @@ export const RELIEF = {
   pelt: hairs(7, 2400, 62, 2.5, 8),
   nap: hairs(11, 2600, 34, 1.7, 3),
   hide: cells(3, 120, (d, e, k, x, y) => 90 + 62 * Math.min(1, (e - d) / 7) + 14 * ripple(x, y, 3, 1) * ripple(x, y, -1, 4) + k * 14),
-  scale: lapped(5, 10, 14, 1.35, false),
+  scale: lapped(5, 9, 10, 1.5, false),
   plume: lapped(9, 7, 8, 1.6, true),
   shell: cells(13, 60, (d, e, k, x, y) => 128 + 14 * ripple(x, y, 1, 2) * ripple(x, y, 3, -1) - 46 * Math.exp(-d * d / 5) + k * 6),
   rock: cells(17, 46, (d, e, k, x, y) => 96 + 60 * k + 30 * Math.min(1, (e - d) / 5) + 12 * ripple(x, y, 7, 3) * ripple(x, y, -4, 9) + (dice() - 0.5) * 22),
@@ -87,7 +90,7 @@ const STUFF = {
   nap: ['nap', 4.2, 0.05, 0.14, 0.07, 16, 0.2, 0],
   hide: ['hide', 2.6, 0.3, 0.2, 0.08, 18, 0.14, 0],
   pebble: ['hide', 6.5, 0.4, 0.26, 0.08, 20, 0.16, 0],
-  scales: ['scale', 2.8, 0.45, 0.3, 0.2, 34, 0.16, 0],
+  scales: ['scale', 2.6, 0.34, 0.24, 0.16, 30, 0.16, 0],
   plumes: ['plume', 2.7, 0.45, 0.4, 0.07, 18, 0.22, 0],
   shell: ['shell', 2.6, 0.3, 0.16, 0.5, 46, 0.22, 0.12],
   stone: ['rock', 2.2, 0.9, 0.5, 0.04, 10, 0.08, 0],

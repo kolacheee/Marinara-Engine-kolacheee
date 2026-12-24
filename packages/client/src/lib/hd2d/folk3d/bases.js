@@ -1,9 +1,13 @@
 // @ts-nocheck
 // The animals drawn from somebody else's model (base.js), and how each is restyled.
 import { smooth } from './anatomy.js';
+import bat from './bases/bat.js';
 import bear from './bases/bear.js';
+import mamba from './bases/mamba.js';
+import crab from './bases/crab.js';
 import doe from './bases/doe.js';
 import donkey from './bases/donkey.js';
+import dragon from './bases/dragon.js';
 import elk from './bases/elk.js';
 import hippo from './bases/hippo.js';
 import rat from './bases/rat.js';
@@ -66,4 +70,21 @@ export const REX = {
 export const SHARK = {
   base: shark, h: 0.72, legless: 1, len: 0.6, chest: 0.24, waist: 0.2, hip: 0.15, headS: 1.1, neckR: 0.15, headAt: [0, 0.88, 0.9], style: { ...STYLE, head: 1.03, muzzle: 1, chest: 0, waist: 0, slim: 1, hoof: 1, eye: 1.5, horn: 1 }, air: { high: 0.3, bob: 0.04, swim: 0.9 }, stride: 0.1,
   paint: (x, y, z) => { const line = 0.8 + (z > 1 ? 0.25 + (z - 1) * 0.04 : z > 0.2 ? 0.25 : 0.25 - (z - 0.2) * 0.14); return [0, 0.35 * smooth(line + 0.12, line + 0.4, y), smooth(line + 0.02, line - 0.02, y) * smooth(0.32, 0.26, x) * smooth(-0.98, -0.9, z)]; },
+};
+/** where a base's wings leave the body, bend and end, in metres */
+export const wingsOf = (Q) => Q.base.joints.wing.map((q) => q.map((c) => c * Q.h));
+export const DRAGON = {
+  base: dragon, h: 1.2, len: 0.92, chest: 0.36, waist: 0.3, hip: 0.3, leg: 0.1, stance: 0.33, headS: 1.6, neckR: 0.18, claws: 1, headAt: [0, 1.6, 1.3], stride: 0.08, style: { ...STYLE, chest: 0.01, waist: 0, slim: 1, hoof: 1.08, eye: 1.2, ball: 1, head: 1.12, muzzle: 0.97, calm: 0, paint: 1 },
+  paint: (x, y, z, [deep, web, bone]) => { const belly = 0.9 * smooth(0.17, 0.1, x) * smooth(0.36, 0.44, y) * (z > 0.45 ? smooth(-0.03, 0.05, (z - 0.52) * 0.78 - (y - 0.62) * 0.4) * smooth(1.26, 1.16, y) : smooth(0.56, 0.5, y) * smooth(-0.5, -0.35, z)), back = 0.75 * smooth(0.2, 0.05, x) * smooth(0.86, 1.0, y + max(0, -0.3 - z) * 0.42) * (1 - smooth(0.9, 1.1, z)); return [0.42 * deep * (1 - web) * (1 - smooth(0.24, 0.18, x) * smooth(0.4, 0.5, z) * smooth(1.05, 0.98, z)), max(web, back * (1 - bone)), max(bone, belly * (1 - web))]; },
+};
+/** the same animal at another height at the shoulder */
+export const resized = (Q, h, style = {}) => { const k = h / Q.h, up = (v) => (Array.isArray(v) ? v.map(up) : v * k), R = { ...Q, style: { ...Q.style, ...style } }; for (const w of ['h', 'len', 'chest', 'waist', 'hip', 'leg', 'stance', 'headS', 'neckR', 'headAt', 'stride']) R[w] = up(Q[w]); return R; };
+/** a snake's head, at the end of the coiled body in shades.js */
+export const MAMBA = { base: mamba, h: 1, raw: 1, beads: 'none', paint: (x, y, z, T) => T, style: { ...STYLE, calm: 0, paint: 1 } };
+export const CRAB = { base: crab, h: 1, raw: 1, beads: 'hips', paint: (x, y, z, T) => T, style: { ...STYLE, calm: 0, paint: 1 } };
+export const BAT = {
+  base: bat, h: 0.86, two: 0.001, len: 0.5, chest: 0.24, waist: 0.2, hip: 0.18, leg: 0.03, stance: 0.12, headS: 0.8, neckR: 0.13, headAt: [0, 0.95, 0.4], stride: 0, style: { ...STYLE, chest: 0, waist: 0, slim: 1, hoof: 1, head: 1.2, ear: 1.25, eye: 1.25, calm: 1, paint: 1 },
+  paint: (x, y, z, T) => T,
+  fur: (x, y, z, head) => (head > 0.5 ? 0.012 * smooth(0.42, 0.34, z) * smooth(1.2, 1.12, y) : y < 0.36 || x > 0.3 ? 0 : 0.026 * smooth(0.36, 0.5, y) * smooth(0.3, 0.2, x)),
+  shag: [{ n: 620, l: 0.08, w: 0.007, lift: 0.3, curl: 0.3, stray: 0.5, where: (x, y, z) => smooth(0.5, 0.64, y) * smooth(0.98, 0.9, y) * smooth(0.02, 0.1, z) * smooth(0.34, 0.3, z) * smooth(0.22, 0.16, abs(x)), flow: (x) => [x * 2, -1, 0.1] }],
 };
