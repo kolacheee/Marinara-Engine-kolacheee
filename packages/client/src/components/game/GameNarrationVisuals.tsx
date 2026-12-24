@@ -41,6 +41,7 @@ export function CroppedAvatar({
 export function PartyOverlayBox({
   line,
   avatar,
+  figure,
   color,
   colorClassName,
   nameColor,
@@ -49,6 +50,8 @@ export function PartyOverlayBox({
 }: {
   line: PartyDialogueLine;
   avatar: SpeakerAvatarInfo | null;
+  /** Stands in for somebody without a picture. */
+  figure?: ReactNode;
   color?: string;
   /** Marks a speaker's own dialogue color so Apply preset colors keeps it. */
   colorClassName?: string;
@@ -88,6 +91,10 @@ export function PartyOverlayBox({
           crop={avatar.crop}
           className="mt-0.5 h-7 w-7 shrink-0 rounded-full border border-white/15"
         />
+      ) : figure ? (
+        <span className="relative mt-0.5 h-7 w-7 shrink-0 overflow-hidden rounded-full border border-white/15 bg-white/10">
+          {figure}
+        </span>
       ) : (
         <img
           src="/npc-silhouette.svg"

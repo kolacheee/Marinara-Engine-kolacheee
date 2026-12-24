@@ -1,4 +1,4 @@
-import { figureLook } from "./figure-look";
+import { figureLook, figureLookQuery, type EquippedWeapon, type FigureLook } from "./figure-look";
 
 /** Words in a name that say what somebody is, not who: not enough to find them in the story by. */
 const NO_NAME = new Set(["the", "old", "young", "man", "woman", "boy", "girl", "from", "with", "lady", "lord"]);
@@ -104,3 +104,64 @@ export const nameLook = (name: string, kit?: string | null) =>
     : LABOR.test(name) && !/\b(?:woman|girl|lady)\b/i.test(name)
       ? `${name}, a man wearing a vest`
       : name;
+
+/** What a card says of somebody, with what the story says where the card leaves open how they look or whether they are a
+ *  man or a woman. */
+export function aboutWithStory(name: string, about: string | undefined, story: readonly string[]): string | undefined {
+  const known = figureLook(about);
+  if (known.fem !== undefined) return about;
+  const fem = Object.keys(known).length ? toldFem(name, story) : undefined;
+  const told = Object.keys(known).length
+    ? fem === undefined
+      ? ""
+      : fem
+        ? "A woman."
+        : "A man."
+    : toldLook(name, story);
+  return told ? [told, about].filter(Boolean).join(" ") : about;
+}
+
+/** Men whose first name ends as a woman's often does. */
+const HIS =
+  /^(?:luca|joshua|ezra|noah|elijah|jonah|micah|nikita|ilya|misha|sasha|andrea|garth|blaine|wayne|shane|dane|zane|duane|jermaine|antoine|etienne|owen|bowen|rowen|gawaine|rhys|emrys|louis|dennis)$/i;
+/** A name alone makes some likelier a woman: a picture for "Marta" is likelier right as a woman's than as whoever the
+ *  name happens to make. */
+export function femByName(name: string): true | undefined {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return (!HIS.test(first) && /(?:a|elle|enne|ette|ine|lyn|wen|ys)$/iu.test(first)) || undefined;
+}
+
+/** A companion's look for their figure (figureLookQuery), the same wherever they are drawn: in the party, in the reserve
+ *  and on the board they were hired from. */
+export function companionLook(
+  name: string,
+  about: string | undefined,
+  weapon?: EquippedWeapon,
+  kit?: string | null,
+): string {
+  const query = figureLookQuery(about, weapon, kit);
+  const look = (query ? JSON.parse(query) : {}) as FigureLook;
+  look.fem ??= femByName(name);
+  return look.fem === undefined ? query : JSON.stringify(look);
+}
+
+/** Whether a fight's foes were told as men or as women all together ("two men step out"), by the last who spoke of it. */
+function toldGroup(story: readonly string[]): boolean | undefined {
+  for (const text of story.slice(-3).reverse()) {
+    const men = /\b(?:men|guys|lads|brothers|gentlemen)\b/i.test(text);
+    const women = /\b(?:women|ladies|sisters|girls)\b/i.test(text);
+    if (men !== women) return women;
+  }
+  return undefined;
+}
+
+/** How a foe looks: what the story told, over what their name says. A beard in the name settles it. */
+export function foeLook(name: string, story: readonly string[]): FigureLook | undefined {
+  const called = figureLook(name);
+  const told = figureLook(toldLook(name, story));
+  const look: FigureLook = { ...called, ...told };
+  if (called.beard) Object.assign(look, { fem: false, beard: called.beard });
+  look.fem ??= toldGroup(story);
+  if (look.fem === undefined) delete look.fem;
+  return Object.keys(look).length ? look : undefined;
+}

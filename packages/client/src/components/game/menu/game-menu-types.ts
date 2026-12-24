@@ -15,7 +15,15 @@ export interface GameMenuRoster {
   company: number;
   companyMax: number;
   /** `hurt` is the health they are short of. */
-  reserves: Array<GameMenuMember & { level?: number; className?: string; hurt?: number }>;
+  reserves: Array<
+    GameMenuMember & {
+      level?: number;
+      className?: string;
+      hurt?: number;
+      /** Their walk sheet, the same as in the party. */
+      sheet?: string;
+    }
+  >;
   /** Members who may be sent to the reserve (not the player, nor another room player). */
   movable: ReadonlySet<string>;
   campFull: boolean;

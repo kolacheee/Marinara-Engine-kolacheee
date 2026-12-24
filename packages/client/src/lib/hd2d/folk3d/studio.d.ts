@@ -1,6 +1,6 @@
 import type { Recipe } from "./recipe.js";
 export type StudioView = "whole" | "face" | "feature" | "head" | "back" | "bust" | "legs" | "hands" | "pose";
-export type FigureView = Exclude<StudioView, "pose"> | "card";
+export type FigureView = Exclude<StudioView, "pose"> | "card" | "badge";
 /** Who a foe is, as a fight's 3D scene is told (board3d/scene.d.ts `who`). */
 export interface FoeLook {
   id: string;

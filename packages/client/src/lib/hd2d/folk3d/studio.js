@@ -12,7 +12,7 @@ import { petSize, splitPet } from './pet.js';
 
 const CELL = [120, 240], TURNS = { down: 0, left: -Math.PI / 2, right: Math.PI / 2, up: Math.PI }, TALLEST = 2.3;
 /** what a thumbnail looks at: the height of its middle and how much height it shows, in the person's own size; turn */
-const VIEWS = { pose: [.93, 2.1, .42], whole: [.98, 2.2, .35], face: [1.52, .4, .16], feature: [1.505, .27, .12], head: [1.56, .74, .45], back: [1.1, 1.7, 2.5], bust: [1.3, 1.02, .4], card: [1.24, 1.16, .32], legs: [.5, 1.16, .5], hands: [1, 1.9, .7] };
+const VIEWS = { pose: [.93, 2.1, .42], whole: [.98, 2.2, .35], face: [1.52, .4, .16], feature: [1.505, .27, .12], head: [1.56, .74, .45], badge: [1.57, .5, .3], back: [1.1, 1.7, 2.5], bust: [1.3, 1.02, .4], card: [1.24, 1.16, .32], legs: [.5, 1.16, .5], hands: [1, 1.9, .7] };
 
 export function studio() {
   const canvas = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); R.setPixelRatio(1); R.setClearColor(0, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
@@ -25,7 +25,7 @@ export function studio() {
   const draw = () => { if (R.getContext().isContextLost()) gone = true; const lift = LIFT.value; LIFT.value = 0; R.render(S, cam); LIFT.value = lift; };
   const shoot = (fig, turn, to, w, h, dx = 0, dy = 0) => { fig.root.rotation.y = turn; S.add(fig.root); draw(); S.remove(fig.root); to.clearRect(dx, dy, w, h); to.drawImage(canvas, 0, 0, w, h, dx, dy, w, h); };
   /** headK and tall move the face about: where the camera has to look for this person */
-  const frameOf = (who, view) => { const [mid, span, turn] = VIEWS[view] ?? VIEWS.whole, k = who.headK ?? 1, high = view === 'face' || view === 'feature' || view === 'head'; return [(high ? 1.44 + (mid - 1.44) * k : mid) * who.tall, span * who.tall * (high ? k : 1), turn]; };
+  const frameOf = (who, view) => { const [mid, span, turn] = VIEWS[view] ?? VIEWS.whole, k = who.headK ?? 1, high = view === 'face' || view === 'feature' || view === 'head' || view === 'badge'; return [(high ? 1.44 + (mid - 1.44) * k : mid) * who.tall, span * who.tall * (high ? k : 1), turn]; };
   return {
     get lost() { return gone; },
     /** a live person: draw(ctx, w, h, { dt, turn, speed, zoom 0..1 }) */

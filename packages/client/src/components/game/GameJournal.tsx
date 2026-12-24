@@ -33,6 +33,7 @@ import {
   Palette,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { PersonFigure } from "./GameHud";
 import { GAME_WINDOW_CONTENT_CLASS } from "../../lib/chat-widget-colors";
 import { api } from "../../lib/api-client";
 import { toastError } from "../../lib/error-text";
@@ -96,6 +97,8 @@ interface GameJournalProps {
   rulesetPin?: unknown;
   npcs?: GameNpc[];
   onClose: () => void;
+  /** What is known of somebody's looks, for the figure of whoever has no portrait. */
+  lookOf?: (npcName: string) => string | undefined;
   onNpcPortraitClick?: (npcName: string) => void;
   onNpcPortraitGenerate?: (npcName: string) => void;
   npcPortraitGenerationEnabled?: boolean;
@@ -236,6 +239,7 @@ export function GameJournal({
   rulesetPin,
   npcs,
   onClose,
+  lookOf,
   onNpcPortraitClick,
   onNpcPortraitGenerate,
   npcPortraitGenerationEnabled = false,
@@ -521,6 +525,7 @@ export function GameJournal({
           <NpcsView
             npcLog={journal.npcLog}
             npcs={journalNpcs}
+            lookOf={lookOf}
             onNpcPortraitClick={onNpcPortraitClick}
             onNpcPortraitGenerate={onNpcPortraitGenerate}
             npcPortraitGenerationEnabled={npcPortraitGenerationEnabled}
@@ -730,6 +735,7 @@ function reputationLabel(rep: number): { text: string; color: string } {
 function NpcsView({
   npcLog,
   npcs,
+  lookOf,
   onNpcPortraitClick,
   onNpcPortraitGenerate,
   npcPortraitGenerationEnabled,
@@ -744,6 +750,8 @@ function NpcsView({
 }: {
   npcLog: Array<{ npcName: string; interactions: string[] }>;
   npcs?: GameNpc[];
+  /** What is known of somebody's looks, for the figure of whoever has no portrait. */
+  lookOf?: (npcName: string) => string | undefined;
   onNpcPortraitClick?: (npcName: string) => void;
   onNpcPortraitGenerate?: (npcName: string) => void;
   npcPortraitGenerationEnabled?: boolean;
@@ -833,11 +841,11 @@ function NpcsView({
                       <img
                         src={entry.npc.avatarUrl}
                         alt={name}
-                        className="h-6 w-6 rounded-full object-cover ring-1 ring-white/10 transition-colors hover:ring-white/25"
+                        className="h-8 w-8 rounded-full object-cover ring-1 ring-white/10 transition-colors hover:ring-white/25"
                       />
                     ) : (
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[0.6rem] font-semibold text-white/60 ring-1 ring-white/10 transition-colors hover:ring-white/25">
-                        {name[0]?.toUpperCase() ?? "?"}
+                      <div className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white/10 text-[0.6rem] font-semibold text-white/60 ring-1 ring-white/10 transition-colors hover:ring-white/25">
+                        <PersonFigure name={name} about={lookOf?.(name)} fallback={name[0]?.toUpperCase() ?? "?"} />
                       </div>
                     )}
                   </button>
@@ -861,10 +869,10 @@ function NpcsView({
                   )}
                 </div>
               ) : entry.npc.avatarUrl ? (
-                <img src={entry.npc.avatarUrl} alt={name} className="h-6 w-6 shrink-0 rounded-full object-cover" />
+                <img src={entry.npc.avatarUrl} alt={name} className="h-8 w-8 shrink-0 rounded-full object-cover" />
               ) : (
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-[0.6rem] font-semibold text-white/60">
-                  {name[0]?.toUpperCase() ?? "?"}
+                <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-[0.6rem] font-semibold text-white/60">
+                  <PersonFigure name={name} about={lookOf?.(name)} fallback={name[0]?.toUpperCase() ?? "?"} />
                 </div>
               )}
               <span className="flex-1 text-xs font-medium text-white/80">

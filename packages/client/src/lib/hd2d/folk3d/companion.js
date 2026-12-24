@@ -4,7 +4,7 @@
 import { person, Solo, TAILOR } from "./folk.js";
 import { foe } from "./foes.js";
 import { PARTIES } from "./party.js";
-import { CLOTHES, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from "./recipe.js";
+import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from "./recipe.js";
 
 const { SLOT } = TAILOR;
 /** whose wardrobe each setting dips into, and what companions of the fantasy one are */
@@ -77,6 +77,7 @@ export function companion(kit, name, look) {
 }
 export const companionFigure = (kit, name, q, look) => new Solo(companion(kit, name, look), { q });
 
+const ARMOURED = new Set(["mail", "plate", "lamellar"]);
 /** nothing told but that they are one of the townsfolk */
 const FOLK = Object.freeze({ folk: true });
 const HEX = /^#[0-9a-f]{6}$/,
@@ -109,6 +110,10 @@ const PLAIN = {
       cyberpunk: ["sundress", "dressy"],
       space_opera: ["sundress", "dressy"],
       post_apocalyptic: ["sundress", "dressy"],
+      "*": ["gown", "gown"],
+    },
+    longdress: {
+      wuxia_xianxia: ["ruqun", "qun"],
       "*": ["gown", "gown"],
     },
     jacket: {
@@ -156,6 +161,15 @@ const PLAIN = {
       "*": ["tunic"],
     },
   },
+  /** a hat nobody says more of */
+  HAT = {
+    wuxia_xianxia: "douli",
+    the_1920s: "fedora",
+    modern_day: "fedora",
+    cyberpunk: "fedora",
+    space_opera: "peaked",
+    post_apocalyptic: "leathercap",
+  },
   deeper = (h) =>
     "#" +
     [1, 3, 5]
@@ -190,7 +204,7 @@ export function dressed(kit, L, make) {
     cut = Object.hasOwn(PLAIN, L.top ?? "") ? (PLAIN[L.top][kit] ?? PLAIN[L.top]["*"]) : null,
     top = cut ? cut[0] : know("top", L.top),
     bottom = know("bottom", L.bottom) ?? cut?.[1] ?? null,
-    hat = know("hat", L.hat),
+    hat = know("hat", L.hat === "hat" ? (HAT[kit] ?? "cap") : L.hat),
     beard = know("beard", L.beard),
     told = hair || hex(L.hairColor);
   if (hat) R = wear(R, "hat", hat);
@@ -222,11 +236,19 @@ export function dressed(kit, L, make) {
   if (bottom) R = wear(R, "bottom", bottom);
   for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : [])
     if (CLOTHES.extra.includes(x) && !R.parts.includes("extra:" + x)) R = toggle(R, "extra:" + x);
-  if (GEAR.arms.includes(L.arm)) {
-    const arm = L.arm === "sword" && kit === "wuxia_xianxia" ? "jian" : L.arm;
+  // nobody in mail or plate goes about with a wizard's staff nobody spoke of
+  const staffed = !L.arm && ARMOURED.has(top) && R.parts.some((x) => /^extra:(orb)?staff$/.test(x));
+  const held = staffed ? "sword" : L.arm;
+  if (GEAR.arms.includes(held)) {
+    const arm = held === "sword" && kit === "wuxia_xianxia" ? "jian" : held;
     R = {
       ...R,
-      parts: [...R.parts.filter((x) => !GEAR.arms.includes(x.slice(6)) || !x.startsWith("extra:")), "extra:" + arm],
+      parts: [
+        ...R.parts.filter(
+          (x) => !x.startsWith("extra:") || !(GEAR.arms.includes(x.slice(6)) || GEAR.hands.includes(x.slice(6))),
+        ),
+        "extra:" + arm,
+      ],
     };
   }
   const hc = hex(L.hairColor) ?? (L.old ? "#a8a4a4" : null);
@@ -238,19 +260,26 @@ export function dressed(kit, L, make) {
     col.top = L.topColor;
     col.trim = lighter(L.topColor, 0.35);
   }
+  // a coat or a jacket of no told colour is a sober one, not the seed's pink
+  else if (/^(coat|jacket|longcoat|trench)$/.test(L.top ?? "") && !R.fem) {
+    col.top = ["#4a3c32", "#3a4048", "#54483a", "#40362f"][R.parts.length % 4];
+    col.trim = lighter(col.top, 0.35);
+  }
   if (hex(L.bottomColor)) col.bottom = L.bottomColor;
   else if (
     hex(L.topColor) &&
     /^bottom:(robeskirt|qun|robes|gown|dressy|tassel)$/.test(R.parts.find((x) => x.startsWith("bottom:")) ?? "")
   )
     col.bottom = deeper(L.topColor);
-  if (hat && hex(L.hatColor)) col.accent = L.hatColor;
+  if (hat && hex(L.hatColor))
+    col[/^(fedora|flatcap)$/.test(hat) ? "trim" : hat === "douli" ? "wood" : "accent"] = L.hatColor;
   if (hex(L.skin)) col.skin = L.skin;
   if (hex(L.eyes)) {
     face.iris = L.eyes;
     delete face.iris2;
   }
   if (L.old && !L.kid) face.mark = "elder";
+  if (FACE_PARTS.mark.includes(L.mark)) face.mark = L.mark;
   const kid = L.kid === true;
   if (kid)
     R = {

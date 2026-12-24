@@ -140,7 +140,7 @@ import { useOverhaulMobile } from "../../stores/overhaul.store";
 import { OvMobileMessageSheet, useLongPress } from "../overhaul/MobileMessageSheet";
 import { WindowTitle } from "../../lib/theme-slots";
 import { Spinner } from "../ui/Spinner";
-import { SpeakerFigure, StoryKey } from "./GameHud";
+import { PersonFigure, SpeakerFigure, StoryKey } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { useMatchMedia } from "../../hooks/use-match-media";
 import { GameActionsButton, type GameActionHandlers } from "./GameActionsSheet";
@@ -5918,6 +5918,15 @@ export function GameNarration({
                     <PartyOverlayBox
                       line={displayedLine}
                       avatar={charAvatar}
+                      figure={
+                        hud && (
+                          <PersonFigure
+                            name={line.character}
+                            about={hud.looks(line.character)}
+                            fallback={<img src="/npc-silhouette.svg" alt="" className="h-full w-full object-cover" />}
+                          />
+                        )
+                      }
                       color={charColor}
                       colorClassName={dialogueColorClass(charColor)}
                       nameColor={charNameColor}
