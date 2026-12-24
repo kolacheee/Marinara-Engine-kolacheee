@@ -19,7 +19,6 @@ import {
 import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
 import { usePartyWalkers } from "./PartySpriteArt";
 import { isTouchDevice } from "../../lib/touch-device";
-import { cn } from "../../lib/utils";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 /** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
@@ -282,56 +281,51 @@ export function Overworld3dView({
       <div ref={hostRef} className="absolute inset-0" />
       {ready && nearNode && onGather && (
         <div
-          className="pointer-events-auto absolute bottom-[38%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-md border border-amber-200/60 bg-black/70 px-3 py-1.5 text-sm text-amber-50 shadow-lg"
+          className="gm-skin gm-prompt pointer-events-auto absolute bottom-[38%] left-1/2 -translate-x-1/2"
           // above the narration box when it reaches higher than the prompt's usual place (playtest, 2026-12-23)
           style={narrationCover ? { bottom: `max(38%, ${narrationCover + 8}px)` } : undefined}
           data-gather-prompt={nearNode.id}
         >
-          {!touch && (
-            <kbd className="relative grid h-6 w-6 place-items-center rounded border border-amber-200/70 text-xs font-semibold">
-              {localizeUi("ui.game.overworld3dview.e")}
-              <svg className="absolute -inset-1 h-8 w-8 -rotate-90" viewBox="0 0 32 32" aria-hidden="true">
-                <circle
-                  cx="16"
-                  cy="16"
-                  r="14"
-                  fill="none"
-                  stroke="rgba(253,230,138,.9)"
-                  strokeWidth="2.5"
-                  strokeDasharray={`${hold * 88} 88`}
-                />
-              </svg>
-            </kbd>
-          )}
-          <span>
-            {/* a phone has no E key to hold: the button beside the name does it */}
-            {touch
-              ? nearNode.item
-              : t(
-                  nearNode.kind === "waystone"
-                    ? "game.overworld3d.waystoneHold"
-                    : nearNode.kind === "fish"
-                      ? "game.overworld3d.gatherHoldFish"
-                      : "game.overworld3d.gatherHold",
-                  { item: nearNode.item ?? "" },
-                )}
-          </span>
-          <button
-            type="button"
-            className={cn(
-              "rounded border border-amber-200/50 hover:bg-amber-200/20",
-              touch ? "min-h-10 px-4 text-sm" : "px-2 py-0.5 text-xs",
+          <div className="gm-prompt__box">
+            {!touch && (
+              <kbd className="gm-key relative">
+                {localizeUi("ui.game.overworld3dview.e")}
+                <svg className="absolute -inset-1 h-8 w-8 -rotate-90" viewBox="0 0 32 32" aria-hidden="true">
+                  <circle
+                    cx="16"
+                    cy="16"
+                    r="14"
+                    fill="none"
+                    stroke="var(--gm-gold)"
+                    strokeWidth="2.5"
+                    strokeDasharray={`${hold * 88} 88`}
+                  />
+                </svg>
+              </kbd>
             )}
-            onClick={() => void take(nearNode)}
-          >
-            {t(
-              nearNode.kind === "waystone"
-                ? "game.overworld3d.waystoneButton"
-                : nearNode.kind === "fish"
-                  ? "game.overworld3d.fishButton"
-                  : "game.overworld3d.gatherButton",
-            )}
-          </button>
+            <span>
+              {/* a phone has no E key to hold: the button beside the name does it */}
+              {touch
+                ? nearNode.item
+                : t(
+                    nearNode.kind === "waystone"
+                      ? "game.overworld3d.waystoneHold"
+                      : nearNode.kind === "fish"
+                        ? "game.overworld3d.gatherHoldFish"
+                        : "game.overworld3d.gatherHold",
+                    { item: nearNode.item ?? "" },
+                  )}
+            </span>
+            <button type="button" onClick={() => void take(nearNode)}>
+              {t(
+                nearNode.kind === "waystone"
+                  ? "game.overworld3d.waystoneButton"
+                  : nearNode.kind === "fish"
+                    ? "game.overworld3d.fishButton"
+                    : "game.overworld3d.gatherButton",
+              )}
+            </button>
+          </div>
         </div>
       )}
       {!ready && (

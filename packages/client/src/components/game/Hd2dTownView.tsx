@@ -88,12 +88,7 @@ const SCENE_CSS = `
 .hd2d-sky{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(640px,70%);height:auto;pointer-events:none;z-index:2}
 @media (max-width:639px){.hd2d-sky{top:auto;bottom:54px;width:calc(100% - 24px)}}
 .hd2d-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
-.hd2d-prompt{position:absolute;left:50%;bottom:max(34%,calc(var(--hd2d-cover,0px) + 10px));transform:translateX(-50%);z-index:6;display:flex;gap:6px;max-width:calc(100% - 24px)}
-.hd2d-prompt[hidden]{display:none}
-.hd2d-prompt button{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.75);color:#fffbeb;border:1px solid rgba(253,230,138,.4);border-radius:8px;padding:6px 12px;font:500 14px var(--mari-font-ui),system-ui,sans-serif;cursor:pointer}
-.hd2d-prompt button:hover{background:rgba(40,32,16,.85)}
-.hd2d-prompt kbd{display:grid;place-items:center;width:24px;height:24px;border:1px solid rgba(253,230,138,.7);border-radius:4px;font:600 12px var(--mari-font-ui),system-ui,sans-serif}
-@media (hover:none) and (pointer:coarse){.hd2d-prompt button{min-height:44px}.hd2d-prompt kbd{display:none}}
+.hd2d-prompt{position:absolute;left:50%;bottom:max(34%,calc(var(--hd2d-cover,0px) + 10px));transform:translateX(-50%);z-index:6}
 .hd2d-tap{display:none}
 .hd2d-busy{position:absolute;inset:0;display:grid;place-items:center;color:#d8cfc4;background:#0b0c10;font:15px system-ui,sans-serif;z-index:4;transition:opacity .3s}
 .hd2d-busy.off{opacity:0;pointer-events:none}

@@ -47,7 +47,7 @@ let paused = false, disposed = false, partySheets = opts.partySheets ?? null;
 // keys move the party only while the town view holds the focus, so typing in the chat never walks it
 // (a button pressed in a side panel keeps the focus: letters mean nothing to it, so the walking keys still walk)
 const owns = (e) => { if (paused) return false; const on = document.activeElement; return on === renderer.domElement || on === document.body || (/^Key[WASDE]$/.test(e?.code ?? '') && !e.ctrlKey && !e.metaKey && !e.altKey && !!on?.matches?.('button, a, [role="tab"]') && !on.closest('[aria-modal="true"]')); };   // (a pressed button that left the page leaves the focus on nothing: the keys are the town's again)
-host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
+host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="gm-skin gm-prompt hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 setKitPeriod(opts.townKit);
 const XK = extKitFor(opts.townKit || opts.kit);   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
@@ -2196,7 +2196,7 @@ function useHere() {
 // The line over the scene that says what is at hand. Each part is a button, so a phone can press what a keyboard types.
 let promptKey = '', talkTicks = 0;
 function showPrompt(parts) { const pr = $('prompt'), key = parts ? parts.map(([id, name]) => `${id}:${name || ''}`).join('|') : ''; if (key === promptKey) return; promptKey = key; pr.hidden = !parts;
-  pr.replaceChildren(...(parts || []).map(([id, name, code]) => { const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.textContent = opts.promptText?.(id, name) ?? name ?? id; if (code) { const k = document.createElement('kbd'); k.textContent = code.slice(3); b.prepend(k); }
+  pr.replaceChildren(...(parts || []).map(([id, name, code]) => { const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.textContent = opts.promptText?.(id, name) ?? name ?? id; if (code) { const k = document.createElement('kbd'); k.className = 'gm-key'; k.textContent = code.slice(3); b.prepend(k); }
     b.addEventListener('click', () => { renderer.domElement.focus({ preventScroll: true }); if (code && !(IN && IN.W.press(code))) useHere(); }); return b; })); }
 const talkTurn = () => talkTicks++ % 8 === 0;   // who is near changes slowly: no need to look every frame
 function promptTalk(who) { const goods = who && (who.kind === 'stall' || who.kind === 'company');

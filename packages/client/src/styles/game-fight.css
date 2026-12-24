@@ -894,7 +894,7 @@
 }
 .gm-ruleorder {
   width: var(--gm-side);
-  max-height: calc(100svh - 18rem);
+  max-height: calc(var(--mari-visual-viewport-height, 100svh) - 18rem);
   padding: 0.75rem 0.875rem;
   overflow-y: auto;
   scrollbar-color: var(--gm-line-soft) transparent;
@@ -1159,7 +1159,7 @@
 }
 .gm-rulewin {
   width: min(100%, 30rem);
-  max-height: min(27rem, 100svh - 16rem);
+  max-height: min(27rem, var(--mari-visual-viewport-height, 100svh) - 16rem);
   align-self: flex-end;
 }
 .gm-rulewin > header {
@@ -1396,7 +1396,7 @@
     display: none;
   }
   .gm-ruleorder {
-    max-height: calc(100svh - 11rem);
+    max-height: calc(var(--mari-visual-viewport-height, 100svh) - 11rem);
     padding: 0.5rem;
   }
   .gm-ruleorder .gm-portrait,
@@ -1436,7 +1436,7 @@
   }
   .gm-rulewin {
     width: 21rem;
-    max-height: calc(100svh - 8rem);
+    max-height: calc(var(--mari-visual-viewport-height, 100svh) - 8rem);
   }
   .gm-boardhint {
     bottom: 5.25rem;
