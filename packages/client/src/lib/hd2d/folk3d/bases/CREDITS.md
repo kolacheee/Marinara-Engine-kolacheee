@@ -28,6 +28,14 @@ new joints and movements.
 
 # People
 
-- `face.js`, `body.js` and `parts.js` (a hand, a fist, an ear, a bare trunk): measured from the base mesh of
+- `body.js` (the shapes of the bodies): blended from
+  ["Body Types Basemesh (READ DESCRIPTION)"](https://sketchfab.com/3d-models/body-types-basemesh-read-description-7eb782a9d9a64031a1784d9a19aadf13)
+  by [Seifert](https://sketchfab.com/Peter_Seifert), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and from the MakeHuman
+  base mesh below. What was changed: measured as outlines round our own skeleton, blended with each other, curves softened.
+- `face.js` (the shape of the face): measured from
+  ["Free Pack - Anime Head"](https://sketchfab.com/3d-models/free-pack-anime-head-b79f0e54a7eb48afaa1b33db6d11f971) by
+  [PolyOne Studio](https://sketchfab.com/polyone), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). What was changed:
+  eyes and ears closed, landmarks moved, the lower face set back, smoothed; the picture is not used.
+- `parts.js` (a hand, a fist, an ear, a bare trunk): measured from the base mesh of
   [MakeHuman](https://static.makehumancommunity.org/) and its body shapes, as shipped with MPFB2, released under
   [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). What was changed: peoples averaged, reshaped and simplified for this game.

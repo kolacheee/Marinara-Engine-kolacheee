@@ -2618,7 +2618,7 @@ function CombatMechanicsPanel({
     <ul className={cn("gm-mechanics", chargingOnly && "is-charging")}>
       {shown.map(({ mechanic, interval, charging }, index) => (
         <li key={`${mechanic.name}-${index}`}>
-          <b>{mechanic.name}</b>{" "}
+          {chargingOnly && <small>{localizeUi("ui.game.combatmechanicspanel.now")}</small>} <b>{mechanic.name}</b>:{" "}
           {interval > 0 && !charging && (
             <small>
               {localizeUi("ui.game.combatmechanicspanel.every")} {interval}

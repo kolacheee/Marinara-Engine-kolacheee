@@ -2,6 +2,7 @@
 // A person put together on a card: what they are made of, kept as a short recipe inside the PNG walk sheet of the card.
 // Recipes travel with cards, and cards come from strangers: readRecipe() lets through known parts, colours and measures only.
 import { crc32 } from '../../crc32.ts';
+import { MEN, WOMEN } from './body.js';
 import { FACE_PARTS, FACE_STYLES, IRISES, blushOn, rollFace } from './faces.js';
 import { KIN, TAILOR, person } from './folk.js';
 import { holds } from './foes.js';
@@ -67,7 +68,7 @@ export function cleanRecipe(x) {
   const col = {}; for (const k of COLOURS) { const h = x.col?.[k]; col[k] = typeof h === 'string' && HEX.test(h) ? h.toLowerCase() : PLAIN[k]; }
   const face = {}, F = x.face && typeof x.face === 'object' ? x.face : {}; for (const [k, list] of Object.entries(FACE_NAME)) if (FACE_PARTS[list].includes(F[k])) face[k] = F[k];
   for (const k in FACE_NUM) { const n = within(F[k], FACE_NUM[k]); if (n !== undefined) face[k] = n; } for (const k of FACE_COL) if (typeof F[k] === 'string' && HEX.test(F[k])) face[k] = F[k].toLowerCase(); face.lashes = F.lashes === true; if (FLUSH.includes(F.blush)) face.blush = F.blush;
-  const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, race: typeof x.race === 'string' && Object.keys(PEOPLES).includes(x.race) ? x.race : null, parts, col, face, pose: POSE_NAMES.includes(x.pose) ? x.pose : PLAIN_POSE, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02) };
+  const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, shape: x.kid !== true && (x.fem === true ? WOMEN : MEN).includes(x.shape) ? x.shape : null, race: typeof x.race === 'string' && Object.keys(PEOPLES).includes(x.race) ? x.race : null, parts, col, face, pose: POSE_NAMES.includes(x.pose) ? x.pose : PLAIN_POSE, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02) };
 }
 const PLAIN = { skin: '#efc39c', hair: '#3c2a24', tip: '#6a4a3a', top: '#546c86', trim: '#e0d8c8', bottom: '#4a4650', shoe: '#33303a', accent: '#c05a40', linen: '#ece6da', leather: '#4a3a32', wood: '#8a6440', metal: '#c0c6ce', horn: '#d8cbb0', fur: '#8a6a4c', inner: '#e8cdb8', glow: '#f0e0a0', dark: '#322a30' };
 
@@ -91,14 +92,15 @@ export function figureOf(recipe) {
   if (lower === 'kin:snakebody' && parts.some((x) => /^top:(bodice|jerkin)$/.test(x))) parts.push('kin:sash');
   parts.unshift(skull ?? (R.bare || placed(R.parts, 'ears') ? 'head:bare' : 'head'));
   const col = []; for (const k of COLOURS) col[SLOT[k]] = R.col[k]; const how = holds(parts), armed = parts.some((x) => GEAR.arms.includes(x.slice(6)) && x.startsWith('extra:')), basket = parts.includes('extra:basket');
-  return { parts, col, face: { form: 'oval', ...R.face }, kid: R.kid, fem: R.fem, skirted, legless, wide: R.wide, tall: R.tall, headK: R.headK, race: R.race ?? undefined, carry: basket, ...(armed ? { held: how, carry: true } : {}), planted: legless || lower === 'kin:horsebody' || lower === 'kin:spiderbody', pose: poseMove(canPose(R, R.pose) ? R.pose : PLAIN_POSE), also: POSES[R.pose]?.also ?? [], still: basket ? 'stillC' : legless ? 'still0' : 'still1' };
+  return { parts, col, face: { form: 'oval', ...R.face }, kid: R.kid, fem: R.fem, shape: R.shape ?? undefined, skirted, legless, wide: R.wide, tall: R.tall, headK: R.headK, race: R.race ?? undefined, carry: basket, ...(armed ? { held: how, carry: true } : {}), planted: legless || lower === 'kin:horsebody' || lower === 'kin:spiderbody', pose: poseMove(canPose(R, R.pose) ? R.pose : PLAIN_POSE), also: POSES[R.pose]?.also ?? [], still: basket ? 'stillC' : legless ? 'still0' : 'still1' };
 }
 /** The recipe of somebody the town or the party made. */
 export function recipeOf(who) { const col = {}; for (const k of COLOURS) if (who.col[SLOT[k]]) col[k] = who.col[SLOT[k]];
-  return cleanRecipe({ v: 1, fem: !!who.fem, kid: !!who.kid, bare: who.parts.includes('head:bare') && !who.parts.some((x) => PLACE[x] === 'ears'), race: who.race, parts: who.parts.map((x) => x.split('~')[0]).filter((x) => x !== 'head' && x !== 'head:bare' && x !== 'kin:sash'), col, face: who.face, wide: who.wide, tall: who.tall, headK: who.headK }); }
+  return cleanRecipe({ v: 1, fem: !!who.fem, kid: !!who.kid, bare: who.parts.includes('head:bare') && !who.parts.some((x) => PLACE[x] === 'ears'), shape: who.shape, race: who.race, parts: who.parts.map((x) => x.split('~')[0]).filter((x) => x !== 'head' && x !== 'head:bare' && x !== 'kin:sash'), col, face: who.face, wide: who.wide, tall: who.tall, headK: who.headK }); }
 const dice = (s) => { let x = (s * 7919 + 13) % 2147483647 || 1; const r = () => (x = (x * 16807) % 2147483647) / 2147483647; r(); r(); return r; };
 const GROWN = ['tipsy', 'charming'];
 /** Somebody new, with a way of standing of their own. o: { set, race, fem, kid } */
+export const shapesFor = (R) => (R.kid ? [] : R.fem ? WOMEN : MEN);
 export function rollRecipe(seed, o = {}) { let who = person(seed, { fem: o.fem, kid: o.kid, set: o.set === 'medieval' ? undefined : o.set }); if (o.race && PEOPLES[o.race]) who = makeKin(who, o.race, dice(seed * 7 + 3), who); const N = recipeOf(who), D = dice(seed * 3 + 11), list = posesFor(N).filter((x) => !(who.kid && GROWN.includes(x))); return { ...N, pose: list[Math.floor(D() * list.length)] }; }
 
 // ---------------------------------------------------------------- changing one thing

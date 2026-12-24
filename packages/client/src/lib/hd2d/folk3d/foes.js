@@ -2,9 +2,9 @@
 // People who came to fight: weapons, armour and masks for the wardrobe's shelves, and who wears what, by setting and by name.
 import { loft, sheet, smooth, tube, ball } from './anime.js';
 import { Float32BufferAttribute } from 'three';
-import { BUILD, realPart } from './body.js';
+import { BUILD, realPart, shapeOf } from './body.js';
 import { torso, legs, boots, arms, band, drape, hand } from './cast.js';
-import { DETAIL, TAILOR, TILED, person } from './folk.js';
+import { DETAIL, TAILOR, TILED, lot, person } from './folk.js';
 import './wardrobe.js';
 const { S6, m, detail, H, SK, SLOT, HAT, TOP, BOTTOM, EXTRA } = TAILOR, PI = Math.PI, GLOW = { kind: 3 };
 
@@ -195,5 +195,5 @@ export function foe(kind, seed = 1) { const F = FOES[kind], r = rng(seed + kind.
   const worn = p.parts.find((x) => x.startsWith('hair:'))?.slice(5) ?? 'crop', name = F.hair ? pick(F.hair) : F.parts.some((x) => /hat:(hood|cowl)/.test(x)) ? 'under' : fem ? pick(['tied', 'bob', 'braids', 'pony']) : pick(['crop', 'tousled', 'tied']); void worn;
   const topped = F.parts.some((x) => x.startsWith('hat:') && !/hood|cowl|facecloth|mask|headset|visor|headband|bandana|goggles/.test(x)); const shut = F.parts.some((x) => /kettle|greathelm|executioner|riothelm|marinehelm|balaclava/.test(x)); p.parts = ['head', ...(name === 'none' || shut ? [] : ['hair:' + name + (topped ? '~hat' : '')]), ...F.parts]; if (!fem && F.beard && r() < .75 && !F.parts.some((x) => /facecloth|mask|balaclava|greathelm|executioner|riothelm|marinehelm/.test(x))) p.parts.push('beard:' + pick(F.beard));
   for (const [k, v] of Object.entries({ horn: '#d8ccb0', fur: '#6a5444', inner: '#a89480', glow: '#ffb060', dark: '#2a2830', shoe: '#3e2c26', linen: '#e4d6bc', ...F.col })) p.col[SLOT[k]] = pick(v);
-  Object.assign(p, { kid: false, carry: true, skirted: F.parts.some((x) => /robes|robeskirt|qun/.test(x)), still: 'still0', held: holds(F.parts), wide: (F.wide ?? (fem ? 1.03 : 1.11)) + (r() - .5) * .06, tall: (F.tall ?? 1) * (fem ? .97 : 1.02) + (r() - .5) * .04, headK: 1, fem, kind });
+  Object.assign(p, { kid: false, carry: true, skirted: F.parts.some((x) => /robes|robeskirt|qun/.test(x)), still: 'still0', held: holds(F.parts), wide: (F.wide ?? (fem ? 1.03 : 1.11)) + (r() - .5) * .06, tall: (F.tall ?? 1) * (fem ? .97 : 1.02) + (r() - .5) * .04, headK: 1, fem, kind, shape: (F.wide ?? 1) > 1.2 ? (fem ? 'strong' : lot(seed + 7) < .5 ? 'heavy' : 'muscular') : shapeOf(fem, lot(seed * 31 + kind.length), true) });
   p.face = { ...p.face, eye: pick(['glare', 'sharp', 'narrow', 'hooded', 'flat', 'cat']), brow: pick(['angled', 'thick', 'angled', 'flat']), mouth: pick(['stern', 'frown', 'line', 'smirk', 'thin']), flush: .1, ...(F.mark ? { mark: F.mark, paint: '#8c3434' } : r() < .4 ? { mark: pick(['scarcheek', 'scareye', 'scarnose', 'cheekbones']) } : {}) }; return p; }

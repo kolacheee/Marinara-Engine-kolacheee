@@ -8,7 +8,7 @@ export interface FigureLook {
   fem?: boolean;
   kid?: boolean;
   old?: boolean;
-  build?: "huge" | "wide" | "slim";
+  build?: "huge" | "strong" | "curvy" | "wide" | "slim";
   height?: "tall" | "short";
   hair?: string;
   hairColor?: string;
@@ -205,7 +205,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   ],
   [/\b(?:buzz ?cut|buzzed|crew ?cut)\b/, "buzz"],
   [/\bmohawk\b/, "mohawk"],
-  [/\bundercut\b/, "undercut"],
+  [/\bundercut\b|\b(?:shave[dn]|faded|buzzed) sides\b|\bsides (?:are )?(?:shave[dn]|faded|buzzed)\b/, "undercut"],
   [/\bafro\b/, "afro"],
   [/\b(?:dread ?locks|dreads|locs)\b/, "locs"],
   [/\bcornrows\b/, "cornrows"],
@@ -318,10 +318,11 @@ export function figureLook(about: string | null | undefined): FigureLook {
     )
   )
     look.build = "huge";
-  else if (
-    /\b(?:heavyset|heavy-set|stocky|burly|broad-shouldered|barrel-chested|plump|fat|stout|bulky|muscular)\b/.test(said)
-  )
+  else if (/\b(?:burly|broad-shouldered|barrel-chested|bulky|muscular|muscled|brawny|athletic|well-built)\b/.test(said))
+    look.build = "strong";
+  else if (/\b(?:heavyset|heavy-set|stocky|plump|fat|stout|chubby|portly|overweight|round-bellied)\b/.test(said))
     look.build = "wide";
+  else if (/\b(?:curvy|curvaceous|voluptuous|hourglass|full-figured)\b/.test(said)) look.build = "curvy";
   else if (/\b(?:slim|slender|slight|lean|thin|skinny|wiry|lanky|petite|willowy)\b/.test(said)) look.build = "slim";
   if (/\b(?:tall|lanky|towering)\b/.test(said)) look.height = "tall";
   else if (
@@ -345,7 +346,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
       ? "#a5522c"
       : (coloured(
           hairClauses,
-          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b/,
+          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b|(?<=\bsides\b.*)\btop\b/,
           HAIR,
         ) ?? undefined);
   }
@@ -365,7 +366,9 @@ export function figureLook(about: string | null | undefined): FigureLook {
   }
   look.mark = MARKS.find(([words]) => words.test(said))?.[1];
 
-  const top = TOPS.find(([words]) => words.test(said));
+  // of "a field vest over a hoodie" the vest is what is seen
+  const outer = clauses.map((clause) => clause.replace(/\bover (?:an?|the|his|her|their)\b.*$/, "")).join(" , ");
+  const top = TOPS.find(([words]) => words.test(outer)) ?? TOPS.find(([words]) => words.test(said));
   if (top) {
     look.top = top[1];
     look.topColor = coloured(clauses, top[0], CLOTH);

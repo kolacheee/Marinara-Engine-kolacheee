@@ -4,6 +4,8 @@ export interface Recipe {
   fem: boolean;
   kid: boolean;
   bare: boolean;
+  /** whose body they have: one of MEN or WOMEN, null for the usual one */
+  shape: string | null;
   race: string | null;
   parts: string[];
   col: Record<string, string>;
@@ -24,6 +26,8 @@ export declare const FEATURES: Record<string, string[]>;
 export declare const GEAR: { arms: string[]; hands: string[] };
 export declare const CLOTHES: Record<"hair" | "beard" | "top" | "bottom" | "hat" | "extra", string[]>;
 export declare const FACE_PARTS: Record<"eye" | "pupil" | "brow" | "nose" | "mouth" | "mark" | "form", string[]>;
+/** the bodies there are for this person, the usual one first; none for a child */
+export declare function shapesFor(recipe: Recipe): string[];
 /** the ways of standing there are for this person */
 export declare function posesFor(recipe: Recipe): string[];
 export declare const STYLES: string[];

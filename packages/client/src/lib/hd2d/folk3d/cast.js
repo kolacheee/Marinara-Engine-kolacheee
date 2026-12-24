@@ -168,4 +168,4 @@ const CAST = [knight, () => mage({ plain: 1 }), duellist, healer, innkeeper, mag
 /** One of the four main figures, q = how finely it is built (.5 is plenty for a town, 1 for a close look). */
 /** which of the four have a woman's build */
 const FEM = [1, 1, 0, 0];
-export function castFigure(i, q = .5) { const key = i + ':' + q; if (!cut.has(key)) { const was = LOD.q; LOD.q = q; BUILD.fem = FEM[i % 4]; cut.set(key, fuse(CAST[i % CAST.length]())); LOD.q = was; } return figure(cut.get(key)); }
+export function castFigure(i, q = .5) { const key = i + ':' + q; if (!cut.has(key)) { const was = LOD.q; LOD.q = q; BUILD.shape = FEM[i % 4] ? 'rectangle' : 'average'; cut.set(key, fuse(CAST[i % CAST.length]())); LOD.q = was; BUILD.shape = 'plain'; } return figure(cut.get(key)); }
