@@ -250,6 +250,9 @@
   flex: 1;
   overflow-y: auto;
 }
+.gm-saves > .gm-button {
+  margin-bottom: 1rem;
+}
 .gm-page > [role="tablist"] {
   flex: none;
 }

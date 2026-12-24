@@ -602,6 +602,13 @@ li.gm-cardrow {
   flex: none;
   font-size: 0.9375rem;
 }
+.gm-list > .gm-parcels,
+.gm-list > .gm-parcels + .gm-button {
+  flex: none;
+  max-height: 8rem;
+  margin: 0 1rem 0.75rem;
+}
+
 .gm-ware {
   display: grid;
   gap: 0.75rem;

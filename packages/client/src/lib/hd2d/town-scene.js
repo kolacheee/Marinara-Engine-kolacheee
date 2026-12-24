@@ -45,7 +45,8 @@ const hostW = () => Math.max(1, host.clientWidth), hostH = () => Math.max(1, hos
 const listeners = []; const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); listeners.push([t, ev, fn, o]); };
 let paused = false, disposed = false, partySheets = opts.partySheets ?? null;
 // keys move the party only while the town view holds the focus, so typing in the chat never walks it
-const owns = () => !paused && (document.activeElement === renderer.domElement || document.activeElement === document.body);   // (a pressed button that left the page leaves the focus on nothing: the keys are the town's again)
+// (a button pressed in a side panel keeps the focus: letters mean nothing to it, so the walking keys still walk)
+const owns = (e) => { if (paused) return false; const on = document.activeElement; return on === renderer.domElement || on === document.body || (/^Key[WASDE]$/.test(e?.code ?? '') && !e.ctrlKey && !e.metaKey && !e.altKey && !!on?.matches?.('button, a, [role="tab"]') && !on.closest('[aria-modal="true"]')); };   // (a pressed button that left the page leaves the focus on nothing: the keys are the town's again)
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 setKitPeriod(opts.townKit);
@@ -1976,7 +1977,7 @@ function fill() { opts.onLabel?.(world ? world.P.label : ''); }
 
 const keys = new Set();
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-on(window, 'keydown', (e) => { if (!owns()) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (IN && e.code === 'KeyE' && !e.repeat) { const who = talkIndoors(); if (who) { opts.onTalk?.(who); e.preventDefault(); } return; } if (e.code === 'KeyE' && !e.repeat && !IN && world) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); e.preventDefault(); return; } const h = doorNear(1.0); if (h) { enterHouse(h); e.preventDefault(); return; } const who = talkNear(); if (who) { opts.onTalk?.(who); e.preventDefault(); return; } }
+on(window, 'keydown', (e) => { if (!owns(e)) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (IN && e.code === 'KeyE' && !e.repeat) { const who = talkIndoors(); if (who) { opts.onTalk?.(who); e.preventDefault(); } return; } if (e.code === 'KeyE' && !e.repeat && !IN && world) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); e.preventDefault(); return; } const h = doorNear(1.0); if (h) { enterHouse(h); e.preventDefault(); return; } const who = talkNear(); if (who) { opts.onTalk?.(who); e.preventDefault(); return; } }
   // wherever focus drifted (the city map, the seed box, the page itself), a movement key hands it back to the game view so held letters never open the accent picker
   if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement) && !(e.code.startsWith('Arrow') && document.querySelector('[data-gm-choices]'))) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 on(window, 'keyup', (e) => keys.delete(e.code));
@@ -2153,6 +2154,19 @@ function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav) { cv.hi
         case 'belfry': R(6, 12, 10); hall(0, 14, 12); return;
         case 'hall': hall(0, 18, 7); return;
         default: hall(0, 10, 5); return; } }
+    // the wasteland's: sheet-metal halls, water tanks on legs, lattice masts (Sonnet wasteland playtest, 2026-12-23)
+    if (opts.kit === 'scrap' && k !== 'mill' && k !== 'ruin') {
+      const shed = (cx, w, h) => { c.beginPath(); c.moveTo(x + (cx - w / 2) * s, base); c.lineTo(x + (cx - w / 2) * s, base - h * s); c.lineTo(x + (cx + w * .1) * s, base - (h + w * .16) * s); c.lineTo(x + (cx + w * .1) * s, base - (h + w * .06) * s); c.lineTo(x + (cx + w / 2) * s, base - h * .9 * s); c.lineTo(x + (cx + w / 2) * s, base); c.closePath(); c.fill(); };
+      const tank = (cx, h) => { R(-cx + 3, 1, h); R(-cx - 2, 1, h); c.fillRect(x + (cx - 4) * s, base - (h + 6) * s, 8 * s, 6.5 * s); }, mast = (cx, h) => { R(-cx + .4, .8, h); for (let y = 4; y < h - 2; y += 4) c.fillRect(x + (cx - 1.8) * s, base - y * s, 3.6 * s, .7 * s); };
+      switch (k) {
+        case 'cathedral': shed(-6, 34, 13); tank(17, 14); mast(-20, 30); return;
+        case 'abbey': shed(0, 28, 10); mast(17, 22); return;
+        case 'church': shed(0, 18, 9); mast(11, 18); return;
+        case 'steeple': shed(0, 11, 6); mast(6, 14); return;
+        case 'castle': R(16, 32, 9); shed(-6, 14, 15); mast(9, 24); return;
+        case 'belfry': shed(-3, 14, 8); mast(6, 24); return;
+        case 'hall': shed(0, 20, 9); return;
+        default: tank(0, 8); return; } }
     switch (k) {
       case 'cathedral': R(26, 52, 15); R(26, 7, 28); R(19, 7, 28); R(1, 8, 26); sp(-(-1 + 0) * s, 8 * s / s, 26, 48); break;
       case 'abbey': R(16, 34, 12); R(2, 9, 22); break;

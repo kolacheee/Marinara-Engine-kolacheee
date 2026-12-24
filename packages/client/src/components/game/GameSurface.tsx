@@ -12680,16 +12680,8 @@ function GameSurfaceComponent({
     setQueuedQte(null);
   }, []);
 
-  const handleReturnToPreCombatTurn = useCallback(async () => {
-    if (!latestAssistantMsg?.id) return;
-    const confirmed = await showConfirmDialog({
-      message: localizeUi("ui.game.gamesurfacecomponent.exitCombatAndRemoveTheGmTurnThatStarted"),
-      title: localizeUi("ui.game.tacticalcombatui.confirm"),
-      confirmLabel: localizeUi("ui.game.tacticalcombatui.confirm"),
-      cancelLabel: localizeUi("chat.delete.dialog.cancel"),
-    });
-    if (!confirmed) return;
-
+  /** Puts the fight away as though it had not been fought: nothing is written to the sheets. */
+  const abandonFight = useStableCallback(() => {
     setCombatParty(null);
     setCombatEnemies(null);
     setCombatSceneMeta(null);
@@ -12719,8 +12711,32 @@ function GameSurfaceComponent({
       transitionGameState.mutate({ chatId: activeChatId, newState: "exploration" });
       clearCombatSnapshot(activeChatId);
     }
+  });
+  // A save loaded from the lost fight's screen, or during a fight, goes back to before it.
+  useEffect(() => {
+    const loaded = () => {
+      if (useGameModeStore.getState().gameState !== "combat") return;
+      if (activeChatId && combatStartMessageId)
+        endedDirectedFightRef.current = `${activeChatId}:${combatStartMessageId}`;
+      abandonFight();
+    };
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    return () => window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+  }, [abandonFight, activeChatId, combatStartMessageId]);
+
+  const handleReturnToPreCombatTurn = useCallback(async () => {
+    if (!latestAssistantMsg?.id) return;
+    const confirmed = await showConfirmDialog({
+      message: localizeUi("ui.game.gamesurfacecomponent.exitCombatAndRemoveTheGmTurnThatStarted"),
+      title: localizeUi("ui.game.tacticalcombatui.confirm"),
+      confirmLabel: localizeUi("ui.game.tacticalcombatui.confirm"),
+      cancelLabel: localizeUi("chat.delete.dialog.cancel"),
+    });
+    if (!confirmed) return;
+
+    abandonFight();
     onDeleteMessage(latestAssistantMsg.id);
-  }, [activeChatId, clearCombatSnapshot, latestAssistantMsg?.id, onDeleteMessage, transitionGameState, localizeUi]);
+  }, [abandonFight, latestAssistantMsg?.id, onDeleteMessage, localizeUi]);
 
   const handleCombatantsChange = useCallback((nextParty: Combatant[], nextEnemies: Combatant[]) => {
     setCombatParty(nextParty);

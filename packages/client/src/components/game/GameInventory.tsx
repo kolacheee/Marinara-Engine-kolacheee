@@ -499,6 +499,7 @@ export function GameInventory({
         worth: number;
         smallest: string;
         coins: Array<{ name: string; count: number; value: number }>;
+        kinds: number;
       }
     >();
     for (const coin of itemBook?.coins ?? []) {
@@ -509,7 +510,9 @@ export function GameInventory({
         worth: 0,
         smallest: coin.name,
         coins: [],
+        kinds: 0,
       };
+      known.kinds += 1;
       if (coin.coin!.value === 1) known.smallest = coin.name;
       const count = visibleItems
         .filter((item) => item.item === coin.item)
@@ -793,9 +796,14 @@ export function GameInventory({
                     family.coins.length > 1 ? "ui.game.gameinventory.purse" : "ui.game.gameinventory.purseOne",
                     {
                       family: family.label,
-                      coins: family.coins
-                        .map((coin) => `${coin.name} ${localizeUi("ui.panels.imagedimensionrow.x")}${coin.count}`)
-                        .join(", "),
+                      // one kind of coin is its count alone: "credits: 87", not "credits: credit ×87" (space opera
+                      // playtest, 2026-12-23)
+                      coins:
+                        family.kinds > 1 || family.coins.length > 1
+                          ? family.coins
+                              .map((coin) => `${coin.name} ${localizeUi("ui.panels.imagedimensionrow.x")}${coin.count}`)
+                              .join(", ")
+                          : String(family.coins[0]?.count ?? 0),
                       worth: family.worth,
                       smallest: family.smallest,
                     },

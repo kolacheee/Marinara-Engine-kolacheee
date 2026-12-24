@@ -1834,7 +1834,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       wuxia_xianxia: n("Wooden Sparring Man", "Bronze Arhat@11", "Jade Guardian Lion@21"),
       cyberpunk: n("Lobby Bulkbot", "Riot Mech@11", "Tower Sentinel@21"),
       space_opera: n("Service Frame", "War Frame@11", "Siege Walker@21"),
-      post_apocalyptic: n("Scrap Golem", "Old-World Sentry@11", "War Machine Relic@21"),
+      post_apocalyptic: n("Scrap Hulk", "Old-World Sentry@11", "War Machine Relic@21"),
     },
   },
   {

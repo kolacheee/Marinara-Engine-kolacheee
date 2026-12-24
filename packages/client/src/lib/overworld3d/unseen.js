@@ -3,7 +3,7 @@
 // the seen cells (smoothly filtered, so the edge of the known land is soft), broken up by drifting noise.
 import * as THREE from 'three';
 
-export function buildUnseen(W, C, PAD) {
+export function buildUnseen(W, C, PAD, night = false) {
   const w = W.GW - PAD * 2, h = W.GH - PAD * 2;
   // four texels a cell, the seen mask blurred over them, so the known land's edge is round and soft
   const K = 4, tw = w * K, th = h * K;
@@ -12,9 +12,9 @@ export function buildUnseen(W, C, PAD) {
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { tSeen: { value: tex }, uT: { value: 0 }, uOn: { value: 0 } },
+    uniforms: { tSeen: { value: tex }, uT: { value: 0 }, uOn: { value: 0 }, uTint: { value: new THREE.Color(...(night ? [.17, .2, .3] : [1, 1, 1])) } },
     vertexShader: 'varying vec2 vUv; varying vec3 vWP; void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.); vWP = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: `varying vec2 vUv; varying vec3 vWP; uniform sampler2D tSeen; uniform float uT, uOn;
+    fragmentShader: `varying vec2 vUv; varying vec3 vWP; uniform sampler2D tSeen; uniform float uT, uOn; uniform vec3 uTint;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
       void main(){
@@ -23,7 +23,7 @@ export function buildUnseen(W, C, PAD) {
         float c = n(q * .35 + vec2(uT * .05, uT * .02)) * .6 + n(q * .9 - vec2(uT * .03, 0.)) * .4;
         float a = smoothstep(.15, .85, u) * (.3 + c * .24) * uOn;
         if (a < .01) discard;
-        gl_FragColor = vec4(mix(vec3(.80, .84, .90), vec3(.94, .95, .97), c), a); }`,
+        gl_FragColor = vec4(mix(vec3(.80, .84, .90), vec3(.94, .95, .97), c) * uTint, a); }`,
   });
   // the sheet follows the land a little above the treetops (the highest ground round each point), so woods
   // and hills are veiled as the plains are and nothing pokes through

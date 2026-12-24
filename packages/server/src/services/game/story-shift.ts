@@ -59,3 +59,24 @@ export function gameToldRemovals(content: string): Array<{ name: string; count: 
     return tag.items.map((name) => ({ name, count: tag.count }));
   });
 }
+
+const EATERS =
+  "you|we|they|everyone|everybody|all (?:three|four|five|six|of (?:you|them|us))|(?:the|your) (?:party|company|crew|group|companions?)|each of (?:you|them|us)|the (?:two|three|four|five|six) of (?:you|them|us)";
+const ATE =
+  "eat|eats|ate|devours?|devoured|wolf(?:s|ed)? (?:it|them|the \\w+) down|wolf(?:s|ed)? down|(?:finish|clean|empty|scrape|share|tuck into)(?:es|s|ed|d|ied)? (?:(?:the|your|their|a|an|every|hot|last) ){0,3}(?:meals?|food|bowls?|plates?|stew|supper|dinner|breakfast|lunch|bread|soup|porridge)";
+const MEAL_TOLD = new RegExp(`\\b(?:${EATERS})\\b[^.!?\\n]{0,40}\\b(?:${ATE})\\b`, "i");
+const MEAL_SERVED =
+  /\b(?:(?:two|three|four|five|six|a|\d) (?:\w+ ){0,2}(?:bowls?|plates?|helpings?) of (?:[\w-]+ ){0,4}(?:stew|soup|beans?|rice|noodles?|porridge|gruel|broth|chili|food|meat|congee|dumplings?|pottage))\b/i;
+const NO_MEAL =
+  /\b(?:not|never|nothing|haven['’]t|hasn['’]t|didn['’]t|don['’]t|can['’]t|cannot|could|would|will|if|before|want|need|hungry enough|afford|smell|steal|imagine|remember)\b/i;
+
+/**
+ * Whether a reply feeds the party on the spot: a sentence, outside anyone's speech, in which it eats a meal or is served
+ * one (Sonnet wasteland playtest, 2026-12-23: three bowls of stew with bread each, and the party went on starving).
+ */
+export function storyMealTold(content: string): boolean {
+  const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
+  return prose
+    .split(/(?<=[.!?])\s+|\n+/)
+    .some((sentence) => !NO_MEAL.test(sentence) && (MEAL_TOLD.test(sentence) || MEAL_SERVED.test(sentence)));
+}

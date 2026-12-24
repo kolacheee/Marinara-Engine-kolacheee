@@ -4,6 +4,7 @@ import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
   storyHoursMinutes,
+  storyMealTold,
   storyShiftMinutes,
 } from "../../../packages/server/src/services/game/story-shift.js";
 
@@ -37,4 +38,17 @@ for (const [told, hours] of [
   ["She has worked here for six hours.", 0],
 ] as const)
   assert.equal(storyHoursMinutes(told), hours * 60, told);
+for (const [told, fed] of [
+  ["Copper sets down three bowls of bean-and-onion stew with a whole flatbread each.", true],
+  ["You eat until the shaking stops.", true],
+  ["The three of you finish the stew in silence.", true],
+  ["Everyone eats.", true],
+  ['"You eat, you pay," she says.', false],
+  ["You could eat a horse.", false],
+  ["You haven't eaten in two days.", false],
+  ["The raiders eat by their fire.", false],
+  ["You smell three bowls of stew cooling on a sill.", false],
+  ['A crate of tins changes hands. [inventory: action="add" item="Canned food" count="3"]', false],
+] as const)
+  assert.equal(storyMealTold(told), fed, told);
 console.log("story-shift: ok");

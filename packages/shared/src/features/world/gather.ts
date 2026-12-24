@@ -554,7 +554,7 @@ export function worldGoodsEffects(game: GameWorld): Record<string, string> {
     [o.tonic!]: "heals well (nearly half of a character's health) and clears tiredness",
     [o.cook!]: "a hearty meal: ends hunger for the day",
     [o.torch!]: "light for an hour or so each, in the dark or underground",
-    [o.kit!]: "mends one damaged piece of gear or a broken lock, cart wheel or device",
+    [o.kit!]: `mends one damaged piece of gear or a broken lock, ${["fantasy", "wuxia"].includes(worldKitArtFamily(game.kit) ?? "fantasy") ? "cart wheel" : "machine"} or device`,
   };
 }
 

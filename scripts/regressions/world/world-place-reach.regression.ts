@@ -15,8 +15,11 @@ import {
   parseWorldKit,
   worldPlaceNearest,
   worldPlaceReach,
+  worldRoadPoint,
+  worldRoadTo,
   worldRoamOpen,
   worldRoamSteps,
+  worldRoute,
   worldWalkWild,
   type GameWorld,
 } from "../../../packages/shared/src/index.js";
@@ -102,4 +105,33 @@ assert.ok(tested >= 1, "a big town was walked");
     seen++;
   }
   assert.ok(seen >= 1, "a town's outskirts were walked");
+}
+
+// a trip told as far as the road moves the party along it, short of its end
+{
+  const inputs = { kit, seed: 3, grounding: "expand" as const, brief: checked.brief };
+  const world = compileGameWorld(inputs);
+  const link = world.links.find((each) => (each.path?.length ?? 0) > 6 && each.days > 1);
+  assert.ok(link, "two settlements with a laid road");
+  const [from, to] = [link.from, link.to].map((id) => world.places.find((place) => place.id === id)!) as [
+    (typeof world.places)[number],
+    (typeof world.places)[number],
+  ];
+  assert.equal(worldRoadTo(world, `The road to ${to.name}`)?.id, to.id);
+  assert.equal(worldRoadTo(world, `The Highway toward the ${to.name}, at dusk`)?.id, to.id);
+  assert.equal(worldRoadTo(world, `${to.name} market`), undefined, "in the town, not on the way to it");
+  const days = worldRoute(world, from.id, to.id)!.days;
+  const left = (at: { x: number; y: number } | null) => Math.hypot(at!.x - to.at.x, at!.y - to.at.y);
+  const third = worldRoadPoint(world, from.id, to.id, days / 3);
+  const more = worldRoadPoint(world, from.id, to.id, days / 3, third);
+  assert.ok(left(third) < left(from.at) && left(more) < left(third), "each day's walk goes further");
+  assert.ok(left(worldRoadPoint(world, from.id, to.id, days * 9)) > 0, "the story arrives, not the clock");
+  // a lane between two stations has no road laid: straight along it, and half way when no time is told
+  const lane = {
+    ...world,
+    links: [{ from: from.id, to: to.id, way: link.way, days: 40 }],
+  };
+  const half = worldRoadPoint(lane, from.id, to.id, 0);
+  assert.ok(Math.abs(left(half) - left(from.at) / 2) < 1, "half way along the lane");
+  assert.ok(left(worldRoadPoint(lane, from.id, to.id, 0.1)) < left(from.at), "a few hours out of the dock");
 }

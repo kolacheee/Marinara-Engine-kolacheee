@@ -53,6 +53,8 @@ import {
   WORLD_HOME_STORE_MAX,
   WORLD_HOMES_PENDING_MAX,
   worldPlaceNearest,
+  worldRoadPoint,
+  worldRoadTo,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
@@ -132,6 +134,9 @@ import {
   worldMarketStock,
   worldMarketAfterSale,
   worldShopOffers,
+  WORLD_SHOP_ORDERS_MOST,
+  worldOnlineDelivery,
+  worldShopOrdersFromMetadata,
   worldShopSoldFromMetadata,
   worldOrderStacks,
   worldSpecialOrder,
@@ -218,6 +223,7 @@ import {
 } from "./region-spawns.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 import { gamePlayerCardName } from "./skill-check-resolution.service.js";
+import { newId } from "../../utils/id-generator.js";
 import { addMinutes, createInitialTime, formatGameTime, gameTimeMinutes, type GameTime } from "./time.service.js";
 const overworldPointSchema = z.object({ x: z.number().finite(), y: z.number().finite() }).strict();
 export const buyHomeSchema = z
@@ -285,6 +291,16 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
       at: overworldPointSchema.optional(),
     })
     .strict(),
+  // online (modern and sci-fi settings): ordered at any hour, picked up when it has come
+  z
+    .object({
+      kind: z.literal("order"),
+      item: z.string().min(1).max(120),
+      count: z.number().int().min(1).max(500),
+      at: overworldPointSchema.optional(),
+    })
+    .strict(),
+  z.object({ kind: z.literal("collect"), at: overworldPointSchema.optional() }).strict(),
   z
     .object({
       kind: z.literal("sell"),
@@ -914,7 +930,7 @@ export function createOverworld(db: DB) {
     if (!updated || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
     // The town the party now stands in: the header kept the one it left until the next turn.
     const arrived = dest?.town ? world.world.places.find((place) => place.id === dest.town)?.name : undefined;
-    if (arrived) await placeMapFollows(chatId, arrived);
+    if (arrived) await placeMapFollows(chatId, arrived, world);
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
       ...(arrived ? { location: arrived } : {}),
@@ -1010,7 +1026,7 @@ export function createOverworld(db: DB) {
     if (refused) return new GameRouteRefusal(409, { error: refused });
     const time = clock as GameTime | undefined;
     if (!walked || !time) return new GameRouteRefusal(500, { error: "Nothing was booked." });
-    await placeMapFollows(chatId, dest.name);
+    await placeMapFollows(chatId, dest.name, world);
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
       location: dest.name,
@@ -1119,7 +1135,9 @@ export function createOverworld(db: DB) {
     return found.length ? Math.min(...found) : pricer.money.everyday;
   }
 
-  async function overworldSupplyShop(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+  /** What the shops sell where the party stands. `online`: the goods of the setting's largest places, without the
+   *  vehicles and the recipes, which are bought in person. */
+  async function overworldSupplyShop(chatId: string, meta: Record<string, unknown>, world: GameWorld, online = false) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     const town = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? town?.at;
@@ -1130,13 +1148,14 @@ export function createOverworld(db: DB) {
     const { money, priced } = pricer;
     const supplies = await overworldSupplyList(chatId, meta, world);
     const goods: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }> = [];
+    const rank = online ? world.kit.sizes.length : town.rank;
     const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
     for (const supply of supplies)
       for (const name of supply.names) {
         // a vehicle's upkeep only once the party has a vehicle it feeds
         if (supply.per === "vehicle" && !owned.some((each) => worldSupplyFeeds(supply, each))) break;
         const found = priced(name);
-        if (!found || found.rank > town.rank) continue;
+        if (!found || found.rank > rank) continue;
         if (goods.some((each) => each.name === found.name)) continue;
         goods.push({
           supply: supply.id,
@@ -1151,7 +1170,7 @@ export function createOverworld(db: DB) {
     // opens is one some trip in this world goes by, or one that flies over anything
     const linked = new Set(world.world.links.map((link) => link.way));
     const flying = new Set(world.kit.travel.filter((way) => way.crosses === "any").map((way) => way.id));
-    for (const car of worldVehicleShopGoods(world.kit)) {
+    for (const car of online ? [] : worldVehicleShopGoods(world.kit)) {
       if (!car.ways.some((way) => linked.has(way) || flying.has(way))) continue;
       const found = priced(car.name);
       if (!found || found.rank > town.rank) continue;
@@ -1170,7 +1189,7 @@ export function createOverworld(db: DB) {
     // Tools (tools.ts): one for each kind of gathering and for farming, so the company's people can be set to the work.
     for (const tool of worldToolShopGoods(world.kit)) {
       const found = priced(tool.name);
-      if (!found || found.rank > town.rank) continue;
+      if (!found || found.rank > rank) continue;
       if (goods.some((each) => each.name === found.name)) continue;
       goods.push({
         supply: "tool",
@@ -1182,12 +1201,9 @@ export function createOverworld(db: DB) {
     // Recipes to find (market.ts): the ones this town sells this season, until the party has them.
     const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
     const dayFood = goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
-    for (const { recipe, price } of worldTownRecipes(
-      world,
-      town.id,
-      day,
-      await overworldRecipes(chatId, meta, world),
-    )) {
+    for (const { recipe, price } of online
+      ? []
+      : worldTownRecipes(world, town.id, day, await overworldRecipes(chatId, meta, world))) {
       const name = worldRecipeNotes(recipe);
       if (owned.some((each) => each.toLowerCase() === name.toLowerCase())) continue;
       const cost = Math.max(1, Math.round(price * dayFood));
@@ -1302,6 +1318,60 @@ export function createOverworld(db: DB) {
     if (away > 0) await overworldUseSupplies(chatId, meta, world, { awayMinutes: away });
   }
 
+  /** A trip the story tells as far as the road ("The road to Mile Forty", three days walked): the map's party goes that
+   *  far along it (Sonnet wasteland playtest, 2026-12-23: three days of road told, and the map kept it in town). */
+  async function overworldTripTold(chatId: string, placeName: string, days: number): Promise<void> {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return;
+    const meta = parseMeta(chat.metadata);
+    // no time told: the first turn on the way takes the party half along it, and the next ones leave it there
+    if (!(days > 0) && (meta.gameWorldAt as { place?: unknown } | null | undefined)?.place === placeName) return;
+    const world = await loadGameWorld(db, chatId, meta);
+    const to = world && !worldPlaceByName(world.world, placeName) ? worldRoadTo(world.world, placeName) : undefined;
+    if (!world || !to) return;
+    const { here, walk, at } = await overworldPlace(chatId, meta, world);
+    if (walk) return;
+    const last = world.world.places.find((place) => place.id === here);
+    const settled = world.world.places.filter((place) => place.rank !== undefined);
+    const from = last && last.rank === undefined ? worldPlaceNearest(settled, last.at) : last;
+    const spot = from && worldRoadPoint(world.world, from.id, to.id, days, at);
+    if (!spot) return;
+    const near = worldPlaceNearest(world.world.places, spot);
+    if (!near) return;
+    const { width, height } = world.world;
+    await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+      gameWorldAt: { ...spot, near: near.id, place: placeName },
+      // (a game that keeps no seen land yet shows the party's surroundings by itself)
+      ...(typeof fresh.gameSeen === "string"
+        ? { gameSeen: worldSeenMark(fresh.gameSeen, width, height, [spot], WORLD_SEEN_RADIUS) }
+        : {}),
+    }));
+  }
+
+  /** A meal the story served a hungry party: the hunger ends, and the next day's food is due a day from now. */
+  async function overworldFedByStory(chatId: string): Promise<void> {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return;
+    const meta = parseMeta(chat.metadata);
+    if (!Object.keys(worldSupplyState(meta.gameSupplies).short).length) return;
+    const world = await loadGameWorld(db, chatId, meta);
+    if (!world) return;
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    if (!(overworldFoodShort(supplies, worldSupplyState(meta.gameSupplies)) > 0)) return;
+    const food = overworldFood(supplies)!;
+    await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
+      const state = worldSupplyState(fresh.gameSupplies);
+      delete state.short[food.id];
+      return { gameSupplies: { ...state, away: 0 } };
+    });
+    const back = await starveGameRulesetParty(db, chatId, { fed: true });
+    if (back.length)
+      await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
+        const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+        return { gameActsPending: { ...pending, lines: [...pending.lines, ...back].slice(-60) } };
+      });
+  }
+
   async function overworldUseSupplies(
     chatId: string,
     meta: Record<string, unknown>,
@@ -1391,10 +1461,15 @@ export function createOverworld(db: DB) {
     return { ...(done.rest ? { rest: done.rest } : {}), lines: [...done.lines, ...starved] };
   }
 
-  function overworldFoodShort(supplies: readonly WorldSupply[], state: { short: Record<string, number> }) {
-    const food =
+  function overworldFood(supplies: readonly WorldSupply[]) {
+    return (
       supplies.find((each) => each.id === "provisions") ??
-      supplies.find((each) => each.use === "day" && each.per === "member");
+      supplies.find((each) => each.use === "day" && each.per === "member")
+    );
+  }
+
+  function overworldFoodShort(supplies: readonly WorldSupply[], state: { short: Record<string, number> }) {
+    const food = overworldFood(supplies);
     return food ? (state.short[food.id] ?? 0) : 0;
   }
 
@@ -1764,6 +1839,139 @@ export function createOverworld(db: DB) {
       formatted: formatGameTime((meta.gameTime as GameTime) ?? createInitialTime()),
     };
   }
+  const clockOf = (meta: Record<string, unknown>) =>
+    gameTimeMinutes((meta.gameTime as GameTime | undefined) ?? createInitialTime());
+
+  /** Online shopping where the party stands: the whole catalogue at any hour, and the parcels on their way or come.
+   *  Null in a setting without it, and away from a settlement. */
+  async function overworldOnlineShop(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const minutes = worldOnlineDelivery(world.kit);
+    const shop = minutes === null ? null : await overworldSupplyShop(chatId, meta, world, true);
+    if (minutes === null || !shop) return null;
+    // the ride costs what an everyday good does, whatever is in the parcel
+    return { ...shop, minutes, fee: Math.max(1, Math.round(shop.money.everyday)) };
+  }
+
+  async function overworldOrder(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { item: string; count: number },
+  ) {
+    const shop = await overworldOnlineShop(chatId, meta, world);
+    if (!shop) return new GameRouteRefusal(409, { error: "There is no ordering online here." });
+    const good = shop.goods.find((each) => each.name.toLowerCase() === body.item.toLowerCase());
+    if (!good) return new GameRouteRefusal(404, { error: "Nobody sells that online." });
+    const owed = good.price * body.count + shop.fee;
+    const said = worldHomeSaid(owed, shop.money.family);
+    const line = `ordered ${body.count} × ${good.name} online for ${said}, to be picked up in ${shop.town.name} in about ${Math.round(shop.minutes / 60)} h`;
+    let refused: string | null = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const orders = worldShopOrdersFromMetadata(current);
+      const paid = gameHomePay(stacks, shop.money, owed);
+      if (!paid.ok || orders.length >= WORLD_SHOP_ORDERS_MOST) {
+        refused = paid.ok
+          ? "Too many parcels are waiting; pick some up first."
+          : `That costs ${said} with delivery; the party cannot pay it.`;
+        return { stacks, journal: [], value: null };
+      }
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: paid.stacks,
+        journal: [
+          ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+          ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+        ],
+        value: null,
+        metadata: {
+          gameShopOrders: [
+            ...orders,
+            {
+              id: newId(),
+              town: shop.town.id,
+              item: good.name,
+              count: body.count,
+              due: clockOf(current) + shop.minutes,
+            },
+          ],
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    return {
+      line,
+      inventory: committed.stacks,
+      formatted: formatGameTime((meta.gameTime as GameTime) ?? createInitialTime()),
+    };
+  }
+
+  /** The parcels that have come to the settlement the party is in, all at once. A party short of what is in them has it
+   *  from them, as from a shop. */
+  async function overworldCollect(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const shop = await overworldOnlineShop(chatId, meta, world);
+    if (!shop) return new GameRouteRefusal(409, { error: "No parcel waits here." });
+    const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    const members = await overworldMembers(chatId, meta);
+    let line = "";
+    let fed = false;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const orders = worldShopOrdersFromMetadata(current);
+      const come = orders.filter((order) => order.town === shop.town.id && order.due <= clockOf(current));
+      if (!come.length) return { stacks, journal: [], value: null };
+      const state = worldSupplyState(current.gameSupplies);
+      const meals: Array<{ op: "take"; name: string; count: number; as: "used" }> = [];
+      for (const supply of supplies) {
+        if (!((state.short[supply.id] ?? 0) > 0)) continue;
+        const parcel = come.find((order) =>
+          supply.names.some((name) => name.toLowerCase() === order.item.toLowerCase()),
+        );
+        const isFood = overworldFoodShort(supplies, { short: { [supply.id]: 1 } }) > 0;
+        const need = isFood ? supply.count * members : 0;
+        if (!parcel || parcel.count < need) continue;
+        if (need) meals.push({ op: "take", name: parcel.item, count: need, as: "used" });
+        delete state.short[supply.id];
+        fed ||= isFood;
+      }
+      const added = applyGameInventoryOps(
+        stacks,
+        [...come.map((order) => ({ op: "add" as const, name: order.item, count: order.count, log: true })), ...meals],
+        undefined,
+        rules,
+        rollDieSecurely,
+      );
+      line = `picked up ${come.map((order) => `${order.count} × ${order.item}`).join(", ")}, ordered online, in ${shop.town.name}`;
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: added.stacks,
+        journal: added.journal,
+        value: null,
+        metadata: {
+          gameSupplies: state,
+          gameShopOrders: orders.filter((order) => !come.includes(order)),
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (!line) return new GameRouteRefusal(409, { error: "No parcel waits here." });
+    const back = fed ? await starveGameRulesetParty(db, chatId, { fed: true }) : [];
+    if (back.length)
+      await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
+        const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+        return { gameActsPending: { lines: [...pending.lines, ...back].slice(-60), notable: true } };
+      });
+    return {
+      line: [line, ...back].join("; "),
+      inventory: committed.stacks,
+      formatted: formatGameTime((meta.gameTime as GameTime) ?? createInitialTime()),
+    };
+  }
+
   /** The shops' counter where the party stands: what they give for each kind of goods it carries, and how many pieces
    *  they still take today. As many as a shop of the party's own would sell in a day (companySellPieces). */
   async function overworldShopCounter(
@@ -2538,6 +2746,23 @@ export function createOverworld(db: DB) {
               supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
               supplyMoney: shop?.money.family,
             }))),
+            ...(await overworldOnlineShop(chatId, meta, world).then((shop) =>
+              shop
+                ? {
+                    onlineShop: {
+                      goods: shop.goods,
+                      fee: { value: shop.fee, said: worldHomeSaid(shop.fee, shop.money.family) },
+                      hours: Math.round(shop.minutes / 60),
+                      orders: worldShopOrdersFromMetadata(meta).map((order) => ({
+                        ...order,
+                        ready: order.due <= clockOf(meta),
+                        here: order.town === shop.town.id,
+                        townName: world.world.places.find((place) => place.id === order.town)?.name ?? "",
+                      })),
+                    },
+                  }
+                : {},
+            )),
             orderPays: await overworldOrderPays(chatId, meta, world),
             // a night's rooms where the party stands (a town has no wild to camp in)
             ...(await overworldLodging(chatId, meta, world).then((room) =>
@@ -2669,7 +2894,7 @@ export function createOverworld(db: DB) {
     if (!updated || !walked || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
     // The header names where the party stands now, not where it was at the last turn.
     const arrived = world.world.places.find((place) => place.id === to)?.name;
-    if (arrived) await placeMapFollows(chatId, arrived);
+    if (arrived) await placeMapFollows(chatId, arrived, world);
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
       ...(arrived ? { location: arrived } : {}),
@@ -2687,8 +2912,18 @@ export function createOverworld(db: DB) {
     return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [] };
   };
   /** The place map stands where the party has travelled to, not where it was at the last turn. */
-  async function placeMapFollows(chatId: string, place: string) {
-    await createChatsStorage(db).patchMetadata(chatId, (fresh) => gameMapMetaAfterTravel(fresh, place));
+  async function placeMapFollows(chatId: string, place: string, world: GameWorld) {
+    const settlements = world.world.places.filter((each) => each.rank !== undefined).map((each) => each.name);
+    await createChatsStorage(db).patchMetadata(chatId, (fresh) => gameMapMetaAfterTravel(fresh, place, settlements));
+  }
+  /** The place map after the story itself brought the party into another settlement than the map is of. */
+  async function overworldMapArrives(chatId: string, placeName: string, world: GameWorld) {
+    const place = worldPlaceByName(world.world, placeName);
+    if (place?.rank === undefined) return;
+    const chat = await createChatsStorage(db).getById(chatId);
+    const shown = (chat && (parseMeta(chat.metadata).gameMap as { name?: string } | null | undefined))?.name;
+    const settled = world.world.places.some((each) => each.rank !== undefined && each.name === shown);
+    if (settled && shown !== place.name) await placeMapFollows(chatId, place.name, world);
   }
   const readOverworldMeeting = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
@@ -2866,6 +3101,8 @@ export function createOverworld(db: DB) {
     if (body.kind === "waystone") return overworldWaystone(chatId, meta, world, body);
     if (body.kind === "hire") return overworldHire(chatId, meta, world, body);
     if (body.kind === "buy") return overworldBuy(chatId, meta, world, body);
+    if (body.kind === "order") return overworldOrder(chatId, meta, world, body);
+    if (body.kind === "collect") return overworldCollect(chatId, meta, world);
     if (body.kind === "sell") return overworldSell(chatId, meta, world, body);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body);
     const target = body.target;
@@ -3026,6 +3263,9 @@ export function createOverworld(db: DB) {
     overworldPlace,
     townOf,
     overworldUseSupplies,
+    overworldFedByStory,
+    overworldTripTold,
+    overworldMapArrives,
     overworldEatToldTime,
     overworldProvisionsPrice,
   };

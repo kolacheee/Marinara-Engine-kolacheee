@@ -16,7 +16,7 @@ import { Key } from "./menu/parts";
 const MOST = 500;
 
 const FOOD_SHOP =
-  /\b(bak\w+|butcher\w*|fish\w*|grocer\w*|provision\w*|deli|dairy|greengrocer\w*|food|confection\w*|noodle\w*)\b/iu;
+  /\b(bak\w+|butcher\w*|fish\w*|grocer\w*|provision\w*|deli|dairy|greengrocer\w*|food|protein|ration\w*|confection\w*|noodle\w*)\b/iu;
 const TOOL_SHOP = /\b(hardware|iron\w*|smith\w*|tools?)\b/iu;
 const CORNER_SHOP = /\b(convenience|corner)\b/iu;
 const CLOTH_SHOP =
@@ -24,15 +24,26 @@ const CLOTH_SHOP =
 const LIGHT_SHOP = /\b(chandler\w*|candle\w*|lamp\w*)\b/iu;
 /** Trades that sell nothing a traveller needs. They still buy. */
 const OTHER_TRADE = /\b(gold\w*|silver\w*|jewel\w*|chrome|cooper\w*|cordwain\w*|shoe\w*)\b/iu;
+/** Where vehicles are sold: a stall sold a starship (Sonnet space playtest, 2026-12-23). The map's town card still lists
+ *  what the whole settlement has. */
+const VEHICLE_SHOP =
+  /\b(garage|motor\w*|vehicles?|cars?|boats?|shipyard|spaceport|hangar|stables?|livery|cart\w*|wagon\w*)\b/iu;
+/** Words that say a building of the story's own sells things over a counter. */
+export const SHOP_WORDS = /\b(shops?|stores?|grocer\w*|baker\w*|butcher\w*|chandler\w*|market stalls?)\b/iu;
 const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper)\b/iu;
 
+const SMALL_GOODS = new Set(["provisions", "water", "light", "tent", "tool", "recipe"]);
+
 /** What the shop behind a door has on its counter, by its words: food at a grocer's, tools at an ironmonger's, recipes at
- *  a bookshop, and everything at a general store, a stall or where its own goods are not to be had here. Nothing at a
+ *  a bookshop, and everything at a general store or a stall. Nothing at a
  *  goldsmith's (Sonnet wuxia playtest, 2026-12-23: one sold buns, a tent and a fishing rod). */
 export function shopGoodsFor<T extends { supply: string }>(words: string, goods: readonly T[]): T[] {
   if (OTHER_TRADE.test(words)) return [];
+  if (VEHICLE_SHOP.test(words)) return goods.filter(({ supply }) => !SMALL_GOODS.has(supply));
+  goods = goods.filter(({ supply }) => supply !== "vehicle");
   if (CLOTH_SHOP.test(words)) return goods.filter(({ supply }) => supply === "tent");
-  const kept = goods.filter(({ supply }) =>
+  // a shop with nothing of its own trade to sell here says so, rather than selling another's
+  return goods.filter(({ supply }) =>
     FOOD_SHOP.test(words)
       ? supply === "provisions" || supply === "water"
       : TOOL_SHOP.test(words)
@@ -40,13 +51,14 @@ export function shopGoodsFor<T extends { supply: string }>(words: string, goods:
         : LIGHT_SHOP.test(words)
           ? supply === "light"
           : CORNER_SHOP.test(words)
-            ? !["tool", "recipe", "vehicle"].includes(supply)
+            ? !["tool", "recipe"].includes(supply)
             : !PAPER_SHOP.test(words) || supply === "recipe",
   );
-  return kept.length ? kept : [...goods];
 }
 
 type Good = NonNullable<OverworldState["supplyShop"]>[number];
+
+type ShopSide = "buy" | "sell" | "order";
 
 export interface GameShopProps {
   title: string;
@@ -58,8 +70,14 @@ export interface GameShopProps {
   disabled: boolean;
   /** Why nothing can be bought or sold yet, if the story is still being told or the shop is shut. */
   waiting?: string;
+  /** Its sides, the first one open: goods can also be ordered where the setting has delivery. */
+  sides?: readonly ShopSide[];
+  /** The opening hours, where they are worth telling. */
+  hours?: string;
   onBuy: (item: string, count: number) => void;
   onSell: (goods: string, count: number) => void;
+  onOrder: (item: string, count: number) => void;
+  onCollect: () => void;
   onClose: () => void;
 }
 
@@ -91,26 +109,32 @@ function OpenShop({
   goods = overworld.supplyShop ?? [],
   disabled,
   waiting,
+  sides = ["buy", "sell"],
+  hours,
   onBuy,
   onSell,
+  onOrder,
+  onCollect,
   onClose,
 }: GameShopProps) {
   const { t } = useTranslation();
   const root = useRef<HTMLDivElement>(null);
-  const [side, setSide] = useState<"buy" | "sell">("buy");
+  const [side, setSide] = useState<ShopSide>(sides[0]!);
   const [picked, setPicked] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const { supplyPurse: purse, supplyMoney: money, shopBuys: counter } = overworld;
+  const online = side === "order" ? overworld.onlineShop : undefined;
+  const stock = side === "order" ? (online?.goods ?? []) : goods;
   const told = (value: number) => (money?.length ? worldHomeSaid(value, money) : String(value));
 
   const wares: Ware[] =
-    side === "buy"
-      ? goods.map((good) => {
+    side !== "sell"
+      ? stock.map((good) => {
           // all of the supply held, whatever its name, so it is told by the supply (a playtester's "Sandwich, 14 held"
           // were cans of food); once, on the supply's first ware, the others tell their own count (modern playtest,
           // 2026-12-23: every food row said "28 provisions held")
           const supply = overworld.supplies?.find((each) => each.id === good.supply);
-          const first = goods.find((each) => each.supply === good.supply) === good;
+          const first = stock.find((each) => each.supply === good.supply) === good;
           const single = good.supply === "vehicle" || good.supply === "recipe";
           return {
             id: good.name,
@@ -125,7 +149,7 @@ function OpenShop({
                   : t("game.shop.have", { have: held.get(good.name.toLowerCase()) ?? 0 }),
             least: 1,
             most: single ? 1 : MOST,
-            price: (count) => good.price * count,
+            price: (count) => good.price * count + (online?.fee.value ?? 0),
             said: good.said,
             food: good.supply === "provisions",
           };
@@ -161,32 +185,31 @@ function OpenShop({
   const ware = wares.find((each) => each.id === picked) ?? wares[0];
   const count = ware ? Math.min(Math.max(1, ware.most), Math.max(1, Math.floor(Number(typed)) || ware.least)) : 1;
   const price = ware?.price(count) ?? 0;
-  const broke = side === "buy" && !!purse && purse.value < price;
+  const broke = side !== "sell" && !!purse && purse.value < price;
   const closed = disabled || !ware || broke || (side === "sell" && (price < 1 || (counter?.left ?? 0) < 1));
   // told in the largest coins, which can leave out what so small a sum changes
-  const left = purse && !broke && price > 0 ? told(purse.value + (side === "buy" ? -price : price)) : null;
+  const left = purse && !broke && price > 0 ? told(purse.value + (side === "sell" ? price : -price)) : null;
   const mouths = Math.max(1, overworld.workers?.length ?? 1);
   const pick = (id: string) => {
     setPicked(id);
     setTyped("");
   };
-  const show = (next: "buy" | "sell") => {
+  const show = (next: ShopSide) => {
     setSide(next);
     setPicked(null);
     setTyped("");
   };
   const trade = () => {
     if (closed || !ware) return;
-    if (side === "buy") onBuy(ware.id, count);
-    else onSell(ware.id, count);
+    ({ buy: onBuy, sell: onSell, order: onOrder })[side](ware.id, count);
     setTyped("");
   };
 
   useOverlayFocus(root, { initialFocus: "li button" });
   useBackDismiss(true, onClose);
-  const latest = useRef({ count, onClose, show, side, trade });
+  const latest = useRef({ count, onClose, show, side, sides, trade });
   useLayoutEffect(() => {
-    latest.current = { count, onClose, show, side, trade };
+    latest.current = { count, onClose, show, side, sides, trade };
   });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -208,7 +231,11 @@ function OpenShop({
         }
         return;
       }
-      if (key === "z" || key === "x") return take(() => now.show(now.side === "buy" ? "sell" : "buy"));
+      if (key === "z" || key === "x") {
+        const { sides, side } = now;
+        const step = key === "x" ? 1 : sides.length - 1;
+        return take(() => now.show(sides[(sides.indexOf(side) + step) % sides.length]!));
+      }
       if (key === "ArrowUp" || key === "ArrowDown") {
         const rows = root.current?.querySelectorAll<HTMLButtonElement>("li button");
         if (rows?.length) take(() => stepFocus(rows, key));
@@ -245,16 +272,19 @@ function OpenShop({
       </header>
       <div className="gm-shopbody">
         <section className="gm-window gm-list">
-          <Tabs
-            variant="underline"
-            label={title}
-            value={side}
-            onChange={show}
-            items={[
-              { id: "buy", label: t("game.town3d.counter.buy") },
-              { id: "sell", label: t("game.town3d.counter.sell") },
-            ]}
-          />
+          {sides.length > 1 ? (
+            <Tabs
+              variant="underline"
+              label={title}
+              value={side}
+              onChange={show}
+              items={sides.map((id) => ({
+                id,
+                label: t(id === "order" ? "game.overworld3d.online.title" : `game.town3d.counter.${id}`),
+              }))}
+            />
+          ) : null}
+          {hours ? <p className="gm-muted">{hours}</p> : null}
           {waiting ? (
             <p className="gm-muted" role="status">
               {waiting}
@@ -266,6 +296,34 @@ function OpenShop({
                 ? t("game.overworld3d.shopLeft", { count: counter.left })
                 : t("game.overworld3d.shopFull")}
             </p>
+          ) : null}
+          {online ? (
+            <>
+              <p className="gm-muted">
+                {t("game.overworld3d.online.terms", { fee: online.fee.said, count: online.hours })}
+              </p>
+              {online.orders.length ? (
+                <ul className="gm-rows gm-parcels">
+                  {online.orders.map((order) => (
+                    <li key={order.id}>
+                      <span>{t("game.overworld3d.online.parcel", order)}</span>
+                      <b className={cn(order.ready && "is-good")}>
+                        {order.ready && order.here
+                          ? t("game.overworld3d.online.ready")
+                          : t(order.ready ? "game.overworld3d.online.readyIn" : "game.overworld3d.online.coming", {
+                              name: order.townName,
+                            })}
+                      </b>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {online.orders.some((order) => order.ready && order.here) ? (
+                <button type="button" className="gm-button" disabled={disabled} onClick={onCollect}>
+                  {t("game.overworld3d.online.collect")}
+                </button>
+              ) : null}
+            </>
           ) : null}
           {wares.length ? (
             <ul>
@@ -289,7 +347,7 @@ function OpenShop({
             </ul>
           ) : (
             <p className="gm-muted">
-              {t(side === "buy" ? "game.overworld3d.shopNothingToBuy" : "game.overworld3d.shopNothingToSell")}
+              {t(side === "sell" ? "game.overworld3d.shopNothingToSell" : "game.overworld3d.shopNothingToBuy")}
             </p>
           )}
         </section>
@@ -314,7 +372,7 @@ function OpenShop({
                   min={1}
                   max={ware.most}
                   value={typed || ware.least}
-                  aria-label={t(side === "buy" ? "game.overworld3d.supplyCount" : "game.overworld3d.shopSellCount", {
+                  aria-label={t(side === "sell" ? "game.overworld3d.shopSellCount" : "game.overworld3d.supplyCount", {
                     name: ware.name,
                   })}
                   onChange={(event) => setTyped(event.target.value)}
@@ -333,7 +391,9 @@ function OpenShop({
             ) : null}
             <ul className="gm-rows">
               <li>
-                <span>{t(side === "buy" ? "game.shop.cost" : "game.shop.earn")}</span>
+                <span>
+                  {t(side === "sell" ? "game.shop.earn" : online ? "game.shop.costDelivered" : "game.shop.cost")}
+                </span>
                 <b className={cn(broke && "is-bad")}>
                   {count === 1 && side === "buy"
                     ? ware.said
@@ -348,7 +408,7 @@ function OpenShop({
                   <b>{left}</b>
                 </li>
               ) : null}
-              {ware.food && side === "buy" && count >= mouths ? (
+              {ware.food && side !== "sell" && count >= mouths ? (
                 <li>
                   <span>{t("game.shop.lasts")}</span>
                   <b>{t("game.shop.days", { count: Math.floor(count / mouths) })}</b>
@@ -357,16 +417,25 @@ function OpenShop({
             </ul>
             {broke ? <p className="gm-bad">{t("game.shop.broke")}</p> : null}
             <button type="button" className="gm-button is-primary" disabled={closed} onClick={trade}>
-              {t(side === "buy" ? "game.overworld3d.supplyBuy" : "game.overworld3d.shopSell", { count })}
+              {t(
+                side === "buy"
+                  ? "game.overworld3d.supplyBuy"
+                  : side === "sell"
+                    ? "game.overworld3d.shopSell"
+                    : "game.shop.order",
+                { count },
+              )}
               <Key name="Enter" />
             </button>
           </section>
         ) : null}
       </div>
       <footer className="gm-keys" aria-hidden="true">
-        <span>
-          <Key name="Z" /> <Key name="X" /> {t("game.menu.keys.tabs")}
-        </span>
+        {sides.length > 1 ? (
+          <span>
+            <Key name="Z" /> <Key name="X" /> {t("game.menu.keys.tabs")}
+          </span>
+        ) : null}
         <span>
           <Key name="↑↓" /> {t("game.menu.keys.choose")}
         </span>
@@ -374,7 +443,7 @@ function OpenShop({
           <Key name="←→" /> {t("game.shop.quantity")}
         </span>
         <span>
-          <Key name="Enter" /> {t(`game.town3d.counter.${side}`)}
+          <Key name="Enter" /> {t(side === "order" ? "game.shop.orderKey" : `game.town3d.counter.${side}`)}
         </span>
         <span>
           <Key name="Esc" /> {t("game.shop.leave")}

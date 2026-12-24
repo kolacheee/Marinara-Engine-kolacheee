@@ -193,8 +193,9 @@ export async function mountOverworld3d(host, opts) {
   // party stands by is outlined and reported (opts.onNodeNear) for the take prompt
   const NODES = buildNodes(W, opts.nodes || [], cellToWorld, SPACE ? 'space' : styleOf(W.data.family)); scene.add(NODES.group);
   let nodeNear = null;
-  // ---- exploration: a light fog over the land the party has not seen (setSeen; none until it is given)
-  const UNSEEN = SPACE ? null : buildUnseen(W, C, PAD); if (UNSEEN) scene.add(UNSEEN.mesh);
+  // ---- exploration: a light fog over the land the party has not seen (setSeen; none until it is given), dim at night:
+  // white over a dark map it read as haze (Sonnet wasteland playtest, 2026-12-23)
+  const UNSEEN = SPACE ? null : buildUnseen(W, C, PAD, P.night && data.kit !== 'cyberpunk'); if (UNSEEN) scene.add(UNSEEN.mesh);
   // ---- danger view (region spawns): the land's level bands, a stepped wash (setDanger; none until it is given)
   const DANGER = SPACE ? null : buildDanger(W, C, PAD, day); if (DANGER) scene.add(DANGER.mesh);
   // At night the view turns up a plain light over the map, so the houses and trees on the wash are read, not cut out in
@@ -243,6 +244,10 @@ export async function mountOverworld3d(host, opts) {
   };
   const onMove = (e) => { if (!drag) return; wake(); const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag[2] += Math.abs(dx) + Math.abs(dy); if (drag[2] < 6) return; const k = P.d / 700; tgt.x -= dx * k; tgt.z -= dy * k * 1.3; goal = null; follow = false; drag[0] = e.clientX; drag[1] = e.clientY; };
   const onWheel = (e) => { wake(); e.preventDefault(); P.d = Math.max(10, Math.min(120, P.d * (e.deltaY > 0 ? 1.1 : .9))); };
+  // a button pressed beside the map keeps the focus: the walking letters mean nothing to it, so they walk again
+  const onWindowKey = (e) => { const on = document.activeElement; if (paused || on === el || !/^[wasd]$/i.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || !el.isConnected || !el.clientWidth) return;
+    if (on !== document.body && !(on?.matches?.('button, a, [role="tab"]') && !on.closest('[aria-modal="true"]'))) return; el.focus({ preventScroll: true }); onKeyDown(e); };
+  window.addEventListener('keydown', onWindowKey);
   el.addEventListener('keydown', onKeyDown); el.addEventListener('keyup', onKeyUp); el.addEventListener('blur', onBlur);
   el.addEventListener('pointerdown', onDown); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp); el.addEventListener('pointermove', onMove);
   el.addEventListener('wheel', onWheel, { passive: false });
@@ -335,7 +340,7 @@ export async function mountOverworld3d(host, opts) {
     view() { return { target: [+(tgt.x / C - PAD - .5).toFixed(2), +(tgt.z / C - PAD - .5).toFixed(2)], distance: +P.d.toFixed(2), pitch: P.pitch, season: P.season, night: !!P.night, detail: P.low ? 'low' : 'high', party: partyCell() }; },
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();
-      el.removeEventListener('keydown', onKeyDown); el.removeEventListener('keyup', onKeyUp); el.removeEventListener('blur', onBlur);
+      window.removeEventListener('keydown', onWindowKey); el.removeEventListener('keydown', onKeyDown); el.removeEventListener('keyup', onKeyUp); el.removeEventListener('blur', onBlur);
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); el.removeEventListener('pointermove', onMove);
       el.removeEventListener('wheel', onWheel);
       packGround?.dispose();

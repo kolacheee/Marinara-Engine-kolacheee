@@ -109,6 +109,13 @@ const FIGHT_RATIONS = [
   ),
 ];
 
+/** The food a party sets out with: the setting's, or the shop's own rations where it sells some, so a counter never
+ *  lists the same food twice (Sonnet space playtest, 2026-12-23: "Ration Pack" beside "Ration packs"). */
+function packedFood(kit: { shop?: ReadonlyArray<{ name: string; service?: boolean }> }, food: string): string {
+  const kept = /\b(rations?|canned|tinned|tins?)\b/i;
+  return (kit.shop ?? []).find((thing) => !thing.service && kept.test(thing.name))?.name ?? food;
+}
+
 /** What a settlement's shop sells of the setting's supplies (fork): food and light in every place, a tent and
  *  a vehicle's upkeep from a village up, priced off the kit's cheapest everyday good (a meal). Goods the kit's
  *  own shop already has keep its price. */
@@ -134,7 +141,7 @@ export function worldSupplyShopGoods(kit: {
   const meal = goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? round(base * 1.5);
   return [
     // the food a party sets out with, also beside a kit's own meal: a story buys more of what it carries
-    { name: f.food, price: meal, from: 0 },
+    { name: packedFood(kit, f.food), price: meal, from: 0 },
     // a kit that already sells a torch sells that as the light
     ...(goods.some((thing) => SHOP_ALIASES.light!.test(thing.name))
       ? []
@@ -311,7 +318,7 @@ export function worldSupplies(
       id: "provisions",
       label: "Provisions",
       names: [...new Set([...meals.plain, ...shopped("provisions"), f.food, ...FIGHT_RATIONS, ...meals.fine])],
-      stock: f.food,
+      stock: packedFood(game.kit, f.food),
       use: "day",
       per: "member",
       count: 1,

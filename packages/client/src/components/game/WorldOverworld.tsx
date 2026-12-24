@@ -519,7 +519,8 @@ export function WorldOverworld({
         | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }
-        | { kind: "buy"; item: string; count: number }
+        | { kind: "buy" | "order"; item: string; count: number }
+        | { kind: "collect" }
         | { kind: "sell"; goods: string; count: number },
     ) => {
       try {
@@ -1380,6 +1381,9 @@ export function WorldOverworld({
             waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
             onBuy={(item, count) => void craft({ kind: "buy", item, count })}
             onSell={(goods, count) => void craft({ kind: "sell", goods, count })}
+            sides={overworld.onlineShop ? ["buy", "sell", "order"] : undefined}
+            onOrder={(item, count) => void craft({ kind: "order", item, count })}
+            onCollect={() => void craft({ kind: "collect" })}
             onClose={() => setShopping(false)}
           />
         )}

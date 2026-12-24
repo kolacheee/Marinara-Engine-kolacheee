@@ -845,6 +845,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
     `- People come to a settlement: [world: arrived="refugees" origin="where they came from" place="Name"], or arrived="settlers".`,
     ...worldHomesInstructions(),
     `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive). The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
+    `- Food or goods the party is paid or given to carry away go into its bags with an [inventory: action="add" ...] tag: told only in words, the party never has them. A meal eaten on the spot needs no tag; say plainly that they eat.`,
     ...(kindsOn.length
       ? [
           `- Something you narrate beyond the party: [world: event="what happened" kind="..." place="Name"], kind one of ${kindsOn.join(", ")}.`,

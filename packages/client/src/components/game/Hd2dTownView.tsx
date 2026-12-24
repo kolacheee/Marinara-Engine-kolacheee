@@ -7,7 +7,7 @@
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ArrowDownToLine, DoorOpen, Loader2, ShoppingBag } from "lucide-react";
+import { ArrowDownToLine, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import {
   worldPlaceMap,
   worldDrawnSeason,
   worldTownHd2dSpec,
+  worldShopNeverShuts,
   type GameWorld,
   type WeatherType,
   type WorldHome,
@@ -54,7 +55,7 @@ import { useChat } from "../../hooks/use-chats";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { gameKeysFree } from "../../hooks/use-game-keys";
 import { Key } from "./menu/parts";
-import { GameShop, shopGoodsFor } from "./ShopCounter";
+import { GameShop, SHOP_WORDS, shopGoodsFor } from "./ShopCounter";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 interface Hd2dTownViewProps {
@@ -230,8 +231,10 @@ export function Hd2dTownView({
   const storeMutation = useTownHomeStore();
   // Buying and selling at a shop's counter or a stall, with no model call: what it is called, while the party is there.
   const [counter, setCounter] = useState<string | null>(null);
+  /** The shop never shuts: it says so, and serves at night. */
+  const [allNight, setAllNight] = useState(false);
   /** Its window is open: at once at a stall, by its button or X inside a shop, which is there to be looked at. */
-  const [shopping, setShopping] = useState(false);
+  const [shopping, setShopping] = useState<"counter" | "online" | null>(null);
   const tradeMutation = useOverworldCraft();
   const endMutation = useTownHomeEnd();
   /** The party's homes in the 3D town: house key -> the home's words. */
@@ -264,7 +267,9 @@ export function Hd2dTownView({
     (settlementId && heldWeather?.[settlementId]) || partyWeather || heldWeather?.["*"] || null;
   const sceneWeather = weatherEffects ? (weather ?? "clear") : "clear";
   // A shop's own people sleep above it: nobody serves before half past six or after nine (the city that never sleeps: 3 am).
-  const shopShut = game.kit?.id === "cyberpunk" ? hour >= 3 && hour < 6.5 : hour < 6.5 || hour >= 21;
+  // Some shops of a modern or sci-fi town never shut (owner, 2026-12-23).
+  const shutNow = game.kit?.id === "cyberpunk" ? hour >= 3 && hour < 6.5 : hour < 6.5 || hour >= 21;
+  const shopShut = shutNow && !allNight;
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
   const live = useRef({ hour, day, season, canWalk, town, spots, sceneWeather, partySheets });
@@ -285,13 +290,14 @@ export function Hd2dTownView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId, settlementId]);
 
+  const parcel = overworld?.onlineShop?.orders.some((order) => order.ready && order.here);
   const hasShop = inside && !!counter && !!overworld?.supplyShop?.length;
   useEffect(() => {
     if (!hasShop) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== "x" || !gameKeysFree(event)) return;
       event.preventDefault();
-      setShopping(true);
+      setShopping("counter");
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -517,7 +523,10 @@ export function Hd2dTownView({
             setInside(true);
             offerHome(door);
             openHome(door);
-            setCounter(door.shop && !door.owned && !door.empty ? counterName(door) : null);
+            // (a building the story names a shop has a counter too, whatever house it stands in)
+            const sells = !door.owned && !door.empty && (door.shop || SHOP_WORDS.test(counterName(door)));
+            setCounter(sells ? counterName(door) : null);
+            setAllNight(sells && worldShopNeverShuts(game.kit, counterName(door), `${settlementId}|${door.key}`));
             const placing = placingRef.current;
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
@@ -550,7 +559,8 @@ export function Hd2dTownView({
             if (who.kind === "company") openCompanyPage();
             if (who.kind === "stall") {
               setCounter(t("game.town3d.counter.stall"));
-              setShopping(true);
+              setAllNight(false);
+              setShopping("counter");
             }
             if (!live.current.canWalk) return;
             const label =
@@ -764,17 +774,42 @@ export function Hd2dTownView({
         <GamePlaces
           title={t("game.hud.fastTravel")}
           rows={canWalk ? places.map(([key, words]) => ({ id: key, name: words, onPick: () => goHome(key) })) : []}
-          more={[{ id: "leave", name: t("game.town.leave"), note: t("game.hud.leaveTown"), onPick: leave }]}
+          more={[
+            ...(overworld?.onlineShop
+              ? [
+                  {
+                    id: "online",
+                    name: t("game.overworld3d.online.title"),
+                    note: parcel ? t("game.overworld3d.online.parcelReady") : undefined,
+                    onPick: () => setShopping("online"),
+                  },
+                ]
+              : []),
+            { id: "leave", name: t("game.town.leave"), note: t("game.hud.leaveTown"), onPick: leave },
+          ]}
         />
       )}
       {/* the chat's round buttons sit below this, not on it */}
+      {parcel && !inside && (
+        <div data-chat-window-top-obstacle className="gm-skin gm-hudright">
+          <button
+            type="button"
+            className="gm-chip"
+            onClick={() => setShopping("online")}
+            data-component="Hd2dTownView.OnlineButton"
+          >
+            <Package size={16} aria-hidden="true" />
+            {t("game.overworld3d.online.parcelReady")}
+          </button>
+        </div>
+      )}
       {inside && (
         <div data-chat-window-top-obstacle className="gm-skin gm-hudright">
           {hasShop ? (
             <button
               type="button"
               className="gm-chip"
-              onClick={() => setShopping(true)}
+              onClick={() => setShopping("counter")}
               data-component="Hd2dTownView.Counter"
             >
               <ShoppingBag size={16} aria-hidden="true" />
@@ -888,18 +923,34 @@ export function Hd2dTownView({
           </div>
         </div>
       )}
-      {shopping && counter && overworld?.supplyShop?.length ? (
+      {overworld &&
+      (shopping === "online" ? overworld.onlineShop : shopping && counter && overworld.supplyShop?.length) ? (
         <GameShop
-          title={counter}
+          key={shopping}
+          title={shopping === "online" ? t("game.overworld3d.online.title") : counter!}
+          sides={shopping === "online" ? ["order"] : undefined}
+          hours={
+            shopping === "counter" && allNight
+              ? t(shutNow ? "game.town3d.counter.allNightNow" : "game.town3d.counter.allNight")
+              : undefined
+          }
           overworld={overworld}
           held={carried}
-          goods={shopGoodsFor(counter, overworld.supplyShop)}
-          disabled={!canWalk || shopShut || tradeMutation.isPending}
-          waiting={shopShut ? t("game.town3d.counter.shut") : canWalk ? undefined : t("game.overworld3d.waitNarration")}
+          goods={shopGoodsFor(counter ?? "", overworld.supplyShop ?? [])}
+          disabled={!canWalk || (shopping === "counter" && shopShut) || tradeMutation.isPending}
+          waiting={
+            shopping === "counter" && shopShut
+              ? t("game.town3d.counter.shut")
+              : canWalk
+                ? undefined
+                : t("game.overworld3d.waitNarration")
+          }
           onBuy={(item, count) => trade({ kind: "buy", item, count })}
           onSell={(goods, count) => trade({ kind: "sell", goods, count })}
+          onOrder={(item, count) => trade({ kind: "order", item, count })}
+          onCollect={() => trade({ kind: "collect" })}
           onClose={() => {
-            setShopping(false);
+            setShopping(null);
             // a stall is left with its window; a shop is still around the party
             if (!inside) setCounter(null);
             apiRef.current?.focus();

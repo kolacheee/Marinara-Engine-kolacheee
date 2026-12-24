@@ -1110,7 +1110,8 @@ export function useAdvanceTime() {
       // Sync time into the game state snapshot so WeatherEffects updates immediately
       if (res.formatted) {
         const current = useGameStateStore.getState().current;
-        if (current) {
+        // (a game just left answers late: its hour is not this one's)
+        if (current?.chatId === variables.chatId) {
           useGameStateStore.getState().setGameState({
             ...current,
             time: res.formatted,
@@ -1131,7 +1132,7 @@ export function useUpdateWeather() {
       // Sync weather into the game state snapshot store so WeatherEffects updates immediately
       if (res.changed && res.weather) {
         const current = useGameStateStore.getState().current;
-        if (current) {
+        if (current?.chatId === variables.chatId) {
           useGameStateStore.getState().setGameState({
             ...current,
             weather: res.weather.type,
@@ -1202,6 +1203,13 @@ export interface OverworldState {
   supplyShop?: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }>;
   /** What the shops here give for the party's own goods, and how many pieces they still take today. */
   shopBuys?: { offers: WorldShopOffer[]; left: number };
+  /** Ordering online where the party stands (modern and sci-fi settings), and the parcels on their way or come. */
+  onlineShop?: {
+    goods: NonNullable<OverworldState["supplyShop"]>;
+    fee: { value: number; said: string };
+    hours: number;
+    orders: Array<{ id: string; item: string; count: number; ready: boolean; here: boolean; townName: string }>;
+  };
   supplyPurse?: { value: number; said: string };
   /** The coins those prices are counted in. */
   supplyMoney?: Array<{ name: string; value: number; one?: string }>;
@@ -1432,7 +1440,8 @@ export function useOverworldCraft() {
         | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }
-        | { kind: "buy"; item: string; count: number }
+        | { kind: "buy" | "order"; item: string; count: number }
+        | { kind: "collect" }
         | { kind: "sell"; goods: string; count: number };
       at?: { x: number; y: number };
     }) =>
