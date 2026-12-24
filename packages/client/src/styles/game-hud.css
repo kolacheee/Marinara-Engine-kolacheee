@@ -624,6 +624,28 @@ li.gm-cardrow {
   padding-inline: 0.875rem;
   font-size: 1rem;
 }
+/* a long list's kinds, to show one at a time */
+.gm-kinds {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.25rem 0.875rem;
+}
+.gm-kinds button {
+  min-height: 2.25rem;
+  flex: none;
+  padding: 0 0.75rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.1875rem;
+  font-size: 0.875rem;
+}
+.gm-kinds button.is-on {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
 .gm-shopbody > .gm-list > p {
   padding: 0.25rem 0.875rem;
 }
@@ -801,6 +823,14 @@ li.gm-cardrow {
   .gm-placecard > header > .gm-round {
     width: 2.75rem;
     height: 2.75rem;
+  }
+  .gm-kinds {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gm-kinds button {
+    min-height: 2.75rem;
   }
   .gm-shop .gm-head {
     padding: 1rem;

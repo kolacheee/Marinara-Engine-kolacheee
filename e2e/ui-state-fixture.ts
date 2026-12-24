@@ -97,8 +97,11 @@ export async function seedUIState(
   if (!silencedContexts.has(context)) {
     silencedContexts.add(context);
     await context.addInitScript(keepAudioSilent);
-    // The one-time AI basics offer stays answered unless a spec clears it.
+    // The one-time AI basics offer, and the practice bout offered over the first fight, stay answered unless a spec
+    // clears them.
     await context.addInitScript(() => {
+      if (localStorage.getItem("marinara.combatPractice.seen") === null)
+        localStorage.setItem("marinara.combatPractice.seen", "1");
       if (!localStorage.getItem("marinara:guide-quests:v1")) {
         localStorage.setItem("marinara:guide-quests:v1", JSON.stringify({ offer: "skipped" }));
       }

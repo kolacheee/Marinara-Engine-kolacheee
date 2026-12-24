@@ -87,7 +87,7 @@ test("the menu shows a fifth person in reserve and hires from the tavern board",
     ).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("hiring-board.png") });
     await board.getByRole("button", { name: `Hire ${offer.name} for ${offer.feeSaid}`, exact: true }).click();
-    await expect(board.getByRole("status")).toHaveText("The recruit joined your company.");
+    await expect(board.getByRole("status")).toHaveText(`${offer.name} joined your company.`);
     await page.keyboard.press("Escape");
     const reserve = menu.getByRole("region", { name: "In reserve" });
     await expect(reserve.getByText("2 of 20")).toBeVisible();

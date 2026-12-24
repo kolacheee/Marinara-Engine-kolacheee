@@ -64,6 +64,11 @@ async function openFight(page: Page, request: APIRequestContext, combatStyle: "c
     },
   });
   expect(patched.ok(), await patched.text()).toBeTruthy();
+  // a player who was never offered the bout (the other specs start as one who was)
+  await page.addInitScript(() => {
+    if (localStorage.getItem("marinara.combatPractice.seen") === null)
+      localStorage.setItem("marinara.combatPractice.seen", "0");
+  });
   await openGame(page, chatId);
   return chatId;
 }

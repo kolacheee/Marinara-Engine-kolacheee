@@ -58,6 +58,28 @@ const COUNTERS: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
   [PAPER_SHOP, ["recipe", "paper"]],
 ];
 
+const wareTrade = (good: { supply: string; trade?: string }) =>
+  good.trade ?? (SUPPLIES.has(good.supply) ? good.supply : "upkeep");
+
+/** The kinds a long list is sorted by, in the order they are shown, each with the trades that belong to it. */
+const KINDS = {
+  food: ["provisions", "water", "meal"],
+  travel: ["light", "tent", "tool", "upkeep"],
+  arms: ["arms"],
+  dress: ["dress"],
+  remedy: ["remedy"],
+  charm: ["charm"],
+  paper: ["recipe", "paper"],
+  vehicle: ["vehicle", "ride"],
+  other: ["sundry"],
+} satisfies Record<string, readonly string[]>;
+type Kind = keyof typeof KINDS;
+const KIND_IDS = Object.keys(KINDS) as Kind[];
+const kindOf = (good: Good): Kind =>
+  KIND_IDS.find((kind) => (KINDS[kind] as readonly string[]).includes(wareTrade(good))) ?? "other";
+/** A list longer than this gets its kinds as filters. */
+const LONG_LIST = 14;
+
 /** What the shop behind a door has on its counter, by its words: food at a grocer's, blades at an ironmonger's, recipes
  *  at a bookshop, and everything but vehicles and arms at a general store or a stall. A shop with nothing of its own
  *  trade to sell here says so, rather than selling another's (Sonnet wuxia playtest, 2026-12-23: a goldsmith sold buns,
@@ -65,7 +87,7 @@ const COUNTERS: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
 export function shopGoodsFor<T extends { supply: string; trade?: string }>(words: string, goods: readonly T[]): T[] {
   const kept = COUNTERS.find(([trade]) => trade.test(words))?.[1];
   return goods.filter((good) => {
-    const kind = good.trade ?? (SUPPLIES.has(good.supply) ? good.supply : "upkeep");
+    const kind = wareTrade(good);
     return kept ? kept.includes(kind) : !["vehicle", "ride", "arms"].includes(kind);
   });
 }
@@ -136,13 +158,24 @@ function OpenShop({
   const { t } = useTranslation();
   const root = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<ShopSide>(sides[0]!);
+  const [asKind, setAsKind] = useState<Kind | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   /** What costs more than half the purse is asked twice: the ware and count the first press was for. */
   const [asked, setAsked] = useState<string | null>(null);
   const { supplyPurse: purse, supplyMoney: money, shopBuys: counter } = overworld;
   const online = side === "order" ? overworld.onlineShop : undefined;
-  const stock = side === "order" ? (online?.goods ?? []) : goods;
+  const everything = side === "order" ? (online?.goods ?? []) : goods;
+  const kinds =
+    side !== "sell" && everything.length > LONG_LIST
+      ? KIND_IDS.filter((kind) => everything.some((good) => kindOf(good) === kind))
+      : [];
+  const kind = asKind && kinds.length > 1 && kinds.includes(asKind) ? asKind : null;
+  const stock = kind
+    ? everything.filter((good) => kindOf(good) === kind)
+    : kinds.length
+      ? kinds.flatMap((each) => everything.filter((good) => kindOf(good) === each))
+      : everything;
   const told = (value: number) => (money?.length ? worldHomeSaid(value, money) : String(value));
 
   const wares: Ware[] =
@@ -216,6 +249,24 @@ function OpenShop({
     setPicked(null);
     setTyped("");
   };
+  const showKind = (next: Kind | null) => {
+    setAsKind(next);
+    setPicked(null);
+    setTyped("");
+  };
+  /** The kinds in turn, everything first. */
+  const stepKind = (step: 1 | -1) => {
+    if (kinds.length < 2) return;
+    const all = [null, ...kinds];
+    showKind(all[(all.indexOf(kind) + step + all.length) % all.length]!);
+  };
+  // the chosen kind is kept in sight on a phone, where the row scrolls; the row that had the focus is gone
+  useEffect(() => {
+    root.current?.querySelector(".gm-kinds .is-on")?.scrollIntoView({ block: "nearest", inline: "center" });
+    root.current?.querySelector(".gm-shopbody > .gm-list > ul:last-of-type")?.scrollTo({ top: 0 });
+    if (kind && !document.activeElement?.closest(".gm-kinds"))
+      root.current?.querySelector<HTMLElement>(".gm-list li button")?.focus();
+  }, [kind]);
   const trade = () => {
     if (closed || !ware) return;
     if (dear && !asking) return setAsked(order);
@@ -226,9 +277,9 @@ function OpenShop({
 
   useOverlayFocus(root, { initialFocus: "li button" });
   useBackDismiss(true, onClose);
-  const latest = useRef({ count, onClose, show, side, sides, trade });
+  const latest = useRef({ count, onClose, show, side, sides, stepKind, trade });
   useLayoutEffect(() => {
-    latest.current = { count, onClose, show, side, sides, trade };
+    latest.current = { count, onClose, show, side, sides, stepKind, trade };
   });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -255,6 +306,7 @@ function OpenShop({
         const step = key === "x" ? 1 : sides.length - 1;
         return take(() => now.show(sides[(sides.indexOf(side) + step) % sides.length]!));
       }
+      if ((key === "q" || key === "e") && !at?.closest("input")) return take(() => now.stepKind(key === "e" ? 1 : -1));
       if (key === "ArrowUp" || key === "ArrowDown") {
         const rows = root.current?.querySelectorAll<HTMLButtonElement>("li button");
         if (rows?.length) take(() => stepFocus(rows, key));
@@ -343,6 +395,21 @@ function OpenShop({
                 </button>
               ) : null}
             </>
+          ) : null}
+          {kinds.length > 1 ? (
+            <div className="gm-kinds" role="group" aria-label={t("game.shop.kinds")}>
+              {[null, ...kinds].map((each) => (
+                <button
+                  key={each ?? "all"}
+                  type="button"
+                  className={cn(each === kind && "is-on")}
+                  aria-pressed={each === kind}
+                  onClick={() => showKind(each)}
+                >
+                  {t(`game.shop.kind.${each ?? "all"}`)}
+                </button>
+              ))}
+            </div>
           ) : null}
           {wares.length ? (
             <ul>
@@ -466,6 +533,11 @@ function OpenShop({
         {sides.length > 1 ? (
           <span>
             <Key name="Z" /> <Key name="X" /> {t("game.menu.keys.tabs")}
+          </span>
+        ) : null}
+        {kinds.length > 1 ? (
+          <span>
+            <Key name="Q" /> <Key name="E" /> {t("game.shop.kinds")}
           </span>
         ) : null}
         <span>
