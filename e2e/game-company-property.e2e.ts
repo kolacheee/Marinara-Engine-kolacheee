@@ -70,7 +70,7 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await menu.getByRole("tab", { name: "Property and jobs", exact: true }).click();
     const company = menu.getByRole("region", { name: "Company", exact: true });
     await company.getByRole("button", { name: /^Rent Stall for/ }).click();
-    await expect(company.getByText(/^stall on the market street ·/)).toBeVisible();
+    await expect(company.getByText(/^Stall on the market street ·/)).toBeVisible();
     await company.getByText(/^Improve /).click();
     await company.getByRole("button", { name: /^Install Workbench/ }).click();
     await expect(company.getByText("Stations: Workbench", { exact: true })).toBeVisible();

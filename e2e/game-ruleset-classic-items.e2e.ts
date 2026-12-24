@@ -159,7 +159,7 @@ test("a Classic battle offers the ruleset's items by their own use, and the poul
         ).ok(),
       ).toBeTruthy();
       await openGame(page, chatId);
-      const items = page.getByRole("button", { name: "Items", exact: true });
+      const items = page.getByRole("button", { name: /^Items/ });
       await expect(items).toBeVisible({ timeout: 40_000 });
       await items.click();
       const poultice = page.getByRole("button", { name: /^Poultice/ });
@@ -171,7 +171,7 @@ test("a Classic battle offers the ruleset's items by their own use, and the poul
       // Pressed on the hero: 0.11 of 100 back, and one poultice fewer.
       const round = page.waitForResponse((r) => r.url().endsWith("/api/game/combat/round"));
       await poultice.click();
-      const heroTarget = page.getByRole("button", { name: /Hero/ }).last();
+      const heroTarget = page.locator(".gm-fightmenu").getByRole("button", { name: /^Hero/ });
       if (await heroTarget.isVisible().catch(() => false)) await heroTarget.click();
       const answer = await round;
       expect(answer.ok(), await answer.text()).toBeTruthy();
@@ -309,18 +309,18 @@ test("a charged bell spends its charges and a failed page is spent for nothing i
         ).ok(),
       ).toBeTruthy();
       await openGame(page, chatId);
-      const items = page.getByRole("button", { name: "Items", exact: true });
+      const items = page.getByRole("button", { name: /^Items/ });
       await expect(items).toBeVisible({ timeout: 40_000 });
       await items.click();
       const bell = page.getByRole("button", { name: /^Dawn bell/ });
       await expect(bell).toContainText("spends 1 of 3 charges");
-      await expect(bell).toContainText("x2");
+      await expect(bell).toContainText("×2");
       await page.screenshot({ path: testInfo.outputPath("classic-charges.png") });
 
       // Rung at the rat: one charge spent, one use left.
       const rung = page.waitForResponse((r) => r.url().endsWith("/api/game/combat/round"));
       await bell.click();
-      await page.getByRole("button", { name: /^Rat HP/ }).click();
+      await page.getByRole("button", { name: /^Rat/ }).click();
       expect((await rung).ok()).toBeTruthy();
       await expect
         .poll(() => held(request, chatId))
