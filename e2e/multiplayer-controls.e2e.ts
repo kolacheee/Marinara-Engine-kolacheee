@@ -1839,7 +1839,7 @@ for (const outcome of ["victory", "defeat", "failed start"])
         );
         await openGame(page, chat.id);
         await page.getByRole("button", { name: "Leave the fight", exact: true }).click({ timeout: 40_000 });
-        await page.getByRole("button", { name: "Leave the fight? Click again", exact: true }).click();
+        await page.getByRole("button", { name: "Leave the fight? Press again", exact: true }).click();
         await expect
           .poll(() => sent)
           .toEqual([
