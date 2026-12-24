@@ -51,6 +51,10 @@ export interface Hd2dTownOptions {
   clock?: boolean;
   focus?: boolean;
   busyText?: string;
+  /** The words for what is at hand (a door, a stall, someone to talk to). `name` is the door's. */
+  promptText?: (id: string, name: string | null) => string;
+  /** false: nobody can be talked to just now, so nobody is offered. */
+  canTalk?: () => boolean;
   debug?: boolean;
   /** Doors into venues known before the first frame (setVenues gives them later). */
   venues?: Iterable<readonly [string, string]> | null;

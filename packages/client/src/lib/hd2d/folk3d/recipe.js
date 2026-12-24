@@ -1,6 +1,7 @@
 // @ts-nocheck
 // A person put together on a card: what they are made of, kept as a short recipe inside the PNG walk sheet of the card.
 // Recipes travel with cards, and cards come from strangers: readRecipe() lets through known parts, colours and measures only.
+import { crc32 } from '../../crc32.ts';
 import { FACE_PARTS, FACE_STYLES, IRISES, blushOn, rollFace } from './faces.js';
 import { KIN, TAILOR, person } from './folk.js';
 import { holds } from './foes.js';
@@ -119,14 +120,13 @@ export const blushSwatch = (skin, tone) => '#' + blushOn(skin, tone).map((x) => 
 
 // ---------------------------------------------------------------- the recipe in a PNG: one tEXt chunk before the end
 const WORD = 'marinara-figure', HEAD = 'data:image/png;base64,', LONGEST = 16384;
-const crcOf = (d) => { let c = -1; for (const b of d) { c ^= b; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; } return ~c >>> 0; };
 const bytesOf = (url) => Uint8Array.from(atob(url.slice(HEAD.length)), (c) => c.charCodeAt(0)), textOf = (d) => { let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); return s; };
 /** [where it starts, how long its data is, its name] of every chunk */
 function* chunks(d) { const v = new DataView(d.buffer, d.byteOffset, d.byteLength); for (let i = 8; i + 12 <= d.length;) { const n = v.getUint32(i); if (i + 12 + n > d.length) return; yield [i, n, textOf(d.subarray(i + 4, i + 8))]; i += 12 + n; } }
 export function writeRecipe(url, recipe) {
   const d = bytesOf(url), end = [...chunks(d)].find((c) => c[2] === 'IEND')?.[0]; if (end === undefined) return url;
   const text = 'tEXt' + WORD + '\0' + JSON.stringify(recipe).replace(/[^\x20-\x7e]/g, ''), body = Uint8Array.from(text, (c) => c.charCodeAt(0)), out = new Uint8Array(d.length + body.length + 8), v = new DataView(out.buffer);
-  out.set(d.subarray(0, end)); v.setUint32(end, body.length - 4); out.set(body, end + 4); v.setUint32(end + 4 + body.length, crcOf(body)); out.set(d.subarray(end), end + 8 + body.length); return HEAD + btoa(textOf(out)); }
+  out.set(d.subarray(0, end)); v.setUint32(end, body.length - 4); out.set(body, end + 4); v.setUint32(end + 4 + body.length, crc32(body)); out.set(d.subarray(end), end + 8 + body.length); return HEAD + btoa(textOf(out)); }
 const seen = new Map();
 /** The recipe in a walk sheet, or null when it is a drawing. */
 export function readRecipe(url) {

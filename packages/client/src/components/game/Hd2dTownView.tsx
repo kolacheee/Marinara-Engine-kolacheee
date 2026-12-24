@@ -88,7 +88,12 @@ const SCENE_CSS = `
 .hd2d-sky{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(640px,70%);height:auto;pointer-events:none;z-index:2}
 @media (max-width:639px){.hd2d-sky{top:auto;bottom:54px;width:calc(100% - 24px)}}
 .hd2d-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
-.hd2d-prompt{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;background:var(--primary);color:var(--primary-foreground);border-radius:3px;padding:8px 16px;font:600 15px var(--mari-font-ui),system-ui,sans-serif}
+.hd2d-prompt{position:absolute;left:50%;bottom:max(34%,calc(var(--hd2d-cover,0px) + 10px));transform:translateX(-50%);z-index:6;display:flex;gap:6px;max-width:calc(100% - 24px)}
+.hd2d-prompt[hidden]{display:none}
+.hd2d-prompt button{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.75);color:#fffbeb;border:1px solid rgba(253,230,138,.4);border-radius:8px;padding:6px 12px;font:500 14px var(--mari-font-ui),system-ui,sans-serif;cursor:pointer}
+.hd2d-prompt button:hover{background:rgba(40,32,16,.85)}
+.hd2d-prompt kbd{display:grid;place-items:center;width:24px;height:24px;border:1px solid rgba(253,230,138,.7);border-radius:4px;font:600 12px var(--mari-font-ui),system-ui,sans-serif}
+@media (hover:none) and (pointer:coarse){.hd2d-prompt button{min-height:44px}.hd2d-prompt kbd{display:none}}
 .hd2d-tap{display:none}
 .hd2d-busy{position:absolute;inset:0;display:grid;place-items:center;color:#d8cfc4;background:#0b0c10;font:15px system-ui,sans-serif;z-index:4;transition:opacity .3s}
 .hd2d-busy.off{opacity:0;pointer-events:none}
@@ -118,6 +123,35 @@ const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap
     ],
   };
 };
+
+/** The words for what is at hand in the scene; the scene puts the key before them. */
+function townPrompt(t: ReturnType<typeof useSettingWords>["t"], id: string, name: string | null): string {
+  switch (id) {
+    case "door":
+      return t("game.town3d.near.door", { name });
+    case "cellar":
+    case "hatch":
+      return t("game.town3d.near.cellar");
+    case "stairsUp":
+      return t("game.town3d.near.up");
+    case "stairsDown":
+      return t("game.town3d.near.down");
+    case "stall":
+      return t("game.town3d.near.stall");
+    case "stallShut":
+      return t("game.town3d.near.stallShut");
+    case "own_cart":
+      return t("game.town3d.near.cart");
+    case "own_field":
+      return t("game.town3d.near.field");
+    case "own_stall":
+      return t("game.town3d.near.ownStall");
+    case "guard":
+      return t("game.town3d.near.guard");
+    default:
+      return t("game.town3d.near.talk");
+  }
+}
 
 /** Someone in town in the story's words: their work, and what they are at when the party comes up to them. */
 function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0]): string {
@@ -512,6 +546,8 @@ export function Hd2dTownView({
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
           company: companyScene(live.current.town, homeWordsRef.current),
           busyText: t("game.town3d.building"),
+          promptText: (id, name) => townPrompt(t, id, name),
+          canTalk: () => live.current.canWalk,
           debug: true,
           onWhere: (next) => setWhere(next),
           onExit: () => {
@@ -685,6 +721,7 @@ export function Hd2dTownView({
   const narrationCover = useNarrationCover(hostRef, ready);
   useEffect(() => {
     apiRef.current?.setInset(narrationCover);
+    hostRef.current?.style.setProperty("--hd2d-cover", `${narrationCover}px`);
   }, [narrationCover]);
 
   // The clock holds while the party walks (a walk's minutes go on the clock with the visit), and the
