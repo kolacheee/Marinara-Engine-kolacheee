@@ -2658,8 +2658,8 @@ export function marinaraFitEncounter(input: {
    *  hold, and over its budget it shrinks (the boss's escort drops, costliest first); the last foe and a
    *  boss always stay, so a place above the party stays dangerous. */
   fixedLevels?: boolean;
-  /** The story already told every one of them: they are lowered as far as they go, and none is sent away. */
-  keep?: boolean;
+  /** The story already told them: this many are lowered as far as they go before any is sent away. */
+  keep?: number;
 }): { foes: MarinaraEncounterFoe[]; threat: number; changes: string[] } {
   const { setting, party } = input;
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(party.level)));
@@ -2746,7 +2746,7 @@ export function marinaraFitEncounter(input: {
     // was the costliest foe, so it was the one cut, and only 5 of 16 boss fights had one).
     const escort = foes.filter((foe) => foe.tier !== "boss");
     const top = [...(escort.length ? escort : foes)]
-      .filter((foe) => !input.keep || canLower(foe))
+      .filter((foe) => foes.length > (input.keep ?? 0) || canLower(foe))
       .sort((a, b) => worth(b) - worth(a))[0];
     if (!top) break;
     const index = foes.indexOf(top);

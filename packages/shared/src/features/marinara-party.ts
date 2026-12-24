@@ -744,8 +744,8 @@ export function marinaraFoeFighters(input: {
   partyAverageHp: number;
   difficulty: string;
   keepAll?: boolean;
-  /** The story named them all: over the budget they are weaker, none stays out. */
-  keepNumber?: boolean;
+  /** So many of the foes the story named are weaker rather than out of the fight when it is over the budget. */
+  keepNumber?: number;
   /** The game's bestiary setting, for bestiary foes. */
   setting?: MarinaraBestiarySetting | null;
   /** The fight's own difficulty for bestiary foes (the GM's pick); Normal when none was given. */
@@ -833,8 +833,8 @@ function marinaraBestiaryFoes(input: {
   partyLevels: readonly number[];
   difficulty: string;
   keepAll?: boolean;
-  /** The story named them all: over the budget they are weaker, none stays out. */
-  keepNumber?: boolean;
+  /** So many of the foes the story named are weaker rather than out of the fight when it is over the budget. */
+  keepNumber?: number;
   setting: MarinaraBestiarySetting;
   encounter?: MarinaraEncounterDifficulty;
 }): { fighters: MarinaraFighter[]; left: string[]; notes: string[] } {
@@ -861,7 +861,7 @@ function marinaraBestiaryFoes(input: {
       },
       foes: asked.map(({ familyId, tier, level }) => ({ familyId, tier, level })),
       difficulty: input.encounter ?? "normal",
-      ...(input.keepNumber ? { keep: true } : {}),
+      ...(input.keepNumber ? { keep: input.keepNumber } : {}),
       // The land's own foes keep the levels it gave them: the fight shrinks instead (region spawns).
       ...(input.foes.some((foe) => foe.marinara?.region) ? { fixedLevels: true } : {}),
     });

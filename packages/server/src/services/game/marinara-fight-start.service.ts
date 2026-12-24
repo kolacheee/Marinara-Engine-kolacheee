@@ -276,9 +276,9 @@ export function marinaraFightStart(input: {
     partyAverageHp,
     difficulty: input.difficulty,
     keepAll: input.storyFight,
-    // Two men stepped out and one fought (Sonnet 1920s playtest, 2026-12-24): too many are each weaker, not fewer.
-    // The land's own foes still come in the number that fits.
-    keepNumber: !placed,
+    // Two men stepped out and one fought (Sonnet 1920s playtest, 2026-12-24): too many are each weaker, not fewer,
+    // up to one more than the party has. A bigger crowd and the land's own foes still come in the number that fits.
+    keepNumber: placed ? 0 : fighters.length + 1,
     ...(input.setting ? { setting: input.setting } : {}),
     ...(input.encounter ? { encounter: input.encounter } : {}),
   });

@@ -1260,8 +1260,8 @@ export function marinaraEncounterBudget(partySize: number, difficulty: string): 
 export function fitMarinaraEncounter(
   tiers: readonly MarinaraEnemyTier[],
   budget: number,
-  /** Foes the story already told are lowered as far as they go and never sent away. */
-  keep = false,
+  /** This many of the foes the story told are lowered as far as they go and not sent away. */
+  keep = 0,
 ): { tiers: MarinaraEnemyTier[]; dropped: number[]; changed: boolean } {
   const out = [...tiers];
   const dropped: number[] = [];
@@ -1284,7 +1284,7 @@ export function fitMarinaraEncounter(
     if (!pick) break;
     const next = lower[pick.tier];
     if (next) out[pick.index] = next;
-    else if (!keep && candidates.length > 1) dropped.push(pick.index);
+    else if (candidates.length > Math.max(1, keep)) dropped.push(pick.index);
     else break;
     changed = true;
   }

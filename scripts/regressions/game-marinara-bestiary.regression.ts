@@ -213,19 +213,19 @@ assert.deepEqual(
   [],
   asked.changes.join(" "),
 );
-// Foes a story has already named all fight, each weakened instead.
+// A handful of foes a story has already named all fight, each weakened instead.
 const named = marinaraFitEncounter({
   setting: "high_fantasy",
   party,
   difficulty: "easy",
-  foes: Array.from({ length: MARINARA_MAX_FOES }, () => ({
+  foes: Array.from({ length: party.size + 1 }, () => ({
     familyId: "lout",
     tier: "standard" as const,
     level: party.level,
   })),
-  keep: true,
+  keep: party.size + 1,
 });
-assert.equal(named.foes.length, MARINARA_MAX_FOES, named.changes.join(" "));
+assert.equal(named.foes.length, party.size + 1, named.changes.join(" "));
 assert.ok(named.changes.length > 0 && named.foes.every((f) => f.tier !== "standard" || f.level < party.level));
 // One leader and one healer a fight: their buffs and heals stack across copies.
 const twoCaptains = marinaraFitEncounter({
