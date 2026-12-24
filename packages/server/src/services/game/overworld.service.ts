@@ -128,7 +128,13 @@ import {
   worldTownRecipes,
   worldRecipeNotes,
   worldRecipesUnknown,
-  worldGoodsWorth,
+  marinaraGameItemPlace,
+  marinaraItemIdByName,
+  marinaraItemPriceInCoin,
+  worldShopWorth,
+  worldWareDearest,
+  worldWareTrade,
+  type WorldWareTrade,
   worldMarketFromMetadata,
   worldMarketPays,
   worldMarketStock,
@@ -402,6 +408,13 @@ export function overworldLeavesDungeon(meta: Record<string, unknown>): Record<st
 export const OVERWORLD_RESTED = /\(a long rest\)|slept rough/;
 /** The same for a shift worked on the map. */
 export const OVERWORLD_WORKED = /worked \d+ hours in /;
+
+/** The setting whose Classic Marinara items a game's shops sell, in a game that has them. */
+const marinaraShopPlace = (meta: Record<string, unknown>) =>
+  meta.gameRuleset == null &&
+  (meta.gameSetupConfig as { marinaraClasses?: unknown } | undefined)?.marinaraClasses === true
+    ? marinaraGameItemPlace(meta)
+    : null;
 
 export function createOverworld(db: DB) {
   const roamFromMetadata = (meta: Record<string, unknown>) => {
@@ -1142,8 +1155,25 @@ export function createOverworld(db: DB) {
     return found.length ? Math.min(...found) : pricer.money.everyday;
   }
 
+  /** What a shop would ask for each thing the party carries that has a price, by name. */
+  async function overworldLootPrices(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const prices = new Map<string, number>();
+    const pricer = await overworldPricer(chatId, meta, world);
+    if (!pricer) return prices;
+    const place = marinaraShopPlace(meta);
+    const coins = new Set(pricer.book.coins.map((coin) => coin.name.toLowerCase()));
+    for (const { name } of normalizeGameInventoryStacks(meta.gameInventory)) {
+      if (prices.has(name) || coins.has(name.toLowerCase())) continue;
+      // a Classic piece of another tier than the shops keep now still has its price
+      const id = place ? marinaraItemIdByName(name, place) : undefined;
+      const price = pricer.priced(name)?.price ?? (id && place ? marinaraItemPriceInCoin(id, place) : null);
+      if (price) prices.set(name, price);
+    }
+    return prices;
+  }
+
   /** What the shops sell where the party stands. `online`: the goods of the setting's largest places, without the
-   *  vehicles and the recipes, which are bought in person. */
+   *  vehicles, the recipes and the arms, which are bought in person. */
   async function overworldSupplyShop(chatId: string, meta: Record<string, unknown>, world: GameWorld, online = false) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     const town = here ? world.world.places.find((each) => each.id === here) : undefined;
@@ -1154,7 +1184,14 @@ export function createOverworld(db: DB) {
     if (!pricer) return null;
     const { money, priced } = pricer;
     const supplies = await overworldSupplyList(chatId, meta, world);
-    const goods: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }> = [];
+    const goods: Array<{
+      supply: string;
+      name: string;
+      price: number;
+      said: string;
+      runsOn?: string;
+      trade?: WorldWareTrade;
+    }> = [];
     const rank = online ? world.kit.sizes.length : town.rank;
     const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
     for (const supply of supplies)
@@ -1216,6 +1253,29 @@ export function createOverworld(db: DB) {
       const cost = Math.max(1, Math.round(price * dayFood));
       goods.push({ supply: "recipe", name, price: cost, said: worldHomeSaid(cost, money.family) });
     }
+    // Everything else with a price, by the trade that sells it (shop-wares.ts).
+    const same = (name: string) => name.toLowerCase().replace(/s$/u, "");
+    const listed = new Set(goods.map((each) => same(each.name)));
+    const cars = new Set(worldVehicleShopGoods(world.kit).map((car) => same(car.name)));
+    const place = marinaraShopPlace(meta);
+    const dearest = worldWareDearest(rank, money.everyday);
+    const wares: typeof goods = [];
+    for (const { name, entry } of pricer.book.entries) {
+      if (listed.has(same(name)) || cars.has(same(name))) continue;
+      const found = priced(name);
+      if (!found || found.rank > rank || (found.rank < 0 && found.price > dearest)) continue;
+      const trade = worldWareTrade(name, String(entry.item?.category ?? ""), place);
+      if (online && (trade === "arms" || trade === "ride")) continue;
+      listed.add(same(name));
+      wares.push({
+        supply: "ware",
+        trade,
+        name: found.name,
+        price: found.price,
+        said: worldHomeSaid(found.price, money.family),
+      });
+    }
+    goods.push(...wares.sort((a, b) => a.trade!.localeCompare(b.trade!) || a.price - b.price));
     // what the party's purses hold, so the card can say a good is out of reach before the party tries
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
     const purse = gameHomePayers(stacks).reduce(
@@ -1323,6 +1383,17 @@ export function createOverworld(db: DB) {
       away = Math.min(away, Math.max(0, left));
     }
     if (away > 0) await overworldUseSupplies(chatId, meta, world, { awayMinutes: away });
+  }
+
+  /** A reply whose own [place:] names a settlement puts the party there on the map too, off the spot in the fields it had
+   *  walked to: the map said "2 days of travel" to the town the story stood in (Sonnet screens playtest, 2026-12-24). */
+  async function overworldTownTold(chatId: string, placeName: string): Promise<void> {
+    const chat = await createChatsStorage(db).getById(chatId);
+    const meta = parseMeta(chat?.metadata);
+    if (!meta.gameWorldAt || worldWalkFromMetadata(meta)) return;
+    const world = await loadGameWorld(db, chatId, meta);
+    if (!world || worldPlaceByName(world.world, placeName)?.rank === undefined) return;
+    await createChatsStorage(db).patchMetadata(chatId, () => ({ gameWorldAt: null }));
   }
 
   /** A trip the story tells as far as the road ("The road to Mile Forty", three days walked): the map's party goes that
@@ -1994,7 +2065,7 @@ export function createOverworld(db: DB) {
     const recipes = await overworldRecipes(chatId, meta, world);
     const dayFood = open.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
     const names = await overworldWorkers(chatId, meta);
-    const worths = worldGoodsWorth(world, recipes);
+    const worths = worldShopWorth(world, recipes, dayFood, await overworldLootPrices(chatId, meta, world));
     const taste = worldTownTaste(world, town.id, day, recipes);
     const read = (stacks: readonly GameInventoryStack[], current: Record<string, unknown>) => {
       const trade = Math.max(
@@ -2582,7 +2653,7 @@ export function createOverworld(db: DB) {
     const recipes = await overworldRecipes(chatId, meta, world);
     const taste = town ? worldTownTaste(world, town.id, day, recipes) : null;
     if (!town || !taste) return "";
-    const worths = worldGoodsWorth(world, recipes);
+    const worths = worldShopWorth(world, recipes, food, await overworldLootPrices(chatId, meta, world));
     const trade = Math.max(
       1,
       ...(await overworldWorkers(chatId, meta)).map((name) =>
@@ -3276,6 +3347,7 @@ export function createOverworld(db: DB) {
     townOf,
     overworldUseSupplies,
     overworldFedByStory,
+    overworldTownTold,
     overworldTripTold,
     overworldMapArrives,
     overworldEatToldTime,

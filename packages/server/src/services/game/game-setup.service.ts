@@ -237,6 +237,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     const setupConfig = (meta.gameSetupConfig as GameSetupConfig | null) ?? null;
     const customHudWidgets = sanitizeGameHudWidgets(setupConfig?.customHudWidgets);
     const updates: Record<string, unknown> = { ...meta, gameSessionStatus: "ready" };
+    // a built game is no setup draft any more
+    for (const mark of ["setupPending", "setupUnfinished", "setupHasInput"])
+      if (updates[mark] != null) updates[mark] = null;
     let generatedStartingMap: GameMap | null = null;
     if (setupData.worldOverview) updates.gameWorldOverview = setupData.worldOverview as string;
     if (setupData.storyArc) updates.gameStoryArc = setupData.storyArc as string;

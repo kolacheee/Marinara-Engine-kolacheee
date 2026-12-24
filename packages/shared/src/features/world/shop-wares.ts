@@ -1,0 +1,64 @@
+// What the shops sell besides supplies: every priced thing in the game's item book, each by the trade whose counter it
+// lies on. Before, a village's shops sold food, rope and tools only, and every blade or salve took a turn with the
+// Game Master (Sonnet playtests, 2026-12-24: clothes shops with nothing but a tent, a charm nobody would buy).
+import { marinaraItem, marinaraItemIdByName, type MarinaraItemPlace } from "../marinara-items.js";
+
+/** `arms`: weapons, armour, ammunition and what is thrown; `dress`: clothes and shoes; `remedy`: what heals or cures;
+ *  `charm`: worn trinkets and implants; `meal`: food and drink; `paper`: writings; `ride`: animals and bicycles to ride;
+ *  `sundry`: anything else. */
+export type WorldWareTrade = "arms" | "dress" | "remedy" | "charm" | "meal" | "paper" | "ride" | "sundry";
+
+const WORDS: ReadonlyArray<readonly [WorldWareTrade, RegExp]> = [
+  ["sundry", /\b(holy water|water filter|gas mask)\b/u],
+  ["ride", /\b(\w*horses?|pony|mules?|donkey|camel|bicycle|bike|motorcycle|scooter)\b/u],
+  [
+    "remedy",
+    /\b(potions?|elixirs?|salves?|balms?|poultices?|bandages?|antidotes?|antitoxins?|tonics?|pills?|patch|spray|first-aid|healer'?s?|trauma|medicines?|tablets|herbs?)\b/u,
+  ],
+  [
+    "arms",
+    /\b(\w*swords?|\w*blades?|dagger|knife|dirk|\w*axe|mace|\w*hammer|maul|flail|club|staff|spear|lance|pike|halberd|glaive|\w*bow|sling|dart|javelin|jian|dao|machete|pistol|revolver|rifle|shotgun|blaster|gun|ammo|ammunition|arrows?|bolts?|bullets?|rounds|shells|grenades?|armou?r|armou?red|mail|chainmail|breastplate|shield|helm\w*|vest|gauntlets?)\b/u,
+  ],
+  ["paper", /\b(books?|notebook|scrolls?|maps?|charts?|newspaper|tomes?|pages?|litany|data chip)\b/u],
+  [
+    "dress",
+    /\b(robes?|cloaks?|coats?|suits?|dress|clothes|clothing|sandals|shoes|boots|hats?|gloves|jackets?|trousers|umbrella)\b/u,
+  ],
+  ["charm", /\b(rings?|amulets?|necklaces?|pendants?|charms?|talismans?|rosary|pocket watch|tokens?|emitter)\b/u],
+  [
+    "meal",
+    /\b(bread|cheese|ale|wine|tea|coffee|sandwich|meals?|buns?|water|food|rations?|ration bar|stew|fruit|meat)\b/u,
+  ],
+];
+const CATEGORIES: ReadonlyArray<readonly [WorldWareTrade, RegExp]> = [
+  ["arms", /weapon|\barm\b|\barms\b|armou?r|shield|ammunition|powder/u],
+  ["remedy", /potion|tonic|medicine|remed/u],
+  ["dress", /cloth|coat|garment/u],
+  ["charm", /ring|wondrous|trinket|jewel/u],
+  ["paper", /scroll|book|page/u],
+  ["meal", /food|drink|provision/u],
+];
+
+/** The trade a ware is sold by. `place`: the setting of a game with Classic Marinara items, whose tables know. */
+export function worldWareTrade(name: string, category?: string, place?: MarinaraItemPlace | null): WorldWareTrade {
+  const id = place ? marinaraItemIdByName(name, place) : undefined;
+  const item = id ? marinaraItem(id) : undefined;
+  if (item) {
+    if (item.kind === "weapon" || item.kind === "armour") return "arms";
+    if (item.accessory) return /shield|guard|buckler|cover/iu.test(name) ? "arms" : "charm";
+    const kind = item.consumable?.effect.kind;
+    if (kind === "ammo" || kind === "bomb" || kind === "coat") return "arms";
+    return kind === "stamina" || /\bwater\b/iu.test(name) ? "meal" : "remedy";
+  }
+  const lower = name.toLowerCase();
+  const said = category?.toLowerCase() ?? "";
+  return (
+    CATEGORIES.find(([, words]) => words.test(said))?.[0] ??
+    WORDS.find(([, words]) => words.test(lower))?.[0] ??
+    "sundry"
+  );
+}
+
+/** The dearest thing a settlement's shops keep when its rules say nothing of where a thing is sold, in everyday prices:
+ *  a hamlet has spears and leather, plate mail takes a capital. */
+export const worldWareDearest = (rank: number, everyday: number) => everyday * 20 * 10 ** Math.max(0, rank);

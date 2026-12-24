@@ -130,6 +130,7 @@ export * from "./features/world/gather.js";
 export * from "./features/world/riches.js";
 export * from "./features/world/recipe-book.js";
 export * from "./features/world/market.js";
+export * from "./features/world/shop-wares.js";
 export * from "./features/world/online-shop.js";
 export * from "./features/world/supplies.js";
 export * from "./features/world/tools.js";

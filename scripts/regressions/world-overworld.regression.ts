@@ -324,6 +324,10 @@ try {
   assert.doesNotMatch(worldWalkText(game, on), /last stretch/);
   assert.match(worldWalkText(game, on, true), /last stretch of the road.*no \[place\] tag/);
   assert.match(worldWalkText(game, { ...on, to: on.from }), /out from .* and back/);
+  assert.match(
+    worldWalkText(game, { ...on, to: on.from, ways: [], by: undefined }),
+    /walked about the country around .* set out for no other place/,
+  );
   assert.equal(
     worldWalkTags(game, { ...on, days: 0.4 }),
     `[place: name="${world.places.find((p) => p.id === on.to)!.name}"]`,

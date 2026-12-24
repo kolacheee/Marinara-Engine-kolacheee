@@ -334,6 +334,14 @@ try {
     const shown = await createGameStateStorage(db).getLatest(chatId);
     assert.equal(shown?.time, formatGameTime((await meta()).gameTime), "the header's hour is the clock's");
     assert.equal(shown?.location, goal.name);
+    // Out in the fields by hand, a reply that names no place leaves the party there; one that names the town puts it in
+    // the town, even when that was the last place told (Sonnet screens playtest, 2026-12-24).
+    const fields = { x: goal.at.x + 2.2, y: goal.at.y, near: goal.id, place: goal.name };
+    await chats.patchMetadata(chatId, () => ({ gameWorldAt: fields }));
+    await turn("The grass is wet, and nobody is about.");
+    assert.deepEqual((await meta()).gameWorldAt, fields, "no place told, no move");
+    await turn(`You are back on the square. [place: name="${goal.name}"]`);
+    assert.equal((await meta()).gameWorldAt ?? null, null, "in the town the story stands in");
     // Hungry, then served a meal in the telling: fed.
     await chats.patchMetadata(chatId, (fresh) => ({
       gameSupplies: { ...(fresh.gameSupplies as object), started: true, short: { provisions: 2 } },
@@ -389,6 +397,18 @@ try {
       assert.equal((await states.getLatestCommitted(chatId))?.time, "Day 90, 09:00", "the newest state is committed");
       const met = (await meta()).gameNpcs as Array<{ id: string; unmet?: true }>;
       assert.deepEqual([met[0]!.unmet, met[1]!.unmet], [undefined, true], "only who the reply named");
+      // Whoever the Game Master makes up and lets speak by name is in the journal; a part played is not.
+      const people = async () => ((await meta()).gameNpcs as Array<{ name: string }>).map((npc) => npc.name);
+      const before = await people();
+      const talk =
+        'Garreth Pell wipes soot off his hands.\n[Garreth Pell] [main]: "Shut."\n[Guard] [side]: "Move on."\n[Bauer] [main]: "Come."';
+      await turn(talk);
+      assert.deepEqual(await people(), [...before, "Garreth Pell"]);
+      await turn(talk.replaceAll("Garreth Pell", "Osk Tarrow"), {
+        regenerateMessageId: (await chats.listMessages(chatId)).filter((m: any) => m.role === "assistant").at(-1)!.id,
+        userMessage: undefined,
+      });
+      assert.deepEqual(await people(), [...before, "Osk Tarrow"], "told again, the first telling's person goes");
     }
     await turn("The host sets down three bowls of bean stew.");
     assert.equal((await meta()).gameSupplies.short.provisions, undefined, "the meal ends the hunger");

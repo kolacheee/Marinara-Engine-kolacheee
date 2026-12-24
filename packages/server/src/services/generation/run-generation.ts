@@ -72,6 +72,7 @@ import {
 } from "./conversation-emoji-vision.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
+import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
 import { keepWorldTravel, placeTagBeyond, worldMapInForce, worldTravelFor } from "../game/world-travel.service.js";
@@ -12153,6 +12154,8 @@ export function createGenerationRunner(
           // own, each answered in place. The reply's buys are priced at the place it leaves the party
           // in. A name the world lists takes its size from the world.
           let turnPlace: GamePlace | null = null;
+          /** The place this reply itself put the party in. */
+          let turnPlaceTold: string | null = null;
           let turnPlaceBefore: GamePlace | null = null;
           let turnTravel: WorldTravel | null = null;
           let turnToldWalk: WorldWalk | null = null;
@@ -12305,6 +12308,7 @@ export function createGenerationRunner(
                 contentReplaced = true;
               }
               if (placed.place) turnPlace = placed.place;
+              turnPlaceTold = placed.place?.name ?? null;
               // A journey off the map (worldgen, world-travel.ts): a place no map of the world has opens a
               // map there, kept once the reply is saved; one another map has takes the party back to it.
               if (
@@ -13213,6 +13217,8 @@ export function createGenerationRunner(
               await saveTurnClock(chats, savedMsg.id, savedSwipeIndex ?? 0);
               if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
                 await createOverworld(db).overworldFedByStory(input.chatId);
+              if (chatMode === "game" && turnWorld && turnPlaceTold)
+                await createOverworld(db).overworldTownTold(input.chatId, turnPlaceTold);
               if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
                 await createOverworld(db).overworldTripTold(
                   input.chatId,
@@ -13248,6 +13254,20 @@ export function createGenerationRunner(
                 .map((person) => experienceDressedNpc(worldPersonNpc(namedWorld, person), people));
               return added.length > 0 ? { gameNpcs: [...npcs, ...added] } : {};
             });
+          }
+          // Whoever the reply made up and let speak under their own name goes into the journal (story-cast.ts).
+          if (savedMsg?.id && chatMode === "game" && turnWorld && !input.impersonate && !generationSignal.aborted) {
+            const messageId = savedMsg.id;
+            await chats.patchMetadata(input.chatId, (current) =>
+              storyCastMetadata({
+                metadata: current,
+                messageId,
+                reply: fullResponse,
+                continues: !!input.continueMessageId,
+                party: [...canonicalGamePartyNames, personaName],
+                place: turnPlace?.name,
+              }),
+            );
           }
           // Someone the setup made is in the story once a reply names them, and in the journal from then on.
           if (savedMsg?.id && chatMode === "game" && !generationSignal.aborted) {
