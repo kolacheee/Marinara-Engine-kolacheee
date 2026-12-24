@@ -73,7 +73,7 @@ const CLOCK_SAYS = new RegExp(
  * with the minutes or am/pm (Sonnet modern playtest, 2026-12-24: the story at 22:06 and the clock at 10:02). 0 when it
  * tells none, or an hour the clock has only just passed.
  */
-export function storyClockLag(content: string, now: { hour: number; minute: number }): number {
+export function storyClockLag(content: string, now: { hour: number; minute: number }, within = 6 * 60): number {
   const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
   let lag = 0;
   for (const [, h, m, half] of prose.matchAll(CLOCK_SAYS)) {
@@ -86,7 +86,7 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
     // figures up to twelve without am or pm can be either half of the day: only a few hours on is surely meant
     const either = !half && hour >= 1 && hour <= 12;
     lag = either ? Math.min(at(told), at(told + 720)) : at(told);
-    if (either && lag > 6 * 60) lag = 0;
+    if (either && lag > within) lag = 0;
   }
   return lag <= 16 * 60 ? lag : 0;
 }
@@ -151,7 +151,7 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
   }).sort((a, b) => a.at - b.at)[0];
   // the clock is looked for from a few hours before that part of the day, so "9:40" at night is the evening's
   const from = { hour: ((named?.hour ?? 8) + 20) % 24, minute: 0 };
-  const lag = storyClockLag(content, from);
+  const lag = storyClockLag(content, from, 10 * 60);
   if (lag > 0) return { hour: Math.floor((from.hour * 60 + lag) / 60) % 24, minute: lag % 60 };
   return named ? { hour: named.hour, minute: 0 } : null;
 }

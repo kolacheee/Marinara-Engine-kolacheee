@@ -314,6 +314,26 @@ export async function loadGameMarket(
   return () => rulesetMarketQuoter(definition, book, at, meets, layerOptions, day, spotting);
 }
 
+export interface GameRoomsAsk {
+  price: number;
+  said: string;
+  members: number;
+}
+
+/** A night at the inn costs in the story what the town card asks: the whole party's rooms, however the reply counts
+ *  them (Sonnet high fantasy playtest, 2026-12-24: 5 copper told where the card said 3). */
+export function marketWithRooms(quoter: GameInventoryMarket, rooms: GameRoomsAsk): GameInventoryMarket {
+  return {
+    ...quoter,
+    quote: (request) => {
+      const quote = quoter.quote(request);
+      if (!quote.ok || !quote.service || !/\bnight\b|\broom at\b/iu.test(quote.name)) return quote;
+      const nights = Math.max(1, Math.ceil(request.count / Math.max(1, rooms.members)));
+      return { ...quote, owed: rooms.price * nights, ...(nights === 1 ? { price: rooms.said } : {}) };
+    },
+  };
+}
+
 /**
  * The market of a game with no ruleset, from its setting kit's money and shop: the same
  * quoter at the place in force, with no seller to ask anything of the buyer. Undefined when the kit
@@ -323,9 +343,12 @@ export function loadGameKitMarket(
   kitItems: WorldKitItems,
   book: RulesetItemBook,
   place: GamePlace | null,
+  /** What the map's town card asks for the party's rooms here, and for how many people. */
+  rooms?: GameRoomsAsk | null,
 ): GameInventoryMarket | undefined {
   const market = kitItems.definition.items?.market;
   if (!market) return undefined;
   const at = place?.size ? (rulesetMarketPlace(market, place.size) ?? null) : null;
-  return rulesetMarketQuoter(kitItems.definition, book, at, () => true);
+  const quoter = rulesetMarketQuoter(kitItems.definition, book, at, () => true);
+  return rooms ? marketWithRooms(quoter, rooms) : quoter;
 }

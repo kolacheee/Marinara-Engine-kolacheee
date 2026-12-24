@@ -118,7 +118,11 @@ export function CampPage({
       );
       if (body.kind === "camp")
         setRested(
-          [t("game.menu.rested", { time: done.formatted }), done.restored && t(`game.menu.restored.${done.restored}`)]
+          [
+            t("game.menu.rested", { time: done.formatted }),
+            done.restored && t(`game.menu.restored.${done.restored}`),
+            done.hungry && t("game.menu.restedHungry"),
+          ]
             .filter(Boolean)
             .join(" "),
         );

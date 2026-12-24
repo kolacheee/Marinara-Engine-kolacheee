@@ -44,10 +44,20 @@ const arrived = gameMapMetaAfterTravel(
   { gameMap: town, gameMaps: [town], activeGameMapId: "m1" },
   "Mile Forty",
   settlements,
+  ["The Pump House"],
 ) as Out;
-assert.equal(arrived.gameMap.name, "Mile Forty", "a map called after a settlement names the one the party is in");
-assert.equal(arrived.gameMaps.length, 1);
-assert.equal((gameMapMetaAfterTravel(arrived, "Bentbridge", settlements) as Out).gameMap.name, "Bentbridge");
+assert.equal(arrived.gameMap.name, "Mile Forty", "the next settlement is shown on a map of its own");
+assert.equal(arrived.gameMaps.length, 2);
+assert.deepEqual(
+  arrived.gameMap.nodes.map((node) => node.label),
+  ["Mile Forty", "The Pump House"],
+  "with the places the world names there, and none of the last one's",
+);
+assert.equal(arrived.gameMap.partyPosition, arrived.gameMap.nodes[0]!.id);
+const back = gameMapMetaAfterTravel(arrived, "Bentbridge", settlements) as Out;
+assert.equal(back.gameMap.name, "Bentbridge");
+assert.equal(back.gameMaps.length, 2);
+assert.equal(back.gameMap.nodes.length, 2, "the first town's map is as it was left");
 
 assert.deepEqual(gameMapMetaAfterTravel({}, "Anywhere"), {}, "a game without a map keeps none");
 console.log("The place map follows the party's travels.");

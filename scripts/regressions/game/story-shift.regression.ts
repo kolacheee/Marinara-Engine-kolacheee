@@ -75,6 +75,7 @@ for (const [told, clock] of [
   ["Rain and neon: it is night over Lowline, and by morning someone will be dead.", [22, 0]],
   ["The clinic clock reads 21:40. Night rain on the glass.", [21, 40]],
   ["Night. The clock reads 9:40.", [21, 40]],
+  ["The clock on the Corn Exchange says 10:12.", [10, 12]],
   ["Dawn comes grey over the pass after last night's snow.", [6, 0]],
   ["You wake late in the afternoon.", [15, 0]],
   ['"Good night," she says. The street is empty.', null],

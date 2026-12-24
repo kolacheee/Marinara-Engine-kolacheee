@@ -327,7 +327,9 @@ const thornmere = placeNamed("Thornmere");
   assert.ok(npc.description.includes(first!.hair) && !npc.description.includes(";"), npc.description);
   assert.ok(
     worldNameTold("Detective Ilse Bauer", "Bauer waves.") &&
-      !worldNameTold("Detective Ilse Bauer", "Detective Marsh waves."),
+      !worldNameTold("Detective Ilse Bauer", "Detective Marsh waves.") &&
+      !worldNameTold("Marisse Greyvane", "The road passes Greyvane Hall, where a Greyvane quarry crew eats.") &&
+      worldNameTold("Marisse Greyvane", "Word is that Greyvane pays well."),
   );
 
   const where = worldWhereYouAreText(game, { place: thornmere, met: new Set([first!.id]) });
