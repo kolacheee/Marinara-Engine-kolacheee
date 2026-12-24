@@ -9797,6 +9797,17 @@ function GameSurfaceComponent({
           : boardHour >= 18
             ? "dusk"
             : "day";
+  // A fight under a roof in town stands in a room, not in the street before it: a setting's own scenes may have no word
+  // for a taproom (Sonnet fantasy playtest, 2026-12-24).
+  const fightScene = gameKit?.scenes
+    ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta?.environmentType)
+    : undefined;
+  const fightSceneLike =
+    boardInTown &&
+    combatSceneMeta?.battlefield?.exposure === "sheltered" &&
+    ["city", "plains"].includes(fightScene ?? combatSceneMeta.environmentType?.toLowerCase() ?? "city")
+      ? "mansion"
+      : fightScene;
   const boardPlace = useMemo<BoardPlace>(
     () => ({
       dungeonSet: boardDungeonSet,
@@ -15891,14 +15902,7 @@ function GameSurfaceComponent({
                                         combatItemEffects={fightItemEffects}
                                         combatMechanics={combatMechanics}
                                         environment={combatSceneMeta?.environmentType ?? undefined}
-                                        environmentLike={
-                                          gameKit?.scenes
-                                            ? worldSceneLike(
-                                                worldBattlefields(gameKit),
-                                                combatSceneMeta?.environmentType,
-                                              )
-                                            : undefined
-                                        }
+                                        environmentLike={fightSceneLike}
                                         // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
                                         scenery={sceneHasNoPicture || gameWorld !== null}
                                         tileWords={gameKit?.tiles}
