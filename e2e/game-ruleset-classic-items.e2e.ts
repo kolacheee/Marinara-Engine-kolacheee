@@ -320,7 +320,7 @@ test("a charged bell spends its charges and a failed page is spent for nothing i
       // Rung at the rat: one charge spent, one use left.
       const rung = page.waitForResponse((r) => r.url().endsWith("/api/game/combat/round"));
       await bell.click();
-      await page.getByRole("button", { name: /^Rat/ }).click();
+      await page.getByRole("button", { name: /^Rat Level/ }).click();
       expect((await rung).ok()).toBeTruthy();
       await expect
         .poll(() => held(request, chatId))

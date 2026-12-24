@@ -110,8 +110,8 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
       .click();
     await company.getByRole("button", { name: /^Add 2 beds ·/ }).click();
     await expect(company.getByText("Beds: 6 free of 7")).toBeVisible();
-    await company.getByRole("button", { name: /^Bigger store ·/ }).click();
-    await expect(company.getByText("2 more beds, store 50% bigger")).toBeVisible();
+    await company.getByRole("button", { name: /^Bigger stash ·/ }).click();
+    await expect(company.getByText("2 more beds, stash 50% bigger")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("upgrades.png") });
     // everyone waiting, and what the company has, on one page
     await menu.getByRole("tab", { name: "Overview", exact: true }).click();
