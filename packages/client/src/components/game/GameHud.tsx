@@ -188,11 +188,12 @@ export function GameHudBar({
 }
 
 /** Whoever speaks, large above the story's window: a member's own figure, anyone else's as the town draws them. */
-export function SpeakerFigure({ name, about }: { name: string; about?: string }) {
+export function SpeakerFigure({ name, about, pictured }: { name: string; about?: string; pictured?: boolean }) {
   const kit = usePartySpriteKit();
   const art = usePartySpriteArt();
   const own = art(name, name, true);
-  if (!own && kit === undefined) return null;
+  // somebody with a portrait of their own is shown as in that picture, beside their words
+  if (!own && (pictured || kit === undefined)) return null;
   // one of the townsfolk, not an adventurer (folk3d/companion.js)
   const told = figureLook([about, nameLook(name, kit)].filter(Boolean).join(". "));
   // until the game has told: a picture for "Marta" is likelier right as a woman's than as whoever the name happens to make
