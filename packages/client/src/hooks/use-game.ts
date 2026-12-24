@@ -1282,12 +1282,20 @@ export function useGameWorld(chatId: string, recipe: string | null) {
   });
 }
 
+/** While a new turn's answer is on its way, the same game's last one stands: with nothing in between, the 3D town was
+ *  torn down and built again after every turn. */
+const keepTurnBefore =
+  (chatId: string) =>
+  <T>(before: T | undefined, query: { queryKey: readonly unknown[] } | undefined): T | undefined =>
+    query?.queryKey.includes(chatId) ? before : undefined;
+
 export function useOverworld(chatId: string, turnKey: string | null, enabled: boolean) {
   return useQuery({
     queryKey: [...gameKeys.overworld(chatId), turnKey],
     queryFn: () => api.get<{ overworld: OverworldState | null }>(`/game/${chatId}/overworld`),
     select: (data) => data.overworld,
     enabled: enabled && !!chatId,
+    placeholderData: keepTurnBefore(chatId),
     staleTime: 30_000,
   });
 }
@@ -1625,6 +1633,7 @@ export function useTown(chatId: string, turnKey: string | null, enabled: boolean
     queryFn: () => api.get<{ town: TownState | null }>(`/game/${chatId}/town`),
     select: (data) => data.town,
     enabled: enabled && !!chatId,
+    placeholderData: keepTurnBefore(chatId),
     staleTime: 30_000,
   });
 }

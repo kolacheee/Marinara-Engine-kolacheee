@@ -3640,17 +3640,18 @@ export function GameNarration({
     if (shouldRestorePosition) {
       // Jump to the saved segment index. A stale out-of-range cursor must restart
       // rather than silently completing a shorter swipe.
-      restoredRef.current = true;
       restoredChatIdRef.current = currentChatId;
       // A telling this page already began goes on where it stood when the box is drawn anew (the way from the intro into
-      // the town skipped a new game's whole opening: Sonnet playtests, 2026-12-24); one from before opens at its end.
+      // the town skipped a new game's whole opening: Sonnet playtests, 2026-12-24), and so does a game's opening, which
+      // nobody has read before; any other opens at its end. The box can be drawn before all its lines are there.
       const underWay =
-        begunNarrations.has(narrationKey) &&
         restoredSegmentIndex != null &&
         restoredSegmentIndex >= 0 &&
-        restoredSegmentIndex < segments.length - 1;
+        (begunNarrations.has(narrationKey) || messages.filter((message) => message.role === "assistant").length === 1);
+      begunNarrations.add(narrationKey);
       resumeAtEndRef.current = !underWay;
-      const targetIdx = underWay ? restoredSegmentIndex : segments.length - 1;
+      const targetIdx = Math.min(underWay ? restoredSegmentIndex : Infinity, segments.length - 1);
+      restoredRef.current = !underWay || restoredSegmentIndex > targetIdx;
       setReplayOffered(targetIdx > playerSegmentOffset);
       setActiveIndex(targetIdx);
       setVisibleChars(
@@ -3685,6 +3686,7 @@ export function GameNarration({
     hasStoredNarrationPosition,
     restoredSegmentIndex,
     segments,
+    messages,
     playerSegmentOffset,
     getSegmentStartVisibleChars,
   ]);

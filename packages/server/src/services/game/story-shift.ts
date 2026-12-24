@@ -197,6 +197,6 @@ export function storyDayPartLag(content: string, clock: { hour: number; minute: 
   const [from, to] = [last.span[0] * 60, last.span[1] * 60];
   if ((now >= from && now <= to) || (now + 1440 >= from && now + 1440 <= to)) return 0;
   const on = (((last.hour * 60 - now) % 1440) + 1440) % 1440;
-  if (on <= 6 * 60) return on;
+  if (on <= 6 * 60 || (on <= 10 * 60 && on <= 1440 - on)) return on;
   return 1440 - on <= back ? on - 1440 : 0;
 }

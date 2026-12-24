@@ -126,7 +126,7 @@ import {
   storyOpeningClock,
   storyShiftMinutes,
 } from "../game/story-shift.js";
-import { createOverworld, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
+import { createOverworld, marinaraShopPlace, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
   gameNoncombatants,
@@ -12475,11 +12475,13 @@ export function createGenerationRunner(
                   : null;
               const kitMarket =
                 rules && turnMarket && turnKitItems
-                  ? loadGameKitMarket(turnKitItems, rules, turnPlace, rooms)
+                  ? loadGameKitMarket(turnKitItems, rules, turnPlace, rooms, marinaraShopPlace(currentMeta))
                   : undefined;
               const market =
                 kitMarket && rules && turnKitItems
-                  ? () => loadGameKitMarket(turnKitItems, rules, turnPlace, rooms) ?? kitMarket
+                  ? () =>
+                      loadGameKitMarket(turnKitItems, rules, turnPlace, rooms, marinaraShopPlace(currentMeta)) ??
+                      kitMarket
                   : rules && marketDay
                     ? await loadGameMarket(
                         db,

@@ -22,6 +22,8 @@ import {
   rulesetMarketPlace,
   rulesetMarketQuoter,
   worldKitItems,
+  marinaraGameItemPlace,
+  marinaraGameWorldKit,
   type GameInventoryStack,
   type WorldKit,
 } from "../../packages/shared/src/index.js";
@@ -215,6 +217,19 @@ try {
     const pie = market.quote({ item: "Slice of cherry pie", count: 1, stacks: [] });
     assert.ok(pie.ok && pie.name === "Slice of cherry pie" && pie.owed > 0, "food the list doesn't name is sold too");
     assert.equal(market.quote({ item: "Rocket launcher", count: 1, stacks: [] }).ok, false);
+    // A Classic game's shops sell their plainest piece of a kind the story names in its own words.
+    const armed = await game({ gameWorldKit: modern, gameSetupConfig: { marinaraClasses: true } });
+    const armedMeta = { gameWorldKit: modern, gameSetupConfig: { marinaraClasses: true } };
+    const armedBook = await loadGameInventoryItemBook(db, { chatId: armed }, "game-master");
+    const armedMarket = loadGameKitMarket(
+      worldKitItems(marinaraGameWorldKit(armedMeta))!,
+      armedBook!,
+      { name: "Elm Street", size: "metropolis" },
+      null,
+      marinaraGameItemPlace(armedMeta),
+    )!;
+    const knife = armedMarket.quote({ item: "a cheap used knife", count: 1, stacks: [] });
+    assert.ok(knife.ok && knife.owed > 0 && knife.item, JSON.stringify(knife));
     const paid = applyGameInventoryTags(
       '[inventory: action="buy" item="Slice of cherry pie"]',
       [{ id: "m", name: "dollar", item: book.coins.at(-1)!.item, quantity: 50 }],

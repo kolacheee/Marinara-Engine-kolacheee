@@ -63,6 +63,8 @@ interface Hd2dTownViewProps {
   chatId: string;
   game: GameWorld;
   turnKey: string | null;
+  /** Where the latest reply says the party is, and whether the player said they were leaving where they stood. */
+  told?: { place: string; leaving: boolean } | null;
   time: { day: number; hour: number; minute: number } | null;
   clockRunning: boolean;
   canWalk: boolean;
@@ -191,6 +193,8 @@ interface PartyWithin {
   x: number;
   y: number;
 }
+/** The turn each game's town has already followed, kept over a view drawn anew between two turns. */
+const followedTurns = new Map<string, string>();
 const withinKey = (chatId: string) => `marinara-game-town-within:${chatId}`;
 function readPartyWithin(chatId: string): PartyWithin | null {
   const kept = readStoredJson(withinKey(chatId)) as Partial<PartyWithin> | null | undefined;
@@ -206,6 +210,7 @@ export function Hd2dTownView({
   chatId,
   game,
   turnKey,
+  told = null,
   time,
   clockRunning,
   canWalk,
@@ -242,6 +247,8 @@ export function Hd2dTownView({
     spotWords: (key: string, info: Hd2dDoor) => string;
   } | null>(null);
   const [ready, setReady] = useState(false);
+  /** The town's buildings are known, and the party stands where it was left. */
+  const [placed, setPlaced] = useState(false);
   /** The buildings the Places window lists, by their door. */
   const [named, setNamed] = useState<Array<readonly [string, string]>>([]);
   const [where, setWhere] = useState<Hd2dWhere | null>(null);
@@ -517,6 +524,7 @@ export function Hd2dTownView({
     let api: Hd2dTownApi | null = null;
     let goingBack = false;
     setReady(false);
+    setPlaced(false);
     setInside(false);
     setCounter(null);
     setFailed(null);
@@ -709,6 +717,7 @@ export function Hd2dTownView({
                   goingBack = false;
                 }
               }
+              setPlaced(true);
             }, 400);
           },
         });
@@ -803,6 +812,32 @@ export function Hd2dTownView({
     if (apiRef.current?.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key)) apiRef.current.focus();
     else toast.error(t("game.town.walkFailed"));
   };
+  // The story moved on inside the town (Sonnet company playtest, 2026-12-24: it left the guildhall and later stood at the
+  // Lantern Temple, and the screen stayed in the hall): out of the building once the player left it and the reply names
+  // the town, or to the door of the building it names.
+  useEffect(() => {
+    if (!placed || !turnKey) return;
+    const followed = followedTurns.get(chatId);
+    followedTurns.set(chatId, turnKey);
+    if (!followed || followed === turnKey) return;
+    const place = told?.place.trim().toLowerCase().replace(/^the /, "");
+    const view = apiRef.current;
+    if (!place || !view) return;
+    const same = (name: string | undefined) => name?.toLowerCase().replace(/^the /, "") === place;
+    if (same(settlement?.name)) {
+      if (told?.leaving) view.stepOut();
+      return;
+    }
+    const id = town?.buildings.find((building) => same(building.name))?.id;
+    const key =
+      [...(placingRef.current?.byKey ?? [])].find(([, each]) => each === id)?.[0] ??
+      places.find(([, words]) => same(words))?.[0] ??
+      // "the Lantern Temple" is the town's temple, which the Places window calls "Temple in Old Ward"
+      places.find(([, words]) => ` ${place}`.endsWith(` ${words.toLowerCase().split(" in ")[0]}`))?.[0];
+    if (!key || readPartyWithin(chatId)?.key === key) return;
+    if (view.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key)) view.takeWalked(); // the telling's own time counts
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placed, turnKey, told]);
   const trade = (body: Parameters<typeof tradeMutation.mutate>[0]["body"]) =>
     tradeMutation.mutate(
       { chatId, body },

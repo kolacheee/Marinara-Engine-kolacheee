@@ -27,7 +27,7 @@ const WORDS: ReadonlyArray<readonly [WorldWareTrade, RegExp]> = [
   ["charm", /\b(rings?|amulets?|necklaces?|pendants?|charms?|talismans?|rosary|pocket watch|tokens?|emitter)\b/u],
   [
     "meal",
-    /\b(bread|cheese|ale|beer|wine|liquor|spirits|whisk(?:e)?y|brandy|gin|rum|sake|cider|mead|baijiu|soda|juice|milk|tea|coffee|cocoa|sandwich|meals?|breakfast|lunch|supper|dinner|buns?|dumplings?|noodles|rice|soup|broth|porridge|congee|pies?|cakes?|pastr(?:y|ies)|sausages?|eggs?|fish|apples?|water|food|snacks?|rations?|ration bar|stew|fruit|meat)\b/u,
+    /\b(bread|cheese|ale|beer|wine|liquor|spirits|whisk(?:e)?y|brandy|gin|rum|sake|cider|mead|baijiu|soda|juice|milk|tea|coffee|cocoa|sandwich|meals?|breakfast|lunch|supper|dinner|buns?|dumplings?|noodles|rice|soup|broth|porridge|congee|pies?|cakes?|pastr(?:y|ies)|sausages?|eggs?|fish|apples?|water|food|canned|tinned|hard-?tack|jerky|snacks?|rations?|ration bar|stew|fruit|meat)\b/u,
   ],
 ];
 const CATEGORIES: ReadonlyArray<readonly [WorldWareTrade, RegExp]> = [

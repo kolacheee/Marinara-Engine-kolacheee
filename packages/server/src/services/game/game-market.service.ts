@@ -28,6 +28,8 @@ import {
   type WorldLedgerEntry,
   worldLedgerCarry,
   worldWareTrade,
+  marinaraLegacyGearFor,
+  type MarinaraItemPlace,
   type WorldWareTrade,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
@@ -322,7 +324,12 @@ const EVERYDAY_WARES: Partial<Record<WorldWareTrade, number>> = { meal: 1, paper
 /** A jar of wine, a pie, a salve or a hat is sold wherever there is a market, though the setting's own list doesn't
  *  name it: refused, the story still told the coins going over the counter (Sonnet modern and wuxia playtests,
  *  2026-12-24). Arms, charms, animals and anything it can't tell stay refused. */
-export function marketWithEverydayWares(quoter: GameInventoryMarket, kitItems: WorldKitItems): GameInventoryMarket {
+export function marketWithEverydayWares(
+  quoter: GameInventoryMarket,
+  kitItems: WorldKitItems,
+  /** The setting whose Classic pieces the shops sell: "a cheap iron dagger" is the plainest knife on the shelf. */
+  place?: MarinaraItemPlace | null,
+): GameInventoryMarket {
   const shop = Object.values(kitItems.entries)
     .flat()
     .filter((entry) => entry.item && !entry.item.service);
@@ -333,6 +340,8 @@ export function marketWithEverydayWares(quoter: GameInventoryMarket, kitItems: W
     quote: (request) => {
       const quote = quoter.quote(request);
       if (quote.ok || quote.reason !== "unknown-item") return quote;
+      const gear = place ? marinaraLegacyGearFor(request.item, 1, place) : undefined;
+      if (gear) return quoter.quote({ ...request, item: gear.name });
       const days = EVERYDAY_WARES[worldWareTrade(request.item)];
       if (!days) return quote;
       const like = quoter.quote({ ...request, item: food, count: request.count * days });
@@ -372,6 +381,8 @@ export function loadGameKitMarket(
   place: GamePlace | null,
   /** What the map's town card asks for the party's rooms here, and for how many people. */
   rooms?: GameRoomsAsk | null,
+  /** With Classic pieces in the shops: the setting they are named for. */
+  gear?: MarinaraItemPlace | null,
 ): GameInventoryMarket | undefined {
   const market = kitItems.definition.items?.market;
   if (!market) return undefined;
@@ -379,6 +390,7 @@ export function loadGameKitMarket(
   const quoter = marketWithEverydayWares(
     rulesetMarketQuoter(kitItems.definition, book, at, () => true),
     kitItems,
+    gear,
   );
   return rooms ? marketWithRooms(quoter, rooms) : quoter;
 }

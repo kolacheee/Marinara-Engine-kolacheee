@@ -26,6 +26,7 @@ import {
   worldElementSet,
   worldKitArtFamily,
   worldSceneLike,
+  lastGamePlace,
   type WorldElementSet,
   gameInventoryBags,
   gameInventoryBagKey,
@@ -2516,6 +2517,9 @@ function sheetGameCard(card: Record<string, unknown>) {
 }
 
 /** Battlefields that lie outside any town's streets. */
+/** The player says the party goes out of where it is. */
+const LEAVING =
+  /\b(?:leaves?|leaving|exits?|(?:go|goes|step|steps|walk|walks|head|heads) (?:back )?(?:out|outside|to))\b/iu;
 const OUT_OF_TOWN = new Set([
   "forest",
   "desert",
@@ -9896,6 +9900,13 @@ function GameSurfaceComponent({
     !replayActive;
   // The town the party is in is the overworld's other side: entered from it, left to it.
   const townShown = overworldShown && chatMeta.gameWorldView === "town";
+  const townTold = useMemo(() => {
+    const place = latestAssistantMsg ? lastGamePlace([latestAssistantMsg.content]) : null;
+    if (!place?.name) return null;
+    const until = messages.findIndex((message) => message.id === latestAssistantMsg?.id);
+    const asked = messages.slice(0, Math.max(0, until)).findLast((message) => message.role === "user")?.content ?? "";
+    return { place: place.name, leaving: !place.newDay && LEAVING.test(asked) };
+  }, [latestAssistantMsg, messages]);
   const setWorldView = useCallback(
     (view: "overworld" | "scene" | "town") => updateChatMetadata.mutate({ id: activeChatId, gameWorldView: view }),
     [activeChatId, updateChatMetadata],
@@ -15389,6 +15400,7 @@ function GameSurfaceComponent({
                               chatId={view.chatId}
                               game={view.game}
                               turnKey={view.turnKey}
+                              told={townTold}
                               time={view.time}
                               clockRunning={view.clockRunning}
                               canWalk={view.canWalk}

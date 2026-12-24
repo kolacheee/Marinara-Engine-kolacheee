@@ -744,6 +744,8 @@ export function marinaraFoeFighters(input: {
   partyAverageHp: number;
   difficulty: string;
   keepAll?: boolean;
+  /** The story named them all: over the budget they are weaker, none stays out. */
+  keepNumber?: boolean;
   /** The game's bestiary setting, for bestiary foes. */
   setting?: MarinaraBestiarySetting | null;
   /** The fight's own difficulty for bestiary foes (the GM's pick); Normal when none was given. */
@@ -765,7 +767,11 @@ export function marinaraFoeFighters(input: {
   const tiers = input.foes.map((foe) => tierOf(foe, input.partyAverageHp));
   const fit = input.keepAll
     ? { tiers, dropped: [] as number[], changed: false }
-    : fitMarinaraEncounter(tiers, marinaraEncounterBudget(input.partyLevels.length, input.difficulty));
+    : fitMarinaraEncounter(
+        tiers,
+        marinaraEncounterBudget(input.partyLevels.length, input.difficulty),
+        input.keepNumber,
+      );
   const notes: string[] = [];
   const fighters: MarinaraFighter[] = [];
   const left: string[] = [];
@@ -827,6 +833,8 @@ function marinaraBestiaryFoes(input: {
   partyLevels: readonly number[];
   difficulty: string;
   keepAll?: boolean;
+  /** The story named them all: over the budget they are weaker, none stays out. */
+  keepNumber?: boolean;
   setting: MarinaraBestiarySetting;
   encounter?: MarinaraEncounterDifficulty;
 }): { fighters: MarinaraFighter[]; left: string[]; notes: string[] } {
@@ -853,6 +861,7 @@ function marinaraBestiaryFoes(input: {
       },
       foes: asked.map(({ familyId, tier, level }) => ({ familyId, tier, level })),
       difficulty: input.encounter ?? "normal",
+      ...(input.keepNumber ? { keep: true } : {}),
       // The land's own foes keep the levels it gave them: the fight shrinks instead (region spawns).
       ...(input.foes.some((foe) => foe.marinara?.region) ? { fixedLevels: true } : {}),
     });

@@ -410,7 +410,7 @@ export const OVERWORLD_RESTED = /\(a long rest\)|slept rough/;
 export const OVERWORLD_WORKED = /worked \d+ hours in /;
 
 /** The setting whose Classic Marinara items a game's shops sell, in a game that has them. */
-const marinaraShopPlace = (meta: Record<string, unknown>) =>
+export const marinaraShopPlace = (meta: Record<string, unknown>) =>
   meta.gameRuleset == null &&
   (meta.gameSetupConfig as { marinaraClasses?: unknown } | undefined)?.marinaraClasses === true
     ? marinaraGameItemPlace(meta)

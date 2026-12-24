@@ -96,6 +96,7 @@ for (const [told, at, lag] of [
   ["The fourth morning brings you to the gate.", [17, 37], -577],
   ["By evening you see lamps.", [18, 0], 0],
   ["You reach the town at dusk.", [14, 0], 300],
+  ["The morning of the fourth day finds you at the ferry.", [0, 27], 453],
   ["You sleep badly and wake in the night.", [2, 0], 0],
   ["The road goes on and on.", [9, 0], 0],
 ] as const)

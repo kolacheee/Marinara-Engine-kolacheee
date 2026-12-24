@@ -2658,6 +2658,8 @@ export function marinaraFitEncounter(input: {
    *  hold, and over its budget it shrinks (the boss's escort drops, costliest first); the last foe and a
    *  boss always stay, so a place above the party stays dangerous. */
   fixedLevels?: boolean;
+  /** The story already told every one of them: they are lowered as far as they go, and none is sent away. */
+  keep?: boolean;
 }): { foes: MarinaraEncounterFoe[]; threat: number; changes: string[] } {
   const { setting, party } = input;
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(party.level)));
@@ -2719,6 +2721,16 @@ export function marinaraFitEncounter(input: {
   const total = () => marinaraEncounterThreat(foes, level);
   const order = ["trivial", "easy", "normal", "hard", "deadly", "beyond"] as const;
   const over = () => order.indexOf(marinaraEncounterRating(total(), party)) > order.indexOf(input.difficulty);
+  const levelFloor = (foe: MarinaraEncounterFoe) =>
+    Math.max(
+      level - marinaraLevelGap(party)[foe.tier === "boss" ? "bossBelow" : "below"],
+      FAMILY_BY_ID.get(foe.familyId)!.levels[0],
+    );
+  const lowerTier = (foe: MarinaraEncounterFoe) => {
+    const lower = DEMOTE[foe.tier];
+    return lower && FAMILY_BY_ID.get(foe.familyId)!.tiers.includes(lower) ? lower : null;
+  };
+  const canLower = (foe: MarinaraEncounterFoe) => !!lowerTier(foe) || foe.level > levelFloor(foe);
   for (let guard = 0; guard < 40 && foes.length && over(); guard++) {
     // A place's own foes keep their levels and tiers: the fight shrinks instead, the costliest of the
     // boss's escort first, and the last foe (or a boss) stays however strong it is.
@@ -2733,17 +2745,16 @@ export function marinaraFitEncounter(input: {
     // A boss the story asked for stays: those around it give way first (playtest 2026-11-01: the boss
     // was the costliest foe, so it was the one cut, and only 5 of 16 boss fights had one).
     const escort = foes.filter((foe) => foe.tier !== "boss");
-    const top = [...(escort.length ? escort : foes)].sort((a, b) => worth(b) - worth(a))[0]!;
+    const top = [...(escort.length ? escort : foes)]
+      .filter((foe) => !input.keep || canLower(foe))
+      .sort((a, b) => worth(b) - worth(a))[0];
+    if (!top) break;
     const index = foes.indexOf(top);
-    const lower = DEMOTE[top.tier];
-    const family = FAMILY_BY_ID.get(top.familyId)!;
-    if (lower && family.tiers.includes(lower)) {
+    const lower = lowerTier(top);
+    if (lower) {
       foes[index] = { ...top, tier: lower };
       changes.push(`${top.familyId}: ${top.tier} → ${lower} to fit a ${input.difficulty} fight.`);
-    } else if (
-      top.level > level - marinaraLevelGap(party)[top.tier === "boss" ? "bossBelow" : "below"] &&
-      top.level > family.levels[0]
-    ) {
+    } else if (top.level > levelFloor(top)) {
       foes[index] = { ...top, level: top.level - 1 };
       changes.push(`${top.familyId}: level ${top.level} → ${top.level - 1} to fit a ${input.difficulty} fight.`);
     } else {

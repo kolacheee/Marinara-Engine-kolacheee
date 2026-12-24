@@ -877,6 +877,10 @@ export function createGameCompany(db: DB) {
                   const here = reserve.post.kind === "place" ? jobs?.places[reserve.post.placeId] : undefined;
                   const blocked = companyJobBlocked(company, reserve, job, here, inventory);
                   if (blocked) throw refused(blocked);
+                  // an item the land here doesn't give would be passed over for another without a word
+                  const { item } = job;
+                  if (item && !here?.gather.some((g) => g.item.toLowerCase() === item.toLowerCase()))
+                    throw refused("nothing-near");
                 }
                 if (
                   job.kind === "craft" &&
