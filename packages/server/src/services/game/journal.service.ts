@@ -420,7 +420,10 @@ function collectDiscoveredMapLocations(map: GameMap | null): Array<{ name: strin
 
 function buildNpcTrackedInteraction(npc: GameNpc): string {
   const location = npc.location?.trim();
-  return location && location.toLowerCase() !== "unknown" ? `Tracked at ${location}.` : "Tracked.";
+  // A place that ends in its own full stop ("Market Sq.") takes no second one.
+  return location && location.toLowerCase() !== "unknown"
+    ? `Tracked at ${location}${location.endsWith(".") ? "" : "."}`
+    : "Tracked.";
 }
 
 export function extractActiveQuests(playerStatsRaw: unknown): QuestProgress[] {

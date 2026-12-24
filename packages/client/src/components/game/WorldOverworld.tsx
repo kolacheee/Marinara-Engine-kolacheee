@@ -598,7 +598,10 @@ export function WorldOverworld({
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
-        toast.success(t("game.overworld3d.done", { what: res.line }));
+        // A line that names who did it ("Aldric made 1 × Tent pegs at camp") takes no "The party" before it.
+        toast.success(
+          t(/^\p{Lu}/u.test(res.line) ? "game.overworld3d.doneBy" : "game.overworld3d.done", { what: res.line }),
+        );
         tellLevel(res.levelUp);
         // set upon in the night: the Game Master is asked at once, as a roam's meeting is
         if (res.met) {
