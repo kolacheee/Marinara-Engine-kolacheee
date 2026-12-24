@@ -1,7 +1,6 @@
 // People the Game Master makes up as it goes: whoever speaks in a reply under a name of their own goes into the journal
 // (Sonnet playtests, 2026-12-24: without the trackers an invented smith or informant was in no list, and the Game Master
 // forgot them). A fork feature of games with a world; the world's own people come from their sheets (worldPersonNpc).
-import { randomUUID } from "node:crypto";
 import {
   gameReservesFromMetadata,
   parseGameNarrationSegments,
@@ -83,7 +82,7 @@ export function storyCastMetadata(args: {
       .flatMap((segment) => segment.content.split(/(?<=[.!?…])\s+/u))
       .find((sentence) => worldNameTold(name, sentence));
     added.push({
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       name,
       emoji: "👤",
       description: told?.trim().slice(0, 240) ?? "",

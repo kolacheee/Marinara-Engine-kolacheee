@@ -188,7 +188,6 @@ import {
   type WorldTownVisit,
   type WorldWalk,
 } from "@marinara-engine/shared";
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
 import { resolveOwnerSpatialProjection } from "../spatial-context/projection.js";
@@ -903,7 +902,7 @@ export function createOverworld(db: DB) {
           return { stacks, journal: [], value: null };
         }
         walked = {
-          id: randomUUID(),
+          id: crypto.randomUUID(),
           from: fromId,
           to: toId,
           days: Math.round(((walk?.days ?? 0) + minutes / (24 * 60)) * 100) / 100,
@@ -1015,7 +1014,7 @@ export function createOverworld(db: DB) {
       }
       clock = addMinutes((current.gameTime as GameTime) ?? createInitialTime(), minutes);
       walked = {
-        id: randomUUID(),
+        id: crypto.randomUUID(),
         from: walk?.from ?? town.id,
         to: dest.id,
         days: Math.round(((walk?.days ?? 0) + route.days) * 100) / 100,
@@ -3048,7 +3047,7 @@ export function createOverworld(db: DB) {
     const toNight = (ROAM_NIGHTFALL * 60 - setOut.hour * 60 - setOut.minute + 1440) % 1440 || 1440;
     const steps = worldRoamSteps(world, path[0]!, path.slice(1), pace, untilNight ? toNight / 1440 : Infinity);
     if ("error" in steps) return new GameRouteRefusal(400, { error: steps.error });
-    const roamId = randomUUID();
+    const roamId = crypto.randomUUID();
     const sight = await overworldSight(chatId, meta, world);
     const replies = (await gameRepliesBefore(db, chatId)).all;
     const spawns = regionSpawnGame(world, meta, replies);
