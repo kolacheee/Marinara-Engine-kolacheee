@@ -32,6 +32,8 @@ assert.equal(laidOut("cistern", ""), "dungeon");
 assert.equal(laidOut("", "A flooded cistern far below the city."), "dungeon");
 assert.equal(laidOut("Tavern", ""), "mansion");
 assert.equal(laidOut("grotto", ""), "cave");
+assert.equal(laidOut("", "Greywood"), "forest", "a place name alone (Sonnet screens playtest, 2026-12-24)");
+assert.equal(laidOut("plains", "The old woods north of town."), "plains");
 
 // ── Open ground and every other engine scene stay as named ──
 assert.equal(laidOut("plains", "Rolling grassland under a wide sky."), "plains");

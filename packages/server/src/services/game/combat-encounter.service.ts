@@ -18,6 +18,7 @@ import {
   normalizeGameInventoryStacks,
   rulesetCombatStyle,
   gameWorldElementSet,
+  lastGamePlace,
   WORLD_DEFAULT_BATTLEFIELDS,
   gameWorldBattlefields,
   worldSceneForPlace,
@@ -493,7 +494,13 @@ export function createCombatEncounters(db: DB) {
         const scene = worldSceneForPlace(
           gameWorldBattlefields(chatMeta) ?? WORLD_DEFAULT_BATTLEFIELDS,
           named,
-          typeof combatState.environment === "string" ? combatState.environment : "",
+          // Said nothing of where: the place the story stands in ("Greywood") may name it.
+          (typeof combatState.environment === "string" && combatState.environment.trim()) ||
+            lastGamePlace(
+              (chatMessages as Array<{ role: string; content: string }>).flatMap((each) =>
+                each.role === "assistant" || each.role === "narrator" ? [each.content] : [],
+              ),
+            )?.name,
         );
         if (scene && scene !== named) {
           logger.info("[game/combat:init] chatId=%s scene %s laid out as %s", chatId, named || "(none)", scene);

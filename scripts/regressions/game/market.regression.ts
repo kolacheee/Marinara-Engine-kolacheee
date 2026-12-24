@@ -20,6 +20,7 @@ import {
   worldRecipesLine,
   worldRecipesUnknown,
   worldShopOffers,
+  worldShopWorth,
   worldShopSoldFromMetadata,
   worldTownRecipes,
   worldTownTaste,
@@ -56,6 +57,18 @@ for (const id of ["high_fantasy", "space_opera"]) {
   };
   const game: GameWorld = { kit, ...stored, world: compileGameWorld({ kit, ...stored }) };
   const worth = worldGoodsWorth(game);
+  {
+    // The counter also buys what the shops sell, for less than they ask (Sonnet screens playtest, 2026-12-24).
+    const ware = { name: "Hawk-eye Charm", price: 40 };
+    const stocked = worldShopWorth(
+      { ...game, kit: { ...kit, shop: [...(kit.shop ?? []), ware] } },
+      worldRecipes(game),
+      4,
+    );
+    assert.ok(stocked.get(ware.name)! * 4 < ware.price / 2);
+    assert.ok(stocked.get(ware.name)! > 0);
+    assert.equal(worth.has(ware.name), false);
+  }
   {
     // Goods sold in the story fill the shelves and the day's count; telling the reply again counts them once.
     const [item] = [...worth.keys()];

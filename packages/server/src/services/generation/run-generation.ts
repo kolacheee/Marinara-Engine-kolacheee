@@ -12153,6 +12153,8 @@ export function createGenerationRunner(
           // own, each answered in place. The reply's buys are priced at the place it leaves the party
           // in. A name the world lists takes its size from the world.
           let turnPlace: GamePlace | null = null;
+          /** The place this reply itself put the party in. */
+          let turnPlaceTold: string | null = null;
           let turnPlaceBefore: GamePlace | null = null;
           let turnTravel: WorldTravel | null = null;
           let turnToldWalk: WorldWalk | null = null;
@@ -12305,6 +12307,7 @@ export function createGenerationRunner(
                 contentReplaced = true;
               }
               if (placed.place) turnPlace = placed.place;
+              turnPlaceTold = placed.place?.name ?? null;
               // A journey off the map (worldgen, world-travel.ts): a place no map of the world has opens a
               // map there, kept once the reply is saved; one another map has takes the party back to it.
               if (
@@ -13213,6 +13216,8 @@ export function createGenerationRunner(
               await saveTurnClock(chats, savedMsg.id, savedSwipeIndex ?? 0);
               if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
                 await createOverworld(db).overworldFedByStory(input.chatId);
+              if (chatMode === "game" && turnWorld && turnPlaceTold)
+                await createOverworld(db).overworldTownTold(input.chatId, turnPlaceTold);
               if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
                 await createOverworld(db).overworldTripTold(
                   input.chatId,

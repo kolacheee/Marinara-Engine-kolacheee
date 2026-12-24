@@ -128,7 +128,7 @@ import {
   worldTownRecipes,
   worldRecipeNotes,
   worldRecipesUnknown,
-  worldGoodsWorth,
+  worldShopWorth,
   worldMarketFromMetadata,
   worldMarketPays,
   worldMarketStock,
@@ -1322,6 +1322,17 @@ export function createOverworld(db: DB) {
     if (away > 0) await overworldUseSupplies(chatId, meta, world, { awayMinutes: away });
   }
 
+  /** A reply whose own [place:] names a settlement puts the party there on the map too, off the spot in the fields it had
+   *  walked to: the map said "2 days of travel" to the town the story stood in (Sonnet screens playtest, 2026-12-24). */
+  async function overworldTownTold(chatId: string, placeName: string): Promise<void> {
+    const chat = await createChatsStorage(db).getById(chatId);
+    const meta = parseMeta(chat?.metadata);
+    if (!meta.gameWorldAt || worldWalkFromMetadata(meta)) return;
+    const world = await loadGameWorld(db, chatId, meta);
+    if (!world || worldPlaceByName(world.world, placeName)?.rank === undefined) return;
+    await createChatsStorage(db).patchMetadata(chatId, () => ({ gameWorldAt: null }));
+  }
+
   /** A trip the story tells as far as the road ("The road to Mile Forty", three days walked): the map's party goes that
    *  far along it (Sonnet wasteland playtest, 2026-12-23: three days of road told, and the map kept it in town). */
   async function overworldTripTold(chatId: string, placeName: string, days: number): Promise<void> {
@@ -1991,7 +2002,7 @@ export function createOverworld(db: DB) {
     const recipes = await overworldRecipes(chatId, meta, world);
     const dayFood = open.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
     const names = await overworldWorkers(chatId, meta);
-    const worths = worldGoodsWorth(world, recipes);
+    const worths = worldShopWorth(world, recipes, dayFood);
     const taste = worldTownTaste(world, town.id, day, recipes);
     const read = (stacks: readonly GameInventoryStack[], current: Record<string, unknown>) => {
       const trade = Math.max(
@@ -2579,7 +2590,7 @@ export function createOverworld(db: DB) {
     const recipes = await overworldRecipes(chatId, meta, world);
     const taste = town ? worldTownTaste(world, town.id, day, recipes) : null;
     if (!town || !taste) return "";
-    const worths = worldGoodsWorth(world, recipes);
+    const worths = worldShopWorth(world, recipes, food);
     const trade = Math.max(
       1,
       ...(await overworldWorkers(chatId, meta)).map((name) =>
@@ -3273,6 +3284,7 @@ export function createOverworld(db: DB) {
     townOf,
     overworldUseSupplies,
     overworldFedByStory,
+    overworldTownTold,
     overworldTripTold,
     overworldMapArrives,
     overworldEatToldTime,

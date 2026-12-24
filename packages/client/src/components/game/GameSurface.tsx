@@ -2504,6 +2504,21 @@ function sheetGameCard(card: Record<string, unknown>) {
   };
 }
 
+/** Battlefields that lie outside any town's streets. */
+const OUT_OF_TOWN = new Set([
+  "forest",
+  "desert",
+  "cave",
+  "snow",
+  "water",
+  "wasteland",
+  "mountains",
+  "swamp",
+  "volcanic",
+  "ruins",
+  "dungeon",
+]);
+
 function GameSurfaceComponent({
   activeChatId,
   chat,
@@ -9749,7 +9764,10 @@ function GameSurfaceComponent({
   // town when the party is in one.
   const keptDungeonMap = useMemo(() => gameDungeonMapFromMetadata(chatMeta), [chatMeta]);
   const boardDungeonSet = keptDungeonMap?.set ?? null;
-  const boardInTown = chatMeta.gameWorldView === "town";
+  // The town view stays open while the story goes out of the gates: a fight told in the woods is fought in the woods
+  // (Sonnet screens playtest, 2026-12-24: a forest at night was a paved city block). Open plains say too little to tell.
+  const boardInTown =
+    chatMeta.gameWorldView === "town" && !OUT_OF_TOWN.has(combatSceneMeta?.environmentType?.toLowerCase() ?? "");
   const boardHour = gameTimeMeta?.hour == null ? null : normalizeGameHour(gameTimeMeta.hour);
   const boardLight =
     boardHour === null
@@ -10545,6 +10563,8 @@ function GameSurfaceComponent({
       directedFightLookedUpRef.current = null;
       if (combatSetupConfig?.combatDirector === true && !lookedUp) {
         if (endedDirectedFightRef.current === directedFight) {
+          // Asked by hand, it says why nothing opens (Sonnet screens playtest, 2026-12-24).
+          if (notify) toast(localizeUi("game.combat.start.alreadyFought"));
           setQueuedCombatGeneration(null);
           setPreparedCombatState(null);
           return;
@@ -11036,7 +11056,10 @@ function GameSurfaceComponent({
   const startCombatGeneration = useCallback(
     (notify: boolean): "started" | "combat-active" | "pending" | "no-turn" | "unavailable" => {
       const seam = combatSeamRef.current;
-      if (seam.concluded || seam.replayActive) return "unavailable";
+      if (seam.concluded || seam.replayActive) {
+        if (notify) toast(localizeUi("game.combat.start.unavailable"));
+        return "unavailable";
+      }
       if (seam.combatUiActive) {
         if (notify) toast("Combat is already active.");
         return "combat-active";

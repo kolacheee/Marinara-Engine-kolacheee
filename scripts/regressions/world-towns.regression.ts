@@ -334,6 +334,14 @@ try {
     const shown = await createGameStateStorage(db).getLatest(chatId);
     assert.equal(shown?.time, formatGameTime((await meta()).gameTime), "the header's hour is the clock's");
     assert.equal(shown?.location, goal.name);
+    // Out in the fields by hand, a reply that names no place leaves the party there; one that names the town puts it in
+    // the town, even when that was the last place told (Sonnet screens playtest, 2026-12-24).
+    const fields = { x: goal.at.x + 2.2, y: goal.at.y, near: goal.id, place: goal.name };
+    await chats.patchMetadata(chatId, () => ({ gameWorldAt: fields }));
+    await turn("The grass is wet, and nobody is about.");
+    assert.deepEqual((await meta()).gameWorldAt, fields, "no place told, no move");
+    await turn(`You are back on the square. [place: name="${goal.name}"]`);
+    assert.equal((await meta()).gameWorldAt ?? null, null, "in the town the story stands in");
     // Hungry, then served a meal in the telling: fed.
     await chats.patchMetadata(chatId, (fresh) => ({
       gameSupplies: { ...(fresh.gameSupplies as object), started: true, short: { provisions: 2 } },

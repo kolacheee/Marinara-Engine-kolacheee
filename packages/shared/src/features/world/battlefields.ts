@@ -84,6 +84,10 @@ const PLACE_WORDS: ReadonlyArray<readonly [TacticalEnvironment, RegExp]> = [
   ],
   ["ruins", /\b(ruins?|ruined)\b/u],
   ["city", /\b(streets?|alleys?|alleyways?|markets?|plaza|town square|docks?|harbou?rs?|rooftops?)\b/u],
+  [
+    "forest",
+    /\b(forests?|woods|woodlands?|groves?|thickets?|copses?|jungles?|(?:grey|gray|dark|black|green|wild|elder|thorn|silver|red|white|old|deep)wood)\b/u,
+  ],
 ];
 
 /** The scenes a place under a roof or underground is laid out as. */
