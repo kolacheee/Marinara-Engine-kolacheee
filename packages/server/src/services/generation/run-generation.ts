@@ -121,6 +121,7 @@ import {
   storyClockLag,
   storyHoursMinutes,
   storyMealTold,
+  storyOpeningClock,
   storyShiftMinutes,
 } from "../game/story-shift.js";
 import { createOverworld, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
@@ -6043,6 +6044,7 @@ export function createGenerationRunner(
               : chatMeta;
           const { gmCtx, gameActiveState, sessionNumber, gameTurnNumber, gameTime, gameMap, hasSceneModel } =
             await injectGameGmPromptRuntime({
+              db,
               messages: finalMessages,
               chatId: input.chatId,
               chat,
@@ -12673,7 +12675,19 @@ export function createGenerationRunner(
             const start = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
             const minutesPassed = (from = start) => turnPassed() + turnClockLag(addMinutes(from, turnPassed()));
             let passed = 0;
-            if (!turnToldWalk && !turnToldVisit && !turnToldHomes.length && !turnToldActs && !(minutesPassed() > 0))
+            // The first telling sets a clock nobody has set yet, so the town and the header stand at its hour.
+            const opening =
+              chatMode === "game" && !input.impersonate && chatMeta.gameWorld && !chatMeta.gameTime
+                ? { ...createInitialTime(), ...storyOpeningClock(fullResponse) }
+                : null;
+            if (
+              !opening &&
+              !turnToldWalk &&
+              !turnToldVisit &&
+              !turnToldHomes.length &&
+              !turnToldActs &&
+              !(minutesPassed() > 0)
+            )
               return;
             // Cleared first, so a failed write never leaves a told walk pending to be told twice.
             let clock: GameTime | undefined;
@@ -12701,14 +12715,16 @@ export function createGenerationRunner(
                       return { gameActsPending: left.length ? { lines: left } : null };
                     })()
                   : {}),
-                ...(minutesPassed(fresh.gameTime as GameTime | undefined) > 0
-                  ? {
-                      gameTime: (clock = addMinutes(
-                        (fresh.gameTime as GameTime) ?? createInitialTime(),
-                        (passed = minutesPassed(fresh.gameTime as GameTime | undefined)),
-                      )),
-                    }
-                  : {}),
+                ...(opening && !fresh.gameTime
+                  ? { gameTime: (clock = opening) }
+                  : minutesPassed(fresh.gameTime as GameTime | undefined) > 0
+                    ? {
+                        gameTime: (clock = addMinutes(
+                          (fresh.gameTime as GameTime) ?? createInitialTime(),
+                          (passed = minutesPassed(fresh.gameTime as GameTime | undefined)),
+                        )),
+                      }
+                    : {}),
               }),
               { metadataQueueHeld: !!tx },
             );
@@ -12739,7 +12755,7 @@ export function createGenerationRunner(
               });
               if (!tx) sendSseEvent(reply, { type: "game_state_patch", data: patch });
             }
-            if (!tx) {
+            if (!tx && passed > 0) {
               await passGameInventoryTime(db, input.chatId, passed);
               await createOverworld(db).overworldEatToldTime(input.chatId, passed, gameToldRemovals(fullResponse));
             }

@@ -340,6 +340,11 @@ try {
     }));
     // an hour the story reads off a clock moves the clock there, ahead only (Sonnet modern playtest, 2026-12-24)
     {
+      // a clock nobody has set yet starts at the hour the opening is told at (Sonnet cyberpunk playtest, 2026-12-24)
+      await chats.patchMetadata(chatId, () => ({ gameTime: null }));
+      await turn("Rain on the square. It is night, and the last stalls are shut.");
+      assert.deepEqual((await meta()).gameTime, { day: 1, hour: 22, minute: 0 }, "the opening sets the clock");
+      assert.match(prompts.join("\n"), /Climate here: /, "the season is told before any weather is kept");
       await chats.patchMetadata(chatId, (fresh) => ({
         gameTime: { ...(fresh.gameTime as { day: number; hour: number; minute: number }), hour: 15, minute: 5 },
       }));

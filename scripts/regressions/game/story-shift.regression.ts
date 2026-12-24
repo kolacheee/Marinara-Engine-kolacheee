@@ -6,6 +6,7 @@ import {
   storyClockLag,
   storyHoursMinutes,
   storyMealTold,
+  storyOpeningClock,
   storyShiftMinutes,
 } from "../../../packages/server/src/services/game/story-shift.js";
 
@@ -37,6 +38,9 @@ for (const [told, hours] of [
   ['"Two hours later he was dead," she says.', 0],
   ['Ten hours later, dawn. [world: days="1"]', 0],
   ["She has worked here for six hours.", 0],
+  ["You watch for hours. Nothing moves.", 3],
+  ["The rain thins. Hours crawl by.", 3],
+  ["The bar has been open for hours.", 0],
 ] as const)
   assert.equal(storyHoursMinutes(told), hours * 60, told);
 assert.equal(storyHoursMinutes('The taxi drops you off. [world: minutes="25" result="ok"]'), 25);
@@ -67,3 +71,15 @@ for (const [told, fed] of [
 ] as const)
   assert.equal(storyMealTold(told), fed, told);
 console.log("story-shift: ok");
+for (const [told, clock] of [
+  ["Rain and neon: it is night over Lowline, and by morning someone will be dead.", [22, 0]],
+  ["The clinic clock reads 21:40. Night rain on the glass.", [21, 40]],
+  ["Night. The clock reads 9:40.", [21, 40]],
+  ["Dawn comes grey over the pass after last night's snow.", [6, 0]],
+  ["You wake late in the afternoon.", [15, 0]],
+  ['"Good night," she says. The street is empty.', null],
+  ["The night shift is leaving the mill.", null],
+] as const) {
+  const got = storyOpeningClock(told);
+  assert.deepEqual(got && [got.hour, got.minute], clock, told);
+}

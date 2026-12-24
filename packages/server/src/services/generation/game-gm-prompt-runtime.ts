@@ -30,6 +30,8 @@ import {
   resolveGameViolenceLevel,
   readCardFields,
 } from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { gameWeatherNow } from "../game/world-weather.service.js";
 import { buildGmSystemPrompt, type GmPromptContext } from "../game/gm-prompts.js";
 import { listPartySprites } from "../game/sprite.service.js";
 import { generatePerceptionHints, formatPerceptionHints, type PerceptionContext } from "../game/perception.service.js";
@@ -228,6 +230,7 @@ function buildLibraryCardParts(data: any, fallbackName = "Unknown"): { name: str
 }
 
 export async function injectGameGmPromptRuntime(args: {
+  db?: DB;
   messages: PromptMessage[];
   chatId: string;
   chat: ChatLike;
@@ -388,6 +391,15 @@ export async function injectGameGmPromptRuntime(args: {
     }
   } catch {
     /* ignore */
+  }
+  // Before any weather is kept (the opening), the season and climate alone: the story opened in "thin spring sunlight"
+  // on a summer's day (Sonnet cyberpunk playtest, 2026-12-24).
+  if (args.db && !weatherContext && args.chatMetadata.gameWorld) {
+    try {
+      weatherContext = (await gameWeatherNow(args.db, args.chatId, args.chatMetadata)).note;
+    } catch (err) {
+      logger.warn(err, "Game Master prompt: could not read the season for chat %s", args.chatId);
+    }
   }
 
   const sceneConnectionId = (setupConfig?.sceneConnectionId as string) || null;
