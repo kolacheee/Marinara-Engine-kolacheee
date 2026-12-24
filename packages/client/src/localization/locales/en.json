@@ -6790,7 +6790,7 @@
   "game.overworld3d.restAboard": "Rest here",
   "game.overworld3d.restHome": "Rest at home · free",
   "game.overworld3d.rideThere": "Go by {{ways}}, paying the fare",
-  "game.overworld3d.roamedFor": "Walked {{time}}.",
+  "game.overworld3d.roamedFor": "Walked {{time}} since the last turn.",
   "game.overworld3d.roamFoodGone": "That was the last of the food. Press a key again to walk on hungry.",
   "game.overworld3d.roamNight": "Night falls. Make camp, or press a key again to walk on in the dark.",
   "game.overworld3d.shopFull": "The shops here take no more today.",

@@ -736,7 +736,7 @@ export function worldRegionEncounterText(
   const ground = kitTerrain.find((entry) => entry.id === game.world.terrain[index])?.label ?? encounter.look;
   return [
     `On the way, in the ${ground.toLowerCase()}${near ? ` near ${near.name}` : ""}, the party meets the land's own foes: ${worldRegionFoeLines(setting, encounter.foes).join(", ")}.`,
-    `They are what lives here (foes of this land are level ${encounter.band.low} to ${encounter.band.high}): tell the meeting as part of the journey and start the fight with a [combat] tag naming them. Do not add, swap or re-level them.`,
+    `They are what lives here (foes of this land are level ${encounter.band.low} to ${encounter.band.high}): tell the meeting as part of the journey and start the fight with a [combat] tag naming them. There are exactly ${encounter.foes.length} of them: tell no more and no fewer. Do not add, swap or re-level them.`,
   ].join(" ");
 }
 
