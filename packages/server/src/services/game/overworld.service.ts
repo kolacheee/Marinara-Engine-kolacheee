@@ -2643,7 +2643,17 @@ export function createOverworld(db: DB) {
           "; ",
         )}. A bargain may take something off, never more than half. The Engine takes the price from the party's purses when the property tag says how="bought" or how="rented" (for a rent, the first month), so add no pay tag for it; a tag refused means the deal did not happen.`
       : "";
-    return [prices, property, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
+    // What the counters hold, or the story's chemist is out of what the chemist on the map sells (Sonnet modern
+    // playtest, 2026-12-24: no painkillers in two shops).
+    const shop = town ? await overworldSupplyShop(chatId, meta, world) : null;
+    const shelves = (["remedy", "arms", "dress"] as const).flatMap((trade) => {
+      const some = (shop?.goods ?? []).filter((good) => good.trade === trade).slice(0, 4);
+      return some.length ? [some.map((good) => `${good.name} ${good.said}`).join(", ")] : [];
+    });
+    const stock = shelves.length
+      ? `The shops of ${town!.name} have these in stock, among others: ${shelves.join("; ")}. A shop of that trade in the story has them too, unless the scene gives a reason.`
+      : "";
+    return [prices, stock, property, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
       .filter(Boolean)
       .join(" ");
   };
