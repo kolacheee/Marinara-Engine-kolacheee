@@ -220,7 +220,7 @@ const GO = {
   legs(p, rig, kind, t) {
     if (rig.hops) return hop(p, kind === 'run' ? 1 : 0.6, t - Math.floor(t));
     const g = GAITS[kind], c = t * TAU, k = rig.pace ?? 1;
-    for (const f of FEET) { const at = rig.twoLegs ? (f[1] === 'l' ? 0 : 0.5) : g.at[f], [y, z, toes] = step(t - at, rig.twoLegs ? min(0.6, g.down + 0.1) : g.down, g.high); p[f] = [kind === 'run' ? -0.01 : 0, y * (f[0] === 'f' ? 1.1 : 1), z * g.reach * k, toes * (rig.toes ?? 1), 0]; }
+    for (const f of FEET) { const at = rig.twoLegs ? (f[1] === 'l' ? 0 : 0.5) : g.at[f], [y, z, toes] = step(t - at, rig.twoLegs ? min(0.6, g.down + 0.1) : g.down, g.high); p[f] = [kind === 'run' ? -0.01 : 0, y * (f[0] === 'f' ? 1.1 : 1) * (rig.lift ?? 1), z * g.reach * k, toes * ((rig.toes ?? 1) * (rig.lift ?? 1)), 0]; }
     if (rig.twoLegs) { p.hip = [0.03 * sin(c), -0.03 + 0.02 * cos(2 * c), 0]; p.hips = [kind === 'run' ? 0.25 : 0.08, 0.1 * cos(c), 0.06 * sin(c)]; p.neck = [kind === 'run' ? -0.2 : -0.06, 0, 0]; p.head = [0.12 * cos(2 * c), 0, 0]; p.tail = [-0.05, 0.12 * sin(c), 0]; p.wing = kind === 'run' ? [0.25 + 0.3 * sin(c * 2), 0.2] : [0, -1]; return p; }
     if (kind === 'walk') { p.hip = [0.012 * sin(c), -0.03 + 0.012 * cos(2 * c), 0]; p.hips = [0.02 * sin(2 * c), 0.05 * cos(c), 0.03 * sin(c)]; p.chest = [0.02 * cos(2 * c), -0.07 * cos(c), -0.04 * sin(c)]; p.neck = [0.09 + 0.05 * cos(2 * c + 0.6), 0.03 * cos(c), 0]; p.head = [-0.05 - 0.04 * cos(2 * c + 0.2), 0, 0]; p.tail = [0, 0.16 * sin(c), 0]; }
     if (kind === 'trot') { p.hip = [0, -0.04 + 0.03 * cos(2 * c + 0.7), 0]; p.hips = [0, 0.05 * cos(c), 0]; p.chest = [0.03 * cos(2 * c), -0.06 * cos(c), 0]; p.neck = [0.1 + 0.03 * cos(2 * c), 0, 0]; p.head = [-0.08, 0, 0]; p.tail = [-0.25, 0.1 * sin(c), 0]; }
