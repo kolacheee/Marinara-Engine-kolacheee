@@ -16,7 +16,7 @@ import { Key } from "./menu/parts";
 const MOST = 500;
 
 const FOOD_SHOP =
-  /\b(bak\w+|butcher\w*|fish\w*|grocer\w*|provision\w*|deli|dairy|greengrocer\w*|food|protein|ration\w*|confection\w*|noodle\w*)\b/iu;
+  /\b(bak\w+|butcher\w*|shambles|fish\w*|grocer\w*|provision\w*|deli|dairy|greengrocer\w*|food|protein|ration\w*|confection\w*|noodle\w*)\b/iu;
 const TOOL_SHOP = /\b(hardware|iron\w*|smith\w*|tools?)\b/iu;
 const CORNER_SHOP = /\b(convenience|corner)\b/iu;
 const CLOTH_SHOP =
@@ -35,7 +35,7 @@ const OTHER_TRADE = /\b(cooper\w*)\b/iu;
 const VEHICLE_SHOP =
   /\b(garage|motor\w*|vehicles?|cars?|boats?|shipyard|spaceport|hangar|stables?|livery|cart\w*|wagon\w*)\b/iu;
 /** Words that say a building of the story's own sells things over a counter. */
-export const SHOP_WORDS = /\b(shops?|stores?|grocer\w*|baker\w*|butcher\w*|chandler\w*|market stalls?)\b/iu;
+export const SHOP_WORDS = /\b(shops?|stores?|grocer\w*|baker\w*|butcher\w*|shambles|chandler\w*|market stalls?)\b/iu;
 const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper)\b/iu;
 
 /** Supplies a vehicle runs on are called differently in every setting; the rest by these. */

@@ -149,6 +149,13 @@ console.log("life skills ok");
   const remedy = fight.effects.filter((effect) => effect.name === "Herbal remedy");
   assert.deepEqual([remedy.length, remedy[0]!.type, remedy[0]!.power], [1, "heal", 0.25]);
   assert.equal(fight.effects.find((effect) => effect.name === "Rope")!.power, 0.9);
+  // food does a little with no guess, and what does nothing is not offered: it broke the turn
+  const bag = [stack("1", "Steamed buns"), stack("2", "Candles"), stack("3", parsed.kit.money!.units[0]!.label)];
+  const plain = await loadGameFightItems(db, { ...meta, gameInventory: bag }, []);
+  assert.deepEqual(
+    [plain.lines.map((line) => line.name), plain.effects.map((effect) => effect.type)],
+    [["Steamed buns"], ["heal"]],
+  );
   // the worst goes first
   const uses = (await loadGameFightUseEffects(db, meta))!;
   assert.deepEqual(

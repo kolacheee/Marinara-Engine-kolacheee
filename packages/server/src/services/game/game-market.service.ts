@@ -27,6 +27,8 @@ import {
   type WorldLedgerCarry,
   type WorldLedgerEntry,
   worldLedgerCarry,
+  worldWareTrade,
+  type WorldWareTrade,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { parseExtra } from "../generation/prompt-attachments.js";
@@ -314,6 +316,31 @@ export async function loadGameMarket(
   return () => rulesetMarketQuoter(definition, book, at, meets, layerOptions, day, spotting);
 }
 
+/** What an everyday ware the setting's shop doesn't list costs, in days of food. */
+const EVERYDAY_WARES: Partial<Record<WorldWareTrade, number>> = { meal: 1, paper: 2, remedy: 4, dress: 8 };
+
+/** A jar of wine, a pie, a salve or a hat is sold wherever there is a market, though the setting's own list doesn't
+ *  name it: refused, the story still told the coins going over the counter (Sonnet modern and wuxia playtests,
+ *  2026-12-24). Arms, charms, animals and anything it can't tell stay refused. */
+export function marketWithEverydayWares(quoter: GameInventoryMarket, kitItems: WorldKitItems): GameInventoryMarket {
+  const shop = Object.values(kitItems.entries)
+    .flat()
+    .filter((entry) => entry.item && !entry.item.service);
+  const food = shop.find((entry) => worldWareTrade(entry.label) === "meal")?.label;
+  if (!food) return quoter;
+  return {
+    ...quoter,
+    quote: (request) => {
+      const quote = quoter.quote(request);
+      if (quote.ok || quote.reason !== "unknown-item") return quote;
+      const days = EVERYDAY_WARES[worldWareTrade(request.item)];
+      if (!days) return quote;
+      const like = quoter.quote({ ...request, item: food, count: request.count * days });
+      return like.ok ? { ...like, item: "", name: request.item } : quote;
+    },
+  };
+}
+
 export interface GameRoomsAsk {
   price: number;
   said: string;
@@ -349,6 +376,9 @@ export function loadGameKitMarket(
   const market = kitItems.definition.items?.market;
   if (!market) return undefined;
   const at = place?.size ? (rulesetMarketPlace(market, place.size) ?? null) : null;
-  const quoter = rulesetMarketQuoter(kitItems.definition, book, at, () => true);
+  const quoter = marketWithEverydayWares(
+    rulesetMarketQuoter(kitItems.definition, book, at, () => true),
+    kitItems,
+  );
   return rooms ? marketWithRooms(quoter, rooms) : quoter;
 }

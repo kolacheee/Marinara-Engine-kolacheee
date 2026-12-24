@@ -212,6 +212,21 @@ try {
     const market = loadGameKitMarket(worldKitItems(modern)!, book, { name: "Elm Street", size: "town" })!;
     assert.equal(market.quote({ item: "First-Aid Kit", count: 1, stacks: [] }).ok, true, "a town sells it");
     const village = loadGameKitMarket(worldKitItems(modern)!, book, { name: "Elmfield", size: "village" })!;
+    const pie = market.quote({ item: "Slice of cherry pie", count: 1, stacks: [] });
+    assert.ok(pie.ok && pie.name === "Slice of cherry pie" && pie.owed > 0, "food the list doesn't name is sold too");
+    assert.equal(market.quote({ item: "Rocket launcher", count: 1, stacks: [] }).ok, false);
+    const paid = applyGameInventoryTags(
+      '[inventory: action="buy" item="Slice of cherry pie"]',
+      [{ id: "m", name: "dollar", item: book.coins.at(-1)!.item, quantity: 50 }],
+      party,
+      undefined,
+      book,
+      undefined,
+      undefined,
+      market,
+    );
+    assert.match(paid.content, /result="ok"/);
+    assert.ok(paid.stacks.some((stack) => stack.name === "Slice of cherry pie"));
     assert.deepEqual(village.quote({ item: "First-Aid Kit", count: 1, stacks: [] }), { ok: false, reason: "not-here" });
     const noMoney = await game({ gameWorldKit: { ...modern, money: undefined, shop: undefined } });
     assert.equal(await loadGameInventoryItemBook(db, { chatId: noMoney }, "game-master"), undefined);

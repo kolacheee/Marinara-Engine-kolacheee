@@ -12676,8 +12676,9 @@ export function createGenerationRunner(
           const turnClockLag = (clock: GameTime, passed: number) => {
             if (chatMode !== "game" || input.impersonate || input.regenerateMessageId || !chatMeta.gameWorld) return 0;
             const read = storyClockLag(fullResponse, clock);
-            if (read > 0 || !(turnClockDays > 0 || (turnToldWalk?.days ?? 0) >= 0.5)) return read;
-            const lag = storyDayPartLag(fullResponse, clock, turnClockDays > 0 ? undefined : 0);
+            if (read > 0 || !(turnClockDays > 0 || turnHoursMinutes >= 12 * 60 || (turnToldWalk?.days ?? 0) >= 0.5))
+              return read;
+            const lag = storyDayPartLag(fullResponse, clock, turnToldWalk && !turnClockDays ? 0 : undefined);
             return passed + lag < 0 ? 0 : lag;
           };
           // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).

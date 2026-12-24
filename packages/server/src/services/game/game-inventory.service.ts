@@ -50,6 +50,10 @@ import {
   gameWorldKitFromMetadata,
   worldGoodsFightEffects,
   worldRecipes,
+  worldWareTrade,
+  marinaraGameItemPlace,
+  marinaraItem,
+  marinaraItemIdByName,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -258,9 +262,45 @@ export async function loadGameFightItems(
     return name ? [{ ...effect, name }] : [];
   });
   const names = new Set(known.map((effect) => effect.name.toLowerCase()));
+  const effects = [...fight.effects.filter((effect) => !names.has(effect.name.toLowerCase())), ...known];
+  if (!kit) return { lines: fight.lines, effects, ruleset: book !== undefined };
+  // In a setting's own game food and medicine do a little when no guess says what they do, and whatever does nothing
+  // (money, a tent, candles) is not offered: using it broke the turn (Sonnet wuxia playtest, 2026-12-24).
+  const coins = new Set((kit.money?.units ?? []).map((unit) => unit.label.toLowerCase()));
+  const place = marinaraGameItemPlace(metadata);
+  const lines = fight.lines.filter((line) => {
+    const own = line.ownName ?? line.name;
+    if (coins.has(own.toLowerCase())) return false;
+    if (effects.some((effect) => effect.name === line.name)) return true;
+    const use = marinaraItem(marinaraItemIdByName(own, place) ?? "")?.consumable?.effect;
+    const kind = use?.kind;
+    if (kind === "bomb" || kind === "coat") {
+      effects.push({
+        name: line.name,
+        ...(kind === "bomb"
+          ? { target: "enemy" as const, type: "damage" as const, description: "Thrown at a foe", power: 0.25 }
+          : { target: "self" as const, type: "utility" as const, description: "Coats a weapon" }),
+        consumes: true,
+      });
+      return true;
+    }
+    const trade = worldWareTrade(own, undefined, place);
+    if (trade !== "meal" && trade !== "remedy") return false;
+    const power = use?.kind === "heal" ? use.pct : trade === "meal" ? 0.05 : 0.2;
+    effects.push({
+      name: line.name,
+      target: "ally",
+      type: "heal",
+      description: `Heals ${Math.round(power * 100)}% of the target's health`,
+      power,
+      consumes: true,
+      ruleset: true,
+    });
+    return true;
+  });
   return {
-    lines: fight.lines,
-    effects: [...fight.effects.filter((effect) => !names.has(effect.name.toLowerCase())), ...known],
+    lines,
+    effects,
     ruleset: book !== undefined,
   };
 }
