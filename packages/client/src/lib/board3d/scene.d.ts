@@ -48,6 +48,9 @@ export interface Board3dFighter {
     beast?: string;
     /** The creature pack's entry they are drawn as, and its size. */
     creature?: string | null;
+    /** What the story says they look like (lib/told-look.ts), and whether others here go by the same name. */
+    look?: object;
+    many?: boolean;
     size?: string | null;
     /** The setting's kit: whose people they are. */
     kit?: string | null;

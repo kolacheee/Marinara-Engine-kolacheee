@@ -1,67 +1,268 @@
 // @ts-nocheck
 // A companion whose card has no sprite: somebody of their own, made from their name, so they are the same person in every
 // fight, town, dungeon and on the map, whoever else is in the party. Dressed and armed like one of the setting's own four.
-import { person, Solo, TAILOR } from './folk.js';
-import { foe } from './foes.js';
-import { PARTIES } from './party.js';
-import { CLOTHES, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from './recipe.js';
+import { person, Solo, TAILOR } from "./folk.js";
+import { foe } from "./foes.js";
+import { PARTIES } from "./party.js";
+import { CLOTHES, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from "./recipe.js";
 
 const { SLOT } = TAILOR;
 /** whose wardrobe each setting dips into, and what companions of the fantasy one are */
-const WARDROBE = { cyberpunk: 'cyber', modern_day: 'modern', post_apocalyptic: 'scrap', space_opera: 'space', the_1920s: 'twenties', wuxia_xianxia: 'eastern' }, CALLINGS = ['soldier', 'scout', 'priest', 'mage', 'veteran', 'druid'];
+const WARDROBE = {
+    cyberpunk: "cyber",
+    modern_day: "modern",
+    post_apocalyptic: "scrap",
+    space_opera: "space",
+    the_1920s: "twenties",
+    wuxia_xianxia: "eastern",
+  },
+  CALLINGS = ["soldier", "scout", "priest", "mage", "veteran", "druid"];
 /** a number out of a name, the same whatever its capitals or spaces */
-export const seedOf = (name) => { let h = 2166136261; for (const c of String(name).trim().toLowerCase()) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
+export const seedOf = (name) => {
+  let h = 2166136261;
+  for (const c of String(name).trim().toLowerCase()) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0;
+  return (h ^ (h >>> 13)) >>> 0;
+};
 
 /** kit: a folder of party-sprites. name: who they are. As person() gives them. */
 export function companion(kit, name, look) {
-  if (look) { const own = described(kit, name, look); if (own) return own; }
-  const h = seedOf(name), seed = 1 + (h % 9973), set = WARDROBE[kit];
-  if (look?.folk) return person(seed, { set, ...(typeof look.fem === 'boolean' ? { fem: look.fem } : {}) });
-  if (!set || !PARTIES[kit]) { const p = foe(CALLINGS[(h >>> 8) % CALLINGS.length], seed), own = person(seed + 400, { fem: p.fem }); p.face = { ...own.face, eye: own.face.eye === 'shut' ? 'almond' : own.face.eye }; for (const k of ['accent', ...(p.kind === 'priest' ? [] : ['top'])]) p.col[SLOT[k]] = own.col[SLOT[k]]; p.sheathes = p.held === 'one'; return p; }
-  const base = PARTIES[kit][(h >>> 8) % 4], fem = !!base.face.lashes, own = person(seed, { set, fem }), hatted = base.parts.some((x) => x.startsWith('hat:')), col = [...base.col];
-  for (const k of ['skin', 'hair', 'tip', 'accent', ...(base.parts.some((x) => /^top:(marine|uniform)$/.test(x)) ? [] : ['top', 'trim'])]) col[SLOT[k]] = own.col[SLOT[k]];
-  const hair = own.parts.find((x) => x.startsWith('hair:') && !x.includes('~')), beard = own.parts.filter((x) => x.startsWith('beard:'));
-  const parts = [...base.parts.filter((x) => !x.startsWith('beard:') && !(x.startsWith('hair:') && hair && !hatted && !own.parts.some((y) => y.startsWith('hat:')))), ...(fem ? [] : beard)]; if (!parts.some((x) => x.startsWith('hair:')) && hair) parts.push(hair);
-  return { ...base, parts, col, face: { ...own.face, ...(own.face.eye === 'shut' ? { eye: 'almond' } : {}) }, wide: base.wide + ((h >>> 11) % 9 - 4) * .012, tall: base.tall + ((h >>> 15) % 9 - 4) * .009 };
+  if (look) {
+    const own = described(kit, name, look);
+    if (own) return own;
+  }
+  const h = seedOf(name),
+    seed = 1 + (h % 9973),
+    set = WARDROBE[kit];
+  if (look?.folk) return person(seed, { set, ...(typeof look.fem === "boolean" ? { fem: look.fem } : {}) });
+  if (!set || !PARTIES[kit]) {
+    const p = foe(CALLINGS[(h >>> 8) % CALLINGS.length], seed),
+      own = person(seed + 400, { fem: p.fem });
+    p.face = { ...own.face, eye: own.face.eye === "shut" ? "almond" : own.face.eye };
+    for (const k of ["accent", ...(p.kind === "priest" ? [] : ["top"])]) p.col[SLOT[k]] = own.col[SLOT[k]];
+    p.sheathes = p.held === "one";
+    return p;
+  }
+  const base = PARTIES[kit][(h >>> 8) % 4],
+    fem = !!base.face.lashes,
+    own = person(seed, { set, fem }),
+    hatted = base.parts.some((x) => x.startsWith("hat:")),
+    col = [...base.col];
+  for (const k of [
+    "skin",
+    "hair",
+    "tip",
+    "accent",
+    ...(base.parts.some((x) => /^top:(marine|uniform)$/.test(x)) ? [] : ["top", "trim"]),
+  ])
+    col[SLOT[k]] = own.col[SLOT[k]];
+  const hair = own.parts.find((x) => x.startsWith("hair:") && !x.includes("~")),
+    beard = own.parts.filter((x) => x.startsWith("beard:"));
+  const parts = [
+    ...base.parts.filter(
+      (x) =>
+        !x.startsWith("beard:") &&
+        !(x.startsWith("hair:") && hair && !hatted && !own.parts.some((y) => y.startsWith("hat:"))),
+    ),
+    ...(fem ? [] : beard),
+  ];
+  if (!parts.some((x) => x.startsWith("hair:")) && hair) parts.push(hair);
+  return {
+    ...base,
+    parts,
+    col,
+    face: { ...own.face, ...(own.face.eye === "shut" ? { eye: "almond" } : {}) },
+    wide: base.wide + (((h >>> 11) % 9) - 4) * 0.012,
+    tall: base.tall + (((h >>> 15) % 9) - 4) * 0.009,
+  };
 }
 export const companionFigure = (kit, name, q, look) => new Solo(companion(kit, name, look), { q });
 
 /** nothing told but that they are one of the townsfolk */
 const FOLK = Object.freeze({ folk: true });
-const HEX = /^#[0-9a-f]{6}$/, lighter = (h, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('');
+const HEX = /^#[0-9a-f]{6}$/,
+  lighter = (h, k) =>
+    "#" +
+    [1, 3, 5]
+      .map((i) =>
+        Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + 255 * k)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("");
 /** what goes with a top when the card names none below it */
-const BELOW = { cyberpunk: 'cargo', modern_day: 'jeans', post_apocalyptic: 'ripped', space_opera: 'spacepants', the_1920s: 'oxfords', wuxia_xianxia: 'loose' }, SKIRTED = new Set(['pleats', 'midi', 'pencil', 'dressy', 'tassel', 'skirt', 'hem', 'gown', 'robe']);
+const BELOW = {
+    cyberpunk: "cargo",
+    modern_day: "jeans",
+    post_apocalyptic: "ripped",
+    space_opera: "spacepants",
+    the_1920s: "oxfords",
+    wuxia_xianxia: "loose",
+  },
+  SKIRTED = new Set(["pleats", "midi", "pencil", "dressy", "tassel", "skirt", "hem", "gown", "robe"]);
 /** plain garment words in each setting's own cut: [top, what goes below it] ('*': any other setting) */
 const PLAIN = {
-  robe: { wuxia_xianxia: ['hanfu', 'robeskirt'], '*': ['vestments', 'robes'] },
-  dress: { wuxia_xianxia: ['ruqun', 'qun'], the_1920s: ['flapper', 'tassel'], modern_day: ['sundress', 'dressy'], cyberpunk: ['sundress', 'dressy'], space_opera: ['sundress', 'dressy'], post_apocalyptic: ['sundress', 'dressy'], '*': ['gown', 'gown'] },
-  jacket: { wuxia_xianxia: ['shortjacket'], the_1920s: ['blazer'], modern_day: ['bomber'], cyberpunk: ['techjacket'], space_opera: ['flightjacket'], post_apocalyptic: ['patchcoat'], '*': ['jerkin'] },
-  coat: { wuxia_xianxia: ['hanfu', 'robeskirt'], the_1920s: ['trench'], modern_day: ['trench'], cyberpunk: ['longcoat'], space_opera: ['longcoat'], post_apocalyptic: ['patchcoat'], '*': ['coat'] },
-  vest: { the_1920s: ['waistcoat'], modern_day: ['waistcoat'], cyberpunk: ['meshvest'], space_opera: ['fieldvest'], post_apocalyptic: ['ragvest'], wuxia_xianxia: ['shortjacket'], '*': ['vest'] },
-  armor: { wuxia_xianxia: ['lamellar'], cyberpunk: ['riot'], space_opera: ['marine'], modern_day: ['riot'], post_apocalyptic: ['scraparmor'], '*': ['leatherarmor'] },
-  shirt: { wuxia_xianxia: ['shortjacket'], the_1920s: ['braces'], modern_day: ['tee'], cyberpunk: ['tee'], space_opera: ['tee'], post_apocalyptic: ['tee'], '*': ['tunic'] },
-}, deeper = (h) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * .8).toString(16).padStart(2, '0')).join('');
+    robe: { wuxia_xianxia: ["hanfu", "robeskirt"], "*": ["vestments", "robes"] },
+    dress: {
+      wuxia_xianxia: ["ruqun", "qun"],
+      the_1920s: ["flapper", "tassel"],
+      modern_day: ["sundress", "dressy"],
+      cyberpunk: ["sundress", "dressy"],
+      space_opera: ["sundress", "dressy"],
+      post_apocalyptic: ["sundress", "dressy"],
+      "*": ["gown", "gown"],
+    },
+    jacket: {
+      wuxia_xianxia: ["shortjacket"],
+      the_1920s: ["blazer"],
+      modern_day: ["bomber"],
+      cyberpunk: ["techjacket"],
+      space_opera: ["flightjacket"],
+      post_apocalyptic: ["patchcoat"],
+      "*": ["jerkin"],
+    },
+    coat: {
+      wuxia_xianxia: ["hanfu", "robeskirt"],
+      the_1920s: ["trench"],
+      modern_day: ["trench"],
+      cyberpunk: ["longcoat"],
+      space_opera: ["longcoat"],
+      post_apocalyptic: ["patchcoat"],
+      "*": ["coat"],
+    },
+    vest: {
+      the_1920s: ["waistcoat"],
+      modern_day: ["waistcoat"],
+      cyberpunk: ["meshvest"],
+      space_opera: ["fieldvest"],
+      post_apocalyptic: ["ragvest"],
+      wuxia_xianxia: ["shortjacket"],
+      "*": ["vest"],
+    },
+    armor: {
+      wuxia_xianxia: ["lamellar"],
+      cyberpunk: ["riot"],
+      space_opera: ["marine"],
+      modern_day: ["riot"],
+      post_apocalyptic: ["scraparmor"],
+      "*": ["leatherarmor"],
+    },
+    shirt: {
+      wuxia_xianxia: ["shortjacket"],
+      the_1920s: ["braces"],
+      modern_day: ["tee"],
+      cyberpunk: ["tee"],
+      space_opera: ["tee"],
+      post_apocalyptic: ["tee"],
+      "*": ["tunic"],
+    },
+  },
+  deeper = (h) =>
+    "#" +
+    [1, 3, 5]
+      .map((i) =>
+        Math.round(parseInt(h.slice(i, i + 2), 16) * 0.8)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("");
 /** Somebody as their card describes them (lib/figure-look.ts): the setting's own companion of that name, with what the
  *  words say put over them. Weapons and tools stay unless the card names one. Null for a look with nothing in it that is known here. */
-function described(kit, name, L) {
-  if (L === FOLK) return null;
-  const know = (kind, x) => (typeof x === 'string' && CLOTHES[kind].includes(x) ? x : null), hex = (h) => (typeof h === 'string' && HEX.test(h) ? h : null);
-  // the same name with a few letters after it is somebody else of the kind: the first who is a woman or a man, as told
-  let base = null; for (let i = 0; i < 24 && !base; i++) { const c = companion(kit, i ? name + ' '.repeat(i) + i : name, L.folk ? FOLK : undefined); if (typeof L.fem !== 'boolean' || !!(c.fem ?? c.face.lashes) === L.fem) base = c; } base ??= companion(kit, name, L.folk ? FOLK : undefined);
-  let R = recipeOf({ ...base, fem: L.fem ?? base.fem ?? !!base.face.lashes }); if (!R) return null;
-  const col = { ...R.col }, face = { ...R.face }, hair = know('hair', L.hair), cut = Object.hasOwn(PLAIN, L.top ?? '') ? (PLAIN[L.top][kit] ?? PLAIN[L.top]['*']) : null, top = cut ? cut[0] : know('top', L.top), bottom = know('bottom', L.bottom) ?? cut?.[1] ?? null, hat = know('hat', L.hat), beard = know('beard', L.beard), told = hair || hex(L.hairColor);
-  if (hat) R = wear(R, 'hat', hat); else if (told || top) R = wear(R, 'hat', null);
-  if (hair) R = wear(R, 'hair', hair); else if (!hat && (told || top) && R.parts.some((x) => /^hair:under/.test(x))) R = wear(R, 'hair', R.fem ? 'long' : 'crop');
-  if (!hair && !R.fem && told + (top ?? '') && /^hair:(messybun|bun|braidbun|plait|braids|twintails|pony|long|wavy|ringlets)/.test(R.parts.find((x) => x.startsWith('hair:')) ?? '')) R = wear(R, 'hair', 'crop');
-  if (beard && !R.fem) R = wear(R, 'beard', beard); else if (R.fem || told) R = wear(R, 'beard', null);
-  if (top) { R = wear(R, 'top', top); R = { ...R, parts: R.parts.filter((x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf)$/.test(x)) }; const now = R.parts.find((x) => x.startsWith('bottom:'))?.slice(7), dress = SKIRTED.has(now) || /^(robeskirt|qun|robes|techskirt|starskirt|ragskirt|wrapped)$/.test(now); if (!bottom && dress) R = wear(R, 'bottom', BELOW[kit] ?? 'trousers'); }
-  if (bottom) R = wear(R, 'bottom', bottom);
-  for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : []) if (CLOTHES.extra.includes(x) && !R.parts.includes('extra:' + x)) R = toggle(R, 'extra:' + x);
-  if (GEAR.arms.includes(L.arm)) { const arm = L.arm === 'sword' && kit === 'wuxia_xianxia' ? 'jian' : L.arm; R = { ...R, parts: [...R.parts.filter((x) => !GEAR.arms.includes(x.slice(6)) || !x.startsWith('extra:')), 'extra:' + arm] }; }
-  const hc = hex(L.hairColor) ?? (L.old ? '#a8a4a4' : null); if (hc) { col.hair = hc; col.tip = lighter(hc, .28); }
-  if (hex(L.topColor)) { col.top = L.topColor; col.trim = lighter(L.topColor, .35); } if (hex(L.bottomColor)) col.bottom = L.bottomColor; else if (hex(L.topColor) && /^bottom:(robeskirt|qun|robes|gown|dressy|tassel)$/.test(R.parts.find((x) => x.startsWith('bottom:')) ?? '')) col.bottom = deeper(L.topColor); if (hat && hex(L.hatColor)) col.accent = L.hatColor; if (hex(L.skin)) col.skin = L.skin;
-  if (hex(L.eyes)) { face.iris = L.eyes; delete face.iris2; } if (L.old && !L.kid) face.mark = 'elder';
-  const kid = L.kid === true; if (kid) R = { ...R, parts: R.parts.filter((x) => !(x.startsWith('extra:') && GEAR.arms.includes(x.slice(6))) && !x.startsWith('beard:')) };
-  const wide = R.wide * (L.build === 'huge' ? 1.24 : L.build === 'wide' ? 1.13 : L.build === 'slim' ? .93 : 1), tall = kid ? .64 : R.tall * (L.build === 'huge' ? 1.1 : L.height === 'tall' ? 1.06 : L.height === 'short' ? .92 : 1);
-  const F = figureOf(cleanRecipe({ ...R, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK })); return { ...F, ...(base.sheathes ? { sheathes: true } : {}), ...(base.kind ? { kind: base.kind } : {}) };
+const described = (kit, name, L) =>
+  L === FOLK
+    ? null
+    : dressed(kit, L, (i) => companion(kit, i ? name + " ".repeat(i) + i : name, L.folk ? FOLK : undefined));
+/** make: the i-th person of the kind the look goes over (the same name with a few letters after it is somebody else) */
+export function dressed(kit, L, make) {
+  const know = (kind, x) => (typeof x === "string" && CLOTHES[kind].includes(x) ? x : null),
+    hex = (h) => (typeof h === "string" && HEX.test(h) ? h : null);
+  // the first of the kind who is a woman or a man, as told
+  let base = null;
+  for (let i = 0; i < 24 && !base; i++) {
+    const c = make(i);
+    if (typeof L.fem !== "boolean" || !!(c.fem ?? c.face.lashes) === L.fem) base = c;
+  }
+  base ??= make(0);
+  let R = recipeOf({ ...base, fem: L.fem ?? base.fem ?? !!base.face.lashes });
+  if (!R) return null;
+  const col = { ...R.col },
+    face = { ...R.face },
+    hair = know("hair", L.hair),
+    cut = Object.hasOwn(PLAIN, L.top ?? "") ? (PLAIN[L.top][kit] ?? PLAIN[L.top]["*"]) : null,
+    top = cut ? cut[0] : know("top", L.top),
+    bottom = know("bottom", L.bottom) ?? cut?.[1] ?? null,
+    hat = know("hat", L.hat),
+    beard = know("beard", L.beard),
+    told = hair || hex(L.hairColor);
+  if (hat) R = wear(R, "hat", hat);
+  else if (told || top) R = wear(R, "hat", null);
+  if (hair) R = wear(R, "hair", hair);
+  else if (!hat && (told || top) && R.parts.some((x) => /^hair:under/.test(x)))
+    R = wear(R, "hair", R.fem ? "long" : "crop");
+  if (
+    !hair &&
+    !R.fem &&
+    told + (top ?? "") &&
+    /^hair:(messybun|bun|braidbun|plait|braids|twintails|pony|long|wavy|ringlets)/.test(
+      R.parts.find((x) => x.startsWith("hair:")) ?? "",
+    )
+  )
+    R = wear(R, "hair", "crop");
+  if (beard && !R.fem) R = wear(R, "beard", beard);
+  else if (R.fem || told) R = wear(R, "beard", null);
+  if (top) {
+    R = wear(R, "top", top);
+    R = {
+      ...R,
+      parts: R.parts.filter((x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf)$/.test(x)),
+    };
+    const now = R.parts.find((x) => x.startsWith("bottom:"))?.slice(7),
+      dress = SKIRTED.has(now) || /^(robeskirt|qun|robes|techskirt|starskirt|ragskirt|wrapped)$/.test(now);
+    if (!bottom && dress) R = wear(R, "bottom", BELOW[kit] ?? "trousers");
+  }
+  if (bottom) R = wear(R, "bottom", bottom);
+  for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : [])
+    if (CLOTHES.extra.includes(x) && !R.parts.includes("extra:" + x)) R = toggle(R, "extra:" + x);
+  if (GEAR.arms.includes(L.arm)) {
+    const arm = L.arm === "sword" && kit === "wuxia_xianxia" ? "jian" : L.arm;
+    R = {
+      ...R,
+      parts: [...R.parts.filter((x) => !GEAR.arms.includes(x.slice(6)) || !x.startsWith("extra:")), "extra:" + arm],
+    };
+  }
+  const hc = hex(L.hairColor) ?? (L.old ? "#a8a4a4" : null);
+  if (hc) {
+    col.hair = hc;
+    col.tip = lighter(hc, 0.28);
+  }
+  if (hex(L.topColor)) {
+    col.top = L.topColor;
+    col.trim = lighter(L.topColor, 0.35);
+  }
+  if (hex(L.bottomColor)) col.bottom = L.bottomColor;
+  else if (
+    hex(L.topColor) &&
+    /^bottom:(robeskirt|qun|robes|gown|dressy|tassel)$/.test(R.parts.find((x) => x.startsWith("bottom:")) ?? "")
+  )
+    col.bottom = deeper(L.topColor);
+  if (hat && hex(L.hatColor)) col.accent = L.hatColor;
+  if (hex(L.skin)) col.skin = L.skin;
+  if (hex(L.eyes)) {
+    face.iris = L.eyes;
+    delete face.iris2;
+  }
+  if (L.old && !L.kid) face.mark = "elder";
+  const kid = L.kid === true;
+  if (kid)
+    R = {
+      ...R,
+      parts: R.parts.filter(
+        (x) => !(x.startsWith("extra:") && GEAR.arms.includes(x.slice(6))) && !x.startsWith("beard:"),
+      ),
+    };
+  const wide = R.wide * (L.build === "huge" ? 1.24 : L.build === "wide" ? 1.13 : L.build === "slim" ? 0.93 : 1),
+    tall = kid
+      ? 0.64
+      : R.tall * (L.build === "huge" ? 1.1 : L.height === "tall" ? 1.06 : L.height === "short" ? 0.92 : 1);
+  const F = figureOf(cleanRecipe({ ...R, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
+  return { ...F, ...(base.sheathes ? { sheathes: true } : {}), ...(base.kind ? { kind: base.kind } : {}) };
 }

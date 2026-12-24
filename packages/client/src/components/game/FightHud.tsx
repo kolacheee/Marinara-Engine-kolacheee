@@ -15,7 +15,7 @@ import { avatarInitial } from "../../lib/avatar-initial";
 import { Bar, Key } from "./menu/parts";
 import "../../styles/game-fight.css";
 import { FoeFigure, PartyFigure } from "./menu/PartyFigure";
-import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { useFoeTelling, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
 import { TokenPicture } from "./TokenPicture";
 
@@ -43,6 +43,7 @@ export function FightPortrait({
 }) {
   const packs = useCreaturePacks();
   const art = usePartySpriteArt();
+  const telling = useFoeTelling();
   const kit = usePartySpriteKit();
   const sprite = resolveSpriteKind(combatant.sprite);
   const foe = combatant.side === "enemy" && sprite.kind !== "url";
@@ -90,6 +91,7 @@ export function FightPortrait({
             kit,
             creature: (figure && figure.creature.id) || null,
             size: (figure && figure.creature.size) || null,
+            ...telling(combatant.name),
           }}
           fallback={plain}
         />

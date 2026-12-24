@@ -195,7 +195,7 @@ export function SpeakerFigure({ name, about, pictured }: { name: string; about?:
   // somebody with a portrait of their own is shown as in that picture, beside their words
   if (!own && (pictured || kit === undefined)) return null;
   // one of the townsfolk, not an adventurer (folk3d/companion.js)
-  const told = figureLook([about, nameLook(name, kit)].filter(Boolean).join(". "));
+  const told = { ...figureLook(nameLook(name, kit)), ...figureLook(about) };
   // until the game has told: a picture for "Marta" is likelier right as a woman's than as whoever the name happens to make
   const fem = told.fem ?? (/(?:a|elle|ette|ine|lyn|wen|ys)$/iu.test(name.trim()) || undefined);
   const look = JSON.stringify({ ...told, fem, folk: true });

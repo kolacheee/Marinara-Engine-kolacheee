@@ -114,6 +114,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:hanfu|changshan|changpao|daopao)\b/, "robe"],
   [/\blamellar\b/, "lamellar"],
   [/\b(?:chain ?mail|mail armou?r)\b/, "mail"],
+  [/\bsilks?\b/, "robe"],
   // Plain words, cut to the setting where the figure is made (folk3d/companion.js PLAIN): a wuxia jacket is no bomber.
   [/\brobes?\b(?! of office)/, "robe"],
   [/\b(?:dress|gown)\b/, "dress"],
@@ -207,6 +208,12 @@ const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 const NOT_THEIRS = /\b(?:no|not|never|without|lacks?|used to|hates?|dislikes?)\b/;
 
+/** "A thin young man with a beard": who the first words about somebody say they are. */
+const MALE = "man|boy|male|gentleman|fellow|lad|youth";
+const WHO = new RegExp(
+  `(?:^|[.:;,]\\s*|\\b)an?\\s(?:[\\w'-]+,?\\s){0,5}?(?:(${MALE})|(woman|girl|female|lady|lass|maiden))\\b(?!['’]s)`,
+);
+
 const count = (text: string, words: RegExp) => text.match(words)?.length ?? 0;
 /** The color told last before `noun` (or, for hair and eyes, close after it), within its own clause. */
 function coloured(clauses: readonly string[], noun: RegExp, colors: ReadonlyArray<readonly [RegExp, string]>) {
@@ -242,7 +249,10 @@ export function figureLook(about: string | null | undefined): FigureLook {
   const look: FigureLook = {};
   const she = count(text, /\b(?:she|her|hers|herself|woman|girl|female|lady|mother|daughter|sister)\b/g);
   const he = count(text, /\b(?:he|him|his|himself|man|boy|male|gentleman|father|son|brother)\b/g);
-  if (she > he * 2) look.fem = true;
+  // the plain word first, unless all that follows speaks of them otherwise ("in love with a man")
+  const who = WHO.exec(text);
+  if (who && (who[1] ? she <= he * 2 : he <= she * 2)) look.fem = !who[1];
+  else if (she > he * 2) look.fem = true;
   else if (he > she * 2) look.fem = false;
   const age = Number(
     said
@@ -270,7 +280,10 @@ export function figureLook(about: string | null | undefined): FigureLook {
     look.build = "wide";
   else if (/\b(?:slim|slender|lean|thin|skinny|wiry|lanky|petite|willowy)\b/.test(said)) look.build = "slim";
   if (/\b(?:tall|lanky|towering)\b/.test(said)) look.height = "tall";
-  else if (/\b(?:short (?:man|woman|person|stature)|petite|diminutive)\b/.test(said)) look.height = "short";
+  else if (
+    /\b(?:short(?:,? (?!hair\b)[\w-]+){0,2} (?:man|woman|person|stature|fellow|figure)|petite|diminutive)\b/.test(said)
+  )
+    look.height = "short";
 
   const hairClauses = clauses.filter((clause) =>
     /\b(?:hair|haired|bald\w*|braids?|curls|locs|dreads?|pony ?tail|bun|bob|afro|mohawk|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|finger waves|blonde?|brunette|redhead)\b/.test(

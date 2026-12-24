@@ -1,5 +1,5 @@
 import type { CombatWeather } from "@marinara-engine/shared";
-import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { useFoeTelling, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 // The board a positioned ruleset fight is fought on.
 //
 // Presentational, and only that. Which cells a walk may end on, what each one costs, who a path
@@ -610,6 +610,7 @@ export function RulesetCombatBoard({
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
   const partySpriteArt = usePartySpriteArt();
+  const telling = useFoeTelling();
   const kitId = usePartySpriteKit();
   /** The art somebody is drawn with: an opponent with no picture of its own has its creature's when the pack has it. */
   const figureOf = (one: NonNullable<(typeof cells)[number]["occupant"]>) => {
@@ -668,7 +669,7 @@ export function RulesetCombatBoard({
                     ally: !art && !one.creature && resolveSprite(sprites.get(one.id)).kind !== "url",
                     seat: allies3d++,
                   }
-                : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null }),
+                : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null, ...telling(one.name) }),
             },
             down: !!(one.defeated || one.down) && !one.surrendered,
             surrendered: !!one.surrendered,

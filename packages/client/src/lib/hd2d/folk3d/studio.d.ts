@@ -7,6 +7,9 @@ export interface FoeLook {
   name: string;
   kit?: string | null;
   creature?: string | null;
+  /** What the story says they look like (lib/told-look.ts), and whether others here go by the same name. */
+  look?: object;
+  many?: boolean;
   size?: string | null;
 }
 export interface LivePerson {
@@ -23,7 +26,13 @@ export interface Studio {
   live(recipe: Recipe): LivePerson;
   thumb(recipe: Recipe, view: StudioView, to: CanvasRenderingContext2D, width: number, height: number): void;
   /** A party member's picture from their walk sheet. False for a drawing that is no 3D person. */
-  figure(sheet: string, view: FigureView, to: CanvasRenderingContext2D, width: number, height: number): Promise<boolean>;
+  figure(
+    sheet: string,
+    view: FigureView,
+    to: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+  ): Promise<boolean>;
   /** A foe's picture as the fight draws them. False when there is no 3D body for it. */
   foe(who: FoeLook, to: CanvasRenderingContext2D, width: number, height: number): Promise<boolean>;
   /** The walk sheet as a PNG data URL, with the recipe inside. */
