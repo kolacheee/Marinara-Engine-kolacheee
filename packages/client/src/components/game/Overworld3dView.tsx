@@ -18,6 +18,8 @@ import {
 } from "@marinara-engine/shared";
 import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
 import { usePartyWalkers } from "./PartySpriteArt";
+import { isTouchDevice } from "../../lib/touch-device";
+import { cn } from "../../lib/utils";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 /** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
@@ -271,6 +273,7 @@ export function Overworld3dView({
     [],
   );
 
+  const touch = isTouchDevice();
   return (
     <div
       className="absolute inset-0 overflow-hidden bg-[#0b0c10]"
@@ -284,36 +287,50 @@ export function Overworld3dView({
           style={narrationCover ? { bottom: `max(38%, ${narrationCover + 8}px)` } : undefined}
           data-gather-prompt={nearNode.id}
         >
-          <kbd className="relative grid h-6 w-6 place-items-center rounded border border-amber-200/70 text-xs font-semibold">
-            {localizeUi("ui.game.overworld3dview.e")}
-            <svg className="absolute -inset-1 h-8 w-8 -rotate-90" viewBox="0 0 32 32" aria-hidden="true">
-              <circle
-                cx="16"
-                cy="16"
-                r="14"
-                fill="none"
-                stroke="rgba(253,230,138,.9)"
-                strokeWidth="2.5"
-                strokeDasharray={`${hold * 88} 88`}
-              />
-            </svg>
-          </kbd>
+          {!touch && (
+            <kbd className="relative grid h-6 w-6 place-items-center rounded border border-amber-200/70 text-xs font-semibold">
+              {localizeUi("ui.game.overworld3dview.e")}
+              <svg className="absolute -inset-1 h-8 w-8 -rotate-90" viewBox="0 0 32 32" aria-hidden="true">
+                <circle
+                  cx="16"
+                  cy="16"
+                  r="14"
+                  fill="none"
+                  stroke="rgba(253,230,138,.9)"
+                  strokeWidth="2.5"
+                  strokeDasharray={`${hold * 88} 88`}
+                />
+              </svg>
+            </kbd>
+          )}
           <span>
-            {t(
-              nearNode.kind === "waystone"
-                ? "game.overworld3d.waystoneHold"
-                : nearNode.kind === "fish"
-                  ? "game.overworld3d.gatherHoldFish"
-                  : "game.overworld3d.gatherHold",
-              { item: nearNode.item ?? "" },
-            )}
+            {/* a phone has no E key to hold: the button beside the name does it */}
+            {touch
+              ? nearNode.item
+              : t(
+                  nearNode.kind === "waystone"
+                    ? "game.overworld3d.waystoneHold"
+                    : nearNode.kind === "fish"
+                      ? "game.overworld3d.gatherHoldFish"
+                      : "game.overworld3d.gatherHold",
+                  { item: nearNode.item ?? "" },
+                )}
           </span>
           <button
             type="button"
-            className="rounded border border-amber-200/50 px-2 py-0.5 text-xs hover:bg-amber-200/20"
+            className={cn(
+              "rounded border border-amber-200/50 hover:bg-amber-200/20",
+              touch ? "min-h-10 px-4 text-sm" : "px-2 py-0.5 text-xs",
+            )}
             onClick={() => void take(nearNode)}
           >
-            {t(nearNode.kind === "waystone" ? "game.overworld3d.waystoneButton" : "game.overworld3d.gatherButton")}
+            {t(
+              nearNode.kind === "waystone"
+                ? "game.overworld3d.waystoneButton"
+                : nearNode.kind === "fish"
+                  ? "game.overworld3d.fishButton"
+                  : "game.overworld3d.gatherButton",
+            )}
           </button>
         </div>
       )}

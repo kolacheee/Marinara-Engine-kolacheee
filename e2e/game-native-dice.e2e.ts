@@ -1,3 +1,4 @@
+import { drawerToggle } from "./chat-settings-tools.js";
 import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
@@ -314,7 +315,10 @@ for (const theme of ONE_THEME) {
       await expect(narration).toContainText("The gate opens.");
       await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).click();
       const section = page.locator('[data-chat-settings-section="function-calling"]');
-      await section.locator('[role="button"][aria-expanded]').click();
+      // the drawers start open here, and fill in once they are scrolled to
+      const toggle = drawerToggle(section);
+      await toggle.scrollIntoViewIfNeeded();
+      if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
       await expect(section).toContainText("Game chats roll real dice without this");
       await expect(section).not.toContainText("If disabled, no functions will be available.");
       await expect(section.getByLabel("Let the model use tools", { exact: true })).not.toBeChecked();

@@ -1,6 +1,14 @@
 import type { Recipe } from "./recipe.js";
 export type StudioView = "whole" | "face" | "feature" | "head" | "back" | "bust" | "legs" | "hands" | "pose";
 export type FigureView = Exclude<StudioView, "pose"> | "card";
+/** Who a foe is, as a fight's 3D scene is told (board3d/scene.d.ts `who`). */
+export interface FoeLook {
+  id: string;
+  name: string;
+  kit?: string | null;
+  creature?: string | null;
+  size?: string | null;
+}
 export interface LivePerson {
   draw(
     to: CanvasRenderingContext2D,
@@ -16,6 +24,8 @@ export interface Studio {
   thumb(recipe: Recipe, view: StudioView, to: CanvasRenderingContext2D, width: number, height: number): void;
   /** A party member's picture from their walk sheet. False for a drawing that is no 3D person. */
   figure(sheet: string, view: FigureView, to: CanvasRenderingContext2D, width: number, height: number): Promise<boolean>;
+  /** A foe's picture as the fight draws them. False when there is no 3D body for it. */
+  foe(who: FoeLook, to: CanvasRenderingContext2D, width: number, height: number): Promise<boolean>;
   /** The walk sheet as a PNG data URL, with the recipe inside. */
   sheet(recipe: Recipe): string;
   dispose(): void;

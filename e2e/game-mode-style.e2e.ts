@@ -199,10 +199,13 @@ test("Party sets the GM voice for a new campaign", async ({ page, request }, tes
     route.fulfill({ json: { voices: ["af_heart", "af_bella"], fromProvider: false } }),
   );
   const wizard = await mountWizard(page, testInfo);
-  await wizard.getByTestId("game-style-chooser").getByRole("radio", { name: /^VN/ }).click();
+  await wizard
+    .getByTestId("game-style-chooser")
+    .getByRole("radio", { name: /^Visual novel/ })
+    .click();
   await stepTo(wizard, "Party");
   await wizard.getByRole("button", { name: /^GM voice:/ }).click();
-  await expect(wizard.getByText(/GM previews and narration.*Built-in model/)).toBeVisible();
+  await expect(wizard.getByText(/GM previews and narration.*Voice \(on device\)/)).toBeVisible();
   await wizard.getByRole("combobox", { name: "GM voice" }).click();
   await page.getByRole("option", { name: "af_bella", exact: true }).click();
   await expect(wizard.getByText("GM voice: af_bella")).toBeVisible();
@@ -244,6 +247,13 @@ async function setupVoices(page: Page, request: APIRequestContext) {
   );
 }
 
+/** Opens a step of an existing game's setup page, where any of them can be opened first. */
+async function setupStep(wizard: Locator, name: string) {
+  const step = wizard.locator(".gm-setup__steps").getByRole("button", { name, exact: true });
+  await step.click();
+  await expect(step).toHaveAttribute("aria-current", "step");
+}
+
 for (const action of ["selection", "reset"] as const) {
   test(`late setup restoration preserves a GM voice ${action} through setup import`, async ({ page, request }) => {
     const chat = await unfinishedGame(request, "nova");
@@ -258,7 +268,7 @@ for (const action of ["selection", "reset"] as const) {
       await openGame(page, chat.id);
       const wizard = page.locator('[data-component="GameSetupWizard"]');
       await expect(wizard).toBeVisible({ timeout: 40_000 });
-      await stepTo(wizard, "Party");
+      await setupStep(wizard, "Game Master");
       await wizard.getByRole("button", { name: "GM voice: nova" }).click();
       if (action === "selection") {
         await wizard.getByRole("combobox", { name: "GM voice" }).click();
@@ -270,12 +280,10 @@ for (const action of ["selection", "reset"] as const) {
       await expect(edited).toBeVisible();
       release();
       await expect(wizard.getByText(/This game's last setup is filled in/)).toBeVisible();
-      await stepTo(wizard, "Party");
+      await setupStep(wizard, "Game Master");
       await expect(edited).toBeVisible();
 
       // Even a file with a valid voice on the same provider leaves the local choice in place.
-      await wizard.getByRole("button", { name: "Back", exact: true }).click();
-      await wizard.getByRole("button", { name: "Back", exact: true }).click();
       const meta = typeof chat.metadata === "string" ? JSON.parse(chat.metadata) : chat.metadata;
       await wizard.locator('input[type="file"]').setInputFiles({
         name: "other.json",
@@ -290,7 +298,7 @@ for (const action of ["selection", "reset"] as const) {
         ),
       });
       await expect(wizard.getByText(/other.json loaded/)).toBeVisible();
-      await stepTo(wizard, "Party");
+      await setupStep(wizard, "Game Master");
       await expect(edited).toBeVisible();
       await expect(wizard.getByText("GM voice: nova")).toHaveCount(0);
     } finally {
@@ -308,7 +316,7 @@ test("switching unfinished games opens the new campaign's GM voice", async ({ pa
     await openGame(page, first.id);
     const wizard = page.locator('[data-component="GameSetupWizard"]');
     await expect(wizard.getByText(/This game's last setup is filled in/)).toBeVisible({ timeout: 40_000 });
-    await stepTo(wizard, "Party");
+    await setupStep(wizard, "Game Master");
     await expect(wizard.getByText("GM voice: nova")).toBeVisible();
     // Warm the destination cache so that a loading screen cannot unmount the previous wizard for us.
     await page.evaluate(async (row) => {
@@ -319,7 +327,7 @@ test("switching unfinished games opens the new campaign's GM voice", async ({ pa
       useChatStore.getState().setActiveChatId(row.id);
     }, second);
     await expect(wizard.getByText(/This game's last setup is filled in/)).toBeVisible();
-    await stepTo(wizard, "Party");
+    await setupStep(wizard, "Game Master");
     await expect(wizard.getByText("GM voice: Automatic (alloy)")).toBeVisible();
   } finally {
     for (const chat of [first, second]) await request.delete(`/api/chats/${chat.id}`);

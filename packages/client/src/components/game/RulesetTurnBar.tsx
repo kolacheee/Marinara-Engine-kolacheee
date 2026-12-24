@@ -10,11 +10,25 @@ import { RulesetBudgetPip, type RulesetBudgetMark } from "./RulesetBudgetPip";
 import { rulesetStateWord } from "./RulesetTurnOrder";
 
 /** The picture of somebody in the fight, as the other fights show it. */
-function Portrait({ id, units }: { id: string; units: readonly Combatant[] }) {
-  const unit = units.find((one) => one.id === id);
+function Portrait({
+  one,
+  rulesetId,
+  units,
+}: {
+  one: DirectedRulesetCombatant;
+  rulesetId: string;
+  units: readonly Combatant[];
+}) {
+  const unit = units.find((each) => each.id === one.id);
   if (!unit) return null;
-  const seat = units.filter((one) => one.side === "player").indexOf(unit);
-  return <FightPortrait combatant={unit} seat={seat < 0 ? undefined : seat} />;
+  const seat = units.filter((each) => each.side === "player").indexOf(unit);
+  return (
+    <FightPortrait
+      combatant={unit}
+      seat={seat < 0 ? undefined : seat}
+      creature={{ creature: one.creature, rulesetId }}
+    />
+  );
 }
 
 /** The budgets a combatant has: one mark per use the turn gives, filled while it is still there. A budget of no count is
@@ -71,7 +85,7 @@ export function RulesetWho({
       data-game-section="ruleset-turn"
       aria-label={t("game.combat.ruleset.board.turnOf", { name: actor.name })}
     >
-      <Portrait id={actor.id} units={units} />
+      <Portrait one={actor} rulesetId={view.ruleset.id} units={units} />
       <div className="gm-rulewho__name">
         <h3>{actor.name}</h3>
         <Meter
@@ -176,7 +190,7 @@ export function RulesetOrder({
                   (one.id === markedId || one.id === view.window?.actorId) && "is-marked",
                 )}
               >
-                <Portrait id={one.id} units={units} />
+                <Portrait one={one} rulesetId={view.ruleset.id} units={units} />
                 <span>
                   <b>{one.name}</b>
                   {state ? (

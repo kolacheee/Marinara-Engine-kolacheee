@@ -6743,6 +6743,7 @@
   "game.overworld3d.done": "The party {{what}}.",
   "game.overworld3d.doneBy": "{{what}}.",
   "game.overworld3d.failed": "The 3D map could not be drawn on this device.",
+  "game.overworld3d.fishButton": "Fish",
   "game.overworld3d.foodShortTrip_one": "{{food}} for {{count}} day; this trip takes {{trip}}. Buy food first or the party goes hungry on the way.",
   "game.overworld3d.foodShortTrip_other": "{{food}} for {{count}} days; this trip takes {{trip}}. Buy food first or the party goes hungry on the way.",
   "game.overworld3d.gatherButton": "Gather",

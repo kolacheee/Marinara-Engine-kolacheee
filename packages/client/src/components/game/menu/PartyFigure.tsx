@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { avatarInitial } from "../../../lib/avatar-initial";
 import { cn, getAvatarCropStyle } from "../../../lib/utils";
 import type { GameMenuMember } from "./game-menu-types";
-import type { FigureView, Studio } from "../../../lib/hd2d/folk3d/studio.js";
+import type { FigureView, FoeLook, Studio } from "../../../lib/hd2d/folk3d/studio.js";
 
 // One small renderer draws every picture on the menu, one after another. It goes when the last picture does.
 let users = 0;
@@ -28,7 +28,37 @@ const drawn = new Map<string, ImageBitmap | HTMLCanvasElement>();
 
 /** A party member's 3D figure from their walk sheet. Draws nothing for a drawing of the player's own. */
 export function PartyFigure({ sheet, view, className }: { sheet: string; view: FigureView; className?: string }) {
+  const ref = useFigure(`${view}:${sheet}`, (studio, to, width, height) =>
+    studio.figure(sheet, view, to, width, height),
+  );
+  return <canvas ref={ref} className={cn("gm-figure", className)} aria-hidden="true" />;
+}
+
+/** A foe's picture, as the fight's 3D scene draws them; `fallback` until it is there, and where there is no 3D body. */
+export function FoeFigure({ who, fallback }: { who: FoeLook; fallback: ReactNode }) {
+  const [shown, setShown] = useState(false);
+  const ref = useFigure(
+    `foe:${JSON.stringify(who)}`,
+    (studio, to, width, height) => studio.foe(who, to, width, height),
+    () => setShown(true),
+  );
+  return (
+    <>
+      {shown ? null : fallback}
+      <canvas ref={ref} className={cn("gm-figure", !shown && "invisible absolute")} aria-hidden="true" />
+    </>
+  );
+}
+
+/** A canvas with a picture from the shared renderer on it, drawn once for each `name` and size. */
+function useFigure(
+  name: string,
+  draw: (studio: Studio, to: CanvasRenderingContext2D, width: number, height: number) => Promise<boolean>,
+  onDrawn?: () => void,
+) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const latest = useRef({ draw, onDrawn });
+  latest.current = { draw, onDrawn };
   useEffect(() => {
     const canvas = ref.current;
     const context = canvas?.getContext("2d");
@@ -37,30 +67,32 @@ export function PartyFigure({ sheet, view, className }: { sheet: string; view: F
     const height = Math.max(1, Math.round(canvas.clientHeight * Math.min(2, window.devicePixelRatio)));
     canvas.width = width;
     canvas.height = height;
-    const key = `${view}:${width}x${height}:${sheet}`;
+    const key = `${width}x${height}:${name}`;
     const kept = drawn.get(key);
     if (kept) {
       context.drawImage(kept, 0, 0);
+      latest.current.onDrawn?.();
       return;
     }
     let active = true;
     void takeStudio()
       .then(async (studio) => {
-        if (!active || !(await studio.figure(sheet, view, context, width, height)) || !active) return;
+        if (!active || !(await latest.current.draw(studio, context, width, height)) || !active) return;
         const copy = document.createElement("canvas");
         copy.width = width;
         copy.height = height;
         copy.getContext("2d")?.drawImage(canvas, 0, 0);
         if (drawn.size > 40) drawn.clear();
         drawn.set(key, copy);
+        latest.current.onDrawn?.();
       })
       .catch(() => undefined); // no WebGL: the picture stays empty and the name still says who it is
     return () => {
       active = false;
       leaveStudio();
     };
-  }, [sheet, view]);
-  return <canvas ref={ref} className={cn("gm-figure", className)} aria-hidden="true" />;
+  }, [name]);
+  return ref;
 }
 
 /** The small square picture of somebody: their card's picture, else their 3D figure, else their first letter. */

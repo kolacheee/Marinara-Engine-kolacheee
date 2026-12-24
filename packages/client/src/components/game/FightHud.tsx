@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { X, type LucideIcon } from "lucide-react";
-import { artPortraitFor, type Combatant } from "@marinara-engine/shared";
+import { artPortraitFor, type Combatant, type CreatureArtFor } from "@marinara-engine/shared";
 import { useOverlayFocus } from "../../hooks/use-overlay-focus";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
@@ -10,10 +10,11 @@ import { isAnyLayerOpen } from "../../lib/layer-stack";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
+import { foeFigure, useCreaturePacks } from "./CreatureArt";
 import { avatarInitial } from "../../lib/avatar-initial";
 import { Bar, Key } from "./menu/parts";
 import "../../styles/game-fight.css";
-import { PartyFigure } from "./menu/PartyFigure";
+import { FoeFigure, PartyFigure } from "./menu/PartyFigure";
 import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
 import { TokenPicture } from "./TokenPicture";
@@ -29,12 +30,44 @@ export function fightTakesKey(event: KeyboardEvent): boolean {
   return !(event.target instanceof Element && event.target.closest("[role='dialog'], [data-chat-floating-panel]"));
 }
 
-/** Somebody's picture: their own, else the figure they stand there as, else their first letter. */
-export function FightPortrait({ combatant, seat }: { combatant: Combatant; seat?: number }) {
+/** Somebody's picture: their own, else the figure they stand there as, else their first letter. `creature`: which
+ *  creature of the ruleset's a foe is. */
+export function FightPortrait({
+  combatant,
+  seat,
+  creature,
+}: {
+  combatant: Combatant;
+  seat?: number;
+  creature?: Pick<CreatureArtFor, "creature" | "rulesetId">;
+}) {
+  const packs = useCreaturePacks();
   const art = usePartySpriteArt();
   const kit = usePartySpriteKit();
   const sprite = resolveSpriteKind(combatant.sprite);
+  const foe = combatant.side === "enemy" && sprite.kind !== "url";
+  const figure =
+    foe &&
+    foeFigure(
+      packs,
+      kit,
+      { ...creature, name: combatant.name, emoji: combatant.sprite, kind: combatant.foeKind },
+      "",
+      combatant.id,
+    );
   const letter = <span aria-hidden="true">{avatarInitial(combatant.name)}</span>;
+  const plain =
+    sprite.kind === "emoji" ? (
+      <span aria-hidden="true">{sprite.value}</span>
+    ) : (
+      <ArtIcon
+        kind="portraits"
+        ids={[artPortraitFor(combatant.name)]}
+        label=""
+        className="h-full w-full object-cover"
+        fallback={letter}
+      />
+    );
   const sheet =
     seat === undefined || sprite.kind === "url" || kit === undefined
       ? null
@@ -48,16 +81,20 @@ export function FightPortrait({ combatant, seat }: { combatant: Combatant; seat?
         <TokenPicture src={sprite.value} alt="" className="h-full w-full object-cover" fallback={letter} />
       ) : sheet ? (
         <PartyFigure key={sheet} sheet={sheet} view="head" />
-      ) : sprite.kind === "emoji" ? (
-        <span aria-hidden="true">{sprite.value}</span>
-      ) : (
-        <ArtIcon
-          kind="portraits"
-          ids={[artPortraitFor(combatant.name)]}
-          label=""
-          className="h-full w-full object-cover"
-          fallback={letter}
+      ) : foe ? (
+        <FoeFigure
+          key={combatant.name}
+          who={{
+            id: combatant.id,
+            name: combatant.name,
+            kit,
+            creature: (figure && figure.creature.id) || null,
+            size: (figure && figure.creature.size) || null,
+          }}
+          fallback={plain}
         />
+      ) : (
+        plain
       )}
     </span>
   );
