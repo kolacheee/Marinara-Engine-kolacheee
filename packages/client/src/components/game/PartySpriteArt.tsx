@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@marinara-engine/shared";
-import { figureLookQuery } from "../../lib/figure-look";
+import { figureLookQuery, type EquippedWeapon } from "../../lib/figure-look";
 import { withBeast } from "../../lib/tamed-beast";
 import { decodePartySprite } from "../../lib/party-sprite-image";
 import { defaultPartySpriteArt, findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
@@ -11,6 +11,8 @@ interface Member {
   partySprite?: unknown;
   /** What their card says they look like: its appearance, else its description. */
   about?: string;
+  /** What they have equipped (lib/equipped-weapon.ts), for their figure to hold. */
+  weapon?: EquippedWeapon;
   /** The tamed beast at their side (lib/tamed-beast.ts). */
   beast?: string;
 }
@@ -83,8 +85,10 @@ export function PartySpriteProvider({
   const defaults = useMemo(
     () =>
       members.map((member, slot) => {
-        const look = figureLookQuery(member.about);
-        return defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL, slot > 0 || look ? member.name : "", look);
+        const look = figureLookQuery(member.about, member.weapon, kitId);
+        // A leader whose card says nothing stays the setting's own hero.
+        const own = slot > 0 || !!figureLookQuery(member.about);
+        return defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL, own ? member.name : "", look);
       }),
     [members, kitId],
   );

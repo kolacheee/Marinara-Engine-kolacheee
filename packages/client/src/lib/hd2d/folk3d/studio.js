@@ -3,6 +3,7 @@
 // walk sheet that goes on the card.
 import * as THREE from 'three';
 import './life.js';
+import { LIFT } from './lift.js';
 import { Solo } from './folk.js';
 import { figureOf, writeRecipe } from './recipe.js';
 import { POSES } from './poses.js';
@@ -20,7 +21,9 @@ export function studio() {
   const sized = (w, h) => { if (size[0] !== w || size[1] !== h) { R.setSize(w, h, false); size = [w, h]; } };
   /** mid: height looked at; tall: metres of height shown; tilt: how far the camera looks down */
   const aim = (mid, tall, w, h, tilt = .13) => { cam.top = tall / 2; cam.bottom = -tall / 2; cam.right = tall * w / h / 2; cam.left = -cam.right; cam.position.set(0, mid + Math.sin(tilt) * 10, Math.cos(tilt) * 10); cam.lookAt(0, mid, 0); cam.updateProjectionMatrix(); };
-  const shoot = (fig, turn, to, w, h, dx = 0, dy = 0) => { fig.root.rotation.y = turn; S.add(fig.root); R.render(S, cam); S.remove(fig.root); to.clearRect(dx, dy, w, h); to.drawImage(canvas, 0, 0, w, h, dx, dy, w, h); };
+  /** a picture has its own light, whatever the hour of the fight around it */
+  const draw = () => { const lift = LIFT.value; LIFT.value = 0; R.render(S, cam); LIFT.value = lift; };
+  const shoot = (fig, turn, to, w, h, dx = 0, dy = 0) => { fig.root.rotation.y = turn; S.add(fig.root); draw(); S.remove(fig.root); to.clearRect(dx, dy, w, h); to.drawImage(canvas, 0, 0, w, h, dx, dy, w, h); };
   /** headK and tall move the face about: where the camera has to look for this person */
   const frameOf = (who, view) => { const [mid, span, turn] = VIEWS[view] ?? VIEWS.whole, k = who.headK ?? 1, high = view === 'face' || view === 'feature' || view === 'head'; return [(high ? 1.44 + (mid - 1.44) * k : mid) * who.tall, span * who.tall * (high ? k : 1), turn]; };
   return {
@@ -32,7 +35,7 @@ export function studio() {
     /** a party member's picture from their walk sheet, whoever they are made by, with their beast where all of them is seen; false for somebody's own drawing */
     async figure(sheet, view, to, w, h) { const [png, name] = splitPet(sheet), cast = name && view === 'whole' ? await import('../../board3d/casting.js') : null; if (gone) return false; const f = standIn(png); if (!f) return false;
       const role = cast?.rolesFor({ pet: name }), pet = role && cast.bodyOf(role, .6); if (pet) { const s = petSize(pet, Math.min(1.5, role.long)); pet.root.scale.setScalar(s.k); f.root.position.x = -.16; pet.root.position.set(.36, 0, .35); pet.root.rotation.y = -.35; pet.update(.4, 0); S.add(pet.root); }
-      const [mid, span, turn] = frameOf({ headK: 1, tall: 1, ...f.figure.who }, view); f.step(.4, 0, 0); f.root.rotation.y = turn; sized(w, h); aim(mid, span, w, h, .06); S.add(f.root); R.render(S, cam); S.remove(f.root); if (pet) { S.remove(pet.root); pet.dispose(); } to.clearRect(0, 0, w, h); to.drawImage(canvas, 0, 0, w, h); f.drop(); return true; },
+      const [mid, span, turn] = frameOf({ headK: 1, tall: 1, ...f.figure.who }, view); f.step(.4, 0, 0); f.root.rotation.y = turn; sized(w, h); aim(mid, span, w, h, .06); S.add(f.root); draw(); S.remove(f.root); if (pet) { S.remove(pet.root); pet.dispose(); } to.clearRect(0, 0, w, h); to.drawImage(canvas, 0, 0, w, h); f.drop(); return true; },
     /** a foe's picture, drawn as the fight draws them (who: see rolesFor): a person's head, all of a creature. False when there is no 3D body for it. */
     async foe(who, to, w, h) { const { rolesFor, bodyOf } = await import('../../board3d/casting.js'); if (gone) return false; const role = rolesFor(who); if (!role) return false; if (role.party) return this.figure(role.party, 'head', to, w, h);
       const fig = bodyOf(role, .4); if (!fig) return false; fig.update(.4, 0); let turn = .6; sized(w, h);

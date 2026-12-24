@@ -3,6 +3,7 @@
 // and act out what happens (lib/board3d/fighters.js). There is no ground of its own: the picture behind the fight stays,
 // and the cards keep their names, bars and clicks.
 import * as THREE from "three";
+import { LIFT } from "../hd2d/folk3d/lift.js";
 import { mountFighters } from "./fighters.js";
 
 /** how far above the ground the camera looks from, as the scenery behind is seen (scenery.js SCENERY_TILT) */
@@ -132,6 +133,7 @@ export function mountStage3d(host, { low = false, calm = false } = {}) {
         dusk: ["#ffcfa4", 2.5, "#c8c0e8", 1.6],
         dawn: ["#ffdcc0", 2.5, "#d0d0f0", 1.6],
       }[hour] ?? ["#fff0d8", 2.6, "#dfe8ff", 1.7];
+      LIFT.value = hour === "night" ? 0.3 : 0;
       sun.color.set(a);
       sun.intensity = i;
       sky.color.set(c);
@@ -159,6 +161,7 @@ export function mountStage3d(host, { low = false, calm = false } = {}) {
     dispose() {
       if (gone) return;
       gone = true;
+      LIFT.value = 0;
       cancelAnimationFrame(raf);
       el.removeEventListener("webglcontextlost", onLost);
       el.removeEventListener("webglcontextrestored", onBack);

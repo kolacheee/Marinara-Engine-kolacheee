@@ -569,19 +569,16 @@ export function TacticalCombatUI({
   const liveBattlefield = liveState?.battlefield;
   const battlefieldSummary = useMemo(() => {
     const size = liveBattlefield?.size;
-    const landmarks = liveBattlefield?.kind === "hand-made" ? 0 : (liveBattlefield?.brief?.features?.length ?? 0);
     const parts = [
       size
         ? localizeUi("ui.game.tacticalcombatui.sizeValue1", {
             value1: localizeUi(battlefieldSizeLabelKey(size)),
           })
         : null,
-      // A board painted for the place is named; a generated one counts its landmarks.
+      // A board painted for the place is named.
       liveBattlefield?.kind === "hand-made"
         ? localizeUi("ui.game.tacticalcombatui.madeMapValue1", { value1: liveBattlefield.name })
-        : landmarks
-          ? localizeUi("ui.game.tacticalcombatui.landmarks", { count: landmarks })
-          : null,
+        : null,
     ].filter((value): value is string => Boolean(value));
     return parts.join(" · ");
   }, [liveBattlefield, localizeUi]);
@@ -2419,11 +2416,8 @@ export function TacticalCombatUI({
           ))}
           <CombatWeatherSummary weather={liveState.weather} tactical />
           <FightersList party={ours} enemies={foes} />
-          <small
-            className="gm-muted"
-            aria-label={localizeUi("ui.game.tacticalcombatui.battlefieldSummary", { value1: battlefieldSummary })}
-          >
-            {battlefieldSummary}
+          <small className="gm-muted">
+            {localizeUi("ui.game.tacticalcombatui.battlefieldSummary", { value1: battlefieldSummary })}
           </small>
         </FightWindow>
       )}

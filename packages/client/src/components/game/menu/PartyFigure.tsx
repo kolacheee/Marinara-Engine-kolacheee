@@ -27,11 +27,31 @@ function leaveStudio() {
 const drawn = new Map<string, ImageBitmap | HTMLCanvasElement>();
 
 /** A party member's 3D figure from their walk sheet. Draws nothing for a drawing of the player's own. */
-export function PartyFigure({ sheet, view, className }: { sheet: string; view: FigureView; className?: string }) {
-  const ref = useFigure(`${view}:${sheet}`, (studio, to, width, height) =>
-    studio.figure(sheet, view, to, width, height),
+export function PartyFigure({
+  sheet,
+  view,
+  className,
+  fallback,
+}: {
+  sheet: string;
+  view: FigureView;
+  className?: string;
+  /** What stands there until the picture is drawn, and where it can't be. */
+  fallback?: ReactNode;
+}) {
+  const [shown, setShown] = useState(false);
+  const ref = useFigure(
+    `${view}:${sheet}`,
+    (studio, to, width, height) => studio.figure(sheet, view, to, width, height),
+    () => setShown(true),
   );
-  return <canvas ref={ref} className={cn("gm-figure", className)} aria-hidden="true" />;
+  const waits = !!fallback && !shown;
+  return (
+    <>
+      {waits ? fallback : null}
+      <canvas ref={ref} className={cn("gm-figure", waits && "invisible absolute", className)} aria-hidden="true" />
+    </>
+  );
 }
 
 /** A foe's picture, as the fight's 3D scene draws them; `fallback` until it is there, and where there is no 3D body. */
@@ -57,12 +77,22 @@ function useFigure(
   onDrawn?: () => void,
 ) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [opened, setOpened] = useState(false);
   const latest = useRef({ draw, onDrawn });
   latest.current = { draw, onDrawn };
   useEffect(() => {
     const canvas = ref.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
+    // Mounted while its part of the screen is folded away it has no size: it is drawn once that part opens.
+    if (!canvas.clientWidth || !canvas.clientHeight) {
+      if (typeof ResizeObserver === "undefined") return;
+      const watch = new ResizeObserver(() => {
+        if (canvas.clientWidth && canvas.clientHeight) setOpened(true);
+      });
+      watch.observe(canvas);
+      return () => watch.disconnect();
+    }
     const width = Math.max(1, Math.round(canvas.clientWidth * Math.min(2, window.devicePixelRatio)));
     const height = Math.max(1, Math.round(canvas.clientHeight * Math.min(2, window.devicePixelRatio)));
     canvas.width = width;
@@ -91,7 +121,7 @@ function useFigure(
       active = false;
       leaveStudio();
     };
-  }, [name]);
+  }, [name, opened]);
   return ref;
 }
 
@@ -105,14 +135,15 @@ export function MemberPortrait({
   sheet?: string | null;
   className?: string;
 }) {
+  const letter = <span aria-hidden="true">{avatarInitial(member.name)}</span>;
   return (
     <span className={cn("gm-portrait", className)}>
       {member.avatarUrl ? (
         <img src={member.avatarUrl} alt="" style={getAvatarCropStyle(member.avatarCrop)} />
       ) : sheet ? (
-        <PartyFigure key={sheet} sheet={sheet} view="bust" />
+        <PartyFigure key={sheet} sheet={sheet} view="bust" fallback={letter} />
       ) : (
-        <span aria-hidden="true">{avatarInitial(member.name)}</span>
+        letter
       )}
     </span>
   );

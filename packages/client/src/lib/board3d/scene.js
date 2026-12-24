@@ -20,6 +20,7 @@ import { houseLamp, houseWallItem } from '../dungeon3d/props-house.js';
 import { wallFixture } from '../dungeon3d/dressing.js';
 import { interiorKitFor, kitPeriod, makeKit, setKitPeriod } from '../hd2d/kits.js';
 import { pavingTex } from './paving.js';
+import { LIFT } from '../hd2d/folk3d/lift.js';
 import { STREET } from './street.js';
 import { dressed, sarcophagus } from '../dungeon3d/props-fine.js';
 import { crystalGeo, forge, paint } from '../dungeon3d/forge.js';
@@ -171,7 +172,7 @@ export async function mountBoard3d(host, opts = {}) {
   root.add(sun); root.add(sun.target);
   // a cool fill from the far side against the warm key: the HD-2D two-tone light, so no board is lit in one hue
   const fill = new THREE.DirectionalLight(0x7890e0, .8); root.add(fill); root.add(fill.target);
-  let built = null, lastB = null, L = null, disposed = false, air = null, rain = null, storm = false;
+  let built = null, lastB = null, L = null, disposed = false, lifts = false, air = null, rain = null, storm = false;
   // Decoded sheets belong to this mounted view, keyed by the pack object (ids/versions can be reused).
   const packImages = new WeakMap();
   const packImage = (pack, sheet) => { if (!packImages.has(pack)) packImages.set(pack, new Map()); const images = packImages.get(pack);
@@ -877,6 +878,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     if (townKit === 'cyber') { hemi.color.set(0xc4bce0); hemi.groundColor.set(0x4a3a60); hemi.intensity = 4; sun.color.set(0xd8d0ff); sun.intensity = 3.2; }   // night, but the street must still read
     // ---------- the hour, out of doors: a low warm sun at dawn and dusk, moonlight at night (dimmer and blue, but every
     // square still readable), with the lamps and fires doing more of the work. A neon street is always night.
+    lifts = !b.open; if (lifts) LIFT.value = HOUR === 'night' ? .3 : 0;   // (behind a fight without a grid, stage.js sets it)
     if (HOUR === 'night') { const under = b.environment === 'forest' || b.environment === 'swamp' ? 1.7 : 1; sun.color.set(0xb0c0f4); sun.intensity *= (look.snow ? .5 : .55) * under; hemi.color.set(0x98a6dc); hemi.groundColor.set(0x2a2e48); hemi.intensity *= (look.snow ? .7 : 1.05) * under;
       lamps.forEach((l) => { l.intensity *= 1.7; l.userData.base = l.intensity; }); if (grade) { grade.uniforms.lo.value.set(.88, .95, 1.12); grade.uniforms.hi.value.set(1, 1, 1.03); } }
     else if (HOUR === 'dusk' || HOUR === 'dawn') { sun.color.set(HOUR === 'dusk' ? 0xffc294 : 0xffd4b4); sun.intensity *= .9; hemi.color.set(HOUR === 'dusk' ? 0xb8b0e0 : 0xc8c8ec); hemi.intensity *= .95; if (grade) grade.uniforms.hi.value.set(1.09, .99, .9); }
@@ -972,6 +974,6 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       let cx = 0, cy = 0, h = lastB.src.height; for (let k = 0; k < ((((lastB.src.turn | 0) % 4) + 4) % 4); k++) { [cx, cy] = [h - cy, cx]; h = k % 2 ? lastB.src.height : lastB.src.width; }
       const v = new THREE.Vector3(cx - lastB.width / 2, lastB.height / 2 - cy, 0).applyMatrix4(root.matrixWorld).project(cam);
       return { got: { left: l, right: r, cy: y }, want: { left: L.cx - lastB.width * L.size / 2, right: L.cx + lastB.width * L.size / 2, cy: L.cy }, corner: [(v.x + 1) / 2 * L.roomW, (1 - v.y) / 2 * L.roomH] }; },
-    dispose: () => { disposed = true; cancelAnimationFrame(raf); fighters?.dispose(); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); } renderer.dispose(); el.remove(); },
+    dispose: () => { disposed = true; if (lifts) LIFT.value = 0; cancelAnimationFrame(raf); fighters?.dispose(); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); } renderer.dispose(); el.remove(); },
   };
 }

@@ -283,7 +283,8 @@
 }
 .gm-story :is(.game-narration-prose, .experience-dialogue-bubble) {
   max-height: 34svh;
-  padding: 0;
+  /* on the right the line's buttons stand in the corner, over the first words' end if nothing keeps clear of them */
+  padding: 0 var(--mari-segment-actions-clear, 0) 0 0;
   border: 0;
   background: none;
 }
@@ -547,7 +548,9 @@
   z-index: 10;
   top: 1rem;
   left: 50%;
-  max-width: 60%;
+  width: max-content;
+  /* between the place's name on the left and the quest on the right */
+  max-width: min(60%, 100% - 36rem);
   padding: 0.375rem 1.25rem;
   border: 1px solid var(--gm-line-soft);
   border-radius: 0.1875rem;
@@ -560,6 +563,12 @@
 }
 .gm-pill.is-bad {
   border-color: var(--gm-bad);
+}
+@media (max-width: 1150px) {
+  .gm-pill {
+    top: 5.75rem;
+    max-width: calc(100% - 2rem);
+  }
 }
 /* a place chosen on the map: under the party's own place, above the story and beside its choices */
 .gm-window.gm-placecard,
@@ -806,13 +815,11 @@ li.gm-cardrow {
   }
   .gm-story :is(.game-narration-prose, .experience-dialogue-bubble) {
     max-height: 30svh;
+    padding: 0;
   }
   .gm-story .gm-hints {
-    flex-wrap: nowrap;
     gap: 0;
     margin-inline: -0.625rem;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   .gm-story .gm-hint {
     min-height: 2.75rem;
@@ -842,6 +849,47 @@ li.gm-cardrow {
     border-radius: 0;
     background: rgb(27 19 40 / 0.97);
     box-shadow: none;
+  }
+  /* a roll beside the choices is one line over them: who and what, the total, and how it went */
+  .gm-rolled .gm-roll {
+    margin: 0;
+    max-width: none;
+    background: rgb(27 19 40 / 0.97);
+  }
+  .gm-rolled :is(.skill-check-roll, .dice-roll-card) {
+    max-width: none;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 0.75rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .gm-rolled .skill-check-roll {
+    padding: 0.25rem 3.25rem 0.25rem 1.125rem;
+  }
+  .gm-rolled > * > * > .dice-roll-card {
+    display: flex;
+    padding: 0.375rem 3.25rem 0.375rem 1.125rem;
+  }
+  .gm-rolled .skill-check-roll .dice-roll-card {
+    position: static;
+    width: auto;
+    padding: 0;
+  }
+  .gm-rolled :is(.skill-check-roll::before, .dice-roll-card::before, .dice-roll-card::after, .dice-stage),
+  .gm-rolled .skill-check-roll .dice-roll-header,
+  .gm-rolled .skill-check-roll-meta:not(:first-child) {
+    display: none;
+  }
+  .gm-rolled :is(.skill-check-roll-meta, .dice-roll-breakdown) {
+    font-size: 0.875rem;
+  }
+  .gm-rolled .dice-roll-dismiss {
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
   }
   .gm-play:has(.gm-choices) .gm-story.gm-window {
     padding-bottom: 0.25rem;
@@ -886,10 +934,20 @@ li.gm-cardrow {
     min-height: 2.75rem;
   }
   .gm-shop .gm-head {
+    flex-wrap: wrap;
     padding: 1rem;
+    row-gap: 0.25rem;
   }
   .gm-shop .gm-head h2 {
+    flex: 1;
     font-size: 1.5rem;
+    white-space: normal;
+  }
+  /* the purse has a line of its own: beside the title it broke apart under the close button */
+  .gm-shop .gm-facts {
+    width: 100%;
+    justify-content: flex-start;
+    order: 3;
   }
   .gm-shopbody {
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);

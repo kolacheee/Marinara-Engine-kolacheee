@@ -29,6 +29,7 @@ import { focusableIn, useOverlayFocus } from "../../../hooks/use-overlay-focus";
 import { isAnyLayerOpen } from "../../../lib/layer-stack";
 import { takesLetterKeys } from "../../../lib/keyboard-shortcuts";
 import { cn } from "../../../lib/utils";
+import { CHAT_SETTINGS_WINDOW_ID, useFloatingWindowStore } from "../../../stores/floating-window.store";
 import { GAME_MENU_PAGES, useGameMenuStore, type GameMenuPage } from "../../../stores/game-menu.store";
 import { useGameModeStore } from "../../../stores/game-mode.store";
 import { CombatPracticeLink } from "../CombatPracticeLink";
@@ -105,6 +106,14 @@ function OpenMenu({ page, ...props }: GameMenuProps & { page: GameMenuPage | "ma
   const pages = useMemo(() => GAME_MENU_PAGES.filter((each) => each !== "camp" || camp !== null), [camp]);
   useOverlayFocus(root, { initialFocus: "[data-gm-command][aria-current='page'], [data-gm-command]" });
   useBackDismiss(true, back);
+  // Chat settings opened over the menu: its window would wait, empty, behind it, so the menu makes way.
+  useEffect(
+    () =>
+      useFloatingWindowStore.subscribe((now, before) => {
+        if (now.open[CHAT_SETTINGS_WINDOW_ID] && !before.open[CHAT_SETTINGS_WINDOW_ID]) close();
+      }),
+    [close],
+  );
   // Another page: the keyboard stays on its command, so the arrows carry on from there.
   useEffect(() => {
     if (page !== "main") root.current?.querySelector<HTMLElement>(`[data-gm-command="${page}"]`)?.focus();

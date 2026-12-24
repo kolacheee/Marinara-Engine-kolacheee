@@ -26,6 +26,12 @@ export interface FigureLook {
   eyes?: string;
 }
 
+/** A weapon by its name, and the kind of Classic weapon it is. */
+export interface EquippedWeapon {
+  name: string;
+  kind?: string;
+}
+
 const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:gr[ae]y-blue|blue-gr[ae]y|slate|slate blue)\b/, "#5c7088"],
   [/\b(?:indigo)\b/, "#34406e"],
@@ -133,7 +139,7 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:warhammer|sledgehammer)\b/, "hammer"],
   [/\bmace\b/, "mace"],
   [/\b(?:dagger|dirk|knife)\b/, "dirk"],
-  [/\b(?:sword|longsword|blade)\b/, "sword"],
+  [/\b(?:rapier|estoc|cutlass|machete|sword|longsword|blade)\b/, "sword"],
 ];
 /** What says that the colours after it are of the clothes ("dresses in grey-blue and indigo"). */
 const WEARS = /\b(?:wear(?:s|ing)?|dress(?:ed|es)|clad|clothed|attired|clothes|clothing|garb|outfit|attire)\b/;
@@ -325,8 +331,40 @@ export function figureLook(about: string | null | undefined): FigureLook {
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)) as FigureLook;
 }
 
-/** The look as a query value, short and the same for the same words; "" when nothing was told. */
-export function figureLookQuery(about: string | null | undefined): string {
-  const look = figureLook(about);
+/** What the kinds of Classic weapon look like when their own name says nothing (shared marinara-items.ts). */
+const ARM_OF_KIND: Readonly<Record<string, string>> = {
+  longblade: "sword",
+  greatblade: "greatsword",
+  rapier: "sword",
+  knife: "dirk",
+  stiletto: "dirk",
+  spear: "spear",
+  pike: "spear",
+  mace: "mace",
+  maul: "hammer",
+  staff: "staff",
+  bow: "bow",
+  greatbow: "crossbow",
+};
+/** Where nobody walks about with a pole: a staff or a spear there is a cane or a hook, and stays out of the picture. */
+const NO_POLES = new Set(["modern_day", "the_1920s"]);
+
+/** The weapon somebody has equipped, as their figure holds it; undefined when it has no picture. */
+function armOf(weapon: EquippedWeapon | undefined, kit: string | null | undefined): string | undefined {
+  if (!weapon) return undefined;
+  const name = weapon.name.toLowerCase();
+  const arm = ARMS.find(([words]) => words.test(name))?.[1] ?? ARM_OF_KIND[weapon.kind ?? ""];
+  return (arm === "staff" || arm === "spear") && NO_POLES.has(kit ?? "") ? undefined : arm;
+}
+
+/** The look as a query value, short and the same for the same words; "" when nothing was told. What they have equipped
+ *  goes before the weapon their card speaks of. */
+export function figureLookQuery(
+  about: string | null | undefined,
+  weapon?: EquippedWeapon,
+  kit?: string | null,
+): string {
+  const arm = armOf(weapon, kit);
+  const look = { ...figureLook(about), ...(arm ? { arm } : {}) };
   return Object.keys(look).length ? JSON.stringify(look) : "";
 }

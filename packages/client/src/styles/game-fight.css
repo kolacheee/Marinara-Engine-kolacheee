@@ -346,6 +346,7 @@
 .gm-fightmenu {
   display: flex;
   flex-direction: column;
+  outline: none;
 }
 .gm-fightmenu > header {
   padding: 0.125rem 0.625rem 0;
@@ -605,7 +606,8 @@
 .is-board .gm-fightsay {
   grid-column: 1 / -1;
   justify-self: center;
-  max-width: min(40rem, 100%);
+  /* the unit's card stands at the right: a long line wraps before it gets there */
+  max-width: clamp(20rem, 100% - 44rem, 40rem);
   padding: 0.375rem 1.25rem;
   font-size: 1rem;
 }
@@ -1453,6 +1455,76 @@
   }
 }
 
+/* The commands stand on the left with the target's card over them, and the fighters keep clear of both: with few of them
+   they are drawn large, and the only foe stood behind the commands (playtest, 2026-12-24). */
+@media (min-width: 640px) {
+  .gm-fight:not(.is-board) {
+    --gm-commands: 24rem;
+    container-type: inline-size;
+  }
+  .gm-fightdock {
+    display: grid;
+    grid-template-columns: var(--gm-commands) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0.5rem 1rem;
+  }
+  .gm-fightdock > .gm-fightmenu,
+  .gm-fightdock > .gm-fightmenu:not(.is-root) {
+    width: auto;
+    grid-area: 2 / 1;
+  }
+  .gm-fightdock > .gm-fighttarget {
+    width: auto;
+    grid-area: 1 / 1;
+  }
+  .gm-fightdock:has(> .gm-fighttarget) > .gm-fightmenu {
+    max-height: max(9rem, calc(var(--mari-visual-viewport-height, 100svh) - 20.5rem));
+  }
+  .gm-fightdock > .gm-fighttarget .gm-rows {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0 1.25rem;
+  }
+  .gm-fightdock > .gm-fighttarget .gm-rows li:nth-child(2) {
+    border-top: 0;
+  }
+  .gm-fightdock > .gm-fightparty {
+    max-width: 100%;
+    align-self: end;
+    justify-self: end;
+    grid-area: 1 / 2 / span 2;
+  }
+  .gm-fight:not(.is-board, .is-rules) .gm-fightground {
+    /* in the middle again where the screen is wide enough for it */
+    right: clamp(2.5rem, 100cqw - 82rem, var(--gm-commands) + 2.5rem);
+    left: calc(var(--gm-commands) + 2.5rem);
+  }
+  .gm-ask > * {
+    width: min(100%, 24rem);
+  }
+}
+@media (min-width: 640px) and (max-width: 1100px) {
+  .gm-fight:not(.is-board) {
+    --gm-commands: 18rem;
+  }
+}
+/* low or narrow: a line with what counts most */
+@media (min-width: 640px) and (max-width: 1100px), (min-width: 640px) and (max-height: 660px) {
+  .gm-fightdock:has(> .gm-fighttarget) > .gm-fightmenu {
+    max-height: max(7rem, calc(var(--mari-visual-viewport-height, 100svh) - 14rem));
+  }
+  .gm-fightdock > .gm-fighttarget {
+    padding: 0.25rem 1rem;
+  }
+  .gm-fightdock > .gm-fighttarget > :is(h3, .gm-bar),
+  .gm-fightdock > .gm-fighttarget li:nth-child(n + 3) {
+    display: none;
+  }
+  .gm-fightdock > .gm-fighttarget .gm-rows {
+    margin: 0;
+  }
+}
+
 /* room enough: the card in the corner, the commands under it, the fight between them */
 @media (min-width: 1101px) and (min-height: 700px) {
   .gm-boarddock {
@@ -1819,6 +1891,10 @@
   }
   .gm-ask > * {
     width: 100%;
+  }
+  /* the question lies under the party, not over it */
+  .gm-fight:has(+ .gm-ask .gm-fightmenu) > .gm-fightdock {
+    padding-bottom: 17rem;
   }
   .gm-ask .gm-window {
     padding: 1rem 1rem max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));

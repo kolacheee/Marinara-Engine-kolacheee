@@ -5929,13 +5929,27 @@ export function GameNarration({
 
           {/* Choice cards from GM — rendered above narration so they don't overlap. A roll's result stands beside them:
               one above the other they squeezed each other to strips in a low window (company playtest, 2026-12-23).
-              Where there is no room beside, the result comes first and the choices once it is closed. */}
+              On a phone the result is one line over the choices. */}
           {hud && (writing || effectiveCollapsed) ? (
-            choicesSlot && rolledSlot
+            choicesSlot && diceResultSlot
           ) : choicesSlot && rolledSlot ? (
-            <div className="mb-2 flex min-h-0 w-full shrink items-end justify-center gap-2">
-              <div className="hidden min-h-0 min-w-0 flex-1 self-stretch md:flex md:items-end">{choicesSlot}</div>
-              <div className="flex max-h-full min-h-0 w-full max-w-md md:w-80 md:shrink-0">{rolledSlot}</div>
+            <div
+              className={cn(
+                "mb-2 flex min-h-0 w-full shrink items-end justify-center gap-2",
+                hud && "gm-rolled max-md:mb-0 max-md:flex-col-reverse max-md:gap-0",
+              )}
+            >
+              <div
+                className={cn(
+                  "min-h-0 min-w-0 flex-1 self-stretch md:flex md:items-end",
+                  hud ? "max-md:w-full" : "hidden",
+                )}
+              >
+                {choicesSlot}
+              </div>
+              <div className="flex max-h-full min-h-0 w-full max-w-md max-md:max-w-none max-md:shrink-0 md:w-80 md:shrink-0">
+                {rolledSlot}
+              </div>
             </div>
           ) : (
             choicesSlot
@@ -5944,8 +5958,9 @@ export function GameNarration({
           {/* Widget slot — mobile widget icons sit above the narration box */}
           {widgetSlot}
 
-          {/* Skill check result — shown above the narration box until dismissed */}
-          {!choicesSlot && skillCheckSlot}
+          {/* Skill check result — shown above the narration box until dismissed, and gone with the story once it is put
+              away: it stayed over the map while the party walked on (playtest, 2026-12-24) */}
+          {!choicesSlot && !(hud && effectiveCollapsed) && skillCheckSlot}
 
           {/* Dice roll result — shown closest to the narration box until dismissed */}
           {!choicesSlot && diceResultSlot}

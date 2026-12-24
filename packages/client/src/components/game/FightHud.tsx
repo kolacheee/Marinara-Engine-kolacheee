@@ -80,7 +80,7 @@ export function FightPortrait({
       {sprite.kind === "url" ? (
         <TokenPicture src={sprite.value} alt="" className="h-full w-full object-cover" fallback={letter} />
       ) : sheet ? (
-        <PartyFigure key={sheet} sheet={sheet} view="head" />
+        <PartyFigure key={sheet} sheet={sheet} view="head" fallback={letter} />
       ) : foe ? (
         <FoeFigure
           key={combatant.name}
@@ -220,7 +220,11 @@ export function FightMenu({
     list.current?.querySelector(".is-on")?.scrollIntoView({ block: "nearest" });
   }, [marked?.id]);
   return (
-    <section className={cn("gm-window gm-list gm-fightmenu", root && "is-root")} data-game-section="combat-actions">
+    <section
+      tabIndex={-1}
+      className={cn("gm-window gm-list gm-fightmenu", root && "is-root")}
+      data-game-section="combat-actions"
+    >
       <header>
         <h3>{title}</h3>
         {note ? <small>{note}</small> : null}
@@ -449,10 +453,13 @@ export function FightWindow({ title, onClose, children }: { title: string; onClo
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-  // Over a fight that has ended Enter means the way on again, not the button that opened this.
+  // Enter goes on with the fight again (or leaves one that has ended), not back into the window just closed.
   useEffect(
     () => () => {
-      window.setTimeout(() => document.querySelector<HTMLElement>(".gm-fightend > .is-primary")?.focus(), 0);
+      window.setTimeout(() => {
+        if (useGameMenuStore.getState().page || document.querySelector(".gm-fightwindow")) return;
+        document.querySelector<HTMLElement>(".gm-fightend > .is-primary, .gm-fightmenu")?.focus();
+      }, 0);
     },
     [],
   );

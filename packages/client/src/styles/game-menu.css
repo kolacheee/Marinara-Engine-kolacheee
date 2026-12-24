@@ -381,6 +381,10 @@
   margin: auto;
   font-size: 6rem;
 }
+/* Chat settings docked beside the game stay readable while the menu is open (globals.css hides the chat's windows). */
+.mari-dock-row:has(.gm-root) .mari-dock-pane .mari-window.mari-window {
+  visibility: visible;
+}
 .gm-figure {
   display: block;
   width: 100%;

@@ -1,5 +1,7 @@
 import { PartySpriteProvider } from "./PartySpriteArt";
 import { figureKit } from "../../lib/party-sprite-member";
+import { equippedWeapon } from "../../lib/equipped-weapon";
+import type { EquippedWeapon } from "../../lib/figure-look";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
@@ -821,6 +823,8 @@ type GamePartyMemberInfo = {
   partySprite?: unknown;
   /** What the card says they look like, for their 3D figure. */
   about?: string;
+  /** What they have equipped (lib/equipped-weapon.ts), for their figure to hold. */
+  weapon?: EquippedWeapon;
   /** The tamed beast at their side (lib/tamed-beast.ts). */
   beast?: string;
   nameColor?: string;
@@ -9510,15 +9514,21 @@ function GameSurfaceComponent({
       baseMembers.splice(1, 0, { id: guest.id, name: guest.name, avatarUrl: null, canRemove: false });
     }
 
-    // A tamer's beast is on their game card.
+    // A tamer's beast and what everybody fights with are on their game cards, or in their bags.
+    const bags = normalizeGameInventoryStacks(chatMeta.gameInventory);
     const cards = Array.isArray(chatMeta.gameCharacterCards) ? (chatMeta.gameCharacterCards as StoredMenuCard[]) : [];
     return baseMembers.map((member) => {
-      const beast = tamedBeast(
-        cards.find((card) => String(card.name).toLowerCase() === member.name.toLowerCase())?.marinara,
+      const name = member.name.toLowerCase();
+      const stored = cards.find((card) => String(card.name).toLowerCase() === name)?.marinara;
+      const weapon = equippedWeapon(
+        stored,
+        bags.filter((stack) => (stack.holder ? stack.holder.toLowerCase() === name : member.id.startsWith("persona:"))),
+        peopleKit,
       );
-      return beast ? { ...member, beast } : member;
+      const beast = tamedBeast(stored);
+      return { ...member, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
-  }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, personaInfo, roomHumans]);
+  }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, peopleKit, personaInfo, roomHumans]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
    *  then anybody who has left the party but still carries something. */
