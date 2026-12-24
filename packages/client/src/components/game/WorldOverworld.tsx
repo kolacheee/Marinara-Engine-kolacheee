@@ -680,7 +680,7 @@ export function WorldOverworld({
     scene3d?.setSelected(selected);
   }, [scene3d, selected]);
   // A place's card stands above the story, beside its choices. Escape puts it away.
-  const storyCover = useNarrationCover(containerRef, !!selected);
+  const storyCover = useNarrationCover(containerRef, !!selected, ".gm-hudbar");
   useEffect(() => setShopping(false), [selected]);
   useEffect(() => {
     // The shop opened from the card takes Escape first.

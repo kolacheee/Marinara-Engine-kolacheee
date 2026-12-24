@@ -5,6 +5,7 @@ import type { EquippedWeapon } from "../../lib/figure-look";
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { aboutWithStory, companionLook, foeLook, toldLook } from "../../lib/told-look";
+import { memberClass } from "./menu/member-bars";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
   audioConnectionSupportsGeneration,
@@ -14972,6 +14973,9 @@ function GameSurfaceComponent({
       reserveSheets.get(id),
     ]),
   );
+  const reserveClass = (card: Record<string, unknown> | null | undefined) =>
+    memberClass(undefined, readMarinaraCardProgression(card?.marinara)).name ||
+    (typeof card?.class === "string" ? card.class : undefined);
   const paneRoster = (() => {
     if (!activeChatId || !sessionInteractive) return undefined;
     const reserves = gameReservesFromMetadata(chatMeta).map((reserve) => {
@@ -14986,7 +14990,8 @@ function GameSurfaceComponent({
         sheet: reserveSheets.get(reserve.id),
         card: reserve.card,
         ...(typeof level === "number" ? { level } : {}),
-        ...(typeof reserve.card?.class === "string" ? { className: reserve.card.class } : {}),
+        // the class they fight as, as in the party, before the one their card was written with
+        ...(reserveClass(reserve.card) ? { className: reserveClass(reserve.card) } : {}),
         ...(typeof hurt === "number" && hurt > 0 ? { hurt: Math.round(hurt) } : {}),
       };
     });

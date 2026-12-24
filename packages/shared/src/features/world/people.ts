@@ -20,6 +20,9 @@ import {
 } from "./chronicle.js";
 import type { GameWorld } from "./game-world.js";
 
+/** An age as it is said of one person: "their" beside a "he" reads as somebody else's. The kept word stays as it is. */
+export const worldAgeSaid = (age: string) => (age === "in their prime" ? "in the prime of life" : age);
+
 /** The words a kit's people are drawn in when the kit leaves them out. Plain, setting-neutral words. */
 export const WORLD_PEOPLE_DEFAULTS = Object.freeze({
   roles: [
@@ -388,7 +391,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     person.role,
     person.group ? `of ${person.group}` : "",
     `${person.temperament}, cares about ${person.value}, ${person.speech}`,
-    `${person.age}, ${person.build}, ${person.hair}, ${person.mark}`,
+    `${worldAgeSaid(person.age)}, ${person.build}, ${person.hair}, ${person.mark}`,
     person.origin ? `${culture}, from ${person.origin}` : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
   ]
@@ -398,7 +401,10 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
 
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 const worldPersonLook = (person: WorldPerson): string =>
-  [`${person.age}, ${person.build}, with ${person.hair} and ${person.mark}`, `${person.temperament}, ${person.speech}`]
+  [
+    `${worldAgeSaid(person.age)}, ${person.build}, with ${person.hair} and ${person.mark}`,
+    `${person.temperament}, ${person.speech}`,
+  ]
     .map((line) => `${line.charAt(0).toUpperCase()}${line.slice(1)}.`)
     .join(" ");
 

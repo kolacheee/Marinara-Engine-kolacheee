@@ -267,7 +267,7 @@ export function AnimatedDiceRoll({
 
       {symbols ? (
         <div className="dice-roll-footer">
-          <span className="dice-roll-breakdown">
+          <span className={cn("dice-roll-breakdown", !totalVisible && "invisible")}>
             {skillCheckSymbolText({ symbols, symbolLabels }) ||
               localizeUi("ui.dice.animatedskillcheckresult.noSymbols")}
           </span>
@@ -282,7 +282,7 @@ export function AnimatedDiceRoll({
         </div>
       ) : (
         <div className="dice-roll-footer">
-          <span className="dice-roll-breakdown">
+          <span className={cn("dice-roll-breakdown", !totalVisible && "invisible")}>
             {/* Only show the addition when the dice genuinely add up to the total.
               They do not under advantage/disadvantage (one die is discarded) or
               in pool systems that count successes, and printing "4 + 1 + 9 = 1"

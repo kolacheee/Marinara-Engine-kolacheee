@@ -8,6 +8,7 @@ import {
   gameCompanyRoom,
   gameReservesFromMetadata,
   payGameInventoryCoinsTogether,
+  worldAgeSaid,
   worldCast,
   worldHomeSaid,
   type GameHiringOffer,
@@ -124,7 +125,9 @@ export function createGameHiring(db: DB) {
           return {
             id: `${place.id}:${period}:${person.id}`,
             name: person.name,
-            look: sentence([person.age, person.build, person.hair, person.mark].filter(Boolean).join(", ")),
+            look: sentence(
+              [worldAgeSaid(person.age), person.build, person.hair, person.mark].filter(Boolean).join(", "),
+            ),
             line: `${sentence(`${person.role}, ${person.temperament}`)}. Cares about ${person.value}.`,
             fee,
             feeSaid: worldHomeSaid(fee, money.family),

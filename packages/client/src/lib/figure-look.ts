@@ -136,9 +136,9 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bkatana\b/, "katana"],
   [/\b(?:greatsword|two-handed sword|claymore|zweihander)\b/, "greatsword"],
   [/\b(?:greataxe|battle ?axe)\b/, "greataxe"],
-  [/\b(?:spear|halberd|glaive|polearm)\b/, "spear"],
-  [/\bcrossbow\b/, "crossbow"],
-  [/\b(?:longbow|shortbow|recurve bow|hunting bow)\b/, "bow"],
+  [/\b(?:spear(?:s?(?:man|woman|maiden))?|halberd(?:ier)?|glaive|polearm|pike(?:man|woman)?|lancer?)\b/, "spear"],
+  [/\bcrossbow(?:man|woman)?\b/, "crossbow"],
+  [/\b(?:longbow|shortbow|recurve bow|hunting bow|archer|bow(?:man|woman)|bow and (?:arrows?|quiver))\b/, "bow"],
   [/\b(?:shotgun)\b/, "shotgun"],
   [/\b(?:rifle)\b/, "rifle"],
   [/\brevolver\b/, "revolver"],
@@ -146,12 +146,12 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:quarterstaff|bo staff|wooden staff|walking staff)\b/, "staff"],
   [/\b(?:warhammer|sledgehammer)\b/, "hammer"],
   [/\bmace\b/, "mace"],
-  [/\b(?:dagger|dirk|knife)\b/, "dirk"],
+  [/\b(?:daggers?|dirks?|knife|knives)\b/, "dirk"],
   [/\b(?:baseball bat|bat(?:ter)?)\b(?!-)/, "bat"],
   [/\b(?:hatchet|axe|woodcutter|lumberjack|woodsman)\b/, "axe"],
   [/\b(?:cudgel|club|truncheon)\b/, "club"],
   [/\b(?:crowbar|lead pipe|iron pipe)\b/, "pipe"],
-  [/\b(?:rapier|estoc|cutlass|machete|sword|longsword|blade)\b/, "sword"],
+  [/\b(?:rapier|estoc|cutlass|machete|sword(?:s?man|swoman)?|longsword|blade)\b/, "sword"],
 ];
 /** What says that the colours after it are of the clothes ("dresses in grey-blue and indigo"). */
 const WEARS = /\b(?:wear(?:s|ing)?|dress(?:ed|es)|clad|clothed|attired|clothes|clothing|garb|outfit|attire)\b/;
@@ -379,7 +379,14 @@ export function figureLook(about: string | null | undefined): FigureLook {
   const extras = EXTRAS.filter(([words]) => words.test(said)).map(([, part]) => part);
   if (extras.length) look.extras = extras;
   look.arm = ARMS.find(([words]) => words.test(said))?.[1];
-  if (TRADE.test(said) && !ARMED.test(said) && !/^(?:plate|mail|armor|leatherarmor|lamellar)$/.test(look.top ?? ""))
+  // somebody told with a spear or a bow is more than their trade; a smith's hammer or a cook's knife is part of it
+  const trade = !look.arm || /^(?:axe|hammer|dirk|club|staff)$/.test(look.arm);
+  if (
+    trade &&
+    TRADE.test(said) &&
+    !ARMED.test(said) &&
+    !/^(?:plate|mail|armor|leatherarmor|lamellar)$/.test(look.top ?? "")
+  )
     look.folk = true;
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)) as FigureLook;
 }
