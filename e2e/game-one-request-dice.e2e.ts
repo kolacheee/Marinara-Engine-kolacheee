@@ -2,6 +2,7 @@ import { expect, test, type Locator } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
+import { drawerToggle } from "./chat-settings-tools.js";
 import { openLogs, takeGameTurn } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
@@ -154,8 +155,12 @@ test("Game finishes a rolled turn in one request, and leaves the shipped two-req
     const openTools = async () => {
       await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).click();
       const section = page.locator('[data-chat-settings-section="function-calling"]');
-      const header = section.locator('[role="button"][aria-expanded]');
-      await expect(header).toBeVisible();
+      const header = drawerToggle(section);
+      // the drawers fill in once they are scrolled to
+      await expect(async () => {
+        await section.scrollIntoViewIfNeeded();
+        await expect(header).toBeVisible({ timeout: 1_000 });
+      }).toPass();
       // The drawer remembers which sections are open, so this expands rather than toggles:
       // reopening the drawer must not collapse the section the previous visit opened.
       if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
@@ -163,8 +168,8 @@ test("Game finishes a rolled turn in one request, and leaves the shipped two-req
       return section;
     };
     const closeTools = async () => {
-      await page.locator(".mari-chat-settings-drawer").getByRole("button", { name: "Close Chat settings" }).click();
-      await expect(page.locator(".mari-chat-settings-drawer")).toHaveCount(0);
+      await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).first().click();
+      await expect(page.locator('[data-window="chat-settings"]')).toHaveCount(0);
     };
     const dismissCards = async () => {
       const dismiss = page.getByRole("button", { name: "Dismiss dice roll result" });
@@ -458,15 +463,19 @@ test("Game spends the sighted pool in order and leaves an overflowed check for t
     const openTools = async () => {
       await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).click();
       const section = page.locator('[data-chat-settings-section="function-calling"]');
-      const header = section.locator('[role="button"][aria-expanded]');
-      await expect(header).toBeVisible();
+      const header = drawerToggle(section);
+      // the drawers fill in once they are scrolled to
+      await expect(async () => {
+        await section.scrollIntoViewIfNeeded();
+        await expect(header).toBeVisible({ timeout: 1_000 });
+      }).toPass();
       if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
       await expect(header).toHaveAttribute("aria-expanded", "true");
       return section;
     };
     const closeTools = async () => {
-      await page.locator(".mari-chat-settings-drawer").getByRole("button", { name: "Close Chat settings" }).click();
-      await expect(page.locator(".mari-chat-settings-drawer")).toHaveCount(0);
+      await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).first().click();
+      await expect(page.locator('[data-window="chat-settings"]')).toHaveCount(0);
     };
 
     await page.goto("/");
