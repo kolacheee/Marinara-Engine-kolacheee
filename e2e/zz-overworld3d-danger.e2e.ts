@@ -82,7 +82,13 @@ for (const kitId of KITS)
         // stands over it, and walking there moves the party along the road and the game to that place.
         const list = await openPlaces(page);
         const other = list.locator("li button").filter({ hasNotText: "You are here" }).first();
-        const name = (await other.locator("span").first().textContent())!.trim();
+        // the row tells the kind and the days after the name
+        const name = (
+          await other
+            .locator("span")
+            .first()
+            .evaluate((el) => el.firstChild?.textContent ?? "")
+        ).trim();
         await other.click();
         const card = page.locator('[data-component="WorldOverworld.Card"]');
         await expect(card).toContainText(name);

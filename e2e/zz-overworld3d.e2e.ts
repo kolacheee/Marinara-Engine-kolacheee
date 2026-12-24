@@ -94,7 +94,13 @@ for (const kitId of KITS)
         const from = (here as { overworld: { here: string } }).overworld.here;
         const list = await openPlaces(page);
         const other = list.locator("li button").filter({ hasNotText: "You are here" }).first();
-        const name = (await other.locator("span").first().textContent())!.trim();
+        // the row tells the kind and the days after the name
+        const name = (
+          await other
+            .locator("span")
+            .first()
+            .evaluate((el) => el.firstChild?.textContent ?? "")
+        ).trim();
         await other.click();
         const card = page.locator('[data-component="WorldOverworld.Card"]');
         await expect(card).toContainText(name);
@@ -190,8 +196,13 @@ for (const kitId of KITS)
         const hereRow = page
           .locator('[data-component="GamePlaces"]')
           .getByRole("button")
-          .filter({ hasText: "You are here" });
-        const hereName = (await hereRow.locator("span").first().textContent())!.trim();
+          .filter({ hasText: /You are here|Nearest/u });
+        const hereName = (
+          await hereRow
+            .locator("span")
+            .first()
+            .evaluate((el) => el.firstChild?.textContent ?? "")
+        ).trim();
         await page.keyboard.press("Escape");
         await request.post(`/api/chats/${chatId}/messages`, {
           data: { role: "assistant", content: `Thunder rolls in. [environment: place="${hereName}" weather="storm"]` },
