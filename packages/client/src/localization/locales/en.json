@@ -5601,7 +5601,7 @@
   "game.combat.ruleset.menu.endTurn": "End turn",
   "game.combat.ruleset.menu.engineSpends": "Let the Engine choose: {{spends}}",
   "game.combat.ruleset.menu.flee": "Leave the fight",
-  "game.combat.ruleset.menu.fleeConfirm": "Leave the fight? Click again",
+  "game.combat.ruleset.menu.fleeConfirm": "Leave the fight? Press again",
   "game.combat.ruleset.menu.granted": "{{source}} ({{action}})",
   "game.combat.ruleset.menu.heldArea": "Aimed at the square {{x}}, {{y}}.",
   "game.combat.ruleset.menu.heldAt": "Aimed at {{names}}.",
