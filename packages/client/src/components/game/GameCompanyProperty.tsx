@@ -19,6 +19,7 @@ import { useSettingWords } from "../../hooks/use-setting-words";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { useChat } from "../../hooks/use-chats";
+import { useOverworld } from "../../hooks/use-game";
 import { usePersona } from "../../hooks/use-characters";
 import { ApiError } from "../../lib/api-client";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
@@ -32,6 +33,9 @@ function CompanyProperty({ chatId }: { chatId: string }) {
   const { t } = useSettingWords();
   const { data, error, isPending, refetch, change } = useGameCompany(chatId);
   const { data: named } = useChat(chatId);
+  const { data: overworld } = useOverworld(chatId, null, true);
+  const purse = overworld?.supplyPurse?.value;
+  const beyond = (price: number) => purse !== undefined && purse < price;
   const send = (action: Record<string, unknown>) => change.mutate(action);
   const reason = change.error instanceof ApiError ? (change.error.payload as { reason?: string })?.reason : undefined;
   return (
@@ -72,6 +76,9 @@ function CompanyProperty({ chatId }: { chatId: string }) {
               <legend>{t("game.company.property")}</legend>
               <details className="gm-propcard" open={!companyCapacity(data.company, data.placeId)}>
                 <summary>{t("game.company.section.property")}</summary>
+                {overworld?.supplyPurse ? (
+                  <p className="gm-muted">{t("game.company.purse", { money: overworld.supplyPurse.said })}</p>
+                ) : null}
                 {data.offers
                   .filter(
                     (o) =>
@@ -92,6 +99,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                       <button
                         type="button"
                         className="gm-button is-small"
+                        disabled={beyond(o.price)}
                         onClick={() => send({ action: "acquire", kind: o.kind, how: "bought" })}
                       >
                         {t("game.company.buy", { price: worldHomeSaid(o.price, data.company.currency) })}
@@ -103,6 +111,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                           kind: t(`game.company.building.${keyPart(o.kind)}`),
                           price: worldHomeSaid(o.rent, data.company.currency),
                         })}
+                        disabled={beyond(o.rent)}
                         onClick={() => send({ action: "acquire", kind: o.kind, how: "rented" })}
                       >
                         {t("game.company.rent", { price: worldHomeSaid(o.rent, data.company.currency) })}
@@ -120,7 +129,12 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                     })}
                   </p>
                   {data.cart ? (
-                    <button type="button" className="gm-button is-small" onClick={() => send({ action: "cart" })}>
+                    <button
+                      type="button"
+                      className="gm-button is-small"
+                      disabled={beyond(data.cart)}
+                      onClick={() => send({ action: "cart" })}
+                    >
                       {t("game.company.buyCart", { price: worldHomeSaid(data.cart, data.company.currency) })}
                     </button>
                   ) : null}

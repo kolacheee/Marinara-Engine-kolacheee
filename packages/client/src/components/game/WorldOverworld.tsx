@@ -301,9 +301,11 @@ export function WorldOverworld({
   const menuOpen = useGameMenuStore((state) => state.page !== null);
   const showPlace = useGameMenuStore((state) => state.showPlace);
   useEffect(() => {
-    if (!scene3d || !showPlace) return;
+    if (!scene3d || showPlace === null) return;
     useGameMenuStore.setState({ showPlace: null });
-    choose(showPlace);
+    if (showPlace) return choose(showPlace);
+    const [x, y] = scene3d.partyAt();
+    scene3d.lookAt(x, y, 110);
   }, [choose, scene3d, showPlace]);
   // Under the open menu nothing moves, so the map is not drawn again and again behind it.
   useEffect(() => scene3d?.pause(menuOpen), [menuOpen, scene3d]);

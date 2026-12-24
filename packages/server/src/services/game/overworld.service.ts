@@ -786,10 +786,12 @@ export function createOverworld(db: DB) {
           ? "half"
           : "full"
         : null;
+    let restored: "full" | "half" | null = null;
     if (mend)
       await createChatsStorage(db).patchMetadata(chatId, (current) => {
         const active = activeGamePartyCards(current);
         const cards = restMarinaraVitals(active, mend);
+        restored = cards ? mend : null;
         const changed = new Map(cards?.map((c) => [c.name, c]));
         return cards
           ? {
@@ -812,6 +814,7 @@ export function createOverworld(db: DB) {
       inventory: committed.stacks,
       met: !!ambush,
       ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),
+      ...(restored ? { restored } : {}),
       ...(roughNight ? { rest: "none" as const } : supplied?.rest ? { rest: supplied.rest } : {}),
       supplies: supplied?.lines ?? [],
     };

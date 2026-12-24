@@ -212,6 +212,9 @@ export const KEYBOARD_SHORTCUT_GROUPS: readonly KeyboardShortcutGroup[] = [
       // GameCombatUI action menu
       { keys: [["↑"], ["↓"], ["W"], ["S"]], labelKey: "shortcuts.game.combatMove" },
       { keys: [["Enter"], ["Space"]], labelKey: "shortcuts.game.combatChoose" },
+      { keys: [["L"], ["I"], ["O"]], labelKey: "shortcuts.game.fightWindows" },
+      // TacticalCombatUI
+      { keys: [["X"], ["N"], ["W"], ["Space"]], labelKey: "shortcuts.game.tactical" },
     ],
   },
   {

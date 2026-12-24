@@ -7,13 +7,12 @@ import { useTranslation } from "react-i18next";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import { stepFocus } from "../../hooks/use-game-keys";
 import { useOverlayFocus } from "../../hooks/use-overlay-focus";
-import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
+import { shortcutGroupsFor, shortcutKeyLabel, shortcutKeysFor, takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { figureLook } from "../../lib/figure-look";
 import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
-import { openShortcutsPage } from "../overhaul/shortcuts-page";
-import { GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
+import { GAME_OPEN_KEYS_EVENT, GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
 import { usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./menu/game-menu-types";
 import { memberBars } from "./menu/member-bars";
@@ -176,7 +175,11 @@ export function GameHudBar({
           onClick={() => menu.open("main")}
         />
         <span className="gm-hint-keys">
-          <StoryKey keyName="?" label={t("game.hud.keys")} onClick={() => openShortcutsPage()} />
+          <StoryKey
+            keyName="?"
+            label={t("game.hud.keys")}
+            onClick={() => window.dispatchEvent(new Event(GAME_OPEN_KEYS_EVENT, { cancelable: true }))}
+          />
         </span>
       </div>
     </div>
@@ -197,6 +200,90 @@ export function SpeakerFigure({ name, about }: { name: string; about?: string })
   const { pack } = own ?? defaultPartySpriteArt(kit, 0, import.meta.env.BASE_URL, name, look);
   const sheet = pack.sheets[0]?.png;
   return sheet ? <PartyFigure key={sheet} sheet={sheet} view="bust" className="gm-speaker" /> : null;
+}
+
+/** The game's keys (?), over the game: the app's own list of shortcuts is a Settings page, away from it. */
+export function GameKeys() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = (event: Event) => {
+      event.preventDefault();
+      useGameMenuStore.getState().close();
+      setOpen(true);
+    };
+    window.addEventListener(GAME_OPEN_KEYS_EVENT, show);
+    return () => window.removeEventListener(GAME_OPEN_KEYS_EVENT, show);
+  }, []);
+  const close = () => setOpen(false);
+  const game = open ? shortcutGroupsFor(true).find((group) => group.id === "game") : undefined;
+  return game ? (
+    <GameWindow title={t("game.hud.keys")} onClose={close} className="gm-keylist" component="GameKeys">
+      <dl>
+        {game.shortcuts.map((shortcut) => (
+          <div key={shortcut.labelKey}>
+            <dt>
+              {shortcutKeysFor(shortcut).map((combination) => (
+                <Key
+                  key={combination.join("+")}
+                  name={combination.map((key) => shortcutKeyLabel(key, t)).join(" + ")}
+                />
+              ))}
+            </dt>
+            <dd>{t(shortcut.labelKey)}</dd>
+          </div>
+        ))}
+      </dl>
+    </GameWindow>
+  ) : null;
+}
+
+/** A small window over the game with nothing to pick: Escape, its × and a press beside it close it. */
+function GameWindow({
+  title,
+  className,
+  component,
+  onClose,
+  children,
+}: {
+  title: string;
+  className?: string;
+  component: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const root = useRef<HTMLDivElement>(null);
+  useOverlayFocus(root, {});
+  useBackDismiss(true, onClose);
+  return (
+    <div className="gm-over" onClick={(event) => event.target === event.currentTarget && onClose()}>
+      <div
+        ref={root}
+        className={cn("gm-window gm-list", className)}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        data-chat-floating-panel=""
+        data-component={component}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.defaultPrevented) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onClose();
+        }}
+      >
+        <header>
+          <h3>{title}</h3>
+          <button type="button" className="gm-round" onClick={onClose} aria-label={t("game.menu.close")}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export interface GamePlaceRow {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { GraduationCap, X } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import type { Combatant, DirectedCombatView, RulesetDefinition } from "@marinara-engine/shared";
 import { api } from "../../lib/api-client";
 import {
@@ -14,8 +14,8 @@ import {
   type PracticeMark,
 } from "../../lib/combat-practice";
 import { cn } from "../../lib/utils";
-import { IconButton } from "../ui/Button";
 import { DirectedCombatUI } from "./DirectedCombatUI";
+import { FightWindow } from "./FightHud";
 
 interface Practice {
   chatId: string;
@@ -38,22 +38,26 @@ export function CombatPracticeOffer() {
     setOpen(false);
   };
   return (
-    <div className="gm-skin gm-window gm-notice gm-practice" data-testid="combat-practice-offer">
-      <GraduationCap size={16} aria-hidden="true" className="shrink-0" />
-      <span className="min-w-0 flex-1 basis-48">{t("game.combat.practice.offer")}</span>
-      <button
-        type="button"
-        className="gm-button is-small is-primary"
-        onClick={() => {
-          close();
-          usePracticeStore.setState({ open: true });
-        }}
-      >
-        {t("game.combat.practice.start")}
-      </button>
-      <IconButton size="icon" label={t("game.combat.practice.dismiss")} onClick={close}>
-        <X size={14} />
-      </IconButton>
+    <div className="gm-skin gm-practice" data-testid="combat-practice-offer">
+      <FightWindow title={t("game.combat.practice.title")} onClose={close}>
+        <p>{t("game.combat.practice.offer")}</p>
+        <div className="gm-actions">
+          <button
+            type="button"
+            className="gm-button is-primary"
+            data-autofocus
+            onClick={() => {
+              close();
+              usePracticeStore.setState({ open: true });
+            }}
+          >
+            {t("game.combat.practice.start")}
+          </button>
+          <button type="button" className="gm-button" onClick={close}>
+            {t("game.combat.practice.dismiss")}
+          </button>
+        </div>
+      </FightWindow>
     </div>
   );
 }

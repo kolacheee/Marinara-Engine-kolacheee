@@ -393,8 +393,6 @@ export function TacticalCombatUI({
   /** Who would begin, while the next to act is picked. */
   const [marked, setMarked] = useState<string | null>(null);
   const [command, setCommand] = useState<string | null>(null);
-  /** The commands stand at the side the fighter isn't. */
-  const [dockSide, setDockSide] = useState<"left" | "right">("right");
   // The accent holds still while this board is up (see App).
   const setShowing = useCombatScreenStore((store) => store.setShowing);
   useEffect(() => {
@@ -402,7 +400,6 @@ export function TacticalCombatUI({
     return () => setShowing(null);
   }, [setShowing]);
 
-  const rootRef = useRef<HTMLDivElement>(null);
   // Animation state.
   const [animUnits, setAnimUnits] = useState<Map<string, RenderUnit> | null>(null);
   const [popups, setPopups] = useState<FloatingPopup[]>([]);
@@ -571,10 +568,9 @@ export function TacticalCombatUI({
     activeEnvironment && TERRAIN_PALETTES[activeEnvironment] ? TILE_TINT_ALPHA_THEMED : TILE_TINT_ALPHA;
   const liveBattlefield = liveState?.battlefield;
   const battlefieldSummary = useMemo(() => {
-    const seed = liveState?.seed;
     const size = liveBattlefield?.size;
+    const landmarks = liveBattlefield?.kind === "hand-made" ? 0 : (liveBattlefield?.brief?.features?.length ?? 0);
     const parts = [
-      typeof seed === "number" ? localizeUi("ui.game.tacticalcombatui.seedValue1", { value1: seed }) : null,
       size
         ? localizeUi("ui.game.tacticalcombatui.sizeValue1", {
             value1: localizeUi(battlefieldSizeLabelKey(size)),
@@ -583,12 +579,12 @@ export function TacticalCombatUI({
       // A board painted for the place is named; a generated one counts its landmarks.
       liveBattlefield?.kind === "hand-made"
         ? localizeUi("ui.game.tacticalcombatui.madeMapValue1", { value1: liveBattlefield.name })
-        : localizeUi("ui.game.tacticalcombatui.landmarks", {
-            count: liveBattlefield?.brief?.features?.length ?? 0,
-          }),
+        : landmarks
+          ? localizeUi("ui.game.tacticalcombatui.landmarks", { count: landmarks })
+          : null,
     ].filter((value): value is string => Boolean(value));
     return parts.join(" · ");
-  }, [liveBattlefield, liveState?.seed, localizeUi]);
+  }, [liveBattlefield, localizeUi]);
 
   const selectedUnitId = ui.kind === "idle" ? null : ui.unitId;
   const selectedUnit = useMemo(
@@ -1471,19 +1467,6 @@ export function TacticalCombatUI({
     return () => window.removeEventListener("keydown", listen);
   }, []);
 
-  // The commands never cover whoever the player looks at: they go to the other side of the board.
-  const subject = (ui.kind === "target" && forecastTargetId) || selectedUnitId || markedId;
-  useEffect(() => {
-    const root = rootRef.current;
-    const bar = subject && root?.querySelector(`[data-unit-bar="${CSS.escape(subject)}"]`);
-    if (!root || !bar) return;
-    const box = root.getBoundingClientRect();
-    const seen = bar.getBoundingClientRect();
-    const at = (seen.left + seen.width / 2 - box.left) / box.width;
-    const width = 27 / (box.width / 16);
-    setDockSide((side) => (side === "right" ? (at > 1 - width ? "left" : side) : at < width ? "right" : side));
-  }, [subject, stagedMove, turn3d]);
-
   // Loading / error states
   if (starting || !liveState)
     return (
@@ -1849,7 +1832,10 @@ export function TacticalCombatUI({
   const ask = {
     end: {
       title: localizeUi("game.fight.endTurn"),
-      text: localizeUi("game.fight.endTurnAsk", { count: Math.max(left, 1) }),
+      // By initiative it ends the turn of whoever's turn it is, by side everybody's.
+      text: currentActor
+        ? localizeUi("game.fight.endTurnAskOne", { name: currentActor.name })
+        : localizeUi("game.fight.endTurnAsk", { count: Math.max(left, 1) }),
       go: localizeUi("game.fight.endTurn"),
       run: endTurn,
     },
@@ -1869,11 +1855,7 @@ export function TacticalCombatUI({
   const asking = over === "end" || over === "flee" || over === "restart" ? ask[over] : null;
 
   return (
-    <div
-      ref={rootRef}
-      data-component="TacticalCombatUI"
-      className={cn("gm-fight gm-skin is-board", outcomeShown && "is-over")}
-    >
+    <div data-component="TacticalCombatUI" className={cn("gm-fight gm-skin is-board", outcomeShown && "is-over")}>
       {/* One-off keyframes for shimmer / range pulse / ready glow (self-contained).
           Ready glow uses the app's --primary accent (theme-aware) via color-mix. */}
       <style>{TACTICAL_BOARD_KEYFRAMES}</style>
@@ -2260,7 +2242,7 @@ export function TacticalCombatUI({
       )}
 
       {!outcomeShown && (
-        <div className={cn("gm-boarddock", `is-${dockSide}`)} data-game-section="tactical-actions">
+        <div className="gm-boarddock" data-game-section="tactical-actions">
           <div className="gm-boardtools">
             {boardTools.map((tool) => (
               <button

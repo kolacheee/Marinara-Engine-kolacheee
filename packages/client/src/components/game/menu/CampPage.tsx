@@ -44,6 +44,8 @@ export function CampPage({
   const { data: chat } = useChat(chatId);
   const craftMutation = useOverworldCraft();
   const [pickedId, setPickedId] = useState<string | null>(null);
+  /** What the last rest did, said where it was taken. */
+  const [rested, setRested] = useState<string | null>(null);
   const asked = useGameMenuStore((state) => state.worker);
   const setAsked = useGameMenuStore((state) => state.setWorker);
   const workers = overworld?.workers ?? [];
@@ -91,6 +93,8 @@ export function CampPage({
   }, [game, held, overworld?.recipes, stacks]);
   const effects = useMemo(() => worldGoodsEffects(game), [game]);
   const canRoam = game.kit.scale !== "sector";
+  const metadata = chat?.metadata as { gameSetupConfig?: { marinaraClasses?: boolean } } | undefined;
+  const classic = metadata?.gameSetupConfig?.marinaraClasses === true;
   const restOut = (overworld?.supplies ?? [])
     .filter((supply) => supply.held === 0 && (supply.use === "rest" || supply.use === "day"))
     .map((supply) => supply.label);
@@ -112,6 +116,12 @@ export function CampPage({
       toast.success(
         t(/^\p{Lu}/u.test(done.line) ? "game.overworld3d.doneBy" : "game.overworld3d.done", { what: done.line }),
       );
+      if (body.kind === "camp")
+        setRested(
+          [t("game.menu.rested", { time: done.formatted }), done.restored && t(`game.menu.restored.${done.restored}`)]
+            .filter(Boolean)
+            .join(" "),
+        );
       if (done.levelUp)
         toast.success(
           t("game.overworld3d.levelUp", {
@@ -172,6 +182,8 @@ export function CampPage({
         {restOut.length ? (
           <p className="gm-muted">{t("game.overworld3d.campPoor", { names: restOut.join(", ") })}</p>
         ) : null}
+        <p className="gm-muted">{t(classic ? "game.menu.restHelpClassic" : "game.menu.restHelp")}</p>
+        {rested ? <p role="status">{rested}</p> : null}
         {canAct ? null : <p className="gm-muted">{t("game.menu.waitTurn")}</p>}
       </section>
       <section className="gm-window gm-recipes">

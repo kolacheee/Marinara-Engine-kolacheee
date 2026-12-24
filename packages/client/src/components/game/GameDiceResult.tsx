@@ -27,7 +27,7 @@ export function GameDiceResult({ result, onDismiss }: GameDiceResultProps) {
   return (
     <div
       className={cn(
-        "pointer-events-auto mx-auto mb-2 flex w-full max-w-md justify-center transition-all duration-300",
+        "gm-roll pointer-events-auto mx-auto mb-2 flex w-full max-w-md justify-center transition-all duration-300",
         animate ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
       )}
     >

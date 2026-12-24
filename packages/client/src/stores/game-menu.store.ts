@@ -35,7 +35,8 @@ interface GameMenuState {
   setActing: (acting: boolean) => void;
   /** Where the 3D view on screen has the party: the town and its quarter, or the nearest place. */
   spot: { name: string; detail?: string } | null;
-  /** A place picked on the Map page: the region map glides to it and shows its card once it is on screen. */
+  /** A place picked on the Map page: the region map glides to it and shows its card once it is on screen; an
+   *  empty name asks for the whole region around the party. */
   showPlace: string | null;
   /** Who does the gathering and crafting; empty: whoever is best at it. */
   worker: string;

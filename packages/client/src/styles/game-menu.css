@@ -103,6 +103,7 @@
   font-weight: 400;
   line-height: 1.2;
   text-shadow: 0 2px 8px rgb(8 4 16 / 0.7);
+  white-space: nowrap;
 }
 .gm-facts {
   display: flex;
@@ -293,7 +294,7 @@
 }
 .gm-pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
   gap: 1rem;
 }
 .gm-button {
@@ -401,7 +402,7 @@
   padding: 1rem;
 }
 .gm-recruits > li > .gm-figure {
-  height: min(17rem, 34svh);
+  height: min(17rem, 26svh);
   margin-bottom: 0.25rem;
   background: linear-gradient(#3a2b50, #241a35);
 }
@@ -419,14 +420,16 @@
 }
 .gm-party {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 1rem;
 }
 .gm-member {
+  /* the figure's own part of the card: no name or number goes under it */
+  --figure: min(11rem, 38%);
   position: relative;
   display: grid;
   min-height: clamp(7.75rem, 16vh, 12rem);
-  grid-template-columns: minmax(0, 15rem);
+  grid-template-columns: min(15rem, 100% - var(--figure));
   align-content: center;
   gap: 0.5rem;
   overflow: hidden;
@@ -450,7 +453,7 @@
   position: absolute;
   right: 0.5rem;
   bottom: 4px;
-  width: 11rem;
+  width: var(--figure);
   height: calc(100% - 8px);
 }
 .gm-member__name {
@@ -458,14 +461,16 @@
 }
 .gm-member__name b,
 .gm-who__name b {
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--gm-gold);
   font-family: var(--gm-head);
   font-size: 1.5rem;
   font-weight: 400;
   line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .gm-member__name small,
 .gm-who__name small {
@@ -592,7 +597,7 @@
   display: grid;
   min-height: 0;
   flex: 1;
-  grid-template-columns: minmax(16rem, 24rem) minmax(0, 1.9fr);
+  grid-template-columns: min(24rem, 32%) minmax(0, 1fr);
   gap: 1rem;
 }
 .gm-stage {
@@ -629,20 +634,25 @@
   flex: none;
 }
 .gm-who {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.5rem;
 }
 .gm-who__name {
   display: grid;
+  min-width: 0;
+  flex: 1 1 11rem;
+}
+.gm-who > .gm-bar {
+  flex: 0 1 15rem;
 }
 .gm-who__name b {
   font-size: 2rem;
 }
 .gm-who__bars {
   display: grid;
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 0.5rem 1.25rem;
 }
@@ -713,6 +723,10 @@
   padding: 0.25rem 0.875rem;
   border-radius: 0.1875rem;
   text-align: left;
+}
+.gm-picks span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .gm-picks small {
   flex: none;
@@ -915,6 +929,19 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
   display: block;
 }
 
+/* ─── A low window: every page's command stays in sight ─── */
+@media (max-height: 820px) {
+  .gm-commands button {
+    min-height: 2.5rem;
+  }
+}
+@media (max-height: 660px) {
+  .gm-commands button {
+    min-height: 2.125rem;
+    font-size: 1rem;
+  }
+}
+
 /* ─── Narrow: the scene beside the Library, a tablet held upright ─── */
 @container game-menu (max-width: 1000px) {
   .gm {
@@ -926,13 +953,13 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
   .gm-page {
     margin-right: 1rem;
   }
+  .gm-commands button {
+    gap: 0.5rem;
+    padding: 0 0.625rem;
+  }
   .gm-head,
   .gm-keys {
     padding-inline: 1rem;
-  }
-  .gm-member > .gm-figure {
-    right: -1.5rem;
-    opacity: 0.45;
   }
   .gm-memberpage {
     grid-template-columns: minmax(0, 1fr);
@@ -998,6 +1025,9 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
     gap: 0.625rem;
     padding: 0 0.875rem;
   }
+  .gm-page .gm-party {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .gm-page .gm-member {
     min-height: 0;
     grid-template-columns: auto minmax(0, 1fr);
@@ -1033,6 +1063,7 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
   .gm.is-main .gm-commands {
     display: grid;
     flex: none;
+    align-self: stretch;
     order: 2;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;

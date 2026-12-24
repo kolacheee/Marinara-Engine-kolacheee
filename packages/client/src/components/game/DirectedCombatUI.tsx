@@ -158,39 +158,38 @@ export function DirectedCombatUI(props: Props) {
   };
   if (loading || !s)
     return (
-      <div className="flex h-full items-center justify-center p-4 text-[var(--foreground)]" role="status">
-        {error ? t("game.combat.director.error") : t("game.combat.director.loading")}
-        {/* The server's own reason, where it gave one: "Nobody in this party has a ruleset sheet". */}
-        {error instanceof ApiError && typeof (error.payload as { error?: unknown } | undefined)?.error === "string" && (
-          <span className="ml-2 text-[var(--muted-foreground)]">{(error.payload as { error: string }).error}</span>
-        )}
-        {error && (
-          <button onClick={() => void refresh()} className="ml-3 min-h-11 px-3">
-            {t("game.combat.director.retry")}
-          </button>
-        )}
-        {/* A battle that cannot be read is no dead end: the party walks out of
-            it, nothing changed, and the story goes on. */}
-        {error && (
-          <button
-            onClick={() =>
-              leaving
-                ? props.onCombatEnd(
-                    "flee",
-                    { outcome: "flee", rounds: 0, party: [], enemies: [] },
-                    {
-                      anchor: props.anchor,
-                      roomTurn: startingTurn.current,
-                      failedStart: true,
-                    },
-                  )
-                : setLeaving(true)
-            }
-            className="ml-3 min-h-11 px-3"
-          >
-            {t(leaving ? "game.combat.ruleset.menu.fleeConfirm" : "game.combat.director.leave")}
-          </button>
-        )}
+      <div className="gm-fight gm-skin gm-fightwait">
+        <FightNotice alert={!!error} text={error ? t("game.combat.director.error") : t("game.combat.director.loading")}>
+          {/* The server's own reason, where it gave one: "Nobody in this party has a ruleset sheet". */}
+          {error instanceof ApiError &&
+            typeof (error.payload as { error?: unknown } | undefined)?.error === "string" && (
+              <p className="gm-muted">{(error.payload as { error: string }).error}</p>
+            )}
+          {error && (
+            <div className="gm-actions">
+              <button type="button" className="gm-button is-primary" onClick={() => void refresh()}>
+                {t("game.combat.director.retry")}
+              </button>
+              {/* A battle that cannot be read is no dead end: the party walks out of it, nothing changed, and the
+                  story goes on. */}
+              <button
+                type="button"
+                className="gm-button"
+                onClick={() =>
+                  leaving
+                    ? props.onCombatEnd(
+                        "flee",
+                        { outcome: "flee", rounds: 0, party: [], enemies: [] },
+                        { anchor: props.anchor, roomTurn: startingTurn.current, failedStart: true },
+                      )
+                    : setLeaving(true)
+                }
+              >
+                {t(leaving ? "game.combat.ruleset.menu.fleeConfirm" : "game.combat.director.leave")}
+              </button>
+            </div>
+          )}
+        </FightNotice>
       </div>
     );
   const name = (id?: string) => [...s.party, ...s.enemies].find((u) => u.id === id)?.name ?? "";

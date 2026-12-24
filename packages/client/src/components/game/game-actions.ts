@@ -21,6 +21,9 @@ export const GAME_OPEN_DICE_EVENT = "marinara:game-open-dice";
 /** Asks the narration box to open its log, as its own Logs button does; the L key sends it. */
 export const GAME_OPEN_LOGS_EVENT = "marinara:game-open-logs";
 
+/** Asks the game on screen to show its keys; one that does cancels it, and the app's own page stays closed. */
+export const GAME_OPEN_KEYS_EVENT = "marinara:game-open-keys";
+
 /** Asks the 3D map or town on screen to open its list of places. */
 export const GAME_OPEN_PLACES_EVENT = "marinara:game-open-places";
 

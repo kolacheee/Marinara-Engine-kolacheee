@@ -117,6 +117,15 @@
   margin-top: 4.5rem;
 }
 
+/* they make way for the choices and for a roll, which they would lie over */
+[data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, [data-gather-prompt]) {
+  display: none;
+}
+/* the picked place's card takes the left side, where some of them stand */
+[data-chat-mode="game"]:has(.gm-placecard) .gm-trackers {
+  display: none;
+}
+
 /* ─── The party and the keys ─── */
 .gm-hudbar {
   display: flex;
@@ -421,6 +430,29 @@
   min-height: 0;
   overflow-y: auto;
 }
+.gm-over > .gm-keylist {
+  max-height: 100%;
+  width: min(100%, 54rem);
+}
+.gm-keylist dl {
+  columns: 21rem;
+  column-gap: 2rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+.gm-keylist dl > div {
+  display: grid;
+  min-height: 2.25rem;
+  align-items: center;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  break-inside: avoid;
+}
+.gm-keylist dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
 .gm-card {
   padding: 0.875rem 1.125rem;
   color: #f3ecf7;
@@ -477,6 +509,7 @@
   border-color: var(--gm-bad);
 }
 /* a place chosen on the map: under the party's own place, above the story and beside its choices */
+.gm-window.gm-placecard,
 .gm-placecard {
   position: absolute;
   z-index: 10;
@@ -484,7 +517,9 @@
   left: 0.75rem;
   display: flex;
   width: min(21rem, calc(100% - 1.5rem));
-  max-height: calc(100% - 7.5rem - max(var(--gm-cover, 0px), 4.5rem));
+  /* ends above the party and the keys, and is solid: whatever lies under it would show through its words */
+  max-height: calc(100% - 7rem - max(var(--gm-cover, 0px), 9.25rem));
+  background: #1b1328;
   flex-direction: column;
   gap: 0.625rem;
   padding: 0.875rem 1.125rem 1.125rem;
@@ -691,7 +726,7 @@ li.gm-cardrow {
   .gm-story > .gm-speaker {
     left: 50%;
     width: min(20rem, 92vw);
-    height: min(40svh, 22rem);
+    height: min(32svh, 22rem);
     transform: translateX(-50%);
   }
   .gm-story :is(.game-narration-prose, .experience-dialogue-bubble) {

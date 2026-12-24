@@ -41,7 +41,7 @@ export function MapPage({
       .sort((a, b) => a.days - b.days || a.place.name.localeCompare(b.place.name));
   }, [here, overworld?.hidden, overworld?.means, world]);
   const show = (id: string | null) => {
-    useGameMenuStore.setState({ page: null, showPlace: id });
+    useGameMenuStore.setState({ page: null, showPlace: id ?? "" });
     onShowRegion();
   };
   if (!world) return <div className="gm-window gm-embed is-map">{storyMap}</div>;

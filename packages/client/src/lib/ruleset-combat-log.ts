@@ -489,12 +489,15 @@ export function rulesetCombatEventLine(
         : defenseText(names, event.defense);
       // Why it was rolled twice, or why the two cancelled: "Advantage: Hidden. Disadvantage: Dodging."
       const reason = (list: string[] | undefined) =>
-        (list ?? [])
+        list!
+          .filter((one) => one !== "@other")
           .map((one) => (one.startsWith("@") ? t(`game.combat.ruleset.roll.why.${one.slice(1)}`) : one))
           .join(", ");
+      // A cause the fight has no name for says nothing: the roll itself already shows the two dice.
+      const hasReason = (list: string[] | undefined) => !!list?.some((one) => one !== "@other");
       const why = [
-        event.why?.up?.length ? key("attackWhyUp", { list: reason(event.why.up) }) : "",
-        event.why?.down?.length ? key("attackWhyDown", { list: reason(event.why.down) }) : "",
+        hasReason(event.why?.up) ? key("attackWhyUp", { list: reason(event.why?.up) }) : "",
+        hasReason(event.why?.down) ? key("attackWhyDown", { list: reason(event.why?.down) }) : "",
       ]
         .filter(Boolean)
         .join(" ");

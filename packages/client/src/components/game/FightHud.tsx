@@ -25,6 +25,7 @@ import { TokenPicture } from "./TokenPicture";
 export function fightTakesKey(event: KeyboardEvent): boolean {
   if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return false;
   if (useGameMenuStore.getState().page || isAnyLayerOpen() || takesLetterKeys(event.target)) return false;
+  if (document.querySelector(".gm-fightwindow")) return false; // also once the focus has left it
   return !(event.target instanceof Element && event.target.closest("[role='dialog'], [data-chat-floating-panel]"));
 }
 
@@ -399,6 +400,25 @@ export function FightWindow({ title, onClose, children }: { title: string; onClo
   const root = useRef<HTMLDivElement>(null);
   useOverlayFocus(root, { initialFocus: "[data-autofocus]" });
   useBackDismiss(true, onClose);
+  const close = useRef(onClose);
+  close.current = onClose;
+  // On the whole window: the fight behind it may take the focus as its turns go on.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || useGameMenuStore.getState().page) return;
+      event.preventDefault();
+      close.current();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+  // Over a fight that has ended Enter means the way on again, not the button that opened this.
+  useEffect(
+    () => () => {
+      window.setTimeout(() => document.querySelector<HTMLElement>(".gm-fightend > .is-primary")?.focus(), 0);
+    },
+    [],
+  );
   return (
     <div className="gm-over" onClick={(event) => event.target === event.currentTarget && onClose()}>
       <div
@@ -408,12 +428,6 @@ export function FightWindow({ title, onClose, children }: { title: string; onClo
         aria-label={title}
         tabIndex={-1}
         className="gm-window gm-list gm-fightwindow"
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || event.defaultPrevented) return;
-          event.preventDefault();
-          event.stopPropagation();
-          onClose();
-        }}
       >
         <header>
           <h3>{title}</h3>

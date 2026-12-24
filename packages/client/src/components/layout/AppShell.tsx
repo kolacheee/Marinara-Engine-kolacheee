@@ -118,6 +118,7 @@ import { watchPageFocus } from "../overhaul/page-focus";
 import { watchPlaceHistory } from "../overhaul/place-history";
 import { watchPlaceToasts } from "../overhaul/place-toasts";
 import { openShortcutsPage } from "../overhaul/shortcuts-page";
+import { GAME_OPEN_KEYS_EVENT } from "../game/game-actions";
 import { installEdgeSwipeBack } from "../../lib/edge-swipe-back";
 import { SPLIT_PANE } from "../../lib/split-view-env";
 import {
@@ -440,7 +441,10 @@ export function AppShell({
   // The installed iPhone / iPad app has no back swipe of its own: the left edge steps back like Safari's.
   useEffect(() => (SPLIT_PANE ? undefined : installEdgeSwipeBack()), []);
   useEffect(() => {
-    const open = () => openShortcutsPage();
+    // A game on screen shows its own keys over itself.
+    const open = () => {
+      if (window.dispatchEvent(new Event(GAME_OPEN_KEYS_EVENT, { cancelable: true }))) openShortcutsPage();
+    };
     window.addEventListener(OPEN_SHORTCUTS_PAGE_EVENT, open);
     return () => window.removeEventListener(OPEN_SHORTCUTS_PAGE_EVENT, open);
   }, []);

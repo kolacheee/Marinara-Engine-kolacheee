@@ -114,7 +114,7 @@ import {
 import { cleanNpcAvatarDisplayName, normalizeNpcAvatarName } from "../../lib/game-npc-avatar";
 import { useDiscardNewChatSetup } from "../../hooks/use-discard-new-chat-setup";
 import { useChatStore } from "../../stores/chat.store";
-import { useUIStore } from "../../stores/ui.store";
+import { OPEN_SHORTCUTS_PAGE_EVENT, useUIStore } from "../../stores/ui.store";
 import { getActivePackageMusicSource, musicSourcesVersion, subscribeMusicSources } from "../../lib/music-sources";
 import { useCombatScreenStore } from "../../stores/combat-screen.store";
 import {
@@ -411,8 +411,7 @@ import { GameMenu } from "./menu/GameMenu";
 import { SessionEnd } from "./menu/SessionEnd";
 import { CampPage } from "./menu/CampPage";
 import type { StoredMenuCard } from "./menu/game-menu-types";
-import { GameHudBar, GameHudPlace, GameHudQuest } from "./GameHud";
-import { openShortcutsPage } from "../overhaul/shortcuts-page";
+import { GameHudBar, GameHudPlace, GameKeys, GameHudQuest } from "./GameHud";
 import { useGameKeys } from "../../hooks/use-game-keys";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ChatSettingsSection } from "../../features/chat-settings/ChatSettingsSection";
@@ -9810,7 +9809,8 @@ function GameSurfaceComponent({
   /** V: between the map, town or dungeon the party is in and the scene's picture. */
   const togglePicture = dungeonMapOpen ? handleToggleDungeonView : gameWorld ? handleToggleWorldView : undefined;
   useGameKeys({
-    enabled: !combatUiActive && !introCinematicActive && !replayActive && !experienceOwnsGame,
+    // a practice bout has the fight's own keys, like any other fight
+    enabled: !combatUiActive && !practiceOpen && !introCinematicActive && !replayActive && !experienceOwnsGame,
     hasCamp: !!gameWorld,
     onTogglePicture: togglePicture,
   });
@@ -14796,7 +14796,22 @@ function GameSurfaceComponent({
   // own stats often have none, and the tab said "—" beside a battle at 17/30 (game panel 6, M4).
   // Not a hook: this part of the surface renders after its early returns.
   const paneCards = (() => {
-    if (gameState !== "combat" || !combatParty?.length) return partyCards;
+    if (gameState !== "combat" || !combatParty?.length) {
+      // A rule system keeps a member's health on their sheet, which the cards' own stats know nothing of.
+      if (!healthDefinition?.battle) return partyCards;
+      const builds = rulesetSheetBuildsByName(healthDefinition, healthCards, healthPlayer);
+      const next = { ...partyCards };
+      for (const member of partyMembers) {
+        const key = normalizeCharacterLookupName(member.name);
+        const build = builds.get(key);
+        const health = build && rulesetSheetHealth(healthDefinition, build, healthLive?.[key]);
+        if (!health) continue;
+        const card = next[member.id] ?? { title: member.name };
+        const kept = (card.stats ?? []).filter((stat) => !/^(hp|health)$/i.test(stat.name.trim()));
+        next[member.id] = { ...card, stats: [{ name: "HP", value: health.value, max: health.max }, ...kept] };
+      }
+      return next;
+    }
     const fighters = new Map(combatParty.map((fighter) => [fighter.name.trim().toLowerCase(), fighter]));
     const next = { ...partyCards };
     for (const member of partyMembers) {
@@ -14994,7 +15009,11 @@ function GameSurfaceComponent({
               <button type="button" className="gm-button" onClick={() => openLibrarySection("settings")}>
                 {localizeUi("game.menu.allSettings")}
               </button>
-              <button type="button" className="gm-button" onClick={() => openShortcutsPage()}>
+              <button
+                type="button"
+                className="gm-button"
+                onClick={() => window.dispatchEvent(new Event(OPEN_SHORTCUTS_PAGE_EVENT))}
+              >
                 {localizeUi("game.menu.shortcuts")}
               </button>
             </div>
@@ -15541,7 +15560,11 @@ function GameSurfaceComponent({
                     // choices through its own menu, so the Classic cards would double up, and letting them
                     // win would unmount the anchor its menu is portaled into.
                     const choicesSlot = visibleChoices ? (
-                      compactHudWidgets && !combatUiActive && !experienceOwnsGame && hudWidgets.length > 0 ? (
+                      compactHudWidgets &&
+                      !overhaulActive &&
+                      !combatUiActive &&
+                      !experienceOwnsGame &&
+                      hudWidgets.length > 0 ? (
                         <div
                           data-component="GameSurface.MobileChoiceStage"
                           className={cn(
@@ -16607,6 +16630,11 @@ function GameSurfaceComponent({
             </div>
           )}
         <div data-gm-layer="" className="gm-skin" />
+        {overhaulActive ? (
+          <div className="gm-skin">
+            <GameKeys />
+          </div>
+        ) : null}
         {!introCinematicActive && !replayActive && !boardFightOnScreen && (
           <>
             {!overhaulActive && (

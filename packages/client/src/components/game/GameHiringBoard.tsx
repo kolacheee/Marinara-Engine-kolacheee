@@ -68,12 +68,19 @@ function HiringBoard({ chatId }: { chatId: string }) {
           {t(reason && reasons[reason] ? reasons[reason] : "game.hiring.failed")}
         </p>
       ) : null}
-      {hire.isSuccess ? <p role="status">{t("game.hiring.hired")}</p> : null}
+      {hire.isSuccess ? (
+        <p role="status">
+          {t("game.hiring.hired", {
+            name: data?.offers.find((offer) => offer.id === hire.variables)?.name ?? t("game.hiring.recruit"),
+          })}
+        </p>
+      ) : null}
       {data?.reason ? (
         <p>{t(reasons[data.reason])}</p>
       ) : data ? (
         <>
           {closed ? <p className="gm-low">{t(closed)}</p> : null}
+          {waiting.length ? <p className="gm-muted">{t("game.hiring.terms")}</p> : null}
           {waiting.length ? null : <p>{t("game.hiring.empty")}</p>}
           <ul className="gm-recruits">
             {waiting.map((offer) => {

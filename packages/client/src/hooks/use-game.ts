@@ -1445,13 +1445,17 @@ export function useOverworldCraft() {
         | { kind: "sell"; goods: string; count: number };
       at?: { x: number; y: number };
     }) =>
-      api.post<{ line: string; formatted: string; met?: boolean; levelUp?: OverworldLevelUp }>(
-        `/game/${data.chatId}/overworld/act`,
-        {
-          ...data.body,
-          ...(data.at ? { at: data.at } : {}),
-        },
-      ),
+      api.post<{
+        line: string;
+        formatted: string;
+        met?: boolean;
+        levelUp?: OverworldLevelUp;
+        /** What a rest gave the hurt of a Classic party back. */
+        restored?: "full" | "half";
+      }>(`/game/${data.chatId}/overworld/act`, {
+        ...data.body,
+        ...(data.at ? { at: data.at } : {}),
+      }),
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });

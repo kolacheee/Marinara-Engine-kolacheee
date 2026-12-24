@@ -4678,6 +4678,12 @@ export function GameNarration({
     if (narrationInputVisible) setCollapsedOverInput((v) => !v);
     else handleToggleNarrationCollapsed();
   }, [narrationInputVisible, handleToggleNarrationCollapsed]);
+  // The Map page brings up the region or a place on it: the story folds, or it would lie over what was asked for.
+  const mapAsked = useGameMenuStore((state) => state.showPlace !== null);
+  useEffect(() => {
+    if (mapAsked && !effectiveCollapsed) toggleNarrationCollapsed();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the map is asked for
+  }, [mapAsked]);
   useEffect(() => {
     const previous = collapseRenderedRef.current;
     collapseRenderedRef.current = effectiveCollapsed;
@@ -4975,8 +4981,9 @@ export function GameNarration({
       )}
       {showNav || narrationInputVisible ? (
         <StoryKey
-          keyName="Enter"
-          primary
+          // With choices up Enter goes to them, and H puts the window away.
+          keyName={narrationInputVisible && choicesSlot ? "H" : "Enter"}
+          primary={!(narrationInputVisible && choicesSlot)}
           label={localizeUi(
             narrationInputVisible
               ? "game.hud.close"
