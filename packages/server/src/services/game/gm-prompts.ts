@@ -2479,7 +2479,7 @@ export function buildGmFormatReminder(
                 ]
               : []),
           ]),
-      `- [Note: contents] or [Book: contents] - when a new readable note or book is acquired and should be tracked in the journal.`,
+      `- [Note: contents] or [Book: contents] - when a new readable note or book is acquired and should be tracked in the journal. A phone message or a call is told in the narration instead.`,
       ...(ctx.overworld
         ? [
             `- [map: kind="cave|dungeon|station" name="Name"] - when the party goes into a cave, a dungeon, a crypt, a sewer, a ruin, a building gone bad (a haunted manor, a ruined keep, an abandoned temple: name it so and the Engine lays it out floor by floor, room by room) or a ship or station deck it will explore room by room. The Engine makes a map of it and shows it; the party starts at its way in. Never for a building in town. When they come back out, write [map: leave]. A place listed below as closed opens to the party only when the story reaches it: then write [map: reveal name="Name"].${ctx.dungeonMap?.startsWith("MAP:") ? " The MAP block below is the one they are on now: describe only what it holds." : ""}`,

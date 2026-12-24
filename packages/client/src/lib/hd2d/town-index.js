@@ -223,7 +223,10 @@ export function spotWords(index, key, info = {}) {
   // "a goldsmith's shop", and of a trade already told as its shops: "a seafood shop", "a noodle bar", "a bakery"
   const an = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
   const trade = q ? say(q.trade) : '', one = trade.replace(/ies$/, 'y').replace(/s$/, '');
-  const shop = !q || !one ? shopKind(index.kit, key) : /(shop|stall|store|bar|garage|bakery|kitchen)$/.test(one) ? `${an(one)} ${one}` : `${an(one)} ${one}'s shop`;
+  // half a trade quarter's shops are its trade's, the rest everyday ones (Sonnet space playtest, 2026-12-24: all ten
+  // shops on a small town's one square were jewelers)
+  let odd = 5381; for (const c of String(key)) odd = (Math.imul(odd, 33) ^ c.charCodeAt(0)) >>> 0;
+  const shop = !q || !one || (odd ^ (odd >>> 13)) % 2 ? shopKind(index.kit, key) : /(shop|stall|store|bar|garage|bakery|kitchen)$/.test(one) ? `${an(one)} ${one}` : `${an(one)} ${one}'s shop`;
   const kind = info.empty ? 'an empty house' : info.inn ? (index.kit ? 'an inn' : 'an alehouse') : info.shop ? shop : 'a house';
   return `${kind}${where}`.slice(0, 120);
 }

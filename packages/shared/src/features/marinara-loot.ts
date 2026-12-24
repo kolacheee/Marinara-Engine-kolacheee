@@ -4,6 +4,7 @@
 // kit, else its genre), and the loot of a won fight from the foes the party beat, as named stacks for
 // the inventory and gold in the setting's own coin. Pure: the server adds what this returns.
 
+import { combatantNamedAsAnimal } from "./combat-ai.js";
 import type { MarinaraFighter } from "./marinara-combat.js";
 import { marinaraBestiarySetting, marinaraEnemyFamily, type MarinaraBestiarySetting } from "./marinara-bestiary.js";
 import {
@@ -135,7 +136,9 @@ export function marinaraVictoryLoot(input: {
         tier: marinaraTierForLevel(partyLevel),
         foes: beaten.map((fighter) => {
           const family = fighter.familyId ? marinaraEnemyFamily(fighter.familyId) : undefined;
-          const purseless = family ? family.kind !== "humanoid" : creatures.has(fighter.id);
+          const purseless = family
+            ? family.kind !== "humanoid"
+            : creatures.has(fighter.id) || combatantNamedAsAnimal(fighter.name);
           return {
             rank: (fighter.tier ?? "standard") as MarinaraFoeRank,
             tier: marinaraTierForLevel(fighter.level),

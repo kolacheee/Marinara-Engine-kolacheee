@@ -201,7 +201,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
           ways: open,
           offices: all,
           fare: 0.4,
-          pace: 3,
+          pace: 5,
         });
       if (/train|metro|rail|subway/.test(ids) && stations.length >= 2)
         lines.push({

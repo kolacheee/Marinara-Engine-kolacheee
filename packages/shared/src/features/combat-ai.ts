@@ -209,7 +209,7 @@ const ANIMAL =
 /** Words people go by too: an animal only with another word before it ("Night Raven"). */
 const NICKNAME =
   /^(?:raven|crow|fox|hawk|viper|cobra|python|lynx|jaguar|panther|tiger|badger|wolverine|scorpion|rat|bull)$/i;
-const namedAsAnimal = (name = "") => ANIMAL.test(name.trim()) && !NICKNAME.test(name.trim());
+export const combatantNamedAsAnimal = (name = "") => ANIMAL.test(name.trim()) && !NICKNAME.test(name.trim());
 
 /**
  * A combatant's profile, made once and kept. `mind` is what its own data says it is (a ruleset's
@@ -229,7 +229,7 @@ export function assignCombatTactics(
   if (unit.tactics) return combatTacticsSchema.parse(unit.tactics);
   const minded: CombatMind =
     combatMindWithHint(hints.mind ?? (hints.temperament === "mindless" ? "mindless" : undefined), mind) ??
-    (hints.category === "beast" || (hints.category === undefined && !hints.named && namedAsAnimal(unit.name))
+    (hints.category === "beast" || (hints.category === undefined && !hints.named && combatantNamedAsAnimal(unit.name))
       ? "instinct"
       : "tactical");
   const skills = unit.skills ?? [];
