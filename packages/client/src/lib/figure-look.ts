@@ -12,6 +12,8 @@ export interface FigureLook {
   height?: "tall" | "short";
   hair?: string;
   hairColor?: string;
+  /** A second colour in the hair: a dyed streak, highlights or tips. */
+  hairStreak?: string;
   beard?: string;
   top?: string;
   topColor?: string;
@@ -59,6 +61,7 @@ const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
 const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:strawberry[ -]blond\w*|ginger|copper|auburn|red|orange)\b/, "#a5522c"],
   [/\b(?:platinum|white|snowy)\b/, "#e8e4da"],
+  [/\b(?:iron|dark|steel|slate)[ -]gr[ae]y\b/, "#76767c"],
   [/\b(?:gr[ae]y|silver|gr[ae]ying|salt[ -]and[ -]pepper|steel)\b/, "#a8a4a4"],
   [/\b(?:blond\w*|golden|honey|sandy|flaxen|straw)\b/, "#d8b060"],
   [/\b(?:light brown|mousy|chestnut|caramel)\b/, "#7e4e2e"],
@@ -69,6 +72,18 @@ const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bblue\b/, "#3a62b0"],
   [/\b(?:green|teal)\b/, "#2f9c74"],
 ];
+/** A streak is a dyed one: its red is a red, not a redhead's. */
+const DYE: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:red|crimson|scarlet)\b/, "#c02c3a"],
+  [/\b(?:orange|copper)\b/, "#e07a30"],
+  [/\b(?:yellow|gold|golden|blonde?)\b/, "#e8c050"],
+  [/\b(?:violet|purple|lavender)\b/, "#8a4ae0"],
+  [/\b(?:magenta|pink)\b/, "#e85aa8"],
+  [/\b(?:cyan|teal|turquoise)\b/, "#30b8c0"],
+  ...HAIR,
+];
+const STREAK =
+  /\bstreaks? of \w+(?: \w+)? (?:hair|in (?:his|her|their))\b|\b(?:streaks?|highlights)\b(?! of (?:light|blood|grease|dirt|oil|paint|soot))|\b(?:dyed|bleached|coloured|colored) (?:tips|ends)\b/;
 const EYES: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bblue\b/, "#4a86c8"],
   [/\b(?:green|jade|emerald)\b/, "#4a9a5c"],
@@ -330,10 +345,11 @@ export function figureLook(about: string | null | undefined): FigureLook {
       ? "#a5522c"
       : (coloured(
           hairClauses,
-          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bblonde?\b|\bbrunette\b/,
+          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b/,
           HAIR,
         ) ?? undefined);
   }
+  look.hairStreak = coloured(clauses, STREAK, DYE);
   look.eyes = coloured(clauses, /\beyes?\b|\beyed\b/, EYES);
   look.skin = SKIN.find(([words]) => words.test(said))?.[1];
   const beard = [

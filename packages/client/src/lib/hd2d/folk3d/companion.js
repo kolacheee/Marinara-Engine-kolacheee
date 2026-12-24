@@ -262,6 +262,8 @@ export function dressed(kit, L, make) {
     col.hair = hc;
     col.tip = lighter(hc, 0.28);
   }
+  // a dyed streak is the second colour of the hair, in one band beside the face (folk.js)
+  if (hex(L.hairStreak)) col.tip = L.hairStreak;
   if (hex(L.topColor)) {
     col.top = L.topColor;
     col.trim = lighter(L.topColor, 0.35);
@@ -300,5 +302,10 @@ export function dressed(kit, L, make) {
       : R.tall * (L.build === "huge" ? 1.1 : L.height === "tall" ? 1.06 : L.height === "short" ? 0.92 : 1);
   const F = figureOf(cleanRecipe({ ...R, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
   // a sword goes in its sheath outside fights; a spear or a bow stays in the hand
-  return { ...F, ...(base.sheathes && F.held === "one" ? { sheathes: true } : {}), ...(base.kind ? { kind: base.kind } : {}) };
+  return {
+    ...F,
+    ...(hex(L.hairStreak) ? { made: { hair: "slick" } } : {}),
+    ...(base.sheathes && F.held === "one" ? { sheathes: true } : {}),
+    ...(base.kind ? { kind: base.kind } : {}),
+  };
 }

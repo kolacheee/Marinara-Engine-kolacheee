@@ -2055,6 +2055,12 @@ export function GameCombatUI({
     </>
   );
 
+  // A special rule goes with its owner: one whose owner isn't in this fight says nothing here.
+  const fighting = new Set(allCombatants.map((one) => one.name.trim().toLowerCase()));
+  const fightMechanics = combatMechanics.filter(
+    (mechanic) => !mechanic.ownerName || fighting.has(mechanic.ownerName.trim().toLowerCase()),
+  );
+
   // The windows over the fight, one at a time.
   const [over, setOver] = useState<"tools" | "log" | "fighters" | "orders" | null>(null);
   const tools = [
@@ -2401,7 +2407,7 @@ export function GameCombatUI({
               {message}
             </p>
           )}
-          <CombatMechanicsPanel mechanics={combatMechanics} round={round} chargingOnly />
+          <CombatMechanicsPanel mechanics={fightMechanics} round={round} chargingOnly />
           {!isMobile && combatDialogueLayout.unanchored.length > 0 && phase !== "intro" && (
             <CombatDialoguePanel lines={combatDialogueLayout.unanchored} voiceableSpeakers={voicedCombatSpeakerSet} />
           )}
@@ -2537,7 +2543,7 @@ export function GameCombatUI({
             </p>
           ))}
           <CombatWeatherSummary weather={directed?.weather} tactical={false} />
-          <CombatMechanicsPanel mechanics={combatMechanics} round={round} />
+          <CombatMechanicsPanel mechanics={fightMechanics} round={round} />
           <FightersList party={party} enemies={enemies} />
         </FightWindow>
       )}

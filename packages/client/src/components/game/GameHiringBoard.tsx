@@ -97,6 +97,7 @@ function HiringBoard({ chatId }: { chatId: string }) {
                   {sheet ? <PartyFigure key={sheet} sheet={sheet} view="bust" /> : null}
                   <h4>{offer.name}</h4>
                   <p>
+                    {t("game.lifeSkills.title")}:{" "}
                     {Object.entries(gameRecruitSkills(offer.name, `${offer.look}. ${offer.line}`, magic))
                       .map(([skill, points]) =>
                         t("game.lifeSkills.line", {

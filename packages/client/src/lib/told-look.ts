@@ -76,7 +76,7 @@ function peopleIn(sentence: string, self: RegExp): Array<{ from: number; own: bo
 }
 
 /** The words of the story that are about one person: of a sentence that speaks of several only their own part, and the
- *  "He ..." that follows where it goes on about them. */
+ *  "He ..." or "His hair ..." that follows where it goes on about them. */
 function wordsAbout(self: RegExp, sentences: readonly string[], at: number): string {
   const sentence = sentences[at]!;
   if (self.test(sentence)) {
@@ -88,7 +88,7 @@ function wordsAbout(self: RegExp, sentences: readonly string[], at: number): str
       .replace(/[\s,;:\u2013\u2014]+(?:and|while|then|but|with|beside|behind|as|or)?\s*$/u, "")
       .trim();
   }
-  if (at < 1 || !/^\s*(?:he|she|they)\b/i.test(sentence) || !self.test(sentences[at - 1]!)) return "";
+  if (at < 1 || !/^\s*(?:he|she|they|his|her|their)\b/i.test(sentence) || !self.test(sentences[at - 1]!)) return "";
   // after a sentence about several, "He" is whoever it was mostly about: the first
   if (!peopleIn(sentences[at - 1]!, self)[0]?.own) return "";
   // up to the next name: "He nods to Sella, whose red coat..."
@@ -136,7 +136,7 @@ export function toldFem(name: string, story: readonly string[]): boolean | undef
         count(called && PERSON.exec(called[1]!), 4);
         // up to the next name, which the word after it may be about
         count(THEIRS.exec(after.split(/\s\p{Lu}/u)[0]!.slice(0, 60)), 1);
-      } else if (wordsAbout(named, sentences, at)) count(/^\s*(?:(he)|(she))\b/i.exec(sentence), 2);
+      } else if (wordsAbout(named, sentences, at)) count(/^\s*(?:(he|his)|(she|her))\b/i.exec(sentence), 2);
     });
   }
   return she === he ? undefined : she > he;

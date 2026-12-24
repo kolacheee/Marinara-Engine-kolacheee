@@ -1108,6 +1108,9 @@ export function createCombatDirectorSessions(
             environment,
             (meta.gameDungeonMap as { set?: string } | null | undefined)?.set,
           );
+        // The setup's "Companions fight on their own", off: the player starts out playing everybody here too.
+        if (input.style === "classic" && setup.playerRunsCompanions === true)
+          for (const member of input.party) member.controller ??= "manual";
         // Classic Marinara classes (combat overhaul): the party fights with the progressions kept on their
         // cards and the opponents by tier, in a Classic fight of a game without a ruleset.
         let marinara: MarinaraFightStart | null = null;
