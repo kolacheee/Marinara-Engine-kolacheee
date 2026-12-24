@@ -197,7 +197,8 @@ const cases: RegressionCase[] = [
           gamePartyCharacterIds: ["party-character", "npc:temporary-companion"],
           gameGmCharacterId: "gm-character",
         }),
-        ["chat-character", "party-character", "gm-character"],
+        // only the active party and the Game Master: a chat member in reserve is not in the scene
+        ["party-character", "gm-character"],
       );
     },
   },

@@ -278,7 +278,12 @@ export async function loadGameFightItems(
   const lines = fight.lines.filter((line) => {
     const own = line.ownName ?? line.name;
     if (coins.has(own.toLowerCase())) return false;
-    if (effects.some((effect) => effect.name === line.name)) return true;
+    const known = effects.find((effect) => effect.name === line.name);
+    if (known) {
+      // thrown lamp fuel "burned" for 0 (Sonnet post-apocalyptic playtest, 2026-12-24)
+      if (known.type === "damage" && !(known.power! > 0)) effects[effects.indexOf(known)] = { ...known, power: 0.25 };
+      return true;
+    }
     const use = marinaraItem(marinaraItemIdByName(own, place) ?? "")?.consumable?.effect;
     const kind = use?.kind;
     if (kind === "bomb" || kind === "coat") {

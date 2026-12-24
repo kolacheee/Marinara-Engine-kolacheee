@@ -46,7 +46,7 @@ const listeners = []; const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, 
 let paused = false, disposed = false, partySheets = opts.partySheets ?? null;
 // keys move the party only while the town view holds the focus, so typing in the chat never walks it
 // (a button pressed in a side panel keeps the focus: letters mean nothing to it, so the walking keys still walk)
-const owns = (e) => { if (paused) return false; const on = document.activeElement; return on === renderer.domElement || on === document.body || (/^Key[WASDE]$/.test(e?.code ?? '') && !e.ctrlKey && !e.metaKey && !e.altKey && !!on?.matches?.('button, a, [role="tab"]') && !on.closest('[aria-modal="true"]')); };   // (a pressed button that left the page leaves the focus on nothing: the keys are the town's again)
+const owns = (e) => { if (paused) return false; const on = document.activeElement; return on === renderer.domElement || on === document.body || (/^Key[WASDE]$/.test(e?.code ?? '') && !e.ctrlKey && !e.metaKey && !e.altKey && !!on && !on.matches?.('input, textarea, select, [contenteditable], [contenteditable] *') && !on.closest('[aria-modal="true"]')); };   // (a pressed button that left the page leaves the focus on nothing: the keys are the town's again)
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="gm-skin gm-prompt hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 setKitPeriod(opts.townKit);
@@ -1898,6 +1898,8 @@ function shiftTo(dx, dz) {
 /** The id in a planned building's door key ("b12"), or null for a house's plot and for the company's own cart and stall. */
 const bidOf = (to) => (typeof to === 'string' ? /^b(\d+)$/.exec(to)?.[1] ?? null : null);
 /** Stands the party before that door (a house's plot, a planned building's key) on the map that is drawn; false when it isn't on it. */
+/** Through the door the party was just stood before, when it was sent inside. */
+function atDoor(to) { if (!goInside) return; goInside = false; const key = typeof to === 'number' ? 'p' + to : to; world.goIn = doorsHere().find((q) => q && q.door && doorKey(q) === key) ?? null; }
 function standAt(to) {
   const great = bidOf(to); if (typeof to === 'string' && great === null) return standBy(to);
   const h = great !== null ? (world?.P.BENTRY || []).find((q) => String(q.bid) === great && q.door) : (world?.P.HOUSES || []).find((q) => q.plot === to && q.door); if (!h) return false;
@@ -1930,8 +1932,9 @@ function restSpots(W, count) {
       const cost = (near.d - out) * 2 + Math.hypot(to[0] - C.pos.x, to[1] - C.pos.y) * .3; if (!best || cost < best.cost) best = { to, cost }; }
     if (best) taken.push(best.to); return best?.to ?? null; }); }
 /** Walks the party there (plot: a house; 'cart' or 'stall': the company's own, on the main square's map): the way is counted as walked, and the map is drawn again when it is another one. */
-function goTo(plot) {
+function goTo(plot, inside = false) {
   if (!world || goingTo != null) return false;
+  goInside = inside;
   if (IN) leaveHouse();
   const great = bidOf(plot);
   if (typeof plot === 'string' && great === null) { const P = townNow(), cell = P.core, L = world.lead;
@@ -1944,7 +1947,7 @@ function goTo(plot) {
   const L = world.lead, far = Math.hypot(lot.x + lot.w / 2 - (AC.x * MW + L.pos.x), lot.y + lot.d / 2 - (AC.y * MH + L.pos.y));
   keys.clear(); walkedAcc += far * 1.25;   // streets bend
   const cell = cellAtG(Math.floor(lot.x / MW), Math.floor(lot.y / MH));
-  if (cell === S.tcell && standAt(plot)) { tick(0, true); cam.position.copy(camGoal()); save(); return true; }
+  if (cell === S.tcell && standAt(plot)) { atDoor(plot); tick(0, true); cam.position.copy(camGoal()); save(); return true; }
   goingTo = plot; S.tcell = cell; load(null); return true; }
 
 function load(arriveAt) {
@@ -1959,7 +1962,7 @@ function load(arriveAt) {
       world = adopt(buildWorld(spec, S.day, S.season, arriveAt), AC.x, AC.y); window.__bt = performance.now() - t0; }
     if (MULTI()) worlds.set(wkey(AC.x, AC.y), world);
     activeVisual(world, true); MS.fog = world.scene.fog; MS.background = world.scene.background; linkWalk(world); placeRoots(); world.root.position.set(0, 0, 0); rebuildWalk();
-    if (goingTo != null) { standAt(goingTo); goingTo = null; }
+    if (goingTo != null) { if (standAt(goingTo)) atDoor(goingTo); goingTo = null; }
     resize(); tick(0, true); cam.position.copy(camGoal());
     const built = performance.now();
     // compile every shader now (main, shadow-depth, AO normals), not the first time a house scrolls into view: that compile was the walking hitch
@@ -2003,7 +2006,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const L = world.lead, to = world.goIn ? world.goIn.door.map((v, i) => Math.floor(v - inward(world.goIn)[i] * .5)) : at, p = world.path(L.cell[0], L.cell[1], to[0], to[1]); if (p) L.queue = p; });
 const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
-let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null;
+let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goInside = false;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
 const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it

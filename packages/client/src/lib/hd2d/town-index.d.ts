@@ -21,6 +21,13 @@ export function venueDoors(
   town: WorldTown | null | undefined,
   byKey: ReadonlyMap<string, string>,
 ): Array<readonly [string, string]>;
+/** The door for a building the story goes to and the town didn't name: a planned one of its kind, else a free house. */
+export function toldDoor(
+  index: Hd2dTownIndex,
+  words: string,
+  taken: ReadonlySet<string>,
+  chron?: { empty?: number; ruined?: number; owned?: number[] } | null,
+): string | null;
 export function townBrief(index: Hd2dTownIndex): string;
 /** What the story's placings ask of the town generator: building type, the role it stands by. */
 export function townWishes(town: WorldTown | null | undefined): Array<{ type: string; role: string; anchor?: string }>;

@@ -1182,7 +1182,7 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
       : []),
     ...(count
       ? [
-          `The company besides the active party: ${reserves || "no"} ${reserves === 1 ? "person" : "people"} in reserve, ${carts || "no"} cart${carts === 1 ? "" : "s"}. A widget or a line of the story that counts the company says these numbers.`,
+          `The company besides the active party: ${reserves || "no"} ${reserves === 1 ? "person" : "people"} in reserve, ${carts || "no"} cart${carts === 1 ? "" : "s"}. A widget or a line of the story that counts the company says these numbers. They are not travelling with the party: a scene meets one only where they are posted, and they never fall in beside it or come along on their own.`,
         ]
       : []),
   ];

@@ -6,6 +6,8 @@ export interface TownTold {
   place?: string;
   /** Else the building it put on the map, then the one the player said they go to. */
   toward: string[];
+  /** The player said they go in there. */
+  inside: boolean;
   /** The player said they go out of where they stood. */
   leaving: boolean;
 }
@@ -13,7 +15,9 @@ export interface TownTold {
 const LEAVING =
   /\b(?:leaves?|leaving|exits?|(?:go|goes|step|steps|walk|walks|head|heads) (?:back )?(?:out|outside|to))\b/iu;
 const GOING =
-  /\b(?:go|goes|going|walk|walks|head|heads|return|returns|hurry|hurries|cross|move|way|continue|set (?:out|off)|make)\b(?: \p{L}+){0,3}? (?:to|toward|towards|for) (?:the |our |my )?([\p{L}'’ -]+?)(?= (?:and|to|where|with|for|before|in|on|at) |[,.;:!?]|$)/giu;
+  /\b(?:(?:go|goes|going|walk|walks|head|heads|return|returns|hurry|hurries|cross|move|way|continue|set (?:out|off)|make|carry|carries|bring|brings|take|takes|lead|leads|follow|follows|duck|slip|step)\b(?: \p{L}+){0,4}? (?:to|toward|towards|for|into|inside)|enters?|visits?) (?:the |our |my )?([\p{L}'’ -]+?)(?= (?:and|to|where|with|for|before|in|on|at|through) |[,.;:!?…]|$)/giu;
+const INSIDE =
+  /\b(?:inside|into|enters?|indoors)\b|\b(?:go|goes|walk|walks|step|steps|follow|follows|head|heads|duck|slip)(?: (?:them|him|her|it|me|us))? in\b/iu;
 /** What is only planned or asked about is not done yet. */
 const NOT_YET = /\b(?:tomorrow|later|if|unless|should|could|would|might|when|don't|do not|won't|not)\b/iu;
 
@@ -22,13 +26,14 @@ export function townTold(reply: string, asked: string): TownTold {
   const mapped = [...reply.matchAll(/\[map_update:[^\]]*?\bnew_location\s*=\s*"([^"]+)"/giu)].at(-1)?.[1];
   const done = asked
     .replace(/"[^"]*"|“[^”]*”/gu, " ")
-    .split(/(?<=[.!?])\s+/u)
+    .split(/(?<=[.!?…])\s+/u)
     .filter((sentence) => !NOT_YET.test(sentence) && !sentence.trim().endsWith("?"))
     .join(" ");
   const going = [...done.matchAll(GOING)].at(-1)?.[1];
   return {
     ...(tag?.name ? { place: tag.name } : {}),
     toward: [mapped, going].flatMap((name) => (name?.trim() ? [name.trim()] : [])),
+    inside: INSIDE.test(done.replace(/\b(?:out|back) into\b/giu, " ")),
     leaving: !tag?.newDay && LEAVING.test(done),
   };
 }

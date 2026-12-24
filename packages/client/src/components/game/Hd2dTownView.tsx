@@ -196,6 +196,14 @@ interface PartyWithin {
 }
 /** The turn each game's town has already followed, kept over a view drawn anew between two turns. */
 const followedTurns = new Map<string, string>();
+/** Doors the story gave a building the town had no name for: [door, words], by game and town. */
+const toldDoorsKey = (chatId: string, settlementId: string) => `marinara-game-town-told:${chatId}:${settlementId}`;
+function readToldDoors(chatId: string, settlementId: string): Array<[string, string]> {
+  const kept = readStoredJson(toldDoorsKey(chatId, settlementId));
+  return Array.isArray(kept)
+    ? kept.filter((each): each is [string, string] => Array.isArray(each) && each.every((x) => typeof x === "string"))
+    : [];
+}
 const withinKey = (chatId: string) => `marinara-game-town-within:${chatId}`;
 function readPartyWithin(chatId: string): PartyWithin | null {
   const kept = readStoredJson(withinKey(chatId)) as Partial<PartyWithin> | null | undefined;
@@ -246,7 +254,11 @@ export function Hd2dTownView({
     index: Hd2dTownIndex;
     byKey: Map<string, string>;
     spotWords: (key: string, info: Hd2dDoor) => string;
+    venues: () => Array<readonly [string, string]>;
+    toldDoor: (words: string, taken: ReadonlySet<string>) => string | null;
   } | null>(null);
+  /** The story itself went through the next door: no visit is told, no minutes are added. */
+  const followingRef = useRef(false);
   const [ready, setReady] = useState(false);
   /** The town's buildings are known, and the party stands where it was left. */
   const [placed, setPlaced] = useState(false);
@@ -614,7 +626,10 @@ export function Hd2dTownView({
             // Before the world's buildings are placed (the first moments of a town), a door is told by its words.
             const worldId = placing?.byKey.get(door.key);
             setBelow(worldId && live.current.canWalk ? belowOf(worldId) : null);
-            if (goingBack || !live.current.canWalk) return;
+            // a door the story already went through: its telling has the minutes, and there is no visit to tell
+            const told = followingRef.current;
+            followingRef.current = false;
+            if (goingBack || told || !live.current.canWalk) return;
             visitMutation.mutate(
               worldId
                 ? { chatId, to: worldId, walked }
@@ -682,8 +697,17 @@ export function Hd2dTownView({
                   earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
                 // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
-                api?.setVenues(indexLib.venueDoors(live.current.town, byKey));
-                placingRef.current = { index, byKey, spotWords: (key, info) => indexLib.spotWords(index, key, info) };
+                api?.setVenues([
+                  ...indexLib.venueDoors(live.current.town, byKey),
+                  ...readToldDoors(chatId, settlementId),
+                ]);
+                placingRef.current = {
+                  index,
+                  byKey,
+                  spotWords: (key, info) => indexLib.spotWords(index, key, info),
+                  venues: () => indexLib.venueDoors(live.current.town, byKey),
+                  toldDoor: (words, taken) => indexLib.toldDoor(index, words, taken, sceneChron),
+                };
                 // For the Places window: what the story knows by name, then the town's own great buildings near its middle.
                 const story = [...byKey].flatMap(([key, id]) => {
                   const name = live.current.town?.buildings.find((each) => each.id === id)?.name;
@@ -829,14 +853,29 @@ export function Hd2dTownView({
         const name = town?.buildings.find((building) => building.id === id)?.name;
         return name ? [[key, name] as const] : [];
       }),
+      ...readToldDoors(chatId, settlementId ?? ""),
       ...places,
     ];
     for (const name of here ? told.toward : [told.place!]) {
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
-      const key = townDoorNamed(name, doors);
+      let key = townDoorNamed(name, doors);
+      const placing = placingRef.current;
+      if (!key && here && placing && settlementId) {
+        const given = readToldDoors(chatId, settlementId);
+        const made = placing.toldDoor(name, new Set([...placing.byKey.keys(), ...given.map(([door]) => door)]));
+        if (made) {
+          key = made;
+          const now: Array<[string, string]> = [...given, [made, name]];
+          writeStoredJson(toldDoorsKey(chatId, settlementId), now);
+          view.setVenues([...placing.venues(), ...now]);
+        }
+      }
       if (!key) continue;
       if (readPartyWithin(chatId)?.key === key) return;
-      if (view.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key)) view.takeWalked(); // the telling's own time counts
+      followingRef.current = told.inside;
+      if (view.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key, told.inside))
+        view.takeWalked(); // the telling's own time counts
+      else followingRef.current = false;
       return;
     }
     if (here && told.leaving) view.stepOut();
