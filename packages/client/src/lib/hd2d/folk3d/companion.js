@@ -190,11 +190,17 @@ export function dressed(kit, L, make) {
   const know = (kind, x) => (typeof x === "string" && CLOTHES[kind].includes(x) ? x : null),
     hex = (h) => (typeof h === "string" && HEX.test(h) ? h : null);
   // the first of the kind who is a woman or a man, as told
-  let base = null;
+  // ...and, told with a weapon and no clothes, not one who goes about in a gown or robes
+  let base = null,
+    second = null;
+  const fights = L.arm && L.arm !== "staff" && !L.top;
   for (let i = 0; i < 24 && !base; i++) {
     const c = make(i);
-    if (typeof L.fem !== "boolean" || !!(c.fem ?? c.face.lashes) === L.fem) base = c;
+    if (typeof L.fem === "boolean" && !!(c.fem ?? c.face.lashes) !== L.fem) continue;
+    if (fights && c.parts?.some((x) => /^bottom:(gown|robes|robeskirt|qun|skirt|hem|robe)$/.test(x))) second ??= c;
+    else base = c;
   }
+  base ??= second;
   base ??= make(0);
   let R = recipeOf({ ...base, fem: L.fem ?? base.fem ?? !!base.face.lashes });
   if (!R) return null;
@@ -288,10 +294,11 @@ export function dressed(kit, L, make) {
         (x) => !(x.startsWith("extra:") && GEAR.arms.includes(x.slice(6))) && !x.startsWith("beard:"),
       ),
     };
-  const wide = R.wide * (L.build === "huge" ? 1.24 : L.build === "wide" ? 1.13 : L.build === "slim" ? 0.93 : 1),
+  const wide = R.wide * (L.build === "huge" ? 1.24 : L.build === "wide" ? 1.19 : L.build === "slim" ? 0.93 : 1),
     tall = kid
       ? 0.64
       : R.tall * (L.build === "huge" ? 1.1 : L.height === "tall" ? 1.06 : L.height === "short" ? 0.92 : 1);
   const F = figureOf(cleanRecipe({ ...R, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
-  return { ...F, ...(base.sheathes ? { sheathes: true } : {}), ...(base.kind ? { kind: base.kind } : {}) };
+  // a sword goes in its sheath outside fights; a spear or a bow stays in the hand
+  return { ...F, ...(base.sheathes && F.held === "one" ? { sheathes: true } : {}), ...(base.kind ? { kind: base.kind } : {}) };
 }

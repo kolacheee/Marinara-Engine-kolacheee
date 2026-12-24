@@ -1,7 +1,7 @@
 // A party member's 3D figure wears what their card says (packages/client/src/lib/figure-look.ts).
 import assert from "node:assert/strict";
 import { figureLook, figureLookQuery } from "../../../packages/client/src/lib/figure-look.js";
-import { foeLook, toldFem } from "../../../packages/client/src/lib/told-look.js";
+import { aboutWithStory, foeLook, toldFem, toldLook } from "../../../packages/client/src/lib/told-look.js";
 
 const medic = figureLook(
   "A tired paramedic in her thirties. She has dark brown hair in a messy bun, brown eyes and wears a grey hoodie over black jeans.",
@@ -63,4 +63,29 @@ const thug = foeLook("Scarred Gray Hat", ["Two men step out, a lean one with a s
 assert.equal(thug?.fem, false, "told as two men");
 assert.equal(toldFem("Zella", ['A thin young man looks up.\n\n[Zella] [main]: "Late."']), false);
 assert.equal(toldFem("Mira", ["Mira nods to him. She smiles."]), true);
+// three foes told in one sentence each keep their own words (Sonnet playtest, 2026-12-24)
+const trio = [
+  "Three figures step out of the fog. Gorran is a bald, heavyset man in a leather apron with a cudgel, Sella has short white hair, a red coat and two knives, and Dunn, a blond young man, wears a green tunic and holds a crossbow.",
+];
+const [gorran, sella, dunn] = ["Gorran", "Sella", "Dunn"].map((name) => foeLook(name, trio)!);
+assert.deepEqual([gorran!.hair, gorran!.arm, gorran!.build, gorran!.top], ["bald", "club", "wide", undefined]);
+assert.deepEqual([sella!.top, sella!.arm, sella!.extras], ["coat", "dirk", undefined]);
+assert.deepEqual([dunn!.top, dunn!.arm, dunn!.build, dunn!.hair], ["tunic", "crossbow", undefined, undefined]);
+assert.notEqual(dunn!.hairColor, sella!.hairColor);
+assert.equal(dunn!.old, undefined);
+const apart = [
+  "Gorran blocks the road. He is bald and wears a leather apron. Beside Gorran, Sella draws two knives. A blond young man named Dunn aims a crossbow, his green tunic torn.",
+];
+assert.equal(foeLook("Gorran", apart)?.hair, "bald");
+assert.equal(foeLook("Gorran", apart)?.arm, undefined);
+assert.equal(foeLook("Sella", apart)?.arm, "dirk");
+assert.deepEqual([foeLook("Dunn", apart)?.top, foeLook("Dunn", apart)?.arm], ["tunic", "crossbow"]);
+assert.equal(foeLook("Gorran", ["Gorran shoves Sella, who wears a red coat."])?.top, undefined);
+assert.match(toldLook("Vell", ["Vell wears an ink-stained Exchequer coat."]), /Exchequer coat/);
+const brenna = figureLook(
+  aboutWithStory("Brenna", "She is a veteran of the northern wars.", [
+    "Brenna, her red hair in a braid, lifts her spear.",
+  ]),
+);
+assert.deepEqual([brenna.hair, brenna.arm], ["plait", "spear"]);
 console.log("figure-look: ok");

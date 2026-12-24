@@ -775,3 +775,13 @@
     animation: none;
   }
 }
+
+/* A check says how it went once its dice have come to rest, not while they still turn. */
+.skill-check-roll:has(.dice-roll-card.is-animated:not(.is-settled, .is-impacting)),
+.skill-check-roll .dice-roll-card.is-animated:not(.is-settled, .is-impacting) {
+  --dice-accent: var(--primary) !important;
+}
+.skill-check-roll:has(.dice-roll-card.is-animated:not(.is-settled, .is-impacting))
+  :is(.skill-check-roll-result, .skill-check-roll-result ~ *) {
+  visibility: hidden;
+}

@@ -1451,3 +1451,7 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
     flex-basis: 100%;
   }
 }
+
+.gm-warn {
+  color: #f2c07a;
+}

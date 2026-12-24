@@ -265,11 +265,18 @@ export function GameInventory({
     () => (showBags && (view.kind === "all" || bagByKey.has(view.key)) ? view : { kind: "all" }),
     [bagByKey, showBags, view],
   );
-  const visibleItems = useMemo(
+  const heldItems = useMemo(
     () =>
       activeView.kind === "all" ? items : items.filter((item) => gameInventoryBagKey(item.holder) === activeView.key),
     [activeView, items],
   );
+  // Coins stand in the purse line over the items, and only there. In one member's own bag they are tiles too: that is
+  // how they change hands.
+  const visibleItems = useMemo(() => {
+    if (activeView.kind !== "all") return heldItems;
+    const coins = new Set((itemBook?.coins ?? []).map((coin) => coin.item));
+    return coins.size ? heldItems.filter((item) => !item.item || !coins.has(item.item)) : heldItems;
+  }, [activeView, heldItems, itemBook]);
   const activeBag = activeView.kind === "bag" ? bagByKey.get(activeView.key) : undefined;
 
   // Mouse: 4px distance threshold so quick clicks still select.
@@ -514,9 +521,7 @@ export function GameInventory({
       };
       known.kinds += 1;
       if (coin.coin!.value === 1) known.smallest = coin.name;
-      const count = visibleItems
-        .filter((item) => item.item === coin.item)
-        .reduce((sum, item) => sum + item.quantity, 0);
+      const count = heldItems.filter((item) => item.item === coin.item).reduce((sum, item) => sum + item.quantity, 0);
       if (count > 0) known.coins.push({ name: coin.name, count, value: coin.coin!.value });
       known.worth += count * coin.coin!.value;
       families.set(family, known);
@@ -524,7 +529,7 @@ export function GameInventory({
     return [...families.values()]
       .filter((family) => family.coins.length > 0)
       .map((family) => ({ ...family, coins: family.coins.sort((a, b) => b.value - a.value) }));
-  }, [itemBook, visibleItems]);
+  }, [itemBook, heldItems]);
   // The picker is offered only with something to offer; a ruleset that takes only its own items has
   // no typed-in name to add.
   const picksItems = Boolean(itemBook && rulesetDefinition && onAddRulesetItems);

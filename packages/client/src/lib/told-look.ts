@@ -15,6 +15,7 @@ const sentencesOf = (text: string) =>
   text
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/["“”][^"“”]*["“”]/g, " ")
+    .replace(/[*_]+/g, "")
     .split(/(?<=[.!?])\s+|\n+/);
 
 /** The words of a name somebody can be found in the story by; of a long one the last, which the others of their kind
@@ -26,6 +27,74 @@ const wordsOf = (name: string) => {
     .filter((word) => word.length > 2 && !NO_NAME.has(word));
   return words.length > 2 ? words.slice(-1) : words;
 };
+
+const JOINS = /(?:[,;:\u2013\u2014]|(?<!\p{L})(?:and|while|then|but|with|beside|behind|as|or))\s*$/iu;
+/** A name in the middle of a sentence: a capital word (and those after it) that nothing around it makes a thing's. */
+const CAPITAL =
+  /(?<![\p{L}'’-])\p{Lu}['’]?\p{L}(?:[\p{L}-]|['’](?!s(?!\p{L})))*(?:\s\p{Lu}(?:[\p{L}-]|['’](?!s(?!\p{L})))+)*/gu;
+/** Words that open a sentence with a capital and are nobody. */
+const OPENERS =
+  /^(?:an?|the|this|that|these|those|his|her|their|its|your|you|he|she|they|it|we|one|two|three|four|another|both|each|all|some|none|behind|beside|before|after|across|above|below|beyond|under|near|next|nearby|inside|outside|at|in|on|by|from|with|to|of|for|and|but|or|so|then|now|when|while|where|as|if|there|here|only|still|just|even|once|suddenly|finally|meanwhile|somewhere|nothing|something|someone|somebody)$/i;
+
+/** Who a sentence speaks of, in order, and where the words about each begin: "a bald man named Gorran, in an apron" from
+ *  its "a", "Sella has white hair" from her name. The first one has the words before them too. */
+function peopleIn(sentence: string, self: RegExp): Array<{ from: number; own: boolean }> {
+  const found: Array<{ from: number; own: boolean }> = [];
+  for (const match of sentence.matchAll(CAPITAL)) {
+    const before = sentence.slice(0, match.index);
+    const after = sentence.slice(match.index + match[0].length);
+    const own = self.test(match[0]);
+    if (!own) {
+      const opens = !before.trim();
+      const words = match[0].split(/\s/);
+      if (opens && words.length === 1 && OPENERS.test(words[0]!)) continue;
+      // the word that opens a sentence is a name only where something is said of it as of somebody
+      if (opens && !/^(?:,|['’]s\s|\s(?:is|was|has|had|wears|carries|holds|\p{Ll}+s)\s)/u.test(after)) continue;
+      // "an Exchequer coat", "ink-stained Exchequer grey": a thing's name and nobody's
+      if (!opens && !JOINS.test(before) && !/^(?:,|\s(?:who|with|in|is|was|has|wears|carries)\s)/u.test(after))
+        continue;
+    }
+    // "a blond young man, Dunn" and "a thin woman named Sella" begin with their looks
+    const lead =
+      /(?:^|[,;:\u2013\u2014]\s*|\s)((?:an?|the|one|another)\s[^,;:\u2013\u2014.]{1,70}?(?:,|\s(?:named|called))?\s*)$/iu.exec(
+        before,
+      );
+    const from =
+      lead && /(?:,|named|called)\s*$/.test(lead[1]!) && PERSON.test(lead[1]!)
+        ? match.index - lead[1]!.length
+        : match.index;
+    found.push({ from: Math.max(from, 0), own });
+  }
+  // a name written small ("the lantern road tough"), or in capitals
+  if (!found.some((each) => each.own)) {
+    const at = self.exec(sentence);
+    if (at) found.push({ from: at.index, own: true });
+  }
+  found.sort((a, b) => a.from - b.from);
+  if (found[0]) found[0].from = 0;
+  return found;
+}
+
+/** The words of the story that are about one person: of a sentence that speaks of several only their own part, and the
+ *  "He ..." that follows where it goes on about them. */
+function wordsAbout(self: RegExp, sentences: readonly string[], at: number): string {
+  const sentence = sentences[at]!;
+  if (self.test(sentence)) {
+    const people = peopleIn(sentence, self);
+    return people
+      .map(({ from, own }, i) => (own ? sentence.slice(from, people[i + 1]?.from) : ""))
+      .filter(Boolean)
+      .join(" ")
+      .replace(/[\s,;:\u2013\u2014]+(?:and|while|then|but|with|beside|behind|as|or)?\s*$/u, "")
+      .trim();
+  }
+  if (at < 1 || !/^\s*(?:he|she|they)\b/i.test(sentence) || !self.test(sentences[at - 1]!)) return "";
+  // after a sentence about several, "He" is whoever it was mostly about: the first
+  if (!peopleIn(sentences[at - 1]!, self)[0]?.own) return "";
+  // up to the next name: "He nods to Sella, whose red coat..."
+  const next = [...sentence.matchAll(CAPITAL)].find((match) => match.index > 0 && !OPENERS.test(match[0]));
+  return sentence.slice(0, next?.index);
+}
 
 /** Who the narration had just shown when somebody first spoke ("A thin young man looks up." and then their words). */
 function shownBefore(name: string, story: readonly string[]): string {
@@ -67,7 +136,7 @@ export function toldFem(name: string, story: readonly string[]): boolean | undef
         count(called && PERSON.exec(called[1]!), 4);
         // up to the next name, which the word after it may be about
         count(THEIRS.exec(after.split(/\s\p{Lu}/u)[0]!.slice(0, 60)), 1);
-      } else if (at > 0 && named.test(sentences[at - 1]!)) count(/^\s*(?:(he)|(she))\b/i.exec(sentence), 2);
+      } else if (wordsAbout(named, sentences, at)) count(/^\s*(?:(he)|(she))\b/i.exec(sentence), 2);
     });
   }
   return she === he ? undefined : she > he;
@@ -83,12 +152,11 @@ export function toldLook(name: string, story: readonly string[]): string {
   const told: string[] = [shownBefore(name, story)].filter(Boolean);
   for (const text of story) {
     const sentences = sentencesOf(text);
-    sentences.forEach((sentence, at) => {
-      const theirs =
-        named.test(sentence) || (at > 0 && /^\s*(?:he|she|they)\b/i.test(sentence) && named.test(sentences[at - 1]!));
-      if (!theirs || told.length > 3) return;
-      const { fem: _fem, ...looks } = figureLook(sentence);
-      if (Object.keys(looks).length) told.push(sentence.trim());
+    sentences.forEach((_, at) => {
+      if (told.length > 3) return;
+      const theirs = wordsAbout(named, sentences, at);
+      const { fem: _fem, ...looks } = figureLook(theirs);
+      if (Object.keys(looks).length) told.push(`${theirs.replace(/[.!?]+$/, "")}.`);
     });
     if (told.length > 3) break;
   }
@@ -109,7 +177,17 @@ export const nameLook = (name: string, kit?: string | null) =>
  *  man or a woman. */
 export function aboutWithStory(name: string, about: string | undefined, story: readonly string[]): string | undefined {
   const known = figureLook(about);
-  if (known.fem !== undefined) return about;
+  if (known.fem !== undefined) {
+    // a card that says who they are but not all of how they look: the story's words fill in the rest, and only that
+    const more = toldLook(name, story)
+      .split(/(?<=[.!?])\s+/)
+      .filter((words) => {
+        const { fem: _fem, folk: _folk, ...looks } = figureLook(words);
+        const parts = Object.keys(looks) as Array<keyof FigureLook>;
+        return parts.length > 0 && parts.every((part) => known[part] === undefined);
+      });
+    return more.length ? [about, ...more].join(" ") : about;
+  }
   const fem = Object.keys(known).length ? toldFem(name, story) : undefined;
   const told = Object.keys(known).length
     ? fem === undefined

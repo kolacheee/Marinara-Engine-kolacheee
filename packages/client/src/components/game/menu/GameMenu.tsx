@@ -21,7 +21,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { companyFromMetadata, readMarinaraCardProgression, type GameWorld } from "@marinara-engine/shared";
+import {
+  companyFromMetadata,
+  gameLoyaltyBand,
+  gameLoyaltyBook,
+  gameLoyaltyOf,
+  readMarinaraCardProgression,
+  type GameWorld,
+} from "@marinara-engine/shared";
 import { useBackDismiss } from "../../../hooks/use-back-dismiss";
 import { useChat } from "../../../hooks/use-chats";
 import { useOverworld } from "../../../hooks/use-game";
@@ -379,7 +386,14 @@ function MainPage({
   const sheets = usePartySpriteSheets();
   const { data: chat } = useChat(chatId);
   const [picked, setPicked] = useState<string | null>(null);
-  const news = companyFromMetadata((chat?.metadata ?? {}) as Record<string, unknown>).news ?? [];
+  const metadata = (chat?.metadata ?? {}) as Record<string, unknown>;
+  const news = companyFromMetadata(metadata).news ?? [];
+  // whoever has said they will go stands first, as long as they still think of it
+  const loyalty = gameLoyaltyBook(metadata);
+  const leaving = [...members, ...(roster?.reserves ?? [])].filter(({ name }) => {
+    const held = gameLoyaltyOf(loyalty, name);
+    return held.warned !== undefined && gameLoyaltyBand(held.value) === "leaving";
+  });
   const swapOut = editing ? members.find((member) => member.id === picked) : undefined;
   return (
     <>
@@ -409,7 +423,12 @@ function MainPage({
                 <small>
                   {role.name && role.level
                     ? t("game.menu.classLevel", { name: role.name, level: role.level })
-                    : (role.name ?? (role.level ? t("game.menu.level", { level: role.level }) : ""))}
+                    : (role.name ??
+                      (role.level
+                        ? t("game.menu.level", { level: role.level })
+                        : storedCard
+                          ? t("game.menu.noClass")
+                          : ""))}
                 </small>
               </span>
               <span className="gm-member__bars">
@@ -459,6 +478,11 @@ function MainPage({
             <p className="gm-muted">{t("game.menu.questNone")}</p>
           )}
           <h3>{t("game.menu.news")}</h3>
+          {leaving.map((one) => (
+            <p key={one.id} className="gm-warn">
+              {t("game.menu.newsLeaving", { name: one.name })}
+            </p>
+          ))}
           {news.length ? (
             news
               .slice(-3)
@@ -468,7 +492,7 @@ function MainPage({
                   {one.text}
                 </p>
               ))
-          ) : (
+          ) : leaving.length ? null : (
             <p className="gm-muted">{t("game.menu.newsNone")}</p>
           )}
           <CombatPracticeLink />
