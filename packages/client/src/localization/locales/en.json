@@ -6153,6 +6153,7 @@
   "game.company.ordersSeller": "Selling needs someone of the company posted here on the Sell job, at a shop or stall.",
   "game.company.ordersSeller_today": "Selling needs someone of the company posted here on the Sell job, at a shop or market stand.",
   "game.company.payRansom": "Pay the ransom ({{price}})",
+  "game.company.partyAt": "The party is in {{place}}",
   "game.company.permit.day": "Permit for a day · {{price}}",
   "game.company.permit.season": "Permit for a season · {{price}}",
   "game.company.permit.week": "Permit for a week · {{price}}",

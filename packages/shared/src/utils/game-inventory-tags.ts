@@ -683,7 +683,8 @@ export function applyGameInventoryTags(
           );
           if (!paid.ok) {
             unpaid.add(inventoryBagKey(request.who));
-            return serializeInventoryTag(answered, { ok: false, reason: paid.reason });
+            // with the price, so the story can say what was asked (Sonnet fantasy playtest, 2026-12-24)
+            return serializeInventoryTag({ ...answered, price: quote.price }, { ok: false, reason: paid.reason });
           }
           let after = paid.stacks;
           const bought: GameInventoryJournalEntry[] = [];

@@ -61,7 +61,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
       ) : null}
       {/* beside the place, so nothing below moves under the pointer between two clicks */}
       <p className="gm-proprow">
-        <span>{data?.placeName}</span>
+        <span>{data?.placeName ? t("game.company.partyAt", { place: data.placeName }) : null}</span>
         <small role="status">{change.isSuccess ? t("game.company.saved") : null}</small>
       </p>
       {data ? (

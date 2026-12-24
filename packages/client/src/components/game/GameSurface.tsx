@@ -26,7 +26,6 @@ import {
   worldElementSet,
   worldKitArtFamily,
   worldSceneLike,
-  lastGamePlace,
   type WorldElementSet,
   gameInventoryBags,
   gameInventoryBagKey,
@@ -75,6 +74,7 @@ import {
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
+import { townTold } from "../../lib/town-told";
 import { chosenGameSetting } from "../../lib/game-setting";
 import { CHAT_MODE_OPTIONS } from "../chat/ChatModeSelectorModal";
 import { readBlobAsDataUrl } from "../../lib/read-file";
@@ -2520,9 +2520,6 @@ function sheetGameCard(card: Record<string, unknown>) {
 }
 
 /** Battlefields that lie outside any town's streets. */
-/** The player says the party goes out of where it is. */
-const LEAVING =
-  /\b(?:leaves?|leaving|exits?|(?:go|goes|step|steps|walk|walks|head|heads) (?:back )?(?:out|outside|to))\b/iu;
 const OUT_OF_TOWN = new Set([
   "forest",
   "desert",
@@ -9890,12 +9887,11 @@ function GameSurfaceComponent({
     !replayActive;
   // The town the party is in is the overworld's other side: entered from it, left to it.
   const townShown = overworldShown && chatMeta.gameWorldView === "town";
-  const townTold = useMemo(() => {
-    const place = latestAssistantMsg ? lastGamePlace([latestAssistantMsg.content]) : null;
-    if (!place?.name) return null;
-    const until = messages.findIndex((message) => message.id === latestAssistantMsg?.id);
+  const toldInTown = useMemo(() => {
+    if (!latestAssistantMsg) return null;
+    const until = messages.findIndex((message) => message.id === latestAssistantMsg.id);
     const asked = messages.slice(0, Math.max(0, until)).findLast((message) => message.role === "user")?.content ?? "";
-    return { place: place.name, leaving: !place.newDay && LEAVING.test(asked) };
+    return townTold(latestAssistantMsg.content, asked);
   }, [latestAssistantMsg, messages]);
   const setWorldView = useCallback(
     (view: "overworld" | "scene" | "town") => updateChatMetadata.mutate({ id: activeChatId, gameWorldView: view }),
@@ -15426,7 +15422,7 @@ function GameSurfaceComponent({
                               chatId={view.chatId}
                               game={view.game}
                               turnKey={view.turnKey}
-                              told={townTold}
+                              told={toldInTown}
                               time={view.time}
                               clockRunning={view.clockRunning}
                               canWalk={view.canWalk}
