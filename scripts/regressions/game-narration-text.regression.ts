@@ -24,6 +24,11 @@ assert.equal(stripUnknownBracketTags('A [unknown: {"quoted": "]", "nested": [1,2
 // An apostrophe inside a word is no quote: the tag still ends at its `]`, and the tags after it go too.
 assert.equal(stripUnknownBracketTags(`[bg: an inn on Keep Hill's slope]\n[ambient: a kettle]\nFog.`), "\n\nFog.");
 assert.equal(stripUnknownBracketTags(`A [x: name='Una' says hi] B`), "A  B");
+// So is one closing a plural possessive ("travellers' luggage"), which used to leave the widget tags after it in the story.
+assert.equal(
+  stripUnknownBracketTags(`[ambient: travellers' luggage wheels]\nThe Gate.\n[widget: leads, add: "Gate toll"]`),
+  "\nThe Gate.\n",
+);
 assert.equal(stripBalancedTag('A [choices: ["one", "two"]] B [choices: []] C', "[choices:"), "A  B  C");
 assert.equal(stripBalancedTag("A [choices: broken [choices: []] B", "[choices:"), "A [choices: broken  B");
 assert.equal(stripMapUpdateTag("Before [map_update: broken\nAfter"), "Before After");

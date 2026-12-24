@@ -40,9 +40,10 @@ export function stripUnknownBracketTags(text: string, keep?: (tagName: string) =
             if (c === inString) inString = null;
             continue;
           }
-          // An apostrophe inside a word ("Keep Hill's slope") opens no string: taken for one, it hid the tag's `]`
-          // and every tag after it was shown in the story (playtest, 2026-12-23: [bg:] and [ambient:] in the box).
-          const inWord = c === "'" && /\p{L}/u.test(text[k - 1] ?? "") && /\p{L}/u.test(text[k + 1] ?? "");
+          // An apostrophe after a letter or digit ("Keep Hill's slope", "travellers' luggage") opens
+          // no string: taken for one, it hid the tag's `]` and every tag after it was shown in the story
+          // (playtests, 2026-12-23: [bg:] and [ambient:] in the box; 2026-12-24: [ambient:] and [widget:]).
+          const inWord = c === "'" && /[\p{L}\p{N}]/u.test(text[k - 1] ?? "");
           if ((c === '"' || c === "'") && !inWord) {
             inString = c;
             continue;
