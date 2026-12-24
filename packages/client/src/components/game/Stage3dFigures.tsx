@@ -5,7 +5,7 @@ import type { Stage3dApi } from "../../lib/board3d/stage";
 import { prefersReducedMotion } from "../../lib/reduced-motion";
 import { BoardPlaceContext } from "./Board3dBackdrop";
 import { foeFigure, useCreaturePacks } from "./CreatureArt";
-import { usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { useFoeTelling, usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
 import { weakDevice } from "../../lib/weak-device";
 
@@ -56,6 +56,7 @@ export function Stage3dFigures({
   const packs = useCreaturePacks();
   const partyArt = usePartySpriteArt();
   const beastOf = usePartyBeast();
+  const telling = useFoeTelling();
   const kit = usePartySpriteKit();
   const place = useContext(BoardPlaceContext);
   const hour = indoors || place.dungeonSet ? null : (place.light ?? null);
@@ -87,6 +88,7 @@ export function Stage3dFigures({
           kit,
           creature: art?.creature.id ?? null,
           size: art?.creature.size ?? null,
+          ...telling(one.name),
         },
       };
     }),

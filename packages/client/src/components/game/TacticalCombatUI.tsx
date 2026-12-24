@@ -1,4 +1,4 @@
-import { usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { useFoeTelling, usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useUIStore } from "../../stores/ui.store";
 import { CombatAiControls } from "./CombatAiControls";
@@ -1327,6 +1327,7 @@ export function TacticalCombatUI({
   const creaturePacks = useCreaturePacks();
   const partySpriteArt = usePartySpriteArt();
   const beastOf = usePartyBeast();
+  const telling = useFoeTelling();
   const kitId = usePartySpriteKit();
   const facings = useCreatureFacings(
     renderUnits.map(({ unit, x, y }) => ({ id: unit.id, x, y, side: unit.side })),
@@ -1368,7 +1369,7 @@ export function TacticalCombatUI({
               ? art
                 ? { png: art.pack.sheets[0]?.png ?? null }
                 : { png: null, ally: plain, seat: seats.get(unit.id) ?? 0 }
-              : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null }),
+              : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null, ...telling(unit.name) }),
           },
           flying: unit.movementMode === "fly",
           jump: unit.movementMode === "teleport",

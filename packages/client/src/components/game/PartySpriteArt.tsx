@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@marinara-engine/shared";
-import { figureLookQuery, type EquippedWeapon } from "../../lib/figure-look";
+import { figureLookQuery, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { withBeast } from "../../lib/tamed-beast";
 import { decodePartySprite } from "../../lib/party-sprite-image";
 import { defaultPartySpriteArt, findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
@@ -26,6 +26,13 @@ export const usePartySpriteArt = () => useContext(PartySpriteContext);
 const PartySpriteSheetsContext = createContext<readonly (string | null)[] | undefined>(undefined);
 /** Validated card sheets or kit defaults in party order; undefined outside a game preserves the legacy party. */
 export const usePartySpriteSheets = () => useContext(PartySpriteSheetsContext);
+/** What is known of a foe by name: what the story says they look like, and whether several here go by that name. */
+export interface FoeTelling {
+  look?: FigureLook;
+  many?: boolean;
+}
+export const FoeTellingContext = createContext<(name: string) => FoeTelling>(() => ({}));
+export const useFoeTelling = () => useContext(FoeTellingContext);
 const PartyBeastContext = createContext<(id: string, name: string) => string | undefined>(() => undefined);
 /** The tamed beast at a party member's side, for a fight to draw beside them. */
 export const usePartyBeast = () => useContext(PartyBeastContext);

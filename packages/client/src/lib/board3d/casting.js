@@ -1,17 +1,31 @@
 // @ts-nocheck
 // Who stands on the 3D board: which 3D body a fighter of the bestiary, of a party or of a setting gets.
-import { Solo, TAILOR } from '../hd2d/folk3d/folk.js';
-import { creature, CREATURES } from '../hd2d/folk3d/creatures.js';
-import '../hd2d/folk3d/oddities.js';
-import { foe, FOES } from '../hd2d/folk3d/foes.js';
-import { makeKin, PEOPLES } from '../hd2d/folk3d/peoples.js';
-import { readRecipe } from '../hd2d/folk3d/recipe.js';
-import { isStock, standIn } from '../hd2d/folk3d/stand-in.js';
+import { Solo, TAILOR } from "../hd2d/folk3d/folk.js";
+import { creature, CREATURES } from "../hd2d/folk3d/creatures.js";
+import "../hd2d/folk3d/oddities.js";
+import { foe, FOES } from "../hd2d/folk3d/foes.js";
+import { makeKin, PEOPLES } from "../hd2d/folk3d/peoples.js";
+import { readRecipe } from "../hd2d/folk3d/recipe.js";
+import { dressed } from "../hd2d/folk3d/companion.js";
+import { isStock, standIn } from "../hd2d/folk3d/stand-in.js";
 
 /** A creature of the bestiary -> its body. `kind:people` dresses one of the foes (foes.js) as one of the peoples
  *  (peoples.js); `=body` is a creature (creatures.js). After it: slot=colour, tall=, wide=. */
 const CAST = {};
-const cast = (text) => { for (const line of text.trim().split('\n')) { const [ids, body, ...more] = line.trim().split(/\s+/), col = {}, opt = {}; for (const m of more) { const [k, v] = m.split('='); if (/^#/.test(v)) col[k] = v; else opt[k] = /^[\d.]+$/.test(v) ? +v : v; } const [kind, race] = body.replace('=', '').split(':'); for (const id of ids.split(',')) CAST[id] = { beast: body[0] === '=', kind, race, col, ...opt }; } };
+const cast = (text) => {
+  for (const line of text.trim().split("\n")) {
+    const [ids, body, ...more] = line.trim().split(/\s+/),
+      col = {},
+      opt = {};
+    for (const m of more) {
+      const [k, v] = m.split("=");
+      if (/^#/.test(v)) col[k] = v;
+      else opt[k] = /^[\d.]+$/.test(v) ? +v : v;
+    }
+    const [kind, race] = body.replace("=", "").split(":");
+    for (const id of ids.split(",")) CAST[id] = { beast: body[0] === "=", kind, race, col, ...opt };
+  }
+};
 // people as they are
 cast(`
 acolyte acolyte
@@ -367,48 +381,246 @@ lamia priest:naga skin=#d0a878
 merrow tribalwarrior:sharkfolk skin=#5a8a78 wide=1.2
 siege-walker heavytrooper:robot wide=1.3
 `);
-for (const [c, col] of Object.entries({ red: {}, black: { skin: '#3a3842', fur: '#6a5c78', inner: '#8a8494' }, blue: { skin: '#3a5a9c', fur: '#80a8e0', inner: '#d8d0b0' }, green: { skin: '#3e7a48', fur: '#8ab84c', inner: '#d8dc9c' }, white: { skin: '#dfe6ec', fur: '#a8c4d8', inner: '#ffffff' }, brass: { skin: '#b08a40', fur: '#d8a850', inner: '#f0dca0' }, bronze: { skin: '#8a5e30', fur: '#4c8a70', inner: '#e0b878' }, copper: { skin: '#b0603a', fur: '#5aa088', inner: '#e8b088' }, gold: { skin: '#d8a838', fur: '#f0d070', inner: '#fff0b8' }, silver: { skin: '#a8b2c0', fur: '#d8e0ea', inner: '#f0f4f8' } }))
-  for (const id of [`${c}-dragon-wyrmling`, `young-${c}-dragon`, `adult-${c}-dragon`, `ancient-${c}-dragon`]) CAST[id] = { beast: true, kind: 'dragon', col, el: { black: 'acid', copper: 'acid', blue: 'lightning', bronze: 'lightning', green: 'poison', white: 'ice', silver: 'ice' }[c] ?? 'fire' };
+for (const [c, col] of Object.entries({
+  red: {},
+  black: { skin: "#3a3842", fur: "#6a5c78", inner: "#8a8494" },
+  blue: { skin: "#3a5a9c", fur: "#80a8e0", inner: "#d8d0b0" },
+  green: { skin: "#3e7a48", fur: "#8ab84c", inner: "#d8dc9c" },
+  white: { skin: "#dfe6ec", fur: "#a8c4d8", inner: "#ffffff" },
+  brass: { skin: "#b08a40", fur: "#d8a850", inner: "#f0dca0" },
+  bronze: { skin: "#8a5e30", fur: "#4c8a70", inner: "#e0b878" },
+  copper: { skin: "#b0603a", fur: "#5aa088", inner: "#e8b088" },
+  gold: { skin: "#d8a838", fur: "#f0d070", inner: "#fff0b8" },
+  silver: { skin: "#a8b2c0", fur: "#d8e0ea", inner: "#f0f4f8" },
+}))
+  for (const id of [`${c}-dragon-wyrmling`, `young-${c}-dragon`, `adult-${c}-dragon`, `ancient-${c}-dragon`])
+    CAST[id] = {
+      beast: true,
+      kind: "dragon",
+      col,
+      el:
+        {
+          black: "acid",
+          copper: "acid",
+          blue: "lightning",
+          bronze: "lightning",
+          green: "poison",
+          white: "ice",
+          silver: "ice",
+        }[c] ?? "fire",
+    };
 
 /** The people of each setting, by what they are called; the first is anybody. */
 const FOLK = {
-  high_fantasy: [['bandit', /./], ['banditcaptain', /captain|chief|leader|boss/i], ['knight', /knight|paladin|champion/i], ['guard', /guard|watch|sentry|sentinel|warden/i], ['soldier', /soldier|warrior|fighter|sellsword|mercenar|swordsman|duel/i], ['scout', /archer|scout|hunter|ranger|bow/i], ['mage', /mage|wizard|sorcer|witch|warlock/i], ['priest', /priest|cleric|healer|monk/i], ['cultist', /cult|acolyte|zealot/i], ['assassin', /assassin|rogue|cutthroat|thief|ninja|killer/i], ['berserker', /berserk|barbarian|raider|marauder/i], ['thug', /thug|brute|bruiser|ruffian|goon/i], ['executioner', /execution|jailer|headsman/i], ['noble', /noble|lord|lady|duke|baron|prince/i], ['commoner', /farmer|commoner|villager|peasant|merchant/i]],
-  the_1920s: [['hood', /./], ['gangster', /gangster|tommy|drum|soldier|heavy|lieutenant/i], ['gunman', /gunman|gunsel|shooter|hitman|detective|agent|killer|stick/i], ['mobboss', /boss|don\b|captain|kingpin|chief|ringleader/i], ['beatcop', /cop|police|officer|guard|warden|deputy|sheriff/i]],
-  modern_day: [['punk', /./], ['robber', /robber|thief|burglar|crook|dealer/i], ['enforcer', /enforcer|bodyguard|agent|boss|hitman|suit/i], ['riotcop', /riot|police|cop|officer|guard|swat/i], ['gunner', /gun|soldier|mercenar|shooter|sniper|militia/i]],
-  cyberpunk: [['ganger', /./], ['netblade', /ninja|blade|netrunner|hacker|assassin|samurai|runner/i], ['corpsec', /corp|security|guard|soldier|officer|agent|trooper/i], ['chromebrute', /brute|heavy|enforcer|boss|chrome|borg/i]],
-  space_opera: [['pirate', /./], ['trooper', /trooper|soldier|marine|guard|security|officer|patrol/i], ['heavytrooper', /heavy|sergeant|captain|commander|elite/i], ['voidblade', /blade|assassin|cult|monk|knight|duel|acolyte/i]],
-  post_apocalyptic: [['raider', /./], ['scrapgunner', /gun|shooter|sniper|rifle/i], ['waster', /cannibal|scav|wast|mutant|ghoul|cult/i], ['warlord', /warlord|boss|chief|leader|captain/i]],
-  wuxia_xianxia: [['brigand', /./], ['blackninja', /ninja|assassin|shadow|killer|spy/i], ['imperial', /guard|soldier|imperial|officer|captain|constable/i], ['swordmaster', /master|sword|disciple|adept|elder|duel/i]],
+  high_fantasy: [
+    ["bandit", /./],
+    ["banditcaptain", /captain|chief|leader|boss/i],
+    ["knight", /knight|paladin|champion/i],
+    ["guard", /guard|watch|sentry|sentinel|warden/i],
+    ["soldier", /soldier|warrior|fighter|sellsword|mercenar|swordsman|duel/i],
+    ["scout", /archer|scout|hunter|ranger|bow/i],
+    ["mage", /mage|wizard|sorcer|witch|warlock/i],
+    ["priest", /priest|cleric|healer|monk/i],
+    ["cultist", /cult|acolyte|zealot/i],
+    ["assassin", /assassin|rogue|cutthroat|thief|ninja|killer/i],
+    ["berserker", /berserk|barbarian|raider|marauder/i],
+    ["thug", /thug|brute|bruiser|ruffian|goon/i],
+    ["executioner", /execution|jailer|headsman/i],
+    ["noble", /noble|lord|lady|duke|baron|prince/i],
+    ["commoner", /farmer|commoner|villager|peasant|merchant/i],
+  ],
+  the_1920s: [
+    ["hood", /./],
+    ["gangster", /gangster|tommy|drum|soldier|heavy|lieutenant/i],
+    ["gunman", /gunman|gunsel|shooter|hitman|detective|agent|killer|stick/i],
+    ["mobboss", /boss|don\b|captain|kingpin|chief|ringleader/i],
+    ["beatcop", /cop|police|officer|guard|warden|deputy|sheriff/i],
+  ],
+  modern_day: [
+    ["punk", /./],
+    ["robber", /robber|thief|burglar|crook|dealer/i],
+    ["enforcer", /enforcer|bodyguard|agent|boss|hitman|suit/i],
+    ["riotcop", /riot|police|cop|officer|guard|swat/i],
+    ["gunner", /gun|soldier|mercenar|shooter|sniper|militia/i],
+  ],
+  cyberpunk: [
+    ["ganger", /./],
+    ["netblade", /ninja|blade|netrunner|hacker|assassin|samurai|runner/i],
+    ["corpsec", /corp|security|guard|soldier|officer|agent|trooper/i],
+    ["chromebrute", /brute|heavy|enforcer|boss|chrome|borg/i],
+  ],
+  space_opera: [
+    ["pirate", /./],
+    ["trooper", /trooper|soldier|marine|guard|security|officer|patrol/i],
+    ["heavytrooper", /heavy|sergeant|captain|commander|elite/i],
+    ["voidblade", /blade|assassin|cult|monk|knight|duel|acolyte/i],
+  ],
+  post_apocalyptic: [
+    ["raider", /./],
+    ["scrapgunner", /gun|shooter|sniper|rifle/i],
+    ["waster", /cannibal|scav|wast|mutant|ghoul|cult/i],
+    ["warlord", /warlord|boss|chief|leader|captain/i],
+  ],
+  wuxia_xianxia: [
+    ["brigand", /./],
+    ["blackninja", /ninja|assassin|shadow|killer|spy/i],
+    ["imperial", /guard|soldier|imperial|officer|captain|constable/i],
+    ["swordmaster", /master|sword|disciple|adept|elder|duel/i],
+  ],
 };
 /** Names for people who live by robbing others: the setting's own first sort, armed, never a passer-by in good robes. */
-const ROUGH = /raider|bandit|brigand|pirate|robber|outlaw|marauder|reaver|looter|smuggler|poacher|highway|thug|goon|ruffian|cutthroat|mugger|hooligan|gang/i;
+const ROUGH =
+  /raider|bandit|brigand|pirate|robber|outlaw|marauder|reaver|looter|smuggler|poacher|highway|thug|goon|ruffian|cutthroat|mugger|hooligan|gang|\btoughs?\b|\bbravos?\b|\bbull(?:y|ies)\b/i;
 /** not somebody's calling unless their name says so */
-const LAWFUL = 'guard knight priest noble commoner executioner beatcop riotcop corpsec trooper heavytrooper imperial'.split(' ');
-const dice = (s) => { let x = (Math.abs(s) * 48271 + 11) % 2147483647 || 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
-const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
+const LAWFUL =
+  "guard knight priest noble commoner executioner beatcop riotcop corpsec trooper heavytrooper imperial".split(" ");
+const dice = (s) => {
+  let x = (Math.abs(s) * 48271 + 11) % 2147483647 || 7;
+  return () => (x = (x * 16807) % 2147483647) / 2147483647;
+};
+const hash = (s) => {
+  let h = 7;
+  for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 99991;
+  return h;
+};
 
-const words = (s) => String(s ?? '').toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/ves$/, 'f').replace(/(?<![su])s$/, '') : w)); let NAMES = null; const named = new Map();
+const words = (s) =>
+  String(s ?? "")
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean)
+    .map((w) => (w.length > 3 ? w.replace(/ves$/, "f").replace(/(?<![su])s$/, "") : w));
+let NAMES = null;
+const named = new Map();
 /** The bestiary entry someone's name speaks of ("Gnoll Brute" -> gnoll): the one that takes up most of the name. */
-function byName(name) { if (!name) return null; if (named.has(name)) return named.get(name); NAMES ??= Object.keys(CAST).map((id) => [id, words(id)]).sort((a, b) => b[1].length - a[1].length || b[0].length - a[0].length);
-  const has = new Set(words(name)), hit = NAMES.find(([, w]) => w.every((x) => has.has(x)))?.[0] ?? null; named.set(name, hit); return hit; }
+function byName(name) {
+  if (!name) return null;
+  if (named.has(name)) return named.get(name);
+  NAMES ??= Object.keys(CAST)
+    .map((id) => [id, words(id)])
+    .sort((a, b) => b[1].length - a[1].length || b[0].length - a[0].length);
+  const has = new Set(words(name)),
+    hit = NAMES.find(([, w]) => w.every((x) => has.has(x)))?.[0] ?? null;
+  named.set(name, hit);
+  return hit;
+}
 
 /** Bodies for tamed beasts whose names the bestiary doesn't hold: what a word in the name speaks of, else the family's own. */
-const TAME = [[/hornet|wasp/, /swarm/, 'swarm-of-wasps'], [/hornet|wasp|\bbee/, 'giant-wasp'], [/swarm|brood/, /rat|gnaw|cellar/, 'swarm-of-rats'], [/crow|rook|raven|magpie/, 'raven'], [/buzzard|condor|carrion/, 'vulture'], [/crane|swan|goose|heron|stork/, 'bladefeather-crane'], [/centipede|leg\b/, 'giant-centipede'], [/roach|scuttl/, 'glass-roach'], [/mite|tick/, 'mire-tick'], [/beetle|chitin|lancer/, 'giant-fire-beetle'], [/weaver|spider/, 'giant-spider'], [/viper|adder|snake|serpent/, 'poisonous-snake'], [/coil|eel|python|cobra|swallower/, 'constrictor-snake'], [/toad|frog/, 'giant-toad'], [/larva|hatchling/, 'vent-larva'], [/ape|monkey/, 'ape'], [/\bcat\b|panther|lynx|leopard/, 'panther'], [/dog|hound|cur\b|mutt|lurcher|k-9|stray/, 'mastiff'], [/hog|pig|tusk/, 'boar'], [/hulk|bear/, 'brown-bear'], [/rat|gnaw/, 'giant-rat'], [/wolf|lupine/, 'wolf']];
-const TAME_KIND = { gnawer: 'giant-rat', hound: 'mastiff', tusker: 'boar', 'great-beast': 'brown-bear', raptor: 'eagle', stinger: 'giant-wasp', serpent: 'constrictor-snake', stalker: 'dire-wolf' };
+const TAME = [
+  [/hornet|wasp/, /swarm/, "swarm-of-wasps"],
+  [/hornet|wasp|\bbee/, "giant-wasp"],
+  [/swarm|brood/, /rat|gnaw|cellar/, "swarm-of-rats"],
+  [/crow|rook|raven|magpie/, "raven"],
+  [/buzzard|condor|carrion/, "vulture"],
+  [/crane|swan|goose|heron|stork/, "bladefeather-crane"],
+  [/centipede|leg\b/, "giant-centipede"],
+  [/roach|scuttl/, "glass-roach"],
+  [/mite|tick/, "mire-tick"],
+  [/beetle|chitin|lancer/, "giant-fire-beetle"],
+  [/weaver|spider/, "giant-spider"],
+  [/viper|adder|snake|serpent/, "poisonous-snake"],
+  [/coil|eel|python|cobra|swallower/, "constrictor-snake"],
+  [/toad|frog/, "giant-toad"],
+  [/larva|hatchling/, "vent-larva"],
+  [/ape|monkey/, "ape"],
+  [/\bcat\b|panther|lynx|leopard/, "panther"],
+  [/dog|hound|cur\b|mutt|lurcher|k-9|stray/, "mastiff"],
+  [/hog|pig|tusk/, "boar"],
+  [/hulk|bear/, "brown-bear"],
+  [/rat|gnaw/, "giant-rat"],
+  [/wolf|lupine/, "wolf"],
+];
+const TAME_KIND = {
+  gnawer: "giant-rat",
+  hound: "mastiff",
+  tusker: "boar",
+  "great-beast": "brown-bear",
+  raptor: "eagle",
+  stinger: "giant-wasp",
+  serpent: "constrictor-snake",
+  stalker: "dire-wolf",
+};
 /** How long (or tall, those who stand up) they are next to a person of 1.78. */
-const LONG = { rat: .95, rats: 1.1, eagle: 1.05, crane: 1.4, tick: .8, roach: .85, beetle: 1, beetles: 1.1, crawler: 1.35, wasp: .9, wasps: 1.1, spider: 1.15, snake: 1.4, frog: .95, larva: .9, ape: 1.35, panther: 1.6, wolf: 1.5, boar: 1.4, bear: 1.75, bull: 2, horse: 2.1, elk: 2.1 };
+const LONG = {
+  rat: 0.95,
+  rats: 1.1,
+  eagle: 1.05,
+  crane: 1.4,
+  tick: 0.8,
+  roach: 0.85,
+  beetle: 1,
+  beetles: 1.1,
+  crawler: 1.35,
+  wasp: 0.9,
+  wasps: 1.1,
+  spider: 1.15,
+  snake: 1.4,
+  frog: 0.95,
+  larva: 0.9,
+  ape: 1.35,
+  panther: 1.6,
+  wolf: 1.5,
+  boar: 1.4,
+  bear: 1.75,
+  bull: 2,
+  horse: 2.1,
+  elk: 2.1,
+};
 /** The beast that goes with a tamer. pet: its name, then its family after a "~" (lib/tamed-beast.ts). Always a beast, never a person. */
-function petRole(pet) { const [name, family] = pet.split('~'), low = name.toLowerCase(), has = new Set(words(name)); byName(name);
-  const own = NAMES.find(([id, w]) => CAST[id].beast && w.every((x) => has.has(x)))?.[0], said = TAME.find((row) => row.slice(0, -1).every((re) => re.test(low)))?.at(-1), id = [own, said, TAME_KIND[family], 'mastiff'].find((x) => CAST[x]?.beast && CREATURES[CAST[x].kind]); return { ...CAST[id], id, long: id === 'raven' ? .7 : /^(poisonous-snake|fen-adder)$/.test(id) ? .8 : LONG[CAST[id].kind] ?? 1.4, seed: 1 + (hash(name) % 900) }; }
+function petRole(pet) {
+  const [name, family] = pet.split("~"),
+    low = name.toLowerCase(),
+    has = new Set(words(name));
+  byName(name);
+  const own = NAMES.find(([id, w]) => CAST[id].beast && w.every((x) => has.has(x)))?.[0],
+    said = TAME.find((row) => row.slice(0, -1).every((re) => re.test(low)))?.at(-1),
+    id = [own, said, TAME_KIND[family], "mastiff"].find((x) => CAST[x]?.beast && CREATURES[CAST[x].kind]);
+  return {
+    ...CAST[id],
+    id,
+    long: id === "raven" ? 0.7 : /^(poisonous-snake|fen-adder)$/.test(id) ? 0.8 : (LONG[CAST[id].kind] ?? 1.4),
+    seed: 1 + (hash(name) % 900),
+  };
+}
 /** Shapes a name speaks of, for a foe whose bestiary creature only stands in for what it is (Sonnet wasteland playtest,
  *  2026-12-23: a "Tar Crawler", a plated bug in the story, was a smiling green slime). */
-const SHAPES = [[/crawler|centipede|millipede/i, 'giant-centipede'], [/roach/i, 'glass-roach'], [/beetle|\bbugs?\b/i, 'giant-fire-beetle'], [/\bticks?\b|\bmites?\b/i, 'mire-tick'], [/spider/i, 'spider'], [/scorpion/i, 'scorpion'], [/wasp|hornet/i, 'giant-wasp'], [/\bmoths?\b/i, 'lore-moth'], [/\bcrabs?\b/i, 'crab'], [/leech/i, 'paddy-leech'], [/golem/i, 'scrap-golem'],
+const SHAPES = [
+  [/crawler|centipede|millipede/i, "giant-centipede"],
+  [/roach/i, "glass-roach"],
+  [/beetle|\bbugs?\b/i, "giant-fire-beetle"],
+  [/\bticks?\b|\bmites?\b/i, "mire-tick"],
+  [/spider/i, "spider"],
+  [/scorpion/i, "scorpion"],
+  [/wasp|hornet/i, "giant-wasp"],
+  [/\bmoths?\b/i, "lore-moth"],
+  [/\bcrabs?\b/i, "crab"],
+  [/leech/i, "paddy-leech"],
+  [/golem/i, "scrap-golem"],
   // (Sonnet screens playtest, 2026-12-24: a "Hunting Hound" was a tiny rat)
-  [/hound|\bdogs?\b|\bcurs?\b|mastiff|mongrel/i, 'mastiff'], [/\bwol(f|ves)\b/i, 'wolf'], [/\bboars?\b/i, 'boar'], [/\bbears?\b/i, 'brown-bear'], [/\brats?\b/i, 'giant-rat']];
-const TONES = [[/\b(tar|oil|pitch|black|soot|asphalt)\b/i, { skin: '#34302e', fur: '#1e1c1c', inner: '#5a4e44', dark: '#141212', glow: '#d89040' }], [/\b(rust|scrap|iron)\b/i, { skin: '#8a5438', fur: '#5a3a2a', inner: '#b08a68' }], [/\b(ash|dust|bone|pale)\b/i, { skin: '#b0a490', fur: '#8a7e6c', inner: '#d8ccb4' }], [/sludge|sewage|\bwaste\b/i, { skin: '#6a6a3c', inner: '#a8a868', dark: '#26261a' }]];
+  [/hound|\bdogs?\b|\bcurs?\b|mastiff|mongrel/i, "mastiff"],
+  [/\bwol(f|ves)\b/i, "wolf"],
+  [/\bboars?\b/i, "boar"],
+  [/\bbears?\b/i, "brown-bear"],
+  [/\brats?\b/i, "giant-rat"],
+];
+const TONES = [
+  [
+    /\b(tar|oil|pitch|black|soot|asphalt)\b/i,
+    { skin: "#34302e", fur: "#1e1c1c", inner: "#5a4e44", dark: "#141212", glow: "#d89040" },
+  ],
+  [/\b(rust|scrap|iron)\b/i, { skin: "#8a5438", fur: "#5a3a2a", inner: "#b08a68" }],
+  [/\b(ash|dust|bone|pale)\b/i, { skin: "#b0a490", fur: "#8a7e6c", inner: "#d8ccb4" }],
+  [/sludge|sewage|\bwaste\b/i, { skin: "#6a6a3c", inner: "#a8a868", dark: "#26261a" }],
+];
 /** The creature a foe's own name speaks of, when the bestiary's isn't the same kind of beast. */
-function shapeOf(name, given) { const id = name && CAST[given]?.beast && SHAPES.find(([re]) => re.test(name))?.[1], c = id && CAST[id], tone = TONES.find(([re]) => re.test(name ?? ''))?.[1], own = CAST[given];
-  if (!c || c.kind === own.kind) return tone && own?.kind === 'slime' ? { ...own, col: { ...own.col, ...tone } } : null; return { ...c, el: CAST[given].el, col: { ...c.col, ...tone } }; }
+function shapeOf(name, given) {
+  const id = name && CAST[given]?.beast && SHAPES.find(([re]) => re.test(name))?.[1],
+    c = id && CAST[id],
+    tone = TONES.find(([re]) => re.test(name ?? ""))?.[1],
+    own = CAST[given];
+  if (!c || c.kind === own.kind) return tone && own?.kind === "slime" ? { ...own, col: { ...own.col, ...tone } } : null;
+  return { ...c, el: CAST[given].el, col: { ...c.col, ...tone } };
+}
 
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */
@@ -416,28 +628,53 @@ export function rolesFor(who) {
   if (who.pet) return petRole(who.pet);
   if (who.png) return isStock(who.png) || readRecipe(who.png) ? { party: who.png } : null;
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
-  if (who.ally) return { party: `/party-sprites/${FOLK[who.kit] ? who.kit : 'high_fantasy'}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ''}` };
+  if (who.ally)
+    return {
+      party: `/party-sprites/${FOLK[who.kit] ? who.kit : "high_fantasy"}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ""}`,
+    };
   // (who.creature is foe-...: a person already, so a "Rat Catcher" is no rat.) The same name is the same person in every fight; of several with one name, each is somebody else
-  const seed = 1 + (hash(who.name && !who.many ? who.name : `${who.name ?? ''}${who.id}`) % 900), kit = FOLK[who.kit] ? who.kit : 'high_fantasy';
-  if (who.creature && !/^foe-/.test(who.creature)) { const c = shapeOf(who.name, who.creature) ?? CAST[who.creature]; return c ? { ...c, seed, size: who.size } : null; }
-  const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? '')), known = said && kit !== 'high_fantasy' ? null : byName(who.name); if (known && !(CAST[known].beast && who.creature)) return { ...CAST[known], seed, size: who.size };
+  const seed = 1 + (hash(who.name && !who.many ? who.name : `${who.name ?? ""}${who.id}`) % 900),
+    kit = FOLK[who.kit] ? who.kit : "high_fantasy";
+  if (who.creature && !/^foe-/.test(who.creature)) {
+    const c = shapeOf(who.name, who.creature) ?? CAST[who.creature];
+    return c ? { ...c, seed, size: who.size } : null;
+  }
+  const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? "")),
+    known = said && kit !== "high_fantasy" ? null : byName(who.name);
+  if (known && !(CAST[known].beast && who.creature)) return { ...CAST[known], seed, size: who.size };
   if (!who.creature) return null;
-  if (said) return { kind: said[0], seed, col: {} };
-  if (ROUGH.test(who.name ?? '')) return { kind: FOLK[kit][0][0], seed, col: {} };
+  const look = who.look ? { look: who.look, kit } : {}; // what the story says they look like (lib/told-look.ts)
+  if (said) return { kind: said[0], seed, col: {}, ...look };
+  if (ROUGH.test(who.name ?? "")) return { kind: FOLK[kit][0][0], seed, col: {}, ...look };
   // nobody's calling is known. By name, half are somebody of their own (folk3d/companion.js), the rest the setting's rougher sort
-  const own = `/party-sprites/${kit}/0.png?who=${encodeURIComponent(who.name ?? who.id)}`; if (who.name && seed % 2) return { party: own };
-  const rough = FOLK[kit].map(([k]) => k).filter((k) => !LAWFUL.includes(k)); return { kind: rough[(seed >> 1) % rough.length], seed, col: {} };
+  const own = `/party-sprites/${kit}/0.png?who=${encodeURIComponent(who.name ?? who.id)}${who.look ? `&look=${encodeURIComponent(JSON.stringify(who.look))}` : ""}`;
+  if (who.name && seed % 2) return { party: own };
+  const rough = FOLK[kit].map(([k]) => k).filter((k) => !LAWFUL.includes(k));
+  return { kind: rough[(seed >> 1) % rough.length], seed, col: {}, ...look };
 }
 /** The figure itself: { root, update(dt, speed), mover, who, dispose, beast } */
 export function bodyOf(role, q) {
-  if (role.party) { const I = standIn(role.party); return I && I.figure; }
+  if (role.party) {
+    const I = standIn(role.party);
+    return I && I.figure;
+  }
   if (role.beast) return CREATURES[role.kind] ? new Solo(creature(role.kind, role.seed, role.col), { q }) : null;
-  if (!FOES[role.kind]) return null; let p = foe(role.kind, role.seed);
-  if (role.race && PEOPLES[role.race]) p = makeKin(p, role.race, dice(role.seed * 7 + 3), role.as ? { ...p, variant: role.as } : p);
-  const { SLOT } = TAILOR; for (const k in role.col) if (SLOT[k] !== undefined) p.col[SLOT[k]] = role.col[k]; if (role.tall) p.tall = (p.tall ?? 1) * role.tall; if (role.wide) p.wide = role.wide;
-  if (role.bare) p.parts = p.parts.filter((x) => !x.startsWith('hat:')).map((x) => (x.startsWith('hair:') ? 'hair:long' : x));
+  if (!FOES[role.kind]) return null;
+  let p =
+    (role.look && dressed(role.kit, role.look, (i) => foe(role.kind, role.seed + i))) || foe(role.kind, role.seed);
+  if (role.race && PEOPLES[role.race])
+    p = makeKin(p, role.race, dice(role.seed * 7 + 3), role.as ? { ...p, variant: role.as } : p);
+  const { SLOT } = TAILOR;
+  for (const k in role.col) if (SLOT[k] !== undefined) p.col[SLOT[k]] = role.col[k];
+  if (role.tall) p.tall = (p.tall ?? 1) * role.tall;
+  if (role.wide) p.wide = role.wide;
+  if (role.bare)
+    p.parts = p.parts.filter((x) => !x.startsWith("hat:")).map((x) => (x.startsWith("hair:") ? "hair:long" : x));
   // the second head goes without a beard and wears its hair another way
-  if (role.twin) p.twin = p.parts.filter((x) => !x.startsWith('beard:')).map((x) => (x.startsWith('hair:') ? (x === 'hair:mohawk' ? 'hair:long' : 'hair:mohawk') : x));
+  if (role.twin)
+    p.twin = p.parts
+      .filter((x) => !x.startsWith("beard:"))
+      .map((x) => (x.startsWith("hair:") ? (x === "hair:mohawk" ? "hair:long" : "hair:mohawk") : x));
   return new Solo(p, { q });
 }
 export const knownBodies = () => Object.keys(CAST);

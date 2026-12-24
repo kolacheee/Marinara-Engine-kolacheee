@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { avatarInitial } from "../../../lib/avatar-initial";
 import { cn, getAvatarCropStyle } from "../../../lib/utils";
+import { TokenPicture } from "../TokenPicture";
 import type { GameMenuMember } from "./game-menu-types";
 import type { FigureView, FoeLook, Studio } from "../../../lib/hd2d/folk3d/studio.js";
 
@@ -73,6 +74,19 @@ export function FoeFigure({ who, fallback }: { who: FoeLook; fallback: ReactNode
   );
 }
 
+/** Whether anything was drawn: a graphics driver short of memory leaves a picture empty without saying so. */
+function isEmpty(context: CanvasRenderingContext2D, width: number, height: number) {
+  const small = document.createElement("canvas");
+  small.width = small.height = 16;
+  const probe = small.getContext("2d", { willReadFrequently: true });
+  if (!probe) return false;
+  probe.drawImage(context.canvas, 0, 0, width, height, 0, 0, 16, 16);
+  return !probe.getImageData(0, 0, 16, 16).data.some((value, i) => i % 4 === 3 && value > 24);
+}
+
+/** Tries at a picture that came out empty, each a while after the last. */
+const TRIES = 4;
+
 /** A canvas with a picture from the shared renderer on it, drawn once for each `name` and size. */
 function useFigure(
   name: string,
@@ -81,6 +95,8 @@ function useFigure(
 ) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [opened, setOpened] = useState(false);
+  const [failed, setFailed] = useState({ name, times: 0 });
+  const tries = failed.name === name ? failed.times : 0;
   const latest = useRef({ draw, onDrawn });
   latest.current = { draw, onDrawn };
   useEffect(() => {
@@ -108,19 +124,25 @@ function useFigure(
       return;
     }
     let active = true;
+    let later = 0;
     void takeStudio()
       .then(async (studio) => {
         if (!active) return;
         let done = await latest.current.draw(studio, context, width, height);
+        let empty = done && isEmpty(context, width, height);
         // The browser took the renderer's memory for the scenes beside it: a new one draws the picture.
-        if (!done && active && studio.lost) {
+        if (active && (empty || (!done && studio.lost))) {
           if (shared && (await shared) === studio) {
             studio.dispose();
             shared = null;
           }
-          done = await latest.current.draw(await openStudio(), context, width, height);
+          const next = await openStudio();
+          done = await latest.current.draw(next, context, width, height);
+          empty = done && isEmpty(context, width, height);
+          if ((empty || (!done && next.lost)) && active && tries < TRIES)
+            later = window.setTimeout(() => setFailed({ name, times: tries + 1 }), 2000 * (tries + 1));
         }
-        if (!done || !active) return;
+        if (!done || empty || !active) return;
         const copy = document.createElement("canvas");
         copy.width = width;
         copy.height = height;
@@ -132,9 +154,10 @@ function useFigure(
       .catch(() => undefined); // no WebGL: the picture stays empty and the name still says who it is
     return () => {
       active = false;
+      window.clearTimeout(later);
       leaveStudio();
     };
-  }, [name, opened]);
+  }, [name, opened, tries]);
   return ref;
 }
 
@@ -149,14 +172,13 @@ export function MemberPortrait({
   className?: string;
 }) {
   const letter = <span aria-hidden="true">{avatarInitial(member.name)}</span>;
+  const figure = sheet ? <PartyFigure key={sheet} sheet={sheet} view="bust" fallback={letter} /> : letter;
   return (
     <span className={cn("gm-portrait", className)}>
       {member.avatarUrl ? (
-        <img src={member.avatarUrl} alt="" style={getAvatarCropStyle(member.avatarCrop)} />
-      ) : sheet ? (
-        <PartyFigure key={sheet} sheet={sheet} view="bust" fallback={letter} />
+        <TokenPicture src={member.avatarUrl} alt="" style={getAvatarCropStyle(member.avatarCrop)} fallback={figure} />
       ) : (
-        letter
+        figure
       )}
     </span>
   );
