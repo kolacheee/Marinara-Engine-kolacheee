@@ -95,6 +95,8 @@ interface Ware {
   /** How the price of one is told. */
   said: string;
   food?: boolean;
+  /** The supply it counts as, and how much of that the party holds under any name. */
+  total?: { label: string; held: number };
 }
 
 export function GameShop(props: GameShopProps) {
@@ -130,11 +132,8 @@ function OpenShop({
   const wares: Ware[] =
     side !== "sell"
       ? stock.map((good) => {
-          // all of the supply held, whatever its name, so it is told by the supply (a playtester's "Sandwich, 14 held"
-          // were cans of food); once, on the supply's first ware, the others tell their own count (modern playtest,
-          // 2026-12-23: every food row said "28 provisions held")
+          // each its own count in the list; what the supply comes to under all its names is told beside the picked one
           const supply = overworld.supplies?.find((each) => each.id === good.supply);
-          const first = stock.find((each) => each.supply === good.supply) === good;
           const single = good.supply === "vehicle" || good.supply === "recipe";
           return {
             id: good.name,
@@ -144,9 +143,8 @@ function OpenShop({
                 ? good.runsOn
                   ? t("game.shop.vehicleRuns", { fuel: good.runsOn })
                   : t("game.shop.vehicle")
-                : supply && first
-                  ? t("game.shop.haveOf", { have: supply.held, supply: supply.label.toLowerCase() })
-                  : t("game.shop.have", { have: held.get(good.name.toLowerCase()) ?? 0 }),
+                : t("game.shop.have", { have: held.get(good.name.toLowerCase()) ?? 0 }),
+            total: supply && { label: supply.label, held: supply.held },
             least: 1,
             most: single ? 1 : MOST,
             price: (count) => good.price * count + (online?.fee.value ?? 0),
@@ -406,6 +404,12 @@ function OpenShop({
                 <li>
                   <span>{t("game.shop.remaining")}</span>
                   <b>{left}</b>
+                </li>
+              ) : null}
+              {ware.total ? (
+                <li>
+                  <span>{t("game.shop.total", { supply: ware.total.label })}</span>
+                  <b>{ware.total.held}</b>
                 </li>
               ) : null}
               {ware.food && side !== "sell" && count >= mouths ? (

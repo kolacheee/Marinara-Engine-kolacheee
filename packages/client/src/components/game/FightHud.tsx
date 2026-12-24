@@ -437,6 +437,38 @@ export function FightNotice({ text, alert, children }: { text: string; alert?: b
   );
 }
 
+/** The fight begins: a band across the stage that goes by itself and stops nothing under it. */
+export function FightStart(now: {
+  round: number;
+  party: readonly Combatant[];
+  enemies: readonly Combatant[];
+  /** Whether the foes' levels mean anything in this game's rules. */
+  levels?: boolean;
+}) {
+  const { t } = useTranslation();
+  // As it stood when the screen opened: a fight come back to in a later round has begun already, and who was caught
+  // off guard is told only at the start.
+  const [{ round, party, enemies, levels }] = useState(now);
+  if (round > 1 || !enemies.length) return null;
+  const caught = enemies.some((one) => one.surprised) ? "enemies" : party.some((one) => one.surprised) ? "party" : null;
+  const told = enemies.map((one) => one.level).sort((a, b) => a - b);
+  const [low = 1, high = 1] = [told[0], told.at(-1)];
+  return (
+    <div className="gm-skin gm-fightstart" role="status">
+      <h2>{t(`game.fight.start.${caught ?? "title"}`)}</h2>
+      <p>
+        {[
+          t("game.fight.start.count", { count: enemies.length }),
+          levels && t(low === high ? "game.fight.levelOf" : "game.fight.start.levels", { level: low, low, high }),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
+      {caught ? <p>{t(`game.fight.start.${caught}Note`)}</p> : null}
+    </div>
+  );
+}
+
 /** How the fight ended, over the stage: what it gave, and the way on. */
 export function FightEnd({
   title,

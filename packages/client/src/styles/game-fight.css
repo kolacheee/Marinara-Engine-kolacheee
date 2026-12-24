@@ -528,9 +528,18 @@
   padding: 4.5rem 1rem 1rem;
   container-type: size;
 }
+/* the view's two turn buttons end the bar in the top right corner */
 .is-board [data-board3d] > div {
-  top: 4.25rem;
+  top: 0.75rem;
   right: 1rem;
+  height: 3rem;
+  align-items: center;
+  padding-right: 0.375rem;
+  background: rgb(27 19 40 / 0.86);
+}
+.is-board:has([data-board3d]) .gm-fighttools {
+  height: 3rem;
+  margin-right: 5.125rem;
 }
 .is-board [data-board3d-turn] {
   width: 2.25rem;
@@ -713,9 +722,62 @@
   font-size: 0.9375rem;
   translate: -50% 0;
 }
+.gm-practicebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: none;
+  gap: 0.5rem 0.75rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--gm-line);
+  background: var(--gm-ink);
+}
+.gm-practicebar .gm-muted {
+  font-size: 0.875rem;
+}
 /* the offer waits while a window is open */
 :has(.gm-ask > *) > .gm-practice {
   display: none;
+}
+/* a band, not the whole screen, and only for a moment */
+.gm-fightstart {
+  position: absolute;
+  z-index: 30;
+  inset: 34% 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.25rem 1rem 1.375rem;
+  border-block: 2px solid var(--gm-line);
+  background: rgb(27 19 40 / 0.92);
+  pointer-events: none;
+  text-align: center;
+  animation: gm-fightstart 2.4s ease-out forwards;
+}
+.gm-fightstart h2 {
+  color: var(--gm-text);
+  font-family: var(--gm-head);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.gm-fightstart p {
+  font-size: 1.0625rem;
+}
+@keyframes gm-fightstart {
+  0% {
+    clip-path: inset(50% 0);
+  }
+  10%,
+  80% {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 .gm-fightend {
   position: absolute;
@@ -799,10 +861,6 @@
 }
 .is-rules .gm-fightground {
   inset: 5rem 2.5rem 13rem calc(var(--gm-side) + 1.5rem);
-}
-.is-rules [data-board3d] > div {
-  top: 4.25rem;
-  right: 1rem;
 }
 .gm-ruletop {
   position: absolute;
@@ -1261,6 +1319,26 @@
   .gm-fightparty .is-st {
     display: none;
   }
+  .gm-tiles button {
+    width: 5rem;
+  }
+  .gm-rulebar {
+    gap: 0.75rem;
+  }
+  .gm-rulewho {
+    display: grid;
+    gap: 0 0.75rem;
+  }
+  .gm-rulewho__name {
+    grid-row: span 2;
+  }
+  .gm-rulewho > :is(.gm-budgets, .gm-rulepools) {
+    padding-left: 0.75rem;
+    grid-column: 2;
+  }
+  .gm-boardhint {
+    max-width: calc(100% - var(--gm-side) - 3rem);
+  }
 }
 @media (min-width: 640px) and (max-height: 560px) {
   .gm-fightground {
@@ -1371,7 +1449,7 @@
 /* room enough: the card in the corner, the commands under it, the fight between them */
 @media (min-width: 1101px) and (min-height: 700px) {
   .gm-boarddock {
-    top: 7.25rem;
+    top: 4.5rem;
     justify-content: space-between;
   }
   .gm-boarddock > :only-child {
@@ -1553,6 +1631,21 @@
   }
   .is-board > .gm-fighttop {
     gap: 0.25rem;
+  }
+  .is-board [data-board3d] > div {
+    top: 3.875rem;
+    right: 0.5rem;
+    height: auto;
+    padding: 0;
+    background: none;
+  }
+  .is-board [data-board3d-turn] {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .is-board:has([data-board3d]) .gm-fighttools {
+    height: auto;
+    margin-right: 0;
   }
   .gm-turnbox {
     min-height: 2.5rem;
@@ -1898,6 +1991,7 @@
     overflow-y: auto;
   }
   .gm-rulewho {
+    display: flex;
     flex-wrap: wrap;
     gap: 0.375rem 0.75rem;
   }

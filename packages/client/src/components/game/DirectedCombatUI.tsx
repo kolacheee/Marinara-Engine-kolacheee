@@ -12,7 +12,7 @@ import type {
 } from "@marinara-engine/shared";
 import { useTranslation } from "react-i18next";
 import { isRulesetRefusal, useDirectedCombat } from "../../hooks/use-directed-combat";
-import { FightLoads, FightMenu, FightNotice } from "./FightHud";
+import { FightLoads, FightMenu, FightNotice, FightStart } from "./FightHud";
 import { GameCombatUI } from "./GameCombatUI";
 import { RulesetCombatScreen, RulesetFightEnd } from "./RulesetCombatScreen";
 import { RulesetKindsContext } from "./RulesetKindsContext";
@@ -25,6 +25,7 @@ import type { RulesetCellChoice } from "../../lib/ruleset-aim";
 import { TacticalCombatUI } from "./TacticalCombatUI";
 import { CombatAiControls } from "./CombatAiControls";
 import { RulesetNarrationContext, useRulesetFightNarration } from "../../lib/ruleset-combat-narration";
+import { usePracticeStore } from "../../lib/combat-practice";
 import { cn } from "../../lib/utils";
 import { useUIStore } from "../../stores/ui.store";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
@@ -92,6 +93,8 @@ export function DirectedCombatUI(props: Props) {
   useEffect(() => {
     if (s) onCombatantsChange?.(s.party, s.enemies);
   }, [s?.instanceId, s?.revision, onCombatantsChange]); // eslint-disable-line react-hooks/exhaustive-deps
+  const round = s?.ruleset?.round ?? s?.round ?? 1;
+  useEffect(() => usePracticeStore.setState({ round }), [round]);
   const onView = props.onView;
   useEffect(() => {
     if (s) onView?.(s);
@@ -288,6 +291,7 @@ export function DirectedCombatUI(props: Props) {
         onFinish={finish}
       />
     ) : null;
+  const start = <FightStart round={round} party={props.party} enemies={props.enemies} levels={!fight} />;
   // A fight on a board is its own screen.
   if (board && definition) {
     return (
@@ -337,6 +341,7 @@ export function DirectedCombatUI(props: Props) {
             }
             end={rulesetEnd}
           />
+          {start}
         </RulesetTextContext.Provider>
       </RulesetFightContexts>
     );
@@ -550,6 +555,7 @@ export function DirectedCombatUI(props: Props) {
               />
             )}
             {asks}
+            {start}
           </div>
           {/* Nothing to show here (a plain Classic fight): no empty strip, so the battle keeps the room for
               both rows and their HP and MP bars while a target or a skill is picked (game panel 6, M3). */}
