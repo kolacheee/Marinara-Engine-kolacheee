@@ -254,6 +254,23 @@ export function homeLots(index, homes, chron = null, taken = []) {
 }
 
 /** The doors the story gives a trade to, for the scene's venues (venues.js): door key -> the building's words. */
+/** Workplaces a story goes to that every town may have. Not a square, a gate or the docks, which are no building. */
+const TOLD_BUILDING = /\b(?:clinic|infirmary|hospital|apothecary|pharmacy|hall|courthouse|town ?house|post|post office|office|shop|store|diner|cafe|café|bar|pub|saloon|tavern|inn|alehouse|teahouse|hotel|hostel|temple|church|chapel|shrine|library|archive|school|academy|workshop|smithy|forge|garage|warehouse|bakery|bakehouse|bank|museum|theat(?:er|re)|barracks|precinct|bathhouse)$/i;
+/** The door for a building the story goes to and the town didn't name (Sonnet post-apocalyptic playtest, 2026-12-24: a
+ *  clinic and a council hall were told of and the party stayed on the street): the nearest planned building of its kind
+ *  nobody else has, else a free house by the main streets, the same one for the same words. */
+export function toldDoor(index, words, taken, chron = null) {
+  const name = String(words).trim().toLowerCase();
+  if (!TOLD_BUILDING.test(name)) return null;
+  const want = WANTS.find(([w]) => w.test(name));
+  const great = want && index.greats.find((g) => !taken.has(g.key) && !g.ruin && want[1].test(g.type));
+  if (great) return great.key;
+  const free = index.lots.filter((l) => !taken.has(l.key) && !lotFate(index.spec.seed, chron, l) && !(chron?.owned || []).includes(l.plot));
+  const main = free.filter((l) => ['square', 'main', 'market'].includes(l.street));
+  const near = (main.length ? main : free).slice(0, 12);
+  let h = 5381; for (const c of name) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0;
+  return near.length ? near[h % near.length].key : null;
+}
 export function venueDoors(worldTown, byKey) {
   const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
   for (const [key, id] of byKey) { const b = all.get(id); if (b && b.kind !== 'home') out.push([key, wordsOf(b)]); }

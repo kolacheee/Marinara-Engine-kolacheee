@@ -96,7 +96,7 @@ export interface Hd2dTownApi {
   focus(): void;
   /** Walks the party to a house's door (its plot), a planned building's (its key, "b12"), or the company's own cart or
    *  stall; false when it isn't there. */
-  goTo(to: number | string): boolean;
+  goTo(to: number | string, inside?: boolean): boolean;
   /** Back into the building the party stands before (its door key), with no visit told. */
   backInside(key: string): boolean;
   /** Out of the building the party is in, onto the street before its door. */

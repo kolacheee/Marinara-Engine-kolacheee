@@ -384,6 +384,7 @@ export function serializeInventoryTag(
   } else {
     attribute("result", "refused");
     attribute("reason", outcome.reason);
+    if (!("raw" in input) && input.price) attribute("price", input.price);
   }
   if (note) attribute("note", note, MAX_TAG_NOTE_LENGTH);
   return `[inventory: ${parts.join(" ")}]`;
