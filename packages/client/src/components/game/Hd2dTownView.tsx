@@ -55,6 +55,7 @@ import { useChat } from "../../hooks/use-chats";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { gameKeysFree } from "../../hooks/use-game-keys";
 import { Key } from "./menu/parts";
+import { readStoredJson, removeStoredValue, writeStoredJson } from "../../lib/stored-settings";
 import { GameShop, SHOP_WORDS, shopGoodsFor } from "./ShopCounter";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
@@ -182,8 +183,24 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     .join(" ");
 }
 
-/** The building the party is in, and where its door stands, for a town drawn anew around it. */
-let partyWithin: { chatId: string; settlementId: string; key: string; c: number; x: number; y: number } | null = null;
+/** The building the party is in, and where its door stands, for a town drawn anew around it or a game opened again. */
+interface PartyWithin {
+  settlementId: string;
+  key: string;
+  c: number;
+  x: number;
+  y: number;
+}
+const withinKey = (chatId: string) => `marinara-game-town-within:${chatId}`;
+function readPartyWithin(chatId: string): PartyWithin | null {
+  const kept = readStoredJson(withinKey(chatId)) as Partial<PartyWithin> | null | undefined;
+  return kept &&
+    typeof kept.settlementId === "string" &&
+    typeof kept.key === "string" &&
+    [kept.c, kept.x, kept.y].every(Number.isFinite)
+    ? (kept as PartyWithin)
+    : null;
+}
 
 export function Hd2dTownView({
   chatId,
@@ -359,7 +376,10 @@ export function Hd2dTownView({
             : `${owners.slice(0, -1).join(", ")} and ${owners.at(-1)}'s`;
       return `${whose} home, ${words}`.slice(0, 120);
     }
-    return placingRef.current?.spotWords(door.key, door) ?? door.label;
+    // before the town's words are ready: "the inn", not "Inn"
+    return (
+      placingRef.current?.spotWords(door.key, door) ?? `the ${door.label.charAt(0).toLowerCase()}${door.label.slice(1)}`
+    );
   };
 
   // ── Homes for sale (fork): an empty house's door offers it, priced by the Engine ──
@@ -529,8 +549,8 @@ export function Hd2dTownView({
         homeWordsRef.current = new Map([...plots].map(([plot, words]) => [`p${plot}`, words]));
         const sceneChron = plots.size ? { ...(chron ?? {}), owned: [...plots.keys()] } : chron;
         // Drawn anew while the party was in a building (a turn told of new times in town): it is still in there.
-        const within = partyWithin?.chatId === chatId && partyWithin.settlementId === settlementId ? partyWithin : null;
-        partyWithin = within;
+        const inThere = readPartyWithin(chatId);
+        const within = inThere?.settlementId === settlementId ? inThere : null;
         const kept = within ?? live.current.spots.find((spot) => spot.settlementId === settlementId);
         api = await mountHd2dTown(host, {
           spec: { ...planSpec, chron: sceneChron },
@@ -553,7 +573,7 @@ export function Hd2dTownView({
           debug: true,
           onWhere: (next) => setWhere(next),
           onExit: () => {
-            partyWithin = null;
+            removeStoredValue(withinKey(chatId));
             setInside(false);
             setCounter(null);
             setForSale(null);
@@ -574,7 +594,14 @@ export function Hd2dTownView({
             walkedRef.current = 0;
             keepSpot();
             const at = apiRef.current?.position() ?? api?.position();
-            partyWithin = at ? { chatId, settlementId, key: door.key, c: at.tcell ?? -1, x: at.x, y: at.y } : null;
+            if (at)
+              writeStoredJson(withinKey(chatId), {
+                settlementId,
+                key: door.key,
+                c: at.tcell ?? -1,
+                x: at.x,
+                y: at.y,
+              } satisfies PartyWithin);
             // Before the world's buildings are placed (the first moments of a town), a door is told by its words.
             const worldId = placing?.byKey.get(door.key);
             setBelow(worldId && live.current.canWalk ? belowOf(worldId) : null);
@@ -674,10 +701,10 @@ export function Hd2dTownView({
               } catch (error) {
                 console.warn("[hd2d] town index", error);
               }
-              if (within && partyWithin === within) {
+              if (within && readPartyWithin(chatId)?.key === within.key) {
                 goingBack = true;
                 try {
-                  if (!api?.backInside(within.key)) partyWithin = null;
+                  if (!api?.backInside(within.key)) removeStoredValue(withinKey(chatId));
                 } finally {
                   goingBack = false;
                 }
@@ -812,7 +839,7 @@ export function Hd2dTownView({
     return () => useGameMenuStore.setState({ spot: null });
   }, [spotDetail, spotName]);
   const leave = () => {
-    partyWithin = null;
+    removeStoredValue(withinKey(chatId));
     keepSpot();
     // The walk since the last door, on the clock before the party leaves town.
     const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);

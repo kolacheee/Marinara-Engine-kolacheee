@@ -45,6 +45,10 @@ for (const [told, hours] of [
 ] as const)
   assert.equal(storyHoursMinutes(told), hours * 60, told);
 assert.equal(storyHoursMinutes('The taxi drops you off. [world: minutes="25" result="ok"]'), 25);
+assert.equal(
+  storyHoursMinutes('[world: minutes="40"] [world: hours="10"] [world: hours="10"] [world: hours="19"]'),
+  2380,
+);
 // An hour the narrator reads off a clock moves a clock that is behind it, and never one that is only just past it.
 for (const [told, lag] of [
   ["The dashboard clock reads 22:06.", 724],

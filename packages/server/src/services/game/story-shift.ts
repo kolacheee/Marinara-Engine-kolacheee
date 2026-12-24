@@ -36,6 +36,8 @@ const HOURS_TOLD =
 const HOURS_UNTOLD =
   /(?:^|[.!?\n]\s*)(?:the )?hours (?:later|pass(?:ed)?|go by|went by|slip(?:ped)? (?:by|past)|crawl(?:ed)? (?:by|past)|crept (?:by|past)|drag(?:ged)? (?:by|on))\b|\byou (?:all |both )?(?:watch|wait|walk|ride|drive|sit|search|work|travel|march|hike|talk|sail|climb|dig|follow|stand)(?: \w+){0,3} for hours\b(?! (?:to|before|if|until) (?:come|you))/i;
 const UNTOLD_HOURS = 3;
+/** The most hours one reply's tags move the clock by: ten days. */
+const TAGGED_HOURS_MOST = 240;
 
 /**
  * The hours a reply says went by, in minutes: its own `[world: hours="N"]`, else what its telling says outside anyone's
@@ -50,7 +52,8 @@ export function storyHoursMinutes(content: string): number {
   let minutes = 0;
   for (const [tag, told] of content.matchAll(/\[world:[^\]]*\bminutes\s*=\s*"?(\d+)[^\]]*\]/gi))
     if (!/result\s*=\s*"refused"/i.test(tag)) minutes += Number(told);
-  if (!hours && !minutes) {
+  const tagged = hours > 0 || minutes > 0;
+  if (!tagged) {
     const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
     for (const [, said] of prose.matchAll(HOURS_TOLD)) {
       const word = said!.toLowerCase();
@@ -58,7 +61,9 @@ export function storyHoursMinutes(content: string): number {
     }
     if (!hours && HOURS_UNTOLD.test(prose)) hours = UNTOLD_HOURS;
   }
-  return Math.min(23 * 60, hours * 60 + minutes);
+  // Prose is trusted for less than a day; the Game Master's own tags for a whole journey (Sonnet fantasy playtest,
+  // 2026-12-24: four tags of forty hours together moved the clock by twenty-three).
+  return Math.min(tagged ? TAGGED_HOURS_MOST * 60 : 23 * 60, hours * 60 + minutes);
 }
 
 const CLOCK_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?`;

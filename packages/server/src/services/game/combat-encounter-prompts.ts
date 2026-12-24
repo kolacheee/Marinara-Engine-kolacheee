@@ -521,7 +521,7 @@ export function buildInitPrompt(
 
   if (marinara && !ruleset) {
     inst += `- This game fights with Classic Marinara classes. Add a top-level "encounterDifficulty": "easy|normal|hard|deadly" for how hard the story means this fight to be (normal for most fights; deadly only for a true climax).\n`;
-    inst += `- One entry for each enemy the scene has: three vipers in the story are three entries, never one that stands for them all.\n`;
+    inst += `- One entry for each enemy the scene has: three vipers in the story are three entries, never one that stands for them all. Count those the player's last message and your last reply name together: two men step out and "the thick-necked one comes first" is still two entries.\n`;
     inst += `- Give every enemy a tier: minion (fodder that goes down fast), standard, elite (a captain, a veteran beast) or boss (one per fight at most, only a true boss, never below party level 5). The Engine fits the fight to the party: too many or too strong enemies are lowered a tier or held back.\n`;
     inst += `- A boss only when the story calls for one (a climax, a named villain), never in a chance encounter.\n`;
     inst += `- Add a top-level "encounterKind": "chance" for a chance meeting (wandering beasts, roadside bandits, whatever the party stumbles on), or "story" for a fight the story set up. In a chance encounter the Engine now and then adds a rare treasure creature that flees after a few rounds. Add "treasure": true only when the story itself has found such a rare treasure creature.\n`;

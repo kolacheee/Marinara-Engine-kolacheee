@@ -72,6 +72,7 @@ for (const id of ["high_fantasy", "space_opera"]) {
     assert.equal(worldWareTrade("Healing Potion"), "remedy");
     assert.equal(worldWareTrade("Boar spear", "weapon"), "arms");
     assert.equal(worldWareTrade("Rope (50ft)"), "sundry");
+    assert.equal(worldWareTrade("Jar of wine"), "meal");
     const today = marinaraItemPlace("modern_day");
     const named = (id: string) => marinaraItemName(id, today);
     assert.equal(worldWareTrade(named("leathers-t1"), undefined, today), "dress");

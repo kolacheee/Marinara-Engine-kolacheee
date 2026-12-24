@@ -1236,6 +1236,9 @@ function ElapsedSeconds() {
   );
 }
 
+/** The tellings this page has begun to show, by `narrationKey`. */
+const begunNarrations = new Set<string>();
+
 export function GameNarration({
   hud,
   passThrough = false,
@@ -3639,11 +3642,20 @@ export function GameNarration({
       // rather than silently completing a shorter swipe.
       restoredRef.current = true;
       restoredChatIdRef.current = currentChatId;
-      resumeAtEndRef.current = true;
-      const targetIdx = segments.length - 1;
+      // A telling this page already began goes on where it stood when the box is drawn anew (the way from the intro into
+      // the town skipped a new game's whole opening: Sonnet playtests, 2026-12-24); one from before opens at its end.
+      const underWay =
+        begunNarrations.has(narrationKey) &&
+        restoredSegmentIndex != null &&
+        restoredSegmentIndex >= 0 &&
+        restoredSegmentIndex < segments.length - 1;
+      resumeAtEndRef.current = !underWay;
+      const targetIdx = underWay ? restoredSegmentIndex : segments.length - 1;
       setReplayOffered(targetIdx > playerSegmentOffset);
       setActiveIndex(targetIdx);
-      setVisibleChars(effectDisplayLength(segments[targetIdx]!.content));
+      setVisibleChars(
+        underWay ? getSegmentStartVisibleChars(targetIdx) : effectDisplayLength(segments[targetIdx]!.content),
+      );
       // Allow persistence and segment-enter AFTER the restore state settles
       requestAnimationFrame(() => {
         segmentChangeReady.current = true;
@@ -3651,6 +3663,7 @@ export function GameNarration({
       });
       return;
     }
+    begunNarrations.add(narrationKey);
     restoredChatIdRef.current = currentChatId;
     resumeAtEndRef.current = false;
     setReplayOffered(false);

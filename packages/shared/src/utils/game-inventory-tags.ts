@@ -98,7 +98,7 @@ export interface GameInventoryMarket {
   }):
     | {
         ok: true;
-        /** The item bought, and its name. */
+        /** The item bought ("" for one no item list has, kept as a plain thing), and its name. */
         item: string;
         name: string;
         /** Bought and never carried: buying it only pays. */
@@ -695,7 +695,7 @@ export function applyGameInventoryTags(
                 {
                   op: "add",
                   name: quote.name,
-                  item: quote.item,
+                  ...(quote.item ? { item: quote.item } : {}),
                   count: request.count,
                   holder,
                   log: true,
