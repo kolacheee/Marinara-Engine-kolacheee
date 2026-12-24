@@ -11,7 +11,7 @@ import {
   worldFile,
   worldKitFile,
 } from "@marinara-engine/shared";
-import { openGameJournal } from "./game-journal.js";
+import { openGameJournal } from "./game-screen.js";
 import { wizardNextButton, wizardStepTitle } from "./game-wizard-steps.js";
 import { downloadExport } from "./export-save.js";
 import { openGame } from "./game-ruleset-fight-fixture.js";

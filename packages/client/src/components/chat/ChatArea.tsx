@@ -787,7 +787,7 @@ export const ChatArea = memo(function ChatArea({
   // A fight on a board takes the whole chat area, so the settings bubble steps aside while the combat
   // pane holds the corner it sits in, and comes back when the pane is put away. The fight's top-bar
   // controls open Chat Settings either way.
-  const combatPaneOnScreen = useCombatScreenStore((state) => state.round !== null && state.paneOpen);
+  const combatPaneOnScreen = useCombatScreenStore((state) => state.showing === "ruleset");
   // Windows and popped-out drawers follow the open chat's saved layout.
   useChatWindowLayout(activeChatId ? (chat?.id === activeChatId ? chat : undefined) : null);
   useEffect(() => {

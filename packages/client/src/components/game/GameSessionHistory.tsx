@@ -412,34 +412,22 @@ export function GameSessionHistory({
                 {localizeUi("game.toolbar.session")} {currentSessionNumber} {localizeUi("ui.game.gamemappanel.current")}
               </span>
               <span className="text-xs text-[var(--muted-foreground)]">{currentSessionDateStr}</span>
-              <div className="ml-auto flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSpoilersVisible((visible) => !visible)}
-                  className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--secondary)] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                  title={
-                    spoilersVisible
-                      ? localizeUi("ui.game.gamesessionhistory.hideSpoilers")
-                      : localizeUi("ui.game.gamesessionhistory.showSpoilers")
-                  }
-                  aria-label={
-                    spoilersVisible
-                      ? localizeUi("ui.game.gamesessionhistory.hideSpoilers")
-                      : localizeUi("ui.game.gamesessionhistory.showSpoilers")
-                  }
-                >
-                  {spoilersVisible ? <EyeOff size={13} /> : <Eye size={13} />}
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => setSpoilersVisible((visible) => !visible)} className="gm-button">
+                  {spoilersVisible ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {spoilersVisible
+                    ? localizeUi("ui.game.gamesessionhistory.hideSpoilers")
+                    : localizeUi("ui.game.gamesessionhistory.showSpoilers")}
                 </button>
                 {onCurrentSessionAction && currentSessionActionIcon && currentSessionActionLabel && (
                   <button
                     type="button"
                     onClick={onCurrentSessionAction}
                     disabled={currentSessionActionDisabled}
-                    className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--secondary)] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50"
-                    title={currentSessionActionLabel}
-                    aria-label={currentSessionActionLabel}
+                    className="gm-button"
                   >
                     {currentSessionActionIcon}
+                    {currentSessionActionLabel}
                   </button>
                 )}
               </div>

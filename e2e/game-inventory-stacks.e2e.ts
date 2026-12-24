@@ -1,11 +1,11 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { closeChatSettings, drawerToggle, openChatSettings } from "./chat-settings-tools.js";
 import { chooseFiles } from "./file-chooser.js";
 import { chooseOption } from "./select-field.js";
 import { downloadExport } from "./export-save.js";
+import { closeMenu, openItems } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -104,7 +104,7 @@ test("icon packs preview before import and a campaign keeps its choice across re
   };
   try {
     await openGameChat(page, chatId, testInfo.project.name === "mobile-webkit" ? "light" : "dark");
-    await expect(inventoryButton(page)).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(".gm-hints").first()).toBeVisible({ timeout: 30_000 });
     const png = await page.evaluate(() => {
       const sheet = document.createElement("canvas");
       sheet.width = sheet.height = 48;
@@ -154,11 +154,11 @@ test("icon packs preview before import and a campaign keeps its choice across re
     await setChoice(name + " (version 1)");
     await expect.poll(async () => (await choice()).gameIconPack).toBe(installedId);
     await page.reload();
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     const apple = page.getByRole("button", { name: "Apple x300", exact: true });
     await expect(apple.locator('[data-art="icons"]')).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("icon-inventory.png") });
-    await page.getByRole("heading", { name: "Inventory", exact: true }).locator("xpath=../../button").click();
+    await closeMenu(page);
     await agents(true);
     await preview.click();
     const detail = page.getByRole("dialog", { name: "Icon packs", exact: true });
@@ -185,14 +185,14 @@ test("icon packs preview before import and a campaign keeps its choice across re
     await confirmRemoval();
     await expect(preview).toHaveCount(0);
     await agents(false);
-    await inventoryButton(page).click();
+    await openItems(page);
     await expect(apple.getByText("A", { exact: true })).toBeVisible();
     expect((await choice()).gameInventory).toEqual([{ name: "Apple", quantity: 300 }]);
     if (desktop) {
       // Older hosts accepted an unknown discriminator on the generic import route.
       await page.route("**/api/game-tile-packs/boards/library", (route) => route.fulfill({ json: { packs: [] } }));
       await page.reload();
-      await expect(inventoryButton(page)).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator(".gm-hints").first()).toBeVisible({ timeout: 30_000 });
       await agents(true);
       await expect(page.getByText("Update the server to manage icon packs.")).toBeVisible();
       await expect(page.getByRole("button", { name: "Import an icon pack" })).toBeDisabled();
@@ -217,7 +217,7 @@ test("an inventory stack changes by any amount, splits into a chosen size and me
   };
   try {
     await openGameChat(page, chatId);
-    await inventoryButton(page).click({ timeout: 30000 });
+    await openItems(page);
     const slot = (label: string) => page.getByRole("button", { name: label, exact: true });
 
     // Split 100 off the 300: two stacks, and nothing gained or lost.

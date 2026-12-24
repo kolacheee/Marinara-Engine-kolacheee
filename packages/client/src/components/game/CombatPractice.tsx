@@ -13,9 +13,8 @@ import {
   usePracticeStore,
   type PracticeMark,
 } from "../../lib/combat-practice";
-import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { cn } from "../../lib/utils";
-import { Button, IconButton } from "../ui/Button";
+import { IconButton } from "../ui/Button";
 import { DirectedCombatUI } from "./DirectedCombatUI";
 
 interface Practice {
@@ -27,34 +26,31 @@ interface Practice {
   enemies: Combatant[];
 }
 
-const BAR_CLASS = cn(
-  GAME_SECTION_CLASS,
-  "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-sm text-[var(--foreground)]",
-);
-
 /** Offered over the first real fight only: the fight itself waits for the player behind it. */
 export function CombatPracticeOffer() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(() => !practiceOffered());
-  if (!open) return null;
+  // A fight past its first round no longer waits, and the offer would cover the board.
+  const begun = usePracticeStore((state) => state.round > 1);
+  if (!open || begun) return null;
   const close = () => {
     rememberPracticeOffered();
     setOpen(false);
   };
   return (
-    <div className={BAR_CLASS} data-testid="combat-practice-offer">
+    <div className="gm-skin gm-window gm-notice gm-practice" data-testid="combat-practice-offer">
       <GraduationCap size={16} aria-hidden="true" className="shrink-0" />
       <span className="min-w-0 flex-1 basis-48">{t("game.combat.practice.offer")}</span>
-      <Button
-        size="small"
-        variant="primary"
+      <button
+        type="button"
+        className="gm-button is-small is-primary"
         onClick={() => {
           close();
           usePracticeStore.setState({ open: true });
         }}
       >
         {t("game.combat.practice.start")}
-      </Button>
+      </button>
       <IconButton size="icon" label={t("game.combat.practice.dismiss")} onClick={close}>
         <X size={14} />
       </IconButton>
@@ -175,15 +171,14 @@ function PracticeCoach({
     () => ({
       name: view?.party[0]?.name ?? "",
       partner: view?.enemies[0]?.name ?? t("game.combat.practice.partner"),
-      action: t("game.combat.director.begin", { name: view?.party[0]?.name ?? "" }),
     }),
     [view, t],
   );
   return (
-    <div className={BAR_CLASS}>
+    <div className="gm-skin gm-practicebar">
       <GraduationCap size={16} aria-hidden="true" className="shrink-0" />
       <div className="min-w-0 flex-1 basis-56" aria-live="polite">
-        <p className="text-xs text-[var(--muted-foreground)]">
+        <p className="gm-muted">
           {over || !step
             ? t("game.combat.practice.title")
             : t("game.combat.practice.progress", { step: at + 1, count: steps.length })}
@@ -208,17 +203,17 @@ function PracticeCoach({
         </p>
       </div>
       {over ? (
-        <Button size="small" onClick={onAgain}>
+        <button type="button" className="gm-button is-small" onClick={onAgain}>
           {t("game.combat.practice.again")}
-        </Button>
+        </button>
       ) : step && step !== "finish" ? (
-        <Button size="small" onClick={next}>
+        <button type="button" className="gm-button is-small" onClick={next}>
           {t(step === "companions" ? "game.combat.practice.gotIt" : "game.combat.practice.skip")}
-        </Button>
+        </button>
       ) : null}
-      <Button size="small" variant={over ? "primary" : undefined} onClick={onClose}>
+      <button type="button" className={cn("gm-button is-small", over && "is-primary")} onClick={onClose}>
         {t("game.combat.practice.end")}
-      </Button>
+      </button>
     </div>
   );
 }

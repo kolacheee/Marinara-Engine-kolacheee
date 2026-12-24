@@ -7,7 +7,7 @@ export function CombatPracticeLink() {
   const available = usePracticeStore((state) => state.available);
   if (!available) return null;
   return (
-    <button type="button" className="ov-gpane__link" onClick={() => usePracticeStore.setState({ open: true })}>
+    <button type="button" className="gm-button is-small" onClick={() => usePracticeStore.setState({ open: true })}>
       {t("game.combat.practice.title")}
     </button>
   );

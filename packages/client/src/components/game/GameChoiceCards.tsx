@@ -8,12 +8,15 @@ import { cn } from "../../lib/utils";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { normalizeChoiceText } from "../../lib/game-choice-utils";
 import { AnimatedText } from "./AnimatedText";
+import { Key } from "./menu/parts";
 import { useTranslation as useUiTranslation } from "react-i18next";
 
 interface GameChoiceCardsProps {
   choices: string[];
   onSelect: (choice: string) => void;
   onDismiss?: () => void;
+  /** The new game screens: a plain list with its keys, ending in "Something else", which this opens. */
+  onOther?: () => void;
   disabled?: boolean;
   /** In replay mode, only this previously selected choice remains interactive. */
   replayChoice?: string | null;
@@ -43,7 +46,14 @@ function choiceStateClassName(
  */
 export const CHOICE_CARDS_ARM_DELAY_MS = 700;
 
-export function GameChoiceCards({ choices, onSelect, onDismiss, disabled, replayChoice }: GameChoiceCardsProps) {
+export function GameChoiceCards({
+  choices,
+  onSelect,
+  onDismiss,
+  onOther,
+  disabled,
+  replayChoice,
+}: GameChoiceCardsProps) {
   const { t: localizeUi } = useUiTranslation();
   const [selected, setSelected] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -64,6 +74,35 @@ export function GameChoiceCards({ choices, onSelect, onDismiss, disabled, replay
       onSelect(choice);
     }, 300);
   };
+
+  if (onOther)
+    return (
+      <div className="gm-window gm-list gm-choices" data-gm-choices="" data-game-skip-bg-nav="true">
+        <div data-component="GameChoiceCards.Options">
+          {choices.map((choice, i) => (
+            <button
+              key={i}
+              type="button"
+              className={cn(selected === i && "is-on")}
+              disabled={disabled || selected !== null}
+              onClick={() => handleSelect(choice, i)}
+            >
+              <span>
+                <AnimatedText html={choice} />
+              </span>
+              {i < 9 ? <Key name={i + 1} /> : null}
+            </button>
+          ))}
+          <button type="button" disabled={disabled || selected !== null} onClick={onOther}>
+            <span>
+              {localizeUi("game.hud.somethingElse")}
+              <small>{localizeUi("game.hud.somethingElseNote")}</small>
+            </span>
+            {choices.length < 9 ? <Key name={choices.length + 1} /> : null}
+          </button>
+        </div>
+      </div>
+    );
 
   return (
     <div className="mx-auto flex h-full max-h-full min-h-0 w-full max-w-2xl px-3 pb-2 sm:pb-3">

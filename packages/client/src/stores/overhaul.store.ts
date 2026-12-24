@@ -82,8 +82,6 @@ export type OverhaulChatSettingsLayout = { order: string[]; hidden: string[]; qu
 /** How big the Characters / Personas gallery cards are. */
 export type GalleryCardSize = "small" | "medium" | "large";
 
-export type OverhaulGamePaneTab = "party" | "inventory" | "journal" | "map" | "sessions";
-
 /** Split view: the page on the second side, the side it's on, and its share of the room (0.5 = half). */
 export type OverhaulSplit = { page: SplitPage; side: "left" | "right"; size: number };
 
@@ -194,17 +192,6 @@ interface OverhaulState {
   /** Not kept: a section hidden in Edit that a search result showed for this visit. */
   chatSettingsRevealed: string | null;
   setChatSettingsRevealed: (id: string | null) => void;
-  /** Game Mode's right pane (Party, Inventory, Journal, Map, Sessions). */
-  gamePaneOpen: boolean;
-  setGamePaneOpen: (open: boolean) => void;
-  /** Not kept: the pane is open but folded away because the scene has no room beside it. */
-  gamePaneMadeRoom: boolean;
-  setGamePaneMadeRoom: (madeRoom: boolean) => void;
-  /** Not kept: the player opened the pane again while there is no room, so it floats over the scene. */
-  gamePaneForced: boolean;
-  setGamePaneForced: (forced: boolean) => void;
-  gamePaneTab: OverhaulGamePaneTab;
-  setGamePaneTab: (tab: OverhaulGamePaneTab) => void;
   /** Where Chat settings shows the game's own tools (the game portals them in). */
   gameSettingsSlot: HTMLElement | null;
   setGameSettingsSlot: (element: HTMLElement | null) => void;
@@ -520,14 +507,6 @@ export const useOverhaulStore = create<OverhaulState>()(
       setChatSettingsView: (chatSettingsView) => set({ chatSettingsView }),
       chatSettingsRevealed: null,
       setChatSettingsRevealed: (chatSettingsRevealed) => set({ chatSettingsRevealed }),
-      gamePaneOpen: true,
-      setGamePaneOpen: (gamePaneOpen) => set({ gamePaneOpen, ...(gamePaneOpen ? {} : { gamePaneForced: false }) }),
-      gamePaneMadeRoom: false,
-      setGamePaneMadeRoom: (gamePaneMadeRoom) => set({ gamePaneMadeRoom }),
-      gamePaneForced: false,
-      setGamePaneForced: (gamePaneForced) => set({ gamePaneForced }),
-      gamePaneTab: "party",
-      setGamePaneTab: (gamePaneTab) => set({ gamePaneTab }),
       gameSettingsSlot: null,
       setGameSettingsSlot: (gameSettingsSlot) => set({ gameSettingsSlot }),
       allTabsOpen: false,
@@ -604,8 +583,6 @@ export const useOverhaulStore = create<OverhaulState>()(
         chatSettingsLayouts: state.chatSettingsLayouts,
         chatSettingsFloating: state.chatSettingsFloating,
         chatSettingsView: state.chatSettingsView,
-        gamePaneOpen: state.gamePaneOpen,
-        gamePaneTab: state.gamePaneTab,
         galleryCardSize: state.galleryCardSize,
         galleryListView: state.galleryListView,
         libraryFlatPages: state.libraryFlatPages,

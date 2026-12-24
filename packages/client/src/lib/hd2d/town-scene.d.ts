@@ -59,6 +59,8 @@ export interface Hd2dTownOptions {
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors";
+    /** A stall that is shut for the night. */
+    shut?: boolean;
     /** Their work and what they are at just now (rounds.js). */
     job?: string;
     doing?: string;
@@ -88,8 +90,9 @@ export interface Hd2dTownApi {
   setVenues(venues: Iterable<readonly [string, string]> | null): void;
   setCompany(company: Hd2dCompany | null): void;
   focus(): void;
-  /** Walks the party to the door of house `plot`, or to the company's own cart or stall; false when it isn't there. */
-  goTo(to: number | "cart" | "stall"): boolean;
+  /** Walks the party to a house's door (its plot), a planned building's (its key, "b12"), or the company's own cart or
+   *  stall; false when it isn't there. */
+  goTo(to: number | string): boolean;
   /** Out of the building the party is in, onto the street before its door. */
   stepOut(): void;
   takeWalked(): number;

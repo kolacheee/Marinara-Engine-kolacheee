@@ -737,11 +737,11 @@ export function RulesetCombatBoard({
         : "";
 
   return (
-    <div className={cn("relative flex min-h-0 flex-col text-white", className)}>
+    <div className={cn("text-white", className)}>
       <style>{TACTICAL_BOARD_KEYFRAMES}</style>
       {/* The board keeps a floor of its own height, and takes whatever the log and the pane leave. */}
       {/* The room and the marks on its edges, which stay where they are while it scrolls. */}
-      <div ref={stage} className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={stage} className="absolute inset-0">
         {view3d && (
           <Board3dBackdrop
             room={room}
@@ -761,8 +761,8 @@ export function RulesetCombatBoard({
         <div
           ref={room}
           className={cn(
-            "relative z-10 flex min-h-[9rem] flex-1 items-start px-1.5 pt-1.5 [container-type:size] sm:min-h-[12rem] sm:px-3 sm:pt-3",
-            scrolls ? "overflow-auto pb-1.5 sm:pb-3" : "justify-center overflow-hidden",
+            "gm-boardroom",
+            scrolls ? "items-start overflow-auto" : "items-center justify-center overflow-hidden",
           )}
         >
           <div
@@ -775,17 +775,17 @@ export function RulesetCombatBoard({
             // width its own shape allows at the full height, whichever is smaller. (A width of 100%
             // with a ceiling on the height does NOT do this: the ceiling clamps the height and the
             // width stays, which stretched every square sideways on a wide screen.)
-            className={cn("relative mx-auto shrink-0", view3d ? "m-auto" : "mb-auto mt-0 md:m-auto")}
+            className="relative m-auto shrink-0"
             style={{
               aspectRatio: `${grid.width} / ${grid.height}`,
               // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
               width:
                 scrolls && view3d
-                  ? `max(${grid.width} * 1.75rem, min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.15)))`
+                  ? `max(${grid.width} * 1.75rem, min(var(--gm-board, 82cqw), calc(100cqh * ${grid.width} / ${grid.height} * 1.15)))`
                   : scrolls
                     ? `max(${grid.width} * 1.75rem, min(100cqw, calc(100cqh * ${grid.width} / ${grid.height})))`
                     : view3d
-                      ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.15))`
+                      ? `min(var(--gm-board, 82cqw), calc(100cqh * ${grid.width} / ${grid.height} * 1.15))`
                       : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
             }}
           >
@@ -990,15 +990,22 @@ export function RulesetCombatBoard({
                       </span>
                     )}
                     {/* The distance, and over it what the walk costs in actions, each on a line of its
-                      own so the narrowest square still shows both; the cell's label says it in full. */}
+                      own; the cell's label says it in full, with the unit. */}
                     {cell.reach && (
-                      <span className="pointer-events-none absolute bottom-0 right-0 flex flex-col items-end whitespace-nowrap bg-black/60 px-[2px] text-[0.5rem] font-bold leading-tight tabular-nums text-white/90">
+                      <span
+                        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-end whitespace-nowrap p-0.5 text-[0.8125rem] font-semibold leading-tight tabular-nums text-white [text-shadow:0_1px_2px_#000,0_0_4px_#000]"
+                        style={view3d ? { transform: `rotate(${-turn3d * 90}deg)` } : undefined}
+                      >
                         {cell.reach.actions ? (
                           <span className="text-sky-200">
                             {t("game.combat.ruleset.board.actionsPip", { count: cell.reach.actions })}
                           </span>
                         ) : null}
-                        {rulesetDistanceText(cell.reach.cost, grid.distance, t)}
+                        {rulesetDistanceText(
+                          cell.reach.cost,
+                          grid.distance && { ...grid.distance, label: "" },
+                          t,
+                        ).trim()}
                       </span>
                     )}
                     {/* The light on the square when it is not bright, and a fog or haze over it. */}
@@ -1403,11 +1410,7 @@ export function RulesetCombatBoard({
       {/* One line, right under the board: what the square under the pointer or the keyboard is, or
           why an attack is offered nobody. A square being read is hidden from the live region, because
           the square's own name has just said the same words to a screen reader. */}
-      <p
-        aria-live="polite"
-        data-game-section="ruleset-hint"
-        className="z-10 mx-auto my-1.5 min-h-[1.5rem] max-w-[min(100%,46rem)] shrink-0 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-center text-[0.7rem] leading-snug text-[var(--muted-foreground)] empty:invisible"
-      >
+      <p aria-live="polite" data-game-section="ruleset-hint" className="gm-boardhint">
         {warning && (
           <span data-warning="" className="mr-1 font-semibold text-red-300">
             {warning}
@@ -1415,29 +1418,30 @@ export function RulesetCombatBoard({
         )}
         {readingHint === undefined ? hint : <span aria-hidden="true">{hint}</span>}
       </p>
-      {/* What the board's marks mean, a tap away. */}
-      <details className="z-10 mx-auto mb-1.5 max-w-[min(100%,46rem)] shrink-0 text-[0.68rem] text-[var(--muted-foreground)]">
-        <summary className="cursor-pointer text-center">{t("game.combat.ruleset.legend.title")}</summary>
-        <ul className="m-0 mt-1 grid list-none grid-cols-2 gap-x-3 gap-y-0.5 p-0 sm:grid-cols-3">
-          {(
-            [
-              ["▲", "higher"],
-              ["!", "struck"],
-              ["◯", "turn"],
-              ["◎", "pick"],
-              ["☠", "down"],
-              ["⚡", "surprised"],
-            ] as const
-          ).map(([mark, key]) => (
-            <li key={key} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="w-3 text-center font-bold text-[var(--foreground)]">
-                {mark}
-              </span>
-              {t(`game.combat.ruleset.legend.${key}`)}
-            </li>
-          ))}
-        </ul>
-      </details>
     </div>
+  );
+}
+
+/** What the board's marks mean. */
+export function RulesetBoardLegend() {
+  const { t } = useTranslation();
+  return (
+    <ul className="gm-rows">
+      {(
+        [
+          ["▲", "higher"],
+          ["!", "struck"],
+          ["◯", "turn"],
+          ["◎", "pick"],
+          ["☠", "down"],
+          ["⚡", "surprised"],
+        ] as const
+      ).map(([mark, key]) => (
+        <li key={key}>
+          <span aria-hidden="true">{mark}</span>
+          <span>{t(`game.combat.ruleset.legend.${key}`)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

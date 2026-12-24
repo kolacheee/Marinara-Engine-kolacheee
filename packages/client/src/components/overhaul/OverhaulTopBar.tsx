@@ -6,6 +6,7 @@
 // Chat settings, Help, Library and the Library pane toggle on the right.
 // Sidebar collapse controls live here, never over the chat background.
 // ──────────────────────────────────────────────
+import { useGameMenuStore } from "../../stores/game-menu.store";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { holdSidebarForThreePane } from "../../hooks/use-three-pane-sidebar-fold";
 import {
@@ -770,36 +771,24 @@ export function useGamePaneToggleShown(chat: { mode?: string; metadata?: unknown
   return !setupActive && !!meta.gameId && meta.gameSessionStatus !== "setup";
 }
 
-/** Game chats: show or hide the right game pane (Party, Inventory, Journal, Map, Sessions). */
+/** Game chats: the button that opens and closes the game menu. */
 export function GamePaneToggle({ touch = false }: { touch?: boolean }) {
   const { t: localizeUi } = useUiTranslation();
-  const paneOpen = useOverhaulStore((state) => state.gamePaneOpen);
-  const madeRoom = useOverhaulStore((state) => state.gamePaneMadeRoom);
-  const setPaneOpen = useOverhaulStore((state) => state.setGamePaneOpen);
-  const setForced = useOverhaulStore((state) => state.setGamePaneForced);
-  // Folded away to give the scene room, the pane counts as hidden here: pressing shows it over the scene.
-  const open = paneOpen && !madeRoom;
-  const setOpen = (next: boolean) => {
-    if (next && paneOpen && madeRoom) setForced(true);
-    else {
-      // Opening it with no room beside the scene floats it straight away; it used to fold away on the
-      // same tap, so the first tap looked like it did nothing (phone/tablet panel TL7).
-      if (next) setForced(true);
-      setPaneOpen(next);
-    }
-  };
+  const open = useGameMenuStore((state) => state.page !== null);
+  const label = localizeUi(open ? "game.menu.close" : "game.menu.openMenu");
   return (
     <button
       type="button"
       className={cn(touch ? "ovm-icon-btn" : "ov-icon-btn", "ov-game-pane-toggle", open && "is-on")}
-      aria-pressed={open}
-      title={
-        open ? localizeUi("ui.overhaul.ovgamepane.hideGamePane") : localizeUi("ui.overhaul.gamepanetoggle.showGamePane")
-      }
-      aria-label={
-        open ? localizeUi("ui.overhaul.ovgamepane.hideGamePane") : localizeUi("ui.overhaul.gamepanetoggle.showGamePane")
-      }
-      onClick={() => setOpen(!open)}
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      title={label}
+      aria-label={label}
+      onClick={() => {
+        const menu = useGameMenuStore.getState();
+        if (menu.page) menu.close();
+        else menu.open("main");
+      }}
     >
       <Gamepad2 aria-hidden="true" size={touch ? 22 : 16} />
     </button>

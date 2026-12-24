@@ -142,7 +142,9 @@ test("F1 dev chat on the 3D Overworld saves a note with its frame and state", as
 
   // a playtesting agent: the same note, no window
   const filed = await page.evaluate(() =>
-    (window as unknown as { __devchat: { file(note: Record<string, unknown>): Promise<{ json: string }> } }).__devchat.file({
+    (
+      window as unknown as { __devchat: { file(note: Record<string, unknown>): Promise<{ json: string }> } }
+    ).__devchat.file({
       note: "Agent: river edge flickers here",
       by: "agent:panel-1",
       marks: [{ kind: "arrow", x1: 100, y1: 100, x2: 400, y2: 300 }],

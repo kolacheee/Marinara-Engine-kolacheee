@@ -71,13 +71,12 @@ async function openGame(page: Page, chatId: string, testInfo: TestInfo) {
 async function chooseClassicForNextBattle(page: Page, testInfo: TestInfo) {
   await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).click();
   const section = page.locator('[data-chat-settings-section="combat-style"]');
-  await section.locator('[role="button"][aria-expanded]').click();
-  await chooseOption(
-    page,
-    section.getByRole("combobox", { name: /^Battle system(?::|$)/u }),
-    "Turn-Based — cinematic menu battles",
-  );
-  await page.getByRole("button", { name: "Close chat settings", exact: true }).click();
+  const system = section.getByRole("combobox", { name: /^Battle system(?::|$)/u });
+  await section.scrollIntoViewIfNeeded();
+  const heading = section.locator("[aria-expanded]").first();
+  if ((await heading.getAttribute("aria-expanded")) === "false") await heading.click();
+  await chooseOption(page, system, "Turn-Based — cinematic menu battles");
+  await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).click();
 }
 
 test("Switching saved tactical chats uses only the destination battle for actions", async ({
@@ -148,19 +147,24 @@ test("Switching saved tactical chats uses only the destination battle for action
     if (!first || !second) throw new Error("Both saved battle fixtures must exist.");
     await openGame(page, first.chatId, testInfo);
     const battle = page.locator('[data-component="TacticalCombatUI"]');
-    await expect(battle.getByRole("button", { name: new RegExp(first.heroName) })).toBeVisible({ timeout: 40_000 });
+    await expect(battle.getByRole("button", { name: new RegExp(first.heroName) }).first()).toBeVisible({
+      timeout: 40_000,
+    });
     await page.evaluate(async (chatId) => {
       const storeUrl = new URL("/src/stores/chat.store.ts", window.location.href).href;
       const { useChatStore } = await import(/* @vite-ignore */ storeUrl);
       useChatStore.getState().setActiveChatId(chatId);
     }, second.chatId);
-    await expect(battle.getByRole("button", { name: new RegExp(second.heroName) })).toBeVisible({ timeout: 40_000 });
+    await expect(battle.getByRole("button", { name: new RegExp(second.heroName) }).first()).toBeVisible({
+      timeout: 40_000,
+    });
     await expect(battle.getByRole("button", { name: new RegExp(first.heroName) })).toHaveCount(0);
 
     const actionRequest = page.waitForRequest((candidate) =>
       candidate.url().endsWith("/api/game/combat/tactical/action"),
     );
-    await battle.getByRole("button", { name: "End Turn", exact: true }).click();
+    await battle.getByRole("button", { name: "End turn", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "End turn", exact: true }).click();
     const payload = (await actionRequest).postDataJSON();
     expect(payload.chatId).toBe(second.chatId);
     expect(payload.state.seed).toBe(second.state.seed);
@@ -268,7 +272,7 @@ for (const variant of ["current", "legacy", "invalid-brief"] as const) {
 
       await fallback.click();
       const tacticalBattle = page.locator('[data-component="TacticalCombatUI"]');
-      await expect(tacticalBattle.getByRole("button", { name: "End Turn", exact: true })).toBeVisible({
+      await expect(tacticalBattle.getByRole("button", { name: "End turn", exact: true })).toBeVisible({
         timeout: 40_000,
       });
       await expect.poll(async () => (await readMetadata(request, chatId)).gameTacticalCombatSnapshot).toBeTruthy();
@@ -283,7 +287,7 @@ for (const variant of ["current", "legacy", "invalid-brief"] as const) {
 
       await chooseClassicForNextBattle(page, testInfo);
       await expect.poll(async () => (await readMetadata(request, chatId)).gameCombatStyle).toBe("classic");
-      await expect(tacticalBattle.getByRole("button", { name: "End Turn", exact: true })).toBeVisible();
+      await expect(tacticalBattle.getByRole("button", { name: "End turn", exact: true })).toBeVisible();
 
       if (legacySnapshot) {
         const saved = (await readMetadata(request, chatId)).gameCombatState!;
@@ -295,7 +299,7 @@ for (const variant of ["current", "legacy", "invalid-brief"] as const) {
         expect(response.ok(), await response.text()).toBeTruthy();
       }
       await page.reload();
-      await expect(tacticalBattle.getByRole("button", { name: "End Turn", exact: true })).toBeVisible({
+      await expect(tacticalBattle.getByRole("button", { name: "End turn", exact: true })).toBeVisible({
         timeout: 40_000,
       });
       await expect(fallback).toHaveCount(0);
@@ -446,7 +450,7 @@ test("GameSurface turns an invalid generated terrain brief without an error fiel
 
     await fallback.click();
     const tacticalBattle = page.locator('[data-component="TacticalCombatUI"]');
-    await expect(tacticalBattle.getByRole("button", { name: "End Turn", exact: true })).toBeVisible({
+    await expect(tacticalBattle.getByRole("button", { name: "End turn", exact: true })).toBeVisible({
       timeout: 40_000,
     });
     await expect.poll(async () => (await readMetadata(request, chatId)).gameTacticalCombatSnapshot).toBeTruthy();

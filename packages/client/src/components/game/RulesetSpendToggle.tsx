@@ -34,7 +34,7 @@ export function RulesetSpendToggle({
     <label
       data-game-section="ruleset-spend-choice"
       className={cn(
-        "flex min-h-9 cursor-pointer items-center gap-2 text-xs text-[var(--foreground)] has-[:disabled]:cursor-default has-[:disabled]:opacity-60",
+        "flex min-h-9 cursor-pointer items-center gap-2 text-sm text-[var(--foreground)] has-[:disabled]:cursor-default has-[:disabled]:opacity-60",
         className,
       )}
     >
@@ -46,7 +46,7 @@ export function RulesetSpendToggle({
       />
       <span>
         <span className="block font-medium">{t("game.combat.ruleset.spends.choose")}</span>
-        <span className="block text-[0.66rem] text-[var(--muted-foreground)]">
+        <span className="block text-[0.8125rem] text-[var(--muted-foreground)]">
           {t("game.combat.ruleset.spends.chooseHint")}
         </span>
       </span>

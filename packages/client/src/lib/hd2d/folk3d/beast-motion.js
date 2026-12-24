@@ -157,6 +157,16 @@ const STAND = {
 /** a turn for every point of a curve: z runs along it, and it never twists; it starts with its underside down */
 function frames(pts) { const out = [], f = V(0, -1, 0), T = V(), X = V(); for (let i = 0; i < pts.length; i++) { T.copy(pts[min(pts.length - 1, i + 1)]).sub(pts[max(0, i - 1)]).normalize(); f.addScaledVector(T, -f.dot(T)); if (f.lengthSq() < 1e-6) f.set(1, 0, 0).addScaledVector(T, -T.x); f.normalize(); X.crossVectors(f, T); out.push(new THREE.Quaternion().setFromRotationMatrix(M.makeBasis(X, f, T))); } return out; }
 function jaws(S, p) { const { rig } = S; S.set('jaw', turn([p.jaw[0] * rig.gape, 0, 0])); const g = S.set('gullet', turn([p.jaw[0] * rig.gape * 0.5, 0, 0])), k = clamp(p.jaw[0] * 5); g.p.add(V(0, 0, -(rig.deep ?? 0.04) * k).applyQuaternion(g.q)); g.s.set(1 - 0.35 * k, 1, 1); }
+/** A bird's wing laid along its flank: how the arm turns and how the hand turns on it, so that the feathers lie flat and point to the tail. */
+function shutWing(rig, s, a, b) {
+  const had = (rig.shut ??= {}); if (had[a]) return had[a];
+  const v = (x, y, z) => new THREE.Vector3(x, y, z), J = rig.J, S = v(0, 0, 0).copy(J[a].at), W = v(0, 0, 0).copy(J[b].at), F = v(0, 0, 0).copy(J[b].to), back = v(0.1 * s, -0.62, -0.78);
+  const frame = (along, down) => { const x = along.clone().normalize(), z = down.clone().addScaledVector(x, -down.dot(x)).normalize(), y = v(0, 0, 0).crossVectors(z, x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
+  const arm = W.clone().sub(S), hand = F.clone().sub(W), to = (from, x, z) => frame(x, z).multiply(from.invert());
+  const q = to(frame(arm, back), v(0.1 * s, -0.5, -0.86), v(0, -1, 0)), r = to(frame(hand, back), v(-0.1 * s, -0.3, -0.95), v(0, -1, 0));
+  return (had[a] = [q, q.clone().invert().multiply(r)]);
+}
+
 /** neck, head, jaws, tail and wings, which nearly everything has */
 function spine(S, p) {
   const { rig, W } = S, { J, h } = rig;
@@ -165,9 +175,9 @@ function spine(S, p) {
   if (J.jaw) jaws(S, p);
   const n = rig.tail?.length ?? 0;
   // a tail that lies out behind along the ground has nowhere to go down to; one that swims only beats a little
-  const from = n && rig.J[rig.tail[0]].at, to = n && rig.J[rig.tail[n - 1]].at, low = n && Math.abs(to.z - from.z) > from.y * 0.75, drop = rig.air ? p.tail[0] * 0.4 : low ? Math.max(-0.3, Math.min(0.06, p.tail[0] * 0.6)) : p.tail[0];
+  const from = n && rig.J[rig.tail[0]].at, to = n && rig.J[rig.tail[n - 1]].at, low = n && Math.abs(to.z - from.z) > from.y * 0.75, drop = rig.air ? p.tail[0] * 0.4 : low ? Math.max(-0.3, Math.min(0.06, p.tail[0] * 0.6)) : n > 3 && to.y > from.y + Math.abs(to.z - from.z) ? p.tail[0] * 0.25 : p.tail[0]; // and one that stands up stays up
   for (let i = 0; i < n; i++) { const w = i === 0 ? 1 : 0.62, late = p.wave[1] * sin(p.wave[0] * TAU - i * 0.9) * (0.3 + i * 0.12); S.set(rig.tail[i], turn([-drop * w + (i ? p.tail[2] * 0.45 : 0), p.tail[1] * w + late, 0])); }
-  if (J.wingL) for (const [s, a, b] of [[1, 'wingL', 'tipL'], [-1, 'wingR', 'tipR']]) { const up = p.wing[0], wide = p.wing[1]; const fold = max(0, -wide), open = max(0, wide); S.set(a, turn([0, s * (fold * (rig.twoLegs ? 0.75 : 0.95) - open * 0.25), s * (up - fold * (rig.twoLegs ? 1.25 : 0.1))])); if (J[b]) S.set(b, turn([0, s * (fold * (rig.twoLegs ? 0.9 : 0.55) - open * 0.2), s * (up * 0.55 - fold * (rig.twoLegs ? 0.1 : 0.2))])); }
+  if (J.wingL) for (const [s, a, b] of [[1, 'wingL', 'tipL'], [-1, 'wingR', 'tipR']]) { const up = p.wing[0], wide = p.wing[1]; const fold = max(0, -wide), open = max(0, wide); const q = turn([0, s * (fold * (rig.twoLegs ? 0 : 0.95) - open * 0.25), s * (up - fold * (rig.twoLegs ? 0 : 0.1))]), r = turn([0, s * (fold * (rig.twoLegs ? 0 : 0.55) - open * 0.2), s * (up * 0.55 - fold * (rig.twoLegs ? 0 : 0.2))]); if (rig.twoLegs && fold) { const [A, B] = shutWing(rig, s, a, b); q.slerp(A, min(1, fold)); r.slerp(B, min(1, fold)); } S.set(a, q); if (J[b]) S.set(b, r); }
   void W; void h;
 }
 
@@ -485,4 +495,4 @@ export class BeastMover {
 /** One picture out of a move (t in seconds), a gait (t: how far round) or standing still. */
 export const beastPose = (rig, name, t) => aloft(GAITS[name] ? GO[rig.kind](rest(), rig, name, t) : moveOf(rig, name) ? beastMoment(rest(), rig, name, t) : IDLE[rig.kind](rest(), t, rig), rig, t, name, min(1, t / (0.55 * beastLasts(rig, name) || 1)));
 export { Stand as BeastStand };
-void abs;
+

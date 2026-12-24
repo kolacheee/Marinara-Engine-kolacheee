@@ -9,11 +9,31 @@
 // On a board, a step that picks a cell (walking, or aiming a shape) is drawn by the board rather
 // than listed here, so the half-made choice is HELD by the board and handed back down: one step,
 // two ways of finishing it, and the same pure rules behind both.
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { ChevronDown } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import {
+  Dices,
+  FlaskConical,
+  Footprints,
+  Grab,
+  Hand,
+  Hourglass,
+  Lightbulb,
+  PawPrint,
+  RotateCw,
+  Shield,
+  Sparkles,
+  Swords,
+  Timer,
+  type LucideIcon,
+} from "lucide-react";
 import { RULESET_CHARGE_STEP_PREFIX, RULESET_PASS_OPTION, rulesetItemSlotPayment } from "@marinara-engine/shared";
-import type { DirectedRulesetOption, DirectedRulesetView } from "@marinara-engine/shared";
+import type { Combatant, DirectedRulesetOption, DirectedRulesetView } from "@marinara-engine/shared";
+import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
+import { fightTakesKey } from "./FightHud";
+import { Key } from "./menu/parts";
+import { RulesetInHand, rulesetInHandFighter } from "./RulesetInHand";
+import { RulesetQuestion, RulesetWho } from "./RulesetTurnBar";
 import { RulesetActionButton } from "./RulesetActionButton";
 import { SearchInput } from "../ui/SearchInput";
 import { useRulesetKinds } from "./RulesetKindsContext";
@@ -62,6 +82,8 @@ const RULESET_MODE_SEARCH_FROM = 12;
 
 export interface RulesetCombatMenuProps {
   view: DirectedRulesetView;
+  /** The Engine's own combatants, for the picture of whoever's turn it is. */
+  units: readonly Combatant[];
   /** The ruleset's own name for a budget id, so the menu says "Bonus action" or "Action" as the
    *  file does, never a word this Engine picked. */
   budgetLabel: (id: string) => string;
@@ -88,56 +110,54 @@ export interface RulesetCombatMenuProps {
     /** Who they give disadvantage on their first save (1.255): Heightened Spell. */
     heightens?: string,
   ) => void;
-  /** Walking away. The ruleset's menu never carries it, because leaving is not a thing the rules
-   *  resolve: it is the director ending the session, exactly as the other two styles end it. */
-  onFlee: () => void;
-  /** Giving the party up to opponents who are all honourable, offered only when the
-   *  view says they may. */
-  onYield?: () => void;
   /** The half-made choice, when a board is holding it. Without both of these the menu keeps its
    *  own, which is what the fight with no board does. */
   step?: RulesetMenuStep | null;
   onStepChange?: (step: RulesetMenuStep | null) => void;
   /** The board's handle on this menu, so Escape from a cell can put the keyboard back here. */
   menuRef?: RefObject<HTMLDivElement | null>;
-  /** "pane" draws it as the fight screen's option list: one dense row per option, each step opened
-   *  under its row, ending a turn and leaving left to the pane's footer. "step" draws only the open
-   *  step, for a phone's bar under the board. The default is the band under the stage the fight
-   *  without a board has. */
-  layout?: "strip" | "pane" | "step";
-  /** The ruleset's budgets as pips, for the pane's cost column. */
-  marks?: RulesetBudgetMark[];
+  /** The ruleset's budgets as pips. */
+  marks: RulesetBudgetMark[];
+  /** A carried item taken in hand, and the stack a weapon shoots first. */
+  onDraw?: (unitId: string, item: number) => void;
+  onAmmo?: (unitId: string, weapon: number, stack: number) => void;
 }
 
-/** The two ways of drawing the menu's words: on the dark stage of a fight without a board, and on
- *  the pane, which follows the app's theme. */
-const STRIP_INK = {
-  hoverBorder: "hover:border-white/25",
-  hoverText: "hover:text-white",
-  hover: "hover:bg-white/10",
-  border: "border-white/15",
-  fill: "bg-white/5",
-  strong: "text-white/90",
-  body: "text-white/85",
-  muted: "text-white/60",
-  faint: "text-white/45",
-  ask: "text-amber-200",
-};
-const PANE_INK: typeof STRIP_INK = {
-  hoverBorder: "hover:border-[var(--primary)]/40",
-  hoverText: "hover:text-[var(--foreground)]",
-  hover: "hover:bg-[var(--foreground)]/[0.06]",
-  border: "border-[var(--border)]",
-  fill: "bg-[var(--foreground)]/[0.03]",
-  strong: "text-[var(--foreground)]",
-  body: "text-[var(--foreground)]",
-  muted: "text-[var(--muted-foreground)]",
-  faint: "text-[var(--muted-foreground)]",
-  ask: "text-amber-700 dark:text-amber-300",
+/** A row of the option window: a number key picks it (the numbers are set on the page, see `numbered`). */
+const PICK = "gm-pick";
+const MAIN = "gm-pick is-main";
+const HANDS = "hands";
+
+const TILE_ICONS: Record<string, LucideIcon> = {
+  spend: Dices,
+  move: Footprints,
+  attack: Swords,
+  reload: RotateCw,
+  ability: Sparkles,
+  item: FlaskConical,
+  switch: Lightbulb,
+  block: PawPrint,
+  contest: Grab,
+  standard: Shield,
+  ready: Timer,
+  hands: Hand,
 };
 
-const buttonClass =
-  "min-h-11 rounded-lg border px-3 py-2 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:opacity-50";
+/** One button of the turn's bar: an option by itself, or a window of them. */
+interface RulesetTab {
+  id: string;
+  kind: string;
+  label: string;
+  /** Taken at once, where there is nothing else behind the button. */
+  only?: DirectedRulesetOption;
+  groups: {
+    key: string;
+    label: string;
+    options: DirectedRulesetOption[];
+    rowLabel?: (option: DirectedRulesetOption) => string;
+  }[];
+  has: (option: DirectedRulesetOption) => boolean;
+}
 
 /** Which question the window is asking, by what opened it. A moment a reaction waits for names
  *  itself; the other two are the kind of window they are. */
@@ -209,28 +229,29 @@ export function rulesetWindowPrompt(view: DirectedRulesetView, defenseLabel: str
   )}${stakes}${heldLine ? ` ${heldLine}` : ""}`;
 }
 
-/** Kinds the sidebar menu folds into a line of their own rather than listing: ending the turn is
- *  the footer's, and the standard actions and contests are the moves a turn takes least. */
-const FOLDED_KINDS: ReadonlySet<string> = new Set(["end-turn", "standard", "contest"]);
 export function RulesetCombatMenu({
   view,
+  units,
   budgetLabel,
   defenseLabel,
   busy,
-  onChoose,
-  onFlee,
-  onYield,
+  onChoose: chooseNow,
   step: heldStep,
   onStepChange,
   menuRef,
-  layout = "strip",
-  marks = [],
+  marks,
+  onDraw,
+  onAmmo,
 }: RulesetCombatMenuProps) {
   const { t } = useTranslation();
-  const pane = layout !== "strip";
   // A pointer that cannot hover is a finger: no keyboard hints for it.
   const touch = useMatchMedia(COARSE_POINTER_QUERY);
-  const ink = pane ? PANE_INK : STRIP_INK;
+  // Which button of the bar has its window open.
+  const [tab, setTab] = useState<string | null>(null);
+  const onChoose: RulesetCombatMenuProps["onChoose"] = (...choice) => {
+    setTab(null);
+    chooseNow(...choice);
+  };
   const [ownStep, setOwnStep] = useState<RulesetMenuStep | null>(null);
   // The number typed into the amount step (1.251), kept as text so a cleared box is not a zero.
   const [amountText, setAmountText] = useState("");
@@ -244,13 +265,8 @@ export function RulesetCombatMenu({
   // offered 291 beasts in a row).
   const [modeQuery, setModeQuery] = useState("");
   const nameKinds = useRulesetKinds();
-  // Leaving the fight asks twice: one stray click is not a lost battle.
-  const [fleeing, setFleeing] = useState(false);
-  const [yielding, setYielding] = useState(false);
   // A spell held together that a new one would end: asked about before it is let go.
   const [dropping, setDropping] = useState<DirectedRulesetOption | null>(null);
-  // Which folds the player opened. A step inside one holds it open; Back leaves it as the player had it.
-  const [foldsOpen, setFoldsOpen] = useState<Record<string, boolean>>({});
   // Held by the owner only when it passes BOTH halves (`step` may be null, never left out): with one
   // of them missing the menu keeps its own, or a pick would be handed up and never come back down.
   const held = onStepChange !== undefined && heldStep !== undefined;
@@ -271,13 +287,59 @@ export function RulesetCombatMenu({
   const first = useRef<HTMLButtonElement>(null);
   const ownRoot = useRef<HTMLDivElement>(null);
   const root = menuRef ?? ownRoot;
+  // What the keys do now; filled in below, once it is known what is on screen.
+  const keys = useRef<{
+    back?: () => void;
+    pass?: () => void;
+    endTurn: () => void;
+    tabs: RulesetTab[];
+    openTab: (one: RulesetTab) => void;
+  }>(null);
+  // The rows a number picks, numbered as they stand on the page: a window's rows come from many places.
+  useEffect(() => {
+    let count = 0;
+    for (const button of root.current?.querySelectorAll<HTMLElement>(`.${PICK}`) ?? []) {
+      if (!button.matches(":disabled") && count < 9) button.dataset.key = String(++count);
+      else delete button.dataset.key;
+    }
+  });
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const now = keys.current;
+      if (!now || !fightTakesKey(event)) return;
+      const run = (action: () => void) => {
+        event.preventDefault();
+        action();
+      };
+      const rows = [...(root.current?.querySelectorAll<HTMLElement>(`.${PICK}:not(:disabled)`) ?? [])];
+      if (/^[1-9]$/.test(event.key)) {
+        const at = Number(event.key) - 1;
+        const tab = now.tabs[at];
+        if (root.current) run(() => rows[at]?.click());
+        else if (tab) run(() => now.openTab(tab));
+        return;
+      }
+      const target = event.target instanceof Element ? event.target : null;
+      const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+      if (step && rows.length && (target === document.body || root.current?.contains(target))) {
+        const at = rows.indexOf(document.activeElement as HTMLElement);
+        return run(() => rows[at < 0 ? 0 : (at + step + rows.length) % rows.length]!.focus());
+      }
+      if (event.key === "Escape") return run(now.back ?? now.pass ?? (() => useGameMenuStore.getState().open("main")));
+      // A button reached with Tab keeps Space for itself.
+      if (event.key === " " && !root.current && !target?.closest("button, a, summary")) run(now.endTurn);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [root]);
+  // A window that opens takes the keyboard to its first row, and so does a question put to the player.
+  const windowId = view.window && view.options ? view.window.id : tab;
+  useEffect(() => {
+    if (windowId) root.current?.querySelector<HTMLElement>(`.${PICK}:not(:disabled)`)?.focus();
+  }, [windowId, root]);
   const distance = view.grid?.distance;
   const nameOf = (id: string | undefined) => view.combatants.find((combatant) => combatant.id === id)?.name ?? "";
   const actorName = nameOf(view.actorId);
-  // Letting a spend window go by keeps what was chosen and buys nothing more (1.382).
-  const passKey = (otherwise: string) =>
-    view.window?.kind === "spend" ? "game.combat.ruleset.menu.spendDone" : otherwise;
-  const groups = useMemo(() => rulesetMenuGroups(view.options), [view.options]);
   // A pool by its own name where the fight sent it (the party's pools), else by its id.
   const poolOf = (id: string) =>
     view.combatants
@@ -294,35 +356,9 @@ export function RulesetCombatMenu({
     if (held && lastTurn.current === turnKey) return;
     lastTurn.current = turnKey;
     setStep(null);
-    setFleeing(false);
-    setYielding(false);
+    setTab(null);
     setDropping(null);
   }, [turnKey, held, setStep]);
-  // On the pane a question put to the player takes the keyboard to its first answer, and Escape lets
-  // the moment go by, as the button under the answers says.
-  const asked = pane && !!view.window && !!view.options;
-  const answering = asked ? view.window?.id : undefined;
-  useEffect(() => {
-    if (answering) first.current?.focus();
-  }, [answering]);
-  const passRef = useRef<() => void>(() => {});
-  passRef.current = () => {
-    if (busy || !asked || step) return;
-    onChoose(RULESET_PASS_OPTION, []);
-  };
-  useEffect(() => {
-    if (!answering) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [role='combobox'], [contenteditable='true'], [role='dialog']"))
-        return;
-      event.preventDefault();
-      passRef.current();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [answering]);
   // Focus follows a NEW stage or a new option, never every pick: choosing the second of three
   // targets replaces `step`, and pulling focus back to the first button each time would take the
   // keyboard away from somebody working down the list.
@@ -336,6 +372,7 @@ export function RulesetCombatMenu({
     // flag left standing would be spent on the next turn reset instead.
     playerClosedStep.current = step !== null;
     setStep(null);
+    setDropping(null);
   };
   useEffect(() => {
     // A step the BOARD draws has its keyboard on the board, so the menu must not take it back the
@@ -361,28 +398,6 @@ export function RulesetCombatMenu({
     else if (!stepStage && playerClosedStep.current) root.current?.focus();
     playerClosedStep.current = false;
   }, [stepStage, stepOption, root]);
-
-  if (!view.options) {
-    if (pane) {
-      return (
-        <p
-          role="status"
-          className="m-3 rounded-lg border border-dashed border-[var(--border)] px-3 py-4 text-center text-xs text-[var(--muted-foreground)]"
-        >
-          {actorName
-            ? t("game.combat.ruleset.screen.takingTurn", { name: actorName })
-            : t("game.combat.ruleset.menu.waitingAnybody")}
-        </p>
-      );
-    }
-    return (
-      <p className={`px-3 py-2 text-xs ${ink.faint}`} role="status">
-        {actorName
-          ? t("game.combat.ruleset.menu.waiting", { name: actorName })
-          : t("game.combat.ruleset.menu.waitingAnybody")}
-      </p>
-    );
-  }
 
   const send = (
     option: DirectedRulesetOption,
@@ -602,25 +617,24 @@ export function RulesetCombatMenu({
     if (dropping) {
       const holding = view.combatants.find((one) => one.id === (view.window?.actorId ?? view.actorId))?.concentrating;
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.body}`}>
+        <div className="gm-step">
+          <p>
             {t("game.combat.ruleset.menu.dropConcentration", {
               label: rulesetOptionLabel(dropping, t),
               holding: holding ?? "",
             })}
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="gm-picks">
             <button
               ref={first}
               type="button"
               disabled={busy}
               onClick={() => take(dropping, false, false, true)}
-              className={cn(buttonClass, `border-amber-400/40 bg-amber-500/15 ${ink.strong} hover:bg-amber-500/25`)}
+              className={MAIN}
             >
               {t("game.combat.ruleset.menu.dropConcentrationYes", { label: rulesetOptionLabel(dropping, t) })}
             </button>
           </div>
-          <BackButton ink={ink} onClick={() => setDropping(null)} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -629,18 +643,12 @@ export function RulesetCombatMenu({
     if (step?.stage === "store") {
       const option = step.option;
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`} id="ruleset-store-prompt">
+        <div className="gm-step">
+          <p id="ruleset-store-prompt">
             {t("game.combat.ruleset.store.prompt", { label: rulesetOptionLabel(option, t) })}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ruleset-store-prompt">
-            <button
-              ref={first}
-              type="button"
-              disabled={busy}
-              onClick={() => take(option, true)}
-              className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
-            >
+          <div className="gm-picks" role="group" aria-labelledby="ruleset-store-prompt">
+            <button ref={first} type="button" disabled={busy} onClick={() => take(option, true)} className={PICK}>
               {t("game.combat.ruleset.store.now")}
             </button>
             {(option.storesIn ?? []).map((place) => {
@@ -655,17 +663,13 @@ export function RulesetCombatMenu({
                       ? setStep({ stage: "pay", option, targets: [], storesIn: at })
                       : store(option, at)
                   }
-                  className={cn(
-                    buttonClass,
-                    `border-violet-300/30 bg-violet-500/10 ${ink.body} hover:bg-violet-500/20`,
-                  )}
+                  className={PICK}
                 >
                   {t("game.combat.ruleset.store.into", { place: place.label, room: place.room })}
                 </button>
               );
             })}
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -676,13 +680,13 @@ export function RulesetCombatMenu({
       // What each one spends, where any costs more than one (1.856): the row before said only its spell's.
       const priced = ways.some((way) => (way.price ?? 1) > 1);
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`} id="ruleset-variant-prompt">
+        <div className="gm-step">
+          <p id="ruleset-variant-prompt">
             {t("game.combat.ruleset.variant.prompt", {
               label: rulesetMenuVariantName(view.options, step.option, t) ?? rulesetOptionLabel(step.option, t),
             })}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ruleset-variant-prompt">
+          <div className="gm-picks" role="group" aria-labelledby="ruleset-variant-prompt">
             {ways.map((way, index) => {
               const unaimable = rulesetOptionUnaimable(way);
               return (
@@ -690,7 +694,6 @@ export function RulesetCombatMenu({
                   option={way}
                   budgetLabel={budgetLabel}
                   distance={distance}
-                  strip={!pane}
                   ref={index === 0 ? first : undefined}
                   key={way.id}
                   type="button"
@@ -701,19 +704,14 @@ export function RulesetCombatMenu({
                     setStep(null);
                     take(way);
                   }}
-                  className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
+                  className={PICK}
                 >
                   {rulesetOptionLabel(way, t)}
-                  {priced && (
-                    <span className={`block text-[0.6875rem] ${ink.muted}`}>
-                      {rulesetOptionCostText(way, budgetLabel, t, distance)}
-                    </span>
-                  )}
+                  {priced && <small>{rulesetOptionCostText(way, budgetLabel, t, distance)}</small>}
                 </RulesetActionButton>
               );
             })}
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -731,13 +729,13 @@ export function RulesetCombatMenu({
               : [...kindsPicked, id],
         );
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`} id="ruleset-kinds-prompt">
+        <div className="gm-step">
+          <p id="ruleset-kinds-prompt">
             {t(option.kindsOne ? "game.combat.ruleset.kinds.ward_prompt" : "game.combat.ruleset.kinds.prompt", {
               label: rulesetOptionLabel(option, t),
             })}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ruleset-kinds-prompt">
+          <div className="gm-picks" role="group" aria-labelledby="ruleset-kinds-prompt">
             {option.kindsOf!.map((kind, index) => {
               const picked = kindsPicked.includes(kind.id);
               return (
@@ -748,19 +746,14 @@ export function RulesetCombatMenu({
                   disabled={busy}
                   aria-pressed={picked}
                   onClick={() => toggle(kind.id)}
-                  className={cn(
-                    buttonClass,
-                    picked
-                      ? `border-[var(--primary)]/60 bg-[var(--primary)]/25 ${ink.strong}`
-                      : `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`,
-                  )}
+                  className={PICK}
                 >
                   {kind.label}
                 </button>
               );
             })}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="gm-picks">
             <button
               type="button"
               disabled={busy || kindsPicked.length === 0}
@@ -768,14 +761,13 @@ export function RulesetCombatMenu({
                 nameKinds?.(option.id, kindsPicked);
                 take(option, true, true);
               }}
-              className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
+              className={PICK}
             >
               {option.kindsOne
                 ? t("game.combat.ruleset.kinds.ward_use")
                 : t("game.combat.ruleset.kinds.use", { count: kindsPicked.length })}
             </button>
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -785,11 +777,11 @@ export function RulesetCombatMenu({
     if (step && styles.length > 0) {
       const option = step.option;
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`} id="ruleset-style-prompt">
+        <div className="gm-step">
+          <p id="ruleset-style-prompt">
             {t("game.combat.ruleset.style.prompt", { label: rulesetOptionLabel(option, t) })}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ruleset-style-prompt">
+          <div className="gm-picks" role="group" aria-labelledby="ruleset-style-prompt">
             {styles.map((style, index) => {
               const forecast = rulesetStyleForecastText(style, t);
               return (
@@ -799,15 +791,14 @@ export function RulesetCombatMenu({
                   type="button"
                   disabled={busy}
                   onClick={() => afterStyle(option, style.id)}
-                  className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
+                  className={PICK}
                 >
-                  <span className={`block font-semibold ${ink.strong}`}>{style.label}</span>
-                  {forecast && <span className={`block text-[0.65rem] ${ink.faint}`}>{forecast}</span>}
+                  <span>{style.label}</span>
+                  {forecast && <small>{forecast}</small>}
                 </button>
               );
             })}
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -831,8 +822,8 @@ export function RulesetCombatMenu({
         )
         .map(({ mode }) => mode);
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`} id="ruleset-mode-prompt">
+        <div className="gm-step">
+          <p id="ruleset-mode-prompt">
             {t("game.combat.ruleset.mode.prompt", { label: rulesetOptionLabel(option, t) })}
           </p>
           {searchable && (
@@ -856,10 +847,10 @@ export function RulesetCombatMenu({
                 type="button"
                 disabled={busy}
                 onClick={() => afterMode(option, step.style)}
-                className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
+                className={PICK}
               >
-                <span className={`block font-semibold ${ink.strong}`}>{t("game.combat.ruleset.mode.plain")}</span>
-                {plain && <span className={`block text-[0.65rem] ${ink.faint}`}>{plain}</span>}
+                <span>{t("game.combat.ruleset.mode.plain")}</span>
+                {plain && <small>{plain}</small>}
               </button>
             )}
             {shown.map((mode, place) => {
@@ -871,15 +862,14 @@ export function RulesetCombatMenu({
                   type="button"
                   disabled={busy}
                   onClick={() => afterMode(option, step.style, mode.id)}
-                  className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
+                  className={PICK}
                 >
-                  <span className={`block font-semibold ${ink.strong}`}>{mode.label}</span>
-                  {forecast && <span className={`block text-[0.65rem] ${ink.faint}`}>{forecast}</span>}
+                  <span>{mode.label}</span>
+                  {forecast && <small>{forecast}</small>}
                 </button>
               );
             })}
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -910,11 +900,11 @@ export function RulesetCombatMenu({
         );
       };
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`} id="ruleset-alter-prompt">
+        <div className="gm-step">
+          <p id="ruleset-alter-prompt">
             {t("game.combat.ruleset.alter.prompt", { label: rulesetOptionLabel(option, t) })}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ruleset-alter-prompt">
+          <div className="gm-picks" role="group" aria-labelledby="ruleset-alter-prompt">
             {offers.map((offer, index) => {
               const picked = altersPicked.includes(offer.id);
               return (
@@ -925,51 +915,45 @@ export function RulesetCombatMenu({
                   disabled={busy || offer.id === option.alterNeeded}
                   aria-pressed={single ? undefined : picked}
                   onClick={() => toggle(offer.id)}
-                  className={cn(
-                    buttonClass,
-                    picked
-                      ? `border-[var(--primary)]/60 bg-[var(--primary)]/25 ${ink.strong}`
-                      : `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`,
-                  )}
+                  className={PICK}
                 >
-                  <span className="block font-semibold">{offer.label}</span>
+                  <span>{offer.label}</span>
                   {(offer.cost > 0 || offer.perLevel) && (
-                    <span className={`block text-[0.65rem] ${ink.faint}`}>
+                    <small>
                       {t(offer.perLevel ? "game.combat.ruleset.alter.costPerLevel" : "game.combat.ruleset.alter.cost", {
                         count: offer.cost,
                       })}
-                    </span>
+                    </small>
                   )}
                   {/* How many of its user's side it spares (Sculpt Spells, Careful Spell). */}
                   {(offer.spares ?? 0) > 0 && (
-                    <span className={`block text-[0.65rem] ${ink.faint}`}>
+                    <small>
                       {t(
                         offer.sparesByLevel
                           ? "game.combat.ruleset.alter.sparesByLevel"
                           : "game.combat.ruleset.alter.spares",
                         { count: offer.spares },
                       )}
-                    </span>
+                    </small>
                   )}
                 </button>
               );
             })}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="gm-picks">
             <button
               type="button"
               disabled={busy}
               onClick={() =>
                 afterMode(option, step.style, step.mode, undefined, altersPicked.length ? altersPicked : null)
               }
-              className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
+              className={PICK}
             >
               {altersPicked.length && !single
                 ? t("game.combat.ruleset.alter.use", { count: altersPicked.length })
                 : t("game.combat.ruleset.alter.none")}
             </button>
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -986,11 +970,11 @@ export function RulesetCombatMenu({
               : sparesPicked,
         );
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`} id="ruleset-spare-prompt">
+        <div className="gm-step">
+          <p id="ruleset-spare-prompt">
             {t("game.combat.ruleset.spare.prompt", { label: rulesetOptionLabel(step.option, t), count: most })}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ruleset-spare-prompt">
+          <div className="gm-picks" role="group" aria-labelledby="ruleset-spare-prompt">
             {ids.map((id, index) => {
               const picked = sparesPicked.includes(id);
               const combatant = view.combatants.find((one) => one.id === id);
@@ -1002,19 +986,14 @@ export function RulesetCombatMenu({
                   disabled={busy || (!picked && sparesPicked.length >= most)}
                   aria-pressed={picked}
                   onClick={() => toggle(id)}
-                  className={cn(
-                    buttonClass,
-                    picked
-                      ? `border-[var(--primary)]/60 bg-[var(--primary)]/25 ${ink.strong}`
-                      : `border-blue-400/30 bg-blue-500/10 ${ink.body} hover:bg-blue-500/20`,
-                  )}
+                  className={PICK}
                 >
-                  <span className="block font-semibold">{combatant?.name ?? id}</span>
+                  <span>{combatant?.name ?? id}</span>
                 </button>
               );
             })}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="gm-picks">
             <button
               type="button"
               disabled={busy}
@@ -1022,14 +1001,13 @@ export function RulesetCombatMenu({
                 const picked = { ...step, spared: sparesPicked };
                 if (!picksFirst(picked)) sendPicked(picked);
               }}
-              className={cn(buttonClass, `border-[var(--primary)]/50 bg-[var(--primary)]/20 ${ink.strong}`)}
+              className={MAIN}
             >
               {sparesPicked.length
                 ? t("game.combat.ruleset.spare.confirm", { count: sparesPicked.length })
                 : t("game.combat.ruleset.spare.none")}
             </button>
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -1037,11 +1015,11 @@ export function RulesetCombatMenu({
     // Who it gives disadvantage on their first save (1.255): Heightened Spell
     if (step?.stage === "heighten" && step.heighten) {
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`} id="ruleset-heighten-prompt">
+        <div className="gm-step">
+          <p id="ruleset-heighten-prompt">
             {t("game.combat.ruleset.heighten.prompt", { label: rulesetOptionLabel(step.option, t) })}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ruleset-heighten-prompt">
+          <div className="gm-picks" role="group" aria-labelledby="ruleset-heighten-prompt">
             {step.heighten.ids.map((id, index) => {
               const combatant = view.combatants.find((one) => one.id === id);
               return (
@@ -1051,19 +1029,13 @@ export function RulesetCombatMenu({
                   type="button"
                   disabled={busy}
                   onClick={() => sendPicked(step, id)}
-                  className={cn(
-                    buttonClass,
-                    combatant?.side === "enemy"
-                      ? `border-amber-400/30 bg-amber-500/10 ${ink.body} hover:bg-amber-500/20`
-                      : `border-blue-400/30 bg-blue-500/10 ${ink.body} hover:bg-blue-500/20`,
-                  )}
+                  className={PICK}
                 >
-                  <span className="block font-semibold">{combatant?.name ?? id}</span>
+                  <span>{combatant?.name ?? id}</span>
                 </button>
               );
             })}
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -1078,11 +1050,11 @@ export function RulesetCombatMenu({
         afterMode(option, step.style, step.mode, amount, step.alters ?? null);
       };
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <label className={`text-xs ${ink.muted}`} htmlFor="ruleset-amount-input">
+        <div className="gm-step">
+          <label htmlFor="ruleset-amount-input">
             {t("game.combat.ruleset.amount.prompt", { label: rulesetOptionLabel(option, t), max })}
           </label>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="gm-picks">
             <input
               id="ruleset-amount-input"
               type="number"
@@ -1096,27 +1068,21 @@ export function RulesetCombatMenu({
               onKeyDown={(event) => {
                 if (event.key === "Enter" && valid) chooseAmount(typed);
               }}
-              className={`min-h-11 w-20 rounded-lg border ${ink.border} ${ink.fill} px-2 text-base tabular-nums ${ink.strong} sm:text-xs`}
+              className="gm-field w-20 tabular-nums"
             />
             <button
               ref={first}
               type="button"
               disabled={busy || !valid}
               onClick={() => chooseAmount(typed)}
-              className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
+              className={PICK}
             >
               {t("game.combat.ruleset.amount.spend", { count: valid ? typed : 0 })}
             </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => chooseAmount(null)}
-              className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
-            >
+            <button type="button" disabled={busy} onClick={() => chooseAmount(null)} className={PICK}>
               {t("game.combat.ruleset.amount.fill")}
             </button>
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -1126,20 +1092,12 @@ export function RulesetCombatMenu({
     if (step && pools.length > 0) {
       const option = step.option;
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.muted}`}>
-            {t("game.combat.ruleset.upcast.prompt", { label: rulesetOptionLabel(option, t) })}
-          </p>
-          <div className="flex flex-wrap gap-2">
+        <div className="gm-step">
+          <p>{t("game.combat.ruleset.upcast.prompt", { label: rulesetOptionLabel(option, t) })}</p>
+          <div className="gm-picks">
             {/* Its own pool is empty, so only a higher one pays for it now (1.171). */}
             {!option.upcastOnly && (
-              <button
-                ref={first}
-                type="button"
-                disabled={busy}
-                onClick={() => paid(undefined)}
-                className={cn(buttonClass, `${ink.border} ${ink.fill} ${ink.body} ${ink.hover}`)}
-              >
+              <button ref={first} type="button" disabled={busy} onClick={() => paid(undefined)} className={PICK}>
                 {rulesetUpcastOwnText(option, budgetLabel, t, distance)}
               </button>
             )}
@@ -1150,7 +1108,7 @@ export function RulesetCombatMenu({
                 type="button"
                 disabled={busy}
                 onClick={() => paid(pool)}
-                className={cn(buttonClass, `border-blue-400/25 bg-blue-500/10 ${ink.body} hover:bg-blue-500/20`)}
+                className={PICK}
               >
                 {/* More of the item's own charges (1.269). */}
                 {pool.startsWith(RULESET_CHARGE_STEP_PREFIX)
@@ -1173,14 +1131,11 @@ export function RulesetCombatMenu({
                       )}
                 {/* What the higher payment gets: Fireball's +1d6, Hold Person's other target. */}
                 {rulesetPayGainText(option, pool, t, distance, step.alters) && (
-                  <span className={`block text-[0.65rem] ${ink.muted}`}>
-                    {rulesetPayGainText(option, pool, t, distance, step.alters)}
-                  </span>
+                  <small>{rulesetPayGainText(option, pool, t, distance, step.alters)}</small>
                 )}
               </button>
             ))}
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -1242,17 +1197,13 @@ export function RulesetCombatMenu({
             ? `${prompt}Touch`
             : prompt;
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.ask}`}>
-            {t(touchWords, { label: rulesetOptionLabel(option, t), name: actorName, count: copies, placed })}
-          </p>
+        <div className="gm-step">
+          <p>{t(touchWords, { label: rulesetOptionLabel(option, t), name: actorName, count: copies, placed })}</p>
           {/* What the shape asks of whoever it catches, and what it does to them, while it is aimed. */}
-          {area && option.saveAgainst && (
-            <p className={`text-xs ${ink.faint}`}>{rulesetOptionForecastText(option, t)}</p>
-          )}
+          {area && option.saveAgainst && <p>{rulesetOptionForecastText(option, t)}</p>}
           {/* How a wall is laid (1.177) and how many copies are down (1.178): the board takes the cells. */}
           {carries && (
-            <div className="flex flex-wrap gap-2">
+            <div className="gm-picks">
               {carries.ids.map((id) => {
                 const along = step.targets.includes(id);
                 const full = !along && step.targets.length >= carries.count;
@@ -1268,7 +1219,7 @@ export function RulesetCombatMenu({
                         targets: along ? step.targets.filter((one) => one !== id) : [...step.targets, id],
                       })
                     }
-                    className={cn(buttonClass, along ? "border-[var(--primary)]/60 bg-[var(--primary)]/25" : "")}
+                    className={PICK}
                   >
                     {t(
                       option.teleport
@@ -1283,7 +1234,7 @@ export function RulesetCombatMenu({
           )}
           {/* Out of the fight altogether (1.279), with whoever is ticked to go along. */}
           {option.teleport?.leaves && step.stage === "aim" && (
-            <div className="flex flex-wrap gap-2">
+            <div className="gm-picks">
               <button
                 type="button"
                 disabled={busy}
@@ -1301,21 +1252,21 @@ export function RulesetCombatMenu({
                     step.alters,
                   );
                 }}
-                className={buttonClass}
+                className={PICK}
               >
                 {t("game.combat.ruleset.board.teleportLeave")}
               </button>
             </div>
           )}
           {(wall || copies > 1) && (
-            <div className="flex flex-wrap gap-2">
+            <div className="gm-picks">
               {wall && area?.ring !== undefined && !turning && (
                 <button
                   type="button"
                   disabled={busy}
                   aria-pressed={!!lay?.ring}
                   onClick={() => setStep({ ...step, lay: { ...lay, ring: !lay?.ring } })}
-                  className={cn(buttonClass, lay?.ring ? "border-[var(--primary)]/60 bg-[var(--primary)]/25" : "")}
+                  className={PICK}
                 >
                   {t("game.combat.ruleset.board.aimRing")}
                 </button>
@@ -1325,7 +1276,7 @@ export function RulesetCombatMenu({
                   type="button"
                   disabled={busy}
                   onClick={() => setStep({ ...step, lay: { ...lay, side: lay?.side === "near" ? "far" : "near" } })}
-                  className={buttonClass}
+                  className={PICK}
                 >
                   {t(
                     lay?.side === "near"
@@ -1335,18 +1286,17 @@ export function RulesetCombatMenu({
                 </button>
               )}
               {turning && (
-                <button type="button" disabled={busy} onClick={sendLaid} className={buttonClass}>
+                <button type="button" disabled={busy} onClick={sendLaid} className={PICK}>
                   {t("game.combat.ruleset.board.aimAcross")}
                 </button>
               )}
               {copies > 1 && placed > 0 && (
-                <button type="button" disabled={busy} onClick={sendLaid} className={buttonClass}>
+                <button type="button" disabled={busy} onClick={sendLaid} className={PICK}>
                   {t("game.combat.ruleset.board.aimCastNow", { count: placed })}
                 </button>
               )}
             </div>
           )}
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -1358,12 +1308,10 @@ export function RulesetCombatMenu({
       const rises = step.rises ?? 0;
       const name = view.combatants.find((one) => one.id === step.targets[0])?.name ?? "";
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.ask}`}>
-            {t("game.combat.ruleset.board.carryPrompt", { label: rulesetOptionLabel(option, t), name })}
-          </p>
+        <div className="gm-step">
+          <p>{t("game.combat.ruleset.board.carryPrompt", { label: rulesetOptionLabel(option, t), name })}</p>
           {levels > 0 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t("game.combat.ruleset.board.carryLift")}>
+            <div className="gm-picks" role="group" aria-label={t("game.combat.ruleset.board.carryLift")}>
               {Array.from({ length: levels + 1 }, (_, up) => (
                 <button
                   key={up}
@@ -1371,14 +1319,14 @@ export function RulesetCombatMenu({
                   disabled={busy}
                   aria-pressed={rises === up}
                   onClick={() => setStep({ ...step, rises: up })}
-                  className={cn(buttonClass, rises === up ? "border-[var(--primary)]/60 bg-[var(--primary)]/25" : "")}
+                  className={PICK}
                 >
                   {t("game.combat.ruleset.board.carryLevels", { count: up })}
                 </button>
               ))}
             </div>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="gm-picks">
             <button
               type="button"
               disabled={busy}
@@ -1395,12 +1343,11 @@ export function RulesetCombatMenu({
                   step.alters,
                 );
               }}
-              className={buttonClass}
+              className={PICK}
             >
               {t("game.combat.ruleset.board.carryStay", { name })}
             </button>
           </div>
-          <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
         </div>
       );
     }
@@ -1419,8 +1366,8 @@ export function RulesetCombatMenu({
         }),
       );
       return (
-        <div className="flex flex-col gap-2 p-3">
-          <p className={`text-xs ${ink.ask}`} id="ruleset-target-prompt">
+        <div className="gm-step">
+          <p id="ruleset-target-prompt">
             {many
               ? t(
                   option.targets.repeat
@@ -1435,7 +1382,7 @@ export function RulesetCombatMenu({
           </p>
           {/* Whom it cannot be pointed at now, and why: too far, no line, out of sight. */}
           {(option.beyond?.length ?? 0) > 0 && (
-            <ul className={`m-0 list-none p-0 text-[0.65rem] ${ink.faint}`}>
+            <ul className="gm-muted">
               {option.beyond!.map((one) => (
                 <li key={one.id}>
                   {rulesetBeyondText(
@@ -1448,7 +1395,7 @@ export function RulesetCombatMenu({
               ))}
             </ul>
           )}
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="ruleset-target-prompt">
+          <div className="gm-picks" role="group" aria-labelledby="ruleset-target-prompt">
             {targets.map((combatant, index) => {
               const picked = step.targets.includes(combatant.id);
               // Picked more than once (1.305): eldritch blast's beams at one target.
@@ -1461,17 +1408,10 @@ export function RulesetCombatMenu({
                   disabled={busy}
                   aria-pressed={many ? picked : undefined}
                   onClick={() => pick(combatant.id)}
-                  className={cn(
-                    buttonClass,
-                    picked
-                      ? `border-[var(--primary)]/60 bg-[var(--primary)]/25 ${ink.strong}`
-                      : combatant.side === "enemy"
-                        ? `border-amber-400/30 bg-amber-500/10 ${ink.body} hover:bg-amber-500/20`
-                        : `border-blue-400/30 bg-blue-500/10 ${ink.body} hover:bg-blue-500/20`,
-                  )}
+                  className={PICK}
                 >
-                  <span className="block font-semibold">{combatant.name}</span>
-                  <span className={`mt-0.5 block text-[0.65rem] tabular-nums ${ink.faint}`}>
+                  <span>{combatant.name}</span>
+                  <small>
                     {t("game.combat.ruleset.status.health", {
                       value: combatant.health.value,
                       max: combatant.health.max,
@@ -1495,18 +1435,14 @@ export function RulesetCombatMenu({
                           t,
                         ),
                       })}`}
-                  </span>
+                  </small>
                   {/* Its odds against this one, as the server worked them out, so targets compare. */}
                   {option.forecastFor?.[combatant.id] && (
-                    <span className={`mt-0.5 block text-[0.65rem] tabular-nums ${ink.body}`}>
+                    <small>
                       {rulesetOptionForecastText({ ...option, forecast: option.forecastFor[combatant.id] }, t)}
-                    </span>
+                    </small>
                   )}
-                  {times > 1 && (
-                    <span className={`mt-0.5 block text-[0.65rem] font-semibold tabular-nums ${ink.body}`}>
-                      {t("game.combat.ruleset.target.times", { count: times })}
-                    </span>
-                  )}
+                  {times > 1 && <small>{t("game.combat.ruleset.target.times", { count: times })}</small>}
                 </button>
               );
             })}
@@ -1531,12 +1467,9 @@ export function RulesetCombatMenu({
                         step.alters,
                       );
                     }}
-                    className={cn(
-                      buttonClass,
-                      `border-violet-300/30 bg-violet-500/10 ${ink.body} hover:bg-violet-500/20`,
-                    )}
+                    className={PICK}
                   >
-                    <span className="block font-semibold">
+                    <span>
                       {t("game.combat.ruleset.target.endsChosen", { target: combatant.name, spell: choice.label })}
                     </span>
                   </button>
@@ -1562,11 +1495,9 @@ export function RulesetCombatMenu({
                     step.alters,
                   );
                 }}
-                className={cn(buttonClass, `border-violet-300/30 bg-violet-500/10 ${ink.body} hover:bg-violet-500/20`)}
+                className={PICK}
               >
-                <span className="block font-semibold">
-                  {t("game.combat.ruleset.target.dispel", { zone: zone.label })}
-                </span>
+                <span>{t("game.combat.ruleset.target.dispel", { zone: zone.label })}</span>
               </button>
             ))}
             {/* A condition to cut away instead (1.531): a net. */}
@@ -1588,9 +1519,9 @@ export function RulesetCombatMenu({
                     step.alters,
                   );
                 }}
-                className={cn(buttonClass, `border-violet-300/30 bg-violet-500/10 ${ink.body} hover:bg-violet-500/20`)}
+                className={PICK}
               >
-                <span className="block font-semibold">
+                <span>
                   {t("game.combat.ruleset.target.cut", {
                     condition: cut.label,
                     target: view.combatants.find((one) => one.id === cut.holderId)?.name ?? cut.holderId,
@@ -1618,29 +1549,24 @@ export function RulesetCombatMenu({
                     step.alters,
                   );
                 }}
-                className={cn(buttonClass, `border-sky-300/30 bg-sky-500/10 ${ink.body} hover:bg-sky-500/20`)}
+                className={PICK}
               >
-                <span className="block font-semibold">
-                  {t("game.combat.ruleset.target.wall", { wall: section.wall })}
-                </span>
-                <span className={`mt-0.5 block text-[0.65rem] tabular-nums ${ink.faint}`}>
-                  {t("game.combat.ruleset.status.health", { value: section.health, max: section.max })}
-                </span>
+                <span>{t("game.combat.ruleset.target.wall", { wall: section.wall })}</span>
+                <small>{t("game.combat.ruleset.status.health", { value: section.health, max: section.max })}</small>
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="gm-picks">
             {many && (
               <button
                 type="button"
                 disabled={busy || step.targets.length === 0}
                 onClick={() => send(option, step.targets, step.payWith, step.style, step.mode)}
-                className={cn(buttonClass, `border-[var(--primary)]/50 bg-[var(--primary)]/20 ${ink.strong}`)}
+                className={MAIN}
               >
                 {t("game.combat.ruleset.target.confirm", { count: step.targets.length })}
               </button>
             )}
-            <BackButton ink={ink} onClick={closeStep} label={t("game.combat.ruleset.target.back")} />
           </div>
         </div>
       );
@@ -1648,544 +1574,313 @@ export function RulesetCombatMenu({
 
     return null;
   })();
-  if (stepPanel && !pane) return stepPanel;
-  if (layout === "step") return stepPanel;
+  /** Picked from the bar or a window: a spell's ways first (1.769), else the option itself. */
+  const open = (option: DirectedRulesetOption) =>
+    rulesetMenuVariants(view.options, option).length > 1
+      ? setStep({ stage: "variant", option, targets: [] })
+      : take(option);
 
-  // The pane's option list
-  if (pane) {
-    const marksById = new Map(marks.map((mark) => [mark.id, mark]));
-    const openId = step?.option.id ?? dropping?.id;
-    const row = (option: DirectedRulesetOption, answer = false, index = -1, label?: string) => {
-      const mark = option.budget ? marksById.get(option.budget) : undefined;
-      // What it spends besides its budget, which the pip already says.
-      const cost = rulesetOptionCostText({ ...option, budget: undefined }, budgetLabel, t, distance);
-      // An answer to a held hit says what it does to the defense the hit is checked against.
-      const forecast = option.raisesDefense
-        ? t(
-            option.raisesDefense.misses
-              ? "game.combat.ruleset.screen.defenseRaisedMiss"
-              : "game.combat.ruleset.screen.defenseRaised",
-            {
-              defense: defenseLabel ?? "",
-              from: view.window?.defense ?? "",
-              to: option.raisesDefense.to,
-            },
-          ).trim()
-        : option.halvesTo !== undefined
-          ? t("game.combat.ruleset.screen.harmHalved", { amount: option.halvesTo })
-          : rulesetOptionForecastText(option, t);
-      const reach = option.area
-        ? t("game.combat.ruleset.screen.area", {
-            size: rulesetDistanceText(option.area.size, distance, t),
-            shape: t(`game.combat.ruleset.screen.shape.${option.area.shape}`, { defaultValue: option.area.shape }),
-          })
-        : option.range && option.range.normal > 0
-          ? option.range.long
-            ? `${rulesetDistanceText(option.range.normal, distance, t)} / ${rulesetDistanceText(option.range.long, distance, t)}`
-            : rulesetDistanceText(option.range.normal, distance, t)
-          : "";
-      // A spell's variants sit under one row (1.769); one of them that can be aimed opens the pick.
-      const ways = rulesetMenuVariants(view.options, option);
-      // The row stays open through the steps of the way picked (Polymorph's unwilling target and form), as that way has no row of its own to open under.
-      const open = openId !== undefined && ways.some((way) => way.id === openId);
-      const unaimable = ways.every((way) => rulesetOptionUnaimable(way));
-      return (
-        <Fragment key={option.id}>
-          <li>
-            <RulesetActionButton
-              option={option}
-              budgetLabel={budgetLabel}
-              distance={distance}
-              variants={rulesetMenuVariantName(view.options, option, t)}
-              ref={answer && index === 0 ? first : undefined}
-              type="button"
-              disabled={busy || unaimable}
-              aria-expanded={open || undefined}
-              onClick={() =>
-                open
-                  ? dropping
-                    ? setDropping(null)
-                    : closeStep()
-                  : ways.length > 1
-                    ? setStep({ stage: "variant", option, targets: [] })
-                    : take(option)
-              }
-              className={cn(
-                "grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-2 rounded-md border px-2 text-left text-[0.78rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] disabled:opacity-50",
-                answer ? "min-h-11 py-1" : "min-h-11 py-0.5 md:min-h-[1.875rem]",
-                open
-                  ? "border-[var(--primary)]/70 bg-[var(--primary)]/10"
-                  : "border-transparent hover:border-[var(--border)] hover:bg-[var(--foreground)]/[0.05]",
-              )}
-            >
-              <span className="grid h-4 w-4 place-items-center">
-                <ArtIcon ids={option.icons ?? []} className="h-4 w-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <span className="truncate font-semibold text-[var(--foreground)]">
-                    {label ?? rulesetMenuVariantName(view.options, option, t) ?? rulesetOptionLabel(option, t)}
-                  </span>
-                  {mark && (
-                    <RulesetBudgetPip mark={mark} size="sm" {...rulesetOptionPipProps(option, budgetLabel, t)} />
-                  )}
-                  {(cost || reach) && (
-                    <span className="truncate text-xs text-[var(--muted-foreground)] md:text-[0.68rem]">
-                      {[cost, reach].filter(Boolean).join(" · ")}
-                    </span>
-                  )}
-                </span>
-                {option.cancelSave && (
-                  <span className="block truncate text-[0.66rem] text-[var(--muted-foreground)]">
-                    {t("game.combat.ruleset.menu.cancelSave", {
-                      save: option.cancelSave.label,
-                      dc: option.cancelSave.dc,
-                    })}
-                  </span>
-                )}
-                {unaimable && (
-                  <span className="block truncate text-[0.66rem] text-[var(--muted-foreground)]">
-                    {t(rulesetUnaimableKey(option))}
-                  </span>
-                )}
-                {/* Whether it stops what is held (1.116): outright, on a check, or not at all. */}
-                {option.counter && (
-                  <span
-                    className={cn(
-                      "block text-[0.65rem]",
-                      option.counter.sure
-                        ? "text-emerald-600 dark:text-emerald-300/80"
-                        : option.counter.dc !== undefined
-                          ? "text-amber-600 dark:text-amber-300/80"
-                          : "text-rose-600 dark:text-rose-300/80",
-                    )}
-                  >
-                    {option.counter.sure
-                      ? t("game.combat.ruleset.menu.counterSure")
-                      : option.counter.dc !== undefined
-                        ? t("game.combat.ruleset.menu.counterCheck", {
-                            modifier:
-                              (option.counter.modifier ?? 0) >= 0
-                                ? `+${option.counter.modifier ?? 0}`
-                                : String(option.counter.modifier),
-                            dc: option.counter.dc,
-                          })
-                        : t("game.combat.ruleset.menu.counterNever")}
-                  </span>
-                )}
-                {/* Breaks a command at a cost (1.644): a Geas. */}
-                {option.defies && (
-                  <span className="block text-[0.65rem] text-rose-600 dark:text-rose-300/80">
-                    {t(
-                      option.defies.cells ? "game.combat.ruleset.menu.defiesCells" : "game.combat.ruleset.menu.defies",
-                    )}
-                  </span>
-                )}
-              </span>
-              <span className="text-right text-[0.68rem] tabular-nums text-[var(--muted-foreground)]">
-                {open ? t("game.combat.ruleset.screen.choosing") : forecast}
-              </span>
-            </RulesetActionButton>
-          </li>
-          {open && stepPanel && (
-            <li className="mb-1 ml-3 rounded-md border border-[var(--border)] bg-[var(--foreground)]/[0.03]">
-              {stepPanel}
-            </li>
-          )}
-        </Fragment>
-      );
-    };
-    if (view.window) {
-      const answers = view.options.filter((option) => option.kind !== "end-turn");
-      return (
-        <div ref={root} tabIndex={-1} className="outline-none">
-          <ul aria-label={t("game.combat.ruleset.screen.answers")} className="m-0 grid list-none gap-1 p-0">
-            {answers.map((option, index) => row(option, true, index))}
-          </ul>
-          <button
-            ref={answers.length === 0 ? first : undefined}
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              closeStep();
-              onChoose(RULESET_PASS_OPTION, []);
-            }}
-            className="mt-1.5 flex min-h-9 w-full items-center justify-between rounded-md border border-[var(--border)] px-3 text-left text-xs text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.05] focus-visible:outline-2 focus-visible:outline-[var(--primary)] disabled:opacity-50"
-          >
-            {t(passKey("game.combat.ruleset.screen.letItGo"))}
-            {!touch && (
-              <kbd className="rounded border border-[var(--border)] px-1 font-mono text-[0.6rem] text-[var(--muted-foreground)]">
-                {t("game.combat.ruleset.screen.escKey")}
-              </kbd>
-            )}
-          </button>
-        </div>
-      );
+  // The bar: a button for each kind of thing the turn may do, a ruleset's own lists under their own names, and every
+  // readied option together, so a caster's list is said once. A kind of one option is that option.
+  const tabs: RulesetTab[] = [];
+  const addTab = (id: string, kind: string, label: string, group?: RulesetTab["groups"][number]) => {
+    const there = tabs.find((one) => one.id === id);
+    if (there) {
+      if (group) there.groups.push(group);
+      return;
     }
-    // Ending the turn is the footer's; the standard actions fold into one row of their own, and so
-    // does every readied option, which would otherwise bury the turn under one "Ready …" per action.
-    // An option with nobody to point it at folds into one line under the rest, so the ones that can
-    // be taken are the ones a player reads first.
-    const unreachable = groups
-      .filter((group) => !FOLDED_KINDS.has(group.kind))
-      .flatMap((group) => group.options.filter((option) => !option.ready && rulesetOptionOutOfReach(option)));
-    const listed = groups
-      .filter((group) => !FOLDED_KINDS.has(group.kind))
-      .map((group) => ({
-        ...group,
-        options: group.options.filter((option) => !option.ready && !rulesetOptionOutOfReach(option)),
-      }))
-      .filter((group) => group.options.length > 0);
-    const readied = groups.flatMap((group) =>
-      group.kind === "end-turn" || group.kind === "standard" ? [] : group.options.filter((option) => option.ready),
-    );
-    // Every group of a folded kind folds on its own, under its own heading: a ruleset may name more
-    // than one (one per list it gives a tab).
-    const standard = groups.filter((group) => group.kind === "standard");
-    // Grabs and shoves are the moves a turn takes least, so they fold as the standard actions do.
-    const contests = groups.filter((group) => group.kind === "contest");
-    const fold = (
-      labelKey: string,
-      options: typeof readied,
-      summary: string,
-      body?: ReactNode,
-      group?: { key: string; labelValues?: Record<string, string | number> },
-    ) => {
-      const foldKey = group?.key ?? labelKey;
-      const stepping = options.some((option) => option.id === openId);
-      return (
-        <details
-          key={foldKey}
-          open={stepping || foldsOpen[foldKey] === true}
-          onToggle={(event) => {
-            if (stepping) return;
-            const open = event.currentTarget.open;
-            setFoldsOpen((folds) => (folds[foldKey] === open ? folds : { ...folds, [foldKey]: open }));
-          }}
-          className="group"
-        >
-          <summary
-            // A step inside holds the fold open: the click that would shut it over the step does nothing.
-            onClick={(event) => {
-              if (stepping) event.preventDefault();
-            }}
-            className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-2 text-[0.78rem] font-semibold text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.05] md:min-h-[1.875rem] [&::-webkit-details-marker]:hidden"
-          >
-            <ChevronDown className="h-3.5 w-3.5 text-[var(--muted-foreground)] transition-transform group-open:rotate-180" />
-            {t(labelKey, group?.labelValues)}
-            <span className="truncate text-[0.68rem] font-normal text-[var(--muted-foreground)]">{summary}</span>
-          </summary>
-          <ul className="m-0 grid list-none gap-px p-0 pl-2">{body ?? options.map((option) => row(option))}</ul>
-        </details>
-      );
+    const tab: RulesetTab = {
+      id,
+      kind,
+      label,
+      groups: group ? [group] : [],
+      has: (option) =>
+        tab.groups.some((one) =>
+          one.options.some((each) => rulesetMenuVariants(view.options, each).some((way) => way.id === option.id)),
+        ),
     };
-    // Readying is one choice in two picks: the action first, then the moment it waits for. Each
-    // action is one row that opens onto its moments, so a caster's list is said once, not twice.
-    const readiedBy = new Map<string, DirectedRulesetOption[]>();
-    for (const option of readied) {
-      const key = option.ready!.optionId;
-      readiedBy.set(key, [...(readiedBy.get(key) ?? []), option]);
+    tabs.push(tab);
+  };
+  const readied = new Map<string, DirectedRulesetOption[]>();
+  let ending: DirectedRulesetOption | undefined;
+  for (const group of view.window ? [] : rulesetMenuGroups(view.options)) {
+    if (group.kind === "end-turn") {
+      ending = group.options[0];
+      continue;
     }
-    const readyRows = [...readiedBy.values()].map((moments) => {
-      const ready = moments[0]!.ready!;
-      const stepping = moments.some((option) => option.id === openId);
-      return (
-        <li key={ready.optionId}>
-          <details
-            open={stepping || foldsOpen[`ready:${ready.optionId}`] === true}
-            onToggle={(event) => {
-              if (stepping) return;
-              const key = `ready:${ready.optionId}`;
-              const open = event.currentTarget.open;
-              setFoldsOpen((folds) => (folds[key] === open ? folds : { ...folds, [key]: open }));
-            }}
-            className="group/ready"
-          >
-            <summary
-              onClick={(event) => {
-                if (stepping) event.preventDefault();
-              }}
-              className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-2 text-[0.78rem] font-semibold text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.05] md:min-h-[1.875rem] [&::-webkit-details-marker]:hidden"
-            >
-              <ChevronDown className="h-3.5 w-3.5 text-[var(--muted-foreground)] transition-transform group-open/ready:rotate-180" />
-              {rulesetMenuReadyName(ready.label, ready.optionId, t)}
-            </summary>
-            <ul className="m-0 grid list-none gap-px p-0 pl-4">
-              {moments.map((option) =>
-                row(
-                  option,
-                  false,
-                  -1,
-                  t(
-                    option.ready!.on === "comes"
-                      ? "game.combat.ruleset.screen.readyWhenComes"
-                      : "game.combat.ruleset.screen.readyWhenActs",
-                  ),
-                ),
-              )}
-            </ul>
-          </details>
-        </li>
-      );
+    for (const option of group.options)
+      if (option.ready) readied.set(option.ready.optionId, [...(readied.get(option.ready.optionId) ?? []), option]);
+    const now = group.options.filter((option) => !option.ready);
+    if (now.length === 0) continue;
+    const own = group.labelValues?.tab;
+    addTab(own ? `${group.kind}:${own}` : group.kind, group.kind, own ?? t(group.labelKey), {
+      key: group.key,
+      label: group.labelValues?.sub ?? t(group.labelKey, group.labelValues),
+      // What has nobody to be pointed at comes last.
+      options: [
+        ...now.filter((option) => !rulesetOptionOutOfReach(option)),
+        ...now.filter((option) => rulesetOptionOutOfReach(option)),
+      ],
     });
-    return (
-      <div ref={root} tabIndex={-1} className="flex flex-col gap-2 px-2 py-2 outline-none">
-        {listed.map((group) => (
-          <section key={group.key} aria-label={t(group.labelKey, group.labelValues)}>
-            <h4 className="px-2 pb-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.08em] text-[var(--muted-foreground)]">
-              {t(group.labelKey, group.labelValues)}
-            </h4>
-            <ul className="m-0 grid list-none gap-px p-0">{group.options.map((option) => row(option))}</ul>
-          </section>
-        ))}
-        {unreachable.length > 0 &&
-          fold(
-            "game.combat.ruleset.screen.outOfReachFold",
-            unreachable,
-            unreachable
-              .map((option) => {
-                // Its nearest one it cannot reach, and why ("Nobody in reach" at
-                // 61 ft with a range of 60 said nothing of either).
-                const nearest = [...(option.beyond ?? [])].sort(
-                  (a, b) => (a.cells ?? Infinity) - (b.cells ?? Infinity),
-                )[0];
-                const name = nearest && view.combatants.find((combatant) => combatant.id === nearest.id)?.name;
-                return nearest && name
-                  ? `${rulesetOptionLabel(option, t)} (${rulesetBeyondText(nearest, name, view.grid?.distance, t)})`
-                  : rulesetOptionLabel(option, t);
-              })
-              .join(", "),
-          )}
-        {readied.length > 0 &&
-          fold(
-            "game.combat.ruleset.screen.readyFold",
-            readied,
-            t("game.combat.ruleset.screen.readyCount", { count: readiedBy.size }),
-            readyRows,
-          )}
-        {contests.map((group) => {
-          const open = group.options.filter((option) => !option.ready);
-          return open.length > 0
-            ? fold(
-                group.labelKey,
-                open,
-                open.map((option) => rulesetOptionLabel(option, t)).join(", "),
-                undefined,
-                group,
-              )
-            : null;
-        })}
-        {standard.map((group) =>
-          fold(
-            group.labelKey,
-            group.options,
-            group.options.map((option) => rulesetOptionLabel(option, t)).join(", "),
-            undefined,
-            group,
-          ),
-        )}
-      </div>
-    );
   }
+  for (const [id, moments] of readied)
+    addTab("ready", "ready", t("game.combat.ruleset.screen.readyFold"), {
+      key: `ready:${id}`,
+      label: rulesetMenuReadyName(moments[0]!.ready!.label, id, t),
+      options: moments,
+      rowLabel: (option) =>
+        t(
+          option.ready!.on === "comes"
+            ? "game.combat.ruleset.screen.readyWhenComes"
+            : "game.combat.ruleset.screen.readyWhenActs",
+        ),
+    });
+  const fighter = !view.window && onDraw && onAmmo ? rulesetInHandFighter(view) : undefined;
+  if (fighter?.hands && (fighter.hands.carried.length > 0 || fighter.hands.ammo.some((one) => one.stacks.length > 1)))
+    addTab(HANDS, HANDS, t("game.combat.ruleset.inHand.title"));
+  for (const one of tabs) {
+    const options = one.groups.flatMap((group) => group.options);
+    if (options.length !== 1 || one.id === "ready") continue;
+    one.only = options[0]!;
+    one.label = rulesetMenuVariantName(view.options, one.only, t) ?? rulesetOptionLabel(one.only, t);
+  }
+  const openTab = (one: RulesetTab) => {
+    closeStep();
+    if (one.only && !rulesetMenuVariants(view.options, one.only).every((way) => rulesetOptionUnaimable(way))) {
+      setTab(null);
+      open(one.only);
+    } else setTab(tab === one.id ? null : one.id);
+  };
+  const endTurn = () => {
+    if (!ending || busy) return;
+    closeStep();
+    onChoose(ending.id, []);
+  };
 
-  // The menu itself
-  // The shell's bottom panel takes whatever height its content asks for, so a menu stacked group
-  // under group would take the stage's room and leave the two sides drawn over each other (or, on
-  // a phone, leave no stage at all). The groups sit side by side, and a long list (a caster's)
-  // scrolls inside its own bound.
-  return (
-    <div
-      ref={root}
-      tabIndex={-1}
-      className="flex max-h-[24svh] flex-col gap-2 overflow-y-auto px-3 py-2 outline-none sm:max-h-[34svh] sm:p-3"
-    >
-      {/* A phone's shell already says whose turn it is right above this, and has no height to say
-          it twice; the group names go the same way there and the buttons wrap as one run. */}
-      {/* A window is somebody else's moment inside this turn, so it is said on every width: on a
-          phone the shell above still names the actor, and the two would otherwise contradict. */}
-      {view.window ? (
-        <p className="text-[0.65rem] uppercase tracking-wide text-[var(--primary)]">
-          {rulesetWindowPrompt(view, defenseLabel, t)}
-        </p>
-      ) : (
-        <p className={`hidden text-[0.65rem] uppercase tracking-wide ${ink.faint} sm:block`}>
-          {t("game.combat.ruleset.menu.title", { name: actorName })}
-        </p>
+  const row = (option: DirectedRulesetOption, label?: string) => {
+    const mark = option.budget ? marks.find((one) => one.id === option.budget) : undefined;
+    // What it spends besides its budget, which the pip already says.
+    const cost = rulesetOptionCostText({ ...option, budget: undefined }, budgetLabel, t, distance);
+    // An answer to a held hit says what it does to the defense the hit is checked against.
+    const forecast = option.raisesDefense
+      ? t(
+          option.raisesDefense.misses
+            ? "game.combat.ruleset.screen.defenseRaisedMiss"
+            : "game.combat.ruleset.screen.defenseRaised",
+          { defense: defenseLabel ?? "", from: view.window?.defense ?? "", to: option.raisesDefense.to },
+        ).trim()
+      : option.halvesTo !== undefined
+        ? t("game.combat.ruleset.screen.harmHalved", { amount: option.halvesTo })
+        : rulesetOptionForecastText(option, t);
+    const reach = option.area
+      ? t("game.combat.ruleset.screen.area", {
+          size: rulesetDistanceText(option.area.size, distance, t),
+          shape: t(`game.combat.ruleset.screen.shape.${option.area.shape}`, { defaultValue: option.area.shape }),
+        })
+      : option.range && option.range.normal > 0
+        ? option.range.long
+          ? `${rulesetDistanceText(option.range.normal, distance, t)} / ${rulesetDistanceText(option.range.long, distance, t)}`
+          : rulesetDistanceText(option.range.normal, distance, t)
+        : "";
+    const unaimable = rulesetMenuVariants(view.options, option).every((way) => rulesetOptionUnaimable(way));
+    // Its nearest one it cannot reach, and why ("Nobody in reach" at 61 ft with a range of 60 said nothing of either).
+    const nearest = [...(option.beyond ?? [])].sort((a, b) => (a.cells ?? Infinity) - (b.cells ?? Infinity))[0];
+    const facts = [cost, reach, forecast].filter(Boolean).join(" · ");
+    return (
+      <li key={option.id}>
+        <RulesetActionButton
+          option={option}
+          budgetLabel={budgetLabel}
+          distance={distance}
+          variants={rulesetMenuVariantName(view.options, option, t)}
+          type="button"
+          disabled={busy || unaimable}
+          onClick={() => open(option)}
+          className={PICK}
+        >
+          <ArtIcon ids={option.icons ?? []} className="h-5 w-5" />
+          <span>
+            {label ?? rulesetMenuVariantName(view.options, option, t) ?? rulesetOptionLabel(option, t)}
+            {facts && <small>{facts}</small>}
+            {option.cancelSave && (
+              <small>
+                {t("game.combat.ruleset.menu.cancelSave", { save: option.cancelSave.label, dc: option.cancelSave.dc })}
+              </small>
+            )}
+            {unaimable && (
+              <small>
+                {nearest ? rulesetBeyondText(nearest, nameOf(nearest.id), distance, t) : t(rulesetUnaimableKey(option))}
+              </small>
+            )}
+            {/* Whether it stops what is held (1.116): outright, on a check, or not at all. */}
+            {option.counter && (
+              <small
+                className={option.counter.sure ? "is-good" : option.counter.dc !== undefined ? "is-low" : "is-bad"}
+              >
+                {option.counter.sure
+                  ? t("game.combat.ruleset.menu.counterSure")
+                  : option.counter.dc !== undefined
+                    ? t("game.combat.ruleset.menu.counterCheck", {
+                        modifier:
+                          (option.counter.modifier ?? 0) >= 0
+                            ? `+${option.counter.modifier ?? 0}`
+                            : String(option.counter.modifier),
+                        dc: option.counter.dc,
+                      })
+                    : t("game.combat.ruleset.menu.counterNever")}
+              </small>
+            )}
+            {/* Breaks a command at a cost (1.644): a Geas. */}
+            {option.defies && (
+              <small className="is-bad">
+                {t(option.defies.cells ? "game.combat.ruleset.menu.defiesCells" : "game.combat.ruleset.menu.defies")}
+              </small>
+            )}
+          </span>
+          {mark && <RulesetBudgetPip mark={mark} {...rulesetOptionPipProps(option, budgetLabel, t)} />}
+        </RulesetActionButton>
+      </li>
+    );
+  };
+
+  const question = view.window && view.options ? view.window : undefined;
+  const answers = question ? view.options!.filter((option) => option.kind !== "end-turn") : [];
+  const shown = question || step || dropping ? undefined : tabs.find((one) => one.id === tab);
+  const list = question ? (
+    <>
+      {answers.length > 0 && (
+        <ul aria-label={t("game.combat.ruleset.screen.answers")}>{answers.map((one) => row(one))}</ul>
       )}
-      <div className="flex flex-row flex-wrap items-start gap-2 sm:gap-x-6 sm:gap-y-3">
-        {groups.map((group) => (
-          <section
-            key={group.key}
-            aria-label={t(group.labelKey, group.labelValues)}
-            className="contents sm:flex sm:min-w-0 sm:flex-col sm:gap-1.5"
-          >
-            <h4 className={`hidden text-[0.6rem] font-semibold uppercase tracking-wide ${ink.faint} sm:block`}>
-              {t(group.labelKey, group.labelValues)}
-            </h4>
-            <div className="contents sm:flex sm:flex-wrap sm:gap-2">
-              {group.options.map((option) => {
-                const cost = rulesetOptionCostText(option, budgetLabel, t, distance);
-                const forecast = rulesetOptionForecastText(option, t);
-                const ways = rulesetMenuVariants(view.options, option);
-                // One way of the spell that can be aimed is enough to open the pick.
-                const unaimable = ways.every((way) => rulesetOptionUnaimable(way));
-                return (
-                  <RulesetActionButton
-                    option={option}
-                    budgetLabel={budgetLabel}
-                    distance={distance}
-                    variants={rulesetMenuVariantName(view.options, option, t)}
-                    strip
-                    key={option.id}
-                    type="button"
-                    disabled={busy || unaimable}
-                    title={unaimable ? t(rulesetUnaimableKey(option)) : undefined}
-                    onClick={() =>
-                      ways.length > 1 ? setStep({ stage: "variant", option, targets: [] }) : take(option)
-                    }
-                    className={cn(
-                      buttonClass,
-                      `${ink.border} ${ink.fill} ${ink.body} ${ink.hoverBorder} ${ink.hover} ${ink.hoverText}`,
-                    )}
-                  >
-                    <span className={`flex items-center gap-1.5 font-semibold ${ink.strong}`}>
-                      <ArtIcon ids={option.icons ?? []} className="h-5 w-5" />
-                      {rulesetMenuVariantName(view.options, option, t) ?? rulesetOptionLabel(option, t)}
-                    </span>
-                    {unaimable && (
-                      <span className={`block text-[0.65rem] ${ink.faint}`}>{t(rulesetUnaimableKey(option))}</span>
-                    )}
-                    {option.cancelSave && (
-                      <span className={`block text-[0.65rem] ${ink.faint}`}>
-                        {t("game.combat.ruleset.menu.cancelSave", {
-                          save: option.cancelSave.label,
-                          dc: option.cancelSave.dc,
-                        })}
-                      </span>
-                    )}
-                    {/* Whether it stops what is held (1.116): outright, on a check, or not at all. */}
-                    {option.counter && (
-                      <span
-                        className={cn(
-                          "block text-[0.65rem]",
-                          option.counter.sure
-                            ? "text-emerald-600 dark:text-emerald-300/80"
-                            : option.counter.dc !== undefined
-                              ? "text-amber-600 dark:text-amber-300/80"
-                              : "text-rose-600 dark:text-rose-300/80",
-                        )}
-                      >
-                        {option.counter.sure
-                          ? t("game.combat.ruleset.menu.counterSure")
-                          : option.counter.dc !== undefined
-                            ? t("game.combat.ruleset.menu.counterCheck", {
-                                modifier:
-                                  (option.counter.modifier ?? 0) >= 0
-                                    ? `+${option.counter.modifier ?? 0}`
-                                    : String(option.counter.modifier),
-                                dc: option.counter.dc,
-                              })
-                            : t("game.combat.ruleset.menu.counterNever")}
-                      </span>
-                    )}
-                    {/* Breaks a command at a cost (1.644): a Geas. */}
-                    {option.defies && (
-                      <span className="block text-[0.65rem] text-rose-600 dark:text-rose-300/80">
-                        {t(
-                          option.defies.cells
-                            ? "game.combat.ruleset.menu.defiesCells"
-                            : "game.combat.ruleset.menu.defies",
-                        )}
-                      </span>
-                    )}
-                    {cost && <span className={`mt-0.5 block text-[0.65rem] ${ink.faint}`}>{cost}</span>}
-                    {forecast && <span className={`block text-[0.65rem] ${ink.faint}`}>{forecast}</span>}
-                  </RulesetActionButton>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-        <div className="flex flex-wrap gap-2 self-end">
-          {view.window && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                closeStep();
-                onChoose(RULESET_PASS_OPTION, []);
-              }}
-              className={cn(
-                buttonClass,
-                `${ink.border} ${ink.fill} ${ink.body} ${ink.hoverBorder} ${ink.hover} ${ink.hoverText}`,
-              )}
-            >
-              {t(passKey("game.combat.ruleset.menu.pass"))}
-            </button>
-          )}
-          {/* Never on a question asked between turns: answering a reaction is not the moment to run. */}
-          {!view.window && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => (fleeing ? onFlee() : setFleeing(true))}
-              className={cn(
-                buttonClass,
-                fleeing
-                  ? "border-red-400/50 bg-red-500/15 text-red-700 hover:bg-red-500/25 dark:text-red-100"
-                  : `${ink.border} ${ink.fill} ${ink.muted} ${ink.hover} ${ink.hoverText}`,
-              )}
-            >
-              {t(
-                fleeing
-                  ? touch
-                    ? "game.combat.ruleset.menu.fleeConfirmTouch"
-                    : "game.combat.ruleset.menu.fleeConfirm"
-                  : "game.combat.ruleset.menu.flee",
-              )}
-            </button>
-          )}
-          {/* Only before opponents who would take a surrender: every one standing is honourable. */}
-          {!view.window && view.canYield && onYield && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => (yielding ? onYield() : setYielding(true))}
-              className={cn(
-                buttonClass,
-                yielding
-                  ? "border-amber-400/50 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-100"
-                  : `${ink.border} ${ink.fill} ${ink.muted} ${ink.hover} ${ink.hoverText}`,
-              )}
-            >
-              {t(
-                yielding
-                  ? touch
-                    ? "game.combat.ruleset.menu.yieldConfirmTouch"
-                    : "game.combat.ruleset.menu.yieldConfirm"
-                  : "game.combat.ruleset.menu.yield",
-              )}
-            </button>
-          )}
-          {!view.window && !view.canYield && view.yieldRefusedBy?.length ? (
-            <span data-yield-refused className={cn("self-center text-[0.65rem] italic", ink.muted)}>
-              {t("game.combat.ruleset.menu.yieldRefused", { names: view.yieldRefusedBy.join(", ") })}
-            </span>
-          ) : null}
-        </div>
-      </div>
-    </div>
+      <button type="button" disabled={busy} onClick={() => onChoose(RULESET_PASS_OPTION, [])} className="gm-button">
+        {/* Letting a spend window go by keeps what was chosen and buys nothing more (1.382). */}
+        {t(question.kind === "spend" ? "game.combat.ruleset.menu.spendDone" : "game.combat.ruleset.screen.letItGo")}
+        <Key name="Esc" />
+      </button>
+    </>
+  ) : shown?.id === HANDS ? (
+    <RulesetInHand view={view} busy={busy} onDraw={onDraw!} onAmmo={onAmmo!} />
+  ) : (
+    shown?.groups.map((group) => (
+      <section key={group.key} aria-label={group.label}>
+        {shown.groups.length > 1 && <h4>{group.label}</h4>}
+        <ul>{group.options.map((option) => row(option, group.rowLabel?.(option)))}</ul>
+      </section>
+    ))
   );
-}
-
-function BackButton({ onClick, label, ink }: { onClick: () => void; label: string; ink: typeof STRIP_INK }) {
+  const stepped = step?.option ?? dropping;
+  const back = stepped ? closeStep : shown ? () => setTab(null) : undefined;
+  keys.current = {
+    back,
+    pass: question && !busy ? () => onChoose(RULESET_PASS_OPTION, []) : undefined,
+    endTurn,
+    tabs,
+    openTab,
+  };
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`min-h-11 rounded border ${ink.border} px-3 text-xs ${ink.muted} ${ink.hover} ${ink.hoverText} focus-visible:outline-2 focus-visible:outline-[var(--primary)]`}
-    >
-      {label}
-    </button>
+    <>
+      {(question || stepped || shown) && (
+        <section
+          className="gm-window gm-list gm-fightmenu gm-rulewin"
+          data-game-section={question ? "ruleset-reaction" : "ruleset-options"}
+          aria-label={
+            question ? t("game.combat.ruleset.screen.mayAnswer", { name: nameOf(question.actorId) }) : undefined
+          }
+          aria-live={question ? "polite" : undefined}
+        >
+          <header>
+            <h3>
+              {stepped
+                ? (rulesetMenuVariantName(view.options, stepped, t) ?? rulesetOptionLabel(stepped, t))
+                : question
+                  ? t("game.combat.ruleset.screen.mayAnswer", { name: nameOf(question.actorId) })
+                  : shown?.label}
+            </h3>
+            {back && (
+              <button type="button" className="gm-back" onClick={back}>
+                {t("game.combat.ruleset.target.back")}
+                <Key name="Esc" />
+              </button>
+            )}
+          </header>
+          {question && !stepped && (
+            <RulesetQuestion view={view} marks={marks} prompt={rulesetWindowPrompt(view, defenseLabel, t)} />
+          )}
+          <div ref={root} tabIndex={-1} className="gm-rulewin__body">
+            {stepPanel ?? list}
+          </div>
+        </section>
+      )}
+      <section className="gm-window gm-rulebar" data-game-section="ruleset-pane">
+        <RulesetWho view={view} units={units} marks={marks} />
+        {view.options && !question ? (
+          <ul className="gm-tiles" data-many={tabs.length > 5 || undefined}>
+            {tabs.map((one, index) => {
+              const only = one.only;
+              const mark = only?.budget ? marks.find((each) => each.id === only.budget) : undefined;
+              // How many are left to use, shoot or load: the rest is said when it is pointed at.
+              const left = only
+                ? rulesetOptionCostText(
+                    { ...only, budget: undefined, cost: undefined, signature: undefined },
+                    budgetLabel,
+                    t,
+                    distance,
+                  )
+                : "";
+              const Icon = TILE_ICONS[one.kind] ?? Sparkles;
+              const props = {
+                type: "button" as const,
+                disabled: busy,
+                className: cn((shown?.id === one.id || (stepped && one.has(stepped))) && "is-on"),
+                onClick: () => openTab(one),
+              };
+              const face = (
+                <>
+                  <Icon size={22} aria-hidden="true" />
+                  <span>{one.label}</span>
+                  {left && <small>{left}</small>}
+                  {index < 9 && <Key name={index + 1} />}
+                  {mark && <RulesetBudgetPip mark={mark} size="sm" {...rulesetOptionPipProps(only!, budgetLabel, t)} />}
+                </>
+              );
+              return (
+                <li key={one.id}>
+                  {only ? (
+                    <RulesetActionButton
+                      tile
+                      option={only}
+                      budgetLabel={budgetLabel}
+                      distance={distance}
+                      variants={rulesetMenuVariantName(view.options, only, t)}
+                      {...props}
+                    >
+                      {face}
+                    </RulesetActionButton>
+                  ) : (
+                    <button aria-expanded={shown?.id === one.id} {...props}>
+                      {face}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+            {ending && (
+              <li className="is-end">
+                <button type="button" disabled={busy} onClick={endTurn}>
+                  <Hourglass size={22} aria-hidden="true" />
+                  <span>{t("game.combat.ruleset.menu.endTurn")}</span>
+                  <Key name="Space" />
+                </button>
+              </li>
+            )}
+          </ul>
+        ) : (
+          <p role="status" className="gm-muted">
+            {actorName
+              ? t("game.combat.ruleset.screen.takingTurn", { name: actorName })
+              : t("game.combat.ruleset.menu.waitingAnybody")}
+          </p>
+        )}
+      </section>
+    </>
   );
 }

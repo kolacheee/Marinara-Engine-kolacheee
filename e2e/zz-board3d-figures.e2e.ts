@@ -136,12 +136,11 @@ test("3D figures fight on the 3D board", async ({ page, request }, testInfo) => 
     await battle.getByRole("button", { name: "Attack", exact: true }).click();
     await page.screenshot({ path: testInfo.outputPath(`figures-${KIT}-aim.png`) });
     await battle.locator("button[aria-label*=' HP, row ']:has(.animate-pulse)").first().click({ force: true });
-    await battle.getByRole("button", { name: "Confirm", exact: true }).click();
     for (let i = 0; i < 6; i++) {
       await page.waitForTimeout(250);
       await page.screenshot({ path: testInfo.outputPath(`figures-${KIT}-strike-${i}.png`) });
     }
-    await expect(battle.getByRole("button", { name: "End Turn" })).toBeEnabled({ timeout: 60_000 });
+    await expect(battle.getByRole("button", { name: "End turn" })).toBeEnabled({ timeout: 60_000 });
     expect(errors, "errors on the board").toEqual([]);
   } finally {
     if (chatId) await request.delete(`/api/chats/${chatId}?force=true`).catch(() => undefined);

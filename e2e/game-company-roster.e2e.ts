@@ -9,8 +9,12 @@ import {
   worldKitItems,
   rulesetItemBook,
 } from "../packages/shared/src/index.js";
+import { openGamePage } from "./game-screen.js";
 
-test("the Party pane shows a fifth person in reserve and hires from the tavern board", async ({ page, request }, testInfo) => {
+test("the menu shows a fifth person in reserve and hires from the tavern board", async ({
+  page,
+  request,
+}, testInfo) => {
   test.setTimeout(180_000);
   const created = await request.post("/api/chats", {
     data: { name: "Hiring company", mode: "game", characterIds: [] },
@@ -65,12 +69,9 @@ test("the Party pane shows a fifth person in reserve and hires from the tavern b
     }
     expect((await read()).gameReserves.map((r: { name: string }) => r.name)).toEqual(["Dara"]);
     await openGame(page, chatId);
-    const pane = page.locator(".ov-gpane");
-    await pane.getByRole("tab", { name: "Party", exact: true }).click();
-    await expect(pane.getByText("Party 4 of 4 · Company 5 of 24")).toBeVisible();
-    const reserve = pane.getByRole("region", { name: "In reserve" });
-    await expect(reserve.getByText("Dara", { exact: false }).first()).toBeVisible();
-    const board = pane.getByRole("region", { name: "Tavern hiring board" });
+    const menu = await openGamePage(page, "Company");
+    await menu.getByRole("tab", { name: "Hiring", exact: true }).click();
+    const board = menu.getByRole("region", { name: "Hiring board" });
     await expect(board).toBeVisible();
     const offered = await (await request.get(`/api/game/roster/hiring-board?chatId=${chatId}`)).json();
     const offer = offered.offers.find((one: { hired?: boolean }) => !one.hired);
@@ -87,8 +88,11 @@ test("the Party pane shows a fifth person in reserve and hires from the tavern b
     await page.screenshot({ path: testInfo.outputPath("hiring-board.png") });
     await board.getByRole("button", { name: `Hire ${offer.name} for ${offer.feeSaid}`, exact: true }).click();
     await expect(board.getByRole("status")).toHaveText("The recruit joined your company.");
+    await page.keyboard.press("Escape");
+    const reserve = menu.getByRole("region", { name: "In reserve" });
+    await expect(reserve.getByText("2 of 20")).toBeVisible();
+    await expect(reserve.getByText("Dara", { exact: false }).first()).toBeVisible();
     await expect(reserve.getByText(offer.name, { exact: false }).first()).toBeVisible();
-    await expect(pane.getByText("Party 4 of 4 · Company 6 of 24")).toBeVisible();
     const after = await read();
     expect(after.gamePartyCharacterIds).toEqual(before.gamePartyCharacterIds);
     expect(after.gameReserves.some((r: { name: string }) => r.name === offer.name)).toBeTruthy();

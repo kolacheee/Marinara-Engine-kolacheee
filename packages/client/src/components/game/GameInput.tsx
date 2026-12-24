@@ -973,6 +973,8 @@ export function GameInput({
           aria-label={t("game.input.sendTurn")}
         >
           <Send size={18} />
+          {/* The new screens' Act window has the word beside it (game-hud.css). */}
+          <span className="gm-send">{t("game.hud.send")}</span>
         </button>
       </div>
     </div>

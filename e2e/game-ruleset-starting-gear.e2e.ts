@@ -1,8 +1,8 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { chooseOption } from "./select-field.js";
+import { openItems } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -85,7 +85,7 @@ async function openInventory(page: Page, chatId: string) {
     { id: chatId, appVersion: version },
   );
   await page.goto("/");
-  await inventoryButton(page).click({ timeout: 30000 });
+  await openItems(page);
 }
 
 test("starting gear is taken into the bag on the player's word, with its choices, once for each kind", async ({

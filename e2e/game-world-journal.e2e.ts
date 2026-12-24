@@ -2,7 +2,7 @@ import { SILENT_AUDIO_DATA_URI } from "../packages/client/src/lib/silent-audio.j
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
-import { openGameJournal } from "./game-journal.js";
+import { closeMenu, openGameJournal, openLogs } from "./game-screen.js";
 
 /**
  * The World tab, on screen: a world game's journal shows where the party is, its standing
@@ -230,9 +230,8 @@ test("two NPC looks saved while the first is still saving both stay", async ({ p
     await expect(journal.locator("textarea")).toBeDisabled();
     await expect(journal.getByRole("button", { name: "Edit image appearance" }).last()).toBeDisabled();
 
-    // Sessions and back mounts a new Journal, where Oren's look is saved before Mira's is.
-    const pane = page.getByRole("complementary", { name: "Game pane", exact: true });
-    await pane.getByRole("tab", { name: "Sessions", exact: true }).click();
+    // Out of the menu and back mounts a new Journal, where Oren's look is saved before Mira's is.
+    await closeMenu(page);
     await expect(journal).toHaveCount(0);
     await openGameJournal(page);
     await journal.getByRole("button", { name: "NPCs", exact: true }).click();
@@ -398,123 +397,6 @@ test("a voice picked while an NPC look saves and a removal waits keeps the look 
     await expect(journal.getByText("Voice: nova")).toBeVisible();
   } finally {
     for (const id of [first, second]) await request.delete(`/api/chats/${id}`);
-  }
-});
-
-test("NPC saves answered while the Session window's first layout save waits leave the window open", async ({
-  page,
-  request,
-}) => {
-  test.setTimeout(120_000);
-  const created = await request.post("/api/chats", {
-    data: { name: "Mira at the gate", mode: "game", characterIds: [] },
-  });
-  expect(created.ok()).toBeTruthy();
-  const chatId = ((await created.json()) as { id: string }).id;
-  try {
-    const meta = await request.patch(`/api/chats/${chatId}/metadata`, {
-      data: {
-        gameId: `layout-queue-${chatId}`,
-        gameSessionStatus: "active",
-        gameIntroPresented: true,
-        gameImageAutoGenerationEnabled: false,
-        enableAgents: false,
-        enableTools: false,
-        gameNpcs: [
-          {
-            id: `mira-${chatId}`,
-            name: "Mira",
-            description: "Keeps the gate.",
-            descriptionSource: "model",
-            location: "",
-            reputation: 0,
-            notes: [],
-          },
-        ],
-      },
-    });
-    expect(meta.ok(), await meta.text()).toBeTruthy();
-    const said = await request.post(`/api/chats/${chatId}/messages`, {
-      data: { role: "assistant", content: "[Mira]: The gate stays shut tonight." },
-    });
-    expect(said.ok()).toBeTruthy();
-
-    // Mira's first portrait save is held, and the window layout save once it is sent: its answer would hide the bug.
-    const miraSave = await holdFirstNpcListSave(page, chatId);
-    let releaseLayout!: () => void;
-    const layoutHeld = new Promise<void>((resolve) => (releaseLayout = resolve));
-    let markLayoutSent!: () => void;
-    const layoutSent = new Promise<void>((resolve) => (markLayoutSent = resolve));
-    await page.route(`**/api/chats/${chatId}/metadata`, async (route) => {
-      const body = route.request().postDataJSON() as { windowLayout?: unknown } | null;
-      if (route.request().method() === "PATCH" && body?.windowLayout) {
-        markLayoutSent();
-        await layoutHeld;
-      }
-      await route.fallback();
-    });
-
-    await openGame(page, chatId);
-    const narration = page.locator('[data-component="GameNarration.ActivePanel"]');
-    await expect(narration).toContainText("The gate stays shut tonight.", { timeout: 30_000 });
-    // Two portraits from Mira's line: the first one's save is held, the second one's waits behind it.
-    const uploadPortrait = async () => {
-      const chooser = page.waitForEvent("filechooser");
-      await narration.getByTitle("Upload or replace NPC portrait").first().click();
-      await (await chooser).setFiles({ name: "mira.png", mimeType: "image/png", buffer: portraitPng });
-    };
-    await uploadPortrait();
-    await miraSave.sent;
-    const secondUpload = page.waitForResponse(
-      (response) => response.url().includes(`/api/avatars/npc/${chatId}`) && response.request().method() === "POST",
-    );
-    await uploadPortrait();
-    await secondUpload;
-
-    // The game has no layout saved yet. Opening the Session window saves one, queued behind both portrait saves.
-    await openJournal(page);
-    const journal = journalOf(page);
-    await journal.getByRole("button", { name: "NPCs", exact: true }).click();
-    await expect
-      .poll(() =>
-        page.evaluate(async (id) => {
-          const { queryClient } = await import("/src/lib/query-client.ts" as string);
-          const chat = queryClient.getQueryData(["chats", "detail", id]) as
-            { metadata?: { windowLayout?: { windows?: Record<string, { minimized?: boolean }> } | null } } | undefined;
-          return chat?.metadata?.windowLayout?.windows?.["control:session"]?.minimized ?? null;
-        }, chatId),
-      )
-      .toBe(false);
-
-    // Both portrait saves are answered, with the layout the server has (none), while the layout save waits.
-    miraSave.release();
-    await layoutSent;
-    const session = page.locator('.mari-window[data-window="control:session"]');
-    await expect(session).toBeVisible();
-    await expect(journal.getByText("Mira", { exact: true })).toBeVisible();
-
-    const layoutAnswered = page.waitForResponse(
-      (response) =>
-        response.url().endsWith(`/api/chats/${chatId}/metadata`) &&
-        (response.request().postData() ?? "").includes('"windowLayout"'),
-    );
-    releaseLayout();
-    await layoutAnswered;
-    await expect
-      .poll(async () => {
-        const metadata = ((await (await request.get(`/api/chats/${chatId}`)).json()) as { metadata: unknown }).metadata;
-        const saved = (typeof metadata === "string" ? JSON.parse(metadata) : metadata) as {
-          windowLayout?: { windows?: Record<string, { minimized?: boolean }> } | null;
-        };
-        return saved.windowLayout?.windows?.["control:session"]?.minimized ?? null;
-      })
-      .toBe(false);
-    const hasPortrait = (npc: SavedNpc) => npc.avatarUrl?.startsWith(`/api/avatars/npc/${chatId}/`) ?? false;
-    await expect.poll(() => savedNpcs(request, chatId, hasPortrait)).toEqual([["Mira", true]]);
-    await expect(session).toBeVisible();
-    await expect(journal.getByText("Mira", { exact: true })).toBeVisible();
-  } finally {
-    await request.delete(`/api/chats/${chatId}`);
   }
 });
 
@@ -754,11 +636,9 @@ test("GM voice in the Journal previews and changes the narrator on the narrator'
       };
       return () => count;
     });
-    const pane = page.getByRole("complementary", { name: "Game pane", exact: true });
-    const logs = pane.getByRole("button", { name: "Logs", exact: true });
     const logPanel = page.locator('[data-game-section="logs"]');
     const playLine = logPanel.getByTitle("Play voice-over", { exact: true });
-    await logs.click({ timeout: 40000 });
+    await openLogs(page);
     await playLine.click();
     await logPanel.getByRole("button", { name: "Close logs", exact: true }).click();
     await expect
@@ -784,8 +664,8 @@ test("GM voice in the Journal previews and changes the narrator on the narrator'
     releaseEmber();
     await (await finished).finished();
     await chooseVoice("ember");
-    await pane.getByRole("tab", { name: "Sessions", exact: true }).click();
-    await logs.click();
+    await closeMenu(page);
+    await openLogs(page);
     await expect(playLine).toBeEnabled();
     expect(await playCount.evaluate((read) => read())).toBe(0);
     await playLine.click();

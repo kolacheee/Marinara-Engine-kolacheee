@@ -117,10 +117,10 @@ test("on a Tactical board the coach says how a turn begins before it speaks of m
   await page.getByTestId("combat-practice-offer").getByRole("button", { name: "Practice first" }).click();
   const bout = page.getByTestId("combat-practice");
   const step = bout.getByTestId("combat-practice-step");
-  await expect(step).toContainText("Begin Ayla’s turn", { timeout: 60_000 });
-  await bout.getByRole("button", { name: "Begin Ayla’s turn", exact: true }).click();
+  await expect(step).toContainText("Choose Ayla in the list", { timeout: 60_000 });
+  await bout.locator(".gm-fightmenu").getByRole("button", { name: /^Ayla/ }).click();
   await expect(step).toContainText("marked squares", { timeout: 30_000 });
-  const confirm = bout.getByRole("button", { name: "Confirm Move" });
+  const confirm = bout.getByRole("button", { name: /^Move here/ });
   await page.screenshot({ path: test.info().outputPath("lit.png") });
   for (const tile of await bout.locator("[data-tile]").all()) {
     await tile.dispatchEvent("click");

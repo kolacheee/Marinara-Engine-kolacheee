@@ -91,10 +91,6 @@ export interface Overworld3dApi {
   setPickable(ids: string[]): void;
   /** Rings the chosen place, or none. */
   setSelected(id: string | null): void;
-  /** Keeps an absolutely placed element on a place's spot on screen each frame; a null id lets go. */
-  pin(element: HTMLElement | null, id: string | null): void;
-  /** Pixels of the view's bottom the narration box covers: a pinned card stays above them. */
-  setPinInset(px: number): void;
   /** The weather over the map, one type per map cell (row by row), or none: clouds, rain, snow, sand, fog
    *  and the light, each only where its cells are. */
   setNodes(nodes: GatherNodeView[]): void;

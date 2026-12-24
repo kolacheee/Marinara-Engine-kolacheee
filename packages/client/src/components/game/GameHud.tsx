@@ -1,0 +1,314 @@
+// The windows over the walking screen (mockups "Game Mode UI", approved 2026-12-23): where the party is, the quest, the
+// party's bars, the keys, and the list of places. The story's own window is GameNarration's; it takes `StoryKey` from here.
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Eye, MapPin, Menu, MessageSquare, ScrollText, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useBackDismiss } from "../../hooks/use-back-dismiss";
+import { stepFocus } from "../../hooks/use-game-keys";
+import { useOverlayFocus } from "../../hooks/use-overlay-focus";
+import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
+import { figureLook } from "../../lib/figure-look";
+import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
+import { cn } from "../../lib/utils";
+import { useGameMenuStore } from "../../stores/game-menu.store";
+import { openShortcutsPage } from "../overhaul/shortcuts-page";
+import { GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
+import { usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
+import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./menu/game-menu-types";
+import { memberBars } from "./menu/member-bars";
+import { Key } from "./menu/parts";
+import { MemberPortrait, PartyFigure } from "./menu/PartyFigure";
+import "../../styles/game-hud.css";
+
+/** A key and what it does, as a button: the same for the mouse, and for a finger without the key. */
+export function StoryKey({
+  keyName,
+  label,
+  icon,
+  primary,
+  spare,
+  pressed,
+  onClick,
+}: {
+  keyName?: string;
+  label: string;
+  icon?: ReactNode;
+  primary?: boolean;
+  /** Left out on a phone, which has the same elsewhere. */
+  spare?: boolean;
+  pressed?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn("gm-hint", primary && "is-primary", spare && "is-spare")}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
+      {keyName ? <Key name={keyName} /> : null}
+      {icon ? <span className="gm-dot">{icon}</span> : null}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+/** Top left: the place, and its quarter, weather and hour under it. */
+export function GameHudPlace({ place, weather, time }: { place?: string; weather?: string | null; time: string }) {
+  const spot = useGameMenuStore((state) => state.spot);
+  const name = spot?.name ?? place;
+  if (!name) return null;
+  // the 3D view tells the weather where the party stands
+  const line = [spot ? spot.detail : weather, time].filter(Boolean).join(" · ");
+  return (
+    <div className="gm-window gm-place" data-component="GameHud.Place">
+      <b>{name}</b>
+      {line ? <span>{line}</span> : null}
+    </div>
+  );
+}
+
+/** Top right: the quest the party follows and what to do next. Opens the journal. */
+export function GameHudQuest({ quest }: { quest?: { name: string; next?: string } }) {
+  if (!quest) return null;
+  return (
+    <button
+      type="button"
+      className="gm-quest"
+      data-component="GameHud.Quest"
+      onClick={() => useGameMenuStore.getState().open("journal")}
+    >
+      <b>{quest.name}</b>
+      {quest.next ? <span>{quest.next}</span> : null}
+    </button>
+  );
+}
+
+/** Bottom: the party's bars and the keys, while no story is on the screen. */
+export function GameHudBar({
+  members,
+  cards,
+  storedCard,
+  hasPlaces,
+  onPicture,
+  pictureLabel,
+  story,
+}: {
+  members: GameMenuMember[];
+  cards: Record<string, GameMenuCard>;
+  storedCard?: (memberId: string) => StoredMenuCard | undefined;
+  hasPlaces: boolean;
+  onPicture?: () => void;
+  pictureLabel: string;
+  /** What the folded story window holds. */
+  story: { choices: boolean; more: boolean; failed: boolean };
+}) {
+  const { t } = useTranslation();
+  const sheets = usePartySpriteSheets();
+  const menu = useGameMenuStore.getState();
+  return (
+    <div className="gm-hudbar" data-component="GameHud.Bar" data-game-skip-bg-nav="true">
+      <ul className="gm-hudparty" aria-label={t("game.menu.title")}>
+        {members.map((member, index) => {
+          const bars = memberBars(cards[member.id], storedCard?.(member.id));
+          return (
+            <li key={member.id}>
+              <button
+                type="button"
+                onClick={() => menu.open("status", member.id)}
+                aria-label={[
+                  member.name,
+                  ...bars.map((bar) => `${t(`game.menu.bar.${bar.kind}`)} ${bar.value}/${bar.max}`),
+                ].join(", ")}
+              >
+                <MemberPortrait member={member} sheet={sheets?.[index]} />
+                <span aria-hidden="true">
+                  <b>{member.name}</b>
+                  {bars.slice(0, 2).map((bar) => (
+                    <i key={bar.kind} className={`is-${bar.kind}`}>
+                      <i style={{ width: `${bar.max > 0 ? Math.min(100, (bar.value / bar.max) * 100) : 0}%` }} />
+                    </i>
+                  ))}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="gm-hints">
+        <StoryKey
+          keyName="H"
+          icon={<ScrollText size={22} aria-hidden="true" />}
+          primary={story.choices || story.more || story.failed}
+          label={t(
+            story.failed
+              ? "game.hud.problem"
+              : story.choices
+                ? "game.hud.choices"
+                : story.more
+                  ? "game.hud.continue"
+                  : "game.hud.story",
+          )}
+          onClick={() => window.dispatchEvent(new Event(GAME_TOGGLE_NARRATION_EVENT))}
+        />
+        {hasPlaces ? (
+          <StoryKey
+            keyName="P"
+            icon={<MapPin size={22} aria-hidden="true" />}
+            label={t("game.overworld.places")}
+            onClick={() => window.dispatchEvent(new Event(GAME_OPEN_PLACES_EVENT))}
+          />
+        ) : null}
+        {onPicture ? (
+          <StoryKey keyName="V" icon={<Eye size={22} aria-hidden="true" />} label={pictureLabel} onClick={onPicture} />
+        ) : null}
+        <StoryKey
+          keyName="T"
+          icon={<MessageSquare size={22} aria-hidden="true" />}
+          label={t("game.hud.act")}
+          onClick={() => menu.setActing(true)}
+        />
+        <StoryKey
+          keyName="Esc"
+          icon={<Menu size={22} aria-hidden="true" />}
+          label={t("game.hud.menu")}
+          onClick={() => menu.open("main")}
+        />
+        <span className="gm-hint-keys">
+          <StoryKey keyName="?" label={t("game.hud.keys")} onClick={() => openShortcutsPage()} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Whoever speaks, large above the story's window: a member's own figure, anyone else's as the town draws them. */
+export function SpeakerFigure({ name, about }: { name: string; about?: string }) {
+  const kit = usePartySpriteKit();
+  const art = usePartySpriteArt();
+  const own = art(name, name, true);
+  if (!own && kit === undefined) return null;
+  // one of the townsfolk, not an adventurer (folk3d/companion.js)
+  const told = figureLook(about);
+  // until the game has told: a picture for "Marta" is likelier right as a woman's than as whoever the name happens to make
+  const fem = told.fem ?? (/(?:a|elle|ette|ine|lyn|wen|ys)$/iu.test(name.trim()) || undefined);
+  const look = JSON.stringify({ ...told, fem, folk: true });
+  const { pack } = own ?? defaultPartySpriteArt(kit, 0, import.meta.env.BASE_URL, name, look);
+  const sheet = pack.sheets[0]?.png;
+  return sheet ? <PartyFigure key={sheet} sheet={sheet} view="bust" className="gm-speaker" /> : null;
+}
+
+export interface GamePlaceRow {
+  id: string;
+  name: string;
+  note?: string;
+  disabled?: boolean;
+  onPick: () => void;
+}
+
+/** The Places window (P): everywhere the party can go from here. Opens and closes on its own event. */
+export function GamePlaces({ title, rows, more }: { title: string; rows: GamePlaceRow[]; more?: GamePlaceRow[] }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const toggle = () => setOpen((on) => !on);
+    window.addEventListener(GAME_OPEN_PLACES_EVENT, toggle);
+    return () => window.removeEventListener(GAME_OPEN_PLACES_EVENT, toggle);
+  }, []);
+  const layer = open ? document.querySelector("[data-gm-layer]") : null;
+  return layer
+    ? createPortal(<OpenPlaces title={title} rows={rows} more={more ?? []} onClose={() => setOpen(false)} />, layer)
+    : null;
+}
+
+/** The same window for another list of places (a waystone's), open while it is shown. */
+export function GamePicks(props: Omit<Parameters<typeof OpenPlaces>[0], "more">) {
+  const layer = document.querySelector("[data-gm-layer]");
+  return layer ? createPortal(<OpenPlaces {...props} more={[]} />, layer) : null;
+}
+
+function OpenPlaces({
+  title,
+  rows,
+  more,
+  note,
+  component = "GamePlaces",
+  onClose,
+}: {
+  title: string;
+  rows: GamePlaceRow[];
+  more: GamePlaceRow[];
+  /** Said over the list, or in its place. */
+  note?: string;
+  component?: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const root = useRef<HTMLDivElement>(null);
+  useOverlayFocus(root, { initialFocus: "li button" });
+  useBackDismiss(true, onClose);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || takesLetterKeys(event.target))
+        return;
+      const take = (run: () => void) => {
+        event.preventDefault();
+        event.stopPropagation();
+        run();
+      };
+      if (event.key === "Escape" || event.key.toLowerCase() === "p") return take(onClose);
+      const picks = root.current?.querySelectorAll<HTMLButtonElement>("li button");
+      if (/^[1-9]$/.test(event.key)) {
+        const pick = picks?.[Number(event.key) - 1];
+        if (pick) take(() => pick.click());
+      } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && picks)
+        take(() => stepFocus(picks, event.key));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+  const row = (each: GamePlaceRow, index: number) => (
+    <li key={each.id}>
+      <button
+        type="button"
+        disabled={each.disabled}
+        onClick={() => {
+          onClose();
+          each.onPick();
+        }}
+      >
+        <span>
+          {each.name}
+          {each.note ? <small>{each.note}</small> : null}
+        </span>
+        {index < 9 ? <Key name={index + 1} /> : null}
+      </button>
+    </li>
+  );
+  return (
+    <div className="gm-over" onClick={(event) => event.target === event.currentTarget && onClose()}>
+      <div
+        ref={root}
+        className="gm-window gm-list"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        data-chat-floating-panel=""
+        data-component={component}
+      >
+        <header>
+          <h3>{title}</h3>
+          <button type="button" className="gm-round" onClick={onClose} aria-label={t("game.menu.close")}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+        {note ? <p className="gm-muted">{note}</p> : null}
+        <ul data-gm-list="">
+          {rows.map(row)}
+          {rows.length && more.length ? <li role="separator" /> : null}
+          {more.map((each, index) => row(each, rows.length + index))}
+        </ul>
+      </div>
+    </div>
+  );
+}

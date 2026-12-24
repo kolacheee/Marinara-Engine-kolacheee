@@ -1,9 +1,9 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, withImports } from "./game-ruleset-fight-fixture.js";
 import { chooseOption } from "./select-field.js";
+import { closeMenu, openItems, takeGameTurn } from "./game-screen.js";
 
 /**
  * Money (#6901), on screen. A ruleset's coins are stacks in the bags: the purse line above them says
@@ -117,13 +117,13 @@ test("coins show their worth, are picked from the Coins list, and the Game Maste
       );
       cleanup.push({ chatId, rulesetId, anchor: "" });
       await openGame(page, chatId);
-      await inventoryButton(page).click({ timeout: 30_000 });
+      await openItems(page);
 
       // What the coins in view are worth, in the family's smallest coin.
       await expect(page.getByText("Coin: crowns x1, pennies x12 (worth 72 pennies)", { exact: true })).toBeVisible();
 
       // Escape over the picker closes only the picker, not the inventory beneath it.
-      const inventory = page.getByRole("dialog", { name: "Inventory", exact: true });
+      const inventory = page.locator('[data-component="GameMenu"]');
       const picker = page.getByRole("dialog", { name: "Add items from the ruleset" });
       await page.getByRole("button", { name: "From the ruleset", exact: true }).click();
       await expect(picker).toBeVisible();
@@ -145,17 +145,10 @@ test("coins show their worth, are picked from the Coins list, and the Game Maste
         .poll(() => coinsOf(request, chatId))
         .toEqual(["crowns <coin:crown> 1", "pennies <coin:penny> 12", "shillings <coin:shilling> 1"]);
       await page.screenshot({ path: testInfo.outputPath("money-purse.png") });
-      // Escape closes the inventory, and so does its X.
-      await page.keyboard.press("Escape");
-      await expect(inventory).toBeHidden();
-      await inventoryButton(page).click();
-      await expect(inventory).toBeVisible();
-      await page.getByRole("button", { name: "Close inventory", exact: true }).click();
-      await expect(inventory).toBeHidden();
+      await closeMenu(page);
 
       // A turn: the Game Master charges 3 shillings and gives 2 pennies back.
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill("I pay the ferryman.");
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, "I pay the ferryman.");
       // Both toasts waited for at once: waited for one after the other, the second can come and go while
       // the first is still awaited on a busy machine. The coins below are what was paid and earned.
       await Promise.all([
@@ -166,7 +159,7 @@ test("coins show their worth, are picked from the Coins list, and the Game Maste
       await expect
         .poll(() => coinsOf(request, chatId))
         .toEqual(["shillings <coin:shilling> 4", "pennies <coin:penny> 2"]);
-      await inventoryButton(page).click();
+      await openItems(page);
       await expect(page.getByText("Coin: shillings x4, pennies x2 (worth 50 pennies)", { exact: true })).toBeVisible();
     });
   } finally {
@@ -193,7 +186,7 @@ test("a layer that takes a coin out leaves it out of the purse and the picker, a
     ]);
     cleanup.push({ chatId, rulesetId, anchor: "" });
     await openGame(page, chatId);
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     // Crowns already held stay in the bag, but no longer count.
     await expect(page.getByRole("button", { name: "crowns x2", exact: true })).toBeVisible();
     await expect(page.getByText("Coin: shillings x1", { exact: true })).toBeVisible();

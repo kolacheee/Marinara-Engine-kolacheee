@@ -189,8 +189,6 @@ export async function mountOverworld3d(host, opts) {
   const setParty = (cx, cy) => { const at = cellToWorld(cx, cy), lane = W.onLane?.(at[0], at[1]), [x, z] = lane ?? at; party.set(x, 0, z); overlay.setParty?.(x, z, !!lane);
     if (lantern) { let top = 0; for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) top = Math.max(top, W.heightAt(x + dx, z + dz)); lantern.position.set(x, top + .05, z); lamp?.position.set(x, top + 1.6, z); } };
   if (opts.party) setParty(opts.party[0], opts.party[1]);
-  const pins = new Map();
-  let pinInset = 0; // pixels the narration box covers at the bottom: a pinned card stays above it
   // ---- gathering nodes (gameplay plan): drawn from the list the Engine gives (opts.nodes / setNodes); the one the
   // party stands by is outlined and reported (opts.onNodeNear) for the take prompt
   const NODES = buildNodes(W, opts.nodes || [], cellToWorld, SPACE ? 'space' : styleOf(W.data.family)); scene.add(NODES.group);
@@ -297,12 +295,6 @@ export async function mountOverworld3d(host, opts) {
       if (id !== nodeNear) { nodeNear = id; NODES.setActive(id); opts.onNodeNear(n); } }
     water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt);
     composer.render(); frames++;
-    if (pins.size) { const [w, h] = size(); for (const [pel, id] of pins) { const at = placeSpot(id); if (!at) continue; hit.set(at[0], SPACE ? 4.9 : Math.max(0, W.heightAt(at[0], at[1])), at[1]).project(cam);
-      // the card stands above its place: kept clear of the top bar and the banners under it (a tall town card ran off
-      // the top) and inside the sides; whole pixels, so a card at rest stays still (clickable)
-      const ph = pel.offsetHeight, pw = pel.offsetWidth;
-      const L = Math.round(Math.min(w - pw / 2 - 8, Math.max(pw / 2 + 8, (hit.x + 1) / 2 * w))) + 'px', T = Math.round(Math.max(132 + ph, Math.min((1 - hit.y) / 2 * h, h - pinInset - 12))) + 'px';
-      if (pel.style.left !== L) pel.style.left = L; if (pel.style.top !== T) pel.style.top = T; pel.style.visibility = hit.z > 1 ? 'hidden' : ''; } }
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }
   // shaders compiled ahead (in parallel where the driver can), so the first frame is not one long stall
@@ -343,9 +335,7 @@ export async function mountOverworld3d(host, opts) {
     /** Rings the chosen place, or none. */
     setSelected(id) { const at = id ? placeSpot(id) : null; overlay.setSelected?.(at ? [at[0], at[1], Math.max(1.4, at[2] * .9)] : null); },
     /** Keeps an element (absolutely placed in the host's box) on a place's spot on screen, each frame; null lets go. */
-    pin(pel, id) { if (!pel) return; if (id) pins.set(pel, id); else pins.delete(pel); },
     // the narration box's cover (Sonnet company playtest, 2026-12-23: a place near the bottom put its card over the box)
-    setPinInset(px) { pinInset = Math.max(0, px | 0); },
     pause(on) { paused = !!on; },
     isPaused() { return paused; },
     /** Dev chat: this frame as a PNG data URL (drawn again here, so the buffer is read before the browser clears it). */

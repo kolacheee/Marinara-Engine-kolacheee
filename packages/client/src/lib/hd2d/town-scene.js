@@ -1771,7 +1771,7 @@ const ro = new ResizeObserver(() => { if (world) resize(); }); ro.observe(host);
 
 // as many figures as the party has, each in its own sheet; the rest of the four stay hidden
 function dressParty(W) { const slots = partySlots(partySheets), on = W.lead.m.visible;
-  W.figures.forEach((C, i) => { const here = i < slots.length; if (here && !W.party.includes(C)) { C.pos.copy(W.lead.pos); C.last.copy(C.pos); } C.m.visible = C.sh.visible = here && on; if (here) setFigureSheet(C, slots[i]); });
+  W.figures.forEach((C, i) => { const here = i < slots.length; if (here && !W.party.includes(C)) { C.pos.copy(W.lead.pos); C.last.copy(C.pos); } C.m.visible = C.sh.visible = here && on; if (here) setFigureSheet(C, slots[i]); else if (C.pet) setFigureSheet(C, null); });
   W.party.splice(0, W.party.length, ...W.figures.slice(0, slots.length)); }
 // The venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words, read once as venues.
 // Each gets its front on the street here, and its own rooms when entered (enterHouse).
@@ -1895,11 +1895,12 @@ function shiftTo(dx, dz) {
   MS.fog = N.scene.fog; MS.background = N.scene.background; linkWalk(N); placeRoots(); rebuildWalk(); lastCell = -1; save(); fill(); scheduleRing(); return true; }
 
 // ── To one of the party's own houses (fork): a city is too wide to look for it street by street ──
-/** Stands the party before house `plot`'s door on the map that is drawn; false when the house isn't on it. */
+/** The id in a planned building's door key ("b12"), or null for a house's plot and for the company's own cart and stall. */
+const bidOf = (to) => (typeof to === 'string' ? /^b(\d+)$/.exec(to)?.[1] ?? null : null);
+/** Stands the party before that door (a house's plot, a planned building's key) on the map that is drawn; false when it isn't on it. */
 function standAt(to) {
-  if (typeof to === 'string') return standBy(to);
-  const plot = to;
-  const h = (world?.P.HOUSES || []).find((q) => q.plot === plot && q.door); if (!h) return false;
+  const great = bidOf(to); if (typeof to === 'string' && great === null) return standBy(to);
+  const h = great !== null ? (world?.P.BENTRY || []).find((q) => String(q.bid) === great && q.door) : (world?.P.HOUSES || []).find((q) => q.plot === to && q.door); if (!h) return false;
   const [ix, iy] = inward(h), L = world.lead;
   L.pos.set(h.door[0] - ix * .35, h.door[1] - iy * .35); L.queue = []; world.trail = []; world.leftDoor = null;
   // a door in a compound's front wall or on a narrow lane: step out until the party stands on open ground, never inside
@@ -1932,11 +1933,12 @@ function restSpots(W, count) {
 function goTo(plot) {
   if (!world || goingTo != null) return false;
   if (IN) leaveHouse();
-  if (typeof plot === 'string') { const P = townNow(), cell = P.core, L = world.lead;
+  const great = bidOf(plot);
+  if (typeof plot === 'string' && great === null) { const P = townNow(), cell = P.core, L = world.lead;
     if (cell !== S.tcell) { walkedAcc += Math.hypot((cell % P.W + .5) * MW - (AC.x * MW + L.pos.x), (Math.floor(cell / P.W) + .5) * MH - (AC.y * MH + L.pos.y)) * 1.25; goingTo = plot; S.tcell = cell; keys.clear(); load(null); return true; }
     const x = L.pos.x, y = L.pos.y; if (!standBy(plot)) return false;
     keys.clear(); walkedAcc += Math.hypot(L.pos.x - x, L.pos.y - y) * 1.25; tick(0, true); cam.position.copy(camGoal()); save(); return true; }
-  const T = townOf(g2spec()), find = () => T.lots.find((q) => q.plot === plot);
+  const T = townOf(g2spec()), planned = () => { const b = (T.L ? T.L.buildings : T.Q.buildings).find((q) => String(q.id) === great); return b && { x: b.cx, y: b.cy, w: 0, d: 0 }; }, find = () => (great !== null ? planned() : T.lots.find((q) => q.plot === plot));
   let lot = find(); if (!lot && T.L) { T.L.ensure(0, 0, T.Q.G.W - 1, T.Q.G.H - 1); lot = find(); }   // a ward nobody has walked yet
   if (!lot) return false;
   const L = world.lead, far = Math.hypot(lot.x + lot.w / 2 - (AC.x * MW + L.pos.x), lot.y + lot.d / 2 - (AC.y * MH + L.pos.y));
@@ -1977,7 +1979,7 @@ const keys = new Set();
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 on(window, 'keydown', (e) => { if (!owns(e)) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (IN && e.code === 'KeyE' && !e.repeat) { const who = talkIndoors(); if (who) { opts.onTalk?.(who); e.preventDefault(); } return; } if (e.code === 'KeyE' && !e.repeat && !IN && world) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); e.preventDefault(); return; } const h = doorNear(1.0); if (h) { enterHouse(h); e.preventDefault(); return; } const who = talkNear(); if (who) { opts.onTalk?.(who); e.preventDefault(); return; } }
   // wherever focus drifted (the city map, the seed box, the page itself), a movement key hands it back to the game view so held letters never open the accent picker
-  if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement)) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
+  if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement) && !(e.code.startsWith('Arrow') && document.querySelector('[data-gm-choices]'))) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 on(window, 'keyup', (e) => keys.delete(e.code));
 on(window, 'blur', () => { keys.clear(); });
 
@@ -2190,8 +2192,8 @@ function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD
 // passer-by. The story is told of it; the Game Master plays them.
 function talkNear() { const W = world; if (!W || !W.lead) return null; const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
   for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
-  for (const [sx, sz] of W.stalls || []) { if ((W.folk || []).some((C) => C.stall && C.shut && Math.hypot(C.pos.x - sx, C.pos.y - sz) < 1.4)) continue;   // shut for the night
-    const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here() }; } }
+  for (const [sx, sz] of W.stalls || []) { const shut = (W.folk || []).some((C) => C.stall && C.shut && Math.hypot(C.pos.x - sx, C.pos.y - sz) < 1.4);   // for the night: it says so
+    const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here(), ...(shut && { shut }) }; } }
   for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field
   // a passer-by strolling past a stall doesn't take its place: they must stand well closer
   const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, where: here() };
@@ -2260,7 +2262,7 @@ const api = {
   /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
   setCompany(c) { readCompany(c); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
   focus() { renderer.domElement.focus({ preventScroll: true }); },
-  /** To the door of house `plot` (one of the party's own). False when the town has no such house. */
+  /** To the door of a house (its plot), a planned building (its door key) or the company's own. False when the town has none. */
   goTo,
   /** Out of the building the party is in, onto the street before its door. */
   stepOut() { if (IN) leaveHouse(); },

@@ -1,0 +1,885 @@
+/* The windows over the walking screen, in the menu's colors (game-menu.css): the place, the quest, the party's bars, the
+   keys, the story with its choices, and the lists. */
+.gm-hud {
+  position: absolute;
+  z-index: 26;
+  inset: 0.75rem 0.75rem auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.gm-place {
+  display: grid;
+  min-width: 0;
+  max-width: min(28rem, 60vw);
+  padding: 0.625rem 1.25rem 0.75rem;
+  background: rgb(27 19 40 / 0.86);
+}
+.gm-place > b,
+.gm-quest > b {
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+/* a dungeon's floor, under its name; on a phone the menu's map has it */
+.gm-minimap {
+  width: 12rem;
+  padding: 0.625rem;
+  background: rgb(27 19 40 / 0.86);
+}
+@media (max-width: 767px), (max-height: 560px) {
+  .gm-minimap {
+    display: none;
+  }
+}
+.gm-place > span::first-letter {
+  text-transform: uppercase;
+}
+.gm-place > span {
+  display: block;
+  font-size: 0.875rem;
+}
+.gm-quest {
+  display: grid;
+  max-width: min(20rem, 45vw);
+  justify-items: end;
+  padding: 0.5rem 0.875rem;
+  background: rgb(27 19 40 / 0.8);
+  font-size: 0.875rem;
+  pointer-events: auto;
+  text-align: right;
+}
+.gm-quest > b {
+  font-size: 1.1875rem;
+}
+@media (hover: hover) {
+  .gm-quest:hover {
+    background: rgb(58 43 80 / 0.92);
+  }
+}
+/* a view's own buttons, under the quest */
+.gm-hudright {
+  position: absolute;
+  z-index: 10;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+  pointer-events: none;
+}
+.gm-hudright > * {
+  pointer-events: auto;
+}
+.ov-gwrap:has(.gm-quest) .gm-hudright {
+  top: 5.25rem;
+}
+.gm-chip {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.875rem;
+  border: 1px solid rgb(200 169 112 / 0.6);
+  border-radius: 0.1875rem;
+  background: rgb(27 19 40 / 0.86);
+  color: #f3ecf7;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.gm-chip.is-on {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* the story's own trackers: under the place on the left, under the quest and the view's buttons on the right */
+.gm-trackers {
+  --marinara-chat-chrome-panel-bg: rgb(27 19 40 / 0.9);
+  --marinara-chat-chrome-panel-title: var(--gm-gold);
+  inset: 6rem 0.75rem auto;
+  align-items: flex-start;
+}
+.gm-trackers > * {
+  /* their small letters, readable at arm's length */
+  zoom: 1.2;
+}
+.gm-trackers.has-clocks > :first-child {
+  margin-top: 3.5rem;
+}
+.gm-trackers > :last-child {
+  margin-top: 4.5rem;
+}
+
+/* ─── The party and the keys ─── */
+.gm-hudbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.gm-hudbar > * {
+  pointer-events: auto;
+}
+.gm-hudparty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.gm-hudparty button {
+  display: flex;
+  min-width: 10rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  background: rgb(27 19 40 / 0.86);
+  text-align: left;
+}
+.gm-hudparty button > span:last-child {
+  display: grid;
+  flex: 1;
+  gap: 0.25rem;
+}
+.gm-hudparty b {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.gm-hudparty i {
+  display: block;
+  height: 0.375rem;
+}
+.gm-hudparty span > i {
+  overflow: hidden;
+  background: rgb(243 236 247 / 0.16);
+  transform: skewX(-24deg);
+}
+.gm-hudparty .is-hp > i {
+  background: var(--gm-hp);
+}
+.gm-hudparty .is-mp > i {
+  background: var(--gm-mp);
+}
+.gm-hudparty .is-st > i {
+  background: var(--gm-st);
+}
+.gm-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.125rem;
+}
+.gm-hudbar > .gm-hints {
+  padding: 0.25rem 0.5rem;
+  background: rgb(27 19 40 / 0.86);
+}
+.gm-hint {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.625rem;
+  border-radius: 0.1875rem;
+  font-size: 0.875rem;
+}
+.gm-dot {
+  color: var(--gm-line);
+}
+.gm-hint > .gm-key + .gm-dot {
+  display: none;
+}
+.gm-hint[aria-pressed="true"] {
+  color: var(--gm-gold);
+}
+.gm-hudbar .gm-hint.is-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+@media (hover: hover) {
+  .gm-hint:hover:not(.is-primary),
+  .gm-hudparty button:hover {
+    background: rgb(58 43 80 / 0.92);
+  }
+}
+
+/* ─── The story ─── */
+/* over the 3D views (z 20), under their lists and the menu */
+.gm-play {
+  z-index: 24;
+}
+.gm-story {
+  position: relative;
+  padding: 1.125rem 1.75rem 0.625rem;
+}
+.gm-story :is(.game-narration-prose, .experience-dialogue-bubble) {
+  max-height: 34svh;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.gm-story .game-narration-prose > * {
+  max-width: 62rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.gm-story > .gm-hints,
+.gm-story [data-mari-part="game-tools-row"] {
+  margin-top: 0.5rem;
+}
+.gm-story [data-mari-part="game-tools-row"] {
+  justify-content: flex-end;
+}
+/* a speaker's figure stands over the window instead of beside the words */
+.gm-story:has(.gm-speaker) .experience-dialogue-avatar {
+  display: none;
+}
+.gm-story.is-speech {
+  padding-top: 1.75rem;
+}
+.gm-story .experience-dialogue-speaker {
+  position: absolute;
+  z-index: 2;
+  top: -1.25rem;
+  left: 2rem;
+  min-width: 7rem;
+  padding: 0.25rem 1.625rem;
+  border-radius: 0.125rem;
+  background: var(--gm-line);
+  color: #1b1328 !important;
+  font-family: var(--gm-head);
+  font-size: 1.375rem;
+  font-weight: 400;
+  text-align: center;
+}
+.gm-story > .gm-speaker {
+  position: absolute;
+  z-index: -1;
+  bottom: 100%;
+  left: 1rem;
+  width: min(24rem, 42vw);
+  height: min(46svh, 30rem);
+  pointer-events: none;
+}
+.gm-story > header,
+.gm-list > header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.625rem;
+}
+.gm-story h3,
+.gm-list h3 {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+.gm-story h3::after,
+.gm-list h3::after {
+  height: 1px;
+  flex: 1;
+  background: var(--gm-line-soft);
+  content: "";
+}
+.gm-story.is-act {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+/* the message box: the words over the whole width, its buttons under them */
+.gm-send {
+  display: none;
+}
+.gm-story.is-act [data-chat-input-container] :has(> [data-chat-composer]) {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.gm-story.is-act [data-chat-input-container] :has(> [data-chat-composer]) > :is(button, div > button) {
+  height: 2.75rem;
+  min-width: 2.75rem;
+  color: var(--gm-gold);
+}
+.gm-story.is-act button:has(> .gm-send) {
+  width: auto;
+  gap: 0.625rem;
+  margin-left: auto;
+  padding: 0 1.5rem;
+  border-radius: 0.1875rem;
+  background: var(--primary);
+  color: var(--primary-foreground) !important;
+  font-weight: 600;
+}
+.gm-story.is-act button:has(> .gm-send):disabled {
+  opacity: 0.5;
+}
+.gm-story.is-act .gm-send {
+  display: inline;
+}
+.gm-story.is-act [data-chat-composer] {
+  min-height: 5.5rem !important;
+  max-height: 34svh !important;
+  flex: 1 0 100%;
+  order: -1;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.1875rem;
+  background: rgb(16 10 25 / 0.8);
+  font-size: 1.0625rem;
+}
+.gm-story.is-act [data-chat-composer]:focus {
+  border-color: var(--gm-line);
+  outline: none;
+}
+
+/* ─── Lists: choices and places ─── */
+.gm-list {
+  padding: 0.75rem;
+}
+.gm-list :is(li, [data-component]) > button {
+  display: flex;
+  width: 100%;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 0.1875rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+}
+.gm-list button > span > small::first-letter {
+  text-transform: uppercase;
+}
+.gm-list button > span > small {
+  display: block;
+  color: var(--gm-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.gm-list button:disabled:not(.is-on) {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .gm-list :is(li, [data-component]) > button:hover {
+    background: rgb(243 236 247 / 0.09);
+  }
+}
+.gm-list :is(li, [data-component]) > button:is(:focus-visible, .is-on) {
+  outline: none;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.gm-list button:is(:focus-visible, .is-on) small {
+  color: inherit;
+}
+.gm-list li[role="separator"] {
+  height: 1px;
+  margin: 0.5rem 0;
+  background: var(--gm-line-soft);
+}
+.gm-choices {
+  width: min(100%, 33rem);
+  max-height: 100%;
+  margin: 0 0 0.75rem auto;
+  overflow-y: auto;
+}
+.gm-over {
+  position: absolute;
+  z-index: 55;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 1rem;
+  background: rgb(12 7 20 / 0.45);
+}
+.gm-over > .gm-list {
+  display: flex;
+  width: min(100%, 30rem);
+  max-height: min(100%, 38rem);
+  flex-direction: column;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.gm-over ul {
+  min-height: 0;
+  overflow-y: auto;
+}
+.gm-card {
+  padding: 0.875rem 1.125rem;
+  color: #f3ecf7;
+  font-size: 0.875rem;
+}
+
+.gm-card h3 {
+  color: var(--gm-gold);
+  font-family: var(--gm-head);
+  font-size: 1.375rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.gm-card h4,
+.gm-ware h4 {
+  color: var(--gm-gold);
+  font-weight: 600;
+}
+.gm-card .gm-pair {
+  gap: 1.25rem;
+}
+.gm-done {
+  color: var(--gm-muted);
+  text-decoration: line-through;
+}
+.gm-low {
+  color: var(--gm-st);
+}
+.gm-bad {
+  color: var(--gm-bad);
+}
+.gm-chip.is-bad {
+  border-color: var(--gm-bad);
+  color: var(--gm-bad);
+}
+/* what the walk is doing, for a moment at the top */
+.gm-pill {
+  position: absolute;
+  z-index: 10;
+  top: 1rem;
+  left: 50%;
+  max-width: 60%;
+  padding: 0.375rem 1.25rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.1875rem;
+  background: rgb(27 19 40 / 0.86);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  pointer-events: none;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.gm-pill.is-bad {
+  border-color: var(--gm-bad);
+}
+/* a place chosen on the map: under the party's own place, above the story and beside its choices */
+.gm-placecard {
+  position: absolute;
+  z-index: 10;
+  top: 6.25rem;
+  left: 0.75rem;
+  display: flex;
+  width: min(21rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 7.5rem - max(var(--gm-cover, 0px), 4.5rem));
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.875rem 1.125rem 1.125rem;
+  overflow-y: auto;
+  pointer-events: auto;
+  scrollbar-color: var(--gm-line-soft) transparent;
+  scrollbar-width: thin;
+}
+.gm-placecard > * {
+  flex: none;
+}
+.gm-placecard > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.gm-placecard > header small {
+  display: block;
+  color: var(--gm-muted);
+  font-size: 0.875rem;
+}
+.gm-placecard > header small::first-letter {
+  text-transform: uppercase;
+}
+.gm-placecard > header > .gm-round {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.gm-cardrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+li.gm-cardrow {
+  padding: 0.25rem 0;
+}
+.gm-placecard > :is(.gm-cardrow, .gm-cardpart) {
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--gm-line-soft);
+}
+.gm-cardpart {
+  display: grid;
+  gap: 0.5rem;
+}
+.gm-number,
+.gm-count input {
+  width: 4rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.1875rem;
+  background: rgb(16 10 25 / 0.8);
+  font-size: 1rem;
+  text-align: center;
+}
+/* what a door in town offers: over the story */
+.gm-doorcard {
+  position: absolute;
+  z-index: 20;
+  bottom: 7rem;
+  left: 50%;
+  display: grid;
+  width: min(26rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 12rem);
+  gap: 0.625rem;
+  overflow-y: auto;
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+/* ─── The shop ─── */
+.gm-shop {
+  position: absolute;
+  z-index: 55;
+  inset: 0;
+}
+.gm-shopbody {
+  display: grid;
+  min-height: 0;
+  grid-column: 1 / -1;
+  grid-template: minmax(0, 1fr) / minmax(0, 30rem) minmax(0, 22rem);
+  align-items: start;
+  justify-content: end;
+  gap: 1rem;
+  padding: 0 2rem;
+}
+.gm-shopbody > .gm-list {
+  display: flex;
+  max-height: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.gm-shopbody > .gm-list > ul {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--gm-line-soft) transparent;
+  scrollbar-width: thin;
+}
+.gm-shopbody [role="tab"] {
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  font-size: 1rem;
+}
+.gm-shopbody > .gm-list > p {
+  padding: 0.25rem 0.875rem;
+}
+.gm-shopbody small.is-good {
+  color: var(--gm-hp);
+}
+.gm-shopbody small.is-low {
+  color: var(--gm-st);
+}
+.gm-shopbody li button > span:last-child {
+  flex: none;
+  font-size: 0.9375rem;
+}
+.gm-list > .gm-parcels,
+.gm-list > .gm-parcels + .gm-button {
+  flex: none;
+  max-height: 8rem;
+  margin: 0 1rem 0.75rem;
+}
+
+.gm-ware {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.gm-count {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.gm-count > span {
+  margin-right: auto;
+}
+.gm-count > .gm-button {
+  width: 2.75rem;
+  padding: 0;
+}
+.gm-count input {
+  appearance: textfield;
+}
+.gm-count input::-webkit-inner-spin-button {
+  display: none;
+}
+
+/* ─── Phones: the story and its choices are one sheet at the bottom, the keys are round buttons for the thumb ─── */
+@media (max-width: 767px) {
+  .gm-hud {
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  .gm-place {
+    padding: 0.4375rem 0.875rem 0.5rem;
+  }
+  .gm-place > b {
+    font-size: 1.25rem;
+  }
+  .gm-quest {
+    max-width: 15rem;
+    justify-items: start;
+    padding: 0.3125rem 0.75rem;
+    text-align: left;
+  }
+  .gm-quest > b {
+    font-size: 1rem;
+  }
+  .gm-quest:has(> span) > b {
+    display: none;
+  }
+  .ov-gwrap:has(.gm-quest) .gm-hudright {
+    top: 0.75rem;
+  }
+
+  .gm-play:has(.gm-story) {
+    padding: 0;
+  }
+  .gm-play > :has(> .gm-story) {
+    max-height: calc(100% - 4.5rem);
+  }
+  .gm-play > * > :has(+ .gm-story) {
+    order: 2;
+    flex: 0 1 auto;
+  }
+  .gm-play .gm-story {
+    padding: 1rem 1.125rem max(0.5rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    border-width: 2px 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: rgb(27 19 40 / 0.97);
+    box-shadow: 0 -8px 28px rgb(8 4 16 / 0.5);
+  }
+  .gm-play .gm-story.is-speech {
+    padding-top: 1.625rem;
+  }
+  .gm-story .experience-dialogue-speaker {
+    top: -1.125rem;
+    left: 1.125rem;
+    min-width: 5rem;
+    padding: 0.125rem 1.125rem;
+    font-size: 1.25rem;
+  }
+  .gm-story > .gm-speaker {
+    left: 50%;
+    width: min(20rem, 92vw);
+    height: min(40svh, 22rem);
+    transform: translateX(-50%);
+  }
+  .gm-story :is(.game-narration-prose, .experience-dialogue-bubble) {
+    max-height: 30svh;
+  }
+  .gm-story .gm-hints {
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-inline: -0.625rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gm-story .gm-hint {
+    min-height: 2.75rem;
+    flex: none;
+    font-size: 0.9375rem;
+  }
+  .gm-story .gm-hint.is-primary {
+    margin-left: auto;
+    padding: 0 1.25rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+  }
+  /* the scene's picture has its button beside the other round ones, and a turn is replayed from the log */
+  .gm-story .gm-hint.is-spare {
+    display: none;
+  }
+  /* what a line offers is under a long press */
+  .gm-story .gm-lineactions {
+    display: none;
+  }
+  .gm-play .gm-choices {
+    width: 100%;
+    margin: 0;
+    padding: 0 0.5rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    border: 0;
+    border-radius: 0;
+    background: rgb(27 19 40 / 0.97);
+    box-shadow: none;
+  }
+  .gm-play:has(.gm-choices) .gm-story.gm-window {
+    padding-bottom: 0.25rem;
+  }
+  .gm-play:has(.gm-choices) .gm-story .gm-hint.is-primary {
+    margin-left: 0;
+    background: none;
+    color: inherit;
+    font-weight: 400;
+  }
+  .gm-list :is(li, [data-component]) > button {
+    min-height: 3.25rem;
+  }
+
+  .gm-pill {
+    top: 7rem;
+    max-width: calc(100% - 2rem);
+  }
+  /* a place's card is a sheet over the story, put away before the story goes on */
+  .gm-window.gm-placecard {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 72%;
+    padding-bottom: max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    border-width: 2px 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--gm-ink);
+  }
+  .gm-placecard > header > .gm-round {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .gm-shop .gm-head {
+    padding: 1rem;
+  }
+  .gm-shop .gm-head h2 {
+    font-size: 1.5rem;
+  }
+  .gm-shopbody {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    align-content: end;
+    align-items: end;
+    justify-content: stretch;
+    gap: 0;
+    padding: 0;
+  }
+  .gm-shopbody > .gm-window {
+    border-width: 2px 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: rgb(27 19 40 / 0.98);
+    box-shadow: none;
+  }
+  .gm-shopbody > .gm-ware {
+    padding: 0.5rem 1.125rem max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    border-width: 1px 0 0;
+    border-color: var(--gm-line-soft);
+    border-radius: 0;
+  }
+  .gm-window.gm-ware > h3 {
+    display: none;
+  }
+
+  .gm-hudbar {
+    flex-wrap: nowrap;
+  }
+  .gm-hudparty {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .gm-hudparty button {
+    display: grid;
+    min-width: 0;
+    gap: 0.1875rem;
+    padding: 0;
+    background: none;
+  }
+  .gm-hudparty b,
+  .gm-hudparty .is-mp,
+  .gm-hudparty .is-st {
+    display: none;
+  }
+  .gm-hudparty .gm-portrait {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .gm-hudparty span > i {
+    background: rgb(20 12 32 / 0.8);
+  }
+  .gm-hudbar > .gm-hints {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 0.25rem;
+    padding: 0;
+    background: none;
+  }
+  .gm-hudbar .gm-hint {
+    width: 3.125rem;
+    flex-direction: column;
+    gap: 0.1875rem;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-shadow:
+      0 1px 3px #000,
+      0 0 6px #000;
+    white-space: nowrap;
+  }
+  .gm-hudbar .gm-hint > .gm-key,
+  .gm-hint-keys {
+    display: none;
+  }
+  .gm-hudbar .gm-hint > .gm-dot {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border: 1px solid var(--gm-line);
+    border-radius: 50%;
+    background: var(--gm-pane);
+    color: var(--gm-text);
+  }
+  .gm-hudbar .gm-hint.is-primary {
+    background: none;
+    color: inherit;
+  }
+  .gm-hudbar .gm-hint.is-primary > .gm-dot {
+    border-color: transparent;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .gm-over {
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: 4rem 0 0;
+  }
+  .gm-over > .gm-window.gm-list {
+    width: 100%;
+    max-height: 100%;
+    grid-row: 2;
+    padding: 1rem 1rem max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    border-width: 2px 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    box-shadow: none;
+  }
+  .gm-list .gm-key {
+    display: none;
+  }
+}

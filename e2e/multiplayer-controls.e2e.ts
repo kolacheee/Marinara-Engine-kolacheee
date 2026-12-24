@@ -6,6 +6,7 @@ import { openChatTool } from "./chat-settings-tools.js";
 import { chooseCharacter } from "./character-picker.js";
 import { prepareViteFixtureDependencies } from "./vite-fixture-dependencies";
 import { seedUIState } from "./ui-state-fixture";
+import { openSheet } from "./game-screen.js";
 
 // Use the real controls and app theme with a deterministic local API. No peer,
 // provider, native device, or existing Engine data is needed for these UI proofs.
@@ -1715,15 +1716,7 @@ for (const timing of ["during", "after"])
         .locator("[data-multiplayer-room-header]")
         .getByRole("button", { name: "Game screen", exact: true })
         .click();
-      const portrait = page
-        .getByTitle("Rin - Click to open character sheet", { exact: true })
-        .filter({ visible: true });
-      const members = page
-        .locator('.mari-window-bubble[data-window="control:character-profiles"]')
-        .filter({ visible: true });
-      await expect(portrait.or(members).first()).toBeVisible({ timeout: 30000 });
-      if (await members.isVisible()) await members.click();
-      await portrait.first().click();
+      await openSheet(page, "Rin");
       const pool = page.getByLabel("Resolve for Rin", { exact: true });
       await expect(pool).toHaveValue("2");
       if (timing === "after") {

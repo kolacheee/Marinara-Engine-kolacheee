@@ -2,7 +2,7 @@
 // the player has it, else in plain colours; a click walks the party there by the shortest way, its minutes
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowUpToLine, DoorOpen, Footprints } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, DoorOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toastError } from "../../lib/error-text";
@@ -38,6 +38,7 @@ import {
   tilePackKeys,
 } from "../../hooks/use-overworld-view";
 import { api } from "../../lib/api-client";
+import { cn } from "../../lib/utils";
 import { useGameStateStore } from "../../stores/game-state.store";
 import { OVERWORLD_TILE, cellNoise, paintGuard, paintParty } from "../../lib/overworld-paint";
 import {
@@ -62,6 +63,11 @@ import {
 import type { Dungeon3dApi, Dungeon3dSite } from "../../lib/dungeon3d/scene";
 import { Dungeon3dView } from "./Dungeon3dView";
 import { overworld3dOn } from "./Overworld3dView";
+import { Key } from "./menu/parts";
+import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
+import { isAnyLayerOpen } from "../../lib/layer-stack";
+import { useGameMenuStore } from "../../stores/game-menu.store";
+import "../../styles/game-hud.css";
 
 const T = OVERWORLD_TILE;
 type Point = { x: number; y: number };
@@ -667,7 +673,39 @@ export function DungeonMapView({
     void walkTo({ x, y });
   };
 
+  // The HUD's window names the place and, under it, the floor and the area the party stands in.
+  const here = kept ? dungeonAreaAt(kept, kept.at.x, kept.at.y) : null;
+  const detail = !kept
+    ? ""
+    : [
+        kept.floors && kept.floors > 1
+          ? t("game.dungeon.floor", { floor: kept.floor ?? 1, floors: kept.floors })
+          : // one floor and no stairs down: said, so nobody searches every room for them (Codex playtest 17)
+            !kept.site && t("game.dungeon.singleFloor"),
+        kept.site?.levels[kept.site.level]?.name,
+        // A map made by hand has no areas: its name alone. A planned building names its rooms.
+        kept.rooms.length > 0 &&
+          ((here ? kept.roomInfo?.[here - 1]?.name : undefined) ??
+            (here
+              ? t("game.dungeon.area", { area: here })
+              : t(kept.roomInfo ? "game.dungeon.hall" : "game.dungeon.passage"))),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+  const placeName = kept?.name;
+  useEffect(() => {
+    useGameMenuStore.setState({ spot: placeName ? { name: placeName, detail } : null });
+    return () => useGameMenuStore.setState({ spot: null });
+  }, [placeName, detail]);
+  const keys = useRef<((event: KeyboardEvent) => void) | null>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => keys.current?.(event);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!kept || !cells || !set) {
+    keys.current = null;
     return <div className="absolute inset-0 z-0 bg-black" role="region" aria-label={t("game.dungeon.region")} />;
   }
   const onWayOut = gameDungeonOnWayOut(kept);
@@ -691,8 +729,6 @@ export function DungeonMapView({
       toast.error(error instanceof Error && error.message ? error.message : t("game.dungeon.stairsFailed"));
     }
   };
-  const area = dungeonAreaAt(kept, kept.at.x, kept.at.y);
-  const roomName = area ? kept.roomInfo?.[area - 1]?.name : undefined;
   // The levels the party has been on, top to bottom, the one it is on marked.
   const visited = site
     ? site.levels.flatMap((level, index) =>
@@ -708,7 +744,53 @@ export function DungeonMapView({
     }
   };
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+  /** What the party can take from the cell it stands on. */
+  const ways = [
+    ...(link && linkTo
+      ? [
+          {
+            label: t(link.level > site!.level ? "game.dungeon.goDown" : "game.dungeon.goUp", { level: linkTo.name }),
+            icon: link.level > site!.level ? ArrowDownToLine : ArrowUpToLine,
+            go: takeStairs,
+            busy: stairsMutation.isPending,
+          },
+        ]
+      : []),
+    ...(onWayOut
+      ? [
+          {
+            label: t("game.dungeon.leave", { way: t(`game.dungeon.wayOut.${dungeonWayOutId(set)}`) }),
+            icon: DoorOpen,
+            go: leave,
+            busy: leaveMutation.isPending,
+          },
+        ]
+      : []),
+    ...(stairs !== null
+      ? [
+          {
+            label: t(stairs > floor ? "game.dungeon.down" : "game.dungeon.up", { floor: stairs }),
+            icon: stairs > floor ? ArrowDownToLine : ArrowUpToLine,
+            go: takeStairs,
+            busy: stairsMutation.isPending,
+          },
+        ]
+      : []),
+  ];
+
+  // From anywhere in the game, as in town; not while something is typed, a window is open or a list has the arrows.
+  keys.current = (event) => {
+    if (event.defaultPrevented || takesLetterKeys(event.target) || useGameMenuStore.getState().page || isAnyLayerOpen())
+      return;
+    if (event.target instanceof Element && event.target.closest("[role='dialog'], [data-chat-floating-panel]")) return;
+    if (event.key.startsWith("Arrow") && event.target instanceof Element && event.target.closest("button, ul, ol"))
+      return;
+    if (event.key.toLowerCase() === "e" && !event.repeat && ways[0] && canWalk && !walking) {
+      event.preventDefault();
+      void ways[0].go();
+    } else onKeyDown(event);
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
     // WASD as on the Overworld and in town (Codex playtest 4: only the arrows stepped in a dungeon).
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
@@ -744,7 +826,6 @@ export function DungeonMapView({
         data-scale={size.width > 0 ? scale : undefined}
         data-camera={size.width > 0 ? `${Math.round(resting.x)},${Math.round(resting.y)}` : undefined}
         data-view={view3d ? "3d" : "2d"}
-        onKeyDown={view3d ? onKeyDown : undefined}
       >
         {view3d ? (
           <Dungeon3dView
@@ -762,98 +843,43 @@ export function DungeonMapView({
           <canvas
             ref={canvasRef}
             onClick={onCanvasClick}
-            onKeyDown={onKeyDown}
             tabIndex={0}
             className="absolute inset-0 h-full w-full cursor-pointer [image-rendering:pixelated] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
             aria-label={t("game.dungeon.canvas", { name: kept.name })}
           />
         )}
       </div>
-      {/* Above the narration, as the town's chrome is, so the way out is never under it. */}
-      <div className="pointer-events-none absolute inset-x-0 top-16 z-[25] flex flex-col items-center gap-2 px-3">
-        <p className="rounded-lg bg-black/60 px-3 py-1 text-xs text-white/85" role="status">
-          {kept.name}
-          {kept.floors && kept.floors > 1 ? (
-            <> · {t("game.dungeon.floor", { floor, floors: kept.floors })}</>
-          ) : (
-            // one floor and no stairs down: said, so nobody searches every room for them (Codex playtest 17)
-            !site && <> · {t("game.dungeon.singleFloor")}</>
-          )}
-          {site && <> · {site.levels[site.level]?.name}</>}
-          {/* A map made by hand has no areas: its name alone. A planned building names its rooms. */}
-          {kept.rooms.length > 0 && (
-            <>
-              {" · "}
-              {roomName
-                ? roomName
-                : area
-                  ? t("game.dungeon.area", { area })
-                  : t(kept.roomInfo ? "game.dungeon.hall" : "game.dungeon.passage")}
-            </>
-          )}
-          {walking && <Footprints size={12} className="ml-2 inline animate-pulse" aria-hidden="true" />}
-        </p>
+      {/* On the right, under the quest, as every view's own buttons. The name and the area are the HUD's (useGameMenuStore spot). */}
+      <div className="gm-skin gm-hudright z-[25]">
+        <span className="sr-only" role="status">
+          {kept.name} {detail}
+        </span>
         {visited.length > 1 && (
-          <ol
-            className="flex flex-wrap justify-center gap-1 text-[10px] text-white/70"
-            aria-label={t("game.dungeon.levels")}
-          >
+          <ol className="flex flex-wrap justify-end gap-1.5" aria-label={t("game.dungeon.levels")}>
             {visited.map((level) => (
               <li
                 key={level.index}
                 aria-current={level.index === site!.level ? "location" : undefined}
-                className={
-                  level.index === site!.level
-                    ? "rounded bg-white/20 px-1.5 py-0.5 font-semibold text-white"
-                    : "rounded bg-black/50 px-1.5 py-0.5"
-                }
+                className={cn("gm-chip", level.index === site!.level && "is-on")}
               >
                 {level.name}
               </li>
             ))}
           </ol>
         )}
-        {link && linkTo && (
+        {ways.map((way, index) => (
           <button
+            key={way.label}
             type="button"
-            onClick={() => void takeStairs()}
-            disabled={!canWalk || walking || stairsMutation.isPending}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/85 disabled:opacity-50"
+            onClick={() => void way.go()}
+            disabled={!canWalk || walking || way.busy}
+            className="gm-chip min-h-11 disabled:opacity-50"
           >
-            {link.level > site!.level ? (
-              <ArrowDownToLine size={13} aria-hidden="true" />
-            ) : (
-              <ArrowUpToLine size={13} aria-hidden="true" />
-            )}
-            {t(link.level > site!.level ? "game.dungeon.goDown" : "game.dungeon.goUp", { level: linkTo.name })}
+            {index === 0 ? <Key name="E" /> : null}
+            <way.icon size={16} aria-hidden="true" />
+            {way.label}
           </button>
-        )}
-        {onWayOut && (
-          <button
-            type="button"
-            onClick={() => void leave()}
-            disabled={!canWalk || walking || leaveMutation.isPending}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/85 disabled:opacity-50"
-          >
-            <DoorOpen size={13} aria-hidden="true" />
-            {t("game.dungeon.leave", { way: t(`game.dungeon.wayOut.${dungeonWayOutId(set)}`) })}
-          </button>
-        )}
-        {stairs !== null && (
-          <button
-            type="button"
-            onClick={() => void takeStairs()}
-            disabled={!canWalk || walking || stairsMutation.isPending}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/85 disabled:opacity-50"
-          >
-            {stairs > floor ? (
-              <ArrowDownToLine size={13} aria-hidden="true" />
-            ) : (
-              <ArrowUpToLine size={13} aria-hidden="true" />
-            )}
-            {t(stairs > floor ? "game.dungeon.down" : "game.dungeon.up", { floor: stairs })}
-          </button>
-        )}
+        ))}
       </div>
     </>
   );

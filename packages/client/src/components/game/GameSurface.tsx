@@ -1,5 +1,6 @@
 import { PartySpriteProvider } from "./PartySpriteArt";
 import { figureKit } from "../../lib/party-sprite-member";
+import { tamedBeast } from "../../lib/tamed-beast";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
   audioConnectionSupportsGeneration,
@@ -406,7 +407,14 @@ import { GameVolumeMixer } from "./GameVolumeMixer";
 import { createPortal } from "react-dom";
 import { useOverhaulLook, useOverhaulStore } from "../../stores/overhaul.store";
 import { openLibrarySection } from "../overhaul/library-navigation";
-import { OvGamePane } from "../overhaul/GamePane";
+import { GameMenu } from "./menu/GameMenu";
+import { SessionEnd } from "./menu/SessionEnd";
+import { CampPage } from "./menu/CampPage";
+import type { StoredMenuCard } from "./menu/game-menu-types";
+import { GameHudBar, GameHudPlace, GameHudQuest } from "./GameHud";
+import { openShortcutsPage } from "../overhaul/shortcuts-page";
+import { useGameKeys } from "../../hooks/use-game-keys";
+import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ChatSettingsSection } from "../../features/chat-settings/ChatSettingsSection";
 import {
   buildStoryboardSectionsFromMessage,
@@ -814,6 +822,8 @@ type GamePartyMemberInfo = {
   partySprite?: unknown;
   /** What the card says they look like, for their 3D figure. */
   about?: string;
+  /** The tamed beast at their side (lib/tamed-beast.ts). */
+  beast?: string;
   nameColor?: string;
   dialogueColor?: string;
   canRemove?: boolean;
@@ -2809,6 +2819,8 @@ function GameSurfaceComponent({
   const updateChat = useUpdateChat();
   const branchChat = useBranchChat();
   const [replaySessionNumber, setReplaySessionNumber] = useState<number | null>(null);
+  /** The finished session whose summary screen was put away. */
+  const [sessionEndClosed, setSessionEndClosed] = useState<number | null>(null);
   const [replayBackgroundTag, setReplayBackgroundTag] = useState<string | null>(null);
   const [replaySpriteMessages, setReplaySpriteMessages] = useState<Message[]>([]);
   const replayActive = replaySessionNumber != null;
@@ -2867,7 +2879,8 @@ function GameSurfaceComponent({
   useEffect(() => {
     if (!currentRead()) return;
     const existing = useGameStateStore.getState().current;
-    if (roomRevision === undefined && existing?.chatId === activeChatId) return;
+    // the one made up from the chat's own clock and weather (below) has no id, and no quest, place or purse either
+    if (roomRevision === undefined && existing?.chatId === activeChatId && existing.id) return;
     const controller = new AbortController();
     api
       .get<import("@marinara-engine/shared").GameState | null>(`/chats/${activeChatId}/game-state`, {
@@ -3386,38 +3399,25 @@ function GameSurfaceComponent({
     Array<{ segment: number; update: InventoryTag }>
   >([]);
   const [inventoryOpenState, setInventoryOpenState] = useState(false);
-  // In the new layout the inventory and its item editor live in the game pane's Inventory tab (owner rule:
-  // no pop-up editors; game panel 6, M5): opening it shows the pane on that tab, over the scene where there
-  // is no room beside it. Closing it after Use or Inspect folds a pane that floats over the scene, so the
-  // turn that follows can be read.
+  // In the new layout the inventory and its item editor are the game menu's Items page. Closing it after Use or
+  // Inspect goes back to the scene, so the turn that follows can be read.
   const setInventoryOpen = useCallback(
     (next: boolean) => {
       if (!overhaulActive) {
         setInventoryOpenState(next);
         return;
       }
-      const pane = useOverhaulStore.getState();
-      if (next) {
-        pane.setGamePaneTab("inventory");
-        if (!pane.gamePaneOpen || pane.gamePaneMadeRoom) pane.setGamePaneForced(true);
-        pane.setGamePaneOpen(true);
-      } else if (pane.gamePaneForced) pane.setGamePaneForced(false);
+      const menu = useGameMenuStore.getState();
+      if (next) menu.open("items");
+      else menu.close();
     },
     [overhaulActive],
   );
   const inventoryOpen = inventoryOpenState && !overhaulActive;
-  // The game tools (GameNarration) open the game pane on its Map, Party or Journal tab, as the header's gamepad
-  // button and the pane's tabs would.
-  const gamePaneShowsMap = useOverhaulStore(
-    (state) => state.gamePaneTab === "map" && state.gamePaneOpen && (!state.gamePaneMadeRoom || state.gamePaneForced),
-  );
+  // The game tools (GameNarration) open the menu on its Map, first or Journal page.
+  const gameMenuOpen = useGameMenuStore((state) => state.page !== null);
   const openGamePaneTab = useCallback((tab: "map" | "party" | "journal") => {
-    const pane = useOverhaulStore.getState();
-    pane.setGamePaneTab(tab);
-    // Like the inventory: shown over the scene where there is no room beside it (a phone), also when it was
-    // folded away to give the scene room.
-    if (!pane.gamePaneOpen || pane.gamePaneMadeRoom) pane.setGamePaneForced(true);
-    pane.setGamePaneOpen(true);
+    useGameMenuStore.getState().open(tab === "party" ? "main" : tab);
   }, []);
   const [inventoryItems, setInventoryItems] = useState<GameInventoryStack[]>(() =>
     normalizeGameInventoryStacks(chatMeta.gameInventory),
@@ -9496,7 +9496,14 @@ function GameSurfaceComponent({
       baseMembers.splice(1, 0, { id: guest.id, name: guest.name, avatarUrl: null, canRemove: false });
     }
 
-    return baseMembers;
+    // A tamer's beast is on their game card.
+    const cards = Array.isArray(chatMeta.gameCharacterCards) ? (chatMeta.gameCharacterCards as StoredMenuCard[]) : [];
+    return baseMembers.map((member) => {
+      const beast = tamedBeast(
+        cards.find((card) => String(card.name).toLowerCase() === member.name.toLowerCase())?.marinara,
+      );
+      return beast ? { ...member, beast } : member;
+    });
   }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, personaInfo, roomHumans]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
@@ -9798,6 +9805,15 @@ function GameSurfaceComponent({
     );
     closeChatControlSheet(CHAT_CONTROL_WINDOW_IDS.gameControls);
   }, [activeChatId, overworldShown, setWorldView]);
+  // What was being written belongs to the game it was written in.
+  useEffect(() => () => useGameMenuStore.getState().setActing(false), [activeChatId]);
+  /** V: between the map, town or dungeon the party is in and the scene's picture. */
+  const togglePicture = dungeonMapOpen ? handleToggleDungeonView : gameWorld ? handleToggleWorldView : undefined;
+  useGameKeys({
+    enabled: !combatUiActive && !introCinematicActive && !replayActive && !experienceOwnsGame,
+    hasCamp: !!gameWorld,
+    onTogglePicture: togglePicture,
+  });
   // Live snapshot for the identity-stable combat seam (#5094): a package may
   // cache requestCombat at mount, so the callback must read CURRENT values, not
   // its creation render's closure. messageId rides latestAssistantMsgRef.
@@ -10242,8 +10258,7 @@ function GameSurfaceComponent({
       : null;
   // A fight on a board takes the whole chat area while its screen is up: the map, the party bar and the
   // Game toolbar's bubbles step aside, and the chat list folds away, coming back as it was after.
-  const boardFightOnScreen = useCombatScreenStore((state) => state.round !== null);
-  const tacticalShowing = useCombatScreenStore((state) => state.tacticalShowing);
+  const boardFightOnScreen = useCombatScreenStore((state) => state.showing === "ruleset");
   useEffect(() => {
     if (!boardFightOnScreen) return;
     useUIStore.getState().hideSidebarForFight(true);
@@ -12665,16 +12680,8 @@ function GameSurfaceComponent({
     setQueuedQte(null);
   }, []);
 
-  const handleReturnToPreCombatTurn = useCallback(async () => {
-    if (!latestAssistantMsg?.id) return;
-    const confirmed = await showConfirmDialog({
-      message: localizeUi("ui.game.gamesurfacecomponent.exitCombatAndRemoveTheGmTurnThatStarted"),
-      title: localizeUi("ui.game.tacticalcombatui.confirm"),
-      confirmLabel: localizeUi("ui.game.tacticalcombatui.confirm"),
-      cancelLabel: localizeUi("chat.delete.dialog.cancel"),
-    });
-    if (!confirmed) return;
-
+  /** Puts the fight away as though it had not been fought: nothing is written to the sheets. */
+  const abandonFight = useStableCallback(() => {
     setCombatParty(null);
     setCombatEnemies(null);
     setCombatSceneMeta(null);
@@ -12704,8 +12711,32 @@ function GameSurfaceComponent({
       transitionGameState.mutate({ chatId: activeChatId, newState: "exploration" });
       clearCombatSnapshot(activeChatId);
     }
+  });
+  // A save loaded from the lost fight's screen, or during a fight, goes back to before it.
+  useEffect(() => {
+    const loaded = () => {
+      if (useGameModeStore.getState().gameState !== "combat") return;
+      if (activeChatId && combatStartMessageId)
+        endedDirectedFightRef.current = `${activeChatId}:${combatStartMessageId}`;
+      abandonFight();
+    };
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    return () => window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+  }, [abandonFight, activeChatId, combatStartMessageId]);
+
+  const handleReturnToPreCombatTurn = useCallback(async () => {
+    if (!latestAssistantMsg?.id) return;
+    const confirmed = await showConfirmDialog({
+      message: localizeUi("ui.game.gamesurfacecomponent.exitCombatAndRemoveTheGmTurnThatStarted"),
+      title: localizeUi("ui.game.tacticalcombatui.confirm"),
+      confirmLabel: localizeUi("ui.game.tacticalcombatui.confirm"),
+      cancelLabel: localizeUi("chat.delete.dialog.cancel"),
+    });
+    if (!confirmed) return;
+
+    abandonFight();
     onDeleteMessage(latestAssistantMsg.id);
-  }, [activeChatId, clearCombatSnapshot, latestAssistantMsg?.id, onDeleteMessage, transitionGameState, localizeUi]);
+  }, [abandonFight, latestAssistantMsg?.id, onDeleteMessage, localizeUi]);
 
   const handleCombatantsChange = useCallback((nextParty: Combatant[], nextEnemies: Combatant[]) => {
     setCombatParty(nextParty);
@@ -13268,7 +13299,9 @@ function GameSurfaceComponent({
         compactHudReleaseWidthRef.current = null;
       }
 
-      const nextCompact = surfaceRect.width < 768 || estimatedOverlap || measuredOverlap || heldByPreviousOverlap;
+      // The new screen keeps them at its top, clear of the story at its foot.
+      const nextCompact =
+        surfaceRect.width < 768 || (!overhaulActive && (estimatedOverlap || measuredOverlap || heldByPreviousOverlap));
 
       setCompactLayout(nextCompact);
     };
@@ -13304,7 +13337,7 @@ function GameSurfaceComponent({
     // with no observer attached, so every compact decision that depends on the
     // overlap estimate rather than the width shortcut above stays wrong until a
     // window resize happens to run the measurement again (#5654).
-  }, [combatUiActive, hudSurfaceEl, normalizedWidgets.length]);
+  }, [combatUiActive, hudSurfaceEl, normalizedWidgets.length, overhaulActive]);
 
   // The minimap (and party sheet) float over the top left. Where it reaches over the narration column (tablets
   // sideways, a computer with side panes open), the narration and its choices start below it instead of under it
@@ -14731,34 +14764,32 @@ function GameSurfaceComponent({
 
   /** The inventory: a window over the scene in the old layout, the game pane's Inventory tab in the new one. */
   const renderInventory = (embedded: boolean) => (
-    <Suspense fallback={null}>
-      <GameInventory
-        items={inventoryShown}
-        bags={inventoryBags}
-        open={embedded || inventoryOpen}
-        embedded={embedded}
-        onClose={() => setInventoryOpen(false)}
-        onAddItem={handleAddInventoryItem}
-        itemBook={inventoryItemBook}
-        rulesetDefinition={gameRuleset.status === "ok" ? gameRuleset.definition : undefined}
-        marinaraPlace={inventoryMarinaraPlace}
-        onAddRulesetItems={handleAddRulesetItems}
-        placeAmong={inventoryPlaceAmong}
-        onWearItem={handleWearInventoryStack}
-        onSwitchItem={handleSwitchInventoryStack}
-        onFormItem={handleFormInventoryStack}
-        onRenameItem={handleRenameInventoryItem}
-        onSetItemQuantity={handleSetInventoryStackQuantity}
-        onSplitItem={handleSplitInventoryStack}
-        onMergeItems={handleMergeInventoryStacks}
-        onGiveItem={handleGiveInventoryStack}
-        onSwapItems={handleSwapInventoryStacks}
-        canInteract={sessionInteractive && narrationDone && !isStreaming && !roomTurnBlocked}
-        onUseItem={handleUseInventoryStack}
-        onInspectItem={inventorySpotsFakes ? handleInspectInventoryStack : undefined}
-        startingGear={inventoryStartingGear}
-      />
-    </Suspense>
+    <GameInventory
+      items={inventoryShown}
+      bags={inventoryBags}
+      open={embedded || inventoryOpen}
+      embedded={embedded}
+      onClose={() => setInventoryOpen(false)}
+      onAddItem={handleAddInventoryItem}
+      itemBook={inventoryItemBook}
+      rulesetDefinition={gameRuleset.status === "ok" ? gameRuleset.definition : undefined}
+      marinaraPlace={inventoryMarinaraPlace}
+      onAddRulesetItems={handleAddRulesetItems}
+      placeAmong={inventoryPlaceAmong}
+      onWearItem={handleWearInventoryStack}
+      onSwitchItem={handleSwitchInventoryStack}
+      onFormItem={handleFormInventoryStack}
+      onRenameItem={handleRenameInventoryItem}
+      onSetItemQuantity={handleSetInventoryStackQuantity}
+      onSplitItem={handleSplitInventoryStack}
+      onMergeItems={handleMergeInventoryStacks}
+      onGiveItem={handleGiveInventoryStack}
+      onSwapItems={handleSwapInventoryStacks}
+      canInteract={sessionInteractive && narrationDone && !isStreaming && !roomTurnBlocked}
+      onUseItem={handleUseInventoryStack}
+      onInspectItem={inventorySpotsFakes ? handleInspectInventoryStack : undefined}
+      startingGear={inventoryStartingGear}
+    />
   );
 
   // During a fight the Party tab reads HP and MP off the fighters, as the battle shows them; the cards'
@@ -14823,41 +14854,78 @@ function GameSurfaceComponent({
       ? paneRoster?.reserves.find((reserve) => reserve.id === characterSheetCharId)
       : undefined;
 
-  const ovHeading = (
-    <>
-      <span>
-        {localizeUi("ui.game.daytimeindicator.day")} {currentGameDay}
-        {/* the time label carries its own "Day N, ": the heading says the day once */}
-        {gameSnapshot?.time || metaTime
-          ? localizeUi("ui.characters.characterversionhistorypanel.value1", {
-              value1: String(gameSnapshot?.time ?? metaTime).replace(/^Day \d+,\s*/, ""),
-            })
-          : ""}
-      </span>
-      {gameSnapshot?.location ? <b>{gameSnapshot.location}</b> : null}
-      <small>
-        {localizeUi("game.toolbar.session")} {displaySessionNumber}
-      </small>
-    </>
-  );
-
-  const ovGamePane =
-    overhaulActive && !introCinematicActive && !replayActive && !experienceOwnsGame ? (
-      <OvGamePane
+  const storedMenuCard =
+    (chatMeta.gameSetupConfig as { marinaraClasses?: boolean } | undefined)?.marinaraClasses === true &&
+    gameRuleset.status === "none"
+      ? (memberId: string) => {
+          const name = partyMembers.find((member) => member.id === memberId)?.name;
+          if (!name) return undefined;
+          const found = findStoredGameCard(name);
+          return found.cards[found.index] as StoredMenuCard | undefined;
+        }
+      : undefined;
+  const activeQuest = gameSnapshot?.playerStats?.activeQuests?.find((quest) => !quest.completed);
+  const menuQuest = activeQuest && {
+    name: activeQuest.name,
+    next: activeQuest.objectives.find((objective) => !objective.completed)?.text,
+  };
+  const pictureLabel = localizeUi(overworldShown || dungeonShown ? "game.hud.picture" : "game.hud.mapView");
+  // The new screens (components/game/GameHud.tsx): the story is a window over the walking view.
+  const storyHud = overhaulActive
+    ? {
+        writing: !sessionInteractive || hostedRoom || pendingMapMove !== null,
+        onPicture: togglePicture,
+        pictureLabel,
+        looks: (name: string) => {
+          const wanted = name.trim().toLowerCase();
+          const npc = npcs.find((each) => each.name.trim().toLowerCase() === wanted);
+          if (!npc) return undefined;
+          return [npc.imageAppearance || npc.description, npc.gender, npc.pronouns].filter(Boolean).join(". ");
+        },
+        bar: (story: { choices: boolean; more: boolean; failed: boolean }) => (
+          <GameHudBar
+            members={partyMembers}
+            cards={paneCards}
+            storedCard={storedMenuCard}
+            hasPlaces={overworldShown}
+            onPicture={togglePicture}
+            pictureLabel={pictureLabel}
+            story={story}
+          />
+        ),
+      }
+    : undefined;
+  const menuLoading = <p className="gm-muted p-4">{localizeUi("game.menu.loading")}</p>;
+  const gameTimeLabel = String(gameSnapshot?.time ?? metaTime ?? "").replace(/^Day \d+,\s*/, "");
+  const gameMenu =
+    !introCinematicActive && !replayActive && !experienceOwnsGame && activeChatId ? (
+      <GameMenu
+        chatId={activeChatId}
         members={partyMembers}
         cards={paneCards}
-        inventory={inventoryItems}
-        playerName={personaInfo?.name ?? "You"}
-        inventoryPanel={activeExperienceChrome?.providesInventory ? undefined : renderInventory(true)}
+        roster={paneRoster}
+        fighting={combatUiActive}
+        storedCard={storedMenuCard}
+        place={gameSnapshot?.location}
+        time={[
+          `${localizeUi("ui.game.daytimeindicator.day")} ${currentGameDay}`,
+          ...(gameTimeLabel ? [gameTimeLabel] : []),
+        ].join(", ")}
+        world={gameWorld}
+        turnKey={narrationTurnKey(latestAssistantMsg)}
+        quest={menuQuest}
         onEditSheet={(memberId) =>
           characters.some((character) => character.id === memberId)
             ? () => useUIStore.getState().openCharacterDetail(memberId, { initialTab: "stats" })
             : undefined
         }
-        roster={paneRoster}
-        heading={ovHeading}
+        items={
+          activeExperienceChrome?.providesInventory ? null : (
+            <Suspense fallback={menuLoading}>{renderInventory(true)}</Suspense>
+          )
+        }
         journal={
-          <Suspense fallback={null}>
+          <Suspense fallback={menuLoading}>
             <GameJournal
               // Another game opens a fresh Journal, so nothing half-written follows the player there.
               key={activeChatId}
@@ -14869,7 +14937,7 @@ function GameSurfaceComponent({
               worldKit={gameKit}
               worldTurnKey={narrationTurnKey(latestAssistantMsg)}
               npcs={npcs}
-              onClose={() => useOverhaulStore.getState().setGamePaneTab("party")}
+              onClose={() => useGameMenuStore.getState().back()}
               onNpcPortraitClick={handleNpcPortraitClick}
               onNpcPortraitGenerate={handleNpcPortraitGenerate}
               npcPortraitGenerationEnabled={gameImageGenerationEnabled}
@@ -14905,19 +14973,57 @@ function GameSurfaceComponent({
             docked
           />
         }
+        onShowRegion={() => setWorldView("overworld")}
+        camp={
+          gameWorld ? (
+            <CampPage
+              chatId={activeChatId}
+              game={gameWorld}
+              turnKey={narrationTurnKey(latestAssistantMsg)}
+              canAct={
+                !isStreaming && narrationDone && sessionInteractive && !combatUiActive && !combatGenerationPending
+              }
+              onSendTurn={(text) => void handleSendGameTurn(text)}
+            />
+          ) : null
+        }
         sessions={renderSessionHistory()}
+        settings={
+          <>
+            <div className="gm-actions">
+              <button type="button" className="gm-button" onClick={() => openLibrarySection("settings")}>
+                {localizeUi("game.menu.allSettings")}
+              </button>
+              <button type="button" className="gm-button" onClick={() => openShortcutsPage()}>
+                {localizeUi("game.menu.shortcuts")}
+              </button>
+            </div>
+            {renderOvGameSettings()}
+          </>
+        }
+      />
+    ) : null;
+
+  const endedSession = sessionStatus === "concluded" ? sessionSummaries[sessionSummaries.length - 1] : undefined;
+  const sessionEnd =
+    endedSession &&
+    overhaulActive &&
+    sessionEndClosed !== endedSession.sessionNumber &&
+    !introCinematicActive &&
+    !replayActive &&
+    !combatUiActive ? (
+      <SessionEnd
+        summary={endedSession}
+        members={partyMembers}
+        starting={startSessionLocked}
+        onStart={handleStartNewSession}
+        onReplay={() => handleReplaySession(endedSession.sessionNumber)}
+        onClose={() => setSessionEndClosed(endedSession.sessionNumber)}
       />
     ) : null;
 
   const ovWrap = (surface: React.ReactElement) =>
-    overhaulActive ? (
-      <div className={cn("ov-gwrap", ovGamePane && "has-pane")}>
-        {surface}
-        {ovGamePane}
-      </div>
-    ) : (
-      surface
-    );
+    overhaulActive ? <div className="ov-gwrap">{surface}</div> : surface;
 
   const storyboardBackdrop = replayActive ? null : renderStoryboardBackgroundVisual();
   // No scene picture yet: a themed backdrop and a quiet prompt to make one, instead of a black screen (panel 4, #14).
@@ -15119,6 +15225,7 @@ function GameSurfaceComponent({
                         // nor while a turn that came back broken waits to be written again: the clock ran on under a
                         // refusal (Sonnet company playtest, 2026-12-23)
                         clockRunning:
+                          !gameMenuOpen &&
                           !isStreaming &&
                           narrationDone &&
                           sessionInteractive &&
@@ -15194,47 +15301,45 @@ function GameSurfaceComponent({
                   >
                     {/* Inline minimap from a tablet held upright up (720px): there the stage is tall and was left
                         empty, with the map only in landscape (tablet panel p8-14). Phones keep it in the Map tab. */}
-                    {/* Not while the game pane shows its Map tab: the same map twice (panel p10-11). */}
+                    {/* Not under the open menu: its Map page would show the same map twice (panel p10-11). */}
                     {/* Nor in a 3D town: it covered the town's name, its weather and the way to the party's own doors.
-                        Nor over the 3D map: the screen is the map, and an empty box stood under its switch. */}
-                    <div
-                      className={cn(
-                        "hidden",
-                        !(overhaulActive && gamePaneShowsMap) && !overworldShown && "min-[720px]:block",
-                      )}
-                    >
-                      <GameMapPanel
-                        map={viewedMap}
-                        maps={availableMaps}
-                        activeMapId={activeMapId}
-                        viewedMapId={effectiveViewedMapId}
-                        onViewedMapChange={handleViewedMapChange}
-                        onMove={handleMapMove}
-                        selectedPosition={viewedMapIsActive ? (pendingMapMove?.position ?? null) : null}
-                        onGenerateMap={handleGenerateMap}
-                        generateMapDisabled={isStreaming || !sessionInteractive}
-                        disabled={isStreaming || !narrationDone || !sessionInteractive}
-                        gameState={gameState}
-                        timeOfDay={gameSnapshot?.time ?? metaTime ?? null}
-                        day={currentGameDay}
-                        onDayChange={handleGameDayChange}
-                        onTimeChange={handleGameTimeChange}
-                        spatialContext={activeSpatialContext}
-                        spatialContextLoading={activeSpatialContextLoading}
-                        chatId={activeChatId}
-                        constraintsRef={hudSurfaceRef}
-                        inFight={combatUiActive}
-                        dungeonName={dungeonShown ? keptDungeonMap?.name : undefined}
-                        dungeon={
-                          dungeonShown && keptDungeonMap ? (
-                            <DungeonMiniMap
-                              map={keptDungeonMap}
-                              label={t("game.dungeon.miniMap", { name: keptDungeonMap.name })}
-                            />
-                          ) : undefined
-                        }
-                      />
-                    </div>
+                        Nor over the 3D map: the screen is the map, and an empty box stood under its switch.
+                        Nor in the new layout, whose menu has the map; a dungeon's own is under its name (gm-minimap). */}
+                    {!overhaulActive && (
+                      <div className={cn("hidden", !gameMenuOpen && !overworldShown && "min-[720px]:block")}>
+                        <GameMapPanel
+                          map={viewedMap}
+                          maps={availableMaps}
+                          activeMapId={activeMapId}
+                          viewedMapId={effectiveViewedMapId}
+                          onViewedMapChange={handleViewedMapChange}
+                          onMove={handleMapMove}
+                          selectedPosition={viewedMapIsActive ? (pendingMapMove?.position ?? null) : null}
+                          onGenerateMap={handleGenerateMap}
+                          generateMapDisabled={isStreaming || !sessionInteractive}
+                          disabled={isStreaming || !narrationDone || !sessionInteractive}
+                          gameState={gameState}
+                          timeOfDay={gameSnapshot?.time ?? metaTime ?? null}
+                          day={currentGameDay}
+                          onDayChange={handleGameDayChange}
+                          onTimeChange={handleGameTimeChange}
+                          spatialContext={activeSpatialContext}
+                          spatialContextLoading={activeSpatialContextLoading}
+                          chatId={activeChatId}
+                          constraintsRef={hudSurfaceRef}
+                          inFight={combatUiActive}
+                          dungeonName={dungeonShown ? keptDungeonMap?.name : undefined}
+                          dungeon={
+                            dungeonShown && keptDungeonMap ? (
+                              <DungeonMiniMap
+                                map={keptDungeonMap}
+                                label={t("game.dungeon.miniMap", { name: keptDungeonMap.name })}
+                              />
+                            ) : undefined
+                          }
+                        />
+                      </div>
+                    )}
 
                     {gameRuleset?.status === "ok" &&
                       gameRuleset.definition.clocks &&
@@ -15458,6 +15563,7 @@ function GameSurfaceComponent({
                               choices={visibleChoices}
                               onSelect={handleChoiceSelect}
                               onDismiss={handleDismissChoices}
+                              onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
                               disabled={isStreaming || !sessionInteractive}
                             />
                           </div>
@@ -15480,6 +15586,7 @@ function GameSurfaceComponent({
                             choices={visibleChoices}
                             onSelect={handleChoiceSelect}
                             onDismiss={handleDismissChoices}
+                            onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
                             disabled={isStreaming || !sessionInteractive}
                           />
                         </div>
@@ -15739,6 +15846,7 @@ function GameSurfaceComponent({
                       return (
                         <GameTravelView passThrough={overworldShown || dungeonShown}>
                           <GameNarration
+                            hud={storyHud}
                             passThrough={overworldShown || dungeonShown}
                             messages={narrationMessages}
                             isStreaming={isStreaming}
@@ -15850,6 +15958,7 @@ function GameSurfaceComponent({
                     }
                     return (
                       <GameNarration
+                        hud={storyHud}
                         passThrough={overworldShown || dungeonShown}
                         messages={narrationMessages}
                         isStreaming={isStreaming}
@@ -16136,7 +16245,12 @@ function GameSurfaceComponent({
 
                 {/* The story's clocks (Capability API 1.342): small dials the player watches fill. */}
                 {!replayActive && !combatUiActive && !experienceOwnsGame && storyClocks.length > 0 && (
-                  <div className="pointer-events-none absolute left-3 top-14 z-30 max-w-[70%]">
+                  <div
+                    className={cn(
+                      "pointer-events-none absolute left-3 z-30 max-w-[70%]",
+                      overhaulActive ? "top-24" : "top-14",
+                    )}
+                  >
                     <StoryClockStrip clocks={storyClocks} />
                   </div>
                 )}
@@ -16155,7 +16269,10 @@ function GameSurfaceComponent({
                           travel buttons and took the list's clicks (Codex playtest 21). */}
                       <div
                         className={cn(
-                          "pointer-events-none absolute inset-x-[max(0.75rem,calc(50%-45rem))] bottom-24 hidden items-end justify-between md:flex",
+                          "pointer-events-none absolute hidden justify-between md:flex",
+                          overhaulActive
+                            ? cn("gm-skin gm-trackers", storyClocks.length > 0 && "has-clocks")
+                            : "inset-x-[max(0.75rem,calc(50%-45rem))] bottom-24 items-end",
                           overworldShown && !townShown ? "z-[24]" : "z-30",
                         )}
                       >
@@ -16182,6 +16299,9 @@ function GameSurfaceComponent({
             </div>
           </DirectionEngine>
         </GameTransitionManager>
+
+        {gameMenu}
+        {sessionEnd}
 
         {/* Character sheet modal */}
         {characterSheetOpen && characterSheetCharId && partyCards[characterSheetCharId] && (
@@ -16461,47 +16581,32 @@ function GameSurfaceComponent({
 
         {overhaulActive && ovGameSettingsSlot && createPortal(renderOvGameSettings(), ovGameSettingsSlot)}
 
-        {/* The new layout has no game controls window, and switching between the map and the scene is
-          something a player does all game long: keep the switch on the surface, not only in Chat settings. */}
-        {/* not over a fight's board: it covered the board's "Player Phase" label (board playtest 12-19) */}
         {overhaulActive &&
           !introCinematicActive &&
           !replayActive &&
-          !boardFightOnScreen &&
-          !tacticalShowing &&
-          !practiceOpen &&
-          (dungeonMapOpen || gameWorld) && (
-            <div
-              className={cn(
-                "pointer-events-auto absolute top-3 z-[30] flex gap-1.5",
-                // where the docked map holds the top-left corner (its title is what folds it: a dungeon, the scene),
-                // the switch stands at the top's middle, above the dungeon's name
-                !overworldShown ? "left-1/2 -translate-x-1/2" : "left-3",
-              )}
-              data-ov-view-switch
-            >
-              {dungeonMapOpen && (
-                <button
-                  type="button"
-                  onClick={handleToggleDungeonView}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white"
-                >
-                  {dungeonShown ? <Film size={13} /> : <MapIcon size={13} />}
-                  {dungeonShown ? t("game.dungeon.showScene") : t("game.dungeon.show")}
-                </button>
-              )}
-              {gameWorld && !dungeonShown && (
-                <button
-                  type="button"
-                  onClick={handleToggleWorldView}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white"
-                >
-                  {overworldShown ? <Film size={13} /> : <MapIcon size={13} />}
-                  {overworldShown ? t("game.overworld.showScene") : t("game.overworld.show")}
-                </button>
-              )}
+          !experienceOwnsGame &&
+          !combatUiActive &&
+          !practiceOpen && (
+            <div className="gm-hud gm-skin">
+              <div className="grid justify-items-start gap-2">
+                <GameHudPlace
+                  place={gameSnapshot?.location ?? undefined}
+                  weather={gameSnapshot?.weather}
+                  time={gameTimeLabel}
+                />
+                {dungeonShown && keptDungeonMap ? (
+                  <div className="gm-window gm-minimap">
+                    <DungeonMiniMap
+                      map={keptDungeonMap}
+                      label={t("game.dungeon.miniMap", { name: keptDungeonMap.name })}
+                    />
+                  </div>
+                ) : null}
+              </div>
+              <GameHudQuest quest={menuQuest} />
             </div>
           )}
+        <div data-gm-layer="" className="gm-skin" />
         {!introCinematicActive && !replayActive && !boardFightOnScreen && (
           <>
             {!overhaulActive && (

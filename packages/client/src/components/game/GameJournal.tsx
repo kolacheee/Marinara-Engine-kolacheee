@@ -465,7 +465,7 @@ export function GameJournal({
         {/* In the game pane the seven tabs don't fit one line of its width. They were cut off with no sign the row
             scrolls (game panel 6, L7), then shown as bare icons (phone panel p8-09): now every tab keeps its
             word and the row wraps onto a second line there. */}
-        <div className={cn("flex gap-1", embedded ? "flex-wrap" : "w-max min-w-full")}>
+        <div data-gm-tabs="" className={cn("flex gap-1", embedded ? "flex-wrap" : "w-max min-w-full")}>
           {TABS.filter((tab) => tab.id !== "world" || hasWorld || canMakeWorld).map((tab) => {
             const Icon = tab.icon;
             const label = tab.labelKey ? localizeUi(tab.labelKey) : tab.label;

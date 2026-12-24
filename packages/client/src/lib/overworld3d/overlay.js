@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
 import { standIn } from '../hd2d/folk3d/stand-in.js';
+import { follower, splitPet } from '../hd2d/folk3d/pet.js';
 import { styleOf } from './styles.js';
 
 const FONTS = { medieval: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif", eastern: "'Palatino Linotype', Palatino, Georgia, serif",
@@ -95,15 +96,15 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   // The provider supplies an already validated sheet. Keep the standard visible until the texture loads.
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: .5 }));
   sprite.center.set(.5, 0); sprite.scale.set(.8, 1.6, 1); sprite.visible = false; g.add(sprite);
-  let png = null, texture = null, body = null, disposed = false, facing = 'down', step = 0, lastTick = null;
+  let png = null, texture = null, body = null, pet = null, disposed = false, facing = 'down', step = 0, lastTick = null;
   const lastParty = g.position.clone();
   const setPartySheet = (next) => {
     if (next === png || disposed) return;
     png = next; texture?.dispose(); texture = null; sprite.material.map = null; sprite.visible = false; standard.visible = true;
-    body?.drop(); body = standIn(next);
+    const [sheet, beast] = splitPet(next); body?.drop(); body = standIn(sheet); pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95 }) : null; if (pet) scene.add(pet.root);
     if (body) { body.root.scale.setScalar(.95); body.root.visible = !!marker; standard.visible = !marker; g.add(body.root); return; }
     if (!next) return;
-    const t = new THREE.TextureLoader().load(next, () => {
+    const t = new THREE.TextureLoader().load(sheet, () => {
       if (disposed || texture !== t) { t.dispose(); return; }
       if (t.image.height >= 960) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; }   // the drawn people, seen from afar
       sprite.material.map = t; sprite.material.needsUpdate = true; sprite.visible = !!marker; standard.visible = false;
@@ -119,7 +120,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   const v = new THREE.Vector3();
   return {
     group: null,
-    dispose() { disposed = true; body?.drop(); texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
+    dispose() { disposed = true; body?.drop(); pet?.drop(); texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
     setPartySheet,
     /** Moves the party marker to a world point (x, z). */
     setParty(x, z, low = false) { g.position.set(x, space ? (low ? W.heightAt(x, z) + .2 : 4.9) : Math.max(W.heightAt(x, z), 0), z); },
@@ -129,6 +130,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
       const dx = g.position.x - lastParty.x, dz = g.position.z - lastParty.z, moving = Math.hypot(dx, dz) > 1e-6;
       if (moving) facing = creatureFacingToward(dx, dz, facing);
       body?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), dx / g.scale.x, dz / g.scale.x, t);
+      pet?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), g.position.x, g.position.y, g.position.z, !!marker);
       step = moving ? step + (lastTick === null ? 0 : Math.min(.25, t - lastTick)) : 0;
       lastParty.copy(g.position); lastTick = t;
       if (sprite.visible && texture) { const frame = moving ? [0, 1, 2, 1][Math.floor(step / .15) % 4] : 1;

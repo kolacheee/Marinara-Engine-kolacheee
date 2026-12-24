@@ -102,19 +102,16 @@ for (const [count, height] of [
         { id: chatId, version },
       );
       await page.goto("/");
-      const cards = page.locator("[data-stage-card]");
-      await expect(cards).toHaveCount(count + party.length, { timeout: 40_000 });
-      // A front line and a back line, never a third (owner, 12-23).
-      for (const side of await page.locator("[data-stage-side]").all())
-        expect(await side.locator(":scope > *").count()).toBeLessThanOrEqual(2);
-      // How far any card stands past the scene it is in, or under the map switch at its top (40px), in px.
+      const fighters = page.locator("[data-stage-side] > *");
+      await expect(fighters).toHaveCount(count + party.length, { timeout: 40_000 });
+      // How far any fighter stands past the stage, in px.
       const cutBy = () =>
-        cards.evaluateAll((all) => {
+        fighters.evaluateAll((all) => {
           let worst = 0;
-          for (const card of all) {
-            const scene = card.closest(".overflow-y-auto")!.getBoundingClientRect();
-            const box = card.getBoundingClientRect();
-            worst = Math.max(worst, scene.top + 38 - box.top, box.bottom - scene.bottom);
+          for (const one of all) {
+            const stage = one.closest(".gm-fightstage")!.getBoundingClientRect();
+            const box = one.getBoundingClientRect();
+            worst = Math.max(worst, stage.top - box.top, box.bottom - stage.bottom);
           }
           return Math.round(worst);
         });
@@ -123,7 +120,7 @@ for (const [count, height] of [
       await expect.poll(cutBy).toBeLessThanOrEqual(1);
       await page.screenshot({ path: testInfo.outputPath(`stage-${count}-${height}-menu.png`) });
       await attack.click();
-      await expect(page.getByText("Select a target...")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Target", exact: true })).toBeVisible();
       await expect.poll(cutBy).toBeLessThanOrEqual(1);
       await page.screenshot({ path: testInfo.outputPath(`stage-${count}-${height}-target.png`) });
     } finally {

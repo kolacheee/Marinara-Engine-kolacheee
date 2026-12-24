@@ -22,7 +22,8 @@ import { SET_PROPS, owTex, owBase } from './props.js';
 import { HOUSE_SETS, houseLook } from './house-look.js';
 import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, portcullis, siteLink } from './props-house.js';
 import { mergeStill } from '../hd2d/merge-static.js';
-import { embody, figureFit, figurePlane, fine, markLead, stepBody } from '../hd2d/party-figures.js';
+import { embody, figureFit, figurePlane, fine, markLead, stepBody, stepPet } from '../hd2d/party-figures.js';
+import { splitPet } from '../hd2d/folk3d/pet.js';
 
 const WH = 2.3, STUB = .42, EXIT = 5;
 const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -482,16 +483,16 @@ export async function mountDungeon3d(host, opts) {
   };
   const setSheet = (C, png) => {
     if (C.png === png) return;
-    C.png = png; C.texture?.dispose(); C.texture = null; embody(C, png); applyTexture(C, C.fallback, false);
+    C.png = png; C.texture?.dispose(); C.texture = null; embody(C, png, .7); applyTexture(C, C.fallback, false);
     if (!png || C.body) return;
-    const t = new THREE.TextureLoader().load(png, () => {
+    const t = new THREE.TextureLoader().load(splitPet(png)[0], () => {
       if (C.dead || C.texture !== t) { t.dispose(); return; }
       fine(t); applyTexture(C, t, true);
     }, undefined, () => { if (C.texture === t) { C.texture = null; applyTexture(C, C.fallback, false); } t.dispose(); });
     t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
     t.repeat.set(1 / 3, 1 / 4); t.offset.set(1 / 3, 3 / 4); C.texture = t;
   };
-  const disposeChar = (C) => { C.dead = true; C.body?.drop(); C.texture?.dispose(); C.texture = null; C.fallback.dispose();
+  const disposeChar = (C) => { C.dead = true; C.body?.drop(); C.pet?.drop(); C.texture?.dispose(); C.texture = null; C.fallback.dispose();
     C.m.geometry.dispose(); C.m.material.dispose(); C.m.customDepthMaterial.dispose(); C.sh.geometry.dispose(); C.sh.material.dispose(); scene.remove(C.m, C.sh); };
   const setPartySheets = (sheets) => {
     if (lead.dead) return;
@@ -568,7 +569,7 @@ export async function mountDungeon3d(host, opts) {
       C.last.copy(C.pos); C.step = C.moving ? C.step + dt : 0;
       if (C.sheet) { const frame = C.moving ? [0, 1, 2, 1][Math.floor(C.step / .15) % 4] : 1;
         C.texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4); }
-      C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : C.moving && !C.body ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07);
+      C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : C.moving && !C.body ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); stepPet(C, dt);
     });
     const cx = Math.floor(lead.pos.x), cy = Math.floor(lead.pos.y);
     if (cy !== lastCut) { applyCut(cy); lastCut = cy; }

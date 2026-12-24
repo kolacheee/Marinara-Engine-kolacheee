@@ -18,9 +18,7 @@ import { useChat } from "../../hooks/use-chats";
 import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
-import { useGameModeStore } from "../../stores/game-mode.store";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
-import { Modal } from "../ui/Modal";
 
 const JOBS = ["rest", "gather", "farm", "craft", "sell", "work", "guard"] as const;
 
@@ -32,34 +30,6 @@ type Active = {
   onRest: (id: string) => void;
 };
 
-/** Everyone in the company on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
- *  and anything that has gone wrong. Reads what the Party pane reads; no model call. */
-export function GameCompanyOverview(party: Active) {
-  const { t } = useSettingWords();
-  const [open, setOpen] = useState(false);
-  const chatId = useGameModeStore((state) => state.activeSessionChatId);
-  const { data: chat } = useChat(chatId);
-  if (!chatId) return null;
-  const name = gameCompanyName(chat?.metadata);
-  return (
-    <>
-      <button type="button" className="ov-gpane__link" onClick={() => setOpen(true)}>
-        {t("game.overview.open")}
-      </button>
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title={name || t("game.overview.title")}
-        width="max-w-3xl"
-        dataComponent="GameCompanyOverview"
-      >
-        <CompanyName key={name} chatId={chatId} name={name} />
-        <Overview chatId={chatId} {...party} />
-      </Modal>
-    </>
-  );
-}
-
 /** The company's name, for the player to change. An empty one puts the plain words back. */
 function CompanyName({ chatId, name }: { chatId: string; name: string }) {
   const { t } = useSettingWords();
@@ -67,15 +37,16 @@ function CompanyName({ chatId, name }: { chatId: string; name: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   if (draft === null)
     return (
-      <p className="mb-4">
-        <button type="button" className="ov-gpane__link" onClick={() => setDraft(name)}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-2xl [font-family:var(--gm-head)]">{name || t("game.overview.title")}</h2>
+        <button type="button" className="gm-button" onClick={() => setDraft(name)}>
           {t(name ? "game.overview.rename" : "game.overview.giveName")}
         </button>
-      </p>
+      </div>
     );
   return (
     <form
-      className="mb-4 flex flex-wrap items-end gap-2"
+      className="flex flex-wrap items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         change.mutate({ action: "rename", name: draft }, { onSuccess: () => setDraft(null) });
@@ -95,17 +66,13 @@ function CompanyName({ chatId, name }: { chatId: string; name: string }) {
             event.stopPropagation();
             setDraft(null);
           }}
-          className="w-full rounded border border-current bg-transparent px-2 py-1"
+          className="min-h-11 w-full rounded border border-current bg-transparent px-2 py-1"
         />
       </label>
-      <button
-        type="submit"
-        className="rounded border border-current px-2 py-1 text-sm disabled:opacity-50"
-        disabled={change.isPending}
-      >
+      <button type="submit" className="gm-button is-primary" disabled={change.isPending}>
         {t("game.overview.nameSave")}
       </button>
-      <button type="button" className="rounded border border-current px-2 py-1 text-sm" onClick={() => setDraft(null)}>
+      <button type="button" className="gm-button" onClick={() => setDraft(null)}>
         {t("game.overview.nameCancel")}
       </button>
       {change.error ? (
@@ -117,13 +84,16 @@ function CompanyName({ chatId, name }: { chatId: string; name: string }) {
   );
 }
 
-function Overview({ chatId, active, locked, onRest }: { chatId: string } & Active) {
+/** Everyone in the company on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
+ *  and anything that has gone wrong. No model call. */
+export function CompanyOverview({ chatId, active, locked, onRest }: { chatId: string } & Active) {
   const { t } = useSettingWords();
   const { data: view, error, change } = useGameCompany(chatId);
   const { data: chat } = useChat(chatId);
   if (error) return <p role="alert">{t("game.company.failed")}</p>;
   if (!view) return <p role="status">{t("game.company.loading")}</p>;
   const company = view.company;
+  const companyName = gameCompanyName(chat?.metadata);
   const changeReason =
     change.error instanceof ApiError ? (change.error.payload as { reason?: string } | undefined)?.reason : undefined;
   const placeOf = (reserve: GameReserve) => (reserve.post.kind === "place" ? reserve.post.placeId : "");
@@ -145,6 +115,7 @@ function Overview({ chatId, active, locked, onRest }: { chatId: string } & Activ
           })}
         </p>
       ) : null}
+      <CompanyName key={companyName} chatId={chatId} name={companyName} />
       <Summary view={view} />
       {/* The people walking along come first: a page called the company that named nobody read as broken. */}
       <section aria-label={t("game.overview.party")}>

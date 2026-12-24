@@ -7,9 +7,9 @@
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ArrowDownToLine, ArrowLeft, DoorOpen, Loader2 } from "lucide-react";
-import { useTranslation as useUiTranslation } from "react-i18next";
-import { useOverhaulStore } from "../../stores/overhaul.store";
+import { ArrowDownToLine, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
+import { GamePlaces } from "./GameHud";
+import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
@@ -47,14 +47,15 @@ import {
 import { ApiError } from "../../lib/api-client";
 import { showConfirmDialog } from "../../lib/app-dialogs";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
-import { usePartySpriteSheets } from "./PartySpriteArt";
+import { usePartyWalkers } from "./PartySpriteArt";
 import { weakDevice } from "../../lib/weak-device";
 import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dTownOptions, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
-import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
 import { useChat } from "../../hooks/use-chats";
 import { useSettingWords } from "../../hooks/use-setting-words";
-import { OnlineShop, SHOP_WORDS, ShopGoods, ShopSell, shopGoodsFor } from "./ShopCounter";
+import { gameKeysFree } from "../../hooks/use-game-keys";
+import { Key } from "./menu/parts";
+import { GameShop, SHOP_WORDS, shopGoodsFor } from "./ShopCounter";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 interface Hd2dTownViewProps {
@@ -82,14 +83,12 @@ const SAVE_EVERY_MS = 6000;
 const SCENE_CSS = `
 .hd2d-host{position:absolute;inset:0;overflow:hidden;background:#0b0c10}
 .hd2d-host canvas{display:block;touch-action:none}
-.hd2d-where{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(22,19,24,.82);color:#efe8de;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 14px;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none}
+.hd2d-where{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(22,19,24,.82);color:#efe8de;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 14px;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none}
 .hd2d-where small{font-weight:400;color:#a49a8e;margin-left:8px}
-/* the town's name stands below the skyline band where there is one (a big city) */
-.hd2d-host:has(.hd2d-sky:not([hidden])) ~ .hd2d-plate{top:5.5rem}
 .hd2d-sky{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(640px,70%);height:auto;pointer-events:none;z-index:2}
-@media (max-width:639px){.hd2d-sky{top:auto;bottom:54px;width:calc(100% - 24px)}.hd2d-host:has(.hd2d-sky:not([hidden])) ~ .hd2d-plate{top:3.5rem}}
+@media (max-width:639px){.hd2d-sky{top:auto;bottom:54px;width:calc(100% - 24px)}}
 .hd2d-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
-.hd2d-prompt{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:6;background:rgba(22,19,24,.86);color:#efe8de;border-radius:10px;padding:5px 12px;font:600 13px system-ui,sans-serif}
+.hd2d-prompt{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;background:var(--primary);color:var(--primary-foreground);border-radius:3px;padding:8px 16px;font:600 15px var(--mari-font-ui),system-ui,sans-serif}
 .hd2d-tap{display:none}
 .hd2d-busy{position:absolute;inset:0;display:grid;place-items:center;color:#d8cfc4;background:#0b0c10;font:15px system-ui,sans-serif;z-index:4;transition:opacity .3s}
 .hd2d-busy.off{opacity:0;pointer-events:none}
@@ -98,14 +97,7 @@ const SCENE_CSS = `
 /** The scene's season from the world's: the town generator draws summer, autumn and winter. */
 const sceneSeason = (season: string | undefined) => (season === "autumn" || season === "winter" ? season : "summer");
 
-/** Opens the game pane on the company's page, over the scene where there is no room beside it. */
-function openCompanyPage() {
-  const pane = useOverhaulStore.getState();
-  pane.setGamePaneTab("party");
-  if (!pane.gamePaneOpen || pane.gamePaneMadeRoom) pane.setGamePaneForced(true);
-  pane.setGamePaneOpen(true);
-  window.setTimeout(() => document.getElementById("game-company")?.scrollIntoView({ block: "start" }), 150);
-}
+const openCompanyPage = () => useGameMenuStore.getState().open("company");
 
 /** The party's property that is a building in the town: a stall and a field stand out of doors, in no house. */
 const housed = (homes: readonly WorldHome[] | undefined) =>
@@ -174,7 +166,6 @@ export function Hd2dTownView({
   handleRef,
   onLeave,
 }: Hd2dTownViewProps) {
-  const { t: localizeUi } = useUiTranslation();
   const { t } = useSettingWords();
   const { data: town } = useTown(chatId, turnKey, true);
   const { data: overworld } = useOverworld(chatId, turnKey, true);
@@ -191,6 +182,9 @@ export function Hd2dTownView({
   const saveMutation = useTownHd2dSave();
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<Hd2dTownApi | null>(null);
+  // Under the open menu nothing moves, so the town is not drawn again and again behind it.
+  const menuOpen = useGameMenuStore((state) => state.page !== null);
+  useEffect(() => apiRef.current?.pause(menuOpen), [menuOpen]);
   const movingRef = useRef(false);
   const walkedRef = useRef(0);
   const placingRef = useRef<{
@@ -199,6 +193,8 @@ export function Hd2dTownView({
     spotWords: (key: string, info: Hd2dDoor) => string;
   } | null>(null);
   const [ready, setReady] = useState(false);
+  /** The buildings the Places window lists, by their door. */
+  const [named, setNamed] = useState<Array<readonly [string, string]>>([]);
   const [where, setWhere] = useState<Hd2dWhere | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   // Homes (fork): an empty house for sale, its card shown while the party is inside it.
@@ -237,8 +233,8 @@ export function Hd2dTownView({
   const [counter, setCounter] = useState<string | null>(null);
   /** The shop never shuts: it says so, and serves at night. */
   const [allNight, setAllNight] = useState(false);
-  const [online, setOnline] = useState(false);
-  const [counterSide, setCounterSide] = useState<"buy" | "sell">("buy");
+  /** Its window is open: at once at a stall, by its button or X inside a shop, which is there to be looked at. */
+  const [shopping, setShopping] = useState<"counter" | "online" | null>(null);
   const tradeMutation = useOverworldCraft();
   const endMutation = useTownHomeEnd();
   /** The party's homes in the 3D town: house key -> the home's words. */
@@ -270,21 +266,14 @@ export function Hd2dTownView({
   const weather: WeatherType | null =
     (settlementId && heldWeather?.[settlementId]) || partyWeather || heldWeather?.["*"] || null;
   const sceneWeather = weatherEffects ? (weather ?? "clear") : "clear";
-  const [weatherArt, setWeatherArt] = useState<OverworldWeatherArt | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void loadOverworldWeatherArt().then((art) => alive && setWeatherArt(art));
-    return () => {
-      alive = false;
-    };
-  }, []);
   // A shop's own people sleep above it: nobody serves before half past six or after nine (the city that never sleeps: 3 am).
   // Some shops of a modern or sci-fi town never shut (owner, 2026-12-23).
   const shutNow = game.kit?.id === "cyberpunk" ? hour >= 3 && hour < 6.5 : hour < 6.5 || hour >= 21;
-  const shopShut = shutNow && !allNight;
-  const weatherIcon = weatherArt && weather ? weatherArt.frames[overworldWeatherIcon(weather, Math.floor(hour))] : null;
+  /** The keeper of the stall at hand has gone home, which they do earlier than a shop shuts. */
+  const [stallShut, setStallShut] = useState(false);
+  const shopShut = stallShut || (shutNow && !allNight);
   // Read once a town is mounted, never to remount it.
-  const partySheets = usePartySpriteSheets() ?? null;
+  const partySheets = usePartyWalkers() ?? null;
   const live = useRef({ hour, day, season, canWalk, town, spots, sceneWeather, partySheets });
   live.current = { hour, day, season, canWalk, town, spots, sceneWeather, partySheets };
 
@@ -302,6 +291,19 @@ export function Hd2dTownView({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId, settlementId]);
+
+  const parcel = overworld?.onlineShop?.orders.some((order) => order.ready && order.here);
+  const hasShop = inside && !!counter && !!overworld?.supplyShop?.length;
+  useEffect(() => {
+    if (!hasShop) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "x" || !gameKeysFree(event)) return;
+      event.preventDefault();
+      setShopping("counter");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [hasShop]);
 
   // What a shop's counter is headed with: its words without the article and the street ("Grocery store").
   const counterName = (door: Hd2dDoor) => {
@@ -526,8 +528,8 @@ export function Hd2dTownView({
             // (a building the story names a shop has a counter too, whatever house it stands in)
             const sells = !door.owned && !door.empty && (door.shop || SHOP_WORDS.test(counterName(door)));
             setCounter(sells ? counterName(door) : null);
+            setStallShut(false);
             setAllNight(sells && worldShopNeverShuts(game.kit, counterName(door), `${settlementId}|${door.key}`));
-            setOnline(false);
             const placing = placingRef.current;
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
@@ -561,7 +563,10 @@ export function Hd2dTownView({
             if (who.kind === "stall") {
               setCounter(t("game.town3d.counter.stall"));
               setAllNight(false);
-              setOnline(false);
+              setStallShut(!!who.shut);
+              setShopping("counter");
+              // nobody is there to walk up to
+              if (who.shut) return;
             }
             if (!live.current.canWalk) return;
             const label =
@@ -602,6 +607,20 @@ export function Hd2dTownView({
                 // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
                 api?.setVenues(indexLib.venueDoors(live.current.town, byKey));
                 placingRef.current = { index, byKey, spotWords: (key, info) => indexLib.spotWords(index, key, info) };
+                // For the Places window: what the story knows by name, then the town's own great buildings near its middle.
+                const story = [...byKey].flatMap(([key, id]) => {
+                  const name = live.current.town?.buildings.find((each) => each.id === id)?.name;
+                  return name && !homeWordsRef.current.has(key) ? [[key, name] as const] : [];
+                });
+                const seen = new Set<string>();
+                const greats = index.greats.flatMap(({ key }) => {
+                  if (story.some(([known]) => known === key)) return [];
+                  const words = indexLib.spotWords(index, key).replace(/^the /, "");
+                  if (seen.has(words)) return [];
+                  seen.add(words);
+                  return [[key, words.charAt(0).toUpperCase() + words.slice(1)] as const];
+                });
+                setNamed([...story, ...greats].slice(0, 12));
                 // For the end-to-end check: where the world's buildings stand.
                 (window as unknown as { __hd2dPlacing?: unknown }).__hd2dPlacing = { byKey: [...byKey] };
                 saveMutation.mutate({
@@ -701,9 +720,10 @@ export function Hd2dTownView({
     ...homeWordsRef.current,
     ...(stall ? [["stall", stall.words] as const] : []),
     ...(town?.carts ? [["cart", t("game.town3d.yourCart")] as const] : []),
+    ...named,
   ];
   const goHome = (key: string) => {
-    if (apiRef.current?.goTo(key === "stall" || key === "cart" ? key : Number(key.slice(1)))) apiRef.current.focus();
+    if (apiRef.current?.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key)) apiRef.current.focus();
     else toast.error(t("game.town.walkFailed"));
   };
   const trade = (body: Parameters<typeof tradeMutation.mutate>[0]["body"]) =>
@@ -728,6 +748,19 @@ export function Hd2dTownView({
           toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed")),
       },
     );
+  // The place window (GameHud) names the town, its quarter and its weather while the party is in it.
+  const spotName = settlement?.name;
+  const spotDetail = [
+    where?.quarter,
+    where?.trade,
+    weather && !inside ? t(`game.combat.weather.type.${weather}`) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  useEffect(() => {
+    useGameMenuStore.setState({ spot: spotName ? { name: spotName, detail: spotDetail } : null });
+    return () => useGameMenuStore.setState({ spot: null });
+  }, [spotDetail, spotName]);
   const leave = () => {
     keepSpot();
     // The walk since the last door, on the clock before the party leaves town.
@@ -746,115 +779,74 @@ export function Hd2dTownView({
     >
       <style>{SCENE_CSS}</style>
       <div ref={hostRef} className="hd2d-host" />
-      <div className="hd2d-plate pointer-events-none absolute left-3 top-14 z-10 flex max-w-[45%] flex-col items-start gap-1">
-        <div className="flex items-center gap-2 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 shadow-lg backdrop-blur-md">
-          <span className="truncate text-sm font-semibold text-white">{settlement?.name ?? ""}</span>
-          {where?.quarter && (
-            <span className="truncate text-xs text-white/60">
-              {where.quarter}
-              {where.trade ? localizeUi("ui.noodle.noodlehome.value1", { value1: where.trade }) : ""}
-            </span>
-          )}
-          {!ready && !failed && <Loader2 size={13} className="animate-spin text-white/60" />}
+      {ready && (
+        <GamePlaces
+          title={t("game.hud.fastTravel")}
+          rows={canWalk ? places.map(([key, words]) => ({ id: key, name: words, onPick: () => goHome(key) })) : []}
+          more={[
+            ...(overworld?.onlineShop
+              ? [
+                  {
+                    id: "online",
+                    name: t("game.overworld3d.online.title"),
+                    note: parcel ? t("game.overworld3d.online.parcelReady") : undefined,
+                    onPick: () => setShopping("online"),
+                  },
+                ]
+              : []),
+            { id: "leave", name: t("game.town.leave"), note: t("game.hud.leaveTown"), onPick: leave },
+          ]}
+        />
+      )}
+      {/* the chat's round buttons sit below this, not on it */}
+      {parcel && !inside && (
+        <div data-chat-window-top-obstacle className="gm-skin gm-hudright">
+          <button
+            type="button"
+            className="gm-chip"
+            onClick={() => setShopping("online")}
+            data-component="Hd2dTownView.OnlineButton"
+          >
+            <Package size={16} aria-hidden="true" />
+            {t("game.overworld3d.online.parcelReady")}
+          </button>
         </div>
-        {weatherArt && weather && weatherIcon && (
-          <div
-            className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 py-0.5 pl-1 pr-2.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md"
-            data-component="Hd2dTownView.Weather"
-            role="status"
-          >
-            <span
-              aria-hidden
-              className="block shrink-0"
-              style={{
-                width: weatherIcon[2] * 2,
-                height: weatherIcon[3] * 2,
-                backgroundImage: `url(${weatherArt.image.src})`,
-                backgroundPosition: `${-weatherIcon[0] * 2}px ${-weatherIcon[1] * 2}px`,
-                backgroundSize: `${weatherArt.image.naturalWidth * 2}px ${weatherArt.image.naturalHeight * 2}px`,
-                imageRendering: "pixelated",
-              }}
-            />
-            {t(`game.combat.weather.type.${weather}`)}
-          </div>
-        )}
-        {ready && (
-          <div className="rounded-md bg-black/50 px-2 py-1 text-[0.6875rem] text-white/75 max-sm:hidden">
-            {t(inside ? "game.town3d.helpInside" : "game.town3d.help")}
-          </div>
-        )}
-        {ready && canWalk && places.length > 0 && (
-          <details
-            className="pointer-events-auto rounded-md bg-black/65 px-2 py-1 text-xs text-white/85"
-            data-component="Hd2dTownView.Places"
-          >
-            <summary className="cursor-pointer font-semibold">{t("game.town3d.places")}</summary>
-            <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto">
-              {places.map(([key, words]) => (
-                <li key={key}>
-                  <button
-                    type="button"
-                    className="rounded bg-white/10 px-2 py-0.5 text-left hover:bg-white/20"
-                    onClick={() => goHome(key)}
-                  >
-                    {t("game.town3d.goThere", { place: words })}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </div>
-      {/* the chat's round buttons sit below these, not on Leave town */}
-      <div
-        data-chat-window-top-obstacle
-        className="pointer-events-auto absolute right-3 top-14 z-10 flex flex-col items-end gap-1"
-      >
-        {inside && (
+      )}
+      {inside && (
+        <div data-chat-window-top-obstacle className="gm-skin gm-hudright">
+          {hasShop ? (
+            <button
+              type="button"
+              className="gm-chip"
+              onClick={() => setShopping("counter")}
+              data-component="Hd2dTownView.Counter"
+            >
+              <ShoppingBag size={16} aria-hidden="true" />
+              {t("game.shop.open")}
+              <Key name="X" />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => {
               apiRef.current?.stepOut();
               apiRef.current?.focus();
             }}
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white max-sm:px-2"
+            className="gm-chip"
           >
-            <DoorOpen size={13} />
+            <DoorOpen size={16} />
             {t("game.town3d.stepOut")}
           </button>
-        )}
-        <button
-          type="button"
-          onClick={leave}
-          className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white max-sm:px-2"
-        >
-          <ArrowLeft size={13} />
-          {t("game.town.leave")}
-        </button>
-        {ready && overworld?.onlineShop && (
-          <button
-            type="button"
-            onClick={() => setOnline((now) => !now)}
-            aria-expanded={online}
-            className="whitespace-nowrap rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white max-sm:px-2"
-            data-component="Hd2dTownView.OnlineButton"
-          >
-            {t(
-              overworld.onlineShop.orders.some((order) => order.ready && order.here)
-                ? "game.overworld3d.online.waiting"
-                : "game.overworld3d.online.title",
-            )}
-          </button>
-        )}
-      </div>
+        </div>
+      )}
       {below && (
         <div
-          className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-white/15 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
+          className="gm-skin gm-window gm-card gm-doorcard"
           data-component="Hd2dTownView.Below"
           role="dialog"
           aria-label={below.name}
         >
-          <div className="text-sm font-semibold">{below.name}</div>
+          <h3>{below.name}</h3>
           <button
             type="button"
             disabled={!canWalk || enterMutation.isPending}
@@ -868,31 +860,29 @@ export function Hd2dTownView({
                 },
               )
             }
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="gm-button is-primary"
           >
-            <ArrowDownToLine size={13} />
+            <ArrowDownToLine size={16} aria-hidden="true" />
             {t("game.town.goDown")}
           </button>
         </div>
       )}
       {atHome && (
         <div
-          className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-emerald-200/25 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
+          className="gm-skin gm-window gm-card gm-doorcard"
           data-component="Hd2dTownView.Home"
           role="dialog"
           aria-label={t(atHomeTitle)}
         >
-          <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-emerald-200/90">
-            {t(atHomeTitle)}
-          </div>
-          <div className="mt-0.5 text-sm font-semibold first-letter:uppercase">{atHome.words}</div>
-          {!atHomeKind && <p className="mt-0.5 text-xs text-white/55">{t("game.town3d.home.rest")}</p>}
+          <h3>{t(atHomeTitle)}</h3>
+          <b className="first-letter:uppercase">{atHome.words}</b>
+          {!atHomeKind && <p className="gm-muted">{t("game.town3d.home.rest")}</p>}
           {atHome.error ? (
-            <p className="mt-1.5 text-xs text-white/70">{atHome.error}</p>
+            <p className="gm-muted">{atHome.error}</p>
           ) : !atHome.store ? (
-            <Loader2 size={14} className="mt-2 animate-spin text-white/60" />
+            <Loader2 size={18} className="animate-spin" />
           ) : (
-            <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+            <div className="gm-pair">
               {(
                 [
                   ["kept", atHome.store.kept, true],
@@ -900,12 +890,12 @@ export function Hd2dTownView({
                 ] as const
               ).map(([which, list, take]) => (
                 <div key={which} className="min-w-0">
-                  <div className="mb-1 font-semibold text-white/70">{t(`game.town3d.home.${which}`)}</div>
-                  <ul className="max-h-36 space-y-0.5 overflow-y-auto pr-1">
-                    {list.length === 0 && <li className="text-white/40">{t("game.town3d.home.nothing")}</li>}
+                  <h4>{t(`game.town3d.home.${which}`)}</h4>
+                  <ul className="max-h-48 overflow-y-auto">
+                    {list.length === 0 && <li className="gm-muted">{t("game.town3d.home.nothing")}</li>}
                     {list.map((stack) => (
-                      <li key={stack.id} className="flex items-center gap-1">
-                        <span className="min-w-0 flex-1 truncate" title={stack.name}>
+                      <li key={stack.id} className="gm-cardrow">
+                        <span className="min-w-0 break-words" title={stack.name}>
                           {stack.quantity > 1
                             ? t("game.town3d.home.stack", { count: stack.quantity, name: stack.name })
                             : stack.name}
@@ -914,7 +904,7 @@ export function Hd2dTownView({
                           type="button"
                           disabled={storeMutation.isPending}
                           onClick={() => moveStack(stack.id, take)}
-                          className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[0.6875rem] hover:bg-white/20 disabled:opacity-40"
+                          className="gm-button is-small"
                         >
                           {t(take ? "game.town3d.home.take" : "game.town3d.home.leave")}
                         </button>
@@ -925,176 +915,84 @@ export function Hd2dTownView({
               ))}
             </div>
           )}
-          <div className="mt-2 flex gap-2">
+          <div className="gm-actions">
             {atHome.store && (
               <button
                 type="button"
                 disabled={endMutation.isPending}
                 onClick={() => void endHome(atHome.store!.home.how === "rented" ? "left" : "sold")}
-                className="rounded-md bg-white/10 px-2.5 py-1 text-xs transition-colors hover:bg-white/20 disabled:opacity-40"
+                className="gm-button"
               >
                 {t(atHome.store.home.how === "rented" ? "game.town3d.home.giveUp" : "game.town3d.home.sell")}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setAtHome(null)}
-              className="ml-auto rounded-md px-2 py-1 text-xs text-white/65 transition-colors hover:bg-white/10 hover:text-white"
-            >
+            <button type="button" onClick={() => setAtHome(null)} className="gm-button">
               {t("game.town3d.home.close")}
             </button>
           </div>
         </div>
       )}
-      {online && overworld?.onlineShop && (
-        <div
-          className="pointer-events-auto absolute bottom-16 right-3 z-20 flex max-h-[min(26rem,calc(100%-9rem))] w-[min(22rem,calc(100%-1.5rem))] flex-col rounded-xl border border-white/20 bg-black/80 p-3 text-xs text-white shadow-2xl backdrop-blur-md"
-          data-component="Hd2dTownView.Online"
-          role="dialog"
-          aria-label={t("game.overworld3d.online.title")}
-        >
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold">{t("game.overworld3d.online.title")}</span>
-            {overworld.supplyPurse && (
-              <span className="text-[0.65rem] text-white/50">
-                {t("game.overworld3d.supplyPurse", { purse: overworld.supplyPurse.said })}
-              </span>
-            )}
-          </div>
-          <div className="mt-1.5 min-h-0 overflow-y-auto pr-1">
-            <OnlineShop
-              overworld={overworld}
-              held={carried}
-              disabled={!canWalk || tradeMutation.isPending}
-              waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
-              onOrder={(item, count) => trade({ kind: "order", item, count })}
-              onCollect={() => trade({ kind: "collect" })}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setOnline(false);
-              apiRef.current?.focus();
-            }}
-            className="ml-auto mt-2 rounded-md px-2 py-1 text-white/65 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            {t("game.town3d.home.close")}
-          </button>
-        </div>
-      )}
-      {counter && !online && !atHome && !forSale && !below && overworld?.supplyShop?.length ? (
-        <div
-          className="pointer-events-auto absolute bottom-16 right-3 z-20 flex max-h-[min(26rem,calc(100%-9rem))] w-[min(22rem,calc(100%-1.5rem))] flex-col rounded-xl border border-white/20 bg-black/80 p-3 text-xs text-white shadow-2xl backdrop-blur-md"
-          data-component="Hd2dTownView.Counter"
-          role="dialog"
-          aria-label={counter}
-        >
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold">{counter}</span>
-            {overworld.supplyPurse && (
-              <span className="text-[0.65rem] text-white/50">
-                {t("game.overworld3d.supplyPurse", { purse: overworld.supplyPurse.said })}
-              </span>
-            )}
-          </div>
-          {!canWalk && (
-            <p className="mt-1 text-[0.65rem] italic text-white/50">{t("game.overworld3d.waitNarration")}</p>
-          )}
-          {allNight && (
-            <p className="mt-0.5 text-[0.65rem] text-emerald-300/90" data-component="Hd2dTownView.AllNight">
-              {t(shutNow ? "game.town3d.counter.allNightNow" : "game.town3d.counter.allNight")}
-            </p>
-          )}
-          {shopShut ? (
-            <p className="mt-1.5 text-white/70">{t("game.town3d.counter.shut")}</p>
-          ) : (
-            <>
-              <div className="mt-1.5 flex gap-1" role="tablist">
-                {(["buy", "sell"] as const).map((side) => (
-                  <button
-                    key={side}
-                    type="button"
-                    role="tab"
-                    aria-selected={counterSide === side}
-                    onClick={() => setCounterSide(side)}
-                    className={`flex-1 rounded-md px-2 py-1 font-semibold transition-colors ${counterSide === side ? "bg-white/15 text-white" : "text-white/55 hover:bg-white/10"}`}
-                  >
-                    {t(`game.town3d.counter.${side}`)}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-1.5 min-h-0 overflow-y-auto pr-1">
-                {counterSide === "buy" ? (
-                  <ShopGoods
-                    overworld={overworld}
-                    held={carried}
-                    goods={shopGoodsFor(counter, overworld.supplyShop)}
-                    disabled={!canWalk || tradeMutation.isPending}
-                    waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
-                    onBuy={(item, count) => trade({ kind: "buy", item, count })}
-                  />
-                ) : (
-                  <ShopSell
-                    overworld={overworld}
-                    disabled={!canWalk || tradeMutation.isPending}
-                    waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
-                    onSell={(goods, count) => trade({ kind: "sell", goods, count })}
-                  />
-                )}
-              </div>
-            </>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setCounter(null);
-              apiRef.current?.focus();
-            }}
-            className="ml-auto mt-2 rounded-md px-2 py-1 text-white/65 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            {t("game.town3d.home.close")}
-          </button>
-        </div>
+      {overworld &&
+      (shopping === "online" ? overworld.onlineShop : shopping && counter && overworld.supplyShop?.length) ? (
+        <GameShop
+          key={shopping}
+          title={shopping === "online" ? t("game.overworld3d.online.title") : counter!}
+          sides={shopping === "online" ? ["order"] : undefined}
+          hours={
+            shopping === "counter" && allNight
+              ? t(shutNow ? "game.town3d.counter.allNightNow" : "game.town3d.counter.allNight")
+              : undefined
+          }
+          overworld={overworld}
+          held={carried}
+          goods={shopGoodsFor(counter ?? "", overworld.supplyShop ?? [])}
+          disabled={!canWalk || (shopping === "counter" && shopShut) || tradeMutation.isPending}
+          waiting={
+            shopping === "counter" && shopShut
+              ? t("game.town3d.counter.shut")
+              : canWalk
+                ? undefined
+                : t("game.overworld3d.waitNarration")
+          }
+          onBuy={(item, count) => trade({ kind: "buy", item, count })}
+          onSell={(goods, count) => trade({ kind: "sell", goods, count })}
+          onOrder={(item, count) => trade({ kind: "order", item, count })}
+          onCollect={() => trade({ kind: "collect" })}
+          onClose={() => {
+            setShopping(null);
+            // a stall is left with its window; a shop is still around the party
+            if (!inside) setCounter(null);
+            apiRef.current?.focus();
+          }}
+        />
       ) : null}
       {forSale && (
         <div
-          className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-amber-200/25 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
+          className="gm-skin gm-window gm-card gm-doorcard"
           data-component="Hd2dTownView.ForSale"
           role="dialog"
           aria-label={t("game.town3d.home.forSale")}
         >
-          <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-amber-200/90">
-            {t("game.town3d.home.forSale")}
-          </div>
-          <div className="mt-0.5 text-sm font-semibold first-letter:uppercase">{forSale.words}</div>
+          <h3>{t("game.town3d.home.forSale")}</h3>
+          <b className="first-letter:uppercase">{forSale.words}</b>
           {forSale.error ? (
-            <p className="mt-1.5 text-xs text-white/70">{forSale.error}</p>
+            <p className="gm-muted">{forSale.error}</p>
           ) : !forSale.quote ? (
-            <Loader2 size={14} className="mt-2 animate-spin text-white/60" />
+            <Loader2 size={18} className="animate-spin" />
           ) : forSale.quote.owned ? (
-            <p className="mt-1.5 text-xs text-white/70">{t("game.town3d.home.owned")}</p>
+            <p className="gm-muted">{t("game.town3d.home.owned")}</p>
           ) : (
             <>
-              <p className="mt-1.5 text-xs text-white/85">
-                {t("game.town3d.home.asking", { price: forSale.quote.priceSaid, rent: forSale.quote.rentSaid })}
-              </p>
+              <p>{t("game.town3d.home.asking", { price: forSale.quote.priceSaid, rent: forSale.quote.rentSaid })}</p>
               {forSale.quote.taxSaid && (
-                <p className="mt-0.5 text-xs text-white/70">
-                  {t("game.town3d.home.tax", { tax: forSale.quote.taxSaid })}
-                </p>
+                <p className="gm-muted">{t("game.town3d.home.tax", { tax: forSale.quote.taxSaid })}</p>
               )}
-              <p className="mt-0.5 text-xs text-white/55">
-                {t("game.town3d.home.purse", { purse: forSale.quote.purseSaid })}
-              </p>
+              <p className="gm-muted">{t("game.town3d.home.purse", { purse: forSale.quote.purseSaid })}</p>
               {(forSale.quote.party?.length ?? 0) > 1 && (
-                <fieldset
-                  className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs"
-                  data-component="Hd2dTownView.Owners"
-                >
-                  <legend className="mb-0.5 text-white/60">{t("game.town3d.home.owners")}</legend>
+                <fieldset className="flex flex-wrap gap-x-4 gap-y-1" data-component="Hd2dTownView.Owners">
+                  <legend className="gm-muted">{t("game.town3d.home.owners")}</legend>
                   {forSale.quote.party!.map((name) => (
-                    <label key={name} className="flex items-center gap-1">
+                    <label key={name} className="flex min-h-11 items-center gap-2">
                       <input
                         type="checkbox"
                         checked={forSale.owners.includes(name)}
@@ -1120,7 +1018,7 @@ export function Hd2dTownView({
               )}
             </>
           )}
-          <div className="mt-2.5 flex gap-2">
+          <div className="gm-actions">
             {forSale.quote && !forSale.quote.owned && !forSale.error && (
               <>
                 <button
@@ -1128,7 +1026,7 @@ export function Hd2dTownView({
                   disabled={homeMutation.isPending || forSale.quote.purse < forSale.quote.price}
                   title={forSale.quote.purse < forSale.quote.price ? t("game.town3d.home.cannotAfford") : undefined}
                   onClick={() => takeHome("bought")}
-                  className="rounded-md bg-amber-500/85 px-3 py-1 text-xs font-semibold text-black transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="gm-button is-primary"
                 >
                   {t("game.town3d.home.buy")}
                 </button>
@@ -1137,17 +1035,13 @@ export function Hd2dTownView({
                   disabled={homeMutation.isPending || forSale.quote.purse < forSale.quote.rent}
                   title={forSale.quote.purse < forSale.quote.rent ? t("game.town3d.home.cannotAfford") : undefined}
                   onClick={() => takeHome("rented")}
-                  className="rounded-md bg-white/15 px-3 py-1 text-xs font-semibold transition-colors hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="gm-button"
                 >
                   {t("game.town3d.home.rent")}
                 </button>
               </>
             )}
-            <button
-              type="button"
-              onClick={() => setForSale(null)}
-              className="ml-auto rounded-md px-2 py-1 text-xs text-white/65 transition-colors hover:bg-white/10 hover:text-white"
-            >
+            <button type="button" onClick={() => setForSale(null)} className="gm-button">
               {t("game.town3d.home.notNow")}
             </button>
           </div>

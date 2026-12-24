@@ -1,10 +1,11 @@
 import { create } from "zustand";
 import type { DirectedCombatView } from "@marinara-engine/shared";
 
-/** Whether the game on screen can hold a practice bout, and whether one is open over it. */
-export const usePracticeStore = create<{ available: boolean; open: boolean }>(() => ({
+/** Whether the game on screen can hold a practice bout, whether one is open over it, and the round its fight is in. */
+export const usePracticeStore = create<{ available: boolean; open: boolean; round: number }>(() => ({
   available: false,
   open: false,
+  round: 1,
 }));
 
 /** A practice bout's coaching (fork): one card at a time, each gone once the player has done the thing. */

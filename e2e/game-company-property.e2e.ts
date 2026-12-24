@@ -9,6 +9,7 @@ import {
   worldKitItems,
   rulesetItemBook,
 } from "../packages/shared/src/index.js";
+import { openGamePage } from "./game-screen.js";
 
 test("rent a stall, install a workbench, and use the convoy both ways", async ({ page, request }, testInfo) => {
   test.setTimeout(240_000);
@@ -65,9 +66,9 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
       data: { role: "assistant", content: `At the market. [place: name="${town.name}" size="town" result="ok"]` },
     });
     await openGame(page, chatId);
-    const pane = page.locator(".ov-gpane");
-    await pane.getByRole("tab", { name: "Party", exact: true }).click();
-    const company = pane.getByRole("region", { name: "Company", exact: true });
+    const menu = await openGamePage(page, "Company");
+    await menu.getByRole("tab", { name: "Property and jobs", exact: true }).click();
+    const company = menu.getByRole("region", { name: "Company", exact: true });
     await company.getByRole("button", { name: /^Rent Stall for/ }).click();
     await expect(company.getByText(/^stall on the market street ·/)).toBeVisible();
     await company.getByText(/^Improve /).click();
@@ -113,8 +114,8 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await expect(company.getByText("2 more beds, store 50% bigger")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("upgrades.png") });
     // everyone waiting, and what the company has, on one page
-    await pane.getByRole("button", { name: "Company overview" }).click();
-    const overview = page.locator('[data-component="GameCompanyOverview"]');
+    await menu.getByRole("tab", { name: "Overview", exact: true }).click();
+    const overview = menu.locator(".gm-company");
     const here = overview.getByRole("region", { name: town.name });
     // the player names the company; Escape gives up the renaming, not the page
     await overview.getByRole("button", { name: "Name your company" }).click();
@@ -125,7 +126,6 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     await overview.getByLabel("Company name").fill("The Gilded Lanterns");
     await overview.getByLabel("Company name").press("Enter");
     await expect(overview.getByRole("heading", { name: "The Gilded Lanterns" })).toBeVisible();
-    await expect(pane.getByText(/The Gilded Lanterns \d+ of \d+/)).toBeAttached();
     await page.screenshot({ path: testInfo.outputPath("named.png") });
     await expect(here).toContainText("Rented for");
     await expect(here).toContainText("Workbench");
@@ -156,8 +156,7 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
       })
       .toEqual({ kind: "gather", item });
     await page.screenshot({ path: testInfo.outputPath("gathers.png") });
-    await page.keyboard.press("Escape");
-    await expect(overview).toBeHidden();
+    await menu.getByRole("tab", { name: "Property and jobs", exact: true }).click();
     // a cart, a week's permit, and a trip to another settlement with Dov selling
     await company.getByText("Carts and trading permits").click();
     await company.getByRole("button", { name: /^Buy a cart ·/ }).click();

@@ -5,7 +5,7 @@ import type { Stage3dApi } from "../../lib/board3d/stage";
 import { prefersReducedMotion } from "../../lib/reduced-motion";
 import { BoardPlaceContext } from "./Board3dBackdrop";
 import { foeFigure, useCreaturePacks } from "./CreatureArt";
-import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
 import { weakDevice } from "../../lib/weak-device";
 
@@ -55,6 +55,7 @@ export function Stage3dFigures({
   const host = useRef<HTMLDivElement>(null);
   const packs = useCreaturePacks();
   const partyArt = usePartySpriteArt();
+  const beastOf = usePartyBeast();
   const kit = usePartySpriteKit();
   const place = useContext(BoardPlaceContext);
   const hour = indoors || place.dungeonSet ? null : (place.light ?? null);
@@ -65,9 +66,13 @@ export function Stage3dFigures({
       const art = partyArt(one.id, one.name, plain);
       return {
         ...standing(one, "party", activeId, targetIds),
-        who: art
-          ? { id: one.id, name: one.name, kit, png: art.pack.sheets[0]?.png ?? null }
-          : { id: one.id, name: one.name, kit, png: null, ally: plain, seat },
+        who: {
+          id: one.id,
+          name: one.name,
+          kit,
+          beast: beastOf(one.id, one.name),
+          ...(art ? { png: art.pack.sheets[0]?.png ?? null } : { png: null, ally: plain, seat }),
+        },
       };
     }),
     ...enemies.map((one): Standing => {

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@marinara-engine/shared";
 import { figureLookQuery } from "../../lib/figure-look";
+import { withBeast } from "../../lib/tamed-beast";
 import { decodePartySprite } from "../../lib/party-sprite-image";
 import { defaultPartySpriteArt, findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
 
@@ -10,6 +11,8 @@ interface Member {
   partySprite?: unknown;
   /** What their card says they look like: its appearance, else its description. */
   about?: string;
+  /** The tamed beast at their side (lib/tamed-beast.ts). */
+  beast?: string;
 }
 type Art = { pack: CreaturePack; creature: CreaturePackCreature };
 const PartySpriteKitContext = createContext<string | null | undefined>(undefined);
@@ -21,6 +24,12 @@ export const usePartySpriteArt = () => useContext(PartySpriteContext);
 const PartySpriteSheetsContext = createContext<readonly (string | null)[] | undefined>(undefined);
 /** Validated card sheets or kit defaults in party order; undefined outside a game preserves the legacy party. */
 export const usePartySpriteSheets = () => useContext(PartySpriteSheetsContext);
+const PartyBeastContext = createContext<(id: string, name: string) => string | undefined>(() => undefined);
+/** The tamed beast at a party member's side, for a fight to draw beside them. */
+export const usePartyBeast = () => useContext(PartyBeastContext);
+const PartyWalkersContext = createContext<readonly (string | null)[] | undefined>(undefined);
+/** The sheets as the places the party walks through take them: a tamer's brings their beast. */
+export const usePartyWalkers = () => useContext(PartyWalkersContext);
 
 /** Validate imported pixels once per mounted party, then reuse the normal board art renderer. */
 export function PartySpriteProvider({
@@ -95,10 +104,19 @@ export function PartySpriteProvider({
     () => partySpriteMemberSheets(members, (id, name) => artFor(id, name)?.pack.sheets[0]?.png ?? null),
     [members, artFor],
   );
+  const beastOf = useMemo(
+    () => (id: string, name: string) => findPartySpriteMember(members, id, name)?.beast,
+    [members],
+  );
+  const walkers = useMemo(() => sheets.map((sheet, i) => withBeast(sheet, members[i]?.beast)), [sheets, members]);
   return (
     <PartySpriteKitContext.Provider value={kitId}>
       <PartySpriteContext.Provider value={artFor}>
-        <PartySpriteSheetsContext.Provider value={sheets}>{children}</PartySpriteSheetsContext.Provider>
+        <PartySpriteSheetsContext.Provider value={sheets}>
+          <PartyWalkersContext.Provider value={walkers}>
+            <PartyBeastContext.Provider value={beastOf}>{children}</PartyBeastContext.Provider>
+          </PartyWalkersContext.Provider>
+        </PartySpriteSheetsContext.Provider>
       </PartySpriteContext.Provider>
     </PartySpriteKitContext.Provider>
   );

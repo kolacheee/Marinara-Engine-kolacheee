@@ -1,4 +1,4 @@
-import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useUIStore } from "../../stores/ui.store";
 import { CombatAiControls } from "./CombatAiControls";
@@ -22,48 +22,42 @@ import { CreatureArtFigure, foeFigure, useCreatureFacings, useCreaturePacks } fr
 // authoritative `state.environment` so restored snapshots keep their look.
 // ──────────────────────────────────────────────
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
-  type RefObject,
+  type ReactNode,
 } from "react";
-import { AnimatePresence, motion, useMotionValue } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Sword,
-  Sparkles,
-  Shield,
   Backpack,
-  Hourglass,
-  Wind,
-  Footprints,
-  ScrollText,
-  Crown,
-  Skull,
-  X,
-  Trophy,
-  SkullIcon,
-  Flag,
-  Eye,
-  EyeOff,
-  Heart,
-  Droplets,
   Crosshair,
-  GripVertical,
+  Crown,
+  Eye,
+  Flag,
+  Footprints,
+  Heart,
+  Hourglass,
+  Menu,
   RotateCcw,
+  ScrollText,
+  Shield,
+  Skull,
+  Sparkles,
+  Sword,
+  Undo2,
+  UserRound,
+  Users,
+  Wind,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { namedBeat, tacticalBeat, type NamedBlow } from "../../lib/board3d/beats";
 import type { Board3dApi, Board3dFighter } from "../../lib/board3d/scene";
 import { marinaraSkillEstimateLabel } from "../../lib/marinara-skill-estimate";
-import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
 import { audioManager } from "../../lib/game-audio";
 import { useGameAssetManifest } from "../../hooks/use-game-assets";
@@ -118,6 +112,21 @@ import {
 } from "../../lib/tactical-board-look";
 import { TokenPicture } from "./TokenPicture";
 import {
+  fightTakesKey,
+  FightEnd,
+  FightersList,
+  FightMenu,
+  FightNotice,
+  FightOrder,
+  FightPortrait,
+  FightStatuses,
+  FightTarget,
+  FightWindow,
+  type FightCommand,
+} from "./FightHud";
+import { Bar, Key } from "./menu/parts";
+import { useGameMenuStore } from "../../stores/game-menu.store";
+import {
   Board3dBackdrop,
   BOARD3D_LIFT,
   BOARD3D_TOKEN,
@@ -127,13 +136,12 @@ import {
   board3dPlane,
   board3dSeen,
   board3dStand,
+  board3dStep,
   useBoard3dTurn,
 } from "./Board3dBackdrop";
 import { scrollBehavior } from "../../lib/reduced-motion";
 import { overworld3dOn } from "./Overworld3dView";
 import { useOutcomeAfterFigures } from "./use-outcome-after-figures";
-
-const TACTICAL_PANEL_CLASS = cn(GAME_SECTION_CLASS, "mari-tactical-panel");
 
 // Props
 
@@ -151,7 +159,14 @@ interface TacticalCombatUIProps {
     busy: boolean;
     onAction: (action: TacticalAction) => void;
     /** The fight's own lines, for its figures on the 3D board to act out as they come. */
-    log?: ReadonlyArray<NamedBlow>;
+    log?: ReadonlyArray<NamedBlow & { text: string }>;
+    /** Who of the party may begin their turn now, and how they do. */
+    ready?: readonly string[];
+    onBegin?: (unitId: string) => void;
+    /** What whoever acts has loaded or channels. */
+    loads?: (actor: Combatant) => ReactNode;
+    /** What else is known of the fight: bosses' extra actions, who can still react. */
+    notes?: readonly string[];
     /** What the won fight gave, once it is over. */
     spoils?: DirectedCombatView["spoils"];
   };
@@ -251,10 +266,9 @@ function unitClassOf(unit: TacticalUnit): TacticalClass {
   return uc && Object.prototype.hasOwnProperty.call(CLASS_PROFILES, uc) ? (uc as TacticalClass) : "fighter";
 }
 
-// "Rng 1" for melee, "Rng 2-3" for spread ranges (min===max collapses to one number).
-function rangeText(range: { min: number; max: number }): string {
-  return range.min === range.max ? `Rng ${range.min}` : `Rng ${range.min}-${range.max}`;
-}
+/** "1" for melee, "2-3" where the reach is a spread. */
+const rangeText = (range: { min: number; max: number }) =>
+  range.min === range.max ? `${range.min}` : `${range.min}-${range.max}`;
 
 function movementLabelKey(mode: TacticalUnit["movementMode"]): string {
   if (mode === "fly") return "ui.game.tacticalcombatui.movementFlying";
@@ -295,11 +309,6 @@ interface FloatingPopup {
   y: number;
   text: string;
   tone: "damage" | "crit" | "heal" | "miss" | "status";
-}
-
-interface PhaseBanner {
-  text: string;
-  tone: "player" | "enemy";
 }
 
 // A staged clone: the selected unit teleported to `to` so pure helpers
@@ -379,48 +388,24 @@ export function TacticalCombatUI({
   const optimisticMoveRef = useRef<{ unitId: string; to: TacticalCoord } | null>(null);
   const [inspectTile, setInspectTile] = useState<TacticalCoord | null>(null);
   const [showThreat, setShowThreat] = useState(false);
-  const [logOpen, setLogOpen] = useState(false);
-  // The log opens at its newest lines and follows new ones (playtest 20: it opened at round one).
-  const logBox = useRef<HTMLDivElement | null>(null);
-  const [fleeConfirm, setFleeConfirm] = useState(false);
-  const [restartConfirm, setRestartConfirm] = useState(false);
+  /** The window over the board, one at a time. */
+  const [over, setOver] = useState<"tools" | "log" | "fighters" | "orders" | "flee" | "restart" | "end" | null>(null);
+  /** Who would begin, while the next to act is picked. */
+  const [marked, setMarked] = useState<string | null>(null);
+  const [command, setCommand] = useState<string | null>(null);
+  /** The commands stand at the side the fighter isn't. */
+  const [dockSide, setDockSide] = useState<"left" | "right">("right");
   // The accent holds still while this board is up (see App).
-  const setTacticalShowing = useCombatScreenStore((store) => store.setTacticalShowing);
+  const setShowing = useCombatScreenStore((store) => store.setShowing);
   useEffect(() => {
-    setTacticalShowing(true);
-    return () => setTacticalShowing(false);
-  }, [setTacticalShowing]);
+    setShowing("tactical");
+    return () => setShowing(null);
+  }, [setShowing]);
 
-  // Root element — the drag constraints boundary for the draggable inspect card.
   const rootRef = useRef<HTMLDivElement>(null);
-  const chromeRef = useRef<HTMLDivElement>(null);
-  // How tall the bar and the order are, for the game surface's floating controls to clear: one line on
-  // a wide screen, more where the bar wraps and the round is fought by initiative. The bar only mounts once
-  // the battle has loaded, so it is measured again when it appears.
-  const chromeShown = !starting && !startError && state != null;
-  useEffect(() => {
-    const chrome = chromeRef.current;
-    if (!chrome || typeof ResizeObserver === "undefined") return;
-    const root = document.documentElement;
-    const write = () => root.style.setProperty("--tactical-chrome-height", `${chrome.offsetHeight}px`);
-    write();
-    const observer = new ResizeObserver(write);
-    observer.observe(chrome);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty("--tactical-chrome-height");
-    };
-  }, [chromeShown]);
-
-  // Action-menu drag offset lives at component level so the card keeps its
-  // position across unit selections (the card unmounts on deselect).
-  const actionMenuX = useMotionValue(0);
-  const actionMenuY = useMotionValue(0);
-
   // Animation state.
   const [animUnits, setAnimUnits] = useState<Map<string, RenderUnit> | null>(null);
   const [popups, setPopups] = useState<FloatingPopup[]>([]);
-  const [banner, setBanner] = useState<PhaseBanner | null>(null);
   const animatingRef = useRef(false);
   const [localAnimating, setAnimating] = useState(false);
   const animating = directed?.busy ?? localAnimating;
@@ -569,25 +554,6 @@ export function TacticalCombatUI({
 
   // Derived: units currently rendered (anim positions during playback)
   const liveState = state;
-  // The outcome screen waits for the last fall: the board acts the killing blow out after the events are played, and
-  // the screen used to cover it at once, so nobody was ever seen to go down (playtest, 2026-12-23). A fight restored
-  // already over shows it straight away.
-  const endedOutcome = liveState?.outcome ?? null;
-  const [shownOutcome, setShownOutcome] = useState(initialState?.outcome ?? null);
-  useEffect(() => {
-    if (!endedOutcome) {
-      setShownOutcome(null);
-      return;
-    }
-    const t = setTimeout(() => setShownOutcome(endedOutcome), OUTCOME_HOLD_MS);
-    return () => clearTimeout(t);
-  }, [endedOutcome]);
-  const logLength = liveState?.log.length ?? 0;
-  useLayoutEffect(() => {
-    const box = logBox.current;
-    if (logOpen && box) box.scrollTop = box.scrollHeight;
-  }, [logOpen, logLength]);
-
   // Authoritative environment → terrain palette (restored snapshots keep theme).
   const activeEnvironment = useMemo(
     () => environmentOf(liveState) ?? environment ?? undefined,
@@ -754,7 +720,7 @@ export function TacticalCombatUI({
     [],
   );
 
-  // Applies one event's visual effect to the working render map + fires popups/sfx/banner.
+  // Applies one event's visual effect to the working render map + fires popups/sfx.
   const applyEventVisual = useCallback(
     (ev: TacticalEvent, working: Map<string, RenderUnit>) => {
       switch (ev.kind) {
@@ -766,14 +732,6 @@ export function TacticalCombatUI({
               u.y = ev.to.y;
             }
           }
-          break;
-        }
-        case "phase": {
-          const tone: PhaseBanner["tone"] = ev.phase === "enemy" || /enemy/i.test(ev.text) ? "enemy" : "player";
-          setBanner({
-            text: ev.message ? localizeUi(ev.message.key, { ...ev.message.params, defaultValue: ev.text }) : ev.text,
-            tone,
-          });
           break;
         }
         case "damage":
@@ -925,7 +883,6 @@ export function TacticalCombatUI({
         optimisticMoveRef.current = null;
         setOptimisticMove(null);
         setAnimUnits(null);
-        setBanner(null);
         setState(finalState);
         persistSnapshot(finalState);
         maybeEnd(finalState);
@@ -965,6 +922,7 @@ export function TacticalCombatUI({
     setUi({ kind: "idle" });
     setStagedMove(null);
     setForecastTargetId(null);
+    setInspectTile(null);
   }, []);
 
   // Restart the whole battle with the accepted seed and terrain
@@ -980,12 +938,9 @@ export function TacticalCombatUI({
     setOptimisticMove(null);
     setAnimUnits(null);
     setPopups([]);
-    setBanner(null);
     resetSelection();
     setInspectTile(null);
-    setFleeConfirm(false);
-    actionMenuX.set(0);
-    actionMenuY.set(0);
+    setOver(null);
     endedRef.current = false;
     const restartSeed = state?.seed;
     const restartBattlefield = state
@@ -1003,18 +958,7 @@ export function TacticalCombatUI({
       environmentOverride: restartEnvironment,
       formationOverride: restartFormation,
     });
-  }, [
-    directed,
-    actionMenuX,
-    actionMenuY,
-    battlefield,
-    clearTimers,
-    environment,
-    formation,
-    launchBattle,
-    resetSelection,
-    state,
-  ]);
+  }, [directed, battlefield, clearTimers, environment, formation, launchBattle, resetSelection, state]);
 
   // Send one action to the server
   const sendAction = useCallback(
@@ -1071,6 +1015,7 @@ export function TacticalCombatUI({
   useEffect(() => {
     if (directedActorId === undefined && !hasDirector) return;
     setStagedMove(null);
+    setInspectTile(null);
     setUi(directedCanAct && directedActorId ? { kind: "unit", unitId: directedActorId } : { kind: "idle" });
   }, [directedActorId, directedCanAct, hasDirector]);
 
@@ -1126,10 +1071,19 @@ export function TacticalCombatUI({
         return;
       }
 
-      // Otherwise just inspect (enemy or acted unit).
-      resetSelection();
+      // A foe in reach is aimed at; anybody else is only looked at.
+      if (
+        ui.kind === "unit" &&
+        selectedUnit &&
+        unit.side === "enemy" &&
+        getTargetsInRange(stagedState ?? liveState, selectedUnit.id, stagedMove ?? undefined).includes(unit.id)
+      ) {
+        playSfx(SFX.select);
+        setForecastTargetId(unit.id);
+        setUi({ kind: "target", unitId: selectedUnit.id, action: "attack" });
+      }
     },
-    [directed, liveState, animating, ui, targetIds, playSfx, resetSelection],
+    [directed, liveState, animating, ui, targetIds, playSfx, selectedUnit, stagedState, stagedMove],
   );
 
   // Commit a pure move, then re-select the same unit so it can still act.
@@ -1191,6 +1145,7 @@ export function TacticalCombatUI({
   const confirmTarget = useCallback(() => {
     if (!selectedUnit || ui.kind !== "target" || !forecastTargetId) return;
     const to = stagedMove ?? undefined;
+    playSfx(SFX.select);
     if (ui.action === "attack") {
       sendAction({ type: "attack", unitId: selectedUnit.id, targetId: forecastTargetId, to });
     } else if (ui.action === "skill" && ui.skill) {
@@ -1204,40 +1159,63 @@ export function TacticalCombatUI({
         to,
       });
     }
-  }, [selectedUnit, ui, forecastTargetId, stagedMove, sendAction]);
+  }, [selectedUnit, ui, forecastTargetId, stagedMove, sendAction, playSfx]);
 
-  // Support-skill (heal/buff/debuff) targets have no forecast — tapping confirms directly.
-  const onSupportTarget = useCallback(
-    (targetId: string) => {
-      if (!selectedUnit || ui.kind !== "target") return;
-      const to = stagedMove ?? undefined;
-      if (ui.action === "skill" && ui.skill) {
-        sendAction({ type: "skill", unitId: selectedUnit.id, skillName: ui.skill.name, targetId, to });
-      } else if (ui.action === "item") {
-        sendAction({ type: "item", unitId: selectedUnit.id, itemName: ui.itemName ?? DEFAULT_ITEM_NAME, targetId, to });
-      }
-    },
-    [selectedUnit, ui, stagedMove, sendAction],
-  );
+  // Whoever may act next: a directed fight says so, any other lets each who hasn't acted.
+  const readyIds = !liveState
+    ? []
+    : directed
+      ? (directed.ready ?? [])
+      : liveState.phase !== "player" || animating || liveState.outcome
+        ? []
+        : liveState.units
+            .filter(
+              (u) =>
+                u.side === "party" &&
+                u.hp > 0 &&
+                !u.hasActed &&
+                (!liveState.initiative || currentTacticalActor(liveState)?.id === u.id),
+            )
+            .map((u) => u.id);
+  const choosing = ui.kind === "idle" && readyIds.length > 0;
+  const markedId = choosing ? (readyIds.find((id) => id === marked) ?? readyIds[0]!) : null;
+  const beginTurn = (id: string) => {
+    playSfx(SFX.select);
+    if (directed) {
+      directed.onBegin?.(id);
+      return;
+    }
+    resetSelection();
+    setUi({ kind: "unit", unitId: id });
+  };
+
+  // Somebody is always aimed at while a target is picked, so what the blow would do shows at once.
+  useEffect(() => {
+    if (ui.kind !== "target" || (forecastTargetId && targetIds.has(forecastTargetId))) return;
+    setForecastTargetId([...targetIds][0] ?? null);
+  }, [ui, targetIds, forecastTargetId]);
+  useEffect(() => setCommand(null), [stagedMove, ui]);
 
   const pressUnit = (unit: TacticalUnit) => {
-    if (ui.kind === "target" && targetIds.has(unit.id) && ui.action !== "attack") {
-      const isSupport = ui.action === "item" || (ui.action === "skill" && ui.skill?.type !== "attack");
-      if (isSupport) {
-        onSupportTarget(unit.id);
-        return;
-      }
+    // Pressed once they are marked, pressed again they are the one.
+    if (ui.kind === "target" && targetIds.has(unit.id) && unit.id === forecastTargetId) return confirmTarget();
+    if (choosing && directed && readyIds.includes(unit.id)) {
+      setInspectTile(null);
+      if (unit.id === markedId) beginTurn(unit.id);
+      else setMarked(unit.id);
+      return;
     }
     onTokenClick(unit);
   };
 
   const endTurn = useCallback(() => {
+    setOver(null);
     resetSelection();
     sendAction({ type: "endTurn" });
   }, [resetSelection, sendAction]);
 
   const confirmFlee = useCallback(() => {
-    setFleeConfirm(false);
+    setOver(null);
     resetSelection();
     sendAction({ type: "flee" });
   }, [resetSelection, sendAction]);
@@ -1355,6 +1333,7 @@ export function TacticalCombatUI({
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
   const partySpriteArt = usePartySpriteArt();
+  const beastOf = usePartyBeast();
   const kitId = usePartySpriteKit();
   const facings = useCreatureFacings(
     renderUnits.map(({ unit, x, y }) => ({ id: unit.id, x, y, side: unit.side })),
@@ -1391,6 +1370,7 @@ export function TacticalCombatUI({
             id: unit.id,
             name: unit.name,
             kit: kitId,
+            beast: unit.side === "party" ? beastOf(unit.id, unit.name) : undefined,
             ...(unit.side === "party"
               ? art
                 ? { png: art.pack.sheets[0]?.png ?? null }
@@ -1403,7 +1383,7 @@ export function TacticalCombatUI({
           conditions: unit.statusEffects.map((effect) => effect.name),
           ring: targeted
             ? { color: "#ff4d63", strong: true }
-            : selectedUnitId === unit.id
+            : (selectedUnitId ?? markedId) === unit.id
               ? { color: "#ffffff", strong: true }
               : { color: unit.side !== "party" ? "#e8626f" : unit.hasActed ? "#77809a" : "#6aa8ff" },
         };
@@ -1433,1090 +1413,1058 @@ export function TacticalCombatUI({
   // The last blow and the fall are seen before the outcome screen covers the board.
   const outcomeShown = useOutcomeAfterFigures(state?.outcome, stage3d);
 
-  // Loading / error states (translucent so the scene shows through)
-  if (starting) {
-    return (
-      <div
-        data-component="TacticalCombatUI"
-        className="flex h-full flex-col items-center justify-center gap-3 bg-slate-950/60 text-white/80 backdrop-blur-sm"
+  // Keys the board takes itself; the command window has the numbers, Enter and Esc.
+  const stepping = ui.kind === "unit" && !!selectedUnit && movementTiles.length > 0;
+  const playersTurn = liveState?.phase === "player" && !animating && !liveState.outcome;
+  const askEndTurn = () => {
+    if (!playersTurn) return;
+    if (choosing || (selectedUnit && !selectedUnit.hasActed)) setOver("end");
+    else endTurn();
+  };
+  const nextAlly = () => {
+    if (choosing) {
+      setInspectTile(null);
+      setMarked(readyIds[(readyIds.indexOf(markedId!) + 1) % readyIds.length]!);
+    } else if (!directed && ui.kind === "unit" && !selectedUnit?.hasMoved && readyIds.length > 1)
+      beginTurn(readyIds[(readyIds.indexOf(ui.unitId) + 1) % readyIds.length]!);
+  };
+  const stepMove = (screen: [number, number]) => {
+    const [dx, dy] = board3dStep(view3d ? turn3d : 0, screen);
+    let { x, y } = stagedMove ?? selectedUnit!;
+    // Past somebody who stands in the way, to the next square that can be reached.
+    for (let k = 0; k < 4; k++) {
+      x += dx;
+      y += dy;
+      const home = x === selectedUnit!.x && y === selectedUnit!.y;
+      if (!home && !movementKeys.has(`${x},${y}`)) continue;
+      playSfx(SFX.hover);
+      setInspectTile(home ? null : { x, y });
+      setStagedMove(home ? null : { x, y });
+      return;
+    }
+  };
+  const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
+  onKey.current = (event) => {
+    if (!fightTakesKey(event) || !liveState || liveState.outcome) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const arrow = (
+      { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] } as Record<
+        string,
+        [number, number]
       >
-        <Sword className="h-8 w-8 animate-pulse text-amber-300" />
-        <p className="text-sm">{localizeUi("ui.game.tacticalcombatui.deployingTheTacticalBattlefield")}</p>
-      </div>
-    );
-  }
+    )[key];
+    if (arrow && stepping) stepMove(arrow);
+    else if (event.repeat) return;
+    else if (key === "x") setShowThreat((on) => !on);
+    else if (key === "n") nextAlly();
+    else if (key === " ") askEndTurn();
+    else if (key === "w" && ui.kind === "unit" && playersTurn) chooseAction("wait");
+    else if (key === "l") setOver("log");
+    else if (key === "i") setOver("fighters");
+    else if (key === "o") setOver("orders");
+    else return;
+    event.preventDefault();
+  };
+  useEffect(() => {
+    const listen = (event: KeyboardEvent) => onKey.current(event);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
 
-  if (startError || !liveState) {
+  // The commands never cover whoever the player looks at: they go to the other side of the board.
+  const subject = (ui.kind === "target" && forecastTargetId) || selectedUnitId || markedId;
+  useEffect(() => {
+    const root = rootRef.current;
+    const bar = subject && root?.querySelector(`[data-unit-bar="${CSS.escape(subject)}"]`);
+    if (!root || !bar) return;
+    const box = root.getBoundingClientRect();
+    const seen = bar.getBoundingClientRect();
+    const at = (seen.left + seen.width / 2 - box.left) / box.width;
+    const width = 27 / (box.width / 16);
+    setDockSide((side) => (side === "right" ? (at > 1 - width ? "left" : side) : at < width ? "right" : side));
+  }, [subject, stagedMove, turn3d]);
+
+  // Loading / error states
+  if (starting || !liveState)
     return (
-      <div
-        data-component="TacticalCombatUI"
-        className="flex h-full flex-col items-center justify-center gap-3 bg-slate-950/70 p-6 text-center text-white/80 backdrop-blur-sm"
-      >
-        <SkullIcon className="h-8 w-8 text-red-400" />
-        <p className="text-sm">{startError ?? "The battlefield failed to load."}</p>
-        {terrainFallbackAvailable && (
-          <button
-            type="button"
-            onClick={() => {
-              launchBattle({ omitBattlefield: true });
-            }}
-            className="rounded-lg border border-[var(--marinara-app-accent-static)]/40 bg-[var(--marinara-app-accent-static)]/15 px-4 py-2 text-sm font-semibold text-[var(--marinara-app-accent-static)] hover:bg-[var(--marinara-app-accent-static)]/25"
-          >
-            {localizeUi("ui.game.tacticalcombatui.useGeneratedTerrain")}
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => {
-            // Clear any stale snapshot (e.g. the old terminal state after a failed
-            // restart) so the next battle can't restore — and auto-hand-off — it.
-            persistSnapshot(null);
-            onCombatEnd("flee", { outcome: "flee", rounds: 0, party: [], enemies: [] });
-          }}
-          className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
+      <div data-component="TacticalCombatUI" className="gm-fight gm-skin gm-fightwait">
+        <FightNotice
+          alert={!starting}
+          text={
+            starting
+              ? localizeUi("ui.game.tacticalcombatui.deployingTheTacticalBattlefield")
+              : (startError ?? localizeUi("game.fight.failed"))
+          }
         >
-          {localizeUi("ui.game.tacticalcombatui.retreatToStory")}
-        </button>
+          {starting ? null : (
+            <div className="gm-actions">
+              {terrainFallbackAvailable && (
+                <button
+                  type="button"
+                  className="gm-button is-primary"
+                  onClick={() => launchBattle({ omitBattlefield: true })}
+                >
+                  {localizeUi("ui.game.tacticalcombatui.useGeneratedTerrain")}
+                </button>
+              )}
+              <button
+                type="button"
+                className="gm-button"
+                onClick={() => {
+                  // Clear any stale snapshot (e.g. the old terminal state after a failed
+                  // restart) so the next battle can't restore — and auto-hand-off — it.
+                  persistSnapshot(null);
+                  onCombatEnd("flee", { outcome: "flee", rounds: 0, party: [], enemies: [] });
+                }}
+              >
+                {localizeUi("ui.game.tacticalcombatui.retreatToStory")}
+              </button>
+            </div>
+          )}
+        </FightNotice>
       </div>
     );
-  }
 
-  const outcome = shownOutcome && liveState.outcome;
   const isPlayerPhase = isPlayerPhaseNow;
-  // Raw player-phase flag (ignores `animating`) so the End Turn / Flee controls
-  // stay visible-but-disabled during resolution instead of vanishing — dropped
-  // clicks then read as "greyed out", not "the button disappeared".
-  const playerPhase = liveState.phase === "player";
   // By initiative: whose turn it is, and the order the round goes in.
   const currentActor = currentTacticalActor(liveState);
+
+  // The same fighters as the fight's windows know them, with what the board has on them now.
+  const known = new Map([...party, ...enemies].map((one) => [one.id, one]));
+  const people = liveState.units.map((unit): Combatant => ({
+    ...known.get(unit.id),
+    id: unit.id,
+    name: unit.name,
+    side: unit.side === "party" ? "player" : "enemy",
+    hp: unit.hp,
+    maxHp: unit.maxHp,
+    mp: unit.mp,
+    maxMp: unit.maxMp,
+    attack: unit.attack,
+    defense: unit.defense,
+    speed: unit.speed,
+    level: unit.level,
+    skills: unit.skills,
+    statusEffects: unit.statusEffects,
+    sprite: unit.sprite,
+  }));
+  const ours = people.filter((one) => one.side === "player");
+  const foes = people.filter((one) => one.side === "enemy");
+  const person = (id: string | null | undefined) => people.find((one) => one.id === id);
+  const actor = person(selectedUnit?.id);
+  const aimed = ui.kind === "target" ? person(forecastTargetId) : undefined;
+  const reached =
+    selectedUnit && ui.kind === "unit"
+      ? getTargetsInRange(stagedState ?? liveState, selectedUnit.id, stagedMove ?? undefined).length > 0
+      : false;
+
+  /** Skills, items and Back come from the command window; a target is marked first, then confirmed. */
+  const toCommands = () => {
+    setForecastTargetId(null);
+    setUi({ kind: "unit", unitId: selectedUnit!.id });
+  };
+  const commandWindow = () => {
+    if (choosing)
+      return (
+        <FightMenu
+          key="choose"
+          title={localizeUi("game.fight.chooseActor")}
+          skip={/^( |[ws])$/}
+          at={markedId}
+          onAt={(id) => {
+            setInspectTile(null);
+            setMarked(id);
+          }}
+          commands={ours
+            .filter((one) => readyIds.includes(one.id))
+            .map((one) => ({
+              id: one.id,
+              label: one.name,
+              detail:
+                one.controller === "ai" && one.id !== ours[0]?.id ? localizeUi("game.combat.ai.automatic") : undefined,
+              note: localizeUi("game.fight.hpOf", { hp: one.hp, max: one.maxHp }),
+              onPick: () => beginTurn(one.id),
+            }))}
+        />
+      );
+    if (!isPlayerPhase || !selectedUnit || !actor) return null;
+    if (ui.kind === "unit") {
+      const skills = selectedUnit.skills.filter((skill) => !skill.reaction);
+      const commands: FightCommand[] = [
+        {
+          id: "attack",
+          main: reached,
+          label: localizeUi("game.fight.command.attack"),
+          icon: Sword,
+          note: reached ? undefined : localizeUi("game.fight.outOfRange"),
+          disabled: !reached,
+          onPick: () => chooseAction("attack"),
+        },
+        ...(skills.length
+          ? [
+              {
+                id: "skill",
+                label: localizeUi("game.fight.command.skill"),
+                icon: Sparkles,
+                onPick: () => chooseAction("skills"),
+              },
+            ]
+          : []),
+        {
+          id: "item",
+          label: localizeUi("game.fight.command.item"),
+          icon: Backpack,
+          note: directed ? localizeUi("game.fight.itemsCarried", { count: directed.items.length }) : undefined,
+          disabled: directed && directed.items.length === 0,
+          onPick: () => chooseAction("item"),
+        },
+        {
+          id: "defend",
+          label: localizeUi("game.fight.command.defend"),
+          icon: Shield,
+          onPick: () => chooseAction("defend"),
+        },
+        {
+          id: "wait",
+          label: localizeUi("game.fight.command.wait"),
+          icon: Hourglass,
+          cap: "W",
+          onPick: () => chooseAction("wait"),
+        },
+        ...(stagedMove
+          ? [
+              {
+                id: "move",
+                main: !reached,
+                label: localizeUi("game.fight.command.move"),
+                icon: Footprints,
+                onPick: commitMove,
+              },
+              {
+                id: "undo",
+                label: localizeUi("game.fight.command.undoMove"),
+                icon: Undo2,
+                cap: "Esc",
+                onPick: () => {
+                  setStagedMove(null);
+                  setInspectTile(null);
+                },
+              },
+            ]
+          : []),
+      ];
+      return (
+        <FightMenu
+          key="turn"
+          root
+          title={selectedUnit.name}
+          note={localizeUi(
+            selectedUnit.hasMoved ? "game.fight.moved" : stepping ? "game.fight.moveHint" : "game.fight.chooseCommand",
+          )}
+          skip={stepping ? /^( |[wsqe]|Arrow.+)$/ : /^( |[ws])$/}
+          at={command ?? (stagedMove && !reached ? "move" : null)}
+          onAt={setCommand}
+          onBack={
+            stagedMove
+              ? () => {
+                  setStagedMove(null);
+                  setInspectTile(null);
+                }
+              : directed
+                ? undefined
+                : resetSelection
+          }
+          commands={commands}
+        >
+          {directed?.loads?.(actor)}
+        </FightMenu>
+      );
+    }
+    if (ui.kind === "skills")
+      return (
+        <FightMenu
+          key="skills"
+          title={localizeUi("game.fight.command.skill")}
+          note={selectedUnit.name}
+          skip={/^( |[ws])$/}
+          onBack={toCommands}
+          commands={selectedUnit.skills
+            .filter((skill) => !skill.reaction)
+            .map((skill) => {
+              const cooling = selectedUnit.skillCooldowns[skill.name] ?? 0;
+              return {
+                id: skill.id ?? skill.name,
+                label: skill.name,
+                note: [
+                  skill.slotLevel
+                    ? localizeUi("game.combat.director.slotCost", { level: skill.slotLevel })
+                    : skill.mpCost > 0
+                      ? localizeUi("game.combat.director.mpCost", { amount: skill.mpCost })
+                      : null,
+                  skill.staminaCost
+                    ? localizeUi("game.combat.marinara.staminaCost", { amount: skill.staminaCost })
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(", "),
+                detail: [
+                  skill.readyIn || cooling > 0
+                    ? localizeUi("game.combat.marinara.readyIn", { turns: skill.readyIn || cooling })
+                    : null,
+                  marinaraSkillEstimateLabel(skill, localizeUi),
+                  skill.description,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+                disabled:
+                  cooling > 0 ||
+                  !!skill.unavailable ||
+                  (skill.slotLevel
+                    ? (selectedUnit.spellSlots?.[String(skill.slotLevel)] ?? 0) <= 0
+                    : selectedUnit.mp < skill.mpCost),
+                onPick: () => chooseSkill(skill),
+              };
+            })}
+        />
+      );
+    if (ui.kind === "items" && directed)
+      return (
+        <FightMenu
+          key="items"
+          title={localizeUi("game.fight.command.item")}
+          note={selectedUnit.name}
+          skip={/^( |[ws])$/}
+          onBack={toCommands}
+          commands={directed.items.map((item) => ({
+            id: item.name,
+            label: item.name,
+            note: `×${item.quantity}`,
+            detail: item.effect.description !== item.name ? item.effect.description : undefined,
+            onPick: () => {
+              playSfx(SFX.select);
+              setForecastTargetId(null);
+              setUi({
+                kind: "target",
+                unitId: selectedUnit.id,
+                action: "item",
+                itemName: item.name,
+                itemEffect: item.effect,
+              });
+            },
+          }))}
+        />
+      );
+    if (ui.kind !== "target") return null;
+    const reach =
+      ui.action === "attack"
+        ? selectedUnit.attackRange
+        : {
+            min: 1,
+            max: ui.skill?.range ?? (ui.skill?.type === "attack" ? Math.max(selectedUnit.attackRange.max, 2) : 2),
+          };
+    return (
+      <FightMenu
+        key="targets"
+        title={localizeUi("game.fight.target")}
+        note={
+          ui.action === "skill"
+            ? ui.skill?.name
+            : ui.action === "item"
+              ? ui.itemName
+              : localizeUi("game.fight.command.attack")
+        }
+        skip={/^( |[ws])$/}
+        at={forecastTargetId}
+        onAt={setForecastTargetId}
+        onBack={() => {
+          setForecastTargetId(null);
+          setUi({
+            kind: ui.action === "skill" ? "skills" : ui.action === "item" && directed ? "items" : "unit",
+            unitId: selectedUnit.id,
+          });
+        }}
+        empty={
+          itemScope === "self"
+            ? localizeUi("game.combat.target.selfUnavailable")
+            : localizeUi("game.fight.noneInRange", { range: reach.min > 1 ? rangeText(reach) : reach.max })
+        }
+        commands={people
+          .filter((one) => targetIds.has(one.id))
+          .map((one) => ({
+            id: one.id,
+            label: one.name,
+            detail: localizeUi("game.fight.levelOf", { level: one.marinara?.level ?? one.level }),
+            note: localizeUi("game.fight.hpOf", { hp: one.hp, max: one.maxHp }),
+            onPick: () => (one.id === forecastTargetId ? confirmTarget() : setForecastTargetId(one.id)),
+          }))}
+      />
+    );
+  };
+
+  // Everybody's word: the phase as it changes, else the newest line of the log.
+  const lines = directed?.log
+    ? directed.log.map((line) => ({ id: line.id as number | string, kind: line.kind, text: line.text }))
+    : liveState.log.flatMap((line, id) =>
+        line.kind === "reasoning" && !debugMode
+          ? []
+          : [
+              {
+                id,
+                kind: line.kind,
+                text: `${line.message ? localizeUi(line.message.key, { ...line.message.params, defaultValue: line.text }) : line.text}${line.message?.suffixKey ? ` ${localizeUi(line.message.suffixKey)}` : ""}`,
+              },
+            ],
+      );
+  // Whose turn it is stands in the corner already.
+  const said =
+    ui.kind === "target"
+      ? localizeUi("game.fight.chooseEnemy")
+      : lines.filter((line) => line.kind !== "phase").at(-1)?.text;
+
+  const left = liveState.units.filter((u) => u.side === "party" && u.hp > 0 && !u.hasActed).length;
+  const seen = inspectTile
+    ? (liveState.units.find((u) => u.x === inspectTile.x && u.y === inspectTile.y && u.hp > 0) ?? null)
+    : null;
+  const shownUnit = seen ?? selectedUnit ?? liveState.units.find((u) => u.id === markedId) ?? null;
+  const shownTile = inspectTile ?? stagedMove ?? shownUnit;
+  const column = commandWindow();
+  const boardTools = [
+    {
+      id: "range",
+      cap: "X",
+      label: localizeUi("game.fight.enemyRange"),
+      icon: Eye,
+      pressed: showThreat,
+      run: () => setShowThreat((on) => !on),
+    },
+    ...(choosing || (!directed && readyIds.length > 1 && ui.kind === "unit")
+      ? [{ id: "next", cap: "N", label: localizeUi("game.fight.nextAlly"), icon: UserRound, run: nextAlly }]
+      : []),
+  ];
+  const windows = [
+    { id: "log" as const, label: localizeUi("game.fight.log"), icon: ScrollText },
+    { id: "fighters" as const, label: localizeUi("game.fight.fighters"), icon: Users },
+    { id: "orders" as const, label: localizeUi("game.fight.orders"), icon: Flag },
+  ];
+  const ask = {
+    end: {
+      title: localizeUi("game.fight.endTurn"),
+      text: localizeUi("game.fight.endTurnAsk", { count: Math.max(left, 1) }),
+      go: localizeUi("game.fight.endTurn"),
+      run: endTurn,
+    },
+    flee: {
+      title: localizeUi("game.fight.command.flee"),
+      text: localizeUi("ui.game.tacticalcombatui.retreatFromThisBattleTheGmWillNarrateYour"),
+      go: localizeUi("game.fight.command.flee"),
+      run: confirmFlee,
+    },
+    restart: {
+      title: localizeUi("ui.game.tacticalcombatui.restartTheBattle"),
+      text: localizeUi("ui.game.tacticalcombatui.restartCurrentBattlefield"),
+      go: localizeUi("ui.game.tacticalcombatui.restart"),
+      run: restartBattle,
+    },
+  };
+  const asking = over === "end" || over === "flee" || over === "restart" ? ask[over] : null;
 
   return (
     <div
       ref={rootRef}
       data-component="TacticalCombatUI"
-      className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-950/60 text-white select-none"
+      className={cn("gm-fight gm-skin is-board", outcomeShown && "is-over")}
     >
       {/* One-off keyframes for shimmer / range pulse / ready glow (self-contained).
           Ready glow uses the app's --primary accent (theme-aware) via color-mix. */}
       <style>{TACTICAL_BOARD_KEYFRAMES}</style>
-
-      {/* Radial vignette so the grid reads against the scene art without an opaque fill. */}
-      <div
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(120% 90% at 50% 40%, rgba(2,6,23,0.15) 0%, rgba(2,6,23,0.45) 60%, rgba(2,6,23,0.78) 100%)",
-        }}
-      />
-
-      {/* The bar and the turn order, measured so the game's own floating controls (the map, the party,
-          the menu) sit below them rather than over the order. */}
-      <div
-        ref={chromeRef}
-        data-game-section="tactical-status"
-        data-chat-window-top-obstacle
-        className={cn(GAME_SECTION_CLASS, "z-20 flex shrink-0 flex-col")}
-      >
-        {/* Top bar: round/phase + controls */}
-        <div className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-black/40 px-3 py-2 backdrop-blur">
-          <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide",
-                liveState.phase === "player"
-                  ? "bg-[var(--primary)]/25 text-[var(--primary)]"
-                  : "bg-[var(--destructive)]/25 text-[var(--destructive)]",
-              )}
-            >
-              {currentActor
-                ? localizeUi("ui.game.tacticalcombatui.unitsTurn", { name: currentActor.name })
-                : liveState.phase === "player"
-                  ? localizeUi("ui.game.tacticalcombatui.playerPhase")
-                  : localizeUi("ui.game.tacticalcombatui.enemyPhase")}
-            </span>
-            <span className="text-xs font-semibold text-white/60">
-              {localizeUi("ui.game.gamecombatui.round")} {liveState.round}
-            </span>
-            <span className="hidden text-[0.65rem] font-medium uppercase tracking-wider text-white/40 sm:inline">
-              {liveState.difficulty}
-            </span>
-            <span
-              aria-label={localizeUi("ui.game.tacticalcombatui.battlefieldSummary", {
-                value1: battlefieldSummary,
-              })}
-              className="hidden text-[0.65rem] font-medium text-white/45 md:inline"
-            >
-              {battlefieldSummary}
-            </span>
-            {animating && (
-              <span className="flex items-center gap-1.5 rounded-md bg-white/10 px-2 py-1 text-[0.65rem] font-semibold text-white/70">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--warning)] shadow-[0_0_6px_1px_color-mix(in_srgb,var(--warning)_70%,transparent)]" />
-                {localizeUi("ui.game.tacticalcombatui.resolving")}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowThreat((v) => !v)}
-              className={cn(
-                "flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold transition-colors",
-                showThreat
-                  ? "border-[var(--destructive)]/40 bg-[var(--destructive)]/20 text-[var(--destructive)]"
-                  : "border-white/15 bg-white/5 text-white/70 hover:bg-white/10",
-              )}
-              title={localizeUi("ui.game.tacticalcombatui.toggleEnemyThreatRange")}
-            >
-              {showThreat ? <Eye size={13} /> : <EyeOff size={13} />}
-              <span className="hidden sm:inline">{localizeUi("ui.game.tacticalcombatui.threat")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setLogOpen((v) => !v)}
-              className="flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs font-semibold text-white/70 transition-colors hover:bg-white/10"
-              title={localizeUi("ui.game.tacticalcombatui.combatLog")}
-            >
-              <ScrollText size={13} />
-              <span className="hidden sm:inline">{localizeUi("ui.game.gamecombatui.log")}</span>
-            </button>
-            {!directed && (
-              <button
-                type="button"
-                onClick={() => setRestartConfirm(true)}
-                disabled={animating}
-                className={cn(
-                  "flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs font-semibold text-white/70 transition-colors hover:bg-white/10",
-                  animating && "cursor-not-allowed opacity-40 hover:bg-white/5",
-                )}
-                title={localizeUi("ui.game.tacticalcombatui.restartTheBattle")}
-              >
-                <RotateCcw size={13} />
-                <span className="hidden sm:inline">{localizeUi("ui.game.tacticalcombatui.restart")}</span>
-              </button>
-            )}
-            {playerPhase && (
-              <>
-                <button
-                  type="button"
-                  onClick={endTurn}
-                  disabled={animating}
-                  className={cn(
-                    "rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/20 px-2.5 py-1 text-xs font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--primary)]/30",
-                    animating && "cursor-not-allowed opacity-40 hover:bg-[var(--primary)]/20",
-                  )}
-                >
-                  {localizeUi("ui.game.tacticalcombatui.endTurn")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFleeConfirm(true)}
-                  disabled={animating}
-                  className={cn(
-                    "flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs font-semibold text-white/60 transition-colors hover:bg-white/10",
-                    animating && "cursor-not-allowed opacity-40 hover:bg-white/5",
-                  )}
-                  title={localizeUi("ui.game.tacticalcombatui.fleeTheBattle")}
-                >
-                  <Flag size={13} />
-                  <span className="hidden sm:inline">{localizeUi("ui.game.tacticalcombatui.flee")}</span>
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* The round's order, by initiative: who has gone, whose turn it is, and who is still to come. */}
-        {liveState.initiative && (
-          <ol
-            aria-label={localizeUi("ui.game.tacticalcombatui.turnOrder")}
-            className="z-20 flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-black/30 px-3 py-1.5"
-          >
-            {liveState.initiative.order.map((id) => {
-              const unit = liveState.units.find((u) => u.id === id);
-              if (!unit) return null;
-              const current = unit.id === currentActor?.id;
-              return (
-                <li
-                  key={id}
-                  aria-current={current ? "step" : undefined}
-                  className={cn(
-                    "shrink-0 rounded-md px-2 py-0.5 text-[0.65rem] font-semibold",
-                    unit.side === "party"
-                      ? "bg-[var(--primary)]/15 text-[var(--primary)]"
-                      : "bg-[var(--destructive)]/15 text-[var(--destructive)]",
-                    current && "ring-1 ring-current",
-                    (unit.hasActed || unit.hp <= 0) && !current && "opacity-45",
-                    unit.hp <= 0 && "line-through",
-                  )}
-                >
-                  {unit.name}
-                </li>
-              );
-            })}
-          </ol>
+      <div className="gm-fightstage select-none text-white">
+        {/* Battlefield */}
+        {view3d && liveState && (
+          <Board3dBackdrop
+            room={room3d}
+            board={board3d}
+            width={gridW}
+            height={gridH}
+            environment={activeEnvironment}
+            boardPack={boardArt.board}
+            cells={cells3d}
+            weather={liveState.weather}
+            fighters={fightersSteady}
+            stage={stage3d}
+            onFigures={setFigures3d}
+            onFailed={() => setFailed3d(true)}
+          />
         )}
-      </div>
-
-      {/* Battlefield */}
-      {view3d && liveState && (
-        <Board3dBackdrop
-          room={room3d}
-          board={board3d}
-          width={gridW}
-          height={gridH}
-          environment={activeEnvironment}
-          boardPack={boardArt.board}
-          cells={cells3d}
-          weather={liveState.weather}
-          fighters={fightersSteady}
-          stage={stage3d}
-          onFigures={setFigures3d}
-          onFailed={() => setFailed3d(true)}
-        />
-      )}
-      {/* A board bigger than the large one keeps squares a finger can pick and scrolls (2026-10-24). */}
-      <div
-        ref={room3d}
-        className={cn(
-          "relative z-10 flex min-h-0 flex-1 p-2 sm:p-4",
-          view3d && !bigBoard ? "overflow-hidden" : "overflow-auto",
-          gridW > 14 || gridH > 10 ? "items-start" : "items-center justify-center",
-        )}
-      >
+        {/* A board bigger than the large one keeps squares a finger can pick and scrolls (2026-10-24). */}
         <div
-          ref={board3d}
-          data-board-view={view3d ? "3d" : "flat"}
-          className="relative m-auto shrink-0"
-          style={
-            view3d
-              ? {
-                  aspectRatio: `${gridW} / ${gridH}`,
-                  // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
-                  width: bigBoard
-                    ? `max(${gridW} * 1.75rem, min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.15)))`
-                    : `min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.15))`,
-                }
-              : gridW > 14 || gridH > 10
-                ? {
-                    aspectRatio: `${gridW} / ${gridH}`,
-                    width: `max(${gridW} * 1.75rem, min(100%, calc((100vh - 14rem) * ${gridW} / ${gridH})))`,
-                  }
-                : {
-                    aspectRatio: `${gridW} / ${gridH}`,
-                    width: "min(100%, calc((100vh - 14rem) * " + gridW + " / " + gridH + "))",
-                    maxWidth: "100%",
-                  }
-          }
+          ref={room3d}
+          className={cn(
+            "gm-boardroom",
+            view3d && !bigBoard ? "overflow-hidden" : "overflow-auto",
+            gridW > 14 || gridH > 10 ? "items-start" : "items-center justify-center",
+          )}
         >
-          {/* Tile grid */}
           <div
-            // Only its squares take a click: tipped back, the browser finds the plane itself in front of some of them.
-            className={cn(
-              "pointer-events-none absolute inset-0 grid [&>button]:pointer-events-auto",
-              view3d ? "gap-0" : "gap-[2px]",
-            )}
+            ref={board3d}
+            data-board-view={view3d ? "3d" : "flat"}
+            className="relative m-auto shrink-0"
             style={{
-              ...plane3d,
-              gridTemplateColumns: `repeat(${gridW}, 1fr)`,
-              gridTemplateRows: `repeat(${gridH}, 1fr)`,
+              aspectRatio: `${gridW} / ${gridH}`,
+              // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
+              width: `max(${bigBoard ? `${gridW} * 1.75rem` : "0px"}, min(${view3d ? "var(--gm-board, 82cqw)" : "100cqw"}, calc(100cqh * ${gridW} / ${gridH}${view3d ? " * 1.15" : ""})))`,
             }}
           >
-            {liveState.grid.tiles.flatMap((row, y) =>
-              row.map((terrain, x) => {
-                const key = `${x},${y}`;
-                // Beyond the board's outline: nothing is drawn there.
-                if (liveState.grid.outside?.[y]?.[x])
-                  return <div key={key} aria-hidden="true" className="pointer-events-none" />;
-                const inMove = movementKeys.has(key);
-                const inThreat = threatKeys.has(key);
-                const isStaged = stagedMove?.x === x && stagedMove?.y === y;
-                // While a move is staged, mark the unit's REAL tile so the preview
-                // reads as "came from here, not committed yet".
-                const isMoveOrigin = !!stagedMove && !!selectedUnit && selectedUnit.x === x && selectedUnit.y === y;
-                const isInspected = inspectTile?.x === x && inspectTile?.y === y;
-                const icon = resolveTerrainIcon(activeEnvironment, terrain);
-                const height = elevationAt(liveState.grid, x, y);
-                const art = boardArt.board
-                  ? boardCellArt(
-                      boardArt,
-                      { x, y, terrain, height },
-                      (cx, cy) => liveState.grid.tiles[cy]?.[cx] ?? "plains",
-                      liveState.grid.width,
-                      liveState.grid.height,
-                    )
-                  : null;
-                return (
-                  <button
-                    type="button"
-                    key={key}
-                    data-tile={key}
-                    onClick={() => {
-                      // A square somebody stands on is a click on them: stood up, a token leaves most of its square bare.
-                      const here = renderUnits.find((u) => u.x === x && u.y === y && u.hp > 0);
-                      if (here && (ui.kind === "target" || here.unit.id !== selectedUnitId)) pressUnit(here.unit);
-                      else onTileClick(x, y);
-                    }}
-                    className={cn(
-                      "group relative overflow-hidden rounded-[3px] transition-all duration-150",
-                      isInspected && "ring-1 ring-white/70",
-                    )}
-                    style={
-                      view3d
-                        ? { transform: lift3d(terrain === "water" ? 0 : height) }
-                        : { backgroundColor: palette[terrain] + TILE_ALPHA, boxShadow: tileShadow(terrain) }
-                    }
-                    title={tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`)}
-                    aria-label={localizeUi(
-                      height > 0 ? "ui.game.tacticalcombatui.tileLabelHeight" : "ui.game.tacticalcombatui.tileLabel",
-                      {
-                        terrain: tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`),
-                        height,
-                        row: y + 1,
-                        column: x + 1,
-                      },
-                    )}
-                  >
-                    {view3d ? null : art?.ground ? (
-                      // The pack's ground, then its edge blocks over it, a quarter of a corner each.
-                      <>
-                        <span className="pointer-events-none absolute inset-0" style={boardSliceStyle(art.ground)} />
-                        {art.edges.map(({ quarter, slice }) => (
+            {/* Tile grid */}
+            <div
+              // Only its squares take a click: tipped back, the browser finds the plane itself in front of some of them.
+              className={cn(
+                "pointer-events-none absolute inset-0 grid [&>button]:pointer-events-auto",
+                view3d ? "gap-0" : "gap-[2px]",
+              )}
+              style={{
+                ...plane3d,
+                gridTemplateColumns: `repeat(${gridW}, 1fr)`,
+                gridTemplateRows: `repeat(${gridH}, 1fr)`,
+              }}
+            >
+              {liveState.grid.tiles.flatMap((row, y) =>
+                row.map((terrain, x) => {
+                  const key = `${x},${y}`;
+                  // Beyond the board's outline: nothing is drawn there.
+                  if (liveState.grid.outside?.[y]?.[x])
+                    return <div key={key} aria-hidden="true" className="pointer-events-none" />;
+                  const inMove = movementKeys.has(key);
+                  const inThreat = threatKeys.has(key);
+                  const isStaged = stagedMove?.x === x && stagedMove?.y === y;
+                  // While a move is staged, mark the unit's REAL tile so the preview
+                  // reads as "came from here, not committed yet".
+                  const isMoveOrigin = !!stagedMove && !!selectedUnit && selectedUnit.x === x && selectedUnit.y === y;
+                  const isInspected = inspectTile?.x === x && inspectTile?.y === y;
+                  const icon = resolveTerrainIcon(activeEnvironment, terrain);
+                  const height = elevationAt(liveState.grid, x, y);
+                  const art = boardArt.board
+                    ? boardCellArt(
+                        boardArt,
+                        { x, y, terrain, height },
+                        (cx, cy) => liveState.grid.tiles[cy]?.[cx] ?? "plains",
+                        liveState.grid.width,
+                        liveState.grid.height,
+                      )
+                    : null;
+                  return (
+                    <button
+                      type="button"
+                      key={key}
+                      data-tile={key}
+                      onClick={() => {
+                        // A square somebody stands on is a click on them: stood up, a token leaves most of its square bare.
+                        const here = renderUnits.find((u) => u.x === x && u.y === y && u.hp > 0);
+                        if (here && (ui.kind === "target" || here.unit.id !== selectedUnitId)) pressUnit(here.unit);
+                        else onTileClick(x, y);
+                      }}
+                      className={cn(
+                        "group relative overflow-hidden rounded-[3px] transition-all duration-150",
+                        isInspected && "ring-1 ring-white/70",
+                      )}
+                      style={
+                        view3d
+                          ? { transform: lift3d(terrain === "water" ? 0 : height) }
+                          : { backgroundColor: palette[terrain] + TILE_ALPHA, boxShadow: tileShadow(terrain) }
+                      }
+                      title={tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`)}
+                      aria-label={localizeUi(
+                        height > 0 ? "ui.game.tacticalcombatui.tileLabelHeight" : "ui.game.tacticalcombatui.tileLabel",
+                        {
+                          terrain: tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`),
+                          height,
+                          row: y + 1,
+                          column: x + 1,
+                        },
+                      )}
+                    >
+                      {view3d ? null : art?.ground ? (
+                        // The pack's ground, then its edge blocks over it, a quarter of a corner each.
+                        <>
+                          <span className="pointer-events-none absolute inset-0" style={boardSliceStyle(art.ground)} />
+                          {art.edges.map(({ quarter, slice }) => (
+                            <span
+                              key={quarter}
+                              className={cn(
+                                "pointer-events-none absolute h-1/2 w-1/2",
+                                quarter % 2 ? "left-1/2" : "left-0",
+                                quarter > 1 ? "top-1/2" : "top-0",
+                              )}
+                              style={boardSliceStyle(slice)}
+                            />
+                          ))}
+                          {art.rim && (
+                            <span className="pointer-events-none absolute inset-0" style={boardSliceStyle(art.rim)} />
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          {/* Painted terrain texture (rotated per-tile for variety) */}
                           <span
-                            key={quarter}
-                            className={cn(
-                              "pointer-events-none absolute h-1/2 w-1/2",
-                              quarter % 2 ? "left-1/2" : "left-0",
-                              quarter > 1 ? "top-1/2" : "top-0",
-                            )}
-                            style={boardSliceStyle(slice)}
+                            className="pointer-events-none absolute inset-0"
+                            style={{
+                              backgroundImage: `url(${TILE_TEXTURES[terrain]})`,
+                              backgroundSize: "cover",
+                              backgroundPosition: "center",
+                              transform: `rotate(${((x * 7 + y * 13) % 4) * 90}deg) scale(1.03)`,
+                            }}
                           />
-                        ))}
-                        {art.rim && (
-                          <span className="pointer-events-none absolute inset-0" style={boardSliceStyle(art.rim)} />
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        {/* Painted terrain texture (rotated per-tile for variety) */}
+                          {/* Environment palette tint over the texture */}
+                          <span
+                            className="pointer-events-none absolute inset-0"
+                            style={{ backgroundColor: palette[terrain] + tileTintAlpha }}
+                          />
+                        </>
+                      )}
+                      {/* Top-light depth gradient */}
+                      {!view3d && (
+                        <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/25" />
+                      )}
+                      {/* Raised ground (combat C6b): lighter a level, marked in the corner. */}
+                      {height > 0 && !view3d && (
+                        <span className="pointer-events-none absolute inset-0" style={heightWash(height)}>
+                          <span className="absolute right-0.5 top-0 text-[0.5em] font-bold leading-none text-white/75">
+                            {"▲".repeat(Math.min(height, 3))}
+                          </span>
+                        </span>
+                      )}
+                      {/* Water shimmer (CSS only) */}
+                      {terrain === "water" && !view3d && (
                         <span
                           className="pointer-events-none absolute inset-0"
                           style={{
-                            backgroundImage: `url(${TILE_TEXTURES[terrain]})`,
-                            backgroundSize: "cover",
-                            backgroundPosition: "center",
-                            transform: `rotate(${((x * 7 + y * 13) % 4) * 90}deg) scale(1.03)`,
+                            background:
+                              "linear-gradient(115deg, transparent 30%, rgba(125,211,252,0.35) 50%, transparent 70%)",
+                            backgroundSize: "200% 200%",
+                            animation: "tc-shimmer 3.5s linear infinite",
                           }}
                         />
-                        {/* Environment palette tint over the texture */}
-                        <span
-                          className="pointer-events-none absolute inset-0"
-                          style={{ backgroundColor: palette[terrain] + tileTintAlpha }}
-                        />
-                      </>
-                    )}
-                    {/* Top-light depth gradient */}
-                    {!view3d && (
-                      <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/25" />
-                    )}
-                    {/* Raised ground (combat C6b): lighter a level, marked in the corner. */}
-                    {height > 0 && !view3d && (
-                      <span className="pointer-events-none absolute inset-0" style={heightWash(height)}>
-                        <span className="absolute right-0.5 top-0 text-[0.5em] font-bold leading-none text-white/75">
-                          {"▲".repeat(Math.min(height, 3))}
+                      )}
+                      {icon && !view3d && (
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[0.7em] opacity-45">
+                          {icon}
                         </span>
-                      </span>
-                    )}
-                    {/* Water shimmer (CSS only) */}
-                    {terrain === "water" && !view3d && (
-                      <span
-                        className="pointer-events-none absolute inset-0"
-                        style={{
-                          background:
-                            "linear-gradient(115deg, transparent 30%, rgba(125,211,252,0.35) 50%, transparent 70%)",
-                          backgroundSize: "200% 200%",
-                          animation: "tc-shimmer 3.5s linear infinite",
-                        }}
-                      />
-                    )}
-                    {icon && !view3d && (
-                      <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[0.7em] opacity-45">
-                        {icon}
-                      </span>
-                    )}
-                    {inMove && !isStaged && (
-                      <span
-                        className="pointer-events-none absolute inset-0 bg-[var(--primary)]/40 ring-1 ring-inset ring-[var(--primary)]/60"
-                        style={{ animation: "tc-move-range 1.5s ease-in-out infinite" }}
-                      />
-                    )}
-                    {inThreat && (
-                      <span className="pointer-events-none absolute inset-0 bg-[var(--destructive)]/20 ring-1 ring-inset ring-[var(--destructive)]/30" />
-                    )}
-                    {isStaged && (
-                      <span className="pointer-events-none absolute inset-0 animate-pulse bg-[var(--primary)]/50 ring-2 ring-inset ring-[var(--primary)]" />
-                    )}
-                    {isMoveOrigin && (
-                      <span className="pointer-events-none absolute inset-0 rounded-[3px] border-2 border-dashed border-[var(--primary)]/80" />
-                    )}
-                  </button>
-                );
-              }),
-            )}
-          </div>
+                      )}
+                      {inMove && !isStaged && (
+                        <span
+                          className="pointer-events-none absolute inset-0 bg-[var(--gm-mp)]/35 ring-1 ring-inset ring-[var(--gm-mp)]/80"
+                          style={{ animation: "tc-move-range 1.5s ease-in-out infinite" }}
+                        />
+                      )}
+                      {inThreat && (
+                        <span className="pointer-events-none absolute inset-0 bg-[var(--destructive)]/20 ring-1 ring-inset ring-[var(--destructive)]/30" />
+                      )}
+                      {isStaged && (
+                        <span className="pointer-events-none absolute inset-0 animate-pulse bg-[var(--primary)]/50 ring-2 ring-inset ring-[var(--primary)]" />
+                      )}
+                      {isMoveOrigin && (
+                        <span className="pointer-events-none absolute inset-0 rounded-[3px] border-2 border-dashed border-[var(--primary)]/80" />
+                      )}
+                    </button>
+                  );
+                }),
+              )}
+            </div>
 
-          {/* Unit tokens (KO'd units exit-fade off the board), on a plane of their own over the squares' */}
-          <div className="pointer-events-none absolute inset-0 [&>button]:pointer-events-auto" style={plane3d}>
-            <AnimatePresence>
-              {renderUnits.map(({ unit, x, y, hp, staged }) => {
-                // An enemy with no picture of its own is drawn with its creature art when the pack has it.
-                const creature =
-                  unit.side === "party"
-                    ? partySpriteArt(unit.id, unit.name, resolveSprite(unit.sprite).kind !== "url")
-                    : resolveSprite(unit.sprite).kind !== "url"
-                      ? foeFigure(
-                          creaturePacks,
-                          kitId,
-                          { name: unit.name, emoji: unit.sprite, kind: unit.foeKind },
-                          String(liveState?.seed ?? ""),
-                          unit.id,
-                        )
-                      : null;
-                const isSel = selectedUnitId === unit.id;
-                const isTarget = ui.kind === "target" && targetIds.has(unit.id);
-                const isForecastTarget = forecastTargetId === unit.id;
-                const ready =
-                  !isSel &&
-                  isPlayerPhase &&
-                  unit.side === "party" &&
-                  !unit.hasActed &&
-                  !unit.hasMoved &&
-                  (!liveState.initiative || unit.id === currentActor?.id);
-                return (
-                  <UnitToken
-                    key={unit.id}
-                    unit={unit}
-                    hp={hp}
-                    figure={view3d && figures3d.has(unit.id)}
-                    art={
-                      creature
-                        ? {
-                            pack: creature.pack,
-                            creature: creature.creature,
-                            variant: creatureArtVariant(creature.creature, String(liveState?.seed ?? ""), unit.id),
-                            facing: facings.get(unit.id) ?? "down",
-                            // A flier is drawn in its flying art (1.352).
-                            flying: unit.movementMode === "fly",
-                          }
-                        : undefined
-                    }
-                    gridW={gridW}
-                    gridH={gridH}
-                    x={x}
-                    y={y}
-                    seeThrough={view3d && board3dHides(turn3d, x, y, (cx, cy) => standing3d.has(`${cx},${cy}`))}
-                    behind={view3d && standing3d.has(board3dFront(turn3d, x, y).join())}
-                    stand={
-                      view3d
-                        ? lift3d(
-                            board3dSeen(turn3d, x, y, ground3d(x, y), (cx, cy) =>
-                              standing3d.has(`${cx},${cy}`) ? ground3d(cx, cy) : null,
-                            ),
+            {/* Unit tokens (KO'd units exit-fade off the board), on a plane of their own over the squares' */}
+            <div className="pointer-events-none absolute inset-0 [&>button]:pointer-events-auto" style={plane3d}>
+              <AnimatePresence>
+                {renderUnits.map(({ unit, x, y, hp, staged }) => {
+                  // An enemy with no picture of its own is drawn with its creature art when the pack has it.
+                  const creature =
+                    unit.side === "party"
+                      ? partySpriteArt(unit.id, unit.name, resolveSprite(unit.sprite).kind !== "url")
+                      : resolveSprite(unit.sprite).kind !== "url"
+                        ? foeFigure(
+                            creaturePacks,
+                            kitId,
+                            { name: unit.name, emoji: unit.sprite, kind: unit.foeKind },
+                            String(liveState?.seed ?? ""),
+                            unit.id,
                           )
-                        : undefined
-                    }
-                    selected={isSel}
-                    targetable={isTarget}
-                    forecastTarget={isForecastTarget}
-                    preview={staged}
-                    ready={ready}
-                    ariaLabel={localizeUi("ui.game.tacticalcombatui.unitLabel", {
-                      name: unit.name,
-                      movement: localizeUi(movementLabelKey(unit.movementMode)),
-                      hp,
-                      maxHp: unit.maxHp,
-                      row: y + 1,
-                      column: x + 1,
-                    })}
-                    onClick={(event) => {
-                      // Stood up, a foe covers much of the square behind it: while a move is being picked, a click there
-                      // is one on that square when it may be moved to. (An ally is picked instead, as everywhere.)
-                      if (view3d && event.detail > 0 && unit.side !== "party" && ui.kind !== "target") {
-                        const under = document
-                          .elementsFromPoint(event.clientX, event.clientY)
-                          .find((el) => el instanceof HTMLElement && el.dataset.tile) as HTMLElement | undefined;
-                        const spot = under?.dataset.tile;
-                        if (spot && spot !== `${x},${y}` && movementKeys.has(spot)) {
-                          const [tx, ty] = spot.split(",").map(Number);
-                          onTileClick(tx!, ty!);
-                          return;
-                        }
+                        : null;
+                  const isSel = (selectedUnitId ?? markedId) === unit.id;
+                  const isTarget = ui.kind === "target" && targetIds.has(unit.id);
+                  const isForecastTarget = forecastTargetId === unit.id;
+                  const ready =
+                    !isSel &&
+                    isPlayerPhase &&
+                    unit.side === "party" &&
+                    !unit.hasActed &&
+                    !unit.hasMoved &&
+                    (!liveState.initiative || unit.id === currentActor?.id);
+                  return (
+                    <UnitToken
+                      key={unit.id}
+                      unit={unit}
+                      hp={hp}
+                      figure={view3d && figures3d.has(unit.id)}
+                      art={
+                        creature
+                          ? {
+                              pack: creature.pack,
+                              creature: creature.creature,
+                              variant: creatureArtVariant(creature.creature, String(liveState?.seed ?? ""), unit.id),
+                              facing: facings.get(unit.id) ?? "down",
+                              // A flier is drawn in its flying art (1.352).
+                              flying: unit.movementMode === "fly",
+                            }
+                          : undefined
                       }
-                      pressUnit(unit);
-                    }}
-                  />
-                );
-              })}
-            </AnimatePresence>
+                      gridW={gridW}
+                      gridH={gridH}
+                      x={x}
+                      y={y}
+                      seeThrough={view3d && board3dHides(turn3d, x, y, (cx, cy) => standing3d.has(`${cx},${cy}`))}
+                      behind={view3d && standing3d.has(board3dFront(turn3d, x, y).join())}
+                      stand={
+                        view3d
+                          ? lift3d(
+                              board3dSeen(turn3d, x, y, ground3d(x, y), (cx, cy) =>
+                                standing3d.has(`${cx},${cy}`) ? ground3d(cx, cy) : null,
+                              ),
+                            )
+                          : undefined
+                      }
+                      selected={isSel}
+                      targetable={isTarget}
+                      forecastTarget={isForecastTarget}
+                      preview={staged}
+                      ready={ready}
+                      ariaLabel={localizeUi("ui.game.tacticalcombatui.unitLabel", {
+                        name: unit.name,
+                        movement: localizeUi(movementLabelKey(unit.movementMode)),
+                        hp,
+                        maxHp: unit.maxHp,
+                        row: y + 1,
+                        column: x + 1,
+                      })}
+                      onClick={(event) => {
+                        // Stood up, a foe covers much of the square behind it: while a move is being picked, a click there
+                        // is one on that square when it may be moved to. (An ally is picked instead, as everywhere.)
+                        if (view3d && event.detail > 0 && unit.side !== "party" && ui.kind !== "target") {
+                          const under = document
+                            .elementsFromPoint(event.clientX, event.clientY)
+                            .find((el) => el instanceof HTMLElement && el.dataset.tile) as HTMLElement | undefined;
+                          const spot = under?.dataset.tile;
+                          if (spot && spot !== `${x},${y}` && movementKeys.has(spot)) {
+                            const [tx, ty] = spot.split(",").map(Number);
+                            onTileClick(tx!, ty!);
+                            return;
+                          }
+                        }
+                        pressUnit(unit);
+                      }}
+                    />
+                  );
+                })}
+              </AnimatePresence>
 
-            {/* Floating damage popups */}
-            <AnimatePresence>
-              {popups.map((p) => {
-                const left = ((p.x + 0.5) / gridW) * 100;
-                const top = ((p.y + 0.5) / gridH) * 100;
-                return (
-                  <motion.div
-                    key={p.id}
-                    initial={{ opacity: 0, y: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, y: -24, scale: p.tone === "crit" ? 1.35 : 1 }}
-                    exit={{ opacity: 0, y: -38 }}
-                    transition={{ duration: 0.5 }}
-                    className={cn(
-                      "pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
-                      p.tone === "damage" && "text-red-300",
-                      p.tone === "crit" && "text-amber-300",
-                      p.tone === "heal" && "text-emerald-300",
-                      p.tone === "miss" && "text-white/70 italic",
-                      p.tone === "status" && "text-violet-300 text-xs",
-                    )}
-                    style={{ left: `${left}%`, top: `${top}%` }}
-                  >
-                    {p.text}
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+              {/* Floating damage popups */}
+              <AnimatePresence>
+                {popups.map((p) => {
+                  const left = ((p.x + 0.5) / gridW) * 100;
+                  const top = ((p.y + 0.5) / gridH) * 100;
+                  return (
+                    <motion.div
+                      key={p.id}
+                      initial={{ opacity: 0, y: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, y: -24, scale: p.tone === "crit" ? 1.35 : 1 }}
+                      exit={{ opacity: 0, y: -38 }}
+                      transition={{ duration: 0.5 }}
+                      className={cn(
+                        "pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
+                        p.tone === "damage" && "text-red-300",
+                        p.tone === "crit" && "text-amber-300",
+                        p.tone === "heal" && "text-emerald-300",
+                        p.tone === "miss" && "text-white/70 italic",
+                        p.tone === "status" && "text-violet-300 text-xs",
+                      )}
+                      style={{ left: `${left}%`, top: `${top}%` }}
+                    >
+                      {p.text}
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
-
-        {/* Whose phase it is: a small label at the board's top edge. A coloured band over the middle hid the fighters. */}
-        <AnimatePresence>
-          {banner && (
-            <motion.div
-              key={banner.text}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="pointer-events-none absolute inset-x-0 top-2 z-30 flex justify-center px-2"
-            >
-              <span
-                data-combat-phase={banner.tone}
-                className="max-w-full truncate rounded-full border border-white/15 bg-black/75 px-3 py-1 text-xs font-semibold text-white shadow-lg"
-              >
-                {banner.text}
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
-      {!directed && (
-        <div className="relative z-10">
-          <CombatWeatherSummary weather={liveState.weather} tactical />
-        </div>
-      )}
-
-      {ui.kind === "idle" && (
-        <CombatAiControls
-          party={liveState.units.filter((u) => u.side === "party")}
-          defaultController="manual"
-          locked={!playerPhase || animating}
-          onChange={(unitId, controller) => sendAction({ type: "control", unitId, controller })}
-          onOrders={(unitId, orders) => sendAction({ type: "orders", unitId, orders })}
-          className={GAME_SECTION_CLASS}
-        />
-      )}
-
-      {/* Inspect card (terrain + unit) — draggable within the battle surface. */}
-      {inspectTile && !outcome && (
-        <ClassLabels.Provider value={directed?.classLabels}>
-          <TileInspect
-            tileWords={tileWords}
-            state={liveState}
-            tile={inspectTile}
-            onClose={() => setInspectTile(null)}
-            constraintsRef={rootRef}
-          />
-        </ClassLabels.Provider>
-      )}
-
-      {/* Action menu / target forecast (bottom sheet on mobile, side card on desktop) */}
-      {isPlayerPhase && selectedUnit && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:justify-end sm:p-4">
-          <motion.div
-            drag
-            dragMomentum={false}
-            dragElastic={0}
-            dragConstraints={rootRef}
-            style={{ x: actionMenuX, y: actionMenuY }}
-            data-game-section="tactical-actions"
-            className={cn(
-              TACTICAL_PANEL_CLASS,
-              "pointer-events-auto w-full max-w-md rounded-2xl border border-[var(--border)] p-3 shadow-2xl backdrop-blur-md sm:w-72",
+      {!outcomeShown && (
+        <div className="gm-fighttop" data-game-section="tactical-status">
+          <div className="gm-turnbox">
+            <h2>
+              {currentActor
+                ? localizeUi("ui.game.tacticalcombatui.unitsTurn", { name: currentActor.name })
+                : localizeUi(liveState.phase === "player" ? "game.fight.yourTurn" : "game.fight.enemyTurn")}
+            </h2>
+            <span>{localizeUi("game.fight.round", { round: liveState.round })}</span>
+            {!liveState.initiative && liveState.phase === "player" && (
+              <span className="gm-muted">{localizeUi("game.fight.toAct", { count: left })}</span>
             )}
-          >
-            <div className="mb-2 flex cursor-grab items-center justify-between active:cursor-grabbing">
-              <span className="flex min-w-0 items-center text-sm font-bold text-white">
-                <GripVertical className="mr-1 h-3 w-3 shrink-0 text-white/40" />
-                {selectedUnit.isPlayer && <Crown className="mr-1 inline h-3.5 w-3.5 shrink-0 text-amber-300" />}
-                <span className="truncate">{selectedUnit.name}</span>
-              </span>
-              <button
-                type="button"
-                onClick={resetSelection}
-                aria-label={localizeUi("ui.game.tacticalcombatui.closeActions")}
-                title={localizeUi("ui.game.tacticalcombatui.closeActions")}
-                className="text-white/70 hover:text-white"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {/* Action menu */}
-            {ui.kind === "unit" && (
-              <>
-                {selectedUnit.hasMoved && !selectedUnit.hasActed && (
-                  <p className="mb-2 flex items-center gap-1.5 rounded-lg bg-white/5 px-2 py-1.5 text-[0.7rem] italic text-white/70">
-                    <Footprints className="h-3.5 w-3.5 text-[var(--primary)]" />
-                    {localizeUi("ui.game.tacticalcombatui.alreadyMovedChooseAnAction")}
-                  </p>
-                )}
-                <div className="grid grid-cols-3 gap-1.5">
-                  {stagedMove && !selectedUnit.hasMoved && (
-                    <ActionButton
-                      icon={Footprints}
-                      label={localizeUi("ui.game.tacticalcombatui.confirmMove")}
-                      color="text-[var(--primary)]"
-                      onClick={commitMove}
-                      disabled={animating}
-                    />
-                  )}
-                  {getTargetsInRange(stagedState ?? liveState, selectedUnit.id, stagedMove ?? undefined).length > 0 && (
-                    <ActionButton
-                      icon={Sword}
-                      label={localizeUi("ui.game.tacticalcombatui.attack")}
-                      color="text-[var(--destructive)]"
-                      onClick={() => chooseAction("attack")}
-                      disabled={animating}
-                    />
-                  )}
-                  {selectedUnit.skills.some((skill) => !skill.reaction) && (
-                    <ActionButton
-                      icon={Sparkles}
-                      label={localizeUi("ui.game.gamecharactersheet.skills")}
-                      color="text-[var(--primary)]"
-                      onClick={() => chooseAction("skills")}
-                      disabled={animating}
-                    />
-                  )}
-                  <ActionButton
-                    icon={Backpack}
-                    label={localizeUi("ui.game.tacticalcombatui.item")}
-                    color="text-emerald-300"
-                    onClick={() => chooseAction("item")}
-                    disabled={animating || (directed && directed.items.length === 0)}
-                  />
-                  <ActionButton
-                    icon={Shield}
-                    label={localizeUi("ui.game.tacticalcombatui.defend")}
-                    color="text-amber-300"
-                    onClick={() => chooseAction("defend")}
-                    disabled={animating}
-                  />
-                  <ActionButton
-                    icon={Hourglass}
-                    label={localizeUi("ui.game.tacticalcombatui.wait")}
-                    color="text-white/70"
-                    onClick={() => chooseAction("wait")}
-                    disabled={animating}
-                  />
-                  {stagedMove && (
-                    <ActionButton
-                      icon={Wind}
-                      label={localizeUi("ui.game.tacticalcombatui.resetMove")}
-                      color="text-white/70"
-                      onClick={() => setStagedMove(null)}
-                      disabled={animating}
-                    />
-                  )}
-                </div>
-              </>
+            {/* What it does to the fight is told in the Fighters window. */}
+            {liveState.weather && liveState.weather.type !== "clear" && (
+              <span className="gm-muted">{localizeUi(`game.combat.weather.type.${liveState.weather.type}`)}</span>
             )}
-
-            {ui.kind === "items" && directed && (
-              <div className="flex flex-col gap-2">
-                {directed.items.map((item) => (
-                  <button
-                    key={item.name}
-                    className="min-h-11 rounded-lg border border-white/20 px-3 py-1.5 text-left text-sm text-white"
-                    onClick={() =>
-                      setUi({
-                        kind: "target",
-                        unitId: selectedUnit.id,
-                        action: "item",
-                        itemName: item.name,
-                        itemEffect: item.effect,
-                      })
-                    }
-                  >
-                    <span className="block">
-                      {item.name} ×{item.quantity}
-                    </span>
-                    {item.effect.description && item.effect.description !== item.name && (
-                      <span className="block text-xs text-white/60">{item.effect.description}</span>
-                    )}
-                  </button>
-                ))}
-                <button
-                  className="min-h-11 text-sm text-white/70"
-                  onClick={() => setUi({ kind: "unit", unitId: selectedUnit.id })}
-                >
-                  {localizeUi("ui.game.tacticalcombatui.back")}
-                </button>
-              </div>
-            )}
-            {/* Skill list */}
-            {ui.kind === "skills" && (
-              <div className="flex flex-col gap-1.5">
-                {selectedUnit.skills
-                  .filter((s) => !s.reaction)
-                  .map((skill) => {
-                    const cd = selectedUnit.skillCooldowns[skill.name] ?? 0;
-                    const ready =
-                      cd <= 0 &&
-                      !skill.unavailable &&
-                      (skill.slotLevel
-                        ? (selectedUnit.spellSlots?.[String(skill.slotLevel)] ?? 0) > 0
-                        : selectedUnit.mp >= skill.mpCost) &&
-                      !animating;
-                    return (
-                      <button
-                        type="button"
-                        key={skill.id ?? skill.name}
-                        disabled={!ready}
-                        onClick={() => chooseSkill(skill)}
-                        className={cn(
-                          "flex flex-wrap items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs transition-colors",
-                          ready
-                            ? "border-[var(--primary)]/30 bg-[var(--primary)]/10 text-white hover:bg-[var(--primary)]/20"
-                            : "border-white/10 bg-white/5 text-white/40",
-                        )}
-                      >
-                        <span className="font-semibold">{skill.name}</span>
-                        <span className="flex items-center gap-1.5 text-[0.65rem] text-white/70">
-                          <span className="uppercase">{skill.type}</span>
-                          {(skill.slotLevel || skill.mpCost > 0) && (
-                            <span className="text-sky-300">
-                              {skill.slotLevel
-                                ? localizeUi("game.combat.director.slotCost", { level: skill.slotLevel })
-                                : localizeUi("game.combat.director.mpCost", { amount: skill.mpCost })}
-                            </span>
-                          )}
-                          {skill.estimate ? (
-                            <span className="text-rose-200">{marinaraSkillEstimateLabel(skill, localizeUi)}</span>
-                          ) : null}
-                          {skill.staminaCost ? (
-                            <span className="text-emerald-300">
-                              {localizeUi("game.combat.marinara.staminaCost", { amount: skill.staminaCost })}
-                            </span>
-                          ) : null}
-                          {skill.readyIn ? (
-                            <span className="text-amber-300">
-                              {localizeUi("game.combat.marinara.readyIn", { turns: skill.readyIn })}
-                            </span>
-                          ) : null}
-                          {cd > 0 && (
-                            <span className="text-amber-300">
-                              {localizeUi("ui.game.tacticalcombatui.cd")} {cd}
-                            </span>
-                          )}
-                        </span>
-                        {skill.description && (
-                          <span className="mt-0.5 block w-full text-[0.65rem] leading-snug text-white/60">
-                            {skill.description}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                <button
-                  type="button"
-                  onClick={() => setUi({ kind: "unit", unitId: selectedUnit.id })}
-                  className="mt-1 text-center text-xs text-white/70 hover:text-white"
-                >
-                  {localizeUi("ui.game.tacticalcombatui.back")}
-                </button>
-              </div>
-            )}
-
-            {/* Target / forecast */}
-            {ui.kind === "target" && (
-              <div className="flex flex-col gap-2">
-                <p className="text-xs font-semibold text-white/70">
-                  {ui.action === "attack"
-                    ? localizeUi("ui.game.tacticalcombatui.selectATarget")
-                    : ui.action === "item"
-                      ? itemScope === "enemy"
-                        ? localizeUi("ui.game.tacticalcombatui.selectAnEnemy")
-                        : itemScope === "self"
-                          ? localizeUi("game.combat.target.selectSelf")
-                          : itemScope === "any"
-                            ? localizeUi("ui.game.tacticalcombatui.selectATarget")
-                            : localizeUi("ui.game.tacticalcombatui.selectAnAlly")
-                      : ui.skill?.type === "attack"
-                        ? localizeUi("ui.game.tacticalcombatui.selectATarget")
-                        : ui.skill?.type === "debuff"
-                          ? localizeUi("ui.game.tacticalcombatui.selectAnEnemy")
-                          : localizeUi("ui.game.tacticalcombatui.selectAnAlly")}
-                </p>
-                {targetIds.size === 0 && (
-                  <p className="text-xs italic text-white/70">
-                    {(() => {
-                      if (ui.action === "item") {
-                        if (itemScope === "enemy") return localizeUi("game.combat.target.noEnemies");
-                        if (itemScope === "self") return localizeUi("game.combat.target.selfUnavailable");
-                        if (itemScope === "any") return localizeUi("game.combat.target.noTargets");
-                        return localizeUi("game.combat.target.noAllies");
-                      }
-                      const isAttack = ui.action === "attack" || (ui.action === "skill" && ui.skill?.type === "attack");
-                      if (isAttack) {
-                        const range = selectedUnit.attackRange;
-                        const rng = range.min === range.max ? `${range.min}` : `${range.min}-${range.max}`;
-                        if (range.min > 1) {
-                          const cls = unitClassOf(selectedUnit);
-                          const plural = `${CLASS_PROFILES[cls].label.toLowerCase()}s`;
-                          return `No targets in range ${rng} — ${plural} can't strike adjacent foes.`;
-                        }
-                        return `No targets in range ${rng}.`;
-                      }
-                      if (ui.action === "skill" && ui.skill?.type === "debuff") return "No enemies in range.";
-                      return "No allies in range.";
-                    })()}
-                  </p>
-                )}
-
-                {forecast && forecastTargetId && (
-                  <ClassLabels.Provider value={directed?.classLabels}>
-                    <ForecastPanel
-                      forecast={forecast}
-                      attacker={selectedUnit}
-                      defender={liveState.units.find((u) => u.id === forecastTargetId) ?? null}
-                    />
-                  </ClassLabels.Provider>
-                )}
-
-                <div className="flex gap-2">
-                  {forecast && forecastTargetId && (
-                    <button
-                      type="button"
-                      onClick={confirmTarget}
-                      disabled={animating}
-                      className={cn(
-                        "flex-1 rounded-lg border border-[var(--destructive)]/50 bg-[var(--destructive)] px-3 py-2 text-sm font-bold text-[var(--destructive-foreground)] transition-[filter] enabled:hover:brightness-95",
-                        animating && "cursor-not-allowed opacity-40",
-                      )}
-                    >
-                      {localizeUi("ui.game.tacticalcombatui.confirm")}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setForecastTargetId(null);
-                      setUi({ kind: "unit", unitId: selectedUnit.id });
-                    }}
-                    className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-white/70 hover:bg-white/10"
-                  >
-                    {localizeUi("ui.noodle.noodlerframe.back")}
-                  </button>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </div>
-      )}
-
-      {/* Combat log drawer */}
-      {logOpen && (
-        // Over the outcome screen too, when opened from it.
-        <div className={cn("absolute inset-0 flex", outcome ? "z-[60]" : "z-40")} onClick={() => setLogOpen(false)}>
-          <div
-            data-game-section="tactical-log"
-            className={cn(
-              TACTICAL_PANEL_CLASS,
-              "ml-auto h-full w-full max-w-sm border-l border-[var(--border)] backdrop-blur",
-            )}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-              <span className="text-sm font-bold">{localizeUi("ui.game.gamecombatui.combatLog")}</span>
-              <button type="button" onClick={() => setLogOpen(false)} className="text-white/70 hover:text-white">
-                <X size={18} />
-              </button>
-            </div>
-            <div ref={logBox} className="h-[calc(100%-3.25rem)] overflow-y-auto px-4 py-3 text-xs leading-relaxed">
-              {liveState.log.map((ev, i) =>
-                ev.kind === "reasoning" && !debugMode ? null : (
-                  <p
-                    key={i}
-                    className={cn(
-                      "border-b border-white/5 py-1",
-                      ev.kind === "phase" && "font-bold text-amber-200",
-                      ev.kind === "crit" && "font-semibold text-amber-300",
-                      ev.kind === "defeat" && "text-red-300",
-                      ev.kind === "heal" && "text-emerald-300",
-                      ev.kind === "miss" && "italic text-white/70",
-                    )}
-                  >
-                    {ev.message ? localizeUi(ev.message.key, { ...ev.message.params, defaultValue: ev.text }) : ev.text}
-                    {ev.message?.suffixKey && ` ${localizeUi(ev.message.suffixKey)}`}
-                  </p>
-                ),
-              )}
-            </div>
           </div>
-        </div>
-      )}
-
-      {/* Flee confirm */}
-      {fleeConfirm && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div
-            data-game-section="tactical-confirm"
-            className={cn(
-              TACTICAL_PANEL_CLASS,
-              "w-full max-w-xs rounded-2xl border border-[var(--border)] p-5 text-center",
+          {liveState.initiative && (
+            <FightOrder
+              label={localizeUi("ui.game.tacticalcombatui.turnOrder")}
+              order={turnsAhead(liveState.initiative.order, currentActor?.id).flatMap((id) => {
+                const one = person(id);
+                return one && one.hp > 0 ? [one] : [];
+              })}
+              party={ours}
+            />
+          )}
+          <div className="gm-fighttools">
+            {boardTools.map((tool) => (
+              <button
+                key={tool.id}
+                type="button"
+                className="gm-hint"
+                aria-pressed={"pressed" in tool ? tool.pressed : undefined}
+                onClick={tool.run}
+              >
+                <Key name={tool.cap} />
+                {tool.label}
+              </button>
+            ))}
+            {liveState.phase === "player" && (
+              <button type="button" className="gm-hint is-endturn" disabled={animating} onClick={askEndTurn}>
+                <Key name="Space" />
+                {localizeUi("game.fight.endTurn")}
+              </button>
             )}
-          >
-            <Flag className="mx-auto mb-2 h-6 w-6 text-amber-300" />
-            <p className="mb-4 text-sm text-white/90">
-              {localizeUi("ui.game.tacticalcombatui.retreatFromThisBattleTheGmWillNarrateYour")}
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={confirmFlee}
-                className="flex-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/20 px-3 py-2 text-sm font-bold text-[var(--mari-tactical-primary-text)] transition-colors hover:bg-[var(--primary)]/30"
-              >
-                {localizeUi("ui.game.tacticalcombatui.flee")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setFleeConfirm(false)}
-                className="flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-white/70 hover:bg-white/10"
-              >
-                {localizeUi("ui.game.tacticalcombatui.stay")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Restart confirm (patterned after the flee confirm) */}
-      {restartConfirm && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div
-            data-game-section="tactical-confirm"
-            className={cn(
-              TACTICAL_PANEL_CLASS,
-              "w-full max-w-xs rounded-2xl border border-[var(--border)] p-5 text-center",
-            )}
-          >
-            <RotateCcw className="mx-auto mb-2 h-6 w-6 text-[var(--primary)]" />
-            <p className="mb-4 text-sm text-white/90">
-              {localizeUi("ui.game.tacticalcombatui.restartCurrentBattlefield")}
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setRestartConfirm(false);
-                  restartBattle();
-                }}
-                className="flex-1 rounded-lg border border-[var(--destructive)]/40 bg-[var(--destructive)]/20 px-3 py-2 text-sm font-bold text-[var(--mari-tactical-danger-text)] transition-colors hover:bg-[var(--destructive)]/30"
-              >
-                {localizeUi("ui.game.tacticalcombatui.restart")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setRestartConfirm(false)}
-                className="flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-white/70 hover:bg-white/10"
-              >
-                {localizeUi("ui.game.tacticalcombatui.keepFighting")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Outcome screen */}
-      {outcomeShown && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/80 p-6 text-center backdrop-blur">
-          {outcome === "victory" && <Trophy className="h-14 w-14 text-amber-300" />}
-          {outcome === "defeat" && <SkullIcon className="h-14 w-14 text-[var(--destructive)]" />}
-          {outcome === "fled" && <Wind className="h-14 w-14 text-[var(--primary)]" />}
-          <h2
-            className={cn(
-              "text-3xl font-black uppercase tracking-widest",
-              outcome === "victory" && "text-amber-300",
-              outcome === "defeat" && "text-[var(--destructive)]",
-              outcome === "fled" && "text-[var(--primary)]",
-            )}
-          >
-            {outcome === "victory"
-              ? localizeUi("ui.game.tacticalcombatui.victory")
-              : outcome === "defeat"
-                ? localizeUi("ui.game.tacticalcombatui.defeat")
-                : localizeUi("ui.game.tacticalcombatui.retreated")}
-          </h2>
-          <CombatSpoils spoils={directed?.spoils} />
-          {/* The fight's log stays readable once it is over (Codex playtests: the outcome screen hid it). */}
-          <button
-            type="button"
-            onClick={() => setLogOpen(true)}
-            className="flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/70 transition-colors hover:bg-white/10"
-          >
-            <ScrollText size={13} />
-            {localizeUi("ui.game.gamecombatui.log")}
-          </button>
-          {outcome === "defeat" ? (
-            // Defeat doesn't auto-hand off (see maybeEnd) — let the player retry or bow out.
-            <div className="flex gap-2">
-              {!directed && (
-                <button
-                  type="button"
-                  onClick={restartBattle}
-                  className="rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/20 px-4 py-2 text-sm font-bold text-[var(--primary)] transition-colors hover:bg-[var(--primary)]/30"
-                >
-                  {localizeUi("ui.game.tacticalcombatui.retryBattle")}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  const summary = buildTacticalSummary(liveState);
-                  persistSnapshot(null);
-                  onCombatEnd(summary.outcome, summary);
-                }}
-                className="rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10"
-              >
-                {localizeUi("ui.noodle.wizardfooter.continue")}
-              </button>
-            </div>
-          ) : directed ? (
             <button
-              className="min-h-11 rounded-lg bg-[var(--primary)] px-4"
-              onClick={() => onCombatEnd(buildTacticalSummary(liveState).outcome, buildTacticalSummary(liveState))}
+              type="button"
+              className="gm-round"
+              onClick={() => setOver("tools")}
+              aria-label={localizeUi("game.fight.more")}
             >
-              {localizeUi("game.combat.director.finish")}
+              <Menu size={20} aria-hidden="true" />
             </button>
-          ) : (
-            <p className="text-sm text-white/60">{localizeUi("ui.game.tacticalcombatui.returningToTheStory")}</p>
+          </div>
+          {said && (
+            <p className="gm-fightsay" role="status">
+              {said}
+            </p>
           )}
         </div>
+      )}
+
+      {!outcomeShown && (
+        <div className={cn("gm-boarddock", `is-${dockSide}`)} data-game-section="tactical-actions">
+          <div className="gm-boardtools">
+            {boardTools.map((tool) => (
+              <button
+                key={tool.id}
+                type="button"
+                aria-pressed={"pressed" in tool ? tool.pressed : undefined}
+                onClick={tool.run}
+              >
+                <span className="gm-round">
+                  <tool.icon size={20} aria-hidden="true" />
+                </span>
+                {tool.label}
+              </button>
+            ))}
+          </div>
+          {aimed && actor && ui.kind === "target" ? (
+            <FightTarget
+              title={
+                ui.action === "attack"
+                  ? localizeUi("game.fight.attacks", { name: actor.name, target: aimed.name })
+                  : localizeUi("game.fight.uses", {
+                      name: actor.name,
+                      what: ui.action === "skill" ? ui.skill?.name : ui.itemName,
+                      target: aimed.name,
+                    })
+              }
+              target={aimed}
+              odds={forecast ?? undefined}
+              counter={forecast ? (forecast.counter ?? null) : undefined}
+              estimate={
+                ui.action === "skill" && ui.skill
+                  ? marinaraSkillEstimateLabel(ui.skill, localizeUi)
+                  : ui.itemEffect?.description
+              }
+            >
+              <button type="button" className="gm-button is-primary" disabled={animating} onClick={confirmTarget}>
+                {ui.action === "attack" ? localizeUi("game.fight.command.attack") : localizeUi("game.fight.use")}
+                <Key name="Enter" />
+              </button>
+            </FightTarget>
+          ) : shownUnit && shownTile ? (
+            <UnitCard
+              unit={shownUnit}
+              person={person(shownUnit.id)!}
+              seat={ours.findIndex((one) => one.id === shownUnit.id)}
+              role={directed?.classLabels?.[shownUnit.id]}
+              state={liveState}
+              tile={shownTile}
+              tileWords={tileWords}
+            />
+          ) : null}
+          {column}
+        </div>
+      )}
+
+      {over === "tools" && (
+        <FightWindow title={localizeUi("game.fight.more")} onClose={() => setOver(null)}>
+          <ul>
+            {windows.map((one) => (
+              <li key={one.id}>
+                <button type="button" onClick={() => setOver(one.id)}>
+                  <span>{one.label}</span>
+                  <one.icon size={20} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+            {liveState.phase === "player" && (
+              <>
+                <li className="gm-onlyphone">
+                  <button type="button" disabled={animating} onClick={askEndTurn}>
+                    <span>{localizeUi("game.fight.endTurn")}</span>
+                    <Hourglass size={20} aria-hidden="true" />
+                  </button>
+                </li>
+                <li>
+                  <button type="button" disabled={animating} onClick={() => setOver("flee")}>
+                    <span>{localizeUi("game.fight.command.flee")}</span>
+                    <Wind size={20} aria-hidden="true" />
+                  </button>
+                </li>
+              </>
+            )}
+            {!directed && (
+              <li>
+                <button type="button" disabled={animating} onClick={() => setOver("restart")}>
+                  <span>{localizeUi("ui.game.tacticalcombatui.restartTheBattle")}</span>
+                  <RotateCcw size={20} aria-hidden="true" />
+                </button>
+              </li>
+            )}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setOver(null);
+                  useGameMenuStore.getState().open("main");
+                }}
+              >
+                <span>{localizeUi("game.fight.mainMenu")}</span>
+                <Menu size={20} aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
+        </FightWindow>
+      )}
+      {asking && (
+        <FightWindow title={asking.title} onClose={() => setOver(null)}>
+          <p>{asking.text}</p>
+          <div className="gm-actions" data-game-section="tactical-confirm">
+            <button type="button" className="gm-button is-primary" data-autofocus onClick={asking.run}>
+              {asking.go}
+            </button>
+            <button type="button" className="gm-button" onClick={() => setOver(null)}>
+              {localizeUi("game.fight.cancel")}
+            </button>
+          </div>
+        </FightWindow>
+      )}
+
+      {/* How it ended. A won fight outside the director goes back to the story by itself (maybeEnd). */}
+      {outcomeShown && (
+        <FightEnd
+          title={localizeUi(
+            outcomeShown === "victory"
+              ? "game.fight.victory"
+              : outcomeShown === "defeat"
+                ? "game.fight.defeat"
+                : "ui.game.tacticalcombatui.retreated",
+          )}
+          lost={outcomeShown === "defeat"}
+          note={outcomeShown === "defeat" ? localizeUi("game.combat.banner.partyFallen") : undefined}
+          onContinue={() => {
+            clearTimers();
+            const summary = buildTacticalSummary(liveState);
+            persistSnapshot(null);
+            onCombatEnd(summary.outcome, summary);
+          }}
+        >
+          <CombatSpoils spoils={directed?.spoils} />
+          <div className="gm-actions">
+            {!directed && outcomeShown === "defeat" && (
+              <button type="button" className="gm-button" onClick={restartBattle}>
+                {localizeUi("ui.game.tacticalcombatui.retryBattle")}
+              </button>
+            )}
+            {/* The fight's log stays readable once it is over (Codex playtests: the outcome screen hid it). */}
+            <button type="button" className="gm-button" onClick={() => setOver("log")}>
+              {localizeUi("game.fight.log")}
+            </button>
+          </div>
+        </FightEnd>
+      )}
+      {over === "log" && (
+        <FightWindow title={localizeUi("game.fight.log")} onClose={() => setOver(null)}>
+          <ol
+            className="gm-fightlog"
+            data-game-section="tactical-log"
+            ref={(list) => list?.lastElementChild?.scrollIntoView({ block: "nearest" })}
+          >
+            {lines.map((line) => (
+              <li key={line.id} className={cn(line.kind === "phase" && "is-status")}>
+                {line.text}
+              </li>
+            ))}
+          </ol>
+        </FightWindow>
+      )}
+      {over === "fighters" && (
+        <FightWindow title={localizeUi("game.fight.fighters")} onClose={() => setOver(null)}>
+          {directed?.notes?.map((note) => (
+            <p key={note} className="gm-muted">
+              {note}
+            </p>
+          ))}
+          <CombatWeatherSummary weather={liveState.weather} tactical />
+          <FightersList party={ours} enemies={foes} />
+          <small
+            className="gm-muted"
+            aria-label={localizeUi("ui.game.tacticalcombatui.battlefieldSummary", { value1: battlefieldSummary })}
+          >
+            {battlefieldSummary}
+          </small>
+        </FightWindow>
+      )}
+      {over === "orders" && (
+        <FightWindow title={localizeUi("game.fight.orders")} onClose={() => setOver(null)}>
+          <CombatAiControls
+            bare
+            party={liveState.units.filter((u) => u.side === "party")}
+            defaultController="manual"
+            locked={liveState.phase !== "player" || animating || (!directed && ui.kind !== "idle")}
+            onChange={(unitId, controller) => sendAction({ type: "control", unitId, controller })}
+            onOrders={(unitId, orders) => sendAction({ type: "orders", unitId, orders })}
+          />
+        </FightWindow>
       )}
     </div>
   );
+}
+
+/** The round's order from whoever's turn it is: those still to come, then those who went already. */
+function turnsAhead(order: readonly string[], current: string | undefined): string[] {
+  const at = Math.max(0, order.indexOf(current ?? ""));
+  return [...order.slice(at), ...order.slice(0, at)];
 }
 
 // Sub-components
@@ -2687,7 +2635,7 @@ function UnitToken({
       <div
         data-unit-bar={unit.id}
         className={cn(
-          "h-1 w-full shrink-0 overflow-hidden rounded-full bg-black/60",
+          "h-1.5 w-full shrink-0 overflow-hidden rounded-full bg-black/60",
           behind ? "order-first mb-0.5" : "mt-0.5",
         )}
       >
@@ -2696,7 +2644,7 @@ function UnitToken({
       {unit.maxMp > 0 && (
         <div
           className={cn(
-            "h-[2px] w-full shrink-0 overflow-hidden rounded-full bg-black/60",
+            "h-[3px] w-full shrink-0 overflow-hidden rounded-full bg-black/60",
             behind ? "order-first mb-0.5" : "mt-[1px]",
           )}
         >
@@ -2707,261 +2655,74 @@ function UnitToken({
   );
 }
 
-function ActionButton({
-  icon: Icon,
-  label,
-  color,
-  onClick,
-  disabled,
-}: {
-  icon: typeof Sword;
-  label: string;
-  color: string;
-  onClick: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={cn(
-        "flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-1 py-2.5 text-[0.68rem] font-semibold text-white/85 transition-colors hover:bg-white/15 active:scale-95",
-        disabled && "cursor-not-allowed opacity-40 hover:bg-white/5 active:scale-100",
-      )}
-    >
-      <Icon className={cn("h-5 w-5", color)} />
-      {label}
-    </button>
-  );
-}
-
-function ForecastPanel({
-  forecast,
-  attacker,
-  defender,
-}: {
-  forecast: ReturnType<typeof forecastAttack>;
-  attacker: TacticalUnit;
-  defender: TacticalUnit | null;
-}) {
-  const { t: localizeUi } = useUiTranslation();
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/40 p-2 text-xs"
-    >
-      <ForecastSide
-        unit={attacker}
-        tone="text-[var(--mari-tactical-primary-text)]"
-        headerBg="bg-[var(--primary)]/20"
-        damage={forecast.damage}
-        hit={forecast.hitChance}
-        crit={forecast.critChance}
-      />
-      {forecast.counter && defender ? (
-        <ForecastSide
-          unit={defender}
-          tone="text-[var(--mari-tactical-danger-text)]"
-          headerBg="bg-[var(--destructive)]/20"
-          label={localizeUi("ui.game.forecastpanel.counters")}
-          damage={forecast.counter.damage}
-          hit={forecast.counter.hitChance}
-          crit={forecast.counter.critChance}
-        />
-      ) : (
-        <div className="flex flex-col items-center justify-center gap-1 rounded-lg bg-white/5 text-center text-[0.65rem] text-white/70">
-          <span className="font-semibold">{defender?.name ?? "Target"}</span>
-          {defender && <ClassChip unit={defender} muted />}
-          <span>{localizeUi("ui.game.forecastpanel.noCounter")}</span>
-        </div>
-      )}
-    </motion.div>
-  );
-}
-
-function ForecastSide({
+/** Who is looked at (whoever acts, or whoever was pressed), and what the square under them or under the pointer gives. */
+function UnitCard({
   unit,
-  tone,
-  headerBg,
-  label,
-  damage,
-  hit,
-  crit,
-}: {
-  unit: TacticalUnit;
-  tone: string;
-  headerBg: string;
-  label?: string;
-  damage: number;
-  hit: number;
-  crit: number;
-}) {
-  const { t: localizeUi } = useUiTranslation();
-  return (
-    <div className="overflow-hidden rounded-lg bg-white/5">
-      <div className={cn("truncate px-1.5 py-1 text-[0.65rem] font-bold", headerBg, tone)}>
-        {unit.name}
-        {label && <span className="font-normal text-white/70"> {label}</span>}
-      </div>
-      <div className="px-1.5 pb-1.5 pt-1">
-        <div className="mb-1">
-          <ClassChip unit={unit} />
-        </div>
-        <div className="flex items-baseline gap-1">
-          <Sword className="h-3 w-3 text-white/70" />
-          <span className="text-base font-black text-white">{damage}</span>
-        </div>
-        <div className="flex justify-between text-[0.6rem] text-white/70">
-          <span>
-            {localizeUi("ui.game.forecastside.hit")} {Math.round(hit)}%
-          </span>
-          <span className="text-amber-300">
-            {localizeUi("ui.game.forecastside.crit")} {Math.round(crit)}%
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Classic fighters' own class words by unit id: the board said Mage where the fighters list said Herald. */
-const ClassLabels = createContext<Record<string, string> | undefined>(undefined);
-
-// Class chip: lucide icon + label + attack-range text
-function ClassChip({ unit, muted }: { unit: TacticalUnit; muted?: boolean }) {
-  const cls = unitClassOf(unit);
-  const profile = CLASS_PROFILES[cls];
-  const Icon = CLASS_ICONS[cls];
-  const own = useContext(ClassLabels)?.[unit.id];
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold",
-        muted ? "text-white/70" : "text-white/80",
-      )}
-    >
-      <Icon className={cn("h-3 w-3", muted ? "text-white/70" : "text-[var(--primary)]")} />
-      <span>{own ?? profile.label}</span>
-      <span className="text-white/70">· {rangeText(unit.attackRange)}</span>
-    </span>
-  );
-}
-
-function TileInspect({
+  person,
+  seat,
+  role,
   state,
   tile,
-  onClose,
-  constraintsRef,
   tileWords,
 }: {
-  tileWords?: Partial<Record<TacticalTerrain, string>>;
+  unit: TacticalUnit;
+  person: Combatant;
+  seat: number;
+  /** A Classic fighter's own class word: the board said Mage where the fighters list said Herald. */
+  role?: string;
   state: TacticalCombatState;
   tile: TacticalCoord;
-  onClose: () => void;
-  /** Battle-surface root — bounds the card so it can't be dragged off-screen. */
-  constraintsRef: RefObject<HTMLDivElement | null>;
+  tileWords?: Partial<Record<TacticalTerrain, string>>;
 }) {
-  const { t: localizeUi } = useUiTranslation();
+  const { t } = useUiTranslation();
   const terrain = state.grid.tiles[tile.y]?.[tile.x];
-  if (!terrain) return null;
-  const info = TERRAIN_DATA[terrain];
-  const unit = state.units.find((u) => u.x === tile.x && u.y === tile.y && u.hp > 0);
+  const info = terrain && TERRAIN_DATA[terrain];
+  const height = elevationAt(state.grid, tile.x, tile.y);
+  const stamina = person.marinara;
   return (
-    // Draggable within the battle surface. framer-motion distinguishes a click from
-    // a drag, so the X close button keeps working. The card is NOT re-keyed when the
-    // inspected tile changes, so its dragged position persists while mounted.
-    <motion.div
-      drag
-      dragMomentum={false}
-      dragElastic={0}
-      dragConstraints={constraintsRef}
-      data-game-section="tactical-inspect"
-      className={cn(
-        TACTICAL_PANEL_CLASS,
-        "pointer-events-auto absolute left-2 top-24 z-20 w-44 rounded-xl border border-[var(--border)] p-2.5 text-xs shadow-xl backdrop-blur sm:left-4 sm:top-16",
-      )}
-    >
-      <div className="mb-1 flex cursor-grab items-center justify-between active:cursor-grabbing">
-        <span className="flex items-center gap-1 font-bold text-white">
-          <GripVertical className="h-3 w-3 text-white/40" />
-          {tileWords?.[terrain] ?? info.label}
-        </span>
-        <button type="button" onClick={onClose} className="text-white/70 hover:text-white">
-          <X size={13} />
-        </button>
+    <section className="gm-window gm-unitcard" data-game-section="tactical-inspect" aria-label={unit.name}>
+      <FightPortrait combatant={person} seat={seat < 0 ? undefined : seat} />
+      <div>
+        <h3>{unit.name}</h3>
+        <small>
+          {[
+            t("game.fight.levelOf", { level: stamina?.level ?? unit.level }),
+            role ?? CLASS_PROFILES[unitClassOf(unit)].label,
+            t("game.fight.moves", { count: unit.movement }),
+            unit.movementMode && unit.movementMode !== "walk" ? t(movementLabelKey(unit.movementMode)) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </small>
+        <Bar kind="hp" value={unit.hp} max={unit.maxHp} />
+        {unit.maxMp > 0 && <Bar kind="mp" value={unit.mp} max={unit.maxMp} />}
+        {stamina && stamina.maxStamina > 0 ? (
+          <Bar kind="st" short value={stamina.stamina} max={stamina.maxStamina} />
+        ) : null}
       </div>
-      <div className="flex gap-2 text-[0.65rem] text-white/70">
-        {elevationAt(state.grid, tile.x, tile.y) > 0 && (
-          <span>{localizeUi("ui.game.tileinspect.height", { height: elevationAt(state.grid, tile.x, tile.y) })}</span>
-        )}
-        {info.impassable ? (
-          <span className="font-semibold text-red-300/80">{localizeUi("ui.game.tileinspect.blocksWalking")}</span>
-        ) : (
-          <>
-            <span>
-              {localizeUi("ui.game.tileinspect.def")}
-              {info.defenseBonus}
-            </span>
-            <span>
-              {localizeUi("ui.game.tileinspect.avoid")}
-              {info.avoidBonus}%
-            </span>
-          </>
-        )}
-      </div>
-      {unit && (
-        <div className="mt-2 border-t border-white/10 pt-2">
-          <div className="flex items-center gap-1 font-semibold text-white">
-            {unit.isPlayer && <Crown className="h-3 w-3 text-amber-300" />}
-            {unit.isBoss && <Skull className="h-3 w-3 text-[var(--destructive)]" />}
-            <span className="truncate">{unit.name}</span>
-            <span className="ml-auto text-[0.6rem] text-white/70">
-              {localizeUi("ui.game.tileinspect.lv")} {unit.level}
-            </span>
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            <ClassChip unit={unit} />
-            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold text-white/70">
-              {localizeUi(movementLabelKey(unit.movementMode))}
-            </span>
-          </div>
-          <div className="mt-1 flex items-center gap-1 text-[0.65rem] text-white/70">
-            <Heart className="h-3 w-3 text-red-400" />
-            {unit.hp}/{unit.maxHp}
-            {unit.maxMp > 0 && (
-              <>
-                <Droplets className="ml-1 h-3 w-3 text-sky-400" />
-                {unit.mp}/{unit.maxMp}
-              </>
-            )}
-          </div>
-          <div className="mt-1 flex flex-wrap gap-x-2 text-[0.6rem] text-white/70">
-            <span>
-              {localizeUi("ui.game.tileinspect.atk")} {unit.attack}
-            </span>
-            <span>
-              {localizeUi("ui.game.tileinspect.def_6dae29c")} {unit.defense}
-            </span>
-            <span>
-              {localizeUi("ui.game.tileinspect.spd")} {unit.speed}
-            </span>
-            <span>
-              {localizeUi("ui.game.tileinspect.mov")} {unit.movement}
-            </span>
-          </div>
-          {unit.statusEffects.length > 0 && (
-            <div className="mt-1 flex flex-wrap gap-1">
-              {unit.statusEffects.map((e, i) => (
-                <span key={i} className="rounded bg-violet-500/20 px-1 text-[0.55rem] text-violet-200">
-                  {e.name} ({e.turnsLeft})
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </motion.div>
+      <p>
+        {t("game.fight.stats", {
+          attack: unit.attack,
+          defense: unit.defense,
+          range: rangeText(unit.attackRange),
+        })}
+        {terrain && info ? (
+          <span className="block">
+            {[
+              tileWords?.[terrain] ?? t(`ui.game.tacticalcombatui.terrain.${terrain}`),
+              height > 0 ? t("ui.game.tileinspect.height", { height }) : null,
+              info.impassable
+                ? t("ui.game.tileinspect.blocksWalking")
+                : info.defenseBonus || info.avoidBonus
+                  ? t("game.fight.cover", { defense: info.defenseBonus, evasion: info.avoidBonus })
+                  : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        ) : null}
+      </p>
+      <FightStatuses combatant={person} />
+    </section>
   );
 }

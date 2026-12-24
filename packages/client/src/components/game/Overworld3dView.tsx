@@ -17,7 +17,7 @@ import {
   type WorldTownHd2dSpec,
 } from "@marinara-engine/shared";
 import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
-import { usePartySpriteSheets } from "./PartySpriteArt";
+import { usePartyWalkers } from "./PartySpriteArt";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 /** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
@@ -83,7 +83,7 @@ export function Overworld3dView({
 }: Overworld3dViewProps) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
-  const leaderSheet = usePartySpriteSheets()?.[0] ?? null;
+  const leaderSheet = usePartyWalkers()?.[0] ?? null;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   const narrationCover = useNarrationCover(hostRef, ready);
@@ -117,8 +117,8 @@ export function Overworld3dView({
   }, [game, hiddenKey, ruinedKey, townsKey, placedKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
-  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, narrationCover });
-  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, narrationCover };
+  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet });
+  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet };
   // The node the party stands by, and how far the hold to take from it has come (0..1).
   const [nearNode, setNearNode] = useState<GatherNodeView | null>(null);
   const [hold, setHold] = useState(0);
@@ -195,9 +195,6 @@ export function Overworld3dView({
     shown.current?.api.setPartySheet(leaderSheet);
   }, [leaderSheet]);
   useEffect(() => {
-    shown.current?.api.setPinInset(narrationCover);
-  }, [narrationCover, ready]);
-  useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
@@ -244,7 +241,6 @@ export function Overworld3dView({
             live.current.onApi?.(shown.current.api);
             shown.current.api.setNodes(live.current.nodes ?? []);
             shown.current.api.setPartySheet(live.current.leaderSheet);
-            shown.current.api.setPinInset(live.current.narrationCover ?? 0);
             // dev builds: the browser checks reach the scene
             if (import.meta.env.DEV) (window as { __ow3dScene?: unknown }).__ow3dScene = shown.current.api;
           },

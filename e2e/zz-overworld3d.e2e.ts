@@ -10,6 +10,7 @@ import {
 } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
 import { seedUIState } from "./ui-state-fixture.js";
+import { openPlaces } from "./game-screen.js";
 
 const KITS = (
   process.env.OW3D_KITS ?? "high_fantasy,wuxia_xianxia,post_apocalyptic,modern_day,cyberpunk,space_opera"
@@ -91,10 +92,15 @@ for (const kitId of KITS)
         // stands over it, and walking there moves the party along the road and the game to that place.
         const here = await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json());
         const from = (here as { overworld: { here: string } }).overworld.here;
-        await page.getByRole("button", { name: "Places", exact: true }).click();
-        const list = page.getByRole("list", { name: "Places" });
-        const other = list.getByRole("button").filter({ hasNotText: "You are here" }).first();
-        const name = (await other.locator("span").first().textContent())!.trim();
+        const list = await openPlaces(page);
+        const other = list.locator("li button").filter({ hasNotText: "You are here" }).first();
+        // the row tells the kind and the days after the name
+        const name = (
+          await other
+            .locator("span")
+            .first()
+            .evaluate((el) => el.firstChild?.textContent ?? "")
+        ).trim();
         await other.click();
         const card = page.locator('[data-component="WorldOverworld.Card"]');
         await expect(card).toContainText(name);
@@ -119,7 +125,7 @@ for (const kitId of KITS)
         // Phase 3: the place the party walked to opens (an HD-2D town where the setting has them, else the
         // town view), and leaving it brings the 3D map back.
         if (await walk.count()) {
-          await page.getByRole("button", { name: "Places", exact: true }).click();
+          await openPlaces(page);
           await list.getByRole("button").filter({ hasText: "You are here" }).first().click();
           const enter = card.getByRole("button", { name: /^Enter / });
           await expect(enter).toBeVisible({ timeout: 20_000 });
@@ -128,7 +134,7 @@ for (const kitId of KITS)
           await expect(town).toBeVisible({ timeout: 240_000 });
           await page.waitForTimeout(3000);
           await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-town.png`) });
-          await page.getByRole("button", { name: "Leave town" }).first().click();
+          await (await openPlaces(page)).getByRole("button", { name: /^Leave town/u }).click();
           await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", {
             timeout: 400_000,
           });
@@ -186,12 +192,17 @@ for (const kitId of KITS)
       }
       if (kitId === "high_fantasy") {
         // Phase 3: the Game Master holds a storm over the place the party is at; the 3D map shows it there.
-        await page.getByRole("button", { name: "Places", exact: true }).click();
+        await openPlaces(page);
         const hereRow = page
-          .getByRole("list", { name: "Places" })
+          .locator('[data-component="GamePlaces"]')
           .getByRole("button")
-          .filter({ hasText: "You are here" });
-        const hereName = (await hereRow.locator("span").first().textContent())!.trim();
+          .filter({ hasText: /You are here|Nearest/u });
+        const hereName = (
+          await hereRow
+            .locator("span")
+            .first()
+            .evaluate((el) => el.firstChild?.textContent ?? "")
+        ).trim();
         await page.keyboard.press("Escape");
         await request.post(`/api/chats/${chatId}/messages`, {
           data: { role: "assistant", content: `Thunder rolls in. [environment: place="${hereName}" weather="storm"]` },
@@ -263,9 +274,9 @@ for (const kitId of KITS)
           await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", {
             timeout: 400_000,
           });
-          await page.getByRole("button", { name: "Places", exact: true }).click();
+          await openPlaces(page);
           await page
-            .getByRole("list", { name: "Places" })
+            .locator('[data-component="GamePlaces"]')
             .getByRole("button")
             .filter({ hasText: "You are here" })
             .first()

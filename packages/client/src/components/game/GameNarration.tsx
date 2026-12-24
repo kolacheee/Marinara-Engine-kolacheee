@@ -140,12 +140,17 @@ import { useOverhaulMobile } from "../../stores/overhaul.store";
 import { OvMobileMessageSheet, useLongPress } from "../overhaul/MobileMessageSheet";
 import { WindowTitle } from "../../lib/theme-slots";
 import { Spinner } from "../ui/Spinner";
+import { SpeakerFigure, StoryKey } from "./GameHud";
+import { useGameMenuStore } from "../../stores/game-menu.store";
 import { useMatchMedia } from "../../hooks/use-match-media";
 import { GameActionsButton, type GameActionHandlers } from "./GameActionsSheet";
 import {
   GAME_ACTIONS_PHONE_QUERY,
   GAME_OPEN_DICE_EVENT,
   GAME_OPEN_LOGS_EVENT,
+  GAME_AUTO_PLAY_EVENT,
+  GAME_NEXT_LINE_EVENT,
+  GAME_TOGGLE_NARRATION_EVENT,
   GAME_PANE_ACTIONS,
   gameActionRows,
   type GamePaneActionId,
@@ -376,6 +381,17 @@ function GameGenerationStatus() {
 }
 
 interface GameNarrationProps {
+  /** The new game screens: the story is a window that folds away once read, leaving `bar` (the party and the keys) in
+   *  its place, and the message box opens on its own key. `writing` keeps that box open (a shared room, a session that
+   *  has ended, a move that waits for words). */
+  hud?: {
+    bar: (story: { choices: boolean; more: boolean; failed: boolean }) => ReactNode;
+    writing: boolean;
+    onPicture?: () => void;
+    pictureLabel: string;
+    /** What is known of a speaker's looks, for their figure. */
+    looks: (name: string) => string | undefined;
+  };
   /** Clicks on its empty space reach what is drawn beneath it (the overworld). */
   passThrough?: boolean;
   messages: NarrationMessage[];
@@ -1221,6 +1237,7 @@ function ElapsedSeconds() {
 }
 
 export function GameNarration({
+  hud,
   passThrough = false,
   messages,
   isStreaming,
@@ -3574,7 +3591,12 @@ export function GameNarration({
   const chatFontColor = useUIStore(selectChatFontColor);
   const chatFontSize = useUIStore((s) => s.chatFontSize);
   const gameAvatarScale = useUIStore((s) => s.gameAvatarScale);
-  const narrationFontStyle = useMemo<CSSProperties>(() => ({ fontSize: `${chatFontSize}px` }), [chatFontSize]);
+  // The new screens' story window has room for larger words; the player's own size still counts.
+  const onHud = !!hud;
+  const narrationFontStyle = useMemo<CSSProperties>(
+    () => ({ fontSize: onHud ? `${chatFontSize * 1.2}px` : `${chatFontSize}px` }),
+    [chatFontSize, onHud],
+  );
   const narrationStyle = useMemo<CSSProperties>(
     () =>
       chatFontColor
@@ -4642,13 +4664,16 @@ export function GameNarration({
   // the next turn shows the box again (playtest, 2026-12-23: the chevron flipped its label and did nothing, as it
   // does whenever the input is showing, as after a failed turn). The handle is one click from bringing it back.
   const [collapsedOverInput, setCollapsedOverInput] = useState(false);
+  const actingNow = useGameMenuStore((state) => state.acting);
   useEffect(() => {
     if (!narrationInputVisible) setCollapsedOverInput(false);
   }, [narrationInputVisible]);
   // A fight being set up (or one that failed to) opens it as well: its timer, Cancel and Retry are in it, and a put-away
   // box looked as if walking in on foes had done nothing (company campaign, 12-23).
   const fightHoldsOpen = !requestsCollapsedNarration && (!!combatStarting || !!combatGenerationFailed);
-  const effectiveCollapsed = narrationInputVisible ? collapsedOverInput : collapsePreferred && !fightHoldsOpen;
+  const effectiveCollapsed = narrationInputVisible
+    ? collapsedOverInput && !(hud && (actingNow || hud.writing || combatStarting || combatGenerationFailed))
+    : collapsePreferred && !fightHoldsOpen;
   const toggleNarrationCollapsed = useCallback(() => {
     if (narrationInputVisible) setCollapsedOverInput((v) => !v);
     else handleToggleNarrationCollapsed();
@@ -4695,12 +4720,53 @@ export function GameNarration({
   // upright use it as well (QC panel 6, p8-05: their row hid the words of Map, Party and Journal); tablets held
   // sideways and computers keep the labelled row.
   const phoneGameActions = useMatchMedia(GAME_ACTIONS_PHONE_QUERY);
-  // The game pane's Logs button opens this box's log, where the narration lives.
+  // The L key opens this box's log, and H folds the box away or brings it back.
   useEffect(() => {
     const open = () => setLogsOpen(true);
     window.addEventListener(GAME_OPEN_LOGS_EVENT, open);
     return () => window.removeEventListener(GAME_OPEN_LOGS_EVENT, open);
   }, []);
+  // ── The new game screens ──
+  const acting = useGameMenuStore((state) => state.acting);
+  const { setActing } = useGameMenuStore.getState();
+  const writing =
+    !!hud && narrationInputVisible && (acting || hud.writing || emptySceneInputVisible || !!interruptCommitted);
+  // What is sent closes the box.
+  useEffect(() => {
+    if (isStreaming) setActing(false);
+  }, [isStreaming, setActing]);
+  useEffect(() => {
+    if (writing && acting) activePanelRef.current?.querySelector<HTMLElement>("[data-chat-composer]")?.focus();
+  }, [acting, writing]);
+  /** Next, and after the last line the window folds away and the party walks on. */
+  const nextOrClose = useCallback(() => {
+    if (narrationInputVisible) setCollapsedOverInput(true);
+    else nextSegment();
+  }, [narrationInputVisible, nextSegment]);
+  const storyOpen = !!hud && !writing && !effectiveCollapsed && !!active;
+  useEffect(() => {
+    if (!storyOpen) return;
+    const next = (event: Event) => {
+      if (!showNav && !narrationInputVisible) return;
+      event.preventDefault();
+      nextOrClose();
+    };
+    const auto = (event: Event) => {
+      if (!showNav || reviewingPast) return;
+      event.preventDefault();
+      setAutoPlay((on) => !on);
+    };
+    window.addEventListener(GAME_NEXT_LINE_EVENT, next);
+    window.addEventListener(GAME_AUTO_PLAY_EVENT, auto);
+    return () => {
+      window.removeEventListener(GAME_NEXT_LINE_EVENT, next);
+      window.removeEventListener(GAME_AUTO_PLAY_EVENT, auto);
+    };
+  }, [narrationInputVisible, nextOrClose, reviewingPast, showNav, storyOpen]);
+  useEffect(() => {
+    window.addEventListener(GAME_TOGGLE_NARRATION_EVENT, toggleNarrationCollapsed);
+    return () => window.removeEventListener(GAME_TOGGLE_NARRATION_EVENT, toggleNarrationCollapsed);
+  }, [toggleNarrationCollapsed]);
   const gameActionHandlers: GameActionHandlers = {
     logs: () => setLogsOpen(true),
     inventory: onOpenInventory,
@@ -4875,6 +4941,55 @@ export function GameNarration({
       </div>
     );
 
+  /** The new screens' row under the story: every tool that belongs to the story, with its key. The rest is in the menu. */
+  const storyKeys = hud ? (
+    <div className="gm-hints" data-mari-part="game-tools">
+      {showInterruptControls ? (
+        <StoryKey
+          label={localizeUi(interruptCommitted ? "ui.game.gamenarration.resume" : "ui.game.gamenarration.interrupt")}
+          onClick={interruptCommitted ? handleResume : handleInterrupt}
+        />
+      ) : null}
+      {reviewingPast && onJumpToLatest ? (
+        <StoryKey label={localizeUi("ui.game.gamenarration.returnToPresent")} onClick={onJumpToLatest} />
+      ) : null}
+      {showReplay ? (
+        <StoryKey label={localizeUi("game.narration.replayTurn")} onClick={replayLatestTurn} spare />
+      ) : null}
+      {showNav && !reviewingPast ? (
+        <StoryKey
+          keyName="A"
+          pressed={autoPlay}
+          label={localizeUi("game.hud.auto")}
+          onClick={() => setAutoPlay((on) => !on)}
+        />
+      ) : null}
+      {showLogsButton && logEntries.length > 0 ? (
+        <StoryKey keyName="L" label={localizeUi("game.hud.log")} onClick={() => setLogsOpen(true)} />
+      ) : null}
+      {hud.onPicture ? <StoryKey keyName="V" label={hud.pictureLabel} onClick={hud.onPicture} spare /> : null}
+      {narrationInputVisible && !writing ? (
+        <StoryKey keyName="T" label={localizeUi("game.hud.act")} onClick={() => setActing(true)} />
+      ) : (
+        <StoryKey keyName="H" label={localizeUi("game.hud.hide")} onClick={toggleNarrationCollapsed} />
+      )}
+      {showNav || narrationInputVisible ? (
+        <StoryKey
+          keyName="Enter"
+          primary
+          label={localizeUi(
+            narrationInputVisible
+              ? "game.hud.close"
+              : doneTyping
+                ? "onboarding.actions.next"
+                : "ui.game.gamenarration.reveal",
+          )}
+          onClick={nextOrClose}
+        />
+      ) : null}
+    </div>
+  ) : null;
+
   // Slim stand-in rendered where the panel was. `data-game-skip-bg-nav` is load-bearing:
   // without it GameSurface's background-nav handler reads a click on the handle as a click
   // on the bare scene and advances the narration behind it.
@@ -5019,7 +5134,7 @@ export function GameNarration({
         onPointerDown={(event) => event.stopPropagation()}
         onPointerUp={(event) => event.stopPropagation()}
         // Touch: 44 px buttons in a row under the box, far enough apart that no two hit areas meet (p8-06).
-        className={ACTIVE_SEGMENT_ACTIONS_ROW}
+        className={cn(ACTIVE_SEGMENT_ACTIONS_ROW, hud && !activeSaveButton && "gm-lineactions")}
       >
         {activeSaveButton ?? (
           <>
@@ -5619,6 +5734,7 @@ export function GameNarration({
   return (
     <div
       className={cn(
+        hud && "gm-play gm-skin",
         "relative flex min-h-0 flex-1 items-end px-3 pb-[max(0.75rem,var(--mari-safe-area-inset-bottom,env(safe-area-inset-bottom)))] pt-[max(5rem,var(--game-top-float-reserve,0px))] md:pt-[max(6rem,var(--game-top-float-reserve,0px))] sm:px-6 md:pb-4",
         passThrough && "pointer-events-none",
       )}
@@ -5636,6 +5752,7 @@ export function GameNarration({
         data-tour="game-dialogue"
         className={cn(
           "relative z-10 mx-auto flex h-full max-h-[calc(100svh-7rem)] min-h-0 w-full max-w-4xl flex-col justify-end md:max-h-[calc(100svh-8rem)]",
+          hud && (effectiveCollapsed ? "max-w-none" : "max-w-6xl"),
           passThrough && "pointer-events-none",
         )}
       >
@@ -5806,7 +5923,9 @@ export function GameNarration({
           {/* Choice cards from GM — rendered above narration so they don't overlap. A roll's result stands beside them:
               one above the other they squeezed each other to strips in a low window (company playtest, 2026-12-23).
               Where there is no room beside, the result comes first and the choices once it is closed. */}
-          {choicesSlot && rolledSlot ? (
+          {hud && (writing || effectiveCollapsed) ? (
+            choicesSlot && rolledSlot
+          ) : choicesSlot && rolledSlot ? (
             <div className="mb-2 flex min-h-0 w-full shrink items-end justify-center gap-2">
               <div className="hidden min-h-0 min-w-0 flex-1 self-stretch md:flex md:items-end">{choicesSlot}</div>
               <div className="flex max-h-full min-h-0 w-full max-w-md md:w-80 md:shrink-0">{rolledSlot}</div>
@@ -5829,7 +5948,11 @@ export function GameNarration({
             `data-tour="game-dialogue"` wrapper around both must NEVER unmount or render
             nothing — GameSurface measures its bounding rect and ResizeObserves it to decide
             the HUD widget layout, and a null rect flips that layout to compact. */}
-        {effectiveCollapsed ? (
+        {effectiveCollapsed && hud ? (
+          <div className="pointer-events-auto contents">
+            {hud.bar({ choices: !!choicesSlot, more: showNav, failed: narrationFailed })}
+          </div>
+        ) : effectiveCollapsed ? (
           passThrough ? (
             <div className="pointer-events-auto contents">{collapsedNarrationHandle}</div>
           ) : (
@@ -5849,8 +5972,49 @@ export function GameNarration({
             data-character={active?.type === "dialogue" && active.speaker ? slugForCss(active.speaker) : undefined}
             data-segment-type={active?.type ?? undefined}
             data-expression={active?.type === "dialogue" && active.sprite ? active.sprite : undefined}
-            className="pointer-events-auto mari-chat-style-surface mari-game-narration-surface shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--card)]/90 p-3 shadow-[0_16px_38px_rgba(0,0,0,0.45)] backdrop-blur-md dark:border-white/15 dark:bg-black/50"
+            className={cn(
+              "pointer-events-auto shrink-0",
+              hud
+                ? cn("gm-window gm-story", active?.type === "dialogue" && !writing && "is-speech", writing && "is-act")
+                : "mari-chat-style-surface mari-game-narration-surface rounded-2xl border border-[var(--border)] bg-[var(--card)]/90 p-3 shadow-[0_16px_38px_rgba(0,0,0,0.45)] backdrop-blur-md dark:border-white/15 dark:bg-black/50",
+            )}
           >
+            {hud && active?.type === "dialogue" && active.speaker && !writing ? (
+              <SpeakerFigure key={active.speaker} name={active.speaker} about={hud.looks(active.speaker)} />
+            ) : null}
+            {writing ? (
+              <>
+                <header>
+                  <h3>{localizeUi("game.hud.whatDoYouDo")}</h3>
+                  {acting && !hud?.writing ? (
+                    <button
+                      type="button"
+                      className="gm-round"
+                      onClick={() => setActing(false)}
+                      aria-label={localizeUi("game.menu.close")}
+                    >
+                      <X size={20} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </header>
+                {inputSlot}
+                <div className="gm-hints">
+                  {interruptCommitted ? (
+                    <StoryKey label={localizeUi("ui.game.gamenarration.resume")} onClick={handleResume} />
+                  ) : null}
+                  {onRequestCombatStart && !combatStarting ? (
+                    <StoryKey
+                      icon={<Sword size={16} aria-hidden="true" />}
+                      label={localizeUi("ui.game.gamenarration.startCombat")}
+                      onClick={() => {
+                        setActing(false);
+                        onRequestCombatStart();
+                      }}
+                    />
+                  ) : null}
+                </div>
+              </>
+            ) : null}
             <WindowTitle
               title={
                 active?.type === "dialogue" && active.speaker
@@ -5943,7 +6107,7 @@ export function GameNarration({
                 </p>
               )}
 
-            {!scenePreparing && active && active.type === "dialogue" && (
+            {!writing && !scenePreparing && active && active.type === "dialogue" && (
               <>
                 {/* VN-style dialogue: avatar left, text right, name top-left */}
                 {(() => {
@@ -6168,16 +6332,20 @@ export function GameNarration({
                   renderTranslationPanel(activeSourceMessage, activeTranslatedSegmentText, activeIsTranslating, "mt-2")}
 
                 <div className="mt-2 flex items-center justify-between" data-mari-part="game-tools-row">
-                  {renderGameTools(false)}
-                  {navControls}
+                  {storyKeys ?? (
+                    <>
+                      {renderGameTools(false)}
+                      {navControls}
+                    </>
+                  )}
                 </div>
               </>
             )}
 
-            {!scenePreparing && active && active.type === "narration" && (
+            {!writing && !scenePreparing && active && active.type === "narration" && (
               <>
                 {/* Narration: centered, no avatar */}
-                <div className="mb-2 flex items-center justify-between gap-2">
+                <div className={cn("mb-2 flex items-center justify-between gap-2", hud && "sr-only")}>
                   <span className="rounded-full bg-[var(--muted)]/30 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--foreground)]/90 dark:bg-white/10 dark:text-white/90">
                     {localizeUi("ui.game.gamenarration.narration")}
                   </span>
@@ -6236,14 +6404,18 @@ export function GameNarration({
                   renderTranslationPanel(activeSourceMessage, activeTranslatedSegmentText, activeIsTranslating, "mt-2")}
 
                 <div className="mt-2 flex items-center justify-between" data-mari-part="game-tools-row">
-                  {renderGameTools(false)}
-                  {navControls}
+                  {storyKeys ?? (
+                    <>
+                      {renderGameTools(false)}
+                      {navControls}
+                    </>
+                  )}
                 </div>
               </>
             )}
 
             {/* Readable segment: note or book found in the narrative */}
-            {!scenePreparing && active && active.type === "readable" && (
+            {!writing && !scenePreparing && active && active.type === "readable" && (
               <>
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="rounded-full bg-[var(--muted)]/30 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--foreground)]/70 dark:bg-white/10 dark:text-white/70">
@@ -6279,7 +6451,7 @@ export function GameNarration({
                       onPointerDown={(event) => event.stopPropagation()}
                       onPointerUp={(event) => event.stopPropagation()}
                       onClick={(event) => event.stopPropagation()}
-                      className={ACTIVE_SEGMENT_ACTIONS_ROW}
+                      className={cn(ACTIVE_SEGMENT_ACTIONS_ROW, hud && "gm-lineactions")}
                     >
                       {activeCopyButton}
                       {activeTranslateButton}
@@ -6292,8 +6464,12 @@ export function GameNarration({
                   renderTranslationPanel(activeSourceMessage, activeTranslatedSegmentText, activeIsTranslating, "mt-2")}
 
                 <div className="mt-2 flex items-center justify-between" data-mari-part="game-tools-row">
-                  {renderGameTools(true)}
-                  {navControls}
+                  {storyKeys ?? (
+                    <>
+                      {renderGameTools(true)}
+                      {navControls}
+                    </>
+                  )}
                 </div>
               </>
             )}
@@ -6306,10 +6482,10 @@ export function GameNarration({
               from showing in the background while the confirmation modal is still open.
               While reviewing the past via wheel-nav, the input is hidden — the player is
               looking at history, not typing. */}
-            {playerInputAvailable && <div className="mt-2">{inputSlot}</div>}
+            {playerInputAvailable && !hud && <div className="mt-2">{inputSlot}</div>}
 
             {/* Also show input when no narration at all (start of scene) */}
-            {!scenePreparing && !active && !isStreaming && !sceneAnalysisFailed && inputSlot && (
+            {!hud && !scenePreparing && !active && !isStreaming && !sceneAnalysisFailed && inputSlot && (
               <div className="mt-2">
                 {showLogsButton && logEntries.length > 0 && (
                   <div className="mb-2">

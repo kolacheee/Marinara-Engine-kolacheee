@@ -156,9 +156,13 @@ export function RulesetActionButton({
   budgetLabel,
   distance,
   variants,
-  strip,
+  tile,
   ...button
-}: Inspection & ComponentPropsWithRef<"button"> & { strip?: boolean }) {
+}: Inspection &
+  ComponentPropsWithRef<"button"> & {
+    /** A button of the turn's bar: no room for the information button, so pointing at it is what tells. */
+    tile?: boolean;
+  }) {
   const { t } = useTranslation();
   const name = variants ?? rulesetOptionLabel(option, t);
   const tip = useId();
@@ -184,18 +188,20 @@ export function RulesetActionButton({
       }}
     >
       <button {...button} aria-describedby={shown ? tip : undefined} />
-      <button
-        type="button"
-        ref={info}
-        aria-label={t("game.combat.ruleset.inspect.show")}
-        aria-description={name}
-        aria-expanded={!!shown}
-        aria-describedby={shown ? tip : undefined}
-        onClick={() => setShown(shown === "pinned" ? null : "pinned")}
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-[var(--primary)] md:pointer-fine:h-8 md:pointer-fine:w-8 ${strip ? "text-white/75 hover:bg-white/10" : "text-[var(--muted-foreground)] hover:bg-[var(--foreground)]/10 hover:text-[var(--foreground)]"}`}
-      >
-        <Info size={16} aria-hidden />
-      </button>
+      {!tile && (
+        <button
+          type="button"
+          ref={info}
+          aria-label={t("game.combat.ruleset.inspect.show")}
+          aria-description={name}
+          aria-expanded={!!shown}
+          aria-describedby={shown ? tip : undefined}
+          onClick={() => setShown(shown === "pinned" ? null : "pinned")}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-[var(--primary)] md:pointer-fine:h-8 md:pointer-fine:w-8 text-[var(--muted-foreground)] hover:bg-[var(--foreground)]/10 hover:text-[var(--foreground)]"
+        >
+          <Info size={16} aria-hidden />
+        </button>
+      )}
       {shown && (
         <Popover
           open

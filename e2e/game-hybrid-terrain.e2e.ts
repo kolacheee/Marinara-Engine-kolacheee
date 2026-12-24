@@ -5,6 +5,7 @@ import type {
   TacticalCombatState,
 } from "../packages/shared/src/features/tactical-combat/types.js";
 import { seedUIState } from "./ui-state-fixture.js";
+import { restartBattle } from "./game-screen.js";
 
 type HybridTerrainFixture = {
   acceptedCount: number;
@@ -145,7 +146,7 @@ async function waitForSettledMutations(page: Page) {
 
 /** The first board a mount shows waits on a cold start of the fight on the real local API, which ran
  *  past the 10 s default now and then (a random test of this file failed
- *  most runs, waiting for "End Turn" or "Use generated terrain"). */
+ *  most runs, waiting for "End turn" or "Use generated terrain"). */
 const BOARD_READY_MS = 30_000;
 
 /** The first start of a mount asks for a random board, and some boards had no wall in reach or no clash
@@ -251,14 +252,16 @@ test("Hybrid battlefield preserves landmarks through a flying move, reload and r
     await pinFirstStartSeed(page);
     await mountBattle(page, testInfo, chatId, brief);
     const battle = page.locator('[data-component="TacticalCombatUI"]');
-    await expect(battle.getByRole("button", { name: "End Turn", exact: true })).toBeVisible({
+    await expect(battle.getByRole("button", { name: "End turn", exact: true })).toBeVisible({
       timeout: BOARD_READY_MS,
     });
     await expect.poll(() => snapshot(request, chatId)).toBeTruthy();
     const start = (await snapshot(request, chatId))!;
     expect(Number.isInteger(start.seed)).toBeTruthy();
     expect(start.weather?.type).toBe("rain");
+    await page.keyboard.press("i");
     await expect(page.getByLabel("Combat conditions", { exact: true })).toContainText("Rain");
+    await page.keyboard.press("Escape");
     expect([start.grid.width, start.grid.height]).toEqual([14, 10]);
     expect(start.battlefield?.kind).toBe("generated");
     expect(start.battlefield?.kind === "generated" && start.battlefield.brief?.features).toEqual(brief.features);
@@ -281,7 +284,7 @@ test("Hybrid battlefield preserves landmarks through a flying move, reload and r
         name: new RegExp(`^Wall, (height \\d, )?row ${destination.y + 1}, column ${destination.x + 1}$`),
       })
       .click();
-    await battle.getByRole("button", { name: "Confirm Move", exact: true }).click();
+    await battle.getByRole("button", { name: "Move here", exact: true }).click();
     await expect
       .poll(async () => (await snapshot(request, chatId))?.units.find((unit) => unit.id === "scout")?.hasMoved)
       .toBe(true);
@@ -295,9 +298,9 @@ test("Hybrid battlefield preserves landmarks through a flying move, reload and r
       if (request.url().endsWith("/api/game/combat/tactical/start")) startRequests.push(request.postDataJSON());
     });
     await mountBattle(page, testInfo, chatId, brief, moved);
-    await expect(battle.getByRole("button", { name: "End Turn", exact: true })).toBeVisible();
+    await expect(battle.getByRole("button", { name: "End turn", exact: true })).toBeVisible();
     await battle.getByRole("button", { name: /^Flying scout(?:,|$)/ }).click();
-    await expect(battle.getByText("Already moved — choose an action", { exact: false })).toBeVisible();
+    await expect(battle.getByText("Moved. Choose a command", { exact: false })).toBeVisible();
     expect(startRequests).toEqual([]);
     expect(await snapshot(request, chatId)).toEqual(moved);
 
@@ -305,8 +308,7 @@ test("Hybrid battlefield preserves landmarks through a flying move, reload and r
       data: { gameWeather: { type: "snow" } },
     });
     expect(changedWeather.ok(), await changedWeather.text()).toBeTruthy();
-    await battle.getByTitle("Restart the battle", { exact: true }).click();
-    await battle.getByRole("button", { name: "Restart", exact: true }).last().click();
+    await restartBattle(page);
     await expect
       .poll(async () => (await snapshot(request, chatId))?.units.find((unit) => unit.id === "scout")?.hasMoved)
       .toBe(false);
@@ -343,7 +345,7 @@ test("Terrain the engine refuses requires an explicit generated fallback", async
     await page.screenshot({ path: testInfo.outputPath("hybrid-terrain-fallback.png") });
     await fallback.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "End Turn", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "End turn", exact: true })).toBeVisible();
     await expect.poll(() => snapshot(request, chatId)).toBeTruthy();
     const accepted = (await snapshot(request, chatId))!;
     expect(Number.isInteger(accepted.seed)).toBeTruthy();
@@ -352,10 +354,9 @@ test("Terrain the engine refuses requires an explicit generated fallback", async
     expect(accepted.battlefield?.kind === "generated" ? accepted.battlefield.brief?.features : null).toBeUndefined();
     expect(requests).toHaveLength(2);
     expect(requests[1]?.battlefield?.features).toBeUndefined();
-    await page.getByTitle("Restart the battle", { exact: true }).click();
-    await page.getByRole("button", { name: "Restart", exact: true }).last().click();
+    await restartBattle(page);
     await expect.poll(() => requests.length).toBe(3);
-    await expect(page.getByRole("button", { name: "End Turn", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "End turn", exact: true })).toBeVisible();
     expect(requests[2]?.battlefield?.features).toBeUndefined();
     expect((await snapshot(request, chatId))?.grid).toEqual(accepted.grid);
   } finally {
@@ -385,7 +386,7 @@ test("An invalid GM terrain brief waits for explicit fallback without another mo
     await expect(fallback).toBeVisible({ timeout: BOARD_READY_MS });
     expect(starts).toEqual([]);
     await fallback.click();
-    await expect(page.getByRole("button", { name: "End Turn", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "End turn", exact: true })).toBeVisible();
     expect(starts).toHaveLength(1);
   } finally {
     await request.delete(`/api/chats/${chatId}`);
@@ -401,8 +402,7 @@ for (const scenario of [
     },
     shouldDelay: () => true,
     async trigger(page: Page) {
-      await page.getByTitle("Restart the battle", { exact: true }).click();
-      await page.getByRole("button", { name: "Restart", exact: true }).last().click();
+      await restartBattle(page);
     },
   },
   {

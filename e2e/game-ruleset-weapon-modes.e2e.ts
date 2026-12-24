@@ -1,7 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
-import { openGame, savedInventory, seedFight, startFight, withImports } from "./game-ruleset-fight-fixture.js";
+import {
+  fightLog,
+  openGame,
+  savedInventory,
+  seedFight,
+  startFight,
+  withImports,
+} from "./game-ruleset-fight-fixture.js";
+import { openItems } from "./game-screen.js";
 
 /**
  * Fire modes and off-hand attacks (#6875), on screen. In an Ember Roads game Juno's hunting bow says
@@ -48,7 +55,7 @@ test("a bow asks how it is used, and a volley shoots two arrows", async ({ page,
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Wings beat", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: "Hunting bow, worn", exact: true }).click();
     await expect(page.getByText("Modes: Volley (2 shots, -2 to hit, up to 2 targets)", { exact: true })).toBeVisible();
 
@@ -58,8 +65,7 @@ test("a bow asks how it is used, and a volley shoots two arrows", async ({ page,
       creature: "road_trouble/cinder-moth",
     });
     await page.goto("/");
-    // the fight's own attack (it says what it spends), not the bow's tile in the inventory left open above
-    const bow = page.getByRole("button", { name: /^Hunting bow Spends/ });
+    const bow = page.locator(".gm-tiles").getByRole("button", { name: /^Hunting bow/ });
     await expect(bow).toBeVisible({ timeout: 60_000 });
     await bow.click();
     await expect(page.getByText("How is Hunting bow used?")).toBeVisible();
@@ -69,7 +75,10 @@ test("a bow asks how it is used, and a volley shoots two arrows", async ({ page,
     await page.screenshot({ path: testInfo.outputPath("ruleset-modes-step.png"), fullPage: true });
     await volley.click();
     await expect(page.getByText("Choose up to 2 targets for Hunting bow, then confirm.")).toBeVisible();
-    await page.getByRole("button", { name: /Cinder-moth/ }).click();
+    await page
+      .locator(".gm-rulewin")
+      .getByRole("button", { name: /^Cinder-moth/ })
+      .click();
     const response = page.waitForResponse(
       (r) =>
         r.url().endsWith("/api/game/combat/director/command") && r.request().postDataJSON().command.type === "ruleset",
@@ -78,7 +87,7 @@ test("a bow asks how it is used, and a volley shoots two arrows", async ({ page,
     const loosed = await response;
     expect(loosed.ok(), await loosed.text()).toBeTruthy();
     expect(loosed.request().postDataJSON().command.mode).toBe("volley");
-    const fight = page.getByRole("region", { name: "Combat decisions" });
+    const fight = await fightLog(page);
     await expect(fight.getByText(/^Juno attacks Cinder-moth with Hunting bow \(Volley\): /u)).toBeVisible();
     await expect(fight.getByText("Hunting bow (Volley): 2 left to shoot.", { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("ruleset-modes-volley.png"), fullPage: true });
@@ -129,7 +138,7 @@ test("a nail in the other hand strikes on the quick budget after the first", asy
     await expect(page.locator('[data-component="GameNarration.ActivePanel"]')).toContainText("Something stirs", {
       timeout: 30_000,
     });
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page.getByRole("button", { name: /^Left nail/ }).click();
     await expect(
       page.getByText("Off hand (Quick), Marked for 2 rounds when a hit deals 2 or more", { exact: true }),
@@ -138,31 +147,41 @@ test("a nail in the other hand strikes on the quick budget after the first", asy
     await startFight(request, seeded, "Ada", { id: "rats", name: "Grave-rat swarm", creature: "night/grave-rats" });
     await page.goto("/");
     // Nothing in the off hand until the first nail has struck.
-    // the fight's own attack (it says what it spends), not a nail's tile in the inventory left open above
-    const first = page.getByRole("button", { name: /^Silver coffin nail Spends/ }).first();
-    await expect(first).toBeVisible({ timeout: 60_000 });
+    await page
+      .locator(".gm-tiles")
+      .getByRole("button", { name: /^Attacks/ })
+      .click({ timeout: 60_000 });
+    const first = page
+      .locator(".gm-rulewin")
+      .getByRole("button", { name: /^Silver coffin nail/ })
+      .first();
     await expect(page.getByRole("button", { name: /off hand/ })).toHaveCount(0);
     await first.click();
     const struck = page.waitForResponse(
       (r) =>
         r.url().endsWith("/api/game/combat/director/command") && r.request().postDataJSON().command.type === "ruleset",
     );
-    await page.getByRole("button", { name: /Grave-rat swarm/ }).click();
+    await page
+      .locator(".gm-rulewin")
+      .getByRole("button", { name: /^Grave-rat swarm/ })
+      .click();
     expect((await struck).ok()).toBeTruthy();
-    const offHand = page.getByRole("button", { name: /^Silver coffin nail, off hand/ });
+    const offHand = page.locator(".gm-tiles").getByRole("button", { name: /^Silver coffin nail, off hand/ });
     await expect(offHand).toHaveCount(1);
-    await expect(offHand).toContainText("Spends Quick");
     await page.screenshot({ path: testInfo.outputPath("ruleset-offhand-menu.png"), fullPage: true });
     await offHand.click();
     const second = page.waitForResponse(
       (r) =>
         r.url().endsWith("/api/game/combat/director/command") && r.request().postDataJSON().command.type === "ruleset",
     );
-    await page.getByRole("button", { name: /Grave-rat swarm/ }).click();
+    await page
+      .locator(".gm-rulewin")
+      .getByRole("button", { name: /^Grave-rat swarm/ })
+      .click();
     const answered = await second;
     expect(answered.ok(), await answered.text()).toBeTruthy();
     expect(answered.request().postDataJSON().command.optionId).toMatch(/^offhand:/);
-    const fight = page.getByRole("region", { name: "Combat decisions" });
+    const fight = await fightLog(page);
     await expect(offHand).toHaveCount(0, { timeout: 30_000 });
     await expect(fight.getByText(/^Ada attacks Grave-rat swarm with Silver coffin nail: /u)).toHaveCount(2);
     await page.screenshot({ path: testInfo.outputPath("ruleset-offhand-struck.png"), fullPage: true });

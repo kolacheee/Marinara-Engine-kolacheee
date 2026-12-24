@@ -35,8 +35,8 @@ export const FALLBACK_DIALOGUE_CLASS = "mari-fallback-dialogue";
 export const GAME_SECTION_CLASS = "mari-chat-style-surface mari-game-section";
 /** Game content inside a shared window (the Journal): its tints follow the window's style. */
 export const GAME_WINDOW_CONTENT_CLASS = "mari-game-section";
-/** A Game dialog's Modal panel: Roleplay's chat dialog classes plus the Game tint remap. */
-export const GAME_DIALOG_CLASS = "mari-chat-style-surface mari-chat-action-panel mari-game-section";
+/** A Game dialog's Modal panel: a window of the Game menu (styles/game-menu.css). */
+export const GAME_DIALOG_CLASS = "mari-game-section gm-skin gm-window gm-dialog";
 
 type WidgetColorStyle = CSSProperties & Partial<Record<(typeof CHAT_WIDGET_COLOR_PROPERTIES)[number], string>>;
 

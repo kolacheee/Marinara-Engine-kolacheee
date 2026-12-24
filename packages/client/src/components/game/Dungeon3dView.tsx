@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
 import type { Dungeon3dApi, Dungeon3dSite } from "../../lib/dungeon3d/scene";
-import { usePartySpriteSheets } from "./PartySpriteArt";
+import { usePartyWalkers } from "./PartySpriteArt";
 import { weakDevice } from "../../lib/weak-device";
 
 export function Dungeon3dView({
@@ -32,7 +32,7 @@ export function Dungeon3dView({
   onPick?: (x: number, y: number) => void;
 }) {
   const { t } = useTranslation();
-  const partySheets = usePartySpriteSheets();
+  const partySheets = usePartyWalkers();
   const sceneRef = useRef<Dungeon3dApi | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<"building" | "ready" | "failed">("building");

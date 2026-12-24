@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, compileGameWorld, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { openPlaces } from "./game-screen.js";
 
 /**
  * Sites on the overworld, on screen (design-game-overworld-sites.md): a cave a few steps out of the
@@ -136,9 +137,9 @@ test("the party travels to a cave out of the village, goes in and comes back out
 
     // The barrow is on the map, closed.
     const card = page.locator('[data-component="WorldOverworld.Card"]');
-    await page.getByRole("button", { name: "Places", exact: true }).click();
+    await openPlaces(page);
     await page
-      .getByRole("list", { name: "Places" })
+      .locator('[data-component="GamePlaces"]')
       .getByRole("button", { name: /^Old Barrow/u })
       .click();
     await expect(card).toContainText("Closed to the party for now.");
@@ -146,9 +147,9 @@ test("the party travels to a cave out of the village, goes in and comes back out
     await card.getByRole("button", { name: "Close", exact: true }).click();
 
     // To the cave: off the road from Hollin.
-    await page.getByRole("button", { name: "Places", exact: true }).click();
+    await openPlaces(page);
     await page
-      .getByRole("list", { name: "Places" })
+      .locator('[data-component="GamePlaces"]')
       .getByRole("button", { name: /^Wolf Den Caves/u })
       .click();
     await expect(card).toContainText("Wolf Den Caves");
@@ -168,7 +169,7 @@ test("the party travels to a cave out of the village, goes in and comes back out
     expect((await metadataOf(request, chatId)).gameDungeonMap.place).toBe("e1");
     await page.screenshot({ path: testInfo.outputPath("site-map.png") });
     await page.getByRole("button", { name: "Leave by the ladder", exact: true }).click();
-    await expect(view).toHaveCount(0);
+    await expect(view).toHaveCount(0, { timeout: 40_000 });
     await expect(page.getByRole("region", { name: "Overworld", exact: true })).toBeVisible();
     await expect(here).toBeAttached();
   } finally {

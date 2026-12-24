@@ -271,8 +271,8 @@ awakened-tree,treant,old-thornwood =tree
 elderbough-colossus =woodhulk
 fire-elemental,bonfire-heart =flamebody el=fire
 water-elemental,wishing-well-sprite =flamebody skin=#4a90c8 fur=#2c68a8 glow=#a0e0ff dark=#1a2c4a el=water
-air-elemental,rooftop-gale =flamebody skin=#c8d4e0 fur=#a0b4c8 glow=#f4faff dark=#4a5a70 el=wind
-invisible-stalker =flamebody skin=#a8b4c4 fur=#8a98ac glow=#d8e4f0 dark=#4a5668 el=wind
+air-elemental,rooftop-gale =flamebody skin=#7f98b4 fur=#5a7a9c glow=#aac4da dark=#3a4a60 el=wind
+invisible-stalker =flamebody skin=#66768c fur=#4a586e glow=#8c9cb2 dark=#2e384a el=wind
 ember-mote =mote el=fire
 rime-mote,window-frost =mote skin=#a0d8f0 fur=#70b0e0 glow=#e8faff dark=#2c4a68 el=ice
 spark-mote,live-wire =mote skin=#ffe060 fur=#a888ff glow=#fff8c0 dark=#4a3c18 el=lightning
@@ -282,13 +282,13 @@ dew-mote =mote skin=#5aa8d8 fur=#3a80c0 glow=#c8f0ff dark=#1c3450 el=water
 filing-mote =mote skin=#8a94a4 fur=#5c6676 glow=#d0d8e4 dark=#262c36 el=physical
 breeze-mote =mote skin=#d8e8ec fur=#a8c8d4 glow=#ffffff dark=#405460 el=wind
 blaze-spirit =spirit el=fire
-hoarfrost-spirit =spirit skin=#90c8e8 fur=#6098c8 glow=#e8faff dark=#1c3450 el=ice
+hoarfrost-spirit =spirit skin=#90c8e8 fur=#6098c8 glow=#b0e0f8 dark=#1c3450 el=ice
 thunder-spirit =spirit skin=#8a7ad0 fur=#5c4cb0 glow=#ffe870 dark=#241c4a el=lightning
 briarheart-spirit =spirit skin=#5a8a40 fur=#3c6630 glow=#d8e870 dark=#1e3018 el=nature
 bedrock-spirit,faultline-core =spirit skin=#8a7868 fur=#645648 glow=#e8b060 dark=#2a221c el=earth
 undertow-spirit =spirit skin=#3a80b8 fur=#285c90 glow=#a0e8ff dark=#12283c el=water
-swordsong-spirit =spirit skin=#98a4b4 fur=#6c7888 glow=#f0f4fa dark=#2a3038 el=physical
-galeborn-spirit =spirit skin=#c8dce4 fur=#98b8c8 glow=#ffffff dark=#38505c el=wind
+swordsong-spirit =spirit skin=#76839a fur=#505c72 glow=#b2bccc dark=#2a3038 el=physical
+galeborn-spirit =spirit skin=#84aab8 fur=#548094 glow=#b4d4de dark=#38505c el=wind
 will-o-wisp,marsh-light,remembering-light =wisp el=lightning
 ghost,specter,wraith,weeping-shade,veiled-haunt =ghost el=necrotic
 bell-tolled-wraith =ghost skin=#5a5870 fur=#46445c inner=#a8a4c0 glow=#c0a0ff el=necrotic
@@ -318,7 +318,7 @@ pyre-colossus =firehulk el=fire
 glacier-colossus =icehulk el=ice
 tempest-colossus =firehulk skin=#3a3468 fur=#7a68d0 glow=#ffe870 el=lightning
 tidewrack-colossus =firehulk skin=#1c4468 fur=#3a88c0 glow=#a0e8ff el=water
-skyrend-colossus =firehulk skin=#8aa4b8 fur=#c4dae6 glow=#ffffff el=wind
+skyrend-colossus =firehulk skin=#6e8aa0 fur=#8eaec4 glow=#c4dce8 el=wind
 hezrou,dretch =toadfiend
 glabrezu =dogfiend
 nalfeshnee =boarfiend
@@ -392,6 +392,14 @@ const words = (s) => String(s ?? '').toLowerCase().split(/[^a-z]+/).filter(Boole
 function byName(name) { if (!name) return null; if (named.has(name)) return named.get(name); NAMES ??= Object.keys(CAST).map((id) => [id, words(id)]).sort((a, b) => b[1].length - a[1].length || b[0].length - a[0].length);
   const has = new Set(words(name)), hit = NAMES.find(([, w]) => w.every((x) => has.has(x)))?.[0] ?? null; named.set(name, hit); return hit; }
 
+/** Bodies for tamed beasts whose names the bestiary doesn't hold: what a word in the name speaks of, else the family's own. */
+const TAME = [[/hornet|wasp/, /swarm/, 'swarm-of-wasps'], [/hornet|wasp|\bbee/, 'giant-wasp'], [/swarm|brood/, /rat|gnaw|cellar/, 'swarm-of-rats'], [/crow|rook|raven|magpie/, 'raven'], [/buzzard|condor|carrion/, 'vulture'], [/crane|swan|goose|heron|stork/, 'bladefeather-crane'], [/centipede|leg\b/, 'giant-centipede'], [/roach|scuttl/, 'glass-roach'], [/mite|tick/, 'mire-tick'], [/beetle|chitin|lancer/, 'giant-fire-beetle'], [/weaver|spider/, 'giant-spider'], [/viper|adder|snake|serpent/, 'poisonous-snake'], [/coil|eel|python|cobra|swallower/, 'constrictor-snake'], [/toad|frog/, 'giant-toad'], [/larva|hatchling/, 'vent-larva'], [/ape|monkey/, 'ape'], [/\bcat\b|panther|lynx|leopard/, 'panther'], [/dog|hound|cur\b|mutt|lurcher|k-9|stray/, 'mastiff'], [/hog|pig|tusk/, 'boar'], [/hulk|bear/, 'brown-bear'], [/rat|gnaw/, 'giant-rat'], [/wolf|lupine/, 'wolf']];
+const TAME_KIND = { gnawer: 'giant-rat', hound: 'mastiff', tusker: 'boar', 'great-beast': 'brown-bear', raptor: 'eagle', stinger: 'giant-wasp', serpent: 'constrictor-snake', stalker: 'dire-wolf' };
+/** How long (or tall, those who stand up) they are next to a person of 1.78. */
+const LONG = { rat: .95, rats: 1.1, eagle: 1.05, crane: 1.4, tick: .8, roach: .85, beetle: 1, beetles: 1.1, crawler: 1.35, wasp: .9, wasps: 1.1, spider: 1.15, snake: 1.4, frog: .95, larva: .9, ape: 1.35, panther: 1.6, wolf: 1.5, boar: 1.4, bear: 1.75, bull: 2, horse: 2.1, elk: 2.1 };
+/** The beast that goes with a tamer. pet: its name, then its family after a "~" (lib/tamed-beast.ts). Always a beast, never a person. */
+function petRole(pet) { const [name, family] = pet.split('~'), low = name.toLowerCase(), has = new Set(words(name)); byName(name);
+  const own = NAMES.find(([id, w]) => CAST[id].beast && w.every((x) => has.has(x)))?.[0], said = TAME.find((row) => row.slice(0, -1).every((re) => re.test(low)))?.at(-1), id = [own, said, TAME_KIND[family], 'mastiff'].find((x) => CAST[x]?.beast && CREATURES[CAST[x].kind]); return { ...CAST[id], id, long: id === 'raven' ? .7 : /^(poisonous-snake|fen-adder)$/.test(id) ? .8 : LONG[CAST[id].kind] ?? 1.4, seed: 1 + (hash(name) % 900) }; }
 /** Shapes a name speaks of, for a foe whose bestiary creature only stands in for what it is (Sonnet wasteland playtest,
  *  2026-12-23: a "Tar Crawler", a plated bug in the story, was a smiling green slime). */
 const SHAPES = [[/crawler|centipede|millipede/i, 'giant-centipede'], [/roach/i, 'glass-roach'], [/beetle|\bbugs?\b/i, 'giant-fire-beetle'], [/\bticks?\b|\bmites?\b/i, 'mire-tick'], [/spider/i, 'spider'], [/scorpion/i, 'scorpion'], [/wasp|hornet/i, 'giant-wasp'], [/\bmoths?\b/i, 'lore-moth'], [/\bcrabs?\b/i, 'crab'], [/leech/i, 'paddy-leech'], [/golem/i, 'scrap-golem']];
@@ -403,6 +411,7 @@ function shapeOf(name, given) { const id = name && CAST[given]?.beast && SHAPES.
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */
 export function rolesFor(who) {
+  if (who.pet) return petRole(who.pet);
   if (who.png) return isStock(who.png) || readRecipe(who.png) ? { party: who.png } : null;
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
   if (who.ally) return { party: `/party-sprites/${FOLK[who.kit] ? who.kit : 'high_fantasy'}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ''}` };

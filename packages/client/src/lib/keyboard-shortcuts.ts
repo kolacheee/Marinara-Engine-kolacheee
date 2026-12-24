@@ -183,6 +183,32 @@ export const KEYBOARD_SHORTCUT_GROUPS: readonly KeyboardShortcutGroup[] = [
     id: "game",
     titleKey: "shortcuts.groups.game",
     shortcuts: [
+      // the 3D town and region map (town-scene.js, world-scene.js)
+      { keys: [["W"], ["A"], ["S"], ["D"]], labelKey: "shortcuts.game.walk" },
+      { keys: [["E"]], labelKey: "shortcuts.game.interact" },
+      // use-game-keys.ts (not while typing, with a dialog open or in a fight), and inside the menu GameMenu.tsx
+      { keys: [["Esc"]], labelKey: "shortcuts.game.menu" },
+      { keys: [["I"]], labelKey: "game.menu.page.items" },
+      { keys: [["U"]], labelKey: "game.menu.page.equipment" },
+      { keys: [["K"]], labelKey: "game.menu.page.skills" },
+      { keys: [["C"]], labelKey: "game.menu.page.status" },
+      { keys: [["J"]], labelKey: "game.menu.page.journal" },
+      { keys: [["M"]], labelKey: "game.menu.page.map" },
+      { keys: [["G"]], labelKey: "game.menu.page.company" },
+      { keys: [["B"]], labelKey: "game.menu.page.camp" },
+      { keys: [["F9"]], labelKey: "game.menu.page.saves" },
+      { keys: [["O"]], labelKey: "game.menu.page.settings" },
+      { keys: [["T"]], labelKey: "shortcuts.game.act" },
+      { keys: [["1–9"]], labelKey: "shortcuts.game.choice" },
+      { keys: [["L"]], labelKey: "shortcuts.game.log" },
+      { keys: [["P"]], labelKey: "shortcuts.game.places" },
+      { keys: [["R"]], labelKey: "shortcuts.game.dice" },
+      { keys: [["V"]], labelKey: "shortcuts.game.picture" },
+      { keys: [["H"]], labelKey: "shortcuts.game.narration" },
+      // GameMenu.tsx
+      { keys: [["Q"], ["E"]], labelKey: "shortcuts.game.menuPages" },
+      { keys: [["Z"], ["X"]], labelKey: "shortcuts.game.menuTabs" },
+      { keys: [["1–4"]], labelKey: "shortcuts.game.menuMember" },
       // GameCombatUI action menu
       { keys: [["↑"], ["↓"], ["W"], ["S"]], labelKey: "shortcuts.game.combatMove" },
       { keys: [["Enter"], ["Space"]], labelKey: "shortcuts.game.combatChoose" },

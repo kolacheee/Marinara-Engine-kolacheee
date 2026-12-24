@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { ONE_THEME, seedUIState } from "./ui-state-fixture.js";
+import { openAct, openLogs, takeGameTurn } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -186,8 +187,7 @@ for (const theme of ONE_THEME) {
       await page.goto("/");
       const narration = page.locator('[data-component="GameNarration.ActivePanel"]');
       await expect(narration).toContainText("A gate blocks the path.");
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill("Try the gate.");
-      await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+      await takeGameTurn(page, "Try the gate.");
       const card = page.locator(".dice-roll-card--game");
       await expect.poll(() => Boolean(finishFollowup)).toBe(true);
       // With the follow-up paused before its first token, WebKit can deliver
@@ -242,7 +242,7 @@ for (const theme of ONE_THEME) {
       await expect(skillCard).toHaveCount(0);
       await page.reload();
       await expect(narration).toContainText("The gate opens.");
-      await page.getByRole("button", { name: "Logs", exact: true }).click();
+      await openLogs(page);
       const logs = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Session Logs" }) });
       for (const roll of returnedRolls) {
         await expect(logs).toContainText(`🎲 ${roll.notation}: ${roll.rolls.join(" + ")}`);
@@ -353,7 +353,7 @@ for (const theme of ONE_THEME) {
         useGameModeStore.getState().setDiceRollResult({ notation: "2d1", rolls: [1, 1], modifier: 0, total: 2 });
       });
       await expect(card).toContainText("2d1");
-      await page.getByPlaceholder("What do you do?", { exact: true }).fill("Keep walking.");
+      await (await openAct(page)).fill("Keep walking.");
       const sent = page.waitForResponse(
         (response) => response.url().includes("/api/generate") && response.request().method() === "POST",
       );

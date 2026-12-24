@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { avatarInitial } from "../../lib/avatar-initial";
 import { createPortal } from "react-dom";
+import { GAME_DIALOG_CLASS } from "../../lib/chat-widget-colors";
 import { Modal } from "./Modal";
 import { useOverhaulMobile } from "../../stores/overhaul.store";
 import { Checkbox } from "./Checkbox";
@@ -196,7 +197,14 @@ export function AppDialogRenderer() {
       confirm
       pullToClose={false}
       closeButtonClassName="max-sm:hidden"
-      panelClassName={shown.chatStyle ? "mari-chat-style-surface mari-chat-action-panel" : undefined}
+      panelClassName={
+        // over a game it is a window of the game
+        document.querySelector("[data-gm-layer]")
+          ? GAME_DIALOG_CLASS
+          : shown.chatStyle
+            ? "mari-chat-style-surface mari-chat-action-panel"
+            : undefined
+      }
     >
       <div className="space-y-4">
         <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--foreground)]">

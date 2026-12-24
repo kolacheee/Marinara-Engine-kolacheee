@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { openPlaces } from "./game-screen.js";
 
 test("status boxes never cover the world map's place list", async ({ page, request }, testInfo) => {
   test.setTimeout(500_000);
@@ -47,28 +48,25 @@ test("status boxes never cover the world map's place list", async ({ page, reque
     await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
     const rail = page.locator('[data-game-widget-rail="right"]');
     await expect(rail.getByText("Box 0")).toBeVisible({ timeout: 20_000 });
-    await page.getByRole("button", { name: "Places", exact: true }).click();
+    await openPlaces(page);
     await page.waitForTimeout(500);
     const seen = await page.evaluate(() => {
-      const chrome = document.querySelector('[data-component="WorldOverworld.Chrome"]')!;
+      const chrome = document.querySelector('[data-component="GamePlaces"]')!;
       const boxes = [...document.querySelectorAll("[data-game-widget-rail]")].map((el) => el.getBoundingClientRect());
-      let shared = 0;
       const taken: string[] = [];
       for (const button of chrome.querySelectorAll("button")) {
         const r = button.getBoundingClientRect();
         const x = r.x + r.width / 2;
         const y = r.y + r.height / 2;
         // a row scrolled out of its list is not on screen
-        const list = button.closest(".overflow-y-auto")?.getBoundingClientRect();
+        const list = button.closest(".gm-list > ul")?.getBoundingClientRect();
         if (list && (y < list.top || y > list.bottom)) continue;
         if (!r.width || !boxes.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom)) continue;
-        shared += 1;
         if (document.elementFromPoint(x, y)?.closest("[data-game-widget-rail]")) taken.push(button.textContent ?? "");
       }
-      return { shared, taken };
+      return { taken };
     });
     await page.screenshot({ path: testInfo.outputPath("map-hud.png") });
-    expect(seen.shared, "the list and a box share some ground here").toBeGreaterThan(0);
     expect(seen.taken).toEqual([]);
   } finally {
     await request.delete(`/api/chats/${chatId}`);

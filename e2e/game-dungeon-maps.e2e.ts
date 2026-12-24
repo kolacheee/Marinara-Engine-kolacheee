@@ -9,6 +9,7 @@ import {
   generateDungeonMap,
 } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { takeGameTurn } from "./game-screen.js";
 
 /**
  * A dungeon map on screen: the Game Master's [map:] opens it over the scene, a click walks the party by
@@ -97,8 +98,7 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     });
 
     // The Game Master opens the crypt.
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("We go down.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "We go down.");
     const view = page.locator('[data-component="DungeonMapView"]');
     await expect(view).toBeVisible({ timeout: 30_000 });
     const kept = (await metadataOf(request, chatId)).gameDungeonMap;
@@ -107,7 +107,7 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     // The map the Engine made is the one the seed makes (nothing random on the way).
     const cells = dungeonFromGameDungeonMap(kept);
     // A crypt is laid out to a plan (building plans): its levels and rooms by name, the way in in its hall.
-    await expect(page.getByRole("status").filter({ hasText: /The Old Crypt · .+ · in the hall/u })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /The Old Crypt .+ · in the hall/u })).toBeVisible();
     const leave = page.getByRole("button", { name: "Leave by the stairs", exact: true });
     await expect(leave).toBeVisible();
 
@@ -127,10 +127,8 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     await expect(page.locator("[data-dungeon3d]")).toHaveAttribute("data-dungeon3d", "ready", { timeout: 60_000 });
     type Dg = { screenOf(x: number, y: number): { x: number; y: number } };
     const canvas = page.locator("[data-dungeon3d-canvas]");
-    // The docked map shows the crypt's own floor; folded, so the walk below reads the whole canvas.
+    // The crypt's own floor is under its name.
     await expect(page.locator('[data-component="DungeonMiniMap"]')).toBeVisible();
-    await page.locator('[data-tour="game-map"] > [role="button"]').first().click();
-    await expect(page.locator('[data-component="DungeonMiniMap"]')).toHaveCount(0);
     let here = kept.at;
     let missed = 0;
     const walkTo = async (target: { x: number; y: number }) => {
@@ -186,8 +184,7 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     await page.screenshot({ path: testInfo.outputPath("dungeon-crypt.png") });
 
     // The next turn tells the walk.
-    await page.getByPlaceholder("What do you do?", { exact: true }).fill("We look around.");
-    await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+    await takeGameTurn(page, "We look around.");
     await expect.poll(() => model.prompts.some((body) => body.includes("The party walked from"))).toBe(true);
     await expect.poll(async () => (await metadataOf(request, chatId)).gameDungeonWalk).toBeNull();
 

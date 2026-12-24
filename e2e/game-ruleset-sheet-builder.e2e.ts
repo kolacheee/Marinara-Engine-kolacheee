@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
 import { chooseOption } from "./select-field.js";
+import { openSheet } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -206,14 +207,7 @@ async function openSheetEditor(page: Page, chatId: string) {
     { id: chatId, appVersion: version },
   );
   await page.goto("/");
-  const portrait = page.getByTitle("Bram - Click to open character sheet", { exact: true }).filter({ visible: true });
-  // Both layouts open party portraits from the shared Character Profiles button.
-  const members = page
-    .locator('.mari-window-bubble[data-window="control:character-profiles"]')
-    .filter({ visible: true });
-  await expect(portrait.or(members).first()).toBeVisible({ timeout: 30000 });
-  if (await members.isVisible()) await members.click();
-  await portrait.first().click();
+  await openSheet(page, "Bram");
   await page.getByRole("button", { name: "Edit ruleset sheet", exact: true }).last().click();
 }
 

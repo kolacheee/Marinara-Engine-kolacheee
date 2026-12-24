@@ -195,7 +195,7 @@ for (const spec of ENVS) {
         await page.waitForTimeout(600);
         await expect(async () => {
           const on = await battle
-            .getByRole("button", { name: "End Turn" })
+            .getByRole("button", { name: "End turn" })
             .isEnabled({ timeout: 500 })
             .catch(() => false);
           expect(on || !(await places()).some((u) => !foe(u.name)) || !(await places()).some((u) => foe(u.name))).toBe(
@@ -252,10 +252,7 @@ for (const spec of ENVS) {
             if (best && near(best) < near(me)) {
               await click(lit.nth(best.i), `${name} to ${best.x},${best.y}`);
               moves++;
-              await expect(
-                battle.getByRole("button", { name: "Confirm Move" }),
-                `${name}'s move is picked`,
-              ).toBeVisible();
+              await expect(battle.getByRole("button", { name: "Move here" }), `${name}'s move is picked`).toBeVisible();
             }
           }
           if (await attack.isVisible()) {
@@ -263,7 +260,10 @@ for (const spec of ENVS) {
             const marks = battle.locator("button[aria-label*=' HP, row ']:has(.animate-pulse)");
             await marks.first().waitFor({ timeout: 5_000 });
             await click(marks.first(), `${name}'s target`);
-            await click(battle.getByRole("button", { name: "Confirm", exact: true }), "Confirm");
+            // the first target is picked already, and a click on it strikes at once; another one is only picked by it
+            const confirm = battle.locator(".gm-fighttarget").getByRole("button", { name: /^Attack/ });
+            await page.waitForTimeout(1500);
+            if ((await confirm.isVisible()) && (await confirm.isEnabled())) await click(confirm, "Confirm");
             strikes++;
           } else await click(wait, "Wait");
           await settled();

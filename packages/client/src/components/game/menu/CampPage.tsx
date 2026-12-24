@@ -1,0 +1,265 @@
+import { useMemo, useState } from "react";
+import { Tent } from "lucide-react";
+import { useTranslation as useUiTranslation } from "react-i18next";
+import { toast } from "sonner";
+import {
+  gameLifeSkillKey,
+  gameLifeSkillLevel,
+  gameLifeSkillTeacher,
+  gameRecipeWork,
+  normalizeGameInventoryStacks,
+  worldGoodsEffects,
+  worldRecipes,
+  worldRecipesUnknown,
+  type GameLifeSkill,
+  type GameWorld,
+} from "@marinara-engine/shared";
+import { useChat } from "../../../hooks/use-chats";
+import { useOverworld, useOverworldCraft } from "../../../hooks/use-game";
+import { useSettingWords } from "../../../hooks/use-setting-words";
+import { cn } from "../../../lib/utils";
+import { useGameMenuStore } from "../../../stores/game-menu.store";
+import { useGameStateStore } from "../../../stores/game-state.store";
+import { Select } from "../../ui/Select";
+
+/** Rest and crafting, wherever the party stands: the recipes on the left, the picked one's goods and maker on the right. */
+export function CampPage({
+  chatId,
+  game,
+  turnKey,
+  canAct,
+  onSendTurn,
+}: {
+  chatId: string;
+  game: GameWorld;
+  turnKey: string | null;
+  /** The game waits on the player: no turn being written, no fight. */
+  canAct: boolean;
+  /** Sends a turn of its own: the party was set upon in the night. */
+  onSendTurn: (text: string) => void;
+}) {
+  const { t: localizeUi } = useUiTranslation();
+  const { t } = useSettingWords();
+  const { data: overworld } = useOverworld(chatId, turnKey, true);
+  const { data: chat } = useChat(chatId);
+  const craftMutation = useOverworldCraft();
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const asked = useGameMenuStore((state) => state.worker);
+  const setAsked = useGameMenuStore((state) => state.setWorker);
+  const workers = overworld?.workers ?? [];
+  // (someone picked who has since gone to the reserve is no longer asked)
+  const worker = workers.some((each) => each.name === asked) ? asked : "";
+  const makerOf = (skill: GameLifeSkill) => {
+    const levelled = workers.map((each) => ({ name: each.name, level: gameLifeSkillLevel(each.skills[skill]) }));
+    const maker =
+      levelled.find((each) => each.name === worker) ??
+      levelled.reduce<(typeof levelled)[number] | undefined>(
+        (best, each) => (best && best.level >= each.level ? best : each),
+        undefined,
+      );
+    if (!maker) return undefined;
+    const book = Object.fromEntries(workers.map((each) => [gameLifeSkillKey(each.name), each.skills]));
+    const names = workers.map((each) => each.name);
+    return { ...maker, teacher: gameLifeSkillTeacher(book, maker.name, names, skill)?.name };
+  };
+  const stacks = useMemo(
+    () => normalizeGameInventoryStacks((chat?.metadata as Record<string, unknown> | undefined)?.gameInventory),
+    [chat?.metadata],
+  );
+  const held = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const stack of stacks)
+      counts.set(stack.name.toLowerCase(), (counts.get(stack.name.toLowerCase()) ?? 0) + stack.quantity);
+    return counts;
+  }, [stacks]);
+  const has = (item: string) => held.get(item.toLowerCase()) ?? 0;
+  // A ruleset's own recipes (1.870) where it declares any, else the setting's; the ones the party can't make yet are
+  // found, bought or taught (market.ts).
+  const { recipes, toFind } = useMemo(() => {
+    const all = overworld?.recipes ?? worldRecipes(game);
+    const unknown = worldRecipesUnknown(
+      all,
+      stacks.map((stack) => stack.name),
+    );
+    const missing = (recipe: (typeof all)[number]) =>
+      recipe.inputs.every((input) => (held.get(input.item.toLowerCase()) ?? 0) >= input.count) ? 0 : 1;
+    // what the party has the goods for comes first, so a long list still opens on what it can make
+    return {
+      recipes: all.filter((recipe) => !unknown.includes(recipe)).sort((a, b) => missing(a) - missing(b)),
+      toFind: unknown.length,
+    };
+  }, [game, held, overworld?.recipes, stacks]);
+  const effects = useMemo(() => worldGoodsEffects(game), [game]);
+  const canRoam = game.kit.scale !== "sector";
+  const restOut = (overworld?.supplies ?? [])
+    .filter((supply) => supply.held === 0 && (supply.use === "rest" || supply.use === "day"))
+    .map((supply) => supply.label);
+  const rooms = canRoam && !!overworld?.lodging;
+  const poor =
+    !!overworld?.lodging &&
+    !overworld.lodging.home &&
+    overworld.supplyPurse !== undefined &&
+    overworld.supplyPurse.value < overworld.lodging.price;
+
+  const act = async (
+    body: { kind: "craft"; recipe: string; by?: string } | { kind: "camp"; rooms?: boolean },
+  ): Promise<void> => {
+    try {
+      const spot = await useGameMenuStore.getState().partySpot?.();
+      const done = await craftMutation.mutateAsync({ chatId, body, ...(spot ? { at: spot } : {}) });
+      const snapshot = useGameStateStore.getState().current;
+      if (snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: done.formatted });
+      toast.success(
+        t(/^\p{Lu}/u.test(done.line) ? "game.overworld3d.doneBy" : "game.overworld3d.done", { what: done.line }),
+      );
+      if (done.levelUp)
+        toast.success(
+          t("game.overworld3d.levelUp", {
+            name: done.levelUp.name,
+            skill: t(`game.lifeSkills.${done.levelUp.skill}`),
+            level: done.levelUp.level,
+          }),
+        );
+      // set upon in the night: the Game Master is asked at once, as a roam's meeting is
+      if (done.met) {
+        useGameMenuStore.getState().close();
+        onSendTurn(t("game.overworld.ambushTurn"));
+      }
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
+    }
+  };
+
+  const picked = recipes.find((recipe) => recipe.id === pickedId) ?? recipes[0];
+  const work = picked ? gameRecipeWork(picked) : null;
+  const maker = work ? makerOf(work.skill) : undefined;
+  const ready = !!picked?.inputs.every((input) => has(input.item) >= input.count);
+  const locked = !canAct || craftMutation.isPending;
+  return (
+    <div className="gm-camp">
+      <section className="gm-window gm-rest">
+        <h3>{t("game.menu.rest")}</h3>
+        {(overworld?.supplies?.length ?? 0) > 0 ? (
+          <ul className="gm-chips" aria-label={t("game.menu.supplies")}>
+            {overworld!.supplies!.map((supply) => (
+              <li
+                key={supply.id}
+                title={supply.names.join(", ")}
+                className={cn(supply.held === 0 && (supply.short > 0 ? "is-bad" : "is-low"))}
+              >
+                {supply.label} <b>{supply.held}</b>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <button
+          type="button"
+          className="gm-button"
+          disabled={locked}
+          onClick={() => void act(rooms ? { kind: "camp", rooms: true } : { kind: "camp" })}
+        >
+          <Tent size={16} aria-hidden="true" />
+          {rooms
+            ? overworld!.lodging!.home
+              ? t("game.overworld3d.restHome")
+              : poor
+                ? t("game.overworld3d.sleepRough")
+                : t("game.overworld3d.lodgeFor", { price: overworld!.lodging!.said })
+            : canRoam
+              ? t("game.overworld3d.camp")
+              : t("game.overworld3d.restAboard")}
+        </button>
+        {restOut.length ? (
+          <p className="gm-muted">{t("game.overworld3d.campPoor", { names: restOut.join(", ") })}</p>
+        ) : null}
+        {canAct ? null : <p className="gm-muted">{t("game.menu.waitTurn")}</p>}
+      </section>
+      <section className="gm-window gm-recipes">
+        <h3>{t("game.menu.recipes")}</h3>
+        {recipes.length ? (
+          <ul className="gm-picks">
+            {recipes.map((recipe) => {
+              const short = recipe.inputs.filter((input) => has(input.item) < input.count).length;
+              return (
+                <li key={recipe.id}>
+                  <button
+                    type="button"
+                    aria-pressed={recipe === picked}
+                    className={cn(recipe === picked && "is-on")}
+                    onClick={() => setPickedId(recipe.id)}
+                  >
+                    <span>
+                      {recipe.output.count > 1 &&
+                        localizeUi("ui.game.worldoverworld.value1", { value1: recipe.output.count })}{" "}
+                      {recipe.output.item}
+                    </span>
+                    {short ? <small>{t("game.menu.missing", { count: short })}</small> : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="gm-muted">{t("game.menu.recipesNone")}</p>
+        )}
+        {toFind > 0 ? <p className="gm-muted">{t("game.overworld3d.recipesToFind", { count: toFind })}</p> : null}
+      </section>
+      {picked && work ? (
+        <section className="gm-window gm-recipe">
+          <h3>{picked.output.item}</h3>
+          {effects[picked.output.item] ? <p>{effects[picked.output.item]}</p> : null}
+          <p className="gm-muted">
+            {picked.station === "camp"
+              ? t(canRoam ? "game.overworld3d.atCamp" : "game.overworld3d.atAboard")
+              : t("game.overworld3d.atWorkshop")}
+            {picked.station === "camp" || picked.station === "town" ? null : (
+              <> ({t(`game.company.station.${picked.station}`)})</>
+            )}
+          </p>
+          <h3>{t("game.menu.materials")}</h3>
+          <ul className="gm-rows">
+            {picked.inputs.map((input) => (
+              <li key={input.item}>
+                <span>{input.item}</span>
+                <b className={has(input.item) >= input.count ? "is-good" : "is-bad"}>
+                  {t("game.menu.needHave", { need: input.count, have: has(input.item) })}
+                </b>
+              </li>
+            ))}
+          </ul>
+          <h3>{t("game.menu.crafter")}</h3>
+          {workers.length > 1 ? (
+            <Select
+              label={t("game.overworld3d.worker")}
+              value={worker}
+              className="gm-select"
+              onChange={(next) => setAsked(next ?? "")}
+              options={[
+                { value: "", label: t("game.overworld3d.workerBest") },
+                ...workers.map((each) => ({ value: each.name, label: each.name })),
+              ]}
+            />
+          ) : null}
+          {maker ? (
+            <p>
+              {t("game.overworld3d.maker", {
+                name: maker.name,
+                skill: t(`game.lifeSkills.${work.skill}`),
+                level: maker.level,
+              })}
+              {maker.teacher ? <> {t("game.lifeSkills.taught", { name: maker.teacher })}</> : null}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            className="gm-button is-primary"
+            disabled={locked || !ready}
+            onClick={() => void act({ kind: "craft", recipe: picked.id, ...(worker ? { by: worker } : {}) })}
+          >
+            {t("game.menu.craft")}
+          </button>
+        </section>
+      ) : null}
+    </div>
+  );
+}

@@ -166,3 +166,11 @@ export async function withImports(
     expect(restored.ok(), await restored.text()).toBeTruthy();
   }
 }
+
+/** Opens the fight's combat log, unless it is open, and returns it. */
+export async function fightLog(page: Page) {
+  const log = page.getByRole("dialog", { name: "Combat log" });
+  if (!(await log.isVisible())) await page.getByRole("button", { name: "Combat log", exact: true }).first().click();
+  await expect(log).toBeVisible();
+  return log;
+}

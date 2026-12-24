@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
+import { takeGameTurn } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 for (const mode of ["game", "roleplay", "conversation"] as const) {
@@ -71,8 +72,7 @@ for (const mode of ["game", "roleplay", "conversation"] as const) {
       );
       await page.goto("/");
       if (mode === "game") {
-        await page.getByPlaceholder("What do you do?", { exact: true }).fill("Go to the harbor.");
-        await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+        await takeGameTurn(page, "Go to the harbor.");
       } else if (mode === "conversation") {
         await page.getByRole("textbox", { name: /^Message/ }).fill("Go to the harbor.");
         await page.getByRole("button", { name: "Send", exact: true }).click();

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { seedUIState } from "./ui-state-fixture.js";
+import { openItems } from "./game-screen.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -80,7 +80,7 @@ test("an item's details say what it does in a fight", async ({ page, request }, 
     const narration = page.locator('[data-component="GameNarration.ActivePanel"]');
     await expect(narration).toContainText("The lych-gate creaks", { timeout: 30_000 });
 
-    await inventoryButton(page).click({ timeout: 30_000 });
+    await openItems(page);
     await page
       .getByRole("button", { name: /^Widow's ring/ })
       .first()

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { readFileSync } from "node:fs";
-import { inventoryButton } from "./game-inventory-fixture.js";
 import { openGame, savedInventory, withImports } from "./game-ruleset-fight-fixture.js";
+import { openItems, takeGameTurn } from "./game-screen.js";
 
 /**
  * Honest and dishonest sellers (P1-7, Capability API 1.79), on real turns. The Game Master buys a
@@ -162,8 +162,7 @@ test("a fence's fake looks real in the bag until an honest buyer sees through it
               seen.add(line.trim());
           }).observe(document.body, { childList: true, subtree: true, characterData: true });
         });
-        await page.getByPlaceholder("What do you do?", { exact: true }).fill(said);
-        await page.getByRole("button", { name: "Send game turn", exact: true }).click();
+        await takeGameTurn(page, said);
         await expect
           .poll(() => page.evaluate(() => [...(window as unknown as { notices: Set<string> }).notices]), {
             timeout: 30_000,
@@ -203,7 +202,7 @@ test("a fence's fake looks real in the bag until an honest buyer sees through it
             .map((stack) => `${stack.name} <${stack.item}> ${stack.quantity} ${stack.truly ?? ""}`),
         )
         .toEqual(["Warming tonic <kit/warming-tonic> 1 kit/bitter-tonic"]);
-      await inventoryButton(page).click();
+      await openItems(page);
       await expect(page.getByText("Warming tonic", { exact: false }).first()).toBeVisible();
       await expect(page.locator("body")).not.toContainText("Bitter");
       // The inventory panel does not close on Escape; opening the game again leaves it.

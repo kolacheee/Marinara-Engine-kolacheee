@@ -115,19 +115,22 @@ for (const directed of [false, true]) {
           { id: chatId, version },
         );
         await page.goto("/");
-        const summary = page.locator("summary").filter({ hasText: "Party control and combat styles" });
-        await expect(summary).toBeVisible({ timeout: 40000 });
-        await summary.click();
+        const openOrders = async () => {
+          await expect(page.locator(".gm-fightmenu")).toBeVisible({ timeout: 40000 });
+          await page.keyboard.press("o");
+          await expect(page.getByRole("dialog", { name: "Party orders", exact: true })).toBeVisible();
+        };
+        await openOrders();
         const companion = page.getByRole("combobox", { name: /^Controller for Companion(?::|$)/u });
         await expect(companion).toBeEnabled({ timeout: 15000 });
         await expect(page.getByRole("combobox", { name: /^Controller for Hero(?::|$)/u })).toBeDisabled();
         await chooseOption(page, companion, mode === "classic" ? "Player" : "AI");
         await expect(companion).toHaveAttribute("data-value", mode === "classic" ? "manual" : "ai");
         await page.screenshot({ path: testInfo.outputPath(`combat-ai-${mode}.png`) });
+        await page.keyboard.press("Escape");
         if (directed) {
-          await summary.click();
           if (mode === "tactical") {
-            await page.getByRole("button", { name: "Begin Hero’s turn", exact: true }).click();
+            await page.locator(".gm-fightmenu").getByRole("button", { name: /^Hero/ }).click();
           }
           await expect(page.getByRole("button", { name: "Defend", exact: true })).toBeVisible();
           await page.getByRole("button", { name: "Defend", exact: true }).click();
@@ -143,7 +146,7 @@ for (const directed of [false, true]) {
             await expect.poll(async () => (await readState()).actorId).toBe("Companion");
             // The action bar names whose turn it is.
             await expect(
-              page.getByText("Choose action", { exact: true }).locator("..").getByText("Companion", { exact: true }),
+              page.locator(".gm-fightmenu").getByRole("heading", { name: "Companion", exact: true }),
             ).toBeVisible();
             await page.getByRole("button", { name: "Defend", exact: true }).click();
           }
@@ -166,7 +169,9 @@ for (const directed of [false, true]) {
               r.url().endsWith("/api/game/combat/tactical/action") &&
               r.request().postDataJSON().action.type === "endTurn",
           );
-          await page.getByRole("button", { name: "End Turn", exact: true }).click();
+          await page.getByRole("button", { name: "End turn", exact: true }).click();
+          // Somebody could still act: it asks first.
+          await page.getByRole("dialog").getByRole("button", { name: "End turn", exact: true }).click();
           const result = await response;
           expect(result.ok(), await result.text()).toBeTruthy();
           const accepted = await result.json();
@@ -183,8 +188,7 @@ for (const directed of [false, true]) {
             })
             .toBe(2);
         await page.reload();
-        await expect(summary).toBeVisible({ timeout: 40000 });
-        await summary.click();
+        await openOrders();
         await expect(companion).toHaveAttribute("data-value", mode === "classic" ? "manual" : "ai");
       } finally {
         await request.delete(`/api/chats/${chatId}`);
@@ -298,7 +302,7 @@ test("Combat AI Classic items spend only after the accepted action executes", as
       } else await route.continue();
     });
     const usePotion = async () => {
-      await page.getByRole("button", { name: "Items", exact: true }).click();
+      await page.getByRole("button", { name: /^Items/ }).click();
       const response = page.waitForResponse((r) => r.url().endsWith("/api/game/combat/round"));
       await page.getByRole("button", { name: /Potion/ }).click();
       return response;
@@ -308,25 +312,25 @@ test("Combat AI Classic items spend only after the accepted action executes", as
     const retry = page.waitForResponse((r) => r.url().endsWith("/api/game/combat/round"));
     await page.getByRole("button", { name: "Defend", exact: true }).click();
     expect((await retry).ok()).toBeTruthy();
-    await expect(page.getByRole("button", { name: "Items", exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("button", { name: /^Items/ })).toBeVisible({ timeout: 20000 });
     await expect(page.getByTestId("spent-items")).toHaveText("[]");
     expect((await usePotion()).ok()).toBeTruthy();
     await expect(page.getByTestId("spent-items")).toHaveText('["Potion"]');
-    await expect(page.getByRole("button", { name: "Items", exact: true })).toBeVisible({ timeout: 20000 });
-    await page.getByRole("button", { name: "Skills", exact: true }).click();
+    await expect(page.getByRole("button", { name: /^Items/ })).toBeVisible({ timeout: 20000 });
+    await page.getByRole("button", { name: /^Skills/ }).click();
     await page.getByRole("button", { name: /Mend/ }).click();
     const cast = page.waitForResponse((r) => r.url().endsWith("/api/game/combat/round"));
     await page.getByRole("button", { name: /^Hero HP/ }).click();
     const castResult = await (await cast).json();
     expect(castResult.combatants.find((u: { id: string }) => u.id === "hero").spellSlots["1"]).toBe(0);
-    await expect(page.getByRole("button", { name: "Skills", exact: true })).toBeVisible({ timeout: 20000 });
-    await page.getByRole("button", { name: "Skills", exact: true }).click();
+    await expect(page.getByRole("button", { name: /^Skills/ })).toBeVisible({ timeout: 20000 });
+    await page.getByRole("button", { name: /^Skills/ }).click();
     await expect(page.getByRole("button", { name: /Mend/ })).toBeDisabled();
     // The tab bar has a Back of its own.
     await page.getByRole("button", { name: "Back", exact: true }).and(page.locator(":not([data-tour])")).click();
     skipNext = true;
     expect((await usePotion()).ok()).toBeTruthy();
-    await expect(page.getByRole("button", { name: "Items", exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("button", { name: /^Items/ })).toBeVisible({ timeout: 20000 });
     await expect(page.getByTestId("spent-items")).toHaveText('["Potion"]');
   } finally {
     await request.delete(`/api/chats/${chatId}`);
