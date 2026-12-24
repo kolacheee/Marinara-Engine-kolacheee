@@ -1471,6 +1471,7 @@ export function useOverworldRoam() {
         walk: WorldWalk;
         at: { x: number; y: number };
         met: boolean;
+        time: { day: number; hour: number; minute: number };
         formatted: string;
         discovered?: string[];
         supplies?: string[];

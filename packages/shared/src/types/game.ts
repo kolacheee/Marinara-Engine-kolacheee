@@ -195,6 +195,8 @@ export interface GameNpc {
   /** Origin of the description. "model", "library", "user" and "world" descriptions are canonical profile
    *  text; "world" is a person the game's world drew, described by their sheet. */
   descriptionSource?: "model" | "library" | "narration" | "user" | "world";
+  /** What they hide, as the setup wrote it: told to the Game Master, never shown to the player. */
+  secret?: string;
   /** Optional presentation hint used for systems like NPC voice matching. */
   gender?: string | null;
   /** Optional pronoun hint used for systems like NPC voice matching. */

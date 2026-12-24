@@ -123,7 +123,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     dispose() { disposed = true; body?.drop(); pet?.drop(); texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
     setPartySheet,
     /** Moves the party marker to a world point (x, z). */
-    setParty(x, z) { g.position.set(x, space ? 4.9 : Math.max(W.heightAt(x, z), 0), z); },
+    setParty(x, z, low = false) { g.position.set(x, space ? (low ? W.heightAt(x, z) + .2 : 4.9) : Math.max(W.heightAt(x, z), 0), z); },
     /** Rings the chosen place (world x, z and radius), or none. */
     setSelected(at) { pickRing.visible = !!at; if (at) { pickRing.position.set(at[0], Math.max(W.heightAt(at[0], at[1]), 0) + .06, at[1]); pickRing.scale.setScalar(at[2]); } },
     tick(t, cam) {

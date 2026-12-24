@@ -39,6 +39,9 @@ import {
   worldTerrainLook,
   WORLD_GROUND_LOOK_FALLBACK,
   WORLD_SQUARE_LOOKS,
+  worldTransportFare,
+  worldTransportLines,
+  worldTransportTrip,
   worldWalkJoined,
   worldWalkTags,
   worldWalkText,
@@ -81,6 +84,27 @@ const gameOf = (id: string, seed: number): GameWorld => {
 };
 
 try {
+  // ── Hired berths on a star map: none that is both slower and dearer than the jump liner (Sonnet space playtest,
+  // 2026-12-24: a shuttle asked 188 days and 5655 credits) ──
+  {
+    const space = gameOf("space_opera", 7);
+    const lines = worldTransportLines(space);
+    const liner = lines.find((line) => line.id.includes("jump"))!;
+    let berths = 0;
+    for (const from of liner.offices)
+      for (const to of liner.offices) {
+        const jump = from === to ? null : worldTransportTrip(space, liner, from, to);
+        if (!jump) continue;
+        berths++;
+        for (const line of lines) {
+          const trip = line === liner ? null : worldTransportTrip(space, line, from, to);
+          if (trip && trip.days >= jump.days)
+            assert.ok(worldTransportFare(line, trip.days, 10) <= worldTransportFare(liner, jump.days, 10), line.id);
+        }
+      }
+    assert.ok(berths > 0, "the liner still flies");
+  }
+
   // ── Looks ──
   const looks = Object.fromEntries(
     WORLD_STARTER_KITS.flatMap((kit) =>

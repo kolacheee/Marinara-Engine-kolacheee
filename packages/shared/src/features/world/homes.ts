@@ -276,6 +276,8 @@ function coinsNamed(name: string): string {
 export function worldHomeSaid(
   amount: number,
   family: ReadonlyArray<{ name: string; value: number; one?: string }>,
+  /** To the last coin, for a purse: a price is said in its two largest coins. */
+  all = false,
 ): string {
   const coins = [...family].filter((coin) => coin.value > 0).sort((a, b) => b.value - a.value);
   if (!coins.length) return String(amount);
@@ -285,7 +287,7 @@ export function worldHomeSaid(
     const count = Math.floor(rest / coin.value);
     if (count > 0) parts.push(`${count} ${count === 1 ? (coin.one ?? coin.name) : coinsNamed(coin.name)}`);
     rest -= count * coin.value;
-    if (parts.length === 2) break;
+    if (!all && parts.length === 2) break;
   }
   return parts.join(" ") || `0 ${coinsNamed(coins.at(-1)!.name)}`;
 }

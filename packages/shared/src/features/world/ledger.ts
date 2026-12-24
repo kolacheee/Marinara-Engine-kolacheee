@@ -84,6 +84,8 @@ export interface WorldLedgerEntry {
   days?: string;
   /** Time passing within a day: how many hours, 1 to 23. The clock takes it; the world's own business does not. */
   hours?: string;
+  /** The same in minutes, 1 to 59: a taxi ride, a wait for a bus. */
+  minutes?: string;
   /** Something the Game Master narrates beyond the party, of a kind of change (`kind`). */
   event?: string;
   /** A pending outcome the Game Master holds, and on which ground; or lets go. */
@@ -258,6 +260,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "event",
       "days",
       "hours",
+      "minutes",
       "hold",
       "release",
       "ground",
@@ -399,6 +402,13 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       const hours = Math.round(Number(entry.hours));
       if (!Number.isFinite(hours) || hours < 1) return refuse("unreadable");
       entry.hours = String(Math.min(23, hours));
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    if (entry.minutes !== undefined && !entry.deed) {
+      const minutes = Math.round(Number(entry.minutes));
+      if (!Number.isFinite(minutes) || minutes < 1) return refuse("unreadable");
+      entry.minutes = String(Math.min(59, minutes));
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -844,7 +854,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
     `- A named person of this world dies: [world: died="Their full name" place="Where they lived" note="how"]. Someone steps into their work and house; name them with successor="Full name" relation="${WORLD_SUCCESSIONS.join('" | "')}", or leave it and the world names them.`,
     `- People come to a settlement: [world: arrived="refugees" origin="where they came from" place="Name"], or arrived="settlers".`,
     ...worldHomesInstructions(),
-    `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive). The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
+    `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town or a short wait. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
     `- Food or goods the party is paid or given to carry away go into its bags with an [inventory: action="add" ...] tag: told only in words, the party never has them. A meal eaten on the spot needs no tag; say plainly that they eat.`,
     ...(kindsOn.length
       ? [

@@ -186,7 +186,7 @@ export async function mountOverworld3d(host, opts) {
   // and a real light in it, so the party and the houses beside it are lit too, not black shapes on a glow (retest,
   // 2026-12-23). Built with the night's scene, so no shader is recompiled when it comes or goes.
   const lamp = lantern ? new THREE.PointLight(0xffc890, 8, 7, 1.6) : null; if (lamp) scene.add(lamp);
-  const setParty = (cx, cy) => { const [x, z] = cellToWorld(cx, cy); party.set(x, 0, z); overlay.setParty?.(x, z);
+  const setParty = (cx, cy) => { const at = cellToWorld(cx, cy), lane = W.onLane?.(at[0], at[1]), [x, z] = lane ?? at; party.set(x, 0, z); overlay.setParty?.(x, z, !!lane);
     if (lantern) { let top = 0; for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) top = Math.max(top, W.heightAt(x + dx, z + dz)); lantern.position.set(x, top + .05, z); lamp?.position.set(x, top + 1.6, z); } };
   if (opts.party) setParty(opts.party[0], opts.party[1]);
   // ---- gathering nodes (gameplay plan): drawn from the list the Engine gives (opts.nodes / setNodes); the one the
@@ -235,7 +235,8 @@ export async function mountOverworld3d(host, opts) {
   // ---- controls: drag to pan, wheel to zoom, WASD/arrows while the map has focus
   const el = renderer.domElement; el.tabIndex = 0; el.style.outline = 'none';
   const keys = new Set();
-  const onKeyDown = (e) => { keys.add(e.key.toLowerCase()); wake(); }, onKeyUp = (e) => keys.delete(e.key.toLowerCase()), onBlur = () => keys.clear();
+  // a key still held after the walk was stopped (stopRoam) walks on only when it is pressed again
+  const onKeyDown = (e) => { if (e.repeat && !keys.has(e.key.toLowerCase())) return; keys.add(e.key.toLowerCase()); wake(); }, onKeyUp = (e) => keys.delete(e.key.toLowerCase()), onBlur = () => keys.clear();
   let drag = null;
   const onDown = (e) => { wake(); drag = [e.clientX, e.clientY, 0]; el.focus(); el.setPointerCapture?.(e.pointerId); };
   const onUp = (e) => {
@@ -320,6 +321,7 @@ export async function mountOverworld3d(host, opts) {
     nodeList() { return NODES.list(); },
     setSeen(width, height, bits) { UNSEEN?.set(width, height, bits); },
     setDanger(width, height, levels) { DANGER?.set(width, height, levels); if (reading) reading.intensity = DANGER.on() ? 2.4 : 0; },
+    stopRoam(at) { keys.clear(); this.haltRoam(false, at); },
     haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; roam.auto = null; if (at) setParty(at[0], at[1]); },
     /** Free roaming: the party walks itself toward a map cell (fractions allowed) until it is `within` of it, the way
      *  the keys walk it (same rules, same batches to the Engine); a key pressed takes over. False when not roaming. */
@@ -350,7 +352,7 @@ export async function mountOverworld3d(host, opts) {
     },
   };
   // whatever the Engine changes shows at full rate straight away
-  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'haltRoam', 'roamTo', 'follow', 'setSelected', 'pin', 'pause']) {
+  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setSelected', 'pin', 'pause']) {
     const run = api[name]; api[name] = (...a) => { wake(); return run(...a); };
   }
   return api;

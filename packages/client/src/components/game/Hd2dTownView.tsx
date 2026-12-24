@@ -731,7 +731,10 @@ export function Hd2dTownView({
       { chatId, body },
       {
         onSuccess: (res) => {
-          toast.success(t("game.overworld3d.done", { what: res.line }));
+          // A line that names who did it ("Aldric made 1 × Tent pegs at camp") takes no "The party" before it.
+          toast.success(
+            t(/^\p{Lu}/u.test(res.line) ? "game.overworld3d.doneBy" : "game.overworld3d.done", { what: res.line }),
+          );
           if (res.levelUp)
             toast.success(
               t("game.overworld3d.levelUp", {

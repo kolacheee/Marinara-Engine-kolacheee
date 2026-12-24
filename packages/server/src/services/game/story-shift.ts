@@ -31,6 +31,12 @@ const HOUR_WORDS = ["an", "two", "three", "four", "five", "six", "seven", "eight
 const HOURS_TOLD =
   /\b(an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})(?:\s+(?:long|slow|full|more|quiet))?\s+hours?\s+(?:later|pass(?:es|ed)?|go(?:es)? by|went by|slips? (?:by|past)|crawls? (?:by|past)|crept (?:by|past)|drag(?:s|ged)? (?:by|on))\b/gi;
 
+/** Hours told with no number: "You watch for hours", "Hours crawl by" (Sonnet cyberpunk playtest, 2026-12-24: a
+ *  stakeout of hours left the clock at 23:10). Taken as three. */
+const HOURS_UNTOLD =
+  /(?:^|[.!?\n]\s*)(?:the )?hours (?:later|pass(?:ed)?|go by|went by|slip(?:ped)? (?:by|past)|crawl(?:ed)? (?:by|past)|crept (?:by|past)|drag(?:ged)? (?:by|on))\b|\byou (?:all |both )?(?:watch|wait|walk|ride|drive|sit|search|work|travel|march|hike|talk|sail|climb|dig|follow|stand)(?: \w+){0,3} for hours\b(?! (?:to|before|if|until) (?:come|you))/i;
+const UNTOLD_HOURS = 3;
+
 /**
  * The hours a reply says went by, in minutes: its own `[world: hours="N"]`, else what its telling says outside anyone's
  * speech ("Six hours pass"). 0 when it says nothing, or tells whole days (Sonnet modern playtest, 2026-12-23: a stakeout
@@ -41,14 +47,48 @@ export function storyHoursMinutes(content: string): number {
   let hours = 0;
   for (const [tag, told] of content.matchAll(/\[world:[^\]]*\bhours\s*=\s*"?(\d+)[^\]]*\]/gi))
     if (!/result\s*=\s*"refused"/i.test(tag)) hours += Number(told);
-  if (!hours) {
+  let minutes = 0;
+  for (const [tag, told] of content.matchAll(/\[world:[^\]]*\bminutes\s*=\s*"?(\d+)[^\]]*\]/gi))
+    if (!/result\s*=\s*"refused"/i.test(tag)) minutes += Number(told);
+  if (!hours && !minutes) {
     const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
     for (const [, said] of prose.matchAll(HOURS_TOLD)) {
       const word = said!.toLowerCase();
       hours = Math.max(hours, word === "one" ? 1 : Number(word) || HOUR_WORDS.indexOf(word) + 1);
     }
+    if (!hours && HOURS_UNTOLD.test(prose)) hours = UNTOLD_HOURS;
   }
-  return Math.min(23, hours) * 60;
+  return Math.min(23 * 60, hours * 60 + minutes);
+}
+
+const CLOCK_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?`;
+/** The narrator telling what the clock says now: "The dashboard clock reads 22:06", "It's 11:30 p.m.". */
+const CLOCK_SAYS = new RegExp(
+  String.raw`\b(?:(?:clock|phone|watch|display|screen|dashboard|timestamp|chronometer|time)\b[^.!?\n]{0,30}\b(?:reads?|says?|shows?|is|glows?|blinks?|ticks? over to)|it(?:['’]s| is)(?: now| already| nearly| almost| just past| past)?)\s+${CLOCK_TIME}(?![\d%]|\s*(?:minutes?|hours?|dollars?|credits?|degrees?|°|years?|days?|per|of|to|in the|more|blocks?|miles?|km)\b)`,
+  "gi",
+);
+
+/**
+ * How far the clock lags behind the hour a reply tells outside anyone's speech, in minutes, when it says so in figures
+ * with the minutes or am/pm (Sonnet modern playtest, 2026-12-24: the story at 22:06 and the clock at 10:02). 0 when it
+ * tells none, or an hour the clock has only just passed.
+ */
+export function storyClockLag(content: string, now: { hour: number; minute: number }): number {
+  const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
+  let lag = 0;
+  for (const [, h, m, half] of prose.matchAll(CLOCK_SAYS)) {
+    if (m === undefined && !half) continue;
+    let hour = Number(h);
+    if (hour > 23 || Number(m ?? 0) > 59 || (half && (hour < 1 || hour > 12))) continue;
+    if (half) hour = (hour % 12) + (/^p/i.test(half) ? 12 : 0);
+    const at = (minuteOfDay: number) => (((minuteOfDay - now.hour * 60 - now.minute) % 1440) + 1440) % 1440;
+    const told = hour * 60 + Number(m ?? 0);
+    // figures up to twelve without am or pm can be either half of the day: only a few hours on is surely meant
+    const either = !half && hour >= 1 && hour <= 12;
+    lag = either ? Math.min(at(told), at(told + 720)) : at(told);
+    if (either && lag > 6 * 60) lag = 0;
+  }
+  return lag <= 16 * 60 ? lag : 0;
 }
 
 /** What a reply takes from the party's bags with its own [inventory: action="remove"] or "use" tags. */
@@ -79,4 +119,39 @@ export function storyMealTold(content: string): boolean {
   return prose
     .split(/(?<=[.!?])\s+|\n+/)
     .some((sentence) => !NO_MEAL.test(sentence) && (MEAL_TOLD.test(sentence) || MEAL_SERVED.test(sentence)));
+}
+
+/** The parts of a day an opening is set in, each with the hour it stands for. */
+const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
+  [/\bmidnight\b/i, 0],
+  [/\b(?:dawn|daybreak|sunrise|first light)\b/i, 6],
+  [/\bmorning\b/i, 8],
+  [/\b(?:noon|midday)\b/i, 12],
+  [/\bafternoon\b/i, 15],
+  [/\b(?:dusk|sunset|sundown|twilight|nightfall|evening)\b/i, 19],
+  [/\bnight\b/i, 22],
+];
+/** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift". */
+const OTHER_HOUR =
+  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
+
+/**
+ * The hour the first telling of a game is set at, for a clock nobody has set yet: by a clock it reads out, else by the
+ * first part of the day it names (Sonnet cyberpunk playtest, 2026-12-24: the story opened at night in a town at 08:09).
+ * Null when it says neither.
+ */
+export function storyOpeningClock(content: string): { hour: number; minute: number } | null {
+  const prose = content
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
+    .replace(OTHER_HOUR, " ");
+  const named = DAY_PARTS.flatMap(([words, hour]) => {
+    const at = prose.search(words);
+    return at < 0 ? [] : [{ at, hour }];
+  }).sort((a, b) => a.at - b.at)[0];
+  // the clock is looked for from a few hours before that part of the day, so "9:40" at night is the evening's
+  const from = { hour: ((named?.hour ?? 8) + 20) % 24, minute: 0 };
+  const lag = storyClockLag(content, from);
+  if (lag > 0) return { hour: Math.floor((from.hour * 60 + lag) / 60) % 24, minute: lag % 60 };
+  return named ? { hour: named.hour, minute: 0 } : null;
 }

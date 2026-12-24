@@ -586,7 +586,9 @@ export async function starveGameRulesetParty(
         });
         if (!hurt.ok) continue;
         next[key] = hurt.live as never;
-        lines.push(`${card.name} is starving: loses ${amount} ${pool.label} and the same off their maximum until fed`);
+        lines.push(
+          `${card.name} is starving: loses ${amount} ${pool.label}, and the maximum is ${amount} lower until the party eats`,
+        );
         changed = true;
       }
       if (changed) await writeGameRulesetLive(db, chatId, visibleAnchor, next);
@@ -614,14 +616,14 @@ async function starveMarinaraParty(
       const was = readMarinaraVitals(card);
       if ("fed" in change) {
         if (!was?.starved) return card;
-        lines.push(`${card.name} has eaten: their most HP is back up by ${was.starved}`);
+        lines.push(`${card.name} has eaten: maximum HP is back up by ${was.starved}`);
         return withMarinaraVitals(card, { hpLost: was.hpLost, mpLost: was.mpLost });
       }
       const maxHp = marinaraPartyFighter(card.name, card.name, progression).maxHp;
       const now = starveMarinaraVitals(was, maxHp, { starved: change.starvedDays, new: change.newDays });
       if (!now) return card;
       const lost = now.hpLost - (was?.hpLost ?? 0);
-      lines.push(`${card.name} is starving: loses ${lost} HP and the same off their most HP until fed`);
+      lines.push(`${card.name} is starving: loses ${lost} HP, and maximum HP is ${lost} lower until the party eats`);
       return withMarinaraVitals(card, now);
     });
     return lines.length ? { gameCharacterCards: next } : {};

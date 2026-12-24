@@ -1969,6 +1969,25 @@ export function marinaraEnemyName(
   return found?.name || null;
 }
 
+/** The family a foe's name belongs to in a setting, for a fight told by names alone ("Mire Gel (minion)", "Burrow Rat
+ *  B"), or undefined (Sonnet fantasy playtest, 2026-12-24: a boar and slimes fought, yielded and paid like people). */
+export function marinaraEnemyFamilyByName(
+  name: string,
+  setting: MarinaraBestiarySetting,
+): MarinaraEnemyFamily | undefined {
+  const plain = (text: string) =>
+    text
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/\s+(?:[A-Z]|#?\d+)\s*$/, "")
+      .trim()
+      .toLowerCase();
+  const wanted = plain(name);
+  if (!wanted) return undefined;
+  return [...FAMILY_BY_ID.values()].find((family) =>
+    family.names[setting]?.some((band) => band.name.toLowerCase() === wanted),
+  );
+}
+
 /**
  * A boss's name: the family's next, grander band in the setting (a boss Footpad is a Roadknife),
  * or its own band's name when it is already at the top.

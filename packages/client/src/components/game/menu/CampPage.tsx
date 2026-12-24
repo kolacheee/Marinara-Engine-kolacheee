@@ -109,7 +109,9 @@ export function CampPage({
       const done = await craftMutation.mutateAsync({ chatId, body, ...(spot ? { at: spot } : {}) });
       const snapshot = useGameStateStore.getState().current;
       if (snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: done.formatted });
-      toast.success(t("game.overworld3d.done", { what: done.line }));
+      toast.success(
+        t(/^\p{Lu}/u.test(done.line) ? "game.overworld3d.doneBy" : "game.overworld3d.done", { what: done.line }),
+      );
       if (done.levelUp)
         toast.success(
           t("game.overworld3d.levelUp", {

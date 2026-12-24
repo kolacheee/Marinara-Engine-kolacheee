@@ -116,7 +116,14 @@ import {
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
 import { loadGameWorld } from "../game/game-world.service.js";
-import { gameToldRemovals, storyHoursMinutes, storyMealTold, storyShiftMinutes } from "../game/story-shift.js";
+import {
+  gameToldRemovals,
+  storyClockLag,
+  storyHoursMinutes,
+  storyMealTold,
+  storyOpeningClock,
+  storyShiftMinutes,
+} from "../game/story-shift.js";
 import { createOverworld, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
@@ -354,6 +361,7 @@ import {
   gamePlaceTagBeginsDay,
   worldKitSize,
   worldPlaceByName,
+  worldRoadTo,
   worldPlaceInForce,
   worldPlaceForTag,
   worldWhereYouAreText,
@@ -6036,6 +6044,7 @@ export function createGenerationRunner(
               : chatMeta;
           const { gmCtx, gameActiveState, sessionNumber, gameTurnNumber, gameTime, gameMap, hasSceneModel } =
             await injectGameGmPromptRuntime({
+              db,
               messages: finalMessages,
               chatId: input.chatId,
               chat,
@@ -6427,7 +6436,9 @@ export function createGenerationRunner(
                     : rulesetSpawns && walk
                       ? rulesetWalkEncounterText(rulesetSpawns, walk)
                       : "";
-                const walkLine = walk ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met}` : ""}\n` : "";
+                const walkLine = walk
+                  ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met} This reply is that meeting, out on the land where it finds the party, not indoors and not in a town. The player took none of the choices offered before it: tell none of them as done, and buy, hire, pay, travel and decide nothing for the party.` : ""}\n`
+                  : "";
                 const danger = (place: { at: { x: number; y: number } } | undefined) => (where: string) =>
                   spawns && place
                     ? where.replace(
@@ -12637,6 +12648,11 @@ export function createGenerationRunner(
             return projectGameSnapshotLocation(current, await ownerSpatialProjectionPromise);
           };
 
+          // What the clock still lacks of the hour the reply itself tells ("The dashboard clock reads 22:06").
+          const turnClockLag = (clock: GameTime) =>
+            chatMode === "game" && !input.impersonate && !input.regenerateMessageId && chatMeta.gameWorld
+              ? storyClockLag(fullResponse, clock)
+              : 0;
           // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).
           const turnPassed = () =>
             turnClockDays > 0
@@ -12658,7 +12674,22 @@ export function createGenerationRunner(
                       : turnRestMinutes;
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
-            if (!turnToldWalk && !turnToldVisit && !turnToldHomes.length && !turnToldActs && !(turnPassed() > 0))
+            const start = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
+            const minutesPassed = (from = start) => turnPassed() + turnClockLag(addMinutes(from, turnPassed()));
+            let passed = 0;
+            // The first telling sets a clock nobody has set yet, so the town and the header stand at its hour.
+            const opening =
+              chatMode === "game" && !input.impersonate && chatMeta.gameWorld && !chatMeta.gameTime
+                ? { ...createInitialTime(), ...storyOpeningClock(fullResponse) }
+                : null;
+            if (
+              !opening &&
+              !turnToldWalk &&
+              !turnToldVisit &&
+              !turnToldHomes.length &&
+              !turnToldActs &&
+              !(minutesPassed() > 0)
+            )
               return;
             // Cleared first, so a failed write never leaves a told walk pending to be told twice.
             let clock: GameTime | undefined;
@@ -12686,11 +12717,16 @@ export function createGenerationRunner(
                       return { gameActsPending: left.length ? { lines: left } : null };
                     })()
                   : {}),
-                ...(turnPassed() > 0
-                  ? {
-                      gameTime: (clock = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), turnPassed())),
-                    }
-                  : {}),
+                ...(opening && !fresh.gameTime
+                  ? { gameTime: (clock = opening) }
+                  : minutesPassed(fresh.gameTime as GameTime | undefined) > 0
+                    ? {
+                        gameTime: (clock = addMinutes(
+                          (fresh.gameTime as GameTime) ?? createInitialTime(),
+                          (passed = minutesPassed(fresh.gameTime as GameTime | undefined)),
+                        )),
+                      }
+                    : {}),
               }),
               { metadataQueueHeld: !!tx },
             );
@@ -12721,13 +12757,9 @@ export function createGenerationRunner(
               });
               if (!tx) sendSseEvent(reply, { type: "game_state_patch", data: patch });
             }
-            if (!tx) {
-              await passGameInventoryTime(db, input.chatId, turnPassed());
-              await createOverworld(db).overworldEatToldTime(
-                input.chatId,
-                turnPassed(),
-                gameToldRemovals(fullResponse),
-              );
+            if (!tx && passed > 0) {
+              await passGameInventoryTime(db, input.chatId, passed);
+              await createOverworld(db).overworldEatToldTime(input.chatId, passed, gameToldRemovals(fullResponse));
             }
           };
 
@@ -14028,6 +14060,9 @@ export function createGenerationRunner(
                 !mapUpdates.length && turnWorld && turnPlace?.name && turnPlace.name !== turnPlaceBefore?.name
                   ? turnPlace.name
                   : null;
+              // The way to somewhere is no place of the map: it stayed there as a dead end (space playtest, 2026-12-24).
+              const onTheWay =
+                !!movedTo && !worldPlaceByName(turnWorld!.world, movedTo) && !!worldRoadTo(turnWorld!.world, movedTo);
               if (movedTo) mapUpdates.push({ newLocation: movedTo, connectedTo: null, nodeEmoji: null });
               if (mapUpdates.length > 0) {
                 try {
@@ -14037,7 +14072,7 @@ export function createGenerationRunner(
                   let nextMap = originalMap;
                   let latestLocation: string | null = null;
 
-                  for (const command of mapUpdates) {
+                  for (const command of onTheWay ? [] : mapUpdates) {
                     const updatedMap = applyMapUpdateCommand(nextMap, command);
                     if (!updatedMap) continue;
                     nextMap = updatedMap;

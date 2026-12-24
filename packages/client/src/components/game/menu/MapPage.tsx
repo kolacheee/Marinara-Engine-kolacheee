@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { Map as MapIcon } from "lucide-react";
-import { worldSites, worldTrip, type GameWorld, type WorldTravelMeans } from "@marinara-engine/shared";
+import { worldPlaceReach, worldSites, worldTrip, type GameWorld, type WorldTravelMeans } from "@marinara-engine/shared";
 import { useOverworld } from "../../../hooks/use-game";
 import { useSettingWords } from "../../../hooks/use-setting-words";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
@@ -23,6 +23,7 @@ export function MapPage({
   const { t } = useSettingWords();
   const { data: overworld } = useOverworld(chatId, turnKey, !!world);
   const here = overworld?.here ?? null;
+  const at = overworld?.at;
   const places = useMemo(() => {
     if (!world) return [];
     // A hidden site is not listed until the Game Master reveals it.
@@ -59,7 +60,11 @@ export function MapPage({
                 <span>{place.name}</span>
                 <small>
                   {days < 0
-                    ? t("game.overworld.youAreHere")
+                    ? t(
+                        at && Math.hypot(place.at.x - at.x, place.at.y - at.y) > worldPlaceReach(place)
+                          ? "game.overworld3d.nearest"
+                          : "game.overworld.youAreHere",
+                      )
                     : days === Infinity
                       ? t("game.menu.noRoute")
                       : here

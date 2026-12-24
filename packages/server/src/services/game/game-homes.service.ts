@@ -116,7 +116,7 @@ export function gameHomeQuote(
     priceSaid: worldHomeSaid(ask.price, money.family),
     rentSaid: worldHomeSaid(ask.rent, money.family),
     purse,
-    purseSaid: worldHomeSaid(purse, money.family),
+    purseSaid: worldHomeSaid(purse, money.family, true),
   };
 }
 

@@ -10,7 +10,7 @@ const css = read("styles/themes/chat-widget-surfaces.css");
 const en = JSON.parse(read("localization/locales/en.json")) as Record<string, string>;
 
 // No scene picture: a themed backdrop and a prompt to make one, not a black screen.
-assert.match(surface, /sceneHasNoPicture \? "mari-game-surface--no-bg" : "bg-black"/u);
+assert.match(surface, /sceneHasNoPicture && !combatUiActive \? "mari-game-surface--no-bg" : "bg-black"/u);
 assert.match(css, /\.mari-game-surface--no-bg \{[^}]*var\(--background\)/u);
 assert.match(surface, /showNoPictureNotice \? \(/u);
 assert.match(

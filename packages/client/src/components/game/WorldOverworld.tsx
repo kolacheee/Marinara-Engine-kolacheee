@@ -62,6 +62,7 @@ import {
   useOverworld,
   useOverworldAct,
   type OverworldLevelUp,
+  type OverworldState,
   useOverworldCraft,
   useOverworldRoam,
   useOverworldWalk,
@@ -113,6 +114,12 @@ type Point = { x: number; y: number };
 const WALK_CELLS_PER_SECOND = 6;
 const WALK_SHORTEST_MS = 1200;
 const WALK_LONGEST_MS = 6000;
+/** The hour a walk by the keys stops for the night. */
+const NIGHTFALL = 21;
+const daysOfFood = (supplies: OverworldState["supplies"]) => {
+  const food = supplies?.find((supply) => supply.use === "day" && supply.perUse);
+  return food?.perUse ? food.held / food.perUse : null;
+};
 
 const centre = (place: WorldPlace): Point => ({
   x: place.at.x * OVERWORLD_TILE + OVERWORLD_TILE / 2,
@@ -325,13 +332,23 @@ export function WorldOverworld({
         const [cx, cy] = [Math.round(x), Math.round(y)];
         return cx >= 0 && cy >= 0 && cx < grid.width && cy < grid.height && grid.road[cy * grid.width + cx] === 1;
       },
-      speed: 1.2,
+      // Cells a second. A cell is hours of walking, half a day on the biggest maps: a tap of a key was fourteen hours
+      // (Sonnet fantasy playtest, 2026-12-24).
+      speed: Math.min(1.2, Math.max(0.2, 0.1 / grid.perCell)),
     };
   }, [canRoam, game]);
   const roamBusyRef = useRef(false);
   const roamedRef = useRef(0);
   const roamQueueRef = useRef<Array<{ x: number; y: number }>>([]);
   const walkInRef = useRef<string | null>(null);
+  /** The clock and the days of food as the walk last left them, to stop it at nightfall and at the last meal. */
+  const roamClockRef = useRef<{ day: number; hour: number } | null>(null);
+  const roamFoodRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (roamBusyRef.current) return;
+    roamFoodRef.current = daysOfFood(overworld?.supplies);
+    roamClockRef.current = time;
+  }, [overworld?.supplies, time]);
   const met = Boolean(overworld?.walk?.met);
   const roamHeld = met || !canWalk || walking;
   useEffect(() => scene3d?.haltRoam(roamHeld), [scene3d, roamHeld]);
@@ -534,7 +551,10 @@ export function WorldOverworld({
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
-        toast.success(t("game.overworld3d.done", { what: res.line }));
+        // A line that names who did it ("Aldric made 1 × Tent pegs at camp") takes no "The party" before it.
+        toast.success(
+          t(/^\p{Lu}/u.test(res.line) ? "game.overworld3d.doneBy" : "game.overworld3d.done", { what: res.line }),
+        );
         tellLevel(res.levelUp);
         // set upon in the night: the Game Master is asked at once, as a roam's meeting is
         if (res.met) {
@@ -591,10 +611,21 @@ export function WorldOverworld({
       const snapshot = useGameStateStore.getState().current;
       if (snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
       for (const name of res.discovered ?? []) toast(t("game.overworld3d.discovered", { name }));
+      const [was, foodWas, food] = [roamClockRef.current, roamFoodRef.current, daysOfFood(res.supplyChips)];
+      roamClockRef.current = res.time;
+      if (food !== null) roamFoodRef.current = food;
+      const nights = (at: { day: number; hour: number }) => Math.floor(at.day + (at.hour - NIGHTFALL) / 24);
+      const nightFell = !walkInRef.current && !!was && nights(res.time) > nights(was);
+      const foodGone = foodWas !== null && foodWas >= 1 && food !== null && food < 1;
       if (res.met) {
         roamQueueRef.current = [];
         scene3dRef.current?.haltRoam(true, [res.at.x, res.at.y]);
         onSendTurn?.(t("game.overworld.ambushTurn"));
+      } else if (nightFell || foodGone) {
+        // Holding a key ran two days and all the food away with nothing said (Sonnet fantasy playtest, 2026-12-24).
+        roamQueueRef.current = [];
+        toast(t(foodGone ? "game.overworld3d.roamFoodGone" : "game.overworld3d.roamNight"));
+        scene3dRef.current?.stopRoam([res.at.x, res.at.y]);
       } else if (!roamQueueRef.current.length) {
         // stopped by a place: its card, to go in
         // the town the card's Walk in was for, else the place the Engine says the party stopped by
@@ -1010,7 +1041,7 @@ export function WorldOverworld({
             roamAt &&
             Math.hypot(chosen.at.x - roamAt.x, chosen.at.y - roamAt.y) > worldPlaceReach(chosen) ? (
               <>
-                <div className="gm-muted">{t("game.overworld.roamCloser")}</div>
+                <div className="gm-muted">{t(canRoam ? "game.overworld.roamCloser" : "game.overworld3d.onTheWay")}</div>
                 {/* loop panel r2: a step short of a town, nothing on the card took the party in but the keys */}
                 {canRoam && (
                   <button
@@ -1446,7 +1477,15 @@ export function WorldOverworld({
             // card to see a hamlet from a city)
             note: [
               placeWords(place),
-              place.id === here ? t("game.overworld.youAreHere") : Number.isFinite(days) ? tripText(days) : "",
+              place.id === here
+                ? t(
+                    roamAt && Math.hypot(place.at.x - roamAt.x, place.at.y - roamAt.y) > worldPlaceReach(place)
+                      ? "game.overworld3d.nearest"
+                      : "game.overworld.youAreHere",
+                  )
+                : Number.isFinite(days)
+                  ? tripText(days)
+                  : "",
             ]
               .filter(Boolean)
               .join(" · "),
@@ -1474,7 +1513,7 @@ export function WorldOverworld({
                     Math.hypot(walkedTo.at.x - overworld.walk.at.x, walkedTo.at.y - overworld.walk.at.y) <=
                       worldPlaceReach(walkedTo)
                   )
-                ? t("game.overworld.roamed", { name: walkedTo.name })
+                ? `${overworld.walk.days >= 1 / 24 ? `${t("game.overworld3d.roamedFor", { time: tripText(overworld.walk.days) })} ` : ""}${t("game.overworld.roamed", { name: walkedTo.name })}`
                 : walkedBy
                   ? t("game.overworld3d.travelledBy", { name: walkedTo.name, ways: walkedBy })
                   : t("game.overworld.walked", { name: walkedTo.name })}

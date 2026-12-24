@@ -283,6 +283,7 @@ function normalizePromptNpcs(value: unknown): GameNpc[] {
         emoji: normalizePromptText(source.emoji, "NPC"),
         description: normalizePromptText(source.description),
         descriptionSource: source.descriptionSource as GameNpc["descriptionSource"],
+        ...(typeof source.secret === "string" && source.secret.trim() ? { secret: source.secret.trim() } : {}),
         gender: typeof source.gender === "string" ? source.gender : null,
         pronouns: typeof source.pronouns === "string" ? source.pronouns : null,
         location: normalizePromptText(source.location),
@@ -459,6 +460,7 @@ function buildTrackedNpcLines(npcs: GameNpc[]): string[] {
     if (npc.notes.length > 0) {
       parts.push(npc.notes.slice(0, 2).join("; "));
     }
+    if (npc.secret) parts.push(`secret, let the player find it out: ${npc.secret}`);
     return parts.join(" | ");
   });
 
@@ -2479,7 +2481,7 @@ export function buildGmFormatReminder(
                 ]
               : []),
           ]),
-      `- [Note: contents] or [Book: contents] - when a new readable note or book is acquired and should be tracked in the journal.`,
+      `- [Note: contents] or [Book: contents] - when a new readable note or book is acquired and should be tracked in the journal. A phone message or a call is told in the narration instead.`,
       ...(ctx.overworld
         ? [
             `- [map: kind="cave|dungeon|station" name="Name"] - when the party goes into a cave, a dungeon, a crypt, a sewer, a ruin, a building gone bad (a haunted manor, a ruined keep, an abandoned temple: name it so and the Engine lays it out floor by floor, room by room) or a ship or station deck it will explore room by room. The Engine makes a map of it and shows it; the party starts at its way in. Never for a building in town. When they come back out, write [map: leave]. A place listed below as closed opens to the party only when the story reaches it: then write [map: reveal name="Name"].${ctx.dungeonMap?.startsWith("MAP:") ? " The MAP block below is the one they are on now: describe only what it holds." : ""}`,
@@ -3079,7 +3081,8 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
     `    {`,
     `      "name": "NPC Name",`,
     `      "role": "merchant|quest_giver|ally|antagonist|neutral|other",`,
-    `      "description": "One sentence: first impression, voice/cadence, desire, and one secret or complication if useful",`,
+    `      "description": "One sentence the player may read: first impression, voice/cadence, what they openly want",`,
+    `      "secret": "What they hide, or a complication, if useful: kept from the player",`,
     `      "location": "region_1",`,
     `      "reputation": 0`,
     `      "_note_reputation": "integer: 0 = neutral, positive = friendly, negative = hostile"`,

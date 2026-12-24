@@ -1215,7 +1215,7 @@ export function createOverworld(db: DB) {
       (sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family),
       0,
     );
-    return { town, money, goods, purse, purseSaid: worldHomeSaid(purse, money.family) };
+    return { town, money, goods, purse, purseSaid: worldHomeSaid(purse, money.family, true) };
   }
 
   function overworldSupplyChips(

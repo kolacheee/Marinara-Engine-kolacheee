@@ -201,7 +201,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
           ways: open,
           offices: all,
           fare: 0.4,
-          pace: 3,
+          pace: 5,
         });
       if (/train|metro|rail|subway/.test(ids) && stations.length >= 2)
         lines.push({
@@ -430,6 +430,11 @@ export function worldTransportTrip(
     );
     return { path: [fromId, toId], legs: [{ from: fromId, to: toId, way: line.ways[0] ?? "walking", days }], days };
   }
+  // On a star map a hired berth goes only where it is worth its fare: a shuttle over the lanes asked half a year
+  // (Sonnet space playtest, 2026-12-24).
+  const slow = game.kit.scale === "sector" && !/jump/.test(line.id);
+  const liner = slow ? worldTransportLines(game).find((each) => /jump/.test(each.id)) : undefined;
+  const jump = liner && worldTransportTrip(game, liner, fromId, toId);
   const own = line.id.startsWith("line-") ? game.kit.travel.find((each) => each.id === line.ways[0]) : undefined;
   // A flight (an airliner, a flying sword, an aerodyne) goes straight between its offices at its own speed.
   if (own && own.crosses === "any") {
@@ -447,6 +452,14 @@ export function worldTransportTrip(
     return { path: [fromId, toId], legs: [{ from: fromId, to: toId, way: own.id, days }], days };
   }
   const trip = worldTrip(game, fromId, toId, { ways: new Set(line.ways), kit: game.kit.travel });
+  if (
+    trip &&
+    liner &&
+    jump &&
+    trip.days >= jump.days &&
+    worldTransportFare(line, trip.days, 100) >= worldTransportFare(liner, jump.days, 100)
+  )
+    return null;
   // A hired vehicle on the land (a car, a motorbike) drives the public roads at its own pace (the world draws no
   // links for a way that needs a vehicle, so a line that waited for one never ran).
   if (trip && own && own.crosses !== "water" && !trip.legs.some((leg) => leg.way === own.id)) {

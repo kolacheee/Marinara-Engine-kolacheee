@@ -433,6 +433,13 @@ export async function build(W, opt) {
     if (gap < .4) console.log('[space] marker overlap', a, '|', b, gap.toFixed(2)); }
   // ---- hyperspace lanes: a dashed light strip between the places' rings, ships along some of them
   const lanePts = [];
+  // A party between two stations stands on the lane as it is drawn (it bends, and starts at a place's ring), low over it; at a place it stays above it.
+  W.onLane = (x, z) => {
+    for (const p of P.values()) if (Math.hypot(p.x - x, p.z - z) < Math.min(p.r * .4, 3)) return null;
+    let best = null, far = 12;
+    for (let i = 0; i < lanePts.length; i += 2) { const d = Math.hypot(lanePts[i] - x, lanePts[i + 1] - z); if (d < far) { far = d; best = [lanePts[i], lanePts[i + 1]]; } }
+    return best;
+  };
   { const lm = (col, gate) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: U.uT, uC: { value: new THREE.Color(col) } },
       vertexShader: 'attribute vec2 aS; varying vec2 vS; void main(){ vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragmentShader: `varying vec2 vS; uniform vec3 uC; uniform float uT; void main(){ float s = floor(vS.x * 16.) / 16., d = fract(s * ${gate ? '.5' : '.9'} - uT * ${gate ? '.9' : '.4'});
