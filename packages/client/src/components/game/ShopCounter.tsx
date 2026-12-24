@@ -497,7 +497,7 @@ function OpenShop({
                       : t("game.overworld3d.shopTooFew")}
                 </b>
               </li>
-              {left && left !== purse?.said ? (
+              {left ? (
                 <li>
                   <span>{t("game.shop.remaining")}</span>
                   <b>{left}</b>
@@ -509,19 +509,14 @@ function OpenShop({
                   <b>{ware.total.held}</b>
                 </li>
               ) : null}
-              {ware.food && side !== "sell" && count >= mouths ? (
-                <li>
+              {ware.food && side !== "sell" ? (
+                /* always there, so the button under it stays where it is */
+                <li className={cn(count < mouths && "invisible")}>
                   <span>{t("game.shop.lasts")}</span>
                   <b>{t("game.shop.days", { count: Math.floor(count / mouths) })}</b>
                 </li>
               ) : null}
             </ul>
-            {broke ? <p className="gm-bad">{t("game.shop.broke")}</p> : null}
-            {asking ? (
-              <p className="gm-bad" role="status">
-                {t("game.shop.dear")}
-              </p>
-            ) : null}
             <button type="button" className="gm-button is-primary" disabled={closed} onClick={trade}>
               {t(
                 asking
@@ -535,6 +530,12 @@ function OpenShop({
               )}
               <Key name="Enter" />
             </button>
+            {broke ? <p className="gm-bad">{t("game.shop.broke")}</p> : null}
+            {asking ? (
+              <p className="gm-bad" role="status">
+                {t("game.shop.dear")}
+              </p>
+            ) : null}
           </section>
         ) : null}
       </div>

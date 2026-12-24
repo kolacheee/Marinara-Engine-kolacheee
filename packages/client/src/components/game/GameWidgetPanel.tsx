@@ -1038,27 +1038,29 @@ function GaugeWidget({ widget }: { widget: HudWidget }) {
   const accent = widget.accent ?? "var(--mari-gauge-ok)";
   const isDanger = dangerBelow != null && value < dangerBelow;
 
-  // Semicircle gauge
-  const angle = (pct / 100) * 180;
+  const color = isDanger ? "var(--mari-gauge-danger)" : accent;
+  const arc = "M 8 48 A 40 40 0 0 1 88 48";
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative h-12 w-24 overflow-hidden">
-        {/* Track */}
-        <div
-          className="absolute inset-0 rounded-t-full border-4 border-b-0 border-[var(--marinara-chat-chrome-panel-divider)]"
-          style={{ borderTopColor: withAlpha(accent, 12) }}
-        />
-        {/* Fill */}
-        <div
-          className="absolute bottom-0 left-1/2 h-full w-1 origin-bottom -translate-x-1/2 transition-transform duration-700"
-          style={{
-            transform: `translateX(-50%) rotate(${angle - 90}deg)`,
-            background: isDanger ? "var(--mari-gauge-danger)" : accent,
-            boxShadow: `0 0 6px ${withAlpha(isDanger ? "var(--mari-gauge-danger)" : accent, isDanger ? 50 : 38)}`,
-          }}
-        />
-      </div>
+      <svg
+        viewBox="0 0 96 52"
+        className="h-12 w-24"
+        fill="none"
+        strokeWidth={8}
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d={arc} stroke="var(--marinara-chat-chrome-panel-divider)" />
+        {pct > 0 ? (
+          <path
+            d={arc}
+            pathLength={100}
+            strokeDasharray={`${pct} 200`}
+            style={{ stroke: color, transition: "stroke-dasharray 700ms" }}
+          />
+        ) : null}
+      </svg>
       <span
         className={cn(
           "mt-0.5 text-sm font-bold",

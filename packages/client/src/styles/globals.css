@@ -1087,6 +1087,11 @@
     visibility: hidden;
   }
 
+  /* A fight has its own buttons where a tool's bubble would lie. The tools stay in Chat settings. */
+  :root[data-mari-game-fight] .mari-window-bubble {
+    visibility: hidden;
+  }
+
   .mari-window-bubble__icon {
     display: contents;
   }

@@ -113,6 +113,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bruqun\b/, "ruqun", "qun"],
   [/\b(?:hanfu|changshan|changpao|daopao)\b/, "robe"],
   [/\blamellar\b/, "lamellar"],
+  [/\b(?:chain ?mail|mail armou?r)\b/, "mail"],
   // Plain words, cut to the setting where the figure is made (folk3d/companion.js PLAIN): a wuxia jacket is no bomber.
   [/\brobes?\b(?! of office)/, "robe"],
   [/\b(?:dress|gown)\b/, "dress"],
@@ -164,6 +165,8 @@ const HATS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:wizard'?s? hat|pointed hat|witch'?s? hat)\b/, "wizardhat"],
   [/\btricorne?\b/, "tricorne"],
   [/\bcap\b/, "ballcap"],
+  [/\b(?:hood|hooded|cowl)\b/, "hood"],
+  [/\bkettle (?:hat|helm(?:et)?)\b/, "kettle"],
 ];
 const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   // [words, style, the style on a man when it is another]
@@ -366,5 +369,6 @@ export function figureLookQuery(
 ): string {
   const arm = armOf(weapon, kit);
   const look = { ...figureLook(about), ...(arm ? { arm } : {}) };
+  if (NO_POLES.has(kit ?? "") && (look.arm === "staff" || look.arm === "spear")) delete look.arm;
   return Object.keys(look).length ? JSON.stringify(look) : "";
 }

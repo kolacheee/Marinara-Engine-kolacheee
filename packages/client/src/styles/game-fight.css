@@ -557,6 +557,9 @@
   height: 3rem;
   margin-right: 5.125rem;
 }
+.is-board.is-over [data-board3d] > div {
+  display: none;
+}
 .is-board [data-board3d-turn] {
   width: 2.25rem;
   height: 2.25rem;
@@ -606,8 +609,9 @@
 .is-board .gm-fightsay {
   grid-column: 1 / -1;
   justify-self: center;
-  /* the unit's card stands at the right: a long line wraps before it gets there */
-  max-width: clamp(20rem, 100% - 44rem, 40rem);
+  /* the unit's card stands at the right: the line keeps to the board beside it */
+  max-width: min(40rem, 100% - var(--gm-dock) - 0.75rem);
+  margin-right: calc(var(--gm-dock) + 0.75rem);
   padding: 0.375rem 1.25rem;
   font-size: 1rem;
 }
@@ -1379,6 +1383,7 @@
   .is-board .gm-fightsay {
     justify-self: start;
     max-width: calc(100% - 20rem);
+    margin-right: 0;
   }
   .gm-fight.is-rules {
     --gm-side: 11rem;
@@ -1740,6 +1745,7 @@
   .is-board .gm-fightsay {
     justify-self: start;
     max-width: calc(100% - 6.5rem);
+    margin-right: 0;
     padding: 0.125rem 0.75rem;
     font-size: 0.875rem;
   }

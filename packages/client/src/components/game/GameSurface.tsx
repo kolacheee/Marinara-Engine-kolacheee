@@ -2,7 +2,9 @@ import { PartySpriteProvider } from "./PartySpriteArt";
 import { figureKit } from "../../lib/party-sprite-member";
 import { equippedWeapon } from "../../lib/equipped-weapon";
 import type { EquippedWeapon } from "../../lib/figure-look";
+import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
+import { toldLook } from "../../lib/told-look";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
   audioConnectionSupportsGeneration,
@@ -91,6 +93,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -9740,7 +9743,13 @@ function GameSurfaceComponent({
     combatStyleSurface.subscribe ?? subscribeNever,
     () => !!activeChatId && (combatStyleSurface.isActive?.(activeChatId) ?? false),
   );
+  /** What the story said of its speakers' looks, read once for each and again when the story goes on. */
+  const storyLooks = useRef<{ messages: Message[]; told: Map<string, string> }>({ messages: [], told: new Map() });
   const combatUiActive = gameState === "combat" && ((!!combatParty && !!combatEnemies) || combatStyleActive);
+  useLayoutEffect(
+    () => (combatUiActive && overhaulActive ? holdRootFlag("data-mari-game-fight") : undefined),
+    [combatUiActive, overhaulActive],
+  );
   // The Experience's own music (Capability API 1.345): its fight track in a fight, else the track the
   // Engine picked for here (the story's cue, the place's, the pack's default), over the Engine's own
   // music. The player's own music source wins, and their volumes and mute apply as to any music.
@@ -14918,6 +14927,15 @@ function GameSurfaceComponent({
     next: activeQuest.objectives.find((objective) => !objective.completed)?.text,
   };
   const pictureLabel = localizeUi(overworldShown || dungeonShown ? "game.hud.picture" : "game.hud.mapView");
+  const storyLook = (name: string) => {
+    if (storyLooks.current.messages !== messages) storyLooks.current = { messages, told: new Map() };
+    const { told } = storyLooks.current;
+    if (!told.has(name)) {
+      const story = messages.filter((message) => message.role === "assistant").map((message) => message.content);
+      told.set(name, toldLook(name, story));
+    }
+    return told.get(name);
+  };
   // The new screens (components/game/GameHud.tsx): the story is a window over the walking view.
   const storyHud = overhaulActive
     ? {
@@ -14927,8 +14945,10 @@ function GameSurfaceComponent({
         looks: (name: string) => {
           const wanted = name.trim().toLowerCase();
           const npc = npcs.find((each) => each.name.trim().toLowerCase() === wanted);
-          if (!npc) return undefined;
-          return [npc.imageAppearance || npc.description, npc.gender, npc.pronouns].filter(Boolean).join(". ");
+          // what the game keeps of them, then what the story told, then what their name says
+          return [npc?.imageAppearance || npc?.description, npc?.gender, npc?.pronouns, storyLook(name)]
+            .filter(Boolean)
+            .join(". ");
         },
         bar: (story: { choices: boolean; more: boolean; failed: boolean }) => (
           <GameHudBar

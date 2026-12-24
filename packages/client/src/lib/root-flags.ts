@@ -14,6 +14,7 @@
  */
 export const MAIN_DOCUMENT_ROOT_FLAGS = new Set([
   "data-mari-chat-modal-open",
+  "data-mari-game-fight",
   "data-mari-sheet-open",
   "data-ov-cs-docked",
   "data-ov-topbar-reveal",
