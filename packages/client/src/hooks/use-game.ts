@@ -24,6 +24,7 @@ import { generationStopId, useChatStore } from "../stores/chat.store";
 import { useUIStore } from "../stores/ui.store";
 import { isOverhaulLook } from "../stores/overhaul.store";
 import type {
+  WorldWareTrade,
   GameActiveState,
   GameMap,
   GameInitialSetupLabels,
@@ -1200,7 +1201,15 @@ export interface OverworldState {
   /** How far the party sees now, in map cells (light sets it at night). */
   sight?: number;
   /** Supplies for sale in the settlement the party stands in (none in the wild). */
-  supplyShop?: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }>;
+  supplyShop?: Array<{
+    supply: string;
+    name: string;
+    price: number;
+    said: string;
+    runsOn?: string;
+    /** The trade that sells a `ware` (shared world/shop-wares.ts). */
+    trade?: WorldWareTrade;
+  }>;
   /** What the shops here give for the party's own goods, and how many pieces they still take today. */
   shopBuys?: { offers: WorldShopOffer[]; left: number };
   /** Ordering online where the party stands (modern and sci-fi settings), and the parcels on their way or come. */

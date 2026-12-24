@@ -72,6 +72,7 @@ import {
 } from "./conversation-emoji-vision.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
+import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
 import { keepWorldTravel, placeTagBeyond, worldMapInForce, worldTravelFor } from "../game/world-travel.service.js";
@@ -13253,6 +13254,20 @@ export function createGenerationRunner(
                 .map((person) => experienceDressedNpc(worldPersonNpc(namedWorld, person), people));
               return added.length > 0 ? { gameNpcs: [...npcs, ...added] } : {};
             });
+          }
+          // Whoever the reply made up and let speak under their own name goes into the journal (story-cast.ts).
+          if (savedMsg?.id && chatMode === "game" && turnWorld && !input.impersonate && !generationSignal.aborted) {
+            const messageId = savedMsg.id;
+            await chats.patchMetadata(input.chatId, (current) =>
+              storyCastMetadata({
+                metadata: current,
+                messageId,
+                reply: fullResponse,
+                continues: !!input.continueMessageId,
+                party: [...canonicalGamePartyNames, personaName],
+                place: turnPlace?.name,
+              }),
+            );
           }
           // Someone the setup made is in the story once a reply names them, and in the journal from then on.
           if (savedMsg?.id && chatMode === "game" && !generationSignal.aborted) {

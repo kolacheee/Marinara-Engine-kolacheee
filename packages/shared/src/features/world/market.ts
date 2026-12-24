@@ -42,15 +42,20 @@ export const worldGoodsWorth = (game: GameWorld, recipes: readonly WorldRecipe[]
   pricedGoods(worldGatherYields(game), recipes);
 
 /** What a shop gives of the price it asks for a thing it sells itself. */
-const SECOND_HAND = 0.35;
+const SECOND_HAND = 0.25;
 
-/** What the counter buys, in days of food: the goods above, and what the setting's shops sell (a charm or a pot won in a
- *  fight) at a share of the asking price. `dayFood` is a day's food in the smallest coin. */
-export function worldShopWorth(game: GameWorld, recipes: readonly WorldRecipe[], dayFood: number): Map<string, number> {
+/** What the counter buys, in days of food: the goods above, and anything else with a price (a charm or a blade won in a
+ *  fight) at a share of it. `prices`: what the shops ask for the things the party carries, by name, in the smallest
+ *  coin; `dayFood`: a day's food in it. */
+export function worldShopWorth(
+  game: GameWorld,
+  recipes: readonly WorldRecipe[],
+  dayFood: number,
+  prices: ReadonlyMap<string, number>,
+): Map<string, number> {
   const worths = worldGoodsWorth(game, recipes);
-  for (const thing of game.kit.shop ?? [])
-    if (!thing.service && !worths.has(thing.name))
-      worths.set(thing.name, (thing.price * SECOND_HAND) / Math.max(1, dayFood));
+  for (const [name, price] of prices)
+    if (!worths.has(name)) worths.set(name, (price * SECOND_HAND) / Math.max(1, dayFood));
   return worths;
 }
 

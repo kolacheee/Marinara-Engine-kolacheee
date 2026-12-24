@@ -397,6 +397,18 @@ try {
       assert.equal((await states.getLatestCommitted(chatId))?.time, "Day 90, 09:00", "the newest state is committed");
       const met = (await meta()).gameNpcs as Array<{ id: string; unmet?: true }>;
       assert.deepEqual([met[0]!.unmet, met[1]!.unmet], [undefined, true], "only who the reply named");
+      // Whoever the Game Master makes up and lets speak by name is in the journal; a part played is not.
+      const people = async () => ((await meta()).gameNpcs as Array<{ name: string }>).map((npc) => npc.name);
+      const before = await people();
+      const talk =
+        'Garreth Pell wipes soot off his hands.\n[Garreth Pell] [main]: "Shut."\n[Guard] [side]: "Move on."\n[Bauer] [main]: "Come."';
+      await turn(talk);
+      assert.deepEqual(await people(), [...before, "Garreth Pell"]);
+      await turn(talk.replaceAll("Garreth Pell", "Osk Tarrow"), {
+        regenerateMessageId: (await chats.listMessages(chatId)).filter((m: any) => m.role === "assistant").at(-1)!.id,
+        userMessage: undefined,
+      });
+      assert.deepEqual(await people(), [...before, "Osk Tarrow"], "told again, the first telling's person goes");
     }
     await turn("The host sets down three bowls of bean stew.");
     assert.equal((await meta()).gameSupplies.short.provisions, undefined, "the meal ends the hunger");

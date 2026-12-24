@@ -21,6 +21,7 @@ import {
   worldRecipesUnknown,
   worldShopOffers,
   worldShopWorth,
+  worldWareTrade,
   worldShopSoldFromMetadata,
   worldTownRecipes,
   worldTownTaste,
@@ -58,16 +59,15 @@ for (const id of ["high_fantasy", "space_opera"]) {
   const game: GameWorld = { kit, ...stored, world: compileGameWorld({ kit, ...stored }) };
   const worth = worldGoodsWorth(game);
   {
-    // The counter also buys what the shops sell, for less than they ask (Sonnet screens playtest, 2026-12-24).
-    const ware = { name: "Hawk-eye Charm", price: 40 };
-    const stocked = worldShopWorth(
-      { ...game, kit: { ...kit, shop: [...(kit.shop ?? []), ware] } },
-      worldRecipes(game),
-      4,
-    );
-    assert.ok(stocked.get(ware.name)! * 4 < ware.price / 2);
-    assert.ok(stocked.get(ware.name)! > 0);
-    assert.equal(worth.has(ware.name), false);
+    // The counter also buys what else has a price, for less than the shops ask (Sonnet screens playtest, 2026-12-24).
+    const stocked = worldShopWorth(game, worldRecipes(game), 4, new Map([["Hawk-eye Charm", 40]]));
+    assert.equal(stocked.get("Hawk-eye Charm"), 2.5);
+    assert.equal(worth.has("Hawk-eye Charm"), false);
+    assert.equal(worldWareTrade("Hawk-eye Charm"), "charm");
+    assert.equal(worldWareTrade("Iron Shortsword"), "arms");
+    assert.equal(worldWareTrade("Healing Potion"), "remedy");
+    assert.equal(worldWareTrade("Boar spear", "weapon"), "arms");
+    assert.equal(worldWareTrade("Rope (50ft)"), "sundry");
   }
   {
     // Goods sold in the story fill the shelves and the day's count; telling the reply again counts them once.

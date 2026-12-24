@@ -90,8 +90,15 @@ try {
   const space = await game("space_opera");
   const seen = await read(space.id);
   const { onlineShop, supplyShop } = seen.overworld ?? seen;
-  assert.ok(onlineShop.goods.length >= supplyShop.filter((good: any) => good.supply !== "recipe").length - 1);
+  assert.ok(
+    onlineShop.goods.length >=
+      supplyShop.filter((good: any) => good.supply !== "recipe" && !["arms", "ride"].includes(good.trade)).length - 1,
+  );
   assert.ok(!onlineShop.goods.some((good: any) => good.supply === "vehicle" || good.supply === "recipe"));
+  // Everything with a price lies on some counter, not only supplies (Sonnet playtests, 2026-12-24).
+  assert.ok(supplyShop.some((good: any) => good.name === "Med Patch" && good.trade === "remedy"));
+  assert.ok(!supplyShop.some((good: any) => good.name === "Blaster Pistol"), "too dear for the smallest place");
+  assert.ok(!onlineShop.goods.some((good: any) => good.trade === "arms"), "arms are bought in person");
   const same = (name: string) => name.toLowerCase().replace(/s$/, "");
   const names = supplyShop.map((good: any) => same(good.name));
   assert.equal(new Set(names).size, names.length, `nothing listed twice: ${names.join(", ")}`);

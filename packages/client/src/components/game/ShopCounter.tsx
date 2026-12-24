@@ -22,8 +22,14 @@ const CORNER_SHOP = /\b(convenience|corner)\b/iu;
 const CLOTH_SHOP =
   /\b(silk|cloth\w*|drap\w*|fabric\w*|fashion|mercer\w*|rag|weav\w*|synth-fabric|tanner\w*|leather)\b/iu;
 const LIGHT_SHOP = /\b(chandler\w*|candle\w*|lamp\w*)\b/iu;
+const ARMS_SHOP =
+  /\b(weapon\w*|arms|armou?r\w*|guns?|gunsmith\w*|swords?\w*|blades?|fletcher\w*|bowyer\w*|cutler\w*|surplus)\b/iu;
+const REMEDY_SHOP =
+  /\b(apothecar\w*|pharmac\w*|herbal\w*|drug\w*|clinic|medic\w*|alchem\w*|chemist\w*|physician\w*)\b/iu;
+const CHARM_SHOP = /\b(gold\w*|silver\w*|jewel\w*|chrome|occult|curio\w*|pawn\w*|antique\w*|charms?)\b/iu;
+const SHOE_SHOP = /\b(cordwain\w*|shoe\w*|boots?|cobbler\w*)\b/iu;
 /** Trades that sell nothing a traveller needs. They still buy. */
-const OTHER_TRADE = /\b(gold\w*|silver\w*|jewel\w*|chrome|cooper\w*|cordwain\w*|shoe\w*)\b/iu;
+const OTHER_TRADE = /\b(cooper\w*)\b/iu;
 /** Where vehicles are sold: a stall sold a starship (Sonnet space playtest, 2026-12-23). The map's town card still lists
  *  what the whole settlement has. */
 const VEHICLE_SHOP =
@@ -32,28 +38,36 @@ const VEHICLE_SHOP =
 export const SHOP_WORDS = /\b(shops?|stores?|grocer\w*|baker\w*|butcher\w*|chandler\w*|market stalls?)\b/iu;
 const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper)\b/iu;
 
-const SMALL_GOODS = new Set(["provisions", "water", "light", "tent", "tool", "recipe"]);
+/** Supplies a vehicle runs on are called differently in every setting; the rest by these. */
+const SUPPLIES = new Set(["provisions", "water", "light", "tent", "tool", "recipe", "vehicle"]);
 
-/** What the shop behind a door has on its counter, by its words: food at a grocer's, tools at an ironmonger's, recipes at
- *  a bookshop, and everything at a general store or a stall. Nothing at a
- *  goldsmith's (Sonnet wuxia playtest, 2026-12-23: one sold buns, a tent and a fishing rod). */
-export function shopGoodsFor<T extends { supply: string }>(words: string, goods: readonly T[]): T[] {
-  if (OTHER_TRADE.test(words)) return [];
-  if (VEHICLE_SHOP.test(words)) return goods.filter(({ supply }) => !SMALL_GOODS.has(supply));
-  goods = goods.filter(({ supply }) => supply !== "vehicle");
-  if (CLOTH_SHOP.test(words)) return goods.filter(({ supply }) => supply === "tent");
-  // a shop with nothing of its own trade to sell here says so, rather than selling another's
-  return goods.filter(({ supply }) =>
-    FOOD_SHOP.test(words)
-      ? supply === "provisions" || supply === "water"
-      : TOOL_SHOP.test(words)
-        ? !["provisions", "water", "recipe"].includes(supply)
-        : LIGHT_SHOP.test(words)
-          ? supply === "light"
-          : CORNER_SHOP.test(words)
-            ? !["tool", "recipe"].includes(supply)
-            : !PAPER_SHOP.test(words) || supply === "recipe",
-  );
+/** What each trade's counter has: supplies by their kind, and wares by the trade they belong to. The first that fits the
+ *  shop's words. */
+const COUNTERS: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
+  [OTHER_TRADE, []],
+  [VEHICLE_SHOP, ["vehicle", "ride", "upkeep"]],
+  [CHARM_SHOP, ["charm"]],
+  [ARMS_SHOP, ["arms"]],
+  [REMEDY_SHOP, ["remedy"]],
+  [SHOE_SHOP, ["dress"]],
+  [CLOTH_SHOP, ["tent", "dress"]],
+  [FOOD_SHOP, ["provisions", "water", "meal"]],
+  [TOOL_SHOP, ["tool", "light", "tent", "upkeep", "arms", "sundry"]],
+  [LIGHT_SHOP, ["light"]],
+  [CORNER_SHOP, ["provisions", "water", "light", "tent", "upkeep", "meal", "remedy", "paper", "sundry"]],
+  [PAPER_SHOP, ["recipe", "paper"]],
+];
+
+/** What the shop behind a door has on its counter, by its words: food at a grocer's, blades at an ironmonger's, recipes
+ *  at a bookshop, and everything but vehicles and arms at a general store or a stall. A shop with nothing of its own
+ *  trade to sell here says so, rather than selling another's (Sonnet wuxia playtest, 2026-12-23: a goldsmith sold buns,
+ *  a tent and a fishing rod). */
+export function shopGoodsFor<T extends { supply: string; trade?: string }>(words: string, goods: readonly T[]): T[] {
+  const kept = COUNTERS.find(([trade]) => trade.test(words))?.[1];
+  return goods.filter((good) => {
+    const kind = good.trade ?? (SUPPLIES.has(good.supply) ? good.supply : "upkeep");
+    return kept ? kept.includes(kind) : !["vehicle", "ride", "arms"].includes(kind);
+  });
 }
 
 type Good = NonNullable<OverworldState["supplyShop"]>[number];
