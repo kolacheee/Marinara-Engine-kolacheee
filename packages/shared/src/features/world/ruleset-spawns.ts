@@ -197,6 +197,6 @@ export function worldRulesetEncounterText(game: WorldBandGame, encounter: WorldR
   const label = game.kit.terrain?.find((entry) => entry.id === world.terrain[ground ?? -1])?.label ?? encounter.look;
   return [
     `On the way, in the ${label.toLowerCase()}${near ? ` near ${near.name}` : ""}, the party meets the land's own creatures: ${worldRulesetFoeLines(encounter.foes).join(", ")}.`,
-    `They are what lives here: tell the meeting as part of the journey and start the fight with a [combat] tag naming them. Do not add or swap them.`,
+    `They are what lives here: tell the meeting as part of the journey and start the fight with a [combat] tag naming them. There are exactly ${encounter.foes.length} of them: tell no more and no fewer. Do not add or swap them.`,
   ].join(" ");
 }
