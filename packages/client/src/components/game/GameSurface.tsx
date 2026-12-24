@@ -14959,6 +14959,12 @@ function GameSurfaceComponent({
       return [reserve.id, pack.sheets[0]!.png];
     }),
   );
+  const reservesByName = JSON.stringify(
+    gameReservesFromMetadata(chatMeta).map(({ id, name }) => [
+      (characters.find((each) => each.id === id)?.name ?? name).toLowerCase(),
+      reserveSheets.get(id),
+    ]),
+  );
   const paneRoster = (() => {
     if (!activeChatId || !sessionInteractive) return undefined;
     const reserves = gameReservesFromMetadata(chatMeta).map((reserve) => {
@@ -15205,6 +15211,7 @@ function GameSurfaceComponent({
       peopleSprites={mapPackPeopleSprites}
       iconPack={iconPackChoice(chatMeta.gameIconPack)}
       partyMembers={partyMembers}
+      reserveSheets={reservesByName}
       kitId={peopleKit}
     >
       <div
@@ -16900,6 +16907,7 @@ function ExperienceMapPackProviders({
   peopleSprites,
   iconPack,
   partyMembers,
+  reserveSheets,
   kitId,
   children,
 }: {
@@ -16907,6 +16915,7 @@ function ExperienceMapPackProviders({
   peopleSprites: ReadonlyMap<string, string>;
   iconPack: string | null;
   partyMembers: GamePartyMemberInfo[];
+  reserveSheets: string;
   kitId?: string | null;
   children: ReactNode;
 }) {
@@ -16914,7 +16923,7 @@ function ExperienceMapPackProviders({
     <ExperienceCreaturePacksContext.Provider value={creatures}>
       <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
         <CampaignIconPackContext.Provider value={iconPack}>
-          <PartySpriteProvider members={partyMembers} kitId={kitId}>
+          <PartySpriteProvider members={partyMembers} reserveSheets={reserveSheets} kitId={kitId}>
             {children}
           </PartySpriteProvider>
         </CampaignIconPackContext.Provider>

@@ -34,6 +34,9 @@ export interface FoeTelling {
 }
 export const FoeTellingContext = createContext<(name: string) => FoeTelling>(() => ({}));
 export const useFoeTelling = () => useContext(FoeTellingContext);
+const ReserveSheetContext = createContext<(name: string) => string | undefined>(() => undefined);
+/** Somebody in reserve is the same person when they speak or stand in the journal. */
+export const useReserveSheet = () => useContext(ReserveSheetContext);
 const PartyBeastContext = createContext<(id: string, name: string) => string | undefined>(() => undefined);
 /** The tamed beast at a party member's side, for a fight to draw beside them. */
 export const usePartyBeast = () => useContext(PartyBeastContext);
@@ -44,10 +47,13 @@ export const usePartyWalkers = () => useContext(PartyWalkersContext);
 /** Validate imported pixels once per mounted party, then reuse the normal board art renderer. */
 export function PartySpriteProvider({
   members,
+  reserveSheets = "[]",
   kitId,
   children,
 }: {
   members: readonly Member[];
+  /** The walk sheets of those in reserve, as JSON pairs of a name in small letters and a sheet. */
+  reserveSheets?: string;
   kitId?: string | null;
   children: ReactNode;
 }) {
@@ -116,6 +122,10 @@ export function PartySpriteProvider({
     () => partySpriteMemberSheets(members, (id, name) => artFor(id, name)?.pack.sheets[0]?.png ?? null),
     [members, artFor],
   );
+  const reserveSheet = useMemo(() => {
+    const byName = new Map(JSON.parse(reserveSheets) as Array<[string, string]>);
+    return (name: string) => byName.get(name.trim().toLowerCase());
+  }, [reserveSheets]);
   const beastOf = useMemo(
     () => (id: string, name: string) => findPartySpriteMember(members, id, name)?.beast,
     [members],
@@ -126,7 +136,9 @@ export function PartySpriteProvider({
       <PartySpriteContext.Provider value={artFor}>
         <PartySpriteSheetsContext.Provider value={sheets}>
           <PartyWalkersContext.Provider value={walkers}>
-            <PartyBeastContext.Provider value={beastOf}>{children}</PartyBeastContext.Provider>
+            <ReserveSheetContext.Provider value={reserveSheet}>
+              <PartyBeastContext.Provider value={beastOf}>{children}</PartyBeastContext.Provider>
+            </ReserveSheetContext.Provider>
           </PartyWalkersContext.Provider>
         </PartySpriteSheetsContext.Provider>
       </PartySpriteContext.Provider>

@@ -14,7 +14,7 @@ import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { GAME_OPEN_KEYS_EVENT, GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
-import { usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
+import { useReserveSheet, usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./menu/game-menu-types";
 import { memberBars } from "./menu/member-bars";
 import { Key } from "./menu/parts";
@@ -192,6 +192,8 @@ function usePersonSheet(name: string, about?: string): string | undefined {
   const kit = usePartySpriteKit();
   const art = usePartySpriteArt();
   const own = art(name, name, true);
+  const reserve = useReserveSheet()(name);
+  if (reserve && !own) return reserve;
   if (!own && kit === undefined) return undefined;
   // one of the townsfolk, not an adventurer (folk3d/companion.js)
   const told = { ...figureLook(nameLook(name, kit)), ...figureLook(about) };

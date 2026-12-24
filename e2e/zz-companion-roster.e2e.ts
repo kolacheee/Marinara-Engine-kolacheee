@@ -45,7 +45,7 @@ test("the main menu rests, calls and swaps companions", async ({ page, request }
     const menu = await openMainMenu(page);
     const reserve = menu.getByRole("region", { name: "In reserve" });
     await expect(reserve.getByText("1 of 20")).toBeVisible();
-    await expect(reserve.getByText("In good spirits · Cooking 3")).toBeVisible();
+    await expect(reserve.getByText("Steady · Cooking 3")).toBeVisible();
     await reserve.getByRole("button", { name: "Edit party" }).click();
     await expect(reserve.getByRole("status")).toContainText("Pick a member above");
 
