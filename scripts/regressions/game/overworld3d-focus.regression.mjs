@@ -7,7 +7,7 @@ import { build } from "esbuild";
 
 // Exercise the view's scene replacement without WebGL: hooks retain their slots across renders, and
 // a scene becomes ready only when the case asks it to. Removing a focused canvas returns focus to body.
-const doc = { activeElement: null, body: {} };
+const doc = { activeElement: null, body: {}, documentElement: { dataset: {} } };
 class Element {
   style = {};
   children = [];
