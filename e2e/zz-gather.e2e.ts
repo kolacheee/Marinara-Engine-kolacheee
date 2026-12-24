@@ -269,7 +269,7 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await page
       .locator('[data-component="GamePlaces"]')
       .getByRole("button")
-      .filter({ hasText: "You are here" })
+      .filter({ hasText: /You are here|Nearest/ })
       .first()
       .click();
     if (short) {
@@ -520,7 +520,7 @@ test("a town's special order takes a well made thing and pays for it", async ({ 
     await page
       .locator('[data-component="GamePlaces"]')
       .getByRole("button")
-      .filter({ hasText: "You are here" })
+      .filter({ hasText: /You are here|Nearest/ })
       .first()
       .click();
     const card = page.locator('[data-component="WorldOverworld.SpecialOrder"]');
