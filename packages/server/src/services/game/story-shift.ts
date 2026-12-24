@@ -151,7 +151,47 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
   }).sort((a, b) => a.at - b.at)[0];
   // the clock is looked for from a few hours before that part of the day, so "9:40" at night is the evening's
   const from = { hour: ((named?.hour ?? 8) + 20) % 24, minute: 0 };
-  const lag = storyClockLag(content, from, 10 * 60);
+  let lag = storyClockLag(content, from, 10 * 60);
+  // "The 9:40 from the coast" has just come in (Sonnet modern playtest, 2026-12-24)
+  const [, h, m] =
+    prose.match(/\bthe\s+(\d{1,2})[:.](\d{2})\s+(?:(?:train|bus|coach|ferry|boat|flight)\s+)?from\b/i) ?? [];
+  if (!lag && h && Number(h) < 24 && Number(m) < 60) {
+    const after = (hour: number) => (hour * 60 + Number(m) - from.hour * 60 + 2880) % 1440;
+    lag = Number(h) <= 12 ? Math.min(after(Number(h)), after(Number(h) + 12)) : after(Number(h));
+  }
   if (lag > 0) return { hour: Math.floor((from.hour * 60 + lag) / 60) % 24, minute: lag % 60 };
   return named ? { hour: named.hour, minute: 0 } : null;
+}
+
+/** The hours a part of the day may be told at, from and to, in the order of DAY_PARTS. */
+const PART_HOURS: ReadonlyArray<readonly [number, number]> = [
+  [23, 25],
+  [5, 8],
+  [6, 12],
+  [11, 14],
+  [12, 18],
+  [17, 22],
+  [20, 29],
+];
+/**
+ * How far to move the clock, on or back, after a reply that told of days going by, so it stands in the part of the day
+ * the telling ends in (Sonnet playtests, 2026-12-24: "the sixth afternoon" under a clock at 20:37). 0 when it already
+ * does, when the reply names none, or when that part is too far off to be what was meant.
+ */
+export function storyDayPartLag(content: string, clock: { hour: number; minute: number }, back = 10 * 60): number {
+  const prose = content
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
+    .replace(OTHER_HOUR, " ");
+  const last = DAY_PARTS.flatMap(([words, hour], part) => {
+    const all = [...prose.matchAll(new RegExp(words.source, "gi"))];
+    return all.length ? [{ at: all.at(-1)!.index, hour, span: PART_HOURS[part]! }] : [];
+  }).sort((a, b) => b.at - a.at)[0];
+  if (!last) return 0;
+  const now = clock.hour * 60 + clock.minute;
+  const [from, to] = [last.span[0] * 60, last.span[1] * 60];
+  if ((now >= from && now <= to) || (now + 1440 >= from && now + 1440 <= to)) return 0;
+  const on = (((last.hour * 60 - now) % 1440) + 1440) % 1440;
+  if (on <= 6 * 60) return on;
+  return 1440 - on <= back ? on - 1440 : 0;
 }

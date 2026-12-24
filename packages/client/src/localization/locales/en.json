@@ -6816,7 +6816,7 @@
   "game.overworld3d.shopPlenty": "plenty here",
   "game.overworld3d.shopSell": "Sell {{count}}",
   "game.overworld3d.shopSellCount": "How many {{name}} to sell",
-  "game.overworld3d.shopTooFew": "Not enough to sell",
+  "game.overworld3d.shopTooFew": "Too few to be worth a coin",
   "game.overworld3d.shopWanted": "wanted here",
   "game.overworld3d.sleepRough": "Sleep rough (no money)",
   "game.overworld3d.specialOrder": "Special order",

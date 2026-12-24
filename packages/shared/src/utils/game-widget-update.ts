@@ -97,6 +97,14 @@ export function applyGameWidgetUpdate(widgets: HudWidget[], update: WidgetUpdate
       // Merge simple numeric/config fields
       if (changes.value !== undefined)
         newConfig.value = typeof changes.value === "number" ? changes.value : newConfig.value;
+      // a bar is never fuller than full ("True Map Charted 30/10", playtest, 2026-12-24)
+      if (
+        typeof changes.value === "number" &&
+        typeof newConfig.value === "number" &&
+        typeof newConfig.max === "number" &&
+        newConfig.max > 0
+      )
+        newConfig.value = Math.min(newConfig.value, newConfig.max);
       if (changes.count !== undefined) newConfig.count = changes.count;
       if (changes.running !== undefined) newConfig.running = changes.running;
       if (changes.seconds !== undefined) newConfig.seconds = changes.seconds;

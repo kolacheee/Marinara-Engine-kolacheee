@@ -13,7 +13,7 @@ const WORDS: ReadonlyArray<readonly [WorldWareTrade, RegExp]> = [
   ["ride", /\b(\w*horses?|pony|mules?|donkey|camel|bicycle|bike|motorcycle|scooter)\b/u],
   [
     "remedy",
-    /\b(potions?|elixirs?|salves?|balms?|poultices?|bandages?|antidotes?|antitoxins?|tonics?|pills?|patch|spray|first-aid|healer'?s?|trauma|medicines?|tablets|herbs?)\b/u,
+    /\b(potions?|elixirs?|salves?|balms?|poultices?|bandages?|antidotes?|antitoxins?|tonics?|pills?|patch|spray|first-aid|healer'?s?|trauma|medicines?|tablets|painkillers?|aspirin|herbs?)\b/u,
   ],
   [
     "arms",
@@ -65,7 +65,9 @@ export function worldWareTrade(name: string, category?: string, place?: Marinara
     // rat poison and lighter fluid are bought off a hardware shelf
     if (kind === "coat" && OPEN_LAW.has(place!.setting ?? "")) return "sundry";
     if (kind === "ammo" || kind === "bomb" || kind === "coat" || kind === "escape") return "arms";
-    return kind === "stamina" || /\bwater\b/iu.test(name) ? "meal" : "remedy";
+    // what gives strength back in a fight is no loaf: Hard-tack lay beside the rations at twenty times their price
+    if (kind === "stamina") return "remedy";
+    return /\bwater\b/iu.test(name) ? "meal" : "remedy";
   }
   const lower = name.toLowerCase();
   const said = category?.toLowerCase() ?? "";

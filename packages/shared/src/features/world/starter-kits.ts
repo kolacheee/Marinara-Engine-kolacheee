@@ -819,6 +819,7 @@ const modernSupernatural: WorldKitInput = {
     { name: "Flashlight", price: 1800, from: 0 },
     { name: "Salt Packet", price: 100, from: 0 },
     { name: "Sandwich", price: 700, from: 0 }, // a day's food (loop panel r3: food was priced off a salt packet)
+    { name: "Aspirin", price: 800, from: 0 }, // what a chemist's counter is asked for (playtest, 2026-12-24)
     { name: "Candles", price: 600, from: 1 },
     { name: "First-Aid Kit", price: 2500, from: 1 },
     { name: "Silver Knife", price: 12000, from: 2 },
@@ -1020,6 +1021,7 @@ const twenties: WorldKitInput = {
     { name: "Diner meal", price: 35, from: 0 }, // a day's food at the period's price (loop panel r3: food was priced off a matchbook, 2 cents a day)
     { name: "Pack of Cigarettes", price: 15, from: 0 },
     { name: "Matchbook", price: 1, from: 0 },
+    { name: "Aspirin", price: 25, from: 0 },
     { name: "Train Ticket", price: 300, from: 1 },
     { name: "Pocket Watch", price: 800, from: 2 },
     { name: "Flask", price: 150, from: 2 },

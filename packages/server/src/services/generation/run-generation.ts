@@ -120,6 +120,7 @@ import { loadGameWorld } from "../game/game-world.service.js";
 import {
   gameToldRemovals,
   storyClockLag,
+  storyDayPartLag,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -12671,10 +12672,14 @@ export function createGenerationRunner(
           };
 
           // What the clock still lacks of the hour the reply itself tells ("The dashboard clock reads 22:06").
-          const turnClockLag = (clock: GameTime) =>
-            chatMode === "game" && !input.impersonate && !input.regenerateMessageId && chatMeta.gameWorld
-              ? storyClockLag(fullResponse, clock)
-              : 0;
+          // After days told or walked, also the part of the day the telling ends in; a walk's own hours are never taken back.
+          const turnClockLag = (clock: GameTime, passed: number) => {
+            if (chatMode !== "game" || input.impersonate || input.regenerateMessageId || !chatMeta.gameWorld) return 0;
+            const read = storyClockLag(fullResponse, clock);
+            if (read > 0 || !(turnClockDays > 0 || (turnToldWalk?.days ?? 0) >= 0.5)) return read;
+            const lag = storyDayPartLag(fullResponse, clock, turnClockDays > 0 ? undefined : 0);
+            return passed + lag < 0 ? 0 : lag;
+          };
           // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).
           const turnPassed = () =>
             turnClockDays > 0
@@ -12697,7 +12702,8 @@ export function createGenerationRunner(
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
             const start = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
-            const minutesPassed = (from = start) => turnPassed() + turnClockLag(addMinutes(from, turnPassed()));
+            const minutesPassed = (from = start) =>
+              turnPassed() + turnClockLag(addMinutes(from, turnPassed()), turnPassed());
             let passed = 0;
             // The first telling sets a clock nobody has set yet, so the town and the header stand at its hour.
             const opening =
@@ -14132,7 +14138,10 @@ export function createGenerationRunner(
 
                   for (const command of onTheWay ? [] : mapUpdates) {
                     // Back in the town the map is of: the town is no spot inside itself (playtest, 2026-12-24).
-                    if (movedTo && nextMap?.name === command.newLocation) continue;
+                    if (turnWorld && nextMap?.name.toLowerCase() === command.newLocation.toLowerCase()) {
+                      latestLocation = nextMap.name;
+                      continue;
+                    }
                     const updatedMap = applyMapUpdateCommand(nextMap, command);
                     if (!updatedMap) continue;
                     nextMap = updatedMap;
@@ -14151,7 +14160,8 @@ export function createGenerationRunner(
                     sendSseEvent(reply, { type: "game_map_update", data: nextMeta.gameMap });
                   }
 
-                  if (mapMoved || movedTo) {
+                  // (a town's own map is there before this, so its arrival moves nothing on it)
+                  if (mapMoved || latestLocation) {
                     const persistedMsg = refreshedMsg ?? savedMsg;
                     if (latestLocation && persistedMsg?.id && ownerSpatialProjection?.ownerMode !== "game") {
                       const persistedSwipeIndex = persistedMsg.activeSwipeIndex ?? 0;

@@ -210,8 +210,11 @@ export async function mountOverworld3d(host, opts) {
     if (!roam || roam.path.length < 2) return;
     const path = roam.path; roam.path = [path.at(-1)]; roam.since = 0; opts.onRoam?.(path);
   };
+  // a walk starts slow and is at its full pace after three seconds: a short press of a key was six hours (playtest, 2026-12-24)
+  const roamPace = (dt) => { roam.run = (roam.run || 0) + dt; return Math.min(1, .2 + .8 * roam.run / 3); };
   function roamStep(kx, kz, dt, self = false) {
     if (!kx && !kz) {
+      roam.run = 0;
       // keys let go: the last bit walked (under half a cell) is handed over too
       const last = roam.path.at(-1), [cx, cy] = partyCell();
       if (last && Math.hypot(cx - last[0], cy - last[1]) > .05) roam.path.push([cx, cy]);
@@ -221,7 +224,7 @@ export async function mountOverworld3d(host, opts) {
     if (roam.held) return;
     follow = true; goal = null;
     const len = Math.hypot(kx, kz), [cx, cy] = partyCell();
-    const pace = opts.roam.speed, v = (typeof pace === 'function' ? pace(cx, cy, self) : pace ?? 1.2) * dt, dx = kx / len * v, dy = kz / len * v;
+    const pace = opts.roam.speed, v = (typeof pace === 'function' ? pace(cx, cy, self) : pace ?? 1.2) * dt * (self ? 1 : roamPace(dt)), dx = kx / len * v, dy = kz / len * v;
     const ok = (x, y) => opts.roam.open(x, y) && (opts.roam.road?.(x, y) || SPACE || !W.isWater((x + PAD + .5) * C, (y + PAD + .5) * C));
     let nx = cx, ny = cy;
     if (ok(cx + dx, cy + dy)) { nx += dx; ny += dy; } else if (ok(cx + dx, cy)) nx += dx; else if (ok(cx, cy + dy)) ny += dy; else return;

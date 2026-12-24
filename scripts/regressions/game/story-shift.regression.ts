@@ -4,6 +4,7 @@ import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
   storyClockLag,
+  storyDayPartLag,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -80,7 +81,18 @@ for (const [told, clock] of [
   ["You wake late in the afternoon.", [15, 0]],
   ['"Good night," she says. The street is empty.', null],
   ["The night shift is leaving the mill.", null],
+  ["The 9:40 from the coast sighs into the station.", [9, 40]],
 ] as const) {
   const got = storyOpeningClock(told);
   assert.deepEqual(got && [got.hour, got.minute], clock, told);
 }
+// After days on the road the clock stands in the part of the day the telling ends in.
+for (const [told, at, lag] of [
+  ["Two nights under canvas. On the sixth afternoon the walls come up.", [20, 37], -337],
+  ["The fourth morning brings you to the gate.", [17, 37], -577],
+  ["By evening you see lamps.", [18, 0], 0],
+  ["You reach the town at dusk.", [14, 0], 300],
+  ["You sleep badly and wake in the night.", [2, 0], 0],
+  ["The road goes on and on.", [9, 0], 0],
+] as const)
+  assert.equal(storyDayPartLag(told, { hour: at[0], minute: at[1] }), lag, told);

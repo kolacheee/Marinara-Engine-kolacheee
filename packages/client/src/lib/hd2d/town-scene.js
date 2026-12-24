@@ -2212,7 +2212,8 @@ function talkNear() { const W = world; if (!W || !W.lead) return null; const L =
   // a passer-by strolling past a stall doesn't take its place: they must stand well closer
   const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, where: here() };
   return best; }
-function doorNear(maxD = .7, L = world.lead) { let best = null, bd = maxD; for (const h of [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])]) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
+const doorsHere = () => [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])];
+function doorNear(maxD = .7, L = world.lead) { let best = null, bd = maxD; for (const h of doorsHere()) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
 // test hook: walk into a hand-made plan (prop sheets)
 // a modern setting's lodging is a hotel block, not the coaching inn round its yard (same lot, its own plan)
 const MODERN_SWAP = { courtinn: 'hotel', mansion: 'villa', townhall: 'townhallm', guildhall: 'townhallm', hospital: 'clinic', school: 'schoolm' };
@@ -2280,6 +2281,8 @@ const api = {
   goTo,
   /** Out of the building the party is in, onto the street before its door. */
   stepOut() { if (IN) leaveHouse(); },
+  /** Back into the building the party stands before (its door key), as when the view is drawn anew. False when that door isn't at hand. */
+  backInside(key) { if (IN || !world) return false; const h = doorsHere().find((q) => q && q.door && doorKey(q) === key && Math.hypot(q.door[0] - world.lead.pos.x, q.door[1] - world.lead.pos.y) < 4); if (!h) return false; enterHouse(h); return true; },
   takeWalked() { const w = walkedAcc; walkedAcc = 0; return w; },
   /** Pixels the page covers at the bottom of the view (0 for none): the party is kept in the middle of the rest. */
   setInset(px) { const v = Math.max(0, Math.round(px || 0)); if (v === insetPx) return; insetPx = v; frame(); },

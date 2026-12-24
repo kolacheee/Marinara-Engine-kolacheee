@@ -182,6 +182,9 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     .join(" ");
 }
 
+/** The building the party is in, and where its door stands, for a town drawn anew around it. */
+let partyWithin: { chatId: string; settlementId: string; key: string; c: number; x: number; y: number } | null = null;
+
 export function Hd2dTownView({
   chatId,
   game,
@@ -492,6 +495,7 @@ export function Hd2dTownView({
     if (!host || !spec || !settlementId) return;
     let cancelled = false;
     let api: Hd2dTownApi | null = null;
+    let goingBack = false;
     setReady(false);
     setInside(false);
     setCounter(null);
@@ -524,7 +528,10 @@ export function Hd2dTownView({
         }
         homeWordsRef.current = new Map([...plots].map(([plot, words]) => [`p${plot}`, words]));
         const sceneChron = plots.size ? { ...(chron ?? {}), owned: [...plots.keys()] } : chron;
-        const kept = live.current.spots.find((spot) => spot.settlementId === settlementId);
+        // Drawn anew while the party was in a building (a turn told of new times in town): it is still in there.
+        const within = partyWithin?.chatId === chatId && partyWithin.settlementId === settlementId ? partyWithin : null;
+        partyWithin = within;
+        const kept = within ?? live.current.spots.find((spot) => spot.settlementId === settlementId);
         api = await mountHd2dTown(host, {
           spec: { ...planSpec, chron: sceneChron },
           hour: live.current.hour,
@@ -546,6 +553,7 @@ export function Hd2dTownView({
           debug: true,
           onWhere: (next) => setWhere(next),
           onExit: () => {
+            partyWithin = null;
             setInside(false);
             setCounter(null);
             setForSale(null);
@@ -565,10 +573,12 @@ export function Hd2dTownView({
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
             keepSpot();
-            if (!live.current.canWalk) return;
+            const at = apiRef.current?.position() ?? api?.position();
+            partyWithin = at ? { chatId, settlementId, key: door.key, c: at.tcell ?? -1, x: at.x, y: at.y } : null;
             // Before the world's buildings are placed (the first moments of a town), a door is told by its words.
             const worldId = placing?.byKey.get(door.key);
-            setBelow(worldId ? belowOf(worldId) : null);
+            setBelow(worldId && live.current.canWalk ? belowOf(worldId) : null);
+            if (goingBack || !live.current.canWalk) return;
             visitMutation.mutate(
               worldId
                 ? { chatId, to: worldId, walked }
@@ -611,7 +621,7 @@ export function Hd2dTownView({
                       ? "the guards at the gate"
                       : "a passer-by") +
               (who.building ? ` in ${who.building}` : "") +
-              (who.where ? ` (${who.where})` : "");
+              (who.where && who.where.toLowerCase() !== who.building?.toLowerCase() ? ` (${who.where})` : "");
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
             keepSpot();
@@ -663,6 +673,14 @@ export function Hd2dTownView({
                 keepSpot();
               } catch (error) {
                 console.warn("[hd2d] town index", error);
+              }
+              if (within && partyWithin === within) {
+                goingBack = true;
+                try {
+                  if (!api?.backInside(within.key)) partyWithin = null;
+                } finally {
+                  goingBack = false;
+                }
               }
             }, 400);
           },
@@ -794,6 +812,7 @@ export function Hd2dTownView({
     return () => useGameMenuStore.setState({ spot: null });
   }, [spotDetail, spotName]);
   const leave = () => {
+    partyWithin = null;
     keepSpot();
     // The walk since the last door, on the clock before the party leaves town.
     const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
