@@ -2,10 +2,8 @@ import { useTranslation } from "react-i18next";
 import { companyFromMetadata, gameReservesFromMetadata } from "@marinara-engine/shared";
 import { useChat } from "../../../hooks/use-chats";
 import { useGameHiring } from "../../../hooks/use-game-hiring";
-import { defaultPartySpriteArt } from "../../../lib/party-sprite-member";
 import { useGameModeStore } from "../../../stores/game-mode.store";
 import { CompanionNotes } from "../../overhaul/CompanionNotes";
-import { usePartySpriteKit } from "../PartySpriteArt";
 import type { GameMenuMember, GameMenuRoster } from "./game-menu-types";
 import { MemberPortrait } from "./PartyFigure";
 
@@ -31,7 +29,6 @@ export function ReserveList({
   swapOut?: GameMenuMember;
 }) {
   const { t } = useTranslation();
-  const kit = usePartySpriteKit();
   const chatId = useGameModeStore((state) => state.activeSessionChatId);
   const { data: chat } = useChat(chatId);
   const { data: hiring } = useGameHiring(chatId);
@@ -79,14 +76,7 @@ export function ReserveList({
                 aria-label={t("game.roster.sheetNamed", { name: reserve.name })}
                 onClick={() => useGameModeStore.getState().openCharacterSheet(reserve.id)}
               >
-                <MemberPortrait
-                  member={reserve}
-                  sheet={
-                    reserve.avatarUrl
-                      ? null
-                      : defaultPartySpriteArt(kit, 1, import.meta.env.BASE_URL, reserve.name).pack.sheets[0]?.png
-                  }
-                />
+                <MemberPortrait member={reserve} sheet={reserve.sheet} />
                 <span>
                   <b>{reserve.name}</b>
                   <small>

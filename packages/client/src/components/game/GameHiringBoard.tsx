@@ -11,7 +11,7 @@ import { useChat } from "../../hooks/use-chats";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { ApiError } from "../../lib/api-client";
-import { figureLookQuery } from "../../lib/figure-look";
+import { companionLook } from "../../lib/told-look";
 import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
 import { PartyFigure } from "./menu/PartyFigure";
 import { usePartySpriteKit } from "./PartySpriteArt";
@@ -90,7 +90,7 @@ function HiringBoard({ chatId }: { chatId: string }) {
                 1,
                 import.meta.env.BASE_URL,
                 offer.name,
-                figureLookQuery(offer.look),
+                companionLook(offer.name, `${offer.look}. ${offer.line}`),
               ).pack.sheets[0]?.png;
               return (
                 <li key={offer.id} className="gm-window" data-hiring-offer={offer.id}>

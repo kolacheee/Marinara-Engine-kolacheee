@@ -24,6 +24,8 @@ export interface FigureLook {
   arm?: string;
   skin?: string;
   eyes?: string;
+  /** A scar or the like on their face. */
+  mark?: string;
 }
 
 /** A weapon by its name, and the kind of Classic weapon it is. */
@@ -117,7 +119,11 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bsilks?\b/, "robe"],
   // Plain words, cut to the setting where the figure is made (folk3d/companion.js PLAIN): a wuxia jacket is no bomber.
   [/\brobes?\b(?! of office)/, "robe"],
-  [/\b(?:dress|gown)\b/, "dress"],
+  [
+    /\b(?:long|evening|ball|floor-length|ankle-length|full-length)\b[^,.;]{0,20}\b(?:dress|gown)\b|\bgown\b/,
+    "longdress",
+  ],
+  [/\bdress\b/, "dress"],
   [/\b(?:jacket|short coat)\b/, "jacket"],
   [/\b(?:coat|greatcoat)\b/, "coat"],
   [/\b(?:vest|jerkin)\b/, "vest"],
@@ -141,6 +147,10 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:warhammer|sledgehammer)\b/, "hammer"],
   [/\bmace\b/, "mace"],
   [/\b(?:dagger|dirk|knife)\b/, "dirk"],
+  [/\b(?:baseball bat|bat(?:ter)?)\b(?!-)/, "bat"],
+  [/\b(?:hatchet|axe|woodcutter|lumberjack|woodsman)\b/, "axe"],
+  [/\b(?:cudgel|club|truncheon)\b/, "club"],
+  [/\b(?:crowbar|lead pipe|iron pipe)\b/, "pipe"],
   [/\b(?:rapier|estoc|cutlass|machete|sword|longsword|blade)\b/, "sword"],
 ];
 /** What says that the colours after it are of the clothes ("dresses in grey-blue and indigo"). */
@@ -167,6 +177,8 @@ const HATS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\btricorne?\b/, "tricorne"],
   [/\bcap\b/, "ballcap"],
   [/\b(?:hood|hooded|cowl)\b/, "hood"],
+  // cut to the setting too
+  [/\b(?:gr[ae]y|black|brown|white|green|blue|red|felt|wide-brimmed|old|battered) hats?\b/, "hat"],
   [/\bkettle (?:hat|helm(?:et)?)\b/, "kettle"],
 ];
 const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
@@ -187,7 +199,8 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\btop ?knot\b/, "topknot"],
   [/\bmessy bun\b/, "messybun"],
   [/\bbun\b/, "bun"],
-  [/\b(?:braids?|braided|plaits?|plaited)\b/, "plait"],
+  [/\bbraids\b/, "braids", "underbraids"],
+  [/\b(?:braid|braided|plaits?|plaited)\b/, "plait"],
   [/\bfinger waves\b/, "marcel"],
   [/\bbob(?:bed)?\b/, "bob"],
   [/\b(?:slicked|slick)\b/, "slick"],
@@ -206,6 +219,20 @@ const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:cloak|cape)\b/, "cloak"],
   [/\bapron\b/, "apron"],
 ];
+const MARKS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bscar(?:red|s)?\b[^,.;]{0,24}\b(?:eye|brow)/, "scareye"],
+  [/\bscar(?:red|s)?\b[^,.;]{0,24}\b(?:lips?|mouth|chin|jaw)\b/, "scarlip"],
+  [/\bscar(?:red|s)?\b[^,.;]{0,24}\bnose\b/, "scarnose"],
+  [/\bscar(?:red|s)?\b(?! (?:hands?|arms?|knuckles|back|leg|coat))/, "scarcheek"],
+  [/\bfreckle[ds]?\b/, "freckles"],
+  [/\bstubbl[ey]\b|\bunshaven\b/, "stubble"],
+];
+/** People of everyday work, who go in the clothes of the town with no staff or sword in hand... */
+const TRADE =
+  /\b(?:farmer|trader|crafter|healer|labou?rer|weaver|woodcutter|baker|cook|miller|tailor|seamstress|carpenter|mason|potter|fisher(?:man|woman)?|shepherd|innkeeper|barkeep|clerk|scribe|porter|carter|dockhand|docker|gardener|herder|brewer|butcher|cobbler|laundress|maid|servant|peddler|merchant|shopkeeper|grocer|teacher|midwife|miner|smith|blacksmith|mechanic|driver|waiter|waitress|nurse|secretary|musician|singer)\b/;
+/** ...unless they are more than that. */
+const ARMED =
+  /\b(?:guard|soldier|knight|mercenary|fighter|warrior|hunter|ranger|mage|wizard|sorcer\w+|witch|priest\w*|assassin|sellsword|adventurer)\b/;
 const NOT_THEIRS = /\b(?:no|not|never|without|lacks?|used to|hates?|dislikes?)\b/;
 
 /** "A thin young man with a beard": who the first words about somebody say they are. */
@@ -264,8 +291,9 @@ export function figureLook(about: string | null | undefined): FigureLook {
   if (
     age
       ? age >= 60
-      : /\b(?:elderly|old (?:man|woman)|aged|white-haired|grizzled|(?:sixties|seventies|eighties))\b/.test(said) ||
-        /^\s*old\b/.test(text)
+      : /\b(?:elderly|old (?:man|woman)|(?<!middle-)aged|white-haired|grizzled|(?:sixties|seventies|eighties))\b/.test(
+          said,
+        ) || /^\s*old\b/.test(text)
   )
     look.old = true;
   if (
@@ -278,10 +306,12 @@ export function figureLook(about: string | null | undefined): FigureLook {
     /\b(?:heavyset|heavy-set|stocky|burly|broad-shouldered|barrel-chested|plump|fat|stout|bulky|muscular)\b/.test(said)
   )
     look.build = "wide";
-  else if (/\b(?:slim|slender|lean|thin|skinny|wiry|lanky|petite|willowy)\b/.test(said)) look.build = "slim";
+  else if (/\b(?:slim|slender|slight|lean|thin|skinny|wiry|lanky|petite|willowy)\b/.test(said)) look.build = "slim";
   if (/\b(?:tall|lanky|towering)\b/.test(said)) look.height = "tall";
   else if (
-    /\b(?:short(?:,? (?!hair\b)[\w-]+){0,2} (?:man|woman|person|stature|fellow|figure)|petite|diminutive)\b/.test(said)
+    /\b(?:short(?:,? (?!hair\b)[\w-]+){0,2} (?:man|woman|person|stature|fellow|figure)|petite|diminutive)\b|(?:^|,)\s*short\s*(?:,|$)/.test(
+      said,
+    )
   )
     look.height = "short";
 
@@ -308,10 +338,15 @@ export function figureLook(about: string | null | undefined): FigureLook {
   const beard = [
     [/\b(?:long|flowing|braided) (?:\w+ )?beard\b/, "long"],
     [/\bgoatee\b/, "goatee"],
-    [/\b(?:mustache|moustache)\b/, "tache"],
-    [/\bbeard(?:ed)?\b/, "full"],
+    [/\b(?:mustache|moustache|mustachio)(?:s|d|ed)?\b/, "tache"],
+    [/\b(?:beard(?:ed)?|whiskered)\b/, "full"],
   ] as const;
   if (look.fem !== true) look.beard = beard.find(([words]) => words.test(said))?.[1];
+  if (look.beard) {
+    look.fem = false;
+    look.hairColor ??= coloured(clauses, /\bbeard(?:ed)?\b|\b(?:mustache|moustache)\b/, HAIR);
+  }
+  look.mark = MARKS.find(([words]) => words.test(said))?.[1];
 
   const top = TOPS.find(([words]) => words.test(said));
   if (top) {
@@ -344,6 +379,8 @@ export function figureLook(about: string | null | undefined): FigureLook {
   const extras = EXTRAS.filter(([words]) => words.test(said)).map(([, part]) => part);
   if (extras.length) look.extras = extras;
   look.arm = ARMS.find(([words]) => words.test(said))?.[1];
+  if (TRADE.test(said) && !ARMED.test(said) && !/^(?:plate|mail|armor|leatherarmor|lamellar)$/.test(look.top ?? ""))
+    look.folk = true;
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)) as FigureLook;
 }
 

@@ -1,11 +1,10 @@
 import { FoeTellingContext, PartySpriteProvider, type FoeTelling } from "./PartySpriteArt";
-import { figureKit } from "../../lib/party-sprite-member";
+import { defaultPartySpriteArt, figureKit } from "../../lib/party-sprite-member";
 import { equippedWeapon } from "../../lib/equipped-weapon";
 import type { EquippedWeapon } from "../../lib/figure-look";
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
-import { toldLook, toldFem } from "../../lib/told-look";
-import { figureLook } from "../../lib/figure-look";
+import { aboutWithStory, companionLook, foeLook, toldLook } from "../../lib/told-look";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
   audioConnectionSupportsGeneration,
@@ -44,6 +43,7 @@ import {
   type GameInventoryWear,
   type RulesetItemBookSheets,
   type RulesetStartingGearSelection,
+  parsePartySprite,
   type GameInventoryStack,
   type PlayerStats,
   type RulesetLiveStates,
@@ -670,9 +670,11 @@ function getConfiguredGameAssetImageSizes(): NonNullable<GameAssetGenerationPayl
   };
 }
 
+/** The story's own messages: the Game Master's and the player's. */
+const isTold = (message: Message) => message.role === "assistant" || message.role === "user";
 /** Of no use in a fight whatever the setting calls them: money, tents, lights. */
 const NO_FIGHT_ITEM =
-  /\b(?:coins?|cash|money|banknotes?|credits|taels?|tents?|bed ?rolls?|candles?|lanterns?|lamps?(?: oil)?|torch(?:es)?|flashlights?|batteries)\s*$/i;
+  /\b(?:coins?|cash|money|banknotes?|credits|taels?|tents?|bed ?rolls?|candles?|lanterns?|lamps?(?: oil)?|torch(?:es)?|flashlights?|batteries)\s*$|^\s*(?:copper|silver|gold|platinum|bronze|electrum)(?:\s+pieces?)?\s*$|^\s*(?:dollars?|cents?|dimes?|nickels?|quarters?|bills?)\s*$/i;
 
 const GAME_ASSET_GENERATION_TIMEOUT_MS = 240_000;
 const GAME_ASSET_PREVIEW_TIMEOUT_MS = 180_000;
@@ -9544,31 +9546,21 @@ function GameSurfaceComponent({
     });
   }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, peopleKit, personaInfo, roomHumans]);
 
-  /** The Game Master's messages as far as they are written: a reply still coming in is left out, so nobody changes their
+  /** What was told, by the Game Master and by the player, as far as they are written: a reply still coming in is left out, so nobody changes their
    *  clothes with every word of it. */
   const toldStory = useMemo(
-    () => messages.filter((message) => message.role === "assistant").map((message) => message.content),
+    () => messages.filter(isTold).map((message) => message.content),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- by which messages there are, not by their every change
     [activeChatId, messages.length, isStreaming],
   );
   // Whoever has a card that leaves open whether they are a man or a woman, or how they look, is as the story says.
   const membersTold = useMemo(
-    () =>
-      JSON.stringify(
-        cardMembers.map(({ name, about }) => {
-          const known = figureLook(about);
-          if (!Object.keys(known).length) return toldLook(name, toldStory);
-          const fem = known.fem ?? toldFem(name, toldStory);
-          return known.fem !== undefined || fem === undefined ? "" : fem ? "A woman." : "A man.";
-        }),
-      ),
+    () => JSON.stringify(cardMembers.map(({ name, about }) => aboutWithStory(name, about, toldStory) ?? "")),
     [cardMembers, toldStory],
   );
   const partyMembers = useMemo(() => {
     const told = JSON.parse(membersTold) as string[];
-    return cardMembers.map((member, i) =>
-      told[i] ? { ...member, about: [told[i], member.about].filter(Boolean).join(" ") } : member,
-    );
+    return cardMembers.map((member, i) => (told[i] ? { ...member, about: told[i] } : member));
   }, [cardMembers, membersTold]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
@@ -9789,17 +9781,14 @@ function GameSurfaceComponent({
   const foeTellings = useMemo(() => {
     const names = JSON.parse(foeNames) as string[];
     const end = messages.findIndex((message) => message.id === combatStartMessageId);
-    const story = toldStory.slice(
-      0,
-      messages.slice(0, end + 1).filter((message) => message.role === "assistant").length,
-    );
+    const story = toldStory.slice(0, messages.slice(0, end + 1).filter(isTold).length);
     return JSON.stringify(
       names.map((name): [string, FoeTelling] => {
-        const about = toldLook(name, story);
+        const look = foeLook(name, story);
         return [
           name,
           {
-            ...(about ? { look: figureLook(about) } : {}),
+            ...(look ? { look } : {}),
             ...(names.filter((other) => other === name).length > 1 ? { many: true } : {}),
           },
         ];
@@ -14465,6 +14454,7 @@ function GameSurfaceComponent({
                 worldKit={gameKit}
                 worldTurnKey={narrationTurnKey(latestAssistantMsg)}
                 npcs={npcs}
+                lookOf={looksOf}
                 onClose={closeSessionPanel}
                 onNpcPortraitClick={handleNpcPortraitClick}
                 onNpcPortraitGenerate={handleNpcPortraitGenerate}
@@ -14958,9 +14948,36 @@ function GameSurfaceComponent({
   })();
 
   /** The company beside the active party (hookup plan, phase 9). */
+  const people = buildPartyNpcLookup(npcs, chatMeta.gameNpcs);
+  // drawn as they are in the party (PartySpriteArt.tsx), or they turn into somebody else on their way to the reserve
+  const reserveSheets = new Map(
+    (activeChatId && sessionInteractive ? gameReservesFromMetadata(chatMeta) : []).map((reserve) => {
+      const character = characters.find((each) => each.id === reserve.id);
+      const name = character?.name ?? reserve.name;
+      const own = parsePartySprite(character?.partySprite)?.png;
+      if (own) return [reserve.id, own];
+      const about = aboutWithStory(
+        name,
+        character?.appearance?.trim() ||
+          character?.description ||
+          (people.get(reserve.id) ?? npcs.find((npc) => npc.name.toLowerCase() === name.toLowerCase()))?.description,
+        toldStory,
+      );
+      const holds = (stack: GameInventoryStack) => stack.holder?.toLowerCase() === name.toLowerCase();
+      const weapon = equippedWeapon(reserve.card?.marinara, inventoryItems.filter(holds), peopleKit);
+      const look = companionLook(name, about, weapon, peopleKit);
+      const { pack } = defaultPartySpriteArt(peopleKit, 1, import.meta.env.BASE_URL, name, look);
+      return [reserve.id, pack.sheets[0]!.png];
+    }),
+  );
+  const reservesByName = JSON.stringify(
+    gameReservesFromMetadata(chatMeta).map(({ id, name }) => [
+      (characters.find((each) => each.id === id)?.name ?? name).toLowerCase(),
+      reserveSheets.get(id),
+    ]),
+  );
   const paneRoster = (() => {
     if (!activeChatId || !sessionInteractive) return undefined;
-    const people = buildPartyNpcLookup(npcs, chatMeta.gameNpcs);
     const reserves = gameReservesFromMetadata(chatMeta).map((reserve) => {
       const character = characters.find((each) => each.id === reserve.id);
       const level = (reserve.card?.marinara as { level?: unknown } | undefined)?.level ?? reserve.card?.level;
@@ -14970,6 +14987,7 @@ function GameSurfaceComponent({
         name: character?.name ?? reserve.name,
         avatarUrl: character?.avatarUrl ?? people.get(reserve.id)?.avatarUrl ?? null,
         avatarCrop: character?.avatarCrop ?? null,
+        sheet: reserveSheets.get(reserve.id),
         card: reserve.card,
         ...(typeof level === "number" ? { level } : {}),
         ...(typeof reserve.card?.class === "string" ? { className: reserve.card.class } : {}),
@@ -15015,10 +15033,18 @@ function GameSurfaceComponent({
     if (storyLooks.current.messages !== messages) storyLooks.current = { messages, told: new Map() };
     const { told } = storyLooks.current;
     if (!told.has(name)) {
-      const story = messages.filter((message) => message.role === "assistant").map((message) => message.content);
-      told.set(name, toldLook(name, story));
+      told.set(name, toldLook(name, toldStory));
     }
     return told.get(name);
+  };
+  /** What is known of somebody's looks, for their figure. */
+  const looksOf = (name: string) => {
+    const wanted = name.trim().toLowerCase();
+    const npc = npcs.find((each) => each.name.trim().toLowerCase() === wanted);
+    // what the game keeps of them, then what the story told, then what their name says
+    return [npc?.imageAppearance || npc?.description, npc?.gender, npc?.pronouns, storyLook(name)]
+      .filter(Boolean)
+      .join(". ");
   };
   // The new screens (components/game/GameHud.tsx): the story is a window over the walking view.
   const storyHud = overhaulActive
@@ -15026,14 +15052,7 @@ function GameSurfaceComponent({
         writing: !sessionInteractive || hostedRoom || pendingMapMove !== null,
         onPicture: togglePicture,
         pictureLabel,
-        looks: (name: string) => {
-          const wanted = name.trim().toLowerCase();
-          const npc = npcs.find((each) => each.name.trim().toLowerCase() === wanted);
-          // what the game keeps of them, then what the story told, then what their name says
-          return [npc?.imageAppearance || npc?.description, npc?.gender, npc?.pronouns, storyLook(name)]
-            .filter(Boolean)
-            .join(". ");
-        },
+        looks: looksOf,
         bar: (story: { choices: boolean; more: boolean; failed: boolean }) => (
           <GameHudBar
             members={partyMembers}
@@ -15089,6 +15108,7 @@ function GameSurfaceComponent({
               worldKit={gameKit}
               worldTurnKey={narrationTurnKey(latestAssistantMsg)}
               npcs={npcs}
+              lookOf={looksOf}
               onClose={() => useGameMenuStore.getState().back()}
               onNpcPortraitClick={handleNpcPortraitClick}
               onNpcPortraitGenerate={handleNpcPortraitGenerate}
@@ -15202,6 +15222,7 @@ function GameSurfaceComponent({
       peopleSprites={mapPackPeopleSprites}
       iconPack={iconPackChoice(chatMeta.gameIconPack)}
       partyMembers={partyMembers}
+      reserveSheets={reservesByName}
       kitId={peopleKit}
     >
       <div
@@ -16898,6 +16919,7 @@ function ExperienceMapPackProviders({
   peopleSprites,
   iconPack,
   partyMembers,
+  reserveSheets,
   kitId,
   children,
 }: {
@@ -16905,6 +16927,7 @@ function ExperienceMapPackProviders({
   peopleSprites: ReadonlyMap<string, string>;
   iconPack: string | null;
   partyMembers: GamePartyMemberInfo[];
+  reserveSheets: string;
   kitId?: string | null;
   children: ReactNode;
 }) {
@@ -16912,7 +16935,7 @@ function ExperienceMapPackProviders({
     <ExperienceCreaturePacksContext.Provider value={creatures}>
       <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
         <CampaignIconPackContext.Provider value={iconPack}>
-          <PartySpriteProvider members={partyMembers} kitId={kitId}>
+          <PartySpriteProvider members={partyMembers} reserveSheets={reserveSheets} kitId={kitId}>
             {children}
           </PartySpriteProvider>
         </CampaignIconPackContext.Provider>

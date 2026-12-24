@@ -1,6 +1,7 @@
 // A party member's 3D figure wears what their card says (packages/client/src/lib/figure-look.ts).
 import assert from "node:assert/strict";
 import { figureLook, figureLookQuery } from "../../../packages/client/src/lib/figure-look.js";
+import { foeLook, toldFem } from "../../../packages/client/src/lib/told-look.js";
 
 const medic = figureLook(
   "A tired paramedic in her thirties. She has dark brown hair in a messy bun, brown eyes and wears a grey hoodie over black jeans.",
@@ -55,4 +56,11 @@ assert.deepEqual(
   [undefined, "robe"],
 );
 assert.equal(figureLook("He has blue eyes and brown hair.").topColor, undefined);
+// (Sonnet playtests, 2026-12-24)
+assert.deepEqual(figureLook("Mustached Batter"), { beard: "tache", fem: false, arm: "bat" });
+assert.equal(figureLook("Corin is a short brown-haired man who guards her sister. She taught him.").fem, false);
+const thug = foeLook("Scarred Gray Hat", ["Two men step out, a lean one with a scarred chin."]);
+assert.equal(thug?.fem, false, "told as two men");
+assert.equal(toldFem("Zella", ['A thin young man looks up.\n\n[Zella] [main]: "Late."']), false);
+assert.equal(toldFem("Mira", ["Mira nods to him. She smiles."]), true);
 console.log("figure-look: ok");

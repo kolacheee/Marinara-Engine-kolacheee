@@ -451,6 +451,9 @@ function Reserve({
           {t("game.company.post")}
         </button>
       ) : null}
+      {r.post.kind === "camp" && companyCapacity(view.company, view.placeId) > 0 && !view.beds?.free ? (
+        <small className="gm-muted">{t("game.company.reason.no_bed")}</small>
+      ) : null}
     </div>
   );
 }
@@ -614,11 +617,14 @@ function Convoy({ view, send }: { view: CompanyView; send: (action: Record<strin
           onChange={(e) => setDestination(e.target.value)}
         >
           <option value="stash">{t("game.company.stashName")}</option>
-          {view.holders.map((h, i) => (
-            <option key={i} value={`holder:${h ?? ""}`}>
-              {h ?? playerName}
-            </option>
-          ))}
+          {/* the player is there without a name already, and may have a card under their own */}
+          {view.holders.map((h, i) =>
+            h?.toLowerCase() === playerName.toLowerCase() ? null : (
+              <option key={i} value={`holder:${h ?? ""}`}>
+                {h ?? playerName}
+              </option>
+            ),
+          )}
         </select>
       </label>
       {/* what the party carries, then what the stash holds, each under its own head (Sonnet company playtest,

@@ -9,12 +9,12 @@ import { stepFocus } from "../../hooks/use-game-keys";
 import { useOverlayFocus } from "../../hooks/use-overlay-focus";
 import { shortcutGroupsFor, shortcutKeyLabel, shortcutKeysFor, takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { figureLook } from "../../lib/figure-look";
-import { nameLook } from "../../lib/told-look";
+import { femByName, nameLook } from "../../lib/told-look";
 import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { GAME_OPEN_KEYS_EVENT, GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
-import { usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
+import { useReserveSheet, usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./menu/game-menu-types";
 import { memberBars } from "./menu/member-bars";
 import { Key } from "./menu/parts";
@@ -187,21 +187,39 @@ export function GameHudBar({
   );
 }
 
-/** Whoever speaks, large above the story's window: a member's own figure, anyone else's as the town draws them. */
-export function SpeakerFigure({ name, about, pictured }: { name: string; about?: string; pictured?: boolean }) {
+/** The walk sheet of somebody by name: a member's own, anyone else's as the town draws them. Undefined outside a game. */
+function usePersonSheet(name: string, about?: string): string | undefined {
   const kit = usePartySpriteKit();
   const art = usePartySpriteArt();
   const own = art(name, name, true);
-  // somebody with a portrait of their own is shown as in that picture, beside their words
-  if (!own && (pictured || kit === undefined)) return null;
+  const reserve = useReserveSheet()(name);
+  if (reserve && !own) return reserve;
+  if (!own && kit === undefined) return undefined;
   // one of the townsfolk, not an adventurer (folk3d/companion.js)
   const told = { ...figureLook(nameLook(name, kit)), ...figureLook(about) };
-  // until the game has told: a picture for "Marta" is likelier right as a woman's than as whoever the name happens to make
-  const fem = told.fem ?? (/(?:a|elle|ette|ine|lyn|wen|ys)$/iu.test(name.trim()) || undefined);
+  const fem = told.fem ?? femByName(name); // until the game has told
   const look = JSON.stringify({ ...told, fem, folk: true });
-  const { pack } = own ?? defaultPartySpriteArt(kit, 0, import.meta.env.BASE_URL, name, look);
-  const sheet = pack.sheets[0]?.png;
-  return sheet ? <PartyFigure key={sheet} sheet={sheet} view="bust" className="gm-speaker" /> : null;
+  return (own ?? defaultPartySpriteArt(kit, 0, import.meta.env.BASE_URL, name, look)).pack.sheets[0]?.png;
+}
+
+/** Somebody's figure in a small round or square of their own; `fallback` while it is drawn and where it can't be. */
+export function PersonFigure({ name, about, fallback }: { name: string; about?: string; fallback: ReactNode }) {
+  const sheet = usePersonSheet(name, about);
+  return sheet ? (
+    <PartyFigure key={sheet} sheet={sheet} view="badge" className="h-full w-full" fallback={fallback} />
+  ) : (
+    <>{fallback}</>
+  );
+}
+
+/** Whoever speaks, large above the story's window. */
+export function SpeakerFigure({ name, about, pictured }: { name: string; about?: string; pictured?: boolean }) {
+  const own = usePartySpriteArt()(name, name, true);
+  const sheet = usePersonSheet(name, about);
+  // somebody with a portrait of their own is shown as in that picture, beside their words
+  return sheet && (own || !pictured) ? (
+    <PartyFigure key={sheet} sheet={sheet} view="bust" className="gm-speaker" />
+  ) : null;
 }
 
 /** The game's keys (?), over the game: the app's own list of shortcuts is a Settings page, away from it. */

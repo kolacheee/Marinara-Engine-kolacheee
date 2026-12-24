@@ -2660,7 +2660,8 @@ function stageSpots(
   const slant = stands ? (narrow ? 0.16 : tallest > 3 ? 0.24 : 0.34) : 0;
   let across = stands ? (narrow ? 0.78 : 1.02) : 1.2;
   let between = narrow ? 0.55 : 0.95;
-  const plate = 34;
+  // a foe's name and bar: under a figure's feet (two lines of name), over a picture
+  const plate = stands ? 52 : 34;
   const deepest = Math.max(...sides.map((lines) => lines.length));
   const wide = 2 * (deepest * across + slant * (tallest - 1)) + between;
   const high = 1 + (stands ? FIGURE_HEAD : 0.35) + step * (tallest - 1);
@@ -2673,7 +2674,7 @@ function stageSpots(
   }
   const spots = new Map<string, StageSpot>();
   // The two lines of a side don't stand level: a step's part further up behind.
-  const foot = Math.min(box.height, box.height / 2 + ((high * art) / 2 + plate / 2));
+  const foot = Math.min(box.height, box.height / 2 + ((high * art) / 2 + (stands ? -plate : plate) / 2));
   sides.forEach((lines, s) => {
     const out = s === 0 ? -1 : 1;
     lines.forEach((line, l) => {
