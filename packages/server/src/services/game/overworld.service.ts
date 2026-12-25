@@ -228,6 +228,7 @@ import {
   passGameInventoryTime,
 } from "./game-inventory.service.js";
 import { starveGameRulesetParty } from "./game-item-use.service.js";
+import { PROPERTY_TOLD_ONLY, propertyToldOnly } from "./game-homes-told.js";
 import { gameRepliesBefore, type GameMarketDearth } from "./game-market.service.js";
 import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
@@ -2764,6 +2765,7 @@ export function createOverworld(db: DB) {
           "; ",
         )}. A bargain may take something off, never more than half. The Engine takes the price from the party's purses when the property tag says how="bought" or how="rented" (for a rent, the first month), so add no pay tag for it; a tag refused means the deal did not happen.`
       : "";
+    const untagged = propertyToldOnly((await gameRepliesBefore(db, chatId)).all.at(-1)) ? PROPERTY_TOLD_ONLY : "";
     // What the counters hold, or the story's chemist is out of what the chemist on the map sells (Sonnet modern
     // playtest, 2026-12-24: no painkillers in two shops).
     const shop = town ? await overworldSupplyShop(chatId, meta, world) : null;
@@ -2784,6 +2786,7 @@ export function createOverworld(db: DB) {
       rides,
       stock,
       property,
+      untagged,
       land,
       await overworldMarketLine(chatId, meta, world, food, rooms.money.family),
     ]

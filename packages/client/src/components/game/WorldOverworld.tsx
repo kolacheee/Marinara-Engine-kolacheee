@@ -979,7 +979,7 @@ export function WorldOverworld({
   const tripText = (days: number) =>
     days < 1
       ? t("game.overworld.tripHours", { count: Math.max(1, Math.round(days * 24)) })
-      : t("game.overworld.tripDays", { count: Math.round(days * 2) / 2 });
+      : t("game.overworld.tripDays", { count: Math.ceil(days * 2 - 0.1) / 2 });
   /** Where a waystone leads, nearest first, each with its time and toll (a step costs hours by the distance and a toll). */
   const stoneRows = () => {
     const from =

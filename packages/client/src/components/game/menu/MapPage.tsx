@@ -70,7 +70,7 @@ export function MapPage({
                       : here
                         ? days < 1
                           ? t("game.overworld.tripHours", { count: Math.max(1, Math.round(days * 24)) })
-                          : t("game.overworld.tripDays", { count: Math.round(days * 2) / 2 })
+                          : t("game.overworld.tripDays", { count: Math.ceil(days * 2 - 0.1) / 2 })
                         : null}
                 </small>
               </button>

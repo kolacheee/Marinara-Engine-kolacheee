@@ -37,6 +37,7 @@ import {
   gameRouteGameStartSchema,
   setupCalendarText,
   worldKitStarted,
+  worldStartSizeAsked,
 } from "@marinara-engine/shared";
 import { type StoredChatRecord, parseMeta, parseJSON, parseChatCharacterIds } from "./game-chat-records.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
@@ -612,6 +613,19 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         parsedCreateGameInput.setupConfig.worldKit,
         setupCalendarText(parsedCreateGameInput.setupConfig),
       );
+    // The player's "start in a small town", when the world names no starting place of its own.
+    const setup = parsedCreateGameInput.setupConfig;
+    if (
+      setup.worldKit &&
+      gameWorld &&
+      !sentSnapshot &&
+      !gameStory &&
+      !gameWorld.brief.places.some((each) => each.start)
+    ) {
+      const startSize =
+        worldStartSizeAsked(setup.worldKit, preferences) ?? worldStartSizeAsked(setup.worldKit, setup.setting ?? "");
+      if (startSize) gameWorld.brief = { ...gameWorld.brief, startSize };
+    }
     // An Experience's map pack locks the game to its kit, and to one of its worlds when
     // it ships any; a pack that does not read keeps the Experience from starting a game, with the reason.
     let mapPack: MapPack | null = null;

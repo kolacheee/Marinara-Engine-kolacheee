@@ -8,6 +8,8 @@ export interface TownTold {
   size?: string;
   /** Else the building it put on the map, then the one the player said they go to. */
   toward: string[];
+  /** What kind of building those, or the place, are, when the name doesn't say. */
+  kind?: string;
   /** The buildings the reply gave a spot in the town ([world: fact="stands"]), when the player was on their way. */
   stands?: string[];
   /** The player said they go in there. */
@@ -37,6 +39,29 @@ function scenePlace(reply: string) {
     : undefined;
 }
 
+/** What kind of building a name with no kind in it is, by the reply's last picture or a sentence that names it: "The
+ *  Copper Kettle" is an inn (Sonnet fantasy playtest, 2026-12-25: it was drawn as a merchant's house, with no counter). */
+export function kindTold(name: string, reply: string): string | undefined {
+  if (TOLD_BUILDING.test(name.trim())) return undefined;
+  const kindIn = (text: string) => {
+    for (const word of text.matchAll(/[\p{L}'’-]+/gu)) {
+      const upTo = text.slice(0, word.index + word[0].length);
+      const kind = TOLD_BUILDING.exec(upTo)?.[0];
+      if (kind) return kind;
+    }
+    return undefined;
+  };
+  const picture = [...reply.matchAll(/\[(?:bg|ambient):\s*([^\]]+)\]/giu)].map((each) => each[1]).join("; ");
+  const own = bare(name).split(/\s+/u).at(-1)!;
+  const told = reply
+    .replace(/\[[^\]]*\]/gu, " ")
+    .split(/(?<=[.!?…])\s+|\n+/u)
+    .filter((sentence) => bare(sentence).includes(own))
+    .map(kindIn)
+    .find(Boolean);
+  return told ?? (picture ? kindIn(picture) : undefined);
+}
+
 export function townTold(reply: string, asked: string): TownTold {
   const tag = lastGamePlace([reply]);
   const scene = tag?.name ? undefined : scenePlace(reply);
@@ -62,7 +87,10 @@ export function townTold(reply: string, asked: string): TownTold {
         ([body]) => /\bname\s*=\s*"([^"]+)"/iu.exec(body)?.[1]?.trim() || [],
       )
     : [];
+  const unkind = stands[0] ?? tag?.name;
+  const kind = unkind ? kindTold(unkind, reply) : undefined;
   return {
+    ...(kind ? { kind } : {}),
     ...(stands.length ? { stands } : {}),
     ...(tag?.name ? { place: tag.name } : scene && !stands.length ? { place: scene } : {}),
     ...(tag?.name && tag.size ? { size: tag.size } : {}),

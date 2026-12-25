@@ -24,6 +24,7 @@ import {
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { readMetadata } from "./game-inventory.service.js";
+import { gameRepliesBefore } from "./game-market.service.js";
 import {
   gameHomeMoney,
   gameHomePayers,
@@ -82,6 +83,24 @@ function toldCoins(content: string, money: GameHomeMoney): { paid: number; earne
   return sum;
 }
 
+const RENTING =
+  /\b(?:rent(?:s|ed|ing)?|leas(?:e|ed|es|ing)|tenan(?:t|cy)|surety|landlord|landlady|deeds?|(?:by|for) (?:the|a|one) (?:first )?(?:week|month|season)|(?:week|month)(?:['’]s)? (?:up front|paid|in advance|in hand)|(?:the|a|first) (?:week|month)(?:['’]s)? (?:rent|on))\b/iu;
+
+/** Whether a reply had the party pay for a place to live or work and wrote no property tag: told only in words, it is
+ *  nobody's in the game (Sonnet fantasy playtest, 2026-12-25: a cooperage paid for twice, and "the company owns nothing
+ *  yet"). */
+export function propertyToldOnly(reply: string | undefined): boolean {
+  if (!reply || /\[world:[^\]]*\bowned\s*=/iu.test(reply)) return false;
+  const paid = [...reply.matchAll(createInventoryTagRegex())].some(
+    ([whole, body]) => parseInventoryTagBody(body ?? "")?.action === "pay" && !/result\s*=\s*"refused/iu.test(whole),
+  );
+  return paid && RENTING.test(reply.replace(/\[(?:choices|inventory)[^\]]*\]/giu, " "));
+}
+
+/** What the Game Master reads the turn after. */
+export const PROPERTY_TOLD_ONLY =
+  'Your last reply had the party pay for a place to live or work and wrote no property tag, so in the game it is nobody\'s: no door, no stash, no work there. If it is theirs for a week or longer, write the [world: owned="..." place="..." owner="..." how="rented" building="..." price="..."] tag in this reply, with the price agreed: what your last reply already took for it is not taken again. If it was only a night or something else, write nothing about it.';
+
 /** The pay tags for an amount, a coin each, largest first. */
 function payTags(amount: number, money: GameHomeMoney): string {
   let rest = Math.round(amount);
@@ -112,6 +131,8 @@ export function settleGameHomesTold(
     /** The purses the turn began with. */
     stacks: readonly GameInventoryStack[];
     rankOf: (placeId: string) => number;
+    /** What the reply before took for it, when it told the deal and wrote no tag. */
+    paidBefore?: number;
   },
 ): string {
   const { money } = args;
@@ -131,11 +152,12 @@ export function settleGameHomesTold(
   const told = toldCoins(content, money);
   let purse =
     told.earned +
+    (args.paidBefore ?? 0) +
     gameHomePayers(args.stacks).reduce(
       (sum, holder) => sum + gameInventoryCoinWorth(args.stacks, holder, money.family),
       0,
     );
-  let paid = told.paid;
+  let paid = told.paid + (args.paidBefore ?? 0);
   let owed = 0;
   let next = content;
   for (const home of fresh) {
@@ -192,12 +214,14 @@ export async function settleGameHomesToldInTurn(
   const money = await gameHomeMoney(db, chatId);
   if (!money) return content;
   const meta = readMetadata((await createChatsStorage(db).getById(chatId))?.metadata);
+  const last = (await gameRepliesBefore(db, chatId, args.retells)).all.at(-1);
   const turn = args.retells ? readGameInventoryTurn(meta.gameInventoryTurn) : null;
   const reserves = new Set(gameReservesFromMetadata(meta).map((each) => gameInventoryBagKey(each.name)));
   return settleGameHomesTold(content, {
     before,
     after: args.after,
     money,
+    paidBefore: last && propertyToldOnly(last) ? toldCoins(last, money).paid : 0,
     // a pay tag never reaches a reserve's purse, so what they hold doesn't count
     stacks: (turn?.messageId === args.retells && turn ? turn.before : gameHomeStacks(meta)).filter(
       (stack) => !stack.holder || !reserves.has(gameInventoryBagKey(stack.holder)),

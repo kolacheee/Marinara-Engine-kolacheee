@@ -1891,10 +1891,19 @@ export function compileWorld({
     startDraft !== undefined
       ? (settlementIds.find((place) => within(place, `p${startDraft}`)) ?? places[startDraft])
       : undefined;
-  const fallback = settlementIds.reduce(
+  const greatest = settlementIds.reduce(
     (best, place) => ((place.rank ?? 0) > (best.rank ?? 0) ? place : best),
     settlementIds[0]!,
   );
+  // The size the player asked to start in: the one nearest the greatest town, so there is a world round it.
+  const asked = brief?.startSize ? kit.sizes.findIndex((size) => size.id === brief.startSize) : -1;
+  const off = (place: WorldPlace) => Math.hypot(place.at.x - greatest.at.x, place.at.y - greatest.at.y);
+  const fallback =
+    asked < 0
+      ? greatest
+      : [...settlementIds].sort(
+          (a, b) => Math.abs((a.rank ?? 0) - asked) - Math.abs((b.rank ?? 0) - asked) || off(a) - off(b),
+        )[0]!;
 
   // Generator 2: sites out of the settlements, after everything else, so the rest is made as before.
   // Never in a strict world, which holds the brief's places and nothing invented beside them.

@@ -5,6 +5,7 @@ import {
   isToldBuilding,
   isToldOutside,
   isToldQuarter,
+  kindTold,
   peopleTold,
   toldInTheStreet,
   townDoorNamed,
@@ -184,3 +185,9 @@ console.log("town-told: ok");
   assert.equal(townDoorNamed("Spinner's cantina", doors), "p4");
   assert.equal(townDoorNamed("Temple Row", [["p5", "Temple"]]), undefined);
 }
+
+// A name that says no kind takes it from the telling.
+assert.equal(kindTold("The Copper Kettle", "The Kettle is a low, warm inn on Cask Lane."), "inn");
+assert.equal(kindTold("Spinner's", "It is loud. [bg: low-ceilinged dockside cantina, smoky booths]"), "cantina");
+assert.equal(kindTold("Guildhall", "The guildhall is a hall."), undefined);
+assert.equal(kindTold("The Copper Kettle", "[ambient: rain on shutters, low tavern murmur, a fire popping]"), "tavern");

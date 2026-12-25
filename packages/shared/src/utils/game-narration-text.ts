@@ -288,10 +288,14 @@ function humanizeName(name: string): string {
   return name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
 }
 
+/** `[Maudry Fenn, low:] "…"` in the middle of a paragraph is her line, said low (Sonnet fantasy playtest, 2026-12-25). */
+const ASIDE_SPEAKER = /\[(\p{Lu}[^[\],:\n]{1,50}), [\p{Ll} -]{2,24}:\] ?("[^"\n]{1,2000}"|“[^”\n]{1,2000}”)/gu;
+
 export function normalizeInlineVnDialogueLines(source: string): string {
   // The server runs this on every auto-translated Game turn. A non-space lead, `[`-free bracket bodies and
   // one whitespace run around the optional sprite keep long whitespace or `[` runs from rescanning the rest.
   return source
+    .replace(ASIDE_SPEAKER, "\n[$1] [main] [neutral]: $2\n")
     .replace(
       /(\S)\s+(\[[^[\]]+\]\s*\[(?:main|side|extra|action|thought|whisper(?::[^[\]]+)?)\]\s*(?:\[[^[\]]+\]\s*)?:)/gi,
       "$1\n$2",

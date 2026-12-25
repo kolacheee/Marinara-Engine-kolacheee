@@ -681,7 +681,9 @@ export function Hd2dTownView({
             const sells = !door.owned && !door.empty && !livedIn && (door.shop || SHOP_WORDS.test(counterName(door)));
             setCounter(sells ? counterName(door) : null);
             setTavern(
-              !door.owned && !door.empty && (door.inn || TAVERN_WORDS.test(counterName(door)))
+              !door.owned &&
+                !door.empty &&
+                (door.inn || TAVERN_WORDS.test([counterName(door), ...(toldAs?.slice(1) ?? [])].join(" ")))
                 ? counterName(door)
                 : null,
             );
@@ -971,7 +973,8 @@ export function Hd2dTownView({
         const given = readToldDoors(chatId, settlementId);
         // "the drugstore" says better than "Pell's" which building it is
         const kind =
-          ((name === told.place || stood.includes(name)) && told.toward.find((word) => isToldBuilding(word, true))) ||
+          ((name === told.place || stood.includes(name)) &&
+            (told.toward.find((word) => isToldBuilding(word, true)) ?? told.kind)) ||
           name;
         const made = placing.toldDoor(kind, new Set([...placing.byKey.keys(), ...given.map(([door]) => door)]));
         if (made) {

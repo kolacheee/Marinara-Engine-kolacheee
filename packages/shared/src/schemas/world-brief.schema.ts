@@ -263,6 +263,8 @@ export const worldBriefSchema = z
     faiths: z.array(briefFaith).max(WORLD_BRIEF_LIMITS.faiths).default([]),
     /** Places held outside nature from the first day (environment.ts). */
     environments: z.array(briefEnvironment).max(WORLD_BRIEF_LIMITS.environments).default([]),
+    /** The size of settlement the player asked to start in, for a brief that names no starting place. */
+    startSize: z.string().trim().max(60).optional(),
     /** The Earth seed: the real Earth over an area, when the setting is on Earth. */
     earth: worldEarthSchema.optional(),
     /** Another map of a drawn world, made past an edge of one before it: the ground along the edge it
@@ -676,4 +678,33 @@ export function withWorldCanon(
     ].slice(0, WORLD_BRIEF_LIMITS.places);
   }
   return record;
+}
+
+/** How far up a kit's ladder of sizes a plain word stands, for a kit without that word. */
+const START_WORDS: ReadonlyArray<readonly [RegExp, number]> = [
+  [/^(?:hamlet|outpost|whistle-?stop|camp|homestead)$/iu, 0],
+  [/^(?:village|colony|settlement)$/iu, 0.25],
+  [/^(?:town|small town|market town|port|habitat)$/iu, 0.5],
+  [/^city$/iu, 0.75],
+  [/^(?:capital|capital city|metropolis|megacity|big city|great city)$/iu, 1],
+];
+/** The size the player's own words start the game in ("Start in a small town"), as one of the kit's (Sonnet fantasy
+ *  playtest, 2026-12-25: that wish began in the realm's capital). */
+export function worldStartSizeAsked(kit: WorldKit, text: string): string | undefined {
+  const asked =
+    /\b(?:start|starts|starting|begin|begins|beginning|open|opens)\b[^.!?\n]{0,40}?\b((?:(?:small|market|big|great|capital) )?(?:hamlet|village|town|city|metropolis|megacity|capital|outpost|colony|settlement|port|habitat)s?)\b/iu.exec(
+      text,
+    )?.[1];
+  if (!asked) return undefined;
+  const own = (name: string) =>
+    kit.sizes.find((size) => size.label.toLowerCase() === name || size.id === name.replace(/ /gu, "_"))?.id;
+  const words = asked.toLowerCase().replace(/s$/u, "");
+  const word =
+    /^(?:small|market|great|big|capital) /u.test(words) &&
+    !own(words) &&
+    !START_WORDS.some(([each]) => each.test(words))
+      ? words.split(" ").at(-1)!
+      : words;
+  const step = START_WORDS.find(([words]) => words.test(word))?.[1];
+  return own(word) ?? (step === undefined ? undefined : kit.sizes[Math.round(step * (kit.sizes.length - 1))]?.id);
 }

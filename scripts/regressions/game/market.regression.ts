@@ -9,6 +9,7 @@ import {
   checkWorldBrief,
   gameTradePlace,
   isPlaceDescription,
+  worldStartSizeAsked,
   compileGameWorld,
   parseWorldKit,
   worldGoodsWorth,
@@ -263,4 +264,24 @@ console.log("market ok");
   assert.deepEqual(gameTradePlace(`${out} A hawker on the road. ${buy}`, station, road), road);
   for (const name of ["The City", "town", "River mill town"]) assert.ok(isPlaceDescription(name), name);
   for (const name of ["Capital Hill", "Mill Town", "Port Vale"]) assert.ok(!isPlaceDescription(name), name);
+}
+
+// "Start in a small town" starts there, not in the capital; a brief's own start wins.
+{
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
+  assert.ok(parsed.ok);
+  const kit = parsed.kit;
+  assert.equal(worldStartSizeAsked(kit, "Start in a small town. We are a small company."), "town");
+  assert.equal(worldStartSizeAsked(kit, "We begin our story in a quiet village by the sea."), "village");
+  assert.equal(worldStartSizeAsked(kit, "I like cities."), undefined);
+  const checked = checkWorldBrief(kit, { briefVersion: 1, premise: "Old roads.", places: [], startSize: "town" });
+  assert.ok(checked.ok);
+  const made = compileGameWorld({
+    kit,
+    seed: 7,
+    generatorVersion: WORLD_GENERATOR_VERSION,
+    grounding: "expand",
+    brief: checked.brief,
+  });
+  assert.equal(made.places.find((place) => place.id === made.startId)?.size, "town");
 }
