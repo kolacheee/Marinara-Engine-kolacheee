@@ -303,13 +303,14 @@ export function WorldOverworld({
   // Whose army is before which town, under the town's name.
   const warNotes = useMemo(
     () =>
-      Object.fromEntries(
-        (overworld?.fronts ?? []).map((front) => [
+      Object.fromEntries([
+        ...Object.entries(overworld?.held ?? {}).map(([id, side]) => [id, t("game.overworld.heldBy", { side })]),
+        ...(overworld?.fronts ?? []).map((front) => [
           front.placeId,
           `⚔ ${t(front.siege ? "game.overworld.besiegedBy" : "game.overworld.marchedOnBy", { side: front.by })}`,
         ]),
-      ),
-    [overworld?.fronts, t],
+      ]),
+    [overworld?.fronts, overworld?.held, t],
   );
   const inSettlement = homeAt?.rank !== undefined && !siteIds.has(homeAt.id) && !overworld?.walk;
   useEffect(() => {

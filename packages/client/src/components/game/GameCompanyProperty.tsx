@@ -14,6 +14,8 @@ import {
   companyCartRisk,
   companyCartsHere,
   COMPANY_CART_CAPACITY,
+  COMPANY_GROWTH,
+  type CompanyGrowth,
 } from "@marinara-engine/shared";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
@@ -24,6 +26,7 @@ import { usePersona } from "../../hooks/use-characters";
 import { ApiError } from "../../lib/api-client";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
 
+const isGrowth = (what: string): what is CompanyGrowth => (COMPANY_GROWTH as readonly string[]).includes(what);
 const keyPart = (value: string | undefined) => (value ?? "unknown").replaceAll("-", "_");
 export function GameCompanyProperty() {
   const chatId = useGameModeStore((s) => s.activeSessionChatId);
@@ -213,6 +216,8 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                       {[
                         b.upgrades.beds ? t("game.company.moreBeds", { count: 2 * b.upgrades.beds }) : null,
                         b.upgrades.store ? t("game.company.moreStore", { percent: 50 * b.upgrades.store }) : null,
+                        b.upgrades.defence ? t(`game.company.defence.step${b.upgrades.defence}`) : null,
+                        b.upgrades.comfort ? t(`game.company.comfort.step${b.upgrades.comfort}`) : null,
                         ...(b.upgrades.fine ?? []).map((s) =>
                           t("game.company.fineStation", { station: stationWords(t, data, s) }),
                         ),
@@ -254,14 +259,14 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                             onClick={() => send({ action: "upgrade", buildingId: u.buildingId, what: u.what })}
                           >
                             {t(
-                              u.what === "beds" || u.what === "store"
-                                ? `game.company.upgrade.${u.what}`
+                              isGrowth(u.what)
+                                ? u.what === "beds" || u.what === "store"
+                                  ? `game.company.upgrade.${u.what}`
+                                  : `game.company.upgrade.${u.what}.step${(b.upgrades?.[u.what] ?? 0) + 1}`
                                 : "game.company.upgrade.station",
                               {
                                 price: worldHomeSaid(u.price, data.company.currency),
-                                ...(u.what === "beds" || u.what === "store"
-                                  ? {}
-                                  : { station: stationWords(t, data, u.what) }),
+                                ...(isGrowth(u.what) ? {} : { station: stationWords(t, data, u.what) }),
                               },
                             )}
                           </button>

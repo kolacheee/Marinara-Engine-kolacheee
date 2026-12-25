@@ -11,7 +11,16 @@ import type { GameMenuMember, GameMenuRoster } from "./game-menu-types";
 import { rosterLockWhy } from "./ReserveList";
 
 /** The company: who is in it and what they do, what it owns here, and who can be hired in this settlement. */
-export function CompanyPage({ members, roster }: { members: GameMenuMember[]; roster?: GameMenuRoster }) {
+export function CompanyPage({
+  members,
+  roster,
+  onSendTurn,
+}: {
+  members: GameMenuMember[];
+  roster?: GameMenuRoster;
+  /** Sends a turn from the page; left out while the game does not wait on the player. */
+  onSendTurn?: (text: string) => void;
+}) {
   const { t } = useTranslation();
   const chatId = useGameModeStore((state) => state.activeSessionChatId);
   const { data: chat } = useChat(chatId);
@@ -43,6 +52,7 @@ export function CompanyPage({ members, roster }: { members: GameMenuMember[]; ro
             }))}
             locked={!roster || roster.locked || roster.campFull || !!rosterLockWhy(roster, metadata)}
             onRest={(id) => roster?.onMove({ rest: id })}
+            onSendTurn={onSendTurn}
           />
         ) : tab === "property" ? (
           <GameCompanyProperty />

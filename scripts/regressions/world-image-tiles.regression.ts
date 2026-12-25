@@ -573,8 +573,8 @@ try {
   );
   // Seasons, for drawing: the game's day, a season every WORLD_SEASON_DAYS, from spring.
   assert.deepEqual(
-    [1, WORLD_SEASON_DAYS, WORLD_SEASON_DAYS + 1, 3 * WORLD_SEASON_DAYS + 1, 4 * WORLD_SEASON_DAYS + 1, 0].map(
-      worldSeason,
+    [1, WORLD_SEASON_DAYS, WORLD_SEASON_DAYS + 1, 3 * WORLD_SEASON_DAYS + 1, 4 * WORLD_SEASON_DAYS + 1, 0].map((day) =>
+      worldSeason(day),
     ),
     ["spring", "spring", "summer", "winter", "spring", "spring"],
   );

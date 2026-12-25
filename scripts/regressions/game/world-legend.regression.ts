@@ -13,6 +13,7 @@ import {
   worldMonuments,
   worldTalesHere,
 } from "../../../packages/shared/src/features/world/legend.ts";
+import { worldTownDearth } from "../../../packages/shared/src/features/world/dearth.ts";
 import { worldJournal } from "../../../packages/shared/src/features/world/journal.ts";
 import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.ts";
 import { worldBriefSchema } from "../../../packages/shared/src/schemas/world-brief.schema.ts";
@@ -91,4 +92,12 @@ assert.doesNotMatch(lines(wronged, wait(8), '[world: grudge="The Tollmen" end="s
 // Somebody the world does not list can hold one too; a move by nobody known is refused.
 assert.match(lines('[world: grudge="Osric Vane" over="the duel at dawn"]'), /Osric Vane, over this: the duel at dawn/u);
 assert.match(applyWorldTags('[world: grudge="Nobody" moved="x"]', game, []), /result="refused"/u);
+// Prices follow what the story says, for as long as it says.
+const dear = play('[world: dear="food" place="Hollin" days="21"]');
+assert.equal(worldTownDearth(game, dear, hollin, 2)?.times.meal, 1.6);
+assert.equal(
+  worldTownDearth(game, play('[world: dear="food" place="Hollin" days="7"]', wait(8)), hollin, 9)?.kind === "harvest",
+  false,
+);
+assert.match(applyWorldTags('[world: dear="hats"]', game, []), /result="refused"/u);
 console.info("Legends: tales, statues, the past, and grudges that make their move.");

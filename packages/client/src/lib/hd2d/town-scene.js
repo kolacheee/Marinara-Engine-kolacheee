@@ -1698,7 +1698,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.18, 0, 0)), Q0 = new THREE.Quaternion(), Pv = new THREE.Vector3(), Sv = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 0);
     const HB = new Int32Array(MW * MH), NX = new Int32Array(Math.max(1, n)); let outside = 0;
     // a stall stands open by day (the night market's far into the night); its keeper goes home when nobody is looking
-    const stallHours = (hour) => (hour >= 6.8 && hour < (XK?.neon ? 24 : XK ? 20.5 : 18.6)) || (XK?.neon && hour < 3), stallOpen = (C, hour, partyPos) => { const open = stallHours(hour); if (C.shut === undefined || partyPos.every((p) => Math.hypot(p.x - C.pos.x, p.y - C.pos.y) > 11)) C.shut = !open; return !C.shut; };
+    const stallHours = (hour) => (hour >= 6.8 && hour < (XK?.neon ? 24 : XK ? 20.5 : 18.6)) || (XK?.neon && hour < 3), stallOpen = (C, hour, partyPos) => { const open = stallHours(hour); if (open || C.shut === undefined || partyPos.every((p) => Math.hypot(p.x - C.pos.x, p.y - C.pos.y) > 11)) C.shut = !open; return !C.shut; };
     const cellOf = (x, y) => I(Math.min(MW - 1, Math.max(0, Math.floor(x))), Math.min(MH - 1, Math.max(0, Math.floor(y))));
     const update = (dt, partyPos, hour) => { clockC += dt; if ((S.dayNo ?? 0) !== dayNo) { dayNo = S.dayNo ?? 0; days.fill(null); }
       { const jump = Math.abs(((hour - lastHour + 36) % 24) - 12); if (jump > .75) settle(hour); else lastHour = hour; } F3?.begin(F3.group.parent?.parent ? cam : null); PT?.tick(dt); const playing = bard && hour >= bard.from && hour < bard.to; HB.fill(-1); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }

@@ -68,6 +68,9 @@ export interface CompanyJobPlace {
   taste: WorldTownTaste | null;
   /** A day's food in the money's smallest coin. */
   dayFood: number;
+  /** Who would attack it (a grudge, a war, or the setting's own raiders), and how much likelier than usual. */
+  raiders?: string;
+  peril?: number;
   /** A day's shift, in days of food (worldTownWork's rate). */
   workRate?: number;
 }
@@ -81,6 +84,8 @@ export interface CompanyJobWorld {
   /** Whether the setting has magic (what somebody may like or dislike doing). */
   magic: boolean;
   market: WorldMarket;
+  /** The place the party is at now. */
+  partyAt?: string;
   /** Goods nobody sells off without an order: food and drink the reserves live on. */
   supplies: readonly string[];
   /** An amount of money in the setting's words. */

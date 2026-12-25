@@ -1,6 +1,11 @@
 import { z } from "zod";
 import {
   COMPANY_BUILDINGS,
+  COMPANY_GROWTH,
+  COMPANY_WARNING_TITLE,
+  worldKitArtFamily,
+  worldWarTown,
+  type WorldPresent,
   COMPANY_STATIONS,
   WORLD_HOMES_PENDING_MAX,
   companyFromMetadata,
@@ -283,6 +288,31 @@ function upgradePrice(
   });
 }
 
+/** Who would raid the company's place at a settlement: somebody with a grudge, soldiers of a war there, or the
+ *  setting's own raiders. */
+function companyRaidersNear(
+  world: GameWorld,
+  present: WorldPresent | undefined,
+  placeId: string,
+): { raiders: string; peril: number } {
+  const grudge = present?.grudges?.filter((each) => !each.settled).at(-1);
+  const wartime = present ? worldWarTown(world, present, placeId) : undefined;
+  const family = worldKitArtFamily(world.kit) ?? "";
+  if (grudge) return { raiders: `people of ${grudge.who}`, peril: 2.5 };
+  if (wartime) return { raiders: "deserters from the war", peril: 2 };
+  return {
+    raiders:
+      {
+        modern: "armed robbers",
+        jazz_age: "men from a rival mob",
+        wasteland: "raiders",
+        scifi: "pirates",
+        wuxia: "bandits",
+      }[family] ?? "bandits",
+    peril: 1,
+  };
+}
+
 /** What each place where a reserve is posted offers their jobs (game-company-jobs.ts). */
 function companyJobWorld(
   meta: Record<string, unknown>,
@@ -292,6 +322,8 @@ function companyJobWorld(
   money: GameHomeMoney | null,
   /** A day's food where the shops sell it (the setting's provisions price); else the money's everyday price. */
   food?: number,
+  /** Where the party is, and the world as the story has left it. */
+  now?: { partyAt?: string; present?: WorldPresent },
 ): CompanyJobWorld | undefined {
   if (!money) return undefined;
   const day = Math.floor(companyNow(meta) / 1440);
@@ -340,11 +372,13 @@ function companyJobWorld(
       // worker's ration cost 40 credits while the dock shop sold a Ration Pack for 5).
       dayFood: food ?? money.everyday,
       workRate: worldTownWork(world, at.id, day)?.rate,
+      ...companyRaidersNear(world, now?.present, at.id),
     };
   }
   return {
     seed: world.seed,
     places,
+    ...(now?.partyAt ? { partyAt: now.partyAt } : {}),
     skills: gameLifeSkillBook(meta),
     loyalty: gameLoyaltyBook(meta),
     magic: worldHasMagic(world.kit),
@@ -383,7 +417,10 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         const result = settleCompany(
           { ...meta, gameCompany: company, gameInventory: stacks },
           companyNow(meta),
-          companyJobWorld(meta, world, company, stacks, money, food),
+          companyJobWorld(meta, world, company, stacks, money, food, {
+            partyAt: (await gameRosterPlace(db, chatId, meta)).id,
+            present: worldPresent(world, (await gameRepliesBefore(db, chatId)).ledger),
+          }),
         );
         const learnt = JSON.stringify(result.skills) !== JSON.stringify(gameLifeSkillBook(meta));
         const felt = JSON.stringify(result.loyalty) !== JSON.stringify(gameLoyaltyBook(meta));
@@ -403,6 +440,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         }
         if (
           !result.lines.length &&
+          !result.warnings.length &&
           !marketChanged &&
           !learnt &&
           !felt &&
@@ -429,7 +467,10 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         return {
           stacks: JSON.stringify(result.inventory) === JSON.stringify(stacks) ? stacks : result.inventory,
           journal: moved,
-          events: result.lines.map((content) => ({ title: "Company upkeep", content })),
+          events: [
+            ...result.lines.map((content) => ({ title: "Company upkeep", content })),
+            ...result.warnings.map((content) => ({ title: COMPANY_WARNING_TITLE, content })),
+          ],
           metadata: {
             gameCompany: result.company,
             gameHomesPending: pending,
@@ -599,7 +640,7 @@ export function createGameCompany(db: DB) {
       upgrades:
         place.world && money
           ? companyBuildingsHere(company, place.id).flatMap((b) =>
-              (["beds", "store", ...b.stations] as const)
+              ([...COMPANY_GROWTH, ...b.stations] as const)
                 .filter((what) => !companyUpgradeReason(b, what))
                 .map((what) => ({
                   buildingId: companyBuildingId(b),
@@ -720,7 +761,13 @@ export function createGameCompany(db: DB) {
                   ? "more beds"
                   : action.what === "store"
                     ? "a bigger store"
-                    : `a better ${action.what}`;
+                    : action.what === "defence"
+                      ? ["locks and shutters", "a watch post", "walls and a gate"][
+                          (building.upgrades?.defence ?? 1) - 1
+                        ]
+                      : action.what === "comfort"
+                        ? ["a warm hearth", "a common room", "a garden"][(building.upgrades?.comfort ?? 1) - 1]
+                        : `a better ${action.what}`;
               line = `The ${building.words} in ${place.name} got ${got} for ${worldHomeSaid(price, money.family)}.`;
             } else if (action.action === "shop") {
               if (

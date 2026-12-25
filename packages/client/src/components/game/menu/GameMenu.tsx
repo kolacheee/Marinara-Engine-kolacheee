@@ -90,6 +90,8 @@ export interface GameMenuProps {
   map: ReactNode;
   onShowRegion: () => void;
   /** Null in a game with no world to camp in. */
+  /** Sends a turn from a page; left out while the game does not wait on the player. */
+  onSendTurn?: (text: string) => void;
   camp: ReactNode | null;
   sessions: ReactNode;
   settings: ReactNode;
@@ -257,7 +259,7 @@ function OpenMenu({ page, ...props }: GameMenuProps & { page: GameMenuPage | "ma
               />
             ) : null
           ) : page === "company" ? (
-            <CompanyPage members={members} roster={props.roster} />
+            <CompanyPage members={members} roster={props.roster} onSendTurn={props.onSendTurn} />
           ) : page === "saves" ? (
             <SavesPage chatId={chatId} sessions={props.sessions} />
           ) : page === "map" ? (

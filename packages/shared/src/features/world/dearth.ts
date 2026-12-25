@@ -33,6 +33,17 @@ const war = (times: number): WorldDearth["times"] => ({
   remedy: 1 + (times - 1) * 0.6,
   arms: 1 + (times - 1) * 0.4,
 });
+/** What a settlement is short of, or has too much of: its traders never came, or the story said so (ledger.ts `dear`). */
+const SHORT_TIMES: Record<"carts" | "raided" | "harvest" | "sickness" | "arms" | "plenty", WorldDearth["times"]> = {
+  carts: war(1.3),
+  raided: war(1.5),
+  harvest: { meal: 1.6 },
+  sickness: { remedy: 1.7 },
+  arms: { arms: 1.35 },
+  plenty: { meal: 0.7 },
+};
+/** What the Game Master may say is dear or cheap in a settlement, as the kind of shortage it is. */
+export const WORLD_DEAR = { food: "harvest", remedies: "sickness", arms: "arms" } as const;
 const idOf = (id: string) => [...id].reduce((sum, each) => (sum * 31 + each.charCodeAt(0)) % 1_000_003, 7);
 
 /** How a settlement's shelves stand on a day, or undefined when they are as usual. */
@@ -45,17 +56,17 @@ export function worldTownDearth(
   const fought = worldWarTown(game, state, townId);
   if (fought) return { kind: fought, times: war(WORLD_WAR_PRICES[fought]) };
   const short = state.short?.[townId];
-  if (short && short.until > state.day) return { kind: short.kind, times: war(short.kind === "raided" ? 1.5 : 1.3) };
+  if (short && short.until > state.day) return { kind: short.kind, times: SHORT_TIMES[short.kind] };
   if (worldFestivalsOn(game, day, townId).length) return { kind: "festival", times: { meal: 0.75 } };
   // The first weeks of a game are as its price list says.
   const month = Math.floor((day - 1) / DEARTH_DAYS + worldGatherHash(game.seed, idOf(townId), 83));
   if (day <= 7 || month < 0) return undefined;
   const roll = worldGatherHash(game.seed, idOf(townId), month, 89);
   const hard = (state.fortune[townId] ?? 50) < 34 ? 1.6 : 1;
-  if (roll < 0.08 * hard) return { kind: "harvest", times: { meal: 1.6 } };
-  if (roll < 0.14 * hard) return { kind: "sickness", times: { remedy: 1.7 } };
-  if (game.kit.change.kinds.conflict.on && roll < 0.18 * hard) return { kind: "arms", times: { arms: 1.35 } };
-  return roll > 0.9 && hard === 1 ? { kind: "plenty", times: { meal: 0.7 } } : undefined;
+  if (roll < 0.08 * hard) return { kind: "harvest", times: SHORT_TIMES.harvest };
+  if (roll < 0.14 * hard) return { kind: "sickness", times: SHORT_TIMES.sickness };
+  if (game.kit.change.kinds.conflict.on && roll < 0.18 * hard) return { kind: "arms", times: SHORT_TIMES.arms };
+  return roll > 0.9 && hard === 1 ? { kind: "plenty", times: SHORT_TIMES.plenty } : undefined;
 }
 
 /** What a thing costs there beside the usual. */

@@ -121,6 +121,7 @@ import {
   worldTownHd2dKeptSchema,
   worldTownHd2dKeptWith,
   worldMonuments,
+  worldWarTakenHeard,
   worldTownHd2dPlanned,
   worldTownHd2dSpec,
   worldTownHd2dSpotSchema,
@@ -431,6 +432,19 @@ export const marinaraShopPlace = (meta: Record<string, unknown>) =>
 
 /** Cells within which the party is beside traders on the road. */
 const CARAVAN_REACH = 1.6;
+
+/** Towns that changed hands in a war, once word of it has come. */
+function heldTowns(
+  world: GameWorld,
+  present: WorldPresent | null | undefined,
+  here: string | undefined,
+): { held?: Record<string, string> } {
+  const taken = (present?.wars ?? []).flatMap((war) => war.taken);
+  const heard = Object.entries(present?.held ?? {}).filter(([id]) =>
+    taken.every((each) => each.placeId !== id || worldWarTakenHeard(world, present!, each, here)),
+  );
+  return heard.length ? { held: Object.fromEntries(heard) } : {};
+}
 
 export function createOverworld(db: DB) {
   const roamFromMetadata = (meta: Record<string, unknown>) => {
@@ -2880,6 +2894,7 @@ export function createOverworld(db: DB) {
       meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
     }
     const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(chatId, meta, world);
+    const monuments = present ? Object.keys(worldMonuments(present)) : [];
     const fronts = worldWarHeard(world, present, here ?? undefined)?.fronts ?? [];
     const locked = Object.fromEntries([...locks].filter(([, lock]) => lock === "sealed"));
     const hidden = new Set([...locks].filter(([, lock]) => lock === "hidden").map(([id]) => id));
@@ -3006,6 +3021,7 @@ export function createOverworld(db: DB) {
         ruined: present.ruined,
         // The front of a war going on (war.ts), for the map: whose army is before which town.
         ...(fronts.length ? { fronts } : {}),
+        ...heldTowns(world, present, here ?? undefined),
         // Traders on the roads the party has seen (roads.ts).
         ...(() => {
           const spot = walk?.at ?? at ?? world.world.places.find((each) => each.id === here)?.at;
@@ -3034,7 +3050,7 @@ export function createOverworld(db: DB) {
           const kept = worldTownHd2dPlanned(world) ? worldTownHd2dKeptFromMetadata(meta) : [];
           return kept.length ? { towns: Object.fromEntries(kept.map((each) => [each.settlementId, each.spec])) } : {};
         })(),
-        ...(present?.sagas?.length ? { monuments: Object.keys(worldMonuments(present)) } : {}),
+        ...(monuments.length ? { monuments } : {}),
         // Only when the story holds a place at a season (1.351).
         ...(Object.keys(seasons).length ? { seasons } : {}),
         // Only when the Game Master holds a place at night, dusk or day (environment.ts).

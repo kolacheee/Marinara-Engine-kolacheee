@@ -22,7 +22,13 @@ import {
   type GameReserve,
 } from "./game-companion-roster.js";
 import { gameLifeSkillBook, gameLifeSkillPractise } from "./game-life-skills.js";
-import { gameLoyaltyAfter, gameLoyaltyBook, gameLoyaltyKept, gameLoyaltyWorked } from "./game-loyalty.js";
+import {
+  gameLoyaltyAfter,
+  gameLoyaltyBook,
+  gameLoyaltyKept,
+  gameLoyaltyMove,
+  gameLoyaltyWorked,
+} from "./game-loyalty.js";
 import {
   gameInventoryBagKey,
   type GameInventoryCoin,
@@ -69,10 +75,15 @@ const COMPANY_CART_BEDS = 3;
 /** The title of a journal event the player is also shown as a notice: someone about to leave, someone starving. */
 export const COMPANY_WARNING_TITLE = "Company warning";
 
-/** What can be made better in a building the company owns: more beds, a bigger store, or one of its stations. */
-export const companyUpgradeSchema = z.union([z.enum(["beds", "store"]), z.enum(COMPANY_STATIONS)]);
+/** What a building can grow by, step by step: beds, its store, its defences (locks, then a watch, then walls) and its
+ *  comfort (a hearth, a common room, a garden), which the people posted there like the company better for. */
+export const COMPANY_GROWTH = ["beds", "store", "defence", "comfort"] as const;
+export type CompanyGrowth = (typeof COMPANY_GROWTH)[number];
+const isGrowth = (what: string): what is CompanyGrowth => (COMPANY_GROWTH as readonly string[]).includes(what);
+/** What can be made better in a building the company owns: a way it grows, or one of its stations. */
+export const companyUpgradeSchema = z.union([z.enum(COMPANY_GROWTH), z.enum(COMPANY_STATIONS)]);
 export type CompanyUpgrade = z.infer<typeof companyUpgradeSchema>;
-/** How often the beds or the store can be added to; a station is made better once. */
+/** How often a building can grow in each way; a station is made better once. */
 export const COMPANY_UPGRADE_STEPS = 3;
 /** Work at a better station goes as if the worker were two levels better, and a fifth quicker. */
 export const COMPANY_FINE_STATION = { level: 2, time: 0.8 } as const;
@@ -87,7 +98,7 @@ export interface CompanyBuilding extends WorldHome {
   lapsed?: boolean;
   lapseRecorded?: boolean;
   /** What was added to it: steps of two beds, steps of half its store, and the stations made better. */
-  upgrades?: { beds?: number; store?: number; fine?: CompanyStation[] };
+  upgrades?: Partial<Record<CompanyGrowth, number>> & { fine?: CompanyStation[] };
   /** Land tax on what the party owns (owner 2026-12-22, like Kenshi), set by the server from the world: the settlement
    *  that collects it, a month's tax, the day it next comes due, and what is owed from months that went unpaid. */
   tax?: CompanyLandTax;
@@ -189,10 +200,22 @@ export interface GameCompany {
   /** Word from the company's places for the Game Master to bring in as a letter or a rumour. */
   /** `work`: what the places earned, for the Game Master only (one entry, the latest); the rest happened to them. */
   news?: Array<{ day: number; text: string; work?: true }>;
+  /** An attack on one of the company's places: who, and the day they come. `heard`: the place's watch gave word of it.
+   *  `here`: they are at the doors now, and the party with them. */
+  raid?: CompanyRaid;
+  /** The day of the last raid, so they come no closer together than COMPANY_RAID_REST. */
+  raidedDay?: number;
   /** What the last settled days of work brought, for the company's page. */
   lastWork?: { day: number; text: string };
   /** Trading permits by settlement: the last day each is good for, and the settlement's name for the journal. */
   permits?: Record<string, { until: number; name: string; warned?: boolean }>;
+}
+export interface CompanyRaid {
+  placeId: string;
+  who: string;
+  day: number;
+  heard?: true;
+  here?: true;
 }
 export interface CompanyCart {
   id: string;
@@ -233,6 +256,87 @@ export function companyTheftRisk(heldDays: number, guards: number): { attempt: n
     attempt: Math.min(0.15, Math.max(0, heldDays) / 2000) / (1 + guards),
     foughtOff: guards <= 0 ? 0 : Math.min(0.95, 0.6 + 0.15 * (guards - 1)),
   };
+}
+/** Days between raids on the company, and how long the watch hears of one before it comes. */
+export const COMPANY_RAID_REST = 15;
+const COMPANY_RAID_WARNING = 3;
+/** How well a place is defended: the steps of its best-defended building. */
+export const companyDefence = (company: GameCompany, placeId: string) =>
+  Math.max(0, ...companyBuildingsHere(company, placeId).map((b) => b.upgrades?.defence ?? 0));
+/** The chance a raid is planned on a place on a given day, drawn by what it holds (in days of food), and the chance the
+ *  people there beat it off without the party. */
+export function companyRaidRisk(
+  heldDays: number,
+  guards: number,
+  defence: number,
+): { planned: number; beaten: number } {
+  return {
+    planned: Math.min(0.05, Math.max(0, heldDays) / 3000),
+    beaten: Math.min(0.95, (guards > 0 ? 0.35 + 0.15 * (guards - 1) : 0) + 0.15 * defence),
+  };
+}
+/** The people of the company who guard a place now. */
+function guardsAt(company: GameCompany, reserves: readonly GameReserve[], placeId: string): GameReserve[] {
+  return reserves.filter(
+    (r) =>
+      r.post.kind === "place" &&
+      r.post.placeId === placeId &&
+      company.members[r.id]?.job?.kind === "guard" &&
+      !company.members[r.id]?.captive &&
+      !companyReserveHurt(r) &&
+      !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
+  );
+}
+const placeWords = (company: GameCompany, placeId: string) =>
+  companyThe(
+    companyBuildingsHere(company, placeId)[0]?.words ??
+      companyCartsHere(company, placeId)[0]?.words ??
+      "company's goods",
+  );
+/** What raiders carry off: half of the three best things in the store and up to a third of its money, and a step of
+ *  the defences they broke. */
+function raidersTake(
+  company: GameCompany,
+  placeId: string,
+  valueOf: (stack: GameInventoryStack) => number,
+  say: (amount: number) => string,
+): string {
+  const stash = companyStash(company, placeId);
+  const money = Math.floor(stash.money / 3);
+  stash.money -= money;
+  const best = new Set([...stash.items].sort((a, b) => valueOf(b) - valueOf(a)).slice(0, 3));
+  const lost: string[] = [];
+  stash.items = stash.items.flatMap((s) => {
+    if (!best.has(s)) return [s];
+    const n = Math.ceil(s.quantity / 2);
+    lost.push(`${n} ${s.name}`);
+    return s.quantity > n ? [{ ...s, quantity: s.quantity - n }] : [];
+  });
+  if (money) lost.push(say(money));
+  const broken = companyBuildingsHere(company, placeId).find((b) => (b.upgrades?.defence ?? 0) > 0);
+  if (broken) broken.upgrades = { ...broken.upgrades, defence: broken.upgrades!.defence! - 1 };
+  return `${lost.length ? `took ${lost.join(", ")}` : "found nothing worth taking"}${broken ? ", and broke part of its defences" : ""}`;
+}
+/** A fight the party had at its own place while raiders were at the doors decides the raid (combat-director-session.ts). */
+export function companyRaidFought(
+  meta: Record<string, unknown>,
+  placeId: string | undefined,
+  won: boolean,
+  now: number,
+  say: (amount: number) => string = String,
+): GameCompany | null {
+  const company = companyFromMetadata(meta);
+  const raid = company.raid;
+  if (!raid?.here || raid.placeId !== placeId) return null;
+  const day = Math.floor(now / 1440);
+  const words = placeWords(company, raid.placeId);
+  const text = won
+    ? `The party stood at ${words} and beat off ${raid.who}.`
+    : `${raid.who} broke into ${words} past the party: they ${raidersTake(company, raid.placeId, (s) => s.quantity, say)}.`;
+  company.news = [...(company.news ?? []), { day, text: text[0]!.toUpperCase() + text.slice(1) }].slice(-8);
+  company.raidedDay = day;
+  delete company.raid;
+  return company;
 }
 /** The hit points a reserve is down, from their card. */
 export function companyReserveHurt(reserve: GameReserve): number {
@@ -335,6 +439,8 @@ export function companyFromMetadata(meta: Record<string, unknown>): GameCompany 
     ...(raw?.permits ? { permits: raw.permits } : {}),
     ...(raw?.watchedDay !== undefined ? { watchedDay: raw.watchedDay } : {}),
     ...(raw?.news ? { news: raw.news } : {}),
+    ...(raw?.raid ? { raid: raw.raid } : {}),
+    ...(raw?.raidedDay !== undefined ? { raidedDay: raw.raidedDay } : {}),
     ...(raw?.lastWork ? { lastWork: raw.lastWork } : {}),
   });
 }
@@ -391,25 +497,26 @@ export function companyUpgradeAsk(
   what: CompanyUpgrade,
   prices: { building: number; stations: ReadonlyArray<{ kind: CompanyStation; price: number }> },
 ): number {
-  if (what === "beds") return Math.max(1, Math.round(prices.building * 0.15 * ((building.upgrades?.beds ?? 0) + 1)));
-  if (what === "store") return Math.max(1, Math.round(prices.building * 0.2 * ((building.upgrades?.store ?? 0) + 1)));
+  if (isGrowth(what))
+    return Math.max(
+      1,
+      Math.round(prices.building * (what === "store" ? 0.2 : 0.15) * ((building.upgrades?.[what] ?? 0) + 1)),
+    );
   return 3 * (prices.stations.find((each) => each.kind === what)?.price ?? prices.building);
 }
 /** Why a building can't be made better this way: only one the company owns, only so often, only a station it has. */
 export function companyUpgradeReason(building: CompanyBuilding | undefined, what: CompanyUpgrade): string | undefined {
   if (!building || building.lapsed) return "needs-building";
   if (building.how === "rented") return "needs-owned";
-  if (what === "beds" || what === "store")
-    return (building.upgrades?.[what] ?? 0) >= COMPANY_UPGRADE_STEPS ? "upgraded" : undefined;
+  if (isGrowth(what)) return (building.upgrades?.[what] ?? 0) >= COMPANY_UPGRADE_STEPS ? "upgraded" : undefined;
   if (!building.stations.includes(what)) return `needs-${what}`;
   return building.upgrades?.fine?.includes(what) ? "upgraded" : undefined;
 }
 export function companyUpgrade(building: CompanyBuilding, what: CompanyUpgrade): void {
   const had = building.upgrades ?? {};
-  building.upgrades =
-    what === "beds" || what === "store"
-      ? { ...had, [what]: (had[what] ?? 0) + 1 }
-      : { ...had, fine: [...(had.fine ?? []), what] };
+  building.upgrades = isGrowth(what)
+    ? { ...had, [what]: (had[what] ?? 0) + 1 }
+    : { ...had, fine: [...(had.fine ?? []), what] };
 }
 export function companyHasShop(company: GameCompany, placeId: string) {
   return companyBuildingsHere(company, placeId).some(
@@ -585,7 +692,17 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   const lines: string[] = [];
   const ended: CompanyBuilding[] = [];
   if (!Number.isFinite(now) || now < 0)
-    return { company, inventory, lines, ended, homeStores: worldHomeStoresFromMetadata(meta), market, skills, loyalty };
+    return {
+      company,
+      inventory,
+      lines,
+      ended,
+      homeStores: worldHomeStoresFromMetadata(meta),
+      market,
+      skills,
+      loyalty,
+      warnings: [],
+    };
   const reserves = gameReservesFromMetadata(meta);
   const payers = [
     undefined,
@@ -616,6 +733,13 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     news.push({ day, text: line });
   };
   const news: NonNullable<GameCompany["news"]> = [];
+  /** News the player is shown as a notice as well. */
+  const warnings: string[] = [];
+  const warn = (line: string, day: number) => {
+    const text = line[0]!.toUpperCase() + line.slice(1);
+    warnings.push(text);
+    news.push({ day, text });
+  };
   // Guards earn combat experience only for an attack actually fought off (owner 2026-12-22): a standard foe's worth
   // each, as in a Classic fight.
   const guardsFoughtOff = (ids: readonly string[], day: number) => {
@@ -1017,6 +1141,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   }
   // Thieves, once for each whole day since the last look: drawn by what a place holds, put off by its guards.
   if (company.watchedDay === undefined) company.watchedDay = today - 1;
+  const from = company.watchedDay + 1;
   for (let day = company.watchedDay + 1; jobs && day < today; day++) {
     for (const [placeId, stash] of Object.entries(company.stashes)) {
       if (!companyCapacity(company, placeId)) continue;
@@ -1024,21 +1149,37 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       const worth = here?.worth ?? {};
       const valueOf = (s: GameInventoryStack) => (worth[s.name.toLowerCase()] ?? worth[s.name] ?? 0) * s.quantity;
       const held = stash.items.reduce((sum, s) => sum + valueOf(s), 0) + stash.money / Math.max(1, here?.dayFood ?? 1);
-      const guards = reserves.filter(
-        (r) =>
-          r.post.kind === "place" &&
-          r.post.placeId === placeId &&
-          company.members[r.id]?.job?.kind === "guard" &&
-          !company.members[r.id]?.captive &&
-          !companyReserveHurt(r) &&
-          !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
-      );
+      const guards = guardsAt(company, reserves, placeId);
+      const defence = companyDefence(company, placeId);
       const risk = companyTheftRisk(held, guards.length);
+      // good locks and walls put thieves off as a guard does
+      risk.attempt /= 1 + 0.5 * defence;
       const seed = [...placeId].reduce(
         (h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0,
         (jobs.seed ^ Math.imul(day, 40503)) >>> 0,
       );
       const roll = (n: number) => worldGatherHash(seed, n);
+      // Raiders: planned days ahead, and heard of in time where somebody keeps watch.
+      const planned = companyRaidRisk(held, guards.length, defence).planned * (here?.peril ?? 1);
+      if (
+        !company.raid &&
+        companyBuildingsHere(company, placeId).length &&
+        day - (company.raidedDay ?? -COMPANY_RAID_REST) >= COMPANY_RAID_REST &&
+        roll(40) < planned
+      ) {
+        const heard = guards.length > 0 || defence > 0;
+        company.raid = {
+          placeId,
+          who: here?.raiders ?? "raiders",
+          day: day + (heard ? COMPANY_RAID_WARNING : 1),
+          ...(heard ? { heard: true as const } : {}),
+        };
+        if (heard)
+          warn(
+            `The watch at ${placeWords(company, placeId)} gives word: ${company.raid.who} mean to attack it on day ${company.raid.day}. Be there to defend it, or trust to its walls and guards.`,
+            day,
+          );
+      }
       if (roll(1) >= risk.attempt) continue;
       const words =
         companyBuildingsHere(company, placeId)[0]?.words ??
@@ -1100,6 +1241,56 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     }
   }
   company.watchedDay = Math.max(company.watchedDay, today - 1);
+  const raid = company.raid;
+  if (raid && jobs) {
+    const words = placeWords(company, raid.placeId);
+    const here = jobs.places[raid.placeId];
+    if (!companyBuildingsHere(company, raid.placeId).length) delete company.raid;
+    // The party is there, or came home as they did: it is the player's fight, for that day.
+    else if (!raid.here && raid.day <= today && jobs.partyAt === raid.placeId) {
+      Object.assign(raid, { here: true, day: today });
+      warn(`${raid.who} are at the doors of ${words}, and the party is there to meet them.`, today);
+    } else if (raid.day < today) {
+      const guards = guardsAt(company, reserves, raid.placeId);
+      const seed = [...raid.placeId].reduce(
+        (h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0,
+        (jobs.seed ^ Math.imul(raid.day, 30011)) >>> 0,
+      );
+      const roll = (n: number) => worldGatherHash(seed, n);
+      if (roll(1) < companyRaidRisk(0, guards.length, companyDefence(company, raid.placeId)).beaten) {
+        warn(
+          `${raid.who} attacked ${words}; ${guards.length ? guards.map((g) => g.name).join(", ") : "its walls"} kept them out.`,
+          raid.day,
+        );
+        guardsFoughtOff(
+          guards.map((g) => g.id),
+          raid.day,
+        );
+      } else {
+        const worth = here?.worth ?? {};
+        const took = raidersTake(
+          company,
+          raid.placeId,
+          (s) => (worth[s.name.toLowerCase()] ?? worth[s.name] ?? 0) * s.quantity,
+          coin,
+        );
+        warn(`${raid.who} attacked ${words} with the party away: they ${took}.`, raid.day);
+        guards.forEach((g, n) =>
+          harm(g, [roll(10 + 2 * n), roll(11 + 2 * n)], [raid.placeId], raid.day, `the attack on ${words}`),
+        );
+      }
+      company.raidedDay = raid.day;
+      delete company.raid;
+    }
+  }
+  // A place with some comfort to it makes those posted there like the company better, a little every week.
+  for (const r of reserves) {
+    if (r.post.kind !== "place" || company.members[r.id]?.captive) continue;
+    const placeId = r.post.placeId;
+    const comfort = Math.max(0, ...companyBuildingsHere(company, placeId).map((b) => b.upgrades?.comfort ?? 0));
+    const weeks = Math.floor(today / 7) - Math.floor(from / 7);
+    if (comfort && weeks > 0) loyalty = gameLoyaltyMove(loyalty, r.name, comfort * Math.min(4, weeks)).book;
+  }
   // One entry for the whole stretch, however many days passed. A worker still stopped for the same reason is left out.
   const work = Object.values(worked)
     .filter((t) => t.earned || Object.values(t.made).some(Boolean) || t.stopped !== t.before)
@@ -1135,6 +1326,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     market,
     skills,
     loyalty,
+    warnings,
     ...(reservesMoved ? { reserves } : {}),
   };
 }
@@ -1164,6 +1356,18 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
         ]
       : [];
   });
+  const raid = company.raid;
+  const raided = raid
+    ? raid.here
+      ? [
+          `NOW: ${raid.who} are attacking ${placeWords(company, raid.placeId)} at ${nameOf(raid.placeId) ?? raid.placeId}, and the party is there. When the player stands against them, start the fight in that reply; the company's people there fight beside them. The Engine counts the raid won or lost by how the fight ends. If the player talks or pays them off, let it be hard and say what it cost.`,
+        ]
+      : raid.heard
+        ? [
+            `${raid.who} mean to attack ${placeWords(company, raid.placeId)} at ${nameOf(raid.placeId) ?? raid.placeId} on day ${raid.day}; the company's watch gave word. Do not have them come before that day.`,
+          ]
+        : []
+    : [];
   // A ledger the story keeps beside these drifted from them: a hand-cart nobody owned, three hired hands who were seven
   // people (company campaign, 12-23).
   const reserves = gameReservesFromMetadata(meta).length;
@@ -1175,6 +1379,7 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
     ...places.map((place) => companyPlaceContext(meta, company, place, nameOf)),
     ...onRoad,
     ...held,
+    ...raided,
     ...(news.length
       ? [
           `Word from the company's places, which the party may hear as a letter, a messenger or a rumour when it fits: ${news.map((n) => n.text).join(" ")}`,
@@ -1204,7 +1409,7 @@ function companyPlaceContext(
     });
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
-  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.`;
+  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.`;
 }
 
 /** Reserves who join a fight breaking out at this place: everyone posted here with a card of their own who isn't

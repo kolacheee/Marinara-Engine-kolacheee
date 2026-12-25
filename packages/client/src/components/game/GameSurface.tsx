@@ -15199,6 +15199,7 @@ function GameSurfaceComponent({
           />
         }
         onShowRegion={() => setWorldView("overworld")}
+        onSendTurn={journalTurn}
         camp={
           gameWorld ? (
             <CampPage

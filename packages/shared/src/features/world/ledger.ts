@@ -39,6 +39,7 @@ import { worldCaravanEnds, worldCaravans } from "./roads.js";
 import { worldFrontEnds, worldWarAtStart, worldWarEnds, worldWarNow } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
+import { WORLD_DEAR } from "./dearth.js";
 import {
   worldDeedTold,
   worldGrudgeNamed,
@@ -134,6 +135,9 @@ export interface WorldLedgerEntry {
   clock?: string;
   caravan?: string;
   end?: string;
+  /** What a settlement's shops ask more for, or less, because the story says so (dearth.ts). */
+  dear?: string;
+  cheap?: string;
   /** What people will tell of the party (legend.ts), how it is told, and how widely (`by`). */
   legend?: string;
   mood?: string;
@@ -327,6 +331,8 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "clock",
       "caravan",
       "end",
+      "dear",
+      "cheap",
       "legend",
       "mood",
       "grudge",
@@ -356,6 +362,17 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
     }
     if (entry.clock !== undefined) {
       if (!/^\d{1,6}$/u.test(entry.clock)) return refuse("unreadable");
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    if (entry.dear !== undefined || entry.cheap !== undefined) {
+      const what = (entry.dear ?? entry.cheap)!.toLowerCase();
+      if (entry.dear !== undefined ? !(what in WORLD_DEAR) : what !== "food") return refuse("unreadable");
+      if (entry.dear !== undefined) entry.dear = what;
+      else entry.cheap = what;
+      const place = placeName(entry.place);
+      if (entry.place && !place) return refuse("unknown-place");
+      if (place) entry.place = place;
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -709,6 +726,13 @@ function foldPresent(
       partyAt = worldSettlementOf(game, worldPlaceId(entry.at))?.id;
       continue;
     }
+    if (entry.dear !== undefined || entry.cheap !== undefined) {
+      const at = worldSettlementOf(game, worldPlaceId(entry.place))?.id ?? partyAt;
+      const kind = entry.cheap !== undefined ? ("plenty" as const) : WORLD_DEAR[entry.dear as keyof typeof WORLD_DEAR];
+      const days = Math.max(7, Math.min(60, Math.floor(Number(entry.days)) || 28));
+      if (at && kind) (present.short ??= {})[at] = { kind, until: present.day + days };
+      continue;
+    }
     if ((entry.days !== undefined && !entry.deed) || entry.clock !== undefined) {
       // The world only ever catches up with the game's clock.
       const told = entry.clock !== undefined ? Number(entry.clock) - present.day : Math.floor(Number(entry.days));
@@ -971,7 +995,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
   const toPlace = list(["improve", "damage", "fall"]);
   const kindsOn = WORLD_CHANGE_KINDS.filter((kind) => game.kit.change.kinds[kind].on);
   return [
-    `When the party changes the world, record it in your reply and the world remembers it, with note="what happened" on any of these:`,
+    `When the party changes the world, record it in your reply and the world remembers it, with note="what happened" on any of these. A deed is what the party itself did: what others do (a mob's fire, a lord's raid) is an event, never a deed, even when the party was there or tried to stop it:`,
     ...(toGroup ? [`- To a group: [world: deed="..." group="Name"] for ${toGroup}.`] : []),
     ...(on("crown") ? [`- A group's new head: [world: deed="crown" group="Name" who="Their name"].`] : []),
     ...(toTwo ? [`- Between two groups: [world: deed="..." group="Name" with="Other"] for ${toTwo}.`] : []),
@@ -987,6 +1011,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
     `- A named person of this world dies: [world: died="Their full name" place="Where they lived" note="how"]. Someone steps into their work and house; name them with successor="Full name" relation="${WORLD_SUCCESSIONS.join('" | "')}", or leave it and the world names them.`,
     `- People come to a settlement: [world: arrived="refugees" origin="where they came from" place="Name"], or arrived="settlers".`,
     ...worldHomesInstructions(),
+    `- When the story makes food, remedies or arms dear in a settlement (hoarding, a blocked road, a sickness), the shops follow: [world: dear="food|remedies|arms" place="Name" days="28"]; when food is plentiful, [world: cheap="food" place="Name" days="28"]. Never name a price in the story that the shops do not ask.`,
     ...worldLegendInstructions(),
     `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town or a short wait. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
     `- Food or goods the party is paid or given to carry away go into its bags with an [inventory: action="add" ...] tag: told only in words, the party never has them. A meal eaten on the spot needs no tag; say plainly that they eat.`,

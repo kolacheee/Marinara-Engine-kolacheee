@@ -19,7 +19,7 @@ import {
 import type { WorldPlace } from "./compile.js";
 import { worldTravelDays } from "./engine.js";
 import { worldDeedsPast, worldMonuments, worldTalesHere } from "./legend.js";
-import { worldWarFronts, worldWarNow } from "./war.js";
+import { worldWarFronts, worldWarNow, worldWarTakenHeard } from "./war.js";
 
 export interface WorldJournal {
   /** The party's place and the places it is in, innermost first. */
@@ -88,7 +88,9 @@ export function worldWarHeard(game: GameWorld, present: WorldPresent, homeId?: s
     brewing: war.state === "brewing",
     weeks: Math.max(1, week - war.since),
     ...(war.score ? { ahead: war.sides[war.score > 0 ? 0 : 1] } : {}),
-    taken: war.taken.map((each) => ({ place: nameOf(each.placeId), by: each.to, burned: !!each.burned })),
+    taken: war.taken
+      .filter((each) => worldWarTakenHeard(game, present, each, homeId))
+      .map((each) => ({ place: nameOf(each.placeId), by: each.to, burned: !!each.burned })),
     fronts: worldWarFronts(game, present)
       .filter(
         ({ placeId }) =>

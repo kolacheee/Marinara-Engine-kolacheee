@@ -8,6 +8,7 @@ import {
   companyCapacity,
   companyHasShop,
   companyTaxed,
+  companyThe,
   companyJobReason,
   worldHomeSaid,
   type CompanyJob,
@@ -15,6 +16,7 @@ import {
 } from "@marinara-engine/shared";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { useChat } from "../../hooks/use-chats";
+import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
@@ -84,9 +86,52 @@ function CompanyName({ chatId, name }: { chatId: string; name: string }) {
   );
 }
 
+/** An attack the company's watch heard of, or one at the doors now: the player can stand against it. */
+function Raid({ view, onSendTurn }: { view: CompanyView; onSendTurn?: (text: string) => void }) {
+  const { t } = useSettingWords();
+  const raid = view.company.raid;
+  if (!raid || (!raid.here && !raid.heard)) return null;
+  const building = view.company.buildings.find((each) => each.placeId === raid.placeId && !each.lapsed);
+  const what = {
+    who: raid.who,
+    day: raid.day,
+    building: building ? companyThe(building.words) : "",
+    place: view.placeNames[raid.placeId] ?? "",
+  };
+  return (
+    <div
+      role="alert"
+      className="flex flex-wrap items-center justify-between gap-2 rounded border border-current/30 p-2"
+    >
+      <p className="first-letter:uppercase">
+        {t(raid.here ? "game.company.raidHere" : "game.company.raidComing", what)}
+      </p>
+      {raid.here ? (
+        <button
+          type="button"
+          className="gm-button is-primary"
+          disabled={!onSendTurn}
+          onClick={() => {
+            useGameMenuStore.getState().close();
+            onSendTurn?.(t("game.company.raidTurn", what));
+          }}
+        >
+          {t("game.company.raidDefend")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /** Everyone in the company on one page (hookup plan, phase 9): where they are, what they do, what the company has there,
  *  and anything that has gone wrong. No model call. */
-export function CompanyOverview({ chatId, active, locked, onRest }: { chatId: string } & Active) {
+export function CompanyOverview({
+  chatId,
+  active,
+  locked,
+  onRest,
+  onSendTurn,
+}: { chatId: string; onSendTurn?: (text: string) => void } & Active) {
   const { t } = useSettingWords();
   const { data: view, error, change } = useGameCompany(chatId);
   const { data: chat } = useChat(chatId);
@@ -116,6 +161,7 @@ export function CompanyOverview({ chatId, active, locked, onRest }: { chatId: st
         </p>
       ) : null}
       <CompanyName key={companyName} chatId={chatId} name={companyName} />
+      <Raid view={view} onSendTurn={onSendTurn} />
       <Summary view={view} />
       {/* The people walking along come first: a page called the company that named nobody read as broken. */}
       <section aria-label={t("game.overview.party")}>

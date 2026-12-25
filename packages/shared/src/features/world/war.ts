@@ -47,7 +47,8 @@ export interface WorldWar {
   /** Above zero the first side is ahead. */
   score: number;
   front?: WorldWarFront;
-  taken: Array<{ placeId: string; to: string; burned?: true }>;
+  /** `day`: when it fell (missing from wars fought before it was kept). */
+  taken: Array<{ placeId: string; to: string; burned?: true; day?: number }>;
   /** The towns fought over so far, the last one last: armies look elsewhere before they come back. */
   fought: string[];
   /** Who came out ahead, once it is over; none when nobody did. */
@@ -270,7 +271,7 @@ export function worldFrontEnds(
     say(words.held(attacker, place.name));
     return;
   }
-  war.taken.push({ placeId: place.id, to: attacker, ...(burn ? { burned: true as const } : {}) });
+  war.taken.push({ placeId: place.id, to: attacker, day, ...(burn ? { burned: true as const } : {}) });
   (state.held ??= {})[place.id] = attacker;
   if (war.mode === "streets") state.keepers[place.id] = attacker;
   state.fortune[place.id] = clamp((state.fortune[place.id] ?? 50) - 25, 0, 100);
@@ -457,6 +458,17 @@ export function worldCampSpot(
   return undefined;
 }
 
+/** Whether word that a town fell has had time to reach a settlement. */
+export function worldWarTakenHeard(
+  game: GameWorld,
+  state: Pick<WorldEngineState, "day">,
+  taken: WorldWar["taken"][number],
+  homeId: string | undefined,
+): boolean {
+  if (!homeId || taken.day === undefined || taken.placeId === homeId) return true;
+  return taken.day + (worldTravelDays(game, homeId).get(taken.placeId) ?? 14) <= state.day;
+}
+
 /** The war, for the Game Master: how it stands, what it means here, and how to record what the party does. */
 export function worldWarLines(game: GameWorld, state: WorldEngineState, homeId: string | undefined): string[] {
   const war = worldWarNow(state);
@@ -475,7 +487,10 @@ export function worldWarLines(game: GameWorld, state: WorldEngineState, homeId: 
       war.taken.length
         ? ` So far: ${war.taken
             .slice(-4)
-            .map((each) => `${each.to} ${each.burned ? "burned" : "took"} ${nameOf(each.placeId)}`)
+            .map(
+              (each) =>
+                `${each.to} ${each.burned ? "burned" : "took"} ${nameOf(each.placeId)}${worldWarTakenHeard(game, state, each, homeId) ? "" : " (no word of it has reached here yet)"}`,
+            )
             .join(", ")}.`
         : ""
     }${

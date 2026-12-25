@@ -1,5 +1,7 @@
 // Game: how the companions get on, and the scene where they talk among themselves (shared game-bonds.ts, company-talk.ts).
 import {
+  worldPlaceByName,
+  worldTravelDays,
   companyFromMetadata,
   companyTalk,
   companyTalkText,
@@ -29,6 +31,8 @@ import { friendsCarry, friendsForGm } from "./game-friends.service.js";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
+import { gameRosterPlace } from "./game-roster-place.js";
+import { loadGameWorld } from "./game-world.service.js";
 import type { GameTime } from "./time.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
@@ -69,6 +73,21 @@ const endedOf = (meta: Record<string, unknown>) =>
     (quest) => typeof quest?.name === "string",
   );
 
+/** How long the way is to the places the open threads lead to: a grain run "of a few days" went to a town 85 days off
+ *  (war playtest, 2026-12-25). */
+async function threadsFar(db: DB, chatId: string, meta: Record<string, unknown>, where: string[]) {
+  const world = where.length ? await loadGameWorld(db, chatId, meta) : null;
+  if (!world) return "";
+  const from = (await gameRosterPlace(db, chatId, meta)).id;
+  const days = worldTravelDays(world, from);
+  const far = [...new Set(where)].flatMap((name) => {
+    const place = worldPlaceByName(world.world, name);
+    const way = place && place.id !== from ? days.get(place.id) : undefined;
+    return way === undefined ? [] : [`${place!.name}, about ${Math.max(1, Math.round(way))} days away`];
+  });
+  return far.length ? `How far they lead from here: ${far.join("; ")}. Never tell a shorter way.` : "";
+}
+
 /** The companions and the player's own character: what `[bond: ...]` may name. */
 const withPlayer = (names: readonly string[], player: string | null) => [...names, player?.trim() || "the player"];
 
@@ -100,8 +119,15 @@ export async function storyNotesForGm(
   const twists = Array.isArray(meta.gamePlotTwists)
     ? meta.gamePlotTwists.filter((twist): twist is string => typeof twist === "string" && !!twist.trim())
     : [];
+  const plot = readStoryPlot(turn.replies, threadsOf(meta), endedOf(meta));
+  const far = await threadsFar(
+    db,
+    chatId,
+    meta,
+    plot.threads.flatMap((thread) => thread.where ?? []),
+  );
   const threads = storyPlotText(
-    readStoryPlot(turn.replies, threadsOf(meta), endedOf(meta)),
+    plot,
     {
       twists,
       clocks: clocksOf(meta),
@@ -119,7 +145,7 @@ export async function storyNotesForGm(
   const friends = friendsForGm(meta, turn, player);
   const talk = meta.gameTalk as KeptTalk | null | undefined;
   return {
-    ...(threads ? { storyThreads: threads } : {}),
+    ...(threads ? { storyThreads: [threads, far].filter(Boolean).join("\n") } : {}),
     ...(bonds ? { companionBonds: bonds } : {}),
     ...(friends ? { friends } : {}),
     ...(talk?.said && turn.said.trim() === talk.said

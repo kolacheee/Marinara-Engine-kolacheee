@@ -1174,6 +1174,8 @@ export interface OverworldState {
   caravans?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string }>;
   /** Whose army is before which settlement, as far as the party has heard (a war going on). */
   fronts?: WorldWarHeard["fronts"];
+  /** Towns taken in a war, and who holds them. */
+  held?: Record<string, string>;
   /** Gathering nodes taken and not grown back (older servers: none). */
   nodesTaken?: string[];
   /** Gathering orders handed in (older servers: none). */

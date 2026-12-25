@@ -162,6 +162,7 @@ import {
   companyFightersAt,
   companySplitFightCards,
   companyFreeCaptives,
+  companyRaidFought,
   gameReservesFromMetadata,
 } from "@marinara-engine/shared";
 import { gameRosterPlace } from "./game-roster-place.js";
@@ -506,9 +507,11 @@ export function createCombatDirectorSessions(
   };
   /** A won fight frees the company's people held where it was fought (owner 2026-12-22). */
   const freedPatch = (meta: Record<string, unknown>, s: CombatDirectorState) => {
-    if (s.outcome !== "victory") return {};
-    const freed = companyFreeCaptives(meta, s.place, companyNow(meta), "fight");
-    return freed ? { gameCompany: freed.company } : {};
+    // Raiders at the company's doors are beaten, or not, by the party's fight there.
+    const raid = companyRaidFought(meta, s.place, s.outcome === "victory", companyNow(meta));
+    const now = raid ? { ...meta, gameCompany: raid } : meta;
+    const freed = s.outcome === "victory" ? companyFreeCaptives(now, s.place, companyNow(meta), "fight") : null;
+    return freed ? { gameCompany: freed.company } : raid ? { gameCompany: raid } : {};
   };
   function seatClassicParty(chatId: string, meta: Record<string, unknown>, party: Combatant[]) {
     const players = roomFightPlayers(meta, party);
@@ -920,7 +923,7 @@ export function createCombatDirectorSessions(
             { metadataQueueHeld: true, touchUpdatedAt: false },
           );
         }
-        if (s.outcome === "victory" && !previous.state.outcome && s.place)
+        if (s.outcome && !previous.state.outcome && s.place)
           await chats.patchMetadata(chatId, (current) => freedPatch(current, s), {
             metadataQueueHeld: true,
             touchUpdatedAt: false,
