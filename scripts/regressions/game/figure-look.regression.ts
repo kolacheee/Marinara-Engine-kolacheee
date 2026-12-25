@@ -228,4 +228,20 @@ const gerra = figureLook(toldLook(millwife, [yard]));
 assert.deepEqual([gerra?.fem, gerra?.build], [true, "wide"]);
 assert.equal(spokenName(millwife, [yard]), "Gerra Hollin");
 assert.equal(spokenName("Gerra", [yard]), undefined);
+
+// A Sonnet modern day game (2026-12-25): leather is a colour only where none is told, a vest goes over the hoodie...
+const nadia = figureLook("Sex: female. Clothes: a bright red leather jacket, a white t-shirt and black jeans.");
+assert.deepEqual([nadia.top, nadia.topColor], ["bomber", "#b03a34"]);
+const ines = figureLook(
+  "Clothes: a teal hoodie, a purple puffer vest, grey cargo shorts and orange high-top trainers.",
+);
+assert.deepEqual([ines.top, ines.topColor], ["puffervest", figureLook("a purple shirt").topColor]);
+assert.equal(ines.underColor, figureLook("a teal hoodie").topColor);
+// ...and what the story shows of somebody stays theirs through the lines before they speak.
+const rosa = figureLook(
+  toldLook("Rosa Delgado", [
+    'The café is warm. A woman in her fifties runs it, grey streak through her dark curls, sleeves shoved up. She pulls the pencil from behind her left ear. The kettle ticks.\n[Rosa Delgado] [main] [neutral]: "You took your time."',
+  ]),
+);
+assert.deepEqual([rosa.hair, rosa.hairColor, rosa.hairStreak !== undefined], ["curls", "#2c2630", true]);
 console.log("figure-look: ok");
