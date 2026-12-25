@@ -54,6 +54,9 @@ import {
   worldTownWork,
   worldRecipesUnknown,
   worldMarketFromMetadata,
+  companyRented,
+  worldHomeIsTenancy,
+  worldHomePaysRent,
   worldHomeSaid,
   gameLifeSkillBook,
   normalizeGameInventoryStacks,
@@ -186,7 +189,7 @@ async function hydrateCompany(
   // a day's walk.
   const reach = 1 / Math.max(1 / 64, worldRoamGrid(world).perCell);
   const taxOf = (home: (typeof present.homes & object)[number], worth: number, prior?: CompanyLandTax) => {
-    if (home.how === "rented" || !money) return undefined;
+    if (worldHomeIsTenancy(home) || !money) return undefined;
     const town = worldTaxingTown(world.world.places, home.placeId, reach);
     if (!town) return undefined;
     const first = home.day + WORLD_LAND_TAX_DAYS;
@@ -222,7 +225,7 @@ async function hydrateCompany(
       stations: home.stations ?? [],
       shop: home.shop ?? false,
       market: home.market ?? /market|merchant/i.test(home.words),
-      rentPerMonth: home.how === "rented" ? rent : 0,
+      rentPerMonth: worldHomePaysRent(home) ? rent : 0,
       nextRentDay: prior?.nextRentDay ?? home.day + 30,
       warnedDay: prior?.warnedDay,
       lapsed: prior?.lapsed,
@@ -258,7 +261,7 @@ function tagFor(building: CompanyBuilding, place: string, how = building.how as 
     ...building,
     place,
     how: how as CompanyBuilding["how"],
-    price: String(building.how === "rented" ? building.rentPerMonth : (building.price ?? 0)),
+    price: String(companyRented(building) ? building.rentPerMonth : (building.price ?? 0)),
   });
 }
 function pendingWith(meta: Record<string, unknown>, tag: string) {

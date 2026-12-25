@@ -125,6 +125,8 @@ export interface WorldLedgerEntry {
   how?: string;
   price?: string;
   status?: string;
+  /** What a group expects for a home it provides; without `owned`, what the party did about it: done or refused. */
+  duty?: string;
   /** The 3D town's house for a home ("p<plot>"), when the Engine wrote the tag at its door. */
   house?: string;
   /** What the party did in a war (war.ts): its id, the side that gained by it and how much, or a peace it made. */
@@ -283,7 +285,7 @@ function worldPersonNamedNow(
 /** `[grudge="Lu Kaifeng" over="..."]` for `[world: grudge="..." over="..."]` (wuxia playtest, 2026-12-25). */
 export const worldTagsWhole = (content: string) =>
   content.replace(
-    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|hold|release|ground)\s*=\s*")/giu,
+    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|hold|release|ground)\s*=\s*")/giu,
     "[world: ",
   );
 
@@ -333,6 +335,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "how",
       "price",
       "status",
+      "duty",
       "house",
       "near",
       "war",
@@ -434,6 +437,11 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       if (entry.status && !WORLD_HOME_STATUSES.some((status) => status === entry.status)) delete entry.status;
       if (entry.price !== undefined && worldHomePrice(entry.price) === undefined) delete entry.price;
       if (entry.house !== undefined && !WORLD_HOME_KEY.test(entry.house)) delete entry.house;
+      // A home told with the group whose it is, is one the group provides.
+      if (entry.group !== undefined) {
+        entry.group = groupName(entry.group) ?? entry.group;
+        if (entry.how === "given" || entry.how === "start") entry.how = "provided";
+      }
       if (entry.building && !COMPANY_BUILDINGS.some((k) => k === entry.building)) return refuse("unreadable");
       if (
         entry.stations &&
@@ -455,6 +463,18 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
           .find(Boolean);
         if (held) entry.owned = held.words;
       }
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    // The party did its part for a home a group provides, or would not.
+    if (entry.duty !== undefined) {
+      if (entry.duty !== "done" && entry.duty !== "refused") return refuse("unreadable");
+      const homes = (present.homes ?? []).filter((home) => home.how === "provided");
+      const by = entry.group?.toLowerCase();
+      const home =
+        homes.find((each) => each.by?.toLowerCase() === by) ?? (homes.length === 1 && !by ? homes[0] : undefined);
+      if (!home?.by) return refuse("unknown-group");
+      entry.group = home.by;
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -850,6 +870,8 @@ function foldPresent(
           : {}),
         ...(status ? { status } : {}),
         ...(houseKey ? { key: houseKey } : {}),
+        ...(entry.group ? { by: entry.group } : {}),
+        ...(entry.duty ? { duty: entry.duty } : {}),
       });
       // A home bought, rented, sold or lost in play is something the party did here; one held from the start is not.
       if (how !== "start") {
@@ -860,6 +882,24 @@ function foldPresent(
             ? `${was.owners.join(" and ")} ${how === "sold" ? "sold" : how === "left" ? "gave up" : "lost"} ${was.words}${how === "sold" && entry.price ? ` for ${entry.price}` : ""}.`
             : undefined;
         if (line) present.done[at] = [...(present.done[at] ?? []), line];
+      }
+      continue;
+    }
+    if (entry.duty !== undefined) {
+      const done = entry.duty === "done";
+      const homes = (present.homes ?? []).filter((home) => home.how === "provided" && home.by === entry.group);
+      if (done)
+        for (const home of homes) {
+          home.served = present.day;
+          home.jobs = (home.jobs ?? 0) + 1;
+        }
+      if (homes.length && entry.group) {
+        present.standing[entry.group] = clamp((present.standing[entry.group] ?? 0) + (done ? 8 : -8));
+        if (entry.note && done)
+          present.done[homes[0]!.placeId] = [
+            ...(present.done[homes[0]!.placeId] ?? []),
+            `For ${entry.group}, the party did its part: ${entry.note}.`,
+          ];
       }
       continue;
     }

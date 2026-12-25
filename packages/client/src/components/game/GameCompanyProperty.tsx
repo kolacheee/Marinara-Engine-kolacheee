@@ -5,7 +5,10 @@ import {
   companyBuildingsHere,
   companyCapacity,
   companyHasShop,
+  companyRented,
   companyTaxed,
+  worldHomeDuty,
+  worldHomeIsTenancy,
   companyJobReason,
   companyOrdersSchema,
   type CompanyOrder,
@@ -185,13 +188,23 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                     {b.words[0]?.toLocaleUpperCase()}
                     {b.words.slice(1)} ·{" "}
                     {/* a rented one says its rent and when it is next due (Sonnet company playtest, 2026-12-23) */}
-                    {b.how === "rented" && !b.lapsed && b.rentPerMonth > 0
+                    {companyRented(b) && !b.lapsed && b.rentPerMonth > 0
                       ? t("game.overview.rent", {
                           price: worldHomeSaid(b.rentPerMonth, data.company.currency),
                           day: b.nextRentDay,
                         })
                       : t(`game.company.tenure.${b.how}`)}
                   </p>
+                  {b.how === "provided" ? (
+                    <p>
+                      {b.duty
+                        ? t("game.company.providedFor", { group: b.by ?? "", duty: b.duty })
+                        : t("game.company.providedBy", { group: b.by ?? "" })}{" "}
+                      {b.duty && data.day !== undefined
+                        ? t(`game.company.duty.${worldHomeDuty(b, data.day) ?? "quiet"}`)
+                        : null}
+                    </p>
+                  ) : null}
                   {companyTaxed(b) ? (
                     <p>
                       {t("game.company.tax", {
@@ -302,12 +315,22 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                     disabled={homeEnd.isPending}
                     onClick={() =>
                       void homeEnd.end(
-                        { words: b.words, how: b.how === "rented" ? "left" : "sold" },
+                        {
+                          words: b.words,
+                          how: worldHomeIsTenancy(b) ? "left" : "sold",
+                          provided: b.how === "provided",
+                        },
                         () => void refetch(),
                       )
                     }
                   >
-                    {t(b.how === "rented" ? "game.town3d.home.giveUp" : "game.town3d.home.sell")}
+                    {t(
+                      b.how === "provided"
+                        ? "game.town3d.home.giveBack"
+                        : b.how === "rented"
+                          ? "game.town3d.home.giveUp"
+                          : "game.town3d.home.sell",
+                    )}
                   </button>
                 </div>
               ))}

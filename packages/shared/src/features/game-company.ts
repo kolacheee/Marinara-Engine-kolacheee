@@ -5,6 +5,7 @@ import {
   WORLD_LAND_TAX_DAYS,
   WORLD_LAND_TAX_GRACE,
   worldHomeAsk,
+  worldHomeIsTenancy,
   worldHomeSaid,
   worldHomeStoreKey,
   worldHomeStoresFromMetadata,
@@ -122,7 +123,10 @@ export interface CompanyLandTax {
 /** Whether the company pays land tax on a building: one it owns (a rented one's rent covers it) that a settlement
  *  near enough taxes. */
 export const companyTaxed = (b: CompanyBuilding): b is CompanyBuilding & { tax: CompanyLandTax } =>
-  !b.lapsed && b.how !== "rented" && !!b.tax;
+  !b.lapsed && !worldHomeIsTenancy(b) && !!b.tax;
+/** Whether a month's rent is paid for a building: a rented one, or a group's that asks one. */
+export const companyRented = (b: Pick<CompanyBuilding, "how" | "rentPerMonth">): boolean =>
+  b.how === "rented" || (b.how === "provided" && b.rentPerMonth > 0);
 export const companyOrderSchema = z
   .object({
     kind: z.enum(["keep", "sell-over", "protect"]),
@@ -512,7 +516,10 @@ const RENTED_STEPS: Partial<Record<CompanyUpgrade, number>> = { defence: 1, comf
 /** Why a building can't be made better this way: a rented one only a little, only so often, only a station it has. */
 export function companyUpgradeReason(building: CompanyBuilding | undefined, what: CompanyUpgrade): string | undefined {
   if (!building || building.lapsed) return "needs-building";
-  if (building.how === "rented" && (isGrowth(what) ? (building.upgrades?.[what] ?? 0) : 0) >= (RENTED_STEPS[what] ?? 0))
+  if (
+    worldHomeIsTenancy(building) &&
+    (isGrowth(what) ? (building.upgrades?.[what] ?? 0) : 0) >= (RENTED_STEPS[what] ?? 0)
+  )
     return "needs-owned";
   if (isGrowth(what)) return (building.upgrades?.[what] ?? 0) >= COMPANY_UPGRADE_STEPS ? "upgraded" : undefined;
   if (!building.stations.includes(what)) return `needs-${what}`;
@@ -886,12 +893,12 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   const first = Math.min(
     now,
     ...reserves.map((r) => company.members[r.id]?.since ?? now),
-    ...company.buildings.filter((b) => !b.lapsed && b.how === "rented").map((b) => b.nextRentDay * 1440),
+    ...company.buildings.filter((b) => !b.lapsed && companyRented(b)).map((b) => b.nextRentDay * 1440),
     ...company.buildings.filter(companyTaxed).map((b) => b.tax.nextDay * 1440),
   );
   for (let day = Math.floor(first / 1440); day <= Math.floor(now / 1440); day++) {
     for (const b of company.buildings) {
-      if (b.lapsed || b.how !== "rented" || b.nextRentDay > day) continue;
+      if (b.lapsed || !companyRented(b) || b.nextRentDay > day) continue;
       const stash = companyStash(company, b.placeId);
       if (pay(stash, b.rentPerMonth, b.placeId)) {
         b.nextRentDay += 30;
@@ -1423,7 +1430,7 @@ function companyPlaceContext(
   );
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
-  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${b.how === "rented" ? `; rent ${worldHomeSaid(b.rentPerMonth, company.currency)} a month, which the Engine takes itself, next on day ${b.nextRentDay}: paid until then, so nobody collects or counts out rent in the story, a landlord asked says it is settled, and you name no other day` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.${working ? " What those with a job earn and make goes into the stash here as the days pass, and the player takes it out there: when the story speaks of it, give it no earn or add tag." : ""}`;
+  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${b.how === "provided" ? `; it belongs to ${b.by ?? "a group"}, who provides it` : ""}${companyRented(b) ? `; rent ${worldHomeSaid(b.rentPerMonth, company.currency)} a month, which the Engine takes itself, next on day ${b.nextRentDay}: paid until then, so nobody collects or counts out rent in the story, a landlord asked says it is settled, and you name no other day` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.${working ? " What those with a job earn and make goes into the stash here as the days pass, and the player takes it out there: when the story speaks of it, give it no earn or add tag." : ""}`;
 }
 
 /** Reserves who join a fight breaking out at this place: everyone posted here with a card of their own who isn't

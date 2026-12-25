@@ -7,7 +7,7 @@
 // ──────────────────────────────────────────────
 
 /** How a home comes to its owners. */
-export const WORLD_HOME_GAINS = Object.freeze(["start", "bought", "rented", "given", "inherited"] as const);
+export const WORLD_HOME_GAINS = Object.freeze(["start", "bought", "rented", "provided", "given", "inherited"] as const);
 /** How a home stops being theirs: sold, given up (a rent), or lost. */
 export const WORLD_HOME_ENDS = Object.freeze(["sold", "left", "lost"] as const);
 export const WORLD_HOME_HOWS = Object.freeze([...WORLD_HOME_GAINS, ...WORLD_HOME_ENDS] as const);
@@ -38,6 +38,12 @@ export interface WorldHome {
   status?: WorldHomeStatus;
   /** Lived in from before the game began: a rent with no first month to pay. */
   since?: "start";
+  /** A home a group provides: whose it is, what they expect for it, and the day the party last did its part. */
+  by?: string;
+  duty?: string;
+  served?: number;
+  /** How many jobs it has done for them. */
+  jobs?: number;
   /** The game day it became theirs. */
   day: number;
   /** The 3D town's house for it (town-wide key), once the town has found it one. */
@@ -111,6 +117,8 @@ export function worldHomesWith(
     priceWords?: string;
     status?: WorldHomeStatus;
     since?: "start";
+    by?: string;
+    duty?: string;
     day: number;
     key?: string;
   },
@@ -123,10 +131,14 @@ export function worldHomesWith(
   if ((WORLD_HOME_ENDS as readonly string[]).includes(change.how)) return rest;
   if (!change.owners.length) return homes;
   const before = homes.find(isIt);
+  // A rented place told again as given is still rented: nobody makes a present of it in passing (Sonnet company playtest,
+  // 2026-12-25: a workshop won back in a quarrel over its lease was kept as given, with no rent and its own land tax).
+  const how = before?.how === "rented" && change.how === "given" ? "rented" : change.how;
+  const { by: _by, duty: _duty, served: _served, jobs: _jobs, ...held } = before ?? {};
   return [
     ...rest,
     {
-      ...(before ?? {}),
+      ...held,
       ...(change.kind ? { kind: change.kind } : {}),
       ...(change.stations ? { stations: change.stations } : {}),
       ...(change.shop !== undefined ? { shop: change.shop } : {}),
@@ -135,7 +147,15 @@ export function worldHomesWith(
       // The house keeps the words it was first named by.
       words: before?.words ?? change.words,
       owners: change.owners,
-      how: change.how as WorldHome["how"],
+      how: how as WorldHome["how"],
+      ...(how === "provided"
+        ? {
+            by: change.by ?? before?.by ?? "the group",
+            ...((change.duty ?? before?.duty) ? { duty: change.duty ?? before?.duty } : {}),
+            served: before?.how === "provided" ? (before.served ?? before.day) : change.day,
+            ...(before?.how === "provided" && before.jobs ? { jobs: before.jobs } : {}),
+          }
+        : {}),
       ...(change.price !== undefined
         ? { price: change.price, ...(change.priceWords ? { priceWords: change.priceWords } : {}) }
         : before?.price !== undefined
@@ -143,7 +163,8 @@ export function worldHomesWith(
           : {}),
       ...(change.status ? { status: change.status } : before?.status ? { status: before.status } : {}),
       ...(change.since ? { since: change.since } : {}),
-      day: change.day,
+      // A group's room told again was theirs all along.
+      day: how === "provided" && before?.how === "provided" ? before.day : change.day,
       ...(change.key ? { key: change.key } : before?.key ? { key: before.key } : {}),
     },
   ];
@@ -153,6 +174,7 @@ const HOW_WORDS: Record<WorldHome["how"], string> = {
   start: "has lived in",
   bought: "bought",
   rented: "rents",
+  provided: "has the use of",
   given: "was given",
   inherited: "inherited",
 };
@@ -163,6 +185,62 @@ export const worldHomeLetFromStart = (words: string, price = ""): boolean =>
   /\b(?:rent(?:ed|al|ing|s)?|tenan(?:t|cy)|let|lodgings?|bedsit)\b/iu.test(words) ||
   /\b(?:month|rent|week)/iu.test(price);
 
+/** Somebody else's house the party lives or works in: not theirs to sell, and its land tax not theirs to pay. */
+export const worldHomeIsTenancy = (home: Pick<WorldHome, "how">): boolean =>
+  home.how === "rented" || home.how === "provided";
+/** Whether a month's rent is due for it: always for a rented one, for a group's only when it asks one. */
+export const worldHomePaysRent = (home: Pick<WorldHome, "how" | "price">): boolean =>
+  home.how === "rented" || (home.how === "provided" && (home.price ?? 0) > 0);
+
+// ── Homes a group provides (the owner, 2026-12-25: survivors with a room in the bunker, who run missions for food and
+// supplies now and then and pay no rent) ──
+
+/** Days of quiet after the party did its part, and days it then has before the group minds. */
+export const WORLD_DUTY_QUIET_DAYS = 12;
+export const WORLD_DUTY_DAYS = 14;
+/** How a group sees the party's part: nothing asked, a job due, then a warning, less comfort, and its last word. */
+export type WorldDutyState = "quiet" | "due" | "warned" | "cut" | "last";
+export function worldHomeDuty(
+  home: Pick<WorldHome, "how" | "duty" | "served" | "day">,
+  day: number,
+): WorldDutyState | null {
+  if (home.how !== "provided" || !home.duty) return null;
+  const since = day - (home.served ?? home.day) - WORLD_DUTY_QUIET_DAYS;
+  if (since < 0) return "quiet";
+  return (["due", "warned", "cut", "last"] as const)[Math.min(3, Math.floor(since / WORLD_DUTY_DAYS))]!;
+}
+
+const DUTY_WORDS: Record<WorldDutyState, string> = {
+  quiet: "The party did its part not long ago: they ask nothing of it now",
+  due: "It is time for the party to do its part: soon, when it fits the scene, have somebody of theirs ask for one job of these kinds, the one they need most now, as a [plot:] thread from them with a fair deadline. Ask once, and leave the party free to do it its own way",
+  warned:
+    "The party has done nothing for its keep in a while: somebody of theirs says so plainly, once, and says what would put it right",
+  cut: "The party has long done nothing for its keep: they give it less (smaller rations, a worse bunk, the last place in line) and say why. Nobody puts it out yet",
+  last: "The party has done nothing for its keep for well over a month, warned twice: they set a day, a week or more away, by which it does its part or gives up the place. Only after that day, told in the story, is it lost",
+};
+/** A provided home's terms, for the Game Master. */
+export function worldHomeTermsLine(home: WorldHome, day: number | undefined): string | undefined {
+  if (home.how !== "provided") return undefined;
+  const by = home.by ?? "the group";
+  const state = day === undefined ? null : worldHomeDuty(home, day);
+  const terms = worldHomePaysRent(home)
+    ? "a small rent, which the Engine takes itself"
+    : "no rent: nobody ever asks the party for any";
+  return `- ${home.words} belongs to ${by}, who provides it for ${terms}.${
+    home.duty
+      ? ` For it they expect help now and then: ${home.duty}. ${DUTY_WORDS[state ?? "quiet"]}.${
+          state && state !== "quiet"
+            ? ` When the party has done such a job, however it went, write [world: duty="done" group="${quoted(by)}" note="what it did"]; when it flatly refuses, duty="refused".`
+            : ""
+        }`
+      : " They expect nothing for it."
+  }${
+    (home.jobs ?? 0) >= 3 && (state === "quiet" || state === "due")
+      ? ` The party has done ${home.jobs} jobs for them: they show it as the story goes on, with better quarters, a share of the stores, trust or a say in things.`
+      : ""
+  }`;
+}
+
 /** One home in words, for the Game Master. */
 export function worldHomeLine(home: WorldHome, money?: string): string {
   const who =
@@ -170,13 +248,13 @@ export function worldHomeLine(home: WorldHome, money?: string): string {
   const said = home.priceWords ?? `${home.price}${money ? ` ${money}` : ""}`;
   const cost =
     home.price !== undefined
-      ? home.how === "rented"
+      ? worldHomePaysRent(home)
         ? ` for ${said} a month`
         : home.how === "bought"
           ? ` for ${said}`
           : ""
       : "";
-  return `${who} ${HOW_WORDS[home.how]} ${home.words}${cost}`;
+  return `${who} ${HOW_WORDS[home.how]} ${home.words}${cost}${home.how === "provided" && home.by ? `, provided by ${home.by}` : ""}`;
 }
 
 /** The party's homes, for the Game Master: those in this settlement, then the rest by settlement name. */
@@ -185,6 +263,7 @@ export function worldHomesLines(
   here: string | undefined,
   nameOf: (placeId: string) => string | undefined,
   money?: string,
+  day?: number,
 ): string[] {
   if (!homes?.length) return [];
   const local = homes.filter((home) => home.placeId === here);
@@ -202,6 +281,7 @@ export function worldHomesLines(
             .join("; ")}.`,
         ]
       : []),
+    ...local.flatMap((home) => worldHomeTermsLine(home, day) ?? []),
   ];
 }
 
@@ -210,7 +290,8 @@ export function worldHomesInstructions(): string[] {
   return [
     `- Owned property tags may also name building="home|stall|storefront|workshop|warehouse|field" (a field is land just outside the settlement, worked for crops), stations="forge,workbench,still,loom,stove,enchanting" (installed kinds only, or "none"), shop="yes|no", and market="yes|no". Rented property counts as owned. Keep these fields when retelling a property tag.`,
     `- A home that belongs to the players' characters: [world: owned="the house in a few words, e.g. a house on Bell Street" place="Settlement" owner="Character name" how="${WORLD_HOME_GAINS.join('" | "')}" price="what it cost, or a month's rent, never a week's" status="${WORLD_HOME_STATUSES.join('" | "')}"]. Several owners: owner="Name, Name". When it stops being theirs: how="sold", how="left" (a rented home given up) or how="lost". Give it in the same reply the money or the keys change hands, for rooms and flats too: without this tag the place is not theirs, whatever the story or a key in their bags says. status is the kind of house it is, by its owners' wealth and standing.`,
-    `- At the start of a game (or when a character joins), when it makes sense that a character already has a home, or the player says where they live, record it with how="start": a house that fits their wealth and standing, in the settlement they live in. When they rent it, give price="a month's rent, e.g. 600 dollars a month" with it: the rent falls due each month, and a home told without it is owned.`,
+    `- At the start of a game (or when a character joins), when it makes sense that a character already has a home, or the player says where they live, record it with how="start": a house that fits their wealth and standing, in the settlement they live in. When they rent it, give price="a month's rent, e.g. 600 dollars a month" with it: the rent is due each month, and a home told without it is owned.`,
+    `- A room or house a group gives its own people to live in (a bunker's or a colony's quarters, a guild's dormitory, barracks, a ship's cabin, a company flat, a clan's haven) stays the group's: how="provided" group="who provides it" duty="what they expect for it, e.g. runs for food and supplies, a turn at guard", and price="..." only when they ask a rent too. Use it from the start as well, when the player's character lives with such a group. Never how="given" for it: a given home is the party's own to sell.`,
   ];
 }
 
@@ -351,6 +432,8 @@ export function worldHomeTag(home: {
   price?: string;
   status?: WorldHomeStatus;
   key?: string;
+  by?: string;
+  duty?: string;
   /** The house for the Game Master, in a few words ("two storeys, 3 by 4 bays, a merchants' street"). */
   note?: string;
 }): string {
@@ -360,7 +443,7 @@ export function worldHomeTag(home: {
       ", ",
     )}" how="${home.how}"${home.price ? ` price="${quoted(home.price)}"` : ""}${home.status ? ` status="${home.status}"` : ""}${
     home.key ? ` house="${home.key}"` : ""
-  }${home.kind ? ` building="${home.kind}"` : ""}${home.stations ? ` stations="${home.stations.join(",") || "none"}"` : ""}${home.shop !== undefined ? ` shop="${home.shop ? "yes" : "no"}"` : ""}${home.market !== undefined ? ` market="${home.market ? "yes" : "no"}"` : ""}${home.note ? ` note="${quoted(home.note)}"` : ""}]`;
+  }${home.how === "provided" && home.by ? ` group="${quoted(home.by)}"` : ""}${home.how === "provided" && home.duty ? ` duty="${quoted(home.duty)}"` : ""}${home.kind ? ` building="${home.kind}"` : ""}${home.stations ? ` stations="${home.stations.join(",") || "none"}"` : ""}${home.shop !== undefined ? ` shop="${home.shop ? "yes" : "no"}"` : ""}${home.market !== undefined ? ` market="${home.market ? "yes" : "no"}"` : ""}${home.note ? ` note="${quoted(home.note)}"` : ""}]`;
 }
 
 /** The home tags the Engine has written and the next reply tells, kept on the game. */
@@ -431,7 +514,7 @@ export function worldHomesRentDue(
   day: number,
 ): Array<{ home: WorldHome; months: number }> {
   return (homes ?? []).flatMap((home) => {
-    if (home.how !== "rented" || home.price === undefined) return [];
+    if (!worldHomePaysRent(home) || home.price === undefined) return [];
     const months = Math.floor((day - home.day) / WORLD_HOME_RENT_DAYS);
     return months >= 1 ? [{ home, months }] : [];
   });

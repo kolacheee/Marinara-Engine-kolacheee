@@ -11,18 +11,34 @@ export function useEndHome(chatId: string) {
   const mutation = useTownHomeEnd();
   const failed = (error: unknown) =>
     void toast.error(error instanceof Error && error.message ? error.message : t("game.town3d.home.failed"));
-  const end = async (home: { words: string; how: "sold" | "left"; house?: WorldHomeHouse }, done?: () => void) => {
+  const end = async (
+    home: { words: string; how: "sold" | "left"; provided?: boolean; house?: WorldHomeHouse },
+    done?: () => void,
+  ) => {
     const { words, how, house } = home;
     const body = { home: words, how, ...(house ? { house } : {}) };
-    const label = t(how === "sold" ? "game.town3d.home.sell" : "game.town3d.home.giveUp");
+    const label = t(
+      how === "sold"
+        ? "game.town3d.home.sell"
+        : home.provided
+          ? "game.town3d.home.giveBack"
+          : "game.town3d.home.giveUp",
+    );
     try {
       const { said } = await askTownHomeEnd(chatId, body);
       const sure = await showConfirmDialog({
         title: label,
-        message: t(how === "sold" ? "game.town3d.home.sellSure" : "game.town3d.home.giveUpSure", {
-          words,
-          price: said ?? "",
-        }),
+        message: t(
+          how === "sold"
+            ? "game.town3d.home.sellSure"
+            : home.provided
+              ? "game.town3d.home.giveBackSure"
+              : "game.town3d.home.giveUpSure",
+          {
+            words,
+            price: said ?? "",
+          },
+        ),
         confirmLabel: label,
         tone: "destructive",
       });

@@ -500,7 +500,7 @@ export function worldWhereYouAreText(
     const felt = chronicle ? worldChronicleLine(chronicle) : undefined;
     if (felt) lines.push(`- ${felt}`);
     // The players' own homes: here first, then the rest.
-    lines.push(...worldHomesLines(present?.homes, home.id, (id) => byId.get(id)?.name));
+    lines.push(...worldHomesLines(present?.homes, home.id, (id) => byId.get(id)?.name, undefined, present?.day));
     // What the party has done here, latest last.
     const done = [home.id, ...(place.id !== home.id ? [place.id] : []), ...(added ? [added.place.id] : [])].flatMap(
       (id) => present?.done[id] ?? [],

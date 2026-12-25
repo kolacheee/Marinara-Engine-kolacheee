@@ -31,6 +31,7 @@ import {
   worldKitArtFamily,
   worldTownPeoples,
   worldPlaceMap,
+  worldHomeIsTenancy,
   worldTownBelow,
   worldDrawnSeason,
   worldFestivalsOn,
@@ -122,7 +123,9 @@ const openCompanyPage = () => useGameMenuStore.getState().open("company");
 /** The inn a rented room is in. (Sonnet company playtest, 2026-12-25: a room at the Tallow Lantern was a house of its
  *  own, and the inn was only "Inn".) */
 const lodgingOf = (home: WorldHome) =>
-  home.how === "rented" && !home.key && (home.kind ?? "home") === "home" ? lodgingHouse(home.words) : undefined;
+  (home.how === "rented" || home.how === "provided") && !home.key && (home.kind ?? "home") === "home"
+    ? lodgingHouse(home.words)
+    : undefined;
 /** The party's property that is a building in the town: a stall and a field stand out of doors, in no house, and a room
  *  at an inn is in the inn. */
 const housed = (homes: readonly WorldHome[] | undefined) =>
@@ -531,7 +534,10 @@ export function Hd2dTownView({
   const endHome = async (how: "sold" | "left") => {
     if (!atHome) return;
     const { words, door } = atHome;
-    await homeEnd.end({ words, how, ...(door.house ? { house: door.house } : {}) }, () => setAtHome(null));
+    await homeEnd.end(
+      { words, how, provided: atHome.store?.home.how === "provided", ...(door.house ? { house: door.house } : {}) },
+      () => setAtHome(null),
+    );
   };
   const moveStack = (id: string, take: boolean) => {
     if (!atHome) return;
@@ -1249,10 +1255,16 @@ export function Hd2dTownView({
               <button
                 type="button"
                 disabled={homeEnd.isPending}
-                onClick={() => void endHome(atHome.store!.home.how === "rented" ? "left" : "sold")}
+                onClick={() => void endHome(worldHomeIsTenancy(atHome.store!.home) ? "left" : "sold")}
                 className="gm-button"
               >
-                {t(atHome.store.home.how === "rented" ? "game.town3d.home.giveUp" : "game.town3d.home.sell")}
+                {t(
+                  atHome.store.home.how === "provided"
+                    ? "game.town3d.home.giveBack"
+                    : atHome.store.home.how === "rented"
+                      ? "game.town3d.home.giveUp"
+                      : "game.town3d.home.sell",
+                )}
               </button>
             )}
             <button type="button" onClick={() => setAtHome(null)} className="gm-button">

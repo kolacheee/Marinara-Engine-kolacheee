@@ -7,6 +7,7 @@ import {
   companyBuildingsHere,
   companyCapacity,
   companyHasShop,
+  companyRented,
   companyTaxed,
   companyThe,
   companyJobReason,
@@ -247,13 +248,13 @@ function Summary({ view }: { view: CompanyView }) {
   const monthly = kept.reduce(
     (sum, building) =>
       sum +
-      (building.how === "rented" ? building.rentPerMonth : 0) +
+      (companyRented(building) ? building.rentPerMonth : 0) +
       (companyTaxed(building) ? building.tax.perMonth : 0),
     0,
   );
   const due = kept
     .flatMap((building) => [
-      ...(building.how === "rented" ? [building.nextRentDay] : []),
+      ...(companyRented(building) ? [building.nextRentDay] : []),
       ...(companyTaxed(building) ? [building.tax.nextDay] : []),
     ])
     .sort((a, b) => a - b)[0];
@@ -262,7 +263,7 @@ function Summary({ view }: { view: CompanyView }) {
   const dueThen = kept.reduce(
     (sum, building) =>
       sum +
-      (building.how === "rented" && building.nextRentDay === due ? building.rentPerMonth : 0) +
+      (companyRented(building) && building.nextRentDay === due ? building.rentPerMonth : 0) +
       (companyTaxed(building) && building.tax.nextDay === due ? building.tax.perMonth : 0),
     0,
   );
@@ -320,7 +321,7 @@ function Property({ view, placeId }: { view: CompanyView; placeId: string }) {
               // an ended rental says only that it ended (Sonnet company playtest, 2026-12-23)
               building.lapsed
                 ? null
-                : building.how === "rented"
+                : companyRented(building)
                   ? t("game.overview.rent", { price: money(building.rentPerMonth), day: building.nextRentDay })
                   : t(`game.company.tenure.${building.how}`),
               companyTaxed(building)

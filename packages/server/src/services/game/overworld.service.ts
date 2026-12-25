@@ -77,6 +77,7 @@ import {
   worldHomeEverydayPrice,
   worldHomeHouseSchema,
   worldHomeHouseWords,
+  worldHomeIsTenancy,
   worldHomeSaid,
   worldHomesPendingFromMetadata,
   worldLastListedPlace,
@@ -2451,9 +2452,9 @@ export function createOverworld(db: DB) {
     );
     const settlement = world.world.places.find((place) => place.id === id);
     if (!home || !settlement) return new GameRouteRefusal(400, { error: "The party has no such home here." });
-    if (body.how === "left" && home.how !== "rented")
+    if (body.how === "left" && !worldHomeIsTenancy(home))
       return new GameRouteRefusal(400, { error: "Only a rented home is given up." });
-    if (body.how === "sold" && home.how === "rented")
+    if (body.how === "sold" && worldHomeIsTenancy(home))
       return new GameRouteRefusal(400, { error: "A rented home is not theirs to sell." });
     let earned = 0;
     let money: Awaited<ReturnType<typeof gameHomeMoney>> = null;

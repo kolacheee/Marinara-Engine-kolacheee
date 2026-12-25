@@ -418,6 +418,7 @@ import {
   worldDaysTold,
   worldKitItems,
   gameWorldKitFromMetadata,
+  worldHomePaysRent,
   worldPresent,
   worldAddedPlace,
   type WorldPresent,
@@ -2534,7 +2535,7 @@ export function createGenerationRunner(
                 if (game) {
                   const replies = await gameRepliesBefore(db, input.chatId, null);
                   const present = worldPresent(game, [...replies.ledger, ...readToldLedger(pending.join(""))]);
-                  if (present.homes?.some((home) => home.how === "rented")) {
+                  if (present.homes?.some(worldHomePaysRent)) {
                     const { owed } = await collectGameHomeRent(
                       db,
                       input.chatId,
