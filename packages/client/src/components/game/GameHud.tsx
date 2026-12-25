@@ -8,9 +8,8 @@ import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import { stepFocus } from "../../hooks/use-game-keys";
 import { useOverlayFocus } from "../../hooks/use-overlay-focus";
 import { shortcutGroupsFor, shortcutKeyLabel, shortcutKeysFor, takesLetterKeys } from "../../lib/keyboard-shortcuts";
-import { figureLook, type FigureLook } from "../../lib/figure-look";
-import { femByName, nameLook } from "../../lib/told-look";
-import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
+import type { FigureLook } from "../../lib/figure-look";
+import { personSheet } from "../../lib/person-sheet";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { GAME_OPEN_KEYS_EVENT, GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
@@ -222,11 +221,7 @@ export function usePersonSheets(): (name: string, about?: FigureLook) => string 
     const reserve = reserves(name);
     if (reserve && !own) return reserve;
     if (!own && kit === undefined) return undefined;
-    // one of the townsfolk, not an adventurer (folk3d/companion.js)
-    const told = { ...figureLook(nameLook(name, kit)), ...about };
-    const fem = told.fem ?? femByName(name); // until the game has told
-    const look = JSON.stringify({ ...told, fem, folk: true });
-    return (own ?? defaultPartySpriteArt(kit, 0, import.meta.env.BASE_URL, name, look)).pack.sheets[0]?.png;
+    return own ? own.pack.sheets[0]?.png : personSheet(kit, name, about);
   };
 }
 const usePersonSheet = (name: string, about?: FigureLook) => usePersonSheets()(name, about);

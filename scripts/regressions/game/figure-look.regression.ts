@@ -11,6 +11,7 @@ import {
   lookTold,
   tell,
   toldFem,
+  namesTold,
   spokenName,
   toldLook,
 } from "../../../packages/client/src/lib/told-look.js";
@@ -244,4 +245,22 @@ const rosa = figureLook(
   ]),
 );
 assert.deepEqual([rosa.hair, rosa.hairColor, rosa.hairStreak !== undefined], ["curls", "#2c2630", true]);
+
+// A Sonnet space opera game (2026-12-25): what is worn below, the colour of a part, a visor...
+const juno = figureLook("Clothes: a white flight jacket with orange shoulder panels, a dark grey shirt.");
+assert.deepEqual(
+  [juno.topColor, juno.trimColor, juno.underColor, juno.extras],
+  ["#e6e2d8", "#c46a34", "#44444c", ["shoulders", "undershirt"]],
+);
+assert.equal(figureLook("Clothes: a teal utility vest over a mustard-yellow shirt.").underColor, "#d0a040");
+const ilse = figureLook("Clothes: a long crimson coat, a black high-necked top, black trousers and tan boots.");
+assert.deepEqual([ilse.top, ilse.topColor, ilse.underColor], ["coat", "#7a2a36", "#2a2a30"]);
+assert.equal(figureLook("A bun on top of her head.").top, undefined);
+// ...and a man who says his name is the one the story knew before.
+const minder = [
+  "Across the hall the orange-visored minder has moved. He is on the bench.",
+  "[Merriweather's minder] [main] [amused]: \"Gods, I like you, Vance. Name's Duro. House rules: three dice.\"",
+];
+assert.deepEqual(namesTold(minder), [["Duro", "Merriweather's minder"]]);
+assert.equal(figureLook(toldLook("Merriweather's minder", minder)).hat, "visor");
 console.log("figure-look: ok");

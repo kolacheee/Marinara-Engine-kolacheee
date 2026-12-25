@@ -29,7 +29,9 @@ const sentencesOf = (text: string) =>
 
 /** The words of a name somebody can be found in the story by; of a long one the last, which the others of their kind
  *  don't share ("Lantern Road Tough", "Lantern Road Bravo"). */
-const wordsOf = (name: string): string[] => {
+const wordsOf = (whole: string): string[] => {
+  // "Merriweather's minder" is the minder, not Merriweather
+  const name = whole.replace(/^(?:\p{Lu}[\p{L}-]*\s)*\p{Lu}[\p{L}-]*['’]s?\s+(?=\p{Ll})/u, "");
   // "Millwife of the unmapped holding" is the millwife, not the holding
   const [head, ...rest] = name.split(/\s(?:of|from|at|in|by)\s/iu);
   if (rest.length) {
@@ -326,6 +328,17 @@ export function spokenName(speaker: string, story: readonly string[]): string | 
       if (found) return found;
     }
   return undefined;
+}
+
+/** Everybody the story called by what they are until they said their name: that name, and what they were called. */
+export function namesTold(story: readonly string[]): Array<[name: string, called: string]> {
+  const tags = new Set(
+    story.flatMap((text) => [...text.matchAll(/^\s*\[([^\]:]+)\]/gmu)].map((match) => match[1]!.trim())),
+  );
+  return [...tags].flatMap((tag): Array<[string, string]> => {
+    const name = spokenName(tag, story);
+    return name ? [[name, tag]] : [];
+  });
 }
 
 /** A woman (true) or a man (false) as the journal has it written: "female", "he/him". */

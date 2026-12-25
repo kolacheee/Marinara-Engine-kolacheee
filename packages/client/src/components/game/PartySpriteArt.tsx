@@ -33,6 +33,8 @@ export const usePartySpriteSheets = () => useContext(PartySpriteSheetsContext);
 export interface FoeTelling {
   look?: FigureLook;
   many?: boolean;
+  /** Their walk sheet, for somebody the story already showed. */
+  sheet?: string;
   /** What the fight itself was told they look like, for a creature nobody has in a book. */
   said?: string;
 }

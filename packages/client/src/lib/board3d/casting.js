@@ -701,6 +701,9 @@ export function rolesFor(who) {
     };
   if (said) return { kind: said[0], seed, col: {}, ...look };
   if (ROUGH.test(who.name ?? "")) return { kind: FOLK[kit][0][0], seed, col: {}, ...look };
+  // somebody the story already showed is drawn as it showed them (Sonnet space playtest, 2026-12-25: one man was another
+  // in the fight than in the cantina)
+  if (who.sheet && isStock(who.sheet)) return { party: who.sheet };
   // nobody's calling is known. By name, half are somebody of their own (folk3d/companion.js), the rest the setting's rougher sort
   const own = `/party-sprites/${kit}/0.png?who=${encodeURIComponent(who.name ?? who.id)}${who.look ? `&look=${encodeURIComponent(JSON.stringify(who.look))}` : ""}`;
   if (who.name && seed % 2) return { party: own };

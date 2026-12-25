@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef } from "react";
-import { tell, type Telling } from "../lib/told-look";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { namesTold, tell, type Telling } from "../lib/told-look";
 import { readStoredJson, writeStoredJson } from "../lib/stored-settings";
 
 const keyOf = (chatId: string) => `marinara-game-told-people:${chatId}`;
@@ -58,5 +58,30 @@ export function useTellings(chatId: string | null | undefined, story: readonly s
       return telling;
     },
     [chatId, story],
+  );
+}
+
+const namesKeyOf = (chatId: string) => `marinara-game-told-names:${chatId}`;
+/** The names one person goes by, the first the story had for them first; only the name itself for anyone else. Kept like
+ *  their looks, so somebody doesn't become a stranger once the message with their name in it is no longer loaded. */
+export function useToldNames(chatId: string | null | undefined, story: readonly string[]) {
+  const known = useMemo(() => {
+    const kept = chatId ? readStoredJson(namesKeyOf(chatId)) : null;
+    const names: Record<string, string> = {};
+    if (kept && typeof kept === "object")
+      for (const [name, called] of Object.entries(kept)) if (typeof called === "string") names[name] = called;
+    for (const [name, called] of namesTold(story)) names[name] ??= called;
+    return names;
+  }, [chatId, story]);
+  useEffect(() => {
+    if (chatId && Object.keys(known).length) writeStoredJson(namesKeyOf(chatId), known);
+  }, [chatId, known]);
+  return useCallback(
+    (name: string): string[] => {
+      const wanted = name.trim().toLowerCase();
+      const pair = Object.entries(known).find((each) => each.some((one) => one.toLowerCase() === wanted));
+      return pair ? [pair[1], pair[0]] : [name];
+    },
+    [known],
   );
 }

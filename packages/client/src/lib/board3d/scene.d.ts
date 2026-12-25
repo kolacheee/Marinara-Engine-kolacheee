@@ -53,6 +53,8 @@ export interface Board3dFighter {
     many?: boolean;
     /** what the fight said of them, and whether they have no picture of their own to stand there with */
     said?: string;
+    /** the walk sheet of somebody the story already showed (lib/person-sheet.ts) */
+    sheet?: string;
     pictureless?: boolean;
     size?: string | null;
     /** The setting's kit: whose people they are. */

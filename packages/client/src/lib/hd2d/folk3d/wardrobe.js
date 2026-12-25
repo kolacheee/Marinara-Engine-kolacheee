@@ -85,6 +85,11 @@ Object.assign(EXTRA, {
   headphones: (p) => { p.both((n, s) => H(p, ball(.055, .12, .105), m('accent', 'plain'), { at: [s * .425 * p.hs, .42 * p.hs, 0] })); H(p, tube([[-.44, .46, 0], [-.4, .9, 0], [0, 1.12, 0], [.4, .9, 0], [.44, .46, 0]], [.026, .026], { n: 14, seg: 5 }), m('metal', 'plain')); },
   bowtie: (p) => { const M = m('accent', 'plain'); p.both((n, s) => p.add('body', loft([[0, .006, .007], [.02, .013, .011], [.04, .018, .011], [.048, .015, .006]], { seg: 12 }), M, { at: [s * .003, .428, .094], rot: [-.15, 0, -s * 1.57] })); p.add('body', ball(.009, .011, .01), M, { at: [0, .428, .098] }); },
   // a shawl laid over whatever is worn, longest at the back and before the breast
+  // a jacket worn open: the shirt under it down the front, between the jacket's two edges
+  undershirt: (p) => { torso(p, m('linen'), { g: .034, hem: .024, arc: [.445, .555] }); for (const a of [[.433, .449], [.551, .567]]) torso(p, m('top', 'plain'), { g: .039, hem: .026, arc: a }); },
+  // the same under a long coat, down to the belt
+  shirtfront: (p) => { torso(p, m('linen'), { g: .034, short: 1, arc: [.445, .555] }); for (const a of [[.433, .449], [.551, .567]]) torso(p, m('top', 'plain'), { g: .039, short: 1, arc: a }); },
+  shoulders: (p) => shortSleeve(p, m('trim', 'plain'), -.075, 1.28),
   wrap: (p) => { p.add('body', loft([[.24, .232, .168, .176], [.32, .218, .152, .158], [.4, .203, .13, .134], [.442, .186, .115, .118], [.468, .132, .09, .093], [.476, .078, .064, .067]], { cap: 0, seg: 40, dy: (u, v) => -(1 - v) * .12 * Math.exp(-(((u - .5) / .2) ** 2)) - (1 - v) * .09 * Math.exp(-((Math.min(u, 1 - u) / .17) ** 2)) }), m('linen', 'fringe')); },
   pearls: (p) => { for (const [a, b, c, d] of [[.08, .44, .012, .084], [.092, .43, .055, .104]]) for (let i = 0; i <= 16; i++) { const t = (i / 16 - .5) * 2, x = Math.sin(t * 1.5) * a; p.add('body', ball(.0075, .0075, .0075), m('linen', 'plain'), { at: [x, b - c * (1 - t * t), .01 + (d - .01) * Math.cos(t * 1.5)] }); } },
   scarf: (p) => { p.add('body', loft([[.41, .088, .078], [.44, .1, .092], [.475, .098, .09], [.505, .078, .074]], { cap: 0, seg: 22, fold: (u, v) => 1 + Math.sin(u * S6 * 3 + v * 6) * .05 }), m('accent', 'knit')); p.add('body', loft([[.14, .03, .006], [.42, .024, .01]], { n: 4 }), m('accent', 'fringe'), { at: [.045, .02, .1], rot: [-.06, 0, .08] }); },
@@ -309,7 +314,7 @@ Object.assign(HAIR, {
   highpuff: (p) => { scalp(p); flow(p, toTie(V(0, 1, -.2), 0, 1, 38, { w: LOD.q > .6 ? .05 : .09, end: .026 })); puffBall(p, [0, 1.2, -.24], .31); H(p, wound(.12, .06, .12), m('accent', 'plain'), { at: [0, 1.0 * p.hs, -.2 * p.hs], rot: [-.3, 0, 0], kind: 0 }); },
   twintails: (p) => { parted(p, [.36, .86, -.12]); bangs(p, 'long'); p.both((n, s) => { swinging(p, s); H(p, ball(.085, .085, .085), m('accent', 'plain'), { at: [s * .43 * p.hs, .86 * p.hs, -.12 * p.hs] }); }); },
   braids: (p) => { parted(p, [.35, .3, -.18]); bangs(p, 'pony', { keep: (r, t, m) => brow3(t, m) && t.y > .38 }); p.both((n, s) => braid(p, [[s * .37, .22, -.14], [s * .43, -.08, .1], [s * .4, -.45, .3], [s * .36, -.95, .34]], .085)); },
-  plait: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); rooted(p, -.07); braid(p, [[0, .31, -.49], [.02, -.1, -.56], [.0, -.6, -.5], [.02, -1.35, -.56]], .1); },
+  plait: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); rooted(p, -.07); braid(p, [[0, .31, -.49], [.02, -.1, -.62], [.0, -.6, -.72], [.02, -1.35, -.82]], .1); },
   topknot: (p) => { scalp(p); comb(p, toTie(V(0, 1.02, -.16), 0, 1, 24)); knot(p); },
   wuxialong: (p) => { fall(p, 'long', { keep: (r, t, m) => !brow3(t, m) }); flow(p, toTie(V(0, 1.02, -.14), 0, .36, 14, { w: LOD.q > .6 ? .05 : .09, end: .03, off: .085 })); knot(p, .9); H(p, wisps([[[V(.02, 1.04, -.14), V(.05, .96, -.5), V(.06, .62, -.74), V(.05, .1, -.74)], .05, {}], [[V(-.02, 1.04, -.14), V(-.05, .97, -.48), V(-.07, .66, -.74), V(-.07, .24, -.74)], .05, {}]], () => V(0, .3, -1), { kids: 1, wave: .02 }), m('accent', 'plain'), {}); },
 });
