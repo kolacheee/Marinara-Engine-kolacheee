@@ -39,6 +39,8 @@ export interface Hd2dTownOptions {
   statue?: boolean;
   /** An army lies before the town: few people are out. */
   siege?: boolean;
+  /** What the town's guards wear: the colours of whoever holds it (none: their setting's own). */
+  guards?: { main: string; second: string } | null;
   /** What the ways down to the town's underground are in its streets; none when nothing lies under it. */
   below?: "manhole" | "grate" | "hatch" | "well" | null;
   /** E at one of them, by its number in the town's street plan. */

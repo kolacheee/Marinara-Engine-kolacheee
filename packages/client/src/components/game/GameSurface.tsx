@@ -26,6 +26,7 @@ import {
   worldBattlefields,
   worldElementId,
   worldElementSet,
+  worldColorsWorn,
   worldKitArtFamily,
   worldSceneLike,
   type WorldElementSet,
@@ -9589,6 +9590,13 @@ function GameSurfaceComponent({
   );
   const tellingOf = useTellings(activeChatId, toldStory, everybody);
   const namesOf = useToldNames(activeChatId, toldStory);
+  /** The colors of the group whose member somebody is, by their name or what the story says of them. */
+  const inColors = (look: FigureLook | undefined, name: string, said?: string): FigureLook | undefined => {
+    const worn = gameWorld && (worldColorsWorn(gameWorld, name, true) ?? worldColorsWorn(gameWorld, said));
+    if (!worn) return look;
+    const { main, second, wear } = worn;
+    return { ...look, colours: { main, second, ...(wear === "mark" ? { mark: true } : {}) } };
+  };
   /** What is known of somebody's looks, for their figure. */
   const looksOf = (name: string): FigureLook => {
     // whoever was "Merriweather's minder" until he said "Name's Duro" is one man under both names
@@ -9602,8 +9610,12 @@ function GameSurfaceComponent({
     // a cast list the model wrote before the game is only its plan: the story's own words come first ("silver-haired" was
     // told with "a grey streak through her dark curls", Sonnet modern playtest, 2026-12-25)
     if (!npc?.imageAppearance && npc?.descriptionSource === "model")
-      return { ...withTold(told({ ...(known.fem === undefined ? {} : { fem: known.fem }) }), known), ...as };
-    return { ...told(known), ...as };
+      return inColors(
+        { ...withTold(told({ ...(known.fem === undefined ? {} : { fem: known.fem }) }), known), ...as },
+        name,
+        npc.description,
+      )!;
+    return inColors({ ...told(known), ...as }, name, npc?.description)!;
   };
   // Where a card leaves open whether they are a man or a woman, or how they look, they are as the story says.
   const membersTold = useMemo(
@@ -9835,7 +9847,7 @@ function GameSurfaceComponent({
     const story = toldStory.slice(0, messages.slice(0, end + 1).filter(isTold).length);
     return JSON.stringify(
       foes.map(([name, said]): [string, FoeTelling] => {
-        const look = foeLook(name, story, said, everybody, names);
+        const look = inColors(foeLook(name, story, said, everybody, names), name, said);
         return [
           name,
           {
@@ -9847,7 +9859,7 @@ function GameSurfaceComponent({
       }),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `messages` changes with every word of a reply
-  }, [foeNames, toldStory, combatStartMessageId, everybody]);
+  }, [foeNames, toldStory, combatStartMessageId, everybody, gameWorld]);
   // A foe the story had already shown or let speak is that same person in the fight, not somebody new of their kind.
   const foeSheets = JSON.stringify(
     (JSON.parse(foeTellings) as Array<[string, FoeTelling]>).flatMap(([name, telling]) => {

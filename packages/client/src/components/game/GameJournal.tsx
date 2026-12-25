@@ -1096,7 +1096,16 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
         shown.standing.length
           ? shown.standing.map((each) => (
               <div key={each.group} className={cn(row, "flex items-center justify-between gap-2")}>
-                <span>{each.group}</span>
+                <span className="flex items-center gap-2">
+                  {each.colors ? (
+                    <span aria-hidden className="flex h-3 w-3 shrink-0 overflow-hidden border border-white/20">
+                      {each.colors.map((color) => (
+                        <span key={color} className="h-full w-1/2" style={{ backgroundColor: color }} />
+                      ))}
+                    </span>
+                  ) : null}
+                  {each.group}
+                </span>
                 <span className="text-white/45">{localizeUi(`ui.game.worldview.standingBands.${each.band}`)}</span>
               </div>
             ))

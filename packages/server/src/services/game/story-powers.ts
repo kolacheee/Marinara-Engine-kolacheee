@@ -38,6 +38,7 @@ export function briefWithStoryPowers(
         ...(setup.seat ? { seat: setup.seat } : {}),
         ...(faction.goal ? { note: faction.goal } : {}),
         ...(faction.hidden ? { hidden: true } : {}),
+        ...(faction.colors ? { colors: faction.colors.slice(0, 60) } : {}),
         allies: [],
         rivals: [],
       },

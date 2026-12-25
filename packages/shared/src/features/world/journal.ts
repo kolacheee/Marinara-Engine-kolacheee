@@ -19,6 +19,7 @@ import {
 } from "./ledger.js";
 import type { WorldPlace } from "./compile.js";
 import { worldTravelDays } from "./engine.js";
+import { worldGroupColors } from "./group-colors.js";
 import { worldDeedsPast, worldMonuments, worldTalesHere } from "./legend.js";
 import { worldWarFronts, worldWarKnown, worldWarNow, worldWarTakenHeard } from "./war.js";
 
@@ -27,7 +28,7 @@ export interface WorldJournal {
   where: string[];
   renown: WorldRenownBand;
   /** The groups the party has dealt with, the strongest feelings first. */
-  standing: Array<{ group: string; band: WorldStandingBand }>;
+  standing: Array<{ group: string; band: WorldStandingBand; colors?: [string, string] }>;
   /** What the party has done, latest last. */
   deeds: Array<{ place: string; text: string }>;
   /** The news that has reached the party, newest first: how many of the setting's days ago (`day`, `days`:
@@ -72,7 +73,7 @@ export interface WorldWarHeard {
   ahead?: string;
   taken: Array<{ place: string; by: string; burned: boolean }>;
   /** Whose army is before which settlement, or on its way there. */
-  fronts: Array<{ placeId: string; place: string; by: string; siege: boolean; streets?: true }>;
+  fronts: Array<{ placeId: string; place: string; by: string; siege: boolean; streets?: true; color?: string }>;
 }
 
 /** The war as the party knows it where it is: a war is common talk within a week, a siege is known once word has had
@@ -135,7 +136,14 @@ export function worldJournal(game: GameWorld, present: WorldPresent, at: { name?
     standing: Object.entries(present.standing)
       .filter(([group]) => !present.gone.includes(group))
       .sort(([, a], [, b]) => Math.abs(b) - Math.abs(a))
-      .map(([group, value]) => ({ group, band: worldStandingBand(value) })),
+      .map(([group, value]) => {
+        const colors = worldGroupColors(game, group, present);
+        return {
+          group,
+          band: worldStandingBand(value),
+          ...(colors ? { colors: [colors.main, colors.second] as [string, string] } : {}),
+        };
+      }),
     deeds: present.deeds
       .flatMap(({ placeId, text }) => {
         const where = nameOf(placeId);

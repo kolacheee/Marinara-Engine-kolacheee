@@ -5,6 +5,8 @@
 import { worldFigurePeoples } from "@marinara-engine/shared";
 
 export interface FigureLook {
+  /** The colours of the group they serve (shared group-colors.ts); a mark is only a sash. */
+  colours?: { main: string; second: string; mark?: boolean };
   /** The name their face, hair and build are made from, for somebody the story knew by another one before. */
   as?: string;
   /** Somebody of the town, in its everyday clothes, rather than an adventurer. */

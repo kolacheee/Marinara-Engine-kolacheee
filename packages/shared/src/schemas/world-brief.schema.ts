@@ -73,6 +73,8 @@ const briefGroup = z
     seat: placeName.optional(),
     /** What it wants, in one line. */
     note: promptSafeText(240).optional(),
+    /** What its members wear, as the setting has it ("black and rose"); none told, group-colors.ts draws them. */
+    colors: promptSafeText(60).optional(),
     /** Ordinary people don't know it exists: the player's Journal is silent on it until the party has dealt with it. */
     hidden: z.boolean().optional(),
     allies: z.array(placeName).max(8).default([]),

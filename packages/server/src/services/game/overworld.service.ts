@@ -125,7 +125,9 @@ import {
   worldTownHd2dKeptWith,
   worldMonuments,
   worldWarTakenHeard,
+  worldTownColors,
   worldTownHd2dPlanned,
+  worldGroupColors,
   worldTownHd2dSpec,
   worldTownHd2dSpotSchema,
   worldTownHd2dSpotsFromMetadata,
@@ -2968,7 +2970,11 @@ export function createOverworld(db: DB) {
     }
     const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(chatId, meta, world);
     const monuments = present ? Object.keys(worldMonuments(present)) : [];
-    const fronts = worldWarHeard(world, present, here ?? undefined)?.fronts ?? [];
+    const fronts = (worldWarHeard(world, present, here ?? undefined)?.fronts ?? []).map((front) => {
+      const colors = worldGroupColors(world, front.by, present);
+      return colors ? { ...front, color: colors.main } : front;
+    });
+    const guards = here ? worldTownColors(world, present, here) : undefined;
     const locked = Object.fromEntries([...locks].filter(([, lock]) => lock === "sealed"));
     const hidden = new Set([...locks].filter(([, lock]) => lock === "hidden").map(([id]) => id));
     const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime) ?? createInitialTime());
@@ -3125,6 +3131,8 @@ export function createOverworld(db: DB) {
           return kept.length ? { towns: Object.fromEntries(kept.map((each) => [each.settlementId, each.spec])) } : {};
         })(),
         ...(monuments.length ? { monuments } : {}),
+        // What the town's guards wear: the colors of whoever holds it (group-colors.ts).
+        ...(guards ? { guards: { town: here, main: guards.main, second: guards.second } } : {}),
         // Only when the story holds a place at a season (1.351).
         ...(Object.keys(seasons).length ? { seasons } : {}),
         // Only when the Game Master holds a place at night, dusk or day (environment.ts).

@@ -1251,6 +1251,8 @@ export interface OverworldState {
   townPlaced?: Record<string, Array<{ name?: string; role?: string; use?: string; kind?: string; near?: string }>>;
   /** The towns with a statue to the party in the square (world/legend.ts). */
   monuments?: string[];
+  /** What the guards of the town the party is in wear: the colors of whoever holds it. */
+  guards?: { town: string; main: string; second: string };
   /** The places the story holds at a season whatever the day (1.351), by place id; none: the day's. */
   seasons?: Record<string, WorldSeason>;
   /** Places the Game Master holds at night, dusk or day (environment.ts), by place id (`*` everywhere). */
