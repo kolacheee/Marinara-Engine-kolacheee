@@ -539,18 +539,24 @@ export function worldWalkText(game: GameWorld, walk: WorldWalk, met = false): st
   const name = (id: string) => world.places.find((place) => place.id === id)?.name ?? id;
   const ways = walk.ways.map((id) => kit.travel.find((way) => way.id === id)?.label ?? id).join(" and ");
   const trip = `${worldTripDays(kit, walk.days)}${ways ? ` by ${ways}` : ""}${walk.by ? `${ways ? ", then " : ", "}${walk.by}` : ""}`;
+  // A trip of 41 hours was told with no night in it (Sonnet company playtest, 2026-12-25).
+  const slept = Math.floor(walk.days);
+  const nights =
+    slept > 0
+      ? ` It slept ${slept === 1 ? "one night" : `${slept} nights`} on the way: give a sentence or two to a night of it, ${kit.scale === "sector" ? "aboard" : "at its camp or under some roof by the road"}.`
+      : "";
   const wild = worldWalkWild(game, walk);
   if (wild && walk.by)
     return `On the overworld, the party has travelled from ${name(walk.from)} (${trip}) and now stands in the wild, ${wild}. That time is counted already: tell the crossing and where the party is now, out in the open (not in any settlement), and do not record that time again.`;
   if (wild)
-    return `On the overworld, the party has roamed out from ${name(walk.from)} across the land (${trip}) and now stands in the wild, ${wild}. It was bound for no place, so name no destination it was heading to. That time is counted already: tell the journey and where the party is now, out in the open (not in any settlement), and do not record those days again.`;
+    return `On the overworld, the party has roamed out from ${name(walk.from)} across the land (${trip}) and now stands in the wild, ${wild}. It was bound for no place, so name no destination it was heading to. That time is counted already: tell the journey and where the party is now, out in the open (not in any settlement), and do not record those days again.${nights}`;
   // Walked about by hand and back at the gates: no road to anywhere was taken (Sonnet screens playtest, 2026-12-24: "a
   // two-day road trip" toward the next town was told of it).
   if (walk.from === walk.to && !walk.ways.length && !walk.by)
     return `On the overworld, the party has walked about the country around ${name(walk.from)} (${trip}) and is back in ${name(walk.to)}. It set out for no other place. That time is counted already: say in a sentence that it is back, go on in ${name(walk.to)}, and do not record that time again.`;
   return walk.from === walk.to
-    ? `On the overworld, the party has travelled out from ${name(walk.from)} and back (${trip}). That time is counted already: tell how the trip went and what the party finds back in ${name(walk.to)}, and do not record those days again.`
-    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). That time is counted already: tell the end of the journey and the arrival in ${name(walk.to)}, and do not record those days again.${
+    ? `On the overworld, the party has travelled out from ${name(walk.from)} and back (${trip}). That time is counted already: tell how the trip went and what the party finds back in ${name(walk.to)}, and do not record those days again.${nights}`
+    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). That time is counted already: tell the end of the journey and the arrival in ${name(walk.to)}, and do not record those days again.${nights}${
         // The map already has the party there: a roadside place named for the fight would leave the story somewhere
         // else (playtest, 2026-12-22: a walk home met foes in "Drenmar Wood", and the company pane stayed there).
         met
