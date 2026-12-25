@@ -4,7 +4,7 @@
 import './textured-hair.js';
 import { LOD, loft, sheet, tube, ball, wisps, smooth, pulledGeo } from './anime.js';
 import { torso, legs, boots, arms, band, drape, frill } from './cast.js';
-import { hairdoGeo, HAIRDOS } from './hairdo.js';
+import { combed, crowned, hairdoGeo, HAIRDOS, layered, some, spot, together } from './hairdo.js';
 import { DETAIL, OUTFITS, TAILOR, TILED } from './folk.js';
 const { V, S6, lerp, m, detail, H, HM, CAP, SK, FR, hair, cap, mass, fringe, loose, framing, kicks, skirt, shoes, pulled, braid, HAIR, HAT, TOP, BOTTOM, EXTRA } = TAILOR;
 const GLOW = { kind: 3 }, PI = Math.PI;
@@ -254,33 +254,62 @@ Object.assign(EXTRA, {
   hivis: (p) => { torso(p, m('accent', 'plain'), { g: .036, hem: .004 }); for (const y of [.12, .2]) p.add('body', loft([[y, .148 + y * .06, .118, .112], [y + .035, .15 + y * .06, .12, .113]], { cap: 0, seg: 30 }), m('metal', 'plain')); },
 });
 // The hairstyles read off real hair models: a cap for the scalp, their locks over it. Blunt cuts end square.
-const BLUNT = ['bob', 'roundbob', 'longfringe'], scalp = (p, mat) => cap(p, mat ? .036 : .04, (x) => .79 - 1.3 * x * x, .14, mat, mat && 2), from = (p, name, o) => H(p, hairdoGeo(name, o), HM, { kind: 2 });
-for (const name of HAIRDOS) HAIR[name] = (p) => { scalp(p); from(p, name, BLUNT.includes(name) ? { tip: .8, point: 3.4, soft: .62 } : {}); };
+const BLUNT = ['bob', 'roundbob', 'longfringe'], LINE = (x) => .79 - 1.9 * x * x, LOW = (front) => lerp(.14, .33, smooth(-.5, -.1, front)), scalp = (p, mat, low = 0) => cap(p, mat ? .036 : .04, (x) => LINE(x) - low, LOW, mat, mat && 2);
+const from = (p, name, o) => H(p, hairdoGeo(name, o), HM, { kind: 2 }), comb = (p, list, o) => from(p, layered(combed(list)), { all: 1, sway: .2, ...o }), SIDES = [1, -1];
+/** the hairline: t = 0 over the nose, 1 at the middle of the nape */
+const EDGE = [[0, .8], [.06, .785], [.11, .72], [.15, .62], [.175, .5], [.215, .52], [.27, .53], [.31, .4], [.34, .27], [.4, .19], [.5, .17]];
+const edge = (t, side, off = 0) => { const f = Math.min(EDGE.length - 1.001, t * (EDGE.length - 1)), i = Math.floor(f), k = f - i; return spot(lerp(EDGE[i][0], EDGE[i + 1][0], k), lerp(EDGE[i][1], EDGE[i + 1][1], k), side, off); };
+const span = (n, a, b, f) => Array.from({ length: n }, (_, i) => f(lerp(a, b, n > 1 ? i / (n - 1) : .5), i)), many = (n) => (LOD.q > .6 ? n : Math.ceil(n * .6));
+/** hair combed from the hairline (from t = a to b, see edge) up or back to where it is tied */
+const toTie = (tie, a = 0, b = 1, n = 17, o = {}) => SIDES.flatMap((s) => span(many(n), a, b, (t, i) => ({ from: edge(t, s), to: V(tie.x + s * .02, tie.y + (i % 3 - 1) * .012, tie.z), w: LOD.q > .6 ? .082 : .11, end: .036, off: .042 + (i % 2) * .008, rise: .012 + (i % 3) * .006, deep: (i % 3) * .12, ...o })));
+/** short hair lying close on the sides and the back, falling a little backwards, the lowest first */
+const layers = (rows) => SIDES.flatMap((s) => rows.flatMap((y, j) => span(many(12), y > .6 ? .15 : .19, .5, (t, i) => { const h = ((i * 5 + j * 3) * .618) % 1, low = Math.max(y + (h - .5) * .12, t < .24 ? .3 : t < .32 ? .5 : .15), a = t + (j % 2) * .014; return { from: spot(Math.min(.5, a - .012), Math.min(.93, low + .36), s), to: spot(Math.min(.51, a + .022 + h * .014), low, s), w: LOD.q > .6 ? .05 : .08, end: .044, off: .044 + j * .006, rise: .008, deep: (i % 3) * .12 }; })));
+/** a style with its locks in the order they fall; those whose own locks begin low on the skull get a crown of them on top */
+const CROWNED = ['long', 'wavy', 'longfringe', 'roundbob', 'bob', 'lob', 'oneside', 'sweptlong'], FRINGED = ['crop', 'bob', 'roundbob', 'longfringe', 'pony', 'tousled', 'messybun', 'bun', 'topbun'], BLUNTLY = { tip: .8, point: 3.4, soft: .62 }, fell = new Map();
+const FULL = (r, t, m) => brow3(t, m) && t.y > .4; // a whole fringe, for the blunt bobs whose own has gaps
+const STYLE = { bob: () => together(some('bob', (...q) => !FULL(...q)), some('longfringe', FULL)), roundbob: () => together(some('roundbob', (...q) => !FULL(...q)), some('longfringe', FULL)), pony: () => some('pony', NAPE), messybun: () => some('messybun', NAPE), topbun: () => some('topbun', (r, t, m) => Math.max(r.y, m.y, t.y) > .42), tied: () => some('tied', (r, t, m) => t.y < .86 || m.y < .9) }, NAPE = (r, t, m) => Math.max(r.y, m.y, t.y) > .42 || m.z < -.66;
+const fallen = (name) => { if (!fell.has(name)) { const own = STYLE[name]?.() ?? name, top = CROWNED.includes(name) ? crowned(own) : null, all = layered(top ? together(top, own) : own); fell.set(name, [all.slice(top?.length ?? 0), top && all.slice(0, top.length)]); } return fell.get(name); };
+const fall = (p, name, o = {}) => { const [own, top] = fallen(name); scalp(p, undefined, FRINGED.includes(name) ? .08 : 0); from(p, own, o); if (top) from(p, top, { ...o, tip: .3, point: 1.5, all: 1, keep: null }); };
+for (const name of HAIRDOS) HAIR[name] = (p) => fall(p, name, BLUNT.includes(name) ? BLUNTLY : name === 'tied' ? { snug: .075 } : {});
 // ...and more put together from pieces of them
 const TIE = (root) => root.z < -.3 && root.y > .6, hangs = (tip, mid) => tip.y < .12 || mid.z < -.6, brow3 = (tip, mid) => tip.z > .1 && mid.y > .45;
-const drawnBack = (p) => { scalp(p); from(p, 'highpony', { keep: (r, t, m) => !hangs(t, m) && !brow3(t, m) }); }, bangs = (p, name, o) => from(p, name, { keep: (r, t, m) => brow3(t, m) && t.y > -.1, ...o });
+const bangs = (p, name, o) => from(p, name, { keep: (r, t, m) => brow3(t, m) && t.y > .2, snug: .12, ...o });
+/** a round of wound hair */
+const wound = (x, y, z) => { const g = ball(x, y, z), U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * 2, .3 + U.getY(i) * .5); return g; };
+/** a parting down the middle, each half combed to its own side */
+const parted = (p, tie) => { scalp(p); const L = []; for (const s of SIDES) { const to = V(s * tie[0], tie[1], tie[2]), one = (q, i, o) => L.push({ from: q, to: V(to.x, to.y + (i % 3 - 1) * .02, to.z + (i % 2) * .02), w: LOD.q > .6 ? .066 : .095, end: .04, off: .044 + (i % 2) * .008, rise: .02 + (i % 3) * .006, deep: (i % 3) * .12, ...o });
+  if (tie[1] > .5) span(many(7), .02, .2, (t, i) => one(edge(t, s), i, { via: spot(.2, .84, s) })); span(many(21), 0, 1, (t, i) => one(V(s * -.03, .55 + .46 * Math.cos(t * 2.9 - .45), -.03 - .46 * Math.sin(t * 2.9 - .45)), i)); } comb(p, L); };
+const drawnBack = (p) => { scalp(p); comb(p, toTie(V(0, .8, -.5), .1, 1, 17)); from(p, 'highpony', { keep: (r, t, m) => !hangs(t, m) && !brow3(t, m) }); H(p, wound(.075, .075, .05), HM, { at: [0, .81 * p.hs, -.5 * p.hs], kind: 2 }); };
 const swinging = (p, s) => from(p, 'pony', { sway: 1.4, keep: (r, t, m) => TIE(r) && t.y < .12, mirror: s < 0, move: (q) => { const x = q.x * s, z = q.z + .41; return q.set(s * (.42 - z * .75), q.y - .04, -.12 + x * s); } });
 Object.assign(HAIR, {
-  twintails: (p) => { drawnBack(p); bangs(p, 'long'); p.both((n, s) => { swinging(p, s); H(p, ball(.085, .085, .085), m('accent', 'plain'), { at: [s * .43 * p.hs, .86 * p.hs, -.12 * p.hs] }); }); },
-  braids: (p) => { drawnBack(p); bangs(p, 'long'); p.both((n, s) => braid(p, [[s * .36, .12, .08], [s * .43, -.12, .16], [s * .4, -.45, .3], [s * .36, -.95, .34]], .085)); },
-  plait: (p) => { scalp(p); from(p, 'lowbun', { keep: (r, t, m) => !hangs(t, m) || t.z > .1 }); braid(p, [[0, .3, -.55], [.02, -.1, -.56], [.0, -.6, -.5], [.02, -1.35, -.56]], .1); },
+  twintails: (p) => { parted(p, [.36, .86, -.12]); bangs(p, 'long'); p.both((n, s) => { swinging(p, s); H(p, ball(.085, .085, .085), m('accent', 'plain'), { at: [s * .43 * p.hs, .86 * p.hs, -.12 * p.hs] }); }); },
+  braids: (p) => { parted(p, [.35, .3, -.18]); bangs(p, 'pony', { keep: (r, t, m) => brow3(t, m) && t.y > .38 }); p.both((n, s) => braid(p, [[s * .37, .22, -.14], [s * .43, -.08, .1], [s * .4, -.45, .3], [s * .36, -.95, .34]], .085)); },
+  plait: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); braid(p, [[0, .3, -.55], [.02, -.1, -.56], [.0, -.6, -.5], [.02, -1.35, -.56]], .1); },
   undercut: (p) => { scalp(p, CAP); from(p, 'sweptback', { keep: (r, t, m) => Math.max(r.y, m.y) > .78 && m.z > -.4 }); },
-  asym: (p) => { scalp(p); from(p, 'bob', { tip: .75, point: 3, soft: .7, move: (q) => { const k = smooth(.5, 0, q.y); q.y -= k * .5 * smooth(-.05, .3, q.x); q.y += k * .06 * smooth(.05, -.3, q.x); return q; } }); },
-  topknot: (p) => { scalp(p); from(p, 'manbun', { keep: (r, t, m) => m.z > -.44 && t.z > -.46 }); knot(p); },
-  slick: (p) => { scalp(p); from(p, 'manbun', { keep: (r, t, m) => m.z > -.44 && t.z > -.46 }); },
-  wuxialong: (p) => { scalp(p); from(p, 'long', { keep: (r, t, m) => !brow3(t, m) }); from(p, 'highpony', { keep: (r, t, m) => !hangs(t, m) && r.z > -.1 }); knot(p, .9); H(p, wisps([[[V(.02, 1.04, -.14), V(.05, .96, -.5), V(.06, .62, -.74), V(.05, .1, -.74)], .05, {}], [[V(-.02, 1.04, -.14), V(-.05, .97, -.48), V(-.07, .66, -.74), V(-.07, .24, -.74)], .05, {}]], () => V(0, .3, -1), { kids: 1, wave: .02 }), m('accent', 'plain'), {}); },
+  asym: (p) => { fall(p, 'bob', { tip: .75, point: 3, soft: .7, move: (q) => { const k = smooth(.5, 0, q.y); q.y -= k * .5 * smooth(-.05, .3, q.x); q.y += k * .06 * smooth(.05, -.3, q.x); return q; } }); },
+  topknot: (p) => { scalp(p); comb(p, toTie(V(0, .95, -.36), 0, 1, 24)); knot(p); },
+  slick: (p) => { scalp(p); comb(p, toTie(V(0, .6, -.56), 0, 1, 24)); H(p, wound(.1, .08, .05), HM, { at: [0, .58 * p.hs, -.55 * p.hs], kind: 2 }); },
+  wuxialong: (p) => { fall(p, 'long', { keep: (r, t, m) => !brow3(t, m) }); from(p, 'highpony', { keep: (r, t, m) => !hangs(t, m) && r.z > -.1 }); knot(p, .9); H(p, wisps([[[V(.02, 1.04, -.14), V(.05, .96, -.5), V(.06, .62, -.74), V(.05, .1, -.74)], .05, {}], [[V(-.02, 1.04, -.14), V(-.05, .97, -.48), V(-.07, .66, -.74), V(-.07, .24, -.74)], .05, {}]], () => V(0, .3, -1), { kids: 1, wave: .02 }), m('accent', 'plain'), {}); },
 });
 /** the same locks, curled: they swing in and out on their way down. k = how far, turns = how often, low = how much shorter they get */
 const curling = (k, turns, low = 1) => (q) => { const a = Math.atan2(q.x, q.z), free = smooth(.92, .6, q.y), w = Math.sin(q.y * turns + Math.sin(a * 5) * 1.3) * k * free, l = Math.hypot(q.x, q.z) || 1; q.x += q.x / l * w + q.z / l * w * .6; q.z += q.z / l * w - q.x / l * w * .6; if (q.y < .4) q.y = .4 - (.4 - q.y) * low; return q; };
+const short = (p) => comb(p, layers([.17, .3, .42, .54, .66]), { tip: .5 });
+for (const name of ['sidepart', 'quiff', 'crop', 'sweptback']) HAIR[name] = (p) => { short(p); fall(p, name); };
 Object.assign(HAIR, {
-  bun: (p) => { scalp(p); from(p, 'bun'); H(p, ball(.16, .13, .1), HM, { at: [0, .13 * p.hs, -.46 * p.hs], kind: 2 }); }, // the inside of its loops
-  coiled: (p) => { drawnBack(p); bangs(p, 'pony'); for (const s of [-1, 1]) { H(p, ball(.15, .16, .14), HM, { at: [s * .23 * p.hs, 1.04 * p.hs, -.12 * p.hs], rot: [0, 0, s * -.3] }); H(p, band(-.02, .115, .115, .115, .03, .05), m('accent', 'plain'), { at: [s * .195 * p.hs, .95 * p.hs, -.1 * p.hs], rot: [0, 0, s * -.35] }); } },
-  marcel: (p) => { scalp(p); from(p, 'topbun', { keep: (r, t, m) => Math.max(r.y, t.y, m.y) < 1.02 && t.y > .1 }); },
-  wavy: (p) => { scalp(p); from(p, 'wavy', { move: (q) => { const face = smooth(.12, .3, q.z) * smooth(.78, .6, q.y) * smooth(-.1, .1, q.y); if (face > 0) q.x = lerp(q.x, Math.sign(q.x || 1) * Math.max(Math.abs(q.x), .27), face); return q; } }); }, // no lock lies over an eye
-  waves: (p) => { scalp(p); from(p, 'sweptlong', { rows: 20, move: curling(.03, 15, .75) }); },
-  shortwaves: (p) => { scalp(p); from(p, 'tousled', { rows: 16, move: curling(.03, 19) }); },
-  curls: (p) => { scalp(p); from(p, 'shag', { rows: 20, move: curling(.045, 21, 1.15) }); },
-  curlypony: (p) => { const curl = curling(.05, 19); scalp(p); from(p, 'pony', { rows: 20, move: (q) => (q.z < -.5 && q.y < .8 ? curl(q) : q) }); },
-  bigcurls: (p) => { scalp(p); from(p, 'lob', { rows: 24, move: curling(.055, 17, 1.7) }); },
+  manbun: (p) => { comb(p, toTie(V(0, .9, -.48), 0, 1, 24)); fall(p, 'manbun'); },
+  pony: (p) => { comb(p, toTie(V(0, .92, -.42), 0, 1, 22)); fall(p, 'pony'); H(p, wound(.07, .07, .06), HM, { at: [0, .94 * p.hs, -.43 * p.hs], kind: 2 }); },
+  highpony: (p) => { comb(p, toTie(V(0, .8, -.5), 0, 1, 22)); fall(p, 'highpony'); H(p, wound(.075, .075, .06), HM, { at: [0, .82 * p.hs, -.5 * p.hs], kind: 2 }); },
+  messybun: (p) => { comb(p, toTie(V(0, .86, -.47), 0, 1, 22)); fall(p, 'messybun'); H(p, wound(.13, .12, .1), HM, { at: [0, .87 * p.hs, -.56 * p.hs], kind: 2 }); from(p, 'topbun', { all: 1, keep: (r, t, m) => Math.min(r.y, t.y) > .98 && m.y > 1.08, move: (q) => q.set(q.x, .87 + (q.z + .42) * .9, -.5 - (q.y - 1.06) * .8) }); },
+});
+Object.assign(HAIR, {
+  bun: (p) => { fall(p, 'bun'); H(p, wound(.16, .13, .1), HM, { at: [0, .13 * p.hs, -.46 * p.hs], kind: 2 }); }, // the inside of its loops
+  coiled: (p) => { drawnBack(p); bangs(p, 'pony'); for (const s of [-1, 1]) { H(p, wound(.15, .16, .14), HM, { at: [s * .23 * p.hs, 1.04 * p.hs, -.12 * p.hs], rot: [0, 0, s * -.3] }); H(p, band(-.02, .115, .115, .115, .03, .05), m('accent', 'plain'), { at: [s * .195 * p.hs, .95 * p.hs, -.1 * p.hs], rot: [0, 0, s * -.35] }); } },
+  marcel: (p) => { scalp(p, undefined, .08); H(p, wound(.2, .06, .16), HM, { at: [0, .96 * p.hs, -.26 * p.hs], rot: [-.5, 0, 0], kind: 2 }); from(p, fallen('topbun')[0], { keep: (r, t, m) => Math.max(r.y, t.y, m.y) < 1.02 && t.y > .1 }); },
+  wavy: (p) => { fall(p, 'wavy', { move: (q) => { const face = smooth(.12, .3, q.z) * smooth(.78, .6, q.y) * smooth(-.1, .1, q.y); if (face > 0) q.x = lerp(q.x, Math.sign(q.x || 1) * Math.max(Math.abs(q.x), .27), face); return q; } }); }, // no lock lies over an eye
+  waves: (p) => { fall(p, 'sweptlong', { rows: 20, move: curling(.03, 15, .75) }); },
+  shortwaves: (p) => { fall(p, 'tousled', { rows: 16, move: curling(.03, 19) }); },
+  curls: (p) => { fall(p, 'shag', { rows: 20, move: curling(.045, 21, 1.15) }); },
+  curlypony: (p) => { const curl = curling(.05, 19); comb(p, toTie(V(0, .92, -.42), 0, 1, 22)); fall(p, 'pony', { rows: 20, move: (q) => (q.z < -.5 && q.y < .8 ? curl(q) : q) }); },
+  bigcurls: (p) => { fall(p, 'lob', { rows: 24, move: curling(.055, 17, 1.7) }); },
 });
 export { dress };
