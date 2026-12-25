@@ -5,7 +5,8 @@ import { person, Solo, TAILOR } from "./folk.js";
 import { shapeOf } from "./body.js";
 import { foe } from "./foes.js";
 import { PARTIES } from "./party.js";
-import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from "./recipe.js";
+import { PEOPLES, makeKin } from "./peoples.js";
+import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, dice, figureOf, recipeOf, toggle, wear } from "./recipe.js";
 
 const { SLOT } = TAILOR;
 /** whose wardrobe each setting dips into, and what companions of the fantasy one are */
@@ -426,7 +427,10 @@ export function dressed(kit, L, make, me) {
               : L.height === "small"
                 ? 0.76
                 : 1);
-  const F = figureOf(cleanRecipe({ ...R, shape, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
+  let F = figureOf(cleanRecipe({ ...R, shape, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
+  // one of another people: the same clothes and bearing on them
+  if (typeof L.race === "string" && Object.hasOwn(PEOPLES, L.race) && !R.race)
+    F = makeKin(F, L.race, dice(seedOf(col.skin + col.hair + R.face.eye)), { fem: R.fem, kid, old: L.old });
   // a sword goes in its sheath outside fights; a spear or a bow stays in the hand
   return {
     ...F,

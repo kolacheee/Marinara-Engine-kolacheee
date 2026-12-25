@@ -7,6 +7,8 @@ export interface FigureLook {
   as?: string;
   /** Somebody of the town, in its everyday clothes, rather than an adventurer. */
   folk?: boolean;
+  /** Another people than humans: a key of folk3d/peoples.js PEOPLES. */
+  race?: string;
   /** Works at a forge. */
   smith?: boolean;
   fem?: boolean;

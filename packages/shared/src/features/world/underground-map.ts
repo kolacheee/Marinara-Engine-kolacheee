@@ -42,12 +42,27 @@ const FURNISHED: Record<UndergroundUse, readonly string[]> = {
   inn: ["trade_counter", "table", "hearth", "table", "stores"],
   beds: ["beds", "beds", "lamp", "beds", "beds"],
   head: ["house", "table", "lamp"],
-  farm: ["farm", "water_tank", "farm", "farm"],
+  farm: ["farm", "pen", "water_tank", "farm", "farm"],
   homes: ["house", "house", "house_block", "clothesline", "house"],
   shrine: ["shrine", "statue", "lamp"],
   work: ["stores", "lamp", "stores"],
   stores: ["stores", "water_tank", "stores", "lamp"],
 };
+/** Only where nobody is left alive. */
+const OF_THE_DEAD = new Set(["last_supper"]);
+/** A bunker's own halls and tables: nobody puts up a market under an air filter. */
+const BUNKER_HALL: readonly string[] = [
+  "house",
+  "serving_hatch",
+  "table",
+  "shelves",
+  "stores",
+  "house",
+  "trade_counter",
+  "lockers",
+  "table",
+  "farm",
+];
 /** Where a style's own pieces go: with the head of the place, in the hall, and at work. */
 const OWN_ROOMS: readonly UndergroundUse[] = ["head", "hall", "work", "farm", "shrine", "gate"];
 
@@ -198,7 +213,10 @@ export function undergroundHomeMap(input: {
   };
   // What only this style has first: it is what tells the place from another.
   const own = Object.entries(UNDERGROUND_PIECES)
-    .filter(([, piece]) => piece.styles?.includes(style.id) && !["span", "street"].includes(piece.kind))
+    .filter(
+      ([name, piece]) =>
+        piece.styles?.includes(style.id) && !["span", "street"].includes(piece.kind) && !OF_THE_DEAD.has(name),
+    )
     .map(([name]) => name)
     .sort(() => random() - 0.5);
   own.slice(0, 9).forEach((name, index) => {
@@ -209,7 +227,11 @@ export function undergroundHomeMap(input: {
     }
   });
   rooms.forEach((room, index) => {
-    const names = FURNISHED[infos[index]!.use];
+    // (nobody hangs their washing in a king's hall, and only in the hall of the poor)
+    const { use } = infos[index]!;
+    const names = (use === "hall" && style.set === "bunker" ? BUNKER_HALL : FURNISHED[use]).filter(
+      (name) => name !== "clothesline" || use !== "hall" || style.wealth === "poor",
+    );
     const most = Math.max(2, Math.floor((room.w * room.h) / 7));
     names.slice(0, most).forEach((name) => put(room, name));
   });

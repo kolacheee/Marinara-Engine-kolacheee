@@ -9939,12 +9939,13 @@ function GameSurfaceComponent({
   const boardPlace = useMemo<BoardPlace>(
     () => ({
       dungeonSet: boardDungeonSet,
+      dungeonStyle: keptDungeonMap?.style ?? null,
       town: boardInTown,
       family: artFamily,
       kitId: gameKit?.id ?? null,
       light: boardLight,
     }),
-    [boardDungeonSet, boardInTown, artFamily, gameKit?.id, boardLight],
+    [boardDungeonSet, keptDungeonMap?.style, boardInTown, artFamily, gameKit?.id, boardLight],
   );
   const dungeonShown =
     dungeonMapOpen && chatMeta.gameDungeonView !== "scene" && !experienceOwnsGame && !combatUiActive && !replayActive;

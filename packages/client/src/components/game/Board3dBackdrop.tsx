@@ -125,6 +125,8 @@ export const board3dStand = (turn: number) => `rotateZ(${-turn * 90}deg) rotateX
  *  set: the board is that dungeon's own walls, floor and props), else whether the party is in a town. */
 export interface BoardPlace {
   dungeonSet: string | null;
+  /** An underground place's own look (shared world/underground-looks.ts). */
+  dungeonStyle?: string | null;
   town: boolean;
   /** The setting's art family and kit id: a town board is built in that setting's street kit (else medieval). */
   family?: string | null;
@@ -319,6 +321,7 @@ export function Board3dBackdrop({
     environment,
     boardPack,
     place.dungeonSet,
+    place.dungeonStyle,
     place.town,
     place.family,
     place.kitId,

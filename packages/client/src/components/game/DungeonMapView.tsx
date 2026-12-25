@@ -40,8 +40,10 @@ import {
   useDungeonWalk,
   useOverworld,
 } from "../../hooks/use-game";
+import { belowLook } from "../../lib/below-look";
 import { figureLook, type FigureLook } from "../../lib/figure-look";
 import { personSheet } from "../../lib/person-sheet";
+import { femByName } from "../../lib/told-look";
 import { useCarried, useShopTrade } from "../../hooks/use-shop-trade";
 import { GameShop } from "./ShopCounter";
 import { useChat } from "../../hooks/use-chats";
@@ -461,7 +463,8 @@ export function DungeonMapView({
       (JSON.parse(standingKey) as Array<[string, string, number, number]>).map(([id, name, x, y]) => {
         const person = folk?.people.find((each) => each.id === id);
         const drawn = person ? figureLook(worldPersonLook(person)) : {};
-        return { id, x, y, sheet: personSheet(game?.kit.id, name, { ...drawn, ...lookOf?.(name) }) ?? null };
+        const worn = person && folk ? belowLook(folk.style, person.role, name, drawn.fem ?? femByName(name)) : {};
+        return { id, x, y, sheet: personSheet(game?.kit.id, name, { ...worn, ...drawn, ...lookOf?.(name) }) ?? null };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the looks are read when somebody comes or goes
     [standingKey, folk, game],

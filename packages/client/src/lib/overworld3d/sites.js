@@ -18,7 +18,7 @@ import * as STY from './styles.js';
 import * as decor from './decor.js';
 import { abbey } from './grand-medieval.js';
 import { bunker } from './grand-settings.js';
-import { portal, mine, sewer, stair, hangar, station, wreckShip } from './refined.js';
+import { portal, mine, sewer, stair, hold, cavern, hangar, station, wreckShip } from './refined.js';
 
 // the site's kind from its name, read the way the Engine reads a place's dungeon look (dungeon-map.ts
 // dungeonSetForPlace): a building gone bad first, then shelters, then the words of a place to go down into
@@ -28,6 +28,8 @@ export function kindOf(n, fam) {
     if (/\b(temples?|monaster(y|ies)|abbey|church|cathedral|chapel|shrine|priory|convent|sanctum)\b/.test(n)) return 'temple';
     if (/\b(keeps?|castles?|forts?|fortress|citadel|stronghold|towers?|bastion)\b/.test(n)) return 'keep';
     if (/\b(manors?|mansions?|estate|villa|hall|house|lodge|palace|chateau)\b/.test(n)) return 'manor'; }
+  if (/\b(dwar(f|ves|ven)|under)[ -]?(holds?|halls?|cit(y|ies)|kingdom|road)|\bunderholds?\b|\bunder the mountain\b/.test(n)) return 'hold';
+  if (/\b(drow|dark elf|dark elves|dark elven|cavern city|undercity|sunless|underdark)\b/.test(n)) return 'cavern';
   if (/\bhangars?\b/.test(n)) return 'hangar';
   if (/\b(orbital|space station|station|labs?|laborator\w*|reactors?|hydroponics?)\b/.test(n) && fam === 'neon') return 'station';
   if (/\bbunkers?\b/.test(n)) return 'bunker';
@@ -41,7 +43,7 @@ export function kindOf(n, fam) {
   if (/\b(dungeons?|labyrinth|oubliette|delve)\b/.test(n)) return 'stair';
   return 'ruins';
 }
-const RAD = { crypt: 1.5, ruins: 1.7, bunker: 1.3, tunnels: 1.2, temple: 1.7, keep: 1.8, manor: 1.7, hangar: 1.5, station: 1.6, derelict: 1.6, mine: 1.4, barrow: 1.5, sewer: 1.1, warren: 1.3, stair: 1.3 };
+const RAD = { crypt: 1.5, ruins: 1.7, bunker: 1.3, tunnels: 1.2, temple: 1.7, keep: 1.8, manor: 1.7, hangar: 1.5, station: 1.6, derelict: 1.6, mine: 1.4, barrow: 1.5, sewer: 1.1, warren: 1.3, stair: 1.3, hold: 1.5, cavern: 1.4 };
 // the gallery (?sites=gallery): every kind in a ring round the view, to check them side by side
 export const KINDS = Object.keys(RAD);
 
@@ -98,6 +100,8 @@ export function build(W, K, winter) {
       case 'manor': if (east) eManor(K, f, r, winter); else manor(K, f, r, roof, s.fam); break;
       case 'mine': mine(K, g, r, old); break;
       case 'sewer': sewer(K, g, r, old); break;
+      case 'hold': hold(K, g, r); break;
+      case 'cavern': cavern(K, g, r); break;
       case 'tunnels': portal(K, g, r); break;
       case 'warren': warren(K, f, r, s.bumps, W, s); break;
       case 'stair': stair(K, g, r, s.p.name.toLowerCase().includes('labyrinth')); break;
