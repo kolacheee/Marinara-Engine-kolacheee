@@ -247,7 +247,10 @@ for (const seed of [1, 2, 3, 4, 5, 6]) {
   assert.equal(present.leaders[game.brief.groups[1]!.name]?.name, before.leaders[game.brief.groups[1]!.name]?.name);
   for (const news of present.news) {
     if (news.placeId !== home.id) continue;
-    assert.ok(["lives", "rivalry", "conflict"].includes(news.kind) && !news.severe, `${seed}: ${news.text}`);
+    assert.ok(
+      ["lives", "rivalry", "conflict"].includes(news.kind) && (!news.severe || (fought && news.kind === "conflict")),
+      `${seed}: ${news.text}`,
+    );
   }
 }
 {
