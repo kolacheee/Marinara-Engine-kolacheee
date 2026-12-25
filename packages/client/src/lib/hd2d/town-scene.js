@@ -1665,6 +1665,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n);
     const row = new Uint8Array(n);   // which side of them shows: front, side, back
     const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp' || PL[p].kind === 'gate');
+    // a spot out of doors holds four at most, a seat two: whoever finds it full takes the nearest with room, or goes in at
+    // home (Sonnet post-apocalyptic playtest, 2026-12-25: eight people stood on one spot of a small square)
+    const load = new Int16Array(PL.length), planned = new Int32Array(n).fill(-1), given = new Int32Array(n).fill(-1);
+    const hasRoom = (p) => PL[p].kind !== 'square' || load[p] < (PL[p].seat ? 2 : 4);
+    const spotOf = (i, p, fresh) => { if (p < 0 || PL[p].kind !== 'square') { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
+      planned[i] = p; given[i] = (!fresh && at0[i] === p) || hasRoom(p) ? p : nearOf(P_home[i], 'square').find(hasRoom) ?? squares.find((q) => !PL[q].seat && hasRoom(q) && reach(P_home[i], q)) ?? P_home[i]; load[given[i]]++; return given[i]; };
     const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
     // nobody stands in a stall, a bench or a barrel: a spot of theirs that lies in one moves to the nearest side of it
     // (Sonnet wuxia playtest, 2026-12-23: shoppers stood inside the market stalls)
@@ -1685,8 +1691,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     yield;
     let clockC = 0, lastHour = S.hour;
     // everyone where the hour has them, some way into it: when the town opens, and after a jump of the clock
-    const settle = (h) => { lastHour = h; for (let i = 0; i < n; i++) { const B = plan[i] = blockAt(dayOf(i), h); let u = rc() * B.stops.reduce((a, s) => a + Math.min(400, s.stay[0] + s.stay[1]), 0); sk[i] = 0; for (let k = 0; k < B.stops.length; k++) { u -= Math.min(400, B.stops[k].stay[0] + B.stops[k].stay[1]); if (u <= 0) { sk[i] = k; break; } }
-      const s = wantStop(i, B); let p = s.p; if (p < 0 || !reach(P_home[i], p)) p = P_home[i]; const P0 = PL[p], own = outdoor(p) && !P0.seat ? 1 : 0; at0[i] = p; ax[i] = P0.x + ox[i] * own; ay[i] = P0.y + oy[i] * own; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(s, rc()) * rc(); if (st[i] === ST_STAND) clearOf(i); } };
+    const settle = (h) => { lastHour = h; load.fill(0); for (let i = 0; i < n; i++) { const B = plan[i] = blockAt(dayOf(i), h); let u = rc() * B.stops.reduce((a, s) => a + Math.min(400, s.stay[0] + s.stay[1]), 0); sk[i] = 0; for (let k = 0; k < B.stops.length; k++) { u -= Math.min(400, B.stops[k].stay[0] + B.stops[k].stay[1]); if (u <= 0) { sk[i] = k; break; } }
+      const s = wantStop(i, B); let p = spotOf(i, s.p, true); if (p < 0 || !reach(P_home[i], p)) p = P_home[i]; const P0 = PL[p], own = outdoor(p) && !P0.seat ? 1 : 0; at0[i] = p; ax[i] = P0.x + ox[i] * own; ay[i] = P0.y + oy[i] * own; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(s, rc()) * rc(); if (st[i] === ST_STAND) clearOf(i); } };
     for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; row[i] = rc() < .6 ? 0 : 1; }
     yield;
     settle(S.hour);
@@ -1701,14 +1707,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const stallHours = (hour) => (hour >= 6.8 && hour < (XK?.neon ? 24 : XK ? 20.5 : 18.6)) || (XK?.neon && hour < 3), stallOpen = (C, hour, partyPos) => { const open = stallHours(hour); if (open || C.shut === undefined || partyPos.every((p) => Math.hypot(p.x - C.pos.x, p.y - C.pos.y) > 11)) C.shut = !open; return !C.shut; };
     const cellOf = (x, y) => I(Math.min(MW - 1, Math.max(0, Math.floor(x))), Math.min(MH - 1, Math.max(0, Math.floor(y))));
     const update = (dt, partyPos, hour) => { clockC += dt; if ((S.dayNo ?? 0) !== dayNo) { dayNo = S.dayNo ?? 0; days.fill(null); }
-      { const jump = Math.abs(((hour - lastHour + 36) % 24) - 12); if (jump > .75) settle(hour); else lastHour = hour; } F3?.begin(F3.group.parent?.parent ? cam : null); PT?.tick(dt); const playing = bard && hour >= bard.from && hour < bard.to; HB.fill(-1); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }
+      { const jump = Math.abs(((hour - lastHour + 36) % 24) - 12); if (jump > .75) settle(hour); else lastHour = hour; } F3?.begin(F3.group.parent?.parent ? cam : null); PT?.tick(dt); const playing = bard && hour >= bard.from && hour < bard.to; HB.fill(-1); load.fill(0); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { load[st[i] === ST_WALK ? dest[i] : at0[i]]++; const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }
       outside = 0;
       for (let i = 0; i < n; i++) { let moving = false;
         // the schedule: a few people a frame look at the clock (cheap), everyone within about a second
         if (((i + Math.floor(clockC * 60)) & 63) === 0 || st[i] === ST_STAND) {
           const B = blockAt(dayOf(i), hour); let go = false;
           if (B !== plan[i]) { plan[i] = B; sk[i] = 0; go = true; } else if (st[i] !== ST_WALK && B.stops.length > 1 && clockC >= stay[i]) { sk[i] = (sk[i] + 1) % B.stops.length; go = true; }
-          const w = wantStop(i, B).p; if (go && st[i] !== ST_WALK && w === at0[i]) stay[i] = clockC + stayAt(wantStop(i, B), rc()); else if (w >= 0 && st[i] !== ST_WALK && w !== at0[i]) { goTo(i, w); if (st[i] !== ST_WALK) { at0[i] = w; stay[i] = clockC + 20; } } else if (go && w >= 0 && st[i] === ST_WALK && dest[i] !== w && field(PL[w].c)[cellOf(ax[i], ay[i])] >= 0) dest[i] = w; }
+          const w = spotOf(i, wantStop(i, B).p); if (go && st[i] !== ST_WALK && w === at0[i]) stay[i] = clockC + stayAt(wantStop(i, B), rc()); else if (w >= 0 && st[i] !== ST_WALK && w !== at0[i]) { goTo(i, w); if (st[i] !== ST_WALK) { at0[i] = w; stay[i] = clockC + 20; } } else if (go && w >= 0 && st[i] === ST_WALK && dest[i] !== w && field(PL[w].c)[cellOf(ax[i], ay[i])] >= 0) dest[i] = w; }
         if (st[i] === ST_IN) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         if (st[i] === ST_WALK) { const T = PL[dest[i]], f = field(T.c), c = cellOf(ax[i], ay[i]); let tx, ty;
           if (f[c] < 0) { st[i] = ST_IN; at0[i] = P_home[i]; }
