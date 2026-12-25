@@ -300,7 +300,7 @@ const flow = (p, list, o) => from(p, combed(list), { all: 1, sway: .2, ...FINE, 
 const FINE = { tip: .55, point: 1.5, arch: .26, rows: 12 };
 const short = (p) => flow(p, falling(34, .17, .5, { top: .93 }));
 /** the top swept from the hairline over the head, all the way to where it ends at the back */
-const swept = (n, b, { lift = .03, end = .3, off = .074, w = .034, wide = 1.4, step = 0 } = {}) => SIDES.flatMap((s) => span(many(n), 0, b, (t, i) => { const f = edge(t, s, .01), k = t / b; return { from: f, to: spot(lerp(.49, .4, k) + jit(i, .37) * .012, end + jit(i) * .09, s), via: V(f.x * 1.15, lerp(1.12, .78, k * k), -.05), w: LOD.q > .6 ? w : w * 1.6, end: w * wide * (LOD.q > .6 ? 1 : 1.6), off: off + (1 - k) * .012 + (step ? (1 - k) * step : (i % 3) * .004), climb: off + .004 + (1 - k) * step, rise: lift * (1 - k * k), deep: (i % 4) * .05 }; }));
+const swept = (n, b, { lift = .03, end = .3, off = .074, w = .034, wide = 1.4, step = 0 } = {}) => SIDES.flatMap((s) => span(many(n), 0, b, (t, i) => { const k = t / b, f = edge(t, s, .01); if (step) f.z -= .085 * k; return { from: f, to: spot(lerp(.49, .4, k) + jit(i, .37) * .012, end + jit(i) * .09, s), via: V(f.x * 1.15, lerp(1.12, .78, k * k), -.05), w: LOD.q > .6 ? w : w * 1.6, end: w * wide * (LOD.q > .6 ? 1 : 1.6), off: off + (1 - k) * .012 + (step ? (1 - k) * step : (i % 3) * .004), climb: off + .004 + (1 - k) * step, rise: lift * (1 - k * k), deep: (i % 4) * .05 }; }));
 for (const name of ['sidepart', 'sweptback']) HAIR[name] = (p) => { short(p); fall(p, name); };
 /** a bob let down (or taken up): k = how many times as long it hangs below the ears */
 const cutAt = (q, k) => { if (q.y < .36) q.y = .36 - (.36 - q.y) * k; return q; };
