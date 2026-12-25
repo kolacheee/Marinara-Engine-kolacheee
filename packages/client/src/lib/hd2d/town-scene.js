@@ -17,6 +17,7 @@ import { venueOf, planVenue, fitStations } from './venues.js';
 import { venueFront } from './venue-fronts.js';
 import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
 import { mergeStill } from './merge-static.js';
+import { buildPiece } from '../dungeon3d/underground/index.js';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, MODERN_KITS } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
@@ -1171,12 +1172,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (let y = Math.max(2, Math.floor(way.ty) - 9); y < Math.min(MH - 2, way.ty + 9); y++) for (let x = Math.max(2, Math.floor(way.tx) - 9); x < Math.min(MW - 2, way.tx + 9); x++) { if (!RD.has(at(x, y))) continue; const px = x + .5, pz = y + .5, d = Math.hypot(px - way.tx, pz - way.ty);
         if ((best && d >= best[2]) || !clearAt(px, pz, .6) || inGh(px, pz, .8) || nearDoor(px, pz, 1.5) || stallSpots.some(([a, b]) => Math.hypot(a - px, b - pz) < 2)) continue; best = [px, pz, d]; }
       if (best) waysDown.push([best[0], best[1], index]); });
-    for (const [x, z] of waysDown) {
-      const M = (a, b, c) => new THREE.Matrix4().makeTranslation(a, b, c), disc = (k, r0, h, y) => geo(k, new THREE.CylinderGeometry(r0, r0, h, 20), M(x, y, z));
-      if (S.below === 'manhole') { disc('stone', .5, .03, .015); disc('iron', .41, .03, .035); for (let k = -2; k <= 2; k++) cube('dark', x - .24, .05, z + k * .11 - .02, x + .24, .056, z + k * .11 + .02, 16, 16, ''); }
-      else if (S.below === 'well') { geo('stone', new THREE.CylinderGeometry(.5, .56, .5, 10, 1, true), M(x, .25, z)); geo('stone', new THREE.TorusGeometry(.5, .07, 5, 10).rotateX(Math.PI / 2), M(x, .5, z)); disc('dark', .47, .02, .36); for (const sg of [-1, 1]) cube('beam', x + sg * .56 - .04, 0, z - .04, x + sg * .56 + .04, 1.35, z + .04, 16, 16, ''); cube('beam', x - .62, 1.35, z - .05, x + .62, 1.43, z + .05, 16, 16, ''); solids.push([x - .55, z - .5, x + .55, z + .5]); }
-      else { const hatch = S.below === 'hatch'; cube(hatch ? 'cloth_ochre' : 'stone', x - .52, 0, z - .52, x + .52, .03, z + .52, 32, 32, ''); cube('dark', x - .42, .03, z - .42, x + .42, .036, z + .42, 32, 32, '');
-        if (hatch) { cube('iron', x - .4, .036, z - .4, x + .4, .06, z + .4, 32, 32, ''); cube('lamp', x - .34, .06, z + .3, x + .34, .068, z + .34, 16, 16, ''); } else for (let k = -3; k <= 3; k++) { cube('iron', x + k * .12 - .022, .036, z - .42, x + k * .12 + .022, .06, z + .42, 16, 16, ''); if (k % 3 === 0) cube('iron', x - .42, .04, z + k * .12 - .022, x + .42, .062, z + k * .12 + .022, 16, 16, ''); } } } }
+    for (const way of waysDown) { const [x, z] = way;
+      // (lib/dungeon3d/underground: the same tunnels' own metalwork; the light in a grate and the steps of a trap by turns)
+      const name = { manhole: 'manhole', well: 'old_well', hatch: 'service_hatch' }[S.below] || (waysDown.indexOf(way) % 3 === 2 ? 'cellar_trap' : 'street_grate'), g = buildPiece(name, { set: 'dungeon_sewer', setting: opts.townKit || opts.kit, state: name === 'street_grate' ? (day ? 'plain' : 'lit') : name === 'cellar_trap' ? 'open' : undefined, seed: 1 + way[2] });
+      if (name === 'old_well') { g.scale.setScalar(.8); solids.push([x - .55, z - .5, x + .55, z + .5]); } g.position.set(x, (Bk.lift ?? hAt(x, z)) + .004, z); g.traverse((o) => { if (o.isMesh) o.receiveShadow = true; }); scene.add(g);
+      if (!day) for (const [lx, ly, lz, pw, dist, c] of g.userData.lights) addLight(x + lx, ly, z + lz, pw, dist, c, 1); } }
   // a feast day (the calendar, 2026-12-25): poles about the middle of the square, strings of flags and lanterns between them
   if (S.feast) { const CL = ['cloth_red', 'cloth_ochre', 'cloth_teal', 'cloth_green', 'cloth_linen'], poles = [];
     for (let R = 3; R <= 9 && poles.length < 8; R += 1.5) for (let k = 0; k < 10 && poles.length < 8; k++) { const a = k * Math.PI / 5 + R, x = midSq[0] + Math.cos(a) * R, z = midSq[1] + Math.sin(a) * R;

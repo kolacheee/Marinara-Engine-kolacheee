@@ -36,7 +36,7 @@ export function kitOf(S) {
     base, trim: paint(S.trim, .5, .42), trimDark: paint(dim(S.trim, .45), .45, .55), iron: paint(0x3c3c44, .5, .5), steel: paint(0x8a929a, .55, .4), rust: paint(0x7a4a2e, .35, .75), black: paint(0x0b0a0d, 0, 1),
     wood: dye('wood', 0x8a6240), old: dye('board', 0x6a5442, .95), beam: dye('beam', 0x5c4530), bright: dye('wood', 0xb08a5c),
     cloth: dye('cloth_linen', S.cloth, 1), cloth2: dye('cloth_linen', S.cloth2, 1), linen: dye('cloth_linen', 0xc8baa0, 1), bone: paint(0xd6cbae, 0, .8), leather: paint(0x6a4830, 0, .75), skin: paint(0x7c6a50, 0, .95), paper: paint(0xd8ccac, 0, .95),
-    lamp: S.lamp, glow: glowing(S.lamp, 1.15), window: lit(mixed(S.lamp, 0xffc070, S.people === 'drow' || S.people === 'fungus' ? 0 : .3), .5), soft: lit(S.lamp, .5),
+    lamp: S.lamp, ray: mixed(S.lamp, 0xfff0e0, ['magic', 'fungus', 'crystal'].includes(S.light) ? .45 : .1), glow: glowing(S.lamp, 1.15), window: lit(mixed(S.lamp, 0xffc070, S.people === 'drow' || S.people === 'fungus' ? 0 : .3), S.light === 'electric' ? .28 : .45), soft: lit(S.lamp, .5),
     rich: S.wealth === 'rich', poor: S.wealth === 'poor', ruined: S.age === 'ruined',
   };
   // dwarves of the king's hall cut gold into everything, a poor hold only stone
@@ -134,7 +134,7 @@ export function motif(W, m, kind, x, y, z, s = .3) {
 
 /** A lamp of the style's own light. where: 'wall' (at z=0, its foot at y), 'stand', 'hang' (from y down). Returns the light. */
 export function lampAt(g, W, K, where, x, y, z, s = 1) {
-  const L = K.S.light, ir = K.S.wealth === 'rich' ? K.trim : K.iron, out = where === 'wall' ? .16 * s : 0, light = (yy, power = 2.4) => [x, yy, z + out + .12, power, 5.5, K.lamp];
+  const L = K.S.light, ir = K.S.wealth === 'rich' ? K.trim : K.iron, out = where === 'wall' ? .16 * s : 0, light = (yy, power = 2) => [x, yy, z + out + (where === 'wall' ? .3 : .12), power, 5.5, K.ray];
   if (where === 'wall') W.box(ir, .07 * s, .24 * s, .035, x, y - .12 * s, z).rod(ir, [x, y, z], [x, y + .04 * s, z + out], .014 * s, 5);
   if (where === 'stand') { W.cyl(ir, .05 * s, .16 * s, .05 * s, x, 0, z, 8).rod(ir, [x, 0, z], [x, y, z], .022 * s, 6); }
   if (where === 'hang') W.rod(ir, [x, y, z], [x, y + .5 * s, z], .008, 4);

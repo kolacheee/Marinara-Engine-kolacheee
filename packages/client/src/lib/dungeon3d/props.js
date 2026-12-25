@@ -9,6 +9,7 @@ import { chiselled } from './forge.js';
 import { FINE_PROPS, sarcophagus, kerb, grey, dressed } from './props-fine.js';
 import { STATION_PROPS, hatch } from './props-station.js';
 import { HOUSE_PROPS } from './props-house.js';
+import { UNDER_SETS, UNDER_SLOTS } from './underground/place.js';
 
 const owLoader = new THREE.TextureLoader();
 const owCache = {};
@@ -129,3 +130,5 @@ export const SET_PROPS = {
   ...Object.fromEntries(Object.entries(PLAIN_PROPS).map(([set, plain]) => [set, Array.from({ length: 8 }, (_, i) => plain[i] || (FINE_PROPS[set] || STATION_PROPS[set])[i])])),
   ...HOUSE_PROPS,
 };
+for (const set of UNDER_SETS) SET_PROPS[set] = UNDER_SLOTS;
+SET_PROPS.dungeon_sewer[5] = UNDER_SLOTS[5];

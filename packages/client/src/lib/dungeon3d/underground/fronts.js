@@ -84,18 +84,18 @@ export const FRONT_PIECES = {
   house: { make(g, W, K, rnd, o) {
     const [dw, dh] = DOOR[K.S.people], z = K.S.id === 'dwarf_king' ? .02 : off(K), L = faceOf(K)(g, W, K, 2, rnd) || [], s = o.seed % 2 ? 1 : -1; doorway(W, K, dw, dh, -s * .32, z, rnd, { state: o.state });
     const small = K.S.people === 'gnome' || K.S.people === 'rat'; windowAt(W, K, K.S.people === 'drow' ? .2 : small ? .3 : .34, K.S.people === 'drow' ? .8 : small ? .3 : .38, s * .42, small ? .85 : .95, z, rnd, { dark: o.state === 'boarded' });
-    if (o.state !== 'boarded') L.push([s * .42, 1.1, .5, 1.2, 2.6, K.S.lamp]); if (o.state !== 'boarded') L.push(lampBy(g, W, K, -s * .32 + s * (dw / 2 + .16), z + .04)); return L; } },
+    if (o.state !== 'boarded') L.push([s * .42, 1.1, .5, 1.2, 2.6, K.ray]); if (o.state !== 'boarded') L.push(lampBy(g, W, K, -s * .32 + s * (dw / 2 + .16), z + .04)); return L; } },
   shop: { make(g, W, K, rnd, o) {
     const L = faceOf(K)(g, W, K, 2, rnd) || [], z = off(K) + .02, P = opening(K.S.people === 'gnome' ? 'round' : { heavy: 'heavy', pointed: 'round', bulkhead: 'bulkhead', disc: 'round', crooked: 'crooked', round: 'round', square: 'square' }[SHAPE_OF[K.S.people]], 1.16, .92, rnd);
     slab(W, K.window, P, .01, 0, .72, z, undefined, 0); frame(W, K.edge, P, .06, .1, 0, .72, z); W.box(K.wood, 1.42, .06, .42, 0, .68, z + .2, 0, .012); for (const s of [-1, 1]) W.pipe(K.iron, [[s * .5, .68, z + .34], [s * .5, .5, z + .2], [s * .5, .36, z]], .018, 5); goods(W, K, -.62, .62, .74, z + .24, rnd, 7); W.box(K.wood, 1.02, .025, .1, 0, 1.18, z + .04).cyl(K.trim, .03, .03, .001, 0, 1.2, z); goods(W, K, -.44, .44, 1.2, z + .06, rnd, 5);
-    hangSign(W, K, pick(rnd, ['gem', 'lamp', 'key', 'cap']), .86, 1.86, .42); L.push([0, 1.3, .6, 2, 3.4, K.S.lamp]); return L; } },
+    hangSign(W, K, pick(rnd, ['gem', 'lamp', 'key', 'cap']), .86, 1.86, .42); L.push([0, 1.3, .6, 2, 3.4, K.ray]); return L; } },
   tavern: { make(g, W, K, rnd, o) {
     const [dw, dh] = DOOR[K.S.people], z = off(K), L = faceOf(K)(g, W, K, 3, rnd, true) || []; doorway(W, K, dw * 1.15, dh, 0, z, rnd, { state: o.state }); const small = K.S.people === 'gnome' || K.S.people === 'rat', drow = K.S.people === 'drow';
-    for (const s of [-1, 1]) { windowAt(W, K, drow ? .26 : small ? .4 : .5, drow ? .95 : .44, s * .92, small ? .8 : .86, z, rnd); L.push([s * .92, 1.1, .5, 1.3, 2.8, K.S.lamp]); }
+    for (const s of [-1, 1]) { windowAt(W, K, drow ? .26 : small ? .4 : .5, drow ? .95 : .44, s * .92, small ? .8 : .86, z, rnd); L.push([s * .92, 1.1, .5, 1.3, 2.8, K.ray]); }
     // a mug or a cup on the sign, casks by the door, a bench
     hangSign(W, K, 'star', -1.28, 1.95, .42); W.at(-1.28, 1.72, .26, [0, PI / 2, 0], () => { for (const s of [-1, 1]) W.cyl(K.trim, .05, .055, .12, 0, -.07, s * .02, 9).ring(K.trim, .035, .009, .07, 0, s * .02, [0, 0, 0], 10); });
     for (const [x, y] of [[1.02, .17], [1.36, .17], [1.19, .46]]) { W.cyl(K.metal ? paint(pick(rnd, [0x4c6a7c, 0x8c4830, 0x5c6a48]), .3, .55) : K.wood, .16, .16, .36, x, y, .26, 14, [PI / 2, 0, 0]); for (const q of [-.12, .12]) W.ring(K.iron, .163, .012, x, y, .26 + q, [0, 0, 0], 18, 2 * PI, 4); } W.box(K.wood, .72, .05, .22, -1, .3, .28, 0, .01); for (const s of [-1, 1]) W.box(K.old, .05, .3, .2, -1 + s * .28, 0, .28, 0, .008);
-    L.push(lampBy(g, W, K, dw * .58 + .2, z + .04, 1.55)); L.push([0, 1, .7, o.state === 'open' ? 2 : .6, 3.4, K.S.lamp]); return L; } },
+    L.push(lampBy(g, W, K, dw * .58 + .2, z + .04, 1.55)); L.push([0, 1, .7, o.state === 'open' ? 2 : .6, 3.4, K.ray]); return L; } },
   gate: { make(g, W, K, rnd, o) {
     const p = K.S.people, open = o.state === 'open', L = [], shape = { dwarf: 'heavy', drow: 'pointed', gnome: 'round', goblin: 'crooked', rat: 'round', fungus: 'round', vampire: 'pointed', human: 'round', bunker: 'bulkhead' }[p], h = p === 'drow' ? 2.55 : 2.05, w = p === 'drow' ? 1.6 : 1.9, P = opening(shape, w, h, rnd);
     (faceOf(K)(g, W, K, 3, rnd, 'gate') || []).forEach((l) => L.push(l)); frame(W, K.pale, P, .17, .34, 0, 0, 0, .025); if (K.rich) frame(W, K.trim, P, .05, .38, 0, 0, 0, .008); slab(W, open ? K.black : K.dark, P, .01, 0, 0, .03, undefined, 0);
