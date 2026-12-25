@@ -7,6 +7,9 @@
 // map's edge coming over it, or, in settings of streets and companies, two rival groups. Its dice are its own, from the
 // seed and the week, so the same replies always give the same war. Nothing is decided over the party's head: the town it
 // is in waits for the scene, and its home town is neither burned nor taken without a long siege first.
+import { worldGatherHash } from "./gather.js";
+import { worldPlaceReach } from "./overworld.js";
+import { worldRoamGrid } from "./roam.js";
 import { worldBeyondGround } from "./beyond.js";
 import type { WorldBeyondSide } from "./earth.js";
 import { worldStream, type WorldPlace } from "./compile.js";
@@ -434,6 +437,24 @@ export function worldWarFronts(
   return game.world.places.some((place) => place.id === placeId)
     ? [{ war: war.id, placeId, by: war.sides[by], against: war.sides[1 - by]!, stage }]
     : [];
+}
+
+/** Where an army camps before a settlement: dry open ground a little past its houses, on the side the seed gives. */
+export function worldCampSpot(
+  game: GameWorld,
+  town: Pick<WorldPlace, "at" | "id" | "rank">,
+): { x: number; y: number } | undefined {
+  const grid = worldRoamGrid(game);
+  const { width, height } = game.world;
+  const turn = worldGatherHash(game.seed, Math.round(town.at.x), Math.round(town.at.y), 239) * Math.PI * 2;
+  for (let far = worldPlaceReach(town) + 1.2; far < 8; far += 0.8)
+    for (let k = 0; k < 12; k++) {
+      const angle = turn + (k / 12) * Math.PI * 2;
+      const [x, y] = [town.at.x + Math.cos(angle) * far, town.at.y + Math.sin(angle) * far];
+      if (x < 1 || y < 1 || x > width - 2 || y > height - 2) continue;
+      if (grid.days[Math.round(y) * width + Math.round(x)]) return { x, y };
+    }
+  return undefined;
 }
 
 /** The war, for the Game Master: how it stands, what it means here, and how to record what the party does. */

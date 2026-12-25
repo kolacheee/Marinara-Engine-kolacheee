@@ -35,6 +35,7 @@ import {
   type WorldNews,
   type WorldPending,
 } from "./engine.js";
+import { worldCaravanEnds, worldCaravans } from "./roads.js";
 import { worldFrontEnds, worldWarAtStart, worldWarEnds, worldWarNow } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
@@ -120,6 +121,11 @@ export interface WorldLedgerEntry {
   side?: string;
   by?: string;
   peace?: string;
+  /** What became of traders on the road (roads.ts): the trip's id, and how it ended. */
+  /** The world's day by the game's clock as a reply began, written by the Engine: hours add up to days for the world. */
+  clock?: string;
+  caravan?: string;
+  end?: string;
   /** Only ever the first entry: the living world a session starts from (W11), folded on from. */
   from?: WorldFold;
 }
@@ -300,6 +306,9 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "side",
       "by",
       "peace",
+      "clock",
+      "caravan",
+      "end",
     ] as const) {
       const value = values.get(key);
       if (value) (entry as Record<string, string>)[key] = value;
@@ -319,6 +328,19 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
         entry.side = side;
         entry.by = entry.by === "2" ? "2" : "1";
       }
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    if (entry.clock !== undefined) {
+      if (!/^\d{1,6}$/u.test(entry.clock)) return refuse("unreadable");
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    // Traders the party met on the road: still under way, robbed or seen through.
+    if (entry.caravan !== undefined) {
+      if (entry.end !== "lost" && entry.end !== "safe") return refuse("unreadable");
+      const on = [0, 0.25, 0.5, 0.75].flatMap((part) => worldCaravans(game, present, present.day + part));
+      if (!on.some((each) => each.id === entry.caravan)) return refuse("unknown-caravan");
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -650,8 +672,10 @@ function foldPresent(
       partyAt = worldSettlementOf(game, worldPlaceId(entry.at))?.id;
       continue;
     }
-    if (entry.days !== undefined && !entry.deed) {
-      const to = present.day + Math.min(WORLD_DAYS_CAP, Math.max(0, Math.floor(Number(entry.days)) || 0));
+    if ((entry.days !== undefined && !entry.deed) || entry.clock !== undefined) {
+      // The world only ever catches up with the game's clock.
+      const told = entry.clock !== undefined ? Number(entry.clock) - present.day : Math.floor(Number(entry.days));
+      const to = present.day + Math.min(WORLD_DAYS_CAP, Math.max(0, told || 0));
       for (let step = Math.floor(present.day / WORLD_STEP_DAYS) + 1; step <= Math.floor(to / WORLD_STEP_DAYS); step++) {
         stepWorld(game, present, step, partyAt);
       }
@@ -776,6 +800,20 @@ function foldPresent(
       // what decides the fight for the town it is in is decided there and then
       if (much === 2 && front.stage === "siege" && front.placeId === partyAt)
         worldFrontEnds(game, present, war, side === front.by, present.day);
+      continue;
+    }
+    if (entry.caravan !== undefined) {
+      const caravan = [0, 0.25, 0.5, 0.75]
+        .flatMap((part) => worldCaravans(game, present, present.day + part))
+        .find((each) => each.id === entry.caravan);
+      if (!caravan || (entry.end !== "lost" && entry.end !== "safe")) continue;
+      worldCaravanEnds(present, caravan, entry.end);
+      const nameOf = (id: string) => game.world.places.find((place) => place.id === id)?.name;
+      if (entry.end === "safe") present.renown += 1;
+      record(
+        nameOf(caravan.to),
+        `The traders from ${nameOf(caravan.from)} the party met on the road ${entry.end === "safe" ? "came in safely" : "lost all they carried"}${entry.note ? ` (${entry.note})` : ""}.`,
+      );
       continue;
     }
     const note = entry.note ? ` (${entry.note})` : "";

@@ -16,7 +16,33 @@ const FAM = {
   fish: { spark: 0xa0e8ff },
   crop: { stalk: 0xc8a040, ear: 0xe8c860, leaf: 0x5a9a40, soil: 0x5a4430, spark: 0xffe890 },
   waystone: { spark: 0x9ad0ff },
+  caravan: { spark: 0xffd27a },
+  army: { spark: 0xff8a5a },
 };
+
+// An army's camp before a town (shared war.ts): rows of tents round its banner and fires; vehicles between them where
+// there are engines.
+function army(g, fam) {
+  const motor = ['modern', 'jazz_age', 'neon', 'scrap'].includes(fam), C = M(motor ? 0x6a704a : 0xb8a888, { rough: .95 }), F = M(0x9a2a22), P = M(0x4a3420), E = M(0xffa040, { emissive: 0xff6a10, ei: 1.6 });
+  for (let i = 0; i < 17; i++) { const a = i * 2.4, d = .2 + i * .017, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (motor && i % 4 === 0) { box(g, M(0x4a5038), .14, .05, .08, x, .03, z, a); box(g, M(0x3a4030), .06, .04, .06, x, .08, z, a); continue; }
+    const t = new THREE.Mesh(new THREE.ConeGeometry(.075, .11, fam === 'eastern' ? 8 : 4), C); t.position.set(x, .055, z); t.rotation.y = a; t.castShadow = true; g.add(t); }
+  for (const [x, z, h] of [[0, 0, .5], [-.16, .1, .34], [.15, -.12, .34]]) { cyl(g, P, .008, .01, h, x, 0, z, 5); box(g, F, .12, .08, .008, x + .065, h - .1, z); }
+  for (const [x, z] of [[.14, .1], [-.13, -.13]]) { box(g, P, .06, .015, .02, x, 0, z, .6); cyl(g, E, .004, .022, .05, x, .01, z, 6); }
+}
+
+// Traders on the road (shared roads.ts): two covered wagons and their beasts, or two trucks where there are engines.
+function caravan(g, fam) {
+  const motor = ['modern', 'jazz_age', 'neon', 'scrap'].includes(fam), W = M(motor ? 0x4a4e52 : 0x6a4a2c), T = M(0x241c16);
+  [[0, 0], [.34, .05]].forEach(([x, z], i) => {
+    const c = M(motor ? [0x7a3a2c, 0x3a5a6a][i] : fam === 'eastern' ? [0x8a3a30, 0x4a6a5a][i] : [0xd8c8a4, 0xb8a888][i], { rough: .9 });
+    box(g, W, .2, .035, .11, x, .045, z);
+    if (motor) { box(g, c, .13, .1, .11, x + .035, .08, z); box(g, W, .055, .075, .1, x - .075, .08, z); }
+    else { const top = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .18, 9, 1, false, 0, Math.PI), c); top.rotation.z = Math.PI / 2; top.scale.x = 1.5; top.position.set(x, .08, z); top.castShadow = true; g.add(top);
+      const B = M([0x5a4030, 0x8a6a4a][i]); box(g, B, .09, .05, .04, x - .17, .05, z); box(g, B, .035, .045, .03, x - .23, .085, z); for (const [a, b] of [[-.2, -.013], [-.2, .013], [-.14, -.013], [-.14, .013]]) box(g, B, .012, .05, .012, x + a, 0, z + b); }
+    for (const [a, b] of [[-.065, -.06], [-.065, .06], [.065, -.06], [.065, .06]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(motor ? .026 : .036, motor ? .026 : .036, .012, 10), T); w.rotation.x = Math.PI / 2; w.position.set(x + a, motor ? .026 : .036, z + b); g.add(w); }
+  });
+}
 
 // A waystone (shared waystones.ts): a standing stone with a rune strip, an eastern array platform, a ring gate in
 // space, a transit pod in the wastes. Lit (on the party's network): the runes / ring glow.
@@ -194,6 +220,8 @@ function crop(g, fam, taken, r) {
 
 function model(kind, fam, taken, r, lit) {
   const g = new THREE.Group();
+  if (kind === 'army') { army(g, fam); return g; }
+  if (kind === 'caravan') { caravan(g, fam); return g; }
   if (kind === 'waystone') { waystone(g, fam, lit); return g; }
   if (kind === 'crop') { crop(g, fam, taken, r); return g; }
   if (variant(g, kind, fam, taken, r)) return g;
@@ -253,9 +281,13 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   let seed = 1; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const draw = (n) => {
     const old = byId.get(n.id); if (old) { group.remove(old.obj); scrap(old.obj); if (old.sp) spark.remove(old.sp); }
-    const [x, z] = cellToWorld(n.at.x, n.at.y), y = W.heightAt(x, z) - .02;
+    let [x, z] = cellToWorld(n.at.x, n.at.y);
+    // a camp needs dry ground all round it: the nearest there is
+    if (n.kind === 'army') { const wet = (cx, cz) => { for (const d of [.7, 1.5]) for (let k = 0; k < 8; k++) { const wx = cx + Math.cos(k * .785) * d, wz = cz + Math.sin(k * .785) * d; if (W.isWater?.(wx, wz) || W.heightAt(wx, wz) < .02) return true; } return false; };
+      search: for (let far = 0; far < 10; far += .7) for (let k = 0; k < 10; k++) { const px = x + Math.cos(k * .628) * far, pz = z + Math.sin(k * .628) * far; if (!wet(px, pz)) { x = px; z = pz; break search; } } }
+    const y = W.heightAt(x, z) - .02;
     seed = (Number(n.id.slice(1)) || 7) % 2147483646 + 1;
-    const obj = onePiece(model(n.kind, fam, !!n.taken, r, !!n.lit)); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : 2.2); group.add(obj);
+    const obj = onePiece(model(n.kind, fam, !!n.taken, r, !!n.lit)); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : n.kind === 'army' ? 3 : 2.2); group.add(obj);
     // a fishing spot turns its rod and rings to the water (the sea or lake beside it, or the river through it)
     if (n.kind === 'fish') { let best = null; for (let k = 0; k < 16 && !best; k++) for (const d of [.45, .8]) { const a = k / 16 * 6.283, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (W.isWater?.(px, pz) || (W.riverDist?.(px, pz) ?? 9) < .12) { best = a; break; } }
       if (best !== null) obj.rotation.y = -best; }
@@ -268,7 +300,7 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   return {
     group,
     set(list) { const keep = new Set(list.map((n) => n.id)); for (const [id, e] of byId) if (!keep.has(id)) { group.remove(e.obj); scrap(e.obj); if (e.sp) spark.remove(e.sp); byId.delete(id); }
-      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit) draw(n); } },
+      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || (n.kind === 'caravan' && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
     // the node the party stands by (within reach, in cells), not taken
     near(cx, cy, reach) { let best = null, bd = reach; for (const e of byId.values()) { if (e.n.taken) continue; const d = Math.hypot(e.n.at.x - cx, e.n.at.y - cy); if (d <= bd) { bd = d; best = e.n; } } return best; },
     list() { return [...byId.values()].map((e) => ({ id: e.n.id, at: e.n.at, taken: !!e.n.taken })); },

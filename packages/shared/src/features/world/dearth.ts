@@ -11,6 +11,8 @@ export const WORLD_DEARTHS = Object.freeze([
   "siege",
   "threatened",
   "wartime",
+  "raided",
+  "carts",
   "harvest",
   "sickness",
   "arms",
@@ -34,12 +36,14 @@ const idOf = (id: string) => [...id].reduce((sum, each) => (sum * 31 + each.char
 /** How a settlement's shelves stand on a day, or undefined when they are as usual. */
 export function worldTownDearth(
   game: GameWorld,
-  state: Pick<WorldEngineState, "wars" | "keepers" | "held" | "fortune">,
+  state: Pick<WorldEngineState, "wars" | "keepers" | "held" | "fortune" | "short" | "day">,
   townId: string,
   day: number,
 ): WorldDearth | undefined {
   const fought = worldWarTown(game, state, townId);
   if (fought) return { kind: fought, times: war(WORLD_WAR_PRICES[fought]) };
+  const short = state.short?.[townId];
+  if (short && short.until > state.day) return { kind: short.kind, times: war(short.kind === "raided" ? 1.5 : 1.3) };
   // The first weeks of a game are as its price list says.
   const month = Math.floor((day - 1) / DEARTH_DAYS + worldGatherHash(game.seed, idOf(townId), 83));
   if (day <= 7 || month < 0) return undefined;
@@ -59,6 +63,8 @@ const TOLD: Record<WorldDearthKind, string> = {
   siege: "nothing comes in, and food costs two or three times the usual",
   threatened: "people are laying in food, and prices climb by the day",
   wartime: "the war takes its share, and food and remedies are a little dearer",
+  raided: "raiders took what they could carry, and what is left is dear",
+  carts: "a caravan expected here never came in, and what it carried is short and dear",
   harvest: "food is short here this month (a failed harvest, a blight, late carts), and dear",
   sickness: "a sickness is going round, and remedies are short and dear",
   arms: "somebody has been buying up arms here, and what is left is dear",

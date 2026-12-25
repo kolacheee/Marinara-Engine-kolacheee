@@ -7,6 +7,8 @@ import {
   parseWorldKit,
   readWorldLedger,
   worldBriefSchema,
+  worldCampSpot,
+  worldCaravans,
   worldDearthTimes,
   worldPresent,
   worldTownDearth,
@@ -150,4 +152,44 @@ assert.deepEqual(
   );
   const still = at(brewing.game, [...weeks(brewing.week), peace]);
   assert.equal(still.wars?.find((each) => each.id === coming.id)?.state, "over", "the party stopped it");
+}
+
+// Traders go back and forth on the roads; some are robbed and their goods missed; what the party does about one counts.
+{
+  let robbed = 0;
+  let raided = 0;
+  let met: { game: GameWorld; week: number; id: string; to: string } | undefined;
+  for (const game of games) {
+    const year = at(game, weeks(52));
+    robbed += year.news.filter((news) => /were robbed on the way/u.test(news.text)).length;
+    raided += year.news.filter((news) => /Raiders came down/u.test(news.text)).length;
+    assert.ok(Object.keys(year.caravans ?? {}).length < 60, "most traders arrive");
+    for (let week = 0; week < 6; week += 1)
+      for (const each of worldCaravans(game, at(game, weeks(week)), week * 7)) {
+        assert.ok(each.at.x >= 0 && each.at.x < game.world.width && each.at.y >= 0 && each.at.y < game.world.height);
+        met ??= { game, week, id: each.id, to: each.to };
+      }
+  }
+  assert.ok(robbed > 0 && raided > 0, `roads are not always safe (${robbed}, ${raided})`);
+  assert.ok(met, "traders are on the road");
+  const { game, week, id, to } = met;
+  const replies = weeks(week);
+  const ledger = readWorldLedger(replies);
+  const told = applyWorldTags(`[world: caravan="${id}" end="lost" note="the party took it all"]`, game, ledger);
+  assert.match(told, /result="ok"/u);
+  const after = at(game, [...replies, told]);
+  assert.equal(after.short?.[to]?.kind, "carts");
+  assert.ok(!worldCaravans(game, after, week * 7).some((each) => each.id === id), "gone from the road");
+  assert.match(applyWorldTags(`[world: caravan="c99-1" end="safe"]`, game, ledger), /unknown-caravan/u);
+  const start = game.world.places.find((place) => place.id === game.world.startId)!;
+  assert.ok(worldCampSpot(game, start), "an army finds ground to camp on");
+}
+
+// Hours add up: the world keeps up with the game's clock, and never runs ahead of what it was told.
+{
+  const [game] = games;
+  const read = (tags: string[]) => at(game!, tags).day;
+  assert.equal(read(['[world: hours="9" result="ok"]', '[world: clock="1" result="ok"]']), 1);
+  assert.equal(read(['[world: days="3" result="ok"]', '[world: clock="2" result="ok"]']), 3);
+  assert.match(applyWorldTags('[world: clock="soon"]', game!, []), /unreadable/u);
 }

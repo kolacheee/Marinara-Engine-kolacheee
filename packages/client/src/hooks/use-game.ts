@@ -1170,6 +1170,8 @@ export interface OverworldState {
   /** Free roaming: where the party stands in the wild (a map point); none when it stands at `here`. */
   at?: { x: number; y: number } | null;
   ruined: string[];
+  /** Traders on the roads the party has seen, and where they are now. */
+  caravans?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string }>;
   /** Whose army is before which settlement, as far as the party has heard (a war going on). */
   fronts?: WorldWarHeard["fronts"];
   /** Gathering nodes taken and not grown back (older servers: none). */

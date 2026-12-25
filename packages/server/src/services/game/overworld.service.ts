@@ -124,6 +124,8 @@ import {
   worldTownHd2dSpotsFromMetadata,
   worldTownHd2dSpotsWith,
   worldTownJobs,
+  worldCaravanLine,
+  worldCaravans,
   worldDearthLine,
   worldDearthTimes,
   worldTownDearth,
@@ -422,6 +424,9 @@ export const marinaraShopPlace = (meta: Record<string, unknown>) =>
   (meta.gameSetupConfig as { marinaraClasses?: unknown } | undefined)?.marinaraClasses === true
     ? marinaraGameItemPlace(meta)
     : null;
+
+/** Cells within which the party is beside traders on the road. */
+const CARAVAN_REACH = 1.6;
 
 export function createOverworld(db: DB) {
   const roamFromMetadata = (meta: Record<string, unknown>) => {
@@ -2735,6 +2740,19 @@ export function createOverworld(db: DB) {
       .filter(Boolean)
       .join(" ");
   };
+  /** The world's day for the roads: its own count, and what the party has walked since the last reply. */
+  const roadDay = (present: WorldPresent, walk: WorldWalk | null | undefined) => present.day + (walk?.days ?? 0);
+  /** The traders beside the party on the road (roads.ts), for the Game Master. */
+  const overworldRoadLine = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
+    const { walk, at, present } = await overworldPlace(chatId, meta, world);
+    const stood = walk?.at ?? at;
+    if (!stood) return "";
+    const day = roadDay(present, walk);
+    const beside = worldCaravans(world, present, day)
+      .map((each) => ({ each, far: Math.hypot(each.at.x - stood.x, each.at.y - stood.y) }))
+      .sort((a, b) => a.far - b.far)[0];
+    return beside && beside.far <= CARAVAN_REACH ? worldCaravanLine(world, beside.each, day) : "";
+  };
   /** What the settlement wants and has plenty of, and what its shops pay for the goods the party carries, so a sale
    *  told in the story asks the prices the map does (market.ts). */
   const overworldMarketLine = async (
@@ -2974,6 +2992,26 @@ export function createOverworld(db: DB) {
         ruined: present.ruined,
         // The front of a war going on (war.ts), for the map: whose army is before which town.
         ...(fronts.length ? { fronts } : {}),
+        // Traders on the roads the party has seen (roads.ts).
+        ...(() => {
+          const spot = walk?.at ?? at ?? world.world.places.find((each) => each.id === here)?.at;
+          const seen = worldSeenBits(
+            worldSeenMark(
+              meta.gameSeen as string | undefined,
+              world.world.width,
+              world.world.height,
+              spot ? [spot] : [],
+              WORLD_SEEN_RADIUS + 1.5,
+            ),
+            world.world.width,
+            world.world.height,
+          );
+          const nameOf = (id: string) => world.world.places.find((each) => each.id === id)?.name ?? id;
+          const caravans = worldCaravans(world, present, roadDay(present, walk))
+            .filter((each) => seen[Math.round(each.at.y) * world.world.width + Math.round(each.at.x)] === 1)
+            .map((each) => ({ id: each.id, at: each.at, from: nameOf(each.from), to: nameOf(each.to) }));
+          return caravans.length ? { caravans } : {};
+        })(),
         // Only when the story keeps a site closed: an overworld without any reads as it always did.
         ...(Object.keys(locked).length ? { locked } : {}),
         ...(hidden.size ? { hidden: [...hidden] } : {}),
@@ -3485,6 +3523,7 @@ export function createOverworld(db: DB) {
     roamOverworld,
     actOverworld,
     overworldPricesLine,
+    overworldRoadLine,
     overworldRoomsAsk,
     overworldPlace,
     townOf,

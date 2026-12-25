@@ -6538,8 +6538,15 @@ export function createGenerationRunner(
                     logger.warn(error, "[game/overworld] Could not read the town's prices for the Game Master");
                     return "";
                   });
+                const roadLine = await createOverworld(db)
+                  .overworldRoadLine(input.chatId, chatMeta, promptWorld)
+                  .catch((error: unknown) => {
+                    logger.warn(error, "[game/overworld] Could not read the road for the Game Master");
+                    return "";
+                  });
                 const walked =
                   layoutLine +
+                  (roadLine ? `${roadLine}\n` : "") +
                   (pricesLine ? `${pricesLine}\n` : "") +
                   (actsLine ? `${actsLine}\n` : "") +
                   (goodsLine ? `${goodsLine}\n` : "") +
@@ -12209,6 +12216,8 @@ export function createGenerationRunner(
               })
             : null;
           let turnPresent: WorldPresent | undefined;
+          // The clock's day the world's own count began on, when this turn is the first to need it.
+          let turnWorldDay0: number | undefined;
           // The Game Master's replies before this one (a regeneration's before the telling it replaces).
           let turnReplies: Awaited<ReturnType<typeof gameRepliesBefore>> | undefined;
           if (turnMarket || turnWorld) {
@@ -12247,9 +12256,20 @@ export function createGenerationRunner(
               const homes = fullResponse.trim() ? await turnHomesPromise : [];
               if (homes.length) turnToldHomes = homes;
               if (fullResponse.trim()) turnToldActs = await turnActsPromise;
+              // Hours told, nights camped and walks of half a day add up: the world keeps up with the game's clock.
+              // A retelling stays on the days its first telling had.
+              const clockDay = ((chatMeta.gameTime as GameTime | undefined) ?? createInitialTime()).day;
+              if (typeof chatMeta.gameWorldDay0 !== "number")
+                turnWorldDay0 = clockDay - worldPresent(turnWorld, replies.ledger).day;
+              const worldDay = clockDay - (turnWorldDay0 ?? (chatMeta.gameWorldDay0 as number));
+              const behind =
+                !input.regenerateMessageId &&
+                fullResponse.trim() &&
+                worldPresent(turnWorld, [...replies.ledger, ...readToldLedger(walkTags)]).day < worldDay;
               const told =
                 (walk && visit && visit.settlementId !== walk.to ? visitTags + walkTags : walkTags + visitTags) +
-                homes.join("");
+                homes.join("") +
+                (behind ? `[world: clock="${worldDay}"]` : "");
               // The story: the Game Master's own story tags answered first, against the story
               // as this turn's trips left it; then what the turn tripped goes before the reply, after the
               // walk and the visit it may have tripped on.
@@ -12755,6 +12775,7 @@ export function createGenerationRunner(
               !turnToldVisit &&
               !turnToldHomes.length &&
               !turnToldActs &&
+              turnWorldDay0 === undefined &&
               !(minutesPassed() > 0)
             )
               return;
@@ -12763,6 +12784,9 @@ export function createGenerationRunner(
             await store.patchMetadata(
               input.chatId,
               (fresh) => ({
+                ...(turnWorldDay0 !== undefined && fresh.gameWorldDay0 === undefined
+                  ? { gameWorldDay0: turnWorldDay0 }
+                  : {}),
                 ...(turnToldWalk && worldWalkFromMetadata(fresh)?.id === turnToldWalk.id
                   ? { gameWorldWalk: null }
                   : {}),

@@ -32,6 +32,7 @@ import {
   worldRoamOpen,
   worldRoamSteps,
   worldGatherNodes,
+  worldCampSpot,
   worldWaystones,
   worldWaystoneStep,
   worldWaystoneWords,
@@ -456,7 +457,41 @@ export function WorldOverworld({
         lit: stone.known || attuned.has(stone.id),
       }));
   }, [attunedKey, canRoam, game]);
-  const mapNodes = useMemo(() => [...gatherNodes, ...stoneNodes], [gatherNodes, stoneNodes]);
+  // Traders on the road (roads.ts), drawn where they are now; hailing them is a turn of the story.
+  const caravans = overworld?.caravans;
+  const caravanNodes = useMemo(
+    () =>
+      (caravans ?? []).map((each) => ({
+        id: each.id,
+        kind: "caravan",
+        at: each.at,
+        item: t("game.overworld3d.caravan", { from: each.from, to: each.to }),
+      })),
+    [caravans, t],
+  );
+  // The camp of an army before a town's walls, on the side away from the middle of the map's town.
+  const campNodes = useMemo(
+    () =>
+      (overworld?.fronts ?? []).flatMap((front) => {
+        const town = front.siege ? game.world.places.find((each) => each.id === front.placeId) : undefined;
+        const spot = town && worldCampSpot(game, town);
+        return spot
+          ? [
+              {
+                id: `army-${front.placeId}`,
+                kind: "army",
+                at: spot,
+                item: t("game.overworld3d.army", { side: front.by }),
+              },
+            ]
+          : [];
+      }),
+    [game, overworld?.fronts, t],
+  );
+  const mapNodes = useMemo(
+    () => [...gatherNodes, ...stoneNodes, ...caravanNodes, ...campNodes],
+    [gatherNodes, stoneNodes, caravanNodes, campNodes],
+  );
   const stonesOpen = useMemo(
     () => worldWaystonesOpen(game, attunedKey ? attunedKey.split(",") : []),
     [attunedKey, game],
@@ -498,6 +533,18 @@ export function WorldOverworld({
   const onGather = useCallback(
     async (node: { id: string; kind?: string }) => {
       if (node.kind === "waystone") return stoneAct(node.id);
+      if (node.kind === "caravan") {
+        const met = caravans?.find((each) => each.id === node.id);
+        await flush();
+        if (met) onSendTurn?.(t("game.overworld.hailTurn", { from: met.from, to: met.to }));
+        return;
+      }
+      if (node.kind === "army") {
+        const front = overworld?.fronts?.find((each) => `army-${each.placeId}` === node.id);
+        await flush();
+        if (front) onSendTurn?.(t("game.overworld.campTurn", { side: front.by, place: front.place }));
+        return;
+      }
       try {
         await flush();
         const spot = scene3dRef.current?.partyAt();
@@ -521,7 +568,7 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [actMutation, chatId, flush, t, stoneAct, worker, tellLevel],
+    [actMutation, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, tellLevel],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
   const stacks = useMemo(() => {

@@ -453,6 +453,23 @@ export function worldRoadTo(world: CompiledWorld, told: string): WorldPlace | un
   );
 }
 
+/** The cells a route goes over, from its start to its end; a leg with no road laid goes straight. */
+export function worldRoutePoints(world: CompiledWorld, route: WorldRoute): Array<{ x: number; y: number }> {
+  const placeAt = (id: string) => world.places.find((place) => place.id === id)!.at;
+  return route.legs.flatMap((leg, index) => {
+    if (leg.path?.length) {
+      const laid = leg.path.map((cell) => ({ x: cell % world.width, y: Math.floor(cell / world.width) }));
+      return leg.from === route.path[index] ? laid : laid.reverse();
+    }
+    const [a, b] = [placeAt(route.path[index]!), placeAt(route.path[index + 1]!)];
+    const steps = Math.max(4, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)));
+    return Array.from({ length: steps + 1 }, (_, step) => ({
+      x: a.x + ((b.x - a.x) * step) / steps,
+      y: a.y + ((b.y - a.y) * step) / steps,
+    }));
+  });
+}
+
 /** Where a party gets to in `days` on the way between two settlements, from the start or from where it stands on it
  *  already: always short of the end, which the story reaches by naming it. A leg with no road laid (a space lane, a sea
  *  crossing) goes straight. With no time told (`days` 0) it is half of what is left. Null with no way between them. */
@@ -465,19 +482,7 @@ export function worldRoadPoint(
 ): { x: number; y: number } | null {
   const route = worldRoute(world, fromId, toId);
   if (!route?.days) return null;
-  const placeAt = (id: string) => world.places.find((place) => place.id === id)!.at;
-  const points = route.legs.flatMap((leg, index) => {
-    if (leg.path?.length) {
-      const laid = leg.path.map((cell) => ({ x: cell % world.width, y: Math.floor(cell / world.width) }));
-      return leg.from === route.path[index] ? laid : laid.reverse();
-    }
-    const [a, b] = [placeAt(route.path[index]!), placeAt(route.path[index + 1]!)];
-    const steps = Math.max(4, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)));
-    return Array.from({ length: steps + 1 }, (_, step) => ({
-      x: a.x + ((b.x - a.x) * step) / steps,
-      y: a.y + ((b.y - a.y) * step) / steps,
-    }));
-  });
+  const points = worldRoutePoints(world, route);
   if (points.length < 3) return null;
   const far = (at: { x: number; y: number }) => Math.hypot(at.x - (stands?.x ?? 0), at.y - (stands?.y ?? 0));
   const since = stands ? points.reduce((best, at, index) => (far(at) < far(points[best]!) ? index : best), 0) : 0;

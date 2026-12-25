@@ -342,9 +342,11 @@ export function Overworld3dView({
                 : t(
                     nearNode.kind === "waystone"
                       ? "game.overworld3d.waystoneHold"
-                      : nearNode.kind === "fish"
-                        ? "game.overworld3d.gatherHoldFish"
-                        : "game.overworld3d.gatherHold",
+                      : nearNode.kind === "caravan" || nearNode.kind === "army"
+                        ? "game.overworld3d.caravanHold"
+                        : nearNode.kind === "fish"
+                          ? "game.overworld3d.gatherHoldFish"
+                          : "game.overworld3d.gatherHold",
                     { item: nearNode.item ?? "" },
                   )}
             </span>
@@ -352,9 +354,11 @@ export function Overworld3dView({
               {t(
                 nearNode.kind === "waystone"
                   ? "game.overworld3d.waystoneButton"
-                  : nearNode.kind === "fish"
-                    ? "game.overworld3d.fishButton"
-                    : "game.overworld3d.gatherButton",
+                  : nearNode.kind === "caravan" || nearNode.kind === "army"
+                    ? "game.overworld3d.caravanButton"
+                    : nearNode.kind === "fish"
+                      ? "game.overworld3d.fishButton"
+                      : "game.overworld3d.gatherButton",
               )}
             </button>
           </div>

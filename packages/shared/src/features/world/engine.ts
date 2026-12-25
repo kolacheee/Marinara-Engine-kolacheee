@@ -6,6 +6,7 @@
 // hook for the scene) and never touches the party. Its dice come from the seed and the step, and the
 // state the story has built so far, so the same replies always give the same world.
 import type { WorldChangeKind } from "../../schemas/world-kit.schema.js";
+import { stepRoads } from "./roads.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
 import { worldPreEdit, type GameWorld } from "./game-world.js";
@@ -59,6 +60,9 @@ export interface WorldEngineState {
    *  Missing from a fold made before them. */
   wars?: WorldWar[];
   held?: Record<string, string>;
+  /** How trips of the world's traders ended, by trip, and the settlements short of what never came (roads.ts). */
+  caravans?: Record<string, "lost" | "safe">;
+  short?: Record<string, { kind: "carts" | "raided"; until: number }>;
   /** How many pending outcomes have been raised, for their ids. */
   raised: number;
 }
@@ -255,6 +259,7 @@ export function stepWorld(game: GameWorld, state: WorldEngineState, step: number
   }
 
   stepWar(game, state, step, day, partyAt);
+  stepRoads(game, state, step, day, density, partyAt);
 }
 
 /** Days from each settlement to `from` along the world's links (none for a place no way reaches). The
