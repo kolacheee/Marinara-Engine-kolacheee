@@ -59,6 +59,7 @@ const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:pink|rose)\b/, "#d88aa4"],
   [/\b(?:purple|violet|lavender|plum)\b/, "#6c4a8a"],
   [/\b(?:orange|rust)\b/, "#c46a34"],
+  [/\b(?:bright|lemon|canary) yellow\b/, "#e6c238"],
   [/\b(?:yellow|mustard|gold|golden)\b/, "#d0a040"],
   [/\b(?:tan|beige|camel|khaki|sand)\b/, "#b49a70"],
   [/\b(?:brown|leather|chestnut)\b/, "#6a4a34"],
@@ -72,6 +73,7 @@ const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:platinum|white|snowy)\b/, "#e8e4da"],
   [/\b(?:iron|dark|steel|slate)[ -]gr[ae]y\b/, "#76767c"],
   [/\b(?:gr[ae]y|silver|gr[ae]ying|salt[ -]and[ -]pepper|steel)\b/, "#a8a4a4"],
+  [/\b(?:platinum|ash|white|pale)[- ]{1,2}blond\w*|\bplatinum\b/, "#e6d8b4"],
   [/\b(?:blond\w*|golden|honey|sandy|flaxen|straw)\b/, "#d8b060"],
   [/\b(?:light brown|mousy|chestnut|caramel)\b/, "#7e4e2e"],
   [/\b(?:brown|brunette|chocolate)\b/, "#5a3a28"],
@@ -118,6 +120,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bhood(?:ie|ed sweatshirt)\b/, "hoodie"],
   [/\bflannel\b/, "flannel"],
   [/\bthree[- ]piece\b/, "threepiece"],
+  [/\b(?:rain ?coat|slicker|mackintosh|oilskins?(?! cloak))\b/, "raincoat"],
   [/\btrench ?coat\b/, "trench"],
   [/\bfur coat\b/, "furcoat"],
   [/\b(?:puffer|parka|down jacket)\b/, "puffer"],
@@ -205,7 +208,11 @@ const HATS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:wizard'?s? hat|pointed hat|witch'?s? hat)\b/, "wizardhat"],
   [/\btricorne?\b/, "tricorne"],
   [/\bcap\b/, "ballcap"],
-  [/\b(?:hood|hooded|cowl)\b/, "hood"],
+  // a hoodie's own hood hangs down its back, unless it is told to be up
+  [
+    /\bcowl\b|\bhood\b(?! (?:is )?(?:down|lowered|(?:pushed|thrown|tossed|folded) back))|\bhooded\b(?! (?:[\w-]+ )?(?:sweatshirt|sweater|jumper|jacket|top|parka|anorak|rain ?coat))/,
+    "hood",
+  ],
   // cut to the setting too
   [/\b(?:gr[ae]y|black|brown|white|green|blue|red|felt|wide-brimmed|old|battered) hats?\b/, "hat"],
   [/\bkettle (?:hat|helm(?:et)?)\b/, "kettle"],
@@ -242,10 +249,11 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:quiff|pompadour)\b/, "quiff"],
   [/\b(?:swept|combed|brushed)[- ]back\b/, "sweptback"],
   [/\b(?:slicked|slick)\b/, "slick"],
+  [/\b(?:short|cropped|tight|tightly)(?: [\w-]+)? (?:curly|curled|curls)\b|\bcoil(?:y|s|ed)\b/, "curls", "coily"],
   [/\b(?:curly|curls|ringlets)\b/, "curls"],
   [/\bwavy\b/, "wavy", "waves"],
   [/\b(?:short|cropped|close-cut)\b/, "bob", "crop"],
-  [/\b(?:messy|tousled|unruly|shaggy|scruffy)\b/, "shag", "tousled"],
+  [/\b(?:messy|tousled|unruly|shaggy|scruffy|mop)\b/, "shag", "tousled"],
   [/\b(?:long|flowing|waist-length|shoulder-length)\b/, "long", "tied"],
 ];
 const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -348,14 +356,18 @@ export function figureLook(about: string | null | undefined): FigureLook {
     look.build = "huge";
   else if (/\b(?:burly|broad-shouldered|barrel-chested|bulky|muscular|muscled|brawny|athletic|well-built)\b/.test(said))
     look.build = "strong";
-  else if (/\b(?:heavyset|heavy-set|stocky|plump|fat|stout|chubby|portly|overweight|round-bellied)\b/.test(said))
+  else if (
+    /\b(?:heavyset|heavy-set|stocky|squat|short and square|plump|fat|stout|chubby|portly|overweight|round-bellied)\b/.test(
+      said,
+    )
+  )
     look.build = "wide";
   else if (/\b(?:curvy|curvaceous|voluptuous|hourglass|full-figured)\b/.test(said)) look.build = "curvy";
   else if (/\b(?:slim|slender|slight|lean|thin|skinny|wiry|lanky|petite|willowy)\b/.test(said)) look.build = "slim";
   if (/\b(?:lanky|towering|tall(?! (?:[\w-]+ ){0,2}(?:boots|hat|staff|mohawk|collar|shield)\b))\b/.test(said))
     look.height = "tall";
   else if (
-    /\b(?:short(?:,? (?!hair\b)[\w-]+){0,2} (?:man|woman|person|stature|fellow|figure)|petite|diminutive)\b|(?:^|,)\s*short\s*(?:,|$)/.test(
+    /\b(?:short(?:,? (?!hair\b)[\w-]+){0,2} (?:man|woman|person|stature|fellow|figure)|petite|diminutive|short and (?:slim|slight|square|stocky|stout|round|wiry|broad|plump|thin|sturdy|heavyset|muscular|skinny))\b|(?:^|,)\s*short\s*(?:,|$)/.test(
       said,
     )
   )

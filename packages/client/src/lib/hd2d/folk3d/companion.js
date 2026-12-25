@@ -256,6 +256,8 @@ export function dressed(kit, L, make) {
     if (!bottom && dress) R = wear(R, "bottom", BELOW[kit] ?? "trousers");
   }
   if (bottom) R = wear(R, "bottom", bottom);
+  // glasses nobody spoke of, on somebody whose looks were told, are somebody else's
+  if (told) R = { ...R, parts: R.parts.filter((x) => x !== "extra:glasses") };
   for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : [])
     if (CLOTHES.extra.includes(x) && !R.parts.includes("extra:" + x)) R = toggle(R, "extra:" + x);
   // nobody in mail or plate goes about with a wizard's staff nobody spoke of
@@ -302,6 +304,8 @@ export function dressed(kit, L, make) {
     /^bottom:(robeskirt|qun|robes|gown|dressy|tassel)$/.test(R.parts.find((x) => x.startsWith("bottom:")) ?? "")
   )
     col.bottom = deeper(L.topColor);
+  // a hood of no told colour belongs to what is worn below it
+  if (hat === "hood" && !hex(L.hatColor)) col.accent = col.top;
   if (hat && hex(L.hatColor))
     col[/^(fedora|flatcap)$/.test(hat) ? "trim" : hat === "douli" ? "wood" : "accent"] = L.hatColor;
   if (hex(L.skin)) col.skin = L.skin;

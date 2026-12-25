@@ -142,3 +142,16 @@ assert.equal(
   "bow",
 );
 assert.equal(equippedWeapon(undefined, [], "high_fantasy"), undefined);
+// A hoodie's hood hangs down its back, and a raincoat is a coat of its own (Sonnet modern playtest, 2026-12-25).
+const boxer = figureLook(
+  "A man, very tall. Hair: short curly black hair. Clothes: a red hooded sweatshirt and khaki cargo trousers.",
+);
+assert.deepEqual([boxer.top, boxer.topColor, boxer.hat, boxer.hair], ["hoodie", "#b03a34", undefined, "coily"]);
+const courier = figureLook(
+  "A woman, short and slim. Hair: short platinum-blonde bob. Clothes: a bright yellow raincoat and dark blue jeans.",
+);
+assert.deepEqual(
+  [courier.height, courier.hairColor, courier.top, courier.topColor],
+  ["short", "#e6d8b4", "raincoat", "#e6c238"],
+);
+assert.equal(figureLook("A woman in a green raincoat with the hood up.").hat, "hood");
