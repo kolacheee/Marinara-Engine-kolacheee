@@ -37,7 +37,15 @@ export function Friends({
   const [stackId, setStackId] = useState("");
   if (!data) return null;
   const meta = typeof chat?.metadata === "string" ? {} : ((chat?.metadata ?? {}) as Record<string, unknown>);
-  const stacks = normalizeGameInventoryStacks(meta.gameInventory).filter((stack) => !stack.equipped && !stack.bound);
+  // One row for each kind of thing, whoever carries it, and no coins: money is no gift.
+  const coins = new Set((data.coins ?? []).map((name) => name.toLowerCase()));
+  const shown = new Set<string>();
+  const stacks = normalizeGameInventoryStacks(meta.gameInventory).filter((stack) => {
+    const row = `${gameInventoryStackLabel(stack)}|${stack.quality ?? ""}`.toLowerCase();
+    if (stack.equipped || stack.bound || coins.has(stack.name.toLowerCase()) || shown.has(row)) return false;
+    shown.add(row);
+    return true;
+  });
   const failed = (error: unknown) =>
     toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
   const busy = gift.isPending || romance.isPending || !onSendTurn;

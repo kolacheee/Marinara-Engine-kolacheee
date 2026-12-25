@@ -186,6 +186,7 @@ function Choose({ view, busy, onPlay }: { view: TavernView; busy: boolean; onPla
       {view.companions.length ? (
         <>
           <h3>{t("game.tavern.friendly")}</h3>
+          {view.open ? null : <p className="gm-muted">{t("game.tavern.shut")}</p>}
           <div className="gm-tavern__pick">
             {view.companions.map((name) => (
               <button

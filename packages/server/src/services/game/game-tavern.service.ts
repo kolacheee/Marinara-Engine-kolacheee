@@ -183,9 +183,10 @@ export function createGameTavern(db: DB) {
       const how = even ? "drew" : on.state.won ? "won" : "lost";
       const said = money && on.stake ? worldHomeSaid(on.stake, money.family) : "";
       const what = on.state.kind === "dice" ? "Six Dice" : "Twenty-One";
+      // who played, who won and whose coin it was: the story had Torvin lose what the player lost (playtest, 2026-12-25)
       const line = on.with
-        ? `${how} a friendly game of ${what} with ${on.with} at the inn in ${game.at.name}`
-        : `${how} ${how === "drew" ? "" : `${said} `}at ${what} against the regulars at the inn in ${game.at.name}`;
+        ? `${game.player} and ${on.with} played a friendly game of ${what} at the inn in ${game.at.name}, with no coin on it, and ${even ? "it was a draw" : `${on.state.won ? game.player : on.with} won`}`
+        : `${game.player}, alone, played ${what} for coin against the regulars at the inn in ${game.at.name}, and ${how === "drew" ? "drew" : `${how} ${said}`}`;
       const book = pay > 0 ? await loadGameInventoryItemBook(db, { chatId }, "game-master") : undefined;
       let time: GameTime | null = null;
       let short = false;

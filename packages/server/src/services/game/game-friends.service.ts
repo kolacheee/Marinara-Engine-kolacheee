@@ -34,7 +34,7 @@ import {
 import type { DB } from "../../db/connection.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
-import { gameHomePlayerName } from "./game-homes.service.js";
+import { gameHomeMoney, gameHomePlayerName } from "./game-homes.service.js";
 import { commitGameInventoryChange } from "./game-inventory.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
@@ -152,7 +152,9 @@ export function createGameFriends(db: DB) {
   };
   const NO_GAME = new GameRouteRefusal(404, { error: "Game not found." });
   return {
-    async list(chatId: string): Promise<{ people: GameFriendRow[]; pairing: boolean } | GameRouteRefusal> {
+    async list(
+      chatId: string,
+    ): Promise<{ people: GameFriendRow[]; pairing: boolean; coins: string[] } | GameRouteRefusal> {
       const game = await read(chatId);
       if (!game) return NO_GAME;
       const young = minors(game);
@@ -178,7 +180,8 @@ export function createGameFriends(db: DB) {
             ...(game.asked.has(key(each.name)) && !each.romance && !closed ? { asked: true as const } : {}),
           };
         });
-      return { people, pairing: game.meta.gameCompanionsPair === true };
+      const coins = (await gameHomeMoney(db, chatId))?.family.map((coin) => coin.name) ?? [];
+      return { people, pairing: game.meta.gameCompanionsPair === true, coins };
     },
     /** Hands something over, for the turn that says `said`. */
     async gift(chatId: string, body: { to: string; stackId: string; said: string }) {

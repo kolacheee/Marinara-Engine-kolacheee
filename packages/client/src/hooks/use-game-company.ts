@@ -124,7 +124,7 @@ export function useGameFriends(chatId: string, turnKey: string | null, enabled =
     queryKey: ["game-company", chatId, "friends", turnKey],
     enabled: enabled && !!chatId,
     queryFn: () =>
-      api.get<{ people: GameFriendRow[]; pairing: boolean }>(
+      api.get<{ people: GameFriendRow[]; pairing: boolean; coins?: string[] }>(
         `/game/roster/company/friends?chatId=${encodeURIComponent(chatId)}`,
       ),
     placeholderData: (before) => before,
