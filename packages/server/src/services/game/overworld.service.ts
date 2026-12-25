@@ -1700,9 +1700,23 @@ export function createOverworld(db: DB) {
     return { price, said: worldHomeSaid(price, money.family), money, ...(home ? { home: home.words } : {}) };
   }
 
-  /** The rooms the town card offers for coin, for the story's own inns to ask the same. */
-  const overworldRoomsAsk = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
-    const rooms = await overworldLodging(chatId, meta, world);
+  /** The rooms the town card offers for coin, for the story's own inns to ask the same. `place`: the settlement the reply
+   *  itself has come to, which the map doesn't know yet (Sonnet fantasy playtest, 2026-12-25: rooms asked for on the way
+   *  back from a cave were 15 copper where the card said 3). */
+  const overworldRoomsAsk = async (
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    place?: string | null,
+  ) => {
+    const town = place ? worldPlaceByName(world.world, place) : undefined;
+    let there = meta;
+    if (town?.rank !== undefined) {
+      const at = await overworldPlace(chatId, meta, world);
+      if (!at.walk && at.here !== town.id)
+        there = { ...meta, gameWorldAt: { ...town.at, near: town.id, place: at.told?.name ?? null } };
+    }
+    const rooms = await overworldLodging(chatId, there, world);
     if (!rooms?.money) return null;
     return { price: rooms.price, said: rooms.said, members: await overworldMembers(chatId, meta) };
   };

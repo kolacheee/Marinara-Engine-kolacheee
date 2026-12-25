@@ -5,6 +5,7 @@ import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldPlace } from "./comp
 import { dungeonBuildingSetForName, dungeonSetFor, type DungeonSet } from "./dungeon-map.js";
 import { worldSettlementOf } from "./engine.js";
 import { gameWorldSchema, worldPlaceByName, type GameWorld } from "./game-world.js";
+import { worldTrip } from "./sites.js";
 import { worldRoamOpen, type WorldPoint } from "./roam.js";
 import { WORLD_STORY_DUNGEONS_MAX, type WorldStoryDungeon } from "./story-dungeon-schema.js";
 
@@ -18,8 +19,9 @@ const SIDES: Record<string, [number, number]> = {
   west: [-1, 0],
   northwest: [-1, -1],
 };
-/** How far off what it is near a dungeon stands when nobody says: two to four cells, as the world's own sites. */
-const NEAR_CELLS = 3;
+/** How far off what it is near a dungeon stands when nobody says. A cell is hours to a day of walking, and such a place
+ *  is mostly told of as close by. */
+const NEAR_CELLS = 2;
 /** The farthest one is put from what it is near, in cells. */
 const FAR_CELLS = 40;
 
@@ -110,7 +112,7 @@ export function worldStoryDungeonSpot(
   const taken = new Set(places.map((place) => `${place.at.x},${place.at.y}`));
   const side = SIDES[(said.way ?? "").toLowerCase().replace(/[^a-z]/gu, "")];
   const asked = said.days ? said.days / (WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4) : NEAR_CELLS;
-  const want = said.here ? 0 : Math.max(2, Math.min(FAR_CELLS, asked));
+  const want = said.here ? 0 : Math.max(1, Math.min(FAR_CELLS, asked));
   let hash = 0x811c9dc5;
   for (const char of name.toLowerCase()) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
   let best: { at: WorldPoint; cost: number } | null = null;
@@ -121,7 +123,7 @@ export function worldStoryDungeonSpot(
       if (taken.has(`${x},${y}`) || !worldRoamOpen(game, { x, y })) continue;
       const [dx, dy] = [x - from.x, y - from.y];
       const far = Math.hypot(dx, dy);
-      if (!said.here && far < 1.5) continue;
+      if (!said.here && far < 1) continue;
       // off the side it was said to be on costs as much as standing too near or too far
       const off = side && far ? 1 - (dx * side[0] + dy * side[1]) / (far * Math.hypot(...side)) : 0;
       const chance = (Math.imul(hash ^ (y * width + x), 0x9e3779b1) >>> 0) / 0xffffffff;
@@ -151,9 +153,14 @@ export function worldStoryDungeonsText(game: GameWorld): string {
     .filter((place) => place.dungeon)
     .map((place) => {
       const by = worldSettlementOf(game, place.id) ?? nearestSettlement(game, place.at);
-      return `${place.name}${by ? ` (by ${by.name})` : ""}`;
+      const days = by ? worldTrip(game, by.id, place.id)?.days : undefined;
+      const half = Math.max(0.5, Math.round((days ?? 0) * 2) / 2);
+      const off = !days ? "" : days < 0.25 ? `${Math.round(days * 24)} h from` : `${half} days from`;
+      return `${place.name}${by ? ` (${off || "by"} ${by.name})` : ""}`;
     });
-  return lines.length ? `Dungeons the story put on the map, always by these names: ${lines.join(", ")}.` : "";
+  return lines.length
+    ? `Dungeons the story put on the map, always by these names and that far to walk: ${lines.join(", ")}.`
+    : "";
 }
 
 /** The place a tag's `near` means, on this map. */

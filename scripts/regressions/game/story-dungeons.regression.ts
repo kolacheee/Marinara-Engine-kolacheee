@@ -11,6 +11,7 @@ import {
   worldBriefSchema,
   worldRoamOpen,
   worldSites,
+  worldStoryDungeonsText,
   worldTrip,
 } from "../../../packages/shared/src/index.js";
 
@@ -85,6 +86,8 @@ try {
     );
     await keepStoryDungeons(db, { chatId: chat.id, messageId: noted, reply: "Nothing." });
 
+    assert.match(worldStoryDungeonsText(now), /The Pale Throat \([\d.]+ (?:days|h) from .+\)/u, `${id}: how far it is`);
+
     // Told again it stays; the same reply told without it takes it away.
     await keepStoryDungeons(db, { chatId: chat.id, messageId: quest, reply: '[map: found name="the pale throat"]' });
     assert.deepEqual((await dungeons())[0]?.at, throat!.at);
@@ -100,6 +103,10 @@ try {
     assert.equal(gate?.name, "The Broken Gate");
     const overworld = createOverworld(db);
     assert.equal((await overworld.overworldPlace(chat.id, await meta(), await world())).here, gate!.id);
+    // Out at the ruin nobody lets rooms; a reply that comes back to town asks what the town's card does.
+    const rooms = async (place?: string) => overworld.overworldRoomsAsk(chat.id, await meta(), await world(), place);
+    assert.equal(await rooms(), null);
+    assert.ok((await rooms(town.name))!.price > 0, `${id}: rooms on the way back into town`);
     const entered = (await createGamePlaces(db).enterDungeonMap(chat.id, { place: gate!.id })) as any;
     assert.equal(entered.map?.name, "The Broken Gate", JSON.stringify(entered).slice(0, 200));
 

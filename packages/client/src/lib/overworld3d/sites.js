@@ -33,8 +33,8 @@ export function kindOf(n, fam) {
   if (/\bbunkers?\b/.test(n)) return 'bunker';
   if (/\bderelict\b/.test(n)) return 'derelict';
   if (/\b(mines?|mineshaft)\b/.test(n)) return 'mine';
-  if (/\bbarrows?\b/.test(n)) return 'barrow';
-  if (/\b(crypts?|tombs?|catacombs?|ossuary|mausoleum)\b/.test(n)) return 'crypt';
+  if (/\b(barrows?|cairns?|kurgans?)\b/.test(n)) return 'barrow';
+  if (/\b(crypts?|tombs?|catacombs?|necropolis|ossuary|mausoleum)\b/.test(n)) return 'crypt';
   if (/\b(sewers?|cisterns?|undercroft)\b/.test(n)) return 'sewer';
   if (/\btunnels?\b/.test(n)) return 'tunnels';
   if (/\bwarrens?\b/.test(n)) return 'warren';

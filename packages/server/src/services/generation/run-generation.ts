@@ -12474,7 +12474,7 @@ export function createGenerationRunner(
               // A fresh market for each reading, as the ruleset's is: a market counts what the reply buys.
               const rooms =
                 turnMarket && turnKitItems && turnWorld && /action\s*=\s*"?buy/iu.test(requested)
-                  ? await createOverworld(db).overworldRoomsAsk(input.chatId, currentMeta, turnWorld)
+                  ? await createOverworld(db).overworldRoomsAsk(input.chatId, currentMeta, turnWorld, turnPlace?.name)
                   : null;
               const kitMarket =
                 rules && turnMarket && turnKitItems

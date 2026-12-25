@@ -48,6 +48,12 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     const pts = space ? W.data.places.filter((p) => !p.site && p.depth === Math.max(...W.data.places.filter((q) => !q.site).map((q) => q.depth)))
       .map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { name: p.name, id: p.id, x, y: 2.6, z, rank: p.rank ?? 1 }; })
       : (W.settlements || []).filter((s) => s.plan?.M).map((s) => ({ name: s.name, id: s.id, x: s.plan.M[0], y: s.ground + 2.6 + Math.min(4, s.rank) * .2, z: s.plan.M[1], rank: Math.min(4, s.rank) }));
+    // a dungeon the story told of is on the map to be found: its name stands over it, as a town's does (Sonnet fantasy
+    // playtest, 2026-12-25: it was in the list of places and nobody could tell where on the map)
+    for (const p of W.data.places.filter((q) => q.words)) {
+      const own = [...(W.sites || []).map((s) => ({ id: s.p.id, x: s.x, z: s.z })), ...(W.caves || [])].find((s) => s.id === p.id), [x, z] = own ? [own.x, own.z] : W.cellPos(p.at.x, p.at.y);
+      pts.push({ name: p.name, id: p.id, x, y: Math.max(0, W.heightAt?.(x, z) ?? 0) + 2.6, z, rank: 2 });
+    }
     for (const p of pts) {
       const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = (game ? p.name : nameOf(p.name, p.id, fam));
       el.style.fontSize = [11, 12, 13, 15, 17][p.rank] + 'px'; if (p.rank >= 3) el.style.fontWeight = '600';

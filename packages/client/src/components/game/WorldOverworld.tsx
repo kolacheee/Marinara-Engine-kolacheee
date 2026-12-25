@@ -317,8 +317,12 @@ export function WorldOverworld({
     // while the party roams, the scene is ahead of what the Engine last kept: it is not put back
     if (!scene3d || walkingRef.current || roamBusyRef.current || Date.now() - roamedRef.current < 3000) return;
     if (roamAt) {
-      scene3d.setParty(roamAt.x, roamAt.y);
-      scene3d.glideTo([roamAt.x, roamAt.y]);
+      // put at a place itself, the party stands where the scene drew it: a site finds free ground a little off its cell
+      // (Sonnet fantasy playtest, 2026-12-25: the party stood on bare grass beside the barrow it had walked to)
+      const on = homeAt && homeAt.at.x === roamAt.x && homeAt.at.y === roamAt.y ? scene3d.spotOf(homeAt.id) : null;
+      const [x, y] = on ?? [roamAt.x, roamAt.y];
+      scene3d.setParty(x!, y!);
+      scene3d.glideTo([x!, y!]);
       return;
     }
     if (!homeAt) return;
