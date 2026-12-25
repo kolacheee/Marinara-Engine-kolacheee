@@ -2546,7 +2546,7 @@ export function buildGmFormatReminder(
       `- [reputation: npc="Name" action="helped"] - when an NPC's tracked stance changes because of what happened. When two tracked people share a name, add the one you mean: id="..." as listed.`,
       STORY_PLOT_INSTRUCTION,
       `- ${PARTY_HELD_PROMPT}`,
-      `- [party_change: character="Exact Character Name" change="add|remove"] - only when someone truly joins or leaves the party. Use remove when a party member dies, permanently departs, or is no longer traveling with the player.`,
+      `- [party_change: character="Exact Character Name" change="add|remove"] - only when someone truly joins or leaves the party. Use remove when a party member dies, permanently departs, or is no longer traveling with the player: also one the river, a kidnapper or a wrong turn has parted from them for more than a scene (their sheet and belongings are kept). Use add the moment they are together again.`,
       ...(ctx.mrpg
         ? [
             `  A newcomer joining a party already on its way comes in at the level you give with level="N" (1 to 30; level 1 when you give none). Most come in low; a seasoned fighter may come in near the party's level, or above. A raw talent who will grow fast gets growths="strength+30, speed+20" (points of growth per stat, -30 to +50), and one decent from the start gets stats="defense+3, luck+5" (-5 to +10). Stats: strength, magic, skill, speed, defense, resistance, luck, hp. Leave both out for an ordinary recruit.`,
