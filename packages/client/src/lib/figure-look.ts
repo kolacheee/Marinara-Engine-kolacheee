@@ -27,6 +27,7 @@ export interface FigureLook {
   /** A cloak's colour, and a shawl's over other clothes. */
   cloakColor?: string;
   wrapColor?: string;
+  apronColor?: string;
   frontColor?: string;
   /** What goes round the waist or over the shoulder in a colour of its own. */
   belt?: string;
@@ -299,6 +300,7 @@ const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bheadphones\b/, "headphones"],
   [CLOAK, "cloak"],
   [WRAP, "wrap"],
+  [/\b(?:leather|work|smith's|blacksmith's|carpenter's|butcher's) (?:[\w-]+ )?apron\b/, "workapron"],
   [/\bapron\b/, "apron"],
   [/\bshoulder (?:panels?|stripes?|patches|pads?|yoke)\b/, "shoulders"],
 ];
@@ -570,13 +572,15 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   ).map(([, part]) => part);
   if (look.underColor && JACKETS.test(look.top ?? "") && !dressed)
     extras.push(/coat|trench/.test(look.top!) ? "shirtfront" : "undershirt");
+  if (extras.includes("workapron")) extras.splice(extras.indexOf("apron"), 1);
+  look.apronColor = coloured(clauses, /\bapron\b/, CLOTH);
   if (extras.length) look.extras = extras;
   look.arm = ARMS.find(([words]) => words.test(said))?.[1];
   // somebody told with a spear or a bow is more than their trade; a smith's hammer or a cook's knife is part of it
   const trade = !look.arm || /^(?:axe|hammer|dirk|club|staff)$/.test(look.arm);
   if (
     trade &&
-    (TRADE.test(said) || extras.includes("apron")) &&
+    (TRADE.test(said) || /\bapron\b/.test(said)) &&
     !ARMED.test(said) &&
     !/^(?:plate|cuirass|mail|armor|leatherarmor|lamellar)$/.test(look.top ?? "")
   )

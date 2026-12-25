@@ -9583,7 +9583,11 @@ function GameSurfaceComponent({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- by which messages there are, not by their every change
     [activeChatId, messages.length, isStreaming],
   );
-  const tellingOf = useTellings(activeChatId, toldStory);
+  const everybody = useMemo(
+    () => [...npcs, ...cardMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name),
+    [cardMembers, chatMeta, npcs],
+  );
+  const tellingOf = useTellings(activeChatId, toldStory, everybody);
   const namesOf = useToldNames(activeChatId, toldStory);
   /** What is known of somebody's looks, for their figure. */
   const looksOf = (name: string): FigureLook => {
@@ -9831,7 +9835,7 @@ function GameSurfaceComponent({
     const story = toldStory.slice(0, messages.slice(0, end + 1).filter(isTold).length);
     return JSON.stringify(
       foes.map(([name, said]): [string, FoeTelling] => {
-        const look = foeLook(name, story, said);
+        const look = foeLook(name, story, said, everybody);
         return [
           name,
           {
@@ -9843,7 +9847,7 @@ function GameSurfaceComponent({
       }),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `messages` changes with every word of a reply
-  }, [foeNames, toldStory, combatStartMessageId]);
+  }, [foeNames, toldStory, combatStartMessageId, everybody]);
   // A foe the story had already shown or let speak is that same person in the fight, not somebody new of their kind.
   const foeSheets = JSON.stringify(
     (JSON.parse(foeTellings) as Array<[string, FoeTelling]>).flatMap(([name, telling]) => {
@@ -15060,10 +15064,12 @@ function GameSurfaceComponent({
 
   /** The company beside the active party (hookup plan, phase 9). */
   const people = buildPartyNpcLookup(npcs, chatMeta.gameNpcs);
+  // (whoever is in the reserve is not in the party's own `characters`: without the library Davit's card was lost and he was
+  // drawn as a stranger in a grey hood, Sonnet fantasy playtest, 2026-12-25)
   // drawn as they are in the party (PartySpriteArt.tsx), or they turn into somebody else on their way to the reserve
   const reserveSheets = new Map(
     (activeChatId && sessionInteractive ? gameReservesFromMetadata(chatMeta) : []).map((reserve) => {
-      const character = characters.find((each) => each.id === reserve.id);
+      const character = libraryCharacters.find((each) => each.id === reserve.id);
       const name = character?.name ?? reserve.name;
       const own = parsePartySprite(character?.partySprite)?.png;
       if (own) return [reserve.id, own];
@@ -15074,7 +15080,7 @@ function GameSurfaceComponent({
             (people.get(reserve.id) ?? npcs.find((npc) => npc.name.toLowerCase() === name.toLowerCase()))?.description,
           reserve.card ?? undefined,
         ),
-        tellingOf(name),
+        tellingOf(name, true),
       );
       const holds = (stack: GameInventoryStack) => stack.holder?.toLowerCase() === name.toLowerCase();
       const weapon = equippedWeapon(reserve.card?.marinara, inventoryItems.filter(holds), peopleKit);
@@ -15085,7 +15091,7 @@ function GameSurfaceComponent({
   );
   const reservesByName = JSON.stringify(
     gameReservesFromMetadata(chatMeta).map(({ id, name }) => [
-      (characters.find((each) => each.id === id)?.name ?? name).toLowerCase(),
+      (libraryCharacters.find((each) => each.id === id)?.name ?? name).toLowerCase(),
       reserveSheets.get(id),
     ]),
   );
@@ -15094,7 +15100,7 @@ function GameSurfaceComponent({
   const paneRoster = (() => {
     if (!activeChatId || !sessionInteractive) return undefined;
     const reserves = gameReservesFromMetadata(chatMeta).map((reserve) => {
-      const character = characters.find((each) => each.id === reserve.id);
+      const character = libraryCharacters.find((each) => each.id === reserve.id);
       const level = (reserve.card?.marinara as { level?: unknown } | undefined)?.level ?? reserve.card?.level;
       const hurt = (reserve.card?.marinaraVitals as { hpLost?: unknown } | undefined)?.hpLost;
       return {

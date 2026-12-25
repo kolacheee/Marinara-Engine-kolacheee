@@ -263,4 +263,18 @@ const minder = [
 ];
 assert.deepEqual(namesTold(minder), [["Duro", "Merriweather's minder"]]);
 assert.equal(figureLook(toldLook("Merriweather's minder", minder)).hat, "visor");
+
+// A Sonnet fantasy company game (2026-12-25): a leather work apron, and two men called Ivo.
+const elsbeth = figureLook("Clothes: a forest-green wool tunic, a brown leather work apron, tan trousers.");
+assert.deepEqual([elsbeth.extras, elsbeth.apronColor, elsbeth.bottom], [["workapron"], "#6a4a34", "trousers"]);
+const ivos = ["Ivo Barrow", "Ivo Hartwood"];
+const lane = [
+  "Ivo waves, a red scarf on. Ivo Barrow climbs down in a green coat. Ivo grins under his blue hat. Ivo Hartwood, a bearded man, spits.",
+  "Ivo laughs under a black cap.",
+];
+const [barrow, hartwood] = ivos.map((each) => tell(each, lane, undefined, false, ivos).words.join(" "));
+assert.match(barrow!, /green coat.*blue hat/u);
+assert.doesNotMatch(barrow!, /red scarf|bearded|black cap/u);
+assert.match(hartwood!, /bearded.*black cap/u);
+assert.doesNotMatch(hartwood!, /red scarf|green coat|blue hat/u);
 console.log("figure-look: ok");

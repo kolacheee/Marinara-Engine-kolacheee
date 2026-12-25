@@ -23,8 +23,14 @@ function readKept(chatId: string): Map<string, Telling> {
 
 /** What a game's story has told of its people's looks. This browser keeps it with the game: a long game loads only its
  *  last messages, and somebody told as a red-haired woman in the first ones was drawn as a stranger once those were gone
- *  (Sonnet playtests, 2026-12-25). `party`: they were in the party from the start. */
-export function useTellings(chatId: string | null | undefined, story: readonly string[]) {
+ *  (Sonnet playtests, 2026-12-25). `party`: they were in the party from the start. `everybody`: who else
+ *  the game knows, for two of one first name. */
+export function useTellings(
+  chatId: string | null | undefined,
+  story: readonly string[],
+  everybody: readonly string[] = [],
+) {
+  const names = JSON.stringify(everybody);
   const state = useRef<{
     chatId?: string | null;
     story?: readonly string[];
@@ -50,14 +56,14 @@ export function useTellings(chatId: string | null | undefined, story: readonly s
       const kept = now.kept.get(key);
       if (kept && now.read.has(key)) return kept;
       now.read.add(key);
-      const telling = tell(name, story, kept, party);
+      const telling = tell(name, story, kept, party, JSON.parse(names) as string[]);
       if (JSON.stringify(telling) !== JSON.stringify(kept)) {
         now.kept.set(key, telling);
         if (telling.firm || telling.loose || telling.words.length) changed.current = true;
       }
       return telling;
     },
-    [chatId, story],
+    [chatId, names, story],
   );
 }
 

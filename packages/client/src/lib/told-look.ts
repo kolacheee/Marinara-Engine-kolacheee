@@ -47,6 +47,28 @@ const wordsOf = (whole: string): string[] => {
 /** Called by what they are and by no name of their own: "Millwife of the unmapped holding", "Rosai dancer". */
 const isNameless = (name: string) => /\s\p{Ll}/u.test(name);
 
+/** Two of a story called Ivo: "Ivo" alone is the one last named in full, and nobody's looks before that. The other's
+ *  name is written out, which passes them over. */
+function withoutNamesakes(name: string, story: readonly string[], everybody: readonly string[]): readonly string[] {
+  const [first, ...more] = name.trim().split(/\s+/);
+  if (!more.length || !/^\p{Lu}\p{L}+$/u.test(first!)) return story;
+  const full = new RegExp(`(?<![\\p{L}'’-])${first}(?:\\s(\\p{Lu}[\\p{L}'’-]*\\p{L}))?(?!\\p{L})`, "gu");
+  const own = more.map((each) => each.toLowerCase());
+  const isOther = (last: string | undefined) => !!last && !own.includes(last.toLowerCase().replace(/['’]s$/, ""));
+  const others = everybody.filter((each) => each.startsWith(`${first} `) && isOther(each.trim().split(/\s+/).at(-1)));
+  const inStory = story.flatMap((text) => [...text.matchAll(full)].map((match) => match[1])).filter(isOther);
+  // ("Ivo Then" is no name: somebody is told of by both more than once, or is known to the game)
+  const other = others[0]?.split(/\s+/).at(-1) ?? inStory.find((last, i) => inStory.indexOf(last) !== i);
+  if (!other) return story;
+  let theirs = true;
+  return story.map((text) =>
+    text.replace(full, (found: string, last: string | undefined) => {
+      if (last) theirs = isOther(last);
+      return !last && theirs ? `${found} ${other}` : found;
+    }),
+  );
+}
+
 /** Finds somebody by their name in the story, and passes over those who share a part of it: with two of the Cao family
  *  about, "Cao Meilin" is not Cao Haoran. */
 interface Self {
@@ -205,9 +227,16 @@ const MOST_WORDS = 6;
 /** What the story tells of somebody, with what it had told before (`kept`): a long game shows only its last messages, and
  *  nobody may turn into somebody else because the page they were described on is not loaded. `party`: they were there
  *  from the start, so whoever is shown before their first words is somebody else. */
-export function tell(name: string, story: readonly string[], kept?: Telling, party = false): Telling {
+export function tell(
+  name: string,
+  told: readonly string[],
+  kept?: Telling,
+  party = false,
+  everybody: readonly string[] = [],
+): Telling {
   const named = selfOf(name);
   if (!named) return kept ?? { firm: 0, loose: 0, words: [] };
+  const story = withoutNamesakes(name, told, everybody);
   let firm = 0;
   let loose = 0;
   const side = (found: RegExpExecArray | null) => (found?.[1] ? -1 : found?.[2] ? 1 : 0);
@@ -461,7 +490,12 @@ export const foeWords = (sprite: string | undefined) =>
 
 /** How a foe looks: as the fight's own words have it, then as the story told, then as their name says. A beard in the name
  *  settles it. */
-export function foeLook(name: string, story: readonly string[], said = ""): FigureLook | undefined {
+export function foeLook(
+  name: string,
+  story: readonly string[],
+  said = "",
+  everybody: readonly string[] = [],
+): FigureLook | undefined {
   const called = figureLook(name);
   // "🕺 gold-haired barefoot fae youth": the picture before the words says a man or a woman too, and they begin like a card's
   const sex = /[\u{1F57A}\u{1F468}\u{1F474}\u{1F9D4}\u{1F934}]|\u2642/u.test(said)
@@ -473,7 +507,7 @@ export function foeLook(name: string, story: readonly string[], said = ""): Figu
   const plain = figureLook(/^(?:an?|the)\s/i.test(words) ? words : words && `a ${words}`);
   const told = lookTold(
     plain.fem === undefined && sex !== undefined ? { ...plain, fem: sex } : plain,
-    tell(name, story),
+    tell(name, story, undefined, false, everybody),
   );
   const look: FigureLook = { ...called, ...told };
   if (called.beard) Object.assign(look, { fem: false, beard: called.beard });
