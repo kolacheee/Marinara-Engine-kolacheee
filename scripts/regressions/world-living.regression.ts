@@ -107,8 +107,8 @@ for (const kit of kits) {
       assert.ok(kit.change.kinds[news.kind].on, `${what}: ${news.kind} is a kind the world has`);
       assert.notEqual(news.kind, "catastrophe", `${what}: the engine never rolls a catastrophe in play`);
     }
-    // A war only after a season of tension between the same two groups.
-    for (const war of present.news.filter((news) => news.severe)) {
+    // A war between groups only after a season of tension between the same two (realms: game/world-war.regression.ts).
+    for (const war of present.news.filter((news) => news.severe && news.text.includes(" came to blows"))) {
       wars += 1;
       const [winner, loser] = war.text.split(" came to blows")[0]!.split(" and ");
       const warning = present.news.find(
@@ -133,7 +133,7 @@ for (const kit of kits) {
 assert.ok(wars > 0, "turbulent worlds do come to blows");
 assert.equal(
   fingerprint.digest("hex"),
-  "6d59bbf4b196ddf787ecb1319572be6f56f9a21aebe50eab031b119dac53fb97",
+  "cc1aa17c6ae9f1186b73213ecc4b3e4e877b5d156b1499ee5f309d9889f5fae6",
   "the living world is deterministic; regenerate this only for an intended engine change (and bump the generator version)",
 );
 

@@ -124,7 +124,12 @@ import {
   worldTownHd2dSpotsFromMetadata,
   worldTownHd2dSpotsWith,
   worldTownJobs,
+  worldDearthLine,
+  worldDearthTimes,
+  worldTownDearth,
   worldTownTaste,
+  worldWarHeard,
+  type WorldPresent,
   worldTownRecipes,
   worldRecipeNotes,
   worldRecipesUnknown,
@@ -215,7 +220,7 @@ import {
   passGameInventoryTime,
 } from "./game-inventory.service.js";
 import { starveGameRulesetParty } from "./game-item-use.service.js";
-import { gameRepliesBefore } from "./game-market.service.js";
+import { gameRepliesBefore, type GameMarketDearth } from "./game-market.service.js";
 import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -1178,7 +1183,7 @@ export function createOverworld(db: DB) {
   /** What the shops sell where the party stands. `online`: the goods of the setting's largest places, without the
    *  vehicles, the recipes and the arms, which are bought in person. */
   async function overworldSupplyShop(chatId: string, meta: Record<string, unknown>, world: GameWorld, online = false) {
-    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    const { here, walk, at: stoodAt, present } = await overworldPlace(chatId, meta, world);
     const town = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? town?.at;
     if (!town || town.rank === undefined || !stood) return null;
@@ -1280,13 +1285,31 @@ export function createOverworld(db: DB) {
       });
     }
     goods.push(...wares.sort((a, b) => a.trade!.localeCompare(b.trade!) || a.price - b.price));
+    // A war, a failed harvest or a good year on the shelves (dearth.ts); what comes by parcel is as it always is.
+    const dearth = online ? undefined : worldTownDearth(world, present, town.id, day);
+    if (dearth)
+      for (const good of goods) {
+        const times = good.supply === "provisions" ? (dearth.times.meal ?? 1) : worldDearthTimes(dearth, good.name);
+        if (times === 1 || good.supply === "recipe") continue;
+        good.price = Math.max(1, Math.round(good.price * times));
+        good.said = worldHomeSaid(good.price, money.family);
+      }
     // what the party's purses hold, so the card can say a good is out of reach before the party tries
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
     const purse = gameHomePayers(stacks).reduce(
       (sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family),
       0,
     );
-    return { town, money, goods, purse, purseSaid: worldHomeSaid(purse, money.family, true) };
+    return {
+      town,
+      money,
+      goods,
+      /** A day's food at the usual price, which what the party sells is counted in. */
+      dayFood,
+      dearth,
+      purse,
+      purseSaid: worldHomeSaid(purse, money.family, true),
+    };
   }
 
   function overworldSupplyChips(
@@ -1702,6 +1725,23 @@ export function createOverworld(db: DB) {
     return { price, said: worldHomeSaid(price, money.family), money, ...(home ? { home: home.words } : {}) };
   }
 
+  /** What a war or a bad harvest does to the story's own prices in a settlement, or null when nothing. */
+  const overworldStoryDearth = async (
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    present: WorldPresent,
+    place?: string | null,
+  ): Promise<GameMarketDearth | null> => {
+    const named = place ? worldPlaceByName(world.world, place)?.id : undefined;
+    const town = named ?? (await overworldPlace(chatId, meta, world)).here;
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const dearth = town ? worldTownDearth(world, present, town, day) : undefined;
+    const money = dearth ? await gameHomeMoney(db, chatId) : null;
+    return dearth && money
+      ? { times: (name) => worldDearthTimes(dearth, name), said: (worth) => worldHomeSaid(worth, money.family) }
+      : null;
+  };
   /** The rooms the town card offers for coin, for the story's own inns to ask the same. `place`: the settlement the reply
    *  itself has come to, which the map doesn't know yet (Sonnet fantasy playtest, 2026-12-25: rooms asked for on the way
    *  back from a cave were 15 copper where the card said 3). */
@@ -1725,7 +1765,7 @@ export function createOverworld(db: DB) {
 
   async function overworldDayFood(chatId: string, meta: Record<string, unknown>, world: GameWorld, everyday: number) {
     const shop = await overworldSupplyShop(chatId, meta, world);
-    return shop?.goods.find((good) => good.supply === "provisions")?.price ?? everyday;
+    return shop?.dayFood ?? everyday;
   }
 
   const STARTING_PURSE_DAYS = 7;
@@ -2091,7 +2131,7 @@ export function createOverworld(db: DB) {
     const { town, money } = open;
     const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
     const recipes = await overworldRecipes(chatId, meta, world);
-    const dayFood = open.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
+    const { dayFood, dearth } = open;
     const names = await overworldWorkers(chatId, meta);
     const worths = worldShopWorth(
       world,
@@ -2100,6 +2140,8 @@ export function createOverworld(db: DB) {
       await overworldLootPrices(chatId, meta, world),
       normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name),
     );
+    // what is dear on the shelves is paid for better over the counter too
+    if (dearth) for (const [name, worth] of worths) worths.set(name, worth * worldDearthTimes(dearth, name));
     const taste = worldTownTaste(world, town.id, day, recipes);
     const read = (stacks: readonly GameInventoryStack[], current: Record<string, unknown>) => {
       const trade = Math.max(
@@ -2702,7 +2744,7 @@ export function createOverworld(db: DB) {
     food: number,
     family: GameHomeMoney["family"],
   ) => {
-    const { here } = await overworldPlace(chatId, meta, world);
+    const { here, present } = await overworldPlace(chatId, meta, world);
     const town = world.world.places.find((place) => place.id === here);
     const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
     const recipes = await overworldRecipes(chatId, meta, world);
@@ -2715,6 +2757,8 @@ export function createOverworld(db: DB) {
       await overworldLootPrices(chatId, meta, world),
       normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name),
     );
+    const dearth = worldTownDearth(world, present, town.id, day);
+    if (dearth) for (const [name, worth] of worths) worths.set(name, worth * worldDearthTimes(dearth, name));
     const trade = Math.max(
       1,
       ...(await overworldWorkers(chatId, meta)).map((name) =>
@@ -2739,6 +2783,7 @@ export function createOverworld(db: DB) {
       );
     }
     return [
+      dearth ? worldDearthLine(dearth).replace(/^- /u, "") : "",
       taste.wants.length ? `${town.name} is short of ${taste.wants.join(", ")} and pays well for it.` : "",
       taste.plenty.length ? `It has plenty of ${taste.plenty.join(", ")} and pays little for it.` : "",
       asked.size
@@ -2803,6 +2848,7 @@ export function createOverworld(db: DB) {
       meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
     }
     const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(chatId, meta, world);
+    const fronts = worldWarHeard(world, present, here ?? undefined)?.fronts ?? [];
     const locked = Object.fromEntries([...locks].filter(([, lock]) => lock === "sealed"));
     const hidden = new Set([...locks].filter(([, lock]) => lock === "hidden").map(([id]) => id));
     const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime) ?? createInitialTime());
@@ -2882,6 +2928,7 @@ export function createOverworld(db: DB) {
                   )
                 : {}),
               supplyShop: shop?.goods ?? [],
+              ...(shop?.dearth ? { dearth: shop.dearth.kind } : {}),
               supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
               supplyMoney: shop?.money.family,
             }))),
@@ -2925,6 +2972,8 @@ export function createOverworld(db: DB) {
         // Free roaming: where the party stands in the wild (a map point), else it stands at `here`.
         at,
         ruined: present.ruined,
+        // The front of a war going on (war.ts), for the map: whose army is before which town.
+        ...(fronts.length ? { fronts } : {}),
         // Only when the story keeps a site closed: an overworld without any reads as it always did.
         ...(Object.keys(locked).length ? { locked } : {}),
         ...(hidden.size ? { hidden: [...hidden] } : {}),
@@ -3446,5 +3495,6 @@ export function createOverworld(db: DB) {
     overworldMapArrives,
     overworldEatToldTime,
     overworldProvisionsPrice,
+    overworldStoryDearth,
   };
 }

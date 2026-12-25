@@ -56,7 +56,7 @@ const scenes = [];
 const mount = async (el, opts) => {
   const canvas = new Element();
   el.prepend(canvas);
-  const api = { canvas, setNodes() {}, setQuests() {}, setPartySheet() {}, setPinInset() {}, dispose: () => canvas.remove() };
+  const api = { canvas, setNodes() {}, setQuests() {}, setNotes() {}, setPartySheet() {}, setPinInset() {}, dispose: () => canvas.remove() };
   scenes.push({ api, ready: opts.onReady });
   return api;
 };

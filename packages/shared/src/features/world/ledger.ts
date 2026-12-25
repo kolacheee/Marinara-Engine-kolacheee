@@ -35,6 +35,7 @@ import {
   type WorldNews,
   type WorldPending,
 } from "./engine.js";
+import { worldFrontEnds, worldWarAtStart, worldWarEnds, worldWarNow } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
 import { worldPeoples, type WorldPeopleTemper } from "./peoples.js";
@@ -114,6 +115,11 @@ export interface WorldLedgerEntry {
   status?: string;
   /** The 3D town's house for a home ("p<plot>"), when the Engine wrote the tag at its door. */
   house?: string;
+  /** What the party did in a war (war.ts): its id, the side that gained by it and how much, or a peace it made. */
+  war?: string;
+  side?: string;
+  by?: string;
+  peace?: string;
   /** Only ever the first entry: the living world a session starts from (W11), folded on from. */
   from?: WorldFold;
 }
@@ -290,6 +296,10 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "status",
       "house",
       "near",
+      "war",
+      "side",
+      "by",
+      "peace",
     ] as const) {
       const value = values.get(key);
       if (value) (entry as Record<string, string>)[key] = value;
@@ -298,6 +308,20 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
     const placeName = (value: string | undefined) => (value ? places.get(value.toLowerCase()) : undefined);
     const groupName = (value: string | undefined) => (value ? groups.get(value.toLowerCase()) : undefined);
 
+    // The party's part in a war: one going on, and one of its sides.
+    if (entry.war !== undefined) {
+      const war = worldWarNow(present);
+      if (!war || war.id !== entry.war.toLowerCase()) return refuse("unknown-war");
+      entry.war = war.id;
+      if (entry.peace === undefined) {
+        const side = war.sides.find((each) => each.toLowerCase() === entry.side?.toLowerCase());
+        if (!side) return refuse("unknown-side");
+        entry.side = side;
+        entry.by = entry.by === "2" ? "2" : "1";
+      }
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
     // A named person dies (the chronicle): someone of the world, alive now; their successor as named.
     if (entry.died !== undefined) {
       const person = worldPersonNamedNow(game, present, entry.died, entry.place);
@@ -597,6 +621,7 @@ function foldPresent(
         renown: 0,
         taken: {},
       };
+  if (!from && !game.mapId) worldWarAtStart(game, present);
   const placeId = (name: string | undefined) => {
     if (!name) return undefined;
     return (
@@ -723,6 +748,34 @@ function foldPresent(
       const at = worldSettlementOf(game, worldPlaceId(entry.place))?.id;
       if (!at || !entry.origin || (entry.arrived !== "refugees" && entry.arrived !== "settlers")) continue;
       (present.arrivals ??= []).push({ placeId: at, origin: entry.origin, kind: entry.arrived, day: present.day });
+      continue;
+    }
+    if (entry.war !== undefined) {
+      const war = worldWarNow(present);
+      if (!war || war.id !== entry.war) continue;
+      const step = Math.floor(present.day / WORLD_STEP_DAYS);
+      if (entry.peace !== undefined) {
+        worldWarEnds(present, war, step, present.day, true);
+        present.renown += 2;
+        for (const side of war.sides) present.standing[side] = clamp((present.standing[side] ?? 0) + 25);
+        continue;
+      }
+      const side = war.sides.indexOf(entry.side ?? "");
+      if (side < 0 || war.state !== "open") continue;
+      const much = entry.by === "2" ? 2 : 1;
+      present.renown += 1;
+      present.standing[war.sides[side]!] = clamp((present.standing[war.sides[side]!] ?? 0) + 15 * much);
+      present.standing[war.sides[1 - side]!] = clamp((present.standing[war.sides[1 - side]!] ?? 0) - 15 * much);
+      const front = war.front;
+      if (!front) continue;
+      record(
+        game.world.places.find((place) => place.id === front.placeId)?.name,
+        `In the war, the party helped ${war.sides[side]!}${entry.note ? ` (${entry.note})` : ""}.`,
+      );
+      front.help += side === front.by ? -much : much;
+      // what decides the fight for the town it is in is decided there and then
+      if (much === 2 && front.stage === "siege" && front.placeId === partyAt)
+        worldFrontEnds(game, present, war, side === front.by, present.day);
       continue;
     }
     const note = entry.note ? ` (${entry.note})` : "";
@@ -974,6 +1027,17 @@ export function worldChangesLines(game: GameWorld, present: WorldPresent): strin
       .filter(([group, leader]) => !present.gone.includes(group) && history.leaders[group]?.name !== leader.name)
       .map(([group, leader]) => `${group} is now led by ${leader.name}.`),
     ...present.gone.map((group) => `${group} is gone.`),
+    ...(present.wars ?? [])
+      .filter((war) => war.state === "over")
+      .slice(-2)
+      .map((war) =>
+        war.won
+          ? `${war.won} won the war against ${war.sides.find((side) => side !== war.won)!}.`
+          : `${war.sides.join(" and ")} made peace.`,
+      ),
+    ...Object.entries(present.held ?? {}).flatMap(([id, holder]) =>
+      nameOf(id) && !present.ruined.includes(id) ? [`${nameOf(id)} is held by ${holder} since the war.`] : [],
+    ),
     ...present.ruined.flatMap((id) => (nameOf(id) ? [`${nameOf(id)} lies in ruins.`] : [])),
     ...present.groups
       .filter((group) => !present.gone.includes(group.name))

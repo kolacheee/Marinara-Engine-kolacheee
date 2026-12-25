@@ -17,6 +17,8 @@ import {
   type WorldStandingBand,
 } from "./ledger.js";
 import type { WorldPlace } from "./compile.js";
+import { worldTravelDays } from "./engine.js";
+import { worldWarFronts, worldWarNow } from "./war.js";
 
 export interface WorldJournal {
   /** The party's place and the places it is in, innermost first. */
@@ -32,6 +34,8 @@ export interface WorldJournal {
   /** Trouble brewing that the party has heard of: who, for how many weeks, and whether it could come to
    *  blows any week now. */
   brewing: Array<{ groups: [string, string]; weeks: number; close: boolean }>;
+  /** The war going on or coming, as far as word of it has reached the party (war.ts). */
+  war?: WorldWarHeard;
   /** The past any local would tell, oldest first. */
   past: string[];
   /** The world's story's objectives the player can see, when it has a story. */
@@ -48,6 +52,43 @@ export interface WorldJournal {
   collection?: Array<{ kind: string; item: string; count: number; rare: boolean }>;
   /** Places the party came upon while roaming, first found first. */
   discovered?: string[];
+}
+
+export interface WorldWarHeard {
+  sides: [string, string];
+  cause: string;
+  /** Still only coming. */
+  brewing: boolean;
+  weeks: number;
+  /** Who is ahead, when anybody is. */
+  ahead?: string;
+  taken: Array<{ place: string; by: string; burned: boolean }>;
+  /** Whose army is before which settlement, or on its way there. */
+  fronts: Array<{ placeId: string; place: string; by: string; siege: boolean }>;
+}
+
+/** The war as the party knows it where it is: a war is common talk within a week, a siege is known once word has had
+ *  time to come from there. */
+export function worldWarHeard(game: GameWorld, present: WorldPresent, homeId?: string): WorldWarHeard | undefined {
+  const war = worldWarNow(present);
+  const week = Math.floor(present.day / 7);
+  if (!war || (war.state === "brewing" && week - war.since < 1)) return undefined;
+  const travel = homeId ? worldTravelDays(game, homeId) : undefined;
+  const nameOf = (id: string) => game.world.places.find((place) => place.id === id)?.name ?? id;
+  return {
+    sides: war.sides,
+    cause: war.cause,
+    brewing: war.state === "brewing",
+    weeks: Math.max(1, week - war.since),
+    ...(war.score ? { ahead: war.sides[war.score > 0 ? 0 : 1] } : {}),
+    taken: war.taken.map((each) => ({ place: nameOf(each.placeId), by: each.to, burned: !!each.burned })),
+    fronts: worldWarFronts(game, present)
+      .filter(
+        ({ placeId }) =>
+          !travel || placeId === homeId || (travel.get(placeId) ?? 14) + (war.front?.since ?? 0) * 7 <= present.day,
+      )
+      .map(({ placeId, by, stage }) => ({ placeId, place: nameOf(placeId), by, siege: stage === "siege" })),
+  };
 }
 
 /** How many of each the tab shows. */
@@ -69,7 +110,9 @@ export function worldJournal(game: GameWorld, present: WorldPresent, at: { name?
   const home = chain.find((each) => each.rank !== undefined);
   const nameOf = (id: string) => byId.get(id)?.name ?? present.places.find((each) => each.id === id)?.name ?? undefined;
 
+  const war = worldWarHeard(game, present, home?.id);
   return {
+    ...(war ? { war } : {}),
     where: [...(added ? [added.place.name] : at.name && !place ? [at.name] : []), ...chain.map((each) => each.name)],
     renown: worldRenownBand(worldRenown(present)),
     standing: Object.entries(present.standing)

@@ -370,6 +370,26 @@ export function marketWithRooms(quoter: GameInventoryMarket, rooms: GameRoomsAsk
   };
 }
 
+/** What a war or a bad harvest does to prices where the party is (shared world/dearth.ts). */
+export interface GameMarketDearth {
+  times: (name: string) => number;
+  said: (worth: number) => string;
+}
+
+/** The story's shops ask what the map's do in a siege, a failed harvest or a good year. */
+export function marketWithDearth(quoter: GameInventoryMarket, dearth: GameMarketDearth): GameInventoryMarket {
+  return {
+    ...quoter,
+    quote: (request) => {
+      const quote = quoter.quote(request);
+      const times = quote.ok && !quote.service ? dearth.times(quote.name) : 1;
+      if (!quote.ok || times === 1) return quote;
+      const owed = Math.max(1, Math.round(quote.owed * times));
+      return { ...quote, owed, price: dearth.said(owed) };
+    },
+  };
+}
+
 /**
  * The market of a game with no ruleset, from its setting kit's money and shop: the same
  * quoter at the place in force, with no seller to ask anything of the buyer. Undefined when the kit
@@ -383,6 +403,8 @@ export function loadGameKitMarket(
   rooms?: GameRoomsAsk | null,
   /** With Classic pieces in the shops: the setting they are named for. */
   gear?: MarinaraItemPlace | null,
+  /** What a war or a bad harvest does to prices here. */
+  dearth?: GameMarketDearth | null,
 ): GameInventoryMarket | undefined {
   const market = kitItems.definition.items?.market;
   if (!market) return undefined;
@@ -392,5 +414,6 @@ export function loadGameKitMarket(
     kitItems,
     gear,
   );
-  return rooms ? marketWithRooms(quoter, rooms) : quoter;
+  const asked = dearth ? marketWithDearth(quoter, dearth) : quoter;
+  return rooms ? marketWithRooms(asked, rooms) : asked;
 }

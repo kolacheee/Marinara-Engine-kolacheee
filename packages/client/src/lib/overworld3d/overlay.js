@@ -40,6 +40,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     border:1px solid ${edge};border-radius:2px;padding:1px 7px 2px;letter-spacing:.04em;text-shadow:0 1px 0 rgba(0,0,0,.6);box-shadow:0 2px 6px rgba(0,0,0,.35)}
     .owl.r3,.owl.r4{font-variant:small-caps;letter-spacing:.08em}
     .owl.q{border-color:#ffd27a}.owl.q::before{content:'★ ';color:#ffd27a}
+    .owl .n{display:block;font-size:11px;font-variant:normal;font-weight:400;letter-spacing:.02em;text-align:center;color:#ff9a7a}
     .owl .t{position:absolute;left:50%;bottom:-5px;width:0;height:0;border:4px solid transparent;border-top-color:${edge};border-bottom:0;transform:translateX(-50%)}
     .owg{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:${font};font-style:italic;color:${ink};opacity:.82;
     letter-spacing:.32em;text-transform:uppercase;text-shadow:0 0 6px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.9)}`;
@@ -59,7 +60,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
       const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = (game ? p.name : nameOf(p.name, p.id, fam));
       el.style.fontSize = [11, 12, 13, 15, 17][p.rank] + 'px'; if (p.rank >= 3) el.style.fontWeight = '600';
       const t = document.createElement('span'); t.className = 't'; el.appendChild(t); root.appendChild(el);
-      labels.push({ el, rank: p.rank, name: p.name.toLowerCase(), v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: [26, 40, 70, 999, 999][p.rank] });
+      labels.push({ el, id: p.id, rank: p.rank, name: p.name.toLowerCase(), v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: [26, 40, 70, 999, 999][p.rank] });
     }
     // regions (provinces / sectors): wide names, only from far out
     const depthOf = (l) => W.data.places.filter((p) => p.layer === l)[0]?.depth;
@@ -134,6 +135,9 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     /** Stars the places open quests lead to, by name. */
     setQuests(names) { const want = new Set((names || []).map((n) => n.trim().toLowerCase().replace(/^the /, '')));
       for (const L of labels) if (L.name !== undefined) { L.el.classList.toggle('q', want.has(L.name.replace(/^the /, ''))); L.ew = undefined; } },
+    /** A line under a place's name (an army before its walls), by the place's id. */
+    setNotes(notes) { for (const L of labels) { if (L.id === undefined) continue; const text = notes?.[L.id] ?? ''; if ((L.note?.textContent ?? '') === text) continue;
+      L.note?.remove(); L.note = null; L.ew = undefined; if (!text) continue; L.note = document.createElement('span'); L.note.className = 'n'; L.note.textContent = text; L.el.appendChild(L.note); } },
     /** Rings the chosen place (world x, z and radius), or none. */
     setSelected(at) { pickRing.visible = !!at; if (at) { pickRing.position.set(at[0], Math.max(W.heightAt(at[0], at[1]), 0) + .06, at[1]); pickRing.scale.setScalar(at[2]); } },
     tick(t, cam) {

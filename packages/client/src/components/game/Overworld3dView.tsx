@@ -65,6 +65,8 @@ interface Overworld3dViewProps {
   /** The place the party stands at and can go into, with E as in the towns; `quiet`: its card says so already. */
   /** Names of places open quests lead to: their plates carry a star. */
   questPlaces?: readonly string[];
+  /** A line under a place's name, by its id: whose army is before it. */
+  notes?: Readonly<Record<string, string>>;
   atPlace?: { name: string; go: () => void; quiet?: boolean };
 }
 
@@ -87,6 +89,7 @@ export function Overworld3dView({
   nodes,
   onGather,
   questPlaces,
+  notes,
   atPlace,
 }: Overworld3dViewProps) {
   const { t: localizeUi } = useUiTranslation();
@@ -125,8 +128,8 @@ export function Overworld3dView({
   }, [game, hiddenKey, ruinedKey, townsKey, placedKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
-  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces });
-  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces };
+  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces, notes });
+  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces, notes };
   // The node the party stands by, and how far the hold to take from it has come (0..1).
   const [nearNode, setNearNode] = useState<GatherNodeView | null>(null);
   const [hold, setHold] = useState(0);
@@ -213,6 +216,9 @@ export function Overworld3dView({
   useEffect(() => {
     shown.current?.api.setQuests(questPlaces ?? []);
   }, [questPlaces]);
+  useEffect(() => {
+    shown.current?.api.setNotes(notes ?? {});
+  }, [notes]);
   // Season and night are fixed when a scene is built (snow, lit windows), so a change builds a new one beside the
   // shown one, which stays until the new one is drawn.
   const shown = useRef<{ api: Overworld3dApi; el: HTMLDivElement } | null>(null);
@@ -266,6 +272,7 @@ export function Overworld3dView({
             live.current.onApi?.(shown.current.api);
             shown.current.api.setNodes(live.current.nodes ?? []);
             shown.current.api.setQuests(live.current.questPlaces ?? []);
+            shown.current.api.setNotes(live.current.notes ?? {});
             shown.current.api.setPartySheet(live.current.leaderSheet);
             // dev builds: the browser checks reach the scene
             if (import.meta.env.DEV) (window as { __ow3dScene?: unknown }).__ow3dScene = shown.current.api;

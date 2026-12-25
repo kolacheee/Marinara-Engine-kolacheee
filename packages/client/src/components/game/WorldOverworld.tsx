@@ -298,6 +298,17 @@ export function WorldOverworld({
   // Where the open quests lead, starred on the map.
   const quests = useStoryQuests(chatId, turnKey ?? null).data?.open;
   const questPlaces = useMemo(() => (quests ?? []).flatMap((quest) => quest.where ?? []), [quests]);
+  // Whose army is before which town, under the town's name.
+  const warNotes = useMemo(
+    () =>
+      Object.fromEntries(
+        (overworld?.fronts ?? []).map((front) => [
+          front.placeId,
+          `⚔ ${t(front.siege ? "game.overworld.besiegedBy" : "game.overworld.marchedOnBy", { side: front.by })}`,
+        ]),
+      ),
+    [overworld?.fronts, t],
+  );
   const inSettlement = homeAt?.rank !== undefined && !siteIds.has(homeAt.id) && !overworld?.walk;
   useEffect(() => {
     if (turnSeen.current === turnKey || !turnKey) return;
@@ -929,7 +940,11 @@ export function WorldOverworld({
   const placeWords = (place: WorldPlace) =>
     siteIds.has(place.id)
       ? t("game.overworld.siteWords")
-      : [sizeLabel(place), ...(ruined.has(place.id) ? [t("game.overworld.ruined")] : [])].join(", ");
+      : [
+          sizeLabel(place),
+          ...(ruined.has(place.id) ? [t("game.overworld.ruined")] : []),
+          ...(warNotes[place.id] ? [warNotes[place.id]] : []),
+        ].join(", ");
   const walkedTo = overworld?.walk ? byId.get(overworld.walk.to) : undefined;
   // Said for a while after each walk, not for days of camping and work since (Sonnet village playtest, 2026-12-23).
   const walkKey = overworld?.walk ? JSON.stringify(overworld.walk) : null;
@@ -1012,6 +1027,7 @@ export function WorldOverworld({
           towns={overworld?.towns}
           townPlaced={overworld?.townPlaced}
           questPlaces={questPlaces}
+          notes={warNotes}
           atPlace={herePlace && goIn ? { name: herePlace.name, go: goIn, quiet: !!chosen } : undefined}
         />
         {/* The settlements as buttons for the keyboard and screen readers (the 3D map is a picture to them):
@@ -1327,6 +1343,11 @@ export function WorldOverworld({
                       </div>
                     );
                   })()}
+                {overworld?.dearth && (
+                  <div className="gm-cardpart" data-component="WorldOverworld.Dearth">
+                    {t(`game.overworld.dearth.${overworld.dearth}`)}
+                  </div>
+                )}
                 {townTaste && (townTaste.wants.length > 0 || townTaste.plenty.length > 0) && (
                   <div className="gm-cardpart" data-component="WorldOverworld.Taste">
                     {townTaste.wants.length > 0 && (

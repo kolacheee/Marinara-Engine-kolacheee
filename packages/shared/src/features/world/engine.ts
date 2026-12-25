@@ -10,6 +10,7 @@ import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
 import { worldPreEdit, type GameWorld } from "./game-world.js";
 import { worldFullName } from "./people.js";
+import { stepWar, type WorldWar } from "./war.js";
 
 /** Days in one step of the world in play. */
 export const WORLD_STEP_DAYS = 7;
@@ -54,6 +55,10 @@ export interface WorldEngineState {
   groups: Array<{ name: string; kind: string; seat?: string }>;
   news: WorldNews[];
   pending: WorldPending[];
+  /** The wars of the world's powers, the last one last (war.ts), and the settlements they took, by who holds them now.
+   *  Missing from a fold made before them. */
+  wars?: WorldWar[];
+  held?: Record<string, string>;
   /** How many pending outcomes have been raised, for their ids. */
   raised: number;
 }
@@ -248,6 +253,8 @@ export function stepWorld(game: GameWorld, state: WorldEngineState, step: number
       }
     }
   }
+
+  stepWar(game, state, step, day, partyAt);
 }
 
 /** Days from each settlement to `from` along the world's links (none for a place no way reaches). The

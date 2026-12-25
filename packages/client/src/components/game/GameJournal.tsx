@@ -1087,6 +1087,39 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
             ))
           : nothing,
       )}
+      {shown.war
+        ? section(
+            localizeUi("ui.game.worldview.war"),
+            <div className={cn(row, "flex flex-col gap-1")} data-component="WorldView.War">
+              <div className="font-medium text-white/85">
+                {localizeUi("ui.game.worldview.warSides", { a: shown.war.sides[0], b: shown.war.sides[1] })}
+              </div>
+              <div className="text-white/60">
+                {shown.war.brewing
+                  ? localizeUi("ui.game.worldview.warComing", { cause: shown.war.cause })
+                  : localizeUi("ui.game.worldview.warOver", { cause: shown.war.cause, count: shown.war.weeks })}{" "}
+                {shown.war.ahead ? localizeUi("ui.game.worldview.warAhead", { side: shown.war.ahead }) : null}
+              </div>
+              {shown.war.fronts.map((front) => (
+                <div key={front.placeId} className="text-amber-200">
+                  ⚔{" "}
+                  {localizeUi(front.siege ? "ui.game.worldview.warSiege" : "ui.game.worldview.warMarch", {
+                    side: front.by,
+                    place: front.place,
+                  })}
+                </div>
+              ))}
+              {shown.war.taken.map((each, index) => (
+                <div key={index} className="text-white/60">
+                  {localizeUi(each.burned ? "ui.game.worldview.warBurned" : "ui.game.worldview.warTaken", {
+                    side: each.by,
+                    place: each.place,
+                  })}
+                </div>
+              ))}
+            </div>,
+          )
+        : null}
       {section(
         localizeUi("ui.game.worldview.news"),
         shown.news.length

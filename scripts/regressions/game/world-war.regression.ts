@@ -1,0 +1,153 @@
+// Wars between the world's realms, and what a town's shelves cost in one: they start, move, end and are the same for
+// the same replies; the party can help one side or stop one coming, and its home isn't taken without warning.
+import assert from "node:assert/strict";
+import {
+  applyWorldTags,
+  compileGameWorld,
+  parseWorldKit,
+  readWorldLedger,
+  worldBriefSchema,
+  worldDearthTimes,
+  worldPresent,
+  worldTownDearth,
+  worldWarHeard,
+  worldWarNow,
+  worldWarTown,
+  WORLD_DEARTHS,
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  type GameWorld,
+} from "../../../packages/shared/src/index.js";
+import { marketWithDearth } from "../../../packages/server/src/services/game/game-market.service.js";
+
+function worldOf(id: string, seed: number): GameWorld {
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === id)!);
+  assert.ok(parsed.ok);
+  const { kit } = parsed;
+  const town = kit.layers.find((layer) => layer.settlements)!.id;
+  const brief = worldBriefSchema.parse({
+    briefVersion: 1,
+    premise: "Two realms and a river.",
+    places: [
+      { name: "Aldmark", layer: kit.layers[0]!.id, tags: [] },
+      { name: "Vess", layer: kit.layers[0]!.id, tags: [] },
+      { name: "The Fens", layer: kit.layers[1]!.id, parent: "Aldmark", tags: [] },
+      { name: "Low Vess", layer: kit.layers[1]!.id, parent: "Vess", tags: [] },
+      { name: "Hollin", layer: town, parent: "The Fens", size: kit.sizes[2]!.id, tags: [], start: true },
+      { name: "Karr", layer: town, parent: "Low Vess", size: kit.sizes[2]!.id, tags: [] },
+    ],
+    placeNames: [
+      { culture: kit.cultures[0]!.id, names: ["Ashby", "Wending", "Calder", "Ravel", "Brennock", "Sallow"] },
+    ],
+    groups: [],
+    peopleNames: [],
+    events: [],
+  });
+  const input = { seed, generatorVersion: WORLD_GENERATOR_VERSION, grounding: "expand" as const, brief, kit };
+  return { ...input, world: compileGameWorld(input) } as GameWorld;
+}
+const weeks = (count: number) => Array.from({ length: count }, () => '[world: days="7" result="ok"]');
+const at = (game: GameWorld, replies: string[]) => worldPresent(game, readWorldLedger(replies));
+
+// A year in a dozen fantasy worlds: wars come, are fought over towns and end; one at a time.
+const games = Array.from({ length: 12 }, (_, index) => worldOf("high_fantasy", index + 1));
+let wars = 0;
+let taken = 0;
+const kinds = new Set<string>();
+for (const game of games) {
+  const home = game.world.startId;
+  let siege = 0;
+  for (let week = 0; week <= 52; week += 1) {
+    const present = at(game, weeks(week));
+    assert.ok((present.wars ?? []).filter((war) => war.state !== "over").length <= 1, "one war at a time");
+    if (worldWarTown(game, present, home) === "siege") siege += 1;
+    else {
+      const lost = present.wars?.some((war) => war.taken.some((each) => each.placeId === home)) ?? false;
+      assert.ok(!lost || siege === 0 || siege >= 4, "home falls only after weeks of siege");
+      if (siege && !lost) siege = 0;
+    }
+    if (present.ruined.includes(home)) assert.fail("a war never burns the party's home");
+    for (const place of game.world.places) {
+      const dearth = place.rank === undefined ? undefined : worldTownDearth(game, present, place.id, present.day);
+      if (dearth) kinds.add(dearth.kind);
+    }
+  }
+  const year = at(game, weeks(52));
+  assert.deepEqual(year.wars, at(game, weeks(52)).wars, "the same replies give the same war");
+  wars += year.wars?.length ?? 0;
+  taken += (year.wars ?? []).reduce((sum, war) => sum + war.taken.length, 0);
+}
+assert.ok(wars >= 6, `wars happen (${wars})`);
+assert.ok(taken >= 4, `towns are taken (${taken})`);
+assert.deepEqual(
+  WORLD_DEARTHS.filter((kind) => !kinds.has(kind)),
+  [],
+  "every kind of dearth comes up in a dozen years",
+);
+
+// The first weeks: no surprises on the price list where there is no war.
+{
+  const calm = worldOf("modern_day", 3);
+  const present = at(calm, []);
+  assert.equal(worldTownDearth(calm, present, calm.world.startId, 1), undefined);
+  assert.equal(worldWarHeard(calm, present, calm.world.startId), undefined);
+}
+
+// What the party does is answered and counts; a war still coming can be stopped.
+{
+  const found = games
+    .flatMap((game) => Array.from({ length: 52 }, (_, week) => ({ game, week })))
+    .find(({ game, week }) => worldWarNow(at(game, weeks(week)))?.front?.stage === "siege");
+  assert.ok(found, "a siege somewhere");
+  const { game, week } = found;
+  const replies = weeks(week);
+  const present = at(game, replies);
+  const war = worldWarNow(present)!;
+  const defends = war.sides[1 - war.front!.by]!;
+  const told = applyWorldTags(
+    `The grain went in by night. [world: war="${war.id}" side="${defends}" by="1" note="ran grain in"]`,
+    game,
+    readWorldLedger(replies),
+  );
+  assert.match(told, /result="ok/u);
+  const after = at(game, [...replies, told]);
+  assert.ok(worldWarNow(after)!.front!.help > war.front!.help, "the besieged are helped");
+  assert.ok((after.standing[defends] ?? 0) > (present.standing[defends] ?? 0), "and remember it");
+  assert.match(
+    applyWorldTags(`[world: war="w99" side="${defends}" by="1"]`, game, readWorldLedger(replies)),
+    /unknown-war/u,
+  );
+  // word of a siege in the party's own town needs no travel
+  const heard = worldWarHeard(game, present, war.front!.placeId)!;
+  assert.deepEqual(
+    heard.fronts.map((front) => [front.placeId, front.siege]),
+    [[war.front!.placeId, true]],
+  );
+  // and the town's food is dear, in the shops and in the story
+  const dearth = worldTownDearth(game, present, war.front!.placeId, present.day)!;
+  assert.equal(dearth.kind, "siege");
+  assert.ok(worldDearthTimes(dearth, "Bread") > 2);
+  assert.equal(worldDearthTimes(dearth, "Rope, 50 ft"), 1);
+  const quoter = {
+    quote: ({ item }: { item: string }) => ({ ok: true, name: item, owed: 10, price: "10 copper" }),
+  } as unknown as Parameters<typeof marketWithDearth>[0];
+  const asks = marketWithDearth(quoter, {
+    times: (name) => worldDearthTimes(dearth, name),
+    said: (worth) => `${worth} copper`,
+  });
+  const bread = asks.quote({ item: "Bread", count: 1 } as Parameters<typeof asks.quote>[0]);
+  assert.ok(bread.ok && bread.owed === 25 && bread.price === "25 copper");
+
+  const brewing = games
+    .flatMap((each) => Array.from({ length: 52 }, (_, count) => ({ game: each, week: count })))
+    .find((each) => worldWarNow(at(each.game, weeks(each.week)))?.state === "brewing");
+  assert.ok(brewing, "a war brewing somewhere");
+  const coming = worldWarNow(at(brewing.game, weeks(brewing.week)))!;
+  const peace = applyWorldTags(
+    `[world: war="${coming.id}" peace="yes" note="the betrothal is mended"]`,
+    brewing.game,
+    readWorldLedger(weeks(brewing.week)),
+  );
+  const still = at(brewing.game, [...weeks(brewing.week), peace]);
+  assert.equal(still.wars?.find((each) => each.id === coming.id)?.state, "over", "the party stopped it");
+}

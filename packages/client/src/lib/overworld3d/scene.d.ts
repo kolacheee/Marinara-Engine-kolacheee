@@ -92,6 +92,8 @@ export interface Overworld3dApi {
   /** Rings the chosen place, or none. */
   /** Stars the plates of these places (open quests lead there). */
   setQuests(names: readonly string[]): void;
+  /** A line under a place's name on its plate, by the place's id. */
+  setNotes(notes: Readonly<Record<string, string>>): void;
   setSelected(id: string | null): void;
   /** The weather over the map, one type per map cell (row by row), or none: clouds, rain, snow, sand, fog
    *  and the light, each only where its cells are. */

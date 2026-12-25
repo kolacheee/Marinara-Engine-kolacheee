@@ -50,7 +50,9 @@ import type {
   GameDungeonMap,
   GameDungeonWalk,
   GameWorld,
+  WorldDearthKind,
   WorldJournal,
+  WorldWarHeard,
   WorldRoute,
   WorldInterior,
   WorldTown,
@@ -1168,6 +1170,8 @@ export interface OverworldState {
   /** Free roaming: where the party stands in the wild (a map point); none when it stands at `here`. */
   at?: { x: number; y: number } | null;
   ruined: string[];
+  /** Whose army is before which settlement, as far as the party has heard (a war going on). */
+  fronts?: WorldWarHeard["fronts"];
   /** Gathering nodes taken and not grown back (older servers: none). */
   nodesTaken?: string[];
   /** Gathering orders handed in (older servers: none). */
@@ -1210,6 +1214,8 @@ export interface OverworldState {
     /** The trade that sells a `ware` (shared world/shop-wares.ts). */
     trade?: WorldWareTrade;
   }>;
+  /** Why prices here are not the usual ones: a siege, a failed harvest, a good year. */
+  dearth?: WorldDearthKind;
   /** What the shops here give for the party's own goods, and how many pieces they still take today. */
   shopBuys?: { offers: WorldShopOffer[]; left: number };
   /** Ordering online where the party stands (modern and sci-fi settings), and the parcels on their way or come. */

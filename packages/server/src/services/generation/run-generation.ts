@@ -12493,15 +12493,31 @@ export function createGenerationRunner(
                 turnMarket && turnKitItems && turnWorld && /action\s*=\s*"?buy/iu.test(requested)
                   ? await createOverworld(db).overworldRoomsAsk(input.chatId, currentMeta, turnWorld, turnPlace?.name)
                   : null;
+              const dearth =
+                turnMarket && turnKitItems && turnWorld && turnPresent && /action\s*=\s*"?buy/iu.test(requested)
+                  ? await createOverworld(db).overworldStoryDearth(
+                      input.chatId,
+                      currentMeta,
+                      turnWorld,
+                      turnPresent,
+                      turnPlace?.name,
+                    )
+                  : null;
               const kitMarket =
                 rules && turnMarket && turnKitItems
-                  ? loadGameKitMarket(turnKitItems, rules, turnPlace, rooms, marinaraShopPlace(currentMeta))
+                  ? loadGameKitMarket(turnKitItems, rules, turnPlace, rooms, marinaraShopPlace(currentMeta), dearth)
                   : undefined;
               const market =
                 kitMarket && rules && turnKitItems
                   ? () =>
-                      loadGameKitMarket(turnKitItems, rules, turnPlace, rooms, marinaraShopPlace(currentMeta)) ??
-                      kitMarket
+                      loadGameKitMarket(
+                        turnKitItems,
+                        rules,
+                        turnPlace,
+                        rooms,
+                        marinaraShopPlace(currentMeta),
+                        dearth,
+                      ) ?? kitMarket
                   : rules && marketDay
                     ? await loadGameMarket(
                         db,
