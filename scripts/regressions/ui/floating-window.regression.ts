@@ -1035,7 +1035,7 @@ const boundsCode = boundsSource.statements
       ? ["readFloatingWindowBounds", "observeWindowBounds", "topBarBottom"].includes(statement.name?.text ?? "")
       : ts.isVariableStatement(statement) &&
         statement.declarationList.declarations.some((declaration) =>
-          ["CENTER_CONTENT_SELECTOR", "CHAT_WINDOW_TOP_OBSTACLE_SELECTOR"].includes(
+          ["CENTER_CONTENT_SELECTOR", "CHAT_SIDE_OBSTACLE_SELECTOR", "CHAT_WINDOW_TOP_OBSTACLE_SELECTOR"].includes(
             declaration.name.getText(boundsSource),
           ),
         ),

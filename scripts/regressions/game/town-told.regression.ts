@@ -74,15 +74,15 @@ assert.deepEqual(
   asked(
     "We give the man the slip and go to a corner shop that never shuts, step inside, and Vesper buys one Ration Bar.",
   ),
-  ["a corner shop", true],
+  ["corner shop", true],
 );
 // what the building stands beside is not its name (Sonnet space playtest, 2026-12-25)
 assert.deepEqual(
   asked("We go to a seed store beside the landing field, step inside, and Dax buys a bag of lentil seed."),
-  ["a seed store", true],
+  ["seed store", true],
 );
 assert.deepEqual(asked("We go to a tattoo parlour on the Ring Walk, step inside, and Suri buys a temporary tattoo."), [
-  "a tattoo parlour",
+  "tattoo parlour",
   true,
 ]);
 assert.deepEqual(asked("If we have time, we go to the church."), [null, false]);
@@ -100,7 +100,7 @@ assert.deepEqual(asked("If we have time, we go to the church."), [null, false]);
   for (const [name, inside, is] of [
     ["gate", true, false],
     ["trading post", false, true],
-    ["a laundromat", false, true],
+    ["laundromat", false, true],
     ["the glassworks", true, true],
     ["the glassworks", false, false],
     ["Bettany Rook", true, false],
