@@ -31,12 +31,14 @@ import {
   Wand2,
   Check,
   Globe2,
+  Heart,
   Download,
   Palette,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { PersonFigure } from "./GameHud";
 import { GAME_WINDOW_CONTENT_CLASS } from "../../lib/chat-widget-colors";
+import { Friends } from "./Friends";
 import { GameCalendar } from "./GameCalendar";
 import { QuestLog } from "./QuestLog";
 import { api } from "../../lib/api-client";
@@ -117,6 +119,8 @@ interface GameJournalProps {
   hasWorld?: boolean;
   /** The latest turn as shown (its swipe too), so the World tab reads the world again after it. */
   worldTurnKey?: string | null;
+  /** Sends a turn from the journal (a gift, a step of a romance); left out while the game does not wait on the player. */
+  onSendTurn?: (text: string) => void;
   /** A game made without a world may be given one, from the World tab, when the player asks;
    *  with what the model writes it for. */
   canMakeWorld?: boolean;
@@ -125,7 +129,8 @@ interface GameJournalProps {
   worldKit?: ComponentProps<typeof GameMakeWorld>["ownKit"];
 }
 
-type TabId = "quests" | "all" | "npcs" | "locations" | "inventory" | "library" | "notes" | "calendar" | "world";
+type TabId =
+  "quests" | "all" | "npcs" | "locations" | "inventory" | "library" | "notes" | "friends" | "calendar" | "world";
 
 const TABS: Array<{ id: TabId; label: string; labelKey?: string; icon: typeof ScrollText }> = [
   { id: "quests", label: "Quests", labelKey: "game.quests.title", icon: Flag },
@@ -136,6 +141,7 @@ const TABS: Array<{ id: TabId; label: string; labelKey?: string; icon: typeof Sc
   { id: "inventory", label: "Item log", labelKey: "ui.game.gamejournal.itemLog", icon: Package },
   { id: "library", label: "Library", icon: BookOpen },
   { id: "notes", label: "Notes", icon: PenLine },
+  { id: "friends", label: "Friends", labelKey: "game.friends.title", icon: Heart },
   { id: "calendar", label: "Calendar", labelKey: "game.calendar.title", icon: CalendarDays },
   { id: "world", label: "World", labelKey: "ui.game.gamejournal.world", icon: Globe2 },
 ];
@@ -256,6 +262,7 @@ export function GameJournal({
   embedded = false,
   hasWorld = false,
   worldTurnKey = null,
+  onSendTurn,
   canMakeWorld = false,
   worldRequest = null,
   worldKit = null,
@@ -509,6 +516,7 @@ export function GameJournal({
         className="relative min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain p-4 [-webkit-overflow-scrolling:touch]"
       >
         {activeTab === "quests" && <QuestLog chatId={chatId} turnKey={worldTurnKey} />}
+        {activeTab === "friends" && <Friends chatId={chatId} turnKey={worldTurnKey} onSendTurn={onSendTurn} />}
         {activeTab === "calendar" && <GameCalendar chatId={chatId} turnKey={worldTurnKey} />}
         {activeTab === "all" && (
           <GameVoicePicker

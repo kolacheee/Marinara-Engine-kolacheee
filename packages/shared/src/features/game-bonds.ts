@@ -1,7 +1,7 @@
 // Bonds between companions (the owner, 2026-12-25: "inter-company and inter-party relationships … are those tracked at
 // all?"): how each two of the company get on, from -100 to 100. The days they spend together and the fights they win
 // move it a little; the Game Master moves it with `[bond: ...]` when something happens between them. The player's own
-// character has none: how a companion feels about the company is their loyalty (game-loyalty.ts).
+// character has one with each companion too (game-friends.ts); how a companion feels about the company is their loyalty.
 import { isJsonRecord } from "../utils/json-record.js";
 import { readGmTagAttributes } from "../utils/skill-check-tag.js";
 
@@ -62,7 +62,7 @@ export function gameBondBook(meta: Record<string, unknown> | null | undefined): 
 }
 
 /** The companion a tag means: the whole name, or a first name only one of them has. */
-function named(names: readonly string[], said: string | undefined): string | undefined {
+export function gameBondNamed(names: readonly string[], said: string | undefined): string | undefined {
   const wanted = said?.trim().toLowerCase();
   if (!wanted) return undefined;
   const whole = names.find((name) => name.toLowerCase() === wanted);
@@ -91,7 +91,7 @@ export function gameBondsAfterReplies(
             .trim(),
         ]),
       );
-      const [a, b] = [named(names, values.get("a")), named(names, values.get("b"))];
+      const [a, b] = [gameBondNamed(names, values.get("a")), gameBondNamed(names, values.get("b"))];
       if (!a || !b || a === b) continue;
       const by = Number(values.get("by") ?? 0);
       const word = values.get("as")?.slice(0, 30);

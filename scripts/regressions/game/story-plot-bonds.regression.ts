@@ -159,8 +159,12 @@ const names = ["Tie Bao", "Mo Qiu", "Lin"];
     loyaltyDayPatch(meta, { day, player: "Lin", hungry, memberIds: new Map(), characterIds: [] })?.metadata.gameBonds;
   assert.deepEqual(
     days(5),
-    { [gameBondKey("Tie Bao", "Mo Qiu")]: { value: 2 } },
-    "the player has no bond of this kind",
+    {
+      [gameBondKey("Tie Bao", "Mo Qiu")]: { value: 2 },
+      [gameBondKey("Tie Bao", "Lin")]: { value: 2 },
+      [gameBondKey("Mo Qiu", "Lin")]: { value: 2 },
+    },
+    "the player gets to know them on the road as well",
   );
   assert.equal(days(3), undefined);
   // A new session can't read the old one's replies: what they told goes with it.

@@ -1,4 +1,12 @@
-import type { GameBondPair, GameWorldCalendarMonth, StoryQuest, StoryQuestEnded } from "@marinara-engine/shared";
+import type {
+  GameBondPair,
+  GameFriendRow,
+  GameGiftTaste,
+  GameRomanceStage,
+  GameWorldCalendarMonth,
+  StoryQuest,
+  StoryQuestEnded,
+} from "@marinara-engine/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   GameCompany,
@@ -104,6 +112,38 @@ export function useGameCalendar(chatId: string, turnKey: string | null, ahead: n
       ),
     placeholderData: (before) => before,
   });
+}
+
+/** The people the player knows, and what the player gives them or asks of them. */
+export function useGameFriends(chatId: string, turnKey: string | null, enabled = true) {
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: ["game-company", chatId, "friends", turnKey],
+    enabled: enabled && !!chatId,
+    queryFn: () =>
+      api.get<{ people: GameFriendRow[]; pairing: boolean }>(
+        `/game/roster/company/friends?chatId=${encodeURIComponent(chatId)}`,
+      ),
+    placeholderData: (before) => before,
+  });
+  const onSuccess = () =>
+    Promise.all(
+      [["game-company", chatId], ["game-inventory", chatId], ["chats"]].map((queryKey) =>
+        client.invalidateQueries({ queryKey }),
+      ),
+    );
+  const gift = useMutation({
+    mutationFn: (body: { to: string; stackId: string; said: string }) =>
+      api.post<{ taste: GameGiftTaste }>("/game/roster/company/friends/gift", { chatId, ...body }),
+    onSuccess,
+  });
+  const romance = useMutation({
+    mutationFn: (
+      body: { with: string; step: GameRomanceStage | "end" | "only"; said: string } | { pairing: boolean },
+    ) => api.post("/game/roster/company/friends/romance", { chatId, ...body }),
+    onSuccess,
+  });
+  return { ...query, gift, romance };
 }
 
 /** Sits the company down: the Engine picks who talks and about what, for the turn that says `said`. */

@@ -25,6 +25,7 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
+import { friendsCarry, friendsForGm } from "./game-friends.service.js";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
@@ -68,11 +69,19 @@ const endedOf = (meta: Record<string, unknown>) =>
     (quest) => typeof quest?.name === "string",
   );
 
+/** The companions and the player's own character: what `[bond: ...]` may name. */
+const withPlayer = (names: readonly string[], player: string | null) => [...names, player?.trim() || "the player"];
+
 /** What a new session takes over from the replies it can no longer read. */
-export function storyCarry(meta: Record<string, unknown>, replies: readonly string[]): Record<string, unknown> {
+export function storyCarry(
+  meta: Record<string, unknown>,
+  replies: readonly string[],
+  player: string | null,
+): Record<string, unknown> {
   const plot = readStoryPlot(replies, threadsOf(meta), endedOf(meta));
   return {
-    gameBonds: gameBondsAfterReplies(gameBondBook(meta), replies, gameCompanionNames(meta)),
+    ...friendsCarry(meta, replies, player),
+    gameBonds: gameBondsAfterReplies(gameBondBook(meta), replies, withPlayer(gameCompanionNames(meta, player), player)),
     gameStoryThreads: plot.threads,
     gameQuestsEnded: plot.ended,
     gameTalk: null,
@@ -85,7 +94,7 @@ export async function storyNotesForGm(
   chatId: string,
   meta: Record<string, unknown>,
   turn: { replies: readonly string[]; said: string },
-): Promise<{ storyThreads?: string; companionBonds?: string; companyTalk?: string }> {
+): Promise<{ storyThreads?: string; companionBonds?: string; companyTalk?: string; friends?: string }> {
   const player = await gameHomePlayerName(db, chatId);
   const names = gameCompanionNames(meta, player);
   const twists = Array.isArray(meta.gamePlotTwists)
@@ -102,11 +111,17 @@ export async function storyNotesForGm(
     },
     (meta.gameTime as GameTime | undefined)?.day,
   );
-  const bonds = gameBondsText(gameBondsAfterReplies(gameBondBook(meta), turn.replies, names), names, captivesOf(meta));
+  const bonds = gameBondsText(
+    gameBondsAfterReplies(gameBondBook(meta), turn.replies, withPlayer(names, player)),
+    names,
+    captivesOf(meta),
+  );
+  const friends = friendsForGm(meta, turn, player);
   const talk = meta.gameTalk as KeptTalk | null | undefined;
   return {
     ...(threads ? { storyThreads: threads } : {}),
     ...(bonds ? { companionBonds: bonds } : {}),
+    ...(friends ? { friends } : {}),
     ...(talk?.said && turn.said.trim() === talk.said
       ? { companyTalk: companyTalkText(talk, talk.place, player || "the player's character") }
       : {}),
@@ -122,7 +137,13 @@ export function createCompanyTalk(db: DB) {
     const player = await gameHomePlayerName(db, chatId);
     const replies = (await gameRepliesBefore(db, chatId)).all;
     const names = gameCompanionNames(meta, player);
-    return { meta, player, replies, names, bonds: gameBondsAfterReplies(gameBondBook(meta), replies, names) };
+    return {
+      meta,
+      player,
+      replies,
+      names,
+      bonds: gameBondsAfterReplies(gameBondBook(meta), replies, withPlayer(names, player)),
+    };
   };
   return {
     /** The player's quest log, as the story's threads leave it. */

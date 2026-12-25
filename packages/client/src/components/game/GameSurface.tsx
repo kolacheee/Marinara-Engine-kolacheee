@@ -5580,6 +5580,17 @@ function GameSurfaceComponent({
     return () => clearTimeout(timer);
   }, [sceneProcessed, isStreaming, latestAssistantMsg?.content]);
 
+  // The player's words sounded like courting: the story asks if they mean it, and the journal is where they say so.
+  const repliedRef = useRef(false);
+  useEffect(() => {
+    if (isStreaming) repliedRef.current = true;
+    if (isStreaming || !repliedRef.current || !latestAssistantMsg?.content) return;
+    repliedRef.current = false;
+    const tag = /\[romance:[^\]]*step="?asked[^\]]*\]/iu.exec(latestAssistantMsg.content)?.[0];
+    const name = tag && /with="([^"\]]+)"/iu.exec(tag)?.[1];
+    if (name) toast.info(localizeUi("game.friends.askedToast", { name }), { duration: 12_000 });
+  }, [isStreaming, latestAssistantMsg?.content, localizeUi]);
+
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
     if (latestAssistantDirectAddressMode) return;
@@ -14355,6 +14366,10 @@ function GameSurfaceComponent({
   };
 
   const closeSessionPanel = () => useFloatingWindowStore.getState().minimizeWindow(CHAT_CONTROL_WINDOW_IDS.session);
+  const journalTurn =
+    !isStreaming && narrationDone && sessionInteractive && !combatUiActive && !combatGenerationPending
+      ? (text: string) => void handleSendGameTurn(text)
+      : undefined;
   const renderSessionHistory = () => (
     <div
       className={cn(
@@ -14481,6 +14496,7 @@ function GameSurfaceComponent({
                 worldRequest={makeWorldRequest}
                 worldKit={gameKit}
                 worldTurnKey={narrationTurnKey(latestAssistantMsg)}
+                onSendTurn={journalTurn}
                 npcs={npcs}
                 lookOf={looksOf}
                 onClose={closeSessionPanel}
@@ -15143,6 +15159,7 @@ function GameSurfaceComponent({
               worldRequest={makeWorldRequest}
               worldKit={gameKit}
               worldTurnKey={narrationTurnKey(latestAssistantMsg)}
+              onSendTurn={journalTurn}
               npcs={npcs}
               lookOf={looksOf}
               onClose={() => useGameMenuStore.getState().back()}

@@ -136,6 +136,8 @@ export interface GmPromptContext {
   storyThreads?: string;
   /** How the companions get on with each other (game-bonds.ts). */
   companionBonds?: string;
+  /** How people feel about the player's character, and the romances the player chose (game-friends.ts). */
+  friends?: string;
   /** The scene the player asked for, the company talking among themselves (company-talk.ts). */
   companyTalk?: string;
   /** Bestiary creatures the player's latest message names, by their labels: used as written there,
@@ -872,6 +874,7 @@ export function buildGmSceneState(
     | "calendar"
     | "storyThreads"
     | "companionBonds"
+    | "friends"
     | "companyTalk"
     | "bestiaryNamed"
     | "encounterHint"
@@ -908,6 +911,9 @@ export function buildGmSceneState(
   }
   if (ctx.companionBonds) {
     sections.push(`<companions>`, ctx.companionBonds, `</companions>`);
+  }
+  if (ctx.friends) {
+    sections.push(`<friends>`, ctx.friends, `</friends>`);
   }
   if (ctx.companyTalk) {
     sections.push(`<company_talk>`, ctx.companyTalk, `</company_talk>`);

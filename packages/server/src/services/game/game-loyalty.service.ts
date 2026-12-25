@@ -120,6 +120,8 @@ export function loyaltyDayPatch(
       }
     const before = gameBondBook(meta);
     let bonds = before;
+    // the player is on the road with them, and gets to know them as well
+    if (now.player?.trim()) road.push(now.player.trim());
     for (const group of [road, ...posts.values()]) bonds = gameBondsLived(bonds, group, "together", days);
     if (now.hungry) bonds = gameBondsLived(bonds, road, "hungry", Math.min(3, days));
     if (JSON.stringify(bonds) !== JSON.stringify(before)) metadata.gameBonds = bonds;

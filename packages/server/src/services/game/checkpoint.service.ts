@@ -161,6 +161,12 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameSeen",
   "gameCollected",
   "gameWaystones",
+  // How people feel about each other and the player: a load takes back the gifts and steps given since.
+  "gameLoyalty",
+  "gameLoyaltyDay",
+  "gameBonds",
+  "gameFriends",
+  "gameRomanceNever",
 ] as const;
 
 /**

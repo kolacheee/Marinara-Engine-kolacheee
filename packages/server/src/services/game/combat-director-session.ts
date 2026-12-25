@@ -1,6 +1,7 @@
 // The directed fight a game chat has on the board: starting it, saving each step with what it spends and drops,
 // commands from the host and a shared room's players, the Game Master's own decisions, and the saved fight read back.
 import { gameBondBook, gameBondsLived } from "@marinara-engine/shared";
+import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import type { DB } from "../../db/connection.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
@@ -870,6 +871,7 @@ export function createCombatDirectorSessions(
         // A Classic Marinara fight just ended: its XP, level-ups and (under permadeath) the fallen go
         // onto the party's cards, once.
         if (s.marinara && s.outcome && !previous.state.outcome && !s.marinara.growth) {
+          const playerName = await gameHomePlayerName(db, chatId);
           const marinara = s.marinara;
           await chats.patchMetadata(
             chatId,
@@ -904,7 +906,7 @@ export function createCombatDirectorSessions(
                   ? {
                       gameBonds: gameBondsLived(
                         gameBondBook(current),
-                        gameCompanionNames(current).filter((name) =>
+                        [...new Set([...gameCompanionNames(current), playerName ?? ""])].filter((name) =>
                           marinara.fighters.some((fighter) => fighter.name.toLowerCase() === name.toLowerCase()),
                         ),
                         "fought",

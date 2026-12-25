@@ -1,6 +1,7 @@
 // Game: a game's sessions (#10605): starting the next one, concluding one, and regenerating a summary, its Lorebook
 // Keeper entries or the campaign's progression, each with the JSON repair the player can apply by hand.
 import { storyCarry } from "./company-talk.service.js";
+import { gameHomePlayerName } from "./game-homes.service.js";
 import {
   selectSessionForNextStart,
   buildRecapPrompt,
@@ -247,6 +248,7 @@ export function createGameSessions(
       // Advanced Memory's settings carry over; its progress and its own recaps of the previous
       // session's messages do not, so the new session builds its memory from its own story.
       const carryMeta = withoutSessionAdvancedMemory(previousSessionMeta);
+      const playerName = await gameHomePlayerName(db, latestSession.id);
 
       const sessionMeta = {
         ...carryMeta,
@@ -267,6 +269,7 @@ export function createGameSessions(
         ...storyCarry(
           prevMeta,
           latestSessionMessages.filter(isGameMasterReply).map((message) => message.content),
+          playerName,
         ),
         gameDialogueChatId: null,
         gameCombatChatId: null,
