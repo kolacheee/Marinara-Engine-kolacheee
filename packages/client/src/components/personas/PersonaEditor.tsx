@@ -144,7 +144,7 @@ import { downloadSpriteFile } from "../../lib/sprite-download";
 import { downloadUrlToDevice, shouldUseIosImageShare } from "../../lib/file-download";
 import { EntityImageLightbox } from "../ui/EntityImageLightbox";
 import { EntityAvatarLightbox } from "../ui/EntityAvatarLightbox";
-import { usePrepareAvatarEdit, type EntityEditableImage } from "../../hooks/use-entity-image-edit";
+import { canEditAvatar, usePrepareAvatarEdit, type EntityEditableImage } from "../../hooks/use-entity-image-edit";
 import type { GalleryImageUploadMetadata } from "../../hooks/use-characters";
 import { parseTrackerCardColorConfig, serializeTrackerCardColorConfig } from "../../lib/tracker-card-colors";
 import {
@@ -2442,7 +2442,7 @@ export function PersonaEditor() {
           if (!mutationBusy) fileInputRef.current?.click();
         }}
         onRemoveAvatar={() => void handleAvatarRemove()}
-        onEditAvatar={avatarPreview && personaId ? () => void openAvatarEditor() : undefined}
+        onEditAvatar={canEditAvatar(avatarPreview) && personaId ? () => void openAvatarEditor() : undefined}
         avatarEditPreparing={prepareAvatarEdit.isPending}
         onOpenGallery={personaId ? () => scrollToSection("gallery") : undefined}
         onGenerateAvatar={() => {
