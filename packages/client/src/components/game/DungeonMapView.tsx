@@ -23,7 +23,7 @@ import {
   dungeonWalkable,
   worldBackWallOpening,
   gameDungeonAtGate,
-  worldBelowFolk,
+  worldLivedFolk,
   worldPersonLook,
   gameWorldKitFromMetadata,
   worldEdgePiece,
@@ -453,10 +453,7 @@ export function DungeonMapView({
     [hour, kept],
   );
   // Whoever lives here (shared world/below-folk.ts), drawn where they stand at this hour.
-  const folk = useMemo(
-    () => (game && kept?.lived ? worldBelowFolk(game, kept.lived.settlementId) : null),
-    [game, kept?.lived],
-  );
+  const folk = useMemo(() => (game && kept?.lived ? worldLivedFolk(game, kept.lived) : null), [game, kept?.lived]);
   const standingKey = JSON.stringify(standing.map(({ at, person }) => [person.id, person.name, at.x, at.y]));
   const people3d = useMemo(
     () =>
@@ -464,7 +461,11 @@ export function DungeonMapView({
         const person = folk?.people.find((each) => each.id === id);
         const drawn = person ? figureLook(worldPersonLook(person)) : {};
         const worn = person && folk ? belowLook(folk.style, person.role, name, drawn.fem ?? femByName(name)) : {};
-        return { id, x, y, sheet: personSheet(game?.kit.id, name, { ...worn, ...drawn, ...lookOf?.(name) }) ?? null };
+        const told = lookOf?.(name);
+        // (the city knows its own people best: "a dwarf" of a grey dwarf hold is a grey dwarf)
+        const race = told?.race && told.race !== drawn.race ? told.race : (worn.race ?? drawn.race);
+        const look = { ...worn, ...drawn, ...told, ...(race ? { race } : {}) };
+        return { id, x, y, sheet: personSheet(game?.kit.id, name, look) ?? null };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the looks are read when somebody comes or goes
     [standingKey, folk, game],

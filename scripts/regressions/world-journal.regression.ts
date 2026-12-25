@@ -49,13 +49,15 @@ function rivalWorld(worldKit: WorldKit, seed: number): GameWorld {
   assert.ok(plain.ok);
   const layout = compileGameWorld({ kit: worldKit, seed, grounding: "expand", brief: plain.brief });
   const big = layout.places.filter((place) => place.rank !== undefined).sort((a, b) => b.rank! - a.rank!);
+  const fighters = worldKit.groupKinds.filter((each) => /house|order|band/u.test(each.id));
   const checked = checkWorldBrief(worldKit, {
     briefVersion: 1,
     premise: "x",
     places: big.slice(0, 4).map((place) => ({ name: place.name, layer: place.layer })),
     groups: [0, 1, 2, 3].map((index) => ({
       name: `Group ${index}`,
-      kind: worldKit.groupKinds[index % worldKit.groupKinds.length]!.id,
+      // (houses and orders: a shop and a guild never come to blows)
+      kind: fighters[index % fighters.length]!.id,
       seat: big[index % big.length]!.name,
       rivals: index ? [`Group ${index - 1}`] : [],
     })),

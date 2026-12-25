@@ -367,7 +367,7 @@ export function belowLook(styleId: string | undefined, role: string, name: strin
   const roll = (n: number, turn: number) => ((seed >>> turn) ^ (seed >>> 21)) % Math.max(1, n);
   const guards = /\b(?:guard|lookout|watcher|soldier|sentry|warden|enforcer)\b/u.test(role);
   const leads =
-    /\b(?:elder|master|head|foreman|boss|organi[sz]er|king|queen|matron|overseer|captain|director|chief|mayor)\b/u.test(
+    /\b(?:elder|eldest|mother|thane|speaker|master(?! smith)|head|foreman|boss|organi[sz]er|king|queen|matron|overseer|captain|director|chief|mayor)\b/u.test(
       role,
     );
   const look: FigureLook = { folk: true, ...((own?.race ?? race) ? { race: own?.race ?? race } : {}) };
@@ -383,7 +383,7 @@ export function belowLook(styleId: string | undefined, role: string, name: strin
     if (leads && wear.head[2]) extras.add(wear.head[2]);
     else if (wear.extras?.length && roll(2, 9)) extras.add(wear.extras[roll(wear.extras.length, 11)]!);
     if (wear.hats?.length && !leads && !roll(wear.hatted ?? 3, 14)) look.hat = wear.hats[roll(wear.hats.length, 16)];
-    if (/\b(?:cook|barkeep|innkeeper|tavern|canteen|baker)\b/u.test(role)) extras.add("apron");
+    if (/\b(?:cook|barkeep|innkeeper|alehouse|brewer|tavern|canteen|baker)\b/u.test(role)) extras.add("apron");
     if (/\b(?:smith|mechanic|engineer|forge)\b/u.test(role)) extras.add("workapron");
     if (extras.has("workapron")) extras.delete("apron");
   }

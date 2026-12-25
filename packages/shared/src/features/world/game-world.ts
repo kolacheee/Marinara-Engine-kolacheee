@@ -4,6 +4,8 @@
 // no snapshot (one made before W11, on a development build) is compiled from them on every read.
 // ──────────────────────────────────────────────
 import { WORLD_STORY_DUNGEONS_MAX, worldStoryDungeonSchema } from "./story-dungeon-schema.js";
+import { worldHoldLine } from "./hold-kinds.js";
+import type { WorldHold } from "./holds.js";
 import { worldChronicleLine, worldTownChronicle } from "./chronicle.js";
 import { worldHomesLines } from "./homes.js";
 import { z } from "zod";
@@ -97,6 +99,8 @@ export interface GameWorld {
   frozen?: import("./snapshot.js").WorldSnapshot;
   /** Which of the world's other maps this is (gameWorldSchema `maps`); the first map when left out. */
   mapId?: string;
+  /** Settlements underground nobody has found (holds.ts): on no map, and known to the Game Master alone. */
+  hiddenHolds?: readonly WorldHold[];
 }
 
 /** The world as compiled, before its edits: the snapshot's, or compiled now. */
@@ -451,6 +455,7 @@ export function worldWhereYouAreText(
     );
   if (place.tags.length) lines.push(`- Known for: ${place.tags.map((tag) => labelOf(kit.placeTags, tag)).join(", ")}.`);
   if (place.note) lines.push(`- ${place.note}`);
+  if (place.hold && place.rank !== undefined) lines.push(`- ${worldHoldLine(place)}`);
   lines.push(
     ...worldLandLines(
       world,

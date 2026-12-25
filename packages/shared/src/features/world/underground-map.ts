@@ -147,6 +147,9 @@ export function undergroundHomeMap(input: {
   }
   const made = finishDungeonMap({ set: style.set, seed: input.seed, width, height, ground, rooms, random });
   const { props } = made;
+  // Pools belong to a people of the water; anywhere else they lie where the market should be.
+  if (style.motif !== "wave")
+    for (let i = 0; i < made.ground.length; i++) if (made.ground[i] === "liquid") made.ground[i] = "floor";
 
   // ── The pieces ──
   const pieces: UndergroundPlacedPiece[] = [];

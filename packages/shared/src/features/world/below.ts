@@ -30,7 +30,7 @@ export function worldTownBelow(
   settlementId: string | undefined,
 ): WorldTownBelow | null {
   const town = game.world.places.find((place) => place.id === settlementId);
-  if (town?.rank === undefined) return null;
+  if (town?.rank === undefined || town.hold) return null;
   const under = UNDER[worldKitArtFamily(game.kit) ?? "fantasy"] ?? UNDER.fantasy!;
   if (town.rank < under.rank) return null;
   return { settlementId: town.id, name: `${town.name} ${under.word}`, set: under.set, way: under.way };

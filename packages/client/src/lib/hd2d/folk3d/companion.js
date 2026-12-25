@@ -31,8 +31,15 @@ export function companion(kit, name, look) {
   if (look) {
     if (typeof look.as === "string" && look.as) name = look.as; // known by another name before
     const own = described(kit, name, look);
-    if (own) return own;
+    if (own) return own; // of the people they are said to be (dressed)
   }
+  const who = someone(kit, name, look);
+  // somebody said to be a dwarf is one
+  return typeof look?.race === "string" && Object.hasOwn(PEOPLES, look.race)
+    ? makeKin(who, look.race, dice(seedOf(name)), { fem: look.fem })
+    : who;
+}
+function someone(kit, name, look) {
   const h = seedOf(name),
     seed = 1 + (h % 9973),
     set = WARDROBE[kit];

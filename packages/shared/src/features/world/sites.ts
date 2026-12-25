@@ -158,7 +158,7 @@ export function worldSiteLocks(
   // The creator's lock (Pixelforge's `edits.sites`) where there is one; else sealed when the story names it.
   const named = storySiteIds(game, story);
   for (const site of worldSites(game)) {
-    const lock = worldSiteLock(game, site.id) ?? (named.has(site.id) ? "sealed" : "open");
+    const lock = worldSiteLock(game, site.id) ?? (named.has(site.id) || site.hold?.sealed ? "sealed" : "open");
     if (lock !== "open") locks.set(site.id, lock);
   }
   if (!locks.size) return locks;

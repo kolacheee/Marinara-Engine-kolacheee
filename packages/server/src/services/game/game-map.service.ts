@@ -49,6 +49,8 @@ import {
   gameDungeonNoticesGate,
   withBelowGate,
   withGateSeen,
+  worldHoldMap,
+  worldHoldSet,
   worldBelowFolk,
   worldBelowFolkKnown,
   worldBelowFolkMap,
@@ -632,6 +634,7 @@ export function createGamePlaces(db: DB) {
       map = {
         ...next,
         ...(kept.place ? { place: kept.place } : {}),
+        ...(kept.style ? { style: kept.style } : {}),
         // Up, the party comes out at the way down of the floor above.
         ...(!down && next.down ? { at: next.down } : {}),
       };
@@ -675,7 +678,10 @@ export function createGamePlaces(db: DB) {
       building = { id: below.settlementId, name: below.name };
     } else if (body.place) {
       const { here, locks } = await overworldPlace(chatId, meta, world);
-      if (here !== body.place || !worldIsSite(world, body.place))
+      if (
+        here !== body.place ||
+        (!worldIsSite(world, body.place) && !world.world.places.some((each) => each.id === body.place && each.hold))
+      )
         return new GameRouteRefusal(400, { error: "The party is not there." });
       if (locks.has(body.place))
         return new GameRouteRefusal(400, { error: "That place is closed to the party for now." });
@@ -694,14 +700,18 @@ export function createGamePlaces(db: DB) {
     // A map made for the place by hand is the one gone down into; else one laid out
     // from its name, for a place whose words say it is one to go down into.
     const hand = building?.placeId ? worldPlaceMap(world, building.placeId) : null;
-    const set = below
-      ? dungeonSetFor(undefined, family, below.set)
-      : building && name
-        ? place?.dungeon
-          ? namedDungeonSet({ name, ...place.dungeon }, family)
-          : (dungeonSetForPlace({ name, tags: place?.tags }, family) ??
-            (hand ? dungeonSetFor(undefined, family) : null))
-        : null;
+    // A settlement underground is a map of its own, with its people in it.
+    const settled = place?.hold && place.rank !== undefined ? place : undefined;
+    const set = settled
+      ? dungeonSetFor(undefined, family, worldHoldSet(settled.hold!.style))
+      : below
+        ? dungeonSetFor(undefined, family, below.set)
+        : building && name
+          ? place?.dungeon
+            ? namedDungeonSet({ name, ...place.dungeon }, family)
+            : (dungeonSetForPlace({ name, tags: place?.tags }, family) ??
+              (hand ? dungeonSetFor(undefined, family) : null))
+          : null;
     if (!building || !name || !set) return new GameRouteRefusal(400, { error: "There is no going down here." });
     let map: GameDungeonMap | undefined;
     // A building laid out to a plan reads its fate and land from the world, and its traps from the rules.
@@ -732,15 +742,18 @@ export function createGamePlaces(db: DB) {
       } else {
         // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
         map = {
-          ...(below
-            ? townBelowMapWithFolk({ world, metadata: fresh, below, chatId, way: body.way })
-            : gameDungeonSiteMap({
-                setId: set.id,
-                name,
-                siteSeed: gameDungeonSeed(chatId, name),
-                id: crypto.randomUUID(),
-                ...planContext,
-              })),
+          ...(settled
+            ? worldHoldMap(world, settled.id, gameDungeonSeed(chatId, name), crypto.randomUUID())!
+            : below
+              ? townBelowMapWithFolk({ world, metadata: fresh, below, chatId, way: body.way })
+              : gameDungeonSiteMap({
+                  setId: set.id,
+                  name,
+                  siteSeed: gameDungeonSeed(chatId, name),
+                  id: crypto.randomUUID(),
+                  ...planContext,
+                })),
+          ...(place?.hold ? { style: place.hold.style } : {}),
           ...(placeKey ? { place: placeKey } : {}),
         };
       }

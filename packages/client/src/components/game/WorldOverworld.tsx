@@ -334,7 +334,8 @@ export function WorldOverworld({
     if (!goesIn || !inSettlement) return;
     turnSeen.current = turnKey;
     followedTurns.set(chatId, "map");
-    onEnterTown?.();
+    if (homeAt?.hold) enterMutation.mutate({ chatId, place: homeAt.id });
+    else onEnterTown?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turnKey, goesIn, inSettlement]);
   // Whoever the party was with stays behind when it sets out, by whatever way.
@@ -1064,9 +1065,13 @@ export function WorldOverworld({
         ? canWalk && !enterMutation.isPending
           ? () => enterSite(herePlace.id)
           : undefined
-        : herePlace.rank !== undefined
-          ? onEnterTown
-          : undefined;
+        : herePlace.hold
+          ? canWalk && !enterMutation.isPending
+            ? () => enterSite(herePlace.id)
+            : undefined
+          : herePlace.rank !== undefined
+            ? onEnterTown
+            : undefined;
   const spotName = herePlace ? (away ? t("game.hud.near", { name: herePlace.name }) : herePlace.name) : undefined;
   const spotDetail = [
     herePlace && !away ? placeWords(herePlace) : null,
@@ -1239,10 +1244,10 @@ export function WorldOverworld({
                       : t(`game.overworld3d.orbit_${orbitNode.kind}`, { item: orbitNode.item })}
                   </button>
                 )}
-                {siteIds.has(chosen.id) && !canWalk && (
+                {(siteIds.has(chosen.id) || chosen.hold) && !canWalk && (
                   <p className="gm-muted">{t("game.overworld3d.waitNarration")}</p>
                 )}
-                {siteIds.has(chosen.id) ? (
+                {siteIds.has(chosen.id) || chosen.hold ? (
                   <button
                     type="button"
                     disabled={!canWalk || walking || enterMutation.isPending}

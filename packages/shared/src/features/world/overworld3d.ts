@@ -3,6 +3,7 @@
 // water, the places, ways, rivers and lost places, and a ring of the land past the map's edge
 // (worldBeyondGround) for the scene's border. Plain JSON, so it can be cached or sent to a worker.
 // ──────────────────────────────────────────────
+import { WORLD_HOLD_KINDS } from "./hold-kinds.js";
 import { worldKitArtFamily } from "./art-family.js";
 import type { WorldPlace } from "./compile.js";
 import { worldBeyondGround } from "./beyond.js";
@@ -96,14 +97,19 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
       layer: place.layer,
       depth: place.depth,
       parentId: place.parentId,
-      size: place.size,
-      rank: place.rank,
+      // A settlement underground is seen from the land by its way in only.
+      size: place.hold ? undefined : place.size,
+      rank: place.hold ? undefined : place.rank,
       prosperity: place.prosperity,
       tags: place.tags,
-      site: sites.has(place.id),
-      ...(place.dungeon ? { words: `${place.name} ${place.dungeon.kind ?? "dungeon"}` } : {}),
+      site: sites.has(place.id) || !!place.hold,
+      ...(place.hold
+        ? { words: WORLD_HOLD_KINDS[place.hold.kind].model }
+        : place.dungeon
+          ? { words: `${place.name} ${place.dungeon.kind ?? "dungeon"}` }
+          : {}),
       culture: place.culture,
-      ...(hd2d && place.rank !== undefined && !sites.has(place.id)
+      ...(hd2d && place.rank !== undefined && !place.hold && !sites.has(place.id)
         ? { town: worldTownHd2dSpec(game, place.id) ?? undefined }
         : {}),
     })),

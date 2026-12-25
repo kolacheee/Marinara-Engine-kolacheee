@@ -16,6 +16,7 @@ import { join } from "node:path";
 
 import {
   DUNGEON_SETS,
+  UNDERGROUND_STYLES,
   TILE_PACK_ALPHABET,
   WORLD_ART_FAMILIES,
   parseTilePack,
@@ -94,8 +95,12 @@ try {
     // Each dungeon set the Engine has art for is served by its id; any other id is not.
     assert.deepEqual(
       empty.builtInDungeons,
-      // Buildings are drawn by the building painter (no tile art of their own).
-      DUNGEON_SETS.map((set) => set.id).filter((id) => !id.startsWith("building_")),
+      // Buildings are drawn by the building painter, and places underground in 3D only (no tile art of their own).
+      DUNGEON_SETS.map((set) => set.id).filter(
+        (id) =>
+          !id.startsWith("building_") &&
+          (id === "dungeon_sewer" || !UNDERGROUND_STYLES.some((style) => style.set === id)),
+      ),
       "every dungeon set has art of its own",
     );
     assert.ok(

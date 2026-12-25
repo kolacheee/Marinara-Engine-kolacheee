@@ -4,6 +4,7 @@
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import {
   compileLinks,
+  worldStream,
   WORLD_DAYS_PER_CELL,
   worldTerrainEntries,
   type CompiledWorld,
@@ -12,6 +13,7 @@ import {
 import { dungeonBuildingSetForName, dungeonSetFor, dungeonSetForPlace, type DungeonSet } from "./dungeon-map.js";
 import { worldSettlementOf } from "./engine.js";
 import { gameWorldSchema, worldKitSize, worldPlaceByName, type GameWorld } from "./game-world.js";
+import { WORLD_HOLD_KINDS, worldHoldKindOf, worldHoldStyle, type WorldHoldKind } from "./hold-kinds.js";
 import { worldTrip } from "./sites.js";
 import { worldRoamOpen, type WorldPoint } from "./roam.js";
 import { WORLD_STORY_DUNGEONS_MAX, type WorldStoryDungeon } from "./story-dungeon-schema.js";
@@ -49,6 +51,8 @@ export function worldStoryDungeons(
   return parsed.success ? (parsed.data ?? []).filter((each) => each.map === mapId) : [];
 }
 
+const isHoldKind = (kind: string): kind is WorldHoldKind => kind in WORLD_HOLD_KINDS;
+
 const laid = new WeakMap<CompiledWorld, { key: string; world: CompiledWorld }>();
 
 /** The world with the story's dungeons on it, as places a few steps out of their settlement. */
@@ -73,7 +77,24 @@ export function withWorldStoryDungeons<T extends GameWorld | null>(
       if (dungeon.kind === "settlement") {
         if (!layers[settled]) continue;
         const size = game.kit.sizes.find((each) => each.id === dungeon.size) ?? game.kit.sizes[0]!;
+        const kind = worldHoldKindOf(dungeon.name, dungeon.set);
         const town: WorldPlace = {
+          // (one the story says lies underground, or one the world had hidden there)
+          ...(dungeon.hold && isHoldKind(dungeon.hold.kind)
+            ? { hold: { ...dungeon.hold, kind: dungeon.hold.kind } }
+            : kind
+              ? {
+                  hold: {
+                    kind,
+                    style: worldHoldStyle(
+                      kind,
+                      dungeon.name,
+                      worldStream(game.seed, "hold-style", dungeon.name),
+                      new Set(),
+                    ),
+                  },
+                }
+              : {}),
           id: dungeon.id,
           name: dungeon.name,
           layer: layers[settled]!.id,
@@ -102,13 +123,22 @@ export function withWorldStoryDungeons<T extends GameWorld | null>(
         culture: own?.culture ?? game.kit.cultures[0]?.id ?? "",
         tags: [],
         named: true,
+        ...(dungeon.hold && isHoldKind(dungeon.hold.kind)
+          ? { hold: { ...dungeon.hold, kind: dungeon.hold.kind } }
+          : {}),
         dungeon: { ...(dungeon.kind ? { kind: dungeon.kind } : {}), ...(dungeon.set ? { set: dungeon.set } : {}) },
       });
     }
     kept = { key, world: { ...game.world, places, links } };
     laid.set(game.world, kept);
   }
-  return { ...game, compiled: game.compiled ?? game.world, world: kept.world };
+  const hidden = game.hiddenHolds?.filter((hold) => !dungeons.some((dungeon) => dungeon.name === hold.name));
+  return {
+    ...game,
+    compiled: game.compiled ?? game.world,
+    world: kept.world,
+    ...(game.hiddenHolds ? { hiddenHolds: hidden } : {}),
+  };
 }
 
 /** The settlements a town the story added has a road to: the nearest, and up to two more that would be a long way round by

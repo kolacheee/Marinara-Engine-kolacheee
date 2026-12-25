@@ -87,7 +87,7 @@ try {
       await keepStoryDungeons(db, { chatId: chat.id, messageId: reply.id, reply: content });
       return reply.id as string;
     };
-    const dungeons = async () => (await world()).world.places.filter((place) => place.dungeon);
+    const dungeons = async () => (await world()).world.places.filter((place) => place.dungeon && !place.hold);
 
     // A quest tells of one: it stands on ground the party can walk, near the town, and can be travelled to.
     const quest = await tell(
@@ -137,7 +137,8 @@ try {
     assert.equal(entered.map?.name, "The Broken Gate", JSON.stringify(entered).slice(0, 200));
 
     // A town the story invents: on the map with a road to it, a town to walk in, the past left as it was.
-    const added = async () => (await world()).world.places.filter((place) => place.rank !== undefined && place.byHand);
+    const added = async () =>
+      (await world()).world.places.filter((place) => place.rank !== undefined && place.byHand && !place.hold);
     const past = JSON.stringify(worldHistory(first));
     await tell(`[map: found name="Mallow Reach" kind="village" near="${town.name}" days="1"]`);
     const [reach] = await added();

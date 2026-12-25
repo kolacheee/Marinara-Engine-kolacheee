@@ -12,6 +12,11 @@ export const worldStoryDungeonSchema = z
     kind: z.enum(["cave", "dungeon", "station", "settlement"]).optional(),
     size: z.string().max(80).optional(),
     set: z.string().max(80).optional(),
+    /** One the world had hidden underground (holds.ts), found. */
+    hold: z
+      .object({ kind: z.string().max(20), style: z.string().max(40), sealed: z.literal(true).optional() })
+      .strict()
+      .optional(),
     at: z.object({ x: z.number().int().min(0).max(4096), y: z.number().int().min(0).max(4096) }).strict(),
     /** The world's other map it is on; the first when left out. */
     map: z.string().max(16).optional(),

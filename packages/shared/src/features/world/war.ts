@@ -550,7 +550,9 @@ export function stepWar(game: GameWorld, state: State, step: number, day: number
       return;
     }
     const weeks = step - front.since;
-    state.fortune[place.id] = clamp((state.fortune[place.id] ?? 50) - 7, 0, 100);
+    // Where the party is, a siege wears the town down but never to nothing: its own weeks don't mend it meanwhile.
+    const fortune = state.fortune[place.id] ?? 50;
+    state.fortune[place.id] = clamp(fortune - 7, front.placeId === partyAt ? Math.min(fortune, 30) : 0, 100);
     // An army can't lie before a town for ever, whoever is in it.
     if (weeks >= SIEGE_WEEKS) return worldFrontEnds(game, state, war, false, day);
     if (front.placeId === partyAt || weeks < (home(front.placeId) ? HOME_WEEKS : 1)) return;
