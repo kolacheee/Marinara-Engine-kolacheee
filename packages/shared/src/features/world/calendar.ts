@@ -72,7 +72,7 @@ export function worldCalendarStartTold(kit: Kit, told: string): number | undefin
     const word = name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
     // "May" and "March" are also other words: a month counts beside a number, or after a word that sets a time
     const said = new RegExp(
-      `(?:\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?\\s+${word}\\b)|(?:\\b${word}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d))|(?:\\b${word},?\\s+\\d{4}\\b)|(?:\\b(?:in|during|of|early|mid|late|it is|it's)[\\s-]+(?:the\\s+)?${word}\\b)`,
+      `(?:\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(?:day\\s+)?of(?:\\s+the)?)?\\s+${word}\\b)|(?:\\b${word}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d))|(?:\\b${word},?\\s+\\d{4}\\b)|(?:\\b(?:in|during|of|early|mid|late|it is|it's)[\\s-]+(?:the\\s+)?${word}\\b)`,
       "u",
     ).exec(told);
     if (!said || (found && found.at <= said.index)) return;
@@ -207,9 +207,37 @@ export function worldFestivalsOn(
 }
 
 /** The day of the year (0 the first of spring) somebody was born on. */
-export const worldBirthday = (game: Dated, name: string) => dayFor(game, name.trim().toLowerCase(), 227);
-export const worldHasBirthday = (game: Dated, name: string, day: number) =>
-  worldBirthday(game, name) === yearDay(game.kit, day);
+export const worldBirthday = (game: Dated, name: string, written?: PeopleWritten) =>
+  worldBirthdayWritten(game.kit, written?.get(name.trim().toLowerCase()) ?? []) ??
+  dayFor(game, name.trim().toLowerCase(), 227);
+export const worldHasBirthday = (game: Dated, name: string, day: number, written?: PeopleWritten) =>
+  worldBirthday(game, name, written) === yearDay(game.kit, day);
+
+/** What is written of people, by their names in lower case. */
+export type PeopleWritten = ReadonlyMap<string, readonly string[]>;
+const MONTHS = "march|april|may|june|july|august|september|october|november|december|january|february".split("|");
+/** The birthday a card states ("Birthday: Spring 6", "born on 14 March"), as a day of the year; undefined when none is.
+ *  (Playtest, 2026-12-25: the calendar kept two others than the cards had.) */
+export function worldBirthdayWritten(kit: Kit, texts: readonly string[]): number | undefined {
+  for (const text of texts)
+    for (const [, said] of text.matchAll(/\b(?:birth ?day|date of birth|birth ?date|born on)\b([^\n.;]{2,48})/giu)) {
+      const own = /\d/u.test(said!) && kit.calendar.months?.length ? worldCalendarStartTold(kit, said!) : undefined;
+      const [, before, word, after] =
+        new RegExp(
+          `(?:(\\d{1,2})(?:st|nd|rd|th)?(?: day)?(?: of)?(?: the)? )?\\b(${MONTHS.join("|")}|spring|summer|autumn|fall|winter)\\b(?:,? (?:day )?(?:the )?(\\d{1,2})(?!\\d))?`,
+          "iu",
+        ).exec(said!) ?? [];
+      const day = Number(before ?? after);
+      if (word && day >= 1) {
+        const month = MONTHS.indexOf(word.toLowerCase());
+        const season = WORLD_SEASONS.indexOf((/^fall$/iu.test(word) ? "autumn" : word.toLowerCase()) as WorldSeason);
+        const length = month < 0 ? WORLD_SEASON_DAYS : WORLD_YEAR_DAYS / 12;
+        return (month < 0 ? season : month) * length + Math.min(length, day) - 1;
+      }
+      if (own !== undefined) return own;
+    }
+  return undefined;
+}
 
 export interface WorldCalendarDay {
   day: number;
@@ -227,12 +255,12 @@ export interface GameWorldCalendarMonth extends WorldDate {
 export function worldCalendarDays(
   game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
   span: { from: number; to: number },
-  who: { names: readonly string[]; placeId?: string | null },
+  who: { names: readonly string[]; placeId?: string | null; written?: PeopleWritten },
 ): WorldCalendarDay[] {
   const out: WorldCalendarDay[] = [];
   for (let day = span.from; day <= span.to; day++) {
     const festivals = worldFestivalsOn(game, day, who.placeId);
-    const birthdays = who.names.filter((name) => worldHasBirthday(game, name, day));
+    const birthdays = who.names.filter((name) => worldHasBirthday(game, name, day, who.written));
     if (festivals.length || birthdays.length) out.push({ day, festivals, birthdays });
   }
   return out;
@@ -242,7 +270,7 @@ export function worldCalendarDays(
 export function worldCalendarLines(
   game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
   day: number,
-  who: { names: readonly string[]; placeId?: string | null },
+  who: { names: readonly string[]; placeId?: string | null; written?: PeopleWritten },
 ): string {
   const days = worldCalendarDays(game, { from: day, to: day + 10 }, who);
   const today = days.find((each) => each.day === day);

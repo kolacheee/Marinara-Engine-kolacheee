@@ -127,6 +127,7 @@ import {
   gameToldRemovals,
   storyClockLag,
   storyDayPartLag,
+  storyMorningLag,
   storyHoursAfterDays,
   storyNightAfterArrival,
   storyNightMends,
@@ -465,6 +466,7 @@ import {
   worldSiteLocks,
   worldSiteLocksText,
   worldStoryDungeonsText,
+  worldTagsWhole,
   namedDungeonSet,
   type GameDungeonMap,
   type GameDungeonWalk,
@@ -12356,6 +12358,11 @@ export function createGenerationRunner(
               }
               if (storyPrefix) turnShownScenes = storyTurnTold!.turn.shown;
               const ledger = replies.ledger;
+              const whole = worldTagsWhole(fullResponse);
+              if (whole !== fullResponse) {
+                fullResponse = whole;
+                contentReplaced = true;
+              }
               if (/\[world:/i.test(fullResponse)) {
                 const answered = applyWorldTags(fullResponse, turnWorld, ledger);
                 if (answered !== fullResponse) {
@@ -12786,8 +12793,9 @@ export function createGenerationRunner(
           const turnClockLag = (clock: GameTime, passed: number) => {
             if (chatMode !== "game" || input.impersonate || input.regenerateMessageId || !chatMeta.gameWorld) return 0;
             const read = storyClockLag(fullResponse, clock);
-            if (read > 0 || !(turnClockDays > 0 || turnHoursMinutes >= 12 * 60 || (turnToldWalk?.days ?? 0) >= 0.5))
-              return read;
+            if (read > 0) return read;
+            if (!(turnClockDays > 0 || turnHoursMinutes >= 12 * 60 || (turnToldWalk?.days ?? 0) >= 0.5))
+              return storyMorningLag(fullResponse, clock);
             const lag = storyDayPartLag(fullResponse, clock, turnToldWalk && !turnClockDays ? 0 : undefined);
             return passed + lag < 0 ? 0 : lag;
           };
@@ -13440,6 +13448,16 @@ export function createGenerationRunner(
               const dungeonWorld = await keepStoryDungeons(db, {
                 chatId: input.chatId,
                 messageId: savedMsg.id,
+                // A town the party has travelled to that the world does not list.
+                ...(turnPlace?.name && turnPlace.name === turnPlaceTold && turnPlace.size && !turnTravel
+                  ? {
+                      arrived: {
+                        name: turnPlace.name,
+                        size: turnPlace.size,
+                        days: turnToldWalk?.days || turnPassed() / (24 * 60),
+                      },
+                    }
+                  : {}),
                 reply: fullResponse,
                 continues: !!input.continueMessageId,
               });

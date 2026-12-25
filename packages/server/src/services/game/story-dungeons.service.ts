@@ -9,11 +9,13 @@ import {
   worldDungeonNear,
   worldDungeonStaysInTown,
   worldIsSite,
+  worldNamesTown,
   worldPlaceByName,
   worldPlaceReach,
   worldSeenMark,
   worldStoryDungeonSpot,
   worldStoryDungeonsWith,
+  worldStoryTownSize,
   type GameDungeonTag,
   type GameWorld,
   type WorldPoint,
@@ -49,7 +51,14 @@ function notedDungeons(reply: string, family: string | undefined): GameDungeonTa
  *  changed. What an earlier telling of the same reply added goes with it, and so does what a deleted reply added. */
 export async function keepStoryDungeons(
   db: DB,
-  input: { chatId: string; messageId: string; reply: string; continues?: boolean },
+  input: {
+    chatId: string;
+    messageId: string;
+    reply: string;
+    continues?: boolean;
+    /** Where the reply left the party, when its own tag gave the place a town's size, and how long the way there took. */
+    arrived?: { name: string; size: string; days: number };
+  },
 ): Promise<Record<string, unknown> | null> {
   const chats = createChatsStorage(db);
   const chat = await chats.getById(input.chatId);
@@ -63,13 +72,16 @@ export async function keepStoryDungeons(
     ...noted.filter((tag) => !said.some((other) => !tag.leave && !other.leave && same(tag.name, other.name))),
   ];
   const before = storedDungeons(meta);
-  if (!tags.length && !before.length) return null;
+  if (!tags.length && !before.length && !input.arrived) return null;
 
   const gone = new Set<string>();
   for (const each of before) {
     if (each.message === input.messageId) {
       // told again under the same name, it stays where it was
-      if (!input.continues && !tags.some((tag) => !tag.leave && same(tag.name, each.name))) gone.add(each.id);
+      const again =
+        tags.some((tag) => !tag.leave && same(tag.name, each.name)) ||
+        (!!input.arrived && same(input.arrived.name, each.name));
+      if (!input.continues && !again) gone.add(each.id);
     } else if (each.chat === input.chatId && !(await chats.getMessage(each.message))) gone.add(each.id);
   }
   const kept = before.filter((each) => !gone.has(each.id));
@@ -77,9 +89,26 @@ export async function keepStoryDungeons(
   const base = await loadGameWorld(db, input.chatId, metaKept);
   if (!base) return null;
 
+  // A town the party has come to that the world lacks (playtests, 2026-12-25: Mallow Reach, Yanbo Quay): the story went on
+  // there and the screen stayed in the town before.
+  const { arrived } = input;
+  if (
+    arrived &&
+    arrived.days >= 0.1 &&
+    !tags.some((tag) => !tag.leave && same(tag.name, arrived.name)) &&
+    !worldPlaceByName(base.world, arrived.name) &&
+    worldNamesTown(base, arrived.name)
+  )
+    tags.push({
+      reveal: true,
+      name: arrived.name,
+      found: { kind: "settlement", size: arrived.size, days: Math.min(4, arrived.days) },
+    });
+
   let world: GameWorld = base;
   let dungeons = kept;
   const seen: WorldPoint[] = [];
+  let reached = false;
   let stands: { id: string; at: WorldPoint } | null = null;
   const party = tags.length ? await createOverworld(db).overworldPlace(input.chatId, metaKept, base) : null;
   const partyPlace = base.world.places.find((place) => place.id === (party?.here ?? base.world.startId));
@@ -101,7 +130,9 @@ export async function keepStoryDungeons(
       continue;
     }
     const said = tag.reveal ? tag.found : undefined;
-    const kind = KINDS.find((each) => each === (tag.reveal ? said?.kind : tag.kind));
+    const below = KINDS.find((each) => each === (tag.reveal ? said?.kind : tag.kind));
+    const size = said && !below ? worldStoryTownSize(world.kit, said.size, said.kind) : undefined;
+    const kind = size ? ("settlement" as const) : below;
     // A sewer or a crypt gone into in town is the town's own, and one opened at a site is a part of that site.
     if (!tag.reveal && !inWilds && (!inTown || worldDungeonStaysInTown(tag.name, kind))) continue;
     const near = worldDungeonNear(world, said?.near);
@@ -112,12 +143,14 @@ export async function keepStoryDungeons(
         ...(said?.way ? { way: said.way } : {}),
         ...(said?.days ? { days: said.days } : {}),
         ...(!tag.reveal && inWilds ? { here: true } : {}),
+        ...(size ? { town: true } : {}),
       });
     if (!at) continue;
     dungeons = worldStoryDungeonsWith(dungeons, [
       {
         name: tag.name,
         ...(kind ? { kind } : {}),
+        ...(size ? { size } : {}),
         ...(!tag.reveal && tag.set ? { set: tag.set } : {}),
         at,
         ...(base.mapId ? { map: base.mapId } : {}),
@@ -129,6 +162,7 @@ export async function keepStoryDungeons(
     const placed = worldPlaceByName(world.world, tag.name);
     if (!placed) continue;
     seen.push(at);
+    if (size && arrived && same(tag.name, arrived.name)) reached = true;
     if (!tag.reveal) stands = { id: placed.id, at };
   }
   if (!gone.size && dungeons === kept && !stands) return null;
@@ -141,7 +175,8 @@ export async function keepStoryDungeons(
     const lost = typeof at?.near === "string" && gone.has(at.near);
     return {
       gameWorld: stored,
-      ...(lost ? { gameWorldAt: null } : {}),
+      // (come to a town, the party is where the story says, off the spot on the map it had walked to)
+      ...(lost || (reached && !party?.walk) ? { gameWorldAt: null } : {}),
       // Gone into, it is where the party is on the map too.
       ...(stands && !party?.walk && party?.here !== stands.id
         ? { gameWorldAt: { ...stands.at, near: stands.id, place: party?.told?.name ?? null } }

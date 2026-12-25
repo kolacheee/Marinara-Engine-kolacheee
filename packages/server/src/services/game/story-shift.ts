@@ -237,6 +237,25 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
   return named ? { hour: named.hour, minute: 0 } : null;
 }
 
+/** A sentence that opens on the new morning ("Dawn comes up grey", "By morning the rain has stopped"). */
+const MORNING_COMES =
+  /(?:^|[.!?…]["”]?\s+|\n\s*)(?:(?:at|by|then|with|it is|it['’]s)\s+)?(?:the\s+)?(?:(?:next|following|grey|gray|pale|cold|red|early)\s+)?(dawn|daybreak|sunrise|first light|morning)\b(?!['’]s|\s+(?:is|was)\s+(?:still\s+)?(?:\w+\s+)?(?:hours?|far|away|off)|\s+(?:will|would|had|tomorrow))[^.!?\n]*/giu;
+/**
+ * How far to move an evening's or night's clock on when a reply that told no hours opens a scene on the next morning
+ * (wuxia playtest, 2026-12-25: dawn told three times under a clock at 19:00). 0 when it tells none, or goes on to
+ * another part of the day.
+ */
+export function storyMorningLag(content: string, clock: { hour: number; minute: number }): number {
+  if (clock.hour >= 4 && clock.hour < 17) return 0;
+  const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
+  const come = [...prose.matchAll(MORNING_COMES)].filter(([said]) => !/\b(?:tomorrow|had|would)\b/iu.test(said)).at(-1);
+  if (!come) return 0;
+  const rest = prose.slice(come.index + come[0].length);
+  if (/\b(?:noon|midday|afternoon|dusk|sunset|nightfall|evening|tonight|midnight)\b/iu.test(rest)) return 0;
+  const hour = /^morning$/iu.test(come[1]!) ? 7 : 6;
+  return (((hour * 60 - clock.hour * 60 - clock.minute) % 1440) + 1440) % 1440;
+}
+
 /** The hours a part of the day may be told at, from and to, in the order of DAY_PARTS. */
 const PART_HOURS: ReadonlyArray<readonly [number, number]> = [
   [23, 25],

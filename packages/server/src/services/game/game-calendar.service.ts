@@ -15,6 +15,7 @@ import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { gamePeopleWritten } from "./game-people-written.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { gamePartyPlace } from "./made-battlefield.service.js";
 import { createInitialTime, type GameTime } from "./time.service.js";
@@ -40,7 +41,7 @@ async function calendarOf(db: DB, chatId: string, meta: Record<string, unknown>)
   return {
     world,
     day: ((meta.gameTime as GameTime | undefined) ?? createInitialTime()).day,
-    who: { names: [...names.values()], placeId },
+    who: { names: [...names.values()], placeId, written: await gamePeopleWritten(db, meta) },
   };
 }
 

@@ -10,6 +10,7 @@ import {
   storyNightAfterArrival,
   storyNightMends,
   storyMealTold,
+  storyMorningLag,
   storyOpeningClock,
   storyShiftMinutes,
 } from "../../../packages/server/src/services/game/story-shift.js";
@@ -131,3 +132,18 @@ assert.equal(storyNightAfterArrival(arrived), false, "a new day on arrival is th
 assert.equal(storyNightMends(arrived), false);
 assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), false, "the reply said itself who mends");
 assert.equal(storyHoursAfterDays('[world: hours="2"]'), 0);
+
+// A scene that opens on the next morning moves an evening's clock to it, and nothing else does.
+for (const [told, hour, lag] of [
+  ["Dawn comes up grey over the river. The boats are already out.", 19, 11 * 60],
+  ["You sleep badly.\n\nBy morning the rain has stopped.", 22, 9 * 60],
+  ["Morning. The kettle is on.", 2, 5 * 60],
+  ["Dawn is still hours away.", 22, 0],
+  ["Dawn comes. By the afternoon you are across.", 19, 0],
+  ['"At dawn we ride," she says.', 19, 0],
+  ["At dawn tomorrow the gate opens.", 19, 0],
+  ["Morning light had found him there once.", 19, 0],
+  ["Dawn comes up grey.", 9, 0],
+  ["The lamps are lit along the quay.", 19, 0],
+] as const)
+  assert.equal(storyMorningLag(told, { hour, minute: 0 }), lag, told);

@@ -16,11 +16,12 @@ export function stripUnknownBracketTags(text: string, keep?: (tagName: string) =
   let i = 0;
   while (i < text.length) {
     if (text[i] === "[") {
-      // Look ahead for `\w+:` — minimum signature of a model-invented tag
+      // Look ahead for `\w+:`, or `\w+="` where the colon was forgotten: a model-invented tag
       let j = i + 1;
       while (j < text.length && /[A-Za-z0-9_]/.test(text[j]!)) j++;
       const tagName = text.slice(i + 1, j);
-      if (j > i + 1 && text[j] === ":" && (!keep || !keep(tagName)) && !isWhisperSpeakerSlot(text, i, tagName)) {
+      const opens = text[j] === ":" || (text[j] === "=" && text[j + 1] === '"');
+      if (j > i + 1 && opens && (!keep || !keep(tagName)) && !isWhisperSpeakerSlot(text, i, tagName)) {
         // Walk to balanced `]`, respecting `"`/`'` strings (and `\` escapes)
         let depth = 1;
         let inString: '"' | "'" | null = null;

@@ -266,12 +266,19 @@ export function stepWorld(game: GameWorld, state: WorldEngineState, step: number
  *  links are the compiled world's: how far word and change travel is the world's own, which hand edits
  *  never rewrite for the weeks already played, as they never rewrite its history. */
 export function worldTravelDays(game: GameWorld, from: string): Map<string, number> {
-  const links = game.edits ? worldPreEdit(game).links : game.world.links;
+  const links = game.edits || game.compiled ? worldPreEdit(game).links : game.world.links;
   const known = travelCache.get(links);
   const cached = known?.get(from);
   if (cached) return cached;
   const days = new Map<string, number>([[from, 0]]);
   const queue = [from];
+  // Word reaches a town the story added by the one it lies nearest to.
+  if (/^d\d+$/u.test(from))
+    for (const link of game.world.links.filter((each) => each.from === from || each.to === from)) {
+      const other = link.from === from ? link.to : link.from;
+      days.set(other, link.days);
+      queue.push(other);
+    }
   while (queue.length) {
     queue.sort((a, b) => days.get(a)! - days.get(b)!);
     const at = queue.shift()!;

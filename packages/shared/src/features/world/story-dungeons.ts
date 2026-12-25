@@ -1,10 +1,17 @@
 // Dungeons the story makes up (the owner, 2026-12-25): a cave, a ruin or a station the Game Master or a quest names and
 // the world does not have gets a spot on the map, so the party can travel there and back. They are kept beside the
 // world's recipe (`gameWorld.dungeons`), laid over the compiled world whenever it is read, and never part of it.
-import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldPlace } from "./compile.js";
+import type { WorldKit } from "../../schemas/world-kit.schema.js";
+import {
+  compileLinks,
+  WORLD_DAYS_PER_CELL,
+  worldTerrainEntries,
+  type CompiledWorld,
+  type WorldPlace,
+} from "./compile.js";
 import { dungeonBuildingSetForName, dungeonSetFor, dungeonSetForPlace, type DungeonSet } from "./dungeon-map.js";
 import { worldSettlementOf } from "./engine.js";
-import { gameWorldSchema, worldPlaceByName, type GameWorld } from "./game-world.js";
+import { gameWorldSchema, worldKitSize, worldPlaceByName, type GameWorld } from "./game-world.js";
 import { worldTrip } from "./sites.js";
 import { worldRoamOpen, type WorldPoint } from "./roam.js";
 import { WORLD_STORY_DUNGEONS_MAX, type WorldStoryDungeon } from "./story-dungeon-schema.js";
@@ -58,9 +65,32 @@ export function withWorldStoryDungeons<T extends GameWorld | null>(
     const settled = layers.findIndex((layer) => layer.settlements);
     const inner = layers[settled + 1];
     const places = [...game.world.places];
+    const links = [...game.world.links];
     for (const dungeon of dungeons) {
       if (places.some((place) => place.id === dungeon.id)) continue;
       const own = nearestSettlement(game, dungeon.at);
+      if (dungeon.kind === "settlement") {
+        if (!layers[settled]) continue;
+        const size = game.kit.sizes.find((each) => each.id === dungeon.size) ?? game.kit.sizes[0]!;
+        const town: WorldPlace = {
+          id: dungeon.id,
+          name: dungeon.name,
+          layer: layers[settled]!.id,
+          depth: settled,
+          parentId: own?.parentId ?? null,
+          at: dungeon.at,
+          culture: own?.culture ?? game.kit.cultures[0]?.id ?? "",
+          size: size.id,
+          rank: game.kit.sizes.indexOf(size),
+          prosperity: "modest",
+          tags: [],
+          named: true,
+          byHand: true,
+        };
+        places.push(town);
+        if (own) links.push(...linkBetween(game, own, town));
+        continue;
+      }
       places.push({
         id: dungeon.id,
         name: dungeon.name,
@@ -74,11 +104,56 @@ export function withWorldStoryDungeons<T extends GameWorld | null>(
         dungeon: { ...(dungeon.kind ? { kind: dungeon.kind } : {}), ...(dungeon.set ? { set: dungeon.set } : {}) },
       });
     }
-    kept = { key, world: { ...game.world, places } };
+    kept = { key, world: { ...game.world, places, links } };
     laid.set(game.world, kept);
   }
-  return { ...game, world: kept.world };
+  return { ...game, compiled: game.compiled ?? game.world, world: kept.world };
 }
+
+/** The one road a town the story added has, to the settlement nearest it. */
+function linkBetween(game: GameWorld, from: WorldPlace, to: WorldPlace) {
+  const { world, kit } = game;
+  const terrain = worldTerrainEntries(kit);
+  return compileLinks(
+    kit,
+    Uint8Array.from(world.ground, (char) => parseInt(char, 36)),
+    world.terrain.map((id) => terrain.find((entry) => entry.id === id) ?? { kind: "open" }),
+    world.width,
+    [from, to],
+    world.generatorVersion >= 8 && world.rivers
+      ? {
+          rivers: new Set(world.rivers.flatMap((river) => river.path.slice(0, -1))),
+          crossOnly: world.generatorVersion >= 10,
+        }
+      : undefined,
+  );
+}
+
+const TOWN_WORDS: ReadonlyArray<readonly [RegExp, number]> = [
+  [/\b(?:hamlet|farmstead|outpost|camp|homestead)\b/iu, 0],
+  [/\b(?:village|settlement|colony|waystation)\b/iu, 0.25],
+  [/\b(?:town|borough|township|suburb|port)\b/iu, 0.5],
+  [/\b(?:city|metropolis|capital)\b/iu, 0.8],
+];
+/** The size of the kit's a story's town has: by the setting's own word, or by what it was called ("a village"). Undefined
+ *  when neither word is one for a town. */
+export function worldStoryTownSize(kit: WorldKit, size: string | undefined, kind?: string): string | undefined {
+  const own = (size && worldKitSize(kit, size)) || (kind && worldKitSize(kit, kind));
+  if (own) return own.id;
+  for (const word of [size, kind])
+    for (const [words, share] of TOWN_WORDS)
+      if (word && words.test(word)) return kit.sizes[Math.round((kit.sizes.length - 1) * share)]?.id;
+  return undefined;
+}
+
+/** Names that say a building, a street or a stretch of road, however big the place they were tagged with. */
+const NO_TOWN =
+  /^(?:the (?:road|way|path|track|trail)\b|outside|near|inside|between|aboard)|['’]s\b|,|\b(?:road|street|lane|alley|avenue|square|plaza|inn|tavern|teahouse|hotel|bar|pub|club|shop|store|market|stalls?|hall|house|home|manor|estate|mansion|villa|palace|castle|keep|temple|shrine|church|chapel|abbey|monastery|school|academy|office|agency|yamen|court|prison|jail|barracks|clinic|hospital|warehouses?|godowns?|docks?|wharf|station|garage|workshop|smithy|farm|mill|mine|cave|caverns?|tunnels?|ruins?|crypt|tomb|barrow|forest|woods?|hills?|mountains?|river|lake|coast|beach|cliffs?|gates?|walls?|bridge|district|quarter|ward|rooms?|cellar|basement|apartment|flat|rooftop|deck|bay|ship|boat|barge|train|camp|campsite|clearing|crossroads|roadside|wilds?|wilderness|countryside)$/iu;
+/** Whether a place the party was brought to can be a town of its own. */
+export const worldNamesTown = (game: GameWorld, name: string) =>
+  !NO_TOWN.test(name.trim()) &&
+  name.trim().length <= 40 &&
+  !game.world.places.some((place) => name.trim().toLowerCase().startsWith(`${place.name.toLowerCase()} `));
 
 function nearestSettlement(game: GameWorld, at: WorldPoint): WorldPlace | undefined {
   const away = (place: WorldPlace) => Math.hypot(place.at.x - at.x, place.at.y - at.y);
@@ -118,13 +193,15 @@ export function worldStoryDungeonSpot(
   game: GameWorld,
   name: string,
   from: WorldPoint,
-  said: { way?: string; days?: number; here?: boolean } = {},
+  said: { way?: string; days?: number; here?: boolean; town?: boolean } = {},
 ): WorldPoint | null {
   const { width, height, places } = game.world;
   const taken = new Set(places.map((place) => `${place.at.x},${place.at.y}`));
   const side = SIDES[(said.way ?? "").toLowerCase().replace(/[^a-z]/gu, "")];
   const asked = said.days ? said.days / (WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4) : NEAR_CELLS;
-  const want = said.here ? 0 : Math.max(1, Math.min(FAR_CELLS, asked));
+  // (a town keeps clear of the ones there are)
+  const want = said.here ? 0 : Math.max(said.town ? 4 : 1, Math.min(FAR_CELLS, asked));
+  const towns = said.town ? places.filter((place) => place.rank !== undefined) : [];
   let hash = 0x811c9dc5;
   for (const char of name.toLowerCase()) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
   let best: { at: WorldPoint; cost: number } | null = null;
@@ -136,6 +213,7 @@ export function worldStoryDungeonSpot(
       const [dx, dy] = [x - from.x, y - from.y];
       const far = Math.hypot(dx, dy);
       if (!said.here && far < 1) continue;
+      if (towns.some((place) => Math.hypot(place.at.x - x, place.at.y - y) < 4)) continue;
       // off the side it was said to be on costs as much as standing too near or too far
       const off = side && far ? 1 - (dx * side[0] + dy * side[1]) / (far * Math.hypot(...side)) : 0;
       const chance = (Math.imul(hash ^ (y * width + x), 0x9e3779b1) >>> 0) / 0xffffffff;
@@ -170,9 +248,19 @@ export function worldStoryDungeonsText(game: GameWorld): string {
       const off = !days ? "" : days < 0.25 ? `${Math.round(days * 24)} h from` : `${half} days from`;
       return `${place.name}${by ? ` (${off || "by"} ${by.name})` : ""}`;
     });
-  return lines.length
-    ? `Dungeons the story put on the map, always by these names and that far to walk: ${lines.join(", ")}.`
-    : "";
+  const towns = game.world.places.flatMap((place) => {
+    if (place.rank === undefined || !/^d\d+$/u.test(place.id)) return [];
+    const road = game.world.links.find((link) => link.from === place.id || link.to === place.id);
+    const other = road && game.world.places.find((each) => each.id === (road.from === place.id ? road.to : road.from));
+    const size = game.kit.sizes[place.rank]?.label.toLowerCase();
+    return [`${place.name} (${size}${road && other ? `, ${road.days} days from ${other.name}` : ""})`];
+  });
+  return [
+    ...(lines.length
+      ? [`Dungeons the story put on the map, always by these names and that far to walk: ${lines.join(", ")}.`]
+      : []),
+    ...(towns.length ? [`Settlements the story put on the map, always by these names: ${towns.join(", ")}.`] : []),
+  ].join("\n");
 }
 
 /** The place a tag's `near` means, on this map. */

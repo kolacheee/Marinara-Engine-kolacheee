@@ -74,7 +74,7 @@ function regionsOf(game: GameWorld): Region[] {
   const { world } = game;
   const space = game.kit.scale === "sector";
   // On a star map every body and station is its own region.
-  const homes = world.places.filter((place) => space || place.rank !== undefined);
+  const homes = world.places.filter((place) => space || (place.rank !== undefined && !place.byHand));
   const regions: Region[] = homes.map((place) => ({ id: place.id, at: place.at, goods: new Map() }));
   cache.set(world, regions);
   if (!regions.length) return regions;

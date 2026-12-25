@@ -10,6 +10,7 @@ import {
   worldKitStarted,
   worldMonthSpan,
   worldBirthday,
+  worldBirthdayWritten,
 } from "../../../packages/shared/src/features/world/calendar.js";
 import { worldSeason } from "../../../packages/shared/src/features/world/overworld.js";
 import { worldNodeInSeason, worldRecipes } from "../../../packages/shared/src/features/world/gather.js";
@@ -75,4 +76,19 @@ for (const each of WORLD_STARTER_KITS) {
   }
   assert.equal(worldNodeInSeason(own, { kind: "ore", item: "x", rare: "y" }, "winter").item, "x");
 }
+// A birthday the card states is the one kept.
+for (const [id, text, day] of [
+  ["wuxia_xianxia", "Age: 23\nBirthday: Spring 6\nHeight: tall", 5],
+  ["wuxia_xianxia", "Birthday: the 23rd day of the Third Month", 82],
+  ["high_fantasy", "born on 14 March", 13],
+  ["modern_day", "**Birthday:** October 31", 239],
+  ["modern_day", "Date of birth: 1998", undefined],
+  ["modern_day", "She likes birthdays.", undefined],
+] as const)
+  assert.equal(worldBirthdayWritten(kit(id), [text]), day, text);
+assert.ok(
+  worldCalendarDays(modern, { from: 1, to: 360 }, { names: ["Lin"], written: new Map([["lin", ["Birthday: May 2"]]]) })
+    .filter((each) => each.birthdays.length)
+    .every((each) => worldDateSaid(modern.kit, each.day) === "May 2"),
+);
 console.log("world calendar regression passed.");

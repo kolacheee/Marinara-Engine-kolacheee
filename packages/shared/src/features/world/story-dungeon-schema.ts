@@ -8,7 +8,9 @@ export const worldStoryDungeonSchema = z
   .object({
     id: z.string().regex(/^d\d{1,4}$/),
     name: z.string().min(1).max(80),
-    kind: z.enum(["cave", "dungeon", "station"]).optional(),
+    /** A settlement has a `size` of the kit's, and is a town of the world like any other. */
+    kind: z.enum(["cave", "dungeon", "station", "settlement"]).optional(),
+    size: z.string().max(80).optional(),
     set: z.string().max(80).optional(),
     at: z.object({ x: z.number().int().min(0).max(4096), y: z.number().int().min(0).max(4096) }).strict(),
     /** The world's other map it is on; the first when left out. */

@@ -276,6 +276,13 @@ function worldPersonNamedNow(
   return undefined;
 }
 
+/** `[grudge="Lu Kaifeng" over="..."]` for `[world: grudge="..." over="..."]` (wuxia playtest, 2026-12-25). */
+export const worldTagsWhole = (content: string) =>
+  content.replace(
+    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|hold|release|ground)\s*=\s*")/giu,
+    "[world: ",
+  );
+
 /**
  * Every world tag in a reply, answered in place: a deed of a kind the world allows, on places and
  * groups it has, is ok (with their names as the world spells them); anything else is refused with the
@@ -283,7 +290,7 @@ function worldPersonNamedNow(
  */
 export function applyWorldTags(content: string, game: GameWorld, before: WorldLedgerEntry[]): string {
   const ledger = [...before];
-  return content.replace(WORLD_TAG, (_whole, body: string) => {
+  return worldTagsWhole(content).replace(WORLD_TAG, (_whole, body: string) => {
     const values = tagValues(body);
     const present = worldPresent(game, ledger);
     const { places, groups } = known(game, present);

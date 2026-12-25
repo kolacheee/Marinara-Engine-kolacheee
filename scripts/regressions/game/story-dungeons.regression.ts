@@ -11,8 +11,11 @@ import {
   readGameDungeonTags,
   worldBriefSchema,
   worldRoamOpen,
+  worldHistory,
+  worldPresent,
   worldSites,
   worldStoryDungeonsText,
+  worldTown,
   worldTrip,
 } from "../../../packages/shared/src/index.js";
 
@@ -119,6 +122,39 @@ try {
     assert.ok((await rooms(town.name))!.price > 0, `${id}: rooms on the way back into town`);
     const entered = (await createGamePlaces(db).enterDungeonMap(chat.id, { place: gate!.id })) as any;
     assert.equal(entered.map?.name, "The Broken Gate", JSON.stringify(entered).slice(0, 200));
+
+    // A town the story invents: on the map with a road to it, a town to walk in, the past left as it was.
+    const added = async () => (await world()).world.places.filter((place) => place.rank !== undefined && place.byHand);
+    const past = JSON.stringify(worldHistory(first));
+    await tell(`[map: found name="Mallow Reach" kind="village" near="${town.name}" days="1"]`);
+    const [reach] = await added();
+    assert.equal(reach?.name, "Mallow Reach", `${id}: a village told of`);
+    const wider = await world();
+    assert.ok(worldTrip(wider, town.id, reach!.id)!.days > 0, `${id}: a road leads there`);
+    assert.ok(worldTown(wider, reach!.id), `${id}: it has streets`);
+    assert.equal(JSON.stringify(worldHistory(wider)), past, `${id}: its history stands`);
+    assert.ok(worldPresent(wider, []), `${id}: the weeks since play began`);
+    assert.match(worldStoryDungeonsText(wider), /Settlements the story put on the map.*Mallow Reach/u);
+    // One the party only turns up in, a day's road on, tagged with a town's size; no building or landing is one.
+    const size = first.kit.sizes[1]!.id;
+    const come = async (name: string, days: number) => {
+      const content = `[place: name="${name}" size="${size}" result="ok"] You arrive.`;
+      const reply = (await chats.createMessage({ chatId: chat.id, role: "assistant", content }))!;
+      await keepStoryDungeons(db, {
+        chatId: chat.id,
+        messageId: reply.id,
+        reply: content,
+        arrived: { name, size, days },
+      });
+    };
+    await come("The Lucky Eel Inn", 1);
+    await come(`${town.name} Landing`, 1);
+    await come("Yanbo Quay", 0);
+    assert.equal((await added()).length, 1, `${id}: no town of them`);
+    await come("Yanbo Quay", 1);
+    const quay = (await added())[1]!;
+    assert.equal(quay.name, "Yanbo Quay");
+    assert.equal((await overworld.overworldPlace(chat.id, await meta(), await world())).here, quay.id, `${id}: there`);
 
     // A deleted reply takes its dungeon with it at the next one.
     await chats.removeMessage(opened);

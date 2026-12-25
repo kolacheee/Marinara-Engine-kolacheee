@@ -13,6 +13,7 @@ import {
   worldMonuments,
   worldTalesHere,
 } from "../../../packages/shared/src/features/world/legend.ts";
+import { stripUnknownBracketTags } from "../../../packages/shared/src/utils/game-narration-text.ts";
 import { worldTownDearth } from "../../../packages/shared/src/features/world/dearth.ts";
 import { worldJournal } from "../../../packages/shared/src/features/world/journal.ts";
 import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.ts";
@@ -100,4 +101,9 @@ assert.equal(
   false,
 );
 assert.match(applyWorldTags('[world: dear="hats"]', game, []), /result="refused"/u);
+// The tag with its name forgotten is still one, and is never shown.
+const bare = '[grudge="Lu Kaifeng" over="Nothing; Lu blames Gu, and himself"]';
+assert.match(applyWorldTags(bare, game, []), /^\[world: grudge="Lu Kaifeng".*result="ok"/u);
+assert.equal(stripUnknownBracketTags(`He bows. ${bare}`).trim(), "He bows.");
+assert.equal(stripUnknownBracketTags("A list [x = 3] stays."), "A list [x = 3] stays.");
 console.info("Legends: tales, statues, the past, and grudges that make their move.");

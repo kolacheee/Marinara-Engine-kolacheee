@@ -33,13 +33,13 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
-import { createCharactersStorage } from "../storage/characters.storage.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { commitGameInventoryChange } from "./game-inventory.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { gamePeopleWritten } from "./game-people-written.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import type { GameTime } from "./time.service.js";
 
@@ -129,35 +129,14 @@ export function createGameFriends(db: DB) {
     const player = await gameHomePlayerName(db, chatId);
     const replies = (await gameRepliesBefore(db, chatId)).all;
     const world = await loadGameWorld(db, chatId, meta);
-    return { meta, world, day: dayOf(meta), ...peopleOf(meta, replies, player) };
+    const written = await gamePeopleWritten(db, meta);
+    return { meta, world, written, day: dayOf(meta), ...peopleOf(meta, replies, player) };
   };
   type Game = NonNullable<Awaited<ReturnType<typeof read>>>;
   /** Whether anything written of somebody says they are no adult. */
-  const minors = async ({ meta, people }: Game) => {
-    const cards = (Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards : []) as Array<{ name?: unknown }>;
-    const texts = new Map<string, string[]>();
-    const add = (name: unknown, values: unknown[]) => {
-      if (typeof name !== "string") return;
-      const said = values.flatMap((value) =>
-        typeof value === "string" ? [value] : value && typeof value === "object" ? [JSON.stringify(value)] : [],
-      );
-      texts.set(key(name), [...(texts.get(key(name)) ?? []), ...said]);
-    };
-    for (const npc of npcsOf(meta)) add(npc.name, [npc.description, ...(npc.notes ?? [])]);
-    for (const card of cards) add(card?.name, Object.values(card ?? {}));
-    const characters = createCharactersStorage(db);
-    const ids = [
-      ...(Array.isArray(meta.gamePartyCharacterIds) ? (meta.gamePartyCharacterIds as string[]) : []),
-      ...gameReservesFromMetadata(meta).map((reserve) => reserve.id),
-    ];
-    for (const id of ids) {
-      if (typeof id !== "string" || id.includes(":")) continue;
-      const found = await characters.getById(id).catch(() => null);
-      const data = found ? parseJsonRecord(found.data) : null;
-      if (data) add(data.name, [data.description, data.personality, data.scenario, data.extensions]);
-    }
+  const minors = ({ written, people }: Game) => {
     return new Set(
-      people.filter((each) => gameToldMinor(texts.get(key(each.name)) ?? [])).map((each) => key(each.name)),
+      people.filter((each) => gameToldMinor(written.get(key(each.name)) ?? [])).map((each) => key(each.name)),
     );
   };
   const giftRefused = (game: Game, name: string): GameFriendRow["noGift"] => {
@@ -176,7 +155,7 @@ export function createGameFriends(db: DB) {
     async list(chatId: string): Promise<{ people: GameFriendRow[]; pairing: boolean } | GameRouteRefusal> {
       const game = await read(chatId);
       if (!game) return NO_GAME;
-      const young = await minors(game);
+      const young = minors(game);
       const people = game.people
         .filter((each) => each.companion || each.here || gameFriendBand(each.value) !== "stranger" || each.romance)
         .map((each): GameFriendRow => {
@@ -189,7 +168,9 @@ export function createGameFriends(db: DB) {
             companion: each.companion,
             band: gameFriendBand(each.value),
             tastes: (friend?.tried ?? []).map((kind) => ({ kind, taste: gameGiftTaste(each.name, kind) })),
-            ...(game.world && worldHasBirthday(game.world, each.name, game.day) ? { birthday: true as const } : {}),
+            ...(game.world && worldHasBirthday(game.world, each.name, game.day, game.written)
+              ? { birthday: true as const }
+              : {}),
             here: each.here,
             ...(noGift ? { noGift } : {}),
             ...(each.romance && !closed ? { romance: each.romance } : {}),
@@ -217,7 +198,7 @@ export function createGameFriends(db: DB) {
             ])
           : [],
       );
-      const birthday = !!game.world && worldHasBirthday(game.world, person.name, game.day);
+      const birthday = !!game.world && worldHasBirthday(game.world, person.name, game.day, game.written);
       const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
         const stack = stacks.find((each) => each.id === body.stackId && each.quantity > 0);
         if (!stack) return { stacks, journal: [], value: null };
@@ -288,7 +269,7 @@ export function createGameFriends(db: DB) {
       if (!person) return new GameRouteRefusal(404, { error: "Nobody of that name is known." });
       const now = game.book[key(person.name)]?.romance;
       if (body.step !== "end") {
-        if (person.never || (await minors(game)).has(key(person.name)))
+        if (person.never || minors(game).has(key(person.name)))
           return new GameRouteRefusal(409, { error: "That can't be." });
         if (body.step === "only" ? !now : false)
           return new GameRouteRefusal(409, { error: "Nothing is between you yet." });

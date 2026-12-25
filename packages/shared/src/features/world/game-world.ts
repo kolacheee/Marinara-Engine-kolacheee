@@ -87,7 +87,7 @@ export interface GameWorld {
   /** The hand edits kept with it; `world` already has them applied. */
   edits?: WorldEdits;
   world: CompiledWorld;
-  /** The world as compiled, before the edits: the one its history and its weeks of play were made on. */
+  /** The world as compiled, before the edits and the story's own towns: the one its history and its weeks of play were made on. */
   compiled?: CompiledWorld;
   /** The generator version its recipe was made by: a world is made again as that version made it. The
    *  latest when left out. */

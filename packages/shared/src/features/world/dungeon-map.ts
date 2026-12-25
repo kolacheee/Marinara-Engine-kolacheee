@@ -1312,6 +1312,8 @@ export interface GameDungeonFound {
   near?: string;
   way?: string;
   days?: number;
+  /** A settlement's size, in the setting's own word. */
+  size?: string;
 }
 
 export function readGameDungeonTags(text: string): GameDungeonTag[] {
@@ -1347,6 +1349,7 @@ export function readGameDungeonTags(text: string): GameDungeonTag[] {
           ...(near ? { near } : {}),
           ...(way ? { way } : {}),
           ...(days > 0 ? { days } : {}),
+          ...(value("size") ? { size: value("size")! } : {}),
         },
       });
       continue;
