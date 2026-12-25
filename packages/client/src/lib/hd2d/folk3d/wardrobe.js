@@ -1,10 +1,11 @@
 // @ts-nocheck
 // The clothes of the other settings, made from the same pieces as the medieval ones: each garment is one function on a shelf
 // (TOP, BOTTOM, HAT, EXTRA, HAIR), each setting picks what goes together and in which dyes.
+import * as THREE from 'three';
 import './textured-hair.js';
 import { LOD, loft, sheet, tube, ball, wisps, smooth, pulledGeo } from './anime.js';
 import { torso, legs, boots, arms, band, drape, frill } from './cast.js';
-import { combed, crowned, hairdoGeo, HAIRDOS, layered, some, spot, together } from './hairdo.js';
+import { combed, grown, hairdoGeo, HAIRDOS, layered, some, spot, together } from './hairdo.js';
 import { DETAIL, OUTFITS, TAILOR, TILED } from './folk.js';
 const { V, S6, lerp, m, detail, H, HM, CAP, SK, FR, hair, cap, mass, fringe, loose, framing, kicks, skirt, shoes, pulled, braid, HAIR, HAT, TOP, BOTTOM, EXTRA } = TAILOR;
 const GLOW = { kind: 3 }, PI = Math.PI;
@@ -261,15 +262,13 @@ const EDGE = [[0, .8], [.06, .785], [.11, .72], [.15, .62], [.175, .5], [.215, .
 const edge = (t, side, off = 0) => { const f = Math.min(EDGE.length - 1.001, t * (EDGE.length - 1)), i = Math.floor(f), k = f - i; return spot(lerp(EDGE[i][0], EDGE[i + 1][0], k), lerp(EDGE[i][1], EDGE[i + 1][1], k), side, off); };
 const span = (n, a, b, f) => Array.from({ length: n }, (_, i) => f(lerp(a, b, n > 1 ? i / (n - 1) : .5), i)), many = (n) => (LOD.q > .6 ? n : Math.ceil(n * .6));
 /** hair combed from the hairline (from t = a to b, see edge) up or back to where it is tied */
-const toTie = (tie, a = 0, b = 1, n = 17, o = {}) => SIDES.flatMap((s) => span(many(n), a, b, (t, i) => ({ from: edge(t, s), to: V(tie.x + s * .02, tie.y + (i % 3 - 1) * .012, tie.z), w: LOD.q > .6 ? .082 : .11, end: .036, off: .042 + (i % 2) * .008, rise: .012 + (i % 3) * .006, deep: (i % 3) * .12, ...o })));
-/** short hair lying close on the sides and the back, falling a little backwards, the lowest first */
-const layers = (rows) => SIDES.flatMap((s) => rows.flatMap((y, j) => span(many(12), y > .6 ? .15 : .19, .5, (t, i) => { const h = ((i * 5 + j * 3) * .618) % 1, low = Math.max(y + (h - .5) * .12, t < .24 ? .3 : t < .32 ? .5 : .15), a = t + (j % 2) * .014; return { from: spot(Math.min(.5, a - .012), Math.min(.93, low + .36), s), to: spot(Math.min(.51, a + .022 + h * .014), low, s), w: LOD.q > .6 ? .05 : .08, end: .044, off: .044 + j * .006, rise: .008, deep: (i % 3) * .12 }; })));
-/** a style with its locks in the order they fall; those whose own locks begin low on the skull get a crown of them on top */
-const CROWNED = ['long', 'wavy', 'longfringe', 'roundbob', 'bob', 'lob', 'oneside', 'sweptlong'], FRINGED = ['crop', 'bob', 'roundbob', 'longfringe', 'pony', 'tousled', 'messybun', 'bun', 'topbun'], BLUNTLY = { tip: .8, point: 3.4, soft: .62 }, fell = new Map();
+const toTie = (tie, a = 0, b = 1, n = 17, o = {}) => SIDES.flatMap((s) => span(many(n), a, b, (t, i) => ({ from: edge(t, s), to: V(tie.x + s * .02, tie.y + (i % 3 - 1) * .012, tie.z), w: LOD.q > .6 ? .082 : .11, end: .036, off: .042 + (i % 2) * .008, rise: .012 + (i % 3) * .006, deep: (i % 3) * .12, ...o, ...(o.over && t < .6 ? { via: V(edge(t, s).x * 1.1, lerp(1.15, .6, t / .6), -.05) } : {}) })));
+/** a style with its locks in the order they fall; those whose own locks begin low on the skull are led up to the parting */
+const GROWN = ['long', 'wavy', 'longfringe', 'roundbob', 'bob', 'lob', 'oneside', 'sweptlong'], FRINGED = ['crop', 'bob', 'roundbob', 'longfringe', 'pony', 'tousled', 'messybun', 'bun', 'topbun'], BLUNTLY = { tip: .8, point: 3.4, soft: .62 }, fell = new Map();
 const FULL = (r, t, m) => brow3(t, m) && t.y > .4; // a whole fringe, for the blunt bobs whose own has gaps
 const STYLE = { bob: () => together(some('bob', (...q) => !FULL(...q)), some('longfringe', FULL)), roundbob: () => together(some('roundbob', (...q) => !FULL(...q)), some('longfringe', FULL)), pony: () => some('pony', NAPE), messybun: () => some('messybun', NAPE), topbun: () => some('topbun', (r, t, m) => Math.max(r.y, m.y, t.y) > .42), tied: () => some('tied', (r, t, m) => t.y < .86 || m.y < .9) }, NAPE = (r, t, m) => Math.max(r.y, m.y, t.y) > .42 || m.z < -.66;
-const fallen = (name) => { if (!fell.has(name)) { const own = STYLE[name]?.() ?? name, top = CROWNED.includes(name) ? crowned(own) : null, all = layered(top ? together(top, own) : own); fell.set(name, [all.slice(top?.length ?? 0), top && all.slice(0, top.length)]); } return fell.get(name); };
-const fall = (p, name, o = {}) => { const [own, top] = fallen(name); scalp(p, undefined, FRINGED.includes(name) ? .08 : 0); from(p, own, o); if (top) from(p, top, { ...o, tip: .3, point: 1.5, all: 1, keep: null }); };
+const fallen = (name) => { if (!fell.has(name)) { const own = STYLE[name]?.() ?? name; fell.set(name, GROWN.includes(name) ? grown(own) : layered(own)); } return fell.get(name); };
+const fall = (p, name, o = {}) => { scalp(p, undefined, FRINGED.includes(name) ? .08 : 0); from(p, fallen(name), GROWN.includes(name) ? { snug: name === 'longfringe' ? .095 : .13, ...(LOD.q > .6 ? { rows: 17 } : {}), ...o } : o); };
 for (const name of HAIRDOS) HAIR[name] = (p) => fall(p, name, BLUNT.includes(name) ? BLUNTLY : name === 'tied' ? { snug: .075 } : {});
 // ...and more put together from pieces of them
 const TIE = (root) => root.z < -.3 && root.y > .6, hangs = (tip, mid) => tip.y < .12 || mid.z < -.6, brow3 = (tip, mid) => tip.z > .1 && mid.y > .45;
@@ -284,35 +283,57 @@ const swinging = (p, s) => from(p, 'pony', { sway: 1.4, keep: (r, t, m) => TIE(r
 Object.assign(HAIR, {
   twintails: (p) => { parted(p, [.36, .86, -.12]); bangs(p, 'long'); p.both((n, s) => { swinging(p, s); H(p, ball(.085, .085, .085), m('accent', 'plain'), { at: [s * .43 * p.hs, .86 * p.hs, -.12 * p.hs] }); }); },
   braids: (p) => { parted(p, [.35, .3, -.18]); bangs(p, 'pony', { keep: (r, t, m) => brow3(t, m) && t.y > .38 }); p.both((n, s) => braid(p, [[s * .37, .22, -.14], [s * .43, -.08, .1], [s * .4, -.45, .3], [s * .36, -.95, .34]], .085)); },
-  plait: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); rooted(p, -.07); braid(p, [[0, .3, -.55], [.02, -.1, -.56], [.0, -.6, -.5], [.02, -1.35, -.56]], .1); },
-  undercut: (p) => { scalp(p, CAP); from(p, 'sweptback', { keep: (r, t, m) => Math.max(r.y, m.y) > .78 && m.z > -.4 }); },
-  asym: (p) => { fall(p, 'bob', { tip: .75, point: 3, soft: .7, move: (q) => { const k = smooth(.5, 0, q.y); q.y -= k * .5 * smooth(-.05, .3, q.x); q.y += k * .06 * smooth(.05, -.3, q.x); return q; } }); },
+  plait: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); rooted(p, -.07); braid(p, [[0, .31, -.49], [.02, -.1, -.56], [.0, -.6, -.5], [.02, -1.35, -.56]], .1); },
   topknot: (p) => { scalp(p); comb(p, toTie(V(0, 1.02, -.16), 0, 1, 24)); knot(p); },
-  slick: (p) => { scalp(p); comb(p, layers([.17, .3, .42, .54, .66]).concat(SIDES.flatMap((s) => span(many(13), 0, .24, (t, i) => { const f = edge(t, s); return { from: f, to: V(f.x * .95 + s * .012, .56 - t * .9 + (i % 3) * .03, -.46 + Math.abs(f.x) * .35), via: V(f.x * 1.1, 1.1 - Math.abs(f.x) * .8, -.06), w: LOD.q > .6 ? .06 : .09, end: .05, off: .054, climb: .1, rise: .022 + (i % 2) * .008, deep: (i % 3) * .12 }; }))), { tip: .5 }); },
-  wuxialong: (p) => { fall(p, 'long', { keep: (r, t, m) => !brow3(t, m) }); from(p, 'highpony', { keep: (r, t, m) => !hangs(t, m) && r.z > -.1 }); knot(p, .9); H(p, wisps([[[V(.02, 1.04, -.14), V(.05, .96, -.5), V(.06, .62, -.74), V(.05, .1, -.74)], .05, {}], [[V(-.02, 1.04, -.14), V(-.05, .97, -.48), V(-.07, .66, -.74), V(-.07, .24, -.74)], .05, {}]], () => V(0, .3, -1), { kids: 1, wave: .02 }), m('accent', 'plain'), {}); },
+  wuxialong: (p) => { fall(p, 'long', { keep: (r, t, m) => !brow3(t, m) }); flow(p, toTie(V(0, 1.02, -.14), 0, .36, 14, { w: LOD.q > .6 ? .05 : .09, end: .03, off: .085 })); knot(p, .9); H(p, wisps([[[V(.02, 1.04, -.14), V(.05, .96, -.5), V(.06, .62, -.74), V(.05, .1, -.74)], .05, {}], [[V(-.02, 1.04, -.14), V(-.05, .97, -.48), V(-.07, .66, -.74), V(-.07, .24, -.74)], .05, {}]], () => V(0, .3, -1), { kids: 1, wave: .02 }), m('accent', 'plain'), {}); },
 });
 /** the same locks, curled: they swing in and out on their way down. k = how far, turns = how often, low = how much shorter they get */
 const curling = (k, turns, low = 1) => (q) => { const a = Math.atan2(q.x, q.z), free = smooth(.92, .6, q.y), w = Math.sin(q.y * turns + Math.sin(a * 5) * 1.3) * k * free, l = Math.hypot(q.x, q.z) || 1; q.x += q.x / l * w + q.z / l * w * .6; q.z += q.z / l * w - q.x / l * w * .6; if (q.y < .4) q.y = .4 - (.4 - q.y) * low; return q; };
-const short = (p) => comb(p, layers([.17, .3, .42, .54, .66]), { tip: .5 });
-for (const name of ['sidepart', 'quiff', 'crop', 'sweptback']) HAIR[name] = (p) => { short(p); fall(p, name); };
+/** where short hair ends, a = 0 the nose, .5 the nape: a sideburn, clear of the ear, then down to the neck */
+const HEM = [[0, .62], [.1, .62], [.16, .5], [.19, .36], [.225, .36], [.25, .5], [.3, .47], [.34, .24], [.4, .13], [.5, .1]];
+const hemAt = (a) => { let i = 1; while (i < HEM.length - 1 && HEM[i][0] < a) i++; const [p, q] = [HEM[i - 1], HEM[i]]; return lerp(p[1], q[1], Math.min(1, (a - p[0]) / (q[0] - p[0]))); };
+const jit = (i, k = .618) => ((i * k) % 1) - .5;
+/** short hair in one fall: fine locks from the whorl (or from `top`, a height on the head) down to the hem, from a to b round the head. back = how far they lean backwards */
+const falling = (n, a, b, { top = 0, back = .02, off = .056, w = .036, up = 0 } = {}) => SIDES.flatMap((s) => span(many(n), a, b, (t, i) => ({ from: top ? spot(Math.max(0, t - back), top + jit(i) * .05, s) : V(s * .012, 1.03, lerp(.02, -.16, t * 2)), to: spot(Math.min(.505, t + back + jit(i, .37) * .02), hemAt(t) + up + jit(i) * .07, s), w: LOD.q > .6 ? w * .7 : w, end: LOD.q > .6 ? w * 1.35 : w * 2.1, off: off + (i % 3) * .004, climb: off - .004, rise: .03, deep: (i % 4) * .05 })));
+/** locks that already lie in one direction need no sorting */
+const flow = (p, list, o) => from(p, combed(list), { all: 1, sway: .2, ...FINE, ...o });
+const FINE = { tip: .55, point: 1.5, arch: .26, rows: 12 };
+const short = (p) => flow(p, falling(34, .17, .5, { top: .93 }));
+/** the top swept from the hairline over the head, all the way to where it ends at the back */
+const swept = (n, b, { lift = .03, end = .3, off = .074, w = .034, wide = 1.4, step = 0 } = {}) => SIDES.flatMap((s) => span(many(n), 0, b, (t, i) => { const f = edge(t, s, .01), k = t / b; return { from: f, to: spot(lerp(.49, .4, k) + jit(i, .37) * .012, end + jit(i) * .09, s), via: V(f.x * 1.15, lerp(1.12, .78, k * k), -.05), w: LOD.q > .6 ? w : w * 1.6, end: w * wide * (LOD.q > .6 ? 1 : 1.6), off: off + (1 - k) * .012 + (step ? (1 - k) * step : (i % 3) * .004), climb: off + .004 + (1 - k) * step, rise: lift * (1 - k * k), deep: (i % 4) * .05 }; }));
+for (const name of ['sidepart', 'sweptback']) HAIR[name] = (p) => { short(p); fall(p, name); };
+/** a bob let down (or taken up): k = how many times as long it hangs below the ears */
+const cutAt = (q, k) => { if (q.y < .36) q.y = .36 - (.36 - q.y) * k; return q; };
 Object.assign(HAIR, {
-  manbun: (p) => { comb(p, toTie(V(0, .9, -.48), 0, 1, 24)); fall(p, 'manbun'); },
+  crop: (p) => { scalp(p, undefined, .08); flow(p, falling(40, .12, .5)); bangs(p, 'pony'); },
+  under: (p) => HAIR.crop(p),
+  quiff: (p) => { scalp(p); flow(p, falling(34, .17, .5, { top: .9 }).concat(swept(22, .2, { lift: .1, end: .66, off: .07 }))); },
+  slick: (p) => { scalp(p); flow(p, falling(20, .3, .5, { top: .56, off: .036 }).map((l) => ({ ...l, rise: .008 })).concat(swept(30, .37, { lift: .02, end: .24, off: .046, w: .027, wide: 1.1, step: .045 })), { arch: .3, tip: .8 }); },
+  undercut: (p) => { scalp(p, CAP); flow(p, swept(22, .17, { lift: .07, end: .74, off: .066, w: .036 })); },
+  manbun: (p) => { scalp(p); comb(p, toTie(V(0, .92, -.46), 0, 1, 38, { w: LOD.q > .6 ? .05 : .09, end: .024 }), { arch: .26 }); H(p, wound(.13, .12, .11), HM, { at: [0, .95 * p.hs, -.55 * p.hs], kind: 2 }); from(p, 'topbun', { all: 1, keep: (r, t, m) => Math.min(r.y, t.y) > .98 && m.y > 1.08, move: (q) => q.set(q.x * .95, .95 + (q.z + .42) * .85, -.5 - (q.y - 1.06) * .75) }); },
+  lob: (p) => { fall(p, 'roundbob', { ...BLUNTLY, move: (q) => cutAt(q, 1.75) }); },
+  asym: (p) => { fall(p, 'bob', { ...BLUNTLY, move: (q) => cutAt(q, lerp(.55, 2.5, smooth(-.45, .45, q.x + q.z * .25))) }); },
   pony: (p) => { comb(p, toTie(V(0, .92, -.42), 0, 1, 22)); fall(p, 'pony'); H(p, wound(.07, .07, .06), HM, { at: [0, .94 * p.hs, -.43 * p.hs], kind: 2 }); },
   highpony: (p) => { comb(p, toTie(V(0, .8, -.5), 0, 1, 22)); fall(p, 'highpony'); H(p, wound(.075, .075, .06), HM, { at: [0, .82 * p.hs, -.5 * p.hs], kind: 2 }); },
   messybun: (p) => { comb(p, toTie(V(0, .86, -.47), 0, 1, 22)); fall(p, 'messybun'); H(p, wound(.13, .12, .1), HM, { at: [0, .87 * p.hs, -.56 * p.hs], kind: 2 }); from(p, 'topbun', { all: 1, keep: (r, t, m) => Math.min(r.y, t.y) > .98 && m.y > 1.08, move: (q) => q.set(q.x, .87 + (q.z + .42) * .9, -.5 - (q.y - 1.06) * .8) }); },
 });
 /** the roots along a parting, where a swept style leaves them bare: small locks to both sides, the front ones first */
+/** a loosely wound bun standing out from the back of the head at height y */
+const knotted = (p, y, z, k = 1) => { H(p, wound(.11 * k, .11 * k, .09 * k), HM, { at: [0, y * p.hs, (z - .07) * p.hs], kind: 2 }); from(p, 'topbun', { all: 1, keep: (r, t, m) => Math.min(r.y, t.y) > .98 && m.y > 1.08, move: (q) => q.set(q.x * k, y + (q.z + .42) * k, z - (q.y - 1.06) * .82 * k) }); };
+/** a braid lying on the head, along these points */
+const plaited = (p, pts, w) => { const c = new THREE.CatmullRomCurve3(pts), n = Math.round(c.getLength() / (w * (LOD.q > .6 ? 1 : 1.5))), C = V(0, .5, -.03), M = new THREE.Matrix4(), E = new THREE.Euler(); for (let i = 0; i < n; i++) { const t = (i + .5) / n, q = c.getPoint(t), s = i % 2 ? 1 : -1, T = c.getTangent(t), out = q.clone().sub(C).normalize(), side = T.clone().cross(out).normalize(); q.addScaledVector(side, s * w * .32); T.addScaledVector(side, -s * .75).normalize(); side.crossVectors(T, out).normalize(); E.setFromRotationMatrix(M.makeBasis(side, T, side.clone().cross(T))); H(p, wound(w * .62, w * 1.25, w * .55), HM, { at: [q.x * p.hs, q.y * p.hs, q.z * p.hs], rot: [E.x, E.y, E.z], kind: 2 }); } };
 const rooted = (p, x) => comb(p, SIDES.flatMap((s) => span(many(6), .3, -.02, (z, i) => ({ from: V(x - s * .015, 1, z), to: V(x + s * (.2 + (i % 2) * .05), .9, z - .2), w: LOD.q > .6 ? .045 : .07, end: .05, off: .075, climb: .06, rise: .012, deep: (i % 3) * .12 }))), { tip: .35 });
 Object.assign(HAIR, {
-  lowbun: (p) => { fall(p, 'lowbun'); rooted(p, -.07); },
-  bun: (p) => { fall(p, 'bun'); H(p, wound(.16, .13, .1), HM, { at: [0, .13 * p.hs, -.46 * p.hs], kind: 2 }); }, // the inside of its loops
-  coiled: (p) => { drawnBack(p); bangs(p, 'pony'); for (const s of [-1, 1]) { H(p, wound(.15, .16, .14), HM, { at: [s * .23 * p.hs, 1.04 * p.hs, -.12 * p.hs], rot: [0, 0, s * -.3] }); H(p, band(-.02, .115, .115, .115, .03, .05), m('accent', 'plain'), { at: [s * .195 * p.hs, .95 * p.hs, -.1 * p.hs], rot: [0, 0, s * -.35] }); } },
-  marcel: (p) => { scalp(p, undefined, .08); H(p, wound(.2, .06, .16), HM, { at: [0, .96 * p.hs, -.26 * p.hs], rot: [-.5, 0, 0], kind: 2 }); from(p, fallen('topbun')[0], { keep: (r, t, m) => Math.max(r.y, t.y, m.y) < 1.02 && t.y > .1 }); },
+  lowbun: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); rooted(p, -.07); knotted(p, .25, -.42, 1.35); },
+  topbun: (p) => { scalp(p, undefined, .08); flow(p, toTie(V(0, 1, -.38), 0, 1, 38, { w: LOD.q > .6 ? .05 : .09, end: .026 })); H(p, wound(.12, .12, .12), HM, { at: [0, 1.09 * p.hs, -.42 * p.hs], kind: 2 }); from(p, 'topbun', { all: 1, keep: (r, t, m) => Math.min(r.y, t.y) > .98 && m.y > 1.08 }); bangs(p, 'pony'); },
+  bun: (p) => { scalp(p, undefined, .08); flow(p, toTie(V(0, .32, -.44), 0, 1, 40, { w: LOD.q > .6 ? .05 : .09, end: .024, over: 1 })); from(p, fallen('bun'), { keep: (r, t, m) => (brow3(t, m) || (t.z > -.05 && m.z > .1)) && t.y > -.1 }); for (const s of SIDES) plaited(p, [[.19, .6], [.26, .555], [.33, .5], [.41, .42], [.47, .34]].map(([a, y]) => spot(a, y, s, .085)), .075); knotted(p, .3, -.45, 1.28); },
+  coiled: (p) => { parted(p, [.21, .97, -.12]); bangs(p, 'pony'); for (const s of [-1, 1]) { H(p, wound(.15, .16, .14), HM, { at: [s * .23 * p.hs, 1.04 * p.hs, -.12 * p.hs], rot: [0, 0, s * -.3] }); H(p, band(-.02, .115, .115, .115, .03, .05), m('accent', 'plain'), { at: [s * .195 * p.hs, .95 * p.hs, -.1 * p.hs], rot: [0, 0, s * -.35] }); } },
+  marcel: (p) => { fall(p, 'roundbob', { ...BLUNTLY, rows: 22, move: (q) => curling(.02, 21)(cutAt(q, .72)) }); },
   wavy: (p) => { fall(p, 'wavy', { move: (q) => { const face = smooth(.12, .3, q.z) * smooth(.78, .6, q.y) * smooth(-.1, .1, q.y); if (face > 0) q.x = lerp(q.x, Math.sign(q.x || 1) * Math.max(Math.abs(q.x), .27), face); return q; } }); }, // no lock lies over an eye
   waves: (p) => { fall(p, 'sweptlong', { rows: 20, move: curling(.03, 15, .75) }); },
   shortwaves: (p) => { fall(p, 'tousled', { rows: 16, move: curling(.03, 19) }); },
   curls: (p) => { fall(p, 'shag', { rows: 20, move: curling(.045, 21, 1.15) }); },
   curlypony: (p) => { const curl = curling(.05, 19); comb(p, toTie(V(0, .92, -.42), 0, 1, 22)); fall(p, 'pony', { rows: 20, move: (q) => (q.z < -.5 && q.y < .8 ? curl(q) : q) }); },
-  bigcurls: (p) => { fall(p, 'lob', { rows: 24, move: curling(.055, 17, 1.7) }); },
+  bigcurls: (p) => { fall(p, 'roundbob', { rows: 24, move: curling(.055, 17, 1.7) }); },
 });
 export { dress };

@@ -53,10 +53,22 @@ export function combed(list) {
     N = new THREE.Vector3(),
     T = new THREE.Vector3();
   list.forEach(({ from, to, via, w, end = w, off = 0.05, climb = off, rise = 0.02, deep = 0 }, k) => {
+    // even steps over the skull, or the lock cuts through it where the way turns fast
+    const way = Array.from({ length: 41 }, (_, i) => {
+        const t = i / 40,
+          p = from.clone().lerp(to, t);
+        if (via) p.addScaledVector(via.clone().sub(from.clone().lerp(to, 0.5)), 4 * t * (1 - t));
+        return p;
+      }),
+      gone = [0];
+    for (let i = 1; i < 41; i++)
+      gone.push(gone[i - 1] + way[i].clone().sub(HEART).normalize().distanceTo(way[i - 1].clone().sub(HEART).normalize()));
     const L = Array.from({ length: ROWS }, (_, r) => {
       const t = r / (ROWS - 1),
-        p = from.clone().lerp(to, t);
-      if (via) p.addScaledVector(via.clone().sub(from.clone().lerp(to, 0.5)), 4 * t * (1 - t));
+        d = t * gone[40];
+      let i = 1;
+      while (i < 40 && gone[i] < d) i++;
+      const p = way[i - 1].clone().lerp(way[i], (d - gone[i - 1]) / Math.max(1e-6, gone[i] - gone[i - 1]));
       return laid(p, lerp(off, climb, t) + rise * 4 * t * (1 - t));
     });
     L.forEach((p, r) => {
@@ -179,38 +191,130 @@ export function layered(name) {
   });
   return D;
 }
-/** locks from the whorl down over the sides and the back, just above the hair of a style whose own locks begin lower down */
-export function crowned(name, n = 13) {
+/** A style whose locks all grow from the parting. The real ones begin anywhere on the skull; here each runs on up from there,
+ *  so nothing ends half way down the head. Short ones that lay between them at the back are left out. */
+export function grown(name) {
   const D = locksOf(name),
-    tall = (p) => {
-      let best = 0.05;
-      const q = new THREE.Vector3(),
-        d = p.clone().sub(HEART).normalize();
-      for (let i = 0; i < D.length; i += 7) {
-        q.set(D[i], D[i + 1], D[i + 2]).divideScalar(6000);
-        if (q.clone().sub(HEART).normalize().distanceTo(d) < 0.2)
-          best = Math.max(best, Math.min(0.15, q.distanceTo(HEART) - q.distanceTo(HEART) / outward(q)));
-      }
-      return best;
-    };
-  const list = [];
-  for (const side of [1, -1])
-    for (let i = 0; i < n; i++) {
-      const a = lerp(0.14, 0.49, i / (n - 1)),
-        y = 0.34 + 0.3 * ((i * 0.618 + (side > 0 ? 0 : 0.37)) % 1) + (a < 0.24 ? 0.14 : 0),
-        to = spot(a, y, side);
-      list.push({
-        from: new THREE.Vector3(side * 0.02, 1.03, lerp(0.16, -0.12, i / (n - 1))),
-        to,
-        w: 0.045,
-        end: 0.078,
-        off: 0.05,
-        climb: tall(to) + 0.012,
-        rise: 0.03,
-        deep: (i % 3) * 0.1,
-      });
+    size = ROWS * 7,
+    out = [],
+    long = [],
+    at = (k, r) => new THREE.Vector3(D[k * size + r * 7], D[k * size + r * 7 + 1], D[k * size + r * 7 + 2]).divideScalar(6000),
+    n = D.length / size,
+    ends = Array.from({ length: n }, (_, k) => at(k, ROWS - 1)).filter((p) => p.z < -0.2);
+  // how far each stands off the head on the whole: the outer ones stay outside all the way up
+  const off = Array.from({ length: n }, (_, k) => {
+    const high = [2, 3, 4, 5].map((r) => at(k, r)).filter((p) => p.y > 0.1);
+    return high.reduce((sum, p) => sum + p.distanceTo(HEART) * (1 - 1 / outward(p)), 0) / (high.length || 1);
+  });
+  const order = off.map((_, k) => k).sort((a, b) => off[a] - off[b]),
+    lift = off.slice();
+  order.forEach((k, i) => (lift[k] = (0.02 * i) / n));
+  const hem = ends.map((p) => p.y).sort((a, b) => a - b)[ends.length >> 2] ?? 0;
+  for (let k = 0; k < n; k++) {
+    const lock = D.slice(k * size, (k + 1) * size),
+      root = at(k, 1),
+      tip = at(k, ROWS - 1),
+      mid = at(k, ROWS >> 1);
+    if (tip.z > 0.1 && mid.y > 0.45 && tip.y > 0.2) {
+      out.push(lock); // the fringe
+      continue;
     }
-  return combed(list);
+    if (tip.z < 0 && tip.y > hem + 0.3) continue;
+    if ([1, 2, 3, 4].some((r) => at(k, r).y > 0.35 && at(k, r).distanceTo(HEART) * (1 - 1 / outward(at(k, r))) > 0.22)) continue; // a stray
+    const side = root.x < 0 ? -1 : 1,
+      a = Math.abs(Math.atan2(root.x, root.z)) / Math.PI,
+      from = new THREE.Vector3(side * 0.015, 1.03, lerp(0.28, -0.12, smooth(0.05, 0.8, a)));
+    laid(from, 0.05);
+    if (at(k, 0).y > 0.86 && root.y > 0.8) {
+      // it does begin at the top: it only must not sink into the skull on its way
+      const above = 0.07 + lift[k];
+      for (let r = 0; r < ROWS; r++) {
+        const p = at(k, r),
+          stands = p.distanceTo(HEART) * (1 - 1 / outward(p));
+        if (p.y < 0.2 || stands >= above) continue;
+        laid(p, above);
+        lock.set([p.x * 6000, p.y * 6000, p.z * 6000], r * 7);
+      }
+      out.push(lock);
+      long.push(lock);
+      continue;
+    }
+    // ...the others come out from under those
+    lift[k] += 0.04;
+    const high = root.distanceTo(HEART) * (1 - 1 / outward(root)),
+      path = [],
+      over = 10,
+      across = new THREE.Vector3(...[3, 4, 5].map((c) => D[k * size + 14 + c])),
+      turned = across.cross(at(k, 3).sub(root)).dot(at(k, 2).sub(HEART)) < 0 ? -1 : 1; // some real ones lie face down
+    for (let i = 0; i < over; i++) {
+      const t = i / over;
+      path.push([laid(from.clone().lerp(root, t), lerp(lift[k], Math.max(lift[k], high), t * t)), 1, lerp(0.55, 1, t)]);
+    }
+    for (let r = 1; r < ROWS; r++) path.push([at(k, r), r, 1]);
+    const far = [0];
+    for (let i = 1; i < path.length; i++) far.push(far[i - 1] + path[i][0].distanceTo(path[i - 1][0]));
+    const up = Math.max(2, Math.min(5, Math.round((far[over] / far[far.length - 1]) * 18)));
+    for (let r = 0; r < ROWS; r++) {
+      const d = r <= up ? (far[over] * r) / up : lerp(far[over], far[far.length - 1], (r - up) / (ROWS - 1 - up));
+      let i = 1;
+      while (i < path.length - 1 && far[i] < d) i++;
+      const g = (d - far[i - 1]) / Math.max(1e-5, far[i] - far[i - 1]),
+        p = path[i - 1][0].clone().lerp(path[i][0], g),
+        row = Math.round(lerp(path[i - 1][1], path[i][1], g)),
+        w = lerp(path[i - 1][2], path[i][2], g);
+      lock.set([p.x * 6000, p.y * 6000, p.z * 6000], r * 7);
+      const wide = [3, 4, 5].map((c) => D[k * size + row * 7 + c]);
+      if (r < up) {
+        // over the skull it lies flat, across the way it runs
+        const next = laid(from.clone().lerp(root, Math.min(1, (r + 1) / up)), 0.05),
+          along = next.sub(laid(from.clone().lerp(root, Math.max(0, (r - 1) / up)), 0.05)).normalize(),
+          flat = along.cross(p.clone().sub(HEART).normalize()).normalize(),
+          long = Math.hypot(...wide) * w;
+        lock.set([flat.x * long, flat.y * long, flat.z * long], r * 7 + 3);
+      } else
+        lock.set(
+          wide.map((v) => v * turned),
+          r * 7 + 3,
+        );
+      lock[r * 7 + 6] = D[k * size + row * 7 + 6];
+    }
+    out.push(lock);
+    long.push(lock);
+  }
+  // where two neighbours part ways, as over the ears, others run between them
+  for (const side of [1, -1]) {
+    const round = long
+      .map((lock) => {
+        let best = 0;
+        for (let r = 1; r < ROWS; r++) if (Math.abs(lock[r * 7 + 1] / 6000 - 0.55) < Math.abs(lock[best * 7 + 1] / 6000 - 0.55)) best = r;
+        return { lock, a: Math.atan2(lock[best * 7] * side, lock[best * 7 + 2]) };
+      })
+      .filter(({ a }) => a > 0.7)
+      .sort((p, q) => p.a - q.a);
+    for (let i = 1; i < round.length; i++) {
+      const [p, q] = [round[i - 1], round[i]],
+        more = Math.min(9, Math.ceil((q.a - p.a) / 0.1) - 1);
+      for (let j = 1; j <= more; j++) {
+        const near = j / (more + 1),
+          // lower down they join the nearer one
+          part = (r) => lerp(near, near < 0.5 ? near * 0.3 : 1 - (1 - near) * 0.3, smooth(0.5, 0.15, p.lock[r * 7 + 1] / 6000)),
+          lock = p.lock.map((v, c) => lerp(v, q.lock[c], part(Math.floor(c / 7))));
+        for (let r = 0; r < ROWS; r++) {
+          const o = r * 7,
+            spot = new THREE.Vector3(lock[o], lock[o + 1], lock[o + 2]).divideScalar(6000),
+            w = Math.hypot(lock[o + 3], lock[o + 4], lock[o + 5]) || 1,
+            full = lerp(Math.hypot(...p.lock.slice(o + 3, o + 6)), Math.hypot(...q.lock.slice(o + 3, o + 6)), part(r));
+          if (spot.y > 0.1 && outward(spot) * 0.95 < 1) laid(spot, 0.05);
+          lock.set([spot.x * 6000, spot.y * 6000, spot.z * 6000, ...[3, 4, 5].map((c) => (lock[o + c] / w) * full), 250], o);
+        }
+        out.push(lock);
+      }
+    }
+  }
+  // on the skull they all lie in one layer, so none is painted as if it lay in another's shade
+  for (const lock of out)
+    for (let r = 0; r < ROWS; r++) lock[r * 7 + 6] *= 1 - 0.9 * smooth(0, 0.4, lock[r * 7 + 1] / 6000);
+  return together(...out);
 }
 
 /** A hairstyle as one geometry, in head heights. o.tip = where along a lock it begins to narrow, o.point = how slim it ends,
@@ -280,7 +384,15 @@ export function hairdoGeo(name, o = {}) {
         .sub(middle(k, Math.max(0, q - 0.04), n))
         .normalize();
       h.addScaledVector(t, -h.dot(t));
-      const w = h.length(),
+      const w = h.length();
+      if (o.snug && m.y > 0.8) {
+        // on the crown a lock lies flat, none stands on its edge
+        o3.copy(m).sub(HEART).normalize();
+        h.addScaledVector(o3, -h.dot(o3) * smooth(0.8, 0.9, m.y));
+        if (h.length() < w * 0.3) h.crossVectors(t, o3);
+        h.setLength(w);
+      }
+      const
         shape = (0.45 + 0.55 * smooth(0, 0.22, s)) * (s > tip ? Math.max(0.03, 1 - ((s - tip) / (1 - tip)) ** point) : 1),
         deep = at(k, q, 6) / 1000;
       h.normalize();
