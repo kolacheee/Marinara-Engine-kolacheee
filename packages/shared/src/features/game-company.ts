@@ -1,4 +1,6 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
+import { gameCompanyColors } from "./game-gear-colors.js";
+import { worldColorWord } from "./world/group-colors.js";
 import { z } from "zod";
 import type { WorldHome } from "./world/homes.js";
 import {
@@ -1387,8 +1389,14 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
   const carts = (company.carts ?? []).length;
   const count = places.length || onRoad.length || reserves;
   const name = gameCompanyName(meta);
+  const colors = gameCompanyColors(meta);
   return [
     ...(name ? [`The party's company is called "${name}"; the player chose the name, so the story uses it.`] : []),
+    ...(colors
+      ? [
+          `The company's colors are ${worldColorWord(colors.main)} and ${worldColorWord(colors.second)}, ${colors.sash ? "worn as a sash" : "worn by its members"}; people who know the company know them by it.`,
+        ]
+      : []),
     ...places.map((place) => companyPlaceContext(meta, company, place, nameOf)),
     ...onRoad,
     ...held,

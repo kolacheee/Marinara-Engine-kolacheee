@@ -189,6 +189,7 @@ export * from "./features/world/hold-kinds.js";
 export * from "./features/world/holds.js";
 export * from "./features/world/deep-roads.js";
 export * from "./features/world/group-colors.js";
+export * from "./features/game-gear-colors.js";
 export * from "./features/world/demographics.js";
 export { worldNameSex } from "./features/world/person-names.js";
 export * from "./features/world/underground-looks.js";

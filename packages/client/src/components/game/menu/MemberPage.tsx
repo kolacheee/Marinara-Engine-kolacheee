@@ -14,6 +14,7 @@ import { useChat } from "../../../hooks/use-chats";
 import { cn } from "../../../lib/utils";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
 import { useGameModeStore } from "../../../stores/game-mode.store";
+import { MemberGearColors } from "../GearColors";
 import { MarinaraClassSheet } from "../MarinaraClassSheet";
 import { usePartySpriteSheets, usePartyWalkers } from "../PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./game-menu-types";
@@ -123,26 +124,29 @@ export function MemberPage({
           </div>
         </section>
         {page === "equipment" ? (
-          <section className="gm-window">
-            <h3>{t("game.menu.equipped")}</h3>
-            {classic ?? (
-              <>
-                {worn.length ? (
-                  <ul className="gm-rows">
-                    {worn.map((stack) => (
-                      <li key={stack.id}>{stack.nickname || stack.name}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="gm-muted">{t("game.menu.equippedNone")}</p>
-                )}
-                <button type="button" className="gm-button" onClick={() => useGameMenuStore.getState().open("items")}>
-                  {t("game.menu.openItems")}
-                  <Key name="I" />
-                </button>
-              </>
-            )}
-          </section>
+          <>
+            <section className="gm-window">
+              <h3>{t("game.menu.equipped")}</h3>
+              {classic ?? (
+                <>
+                  {worn.length ? (
+                    <ul className="gm-rows">
+                      {worn.map((stack) => (
+                        <li key={stack.id}>{stack.nickname || stack.name}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="gm-muted">{t("game.menu.equippedNone")}</p>
+                  )}
+                  <button type="button" className="gm-button" onClick={() => useGameMenuStore.getState().open("items")}>
+                    {t("game.menu.openItems")}
+                    <Key name="I" />
+                  </button>
+                </>
+              )}
+            </section>
+            <MemberGearColors chatId={chatId} name={member.name} sheet={sheet} />
+          </>
         ) : page === "skills" ? (
           <section className="gm-window">
             {classic ?? (

@@ -3,6 +3,7 @@ import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@mar
 import { type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { companionLook } from "../../lib/told-look";
 import { withBeast } from "../../lib/tamed-beast";
+import { withGear } from "../../lib/party-gear";
 import { decodePartySprite } from "../../lib/party-sprite-image";
 import { defaultPartySpriteArt, findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
 
@@ -87,7 +88,7 @@ export function PartySpriteProvider({
             name: "party",
             version: 1,
             tileSize: size.width / 3,
-            sheets: [{ id: "party", png: sprite.png, ...size }],
+            sheets: [{ id: "party", png: withGear(sprite.png, member.look), ...size }],
             creatures: [creature],
           };
           return [member.id, { pack, creature }];

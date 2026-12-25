@@ -10,6 +10,8 @@ import {
   WORLD_HOMES_PENDING_MAX,
   companyFromMetadata,
   gameCompanyNameClean,
+  gameMemberGearWith,
+  GAME_GEAR_PARTS,
   companyStash,
   companyBuildingId,
   companyPropertyAsk,
@@ -102,9 +104,27 @@ const endSchema = z.union([
   z.object({ stash: z.literal(true) }).strict(),
   z.object({ holder: z.string().min(1).optional() }).strict(),
 ]);
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i);
 export const companyActionSchema = z.discriminatedUnion("action", [
   /** The company's own name; an empty one takes it away. */
   z.object({ action: z.literal("rename"), name: z.string().max(200) }).strict(),
+  /** The company's colors, worn by everybody in it; null takes them off. */
+  z
+    .object({
+      action: z.literal("colors"),
+      colors: z.object({ main: hexColor, second: hexColor, sash: z.boolean().optional() }).strict().nullable(),
+    })
+    .strict(),
+  /** The colors of one member's own gear, over the company's. */
+  z
+    .object({
+      action: z.literal("gear"),
+      member: z.string().min(1).max(200),
+      gear: z
+        .object({ colors: z.partialRecord(z.enum(GAME_GEAR_PARTS), hexColor), plain: z.boolean().optional() })
+        .strict(),
+    })
+    .strict(),
   z
     .object({ action: z.literal("acquire"), kind: z.enum(COMPANY_BUILDINGS), how: z.enum(["bought", "rented"]) })
     .strict(),
@@ -673,6 +693,17 @@ export function createGameCompany(db: DB) {
     if (action.action === "rename") {
       const name = gameCompanyNameClean(action.name);
       await chats.patchMetadata(chatId, { gameCompanyName: name || null });
+      return { saved: true };
+    }
+    // So can its colors, and those of a member's gear.
+    if (action.action === "colors") {
+      await chats.patchMetadata(chatId, { gameCompanyColors: action.colors });
+      return { saved: true };
+    }
+    if (action.action === "gear") {
+      await chats.patchMetadata(chatId, (meta) => ({
+        gameMemberGear: gameMemberGearWith(meta, action.member, action.gear),
+      }));
       return { saved: true };
     }
     await settleGameCompany(db, chatId);

@@ -7,6 +7,7 @@ import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
 import { useTellings, useToldNames } from "../../hooks/use-tellings";
 import { personSheet } from "../../lib/person-sheet";
+import { inCompanyGear, withGear } from "../../lib/party-gear";
 import { memberClass } from "./menu/member-bars";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
@@ -9624,8 +9625,9 @@ function GameSurfaceComponent({
   );
   const partyMembers = useMemo(() => {
     const told = JSON.parse(membersTold) as FigureLook[];
-    return cardMembers.map((member, i) => ({ ...member, look: told[i] }));
-  }, [cardMembers, membersTold]);
+    const meta = { gameCompanyColors: chatMeta.gameCompanyColors, gameMemberGear: chatMeta.gameMemberGear };
+    return cardMembers.map((member, i) => ({ ...member, look: inCompanyGear(told[i]!, meta, member.name) }));
+  }, [cardMembers, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
    *  then anybody who has left the party but still carries something. */
@@ -15085,7 +15087,7 @@ function GameSurfaceComponent({
       const character = libraryCharacters.find((each) => each.id === reserve.id);
       const name = character?.name ?? reserve.name;
       const own = parsePartySprite(character?.partySprite)?.png;
-      if (own) return [reserve.id, own];
+      if (own) return [reserve.id, withGear(own, inCompanyGear({}, chatMeta, name))];
       const known = lookTold(
         cardLook(
           character?.appearance?.trim() ||
@@ -15097,7 +15099,7 @@ function GameSurfaceComponent({
       );
       const holds = (stack: GameInventoryStack) => stack.holder?.toLowerCase() === name.toLowerCase();
       const weapon = equippedWeapon(reserve.card?.marinara, inventoryItems.filter(holds), peopleKit);
-      const look = companionLook(name, known, weapon, peopleKit);
+      const look = companionLook(name, inCompanyGear(known, chatMeta, name), weapon, peopleKit);
       const { pack } = defaultPartySpriteArt(peopleKit, 1, import.meta.env.BASE_URL, name, look);
       return [reserve.id, pack.sheets[0]!.png];
     }),

@@ -315,3 +315,13 @@ export function worldColorsWorn(
   }
   return undefined;
 }
+
+/** The nearest of the cloth colours to any colour, in a word: "dark blue". */
+export function worldColorWord(hex: string): string {
+  const [r, g, b] = parts(hex);
+  const far = (theirs: string) => {
+    const [x, y, z] = parts(theirs);
+    return Math.hypot(r! - x!, g! - y!, b! - z!);
+  };
+  return [...DYES].sort((a, z) => far(a[1]) - far(z[1]))[0]![0];
+}

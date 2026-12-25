@@ -21,6 +21,7 @@ import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
+import { CompanyColors } from "./GearColors";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
 
 const JOBS = ["rest", "gather", "farm", "craft", "sell", "work", "guard"] as const;
@@ -162,6 +163,7 @@ export function CompanyOverview({
         </p>
       ) : null}
       <CompanyName key={companyName} chatId={chatId} name={companyName} />
+      <CompanyColors chatId={chatId} />
       <Raid view={view} onSendTurn={onSendTurn} />
       <Summary view={view} />
       {/* The people walking along come first: a page called the company that named nobody read as broken. */}

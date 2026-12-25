@@ -133,7 +133,8 @@ export function writeRecipe(url, recipe) {
   out.set(d.subarray(0, end)); v.setUint32(end, body.length - 4); out.set(body, end + 4); v.setUint32(end + 4 + body.length, crc32(body)); out.set(d.subarray(end), end + 8 + body.length); return HEAD + btoa(textOf(out)); }
 const seen = new Map();
 /** The recipe in a walk sheet, or null when it is a drawing. */
-export function readRecipe(url) {
+export function readRecipe(sheet) {
+  const url = typeof sheet === 'string' ? sheet.split('#gear=')[0] : sheet;
   if (typeof url !== 'string' || !url.startsWith(HEAD)) return null; if (seen.has(url)) return seen.get(url);
   let found = null; try { const d = bytesOf(url); for (const [i, n, name] of chunks(d)) { if (name !== 'tEXt' || n > LONGEST) continue; const s = textOf(d.subarray(i + 8, i + 8 + n)); if (s.startsWith(WORD + '\0')) { found = cleanRecipe(JSON.parse(s.slice(WORD.length + 1))); break; } } } catch { found = null; }
   if (seen.size > 15) seen.delete(seen.keys().next().value); seen.set(url, found); return found;
