@@ -350,6 +350,7 @@ import {
   gamePartyLevel,
   gameTrapSkills,
 } from "../game/dungeon-spawns.service.js";
+import { townBelowMapWithFolk } from "../game/game-map.service.js";
 import { keepStoryDungeons, storyDungeonPlace, worldViewOutOf } from "../game/story-dungeons.service.js";
 import {
   findExistingSceneBackground,
@@ -12481,7 +12482,11 @@ export function createGenerationRunner(
             // Those who live under the town the scene is in, in their own home or met above it.
             for (const id of placeIds)
               for (const person of worldBelowFolk(turnWorld, id)?.people ?? [])
-                if (worldNameTold(person.name, fullResponse) && !named.some((each) => each.name === person.name))
+                if (
+                  person.named &&
+                  worldNameTold(person.name, fullResponse) &&
+                  !named.some((each) => each.name === person.name)
+                )
                   named.push(person);
             // Tracked once the reply is saved (below), so a discarded or stopped reply adds nobody.
             if (named.length > 0) worldNpcsNamed = { world: turnWorld, people: named };
@@ -13506,16 +13511,14 @@ export function createGenerationRunner(
                 const leaveWorld = last?.leave ? await loadGameWorld(db, input.chatId, chatMeta) : null;
                 const mapPlace = last && !last.leave ? storyDungeonPlace(mapWorld, last.name) : undefined;
                 // The town's own sewers, whatever the story calls them, are the ones its manholes lead to.
+                const nameTold = last && !last.leave ? last.name : "";
                 const townHere =
-                  last && !last.leave && mapWorld && !mapPlace
+                  nameTold && mapWorld && !mapPlace
                     ? ((await createOverworld(db).overworldPlace(input.chatId, chatMeta, mapWorld)).here ?? undefined)
                     : undefined;
-                const folk = townHere && mapWorld && last?.name ? worldBelowFolkNamed(mapWorld, townHere, last.name) : null;
-                const below =
-                  townHere && mapWorld && last?.name && !folk
-                    ? worldTownBelowNamed(mapWorld, townHere, last.name)
-                    : null;
-                const mapName = folk?.name ?? below?.name ?? (last && !last.leave ? last.name : "");
+                const folk = townHere && mapWorld ? worldBelowFolkNamed(mapWorld, townHere, nameTold) : null;
+                const below = townHere && mapWorld && !folk ? worldTownBelowNamed(mapWorld, townHere, nameTold) : null;
+                const mapName = folk?.name ?? below?.name ?? nameTold;
                 const planContext =
                   last && !last.leave
                     ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: mapName })
@@ -13561,12 +13564,12 @@ export function createGenerationRunner(
                           : below && mapWorld
                             ? townBelowMapWithFolk({ world: mapWorld, metadata: fresh, below, chatId: input.chatId })
                             : gameDungeonSiteMap({
-                              setId: set.id,
-                              name: mapName,
-                              siteSeed: gameDungeonSeed(input.chatId, mapName),
-                              id: crypto.randomUUID(),
-                              ...planContext,
-                            })),
+                                setId: set.id,
+                                name: mapName,
+                                siteSeed: gameDungeonSeed(input.chatId, mapName),
+                                id: crypto.randomUUID(),
+                                ...planContext,
+                              })),
                         ...(mapPlace ? { place: mapPlace } : {}),
                       },
                       gameDungeonWalk: null,

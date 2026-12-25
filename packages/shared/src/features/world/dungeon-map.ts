@@ -6,6 +6,8 @@ import type { WorldPlaceMap } from "./place-maps.js";
 import { worldMapWordsSchema, type WorldMapWords } from "./edits.js";
 import { z } from "zod";
 
+import { UNDERGROUND_PIECES, type UndergroundPlacedPiece } from "./underground-looks.js";
+
 export type DungeonKind = "cave" | "dungeon" | "station";
 
 /** Ground of a cell. Rock is solid and drawn as nothing; a wall is rock that borders an open cell. */
@@ -25,6 +27,18 @@ export interface DungeonSet {
   liquid: string;
   props: readonly [string, string, string, string, string, string, string, string];
 }
+
+/** The props of every place people live in or built underground (UNDERGROUND_SLOTS). */
+const LIVED_PROPS = [
+  "a hearth",
+  "a table",
+  "rubble",
+  "a strongbox",
+  "stores",
+  "the way out",
+  "a lamp post",
+  "a pillar",
+] as const;
 
 export const DUNGEON_SETS: readonly DungeonSet[] = Object.freeze([
   {
@@ -263,42 +277,32 @@ export const DUNGEON_SETS: readonly DungeonSet[] = Object.freeze([
       "a compost bin",
     ],
   },
-  {
-    id: "undercity",
-    kind: "dungeon",
-    label: "Undercity",
-    floor: "swept flagstones and planks",
-    wall: "old vaults with doors and curtains in them",
-    liquid: "a clean cistern",
-    props: [
-      "a cook fire in a barrel",
-      "crates and sacks",
-      "a post hung with lamps",
-      "a table with benches",
-      "a mushroom bed",
-      "the gate to the tunnels",
-      "a water tank",
-      "bedrolls",
-    ],
-  },
-  {
-    id: "warren",
-    kind: "dungeon",
-    label: "Warren",
-    floor: "worn stone under old carpets",
-    wall: "brick walls lined with shelves",
-    liquid: "a black still pool",
-    props: [
-      "a table with mismatched chairs",
-      "shelves of salvaged books",
-      "a crate of candles",
-      "a stockpile",
-      "a wall of papers and strings",
-      "the hidden door to the tunnels",
-      "an old armchair",
-      "a sleeping niche",
-    ],
-  },
+  ...(
+    [
+      [
+        "undercity",
+        "dungeon",
+        "Undercity",
+        "swept flagstones and planks",
+        "old vaults with doors in them",
+        "a cistern",
+      ],
+      ["warren", "dungeon", "Warren", "worn stone under old carpets", "brick walls lined with shelves", "a black pool"],
+      ["hold_dwarf", "dungeon", "Dwarf hold", "squared stone", "carved stone with bands of runes", "a deep pool"],
+      ["cavern_drow", "cave", "Cavern city", "polished rock", "sheer cavern walls", "black water"],
+      ["bunker", "dungeon", "Bunker", "sealed concrete", "thick concrete walls", "a flooded floor"],
+      ["catacomb", "dungeon", "Catacombs", "packed earth and old paving", "walls of bones and niches", "seeping water"],
+      ["deep_road", "cave", "Deep road", "a paved road through the rock", "hewn rock", "an underground river"],
+    ] as const
+  ).map(([id, kind, label, floor, wall, liquid]): DungeonSet => ({
+    id,
+    kind,
+    label,
+    floor,
+    wall,
+    liquid,
+    props: LIVED_PROPS,
+  })),
 ]);
 
 export interface DungeonRoom {
@@ -326,8 +330,20 @@ export interface DungeonMap {
   words?: WorldMapWords;
   /** A building's rooms by name (building plans), as its rooms are ordered. */
   roomNames?: readonly string[];
-  /** Cells the party walks round (traps it has found). */
+  /** Cells the party walks round (traps it has found, what stands on the floor). */
   blocked?: ReadonlySet<number>;
+  /** The look of a place underground and the pieces in it (underground-looks.ts). */
+  style?: string;
+  pieces?: readonly UndergroundPlacedPiece[];
+}
+
+/** The cells of a map `width` wide a piece keeps anybody from standing on. */
+export function undergroundPieceBlocks(placed: UndergroundPlacedPiece, width: number): number[] {
+  const piece = UNDERGROUND_PIECES[placed.name];
+  if (!piece || (piece.kind !== "block" && (piece.kind !== "span" || placed.state === "open"))) return [];
+  if (piece.kind === "span" && !piece.states?.includes("open")) return [];
+  const [w, d] = (placed.turn ?? 0) % 2 ? [piece.d, piece.w] : [piece.w, piece.d];
+  return Array.from({ length: w * d }, (_, n) => (placed.y + Math.floor(n / w)) * width + placed.x + (n % w));
 }
 
 export function mulberry32(seed: number): () => number {
@@ -354,6 +370,13 @@ export const DUNGEON_FLOOR_PROPS: Readonly<Record<string, readonly number[]>> = 
   dungeon_sewer: [0, 2, 3],
   dungeon_temple: [6],
   station_corridor: [6],
+  undercity: [2],
+  warren: [2],
+  hold_dwarf: [2],
+  cavern_drow: [2],
+  bunker: [2],
+  catacomb: [2],
+  deep_road: [2],
 };
 
 /** Whether a prop is one the party steps over (DUNGEON_FLOOR_PROPS). */
@@ -795,7 +818,7 @@ export const gameDungeonMapSchema = z
           })
           .strict(),
       )
-      .max(32)
+      .max(48)
       .optional(),
     seed: z.number().int(),
     /** A floor of a place with several (owner 2026-11-13: separate maps per floor): which floor, of how
@@ -937,6 +960,22 @@ export const gameDungeonMapSchema = z
       })
       .strict()
       .optional(),
+    /** The look of a place underground, and what stands in it (underground-looks.ts). */
+    style: z.string().max(40).optional(),
+    pieces: z
+      .array(
+        z
+          .object({
+            name: z.string().regex(/^[a-z_]{1,30}$/u),
+            x: z.number().int().min(0).max(63),
+            y: z.number().int().min(0).max(47),
+            turn: z.number().int().min(0).max(3).optional(),
+            state: z.string().max(20).optional(),
+          })
+          .strict(),
+      )
+      .max(200)
+      .optional(),
     /** People live here: which community, under which settlement. Nothing hunts in it. */
     lived: z
       .object({ settlementId: z.string().min(1).max(16), folk: z.string().min(1).max(24) })
@@ -1020,6 +1059,10 @@ export function gameDungeonMapFromDungeon(map: DungeonMap, name: string, id: str
 
 /** A kept map back as cells, for walking and drawing. */
 export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
+  const blocked = [
+    ...(map.traps ?? []).filter((trap) => trap.found).map((trap) => trap.y * map.width + trap.x),
+    ...(map.pieces ?? []).flatMap((piece) => undergroundPieceBlocks(piece, map.width)),
+  ];
   return {
     set: map.set,
     seed: map.seed,
@@ -1032,10 +1075,10 @@ export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
     ...(map.hand ? { drawnProps: true as const } : {}),
     ...(map.words ? { words: map.words } : {}),
     ...(map.roomInfo ? { roomNames: map.roomInfo.map((room) => room.name) } : {}),
-    // A trap the party has found is walked round.
-    ...(map.traps?.some((trap) => trap.found)
-      ? { blocked: new Set(map.traps.filter((trap) => trap.found).map((trap) => trap.y * map.width + trap.x)) }
-      : {}),
+    // A trap the party has found is walked round, and so is what stands on the floor.
+    ...(blocked.length ? { blocked: new Set(blocked) } : {}),
+    ...(map.style ? { style: map.style } : {}),
+    ...(map.pieces ? { pieces: map.pieces } : {}),
   };
 }
 
@@ -1403,7 +1446,9 @@ export function gameDungeonWalkText(map: GameDungeonMap, walk: GameDungeonWalk):
     ? ` In ${where(walk.trap.area)} they set off a hidden trap (DC ${walk.trap.dc}): their walk stopped there. Resolve it by the rules (a save, or its harm) and describe it.`
     : "";
   return `The party walked from ${where(from)} to ${where(to)} of ${map.name} (${walk.minutes} minute${walk.minutes === 1 ? "" : "s"}).${opened}${trap}${
-    walk.found ? ` On the way they noticed a hidden door: it is the way into ${walk.found}, and they know of it now.` : ""
+    walk.found
+      ? ` On the way they noticed a hidden door: it is the way into ${walk.found}, and they know of it now.`
+      : ""
   }`;
 }
 

@@ -434,7 +434,8 @@ export function createGamePlaces(db: DB) {
     const held = await partyHeld(db, chatId);
     if (held) return held;
     const before = chat ? parseMeta(chat.metadata) : null;
-    const worldBefore = before && gameDungeonMapFromMetadata(before)?.gate ? await loadGameWorld(db, chatId, before) : null;
+    const worldBefore =
+      before && gameDungeonMapFromMetadata(before)?.gate ? await loadGameWorld(db, chatId, before) : null;
     const here =
       before && gameDungeonMapFromMetadata(before)
         ? dungeonSiteHere({
@@ -450,7 +451,12 @@ export function createGamePlaces(db: DB) {
     let walk: GameDungeonWalk | undefined;
     let time: GameTime | undefined;
     let map: GameDungeonMap | undefined;
-    let step: { unlocked: string[]; found?: string; trap?: { area: number; dc: number }; met?: { area: number; name: string } } = {
+    let step: {
+      unlocked: string[];
+      found?: string;
+      trap?: { area: number; dc: number };
+      met?: { area: number; name: string };
+    } = {
       unlocked: [],
     };
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -559,7 +565,11 @@ export function createGamePlaces(db: DB) {
       if (below && world) {
         const back = townBelowMapWithFolk({ world, metadata: fresh, below, chatId });
         tunnels = back.gate
-          ? { ...back, gate: { x: back.gate.x, y: back.gate.y, name: back.gate.name }, at: { x: back.gate.x, y: back.gate.y } }
+          ? {
+              ...back,
+              gate: { x: back.gate.x, y: back.gate.y, name: back.gate.name },
+              at: { x: back.gate.x, y: back.gate.y },
+            }
           : back;
         return { gameDungeonMap: tunnels, gameDungeonWalk: null, gameDungeonLeft: kept.name };
       }
