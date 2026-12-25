@@ -299,4 +299,13 @@ assert.equal(JSON.parse(figureLookQuery(warden, { name: "Iron Spear" }, "high_fa
 assert.equal(figureLook("A woman in a big hat, a friend of the smith").build, undefined);
 const hired = figureLook(nameLook("Dace's man"));
 assert.deepEqual([hired.fem, hired.top, hired.build], [false, "vest", "strong"]);
+// A Sonnet company game (2026-12-25): the fight's own reply shows a foe before anybody says her name.
+const lantern = [
+  "Mara lifts the lantern.\n[Mara]: \"It's the small one from the wall.\"\nIn the lantern light it's a wiry young woman with a cropped head and a cudgel. She swings the cudgel loose.",
+];
+const dace = foeLook("Dace", lantern, "🏮", ["Mara"], ["Dace", "Dace's man"])!;
+assert.deepEqual([dace.fem, dace.build, dace.hair, dace.arm], [true, "slim", "crop", "club"]);
+assert.equal(foeLook("Dace", lantern, "", [], ["Dace", "Corrin"])?.hair, undefined); // which of the two, nobody said
+assert.equal(foeLook("Dace", ["Dace, a bald man, waits by a wall. It's a tall woman who speaks."])?.fem, false);
+assert.equal(foeLook("Dace", ["It's a tall woman, Mara, who speaks."])?.height, undefined);
 console.log("figure-look: ok");

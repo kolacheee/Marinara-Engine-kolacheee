@@ -169,7 +169,7 @@ function wordsAbout(self: Self, sentences: readonly string[], at: number): strin
 
 /** "In the yard, a broad woman in a sacking apron has stopped dead." */
 const STEPS_UP = new RegExp(
-  `(?:^|[,;:\u2013\u2014]\\s|\\b(?:is|stands|sits|waits|leans|comes|steps|appears|kneels|works)\\s)(an?\\s(?:[\\p{L}'-]+,?\\s){0,5}?(?:man|woman|boy|girl|youth|lad|lass|fellow|lady)\\b.*)$`,
+  `(?:^|[,;:\u2013\u2014]\\s|\\b(?:it['’]s|is|stands|sits|waits|leans|comes|steps|appears|kneels|works)\\s)(an?\\s(?:[\\p{L}'-]+,?\\s){0,5}?(?:man|woman|boy|girl|youth|lad|lass|fellow|lady)\\b.*)$`,
   "iu",
 );
 /** The person that sentence brings in, and what the next ones go on to say of "He" or "She". */
@@ -493,6 +493,26 @@ function toldStranger(story: readonly string[]): boolean | undefined {
   return undefined;
 }
 
+/** Somebody of a kind, not a person with a name of their own. */
+const isAnybody = (name: string) =>
+  isNameless(name) || [WATCH, LABOR, HIRED, STRANGER].some((kind) => kind.test(name)) || /\d/.test(name);
+/** The last person the fight's own reply brought in with no name ("it's a wiry young woman with a cropped head"), for the
+ *  one foe with a name that nothing was told of (Sonnet company game, 2026-12-25: Dace was drawn as a bearded man). */
+function broughtIn(name: string, story: readonly string[], foes: readonly string[]): string {
+  const isUnknown = (foe: string) => {
+    if (isAnybody(foe)) return false;
+    const { firm, words } = tell(foe, story);
+    return !firm && !words.length;
+  };
+  if (!isUnknown(name) || foes.some((foe) => foe !== name && isUnknown(foe))) return "";
+  const nobody: Self = { exec: () => null, test: () => false };
+  const sentences = sentencesOf(story.at(-1) ?? "").filter((sentence) => sentence.trim());
+  const at = sentences.findLastIndex(
+    (sentence) => STEPS_UP.test(sentence) && !peopleIn(sentence, selfOf(name) ?? nobody).some((each) => !each.own),
+  );
+  return at < 0 ? "" : steppedUp(sentences, at);
+}
+
 /** What the Game Master wrote of a foe's looks when the fight was set up ("red-haired woman knight in pale grey plate");
  *  nothing where that is an emoji or a picture's address. */
 export const foeWords = (sprite: string | undefined) =>
@@ -507,6 +527,7 @@ export function foeLook(
   story: readonly string[],
   said = "",
   everybody: readonly string[] = [],
+  foes: readonly string[] = [name],
 ): FigureLook | undefined {
   const called = figureLook(name);
   // "🕺 gold-haired barefoot fae youth": the picture before the words says a man or a woman too, and they begin like a card's
@@ -517,10 +538,15 @@ export function foeLook(
       : undefined;
   const words = said.replace(/^[^\p{L}]+/u, "");
   const plain = figureLook(/^(?:an?|the)\s/i.test(words) ? words : words && `a ${words}`);
-  const told = lookTold(
-    plain.fem === undefined && sex !== undefined ? { ...plain, fem: sex } : plain,
-    tell(name, story, undefined, false, everybody),
-  );
+  const known = plain.fem === undefined && sex !== undefined ? { ...plain, fem: sex } : plain;
+  let told = lookTold(known, tell(name, story, undefined, false, everybody));
+  const shown = Object.keys(plain).length ? "" : broughtIn(name, story, foes);
+  if (shown) {
+    const seen = figureLook(shown);
+    const fem = known.fem ?? called.fem;
+    if (fem === undefined || seen.fem === undefined || fem === seen.fem)
+      told = withTold({ ...known, ...seen, ...(fem === undefined ? {} : { fem }) }, told);
+  }
   const look: FigureLook = { ...called, ...told };
   if (called.beard) Object.assign(look, { fem: false, beard: called.beard });
   look.fem ??= toldGroup(story) ?? toldStranger(story);
