@@ -31,6 +31,7 @@ import {
   worldKitArtFamily,
   worldTownPeoples,
   worldPlaceMap,
+  worldTownBelow,
   worldDrawnSeason,
   worldFestivalsOn,
   worldTownHd2dSpec,
@@ -153,6 +154,8 @@ const TAVERN_WORDS =
 /** The words for what is at hand in the scene; the scene puts the key before them. */
 function townPrompt(t: ReturnType<typeof useSettingWords>["t"], id: string, name: string | null): string {
   switch (id) {
+    case "below":
+      return t("game.town3d.near.below", { name });
     case "door":
       return t("game.town3d.near.door", { name });
     case "cellar":
@@ -410,6 +413,20 @@ export function Hd2dTownView({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId, settlementId]);
+  // What lies under the town, down a manhole or a grate in its streets (shared world/below.ts).
+  const under = worldTownBelow(game, settlementId ?? undefined);
+  const goBelow = useRef((_way: number) => {});
+  goBelow.current = (way) => {
+    if (!live.current.canWalk || enterMutation.isPending) return;
+    keepSpot();
+    enterMutation.mutate(
+      { chatId, below: true, way },
+      {
+        onError: (error) =>
+          toast.error(error instanceof Error && error.message ? error.message : t("game.town.goDownFailed")),
+      },
+    );
+  };
 
   const parcel = overworld?.onlineShop?.orders.some((order) => order.ready && order.here);
   const hasShop = inside && !!counter && !!overworld?.supplyShop?.length;
@@ -621,6 +638,8 @@ export function Hd2dTownView({
           feast: live.current.feast,
           statue: live.current.statue,
           siege: live.current.siege,
+          below: under?.way ?? null,
+          onBelow: (way) => goBelow.current(way),
           weather: live.current.sceneWeather,
           clock: false,
           hq: !weakDevice(),
@@ -632,7 +651,7 @@ export function Hd2dTownView({
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
           company: companyScene(live.current.town, homeWordsRef.current),
           busyText: t("game.town3d.building"),
-          promptText: (id, name) => townPrompt(t, id, name),
+          promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
           canTalk: () => live.current.canWalk,
           debug: true,
           onWhere: (next) => setWhere(next),
@@ -803,11 +822,13 @@ export function Hd2dTownView({
                 setNamed([...story, ...greats].slice(0, 12));
                 // For the end-to-end check: where the world's buildings stand.
                 (window as unknown as { __hd2dPlacing?: unknown }).__hd2dPlacing = { byKey: [...byKey] };
+                const streets = under ? (api?.streets() ?? null) : null;
                 saveMutation.mutate({
                   chatId,
                   brief: { settlementId, text: indexLib.townBrief(index) },
                   // The town's plan kept as first seen, so its streets never move.
                   ...(live.current.town?.hd2d && !live.current.town.hd2d.kept ? { kept: { settlementId, spec } } : {}),
+                  ...(streets ? { below: { settlementId, streets } } : {}),
                 });
                 keepSpot();
               } catch (error) {

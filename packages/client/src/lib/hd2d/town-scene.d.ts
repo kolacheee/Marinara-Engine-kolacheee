@@ -1,4 +1,5 @@
 // Types for the HD-2D town scene (town-scene.js, plain JavaScript ported from the prototype).
+import type { WorldTownStreets } from "@marinara-engine/shared";
 export interface Hd2dDoor {
   /** Town-wide key: "b<id>" a planned building, "p<plot>" a house, "gate", "other". */
   key: string;
@@ -38,6 +39,10 @@ export interface Hd2dTownOptions {
   statue?: boolean;
   /** An army lies before the town: few people are out. */
   siege?: boolean;
+  /** What the ways down to the town's underground are in its streets; none when nothing lies under it. */
+  below?: "manhole" | "grate" | "hatch" | "well" | null;
+  /** E at one of them, by its number in the town's street plan. */
+  onBelow?: (way: number) => void;
   hq?: boolean;
   /** The setting's interior kit (kits.js interiorKitFor): houses entered are furnished for that world. */
   kit?: string | null;
@@ -117,6 +122,8 @@ export interface Hd2dTownApi {
   takeWalked(): number;
   /** Pixels the page covers at the bottom of the view (0 for none): the party is kept in the middle of the rest. */
   setInset(px: number): void;
+  /** The town's streets, for the tunnels under it (null for one with none). */
+  streets(): WorldTownStreets | null;
   position(): { tcell: number; x: number; y: number } | null;
   readonly inside: unknown;
   dispose(): void;

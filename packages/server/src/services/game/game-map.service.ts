@@ -39,6 +39,12 @@ import {
   worldCast,
   namedDungeonSet,
   worldIsSite,
+  gameTownBelowMap,
+  gameTownBelowWayUp,
+  worldTownHd2dSpotsFromMetadata,
+  worldTownHd2dSpotsWith,
+  worldTownBelow,
+  type WorldTownBelow,
   worldKitArtFamily,
   worldPlaceMap,
 } from "@marinara-engine/shared";
@@ -495,7 +501,10 @@ export function createGamePlaces(db: DB) {
         throw Object.assign(new Error("The way out is elsewhere."), { statusCode: 400 });
       }
       left = kept.name;
+      // Out of the tunnels under a town, the party stands where this ladder comes up.
+      const up = gameTownBelowWayUp(kept);
       return {
+        ...(up ? { gameTownHd2dSpots: worldTownHd2dSpotsWith(worldTownHd2dSpotsFromMetadata(fresh), up) } : {}),
         gameDungeonMap: null,
         gameDungeonWalk: null,
         gameDungeonLeft: kept.name,
@@ -575,8 +584,14 @@ export function createGamePlaces(db: DB) {
     // A site out in the world (design-game-overworld-sites.md): the one the party is at on the overworld.
     // Else a building in the town the party is in, where it stands.
     let building: { id: string; placeId?: string; name?: string } | undefined;
-    let placeKey: string;
-    if (body.place) {
+    let placeKey: string | undefined;
+    let below: WorldTownBelow | null = null;
+    if (body.below) {
+      const found = await townOf(chatId, meta, world);
+      below = worldTownBelow(world, found?.town.settlementId);
+      if (!below) return new GameRouteRefusal(400, { error: "There is no going down here." });
+      building = { id: below.settlementId, name: below.name };
+    } else if (body.place) {
       const { here, locks } = await overworldPlace(chatId, meta, world);
       if (here !== body.place || !worldIsSite(world, body.place))
         return new GameRouteRefusal(400, { error: "The party is not there." });
@@ -597,8 +612,9 @@ export function createGamePlaces(db: DB) {
     // A map made for the place by hand is the one gone down into; else one laid out
     // from its name, for a place whose words say it is one to go down into.
     const hand = building?.placeId ? worldPlaceMap(world, building.placeId) : null;
-    const set =
-      building && name
+    const set = below
+      ? dungeonSetFor(undefined, family, below.set)
+      : building && name
         ? place?.dungeon
           ? namedDungeonSet({ name, ...place.dungeon }, family)
           : (dungeonSetForPlace({ name, tags: place?.tags }, family) ??
@@ -610,7 +626,8 @@ export function createGamePlaces(db: DB) {
     const planContext = await dungeonPlanContext({ world, meta, name, placeId: building.placeId });
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       const current = gameDungeonMapFromMetadata(fresh);
-      if (current?.place === placeKey) {
+      // (what lies under a town is known by its name, as the Game Master opens it)
+      if (current && (placeKey ? current.place === placeKey : current.name.toLowerCase() === name.toLowerCase())) {
         map = current;
         return { gameDungeonView: "map" };
       }
@@ -624,7 +641,7 @@ export function createGamePlaces(db: DB) {
             name,
             set,
             crypto.randomUUID(),
-            placeKey,
+            placeKey ?? building.id,
             (person) => worldCast(world, person.replace(/-e?\d+$/u, "")).find((each) => each.id === person)?.name,
           ),
         );
@@ -633,14 +650,22 @@ export function createGamePlaces(db: DB) {
       } else {
         // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
         map = {
-          ...gameDungeonSiteMap({
-            setId: set.id,
-            name,
-            siteSeed: gameDungeonSeed(chatId, name),
-            id: crypto.randomUUID(),
-            ...planContext,
-          }),
-          place: placeKey,
+          ...(below
+            ? gameTownBelowMap({
+                metadata: fresh,
+                below,
+                seed: gameDungeonSeed(chatId, name),
+                id: crypto.randomUUID(),
+                way: body.way,
+              })
+            : gameDungeonSiteMap({
+                setId: set.id,
+                name,
+                siteSeed: gameDungeonSeed(chatId, name),
+                id: crypto.randomUUID(),
+                ...planContext,
+              })),
+          ...(placeKey ? { place: placeKey } : {}),
         };
       }
       return { gameDungeonMap: map, gameDungeonWalk: null, gameDungeonLeft: null, gameDungeonView: "map" };

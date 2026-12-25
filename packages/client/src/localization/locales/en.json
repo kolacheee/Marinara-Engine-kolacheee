@@ -7955,6 +7955,7 @@
   "game.town3d.home.stack": "{{count}} × {{name}}",
   "game.town3d.home.take": "Take",
   "game.town3d.home.tax": "Owned, it pays {{tax}} land tax a month.",
+  "game.town3d.near.below": "Go down into the {{name}}",
   "game.town3d.near.cart": "See to your cart",
   "game.town3d.near.cellar": "Go down to the cellar",
   "game.town3d.near.door": "Go in: {{name}}",

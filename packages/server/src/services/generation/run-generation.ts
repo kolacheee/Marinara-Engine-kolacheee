@@ -477,6 +477,8 @@ import {
   worldInterior,
   worldInteriorWords,
   worldKitArtFamily,
+  gameTownBelowMap,
+  worldTownBelowNamed,
   type WorldTownVisit,
   gameTradePlace,
   lastGamePlace,
@@ -13490,11 +13492,21 @@ export function createGenerationRunner(
                 // A building laid out to a plan reads its fate and land from the world, its traps from the rules.
                 const mapWorld = last && !last.leave ? await loadGameWorld(db, input.chatId, chatMeta) : null;
                 const leaveWorld = last?.leave ? await loadGameWorld(db, input.chatId, chatMeta) : null;
+                const mapPlace = last && !last.leave ? storyDungeonPlace(mapWorld, last.name) : undefined;
+                // The town's own sewers, whatever the story calls them, are the ones its manholes lead to.
+                const below =
+                  last && !last.leave && mapWorld && !mapPlace
+                    ? worldTownBelowNamed(
+                        mapWorld,
+                        (await createOverworld(db).overworldPlace(input.chatId, chatMeta, mapWorld)).here ?? undefined,
+                        last.name,
+                      )
+                    : null;
+                const mapName = below?.name ?? (last && !last.leave ? last.name : "");
                 const planContext =
                   last && !last.leave
-                    ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: last.name })
+                    ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: mapName })
                     : {};
-                const mapPlace = last && !last.leave ? storyDungeonPlace(mapWorld, last.name) : undefined;
                 await chats.patchMetadata(input.chatId, (stored) => {
                   const patch: Record<string, unknown> = {};
                   // A regeneration first puts the map back as it stood before the reply it replaced.
@@ -13519,22 +13531,32 @@ export function createGenerationRunner(
                         ...worldViewOutOf(leaveWorld, current.name, fresh),
                       });
                     }
-                  } else if (last && current?.name.toLowerCase() !== last.name.toLowerCase()) {
+                  } else if (last && current?.name.toLowerCase() !== mapName.toLowerCase()) {
                     // A map the party is already on is kept as it stands: the Game Master may name it again.
                     before = { map: current, view: fresh.gameDungeonView ?? null };
                     // One on the map keeps the look it was first told with.
                     const kept = mapWorld?.world.places.find((place) => place.id === mapPlace)?.dungeon;
-                    const set = namedDungeonSet({ ...last, ...kept }, family);
+                    const set = namedDungeonSet(
+                      { ...last, name: mapName, ...kept, ...(below ? { set: below.set } : {}) },
+                      family,
+                    );
                     Object.assign(patch, {
                       // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
                       gameDungeonMap: {
-                        ...gameDungeonSiteMap({
-                          setId: set.id,
-                          name: last.name,
-                          siteSeed: gameDungeonSeed(input.chatId, last.name),
-                          id: crypto.randomUUID(),
-                          ...planContext,
-                        }),
+                        ...(below
+                          ? gameTownBelowMap({
+                              metadata: fresh,
+                              below,
+                              seed: gameDungeonSeed(input.chatId, mapName),
+                              id: crypto.randomUUID(),
+                            })
+                          : gameDungeonSiteMap({
+                              setId: set.id,
+                              name: mapName,
+                              siteSeed: gameDungeonSeed(input.chatId, mapName),
+                              id: crypto.randomUUID(),
+                              ...planContext,
+                            })),
                         ...(mapPlace ? { place: mapPlace } : {}),
                       },
                       gameDungeonWalk: null,

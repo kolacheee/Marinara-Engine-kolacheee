@@ -166,6 +166,11 @@ import {
   worldTownSpotFromMetadata,
   worldTownVisitFromMetadata,
   worldTownWork,
+  worldTownBelow,
+  worldTownBelowKeptSchema,
+  worldTownBelowLine,
+  worldTownStreetsKept,
+  worldTownStreetsKeptWith,
   companyCartAsk,
   companyPropertyAsk,
   companySellPieces,
@@ -281,6 +286,8 @@ export const saveTownHd2dSchema = z
     spot: worldTownHd2dSpotSchema.optional(),
     brief: worldTownHd2dBriefSchema.optional(),
     kept: worldTownHd2dKeptSchema.optional(),
+    /** The town's streets, for the tunnels under it. */
+    below: worldTownBelowKeptSchema.optional(),
   })
   .strict();
 export const roamOverworldSchema = z.object({
@@ -2724,6 +2731,7 @@ export function createOverworld(db: DB) {
       ...(body.kept
         ? { gameTownHd2dKept: worldTownHd2dKeptWith(worldTownHd2dKeptFromMetadata(fresh), body.kept) }
         : {}),
+      ...(body.below ? { gameTownBelow: worldTownStreetsKeptWith(worldTownStreetsKept(fresh), body.below) } : {}),
     }));
     if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
     return { ok: true };
@@ -2785,8 +2793,10 @@ export function createOverworld(db: DB) {
     const parcels = orders.length
       ? `Ordered online and paid for, to be picked up at the parcel lockers here: ${orders.map((order) => `${order.count} × ${order.item} (${order.due <= clockOf(meta) ? "ready now" : "still on its way"})`).join(", ")}.`
       : "";
+    const below = town ? worldTownBelow(world, town.id) : null;
     return [
       prices,
+      below ? worldTownBelowLine(below, town!.name) : "",
       parcels,
       rides,
       stock,

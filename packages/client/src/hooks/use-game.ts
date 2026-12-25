@@ -60,6 +60,7 @@ import type {
   WorldTownHd2dSpot,
   WorldTownHd2dBrief,
   WorldTownHd2dSpec,
+  WorldTownBelowKept,
   WorldTownHd2dKept,
   WorldTownHd2dChronicle,
   WorldHome,
@@ -1703,11 +1704,13 @@ export function useTownHd2dSave() {
       spot?: WorldTownHd2dSpot;
       brief?: WorldTownHd2dBrief;
       kept?: WorldTownHd2dKept;
+      below?: WorldTownBelowKept;
     }) =>
       api.post<{ ok: true }>(`/game/${data.chatId}/town/hd2d`, {
         ...(data.spot ? { spot: data.spot } : {}),
         ...(data.brief ? { brief: data.brief } : {}),
         ...(data.kept ? { kept: data.kept } : {}),
+        ...(data.below ? { below: data.below } : {}),
       }),
   });
 }
@@ -1769,9 +1772,10 @@ export function useDungeonLeave() {
   return useMutation({
     mutationFn: (data: { chatId: string; map: string }) =>
       api.post<{ left: string }>(`/game/${data.chatId}/map/leave`, { map: data.map }),
-    onSettled: (_res, _error, variables) => {
-      qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
-      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    onSettled: async (_res, _error, variables) => {
+      // The chat first: a ladder up into a town says where in it the party stands before the town is drawn.
+      await qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      await qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
     },
   });
 }
@@ -1795,10 +1799,14 @@ export function useDungeonStairs() {
 export function useDungeonEnter() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; at?: string; place?: string }) =>
+    mutationFn: (data: { chatId: string; at?: string; place?: string; below?: true; way?: number }) =>
       api.post<{ map: GameDungeonMap }>(
         `/game/${data.chatId}/map/enter`,
-        data.place ? { place: data.place } : { at: data.at },
+        data.below
+          ? { below: true, ...(data.way === undefined ? {} : { way: data.way }) }
+          : data.place
+            ? { place: data.place }
+            : { at: data.at },
       ),
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });

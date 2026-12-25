@@ -33,7 +33,8 @@ const NEAR_CELLS = 2;
 const FAR_CELLS = 40;
 
 /** Places under or inside a town, which stay in it. */
-const IN_TOWN = /\b(?:sewers?|crypts?|catacombs?|cellars?|vaults?|basements?|undercity|undercroft|subway|metro)\b/iu;
+const IN_TOWN =
+  /\b(?:sewers?|crypts?|catacombs?|cellars?|vaults?|basements?|undercity|undercroft|subway|metro|drains|service levels)\b/iu;
 export const worldDungeonStaysInTown = (name: string, kind: string | undefined) =>
   kind === "station" || IN_TOWN.test(name);
 

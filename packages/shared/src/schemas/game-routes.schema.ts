@@ -842,8 +842,18 @@ export const gameRouteMapWalkBodySchema = z.object({
 export const gameRouteMapLeaveBodySchema = z.object({ map: z.string().min(1).max(80) });
 
 export const gameRouteMapEnterBodySchema = z
-  .object({ at: z.string().min(1).max(16).optional(), place: z.string().min(1).max(16).optional() })
-  .refine((value) => Boolean(value.at) !== Boolean(value.place), "A building in town or a site, one of them");
+  .object({
+    at: z.string().min(1).max(16).optional(),
+    place: z.string().min(1).max(16).optional(),
+    /** Down a manhole or a grate of the town the party is in. */
+    below: z.literal(true).optional(),
+    /** Which of them, by its number in the town's kept street plan (town-sewer.ts). */
+    way: z.number().int().min(0).max(23).optional(),
+  })
+  .refine(
+    (value) => [value.at, value.place, value.below].filter(Boolean).length === 1,
+    "A building in town, a site or what lies under the town, one of them",
+  );
 
 export const gameRouteWorldTownQuerySchema = z.object({ settlement: z.string().min(1).max(16) });
 

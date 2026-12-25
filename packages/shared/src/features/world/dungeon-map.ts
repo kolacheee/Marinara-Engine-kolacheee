@@ -294,7 +294,7 @@ export interface DungeonMap {
   blocked?: ReadonlySet<number>;
 }
 
-function mulberry32(seed: number): () => number {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -378,7 +378,7 @@ function carveRoom(ground: DungeonGround[], width: number, room: DungeonRoom) {
     for (let x = room.x; x < room.x + room.w; x++) ground[y * width + x] = "floor";
 }
 
-function carveCorridor(
+export function carveCorridor(
   ground: DungeonGround[],
   width: number,
   a: { x: number; y: number },
@@ -508,7 +508,7 @@ function caveRooms(ground: DungeonGround[], width: number, height: number): Dung
 }
 
 /** Whether every floor cell is one area, four ways. */
-function floorConnected(ground: DungeonGround[], width: number): boolean {
+export function floorConnected(ground: DungeonGround[], width: number): boolean {
   const first = ground.indexOf("floor");
   if (first < 0) return true;
   const seen = new Uint8Array(ground.length);
@@ -561,6 +561,22 @@ export function generateDungeonMap(setId: string, seed: number, size: DungeonMap
       carveCorridor(ground, width, here, centre(nearest), set.kind === "station", random);
     }
   }
+  return finishDungeonMap({ set: set.id, seed, width, height, ground, rooms, random });
+}
+
+/** Pools, walls, the way in and the props of a place whose floor is laid out. */
+export function finishDungeonMap(input: {
+  set: string;
+  seed: number;
+  width: number;
+  height: number;
+  ground: DungeonGround[];
+  rooms: DungeonRoom[];
+  random: () => number;
+  /** Its ways out where they are given, the first the way in (the ladders under a town). */
+  exits?: ReadonlyArray<{ x: number; y: number }>;
+}): DungeonMap {
+  const { width, height, ground, rooms, random, exits } = input;
   // Liquid: a pool inside some rooms, never on their edge, so a room stays walkable round it.
   for (const room of rooms) {
     if (room.w < 5 || room.h < 5 || random() > 0.35) continue;
@@ -590,8 +606,8 @@ export function generateDungeonMap(setId: string, seed: number, size: DungeonMap
       if (near) ground[y * width + x] = "wall";
     }
   const map: DungeonMap = {
-    set: set.id,
-    seed,
+    set: input.set,
+    seed: input.seed,
     width,
     height,
     ground,
@@ -612,9 +628,10 @@ export function generateDungeonMap(setId: string, seed: number, size: DungeonMap
       }
     return first;
   };
-  const way = (rooms[0] && firstFloor(rooms[0])) ?? { x: Math.floor(width / 2), y: Math.floor(height / 2) };
+  const way = exits?.[0] ??
+    (rooms[0] && firstFloor(rooms[0])) ?? { x: Math.floor(width / 2), y: Math.floor(height / 2) };
   map.entrance = way;
-  map.props[at(map, way.x, way.y)] = DUNGEON_EXIT_PROP;
+  for (const exit of exits ?? [way]) map.props[at(map, exit.x, exit.y)] = DUNGEON_EXIT_PROP;
   // Props: a few per room against its walls, never closing a way through (checked by walking).
   const reachable = () => {
     let n = 0;
@@ -852,6 +869,28 @@ export const gameDungeonMapSchema = z
       .array(z.object({ x: z.number().int(), y: z.number().int(), w: z.number().int(), h: z.number().int() }).strict())
       .max(40),
     entrance: z.object({ x: z.number().int(), y: z.number().int() }).strict(),
+    /** The tunnels under a town (town-sewer.ts): whose they are, and where each ladder comes up in its streets. */
+    under: z
+      .object({
+        settlementId: z.string().min(1).max(16),
+        ways: z
+          .array(
+            z
+              .object({
+                x: z.number().int(),
+                y: z.number().int(),
+                c: z.number().int().min(0).max(4096),
+                tx: z.number(),
+                ty: z.number(),
+                near: z.string().max(60),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(24),
+      })
+      .strict()
+      .optional(),
     /** Where the party stands. */
     at: z.object({ x: z.number().int(), y: z.number().int() }).strict(),
   })
@@ -1271,7 +1310,15 @@ export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): st
       }`
     : "";
   const areaName = (n: number) => (n && map.roomInfo?.[n - 1] ? ` (${map.roomInfo[n - 1]!.name})` : "");
-  return `MAP: ${map.name}.${floors}${planned} ${dungeonMapWords(cells)} The party is ${where}${areaName(area)}${
+  // The tunnels under a town: they follow its streets, and each ladder comes up somewhere else.
+  const ladder = map.under?.ways.find((way) => way.x === map.at.x && way.y === map.at.y);
+  const byName = [...new Set((map.under?.ways ?? []).flatMap((way) => (way.near ? [way.near] : [])))];
+  const under = map.under
+    ? ` These tunnels run under the town's own streets, with ${map.under.ways.length} ladder${map.under.ways.length === 1 ? "" : "s"} up into it${byName.length ? `, some near ${byName.slice(0, 6).join(", ")}` : ""}.${
+        ladder ? ` The party is at a ladder that comes up ${ladder.near ? `by ${ladder.near}` : "in a street"}.` : ""
+      }`
+    : "";
+  return `MAP: ${map.name}.${floors}${planned} ${dungeonMapWords(cells)}${under} The party is ${where}${areaName(area)}${
     gameDungeonOnWayDown(map) ? ", at the way down" : gameDungeonOnWayUp(map) ? ", at the way up" : ""
   }.${here.length ? ` Here now: ${here.join("; ")}.` : ""}`;
 }

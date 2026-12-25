@@ -26,6 +26,7 @@ import { planGate, planMill, planSmelter } from './works.js';
 import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './models.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
+import { streetsBelow } from './gen2/below.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
 import { has3dFolk, townFolk } from './folk3d/town-folk.js';
 import { pastimes } from './folk3d/pastimes.js';
@@ -1162,6 +1163,20 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (S.statue) { let best = null; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const d = Math.hypot(x + .5 - midSq[0], y + .5 - midSq[1]);
       if (at(x, y) === 'square' && (!best || d < best[2]) && clearAt(x + .5, y + .5, .9) && !inGh(x + .5, y + .5, 1) && !nearDoor(x + .5, y + .5, 2.2)) best = [x + .5, y + .5, d]; }
     if (best) place('statue', best[0], best[1], 0, 1.15); }
+  // the ways down to what lies under the town (shared world/below.ts): the town's plan says where they are (gen2/below.js);
+  // each stands on the nearest ground of a street clear of doors, stalls and carts
+  const waysDown = [];
+  if (S.below) { const RD = new Set(['street', 'main', 'road', 'lane', 'alley', 'square']), win = P.win || spec.win || [0, 0], T = townOf(g2spec()), cell = win[1] * T.maps[0] + win[0];
+    (streetsBelow(T)?.ways || []).forEach((way, index) => { if (way.c !== cell) return; let best = null;
+      for (let y = Math.max(2, Math.floor(way.ty) - 9); y < Math.min(MH - 2, way.ty + 9); y++) for (let x = Math.max(2, Math.floor(way.tx) - 9); x < Math.min(MW - 2, way.tx + 9); x++) { if (!RD.has(at(x, y))) continue; const px = x + .5, pz = y + .5, d = Math.hypot(px - way.tx, pz - way.ty);
+        if ((best && d >= best[2]) || !clearAt(px, pz, .6) || inGh(px, pz, .8) || nearDoor(px, pz, 1.5) || stallSpots.some(([a, b]) => Math.hypot(a - px, b - pz) < 2)) continue; best = [px, pz, d]; }
+      if (best) waysDown.push([best[0], best[1], index]); });
+    for (const [x, z] of waysDown) {
+      const M = (a, b, c) => new THREE.Matrix4().makeTranslation(a, b, c), disc = (k, r0, h, y) => geo(k, new THREE.CylinderGeometry(r0, r0, h, 20), M(x, y, z));
+      if (S.below === 'manhole') { disc('stone', .5, .03, .015); disc('iron', .41, .03, .035); for (let k = -2; k <= 2; k++) cube('dark', x - .24, .05, z + k * .11 - .02, x + .24, .056, z + k * .11 + .02, 16, 16, ''); }
+      else if (S.below === 'well') { geo('stone', new THREE.CylinderGeometry(.5, .56, .5, 10, 1, true), M(x, .25, z)); geo('stone', new THREE.TorusGeometry(.5, .07, 5, 10).rotateX(Math.PI / 2), M(x, .5, z)); disc('dark', .47, .02, .36); for (const sg of [-1, 1]) cube('beam', x + sg * .56 - .04, 0, z - .04, x + sg * .56 + .04, 1.35, z + .04, 16, 16, ''); cube('beam', x - .62, 1.35, z - .05, x + .62, 1.43, z + .05, 16, 16, ''); solids.push([x - .55, z - .5, x + .55, z + .5]); }
+      else { const hatch = S.below === 'hatch'; cube(hatch ? 'cloth_ochre' : 'stone', x - .52, 0, z - .52, x + .52, .03, z + .52, 32, 32, ''); cube('dark', x - .42, .03, z - .42, x + .42, .036, z + .42, 32, 32, '');
+        if (hatch) { cube('iron', x - .4, .036, z - .4, x + .4, .06, z + .4, 32, 32, ''); cube('lamp', x - .34, .06, z + .3, x + .34, .068, z + .34, 16, 16, ''); } else for (let k = -3; k <= 3; k++) { cube('iron', x + k * .12 - .022, .036, z - .42, x + k * .12 + .022, .06, z + .42, 16, 16, ''); if (k % 3 === 0) cube('iron', x - .42, .04, z + k * .12 - .022, x + .42, .062, z + k * .12 + .022, 16, 16, ''); } } } }
   // a feast day (the calendar, 2026-12-25): poles about the middle of the square, strings of flags and lanterns between them
   if (S.feast) { const CL = ['cloth_red', 'cloth_ochre', 'cloth_teal', 'cloth_green', 'cloth_linen'], poles = [];
     for (let R = 3; R <= 9 && poles.length < 8; R += 1.5) for (let k = 0; k < 10 && poles.length < 8; k++) { const a = k * Math.PI / 5 + R, x = midSq[0] + Math.cos(a) * R, z = midSq[1] + Math.sin(a) * R;
@@ -1770,7 +1785,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells };
+  return { ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells, waysDown };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -2280,11 +2295,13 @@ function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav || IN) {
 }
 function inward(h) { const [dx, dy] = h.door; if (dy < h.y) return [0, 1]; if (dy > h.y + h.d) return [0, -1]; if (dx < h.x) return [1, 0]; if (dx > h.x + h.w) return [-1, 0]; const ax = h.x + h.w / 2 - dx, ay = h.y + h.d / 2 - dy; return Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]; }
 function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD; for (const h of world.P.HOUSES || []) { if (!h.cellarAt) continue; const d = Math.hypot(h.cellarAt[0] - L.pos.x, h.cellarAt[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
+/** A manhole, a grate or a well the party stands by. */
+const wayDownNear = (maxD = .95) => (world.waysDown || []).find(([x, z]) => Math.hypot(x - world.lead.pos.x, z - world.lead.pos.y) < maxD);
 // Who E speaks to with no door at hand (Codex playtests: folk and stalls did nothing): a stall's keeper, a guard, a
 // passer-by. The story is told of it; the Game Master plays them.
 // What E does where the party stands: down the cellar steps, in at the door, or up to whoever is near.
 function useHere() {
-  if (!IN) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); return true; } const h = doorNear(1.0); if (h) { enterHouse(h); return true; } }
+  if (!IN) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); return true; } const h = doorNear(1.0); if (h) { enterHouse(h); return true; } { const down = wayDownNear(); if (down) { opts.onBelow?.(down[2]); return true; } } }
   const who = IN ? talkIndoors() : talkNear(); if (!who) return false; opts.onTalk?.(who); return true; }
 // The line over the scene that says what is at hand. Each part is a button, so a phone can press what a keyboard types.
 let promptKey = '', talkTicks = 0;
@@ -2296,6 +2313,7 @@ function promptTalk(who) { const goods = who && (who.kind === 'stall' || who.kin
   showPrompt(who && (goods || opts.canTalk?.() !== false) ? [[who.kind === 'stall' && who.shut ? 'stallShut' : who.kind === 'company' ? `own_${who.what || 'stall'}` : who.kind === 'stall' || who.kind === 'guard' || who.kind === 'guest' ? who.kind : 'person', who.name ?? null, who.kind === 'stall' && who.shut ? null : 'KeyE']] : null); }
 function promptOutdoors() { const c = flapNear(.55); if (c) return showPrompt([['cellar', null, 'KeyE']]);
   const h = doorNear(1.0); if (h) return showPrompt([['door', doorInfo(h).label, 'KeyE']]);   // a door in a side wall is easy to miss: which one is at hand, and how to go in
+  if (wayDownNear()) return showPrompt([['below', null, 'KeyE']]);
   if (talkTurn()) promptTalk(talkNear()); }
 function talkNear() { const W = world; if (!W || !W.lead) return null; const met = guestNear(W, W); const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
   for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
@@ -2352,7 +2370,7 @@ function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k 
 const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, talkIndoors, fillRoom, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
 setWeather(S.weather || 'clear');
 
-Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, hq: opts.hq ?? S.hq });
+Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, below: opts.below || null, hq: opts.hq ?? S.hq });
 S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 load(opts.arriveAt || null);
@@ -2367,6 +2385,8 @@ const api = {
   setWeather(w) { setWeather(w || 'clear'); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },
   pause(v) { paused = !!v; keys.clear(); },
+  /** The town's streets, for the tunnels under it. */
+  streets() { return streetsBelow(townOf(g2spec())); },
   /** The party's walk sheets, one per member (null: the plain figure). A room takes them at the next door. */
   setPartySheets(sheets) { partySheets = sheets ?? null; if (world?.figures) for (const W of new Set([world, ...worlds.values()])) dressParty(W); },
   /** Those the story has before the party just now: [{ name, sheet }], and the turn that told of them. */
