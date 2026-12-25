@@ -1564,7 +1564,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
     return { m, sh, h, cell: [...start], pos: new THREE.Vector2(start[0] + .5, start[1] + .5), queue: [] }; };
-  const figures = PARTY_FIGURES.map((n) => partyFigure(mkChar(n))), party = [...figures], lead = markLead(party[0]);
+  const figure = () => partyFigure(mkChar(PARTY_FIGURES[1])), figures = PARTY_FIGURES.map((n) => partyFigure(mkChar(n))), party = [...figures], lead = markLead(party[0]);
   const folk = [];
   { // (they stand in for nobody until their drawing is in)
     const stand = (cell, x, z, role) => { const C = mkCharT(null, cell, 1.15, [CELL_W * PX, CELL_H * PX]); C.pos.set(x, z); C.home = null; C[role] = true; C.wait = 0; C.tex = null; C.away = true; folk.push(C);
@@ -1759,7 +1759,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells };
+  return { ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -1813,6 +1813,35 @@ const readCompany = (c) => { fieldMap = null; company = { rooms: new Map(c?.room
 readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
 const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; return c && ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
+// Those the story has before the party (the ones its last turn had speak): they stand by the leader once the party has
+// come to rest, face it while it is near, and stay there until the story goes on. (Sonnet wuxia playtest, 2026-12-25: the
+// people the player was talking to were nowhere to be seen in the town.)
+const guests = { list: [], turn: null, home: null, spots: new Map() };   // home: the map or the room they stand in
+const guestHome = () => (IN ? 'in ' + doorKey(IN.h) + ' ' + IN.W.f : 'out ' + wkey(world.gx, world.gy));
+function dropGuest(H, C) { H.guests.splice(H.guests.indexOf(C), 1); C.m.removeFromParent(); C.sh.removeFromParent(); dropFigure(C); C.m.geometry.dispose(); C.m.material.dispose(); C.sh.geometry.dispose(); C.sh.material.dispose(); }
+function setGuests(list, turn) {
+  guests.list = [...(list || [])].slice(0, 4);
+  const fresh = turn !== guests.turn; if (fresh) { guests.turn = turn; guests.home = null; guests.spots.clear(); }
+  for (const H of [IN, ...new Set([world, ...worlds.values()])]) for (const C of [...(H?.guests || [])]) { const g = (!fresh || H === (IN ?? world)) && guests.list.find((q) => q.name === C.name); if (g) setFigureSheet(C, g.sheet); else dropGuest(H, C); } }
+/** Room for one of them round the leader: in front to either side first, a straight few steps away. */
+function guestSpot(H, walk, taken, { x, y } = walk.lead.pos) { const r = IN ? undefined : .3, lift = (px, py) => (IN ? 0 : Math.abs(walk.hAt(px, py) - walk.hAt(x, y)));
+  for (const far of [1.25, 1.6, 2, .95, 2.5]) for (const a of [.1, .9, -.12, 1.12, .3, .7, -.3, 1.3, 1.5]) { const cx = Math.cos(a * Math.PI), cy = Math.sin(a * Math.PI), to = [x + cx * far, y + cy * far]; let ok = !taken.some((T) => Math.hypot(T[0] - to[0], T[1] - to[1]) < .72);
+    for (let d = .3; ok && d <= far + .01; d += .15) ok = !walk.hits(x + cx * d, y + cy * d, r) && lift(x + cx * d, y + cy * d) < .5; if (ok) return to; }
+  return null; }
+function tickGuests(H, walk, dt) { H.guests ??= []; if (!guests.list.length && !H.guests.length) return; const L = walk.lead, still = !L.moving && !L.queue?.length && !walk.queue?.length && !walk.goIn && !walk.pending && !walk.exiting && goingTo == null;
+  H.calm = still ? (H.calm ?? 0) + dt : 0; const here = guestHome();
+  if (H.calm > (IN ? .7 : 1.6) && (guests.home === null || guests.home === here)) {
+    // the story went on: whoever is still by the party stays where they stand, the others come to it
+    if (guests.home === null) { guests.home = here; for (const C of H.guests) if (Math.hypot(C.pos.x - L.pos.x, C.pos.y - L.pos.y) < 3.2) guests.spots.set(C.name, [C.pos.x, C.pos.y]); }
+    for (const g of guests.list) { let C = H.guests.find((q) => q.name === g.name); if (C && guests.spots.has(g.name)) continue;
+      const at = guests.spots.get(g.name) ?? (() => { const taken = [...walk.party, ...H.guests.filter((q) => q !== C)].map((q) => [q.pos.x, q.pos.y]); let to = guestSpot(H, walk, taken); for (const q of H.guests) to ??= q !== C && guests.spots.has(q.name) ? guestSpot(H, walk, taken, q.pos) : null; return to; })(); if (!at) { H.calm = -1.5; continue; }   // no room just here: looked for again in a while
+      if (!C) { C = Object.assign(walk.figure(), { name: g.name }); if (!IN) world.root.add(C.m, C.sh); setFigureSheet(C, g.sheet); H.guests.push(C); }
+      C.pos.set(...at); C.last.copy(C.pos); C.f = IN ? walk.f : 0; guests.spots.set(g.name, at); turnGuest(C, L.pos, 1); } }
+  H.guests.forEach((C, i) => { if (Math.hypot(C.pos.x - L.pos.x, C.pos.y - L.pos.y) < 4) turnGuest(C, L.pos, Math.min(1, dt * 6)); const gy = IN ? 0 : walk.hAt(C.pos.x, C.pos.y); C.m.visible = C.sh.visible = !IN || C.f === walk.f;
+    C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 5), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }); }
+function turnGuest(C, to, k) { const dx = to.x - C.pos.x, dy = to.y - C.pos.y; C.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; if (C.body) { const by = Math.atan2(dx, dy) - C.body.turn; C.body.turn += Math.atan2(Math.sin(by), Math.cos(by)) * k; } }
+/** The one of them the party stands by. */
+function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of H?.guests || []) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
 function dressVenues(W) {
   if (W.fronts) { W.fronts.traverse((o) => o.geometry?.dispose?.()); W.fronts.removeFromParent(); W.fronts = null; }
   if (!venues.size && !company.rooms.size) return;
@@ -1844,7 +1873,7 @@ function dressCompany(W) {
     if (kind !== 'field') { const b = [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
   W.goods = new THREE.Group(); mergeStill(all, W.goods); const glass = []; all.traverse((o) => { if (o.isMesh) glass.push(o); }); for (const o of glass) W.goods.attach(o);   // the dome's glass is not joined
   W.root.add(W.goods); }
-function dispose(W) { W.figures?.forEach(dropFigure); W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose?.(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
+function dispose(W) { W.figures?.forEach(dropFigure); W.guests?.forEach(dropFigure); W.guests = null; W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose?.(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
@@ -1957,7 +1986,7 @@ function restSpots(W, count) {
   let side = null;   // the shortest way to something that stands: a house front, a wall, a rail
   for (let k = 0; k < 8; k++) { const ax = Math.cos(k * Math.PI / 4), ay = Math.sin(k * Math.PI / 4); let d = 0; while (d < 4 && free(x + ax * (d + .2), y + ay * (d + .2))) d += .2;
     if (d < 4 && (!side || d < side.d)) side = { ax, ay, d }; }
-  const near = side && side.d > .3 ? side : { ax: 0, ay: -1, d: .7 }, taken = [];
+  const near = side && side.d > .3 ? side : { ax: 0, ay: -1, d: .7 }, taken = (W.guests || []).map((C) => [C.pos.x, C.pos.y]);
   return W.party.slice(1, count + 1).map((C) => { let best = null;
     for (const out of [near.d, near.d - .5, near.d - 1]) for (const along of [0, .9, -.9, 1.8, -1.8, 2.7, -2.7]) { if (out < 0 && side) continue;
       const to = [x + near.ax * out - near.ay * along, y + near.ay * out + near.ax * along]; if (Math.hypot(to[0] - x, to[1] - y) < .65 || taken.some((T) => Math.hypot(T[0] - to[0], T[1] - to[1]) < .65) || !reach(C.pos, to)) continue;
@@ -1981,6 +2010,17 @@ function goTo(plot, inside = false) {
   const cell = cellAtG(Math.floor(lot.x / MW), Math.floor(lot.y / MH));
   if (cell === S.tcell && standAt(plot)) { atDoor(plot); tick(0, true); cam.position.copy(camGoal()); save(); return true; }
   goingTo = plot; S.tcell = cell; load(null); return true; }
+
+/** What ground a name speaks of, the likeliest first. */
+const SPOT_GROUND = [[/pier|jetty/i, ['pier', 'quay', 'beach']], [/quay|dock|harbou?r|wharf|waterfront|riverside/i, ['quay', 'pier', 'beach']], [/beach|shore/i, ['beach', 'quay']], [/square|plaza|market|bazaar|cross$/i, ['square', 'main']], [/bridge/i, ['bridge']], [/gate$/i, ['gate']], [/park|garden|field|green$/i, ['field', 'yard', 'out']], [/churchyard|cemetery|graveyard/i, ['yardC']], [/avenue|boulevard|high street/i, ['main', 'street']]];
+/** To a part of the town the story named: ground of its kind, the same spot each time; else some street of its own. */
+function goToSpot(name) {
+  if (!world || goingTo != null || !name) return; if (IN) leaveHouse();
+  const W = world, g = W.P.g, L = W.lead, kinds = [...(SPOT_GROUND.find(([re]) => re.test(name))?.[1] ?? []), 'streets']; let n = 7; for (const c of name.toLowerCase()) n = (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0;
+  for (const kind of kinds) { const cells = []; for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) { const k = g[W.I(x, y)]; if (kind === 'gate' ? W.where(x, y) === 'Town gate' || (W.P.gates || []).some((G) => (G.dir === 's' || G.dir === 'n') && Math.abs(x - G.u - 1.5) < 2 && Math.abs(y - G.line) < 3 && k !== 'wall') : kind === 'streets' ? k === 'street' || k === 'lane' || k === 'alley' || k === 'main' : k === kind) if (W.cellFree(x, y) && W.cellFree(x + 1, y) && W.cellFree(x, y + 1)) cells.push([x, y]); }
+    if (!cells.length) continue;
+    const at = kind === 'square' ? (() => { const mx = cells.reduce((s, c) => s + c[0], 0) / cells.length, my = cells.reduce((s, c) => s + c[1], 0) / cells.length; return cells.reduce((b, c) => (Math.hypot(c[0] - mx, c[1] - my) < Math.hypot(b[0] - mx, b[1] - my) ? c : b)); })() : cells[n % cells.length], c = W.nearFree(...at);
+    W.told = { name, x: c[0] + .5, y: c[1] + .5 }; keys.clear(); L.pos.set(c[0] + .5, c[1] + .5); L.queue = []; W.trail = []; W.leftDoor = null; setBeside(.4, .1); lastCell = null; tick(0, true); cam.position.copy(camGoal()); save(); return; } }
 
 function load(arriveAt) {
   $('busy')?.classList.remove('off');
@@ -2128,11 +2168,12 @@ function tick(dt, force) {
   if (opts.clock !== false) S.hour = (S.hour + dt / 60) % 24;   // one game minute a second
   if (S.day !== (S.hour >= 6 && S.hour < 20)) turnDay();
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
-  W.crowd.update(Math.min(dt, .05), W.party.map((C) => C.pos), S.hour);
+  W.guests ??= []; if (!IN) tickGuests(W, W, dt);
+  W.crowd.update(Math.min(dt, .05), [...W.party, ...W.guests].map((C) => C.pos), S.hour);
   W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
   { const hl = W.hAt(L.pos.x, L.pos.y); W.camY = force || W.camY === undefined ? hl : W.camY + (hl - W.camY) * Math.min(1, dt * 3); }
   const cellKey = W.I(L.cell[0], L.cell[1]); if (force || cellKey !== lastCell) { W.assign(L.pos.x, L.pos.y); lastCell = cellKey;
-    { const qa = W.P.nav && W.P.nav.quarterAt(L.cell[0], L.cell[1]); opts.onWhere?.({ where: NM(W.where(L.cell[0], L.cell[1])), quarter: qa ? NM(qa.name) : null, trade: qa ? NM(qa.trade) : null }); $('where').innerHTML = `${NM(W.where(L.cell[0], L.cell[1]))}<small>${qa ? `${NM(qa.name)}, ${NM(qa.trade)} · ` : ''}${S.season[0].toUpperCase() + S.season.slice(1)}, <span data-h2="clock"></span></small>`; } W.lastMin = -1; drawSky(W); }
+    { const told = W.told && Math.hypot(W.told.x - L.pos.x, W.told.y - L.pos.y) < 10 ? W.told.name : null, qa = told ? { name: told, trade: null } : W.P.nav && W.P.nav.quarterAt(L.cell[0], L.cell[1]); opts.onWhere?.({ where: NM(W.where(L.cell[0], L.cell[1])), quarter: qa ? NM(qa.name) : null, trade: qa ? NM(qa.trade) : null }); $('where').innerHTML = `${NM(W.where(L.cell[0], L.cell[1]))}<small>${qa ? `${NM(qa.name)}, ${NM(qa.trade)} · ` : ''}${S.season[0].toUpperCase() + S.season.slice(1)}, <span data-h2="clock"></span></small>`; } W.lastMin = -1; drawSky(W); }
   // the sun's shadow box moves in whole cells, so its map is redrawn when it shifts and otherwise only now and then (for the people walking)
   { const sx = Math.round(L.pos.x), sy = Math.round(L.pos.y), sz = Math.round(W.camY * 2) / 2; if (sx !== sunAt[0] || sy !== sunAt[1] || sz !== sunAt[2] || force || W !== sunW) { sunAt = [sx, sy, sz]; sunW = W; sunMoved = true; }
     W.sun.position.set(sx - 8, 14 + sz, sy + 7); W.sun.target.position.set(sx, sz, sy - 2); }
@@ -2241,15 +2282,16 @@ function showPrompt(parts) { const pr = $('prompt'), key = parts ? parts.map(([i
     b.addEventListener('click', () => { renderer.domElement.focus({ preventScroll: true }); if (code && !(IN && IN.W.press(code))) useHere(); }); return b; })); }
 const talkTurn = () => talkTicks++ % 8 === 0;   // who is near changes slowly: no need to look every frame
 function promptTalk(who) { const goods = who && (who.kind === 'stall' || who.kind === 'company');
-  showPrompt(who && (goods || opts.canTalk?.() !== false) ? [[who.kind === 'stall' && who.shut ? 'stallShut' : who.kind === 'company' ? `own_${who.what || 'stall'}` : who.kind === 'stall' || who.kind === 'guard' ? who.kind : 'person', null, who.kind === 'stall' && who.shut ? null : 'KeyE']] : null); }
+  showPrompt(who && (goods || opts.canTalk?.() !== false) ? [[who.kind === 'stall' && who.shut ? 'stallShut' : who.kind === 'company' ? `own_${who.what || 'stall'}` : who.kind === 'stall' || who.kind === 'guard' || who.kind === 'guest' ? who.kind : 'person', who.name ?? null, who.kind === 'stall' && who.shut ? null : 'KeyE']] : null); }
 function promptOutdoors() { const c = flapNear(.55); if (c) return showPrompt([['cellar', null, 'KeyE']]);
   const h = doorNear(1.0); if (h) return showPrompt([['door', doorInfo(h).label, 'KeyE']]);   // a door in a side wall is easy to miss: which one is at hand, and how to go in
   if (talkTurn()) promptTalk(talkNear()); }
-function talkNear() { const W = world; if (!W || !W.lead) return null; const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
+function talkNear() { const W = world; if (!W || !W.lead) return null; const met = guestNear(W, W); const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
   for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
   for (const [sx, sz] of W.stalls || []) { const shut = (W.folk || []).some((C) => C.stall && C.shut && Math.hypot(C.pos.x - sx, C.pos.y - sz) < 1.4);   // for the night: it says so
     const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here(), ...(shut && { shut }) }; } }
   for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field
+  if (met && !(best && best.kind !== 'person' && bd < .8)) return { ...met, where: here() };   // somebody of the story before a stranger, but not at a stall's very counter
   // a passer-by strolling past a stall doesn't take its place: they must stand well closer
   const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, where: here() };
   return best; }
@@ -2267,7 +2309,7 @@ function planOf(name, o) { return PLANNERS[(name === 'parish' && CHURCH_OF[opts.
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour; const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
   IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18 }); }
 /** Who stands or sits next to the party in a room: E speaks to them. */
-function talkIndoors() { const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
+function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: true, stair: null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); $('sky').hidden = true; IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
@@ -2280,7 +2322,7 @@ function enterHouse(h, o = {}) {
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
-function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
+function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
   L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; setBeside(ax / n * .3, ay / n * .3);
@@ -2291,7 +2333,7 @@ function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellar
   opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
-  W.tick(dt, [vx, vy]); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
+  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([['hatch', null, 'KeyE']]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
@@ -2315,6 +2357,8 @@ const api = {
   pause(v) { paused = !!v; keys.clear(); },
   /** The party's walk sheets, one per member (null: the plain figure). A room takes them at the next door. */
   setPartySheets(sheets) { partySheets = sheets ?? null; if (world?.figures) for (const W of new Set([world, ...worlds.values()])) dressParty(W); },
+  /** Those the story has before the party just now: [{ name, sheet }], and the turn that told of them. */
+  setGuests,
   /** Which doors lead into venues the story names: door key -> the building's words. */
   setVenues(m) { readVenues(m); for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressVenues(W); },
   /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
@@ -2322,6 +2366,8 @@ const api = {
   focus() { renderer.domElement.focus({ preventScroll: true }); },
   /** To the door of a house (its plot), a planned building (its door key) or the company's own. False when the town has none. */
   goTo,
+  /** To a part of the town by the story's name for it: ground of that kind, or a street of its own. */
+  goToSpot,
   /** Out of the building the party is in, onto the street before its door. */
   stepOut() { if (IN) leaveHouse(); },
   /** Back into the building the party stands before (its door key), as when the view is drawn anew. False when that door isn't at hand. */
@@ -2331,7 +2377,7 @@ const api = {
   setInset(px) { const v = Math.max(0, Math.round(px || 0)); if (v === insetPx) return; insetPx = v; frame(); },
   position() { if (!world) return null; const L = world.lead; return { tcell: S.tcell, x: L.pos.x, y: L.pos.y }; },
   dispose() { disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); for (const [t, ev, fn, o] of listeners) t.removeEventListener(ev, fn, o); listeners.length = 0;
-    ringGen++; if (IN) { try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
+    ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
     composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
 if (opts.debug) window.__hd2d = api;

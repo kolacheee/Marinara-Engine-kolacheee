@@ -7956,6 +7956,7 @@
   "game.town3d.near.down": "Go down",
   "game.town3d.near.field": "See to your field",
   "game.town3d.near.guard": "Talk to the guards",
+  "game.town3d.near.guest": "Talk to {{name}}",
   "game.town3d.near.ownStall": "See to your stall",
   "game.town3d.near.stall": "Trade at the stall",
   "game.town3d.near.stall_today": "Trade at the stand",

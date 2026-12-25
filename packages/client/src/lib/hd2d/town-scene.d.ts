@@ -65,7 +65,9 @@ export interface Hd2dTownOptions {
   onEnter?: (door: Hd2dDoor) => void;
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
   onTalk?: (who: {
-    kind: "stall" | "guard" | "person" | "child" | "company" | "indoors";
+    kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
+    /** Somebody of the story, by name. */
+    name?: string;
     /** A stall that is shut for the night. */
     shut?: boolean;
     /** Their work and what they are at just now (rounds.js). */
@@ -94,6 +96,8 @@ export interface Hd2dTownApi {
   setHq(on: boolean): void;
   pause(on: boolean): void;
   setPartySheets(sheets: readonly (string | null)[] | null): void;
+  /** Those the story has before the party just now, stood beside it; `turn`: the turn that told of them. */
+  setGuests(guests: ReadonlyArray<{ name: string; sheet: string }>, turn: string): void;
   /** Doors into venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words. */
   setVenues(venues: Iterable<readonly [string, string]> | null): void;
   setCompany(company: Hd2dCompany | null): void;
@@ -103,6 +107,8 @@ export interface Hd2dTownApi {
   goTo(to: number | string, inside?: boolean): boolean;
   /** Back into the building the party stands before (its door key), with no visit told. */
   backInside(key: string): boolean;
+  /** To a part of the town by the story's name for it (a pier, a market, a row): the same spot each time. */
+  goToSpot(name: string): void;
   /** Out of the building the party is in, onto the street before its door. */
   stepOut(): void;
   takeWalked(): number;

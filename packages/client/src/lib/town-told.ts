@@ -4,6 +4,8 @@ import { lastGamePlace } from "@marinara-engine/shared";
 export interface TownTold {
   /** The place the reply's own tag names, which wins. */
   place?: string;
+  /** The size that tag tells it with, of a settlement's. */
+  size?: string;
   /** Else the building it put on the map, then the one the player said they go to. */
   toward: string[];
   /** The buildings the reply gave a spot in the town ([world: fact="stands"]), when the player was on their way. */
@@ -50,6 +52,7 @@ export function townTold(reply: string, asked: string): TownTold {
   return {
     ...(stands.length ? { stands } : {}),
     ...(tag?.name ? { place: tag.name } : {}),
+    ...(tag?.name && tag.size ? { size: tag.size } : {}),
     toward: [mapped, going].flatMap((name) => (name?.trim() ? [name.trim()] : [])),
     inside: INSIDE.test(done.replace(/\b(?:out|back) into\b/giu, " ")),
     leaving: !tag?.newDay && LEAVING.test(done),
@@ -58,7 +61,7 @@ export function townTold(reply: string, asked: string): TownTold {
 
 /** Buildings a story goes to that every town may have. Not a square, a gate or the docks, which are no building. */
 const TOLD_BUILDING =
-  /\b(?:clinic|yamen|magistrate'?s|godowns?|granary|strongroom|counting ?house|treasury|headquarters|residence|mansion|manor|villa|monastery|abbey|pagoda|dormitory|surgery|infirmary|hospital|apothecary|pharmacy|hall|courthouse|town ?house|post|post office|office|shop|store ?room|store ?house|store|diner|cafe|café|bar|pub|saloon|tavern|inn|alehouse|teahouse|hotel|hostel|temple|church|chapel|shrine|library|archive|school|academy|workshop|smithy|forge|garage|warehouses?|bakery|bakehouse|bank|museum|theat(?:er|re)|barracks|precinct|bathhouse|parlou?r|salon|studio|barbershop|bookshop|bookstore|drugstore|tearoom|restaurant|canteen|cantina|lounge|casino|arcade|gym|dojo|lab|laboratory|embassy|consulate|registry|agency|bureau|depot|brewery|greenhouse|orphanage|boarding ?house|guild ?hall|guild ?house|laund(?:ry|romat)|launderette|supermarket|grocer(?:y|'s)?|butcher'?s|cinema|court|prison|jail|morgue|dentist'?s|pawnshop|barber'?s|tailor'?s|florist(?:'?s)?|flowers|drugs|outfitters?|haberdashery|speakeasy|night ?club|club|gallery|observatory|mill|stables?|lunch(?:eon)? ?(?:counter|room)|soda fountain)$/iu;
+  /\b(?:clinic|yamen|magistrate'?s|godowns?|granary|strongroom|counting ?house|treasury|headquarters|residence|mansion|manor|villa|monastery|abbey|pagoda|dormitory|surgery|infirmary|hospital|apothecary|pharmacy|hall|courthouse|town ?house|post|post office|office|shop|store ?room|store ?house|store|diner|cafe|café|bar|pub|saloon|tavern|inn|alehouse|teahouse|hotel|hostel|temple|church|chapel|shrine|library|archive|school|academy|workshop|smithy|forge|garage|warehouses?|bakery|bakehouse|bank|museum|theat(?:er|re)|barracks|precinct|bathhouse|parlou?r|salon|studio|barbershop|bookshop|bookstore|drugstore|tearoom|restaurant|canteen|cantina|lounge|casino|arcade|gym|dojo|lab|laboratory|embassy|consulate|registry|agency|bureau|depot|brewery|greenhouse|orphanage|boarding ?house|guild ?hall|guild ?house|laund(?:ry|romat)|launderette|supermarket|grocer(?:y|'s)?|butcher'?s|cinema|court|prison|jail|morgue|dentist'?s|pawnshop|barber'?s|tailor'?s|florist(?:'?s)?|flowers|drugs|outfitters?|haberdashery|speakeasy|night ?club|club|gallery|observatory|\p{L}*[\p{L}'’] house|(?:pump|light|glass|power|gate|boat|store|ware|bunk)house|sheds?|hangar|tower|mill|stables?|lunch(?:eon)? ?(?:counter|room)|soda fountain)$/iu;
 /** What people go into, or up to, that is no building of a town. */
 const NO_BUILDING =
   /\b(?:gates?|streets?|alley|lane|road|square|plaza|park|garden|fields?|market|docks?|harbou?r|wharf|quay|pier|bridge|woods?|forest|caves?|caverns?|mines?|pit|crypts?|tombs?|barrow|cairn|ruins?|dungeon|sewers?|tunnels?|lair|den|camp|tent|car|cab|taxi|bus|truck|van|wagon|cart|carriage|ship|boat|shuttle|train|water|river|lake|hills?|mountains?|valley|town|city|village|country(?:side)?|wilds?|north|south|east|west|them|crowd|fight|battle|night|rain|dark(?:ness)?|cold|light|rooms?|door(?:way)?|corridor|cellar|basement|attic|yard|stairs|upstairs|downstairs|counter|table|bed|back|front|work|sleep|action|cover|position|shadows?|trees|bushes|line|queue|ground|floor)$/iu;
@@ -76,8 +79,46 @@ export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string
   return /\p{L}['’]s?\s+\p{L}/u.test(name) && (!NO_BUILDING.test(name) || /\b(?:rooms?|counter)$/iu.test(name));
 }
 
+const QUARTER =
+  /(?:\b(?:pier|jetty|quays?|docks?|dockside|harbou?r|wharf|waterfront|riverside|square|plaza|markets?|bazaar|gates?|streets?|lane|alley|row|avenue|boulevard|walk|terrace|steps|bridge|park|gardens?|yards?|courtyard|ward|quarter|district|borough|block|sprawl|slums?|heights|end)|\p{Ll}(?:side|gate|town|yards?|market))$/iu;
+/** Whether the place a reply's tag names is a part of the town the party is in, out of doors: by its kind of name, or told
+ *  with the town's own size though the world knows no such place. (Sonnet post-apocalyptic playtest, 2026-12-25: "Council
+ *  Pier", "Canvas Row" and "Lowside", each told as a city, and the party stayed where it stood.) */
+export function isToldQuarter(told: TownTold, townSize: string | undefined, worldPlaces: ReadonlyArray<string>) {
+  if (!told.place || worldPlaces.some((place) => bare(place) === bare(told.place!))) return false;
+  if (told.size && townSize && told.size.toLowerCase().replace(/[\s-]+/gu, "_") === townSize) return true;
+  return QUARTER.test(told.place) && !/\b(?:road|way|trail)\b/iu.test(told.place);
+}
+
 /** The last turn each game's town has followed, so one told while the map was shown is followed when the town opens. */
 export const followedTurns = new Map<string, string>();
+
+/** The turn whose people the party has walked away from over the map, by game: they are not in the next town. */
+export const peopleLeft = new Map<string, string>();
+
+/** Who speaks and is nobody to walk up to. */
+const NO_ONE =
+  /^(?:you|narrator|narration|system|gm|game master|everyone|everybody|all|both|unknown|\?+)$|\b(?:voices?|crowd|chorus|radio|intercom|announcer|broadcast|tannoy|loudspeaker|letter|note|sign|phone|terminal|computer|recording|message)\b/iu;
+/** Words that say somebody is heard and not there. */
+const FAR_OFF =
+  /\b(?:over|on|through|from|down) (?:the|your|her|his|their|a) (?:[\p{L}]+ )?(?:phone|line|radio|comms?|comlink|intercom|speaker|loudspeaker|screen|handset|receiver|earpiece|hologram|link)\b|\b(?:voice|line) (?:crackles|buzzes)\b|\b(?:calls|rings|phones) (?:you|back)\b/iu;
+/** Those a reply has speak, who stand before the party when it ends: not the party itself, a crowd, or a voice on the line. */
+export function peopleTold(reply: string, party: ReadonlyArray<string>, most = 4): string[] {
+  const own = new Set(party.flatMap((name) => [bare(name), bare(name).split(/\s+/u)[0]!]));
+  const found = new Map<string, string>();
+  const lines = reply.split(/\n+/u);
+  lines.forEach((line, i) => {
+    const said =
+      /^\s*\[([^\]:]+)\]\s*\[(?:main|side|extra|whisper(?::[^\]]+)?)\]/iu.exec(line) ??
+      /^\s*\[([^\]:]+)\]\s*(?:\[[^\]]+\])?\s*:/iu.exec(line);
+    const name = said?.[1]?.trim();
+    if (!name || own.has(bare(name)) || found.has(bare(name)) || NO_ONE.test(name)) return;
+    const before = lines.slice(0, i).findLast((each) => each.trim() && !/^\s*\[/u.test(each)) ?? "";
+    if (FAR_OFF.test(before.slice(-240)) || FAR_OFF.test(line.replace(/["“][^"”]*["”]/gu, " "))) return;
+    found.set(bare(name), name);
+  });
+  return [...found.values()].slice(-most);
+}
 
 const STREET =
   /\b(?:alley(?:way)?|back ?street|street|lane|square|plaza|market ?place|courtyard|rooftop|quay|wharf|promenade)\b/iu;

@@ -78,7 +78,7 @@ import {
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
-import { toldInTheStreet, townTold } from "../../lib/town-told";
+import { peopleTold, toldInTheStreet, townTold } from "../../lib/town-told";
 import { chosenGameSetting } from "../../lib/game-setting";
 import { CHAT_MODE_OPTIONS } from "../chat/ChatModeSelectorModal";
 import { readBlobAsDataUrl } from "../../lib/read-file";
@@ -9923,6 +9923,14 @@ function GameSurfaceComponent({
     const asked = messages.slice(0, Math.max(0, until)).findLast((message) => message.role === "user")?.content ?? "";
     return townTold(latestAssistantMsg.content, asked);
   }, [latestAssistantMsg, messages]);
+  const partyNames = JSON.stringify([
+    ...partyMembers.map((member) => member.name),
+    ...(personaInfo?.name ? [personaInfo.name] : []),
+  ]);
+  const peopleInTown = useMemo(
+    () => (latestAssistantMsg ? peopleTold(latestAssistantMsg.content, JSON.parse(partyNames) as string[]) : []),
+    [latestAssistantMsg, partyNames],
+  );
   const storyQuests = useStoryQuests(activeChatId, narrationTurnKey(latestAssistantMsg)).data;
   const setWorldView = useCallback(
     (view: "overworld" | "scene" | "town") => updateChatMetadata.mutate({ id: activeChatId, gameWorldView: view }),
@@ -15490,6 +15498,7 @@ function GameSurfaceComponent({
                               game={view.game}
                               turnKey={view.turnKey}
                               told={toldInTown}
+                              people={peopleInTown.map((name) => ({ name, about: looksOf(name) }))}
                               time={view.time}
                               clockRunning={view.clockRunning}
                               canWalk={view.canWalk}

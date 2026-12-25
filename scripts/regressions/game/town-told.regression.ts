@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   isTaggedBuilding,
   isToldBuilding,
+  isToldQuarter,
+  peopleTold,
   toldInTheStreet,
   townDoorNamed,
   townTold,
@@ -119,4 +121,37 @@ assert.equal(townDoorNamed("Thornwick Hale", doors), undefined);
 assert.equal(toldInTheStreet("A narrow service alley beside the Deck 11 medbay, lit by one strip"), true);
 assert.equal(toldInTheStreet("The back room of a tavern on Tanner Street"), false);
 assert.equal(toldInTheStreet("A cramped cargo hold"), false);
+// those the reply has speak stand by the party; not the party, a crowd, or a voice on the line
+{
+  const reply = `Sable Wynn sets the ledger down.
+[Sable Wynn] [main] [worried]: "They came at night."
+[Dana] [main] [calm]: "How many?"
+[Crowd] [side]: "Shame!"
+[Old Hob]: "Three of them."
+[Sable Wynn] [side] [tired]: "Four."
+Your radio wakes. Over the radio, a tired woman reads out numbers.
+[Marta Ilves] [side] [flat]: "Seven. Nine."
+[place: name="The Counting House"]`;
+  assert.deepEqual(peopleTold(reply, ["Dana Reed", "Kolya"]), ["Sable Wynn", "Old Hob"]);
+  assert.deepEqual(peopleTold("Rain. Nobody speaks.", ["Dana"]), []);
+}
+// a ward, a pier or a row told as if it were a city is a part of the town the party is in
+for (const [name, size, is] of [
+  ["Council Pier", "city_state", true],
+  ["Lowside", "city state", true],
+  ["Hubcap Hill", "city_state", true],
+  ["Canvas Row", undefined, true],
+  ["Lantern Market", undefined, true],
+  ["Tiretown", "city_state", false],
+  ["Quiet Lake", undefined, false],
+  ["The steppe road", undefined, false],
+] as const)
+  assert.equal(
+    isToldQuarter({ place: name, size, toward: [], inside: false, leaving: false }, "city_state", ["Tiretown"]),
+    is,
+    name,
+  );
+assert.equal(isTaggedBuilding("The Pump House", []), true);
+assert.equal(isTaggedBuilding("Pell's Net Shed", []), true);
+assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"]', "").size, "city_state");
 console.log("town-told: ok");

@@ -6,10 +6,18 @@
 // is told by its own words. Where the party stands is kept with the game, and the town's layout is given
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
-import { followedTurns, isTaggedBuilding, isToldBuilding, townDoorNamed, type TownTold } from "../../lib/town-told";
+import {
+  followedTurns,
+  isTaggedBuilding,
+  isToldBuilding,
+  isToldQuarter,
+  peopleLeft,
+  townDoorNamed,
+  type TownTold,
+} from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { ArrowDownToLine, Dices, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
-import { GamePlaces } from "./GameHud";
+import { GamePlaces, usePersonSheets } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
 import {
@@ -68,6 +76,8 @@ interface Hd2dTownViewProps {
   turnKey: string | null;
   /** Where the latest turn left the party. */
   told?: TownTold | null;
+  /** Those the last turn had speak, and what is known of their looks. */
+  people?: ReadonlyArray<{ name: string; about?: string }>;
   time: { day: number; hour: number; minute: number } | null;
   clockRunning: boolean;
   canWalk: boolean;
@@ -153,6 +163,8 @@ function townPrompt(t: ReturnType<typeof useSettingWords>["t"], id: string, name
       return t("game.town3d.near.ownStall");
     case "guard":
       return t("game.town3d.near.guard");
+    case "guest":
+      return t("game.town3d.near.guest", { name });
     default:
       return t("game.town3d.near.talk");
   }
@@ -229,6 +241,7 @@ export function Hd2dTownView({
   chatId,
   game,
   turnKey,
+  people,
   told = null,
   time,
   clockRunning,
@@ -708,15 +721,17 @@ export function Hd2dTownView({
             }
             if (!live.current.canWalk) return;
             const label =
-              (who.kind === "indoors" || who.kind === "person" || who.kind === "child"
-                ? townsperson(who)
-                : who.kind === "company"
-                  ? `the party's own ${who.what ?? "stall"}`
-                  : who.kind === "stall"
-                    ? "a market stall and its keeper"
-                    : who.kind === "guard"
-                      ? "the guards at the gate"
-                      : "a passer-by") +
+              (who.name
+                ? who.name
+                : who.kind === "indoors" || who.kind === "person" || who.kind === "child"
+                  ? townsperson(who)
+                  : who.kind === "company"
+                    ? `the party's own ${who.what ?? "stall"}`
+                    : who.kind === "stall"
+                      ? "a market stall and its keeper"
+                      : who.kind === "guard"
+                        ? "the guards at the gate"
+                        : "a passer-by") +
               (who.building ? ` in ${who.building}` : "") +
               (who.where && who.where.toLowerCase() !== who.building?.toLowerCase() ? ` (${who.where})` : "");
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
@@ -830,6 +845,19 @@ export function Hd2dTownView({
   useEffect(() => {
     apiRef.current?.setPartySheets(partySheets);
   }, [partySheets, ready]);
+  // Those the last turn had speak stand by the party, unless it has walked away from them over the map since.
+  const sheetOf = usePersonSheets();
+  const guests = JSON.stringify(
+    peopleLeft.get(chatId) === turnKey
+      ? []
+      : (people ?? []).flatMap(({ name, about }) => {
+          const sheet = sheetOf(name, about);
+          return sheet ? [{ name, sheet }] : [];
+        }),
+  );
+  useEffect(() => {
+    if (placed) apiRef.current?.setGuests(JSON.parse(guests), turnKey ?? "");
+  }, [guests, turnKey, placed]);
   // The company's carts, stalls, fields and stations: drawn again when one is bought, moved or lost.
   const companyKey = JSON.stringify([
     town?.carts ?? 0,
@@ -940,6 +968,12 @@ export function Hd2dTownView({
       if (view.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key, inside))
         view.takeWalked(); // the telling's own time counts
       else followingRef.current = false;
+      return;
+    }
+    const known = game.world.places.map((place) => place.name);
+    if (!here && isToldQuarter(told, settlement?.size, known)) {
+      view.goToSpot(told.place!);
+      view.takeWalked();
       return;
     }
     if (here && told.leaving) view.stepOut();

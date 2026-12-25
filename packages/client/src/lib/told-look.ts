@@ -114,6 +114,9 @@ function shownBefore(name: string, story: readonly string[]): string {
       "",
     );
     if (!/^\s*(?:an?|the)\s/i.test(last) || !PERSON.test(last.slice(0, 80))) return "";
+    // "A thin old woman in a red shawl, Sable Wynn, waits beside him." shows somebody else than who speaks next
+    if (peopleIn(last, new RegExp(`(?<!\\p{L})(?:${words.join("|")})(?!\\p{L})`, "iu")).some((each) => !each.own))
+      return "";
     return [last, ...before.slice(at + 1)].map((sentence) => sentence.trim()).join(" ");
   }
   return "";

@@ -79,7 +79,7 @@ import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { useGameStateStore } from "../../stores/game-state.store";
-import { followedTurns, isTaggedBuilding, isToldBuilding, type TownTold } from "../../lib/town-told";
+import { followedTurns, isTaggedBuilding, isToldBuilding, peopleLeft, type TownTold } from "../../lib/town-told";
 import { OVERWORLD_TILE } from "../../lib/overworld-paint";
 import { cn } from "../../lib/utils";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
@@ -323,6 +323,14 @@ export function WorldOverworld({
     onEnterTown?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turnKey, goesIn, inSettlement]);
+  // Whoever the party was with stays behind when it sets out, by whatever way.
+  const awayRef = useRef(() => {});
+  awayRef.current = () => {
+    if (turnKey) peopleLeft.set(chatId, turnKey);
+  };
+  useEffect(() => {
+    if (walking) awayRef.current();
+  }, [walking]);
   // The weather where the party stands, in the corner: the sheet's 24 px icon drawn at twice its size.
   // The walk's frames draw with the latest view (the screen may turn mid-walk) and stop with the overworld.
   const frameRef = useRef<number | null>(null);
@@ -518,6 +526,7 @@ export function WorldOverworld({
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted, ...placeNamed(stoneTown) });
         if (to) {
           // the party is put down where the Engine now keeps it
+          awayRef.current();
           roamedRef.current = 0;
           setStoneAt(null);
           setSelected(null); // the card of the town left behind closes (it stayed until a reload)
@@ -707,6 +716,7 @@ export function WorldOverworld({
     const path = roamQueueRef.current;
     roamQueueRef.current = [];
     roamBusyRef.current = true;
+    awayRef.current();
     roamedRef.current = Date.now();
     try {
       await flush();
@@ -836,6 +846,7 @@ export function WorldOverworld({
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted, ...placeNamed(to) });
+        awayRef.current();
         roamedRef.current = 0;
         setSelected(null);
         toast.success(t("game.overworld3d.hired", { name: byId.get(to)?.name ?? "" }));

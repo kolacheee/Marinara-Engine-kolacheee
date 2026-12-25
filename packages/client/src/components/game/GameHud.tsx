@@ -187,20 +187,24 @@ export function GameHudBar({
   );
 }
 
-/** The walk sheet of somebody by name: a member's own, anyone else's as the town draws them. Undefined outside a game. */
-function usePersonSheet(name: string, about?: string): string | undefined {
+/** The walk sheet of anybody by name: a member's own, anyone else's as the town draws them. Undefined outside a game. */
+export function usePersonSheets(): (name: string, about?: string) => string | undefined {
   const kit = usePartySpriteKit();
   const art = usePartySpriteArt();
-  const own = art(name, name, true);
-  const reserve = useReserveSheet()(name);
-  if (reserve && !own) return reserve;
-  if (!own && kit === undefined) return undefined;
-  // one of the townsfolk, not an adventurer (folk3d/companion.js)
-  const told = { ...figureLook(nameLook(name, kit)), ...figureLook(about) };
-  const fem = told.fem ?? femByName(name); // until the game has told
-  const look = JSON.stringify({ ...told, fem, folk: true });
-  return (own ?? defaultPartySpriteArt(kit, 0, import.meta.env.BASE_URL, name, look)).pack.sheets[0]?.png;
+  const reserves = useReserveSheet();
+  return (name, about) => {
+    const own = art(name, name, true);
+    const reserve = reserves(name);
+    if (reserve && !own) return reserve;
+    if (!own && kit === undefined) return undefined;
+    // one of the townsfolk, not an adventurer (folk3d/companion.js)
+    const told = { ...figureLook(nameLook(name, kit)), ...figureLook(about) };
+    const fem = told.fem ?? femByName(name); // until the game has told
+    const look = JSON.stringify({ ...told, fem, folk: true });
+    return (own ?? defaultPartySpriteArt(kit, 0, import.meta.env.BASE_URL, name, look)).pack.sheets[0]?.png;
+  };
 }
+const usePersonSheet = (name: string, about?: string) => usePersonSheets()(name, about);
 
 /** Somebody's figure in a small round or square of their own; `fallback` while it is drawn and where it can't be. */
 export function PersonFigure({ name, about, fallback }: { name: string; about?: string; fallback: ReactNode }) {

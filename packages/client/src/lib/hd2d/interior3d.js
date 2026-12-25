@@ -953,7 +953,7 @@ export function makeWalk(I, tex, opt = {}) {
       : c.z > zc - .02 && Ld.pos.y < Di + .2; c.full.visible = !front; if (c.low) c.low.visible = front; }
     for (const l of L.flick) l.intensity = l.userData.base * (1 + .08 * Math.sin(W.clock * 9 + l.userData.seed) + .05 * Math.sin(W.clock * 23 + l.userData.seed * 2));
   };
-  W.cellOK = cellOK; W.hits = hits;
+  W.cellOK = cellOK; W.hits = hits; W.figure = () => partyFigure(sprite(tex[1] ?? tex[0]));
   W.camGoal = (zEff = 1) => new THREE.Vector3(W.lead.pos.x, 9.4 * zEff, W.lead.pos.y + 8.4 * zEff);
   W.lookAt = (cam, zEff = 1) => cam.lookAt(cam.position.x, .75, cam.position.z - 8.4 * zEff - .5);
   W.dispose = () => { party.forEach(dropFigure); scene.traverse((o) => { o.geometry?.dispose?.(); }); };
