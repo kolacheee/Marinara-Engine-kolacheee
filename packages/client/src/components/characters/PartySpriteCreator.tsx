@@ -36,7 +36,7 @@ const SLIDERS: Record<string, readonly string[]> = {
 };
 const PALETTE = {
   body: ["skin", "hair", "tip", "iris", "iris2", "fur", "inner", "horn", "glow"],
-  cloth: ["top", "trim", "bottom", "shoe", "accent", "linen", "leather", "wood", "metal", "dark"],
+  cloth: ["top", "trim", "bottom", "shoe", "accent", "linen", "leather", "sash", "wood", "metal", "dark"],
 } as const;
 /** Colours a person with nothing of another people about them has no use for. */
 const OF_OTHER_PEOPLES = new Set(["fur", "inner", "horn", "glow"]);

@@ -116,6 +116,15 @@
 .gm-trackers > :last-child {
   margin-top: 4.5rem;
 }
+/* beside a dungeon's floor, which stands where they would */
+.ov-gwrap:has(.gm-minimap) .gm-storyclocks {
+  left: 13.5rem;
+}
+@media (min-width: 768px) and (min-height: 561px) {
+  .ov-gwrap:has(.gm-minimap) .gm-trackers {
+    left: 13.5rem;
+  }
+}
 
 /* they make way for the choices and for a roll, which they would lie over */
 [data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, .gm-prompt:not(.hd2d-prompt)),

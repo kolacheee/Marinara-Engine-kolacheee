@@ -439,7 +439,7 @@
   position: relative;
   display: grid;
   min-height: clamp(7.75rem, 16vh, 12rem);
-  grid-template-columns: min(15rem, 100% - var(--figure));
+  grid-template-columns: min(15rem, 100% - var(--figure) - 0.75rem);
   align-content: center;
   gap: 0.5rem;
   overflow: hidden;

@@ -87,7 +87,7 @@ const SHAPED = {
   curvy: ["curvy"],
   slim: ["rectangle", "slim"],
 };
-const ARMOURED = new Set(["mail", "plate", "lamellar"]);
+const ARMOURED = new Set(["mail", "plate", "cuirass", "lamellar"]);
 /** nothing told but that they are one of the townsfolk */
 const FOLK = Object.freeze({ folk: true });
 const HEX = /^#[0-9a-f]{6}$/,
@@ -189,6 +189,8 @@ const PLAIN = {
           .padStart(2, "0"),
       )
       .join("");
+/** worn round the waist or over the shoulder, one at a time */
+const WAIST = ["belt", "sash", "chestsash"];
 /** Somebody as their card describes them (lib/figure-look.ts): the setting's own companion of that name, with what the
  *  words say put over them. Weapons and tools stay unless the card names one. Null for a look with nothing in it that is known here. */
 const described = (kit, name, L) =>
@@ -288,7 +290,11 @@ export function dressed(kit, L, make) {
     col.trim = lighter(col.top, 0.35);
   }
   if (hex(L.trimColor)) col.trim = L.trimColor;
-  if (hex(L.beltColor)) col.leather = L.beltColor;
+  if (WAIST.includes(L.belt)) {
+    R = { ...R, parts: [...R.parts.filter((x) => !WAIST.includes(x.slice(6))), "extra:" + L.belt] };
+    if (hex(L.beltColor)) col.sash = L.beltColor;
+  }
+  if (hex(L.frontColor)) col.accent = L.frontColor;
   if (hex(L.shoeColor)) col.shoe = L.shoeColor;
   if (hex(L.bottomColor)) col.bottom = L.bottomColor;
   else if (

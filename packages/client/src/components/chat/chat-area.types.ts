@@ -2,6 +2,7 @@ import type {
   Message,
   AvatarCrop,
   CombatIconChoice,
+  MarinaraArchetype,
   ReplyCheckupFinding,
   ReplyCheckupLink,
 } from "@marinara-engine/shared";
@@ -57,6 +58,8 @@ export type PersonaInfo = {
   /** Other names the persona goes by, for inline name coloring. */
   nameAliases?: string[];
   partySprite?: unknown;
+  /** The class tree picked on their card for Classic games. */
+  classicTree?: MarinaraArchetype;
   nameColor?: string;
   dialogueColor?: string;
   boxColor?: string;
