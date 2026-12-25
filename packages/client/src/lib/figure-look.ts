@@ -2,11 +2,15 @@
 // card has no sprite was a stranger in the setting's clothes: a medic in a grey hoodie walked about in a black suit
 // (Sonnet modern playtest, 2026-12-23). Only what the words say plainly is read; the rest stays made from the name.
 
+import { worldFigurePeoples } from "@marinara-engine/shared";
+
 export interface FigureLook {
   /** The name their face, hair and build are made from, for somebody the story knew by another one before. */
   as?: string;
   /** Somebody of the town, in its everyday clothes, rather than an adventurer. */
   folk?: boolean;
+  /** What people they are of, where the words say it outright ("dwarf"): one of lib/hd2d/folk3d/peoples.js. */
+  race?: string;
   /** Works at a forge. */
   smith?: boolean;
   fem?: boolean;
@@ -389,8 +393,12 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
       return /^(.*)\b(?:and|but|who|which|that)\b/.exec(clause.slice(0, not))?.[1] ?? "";
     })
     .filter((clause) => clause.trim());
+  // Only a word that stands by itself ("Dwarf, middle-aged, stocky"): a vampire hunter is no vampire.
+  const race = clauses.flatMap((clause) => (/^\s*[\w-]+\s*$/.test(clause) ? worldFigurePeoples(clause) : []))[0];
   const said = clauses.join(" , ");
-  const look: FigureLook = {};
+  const look: FigureLook = {
+    ...(race ? { race } : {}),
+  };
   const she = count(text, /\b(?:she|her|hers|herself|woman|girl|female|lady|widow|mother|daughter|sister)\b/g);
   const he = count(text, /\b(?:he|him|his|himself|man|boy|male|gentleman|father|son|brother)\b/g);
   // the plain word first, unless all that follows speaks of them otherwise ("in love with a man")

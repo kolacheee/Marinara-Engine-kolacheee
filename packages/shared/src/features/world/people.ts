@@ -8,7 +8,7 @@ import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
-import { WORLD_HOLD_KINDS } from "./hold-kinds.js";
+import { WORLD_HOLD_KINDS, WORLD_HOLD_NAMES } from "./hold-kinds.js";
 import { worldSpareNames } from "./person-names.js";
 import {
   worldCastFates,
@@ -223,7 +223,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     const from = foreign ? outerPlaces.filter((each) => each.culture === culture) : [];
     const origin = from.length ? pick(from, random).name : undefined;
     const role = weighted(roleWeights, random);
-    const names = worldNamesOf(game, culture);
+    // (a people underground has its own names)
+    const own = place === settlement && place.hold && WORLD_HOLD_NAMES[place.hold.kind];
+    const names = own || worldNamesOf(game, culture);
     let name = "";
     for (let attempt = 0; attempt < 12; attempt++) {
       const full = worldFullName(names, random);

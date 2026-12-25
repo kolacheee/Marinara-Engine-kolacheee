@@ -133,7 +133,7 @@ for (const kit of kits) {
 assert.ok(wars > 0, "turbulent worlds do come to blows");
 assert.equal(
   fingerprint.digest("hex"),
-  "7ce69fc8fd25983f10a11f704e2963bd3afbcd7b164e247ff3126058f6129461",
+  "2d45ec5ccb8a65c8d38594d74a2e332100c9c83d3ef2eaa7c92005881dac132e",
   "the living world is deterministic; regenerate this only for an intended engine change (and bump the generator version)",
 );
 
@@ -240,7 +240,10 @@ for (const seed of [1, 2, 3, 4, 5, 6]) {
   const present = presentOf(game, replies);
   const before = presentOf(game, replies.slice(0, 1));
   assert.equal(present.keepers[home.id], before.keepers[home.id], `${seed}: no war takes the party's place`);
-  assert.equal(present.fortune[home.id], before.fortune[home.id], `${seed}: its fortunes wait for the party`);
+  // Only fighting in its own streets wears it down meanwhile (war.ts), and never to nothing.
+  const fought = present.wars?.some((war) => war.fought.includes(home.id) || war.front?.placeId === home.id);
+  if (fought) assert.ok(present.fortune[home.id]! >= 5, `${seed}: fought over, it still stands`);
+  else assert.equal(present.fortune[home.id], before.fortune[home.id], `${seed}: its fortunes wait for the party`);
   assert.equal(present.leaders[game.brief.groups[1]!.name]?.name, before.leaders[game.brief.groups[1]!.name]?.name);
   for (const news of present.news) {
     if (news.placeId !== home.id) continue;

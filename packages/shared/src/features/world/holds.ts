@@ -12,7 +12,7 @@ import { worldGroundCells, worldGroundLooks } from "./overworld.js";
 import { worldCast } from "./people.js";
 import { worldRoamOpen, type WorldPoint } from "./roam.js";
 import type { WorldStoryDungeon } from "./story-dungeon-schema.js";
-import { worldTownPeoples } from "./town-peoples.js";
+import { worldFigurePeoples, worldTownPeoples } from "./town-peoples.js";
 import { UNDERGROUND_STYLES } from "./underground-looks.js";
 import { undergroundHomeMap, type UndergroundRoom, type UndergroundUse } from "./underground-map.js";
 import { worldWarUnwanted } from "./war.js";
@@ -49,10 +49,11 @@ const BUNKER_NAMES: Record<string, (n: number) => string> = {
   bunker_family: (n) => `Shelter ${n}`,
   bunker_military: (n) => `Redoubt ${n}`,
   bunker_silo: (n) => `Silo ${n}`,
-  bunker_cult: () => "The Last Chapel",
+  bunker_cult: (n) => ["The Last Chapel", "The Listening House", "Congregation Nine", "The Clean Room"][n % 4]!,
   bunker_research: (n) => `Site ${"ABCDEFGH"[n % 8]}${n}`,
   bunker_colony: (n) => `Substation ${n}`,
-  bunker_raider: () => "The Rust Door",
+  bunker_raider: (n) =>
+    ["The Rust Door", "Gutter Hatch", "The Burnt Shelter", "Deadlight Bunker", "The Open Vault"][n % 5]!,
 };
 
 /** What the setting calls for that it has not named itself. */
@@ -66,7 +67,13 @@ function wanted(game: GameWorld, named: ReadonlySet<WorldHoldKind>, random: () =
   const start = world.places.find((place) => place.id === world.startId);
   if (family === "fantasy" && kit.scale !== "town" && start) {
     // Null: the setting's usual mix of peoples, which in high fantasy has dwarves in it.
-    const said = worldTownPeoples(game, start)?.races;
+    const races = worldTownPeoples(game, start)?.races;
+    const said = races && [
+      ...races,
+      ...(races.length || brief.peoples.length
+        ? worldFigurePeoples([brief.premise, ...brief.peoples.map((each) => `${each.name} ${each.kind}`)].join(" "))
+        : []),
+    ];
     const roll = random();
     const usual = !said && kit.id === "high_fantasy";
     if (!named.has("dwarf") && (said?.includes("dwarf") || (usual && roll < 0.6)))
@@ -132,7 +139,8 @@ function ownHold(game: GameWorld, place: WorldPlace, used: Set<string>): WorldPl
 
 /** The world with its settlements underground: its own ones marked, those the seed adds put on the land. */
 export function withWorldHolds<T extends GameWorld | null>(game: T): T {
-  if (!game) return game;
+  // (a world of the first generator has no sites out in the land either)
+  if (!game || game.world.generatorVersion < 2) return game;
   let kept = drawn.get(game.world);
   if (!kept) {
     const used = new Set<string>();
@@ -155,8 +163,17 @@ export function withWorldHolds<T extends GameWorld | null>(game: T): T {
       if (!at) return;
       spots.push(at);
       const { kind, state } = each;
+      // Halls of ice only where it is cold, a colony's bunker only among the stars.
+      const cold = /^(?:snow|conifer_forest)$/u.test(
+        worldGroundLooks(game)[worldGroundCells(game.world)[at.y * game.world.width + at.x]!] ?? "",
+      );
+      const unfit = new Set([
+        ...used,
+        ...(cold ? [] : ["dwarf_ice"]),
+        ...(worldKitArtFamily(game.kit) === "scifi" ? [] : ["bunker_colony"]),
+      ]);
       const style =
-        (state === "ruin" ? WORLD_HOLD_KINDS[kind].fallen : undefined) ?? worldHoldStyle(kind, "", random, used);
+        (state === "ruin" ? WORLD_HOLD_KINDS[kind].fallen : undefined) ?? worldHoldStyle(kind, "", random, unfit);
       used.add(style);
       let name = "";
       for (let tries = 0; tries < 20 && (!name || names.has(name.toLowerCase())); tries++)

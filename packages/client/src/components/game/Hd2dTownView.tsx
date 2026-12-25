@@ -409,6 +409,11 @@ export function Hd2dTownView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId, settlementId]);
   // What lies under the town, down a manhole or a grate in its streets (shared world/below.ts).
+  // A settlement underground has no streets under the sky (shared world/holds.ts): it is gone into from the map.
+  const underground = game.world.places.some((place) => place.id === settlementId && place.hold);
+  useEffect(() => {
+    if (underground) leaveRef.current();
+  }, [underground]);
   const under = worldTownBelow(game, settlementId ?? undefined);
   const goBelow = useRef((_way: number) => {});
   goBelow.current = (way) => {

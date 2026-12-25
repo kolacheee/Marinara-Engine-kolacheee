@@ -343,6 +343,40 @@ export const WORLD_HOLD_KINDS: Readonly<Record<WorldHoldKind, WorldHoldKindInfo>
   },
 };
 
+/** The names of peoples who have their own; the others go by the setting's. */
+export const WORLD_HOLD_NAMES: Partial<
+  Record<WorldHoldKind, { given: readonly string[]; family: readonly string[]; order: "given-family" | "given" }>
+> = {
+  dwarf: {
+    given:
+      "Borin Hilda Torvek Gerda Orsik Dagna Rurik Helja Kelda Brottor Vistra Harbek Eldeth Gunnlod Ulfgar Mardred Tormund Audhild Einkil Riswynn".split(
+        " ",
+      ),
+    family:
+      "Stonehand Ironbrow Coalbeard Deepdelver Hammerfall Copperkettle Granitefist Lampwright Anvilsong Orefinder".split(
+        " ",
+      ),
+    order: "given-family",
+  },
+  drow: {
+    given: "Ilvara Zekar Sorn Maelith Phaedre Velkyn Quenthe Ryltar Shri Nadal Virna Jhael Tebryn Xune Alaun Miz".split(
+      " ",
+    ),
+    family: "Vandreth Xorlath Thaeyr Desparr Noquar Helvi Arabeth Kilsharr".split(" "),
+    order: "given-family",
+  },
+  gnome: {
+    given: "Fibble Nyx Boddy Tana Wrenn Zook Ella Orla Dimble Roon Lini Gerbo Nissa Seebo".split(" "),
+    family: "Nackle Turnbolt Sparrowick Murnig Beren Fizzwhistle Tinderspark".split(" "),
+    order: "given-family",
+  },
+  goblin: {
+    given: "Snik Grot Mozz Yig Rukka Skab Dregga Pok Nib Vex Zarg Lug Tikka Bosk".split(" "),
+    family: ["Snik"],
+    order: "given",
+  },
+};
+
 const PEOPLES: ReadonlyArray<readonly [WorldHoldKind, RegExp]> = [
   ["drow", /\b(?:drow|dark el(?:f|ves|ven))\b/iu],
   ["dwarf", /\b(?:dwarfs?|dwarves|dwarven|duergar)\b/iu],

@@ -5,6 +5,7 @@ import { person, Solo, TAILOR } from "./folk.js";
 import { shapeOf } from "./body.js";
 import { foe } from "./foes.js";
 import { PARTIES } from "./party.js";
+import { PEOPLES, makeKin } from "./peoples.js";
 import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from "./recipe.js";
 
 const { SLOT } = TAILOR;
@@ -27,6 +28,19 @@ export const seedOf = (name) => {
 
 /** kit: a folder of party-sprites. name: who they are. As person() gives them. */
 export function companion(kit, name, look) {
+  const who = someone(kit, name, look);
+  const race = PEOPLES[look?.race] ? look.race : null; // somebody said to be a dwarf is one
+  if (!race) return who;
+  let a = seedOf(name);
+  const dice = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return makeKin(who, race, dice, who);
+}
+function someone(kit, name, look) {
   if (look) {
     if (typeof look.as === "string" && look.as) name = look.as; // known by another name before
     const own = described(kit, name, look);

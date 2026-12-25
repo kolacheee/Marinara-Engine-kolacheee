@@ -1,0 +1,107 @@
+// Settlements underground (shared world/holds.ts): which place is one, where the seed adds them, what stays hidden, and the
+// map with its people in it.
+import assert from "node:assert/strict";
+import { checkWorldBrief } from "../../../packages/shared/src/schemas/world-brief.schema.js";
+import { parseWorldKit } from "../../../packages/shared/src/schemas/world-kit.schema.js";
+import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.js";
+import { compileGameWorld, type GameWorld } from "../../../packages/shared/src/features/world/game-world.js";
+import { worldHoldKindOf, worldHoldLine } from "../../../packages/shared/src/features/world/hold-kinds.js";
+import {
+  withWorldHolds,
+  worldHiddenHoldBy,
+  worldHiddenHoldNamed,
+  worldHiddenHoldsLine,
+  worldHoldFound,
+  worldHoldMap,
+} from "../../../packages/shared/src/features/world/holds.js";
+import { worldTownBelow } from "../../../packages/shared/src/features/world/below.js";
+import { worldOverworld3dData } from "../../../packages/shared/src/features/world/overworld3d.js";
+import { worldCast } from "../../../packages/shared/src/features/world/people.js";
+import { worldSiteLocks } from "../../../packages/shared/src/features/world/sites.js";
+import { withWorldStoryDungeons } from "../../../packages/shared/src/features/world/story-dungeons.js";
+import { gameDungeonMapSchema } from "../../../packages/shared/src/features/world/dungeon-map.js";
+
+// ── What makes a place one ──
+assert.equal(worldHoldKindOf("Karnvault", "a dwarven hold under the northern peaks"), "dwarf");
+assert.equal(worldHoldKindOf("Ilshashar", "a drow city"), "drow");
+assert.equal(worldHoldKindOf("Shelter 12", undefined), "bunker");
+assert.equal(worldHoldKindOf("Saltdeep", "miners' town carved into the rock"), "human");
+assert.equal(worldHoldKindOf("Millford", "a market town near the old dwarven mines"), null);
+assert.equal(worldHoldKindOf("Hillgate", "trades with the dwarves of the hold"), null);
+assert.equal(worldHoldKindOf("Anvil", "dwarves who live above ground"), null);
+
+const make = (kitId: string, seed: number, brief: Record<string, unknown>): GameWorld => {
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === kitId)!);
+  assert.ok(parsed.ok);
+  const checked = checkWorldBrief(parsed.kit, { briefVersion: 1, ...brief });
+  assert.ok(checked.ok);
+  const inputs = { kit: parsed.kit, seed, grounding: "expand" as const, brief: checked.brief };
+  return withWorldHolds({ ...inputs, world: compileGameWorld(inputs) });
+};
+
+// ── A setting with dwarves and drow gets both, and the second is on no map ──
+const world = make("high_fantasy", 14, { premise: "Dwarves and drow at war under the mountains." });
+const hold = world.world.places.find((place) => place.hold?.kind === "dwarf" && place.rank !== undefined)!;
+assert.ok(hold);
+assert.ok(world.world.links.some((link) => link.to === hold.id || link.from === hold.id));
+const secret = world.hiddenHolds!.find((each) => each.kind === "drow")!;
+assert.ok(secret);
+assert.ok(!world.world.places.some((place) => place.name === secret.name));
+assert.match(worldHiddenHoldsLine(world, secret.at), /^HIDDEN from the player/u);
+assert.equal(worldHiddenHoldsLine(world, { x: -50, y: -50 }), "");
+assert.equal(worldHiddenHoldBy(world, [secret.at]), secret);
+assert.equal(worldHiddenHoldNamed(world, secret.name.toUpperCase()), secret);
+// it is laid out the same on every read
+assert.deepEqual(
+  make("high_fantasy", 14, { premise: "Dwarves and drow at war under the mountains." }).world.places,
+  world.world.places,
+);
+
+// ── Found, it is a town on the map, and no longer told of as hidden ──
+const found = withWorldStoryDungeons(world, {
+  gameWorld: { dungeons: [{ id: "d1", message: "m", chat: "c", ...worldHoldFound(secret) }] },
+});
+const city = found.world.places.find((place) => place.name === secret.name)!;
+assert.equal(city.hold?.style, secret.style);
+assert.notEqual(city.rank, undefined);
+assert.ok(!found.hiddenHolds!.includes(secret));
+
+// ── Its people and its map ──
+const people = worldCast(world, hold.id);
+assert.deepEqual(
+  people.slice(0, 3).map((person) => person.role),
+  ["thane", "trader", "alehouse keeper"],
+);
+assert.ok(people.every((person) => person.kind === "dwarf"));
+const map = gameDungeonMapSchema.parse(worldHoldMap(world, hold.id, 7, "map"));
+assert.deepEqual(map.lived, { settlementId: hold.id, folk: hold.id });
+assert.equal(map.style, hold.hold!.style);
+assert.ok(map.spots!.length >= people.length && map.pieces!.length > 20);
+assert.match(worldHoldLine(hold), /no sky, sun, rain or snow/u);
+assert.equal(worldTownBelow(world, hold.id), null);
+const drawn = worldOverworld3dData(world).places.find((place) => place.id === hold.id)!;
+assert.deepEqual([drawn.site, drawn.rank, drawn.words], [true, undefined, "mine"]);
+
+// ── Bunkers: one the setting names, and a sealed one nobody has opened ──
+const waste = make("post_apocalyptic", 5, {
+  premise: "Survivors in a bunker.",
+  places: [{ name: "Shelter 12", layer: "settlement", note: "the survivors' home" }],
+});
+assert.equal(waste.world.places.find((place) => place.name === "Shelter 12")?.hold?.kind, "bunker");
+assert.ok(!waste.world.places.some((place) => place.hold && place.rank !== undefined && /^h/u.test(place.id)));
+const shut = waste.hiddenHolds!.find((each) => each.sealed)!;
+const noticed = withWorldStoryDungeons(waste, {
+  gameWorld: { dungeons: [{ id: "d1", message: "m", chat: "c", ...worldHoldFound(shut) }] },
+});
+const door = noticed.world.places.find((place) => place.name === shut.name)!;
+assert.equal(worldSiteLocks(noticed, null, []).get(door.id), "sealed");
+assert.equal(worldSiteLocks(noticed, null, [`[map: reveal name="${shut.name}"]`]).get(door.id), undefined);
+
+// ── A setting that calls for none has none ──
+for (const kitId of ["wuxia_xianxia", "modern_day", "the_1920s", "space_opera"]) {
+  const plain = make(kitId, 3, { premise: "A quiet place." });
+  assert.ok(!plain.world.places.some((place) => place.hold) && !plain.hiddenHolds, kitId);
+}
+const cozy = make("high_fantasy", 14, { premise: "A cozy slice of life among bakers." });
+assert.ok(!cozy.hiddenHolds?.some((each) => each.kind === "drow"));
+console.log("World holds regression passed.");
