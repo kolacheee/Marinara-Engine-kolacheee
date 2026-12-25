@@ -131,6 +131,8 @@ export interface WorldLedgerEntry {
   side?: string;
   by?: string;
   peace?: string;
+  /** The party has come to know of a hidden war (war.ts). */
+  known?: string;
   /** What became of traders on the road (roads.ts): the trip's id, and how it ended. */
   /** The world's day by the game's clock as a reply began, written by the Engine: hours add up to days for the world. */
   clock?: string;
@@ -343,6 +345,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "cheap",
       "legend",
       "mood",
+      "known",
       "grudge",
       "over",
       "moved",
@@ -359,7 +362,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       const war = worldWarNow(present);
       if (!war || war.id !== entry.war.toLowerCase()) return refuse("unknown-war");
       entry.war = war.id;
-      if (entry.peace === undefined) {
+      if (entry.peace === undefined && !(entry.known !== undefined && entry.side === undefined)) {
         const side = war.sides.find((each) => each.toLowerCase() === entry.side?.toLowerCase());
         if (!side) return refuse("unknown-side");
         entry.side = side;
@@ -867,6 +870,9 @@ function foldPresent(
     if (entry.war !== undefined) {
       const war = worldWarNow(present);
       if (!war || war.id !== entry.war) continue;
+      // whoever takes a hand in a hidden war knows of it
+      war.known = true;
+      if (entry.known !== undefined && entry.side === undefined && entry.peace === undefined) continue;
       const step = Math.floor(present.day / WORLD_STEP_DAYS);
       if (entry.peace !== undefined) {
         worldWarEnds(present, war, step, present.day, true);
@@ -1095,6 +1101,7 @@ export function worldNewsHere(
 ): Array<{ news: WorldNews; ago: number; rumour: boolean }> {
   const travel = homeId ? worldTravelDays(game, homeId) : undefined;
   const heard = present.news.flatMap((news) => {
+    if (news.hiddenWar && !present.wars?.some((war) => war.id === news.hiddenWar && war.known)) return [];
     const way = news.placeId === undefined || news.placeId === homeId ? 0 : travel?.get(news.placeId);
     if (way === undefined || news.day + way > present.day) return [];
     return [{ news, ago: present.day - news.day, rumour: way > RUMOUR_DAYS }];

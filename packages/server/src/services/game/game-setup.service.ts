@@ -38,6 +38,7 @@ import {
   setupCalendarText,
   worldKitStarted,
   worldStartSizeAsked,
+  worldWarUnwanted,
 } from "@marinara-engine/shared";
 import { type StoredChatRecord, parseMeta, parseJSON, parseChatCharacterIds } from "./game-chat-records.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
@@ -613,6 +614,14 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         parsedCreateGameInput.setupConfig.worldKit,
         setupCalendarText(parsedCreateGameInput.setupConfig),
       );
+    // A cosy or everyday game has no wars, when its world doesn't say how war fits it.
+    const { genre, tone, setting: setIn, playerGoals } = parsedCreateGameInput.setupConfig;
+    if (
+      gameWorld &&
+      !gameWorld.brief.war &&
+      worldWarUnwanted([genre, tone, setIn, playerGoals, preferences].filter(Boolean).join("\n"))
+    )
+      gameWorld.brief = { ...gameWorld.brief, war: { chance: "never" } };
     // The player's "start in a small town", when the world names no starting place of its own.
     const setup = parsedCreateGameInput.setupConfig;
     if (

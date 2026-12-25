@@ -1118,10 +1118,17 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
               {shown.war.fronts.map((front) => (
                 <div key={front.placeId} className="text-amber-200">
                   ⚔{" "}
-                  {localizeUi(front.siege ? "ui.game.worldview.warSiege" : "ui.game.worldview.warMarch", {
-                    side: front.by,
-                    place: front.place,
-                  })}
+                  {localizeUi(
+                    front.siege
+                      ? front.streets
+                        ? "ui.game.worldview.warStreets"
+                        : "ui.game.worldview.warSiege"
+                      : "ui.game.worldview.warMarch",
+                    {
+                      side: front.by,
+                      place: front.place,
+                    },
+                  )}
                 </div>
               ))}
               {shown.war.taken.map((each, index) => (

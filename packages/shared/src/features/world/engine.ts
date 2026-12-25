@@ -11,7 +11,7 @@ import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
 import { worldPreEdit, type GameWorld } from "./game-world.js";
 import { worldFullName } from "./people.js";
-import { stepWar, type WorldWar } from "./war.js";
+import { stepWar, worldGroupFights, worldHasStrife, type WorldWar } from "./war.js";
 
 /** Days in one step of the world in play. */
 export const WORLD_STEP_DAYS = 7;
@@ -31,6 +31,8 @@ export interface WorldNews {
   /** A warning of something building, not yet happened, and the pending outcome it warns of. */
   brewing?: true;
   pending?: string;
+  /** The hidden war it is about: heard by nobody who doesn't know of that war (war.ts). */
+  hiddenWar?: string;
 }
 
 /** A severe outcome the engine has building: a war between two groups. */
@@ -215,9 +217,16 @@ export function stepWorld(game: GameWorld, state: WorldEngineState, step: number
   }
 
   // Conflict: tension below -60 brews for a season, then may become a war over a place one side keeps.
-  if (on("conflict")) {
-    for (const a of living) {
-      for (const b of living) {
+  if (worldHasStrife(game)) {
+    const fighters = living.filter((name) =>
+      worldGroupFights(
+        game,
+        name,
+        state.groups.find((group) => group.name === name),
+      ),
+    );
+    for (const a of fighters) {
+      for (const b of fighters) {
         if (a >= b) continue;
         const tense = (state.relations[pairKey(a, b)] ?? 0) < -60;
         const pending = state.pending.find((each) => each.groups[0] === a && each.groups[1] === b);

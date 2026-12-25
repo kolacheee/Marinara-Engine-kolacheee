@@ -4,7 +4,7 @@ import {
   COMPANY_GROWTH,
   COMPANY_WARNING_TITLE,
   worldKitArtFamily,
-  worldWarTown,
+  worldWarFelt,
   type WorldPresent,
   COMPANY_STATIONS,
   WORLD_HOMES_PENDING_MAX,
@@ -296,7 +296,7 @@ function companyRaidersNear(
   placeId: string,
 ): { raiders: string; peril: number } {
   const grudge = present?.grudges?.filter((each) => !each.settled).at(-1);
-  const wartime = present ? worldWarTown(world, present, placeId) : undefined;
+  const wartime = present ? worldWarFelt(world, present, placeId) : undefined;
   const family = worldKitArtFamily(world.kit) ?? "";
   if (grudge) return { raiders: `people of ${grudge.who}`, peril: 2.5 };
   if (wartime) return { raiders: "deserters from the war", peril: 2 };

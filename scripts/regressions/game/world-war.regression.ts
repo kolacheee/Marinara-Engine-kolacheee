@@ -10,11 +10,14 @@ import {
   worldCampSpot,
   worldCaravans,
   worldDearthTimes,
+  worldNewsHere,
   worldPresent,
   worldTownDearth,
   worldWarHeard,
+  worldWarLines,
   worldWarNow,
   worldWarTown,
+  worldWarUnwanted,
   WORLD_DEARTHS,
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
@@ -22,7 +25,7 @@ import {
 } from "../../../packages/shared/src/index.js";
 import { marketWithDearth } from "../../../packages/server/src/services/game/game-market.service.js";
 
-function worldOf(id: string, seed: number): GameWorld {
+function worldOf(id: string, seed: number, more: Record<string, unknown> = {}): GameWorld {
   const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === id)!);
   assert.ok(parsed.ok);
   const { kit } = parsed;
@@ -44,6 +47,7 @@ function worldOf(id: string, seed: number): GameWorld {
     groups: [],
     peopleNames: [],
     events: [],
+    ...more,
   });
   const input = { seed, generatorVersion: WORLD_GENERATOR_VERSION, grounding: "expand" as const, brief, kit };
   return { ...input, world: compileGameWorld(input) } as GameWorld;
@@ -52,7 +56,10 @@ const weeks = (count: number) => Array.from({ length: count }, () => '[world: da
 const at = (game: GameWorld, replies: string[]) => worldPresent(game, readWorldLedger(replies));
 
 // A year in a dozen fantasy worlds: wars come, are fought over towns and end; one at a time.
-const games = Array.from({ length: 12 }, (_, index) => worldOf("high_fantasy", index + 1));
+const OLD_WAR = [
+  { yearsAgo: 30, kind: "conflict", text: "Aldmark and Vess went to war over the river.", places: ["Aldmark", "Vess"] },
+];
+const games = Array.from({ length: 12 }, (_, index) => worldOf("high_fantasy", index + 1, { events: OLD_WAR }));
 let wars = 0;
 let taken = 0;
 const kinds = new Set<string>();
@@ -79,6 +86,10 @@ for (const game of games) {
   wars += year.wars?.length ?? 0;
   taken += (year.wars ?? []).reduce((sum, war) => sum + war.taken.length, 0);
 }
+assert.ok(
+  games.some((game) => at(game, weeks(52)).wars?.some((war) => war.mode === "lands" && war.sides.includes("Vess"))),
+  "realms with an old war between them fight again, with armies",
+);
 assert.ok(wars >= 6, `wars happen (${wars})`);
 assert.ok(taken >= 4, `towns are taken (${taken})`);
 assert.deepEqual(
@@ -192,4 +203,67 @@ assert.deepEqual(
   assert.equal(read(['[world: hours="9" result="ok"]', '[world: clock="1" result="ok"]']), 1);
   assert.equal(read(['[world: days="3" result="ok"]', '[world: clock="2" result="ok"]']), 3);
   assert.match(applyWorldTags('[world: clock="soon"]', game!, []), /unreadable/u);
+}
+
+// War fits the setting (the owner, 2026-12-25): none without a quarrel, none where the brief wants none, factions where
+// the setting is about them, and a hidden one is told to nobody who doesn't know of it.
+{
+  const year = (game: GameWorld) => at(game, weeks(52));
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
+  const violent = /war|army|besieg|robbed|Raiders|Tension/u;
+  for (const seed of seeds) {
+    assert.equal(year(worldOf("modern_day", seed)).wars?.length ?? 0, 0, "an ordinary city stays at peace");
+    const cosy = year(worldOf("high_fantasy", seed, { events: OLD_WAR, war: { chance: "never" } }));
+    assert.equal(cosy.wars?.length ?? 0, 0, "a cosy world has no war, whatever is in its past");
+    assert.deepEqual(
+      cosy.news.filter((news) => news.kind === "conflict" && violent.test(news.text)),
+      [],
+    );
+  }
+  const quarrel = (rivals: string[], kinds: [string, string]) => ({
+    groups: [
+      { name: "Blackwell", kind: kinds[0], seat: "Hollin", rivals },
+      { name: "Redfern", kind: kinds[1], seat: "Karr" },
+    ],
+  });
+  const count = (id: string, more: Record<string, unknown>) =>
+    seeds.reduce((sum, seed) => sum + (year(worldOf(id, seed, more)).wars?.length ?? 0), 0);
+  assert.equal(count("the_1920s", quarrel(["Redfern"], ["department_store", "newspaper"])), 0, "shops don't go to war");
+  assert.ok(count("the_1920s", quarrel(["Redfern"], ["crime_family", "crime_family"])) > 0, "crime families do");
+
+  const night = worldOf("modern_supernatural", 4, {
+    peoples: [
+      { name: "The Vampires", kind: "the undead", rivals: ["The Werewolves"] },
+      { name: "The Werewolves", kind: "shapeshifters" },
+    ],
+    war: { chance: "open", sides: ["The Vampires", "The Werewolves"], over: "the old hunting grounds." },
+  });
+  const spring = at(night, weeks(8));
+  const war = worldWarNow(spring) ?? spring.wars![0]!;
+  assert.deepEqual(
+    [war.mode, war.sides, war.cause],
+    ["hidden", ["The Vampires", "The Werewolves"], "the old hunting grounds"],
+  );
+  assert.ok(war.front || war.taken.length || war.fought.length, "they fight over ground that was nobody's");
+  assert.equal(worldWarHeard(night, spring, night.world.startId), undefined, "ordinary people know nothing");
+  const heard = (present: typeof spring) =>
+    worldNewsHere(night, present, night.world.startId, 50).some(({ news }) => news.text.includes("Vampires"));
+  assert.ok(!heard(spring));
+  assert.match(worldWarLines(night, at(night, weeks(1)), night.world.startId).join(" "), /known="yes"/u);
+  const told = applyWorldTags(`[world: war="w1" known="yes"]`, night, readWorldLedger(weeks(1)));
+  assert.match(told, /result="ok"/u);
+  const knows = at(night, [...weeks(1), told]);
+  assert.ok(worldWarHeard(night, knows, night.world.startId) && heard(knows), "the party that found out reads of it");
+  for (const place of night.world.places)
+    assert.ok(
+      !["siege", "threatened", "wartime"].includes(worldTownDearth(night, spring, place.id, spring.day)?.kind ?? ""),
+    );
+
+  const realms = worldOf("high_fantasy", 5, {
+    war: { chance: "coming", sides: ["Vess", "Aldmark"], over: "the river" },
+  });
+  assert.equal(worldWarNow(at(realms, []))?.state, "brewing");
+  assert.equal(worldBriefSchema.parse({ briefVersion: 1, premise: "x", war: { chance: "maybe" } }).war, undefined);
+  assert.ok(worldWarUnwanted("A slice-of-life story in Lisbon") && worldWarUnwanted("cozy, no war please"));
+  assert.ok(!worldWarUnwanted("A cosy tavern in a city at war") && !worldWarUnwanted("Grim fantasy"));
 }

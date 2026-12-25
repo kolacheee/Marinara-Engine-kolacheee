@@ -19,7 +19,7 @@ import {
 import type { WorldPlace } from "./compile.js";
 import { worldTravelDays } from "./engine.js";
 import { worldDeedsPast, worldMonuments, worldTalesHere } from "./legend.js";
-import { worldWarFronts, worldWarNow, worldWarTakenHeard } from "./war.js";
+import { worldWarFronts, worldWarKnown, worldWarNow, worldWarTakenHeard } from "./war.js";
 
 export interface WorldJournal {
   /** The party's place and the places it is in, innermost first. */
@@ -71,7 +71,7 @@ export interface WorldWarHeard {
   ahead?: string;
   taken: Array<{ place: string; by: string; burned: boolean }>;
   /** Whose army is before which settlement, or on its way there. */
-  fronts: Array<{ placeId: string; place: string; by: string; siege: boolean }>;
+  fronts: Array<{ placeId: string; place: string; by: string; siege: boolean; streets?: true }>;
 }
 
 /** The war as the party knows it where it is: a war is common talk within a week, a siege is known once word has had
@@ -79,7 +79,7 @@ export interface WorldWarHeard {
 export function worldWarHeard(game: GameWorld, present: WorldPresent, homeId?: string): WorldWarHeard | undefined {
   const war = worldWarNow(present);
   const week = Math.floor(present.day / 7);
-  if (!war || (war.state === "brewing" && week - war.since < 1)) return undefined;
+  if (!war || !worldWarKnown(war) || (war.state === "brewing" && week - war.since < 1)) return undefined;
   const travel = homeId ? worldTravelDays(game, homeId) : undefined;
   const nameOf = (id: string) => game.world.places.find((place) => place.id === id)?.name ?? id;
   return {
@@ -96,7 +96,13 @@ export function worldWarHeard(game: GameWorld, present: WorldPresent, homeId?: s
         ({ placeId }) =>
           !travel || placeId === homeId || (travel.get(placeId) ?? 14) + (war.front?.since ?? 0) * 7 <= present.day,
       )
-      .map(({ placeId, by, stage }) => ({ placeId, place: nameOf(placeId), by, siege: stage === "siege" })),
+      .map(({ placeId, by, stage, streets }) => ({
+        placeId,
+        place: nameOf(placeId),
+        by,
+        siege: stage === "siege",
+        ...(streets ? { streets } : {}),
+      })),
   };
 }
 

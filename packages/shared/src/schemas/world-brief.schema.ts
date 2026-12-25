@@ -164,6 +164,21 @@ const briefEvent = z
   })
   .strict();
 
+/** How near war is in this setting, and whose it would be (war.ts). */
+const briefWar = z
+  .object({
+    /** "never": stories where a war has no place. "rare": peace, though one is thinkable. "grounds": only where the
+     *  world's own quarrels call for one. "coming" and "open": the setting is about to be at war, or is. */
+    chance: z.enum(["never", "rare", "grounds", "coming", "open"]),
+    /** The two sides: places, groups or peoples of the brief. */
+    sides: z.tuple([placeName, placeName]).optional(),
+    /** What it is over, in a few words. */
+    over: promptSafeText(120).optional(),
+    /** Fought out of ordinary people's sight. */
+    hidden: z.boolean().optional(),
+  })
+  .strip();
+
 /** A real city in an Earth world's area: the cell it stands in, as the compile places it. */
 const earthCity = z
   .object({
@@ -263,6 +278,8 @@ export const worldBriefSchema = z
     faiths: z.array(briefFaith).max(WORLD_BRIEF_LIMITS.faiths).default([]),
     /** Places held outside nature from the first day (environment.ts). */
     environments: z.array(briefEnvironment).max(WORLD_BRIEF_LIMITS.environments).default([]),
+    /** How war fits the setting; one that doesn't read is left out, and the world's own quarrels decide. */
+    war: briefWar.optional().catch(undefined),
     /** The size of settlement the player asked to start in, for a brief that names no starting place. */
     startSize: z.string().trim().max(60).optional(),
     /** The Earth seed: the real Earth over an area, when the setting is on Earth. */

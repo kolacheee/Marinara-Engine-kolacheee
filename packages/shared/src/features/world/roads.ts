@@ -9,7 +9,7 @@ import type { WorldEngineState } from "./engine.js";
 import type { GameWorld } from "./game-world.js";
 import { worldGatherHash } from "./gather.js";
 import { worldRoute, worldRoutePoints } from "./overworld.js";
-import { worldWarTown } from "./war.js";
+import { worldHasStrife, worldOfStreets, worldWarFelt } from "./war.js";
 
 export interface WorldCaravan {
   /** The traders and which of their trips this is. */
@@ -96,8 +96,8 @@ function tripOf(game: GameWorld, round: Round, index: number, day: number) {
 
 /** How far along a trip is robbed, or nowhere. */
 function robbedAt(game: GameWorld, state: RoadState, index: number, trip: ReturnType<typeof tripOf>) {
-  if (!game.kit.change.kinds.conflict.on || state.caravans?.[trip.id] === "safe") return undefined;
-  const war = worldWarTown(game, state, trip.from.id) ?? worldWarTown(game, state, trip.to.id);
+  if (!worldHasStrife(game) || state.caravans?.[trip.id] === "safe") return undefined;
+  const war = worldWarFelt(game, state, trip.from.id) ?? worldWarFelt(game, state, trip.to.id);
   return worldGatherHash(game.seed, index, trip.number, 223) < (war ? ROBBED_AT_WAR : ROBBED)
     ? 0.35 + 0.4 * worldGatherHash(game.seed, index, trip.number, 227)
     : undefined;
@@ -109,7 +109,7 @@ export function worldCaravans(game: GameWorld, state: RoadState, day: number): W
     const trip = tripOf(game, round, index, day);
     if (trip.along < 0 || trip.along >= 1 || state.caravans?.[trip.id] === "lost") return [];
     if (state.ruined.includes(trip.from.id) || state.ruined.includes(trip.to.id)) return [];
-    if (worldWarTown(game, state, trip.to.id) === "siege") return [];
+    if (worldWarFelt(game, state, trip.to.id) === "siege") return [];
     const robbed = robbedAt(game, state, index, trip);
     if (robbed !== undefined && trip.along >= robbed) return [];
     const way = trip.back ? 1 - trip.along : trip.along;
@@ -144,7 +144,7 @@ export function stepRoads(
   density: number,
   partyAt: string | undefined,
 ): void {
-  if (!game.kit.change.kinds.conflict.on) return;
+  if (!worldHasStrife(game)) return;
   const nameOf = (id: string) => game.world.places.find((place) => place.id === id)?.name ?? id;
   let told = false;
   roundsOf(game).forEach((round, index) => {
@@ -166,7 +166,7 @@ export function stepRoads(
     }
   });
   const random = worldStream(game.seed, "raids", String(step));
-  if (step < 2 || random() >= 0.12 * density) return;
+  if (step < 2 || worldOfStreets(game) || random() >= 0.12 * density) return;
   const open = game.world.places.filter(
     (place) =>
       place.rank !== undefined &&
@@ -175,7 +175,7 @@ export function stepRoads(
       place.id !== partyAt &&
       place.id !== game.world.startId &&
       !state.ruined.includes(place.id) &&
-      !worldWarTown(game, state, place.id),
+      !worldWarFelt(game, state, place.id),
   );
   const place = open[Math.floor(random() * open.length)];
   if (!place) return;

@@ -323,7 +323,7 @@ export function WorldOverworld({
         ...Object.entries(overworld?.held ?? {}).map(([id, side]) => [id, t("game.overworld.heldBy", { side })]),
         ...(overworld?.fronts ?? []).map((front) => [
           front.placeId,
-          `⚔ ${t(front.siege ? "game.overworld.besiegedBy" : "game.overworld.marchedOnBy", { side: front.by })}`,
+          `⚔ ${t(front.siege ? (front.streets ? "game.overworld.foughtForBy" : "game.overworld.besiegedBy") : "game.overworld.marchedOnBy", { side: front.by })}`,
         ]),
       ]),
     [overworld?.fronts, overworld?.held, t],
@@ -500,7 +500,8 @@ export function WorldOverworld({
   const campNodes = useMemo(
     () =>
       (overworld?.fronts ?? []).flatMap((front) => {
-        const town = front.siege ? game.world.places.find((each) => each.id === front.placeId) : undefined;
+        const town =
+          front.siege && !front.streets ? game.world.places.find((each) => each.id === front.placeId) : undefined;
         const spot = town && worldCampSpot(game, town);
         return spot
           ? [

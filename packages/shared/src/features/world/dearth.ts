@@ -6,7 +6,7 @@ import type { WorldEngineState } from "./engine.js";
 import type { GameWorld } from "./game-world.js";
 import { worldGatherHash } from "./gather.js";
 import { worldWareTrade, type WorldWareTrade } from "./shop-wares.js";
-import { WORLD_WAR_PRICES, worldWarTown } from "./war.js";
+import { WORLD_WAR_PRICES, worldHasStrife, worldWarFelt } from "./war.js";
 
 export const WORLD_DEARTHS = Object.freeze([
   "siege",
@@ -62,7 +62,7 @@ export function worldTownDearth(
   townId: string,
   day: number,
 ): WorldDearth | undefined {
-  const fought = worldWarTown(game, state, townId);
+  const fought = worldWarFelt(game, state, townId);
   if (fought) return { kind: fought, times: war(WORLD_WAR_PRICES[fought]) };
   const short = state.short?.[townId];
   if (short && short.until > state.day)
@@ -79,7 +79,7 @@ export function worldTownDearth(
   const hard = (state.fortune[townId] ?? 50) < 34 ? 1.6 : 1;
   if (roll < 0.08 * hard) return { kind: "harvest", times: SHORT_TIMES.harvest };
   if (roll < 0.14 * hard) return { kind: "sickness", times: SHORT_TIMES.sickness };
-  if (game.kit.change.kinds.conflict.on && roll < 0.18 * hard) return { kind: "arms", times: SHORT_TIMES.arms };
+  if (worldHasStrife(game) && roll < 0.18 * hard) return { kind: "arms", times: SHORT_TIMES.arms };
   return roll > 0.9 && hard === 1 ? { kind: "plenty", times: SHORT_TIMES.plenty } : undefined;
 }
 

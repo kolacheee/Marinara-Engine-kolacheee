@@ -137,6 +137,7 @@ import {
   worldTownDearth,
   worldTownTaste,
   worldWarHeard,
+  worldWarKnown,
   type WorldPresent,
   worldTownRecipes,
   worldRecipeNotes,
@@ -443,8 +444,12 @@ function heldTowns(
   here: string | undefined,
 ): { held?: Record<string, string> } {
   const taken = (present?.wars ?? []).flatMap((war) => war.taken);
-  const heard = Object.entries(present?.held ?? {}).filter(([id]) =>
-    taken.every((each) => each.placeId !== id || worldWarTakenHeard(world, present!, each, here)),
+  const unknown = new Set(
+    (present?.wars ?? []).filter((war) => !worldWarKnown(war)).flatMap((war) => war.taken.map((each) => each.placeId)),
+  );
+  const heard = Object.entries(present?.held ?? {}).filter(
+    ([id]) =>
+      !unknown.has(id) && taken.every((each) => each.placeId !== id || worldWarTakenHeard(world, present!, each, here)),
   );
   return heard.length ? { held: Object.fromEntries(heard) } : {};
 }
