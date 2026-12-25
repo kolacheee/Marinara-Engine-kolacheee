@@ -12,6 +12,7 @@ export interface FoeLook {
   many?: boolean;
   /** The fight's words for them; and whether they need a body whatever they are, having no picture. */
   said?: string;
+  sheet?: string;
   pictureless?: boolean;
   size?: string | null;
 }

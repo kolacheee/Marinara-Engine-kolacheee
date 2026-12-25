@@ -28,6 +28,7 @@ export const seedOf = (name) => {
 /** kit: a folder of party-sprites. name: who they are. As person() gives them. */
 export function companion(kit, name, look) {
   if (look) {
+    if (typeof look.as === "string" && look.as) name = look.as; // known by another name before
     const own = described(kit, name, look);
     if (own) return own;
   }
@@ -262,7 +263,9 @@ export function dressed(kit, L, make, me) {
       : Object.hasOwn(PLAIN, L.top ?? "")
         ? (PLAIN[L.top][kit] ?? PLAIN[L.top]["*"])
         : null,
-    top = cut ? cut[0] : know("top", L.top),
+    // told with shoulders of another colour, it has those and no bands round the arms
+    plain = L.extras?.includes?.("shoulders") && cut?.[0] === "flightjacket",
+    top = plain ? "bomber" : cut ? cut[0] : know("top", L.top),
     bottom =
       know(
         "bottom",
@@ -300,7 +303,9 @@ export function dressed(kit, L, make, me) {
     R = wear(R, "top", top);
     R = {
       ...R,
-      parts: R.parts.filter((x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf|pelt)$/.test(x)),
+      parts: R.parts.filter(
+        (x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf|pelt)$/.test(x),
+      ),
     };
     const now = R.parts.find((x) => x.startsWith("bottom:"))?.slice(7),
       dress = SKIRTED.has(now) || /^(robeskirt|qun|robes|techskirt|starskirt|ragskirt|wrapped)$/.test(now);
@@ -312,7 +317,11 @@ export function dressed(kit, L, make, me) {
   for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : [])
     if (CLOTHES.extra.includes(x) && !R.parts.includes("extra:" + x)) R = toggle(R, "extra:" + x);
   // nobody told in a tunic or in plate goes about with a wizard's staff nobody spoke of
-  const staffed = !L.arm && top && !/^(robe|robes|vestments|hanfu|gown)$/.test(top) && R.parts.some((x) => /^extra:(orb)?staff$/.test(x));
+  const staffed =
+    !L.arm &&
+    top &&
+    !/^(robe|robes|vestments|hanfu|gown)$/.test(top) &&
+    R.parts.some((x) => /^extra:(orb)?staff$/.test(x));
   if (staffed) R = { ...R, parts: R.parts.filter((x) => !/^extra:(orb)?staff$/.test(x)) };
   const held = staffed && ARMOURED.has(top) ? "sword" : L.arm;
   if (GEAR.arms.includes(held)) {
@@ -336,7 +345,8 @@ export function dressed(kit, L, make, me) {
   if (hex(L.hairStreak)) col.tip = L.hairStreak;
   if (hex(L.topColor)) {
     col.top = L.topColor;
-    col.trim = lighter(L.topColor, 0.35);
+    // (a plain black high-necked top has no pale band across it)
+    col.trim = top === "sweater" ? L.topColor : lighter(L.topColor, 0.35);
   }
   // a coat or a jacket of no told colour is a sober one, not the seed's pink
   else if (/^(coat|jacket|longcoat|trench)$/.test(L.top ?? "") && !R.fem) {
@@ -348,6 +358,8 @@ export function dressed(kit, L, make, me) {
     if (top === "lamellar") col.leather = deeper(L.topColor);
     if (top !== "cuirass") col.metal = L.topColor;
   }
+  // powered armour is all plates
+  if (top === "marine" && hex(L.topColor)) col.linen = L.topColor;
   if (hex(L.trimColor)) col.trim = L.trimColor;
   if (WAIST.includes(L.belt)) {
     R = { ...R, parts: [...R.parts.filter((x) => !WAIST.includes(x.slice(6))), "extra:" + L.belt] };
@@ -393,7 +405,9 @@ export function dressed(kit, L, make, me) {
   return {
     ...F,
     ...(hex(L.hairStreak) ? { made: { hair: "slick" } } : {}),
-    ...(base.sheathes && F.held === "one" ? { sheathes: true } : {}),
+    ...(F.held === "one" && (base.sheathes || F.parts.some((x) => /^extra:(sword|jian|dao|katana|scimitar|dirk)$/.test(x)))
+      ? { sheathes: true }
+      : {}),
     ...(base.kind ? { kind: base.kind } : {}),
   };
 }

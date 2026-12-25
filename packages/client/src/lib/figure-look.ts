@@ -3,6 +3,8 @@
 // (Sonnet modern playtest, 2026-12-23). Only what the words say plainly is read; the rest stays made from the name.
 
 export interface FigureLook {
+  /** The name their face, hair and build are made from, for somebody the story knew by another one before. */
+  as?: string;
   /** Somebody of the town, in its everyday clothes, rather than an adventurer. */
   folk?: boolean;
   fem?: boolean;
@@ -14,7 +16,7 @@ export interface FigureLook {
   hairColor?: string;
   /** A second colour in the hair: a dyed streak, highlights or tips. */
   hairStreak?: string;
-  /** What shows at the arms of a sleeveless vest. */
+  /** What is worn below a vest or an open jacket. */
   underColor?: string;
   beard?: string;
   top?: string;
@@ -77,6 +79,7 @@ const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:black|dark)\b/, "#2a2a30"],
 ];
 const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:silver(?:y)?|ice|icy|pale|light)[ -]blue\b/, "#9fb4d0"],
   [/\b(?:strawberry[ -]blond\w*|ginger|copper|auburn|red|orange)\b/, "#a5522c"],
   [/\b(?:platinum|white|snowy)\b/, "#e8e4da"],
   [/\b(?:iron|dark|steel|slate)[ -]gr[ae]y\b/, "#76767c"],
@@ -145,7 +148,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:jumpsuit|coveralls?|overalls|(?:boiler|flight|space|pressure|vacuum|vac) ?suit)\b/, "jumpsuit"],
   [/\b(?:waistcoat)\b/, "waistcoat"],
   [/\b(?:suspenders|braces)\b/, "braces"],
-  [/\b(?:sweater|jumper|cardigan|pullover|turtleneck)\b/, "sweater"],
+  [/\b(?:sweater|jumper|cardigan|pullover|turtle-?neck(?:ed)?|roll-?neck|polo-?neck|high-?neck(?:ed)?)\b/, "sweater"],
   [/\bflapper dress\b/, "flapper", "tassel"],
   [/\b(?:sun ?dress|summer dress)\b/, "sundress", "dressy"],
   [/\b(?:blazer|suit|sports? coat|suit jacket)\b/, "blazer"],
@@ -171,8 +174,13 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:vest|jerkin)\b/, "vest"],
   [/\b(?:armou?r)\b/, "armor"],
   [/\b(?:shirt|blouse)\b/, "shirt"],
+  [/\ban? (?:(?!on\b|at\b|the\b)[\w-]+ ){1,3}top\b(?! (?:hat|of|floor))/, "shirt"],
   [/\b(?:linens?|homespun)\b(?! (?:closet|sheets?|bandages?|cap|bag|sack)\b)/, "shirt"],
 ];
+/** What is worn over something else, without sleeves and with them. */
+const VESTS = /^(?:puffervest|vest|waistcoat)$/;
+const JACKETS = /^(?:bomber|jacket|coat|longcoat|trench|puffer)$/;
+const UNDER = /\b(?:t-?shirt|tee|shirt|blouse|sweater|jumper|turtle-?neck|roll-?neck|tunic|hoodie|top)\b/;
 const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:jian|straight sword)\b/, "jian"],
   [/\b(?:dao|sab(?:er|re))\b/, "dao"],
@@ -222,6 +230,7 @@ const HATS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:wizard'?s? hat|pointed hat|witch'?s? hat)\b/, "wizardhat"],
   [/\btricorne?\b/, "tricorne"],
   [/\bcap\b/, "ballcap"],
+  [/\bvisor(?:ed)?\b/, "visor"],
   // a hoodie's own hood hangs down its back, unless it is told to be up
   [
     /\bcowl\b|\bhood\b(?! (?:is )?(?:down|lowered|(?:pushed|thrown|tossed|folded) back))|\bhooded\b(?! (?:[\w-]+ )?(?:sweatshirt|sweater|jumper|jacket|top|parka|anorak|rain ?coat))/,
@@ -291,6 +300,7 @@ const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
   [CLOAK, "cloak"],
   [WRAP, "wrap"],
   [/\bapron\b/, "apron"],
+  [/\bshoulder (?:panels?|stripes?|patches|pads?|yoke)\b/, "shoulders"],
 ];
 const MARKS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bscar(?:red|s)?\b[^,.;]{0,24}\b(?:eye|brow)/, "scareye"],
@@ -401,7 +411,11 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     )
   )
     look.build = "huge";
-  else if (/\b(?:burly|broad-shouldered|barrel-chested|bulky|muscular|muscled|brawny|athletic|well-built)\b/.test(said))
+  else if (
+    /\b(?:burly|broad-shouldered|barrel-chested|(?:thick|bull)[- ]neck(?:ed)?|thick neck|bulky|muscular|muscled|brawny|athletic|well-built)\b/.test(
+      said,
+    )
+  )
     look.build = "strong";
   else if (
     /\b(?:heavyset|heavy-set|stocky|squat|short and square|plump|fat|stout|chubby|portly|overweight|round-bellied|broad (?:man|woman|person|fellow|figure))\b/.test(
@@ -486,7 +500,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (top) {
     look.top = top[1];
     look.topColor = coloured(clauses, top[0], CLOTH);
-    if (top[1] === "puffervest") look.underColor = coloured(clauses, under?.[0] ?? /\b(?:shirt|sleeve[sd]?)\b/, CLOTH);
+    if (VESTS.test(top[1]) || JACKETS.test(top[1])) look.underColor = coloured(clauses, under?.[0] ?? UNDER, CLOTH);
     // steel stays steel: the colour is of what is worn below it
     if (top[1] === "cuirass")
       look.topColor = coloured(
@@ -554,6 +568,8 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   const extras = EXTRAS.filter(
     ([words, part]) => words.test(said) && part !== look.top && !(part === "wrap" && look.top === "shawl"),
   ).map(([, part]) => part);
+  if (look.underColor && JACKETS.test(look.top ?? "") && !dressed)
+    extras.push(/coat|trench/.test(look.top!) ? "shirtfront" : "undershirt");
   if (extras.length) look.extras = extras;
   look.arm = ARMS.find(([words]) => words.test(said))?.[1];
   // somebody told with a spear or a bow is more than their trade; a smith's hammer or a cook's knife is part of it

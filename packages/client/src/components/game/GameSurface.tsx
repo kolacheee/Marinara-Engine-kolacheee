@@ -5,7 +5,8 @@ import { figureLook, type EquippedWeapon, type FigureLook } from "../../lib/figu
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
-import { useTellings } from "../../hooks/use-tellings";
+import { useTellings, useToldNames } from "../../hooks/use-tellings";
+import { personSheet } from "../../lib/person-sheet";
 import { memberClass } from "./menu/member-bars";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
@@ -9583,6 +9584,23 @@ function GameSurfaceComponent({
     [activeChatId, messages.length, isStreaming],
   );
   const tellingOf = useTellings(activeChatId, toldStory);
+  const namesOf = useToldNames(activeChatId, toldStory);
+  /** What is known of somebody's looks, for their figure. */
+  const looksOf = (name: string): FigureLook => {
+    // whoever was "Merriweather's minder" until he said "Name's Duro" is one man under both names
+    const names = namesOf(name);
+    const called = names.map((each) => each.trim().toLowerCase());
+    const npc = npcs.find((each) => called.includes(each.name.trim().toLowerCase()));
+    const told = (look: FigureLook) => names.reduce((sofar, each) => lookTold(sofar, tellingOf(each)), look);
+    // what the game keeps of them, then what the story told, then what their name says
+    const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
+    const as = names[0] === name ? {} : { as: names[0] };
+    // a cast list the model wrote before the game is only its plan: the story's own words come first ("silver-haired" was
+    // told with "a grey streak through her dark curls", Sonnet modern playtest, 2026-12-25)
+    if (!npc?.imageAppearance && npc?.descriptionSource === "model")
+      return { ...withTold(told({ ...(known.fem === undefined ? {} : { fem: known.fem }) }), known), ...as };
+    return { ...told(known), ...as };
+  };
   // Where a card leaves open whether they are a man or a woman, or how they look, they are as the story says.
   const membersTold = useMemo(
     () => JSON.stringify(cardMembers.map(({ name, known }) => lookTold(known, tellingOf(name, true)))),
@@ -9826,10 +9844,28 @@ function GameSurfaceComponent({
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `messages` changes with every word of a reply
   }, [foeNames, toldStory, combatStartMessageId]);
+  // A foe the story had already shown or let speak is that same person in the fight, not somebody new of their kind.
+  const foeSheets = JSON.stringify(
+    (JSON.parse(foeTellings) as Array<[string, FoeTelling]>).flatMap(([name, telling]) => {
+      if (telling.many || combatEnemies?.find((enemy) => enemy.name === name)?.foeKind === "creature") return [];
+      const met = new Set(namesOf(name).map((each) => each.trim().toLowerCase()));
+      const known =
+        npcs.some((npc) => met.has(npc.name.trim().toLowerCase())) ||
+        toldStory.some((text) =>
+          [...text.matchAll(/^\s*\[([^\]:]+)\]/gmu)].some((tag) => met.has(tag[1]!.trim().toLowerCase())),
+        );
+      const sheet = known && personSheet(peopleKit, name, withTold(looksOf(name), telling.look ?? {}));
+      return sheet ? [[name, sheet]] : [];
+    }),
+  );
   const foeTelling = useMemo(() => {
     const byName = new Map(JSON.parse(foeTellings) as Array<[string, FoeTelling]>);
-    return (name: string) => byName.get(name) ?? {};
-  }, [foeTellings]);
+    const sheets = new Map(JSON.parse(foeSheets) as Array<[string, string]>);
+    return (name: string): FoeTelling => {
+      const sheet = sheets.get(name);
+      return { ...byName.get(name), ...(sheet ? { sheet } : {}) };
+    };
+  }, [foeTellings, foeSheets]);
   const combatUiActive = gameState === "combat" && ((!!combatParty && !!combatEnemies) || combatStyleActive);
   useLayoutEffect(
     () => (combatUiActive && overhaulActive ? holdRootFlag("data-mari-game-fight") : undefined),
@@ -15112,18 +15148,6 @@ function GameSurfaceComponent({
         next: activeQuest.objectives.find((objective) => !objective.completed)?.text,
       };
   const pictureLabel = localizeUi(overworldShown || dungeonShown ? "game.hud.picture" : "game.hud.mapView");
-  /** What is known of somebody's looks, for their figure. */
-  const looksOf = (name: string) => {
-    const wanted = name.trim().toLowerCase();
-    const npc = npcs.find((each) => each.name.trim().toLowerCase() === wanted);
-    // what the game keeps of them, then what the story told, then what their name says
-    const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
-    // a cast list the model wrote before the game is only its plan: the story's own words come first ("silver-haired" was
-    // told with "a grey streak through her dark curls", Sonnet modern playtest, 2026-12-25)
-    if (!npc?.imageAppearance && npc?.descriptionSource === "model")
-      return withTold(lookTold({ ...(known.fem === undefined ? {} : { fem: known.fem }) }, tellingOf(name)), known);
-    return lookTold(known, tellingOf(name));
-  };
   // The new screens (components/game/GameHud.tsx): the story is a window over the walking view.
   const storyHud = overhaulActive
     ? {
