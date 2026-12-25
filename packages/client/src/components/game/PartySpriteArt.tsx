@@ -130,8 +130,12 @@ export function PartySpriteProvider({
     [members, artFor],
   );
   const reserveSheet = useMemo(() => {
-    const byName = new Map(JSON.parse(reserveSheets) as Array<[string, string]>);
-    return (name: string) => byName.get(name.trim().toLowerCase());
+    const known = (JSON.parse(reserveSheets) as Array<[string, string]>).map(([name, sheet]) => ({
+      id: "",
+      name,
+      sheet,
+    }));
+    return (name: string) => findPartySpriteMember(known, name, name)?.sheet;
   }, [reserveSheets]);
   const beastOf = useMemo(
     () => (id: string, name: string) => findPartySpriteMember(members, id, name)?.beast,

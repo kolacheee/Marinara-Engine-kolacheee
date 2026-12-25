@@ -10,7 +10,19 @@ export function findPartySpriteMember<T extends { id: string; name: string }>(
   if (exact) return exact;
   const normalized = name.trim().toLocaleLowerCase();
   const matches = members.filter((member) => member.name.trim().toLocaleLowerCase() === normalized);
-  return matches.length === 1 ? matches[0]! : null;
+  if (matches.length) return matches.length === 1 ? matches[0]! : null;
+  // the story and the fights shorten a card's name: "Bram (my version)" or "Bram Hollis" fights as "Bram"
+  const short = (each: string) =>
+    each
+      .trim()
+      .toLocaleLowerCase()
+      .replace(/\s*\([^)]*\)\s*$/u, "");
+  const wanted = short(name);
+  if (!wanted) return null;
+  const near = members.filter((member) => short(member.name) === wanted);
+  if (near.length) return near.length === 1 ? near[0]! : null;
+  const starts = members.filter((member) => short(member.name).startsWith(`${wanted} `));
+  return starts.length === 1 ? starts[0]! : null;
 }
 
 /** Scene slots follow party order, including members without validated art. Never promote a
