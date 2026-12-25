@@ -16,7 +16,7 @@ import { avatarInitial } from "../../lib/avatar-initial";
 import { Bar, Key } from "./menu/parts";
 import "../../styles/game-fight.css";
 import { FoeFigure, PartyFigure } from "./menu/PartyFigure";
-import { useFoeTelling, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { useFoeTelling, usePartySpriteArt, usePartySpriteKit, useReserveSheet } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
 import { TokenPicture } from "./TokenPicture";
 
@@ -45,6 +45,7 @@ export function FightPortrait({
   const packs = useCreaturePacks();
   const art = usePartySpriteArt();
   const telling = useFoeTelling();
+  const reserveSheet = useReserveSheet();
   const kit = usePartySpriteKit();
   const sprite = resolveSpriteKind(combatant.sprite);
   const foe = combatant.side === "enemy" && sprite.kind !== "url";
@@ -73,10 +74,9 @@ export function FightPortrait({
   const sheet =
     seat === undefined || sprite.kind === "url" || kit === undefined
       ? null
-      : (
-          art(combatant.id, combatant.name, true) ??
-          defaultPartySpriteArt(kit, seat, import.meta.env.BASE_URL, combatant.name)
-        ).pack.sheets[0]?.png;
+      : (art(combatant.id, combatant.name, true)?.pack.sheets[0]?.png ??
+        reserveSheet(combatant.name) ??
+        defaultPartySpriteArt(kit, seat, import.meta.env.BASE_URL, combatant.name).pack.sheets[0]?.png);
   return (
     <span className={cn("gm-portrait", combatant.side === "enemy" ? "is-foe" : "is-ally")} title={combatant.name}>
       {sprite.kind === "url" ? (

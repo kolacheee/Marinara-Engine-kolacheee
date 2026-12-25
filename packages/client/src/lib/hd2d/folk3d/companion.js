@@ -240,11 +240,14 @@ export function dressed(kit, L, make, me) {
   // ...and, told with a weapon and no clothes, not one who goes about in a gown or robes
   let base = null,
     second = null;
-  const fights = L.arm && L.arm !== "staff" && !L.top;
+  const fights = L.arm && L.arm !== "staff" && !L.top,
+    // a man of the town told in no clothes goes in trousers: a miller in a long gown was taken for a woman
+    plainly = L.folk && L.fem === false && !L.top && !L.bottom && kit !== "wuxia_xianxia";
   for (let i = 0; i < 24 && !base; i++) {
     const c = make(i);
     if (typeof L.fem === "boolean" && isFem(c) !== L.fem) continue;
-    if (fights && c.parts?.some((x) => /^bottom:(gown|robes|robeskirt|qun|skirt|hem|robe)$/.test(x))) second ??= c;
+    if ((fights || plainly) && c.parts?.some((x) => /^bottom:(gown|robes|robeskirt|qun|skirt|hem|robe)$/.test(x)))
+      second ??= c;
     else base = c;
   }
   base ??= second;
@@ -295,7 +298,7 @@ export function dressed(kit, L, make, me) {
   )
     R = wear(R, "hair", "crop");
   // hair of a told colour is no bald head
-  if (hex(L.hairColor) && !bare && !hat && !R.parts.some((x) => x.startsWith("hair:")))
+  if (hex(L.hairColor) && !hair && !bare && !hat && !R.parts.some((x) => /^hair:(?!bald|buzz|under$)/.test(x)))
     R = wear(R, "hair", R.fem ? "long" : "tousled");
   if (beard && !R.fem) R = wear(R, "beard", beard);
   else if (R.fem || told) R = wear(R, "beard", null);
@@ -304,7 +307,7 @@ export function dressed(kit, L, make, me) {
     R = {
       ...R,
       parts: R.parts.filter(
-        (x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf|pelt)$/.test(x),
+        (x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf|pelt|basket)$/.test(x),
       ),
     };
     const now = R.parts.find((x) => x.startsWith("bottom:"))?.slice(7),
@@ -400,13 +403,23 @@ export function dressed(kit, L, make, me) {
     wide = R.wide * (L.build === "huge" ? 1.14 : L.build === "wide" ? 1.13 : L.build === "slim" ? 0.96 : 1),
     tall = kid
       ? 0.64
-      : R.tall * (L.build === "huge" ? 1.1 : L.height === "tall" ? 1.06 : L.height === "short" ? 0.92 : 1);
+      : R.tall *
+        (L.build === "huge"
+          ? 1.1
+          : L.height === "tall"
+            ? 1.06
+            : L.height === "short"
+              ? 0.92
+              : L.height === "small"
+                ? 0.76
+                : 1);
   const F = figureOf(cleanRecipe({ ...R, shape, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
   // a sword goes in its sheath outside fights; a spear or a bow stays in the hand
   return {
     ...F,
     ...(hex(L.hairStreak) ? { made: { hair: "slick" } } : {}),
-    ...(F.held === "one" && (base.sheathes || F.parts.some((x) => /^extra:(sword|jian|dao|katana|scimitar|dirk)$/.test(x)))
+    ...(F.held === "one" &&
+    (base.sheathes || F.parts.some((x) => /^extra:(sword|jian|dao|katana|scimitar|dirk)$/.test(x)))
       ? { sheathes: true }
       : {}),
     ...(base.kind ? { kind: base.kind } : {}),

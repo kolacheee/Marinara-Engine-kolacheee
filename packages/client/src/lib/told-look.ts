@@ -167,9 +167,17 @@ function wordsAbout(self: Self, sentences: readonly string[], at: number): strin
 
 /** "In the yard, a broad woman in a sacking apron has stopped dead." */
 const STEPS_UP = new RegExp(
-  `(?:^|[,;:\u2013\u2014]\\s|\\bis\\s)(an?\\s(?:[\\p{L}'-]+,?\\s){0,5}?(?:man|woman|boy|girl|youth|lad|lass|fellow|lady)\\b.*)$`,
+  `(?:^|[,;:\u2013\u2014]\\s|\\b(?:is|stands|sits|waits|leans|comes|steps|appears|kneels|works)\\s)(an?\\s(?:[\\p{L}'-]+,?\\s){0,5}?(?:man|woman|boy|girl|youth|lad|lass|fellow|lady)\\b.*)$`,
   "iu",
 );
+/** The person that sentence brings in, and what the next ones go on to say of "He" or "She". */
+function steppedUp(sentences: readonly string[], at: number): string {
+  const more = sentences.slice(at + 1);
+  const end = more.findIndex((sentence) => !/^\s*(?:he|she|his|her)\b/i.test(sentence));
+  return [STEPS_UP.exec(sentences[at]!)![1]!, ...more.slice(0, end < 0 ? undefined : end)]
+    .map((sentence) => sentence.trim())
+    .join(" ");
+}
 /** Who the narration had just shown when somebody first spoke ("A thin young man looks up." and then their words). */
 function shownBefore(name: string, story: readonly string[]): string {
   const words = wordsOf(name);
@@ -185,7 +193,7 @@ function shownBefore(name: string, story: readonly string[]): string {
     // whoever goes by no name is the last person the text brought in, some sentences back
     if (isNameless(name)) {
       const back = before.findLastIndex((sentence) => STEPS_UP.test(sentence));
-      if (back >= 0) return STEPS_UP.exec(before[back]!)![1]!.trim();
+      if (back >= 0) return steppedUp(before, back);
     }
     // "A woman in her fifties runs it, ...": and then some more of what she does, with nobody else about
     const self = new RegExp(`(?<!\\p{L})(?:${words.join("|")})(?!\\p{L})`, "iu");
@@ -199,7 +207,7 @@ function shownBefore(name: string, story: readonly string[]): string {
       back < before.length - 1 &&
       !before.slice(back).some((sentence) => peopleIn(sentence, self).some((each) => !each.own))
     )
-      return STEPS_UP.exec(before[back]!)![1]!.trim();
+      return steppedUp(before, back);
     // "Behind the counter, a heavyset woman looks up."
     const last = (before[at] ?? "").replace(
       /^\s*(?:behind|at|in|on|inside|across|near|beside|under|by|from|beyond)\s[^,]{1,60},\s(?=an?\s)/i,
@@ -402,9 +410,9 @@ const HER_TITLE =
 const TITLE =
   /^(?:ser|dr|doctor|captain|sergeant|detective|inspector|officer|professor|old|young|master|elder|the|big|little)$/i;
 const HIS =
-  /^(?:luca|joshua|ezra|noah|elijah|jonah|micah|nikita|ilya|misha|sasha|andrea|garth|blaine|wayne|shane|dane|zane|duane|jermaine|antoine|etienne|owen|bowen|rowen|gawaine|rhys|emrys|louis|dennis|obi|kofi|kwame|chidi|emeka|tunde|ade|jamal|malik|omar|ali|ahmed|hassan|ibrahim|yusuf|karim|tariq|rashid|amir|farid|raj|ravi|arjun|vikram|sanjay|hiro|kenji|takeshi|akira|haruto|ren|daichi|minho|james|john|robert|michael|william|david|richard|joseph|joe|thomas|tom|charles|charlie|daniel|dan|matthew|mark|marcus|anthony|tony|steven|paul|andrew|george|kevin|brian|edward|eddie|ronald|timothy|jason|jeffrey|ryan|jacob|jack|gary|nicholas|nick|eric|jonathan|stephen|larry|justin|scott|brandon|benjamin|ben|samuel|sam|frank|gregory|raymond|ray|patrick|dennis|jerry|walter|peter|harold|henry|harry|carl|karl|arthur|roger|albert|bruce|billy|ralph|roy|eugene|russell|philip|vincent|vince|rosco|roscoe|leon|leo|lev|max|felix|hugo|oscar|otto|victor|viktor|ivan|boris|dmitri|sergei|pavel|anton|mateo|diego|carlos|juan|jose|miguel|pedro|luis|jorge|marco|antonio|giovanni|lorenzo|matteo|pierre|jean|jacques|henri|bram|aldric|alaric|cedric|gareth|edric|osric|godric|roland|tristan|lancelot|percival|bjorn|erik|leif|olaf|ragnar|sven|gunnar|harald|finn|sean|liam|declan|cormac|conor|dax|jax|kane|dirk|grant|vance|silas|jasper|desmond|theodore|theo|ambrose|cyrus|ezekiel|amos|abel|caleb|gideon|solomon|isaac|abraham|moses|dmitry|tobias|elias|matthias|lucas|corin|torin|dorian|damian|adrian|julian|fabian|sebastian)$/i;
+  /^(?:luca|joss|toby|tobyn|tobias|hesketh|joshua|ezra|noah|elijah|jonah|micah|nikita|ilya|misha|sasha|andrea|garth|blaine|wayne|shane|dane|zane|duane|jermaine|antoine|etienne|owen|bowen|rowen|gawaine|rhys|emrys|louis|dennis|obi|kofi|kwame|chidi|emeka|tunde|ade|jamal|malik|omar|ali|ahmed|hassan|ibrahim|yusuf|karim|tariq|rashid|amir|farid|raj|ravi|arjun|vikram|sanjay|hiro|kenji|takeshi|akira|haruto|ren|daichi|minho|james|john|robert|michael|william|david|richard|joseph|joe|thomas|tom|charles|charlie|daniel|dan|matthew|mark|marcus|anthony|tony|steven|paul|andrew|george|kevin|brian|edward|eddie|ronald|timothy|jason|jeffrey|ryan|jacob|jack|gary|nicholas|nick|eric|jonathan|stephen|larry|justin|scott|brandon|benjamin|ben|samuel|sam|frank|gregory|raymond|ray|patrick|dennis|jerry|walter|peter|harold|henry|harry|carl|karl|arthur|roger|albert|bruce|billy|ralph|roy|eugene|russell|philip|vincent|vince|rosco|roscoe|leon|leo|lev|max|felix|hugo|oscar|otto|victor|viktor|ivan|boris|dmitri|sergei|pavel|anton|mateo|diego|carlos|juan|jose|miguel|pedro|luis|jorge|marco|antonio|giovanni|lorenzo|matteo|pierre|jean|jacques|henri|bram|aldric|alaric|cedric|gareth|edric|osric|godric|roland|tristan|lancelot|percival|bjorn|erik|leif|olaf|ragnar|sven|gunnar|harald|finn|sean|liam|declan|cormac|conor|dax|jax|kane|dirk|grant|vance|silas|jasper|desmond|theodore|theo|ambrose|cyrus|ezekiel|amos|abel|caleb|gideon|solomon|isaac|abraham|moses|dmitry|tobias|elias|matthias|lucas|corin|torin|dorian|damian|adrian|julian|fabian|sebastian)$/i;
 const HER =
-  /^(?:mae|may|june|rose|ruth|joan|jean|jane|anne?|alice|grace|hope|faith|joy|dawn|pearl|opal|ruby|hazel|ivy|iris|violet|lily|daisy|peggy|betty|dorothy|dot|mary|margaret|elizabeth|beth|susan|sue|karen|nancy|helen|sharon|carol|kathleen|kate|catherine|katherine|rachel|heather|judith|judy|megan|frances|janet|doris|gloria|evelyn|vivian|marion|miriam|esther|naomi|abigail|hannah|sarah|leah|deborah|rebecca|agnes|edith|mabel|ethel|florence|beatrice|eleanor|constance|prudence|charity|gwen|bronwen|carys|astrid|ingrid|sigrid|freya|greer|brigid|siobhan|aoife|niamh|saoirse|fatima|aisha|zahra|layla|leila|amina|yasmin|priya|anjali|sakura|yuki|hana|aiko|keiko|yumi|rin|mei|ling|lan|xiu|yue|hua|fang|ying|lian|ngozi|chioma|abeni|carmen|soledad|dolores|mercedes|isabel|ines|pilar|celeste|simone|margot|colette|odette|claire|nell|tess|bess|jess|meg|peg)$/i;
+  /^(?:mae|maude?|maudry|maudie|may|june|rose|ruth|joan|jean|jane|anne?|alice|grace|hope|faith|joy|dawn|pearl|opal|ruby|hazel|ivy|iris|violet|lily|daisy|peggy|betty|dorothy|dot|mary|margaret|elizabeth|beth|susan|sue|karen|nancy|helen|sharon|carol|kathleen|kate|catherine|katherine|rachel|heather|judith|judy|megan|frances|janet|doris|gloria|evelyn|vivian|marion|miriam|esther|naomi|abigail|hannah|sarah|leah|deborah|rebecca|agnes|edith|mabel|ethel|florence|beatrice|eleanor|constance|prudence|charity|gwen|bronwen|carys|astrid|ingrid|sigrid|freya|greer|brigid|siobhan|aoife|niamh|saoirse|fatima|aisha|zahra|layla|leila|amina|yasmin|priya|anjali|sakura|yuki|hana|aiko|keiko|yumi|rin|mei|ling|lan|xiu|yue|hua|fang|ying|lian|ngozi|chioma|abeni|carmen|soledad|dolores|mercedes|isabel|ines|pilar|celeste|simone|margot|colette|odette|claire|nell|tess|bess|jess|meg|peg)$/i;
 /** Chinese given names in Latin letters, read by their syllables: Haoran and Tie Bao are men's, Meilin a woman's. */
 const SURNAME =
   /^(?:cao|chen|cheng|deng|du|duan|fan|feng|gao|gu|guo|han|he|hu|huang|jia|jiang|jin|kong|lei|li|liang|lin|liu|lu|luo|ma|mei|meng|mo|murong|ouyang|pan|peng|qian|qin|qiu|ren|shen|shi|sima|song|su|sun|tang|tian|wang|wei|wen|wu|xia|xiao|xie|xu|xue|yan|yang|yao|ye|yin|yu|yuan|yue|zhang|zhao|zheng|zhong|zhou|zhu|zhuge)$/i;

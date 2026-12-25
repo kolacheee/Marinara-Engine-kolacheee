@@ -277,4 +277,16 @@ assert.match(barrow!, /green coat.*blue hat/u);
 assert.doesNotMatch(barrow!, /red scarf|bearded|black cap/u);
 assert.match(hartwood!, /bearded.*black cap/u);
 assert.doesNotMatch(hartwood!, /red scarf|green coat|blue hat/u);
+
+// A second fantasy company game (2026-12-25): age and sex reach everybody told of, and what "He" goes on to wear.
+const widow = figureLook("A broad, flour-dusted widow who runs the Tallow Lantern.");
+assert.deepEqual([widow.fem, widow.build], [true, "wide"]);
+assert.equal(figureLook("A stooped, white-knuckled old master joiner of the guild.").old, true);
+const merrow = figureLook(
+  toldLook("Hesketh Merrow", [
+    'The office is warm. A tall man in his fifties stands by the fire. He wears a fine charcoal coat, his silver hair is brushed back neatly.\n[Hesketh Merrow] [main]: "Welcome."',
+  ]),
+);
+assert.deepEqual([merrow.fem, merrow.height, merrow.top, merrow.hairColor], [false, "tall", "coat", "#a8a4a4"]);
+assert.equal(foeLook("Small Saboteur", [])?.height, "small");
 console.log("figure-look: ok");

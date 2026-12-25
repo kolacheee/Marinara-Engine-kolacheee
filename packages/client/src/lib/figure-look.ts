@@ -11,7 +11,7 @@ export interface FigureLook {
   kid?: boolean;
   old?: boolean;
   build?: "huge" | "strong" | "curvy" | "wide" | "slim";
-  height?: "tall" | "short";
+  height?: "tall" | "short" | "small";
   hair?: string;
   hairColor?: string;
   /** A second colour in the hair: a dyed streak, highlights or tips. */
@@ -267,7 +267,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bman ?bun\b/, "manbun"],
   [/\blow bun\b|\bchignon\b/, "lowbun", "manbun"],
   [/\b(?:high|top) bun\b/, "topbun", "topknot"],
-  [/\bbun\b/, "bun", "manbun"],
+  [/\bbun\b|\bhair (?:is )?(?:pinned|piled|wound) (?:up|high)\b/, "bun", "manbun"],
   [/\bbraids\b/, "braids", "underbraids"],
   [/\b(?:braid|braided|plaits?|plaited)\b/, "plait"],
   [
@@ -280,7 +280,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bbob(?:bed)?\b/, "bob"],
   [/\b(?:quiff|pompadour)\b/, "quiff"],
   [/\b(?:swept|combed|brushed)[- ]back\b/, "sweptback"],
-  [/\b(?:slicked|slick)\b/, "slick"],
+  [/\b(?:slicked|slick)\b|\bhair (?:is )?(?:brushed|combed|swept) back\b/, "slick"],
   [/\b(?:short|cropped|tight|tightly)(?: [\w-]+)? (?:curly|curled|curls)\b|\bcoil(?:y|s|ed)\b/, "curls", "coily"],
   [/\b(?:curly|curls|ringlets)\b/, "curls"],
   [/\bwavy\b/, "wavy", "waves"],
@@ -321,9 +321,9 @@ const ARMED =
 const NOT_THEIRS = /\b(?:no|not|never|without|lacks?|used to|hates?|dislikes?)\b/;
 
 /** "A thin young man with a beard": who the first words about somebody say they are. */
-const MALE = "man|boy|male|gentleman|fellow|lad|youth";
+const MALE = "man|boy|male|gentleman|fellow|lad|youth|widower";
 const WHO = new RegExp(
-  `(?:^|[.:;,]\\s*|\\b)an?\\s(?:[\\w'-]+,?\\s){0,5}?(?:(${MALE})|(woman|girl|female|lady|lass|maiden))\\b(?!['’]s)`,
+  `(?:^|[.:;,]\\s*|\\b)an?\\s(?:[\\w'-]+,?\\s){0,5}?(?:(${MALE})|(woman|girl|female|lady|lass|maiden|widow))\\b(?!['’]s)`,
 );
 
 /** Things worn beside the clothes proper, with the words about them: "a green hood" doesn't make the shirt green. */
@@ -378,7 +378,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     .filter((clause) => clause.trim());
   const said = clauses.join(" , ");
   const look: FigureLook = {};
-  const she = count(text, /\b(?:she|her|hers|herself|woman|girl|female|lady|mother|daughter|sister)\b/g);
+  const she = count(text, /\b(?:she|her|hers|herself|woman|girl|female|lady|widow|mother|daughter|sister)\b/g);
   const he = count(text, /\b(?:he|him|his|himself|man|boy|male|gentleman|father|son|brother)\b/g);
   // the plain word first, unless all that follows speaks of them otherwise ("in love with a man")
   const who = WHO.exec(text);
@@ -402,7 +402,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (
     age
       ? age >= 60
-      : /\b(?:elderly|old (?:man|woman)|(?<!middle-)aged|white-haired|grizzled|(?:an|the) old(?:er)? (?:lady|gentleman|scholar|monk|nun|priest|master|soldier|sailor|widow|widower|healer|farmer|fisherman|crone|hermit)|(?:sixties|seventies|eighties|nineties)|(?:sixty|seventy|eighty|ninety)(?:-\w+)?(?! (?:miles|gold|coins?|paces|feet|yards|silver|copper|steps)))\b/.test(
+      : /\b(?:elderly|old (?:man|woman)|old (?:[\w'-]+ )?(?:master|joiner|smith|miller|teacher|carpenter|mason|ferryman|merchant|trader|weaver|baker|cook|innkeeper|guard|servant|fisherman|hunter|butler)|(?<!middle-)aged|white-haired|grizzled|(?:an|the) old(?:er)? (?:lady|gentleman|scholar|monk|nun|priest|master|soldier|sailor|widow|widower|healer|farmer|fisherman|crone|hermit)|(?:sixties|seventies|eighties|nineties)|(?:sixty|seventy|eighty|ninety)(?:-\w+)?(?! (?:miles|gold|coins?|paces|feet|yards|silver|copper|steps)))\b/.test(
           said,
         ) || /^\s*old\b/.test(text)
   )
@@ -420,7 +420,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   )
     look.build = "strong";
   else if (
-    /\b(?:heavyset|heavy-set|stocky|squat|short and square|plump|fat|stout|chubby|portly|overweight|round-bellied|broad (?:man|woman|person|fellow|figure))\b/.test(
+    /\b(?:heavyset|heavy-set|stocky|squat|short and square|plump|fat|stout|chubby|portly|overweight|round-bellied|broad(?:[ ,]+[\w-]+)? (?:man|woman|person|fellow|figure|widow|widower))\b/.test(
       said,
     )
   )
@@ -435,6 +435,13 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     )
   )
     look.height = "short";
+  // "Small Saboteur": no taller than the thugs beside them
+  else if (
+    /^\s*(?:(?:an?|the) )?(?:small|little|tiny)\b(?! (?:scar|beard|hat|knife|bag|pack|braid|bun))|\b(?:small|tiny|knee-high) (?:[\w-]+ )?(?:man|woman|person|fellow|figure|creature)\b/.test(
+      text,
+    )
+  )
+    look.height = "small";
 
   const hairClauses = clauses.filter(
     (clause) =>

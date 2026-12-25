@@ -95,6 +95,10 @@ assert.equal(findPartySpriteMember(members, "b", "Ada"), members[1]);
 assert.equal(findPartySpriteMember(members, "fight-1", " ada "), null);
 assert.equal(findPartySpriteMember(members, "fight-2", " BRYN "), members[2]);
 assert.equal(findPartySpriteMember(members, "fight-3", "Unknown"), null);
+const smith = { id: "s", name: "Bram Holloway (mine)" };
+assert.equal(findPartySpriteMember([smith], "fight-4", "Bram Holloway"), smith);
+assert.equal(findPartySpriteMember([smith], "fight-5", "Bram"), smith);
+assert.equal(findPartySpriteMember([{ id: "i", name: "Ivo" }], "fight-6", "Ivo Hartwood"), null);
 // The exact same resolution feeds boards and ordered map figures. Missing/invalid sheets keep
 // their slots, including the leader: the Overworld must not borrow the first equipped follower.
 const validated = new Map([

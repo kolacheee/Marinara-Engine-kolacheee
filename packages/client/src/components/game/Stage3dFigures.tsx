@@ -5,7 +5,7 @@ import type { Stage3dApi } from "../../lib/board3d/stage";
 import { prefersReducedMotion } from "../../lib/reduced-motion";
 import { BoardPlaceContext } from "./Board3dBackdrop";
 import { foeFigure, useCreaturePacks } from "./CreatureArt";
-import { useFoeTelling, usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { useFoeTelling, usePartyBeast, useReserveSheet, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
 import { weakDevice } from "../../lib/weak-device";
 
@@ -56,6 +56,7 @@ export function Stage3dFigures({
   const packs = useCreaturePacks();
   const partyArt = usePartySpriteArt();
   const beastOf = usePartyBeast();
+  const reserveSheet = useReserveSheet();
   const telling = useFoeTelling();
   const kit = usePartySpriteKit();
   const place = useContext(BoardPlaceContext);
@@ -65,6 +66,8 @@ export function Stage3dFigures({
     ...party.map((one, seat): Standing => {
       const plain = resolveSpriteKind(one.sprite).kind !== "url";
       const art = partyArt(one.id, one.name, plain);
+      // somebody of the company who is not of the party itself
+      const sheet = art?.pack.sheets[0]?.png ?? (plain ? reserveSheet(one.name) : undefined);
       return {
         ...standing(one, "party", activeId, targetIds),
         who: {
@@ -72,7 +75,7 @@ export function Stage3dFigures({
           name: one.name,
           kit,
           beast: beastOf(one.id, one.name),
-          ...(art ? { png: art.pack.sheets[0]?.png ?? null } : { png: null, ally: plain, seat }),
+          ...(sheet || art ? { png: sheet ?? null } : { png: null, ally: plain, seat }),
         },
       };
     }),
