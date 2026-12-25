@@ -35,7 +35,7 @@ const LIVED_PROPS = [
   "rubble",
   "a strongbox",
   "stores",
-  "the way out",
+  "the door",
   "a lamp post",
   "a pillar",
 ] as const;

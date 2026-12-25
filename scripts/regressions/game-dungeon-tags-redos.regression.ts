@@ -60,6 +60,13 @@ assert.deepEqual(
     ["station_lab", "the ladder hatch", "ladder_hatch"],
     ["station_engine", "the ladder hatch", "ladder_hatch"],
     ["station_hydro", "the ladder hatch", "ladder_hatch"],
+    ["undercity", "the door", "door"],
+    ["warren", "the door", "door"],
+    ["hold_dwarf", "the door", "door"],
+    ["cavern_drow", "the door", "door"],
+    ["bunker", "the door", "door"],
+    ["catacomb", "the door", "door"],
+    ["deep_road", "the door", "door"],
   ],
 );
 const withExit = (exit: string | undefined) => {

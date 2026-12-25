@@ -252,7 +252,19 @@ export function withBelowGate(map: GameDungeonMap, folk: WorldBelowFolk | null, 
   });
   const gate = spots.sort((a, b) => b.away - a.away || a.x - b.x)[Math.min(1, spots.length - 1)];
   if (!gate) return map;
-  return { ...map, gate: { x: gate.x, y: gate.y, name: folk.name, ...(known ? {} : { hidden: true as const }) } };
+  return withGateSeen({ ...map, gate: { x: gate.x, y: gate.y, name: folk.name, hidden: true } }, known);
+}
+
+/** The map with its door as it is drawn: one with the wall while it is hidden, open with a lamp by it once it is known. */
+export function withGateSeen(map: GameDungeonMap, known: boolean): GameDungeonMap {
+  if (!map.gate) return map;
+  const { x, y, name } = map.gate;
+  const others = (map.pieces ?? []).filter((piece) => piece.name !== "hidden_door");
+  return {
+    ...map,
+    gate: { x, y, name, ...(known ? {} : { hidden: true as const }) },
+    pieces: [...others, { name: "hidden_door", x, y: y - 1, state: known ? "open" : "shut" }],
+  };
 }
 
 /** The gate of a map the party stands at, or has come near enough to for noticing it. */

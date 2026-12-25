@@ -48,6 +48,7 @@ import {
   gameDungeonAtGate,
   gameDungeonNoticesGate,
   withBelowGate,
+  withGateSeen,
   worldBelowFolk,
   worldBelowFolkKnown,
   worldBelowFolkMap,
@@ -516,7 +517,7 @@ export function createGamePlaces(db: DB) {
             }
           : {}),
       };
-      map = found ? { ...walked.map, gate: { x: found.x, y: found.y, name: found.name } } : walked.map;
+      map = found ? withGateSeen(walked.map, true) : walked.map;
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
       return {
         gameDungeonMap: map,
@@ -564,13 +565,7 @@ export function createGamePlaces(db: DB) {
       const below = kept.lived && world ? worldTownBelow(world, kept.lived.settlementId) : null;
       if (below && world) {
         const back = townBelowMapWithFolk({ world, metadata: fresh, below, chatId });
-        tunnels = back.gate
-          ? {
-              ...back,
-              gate: { x: back.gate.x, y: back.gate.y, name: back.gate.name },
-              at: { x: back.gate.x, y: back.gate.y },
-            }
-          : back;
+        tunnels = back.gate ? { ...withGateSeen(back, true), at: { x: back.gate.x, y: back.gate.y } } : back;
         return { gameDungeonMap: tunnels, gameDungeonWalk: null, gameDungeonLeft: kept.name };
       }
       // Out of the tunnels under a town, the party stands where this ladder comes up.
