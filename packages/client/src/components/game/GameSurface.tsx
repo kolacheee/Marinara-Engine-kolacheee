@@ -15515,6 +15515,7 @@ function GameSurfaceComponent({
                               tilePack={mapPackQuery.data?.tiles}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
                               told={toldInTown}
+                              opening={!messages.some((message) => message.role === "user")}
                               onEnterTown={() => setWorldView("town")}
                             />
                           )}

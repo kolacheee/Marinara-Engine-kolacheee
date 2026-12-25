@@ -7,6 +7,8 @@ import {
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
   checkWorldBrief,
+  gameTradePlace,
+  isPlaceDescription,
   compileGameWorld,
   parseWorldKit,
   worldGoodsWorth,
@@ -250,3 +252,15 @@ assert.deepEqual([taken(3), taken(2, "fine"), taken(2, "masterwork"), taken(5)],
   });
 }
 console.log("market ok");
+
+// Trade counts where it is told, though the reply ends on the road out of town.
+{
+  const station = { name: "Saltrow", size: "city" };
+  const road = { name: "The road to Ravensby" };
+  const buy = '[inventory: action="buy" item="Bus Pass"]';
+  const out = '[place: name="The road to Ravensby" result="ok"]';
+  assert.deepEqual(gameTradePlace(`${buy} The bus pulls out. ${out}`, station, road), station);
+  assert.deepEqual(gameTradePlace(`${out} A hawker on the road. ${buy}`, station, road), road);
+  for (const name of ["The City", "town", "River mill town"]) assert.ok(isPlaceDescription(name), name);
+  for (const name of ["Capital Hill", "Mill Town", "Port Vale"]) assert.ok(!isPlaceDescription(name), name);
+}

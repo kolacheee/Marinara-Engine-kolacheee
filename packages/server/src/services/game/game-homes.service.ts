@@ -14,6 +14,7 @@ import {
   worldHomeAsk,
   worldHomeEverydayPrice,
   worldSecondMeals,
+  coinsNamed,
   worldHomeSaid,
   worldHomeLine,
   worldHomeTag,
@@ -230,16 +231,20 @@ export function gameHomeWorth(words: string, money: GameHomeMoney): number | und
   // copper a month" was read as 1 copper)
   const names = money.family
     .flatMap((coin) =>
-      [coin.name, coin.one].filter((n): n is string => !!n).map((n) => [n.toLowerCase(), coin.value] as const),
+      // "110 dollars" too: read as 110 of the smallest coin, a fair rent was refused as far below its price (Sonnet
+      // modern day playtest, 2026-12-25)
+      [coin.name, coin.one, coinsNamed(coin.name)]
+        .filter((n): n is string => !!n)
+        .map((n) => [n.toLowerCase(), coin.value] as const),
     )
     .sort((a, b) => b[0].length - a[0].length);
   let worth = 0;
   let found = false;
-  for (const match of words.toLowerCase().matchAll(/(\d+)\s+/g)) {
+  for (const match of words.toLowerCase().matchAll(/(\d[\d,]*)\s+/g)) {
     const rest = words.toLowerCase().slice(match.index! + match[0].length);
     const coin = names.find(([name]) => rest.startsWith(name) && !/^[a-z]/.test(rest.slice(name.length)));
     if (!coin) return undefined;
-    worth += Number(match[1]) * coin[1];
+    worth += Number(match[1]!.replaceAll(",", "")) * coin[1];
     found = true;
   }
   return found ? worth : undefined;

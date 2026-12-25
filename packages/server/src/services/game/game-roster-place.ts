@@ -9,6 +9,8 @@ import {
   worldWalkFromMetadata,
   worldPlaceNearest,
   worldPlaceReach,
+  worldSettlementOf,
+  worldOutInTheLand,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { gameRepliesBefore } from "./game-market.service.js";
@@ -52,7 +54,7 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
   // reach (playtest, 2026-12-23: standing 0.8 cells from Fengling's centre after roaming its streets, the company
   // read "Visit this settlement first" and the stall, stash and hiring board were gone).
   const roaming = !!walk?.at && !walk.met;
-  const place = arrived
+  const spot = arrived
     ? arrived
     : world && (!walk || roaming)
       ? stood
@@ -64,6 +66,10 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
             worldOverworldSpot(world, present!, listed?.name))
           : world.world.places.find((p) => p.id === world.world.startId)
       : undefined;
+  // A district is part of its town: rooms, stalls and the hiring board there are the town's (Sonnet modern day
+  // playtest, 2026-12-25: in "Old Residential Rows" the property list said to visit a settlement first).
+  const town = world && spot && spot.rank === undefined ? worldSettlementOf(world, spot.id) : undefined;
+  const place = town && !worldOutInTheLand(spot!, town) ? town : spot;
   return {
     // Use the world's existing place id, the same id GameReservePost expects.
     id:

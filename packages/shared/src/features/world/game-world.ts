@@ -212,7 +212,7 @@ export function worldPlaceByName(world: CompiledWorld, name: string | undefined)
 }
 
 /** A place of a settlement that lies past its walls (a cave, a shrine a day's walk out). */
-const outInTheLand = (place: WorldPlace, settlement: WorldPlace) =>
+export const worldOutInTheLand = (place: WorldPlace, settlement: WorldPlace) =>
   place !== settlement &&
   (!!place.dungeon ||
     Math.hypot(place.at.x - settlement.at.x, place.at.y - settlement.at.y) > worldPlaceReach(settlement));
@@ -244,7 +244,7 @@ export function worldPlaceForTag(
   }
   // Out in the land it has no market of its settlement's size (Sonnet wuxia playtest, 2026-12-25: a ruined shrine half a
   // day out was tagged a county seat).
-  if (!settlement || outInTheLand(place, settlement)) return { name: named };
+  if (!settlement || worldOutInTheLand(place, settlement)) return { name: named };
   if (!ladder) return { name: named, size: settlement.size };
   const top = Math.max(1, kit.sizes.length - 1);
   // Rounded down, so only the world's own top places reach the market's biggest.
@@ -515,7 +515,7 @@ export function worldWhereYouAreText(
   // Its caves and ruins stand days off as often as at its walls (Sonnet wuxia playtest, 2026-12-25: listed inside, a
   // cave three days out was told as "past the salt pans by the harbour").
   const out = settlement
-    ? inside.filter((each) => byId.has(each.id) && outInTheLand(each as WorldPlace, settlement))
+    ? inside.filter((each) => byId.has(each.id) && worldOutInTheLand(each as WorldPlace, settlement))
     : [];
   const within = inside.filter((each) => !out.includes(each));
   if (within.length) lines.push(`- Inside it: ${within.map((each) => each.name).join(", ")}.`);

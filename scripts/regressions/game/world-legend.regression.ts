@@ -5,6 +5,7 @@ import { compileGameWorld, type GameWorld } from "../../../packages/shared/src/f
 import {
   applyWorldTags,
   readWorldLedger,
+  worldDaysTold,
   worldPresent,
   type WorldLedgerEntry,
 } from "../../../packages/shared/src/features/world/ledger.ts";
@@ -96,6 +97,13 @@ assert.match(applyWorldTags('[world: grudge="Nobody" moved="x"]', game, []), /re
 // Prices follow what the story says, for as long as it says.
 const dear = play('[world: dear="food" place="Hollin" days="21"]');
 assert.equal(worldTownDearth(game, dear, hollin, 2)?.times.meal, 1.6);
+// The days of a shortage are how long it lasts, and move no clock.
+assert.equal(
+  worldDaysTold(
+    '[world: dear="water" place="Hollin" days="28" result="ok"] They ride on. [world: days="2" result="ok"]',
+  ),
+  2,
+);
 assert.equal(
   worldTownDearth(game, play('[world: dear="food" place="Hollin" days="7"]', wait(8)), hollin, 9)?.kind === "harvest",
   false,

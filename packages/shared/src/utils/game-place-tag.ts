@@ -161,6 +161,18 @@ export function lastGamePlace(texts: readonly string[]): GamePlace | null {
   return answeredGamePlaces(texts).at(-1)?.place ?? null;
 }
 
+/** Where a reply's buying and selling happens: the place in force after it, or, when the reply ends somewhere with
+ *  no market (the road out of town), the last place with one it named before its first trade, or began in (Sonnet
+ *  modern day playtest, 2026-12-25: bus tickets bought at the station were refused, the reply ending on the road). */
+export function gameTradePlace(reply: string, before: GamePlace | null, after: GamePlace | null): GamePlace | null {
+  if (!after || after.size) return after;
+  const trade = reply.search(/\[inventory:[^\]]*\baction\s*=\s*"?(?:buy|sell)/iu);
+  if (trade < 0) return after;
+  const named = answeredGamePlaces([reply]).filter((mark) => mark.end <= trade);
+  const at = named.length ? named.at(-1)!.place : before;
+  return at?.size ? at : after;
+}
+
 /**
  * Which of these marks began the market day the last of them is in (#6934): a day begins where the
  * place changes (another name, whatever its case, or size) or where the Game Master says `day="new"`. `ordinal` is that

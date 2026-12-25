@@ -18,6 +18,9 @@ import { useNarrationCover } from "../../hooks/use-narration-cover";
 import { useStoryQuests } from "../../hooks/use-game-company";
 import { gameKeysFree } from "../../hooks/use-game-keys";
 import {
+  worldPlaceByName,
+  worldSettlementOf,
+  worldOutInTheLand,
   worldSites,
   worldTrip,
   worldLinkBy,
@@ -105,6 +108,8 @@ interface WorldOverworldProps {
   canWalk: boolean;
   /** Where in a town the last turn left the party. */
   told?: TownTold | null;
+  /** The game has only its opening so far. */
+  opening?: boolean;
   /** Opens the town the party is in (worldgen W8b). */
   onEnterTown?: () => void;
   /** The weather where the party is, as the chat has it (a scene may have set it); drawn over its block. */
@@ -154,6 +159,7 @@ export function WorldOverworld({
   clockRunning,
   canWalk,
   told = null,
+  opening = false,
   onEnterTown,
   handleRef,
   partyWeather = null,
@@ -289,11 +295,19 @@ export function WorldOverworld({
   // The story went into a building of the town the party is at while the map was shown: its streets open, and follow it
   // to that door (Sonnet modern playtest, 2026-12-25: told in the library, and the map stayed until the town was entered
   // by hand). A turn already there when the map opened is not followed again.
-  const turnSeen = useRef(turnKey);
+  // A game that opens in a town begins in its streets, not over the map (Sonnet modern day playtest, 2026-12-25).
+  const turnSeen = useRef(opening && !followedTurns.has(chatId) ? null : turnKey);
+  const toldPlace = told?.place ? worldPlaceByName(world, told.place) : undefined;
+  const district =
+    !!toldPlace && toldPlace.rank === undefined && !!homeAt && worldSettlementOf(game, toldPlace.id)?.id === homeAt.id
+      ? !worldOutInTheLand(toldPlace, homeAt)
+      : false;
   const goesIn =
     !!told &&
     !!onEnterTown &&
-    ((told.inside && told.toward.some((name) => isToldBuilding(name, true))) ||
+    (district ||
+      (opening && !!homeAt && toldPlace?.id === homeAt.id) ||
+      (told.inside && told.toward.some((name) => isToldBuilding(name, true))) ||
       (!!told.place &&
         isTaggedBuilding(
           told.place,

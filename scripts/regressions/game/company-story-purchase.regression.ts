@@ -7,7 +7,7 @@ import {
   type WorldHome,
 } from "../../../packages/shared/src/index.js";
 import { settleGameHomesTold } from "../../../packages/server/src/services/game/game-homes-told.js";
-import type { GameHomeMoney } from "../../../packages/server/src/services/game/game-homes.service.js";
+import { gameHomeWorth, type GameHomeMoney } from "../../../packages/server/src/services/game/game-homes.service.js";
 
 const coin = (name: string, value: number) => ({ item: name, name, value, family: "coins" });
 const money = {
@@ -44,6 +44,12 @@ const paid = (text: string) =>
     0,
   );
 
+// a price in words counts whatever the number of its coins is called
+{
+  const modern = { family: [coin("dollar", 100), coin("cent", 1)], everyday: 1500 } as unknown as GameHomeMoney;
+  assert.equal(gameHomeWorth("1,110 dollars a month", modern), 111000);
+  assert.equal(gameHomeWorth("1 dollar 5 cents", modern), 105);
+}
 // paid in full when the reply takes nothing itself
 assert.equal(paid(settle(home(), ask.price)), ask.price);
 assert.match(settle(home(), ask.price), /result="ok"/);

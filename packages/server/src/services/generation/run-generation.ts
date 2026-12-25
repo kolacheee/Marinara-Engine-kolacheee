@@ -412,6 +412,7 @@ import {
   type StoryScript,
   type StoryTurn,
   readWorldLedger,
+  worldDaysTold,
   worldKitItems,
   gameWorldKitFromMetadata,
   worldPresent,
@@ -474,6 +475,7 @@ import {
   worldInteriorWords,
   worldKitArtFamily,
   type WorldTownVisit,
+  gameTradePlace,
   lastGamePlace,
   type GamePlace,
   rulesetMarketPlace,
@@ -12391,7 +12393,7 @@ export function createGenerationRunner(
               // ponytail: a regeneration that tells other days leaves the clock as the first telling set
               // it (the HUD's day editor corrects it); per-reply clock deltas would undo and redo it.
               if (!input.regenerateMessageId) {
-                const told = readWorldLedger([fullResponse]).reduce((sum, entry) => sum + (Number(entry.days) || 0), 0);
+                const told = worldDaysTold(fullResponse);
                 turnClockDays = Math.max(
                   // The walk's days are the telling's; a night slept once it arrived is not one of them.
                   turnToldWalk && storyNightAfterArrival(fullResponse) ? 1 : 0,
@@ -12567,10 +12569,11 @@ export function createGenerationRunner(
                       turnPlace,
                     )
                   : undefined;
+              const tradePlace = gameTradePlace(requested, turnPlaceBefore, turnPlace);
               // A fresh market for each reading, as the ruleset's is: a market counts what the reply buys.
               const rooms =
                 turnMarket && turnKitItems && turnWorld && /action\s*=\s*"?buy/iu.test(requested)
-                  ? await createOverworld(db).overworldRoomsAsk(input.chatId, currentMeta, turnWorld, turnPlace?.name)
+                  ? await createOverworld(db).overworldRoomsAsk(input.chatId, currentMeta, turnWorld, tradePlace?.name)
                   : null;
               const dearth =
                 turnMarket && turnKitItems && turnWorld && turnPresent && /action\s*=\s*"?buy/iu.test(requested)
@@ -12579,12 +12582,12 @@ export function createGenerationRunner(
                       currentMeta,
                       turnWorld,
                       turnPresent,
-                      turnPlace?.name,
+                      tradePlace?.name,
                     )
                   : null;
               const kitMarket =
                 rules && turnMarket && turnKitItems
-                  ? loadGameKitMarket(turnKitItems, rules, turnPlace, rooms, marinaraShopPlace(currentMeta), dearth)
+                  ? loadGameKitMarket(turnKitItems, rules, tradePlace, rooms, marinaraShopPlace(currentMeta), dearth)
                   : undefined;
               const market =
                 kitMarket && rules && turnKitItems
@@ -12592,7 +12595,7 @@ export function createGenerationRunner(
                       loadGameKitMarket(
                         turnKitItems,
                         rules,
-                        turnPlace,
+                        tradePlace,
                         rooms,
                         marinaraShopPlace(currentMeta),
                         dearth,

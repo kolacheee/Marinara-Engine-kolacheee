@@ -338,6 +338,9 @@ const PLACE_KIND_WORDS = new Set(
 );
 export function isPlaceDescription(name: string): boolean {
   const words = name.trim().split(/\s+/);
+  // "The City", "Town": no name at all (Sonnet modern day playtest, 2026-12-25)
+  const bare = words.length === 2 && /^(?:the|a|an|our|this)$/iu.test(words[0]!) ? words.slice(1) : words;
+  if (bare.length === 1 && PLACE_KIND_WORDS.has(bare[0]!.toLowerCase())) return true;
   return (
     words.length >= 2 &&
     PLACE_KIND_WORDS.has(words.at(-1)!) &&

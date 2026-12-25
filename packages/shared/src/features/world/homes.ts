@@ -166,7 +166,7 @@ export function worldHomesLines(
 export function worldHomesInstructions(): string[] {
   return [
     `- Owned property tags may also name building="home|stall|storefront|workshop|warehouse|field" (a field is land just outside the settlement, worked for crops), stations="forge,workbench,still,loom,stove,enchanting" (installed kinds only, or "none"), shop="yes|no", and market="yes|no". Rented property counts as owned. Keep these fields when retelling a property tag.`,
-    `- A home that belongs to the players' characters: [world: owned="the house in a few words, e.g. a house on Bell Street" place="Settlement" owner="Character name" how="${WORLD_HOME_GAINS.join('" | "')}" price="what it cost, or a month's rent" status="${WORLD_HOME_STATUSES.join('" | "')}"]. Several owners: owner="Name, Name". When it stops being theirs: how="sold", how="left" (a rented home given up) or how="lost". status is the kind of house it is, by its owners' wealth and standing.`,
+    `- A home that belongs to the players' characters: [world: owned="the house in a few words, e.g. a house on Bell Street" place="Settlement" owner="Character name" how="${WORLD_HOME_GAINS.join('" | "')}" price="what it cost, or a month's rent" status="${WORLD_HOME_STATUSES.join('" | "')}"]. Several owners: owner="Name, Name". When it stops being theirs: how="sold", how="left" (a rented home given up) or how="lost". Give it in the same reply the money or the keys change hands, for rooms and flats too: without this tag the place is not theirs, whatever the story or a key in their bags says. status is the kind of house it is, by its owners' wealth and standing.`,
     `- At the start of a game (or when a character joins), when it makes sense that a character already has a home, or the player says where they live, record it with how="start": a house that fits their wealth and standing, in the settlement they live in.`,
   ];
 }
@@ -265,7 +265,7 @@ export function worldHomeAsk(
 
 /** A coin's name for more than one of it: "20 dollars", "3 taels of silver". A metal or a scrip counts as it is
  *  ("5 gold"), and so does a currency this doesn't know. */
-function coinsNamed(name: string): string {
+export function coinsNamed(name: string): string {
   return name.replace(
     /^(.*?\b)?(dollar|cent|credit|coin|crown|pound|euro|franc|ruble|token|tael|ducat|florin|shilling)(?= of |$)/iu,
     "$&s",
