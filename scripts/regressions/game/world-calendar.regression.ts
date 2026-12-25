@@ -1,4 +1,9 @@
 import assert from "node:assert/strict";
+import { WORLD_GENERATOR_VERSION } from "../../../packages/shared/src/features/world/compile.js";
+import { compileGameWorld } from "../../../packages/shared/src/features/world/game-world.js";
+import { worldGoodsWorth, worldSeasonGoods } from "../../../packages/shared/src/features/world/market.js";
+import { worldBriefSchema } from "../../../packages/shared/src/schemas/world-brief.schema.js";
+import { parseWorldKit } from "../../../packages/shared/src/schemas/world-kit.schema.js";
 import { WORLD_STARTER_KITS, type WorldKit } from "../../../packages/shared/src/features/world/starter-kits.js";
 import {
   worldCalendarDays,
@@ -91,4 +96,23 @@ assert.ok(
     .filter((each) => each.birthdays.length)
     .every((each) => worldDateSaid(modern.kit, each.day) === "May 2"),
 );
+// The stalls have what the fields give now, dearer than any town pays for it.
+for (const each of WORLD_STARTER_KITS) {
+  const parsed = parseWorldKit(each);
+  assert.ok(parsed.ok);
+  const made = {
+    kit: parsed.kit,
+    seed: 5,
+    grounding: "expand" as const,
+    generatorVersion: WORLD_GENERATOR_VERSION,
+    brief: worldBriefSchema.parse({ briefVersion: 1, premise: "A busy port.", places: [] }),
+  };
+  const full = { ...made, world: compileGameWorld(made) };
+  const town = full.world.places.find((place) => (place.rank ?? 0) > 0)!;
+  const [spring, winter] = [10, 300].map((day) => worldSeasonGoods(full, town, day).map((good) => good.item));
+  assert.ok(spring!.length >= 2, each.id);
+  if (["high_fantasy", "wuxia_xianxia", "modern_day"].includes(each.id)) assert.notDeepEqual(spring, winter, each.id);
+  const worths = worldGoodsWorth(full);
+  for (const good of worldSeasonGoods(full, town, 10)) assert.ok(good.worth > worths.get(good.item)! * 1.5);
+}
 console.log("world calendar regression passed.");

@@ -11,11 +11,13 @@ import {
 } from "../../utils/game-inventory-stacks.js";
 import { GAME_LIFE_SKILL_MAX, GAME_QUALITY_WORTH } from "../game-life-skills.js";
 import type { GameWorld } from "./game-world.js";
+import { worldDrawnSeason } from "./climate.js";
 import { worldRichesAt } from "./riches.js";
 import {
   worldGatherHash,
   worldGatherNodes,
   worldGatherYields,
+  worldSeasonCrop,
   worldSeasonCrops,
   worldRecipes,
   type WorldGatherKind,
@@ -41,6 +43,30 @@ const HARDER_WORTH = 0.25;
  *  land for it: a trader's stock or a find still has its price. */
 export const worldGoodsWorth = (game: GameWorld, recipes: readonly WorldRecipe[] = worldRecipes(game)) =>
   pricedGoods([...worldGatherYields(game), ...worldSeasonCrops(game)], recipes);
+
+/** What a stall asks over a good's worth: above what any town pays for one it is short of, so nothing bought is sold on
+ *  over the same counter for more. */
+const STALL_ASKS = 1.6;
+/** How near (in cells) fishing water lies for a settlement's stalls to have fish. */
+const FISH_CELLS = 6;
+/** What the fields and the water about a settlement put on its stalls on a day, with prices in days of food: the crop of
+ *  the season, its rare kind in a place bigger than the smallest, and fish where there is water to catch it in (playtest,
+ *  2026-12-25: a fish market sold no fish, and nothing in the shops told the season). */
+export function worldSeasonGoods(
+  game: GameWorld,
+  town: { at: { x: number; y: number }; rank?: number },
+  day: number,
+): Array<{ item: string; worth: number }> {
+  const [crop, fineCrop] = worldSeasonCrop(game, worldDrawnSeason(game, day));
+  const fish = worldGatherNodes(game).find(
+    (node) => node.kind === "fish" && Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= FISH_CELLS,
+  );
+  const worths = worldGoodsWorth(game);
+  return [crop, ...((town.rank ?? 0) > 0 ? [fineCrop] : []), ...(fish ? [fish.item] : [])].flatMap((item) => {
+    const worth = worths.get(item);
+    return worth ? [{ item, worth: worth * STALL_ASKS }] : [];
+  });
+}
 
 /** What a shop gives of the price it asks for a thing it sells itself. */
 const SECOND_HAND = 0.25;
