@@ -440,8 +440,9 @@ export function dungeonAreas(map: GameDungeonMap, site: DungeonSite, setting: Ma
   if (map.hand || map.lived || !map.rooms.length) return [];
   if (map.site && map.roomInfo) return plannedAreas(map, site, setting);
   const floor = map.floor ?? 1;
-  const deepest = floor >= (map.floors ?? 1);
-  const band = dungeonFloorBand(site.band, floor);
+  // A road underground (deep-roads.ts) has no depths: one stretch is as bad as the next, and nobody rules it.
+  const deepest = !map.road && floor >= (map.floors ?? 1);
+  const band = dungeonFloorBand(site.band, map.road ? 1 : floor);
   const cells = dungeonFromGameDungeonMap(map);
   // Steps from the way in to every cell.
   const steps = new Int32Array(cells.width * cells.height).fill(-1);
@@ -505,7 +506,8 @@ export function dungeonAreas(map: GameDungeonMap, site: DungeonSite, setting: Ma
     const level = index === heart ? band.high : levelAt(index);
     const area = index + 1;
     const key = dungeonAreaKey(floor, area);
-    if (index === entry || distance[index]! < 0) return { area, key, role: "entry", level, foes: [] };
+    if (index === entry || distance[index]! < 0 || (map.road && index === downArea))
+      return { area, key, role: "entry", level, foes: [] };
     if (index === downArea) {
       const foes = fitted(
         setting,
@@ -522,7 +524,8 @@ export function dungeonAreas(map: GameDungeonMap, site: DungeonSite, setting: Ma
       return { area, key, role: "heart", level, foes: fitted(setting, level, [...head, ...guard], "hard") };
     }
     const deep = distance[index]! / far >= 0.5;
-    if (deep && random() < 0.75) {
+    // (the hall such a road runs through is where whoever holds it waits)
+    if (map.road ? index === 1 && random() < 0.75 : deep && random() < 0.75) {
       const foes = fitted(
         setting,
         level,
@@ -543,8 +546,10 @@ export function dungeonAreas(map: GameDungeonMap, site: DungeonSite, setting: Ma
     )[0];
   if (quiet) quiet.role = "rest";
   // Whoever lives behind a door in the tunnels keeps the chamber before it clear.
-  const before = map.gate ? areas[dungeonAreaNumberAt(map, map.gate) - 1] : undefined;
-  if (before && before.role !== "entry") Object.assign(before, { role: "empty", foes: [] });
+  for (const door of [...(map.gate ? [map.gate] : []), ...(map.roads ?? [])]) {
+    const before = areas[dungeonAreaNumberAt(map, door) - 1];
+    if (before && before.role !== "entry") Object.assign(before, { role: "empty", foes: [] });
+  }
   return areas;
 }
 

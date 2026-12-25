@@ -171,6 +171,7 @@ import {
   worldTownBelow,
   worldTownBelowKeptSchema,
   worldTownBelowLine,
+  worldDeepRoadsLine,
   worldHiddenHoldBy,
   worldHiddenHoldsLine,
   worldHoldFound,
@@ -2819,6 +2820,7 @@ export function createOverworld(db: DB) {
     return [
       prices,
       below ? worldTownBelowLine(below, town!.name) : "",
+      worldDeepRoadsLine(world, town?.id),
       below && folk ? worldBelowFolkLine(folk, below, worldBelowFolkKnown(meta, folk)) : "",
       town ? worldHiddenHoldsLine(world, town.at) : "",
       parcels,

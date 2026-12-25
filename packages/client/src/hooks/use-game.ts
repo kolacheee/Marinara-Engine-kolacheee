@@ -1801,11 +1801,21 @@ export function useDungeonStairs() {
 export function useDungeonEnter() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; at?: string; place?: string; below?: true; way?: number; gate?: true }) =>
+    mutationFn: (data: {
+      chatId: string;
+      at?: string;
+      place?: string;
+      below?: true;
+      way?: number;
+      gate?: true;
+      road?: true;
+    }) =>
       api.post<{ map: GameDungeonMap }>(
         `/game/${data.chatId}/map/enter`,
-        data.gate
-          ? { gate: true }
+        data.gate || data.road
+          ? data.road
+            ? { road: true }
+            : { gate: true }
           : data.below
             ? { below: true, ...(data.way === undefined ? {} : { way: data.way }) }
             : data.place

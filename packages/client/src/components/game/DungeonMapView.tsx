@@ -23,6 +23,8 @@ import {
   dungeonWalkable,
   worldBackWallOpening,
   gameDungeonAtGate,
+  gameDungeonRoadAt,
+  gameDungeonRoadEnd,
   worldLivedFolk,
   worldPersonLook,
   gameWorldKitFromMetadata,
@@ -743,9 +745,12 @@ export function DungeonMapView({
     ? ""
     : [
         kept.floors && kept.floors > 1
-          ? t("game.dungeon.floor", { floor: kept.floor ?? 1, floors: kept.floors })
+          ? t(kept.road ? "game.dungeon.stretch" : "game.dungeon.floor", {
+              floor: kept.floor ?? 1,
+              floors: kept.floors,
+            })
           : // one floor and no stairs down: said, so nobody searches every room for them (Codex playtest 17)
-            !kept.site && !kept.lived && t("game.dungeon.singleFloor"),
+            !kept.site && !kept.lived && !kept.road && t("game.dungeon.singleFloor"),
         kept.site?.levels[kept.site.level]?.name,
         // A map made by hand has no areas: its name alone. A planned building names its rooms.
         kept.rooms.length > 0 &&
@@ -773,6 +778,8 @@ export function DungeonMapView({
     return <div className="absolute inset-0 z-0 bg-black" role="region" aria-label={t("game.dungeon.region")} />;
   }
   const onWayOut = gameDungeonOnWayOut(kept);
+  const roadEnd = gameDungeonRoadEnd(kept);
+  const roadDoor = gameDungeonRoadAt(kept);
   // A place deeper than one floor (owner 2026-11-13: separate maps per floor): its stairs down and up.
   const floor = kept.floor ?? 1;
   // A planned building: the stairs, ladder or hole the party stands on, to which level.
@@ -815,9 +822,9 @@ export function DungeonMapView({
     .sort((a, b) => a.away - b.away)[0]?.person;
   const nearRole = near && folk?.people.find((person) => person.id === near.id)?.role;
   const goods = near && folk?.people[1]?.id === near.id ? (overworld?.supplyShop ?? []) : [];
-  const enterGate = async () => {
+  const enterDoor = async (door: { gate: true } | { road: true }) => {
     try {
-      await enterMutation.mutateAsync({ chatId, gate: true });
+      await enterMutation.mutateAsync({ chatId, ...door });
     } catch (error) {
       toastError(error, t("game.town.goDownFailed"));
     }
@@ -845,7 +852,19 @@ export function DungeonMapView({
           {
             label: t("game.dungeon.goInto", { name: kept.gate!.name }),
             icon: DoorOpen,
-            go: enterGate,
+            go: () => enterDoor({ gate: true }),
+            busy: enterMutation.isPending,
+          },
+        ]
+      : []),
+    ...(roadDoor
+      ? [
+          {
+            label: roadDoor.to
+              ? t("game.dungeon.takeRoad", { road: roadDoor.name, name: roadDoor.to })
+              : t("game.dungeon.takeRoadDark"),
+            icon: DoorOpen,
+            go: () => enterDoor({ road: true }),
             busy: enterMutation.isPending,
           },
         ]
@@ -863,7 +882,10 @@ export function DungeonMapView({
     ...(onWayOut
       ? [
           {
-            label: t("game.dungeon.leave", { way: t(`game.dungeon.wayOut.${dungeonWayOutId(set)}`) }),
+            label:
+              roadEnd === null
+                ? t("game.dungeon.leave", { way: t(`game.dungeon.wayOut.${dungeonWayOutId(set)}`) })
+                : t("game.dungeon.leaveRoad"),
             icon: DoorOpen,
             go: leave,
             busy: leaveMutation.isPending,
@@ -873,7 +895,9 @@ export function DungeonMapView({
     ...(stairs !== null
       ? [
           {
-            label: t(stairs > floor ? "game.dungeon.down" : "game.dungeon.up", { floor: stairs }),
+            label: kept.road
+              ? t("game.dungeon.roadOn", { count: Math.max(1, Math.round((kept.road.days / (kept.floors ?? 1)) * 24)) })
+              : t(stairs > floor ? "game.dungeon.down" : "game.dungeon.up", { floor: stairs }),
             icon: stairs > floor ? ArrowDownToLine : ArrowUpToLine,
             go: takeStairs,
             busy: stairsMutation.isPending,

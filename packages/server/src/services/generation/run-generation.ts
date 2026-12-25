@@ -351,7 +351,7 @@ import {
   gamePartyLevel,
   gameTrapSkills,
 } from "../game/dungeon-spawns.service.js";
-import { townBelowMapWithFolk } from "../game/game-map.service.js";
+import { deepRoadMapFrom, holdMapWithRoads, townBelowMapWithFolk } from "../game/game-map.service.js";
 import { keepStoryDungeons, storyDungeonPlace, worldViewOutOf } from "../game/story-dungeons.service.js";
 import {
   findExistingSceneBackground,
@@ -482,10 +482,10 @@ import {
   worldInteriorWords,
   worldKitArtFamily,
   worldTownBelowNamed,
+  worldDeepRoadNamed,
   worldBelowFolk,
   worldBelowFolkMap,
   worldBelowFolkNamed,
-  worldHoldMap,
   worldBelowFound,
   worldBelowFoundWith,
   type WorldTownVisit,
@@ -13520,11 +13520,14 @@ export function createGenerationRunner(
                     ? ((await createOverworld(db).overworldPlace(input.chatId, chatMeta, mapWorld)).here ?? undefined)
                     : undefined;
                 const folk = townHere && mapWorld ? worldBelowFolkNamed(mapWorld, townHere, nameTold) : null;
-                const below = townHere && mapWorld && !folk ? worldTownBelowNamed(mapWorld, townHere, nameTold) : null;
+                const deepRoad =
+                  townHere && mapWorld && !folk ? worldDeepRoadNamed(mapWorld, townHere, nameTold) : undefined;
+                const below =
+                  townHere && mapWorld && !folk && !deepRoad ? worldTownBelowNamed(mapWorld, townHere, nameTold) : null;
                 // A settlement underground is a map with its people in it.
                 const mapHold = mapWorld?.world.places.find((place) => place.id === mapPlace && place.hold);
                 const hold = mapHold?.rank !== undefined ? mapHold : undefined;
-                const mapName = mapHold?.name ?? folk?.name ?? below?.name ?? nameTold;
+                const mapName = mapHold?.name ?? folk?.name ?? deepRoad?.name ?? below?.name ?? nameTold;
                 const planContext =
                   last && !last.leave
                     ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: mapName })
@@ -13566,23 +13569,25 @@ export function createGenerationRunner(
                       // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
                       gameDungeonMap: {
                         ...(hold && mapWorld
-                          ? worldHoldMap(
-                              mapWorld,
-                              hold.id,
-                              gameDungeonSeed(input.chatId, mapName),
-                              crypto.randomUUID(),
-                            )!
-                          : folk
-                            ? worldBelowFolkMap(folk, gameDungeonSeed(input.chatId, mapName), crypto.randomUUID())
-                            : below && mapWorld
-                              ? townBelowMapWithFolk({ world: mapWorld, metadata: fresh, below, chatId: input.chatId })
-                              : gameDungeonSiteMap({
-                                  setId: set.id,
-                                  name: mapName,
-                                  siteSeed: gameDungeonSeed(input.chatId, mapName),
-                                  id: crypto.randomUUID(),
-                                  ...planContext,
-                                })),
+                          ? holdMapWithRoads(mapWorld, hold.id, input.chatId)!
+                          : deepRoad && townHere
+                            ? deepRoadMapFrom(deepRoad, townHere, input.chatId)
+                            : folk
+                              ? worldBelowFolkMap(folk, gameDungeonSeed(input.chatId, mapName), crypto.randomUUID())
+                              : below && mapWorld
+                                ? townBelowMapWithFolk({
+                                    world: mapWorld,
+                                    metadata: fresh,
+                                    below,
+                                    chatId: input.chatId,
+                                  })
+                                : gameDungeonSiteMap({
+                                    setId: set.id,
+                                    name: mapName,
+                                    siteSeed: gameDungeonSeed(input.chatId, mapName),
+                                    id: crypto.randomUUID(),
+                                    ...planContext,
+                                  })),
                         ...(mapPlace ? { place: mapPlace } : {}),
                         ...(mapHold ? { style: mapHold.hold!.style } : {}),
                       },
