@@ -7,6 +7,8 @@ export interface FigureLook {
   as?: string;
   /** Somebody of the town, in its everyday clothes, rather than an adventurer. */
   folk?: boolean;
+  /** Works at a forge. */
+  smith?: boolean;
   fem?: boolean;
   kid?: boolean;
   old?: boolean;
@@ -315,6 +317,7 @@ const MARKS: ReadonlyArray<readonly [RegExp, string]> = [
 /** People of everyday work, who go in the clothes of the town with no staff or sword in hand... */
 const TRADE =
   /\b(?:farmer|trader|crafter|healer|labou?rer|weaver|woodcutter|baker|cook|miller|tailor|seamstress|carpenter|mason|potter|fisher(?:man|woman)?|shepherd|innkeeper|barkeep|clerk|scribe|porter|carter|dockhand|docker|gardener|herder|brewer|butcher|cobbler|laundress|maid|servant|peddler|merchant|shopkeeper|grocer|teacher|midwife|miner|smith|blacksmith|mechanic|driver|waiter|waitress|\w+wife|nurse|secretary|musician|singer)\b/;
+const THUG = /\b(?:is an?|^an?) (?:[\w'-]+ ){0,3}(?:thug|bruiser|enforcer|ruffian|goon|henchman|cutthroat)\b/;
 /** ...unless they are more than that. */
 const ARMED =
   /\b(?:guard|soldier|knight|mercenary|fighter|warrior|hunter|ranger|mage|wizard|sorcer\w+|witch|priest\w*|assassin|sellsword|adventurer)\b/;
@@ -414,6 +417,9 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   )
     look.build = "huge";
   else if (
+    /\bbig[ ,]+(?:[\w'-]+[ ,]+){0,3}(?:man|woman|fellow|lad|smith|blacksmith|farmer|soldier|guard|warrior|bruiser|thug)\b/.test(
+      said,
+    ) ||
     /\b(?:burly|broad-shouldered|barrel-chested|(?:thick|bull)[- ]neck(?:ed)?|thick neck|bulky|muscular|muscled|brawny|athletic|well-built)\b/.test(
       said,
     )
@@ -592,6 +598,13 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     !/^(?:plate|cuirass|mail|armor|leatherarmor|lamellar)$/.test(look.top ?? "")
   )
     look.folk = true;
+  if (/(?<!\b(?:the|of an?|to an?|by an?|for an?) (?:village |local |town )?)\b(?:black)?smith\b(?! ?['’]s)/.test(said))
+    look.smith = true;
+  // hired muscle goes in leather, not in a gown or a good coat
+  if (THUG.test(said)) {
+    if (!look.top) Object.assign(look, { top: "vest", topColor: look.topColor ?? "#5a4030" });
+    look.build ??= "strong";
+  }
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)) as FigureLook;
 }
 
@@ -631,8 +644,9 @@ export function figureLookQuery(
   weapon?: EquippedWeapon,
   kit?: string | null,
 ): string {
-  const arm = armOf(weapon, kit);
   const told = typeof about === "object" && about ? about : figureLook(about);
+  // a smith's hammer comes before whatever lies in the bag or comes with the class
+  const arm = weapon?.spare && told.smith && !told.arm ? "hammer" : armOf(weapon, kit);
   const look = { ...told, ...(arm && !(weapon?.spare && told.arm) ? { arm } : {}) };
   if (NO_POLES.has(kit ?? "") && (look.arm === "staff" || look.arm === "spear")) delete look.arm;
   return Object.keys(look).length ? JSON.stringify(look) : "";
