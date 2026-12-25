@@ -8,7 +8,7 @@ import { torso, legs, boots, arms, band, drape, frill } from './cast.js';
 import { BUILD, MEN } from './body.js';
 import { combed, crest, grown, sculpted, hairdoGeo, HAIRDOS, layered, some, spot, together } from './hairdo.js';
 import { DETAIL, OUTFITS, TAILOR, TILED } from './folk.js';
-const { V, S6, lerp, m, detail, H, HM, CAP, SK, FR, hair, cap, mass, fringe, loose, framing, kicks, skirt, shoes, pulled, braid, HAIR, HAT, TOP, BOTTOM, EXTRA } = TAILOR;
+const { V, S6, lerp, m, detail, H, HM, CAP, SK, FR, hair, cap, mass, fringe, loose, framing, kicks, skirt, shoes, pulled, braid, collar, HAIR, HAT, TOP, BOTTOM, EXTRA } = TAILOR;
 const GLOW = { kind: 3 }, PI = Math.PI;
 
 // ---------------------------------------------------------------- pictures
@@ -103,9 +103,9 @@ Object.assign(EXTRA, {
   undershirt: (p) => { torso(p, m('linen'), { g: .034, hem: .024, arc: [.445, .555] }); for (const a of [[.433, .449], [.551, .567]]) torso(p, m('top', 'plain'), { g: .039, hem: .026, arc: a }); },
   // the same under a long coat, down to the belt
   shirtfront: (p) => { torso(p, m('linen'), { g: .034, short: 1, arc: [.445, .555] }); for (const a of [[.433, .449], [.551, .567]]) torso(p, m('top', 'plain'), { g: .039, short: 1, arc: a }); },
-  // of leather, with a bib: a smith's or a carpenter's
-  // one narrow piece down the front, so what is worn below shows on both sides: a full one read as a skirt
-  workapron: (p) => { p.add('coat', loft([[-.34, .172, .182, .1], [-.2, .172, .176, .1], [-.05, .166, .15, .1], [.02, .146, .12, .1]], { cap: 0, arc: [.39, .61], seg: 14 }), m('leather', 'plain')); p.add('coat', band(.012, .142, .112, .112, .006, .012), m('leather')); torso(p, m('leather', 'plain'), { g: .03, short: 1, arc: [.425, .575] }); },
+  // of leather, with a bib: a smith's or a carpenter's. One narrow piece from the breast to the knees, so what is worn below
+  // shows on both sides: a full one read as a skirt. Its own colour, or belt and soles turned red with it
+  workapron: (p) => { const M = m('dark', 'plain', 'dark'); p.add('coat', loft([[-.41, .178, .19, .1], [-.2, .176, .18, .1], [-.05, .168, .154, .1], [.03, .15, .13, .1]], { cap: 0, arc: [.385, .615], seg: 16 }), M); p.add('coat', band(.012, .15, .124, .12, .004, .009), M); torso(p, M, { g: .036, short: 1, waist: straight(), arc: [.415, .585] }); for (const s of [-1, 1]) p.add('body', tube([[s * .07, .375, .112], [s * .074, .42, .082], [s * .068, .452, .04], [s * .058, .47, -.01], [s * .03, .474, -.056], [0, .474, -.066]], [.009, .009], { n: 14, seg: 6, flat: .5 }), M); },
   shoulders: (p) => shortSleeve(p, m('trim', 'plain'), -.075, 1.28),
   wrap: (p) => { p.add('body', loft([[.24, .232, .168, .176], [.32, .218, .152, .158], [.4, .203, .13, .134], [.442, .186, .115, .118], [.468, .132, .09, .093], [.476, .078, .064, .067]], { cap: 0, seg: 40, dy: (u, v) => -(1 - v) * .12 * Math.exp(-(((u - .5) / .2) ** 2)) - (1 - v) * .09 * Math.exp(-((Math.min(u, 1 - u) / .17) ** 2)) }), m('linen', 'fringe')); },
   pearls: (p) => { for (const [a, b, c, d] of [[.08, .44, .012, .084], [.092, .43, .055, .104]]) for (let i = 0; i <= 16; i++) { const t = (i / 16 - .5) * 2, x = Math.sin(t * 1.5) * a; p.add('body', ball(.0075, .0075, .0075), m('linen', 'plain'), { at: [x, b - c * (1 - t * t), .01 + (d - .01) * Math.cos(t * 1.5)] }); } },
@@ -407,3 +407,8 @@ Object.assign(HAIR, {
   bigcurls: (p) => { fall(p, 'roundbob', { rows: 24, move: curling(.055, 17, 1.7) }); },
 });
 export { dress };
+
+// ---------------------------------------------------------------- plain clothes of older times, cut to be worked in
+// (tight on the leg they were hose, and the tunic a fitted coat with puffed sleeves: Sonnet company game, 2026-12-25)
+BOTTOM.trousers = (p) => { p.both((n) => p.add('leg' + n, loft([[-.72, .046, .046, .052], [-.68, .058, .06, .066], [-.62, .063, .067, .07], [-.5, .062, .066, .067], [-.38, .064, .068, .065], [-.2, .072, .077, .076], [.02, .071, .077, .083]], { cap: 0, sub: 5, fold: (u, v) => 1 + .035 * Math.sin(v * 60 + Math.sin(u * S6) * 2.2) * Math.exp(-(((v - .45) / .16) ** 2)) }), m('bottom')));  torso(p, m('bottom'), { g: .001, end: -.1 }); boots(p, m('shoe'), { top: -.31 }); };
+TOP.tunic = (p) => { const k = straight(); torso(p, m('top', 'tunic'), { g: .02, short: 1, waist: k }); p.add('body', loft([[-.3, .176, .15, .162], [-.12, .16, .13, .14], [-.02, .148, .116, .124], [.05, .124 * k, .1, .106], [.09, .118 * k, .098, .1]], { cap: 0, seg: 32, fold: (u, v) => 1 + Math.sin(u * 40) * .02 * (1 - v) }), m('top', 'hemline')); p.add('body', band(.055, .13 * k, .106, .112, .006, .015), m('leather')); p.add('body', ball(.016, .018, .008), m('metal', 'plain'), { at: [0, .055, .118] }); /* over the tops of the arms */ p.add('body', loft([[.33, .152, .094, .096], [.362, .166, .09, .093], [.39, .158, .084, .088], [.418, .132, .076, .08], [.446, .098, .066, .07], [.47, .064, .053, .056]], { cap: 0, seg: 32, n: 2.2 }), m('top')); collar(p, m('trim')); arms(p, m('top'), m('top'), SK, { b: 1.12 }); p.both((n) => p.add('fore' + n, loft([[-.2, .036, .038], [-.15, .042, .044]], { cap: 0 }), m('trim'))); };

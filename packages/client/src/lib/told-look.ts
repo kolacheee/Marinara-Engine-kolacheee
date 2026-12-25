@@ -13,7 +13,7 @@ const WATCH = /\b(?:guards?(?:man)?|watch(?:man)?|sentry|sentinel|soldier|halber
 
 /** Heavy or rough work: likelier in a vest than in a long gown, and a man where nothing else is told. */
 const LABOR =
-  /\b(?:dock ?(?:hand|worker)s?|dockers?|porters?|stevedores?|laborers?|labourers?|carters?|toughs?|bravos?|thugs?|ruffians?|brutes?|blacksmith|miners?|lumberjack|bouncer|bruisers?|enforcers?|goons?|henchm[ae]n)\b/i;
+  /\b(?:dock ?(?:hand|worker)s?|dockers?|porters?|stevedores?|laborers?|labourers?|carters?|engineers?|stokers?|navv(?:y|ies)|diggers?|toughs?|bravos?|thugs?|ruffians?|brutes?|blacksmith|miners?|lumberjack|bouncer|bruisers?|enforcers?|goons?|henchm[ae]n)\b/i;
 /** "Dace's man": somebody's hired muscle. */
 const HIRED = /['’]s (?:man|men|boys?|lads?|muscle)$/i;
 const PERSON =
@@ -549,6 +549,9 @@ export function foeLook(
   }
   const look: FigureLook = { ...called, ...told };
   if (called.beard) Object.assign(look, { fem: false, beard: called.beard });
+  // told by their work alone, they come in what is worn to it, not in a gentleman's coat ("burly labourer, wet sleeves,
+  // iron bar" had a tricorn and a sword, Sonnet company game, 2026-12-25)
+  if (look.folk && !look.top && !look.fem) Object.assign(look, { top: "vest", topColor: look.topColor ?? "#5a4a3c" });
   look.fem ??= toldGroup(story) ?? toldStranger(story);
   if (look.fem === undefined) delete look.fem;
   return Object.keys(look).length ? look : undefined;

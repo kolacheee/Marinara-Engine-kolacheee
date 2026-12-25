@@ -334,4 +334,8 @@ assert.deepEqual(worn("a navy peacoat over a grey jumper, black trousers"), [
 ]);
 assert.equal(figureLook("Clothes: a denim jacket.").topColor, colour("blue"));
 assert.equal(figureLook("Sex: male. Hair: short black dreadlocks.").hair, "shortlocs");
+// told by their work alone, foes come in working clothes, with what they were told to hold
+const burly = foeLook("Corin Vess", [], "burly labourer, wet sleeves, iron bar")!;
+assert.deepEqual([burly.top, burly.arm, burly.build], ["vest", "pipe", "strong"]);
+assert.equal(foeLook("Odo", [], "tall neat man in a grey coat, linen cloth in hand, brass rod")?.top, "coat");
 console.log("figure-look: ok");

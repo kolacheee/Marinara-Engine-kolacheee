@@ -679,7 +679,11 @@ export function rolesFor(who) {
   }
   const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? "")),
     known = said && kit !== "high_fantasy" ? null : byName(who.name);
-  if (known && !(CAST[known].beast && who.creature)) return { ...CAST[known], seed, size: who.size };
+  if (known && !(CAST[known].beast && who.creature)) {
+    // a "Sluice Guard" told in a grey coat wears it
+    const person = who.look && !CAST[known].beast && !CAST[known].race;
+    return { ...CAST[known], seed, size: who.size, ...(person ? { look: who.look, kit, col: {} } : {}) };
+  }
   if (!who.creature) {
     if (!who.pictureless) return null;
     // a creature no book has and with no picture: the nearest body its name or the fight's words speak of, never a
