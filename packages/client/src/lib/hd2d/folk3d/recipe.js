@@ -72,7 +72,7 @@ export function cleanRecipe(x) {
 }
 const PLAIN = { skin: '#efc39c', hair: '#3c2a24', tip: '#6a4a3a', top: '#546c86', trim: '#e0d8c8', bottom: '#4a4650', shoe: '#33303a', accent: '#c05a40', linen: '#ece6da', leather: '#4a3a32', wood: '#8a6440', metal: '#c0c6ce', horn: '#d8cbb0', fur: '#8a6a4c', inner: '#e8cdb8', glow: '#f0e0a0', dark: '#322a30', sash: '#9a3c3c' };
 
-const SKIRTS = words('dressy pleats midi pencil tassel robeskirt qun skirt hem gown robe robes techskirt starskirt ragskirt wrapped'), TUCKED = words('sweater striped tee hoodie techjacket meshvest bodysuit puffer layered ragvest'), LONG = /^top:(gown|vest|coat|longcoat|raincoat|trench|furcoat|tunic|doublet)$/;
+const SKIRTS = words('dressy pleats midi pencil tassel robeskirt qun skirt hem gown robe robes techskirt starskirt ragskirt wrapped'), TUCKED = words('sweater striped tee hoodie techjacket meshvest bodysuit puffer layered ragvest'), LONG = /^top:(gown|vest|coat|longcoat|gambeson|raincoat|trench|furcoat|tunic|doublet)$/;
 /** hats that sit over the hair without pressing it flat */
 /** hats all the hair goes into, but for what shows round the face */
 const TUCKING = words('hood cowl'), HANGS = { plait: 'hair:underplait', underplait: 'hair:underplait', braids: 'hair:underbraids', underbraids: 'hair:underbraids', boxbraids: 'hair:underbraids' };
@@ -81,7 +81,7 @@ const LOOSE = words('headset visor halfmask headband guan gogglesup facecloth sk
 const COVER = words('riothelm marinehelm greathelm executioner balaclava coif');
 /** can this person stand like that? */
 /** What hangs down over the legs from above: it stands out like a board on somebody who squats. */
-const TAILS = /^(top:(gown|coat|longcoat|raincoat|trench|furcoat|patchcoat|redingote|tunic|doublet|surcoat|vestments|lamellar|mail|leatherarmor)|extra:(apron|work|tabard))$/;
+const TAILS = /^(top:(gown|coat|longcoat|gambeson|raincoat|trench|furcoat|patchcoat|redingote|tunic|doublet|surcoat|vestments|lamellar|mail|leatherarmor)|extra:(apron|work|tabard))$/;
 const canPose = (R, name) => { const P = POSES[name], low = placed(R.parts, 'lower'); return !!P && !(P.armed && !isArmed(R)) && !(P.legs && (low ? low !== 'kin:goatlegs' : SKIRTS.includes(inside(R.parts, 'bottom')) || R.parts.some((x) => TAILS.test(x)))); };
 /** the poses there are for this person */
 export const posesFor = (R) => POSE_NAMES.filter((x) => canPose(R, x));

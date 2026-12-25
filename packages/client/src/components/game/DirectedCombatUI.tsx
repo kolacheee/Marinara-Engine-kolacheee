@@ -290,7 +290,9 @@ export function DirectedCombatUI(props: Props) {
         onFinish={finish}
       />
     ) : null;
-  const start = <FightStart round={round} party={props.party} enemies={props.enemies} levels={!fight} />;
+  const start = s.outcome ? null : (
+    <FightStart round={round} party={props.party} enemies={props.enemies} away={s.stayedOut?.length} levels={!fight} />
+  );
   // A fight on a board is its own screen.
   if (board && definition) {
     return (

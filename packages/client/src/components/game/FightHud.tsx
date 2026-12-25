@@ -503,13 +503,15 @@ export function FightStart(now: {
   round: number;
   party: readonly Combatant[];
   enemies: readonly Combatant[];
+  /** How many the story told of keep out of this fight (the server's encounter budget). */
+  away?: number;
   /** Whether the foes' levels mean anything in this game's rules. */
   levels?: boolean;
 }) {
   const { t } = useTranslation();
   // As it stood when the screen opened: a fight come back to in a later round has begun already, and who was caught
   // off guard is told only at the start.
-  const [{ round, party, enemies, levels }] = useState(now);
+  const [{ round, party, enemies, away, levels }] = useState(now);
   if (round > 1 || !enemies.length) return null;
   const caught = enemies.some((one) => one.surprised) ? "enemies" : party.some((one) => one.surprised) ? "party" : null;
   const told = enemies.map((one) => one.level).sort((a, b) => a - b);
@@ -525,6 +527,7 @@ export function FightStart(now: {
           .filter(Boolean)
           .join(" · ")}
       </p>
+      {away ? <p>{t("game.fight.start.away", { count: away })}</p> : null}
       {caught ? <p>{t(`game.fight.start.${caught}Note`)}</p> : null}
     </div>
   );

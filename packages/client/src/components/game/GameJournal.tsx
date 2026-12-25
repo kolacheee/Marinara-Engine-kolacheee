@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { PersonFigure } from "./GameHud";
+import type { FigureLook } from "../../lib/figure-look";
 import { GAME_WINDOW_CONTENT_CLASS } from "../../lib/chat-widget-colors";
 import { Friends } from "./Friends";
 import { GameCalendar } from "./GameCalendar";
@@ -104,7 +105,7 @@ interface GameJournalProps {
   npcs?: GameNpc[];
   onClose: () => void;
   /** What is known of somebody's looks, for the figure of whoever has no portrait. */
-  lookOf?: (npcName: string) => string | undefined;
+  lookOf?: (npcName: string) => FigureLook | undefined;
   onNpcPortraitClick?: (npcName: string) => void;
   onNpcPortraitGenerate?: (npcName: string) => void;
   npcPortraitGenerationEnabled?: boolean;
@@ -769,7 +770,7 @@ function NpcsView({
   npcLog: Array<{ npcName: string; interactions: string[] }>;
   npcs?: GameNpc[];
   /** What is known of somebody's looks, for the figure of whoever has no portrait. */
-  lookOf?: (npcName: string) => string | undefined;
+  lookOf?: (npcName: string) => FigureLook | undefined;
   onNpcPortraitClick?: (npcName: string) => void;
   onNpcPortraitGenerate?: (npcName: string) => void;
   npcPortraitGenerationEnabled?: boolean;

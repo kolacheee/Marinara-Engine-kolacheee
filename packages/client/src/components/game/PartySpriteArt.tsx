@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@marinara-engine/shared";
-import { figureLookQuery, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
+import { type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { companionLook } from "../../lib/told-look";
 import { withBeast } from "../../lib/tamed-beast";
 import { decodePartySprite } from "../../lib/party-sprite-image";
@@ -12,6 +12,8 @@ interface Member {
   partySprite?: unknown;
   /** What their card says they look like: its appearance, else its description. */
   about?: string;
+  /** The same with what the story told of them (lib/told-look.ts lookTold). */
+  look?: FigureLook;
   /** What they have equipped (lib/equipped-weapon.ts), for their figure to hold. */
   weapon?: EquippedWeapon;
   /** The tamed beast at their side (lib/tamed-beast.ts). */
@@ -99,9 +101,10 @@ export function PartySpriteProvider({
   const defaults = useMemo(
     () =>
       members.map((member, slot) => {
-        const look = companionLook(member.name, member.about, member.weapon, kitId);
-        // A leader whose card says nothing stays the setting's own hero.
-        const own = slot > 0 || !!figureLookQuery(member.about);
+        const look = companionLook(member.name, member.look ?? member.about, member.weapon, kitId);
+        // A leader without a card is the setting's own hero; one with a name is somebody from the start, or they would
+        // turn into somebody else with the first word the story tells of their looks.
+        const own = slot > 0 || member.id !== "persona:default";
         return defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL, own ? member.name : "", look);
       }),
     [members, kitId],

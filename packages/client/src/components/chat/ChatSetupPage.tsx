@@ -10,6 +10,7 @@ import { useTranslation as useUiTranslation } from "react-i18next";
 import { cn } from "../../lib/utils";
 import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { isAnyLayerOpen } from "../../lib/layer-stack";
+import { holdRootFlag } from "../../lib/root-flags";
 import { OvEyebrow } from "../overhaul/EditorChrome";
 
 const COVERED_CHAT_SELECTOR = '[data-mari-part="composer"], [data-chat-scroll]';
@@ -103,6 +104,8 @@ export function SetupPage({
     // Only on arrival: a later re-render must not pull focus back to the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const paged = !!steps;
+  useLayoutEffect(() => (paged ? holdRootFlag("data-mari-game-setup") : undefined), [paged]);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const count = steps?.length ?? 0;
   useEffect(() => {

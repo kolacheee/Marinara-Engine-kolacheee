@@ -309,7 +309,17 @@ export function gameInventoryLooseNameKey(name: string): string {
 }
 
 function cleanName(name: string): string {
-  return name.trim().replace(/\s+/g, " ");
+  return (
+    name
+      .trim()
+      .replace(/\s+/g, " ")
+      // "coin: copper", as a Game Master wrote a purse down, is a label and no thing's name (a ruleset's own coins are
+      // known by an id with no space in it: `coin:cp`)
+      .replace(/^coins?: ([\p{L} -]+)$/iu, (_, kind: string) => {
+        const said = /\b(?:coins?|pieces?|cash)$/i.test(kind) ? kind : `${kind} coins`;
+        return said.charAt(0).toUpperCase() + said.slice(1);
+      })
+  );
 }
 
 /** The name a stack is shown by: its nickname, or the item's own name when it has none. */

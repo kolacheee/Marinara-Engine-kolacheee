@@ -109,6 +109,15 @@ const BELOW = {
     the_1920s: "oxfords",
     wuxia_xianxia: "loose",
   },
+  /** what shows of a dress below the coat worn over it */
+  BENEATH = {
+    cyberpunk: "dressy",
+    modern_day: "dressy",
+    post_apocalyptic: "dressy",
+    space_opera: "dressy",
+    the_1920s: "midi",
+    wuxia_xianxia: "qun",
+  },
   SKIRTED = new Set(["pleats", "midi", "pencil", "dressy", "tassel", "skirt", "hem", "gown", "robe"]);
 /** plain garment words in each setting's own cut: [top, what goes below it] ('*': any other setting) */
 const PLAIN = {
@@ -196,9 +205,34 @@ const WAIST = ["belt", "sash", "chestsash"];
 const described = (kit, name, L) =>
   L === FOLK
     ? null
-    : dressed(kit, L, (i) => companion(kit, i ? name + " ".repeat(i) + i : name, L.folk ? FOLK : undefined));
-/** make: the i-th person of the kind the look goes over (the same name with a few letters after it is somebody else) */
-export function dressed(kit, L, make) {
+    : dressed(
+        kit,
+        L,
+        (i) => companion(kit, nth(name, i), L.folk ? FOLK : undefined),
+        firstOf(L.fem, (i) => companion(kit, nth(name, i))),
+      );
+/** the same name with a few letters after it is somebody else */
+const nth = (name, i) => (i ? name + " ".repeat(i) + i : name);
+const isFem = (c) => !!(c.fem ?? c.face.lashes);
+/** the first of them who is a woman or a man, as told */
+const firstOf = (fem, make) => {
+  if (typeof fem === "boolean") for (let i = 0; i < 24; i++) if (isFem(make(i)) === fem) return make(i);
+  return make(0);
+};
+/** The clothes of one person on another, whose head, hair and build stay theirs. */
+function inClothesOf(me, R) {
+  const M = recipeOf({ ...me, fem: R.fem }),
+    head = (x) => /^(hair|beard):/.test(x);
+  if (!M) return R;
+  // a hat that hid the hair of whoever wore it first is not theirs to wear
+  const mine = M.parts.filter((x) => head(x) && !/^hair:under/.test(x)),
+    parts = [...R.parts.filter((x) => !head(x)), ...(mine.length ? mine : R.parts.filter(head))];
+  const { skin, hair, tip } = M.col;
+  return { ...R, parts, col: { ...R.col, skin, hair, tip }, face: M.face, shape: M.shape, wide: M.wide, tall: M.tall };
+}
+/** make: the i-th person of the kind the look goes over. me: who they are whatever they wear and carry, so nobody gets
+ *  other hair with a new weapon or trade; whoever is made without one is all of the same person. */
+export function dressed(kit, L, make, me) {
   const know = (kind, x) => (typeof x === "string" && CLOTHES[kind].includes(x) ? x : null),
     hex = (h) => (typeof h === "string" && HEX.test(h) ? h : null);
   // the first of the kind who is a woman or a man, as told
@@ -208,22 +242,29 @@ export function dressed(kit, L, make) {
   const fights = L.arm && L.arm !== "staff" && !L.top;
   for (let i = 0; i < 24 && !base; i++) {
     const c = make(i);
-    if (typeof L.fem === "boolean" && !!(c.fem ?? c.face.lashes) !== L.fem) continue;
+    if (typeof L.fem === "boolean" && isFem(c) !== L.fem) continue;
     if (fights && c.parts?.some((x) => /^bottom:(gown|robes|robeskirt|qun|skirt|hem|robe)$/.test(x))) second ??= c;
     else base = c;
   }
   base ??= second;
   base ??= make(0);
-  let R = recipeOf({ ...base, fem: L.fem ?? base.fem ?? !!base.face.lashes });
+  let R = recipeOf({ ...base, fem: L.fem ?? isFem(base) });
   if (!R) return null;
+  if (me) R = inClothesOf(me, R);
   const col = { ...R.col },
     face = { ...R.face },
     bare = L.hair === "none",
     hair = know("hair", L.hair),
-    cut = Object.hasOwn(PLAIN, L.top ?? "") ? (PLAIN[L.top][kit] ?? PLAIN[L.top]["*"]) : null,
+    // nobody of seventy goes about in a flapper's beads
+    sober = L.old && L.top === "dress" && kit !== "wuxia_xianxia" && WARDROBE[kit],
+    cut = sober
+      ? ["sundress", "midi"]
+      : Object.hasOwn(PLAIN, L.top ?? "")
+        ? (PLAIN[L.top][kit] ?? PLAIN[L.top]["*"])
+        : null,
     top = cut ? cut[0] : know("top", L.top),
     bottom =
-      know("bottom", L.bottom === "trousers" ? (BELOW[kit] ?? "trousers") : L.bottom) ??
+      know("bottom", L.bottom === "trousers" ? (BELOW[kit] ?? "trousers") : L.bottom === "underdress" ? (BENEATH[kit] ?? "gown") : L.bottom) ??
       cut?.[1] ??
       (top === "jumpsuit" ? "suitlegs" : null), // a jumpsuit is one piece
     hat = know("hat", L.hat === "hat" ? (HAT[kit] ?? "cap") : L.hat),
@@ -291,6 +332,11 @@ export function dressed(kit, L, make) {
     col.top = ["#4a3c32", "#3a4048", "#54483a", "#40362f"][R.parts.length % 4];
     col.trim = lighter(col.top, 0.35);
   }
+  // armour told as bronze or black is that all over, not only on the sleeves under it
+  if (ARMOURED.has(top) && hex(L.topColor)) {
+    if (top === "lamellar") col.leather = deeper(L.topColor);
+    if (top !== "cuirass") col.metal = L.topColor;
+  }
   if (hex(L.trimColor)) col.trim = L.trimColor;
   if (WAIST.includes(L.belt)) {
     R = { ...R, parts: [...R.parts.filter((x) => !WAIST.includes(x.slice(6))), "extra:" + L.belt] };
@@ -301,7 +347,7 @@ export function dressed(kit, L, make) {
   if (hex(L.bottomColor)) col.bottom = L.bottomColor;
   else if (
     hex(L.topColor) &&
-    /^bottom:(robeskirt|qun|robes|gown|dressy|tassel)$/.test(R.parts.find((x) => x.startsWith("bottom:")) ?? "")
+    /^bottom:(robeskirt|qun|robes|gown|dressy|tassel|midi)$/.test(R.parts.find((x) => x.startsWith("bottom:")) ?? "")
   )
     col.bottom = deeper(L.topColor);
   // a hood of no told colour belongs to what is worn below it

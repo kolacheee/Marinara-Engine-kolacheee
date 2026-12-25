@@ -49,7 +49,7 @@ export function MemberPage({
   const { data: chat } = useChat(chatId);
   const metadata = (chat?.metadata ?? {}) as Record<string, unknown>;
   const progression = stored ? readMarinaraCardProgression(stored.marinara) : null;
-  const role = memberClass(card, progression);
+  const role = memberClass(card, progression, stored);
   const sheet = walkers?.[members.indexOf(member)];
   const openSheet = () => useGameModeStore.getState().openCharacterSheet(member.id);
   const classic = stored ? (

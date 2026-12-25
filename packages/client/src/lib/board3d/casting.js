@@ -110,13 +110,13 @@ succubusincubus noble:demon
 vampire,count-of-the-long-night noble:vampire
 vampire-spawn,blood-courtier spy:vampire
 pale-thrall commoner:vampire
-zombie,hearthless-sire commoner:undead
-ghoul,ghast,ditch-ghoul,crypt-gorger waster:undead
+zombie,hearthless-sire commoner:revenant
+ghoul,ghast,ditch-ghoul,crypt-gorger waster:revenant
 wight veteran:revenant
-lich cultfanatic:revenant glow=#70f0c0
-skeleton,barrow-bones soldier:revenant skin=#e8e0cc
-grave-legionary,grave-sentinel,ossuary-knight veteran:revenant skin=#e8e0cc
-mummy-lord,mummy acolyte:undead skin=#c8b890
+lich cultfanatic:undead glow=#70f0c0
+skeleton,barrow-bones soldier:undead skin=#e8e0cc
+grave-legionary,grave-sentinel,ossuary-knight veteran:undead skin=#e8e0cc
+mummy-lord,mummy acolyte:revenant skin=#c8b890
 werewolf,full-moon-brute berserker:wolfkin
 wererat bandit:beastfolk as=mouse skin=#7a6a60
 weretiger berserker:beastfolk as=tiger skin=#d88a3c fur=#d88a3c
@@ -374,7 +374,7 @@ gargoyle berserker:demon skin=#8a8888 hair=#6a6868
 djinni noble:elemental skin=#7ab0d8 hair=#e8f4ff tall=1.2 el=wind
 efreeti noble:elemental skin=#c84c2c hair=#ffa040 tall=1.2 el=fire
 ettin berserker:giantkin skin=#a8906c wide=1.5 twin=1
-ogre-zombie thug:undead wide=1.4 tall=1.25
+ogre-zombie thug:revenant wide=1.4 tall=1.25
 minotaur-skeleton berserker:minotaur skin=#e8e0cc fur=#d0c4a8
 drider assassin:drider fur=#38303e accent=#a83450 bare=1
 ettercap assassin:insectoid skin=#5a4a68
@@ -625,6 +625,16 @@ function shapeOf(name, given) {
   return { ...c, el: CAST[given].el, col: { ...c.col, ...tone } };
 }
 
+/** The dead who walk, by a name the bestiary doesn't hold: bare bones, or a corpse. */
+const deadOf = (name, kit) =>
+  /\bskelet(on|al)/i.test(name) || (kit === "high_fantasy" && /\bbones\b/i.test(name))
+    ? "undead"
+    : /\b(undead|zombies?|ghouls?|revenants?|wights?|draugr|jiangshi|(restless|walking|drowned|risen|barrow) dead)\b/i.test(
+          name,
+        )
+      ? "revenant"
+      : null;
+
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */
 export function rolesFor(who) {
@@ -640,13 +650,25 @@ export function rolesFor(who) {
     kit = FOLK[who.kit] ? who.kit : "high_fantasy";
   if (who.creature && !/^foe-/.test(who.creature)) {
     const c = shapeOf(who.name, who.creature) ?? CAST[who.creature];
-    return c ? { ...c, seed, size: who.size } : null;
+    // somebody the fight or the story describes is as described, in what their kind wears and carries
+    const person = c && who.look && !c.beast && !c.race;
+    return c ? { ...c, seed, size: who.size, ...(person ? { look: who.look, kit, col: {} } : {}) } : null;
   }
   const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? "")),
     known = said && kit !== "high_fantasy" ? null : byName(who.name);
   if (known && !(CAST[known].beast && who.creature)) return { ...CAST[known], seed, size: who.size };
   if (!who.creature) return null;
   const look = who.look ? { look: who.look, kit } : {}; // what the story says they look like (lib/told-look.ts)
+  const dead = deadOf(who.name ?? "", kit);
+  if (dead)
+    return {
+      kind: said?.[0] ?? (dead === "undead" ? "soldier" : "commoner"),
+      race: dead,
+      ...(dead === "undead" ? { bare: 1 } : {}),
+      seed,
+      col: {},
+      ...look,
+    };
   if (said) return { kind: said[0], seed, col: {}, ...look };
   if (ROUGH.test(who.name ?? "")) return { kind: FOLK[kit][0][0], seed, col: {}, ...look };
   // nobody's calling is known. By name, half are somebody of their own (folk3d/companion.js), the rest the setting's rougher sort

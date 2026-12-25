@@ -407,7 +407,7 @@ function MainPage({
         {members.map((member, index) => {
           const card = cards[member.id];
           const stored = storedCard?.(member.id);
-          const role = memberClass(card, stored ? readMarinaraCardProgression(stored.marinara) : null);
+          const role = memberClass(card, stored ? readMarinaraCardProgression(stored.marinara) : null, stored);
           const sheet = sheets?.[index];
           const movable = !!roster?.movable.has(member.id);
           return (
