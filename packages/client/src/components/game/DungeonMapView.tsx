@@ -23,7 +23,7 @@ import {
   dungeonWalkable,
   worldBackWallOpening,
   gameDungeonAtGate,
-  worldBelowFolk,
+  worldLivedFolk,
   worldPersonLook,
   gameWorldKitFromMetadata,
   worldEdgePiece,
@@ -451,10 +451,7 @@ export function DungeonMapView({
     [hour, kept],
   );
   // Whoever lives here (shared world/below-folk.ts), drawn where they stand at this hour.
-  const folk = useMemo(
-    () => (game && kept?.lived ? worldBelowFolk(game, kept.lived.settlementId) : null),
-    [game, kept?.lived],
-  );
+  const folk = useMemo(() => (game && kept?.lived ? worldLivedFolk(game, kept.lived) : null), [game, kept?.lived]);
   const standingKey = JSON.stringify(standing.map(({ at, person }) => [person.id, person.name, at.x, at.y]));
   const people3d = useMemo(
     () =>

@@ -170,6 +170,12 @@ import {
   worldTownBelow,
   worldTownBelowKeptSchema,
   worldTownBelowLine,
+  worldHiddenHoldBy,
+  worldHiddenHoldsLine,
+  worldHoldFound,
+  WORLD_HOLD_KINDS,
+  type WorldStoryDungeon,
+  worldStoryDungeonsWith,
   worldBelowFolk,
   worldBelowFolkKnown,
   worldBelowFolkLine,
@@ -2803,6 +2809,7 @@ export function createOverworld(db: DB) {
       prices,
       below ? worldTownBelowLine(below, town!.name) : "",
       below && folk ? worldBelowFolkLine(folk, below, worldBelowFolkKnown(meta, folk)) : "",
+      town ? worldHiddenHoldsLine(world, town.at) : "",
       parcels,
       rides,
       stock,
@@ -3352,6 +3359,12 @@ export function createOverworld(db: DB) {
     let roamed: WorldWalk | undefined;
     let time: GameTime | undefined;
     let found: typeof world.world.places = [];
+    // A door in a hillside nobody told of (holds.ts), seen by whoever comes near enough.
+    const secret = worldHiddenHoldBy(world, [
+      ...worldCellPoints(steps.cells.slice(0, met ? met.step + 1 : undefined), width),
+      at,
+    ]);
+    const lastMessage = secret ? (await chats.listMessages(chatId)).at(-1)?.id : undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       const pending = worldWalkFromMetadata(fresh);
       if ((pending?.id ?? null) !== (walk?.id ?? null)) {
@@ -3389,7 +3402,33 @@ export function createOverworld(db: DB) {
           seenBefore[Math.round(each.at.y) * width + Math.round(each.at.x)] !== 1,
       );
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(days * 24 * 60));
+      const lines = [
+        ...found.map((each) => `came upon ${each.name}`),
+        ...(secret && lastMessage
+          ? [
+              `noticed ${WORLD_HOLD_KINDS[secret.kind].door}: the way into ${secret.name}, ${WORLD_HOLD_KINDS[secret.kind].words}${secret.sealed ? ", shut fast" : ""}`,
+            ]
+          : []),
+      ];
       return {
+        ...(secret && lastMessage
+          ? {
+              gameWorld: {
+                ...(fresh.gameWorld as object),
+                dungeons: worldStoryDungeonsWith(
+                  (fresh.gameWorld as { dungeons?: WorldStoryDungeon[] } | undefined)?.dungeons ?? [],
+                  [
+                    {
+                      ...worldHoldFound(secret),
+                      ...(world.mapId ? { map: world.mapId } : {}),
+                      message: lastMessage,
+                      chat: chatId,
+                    },
+                  ],
+                ),
+              },
+            }
+          : {}),
         gameWorldWalk: roamed,
         ...meeting.patch,
         ...overworldLeavesDungeon(fresh),
@@ -3398,13 +3437,13 @@ export function createOverworld(db: DB) {
         gameSeen: seenNow,
         // Discoveries (exploration): a place or a site the story shows, seen for the first time on this roam,
         // goes to the Game Master in the digest, once.
-        ...(found.length
+        ...(lines.length
           ? {
               gameDiscovered: [...discovered, ...found.map((each) => each.id)].slice(-400),
               gameActsPending: {
                 lines: [
                   ...(((fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] }).lines ?? []),
-                  ...found.map((each) => `came upon ${each.name}`),
+                  ...lines,
                 ].slice(-60),
                 notable: true,
               },

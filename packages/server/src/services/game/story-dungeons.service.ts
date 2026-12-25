@@ -8,6 +8,8 @@ import {
   worldKitArtFamily,
   worldDungeonNear,
   worldDungeonStaysInTown,
+  worldHiddenHoldNamed,
+  worldHoldFound,
   worldIsSite,
   worldNamesTown,
   worldPlaceByName,
@@ -65,7 +67,10 @@ export async function keepStoryDungeons(
   if (!chat) return null;
   const meta = parseMeta(chat.metadata);
   if (!meta.gameWorld) return null;
-  const said = readGameDungeonTags(input.reply).filter((tag) => !tag.leave && (!tag.reveal || !!tag.found));
+  const hidden = (await loadGameWorld(db, input.chatId, meta))?.hiddenHolds ?? [];
+  const said = readGameDungeonTags(input.reply).filter(
+    (tag) => !tag.leave && (!tag.reveal || !!tag.found || hidden.some((hold) => same(hold.name, tag.name))),
+  );
   const noted = notedDungeons(input.reply, worldKitArtFamily(gameWorldKitFromMetadata(meta) ?? undefined));
   const tags = [
     ...said,
@@ -131,9 +136,28 @@ export async function keepStoryDungeons(
   const inTown = !inWilds && (!!spot || partyPlace?.rank !== undefined);
   for (const tag of tags) {
     if (tag.leave) continue;
+    // One the world had hidden underground is where it always was.
+    const secret = worldHiddenHoldNamed(world, tag.name);
+    if (secret) {
+      dungeons = worldStoryDungeonsWith(dungeons, [
+        // (led to it or let in by the story, the party finds its door open)
+        {
+          ...worldHoldFound({ ...secret, sealed: undefined }),
+          ...(base.mapId ? { map: base.mapId } : {}),
+          message: input.messageId,
+          chat: input.chatId,
+        },
+      ]);
+      world = withWorldStoryDungeons(base, { gameWorld: { ...(meta.gameWorld as object), dungeons } });
+      const placed = worldPlaceByName(world.world, secret.name);
+      if (!placed) continue;
+      seen.push(secret.at);
+      if (!tag.reveal) stands = { id: placed.id, at: secret.at };
+      continue;
+    }
     const known = worldPlaceByName(world.world, tag.name);
     if (known) {
-      if (!tag.reveal && known.dungeon) stands = { id: known.id, at: known.at };
+      if (!tag.reveal && (known.dungeon || known.hold)) stands = { id: known.id, at: known.at };
       continue;
     }
     const said = tag.reveal ? tag.found : undefined;
@@ -208,11 +232,13 @@ export function worldViewOutOf(
   meta: Record<string, unknown>,
 ): { gameWorldView?: "overworld" } {
   const place = world ? worldPlaceByName(world.world, name) : undefined;
-  return meta.gameWorldView === "town" && place && worldIsSite(world!, place.id) ? { gameWorldView: "overworld" } : {};
+  return meta.gameWorldView === "town" && place && (place.hold || worldIsSite(world!, place.id))
+    ? { gameWorldView: "overworld" }
+    : {};
 }
 
 /** The id of the map place a dungeon the Game Master names is, when it is one the story made. */
 export function storyDungeonPlace(world: GameWorld | null, name: string): string | undefined {
   const place = world ? worldPlaceByName(world.world, name) : undefined;
-  return place?.dungeon && worldIsSite(world!, place.id) ? place.id : undefined;
+  return place?.hold || (place?.dungeon && worldIsSite(world!, place.id)) ? place.id : undefined;
 }

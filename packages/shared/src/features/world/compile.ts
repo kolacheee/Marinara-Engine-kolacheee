@@ -18,6 +18,7 @@ import {
   worldEarthSizeRank,
 } from "./earth.js";
 import { worldEarthEraScale } from "./earth-history.js";
+import type { WorldPlaceHold } from "./hold-kinds.js";
 import type { WorldLandFields, WorldResource, WorldRiver } from "./land.js";
 import {
   WORLD_RESOURCE_TAG_WORDS,
@@ -81,6 +82,8 @@ export interface WorldPlace {
   byHand?: true;
   /** A dungeon the story put on the map (story-dungeons.ts), and what it was said to be. */
   dungeon?: { kind?: string; set?: string };
+  /** It lies underground (holds.ts): whose it is and how it looks. */
+  hold?: WorldPlaceHold;
 }
 
 export interface WorldLink {

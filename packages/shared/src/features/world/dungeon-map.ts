@@ -1419,9 +1419,11 @@ export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): st
     ? map.gate.hidden
       ? ` A hidden door in area ${dungeonAreaAt(map, map.gate.x, map.gate.y)} leads into ${map.gate.name}. The party has not found it: don't tell the player of it unless they look there or are led to it.`
       : ` In area ${dungeonAreaAt(map, map.gate.x, map.gate.y)} is the way into ${map.gate.name}, where people live.`
-    : map.lived
-      ? " People live here, and nothing hunts in it: a fight happens only if the story starts one. The way out leads back into the tunnels."
-      : "";
+    : map.lived && map.lived.folk === map.lived.settlementId
+      ? " People live here, and nothing hunts in it: a fight happens only if the story starts one. It lies underground, with no sky and no weather. The way out leads up to the open land."
+      : map.lived
+        ? " People live here, and nothing hunts in it: a fight happens only if the story starts one. The way out leads back into the tunnels."
+        : "";
   return `MAP: ${map.name}.${floors}${planned} ${dungeonMapWords(cells)}${under}${folk} The party is ${where}${areaName(area)}${
     gameDungeonOnWayDown(map) ? ", at the way down" : gameDungeonOnWayUp(map) ? ", at the way up" : ""
   }.${here.length ? ` Here now: ${here.join("; ")}.` : ""}`;

@@ -12,6 +12,7 @@ import {
   gameWorldFromSnapshot,
   gameWorldMapHere,
   gameWorldSchema,
+  withWorldHolds,
   withWorldStoryDungeons,
   readWorldSnapshot,
   worldEditIssues,
@@ -41,14 +42,15 @@ export async function loadGameWorld(
   if (!metadata || metadata.gameWorld == null) return null;
   // On another of the world's maps (a journey off the first): that map, made from its own recipe; the
   // snapshot is the first map's.
-  if (gameWorldMapHere(metadata)) return withWorldStoryDungeons(gameWorldFromMetadata(metadata), metadata);
+  if (gameWorldMapHere(metadata))
+    return withWorldStoryDungeons(withWorldHolds(gameWorldFromMetadata(metadata)), metadata);
   const snapshot = await createGameWorldSnapshotsStorage(db).get(chatId);
-  if (snapshot) return withWorldStoryDungeons(gameWorldFromSnapshot(snapshot), metadata);
+  if (snapshot) return withWorldStoryDungeons(withWorldHolds(gameWorldFromSnapshot(snapshot)), metadata);
   if (!warned.has(chatId)) {
     warned.add(chatId);
     logger.warn("Game chat %s has a world with no snapshot; it is made from its recipe on every read", chatId);
   }
-  return withWorldStoryDungeons(gameWorldFromMetadata(metadata), metadata);
+  return withWorldStoryDungeons(withWorldHolds(gameWorldFromMetadata(metadata)), metadata);
 }
 
 /** Makes a chat's world from its recipe and keeps it as the chat's snapshot: when the game is made and

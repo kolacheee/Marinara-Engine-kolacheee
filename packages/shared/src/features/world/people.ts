@@ -8,6 +8,7 @@ import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
+import { WORLD_HOLD_KINDS } from "./hold-kinds.js";
 import { worldSpareNames } from "./person-names.js";
 import {
   worldCastFates,
@@ -88,6 +89,8 @@ export interface WorldPerson {
   placeId: string;
   /** The kit culture they are of, and the place they or their family came from when that is not here. */
   culture: string;
+  /** What they are where they are not human, by where they live ("dwarf"). */
+  kind?: string;
   origin?: string;
   role: string;
   /** One of the brief's groups seated here, when they belong to it. */
@@ -179,7 +182,8 @@ function worldNamesOf({ kit, brief }: Pick<GameWorld, "kit" | "brief">, culture:
  */
 export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   // A world read from its snapshot keeps its people as they were made.
-  if (game.frozen) return (game.frozen.casts[placeId] ?? []).map((person) => ({ ...person }));
+  if (game.frozen && !game.world.places.find((each) => each.id === placeId)?.hold)
+    return (game.frozen.casts[placeId] ?? []).map((person) => ({ ...person }));
   const { kit, brief, world, seed, edits } = game;
   const byId = new Map(world.places.map((place) => [place.id, place]));
   const place = byId.get(placeId);
@@ -206,7 +210,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     for (const each of worldCast(game, settlement.id))
       if (each.named) called.add(givenOf(each.name, worldNamesOf(game, each.culture).order));
   const people: WorldPerson[] = [];
-  const count = worldCastSize(place, settlement);
+  const count = Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
   for (let index = 0; index < count; index++) {
     // Most are of the place's own people; some came from elsewhere.
     const foreign = kit.cultures.length > 1 && random() < 0.2;
@@ -255,6 +259,14 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       build: pick(words.builds, random),
       hair: pick(words.hair, random),
       mark: pick(words.marks, random),
+    });
+  }
+  // Underground they have the work there is there (holds.ts).
+  if (place === settlement && place.hold) {
+    const { roles, people: kind } = WORLD_HOLD_KINDS[place.hold.kind];
+    people.forEach((person, index) => {
+      person.role = roles[index] ?? person.role;
+      if (kind) person.kind = kind;
     });
   }
   // The town's past (the chronicle): some of its people died, and someone took up their work and house.
@@ -410,6 +422,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     person.role,
     person.group ? `of ${person.group}` : "",
     `${person.temperament}, cares about ${person.value}, ${person.speech}`,
+    person.kind ?? "",
     `${worldAgeSaid(person.age)}, ${person.build}, ${person.hair}, ${person.mark}`,
     person.origin ? `${culture}, from ${person.origin}` : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
@@ -421,7 +434,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 export const worldPersonLook = (person: WorldPerson): string =>
   [
-    `${worldAgeSaid(person.age)}, ${person.build}, with ${person.hair} and ${person.mark}`,
+    `${person.kind ? `${person.kind}, ` : ""}${worldAgeSaid(person.age)}, ${person.build}, with ${person.hair} and ${person.mark}`,
     `${person.temperament}, ${person.speech}`,
   ]
     .map((line) => `${line.charAt(0).toUpperCase()}${line.slice(1)}.`)
