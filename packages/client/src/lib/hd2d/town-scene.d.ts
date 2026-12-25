@@ -36,6 +36,8 @@ export interface Hd2dTownOptions {
   feast?: boolean;
   /** A statue to the party stands in the square. */
   statue?: boolean;
+  /** An army lies before the town: few people are out. */
+  siege?: boolean;
   hq?: boolean;
   /** The setting's interior kit (kits.js interiorKitFor): houses entered are furnished for that world. */
   kit?: string | null;
@@ -91,6 +93,7 @@ export interface Hd2dTownApi {
   setHour(hour: number, day?: number): void;
   setSeason(season: string): void;
   setFeast(on: boolean, statue?: boolean): void;
+  setSiege(on: boolean): void;
   /** The weather where the party stands (WeatherType): sky, light, fog, what falls, and how many stay in. */
   setWeather(weather: string | null): void;
   setHq(on: boolean): void;

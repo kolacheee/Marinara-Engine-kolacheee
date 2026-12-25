@@ -12,6 +12,8 @@ import {
   storyNightMends,
   storyMealTold,
   storyMorningLag,
+  storyNewDayLag,
+  storyTripDaysHeld,
   storyOpeningClock,
   storyShiftMinutes,
 } from "../../../packages/server/src/services/game/story-shift.js";
@@ -152,3 +154,23 @@ for (const [told, hour, lag] of [
   ["The lamps are lit along the quay.", 19, 0],
 ] as const)
   assert.equal(storyMorningLag(told, { hour, minute: 0 }), lag, told);
+
+// A new day begun by the place tag is the next morning, whatever hours were tagged; a rest on the map isn't slept twice.
+const slept = '[world: hours="8"][place: name="Shut Row" day="new"] Grey light in the yard.';
+assert.equal(storyNewDayLag(slept, { day: 34, hour: 15, minute: 32 }, { day: 34, hour: 23, minute: 52 }), 8 + 7 * 60);
+assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 0, minute: 1 }), 7 * 60 - 1);
+assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 7, minute: 46 }), 0);
+assert.equal(storyNewDayLag(slept, { day: 35, hour: 7, minute: 0 }, { day: 35, hour: 7, minute: 0 }, true), 0);
+assert.equal(storyNewDayLag("Grey light.", { day: 34, hour: 22, minute: 0 }, { day: 34, hour: 23, minute: 0 }), 0);
+
+// The trip the player set out on is as long as they said.
+const trip = '[world: days="2"][place: name="The road"] Rain. [world: days="1"][place: name="Stormhallow" day="new"]';
+const asked =
+  "Wenna and I leave Bram at the shop and walk to Stormhallow, two days on the road, to earn from this war.";
+assert.equal(
+  storyTripDaysHeld(trip, asked),
+  '[world: days="2"][place: name="The road"] Rain. [place: name="Stormhallow" day="new"]',
+);
+assert.equal(storyTripDaysHeld(trip, "We walk to Stormhallow."), trip);
+assert.equal(storyTripDaysHeld(trip, "Two days on the road there, three days on the road back."), trip);
+assert.equal(storyTripDaysHeld(trip, "Four days away, then home."), trip);

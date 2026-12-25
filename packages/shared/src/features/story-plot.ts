@@ -107,7 +107,7 @@ export function readStoryPlot(
       const key = name ? keyOf(name) : "";
       if (!name || !key) continue;
       plot.known.add(key);
-      const note = cutAtWord(values.get("note"), 300);
+      const note = cutAtWord(values.get("note"), 420);
       const was = threads.get(key);
       if (/clos|resolv|settl|done|fail|lost/u.test(step)) {
         if (was?.goal)

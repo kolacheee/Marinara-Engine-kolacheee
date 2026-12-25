@@ -130,6 +130,17 @@ assert.deepEqual(
     applyWorldTags(`[world: war="w99" side="${defends}" by="1"]`, game, readWorldLedger(replies)),
     /unknown-war/u,
   );
+  // what the story tells of the siege is what the war does
+  const town = game.world.places.find((place) => place.id === war.front!.placeId)!;
+  const tell = (event: string) =>
+    applyWorldTags(`[world: event="${event}" kind="conflict" place="${town.name}"]`, game, readWorldLedger(replies));
+  const relieved = at(game, [...replies, tell(`A column relieved ${town.name}; the besiegers withdrew`)]);
+  assert.ok(!worldWarNow(relieved)!.front && !relieved.held?.[town.id], "relieved in the story, relieved in the war");
+  const stormed = tell(`The army stormed the gate and captured ${town.name}`);
+  assert.equal(at(game, [...replies, stormed]).held?.[town.id], war.sides[war.front!.by]);
+  const back = tell(`${town.name} has been retaken`);
+  assert.equal(at(game, [...replies, stormed, back]).held?.[town.id], undefined);
+  assert.ok(worldWarNow(at(game, [...replies, tell(`A bad night at ${town.name}`)]))!.front, "and nothing else is");
   // word of a siege in the party's own town needs no travel
   const heard = worldWarHeard(game, present, war.front!.placeId)!;
   assert.deepEqual(

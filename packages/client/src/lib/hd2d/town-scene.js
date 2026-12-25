@@ -1655,7 +1655,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const nearOf = (hm, kind) => { const k = hm + kind; let l = nearby.get(k); if (!l) { const H = PL[hm], most = kind === 'square' ? 14 : kind === 'seat' ? 8 : kind === 'home' ? 7 : kind === 'shop' ? 6 : 3; l = (POOL[kind] || []).map((p) => [Math.hypot(PL[p].x - H.x, PL[p].y - H.y), p]).filter(([, p]) => p !== hm).sort((u, v) => u[0] - v[0]).slice(0, most * 2).filter(([, p]) => reach(hm, p)).slice(0, most).map(([, p]) => p); nearby.set(k, l); } return l; };
     const days = new Array(n).fill(null); let dayNo = S.dayNo ?? 0;
     const dayOf = (i) => (days[i] ??= roundOf(i + seed * 13, { job: P_job[i], home: P_home[i], work: P_work[i] }, (kind, k) => { const l = nearOf(P_home[i], kind); return l.length ? l[(k * 5 + i * 3 + (i >> 3)) % l.length] : -1; }, { late: LATE, day: dayNo, rest: dayNo > 0 && dayNo % 7 === 0, lit: !!XK?.neon }));
-    const sk = new Uint16Array(n), stay = new Float32Array(n), plan = new Array(n).fill(null), indoorsy = (i) => WX.indoors && ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) < WX.indoors;
+    const sk = new Uint16Array(n), stay = new Float32Array(n), plan = new Array(n).fill(null), indoorsy = (i) => ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) < Math.max(WX.indoors || 0, S.siege ? .75 : 0);   // an army before the walls: most people keep to their houses
     // where someone wants to be at hour h: a place's number
     const wantStop = (i, B) => { const s = B.stops[sk[i] % B.stops.length], out = PL[s.p]?.kind; return indoorsy(i) && B.doing !== 'beat' && (out === 'square' || out === 'gate') ? { p: P_home[i], stay: s.stay } : s; };
     const want = (i, h) => wantStop(i, blockAt(dayOf(i), h)).p;
@@ -1668,8 +1668,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a spot out of doors holds four at most, a seat two: whoever finds it full takes the nearest with room, or goes in at
     // home (Sonnet post-apocalyptic playtest, 2026-12-25: eight people stood on one spot of a small square)
     const load = new Int16Array(PL.length), planned = new Int32Array(n).fill(-1), given = new Int32Array(n).fill(-1);
-    const hasRoom = (p) => PL[p].kind !== 'square' || load[p] < (PL[p].seat ? 2 : 4);
-    const spotOf = (i, p, fresh) => { if (p < 0 || PL[p].kind !== 'square') { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
+    const hasRoom = (p) => (PL[p].kind !== 'square' && PL[p].kind !== 'gate') || load[p] < (PL[p].seat ? 2 : PL[p].kind === 'gate' ? 3 : 4);   // a gate too: six people packed the arch round the party (playtest, 2026-12-25)
+    const spotOf = (i, p, fresh) => { if (p < 0 || (PL[p].kind !== 'square' && PL[p].kind !== 'gate')) { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
       planned[i] = p; given[i] = (!fresh && at0[i] === p) || hasRoom(p) ? p : nearOf(P_home[i], 'square').find(hasRoom) ?? squares.find((q) => !PL[q].seat && hasRoom(q) && reach(P_home[i], q)) ?? P_home[i]; load[given[i]]++; return given[i]; };
     // one at a time through a door (Sonnet company playtest, 2026-12-25: some twenty people in a heap on a doorstep)
     const held = new Float32Array(n), cameOut = new Float32Array(PL.length).fill(-9), doorBusy = (i) => st[i] === ST_IN && clockC - cameOut[at0[i]] < .9;
@@ -2352,7 +2352,7 @@ function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k 
 const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, talkIndoors, fillRoom, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
 setWeather(S.weather || 'clear');
 
-Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, hq: opts.hq ?? S.hq });
+Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, hq: opts.hq ?? S.hq });
 S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 load(opts.arriveAt || null);
@@ -2362,6 +2362,7 @@ const api = {
   setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
   // A feast day begins or ends: the square is decked, or cleared again. A statue to the party goes up in it.
   setFeast(on, statue) { if (!!on !== S.feast || !!statue !== S.statue) { S.feast = !!on; S.statue = !!statue; if (world && !IN) load(world.lead.cell); } },
+  setSiege(on) { S.siege = !!on; },
   setSeason(s) { if (s && s !== S.season && world) { S.season = s; load(world.lead.cell); } },
   setWeather(w) { setWeather(w || 'clear'); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },

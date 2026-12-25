@@ -37,7 +37,7 @@ import {
   type WorldPending,
 } from "./engine.js";
 import { worldCaravanEnds, worldCaravans } from "./roads.js";
-import { worldFrontEnds, worldWarAtStart, worldWarEnds, worldWarNow } from "./war.js";
+import { worldFrontEnds, worldWarAtStart, worldWarEnds, worldWarNow, worldWarTold } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
 import { WORLD_DEAR } from "./dearth.js";
@@ -788,7 +788,8 @@ function foldPresent(
       const at = worldSettlementOf(game, worldPlaceId(entry.place ?? seat))?.id;
       // Severe events move the place they happened in, as the engine's own would.
       const toll = { crime: -8, conflict: -25, catastrophe: -40 } as Partial<Record<WorldChangeKind, number>>;
-      if (at && toll[kind]) shift(at, toll[kind]!);
+      const inWar = !!at && kind === "conflict" && worldWarTold(game, present, at, entry.event, present.day);
+      if (at && toll[kind] && !inWar) shift(at, toll[kind]!);
       present.news.push({
         day: present.day,
         kind,

@@ -128,6 +128,8 @@ import {
   storyClockLag,
   storyDayPartLag,
   storyMorningLag,
+  storyNewDayLag,
+  storyTripDaysHeld,
   storyHoursAfterDays,
   storyHoursBeforeDays,
   storyNightAfterArrival,
@@ -12361,7 +12363,7 @@ export function createGenerationRunner(
               }
               if (storyPrefix) turnShownScenes = storyTurnTold!.turn.shown;
               const ledger = replies.ledger;
-              const whole = worldTagsWhole(fullResponse);
+              const whole = storyTripDaysHeld(worldTagsWhole(fullResponse), input.userMessage ?? "");
               if (whole !== fullResponse) {
                 fullResponse = whole;
                 contentReplaced = true;
@@ -12798,6 +12800,17 @@ export function createGenerationRunner(
             if (chatMode !== "game" || input.impersonate || input.regenerateMessageId || !chatMeta.gameWorld) return 0;
             const read = storyClockLag(fullResponse, clock);
             if (read > 0) return read;
+            const began = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
+            const unslept =
+              turnClockDays || turnToldWalk
+                ? 0
+                : storyNewDayLag(
+                    fullResponse,
+                    began,
+                    clock,
+                    turnToldActs?.lines.some((line) => OVERWORLD_RESTED.test(line)),
+                  );
+            if (unslept > 0) return unslept;
             if (!(turnClockDays > 0 || turnHoursMinutes >= 12 * 60 || (turnToldWalk?.days ?? 0) >= 0.5))
               return storyMorningLag(fullResponse, clock);
             const lag = storyDayPartLag(fullResponse, clock, turnToldWalk && !turnClockDays ? 0 : undefined);

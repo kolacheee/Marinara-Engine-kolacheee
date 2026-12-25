@@ -44,8 +44,6 @@ import {
 import {
   townHomeAsk,
   townHomeStore,
-  askTownHomeEnd,
-  useTownHomeEnd,
   useTownHomeStore,
   type TownHomeStore,
   useOverworld,
@@ -59,7 +57,7 @@ import {
   type TownState,
 } from "../../hooks/use-game";
 import { ApiError } from "../../lib/api-client";
-import { showConfirmDialog } from "../../lib/app-dialogs";
+import { useEndHome } from "../../hooks/use-end-home";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartyWalkers } from "./PartySpriteArt";
 import type { FigureLook } from "../../lib/figure-look";
@@ -347,7 +345,7 @@ export function Hd2dTownView({
   /** Its window is open: at once at a stall, by its button or X inside a shop, which is there to be looked at. */
   const [shopping, setShopping] = useState<"counter" | "online" | null>(null);
   const tradeMutation = useOverworldCraft();
-  const endMutation = useTownHomeEnd();
+  const homeEnd = useEndHome(chatId);
   /** The party's homes in the 3D town: house key -> the home's words. */
   const homeWordsRef = useRef<Map<string, string>>(new Map());
   const { pendingMinutes, addMinutes } = useOverworldClock(chatId, clockRunning, () => movingRef.current, handleRef);
@@ -378,6 +376,9 @@ export function Hd2dTownView({
   );
   // A statue to the party, where it did a town great good (world/legend.ts).
   const statue = !!settlementId && !!overworld?.monuments?.includes(settlementId);
+  // Whose army lies before this town, or who fights for its streets (world/war.ts).
+  const besieged = overworld?.fronts?.find((front) => front.siege && front.placeId === settlementId);
+  const siege = !!besieged;
   // The weather where the party stands: the Game Master's hold on this town, else the chat's, else a hold on
   // the whole world. Drawn in the scene (sky, light, fog, what falls, fewer people out) and shown in the corner.
   const heldWeather = overworld?.weathers;
@@ -392,8 +393,8 @@ export function Hd2dTownView({
   const shopShut = stallShut || (shutNow && !allNight);
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
-  const live = useRef({ hour, day, season, feast, statue, canWalk, town, spots, sceneWeather, partySheets });
-  live.current = { hour, day, season, feast, statue, canWalk, town, spots, sceneWeather, partySheets };
+  const live = useRef({ hour, day, season, feast, statue, siege, canWalk, town, spots, sceneWeather, partySheets });
+  live.current = { hour, day, season, feast, statue, siege, canWalk, town, spots, sceneWeather, partySheets };
 
   const keepSpot = useCallback(() => {
     const at = apiRef.current?.position();
@@ -513,40 +514,7 @@ export function Hd2dTownView({
   const endHome = async (how: "sold" | "left") => {
     if (!atHome) return;
     const { words, door } = atHome;
-    // Neither can be taken back, so the price is said first (a playtester sold their flat with one click).
-    try {
-      const { said } = await askTownHomeEnd(chatId, {
-        home: words,
-        how,
-        ...(door.house ? { house: door.house } : {}),
-      });
-      const sure = await showConfirmDialog({
-        title: t(how === "sold" ? "game.town3d.home.sell" : "game.town3d.home.giveUp"),
-        message: t(how === "sold" ? "game.town3d.home.sellSure" : "game.town3d.home.giveUpSure", {
-          words,
-          price: said ?? "",
-        }),
-        confirmLabel: t(how === "sold" ? "game.town3d.home.sell" : "game.town3d.home.giveUp"),
-        tone: "destructive",
-      });
-      if (!sure) return;
-    } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : t("game.town3d.home.failed"));
-      return;
-    }
-    endMutation.mutate(
-      { chatId, home: words, how, ...(door.house ? { house: door.house } : {}) },
-      {
-        onSuccess: (res) => {
-          setAtHome(null);
-          toast.success(
-            t(how === "sold" ? "game.town3d.home.sold" : "game.town3d.home.left", { words, price: res.said ?? "" }),
-          );
-        },
-        onError: (error) =>
-          toast.error(error instanceof Error && error.message ? error.message : t("game.town3d.home.failed")),
-      },
-    );
+    await homeEnd.end({ words, how, ...(door.house ? { house: door.house } : {}) }, () => setAtHome(null));
   };
   const moveStack = (id: string, take: boolean) => {
     if (!atHome) return;
@@ -652,6 +620,7 @@ export function Hd2dTownView({
           season: live.current.season,
           feast: live.current.feast,
           statue: live.current.statue,
+          siege: live.current.siege,
           weather: live.current.sceneWeather,
           clock: false,
           hq: !weakDevice(),
@@ -889,6 +858,9 @@ export function Hd2dTownView({
     apiRef.current?.setFeast(feast, statue);
   }, [feast, statue]);
   useEffect(() => {
+    apiRef.current?.setSiege(siege);
+  }, [siege]);
+  useEffect(() => {
     apiRef.current?.setWeather(sceneWeather);
   }, [sceneWeather]);
   useEffect(() => {
@@ -1072,6 +1044,9 @@ export function Hd2dTownView({
     inside ? indoors : null,
     where?.quarter,
     inside ? null : where?.trade,
+    besieged
+      ? `⚔ ${t(besieged.streets ? "game.overworld.foughtForBy" : "game.overworld.besiegedBy", { side: besieged.by })}`
+      : null,
     weather && !inside ? t(`game.combat.weather.type.${weather}`) : null,
   ]
     .filter(Boolean)
@@ -1252,7 +1227,7 @@ export function Hd2dTownView({
             {atHome.store && (
               <button
                 type="button"
-                disabled={endMutation.isPending}
+                disabled={homeEnd.isPending}
                 onClick={() => void endHome(atHome.store!.home.how === "rented" ? "left" : "sold")}
                 className="gm-button"
               >

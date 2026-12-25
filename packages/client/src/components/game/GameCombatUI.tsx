@@ -2252,6 +2252,7 @@ export function GameCombatUI({
             detail: [
               localizeUi("game.fight.levelOf", { level: one.marinara?.level ?? one.level }),
               one.marinara ? localizeUi(`game.fight.rows.${one.marinara.row}`) : null,
+              one.marinara?.yielded ? localizeUi("game.combat.marinara.yielded") : null,
             ]
               .filter(Boolean)
               .join(" · "),

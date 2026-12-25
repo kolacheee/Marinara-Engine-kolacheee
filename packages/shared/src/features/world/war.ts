@@ -389,6 +389,8 @@ export function worldFrontEnds(
   falls: boolean,
   day: number,
   burn = false,
+  /** Told in the story's own words, which are the news of it. */
+  told = false,
 ) {
   const front = war.front;
   if (!front) return;
@@ -400,7 +402,7 @@ export function worldFrontEnds(
   war.score += (front.by === 0) === falls ? 1 : -1;
   if (!place) return;
   const say = (text: string) =>
-    state.news.push({ day, kind: "conflict", text, placeId: place.id, severe: true, ...quiet(war) });
+    told || state.news.push({ day, kind: "conflict", text, placeId: place.id, severe: true, ...quiet(war) });
   if (!falls) {
     state.fortune[place.id] = clamp((state.fortune[place.id] ?? 50) + 4, 0, 100);
     say(words.held(attacker, place.name));
@@ -419,6 +421,31 @@ export function worldFrontEnds(
     .filter((each) => worldHolder(game, state, war, each.id) !== attacker && ways.has(each.id))
     .sort((a, b) => ways.get(a.id)! - ways.get(b.id)!)[0];
   if (shelter) (state.arrivals ??= []).push({ placeId: shelter.id, origin: place.name, kind: "refugees", day });
+}
+
+const RELIEVED =
+  /\b(?:reliev(?:ed|es)|(?:broke|lifted|raised|ended|abandoned) (?:the|its|their) siege|siege (?:is|was) (?:broken|lifted|over)|withdr(?:ew|awn|aws)|dr(?:ove|iven|ives) (?:off|out|back)|beaten back|fell back|has held|holds out|retak(?:en|es)|retook|freed|liberated|free again)\b/iu;
+const FELL = /\b(?:has fallen|fell to|falls to|was taken|(?:took|captured|stormed|sacked|seized|overran|burned) )/iu;
+/**
+ * What the Game Master tells of a fight the war is about, taken as the war's own turn, so the story and the Journal keep
+ * to one war (Sonnet company playtest, 2026-12-25: a column relieved a town in the story while the Journal had it fall).
+ */
+export function worldWarTold(game: GameWorld, state: State, placeId: string, text: string, day: number): boolean {
+  const war = worldWarNow(state);
+  if (!war || war.state !== "open") return false;
+  const relieved = RELIEVED.test(text);
+  if (war.front?.placeId === placeId) {
+    if (!relieved && !FELL.test(text)) return false;
+    worldFrontEnds(game, state, war, !relieved, day, false, true);
+    return true;
+  }
+  const taken = war.taken.filter((each) => each.placeId === placeId).at(-1);
+  if (!relieved || !taken || taken.burned || state.held?.[placeId] !== taken.to) return false;
+  delete state.held[placeId];
+  if (state.keepers[placeId] === taken.to) state.keepers[placeId] = war.sides.find((side) => side !== taken.to)!;
+  war.taken.splice(war.taken.indexOf(taken), 1);
+  war.score += taken.to === war.sides[0] ? -1 : 1;
+  return true;
 }
 
 /** A war's end: by who is ahead, or as a truce. */
@@ -674,7 +701,11 @@ export function worldWarLines(game: GameWorld, state: WorldEngineState, homeId: 
         : ""
     }${
       front
-        ? ` Now: ${war.sides[front.by]} ${front.stage === "siege" ? (field ? "is besieging" : "is fighting for") : "is moving on"} ${nameOf(front.placeId)}.`
+        ? ` Now: ${war.sides[front.by]} ${front.stage === "siege" ? (field ? "is besieging" : "is fighting for") : "is moving on"} ${nameOf(front.placeId)}.${
+            field && front.stage === "siege"
+              ? " Whoever goes there finds it so: the camp and its pickets on the road, shut gates, few people out. Getting in or out takes leave, nerve or a bribe."
+              : ""
+          }`
         : ""
     }`,
     ...secret,

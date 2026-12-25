@@ -116,6 +116,57 @@ export function storyNightMends(content: string): boolean {
   return !/\[mend:/i.test(content) && [...content.matchAll(NEW_DAY)].length > 0 && nightSlept(content);
 }
 
+/**
+ * How far the clock still is from the morning when a reply begins a new day with its place tag and its hours don't
+ * reach it (Sonnet company playtest, 2026-12-25: from 15:32, an untold evening, eight hours slept and "a new day", and
+ * the clock stood at 23:52). The clock is already past those hours. 0 for a new day begun after midnight, or reached,
+ * and for a day begun by a rest on the map (`rested`) unless the evening came after it.
+ */
+export function storyNewDayLag(
+  content: string,
+  from: { day: number; hour: number; minute: number },
+  clock: { day: number; hour: number; minute: number },
+  rested = false,
+): number {
+  if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length) return 0;
+  const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 17;
+  if (clock.day !== from.day && !small) return 0;
+  const morning = (small ? 0 : 1440) + 7 * 60 - clock.hour * 60 - clock.minute;
+  return morning + storyDayPartLag(content, { hour: 7, minute: 0 }, 0);
+}
+
+const DAY_COUNTS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+/** A trip's length in the player's own words: "walk to Stormhallow, two days on the road". */
+const TRIP_ASKED =
+  /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) days?(?:['’]s?)? (?:(?:on|down|up|along) the (?:road|trail|river|way|coast|track)|away|off|out|there|(?:walk|ride|drive|sail|travel|journey|march|trip)\b)/giu;
+/**
+ * A reply with the days it tags beyond the trip the player set out on taken off, the last ones first (Sonnet company
+ * playtest, 2026-12-25: "two days on the road" tagged as two days and then one more on arrival, and the clock three days
+ * on). Unchanged where the player named no length, or named two, or the reply tags its days once.
+ */
+export function storyTripDaysHeld(content: string, asked = ""): string {
+  const trips = [...asked.matchAll(TRIP_ASKED)];
+  const days = (tag: string) => Number(/\bdays\s*=\s*"?(\d+)/iu.exec(tag)?.[1] ?? 0);
+  const tags = [
+    ...content.matchAll(/\[world:(?![^\]]*\b(?:dear|cheap|deed|event)\s*=)[^\]]*\bdays\s*=[^\]]*\]/giu),
+  ].filter(([tag]) => days(tag) > 0);
+  if (trips.length !== 1 || tags.length < 2) return content;
+  const word = trips[0]![1]!.toLowerCase();
+  let over = tags.reduce((sum, [tag]) => sum + days(tag), 0) - (Number(word) || DAY_COUNTS.indexOf(word) + 1);
+  let held = content;
+  for (const tag of tags.reverse()) {
+    if (over <= 0) break;
+    const off = Math.min(over, days(tag[0]));
+    over -= off;
+    const left = days(tag[0]) - off;
+    held =
+      held.slice(0, tag.index) +
+      (left ? tag[0].replace(/(\bdays\s*=\s*"?)\d+/iu, `$1${left}`) : "") +
+      held.slice(tag.index + tag[0].length);
+  }
+  return held;
+}
+
 const TENS = ["twenty", "thirty", "forty", "fifty"];
 const SPOKEN_CLOCK = new RegExp(
   `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")})[- ](fifteen|(?:${TENS.join("|")})(?:-five)?)(?=[.,;:!?…]| (?:in the (?:morning|evening|afternoon)|and|when)\\b)`,

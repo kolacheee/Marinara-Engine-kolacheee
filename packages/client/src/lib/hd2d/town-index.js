@@ -258,7 +258,7 @@ export function homeLots(index, homes, chron = null, taken = []) {
  *  clinic and a council hall were told of and the party stayed on the street): the nearest planned building of its kind
  *  nobody else has, else a free house by the main streets, the same one for the same words. Whether the words mean a
  *  building at all is asked first (isToldBuilding, lib/town-told.ts). */
-const DWELLING = /\b(cottage|cabin|hut|farmhouse|homestead|homes?|dwelling|bedroom|sick-?room|apartment|flat)\b/i;
+const DWELLING = /\b(cottage|cabin|hut|farmhouse|homestead|homes?|dwelling|bedroom|sick-?room|apartment|flat|(?:tool|wood|garden|boat)?-?shed|cellar|outhouse|out-?building|shack|hide-?out|safe-?house)\b/i;
 export function toldDoor(index, words, taken, chron = null) {
   const name = String(words).trim().toLowerCase();
   // somebody's cottage is a house where people live, off the main streets, and no shop or hall (Sonnet fantasy playtest,

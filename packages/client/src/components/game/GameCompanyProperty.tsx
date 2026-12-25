@@ -17,6 +17,7 @@ import {
   COMPANY_GROWTH,
   type CompanyGrowth,
 } from "@marinara-engine/shared";
+import { useEndHome } from "../../hooks/use-end-home";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
 import { useGameModeStore } from "../../stores/game-mode.store";
@@ -40,6 +41,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
   const purse = overworld?.supplyPurse?.value;
   const beyond = (price: number) => purse !== undefined && purse < price;
   const send = (action: Record<string, unknown>) => change.mutate(action);
+  const homeEnd = useEndHome(chatId);
   const reason = change.error instanceof ApiError ? (change.error.payload as { reason?: string })?.reason : undefined;
   return (
     <section id="game-company" className="gm-prop" aria-label={t("game.company.title")}>
@@ -294,6 +296,19 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                       {t("game.company.shop")}
                     </label>
                   ) : null}
+                  <button
+                    type="button"
+                    className="gm-button is-small"
+                    disabled={homeEnd.isPending}
+                    onClick={() =>
+                      void homeEnd.end(
+                        { words: b.words, how: b.how === "rented" ? "left" : "sold" },
+                        () => void refetch(),
+                      )
+                    }
+                  >
+                    {t(b.how === "rented" ? "game.town3d.home.giveUp" : "game.town3d.home.sell")}
+                  </button>
                 </div>
               ))}
               {data.beds?.all ? <p>{t("game.company.beds", { free: data.beds.free, count: data.beds.all })}</p> : null}
