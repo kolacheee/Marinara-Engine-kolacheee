@@ -157,6 +157,7 @@ import {
   type GamePaneActionId,
 } from "./game-actions";
 import { formatNumber } from "../../lib/format";
+import { spokenName } from "../../lib/told-look";
 
 const GamePeekPromptButton = lazy(() => import("./GamePeekPromptButton"));
 
@@ -1513,6 +1514,19 @@ export function GameNarration({
     }
     return byName;
   }, [activeCharacterEntries, fallbackDialogueColor, personaDialogueColor, personaInfo?.name, speakerAvatarMap]);
+
+  /** Who told their name in an earlier message goes by it from then on. */
+  const earlier = messages.length > 1 ? messages[messages.length - 2]?.id : undefined;
+  const nameOf = useMemo(() => {
+    const told = messages.slice(0, -1).map((message) => message.content);
+    const known = new Map<string, string>();
+    return (speaker: string | null | undefined): string => {
+      if (!speaker) return "";
+      if (!known.has(speaker)) known.set(speaker, spokenName(speaker, told) ?? speaker);
+      return known.get(speaker)!;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- by which messages there are, not by the words coming in
+  }, [earlier, messages.length]);
 
   /** Name-display colors (prefers nameColor which may be a gradient). */
   const speakerNameColors = useMemo(() => {
@@ -5640,7 +5654,7 @@ export function GameNarration({
                   }
                 }
               >
-                {seg.speaker || "Dialogue"}
+                {nameOf(seg.speaker) || "Dialogue"}
               </span>
               {partyBadge}
               {voiceButton}
@@ -6276,7 +6290,7 @@ export function GameNarration({
                                 ) ?? { color: "rgb(186 230 253)" }
                               }
                             >
-                              <span>{active.speaker || "Dialogue"}</span>
+                              <span>{nameOf(active.speaker) || "Dialogue"}</span>
                             </span>
                             {active.partyType && active.partyType !== "main" && (
                               <span
@@ -7197,7 +7211,7 @@ export function GameNarration({
                                       ) ?? { color: "rgb(186 230 253)" }
                                     }
                                   >
-                                    {seg.speaker || "Dialogue"}
+                                    {nameOf(seg.speaker) || "Dialogue"}
                                   </span>
                                   {partyBadge}
                                   {voiceButton}

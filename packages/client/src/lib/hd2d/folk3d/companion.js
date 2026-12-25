@@ -264,7 +264,14 @@ export function dressed(kit, L, make, me) {
         : null,
     top = cut ? cut[0] : know("top", L.top),
     bottom =
-      know("bottom", L.bottom === "trousers" ? (BELOW[kit] ?? "trousers") : L.bottom === "underdress" ? (BENEATH[kit] ?? "gown") : L.bottom) ??
+      know(
+        "bottom",
+        L.bottom === "trousers"
+          ? (BELOW[kit] ?? "trousers")
+          : L.bottom === "underdress"
+            ? (BENEATH[kit] ?? "gown")
+            : L.bottom,
+      ) ??
       cut?.[1] ??
       (top === "jumpsuit" ? "suitlegs" : null), // a jumpsuit is one piece
     hat = know("hat", L.hat === "hat" ? (HAT[kit] ?? "cap") : L.hat),
@@ -284,13 +291,16 @@ export function dressed(kit, L, make, me) {
     )
   )
     R = wear(R, "hair", "crop");
+  // hair of a told colour is no bald head
+  if (hex(L.hairColor) && !bare && !hat && !R.parts.some((x) => x.startsWith("hair:")))
+    R = wear(R, "hair", R.fem ? "long" : "tousled");
   if (beard && !R.fem) R = wear(R, "beard", beard);
   else if (R.fem || told) R = wear(R, "beard", null);
   if (top) {
     R = wear(R, "top", top);
     R = {
       ...R,
-      parts: R.parts.filter((x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf)$/.test(x)),
+      parts: R.parts.filter((x) => !/^extra:(apron|work|cloak|pauldrons|harness|hivis|gauze|bandana|scarf|pelt)$/.test(x)),
     };
     const now = R.parts.find((x) => x.startsWith("bottom:"))?.slice(7),
       dress = SKIRTED.has(now) || /^(robeskirt|qun|robes|techskirt|starskirt|ragskirt|wrapped)$/.test(now);
@@ -301,9 +311,10 @@ export function dressed(kit, L, make, me) {
   if (told) R = { ...R, parts: R.parts.filter((x) => x !== "extra:glasses") };
   for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : [])
     if (CLOTHES.extra.includes(x) && !R.parts.includes("extra:" + x)) R = toggle(R, "extra:" + x);
-  // nobody in mail or plate goes about with a wizard's staff nobody spoke of
-  const staffed = !L.arm && ARMOURED.has(top) && R.parts.some((x) => /^extra:(orb)?staff$/.test(x));
-  const held = staffed ? "sword" : L.arm;
+  // nobody told in a tunic or in plate goes about with a wizard's staff nobody spoke of
+  const staffed = !L.arm && top && !/^(robe|robes|vestments|hanfu|gown)$/.test(top) && R.parts.some((x) => /^extra:(orb)?staff$/.test(x));
+  if (staffed) R = { ...R, parts: R.parts.filter((x) => !/^extra:(orb)?staff$/.test(x)) };
+  const held = staffed && ARMOURED.has(top) ? "sword" : L.arm;
   if (GEAR.arms.includes(held)) {
     const arm = held === "sword" && kit === "wuxia_xianxia" ? "jian" : held;
     R = {
@@ -342,6 +353,8 @@ export function dressed(kit, L, make, me) {
     R = { ...R, parts: [...R.parts.filter((x) => !WAIST.includes(x.slice(6))), "extra:" + L.belt] };
     if (hex(L.beltColor)) col.sash = L.beltColor;
   }
+  if (hex(L.cloakColor)) col.accent = L.cloakColor;
+  if (hex(L.wrapColor)) col.linen = L.wrapColor;
   if (hex(L.frontColor)) col.accent = L.frontColor;
   if (hex(L.shoeColor)) col.shoe = L.shoeColor;
   if (hex(L.bottomColor)) col.bottom = L.bottomColor;

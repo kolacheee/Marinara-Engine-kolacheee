@@ -29,13 +29,21 @@ const sentencesOf = (text: string) =>
 
 /** The words of a name somebody can be found in the story by; of a long one the last, which the others of their kind
  *  don't share ("Lantern Road Tough", "Lantern Road Bravo"). */
-const wordsOf = (name: string) => {
+const wordsOf = (name: string): string[] => {
+  // "Millwife of the unmapped holding" is the millwife, not the holding
+  const [head, ...rest] = name.split(/\s(?:of|from|at|in|by)\s/iu);
+  if (rest.length) {
+    const own = wordsOf(head!);
+    if (own.length) return own;
+  }
   const words = name
     .toLowerCase()
     .split(/[^\p{L}]+/u)
     .filter((word) => word.length > 2 && !NO_NAME.has(word));
   return words.length > 2 ? words.slice(-1) : words;
 };
+/** Called by what they are and by no name of their own: "Millwife of the unmapped holding", "Rosai dancer". */
+const isNameless = (name: string) => /\s\p{Ll}/u.test(name);
 
 /** Finds somebody by their name in the story, and passes over those who share a part of it: with two of the Cao family
  *  about, "Cao Meilin" is not Cao Haoran. */
@@ -133,6 +141,11 @@ function wordsAbout(self: Self, sentences: readonly string[], at: number): strin
   return sentence.slice(0, next?.index);
 }
 
+/** "In the yard, a broad woman in a sacking apron has stopped dead." */
+const STEPS_UP = new RegExp(
+  `(?:^|[,;:\u2013\u2014]\\s|\\bis\\s)(an?\\s(?:[\\p{L}'-]+,?\\s){0,5}?(?:man|woman|boy|girl|youth|lad|lass|fellow|lady)\\b.*)$`,
+  "iu",
+);
 /** Who the narration had just shown when somebody first spoke ("A thin young man looks up." and then their words). */
 function shownBefore(name: string, story: readonly string[]): string {
   const words = wordsOf(name);
@@ -145,6 +158,11 @@ function shownBefore(name: string, story: readonly string[]): string {
     // "She waves you over." goes on about whoever the sentence before it showed
     let at = before.length - 1;
     while (at > 0 && /^\s*(?:he|she|his|her)\b/i.test(before[at]!)) at -= 1;
+    // whoever goes by no name is the last person the text brought in, some sentences back
+    if (isNameless(name)) {
+      const back = before.findLastIndex((sentence) => STEPS_UP.test(sentence));
+      if (back >= 0) return STEPS_UP.exec(before[back]!)![1]!.trim();
+    }
     // "Behind the counter, a heavyset woman looks up."
     const last = (before[at] ?? "").replace(
       /^\s*(?:behind|at|in|on|inside|across|near|beside|under|by|from|beyond)\s[^,]{1,60},\s(?=an?\s)/i,
@@ -275,6 +293,28 @@ export function cardLook(
   return withTold(known, more);
 }
 
+const NAME = "\\p{Lu}[\\p{L}'’-]+(?:\\s(?:(?:of|the|von|van|de)\\s)?\\p{Lu}[\\p{L}'’-]+){0,2}";
+const NAMES_SELF = [
+  new RegExp(
+    `\\b(?:[Mm]y name(?:['’]s| is)|[Nn]ame['’]s|I am called|I['’]m called|[Tt]hey call me|[Cc]all me)\\s(${NAME})`,
+    "u",
+  ),
+  new RegExp(`(?:^|["“.!?]\\s*)(${NAME})[.,!]\\s+(?:[Tt]hat(?:['’]s| is) (?:my|the) name)`, "u"),
+];
+/** The name somebody told of themselves, for a speaker the Game Master goes on calling by what they are ("Millwife of the
+ *  unmapped holding"). Undefined for whoever has a name. */
+export function spokenName(speaker: string, story: readonly string[]): string | undefined {
+  if (!isNameless(speaker)) return undefined;
+  for (const text of story)
+    for (const line of text.split("\n")) {
+      const [, tag, words] = /^\s*\[([^\]]+)\](.*)$/u.exec(line) ?? [];
+      if (tag?.trim().toLowerCase() !== speaker.trim().toLowerCase()) continue;
+      const found = NAMES_SELF.map((own) => own.exec(words!)?.[1]).find(Boolean);
+      if (found) return found;
+    }
+  return undefined;
+}
+
 /** A woman (true) or a man (false) as the journal has it written: "female", "he/him". */
 export function femOfWords(...words: Array<string | null | undefined>): boolean | undefined {
   for (const said of words) {
@@ -334,6 +374,7 @@ export function femByName(name: string): boolean | undefined {
     const his = HIS_SYLLABLE.test(given);
     if (his !== HER_SYLLABLE.test(given)) return !his;
   }
+  if (/(?:wife|woman|maid|mistress)$/iu.test(first)) return true;
   if (HIS.test(first)) return false;
   return HER.test(first) || /(?:a|elle|enne|ette|ine|lyn|wen|ys)$/iu.test(first) || undefined;
 }
@@ -396,7 +437,18 @@ export const foeWords = (sprite: string | undefined) =>
  *  settles it. */
 export function foeLook(name: string, story: readonly string[], said = ""): FigureLook | undefined {
   const called = figureLook(name);
-  const told = lookTold(said, tell(name, story));
+  // "🕺 gold-haired barefoot fae youth": the picture before the words says a man or a woman too, and they begin like a card's
+  const sex = /[\u{1F57A}\u{1F468}\u{1F474}\u{1F9D4}\u{1F934}]|\u2642/u.test(said)
+    ? false
+    : /[\u{1F483}\u{1F469}\u{1F475}\u{1F478}]|\u2640/u.test(said)
+      ? true
+      : undefined;
+  const words = said.replace(/^[^\p{L}]+/u, "");
+  const plain = figureLook(/^(?:an?|the)\s/i.test(words) ? words : words && `a ${words}`);
+  const told = lookTold(
+    plain.fem === undefined && sex !== undefined ? { ...plain, fem: sex } : plain,
+    tell(name, story),
+  );
   const look: FigureLook = { ...called, ...told };
   if (called.beard) Object.assign(look, { fem: false, beard: called.beard });
   look.fem ??= toldGroup(story) ?? toldStranger(story);

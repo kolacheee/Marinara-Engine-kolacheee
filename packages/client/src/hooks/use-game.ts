@@ -1229,6 +1229,7 @@ export interface OverworldState {
     hours: number;
     orders: Array<{ id: string; item: string; count: number; ready: boolean; here: boolean; townName: string }>;
   };
+  /** All the party's coin, wherever it is. */
   supplyPurse?: { value: number; said: string };
   /** The coins those prices are counted in. */
   supplyMoney?: Array<{ name: string; value: number; one?: string }>;

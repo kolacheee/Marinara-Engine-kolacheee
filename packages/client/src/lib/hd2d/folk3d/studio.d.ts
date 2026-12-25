@@ -10,6 +10,9 @@ export interface FoeLook {
   /** What the story says they look like (lib/told-look.ts), and whether others here go by the same name. */
   look?: object;
   many?: boolean;
+  /** The fight's words for them; and whether they need a body whatever they are, having no picture. */
+  said?: string;
+  pictureless?: boolean;
   size?: string | null;
 }
 export interface LivePerson {

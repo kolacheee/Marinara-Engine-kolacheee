@@ -88,6 +88,7 @@ export function Stage3dFigures({
           kit,
           creature: art?.creature.id ?? null,
           size: art?.creature.size ?? null,
+          pictureless: plain,
           ...telling(one.name),
         },
       };

@@ -45,7 +45,11 @@ export function StoryKey({
       type="button"
       className={cn("gm-hint", primary && "is-primary", spare && "is-spare")}
       aria-pressed={pressed}
-      onClick={onClick}
+      onClick={(event) => {
+        // clicked, it doesn't keep the keyboard: Enter, once the menu it opened is closed, goes on with the story
+        if (event.detail > 0) event.currentTarget.blur();
+        onClick();
+      }}
     >
       {keyName ? <Key name={keyName} /> : null}
       {icon ? <span className="gm-dot">{icon}</span> : null}

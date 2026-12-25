@@ -510,7 +510,7 @@ function byName(name) {
 const TAME = [
   [/hornet|wasp/, /swarm/, "swarm-of-wasps"],
   [/hornet|wasp|\bbee/, "giant-wasp"],
-  [/swarm|brood/, /rat|gnaw|cellar/, "swarm-of-rats"],
+  [/swarm|brood/, /\brat|gnaw|cellar/, "swarm-of-rats"],
   [/crow|rook|raven|magpie/, "raven"],
   [/buzzard|condor|carrion/, "vulture"],
   [/crane|swan|goose|heron|stork/, "bladefeather-crane"],
@@ -520,15 +520,15 @@ const TAME = [
   [/beetle|chitin|lancer/, "giant-fire-beetle"],
   [/weaver|spider/, "giant-spider"],
   [/viper|adder|snake|serpent/, "poisonous-snake"],
-  [/coil|eel|python|cobra|swallower/, "constrictor-snake"],
+  [/coil|\beels?\b|python|cobra|swallower/, "constrictor-snake"],
   [/toad|frog/, "giant-toad"],
   [/larva|hatchling/, "vent-larva"],
-  [/ape|monkey/, "ape"],
+  [/\bapes?\b|monkey/, "ape"],
   [/\bcat\b|panther|lynx|leopard/, "panther"],
   [/dog|hound|cur\b|mutt|lurcher|k-9|stray/, "mastiff"],
-  [/hog|pig|tusk/, "boar"],
+  [/hog\b|\bpig|tusk/, "boar"],
   [/hulk|bear/, "brown-bear"],
-  [/rat|gnaw/, "giant-rat"],
+  [/\brat|gnaw/, "giant-rat"],
   [/wolf|lupine/, "wolf"],
 ];
 const TAME_KIND = {
@@ -567,6 +567,29 @@ const LONG = {
   horse: 2.1,
   elk: 2.1,
 };
+/** The bestiary entry nearest to what some words speak of; null when they speak of none. */
+function nearest(text) {
+  if (!text) return null;
+  const low = text.toLowerCase(),
+    id =
+      byName(text) ??
+      SHAPES.find(([re]) => re.test(text))?.[1] ??
+      TAME.find((row) => row.slice(0, -1).every((re) => re.test(low)))?.at(-1);
+  return CAST[id] ? id : null;
+}
+/** What is no beast at all, by the words told of it: a "pale shape in willow fronds" is a spirit of the trees. */
+const NATURES = [
+  [
+    /\b(?:willow|fronds?|vines?|roots?|moss|bark|leaf|leaves|thorns?|briars?|reeds?)\b|[\u{1F331}-\u{1F335}\u{1F33E}\u{1F33F}]/iu,
+    "briarheart-spirit",
+  ],
+  [/\b(?:flames?|fire|embers?|burning)\b|\u{1F525}/iu, "blaze-spirit"],
+  [/\b(?:frost|ice|snow)\b|\u2744/iu, "hoarfrost-spirit"],
+  [/\b(?:water|river|tide|pool)\b|\u{1F30A}/iu, "undertow-spirit"],
+  [/\b(?:stone|rock|clay|earth)\b|\u{1FAA8}/iu, "bedrock-spirit"],
+  [/\b(?:shapes?|shades?|shadows?|spirits?|ghosts?|pale|mist|phantom)\b|\u{1F47B}/iu, "ghost"],
+  [/\b(?:lights?|glow\w*|hum\w*)\b/iu, "will-o-wisp"],
+];
 /** The beast that goes with a tamer. pet: its name, then its family after a "~" (lib/tamed-beast.ts). Always a beast, never a person. */
 function petRole(pet) {
   const [name, family] = pet.split("~"),
@@ -657,7 +680,14 @@ export function rolesFor(who) {
   const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? "")),
     known = said && kit !== "high_fantasy" ? null : byName(who.name);
   if (known && !(CAST[known].beast && who.creature)) return { ...CAST[known], seed, size: who.size };
-  if (!who.creature) return null;
+  if (!who.creature) {
+    if (!who.pictureless) return null;
+    // a creature no book has and with no picture: the nearest body its name or the fight's words speak of, never a
+    // letter in a square (Sonnet fantasy playtest, 2026-12-25)
+    const words = `${who.name ?? ""} ${who.said ?? ""}`;
+    const near = nearest(who.name) ?? nearest(who.said) ?? NATURES.find(([re]) => re.test(words))?.[1] ?? "dire-wolf";
+    return { ...CAST[near], seed, size: who.size };
+  }
   const look = who.look ? { look: who.look, kit } : {}; // what the story says they look like (lib/told-look.ts)
   const dead = deadOf(who.name ?? "", kit);
   if (dead)
