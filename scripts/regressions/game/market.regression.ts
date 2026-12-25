@@ -64,6 +64,8 @@ for (const id of ["high_fantasy", "space_opera"]) {
   const worth = worldGoodsWorth(game);
   {
     // The counter also buys what else has a price, for less than the shops ask (Sonnet screens playtest, 2026-12-24).
+    const skins = worldShopWorth(game, worldRecipes(game), 4, new Map(), ["Adder skin", "Skeleton key"]);
+    assert.deepEqual([skins.has("Adder skin"), skins.has("Skeleton key")], [true, false]);
     const stocked = worldShopWorth(game, worldRecipes(game), 4, new Map([["Hawk-eye Charm", 40]]));
     assert.equal(stocked.get("Hawk-eye Charm"), 2.5);
     assert.equal(worth.has("Hawk-eye Charm"), false);

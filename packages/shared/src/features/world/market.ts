@@ -44,18 +44,27 @@ export const worldGoodsWorth = (game: GameWorld, recipes: readonly WorldRecipe[]
 /** What a shop gives of the price it asks for a thing it sells itself. */
 const SECOND_HAND = 0.25;
 
+/** What a hunt or a fight leaves of an animal, by the last word of its name, whatever the animal was. */
+const TROPHY =
+  /\b(?:skins?|hides?|pelts?|furs?|feathers?|plumes?|fangs?|claws?|talons?|tusks?|horns|antlers?|venom)$/iu;
+/** What a shop gives for one, in days of food. */
+const TROPHY_WORTH = 0.4;
+
 /** What the counter buys, in days of food: the goods above, and anything else with a price (a charm or a blade won in a
  *  fight) at a share of it. `prices`: what the shops ask for the things the party carries, by name, in the smallest
- *  coin; `dayFood`: a day's food in it. */
+ *  coin; `dayFood`: a day's food in it; `carried`: the names of all the party carries, for what no list has a price for (the
+ *  story's adder skins, Sonnet fantasy playtest, 2026-12-25). */
 export function worldShopWorth(
   game: GameWorld,
   recipes: readonly WorldRecipe[],
   dayFood: number,
   prices: ReadonlyMap<string, number>,
+  carried: Iterable<string> = [],
 ): Map<string, number> {
   const worths = worldGoodsWorth(game, recipes);
   for (const [name, price] of prices)
     if (!worths.has(name)) worths.set(name, (price * SECOND_HAND) / Math.max(1, dayFood));
+  for (const name of carried) if (!worths.has(name) && TROPHY.test(name.trim())) worths.set(name, TROPHY_WORTH);
   return worths;
 }
 

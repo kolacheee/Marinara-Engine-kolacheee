@@ -2091,7 +2091,13 @@ export function createOverworld(db: DB) {
     const recipes = await overworldRecipes(chatId, meta, world);
     const dayFood = open.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
     const names = await overworldWorkers(chatId, meta);
-    const worths = worldShopWorth(world, recipes, dayFood, await overworldLootPrices(chatId, meta, world));
+    const worths = worldShopWorth(
+      world,
+      recipes,
+      dayFood,
+      await overworldLootPrices(chatId, meta, world),
+      normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name),
+    );
     const taste = worldTownTaste(world, town.id, day, recipes);
     const read = (stacks: readonly GameInventoryStack[], current: Record<string, unknown>) => {
       const trade = Math.max(
@@ -2700,7 +2706,13 @@ export function createOverworld(db: DB) {
     const recipes = await overworldRecipes(chatId, meta, world);
     const taste = town ? worldTownTaste(world, town.id, day, recipes) : null;
     if (!town || !taste) return "";
-    const worths = worldShopWorth(world, recipes, food, await overworldLootPrices(chatId, meta, world));
+    const worths = worldShopWorth(
+      world,
+      recipes,
+      food,
+      await overworldLootPrices(chatId, meta, world),
+      normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name),
+    );
     const trade = Math.max(
       1,
       ...(await overworldWorkers(chatId, meta)).map((name) =>
