@@ -284,11 +284,11 @@ const swinging = (p, s) => from(p, 'pony', { sway: 1.4, keep: (r, t, m) => TIE(r
 Object.assign(HAIR, {
   twintails: (p) => { parted(p, [.36, .86, -.12]); bangs(p, 'long'); p.both((n, s) => { swinging(p, s); H(p, ball(.085, .085, .085), m('accent', 'plain'), { at: [s * .43 * p.hs, .86 * p.hs, -.12 * p.hs] }); }); },
   braids: (p) => { parted(p, [.35, .3, -.18]); bangs(p, 'pony', { keep: (r, t, m) => brow3(t, m) && t.y > .38 }); p.both((n, s) => braid(p, [[s * .37, .22, -.14], [s * .43, -.08, .1], [s * .4, -.45, .3], [s * .36, -.95, .34]], .085)); },
-  plait: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); braid(p, [[0, .3, -.55], [.02, -.1, -.56], [.0, -.6, -.5], [.02, -1.35, -.56]], .1); },
+  plait: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); rooted(p, -.07); braid(p, [[0, .3, -.55], [.02, -.1, -.56], [.0, -.6, -.5], [.02, -1.35, -.56]], .1); },
   undercut: (p) => { scalp(p, CAP); from(p, 'sweptback', { keep: (r, t, m) => Math.max(r.y, m.y) > .78 && m.z > -.4 }); },
   asym: (p) => { fall(p, 'bob', { tip: .75, point: 3, soft: .7, move: (q) => { const k = smooth(.5, 0, q.y); q.y -= k * .5 * smooth(-.05, .3, q.x); q.y += k * .06 * smooth(.05, -.3, q.x); return q; } }); },
-  topknot: (p) => { scalp(p); comb(p, toTie(V(0, .95, -.36), 0, 1, 24)); knot(p); },
-  slick: (p) => { scalp(p); comb(p, toTie(V(0, .6, -.56), 0, 1, 24)); H(p, wound(.1, .08, .05), HM, { at: [0, .58 * p.hs, -.55 * p.hs], kind: 2 }); },
+  topknot: (p) => { scalp(p); comb(p, toTie(V(0, 1.02, -.16), 0, 1, 24)); knot(p); },
+  slick: (p) => { scalp(p); comb(p, layers([.17, .3, .42, .54, .66]).concat(SIDES.flatMap((s) => span(many(13), 0, .24, (t, i) => { const f = edge(t, s); return { from: f, to: V(f.x * .95 + s * .012, .56 - t * .9 + (i % 3) * .03, -.46 + Math.abs(f.x) * .35), via: V(f.x * 1.1, 1.1 - Math.abs(f.x) * .8, -.06), w: LOD.q > .6 ? .06 : .09, end: .05, off: .054, climb: .1, rise: .022 + (i % 2) * .008, deep: (i % 3) * .12 }; }))), { tip: .5 }); },
   wuxialong: (p) => { fall(p, 'long', { keep: (r, t, m) => !brow3(t, m) }); from(p, 'highpony', { keep: (r, t, m) => !hangs(t, m) && r.z > -.1 }); knot(p, .9); H(p, wisps([[[V(.02, 1.04, -.14), V(.05, .96, -.5), V(.06, .62, -.74), V(.05, .1, -.74)], .05, {}], [[V(-.02, 1.04, -.14), V(-.05, .97, -.48), V(-.07, .66, -.74), V(-.07, .24, -.74)], .05, {}]], () => V(0, .3, -1), { kids: 1, wave: .02 }), m('accent', 'plain'), {}); },
 });
 /** the same locks, curled: they swing in and out on their way down. k = how far, turns = how often, low = how much shorter they get */
@@ -301,7 +301,10 @@ Object.assign(HAIR, {
   highpony: (p) => { comb(p, toTie(V(0, .8, -.5), 0, 1, 22)); fall(p, 'highpony'); H(p, wound(.075, .075, .06), HM, { at: [0, .82 * p.hs, -.5 * p.hs], kind: 2 }); },
   messybun: (p) => { comb(p, toTie(V(0, .86, -.47), 0, 1, 22)); fall(p, 'messybun'); H(p, wound(.13, .12, .1), HM, { at: [0, .87 * p.hs, -.56 * p.hs], kind: 2 }); from(p, 'topbun', { all: 1, keep: (r, t, m) => Math.min(r.y, t.y) > .98 && m.y > 1.08, move: (q) => q.set(q.x, .87 + (q.z + .42) * .9, -.5 - (q.y - 1.06) * .8) }); },
 });
+/** the roots along a parting, where a swept style leaves them bare: small locks to both sides, the front ones first */
+const rooted = (p, x) => comb(p, SIDES.flatMap((s) => span(many(6), .3, -.02, (z, i) => ({ from: V(x - s * .015, 1, z), to: V(x + s * (.2 + (i % 2) * .05), .9, z - .2), w: LOD.q > .6 ? .045 : .07, end: .05, off: .075, climb: .06, rise: .012, deep: (i % 3) * .12 }))), { tip: .35 });
 Object.assign(HAIR, {
+  lowbun: (p) => { fall(p, 'lowbun'); rooted(p, -.07); },
   bun: (p) => { fall(p, 'bun'); H(p, wound(.16, .13, .1), HM, { at: [0, .13 * p.hs, -.46 * p.hs], kind: 2 }); }, // the inside of its loops
   coiled: (p) => { drawnBack(p); bangs(p, 'pony'); for (const s of [-1, 1]) { H(p, wound(.15, .16, .14), HM, { at: [s * .23 * p.hs, 1.04 * p.hs, -.12 * p.hs], rot: [0, 0, s * -.3] }); H(p, band(-.02, .115, .115, .115, .03, .05), m('accent', 'plain'), { at: [s * .195 * p.hs, .95 * p.hs, -.1 * p.hs], rot: [0, 0, s * -.35] }); } },
   marcel: (p) => { scalp(p, undefined, .08); H(p, wound(.2, .06, .16), HM, { at: [0, .96 * p.hs, -.26 * p.hs], rot: [-.5, 0, 0], kind: 2 }); from(p, fallen('topbun')[0], { keep: (r, t, m) => Math.max(r.y, t.y, m.y) < 1.02 && t.y > .1 }); },
