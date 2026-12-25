@@ -93,6 +93,16 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
     lag = either ? Math.min(at(told), at(told + 720)) : at(told);
     if (either && lag > within) lag = 0;
   }
+  if (!lag) {
+    // "You wake at eight" with the clock at 7:32 (Sonnet space playtest, 2026-12-25)
+    const woke =
+      /\b(?:wakes?|woke|gets? up|got up) (?:up )?at (?:just past |around |about )?(\d{1,2}|\p{L}+)(?![\d:.]\d|\p{L})/iu.exec(
+        prose,
+      )?.[1];
+    const hour = woke ? Number(woke) || (/^one$/i.test(woke) ? 1 : HOUR_WORDS.indexOf(woke.toLowerCase()) + 1) : 0;
+    const late = hour >= 4 && hour <= 12 ? hour * 60 - now.hour * 60 - now.minute : 0;
+    if (late > 0 && late <= 3 * 60) lag = late;
+  }
   return lag <= 16 * 60 ? lag : 0;
 }
 

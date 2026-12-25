@@ -74,7 +74,7 @@ import {
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
-import { townTold } from "../../lib/town-told";
+import { toldInTheStreet, townTold } from "../../lib/town-told";
 import { chosenGameSetting } from "../../lib/game-setting";
 import { CHAT_MODE_OPTIONS } from "../chat/ChatModeSelectorModal";
 import { readBlobAsDataUrl } from "../../lib/read-file";
@@ -9857,9 +9857,12 @@ function GameSurfaceComponent({
     : undefined;
   const fightSceneLike =
     boardInTown &&
-    combatSceneMeta?.battlefield?.exposure === "sheltered" &&
-    ["city", "plains"].includes(fightScene ?? combatSceneMeta.environmentType?.toLowerCase() ?? "city")
-      ? "mansion"
+    ["city", "plains", "mansion"].includes(fightScene ?? combatSceneMeta?.environmentType?.toLowerCase() ?? "city")
+      ? toldInTheStreet(combatSceneMeta?.environment ?? "")
+        ? "city"
+        : combatSceneMeta?.battlefield?.exposure === "sheltered"
+          ? "mansion"
+          : fightScene
       : fightScene;
   const boardPlace = useMemo<BoardPlace>(
     () => ({

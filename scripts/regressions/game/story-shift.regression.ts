@@ -62,6 +62,14 @@ for (const [told, lag] of [
 ] as const) {
   assert.equal(storyClockLag(told, { hour: 10, minute: 2 }), lag, told);
 }
+for (const [told, lag] of [
+  ["You wake at eight to the hum of the station.", 28],
+  ["You wake at 8, late.", 28],
+  ["You wake at seven.", 0],
+  ["You wake at sea.", 0],
+  ["You wake at once.", 0],
+] as const)
+  assert.equal(storyClockLag(told, { hour: 7, minute: 32 }), lag, told);
 for (const [told, fed] of [
   ["Copper sets down three bowls of bean-and-onion stew with a whole flatbread each.", true],
   ["You eat until the shaking stops.", true],

@@ -856,11 +856,12 @@ export function Hd2dTownView({
       ...readToldDoors(chatId, settlementId ?? ""),
       ...places,
     ];
-    for (const name of here ? told.toward : [told.place!]) {
+    // A place tag may name the building itself, not the town: its words get a door like the player's own.
+    for (const name of here ? told.toward : [told.place!, ...told.toward]) {
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
       let key = townDoorNamed(name, doors);
       const placing = placingRef.current;
-      if (!key && here && placing && settlementId) {
+      if (!key && placing && settlementId) {
         const given = readToldDoors(chatId, settlementId);
         const made = placing.toldDoor(name, new Set([...placing.byKey.keys(), ...given.map(([door]) => door)]));
         if (made) {

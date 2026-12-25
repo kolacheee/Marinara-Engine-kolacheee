@@ -4619,7 +4619,6 @@
   "game.combat.director.error": "The combat decision could not be completed. Your last accepted state is saved.",
   "game.combat.director.events": "Recent combat events",
   "game.combat.director.fallback": "Use local decision",
-  "game.combat.director.fallbackUsed": "local fallback",
   "game.combat.director.finish": "Continue story",
   "game.combat.director.leave": "Leave the fight",
   "game.combat.director.loading": "Preparing combat…",

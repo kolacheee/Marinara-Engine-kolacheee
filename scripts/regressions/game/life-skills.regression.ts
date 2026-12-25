@@ -164,6 +164,14 @@ console.log("life skills ok");
     patch.effects.map((effect) => effect.type),
     ["heal"],
   );
+  // and it can be handed to a companion though the guess says "any", which offered only foes (space playtest, 2026-12-25)
+  const any = await loadGameFightItems(db, { ...meta, gameInventory: [stack("1", "Healing potion")] }, [
+    { name: "Healing potion", target: "any", type: "heal", description: "?", power: 0.3 },
+  ]);
+  assert.deepEqual(
+    any.effects.map((effect) => [effect.target, effect.power]),
+    [["ally", 0.3]],
+  );
   // the worst goes first
   const uses = (await loadGameFightUseEffects(db, meta))!;
   assert.deepEqual(

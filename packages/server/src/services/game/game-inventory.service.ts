@@ -263,10 +263,10 @@ export async function loadGameFightItems(
   });
   const names = new Set(known.map((effect) => effect.name.toLowerCase()));
   // Food and medicine can be handed to anybody: a guess that they heal only their user asked nobody and was wasted on
-  // the healthy (Sonnet post-apocalyptic playtest, 2026-12-24).
+  // the healthy (Sonnet post-apocalyptic playtest, 2026-12-24), and one for "any" offered only foes (space, 2026-12-25).
   const effects = [...fight.effects.filter((effect) => !names.has(effect.name.toLowerCase())), ...known].map(
     (effect) =>
-      effect.type === "heal" && effect.target === "self" && !effect.ruleset
+      effect.type === "heal" && (effect.target === "self" || effect.target === "any") && !effect.ruleset
         ? { ...effect, target: "ally" as const }
         : effect,
   );

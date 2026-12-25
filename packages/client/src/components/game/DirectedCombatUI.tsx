@@ -219,7 +219,7 @@ export function DirectedCombatUI(props: Props) {
   const logLine = (e: (typeof s.log)[number]) =>
     `${e.message ? t(e.message.key, { ...e.message.params, defaultValue: e.text }) : e.text}${
       e.message?.suffixKey ? ` ${t(e.message.suffixKey)}` : ""
-    }${e.source === "fallback" ? ` (${t("game.combat.director.fallbackUsed")})` : ""}`;
+    }`;
   const classicLog = s.log
     .filter((e) => e.kind !== "marinara:reasoning")
     .map((e) => ({

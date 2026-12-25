@@ -1901,6 +1901,12 @@ const bidOf = (to) => (typeof to === 'string' ? /^b(\d+)$/.exec(to)?.[1] ?? null
 /** Stands the party before that door (a house's plot, a planned building's key) on the map that is drawn; false when it isn't on it. */
 /** Through the door the party was just stood before, when it was sent inside. */
 function atDoor(to) { if (!goInside) return; goInside = false; const key = typeof to === 'number' ? 'p' + to : to; world.goIn = doorsHere().find((q) => q && q.door && doorKey(q) === key) ?? null; }
+/** The others round the leader the party was just stood with: where they would rest, else one step (dx, dy) further each,
+ *  never in a wall. Where they rested before is forgotten: they walked back to it (Sonnet space playtest, 2026-12-25:
+ *  only the leader stood at the door after fast travel). */
+function setBeside(dx, dy) { const W = world, { x, y } = W.lead.pos, rest = W.party.slice(1); rest.forEach((C) => C.pos.set(x, y));
+  const spots = restSpots(W, rest.length); W.rest = null; W.stood = 0;
+  rest.forEach((C, i) => { const px = x + dx * (i + 1), py = y + dy * (i + 1); C.pos.set(...(spots[i] ?? (W.hits(px, py) ? [x, y] : [px, py]))); }); }
 function standAt(to) {
   const great = bidOf(to); if (typeof to === 'string' && great === null) return standBy(to);
   const h = great !== null ? (world?.P.BENTRY || []).find((q) => String(q.bid) === great && q.door) : (world?.P.HOUSES || []).find((q) => q.plot === to && q.door); if (!h) return false;
@@ -1910,13 +1916,13 @@ function standAt(to) {
   // the wall's own top (playtest, 2026-12-23: "go to" a house on Wall lane left the party on the wall's ridge)
   for (let k = 1; k <= 4 && world.hits(L.pos.x, L.pos.y); k++) L.pos.set(h.door[0] - ix * (.35 + k * .4), h.door[1] - iy * (.35 + k * .4));
   if (world.hits(L.pos.x, L.pos.y)) { const c = world.nearFree(Math.floor(L.pos.x), Math.floor(L.pos.y)); L.pos.set(c[0] + .5, c[1] + .5); }
-  world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x - ix * .3 * (i + 1), L.pos.y - iy * .3 * (i + 1)));
+  setBeside(-ix * .3, -iy * .3);
   return true; }
 /** Stands the party before the company's own cart or stall on this map. */
 function standBy(kind) {
   const q = (world?.goodsAt || []).find((g) => g.kind === kind); if (!q) return false; const L = world.lead;
   for (const [dx, dz] of [[0, q.d / 2 + .35], [-q.w / 2 - .5, 0], [q.w / 2 + .5, 0], [0, -q.d / 2 - .5]]) { const x = q.x + dx, z = q.z + dz; if (world.hits(x, z)) continue;
-    L.pos.set(x, z); L.queue = []; world.trail = []; world.party.slice(1).forEach((C, i) => C.pos.set(x + .4 * (i + 1), z)); return true; }
+    L.pos.set(x, z); L.queue = []; world.trail = []; setBeside(.4, 0); return true; }
   return false; }
 /** Where the others stand while the leader rests: at the nearest side of the street within a few steps, else close round
  *  the leader. A spot that can't be reached in a straight walk is null, and that one stays on the trail. */
@@ -2252,7 +2258,7 @@ function enterHouse(h, o = {}) {
 function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
-  L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x + ax / n * .3 * (i + 1), L.pos.y + ay / n * .3 * (i + 1)));
+  L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; setBeside(ax / n * .3, ay / n * .3);
   // what stands before the door (a stall, a planter) doesn't hold them there
   if (world.hits(L.pos.x, L.pos.y)) { const c = world.nearFree(Math.floor(L.pos.x), Math.floor(L.pos.y)); L.pos.set(c[0] + .5, c[1] + .5); world.party.slice(1).forEach((C) => C.pos.copy(L.pos)); }
   world.leftDoor = h; makeComposer(MS); tick(0, true);

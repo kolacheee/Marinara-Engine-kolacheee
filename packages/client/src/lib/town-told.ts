@@ -15,7 +15,7 @@ export interface TownTold {
 const LEAVING =
   /\b(?:leaves?|leaving|exits?|(?:go|goes|step|steps|walk|walks|head|heads) (?:back )?(?:out|outside|to))\b/iu;
 const GOING =
-  /\b(?:(?:go|goes|going|walk|walks|head|heads|return|returns|hurry|hurries|cross|move|way|continue|set (?:out|off)|make|carry|carries|bring|brings|take|takes|lead|leads|follow|follows|duck|slip|step)\b(?: [\p{L}\p{N}]+){0,4}? (?:to|toward|towards|for|into|inside)|enters?|visits?) (?:the |our |my )?([\p{L}'’ -]+?)(?= (?:and|to|where|with|for|before|in|on|at|through|here|there|down|across|near|by|behind|that|which|who|whose) |[,.;:!?…]|$)/giu;
+  /\b(?:(?:go|goes|going|walk|walks|head|heads|return|returns|hurry|hurries|cross|move|way|continue|set (?:out|off)|make|carry|carries|bring|brings|take|takes|lead|leads|follow|follows|duck|slip|step)\b(?: [\p{L}\p{N}]+){0,4}? (?:to|toward|towards|for|into|inside)|enters?|visits?) (?:the |our |my )?([\p{L}'’ -]+?)(?= (?:and|to|where|with|for|before|in|on|at|through|here|there|down|across|near|by|beside|besides|behind|opposite|next|off|along|under|above|around|past|just|close|outside|within|between|from|that|which|who|whose) |[,.;:!?…]|$)/giu;
 const INSIDE =
   /\b(?:inside|into|enters?|indoors)\b|\b(?:go|goes|walk|walks|step|steps|follow|follows|head|heads|duck|slip)(?: (?:them|him|her|it|me|us))? in\b/iu;
 /** What is only planned or asked about is not done yet, nor is what the sentence says after it. */
@@ -41,6 +41,18 @@ export function townTold(reply: string, asked: string): TownTold {
     inside: INSIDE.test(done.replace(/\b(?:out|back) into\b/giu, " ")),
     leaving: !tag?.newDay && LEAVING.test(done),
   };
+}
+
+const STREET =
+  /\b(?:alley(?:way)?|back ?street|street|lane|square|plaza|market ?place|courtyard|rooftop|quay|wharf|promenade)\b/iu;
+const ROOM =
+  /\b(?:room|hall|medbay|clinic|shop|store|office|bar|tavern|inn|house|cellar|kitchen|workshop|warehouse|temple|chapel)\b/iu;
+/** A fight's place, as told, is out in a town's streets: "a service alley beside the medbay", not "a room off the alley"
+ *  (Sonnet space playtest, 2026-12-25: a fight in an alley was drawn in the medbay next to it). */
+export function toldInTheStreet(place: string): boolean {
+  const street = place.search(STREET);
+  const room = place.search(ROOM);
+  return street >= 0 && (room < 0 || street < room);
 }
 
 const bare = (name: string) =>
