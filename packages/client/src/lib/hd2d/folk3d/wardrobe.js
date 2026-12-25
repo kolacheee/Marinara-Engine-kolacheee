@@ -2,7 +2,7 @@
 // The clothes of the other settings, made from the same pieces as the medieval ones: each garment is one function on a shelf
 // (TOP, BOTTOM, HAT, EXTRA, HAIR), each setting picks what goes together and in which dyes.
 import * as THREE from 'three';
-import './textured-hair.js';
+import { puffBall } from './textured-hair.js';
 import { LOD, loft, sheet, tube, ball, wisps, smooth, pulledGeo } from './anime.js';
 import { torso, legs, boots, arms, band, drape, frill } from './cast.js';
 import { BUILD, MEN } from './body.js';
@@ -292,11 +292,13 @@ const bangs = (p, name, o) => from(p, name, { keep: (r, t, m) => brow3(t, m) && 
 /** a round of wound hair */
 const wound = (x, y, z) => { const g = ball(x, y, z), U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * 2, .3 + U.getY(i) * .5); return g; };
 /** a parting down the middle, each half combed to its own side */
-const parted = (p, tie) => { scalp(p); const L = []; for (const s of SIDES) { const to = V(s * tie[0], tie[1], tie[2]), one = (q, i, o) => L.push({ from: q, to: V(to.x, to.y + (i % 3 - 1) * .02, to.z + (i % 2) * .02), w: LOD.q > .6 ? .066 : .095, end: .04, off: .044 + (i % 2) * .008, rise: .02 + (i % 3) * .006, deep: (i % 3) * .12, ...o });
-  if (tie[1] > .5) span(many(7), .02, .2, (t, i) => one(edge(t, s), i, { via: spot(.2, .84, s) })); span(many(21), 0, 1, (t, i) => one(V(s * -.03, .55 + .46 * Math.cos(t * 2.9 - .45), -.03 - .46 * Math.sin(t * 2.9 - .45)), i)); } comb(p, L); };
+const parted = (p, tie, over = 1) => { scalp(p); const L = []; for (const s of SIDES) { const to = V(s * tie[0], tie[1], tie[2]), one = (q, i, o) => L.push({ from: q, to: V(to.x, to.y + (i % 3 - 1) * .02, to.z + (i % 2) * .02), w: LOD.q > .6 ? .066 : .095, end: .04, off: .044 + (i % 2) * .008, rise: .02 + (i % 3) * .006, deep: (i % 3) * .12, ...o });
+  if (tie[1] > .5) span(many(7), .02, .2, (t, i) => one(edge(t, s), i, over ? { via: spot(.2, .84, s) } : {})); span(many(21), 0, 1, (t, i) => one(V(s * -.03, .55 + .46 * Math.cos(t * 2.9 - .45), -.03 - .46 * Math.sin(t * 2.9 - .45)), i)); } comb(p, L); };
 const drawnBack = (p) => { scalp(p); comb(p, toTie(V(0, .8, -.5), .1, 1, 17)); from(p, 'highpony', { keep: (r, t, m) => !hangs(t, m) && !brow3(t, m) }); H(p, wound(.075, .075, .05), HM, { at: [0, .81 * p.hs, -.5 * p.hs], kind: 2 }); };
 const swinging = (p, s) => from(p, 'pony', { sway: 1.4, keep: (r, t, m) => TIE(r) && t.y < .12, mirror: s < 0, move: (q) => { const x = q.x * s, z = q.z + .41; return q.set(s * (.42 - z * .75), q.y - .04, -.12 + x * s); } });
 Object.assign(HAIR, {
+  puffs: (p) => { parted(p, [.36, .9, -.12], 0); for (const s of SIDES) { puffBall(p, [s * .47, .99, -.14], .25); H(p, ball(.08, .08, .08), m('accent', 'plain'), { at: [s * .36 * p.hs, .88 * p.hs, -.12 * p.hs] }); } },
+  highpuff: (p) => { scalp(p); flow(p, toTie(V(0, 1, -.2), 0, 1, 38, { w: LOD.q > .6 ? .05 : .09, end: .026 })); puffBall(p, [0, 1.2, -.24], .31); H(p, wound(.12, .06, .12), m('accent', 'plain'), { at: [0, 1.0 * p.hs, -.2 * p.hs], rot: [-.3, 0, 0], kind: 0 }); },
   twintails: (p) => { parted(p, [.36, .86, -.12]); bangs(p, 'long'); p.both((n, s) => { swinging(p, s); H(p, ball(.085, .085, .085), m('accent', 'plain'), { at: [s * .43 * p.hs, .86 * p.hs, -.12 * p.hs] }); }); },
   braids: (p) => { parted(p, [.35, .3, -.18]); bangs(p, 'pony', { keep: (r, t, m) => brow3(t, m) && t.y > .38 }); p.both((n, s) => braid(p, [[s * .37, .22, -.14], [s * .43, -.08, .1], [s * .4, -.45, .3], [s * .36, -.95, .34]], .085)); },
   plait: (p) => { fall(p, 'lowbun', { keep: (r, t, m) => r.y > .45 && (!hangs(t, m) || t.z > .1) }); rooted(p, -.07); braid(p, [[0, .31, -.49], [.02, -.1, -.56], [.0, -.6, -.5], [.02, -1.35, -.56]], .1); },
