@@ -137,6 +137,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:rain ?coat|slicker|mackintosh|oilskins?(?! cloak))\b/, "raincoat"],
   [/\btrench ?coat\b/, "trench"],
   [/\bfur coat\b/, "furcoat"],
+  [/\b(?:pea ?coat|pea jacket|reefer jacket)\b/, "peacoat"],
   [/\b(?:puffer|puffy|down|quilted|padded) (?:vest|gilet)\b|\bgilet\b/, "puffervest"],
   [/\b(?:puffer|parka|down jacket)\b/, "puffer"],
   [/\b(?:bomber|leather jacket|denim jacket|varsity jacket|motorcycle jacket|biker jacket)\b/, "bomber"],
@@ -151,7 +152,9 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:jumpsuit|coveralls?|overalls|(?:boiler|flight|space|pressure|vacuum|vac) ?suit)\b/, "jumpsuit"],
   [/\b(?:waistcoat)\b/, "waistcoat"],
   [/\b(?:suspenders|braces)\b/, "braces"],
-  [/\b(?:sweater|jumper|cardigan|pullover|turtle-?neck(?:ed)?|roll-?neck|polo-?neck|high-?neck(?:ed)?)\b/, "sweater"],
+  [/\b(?:turtle-?neck(?:ed)?|roll-?neck|polo-?neck|high-?neck(?:ed)?)\b/, "turtleneck"],
+  [/\bcardigan\b/, "cardigan"],
+  [/\b(?:sweater|jumper|pullover|sweatshirt)\b/, "sweater"],
   [/\bflapper dress\b/, "flapper", "tassel"],
   [/\b(?:sun ?dress|summer dress)\b/, "sundress", "dressy"],
   [/\b(?:blazer|suit|sports? coat|suit jacket)\b/, "blazer"],
@@ -181,7 +184,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:linens?|homespun)\b(?! (?:closet|sheets?|bandages?|cap|bag|sack)\b)/, "shirt"],
 ];
 /** What is worn over something else, without sleeves and with them. */
-const VESTS = /^(?:puffervest|vest|waistcoat)$/;
+const VESTS = /^(?:puffervest|vest|waistcoat|cardigan|peacoat)$/;
 const JACKETS = /^(?:bomber|jacket|coat|longcoat|trench|puffer)$/;
 const UNDER = /\b(?:t-?shirt|tee|shirt|blouse|sweater|jumper|turtle-?neck|roll-?neck|tunic|hoodie|top)\b/;
 const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -218,6 +221,8 @@ const BOTTOMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:chinos|khakis)\b/, "chinos"],
   [/\bpleated skirt\b/, "pleats"],
   [/\bpencil skirt\b/, "pencil"],
+  // cut to the setting like trousers
+  [/\bskirt\b/, "skirt"],
   [/\bbreeches\b/, "breeches"],
   [/\b(?:slacks|dress pants)\b/, "slacks"],
   // cut to the setting (folk3d/companion.js); somebody out of breath pants too
@@ -258,6 +263,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bmohawk(?:ed)?\b/, "mohawk"],
   [/\bundercut\b|\b(?:shave[dn]|faded|buzzed) sides\b|\bsides (?:are )?(?:shave[dn]|faded|buzzed)\b/, "undercut"],
   [/\bafro\b/, "afro"],
+  [/\bshort(?:[ ,]+[\w-]+){0,2} (?:dread ?locks|dreads|locs)\b/, "shortlocs"],
   [DREADS, "locs"],
   [/\bcornrows\b/, "cornrows"],
   [/\bbox braids\b/, "boxbraids"],
@@ -347,9 +353,9 @@ function coloured(clauses: readonly string[], noun: RegExp, colors: ReadonlyArra
     // "a hood of green wool"
     const after = clause.slice(at.index! + at[0].length).match(/^ (?:of|dyed) (?:[\w-]+ ?){1,3}/)?.[0] ?? "";
     const whole = `${before} ${at[0]}${after}`;
-    // a "bright red leather jacket" is red: leather is brown only where no colour is told
-    const near = colors.some(([words]) => words.test(whole.replace(/\bleather\b/g, " ")))
-      ? whole.replace(/\bleather\b/g, (word) => " ".repeat(word.length))
+    // a "bright red leather jacket" is red: leather is brown, and denim blue, only where no colour is told
+    const near = colors.some(([words]) => words.test(whole.replace(/\b(?:leather|denim)\b/g, " ")))
+      ? whole.replace(/\b(?:leather|denim)\b/g, (word) => " ".repeat(word.length))
       : whole;
     let best: [number, string] | null = null;
     for (const [words, color] of colors) {
@@ -501,10 +507,10 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   // ...and so is a jacket told beside a hoodie
   const jacket =
     top &&
-    /^(?:hoodie|flannel|sweater|waistcoat|braces|tee|striped)$/.test(top[1]) &&
+    /^(?:hoodie|flannel|sweater|turtleneck|cardigan|waistcoat|braces|tee|striped)$/.test(top[1]) &&
     TOPS.find(
       ([words, part]) =>
-        /^(?:bomber|jacket|coat|longcoat|trench|puffer|puffervest|raincoat)$/.test(part) && words.test(outer),
+        /^(?:bomber|jacket|coat|longcoat|trench|peacoat|puffer|puffervest|raincoat)$/.test(part) && words.test(outer),
     );
   const under = jacket ? top : undefined;
   if (jacket) top = jacket;

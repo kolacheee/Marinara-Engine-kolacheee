@@ -119,7 +119,7 @@ const BELOW = {
     the_1920s: "midi",
     wuxia_xianxia: "qun",
   },
-  SKIRTED = new Set(["pleats", "midi", "pencil", "dressy", "tassel", "skirt", "hem", "gown", "robe"]);
+  SKIRTED = new Set(["pleats", "midi", "kneeskirt", "pencil", "dressy", "tassel", "skirt", "hem", "gown", "robe"]);
 /** plain garment words in each setting's own cut: [top, what goes below it] ('*': any other setting) */
 const PLAIN = {
     robe: { wuxia_xianxia: ["hanfu", "robeskirt"], "*": ["vestments", "robes"] },
@@ -274,9 +274,13 @@ export function dressed(kit, L, make, me) {
         "bottom",
         L.bottom === "trousers"
           ? (BELOW[kit] ?? "trousers")
-          : L.bottom === "underdress"
-            ? (BENEATH[kit] ?? "gown")
-            : L.bottom,
+          : L.bottom === "skirt" && WARDROBE[kit]
+            ? kit === "wuxia_xianxia"
+              ? "qun"
+              : "kneeskirt"
+            : L.bottom === "underdress"
+              ? (BENEATH[kit] ?? "gown")
+              : L.bottom,
       ) ??
       cut?.[1] ??
       (top === "jumpsuit" ? "suitlegs" : null), // a jumpsuit is one piece
@@ -314,11 +318,17 @@ export function dressed(kit, L, make, me) {
       dress = SKIRTED.has(now) || /^(robeskirt|qun|robes|techskirt|starskirt|ragskirt|wrapped)$/.test(now);
     if (!bottom && dress) R = wear(R, "bottom", BELOW[kit] ?? "trousers");
   }
+  // a blouse goes into the skirt; a tunic's own skirt would stand through it
+  const blouse = R.fem && top === "tunic" && (bottom === "skirt" || bottom === "hem");
+  if (blouse) R = wear(R, "top", "bodice");
   if (bottom) R = wear(R, "bottom", bottom);
   // glasses nobody spoke of, on somebody whose looks were told, are somebody else's
   if (told) R = { ...R, parts: R.parts.filter((x) => x !== "extra:glasses") };
   for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : [])
     if (CLOTHES.extra.includes(x) && !R.parts.includes("extra:" + x)) R = toggle(R, "extra:" + x);
+  // a shirt under a short jacket ends with it
+  if (R.parts.some((x) => /^top:(bomber|flightjacket)$/.test(x)))
+    R = { ...R, parts: R.parts.map((x) => (x === "extra:undershirt" ? "extra:undertee" : x)) };
   // nobody told in a tunic or in plate goes about with a wizard's staff nobody spoke of
   const staffed =
     !L.arm &&
@@ -349,7 +359,7 @@ export function dressed(kit, L, make, me) {
   if (hex(L.topColor)) {
     col.top = L.topColor;
     // (a plain black high-necked top has no pale band across it)
-    col.trim = top === "sweater" ? L.topColor : lighter(L.topColor, 0.35);
+    col.trim = top === "sweater" ? L.topColor : top === "bomber" ? deeper(L.topColor) : lighter(L.topColor, 0.35);
   }
   // a coat or a jacket of no told colour is a sober one, not the seed's pink
   else if (/^(coat|jacket|longcoat|trench)$/.test(L.top ?? "") && !R.fem) {
@@ -369,6 +379,7 @@ export function dressed(kit, L, make, me) {
     if (hex(L.beltColor)) col.sash = L.beltColor;
   }
   if (hex(L.cloakColor)) col.accent = L.cloakColor;
+  if (blouse && hex(L.topColor)) col.linen = L.topColor;
   if (hex(L.underColor)) col.linen = L.underColor;
   if (hex(L.apronColor)) col[L.extras?.includes?.("workapron") ? "leather" : "linen"] = L.apronColor;
   if (hex(L.wrapColor)) col.linen = L.wrapColor;

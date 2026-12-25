@@ -72,7 +72,7 @@ export function cleanRecipe(x) {
 }
 const PLAIN = { skin: '#efc39c', hair: '#3c2a24', tip: '#6a4a3a', top: '#546c86', trim: '#e0d8c8', bottom: '#4a4650', shoe: '#33303a', accent: '#c05a40', linen: '#ece6da', leather: '#4a3a32', wood: '#8a6440', metal: '#c0c6ce', horn: '#d8cbb0', fur: '#8a6a4c', inner: '#e8cdb8', glow: '#f0e0a0', dark: '#322a30', sash: '#9a3c3c' };
 
-const SKIRTS = words('dressy pleats midi pencil tassel robeskirt qun skirt hem gown robe robes techskirt starskirt ragskirt wrapped'), TUCKED = words('sweater striped tee hoodie techjacket meshvest bodysuit puffer layered ragvest'), LONG = /^top:(gown|vest|coat|longcoat|gambeson|raincoat|trench|furcoat|tunic|doublet)$/;
+const SKIRTS = words('dressy pleats midi kneeskirt pencil tassel robeskirt qun skirt hem gown robe robes techskirt starskirt ragskirt wrapped'), TUCKED = words('sweater turtleneck striped tee hoodie techjacket meshvest bodysuit puffer layered ragvest'), LONG = /^top:(gown|vest|coat|longcoat|gambeson|raincoat|trench|furcoat|tunic|doublet)$/;
 /** hats that sit over the hair without pressing it flat */
 /** hats all the hair goes into, but for what shows round the face */
 const TUCKING = words('hood cowl'), HANGS = { plait: 'hair:underplait', underplait: 'hair:underplait', braids: 'hair:underbraids', underbraids: 'hair:underbraids', boxbraids: 'hair:underbraids' };
