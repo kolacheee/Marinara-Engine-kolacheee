@@ -108,6 +108,7 @@ import {
   worldSupplyFeeds,
   worldSecondMeals,
   worldSupplyShopGoods,
+  worldSupplyFirstFuel,
   worldSupplyStandingVehicles,
   worldSupplyState,
   worldSupplyTick,
@@ -2887,7 +2888,14 @@ export function createOverworld(db: DB) {
   const overworldSetOut = async (chatId: string, before: Record<string, unknown>, world: GameWorld) => {
     let meta = before;
     const again = async () => parseMeta((await createChatsStorage(db).getById(chatId))?.metadata);
-    if (!worldSupplyState(meta.gameSupplies).started && (await overworldUseSupplies(chatId, meta, world, {})))
+    const state = worldSupplyState(meta.gameSupplies);
+    const unfuelled = async () =>
+      worldSupplyFirstFuel(
+        await overworldSupplyList(chatId, meta, world),
+        state,
+        normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name),
+      ).length > 0;
+    if ((!state.started || (await unfuelled())) && (await overworldUseSupplies(chatId, meta, world, {})))
       meta = await again();
     if (!meta.gamePurseStarted && (await overworldStartingPurse(chatId, meta, world))) meta = await again();
     return meta;

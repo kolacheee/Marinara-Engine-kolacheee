@@ -14,7 +14,7 @@ import { CITY_LATIN } from './gen2/city-latin.js';
 
 /** What a world building's words ask of a planned building, by the planned building's type. */
 const WANTS = [
-  [/inn|tavern|alehouse|hostel|lodg/, /courtinn|inn|brewhouse/],
+  [/inn|tavern|alehouse|hostel|lodg|pub\b/, /courtinn|inn|brewhouse/],
   [/temple|church|chapel|shrine|cathedral|abbey|monaster|priory|friar|sanctuar|worship/, /cathedral|parish|abbey|friary|priory|chapel|monastery/],
   [/hospital|healer|infirm|apothec|clinic|alms/, /hospital|almshouse|leper/],
   [/school|library|college|academ|scholar|study/, /school|college/],

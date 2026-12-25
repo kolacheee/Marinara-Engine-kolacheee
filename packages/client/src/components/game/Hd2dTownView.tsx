@@ -142,7 +142,7 @@ const LIVED_IN = /\b(cottage|cabin|hut|farmhouse|homestead|homes?|dwelling|bedro
 
 /** Houses where people sit down to dice and cards. */
 const TAVERN_WORDS =
-  /\b(inns?|taverns?|pubs?|bars?|saloons?|alehouses?|teahouses?|cantinas?|casinos?|speakeas\w*|lounges?|clubs?|gambling|wine ?house)\b/iu;
+  /\b(inns?|taverns?|(?:brew|gastro)?pubs?|bars?|saloons?|alehouses?|teahouses?|cantinas?|casinos?|speakeas\w*|lounges?|clubs?|gambling|wine ?house)\b/iu;
 
 /** The words for what is at hand in the scene; the scene puts the key before them. */
 function townPrompt(t: ReturnType<typeof useSettingWords>["t"], id: string, name: string | null): string {

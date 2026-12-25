@@ -91,7 +91,7 @@ export interface WorldInterior {
 const USE_WORDS: ReadonlyArray<readonly [WorldInteriorUse, RegExp]> = [
   [
     "tavern",
-    /\b(inns?|innkeepers?|taverns?|alehouses?|pubs?|bars?|barkeeps?|bartenders?|saloons?|speakeasy|speakeasies|cantinas?|teahouses?|tea ?houses?|wine ?shops?|izakayas?|caf[eé]s?|coffee ?houses?|coffee ?shops?|diners?|restaurants?|canteens?|mess ?halls?|hostels?|hotels?|motels?|brewers?|brewery|breweries|cooks?|noodle|dumpling|baristas?|boarding ?houses?|clubs?|nightclubs?|capsule)\b/i,
+    /\b(inns?|innkeepers?|taverns?|alehouses?|(?:brew|gastro)?pubs?|bars?|barkeeps?|bartenders?|saloons?|speakeasy|speakeasies|cantinas?|teahouses?|tea ?houses?|wine ?shops?|izakayas?|caf[eé]s?|coffee ?houses?|coffee ?shops?|diners?|restaurants?|canteens?|mess ?halls?|hostels?|hotels?|motels?|brewers?|brewery|breweries|cooks?|noodle|dumpling|baristas?|boarding ?houses?|clubs?|nightclubs?|capsule)\b/i,
   ],
   [
     "worship",

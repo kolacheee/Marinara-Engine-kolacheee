@@ -385,6 +385,8 @@ export function worldSupplies(
  *  vehicle supply went, and how many uses each supply has gone short in a row. */
 export interface WorldSupplyState {
   started?: boolean;
+  /** The vehicle supplies a first stock was given of. */
+  fuelled?: string[];
   away: number;
   dark: number;
   cells: Record<string, number>;
@@ -395,6 +397,7 @@ export function worldSupplyState(stored: unknown): WorldSupplyState {
   const s = (stored && typeof stored === "object" ? stored : {}) as Partial<WorldSupplyState>;
   return {
     ...(s.started ? { started: true } : {}),
+    ...(Array.isArray(s.fuelled) ? { fuelled: s.fuelled.map(String) } : {}),
     away: Number(s.away) || 0,
     dark: Number(s.dark) || 0,
     cells: { ...(s.cells ?? {}) },
@@ -452,6 +455,23 @@ const EFFECT_WORDS: Record<RulesetSupplyOut, string> = {
   "no-travel": "the vehicle cannot be used",
 };
 
+/** The upkeep a vehicle comes with the first time the party has one of its kind. Its ship is often named only in the
+ *  game's opening, after the party's stores were given (Sonnet space playtest, 2026-12-25: a freighter with no fuel, and
+ *  "No route" to every world). */
+export function worldSupplyFirstFuel(
+  supplies: readonly WorldSupply[],
+  state: WorldSupplyState,
+  vehicles: readonly string[],
+): WorldSupply[] {
+  return supplies.filter(
+    (supply) =>
+      supply.per === "vehicle" &&
+      !!supply.start &&
+      !state.fuelled?.includes(supply.id) &&
+      vehicles.some((name) => worldSupplyFeeds(supply, name)),
+  );
+}
+
 /** Use supplies up for one occasion: what to take from the bags, what to add the first time (a starting stock),
  *  the lines for the Game Master and what running short does now. */
 export function worldSupplyTick(
@@ -467,12 +487,13 @@ export function worldSupplyTick(
   const members = Math.max(1, at.members);
   const have = new Map<string, number>();
   const count = (name: string) => have.get(name) ?? Math.max(0, held(name));
-  if (!state.started) {
+  const first = !state.started;
+  const fuel = worldSupplyFirstFuel(supplies, state, at.vehicles ?? []);
+  if (first || fuel.length) {
     state.started = true;
-    const owned = at.vehicles ?? [];
+    if (fuel.length) state.fuelled = [...(state.fuelled ?? []), ...fuel.map((supply) => supply.id)];
     for (const supply of supplies) {
-      if (!supply.start) continue;
-      if (supply.per === "vehicle" && !owned.some((name) => worldSupplyFeeds(supply, name))) continue;
+      if (!supply.start || (supply.per === "vehicle" ? !fuel.includes(supply) : !first)) continue;
       const n = supply.start * (supply.per === "member" ? members : 1);
       const name = supply.stock ?? supply.names.at(-1)!;
       if (count(name) >= n) continue;

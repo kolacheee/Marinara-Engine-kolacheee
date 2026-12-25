@@ -171,3 +171,16 @@ assert.equal(isTaggedBuilding("The Pump House", []), true);
 assert.equal(isTaggedBuilding("Pell's Net Shed", []), true);
 assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"]', "").size, "city_state");
 console.log("town-told: ok");
+
+// A guild's exchange is gone to by name, and a back room is in the house whose room it is (Sonnet space playtest).
+{
+  const told = townTold(
+    '[place: name="Ox" size="capital_world" result="ok"]',
+    "We walk together to the Guild Exchange, go inside, and find the desk of the broker.",
+  );
+  assert.ok(told.inside && told.toward.some((name) => isToldBuilding(name, true)));
+  const doors = [["p4", "Spinner's"]] as const;
+  assert.equal(townDoorNamed("Spinner's back storeroom", doors), "p4");
+  assert.equal(townDoorNamed("Spinner's cantina", doors), "p4");
+  assert.equal(townDoorNamed("Temple Row", [["p5", "Temple"]]), undefined);
+}

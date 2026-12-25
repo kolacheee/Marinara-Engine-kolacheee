@@ -33,7 +33,11 @@ import {
 } from "./game-homes.service.js";
 
 /** How far below the listed price a bargain struck in the story may go. A house without a kind may be any hovel. */
-const LEAST_OF_LISTED = { workplace: 0.5, house: 0.25 };
+const LEAST_OF_LISTED = { workplace: 0.5, house: 0.25, room: 0.04 };
+/** A bed or a room in somebody else's house costs far less than a house (Sonnet space playtest, 2026-12-25: a three-bunk
+ *  capsule room at a hostel, 56 credits, was refused against a house's 630 a month). */
+const ONE_ROOM =
+  /\b(?:rooms?|bunks?|beds?|berths?|capsules?|cots?|pods?|garrets?|attics?|lofts?|cellars?|cubicles?|dormitor(?:y|ies)|bedsits?|lodgings?)\b/iu;
 
 const COMMON_WORDS = new Set(
   `a an the of on in at by near to and with old small large little house home cottage room rooms building shop place
@@ -143,7 +147,13 @@ export function settleGameHomesTold(
     const listed = home.how === "rented" ? ask.rent : ask.price;
     const said = home.priceWords ? (gameHomeWorth(home.priceWords, money) ?? home.price) : home.price;
     const price = Math.round(said ?? listed);
-    const least = listed * (home.kind && home.kind !== "home" ? LEAST_OF_LISTED.workplace : LEAST_OF_LISTED.house);
+    const least =
+      listed *
+      (home.kind && home.kind !== "home"
+        ? LEAST_OF_LISTED.workplace
+        : home.how === "rented" && ONE_ROOM.test(home.words)
+          ? LEAST_OF_LISTED.room
+          : LEAST_OF_LISTED.house);
     const reason =
       price < least
         ? `far-below-its-price-of-${worldHomeSaid(listed, money.family)}`

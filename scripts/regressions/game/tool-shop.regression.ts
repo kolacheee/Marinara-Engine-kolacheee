@@ -9,9 +9,14 @@ import {
   WORLD_STARTER_KITS,
   WORLD_TOOL_WORKS,
   worldKitItems,
+  worldSupplies,
   worldSupplyShopGoods,
+  worldSupplyStandingVehicles,
+  worldSupplyState,
+  worldSupplyTick,
   worldToolShopGoods,
   worldTools,
+  type GameWorld,
 } from "../../../packages/shared/src/index.js";
 
 // farming's tool words (the farm job's own, where game-company-jobs has them)
@@ -67,3 +72,21 @@ assert.ok(!own.some((tool) => tool.name === "Pickaxe"));
 assert.equal(own.find((tool) => tool.tool === "fish")?.price, 3);
 
 console.log("tool-shop: ok");
+
+// A ship named only after the stores were given still comes with its first fuel, once, and then flies.
+{
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "space_opera")!);
+  assert.ok(parsed.ok);
+  const supplies = worldSupplies({ kit: parsed.kit } as GameWorld);
+  const bags = new Map<string, number>();
+  const held = (name: string) => bags.get(name) ?? 0;
+  const none = { members: 3, vehicles: ["Pistol"] };
+  const first = worldSupplyTick(supplies, worldSupplyState(null), held, none);
+  const ship = { members: 3, vehicles: ["Pistol", "freighter"] };
+  assert.ok(worldSupplyStandingVehicles(supplies, held, ["freighter"]).has("freighter"));
+  const fuelled = worldSupplyTick(supplies, first.state, held, ship);
+  assert.ok(fuelled.add.length > 0);
+  for (const each of fuelled.add) bags.set(each.name, each.count);
+  assert.equal(worldSupplyStandingVehicles(supplies, held, ["freighter"]).size, 0);
+  assert.equal(worldSupplyTick(supplies, worldSupplyState(fuelled.state), () => 0, ship).add.length, 0);
+}

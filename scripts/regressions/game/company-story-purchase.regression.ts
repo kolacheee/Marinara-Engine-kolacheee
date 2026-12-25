@@ -66,6 +66,14 @@ assert.equal(paid(settle(home(), ask.price, [], `[inventory: action="pay" amount
 // a rent takes its first month
 const rented = home({ how: "rented", price: ask.rent, priceWords: worldHomeSaid(ask.rent, money.family) });
 assert.equal(paid(settle(rented, ask.price)), ask.rent);
+// a bunk in a hostel may cost far less than a house, which may not
+{
+  const month = companyPropertyAsk("home", 0, money.everyday).rent;
+  const cheap = (words: string) =>
+    settle(home({ words, kind: "home", how: "rented", price: Math.ceil(month / 10), priceWords: undefined }), month);
+  assert.match(cheap("a three-bunk capsule room at Bayo's hostel"), /result="ok"/);
+  assert.match(cheap("the tall house on the square"), /far-below/);
+}
 // told again, in the same words or nearly, it costs nothing more; bought after it was rented, it does
 assert.equal(paid(settle(home(), ask.price, [home()])), 0);
 assert.equal(paid(settle(home({ words: "chandlery, Mill Lane" }), ask.price, [home()])), 0);
