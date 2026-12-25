@@ -382,7 +382,8 @@ export function dressed(kit, L, make, me) {
   if (hex(L.cloakColor)) col.accent = L.cloakColor;
   if (blouse && hex(L.topColor)) col.linen = L.topColor;
   if (hex(L.underColor)) col.linen = L.underColor;
-  if (hex(L.apronColor)) col[L.extras?.includes?.("workapron") ? "leather" : "linen"] = L.apronColor;
+  if (R.parts.includes("extra:workapron")) col.dark = hex(L.apronColor) ?? col.leather;
+  else if (hex(L.apronColor)) col.linen = L.apronColor;
   if (hex(L.wrapColor)) col.linen = L.wrapColor;
   if (hex(L.frontColor)) col.accent = L.frontColor;
   if (hex(L.shoeColor)) col.shoe = L.shoeColor;
@@ -412,7 +413,7 @@ export function dressed(kit, L, make, me) {
       ),
     };
   const shape = SHAPED[L.build]?.[R.fem ? 0 : 1] ?? R.shape,
-    wide = R.wide * (L.build === "huge" ? 1.14 : L.build === "wide" ? 1.13 : L.build === "slim" ? 0.96 : 1),
+    wide = R.wide * (L.build === "huge" ? 1.14 : L.build === "wide" ? 1.13 : L.build === "strong" && !R.fem ? 1.08 : L.build === "slim" ? 0.96 : 1),
     tall = kid
       ? 0.64
       : R.tall *

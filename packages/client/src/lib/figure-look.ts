@@ -207,7 +207,10 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:baseball bat|bat(?:ter)?)\b(?!-)/, "bat"],
   [/\b(?:hatchet|axe|woodcutter|lumberjack|woodsman)\b/, "axe"],
   [/\b(?:cudgel|club|truncheon)\b/, "club"],
-  [/\b(?:crowbar|tire iron|(?:lead|iron|steel|metal) pipe|(?:pipe|monkey) wrench|length of (?:pipe|rebar))\b/, "pipe"],
+  [
+    /\b(?:crowbar|tire iron|(?:lead|iron|steel|metal) pipe|(?:pipe|monkey) wrench|length of (?:pipe|rebar)|(?:iron|steel|brass|metal) (?:bar|rod))\b/,
+    "pipe",
+  ],
   [/\b(?:cleaver|rebar blade)\b/, "cleaver"],
   [/\b(?:rapier|estoc|cutlass|machete|sword(?:s?man|swoman)?|longsword|blade)\b/, "sword"],
 ];
@@ -323,7 +326,7 @@ const MARKS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 /** People of everyday work, who go in the clothes of the town with no staff or sword in hand... */
 const TRADE =
-  /\b(?:farmer|trader|crafter|healer|labou?rer|weaver|woodcutter|baker|cook|miller|tailor|seamstress|carpenter|mason|potter|fisher(?:man|woman)?|shepherd|innkeeper|barkeep|clerk|scribe|porter|carter|dockhand|docker|gardener|herder|brewer|butcher|cobbler|laundress|maid|servant|peddler|merchant|shopkeeper|grocer|teacher|midwife|miner|smith|blacksmith|mechanic|driver|waiter|waitress|\w+wife|nurse|secretary|musician|singer)\b/;
+  /\b(?:farmer|trader|crafter|healer|labou?rer|weaver|woodcutter|baker|cook|miller|tailor|seamstress|carpenter|mason|potter|fisher(?:man|woman)?|shepherd|innkeeper|barkeep|clerk|scribe|porter|carter|dockhand|docker|gardener|herder|brewer|butcher|cobbler|laundress|maid|servant|peddler|merchant|shopkeeper|grocer|teacher|midwife|miner|smith|blacksmith|mechanic|engineer|stoker|navvy|digger|driver|waiter|waitress|\w+wife|nurse|secretary|musician|singer)\b/;
 const THUG = /\b(?:is an?|^an?) (?:[\w'-]+ ){0,3}(?:thug|bruiser|enforcer|ruffian|goon|henchman|cutthroat)\b/;
 /** ...unless they are more than that. */
 const ARMED =
@@ -597,7 +600,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (extras.length) look.extras = extras;
   look.arm = ARMS.find(([words]) => words.test(said))?.[1];
   // somebody told with a spear or a bow is more than their trade; a smith's hammer or a cook's knife is part of it
-  const trade = !look.arm || /^(?:axe|hammer|dirk|club|staff)$/.test(look.arm);
+  const trade = !look.arm || /^(?:axe|hammer|dirk|club|pipe|staff)$/.test(look.arm);
   if (
     trade &&
     (TRADE.test(said) || /\bapron\b/.test(said)) &&

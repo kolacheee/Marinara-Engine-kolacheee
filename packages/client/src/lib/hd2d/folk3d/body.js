@@ -159,6 +159,12 @@ export function bunched(part, y, a) {
 const most = (part, y) => (part === "trunk" ? 1.7 : part === "leg" ? mix(1.9, 1.3, smooth(-0.38, -0.1, y)) : 9);
 /** v: a corner of something worn, measured from the joint; side: 1 left, -1 right */
 export function fitted(v, part, side = 1, cloth = false) {
+  worn(v, part, side, cloth);
+  // the outside of a shoulder falls away: as high as the inside it was a puffed sleeve
+  if (part === "arm") v.y -= (0.012 + 0.5 * max(0, v.x * side + 0.01)) * smooth(-0.13, 0.01, v.y);
+  return v;
+}
+function worn(v, part, side, cloth) {
   if (part === "arm" && v.y > 0) v.y *= 0.6; // shoulders slope
   const hold = HOLD[part](v.y);
   if (hold <= 0) return v;
