@@ -308,4 +308,30 @@ assert.deepEqual([dace.fem, dace.build, dace.hair, dace.arm], [true, "slim", "cr
 assert.equal(foeLook("Dace", lantern, "", [], ["Dace", "Corrin"])?.hair, undefined); // which of the two, nobody said
 assert.equal(foeLook("Dace", ["Dace, a bald man, waits by a wall. It's a tall woman who speaks."])?.fem, false);
 assert.equal(foeLook("Dace", ["It's a tall woman, Mara, who speaks."])?.height, undefined);
+// Two Sonnet modern playtests (2026-12-25): clothes that were drawn as a knit dress, or in denim blue.
+const worn = (clothes: string) => {
+  const { top, topColor, underColor, bottom } = figureLook(`Sex: female. Clothes: ${clothes}.`);
+  return [top, topColor, underColor, bottom];
+};
+const colour = (word: string) => figureLook(`Clothes: a ${word} shirt.`).topColor;
+assert.deepEqual(worn("a mustard cardigan over a white t-shirt, dark blue jeans"), [
+  "cardigan",
+  colour("mustard"),
+  colour("white"),
+  "jeans",
+]);
+assert.deepEqual(worn("a red denim jacket over a black top, a black knee-length skirt and black ankle boots"), [
+  "bomber",
+  colour("red"),
+  colour("black"),
+  "skirt",
+]);
+assert.deepEqual(worn("a navy peacoat over a grey jumper, black trousers"), [
+  "peacoat",
+  colour("navy"),
+  colour("grey"),
+  "trousers",
+]);
+assert.equal(figureLook("Clothes: a denim jacket.").topColor, colour("blue"));
+assert.equal(figureLook("Sex: male. Hair: short black dreadlocks.").hair, "shortlocs");
 console.log("figure-look: ok");
