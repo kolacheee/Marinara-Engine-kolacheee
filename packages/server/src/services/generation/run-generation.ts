@@ -336,6 +336,7 @@ import {
   gamePartyLevel,
   gameTrapSkills,
 } from "../game/dungeon-spawns.service.js";
+import { keepStoryDungeons, storyDungeonPlace } from "../game/story-dungeons.service.js";
 import {
   findExistingSceneBackground,
   matchLibraryBackgroundForLocation,
@@ -432,7 +433,6 @@ import {
   worldTownVisitSchema,
   worldTownVisitTags,
   worldTownVisitText,
-  dungeonSetFor,
   gameStyleFromMetadata,
   gameDungeonMapFromMetadata,
   dungeonSpawnPromptText,
@@ -445,7 +445,6 @@ import {
   gameDungeonSitesWith,
   gameDungeonMapPromptText,
   gameDungeonSeed,
-  dungeonBuildingSetForName,
   gameDungeonSiteMap,
   gameDungeonToldText,
   gameDungeonWalkFromMetadata,
@@ -456,6 +455,8 @@ import {
   type GameDungeonTag,
   worldSiteLocks,
   worldSiteLocksText,
+  worldStoryDungeonsText,
+  namedDungeonSet,
   type GameDungeonMap,
   type GameDungeonWalk,
   worldInterior,
@@ -6421,7 +6422,8 @@ export function createGenerationRunner(
               : "";
             // Hidden traps of a planned building, where the game's rules can find them.
             const trapText = map?.site?.traps ? siteTrapPromptText(map, await gameTrapSkills(chatMeta)) : "";
-            return [text, spawnText, trapText, toldText, locksText].filter(Boolean).join("\n") || undefined;
+            const madeText = promptWorld ? worldStoryDungeonsText(promptWorld) : "";
+            return [text, spawnText, trapText, toldText, locksText, madeText].filter(Boolean).join("\n") || undefined;
           })();
           const promptWhereYouAre = promptWorld
             ? await (async () => {
@@ -13325,18 +13327,24 @@ export function createGenerationRunner(
                 (tag): tag is Exclude<GameDungeonTag, { reveal: true }> => tag.leave === true || !tag.reveal,
               );
               const last = tags.at(-1);
+              // A dungeon the story made up gets its spot on the map before its own map is laid out.
+              const dungeonWorld = await keepStoryDungeons(db, {
+                chatId: input.chatId,
+                messageId: savedMsg.id,
+                reply: fullResponse,
+                continues: !!input.continueMessageId,
+              });
+              if (dungeonWorld) chatMeta.gameWorld = dungeonWorld;
               if (told.walk || told.left || last || told.restore) {
                 const family = worldKitArtFamily(gameWorldKitFromMetadata(chatMeta) ?? undefined);
                 let before: { map: unknown; view: unknown } | undefined;
                 // A building laid out to a plan reads its fate and land from the world, its traps from the rules.
+                const mapWorld = last && !last.leave ? await loadGameWorld(db, input.chatId, chatMeta) : null;
                 const planContext =
                   last && !last.leave
-                    ? await dungeonPlanContext({
-                        world: await loadGameWorld(db, input.chatId, chatMeta),
-                        meta: chatMeta,
-                        name: last.name,
-                      })
+                    ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: last.name })
                     : {};
+                const mapPlace = last && !last.leave ? storyDungeonPlace(mapWorld, last.name) : undefined;
                 await chats.patchMetadata(input.chatId, (stored) => {
                   const patch: Record<string, unknown> = {};
                   // A regeneration first puts the map back as it stood before the reply it replaced.
@@ -13360,21 +13368,21 @@ export function createGenerationRunner(
                   } else if (last && current?.name.toLowerCase() !== last.name.toLowerCase()) {
                     // A map the party is already on is kept as it stands: the Game Master may name it again.
                     before = { map: current, view: fresh.gameDungeonView ?? null };
-                    // A building by its name (a manor, a keep, a temple) is laid out to a plan, unless the Game
-                    // Master named a cave or a station or a look of its own.
-                    const set =
-                      (!last.set && last.kind !== "cave" && last.kind !== "station"
-                        ? dungeonBuildingSetForName(last.name, family)
-                        : null) ?? dungeonSetFor(last.kind, family, last.set);
+                    // One on the map keeps the look it was first told with.
+                    const kept = mapWorld?.world.places.find((place) => place.id === mapPlace)?.dungeon;
+                    const set = namedDungeonSet({ ...last, ...kept }, family);
                     Object.assign(patch, {
                       // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
-                      gameDungeonMap: gameDungeonSiteMap({
-                        setId: set.id,
-                        name: last.name,
-                        siteSeed: gameDungeonSeed(input.chatId, last.name),
-                        id: crypto.randomUUID(),
-                        ...planContext,
-                      }),
+                      gameDungeonMap: {
+                        ...gameDungeonSiteMap({
+                          setId: set.id,
+                          name: last.name,
+                          siteSeed: gameDungeonSeed(input.chatId, last.name),
+                          id: crypto.randomUUID(),
+                          ...planContext,
+                        }),
+                        ...(mapPlace ? { place: mapPlace } : {}),
+                      },
                       gameDungeonWalk: null,
                       gameDungeonView: "map",
                     });

@@ -25,10 +25,11 @@ const classic = buildGmFormatReminder(base);
 const overworld = buildGmFormatReminder({ ...base, overworld: true });
 assert.doesNotMatch(classic, /\[map: /u, "Classic is never taught the map tag");
 assert.match(overworld, /- \[map: kind="cave\|dungeon\|station" name="Name"\]/u);
+assert.match(overworld, /- \[map: found name="Name"/u, "the Overworld is taught to put a told dungeon on the map");
 assert.equal(
-  overworld.replace(/\n- \[map: [^\n]*/u, ""),
+  overworld.replace(/\n- \[map: [^\n]*/gu, ""),
   classic,
-  "the map line is the only difference between the two reminders",
+  "the map lines are the only difference between the two reminders",
 );
 
 // The map the party is on goes in as data, set apart, with a name that tries to close it left whole.

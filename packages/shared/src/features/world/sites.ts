@@ -29,6 +29,7 @@ export function worldSites(game: GameWorld): WorldPlace[] {
     const byName = game.world.generatorVersion >= 2;
     found = places.filter((place) => {
       if (place.rank !== undefined || holding.has(place.id)) return false;
+      if (place.dungeon) return true;
       // Out of its settlement's own cell (a cave a few steps out of a village), or in no settlement.
       const settlement = worldSettlementOf(game, place.id);
       if (settlement && settlement.at.x === place.at.x && settlement.at.y === place.at.y) return false;

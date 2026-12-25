@@ -21,6 +21,8 @@ export type WorldOverworld3dPlace = Pick<
 > & {
   /** A dungeon site (worldSites). */
   site: boolean;
+  /** The words a site's model is picked by, where its name alone doesn't say what it is (a dungeon the story made). */
+  words?: string;
   /** A settlement the story has ruined (the overworld's `ruined`): built as burnt shells. Set by the client. */
   ruined?: boolean;
   /** The settlement's HD-2D town spec (worldTownHd2dSpec), where its game opens settlements as HD-2D towns: the
@@ -99,6 +101,7 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
       prosperity: place.prosperity,
       tags: place.tags,
       site: sites.has(place.id),
+      ...(place.dungeon ? { words: `${place.name} ${place.dungeon.kind ?? "dungeon"}` } : {}),
       culture: place.culture,
       ...(hd2d && place.rank !== undefined && !sites.has(place.id)
         ? { town: worldTownHd2dSpec(game, place.id) ?? undefined }

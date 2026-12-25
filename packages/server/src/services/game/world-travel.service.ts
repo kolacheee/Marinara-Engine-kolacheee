@@ -6,6 +6,7 @@
 import {
   gameWorldFromMetadata,
   lastGamePlace,
+  withWorldStoryDungeons,
   worldTravel,
   type GameWorld,
   type WorldTravel,
@@ -29,7 +30,8 @@ export async function worldMapInForce(
   const place = lastGamePlace((await gameRepliesBefore(db, chatId, replacing)).scoped);
   const back = place?.name ? worldTravel(metadata, game, place.name) : null;
   if (!back) return game;
-  const moved = gameWorldFromMetadata({ ...metadata, gameWorld: back.gameWorld });
+  const next = { ...metadata, gameWorld: back.gameWorld };
+  const moved = withWorldStoryDungeons(gameWorldFromMetadata(next), next);
   if (!moved) return game;
   await keepWorldTravel(db, chatId, back);
   metadata.gameWorld = back.gameWorld;

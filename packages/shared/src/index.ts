@@ -174,6 +174,8 @@ export * from "./features/world/dungeon-map.js";
 export * from "./features/world/dungeon-spawns.js";
 export * from "./features/world/site-plans.js";
 export * from "./features/world/sites.js";
+export * from "./features/world/story-dungeon-schema.js";
+export * from "./features/world/story-dungeons.js";
 export * from "./features/world/spawns.js";
 export * from "./features/world/ruleset-spawns.js";
 export * from "./features/world/overused-names.js";

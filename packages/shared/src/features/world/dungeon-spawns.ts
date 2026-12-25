@@ -566,7 +566,8 @@ export type GameDungeonSiteState = z.infer<typeof gameDungeonSiteStateSchema>;
 
 /** The key a map's site is kept under: its world place, else its name. */
 export function gameDungeonSiteKey(map: Pick<GameDungeonMap, "place" | "name">): string {
-  return map.place ?? `name:${map.name.trim().toLowerCase()}`;
+  // (a dungeon the story made is known by its name before it has a place on the map)
+  return map.place && !/^d\d+$/u.test(map.place) ? map.place : `name:${map.name.trim().toLowerCase()}`;
 }
 
 /** At most this many sites are kept; the oldest go first. */

@@ -419,7 +419,7 @@ export async function build(W, opt) {
         marker(g, mr / k, 0xffc060); keep.push([x, z, mr + .3]); discs.push([p.name, x, z, mr]); });
     } else if (p.site) {   // dungeon sites: a broken hulk, or a hollowed asteroid with lit tunnel mouths
       const K = new Kit(), F = F0(); let m;
-      if (/tunnel|mine|cave/i.test(p.name)) { bigRock(K, F, 'space/rock_a', .85, R() * 99);
+      if (/tunnel|mine|cave/i.test(p.words ?? p.name)) { bigRock(K, F, 'space/rock_a', .85, R() * 99);
         for (const [a, e] of [[.9, .1], [1.7, .5], [2.3, -.25], [1.3, -.5]]) { const T = sub(F, Math.cos(a) * Math.cos(e) * .62, Math.sin(e) * .5, Math.sin(a) * Math.cos(e) * .62, 0, -a + Math.PI / 2, 0); const TT = sub(T, 0, 0, 0, Math.PI / 2 - e); cyl(K, TT, 'space/hull_b', .17, .17, .12, 0, 0, 0, 8); cyl(K, TT, '#ffb040!e', .11, .11, .125, 0, 0, 0, 8); }
         box(K, F, 'space/truss!ad', .1, .5, .1, -.2, .5, .1); glow(K, F, 'ff5040', .04, .04, .04, -.2, 1.0, .1); m = done(K); anim.push((t) => { m.rotation.y = Math.sin(t * .1) * .15; });
       } else { wreck(K, F, R); m = done(K); m.rotation.set(.1, .25 + R() * .5, .12); m.scale.setScalar(1.45); anim.push((t) => { m.rotation.y += .0004; m.position.y = 1.5 + Math.sin(t * .4 + z) * .06; }); }

@@ -190,7 +190,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
     const all = world.places.map((place) => place.id);
     // stations: the settlements and every other place (a deterministic half of the sites)
     const stations = world.places
-      .filter((place, i) => place.rank !== undefined || i % 2 === 0)
+      .filter((place, i) => place.rank !== undefined || (i % 2 === 0 && !place.dungeon))
       .map((place) => place.id);
     const ids = kit.travel.map((each) => each.id).join(" ");
     if (all.length >= 2) {

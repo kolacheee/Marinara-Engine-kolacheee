@@ -1303,7 +1303,16 @@ export type GameDungeonTag =
   | { leave: true }
   | { leave?: false; reveal?: false; kind?: string; name: string; set?: string }
   /** `[map: reveal name="..."]`: a site the story keeps closed is opened to the party (no map is opened). */
-  | { leave?: false; reveal: true; name: string };
+  | { leave?: false; reveal: true; name: string; found?: GameDungeonFound };
+
+/** `[map: found name="..." kind="cave" near="Hollin" way="north" days="1"]`: a dungeon the story tells of, to be put on
+ *  the party's map (story-dungeons.ts). One the world has already is only opened to the party. */
+export interface GameDungeonFound {
+  kind?: string;
+  near?: string;
+  way?: string;
+  days?: number;
+}
 
 export function readGameDungeonTags(text: string): GameDungeonTag[] {
   const tags: GameDungeonTag[] = [];
@@ -1327,6 +1336,21 @@ export function readGameDungeonTags(text: string): GameDungeonTag[] {
         .trim();
     const name = value("name");
     if (!name) continue;
+    if (/^\s*found\b/iu.test(body)) {
+      const days = Number(value("days"));
+      const [kind, near, way] = [value("kind")?.toLowerCase(), value("near"), value("way")?.toLowerCase()];
+      tags.push({
+        reveal: true,
+        name,
+        found: {
+          ...(kind ? { kind } : {}),
+          ...(near ? { near } : {}),
+          ...(way ? { way } : {}),
+          ...(days > 0 ? { days } : {}),
+        },
+      });
+      continue;
+    }
     if (/^\s*reveal\b/iu.test(body) || /\baction\s*=\s*"reveal"/iu.test(body)) {
       tags.push({ reveal: true, name });
       continue;

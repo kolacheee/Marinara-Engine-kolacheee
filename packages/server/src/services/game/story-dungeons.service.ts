@@ -1,0 +1,142 @@
+// Puts the dungeons a reply made up on the party's map (shared story-dungeons.ts): one it tells of
+// (`[map: found ...]`), or one it took the party into that the world does not have (`[map: name="..."]`).
+import {
+  readGameDungeonTags,
+  withWorldStoryDungeons,
+  worldDungeonNear,
+  worldDungeonStaysInTown,
+  worldIsSite,
+  worldPlaceByName,
+  worldPlaceReach,
+  worldSeenMark,
+  worldStoryDungeonSpot,
+  worldStoryDungeonsWith,
+  type GameWorld,
+  type WorldPoint,
+  type WorldStoryDungeon,
+} from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
+import { parseMeta } from "./game-chat-records.js";
+import { loadGameWorld } from "./game-world.service.js";
+import { createOverworld } from "./overworld.service.js";
+
+const KINDS = ["cave", "dungeon", "station"] as const;
+
+const storedDungeons = (meta: Record<string, unknown>) => {
+  const kept = (meta.gameWorld as { dungeons?: unknown } | null | undefined)?.dungeons;
+  return Array.isArray(kept) ? (kept as WorldStoryDungeon[]) : [];
+};
+
+/** Keeps what a saved reply says of dungeons, and returns the game's stored world as it then is, or null when nothing
+ *  changed. What an earlier telling of the same reply added goes with it, and so does what a deleted reply added. */
+export async function keepStoryDungeons(
+  db: DB,
+  input: { chatId: string; messageId: string; reply: string; continues?: boolean },
+): Promise<Record<string, unknown> | null> {
+  const chats = createChatsStorage(db);
+  const chat = await chats.getById(input.chatId);
+  if (!chat) return null;
+  const meta = parseMeta(chat.metadata);
+  if (!meta.gameWorld) return null;
+  const tags = readGameDungeonTags(input.reply).filter((tag) => !tag.leave && (!tag.reveal || !!tag.found));
+  const before = storedDungeons(meta);
+  if (!tags.length && !before.length) return null;
+
+  const gone = new Set<string>();
+  for (const each of before) {
+    if (each.message === input.messageId) {
+      // told again under the same name, it stays where it was
+      if (!input.continues && !tags.some((tag) => !tag.leave && same(tag.name, each.name))) gone.add(each.id);
+    } else if (each.chat === input.chatId && !(await chats.getMessage(each.message))) gone.add(each.id);
+  }
+  const kept = before.filter((each) => !gone.has(each.id));
+  const metaKept = { ...meta, gameWorld: { ...(meta.gameWorld as object), dungeons: kept } };
+  const base = await loadGameWorld(db, input.chatId, metaKept);
+  if (!base) return null;
+
+  let world: GameWorld = base;
+  let dungeons = kept;
+  const seen: WorldPoint[] = [];
+  let stands: { id: string; at: WorldPoint } | null = null;
+  const party = tags.length ? await createOverworld(db).overworldPlace(input.chatId, metaKept, base) : null;
+  const partyPlace = base.world.places.find((place) => place.id === (party?.here ?? base.world.startId));
+  const partyAt = party?.at ?? party?.walk?.at ?? partyPlace?.at;
+  const spot = party?.at ?? party?.walk?.at;
+  // (a spot walked to on the map may still be in a town's streets)
+  const inWilds =
+    !!spot &&
+    !base.world.places.some(
+      (place) =>
+        place.rank !== undefined && Math.hypot(place.at.x - spot.x, place.at.y - spot.y) <= worldPlaceReach(place),
+    );
+  const inTown = !inWilds && (!!spot || partyPlace?.rank !== undefined);
+  for (const tag of tags) {
+    if (tag.leave) continue;
+    const known = worldPlaceByName(world.world, tag.name);
+    if (known) {
+      if (!tag.reveal && known.dungeon) stands = { id: known.id, at: known.at };
+      continue;
+    }
+    const said = tag.reveal ? tag.found : undefined;
+    const kind = KINDS.find((each) => each === (tag.reveal ? said?.kind : tag.kind));
+    // A sewer or a crypt gone into in town is the town's own, and one opened at a site is a part of that site.
+    if (!tag.reveal && !inWilds && (!inTown || worldDungeonStaysInTown(tag.name, kind))) continue;
+    const near = worldDungeonNear(world, said?.near);
+    const from = near?.at ?? partyAt;
+    const at =
+      from &&
+      worldStoryDungeonSpot(world, tag.name, from, {
+        ...(said?.way ? { way: said.way } : {}),
+        ...(said?.days ? { days: said.days } : {}),
+        ...(!tag.reveal && inWilds ? { here: true } : {}),
+      });
+    if (!at) continue;
+    dungeons = worldStoryDungeonsWith(dungeons, [
+      {
+        name: tag.name,
+        ...(kind ? { kind } : {}),
+        ...(!tag.reveal && tag.set ? { set: tag.set } : {}),
+        at,
+        ...(base.mapId ? { map: base.mapId } : {}),
+        message: input.messageId,
+        chat: input.chatId,
+      },
+    ]);
+    world = withWorldStoryDungeons(base, { gameWorld: { ...(meta.gameWorld as object), dungeons } });
+    const placed = worldPlaceByName(world.world, tag.name);
+    if (!placed) continue;
+    seen.push(at);
+    if (!tag.reveal) stands = { id: placed.id, at };
+  }
+  if (!gone.size && dungeons === kept && !stands) return null;
+
+  let stored: Record<string, unknown> | null = null;
+  await chats.patchMetadata(input.chatId, (fresh) => {
+    const { dungeons: _before, ...rest } = (fresh.gameWorld ?? {}) as Record<string, unknown>;
+    stored = { ...rest, ...(dungeons.length ? { dungeons } : {}) };
+    const at = fresh.gameWorldAt as { near?: unknown; place?: unknown } | null | undefined;
+    const lost = typeof at?.near === "string" && gone.has(at.near);
+    return {
+      gameWorld: stored,
+      ...(lost ? { gameWorldAt: null } : {}),
+      // Gone into, it is where the party is on the map too.
+      ...(stands && !party?.walk && party?.here !== stands.id
+        ? { gameWorldAt: { ...stands.at, near: stands.id, place: party?.told?.name ?? null } }
+        : {}),
+      // Told of, it shows on the map, though the party has not been there.
+      ...(seen.length && typeof fresh.gameSeen === "string"
+        ? { gameSeen: worldSeenMark(fresh.gameSeen, world.world.width, world.world.height, seen, 1) }
+        : {}),
+    };
+  });
+  return stored;
+}
+
+const same = (one: string, other: string) => one.trim().toLowerCase() === other.trim().toLowerCase();
+
+/** The id of the map place a dungeon the Game Master names is, when it is one the story made. */
+export function storyDungeonPlace(world: GameWorld | null, name: string): string | undefined {
+  const place = world ? worldPlaceByName(world.world, name) : undefined;
+  return place?.dungeon && worldIsSite(world!, place.id) ? place.id : undefined;
+}

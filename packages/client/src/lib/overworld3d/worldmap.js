@@ -374,7 +374,7 @@ export function buildWorldMap(data) {
   // caves: each cave site gets a rock face to open in. On a steep slope already facing the viewer (south) the mouth
   // goes there; on gentle ground a rocky knoll is raised, steep on its south side, and the mouth cut into that face.
   const caves = [];
-  for (const p of data.places || []) { if (!p.site || !/cave|cavern|grotto|lair|den/i.test(p.name)) continue;
+  for (const p of data.places || []) { if (!p.site || !/cave|cavern|grotto|lair|den/i.test(p.words ?? p.name)) continue;
     const freeAt = (x, z) => { for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { const ux = Math.floor(x) + dx, uz = Math.floor(z) + dz; if (ux >= 0 && uz >= 0 && ux < UW && uz < UH && own[uz * UW + ux] >= 0) return false; } return !isWater(x, z) && !isWater(x, z - 2) && !['farmland', 'paddies'].includes(LOOKS[lookAt(x, z)]) && !['farmland', 'paddies'].includes(LOOKS[lookAt(x, z - 1.5)]) && sample(roadF.d, x, z) > .8 && sample(riverF.d, x, z) > 1; };
     let [cx, cz] = cellPos(p.at.x, p.at.y); let best = null, bv = .35;
     // a site inside a town or on a road: move it out to the nearest clear ground

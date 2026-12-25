@@ -79,6 +79,8 @@ export interface WorldPlace {
   aliases?: string[];
   /** A place added by hand, in the world's edit layer, rather than compiled. */
   byHand?: true;
+  /** A dungeon the story put on the map (story-dungeons.ts), and what it was said to be. */
+  dungeon?: { kind?: string; set?: string };
 }
 
 export interface WorldLink {

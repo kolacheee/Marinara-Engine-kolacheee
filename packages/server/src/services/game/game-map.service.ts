@@ -37,6 +37,7 @@ import {
   sitePlanInputOf,
   siteWalk,
   worldCast,
+  namedDungeonSet,
   worldIsSite,
   worldKitArtFamily,
   worldPlaceMap,
@@ -587,7 +588,10 @@ export function createGamePlaces(db: DB) {
     const hand = building?.placeId ? worldPlaceMap(world, building.placeId) : null;
     const set =
       building && name
-        ? (dungeonSetForPlace({ name, tags: place?.tags }, family) ?? (hand ? dungeonSetFor(undefined, family) : null))
+        ? place?.dungeon
+          ? namedDungeonSet({ name, ...place.dungeon }, family)
+          : (dungeonSetForPlace({ name, tags: place?.tags }, family) ??
+            (hand ? dungeonSetFor(undefined, family) : null))
         : null;
     if (!building || !name || !set) return new GameRouteRefusal(400, { error: "There is no going down here." });
     let map: GameDungeonMap | undefined;

@@ -3,6 +3,7 @@
 // inputs once and kept as its snapshot (W11, snapshot.ts), which every read after that uses; a world with
 // no snapshot (one made before W11, on a development build) is compiled from them on every read.
 // ──────────────────────────────────────────────
+import { WORLD_STORY_DUNGEONS_MAX, worldStoryDungeonSchema } from "./story-dungeon-schema.js";
 import { worldChronicleLine, worldTownChronicle } from "./chronicle.js";
 import { worldHomesLines } from "./homes.js";
 import { z } from "zod";
@@ -68,6 +69,8 @@ export const gameWorldSchema = z
     maps: z.array(worldMapSchema).max(WORLD_GAME_MAPS_MAX).optional(),
     /** The map the party is on: one of `maps`, else the first. */
     here: z.string().max(16).optional(),
+    /** The dungeons the story put on its maps (story-dungeons.ts). */
+    dungeons: z.array(worldStoryDungeonSchema).max(WORLD_STORY_DUNGEONS_MAX).optional(),
   })
   .strict();
 export type GameWorldInput = z.input<typeof gameWorldSchema>;

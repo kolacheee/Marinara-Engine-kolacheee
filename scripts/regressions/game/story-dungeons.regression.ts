@@ -1,0 +1,105 @@
+/** Dungeons the story makes up get a spot on the map to travel to (the owner, 2026-12-25). */
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  parseWorldKit,
+  readGameDungeonTags,
+  worldBriefSchema,
+  worldRoamOpen,
+  worldSites,
+  worldTrip,
+} from "../../../packages/shared/src/index.js";
+
+assert.deepEqual(
+  readGameDungeonTags('[map: found name="The Drowned Mine" kind="cave" near="Hollin" way="north" days="2"]'),
+  [{ reveal: true, name: "The Drowned Mine", found: { kind: "cave", near: "Hollin", way: "north", days: 2 } }],
+);
+
+const dir = mkdtempSync(join(tmpdir(), "marinara-story-dungeons-"));
+process.env.DATA_DIR = dir;
+process.env.FILE_STORAGE_DIR = join(dir, "storage");
+process.env.MARINARA_ENV_FILE = join(dir, ".env");
+process.env.MARINARA_LITE = "true";
+const { getDB, closeDB } = await import("../../../packages/server/src/db/connection.js");
+const { createChatsStorage } = await import("../../../packages/server/src/services/storage/chats.storage.js");
+const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
+const { createGamePlaces } = await import("../../../packages/server/src/services/game/game-map.service.js");
+const { loadGameWorld, saveGameWorldSnapshot } =
+  await import("../../../packages/server/src/services/game/game-world.service.js");
+const { keepStoryDungeons } = await import("../../../packages/server/src/services/game/story-dungeons.service.js");
+
+const db = await getDB();
+try {
+  const chats = createChatsStorage(db);
+  for (const id of ["high_fantasy", "modern_day", "space_opera", "cyberpunk"]) {
+    const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === id)!);
+    assert.ok(parsed.ok, id);
+    const chat = (await chats.create({ name: id, mode: "game", characterIds: [] }))!;
+    await chats.patchMetadata(chat.id, {
+      gameWorldKit: parsed.kit,
+      gameWorld: {
+        seed: 5,
+        generatorVersion: WORLD_GENERATOR_VERSION,
+        grounding: "expand",
+        brief: worldBriefSchema.parse({ briefVersion: 1, premise: "A busy port.", places: [] }),
+      },
+      gameSetupConfig: { genre: id, partyCharacterIds: [] },
+      gameTime: { day: 1, hour: 9, minute: 0 },
+    });
+    const meta = async () => JSON.parse((await chats.getById(chat.id))!.metadata as string) as Record<string, any>;
+    await saveGameWorldSnapshot(db, chat.id, await meta());
+    const world = async () => (await loadGameWorld(db, chat.id, await meta()))!;
+    const first = await world();
+    const town = first.world.places.find((place) => place.rank !== undefined)!;
+    const tell = async (content: string) => {
+      const reply = (await chats.createMessage({ chatId: chat.id, role: "assistant", content }))!;
+      await keepStoryDungeons(db, { chatId: chat.id, messageId: reply.id, reply: content });
+      return reply.id as string;
+    };
+    const dungeons = async () => (await world()).world.places.filter((place) => place.dungeon);
+
+    // A quest tells of one: it stands on ground the party can walk, near the town, and can be travelled to.
+    const quest = await tell(
+      `[place: name="${town.name}" result="ok"] Go there. [map: found name="The Pale Throat" kind="cave" near="${town.name}"]`,
+    );
+    const [throat] = await dungeons();
+    assert.equal(throat?.name, "The Pale Throat", id);
+    const now = await world();
+    assert.ok(worldRoamOpen(first, throat!.at), `${id}: it can be walked to`);
+    assert.ok(Math.hypot(throat!.at.x - town.at.x, throat!.at.y - town.at.y) < 8, `${id}: near the town`);
+    assert.ok(worldSites(now).some((site) => site.id === throat!.id));
+    assert.ok(worldTrip(now, town.id, throat!.id)!.days > 0, `${id}: a trip leads there`);
+    assert.equal(now.world.places.length, first.world.places.length + 1, "the rest of the world stands");
+
+    // Told again it stays; the same reply told without it takes it away.
+    await keepStoryDungeons(db, { chatId: chat.id, messageId: quest, reply: '[map: found name="the pale throat"]' });
+    assert.deepEqual((await dungeons())[0]?.at, throat!.at);
+    await keepStoryDungeons(db, { chatId: chat.id, messageId: quest, reply: "Nothing." });
+    assert.deepEqual(await dungeons(), []);
+    assert.equal("dungeons" in (await meta()).gameWorld, false);
+
+    // A town's own crypt stays in town; a ruin gone into from there gets a spot, and the party stands at it.
+    await tell('[map: kind="dungeon" name="The Old Crypt"]');
+    assert.deepEqual(await dungeons(), [], "a crypt under the town");
+    const opened = await tell('[map: kind="dungeon" name="The Broken Gate"]');
+    const [gate] = await dungeons();
+    assert.equal(gate?.name, "The Broken Gate");
+    const overworld = createOverworld(db);
+    assert.equal((await overworld.overworldPlace(chat.id, await meta(), await world())).here, gate!.id);
+    const entered = (await createGamePlaces(db).enterDungeonMap(chat.id, { place: gate!.id })) as any;
+    assert.equal(entered.map?.name, "The Broken Gate", JSON.stringify(entered).slice(0, 200));
+
+    // A deleted reply takes its dungeon with it at the next one.
+    await chats.removeMessage(opened);
+    await tell("The road is quiet.");
+    assert.deepEqual(await dungeons(), []);
+  }
+  console.log("story-dungeons: ok");
+} finally {
+  await closeDB();
+  rmSync(dir, { recursive: true, force: true });
+}
