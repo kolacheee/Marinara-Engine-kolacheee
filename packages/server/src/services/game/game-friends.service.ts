@@ -49,11 +49,16 @@ const npcsOf = (meta: Record<string, unknown>) =>
   (Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as GameNpc[]) : []).filter(
     (npc) => typeof npc?.name === "string" && npc.name.trim() && !npc.unmet,
   );
-/** Whether a reply speaks of somebody, by their name or first name. */
-const spokenOf = (reply: string, name: string) => {
-  const first = name.trim().split(/\s+/u)[0]!;
-  const word = (first.length > 2 ? first : name).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${word}(?![\\p{L}\\p{N}])`, "iu").test(reply);
+/** Whether a reply speaks of somebody, by their first name or the last one ("Guildmistress Vantry", "Vantry"). */
+export const spokenOf = (reply: string, name: string) => {
+  const whole = name.trim().replace(/^the\s+/iu, "");
+  const words = whole.split(/\s+/u);
+  const says = (word: string, flags: string) =>
+    new RegExp(`(?<![\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?![\\p{L}\\p{N}])`, flags).test(
+      reply,
+    );
+  // One word of a name counts only as it is written, so "Will" is not every "will".
+  return says(whole, "iu") || [words[0]!, words.at(-1)!].some((word) => word.length > 2 && says(word, "u"));
 };
 
 /** Everyone the player knows, and how they feel. */
@@ -159,7 +164,7 @@ export function createGameFriends(db: DB) {
       if (!game) return NO_GAME;
       const young = minors(game);
       const people = game.people
-        .filter((each) => each.companion || each.here || gameFriendBand(each.value) !== "stranger" || each.romance)
+        .filter((each) => each.companion || each.here || each.value !== 0 || each.romance)
         .map((each): GameFriendRow => {
           const friend = game.book[key(each.name)];
           const closed = each.never || young.has(key(each.name));

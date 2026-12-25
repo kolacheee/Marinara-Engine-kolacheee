@@ -12,7 +12,11 @@ import {
   gameToldMinor,
   type GameFriendNow,
 } from "../../../packages/shared/src/features/game-friends.ts";
-import { friendsCarry, friendsForGm } from "../../../packages/server/src/services/game/game-friends.service.ts";
+import {
+  friendsCarry,
+  friendsForGm,
+  spokenOf,
+} from "../../../packages/server/src/services/game/game-friends.service.ts";
 
 // Tastes: four different kinds for everybody, the same each time.
 for (const name of ["Mira", "Old Tam", "Lin Yue", "Vera"]) {
@@ -95,3 +99,8 @@ const pair: GameFriendNow[] = names.map((name) => ({
 }));
 assert.match(gameFriendsText(pair, "Kay", true), /fall for one another .*but never Mira/u);
 console.info("Friends: tastes, steps, adults only, and only the player moves a romance.");
+
+// ── Somebody is there when the story calls them by either end of their name ──
+assert.ok(spokenOf("Vantry folds her arms.", "Guildmistress Vantry"));
+assert.ok(spokenOf("The baker wipes his hands.", "Baker"));
+assert.ok(!spokenOf("You will need rope.", "Will Harrow"), "a word is not a name");
