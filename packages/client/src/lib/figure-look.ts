@@ -253,6 +253,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
     /\b(?:bald|shave[dn] (?:head|scalp|pate|skull)|(?:head|scalp) (?:is )?(?:clean-)?shave[dn]|(?:clean-)?shaven-headed|(?<!clean-|clean )shaven|hairless)\b(?! (?:face|chin|jaw|cheeks))/,
     "none", // a bare head; "bald" keeps the ring of hair
   ],
+  [/\b(?:cropped|shorn) head\b/, "crop"],
   [/\b(?:buzz ?cut|buzzed|crew ?cut)\b/, "buzz"],
   [/\bmohawk(?:ed)?\b/, "mohawk"],
   [/\bundercut\b|\b(?:shave[dn]|faded|buzzed) sides\b|\bsides (?:are )?(?:shave[dn]|faded|buzzed)\b/, "undercut"],
@@ -436,14 +437,14 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (/\b(?:lanky|towering|tall(?! (?:[\w-]+ ){0,2}(?:boots|hat|staff|mohawk|collar|shield)\b))\b/.test(said))
     look.height = "tall";
   else if (
-    /\b(?:short(?:,? (?!hair\b)[\w-]+){0,2} (?:man|woman|person|stature|fellow|figure)|petite|diminutive|short and (?:slim|slight|square|stocky|stout|round|wiry|broad|plump|thin|sturdy|heavyset|muscular|skinny))\b|(?:^|,)\s*short\s*(?:,|$)/.test(
+    /\b(?:small(?:[ ,]+[\w-]+){0,2} (?:man|woman|person|fellow)|short(?:,? (?!hair\b)[\w-]+){0,2} (?:man|woman|person|stature|fellow|figure)|petite|diminutive|short and (?:slim|slight|square|stocky|stout|round|wiry|broad|plump|thin|sturdy|heavyset|muscular|skinny))\b|(?:^|,)\s*short\s*(?:,|$)/.test(
       said,
     )
   )
     look.height = "short";
   // "Small Saboteur": no taller than the thugs beside them
   else if (
-    /^\s*(?:(?:an?|the) )?(?:small|little|tiny)\b(?! (?:scar|beard|hat|knife|bag|pack|braid|bun))|\b(?:small|tiny|knee-high) (?:[\w-]+ )?(?:man|woman|person|fellow|figure|creature)\b/.test(
+    /^\s*(?:(?:an?|the) )?(?:small|little|tiny)\b(?! (?:scar|beard|hat|knife|bag|pack|braid|bun))|\b(?:tiny|knee-high) (?:[\w-]+ )?(?:man|woman|person|fellow|figure|creature)\b|\bsmall (?:figure|creature)\b/.test(
       text,
     )
   )
@@ -451,7 +452,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
 
   const hairClauses = clauses.filter(
     (clause) =>
-      /\b(?:hair|haired|bald\w*|braids?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
+      /\b(?:hair|haired|bald\w*|braids?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:cropped|shorn) head|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
         clause,
       ) || DREADS.test(clause),
   );

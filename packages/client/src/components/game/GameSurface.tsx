@@ -9835,7 +9835,7 @@ function GameSurfaceComponent({
     const story = toldStory.slice(0, messages.slice(0, end + 1).filter(isTold).length);
     return JSON.stringify(
       foes.map(([name, said]): [string, FoeTelling] => {
-        const look = foeLook(name, story, said, everybody);
+        const look = foeLook(name, story, said, everybody, names);
         return [
           name,
           {
