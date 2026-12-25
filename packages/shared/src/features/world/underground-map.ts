@@ -65,6 +65,32 @@ const BUNKER_HALL: readonly string[] = [
 ];
 /** Where a style's own pieces go: with the head of the place, in the hall, and at work. */
 const OWN_ROOMS: readonly UndergroundUse[] = ["head", "hall", "work", "farm", "shrine", "gate"];
+/** ...and where one belongs before anywhere else: a throne with the head of the place, an anvil at work. */
+const BELONGS: Partial<Record<UndergroundUse, readonly string[]>> = {
+  hall: ["great_forge", "great_clock", "fountain", "train_carriage", "bonfire", "egg_nest", "spore_pool", "missile"],
+  head: ["throne", "feast_table", "gallery", "vault_door", "control_desk", "monitor_wall", "map_table", "sofa_corner"],
+  work: [
+    "anvil",
+    "slag_furnace",
+    "ore_pile",
+    "loom",
+    "gem_bench",
+    "steam_engine",
+    "gear_heap",
+    "old_machine",
+    "hide_frame",
+    "fish_rack",
+    "drill_rig",
+    "specimen_tank",
+    "robot_dock",
+    "generator",
+    "battery_bank",
+  ],
+  shrine: ["tomb", "niches", "skull_wall", "candle_circle", "moonwell", "painted_wall"],
+  beds: ["coffin", "hammocks", "cryo_pod", "clinic_bed"],
+  farm: ["grain_store", "root_cellar", "moss_garden", "rot_log", "water_purifier"],
+  gate: ["turret", "lockers"],
+};
 
 export function undergroundHomeMap(input: {
   styleId: string;
@@ -223,8 +249,9 @@ export function undergroundHomeMap(input: {
     .map(([name]) => name)
     .sort(() => random() - 0.5);
   own.slice(0, 9).forEach((name, index) => {
-    for (let turn = 0; turn < OWN_ROOMS.length; turn++) {
-      const use = OWN_ROOMS[(index + turn) % OWN_ROOMS.length];
+    const first = (Object.keys(BELONGS) as UndergroundUse[]).filter((use) => BELONGS[use]!.includes(name));
+    for (let turn = -first.length; turn < OWN_ROOMS.length; turn++) {
+      const use = turn < 0 ? first[turn + first.length] : OWN_ROOMS[(index + turn) % OWN_ROOMS.length];
       const room = rooms[infos.findIndex((info) => info.use === use)];
       if (room && put(room, name)) return;
     }

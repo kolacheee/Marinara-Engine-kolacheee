@@ -271,6 +271,10 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bundercut\b|\b(?:shave[dn]|faded|buzzed) sides\b|\bsides (?:are )?(?:shave[dn]|faded|buzzed)\b/, "undercut"],
   [/\bafro\b/, "afro"],
   [/\bshort(?:[ ,]+[\w-]+){0,2} (?:dread ?locks|dreads|locs)\b/, "shortlocs"],
+  [
+    /\blong(?:[ ,]+[\w-]+){0,2} (?:dread ?locks|dreads|locs)\b|\b(?:dread ?locks|dreads|locs)\b[^,]{0,24}\b(?:waist|hips?|back|elbows?|chest)\b/,
+    "longlocs",
+  ],
   [DREADS, "locs"],
   [/\bcornrows\b/, "cornrows"],
   [/\bbox braids\b/, "boxbraids"],
@@ -314,6 +318,8 @@ const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bback ?pack\b/, "backpack"],
   [/\b(?:satchel|messenger bag)\b/, "satchel"],
   [/\bheadphones\b/, "headphones"],
+  [/\b(?:first[- ]aid|medical|medic|doctor.?s) (?:kit|bag|box)\b/, "medkit"],
+  [/\b(?:briefcase|attache case)\b/, "briefcase"],
   [CLOAK, "cloak"],
   [WRAP, "wrap"],
   [/\b(?:leather|work|smith's|blacksmith's|carpenter's|butcher's) (?:[\w-]+ )?apron\b/, "workapron"],
@@ -399,8 +405,14 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   const look: FigureLook = {
     ...(race ? { race } : {}),
   };
-  const she = count(text, /\b(?:she|her|hers|herself|woman|girl|female|lady|widow|mother|daughter|sister)\b/g);
-  const he = count(text, /\b(?:he|him|his|himself|man|boy|male|gentleman|father|son|brother)\b/g);
+  const she = count(
+    text,
+    /\b(?:she|her|hers|herself|woman|girl|female|lady|widow|mother|daughter|sister|barmaid|waitress|hostess|[a-z]+woman)\b/g,
+  );
+  const he = count(
+    text,
+    /\b(?:he|him|his|himself|man|boy|male|gentleman|father|son|brother|waiter|(?:bar|door|boat|crafts|fire|fisher|guards|hench|horse|mail|noble|police|post|sales|swords|trades|watch|woods|work)man)\b/g,
+  );
   // the plain word first, unless all that follows speaks of them otherwise ("in love with a man")
   const who = WHO.exec(text);
   // ...and it settles it where it opens the words about them: "A big man in his sixties. She took him in when..."

@@ -332,6 +332,9 @@ export function dressed(kit, L, make, me) {
   if (bottom) R = wear(R, "bottom", bottom);
   // glasses nobody spoke of, on somebody whose looks were told, are somebody else's
   if (told) R = { ...R, parts: R.parts.filter((x) => x !== "extra:glasses") };
+  // ...and so are the bag and the headphones of whoever the clothes came from
+  if (told || top)
+    R = { ...R, parts: R.parts.filter((x) => !/^extra:(backpack|satchel|tote|briefcase|medkit|headphones|headset|umbrella)$/.test(x)) };
   for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : [])
     if (CLOTHES.extra.includes(x) && !R.parts.includes("extra:" + x)) R = toggle(R, "extra:" + x);
   // a short jacket over a shirt is worn open
@@ -421,7 +424,17 @@ export function dressed(kit, L, make, me) {
       ),
     };
   const shape = SHAPED[L.build]?.[R.fem ? 0 : 1] ?? R.shape,
-    wide = R.wide * (L.build === "huge" ? 1.14 : L.build === "wide" ? 1.13 : L.build === "strong" && !R.fem ? 1.08 : L.build === "slim" ? 0.96 : 1),
+    wide =
+      R.wide *
+      (L.build === "huge"
+        ? 1.14
+        : L.build === "wide"
+          ? 1.13
+          : L.build === "strong" && !R.fem
+            ? 1.08
+            : L.build === "slim"
+              ? 0.96
+              : 1),
     tall = kid
       ? 0.64
       : R.tall *
