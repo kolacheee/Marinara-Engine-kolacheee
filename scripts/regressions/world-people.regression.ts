@@ -161,6 +161,11 @@ const thornmere = placeNamed("Thornmere");
     cast.map((_, index) => `${thornmere.id}-${index + 1}`),
   );
   assert.equal(new Set(cast.map((person) => person.name.toLowerCase())).size, cast.length, "names unique in the place");
+  // Two people a town calls by one name are soon taken for each other.
+  const first = cast
+    .filter((person) => !person.succeeds && person.culture === "heartland")
+    .map((person) => person.name.toLowerCase().split(" ")[0]);
+  assert.equal(new Set(first).size, first.length, "given names differ while the list has others");
   const heartland = checked.brief.peopleNames.find((group) => group.culture === "heartland")!;
   const far = checked.brief.peopleNames.find((group) => group.culture !== "heartland")!;
   for (const person of cast) {

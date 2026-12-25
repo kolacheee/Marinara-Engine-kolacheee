@@ -186,6 +186,9 @@ export const KEYBOARD_SHORTCUT_GROUPS: readonly KeyboardShortcutGroup[] = [
       // the 3D town and region map (town-scene.js, world-scene.js)
       { keys: [["W"], ["A"], ["S"], ["D"]], labelKey: "shortcuts.game.walk" },
       { keys: [["E"]], labelKey: "shortcuts.game.interact" },
+      // Hd2dTownView.tsx: in a town, and at an inn
+      { keys: [["X"]], labelKey: "shortcuts.game.shop" },
+      { keys: [["Y"]], labelKey: "game.tavern.atInn" },
       // use-game-keys.ts (not while typing, with a dialog open or in a fight), and inside the menu GameMenu.tsx
       { keys: [["Esc"]], labelKey: "shortcuts.game.menu" },
       { keys: [["I"]], labelKey: "game.menu.page.items" },

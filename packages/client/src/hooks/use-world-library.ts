@@ -28,12 +28,15 @@ export function useWorldLibrary(enabled = true) {
   });
 }
 
-/** Whether this server lets players make Overworld games (MARINARA_OVERWORLD_GAMES); locked until it says so. */
+/** Whether this server lets players make Overworld games (MARINARA_OVERWORLD_GAMES). Open while it is being
+ *  asked, so a new game's first screen doesn't show one mode and then another; a server that can't be asked is
+ *  asked again every few seconds. */
 export function useOverworldGamesEnabled() {
   const query = useQuery({
     queryKey: worldLibraryKeys.overworldEnabled,
     queryFn: async () => (await api.get<{ enabled: boolean }>("/game/overworld")).enabled === true,
     staleTime: 60_000,
+    refetchInterval: (asked) => (asked.state.status === "error" ? 5_000 : false),
   });
-  return query.data === true;
+  return query.data ?? !query.isError;
 }

@@ -27,7 +27,7 @@ import { worldTownWhere, type WorldTown, type WorldTownBuilding } from "./town.j
  *  back walls two cells deep (WORLD_INTERIOR_BACK_WALL), a hearth, shelves and bookcases standing against
  *  them, decorations hung high on them, tables two cells across, rugs of their own sizes, beds two cells
  *  long (double beds and bunk beds among them), and more buildings split into two rooms. */
-export const WORLD_INTERIOR_VERSION = 2;
+export const WORLD_INTERIOR_VERSION = 3;
 /** How deep a laid-out room's back (north) wall is, in cells: its face is seen from the room. */
 export const WORLD_INTERIOR_BACK_WALL = 2;
 /** How many wall decorations a tile pack may draw (`in_wall_deco0` on). */

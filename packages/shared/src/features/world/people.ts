@@ -136,6 +136,12 @@ export function worldFullName(
   return names.order === "family-given" ? `${family}${gap}${given}` : `${given}${gap}${family}`;
 }
 
+/** The name somebody is called by, as `worldFullName` puts it in a full name; the whole of an unspaced one. */
+function givenOf(full: string, order: "given-family" | "family-given" | "given"): string {
+  const words = full.toLowerCase().split(" ");
+  return order === "given" ? full.toLowerCase() : order === "family-given" ? words.at(-1)! : words[0]!;
+}
+
 /** A name drawn for a spouse or child, with the family name of the one they followed. */
 function worldWithFamilyName(full: string, kinName: string, order: "given-family" | "family-given" | "given"): string {
   if (order === "given") return full;
@@ -193,6 +199,12 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   const outerPlaces = world.places.filter((each) => each.depth <= 1 && each.size === undefined);
 
   const used = new Set<string>();
+  // Two people one town calls "Ivo" are soon taken for each other, so a given name is used again only when the
+  // list has no other. A place inside a town keeps off the names of the town's own people too.
+  const called = new Set<string>();
+  if (place !== settlement)
+    for (const each of worldCast(game, settlement.id))
+      if (each.named) called.add(givenOf(each.name, worldNamesOf(game, each.culture).order));
   const people: WorldPerson[] = [];
   const count = worldCastSize(place, settlement);
   for (let index = 0; index < count; index++) {
@@ -211,12 +223,14 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     let name = "";
     for (let attempt = 0; attempt < 12; attempt++) {
       const full = worldFullName(names, random);
-      if (!used.has(full.toLowerCase())) {
-        name = full;
-        break;
-      }
+      if (used.has(full.toLowerCase())) continue;
+      name ||= full;
+      if (called.has(givenOf(full, names.order))) continue;
+      name = full;
+      break;
     }
     const named = name !== "";
+    if (named) called.add(givenOf(name, names.order));
     if (!named) {
       // a short list of names that has run out: they go by their role
       let n = 1;
@@ -300,11 +314,16 @@ export function worldSuccessorOf(
   const from = fate.relation === "outsider" && fate.by ? world.places.find((each) => each.name === fate.by) : undefined;
   const culture = from?.culture ?? (fate.relation === "outsider" ? (place?.culture ?? before.culture) : before.culture);
   const names = worldNamesOf(game, culture);
+  const called = new Set([...used].map((each) => givenOf(each, names.order)));
   let chosen = name?.trim() ?? "";
-  for (let attempt = 0; !chosen && attempt < 12; attempt++) {
+  for (let attempt = 0; !name?.trim() && attempt < 12; attempt++) {
     let full = worldFullName(names, random);
     if (kin && before.named) full = worldWithFamilyName(full, before.name, names.order);
-    if (!used.has(full.toLowerCase())) chosen = full;
+    if (used.has(full.toLowerCase())) continue;
+    chosen ||= full;
+    if (called.has(givenOf(full, names.order))) continue;
+    chosen = full;
+    break;
   }
   if (!chosen) return undefined;
   used.add(chosen.toLowerCase());

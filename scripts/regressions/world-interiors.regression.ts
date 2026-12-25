@@ -468,7 +468,7 @@ try {
   }
   assert.equal(
     `${WORLD_INTERIOR_VERSION}:${pinned.digest("hex").slice(0, 16)}`,
-    "2:98781cb8eb504093",
+    "3:24bdd56114385f22",
     "the rooms changed: bump WORLD_INTERIOR_VERSION and pin the new digest",
   );
 
