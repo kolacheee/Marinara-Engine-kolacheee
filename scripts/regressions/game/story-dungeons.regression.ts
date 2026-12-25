@@ -9,6 +9,7 @@ import {
   WORLD_STARTER_KITS,
   parseWorldKit,
   readGameDungeonTags,
+  roadsFrom,
   worldBriefSchema,
   worldRoamOpen,
   worldHistory,
@@ -32,6 +33,18 @@ for (const [name, kind, family, set] of [
   ["The Pale Throat", "cave", "fantasy", "cave_rock"],
 ] as const)
   assert.equal(namedDungeonSet({ name, kind }, family).id, set, name);
+
+// A hamlet between two towns has a road to both, and none to what lies behind one of them.
+{
+  const town = (id: string, x: number) => ({ id, rank: 0, at: { x, y: 10 } });
+  const land = {
+    world: { places: [town("near", 10), town("behind", 4), town("ahead", 18), { id: "cave", at: { x: 12, y: 10 } }] },
+  };
+  assert.deepEqual(
+    roadsFrom(land as never, { x: 13, y: 10 }).map((place) => place.id),
+    ["near", "ahead"],
+  );
+}
 
 const dir = mkdtempSync(join(tmpdir(), "marinara-story-dungeons-"));
 process.env.DATA_DIR = dir;

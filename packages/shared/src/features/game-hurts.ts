@@ -99,8 +99,10 @@ export function withGameHurt<T extends Card>(card: T, hurt: GameHurt, day: numbe
 }
 
 /** What somebody down at a fight's end came out of it with, or nothing. `random` draws from 0 to 1. */
-export function rollGameHurt(difficulty: string, day: number, random: () => number): GameHurt | null {
-  if (random() >= (GAME_HURT_CHANCE[difficulty] ?? GAME_HURT_CHANCE.normal!)) return null;
+export function rollGameHurt(difficulty: string, day: number, random: () => number, lost = false): GameHurt | null {
+  // nobody drags them clear of a fight that was lost
+  const chance = (GAME_HURT_CHANCE[difficulty] ?? GAME_HURT_CHANCE.normal!) * (lost ? 1.5 : 1);
+  if (random() >= chance) return null;
   const part = GAME_HURT_PARTS[Math.floor(random() * GAME_HURT_PARTS.length)] ?? "arm";
   const days = 7 + Math.floor(random() * 15);
   return { part, day, until: day + days, ...(days >= 14 && random() < 0.5 ? { scar: SCARS[part] } : {}) };

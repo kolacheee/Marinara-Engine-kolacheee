@@ -88,7 +88,7 @@ export function withWorldStoryDungeons<T extends GameWorld | null>(
           byHand: true,
         };
         places.push(town);
-        if (own) links.push(...linkBetween(game, own, town));
+        for (const to of roadsFrom(game, dungeon.at)) links.push(...linkBetween(game, to, town));
         continue;
       }
       places.push({
@@ -110,7 +110,24 @@ export function withWorldStoryDungeons<T extends GameWorld | null>(
   return { ...game, compiled: game.compiled ?? game.world, world: kept.world };
 }
 
-/** The one road a town the story added has, to the settlement nearest it. */
+/** The settlements a town the story added has a road to: the nearest, and up to two more that would be a long way round by
+ *  way of the others. (Sonnet fantasy playtest, 2026-12-25: a hamlet on the way to Orrinsby had one road, back to the
+ *  capital, and three days "down the road to Orrinsby" ended there.) */
+export function roadsFrom(game: GameWorld, at: WorldPoint): WorldPlace[] {
+  const away = (one: WorldPoint, other: WorldPoint) => Math.hypot(one.x - other.x, one.y - other.y);
+  const settled = game.world.places
+    .filter((place) => place.rank !== undefined)
+    .sort((a, b) => away(a.at, at) - away(b.at, at));
+  const roads = settled.slice(0, 1);
+  for (const place of settled.slice(1, 10)) {
+    if (roads.length > 2) break;
+    if (roads.every((road) => away(road.at, at) + away(road.at, place.at) > 1.5 * away(place.at, at)))
+      roads.push(place);
+  }
+  return roads;
+}
+
+/** One road between two settlements. */
 function linkBetween(game: GameWorld, from: WorldPlace, to: WorldPlace) {
   const { world, kit } = game;
   const terrain = worldTerrainEntries(kit);

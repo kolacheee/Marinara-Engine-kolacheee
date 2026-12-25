@@ -25,8 +25,21 @@ const INSIDE =
 /** What is only planned or asked about is not done yet, nor is what the sentence says after it. */
 const NOT_YET = /\b(?:tomorrow|later|if|unless|should|could|would|might|when|don't|do not|won't|not)\b/iu;
 
+/** Where a reply's last picture is set, when it names a building or a quarter: "[bg: Temple Row, Brightwater Reach, grey
+ *  dawn]". Most replies that stay in a town have that and no place tag (playtest, 2026-12-25). */
+function scenePlace(reply: string) {
+  const name = [...reply.matchAll(/\[bg:\s*([^\],]+)/giu)].at(-1)?.[1]?.trim();
+  return name &&
+    /^(?:the )?\p{Lu}/u.test(name) &&
+    /\s\p{Lu}[^\s]*$/u.test(name) &&
+    (TOLD_BUILDING.test(name) || QUARTER.test(name))
+    ? name
+    : undefined;
+}
+
 export function townTold(reply: string, asked: string): TownTold {
   const tag = lastGamePlace([reply]);
+  const scene = tag?.name ? undefined : scenePlace(reply);
   const mapped = [...reply.matchAll(/\[map_update:[^\]]*?\bnew_location\s*=\s*"([^"]+)"/giu)].at(-1)?.[1];
   const done = asked
     .replace(/"[^"]*"|“[^”]*”/gu, " ")
@@ -51,7 +64,7 @@ export function townTold(reply: string, asked: string): TownTold {
     : [];
   return {
     ...(stands.length ? { stands } : {}),
-    ...(tag?.name ? { place: tag.name } : {}),
+    ...(tag?.name ? { place: tag.name } : scene && !stands.length ? { place: scene } : {}),
     ...(tag?.name && tag.size ? { size: tag.size } : {}),
     toward: [mapped, going].flatMap((name) => (name?.trim() ? [name.trim()] : [])),
     inside: INSIDE.test(done.replace(/\b(?:out|back) into\b/giu, " ")),

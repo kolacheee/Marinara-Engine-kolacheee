@@ -163,6 +163,10 @@ for (const [place, size, is] of [
   ["Mill Road", undefined, false],
 ] as const)
   assert.equal(isToldOutside({ place, size, toward: [], inside: false, leaving: false }), is, place);
+// a turn that names its scene only in the picture's words
+assert.equal(townTold("[bg: Temple Row, Brightwater Reach, grey dawn]\\nBells.", "").place, "Temple Row");
+assert.equal(townTold("[bg: a quiet street, night]\\nRain.", "").place, undefined);
+assert.equal(townTold("[bg: Hollin's Mill, low cottage interior, firelit]", "").place, "Hollin's Mill");
 assert.equal(isTaggedBuilding("The Pump House", []), true);
 assert.equal(isTaggedBuilding("Pell's Net Shed", []), true);
 assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"]', "").size, "city_state");

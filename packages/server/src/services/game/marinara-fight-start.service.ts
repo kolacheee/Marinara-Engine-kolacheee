@@ -466,6 +466,7 @@ export function marinaraFightEnd(input: {
             input.hurts.difficulty,
             input.hurts.day,
             marinaraRandom(`${input.seed}:hurt:${normalizeCharacterLookupName(card.name)}`),
+            input.outcome === "defeat",
           )
         : null;
     if (hurt && withGameHurt(card, hurt, input.hurts!.day) !== card)
