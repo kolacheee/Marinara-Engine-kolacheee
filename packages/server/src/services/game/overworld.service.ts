@@ -120,6 +120,7 @@ import {
   worldTownHd2dKeptFromMetadata,
   worldTownHd2dKeptSchema,
   worldTownHd2dKeptWith,
+  worldMonuments,
   worldTownHd2dPlanned,
   worldTownHd2dSpec,
   worldTownHd2dSpotSchema,
@@ -3033,6 +3034,7 @@ export function createOverworld(db: DB) {
           const kept = worldTownHd2dPlanned(world) ? worldTownHd2dKeptFromMetadata(meta) : [];
           return kept.length ? { towns: Object.fromEntries(kept.map((each) => [each.settlementId, each.spec])) } : {};
         })(),
+        ...(present?.sagas?.length ? { monuments: Object.keys(worldMonuments(present)) } : {}),
         // Only when the story holds a place at a season (1.351).
         ...(Object.keys(seasons).length ? { seasons } : {}),
         // Only when the Game Master holds a place at night, dusk or day (environment.ts).

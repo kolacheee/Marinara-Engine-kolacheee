@@ -26,6 +26,7 @@ import { worldFaithsAt, worldFolkAndFaithLines, worldFolkOf } from "./faiths.js"
 import { worldAddedPeoples, worldPeopleLines, worldPeoples, worldPeoplesNear } from "./peoples.js";
 import { worldPlaceReach } from "./overworld.js";
 import { worldTrip } from "./sites.js";
+import { worldLegendLines } from "./legend.js";
 import { worldWarLines } from "./war.js";
 import { worldWaystones, worldWaystoneWords } from "./waystones.js";
 import {
@@ -562,7 +563,7 @@ export function worldWhereYouAreText(
         .join(", ")}${others.length > 6 ? " and others" : ""}. The player can use it at any time.`,
     );
   }
-  if (present) lines.push(...worldWarLines(game, present, home?.id));
+  if (present) lines.push(...worldWarLines(game, present, home?.id), ...worldLegendLines(game, present, home?.id));
   // The living world: the news that has reached here, and what is brewing near it.
   if (present) {
     const news = worldNewsHere(game, present, home?.id);

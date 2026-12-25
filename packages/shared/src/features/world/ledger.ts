@@ -39,6 +39,14 @@ import { worldCaravanEnds, worldCaravans } from "./roads.js";
 import { worldFrontEnds, worldWarAtStart, worldWarEnds, worldWarNow } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
+import {
+  worldDeedTold,
+  worldGrudgeNamed,
+  worldLegendFolded,
+  worldLegendInstructions,
+  type WorldGrudge,
+  type WorldSaga,
+} from "./legend.js";
 import { worldPeoples, type WorldPeopleTemper } from "./peoples.js";
 import { WORLD_PEOPLE_TEMPERS } from "../../schemas/world-brief.schema.js";
 import { WORLD_SUCCESSIONS } from "./chronicle.js";
@@ -126,6 +134,13 @@ export interface WorldLedgerEntry {
   clock?: string;
   caravan?: string;
   end?: string;
+  /** What people will tell of the party (legend.ts), how it is told, and how widely (`by`). */
+  legend?: string;
+  mood?: string;
+  /** Somebody who will not forgive the party: over what, a move they made, or `end` when it is settled. */
+  grudge?: string;
+  over?: string;
+  moved?: string;
   /** Only ever the first entry: the living world a session starts from (W11), folded on from. */
   from?: WorldFold;
 }
@@ -155,6 +170,9 @@ export interface WorldPresent extends WorldEngineState {
   deeds: Array<{ placeId: string; text: string }>;
   /** How many deeds the party has done: with its holdings, how far its word reaches. */
   renown: number;
+  /** What the party did that people tell, and who has not forgiven it (legend.ts). Missing from a fold made before them. */
+  sagas?: WorldSaga[];
+  grudges?: WorldGrudge[];
   /** The places the party took, and for which group. */
   taken: Record<string, string>;
   /** The named people who died in play, in order, and their successors when the story named them; the
@@ -309,6 +327,11 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "clock",
       "caravan",
       "end",
+      "legend",
+      "mood",
+      "grudge",
+      "over",
+      "moved",
     ] as const) {
       const value = values.get(key);
       if (value) (entry as Record<string, string>)[key] = value;
@@ -333,6 +356,20 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
     }
     if (entry.clock !== undefined) {
       if (!/^\d{1,6}$/u.test(entry.clock)) return refuse("unreadable");
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    if (entry.legend !== undefined || entry.grudge !== undefined) {
+      if (entry.place) {
+        const place = placeName(entry.place);
+        if (place) entry.place = place;
+        else delete entry.place;
+      }
+      if (entry.grudge !== undefined) {
+        const known = worldGrudgeNamed(present, entry.grudge);
+        entry.grudge = known?.who ?? groupName(entry.grudge) ?? entry.grudge;
+        if (known ? !entry.over && !entry.moved && !entry.end : !entry.over) return refuse("unreadable");
+      }
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -768,6 +805,10 @@ function foldPresent(
       }
       continue;
     }
+    if (entry.legend !== undefined || entry.grudge !== undefined) {
+      worldLegendFolded(present, entry, worldSettlementOf(game, worldPlaceId(entry.place))?.id ?? partyAt);
+      continue;
+    }
     if (entry.arrived !== undefined) {
       const at = worldSettlementOf(game, worldPlaceId(entry.place))?.id;
       if (!at || !entry.origin || (entry.arrived !== "refugees" && entry.arrived !== "settlers")) continue;
@@ -902,6 +943,7 @@ function foldPresent(
         record(entry.place, `It fell to ruin${note}.`);
         break;
     }
+    worldDeedTold(present, entry, worldSettlementOf(game, worldPlaceId(entry.place))?.id ?? partyAt);
   }
   present.prosperity = Object.fromEntries(
     Object.entries(present.fortune).map(([id, fortune]) => [id, worldFortuneBand(fortune)]),
@@ -945,6 +987,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
     `- A named person of this world dies: [world: died="Their full name" place="Where they lived" note="how"]. Someone steps into their work and house; name them with successor="Full name" relation="${WORLD_SUCCESSIONS.join('" | "')}", or leave it and the world names them.`,
     `- People come to a settlement: [world: arrived="refugees" origin="where they came from" place="Name"], or arrived="settlers".`,
     ...worldHomesInstructions(),
+    ...worldLegendInstructions(),
     `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town or a short wait. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
     `- Food or goods the party is paid or given to carry away go into its bags with an [inventory: action="add" ...] tag: told only in words, the party never has them. A meal eaten on the spot needs no tag; say plainly that they eat.`,
     ...(kindsOn.length

@@ -1155,12 +1155,16 @@ function* raiseWorld(spec, day, season, arriveAt) {
     addLight(x, 2.2, z, day ? 0 : 4.2, 7.5, LC, 2); solids.push([x - .12, z - .12, x + .12, z + .12]); };
   const clearAt = (x, z, rr) => WALKK.has(at(Math.floor(x), Math.floor(z))) && !awn.has(I(Math.floor(x), Math.floor(z))) && !solids.some((b) => x + rr > b[0] && x - rr < b[2] && z + rr > b[1] && z - rr < b[3]) && !P.gates.some((G) => Math.hypot(x - G.cx, z - G.cy) < 4.5) && Math.hypot(x - P.start[0] - .5, z - P.start[1] - .5) > 2;
   if (sq) for (const [x, z] of [[sq.x0 + 1.2, sq.y1 - .5], [sq.x1 - 1.2, sq.y1 - .6], [fx - 3, fz - 2.5], [sq.x1 - 1.2, sq.y0 + 1.5], [sq.x0 + 1.2, sq.y0 + 1.5]]) if (at(Math.floor(x), Math.floor(z)) === 'square' && clearAt(x, z, .6) && !inGh(x, z, 1)) lamp(x, z);
+  // the middle of the square's own ground nearest the market
+  const midSq = [0, 0]; { let held = 0; if (S.feast || S.statue) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square' && Math.hypot(x - P.mx - 1, y - P.ey) < 12) { midSq[0] += x + .5; midSq[1] += y + .5; held++; }
+    if (held) { midSq[0] /= held; midSq[1] /= held; } }
+  // a statue to the party, where it did the town great good (world/legend.ts): on open ground as near the middle as it fits
+  if (S.statue) { let best = null; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const d = Math.hypot(x + .5 - midSq[0], y + .5 - midSq[1]);
+      if (at(x, y) === 'square' && (!best || d < best[2]) && clearAt(x + .5, y + .5, .9) && !inGh(x + .5, y + .5, 1) && !nearDoor(x + .5, y + .5, 2.2)) best = [x + .5, y + .5, d]; }
+    if (best) place('statue', best[0], best[1], 0, 1.15); }
   // a feast day (the calendar, 2026-12-25): poles about the middle of the square, strings of flags and lanterns between them
   if (S.feast) { const CL = ['cloth_red', 'cloth_ochre', 'cloth_teal', 'cloth_green', 'cloth_linen'], poles = [];
-    const mid = [0, 0]; let held = 0;   // the middle of the square's own ground nearest the market
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square' && Math.hypot(x - P.mx - 1, y - P.ey) < 12) { mid[0] += x + .5; mid[1] += y + .5; held++; }
-    if (held) { mid[0] /= held; mid[1] /= held; }
-    for (let R = 3; R <= 9 && poles.length < 8; R += 1.5) for (let k = 0; k < 10 && poles.length < 8; k++) { const a = k * Math.PI / 5 + R, x = mid[0] + Math.cos(a) * R, z = mid[1] + Math.sin(a) * R;
+    for (let R = 3; R <= 9 && poles.length < 8; R += 1.5) for (let k = 0; k < 10 && poles.length < 8; k++) { const a = k * Math.PI / 5 + R, x = midSq[0] + Math.cos(a) * R, z = midSq[1] + Math.sin(a) * R;
       if (at(Math.floor(x), Math.floor(z)) !== 'square' || !clearAt(x, z, .35) || inGh(x, z, .6) || nearDoor(x, z, 1.2) || poles.some(([b, c]) => Math.hypot(b - x, c - z) < 2.4)) continue;
       group(() => { cube('beam', x - .05, 0, z - .05, x + .05, 3.1, z + .05, 16, 16, ''); for (let i = 0; i < 6; i++) cube(CL[poles.length % 5], x - .06, .3 + i * .5, z - .06, x + .06, .5 + i * .5, z + .06, 16, 16, ''); geo(CL[(poles.length + 1) % 5], new THREE.SphereGeometry(.12, 8, 6), new THREE.Matrix4().makeTranslation(x, 3.2, z)); });
       solids.push([x - .1, z - .1, x + .1, z + .1]); poles.push([x, z]); }
@@ -2295,7 +2299,7 @@ function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k 
 const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, talkIndoors, fillRoom, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
 setWeather(S.weather || 'clear');
 
-Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, hq: opts.hq ?? S.hq });
+Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, hq: opts.hq ?? S.hq });
 S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 load(opts.arriveAt || null);
@@ -2303,8 +2307,8 @@ if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fet
 const api = {
   S, __in, __walk, get world() { return world; }, get inside() { return IN; },
   setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
-  // A feast day begins or ends: the square is decked, or cleared again.
-  setFeast(on) { if (!!on !== S.feast) { S.feast = !!on; if (world && !IN) load(world.lead.cell); } },
+  // A feast day begins or ends: the square is decked, or cleared again. A statue to the party goes up in it.
+  setFeast(on, statue) { if (!!on !== S.feast || !!statue !== S.statue) { S.feast = !!on; S.statue = !!statue; if (world && !IN) load(world.lead.cell); } },
   setSeason(s) { if (s && s !== S.season && world) { S.season = s; load(world.lead.cell); } },
   setWeather(w) { setWeather(w || 'clear'); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },

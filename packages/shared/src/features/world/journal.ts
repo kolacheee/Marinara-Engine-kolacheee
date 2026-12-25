@@ -18,6 +18,7 @@ import {
 } from "./ledger.js";
 import type { WorldPlace } from "./compile.js";
 import { worldTravelDays } from "./engine.js";
+import { worldDeedsPast, worldMonuments, worldTalesHere } from "./legend.js";
 import { worldWarFronts, worldWarNow } from "./war.js";
 
 export interface WorldJournal {
@@ -36,6 +37,12 @@ export interface WorldJournal {
   brewing: Array<{ groups: [string, string]; weeks: number; close: boolean }>;
   /** The war going on or coming, as far as word of it has reached the party (war.ts). */
   war?: WorldWarHeard;
+  /** What is told of the party where it is, and whether the tale has grown on its way (legend.ts). */
+  tales: Array<{ text: string; grown: boolean }>;
+  /** Where a monument to the party stands, and for what. */
+  monuments: Array<{ place: string; text: string }>;
+  /** Who has not forgiven the party, and what for. */
+  grudges: Array<{ who: string; over: string }>;
   /** The past any local would tell, oldest first. */
   past: string[];
   /** The world's story's objectives the player can see, when it has a story. */
@@ -139,6 +146,18 @@ export function worldJournal(game: GameWorld, present: WorldPresent, at: { name?
         weeks,
         close: ripe,
       })),
-    past: worldNotablePast(worldHistory(game), PAST).map(worldHistoryLine),
+    tales: worldTalesHere(game, present, home?.id, 5).map(({ saga, told }) => ({
+      text: saga.text,
+      grown: told !== "true",
+    })),
+    monuments: Object.entries(worldMonuments(present)).flatMap(([id, text]) => {
+      const where = nameOf(id);
+      return where ? [{ place: where, text }] : [];
+    }),
+    grudges: (present.grudges ?? []).filter((each) => !each.settled).map(({ who, over }) => ({ who, over })),
+    past: [
+      ...worldNotablePast(worldHistory(game), PAST).map(worldHistoryLine),
+      ...worldDeedsPast(present).map((saga) => saga.text),
+    ],
   };
 }

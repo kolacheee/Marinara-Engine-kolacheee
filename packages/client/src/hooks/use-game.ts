@@ -1245,6 +1245,8 @@ export interface OverworldState {
   towns?: Record<string, WorldTownHd2dSpec>;
   /** Towns with a building the story placed beside another (fork): their named buildings, for the map's plan. */
   townPlaced?: Record<string, Array<{ name?: string; role?: string; use?: string; kind?: string; near?: string }>>;
+  /** The towns with a statue to the party in the square (world/legend.ts). */
+  monuments?: string[];
   /** The places the story holds at a season whatever the day (1.351), by place id; none: the day's. */
   seasons?: Record<string, WorldSeason>;
   /** Places the Game Master holds at night, dusk or day (environment.ts), by place id (`*` everywhere). */

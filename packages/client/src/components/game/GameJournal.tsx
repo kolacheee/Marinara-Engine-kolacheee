@@ -1180,6 +1180,39 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
             ))
           : nothing,
       )}
+      {shown.tales?.length
+        ? section(
+            localizeUi("game.legend.tales"),
+            shown.tales.map((each, index) => (
+              <div key={index} className={row}>
+                {each.text}
+                {each.grown ? <div className="text-white/45">{localizeUi("game.legend.grown")}</div> : null}
+              </div>
+            )),
+          )
+        : null}
+      {shown.monuments?.length
+        ? section(
+            localizeUi("game.legend.monuments"),
+            shown.monuments.map((each) => (
+              <div key={each.place} className={row}>
+                <span className="text-white/45">{each.place}</span>
+                <div>{each.text}</div>
+              </div>
+            )),
+          )
+        : null}
+      {shown.grudges?.length
+        ? section(
+            localizeUi("game.legend.grudges"),
+            shown.grudges.map((each) => (
+              <div key={each.who} className={row}>
+                <span className="text-white/85 first-letter:uppercase">{each.who}</span>
+                <div>{each.over}</div>
+              </div>
+            )),
+          )
+        : null}
       {section(
         localizeUi("ui.game.worldview.past"),
         shown.past.length

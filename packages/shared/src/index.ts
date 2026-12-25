@@ -140,6 +140,7 @@ export * from "./features/world/world-travel.js";
 export * from "./features/world/ledger.js";
 export * from "./features/world/engine.js";
 export * from "./features/world/war.js";
+export * from "./features/world/legend.js";
 export * from "./features/world/roads.js";
 export * from "./features/world/calendar.js";
 export * from "./features/world/dearth.js";

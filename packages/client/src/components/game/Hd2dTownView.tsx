@@ -341,6 +341,8 @@ export function Hd2dTownView({
     () => !!time && !!settlementId && worldFestivalsOn(game, time.day, settlementId).length > 0,
     [game, settlementId, time?.day],
   );
+  // A statue to the party, where it did a town great good (world/legend.ts).
+  const statue = !!settlementId && !!overworld?.monuments?.includes(settlementId);
   // The weather where the party stands: the Game Master's hold on this town, else the chat's, else a hold on
   // the whole world. Drawn in the scene (sky, light, fog, what falls, fewer people out) and shown in the corner.
   const heldWeather = overworld?.weathers;
@@ -355,8 +357,8 @@ export function Hd2dTownView({
   const shopShut = stallShut || (shutNow && !allNight);
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
-  const live = useRef({ hour, day, season, feast, canWalk, town, spots, sceneWeather, partySheets });
-  live.current = { hour, day, season, feast, canWalk, town, spots, sceneWeather, partySheets };
+  const live = useRef({ hour, day, season, feast, statue, canWalk, town, spots, sceneWeather, partySheets });
+  live.current = { hour, day, season, feast, statue, canWalk, town, spots, sceneWeather, partySheets };
 
   const keepSpot = useCallback(() => {
     const at = apiRef.current?.position();
@@ -591,6 +593,7 @@ export function Hd2dTownView({
           day: live.current.day,
           season: live.current.season,
           feast: live.current.feast,
+          statue: live.current.statue,
           weather: live.current.sceneWeather,
           clock: false,
           hq: !weakDevice(),
@@ -794,8 +797,8 @@ export function Hd2dTownView({
     apiRef.current?.setSeason(season);
   }, [season]);
   useEffect(() => {
-    apiRef.current?.setFeast(feast);
-  }, [feast]);
+    apiRef.current?.setFeast(feast, statue);
+  }, [feast, statue]);
   useEffect(() => {
     apiRef.current?.setWeather(sceneWeather);
   }, [sceneWeather]);
