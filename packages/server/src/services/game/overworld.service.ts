@@ -132,6 +132,7 @@ import {
   worldCaravans,
   worldDearthLine,
   worldDearthTimes,
+  worldSeasonGoods,
   worldTownDearth,
   worldTownTaste,
   worldWarHeard,
@@ -1283,6 +1284,13 @@ export function createOverworld(db: DB) {
       if (owned.some((each) => each.toLowerCase() === name.toLowerCase())) continue;
       const cost = Math.max(1, Math.round(price * dayFood));
       goods.push({ supply: "recipe", name, price: cost, said: worldHomeSaid(cost, money.family) });
+    }
+    // What the fields and the water give now, on the food stalls (market.ts).
+    for (const { item, worth } of online ? [] : worldSeasonGoods(world, town, day)) {
+      if (goods.some((each) => each.name.toLowerCase() === item.toLowerCase())) continue;
+      const cost = Math.max(1, Math.round(worth * dayFood));
+      const trade = /\b(?:leaf|orchid)$/iu.test(item) ? "sundry" : "meal";
+      goods.push({ supply: "ware", trade, name: item, price: cost, said: worldHomeSaid(cost, money.family) });
     }
     // Everything else with a price, by the trade that sells it (shop-wares.ts).
     const same = (name: string) => name.toLowerCase().replace(/s$/u, "");

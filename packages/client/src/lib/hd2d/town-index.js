@@ -19,7 +19,7 @@ const WANTS = [
   [/hospital|healer|infirm|apothec|clinic|alms/, /hospital|almshouse|leper/],
   [/school|library|college|academ|scholar|study/, /school|college/],
   [/barrack|garrison|watch|gaol|jail|prison|guard|keep|castle/, /castle|towerhouse|keep|gate/],
-  [/warehouse|granary|store/, /warehouse|barn/],
+  [/warehouse|granary|godown|store/, /warehouse|barn/],
   [/tanner|leather/, /tannery/],
   [/miller|mill/, /windmill|mill/],
   [/baker|bakery/, /bakehouse/],
@@ -29,7 +29,7 @@ const WANTS = [
   [/weaver|cloth|draper/, /clothhall|tenter/],
   [/mint|coin|money/, /mint|bourse/],
   [/merchant|trader|exchange/, /bourse|clothhall|warehouse/],
-  [/hall|council|mayor|guild|court|seat|elder/, /guildhall|townhall|hall/],
+  [/hall|council|mayor|guild|court|seat|elder|yamen|magistrate/, /guildhall|townhall|hall/],
 ];
 
 /** A label in running text: lower case, but a saint's name keeps its capitals. */
