@@ -129,6 +129,22 @@ export function applyMarinaraMendTags(
   return { cards: touched ? next : null, content: content.replace(MEND_TAG, "").replace(/[ \t]+\n/g, "\n") };
 }
 
+/** A lost fight is lived through: whoever the telling leaves at nothing wakes with a quarter of their health (Sonnet
+ *  fantasy playtest, 2026-12-25: captured and awake at 0 HP). Null when nobody needed it. */
+export function wakenMarinaraParty(cards: readonly Record<string, unknown>[]): Record<string, unknown>[] | null {
+  let touched = false;
+  const next = cards.map((card) => {
+    const progression = readMarinaraCardProgression(card.marinara);
+    const vitals = readMarinaraVitals(card);
+    if (!progression || !vitals || typeof card.name !== "string") return card;
+    const least = Math.floor(marinaraPartyFighter(card.name, card.name, progression).maxHp * 0.75);
+    if (vitals.hpLost <= least) return card;
+    touched = true;
+    return withMarinaraVitals(card, healedMarinaraVitals(vitals, { hpLost: least, mpLost: vitals.mpLost }));
+  });
+  return touched ? next : null;
+}
+
 /** What the Engine keeps of a fight's own unit on the Classic Marinara one it becomes. */
 function kept(unit: Combatant): Partial<Combatant> {
   const {

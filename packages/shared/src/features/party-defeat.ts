@@ -1,6 +1,7 @@
 // A lost fight is a turn in the story, not its end (the owner, 2026-12-25: "death shouldn't be the only possible
 // outcome. What about story-based alternatives, capture, imprisonment, or otherwise?"). The Engine picks a fate that
 // fits whoever won, another one each time, and the Game Master tells it or one the story asks for more.
+import { PARTY_HELD_PROMPT } from "./party-held.js";
 
 /** Who beat the party, as far as their names say. */
 export type PartyVictor = "beast" | "law" | "raider" | "uncanny" | "machine" | "people";
@@ -119,6 +120,7 @@ export function partyDefeatLine(options: {
       : `What could follow from these foes: ${fate}. Tell that, or another fate (capture, prison, ransom, robbery, a debt, a rescue, being left for dead) that follows better from who won, what they want and what the party was after.${fate === RESCUED ? "" : " Not a kind stranger who found them and carried them home."}`,
     'Make it cost something that can be won back: write what is taken with [inventory: action="remove" ...], never all they own, and know who has it.',
     'Write the time that passed with [world: hours="N"] or [world: days="N"], where they are now with [place: name="..."] (for a hideout, a den or a prison to break out of room by room, [map: kind="dungeon" name="..."] instead), and [mend: who="party" amount="half"] if they were cared for or lay a night.',
+    PARTY_HELD_PROMPT,
     "Keep the main story going: the foes' side gets ahead by it, and the party learns something it did not know.",
     "End on the party awake with at least two ways forward to choose from (escape, bargain, wait, call for help). Do not play the way out for them.",
   ].join(" ");

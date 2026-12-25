@@ -76,6 +76,8 @@ import {
 import { passGameInventoryTime } from "./game-inventory.service.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { partyHeld } from "./party-held.service.js";
+import { worldViewOutOf } from "./story-dungeons.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { ensureGameMapId, getGameMapId, getGameMapsFromMeta, withActiveGameMapMeta } from "./map-position.service.js";
 import { buildMapGenerationPrompt, normalizeMapGenerationContext } from "./map.service.js";
@@ -381,6 +383,8 @@ export function createGamePlaces(db: DB) {
     // Who holds the place (dungeon spawns): walking in on them stops the walk where they catch the party,
     // and the fight starts there (owner 2026-11-16: enemies catching up with the party start combat).
     const chat = await chats.getById(chatId);
+    const held = await partyHeld(db, chatId);
+    if (held) return held;
     const before = chat ? parseMeta(chat.metadata) : null;
     const here =
       before && gameDungeonMapFromMetadata(before)
@@ -479,6 +483,8 @@ export function createGamePlaces(db: DB) {
 
   const leaveDungeonMap = async (chatId: string, body: z.infer<typeof gameRouteMapLeaveBodySchema>) => {
     const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    const world = chat?.mode === "game" ? await loadGameWorld(db, chatId, parseMeta(chat.metadata)) : null;
     let left: string | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       const kept = gameDungeonMapFromMetadata(fresh);
@@ -489,7 +495,12 @@ export function createGamePlaces(db: DB) {
         throw Object.assign(new Error("The way out is elsewhere."), { statusCode: 400 });
       }
       left = kept.name;
-      return { gameDungeonMap: null, gameDungeonWalk: null, gameDungeonLeft: kept.name };
+      return {
+        gameDungeonMap: null,
+        gameDungeonWalk: null,
+        gameDungeonLeft: kept.name,
+        ...worldViewOutOf(world, kept.name, fresh),
+      };
     });
     if (!updated || !left) return new GameRouteRefusal(404, { error: "Chat not found" });
     return { left };

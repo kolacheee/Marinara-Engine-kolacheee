@@ -1,6 +1,10 @@
 // One generation from the request to its last event (#10605): the chat's checks, the prompt, the agents, the reply
 // and the work after it. routes/generate.routes.ts registers the routes and passes in the registries it shares.
-import { applyMarinaraMendTags, marinaraRestMinutes } from "../game/marinara-fight-start.service.js";
+import {
+  wakenMarinaraParty,
+  applyMarinaraMendTags,
+  marinaraRestMinutes,
+} from "../game/marinara-fight-start.service.js";
 import { isDeepStrictEqual } from "../../platform/deep-equal.js";
 import {
   characterDepthPeekBlocks,
@@ -340,7 +344,7 @@ import {
   gamePartyLevel,
   gameTrapSkills,
 } from "../game/dungeon-spawns.service.js";
-import { keepStoryDungeons, storyDungeonPlace } from "../game/story-dungeons.service.js";
+import { keepStoryDungeons, storyDungeonPlace, worldViewOutOf } from "../game/story-dungeons.service.js";
 import {
   findExistingSceneBackground,
   matchLibraryBackgroundForLocation,
@@ -12111,6 +12115,28 @@ export function createGenerationRunner(
             }
             if (mendedCards) sendSseEvent(reply, { type: "metadata_patch", data: { gameCharacterCards: mendedCards } });
           }
+          // A lost fight told with nobody cared for: they are awake all the same, and not at nothing.
+          else if (
+            chatMode === "game" &&
+            !input.impersonate &&
+            chatMeta.gameRuleset == null &&
+            /^OUTCOME: DEFEAT\b/mu.test(input.userMessage ?? "") &&
+            fullResponse.trim()
+          ) {
+            let woken: Record<string, unknown>[] | null = null;
+            await chats.patchMetadata(input.chatId, (current) => {
+              const changed = new Map(
+                wakenMarinaraParty(activeGamePartyCards(current))?.map((card) => [card.name, card]) ?? [],
+              );
+              woken = changed.size
+                ? (current.gameCharacterCards as Record<string, unknown>[]).map(
+                    (card) => changed.get(card.name) ?? card,
+                  )
+                : null;
+              return woken ? { gameCharacterCards: woken } : {};
+            });
+            if (woken) sendSseEvent(reply, { type: "metadata_patch", data: { gameCharacterCards: woken } });
+          }
           let rulesetClocksAfterTurn: RulesetClocks | undefined;
           if (turnSheetContext?.definition.clocks) {
             const clockTurn = applyClockCommandTags(
@@ -13397,6 +13423,7 @@ export function createGenerationRunner(
                 let before: { map: unknown; view: unknown } | undefined;
                 // A building laid out to a plan reads its fate and land from the world, its traps from the rules.
                 const mapWorld = last && !last.leave ? await loadGameWorld(db, input.chatId, chatMeta) : null;
+                const leaveWorld = last?.leave ? await loadGameWorld(db, input.chatId, chatMeta) : null;
                 const planContext =
                   last && !last.leave
                     ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: last.name })
@@ -13420,7 +13447,11 @@ export function createGenerationRunner(
                   if (last?.leave) {
                     if (current) {
                       before = { map: current, view: fresh.gameDungeonView ?? null };
-                      Object.assign(patch, { gameDungeonMap: null, gameDungeonWalk: null });
+                      Object.assign(patch, {
+                        gameDungeonMap: null,
+                        gameDungeonWalk: null,
+                        ...worldViewOutOf(leaveWorld, current.name, fresh),
+                      });
                     }
                   } else if (last && current?.name.toLowerCase() !== last.name.toLowerCase()) {
                     // A map the party is already on is kept as it stands: the Game Master may name it again.

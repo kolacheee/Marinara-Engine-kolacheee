@@ -1,4 +1,4 @@
-import { STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
+import { PARTY_HELD_PROMPT, STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
 import type {
   RulesetClocks,
   GameActiveState,
@@ -2527,6 +2527,7 @@ export function buildGmFormatReminder(
       `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. If you're planning to use [state: combat], this one ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. When the player attacks somebody, that fight happens: tell how it breaks out and end the turn with [state: combat]. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight.`,
       `- [reputation: npc="Name" action="helped"] - when an NPC's tracked stance changes because of what happened. When two tracked people share a name, add the one you mean: id="..." as listed.`,
       STORY_PLOT_INSTRUCTION,
+      `- ${PARTY_HELD_PROMPT}`,
       `- [party_change: character="Exact Character Name" change="add|remove"] - only when someone truly joins or leaves the party. Use remove when a party member dies, permanently departs, or is no longer traveling with the player.`,
       ...(ctx.mrpg
         ? [

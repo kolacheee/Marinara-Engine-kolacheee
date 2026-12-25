@@ -225,6 +225,7 @@ import { starveGameRulesetParty } from "./game-item-use.service.js";
 import { gameRepliesBefore, type GameMarketDearth } from "./game-market.service.js";
 import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { partyHeld } from "./party-held.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { restMarinaraVitals } from "./marinara-fight-start.service.js";
 import {
@@ -2613,6 +2614,8 @@ export function createOverworld(db: DB) {
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
+    const held = await partyHeld(db, chatId);
+    if (held) return held;
     const found = world ? await townOf(chatId, meta, world) : null;
     if (!found) return new GameRouteRefusal(400, { error: "The party is not in a town." });
     const spot = to === WORLD_TOWN_SPOT;
@@ -3049,6 +3052,8 @@ export function createOverworld(db: DB) {
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
     if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
+    const held = await partyHeld(db, chatId);
+    if (held) return held;
     const { here, walk, locks } = await overworldPlace(chatId, meta, world);
     if (locks.has(to)) return new GameRouteRefusal(400, { error: "That place is closed to the party for now." });
     const ownMeans = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
@@ -3189,6 +3194,8 @@ export function createOverworld(db: DB) {
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
     if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
+    const held = await partyHeld(db, chatId);
+    if (held) return held;
     const { here, walk, at: stoodAt, told, locks } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
@@ -3359,6 +3366,8 @@ export function createOverworld(db: DB) {
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
     if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
+    const held = await partyHeld(db, chatId);
+    if (held) return held;
     if (body.kind === "job") return overworldHandIn(chatId, meta, world, body.job);
     if (body.kind === "work") return overworldWork(chatId, meta, world);
     if (body.kind === "waystone") return overworldWaystone(chatId, meta, world, body);

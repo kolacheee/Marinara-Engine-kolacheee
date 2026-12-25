@@ -2,11 +2,14 @@
 import assert from "node:assert/strict";
 import {
   PARTY_DEFEAT_FATES,
+  createMarinaraProgression,
   lostFightsIn,
   partyDefeatLine,
+  partyHeldBy,
   partyVictor,
   stripGameRewardPromptLine,
 } from "../../../packages/shared/src/index.js";
+import { wakenMarinaraParty } from "../../../packages/server/src/services/game/marinara-fight-start.service.js";
 
 for (const [foes, victor] of [
   [["Wolf", "Old Grey Wolf"], "beast"],
@@ -38,4 +41,25 @@ assert.match(partyDefeatLine({ foes: ["Knight"], before: 0, seed: "x", yielded: 
 const recap = `OUTCOME: DEFEAT (after 3 rounds)\nParty: Lin (0/30 HP)\n${raiders[0]}`;
 assert.equal(stripGameRewardPromptLine(recap), "OUTCOME: DEFEAT (after 3 rounds)\nParty: Lin (0/30 HP)");
 assert.equal(lostFightsIn([recap, "OUTCOME: VICTORY (after 1 round)", `*Beaten.*\n\n[combat_result]\n${recap}`]), 2);
+
+// Tied up is tied up for as long as the replies say so, and no longer.
+assert.match(raiders[0]!, /\[held: "/u);
+assert.equal(partyHeldBy('You wake bound. [world: hours="6"] [held: "the Lantern knights"]'), "the Lantern knights");
+assert.equal(partyHeldBy('[held: by="a locked grate"]'), "a locked grate");
+assert.equal(partyHeldBy('The cords fall away. [held: "no"]'), undefined);
+assert.equal(partyHeldBy("The cords fall away."), undefined);
+
+// Nobody wakes from a lost fight at nothing; who is better off stays as they are.
+{
+  const card = (name: string, hpLost: number) => ({
+    name,
+    marinara: createMarinaraProgression({ seed: name, primary: "blade", temperament: "reckless" }),
+    marinaraVitals: { hpLost, mpLost: 2 },
+  });
+  const woken = wakenMarinaraParty([card("Lin", 999), card("Bo", 1)])!;
+  const lost = woken.map((each) => (each.marinaraVitals as { hpLost: number }).hpLost);
+  assert.ok(lost[0]! > 1 && lost[0]! < 999, "Lin is up again");
+  assert.equal(lost[1], 1);
+  assert.equal(wakenMarinaraParty([card("Bo", 1)]), null);
+}
 console.log("party-defeat: ok");

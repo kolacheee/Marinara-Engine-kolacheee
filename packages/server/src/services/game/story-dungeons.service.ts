@@ -157,6 +157,18 @@ export async function keepStoryDungeons(
 
 const same = (one: string, other: string) => one.trim().toLowerCase() === other.trim().toLowerCase();
 
+/** Out of a dungeon that lies in the country, the party stands on the map, not in the streets of whatever town is near
+ *  (Sonnet fantasy playtest, 2026-12-25: it climbed out of a barrow into a town it had not been to). One of the town's own,
+ *  a sewer or a cellar, comes out in the town. */
+export function worldViewOutOf(
+  world: GameWorld | null,
+  name: string,
+  meta: Record<string, unknown>,
+): { gameWorldView?: "overworld" } {
+  const place = world ? worldPlaceByName(world.world, name) : undefined;
+  return meta.gameWorldView === "town" && place && worldIsSite(world!, place.id) ? { gameWorldView: "overworld" } : {};
+}
+
 /** The id of the map place a dungeon the Game Master names is, when it is one the story made. */
 export function storyDungeonPlace(world: GameWorld | null, name: string): string | undefined {
   const place = world ? worldPlaceByName(world.world, name) : undefined;
