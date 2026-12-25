@@ -605,8 +605,17 @@ export function Hd2dTownView({
         const homes = housed(live.current.town?.homes);
         const plots = new Map<number, string>();
         for (const home of homes) if (home.key?.startsWith("p")) plots.set(Number(home.key.slice(1)), home.words);
+        // A building the story had given a door, then let to the party, stays at that door (Sonnet post-apocalyptic
+        // playtest, 2026-12-25: the rented net shed was entered as a public shop full of strangers).
+        const doorsTold = readToldDoors(chatId, settlementId).map(([key, name]) => [key, name] as const);
+        for (const home of homes) {
+          const door = home.key ? undefined : townDoorNamed(home.words, doorsTold);
+          const plot = door && /^p\d+$/u.test(door) ? Number(door.slice(1)) : null;
+          if (plot !== null && !plots.has(plot)) plots.set(plot, home.words);
+        }
         let earlyIndex: Hd2dTownIndex | null = null;
-        const keyless = homes.filter((home) => !home.key);
+        const settled = new Set(plots.values());
+        const keyless = homes.filter((home) => !home.key && !settled.has(home.words));
         if (keyless.length) {
           earlyIndex = indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
           for (const found of indexLib.homeLots(earlyIndex, keyless, chron, [...plots.keys()])) {
@@ -942,7 +951,8 @@ export function Hd2dTownView({
     const inside = told.inside || tagged || stood.length > 0;
     for (const name of here ? [...stood, ...told.toward] : [told.place!, ...told.toward]) {
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
-      let key = townDoorNamed(name, doors);
+      // the party's own place first, whatever else goes by that name
+      let key = townDoorNamed(name, [...homeWordsRef.current]) ?? townDoorNamed(name, doors);
       const placing = placingRef.current;
       if (
         !key &&
