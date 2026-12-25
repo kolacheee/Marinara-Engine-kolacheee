@@ -354,6 +354,7 @@ export function dressed(kit, L, make, me) {
     if (hex(L.beltColor)) col.sash = L.beltColor;
   }
   if (hex(L.cloakColor)) col.accent = L.cloakColor;
+  if (hex(L.underColor)) col.linen = L.underColor;
   if (hex(L.wrapColor)) col.linen = L.wrapColor;
   if (hex(L.frontColor)) col.accent = L.frontColor;
   if (hex(L.shoeColor)) col.shoe = L.shoeColor;

@@ -4,7 +4,7 @@ import { equippedWeapon } from "../../lib/equipped-weapon";
 import { figureLook, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
-import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold } from "../../lib/told-look";
+import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
 import { useTellings } from "../../hooks/use-tellings";
 import { memberClass } from "./menu/member-bars";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
@@ -15118,6 +15118,10 @@ function GameSurfaceComponent({
     const npc = npcs.find((each) => each.name.trim().toLowerCase() === wanted);
     // what the game keeps of them, then what the story told, then what their name says
     const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
+    // a cast list the model wrote before the game is only its plan: the story's own words come first ("silver-haired" was
+    // told with "a grey streak through her dark curls", Sonnet modern playtest, 2026-12-25)
+    if (!npc?.imageAppearance && npc?.descriptionSource === "model")
+      return withTold(lookTold({ ...(known.fem === undefined ? {} : { fem: known.fem }) }, tellingOf(name)), known);
     return lookTold(known, tellingOf(name));
   };
   // The new screens (components/game/GameHud.tsx): the story is a window over the walking view.

@@ -163,6 +163,19 @@ function shownBefore(name: string, story: readonly string[]): string {
       const back = before.findLastIndex((sentence) => STEPS_UP.test(sentence));
       if (back >= 0) return STEPS_UP.exec(before[back]!)![1]!.trim();
     }
+    // "A woman in her fifties runs it, ...": and then some more of what she does, with nobody else about
+    const self = new RegExp(`(?<!\\p{L})(?:${words.join("|")})(?!\\p{L})`, "iu");
+    const back = before.findLastIndex((sentence) => STEPS_UP.test(sentence));
+    if (
+      back >= 0 &&
+      !/\b(?:leaves|leaving|ha[ds] left|passes|gone|hurries (?:off|away)|walks (?:off|out|away|past))\b/i.test(
+        before[back]!,
+      ) &&
+      /\b(?:he|she)\b/i.test(before[back + 1] ?? "") &&
+      back < before.length - 1 &&
+      !before.slice(back).some((sentence) => peopleIn(sentence, self).some((each) => !each.own))
+    )
+      return STEPS_UP.exec(before[back]!)![1]!.trim();
     // "Behind the counter, a heavyset woman looks up."
     const last = (before[at] ?? "").replace(
       /^\s*(?:behind|at|in|on|inside|across|near|beside|under|by|from|beyond)\s[^,]{1,60},\s(?=an?\s)/i,
@@ -239,7 +252,7 @@ export const toldFem = (name: string, story: readonly string[]): boolean | undef
 
 /** Parts told together: whoever is known in a coat keeps its colour when a red shirt is told of later. */
 const TOGETHER: ReadonlyArray<ReadonlyArray<keyof FigureLook>> = [
-  ["top", "topColor", "trimColor", "frontColor"],
+  ["top", "topColor", "underColor", "trimColor", "frontColor"],
   ["bottom", "bottomColor"],
   ["hat", "hatColor"],
   ["belt", "beltColor"],

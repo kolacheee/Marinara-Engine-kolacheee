@@ -14,6 +14,8 @@ export interface FigureLook {
   hairColor?: string;
   /** A second colour in the hair: a dyed streak, highlights or tips. */
   hairStreak?: string;
+  /** What shows at the arms of a sleeveless vest. */
+  underColor?: string;
   beard?: string;
   top?: string;
   topColor?: string;
@@ -101,7 +103,7 @@ const DYE: ReadonlyArray<readonly [RegExp, string]> = [
   ...HAIR,
 ];
 const STREAK =
-  /\bstreaks? of \w+(?: \w+)? (?:hair|in (?:his|her|their))\b|\b(?:streaks?|highlights)\b(?! of (?:light|blood|grease|dirt|oil|paint|soot))|\b(?:dyed|bleached|coloured|colored) (?:tips|ends)\b/;
+  /\b(?:streaked|shot(?: through)?|threaded|touched|going|run through) with (?:\w+ )?(?:gr[ae]y|white|silver)\b|\bstreaks? of \w+(?: \w+)? (?:hair|in (?:his|her|their))\b|\b(?:streaks?|highlights)\b(?! of (?:light|blood|grease|dirt|oil|paint|soot))|\b(?:dyed|bleached|coloured|colored) (?:tips|ends)\b/;
 const EYES: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bblue\b/, "#4a86c8"],
   [/\b(?:green|jade|emerald)\b/, "#4a9a5c"],
@@ -129,6 +131,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:rain ?coat|slicker|mackintosh|oilskins?(?! cloak))\b/, "raincoat"],
   [/\btrench ?coat\b/, "trench"],
   [/\bfur coat\b/, "furcoat"],
+  [/\b(?:puffer|puffy|down|quilted|padded) (?:vest|gilet)\b|\bgilet\b/, "puffervest"],
   [/\b(?:puffer|parka|down jacket)\b/, "puffer"],
   [/\b(?:bomber|leather jacket|denim jacket|varsity jacket|motorcycle jacket|biker jacket)\b/, "bomber"],
   [/\b(?:chain ?mail|hauberk)\b/, "mail"],
@@ -327,7 +330,11 @@ function coloured(clauses: readonly string[], noun: RegExp, colors: ReadonlyArra
       .at(-1)!;
     // "a hood of green wool"
     const after = clause.slice(at.index! + at[0].length).match(/^ (?:of|dyed) (?:[\w-]+ ?){1,3}/)?.[0] ?? "";
-    const near = `${before} ${at[0]}${after}`;
+    const whole = `${before} ${at[0]}${after}`;
+    // a "bright red leather jacket" is red: leather is brown only where no colour is told
+    const near = colors.some(([words]) => words.test(whole.replace(/\bleather\b/g, " ")))
+      ? whole.replace(/\bleather\b/g, (word) => " ".repeat(word.length))
+      : whole;
     let best: [number, string] | null = null;
     for (const [words, color] of colors) {
       const found = [...near.matchAll(new RegExp(words, "g"))].at(-1);
@@ -461,6 +468,16 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   let top = TOPS.find(([words]) => words.test(outer)) ?? TOPS.find(([words]) => words.test(said));
   // a coat with a dress is worn over it, and the dress is what shows below
   const dressed = top && /dress|flapper|gown/.test(top[1]) ? top : undefined;
+  // ...and so is a jacket told beside a hoodie
+  const jacket =
+    top &&
+    /^(?:hoodie|flannel|sweater|waistcoat|braces|tee|striped)$/.test(top[1]) &&
+    TOPS.find(
+      ([words, part]) =>
+        /^(?:bomber|jacket|coat|longcoat|trench|puffer|puffervest|raincoat)$/.test(part) && words.test(outer),
+    );
+  const under = jacket ? top : undefined;
+  if (jacket) top = jacket;
   if (dressed)
     top =
       TOPS.find(
@@ -469,6 +486,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (top) {
     look.top = top[1];
     look.topColor = coloured(clauses, top[0], CLOTH);
+    if (top[1] === "puffervest") look.underColor = coloured(clauses, under?.[0] ?? /\b(?:shirt|sleeve[sd]?)\b/, CLOTH);
     // steel stays steel: the colour is of what is worn below it
     if (top[1] === "cuirass")
       look.topColor = coloured(
