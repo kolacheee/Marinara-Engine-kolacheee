@@ -19,6 +19,7 @@ import {
 import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
 import { usePartyWalkers } from "./PartySpriteArt";
 import { isTouchDevice } from "../../lib/touch-device";
+import { gameKeysFree } from "../../hooks/use-game-keys";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 /** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
@@ -61,6 +62,8 @@ interface Overworld3dViewProps {
   /** Gathering nodes (gameplay plan): drawn on the map; holding E by one takes from it. */
   nodes?: GatherNodeView[];
   onGather?: (node: GatherNodeView) => Promise<void> | void;
+  /** The place the party stands at and can go into, with E as in the towns; `quiet`: its card says so already. */
+  atPlace?: { name: string; go: () => void; quiet?: boolean };
 }
 
 /** How long E is held to take from a node. */
@@ -81,6 +84,7 @@ export function Overworld3dView({
   townPlaced,
   nodes,
   onGather,
+  atPlace,
 }: Overworld3dViewProps) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
@@ -186,6 +190,20 @@ export function Overworld3dView({
       setHold(0);
     };
   }, [nearId, canGather, take]);
+  // E goes into the place the party stands at, unless there is something to take beside it.
+  const goIn = useRef(atPlace?.go);
+  goIn.current = atPlace?.go;
+  const canGoIn = !!atPlace && !(nearId && canGather);
+  useEffect(() => {
+    if (!canGoIn) return;
+    const down = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "e" || !gameKeysFree(event)) return;
+      event.preventDefault();
+      goIn.current?.();
+    };
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, [canGoIn]);
   useEffect(() => {
     shown.current?.api.setNodes(nodes ?? []);
   }, [nodes]);
@@ -324,6 +342,20 @@ export function Overworld3dView({
                     ? "game.overworld3d.fishButton"
                     : "game.overworld3d.gatherButton",
               )}
+            </button>
+          </div>
+        </div>
+      )}
+      {ready && canGoIn && !atPlace.quiet && (
+        <div
+          className="gm-skin gm-prompt pointer-events-auto absolute bottom-[38%] left-1/2 -translate-x-1/2"
+          style={narrationCover ? { bottom: `max(38%, ${narrationCover + 8}px)` } : undefined}
+          data-enter-prompt
+        >
+          <div className="gm-prompt__box">
+            {!touch && <kbd className="gm-key">{localizeUi("ui.game.overworld3dview.e")}</kbd>}
+            <button type="button" onClick={atPlace.go}>
+              {t("game.town3d.near.door", { name: atPlace.name })}
             </button>
           </div>
         </div>

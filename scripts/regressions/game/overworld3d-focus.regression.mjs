@@ -77,6 +77,8 @@ try {
     // The party's card sprites (PartySpriteArt) come from a React context this fixture has no provider for.
     "./PartySpriteArt":
       "export const usePartySpriteSheets = () => undefined; export const usePartyWalkers = () => undefined;",
+    // The game's key rules read stores the fixture has no use for.
+    "../../hooks/use-game-keys": "export const gameKeysFree = () => true;",
     scene: `export const mountOverworld3d = globalThis.${fixtureKey}.mount; export const loadTownPlans = async () => ({});`,
   };
   const outfile = join(dir, "view.mjs");

@@ -121,6 +121,9 @@ import {
   gameToldRemovals,
   storyClockLag,
   storyDayPartLag,
+  storyHoursAfterDays,
+  storyNightAfterArrival,
+  storyNightMends,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -12064,8 +12067,10 @@ export function createGenerationRunner(
             !input.impersonate &&
             chatMeta.gameRuleset == null &&
             (chatMeta.gameSetupConfig as { marinaraClasses?: boolean } | undefined)?.marinaraClasses === true &&
-            /\[mend:/i.test(fullResponse)
+            (/\[mend:/i.test(fullResponse) || storyNightMends(fullResponse))
           ) {
+            // A night slept heals, also when the Game Master forgot to say so; the line leaves the reply below.
+            if (storyNightMends(fullResponse)) fullResponse += '\n[mend: who="party" amount="full"]';
             let mendedCards: Record<string, unknown>[] | null = null;
             const mended = applyMarinaraMendTags([], fullResponse);
             // The rest's own hours, unless the reply says how long passed; a regeneration does not rest again.
@@ -12300,7 +12305,11 @@ export function createGenerationRunner(
               // it (the HUD's day editor corrects it); per-reply clock deltas would undo and redo it.
               if (!input.regenerateMessageId) {
                 const told = readWorldLedger([fullResponse]).reduce((sum, entry) => sum + (Number(entry.days) || 0), 0);
-                turnClockDays = Math.max(0, told - (turnToldWalk ? Math.round(turnToldWalk.days) : 0));
+                turnClockDays = Math.max(
+                  // The walk's days are the telling's; a night slept once it arrived is not one of them.
+                  turnToldWalk && storyNightAfterArrival(fullResponse) ? 1 : 0,
+                  told - (turnToldWalk ? Math.round(turnToldWalk.days) : 0),
+                );
               }
             }
             if (/\[place:/i.test(fullResponse)) {
@@ -12693,7 +12702,7 @@ export function createGenerationRunner(
                   (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime(),
                   turnClockDays,
                   (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay),
-                )
+                ) + storyHoursAfterDays(fullResponse)
               : turnToldWalk && turnToldWalk.days > 0
                 ? 0
                 : // a rest taken on the map is already on the clock, and the turn only tells it (Sonnet company

@@ -66,6 +66,43 @@ export function storyHoursMinutes(content: string): number {
   return Math.min(tagged ? TAGGED_HOURS_MOST * 60 : 23 * 60, hours * 60 + minutes);
 }
 
+/**
+ * The hours a reply tags after the days it passed, in minutes: a night slept, then two hours on the road (Sonnet wuxia
+ * playtest, 2026-12-25). Hours tagged before the new day are part of it.
+ */
+export function storyHoursAfterDays(content: string): number {
+  const days = [...content.matchAll(/\[world:[^\]]*\bdays\s*=[^\]]*\]|\[place:[^\]]*\bday\s*=\s*"?new\b[^\]]*\]/gi)].at(
+    -1,
+  );
+  if (!days) return 0;
+  const after = content.slice(days.index + days[0].length);
+  return /\[world:[^\]]*\b(?:hours|minutes)\s*=/i.test(after) ? storyHoursMinutes(after) : 0;
+}
+
+const NEW_DAY = /\[place:[^\]]*\bday\s*=\s*"?new\b[^\]]*\]/gi;
+
+/**
+ * Whether a reply that brings the party somewhere also tells the night after it: a new day begun once it has arrived
+ * (Sonnet wuxia playtest, 2026-12-25: half a day's walk, a room at the inn and a night's sleep in one reply, and the
+ * clock counted only the walk).
+ */
+export function storyNightAfterArrival(content: string): boolean {
+  const night = [...content.matchAll(NEW_DAY)].at(-1);
+  if (!night) return false;
+  const before = content.slice(0, night.index);
+  return /\[place:/i.test(before) && nightSlept(before + content.slice(night.index));
+}
+
+const nightSlept = (content: string) =>
+  /\b(?:sle(?:ep|eps|pt)|asleep|wak(?:e|es)|woke|awoke|dreamless|overnight|(?:a|the|that) night(?:'s|’s)? (?:rest|sleep))\b/i.test(
+    content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
+  );
+
+/** Whether a reply tells a night slept into a new day and says nothing of wounds: it mends as a night's rest does. */
+export function storyNightMends(content: string): boolean {
+  return !/\[mend:/i.test(content) && [...content.matchAll(NEW_DAY)].length > 0 && nightSlept(content);
+}
+
 const CLOCK_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?`;
 /** The narrator telling what the clock says now: "The dashboard clock reads 22:06", "It's 11:30 p.m.". */
 const CLOCK_SAYS = new RegExp(

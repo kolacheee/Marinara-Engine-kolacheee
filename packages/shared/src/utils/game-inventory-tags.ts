@@ -5,6 +5,7 @@
  * carrying what really happened, so the Game Master reads its refusals back next turn and the client
  * only has to announce what the tags say. Pure: the caller saves the stacks and the journal.
  */
+import { isPartyDefeatLine } from "../features/party-defeat.js";
 import { normalizeCharacterLookupName, uniqueCharacterKeyFor } from "./character-lookup-name.js";
 import {
   applyGameInventoryOps,
@@ -1009,12 +1010,14 @@ export const GAME_REWARD_PROMPT_LINE =
   'Rewards: If a reward is narratively appropriate, decide it now and add it with [inventory: action="add" item="..."].';
 
 /** A fight's recap as the player is shown it: without the line that asks the Game Master for a
- *  reward (the Combat Result card read "Rewards: If a reward is
+ *  reward, and without what a defeat may lead to (the Combat Result card read "Rewards: If a reward is
  *  narratively appropriate, decide it now…"). Recaps saved before keep their own wording of it. */
 export function stripGameRewardPromptLine(recap: string): string {
   return recap
     .split("\n")
-    .filter((line) => !line.trim().startsWith("Rewards: If a reward is narratively appropriate"))
+    .filter(
+      (line) => !line.trim().startsWith("Rewards: If a reward is narratively appropriate") && !isPartyDefeatLine(line),
+    )
     .join("\n");
 }
 

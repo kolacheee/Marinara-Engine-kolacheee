@@ -5012,7 +5012,7 @@
   "game.combat.narration.tail.ko": "{{target}} is defeated!",
   "game.combat.narration.tail.miss": "Miss!",
   "game.combat.narration.tail.reaction": "{{reaction}}! {{amount}} damage ({{multiplier}}x)!",
-  "game.combat.partyFallen": "The party has fallen. Go back to a checkpoint, or play on and let the story say what happens.",
+  "game.combat.partyFallen": "The party has fallen, but this need not be the end. Go back to a checkpoint, or play on: they may be captured, robbed, rescued or worse.",
   "game.combat.partyFallenCheckpoint": "Go back to a checkpoint",
   "game.combat.partyFallenPlayOn": "Play on",
   "game.combat.practice.again": "Fight again",

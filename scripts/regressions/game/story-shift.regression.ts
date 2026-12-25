@@ -5,7 +5,10 @@ import {
   gameToldRemovals,
   storyClockLag,
   storyDayPartLag,
+  storyHoursAfterDays,
   storyHoursMinutes,
+  storyNightAfterArrival,
+  storyNightMends,
   storyMealTold,
   storyOpeningClock,
   storyShiftMinutes,
@@ -113,3 +116,15 @@ for (const [told, at, lag] of [
   ["The road goes on and on.", [9, 0], 0],
 ] as const)
   assert.equal(storyDayPartLag(told, { hour: at[0], minute: at[1] }), lag, told);
+// A walk, a night at the inn and the road on, all in one reply: the night counts beside the walk, and it heals.
+const inn = `[world: days="1" result="ok"][place: name="Huai Long Khan" result="ok"][world: hours="2" result="ok"]
+The innkeeper takes the coins. [world: hours="14" result="ok"][place: name="Huai Long Khan" day="new" result="ok"]
+Mo Qiu sleeps through the night like a stone. [world: hours="2" result="ok"][place: name="Bamboo road" result="ok"]`;
+assert.equal(storyNightAfterArrival(inn), true);
+assert.equal(storyNightMends(inn), true);
+assert.equal(storyHoursAfterDays(inn), 120);
+const arrived = '[world: days="2"][place: name="Longling" day="new"] The gate stands open.';
+assert.equal(storyNightAfterArrival(arrived), false, "a new day on arrival is the walk's own");
+assert.equal(storyNightMends(arrived), false);
+assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), false, "the reply said itself who mends");
+assert.equal(storyHoursAfterDays('[world: hours="2"]'), 0);

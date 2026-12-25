@@ -59,6 +59,10 @@ import {
   gameDungeonMapFromMetadata,
   GAME_LOOT_GIVEN_LINE,
   GAME_REWARD_PROMPT_LINE,
+  lostFightsIn,
+  marinaraEnemyFamilyByName,
+  MARINARA_BESTIARY_SETTINGS,
+  partyDefeatLine,
   marinaraGameWorldKit,
   omitCharacterTrackerFields,
   escapeRegExp,
@@ -13075,7 +13079,20 @@ function GameSurfaceComponent({
         if (lootText) recapLines.push(`${GAME_LOOT_GIVEN_LINE}${lootText}`);
         if (leftText) recapLines.push(`Left behind (nobody could carry it): ${leftText}`);
         // The Game Master's alone: the Combat Result card leaves it out.
-        if (!lootText && !leftText) recapLines.push(GAME_REWARD_PROMPT_LINE);
+        if (outcome === "defeat")
+          recapLines.push(
+            partyDefeatLine({
+              foes: survivingEnemies.map((enemy) => enemy.name),
+              before: lostFightsIn(messages.map((message) => message.content)),
+              seed: activeChatId ?? "",
+              yielded: summary.yielded,
+              permadeath: (chatMeta.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
+              mindOf: (name) =>
+                MARINARA_BESTIARY_SETTINGS.map((setting) => marinaraEnemyFamilyByName(name, setting)).find(Boolean)
+                  ?.mind,
+            }),
+          );
+        else if (!lootText && !leftText) recapLines.push(GAME_REWARD_PROMPT_LINE);
 
         const recap = recapLines.join("\n");
         let prefix: string;

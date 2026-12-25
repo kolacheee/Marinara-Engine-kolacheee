@@ -942,6 +942,27 @@ export function WorldOverworld({
     !!herePlace &&
     !!roamAt &&
     Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace);
+  const enterSite = (place: string) =>
+    enterMutation.mutate(
+      { chatId, place },
+      {
+        onSuccess: () => setSelected(null),
+        onError: (error) =>
+          toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.enterFailed")),
+      },
+    );
+  // The town or the dungeon the party stands at opens with E (Sonnet wuxia playtest, 2026-12-25: at a shrine's gate the
+  // key did nothing, and only a click on the gate found the way in).
+  const goIn =
+    !herePlace || away || walking || shopping
+      ? undefined
+      : siteIds.has(herePlace.id)
+        ? canWalk && !enterMutation.isPending
+          ? () => enterSite(herePlace.id)
+          : undefined
+        : herePlace.rank !== undefined
+          ? onEnterTown
+          : undefined;
   const spotName = herePlace ? (away ? t("game.hud.near", { name: herePlace.name }) : herePlace.name) : undefined;
   const spotDetail = [
     herePlace && !away ? placeWords(herePlace) : null,
@@ -978,6 +999,7 @@ export function WorldOverworld({
           ruined={overworld?.ruined}
           towns={overworld?.towns}
           townPlaced={overworld?.townPlaced}
+          atPlace={herePlace && goIn ? { name: herePlace.name, go: goIn, quiet: !!chosen } : undefined}
         />
         {/* The settlements as buttons for the keyboard and screen readers (the 3D map is a picture to them):
           the same choice as a click on the map, the scene turning to each one focused. */}
@@ -1118,18 +1140,7 @@ export function WorldOverworld({
                   <button
                     type="button"
                     disabled={!canWalk || walking || enterMutation.isPending}
-                    onClick={() =>
-                      enterMutation.mutate(
-                        { chatId, place: chosen.id },
-                        {
-                          onSuccess: () => setSelected(null),
-                          onError: (error) =>
-                            toast.error(
-                              error instanceof Error && error.message ? error.message : t("game.overworld.enterFailed"),
-                            ),
-                        },
-                      )
-                    }
+                    onClick={() => enterSite(chosen.id)}
                     className="gm-button is-primary"
                   >
                     <DoorOpen size={16} aria-hidden="true" />
