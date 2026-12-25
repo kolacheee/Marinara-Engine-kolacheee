@@ -15,6 +15,7 @@ import {
   storyNewDayLag,
   storyTripDaysHeld,
   storyTripMinutes,
+  storyWaitDaysWhole,
   storyOpeningClock,
   storyShiftMinutes,
 } from "../../../packages/server/src/services/game/story-shift.js";
@@ -94,6 +95,16 @@ for (const [told, fed] of [
   ['A crate of tins changes hands. [inventory: action="add" item="Canned food" count="3"]', false],
 ] as const)
   assert.equal(storyMealTold(told), fed, told);
+// A stretch the player lets go by is told whole, unless the telling says where it stopped.
+const weeks = "The next three weeks go by in the usual routine of work; tell me how they go.";
+assert.equal(storyWaitDaysWhole('Rain, then work. [world: days="6"]', weeks), 'Rain, then work. [world: days="21"]');
+for (const [told, asked] of [
+  ['On the sixth day the letter comes. [world: days="6"]', weeks],
+  ['Rain. [world: days="21"]', weeks],
+  ['Rain. [world: days="1"]', "We walk home."],
+] as const)
+  assert.equal(storyWaitDaysWhole(told, asked), told, told);
+
 console.log("story-shift: ok");
 for (const [told, clock] of [
   ["Rain and neon: it is night over Lowline, and by morning someone will be dead.", [22, 0]],
@@ -107,6 +118,8 @@ for (const [told, clock] of [
   ["The vault opens tonight, and rain runs down the dome.", [22, 0]],
   ['"Good night," she says. The street is empty.', null],
   ["The night shift is leaving the mill.", null],
+  ["It has gone eleven on the first night of March, and the bar is loud.", [23, 0]],
+  ["He has been gone two days. The street is empty.", null],
   ["The 9:40 from the coast sighs into the station.", [9, 40]],
   ["[bg: Station Square at dusk, wet cobbles] Rain comes down. The station clock says 5:52.", [17, 52]],
   ['The station clock says 5:52. "Evening, Dana. You look tired."', [17, 52]],

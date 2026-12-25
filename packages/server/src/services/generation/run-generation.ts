@@ -131,6 +131,7 @@ import {
   storyNewDayLag,
   storyTripDaysHeld,
   storyTripMinutes,
+  storyWaitDaysWhole,
   storyHoursAfterDays,
   storyHoursBeforeDays,
   storyNightAfterArrival,
@@ -12373,7 +12374,8 @@ export function createGenerationRunner(
               }
               if (storyPrefix) turnShownScenes = storyTurnTold!.turn.shown;
               const ledger = replies.ledger;
-              const whole = storyTripDaysHeld(worldTagsWhole(fullResponse), input.userMessage ?? "");
+              const asked = input.userMessage ?? "";
+              const whole = storyWaitDaysWhole(storyTripDaysHeld(worldTagsWhole(fullResponse), asked), asked);
               if (whole !== fullResponse) {
                 fullResponse = whole;
                 contentReplaced = true;

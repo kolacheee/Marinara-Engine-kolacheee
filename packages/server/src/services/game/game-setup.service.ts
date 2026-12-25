@@ -62,7 +62,7 @@ import {
 import { findCharAvatarFuzzy } from "./npc-avatar-utils.js";
 import { normalizeGeneratedGameCharacterCard } from "./game-party-roster.js";
 import { withCardTemperament } from "./party-temperament.service.js";
-import { briefWithStoryPowers } from "./story-powers.js";
+import { briefWithStoryPowers, setupSecretsKept } from "./story-powers.js";
 import { gameSetupBlueprintSchema, validateGameSetupPayload } from "./game-setup-blueprint.js";
 import { z } from "zod";
 import { createChatsStorage } from "../storage/chats.storage.js";
@@ -492,6 +492,21 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         customHudWidgets,
       };
     }
+
+    // What the player reads before the first turn keeps the story's secrets.
+    const plan = (updates.gameBlueprint as GameBlueprint | undefined)?.campaignPlan;
+    const kept = setupSecretsKept(
+      {
+        cards: (updates.gameCharacterCards as Array<{ shortDescription?: string }> | undefined) ?? [],
+        widgets: customHudWidgets.length
+          ? []
+          : ((updates.gameBlueprint as GameBlueprint | undefined)?.hudWidgets ?? []),
+      },
+      { factions: plan?.factions, clocks: plan?.pressureClocks, war: setupData.war },
+    );
+    if (updates.gameCharacterCards) updates.gameCharacterCards = kept.cards;
+    if (updates.gameBlueprint && !customHudWidgets.length)
+      updates.gameBlueprint = { ...(updates.gameBlueprint as GameBlueprint), hudWidgets: kept.widgets };
 
     // The powers the story is about are the world's too, before anything is played.
     const world = await loadGameWorld(db, chatId, meta);

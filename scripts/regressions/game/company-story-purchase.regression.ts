@@ -134,6 +134,15 @@ console.info("Company story purchase regression passed.");
   assert.equal(paid(late), ask.price - 5);
 }
 
+// a neighbour's flat the story speaks of is not the party's; one they pay for is
+{
+  const flat = (words: string) => home({ words, how: "rented", kind: undefined, price: 100, priceWords: undefined });
+  const mine = flat("a small flat above the launderette on Mill Row");
+  const next = flat("the flat downstairs on Mill Row");
+  assert.match(settle(next, 100000, [mine]), /result="refused"/);
+  assert.match(settle(next, 100000, [mine], " You pay the first month's rent."), /result="ok"/);
+}
+
 // told again in fewer words, a rented place is the one the party has
 {
   const shop = {

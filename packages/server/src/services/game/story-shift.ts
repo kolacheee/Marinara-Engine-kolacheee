@@ -185,6 +185,34 @@ export function storyTripDaysHeld(content: string, asked = ""): string {
   return held;
 }
 
+/** A stretch of time the player lets go by: "the next three weeks go by", "we spend two weeks at work". */
+const COUNT = `(a|one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})`;
+const WAIT_ASKED = new RegExp(
+  `\\b(?:(?:the|for the|over the|let the) next ${COUNT} (days?|weeks?|months?)|(?:let|have|spend|wait|skip|pass|rest) (?:for |ahead )?(?:another |the )?${COUNT} (?:more )?(days?|weeks?|months?))\\b`,
+  "giu",
+);
+/** A telling that says how far such a stretch got before something broke in on it. */
+const STOPPED_SHORT =
+  /\b(?:(?:on|by|until|till|before) the (?:\w+[- ])?(?:\w+(?:st|nd|rd|th)|last|second|third) (?:day|night|morning|afternoon|evening|week)|(?:first|second|third|fourth|fifth|sixth|\w+teenth) (?:day|night|morning|afternoon|evening|week)|\w+ (?:days?|weeks?) (?:in|into|later|on|pass|go by|gone)|until|cut short|interrupt\w*|breaks? (?:in|off)|halfway)\b/iu;
+/**
+ * A reply with the days of a stretch the player asked to pass made whole, when it tags fewer and never says it stopped
+ * short (Sonnet vampire playtest, 2026-12-25: "the next three weeks go by", told to their end and tagged as six days).
+ */
+export function storyWaitDaysWhole(content: string, asked = ""): string {
+  const waits = [...asked.matchAll(WAIT_ASKED)];
+  if (waits.length !== 1) return content;
+  const [, a, unitA, b, unitB] = waits[0]!;
+  const [count, unit] = [(a ?? b)!.toLowerCase(), (unitA ?? unitB)!.toLowerCase()];
+  const days =
+    (Number(count) || Math.max(1, DAY_COUNTS.indexOf(count) + 1)) *
+    (unit.startsWith("week") ? 7 : unit.startsWith("month") ? 30 : 1);
+  const tags = [...content.matchAll(/\[world:\s*days\s*=\s*"?(\d+)"?\s*\]/giu)];
+  const told = tags.reduce((sum, [, each]) => sum + Number(each), 0);
+  if (days > 60 || !told || told >= days || STOPPED_SHORT.test(content.replace(/\[[^\]]*\]/gu, " "))) return content;
+  const last = tags.at(-1)!;
+  return `${content.slice(0, last.index)}[world: days="${Number(last[1]) + days - told}"]${content.slice(last.index + last[0].length)}`;
+}
+
 const TENS = ["twenty", "thirty", "forty", "fifty"];
 const SPOKEN_CLOCK = new RegExp(
   `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")})[- ](fifteen|(?:${TENS.join("|")})(?:-five)?)(?=[.,;:!?…]| (?:in the (?:morning|evening|afternoon)|and|when)\\b)`,
@@ -192,6 +220,11 @@ const SPOKEN_CLOCK = new RegExp(
 );
 const ON_THE_HOUR = new RegExp(
   `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")}|\\d{1,2}) o['’]clock\\b`,
+  "giu",
+);
+/** "It has just gone eleven", "gone eleven on the first night of March": an hour, never "gone two days". */
+const GONE_HOUR = new RegExp(
+  `\\bgone (${HOUR_WORDS.join("|").replace("an", "one")})(?=[.,;:!?…]| (?:on|at|in|and|when|by|o['’]clock)\\b)`,
   "giu",
 );
 const hourOf = (word: string) =>
@@ -206,6 +239,7 @@ const spokenAsFigures = (prose: string) =>
       const past = ten === "fifteen" ? 15 : (TENS.indexOf(ten!) + 2) * 10 + (five ? 5 : 0);
       return `${before}It is ${hourOf(hour)}:${past}`;
     })
+    .replace(GONE_HOUR, (_, hour: string) => `. It is ${hourOf(hour)}:00`)
     .replace(ON_THE_HOUR, (_, before: string, hour: string) => `${before}It is ${hourOf(hour)}:00`);
 
 const CLOCK_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?`;

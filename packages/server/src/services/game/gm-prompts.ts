@@ -30,6 +30,7 @@ import {
   type RulesetLayerOptions,
   type GameWorld,
   type WorldKit,
+  worldDateSaid,
   worldKitPromptText,
   worldOverviewPromptText,
   storyScriptPromptText,
@@ -3117,6 +3118,9 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
     ``,
     `<what_the_player_reads>`,
     `The player reads worldOverview, the startingMap's names and descriptions, the startingNpcs' descriptions, every characterCard and the HUD widgets before the first turn. When the premise says the player's character does not know something (a hidden world, who somebody really is, a crime), none of these may tell it, name it or hint at it: no names of secret groups, no "werewolves", no class like "Unawakened Keeper". Write them as that character sees the world on an ordinary day, and put what they have to find out in storyArc, plotTwists, the factions and the NPCs' secrets.`,
+    ...(ctx.world
+      ? [`The game begins on ${worldDateSaid(ctx.world.kit, 1)}. Name no other month or season as the present.`]
+      : []),
     `A region is "discovered": true only when the player's character already knows the place.`,
     `</what_the_player_reads>`,
     ``,

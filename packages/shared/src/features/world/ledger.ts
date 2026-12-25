@@ -1044,7 +1044,11 @@ function foldPresent(
         record(entry.place, `It fell to ruin${note}.`);
         break;
     }
-    worldDeedTold(present, entry, worldSettlementOf(game, worldPlaceId(entry.place))?.id ?? partyAt);
+    const where = worldSettlementOf(game, worldPlaceId(entry.place))?.id ?? partyAt;
+    const told = worldDeedTold(present, entry, where);
+    // What the party did for or to a group is listed with its deeds too (Sonnet vampire playtest, 2026-12-25: "Nothing
+    // yet" under what it had done, after a pack was helped); one done to a place is already.
+    if (told && where && entry.group && entry.deed !== "take") present.deeds.push({ placeId: where, text: told });
   }
   present.prosperity = Object.fromEntries(
     Object.entries(present.fortune).map(([id, fortune]) => [id, worldFortuneBand(fortune)]),
@@ -1193,12 +1197,22 @@ export const worldGroupsUnknown = (game: GameWorld, present: WorldPresent): stri
   );
 
 /** The party's standing with a group, as bands the screen names in its own language. */
-export const WORLD_STANDING_BANDS = Object.freeze(["trusted", "good", "neither", "bad", "enemies"] as const);
+export const WORLD_STANDING_BANDS = Object.freeze([
+  "trusted",
+  "good",
+  "warm",
+  "neither",
+  "cool",
+  "bad",
+  "enemies",
+] as const);
 export type WorldStandingBand = (typeof WORLD_STANDING_BANDS)[number];
 const STANDING_WORDS: Array<[number, WorldStandingBand, string]> = [
   [50, "trusted", "trusted"],
   [15, "good", "on good terms"],
-  [-14, "neither", "neither"],
+  [5, "warm", "well thought of"],
+  [-4, "neither", "neither"],
+  [-14, "cool", "not much liked"],
   [-49, "bad", "on bad terms"],
   [-100, "enemies", "enemies"],
 ];
