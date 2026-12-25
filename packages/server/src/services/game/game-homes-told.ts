@@ -40,6 +40,9 @@ const LEAST_OF_LISTED = { workplace: 0.5, house: 0.25, room: 0.04 };
 const ONE_ROOM =
   /\b(?:rooms?|bunks?|beds?|berths?|capsules?|cots?|pods?|garrets?|attics?|lofts?|cellars?|cubicles?|dormitor(?:y|ies)|bedsits?|lodgings?)\b/iu;
 
+/** Property taken in play, with a price to settle: not a home rented since before the game. */
+const isBargain = (home: WorldHome): boolean => home.how === "bought" || (home.how === "rented" && !home.since);
+
 /** Whether the party already holds this property: a later telling may word it a little differently, and is not
  *  charged again. */
 export const gameHomeHeldBefore = (home: WorldHome, before: readonly WorldHome[]): boolean =>
@@ -127,9 +130,7 @@ export function settleGameHomesTold(
   },
 ): string {
   const { money } = args;
-  const fresh = args.after.filter(
-    (home) => (home.how === "bought" || home.how === "rented") && !gameHomeHeldBefore(home, args.before),
-  );
+  const fresh = args.after.filter((home) => isBargain(home) && !gameHomeHeldBefore(home, args.before));
   if (!fresh.length) return content;
   // the property is the company's, paid from every purse: a payment the reply wrote for one bag only is taken from
   // all of them (Sonnet story-purchase check, 2026-12-23: 5 copper of a rent was refused from the player's 2 while a
@@ -201,8 +202,7 @@ export async function settleGameHomesToldInTurn(
   },
 ): Promise<string> {
   const before = worldPresent(args.world, args.before).homes ?? [];
-  const isNew = (home: WorldHome) =>
-    (home.how === "bought" || home.how === "rented") && !gameHomeHeldBefore(home, before);
+  const isNew = (home: WorldHome) => isBargain(home) && !gameHomeHeldBefore(home, before);
   if (!args.after.some(isNew)) return content;
   const money = await gameHomeMoney(db, chatId);
   if (!money) return content;

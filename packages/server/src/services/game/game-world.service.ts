@@ -64,6 +64,13 @@ export async function saveGameWorldSnapshot(
   return game;
 }
 
+/** Puts a changed brief into the chat's snapshot, the world and its past as they were. */
+export async function saveGameWorldBrief(db: DB, chatId: string, brief: GameWorld["brief"]): Promise<void> {
+  const snapshots = createGameWorldSnapshotsStorage(db);
+  const snapshot = await snapshots.get(chatId);
+  if (snapshot) await snapshots.put(chatId, { ...snapshot, brief });
+}
+
 /** Why a sent edit layer does not fit a world, or nothing: it reads, and it fits. */
 function editIssues(game: Omit<GameWorld, "world" | "edits">, edits: unknown): string[] {
   const parsed = worldEditsSchema.safeParse(edits);

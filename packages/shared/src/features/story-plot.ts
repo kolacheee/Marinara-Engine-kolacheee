@@ -51,6 +51,8 @@ export interface StoryPlot {
 
 /** The most threads kept open; past it the longest untouched one gives way. */
 const THREADS_MOST = 12;
+/** From this many the story is told to settle one before it opens another. */
+const THREADS_MANY = 6;
 /** Quests that are over kept in the log. */
 const ENDED_MOST = 30;
 const PLOT_TAG = /\[plot:([^[\]]*)\]/giu;
@@ -266,6 +268,9 @@ export function storyPlotText(plot: StoryPlot, plan: StoryPlan, day?: number): s
           )
           .join("; ")}.`
       : "",
+    plot.threads.length >= THREADS_MANY
+      ? `${plot.threads.length} threads are open, which is a lot: pay one off or close it in the story before opening another.`
+      : "",
     plan.twists.length
       ? `Twists: ${plan.twists
           .map((_, index) => {
@@ -291,4 +296,4 @@ export function storyPlotText(plot: StoryPlot, plan: StoryPlan, day?: number): s
 
 /** How the Game Master keeps them. */
 export const STORY_PLOT_INSTRUCTION =
-  '- [plot: thread="Short name" step="open|moved|closed|failed" note="what the party knows of it"] - when a clue, a promise, a job, a person who will be back or an unanswered question enters the story, moves on or ends. [plot: twist="N" step="hinted|revealed"] when a planned twist shows or comes out, and [plot: companion="Name" step="touched|settled"] when a companion\'s own story does. The moment the party takes something on (a job, a search, a promise, a plan of its own), add goal="what to do next, in a short line" from="who asked" where="the place it leads to" to its thread (for an errand, somewhere you know to be as near as the story says: a far town is weeks on the road), and main="yes" on the one the story is about: that makes it a quest in the player\'s quest log, with its name, goal and note, so write those as the party would and never put a secret in them. Give a new goal when the next step changes, and close or fail it when it is over, with note= saying how it ended. Threads with no goal, twists and companions\' steps are never shown. When a thread would not wait for the party (a captive, a siege, a sickness, a rival after the same thing), add until="the day number it is decided on" and otherwise="what happens then if the party does nothing, and who does it", from what those people would really do; let the party know in the story that time matters. A thing that can wait gets no day. When the party acts on it, move the day or write until="none". Nothing opened is dropped in silence: it comes back or is closed in the story, and new trouble grows out of what is open sooner than out of nothing.';
+  '- [plot: thread="Short name" step="open|moved|closed|failed" note="what the party knows of it"] - when a clue, a promise, a job, a person who will be back or an unanswered question enters the story, moves on or ends. [plot: twist="N" step="hinted|revealed"] when a planned twist shows or comes out, and [plot: companion="Name" step="touched|settled"] when a companion\'s own story does. The moment the party takes something on (a job, a search, a promise, a plan of its own), add goal="what to do next, in a short line" from="who asked" where="the place it leads to" to its thread (for an errand, somewhere you know to be as near as the story says: a far town is weeks on the road), and main="yes" on the one the story is about: that makes it a quest in the player\'s quest log, with its name, goal and note, so write those as the party would and never put a secret in them. Give a new goal when the next step changes, and close or fail it when it is over, with note= saying how it ended. Threads with no goal, twists and companions\' steps are never shown. When a thread would not wait for the party (a captive, a siege, a sickness, a rival after the same thing), add until="the day number it is decided on" and otherwise="what happens then if the party does nothing, and who does it", from what those people would really do; let the party know in the story that time matters. A thing that can wait gets no day. When the party acts on it, move the day or write until="none". Nothing opened is dropped in silence: it comes back or is closed in the story, and new trouble grows out of what is open sooner than out of nothing. A scene a thread has been building to (a hearing, a duel, a confession, a break-in) is played, never summed up: open it, let everyone in it want something, and stop at its first real decision, also when the player\'s message goes on to the time after it; that time waits for a later turn.';

@@ -1110,6 +1110,9 @@ export interface CampaignFaction {
   goal: string;
   method?: string;
   secret?: string;
+  /** What kind of group of the setting it is, and whether ordinary people don't know of it. */
+  kind?: string;
+  hidden?: boolean;
 }
 
 /** Optional compact GM-only structure for campaigns that need stronger pacing. */

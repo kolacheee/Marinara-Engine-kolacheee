@@ -4,6 +4,7 @@ import {
   worldCalendarDays,
   worldCalendarLines,
   worldDate,
+  worldWeekday,
   worldMonthSpan,
   type GameNpc,
   type GameWorldCalendarMonth,
@@ -67,5 +68,11 @@ export async function gameCalendarMonth(
   const { world, day, who } = calendar;
   let span = worldMonthSpan(world.kit, day);
   for (let n = Math.abs(ahead); n > 0; n--) span = worldMonthSpan(world.kit, ahead > 0 ? span.to + 1 : span.from - 1);
-  return { ...worldDate(world.kit, span.from), ...span, today: day, days: worldCalendarDays(world, span, who) };
+  return {
+    ...worldDate(world.kit, span.from),
+    weekday: worldWeekday(world.kit, span.from),
+    ...span,
+    today: day,
+    days: worldCalendarDays(world, span, who),
+  };
 }

@@ -11,6 +11,7 @@ import {
   worldCalendarStartTold,
   worldDate,
   worldDateSaid,
+  worldWeekday,
   worldFestivalsOn,
   worldKitStarted,
   worldMonthSpan,
@@ -32,6 +33,12 @@ const game = (own: WorldKit) =>
 // Dates: our months begin the year two months before spring, a wuxia year begins with it, others count the season.
 assert.equal(worldDateSaid(kit("modern_day"), 1), "March 1");
 assert.equal(worldDateSaid(kit("modern_day"), 301), "January 1");
+// a game begins on a Monday, and three weeks later it is Monday again
+assert.deepEqual(
+  [1, 6, 22].map((day) => worldWeekday(kit("modern_day"), day)),
+  [0, 5, 0],
+);
+assert.equal(worldWeekday(kit("high_fantasy"), 1), undefined);
 assert.equal(worldDateSaid(kit("wuxia_xianxia"), 31), "the 1st day of the Second Month");
 assert.equal(worldDateSaid(kit("high_fantasy"), 102), "the 12th day of summer");
 for (const each of WORLD_STARTER_KITS)
@@ -69,7 +76,7 @@ assert.equal(feasts.filter((feast) => feast.name === "High day of The Quiet Flam
 assert.deepEqual(year.flatMap((each) => each.birthdays).sort(), ["Bram", "Lin"]);
 const lines = worldCalendarLines(modern, worldBirthday(modern, "Bram") + 1, { names: ["Bram"], placeId: null });
 assert.match(lines, /Today is Bram's birthday/u);
-assert.match(worldCalendarLines(modern, 239, { names: [] }), /Halloween in 1 day \(October 30\)/u);
+assert.match(worldCalendarLines(modern, 239, { names: [] }), /Halloween in 1 day \(Tuesday, October 30\)/u);
 
 // The fields give what grows in the season, and every season's crop can be cooked.
 for (const each of WORLD_STARTER_KITS) {

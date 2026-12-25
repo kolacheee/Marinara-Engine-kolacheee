@@ -73,6 +73,8 @@ const briefGroup = z
     seat: placeName.optional(),
     /** What it wants, in one line. */
     note: promptSafeText(240).optional(),
+    /** Ordinary people don't know it exists: the player's Journal is silent on it until the party has dealt with it. */
+    hidden: z.boolean().optional(),
     allies: z.array(placeName).max(8).default([]),
     rivals: z.array(placeName).max(8).default([]),
     /** The lore entries it comes from, when read from the player's lore. */
@@ -165,7 +167,7 @@ const briefEvent = z
   .strict();
 
 /** How near war is in this setting, and whose it would be (war.ts). */
-const briefWar = z
+export const worldBriefWarSchema = z
   .object({
     /** "never": stories where a war has no place. "rare": peace, though one is thinkable. "grounds": only where the
      *  world's own quarrels call for one. "coming" and "open": the setting is about to be at war, or is. */
@@ -279,7 +281,7 @@ export const worldBriefSchema = z
     /** Places held outside nature from the first day (environment.ts). */
     environments: z.array(briefEnvironment).max(WORLD_BRIEF_LIMITS.environments).default([]),
     /** How war fits the setting; one that doesn't read is left out, and the world's own quarrels decide. */
-    war: briefWar.optional().catch(undefined),
+    war: worldBriefWarSchema.optional().catch(undefined),
     /** The size of settlement the player asked to start in, for a brief that names no starting place. */
     startSize: z.string().trim().max(60).optional(),
     /** The Earth seed: the real Earth over an area, when the setting is on Earth. */

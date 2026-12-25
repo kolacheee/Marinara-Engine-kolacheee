@@ -44,6 +44,12 @@ export function worldDate(kit: Kit, day: number): WorldDate {
   return { month: months[month]!, day: since - Math.ceil(month * length) + 1, season };
 }
 
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+/** The day of the week, 0 for Monday, in settings that count our months; a game begins on a Monday (Sonnet slice-of-life
+ *  playtest, 2026-12-25: day 1 a Monday and day 22 a Saturday). */
+export const worldWeekday = (kit: Kit, day: number): number | undefined =>
+  firstMonth(kit) ? (((Math.floor(day) - 1) % 7) + 7) % 7 : undefined;
+
 /** The game days a month (or season) around `day` runs from and to. */
 export function worldMonthSpan(kit: Kit, day: number): { from: number; to: number } {
   const [date, start] = [worldDate(kit, day), Math.floor(day)];
@@ -249,6 +255,8 @@ export interface GameWorldCalendarMonth extends WorldDate {
   from: number;
   to: number;
   today: number;
+  /** The day of the week `from` falls on, 0 for Monday, in settings that count our months. */
+  weekday?: number;
   days: WorldCalendarDay[];
 }
 /** Every day from one to another with something on it. */
@@ -273,18 +281,22 @@ export function worldCalendarLines(
   who: { names: readonly string[]; placeId?: string | null; written?: PeopleWritten },
 ): string {
   const days = worldCalendarDays(game, { from: day, to: day + 10 }, who);
+  const said = (each: number) => {
+    const weekday = worldWeekday(game.kit, each);
+    return `${weekday === undefined ? "" : `${WEEKDAYS[weekday]}, `}${worldDateSaid(game.kit, each)}`;
+  };
   const today = days.find((each) => each.day === day);
   const ahead = days
     .filter((each) => each.day > day)
     .flatMap((each) => {
-      const when = `in ${each.day - day} day${each.day - day === 1 ? "" : "s"} (${worldDateSaid(game.kit, each.day)})`;
+      const when = `in ${each.day - day} day${each.day - day === 1 ? "" : "s"} (${said(each.day)})`;
       return [
         ...each.festivals.map((feast) => `${feast.name} ${when}`),
         ...each.birthdays.map((name) => `${name}'s birthday ${when}`),
       ];
     });
   return [
-    `Today is ${worldDateSaid(game.kit, day)}, day ${day} of the game. The Engine keeps this calendar: say no other date, and make up no other festival day.`,
+    `Today is ${said(day)}, day ${day} of the game. The Engine keeps this calendar: say no other date, and make up no other festival day.`,
     ...(today?.festivals ?? []).map(
       (feast) =>
         `Today is ${feast.name}: ${feast.what}. It shows wherever people live, and food is cheaper in the streets.`,

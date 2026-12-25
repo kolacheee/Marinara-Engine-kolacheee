@@ -563,7 +563,9 @@ export function worldTownWork(game: GameWorld, townId: string, day: number): Wor
     town: townId,
     label: WORK_LABELS[family] ?? WORK_LABELS.fantasy!,
     hours: 8,
-    rate: 1.5 + 0.25 * Math.min(4, town.rank),
+    // a modern day's pay is worth far more meals: about a tenth of a month's rent (Sonnet slice-of-life playtest,
+    // 2026-12-25: a full day behind a counter paid 14 dollars)
+    rate: (1.5 + 0.25 * Math.min(4, town.rank)) * (family === "modern" || family === "jazz_age" ? 3 : 1),
   }; // days of food (loop panel r2: a space shift paid 13 days of rations)
 }
 

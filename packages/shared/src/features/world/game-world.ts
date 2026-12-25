@@ -344,6 +344,7 @@ export function worldOverviewPromptText(game: GameWorld): string {
             history.leaders[group.name]?.name ? `, led by ${history.leaders[group.name]!.name}` : ""
           })`,
           group.note ? `: ${group.note}` : ".",
+          group.hidden ? " Ordinary people do not know it exists." : "",
           group.allies.length ? ` Allies: ${group.allies.join(", ")}.` : "",
           group.rivals.length ? ` Rivals: ${group.rivals.join(", ")}.` : "",
         ].join(""),

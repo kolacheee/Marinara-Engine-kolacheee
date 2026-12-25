@@ -8,6 +8,7 @@ import { worldHistory, worldHistoryLine, worldNotablePast } from "./history.js";
 import {
   worldAddedPlace,
   worldBrewingNear,
+  worldGroupsUnknown,
   worldNewsHere,
   worldRenown,
   worldRenownBand,
@@ -126,6 +127,7 @@ export function worldJournal(game: GameWorld, present: WorldPresent, at: { name?
   const nameOf = (id: string) => byId.get(id)?.name ?? present.places.find((each) => each.id === id)?.name ?? undefined;
 
   const war = worldWarHeard(game, present, home?.id);
+  const secret = worldGroupsUnknown(game, present);
   return {
     ...(war ? { war } : {}),
     where: [...(added ? [added.place.name] : at.name && !place ? [at.name] : []), ...chain.map((each) => each.name)],
@@ -148,7 +150,7 @@ export function worldJournal(game: GameWorld, present: WorldPresent, at: { name?
       rumour,
     })),
     brewing: worldBrewingNear(game, present, home?.id)
-      .filter((each) => each.heard)
+      .filter((each) => each.heard && !each.pending.groups.some((group) => secret.includes(group)))
       .map(({ pending, weeks, ripe }) => ({
         groups: [pending.groups[0], pending.groups[1]] as [string, string],
         weeks,
@@ -164,7 +166,9 @@ export function worldJournal(game: GameWorld, present: WorldPresent, at: { name?
     }),
     grudges: (present.grudges ?? []).filter((each) => !each.settled).map(({ who, over }) => ({ who, over })),
     past: [
-      ...worldNotablePast(worldHistory(game), PAST).map(worldHistoryLine),
+      ...worldNotablePast(worldHistory(game), PAST)
+        .map(worldHistoryLine)
+        .filter((line) => !secret.some((name) => line.includes(name))),
       ...worldDeedsPast(present).map((saga) => saga.text),
     ],
   };

@@ -3080,8 +3080,15 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
           `If you design a list widget, treat it as a compact rotating list with a hard cap of 5 entries. Choose items worth surfacing right now, and expect older entries to be swapped out as the situation changes.`,
           `Keep each list item concise and label-like when possible. Avoid long multi-clause sentences, because the same text may need to be referenced later for removal or swapping.`,
           ``,
-          `Design up to 4 widgets that fit the genre. IMPORTANT: Party member bonds/reputation MUST be a SINGLE stat_block widget with one stat per member (e.g. stats: [{name: "Nadia", value: 50}, {name: "Vlad", value: 30}]) — do NOT create separate widgets per party member. That single widget counts as 1 of 4.`,
-          `Romance = stat_block for bonds + mood gauge. Horror = sanity gauge + clue list. RPG = a threat clock + faction standing.`,
+          ...(ctx.world
+            ? [
+                `Design up to 4 widgets that fit the genre. The game itself keeps and shows how the characters get on with each other and with the townsfolk, the money, the date and the hour: do NOT create widgets for bonds, friendship, romance, money or time.`,
+                `Horror = sanity gauge + clue list. RPG = a threat clock + faction standing. Everyday life = a mood or work gauge.`,
+              ]
+            : [
+                `Design up to 4 widgets that fit the genre. IMPORTANT: Party member bonds/reputation MUST be a SINGLE stat_block widget with one stat per member (e.g. stats: [{name: "Nadia", value: 50}, {name: "Vlad", value: 30}]) — do NOT create separate widgets per party member. That single widget counts as 1 of 4.`,
+                `Romance = stat_block for bonds + mood gauge. Horror = sanity gauge + clue list. RPG = a threat clock + faction standing.`,
+              ]),
           `Inventory is handled separately — do NOT create inventory widgets.`,
           `Each character's level, experience, HP and MP are kept and shown by the game itself — do NOT create widgets for them: nothing would ever move them.`,
           `</blueprint_widget_types>`,
@@ -3103,10 +3110,15 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
     `Optional structure, not mandatory intensity: some games are cozy, romantic, slice-of-life, sandbox, or low-pressure. If rushing the plot would hurt the requested vibe, use empty arrays or soft social/environmental pressures instead of ticking doom.`,
     `Do not fill every optional campaignPlan list. Empty arrays are valid. Aim for 0-1 pressure clock, 0-2 factions, 0-3 quest seeds, and 0-2 encounter principles.`,
     `Hard caps (non-negotiable, the schema rejects more): max 2 pressureClocks, max 2 factions, max 3 questSeeds, max 2 encounterPrinciples. For each pressureClock, steps MUST be an integer between 1 and 12 inclusive (typical: 4-8) and current MUST be an integer between 0 and steps (inclusive).`,
-    `campaignPlan formats when used: pressureClocks objects {name, steps, current, failure}; factions objects {name, goal, method, secret}; questSeeds/principles short strings.`,
+    `campaignPlan formats when used: pressureClocks objects {name, steps, current, failure}; factions objects {name, goal, method, secret${ctx.world ? `, kind, hidden}, kind one of ${ctx.world.kit.groupKinds.map((kind) => kind.label).join(", ")}, hidden true when ordinary people don't know it exists` : "}"}; questSeeds/principles short strings.`,
     `Keep all setup JSON compact: worldOverview 1-2 short paragraphs, map 3-6 regions, startingNpcs 2-5, artStylePrompt 20-30 words. No lore essays.`,
     `Structure should create choices and consequences, not force a railroad. Every hook should be easy for the GM to use later in one turn.`,
     `</campaign_structure_rules>`,
+    ``,
+    `<what_the_player_reads>`,
+    `The player reads worldOverview, the startingMap's names and descriptions, the startingNpcs' descriptions, every characterCard and the HUD widgets before the first turn. When the premise says the player's character does not know something (a hidden world, who somebody really is, a crime), none of these may tell it, name it or hint at it: no names of secret groups, no "werewolves", no class like "Unawakened Keeper". Write them as that character sees the world on an ordinary day, and put what they have to find out in storyArc, plotTwists, the factions and the NPCs' secrets.`,
+    `A region is "discovered": true only when the player's character already knows the place.`,
+    `</what_the_player_reads>`,
     ``,
     ratingBlock,
     ``,
@@ -3165,6 +3177,12 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
     `      "extra": { "voice": "brief speech style", "personalStake": "why this game matters to them", "temptation": "optional flaw/temptation", "key": "other compact context such as gender, title, affiliation, element, rank" }`,
     `    }`,
     `  ],`,
+    ...(ctx.world && !ctx.world.brief.war
+      ? [
+          `  "war": { "chance": "never|rare|grounds|coming|open", "sides": ["Name", "Name"], "over": "what it is about, in a few words", "hidden": false,`,
+          `    "_note": "How large-scale fighting fits this story. never: slice of life, romance, comedy, cosy or everyday stories, and whenever the player wants none. rare: a settled setting. grounds: two powers with a real quarrel it could grow from. coming or open: only when the player's setting says so. When unsure choose rare. For grounds, coming and open name the two sides (your factions, or realms or towns of this world). hidden: true when ordinary people don't know of it." },`,
+        ]
+      : []),
     `  "artStylePrompt": "A concise image generation style prompt (20-30 words) describing the unified visual art style for ALL generated images in this game. Match the genre and tone.",`,
     `  "blueprint": {`,
     `    "campaignPlan": {`,

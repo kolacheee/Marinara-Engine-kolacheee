@@ -169,12 +169,12 @@ function namedSides(game: GameWorld, state: WorldEngineState): Sides | undefined
     return a.id === b.id || aboveOf(game, a).includes(b) || aboveOf(game, b).includes(a)
       ? undefined
       : { mode: "lands", sides: [a.name, b.name] };
-  const sides = asked.map(
-    (name) =>
-      [...game.brief.groups, ...state.groups, ...game.brief.peoples].find(
-        (each) => each.name.toLowerCase() === name.toLowerCase() && !state.gone.includes(each.name),
-      )?.name,
-  );
+  const powers = [...game.brief.groups, ...state.groups, ...game.brief.peoples];
+  const sides = asked.map((name) => {
+    const known = powers.find((each) => each.name.toLowerCase() === name.toLowerCase());
+    // two sides only the setting speaks of fight as groups do; a realm or a town against one of them has no armies here
+    return known ? (state.gone.includes(known.name) ? undefined : known.name) : a || b ? undefined : name;
+  });
   return sides[0] && sides[1] && sides[0] !== sides[1]
     ? { mode: groupMode(game), sides: [sides[0], sides[1]] }
     : undefined;

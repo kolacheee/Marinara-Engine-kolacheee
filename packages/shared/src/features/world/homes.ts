@@ -36,6 +36,8 @@ export interface WorldHome {
   /** The price as the tag said it, coins and all ("61 gold"), when it names them. */
   priceWords?: string;
   status?: WorldHomeStatus;
+  /** Lived in from before the game began: a rent with no first month to pay. */
+  since?: "start";
   /** The game day it became theirs. */
   day: number;
   /** The 3D town's house for it (town-wide key), once the town has found it one. */
@@ -108,6 +110,7 @@ export function worldHomesWith(
     price?: number;
     priceWords?: string;
     status?: WorldHomeStatus;
+    since?: "start";
     day: number;
     key?: string;
   },
@@ -139,6 +142,7 @@ export function worldHomesWith(
           ? { price: before.price, ...(before.priceWords ? { priceWords: before.priceWords } : {}) }
           : {}),
       ...(change.status ? { status: change.status } : before?.status ? { status: before.status } : {}),
+      ...(change.since ? { since: change.since } : {}),
       day: change.day,
       ...(change.key ? { key: change.key } : before?.key ? { key: before.key } : {}),
     },
@@ -152,6 +156,12 @@ const HOW_WORDS: Record<WorldHome["how"], string> = {
   given: "was given",
   inherited: "inherited",
 };
+
+/** Whether a home a character begins with is rented: its tag or its words say so (Sonnet slice-of-life and supernatural
+ *  playtests, 2026-12-25: "a small rented flat" was kept as owned, and taxed). */
+export const worldHomeLetFromStart = (words: string, price = ""): boolean =>
+  /\b(?:rent(?:ed|al|ing|s)?|tenan(?:t|cy)|let|lodgings?|bedsit)\b/iu.test(words) ||
+  /\b(?:month|rent|week)/iu.test(price);
 
 /** One home in words, for the Game Master. */
 export function worldHomeLine(home: WorldHome, money?: string): string {
@@ -200,7 +210,7 @@ export function worldHomesInstructions(): string[] {
   return [
     `- Owned property tags may also name building="home|stall|storefront|workshop|warehouse|field" (a field is land just outside the settlement, worked for crops), stations="forge,workbench,still,loom,stove,enchanting" (installed kinds only, or "none"), shop="yes|no", and market="yes|no". Rented property counts as owned. Keep these fields when retelling a property tag.`,
     `- A home that belongs to the players' characters: [world: owned="the house in a few words, e.g. a house on Bell Street" place="Settlement" owner="Character name" how="${WORLD_HOME_GAINS.join('" | "')}" price="what it cost, or a month's rent, never a week's" status="${WORLD_HOME_STATUSES.join('" | "')}"]. Several owners: owner="Name, Name". When it stops being theirs: how="sold", how="left" (a rented home given up) or how="lost". Give it in the same reply the money or the keys change hands, for rooms and flats too: without this tag the place is not theirs, whatever the story or a key in their bags says. status is the kind of house it is, by its owners' wealth and standing.`,
-    `- At the start of a game (or when a character joins), when it makes sense that a character already has a home, or the player says where they live, record it with how="start": a house that fits their wealth and standing, in the settlement they live in.`,
+    `- At the start of a game (or when a character joins), when it makes sense that a character already has a home, or the player says where they live, record it with how="start": a house that fits their wealth and standing, in the settlement they live in. When they rent it, give price="a month's rent, e.g. 600 dollars a month" with it: the rent falls due each month, and a home told without it is owned.`,
   ];
 }
 

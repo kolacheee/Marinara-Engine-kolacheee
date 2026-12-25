@@ -325,7 +325,9 @@ export function worldSupplies(
       every: 1,
       ...(water.length ? {} : { harsh }),
       out: { effects: ["no-recovery"], condition: f.starving, after: 2 },
-      start: 7, // a week's food (the owner 2026-12-18: real distances, so a party sets out for a week)
+      // a week's food (the owner 2026-12-18: real distances, so a party sets out for a week), and what a city kitchen
+      // holds (Sonnet slice-of-life playtest, 2026-12-25: three flatmates began with 21 tins)
+      start: town ? 2 : 7,
     },
     ...(water.length
       ? [
@@ -352,7 +354,7 @@ export function worldSupplies(
       count: 1,
       every: 3,
       out: { effects: ["short-sight", "more-ambush"], after: 0 },
-      start: town ? 6 : 18, // about a week of nights; townsfolk start with a couple
+      start: town ? 2 : 18, // about a week of nights; townsfolk start with a couple
     },
     {
       id: "tent",

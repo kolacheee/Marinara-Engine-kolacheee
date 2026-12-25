@@ -13,6 +13,7 @@ import {
   WORLD_HOME_HOWS,
   WORLD_HOME_STATUSES,
   worldHomeLine,
+  worldHomeLetFromStart,
   worldHomeOwners,
   worldHomePrice,
   worldHomesInstructions,
@@ -831,6 +832,7 @@ function foldPresent(
         home.placeId === at &&
         (houseKey && home.key ? home.key === houseKey : home.words.toLowerCase() === entry.owned!.trim().toLowerCase());
       const was = (present.homes ?? []).find(isIt);
+      const letFromStart = how === "start" && worldHomeLetFromStart(entry.owned, entry.price);
       present.homes = worldHomesWith(present.homes ?? [], {
         placeId: at,
         words: entry.owned.trim(),
@@ -838,11 +840,14 @@ function foldPresent(
         ...(entry.stations ? { stations: COMPANY_STATIONS.filter((k) => entry.stations!.split(",").includes(k)) } : {}),
         ...(entry.shop ? { shop: entry.shop === "yes" } : {}),
         ...(entry.market ? { market: entry.market === "yes" } : {}),
-        how,
+        how: letFromStart ? "rented" : how,
         owners,
+        ...(letFromStart ? { since: "start" as const } : {}),
         day: present.day,
         ...(price !== undefined ? { price } : {}),
-        ...(price !== undefined && /[^\d\s.,]/.test(entry.price ?? "") ? { priceWords: entry.price!.trim() } : {}),
+        ...(price !== undefined && /[^\d\s.,]/.test(entry.price ?? "")
+          ? { priceWords: entry.price!.replace(/\s*(?:a|per|each|every|\/)\s*month\b.*$/iu, "").trim() }
+          : {}),
         ...(status ? { status } : {}),
         ...(houseKey ? { key: houseKey } : {}),
       });
@@ -1045,7 +1050,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
     ...worldHomesInstructions(),
     `- When food, water, remedies or arms are short or dear in a settlement (hoarding, a blocked road, a sickness, a drought, rationing), also when the story begins that way, say it once and the shops follow: [world: dear="food|water|remedies|arms" place="Name" days="28"]; when food is plentiful, [world: cheap="food" place="Name" days="28"] (days there is how long it lasts, and passes no time). Never name a price in the story that the shops do not ask.`,
     ...worldLegendInstructions(),
-    `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town or a short wait. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
+    `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town or a short wait. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. When the player lets a stretch of time go by (three weeks of work) and something breaks in on it, say in the story how far it got ("on the fourth day"), tag only the days that passed, and let them go on with the rest or not. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
     `- Food or goods the party is paid or given to carry away go into its bags with an [inventory: action="add" ...] tag: told only in words, the party never has them. A meal eaten on the spot needs no tag; say plainly that they eat.`,
     ...(kindsOn.length
       ? [
@@ -1101,7 +1106,9 @@ export function worldNewsHere(
   limit = 5,
 ): Array<{ news: WorldNews; ago: number; rumour: boolean }> {
   const travel = homeId ? worldTravelDays(game, homeId) : undefined;
+  const secret = worldGroupsUnknown(game, present);
   const heard = present.news.flatMap((news) => {
+    if (secret.some((name) => news.text.includes(name))) return [];
     if (news.hiddenWar && !present.wars?.some((war) => war.id === news.hiddenWar && war.known)) return [];
     const way = news.placeId === undefined || news.placeId === homeId ? 0 : travel?.get(news.placeId);
     if (way === undefined || news.day + way > present.day) return [];
@@ -1134,6 +1141,16 @@ export function worldBrewingNear(
     return [{ pending, weeks, ripe: weeks >= WORLD_PLAY_BUILD_UP, here, heard }];
   });
 }
+
+/** The groups ordinary people don't know of that the party hasn't dealt with either. */
+export const worldGroupsUnknown = (game: GameWorld, present: WorldPresent): string[] =>
+  game.brief.groups.flatMap(({ name, hidden }) =>
+    hidden &&
+    present.standing[name] === undefined &&
+    !present.wars?.some((war) => war.known && war.sides.includes(name))
+      ? [name]
+      : [],
+  );
 
 /** The party's standing with a group, as bands the screen names in its own language. */
 export const WORLD_STANDING_BANDS = Object.freeze(["trusted", "good", "neither", "bad", "enemies"] as const);

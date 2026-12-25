@@ -172,15 +172,23 @@ const SPOKEN_CLOCK = new RegExp(
   `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")})[- ](fifteen|(?:${TENS.join("|")})(?:-five)?)(?=[.,;:!?…]| (?:in the (?:morning|evening|afternoon)|and|when)\\b)`,
   "giu",
 );
+const ON_THE_HOUR = new RegExp(
+  `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")}|\\d{1,2}) o['’]clock\\b`,
+  "giu",
+);
+const hourOf = (word: string) =>
+  Number(word) || (/^one$/iu.test(word) ? 1 : HOUR_WORDS.indexOf(word.toLowerCase()) + 1);
 /** "Six-forty, and the market is still dark" in figures, so it is read as a clock's (Sonnet modern playtest,
- *  2026-12-25: the clock stood at 06:00). */
+ *  2026-12-25: the clock stood at 06:00), and "Six o'clock on the first of March" (supernatural playtest, same day: the
+ *  game opened at 22:20). */
 const spokenAsFigures = (prose: string) =>
-  prose.replace(SPOKEN_CLOCK, (_, before: string, hour: string, minutes: string) => {
-    const [ten, five] = minutes.toLowerCase().split("-");
-    const past = ten === "fifteen" ? 15 : (TENS.indexOf(ten!) + 2) * 10 + (five ? 5 : 0);
-    const at = /^one$/iu.test(hour) ? 1 : HOUR_WORDS.indexOf(hour.toLowerCase()) + 1;
-    return `${before}It is ${at}:${past}`;
-  });
+  prose
+    .replace(SPOKEN_CLOCK, (_, before: string, hour: string, minutes: string) => {
+      const [ten, five] = minutes.toLowerCase().split("-");
+      const past = ten === "fifteen" ? 15 : (TENS.indexOf(ten!) + 2) * 10 + (five ? 5 : 0);
+      return `${before}It is ${hourOf(hour)}:${past}`;
+    })
+    .replace(ON_THE_HOUR, (_, before: string, hour: string) => `${before}It is ${hourOf(hour)}:00`);
 
 const CLOCK_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?`;
 /** The narrator telling what the clock says now: "The dashboard clock reads 22:06", "It's 11:30 p.m.". */
@@ -288,16 +296,17 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
     partIn(content.match(/\[bg:([^\]]*)\]/i)?.[1] ?? "") ??
     partIn(content.match(/["“](?:good )?((?:morning|afternoon|evening)\b[,.!])/i)?.[1] ?? "");
   // the clock is looked for from a few hours before that part of the day, so "9:40" at night is the evening's
-  const from = { hour: ((named?.hour ?? 8) + 20) % 24, minute: 0 };
+  const from = { hour: ((named?.hour ?? 8) + 19) % 24, minute: 59 };
   let lag = storyClockLag(content, from, 10 * 60);
   // "The 9:40 from the coast" has just come in (Sonnet modern playtest, 2026-12-24)
   const [, h, m] =
     prose.match(/\bthe\s+(\d{1,2})[:.](\d{2})\s+(?:(?:train|bus|coach|ferry|boat|flight)\s+)?from\b/i) ?? [];
   if (!lag && h && Number(h) < 24 && Number(m) < 60) {
-    const after = (hour: number) => (hour * 60 + Number(m) - from.hour * 60 + 2880) % 1440;
+    const after = (hour: number) => (hour * 60 + Number(m) - from.hour * 60 - from.minute + 2880) % 1440;
     lag = Number(h) <= 12 ? Math.min(after(Number(h)), after(Number(h) + 12)) : after(Number(h));
   }
-  if (lag > 0) return { hour: Math.floor((from.hour * 60 + lag) / 60) % 24, minute: lag % 60 };
+  const at = from.hour * 60 + from.minute + lag;
+  if (lag > 0) return { hour: Math.floor(at / 60) % 24, minute: at % 60 };
   return named ? { hour: named.hour, minute: 0 } : null;
 }
 

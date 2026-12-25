@@ -209,8 +209,12 @@ async function hydrateCompany(
   };
   company.buildings = (present.homes ?? []).map((home) => {
     const prior = company.buildings.find((b) => companyBuildingId(b) === companyBuildingId(home));
-    const rent =
+    const told =
       home.priceWords && money ? (gameHomeWorth(home.priceWords, money) ?? home.price ?? 0) : (home.price ?? 0);
+    // a flat rented since before the game, whose rent nobody has said, costs what such a one lets for
+    const rank = world.world.places.find((place) => place.id === home.placeId)?.rank ?? 0;
+    const rent =
+      told || !home.since || !money ? told : companyPropertyAsk(home.kind ?? "home", rank, money.everyday).rent;
     const tax = taxOf(home, rent, prior?.tax);
     return {
       ...home,

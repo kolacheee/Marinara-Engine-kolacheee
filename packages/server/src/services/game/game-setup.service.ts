@@ -16,6 +16,7 @@ import {
   rulesetLayerSelectionIssues,
   rulesetAllowsCombatStyle,
   rulesetCombatStyles,
+  type GameBlueprint,
   type GameIntro,
   BUILT_IN_AGENT_IDS,
   STORYBOARD_AGENT_ID,
@@ -61,6 +62,7 @@ import {
 import { findCharAvatarFuzzy } from "./npc-avatar-utils.js";
 import { normalizeGeneratedGameCharacterCard } from "./game-party-roster.js";
 import { withCardTemperament } from "./party-temperament.service.js";
+import { briefWithStoryPowers } from "./story-powers.js";
 import { gameSetupBlueprintSchema, validateGameSetupPayload } from "./game-setup-blueprint.js";
 import { z } from "zod";
 import { createChatsStorage } from "../storage/chats.storage.js";
@@ -72,7 +74,13 @@ import { normalizeStoryboardKeyframeCount } from "./game-storyboards.js";
 import { getCustomAgentImportPolicy } from "../agents/custom-agent-import-policy.service.js";
 import { createWorldWriting } from "./world-writing.service.js";
 import { createOverworld } from "./overworld.service.js";
-import { gameStyleWorldIssue, readNewGameWorld, saveGameWorldSnapshot, loadGameWorld } from "./game-world.service.js";
+import {
+  gameStyleWorldIssue,
+  readNewGameWorld,
+  saveGameWorldBrief,
+  saveGameWorldSnapshot,
+  loadGameWorld,
+} from "./game-world.service.js";
 import { type MapPack, readMapPack, mapPackLockIssue } from "./map-pack.service.js";
 import { capabilityPackageManager } from "../capability-packages/package-manager.service.js";
 import { createConnectionsStorage } from "../storage/connections.storage.js";
@@ -483,6 +491,20 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         enableCustomWidgets: true,
         customHudWidgets,
       };
+    }
+
+    // The powers the story is about are the world's too, before anything is played.
+    const world = await loadGameWorld(db, chatId, meta);
+    if (world && isJsonRecord(meta.gameWorld)) {
+      const brief = briefWithStoryPowers(world, {
+        factions: (updates.gameBlueprint as GameBlueprint | undefined)?.campaignPlan?.factions,
+        war: setupData.war,
+        seat: world.world.places.find((place) => place.id === world.world.startId)?.name,
+      });
+      if (brief !== world.brief) {
+        updates.gameWorld = { ...meta.gameWorld, brief };
+        await saveGameWorldBrief(db, chatId, brief);
+      }
     }
 
     const hydratedUpdates = await buildHydratedGameMeta(chatId, updates);

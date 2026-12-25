@@ -101,6 +101,8 @@ for (const [told, clock] of [
   ["The clock on the Corn Exchange says 10:12.", [10, 12]],
   ["Dawn comes grey over the pass after last night's snow.", [6, 0]],
   ["You wake late in the afternoon.", [15, 0]],
+  ["Six o'clock on the first of March, and the town is drowning. Nobody is out tonight.", [18, 0]],
+  ["Six o'clock, and the baker is up before the dawn.", [6, 0]],
   ["The vault opens tonight, and rain runs down the dome.", [22, 0]],
   ['"Good night," she says. The street is empty.', null],
   ["The night shift is leaving the mill.", null],
