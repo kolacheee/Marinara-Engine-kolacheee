@@ -461,6 +461,7 @@ export function sculpted({ way, off, free, clumps = 15, deep = 0.026, cut = 0.16
     H = [],
     I = [];
   const wide = clumps * nx + 1,
+    paths = Array.from({ length: 65 }, (_, i) => way(i / 32 - 1)),
     n = new THREE.Vector3(),
     out = new THREE.Vector3();
   for (let i = 0; i < wide; i++) {
@@ -477,10 +478,12 @@ export function sculpted({ way, off, free, clumps = 15, deep = 0.026, cut = 0.16
     for (let j = 0; j <= ny; j++) {
       const s = (j / ny) * long,
         bent = u + wander * Math.sin(s * 4.2 + u * 5 + seed) * smooth(0, 0.35, s) * (1 - u * u),
-        pts = way(bent),
+        side = (Math.max(-1, Math.min(1, bent)) + 1) * 32,
+        g = Math.min(63, Math.floor(side)),
+        [pts, next] = [paths[g], paths[g + 1]],
         d = s * (pts.length - 1),
         k = Math.min(pts.length - 2, Math.floor(d)),
-        q = pts[k].clone().lerp(pts[k + 1], d - k),
+        q = pts[k].clone().lerp(pts[k + 1], d - k).lerp(out.copy(next[k]).lerp(next[k + 1], d - k), side - g),
         grow = smooth(0, 0.12, s) * (0.35 + 0.65 * smooth(1, 0.8, j / ny)),
         rib = deep * grow * (round - 1) * (0.7 + 0.6 * size) * cleft + deep * 0.22 * grow * (fine - 0.5) + deep * 0.5 * grow * (dice(c * 7 + seed) - 0.5) * round,
         high = off(bent, s) * lerp(1, 0.45, smooth(0.86, 1, j / ny) * smooth(0.5, 0.9, s));
