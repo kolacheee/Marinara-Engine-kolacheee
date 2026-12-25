@@ -1847,7 +1847,14 @@ function GameSetupWizardInner({
       // since the page never leaves step 0 (QC panel 3, S3).
       localStorage.setItem(
         setupDraftKey,
-        JSON.stringify({ step, gameName, file, hasInput: draftHasInputRef.current(), savedAt: Date.now() }),
+        JSON.stringify({
+          step,
+          gameName,
+          file,
+          hasInput: draftHasInputRef.current(),
+          genresChosen: genresChosenRef.current,
+          savedAt: Date.now(),
+        }),
       );
     } catch {
       /* storage full or blocked: the draft just isn't kept */
@@ -1887,7 +1894,7 @@ function GameSetupWizardInner({
     )
       return;
     setupDraftRestoredRef.current = true;
-    let stored: { step?: number; gameName?: string; file?: unknown } | null;
+    let stored: { step?: number; gameName?: string; file?: unknown; hasInput?: boolean; genresChosen?: boolean } | null;
     try {
       stored = JSON.parse(localStorage.getItem(setupDraftKey) ?? "null");
     } catch {
@@ -1921,6 +1928,8 @@ function GameSetupWizardInner({
       // had joins the one already picked (QC panel 6, p11-07: a typed goal was replaced; p10-11: a member was lost).
       const typed = { gameName, setting, playerGoals, preferences, party: partyCharacterIds };
       applySetupShareFile(parseGameSetupShareFileJson(JSON.stringify(stored.file)), "restore");
+      // Genres nobody picked still follow the setting (Sonnet modern playtest, 2026-12-25: a modern game told as Fantasy).
+      if (stored.genresChosen === false) genresChosenRef.current = false;
       setGameName(typed.gameName.trim() ? typed.gameName : typeof stored.gameName === "string" ? stored.gameName : "");
       if (typed.setting.trim()) setSetting(typed.setting);
       if (typed.playerGoals.trim() && typed.playerGoals !== rememberedSetupText.playerGoals) {
@@ -1931,11 +1940,13 @@ function GameSetupWizardInner({
       }
       if (typed.party.length > 0) setPartyCharacterIds((ids) => Array.from(new Set([...ids, ...typed.party])));
       if (typeof stored.step === "number") setStep(Math.max(0, Math.min(GAME_SETUP_STEPS.length - 1, stored.step)));
-      setImportedSetupNotice(
-        localizeUi("ui.game.gamesetupwizard.draftRestored", {
-          defaultValue: "Your choices from before the reload are back.",
-        }),
-      );
+      // an untouched page has no choices to bring back
+      if (stored.hasInput !== false)
+        setImportedSetupNotice(
+          localizeUi("ui.game.gamesetupwizard.draftRestored", {
+            defaultValue: "Your choices from before the reload are back.",
+          }),
+        );
     } catch {
       /* an unreadable draft leaves the wizard blank */
     }

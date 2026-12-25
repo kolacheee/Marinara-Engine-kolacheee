@@ -15450,6 +15450,7 @@ function GameSurfaceComponent({
                               choosing={narrationDone && !!activeChoices && activeChoices !== choicesPutAway}
                               tilePack={mapPackQuery.data?.tiles}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
+                              told={toldInTown}
                               onEnterTown={() => setWorldView("town")}
                             />
                           )}

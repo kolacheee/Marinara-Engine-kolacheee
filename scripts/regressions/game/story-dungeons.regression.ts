@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  namedDungeonSet,
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
   parseWorldKit,
@@ -19,6 +20,15 @@ assert.deepEqual(
   readGameDungeonTags('[map: found name="The Drowned Mine" kind="cave" near="Hollin" way="north" days="2"]'),
   [{ reveal: true, name: "The Drowned Mine", found: { kind: "cave", near: "Hollin", way: "north", days: 2 } }],
 );
+
+// A look by the name: a pit is a mine, and what says nothing of itself is no crypt today.
+for (const [name, kind, family, set] of [
+  ["Kettle Pit", "dungeon", "modern", "cave_rock"],
+  ["The Depot", "dungeon", "modern", "dungeon_sewer"],
+  ["Wexley Barrow", "dungeon", "fantasy", "dungeon_crypt"],
+  ["The Pale Throat", "cave", "fantasy", "cave_rock"],
+] as const)
+  assert.equal(namedDungeonSet({ name, kind }, family).id, set, name);
 
 const dir = mkdtempSync(join(tmpdir(), "marinara-story-dungeons-"));
 process.env.DATA_DIR = dir;

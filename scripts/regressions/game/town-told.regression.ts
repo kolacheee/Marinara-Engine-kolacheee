@@ -1,6 +1,11 @@
 /** Which building a turn takes the party to in the 3D town (Sonnet fantasy playtest, 2026-12-24). */
 import assert from "node:assert/strict";
-import { toldInTheStreet, townDoorNamed, townTold } from "../../../packages/client/src/lib/town-told.js";
+import {
+  isToldBuilding,
+  toldInTheStreet,
+  townDoorNamed,
+  townTold,
+} from "../../../packages/client/src/lib/town-told.js";
 import { toldDoor } from "../../../packages/client/src/lib/hd2d/town-index.js";
 
 const doors = [
@@ -77,7 +82,17 @@ assert.deepEqual(asked("If we have time, we go to the church."), [null, false]);
   assert.notEqual(toldDoor(index, "trading post", new Set([post!])), post);
   assert.match(toldDoor(index, "a little backstreet ripperdoc's surgery", new Set(["b9"])) ?? "", /^p/);
   assert.match(toldDoor(index, "tattoo parlour", new Set()) ?? "", /^p/);
-  assert.equal(toldDoor(index, "gate", new Set()), null);
+  for (const [name, inside, is] of [
+    ["gate", true, false],
+    ["trading post", false, true],
+    ["a laundromat", false, true],
+    ["the glassworks", true, true],
+    ["the glassworks", false, false],
+    ["Bettany Rook", true, false],
+    ["the old mine", true, false],
+    ["Haulers' Guild Liaison Office", false, true],
+  ] as const)
+    assert.equal(isToldBuilding(name, inside), is, name);
 }
 assert.equal(townDoorNamed("The Lantern Temple", doors), "b3");
 assert.equal(townDoorNamed("the Gilded Goose", doors), "b4");

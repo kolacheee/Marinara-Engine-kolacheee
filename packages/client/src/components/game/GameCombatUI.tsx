@@ -2207,15 +2207,17 @@ export function GameCombatUI({
           key="items"
           title={localizeUi("game.fight.command.item")}
           note={activePlayer.name}
-          commands={inventoryItems.map((item) => ({
-            id: item.name,
-            label: item.name,
-            note: `×${item.quantity}`,
-            detail:
-              getCombatItemEffect(item.name, combatItemEffects)?.description ||
-              localizeUi("game.fight.itemOn", { name: activePlayer.name }),
-            onPick: () => handleItemSelect(item.name),
-          }))}
+          commands={inventoryItems
+            .filter((item) => item.quantity > 0)
+            .map((item) => ({
+              id: item.name,
+              label: item.name,
+              note: `×${item.quantity}`,
+              detail:
+                getCombatItemEffect(item.name, combatItemEffects)?.description ||
+                localizeUi("game.fight.itemOn", { name: activePlayer.name }),
+              onPick: () => handleItemSelect(item.name),
+            }))}
           empty={localizeUi("ui.game.gamecombatui.noItemsAreAvailableInYourInventory")}
           onBack={toMenu}
         />

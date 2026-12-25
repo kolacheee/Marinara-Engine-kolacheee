@@ -254,14 +254,12 @@ export function homeLots(index, homes, chron = null, taken = []) {
 }
 
 /** The doors the story gives a trade to, for the scene's venues (venues.js): door key -> the building's words. */
-/** Workplaces a story goes to that every town may have. Not a square, a gate or the docks, which are no building. */
-const TOLD_BUILDING = /\b(?:clinic|surgery|infirmary|hospital|apothecary|pharmacy|hall|courthouse|town ?house|post|post office|office|shop|store|diner|cafe|café|bar|pub|saloon|tavern|inn|alehouse|teahouse|hotel|hostel|temple|church|chapel|shrine|library|archive|school|academy|workshop|smithy|forge|garage|warehouse|bakery|bakehouse|bank|museum|theat(?:er|re)|barracks|precinct|bathhouse|parlou?r|salon|studio|barbershop|bookshop|bookstore|drugstore|tearoom|restaurant|canteen|cantina|lounge|casino|arcade|gym|dojo|lab|laboratory|embassy|consulate|registry|agency|bureau|depot|brewery|greenhouse|orphanage|boarding ?house|guild ?hall|guild ?house)$/i;
 /** The door for a building the story goes to and the town didn't name (Sonnet post-apocalyptic playtest, 2026-12-24: a
  *  clinic and a council hall were told of and the party stayed on the street): the nearest planned building of its kind
- *  nobody else has, else a free house by the main streets, the same one for the same words. */
+ *  nobody else has, else a free house by the main streets, the same one for the same words. Whether the words mean a
+ *  building at all is asked first (isToldBuilding, lib/town-told.ts). */
 export function toldDoor(index, words, taken, chron = null) {
   const name = String(words).trim().toLowerCase();
-  if (!TOLD_BUILDING.test(name)) return null;
   const want = WANTS.find(([w]) => w.test(name));
   const great = want && index.greats.find((g) => !taken.has(g.key) && !g.ruin && want[1].test(g.type));
   if (great) return great.key;

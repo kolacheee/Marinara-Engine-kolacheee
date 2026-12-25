@@ -43,6 +43,20 @@ export function townTold(reply: string, asked: string): TownTold {
   };
 }
 
+/** Buildings a story goes to that every town may have. Not a square, a gate or the docks, which are no building. */
+const TOLD_BUILDING =
+  /\b(?:clinic|surgery|infirmary|hospital|apothecary|pharmacy|hall|courthouse|town ?house|post|post office|office|shop|store|diner|cafe|café|bar|pub|saloon|tavern|inn|alehouse|teahouse|hotel|hostel|temple|church|chapel|shrine|library|archive|school|academy|workshop|smithy|forge|garage|warehouse|bakery|bakehouse|bank|museum|theat(?:er|re)|barracks|precinct|bathhouse|parlou?r|salon|studio|barbershop|bookshop|bookstore|drugstore|tearoom|restaurant|canteen|cantina|lounge|casino|arcade|gym|dojo|lab|laboratory|embassy|consulate|registry|agency|bureau|depot|brewery|greenhouse|orphanage|boarding ?house|guild ?hall|guild ?house|laund(?:ry|romat)|launderette|supermarket|grocer(?:y|'s)?|butcher'?s|cinema|court|prison|jail|morgue|dentist'?s|pawnshop|barber'?s|tailor'?s)$/iu;
+/** What people go into, or up to, that is no building of a town. */
+const NO_BUILDING =
+  /\b(?:gates?|streets?|alley|lane|road|square|plaza|park|garden|fields?|market|docks?|harbou?r|wharf|quay|pier|bridge|woods?|forest|caves?|caverns?|mines?|pit|crypts?|tombs?|barrow|cairn|ruins?|dungeon|sewers?|tunnels?|lair|den|camp|tent|car|cab|taxi|bus|truck|van|wagon|cart|carriage|ship|boat|shuttle|train|water|river|lake|hills?|mountains?|valley|town|city|village|country(?:side)?|wilds?|north|south|east|west|them|crowd|fight|battle|night|rain|dark(?:ness)?|cold|light|rooms?|door(?:way)?|corridor|cellar|basement|attic|yard|stairs|upstairs|downstairs|counter|table|bed|back|front|work|sleep|action|cover|position|shadows?|trees|bushes|line|queue|ground|floor)$/iu;
+/** Whether a place the player goes to is a building of the town: one of a kind towns have, or any common name for a thing
+ *  the player says they go into (a laundromat, Sonnet modern playtest, 2026-12-25). */
+export const isToldBuilding = (name: string, inside: boolean) =>
+  TOLD_BUILDING.test(name) || (inside && /(?:^|\s)\p{Ll}[\p{L}'’-]{3,}$/u.test(name) && !NO_BUILDING.test(name));
+
+/** The last turn each game's town has followed, so one told while the map was shown is followed when the town opens. */
+export const followedTurns = new Map<string, string>();
+
 const STREET =
   /\b(?:alley(?:way)?|back ?street|street|lane|square|plaza|market ?place|courtyard|rooftop|quay|wharf|promenade)\b/iu;
 const ROOM =

@@ -6,7 +6,7 @@
 // is told by its own words. Where the party stands is kept with the game, and the town's layout is given
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
-import { townDoorNamed, type TownTold } from "../../lib/town-told";
+import { followedTurns, isToldBuilding, townDoorNamed, type TownTold } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { ArrowDownToLine, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces } from "./GameHud";
@@ -194,8 +194,6 @@ interface PartyWithin {
   x: number;
   y: number;
 }
-/** The turn each game's town has already followed, kept over a view drawn anew between two turns. */
-const followedTurns = new Map<string, string>();
 /** Doors the story gave a building the town had no name for: [door, words], by game and town. */
 const toldDoorsKey = (chatId: string, settlementId: string) => `marinara-game-town-told:${chatId}:${settlementId}`;
 function readToldDoors(chatId: string, settlementId: string): Array<[string, string]> {
@@ -861,7 +859,7 @@ export function Hd2dTownView({
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
       let key = townDoorNamed(name, doors);
       const placing = placingRef.current;
-      if (!key && placing && settlementId) {
+      if (!key && placing && settlementId && isToldBuilding(name, told.inside)) {
         const given = readToldDoors(chatId, settlementId);
         const made = placing.toldDoor(name, new Set([...placing.byKey.keys(), ...given.map(([door]) => door)]));
         if (made) {

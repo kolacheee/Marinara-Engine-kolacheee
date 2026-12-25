@@ -95,6 +95,8 @@ for (const [told, clock] of [
   ['"Good night," she says. The street is empty.', null],
   ["The night shift is leaving the mill.", null],
   ["The 9:40 from the coast sighs into the station.", [9, 40]],
+  ["[bg: Station Square at dusk, wet cobbles] Rain comes down. The station clock says 5:52.", [17, 52]],
+  ['The station clock says 5:52. "Evening, Dana. You look tired."', [17, 52]],
 ] as const) {
   const got = storyOpeningClock(told);
   assert.deepEqual(got && [got.hour, got.minute], clock, told);

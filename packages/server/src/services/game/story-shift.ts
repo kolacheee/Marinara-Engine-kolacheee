@@ -160,10 +160,17 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
     .replace(OTHER_HOUR, " ");
-  const named = DAY_PARTS.flatMap(([words, hour]) => {
-    const at = prose.search(words);
-    return at < 0 ? [] : [{ at, hour }];
-  }).sort((a, b) => a.at - b.at)[0];
+  const partIn = (text: string) =>
+    DAY_PARTS.flatMap(([words, hour]) => {
+      const at = text.search(words);
+      return at < 0 ? [] : [{ at, hour }];
+    }).sort((a, b) => a.at - b.at)[0];
+  // Told in none of the prose, the scene's own picture says it ("Station Square at dusk"), or a greeting ("Evening,
+  // Dana"): the station clock's 5:52 was taken for the morning's (Sonnet modern playtest, 2026-12-25).
+  const named =
+    partIn(prose) ??
+    partIn(content.match(/\[bg:([^\]]*)\]/i)?.[1] ?? "") ??
+    partIn(content.match(/["“](?:good )?((?:morning|afternoon|evening)\b[,.!])/i)?.[1] ?? "");
   // the clock is looked for from a few hours before that part of the day, so "9:40" at night is the evening's
   const from = { hour: ((named?.hour ?? 8) + 20) % 24, minute: 0 };
   let lag = storyClockLag(content, from, 10 * 60);

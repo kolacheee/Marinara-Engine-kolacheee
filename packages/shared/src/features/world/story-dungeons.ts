@@ -2,7 +2,7 @@
 // the world does not have gets a spot on the map, so the party can travel there and back. They are kept beside the
 // world's recipe (`gameWorld.dungeons`), laid over the compiled world whenever it is read, and never part of it.
 import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldPlace } from "./compile.js";
-import { dungeonBuildingSetForName, dungeonSetFor, type DungeonSet } from "./dungeon-map.js";
+import { dungeonBuildingSetForName, dungeonSetFor, dungeonSetForPlace, type DungeonSet } from "./dungeon-map.js";
 import { worldSettlementOf } from "./engine.js";
 import { gameWorldSchema, worldPlaceByName, type GameWorld } from "./game-world.js";
 import { worldTrip } from "./sites.js";
@@ -88,7 +88,7 @@ function nearestSettlement(game: GameWorld, at: WorldPoint): WorldPlace | undefi
 }
 
 /** The look a dungeon the Game Master names has: a building by its name (a manor, a keep, a temple) is laid out to a
- *  plan, unless it was named a cave or a station or given a look of its own. */
+ *  plan, unless it was named a cave or a station or given a look of its own; any other goes by its name too. */
 export function namedDungeonSet(
   dungeon: { name: string; kind?: string; set?: string },
   family: string | undefined,
@@ -97,7 +97,19 @@ export function namedDungeonSet(
     !dungeon.set && dungeon.kind !== "cave" && dungeon.kind !== "station"
       ? dungeonBuildingSetForName(dungeon.name, family)
       : null;
-  return building ?? dungeonSetFor(dungeon.kind, family, dungeon.set);
+  if (building || dungeon.set || dungeon.kind === "station")
+    return building ?? dungeonSetFor(dungeon.kind, family, dungeon.set);
+  // Any other goes by the words of its name, a pit or a quarry as a mine does; one that says nothing of itself is old
+  // brickwork today, not a crypt with a chapel (Sonnet modern playtest, 2026-12-25: an iron mine called Kettle Pit).
+  const named = dungeonSetForPlace(dungeon, family);
+  if (named && (dungeon.kind !== "cave" || named.kind === "cave")) return named;
+  if (/\b(?:pits?|shafts?|quarry|quarries|colliery|diggings?|workings|burrows?|dens?|hollows?)\b/iu.test(dungeon.name))
+    return dungeonSetFor("cave", family);
+  return dungeonSetFor(
+    dungeon.kind,
+    family,
+    dungeon.kind !== "cave" && family === "modern" ? "dungeon_sewer" : undefined,
+  );
 }
 
 /** Where a dungeon the story names stands: on free, crossable ground by `from`, on the side and as many days off as was

@@ -75,6 +75,7 @@ import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { useGameStateStore } from "../../stores/game-state.store";
+import { followedTurns, isToldBuilding, type TownTold } from "../../lib/town-told";
 import { OVERWORLD_TILE } from "../../lib/overworld-paint";
 import { cn } from "../../lib/utils";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
@@ -98,6 +99,8 @@ interface WorldOverworldProps {
   /** The clock runs: the overworld is in front and the game waits on the player. */
   clockRunning: boolean;
   canWalk: boolean;
+  /** Where in a town the last turn left the party. */
+  told?: TownTold | null;
   /** Opens the town the party is in (worldgen W8b). */
   onEnterTown?: () => void;
   /** The weather where the party is, as the chat has it (a scene may have set it); drawn over its block. */
@@ -146,6 +149,7 @@ export function WorldOverworld({
   time,
   clockRunning,
   canWalk,
+  told = null,
   onEnterTown,
   handleRef,
   partyWeather = null,
@@ -277,6 +281,20 @@ export function WorldOverworld({
 
   // ── The view: where it looks, kept inside the world ──
   const homeAt = here ? byId.get(here) : undefined;
+  // The story went into a building of the town the party is at while the map was shown: its streets open, and follow it
+  // to that door (Sonnet modern playtest, 2026-12-25: told in the library, and the map stayed until the town was entered
+  // by hand). A turn already there when the map opened is not followed again.
+  const turnSeen = useRef(turnKey);
+  const goesIn = !!told?.inside && told.toward.some((name) => isToldBuilding(name, true)) && !!onEnterTown;
+  const inSettlement = homeAt?.rank !== undefined && !siteIds.has(homeAt.id) && !overworld?.walk;
+  useEffect(() => {
+    if (turnSeen.current === turnKey || !turnKey) return;
+    if (!goesIn || !inSettlement) return;
+    turnSeen.current = turnKey;
+    followedTurns.set(chatId, "map");
+    onEnterTown?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turnKey, goesIn, inSettlement]);
   // The weather where the party stands, in the corner: the sheet's 24 px icon drawn at twice its size.
   // The walk's frames draw with the latest view (the screen may turn mid-walk) and stop with the overworld.
   const frameRef = useRef<number | null>(null);

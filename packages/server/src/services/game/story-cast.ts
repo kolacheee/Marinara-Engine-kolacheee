@@ -43,6 +43,44 @@ export function storyOwnName(label: string, reply: string): boolean {
   return !new RegExp(`\\b(?:the|an?)\\s+${said}\\b`, "iu").test(reply);
 }
 
+/** Words that say how somebody looks. */
+const LOOKS =
+  /\b(?:tall|short|square|broad|stocky|heavyset|burly|wiry|lanky|gangly|gaunt|thin|slim|slender|plump|stout|fat|bald(?:ing)?|(?:\w+-)?haired|hair|braids?|beard(?:ed)?|moustache|stubble|(?:\w+-)?eyed|(?:\w+-)?faced|freckle[sd]?|scar(?:red|s)?|wrinkled|weathered|tattoo(?:ed|s)?|skin(?:ned)?|spectacles|glasses|young|old|elderly|middle-aged|teenage|boy|girl|man|woman|lad|lass|wears?|wearing|dressed|clad|coat|jacket|vest|apron|robes?|cloak|hood(?:ed)?|hat|cap|uniform|smock|dress|shawl|scarf|armou?r)\b/giu;
+const looks = (sentence: string) => new Set(sentence.toLowerCase().match(LOOKS) ?? []).size;
+
+/** The sentence that says who somebody is on their first appearance: one that names them and tells how they look, else
+ *  one told just before they first speak that pictures a person ("a lanky boy with a mop of ginger hair"), else any that
+ *  names them. (Sonnet modern playtest, 2026-12-25: "Rusk lets out a breath" was kept as his description.) */
+function toldOf(
+  name: string,
+  segments: ReadonlyArray<{ type: string; content: string; speaker?: string }>,
+  others: readonly string[],
+  used: Set<string>,
+): string | undefined {
+  const sentences = (from: ReadonlyArray<{ type: string; content: string }>) =>
+    from
+      .filter((segment) => segment.type === "narration")
+      .flatMap((segment) => segment.content.split(/(?<=[.!?…])\s+/u))
+      .map((sentence) => sentence.trim())
+      .filter((sentence) => sentence && !/["“”]/u.test(sentence));
+  const best = (from: string[], least: number) =>
+    from.reduce<string | undefined>(
+      (kept, sentence) => (looks(sentence) >= Math.max(least, kept ? looks(kept) : 0) ? sentence : kept),
+      undefined,
+    );
+  const named = sentences(segments).filter((sentence) => worldNameTold(name, sentence));
+  const first = segments.findIndex((segment) => segment.speaker?.trim() === name);
+  const before = sentences(
+    segments
+      .slice(0, first)
+      .filter((segment) => segment.type === "narration")
+      .slice(-3),
+  ).filter((sentence) => !used.has(sentence) && !others.some((other) => other && worldNameTold(other, sentence)));
+  const told = best(named, 1) ?? best(before, 2) ?? named[0];
+  if (told) used.add(told);
+  return told;
+}
+
 /** The journal's people after a reply is told, or an empty patch when it names nobody new. */
 export function storyCastMetadata(args: {
   metadata: Record<string, unknown>;
@@ -71,16 +109,17 @@ export function storyCastMetadata(args: {
   ].map(ownWords);
   const segments = parseGameNarrationSegments({ id: messageId, content: reply }, false);
   const added: GameNpc[] = [];
+  const used = new Set<string>();
   for (const { speaker } of segments) {
     const name = speaker?.trim();
     if (!name || !storyOwnName(name, reply)) continue;
     const own = ownWords(name);
     if (known.some((each) => sameName(each, own))) continue;
     known.push(own);
-    const told = segments
-      .filter((segment) => segment.type === "narration")
-      .flatMap((segment) => segment.content.split(/(?<=[.!?…])\s+/u))
-      .find((sentence) => worldNameTold(name, sentence));
+    const others = [...args.party, ...segments.flatMap((segment) => segment.speaker?.trim() ?? [])].filter(
+      (other) => other !== name,
+    );
+    const told = toldOf(name, segments, others, used);
     added.push({
       id: crypto.randomUUID(),
       name,
