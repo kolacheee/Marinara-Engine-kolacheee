@@ -2,7 +2,17 @@
 import assert from "node:assert/strict";
 import { equippedWeapon } from "../../../packages/client/src/lib/equipped-weapon.js";
 import { figureLook, figureLookQuery } from "../../../packages/client/src/lib/figure-look.js";
-import { aboutWithStory, foeLook, toldFem, toldLook } from "../../../packages/client/src/lib/told-look.js";
+import {
+  cardLook,
+  companionLook,
+  femByName,
+  foeLook,
+  foeWords,
+  lookTold,
+  tell,
+  toldFem,
+  toldLook,
+} from "../../../packages/client/src/lib/told-look.js";
 
 const medic = figureLook(
   "A tired paramedic in her thirties. She has dark brown hair in a messy bun, brown eyes and wears a grey hoodie over black jeans.",
@@ -83,10 +93,9 @@ assert.equal(foeLook("Sella", apart)?.arm, "dirk");
 assert.deepEqual([foeLook("Dunn", apart)?.top, foeLook("Dunn", apart)?.arm], ["tunic", "crossbow"]);
 assert.equal(foeLook("Gorran", ["Gorran shoves Sella, who wears a red coat."])?.top, undefined);
 assert.match(toldLook("Vell", ["Vell wears an ink-stained Exchequer coat."]), /Exchequer coat/);
-const brenna = figureLook(
-  aboutWithStory("Brenna", "She is a veteran of the northern wars.", [
-    "Brenna, her red hair in a braid, lifts her spear.",
-  ]),
+const brenna = lookTold(
+  "She is a veteran of the northern wars.",
+  tell("Brenna", ["Brenna, her red hair in a braid, lifts her spear."]),
 );
 assert.deepEqual([brenna.hair, brenna.arm], ["plait", "spear"]);
 // An attacker the story never names is who it says (Sonnet post-apocalyptic playtest, 2026-12-24).
@@ -118,7 +127,6 @@ const livia = figureLook(
 assert.deepEqual([livia.fem, livia.build, livia.hair], [true, "wide", "none"]);
 assert.equal(toldLook("Livia", ['A heavyset man leaves. You step up to the desk.\n[Livia]: "Papers."']), "");
 
-console.log("figure-look: ok");
 // Sashes and belts are drawn in their own colour, and a hood doesn't colour the shirt (Sonnet fantasy playtest, 2026-12-25).
 const monk = figureLook("A bearded man in grey robes with a blue sash.");
 assert.deepEqual([monk.beard, monk.belt, monk.beltColor], ["full", "sash", "#40618f"]);
@@ -155,3 +163,46 @@ assert.deepEqual(
   ["short", "#e6d8b4", "raincoat", "#e6c238"],
 );
 assert.equal(figureLook("A woman in a green raincoat with the hood up.").hat, "hood");
+
+// Told people are drawn as themselves (five Sonnet story games, 2026-12-25): the card's own list of hair and clothes...
+const vera = figureLook(
+  "Vera Quill is a woman, short and wiry. Hair: jet black, a sharp chin-length bob with a straight fringe. Clothes: a crimson red drop-waist dress, a long black coat and black strapped shoes.",
+);
+assert.deepEqual(
+  [vera.hair, vera.hairColor, vera.top, vera.topColor, vera.bottom, vera.bottomColor],
+  ["bob", "#2c2630", "coat", "#2a2a30", "underdress", "#b03a34"],
+);
+const rosco = figureLook(
+  "A man, stocky. Hair: ginger red, short and slicked straight back, with a ginger moustache. Clothes: a tan three-piece suit and a bottle-green bow tie.",
+);
+assert.deepEqual(
+  [rosco.hair, rosco.beard, rosco.top, rosco.bottomColor, rosco.extras],
+  ["slick", "tache", "threepiece", rosco.topColor, ["bowtie"]],
+);
+const bram = figureLook(
+  "Sex: male. Hair: curly fiery-red hair and a short thick red beard. Clothes: a forest-green padded gambeson. He carries a war hammer; his sister still serves, and he dreads meeting her.",
+);
+assert.deepEqual([bram.fem, bram.hair, bram.top, bram.arm], [false, "curls", "gambeson", "hammer"]);
+const mae = figureLook("A broad woman in pearls who speaks in a rasp and keeps a cigarette she never lights.");
+assert.deepEqual([mae.fem, mae.build, mae.extras], [true, "wide", ["pearls"]]);
+// ...what a fight was told of a foe...
+assert.equal(foeWords("🗡️") + foeWords("https://x.test/a.png") + foeWords("/api/avatars/knight.png"), "");
+const wenna = foeLook("Ser Wenna Ironholt", [], foeWords("red-haired woman knight in pale grey plate"));
+assert.deepEqual([wenna?.fem, wenna?.hairColor, wenna?.top], [true, "#a5522c", "plate"]);
+// ...and what the game's own card or a name says of who somebody is.
+assert.equal(cardLook("Short dark hair.", { extra: { key: "female, Bram's sister" } }).fem, true);
+assert.equal(femByName("Sir Aldous"), false);
+assert.match(companionLook("Mae", "A broad woman in pearls."), /"fem":true/);
+// Nobody walks a modern street with a sword from their class.
+assert.equal(equippedWeapon(undefined, [], "the_1920s", { card: { class: "Blade" } }), undefined);
+
+// whoever a sentence shows by another name is not the one who speaks after it
+assert.doesNotMatch(
+  JSON.stringify(
+    toldLook("Anselm", [
+      'A thin old woman in a red shawl, Sable Wynn, waits beside him.\n[Anselm] [main] [happy]: "You came after all."',
+    ]),
+  ) ?? "",
+  /"fem":true|woman|shawl/u,
+);
+console.log("figure-look: ok");

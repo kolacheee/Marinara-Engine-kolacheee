@@ -141,6 +141,7 @@ import { OvMobileMessageSheet, useLongPress } from "../overhaul/MobileMessageShe
 import { WindowTitle } from "../../lib/theme-slots";
 import { Spinner } from "../ui/Spinner";
 import { PersonFigure, SpeakerFigure, StoryKey } from "./GameHud";
+import type { FigureLook } from "../../lib/figure-look";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { useMatchMedia } from "../../hooks/use-match-media";
 import { GameActionsButton, type GameActionHandlers } from "./GameActionsSheet";
@@ -390,7 +391,7 @@ interface GameNarrationProps {
     onPicture?: () => void;
     pictureLabel: string;
     /** What is known of a speaker's looks, for their figure. */
-    looks: (name: string) => string | undefined;
+    looks: (name: string) => FigureLook | undefined;
   };
   /** Clicks on its empty space reach what is drawn beneath it (the overworld). */
   passThrough?: boolean;

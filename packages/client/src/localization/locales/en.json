@@ -6626,6 +6626,8 @@
   "game.fight.rows.front": "Front line",
   "game.fight.skillsReady": "{{count}} ready",
   "game.fight.start": "Battle start",
+  "game.fight.start.away_one": "{{count}} more keeps its distance.",
+  "game.fight.start.away_other": "{{count}} more keep their distance.",
   "game.fight.start.count_one": "{{count}} enemy",
   "game.fight.start.count_other": "{{count}} enemies",
   "game.fight.start.enemies": "Surprise attack!",

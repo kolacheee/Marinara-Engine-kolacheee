@@ -78,7 +78,8 @@
   pointer-events: auto;
 }
 .ov-gwrap:has(.gm-quest) .gm-hudright {
-  top: 5.25rem;
+  /* a long quest name takes a second line (GameHud.Quest measures itself) */
+  top: max(5.25rem, var(--gm-quest-foot, 0px) + 0.5rem);
 }
 .gm-chip {
   display: inline-flex;
@@ -350,6 +351,13 @@
   height: min(46svh, 30rem);
   pointer-events: none;
 }
+/* a dungeon's floor plan stands at the top on that side */
+@media (min-width: 1024px) {
+  .ov-gwrap:has(.gm-minimap) .gm-story > .gm-speaker {
+    left: 14.5rem;
+    width: min(24rem, 32vw);
+  }
+}
 .gm-story > header,
 .gm-list > header {
   display: flex;
@@ -617,6 +625,27 @@
 }
 .gm-notes > .is-bad {
   border-color: var(--gm-bad);
+}
+/* beside a picked place's card, whose close button they would lie on */
+[data-chat-mode="game"]:has(.gm-placecard) :is(.gm-pill, .gm-notes) {
+  right: 0.75rem;
+  left: 22.5rem;
+  width: auto;
+  max-width: none;
+  transform: none;
+}
+@media (max-width: 767px) {
+  [data-chat-mode="game"]:has(.gm-placecard) .gm-pill {
+    display: none;
+  }
+  [data-chat-mode="game"]:has(.gm-placecard) .gm-notes {
+    top: 0.75rem;
+    left: 0.75rem;
+  }
+}
+/* a roll is read before the door is dealt with */
+[data-chat-mode="game"]:has(.gm-roll) .gm-doorcard {
+  display: none;
 }
 /* a place chosen on the map: under the party's own place, above the story and beside its choices */
 .gm-window.gm-placecard,

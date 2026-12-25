@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Civic interiors (stage 7), England / Low Countries 1450-1550, planned inside the shells the town gives them.
 // planGuild: the guildhall on the square (towngen placeGuild, 7 x 5 units behind its front arcade, two storeys). Two kinds by seed:
-//   'guild'  a fraternity guildhall: almshouse beds in the undercroft opening onto the guild chapel at its east end, the great hall above
+//   'guild'  a fraternity guildhall: the meeting hall in the undercroft opening onto the guild chapel at its east end, the great hall above
 //   'town'   a market house / town hall: the undercroft is market and store space with the toll house and a lock-up, the hall above is the court
 //   Both: hall at first floor, reached by a newel stair in an enclosed corner bay at the low (west) end, a timber screen with a gallery over the
 //   screens passage, the dais at the high (east) end with the high table, and beyond it the council chamber and the treasury with the town chest.
@@ -33,11 +33,14 @@ export function planGuild(gh, opt = {}) {
   const postY = [5, 10];
   for (let x = 6; x < ux1; x += 3) for (const y of postY) if (Math.abs(x - doorX) > 1) P0('post', x, y, 1, 1, 0);
   if (kind === 'guild') {
-    // the almshouse: beds in a row along the back wall and between the posts, the chapel at the east end behind an open screen, its altar on the east wall
+    // the brothers' meeting hall: the masters' table before the back wall, forms facing it on both sides of the door's alley, benches along the
+    // walls; the chapel at the east end behind an open screen, its altar on the east wall. (Its almshouse beds went to planAlmshouse: whoever
+    // was told of a council in the guildhall walked in among sleepers, Sonnet fantasy playtest, 2026-12-25.)
     const chX = E - 5;
-    for (let x = 4; x < chX - 1; x += 2) P0('bed', x, N - 1, 1, 2, 0, { who: 'almsfolk' });
-    for (let x = 4; x < chX - 1; x += 3) if (x + 1 < doorX - 1 || x > doorX + 1) P0('bed', x, 1, 1, 2, 2, { who: 'almsfolk' });
-    P0('chest', 3, 7, 1, 1, 1); P0('table', 3, 12, 1, 2, 1); P0('stool', 4, 12, 1, 1, 0);
+    P0('longtable', doorX - 1, N - 2, 3, 1, 0, { nochair: 1 }); P0('chairstate', doorX, N - 1, 1, 1, 0); P0('hanging', doorX - 1, N, 3, 1, 0, { walk: 1 });
+    for (const x of [doorX - 4, doorX + 2]) if (x + 1 < chX - 1) for (const y of [6, 8]) P0('form', x, y, 2, 1, 2);
+    for (let x = 4; x < chX - 2; x += 3) if (Math.abs(x + 1 - doorX) > 2) { P0('form', x, N, 2, 1, 0); P0('form', x, 0, 2, 1, 2); }
+    P0('chest', 3, 7, 1, 1, 1); P0('desk', 3, 12, 1, 1, 1); P0('candlestand', doorX - 3, N - 2, 1, 1, 0); P0('candlestand', doorX + 3, N - 2, 1, 1, 0);
     for (let y = 0; y <= N; y++) if (y < 6 || y > 9) P0('parclose', chX, y, 1, 1, 1);
     P0('altar', E, 7, 1, 2, 3); P0('footpace', E - 1, 6, 1, 4, 3, { walk: 1 }); P0('candlestand', E - 1, 5, 1, 1, 0); P0('candlestand', E - 1, 10, 1, 1, 0);
     P0('image', E, N, 1, 1, 0); P0('image', E, 0, 1, 1, 2); P0('form', chX + 2, N, 2, 1, 0); P0('form', chX + 2, 0, 2, 1, 2);
@@ -84,7 +87,7 @@ export function planGuild(gh, opt = {}) {
   for (const x of [5, 8, 11]) w1.push({ side: 'b', i: x, kind: 'win' });
   w1.push({ side: 'r', i: 7, kind: 'win' }, { side: 'b', i: E - 1, kind: 'win' }, { side: 'l', i: 8, kind: 'win' });
   const f1 = { f: 1, rooms: R1, doors: d1, windows: w1, props: p1, stair: sp(1) };
-  const ZN = { stairbay: 'Stair turret', store: 'Store', undercroft: kind === 'guild' ? 'Almshouse' : 'Market hall', gaol: 'Lock-up', tollhouse: 'Toll house', hall: kind === 'guild' ? 'Guild hall' : 'Town hall', council: 'Council chamber', treasury: 'Treasury' };
+  const ZN = { stairbay: 'Stair turret', store: 'Store', undercroft: kind === 'guild' ? 'Meeting hall' : 'Market hall', gaol: 'Lock-up', tollhouse: 'Toll house', hall: kind === 'guild' ? 'Guild hall' : 'Town hall', council: 'Council chamber', treasury: 'Treasury' };
   const zone = (f, x, y) => { if (f === 0 && kind === 'guild' && x >= E - 5 && x > 2) return ['Guild chapel', 'Undercroft'];
     if (f === 1 && x <= hx1) return x < scr ? ['Screens passage', 'Hall'] : x >= dx0 ? ['Dais', 'High end of the hall'] : null; return null; };
   return { H: { id: 'guild', W, D, st, gable: false }, kind: 'guildhall', civic: kind, tier: 'civic', Wi, Di, st, P: [], floors: [f0, f1], yard: null, core, doorX, trade: null, wallH0: null,

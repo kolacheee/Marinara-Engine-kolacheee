@@ -1,10 +1,11 @@
 import { FoeTellingContext, PartySpriteProvider, type FoeTelling } from "./PartySpriteArt";
 import { defaultPartySpriteArt, figureKit } from "../../lib/party-sprite-member";
 import { equippedWeapon } from "../../lib/equipped-weapon";
-import type { EquippedWeapon } from "../../lib/figure-look";
+import { figureLook, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
-import { aboutWithStory, companionLook, foeLook, toldLook } from "../../lib/told-look";
+import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold } from "../../lib/told-look";
+import { useTellings } from "../../hooks/use-tellings";
 import { memberClass } from "./menu/member-bars";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import {
@@ -9565,11 +9566,14 @@ function GameSurfaceComponent({
         bags.filter((stack) => (stack.holder ? stack.holder.toLowerCase() === name : member.id.startsWith("persona:"))),
         peopleKit,
         classic ? { card: card as { class?: string } | undefined, tree: member.classicTree } : undefined,
+        gameState === "combat",
       );
       const beast = tamedBeast(stored);
-      return { ...member, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
+      // (a card made for the game says who they are where the library's says nothing: "female, Bram's sister")
+      const known = cardLook(member.about, card as Parameters<typeof cardLook>[1]);
+      return { ...member, known, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
-  }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, peopleKit, personaInfo, roomHumans]);
+  }, [chatCharacterIds, chatMeta, characters, characterMap, gameState, npcs, peopleKit, personaInfo, roomHumans]);
 
   /** What was told, by the Game Master and by the player, as far as they are written: a reply still coming in is left out, so nobody changes their
    *  clothes with every word of it. */
@@ -9578,14 +9582,15 @@ function GameSurfaceComponent({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- by which messages there are, not by their every change
     [activeChatId, messages.length, isStreaming],
   );
-  // Whoever has a card that leaves open whether they are a man or a woman, or how they look, is as the story says.
+  const tellingOf = useTellings(activeChatId, toldStory);
+  // Where a card leaves open whether they are a man or a woman, or how they look, they are as the story says.
   const membersTold = useMemo(
-    () => JSON.stringify(cardMembers.map(({ name, about }) => aboutWithStory(name, about, toldStory) ?? "")),
-    [cardMembers, toldStory],
+    () => JSON.stringify(cardMembers.map(({ name, known }) => lookTold(known, tellingOf(name, true)))),
+    [cardMembers, tellingOf],
   );
   const partyMembers = useMemo(() => {
-    const told = JSON.parse(membersTold) as string[];
-    return cardMembers.map((member, i) => (told[i] ? { ...member, about: told[i] } : member));
+    const told = JSON.parse(membersTold) as FigureLook[];
+    return cardMembers.map((member, i) => ({ ...member, look: told[i] }));
   }, [cardMembers, membersTold]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
@@ -9798,18 +9803,17 @@ function GameSurfaceComponent({
     combatStyleSurface.subscribe ?? subscribeNever,
     () => !!activeChatId && (combatStyleSurface.isActive?.(activeChatId) ?? false),
   );
-  /** What the story said of its speakers' looks, read once for each and again when the story goes on. */
-  const storyLooks = useRef<{ messages: Message[]; told: Map<string, string> }>({ messages: [], told: new Map() });
   // Foes look as the story had told them when the fight began, in the lists as on the board; of several with one name,
   // each is somebody else in both.
-  const foeNames = JSON.stringify((combatEnemies ?? []).map((enemy) => enemy.name));
+  const foeNames = JSON.stringify((combatEnemies ?? []).map((enemy) => [enemy.name, foeWords(enemy.sprite)]));
   const foeTellings = useMemo(() => {
-    const names = JSON.parse(foeNames) as string[];
+    const foes = JSON.parse(foeNames) as Array<[string, string]>;
+    const names = foes.map(([name]) => name);
     const end = messages.findIndex((message) => message.id === combatStartMessageId);
     const story = toldStory.slice(0, messages.slice(0, end + 1).filter(isTold).length);
     return JSON.stringify(
-      names.map((name): [string, FoeTelling] => {
-        const look = foeLook(name, story);
+      foes.map(([name, said]): [string, FoeTelling] => {
+        const look = foeLook(name, story, said);
         return [
           name,
           {
@@ -15022,16 +15026,18 @@ function GameSurfaceComponent({
       const name = character?.name ?? reserve.name;
       const own = parsePartySprite(character?.partySprite)?.png;
       if (own) return [reserve.id, own];
-      const about = aboutWithStory(
-        name,
-        character?.appearance?.trim() ||
-          character?.description ||
-          (people.get(reserve.id) ?? npcs.find((npc) => npc.name.toLowerCase() === name.toLowerCase()))?.description,
-        toldStory,
+      const known = lookTold(
+        cardLook(
+          character?.appearance?.trim() ||
+            character?.description ||
+            (people.get(reserve.id) ?? npcs.find((npc) => npc.name.toLowerCase() === name.toLowerCase()))?.description,
+          reserve.card ?? undefined,
+        ),
+        tellingOf(name),
       );
       const holds = (stack: GameInventoryStack) => stack.holder?.toLowerCase() === name.toLowerCase();
       const weapon = equippedWeapon(reserve.card?.marinara, inventoryItems.filter(holds), peopleKit);
-      const look = companionLook(name, about, weapon, peopleKit);
+      const look = companionLook(name, known, weapon, peopleKit);
       const { pack } = defaultPartySpriteArt(peopleKit, 1, import.meta.env.BASE_URL, name, look);
       return [reserve.id, pack.sheets[0]!.png];
     }),
@@ -15043,8 +15049,7 @@ function GameSurfaceComponent({
     ]),
   );
   const reserveClass = (card: Record<string, unknown> | null | undefined) =>
-    memberClass(undefined, readMarinaraCardProgression(card?.marinara)).name ||
-    (typeof card?.class === "string" ? card.class : undefined);
+    memberClass(undefined, readMarinaraCardProgression(card?.marinara), card).name;
   const paneRoster = (() => {
     if (!activeChatId || !sessionInteractive) return undefined;
     const reserves = gameReservesFromMetadata(chatMeta).map((reserve) => {
@@ -15059,7 +15064,6 @@ function GameSurfaceComponent({
         sheet: reserveSheets.get(reserve.id),
         card: reserve.card,
         ...(typeof level === "number" ? { level } : {}),
-        // the class they fight as, as in the party, before the one their card was written with
         ...(reserveClass(reserve.card) ? { className: reserveClass(reserve.card) } : {}),
         ...(typeof hurt === "number" && hurt > 0 ? { hurt: Math.round(hurt) } : {}),
       };
@@ -15103,22 +15107,13 @@ function GameSurfaceComponent({
         next: activeQuest.objectives.find((objective) => !objective.completed)?.text,
       };
   const pictureLabel = localizeUi(overworldShown || dungeonShown ? "game.hud.picture" : "game.hud.mapView");
-  const storyLook = (name: string) => {
-    if (storyLooks.current.messages !== messages) storyLooks.current = { messages, told: new Map() };
-    const { told } = storyLooks.current;
-    if (!told.has(name)) {
-      told.set(name, toldLook(name, toldStory));
-    }
-    return told.get(name);
-  };
   /** What is known of somebody's looks, for their figure. */
   const looksOf = (name: string) => {
     const wanted = name.trim().toLowerCase();
     const npc = npcs.find((each) => each.name.trim().toLowerCase() === wanted);
     // what the game keeps of them, then what the story told, then what their name says
-    return [npc?.imageAppearance || npc?.description, npc?.gender, npc?.pronouns, storyLook(name)]
-      .filter(Boolean)
-      .join(". ");
+    const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
+    return lookTold(known, tellingOf(name));
   };
   // The new screens (components/game/GameHud.tsx): the story is a window over the walking view.
   const storyHud = overhaulActive

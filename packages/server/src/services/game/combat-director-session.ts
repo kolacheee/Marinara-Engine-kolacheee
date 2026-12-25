@@ -1301,6 +1301,17 @@ export function createCombatDirectorSessions(
           } as (typeof input.party)[number]);
         // Seat the guests before initiative. Classic otherwise plays a fast companion's first turn for them.
         const party = marinara?.party ?? (input.party as Combatant[]);
+        // Who the player last took over or handed to the Engine, and the orders they gave: as they left it, in every fight
+        // (Sonnet playtests, 2026-12-25: everybody was back on AI each time). The leader is always the player's.
+        if (input.style !== "ruleset") {
+          const [controllers, orders] = [rememberedControllers(meta), rememberedOrders(meta)];
+          for (const member of party.slice(1)) {
+            member.controller = controllers[member.id] ?? member.controller;
+            const given = orders[member.id];
+            if (!member.orders && given && (!given.protectId || party.some((one) => one.id === given.protectId)))
+              member.orders = given;
+          }
+        }
         const seats = input.style !== "ruleset" ? seatClassicParty(input.chatId, meta, party) : undefined;
         const state = createCombatDirector({
           ...input,
@@ -1990,12 +2001,12 @@ export function createCombatDirectorSessions(
         const refused = step(input.command as DirectedCommand);
         // A refusal changed nothing, so nothing is saved and no request id is spent on it.
         if (refused) return { refusal: refused };
-        if (input.command.type === "control" && ruleset) controlled = [input.command];
+        if (input.command.type === "control") controlled = [input.command];
         if (input.command.type === "controlCompanions" && ruleset && state.rulesetFight) {
           const controller = input.command.controller;
           controlled = rulesetCompanionIds(state, state.rulesetFight).map((unitId) => ({ unitId, controller }));
         }
-        if (input.command.type === "orders" && ruleset) ordered = input.command;
+        if (input.command.type === "orders") ordered = input.command;
         state.requests = [...state.requests, input.requestId].slice(-256);
         // What it spends is kept only while the step is saved: a save that fails takes it back.
         if (storySpend && "spend" in storySpend) {

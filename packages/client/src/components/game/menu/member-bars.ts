@@ -60,8 +60,9 @@ export function memberAttributes(card: GameMenuCard | undefined): Array<{ name: 
 export function memberClass(
   card: GameMenuCard | undefined,
   progression: MarinaraCardProgression | null | undefined,
+  stored?: StoredMenuCard | null,
 ): { name?: string; level?: number } {
-  const told = card?.gameCard?.class?.trim();
+  const told = card?.gameCard?.class?.trim() || (typeof stored?.class === "string" ? stored.class.trim() : "");
   if (!progression) return { name: told || undefined, level: card?.level };
   const fights = marinaraClass(progression.activeClass)?.label ?? progression.activeClass;
   const same = !told || told.toLowerCase().includes(fights.toLowerCase());

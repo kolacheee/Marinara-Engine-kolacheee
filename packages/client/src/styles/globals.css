@@ -1087,8 +1087,9 @@
     visibility: hidden;
   }
 
-  /* A fight has its own buttons where a tool's bubble would lie. The tools stay in Chat settings. */
-  :root[data-mari-game-fight] .mari-window-bubble {
+  /* A fight and a new game's steps have their own buttons where a tool's bubble would lie. The tools stay in Chat
+     settings. */
+  :root:is([data-mari-game-fight], [data-mari-game-setup]) .mari-window-bubble {
     visibility: hidden;
   }
 

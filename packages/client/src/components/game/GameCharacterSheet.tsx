@@ -42,7 +42,8 @@ import { useBackdropDismiss } from "../../hooks/use-backdrop-dismiss";
 import { GameRulesetSheet } from "./GameRulesetSheet";
 import type { HostSheetBase } from "../../features/multiplayer/host-game-turn";
 import { MarinaraClassSheet } from "./MarinaraClassSheet";
-import { marinaraClass, readMarinaraCardProgression } from "@marinara-engine/shared";
+import { readMarinaraCardProgression } from "@marinara-engine/shared";
+import { memberClass } from "./menu/member-bars";
 import { rulesetSheetLevel } from "../../lib/ruleset-sheet-view";
 import { DraftNumberInput } from "../ui/DraftNumberInput";
 import { NEUTRAL_SURFACE_VARIABLES } from "../ui/neutral-surface-styles";
@@ -739,10 +740,13 @@ export function GameCharacterSheet({
                 {card.title}
               </h2>
               {marinaraProgression ? (
-                // Classic: the class they fight as, not the story's own label for them.
+                // Classic: what they are in the story, and the class they fight as.
                 <p className="flex flex-wrap gap-x-1.5 text-xs font-medium text-[var(--muted-foreground)]">
                   <span className="text-[var(--primary)]">
-                    {marinaraClass(marinaraProgression.activeClass)?.label ?? marinaraProgression.activeClass}
+                    {
+                      memberClass({ title: card.title, gameCard: previewGameCard ?? undefined }, marinaraProgression)
+                        .name
+                    }
                   </span>
                   <span className="whitespace-nowrap">
                     <span aria-hidden="true">· </span>

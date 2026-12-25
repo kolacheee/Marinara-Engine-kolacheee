@@ -1,15 +1,24 @@
 import { figureLook, figureLookQuery, type EquippedWeapon, type FigureLook } from "./figure-look";
 
 /** Words in a name that say what somebody is, not who: not enough to find them in the story by. */
-const NO_NAME = new Set(["the", "old", "young", "man", "woman", "boy", "girl", "from", "with", "lady", "lord"]);
+const NO_NAME = new Set(
+  (
+    "the old young man woman boy girl from with lady lord ser sir dame madam mister miss mrs missus master mistress " +
+    "brother sister father mother uncle aunt auntie grandfather grandmother captain sergeant lieutenant major general " +
+    "colonel commander corporal private officer detective inspector doctor professor nurse chef king queen prince princess"
+  ).split(" "),
+);
 /** Somebody whose work is to stand guard. */
 const WATCH = /\b(?:guards?(?:man)?|watch(?:man)?|sentry|sentinel|soldier|halberdier)\b/i;
 
 /** Heavy or rough work: likelier in a vest than in a long gown, and a man where nothing else is told. */
 const LABOR =
   /\b(?:dock ?(?:hand|worker)s?|dockers?|porters?|stevedores?|laborers?|labourers?|carters?|toughs?|bravos?|thugs?|ruffians?|brutes?|blacksmith|miners?|lumberjack|bouncer)\b/i;
-const PERSON = /\b(?:(man|boy|fellow|lad|gentleman|youth)|(woman|girl|lady|lass|maiden))\b(?!['’]s)/i;
-const THEIRS = /\b(?:(he|his|him|himself)|(she|her|hers|herself))\b/i;
+const PERSON =
+  /\b(?:(man|boy|fellow|lad|gentleman|youth|brother|father|son|uncle|grandfather|husband|widower|monk|nobleman|swordsman|fisherman)|(woman|girl|lady|lass|maiden|sister|mother|daughter|aunt|grandmother|wife|widow|nun|noblewoman|swordswoman|fisherwoman))\b(?!['’]s)/i;
+/** Whoever does something is not the "him" or the "her" it is done to: "Haoran glances at her". */
+const THEIRS =
+  /\b(?:(he|his|himself)|(she|hers|herself|her(?=\s(?!and\b|or\b|as\b|with\b|to\b|from\b|in\b)\p{Ll})))\b/iu;
 /** The narration alone, sentence by sentence: no tags and nothing that was said out loud. */
 const sentencesOf = (text: string) =>
   text
@@ -28,6 +37,34 @@ const wordsOf = (name: string) => {
   return words.length > 2 ? words.slice(-1) : words;
 };
 
+/** Finds somebody by their name in the story, and passes over those who share a part of it: with two of the Cao family
+ *  about, "Cao Meilin" is not Cao Haoran. */
+interface Self {
+  exec: (text: string) => { index: number; 0: string } | null;
+  test: (text: string) => boolean;
+}
+function selfOf(name: string): Self | null {
+  const words = wordsOf(name);
+  if (!words.length) return null;
+  const full = name.toLowerCase();
+  const exec: Self["exec"] = (text) => {
+    for (const match of text.matchAll(new RegExp(`(?<!\\p{L})(?:${words.join("|")})(?!\\p{L})`, "giu"))) {
+      if (words.length > 1) {
+        const before = /(\p{Lu}[\p{L}'’-]*)\s$/u.exec(text.slice(0, match.index));
+        const after = /^\s(\p{Lu}[\p{L}'’-]*)/u.exec(text.slice(match.index + match[0].length));
+        const other = (word: string | undefined) =>
+          !!word && word.length > 1 && !full.includes(word.toLowerCase()) && !NO_NAME.has(word.toLowerCase());
+        // a capital before it may only open the sentence ("Then Haoran")
+        const opens = before && !text.slice(0, before.index).trim();
+        if (other(after?.[1]) || (!opens && other(before?.[1]))) continue;
+      }
+      return match;
+    }
+    return null;
+  };
+  return { exec, test: (text) => exec(text) !== null };
+}
+
 const JOINS = /(?:[,;:\u2013\u2014]|(?<!\p{L})(?:and|while|then|but|with|beside|behind|as|or))\s*$/iu;
 /** A name in the middle of a sentence: a capital word (and those after it) that nothing around it makes a thing's. */
 const CAPITAL =
@@ -38,7 +75,7 @@ const OPENERS =
 
 /** Who a sentence speaks of, in order, and where the words about each begin: "a bald man named Gorran, in an apron" from
  *  its "a", "Sella has white hair" from her name. The first one has the words before them too. */
-function peopleIn(sentence: string, self: RegExp): Array<{ from: number; own: boolean }> {
+function peopleIn(sentence: string, self: Self): Array<{ from: number; own: boolean }> {
   const found: Array<{ from: number; own: boolean }> = [];
   for (const match of sentence.matchAll(CAPITAL)) {
     const before = sentence.slice(0, match.index);
@@ -77,7 +114,7 @@ function peopleIn(sentence: string, self: RegExp): Array<{ from: number; own: bo
 
 /** The words of the story that are about one person: of a sentence that speaks of several only their own part, and the
  *  "He ..." or "His hair ..." that follows where it goes on about them. */
-function wordsAbout(self: RegExp, sentences: readonly string[], at: number): string {
+function wordsAbout(self: Self, sentences: readonly string[], at: number): string {
   const sentence = sentences[at]!;
   if (self.test(sentence)) {
     const people = peopleIn(sentence, self);
@@ -122,56 +159,136 @@ function shownBefore(name: string, story: readonly string[]): string {
   return "";
 }
 
-/** Whether the story speaks of somebody as a woman (true) or a man (false): what it calls them right after their name,
- *  the he or she that goes on about them, and who it had just shown when they first spoke. */
-export function toldFem(name: string, story: readonly string[]): boolean | undefined {
-  const words = wordsOf(name);
-  if (!words.length) return undefined;
-  const named = new RegExp(`(?<!\\p{L})(?:${words.join("|")})(?!\\p{L})`, "iu");
-  let she = 0;
-  let he = 0;
-  const count = (found: RegExpExecArray | null, by: number) => {
-    if (found?.[1]) he += by;
-    else if (found?.[2]) she += by;
-  };
-  count(PERSON.exec(shownBefore(name, story)), 3);
+/** What the story has told of somebody so far. Above nothing they are a woman, below it a man: `firm` counts the words
+ *  that say so ("a wiry young man"), `loose` the he and she near their name, which may be about somebody else. */
+export interface Telling {
+  firm: number;
+  loose: number;
+  /** The sentences with their looks, the first told first. */
+  words: string[];
+}
+const MOST_WORDS = 6;
+
+/** What the story tells of somebody, with what it had told before (`kept`): a long game shows only its last messages, and
+ *  nobody may turn into somebody else because the page they were described on is not loaded. `party`: they were there
+ *  from the start, so whoever is shown before their first words is somebody else. */
+export function tell(name: string, story: readonly string[], kept?: Telling, party = false): Telling {
+  const named = selfOf(name);
+  if (!named) return kept ?? { firm: 0, loose: 0, words: [] };
+  let firm = 0;
+  let loose = 0;
+  const side = (found: RegExpExecArray | null) => (found?.[1] ? -1 : found?.[2] ? 1 : 0);
+  const shown = party ? "" : shownBefore(name, story);
+  firm += side(PERSON.exec(shown)) * 3;
+  const words: string[] = [shown].filter(Boolean);
   for (const text of story) {
     const sentences = sentencesOf(text);
     sentences.forEach((sentence, at) => {
       const own = named.exec(sentence);
+      const theirs = wordsAbout(named, sentences, at);
       if (own) {
         const after = sentence.slice(own.index + own[0].length);
+        // "Obi, a big man in his sixties", "her sister Wenna", "a wiry young man named Haoran"
         const called = /^(?:\s\p{L}+)?,?\s(?:(?:is|was)\s)?an?\s(.{0,60})/u.exec(after);
-        count(called && PERSON.exec(called[1]!), 4);
+        firm += side(called && PERSON.exec(called[1]!)) * 4;
+        const before = /(?:^|\s)(?:an?|the|his|her|their|your|my)\s([^,;:.]{0,60}?)(?:,|\s(?:named|called))?\s$/iu.exec(
+          sentence.slice(0, own.index),
+        );
+        const last = before?.[1]!.match(/\S+$/)?.[0];
+        firm += side(last ? PERSON.exec(last) : null) * 4;
         // up to the next name, which the word after it may be about
-        count(THEIRS.exec(after.split(/\s\p{Lu}/u)[0]!.slice(0, 60)), 1);
-      } else if (wordsAbout(named, sentences, at)) count(/^\s*(?:(he|his)|(she|her))\b/i.exec(sentence), 2);
+        loose += side(THEIRS.exec(after.split(/\s\p{Lu}/u)[0]!.slice(0, 60)));
+      } else if (theirs) loose += side(/^\s*(?:(he|his)|(she|her))\b/i.exec(sentence)) * 2;
+      if (words.length < MOST_WORDS && theirs && hasLooks(figureLook(theirs)))
+        words.push(`${theirs.replace(/[.!?]+$/, "")}.`);
     });
   }
-  return she === he ? undefined : she > he;
+  if (!kept) return { firm, loose, words };
+  const stronger = (was: number, now: number) => (Math.abs(now) > Math.abs(was) ? now : was);
+  return {
+    firm: stronger(kept.firm, firm),
+    // a few more words the other way don't turn anybody round
+    loose:
+      kept.loose * loose < 0 && Math.abs(loose) < Math.abs(kept.loose) + 4 ? kept.loose : stronger(kept.loose, loose),
+    words: [...new Set([...kept.words, ...words])].slice(0, MOST_WORDS),
+  };
+}
+const femOf = ({ firm, loose }: Telling): boolean | undefined => (firm ? firm > 0 : loose ? loose > 0 : undefined);
+const hasLooks = ({ fem: _fem, folk: _folk, ...looks }: FigureLook) => Object.keys(looks).length > 0;
+
+/** Whether the story speaks of somebody as a woman (true) or a man (false). */
+export const toldFem = (name: string, story: readonly string[]): boolean | undefined => femOf(tell(name, story));
+
+/** Parts told together: whoever is known in a coat keeps its colour when a red shirt is told of later. */
+const TOGETHER: ReadonlyArray<ReadonlyArray<keyof FigureLook>> = [
+  ["top", "topColor", "trimColor", "frontColor"],
+  ["bottom", "bottomColor"],
+  ["hat", "hatColor"],
+  ["belt", "beltColor"],
+  ["hair"],
+  ["hairColor", "hairStreak"],
+];
+/** What is known of somebody, with what is told after it where that is still open. */
+export function withTold(known: FigureLook, more: FigureLook): FigureLook {
+  const { fem, folk: _folk, ...rest } = more;
+  const look: Record<string, unknown> = { ...known };
+  if (known.fem === undefined && fem !== undefined) look.fem = fem;
+  for (const [part, value] of Object.entries(rest) as Array<[keyof FigureLook, unknown]>) {
+    if (part === "extras") look.extras = [...new Set([...(known.extras ?? []), ...(more.extras ?? [])])];
+    else if (known[part] === undefined) {
+      const main = TOGETHER.find((parts) => parts.includes(part))?.[0];
+      // (a colour of another garment than the one known)
+      if (main && main !== part && known[main] !== undefined && more[main] !== known[main]) continue;
+      look[part] = value;
+    }
+  }
+  if (look.fem === true) delete look.beard;
+  return look as FigureLook;
 }
 
-/** What the story itself says somebody looks like: the sentences that name them and speak of their looks, from the
- *  first on, so they stay the same person as it goes on. A sentence after the one that names them counts when it goes on
- *  about them ("A thief steps out. He wears a brown hood."). */
-export function toldLook(name: string, story: readonly string[]): string {
-  const words = wordsOf(name);
-  if (!words.length) return "";
-  const named = new RegExp(`(?<!\\p{L})(?:${words.join("|")})(?!\\p{L})`, "iu");
-  const told: string[] = [shownBefore(name, story)].filter(Boolean);
-  for (const text of story) {
-    const sentences = sentencesOf(text);
-    sentences.forEach((_, at) => {
-      if (told.length > 3) return;
-      const theirs = wordsAbout(named, sentences, at);
-      const { fem: _fem, ...looks } = figureLook(theirs);
-      if (Object.keys(looks).length) told.push(`${theirs.replace(/[.!?]+$/, "")}.`);
-    });
-    if (told.length > 3) break;
+/** How somebody looks: as their card or the journal says, then as the story told, the first word of each part first. */
+export function lookTold(about: string | FigureLook | undefined, telling?: Telling): FigureLook {
+  const known = typeof about === "object" ? about : figureLook(about);
+  if (!telling) return known;
+  const fem = known.fem ?? femOf(telling);
+  const start =
+    fem === undefined || known.fem !== undefined
+      ? known
+      : { ...(typeof about === "object" ? about : figureLook(about, fem)), fem };
+  return telling.words.reduce((look, words) => withTold(look, figureLook(words, look.fem)), start);
+}
+
+/** What somebody's card says of their looks, with what the card made for this game says of who they are. */
+export function cardLook(
+  about: string | undefined,
+  card?: { shortDescription?: unknown; extra?: unknown },
+): FigureLook {
+  const extra =
+    card?.extra && typeof card.extra === "object" ? Object.values(card.extra as Record<string, unknown>) : [];
+  const short = typeof card?.shortDescription === "string" ? card.shortDescription : "";
+  const plain = figureLook(about);
+  const fem =
+    plain.fem ?? femOfWords(...extra.map((each) => (typeof each === "string" ? each : ""))) ?? figureLook(short).fem;
+  const known = plain.fem === undefined && fem !== undefined ? { ...figureLook(about, fem), fem } : plain;
+  // a trade or a weapon in the short words is not how they look
+  const { folk: _folk, arm: _arm, ...more } = figureLook(short, fem);
+  return withTold(known, more);
+}
+
+/** A woman (true) or a man (false) as the journal has it written: "female", "he/him". */
+export function femOfWords(...words: Array<string | null | undefined>): boolean | undefined {
+  for (const said of words) {
+    if (/^\W*(?:f(?:emale|em)?|wom[ae]n|girl|she)\b/i.test(said ?? "")) return true;
+    if (/^\W*(?:m(?:ale|asc)?|m[ae]n|boy|he)\b/i.test(said ?? "")) return false;
   }
-  const fem = toldFem(name, story);
-  if (fem !== undefined) told.unshift(fem ? "A woman." : "A man.");
-  return told.join(" ");
+  return undefined;
+}
+
+/** What the story itself says somebody looks like, in its own words. */
+export function toldLook(name: string, story: readonly string[]): string {
+  const telling = tell(name, story);
+  const fem = femOf(telling);
+  return [...(fem === undefined ? [] : [fem ? "A woman." : "A man."]), ...telling.words].join(" ");
 }
 
 /** What a name alone says: a hooded thief wears the hood, and a guard of the old days stands in mail with a halberd. */
@@ -182,47 +299,50 @@ export const nameLook = (name: string, kit?: string | null) =>
       ? `${name}, a man wearing a vest`
       : name;
 
-/** What a card says of somebody, with what the story says where the card leaves open how they look or whether they are a
- *  man or a woman. */
-export function aboutWithStory(name: string, about: string | undefined, story: readonly string[]): string | undefined {
-  const known = figureLook(about);
-  if (known.fem !== undefined) {
-    // a card that says who they are but not all of how they look: the story's words fill in the rest, and only that
-    const more = toldLook(name, story)
-      .split(/(?<=[.!?])\s+/)
-      .filter((words) => {
-        const { fem: _fem, folk: _folk, ...looks } = figureLook(words);
-        const parts = Object.keys(looks) as Array<keyof FigureLook>;
-        return parts.length > 0 && parts.every((part) => known[part] === undefined);
-      });
-    return more.length ? [about, ...more].join(" ") : about;
-  }
-  const fem = Object.keys(known).length ? toldFem(name, story) : undefined;
-  const told = Object.keys(known).length
-    ? fem === undefined
-      ? ""
-      : fem
-        ? "A woman."
-        : "A man."
-    : toldLook(name, story);
-  return told ? [told, about].filter(Boolean).join(" ") : about;
-}
-
-/** Men whose first name ends as a woman's often does. */
+/** What somebody is called, or a first name most people know. */
+const HIS_TITLE =
+  /^(?:sir|lord|mr|mister|brother|father|uncle|grandfather|grandpa|king|prince|duke|baron|count|monsieur|señor|herr|don)$/i;
+const HER_TITLE =
+  /^(?:lady|dame|mrs|ms|miss|madam|madame|mistress|sister|mother|auntie?|grandmother|grandma|granny|queen|princess|duchess|baroness|countess|señora|señorita|frau|doña)$/i;
+const TITLE =
+  /^(?:ser|dr|doctor|captain|sergeant|detective|inspector|officer|professor|old|young|master|elder|the|big|little)$/i;
 const HIS =
-  /^(?:luca|joshua|ezra|noah|elijah|jonah|micah|nikita|ilya|misha|sasha|andrea|garth|blaine|wayne|shane|dane|zane|duane|jermaine|antoine|etienne|owen|bowen|rowen|gawaine|rhys|emrys|louis|dennis)$/i;
-/** A name alone makes some likelier a woman: a picture for "Marta" is likelier right as a woman's than as whoever the
- *  name happens to make. */
-export function femByName(name: string): true | undefined {
-  const first = name.trim().split(/\s+/)[0] ?? "";
-  return (!HIS.test(first) && /(?:a|elle|enne|ette|ine|lyn|wen|ys)$/iu.test(first)) || undefined;
+  /^(?:luca|joshua|ezra|noah|elijah|jonah|micah|nikita|ilya|misha|sasha|andrea|garth|blaine|wayne|shane|dane|zane|duane|jermaine|antoine|etienne|owen|bowen|rowen|gawaine|rhys|emrys|louis|dennis|obi|kofi|kwame|chidi|emeka|tunde|ade|jamal|malik|omar|ali|ahmed|hassan|ibrahim|yusuf|karim|tariq|rashid|amir|farid|raj|ravi|arjun|vikram|sanjay|hiro|kenji|takeshi|akira|haruto|ren|daichi|minho|james|john|robert|michael|william|david|richard|joseph|joe|thomas|tom|charles|charlie|daniel|dan|matthew|mark|marcus|anthony|tony|steven|paul|andrew|george|kevin|brian|edward|eddie|ronald|timothy|jason|jeffrey|ryan|jacob|jack|gary|nicholas|nick|eric|jonathan|stephen|larry|justin|scott|brandon|benjamin|ben|samuel|sam|frank|gregory|raymond|ray|patrick|dennis|jerry|walter|peter|harold|henry|harry|carl|karl|arthur|roger|albert|bruce|billy|ralph|roy|eugene|russell|philip|vincent|vince|rosco|roscoe|leon|leo|lev|max|felix|hugo|oscar|otto|victor|viktor|ivan|boris|dmitri|sergei|pavel|anton|mateo|diego|carlos|juan|jose|miguel|pedro|luis|jorge|marco|antonio|giovanni|lorenzo|matteo|pierre|jean|jacques|henri|bram|aldric|alaric|cedric|gareth|edric|osric|godric|roland|tristan|lancelot|percival|bjorn|erik|leif|olaf|ragnar|sven|gunnar|harald|finn|sean|liam|declan|cormac|conor|dax|jax|kane|dirk|grant|vance|silas|jasper|desmond|theodore|theo|ambrose|cyrus|ezekiel|amos|abel|caleb|gideon|solomon|isaac|abraham|moses|dmitry|tobias|elias|matthias|lucas|corin|torin|dorian|damian|adrian|julian|fabian|sebastian)$/i;
+const HER =
+  /^(?:mae|may|june|rose|ruth|joan|jean|jane|anne?|alice|grace|hope|faith|joy|dawn|pearl|opal|ruby|hazel|ivy|iris|violet|lily|daisy|peggy|betty|dorothy|dot|mary|margaret|elizabeth|beth|susan|sue|karen|nancy|helen|sharon|carol|kathleen|kate|catherine|katherine|rachel|heather|judith|judy|megan|frances|janet|doris|gloria|evelyn|vivian|marion|miriam|esther|naomi|abigail|hannah|sarah|leah|deborah|rebecca|agnes|edith|mabel|ethel|florence|beatrice|eleanor|constance|prudence|charity|gwen|bronwen|carys|astrid|ingrid|sigrid|freya|greer|brigid|siobhan|aoife|niamh|saoirse|fatima|aisha|zahra|layla|leila|amina|yasmin|priya|anjali|sakura|yuki|hana|aiko|keiko|yumi|rin|mei|ling|lan|xiu|yue|hua|fang|ying|lian|ngozi|chioma|abeni|carmen|soledad|dolores|mercedes|isabel|ines|pilar|celeste|simone|margot|colette|odette|claire|nell|tess|bess|jess|meg|peg)$/i;
+/** Chinese given names in Latin letters, read by their syllables: Haoran and Tie Bao are men's, Meilin a woman's. */
+const SURNAME =
+  /^(?:cao|chen|cheng|deng|du|duan|fan|feng|gao|gu|guo|han|he|hu|huang|jia|jiang|jin|kong|lei|li|liang|lin|liu|lu|luo|ma|mei|meng|mo|murong|ouyang|pan|peng|qian|qin|qiu|ren|shen|shi|sima|song|su|sun|tang|tian|wang|wei|wen|wu|xia|xiao|xie|xu|xue|yan|yang|yao|ye|yin|yu|yuan|yue|zhang|zhao|zheng|zhong|zhou|zhu|zhuge)$/i;
+const HIS_SYLLABLE =
+  /^(?:hao|qiang|gang|jian|long|peng|lei|bao|zhong|guo|yong|biao|hu|jun|wei|tao|bin|kai|rong|cheng|dong|gui|shan|zhi|hong|ran|tie|da)+$/i;
+const HER_SYLLABLE =
+  /^(?:mei|lan|ling|xia|yan|fang|hua|juan|xiu|ying|lian|yue|xue|lin|ting|na|li|qing|rou|die|zhen|hui|min|er|shu|yi)+$/i;
+/** A name alone makes some likelier a woman or a man: a picture for "Marta" is likelier right as a woman's than as
+ *  whoever the name happens to make. Undefined for a name that says nothing. */
+export function femByName(name: string): boolean | undefined {
+  const words = name
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.replace(/[^\p{L}'’-]/gu, ""))
+    .filter(Boolean);
+  if (words.length > 1 && HIS_TITLE.test(words[0]!)) return false;
+  if (words.length > 1 && HER_TITLE.test(words[0]!)) return true;
+  while (words.length > 1 && TITLE.test(words[0]!)) words.shift();
+  const first = words[0] ?? "";
+  if (words.length > 1 && words.length < 4 && SURNAME.test(first)) {
+    const given = words.slice(1).join("");
+    const his = HIS_SYLLABLE.test(given);
+    if (his !== HER_SYLLABLE.test(given)) return !his;
+  }
+  if (HIS.test(first)) return false;
+  return HER.test(first) || /(?:a|elle|enne|ette|ine|lyn|wen|ys)$/iu.test(first) || undefined;
 }
 
 /** A companion's look for their figure (figureLookQuery), the same wherever they are drawn: in the party, in the reserve
  *  and on the board they were hired from. */
 export function companionLook(
   name: string,
-  about: string | undefined,
+  about: string | FigureLook | undefined,
   weapon?: EquippedWeapon,
   kit?: string | null,
 ): string {
@@ -265,10 +385,18 @@ function toldStranger(story: readonly string[]): boolean | undefined {
   return undefined;
 }
 
-/** How a foe looks: what the story told, over what their name says. A beard in the name settles it. */
-export function foeLook(name: string, story: readonly string[]): FigureLook | undefined {
+/** What the Game Master wrote of a foe's looks when the fight was set up ("red-haired woman knight in pale grey plate");
+ *  nothing where that is an emoji or a picture's address. */
+export const foeWords = (sprite: string | undefined) =>
+  sprite && /\p{L}{3}/u.test(sprite) && !/^(?:https?:|data:|blob:|\/)|\.(?:png|webp|jpe?g|gif|avif)$/i.test(sprite)
+    ? sprite
+    : "";
+
+/** How a foe looks: as the fight's own words have it, then as the story told, then as their name says. A beard in the name
+ *  settles it. */
+export function foeLook(name: string, story: readonly string[], said = ""): FigureLook | undefined {
   const called = figureLook(name);
-  const told = figureLook(toldLook(name, story));
+  const told = lookTold(said, tell(name, story));
   const look: FigureLook = { ...called, ...told };
   if (called.beard) Object.assign(look, { fem: false, beard: called.beard });
   look.fem ??= toldGroup(story) ?? toldStranger(story);

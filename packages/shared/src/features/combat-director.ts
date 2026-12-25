@@ -616,6 +616,8 @@ export interface DirectedCombatView {
   };
   weather?: CombatWeather;
   id: string;
+  /** Foes the story told of that the encounter budget keeps out of the fight, by name. */
+  stayedOut?: string[];
   /** Storage row identity changes when a checkpoint is restored or a battle is branched. */
   instanceId?: string;
   revision: number;

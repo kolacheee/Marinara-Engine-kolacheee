@@ -19,7 +19,7 @@ export interface FigureLook {
   topColor?: string;
   /** The colour of the panels, stripes and trim on what they wear. */
   trimColor?: string;
-  /** The tabard or stole down the front of a robe. */
+  /** The tabard or stole down the front of a robe; a tie or a scarf. */
   frontColor?: string;
   /** What goes round the waist or over the shoulder in a colour of its own. */
   belt?: string;
@@ -42,6 +42,8 @@ export interface FigureLook {
 export interface EquippedWeapon {
   name: string;
   kind?: string;
+  /** Nobody chose it: something in their bag, or the first weapon of their class. The one they are told with goes before it. */
+  spare?: boolean;
 }
 
 const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
@@ -62,6 +64,7 @@ const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:bright|lemon|canary) yellow\b/, "#e6c238"],
   [/\b(?:yellow|mustard|gold|golden)\b/, "#d0a040"],
   [/\b(?:tan|beige|camel|khaki|sand)\b/, "#b49a70"],
+  [/\b(?:bronze|brass|copper)\b/, "#a87a40"],
   [/\b(?:brown|leather|chestnut)\b/, "#6a4a34"],
   [/\b(?:charcoal|dark gr[ae]y)\b/, "#44444c"],
   [/\b(?:gr[ae]y|silver)\b/, "#8a8a90"],
@@ -126,9 +129,13 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:puffer|parka|down jacket)\b/, "puffer"],
   [/\b(?:bomber|leather jacket|denim jacket|varsity jacket|motorcycle jacket|biker jacket)\b/, "bomber"],
   [/\b(?:chain ?mail|hauberk)\b/, "mail"],
-  [/\b(?:plate armou?r|full plate)\b/, "plate"],
+  [
+    /\b(?:plate armou?r|full plate|(?:gr[ae]y|steel|black|white|silver|polished|heavy|dented|battered|in) plate)\b/,
+    "plate",
+  ],
   [/\b(?:breastplate|cuirass)\b/, "cuirass"],
   [/\bleather armou?r\b/, "leatherarmor"],
+  [/\b(?:gambeson|arming (?:coat|jacket|doublet)|aketon|padded (?:coat|jack|jacket|armou?r))\b/, "gambeson"],
   [/\b(?:jumpsuit|coveralls?|overalls|(?:boiler|flight|space|pressure|vacuum|vac) ?suit)\b/, "jumpsuit"],
   [/\b(?:waistcoat)\b/, "waistcoat"],
   [/\b(?:suspenders|braces)\b/, "braces"],
@@ -173,7 +180,7 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\brevolver\b/, "revolver"],
   [/\b(?:pistol|handgun)\b/, "pistol"],
   [/\b(?:quarterstaff|bo staff|wooden staff|walking staff)\b/, "staff"],
-  [/\b(?:warhammer|sledgehammer)\b/, "hammer"],
+  [/\b(?:(?:war|sledge)[- ]?hammer|maul)\b/, "hammer"],
   [/\bmace\b/, "mace"],
   [/\b(?:daggers?|dirks?|knife|knives)\b/, "dirk"],
   [/\b(?:baseball bat|bat(?:ter)?)\b(?!-)/, "bat"],
@@ -217,6 +224,9 @@ const HATS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:gr[ae]y|black|brown|white|green|blue|red|felt|wide-brimmed|old|battered) hats?\b/, "hat"],
   [/\bkettle (?:hat|helm(?:et)?)\b/, "kettle"],
 ];
+/** Somebody's dreadlocks, not what they dread. */
+const DREADS =
+  /\bdread ?locks\b|\blocs\b|(?<!\b(?:he|she|they|who|and|but|still|that) )\bdreads\b(?! (?:[\w']+ing|the|an?|his|her|their|what|to|every)\b)/;
 const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   // [words, style, the style on a man when it is another]
   [/\bbalding\b|\breceding (?:hair|hairline)\b|\bbald (?:spot|patch|crown)\b/, "bald"],
@@ -228,7 +238,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bmohawk(?:ed)?\b/, "mohawk"],
   [/\bundercut\b|\b(?:shave[dn]|faded|buzzed) sides\b|\bsides (?:are )?(?:shave[dn]|faded|buzzed)\b/, "undercut"],
   [/\bafro\b/, "afro"],
-  [/\b(?:dread ?locks|dreads|locs)\b/, "locs"],
+  [DREADS, "locs"],
   [/\bcornrows\b/, "cornrows"],
   [/\bbox braids\b/, "boxbraids"],
   [/\b(?:pigtails|twin ?tails)\b/, "twintails"],
@@ -243,7 +253,12 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bbun\b/, "bun", "manbun"],
   [/\bbraids\b/, "braids", "underbraids"],
   [/\b(?:braid|braided|plaits?|plaited)\b/, "plait"],
-  [/\bfinger waves\b/, "marcel"],
+  [
+    /\blong\b.*\b(?:finger|marcel)[- ]?wave[sd]?\b|\b(?:finger|marcel)[- ]?waves (?:past|below|down)\b/,
+    "wavy",
+    "waves",
+  ],
+  [/\b(?:finger|marcel)[- ]?(?:waves?|waved)\b/, "marcel"],
   [/\b(?:lob|long bob)\b/, "lob"],
   [/\bbob(?:bed)?\b/, "bob"],
   [/\b(?:quiff|pompadour)\b/, "quiff"],
@@ -259,6 +274,8 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
 const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:glasses|spectacles)\b/, "glasses"],
   [/\bscarf\b/, "scarf"],
+  [/\bbow[- ]?tie\b/, "bowtie"],
+  [/\bpearls?\b(?! (?:grip|handle|button|teeth))/, "pearls"],
   [/\bback ?pack\b/, "backpack"],
   [/\b(?:satchel|messenger bag)\b/, "satchel"],
   [/\bheadphones\b/, "headphones"],
@@ -315,22 +332,38 @@ function coloured(clauses: readonly string[], noun: RegExp, colors: ReadonlyArra
   return undefined;
 }
 
-/** The look a description tells. `about` is the card's appearance, or its description when it has none. */
-export function figureLook(about: string | null | undefined): FigureLook {
+/** The look a description tells. `about` is the card's appearance, or its description when it has none. `fem`: known from
+ *  elsewhere to be a woman's or a man's look, which the words alone may not say ("short dark hair"). */
+export function figureLook(about: string | null | undefined, fem?: boolean): FigureLook {
   const text = (about ?? "")
     .slice(0, 4000)
     .toLowerCase()
     .replace(/[’‘]/g, "'")
     .replace(/\*+|_+/g, " ");
   if (!text.trim()) return {};
-  const clauses = text.split(/[,;:.!?\n()]+/).filter((clause) => clause.trim() && !NOT_THEIRS.test(clause));
+  const clauses = text
+    .split(/[,;:.!?\n()]+/)
+    // "in pearls, who keeps a cigarette she never lights": what comes before the part with the "never" still counts
+    .map((clause) => {
+      const not = clause.search(NOT_THEIRS);
+      if (not < 0) return clause;
+      return /^(.*)\b(?:and|but|who|which|that)\b/.exec(clause.slice(0, not))?.[1] ?? "";
+    })
+    .filter((clause) => clause.trim());
   const said = clauses.join(" , ");
   const look: FigureLook = {};
   const she = count(text, /\b(?:she|her|hers|herself|woman|girl|female|lady|mother|daughter|sister)\b/g);
   const he = count(text, /\b(?:he|him|his|himself|man|boy|male|gentleman|father|son|brother)\b/g);
   // the plain word first, unless all that follows speaks of them otherwise ("in love with a man")
   const who = WHO.exec(text);
-  if (who && (who[1] ? she <= he * 2 : he <= she * 2)) look.fem = !who[1];
+  // ...and it settles it where it opens the words about them: "A big man in his sixties. She took him in when..."
+  const opens =
+    who &&
+    !/[.!?]|\b(?:with|of|for|to|by|from|like|loves?|against|he|she|his|her|him|father|mother|brother|sister|husband|wife|son|daughter)\b/.test(
+      text.slice(0, who.index + 1),
+    );
+  if (fem !== undefined) look.fem = fem;
+  else if (who && (opens || (who[1] ? she <= he * 2 : he <= she * 2))) look.fem = !who[1];
   else if (she > he * 2) look.fem = true;
   else if (he > she * 2) look.fem = false;
   const age = Number(
@@ -343,7 +376,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
   if (
     age
       ? age >= 60
-      : /\b(?:elderly|old (?:man|woman)|(?<!middle-)aged|white-haired|grizzled|(?:sixties|seventies|eighties))\b/.test(
+      : /\b(?:elderly|old (?:man|woman)|(?<!middle-)aged|white-haired|grizzled|(?:an|the) old(?:er)? (?:lady|gentleman|scholar|monk|nun|priest|master|soldier|sailor|widow|widower|healer|farmer|fisherman|crone|hermit)|(?:sixties|seventies|eighties|nineties)|(?:sixty|seventy|eighty|ninety)(?:-\w+)?(?! (?:miles|gold|coins?|paces|feet|yards|silver|copper|steps)))\b/.test(
           said,
         ) || /^\s*old\b/.test(text)
   )
@@ -357,7 +390,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
   else if (/\b(?:burly|broad-shouldered|barrel-chested|bulky|muscular|muscled|brawny|athletic|well-built)\b/.test(said))
     look.build = "strong";
   else if (
-    /\b(?:heavyset|heavy-set|stocky|squat|short and square|plump|fat|stout|chubby|portly|overweight|round-bellied)\b/.test(
+    /\b(?:heavyset|heavy-set|stocky|squat|short and square|plump|fat|stout|chubby|portly|overweight|round-bellied|broad (?:man|woman|person|fellow|figure))\b/.test(
       said,
     )
   )
@@ -373,11 +406,20 @@ export function figureLook(about: string | null | undefined): FigureLook {
   )
     look.height = "short";
 
-  const hairClauses = clauses.filter((clause) =>
-    /\b(?:hair|haired|bald\w*|braids?|curls|locs|dreads?|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|finger waves|blonde?|brunette|redhead)\b/.test(
-      clause,
-    ),
+  const hairClauses = clauses.filter(
+    (clause) =>
+      /\b(?:hair|haired|bald\w*|braids?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
+        clause,
+      ) || DREADS.test(clause),
   );
+  // "Hair: jet black, short and slicked back, with a ginger moustache.": all of it but the beard is about the hair
+  const listed = (/\bhair(?: colou?r| style)?:([^.\n]+)/.exec(text)?.[1] ?? "")
+    .split(/[,;]/)
+    .filter(
+      (clause) =>
+        clause.trim() && !NOT_THEIRS.test(clause) && !/\b(?:beard|goatee|m(?:o)?ustach|face|shaved chin)/.test(clause),
+    );
+  for (const clause of listed) if (!hairClauses.some((each) => each.includes(clause.trim()))) hairClauses.push(clause);
   if (hairClauses.length) {
     const at = hairClauses.join(" , ");
     const style = HAIRSTYLES.find(([words]) => words.test(at));
@@ -389,7 +431,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
           hairClauses,
           /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk(?:ed)?\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b|(?<=\bsides\b.*)\btop\b/,
           HAIR,
-        ) ?? undefined);
+        ) ?? HAIR.find(([words]) => words.test(listed.join(" , ")))?.[1]);
   }
   look.hairStreak = coloured(clauses, STREAK, DYE);
   look.eyes = coloured(clauses, /\beyes?\b|\beyed\b/, EYES);
@@ -401,15 +443,22 @@ export function figureLook(about: string | null | undefined): FigureLook {
     [/\b(?:beard(?:ed)?|whiskered)\b/, "full"],
   ] as const;
   if (look.fem !== true) look.beard = beard.find(([words]) => words.test(said))?.[1];
+  if (look.beard && fem === undefined) look.fem = false;
   if (look.beard) {
-    look.fem = false;
     look.hairColor ??= coloured(clauses, /\bbeard(?:ed)?\b|\b(?:mustache|moustache)\b/, HAIR);
   }
   look.mark = MARKS.find(([words]) => words.test(said))?.[1];
 
   // of "a field vest over a hoodie" the vest is what is seen
   const outer = clauses.map((clause) => clause.replace(/\bover (?:an?|the|his|her|their)\b.*$/, "")).join(" , ");
-  const top = TOPS.find(([words]) => words.test(outer)) ?? TOPS.find(([words]) => words.test(said));
+  let top = TOPS.find(([words]) => words.test(outer)) ?? TOPS.find(([words]) => words.test(said));
+  // a coat with a dress is worn over it, and the dress is what shows below
+  const dressed = top && /dress|flapper|gown/.test(top[1]) ? top : undefined;
+  if (dressed)
+    top =
+      TOPS.find(
+        ([words, part]) => /^(?:coat|longcoat|trench|furcoat|raincoat|jacket)$/.test(part) && words.test(said),
+      ) ?? top;
   if (top) {
     look.top = top[1];
     look.topColor = coloured(clauses, top[0], CLOTH);
@@ -421,11 +470,23 @@ export function figureLook(about: string | null | undefined): FigureLook {
         CLOTH,
       );
     if (top[2]) look.bottom = top[2];
+    // a suit is one cloth
+    if (/\bsuit\b/.test(said) && /^(?:suit|blazer|threepiece|waistcoat)$/.test(top[1]))
+      look.bottomColor = look.topColor;
+    if (dressed && dressed !== top) {
+      look.bottom = "underdress";
+      look.bottomColor = coloured(clauses, dressed[0], CLOTH);
+    }
   }
-  const bottom = look.bottom ? undefined : BOTTOMS.find(([words]) => words.test(said));
+  // trousers under a robe don't show
+  const bottom =
+    look.bottom || (look.top === "robe" && /\btrousers|\bbreeches|\bleggings/.test(said))
+      ? undefined
+      : BOTTOMS.find(([words]) => words.test(said));
   if (bottom) {
     look.bottom = bottom[1];
-    look.bottomColor = coloured(clauses, bottom[0], CLOTH) ?? (bottom[1] === "jeans" ? "#40557c" : undefined);
+    look.bottomColor =
+      coloured(clauses, bottom[0], CLOTH) ?? look.bottomColor ?? (bottom[1] === "jeans" ? "#40557c" : undefined);
   }
   // the colours of clothes nobody named, or of the ones named without a colour: the first on top, the next below
   if (!look.topColor) {
@@ -455,7 +516,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
     look.beltColor = coloured(clauses, /\bbelt\b/, CLOTH);
     if (look.beltColor) look.belt = "belt";
   }
-  look.frontColor = coloured(clauses, /\b(?:tabard|stole)\b/, CLOTH);
+  look.frontColor = coloured(clauses, /\b(?:tabard|stole|scarf|(?:bow[- ]?|neck)?tie)\b(?! (?:back|up|down))/, CLOTH);
   look.shoeColor = coloured(clauses, /\b(?:boots|sandals|shoes|sneakers|trainers)\b/, CLOTH);
   const hat = HATS.find(([words]) => words.test(said));
   if (hat) {
@@ -509,12 +570,13 @@ function armOf(weapon: EquippedWeapon | undefined, kit: string | null | undefine
 /** The look as a query value, short and the same for the same words; "" when nothing was told. What they have equipped
  *  goes before the weapon their card speaks of. */
 export function figureLookQuery(
-  about: string | null | undefined,
+  about: string | FigureLook | null | undefined,
   weapon?: EquippedWeapon,
   kit?: string | null,
 ): string {
   const arm = armOf(weapon, kit);
-  const look = { ...figureLook(about), ...(arm ? { arm } : {}) };
+  const told = typeof about === "object" && about ? about : figureLook(about);
+  const look = { ...told, ...(arm && !(weapon?.spare && told.arm) ? { arm } : {}) };
   if (NO_POLES.has(kit ?? "") && (look.arm === "staff" || look.arm === "spear")) delete look.arm;
   return Object.keys(look).length ? JSON.stringify(look) : "";
 }

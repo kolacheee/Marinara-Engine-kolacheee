@@ -1,6 +1,6 @@
 // The windows over the walking screen (mockups "Game Mode UI", approved 2026-12-23): where the party is, the quest, the
 // party's bars, the keys, and the list of places. The story's own window is GameNarration's; it takes `StoryKey` from here.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Eye, MapPin, Menu, MessageSquare, ScrollText, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,7 @@ import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import { stepFocus } from "../../hooks/use-game-keys";
 import { useOverlayFocus } from "../../hooks/use-overlay-focus";
 import { shortcutGroupsFor, shortcutKeyLabel, shortcutKeysFor, takesLetterKeys } from "../../lib/keyboard-shortcuts";
-import { figureLook } from "../../lib/figure-look";
+import { figureLook, type FigureLook } from "../../lib/figure-look";
 import { femByName, nameLook } from "../../lib/told-look";
 import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
 import { cn } from "../../lib/utils";
@@ -71,9 +71,30 @@ export function GameHudPlace({ place, weather, time }: { place?: string; weather
 
 /** Top right: the quest the party follows and what to do next. Opens the journal. */
 export function GameHudQuest({ quest }: { quest?: { name: string; next?: string } }) {
+  const box = useRef<HTMLButtonElement>(null);
+  const shown = !!quest;
+  // the view's own buttons stand below it, however many lines it takes (--gm-quest-foot in game-hud.css)
+  useLayoutEffect(() => {
+    const button = box.current;
+    const wrap = button?.closest<HTMLElement>(".ov-gwrap");
+    if (!button || !wrap) return;
+    const measure = () => {
+      const foot = button.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top;
+      wrap.style.setProperty("--gm-quest-foot", `${Math.ceil(foot)}px`);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(button);
+    watch.observe(wrap);
+    return () => {
+      watch.disconnect();
+      wrap.style.removeProperty("--gm-quest-foot");
+    };
+  }, [shown]);
   if (!quest) return null;
   return (
     <button
+      ref={box}
       type="button"
       className="gm-quest"
       data-component="GameHud.Quest"
@@ -188,7 +209,7 @@ export function GameHudBar({
 }
 
 /** The walk sheet of anybody by name: a member's own, anyone else's as the town draws them. Undefined outside a game. */
-export function usePersonSheets(): (name: string, about?: string) => string | undefined {
+export function usePersonSheets(): (name: string, about?: FigureLook) => string | undefined {
   const kit = usePartySpriteKit();
   const art = usePartySpriteArt();
   const reserves = useReserveSheet();
@@ -198,16 +219,16 @@ export function usePersonSheets(): (name: string, about?: string) => string | un
     if (reserve && !own) return reserve;
     if (!own && kit === undefined) return undefined;
     // one of the townsfolk, not an adventurer (folk3d/companion.js)
-    const told = { ...figureLook(nameLook(name, kit)), ...figureLook(about) };
+    const told = { ...figureLook(nameLook(name, kit)), ...about };
     const fem = told.fem ?? femByName(name); // until the game has told
     const look = JSON.stringify({ ...told, fem, folk: true });
     return (own ?? defaultPartySpriteArt(kit, 0, import.meta.env.BASE_URL, name, look)).pack.sheets[0]?.png;
   };
 }
-const usePersonSheet = (name: string, about?: string) => usePersonSheets()(name, about);
+const usePersonSheet = (name: string, about?: FigureLook) => usePersonSheets()(name, about);
 
 /** Somebody's figure in a small round or square of their own; `fallback` while it is drawn and where it can't be. */
-export function PersonFigure({ name, about, fallback }: { name: string; about?: string; fallback: ReactNode }) {
+export function PersonFigure({ name, about, fallback }: { name: string; about?: FigureLook; fallback: ReactNode }) {
   const sheet = usePersonSheet(name, about);
   return sheet ? (
     <PartyFigure key={sheet} sheet={sheet} view="badge" className="h-full w-full" fallback={fallback} />
@@ -217,7 +238,7 @@ export function PersonFigure({ name, about, fallback }: { name: string; about?: 
 }
 
 /** Whoever speaks, large above the story's window. */
-export function SpeakerFigure({ name, about, pictured }: { name: string; about?: string; pictured?: boolean }) {
+export function SpeakerFigure({ name, about, pictured }: { name: string; about?: FigureLook; pictured?: boolean }) {
   const own = usePartySpriteArt()(name, name, true);
   const sheet = usePersonSheet(name, about);
   // somebody with a portrait of their own is shown as in that picture, beside their words

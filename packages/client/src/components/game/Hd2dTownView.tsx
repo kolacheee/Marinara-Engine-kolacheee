@@ -58,6 +58,7 @@ import { ApiError } from "../../lib/api-client";
 import { showConfirmDialog } from "../../lib/app-dialogs";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartyWalkers } from "./PartySpriteArt";
+import type { FigureLook } from "../../lib/figure-look";
 import { weakDevice } from "../../lib/weak-device";
 import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dTownOptions, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
@@ -77,7 +78,7 @@ interface Hd2dTownViewProps {
   /** Where the latest turn left the party. */
   told?: TownTold | null;
   /** Those the last turn had speak, and what is known of their looks. */
-  people?: ReadonlyArray<{ name: string; about?: string }>;
+  people?: ReadonlyArray<{ name: string; about?: FigureLook }>;
   time: { day: number; hour: number; minute: number } | null;
   clockRunning: boolean;
   canWalk: boolean;

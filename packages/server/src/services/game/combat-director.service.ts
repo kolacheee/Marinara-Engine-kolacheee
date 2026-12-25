@@ -848,6 +848,7 @@ export function combatDirectorView(s: CombatDirectorState): DirectedCombatView {
     id,
     instanceId,
     ...(s.roomTurn && { roomTurn: s.roomTurn }),
+    ...(s.stayedOut && { stayedOut: s.stayedOut }),
     revision,
     style,
     round,
@@ -1003,8 +1004,10 @@ export function createCombatDirector(input: {
     // Bosses act on the timeline like everyone else; extra actions come from their own skills.
     for (const u of directorUnits(s)) if (u.boss) u.boss = { ...u.boss, points: 0 };
     // (Codex playtest 21: three vipers in the story and one on the board, with no word of the others.)
-    if (input.stayedOut?.length)
+    if (input.stayedOut?.length) {
+      s.stayedOut = input.stayedOut;
       log(s, `Keeping their distance, out of this fight: ${input.stayedOut.join(", ")}.`, "status");
+    }
     // Each party member's passives are named as the fight starts: the always-on ones (Fleet, Tailwind,
     // Deep Well) have no moment of their own in the log (testers never saw them work).
     for (const fighter of s.marinara.fighters.filter((one) => one.side === "party")) {
