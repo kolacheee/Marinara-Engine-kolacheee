@@ -160,6 +160,7 @@ function manualChunks(id: string) {
   // are vertex data that grow with every creature, so they are split by weight, creatures apart from people.
   const figure = id.match(/\/lib\/hd2d\/folk3d\/(bases\/)?([\w-]+)\.js$/u);
   if (figure?.[1]) {
+    if (figure[2] === "hair") return "figure-shapes-hair";
     if (/^(?:body|parts|face)$/u.test(figure[2]!)) return "figure-shapes-people";
     if (/^(?:dragon|elk)$/u.test(figure[2]!)) return "figure-shapes-dragon";
     if (/^(?:rex|crab)$/u.test(figure[2]!)) return "figure-shapes-rex";
