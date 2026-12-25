@@ -540,4 +540,73 @@ export function sculpted({ way, off, free, clumps = 15, deep = 0.026, cut = 0.16
   });
   return g;
 }
+/** Hair standing up in a crest from the forehead over the top to the nape: one furrowed fin whose upper edge runs out in
+ *  points. high = its height, thick = half its width at the root, clumps = how many points it has. */
+export function crest({ high = 0.42, thick = 0.08, clumps = 13, seed = 1 } = {}) {
+  const near = LOD.q > 0.6,
+    nu = clumps * (near ? 10 : 4),
+    nv = near ? 9 : 4,
+    share = Array.from({ length: clumps }, (_, i) => 0.6 + 0.8 * dice(i + seed * 17)),
+    all = share.reduce((a, b) => a + b, 0),
+    from = [];
+  share.reduce((at, w, i) => ((from[i] = at), at + w / all), 0);
+  const P = [],
+    U = [],
+    C = [],
+    S = [],
+    A = [],
+    I = [],
+    N = [],
+    dir = new THREE.Vector3(),
+    back = new THREE.Vector3();
+  for (const side of [1, -1])
+    for (let i = 0; i <= nu; i++) {
+      const c = Math.min(clumps - 1, Math.floor((i * clumps) / nu)),
+        x = (i * clumps) / nu - c, // along its own point
+        u = from[c] + (x * share[c]) / all,
+        turn = lerp(0.62, 3.75, u),
+        round = Math.sin(Math.PI * x) ** 0.6;
+      dir.set(0, Math.sin(turn), Math.cos(turn));
+      back.set(0, Math.cos(turn), -Math.sin(turn));
+      const root = laid(HEART.clone().add(dir), -0.01),
+        rises = smooth(-0.02, 0.2, u) * (1 - 0.5 * smooth(0.4, 0.9, u)) * (1 - 0.6 * smooth(0.88, 1, u)),
+        tall = high * (0.35 + 0.65 * rises) * (0.68 + 0.32 * (1 - Math.abs(2 * x - 1) ** 1.2) + 0.14 * (dice(c * 5 + seed) - 0.5));
+      for (let j = 0; j <= nv; j++) {
+        const s = j / nv,
+          fine = 0.05 * Math.cos(x * Math.PI * 6),
+          half = thick * smooth(-0.04, 0.12, u) * (1 - 0.55 * smooth(0.6, 1, u)) * (1 - s ** 1.6) * (0.72 + 0.28 * round + fine);
+        const p = root.clone().addScaledVector(dir, tall * s).addScaledVector(back, tall * (0.12 * s + 0.4 * s * s));
+        p.x = side * half;
+        P.push(p.x, p.y, p.z);
+        N.push(side * 0.85, dir.y * (0.2 + 0.4 * s), dir.z * (0.2 + 0.4 * s));
+        U.push((1 + 0.14 + 0.72 * (c % 2 ? 1 - x : x)) / 4, 0.985 - 0.45 * s);
+        const shade = lerp(0.62, 1.04, Math.min(1, 0.25 + 0.75 * round)) * lerp(0.8, 1.05, s);
+        C.push(shade, shade, shade);
+        A.push(dir.x, dir.y, dir.z);
+        S.push(0.05 * s);
+      }
+    }
+  const h = nv + 1;
+  for (let k = 0; k < 2; k++)
+    for (let i = 0; i < nu; i++)
+      for (let j = 0; j < nv; j++) {
+        const a = (k * (nu + 1) + i) * h + j,
+          b = a + h;
+        if (k) I.push(a, b, a + 1, b, b + 1, a + 1);
+        else I.push(a, a + 1, b, b, a + 1, b + 1);
+      }
+  const g = new THREE.BufferGeometry();
+  for (const [key, d, c] of [
+    ['position', P, 3],
+    ['normal', N, 3],
+    ['uv', U, 2],
+    ['color', C, 3],
+    ['along', A, 3],
+    ['sway', S, 1],
+  ])
+    g.setAttribute(key, new THREE.Float32BufferAttribute(d, c));
+  g.setIndex(I);
+  g.normalizeNormals();
+  return g;
+}
 export const HAIRDOS = Object.keys(DATA);
