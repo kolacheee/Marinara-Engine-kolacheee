@@ -273,6 +273,7 @@ Object.assign(HAIR, {
 /** the same locks, curled: they swing in and out on their way down. k = how far, turns = how often, low = how much shorter they get */
 const curling = (k, turns, low = 1) => (q) => { const a = Math.atan2(q.x, q.z), free = smooth(.92, .6, q.y), w = Math.sin(q.y * turns + Math.sin(a * 5) * 1.3) * k * free, l = Math.hypot(q.x, q.z) || 1; q.x += q.x / l * w + q.z / l * w * .6; q.z += q.z / l * w - q.x / l * w * .6; if (q.y < .4) q.y = .4 - (.4 - q.y) * low; return q; };
 Object.assign(HAIR, {
+  bun: (p) => { scalp(p); from(p, 'bun'); H(p, ball(.16, .13, .1), HM, { at: [0, .13 * p.hs, -.46 * p.hs], kind: 2 }); }, // the inside of its loops
   coiled: (p) => { drawnBack(p); bangs(p, 'pony'); for (const s of [-1, 1]) { H(p, ball(.15, .16, .14), HM, { at: [s * .23 * p.hs, 1.04 * p.hs, -.12 * p.hs], rot: [0, 0, s * -.3] }); H(p, band(-.02, .115, .115, .115, .03, .05), m('accent', 'plain'), { at: [s * .195 * p.hs, .95 * p.hs, -.1 * p.hs], rot: [0, 0, s * -.35] }); } },
   marcel: (p) => { scalp(p); from(p, 'topbun', { keep: (r, t, m) => Math.max(r.y, t.y, m.y) < 1.02 && t.y > .1 }); },
   wavy: (p) => { scalp(p); from(p, 'wavy', { move: (q) => { const face = smooth(.12, .3, q.z) * smooth(.78, .6, q.y) * smooth(-.1, .1, q.y); if (face > 0) q.x = lerp(q.x, Math.sign(q.x || 1) * Math.max(Math.abs(q.x), .27), face); return q; } }); }, // no lock lies over an eye
