@@ -136,7 +136,9 @@ export function createGameHiring(db: DB) {
                 person.skin,
                 person.hair,
                 person.mark,
-              ].filter(Boolean).join(", "),
+              ]
+                .filter(Boolean)
+                .join(", "),
             ),
             line: `${sentence(`${person.role}, ${person.temperament}`)}. Cares about ${person.value}.`,
             fee,
