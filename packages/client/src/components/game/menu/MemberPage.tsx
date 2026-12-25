@@ -1,5 +1,6 @@
 import {
   GAME_LIFE_SKILLS,
+  gameHurts,
   gameLifeSkillBook,
   gameLifeSkillLevel,
   gameLifeSkillsOf,
@@ -29,6 +30,7 @@ export function MemberPage({
   card,
   stored,
   fighting,
+  onSendTurn,
   onEditSheet,
 }: {
   chatId: string;
@@ -38,6 +40,7 @@ export function MemberPage({
   card?: GameMenuCard;
   stored?: StoredMenuCard;
   fighting: boolean;
+  onSendTurn?: (text: string) => void;
   onEditSheet?: () => void;
 }) {
   const { t } = useSettingWords();
@@ -68,6 +71,8 @@ export function MemberPage({
   })).filter((each) => each.level > 1);
   const attributes = memberAttributes(card);
   const conditions = [...(card?.conditions ?? []), card?.status, card?.mood].filter((each): each is string => !!each);
+  const day = (metadata.gameTime as { day?: number } | undefined)?.day ?? 1;
+  const untreated = gameHurts(stored, day).hurts.filter((hurt) => !hurt.cared);
   const about = card?.gameCard?.shortDescription || card?.bio;
   return (
     <div className="gm-memberpage">
@@ -191,8 +196,27 @@ export function MemberPage({
                 )}
                 <h3>{t("game.menu.effects")}</h3>
                 <p className={conditions.length ? undefined : "gm-muted"}>
-                  {conditions.length ? conditions.join(". ") : t("game.menu.effectsNone")}
+                  {conditions.length
+                    ? conditions.map((each) => each.charAt(0).toUpperCase() + each.slice(1)).join(". ")
+                    : t("game.menu.effectsNone")}
                 </p>
+                {untreated.length && onSendTurn && !fighting ? (
+                  <button
+                    type="button"
+                    className="gm-button"
+                    onClick={() => {
+                      useGameMenuStore.getState().close();
+                      onSendTurn(
+                        t("game.hurt.careTurn", {
+                          name: member.name,
+                          what: untreated.map((hurt) => hurt.what ?? t(`game.hurt.part.${hurt.part}`)).join(", "),
+                        }),
+                      );
+                    }}
+                  >
+                    {t("game.hurt.care")}
+                  </button>
+                ) : null}
               </section>
             </div>
             <section className="gm-window">

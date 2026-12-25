@@ -666,6 +666,7 @@ export interface DirectedCombatView {
       fallen?: boolean;
       promotionReady?: boolean;
       stableFull?: boolean;
+      hurt?: { part: string; days: number };
     }>;
   };
 }

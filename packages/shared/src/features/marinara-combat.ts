@@ -4427,6 +4427,8 @@ export interface MarinaraFightGrowth {
   tamed?: string;
   /** Their stable was full: the player picks one to release on their sheet. */
   stableFull?: boolean;
+  /** Came out of it with an injury that lasts (game-hurts.ts): the part, and the days it takes. */
+  hurt?: { part: string; days: number };
 }
 
 /** How long an action holds its user, against a plain action's 1 (for the AI's damage per time). */

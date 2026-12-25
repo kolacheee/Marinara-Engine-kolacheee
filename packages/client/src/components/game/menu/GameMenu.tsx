@@ -255,6 +255,7 @@ function OpenMenu({ page, ...props }: GameMenuProps & { page: GameMenuPage | "ma
                 card={props.cards[member.id]}
                 stored={props.storedCard?.(member.id)}
                 fighting={props.fighting}
+                onSendTurn={props.onSendTurn}
                 onEditSheet={props.onEditSheet?.(member.id)}
               />
             ) : null

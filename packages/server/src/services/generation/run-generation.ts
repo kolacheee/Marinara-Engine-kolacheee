@@ -1313,7 +1313,7 @@ import {
 import { pickFromRandomPool } from "../connections/random-pool.js";
 import { rollDieSecurely } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
-import { activeGamePartyCards } from "@marinara-engine/shared";
+import { activeGamePartyCards, gameHurtsTold } from "@marinara-engine/shared";
 
 const PROFESSOR_MARI_INTERNAL_CHAT_MARKER = "professor-mari";
 const INDIVIDUAL_CONVERSATION_LOREBOOK_TOKEN = "__MARINARA_INDIVIDUAL_CONVERSATION_LOREBOOK__";
@@ -12138,6 +12138,30 @@ export function createGenerationRunner(
               return woken ? { gameCharacterCards: woken } : {};
             });
             if (woken) sendSseEvent(reply, { type: "metadata_patch", data: { gameCharacterCards: woken } });
+          }
+          // An injury the story gives, a healer's care or a cure (the owner, 2026-12-25). The tag itself leaves the reply
+          // with every other one the client doesn't show.
+          if (
+            chatMode === "game" &&
+            !input.impersonate &&
+            chatMeta.gameRuleset == null &&
+            /\[hurt:/i.test(fullResponse) &&
+            (chatMeta.gameSetupConfig as { marinaraClasses?: boolean } | undefined)?.marinaraClasses === true
+          ) {
+            let hurtCards: Record<string, unknown>[] | null = null;
+            await chats.patchMetadata(input.chatId, (current) => {
+              const day = (current.gameTime as GameTime | undefined)?.day ?? 1;
+              const changed = new Map(
+                gameHurtsTold(activeGamePartyCards(current), fullResponse, day)?.map((card) => [card.name, card]) ?? [],
+              );
+              hurtCards = changed.size
+                ? (current.gameCharacterCards as Record<string, unknown>[]).map(
+                    (card) => changed.get(card.name) ?? card,
+                  )
+                : null;
+              return hurtCards ? { gameCharacterCards: hurtCards } : {};
+            });
+            if (hurtCards) sendSseEvent(reply, { type: "metadata_patch", data: { gameCharacterCards: hurtCards } });
           }
           let rulesetClocksAfterTurn: RulesetClocks | undefined;
           if (turnSheetContext?.definition.clocks) {

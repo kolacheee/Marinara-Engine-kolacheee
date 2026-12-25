@@ -11,6 +11,12 @@ import {
   marinaraEnemyFamilyByName,
   marinaraEnemyName,
   marinaraFoeAiHints,
+  GAME_HURT_STAT,
+  gameHurts,
+  gameHurtShare,
+  rollGameHurt,
+  withGameHurt,
+  type GameHurt,
   marinaraFoeXp,
   marinaraJoinHands,
   marinaraRandom,
@@ -214,6 +220,8 @@ export function marinaraFightStart(input: {
   woundingAmmo?: boolean;
   /** Room players' characters whose player isn't here, by lookup name: they sit this fight out. */
   away?: ReadonlySet<string>;
+  /** The game's day, for the injuries that have not healed yet. */
+  day?: number;
   /** Those of the party who are close (game-bonds.ts), by name, the closest pair first: they can strike together. */
   close?: ReadonlyArray<{ a: string; b: string }>;
   /** The foes the place itself holds (a dungeon area's roster): they are the fight's foes, at their own
@@ -252,6 +260,12 @@ export function marinaraFightStart(input: {
         fresh.push({ name: member.name.trim(), marinara: progression });
     }
     const fighter = marinaraPartyFighter(member.id, member.name, progression);
+    // An injury that has not healed lowers what it is to (game-hurts.ts).
+    const { hurts } = gameHurts(card, input.day ?? 1);
+    for (const hurt of hurts) {
+      const stat = GAME_HURT_STAT[hurt.part];
+      fighter.stats[stat] = Math.round(fighter.stats[stat] * gameHurtShare([hurt], stat));
+    }
     if (input.ammo?.length && fighter.archetype === "marksman") fighter.ammoOwned = [...input.ammo];
     if (input.woundingAmmo && fighter.archetype === "marksman") fighter.ammoWounds = true;
     fighters.push(fighter);
@@ -384,6 +398,8 @@ export function marinaraFightEnd(input: {
   cards: readonly Record<string, unknown>[];
   seed: number;
   permadeath: boolean;
+  /** The day and the game's difficulty: whoever is down at the end may have an injury that lasts. */
+  hurts?: { day: number; difficulty: string };
 }): { growth: MarinaraFightGrowth[]; cards: Record<string, unknown>[] | null } {
   const party = input.state.fighters.filter((one) => one.side === "party");
   const foes = input.state.fighters.filter((one) => one.side !== "party");
@@ -406,6 +422,7 @@ export function marinaraFightEnd(input: {
   // What each one leaves the fight down by, kept until they are healed or rest (owner 12-21). One knocked
   // out gets up with 1 HP when the fight is over.
   const wounds = new Map<string, MarinaraVitals>();
+  const hurts = new Map<string, GameHurt>();
   for (const fighter of party) {
     const card = gameCardFor(named, fighter.name);
     const progression = readMarinaraCardProgression(card?.marinara);
@@ -442,7 +459,19 @@ export function marinaraFightEnd(input: {
           tier: beast.tier ?? "standard",
         }
       : undefined;
-    if (!xp && !fell && !companion) continue;
+    // Down when it ended: some come out of it with something a night's sleep doesn't mend.
+    const hurt =
+      input.hurts && !fell && fighter.hp <= 0
+        ? rollGameHurt(
+            input.hurts.difficulty,
+            input.hurts.day,
+            marinaraRandom(`${input.seed}:hurt:${normalizeCharacterLookupName(card.name)}`),
+          )
+        : null;
+    if (hurt && withGameHurt(card, hurt, input.hurts!.day) !== card)
+      hurts.set(normalizeCharacterLookupName(card.name), hurt);
+    const hurtNow = hurts.get(normalizeCharacterLookupName(card.name));
+    if (!xp && !fell && !companion && !hurtNow) continue;
     const awarded = xp
       ? awardMarinaraXp(progression, xp, marinaraRandom(`${input.seed}:growth:${card.name}`))
       : { progression, levelUps: [] };
@@ -467,6 +496,7 @@ export function marinaraFightEnd(input: {
         ? { promotionReady: true }
         : {}),
       ...(fell ? { fallen: true } : {}),
+      ...(hurtNow ? { hurt: { part: hurtNow.part, days: hurtNow.until - hurtNow.day } } : {}),
       ...(companion ? { tamed: companion.name } : {}),
       ...(companion && next.pendingCompanion?.id === companion.id ? { stableFull: true } : {}),
     });
@@ -479,11 +509,13 @@ export function marinaraFightEnd(input: {
     return (was?.hpLost ?? 0) !== now.hpLost || (was?.mpLost ?? 0) !== now.mpLost;
   });
   const cards =
-    changed.size || vitalsMoved
+    changed.size || vitalsMoved || hurts.size
       ? input.cards.map((card) => {
           const key = typeof card.name === "string" ? normalizeCharacterLookupName(card.name) : "";
           const next = changed.get(key);
-          const grown = next ? { ...card, marinara: next } : card;
+          const hurt = hurts.get(key);
+          const whole = next ? { ...card, marinara: next } : card;
+          const grown = hurt ? withGameHurt(whole, hurt, input.hurts!.day) : whole;
           return wounds.has(key) ? withMarinaraVitals(grown, wounds.get(key)!) : grown;
         })
       : null;

@@ -26,6 +26,12 @@ export function CombatSpoils({ spoils }: { spoils?: DirectedCombatView["spoils"]
                           : null,
                         one.tamed ? localizeUi("game.combat.spoils.tamed", { name: one.tamed }) : null,
                         one.promotionReady ? localizeUi("game.combat.marinara.promotionReady") : null,
+                        one.hurt
+                          ? localizeUi("game.hurt.after", {
+                              what: localizeUi(`game.hurt.part.${one.hurt.part}`),
+                              count: one.hurt.days,
+                            })
+                          : null,
                         one.stableFull ? localizeUi("game.combat.marinara.stableFull") : null,
                       ]
                         .filter(Boolean)

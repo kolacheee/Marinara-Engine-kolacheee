@@ -140,6 +140,8 @@ export interface GmPromptContext {
   friends?: string;
   /** The scene the player asked for, the company talking among themselves (company-talk.ts). */
   companyTalk?: string;
+  /** Injuries of the party that have not healed, and old scars. */
+  injuries?: string;
   /** Bestiary creatures the player's latest message names, by their labels: used as written there,
    *  never made up again (an "Enraged River Queen" for the SRD's Giant Crocodile). */
   bestiaryNamed?: string[];
@@ -876,6 +878,7 @@ export function buildGmSceneState(
     | "companionBonds"
     | "friends"
     | "companyTalk"
+    | "injuries"
     | "bestiaryNamed"
     | "encounterHint"
     | "combatResults"
@@ -914,6 +917,9 @@ export function buildGmSceneState(
   }
   if (ctx.friends) {
     sections.push(`<friends>`, ctx.friends, `</friends>`);
+  }
+  if (ctx.injuries) {
+    sections.push(`<injuries>`, ctx.injuries, `</injuries>`);
   }
   if (ctx.companyTalk) {
     sections.push(`<company_talk>`, ctx.companyTalk, `</company_talk>`);
@@ -2554,6 +2560,7 @@ export function buildGmFormatReminder(
       ...(ctx.mrpg
         ? [
             `- [mend: who="party|Exact Name" amount="full|half|N"] - wounds stay between fights until healed: write it when the story heals someone or the party rests (a night's sleep, a healer, a potion drunk outside a fight). full for a long rest or a full cure, half for a short or poor rest, N for N hit points back.`,
+            `- [hurt: who="Exact Name" part="arm|hand|leg|ribs|head" what="a broken wrist" days="14"] - an injury that lasts: write it only when the story itself does one of the party real, lasting harm (a fall, torture, a fire), never for a cut or a bruise, and never for a fight the Engine ran, which gives its own. It slows them in fights until it has healed; add scar="…" when it will leave a mark. [hurt: who="Exact Name" care="yes"] when a healer, a doctor or somebody who knows how sees to it: what is left of it takes half as long. healed="yes" only for magic or medicine that can truly undo it. <injuries> lists what they carry: let it show in what they do.`,
           ]
         : []),
       ...(ctx.mrpgRoom?.away.length

@@ -340,6 +340,8 @@ import type {
 import {
   marinaraClass,
   marinaraGameItemPlace,
+  GAME_HURT_STAT,
+  gameHurts,
   marinaraPartyFighter,
   type MarinaraArchetype,
   readMarinaraCardProgression,
@@ -11824,6 +11826,18 @@ function GameSurfaceComponent({
         const hpNow = Math.max(1, fighter.maxHp - Math.max(0, Number(vitals?.hpLost) || 0));
         const mpNow = Math.max(0, fighter.maxMp - Math.max(0, Number(vitals?.mpLost) || 0));
         const others = (card.stats ?? []).filter((stat) => !/^(hp|health|mp|mana)$/i.test(stat.name.trim()));
+        const { hurts, scars } = gameHurts(gameCard, gameTimeMeta?.day ?? 1);
+        const conditions = [
+          ...(starved > 0 ? [t("game.party.starving", { count: starved })] : []),
+          ...hurts.map((hurt) =>
+            t(hurt.cared ? "game.hurt.cared" : "game.hurt.line", {
+              what: hurt.what ?? t(`game.hurt.part.${hurt.part}`),
+              stat: t(`game.combat.marinara.stat.${GAME_HURT_STAT[hurt.part]}`),
+              count: hurt.until - (gameTimeMeta?.day ?? 1),
+            }),
+          ),
+          ...scars,
+        ];
         cards[id] = {
           ...card,
           subtitle: marinaraClass(progression.activeClass)?.label ?? card.subtitle,
@@ -11833,7 +11847,7 @@ function GameSurfaceComponent({
             { name: "MP", value: mpNow, max: fighter.maxMp },
             ...others,
           ],
-          ...(starved > 0 ? { conditions: [t("game.party.starving", { count: starved })] } : {}),
+          ...(conditions.length ? { conditions } : {}),
         };
       }
     }

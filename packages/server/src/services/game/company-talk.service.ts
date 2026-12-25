@@ -1,5 +1,6 @@
 // Game: how the companions get on, and the scene where they talk among themselves (shared game-bonds.ts, company-talk.ts).
 import {
+  activeGamePartyCards,
   worldPlaceByName,
   worldTravelDays,
   companyFromMetadata,
@@ -9,6 +10,7 @@ import {
   gameBondPairs,
   gameBondsAfterReplies,
   gameBondsText,
+  gameHurtsText,
   gameLoyaltyBand,
   gameLoyaltyBook,
   gameLoyaltyOf,
@@ -113,7 +115,13 @@ export async function storyNotesForGm(
   chatId: string,
   meta: Record<string, unknown>,
   turn: { replies: readonly string[]; said: string },
-): Promise<{ storyThreads?: string; companionBonds?: string; companyTalk?: string; friends?: string }> {
+): Promise<{
+  storyThreads?: string;
+  companionBonds?: string;
+  companyTalk?: string;
+  friends?: string;
+  injuries?: string;
+}> {
   const player = await gameHomePlayerName(db, chatId);
   const names = gameCompanionNames(meta, player);
   const twists = Array.isArray(meta.gamePlotTwists)
@@ -144,10 +152,12 @@ export async function storyNotesForGm(
   );
   const friends = friendsForGm(meta, turn, player);
   const talk = meta.gameTalk as KeptTalk | null | undefined;
+  const injuries = gameHurtsText(activeGamePartyCards(meta), (meta.gameTime as GameTime | undefined)?.day ?? 1);
   return {
     ...(threads ? { storyThreads: [threads, far].filter(Boolean).join("\n") } : {}),
     ...(bonds ? { companionBonds: bonds } : {}),
     ...(friends ? { friends } : {}),
+    ...(injuries ? { injuries } : {}),
     ...(talk?.said && turn.said.trim() === talk.said
       ? { companyTalk: companyTalkText(talk, talk.place, player || "the player's character") }
       : {}),

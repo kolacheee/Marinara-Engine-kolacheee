@@ -881,6 +881,7 @@ export function combatDirectorView(s: CombatDirectorState): DirectedCombatView {
                     ...(one.fallen ? { fallen: true } : {}),
                     ...(one.promotionReady ? { promotionReady: true } : {}),
                     ...(one.stableFull ? { stableFull: true } : {}),
+                    ...(one.hurt ? { hurt: one.hurt } : {}),
                   })),
                 }
               : {}),

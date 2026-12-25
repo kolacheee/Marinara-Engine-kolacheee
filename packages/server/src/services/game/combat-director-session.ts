@@ -48,7 +48,7 @@ import {
   loadGameInventoryItemBook,
 } from "./game-inventory.service.js";
 import { resolveCombatWeather } from "./weather.service.js";
-import { gameClockMinutes } from "./time.service.js";
+import { gameClockMinutes, type GameTime } from "./time.service.js";
 import { addGameLoot, planGameVictoryLoot, planMarinaraVictoryLoot } from "./game-loot.service.js";
 import { rollDieSecurely } from "./dice-rng.js";
 import { rollGameFightItemGate } from "./game-item-use.service.js";
@@ -887,6 +887,10 @@ export function createCombatDirectorSessions(
                 cards: [...activeGamePartyCards(current), ...joined.map((r) => r.card!)],
                 seed: s.seed,
                 permadeath: (current.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
+                hurts: {
+                  day: (current.gameTime as GameTime | undefined)?.day ?? 1,
+                  difficulty: normalizeGameDifficulty(s.difficulty),
+                },
               });
               marinara.growth = end.growth;
               // What landed hits showed of each foe's kind is kept for the game's later fights.
@@ -1176,6 +1180,7 @@ export function createCombatDirectorSessions(
             input.party.map((member) => member.name),
           );
           marinara = marinaraFightStart({
+            day: (meta.gameTime as GameTime | undefined)?.day ?? 1,
             close: gameBondsJoint(
               bonds,
               input.party.map((member) => member.name),
