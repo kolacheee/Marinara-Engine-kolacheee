@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   isTaggedBuilding,
   isToldBuilding,
+  isToldOutside,
   isToldQuarter,
   peopleTold,
   toldInTheStreet,
@@ -153,6 +154,15 @@ for (const [name, size, is] of [
     is,
     name,
   );
+for (const [place, size, is] of [
+  ["The open steppe", undefined, true],
+  ["Quiet Lake", undefined, true],
+  ["The south road", undefined, true],
+  ["Quiet Lake", "village", false],
+  ["Canvas Row", undefined, false],
+  ["Mill Road", undefined, false],
+] as const)
+  assert.equal(isToldOutside({ place, size, toward: [], inside: false, leaving: false }), is, place);
 assert.equal(isTaggedBuilding("The Pump House", []), true);
 assert.equal(isTaggedBuilding("Pell's Net Shed", []), true);
 assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"]', "").size, "city_state");

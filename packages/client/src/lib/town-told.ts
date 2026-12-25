@@ -90,6 +90,12 @@ export function isToldQuarter(told: TownTold, townSize: string | undefined, worl
   return QUARTER.test(told.place) && !/\b(?:road|way|trail)\b/iu.test(told.place);
 }
 
+const OPEN_LAND =
+  /\b(?:steppes?|(?:south|north|east|west|coast|mountain|forest|caravan|pilgrim|old|open|trade) ?road|highway|roadside|trail|crossroads|wilds?|wilderness|wastes?|wasteland|forest|woods?|lake|lakeshore|river|ford|hills?|foothills|mountains?|pass|plains?|prairie|desert|dunes|marsh(?:es)?|swamp|bog|moors?|cliffs?|valley|canyon|ravine|gorge|glacier|tundra|jungle|campsite|clearing|countryside|badlands|salt flats?)$/iu;
+/** Whether a reply's tag leaves the party out in the land, with no town round it. (Sonnet post-apocalyptic playtest,
+ *  2026-12-25: out on the steppe the screen still showed the town's streets.) */
+export const isToldOutside = (told: TownTold) => !!told.place && !told.size && OPEN_LAND.test(told.place);
+
 /** The last turn each game's town has followed, so one told while the map was shown is followed when the town opens. */
 export const followedTurns = new Map<string, string>();
 

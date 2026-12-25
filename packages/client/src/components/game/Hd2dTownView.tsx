@@ -10,6 +10,7 @@ import {
   followedTurns,
   isTaggedBuilding,
   isToldBuilding,
+  isToldOutside,
   isToldQuarter,
   peopleLeft,
   townDoorNamed,
@@ -286,6 +287,7 @@ export function Hd2dTownView({
   const [ready, setReady] = useState(false);
   /** The town's buildings are known, and the party stands where it was left. */
   const [placed, setPlaced] = useState(false);
+  const leaveRef = useRef(() => {});
   /** The buildings the Places window lists, by their door. */
   const [named, setNamed] = useState<Array<readonly [string, string]>>([]);
   const [where, setWhere] = useState<Hd2dWhere | null>(null);
@@ -987,6 +989,10 @@ export function Hd2dTownView({
       view.takeWalked();
       return;
     }
+    if (!here && isToldOutside(told)) {
+      leaveRef.current();
+      return;
+    }
     if (here && told.leaving) view.stepOut();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed, turnKey, told]);
@@ -1035,6 +1041,7 @@ export function Hd2dTownView({
     addMinutes(Math.round(walked / WORLD_TOWN_HD2D_CELLS_PER_MINUTE));
     onLeave();
   };
+  leaveRef.current = leave;
 
   return (
     <div
