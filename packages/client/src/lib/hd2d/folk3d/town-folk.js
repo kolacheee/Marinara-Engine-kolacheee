@@ -1,7 +1,7 @@
 // @ts-nocheck
 // The people of a town as 3D figures: who they are, which way they turn, how far along their step they are.
 import * as THREE from 'three';
-import { Crowd, OUTFITS, person } from './folk.js';
+import { Crowd, OUTFITS, TAILOR, person } from './folk.js';
 import './wardrobe.js';
 import { TOOLS } from './pastimes.js';
 import { CYCLE } from './motion.js';
@@ -22,8 +22,15 @@ const some = (list, n, r) => { const left = [...list], out = []; while (left.len
 /** Who shares a roof is of one people. people: { share: 0..1, races: names } for this town, else six to nine peoples the setting is used to, others in the next town */
 function peopling(list, set, people, seed) { const N = NEIGHBOURS[set] ?? NEIGHBOURS.medieval, all = (people?.races ?? N.races).filter((x) => PEOPLES[x]), r = dice(seed * 131 + 17), races = people?.races ? all : some(all, 6 + Math.floor(r() * 4), r), share = races.length ? people?.share ?? N.share : 0, homes = new Map(); return list.map((p) => { const key = p.home ?? 'own' + p.seed; if (!homes.has(key)) homes.set(key, r() < share ? races[Math.floor(r() * races.length)] : null); return p.role === 'guard' ? null : homes.get(key); }); }
 
+/** Who shares a roof is much of a colour, and the town as mixed as it is told to be. */
+const SKINS = TAILOR.SKIN;
+function toned(list, tones, seed) { const homes = new Map(), all = tones.reduce((a, b) => a + b, 0); if (!(all > 0)) return list;
+  return list.map((p) => { const key = p.home ?? 'own' + p.seed, r = dice(p.seed * 31 + 11); if (!homes.has(key)) { let at = dice(seed * 977 + homes.size * 131)() * all, k = 0; while (k < SKINS.length - 1 && (at -= tones[k] ?? 0) >= 0) k++; homes.set(key, k); }
+    const own = homes.get(key), by = r() < .25 ? (r() < .5 ? -1 : 1) : 0; return { ...p, skin: SKINS[Math.max(0, Math.min(SKINS.length - 1, own + by))] }; }); }
+
 /** list: [{ seed, kid, role, home }]. place() them between begin() and end(), each by its number in the list. */
-export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards } = {}) {
+export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, tones } = {}) {
+  if (tones?.length) list = toned(list, tones, seed);
   const race = peopling(list, set, people, seed), who = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))), C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
   const x = new Float32Array(n).fill(NaN), z = new Float32Array(n), turn = new Float32Array(n), step = new Float32Array(n), go = new Float32Array(n), pace = new Float32Array(n);
   const box = new THREE.Frustum(), M = new THREE.Matrix4(), at = new THREE.Sphere(new THREE.Vector3(), 1.6); let seen = null;

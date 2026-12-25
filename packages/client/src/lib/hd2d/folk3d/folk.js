@@ -211,7 +211,7 @@ const rng = (s) => () => { s = (Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779
 /** What the wardrobes of the other settings are made with, and the shelves they fill. */
 /** parts of people who aren't human; peoples.js fills it */
 export const KIN = {}, BEAST = {};
-export const TAILOR = { REST, V, S6, lerp, SLOT, m, detail, H, HM, CAP, SK, FR, hair, cap, mass, fringe, loose, framing, kicks, both, pulled, braid, neck, puff, collar, skirt, shoes, apron, HAIR, BEARD, HAT, TOP, BOTTOM, EXTRA };
+export const TAILOR = { SKIN, REST, V, S6, lerp, SLOT, m, detail, H, HM, CAP, SK, FR, hair, cap, mass, fringe, loose, framing, kicks, both, pulled, braid, neck, puff, collar, skirt, shoes, apron, HAIR, BEARD, HAT, TOP, BOTTOM, EXTRA };
 /** setting -> (tools) => { parts, col, still, skirted }: see wardrobe.js */
 export const WEARS = {}, OUTFITS = {};
 /** o: { kid, skin, role: 'guard' | 'keeper', set: whose clothes, fem, look: { parts, col, face } to dress someone by hand } */

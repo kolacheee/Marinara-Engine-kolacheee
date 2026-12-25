@@ -314,7 +314,10 @@ export const worldBriefSchema = z
         z
           .object({
             culture: ref,
-            given: z.array(personName).max(WORLD_BRIEF_LIMITS.peopleNames),
+            given: z.array(personName).max(WORLD_BRIEF_LIMITS.peopleNames).default([]),
+            /** Those only women bear, and only men; both are among `given` once checked. */
+            women: z.array(personName).max(WORLD_BRIEF_LIMITS.peopleNames).optional(),
+            men: z.array(personName).max(WORLD_BRIEF_LIMITS.peopleNames).optional(),
             family: z.array(personName).max(WORLD_BRIEF_LIMITS.peopleNames).default([]),
             order: z.enum(WORLD_NAME_ORDERS).default("given-family"),
           })
@@ -480,7 +483,11 @@ export function checkWorldBrief(
     }
     peopleNames.push({
       ...group,
-      given: fresh(`peopleNames (${group.culture})`, group.given),
+      given: fresh(`peopleNames (${group.culture})`, [
+        ...group.given,
+        ...(group.women ?? []),
+        ...(group.men ?? []),
+      ]).slice(0, WORLD_BRIEF_LIMITS.peopleNames),
       family: fresh(`peopleNames (${group.culture})`, group.family),
     });
   }

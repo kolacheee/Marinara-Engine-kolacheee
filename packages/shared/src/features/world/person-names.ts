@@ -6,6 +6,8 @@ interface NamePool {
   given: string[];
   family: string[];
   order: "given-family" | "family-given" | "given";
+  women?: string[];
+  men?: string[];
 }
 
 const words = (text: string): string[] => text.split(" ");
@@ -63,6 +65,28 @@ const POOLS: Record<string, NamePool> = {
     order: "given",
   },
 };
+
+/** Names nearly everybody takes for a woman's, or a man's, and the endings that mostly say so. */
+const WOMEN = new Set(
+  words(
+    "Brisa Dela Faye Hesta Jessa Lyra Maren Orsa Quilla Senna Una Wynne Zella Mirelle Tamsin Daiyu Kexin Lihua Meilin Ruoxi Tingting Xinyi Zhilan Jiayi Adriana Carmen Elena Grace Ines Keiko Mariam Nadia Priya Sofia Uma Yasmin Zoe Amara Agnes Beatrice Cora Eleanor Florence Gladys Hazel Josephine Mabel Pearl Ruth Vera Ansa Dessa Halima Juno Livia Rhea Ulla Yara Imani Ivy Mags Ember Juniper Ada Alice Anna Anne Astrid Bridget Clara Edith Edda Ella Elsbeth Elsie Emma Esther Eva Freya Gwen Hannah Hedwig Helen Hild Ida Ingrid Irene Isabel Jane Joan Judith Karin Kate Lena Liv Louise Lucy Margaret Margot Maria Marie Marta Mary Mei Miriam Mira Moira Nell Nora Olga Petra Rosalind Rose Sarah Sigrid Signe Solveig Susan Sybil Tess Yuki Aiko Hana Sakura Fatima Aisha Leila Zainab Ngozi Adaeze Bryn Ama Wren".toLowerCase(),
+  ),
+);
+const MEN = new Set(
+  words(
+    "Aldren Corin Edric Garran Ivo Kellan Nolan Perrin Tobren Varric Yorin Halden Boyu Guang Haoran Jinhai Peizhi Songbai Yichen Zemin Ben Dmitri Farid Hassan Jamal Leon Omar Rafael Tomas Victor Hugo Albert Clarence Edgar Ernest Frank Harold Irving Leo Otto Stanley Theodore Walter Cato Enzo Ilya Kael Mikko Oren Soren Vance Zev Lucan Dutch Knox Rusty Adam Alaric Anders Arthur Bram Carl Cedric Conrad David Edmund Edward Elias Emil Erik Felix Garrick George Gregor Hal Hans Harald Henry Hugh Ivan Jack Jacob James Jan Johan John Jonas Karl Klaus Lars Luke Magnus Marcus Martin Matthias Michael Nils Oskar Oswin Paul Peter Piotr Ralph Richard Robert Roland Rolf Rurik Samuel Sebastian Simon Stefan Sven Teodor Theo Thomas Tobin Ulrich Viktor Wilhelm William Wulf Kenji Hiroshi Takeshi Ahmed Ali Yusuf Ibrahim Kwame Chidi Nnamdi Emeka".toLowerCase(),
+  ),
+);
+/** Whether a given name is a woman's or a man's; undefined where it does not say. */
+export function worldNameSex(given: string): "woman" | "man" | undefined {
+  const name = given.trim().toLowerCase();
+  if (WOMEN.has(name)) return "woman";
+  if (MEN.has(name)) return "man";
+  if (name.length < 4 || !/^[a-z\u00c0-\u024f'-]+$/.test(name)) return undefined;
+  if (/(?:a|elle|ette|ine|wyn|wen|lynn?|ild|gard|beth|trude)$/.test(name)) return "woman";
+  if (/(?:us|or|ric|rick|ard|ert|olf|ulf|win|mund|ert|ald|old|gar|bert|mir|slav|ov|io|ko|er)$/.test(name)) return "man";
+  return undefined;
+}
 
 export function worldSpareNames(kit: { id: string; family?: string }): NamePool {
   return POOLS[worldKitArtFamily(kit) ?? "modern"] ?? POOLS.modern!;

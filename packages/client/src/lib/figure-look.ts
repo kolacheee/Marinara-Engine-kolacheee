@@ -128,7 +128,9 @@ const EYES: ReadonlyArray<readonly [RegExp, string]> = [
 const SKIN: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:ebony|very dark|deep brown|dark brown) (?:skin|complexion)|\bebony[- ]skinned/, "#553c32"],
   [/\b(?:dark|black) (?:skin|complexion)|\bdark[- ]skinned|\bblack (?:man|woman|guy|girl)\b/, "#6f4e3e"],
+  [/\blight brown skin|\blight olive skin/, "#e3b08a"],
   [/\bbrown (?:skin|complexion)|\bbrown[- ]skinned/, "#91664c"],
+  [/\bbronzed? skin/, "#b87b52"],
   [
     /\b(?:tan|tanned|olive|bronze|bronzed|sun-?tanned|copper) (?:skin|complexion)|\b(?:tan|olive|bronze)[- ]skinned/,
     "#d39a70",

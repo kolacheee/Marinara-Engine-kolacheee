@@ -16,10 +16,24 @@ import {
   worldFateText,
   worldPlaySuccession,
   worldSuccessorAge,
+  worldTownChronicle,
   type WorldPersonFate,
   type WorldSuccession,
 } from "./chronicle.js";
 import type { GameWorld } from "./game-world.js";
+import {
+  worldAgeDrawn,
+  worldCameFor,
+  worldHairDrawn,
+  worldHousehold,
+  worldNewcomer,
+  worldSexOf,
+  worldSkinDrawn,
+  worldTones,
+  worldYearsOf,
+  type WorldNewcomer,
+  type WorldSex,
+} from "./demographics.js";
 
 /** An age as it is said of one person: "their" beside a "he" reads as somebody else's. The kept word stays as it is. */
 export const worldAgeSaid = (age: string) => (age === "in their prime" ? "in the prime of life" : age);
@@ -102,6 +116,16 @@ export interface WorldPerson {
   build: string;
   hair: string;
   mark: string;
+  /** Who they are among the place's people (demographics.ts); none in a world kept from before it. */
+  sex?: WorldSex;
+  years?: number;
+  skin?: string;
+  /** How they came here: "fled from there 6 years ago". */
+  came?: string;
+  /** Whom they live with: "married to Hesta, 2 children at home: Tam (9), Wen (4)". */
+  family?: string;
+  /** With children too small to leave behind. */
+  small?: boolean;
   /** Whom they followed, when the one who stood here before them died in the town's past (the chronicle). */
   succeeds?: WorldPersonFate;
 }
@@ -200,7 +224,6 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   }));
   // A seat names the place as the brief did, which a hand edit may since have renamed.
   const groupsHere = brief.groups.filter((group) => worldPlaceNamed([place, settlement], group.seat) !== undefined);
-  const outerPlaces = world.places.filter((each) => each.depth <= 1 && each.size === undefined);
 
   const used = new Set<string>();
   // Two people one town calls "Ivo" are soon taken for each other, so a given name is used again only when the
@@ -210,18 +233,15 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     for (const each of worldCast(game, settlement.id))
       if (each.named) called.add(givenOf(each.name, worldNamesOf(game, each.culture).order));
   const people: WorldPerson[] = [];
+  const from = worldStream(seed, "from", place.id);
+  const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
+  const newcomers = new Map<string, WorldNewcomer>();
   const count = Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
   for (let index = 0; index < count; index++) {
-    // Most are of the place's own people; some came from elsewhere.
-    const foreign = kit.cultures.length > 1 && random() < 0.2;
-    const culture = foreign
-      ? pick(
-          kit.cultures.filter((each) => each.id !== place.culture),
-          random,
-        ).id
-      : place.culture;
-    const from = foreign ? outerPlaces.filter((each) => each.culture === culture) : [];
-    const origin = from.length ? pick(from, random).name : undefined;
+    // Most are of the place's own people; some came from elsewhere, mostly from near by.
+    const newcomer = place.hold ? undefined : worldNewcomer(game, settlement, arrivals, from);
+    const culture = newcomer?.culture ?? place.culture;
+    const origin = newcomer?.origin;
     const role = weighted(roleWeights, random);
     // (a people underground has its own names)
     const own = place === settlement && place.hold && WORLD_HOLD_NAMES[place.hold.kind];
@@ -245,6 +265,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     }
     used.add(name.toLowerCase());
     const group = groupsHere.length && random() < 0.35 ? pick(groupsHere, random).name : undefined;
+    if (newcomer) newcomers.set(`${place.id}-${index + 1}`, newcomer);
     people.push({
       id: `${place.id}-${index + 1}`,
       name,
@@ -257,7 +278,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       temperament: pick(words.temperaments, random),
       value: pick(words.values, random),
       speech: pick(words.speech, random),
-      age: pick(words.ages, random),
+      age: worldAgeDrawn(kit, words.ages, role, random),
       build: pick(words.builds, random),
       hair: pick(words.hair, random),
       mark: pick(words.marks, random),
@@ -305,7 +326,48 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       mark: pick(words.marks, drawn),
     });
   }
+  for (const person of people) settle(game, place, settlement, person, newcomers.get(person.id), called);
   return people;
+}
+
+/** The rest of who somebody is, from their name, age and origin: a woman or a man, how old, whom they live with, how they
+ *  came here, and how they look. Drawn from their own id and name, so the same on every read. */
+function settle(
+  game: GameWorld,
+  place: WorldPlace,
+  settlement: WorldPlace,
+  person: WorldPerson,
+  newcomer: WorldNewcomer | undefined,
+  called: ReadonlySet<string>,
+): void {
+  const { kit } = game;
+  const random = worldStream(game.seed, "settle", person.id, person.name);
+  const names = (place.hold && WORLD_HOLD_NAMES[place.hold.kind]) || worldNamesOf(game, person.culture);
+  const given = person.named ? givenOf(person.name, names.order) : "";
+  const sex = worldSexOf(names, given, random);
+  const years = worldYearsOf(person.age, random);
+  person.sex = sex;
+  if (years !== undefined) person.years = years;
+  if (!person.kind) {
+    const home = newcomer?.place ?? settlement;
+    person.skin = worldSkinDrawn(worldTones(game, home), random);
+  }
+  person.hair = worldHairDrawn(peopleWords(kit).hair, person, random);
+  if (years === undefined) return;
+  const taken = new Set([given, ...called]);
+  const named = (wanted: WorldSex | undefined): string | undefined => {
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const name = pick(names.given, random);
+      if (taken.has(name.toLowerCase()) || (wanted && worldSexOf(names, name, random) !== wanted)) continue;
+      taken.add(name.toLowerCase());
+      return name;
+    }
+    return undefined;
+  };
+  const home = names.given.length ? worldHousehold(kit, { sex, years, role: person.role }, named, random) : undefined;
+  if (home?.text) person.family = home.text;
+  if (home?.small) person.small = true;
+  if (person.origin && !person.succeeds) person.came = newcomer?.came ?? worldCameFor(years, !!home?.married, random);
 }
 
 /**
@@ -341,7 +403,9 @@ export function worldSuccessorOf(
   }
   if (!chosen) return undefined;
   used.add(chosen.toLowerCase());
-  const { origin: _origin, succeeds: _succeeds, ...rest } = before;
+  // (a successor is somebody of their own: whether a woman or a man, how old and with whom they live are drawn anew)
+  const { origin: _origin, succeeds: _succeeds, came: _came, family: _family, small: _small, ...same } = before;
+  const { sex: _sex, years: _years, skin: _skin, ...rest } = same;
   return {
     ...rest,
     name: chosen,
@@ -403,7 +467,10 @@ export function worldPeopleNow(
       ...(relation === "appointed" ? { by: before.group ?? "the town" } : {}),
     };
     const after = worldSuccessorOf(game, before, fate, used, random, death.successor);
-    if (after) now[index] = after;
+    if (!after) continue;
+    const place = game.world.places.find((each) => each.id === after.placeId);
+    if (place) settle(game, place, place, after, undefined, new Set());
+    now[index] = after;
   }
   return now;
 }
@@ -412,9 +479,81 @@ export function worldPeopleNow(
 export function worldCastNow(
   game: GameWorld,
   placeId: string,
-  present: { day: number; deaths?: readonly WorldDeathInPlay[] } | undefined,
+  present:
+    | {
+        day: number;
+        deaths?: readonly WorldDeathInPlay[];
+        arrivals?: ReadonlyArray<{ placeId: string; origin: string; kind: "refugees" | "settlers"; day: number }>;
+      }
+    | undefined,
 ): WorldPerson[] {
-  return worldPeopleNow(game, worldCast(game, placeId), present);
+  const cast = worldCast(game, placeId);
+  return worldPeopleNow(game, [...cast, ...worldArrived(game, placeId, cast, present)], present);
+}
+
+/** Those who came to a town in play and stayed, one for each time some came, the latest three. */
+function worldArrived(
+  game: GameWorld,
+  placeId: string,
+  cast: readonly WorldPerson[],
+  present: Parameters<typeof worldCastNow>[2],
+): WorldPerson[] {
+  const place = game.world.places.find((each) => each.id === placeId);
+  if (!place || place.rank === undefined || place.hold || !present?.arrivals?.length) return [];
+  const used = new Set(cast.map((person) => person.name.toLowerCase()));
+  const words = peopleWords(game.kit);
+  return present.arrivals
+    .filter((each) => each.placeId === placeId)
+    .map((each, index) => ({ each, index }))
+    .slice(-3)
+    .flatMap(({ each, index }) => {
+      const home = game.world.places.find((other) => other.name === each.origin);
+      const id = `${placeId}-${900 + index}`;
+      const random = worldStream(game.seed, "arrived", id, each.origin);
+      const culture = home?.culture ?? place.culture;
+      const names = worldNamesOf(game, culture);
+      if (!names.given.length) return [];
+      let name = worldFullName(names, random);
+      for (let attempt = 0; used.has(name.toLowerCase()) && attempt < 12; attempt++)
+        name = worldFullName(names, random);
+      if (used.has(name.toLowerCase())) return [];
+      used.add(name.toLowerCase());
+      const role = pick(
+        words.roles.filter((one) => !one.tags?.length || one.tags.some((tag) => place.tags.includes(tag))),
+        random,
+      ).label;
+      const person: WorldPerson = {
+        id,
+        name,
+        named: true,
+        placeId,
+        culture,
+        origin: each.origin,
+        role,
+        temperament: pick(words.temperaments, random),
+        value: pick(words.values, random),
+        speech: pick(words.speech, random),
+        age: worldAgeDrawn(game.kit, words.ages, role, random),
+        build: pick(words.builds, random),
+        hair: pick(words.hair, random),
+        mark: pick(words.marks, random),
+      };
+      const ago = Math.max(0, present.day - each.day);
+      const when = ago < 14 ? "days ago" : ago < 60 ? "some weeks ago" : ago < 365 ? "months ago" : "over a year ago";
+      settle(
+        game,
+        place,
+        place,
+        person,
+        {
+          culture,
+          ...(home ? { place: home } : {}),
+          came: each.kind === "refugees" ? `fled from there ${when}` : `settled here ${when}`,
+        },
+        used,
+      );
+      return [person];
+    });
 }
 
 /** One line telling a person apart: role, one trait, and how they look. */
@@ -425,8 +564,18 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     person.group ? `of ${person.group}` : "",
     `${person.temperament}, cares about ${person.value}, ${person.speech}`,
     person.kind ?? "",
-    `${worldAgeSaid(person.age)}, ${person.build}, ${person.hair}, ${person.mark}`,
-    person.origin ? `${culture}, from ${person.origin}` : culture,
+    [
+      person.sex ?? "",
+      person.years !== undefined ? `${person.years}` : worldAgeSaid(person.age),
+      person.build,
+      person.skin ?? "",
+      person.hair,
+      person.mark,
+    ]
+      .filter(Boolean)
+      .join(", "),
+    person.family ?? "",
+    person.origin ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}` : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
   ]
     .filter(Boolean)
@@ -436,7 +585,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 export const worldPersonLook = (person: WorldPerson): string =>
   [
-    `${person.kind ? `${person.kind}, ` : ""}${worldAgeSaid(person.age)}, ${person.build}, with ${person.hair} and ${person.mark}`,
+    `${person.sex ? `a ${person.sex}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${worldAgeSaid(person.age)}, ${person.build}, with ${person.skin ? `${person.skin}, ` : ""}${person.hair} and ${person.mark}`,
     `${person.temperament}, ${person.speech}`,
   ]
     .map((line) => `${line.charAt(0).toUpperCase()}${line.slice(1)}.`)
@@ -511,5 +660,6 @@ export function worldPersonNpc(game: GameWorld, person: WorldPerson): GameNpc {
     notes: [],
     worldId: person.id,
     role: person.role,
+    ...(person.sex ? { gender: person.sex } : {}),
   };
 }

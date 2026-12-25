@@ -118,7 +118,10 @@ export function createGameHiring(db: DB) {
           const first = calledBy(person.name);
           return !called.has(first) && called.add(first);
         });
-        const people = apart.length ? apart : cast;
+        const found = apart.length ? apart : cast;
+        // nobody leaves small children behind while the town has others
+        const free = found.filter((person) => !person.small && (person.years ?? 30) < 70);
+        const people = free.length ? free : found;
         view.offers = Array.from({ length: Math.min(1 + (period % 3), people.length) }, (_, i) => {
           const person = people[(period * 3 + i) % people.length]!;
           const fee = Math.max(1, Math.round(money.everyday * (5 + i * 2)));
@@ -126,7 +129,14 @@ export function createGameHiring(db: DB) {
             id: `${place.id}:${period}:${person.id}`,
             name: person.name,
             look: sentence(
-              [worldAgeSaid(person.age), person.build, person.hair, person.mark].filter(Boolean).join(", "),
+              [
+                person.sex ? `A ${person.sex}` : "",
+                worldAgeSaid(person.age),
+                person.build,
+                person.skin,
+                person.hair,
+                person.mark,
+              ].filter(Boolean).join(", "),
             ),
             line: `${sentence(`${person.role}, ${person.temperament}`)}. Cares about ${person.value}.`,
             fee,

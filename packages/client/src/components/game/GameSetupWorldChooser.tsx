@@ -766,9 +766,13 @@ export function GameSetupWorldChooser({
                         family: [],
                       };
                       const updated = { ...own, [key]: words };
+                      // a name taken off the list is off the women's and the men's too, which the check adds to it
+                      if (key === "given")
+                        for (const list of ["women", "men"] as const)
+                          if (own[list]) updated[list] = own[list].filter((name) => words.includes(name));
                       const others = all.filter((each) => each.culture !== culture.id);
                       next.brief!.peopleNames =
-                        updated.given.length || (updated.family ?? []).length ? [...others, updated] : others;
+                        (updated.given ?? []).length || (updated.family ?? []).length ? [...others, updated] : others;
                     });
                   return (
                     <div key={`people-${culture.id}`} className="grid gap-2 sm:grid-cols-2">

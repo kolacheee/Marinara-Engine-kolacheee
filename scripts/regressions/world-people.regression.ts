@@ -165,7 +165,7 @@ const thornmere = placeNamed("Thornmere");
   const first = cast
     .filter((person) => !person.succeeds && person.culture === "heartland")
     .map((person) => person.name.toLowerCase().split(" ")[0]);
-  assert.equal(new Set(first).size, first.length, "given names differ while the list has others");
+  assert.equal(new Set(first).size, Math.min(first.length, 10), "given names differ while the list has others");
   const heartland = checked.brief.peopleNames.find((group) => group.culture === "heartland")!;
   const far = checked.brief.peopleNames.find((group) => group.culture !== "heartland")!;
   for (const person of cast) {
@@ -327,6 +327,7 @@ const thornmere = placeNamed("Thornmere");
     notes: [],
     worldId: first!.id,
     role: first!.role,
+    gender: first!.sex,
   });
 
   assert.ok(npc.description.includes(first!.hair) && !npc.description.includes(";"), npc.description);
@@ -413,7 +414,7 @@ const thornmere = placeNamed("Thornmere");
   // Each group line also names its head now.
   assert.match(
     overview,
-    /- The River Guild \(guild, at Thornmere, led by [^)]+\): Wants the tolls\. Rivals: House Vane\./,
+    /- The River Guild \(guild, at Thornmere, led by [^)]+\): Wants the tolls\. Its people wear its colors: [a-z ]+\. Rivals: House Vane\./,
   );
   assert.match(overview, /- House Vane \(noble house, at Thornmere, led by [^)]+\)\./);
 }

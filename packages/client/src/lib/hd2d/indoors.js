@@ -25,9 +25,9 @@ const LIVING = { has: (t) => /^(hall|kitchen|parlour|tap|great|open|bedsit|bossh
  * I: the built interior; W: the party's walk in it. people: [{ who (as townFolk drew them), seed, kid, job, doing, staff, lives:
  * they live here, brief: they came for a moment }]; waiting: the same, for whoever may come in later. most: how many at once.
  */
-export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most = 26, evening = false } = {}) {
+export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most = 26, evening = false, tones } = {}) {
   const { levels, Wi, Di, pl } = I, all = [...people, ...waiting]; if (!all.length) return null;
-  const F3 = townFolk(all.map((p) => ({ ...p, turn: 0 })), { set, seed, tools: 6 }); F3.group.userData.shared = true; I.scene.add(F3.group);
+  const F3 = townFolk(all.map((p) => ({ ...p, turn: 0 })), { set, seed, tools: 6, tones }); F3.group.userData.shared = true; I.scene.add(F3.group);
   const shade = new THREE.InstancedMesh(new THREE.CircleGeometry(.24, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .28, depthWrite: false }), all.length); shade.frustumCulled = false; I.scene.add(shade);
   let a = (seed * 2654435761) | 0; const rnd = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, pick = (l) => l[Math.floor(rnd() * l.length)];
 
