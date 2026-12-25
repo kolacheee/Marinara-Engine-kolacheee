@@ -16,6 +16,7 @@ import {
   worldGatherHash,
   worldGatherNodes,
   worldGatherYields,
+  worldSeasonCrops,
   worldRecipes,
   type WorldGatherKind,
   type WorldRecipe,
@@ -39,7 +40,7 @@ const HARDER_WORTH = 0.25;
 /** What each good the setting's land and workshops give is worth, in days of food, whether or not this world has the
  *  land for it: a trader's stock or a find still has its price. */
 export const worldGoodsWorth = (game: GameWorld, recipes: readonly WorldRecipe[] = worldRecipes(game)) =>
-  pricedGoods(worldGatherYields(game), recipes);
+  pricedGoods([...worldGatherYields(game), ...worldSeasonCrops(game)], recipes);
 
 /** What a shop gives of the price it asks for a thing it sells itself. */
 const SECOND_HAND = 0.25;

@@ -1,4 +1,4 @@
-import type { GameBondPair, StoryQuest, StoryQuestEnded } from "@marinara-engine/shared";
+import type { GameBondPair, GameWorldCalendarMonth, StoryQuest, StoryQuestEnded } from "@marinara-engine/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   GameCompany,
@@ -88,6 +88,19 @@ export function useStoryQuests(chatId: string, turnKey: string | null, enabled =
     queryFn: () =>
       api.get<{ open: StoryQuest[]; ended: StoryQuestEnded[]; followed: string | null }>(
         `/game/roster/company/quests?chatId=${encodeURIComponent(chatId)}`,
+      ),
+    placeholderData: (before) => before,
+  });
+}
+
+/** A month of the world's calendar, `ahead` of the one it is in the game. */
+export function useGameCalendar(chatId: string, turnKey: string | null, ahead: number) {
+  return useQuery({
+    queryKey: ["game-company", chatId, "calendar", turnKey, ahead],
+    enabled: !!chatId,
+    queryFn: () =>
+      api.get<GameWorldCalendarMonth>(
+        `/game/roster/company/calendar?chatId=${encodeURIComponent(chatId)}&month=${ahead}`,
       ),
     placeholderData: (before) => before,
   });

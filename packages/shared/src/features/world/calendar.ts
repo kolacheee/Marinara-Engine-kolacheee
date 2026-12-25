@@ -1,0 +1,270 @@
+// The setting's calendar (the owner, 2026-12-25: festivals on set days, birthdays, crops that need their season). A year
+// has 360 days and four seasons; play begins on the first day of spring, or on the date the setup tells
+// (`calendar.start`). Festivals come from the setting's family, its faiths and each settlement's own fair, birthdays from
+// the person's name and the game's seed, so nothing is stored.
+import type { WorldKit } from "../../schemas/world-kit.schema.js";
+import { worldKitArtFamily } from "./art-family.js";
+import type { GameWorld } from "./game-world.js";
+import { worldGatherHash } from "./gather.js";
+import { WORLD_SEASONS, WORLD_SEASON_DAYS, WORLD_YEAR_DAYS, worldSeason, type WorldSeason } from "./overworld.js";
+
+type Kit = Pick<WorldKit, "id" | "family" | "calendar">;
+type Dated = { kit: Kit; seed: number };
+
+export interface WorldDate {
+  /** The month's name, and how long it is; left out where the setting names none. */
+  month?: string;
+  /** The day of the month, or of the season where there are no months. */
+  day: number;
+  season: WorldSeason;
+}
+export interface WorldFestival {
+  name: string;
+  /** What people do, for the Game Master and the calendar. */
+  what: string;
+  /** Only this settlement keeps it. */
+  placeId?: string;
+}
+
+/** Day of the year (0 the first day of spring) of a game day. */
+const yearDay = (kit: Kit, day: number) =>
+  (((Math.floor(day) - 1 + (kit.calendar.start ?? 0)) % WORLD_YEAR_DAYS) + WORLD_YEAR_DAYS) % WORLD_YEAR_DAYS;
+
+/** The day of the year its first month begins: a January stands two months before spring. */
+const firstMonth = (kit: Kit) => (/^jan/iu.test(kit.calendar.months?.[0] ?? "") ? 300 : 0);
+
+export function worldDate(kit: Kit, day: number): WorldDate {
+  const at = yearDay(kit, day);
+  const season = worldSeason(at + 1);
+  const months = kit.calendar.months ?? [];
+  if (!months.length) return { day: (at % WORLD_SEASON_DAYS) + 1, season };
+  const length = WORLD_YEAR_DAYS / months.length;
+  const since = (at - firstMonth(kit) + WORLD_YEAR_DAYS) % WORLD_YEAR_DAYS;
+  const month = Math.floor(since / length);
+  return { month: months[month]!, day: since - Math.ceil(month * length) + 1, season };
+}
+
+/** The game days a month (or season) around `day` runs from and to. */
+export function worldMonthSpan(kit: Kit, day: number): { from: number; to: number } {
+  const [date, start] = [worldDate(kit, day), Math.floor(day)];
+  const from = start - date.day + 1;
+  let to = start;
+  while (worldDate(kit, to + 1).day !== 1) to++;
+  return { from, to };
+}
+
+const ORDINAL = (n: number) =>
+  `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+/** A date in words for the Game Master: "March 12, spring", "the 12th day of spring". */
+export function worldDateSaid(kit: Kit, day: number): string {
+  const date = worldDate(kit, day);
+  if (!date.month) return `the ${ORDINAL(date.day)} day of ${date.season}`;
+  return firstMonth(kit) ? `${date.month} ${date.day}` : `the ${ORDINAL(date.day)} day of the ${date.month}`;
+}
+
+/** The day of the year a setup says the story starts on ("October 1926", "on 3 March", "winter"), for `calendar.start`;
+ *  undefined when it names none. */
+export function worldCalendarStartTold(kit: Kit, told: string): number | undefined {
+  const months = kit.calendar.months ?? [];
+  const length = WORLD_YEAR_DAYS / Math.max(1, months.length);
+  let found: { at: number; start: number } | undefined;
+  months.forEach((name, index) => {
+    const word = name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+    // "May" and "March" are also other words: a month counts beside a number, or after a word that sets a time
+    const said = new RegExp(
+      `(?:\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?\\s+${word}\\b)|(?:\\b${word}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d))|(?:\\b${word},?\\s+\\d{4}\\b)|(?:\\b(?:in|during|of|early|mid|late|it is|it's)[\\s-]+(?:the\\s+)?${word}\\b)`,
+      "u",
+    ).exec(told);
+    if (!said || (found && found.at <= said.index)) return;
+    const day = Math.min(length, Math.max(1, Number(said[1] ?? said[2] ?? 1)));
+    found = { at: said.index, start: (firstMonth(kit) + Math.floor(index * length) + day - 1) % WORLD_YEAR_DAYS };
+  });
+  if (found) return found.start;
+  const season =
+    /\b(?:in|during|it is|it's|early|mid|late|deep|one|a|this)[\s-]+(?:the\s+)?(?:\w+\s+)?(spring|summer|autumn|fall|winter)\b/iu
+      .exec(told)?.[1]
+      ?.toLowerCase();
+  // "in fall" alone; "the fall" is also a disaster's name
+  if (!season || (season === "fall" && !/\b(?:in|early|mid|late|this)[\s-]+fall\b/iu.test(told))) return undefined;
+  return (
+    WORLD_SEASONS.indexOf((season === "fall" ? "autumn" : season) as WorldSeason) * WORLD_SEASON_DAYS +
+    WORLD_SEASON_DAYS / 3
+  );
+}
+
+/** A kit whose year stands where the setup says play begins. A kit that says so itself keeps its own. */
+export function worldKitStarted<T extends Kit>(kit: T, told: string): T {
+  if (kit.calendar.start !== undefined) return kit;
+  const start = worldCalendarStartTold(kit, told);
+  return start ? { ...kit, calendar: { ...kit.calendar, start } } : kit;
+}
+
+/** The words of a game's setup that may say when the story starts. */
+export const setupCalendarText = (setup: { setting?: string; playerGoals?: string }) =>
+  [setup.setting, setup.playerGoals].filter((each) => typeof each === "string").join("\n");
+
+// ── Festivals ──
+
+type Feast = readonly [day: number, name: string, what: string];
+/** [day of the year, name, what is done], the first day of spring being 0 (March 1 where the year has our months). */
+const FEASTS: Record<string, readonly Feast[]> = {
+  fantasy: [
+    [12, "Seed Blessing", "seed is blessed in the fields, and the first furrow is ploughed with ribbons on the oxen"],
+    [60, "May Crowning", "dancing round the pole, flower crowns, a king and queen of the day chosen by the crowd"],
+    [111, "Midsummer Fires", "bonfires on the hills, couples jump the embers, music until dawn"],
+    [151, "First Loaf", "the first bread of the new grain is shared, and strangers are given a piece"],
+    [203, "Harvest Home", "a long supper in the open, contests of strength, the last sheaf carried in"],
+    [239, "Night of Lights", "candles in the windows for the dead, and nobody is turned from a door"],
+    [291, "Midwinter Feast", "gifts, a great roast, evergreen over the doors, quarrels put aside"],
+    [333, "Candle Night", "the end of the dark weeks: a procession with candles, sweet cakes"],
+  ],
+  wuxia: [
+    [0, "Spring Festival", "the new year: firecrackers, red paper, visits to elders, debts settled"],
+    [14, "Lantern Festival", "painted lanterns and riddles in the streets, sweet dumplings"],
+    [34, "Tomb Sweeping Day", "graves are swept, offerings burned, kites flown"],
+    [124, "Dragon Boat Festival", "boat races, rice parcels, herbs hung at the door against evil"],
+    [186, "Night of Sevens", "the two star lovers meet: wishes, needlework, meetings by moonlight"],
+    [194, "Ghost Festival", "food and paper money for the wandering dead, floating lights on the water"],
+    [224, "Mid-Autumn Festival", "the full moon, mooncakes, families together, poems and wine"],
+    [248, "Double Ninth", "climbing high places, chrysanthemum wine, respect shown to the old"],
+    [277, "Winter Solstice", "families gather over hot dumplings on the longest night"],
+  ],
+  modern: [
+    [16, "St Patrick's Day", "green everywhere, parades, full pubs"],
+    [40, "Spring fair", "stalls, flowers, rides and egg hunts for the children"],
+    [60, "May Day", "a day off work, marches and picnics"],
+    [111, "Midsummer weekend", "open-air concerts and late barbecues"],
+    [207, "Harvest festival", "a street market, produce shows, cider"],
+    [239, "Halloween", "costumes, pumpkins, parties, children at the doors"],
+    [293, "Christmas Eve", "shops shut early, families gather, lights in every street"],
+    [294, "Christmas Day", "presents and a long meal; almost everything is shut"],
+    [299, "New Year's Eve", "parties and fireworks at midnight"],
+    [343, "Valentine's Day", "flowers, cards and booked-out restaurants"],
+  ],
+  jazz_age: [
+    [16, "St Patrick's Day", "a parade, fiddles, and drink that is not officially there"],
+    [40, "Easter parade", "new hats and new coats walked down the avenue"],
+    [60, "May Day", "marches, speeches and picnics"],
+    [111, "Midsummer ball", "bands on the lawns, dancing until the milk carts come"],
+    [207, "County fair", "prize animals, pies, a wheel and a brass band"],
+    [239, "Halloween", "masks, apple bobbing, pranks"],
+    [250, "Armistice Day", "two minutes' silence, poppies, old soldiers in a row"],
+    [294, "Christmas Day", "church, presents and a goose for those who can"],
+    [299, "New Year's Eve", "champagne from under the counter, streamers, the countdown"],
+  ],
+  wasteland: [
+    [6, "Seed Swap", "seeds and cuttings change hands, and a bad seed is remembered for years"],
+    [47, "First Rain", "every pot and sheet is put out, children dance in it once it has been tested"],
+    [111, "Long Day", "nobody works in the heat; stories and shared water in the shade"],
+    [170, "Fall Day", "the day the old world ended: names read out, engines silent until dusk"],
+    [215, "Store Count", "the winter stores are counted in the open, and everyone eats their fill once"],
+    [291, "Long Night", "one great fire, no one sleeps alone, old songs from before"],
+  ],
+  scifi: [
+    [20, "Launch Day", "the first ships out are remembered: model rockets, free drinks at the docks"],
+    [75, "Founders' Day", "speeches, open airlocks, old hull plates polished"],
+    [130, "Exchange Week", "crews swap goods and stories on every concourse"],
+    [180, "Remembrance of the Lost", "running lights are dimmed for ships that never came in"],
+    [235, "First Contact Night", "costumes and food of every people aboard"],
+    [299, "Turning", "the standard year turns over: a countdown on every channel"],
+  ],
+};
+const familyOf = (kit: Kit) => {
+  const family = worldKitArtFamily(kit) ?? "fantasy";
+  // a city of the near future still keeps our holidays; a kit's months tell
+  if (family !== "fantasy" && family !== "wuxia" && family !== "jazz_age" && firstMonth(kit)) return "modern";
+  return FEASTS[family] ? family : "fantasy";
+};
+const keyOf = (text: string) => [...text].reduce((sum, each) => (sum * 31 + each.codePointAt(0)!) % 1_000_003, 7);
+/** A day of the year for a name, clear of the first fortnight of play. */
+const dayFor = (game: Dated, name: string, salt: number) =>
+  Math.floor(worldGatherHash(game.seed, keyOf(name), salt) * WORLD_YEAR_DAYS);
+
+/** The festivals on a game day: the setting's, its faiths' high days, and the fair of each settlement (`placeId`: only
+ *  that one's, beside the common ones). */
+export function worldFestivalsOn(
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  day: number,
+  placeId?: string | null,
+): WorldFestival[] {
+  const at = yearDay(game.kit, day);
+  const common = FEASTS[familyOf(game.kit)]!.filter(([on]) => on === at).map(([, name, what]) => ({ name, what }));
+  const faiths = (game.brief.faiths ?? [])
+    .filter((faith) => dayFor(game, faith.name, 211) === at)
+    .map((faith) => ({ name: `High day of ${faith.name}`, what: `those who keep ${faith.name} gather and give alms` }));
+  const town = game.world.places.find((place) => place.id === placeId && place.rank !== undefined);
+  const fair =
+    town && dayFor(game, town.id, 223) === at
+      ? [
+          {
+            name: `${town.name} Fair`,
+            what: "traders, contests and music; people come in from around",
+            placeId: town.id,
+          },
+        ]
+      : [];
+  return [...common, ...faiths, ...fair];
+}
+
+/** The day of the year (0 the first of spring) somebody was born on. */
+export const worldBirthday = (game: Dated, name: string) => dayFor(game, name.trim().toLowerCase(), 227);
+export const worldHasBirthday = (game: Dated, name: string, day: number) =>
+  worldBirthday(game, name) === yearDay(game.kit, day);
+
+export interface WorldCalendarDay {
+  day: number;
+  festivals: WorldFestival[];
+  birthdays: string[];
+}
+/** A month for the journal: its name and season, the game days it runs from and to, and what is on them. */
+export interface GameWorldCalendarMonth extends WorldDate {
+  from: number;
+  to: number;
+  today: number;
+  days: WorldCalendarDay[];
+}
+/** Every day from one to another with something on it. */
+export function worldCalendarDays(
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  span: { from: number; to: number },
+  who: { names: readonly string[]; placeId?: string | null },
+): WorldCalendarDay[] {
+  const out: WorldCalendarDay[] = [];
+  for (let day = span.from; day <= span.to; day++) {
+    const festivals = worldFestivalsOn(game, day, who.placeId);
+    const birthdays = who.names.filter((name) => worldHasBirthday(game, name, day));
+    if (festivals.length || birthdays.length) out.push({ day, festivals, birthdays });
+  }
+  return out;
+}
+
+/** The Game Master's lines on the date, and what the next days bring. */
+export function worldCalendarLines(
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  day: number,
+  who: { names: readonly string[]; placeId?: string | null },
+): string {
+  const days = worldCalendarDays(game, { from: day, to: day + 10 }, who);
+  const today = days.find((each) => each.day === day);
+  const ahead = days
+    .filter((each) => each.day > day)
+    .flatMap((each) => {
+      const when = `in ${each.day - day} day${each.day - day === 1 ? "" : "s"} (${worldDateSaid(game.kit, each.day)})`;
+      return [
+        ...each.festivals.map((feast) => `${feast.name} ${when}`),
+        ...each.birthdays.map((name) => `${name}'s birthday ${when}`),
+      ];
+    });
+  return [
+    `Today is ${worldDateSaid(game.kit, day)}, day ${day} of the game. The Engine keeps this calendar: say no other date, and make up no other festival day.`,
+    ...(today?.festivals ?? []).map(
+      (feast) =>
+        `Today is ${feast.name}: ${feast.what}. It shows wherever people live, and food is cheaper in the streets.`,
+    ),
+    ...(today?.birthdays ?? []).map(
+      (name) =>
+        `Today is ${name}'s birthday. Those close to them know it, and they notice who remembers and who does not; they may not say so.`,
+    ),
+    ...(ahead.length ? [`Coming up: ${ahead.join("; ")}. People prepare and talk of it as it nears.`] : []),
+  ].join("\n");
+}

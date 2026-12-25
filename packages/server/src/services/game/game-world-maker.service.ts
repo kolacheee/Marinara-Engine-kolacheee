@@ -39,6 +39,8 @@ import {
   worldTownEditIssues,
   worldWalkFromMetadata,
   type StoryScript,
+  setupCalendarText,
+  worldKitStarted,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
@@ -417,12 +419,14 @@ export function createGameWorldMaker(db: DB) {
       const converts = meta.gameStyle === "classic";
       const read = readNewGameWorld(data);
       if (!read.ok) return new GameRouteRefusal(400, { error: read.error, code: read.code });
-      const worldKit = read.worldKit ?? data.worldKit;
+      let worldKit = read.worldKit ?? data.worldKit;
       // A game made with a setting kit keeps it: its money, elements and art are that kit's.
       const ownKit = gameWorldKitFromMetadata(meta);
       if (ownKit && JSON.stringify(ownKit) !== JSON.stringify(worldKit)) {
         return new GameRouteRefusal(409, { error: "This game keeps its own setting kit; make the world in it." });
       }
+      if (!ownKit && !read.snapshot && worldKit && meta.gameSetupConfig)
+        worldKit = worldKitStarted(worldKit, setupCalendarText(meta.gameSetupConfig as GameSetupConfig));
       // Only the game's latest session takes a world, and only while no session has one: the next session
       // starts from the latest, so a world given to another would be lost, and a second one could follow.
       // A game's sessions share the chat group its first session made.

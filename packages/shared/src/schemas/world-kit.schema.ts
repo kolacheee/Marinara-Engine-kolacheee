@@ -219,6 +219,8 @@ export const worldKitSchema = z
         day: word,
         months: z.array(word).max(24).optional(),
         era: word.optional(),
+        /** The day of the year play begins on, 0 the first day of spring (calendar.ts). */
+        start: z.number().int().min(0).max(359).optional(),
       })
       .strict(),
     change: z

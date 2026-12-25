@@ -33,6 +33,7 @@ export interface Hd2dTownOptions {
   /** The game's day number: every seventh is a rest day in town. */
   day?: number;
   season?: string;
+  feast?: boolean;
   hq?: boolean;
   /** The setting's interior kit (kits.js interiorKitFor): houses entered are furnished for that world. */
   kit?: string | null;
@@ -85,6 +86,7 @@ export interface Hd2dTownApi {
   /** `day`: the game's day number, for rest days. */
   setHour(hour: number, day?: number): void;
   setSeason(season: string): void;
+  setFeast(on: boolean): void;
   /** The weather where the party stands (WeatherType): sky, light, fog, what falls, and how many stay in. */
   setWeather(weather: string | null): void;
   setHq(on: boolean): void;

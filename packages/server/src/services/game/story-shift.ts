@@ -103,6 +103,21 @@ export function storyNightMends(content: string): boolean {
   return !/\[mend:/i.test(content) && [...content.matchAll(NEW_DAY)].length > 0 && nightSlept(content);
 }
 
+const TENS = ["twenty", "thirty", "forty", "fifty"];
+const SPOKEN_CLOCK = new RegExp(
+  `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")})[- ](fifteen|(?:${TENS.join("|")})(?:-five)?)(?=[.,;:!?…]| (?:in the (?:morning|evening|afternoon)|and|when)\\b)`,
+  "giu",
+);
+/** "Six-forty, and the market is still dark" in figures, so it is read as a clock's (Sonnet modern playtest,
+ *  2026-12-25: the clock stood at 06:00). */
+const spokenAsFigures = (prose: string) =>
+  prose.replace(SPOKEN_CLOCK, (_, before: string, hour: string, minutes: string) => {
+    const [ten, five] = minutes.toLowerCase().split("-");
+    const past = ten === "fifteen" ? 15 : (TENS.indexOf(ten!) + 2) * 10 + (five ? 5 : 0);
+    const at = /^one$/iu.test(hour) ? 1 : HOUR_WORDS.indexOf(hour.toLowerCase()) + 1;
+    return `${before}It is ${at}:${past}`;
+  });
+
 const CLOCK_TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?`;
 /** The narrator telling what the clock says now: "The dashboard clock reads 22:06", "It's 11:30 p.m.". */
 const CLOCK_SAYS = new RegExp(
@@ -116,7 +131,7 @@ const CLOCK_SAYS = new RegExp(
  * tells none, or an hour the clock has only just passed.
  */
 export function storyClockLag(content: string, now: { hour: number; minute: number }, within = 6 * 60): number {
-  const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
+  const prose = spokenAsFigures(content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "));
   let lag = 0;
   for (const [, h, m, half] of prose.matchAll(CLOCK_SAYS)) {
     if (m === undefined && !half) continue;

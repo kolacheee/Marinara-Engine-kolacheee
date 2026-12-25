@@ -206,6 +206,8 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     }),
     recipe("copper-ingot", "town", ["smithing", 2], 60, ["3 Copper ore"], "1 Copper ingot"),
     recipe("barley-bread", "camp", ["cooking", 1], 40, ["3 Barley"], "2 Barley bread", { graded: true }),
+    recipe("pea-pottage", "camp", ["cooking", 1], 35, ["3 Garden peas"], "2 Pea pottage", { graded: true }),
+    recipe("leek-broth", "camp", ["cooking", 1], 35, ["3 Winter leeks"], "2 Leek broth", { graded: true }),
     recipe("copper-cauldron", "forge", ["smithing", 4], 100, ["2 Copper ingot"], "1 Copper cauldron", {
       source: "town",
       graded: true,
@@ -452,6 +454,10 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     ),
     recipe("bronze-ingot", "town", ["smithing", 2], 60, ["3 Copper ore"], "1 Bronze ingot"),
     recipe("rice-porridge", "camp", ["cooking", 1], 40, ["3 Rice"], "2 Rice porridge", { graded: true }),
+    recipe("shoot-stir-fry", "camp", ["cooking", 1], 25, ["3 Bamboo shoots"], "2 Fried bamboo shoots", {
+      graded: true,
+    }),
+    recipe("cabbage-soup", "camp", ["cooking", 1], 35, ["3 Winter cabbage"], "2 Cabbage soup", { graded: true }),
     recipe("bronze-mirror", "forge", ["smithing", 4], 100, ["2 Bronze ingot"], "1 Bronze mirror", {
       source: "town",
       graded: true,
@@ -673,6 +679,8 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     ),
     recipe("iron-bar", "town", ["smithing", 2], 60, ["3 Iron ore"], "1 Iron bar"),
     recipe("baked-potatoes", "camp", ["cooking", 1], 45, ["3 Potatoes"], "2 Baked potatoes", { graded: true }),
+    recipe("grilled-asparagus", "camp", ["cooking", 1], 20, ["3 Asparagus"], "2 Grilled asparagus", { graded: true }),
+    recipe("kale-soup", "camp", ["cooking", 1], 35, ["3 Kale"], "2 Kale soup", { graded: true }),
     recipe("iron-skillet", "forge", ["smithing", 4], 100, ["2 Iron bar"], "1 Cast iron skillet", {
       source: "town",
       graded: true,
@@ -895,6 +903,8 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     ),
     recipe("iron-billet", "town", ["smithing", 2], 60, ["3 Iron ore"], "1 Iron billet"),
     recipe("cornbread", "camp", ["cooking", 1], 40, ["3 Corn"], "2 Cornbread", { graded: true }),
+    recipe("pea-soup", "camp", ["cooking", 1], 35, ["3 Garden peas"], "2 Pea soup", { graded: true }),
+    recipe("turnip-stew", "camp", ["cooking", 1], 40, ["3 Turnips"], "2 Turnip stew", { graded: true }),
     recipe("iron-griddle", "forge", ["smithing", 4], 100, ["2 Iron billet"], "1 Iron griddle", {
       source: "town",
       graded: true,
@@ -1123,6 +1133,8 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     ),
     recipe("lead-slab", "town", ["smithing", 2], 60, ["3 Lead scrap"], "1 Lead slab"),
     recipe("tuber-mash", "camp", ["cooking", 1], 40, ["3 Hardy tubers"], "2 Tuber mash", { graded: true }),
+    recipe("boiled-greens", "camp", ["cooking", 1], 25, ["3 Bitter greens"], "2 Boiled greens", { graded: true }),
+    recipe("root-hash", "camp", ["cooking", 1], 35, ["3 Frost roots"], "2 Root hash", { graded: true }),
     recipe("rad-apron", "forge", ["smithing", 4], 100, ["2 Lead slab"], "1 Lead apron", {
       source: "town",
       graded: true,

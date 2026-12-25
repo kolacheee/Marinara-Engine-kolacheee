@@ -32,6 +32,7 @@ import {
   worldRoamOpen,
   worldRoamSteps,
   worldGatherNodes,
+  worldGatherNodesOn,
   worldCampSpot,
   worldWaystones,
   worldWaystoneStep,
@@ -425,14 +426,15 @@ export function WorldOverworld({
     for (let i = 0; i < bandCells.length; i++) levels[i] = parseInt(bandCells[i]!, 36) || 0;
     scene3d.setDanger(world.width, world.height, levels);
   }, [scene3d, dangerView, bandCells, world.width, world.height]);
+  const today = time?.day ?? null;
   // Gathering (gameplay plan): the world's nodes, those taken shown bare until they grow back. A take is the
   // Engine's to resolve from data; the party's own spot goes with it, since its last steps may still be on the way.
   const takenKey = (overworld?.nodesTaken ?? []).join(",");
   const gatherNodes = useMemo(() => {
     if (!canRoam) return [];
     const taken = new Set(takenKey ? takenKey.split(",") : []);
-    return worldGatherNodes(game).map((node) => ({ ...node, taken: taken.has(node.id) }));
-  }, [canRoam, game, takenKey]);
+    return worldGatherNodesOn(game, today ?? 1).map((node) => ({ ...node, taken: taken.has(node.id) }));
+  }, [canRoam, game, takenKey, today]);
   // On a star map the place the party is at is worked from the card (mined, salvaged, surveyed): no walking up to it.
   const orbitNode = useMemo(() => {
     if (canRoam || !here) return null;
@@ -590,7 +592,6 @@ export function WorldOverworld({
     [game, rulesetRecipes],
   );
   // The gathering orders the town the party stands in posts this week (gather.ts).
-  const today = time?.day ?? null;
   const townJobs = useMemo(
     () => (selected && selected === here && today !== null ? worldTownJobs(game, selected, today) : []),
     [canRoam, game, here, selected, today],

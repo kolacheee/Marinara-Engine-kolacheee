@@ -1,3 +1,4 @@
+import { gameCalendarMonth } from "../services/game/game-calendar.service.js";
 import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import { companyActionSchema, createGameCompany } from "../services/game/game-company.service.js";
@@ -27,6 +28,13 @@ export async function gameCompanyRoutes(app: FastifyInstance) {
   app.get("/company/quests", async (req, reply) => {
     const { chatId } = z.object({ chatId: z.string().min(1) }).parse(req.query);
     const result = await talk.quests(chatId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  app.get("/company/calendar", async (req, reply) => {
+    const { chatId, month } = z
+      .object({ chatId: z.string().min(1), month: z.coerce.number().int().min(-24).max(24).default(0) })
+      .parse(req.query);
+    const result = await gameCalendarMonth(app.db, chatId, month);
     return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
   });
   app.post("/company/talk", async (req, reply) => {

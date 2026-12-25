@@ -20,6 +20,7 @@ import {
   worldTownPeoples,
   worldPlaceMap,
   worldDrawnSeason,
+  worldFestivalsOn,
   worldTownHd2dSpec,
   worldShopNeverShuts,
   type GameWorld,
@@ -196,12 +197,18 @@ interface PartyWithin {
 }
 /** Doors the story gave a building the town had no name for: [door, words], by game and town. */
 const toldDoorsKey = (chatId: string, settlementId: string) => `marinara-game-town-told:${chatId}:${settlementId}`;
-function readToldDoors(chatId: string, settlementId: string): Array<[string, string]> {
+/** Each door the story gave a name to: its key, the name, and what kind of building was meant. */
+function readToldDoors(chatId: string, settlementId: string): Array<[key: string, name: string, kind?: string]> {
   const kept = readStoredJson(toldDoorsKey(chatId, settlementId));
   return Array.isArray(kept)
-    ? kept.filter((each): each is [string, string] => Array.isArray(each) && each.every((x) => typeof x === "string"))
+    ? kept.filter(
+        (each): each is [string, string, string?] => Array.isArray(each) && each.every((x) => typeof x === "string"),
+      )
     : [];
 }
+/** What stands behind them, for the rooms they get: "Pell's Heel & Key" says nothing of a cobbler's. */
+const toldVenues = (doors: ReturnType<typeof readToldDoors>) =>
+  doors.map(([key, name, kind]) => [key, kind ? `${name} ${kind}` : name] as const);
 const withinKey = (chatId: string) => `marinara-game-town-within:${chatId}`;
 function readPartyWithin(chatId: string): PartyWithin | null {
   const kept = readStoredJson(withinKey(chatId)) as Partial<PartyWithin> | null | undefined;
@@ -279,6 +286,8 @@ export function Hd2dTownView({
   // say so), offered while the party stands in its door, as the 2D town offered it on the building's card.
   /** Whether the party is inside a building of the town. */
   const [inside, setInside] = useState(false);
+  /** Its name, for the place card. */
+  const [indoors, setIndoors] = useState<string | null>(null);
   const [below, setBelow] = useState<{ at: string; name: string } | null>(null);
   const enterMutation = useDungeonEnter();
   const belowOf = (at: string) => {
@@ -327,6 +336,11 @@ export function Hd2dTownView({
   const season = sceneSeason(
     (settlementId && held?.[settlementId]) || held?.["*"] || (time ? worldDrawnSeason(game, time.day) : undefined),
   );
+  // A feast day decks the square (world/calendar.ts).
+  const feast = useMemo(
+    () => !!time && !!settlementId && worldFestivalsOn(game, time.day, settlementId).length > 0,
+    [game, settlementId, time?.day],
+  );
   // The weather where the party stands: the Game Master's hold on this town, else the chat's, else a hold on
   // the whole world. Drawn in the scene (sky, light, fog, what falls, fewer people out) and shown in the corner.
   const heldWeather = overworld?.weathers;
@@ -341,8 +355,8 @@ export function Hd2dTownView({
   const shopShut = stallShut || (shutNow && !allNight);
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
-  const live = useRef({ hour, day, season, canWalk, town, spots, sceneWeather, partySheets });
-  live.current = { hour, day, season, canWalk, town, spots, sceneWeather, partySheets };
+  const live = useRef({ hour, day, season, feast, canWalk, town, spots, sceneWeather, partySheets });
+  live.current = { hour, day, season, feast, canWalk, town, spots, sceneWeather, partySheets };
 
   const keepSpot = useCallback(() => {
     const at = apiRef.current?.position();
@@ -576,6 +590,7 @@ export function Hd2dTownView({
           hour: live.current.hour,
           day: live.current.day,
           season: live.current.season,
+          feast: live.current.feast,
           weather: live.current.sceneWeather,
           clock: false,
           hq: !weakDevice(),
@@ -601,6 +616,11 @@ export function Hd2dTownView({
           },
           onEnter: (door) => {
             setInside(true);
+            setIndoors(
+              live.current.town?.buildings.find((each) => each.id === placingRef.current?.byKey.get(door.key))?.name ??
+                readToldDoors(chatId, settlementId).find(([key]) => key === door.key)?.[1] ??
+                counterName(door),
+            );
             offerHome(door);
             openHome(door);
             // (a building the story names a shop has a counter too, whatever house it stands in)
@@ -697,7 +717,7 @@ export function Hd2dTownView({
                 // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
                 api?.setVenues([
                   ...indexLib.venueDoors(live.current.town, byKey),
-                  ...readToldDoors(chatId, settlementId),
+                  ...toldVenues(readToldDoors(chatId, settlementId)),
                 ]);
                 placingRef.current = {
                   index,
@@ -773,6 +793,9 @@ export function Hd2dTownView({
   useEffect(() => {
     apiRef.current?.setSeason(season);
   }, [season]);
+  useEffect(() => {
+    apiRef.current?.setFeast(feast);
+  }, [feast]);
   useEffect(() => {
     apiRef.current?.setWeather(sceneWeather);
   }, [sceneWeather]);
@@ -851,27 +874,36 @@ export function Hd2dTownView({
         const name = town?.buildings.find((building) => building.id === id)?.name;
         return name ? [[key, name] as const] : [];
       }),
-      ...readToldDoors(chatId, settlementId ?? ""),
+      ...readToldDoors(chatId, settlementId ?? "").map(([key, name]) => [key, name] as const),
       ...places,
     ];
     // A place tag may name the building itself, not the town: its words get a door like the player's own.
     // The tag stands where the turn ended, so a building it names is one the party is in.
     const tagged = !here && isTaggedBuilding(told.place!, [settlement?.name ?? ""]);
-    const inside = told.inside || tagged;
-    for (const name of here ? told.toward : [told.place!, ...told.toward]) {
+    // A building just given its spot is where the player was going, unless they named a door the town has.
+    const stood = here && !told.toward.some((name) => townDoorNamed(name, doors)) ? (told.stands ?? []) : [];
+    const inside = told.inside || tagged || stood.length > 0;
+    for (const name of here ? [...stood, ...told.toward] : [told.place!, ...told.toward]) {
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
       let key = townDoorNamed(name, doors);
       const placing = placingRef.current;
-      if (!key && placing && settlementId && ((tagged && name === told.place) || isToldBuilding(name, told.inside))) {
+      if (
+        !key &&
+        placing &&
+        settlementId &&
+        ((tagged && name === told.place) || stood.includes(name) || isToldBuilding(name, told.inside))
+      ) {
         const given = readToldDoors(chatId, settlementId);
         // "the drugstore" says better than "Pell's" which building it is
-        const kind = (name === told.place && told.toward.find((word) => isToldBuilding(word, true))) || name;
+        const kind =
+          ((name === told.place || stood.includes(name)) && told.toward.find((word) => isToldBuilding(word, true))) ||
+          name;
         const made = placing.toldDoor(kind, new Set([...placing.byKey.keys(), ...given.map(([door]) => door)]));
         if (made) {
           key = made;
-          const now: Array<[string, string]> = [...given, [made, name]];
+          const now: typeof given = [...given, kind === name ? [made, name] : [made, name, kind]];
           writeStoredJson(toldDoorsKey(chatId, settlementId), now);
-          view.setVenues([...placing.venues(), ...now]);
+          view.setVenues([...placing.venues(), ...toldVenues(now)]);
         }
       }
       if (!key) continue;
@@ -910,8 +942,9 @@ export function Hd2dTownView({
   // The place window (GameHud) names the town, its quarter and its weather while the party is in it.
   const spotName = settlement?.name;
   const spotDetail = [
+    inside ? indoors : null,
     where?.quarter,
-    where?.trade,
+    inside ? null : where?.trade,
     weather && !inside ? t(`game.combat.weather.type.${weather}`) : null,
   ]
     .filter(Boolean)

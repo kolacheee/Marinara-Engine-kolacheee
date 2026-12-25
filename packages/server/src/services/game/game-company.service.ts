@@ -41,7 +41,9 @@ import {
   COMPANY_CART_CAPACITY,
   companyPermitAsk,
   COMPANY_PERMIT_DAYS,
-  worldGatherNodes,
+  worldGatherNodesOn,
+  worldDrawnSeason,
+  worldSeasonCrop,
   worldGoodsWorth,
   worldTownTaste,
   worldTownWork,
@@ -296,7 +298,8 @@ function companyJobWorld(
   const every = worldRecipes(world);
   const recipes = knownRecipes(world, company, stacks);
   const worth = Object.fromEntries(worldGoodsWorth(world, every));
-  const nodes = worldGatherNodes(world);
+  const nodes = worldGatherNodesOn(world, day);
+  const [crop, rareCrop] = worldSeasonCrop(world, worldDrawnSeason(world, day));
   const places: Record<string, CompanyJobPlace> = {};
   // Where reserves are posted, and every company stash (thieves weigh what it holds).
   const placeIds = [
@@ -319,13 +322,17 @@ function companyJobWorld(
           near.map((n) => [
             n.item,
             {
-              ...(riches.get(n.item) ?? { kind: n.kind, item: n.item, rare: n.rare }),
+              // a season's own crop comes as well as the land's main one
+              ...(n.kind === "crop" ? soil : riches.get(n.item)),
+              kind: n.kind,
+              item: n.item,
+              rare: n.rare,
               difficulty: worldGatherDifficulty(world, n),
             },
           ]),
         ).values(),
       ],
-      ...(soil ? { farm: { ...soil, difficulty: 3 } } : {}),
+      ...(soil ? { farm: { ...soil, item: crop, rare: rareCrop, difficulty: 3 } } : {}),
       recipes,
       worth,
       taste: town ? worldTownTaste(world, at.id, day, every) : null,

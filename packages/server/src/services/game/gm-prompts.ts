@@ -130,6 +130,8 @@ export interface GmPromptContext {
   perceptionHints?: string;
   /** Pre-computed party morale context */
   moraleContext?: string;
+  /** Today's date, its festivals and birthdays, and those to come (world/calendar.ts). */
+  calendar?: string;
   /** Where the story's threads, twists and companions' stories stand (story-plot.ts). */
   storyThreads?: string;
   /** How the companions get on with each other (game-bonds.ts). */
@@ -867,6 +869,7 @@ export function buildGmSceneState(
     | "weatherContext"
     | "perceptionHints"
     | "moraleContext"
+    | "calendar"
     | "storyThreads"
     | "companionBonds"
     | "companyTalk"
@@ -897,6 +900,9 @@ export function buildGmSceneState(
     sections.push(ctx.moraleContext);
   }
 
+  if (ctx.calendar) {
+    sections.push(`<calendar>`, ctx.calendar, `</calendar>`);
+  }
   if (ctx.storyThreads) {
     sections.push(`<story_threads_secret>`, ctx.storyThreads, `</story_threads_secret>`);
   }

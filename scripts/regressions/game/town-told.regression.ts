@@ -38,6 +38,10 @@ const asked = (words: string) => {
   const told = townTold("Rain.", words);
   return [told.toward.at(-1) ?? null, told.inside];
 };
+// A shop the reply gives a name and a spot is where the player was going (Sonnet modern playtest, 2026-12-25).
+const cobbler = '[world: fact="stands" name="Pell\'s Heel & Key" in="Calderport" near="the bakery" result="ok"]';
+assert.deepEqual(townTold(cobbler, "We go to a cobbler near the market.").stands, ["Pell's Heel & Key"]);
+assert.equal(townTold(cobbler, "I ask Obi who mends shoes round here.").stands, undefined);
 // The Game Master tags a shop as the place (Sonnet 1920s playtest, 2026-12-25).
 for (const name of [
   "Wolak's Flowers",

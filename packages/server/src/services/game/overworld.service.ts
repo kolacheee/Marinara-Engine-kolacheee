@@ -70,6 +70,8 @@ import {
   worldGatherDifficulty,
   worldGatherHash,
   worldGatherNode,
+  worldNodeInSeason,
+  worldDrawnSeason,
   worldGatherRoll,
   worldHomeAsk,
   worldHomeEverydayPrice,
@@ -2709,6 +2711,13 @@ export function createOverworld(db: DB) {
     const wage = Math.max(1, Math.round(food * (shift?.rate ?? 1)));
     const everyday = rooms.money.everyday;
     const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work (eight hours, once a day) pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices: whoever names one names exactly this figure. A wage counts only once it is tagged: in the very turn that tells a day's work done, pay it to each worker with an earn tag.`;
+    // The story sold a train at three times the taxi's fare (Sonnet modern playtest, 2026-12-25).
+    const lines = town ? worldTransportLines(world).filter((line) => line.offices.includes(town.id)) : [];
+    const rides = lines.length
+      ? `Rides from ${town!.name}, for the whole party: ${lines
+          .map((line) => `${line.word} from ${said(worldTransportFare(line, 0, everyday))}`)
+          .join(", ")}${lines.some((line) => line.id === "taxi") ? "; the dearer, the faster" : ", more by the day"}.`
+      : "";
     // Property on the map's own list: a storefront the story sold came at a tenth of it (same playtest).
     const property = town
       ? `Property in ${town.name}, to buy or by the month: ${COMPANY_BUILDINGS.map((kind) => {
@@ -2735,6 +2744,7 @@ export function createOverworld(db: DB) {
     return [
       prices,
       parcels,
+      rides,
       stock,
       property,
       land,
@@ -3378,7 +3388,10 @@ export function createOverworld(db: DB) {
     if (body.kind === "sell") return overworldSell(chatId, meta, world, body);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body);
     const target = body.target;
-    const node = worldGatherNode(world, target);
+    const spot = worldGatherNode(world, target);
+    const node =
+      spot &&
+      worldNodeInSeason(world, spot, worldDrawnSeason(world, ((meta.gameTime as GameTime) ?? createInitialTime()).day));
     if (!node) return new GameRouteRefusal(404, { error: "Nothing to gather there." });
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });

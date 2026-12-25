@@ -1,6 +1,7 @@
 // What a settlement runs short of or has too much of (the owner, 2026-12-25: a world that acts by itself). A war makes
 // food, remedies and arms dear where it is felt; in peace a harvest fails, a sickness goes round or a good year fills the
 // stores, a month at a time, by the town and the seed, sooner where times are hard. Shops and the story's prices follow.
+import { worldFestivalsOn } from "./calendar.js";
 import type { WorldEngineState } from "./engine.js";
 import type { GameWorld } from "./game-world.js";
 import { worldGatherHash } from "./gather.js";
@@ -17,6 +18,7 @@ export const WORLD_DEARTHS = Object.freeze([
   "sickness",
   "arms",
   "plenty",
+  "festival",
 ] as const);
 export type WorldDearthKind = (typeof WORLD_DEARTHS)[number];
 export interface WorldDearth {
@@ -44,6 +46,7 @@ export function worldTownDearth(
   if (fought) return { kind: fought, times: war(WORLD_WAR_PRICES[fought]) };
   const short = state.short?.[townId];
   if (short && short.until > state.day) return { kind: short.kind, times: war(short.kind === "raided" ? 1.5 : 1.3) };
+  if (worldFestivalsOn(game, day, townId).length) return { kind: "festival", times: { meal: 0.75 } };
   // The first weeks of a game are as its price list says.
   const month = Math.floor((day - 1) / DEARTH_DAYS + worldGatherHash(game.seed, idOf(townId), 83));
   if (day <= 7 || month < 0) return undefined;
@@ -68,6 +71,7 @@ const TOLD: Record<WorldDearthKind, string> = {
   harvest: "food is short here this month (a failed harvest, a blight, late carts), and dear",
   sickness: "a sickness is going round, and remedies are short and dear",
   arms: "somebody has been buying up arms here, and what is left is dear",
+  festival: "it is a feast day, and food and drink are cheap in the streets",
   plenty: "the stores are full here this month, and food is cheap",
 };
 /** For the Game Master. */

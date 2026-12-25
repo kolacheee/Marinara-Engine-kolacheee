@@ -16,6 +16,7 @@ import {
   WORLD_SEASONS,
   worldGroundCells,
   worldGroundLooks,
+  WORLD_YEAR_DAYS,
   worldSeason,
   type WorldGroundLook,
   type WorldSeason,
@@ -78,6 +79,8 @@ export interface WorldClimate {
   urban: boolean;
   /** Where on the map, in km, for the drifting weather pattern. */
   km: { x: number; y: number };
+  /** The day of the year play began on (the kit's `calendar.start`), when not the first of spring. */
+  yearStart?: number;
 }
 
 // ── Reading the ground ──
@@ -310,6 +313,10 @@ function seaAlongRow(game: GameWorld, x: number, y: number, openSea: Uint8Array)
  * far upwind the sea lies (inland swings harder between summer and winter, and runs colder).
  */
 export function worldClimateAt(game: GameWorld, cell: number): WorldClimate {
+  const yearStart = game.kit.calendar.start;
+  return { ...climateAt(game, cell), ...(yearStart ? { yearStart } : {}) };
+}
+function climateAt(game: GameWorld, cell: number): WorldClimate {
   const { width, height } = game.world;
   const { looks, cells, openSea } = groundOf(game);
   const at = Math.max(0, Math.min(width * height - 1, Math.floor(cell)));
@@ -457,8 +464,8 @@ export function worldClimateOfBiome(biome: WorldLegacyBiome): WorldClimate {
 // ── Seasons where the party is ──
 
 /** The day of the year (0 to 359; 0 the first day of the calendar's spring). */
-function yearDay(day: number): number {
-  return (Math.max(1, Math.floor(day)) - 1) % (WORLD_SEASON_DAYS * WORLD_SEASONS.length);
+function yearDay(day: number, start = 0): number {
+  return (Math.max(1, Math.floor(day)) - 1 + start) % WORLD_YEAR_DAYS;
 }
 
 /**
@@ -470,7 +477,7 @@ export function worldLocalSeason(
   day: number,
   held?: WorldSeason | null,
 ): { season: WorldSeason; label: string; held: boolean } {
-  const calendar = worldSeason(day);
+  const calendar = worldSeason(day, climate.yearStart);
   const flip = !held && (climate.latitude ?? 1) < 0;
   const season = held ?? (flip ? WORLD_SEASONS[(WORLD_SEASONS.indexOf(calendar) + 2) % 4]! : calendar);
   const lat = Math.abs(climate.latitude ?? 45);
@@ -495,7 +502,7 @@ export function worldLocalSeason(
 /** Where in the year a season puts the spot: the local day of the year, mid-season when the story holds it. */
 function localYearDay(climate: WorldClimate, day: number, held?: WorldSeason | null): number {
   if (held) return WORLD_SEASONS.indexOf(held) * WORLD_SEASON_DAYS + WORLD_SEASON_DAYS / 2;
-  const d = yearDay(day);
+  const d = yearDay(day, climate.yearStart);
   return (climate.latitude ?? 1) < 0 ? (d + 180) % 360 : d;
 }
 
@@ -1005,7 +1012,7 @@ export function worldWeatherNote(weather: Pick<WorldWeather, "zone" | "seasonLab
 export function worldDrawnSeason(game: GameWorld, day: number): WorldSeason {
   const { width, height } = game.world;
   const climate = worldClimateAt(game, Math.floor(height / 2) * width + Math.floor(width / 2));
-  if (climate.zone === "space" || climate.zone === "underground") return worldSeason(day);
+  if (climate.zone === "space" || climate.zone === "underground") return worldSeason(day, climate.yearStart);
   if (climate.zone === "rainforest" || climate.zone === "savanna" || climate.zone === "hot_desert") return "summer";
   return worldLocalSeason(climate, day).season;
 }

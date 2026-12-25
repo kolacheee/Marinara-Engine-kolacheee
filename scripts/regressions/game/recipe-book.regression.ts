@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { WORLD_RECIPE_BOOK } from "../../../packages/shared/src/features/world/recipe-book.js";
 import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.js";
 import { worldSupplies } from "../../../packages/shared/src/features/world/supplies.js";
-import { worldGatherYields, worldMeals } from "../../../packages/shared/src/features/world/gather.js";
+import { worldGatherYields, worldSeasonCrops, worldMeals } from "../../../packages/shared/src/features/world/gather.js";
 import { worldKitArtFamily } from "../../../packages/shared/src/features/world/art-family.js";
 import type { GameWorld } from "../../../packages/shared/src/features/world/game-world.js";
 import { GAME_LIFE_SKILLS } from "../../../packages/shared/src/features/game-life-skills.ts";
@@ -12,7 +12,8 @@ import type { CombatItemEffect } from "../../../packages/shared/src/types/combat
 const yieldsOf = (family: string) => {
   const kit = WORLD_STARTER_KITS.find((each) => worldKitArtFamily(each) === family);
   assert(kit, `no starter kit for ${family}`);
-  return worldGatherYields({ kit } as Pick<GameWorld, "kit"> as GameWorld);
+  const game = { kit } as Pick<GameWorld, "kit"> as GameWorld;
+  return [...worldGatherYields(game), ...worldSeasonCrops(game)];
 };
 const stations = ["camp", "town", "forge", "workbench", "still", "loom", "stove", "enchanting"];
 const types: CombatItemEffect["type"][] = ["heal", "damage", "buff", "debuff", "status", "utility"];
@@ -40,7 +41,7 @@ const count = (v: unknown) => Number.isSafeInteger(v) && Number(v) > 0;
 const familyIds = new Map<string, Set<string>>();
 for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "scifi"]) {
   const recipes = WORLD_RECIPE_BOOK[family]!;
-  assert(recipes.length >= 35 && recipes.length <= 45);
+  assert(recipes.length >= 35 && recipes.length <= 47);
   const available = new Set(yieldsOf(family).flatMap((each) => [each.item, each.rare]));
   const rare = new Set(yieldsOf(family).map((each) => each.rare));
   const made = new Set<string>(),
@@ -118,7 +119,7 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
   assert(enchanted === (["fantasy", "wuxia"].includes(family) ? 5 : 0));
   assert(newFight >= 3 && newFight <= 6, `${family}: expected a few new combat consumables`);
   assert(
-    Math.abs(sources.known - 15) <= 2 && Math.abs(sources.town - 15) <= 2 && Math.abs(sources.ruin - 10) <= 2,
+    Math.abs(sources.known - 17) <= 2 && Math.abs(sources.town - 15) <= 2 && Math.abs(sources.ruin - 10) <= 2,
     `${family}: source balance`,
   );
   familyIds.set(family, ids);

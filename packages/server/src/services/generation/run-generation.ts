@@ -79,6 +79,7 @@ import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
+import { gameCalendarNotes } from "../game/game-calendar.service.js";
 import { storyNotesForGm } from "../game/company-talk.service.js";
 import { keepWorldTravel, placeTagBeyond, worldMapInForce, worldTravelFor } from "../game/world-travel.service.js";
 import { fixedTextProvider } from "../llm/fixed-text-provider.js";
@@ -6687,6 +6688,7 @@ export function createGenerationRunner(
               said: (await promptRepliesAll()).player ?? "",
             }),
           );
+          gmCtx.calendar = await gameCalendarNotes(db, input.chatId, chatMeta);
           const gmReminderArgs: Parameters<typeof buildGmFormatReminder>[0] = {
             sceneState: buildGmSceneState(gmCtx),
             // A Claude model that thinks natively is not asked for a written <think> plan (#9092).

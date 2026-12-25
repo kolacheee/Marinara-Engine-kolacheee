@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { WORLD_STARTER_KITS, type WorldKit } from "../../../packages/shared/src/features/world/starter-kits.js";
+import {
+  worldCalendarDays,
+  worldCalendarLines,
+  worldCalendarStartTold,
+  worldDate,
+  worldDateSaid,
+  worldFestivalsOn,
+  worldKitStarted,
+  worldMonthSpan,
+  worldBirthday,
+} from "../../../packages/shared/src/features/world/calendar.js";
+import { worldSeason } from "../../../packages/shared/src/features/world/overworld.js";
+import { worldNodeInSeason, worldRecipes } from "../../../packages/shared/src/features/world/gather.js";
+
+const kit = (id: string) => WORLD_STARTER_KITS.find((each) => each.id === id)! as WorldKit;
+const game = (own: WorldKit) =>
+  ({
+    kit: own,
+    seed: 7,
+    brief: { faiths: [{ name: "The Quiet Flame", followers: [], holy: [], groups: [] }], folk: [] },
+    world: { places: [{ id: "p1", name: "Hollin", rank: 1, at: { x: 1, y: 1 } }] },
+  }) as never as Parameters<typeof worldFestivalsOn>[0];
+
+// Dates: our months begin the year two months before spring, a wuxia year begins with it, others count the season.
+assert.equal(worldDateSaid(kit("modern_day"), 1), "March 1");
+assert.equal(worldDateSaid(kit("modern_day"), 301), "January 1");
+assert.equal(worldDateSaid(kit("wuxia_xianxia"), 31), "the 1st day of the Second Month");
+assert.equal(worldDateSaid(kit("high_fantasy"), 102), "the 12th day of summer");
+for (const each of WORLD_STARTER_KITS)
+  for (let day = 1; day <= 360; day++) {
+    const { from, to } = worldMonthSpan(each, day);
+    assert.ok(from <= day && day <= to && [30, 90].includes(to - from + 1), `${each.id} ${day}`);
+  }
+
+// A setup that says when it starts, starts then; "may" and "march" as plain words say nothing.
+const jazz = kit("the_1920s");
+assert.equal(worldCalendarStartTold(jazz, "Chicago, October 1926. They may march on city hall."), 210);
+assert.equal(worldCalendarStartTold(jazz, "It opens on the 14th of October"), 223);
+assert.equal(worldCalendarStartTold(jazz, "They may march on city hall in the end."), undefined);
+assert.equal(worldCalendarStartTold(kit("high_fantasy"), "A company in deep winter"), 300);
+assert.equal(worldCalendarStartTold(kit("post_apocalyptic"), "Forty years after the fall, in a dry valley"), undefined);
+const october = worldKitStarted(jazz, "Chicago, October 1926");
+assert.equal(worldDateSaid(october, 1), "October 1");
+assert.equal(worldDate(october, 1).season, "autumn");
+assert.equal(worldSeason(1, october.calendar.start), "autumn");
+assert.equal(jazz.calendar.start, undefined);
+
+// Festivals come round each year, a settlement's fair is its own, and everyone has one birthday.
+const modern = game(kit("modern_day"));
+assert.deepEqual(
+  worldFestivalsOn(modern, 240).map((feast) => feast.name),
+  ["Halloween"],
+);
+assert.deepEqual(worldFestivalsOn(modern, 240 + 360), worldFestivalsOn(modern, 240));
+assert.equal(worldDateSaid(modern.kit, 295), "December 25");
+assert.equal(worldFestivalsOn(modern, 295)[0]?.name, "Christmas Day");
+const year = worldCalendarDays(modern, { from: 1, to: 360 }, { names: ["Bram", "Lin"], placeId: "p1" });
+const feasts = year.flatMap((each) => each.festivals);
+assert.equal(feasts.filter((feast) => feast.placeId === "p1").length, 1);
+assert.equal(feasts.filter((feast) => feast.name === "High day of The Quiet Flame").length, 1);
+assert.deepEqual(year.flatMap((each) => each.birthdays).sort(), ["Bram", "Lin"]);
+const lines = worldCalendarLines(modern, worldBirthday(modern, "Bram") + 1, { names: ["Bram"], placeId: null });
+assert.match(lines, /Today is Bram's birthday/u);
+assert.match(worldCalendarLines(modern, 239, { names: [] }), /Halloween in 1 day \(October 30\)/u);
+
+// The fields give what grows in the season, and every season's crop can be cooked.
+for (const each of WORLD_STARTER_KITS) {
+  const own = game(each);
+  const inputs = new Set(worldRecipes(own as never).flatMap((recipe) => recipe.inputs.map((input) => input.item)));
+  for (const season of ["spring", "summer", "autumn", "winter"] as const) {
+    const node = worldNodeInSeason(own, { kind: "crop", item: "x", rare: "y" }, season);
+    assert.ok(inputs.has(node.item), `${each.id}: ${node.item}`);
+  }
+  assert.equal(worldNodeInSeason(own, { kind: "ore", item: "x", rare: "y" }, "winter").item, "x");
+}
+console.log("world calendar regression passed.");

@@ -63,7 +63,7 @@ async function battlefieldHere(db: DB, chatId: string, meta: Record<string, unkn
 function seasonAt(world: GameWorld, meta: Record<string, unknown>, replies: readonly string[], placeId: string | null) {
   const day = ((meta.gameTime as GameTime | undefined) ?? createInitialTime()).day;
   const story = gameStoryFromMetadata(meta, world);
-  if (!story) return worldSeason(day);
+  if (!story) return worldSeason(day, world.kit.calendar.start);
   return storySeasonAt(story, storyState(story, readStoryLedger(replies)).seasons, world, placeId, day).season;
 }
 

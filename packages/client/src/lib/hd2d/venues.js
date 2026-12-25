@@ -166,6 +166,7 @@ const W = [
   [/\b(boutique|fashion|clothes|clothing|couture|dress ?shop|department ?store|thrift)\b/, { kind: 'shopfloor', goods: 'clothes', room: 'Boutique' }], [/\b(gun ?\w*|arms ?dealer|armou?ry|weapon\w*)\b/, { kind: 'shopfloor', goods: 'arms', room: 'Arms shop' }, 'new'], [/\b(electronic\w*|cyber ?ware|tech ?shop|phone ?shop|parts ?shop|pawn\w*)\b/, { kind: 'shopfloor', goods: 'tech', room: 'Tech shop' }, 'new'],
   [/\b(super ?market|grocer\w*|convenience|corner ?(shop|store)|general ?store|mini ?mart|drug ?store|pharmac\w*|mall|provisions|commissary|trading ?post)\b/, { kind: 'shopfloor', goods: 'grocer' }, 'new'],
   [/\b(office\w*|corporat\w*|head ?quarters|agency|law ?firm|news ?paper|broker\w*|bureau|insur\w+|start-?up)\b/, { kind: 'office' }, 'new'],
+  [/\b(shops?|stores?|cobbler\w*|shoe\w*|locksmith\w*|hardware|ironmonger\w*|jewell?er\w*|watch ?maker\w*|tailor\w*|stationer\w*|florist\w*)\b/, { kind: 'shopfloor', goods: 'tech', room: 'Shop' }, 'new'],
 ];
 // Words that say a plan of its own already covers it (inn, hospital, hall, police...): those keep it.
 const TAKEN = /\b(inn|tavern|hotel|hostel|hospital|clinic|school|college|temple|church|chapel|shrine|cathedral|town ?hall|city ?hall|police|bank|barracks|warehouse|bath ?house|mill)\b/;

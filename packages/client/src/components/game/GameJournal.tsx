@@ -26,6 +26,7 @@ import {
   Users,
   PenLine,
   BookOpen,
+  CalendarDays,
   Trash2,
   Wand2,
   Check,
@@ -36,6 +37,7 @@ import {
 import { cn } from "../../lib/utils";
 import { PersonFigure } from "./GameHud";
 import { GAME_WINDOW_CONTENT_CLASS } from "../../lib/chat-widget-colors";
+import { GameCalendar } from "./GameCalendar";
 import { QuestLog } from "./QuestLog";
 import { api } from "../../lib/api-client";
 import { toastError } from "../../lib/error-text";
@@ -123,7 +125,7 @@ interface GameJournalProps {
   worldKit?: ComponentProps<typeof GameMakeWorld>["ownKit"];
 }
 
-type TabId = "quests" | "all" | "npcs" | "locations" | "inventory" | "library" | "notes" | "world";
+type TabId = "quests" | "all" | "npcs" | "locations" | "inventory" | "library" | "notes" | "calendar" | "world";
 
 const TABS: Array<{ id: TabId; label: string; labelKey?: string; icon: typeof ScrollText }> = [
   { id: "quests", label: "Quests", labelKey: "game.quests.title", icon: Flag },
@@ -134,6 +136,7 @@ const TABS: Array<{ id: TabId; label: string; labelKey?: string; icon: typeof Sc
   { id: "inventory", label: "Item log", labelKey: "ui.game.gamejournal.itemLog", icon: Package },
   { id: "library", label: "Library", icon: BookOpen },
   { id: "notes", label: "Notes", icon: PenLine },
+  { id: "calendar", label: "Calendar", labelKey: "game.calendar.title", icon: CalendarDays },
   { id: "world", label: "World", labelKey: "ui.game.gamejournal.world", icon: Globe2 },
 ];
 
@@ -473,7 +476,9 @@ export function GameJournal({
             scrolls (game panel 6, L7), then shown as bare icons (phone panel p8-09): now every tab keeps its
             word and the row wraps onto a second line there. */}
         <div data-gm-tabs="" className={cn("flex gap-1", embedded ? "flex-wrap" : "w-max min-w-full")}>
-          {TABS.filter((tab) => tab.id !== "world" || hasWorld || canMakeWorld).map((tab) => {
+          {TABS.filter(
+            (tab) => (tab.id !== "world" || hasWorld || canMakeWorld) && (tab.id !== "calendar" || hasWorld),
+          ).map((tab) => {
             const Icon = tab.icon;
             const label = tab.labelKey ? localizeUi(tab.labelKey) : tab.label;
             return (
@@ -504,6 +509,7 @@ export function GameJournal({
         className="relative min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain p-4 [-webkit-overflow-scrolling:touch]"
       >
         {activeTab === "quests" && <QuestLog chatId={chatId} turnKey={worldTurnKey} />}
+        {activeTab === "calendar" && <GameCalendar chatId={chatId} turnKey={worldTurnKey} />}
         {activeTab === "all" && (
           <GameVoicePicker
             gmVoice={gmVoice}

@@ -11,7 +11,8 @@ import type { GameWorld } from "./game-world.js";
 import type { GameLifeSkill } from "../game-life-skills.js";
 import { WORLD_RECIPE_BOOK } from "./recipe-book.js";
 import { worldRegionBand } from "./spawns.js";
-import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
+import { worldGroundCells, worldGroundLooks, type WorldGroundLook, type WorldSeason } from "./overworld.js";
+import { worldDrawnSeason } from "./climate.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
 import { worldHasMagic, worldKitArtFamily } from "./art-family.js";
 import { WORLD_RICH_SPOTS, worldRichesAt, type WorldRichAmount, type WorldRiches } from "./riches.js";
@@ -137,6 +138,45 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     crop: ["Hydro greens", "Vanilla orchid"],
   },
 };
+
+/** What the fields give in spring and in winter ([common, rare]); in summer and autumn it is the setting's own crop
+ *  above. Fields under a dome or lamps have no season. */
+const SEASON_CROPS: Record<string, Partial<Record<WorldSeason, [string, string]>>> = {
+  fantasy: { spring: ["Garden peas", "Wild strawberries"], winter: ["Winter leeks", "Frost apples"] },
+  wuxia: { spring: ["Bamboo shoots", "Peach blossoms"], winter: ["Winter cabbage", "Snow pears"] },
+  modern: { spring: ["Asparagus", "Morel mushrooms"], winter: ["Kale", "Blood oranges"] },
+  jazz_age: { spring: ["Garden peas", "Morel mushrooms"], winter: ["Turnips", "Hothouse grapes"] },
+  wasteland: { spring: ["Bitter greens", "Sweet berries"], winter: ["Frost roots", "Cellar mushrooms"] },
+};
+
+/** The [common, rare] crop the fields give in a season; the setting's own the year round where it has no other. */
+export const worldSeasonCrop = (game: Pick<GameWorld, "kit">, season: WorldSeason): [string, string] =>
+  SEASON_CROPS[worldKitArtFamily(game.kit) ?? "fantasy"]?.[season] ?? yieldsOf(game).crop;
+
+/** Every crop of the setting's year that is not its main one, for prices. */
+export const worldSeasonCrops = (game: Pick<GameWorld, "kit">) =>
+  Object.values(SEASON_CROPS[worldKitArtFamily(game.kit) ?? "fantasy"] ?? {}).map(([item, rare]) => ({
+    kind: "crop" as const,
+    item,
+    rare,
+  }));
+
+/** A node as it is in a season: a field gives what grows then, as richly as the land gives its main crop. */
+export function worldNodeInSeason<T extends Pick<WorldGatherNode, "kind" | "item" | "rare">>(
+  game: Pick<GameWorld, "kit">,
+  node: T,
+  season: WorldSeason,
+): T {
+  if (node.kind !== "crop") return node;
+  const [item, rare] = worldSeasonCrop(game, season);
+  return node.item === item ? node : { ...node, item, rare };
+}
+
+/** The gathering nodes as they stand on a game day, the fields in their season. */
+export function worldGatherNodesOn(game: GameWorld, day: number): WorldGatherNode[] {
+  const season = worldDrawnSeason(game, day);
+  return worldGatherNodes(game).map((node) => worldNodeInSeason(game, node, season));
+}
 
 /** Days a taken node takes to grow back. */
 export const WORLD_GATHER_REGROW_DAYS = 3;
@@ -455,7 +495,9 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
   const town = game.world.places.find((place) => place.id === townId);
   if (!town || town.rank === undefined) return [];
   const week = Math.floor(Math.max(0, day - 1) / 7);
-  const near = worldGatherNodes(game).filter((node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= 8);
+  const near = worldGatherNodesOn(game, day).filter(
+    (node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= 8,
+  );
   const items = [...new Set(near.map((node) => node.item))];
   const kindOf = new Map(near.map((node) => [node.item, node.kind]));
   if (!items.length) return [];

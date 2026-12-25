@@ -71,6 +71,9 @@ for (const [told, lag] of [
   ["You wake at seven.", 0],
   ["You wake at sea.", 0],
   ["You wake at once.", 0],
+  ["Eight-forty. The market is still dark.", 68],
+  ["It is nearly eight-fifteen, and the queue grows.", 43],
+  ["Eight-forty people wait outside.", 0],
 ] as const)
   assert.equal(storyClockLag(told, { hour: 7, minute: 32 }), lag, told);
 for (const [told, fed] of [

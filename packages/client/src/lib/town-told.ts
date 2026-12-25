@@ -6,6 +6,8 @@ export interface TownTold {
   place?: string;
   /** Else the building it put on the map, then the one the player said they go to. */
   toward: string[];
+  /** The buildings the reply gave a spot in the town ([world: fact="stands"]), when the player was on their way. */
+  stands?: string[];
   /** The player said they go in there. */
   inside: boolean;
   /** The player said they go out of where they stood. */
@@ -38,7 +40,15 @@ export function townTold(reply: string, asked: string): TownTold {
   const going = [
     ...done.replace(/\b(?:in)?to (?:the )?(?:town|city|village) (?=(?:in)?to )/giu, "").matchAll(GOING),
   ].at(-1)?.[1];
+  // "I go to a locksmith" is answered with the shop's name and its spot, and no place tag (Sonnet modern playtest,
+  // 2026-12-25: the party ended up in somebody's living room).
+  const stands = going
+    ? [...reply.matchAll(/\[world:[^\]]*\bfact\s*=\s*"stands"[^\]]*\]/giu)].flatMap(
+        ([body]) => /\bname\s*=\s*"([^"]+)"/iu.exec(body)?.[1]?.trim() || [],
+      )
+    : [];
   return {
+    ...(stands.length ? { stands } : {}),
     ...(tag?.name ? { place: tag.name } : {}),
     toward: [mapped, going].flatMap((name) => (name?.trim() ? [name.trim()] : [])),
     inside: INSIDE.test(done.replace(/\b(?:out|back) into\b/giu, " ")),

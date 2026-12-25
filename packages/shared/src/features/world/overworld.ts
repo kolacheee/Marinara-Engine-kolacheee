@@ -100,16 +100,16 @@ export const WORLD_SQUARE_LOOKS: readonly WorldGroundLook[] = Object.freeze([
   "paddies",
 ]);
 
-/** Seasons, for drawing only (user, 2026-10-05: "seasonal variants for foliage"). Game Mode keeps no
- *  calendar beyond the game's day count (a kit's calendar names months but gives them no length), so a season
- *  is WORLD_SEASON_DAYS days, the first day of a game the first day of spring. */
+/** The seasons: WORLD_SEASON_DAYS days each, the first day of a game the first day of spring unless the kit's calendar
+ *  starts elsewhere in the year (`calendar.start`, calendar.ts). */
 export const WORLD_SEASONS = Object.freeze(["spring", "summer", "autumn", "winter"] as const);
 export type WorldSeason = (typeof WORLD_SEASONS)[number];
 export const WORLD_SEASON_DAYS = 90;
+export const WORLD_YEAR_DAYS = WORLD_SEASON_DAYS * 4;
 
-/** The season of a game day (1 is the first). */
-export function worldSeason(day: number): WorldSeason {
-  const index = Math.floor((Math.max(1, Math.floor(day)) - 1) / WORLD_SEASON_DAYS) % WORLD_SEASONS.length;
+/** The season of a game day (1 is the first). `start`: the day of the year play began on. */
+export function worldSeason(day: number, start = 0): WorldSeason {
+  const index = Math.floor((Math.max(1, Math.floor(day)) - 1 + start) / WORLD_SEASON_DAYS) % WORLD_SEASONS.length;
   return WORLD_SEASONS[index]!;
 }
 

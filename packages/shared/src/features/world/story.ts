@@ -2485,7 +2485,7 @@ export function storySeasonAt(
     if (season) return { season, held: true };
   }
   const world = held?.["*"] ?? own.get("*");
-  return world ? { season: world, held: true } : { season: worldSeason(day), held: false };
+  return world ? { season: world, held: true } : { season: worldSeason(day, game.kit.calendar.start), held: false };
 }
 
 /** Every place the story holds at a season now (1.351), with that season: each place whose own, or a place

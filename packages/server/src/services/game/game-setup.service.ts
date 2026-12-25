@@ -35,6 +35,8 @@ import {
   extractLeadingThinkingBlocks,
   gameRouteJsonRepairApplySchema,
   gameRouteGameStartSchema,
+  setupCalendarText,
+  worldKitStarted,
 } from "@marinara-engine/shared";
 import { type StoredChatRecord, parseMeta, parseJSON, parseChatCharacterIds } from "./game-chat-records.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
@@ -604,6 +606,12 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     if (!newWorld.ok) return rejectGenerationOutput(reply, 400, { error: newWorld.error, code: newWorld.code });
     const { gameWorld, snapshot: sentSnapshot, story: gameStory } = newWorld;
     if (newWorld.worldKit) parsedCreateGameInput.setupConfig.worldKit = newWorld.worldKit;
+    // A story set in October starts in October: its map, its weather and its festivals (calendar.ts).
+    if (parsedCreateGameInput.setupConfig.worldKit && gameWorld && !sentSnapshot)
+      parsedCreateGameInput.setupConfig.worldKit = worldKitStarted(
+        parsedCreateGameInput.setupConfig.worldKit,
+        setupCalendarText(parsedCreateGameInput.setupConfig),
+      );
     // An Experience's map pack locks the game to its kit, and to one of its worlds when
     // it ships any; a pack that does not read keeps the Experience from starting a game, with the reason.
     let mapPack: MapPack | null = null;
