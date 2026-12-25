@@ -2082,11 +2082,21 @@ export function GameCombatUI({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [byRuleset]);
 
-  // Who is aimed at: whoever was last, while they stand, else the first in the front line.
+  // Who is aimed at: whoever was last, while they stand, else the first in the front line. Nobody who has yielded, unless
+  // the player points at them (playtest, 2026-12-25: Enter killed a militiaman who had laid down his arms).
   const [aim, setAim] = useState<string | null>(null);
+  const gaveUp = (one: Combatant) => (one.marinara?.yielded ? 1 : 0);
+  // whoever yields is no longer aimed at, until they are pointed at again
+  const yielded = enemies.flatMap((one) => (gaveUp(one) ? [one.id] : [])).join("|");
+  useEffect(() => {
+    setAim((at) => (at && yielded.split("|").includes(at) ? null : at));
+  }, [yielded]);
   const targets =
     phase === "target-select"
-      ? (selectingAllyTarget ? party : [...enemies].sort((a, b) => rowOf(a) - rowOf(b))).filter((one) => one.hp > 0)
+      ? (selectingAllyTarget
+          ? party
+          : [...enemies].sort((a, b) => gaveUp(a) - gaveUp(b) || rowOf(a) - rowOf(b))
+        ).filter((one) => one.hp > 0)
       : [];
   const aimed = targets.find((one) => one.id === aim) ?? targets[0];
 

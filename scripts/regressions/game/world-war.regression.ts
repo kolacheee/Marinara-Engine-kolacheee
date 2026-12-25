@@ -82,9 +82,9 @@ for (const game of games) {
 assert.ok(wars >= 6, `wars happen (${wars})`);
 assert.ok(taken >= 4, `towns are taken (${taken})`);
 assert.deepEqual(
-  WORLD_DEARTHS.filter((kind) => !kinds.has(kind)),
+  WORLD_DEARTHS.filter((kind) => kind !== "water" && !kinds.has(kind)),
   [],
-  "every kind of dearth comes up in a dozen years",
+  "every kind of dearth comes up in a dozen years, but for water, which only the story runs short of",
 );
 
 // The first weeks: no surprises on the price list where there is no war.

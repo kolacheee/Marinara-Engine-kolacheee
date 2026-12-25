@@ -66,7 +66,10 @@ companyUpgrade(grown, "defence");
 companyUpgrade(grown, "comfort");
 assert.deepEqual(grown.upgrades, { defence: 3, comfort: 1 });
 assert.equal(companyUpgradeReason(grown, "defence"), "upgraded");
-assert.equal(companyUpgradeReason({ ...home(0), how: "rented" }, "comfort"), "needs-owned");
+// a tenant may hang a padlock and light a hearth, no more (playtest, 2026-12-25: a rented shed had nothing to add)
+assert.equal(companyUpgradeReason({ ...home(0), how: "rented" }, "defence"), undefined);
+assert.equal(companyUpgradeReason({ ...home(1), how: "rented" }, "defence"), "needs-owned");
+assert.equal(companyUpgradeReason({ ...home(0), how: "rented" }, "beds"), "needs-owned");
 assert.equal(companyRaidRisk(900, 0, 0).beaten, 0);
 assert(companyRaidRisk(900, 2, 3).beaten > companyRaidRisk(900, 2, 0).beaten);
 

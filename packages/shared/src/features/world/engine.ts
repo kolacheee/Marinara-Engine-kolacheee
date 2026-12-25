@@ -62,7 +62,10 @@ export interface WorldEngineState {
   held?: Record<string, string>;
   /** How trips of the world's traders ended, by trip, and the settlements short of what never came (roads.ts). */
   caravans?: Record<string, "lost" | "safe">;
-  short?: Record<string, { kind: "carts" | "raided" | "harvest" | "sickness" | "arms" | "plenty"; until: number }>;
+  short?: Record<
+    string,
+    { kind: "carts" | "raided" | "harvest" | "sickness" | "arms" | "water" | "plenty"; until: number }
+  >;
   /** How many pending outcomes have been raised, for their ids. */
   raised: number;
 }

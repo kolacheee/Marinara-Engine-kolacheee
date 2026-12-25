@@ -14,7 +14,7 @@ import {
   worldTalesHere,
 } from "../../../packages/shared/src/features/world/legend.ts";
 import { stripUnknownBracketTags } from "../../../packages/shared/src/utils/game-narration-text.ts";
-import { worldTownDearth } from "../../../packages/shared/src/features/world/dearth.ts";
+import { worldDearthTimes, worldTownDearth } from "../../../packages/shared/src/features/world/dearth.ts";
 import { worldJournal } from "../../../packages/shared/src/features/world/journal.ts";
 import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.ts";
 import { worldBriefSchema } from "../../../packages/shared/src/schemas/world-brief.schema.ts";
@@ -100,6 +100,9 @@ assert.equal(
   worldTownDearth(game, play('[world: dear="food" place="Hollin" days="7"]', wait(8)), hollin, 9)?.kind === "harvest",
   false,
 );
+const dry = worldTownDearth(game, play('[world: dear="water" place="Hollin" days="21"]'), hollin, 2);
+assert.equal(worldDearthTimes(dry, "Clean Water"), 2.5);
+assert.equal(worldDearthTimes(dry, "Bread"), 1);
 assert.match(applyWorldTags('[world: dear="hats"]', game, []), /result="refused"/u);
 // The tag with its name forgotten is still one, and is never shown.
 const bare = '[grudge="Lu Kaifeng" over="Nothing; Lu blames Gu, and himself"]';

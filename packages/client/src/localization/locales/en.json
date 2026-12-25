@@ -7023,6 +7023,7 @@
   "game.overworld.dearth.siege": "Under siege: almost nothing comes in, and food is very dear.",
   "game.overworld.dearth.threatened": "An army is coming: people are laying in food, and prices climb.",
   "game.overworld.dearth.wartime": "At war: food and remedies cost a little more.",
+  "game.overworld.dearth.water": "Water is short and rationed here: it costs far more than usual.",
   "game.overworld.enter": "Enter {{name}}",
   "game.overworld.enterFailed": "The party could not go in there.",
   "game.overworld.hailTurn": "We walk up to the traders from {{from}} on the road to {{to}} and hail them.",

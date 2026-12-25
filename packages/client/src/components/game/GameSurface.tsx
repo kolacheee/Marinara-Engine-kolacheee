@@ -13070,7 +13070,11 @@ function GameSurfaceComponent({
         // Flee on round 1 means no round actually resolved — phrase it accordingly. A ruleset fight
         // left during its first round after somebody else had a turn was fought, and its costs stand.
         const rounds = fought ? fought.ruleset.rounds : summary.rounds;
-        const begun = fought ? (fought.ruleset.turns ?? 0) > 1 : false;
+        // (the hero had gone from 25 to 4 in the foes' first blows, and the journal said none was struck: playtest, 2026-12-25)
+        const begun = fought
+          ? (fought.ruleset.turns ?? 0) > 1
+          : summary.enemies.some((enemy) => enemy.defeated || enemy.hp < enemy.maxHp) ||
+            summary.party.some((one) => one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp));
         const roundsPhrase =
           outcome === "flee" && rounds <= 1
             ? begun

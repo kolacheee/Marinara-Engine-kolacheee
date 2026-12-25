@@ -1320,7 +1320,10 @@ export function createOverworld(db: DB) {
     const dearth = online ? undefined : worldTownDearth(world, present, town.id, day);
     if (dearth)
       for (const good of goods) {
-        const times = good.supply === "provisions" ? (dearth.times.meal ?? 1) : worldDearthTimes(dearth, good.name);
+        const times =
+          good.supply === "provisions" && !dearth.water
+            ? (dearth.times.meal ?? 1)
+            : worldDearthTimes(dearth, good.name);
         if (times === 1 || good.supply === "recipe") continue;
         good.price = Math.max(1, Math.round(good.price * times));
         good.said = worldHomeSaid(good.price, money.family);

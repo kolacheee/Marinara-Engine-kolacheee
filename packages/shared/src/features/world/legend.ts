@@ -239,6 +239,6 @@ export function worldLegendLines(game: GameWorld, present: WorldPresent, homeId:
 
 /** The rules for the two tags, with the ledger's own. */
 export const worldLegendInstructions = (): string[] => [
-  `- When the party does something people will still tell of in a year (a beast slain, a siege broken, a massacre), and no deed above fits: [world: legend="One sentence of what they did" place="Name" mood="praise" by="2"], mood praise, shame or awe, by 1 (local talk) to 3 (told for generations). Rarely: ordinary work is no legend.`,
+  `- When the party does something a town will go on telling (a beast slain, a cordon broken, a swindle laid open before a crowd, a massacre), and no deed above fits: [world: legend="One sentence of what they did" place="Name" mood="praise" by="2"], mood praise, shame or awe, by 1 (local talk) to 3 (told for generations). At most one or two a chapter: ordinary work is no legend.`,
   `- When somebody will not forgive the party (a rival humbled, a dead man's kin): [world: grudge="Their name" over="what the party did"].`,
 ];

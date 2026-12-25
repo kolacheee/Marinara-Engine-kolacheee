@@ -504,10 +504,13 @@ export function companyUpgradeAsk(
     );
   return 3 * (prices.stations.find((each) => each.kind === what)?.price ?? prices.building);
 }
-/** Why a building can't be made better this way: only one the company owns, only so often, only a station it has. */
+/** What a landlord lets a tenant do: a padlock on the door, a hearth to sit by. */
+const RENTED_STEPS: Partial<Record<CompanyUpgrade, number>> = { defence: 1, comfort: 1 };
+/** Why a building can't be made better this way: a rented one only a little, only so often, only a station it has. */
 export function companyUpgradeReason(building: CompanyBuilding | undefined, what: CompanyUpgrade): string | undefined {
   if (!building || building.lapsed) return "needs-building";
-  if (building.how === "rented") return "needs-owned";
+  if (building.how === "rented" && (isGrowth(what) ? (building.upgrades?.[what] ?? 0) : 0) >= (RENTED_STEPS[what] ?? 0))
+    return "needs-owned";
   if (isGrowth(what)) return (building.upgrades?.[what] ?? 0) >= COMPANY_UPGRADE_STEPS ? "upgraded" : undefined;
   if (!building.stations.includes(what)) return `needs-${what}`;
   return building.upgrades?.fine?.includes(what) ? "upgraded" : undefined;
