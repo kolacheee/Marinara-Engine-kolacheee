@@ -159,7 +159,7 @@ poisonous-snake,giant-poisonous-snake,fen-adder =snake
 constrictor-snake,giant-constrictor-snake,mire-python,old-coil-of-the-marsh =snake skin=#7a6440 inner=#d8c090
 eagle,giant-eagle,blood-hawk,hawk,crag-kite,red-kite,stormwing,thundercrest =eagle
 vulture,giant-vulture,ash-vulture =eagle skin=#4a4044 fur=#362e34 inner=#d88a80
-raven =eagle skin=#2c2a36 fur=#22202c inner=#3c3a48 horn=#4a4650
+raven =raven
 roc =eagle skin=#a07848 fur=#7a5230
 green-slime,mire-gel =slime
 bile-gel,ochre-jelly =slime skin=#d0b040 inner=#f0e090 dark=#5a4418

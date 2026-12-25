@@ -42,8 +42,11 @@ function limb(at, to, la, lb, pole, knee, qUp, qLow) {
 /** How far a shoulder goes with its hand: up when the hand is raised over it, forward when it reaches out. */
 const lift = V(), shrug = (p, s, hand) => lift.set(-s * max(0, s * -hand.x) * .08, p.sh[s > 0 ? 1 : 0] + max(0, min(.04, (hand.y - .36) * .11)), p.sh[2] + max(-.02, min(.035, (hand.z - .17) * .11)));
 
+/** Whoever just stands stands on straight legs: hips a finger lower already bent both knees like a skier's. A real crouch or a stride keeps its depth. */
+const upright = (p) => { const y = p.hip[1]; if (y >= 0 || y < -.045) return p; const low = max(0, min(1, (-y - .02) / .025)), apart = max(0, min(1, (Math.abs(p.fl[2] - p.fr[2]) - .16) / .14)), k = max(low * low * (3 - 2 * low), apart); return { ...p, hip: [p.hip[0], y * (.25 + .75 * k), p.hip[2]] }; };
+
 /** Stands the joints of a figure (cast.js base) in a pose. */
-export function stand(root, p) { const J = root.userData.J, at = (n) => J[n].userData.at, body = J.body, H = at('body')[1];
+export function stand(root, p) { p = upright(p); const J = root.userData.J, at = (n) => J[n].userData.at, body = J.body, H = at('body')[1];
   root.userData.pose = p; if (root.userData.beast) p = onManyLegs(p, root.userData.beast); const [x, y, z, rx, ry, rz] = p.all, rig = root.userData.rig ?? (root.userData.rig = {}); rig.all ??= V(); rig.q ??= new THREE.Quaternion(); rig.all.set(x, y, z); rig.q.setFromEuler(E.set(rx, ry, rz, 'YXZ'));
   body.position.set(p.hip[0], H + p.hip[1], p.hip[2]); body.quaternion.setFromEuler(E.set(p.body[0], p.body[1], p.body[2], 'YXZ'));
   const R = J.head.userData.rest; J.head.quaternion.setFromEuler(E.set(R[0] + p.head[0], p.head[1], p.head[2], 'YXZ'));

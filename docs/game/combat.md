@@ -14,7 +14,7 @@ How a fight is decided depends on the game's character system. Every new game pl
 
 ## Play a Turn-Based battle
 
-A Turn-Based battle has no board. All party members take part. You choose the action for one character, the first living party member. The other companions act on their own.
+A Turn-Based battle has no board. All party members take part. You choose the action for one character, the first living party member. The other companions act on their own, until you take one over. Turn off **Companions fight on their own** when you set up the game to choose for the whole party.
 
 On your turn, pick one action:
 

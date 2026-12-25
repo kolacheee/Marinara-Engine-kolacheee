@@ -123,7 +123,7 @@ function foot(p, tie, put, d, r, s, o, bones) {
     return [bone(off(d, 0, r * 0.9, -r * 0.15), [x, r * 1.5, z + r * 0.15], r * 0.9, r * 1.02, r * 0.5)];
   }
   if (kind === 'pad') { // a column with nails set round its front
-    tie(p, bones[3], () => { for (const i of [-1, 0, 1]) { const a = i * 0.72 + s * 0.08; put(p, new THREE.SphereGeometry(1, 10, 7).scale(R * 0.3, R * 0.3, R * 0.16).rotateY(a).translate(x + Math.sin(a) * R * 0.98, R * 0.24, z + Math.cos(a) * R * 1.02), flat('horn')); } });
+    tie(p, bones[3], () => { for (const i of [-1, 0, 1]) { const a = i * 0.72 + s * 0.08; put(p, new THREE.SphereGeometry(1, 10, 7).scale(R * 0.22, R * 0.26, R * 0.14).rotateY(a).translate(x + Math.sin(a) * R * 1.04, R * 0.24, z + Math.cos(a) * R * 1.08), flat('horn')); } });
     return [lump(x, R * 0.35, z, R * 1.02, R * 0.5, R * 1.08, r * 0.7)];
   }
   const L = [lump(x, R * 0.52, z + R * 0.15, R * 0.86, R * 0.56, R * 0.95, r * 0.6)];
@@ -234,7 +234,7 @@ export function animal(p, o, { tie, put }) {
   const carried = (P) => {
     const H = v.copy(P).applyMatrix4(back), onHead = Q.trunk && H.z > 0.5 && H.y < 0 ? 1 : smooth(-0.05, 0.22, H.z + 0.25 * H.y) * smooth(0.6, 0.35, Math.abs(H.y)) * smooth(0.6, 0.4, Math.abs(H.x));
     let W = carriedBy(rig, spine, P, 4); const s = Q.lip ? H.y - lipAt(Q.lip, H.z, H.x) : 1, zc = Q.lip?.[0][0], drop = s > 0 ? 0 : Math.max(smooth(zc, zc + 0.14, H.z), smooth(0, -0.12, s) * smooth(Q.hinge[2] - 0.05, zc, H.z)) * smooth(-0.54, -0.42, H.y); if (onHead > 0) W = [...W.map(([i, w]) => [i, w * (1 - onHead)]), [rig.id.head, onHead * (1 - drop)], [rig.id.jaw, onHead * drop]];
-    if (onHead < 0.99) { let best = null, d = 9; for (const q of legs) { const r = reach(q, P); if (Math.sign(P.x || 1) === q.s && r < d) { d = r; best = q; } } const w = best ? smooth(-0.03 * size, 0.03 * size, tailward(P) - d) * smooth(-into * 0.55, into * 0.75, body(P.x, P.y, P.z) - d) * smooth(best.A[0].y + chest * 0.75, best.A[0].y - chest * 0.25, P.y) : 0; if (w > 0) W = [...W.map(([i, k]) => [i, k * (1 - w)]), ...carriedBy(rig, best.bones, P, 5).map(([i, k]) => [i, k * w])]; }
+    if (onHead < 0.99) { let best = null, d = 9; for (const q of legs) { const r = reach(q, P); if (Math.sign(P.x || 1) === q.s && r < d) { d = r; best = q; } } const w = best ? smooth(-0.03 * size, 0.03 * size, tailward(P) - d) * smooth(-into * 0.55, into * 0.75, body(P.x, P.y, P.z) - d) * smooth(best.A[0].y + chest * 0.75, best.A[0].y - chest * 0.25, P.y) : 0; if (w > 0) W = [...W.map(([i, k]) => [i, k * (1 - w)]), ...carriedBy(rig, best.bones, P, o.stub ? 2.2 : 5).map(([i, k]) => [i, k * w])]; }
     const sum = new Map(); for (const [i, w] of W) sum.set(i, (sum.get(i) ?? 0) + w); const top = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 3), all = top.reduce((n, q) => n + q[1], 0) || 1; return top.map(([i, w]) => [i, w / all]);
   };
 

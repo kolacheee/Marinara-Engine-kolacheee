@@ -79,7 +79,10 @@ export const RELIEF = {
   }),
   weft: tile(23, 128, (g) => { for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { g.fillStyle = grey(((x + y) % 2 ? 138 : 108) + (dice() - 0.5) * 34); g.fillRect(x * 4, y * 4, 4, 4); } }),
   grain: cells(29, 700, (d, e, k) => 104 + 34 * Math.min(1, (e - d) / 3) + k * 10),
-  hammered: tile(31, 128, (g, wrap) => { for (let i = 0; i < 90; i++) wrap(dice() * N, dice() * N, 26, () => { const r = 10 + dice() * 15, q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, grey(108, 0.7)); q.addColorStop(1, grey(128, 0)); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r); }); for (let i = 0; i < 60; i++) wrap(dice() * N, dice() * N, 40, () => { g.rotate(dice() * 6.3); g.strokeStyle = grey(dice() < 0.5 ? 92 : 160, 0.4); g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(12 + dice() * 26, dice() * 4); g.stroke(); }); }),
+// rolled steel: even, with hair-fine marks from polishing and a nick here and there
+  hammered: tile(31, 128, (g, wrap) => { for (let i = 0; i < 26; i++) wrap(dice() * N, dice() * N, 70, () => { const r = 34 + dice() * 34, q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, grey(dice() < 0.5 ? 118 : 138, 0.5)); q.addColorStop(1, grey(128, 0)); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r); }); for (let i = 0; i < 260; i++) wrap(dice() * N, dice() * N, 60, () => { g.rotate((dice() - 0.5) * 0.5); g.strokeStyle = grey(dice() < 0.5 ? 104 : 150, 0.16); g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, 0); g.lineTo(18 + dice() * 38, 0); g.stroke(); }); }),
+  // chain mail: every ring runs through the rows above and below, and the rows lean by turns
+  rings: tile(41, 14, (g, wrap) => { const n = 10, w = N / n; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const lean = r % 2 ? 1 : -1; wrap((c + (r % 2 ? 0.5 : 0)) * w, r * w, w, () => { g.rotate(lean * 0.35); for (const [v, l, k] of [[18, 8.5, 1], [120, 6, 1], [225, 2.4, 0.9]]) { g.strokeStyle = grey(v); g.lineWidth = l; g.beginPath(); g.ellipse(l < 3 ? -1 : 0, l < 3 ? -1.4 : 0, w * 0.44, w * 0.56, 0, l < 3 ? Math.PI * 0.8 : 0, l < 3 ? Math.PI * 2.1 : 7); g.stroke(); } }); } }),
 };
 const NAMES = Object.keys(RELIEF);
 
@@ -100,11 +103,15 @@ const STUFF = {
   slick: ['shell', 3.2, 0.12, 0.12, 0.36, 40, 0.24, 0.05],
   cloth: ['drapery', 2.4, 0.5, 0.2, 0.06, 14, 0.22, 0],
   leather: ['grain', 9, 0.3, 0.16, 0.2, 24, 0.14, 0.02],
-  metal: ['hammered', 4, 0.22, 0.12, 0.7, 60, 0.2, 0.5],
+  metal: ['hammered', 3.4, 0.05, 0.12, 0.95, 90, 0.26, 0.5],
+  rings: ['rings', 6.4, 0.5, 0.85, 0.5, 40, 0.2, 0.2],
+  scrap: ['hammered', 2.2, 0.16, 0.5, 0.6, 34, 0.18, 0.34],
+  lacquer: ['hammered', 3, 0.02, 0.06, 0.5, 60, 0.22, 0.2],
   wood: ['bark', 5, 0.3, 0.3, 0.06, 16, 0.06, 0],
   horn: ['bark', 5, 0.14, 0.2, 0.26, 30, 0.12, 0.05],
   skin: ['grain', 9, 0.03, 0.03, 0.05, 16, 0.14, 0],
   chitin: ['bark', 2.6, 0.07, 0.16, 0.42, 40, 0.24, 0.07],
+  keratin: ['bark', 2.6, 0.05, 0.12, 0.09, 26, 0.16, 0.02],
   coat: ['locks', 2.3, 0.22, 0.2, 0.04, 12, 0.26, 0],
 };
 const KEYS = Object.keys(STUFF);
@@ -138,7 +145,7 @@ vec3 tipped(vec3 n, vec3 view, float h, float k) { vec3 X = dFdx(view), Y = dFdy
 vec3 finish(int k, vec3 lit, vec3 col, vec3 n, vec3 v, vec3 L, vec3 up, vec3 sun, float h) {
   float f = 1. - max(0., dot(n, v)), bright = clamp(dot(lit, vec3(.33)) / max(.02, dot(col, vec3(.33))), 0., 1.4), day = clamp(dot(sun, vec3(.12)), 0., 1.); vec3 r = reflect(-v, n); float sky = dot(r, up);
   lit *= mix(1., .8, smoothstep(.6, 1., f));
-  if (sSky[k] > 0.) lit = mix(lit, lit * mix(.22, 1.3, smoothstep(-.35, .6, sky)) + col * smoothstep(.2, .45, sky) * (1. - smoothstep(.55, .8, sky)) * .5 * bright, sSky[k] * 1.6);
-  float s = pow(max(0., dot(n, normalize(L + v))), sSharp[k]) * sGloss[k] * (.6 + .8 * h); lit += (k == ${NO.metal} ? mix(col * 2.4, vec3(1.), .25) : mix(vec3(1.), col * 2., .35)) * s * bright * bright * 1.5 * day;
+  if (sSky[k] > 0.) lit = mix(lit, lit * (k == ${NO.metal} ? mix(mix(.24, .98, smoothstep(-.75, -.06, sky)), mix(.46, 1.28, smoothstep(0., .55, sky)), smoothstep(-.05, .05, sky)) : mix(.22, 1.3, smoothstep(-.35, .6, sky))) + col * smoothstep(.2, .45, sky) * (1. - smoothstep(.55, .8, sky)) * .5 * bright, sSky[k] * 1.6);
+  float s = pow(max(0., dot(n, normalize(L + v))), sSharp[k]) * sGloss[k] * (.6 + .8 * h); lit += (k == ${NO.metal} || k == ${NO.rings} ? mix(col * 2.4, vec3(1.), .25) : mix(vec3(1.), col * 2., .35)) * s * bright * bright * 1.5 * day;
   lit += mix(col, vec3(.8, .86, 1.), .3) * f * f * f * sEdge[k] * (.45 + .55 * dot(n, up)) * bright; return lit; }
 `;

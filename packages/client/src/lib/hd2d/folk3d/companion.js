@@ -2,6 +2,7 @@
 // A companion whose card has no sprite: somebody of their own, made from their name, so they are the same person in every
 // fight, town, dungeon and on the map, whoever else is in the party. Dressed and armed like one of the setting's own four.
 import { person, Solo, TAILOR } from "./folk.js";
+import { shapeOf } from "./body.js";
 import { foe } from "./foes.js";
 import { PARTIES } from "./party.js";
 import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from "./recipe.js";
@@ -70,6 +71,7 @@ export function companion(kit, name, look) {
     ...base,
     parts,
     col,
+    shape: shapeOf(fem, ((h >>> 5) % 97) / 97, true),
     face: { ...own.face, ...(own.face.eye === "shut" ? { eye: "almond" } : {}) },
     wide: base.wide + (((h >>> 11) % 9) - 4) * 0.012,
     tall: base.tall + (((h >>> 15) % 9) - 4) * 0.009,
@@ -77,6 +79,14 @@ export function companion(kit, name, look) {
 }
 export const companionFigure = (kit, name, q, look) => new Solo(companion(kit, name, look), { q });
 
+/** which body a told build has: a woman's, a man's (body.js) */
+const SHAPED = {
+  huge: ["strong", "muscular"],
+  strong: ["strong", "muscular"],
+  wide: ["apple", "heavy"],
+  curvy: ["curvy"],
+  slim: ["rectangle", "slim"],
+};
 const ARMOURED = new Set(["mail", "plate", "lamellar"]);
 /** nothing told but that they are one of the townsfolk */
 const FOLK = Object.freeze({ folk: true });
@@ -262,6 +272,8 @@ export function dressed(kit, L, make) {
     col.hair = hc;
     col.tip = lighter(hc, 0.28);
   }
+  // a dyed streak is the second colour of the hair, in one band beside the face (folk.js)
+  if (hex(L.hairStreak)) col.tip = L.hairStreak;
   if (hex(L.topColor)) {
     col.top = L.topColor;
     col.trim = lighter(L.topColor, 0.35);
@@ -294,11 +306,17 @@ export function dressed(kit, L, make) {
         (x) => !(x.startsWith("extra:") && GEAR.arms.includes(x.slice(6))) && !x.startsWith("beard:"),
       ),
     };
-  const wide = R.wide * (L.build === "huge" ? 1.24 : L.build === "wide" ? 1.19 : L.build === "slim" ? 0.93 : 1),
+  const shape = SHAPED[L.build]?.[R.fem ? 0 : 1] ?? R.shape,
+    wide = R.wide * (L.build === "huge" ? 1.14 : L.build === "wide" ? 1.05 : L.build === "slim" ? 0.96 : 1),
     tall = kid
       ? 0.64
       : R.tall * (L.build === "huge" ? 1.1 : L.height === "tall" ? 1.06 : L.height === "short" ? 0.92 : 1);
-  const F = figureOf(cleanRecipe({ ...R, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
+  const F = figureOf(cleanRecipe({ ...R, shape, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
   // a sword goes in its sheath outside fights; a spear or a bow stays in the hand
-  return { ...F, ...(base.sheathes && F.held === "one" ? { sheathes: true } : {}), ...(base.kind ? { kind: base.kind } : {}) };
+  return {
+    ...F,
+    ...(hex(L.hairStreak) ? { made: { hair: "slick" } } : {}),
+    ...(base.sheathes && F.held === "one" ? { sheathes: true } : {}),
+    ...(base.kind ? { kind: base.kind } : {}),
+  };
 }

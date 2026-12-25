@@ -1161,8 +1161,10 @@ export function WorldOverworld({
                 )}
                 {townWork && (
                   <div className="gm-cardrow" data-component="WorldOverworld.Work">
-                    <span className={(overworld?.jobsDone ?? []).includes(townWork.id) ? "gm-done" : undefined}>
-                      {t("game.overworld3d.workShift", { label: townWork.label, hours: townWork.hours })}
+                    <span>
+                      <span className={(overworld?.jobsDone ?? []).includes(townWork.id) ? "gm-done" : undefined}>
+                        {t("game.overworld3d.workShift", { label: townWork.label, hours: townWork.hours })}
+                      </span>
                       {workPay && (
                         <span className="gm-muted block">{t("game.overworld3d.workPay", { pay: workPay })}</span>
                       )}

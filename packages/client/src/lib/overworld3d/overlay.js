@@ -43,7 +43,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     .owg{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:${font};font-style:italic;color:${ink};opacity:.82;
     letter-spacing:.32em;text-transform:uppercase;text-shadow:0 0 6px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.9)}`;
   root.appendChild(css);
-  const labels = [];
+  const labels = [], covers = [];
   if (show) {
     const pts = space ? W.data.places.filter((p) => !p.site && p.depth === Math.max(...W.data.places.filter((q) => !q.site).map((q) => q.depth)))
       .map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { name: p.name, id: p.id, x, y: 2.6, z, rank: p.rank ?? 1 }; })
@@ -146,6 +146,11 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
       // bigger places first; a plate that would overlap one already placed waits until the view opens up; region names
       // are kept whole on screen (slid in from the edges) and step below a town's plate they would lie over
       if (!labels.sorted) { labels.sort((a, b) => (a.region ? 1 : 0) - (b.region ? 1 : 0) || (b.rank ?? 0) - (a.rank ?? 0)); labels.sorted = true; }
+      // the game's own windows over the map (party, place, quest): a plate steps out from under them
+      if (game && (covers.wait = (covers.wait ?? 0) - 1) < 0) {
+        covers.wait = 30; covers.length = 0; const at = host.getBoundingClientRect();
+        for (const el of document.querySelectorAll('.gm-hudparty, .gm-place, .gm-quest')) { const r = el.getBoundingClientRect(); if (r.width) covers.push([r.left - at.left - 4, r.top - at.top - 4, r.right - at.left + 4, r.bottom - at.top + 4]); }
+      }
       const boxes = [];
       for (const L of labels) {
         const on = d >= L.min && d <= L.max; if (!on) { L.el.style.display = 'none'; continue; }
@@ -157,6 +162,8 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
           const under = boxes.find((b) => x - L.ew / 2 < b[2] && x + L.ew / 2 > b[0] && y - L.eh / 2 < b[3] && y + L.eh / 2 > b[1]); if (!under) break;
           y = under[3] + L.eh / 2 + 3;
         }
+        const up = L.region ? L.eh / 2 : L.eh + 5, below = L.region ? L.eh / 2 : 2, over = covers.find((c) => x - L.ew / 2 < c[2] && x + L.ew / 2 > c[0] && y - up < c[3] && y + below > c[1]);
+        if (over) y = over[1] > h / 2 ? over[1] - below : over[3] + up;
         const bx = [x - L.ew / 2 - 2, L.region ? y - L.eh / 2 : y - L.eh - 5, x + L.ew / 2 + 2, L.region ? y + L.eh / 2 : y + 2];
         if (!L.region && boxes.some((b) => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) { L.el.style.display = 'none'; continue; }
         boxes.push(bx);

@@ -8,10 +8,12 @@ export interface FigureLook {
   fem?: boolean;
   kid?: boolean;
   old?: boolean;
-  build?: "huge" | "wide" | "slim";
+  build?: "huge" | "strong" | "curvy" | "wide" | "slim";
   height?: "tall" | "short";
   hair?: string;
   hairColor?: string;
+  /** A second colour in the hair: a dyed streak, highlights or tips. */
+  hairStreak?: string;
   beard?: string;
   top?: string;
   topColor?: string;
@@ -59,6 +61,7 @@ const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
 const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:strawberry[ -]blond\w*|ginger|copper|auburn|red|orange)\b/, "#a5522c"],
   [/\b(?:platinum|white|snowy)\b/, "#e8e4da"],
+  [/\b(?:iron|dark|steel|slate)[ -]gr[ae]y\b/, "#76767c"],
   [/\b(?:gr[ae]y|silver|gr[ae]ying|salt[ -]and[ -]pepper|steel)\b/, "#a8a4a4"],
   [/\b(?:blond\w*|golden|honey|sandy|flaxen|straw)\b/, "#d8b060"],
   [/\b(?:light brown|mousy|chestnut|caramel)\b/, "#7e4e2e"],
@@ -69,6 +72,18 @@ const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bblue\b/, "#3a62b0"],
   [/\b(?:green|teal)\b/, "#2f9c74"],
 ];
+/** A streak is a dyed one: its red is a red, not a redhead's. */
+const DYE: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:red|crimson|scarlet)\b/, "#c02c3a"],
+  [/\b(?:orange|copper)\b/, "#e07a30"],
+  [/\b(?:yellow|gold|golden|blonde?)\b/, "#e8c050"],
+  [/\b(?:violet|purple|lavender)\b/, "#8a4ae0"],
+  [/\b(?:magenta|pink)\b/, "#e85aa8"],
+  [/\b(?:cyan|teal|turquoise)\b/, "#30b8c0"],
+  ...HAIR,
+];
+const STREAK =
+  /\bstreaks? of \w+(?: \w+)? (?:hair|in (?:his|her|their))\b|\b(?:streaks?|highlights)\b(?! of (?:light|blood|grease|dirt|oil|paint|soot))|\b(?:dyed|bleached|coloured|colored) (?:tips|ends)\b/;
 const EYES: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bblue\b/, "#4a86c8"],
   [/\b(?:green|jade|emerald)\b/, "#4a9a5c"],
@@ -190,7 +205,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   ],
   [/\b(?:buzz ?cut|buzzed|crew ?cut)\b/, "buzz"],
   [/\bmohawk\b/, "mohawk"],
-  [/\bundercut\b/, "undercut"],
+  [/\bundercut\b|\b(?:shave[dn]|faded|buzzed) sides\b|\bsides (?:are )?(?:shave[dn]|faded|buzzed)\b/, "undercut"],
   [/\bafro\b/, "afro"],
   [/\b(?:dread ?locks|dreads|locs)\b/, "locs"],
   [/\bcornrows\b/, "cornrows"],
@@ -303,10 +318,11 @@ export function figureLook(about: string | null | undefined): FigureLook {
     )
   )
     look.build = "huge";
-  else if (
-    /\b(?:heavyset|heavy-set|stocky|burly|broad-shouldered|barrel-chested|plump|fat|stout|bulky|muscular)\b/.test(said)
-  )
+  else if (/\b(?:burly|broad-shouldered|barrel-chested|bulky|muscular|muscled|brawny|athletic|well-built)\b/.test(said))
+    look.build = "strong";
+  else if (/\b(?:heavyset|heavy-set|stocky|plump|fat|stout|chubby|portly|overweight|round-bellied)\b/.test(said))
     look.build = "wide";
+  else if (/\b(?:curvy|curvaceous|voluptuous|hourglass|full-figured)\b/.test(said)) look.build = "curvy";
   else if (/\b(?:slim|slender|slight|lean|thin|skinny|wiry|lanky|petite|willowy)\b/.test(said)) look.build = "slim";
   if (/\b(?:tall|lanky|towering)\b/.test(said)) look.height = "tall";
   else if (
@@ -330,10 +346,11 @@ export function figureLook(about: string | null | undefined): FigureLook {
       ? "#a5522c"
       : (coloured(
           hairClauses,
-          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bblonde?\b|\bbrunette\b/,
+          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b|(?<=\bsides\b.*)\btop\b/,
           HAIR,
         ) ?? undefined);
   }
+  look.hairStreak = coloured(clauses, STREAK, DYE);
   look.eyes = coloured(clauses, /\beyes?\b|\beyed\b/, EYES);
   look.skin = SKIN.find(([words]) => words.test(said))?.[1];
   const beard = [
@@ -349,7 +366,9 @@ export function figureLook(about: string | null | undefined): FigureLook {
   }
   look.mark = MARKS.find(([words]) => words.test(said))?.[1];
 
-  const top = TOPS.find(([words]) => words.test(said));
+  // of "a field vest over a hoodie" the vest is what is seen
+  const outer = clauses.map((clause) => clause.replace(/\bover (?:an?|the|his|her|their)\b.*$/, "")).join(" , ");
+  const top = TOPS.find(([words]) => words.test(outer)) ?? TOPS.find(([words]) => words.test(said));
   if (top) {
     look.top = top[1];
     look.topColor = coloured(clauses, top[0], CLOTH);

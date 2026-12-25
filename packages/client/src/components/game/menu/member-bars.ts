@@ -55,12 +55,15 @@ export function memberAttributes(card: GameMenuCard | undefined): Array<{ name: 
   }));
 }
 
-/** "Lancer" and 8, wherever the game keeps them. */
+/** "Lancer" and 8, wherever the game keeps them. A first fight gives a story's netrunner a class to fight as: both are
+ *  told ("Netrunner · Channeler"), so nobody's title is swapped for another. */
 export function memberClass(
   card: GameMenuCard | undefined,
   progression: MarinaraCardProgression | null | undefined,
 ): { name?: string; level?: number } {
-  if (progression)
-    return { name: marinaraClass(progression.activeClass)?.label ?? progression.activeClass, level: progression.level };
-  return { name: card?.gameCard?.class || undefined, level: card?.level };
+  const told = card?.gameCard?.class?.trim();
+  if (!progression) return { name: told || undefined, level: card?.level };
+  const fights = marinaraClass(progression.activeClass)?.label ?? progression.activeClass;
+  const same = !told || told.toLowerCase().includes(fights.toLowerCase());
+  return { name: same ? told || fights : `${told} · ${fights}`, level: progression.level };
 }

@@ -556,7 +556,8 @@
 .gm-pill {
   position: absolute;
   z-index: 10;
-  top: 1rem;
+  /* under the round buttons at the top of the screen */
+  top: 4.25rem;
   left: 50%;
   width: max-content;
   /* between the place's name on the left and the quest on the right */

@@ -13,7 +13,7 @@ type Parts = SpriteWorkshop["parts"];
 const KEY = "ui.characters.partySprite";
 /** The creator's shelves: what lies on each, in order. */
 const SHELVES = {
-  person: ["people", "build", "ears", "horns", "crown", "nose", "head", "bones", "tail", "wings", "lower"],
+  person: ["people", "build", "shape", "ears", "horns", "crown", "nose", "head", "bones", "tail", "wings", "lower"],
   face: ["style", "eye", "pupil", "brow", "facenose", "mouth", "form", "mark", "mark2", "blush"],
   hair: ["hair", "beard"],
   clothes: ["outfit", "top", "bottom", "hat", "extra"],
@@ -50,6 +50,7 @@ const VIEW: Record<string, StudioView> = {
   outfit: "whole",
   pose: "pose",
   people: "whole",
+  shape: "whole",
   arms: "hands",
   hands: "hands",
   hair: "head",
@@ -85,7 +86,7 @@ const FACE_LIST: Record<string, "eye" | "pupil" | "brow" | "nose" | "mouth" | "m
 };
 const BODY_MEASURES = new Set(["tall", "wide", "headK"]);
 /** Shelves whose pictures carry a name of their own underneath. */
-const NAMED = new Set(["people", "outfit", "pose"]);
+const NAMED = new Set(["people", "shape", "outfit", "pose"]);
 const OUTFITS_PER_SET = 3;
 
 interface Choice {
@@ -302,6 +303,12 @@ function choicesOf(parts: Parts, shelf: string, person: Recipe, outfits: number)
     }));
   }
   if (shelf === "style") return parts.STYLES.map((id) => ({ id, recipe: parts.refaced(person, 7, id), chosen: false }));
+  if (shelf === "shape")
+    return parts.shapesFor(person).map((id) => ({
+      id,
+      recipe: { ...person, shape: id },
+      chosen: (person.shape ?? parts.shapesFor(person)[0]) === id,
+    }));
   if (shelf === "pose")
     return parts.posesFor(person).map((id) => ({ id, recipe: { ...person, pose: id }, chosen: person.pose === id }));
   if (shelf === "people")
@@ -404,7 +411,7 @@ export function PartySpriteCreator({
       ? t(`${KEY}.none`)
       : shelf === "people"
         ? t(`${KEY}.race.${id}`)
-        : shelf === "style" || shelf === "pose"
+        : shelf === "style" || shelf === "pose" || shelf === "shape"
           ? t(`${KEY}.${shelf}.${id}`)
           : shelf === "outfit"
             ? t(`${KEY}.outfitNumber`, {

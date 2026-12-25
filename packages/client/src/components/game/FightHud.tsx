@@ -4,6 +4,7 @@ import { X, type LucideIcon } from "lucide-react";
 import { artPortraitFor, type Combatant, type CreatureArtFor } from "@marinara-engine/shared";
 import { useOverlayFocus } from "../../hooks/use-overlay-focus";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
+import { useSettingWords } from "../../hooks/use-setting-words";
 import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
 import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { isAnyLayerOpen } from "../../lib/layer-stack";
@@ -627,7 +628,7 @@ export function FightLoads({
   onLoadAmmo: (unitId: string, type: string) => void;
   onChannel: (unitId: string, element: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useSettingWords();
   const { ammo, channel } = actor.marinara ?? {};
   const sets = [
     ammo && !ammo.auto
