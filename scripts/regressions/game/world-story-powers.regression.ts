@@ -16,7 +16,7 @@ import {
   WORLD_STARTER_KITS,
   type GameWorld,
 } from "../../../packages/shared/src/index.js";
-import { briefWithStoryPowers } from "../../../packages/server/src/services/game/story-powers.js";
+import { briefWithStoryPowers, setupSecretsKept } from "../../../packages/server/src/services/game/story-powers.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === "modern_supernatural")!);
 assert.ok(parsed.ok);
@@ -90,5 +90,22 @@ assert.equal(worldHomeLine(room!), "Noor rents a top-floor flat for 190 dollars 
 const [house] =
   at([`[world: place="${seat}" owned="a house on Bell Street" owner="Noor" how="start" result="ok"]`]).homes ?? [];
 assert.equal(house?.how, "start");
+
+// What the player reads before the first turn gives no hidden side away.
+{
+  const cards = [{ name: "Sam", shortDescription: "A night barman. A delivery pulls him into the town's hidden war." }];
+  const widgets = [
+    { id: "feud_clock", label: "Feud Tension" },
+    { id: "rent", label: "Rent money" },
+  ];
+  const secret = { factions: [{ name: "The Greywater Pack", goal: "", hidden: true }], clocks: [] };
+  const kept = setupSecretsKept({ cards, widgets }, secret);
+  assert.deepEqual(kept.cards[0]?.shortDescription, "A night barman.");
+  assert.deepEqual(
+    kept.widgets.map((each) => each.id),
+    ["rent"],
+  );
+  assert.deepEqual(setupSecretsKept({ cards, widgets }, { factions: [] }).widgets, widgets, "nothing hidden");
+}
 
 console.log("world-story-powers regression passed");

@@ -1251,6 +1251,8 @@ export interface OverworldState {
   townPlaced?: Record<string, Array<{ name?: string; role?: string; use?: string; kind?: string; near?: string }>>;
   /** The towns with a statue to the party in the square (world/legend.ts). */
   monuments?: string[];
+  /** What the guards of the town the party is in wear: the colors of whoever holds it. */
+  guards?: { town: string; main: string; second: string };
   /** The places the story holds at a season whatever the day (1.351), by place id; none: the day's. */
   seasons?: Record<string, WorldSeason>;
   /** Places the Game Master holds at night, dusk or day (environment.ts), by place id (`*` everywhere). */
@@ -1801,11 +1803,21 @@ export function useDungeonStairs() {
 export function useDungeonEnter() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; at?: string; place?: string; below?: true; way?: number; gate?: true }) =>
+    mutationFn: (data: {
+      chatId: string;
+      at?: string;
+      place?: string;
+      below?: true;
+      way?: number;
+      gate?: true;
+      road?: true;
+    }) =>
       api.post<{ map: GameDungeonMap }>(
         `/game/${data.chatId}/map/enter`,
-        data.gate
-          ? { gate: true }
+        data.gate || data.road
+          ? data.road
+            ? { road: true }
+            : { gate: true }
           : data.below
             ? { below: true, ...(data.way === undefined ? {} : { way: data.way }) }
             : data.place

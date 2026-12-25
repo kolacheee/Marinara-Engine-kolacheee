@@ -1113,6 +1113,8 @@ export interface CampaignFaction {
   /** What kind of group of the setting it is, and whether ordinary people don't know of it. */
   kind?: string;
   hidden?: boolean;
+  /** What its members wear ("black and rose"). */
+  colors?: string;
 }
 
 /** Optional compact GM-only structure for campaigns that need stronger pacing. */

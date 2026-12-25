@@ -53,6 +53,7 @@ const campaignPlanSchema = z
             secret: clipped(180).optional(),
             kind: clipped(80).optional().catch(undefined),
             hidden: z.boolean().optional().catch(undefined),
+            colors: z.string().trim().max(60).optional().catch(undefined),
           }),
         )
         .default([]),

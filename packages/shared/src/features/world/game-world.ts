@@ -30,6 +30,7 @@ import { worldPlaceReach } from "./overworld.js";
 import { worldTrip } from "./sites.js";
 import { worldLegendLines } from "./legend.js";
 import { worldWarLines } from "./war.js";
+import { worldGroupColors, worldTownColors, worldWarColorsLine } from "./group-colors.js";
 import { worldWaystones, worldWaystoneWords } from "./waystones.js";
 import {
   worldAddedPlace,
@@ -277,6 +278,12 @@ export function worldKitSize(kit: WorldKit, word: string): { id: string } | unde
 
 // What the Game Master is told
 
+/** How a group's colors (group-colors.ts) are told. */
+const WORN_AS = {
+  uniform: "Its people are in uniform:",
+  livery: "Its people wear its colors:",
+  mark: "Its people know each other by a sash, scarf or patch of",
+};
 const labelOf = (entries: ReadonlyArray<{ id: string; label: string }>, id: string | undefined) =>
   entries.find((entry) => entry.id === id)?.label ?? id ?? "";
 const plural = (word: string) => (/s$/i.test(word) ? word : `${word}s`);
@@ -348,6 +355,9 @@ export function worldOverviewPromptText(game: GameWorld): string {
             history.leaders[group.name]?.name ? `, led by ${history.leaders[group.name]!.name}` : ""
           })`,
           group.note ? `: ${group.note}` : ".",
+          ...[worldGroupColors(game, group.name)].map((colors) =>
+            colors ? ` ${WORN_AS[colors.wear]} ${colors.words}.` : "",
+          ),
           group.hidden ? " Ordinary people do not know it exists." : "",
           group.allies.length ? ` Allies: ${group.allies.join(", ")}.` : "",
           group.rivals.length ? ` Rivals: ${group.rivals.join(", ")}.` : "",
@@ -484,6 +494,9 @@ export function worldWhereYouAreText(
         }.`,
       );
     }
+    const guards = worldTownColors(game, present ?? null, home.id);
+    if (guards)
+      lines.push(`- Its guards wear ${guards.words}${guards.of === keeper ? "" : `, the colors of ${guards.of}`}.`);
     // Generator 9: the peoples who live nearby, the nearest in full.
     // The ones the story brought in are among them, with their own past.
     const peoples = [
@@ -569,7 +582,12 @@ export function worldWhereYouAreText(
         .join(", ")}${others.length > 6 ? " and others" : ""}. The player can use it at any time.`,
     );
   }
-  if (present) lines.push(...worldWarLines(game, present, home?.id), ...worldLegendLines(game, present, home?.id));
+  if (present)
+    lines.push(
+      ...worldWarLines(game, present, home?.id),
+      ...worldWarColorsLine(game, present),
+      ...worldLegendLines(game, present, home?.id),
+    );
   // The living world: the news that has reached here, and what is brewing near it.
   if (present) {
     const news = worldNewsHere(game, present, home?.id);

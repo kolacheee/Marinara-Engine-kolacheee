@@ -105,6 +105,7 @@ import {
   worldSightRadius,
   worldSiteLocks,
   worldSites,
+  worldKitArtFamily,
   worldSupplies,
   worldSupplyFeeds,
   worldSecondMeals,
@@ -124,7 +125,9 @@ import {
   worldTownHd2dKeptWith,
   worldMonuments,
   worldWarTakenHeard,
+  worldTownColors,
   worldTownHd2dPlanned,
+  worldGroupColors,
   worldTownHd2dSpec,
   worldTownHd2dSpotSchema,
   worldTownHd2dSpotsFromMetadata,
@@ -170,6 +173,7 @@ import {
   worldTownBelow,
   worldTownBelowKeptSchema,
   worldTownBelowLine,
+  worldDeepRoadsLine,
   worldHiddenHoldBy,
   worldHiddenHoldsLine,
   worldHoldFound,
@@ -1837,6 +1841,10 @@ export function createOverworld(db: DB) {
   }
 
   const STARTING_PURSE_DAYS = 7;
+  const EVERYDAY_BELONGINGS: Record<string, readonly string[]> = {
+    modern: ["Phone", "House keys", "Wallet"],
+    jazz_age: ["House keys", "Wallet"],
+  };
 
   async function overworldStartingPurse(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const money = await gameHomeMoney(db, chatId);
@@ -1844,6 +1852,9 @@ export function createOverworld(db: DB) {
     const worth = money
       ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)
       : 0;
+    // What anybody has in their pockets (Sonnet vampire playtest, 2026-12-25: tins and batteries, and no phone).
+    const belongings = EVERYDAY_BELONGINGS[worldKitArtFamily(world.kit) ?? ""] ?? [];
+    const [carriers, player] = [await overworldWorkers(chatId, meta), await gameHomePlayerName(db, chatId)];
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
       if (current.gamePurseStarted) return { stacks, journal: [], value: null };
@@ -1856,6 +1867,9 @@ export function createOverworld(db: DB) {
           rest -= count * coin.value;
         }
       }
+      for (const name of belongings.length ? carriers : [])
+        for (const thing of belongings)
+          ops.push({ op: "add", name: thing, count: 1, holder: name === player ? "" : name });
       const outcome = ops.length
         ? applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely)
         : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
@@ -2808,6 +2822,7 @@ export function createOverworld(db: DB) {
     return [
       prices,
       below ? worldTownBelowLine(below, town!.name) : "",
+      worldDeepRoadsLine(world, town?.id),
       below && folk ? worldBelowFolkLine(folk, below, worldBelowFolkKnown(meta, folk)) : "",
       town ? worldHiddenHoldsLine(world, town.at) : "",
       parcels,
@@ -2955,7 +2970,11 @@ export function createOverworld(db: DB) {
     }
     const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(chatId, meta, world);
     const monuments = present ? Object.keys(worldMonuments(present)) : [];
-    const fronts = worldWarHeard(world, present, here ?? undefined)?.fronts ?? [];
+    const fronts = (worldWarHeard(world, present, here ?? undefined)?.fronts ?? []).map((front) => {
+      const colors = worldGroupColors(world, front.by, present);
+      return colors ? { ...front, color: colors.main } : front;
+    });
+    const guards = here ? worldTownColors(world, present, here) : undefined;
     const locked = Object.fromEntries([...locks].filter(([, lock]) => lock === "sealed"));
     const hidden = new Set([...locks].filter(([, lock]) => lock === "hidden").map(([id]) => id));
     const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime) ?? createInitialTime());
@@ -3112,6 +3131,8 @@ export function createOverworld(db: DB) {
           return kept.length ? { towns: Object.fromEntries(kept.map((each) => [each.settlementId, each.spec])) } : {};
         })(),
         ...(monuments.length ? { monuments } : {}),
+        // What the town's guards wear: the colors of whoever holds it (group-colors.ts).
+        ...(guards ? { guards: { town: here, main: guards.main, second: guards.second } } : {}),
         // Only when the story holds a place at a season (1.351).
         ...(Object.keys(seasons).length ? { seasons } : {}),
         // Only when the Game Master holds a place at night, dusk or day (environment.ts).

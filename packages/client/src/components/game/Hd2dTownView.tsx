@@ -377,6 +377,7 @@ export function Hd2dTownView({
   // Whose army lies before this town, or who fights for its streets (world/war.ts).
   const besieged = overworld?.fronts?.find((front) => front.siege && front.placeId === settlementId);
   const siege = !!besieged;
+  const guards = overworld?.guards?.town === settlementId ? overworld?.guards : null;
   // The weather where the party stands: the Game Master's hold on this town, else the chat's, else a hold on
   // the whole world. Drawn in the scene (sky, light, fog, what falls, fewer people out) and shown in the corner.
   const heldWeather = overworld?.weathers;
@@ -391,8 +392,21 @@ export function Hd2dTownView({
   const shopShut = stallShut || (shutNow && !allNight);
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
-  const live = useRef({ hour, day, season, feast, statue, siege, canWalk, town, spots, sceneWeather, partySheets });
-  live.current = { hour, day, season, feast, statue, siege, canWalk, town, spots, sceneWeather, partySheets };
+  const live = useRef({
+    hour,
+    day,
+    season,
+    feast,
+    statue,
+    siege,
+    guards,
+    canWalk,
+    town,
+    spots,
+    sceneWeather,
+    partySheets,
+  });
+  live.current = { hour, day, season, feast, statue, siege, guards, canWalk, town, spots, sceneWeather, partySheets };
 
   const keepSpot = useCallback(() => {
     const at = apiRef.current?.position();
@@ -649,6 +663,7 @@ export function Hd2dTownView({
           kit: plainKit,
           townKit,
           people: settlement ? worldTownPeoples(game, settlement) : null,
+          guards: live.current.guards,
           partySheets: live.current.partySheets,
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,

@@ -38,6 +38,7 @@ export function briefWithStoryPowers(
         ...(setup.seat ? { seat: setup.seat } : {}),
         ...(faction.goal ? { note: faction.goal } : {}),
         ...(faction.hidden ? { hidden: true } : {}),
+        ...(faction.colors ? { colors: faction.colors.slice(0, 60) } : {}),
         allies: [],
         rivals: [],
       },
@@ -57,5 +58,46 @@ export function briefWithStoryPowers(
         : undefined;
       return foe && !group.rivals.includes(foe.name) ? { ...group, rivals: [...group.rivals, foe.name] } : group;
     }),
+  };
+}
+
+/** Words that give a hidden side of the story away in what the player reads before the first turn. */
+const GIVES_AWAY =
+  /\b(?:hidden|secret|unseen|underground|shadow|supernatural|undead|night) (?:war|feud|world|societ(?:y|ies)|court|conflict|struggle|side)s?\b|\b(?:vampires?|werewol(?:f|ves)|masquerade)\b/iu;
+
+/**
+ * What the setup wrote for the player with the story's secrets taken out: HUD widgets that count down a hidden quarrel,
+ * and sentences of the cards that tell of it (Sonnet vampire playtest, 2026-12-25: "Feud Tension 1/6" on the screen and
+ * "pulls him into the town's hidden war" on a card, before the first turn). Only where the setup hides a faction or its
+ * war, and never a word the player's own setup used.
+ */
+export function setupSecretsKept<
+  Card extends { shortDescription?: string },
+  Widget extends { id: string; label: string },
+>(
+  setup: { cards: readonly Card[]; widgets: readonly Widget[] },
+  secret: { factions?: readonly CampaignFaction[]; clocks?: ReadonlyArray<{ name: string }>; war?: unknown },
+): { cards: Card[]; widgets: Widget[] } {
+  const war = worldBriefWarSchema.safeParse(secret.war);
+  const hidden = (secret.factions ?? []).filter((faction) => faction.hidden).map((faction) => faction.name);
+  if (!hidden.length && !(war.success && war.data.hidden))
+    return { cards: [...setup.cards], widgets: [...setup.widgets] };
+  const names = [...hidden, ...(war.success && war.data.hidden ? (war.data.sides ?? []) : [])].map((name) =>
+    name.replace(/^the\s+/iu, "").toLowerCase(),
+  );
+  const tells = (text: string) => GIVES_AWAY.test(text) || names.some((name) => text.toLowerCase().includes(name));
+  const clocks = new Set((secret.clocks ?? []).map((clock) => clock.name.trim().toLowerCase()));
+  return {
+    cards: setup.cards.map((card) => {
+      if (!card.shortDescription || !tells(card.shortDescription)) return card;
+      const kept = card.shortDescription.split(/(?<=[.!?])\s+/u).filter((sentence) => !tells(sentence));
+      return { ...card, shortDescription: kept.join(" ") };
+    }),
+    widgets: setup.widgets.filter(
+      ({ id, label }) =>
+        !tells(label) &&
+        !clocks.has(label.trim().toLowerCase()) &&
+        !/\b(?:feud|war)\b/iu.test(`${label} ${id.replace(/_/gu, " ")}`),
+    ),
   };
 }

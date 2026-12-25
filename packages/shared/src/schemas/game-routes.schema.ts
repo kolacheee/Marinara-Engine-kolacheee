@@ -851,10 +851,12 @@ export const gameRouteMapEnterBodySchema = z
     way: z.number().int().min(0).max(23).optional(),
     /** Through the door in the tunnels the party stands at, to the people who live behind it. */
     gate: z.literal(true).optional(),
+    /** Onto the old road whose door the party stands at (deep-roads.ts). */
+    road: z.literal(true).optional(),
   })
   .refine(
-    (value) => [value.at, value.place, value.below, value.gate].filter(Boolean).length === 1,
-    "A building in town, a site, what lies under the town or the door the party is at, one of them",
+    (value) => [value.at, value.place, value.below, value.gate, value.road].filter(Boolean).length === 1,
+    "A building in town, a site, what lies under the town or the door or road the party is at, one of them",
   );
 
 export const gameRouteWorldTownQuerySchema = z.object({ settlement: z.string().min(1).max(16) });

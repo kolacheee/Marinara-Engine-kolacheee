@@ -49,7 +49,19 @@ import {
   gameDungeonNoticesGate,
   withBelowGate,
   withGateSeen,
+  gameDungeonRoadAt,
+  gameDungeonRoadEnd,
+  withDeepRoadDoors,
+  worldDeepRoadMap,
+  worldDeepRoads,
+  worldDeepRoadsAt,
+  worldHiddenHoldNamed,
+  worldHoldFound,
   worldHoldMap,
+  worldStoryDungeonsWith,
+  type WorldDeepRoad,
+  type WorldStoryDungeon,
+  type WorldWalk,
   worldHoldSet,
   worldBelowFolk,
   worldBelowFolkKnown,
@@ -294,7 +306,7 @@ export function townBelowMapWithFolk(input: {
 }): GameDungeonMap {
   const { world, metadata, below } = input;
   const folk = worldBelowFolk(world, below.settlementId);
-  return withBelowGate(
+  const tunnels = withBelowGate(
     gameTownBelowMap({
       metadata,
       below,
@@ -305,6 +317,26 @@ export function townBelowMapWithFolk(input: {
     folk,
     !!folk && worldBelowFolkKnown(metadata, folk),
   );
+  return withDeepRoadDoors(tunnels, world, below.settlementId);
+}
+
+/** A settlement underground, with the doors of the old roads that start in it. */
+export function holdMapWithRoads(world: GameWorld, placeId: string, chatId: string): GameDungeonMap | null {
+  const place = world.world.places.find((each) => each.id === placeId);
+  const map = place && worldHoldMap(world, placeId, gameDungeonSeed(chatId, place.name), crypto.randomUUID());
+  return map ? withDeepRoadDoors(map, world, placeId) : null;
+}
+
+/** An old road underground from the end that lies at a place (deep-roads.ts). */
+export function deepRoadMapFrom(road: WorldDeepRoad, placeId: string, chatId: string): GameDungeonMap {
+  const east = road.ends[1].placeId === placeId;
+  return worldDeepRoadMap({
+    road,
+    seed: gameDungeonSeed(chatId, road.name),
+    id: crypto.randomUUID(),
+    stretch: east ? road.stretches : 1,
+    at: east ? 1 : 0,
+  });
 }
 
 export function createGamePlaces(db: DB) {
@@ -552,6 +584,8 @@ export function createGamePlaces(db: DB) {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     const world = chat?.mode === "game" ? await loadGameWorld(db, chatId, parseMeta(chat.metadata)) : null;
+    if (world && gameDungeonMapFromMetadata(parseMeta(chat?.metadata))?.road)
+      return leaveDeepRoad(chatId, body.map, world);
     let left: string | undefined;
     let tunnels: GameDungeonMap | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -584,11 +618,99 @@ export function createGamePlaces(db: DB) {
     return { left, ...(tunnels ? { map: tunnels } : {}) };
   };
 
+  // ── The old roads underground (deep-roads.ts) ──
+  /** What the way from one stretch to the next takes, and from the last one up to the place at its end. */
+  const roadStretchMinutes = (road: WorldDeepRoad) => Math.round((road.days * 24 * 60) / road.stretches);
+  const roadTime = (fresh: Record<string, unknown>, minutes: number) => ({
+    gameTime: addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes),
+  });
+  /** The rest of what days in the dark do: food and light used, food gone stale, the header's clock. */
+  const passRoadTime = async (chatId: string, world: GameWorld, minutes: number, location?: string) => {
+    const meta = parseMeta((await createChatsStorage(db).getById(chatId))?.metadata);
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
+      time: formatGameTime((meta.gameTime as GameTime) ?? createInitialTime()),
+      ...(location ? { location } : {}),
+    });
+    await passGameInventoryTime(db, chatId, minutes);
+    await overworldUseSupplies(chatId, meta, world, { awayMinutes: minutes, darkMinutes: minutes });
+  };
+  /** Off the road at one of its ends: back where the party set out, or days later in the place at the other end. */
+  const leaveDeepRoad = async (chatId: string, mapId: string, started: GameWorld) => {
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    const meta = parseMeta(chat?.metadata);
+    const kept = gameDungeonMapFromMetadata(meta);
+    const at = kept?.id === mapId ? gameDungeonRoadEnd(kept) : null;
+    const road = worldDeepRoads(started).find((each) => each.name === kept?.name);
+    if (!kept || at === null || !road) return new GameRouteRefusal(400, { error: "The way out is elsewhere." });
+    const { here, walk } = await overworldPlace(chatId, meta, started);
+    const end = road.ends[at];
+    const back = !!end.placeId && end.placeId === here;
+    // A place no map had, come into from below: it is found.
+    const secret = end.placeId ? undefined : worldHiddenHoldNamed(started, end.name);
+    if (secret) {
+      const message = (await chats.listMessages(chatId)).at(-1)?.id;
+      if (!message) return new GameRouteRefusal(409, { error: "The party cannot get out here yet." });
+      await chats.patchMetadata(chatId, (fresh) => ({
+        gameWorld: {
+          ...(fresh.gameWorld as object),
+          dungeons: worldStoryDungeonsWith(
+            (fresh.gameWorld as { dungeons?: WorldStoryDungeon[] } | undefined)?.dungeons ?? [],
+            [{ ...worldHoldFound(secret), ...(started.mapId ? { map: started.mapId } : {}), message, chat: chatId }],
+          ),
+        },
+      }));
+    }
+    const world = secret
+      ? ((await loadGameWorld(db, chatId, parseMeta((await chats.getById(chatId))?.metadata))) ?? started)
+      : started;
+    const place = world.world.places.find((each) => each.name === end.name && each.rank !== undefined);
+    if (!place) return new GameRouteRefusal(409, { error: "The way out has fallen in." });
+    const minutes = back ? 0 : roadStretchMinutes(road);
+    let map: GameDungeonMap | undefined;
+    const updated = await chats.patchMetadata(chatId, (fresh) => {
+      if (gameDungeonMapFromMetadata(fresh)?.id !== mapId)
+        throw Object.assign(new Error("The party is not on that map."), { statusCode: 409 });
+      const below = place.hold ? null : worldTownBelow(world, place.id);
+      const inside = place.hold
+        ? { ...holdMapWithRoads(world, place.id, chatId)!, style: place.hold.style, place: place.id }
+        : below
+          ? townBelowMapWithFolk({ world, metadata: fresh, below, chatId })
+          : null;
+      const door = inside?.roads?.find((each) => each.name === road.name);
+      map = inside && door ? { ...inside, at: { x: door.x, y: door.y } } : (inside ?? undefined);
+      const arrived: WorldWalk = {
+        id: crypto.randomUUID(),
+        from: walk?.from ?? here ?? place.id,
+        to: place.id,
+        days: Math.round(((walk?.days ?? 0) + road.days) * 100) / 100,
+        ways: walk?.ways ?? [],
+        by: `came all the way under the ground by the ${road.name} and up into ${map?.name ?? place.name}`.slice(
+          0,
+          240,
+        ),
+      };
+      return {
+        gameDungeonMap: map ?? null,
+        gameDungeonWalk: null,
+        gameDungeonLeft: kept.name,
+        ...(map ? { gameDungeonView: "map" } : {}),
+        ...(back ? {} : { gameWorldWalk: arrived, gameWorldAt: null, ...roadTime(fresh, minutes) }),
+      };
+    });
+    if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (minutes) await passRoadTime(chatId, world, minutes, place.name);
+    return { left: kept.name, ...(map ? { map } : {}) };
+  };
+
   // The party takes the stairs it stands on (owner 2026-11-13: separate maps per floor): the way down to the
   // next floor, at its way in; the way up to the floor above, at its way down. Each floor is laid out again
   // from the place's seed, the same every time.
   const takeDungeonStairs = async (chatId: string, body: { map: string }) => {
     const chats = createChatsStorage(db);
+    const before = parseMeta((await chats.getById(chatId))?.metadata);
+    const world = gameDungeonMapFromMetadata(before)?.road ? await loadGameWorld(db, chatId, before) : null;
+    let minutes = 0;
     let map: GameDungeonMap | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       const kept = gameDungeonMapFromMetadata(fresh);
@@ -623,6 +745,19 @@ export function createGamePlaces(db: DB) {
       if ((!down && !gameDungeonOnWayUp(kept)) || kept.siteSeed === undefined || !kept.floors) {
         throw Object.assign(new Error("There are no stairs here."), { statusCode: 400 });
       }
+      const road = kept.road && world ? worldDeepRoads(world).find((each) => each.name === kept.name) : undefined;
+      if (kept.road) {
+        if (!road) throw Object.assign(new Error("The road ends here."), { statusCode: 409 });
+        map = worldDeepRoadMap({
+          road,
+          seed: kept.siteSeed,
+          id: crypto.randomUUID(),
+          stretch: down ? floor + 1 : floor - 1,
+          at: down ? 0 : 1,
+        });
+        minutes = roadStretchMinutes(road);
+        return { gameDungeonMap: map, gameDungeonWalk: null, ...roadTime(fresh, minutes) };
+      }
       const next = gameDungeonMapForFloor({
         setId: kept.set,
         name: kept.name,
@@ -641,6 +776,7 @@ export function createGamePlaces(db: DB) {
       return { gameDungeonMap: map, gameDungeonWalk: null };
     });
     if (!updated || !map) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (world && minutes) await passRoadTime(chatId, world, minutes);
     return { map };
   };
 
@@ -651,6 +787,19 @@ export function createGamePlaces(db: DB) {
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
     if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
+    if (body.road) {
+      let onto: GameDungeonMap | undefined;
+      const updated = await chats.patchMetadata(chatId, (fresh) => {
+        const kept = gameDungeonMapFromMetadata(fresh);
+        const door = kept && gameDungeonRoadAt(kept);
+        const from = kept?.under?.settlementId ?? kept?.lived?.settlementId;
+        const road = from && door ? worldDeepRoadsAt(world, from).find((each) => each.name === door.name) : undefined;
+        if (!road) return {};
+        onto = deepRoadMapFrom(road, from!, chatId);
+        return { gameDungeonMap: onto, gameDungeonWalk: null, gameDungeonLeft: null, gameDungeonView: "map" };
+      });
+      return updated && onto ? { map: onto } : new GameRouteRefusal(400, { error: "There is no road here." });
+    }
     if (body.gate) {
       const refusal = new GameRouteRefusal(400, { error: "There is no door here." });
       let home: GameDungeonMap | undefined;
@@ -743,7 +892,7 @@ export function createGamePlaces(db: DB) {
         // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
         map = {
           ...(settled
-            ? worldHoldMap(world, settled.id, gameDungeonSeed(chatId, name), crypto.randomUUID())!
+            ? holdMapWithRoads(world, settled.id, chatId)!
             : below
               ? townBelowMapWithFolk({ world, metadata: fresh, below, chatId, way: body.way })
               : gameDungeonSiteMap({

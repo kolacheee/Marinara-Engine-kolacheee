@@ -511,6 +511,7 @@ export function WorldOverworld({
                 kind: "army",
                 at: spot,
                 item: t("game.overworld3d.army", { side: front.by }),
+                ...(front.color ? { color: front.color } : {}),
               },
             ]
           : [];

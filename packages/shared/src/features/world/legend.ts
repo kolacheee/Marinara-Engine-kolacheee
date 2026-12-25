@@ -74,10 +74,14 @@ export function worldWronged(present: WorldPresent, who: string, over: string): 
   } else grudges.push({ who, over, day: present.day, moves: 0, last: present.day });
 }
 
-/** What a deed of the party leaves behind: a tale, and a grudge with whoever it was done to. */
-export function worldDeedTold(present: WorldPresent, entry: WorldLedgerEntry, placeId: string | undefined): void {
+/** What a deed of the party leaves behind: a tale, and a grudge with whoever it was done to. Gives the tale. */
+export function worldDeedTold(
+  present: WorldPresent,
+  entry: WorldLedgerEntry,
+  placeId: string | undefined,
+): string | undefined {
   const told = entry.deed ? DEED_TOLD[entry.deed] : undefined;
-  if (!told) return;
+  if (!told) return undefined;
   const text = `${told.say(entry)}${entry.note ? `: ${entry.note}` : ""}`.replace(/[.\s]+$/u, "");
   worldSagaTold(present, {
     day: present.day,
@@ -97,6 +101,7 @@ export function worldDeedTold(present: WorldPresent, entry: WorldLedgerEntry, pl
   // Two good turns and a group that thinks well of the party again lets it go.
   if (group && (entry.deed === "help" || entry.deed === "ally") && (present.standing[group] ?? 0) >= 0)
     worldGrudgeSettled(present, group);
+  return `${text}.`;
 }
 
 export function worldGrudgeSettled(present: WorldPresent, who: string): void {

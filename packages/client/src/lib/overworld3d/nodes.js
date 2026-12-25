@@ -22,8 +22,8 @@ const FAM = {
 
 // An army's camp before a town (shared war.ts): rows of tents round its banner and fires; vehicles between them where
 // there are engines.
-function army(g, fam) {
-  const motor = ['modern', 'jazz_age', 'neon', 'scrap'].includes(fam), C = M(motor ? 0x6a704a : 0xb8a888, { rough: .95 }), F = M(0x9a2a22), P = M(0x4a3420), E = M(0xffa040, { emissive: 0xff6a10, ei: 1.6 });
+function army(g, fam, flag) {
+  const motor = ['modern', 'jazz_age', 'neon', 'scrap'].includes(fam), C = M(motor ? 0x6a704a : 0xb8a888, { rough: .95 }), F = M(flag ?? 0x9a2a22), P = M(0x4a3420), E = M(0xffa040, { emissive: 0xff6a10, ei: 1.6 });
   for (let i = 0; i < 17; i++) { const a = i * 2.4, d = .2 + i * .017, x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (motor && i % 4 === 0) { box(g, M(0x4a5038), .14, .05, .08, x, .03, z, a); box(g, M(0x3a4030), .06, .04, .06, x, .08, z, a); continue; }
     const t = new THREE.Mesh(new THREE.ConeGeometry(.075, .11, fam === 'eastern' ? 8 : 4), C); t.position.set(x, .055, z); t.rotation.y = a; t.castShadow = true; g.add(t); }
@@ -218,9 +218,9 @@ function crop(g, fam, taken, r) {
   }
 }
 
-function model(kind, fam, taken, r, lit) {
+function model(kind, fam, taken, r, lit, color) {
   const g = new THREE.Group();
-  if (kind === 'army') { army(g, fam); return g; }
+  if (kind === 'army') { army(g, fam, color); return g; }
   if (kind === 'caravan') { caravan(g, fam); return g; }
   if (kind === 'waystone') { waystone(g, fam, lit); return g; }
   if (kind === 'crop') { crop(g, fam, taken, r); return g; }
@@ -287,7 +287,7 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
       search: for (let far = 0; far < 10; far += .7) for (let k = 0; k < 10; k++) { const px = x + Math.cos(k * .628) * far, pz = z + Math.sin(k * .628) * far; if (!wet(px, pz)) { x = px; z = pz; break search; } } }
     const y = W.heightAt(x, z) - .02;
     seed = (Number(n.id.slice(1)) || 7) % 2147483646 + 1;
-    const obj = onePiece(model(n.kind, fam, !!n.taken, r, !!n.lit)); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : n.kind === 'army' ? 3 : 2.2); group.add(obj);
+    const obj = onePiece(model(n.kind, fam, !!n.taken, r, !!n.lit, n.color)); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : n.kind === 'army' ? 3 : 2.2); group.add(obj);
     // a fishing spot turns its rod and rings to the water (the sea or lake beside it, or the river through it)
     if (n.kind === 'fish') { let best = null; for (let k = 0; k < 16 && !best; k++) for (const d of [.45, .8]) { const a = k / 16 * 6.283, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (W.isWater?.(px, pz) || (W.riverDist?.(px, pz) ?? 9) < .12) { best = a; break; } }
       if (best !== null) obj.rotation.y = -best; }
@@ -300,7 +300,7 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   return {
     group,
     set(list) { const keep = new Set(list.map((n) => n.id)); for (const [id, e] of byId) if (!keep.has(id)) { group.remove(e.obj); scrap(e.obj); if (e.sp) spark.remove(e.sp); byId.delete(id); }
-      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || (n.kind === 'caravan' && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
+      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || e.n.color !== n.color || (n.kind === 'caravan' && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
     // the node the party stands by (within reach, in cells), not taken
     near(cx, cy, reach) { let best = null, bd = reach; for (const e of byId.values()) { if (e.n.taken) continue; const d = Math.hypot(e.n.at.x - cx, e.n.at.y - cy); if (d <= bd) { bd = d; best = e.n; } } return best; },
     list() { return [...byId.values()].map((e) => ({ id: e.n.id, at: e.n.at, taken: !!e.n.taken })); },

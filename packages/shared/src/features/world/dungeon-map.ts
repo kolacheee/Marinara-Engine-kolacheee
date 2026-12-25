@@ -960,6 +960,28 @@ export const gameDungeonMapSchema = z
       })
       .strict()
       .optional(),
+    /** The doors of the old roads that start here (deep-roads.ts); `to` is left out while nobody knows where one goes. */
+    roads: z
+      .array(
+        z
+          .object({
+            x: z.number().int(),
+            y: z.number().int(),
+            name: z.string().trim().min(1).max(80),
+            to: z.string().trim().min(1).max(80).optional(),
+          })
+          .strict(),
+      )
+      .max(8)
+      .optional(),
+    /** One stretch of such a road (its floor): the places at its west and east end, and how long the whole of it is. */
+    road: z
+      .object({
+        ends: z.tuple([z.string().trim().min(1).max(80), z.string().trim().min(1).max(80)]),
+        days: z.number().min(0).max(1000),
+      })
+      .strict()
+      .optional(),
     /** The look of a place underground, and what stands in it (underground-looks.ts). */
     style: z.string().max(40).optional(),
     pieces: z
@@ -1082,9 +1104,17 @@ export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
   };
 }
 
+const isAt = (map: GameDungeonMap, at: { x: number; y: number } | undefined): boolean =>
+  !!at && map.at.x === at.x && map.at.y === at.y;
+
 /** Whether the party stands on the way out: the way-out prop, or (a map made by hand has none) where it
  *  came in. */
 export function gameDungeonOnWayOut(map: GameDungeonMap): boolean {
+  // A road is left at either end of it: the west end of its first stretch, the east end of its last.
+  if (map.road)
+    return (map.floor ?? 1) > 1
+      ? map.floor === map.floors && isAt(map, map.down)
+      : isAt(map, map.entrance) || ((map.floors ?? 1) === 1 && isAt(map, map.down));
   // Below the first floor the way in leads up, never out; the way down is never the way out.
   if ((map.floor ?? 1) > 1 || gameDungeonOnWayDown(map)) return false;
   // A planned building is left only by its door, on the level it is entered from.
@@ -1097,7 +1127,8 @@ export function gameDungeonOnWayOut(map: GameDungeonMap): boolean {
 
 /** Whether the party stands on the way down to the next floor. */
 export function gameDungeonOnWayDown(map: GameDungeonMap): boolean {
-  return !!map.down && map.at.x === map.down.x && map.at.y === map.down.y;
+  if (map.road && map.floor === map.floors) return false;
+  return isAt(map, map.down);
 }
 
 /** The way to another level of a planned building the party stands on, or null. */

@@ -170,8 +170,18 @@ export function settleGameHomesTold(
           : LEAST_OF_LISTED.house);
     // A room let by the week is paid for as the story had it, whatever a month of it comes to.
     const settled = home.how === "rented" && (args.paidBefore ?? 0) > 0;
-    const reason =
-      price < least
+    // A second flat in the same town with nothing paid or signed for is somebody else's the story spoke of (Sonnet
+    // vampire playtest, 2026-12-25: the neighbour's flat downstairs went on the company's rent).
+    const spoken =
+      home.how === "rented" &&
+      (home.kind ?? "home") === "home" &&
+      !told.paid &&
+      !args.paidBefore &&
+      args.before.some((held) => held.placeId === home.placeId && (held.kind ?? "home") === "home") &&
+      !RENTING.test(content.replace(/\[[^\]]*\]/gu, " "));
+    const reason = spoken
+      ? "the-party-already-lives-there-and-paid-nothing-for-this-one:-tag-only-what-they-take-themselves"
+      : price < least
         ? `far-below-its-price-of-${worldHomeSaid(listed, money.family)}`
         : price > purse && !settled
           ? `the-party-cannot-pay-${worldHomeSaid(price, money.family)}`
