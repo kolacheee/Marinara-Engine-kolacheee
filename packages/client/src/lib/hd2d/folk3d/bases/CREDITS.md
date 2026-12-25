@@ -36,6 +36,12 @@ new joints and movements.
   ["Free Pack - Anime Head"](https://sketchfab.com/3d-models/free-pack-anime-head-b79f0e54a7eb48afaa1b33db6d11f971) by
   [PolyOne Studio](https://sketchfab.com/polyone), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). What was changed:
   eyes and ears closed, landmarks moved, the lower face set back, smoothed; the picture is not used.
+- `hair.js` (the hairstyles): read off two collections by [Vincent Page](https://sketchfab.com/vincentpage), each
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+  ["FREE 21 Realtime man Hairstyles collection"](https://sketchfab.com/3d-models/free-21-realtime-man-hairstyles-collection-6a876007572c464da5184eb99af0c5f7) and
+  ["FREE Male Fashion Hair collection 02 lowpoly"](https://sketchfab.com/3d-models/free-male-fashion-hair-collection-02-lowpoly-bd74c3f6166c41778474cbe0485dda1d).
+  What was changed: hundreds of flat strips became about a hundred broad locks each, fitted to our head, drawn and coloured
+  by the game; some styles are put together from pieces of several.
 - `parts.js` (a hand, a fist, an ear, a bare trunk): measured from the base mesh of
   [MakeHuman](https://static.makehumancommunity.org/) and its body shapes, as shipped with MPFB2, released under
   [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). What was changed: peoples averaged, reshaped and simplified for this game.
