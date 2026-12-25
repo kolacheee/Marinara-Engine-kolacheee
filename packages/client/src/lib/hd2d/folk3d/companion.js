@@ -326,9 +326,10 @@ export function dressed(kit, L, make, me) {
   if (told) R = { ...R, parts: R.parts.filter((x) => x !== "extra:glasses") };
   for (const x of Array.isArray(L.extras) ? L.extras.slice(0, 4) : [])
     if (CLOTHES.extra.includes(x) && !R.parts.includes("extra:" + x)) R = toggle(R, "extra:" + x);
-  // a shirt under a short jacket ends with it
-  if (R.parts.some((x) => /^top:(bomber|flightjacket)$/.test(x)))
-    R = { ...R, parts: R.parts.map((x) => (x === "extra:undershirt" ? "extra:undertee" : x)) };
+  // a short jacket over a shirt is worn open
+  const open = { bomber: "openjacket", flightjacket: "openflight" }[top];
+  if (open && R.parts.includes("extra:undershirt"))
+    R = { ...wear(R, "top", open), parts: wear(R, "top", open).parts.filter((x) => x !== "extra:undershirt") };
   // nobody told in a tunic or in plate goes about with a wizard's staff nobody spoke of
   const staffed =
     !L.arm &&
