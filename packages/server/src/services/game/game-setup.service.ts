@@ -790,7 +790,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
             return namingAbort.signal;
           },
         );
-        if (brief) gameWorld.brief = brief;
+        // What the player's own words settled above is not in the setup's copy of the brief.
+        const { war, startSize } = gameWorld.brief;
+        if (brief) gameWorld.brief = { ...(war && { war }), ...(startSize && { startSize }), ...brief };
       } finally {
         namingAbort.cleanup();
       }
