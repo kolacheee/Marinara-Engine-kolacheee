@@ -216,16 +216,20 @@ export function dressed(kit, L, make) {
   if (!R) return null;
   const col = { ...R.col },
     face = { ...R.face },
+    bare = L.hair === "none",
     hair = know("hair", L.hair),
     cut = Object.hasOwn(PLAIN, L.top ?? "") ? (PLAIN[L.top][kit] ?? PLAIN[L.top]["*"]) : null,
     top = cut ? cut[0] : know("top", L.top),
-    bottom = know("bottom", L.bottom) ?? cut?.[1] ?? null,
+    bottom =
+      know("bottom", L.bottom === "trousers" ? (BELOW[kit] ?? "trousers") : L.bottom) ??
+      cut?.[1] ??
+      (top === "jumpsuit" ? "suitlegs" : null), // a jumpsuit is one piece
     hat = know("hat", L.hat === "hat" ? (HAT[kit] ?? "cap") : L.hat),
     beard = know("beard", L.beard),
-    told = hair || hex(L.hairColor);
+    told = hair || bare || hex(L.hairColor);
   if (hat) R = wear(R, "hat", hat);
   else if (told || top) R = wear(R, "hat", null);
-  if (hair) R = wear(R, "hair", hair);
+  if (hair || bare) R = wear(R, "hair", hair);
   else if (!hat && (told || top) && R.parts.some((x) => /^hair:under/.test(x)))
     R = wear(R, "hair", R.fem ? "long" : "crop");
   if (
@@ -283,6 +287,9 @@ export function dressed(kit, L, make) {
     col.top = ["#4a3c32", "#3a4048", "#54483a", "#40362f"][R.parts.length % 4];
     col.trim = lighter(col.top, 0.35);
   }
+  if (hex(L.trimColor)) col.trim = L.trimColor;
+  if (hex(L.beltColor)) col.leather = L.beltColor;
+  if (hex(L.shoeColor)) col.shoe = L.shoeColor;
   if (hex(L.bottomColor)) col.bottom = L.bottomColor;
   else if (
     hex(L.topColor) &&
@@ -307,7 +314,7 @@ export function dressed(kit, L, make) {
       ),
     };
   const shape = SHAPED[L.build]?.[R.fem ? 0 : 1] ?? R.shape,
-    wide = R.wide * (L.build === "huge" ? 1.14 : L.build === "wide" ? 1.05 : L.build === "slim" ? 0.96 : 1),
+    wide = R.wide * (L.build === "huge" ? 1.14 : L.build === "wide" ? 1.13 : L.build === "slim" ? 0.96 : 1),
     tall = kid
       ? 0.64
       : R.tall * (L.build === "huge" ? 1.1 : L.height === "tall" ? 1.06 : L.height === "short" ? 0.92 : 1);

@@ -104,11 +104,17 @@ function shownBefore(name: string, story: readonly string[]): string {
   for (const text of story) {
     const first = text.search(speaks);
     if (first < 0) continue;
-    const last =
-      sentencesOf(text.slice(0, first))
-        .filter((sentence) => sentence.trim())
-        .at(-1) ?? "";
-    return /^\s*(?:an?|the)\s/i.test(last) && PERSON.test(last.slice(0, 80)) ? last.trim() : "";
+    const before = sentencesOf(text.slice(0, first)).filter((sentence) => sentence.trim());
+    // "She waves you over." goes on about whoever the sentence before it showed
+    let at = before.length - 1;
+    while (at > 0 && /^\s*(?:he|she|his|her)\b/i.test(before[at]!)) at -= 1;
+    // "Behind the counter, a heavyset woman looks up."
+    const last = (before[at] ?? "").replace(
+      /^\s*(?:behind|at|in|on|inside|across|near|beside|under|by|from|beyond)\s[^,]{1,60},\s(?=an?\s)/i,
+      "",
+    );
+    if (!/^\s*(?:an?|the)\s/i.test(last) || !PERSON.test(last.slice(0, 80))) return "";
+    return [last, ...before.slice(at + 1)].map((sentence) => sentence.trim()).join(" ");
   }
   return "";
 }

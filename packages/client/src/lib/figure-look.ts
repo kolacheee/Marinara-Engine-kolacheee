@@ -17,8 +17,12 @@ export interface FigureLook {
   beard?: string;
   top?: string;
   topColor?: string;
+  /** The colour of the panels, stripes and trim on what they wear. */
+  trimColor?: string;
+  beltColor?: string;
   bottom?: string;
   bottomColor?: string;
+  shoeColor?: string;
   hat?: string;
   hatColor?: string;
   extras?: string[];
@@ -70,7 +74,8 @@ const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bpink\b/, "#d8709a"],
   [/\b(?:purple|violet)\b/, "#6a4ac0"],
   [/\bblue\b/, "#3a62b0"],
-  [/\b(?:green|teal)\b/, "#2f9c74"],
+  [/\b(?:teal|turquoise|cyan|aqua)\b/, "#23989c"],
+  [/\bgreen\b/, "#2f9c5c"],
 ];
 /** A streak is a dyed one: its red is a red, not a redhead's. */
 const DYE: ReadonlyArray<readonly [RegExp, string]> = [
@@ -115,7 +120,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:chain ?mail|hauberk)\b/, "mail"],
   [/\b(?:plate armou?r|full plate|breastplate)\b/, "plate"],
   [/\bleather armou?r\b/, "leatherarmor"],
-  [/\b(?:jumpsuit|coveralls?|overalls|boiler suit)\b/, "jumpsuit"],
+  [/\b(?:jumpsuit|coveralls?|overalls|(?:boiler|flight|space|pressure|vacuum|vac) ?suit)\b/, "jumpsuit"],
   [/\b(?:waistcoat)\b/, "waistcoat"],
   [/\b(?:suspenders|braces)\b/, "braces"],
   [/\b(?:sweater|jumper|cardigan|pullover|turtleneck)\b/, "sweater"],
@@ -181,6 +186,8 @@ const BOTTOMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bpencil skirt\b/, "pencil"],
   [/\bbreeches\b/, "breeches"],
   [/\b(?:slacks|dress pants)\b/, "slacks"],
+  // cut to the setting (folk3d/companion.js); somebody out of breath pants too
+  [/\btrousers\b|(?<!\b(?:he|she|they) )\bpants\b(?! (?:for|heavily|hard|from)\b)/, "trousers"],
 ];
 const HATS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bflat ?cap\b/, "flatcap"],
@@ -199,12 +206,13 @@ const HATS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   // [words, style, the style on a man when it is another]
+  [/\bbalding\b|\breceding (?:hair|hairline)\b|\bbald (?:spot|patch|crown)\b/, "bald"],
   [
-    /\b(?:bald(?:ing)?|shave[dn] (?:head|scalp|pate|skull)|(?:head|scalp) (?:is )?(?:clean-)?shave[dn]|(?:clean-)?shaven-headed|(?<!clean-|clean )shaven|hairless)\b(?! (?:face|chin|jaw|cheeks))/,
-    "bald",
+    /\b(?:bald|shave[dn] (?:head|scalp|pate|skull)|(?:head|scalp) (?:is )?(?:clean-)?shave[dn]|(?:clean-)?shaven-headed|(?<!clean-|clean )shaven|hairless)\b(?! (?:face|chin|jaw|cheeks))/,
+    "none", // a bare head; "bald" keeps the ring of hair
   ],
   [/\b(?:buzz ?cut|buzzed|crew ?cut)\b/, "buzz"],
-  [/\bmohawk\b/, "mohawk"],
+  [/\bmohawk(?:ed)?\b/, "mohawk"],
   [/\bundercut\b|\b(?:shave[dn]|faded|buzzed) sides\b|\bsides (?:are )?(?:shave[dn]|faded|buzzed)\b/, "undercut"],
   [/\bafro\b/, "afro"],
   [/\b(?:dread ?locks|dreads|locs)\b/, "locs"],
@@ -341,7 +349,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
     look.height = "short";
 
   const hairClauses = clauses.filter((clause) =>
-    /\b(?:hair|haired|bald\w*|braids?|curls|locs|dreads?|pony ?tail|bun|bob|afro|mohawk|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|finger waves|blonde?|brunette|redhead)\b/.test(
+    /\b(?:hair|haired|bald\w*|braids?|curls|locs|dreads?|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|finger waves|blonde?|brunette|redhead)\b/.test(
       clause,
     ),
   );
@@ -354,7 +362,7 @@ export function figureLook(about: string | null | undefined): FigureLook {
       ? "#a5522c"
       : (coloured(
           hairClauses,
-          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b|(?<=\bsides\b.*)\btop\b/,
+          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk(?:ed)?\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b|(?<=\bsides\b.*)\btop\b/,
           HAIR,
         ) ?? undefined);
   }
@@ -399,6 +407,13 @@ export function figureLook(about: string | null | undefined): FigureLook {
     look.topColor = apart[0]?.[1];
     if (!look.bottomColor && apart[1]) look.bottomColor = apart[1][1];
   }
+  look.trimColor = coloured(
+    clauses,
+    /\b(?:piping|trim|(?:shoulder|side|chest|sleeve) (?:panels?|stripes?|patches)|panels|stripes|accents)\b/,
+    CLOTH,
+  );
+  look.beltColor = coloured(clauses, /\b(?:belt|sash)\b/, CLOTH);
+  look.shoeColor = coloured(clauses, /\b(?:boots|shoes|sneakers|trainers)\b/, CLOTH);
   const hat = HATS.find(([words]) => words.test(said));
   if (hat) {
     look.hat = hat[1];

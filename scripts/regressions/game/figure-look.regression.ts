@@ -50,7 +50,7 @@ assert.deepEqual(
   ["jacket", "#7a2a36", "plait", "#2c2630", ["satchel"]],
 );
 const ox = figureLook("Big Ox is a huge man with a shaven head and a wooden staff.");
-assert.deepEqual([ox.build, ox.hair, ox.arm], ["huge", "bald", "staff"]);
+assert.deepEqual([ox.build, ox.hair, ox.arm], ["huge", "none", "staff"]);
 assert.deepEqual(
   [figureLook("A clean-shaven man in white robes.").hair, figureLook("A man in white robes.").top],
   [undefined, "robe"],
@@ -68,7 +68,7 @@ const trio = [
   "Three figures step out of the fog. Gorran is a bald, heavyset man in a leather apron with a cudgel, Sella has short white hair, a red coat and two knives, and Dunn, a blond young man, wears a green tunic and holds a crossbow.",
 ];
 const [gorran, sella, dunn] = ["Gorran", "Sella", "Dunn"].map((name) => foeLook(name, trio)!);
-assert.deepEqual([gorran!.hair, gorran!.arm, gorran!.build, gorran!.top], ["bald", "club", "wide", undefined]);
+assert.deepEqual([gorran!.hair, gorran!.arm, gorran!.build, gorran!.top], ["none", "club", "wide", undefined]);
 assert.deepEqual([sella!.top, sella!.arm, sella!.extras], ["coat", "dirk", undefined]);
 assert.deepEqual([dunn!.top, dunn!.arm, dunn!.build, dunn!.hair], ["tunic", "crossbow", undefined, undefined]);
 assert.notEqual(dunn!.hairColor, sella!.hairColor);
@@ -76,7 +76,7 @@ assert.equal(dunn!.old, undefined);
 const apart = [
   "Gorran blocks the road. He is bald and wears a leather apron. Beside Gorran, Sella draws two knives. A blond young man named Dunn aims a crossbow, his green tunic torn.",
 ];
-assert.equal(foeLook("Gorran", apart)?.hair, "bald");
+assert.equal(foeLook("Gorran", apart)?.hair, "none");
 assert.equal(foeLook("Gorran", apart)?.arm, undefined);
 assert.equal(foeLook("Sella", apart)?.arm, "dirk");
 assert.deepEqual([foeLook("Dunn", apart)?.top, foeLook("Dunn", apart)?.arm], ["tunic", "crossbow"]);
@@ -97,5 +97,24 @@ assert.equal(
   figureLookQuery("", { name: "Scrap Rebar Blade", kind: "longblade" }, "post_apocalyptic"),
   '{"arm":"cleaver"}',
 );
+// Trousers, boots, belts and panels keep their own colours (Sonnet space opera playtest, 2026-12-25).
+const dax = figureLook("A man with a tall teal mohawk, a long dark red coat and black trousers.");
+assert.deepEqual(
+  [dax.hair, dax.top, dax.topColor, dax.bottom, dax.bottomColor],
+  ["mohawk", "coat", "#7a2a36", "trousers", "#2a2a30"],
+);
+const ione = figureLook("She wears a white flight suit with orange shoulder panels and grey boots.");
+assert.deepEqual(
+  [ione.top, ione.topColor, ione.trimColor, ione.shoeColor],
+  ["jumpsuit", "#e6e2d8", "#c46a34", "#8a8a90"],
+);
+assert.equal(figureLook("She wears a purple jumpsuit with a yellow belt.").beltColor, "#d0a040");
+assert.equal(figureLook("He pants for breath.").bottom, undefined);
+assert.equal(figureLook("A balding clerk.").hair, "bald");
+const livia = figureLook(
+  toldLook("Livia", ['Behind the counter, a heavyset, bald woman looks up. She waves you over.\n[Livia]: "Papers."']),
+);
+assert.deepEqual([livia.fem, livia.build, livia.hair], [true, "wide", "none"]);
+assert.equal(toldLook("Livia", ['A heavyset man leaves. You step up to the desk.\n[Livia]: "Papers."']), "");
 
 console.log("figure-look: ok");
