@@ -8,7 +8,7 @@
 // ──────────────────────────────────────────────
 import { followedTurns, isTaggedBuilding, isToldBuilding, townDoorNamed, type TownTold } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ArrowDownToLine, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
+import { ArrowDownToLine, Dices, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
@@ -59,6 +59,7 @@ import { gameKeysFree } from "../../hooks/use-game-keys";
 import { Key } from "./menu/parts";
 import { readStoredJson, removeStoredValue, writeStoredJson } from "../../lib/stored-settings";
 import { GameShop, SHOP_WORDS, shopGoodsFor } from "./ShopCounter";
+import { TavernGames } from "./TavernGames";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
 interface Hd2dTownViewProps {
@@ -123,6 +124,10 @@ const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap
     ],
   };
 };
+
+/** Houses where people sit down to dice and cards. */
+const TAVERN_WORDS =
+  /\b(inns?|taverns?|pubs?|bars?|saloons?|alehouses?|teahouses?|cantinas?|casinos?|speakeas\w*|lounges?|clubs?|gambling|wine ?house)\b/iu;
 
 /** The words for what is at hand in the scene; the scene puts the key before them. */
 function townPrompt(t: ReturnType<typeof useSettingWords>["t"], id: string, name: string | null): string {
@@ -307,6 +312,9 @@ export function Hd2dTownView({
   const storeMutation = useTownHomeStore();
   // Buying and selling at a shop's counter or a stall, with no model call: what it is called, while the party is there.
   const [counter, setCounter] = useState<string | null>(null);
+  /** The inn the party is in, by name, where there is dice and cards; and whether it sits at the table. */
+  const [tavern, setTavern] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
   /** The shop never shuts: it says so, and serves at night. */
   const [allNight, setAllNight] = useState(false);
   /** Its window is open: at once at a stall, by its button or X inside a shop, which is there to be looked at. */
@@ -387,6 +395,16 @@ export function Hd2dTownView({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [hasShop]);
+  useEffect(() => {
+    if (!tavern) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "y" || !gameKeysFree(event)) return;
+      event.preventDefault();
+      setPlaying(true);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [tavern]);
 
   // What a shop's counter is headed with: its words without the article and the street ("Grocery store").
   const counterName = (door: Hd2dDoor) => {
@@ -613,6 +631,8 @@ export function Hd2dTownView({
             removeStoredValue(withinKey(chatId));
             setInside(false);
             setCounter(null);
+            setTavern(null);
+            setPlaying(false);
             setForSale(null);
             setAtHome(null);
             setBelow(null);
@@ -629,6 +649,11 @@ export function Hd2dTownView({
             // (a building the story names a shop has a counter too, whatever house it stands in)
             const sells = !door.owned && !door.empty && (door.shop || SHOP_WORDS.test(counterName(door)));
             setCounter(sells ? counterName(door) : null);
+            setTavern(
+              !door.owned && !door.empty && (door.inn || TAVERN_WORDS.test(counterName(door)))
+                ? counterName(door)
+                : null,
+            );
             setStallShut(false);
             setAllNight(sells && worldShopNeverShuts(game.kit, counterName(door), `${settlementId}|${door.key}`));
             const placing = placingRef.current;
@@ -1022,6 +1047,18 @@ export function Hd2dTownView({
               <Key name="X" />
             </button>
           ) : null}
+          {tavern ? (
+            <button
+              type="button"
+              className="gm-chip"
+              onClick={() => setPlaying(true)}
+              data-component="Hd2dTownView.Tavern"
+            >
+              <Dices size={16} aria-hidden="true" />
+              {t("game.tavern.open")}
+              <Key name="Y" />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => {
@@ -1158,6 +1195,16 @@ export function Hd2dTownView({
             setShopping(null);
             // a stall is left with its window; a shop is still around the party
             if (!inside) setCounter(null);
+            apiRef.current?.focus();
+          }}
+        />
+      ) : null}
+      {tavern && playing ? (
+        <TavernGames
+          chatId={chatId}
+          title={tavern}
+          onClose={() => {
+            setPlaying(false);
             apiRef.current?.focus();
           }}
         />

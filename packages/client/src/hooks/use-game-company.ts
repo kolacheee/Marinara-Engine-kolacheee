@@ -5,6 +5,8 @@ import type {
   GameRomanceStage,
   GameWorldCalendarMonth,
   StoryQuest,
+  TavernMove,
+  TavernView,
   StoryQuestEnded,
 } from "@marinara-engine/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +19,7 @@ import type {
   GameInventoryStack,
 } from "@marinara-engine/shared";
 import { api } from "../lib/api-client";
+import { gameKeys } from "./use-game";
 export interface CompanyView {
   company: GameCompany;
   reason?: string;
@@ -144,6 +147,29 @@ export function useGameFriends(chatId: string, turnKey: string | null, enabled =
     onSuccess,
   });
   return { ...query, gift, romance };
+}
+
+/** Dice and cards at the inn the party stands in: the table as the server keeps it, and a move at it. */
+export function useTavern(chatId: string) {
+  const client = useQueryClient();
+  const queryKey = ["game-company", chatId, "tavern"];
+  const query = useQuery({
+    queryKey,
+    queryFn: () => api.get<TavernView>(`/game/roster/company/tavern?chatId=${encodeURIComponent(chatId)}`),
+  });
+  const move = useMutation({
+    mutationFn: (played: TavernMove) => api.post<TavernView>("/game/roster/company/tavern", { chatId, move: played }),
+    onSuccess: (view) => {
+      client.setQueryData(queryKey, view);
+      return Promise.all(
+        [["game-inventory", chatId], gameKeys.overworld(chatId), ["chats"]].map((key) =>
+          client.invalidateQueries({ queryKey: key }),
+        ),
+      );
+    },
+    onError: () => client.invalidateQueries({ queryKey }),
+  });
+  return { view: query.data, isError: query.isError, move };
 }
 
 /** Sits the company down: the Engine picks who talks and about what, for the turn that says `said`. */

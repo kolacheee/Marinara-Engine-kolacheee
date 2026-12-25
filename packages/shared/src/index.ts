@@ -389,6 +389,7 @@ export * from "./features/marinara-bestiary-threat.js";
 export * from "./features/marinara-party.js";
 export * from "./features/marinara-vitals.js";
 export * from "./features/game-hurts.js";
+export * from "./features/tavern-games.js";
 export * from "./features/game-companion-roster.js";
 export * from "./features/game-life-skills.js";
 export * from "./features/game-loyalty.js";

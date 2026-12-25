@@ -4,6 +4,7 @@ import { GAME_ROMANCE_STAGES } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import { companyActionSchema, createGameCompany } from "../services/game/game-company.service.js";
+import { createGameTavern } from "../services/game/game-tavern.service.js";
 import { createCompanyTalk } from "../services/game/company-talk.service.js";
 import { GameRouteRefusal } from "../services/game/game-request-results.js";
 export async function gameCompanyRoutes(app: FastifyInstance) {
@@ -73,6 +74,42 @@ export async function gameCompanyRoutes(app: FastifyInstance) {
       ])
       .parse(req.body);
     const result = await friends.romance(chatId, body);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  // Dice and cards at the inn.
+  const tavern = createGameTavern(app.db);
+  app.get("/company/tavern", async (req, reply) => {
+    const { chatId } = z.object({ chatId: z.string().min(1) }).parse(req.query);
+    const result = await tavern.state(chatId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  app.post("/company/tavern", async (req, reply) => {
+    const { chatId, move } = z
+      .object({
+        chatId: z.string().min(1),
+        move: z.discriminatedUnion("kind", [
+          z
+            .object({
+              kind: z.literal("start"),
+              game: z.enum(["dice", "cards"]),
+              stake: z.number().int().min(0),
+              with: z.string().min(1).max(200).optional(),
+            })
+            .strict(),
+          z
+            .object({
+              kind: z.literal("dice"),
+              keep: z.array(z.number().int().min(0).max(5)).min(1).max(6),
+              then: z.enum(["throw", "stop"]),
+            })
+            .strict(),
+          z.object({ kind: z.literal("cards"), then: z.enum(["card", "stop"]) }).strict(),
+          z.object({ kind: z.literal("leave") }).strict(),
+        ]),
+      })
+      .strict()
+      .parse(req.body);
+    const result = await tavern.act(chatId, move);
     return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
   });
   app.post("/company/talk", async (req, reply) => {

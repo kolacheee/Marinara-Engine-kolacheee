@@ -7,6 +7,7 @@
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
 import { GameShop } from "./ShopCounter";
+import { TavernGames } from "./TavernGames";
 import { DoorOpen, Footprints, ShoppingBag, Skull, Sparkles, Users, X } from "lucide-react";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { toast } from "sonner";
@@ -209,6 +210,7 @@ export function WorldOverworld({
   const [selected, setSelected] = useState<string | null>(null);
   /** The town's shop is open over the map. */
   const [shopping, setShopping] = useState(false);
+  const [playing, setPlaying] = useState(false);
   /** Where the view looks, in world pixels; none: at the party. */
   const [walking, setWalking] = useState(false);
   const walkingRef = useRef(false);
@@ -1322,6 +1324,17 @@ export function WorldOverworld({
                     </button>
                   </div>
                 )}
+                {overworld?.lodging?.said && selected === here && (
+                  <button
+                    type="button"
+                    className="gm-button"
+                    disabled={roamHeld}
+                    onClick={() => setPlaying(true)}
+                    data-component="WorldOverworld.Tavern"
+                  >
+                    {t("game.tavern.atInn")}
+                  </button>
+                )}
                 {townJobs.length > 0 && (
                   <div className="gm-cardpart" data-component="WorldOverworld.Jobs">
                     <h4>{t("game.overworld3d.jobs")}</h4>
@@ -1548,6 +1561,9 @@ export function WorldOverworld({
             onCollect={() => void craft({ kind: "collect" })}
             onClose={() => setShopping(false)}
           />
+        )}
+        {playing && chatId && (
+          <TavernGames chatId={chatId} title={t("game.tavern.title")} onClose={() => setPlaying(false)} />
         )}
 
         {/* The places, nearest first: the same choice as the map, by keyboard or for a place off screen. */}
