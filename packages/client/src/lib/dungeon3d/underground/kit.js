@@ -41,8 +41,8 @@ export function kitOf(S) {
   };
   // dwarves of the king's hall cut gold into everything, a poor hold only stone
   // doors in each people's own wood or metal
-  const door = { dwarf_forge: 0x4c3a34, dwarf_king: 0x7a4a2c, dwarf_ice: 0x54606c, drow_spider: 0x3c2c48, drow_lake: 0x2c4a48, drow_fungus: 0x4c5078, drow_terrace: 0x505068, drow_exile: 0x6c5c7c, gnome_gem: 0x5c4068, gnome_clock: 0x7c5434, kobold_dragon: 0x6c2c20, fungus_spore: 0x9c8468, fungus_rot: 0x5c5444, human_street: 0x2c4434, vampire_court: 0x4c1c1c, vampire_bone: 0x4c4034, thieves_den: 0x4c3c30 }[S.id];
-  const metal = ['human_subway', 'human_mine', 'vampire_watch'].includes(S.id) || S.people === 'bunker';
+  const door = { dwarf_forge: 0x4c3a34, dwarf_king: 0x7a4a2c, dwarf_ice: 0x54606c, drow_spider: 0x3c2c48, drow_lake: 0x2c4a48, drow_fungus: 0x4c5078, drow_terrace: 0x505068, drow_exile: 0x6c5c7c, gnome_gem: 0x5c4068, gnome_clock: 0x7c5434, kobold_dragon: 0x6c2c20, fungus_spore: 0x9c8468, fungus_rot: 0x5c5444, human_street: 0x2c4434, vampire_court: 0x4c1c1c, dwarf_grey: 0x3c3c44, water_reef: 0x3c6c74, vampire_bone: 0x4c4034, thieves_den: 0x4c3c30 }[S.id];
+  const metal = ['human_subway', 'human_mine', 'vampire_watch', 'human_machine'].includes(S.id) || S.people === 'bunker';
   K.leaf = metal ? K.steel : door ? dye('wood', door, .7) : S.wealth === 'poor' ? K.old : K.wood; K.metal = metal;
   K.edge = K.rich ? K.trim : K.pale;
   Object.defineProperty(S, 'kit', { value: K, enumerable: false });
@@ -73,7 +73,7 @@ const grown = (P, d) => { const cy = P.reduce((s, p) => s + p[1], 0) / P.length,
 export function frame(W, m, P, t, depth, x = 0, y = 0, z = 0, bevel = .012) {
   const O = grown(P, t); return slab(W, m, O, depth, x, y, z, undefined, bevel, [[...P].reverse()]);
 }
-export const SHAPE_OF = { dwarf: 'heavy', drow: 'pointed', gnome: 'disc', goblin: 'crooked', rat: 'round', fungus: 'round', vampire: 'round', human: 'square', bunker: 'bulkhead' };
+export const SHAPE_OF = { dwarf: 'heavy', drow: 'pointed', gnome: 'disc', goblin: 'crooked', rat: 'round', fungus: 'round', vampire: 'round', human: 'square', bunker: 'bulkhead', water: 'round' };
 
 /** A door in the people's own shape, frame and all; state: 'shut' (default), 'open' (warm light behind), 'boarded'. */
 export function doorway(W, K, w, h, x, z, rnd, { state = 'shut', shape = SHAPE_OF[K.S.people] || 'square', y = 0 } = {}) {

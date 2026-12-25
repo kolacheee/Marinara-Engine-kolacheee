@@ -10,8 +10,9 @@ import { TOWN_PIECES } from './town.js';
 import { HOME_PIECES } from './homes.js';
 import { OWN_PIECES } from './own.js';
 import { ROOM_PIECES } from './rooms.js';
+import { BUNKER_PIECES } from './bunker.js';
 
-const MAKERS = { ...SEWER_PIECES, ...FRONT_PIECES, ...HOME_PIECES, ...TOWN_PIECES, ...OWN_PIECES, ...ROOM_PIECES };
+const MAKERS = { ...SEWER_PIECES, ...FRONT_PIECES, ...HOME_PIECES, ...TOWN_PIECES, ...OWN_PIECES, ...ROOM_PIECES, ...BUNKER_PIECES };
 /** Every piece that is drawn: its kind and cells from the shared list, and its maker. */
 export const PIECES = Object.fromEntries(Object.entries(MAKERS).map(([name, m]) => [name, { ...UNDERGROUND_PIECES[name], ...m }]));
 const dice = (seed) => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
