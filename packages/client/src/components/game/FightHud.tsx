@@ -92,6 +92,7 @@ export function FightPortrait({
             kit,
             creature: (figure && figure.creature.id) || null,
             size: (figure && figure.creature.size) || null,
+            pictureless: true,
             ...telling(combatant.name),
           }}
           fallback={plain}

@@ -9818,6 +9818,7 @@ function GameSurfaceComponent({
           name,
           {
             ...(look ? { look } : {}),
+            ...(said ? { said } : {}),
             ...(names.filter((other) => other === name).length > 1 ? { many: true } : {}),
           },
         ];

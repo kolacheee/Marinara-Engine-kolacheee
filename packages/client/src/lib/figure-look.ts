@@ -20,6 +20,9 @@ export interface FigureLook {
   /** The colour of the panels, stripes and trim on what they wear. */
   trimColor?: string;
   /** The tabard or stole down the front of a robe; a tie or a scarf. */
+  /** A cloak's colour, and a shawl's over other clothes. */
+  cloakColor?: string;
+  wrapColor?: string;
   frontColor?: string;
   /** What goes round the waist or over the shoulder in a colour of its own. */
   belt?: string;
@@ -77,7 +80,7 @@ const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:iron|dark|steel|slate)[ -]gr[ae]y\b/, "#76767c"],
   [/\b(?:gr[ae]y|silver|gr[ae]ying|salt[ -]and[ -]pepper|steel)\b/, "#a8a4a4"],
   [/\b(?:platinum|ash|white|pale)[- ]{1,2}blond\w*|\bplatinum\b/, "#e6d8b4"],
-  [/\b(?:blond\w*|golden|honey|sandy|flaxen|straw)\b/, "#d8b060"],
+  [/\b(?:blond\w*|gold(?:en)?|honey|sandy|flaxen|straw)\b/, "#d8b060"],
   [/\b(?:light brown|mousy|chestnut|caramel)\b/, "#7e4e2e"],
   [/\b(?:brown|brunette|chocolate)\b/, "#5a3a28"],
   [/\b(?:black|raven|jet|ebony|dark)\b/, "#2c2630"],
@@ -165,6 +168,7 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:vest|jerkin)\b/, "vest"],
   [/\b(?:armou?r)\b/, "armor"],
   [/\b(?:shirt|blouse)\b/, "shirt"],
+  [/\b(?:linens?|homespun)\b(?! (?:closet|sheets?|bandages?|cap|bag|sack)\b)/, "shirt"],
 ];
 const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:jian|straight sword)\b/, "jian"],
@@ -271,6 +275,8 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\b(?:messy|tousled|unruly|shaggy|scruffy|mop)\b/, "shag", "tousled"],
   [/\b(?:long|flowing|waist-length|shoulder-length)\b/, "long", "tied"],
 ];
+const CLOAK = /\b(?:cloak|cape|mantle)\b/;
+const WRAP = /\bshawl\b/;
 const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:glasses|spectacles)\b/, "glasses"],
   [/\bscarf\b/, "scarf"],
@@ -279,7 +285,8 @@ const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bback ?pack\b/, "backpack"],
   [/\b(?:satchel|messenger bag)\b/, "satchel"],
   [/\bheadphones\b/, "headphones"],
-  [/\b(?:cloak|cape)\b/, "cloak"],
+  [CLOAK, "cloak"],
+  [WRAP, "wrap"],
   [/\bapron\b/, "apron"],
 ];
 const MARKS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -292,7 +299,7 @@ const MARKS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 /** People of everyday work, who go in the clothes of the town with no staff or sword in hand... */
 const TRADE =
-  /\b(?:farmer|trader|crafter|healer|labou?rer|weaver|woodcutter|baker|cook|miller|tailor|seamstress|carpenter|mason|potter|fisher(?:man|woman)?|shepherd|innkeeper|barkeep|clerk|scribe|porter|carter|dockhand|docker|gardener|herder|brewer|butcher|cobbler|laundress|maid|servant|peddler|merchant|shopkeeper|grocer|teacher|midwife|miner|smith|blacksmith|mechanic|driver|waiter|waitress|nurse|secretary|musician|singer)\b/;
+  /\b(?:farmer|trader|crafter|healer|labou?rer|weaver|woodcutter|baker|cook|miller|tailor|seamstress|carpenter|mason|potter|fisher(?:man|woman)?|shepherd|innkeeper|barkeep|clerk|scribe|porter|carter|dockhand|docker|gardener|herder|brewer|butcher|cobbler|laundress|maid|servant|peddler|merchant|shopkeeper|grocer|teacher|midwife|miner|smith|blacksmith|mechanic|driver|waiter|waitress|\w+wife|nurse|secretary|musician|singer)\b/;
 /** ...unless they are more than that. */
 const ARMED =
   /\b(?:guard|soldier|knight|mercenary|fighter|warrior|hunter|ranger|mage|wizard|sorcer\w+|witch|priest\w*|assassin|sellsword|adventurer)\b/;
@@ -523,14 +530,19 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     look.hat = hat[1];
     look.hatColor = coloured(clauses, hat[0], CLOTH);
   }
-  const extras = EXTRAS.filter(([words]) => words.test(said)).map(([, part]) => part);
+  look.cloakColor = coloured(clauses, CLOAK, CLOTH);
+  // a shawl is worn over the other clothes, unless it is all that was told
+  if (look.top !== "shawl") look.wrapColor = coloured(clauses, WRAP, CLOTH);
+  const extras = EXTRAS.filter(
+    ([words, part]) => words.test(said) && part !== look.top && !(part === "wrap" && look.top === "shawl"),
+  ).map(([, part]) => part);
   if (extras.length) look.extras = extras;
   look.arm = ARMS.find(([words]) => words.test(said))?.[1];
   // somebody told with a spear or a bow is more than their trade; a smith's hammer or a cook's knife is part of it
   const trade = !look.arm || /^(?:axe|hammer|dirk|club|staff)$/.test(look.arm);
   if (
     trade &&
-    TRADE.test(said) &&
+    (TRADE.test(said) || extras.includes("apron")) &&
     !ARMED.test(said) &&
     !/^(?:plate|cuirass|mail|armor|leatherarmor|lamellar)$/.test(look.top ?? "")
   )

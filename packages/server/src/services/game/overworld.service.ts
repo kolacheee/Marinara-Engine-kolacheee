@@ -1329,11 +1329,7 @@ export function createOverworld(db: DB) {
         good.said = worldHomeSaid(good.price, money.family);
       }
     // what the party's purses hold, so the card can say a good is out of reach before the party tries
-    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
-    const purse = gameHomePayers(stacks).reduce(
-      (sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family),
-      0,
-    );
+    const purse = pursesWorth(meta, money.family);
     return {
       town,
       money,
@@ -1344,6 +1340,20 @@ export function createOverworld(db: DB) {
       purse,
       purseSaid: worldHomeSaid(purse, money.family, true),
     };
+  }
+
+  type MoneyFamily = NonNullable<Awaited<ReturnType<typeof gameHomeMoney>>>["family"];
+  /** What the party's purses hold together. */
+  function pursesWorth(meta: Record<string, unknown>, family: MoneyFamily): number {
+    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+    return gameHomePayers(stacks).reduce((sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, family), 0);
+  }
+
+  async function partyPurse(chatId: string, meta: Record<string, unknown>) {
+    const money = await gameHomeMoney(db, chatId);
+    if (!money) return undefined;
+    const value = pursesWorth(meta, money.family);
+    return { value, said: worldHomeSaid(value, money.family, true) };
   }
 
   function overworldSupplyChips(
@@ -2987,7 +2997,8 @@ export function createOverworld(db: DB) {
                 : {}),
               supplyShop: shop?.goods ?? [],
               ...(shop?.dearth ? { dearth: shop.dearth.kind } : {}),
-              supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
+              // (the menu's header has it out in the wild too)
+              supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : await partyPurse(chatId, meta),
               supplyMoney: shop?.money.family,
             }))),
             ...(await overworldOnlineShop(chatId, meta, world).then((shop) =>

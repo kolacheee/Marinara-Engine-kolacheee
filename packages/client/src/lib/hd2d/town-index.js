@@ -258,14 +258,19 @@ export function homeLots(index, homes, chron = null, taken = []) {
  *  clinic and a council hall were told of and the party stayed on the street): the nearest planned building of its kind
  *  nobody else has, else a free house by the main streets, the same one for the same words. Whether the words mean a
  *  building at all is asked first (isToldBuilding, lib/town-told.ts). */
+const DWELLING = /\b(cottage|cabin|hut|farmhouse|homestead|homes?|dwelling|bedroom|sick-?room|apartment|flat)\b/i;
 export function toldDoor(index, words, taken, chron = null) {
   const name = String(words).trim().toLowerCase();
-  const want = WANTS.find(([w]) => w.test(name));
+  // somebody's cottage is a house where people live, off the main streets, and no shop or hall (Sonnet fantasy playtest,
+  // 2026-12-25: a sick-room in a cottage had a counter)
+  const lived = DWELLING.test(name);
+  const want = !lived && WANTS.find(([w]) => w.test(name));
   const great = want && index.greats.find((g) => !taken.has(g.key) && !g.ruin && want[1].test(g.type));
   if (great) return great.key;
   const free = index.lots.filter((l) => !taken.has(l.key) && !lotFate(index.spec.seed, chron, l) && !(chron?.owned || []).includes(l.plot));
   const main = free.filter((l) => ['square', 'main', 'market'].includes(l.street));
-  const near = (main.length ? main : free).slice(0, 12);
+  const homes = lived ? free.filter((l) => !['square', 'main', 'market'].includes(l.street) && ['common', 'poor', 'cottage'].includes(l.dist)) : [];
+  const near = (homes.length ? homes : main.length ? main : free).slice(0, 12);
   let h = 5381; for (const c of name) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0;
   return near.length ? near[h % near.length].key : null;
 }

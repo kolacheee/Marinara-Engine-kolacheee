@@ -137,6 +137,9 @@ const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap
   };
 };
 
+/** Houses people live in, by the story's words for them (DWELLING in lib/hd2d/town-index.js). */
+const LIVED_IN = /\b(cottage|cabin|hut|farmhouse|homestead|homes?|dwelling|bedroom|sick-?room|apartment|flat)\b/iu;
+
 /** Houses where people sit down to dice and cards. */
 const TAVERN_WORDS =
   /\b(inns?|taverns?|pubs?|bars?|saloons?|alehouses?|teahouses?|cantinas?|casinos?|speakeas\w*|lounges?|clubs?|gambling|wine ?house)\b/iu;
@@ -664,15 +667,18 @@ export function Hd2dTownView({
           },
           onEnter: (door) => {
             setInside(true);
+            const toldAs = readToldDoors(chatId, settlementId).find(([key]) => key === door.key);
             setIndoors(
               live.current.town?.buildings.find((each) => each.id === placingRef.current?.byKey.get(door.key))?.name ??
-                readToldDoors(chatId, settlementId).find(([key]) => key === door.key)?.[1] ??
+                toldAs?.[1] ??
                 counterName(door),
             );
             offerHome(door);
             openHome(door);
-            // (a building the story names a shop has a counter too, whatever house it stands in)
-            const sells = !door.owned && !door.empty && (door.shop || SHOP_WORDS.test(counterName(door)));
+            // (a building the story names a shop has a counter too, whatever house it stands in,
+            // and one it names somebody's cottage has none)
+            const livedIn = !!toldAs && LIVED_IN.test(toldAs.slice(1).join(" "));
+            const sells = !door.owned && !door.empty && !livedIn && (door.shop || SHOP_WORDS.test(counterName(door)));
             setCounter(sells ? counterName(door) : null);
             setTavern(
               !door.owned && !door.empty && (door.inn || TAVERN_WORDS.test(counterName(door)))

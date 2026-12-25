@@ -11,6 +11,7 @@ import {
   lookTold,
   tell,
   toldFem,
+  spokenName,
   toldLook,
 } from "../../../packages/client/src/lib/told-look.js";
 
@@ -205,4 +206,26 @@ assert.doesNotMatch(
   ) ?? "",
   /"fem":true|woman|shawl/u,
 );
+
+// A Sonnet high fantasy game (2026-12-25): cloaks and shawls have a colour of their own...
+const elowen = figureLook(
+  "Sex: female. Hair: long silver-white braid. Clothes: a deep crimson travelling cloak, brown leather bracers, a charcoal tunic and black riding boots.",
+);
+assert.equal(elowen.extras?.includes("cloak"), true);
+assert.notEqual(elowen.cloakColor, undefined);
+assert.notEqual(elowen.cloakColor, elowen.topColor);
+// ...a foe's picture and words say who it is, article or not...
+const dancer = foeLook(
+  "Rosai dancer",
+  [],
+  foeWords("\u{1F57A} gold-haired barefoot fae youth in loose white linen, no shadow"),
+);
+assert.deepEqual([dancer?.fem, dancer?.hairColor !== undefined, dancer?.top], [false, true, "shirt"]);
+// ...and whoever goes by no name is the last one the text brought in, and has a name once they say it.
+const millwife = "Millwife of the unmapped holding";
+const yard = `The gate stands open. In the yard of the largest cottage, a broad woman in a sacking apron has stopped dead with a bucket in each hand. The geese go quiet.\n[${millwife}] [main] [determined]: "Bring the big lad inside." Her voice cracks once. "Gerra Hollin. That's my name. You can have it for nothing."`;
+const gerra = figureLook(toldLook(millwife, [yard]));
+assert.deepEqual([gerra?.fem, gerra?.build], [true, "wide"]);
+assert.equal(spokenName(millwife, [yard]), "Gerra Hollin");
+assert.equal(spokenName("Gerra", [yard]), undefined);
 console.log("figure-look: ok");
