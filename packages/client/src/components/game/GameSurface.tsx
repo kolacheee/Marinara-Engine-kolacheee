@@ -337,6 +337,7 @@ import {
   marinaraClass,
   marinaraGameItemPlace,
   marinaraPartyFighter,
+  type MarinaraArchetype,
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
@@ -835,6 +836,8 @@ type GamePartyMemberInfo = {
   partySprite?: unknown;
   /** What the card says they look like, for their 3D figure. */
   about?: string;
+  /** The class tree picked on their card for Classic games. */
+  classicTree?: MarinaraArchetype;
   /** What they have equipped (lib/equipped-weapon.ts), for their figure to hold. */
   weapon?: EquippedWeapon;
   /** The tamed beast at their side (lib/tamed-beast.ts). */
@@ -2435,6 +2438,7 @@ interface GameSurfaceProps {
     avatarCrop?: AvatarCrop | null;
     combatIcon?: CombatIconChoice | null;
     partySprite?: unknown;
+    classicTree?: MarinaraArchetype;
     nameColor?: string;
     dialogueColor?: string;
     rpgStats?: import("@marinara-engine/shared").RPGStatsConfig;
@@ -9474,6 +9478,7 @@ function GameSurfaceComponent({
             avatarCrop: c.avatarCrop ?? fromMap?.avatarCrop ?? null,
             combatIcon: c.combatIcon ?? null,
             partySprite: c.partySprite,
+            classicTree: c.classicTree,
             about: c.appearance?.trim() || c.description,
             nameColor: fromMap?.nameColor,
             dialogueColor: fromMap?.dialogueColor,
@@ -9504,6 +9509,7 @@ function GameSurfaceComponent({
           avatarCrop: personaInfo.avatarCrop ?? null,
           combatIcon: personaInfo.combatIcon ?? null,
           partySprite: personaInfo.partySprite,
+          classicTree: personaInfo.classicTree,
           about: personaInfo.appearance?.trim() || personaInfo.description,
           nameColor: personaInfo.nameColor,
           dialogueColor: personaInfo.dialogueColor,
@@ -9531,13 +9537,16 @@ function GameSurfaceComponent({
     // A tamer's beast and what everybody fights with are on their game cards, or in their bags.
     const bags = normalizeGameInventoryStacks(chatMeta.gameInventory);
     const cards = Array.isArray(chatMeta.gameCharacterCards) ? (chatMeta.gameCharacterCards as StoredMenuCard[]) : [];
+    const classic = config?.marinaraClasses === true && chatMeta.gameRuleset == null;
     return baseMembers.map((member) => {
       const name = member.name.toLowerCase();
-      const stored = cards.find((card) => String(card.name).toLowerCase() === name)?.marinara;
+      const card = cards.find((each) => String(each.name).toLowerCase() === name);
+      const stored = card?.marinara;
       const weapon = equippedWeapon(
         stored,
         bags.filter((stack) => (stack.holder ? stack.holder.toLowerCase() === name : member.id.startsWith("persona:"))),
         peopleKit,
+        classic ? { card: card as { class?: string } | undefined, tree: member.classicTree } : undefined,
       );
       const beast = tamedBeast(stored);
       return { ...member, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
@@ -16427,7 +16436,7 @@ function GameSurfaceComponent({
                   <div
                     className={cn(
                       "pointer-events-none absolute left-3 z-30 max-w-[70%]",
-                      overhaulActive ? "top-24" : "top-14",
+                      overhaulActive ? "gm-storyclocks top-24" : "top-14",
                     )}
                   >
                     <StoryClockStrip clocks={storyClocks} />

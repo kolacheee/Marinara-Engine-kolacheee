@@ -1,5 +1,6 @@
 // A party member's 3D figure wears what their card says (packages/client/src/lib/figure-look.ts).
 import assert from "node:assert/strict";
+import { equippedWeapon } from "../../../packages/client/src/lib/equipped-weapon.js";
 import { figureLook, figureLookQuery } from "../../../packages/client/src/lib/figure-look.js";
 import { aboutWithStory, foeLook, toldFem, toldLook } from "../../../packages/client/src/lib/told-look.js";
 
@@ -118,3 +119,26 @@ assert.deepEqual([livia.fem, livia.build, livia.hair], [true, "wide", "none"]);
 assert.equal(toldLook("Livia", ['A heavyset man leaves. You step up to the desk.\n[Livia]: "Papers."']), "");
 
 console.log("figure-look: ok");
+// Sashes and belts are drawn in their own colour, and a hood doesn't colour the shirt (Sonnet fantasy playtest, 2026-12-25).
+const monk = figureLook("A bearded man in grey robes with a blue sash.");
+assert.deepEqual([monk.beard, monk.belt, monk.beltColor], ["full", "sash", "#40618f"]);
+assert.equal(figureLook("A crimson sash across his chest.").belt, "chestsash");
+assert.equal(figureLook("She wears a white shirt with a yellow belt.").belt, "belt");
+const hooded = figureLook("She wears a hood of green wool over auburn hair.");
+assert.deepEqual(
+  [hooded.hat, hooded.hatColor, hooded.hairColor, hooded.topColor],
+  ["hood", "#5a8458", "#a5522c", undefined],
+);
+const borran = figureLook(
+  "Sex: male. Hair: bald head with a long iron-grey beard in two braids. Clothes: a rust-red padded gambeson, a steel breastplate, black trousers.",
+);
+assert.deepEqual([borran.hair, borran.beard, borran.top, borran.topColor], ["none", "long", "cuirass", "#8f4a34"]);
+assert.equal(figureLook("She wears a grey coat and tall black boots.").height, undefined);
+assert.equal(figureLook("A priest in a blue robe with a white tabard.").frontColor, "#e6e2d8");
+// Before their first fight somebody holds what their class will give them, not a stranger's bow.
+assert.equal(equippedWeapon(undefined, [], "high_fantasy", { card: { class: "Knight" } })?.kind, "spear");
+assert.equal(
+  equippedWeapon(undefined, [], "high_fantasy", { card: { class: "Knight" }, tree: "marksman" })?.kind,
+  "bow",
+);
+assert.equal(equippedWeapon(undefined, [], "high_fantasy"), undefined);

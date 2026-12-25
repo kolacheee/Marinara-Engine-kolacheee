@@ -70,10 +70,12 @@ export function cleanRecipe(x) {
   for (const k in FACE_NUM) { const n = within(F[k], FACE_NUM[k]); if (n !== undefined) face[k] = n; } for (const k of FACE_COL) if (typeof F[k] === 'string' && HEX.test(F[k])) face[k] = F[k].toLowerCase(); face.lashes = F.lashes === true; if (FLUSH.includes(F.blush)) face.blush = F.blush;
   const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, shape: x.kid !== true && (x.fem === true ? WOMEN : MEN).includes(x.shape) ? x.shape : null, race: typeof x.race === 'string' && Object.keys(PEOPLES).includes(x.race) ? x.race : null, parts, col, face, pose: POSE_NAMES.includes(x.pose) ? x.pose : PLAIN_POSE, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02) };
 }
-const PLAIN = { skin: '#efc39c', hair: '#3c2a24', tip: '#6a4a3a', top: '#546c86', trim: '#e0d8c8', bottom: '#4a4650', shoe: '#33303a', accent: '#c05a40', linen: '#ece6da', leather: '#4a3a32', wood: '#8a6440', metal: '#c0c6ce', horn: '#d8cbb0', fur: '#8a6a4c', inner: '#e8cdb8', glow: '#f0e0a0', dark: '#322a30' };
+const PLAIN = { skin: '#efc39c', hair: '#3c2a24', tip: '#6a4a3a', top: '#546c86', trim: '#e0d8c8', bottom: '#4a4650', shoe: '#33303a', accent: '#c05a40', linen: '#ece6da', leather: '#4a3a32', wood: '#8a6440', metal: '#c0c6ce', horn: '#d8cbb0', fur: '#8a6a4c', inner: '#e8cdb8', glow: '#f0e0a0', dark: '#322a30', sash: '#9a3c3c' };
 
 const SKIRTS = words('dressy pleats midi pencil tassel robeskirt qun skirt hem gown robe robes techskirt starskirt ragskirt wrapped'), TUCKED = words('sweater striped tee hoodie techjacket meshvest bodysuit puffer layered ragvest'), LONG = /^top:(gown|vest|coat|longcoat|trench|furcoat|tunic|doublet)$/;
 /** hats that sit over the hair without pressing it flat */
+/** hats all the hair goes into, but for what shows round the face */
+const TUCKING = words('hood cowl'), HANGS = { plait: 'hair:underplait', underplait: 'hair:underplait', braids: 'hair:underbraids', underbraids: 'hair:underbraids', boxbraids: 'hair:underbraids' };
 const LOOSE = words('headset visor halfmask headband guan gogglesup facecloth skullmask ragwrap gasmask');
 /** hats that leave no hair to be seen */
 const COVER = words('riothelm marinehelm greathelm executioner balaclava coif');
@@ -88,7 +90,7 @@ const inside = (parts, kind) => parts.find((x) => x.startsWith(kind + ':'))?.sli
 export function figureOf(recipe) {
   const R = recipe, lower = placed(R.parts, 'lower'), skull = placed(R.parts, 'head') ?? placed(R.parts, 'bones'), hat = inside(R.parts, 'hat'), bottom = lower ? null : inside(R.parts, 'bottom'), legless = lower === 'kin:snakebody' || lower === 'kin:fishbody', skirted = legless || SKIRTS.includes(bottom), beast = !!placed(R.parts, 'head');
   const parts = R.parts.filter((x) => x !== skull && !(COVER.includes(hat) && x.startsWith('hair:')) && !(beast && (PLACE[x] === 'bones' || PLACE[x] === 'nose' || x.startsWith('beard:'))) && !(lower && /^bottom:|^extra:(apron|work)$/.test(x)))
-    .map((x) => (hat && !LOOSE.includes(hat) && x.startsWith('hair:') ? x + '~hat' : skirted && TUCKED.some((t) => x === 'top:' + t) ? x + '~tuck' : lower && LONG.test(x) ? (R.fem ? 'top:bodice' : 'top:jerkin') : x));
+    .map((x) => (TUCKING.includes(hat) && x.startsWith('hair:') ? (HANGS[x.slice(5)] ?? 'hair:under') : hat && !LOOSE.includes(hat) && x.startsWith('hair:') ? x + '~hat' : skirted && TUCKED.some((t) => x === 'top:' + t) ? x + '~tuck' : lower && LONG.test(x) ? (R.fem ? 'top:bodice' : 'top:jerkin') : x));
   if (lower === 'kin:snakebody' && parts.some((x) => /^top:(bodice|jerkin)$/.test(x))) parts.push('kin:sash');
   parts.unshift(skull ?? (R.bare || placed(R.parts, 'ears') ? 'head:bare' : 'head'));
   const col = []; for (const k of COLOURS) col[SLOT[k]] = R.col[k]; const how = holds(parts), armed = parts.some((x) => GEAR.arms.includes(x.slice(6)) && x.startsWith('extra:')), basket = parts.includes('extra:basket');
