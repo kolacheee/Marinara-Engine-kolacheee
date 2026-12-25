@@ -1,8 +1,11 @@
 // Puts the dungeons a reply made up on the party's map (shared story-dungeons.ts): one it tells of
 // (`[map: found ...]`), or one it took the party into that the world does not have (`[map: name="..."]`).
 import {
+  dungeonSetForPlace,
+  gameWorldKitFromMetadata,
   readGameDungeonTags,
   withWorldStoryDungeons,
+  worldKitArtFamily,
   worldDungeonNear,
   worldDungeonStaysInTown,
   worldIsSite,
@@ -11,6 +14,7 @@ import {
   worldSeenMark,
   worldStoryDungeonSpot,
   worldStoryDungeonsWith,
+  type GameDungeonTag,
   type GameWorld,
   type WorldPoint,
   type WorldStoryDungeon,
@@ -28,6 +32,19 @@ const storedDungeons = (meta: Record<string, unknown>) => {
   return Array.isArray(kept) ? (kept as WorldStoryDungeon[]) : [];
 };
 
+/** Places a reply noted as a fact of the world that are ones to go down into by their name: told of all the same (Sonnet
+ *  fantasy playtest, 2026-12-25: a carter's Gallowmere Cairn was `[world: fact="place"]` and never on the map). */
+function notedDungeons(reply: string, family: string | undefined): GameDungeonTag[] {
+  return [...reply.matchAll(/\[world:([^[\]]*)\]/giu)].flatMap(([, body]) => {
+    const value = (key: string) => body!.match(new RegExp(`\\b${key}\\s*=\\s*"([^"]{1,80})"`, "iu"))?.[1]?.trim();
+    const name = value("name");
+    if (value("fact")?.toLowerCase() !== "place" || value("result") === "refused" || !name) return [];
+    if (!dungeonSetForPlace({ name }, family) || worldDungeonStaysInTown(name, undefined)) return [];
+    const near = value("in");
+    return [{ reveal: true as const, name, found: near ? { near } : {} }];
+  });
+}
+
 /** Keeps what a saved reply says of dungeons, and returns the game's stored world as it then is, or null when nothing
  *  changed. What an earlier telling of the same reply added goes with it, and so does what a deleted reply added. */
 export async function keepStoryDungeons(
@@ -39,7 +56,12 @@ export async function keepStoryDungeons(
   if (!chat) return null;
   const meta = parseMeta(chat.metadata);
   if (!meta.gameWorld) return null;
-  const tags = readGameDungeonTags(input.reply).filter((tag) => !tag.leave && (!tag.reveal || !!tag.found));
+  const said = readGameDungeonTags(input.reply).filter((tag) => !tag.leave && (!tag.reveal || !!tag.found));
+  const noted = notedDungeons(input.reply, worldKitArtFamily(gameWorldKitFromMetadata(meta) ?? undefined));
+  const tags = [
+    ...said,
+    ...noted.filter((tag) => !said.some((other) => !tag.leave && !other.leave && same(tag.name, other.name))),
+  ];
   const before = storedDungeons(meta);
   if (!tags.length && !before.length) return null;
 

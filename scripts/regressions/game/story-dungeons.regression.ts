@@ -75,6 +75,16 @@ try {
     assert.ok(worldTrip(now, town.id, throat!.id)!.days > 0, `${id}: a trip leads there`);
     assert.equal(now.world.places.length, first.world.places.length + 1, "the rest of the world stands");
 
+    // One only noted as a fact of the world is told of too; an inn is not one.
+    const noted = await tell(
+      `[world: fact="place" name="Gallowmere Cairn" in="${town.name}" result="ok"] [world: fact="place" name="The Grey Goose" in="${town.name}" result="ok"]`,
+    );
+    assert.deepEqual(
+      (await dungeons()).map((place) => place.name),
+      ["The Pale Throat", "Gallowmere Cairn"],
+    );
+    await keepStoryDungeons(db, { chatId: chat.id, messageId: noted, reply: "Nothing." });
+
     // Told again it stays; the same reply told without it takes it away.
     await keepStoryDungeons(db, { chatId: chat.id, messageId: quest, reply: '[map: found name="the pale throat"]' });
     assert.deepEqual((await dungeons())[0]?.at, throat!.at);

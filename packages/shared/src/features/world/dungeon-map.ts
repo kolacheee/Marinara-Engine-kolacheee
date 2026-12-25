@@ -1119,14 +1119,14 @@ export function dungeonWayOutId(set: DungeonSet | undefined): DungeonWayOutId {
  *  a shop. Station words only in a science fiction setting, and only for a station that is a ruin or a
  *  shelter: a research station or a maglev station in town is a building like any other. */
 const PLACE_CORE =
-  /\b(caves?|caverns?|grotto|grottoes|mines?|mineshaft|crypts?|tombs?|catacombs?|barrows?|ossuary|mausoleum|sewers?|cisterns?|tunnels?|undercroft|ruins?|ruined|dungeons?|labyrinth|oubliette|warrens?|lairs?|delve)\b/u;
+  /\b(caves?|caverns?|grotto|grottoes|mines?|mineshaft|crypts?|tombs?|catacombs?|barrows?|cairns?|kurgans?|necropolis|ossuary|mausoleum|sewers?|cisterns?|tunnels?|undercroft|ruins?|ruined|dungeons?|labyrinth|oubliette|warrens?|lairs?|delve)\b/u;
 const SHELTER_CORE = /\b(derelict|bunkers?|hangars?|orbital|space station)\b/u;
 /** Of a place to go down into, the look its words give, in the order they are read; else by its kind. */
 const PLACE_LOOKS: ReadonlyArray<[RegExp, string]> = [
   [/\b(lava|magma|volcanic|volcano|molten)\b/u, "cave_lava"],
   [/\b(ice|icy|frozen|glacier)\b/u, "cave_ice"],
   [/\b(crystal|crystals|crystalline|geode)\b/u, "cave_crystal"],
-  [/\b(crypts?|tombs?|catacombs?|barrows?|ossuary|mausoleum)\b/u, "dungeon_crypt"],
+  [/\b(crypts?|tombs?|catacombs?|barrows?|cairns?|kurgans?|necropolis|ossuary|mausoleum)\b/u, "dungeon_crypt"],
   [/\b(sewers?|cisterns?|tunnels?|undercroft)\b/u, "dungeon_sewer"],
   [/\b(ruins?|ruined)\b/u, "dungeon_temple"],
   [/\b(dungeons?|labyrinth|oubliette)\b/u, "dungeon_crypt"],
