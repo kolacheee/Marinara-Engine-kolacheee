@@ -2,7 +2,7 @@
 // A party member's 3D figure, in towns, rooms, dungeons and on the map: the person put together on their card, or one of the
 // setting's own four when the card has no sprite.
 import * as THREE from 'three';
-import { castFigure } from './cast.js';
+import { castFigure, KNIGHT } from './cast.js';
 import { Mover, poseAt, stand } from './motion.js';
 import { Solo } from './folk.js';
 import { inColours, inGear, splitGear } from './colours.js';
@@ -12,7 +12,7 @@ import { figureOf, readRecipe } from './recipe.js';
 import './life.js';
 
 const STOCK = /party-sprites\/(\w+)\/([0-3])\.png(?:\?who=([^&#]+)(?:&look=([^&#]+))?)?$/;
-export const isStock = (png) => STOCK.test(png ?? '');
+export const isStock = (sheet) => STOCK.test(splitGear(sheet)[0] ?? '');
 /** what the member's card says they look like (lib/figure-look.ts), or null */
 const lookOf = (s) => { try { const L = s ? JSON.parse(decodeURIComponent(s)) : null; return L && typeof L === 'object' ? L : null; } catch { return null; } };
 const named = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
@@ -21,7 +21,9 @@ const HOLD = ['spear', 'book', 'one', 'staff'];
 
 /** One of the fantasy four with the same ways to move as everyone made of parts (folk.js Solo). */
 export class Cast {
-  constructor(i) { this.root = new THREE.Group(); this.figure = castFigure(i); this.root.add(this.figure); this.mover = new Mover(HOLD[i % 4], { small: [1, .55, 1, .6][i % 4], sheathed: i % 4 === 2 }); this.who = { tall: 1 }; this.update(0); }
+  /** dye: { colours, gear } of a leader without a card (colours.js splitGear): only the knight can wear them */
+  constructor(i, dye) { const C = dye?.colours, own = i ? null : { ...(C ? { top: C.main, ...(C.mark ? {} : { trim: C.second }) } : {}), ...Object.fromEntries(Object.keys(KNIGHT).filter((k) => dye?.gear?.[k]).map((k) => [k, dye.gear[k]])) }; this.dyed = i ? null : { ...KNIGHT, ...own };
+    this.root = new THREE.Group(); this.figure = castFigure(i, undefined, own && Object.keys(own).length ? this.dyed : undefined); this.root.add(this.figure); this.mover = new Mover(HOLD[i % 4], { small: [1, .55, 1, .6][i % 4], sheathed: i % 4 === 2 }); this.who = { tall: 1 }; this.update(0); }
   update(dt, speed = 0) { this.show(this.mover.update(dt, speed), Math.min(1, speed * .4), this.mover.stride); }
   show(P, wind = 0, phase = 0) { const f = this.figure, J = f.userData.J, M = this.mover; stand(f, P); if (J.gripR) J.gripR.scale.setScalar(M.ready || M.move ? 1 : .001); f.position.copy(f.userData.rig.all); f.quaternion.copy(f.userData.rig.q); f.userData.wind = [0, -.05 - .2 * wind, .18 + .55 * wind, wind > .3 ? phase % 1 : this.mover.t * .25]; }
   /** where a joint is just now, in the figure's own space */
@@ -37,7 +39,7 @@ const IDLE = { free: ['stretch', 'listen', 'tell', 'floor', 'laugh', 'listen'], 
 export function standIn(sheet) {
   const [png, dye] = splitGear(sheet);
   const made = readRecipe(png), m = made ? [png, '', String(made.parts.length % 4)] : png && STOCK.exec(png); if (!m || !(made || m[1] === 'high_fantasy' || PARTIES[m[1]])) return null;
-  const own = !made && m[3], F = made ? new Solo(dye ? inGear(inColours(figureOf(made), dye.colours), dye.gear) : figureOf(made)) : own ? companionFigure(m[1], named(own), undefined, lookOf(m[4])) : m[1] === 'high_fantasy' ? new Cast(+m[2]) : partyFigure(m[1], +m[2]), root = F.root, M = F.mover, busy = m[1] === 'high_fantasy' && !own ? +m[2] !== 2 : !!M && !['none', undefined].includes(M.held), I = { root, figure: F, turn: 0, speed: 0, still: 0, next: 16 + +m[2] * 7, round: +m[2] };
+  const own = !made && m[3], F = made ? new Solo(dye ? inGear(inColours(figureOf(made), dye.colours), dye.gear) : figureOf(made)) : own ? companionFigure(m[1], named(own), undefined, lookOf(m[4])) : m[1] === 'high_fantasy' ? new Cast(+m[2], dye) : partyFigure(m[1], +m[2], undefined, (who) => (dye ? inGear(inColours(who, dye.colours), dye.gear) : who)), root = F.root, M = F.mover, busy = m[1] === 'high_fantasy' && !own ? +m[2] !== 2 : !!M && !['none', undefined].includes(M.held), I = { root, figure: F, turn: 0, speed: 0, still: 0, next: 16 + +m[2] * 7, round: +m[2] };
   /** standing about for long: a while of something, then a while of nothing */
   const idle = (dt, walks) => { if (!M?.keep) return; if (walks) { if (I.still > 0 && M.rest === I.doing && I.doing) M.keep(null); I.doing = null; I.still = 0; I.next = 16 + +m[2] * 7; return; }
     I.still += dt; if (I.still < I.next) return; const list = made ? (busy ? F.who.also.filter((x) => x === 'laugh') : F.who.also.filter((x) => x !== 'floor' || !(F.who.skirted || F.who.planted))) : busy ? IDLE.full : F.who?.skirted ? IDLE.free.filter((x) => x !== 'floor') : IDLE.free, name = I.doing || !list.length ? null : list[I.round++ % list.length]; if (I.doing && M.rest !== I.doing) { I.doing = null; return; } M.keep(name); I.doing = name; I.next = I.still + (name === 'floor' ? 24 : name === 'stretch' ? 4.2 : name === 'laugh' ? 3.7 : name ? 9 : 12); };

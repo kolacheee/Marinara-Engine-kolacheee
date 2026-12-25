@@ -48,4 +48,4 @@ export const PARTIES = {
     one({ eye: 'almond', lashes: 1, pupil: 'soft', iris: IRISES.umber, size: .09, shadow: '#c06058', shadowK: .5, brow: 'soft', nose: 'point', mouth: 'bow', lip: '#c03840', lipstick: .75, mark: 'seal', paint: '#c83a40', chin: -.1, flush: .5 }, .93, .97, 'still2', { hair: 'coiled', top: 'ruqun', bottom: 'qun', extra: ['gauze'] }, { skin: '#f6d3b4', hair: '#241f28', tip: '#443a4a', top: '#4e8a5c', trim: '#d05038', bottom: '#78ac80', accent: '#c84a38', linen: '#f2ece0', metal: '#d8b050', shoe: '#e4dccc' }, { skirted: true }),
   ],
 };
-export const partyFigure = (folder, i, q) => new Solo(PARTIES[folder][i], { q });
+export const partyFigure = (folder, i, q, dyed = (who) => who) => new Solo(dyed(PARTIES[folder][i]), { q });

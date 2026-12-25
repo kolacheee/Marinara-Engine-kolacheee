@@ -110,7 +110,17 @@ export function PartySpriteProvider({
         // A leader without a card is the setting's own hero; one with a name is somebody from the start, or they would
         // turn into somebody else with the first word the story tells of their looks.
         const own = slot > 0 || member.id !== "persona:default";
-        return defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL, own ? member.name : "", look);
+        const art = defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL, own ? member.name : "", look);
+        // the setting's hero has no look of their own to carry the colors in
+        return own
+          ? art
+          : {
+              ...art,
+              pack: {
+                ...art.pack,
+                sheets: art.pack.sheets.map((sheet) => ({ ...sheet, png: withGear(sheet.png, member.look) })),
+              },
+            };
       }),
     [members, kitId],
   );

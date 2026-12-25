@@ -10,6 +10,7 @@ const { SLOT } = TAILOR;
 export function gearOf(sheet) {
   const I = standIn(splitPet(sheet)[0]); if (!I) return null;
   try {
+    if (I.figure?.dyed) return I.figure.dyed;
     const F = I.figure, who = F?.who, slots = F?.g?.attributes.aS; if (!who?.col || !slots) return null;
     // only what shows on them: a part some of their garments are made of (trim is mostly drawn on the others)
     const seen = new Map(); for (let i = 0; i < slots.count; i++) { const k = slots.getX(i); seen.set(k, (seen.get(k) ?? 0) + 1); }

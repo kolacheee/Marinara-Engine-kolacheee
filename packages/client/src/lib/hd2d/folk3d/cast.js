@@ -80,7 +80,9 @@ export function duellist(k = {}) { const p = base({ b: 1.02, sh: 1.04, stride: 1
   H(p, locks([...kicks(.3), [[[.55, 1.0, .06], [.68, .99, .12], [.76, .88, .16], [.79, .74, .165]], .1], [[[.6, .99, .06], [.5, .99, .12], [.43, .9, .16], [.38, .78, .165]], .085]], { tip: .15, point: 1.3, vol: .7 })[0], hm);
   return p; }
 // ================================================================ 2 a knight in steel and sage
-export function knight(k = {}) { const p = base({ b: 1.04, sh: 1.08, stride: .85, armR: [-.55, 0, -.2], foreR: [-.75, 0, 0], armL: [0, 0, .17], foreL: [-.4, 0, 0], ...k }), steel = '#a4afc2', sage = '#58785c', cream = '#ece2c8', skin = '#c98d66', st = (o) => toon(steel, { metal: 1, ...o }), pl = (draw) => painted(steel, draw, { metal: 1 });
+/** the knight's plate, surcoat and cream edge, which the player may dye */
+export const KNIGHT = { metal: '#a4afc2', top: '#58785c', trim: '#ece2c8' };
+export function knight(k = {}) { const p = base({ b: 1.04, sh: 1.08, stride: .85, armR: [-.55, 0, -.2], foreR: [-.75, 0, 0], armL: [0, 0, .17], foreL: [-.4, 0, 0], ...k }), { metal: steel, top: sage, trim: cream } = { ...KNIGHT, ...k.dye }, skin = '#c98d66', st = (o) => toon(steel, { metal: 1, ...o }), pl = (draw) => painted(steel, draw, { metal: 1 });
   torso(p, toon('#4b4350')); legs(p, toon('#4b4350'), { cut: 1 }); boots(p, st(), { top: -.045, sole: '#4a4a58' });
   // breastplate over a sage surcoat
   p.add('body', loft([[.1, .108, .084, .078], [.17, .118, .108, .084], [.27, .142, .124, .094], [.35, .158, .104, .094], [.41, .14, .074, .078], [.448, .075, .056, .058]], { n: 2.3, seg: 34 }), pl(({ rect, line, poly }) => { rect(GOLD, 0, .955, 1, 1); rect(GOLD, 0, .08, 1, .115); line(shade(steel, -.3), 5, [[.5, .1], [.5, .9]]); line(GOLD, 6, [[.36, .93], [.4, .55], [.5, .34], [.6, .55], [.64, .93]]); poly(GOLD, [[.5, .74], [.485, .64], [.5, .5], [.515, .64]]); line(shade(steel, -.3), 4, [[.25, .1], [.27, .9]]); line(shade(steel, -.3), 4, [[.75, .1], [.73, .9]]); }));
@@ -168,4 +170,5 @@ const CAST = [knight, () => mage({ plain: 1 }), duellist, healer, innkeeper, mag
 /** One of the four main figures, q = how finely it is built (.5 is plenty for a town, 1 for a close look). */
 /** which of the four have a woman's build */
 const FEM = [1, 1, 0, 0];
-export function castFigure(i, q = .5) { const key = i + ':' + q; if (!cut.has(key)) { const was = LOD.q; LOD.q = q; BUILD.shape = FEM[i % 4] ? 'rectangle' : 'average'; cut.set(key, fuse(CAST[i % CAST.length]())); LOD.q = was; BUILD.shape = 'plain'; } return figure(cut.get(key)); }
+/** dye: other colours for the knight (KNIGHT); a few are kept, for a player who tries one after another */
+export function castFigure(i, q = .5, dye) { const key = i + ':' + q + (dye ? JSON.stringify(dye) : ''); if (dye && !cut.has(key)) { const old = [...cut.keys()].filter((x) => x.includes('{')); if (old.length > 3) cut.delete(old[0]); } if (!cut.has(key)) { const was = LOD.q; LOD.q = q; BUILD.shape = FEM[i % 4] ? 'rectangle' : 'average'; cut.set(key, fuse(dye && !i ? knight({ dye }) : CAST[i % CAST.length]())); LOD.q = was; BUILD.shape = 'plain'; } return figure(cut.get(key)); }
