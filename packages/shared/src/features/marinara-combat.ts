@@ -199,6 +199,8 @@ export interface MarinaraEffect {
   bonusAction?: boolean;
   /** Sic: the user's tamed companion strikes, from the user's stat the companion is strongest in. */
   companion?: boolean;
+  /** Joint attack: the friend the user is close to strikes the same foe right after them. */
+  joint?: boolean;
   /** Draws every foe's single-target attacks to the user for this many of its turns (Warding Stance). */
   provokes?: number;
   /** The user's next landed hit exposes its target: everyone deals this much more to it for 2 turns. */
@@ -540,6 +542,16 @@ export const MARINARA_SKILL_EFFECTS: Record<string, MarinaraEffect> = {
  * would want to remove. The bestiary adds its own abilities to this table.
  */
 export const MARINARA_ENEMY_SKILLS: Record<string, MarinaraEffect & { label?: string }> = {
+  // What a cornered boss that fights from afar turns to (MARINARA_BOSS_TURNS): a blow on everybody, readied for a turn,
+  // so the party sees it coming and can guard, or finish the boss first.
+  cataclysm: {
+    label: "Cataclysm",
+    ...dmg("magic", 6, { target: "all-enemies", ranged: true, type: "element", charge: true, cooldown: 4 }),
+  },
+  barrage: {
+    label: "Barrage",
+    ...dmg("strength", 6, { target: "all-enemies", ranged: true, type: "pierce", charge: true, cooldown: 4 }),
+  },
   // A bruiser's tearing blow: the target bleeds for 5% of max HP a turn.
   rend: {
     label: "Rend",
@@ -913,6 +925,12 @@ export interface MarinaraFighter {
   };
   /** A boss once below half its HP: it hits harder for the rest of the fight (MARINARA_BOSS_RULES). */
   enraged?: boolean;
+  /** How a boss fights since then (MARINARA_BOSS_TURNS). */
+  bossTurn?: MarinaraBossTurn;
+  /** The friends this party member is close enough to for a joint attack, the closest first (the bonds of the
+   *  company). Each takes part in one a fight. */
+  jointWith?: string[];
+  jointNames?: string[];
   /** A boss in an Easy game: MARINARA_BOSS_DAMAGE_FLOOR and MARINARA_BOSS_HIT_FLOOR apply to hits on it. */
   easyFloors?: boolean;
   // fight state
@@ -1365,7 +1383,11 @@ export type MarinaraEventKind =
   | "channel"
   | "passive"
   | "restore"
-  | "drain-resource";
+  | "drain-resource"
+  /** A boss below half its HP changes how it fights (`status`: a MarinaraBossTurn). */
+  | "boss-turn"
+  /** Two who are close strike together: the actor, and the friend (`targetId`) who follows. */
+  | "joint";
 
 /** One thing that happened, for the log and the narration. */
 export interface MarinaraEvent {
@@ -1971,6 +1993,7 @@ export function marinaraSkillCost(
 
 /** The effect a class skill has for this fighter, or null when it has none in a fight. */
 export function marinaraSkillEffect(unit: MarinaraFighter, skill: MarinaraSkillDef): MarinaraEffect | null {
+  if (skill.id === MARINARA_JOINT_ATTACK) return jointEffect(unit);
   const base = MARINARA_SKILL_EFFECTS[skill.id];
   if (!base || base.kind === "none") return null;
   // Sic needs a companion, and strikes from the user's stat it is strongest in (Strength when that is a
@@ -2072,6 +2095,7 @@ export function marinaraUsable(unit: MarinaraFighter, all?: readonly MarinaraFig
     // A commanded action can't command or take extra actions in turn (it would only spend itself).
     if ((effect.kind === "command" || effect.kind === "extra-turn") && unit.commanded) continue;
     if (effect.frontOnly && !front) continue;
+    if (effect.joint && all && !marinaraJointPartner(unit, all)) continue;
     // Steal takes from a foe's loot; the party carries none to take, so a foe never spends a turn on it
     // (human foes now fight with their class kit).
     if (effect.kind === "steal" && unit.side !== "party") continue;
@@ -2605,6 +2629,13 @@ export function marinaraExpectedHit(
   all: readonly MarinaraFighter[],
   tactical = false,
 ): number {
+  // The friend's blow counts with a joint attack's own.
+  const friend = effect.joint ? marinaraJointPartner(actor, all) : undefined;
+  if (effect.joint)
+    return (
+      marinaraExpectedHit(actor, target, { ...effect, joint: false }, all, tactical) +
+      (friend ? marinaraExpectedHit(friend, target, { ...jointEffect(friend), joint: false }, all, tactical) : 0)
+    );
   const { damage, hitChance, critChance, rider } = marinaraHitNumbers(actor, target, effect, all, tactical);
   const riderValue = !rider
     ? 0
@@ -2651,8 +2682,10 @@ export function marinaraOddsAgainst(
   const out: Record<string, MarinaraOdds> = {};
   for (const foe of living(all.filter((unit) => unit.side !== actor.side))) {
     const numbers = marinaraHitNumbers(actor, foe, effect, all, tactical);
+    const friend = effect.joint ? marinaraJointPartner(actor, all) : undefined;
+    const along = friend ? marinaraHitNumbers(friend, foe, jointEffect(friend), all, tactical).damage : 0;
     out[foe.id] = {
-      damage: Math.max(0, Math.round(numbers.damage)) * (effect.hits ?? 1),
+      damage: Math.max(0, Math.round(numbers.damage)) * (effect.hits ?? 1) + Math.max(0, Math.round(along)),
       hitChance: Math.round(numbers.hitChance),
       critChance: Math.round(numbers.critChance),
     };
@@ -2801,6 +2834,103 @@ export const MARINARA_BOSS_RULES = {
   dotPct: 0.5,
   /** An elite shakes off confusion this share of the time a non-boss would not. */
   eliteConfuseResist: 0.5,
+};
+
+/**
+ * What a boss does once it is below half its HP, by how it fights (the owner, 2026-12-25: bosses that change partway).
+ * It also shakes off what ails it, that once. Each gives something up or can be answered: the quick one drops its guard,
+ * the armoured one its armour, the one that fights from afar readies its great blow for a turn, and the one that mends
+ * hides behind a shield. Nothing below a boss does any of it.
+ */
+export type MarinaraBossTurn = "quickens" | "sheds" | "gathers" | "shields";
+export const MARINARA_BOSS_TURNS = {
+  quickens: { speed: 1.25, defense: 0.75, resistance: 0.75 },
+  sheds: { speed: 1.4, defense: 0.65, resistance: 0.9 },
+  shieldPct: 0.12,
+};
+const BOSS_TURN_BY: Record<MarinaraArchetype, MarinaraBossTurn> = {
+  blade: "quickens",
+  scout: "quickens",
+  guard: "sheds",
+  marksman: "gathers",
+  channeler: "gathers",
+  hexer: "gathers",
+  mender: "shields",
+  herald: "shields",
+};
+
+/** A boss that has just fallen below half its HP turns, once a fight. */
+function turnBoss(boss: MarinaraFighter, ctx: MarinaraFightContext): void {
+  if (boss.tier !== "boss" || boss.enraged || boss.yielded || boss.hp <= 0) return;
+  if (boss.hp >= boss.maxHp * MARINARA_BOSS_RULES.enrageBelow) return;
+  boss.enraged = true;
+  const turn = BOSS_TURN_BY[boss.archetype ?? "blade"];
+  boss.bossTurn = turn;
+  boss.statuses = boss.statuses.filter((one) => !HARMFUL.has(one.status));
+  boss.mods = boss.mods.filter((mod) => !marinaraHarmfulMod(mod));
+  if (turn === "quickens" || turn === "sheds")
+    for (const [stat, times] of Object.entries(MARINARA_BOSS_TURNS[turn]) as Array<[MarinaraStat, number]>)
+      boss.stats[stat] = Math.round(boss.stats[stat] * times);
+  else if (turn === "gathers") {
+    const id = boss.magicBasic ? "cataclysm" : "barrage";
+    if (!boss.enemySkills?.includes(id)) boss.enemySkills = [...(boss.enemySkills ?? []), id];
+  } else boss.shield = Math.max(boss.shield, Math.round(boss.maxHp * MARINARA_BOSS_TURNS.shieldPct));
+  ctx.events.push({ kind: "boss-turn", actorId: boss.id, status: turn });
+}
+
+// Joint attacks
+
+/** The skill a party member with a close friend in the fight has (`jointWith`): both strike one foe, once a fight each. */
+export const MARINARA_JOINT_ATTACK = "joint-attack";
+/** What each of the two adds to their plain attack. */
+const JOINT_POWER = 3;
+
+/** Gives two party members who are close their joint attack. Called for the closest pair first. */
+export function marinaraJoinHands(a: MarinaraFighter, b: MarinaraFighter): void {
+  for (const [one, other] of [
+    [a, b],
+    [b, a],
+  ] as const) {
+    if (one.jointWith?.includes(other.id)) continue;
+    one.jointWith = [...(one.jointWith ?? []), other.id];
+    one.jointNames = [...(one.jointNames ?? []), other.name];
+    const names = one.jointNames;
+    one.skills = [
+      ...one.skills.filter((skill) => skill.id !== MARINARA_JOINT_ATTACK),
+      {
+        id: MARINARA_JOINT_ATTACK,
+        label: "Joint Attack",
+        kind: "active",
+        learnedAt: 1,
+        cost: 0,
+        summary: `Strikes together with ${names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0]}, who hits the same foe right after. Each of them can do it once a fight.`,
+      },
+    ];
+  }
+}
+
+/** The friend who would strike along now: standing, awake, and not yet part of a joint attack this fight. */
+export function marinaraJointPartner(
+  unit: MarinaraFighter,
+  all: readonly MarinaraFighter[],
+): MarinaraFighter | undefined {
+  if (unit.used.includes(MARINARA_JOINT_ATTACK)) return undefined;
+  return (unit.jointWith ?? [])
+    .map((id) => all.find((one) => one.id === id))
+    .find(
+      (one): one is MarinaraFighter =>
+        !!one &&
+        one.side === unit.side &&
+        one.hp > 0 &&
+        !one.charging &&
+        !one.used.includes(MARINARA_JOINT_ATTACK) &&
+        !one.statuses.some((s) => s.status === "sleep" || s.status === "stun" || s.status === "confuse"),
+    );
+}
+
+const jointEffect = (unit: MarinaraFighter): MarinaraEffect => {
+  const basic = marinaraBasicAttack(unit);
+  return { ...basic, power: (basic.power ?? 0) + JOINT_POWER, joint: true, oncePerFight: true };
 };
 
 /** Whether a status can't take hold on this fighter (the AI checks it before trying). */
@@ -3077,6 +3207,7 @@ export function beginMarinaraTurn(
       }
     }
   }
+  turnBoss(actor, ctx);
   const hooks = hooksOf(actor);
   if (hooks.mpRegenPct) {
     const before = actor.mp;
@@ -3363,6 +3494,19 @@ function tickMods(unit: MarinaraFighter, all: readonly MarinaraFighter[]) {
   if (unit.marked > 0) unit.marked--;
 }
 
+/** The friend who strikes along with a joint attack: said, and both have had theirs for this fight. */
+function jointFriend(actor: MarinaraFighter, all: MarinaraFighter[], ctx: MarinaraFightContext) {
+  // The user's own use is already counted when its cost is paid.
+  const paid = actor.used.lastIndexOf(MARINARA_JOINT_ATTACK);
+  if (paid >= 0) actor.used.splice(paid, 1);
+  const friend = marinaraJointPartner(actor, all);
+  actor.used.push(MARINARA_JOINT_ATTACK);
+  if (!friend) return undefined;
+  friend.used.push(MARINARA_JOINT_ATTACK);
+  ctx.events.push({ kind: "joint", actorId: actor.id, targetId: friend.id, skillId: MARINARA_JOINT_ATTACK });
+  return friend;
+}
+
 function act(
   actor: MarinaraFighter,
   skill: MarinaraSkillDef | null,
@@ -3395,6 +3539,7 @@ function act(
         !(effect.loneFull && targets.length === 1)
       )
         effect = { ...effect, spread: effect.areaPct ?? MARINARA_TUNING.areaSpreadPct };
+      const friend = effect.joint ? jointFriend(actor, all, ctx) : undefined;
       for (const target of targets) {
         // Sworn Ward: whoever watches over this target strikes the attacker first, hit or miss.
         for (const warder of living(
@@ -3410,6 +3555,8 @@ function act(
           if (target.hp <= 0 || actor.hp <= 0) break;
           strike(actor, target, effect, all, ctx, true, skillId);
         }
+        if (friend && actor.hp > 0 && target.hp > 0 && friend.hp > 0)
+          strike(friend, target, jointEffect(friend), all, ctx, true, skillId);
       }
       if (effect.selfDebuff)
         addMod(actor, effect.selfDebuff.stat, effect.selfDebuff.pct, effect.selfDebuff.duration, `${skill?.id}:self`);
@@ -3940,8 +4087,6 @@ function strikeOnce(
   target.hp -= amount;
   if (actor.side !== target.side) target.struckBy = actor.id;
   holdOn(target, ctx);
-  if (target.tier === "boss" && target.hp > 0 && target.hp < target.maxHp * MARINARA_BOSS_RULES.enrageBelow)
-    target.enraged = true;
   if (target.hp <= 0 && targetHooks.lastStand && !target.lastStandUsed) {
     target.lastStandUsed = true;
     target.hp = 1;
@@ -3965,6 +4110,7 @@ function strikeOnce(
     roll: Math.floor(roll),
   });
   if (rider) applyRider(actor, target, rider, crit, ctx);
+  turnBoss(target, ctx);
   // Element Mastery: each element leaves its ailment (fire Burn, ice Freeze, lightning Shock), renewed
   // by further hits rather than stacked.
   if (hooks.elementMastery && target.hp > 0) {
@@ -4197,8 +4343,9 @@ export interface MarinaraCombatantView {
   covering?: string;
   defending?: boolean;
   hidden?: boolean;
-  /** A boss below half its HP, hitting harder. */
+  /** A boss below half its HP, hitting harder, and how it fights since. */
   enraged?: boolean;
+  bossTurn?: MarinaraBossTurn;
   /** Threw down its arms: waits on the party, who may spare it or finish it off. */
   yielded?: boolean;
   coating?: MarinaraDamageType;
@@ -4236,6 +4383,7 @@ export function marinaraCombatantView(unit: MarinaraFighter, all?: readonly Mari
     ...(unit.defending ? { defending: true } : {}),
     ...(unit.hidden ? { hidden: true } : {}),
     ...(unit.enraged ? { enraged: true } : {}),
+    ...(unit.bossTurn ? { bossTurn: unit.bossTurn } : {}),
     ...(unit.yielded ? { yielded: true } : {}),
     ...(unit.coating ? { coating: unit.coating } : {}),
     ...marinaraAmmoView(unit),

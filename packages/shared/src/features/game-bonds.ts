@@ -160,6 +160,12 @@ export function gameBondPairs(book: GameBondBook, names: readonly string[]): Gam
   return pairs.sort((x, y) => Math.abs(y.value) - Math.abs(x.value));
 }
 
+/** How close two of the party are when they can strike a foe together in a fight. */
+export const GAME_BOND_JOINT = 35;
+/** Those of a fight's party who are close enough for a joint attack, the closest pairs first. */
+export const gameBondsJoint = (book: GameBondBook, names: readonly string[]) =>
+  gameBondPairs(book, names).filter((pair) => pair.value >= GAME_BOND_JOINT);
+
 /** The bonds for the Game Master, with how to move them. Empty with fewer than two companions. */
 export function gameBondsText(book: GameBondBook, names: readonly string[], captives: readonly string[] = []): string {
   if (names.length < 2) return "";

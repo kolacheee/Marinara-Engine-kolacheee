@@ -188,6 +188,7 @@ function sanitizeCombatSkills(skills: unknown): Combatant["skills"] {
       skill.unavailable === "row" ||
       skill.unavailable === "immune" ||
       skill.unavailable === "companion" ||
+      skill.unavailable === "friend" ||
       skill.unavailable === "unchanneled"
     )
       next.unavailable = skill.unavailable;
@@ -2567,6 +2568,7 @@ const SKILL_REASONS: Partial<Record<NonNullable<CombatSkill["unavailable"]>, str
   row: "game.combat.marinara.frontRowOnly",
   immune: "game.combat.marinara.noneCanBeAffected",
   companion: "game.combat.marinara.needsCompanion",
+  friend: "game.combat.marinara.needsFriend",
   unchanneled: "game.combat.marinara.channelFirst",
 };
 

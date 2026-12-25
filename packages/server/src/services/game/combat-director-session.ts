@@ -1,6 +1,6 @@
 // The directed fight a game chat has on the board: starting it, saving each step with what it spends and drops,
 // commands from the host and a shared room's players, the Game Master's own decisions, and the saved fight read back.
-import { gameBondBook, gameBondsLived } from "@marinara-engine/shared";
+import { gameBondBook, gameBondsAfterReplies, gameBondsJoint, gameBondsLived } from "@marinara-engine/shared";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import type { DB } from "../../db/connection.js";
@@ -87,6 +87,7 @@ import { createCharactersStorage } from "../storage/characters.storage.js";
 import { changeMarinaraProgression } from "./marinara-progression.service.js";
 import { marinaraCardClassicByName } from "./marinara-card-classic.service.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
+import { gameRepliesBefore } from "./game-market.service.js";
 import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
 import { marinaraFightEnd, marinaraFightStart, type MarinaraFightStart } from "./marinara-fight-start.service.js";
 import {
@@ -1169,7 +1170,16 @@ export function createCombatDirectorSessions(
               // they fight on their own unless the player takes one over
               controller: "ai",
             } as (typeof input.party)[number]);
+          const bonds = gameBondsAfterReplies(
+            gameBondBook(meta),
+            (await gameRepliesBefore(db, input.chatId)).all,
+            input.party.map((member) => member.name),
+          );
           marinara = marinaraFightStart({
+            close: gameBondsJoint(
+              bonds,
+              input.party.map((member) => member.name),
+            ),
             ...(held ? { placeFoes: held.foes } : {}),
             gameId: input.chatId,
             classic: await marinaraCardClassicByName(

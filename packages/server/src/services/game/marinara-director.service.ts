@@ -214,13 +214,15 @@ export function marinaraCombatSkills(
               ? ("used" as const)
               : cooldown > 0
                 ? ("cooldown" as const)
-                : effect.frontOnly && !marinaraStandsFront(fighter, all)
-                  ? ("row" as const)
-                  : all && effect.kind === "status" && !marinaraTargetsFor(fighter, effect, all).length
-                    ? ("immune" as const)
-                    : marinaraRuneNeedsChannel(fighter, effect)
-                      ? ("unchanneled" as const)
-                      : ("cost" as const),
+                : effect.joint
+                  ? ("friend" as const)
+                  : effect.frontOnly && !marinaraStandsFront(fighter, all)
+                    ? ("row" as const)
+                    : all && effect.kind === "status" && !marinaraTargetsFor(fighter, effect, all).length
+                      ? ("immune" as const)
+                      : marinaraRuneNeedsChannel(fighter, effect)
+                        ? ("unchanneled" as const)
+                        : ("cost" as const),
           }
         : {}),
     });
@@ -292,6 +294,13 @@ function marinaraSkillLabel(id: string): string {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
+
+const BOSS_TURN_WORDS: Record<string, string> = {
+  quickens: "faster and wilder, with no thought for their guard",
+  sheds: "the broken armour comes off, and they are much quicker without it",
+  gathers: "they start gathering strength for a blow at everybody, so watch for it and guard",
+  shields: "they fall back behind a shield",
+};
 
 const STAT_WORDS: Record<string, string> = {
   strength: "Strength",
@@ -501,6 +510,10 @@ export function marinaraEventText(state: MarinaraDirectorState, event: MarinaraE
     }
     case "command":
       return `On ${actor}'s command${skill ? ` (${skill})` : ""}, ${target} acts at once.`;
+    case "boss-turn":
+      return `${actor} is badly hurt and changes how they fight: ${BOSS_TURN_WORDS[event.status ?? ""] ?? "every blow is harder now"}.`;
+    case "joint":
+      return `${actor} and ${target} strike together.`;
     case "last-stand":
       return `${actor} refuses to fall (Last Stand).`;
     case "passive":

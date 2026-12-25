@@ -848,7 +848,7 @@ export interface CombatSkill extends CombatAttackTraits {
   /** Turns until it can be used again (Classic Marinara). */
   readyIn?: number;
   /** Can't be used now (Classic Marinara): not enough MP or stamina, cooling down, or used up. */
-  unavailable?: "cost" | "cooldown" | "used" | "row" | "immune" | "companion" | "unchanneled";
+  unavailable?: "cost" | "cooldown" | "used" | "row" | "immune" | "companion" | "friend" | "unchanneled";
   /** A bonus-action skill offered on the extra action a bonus already gave (Classic Marinara): using it
    *  takes that action rather than giving another (Mark Prey then Sic lost the shot). */
   takesAction?: boolean;

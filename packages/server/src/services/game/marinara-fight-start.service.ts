@@ -12,6 +12,7 @@ import {
   marinaraEnemyName,
   marinaraFoeAiHints,
   marinaraFoeXp,
+  marinaraJoinHands,
   marinaraRandom,
   marinaraRollRareEncounter,
   scaleMarinaraXp,
@@ -213,6 +214,8 @@ export function marinaraFightStart(input: {
   woundingAmmo?: boolean;
   /** Room players' characters whose player isn't here, by lookup name: they sit this fight out. */
   away?: ReadonlySet<string>;
+  /** Those of the party who are close (game-bonds.ts), by name, the closest pair first: they can strike together. */
+  close?: ReadonlyArray<{ a: string; b: string }>;
   /** The foes the place itself holds (a dungeon area's roster): they are the fight's foes, at their own
    *  levels, in place of those the setup wrote. Never in a story's own fight. */
   placeFoes?: readonly MarinaraEncounterFoe[];
@@ -264,6 +267,12 @@ export function marinaraFightStart(input: {
     // Going hungry lowers the most they can have, so nothing in the fight heals it back (owner 12-19).
     if (vitals.starved) fighter.maxHp = Math.max(1, fighter.maxHp - vitals.starved);
     fighter.mp = Math.max(0, fighter.maxMp - vitals.mpLost);
+  }
+  for (const pair of input.close ?? []) {
+    const [a, b] = [pair.a, pair.b].map((name) =>
+      fighters.find((one) => normalizeCharacterLookupName(one.name) === normalizeCharacterLookupName(name)),
+    );
+    if (a && b && a !== b) marinaraJoinHands(a, b);
   }
   for (const { fighter, member } of keepers) party.push(marinaraCombatant(fighter, kept(member)));
   const partyAverageHp = fighters.length ? fighters.reduce((sum, one) => sum + one.maxHp, 0) / fighters.length : 20;
