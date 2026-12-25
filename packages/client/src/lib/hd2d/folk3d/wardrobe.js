@@ -90,7 +90,8 @@ Object.assign(EXTRA, {
   // the same under a long coat, down to the belt
   shirtfront: (p) => { torso(p, m('linen'), { g: .034, short: 1, arc: [.445, .555] }); for (const a of [[.433, .449], [.551, .567]]) torso(p, m('top', 'plain'), { g: .039, short: 1, arc: a }); },
   // of leather, with a bib: a smith's or a carpenter's
-  workapron: (p) => { EXTRA.work(p); torso(p, m('leather', 'plain'), { g: .03, short: 1, arc: [.425, .575] }); },
+  // one narrow piece down the front, so what is worn below shows on both sides: a full one read as a skirt
+  workapron: (p) => { p.add('coat', loft([[-.34, .172, .182, .1], [-.2, .172, .176, .1], [-.05, .166, .15, .1], [.02, .146, .12, .1]], { cap: 0, arc: [.39, .61], seg: 14 }), m('leather', 'plain')); p.add('coat', band(.012, .142, .112, .112, .006, .012), m('leather')); torso(p, m('leather', 'plain'), { g: .03, short: 1, arc: [.425, .575] }); },
   shoulders: (p) => shortSleeve(p, m('trim', 'plain'), -.075, 1.28),
   wrap: (p) => { p.add('body', loft([[.24, .232, .168, .176], [.32, .218, .152, .158], [.4, .203, .13, .134], [.442, .186, .115, .118], [.468, .132, .09, .093], [.476, .078, .064, .067]], { cap: 0, seg: 40, dy: (u, v) => -(1 - v) * .12 * Math.exp(-(((u - .5) / .2) ** 2)) - (1 - v) * .09 * Math.exp(-((Math.min(u, 1 - u) / .17) ** 2)) }), m('linen', 'fringe')); },
   pearls: (p) => { for (const [a, b, c, d] of [[.08, .44, .012, .084], [.092, .43, .055, .104]]) for (let i = 0; i <= 16; i++) { const t = (i / 16 - .5) * 2, x = Math.sin(t * 1.5) * a; p.add('body', ball(.0075, .0075, .0075), m('linen', 'plain'), { at: [x, b - c * (1 - t * t), .01 + (d - .01) * Math.cos(t * 1.5)] }); } },

@@ -13,7 +13,9 @@ const WATCH = /\b(?:guards?(?:man)?|watch(?:man)?|sentry|sentinel|soldier|halber
 
 /** Heavy or rough work: likelier in a vest than in a long gown, and a man where nothing else is told. */
 const LABOR =
-  /\b(?:dock ?(?:hand|worker)s?|dockers?|porters?|stevedores?|laborers?|labourers?|carters?|toughs?|bravos?|thugs?|ruffians?|brutes?|blacksmith|miners?|lumberjack|bouncer)\b/i;
+  /\b(?:dock ?(?:hand|worker)s?|dockers?|porters?|stevedores?|laborers?|labourers?|carters?|toughs?|bravos?|thugs?|ruffians?|brutes?|blacksmith|miners?|lumberjack|bouncer|bruisers?|enforcers?|goons?|henchm[ae]n)\b/i;
+/** "Dace's man": somebody's hired muscle. */
+const HIRED = /['’]s (?:man|men|boys?|lads?|muscle)$/i;
 const PERSON =
   /\b(?:(man|boy|fellow|lad|gentleman|youth|brother|father|son|uncle|grandfather|husband|widower|monk|nobleman|swordsman|fisherman)|(woman|girl|lady|lass|maiden|sister|mother|daughter|aunt|grandmother|wife|widow|nun|noblewoman|swordswoman|fisherwoman))\b(?!['’]s)/i;
 /** Whoever does something is not the "him" or the "her" it is done to: "Haoran glances at her". */
@@ -400,7 +402,9 @@ export const nameLook = (name: string, kit?: string | null) =>
     ? `${name}, wearing a kettle helmet and mail armour, with a halberd`
     : LABOR.test(name) && !/\b(?:woman|girl|lady)\b/i.test(name)
       ? `${name}, a man wearing a vest`
-      : name;
+      : HIRED.test(name)
+        ? `a thug, a man`
+        : name;
 
 /** What somebody is called, or a first name most people know. */
 const HIS_TITLE =

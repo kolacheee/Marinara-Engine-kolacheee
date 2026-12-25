@@ -9,6 +9,7 @@ import {
   foeLook,
   foeWords,
   lookTold,
+  nameLook,
   tell,
   toldFem,
   namesTold,
@@ -289,4 +290,13 @@ const merrow = figureLook(
 );
 assert.deepEqual([merrow.fem, merrow.height, merrow.top, merrow.hairColor], [false, "tall", "coat", "#a8a4a4"]);
 assert.equal(foeLook("Small Saboteur", [])?.height, "small");
+// A Sonnet high fantasy game (2026-12-25): a big smith whose class starts with a spear, and a thug known by his master.
+const warden = figureLook("A big, gentle old smith, slow to speak. Clothes: tan trousers.");
+assert.deepEqual([warden.build, warden.smith, warden.bottom], ["strong", true, "trousers"]);
+const starter = equippedWeapon(undefined, [], "high_fantasy", { card: { class: "Smith-Warden" } });
+assert.equal(JSON.parse(figureLookQuery(warden, starter, "high_fantasy")).arm, "hammer");
+assert.equal(JSON.parse(figureLookQuery(warden, { name: "Iron Spear" }, "high_fantasy")).arm, "spear");
+assert.equal(figureLook("A woman in a big hat, a friend of the smith").build, undefined);
+const hired = figureLook(nameLook("Dace's man"));
+assert.deepEqual([hired.fem, hired.top, hired.build], [false, "vest", "strong"]);
 console.log("figure-look: ok");
