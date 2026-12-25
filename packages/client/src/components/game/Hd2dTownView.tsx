@@ -8,10 +8,12 @@
 // ──────────────────────────────────────────────
 import {
   followedTurns,
+  isInTheHouse,
   isTaggedBuilding,
   isToldBuilding,
   isToldOutside,
   isToldQuarter,
+  lodgingHouse,
   peopleLeft,
   townDoorNamed,
   type TownTold,
@@ -117,9 +119,14 @@ const sceneSeason = (season: string | undefined) => (season === "autumn" || seas
 
 const openCompanyPage = () => useGameMenuStore.getState().open("company");
 
-/** The party's property that is a building in the town: a stall and a field stand out of doors, in no house. */
+/** The inn a rented room is in. (Sonnet company playtest, 2026-12-25: a room at the Tallow Lantern was a house of its
+ *  own, and the inn was only "Inn".) */
+const lodgingOf = (home: WorldHome) =>
+  home.how === "rented" && !home.key && (home.kind ?? "home") === "home" ? lodgingHouse(home.words) : undefined;
+/** The party's property that is a building in the town: a stall and a field stand out of doors, in no house, and a room
+ *  at an inn is in the inn. */
 const housed = (homes: readonly WorldHome[] | undefined) =>
-  (homes ?? []).filter((home) => home.kind !== "stall" && home.kind !== "field");
+  (homes ?? []).filter((home) => home.kind !== "stall" && home.kind !== "field" && !lodgingOf(home));
 
 /** What the party's company has here, for the scene: its buildings by their doors, and what it keeps out of doors. */
 const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap<string, string>): Hd2dCompany => {
@@ -614,7 +621,11 @@ export function Hd2dTownView({
         // playtest, 2026-12-25: the rented net shed was entered as a public shop full of strangers).
         const doorsTold = readToldDoors(chatId, settlementId).map(([key, name]) => [key, name] as const);
         for (const home of homes) {
-          const door = home.key ? undefined : townDoorNamed(home.words, doorsTold);
+          const door = home.key
+            ? undefined
+            : (townDoorNamed(home.words, doorsTold) ??
+              // "the Corder wheelwright's shop on Shut Row" is the wheelwright's shop
+              townDoorNamed(home.words.split(/,| (?:on|in|at|by|beside|near|behind|off) /u)[0]!, doorsTold));
           const plot = door && /^p\d+$/u.test(door) ? Number(door.slice(1)) : null;
           if (plot !== null && !plots.has(plot)) plots.set(plot, home.words);
         }
@@ -777,6 +788,22 @@ export function Hd2dTownView({
                 const index =
                   earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
+                // The inn the party has a room at is the town's inn, under its own name.
+                for (const home of live.current.town?.homes ?? []) {
+                  const house = lodgingOf(home);
+                  const given = readToldDoors(chatId, settlementId);
+                  const doors = [
+                    ...given.map(([key, name]) => [key, name] as const),
+                    ...[...byKey].flatMap(([key, id]) => {
+                      const name = live.current.town?.buildings.find((each) => each.id === id)?.name;
+                      return name ? [[key, name] as const] : [];
+                    }),
+                  ];
+                  if (!house || townDoorNamed(house, doors)) continue;
+                  const taken = new Set([...byKey.keys(), ...given.map(([key]) => key)]);
+                  const key = indexLib.toldDoor(index, "inn", taken, sceneChron);
+                  if (key) writeStoredJson(toldDoorsKey(chatId, settlementId), [...given, [key, house, "inn"]]);
+                }
                 // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
                 api?.setVenues([
                   ...indexLib.venueDoors(live.current.town, byKey),
@@ -961,6 +988,7 @@ export function Hd2dTownView({
     const inside = told.inside || tagged || stood.length > 0;
     for (const name of here ? [...stood, ...told.toward] : [told.place!, ...told.toward]) {
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
+      if (isInTheHouse(name) && readPartyWithin(chatId)) continue;
       // the party's own place first, whatever else goes by that name
       let key = townDoorNamed(name, [...homeWordsRef.current]) ?? townDoorNamed(name, doors);
       const placing = placingRef.current;

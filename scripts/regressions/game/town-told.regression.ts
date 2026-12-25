@@ -4,6 +4,7 @@ import {
   isTaggedBuilding,
   isToldBuilding,
   isToldOutside,
+  lodgingHouse,
   isToldQuarter,
   kindTold,
   peopleTold,
@@ -37,7 +38,7 @@ assert.deepEqual(at(here, "We go to the parish church and look for the priest.")
 assert.deepEqual(at("Rain.", "We nod to Hesta and leave the bakehouse, out into the rain."), [null, null, true]);
 assert.deepEqual(at("Rain.", "Tomorrow we go to the Guildhall."), [null, null, false]);
 assert.deepEqual(at("Rain.", 'I say "go to the Guildhall" and sit down.'), [null, null, false]);
-assert.deepEqual(at("Rain.", "We make our way back to the church."), [null, "b2", false]);
+assert.deepEqual(at("Rain.", "We make our way back to the church."), [null, "b2", true]);
 const asked = (words: string) => {
   const told = townTold("Rain.", words);
   return [told.toward.at(-1) ?? null, told.inside];
@@ -191,3 +192,16 @@ assert.equal(kindTold("The Copper Kettle", "The Kettle is a low, warm inn on Cas
 assert.equal(kindTold("Spinner's", "It is loud. [bg: low-ceilinged dockside cantina, smoky booths]"), "cantina");
 assert.equal(kindTold("Guildhall", "The guildhall is a hall."), undefined);
 assert.equal(kindTold("The Copper Kettle", "[ambient: rain on shutters, low tavern murmur, a fire popping]"), "tavern");
+
+// ── Up to somebody in the room is not out of it; a rented room is in its inn ──
+{
+  const leaves = (asked: string) => townTold("She looks up.", asked).leaving;
+  assert.ok(!leaves("I shrug off the hand of cards and go to the carter by the fire."));
+  assert.ok(!leaves("I walk to the bar."));
+  assert.ok(leaves("I go to the smithy."));
+  assert.ok(leaves("I head to Shut Row."));
+  assert.ok(leaves("I step outside."));
+  assert.equal(lodgingHouse("the eaves room at the Tallow Lantern"), "Tallow Lantern");
+  assert.equal(lodgingHouse("a room in Old Ward"), undefined);
+  assert.equal(lodgingHouse("the Corder wheelwright's shop on Shut Row"), undefined);
+}

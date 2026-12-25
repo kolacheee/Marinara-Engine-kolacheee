@@ -491,16 +491,22 @@ export function companyRecruitFits(meta: Record<string, unknown>, partyIds: read
     (!!placeId && companyBedsFree(companyFromMetadata(meta), reserves, placeId) > 0)
   );
 }
-/** What a better building costs, by what the building itself would: each further step more than the last. */
+/** What a better building costs, by what the building itself would: each further step more than the last. A tenant puts a
+ *  padlock on a door: two months' rent, not the fifteen an owner's locks and shutters come to (Sonnet company playtest,
+ *  2026-12-25). */
 export function companyUpgradeAsk(
-  building: Pick<CompanyBuilding, "kind" | "upgrades">,
+  building: Pick<CompanyBuilding, "kind" | "upgrades"> & Partial<Pick<CompanyBuilding, "how">>,
   what: CompanyUpgrade,
   prices: { building: number; stations: ReadonlyArray<{ kind: CompanyStation; price: number }> },
 ): number {
   if (isGrowth(what))
     return Math.max(
       1,
-      Math.round(prices.building * (what === "store" ? 0.2 : 0.15) * ((building.upgrades?.[what] ?? 0) + 1)),
+      Math.round(
+        prices.building *
+          (building.how === "rented" ? 0.02 : what === "store" ? 0.2 : 0.15) *
+          ((building.upgrades?.[what] ?? 0) + 1),
+      ),
     );
   return 3 * (prices.stations.find((each) => each.kind === what)?.price ?? prices.building);
 }
@@ -1410,9 +1416,17 @@ function companyPlaceContext(
       const hurt = companyLaidUp(r) ? ", badly hurt, not fighting" : companyReserveHurt(r) ? ", hurt" : "";
       return `${r.name} (${job}${member?.jobStopped && member.jobStopped !== "hurt" ? `, stopped: ${member.jobStopped.replace(/-/g, " ")}` : ""}${hurt})`;
     });
+  // A smith's eight copper lay in the stash and came again into the purse when they told of it (Sonnet company playtest,
+  // 2026-12-25).
+  const working = gameReservesFromMetadata(meta).some(
+    (r) =>
+      r.post.kind === "place" &&
+      r.post.placeId === place &&
+      !["rest", undefined].includes(company.members[r.id]?.job?.kind),
+  );
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
-  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.`;
+  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}; stations: ${b.stations.join(", ") || "none"}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.${working ? " What those with a job earn and make goes into the stash here as the days pass, and the player takes it out there: when the story speaks of it, give it no earn or add tag." : ""}`;
 }
 
 /** Reserves who join a fight breaking out at this place: everyone posted here with a card of their own who isn't

@@ -6,7 +6,11 @@ import {
   type GameInventoryStack,
   type WorldHome,
 } from "../../../packages/shared/src/index.js";
-import { propertyToldOnly, settleGameHomesTold } from "../../../packages/server/src/services/game/game-homes-told.js";
+import {
+  propertyPaidUntagged,
+  propertyToldOnly,
+  settleGameHomesTold,
+} from "../../../packages/server/src/services/game/game-homes-told.js";
 import { gameHomeWorth, type GameHomeMoney } from "../../../packages/server/src/services/game/game-homes.service.js";
 
 const coin = (name: string, value: number) => ({ item: name, name, value, family: "coins" });
@@ -107,6 +111,14 @@ console.info("Company story purchase regression passed.");
 {
   const deal = 'She counts the coins for the first month. [inventory: action="pay" amount="5 copper" result="ok"]';
   assert.ok(propertyToldOnly(deal));
+  const answered = (result: string) =>
+    `[world: owned="the eaves room" place="Ashby" owner="Hero" how="rented" building="home" price="84 copper" ${result}]`;
+  assert.equal(
+    propertyPaidUntagged([deal, answered('result="refused" reason="x"'), "Rain."]),
+    deal,
+    "still to be tagged",
+  );
+  assert.equal(propertyPaidUntagged([deal, answered('result="ok"'), "Rain."]), undefined, "settled");
   assert.ok(!propertyToldOnly('Stew and bread. [inventory: action="pay" amount="5 copper" result="ok"]'));
   assert.ok(!propertyToldOnly(tag(home({ how: "rented" })) + deal));
   const late = settleGameHomesTold(tag(home()), {

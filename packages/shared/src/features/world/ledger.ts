@@ -418,6 +418,9 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
     // A home of the players' characters: in a settlement of the world, by a way the world knows.
     if (entry.owned !== undefined) {
       if (!entry.owned.trim() || !WORLD_HOME_HOWS.some((how) => how === entry.how)) return refuse("unreadable");
+      // Its first words are its name on every screen: "the Corder wheelwright's shop on Shut Row, yard, covered saw pit
+      // and loft" (Sonnet company playtest, 2026-12-25).
+      if (entry.owned.length > 40) entry.owned = entry.owned.split(/[,;(]/u)[0]!.trim() || entry.owned;
       const place = placeName(entry.place);
       if (!place) return refuse("unknown-place");
       entry.place = place;

@@ -19,7 +19,7 @@ export interface TownTold {
 }
 
 const LEAVING =
-  /\b(?:leaves?|leaving|exits?|(?:go|goes|step|steps|walk|walks|head|heads) (?:back )?(?:out|outside|to))\b/iu;
+  /\b(?:leaves?|leaving|exits?|(?:go|goes|step|steps|walk|walks|head|heads) (?:back )?(?:out|outside))\b/iu;
 const GOING =
   /\b(?:(?:go|goes|going|walk|walks|head|heads|return|returns|hurry|hurries|cross|move|way|continue|set (?:out|off)|make|carry|carries|bring|brings|take|takes|lead|leads|follow|follows|duck|slip|step)\b(?: [\p{L}\p{N}]+){0,4}? (?:to|toward|towards|for|into|inside)|enters?|visits?) (?:the |our |my |an? )?([\p{L}'’ -]+?)(?= (?:and|to|where|with|for|before|in|on|at|through|here|there|down|across|near|by|beside|besides|behind|opposite|next|off|along|under|above|around|past|just|close|outside|within|between|from|that|which|who|whose) |[,.;:!?…]|$)/giu;
 const INSIDE =
@@ -96,7 +96,7 @@ export function townTold(reply: string, asked: string): TownTold {
     ...(tag?.name && tag.size ? { size: tag.size } : {}),
     toward: [mapped, going].flatMap((name) => (name?.trim() ? [name.trim()] : [])),
     inside: INSIDE.test(done.replace(/\b(?:out|back) into\b/giu, " ")),
-    leaving: !tag?.newDay && LEAVING.test(done),
+    leaving: !tag?.newDay && (LEAVING.test(done) || (!!going && isElsewhere(going))),
   };
 }
 
@@ -130,6 +130,19 @@ export function isToldQuarter(told: TownTold, townSize: string | undefined, worl
   if (told.size && townSize && told.size.toLowerCase().replace(/[\s-]+/gu, "_") === townSize) return true;
   return QUARTER.test(told.place) && !/\b(?:road|way|trail)\b/iu.test(told.place);
 }
+
+/** What a house has of its own: "to the bar" of the inn the party is in is no other building. */
+const IN_THE_HOUSE =
+  /^(?:(?:front|back|tap|common|main|great|dining|big|long) ?)?(?:bar|hall|room|office|lounge|parlou?r|store ?room|shop|counter|kitchen)$/iu;
+export const isInTheHouse = (name: string) => IN_THE_HOUSE.test(bare(name));
+/** Whether going there takes the party out of the building it is in: to another building, a quarter or the open land,
+ *  not up to somebody. (Sonnet company playtest, 2026-12-25: "go to the carter by the fire" put the party in the street.) */
+const isElsewhere = (name: string) =>
+  !isInTheHouse(name) &&
+  (TOLD_BUILDING.test(name) ||
+    QUARTER.test(name) ||
+    OPEN_LAND.test(name) ||
+    /\b(?:town|city|village|outskirts|station)$/iu.test(name));
 
 const OPEN_LAND =
   /\b(?:steppes?|(?:south|north|east|west|coast|mountain|forest|caravan|pilgrim|old|open|trade) ?road|highway|roadside|trail|crossroads|wilds?|wilderness|wastes?|wasteland|forest|woods?|lake|lakeshore|river|ford|hills?|foothills|mountains?|pass|plains?|prairie|desert|dunes|marsh(?:es)?|swamp|bog|moors?|cliffs?|valley|canyon|ravine|gorge|glacier|tundra|jungle|campsite|clearing|countryside|badlands|salt flats?)$/iu;
@@ -184,6 +197,15 @@ const bare = (name: string) =>
     .trim()
     .toLowerCase()
     .replace(/^(?:the|an?) /u, "");
+
+/** A room let in somebody else's house, by its words, and that house: "the eaves room at the Tallow Lantern". */
+export function lodgingHouse(words: string): string | undefined {
+  const house =
+    /\b(?:rooms?|bunks?|beds?|berths?|capsules?|cots?|pods?|garrets?|attics?|lofts?|cubicles?|suites?|lodgings?)\b.*? (?:at|in|above|over|of) (?:the )?(\p{Lu}[^,;]*)$/u
+      .exec(words.trim())?.[1]
+      ?.trim();
+  return house && !QUARTER.test(house) && !/['’]s$/u.test(house) ? house : undefined;
+}
 
 /** Which of a town's named doors these words mean: "the Lantern Temple" is the "Temple in Old Ward", "the church" the
  *  "Parish church". */

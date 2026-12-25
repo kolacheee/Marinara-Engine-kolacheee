@@ -54,7 +54,8 @@ function CompanyProperty({ chatId }: { chatId: string }) {
         </p>
       ) : null}
       {change.error ? (
-        <p role="alert">
+        // the button may be far down the page
+        <p key={change.submittedAt} role="alert" ref={(told) => told?.scrollIntoView({ block: "nearest" })}>
           {reason === "needs-tool" && data
             ? companyReasonWords(t, data, reason, [
                 ...new Set(Object.values(data.gather ?? {}).flatMap((g) => g.tools)),
@@ -238,6 +239,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                             type="button"
                             key={s.kind}
                             className="gm-button is-small"
+                            disabled={beyond(s.price)}
                             onClick={() =>
                               send({ action: "install", buildingId: companyBuildingId(b), station: s.kind })
                             }
@@ -256,6 +258,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                             type="button"
                             key={u.what}
                             className="gm-button is-small"
+                            disabled={beyond(u.price)}
                             onClick={() => send({ action: "upgrade", buildingId: u.buildingId, what: u.what })}
                           >
                             {t(

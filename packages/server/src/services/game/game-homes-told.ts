@@ -97,9 +97,22 @@ export function propertyToldOnly(reply: string | undefined): boolean {
   return paid && RENTING.test(reply.replace(/\[(?:choices|inventory)[^\]]*\]/giu, " "));
 }
 
+/** How many replies back a deal told without its tag still counts as paid. */
+const TOLD_ONLY_BACK = 6;
+/** The last reply that had the party pay for a place and wrote no tag, while no tag has settled it since: the tag the
+ *  Game Master is asked for may come later, or be refused first (Sonnet company playtest, 2026-12-25: a week's room paid
+ *  on turn 1, its tag refused on turn 2 and written again on turn 4 with the price taken a second time). */
+export function propertyPaidUntagged(replies: readonly string[]): string | undefined {
+  for (const reply of replies.slice(-TOLD_ONLY_BACK).reverse()) {
+    if (propertyToldOnly(reply)) return reply;
+    if (readWorldLedger([reply]).some((entry) => entry.owned)) return undefined;
+  }
+  return undefined;
+}
+
 /** What the Game Master reads the turn after. */
 export const PROPERTY_TOLD_ONLY =
-  'Your last reply had the party pay for a place to live or work and wrote no property tag, so in the game it is nobody\'s: no door, no stash, no work there. If it is theirs for a week or longer, write the [world: owned="..." place="..." owner="..." how="rented" building="..." price="..."] tag in this reply, with the price agreed: what your last reply already took for it is not taken again. If it was only a night or something else, write nothing about it.';
+  'Your last reply had the party pay for a place to live or work and wrote no property tag, so in the game it is nobody\'s: no door, no stash, no work there. If it is theirs for a week or longer, write the [world: owned="..." place="..." owner="..." how="rented" building="..." price="..."] tag in this reply, its price what a month of it costs: what your last reply already took for it counts, and nothing more is taken now, so write no pay tag for it. If it was only a night or something else, write nothing about it.';
 
 /** The pay tags for an amount, a coin each, largest first. */
 function payTags(amount: number, money: GameHomeMoney): string {
@@ -176,20 +189,22 @@ export function settleGameHomesTold(
         : home.how === "rented" && ONE_ROOM.test(home.words)
           ? LEAST_OF_LISTED.room
           : LEAST_OF_LISTED.house);
+    // A room let by the week is paid for as the story had it, whatever a month of it comes to.
+    const settled = home.how === "rented" && (args.paidBefore ?? 0) > 0;
     const reason =
       price < least
         ? `far-below-its-price-of-${worldHomeSaid(listed, money.family)}`
-        : price > purse
+        : price > purse && !settled
           ? `the-party-cannot-pay-${worldHomeSaid(price, money.family)}`
           : null;
     if (reason) {
       next = refuseHome(next, home, reason.replace(/\s+/g, "-"));
       continue;
     }
-    purse -= price;
     const covered = Math.min(paid, price);
     paid -= covered;
-    owed += price - covered;
+    purse -= settled ? covered : price;
+    if (!settled) owed += price - covered;
   }
   return owed > 0 ? `${next}\n${payTags(owed, money)}` : next;
 }
@@ -214,14 +229,14 @@ export async function settleGameHomesToldInTurn(
   const money = await gameHomeMoney(db, chatId);
   if (!money) return content;
   const meta = readMetadata((await createChatsStorage(db).getById(chatId))?.metadata);
-  const last = (await gameRepliesBefore(db, chatId, args.retells)).all.at(-1);
+  const deal = propertyPaidUntagged((await gameRepliesBefore(db, chatId, args.retells)).all);
   const turn = args.retells ? readGameInventoryTurn(meta.gameInventoryTurn) : null;
   const reserves = new Set(gameReservesFromMetadata(meta).map((each) => gameInventoryBagKey(each.name)));
   return settleGameHomesTold(content, {
     before,
     after: args.after,
     money,
-    paidBefore: last && propertyToldOnly(last) ? toldCoins(last, money).paid : 0,
+    paidBefore: deal ? toldCoins(deal, money).paid : 0,
     // a pay tag never reaches a reserve's purse, so what they hold doesn't count
     stacks: (turn?.messageId === args.retells && turn ? turn.before : gameHomeStacks(meta)).filter(
       (stack) => !stack.holder || !reserves.has(gameInventoryBagKey(stack.holder)),

@@ -278,7 +278,7 @@ function upgradePrice(
   world: GameWorld,
   placeId: string,
   everyday: number,
-  building: Pick<CompanyBuilding, "kind" | "upgrades">,
+  building: Pick<CompanyBuilding, "kind" | "upgrades" | "how">,
   what: CompanyUpgrade,
 ) {
   const rank = world.world.places.find((p) => p.id === placeId)?.rank ?? 0;
