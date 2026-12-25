@@ -37,7 +37,7 @@ const WILDS = {
 const pick = (list, roll) => { for (const [terrain, share] of list) { if (roll < share) return terrain; roll -= share; } return 'plains'; };
 
 /** What kind of place it is: a room with walls, a street, or open country (a cave too: rock all round). */
-export const sceneryKind = ({ environment, place }) => { const set = place?.dungeonSet; if (environment === 'cave' || /^cave/.test(set ?? '')) return 'wild'; return set || INDOOR.includes(environment) ? 'room' : place?.town || environment === 'city' ? 'town' : 'wild'; };
+export const sceneryKind = ({ environment, place }) => { const set = place?.dungeonSet; if (environment === 'cave' || /^cave_/.test(set ?? '')) return 'wild'; return set || INDOOR.includes(environment) ? 'room' : place?.town || environment === 'city' ? 'town' : 'wild'; };
 
 /** The ground of a fight: open where the fighters stand, with what the place is made of behind them and at the sides.
  *  back: how many rows lie behind the fighters; seen: how many squares of a row the picture shows. */

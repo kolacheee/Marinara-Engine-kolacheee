@@ -36,13 +36,13 @@ export function kitOf(S) {
     base, trim: paint(S.trim, .5, .42), trimDark: paint(dim(S.trim, .45), .45, .55), iron: paint(0x3c3c44, .5, .5), steel: paint(0x8a929a, .55, .4), rust: paint(0x7a4a2e, .35, .75), black: paint(0x0b0a0d, 0, 1),
     wood: dye('wood', 0x8a6240), old: dye('board', 0x6a5442, .95), beam: dye('beam', 0x5c4530), bright: dye('wood', 0xb08a5c),
     cloth: dye('cloth_linen', S.cloth, 1), cloth2: dye('cloth_linen', S.cloth2, 1), linen: dye('cloth_linen', 0xc8baa0, 1), bone: paint(0xd6cbae, 0, .8), leather: paint(0x6a4830, 0, .75), skin: paint(0x7c6a50, 0, .95), paper: paint(0xd8ccac, 0, .95),
-    lamp: S.lamp, ray: mixed(S.lamp, 0xfff0e0, ['magic', 'fungus', 'crystal'].includes(S.light) ? .45 : .1), glow: glowing(S.lamp, 1.15), window: lit(mixed(S.lamp, 0xffc070, S.people === 'drow' || S.people === 'fungus' ? 0 : .3), S.light === 'electric' ? .28 : .45), soft: lit(S.lamp, .5),
+    lamp: S.lamp, ray: mixed(S.lamp, 0xfff0e0, ['magic', 'fungus', 'crystal'].includes(S.light) ? .45 : .1), glow: glowing(S.lamp, .8), window: lit(mixed(S.lamp, 0xffc070, S.people === 'drow' || S.people === 'fungus' ? 0 : .3), S.light === 'electric' ? .28 : .45), soft: lit(S.lamp, .5),
     rich: S.wealth === 'rich', poor: S.wealth === 'poor', ruined: S.age === 'ruined',
   };
   // dwarves of the king's hall cut gold into everything, a poor hold only stone
   // doors in each people's own wood or metal
-  const door = { dwarf_forge: 0x4c3a34, dwarf_king: 0x7a4a2c, dwarf_ice: 0x54606c, drow_spider: 0x3c2c48, drow_lake: 0x2c4a48, drow_fungus: 0x4c5078, drow_terrace: 0x505068, drow_exile: 0x6c5c7c, gnome_gem: 0x5c4068, gnome_clock: 0x7c5434, kobold_dragon: 0x6c2c20, fungus_spore: 0x9c8468, fungus_rot: 0x5c5444, human_street: 0x2c4434, vampire_court: 0x4c1c1c, vampire_bone: 0x4c4034, thieves_den: 0x4c3c30 }[S.id];
-  const metal = ['human_subway', 'human_mine', 'vampire_watch'].includes(S.id) || S.people === 'bunker';
+  const door = { dwarf_forge: 0x4c3a34, dwarf_king: 0x7a4a2c, dwarf_ice: 0x54606c, drow_spider: 0x3c2c48, drow_lake: 0x2c4a48, drow_fungus: 0x4c5078, drow_terrace: 0x505068, drow_exile: 0x6c5c7c, gnome_gem: 0x5c4068, gnome_clock: 0x7c5434, kobold_dragon: 0x6c2c20, fungus_spore: 0x9c8468, fungus_rot: 0x5c5444, human_street: 0x2c4434, vampire_court: 0x4c1c1c, dwarf_grey: 0x3c3c44, water_reef: 0x3c6c74, vampire_bone: 0x4c4034, thieves_den: 0x4c3c30 }[S.id];
+  const metal = ['human_subway', 'human_mine', 'vampire_watch', 'human_machine'].includes(S.id) || S.people === 'bunker';
   K.leaf = metal ? K.steel : door ? dye('wood', door, .7) : S.wealth === 'poor' ? K.old : K.wood; K.metal = metal;
   K.edge = K.rich ? K.trim : K.pale;
   Object.defineProperty(S, 'kit', { value: K, enumerable: false });
@@ -73,7 +73,7 @@ const grown = (P, d) => { const cy = P.reduce((s, p) => s + p[1], 0) / P.length,
 export function frame(W, m, P, t, depth, x = 0, y = 0, z = 0, bevel = .012) {
   const O = grown(P, t); return slab(W, m, O, depth, x, y, z, undefined, bevel, [[...P].reverse()]);
 }
-export const SHAPE_OF = { dwarf: 'heavy', drow: 'pointed', gnome: 'disc', goblin: 'crooked', rat: 'round', fungus: 'round', vampire: 'round', human: 'square', bunker: 'bulkhead' };
+export const SHAPE_OF = { dwarf: 'heavy', drow: 'pointed', gnome: 'disc', goblin: 'crooked', rat: 'round', fungus: 'round', vampire: 'round', human: 'square', bunker: 'bulkhead', water: 'round' };
 
 /** A door in the people's own shape, frame and all; state: 'shut' (default), 'open' (warm light behind), 'boarded'. */
 export function doorway(W, K, w, h, x, z, rnd, { state = 'shut', shape = SHAPE_OF[K.S.people] || 'square', y = 0 } = {}) {

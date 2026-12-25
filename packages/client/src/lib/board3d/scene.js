@@ -22,6 +22,7 @@ import { interiorKitFor, kitPeriod, makeKit, setKitPeriod } from '../hd2d/kits.j
 import { pavingTex } from './paving.js';
 import { LIFT } from '../hd2d/folk3d/lift.js';
 import { STREET } from './street.js';
+import { belowOf } from './below.js';
 import { dressed, sarcophagus } from '../dungeon3d/props-fine.js';
 import { crystalGeo, forge, paint } from '../dungeon3d/forge.js';
 import { boardPackCell } from '@marinara-engine/shared';
@@ -211,7 +212,7 @@ export async function mountBoard3d(host, opts = {}) {
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
-    const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId) : null;
+    const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId, b.place.dungeonStyle ? { id: b.place.dungeonStyle } : undefined) : null, UG = D && belowOf(D, b.place.dungeonSet);
     const town = !D && (b.environment === 'city' || (b.place?.town && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street)
     setKitPeriod(b.place?.family === 'jazz_age' ? 'twenties' : null);
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
@@ -225,7 +226,7 @@ export async function mountBoard3d(host, opts = {}) {
     // a station's own floor is dark vent grating, which on the board read as a pit: it walks on riveted deck plate
     const deck = () => extTex('space/deck'), deckHi = () => extTex('space/panel_steel');   // raised blocks in plain big panels: in deck plate they read as stacked boxes
     const look = D ? { ...base, ground: D.station ? deck : D.floor, tint: D.station ? 0xc8ccd4 : new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.station ? deckHi : D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
-      water: b.place.dungeonSet === 'dungeon_sewer' ? 0x56622e : D.liquid, glow: b.place.dungeonSet === 'dungeon_sewer' ? .14 : Math.min(.4, D.liquidGlow || .35),   // (bright green sludge read as a move-range highlight)
+      water: b.place.dungeonSet === 'dungeon_sewer' && !UG ? 0x56622e : D.liquid, glow: b.place.dungeonSet === 'dungeon_sewer' && !UG ? .14 : Math.min(.4, D.liquidGlow || .35),   // (bright green sludge read as a move-range highlight)
       lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
       ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: RM.span || 1 } : base;
     // the hour's light, out of doors (a neon street is always night)
@@ -373,6 +374,7 @@ export async function mountBoard3d(host, opts = {}) {
     const capWall = (w, c, h) => { const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), topM); cap.position.y = h + .04; w.add(cap);
       for (const [dx, dy, sx, sz, x, z] of [[1, 0, .09, 1.04, .475, 0], [-1, 0, .09, 1.04, -.475, 0], [0, 1, 1.04, .09, 0, .475], [0, -1, 1.04, .09, 0, -.475]]) { if (isWall(C(c.x + dx, c.y + dy))) continue;   // only where the wall ends, so a run of it is one wall
         const t = new THREE.Mesh(new THREE.BoxGeometry(sx, .05, sz), copeM); t.position.set(x, h + .1, z); w.add(t); } };
+    const fronts = UG && UG.front(W, (k) => hash(W, H, 620 + k));
     const wallM = D ? D.wallMat : new THREE.MeshStandardMaterial({ map: look.wall(), color: look.wallTint || (look.indoor ? 0xb0a69c : 0xffffff), roughness: .9 });
     // lights the props bring (a brazier, a glowing pool, a lamp), the strongest few kept
     const lamps = [];
@@ -595,6 +597,9 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (c.terrain === 'rock' && !c.off) { crag(c); continue; }
       if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); snowOn(o, .5, 1.35); gemsOn(o, c, .5); stand(o, c); continue; }
       // inside a dungeon or a building, or in town: the place's own furniture and fittings as the cover
+      // underground: the pieces of that very place
+      if (UG && (c.terrain === 'forest' || c.terrain === 'ruin')) { const list = c.terrain === 'ruin' ? UG.heavy : UG.light, o = list.length && UG.piece(list[Math.floor(r(80) * list.length)], r(83)); if (o) { const p = stand(o, c); lampOf(p, o.userData.light); continue; } }
+      if (UG && c.terrain === 'mountain' && c.solid) { const o = UG.piece('pillar', r(83)); if (o) { stand(o, c); continue; } }
       const SC = D && SET_COVER[b.place.dungeonSet];
       if (SC && c.terrain === 'forest' && setProp(c, SC.light, r, D.station ? 1 : .8)) continue;   // a station's fittings are small boxes: drawn larger, or the cover could not be seen
       if (SC && c.terrain === 'ruin' && setProp(c, SC.heavy, r, D.station ? 1.1 : .9)) continue;
@@ -719,7 +724,12 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         for (let x = -.5; x < W + 1; x += 3.2) { const c = out(x, -2.15); house(c, (q) => hash(c.x, c.y, q)); }
         for (let y = 1.5; y < H; y += 3.2) for (const x of [-2.15, W + 1.15]) { const c = out(x, y); house(c, (q) => hash(c.x, c.y, q), false, x < 0 ? Math.PI / 2 : -Math.PI / 2); }
       }
-      else if (D?.cave || b.environment === 'cave') ring((c) => { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, ringRockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); gemsOn(o, c, .55); stand(o, c); });
+      else if (D?.cave || b.environment === 'cave') ring((c) => { if (UG && c.iy === -1 && c.ix >= 0 && c.ix < W) return; const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, ringRockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); gemsOn(o, c, .55); stand(o, c); });
+      // (an underground hall's back wall leaves room for its fronts, which are walls themselves, with the dark of a room behind them)
+      else if (indoor && fronts?.length) { const wh = 2.4, topM2 = topM, put = (w, h, d, x, y, m = wallM) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), u = q.geometry.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, u.getX(k) * Math.max(w, d) / 2, u.getY(k) * h / 2); const o = new THREE.Group(); o.rotation.x = Math.PI / 2; o.position.set(x, y, BASE); q.position.y = h / 2; q.receiveShadow = true; q.castShadow = x < 0; o.add(q);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(w + .02, .08, d + .02), topM2); cap.position.y = h + .04; o.add(cap); g.add(o); };
+        let from = -1; for (const [, mid, , w] of [...fronts, [null, W + 1, null, 0]]) { const a = mid - w / 2; if (a - from > .01) put(a - from, wh, 1, (from + a) / 2 - W / 2, H / 2 + .5); from = mid + w / 2; }
+        put(W + 2, wh, .1, 0, H / 2 + 1.05); for (const sx of [-1, 1]) put(1, wh * .6, H + 1, sx * (W / 2 + .5), 0); }
       else if (indoor) { const wh = 2.4, back = new THREE.Mesh(new THREE.BoxGeometry(W + 2, wh, 1), wallM); const sideW = (sx) => new THREE.Mesh(new THREE.BoxGeometry(1, wh * .6, H + 1), wallM);
         for (const [m, x, y, h] of [[back, 0, H / 2 + .5, wh], [sideW(-1), -W / 2 - .5, .5 - .5, wh * .6], [sideW(1), W / 2 + .5, 0, wh * .6]]) {
           const uvq = m.geometry.attributes.uv; for (let k = 0; k < uvq.count; k++) uvq.setXY(k, uvq.getX(k) * (W + 2) / (RM ? 1 : 2), uvq.getY(k) * h / (RM ? 1 : 2));
@@ -788,13 +798,13 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       rug.receiveShadow = true; g.add(rug);
       const border = new THREE.Mesh(new THREE.PlaneGeometry(W * .5 + .16, H * .4 + .16), new THREE.MeshStandardMaterial({ color: 0xb08a40, roughness: .9, depthWrite: false })); border.position.set(0, 0, .006); border.renderOrder = .6; g.add(border); }
     // ---------- a cave's camp: a fire in a ring of stones just off the board at each side (on a square it read as something in the way), the warm light against the cave's cold
-    if ((D?.cave && !D.lava) || (!D && b.environment === 'cave') || (HOUR === 'night' && !town)) {
+    if ((D?.cave && !UG && !D.lava) || (!D && b.environment === 'cave') || (HOUR === 'night' && !town)) {
       for (const [x, k] of b.open ? [[Math.round(W * .2), 1], [Math.round(W * .8), 2]] : [[-.95, 1], [W - .05, 2]]) { const c = { x, y: b.open && HOUR ? Math.round(H * .36) : 1 + Math.floor(hash(k, H, 700) * Math.max(1, H - 3)), height: 0, terrain: 'plains' }; const o = new THREE.Group();
         for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.05, 0), rockM); st.position.set(Math.cos(a) * .17, .03, Math.sin(a) * .17); o.add(st); }
         for (let i = 0; i < 3; i++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .24, 5), SM(0x5a3a22)); lg.rotation.set(Math.PI / 2, 0, i * 1.05); lg.position.y = .04; o.add(lg); }
         flame(o, 0, .2, 0, 1.6); stand(o, c); const fl = new THREE.PointLight(0xff9040, 4, 4.5, 1.4); fl.position.set(cx(c.x), cy(c.y), top(c) + .6); fl.userData.base = 4; g.add(fl); lamps.push(fl); } }
     // ---------- a sewer's gutter: a channel of sludge along the back of the board under the wall, with a walk beside it
-    if (b.place?.dungeonSet === 'dungeon_sewer') { const sl = new THREE.Mesh(new THREE.PlaneGeometry(W, .42), new THREE.MeshStandardMaterial({ map: tex('m/water'), color: 0x6a8a58, emissive: 0x2a3a18, emissiveIntensity: .7, roughness: .15, metalness: .2 }));
+    if (b.place?.dungeonSet === 'dungeon_sewer' && !UG) { const sl = new THREE.Mesh(new THREE.PlaneGeometry(W, .42), new THREE.MeshStandardMaterial({ map: tex('m/water'), color: 0x6a8a58, emissive: 0x2a3a18, emissiveIntensity: .7, roughness: .15, metalness: .2 }));
       sl.position.set(0, H / 2 - .23, .012); g.add(sl); built.water ??= sl;
       for (const y of [H / 2 - .46]) { const lip = new THREE.Mesh(new THREE.BoxGeometry(W, .04, .04), new THREE.MeshStandardMaterial({ color: 0x5a5650, roughness: .9 })); lip.position.set(0, y, .02); g.add(lip); } }
     // ---------- the back wall of a room dressed: torches with their light, banners or windows, a station's lit ports
@@ -805,6 +815,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         else box(o, RM.bare ? 1 : .5, .06, .08, lampM, 0, 1.62, .05);
         if (!RM.bare && x + 1.5 < W - .5) { box(o, .8, .85, .03, frameM, 1.5, 1.35, .015); box(o, .7, .75, .02, paneM, 1.5, 1.35, .03); box(o, .03, .75, .03, frameM, 1.5, 1.35, .035); }
         const p = stand(o, at); lampOf(p, [0, 1.45, .7, .7, 3.4, RM.lamp]); } }
+    else if (UG) { // an underground place: its own fronts along the back wall, each with its light
+      for (const [, x, o] of fronts) { const p = stand(o, { x: x - .5, y: -1, height: 0, terrain: 'plains' }), l = o.userData.lights?.[0]; if (l && lamps.length < 6) lampOf(p, [l[0], l[1], l[2], l[3] * .5, l[4], l[5]]); } }
     else if (!town && (D ? !D.cave : look.indoor && b.environment !== 'cave')) { const kind = D ? (D.station ? 'station' : 'stone') : b.environment === 'mansion' ? 'mansion' : b.environment === 'spaceship' ? 'station' : 'stone';
       const set = b.place?.dungeonSet, cloth = set === 'dungeon_sewer' || set === 'dungeon_crypt' ? null : set === 'dungeon_temple' ? 0xd8b060 : 0xffffff;
       const bannerM = new THREE.MeshStandardMaterial({ map: tex('m/cloth_red'), side: THREE.DoubleSide, roughness: .9 }), winM = new THREE.MeshStandardMaterial({ map: tex('m/window_glow'), emissive: 0xffd8a0, emissiveMap: tex('m/window_glow'), emissiveIntensity: .7 });
@@ -867,6 +879,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       // a white set (a lab) is lit less, or its pale props and floor blow out to white under the bloom
       if (b.place?.dungeonSet === 'dungeon_sewer' || b.place?.dungeonSet === 'dungeon_crypt') { hemi.intensity *= b.place.dungeonSet === 'dungeon_sewer' ? 1.9 : 1.35; }
       if (b.place?.dungeonSet === 'cave_crystal') { hemi.intensity *= 1.5; sun.intensity *= 1.25; }
+      if (UG && !D.cave && D.under.light === 'electric') hemi.intensity *= 1.35;   // concrete under electric light
       if (D.cave) { hemi.intensity *= D.lava ? 1.5 : 1.25; sun.intensity *= 1.2; }   // a cave's rock is dark: lift it so the ground reads
       if (pale) { hemi.intensity *= ice ? .72 : .6; sun.intensity *= ice ? .72 : .6; lamps.forEach((l) => { l.intensity *= ice ? .12 : .45; l.userData.base = l.intensity; }); }
       // the set's own lamp light pooled over the middle of the board, and a glow off each run of lava or glowing water

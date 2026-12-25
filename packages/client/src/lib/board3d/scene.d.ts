@@ -100,6 +100,8 @@ export interface Board3dApi {
     /** Where the fight is: the dungeon set the party is in (the board takes its look and props), or a town. */
     place?: {
       dungeonSet: string | null;
+      /** An underground place's own look (shared world/underground-looks.ts). */
+      dungeonStyle?: string | null;
       town: boolean;
       family?: string | null;
       kitId?: string | null;

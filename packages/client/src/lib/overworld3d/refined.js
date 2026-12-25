@@ -152,6 +152,32 @@ export function portal(K, f, r0) {
   box(K, f, 'corr_grey', .24, .24, .22, .7, -.03, .3); slab(K, f, 'corr_rust', [.55, .19, .44], [.85, .19, .44], [.85, .25, .16], [.55, .25, .16], .015); box(K, f, DARK, .08, .15, .01, .68, 0, .412); for (const [x, z] of [[.62, .62], [.78, .66]]) { const q = at(f, x, .07, z, 0, .4 + x, PI / 2); lathe(K, q, 'board', [[0, -.05], [.075, -.05], [.075, -.035], [.04, -.035], [.04, .035], [.075, .035], [.075, .05], [0, .05]], 9); }
   fallen(K, f, 'concrete', 7, 1.4, .9, r, 0, .5);
 }
+// a dwarf hold: a great gate cut into a mountain's foot, two stone guardians beside it, a stair up to it
+export function hold(K, f, r0) {
+  const r = own(f, 11), rock = 'towerstone';
+  for (let i = 0; i < 11; i++) { const c = 1 - Math.abs(i - 5) / 5.6; lump(K, f, i % 3 ? rock : 'towerstone#e4dccc', (i - 5) * .29, .1 + c * .55, -.98 - c * .32 - r() * .14, .4 + c * .34, r, 1.05, 1.5, .8, 1); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) lump(K, f, rock, s * (.92 + i * .16), .1, -.62 + i * .28, .3 - i * .06, r, .9, 1.3 - i * .2, .9, 1); lump(K, f, 'towerstone#ece4d8', 0, 1.5, -1.12, .34, r, 1.5, 1.1, .8, 1);
+  box(K, f, 'limestone#d4ccbc', 1.5, .1, .5, 0, 0, -.32); for (let i = 0; i < 4; i++) box(K, f, i % 2 ? 'limestone#e4dccc' : 'limestone#d4ccbc', .74 + i * .1, .1 - i * .024, .11, 0, -.01, -.03 + i * .1);
+  const g = at(f, 0, .09, -.5); archWall(K, g, 'limestone#ded4c0', 1.16, 1.02, .2, .3, .46, { ring: 'limestone', top: [[.58, .9], [.4, 1.02], [.24, 1.26], [-.24, 1.26], [-.4, 1.02], [-.58, .9]] }); box(K, g, DARK, .66, .8, .04, 0, 0, -.12);
+  for (const s of [-1, 1]) { const d = at(g, s * .15, 0, -.06); box(K, d, 'iron', .285, .56, .03, 0, 0, 0); for (const y of [.1, .28, .46]) box(K, d, '#b08a40', .285, .028, .036, 0, y, 0); for (const x of [-.09, .02, .12]) box(K, d, '#b08a40', .016, .5, .034, x, .03, 0); }
+  box(K, g, '#ffb050!c', .016, .5, .02, 0, .02, -.045); solid(K, g, '#c8a050', new THREE.TorusGeometry(.075, .018, 6, 14).translate(0, 1.0, .12)); box(K, g, '#c8a050', .03, .16, .03, 0, .98, .12); box(K, g, '#c8a050', .11, .05, .035, 0, 1.08, .12);
+  // the guardians: broad, bearded, both hands on the axe set down before them
+  for (const s of [-1, 1]) { const q = at(f, s * .66, .08, -.14, 0, -s * .12), S = 'limestone#f0e8d8'; box(K, q, 'limestone#c8c0b0', .3, .12, .28, 0, 0, 0); box(K, q, S, .24, .24, .18, 0, .12, 0); box(K, q, S, .27, .2, .19, 0, .34, 0); for (const e of [-1, 1]) { box(K, q, S, .085, .22, .12, e * .165, .33, .02); lump(K, q, S, e * .14, .55, 0, .075, r, 1.1, .8, 1, 1); }
+    box(K, q, S, .15, .15, .14, 0, .55, .01); box(K, q, 'limestone#fff8ec', .13, .2, .05, 0, .42, .095); lathe(K, q, 'limestone#d0c4a8', [[.1, 0], [.095, .07], [.05, .12], [0, .15]], 8, 0, 0, 0, .67); bar(K, q, 'iron', [0, .12, .16], [0, .5, .16], .022); for (const e of [-1, 1]) box(K, q, 'iron', .07, .1, .025, e * .05, .14, .16);
+    const b = at(f, s * .42, .08, .22); lathe(K, b, 'limestone#c8c0b0', [[.05, 0], [.03, .05], [.03, .2], [.075, .26], [.07, .29]], 8); box(K, b, '#ff9a40!c', .06, .07, .06, 0, .28, 0, .7); }
+  for (let i = 0; i < 5; i++) box(K, f, i % 2 ? 'limestone#d4ccbc' : 'wallstone', .3 + (i % 2) * .06, .016, .16, Math.sin(i) * .02, .002, .44 + i * .19, Math.sin(i * 2) * .06); fallen(K, f, 'towerstone', 7, 1.7, 1.3, r, 0, .7);
+}
+// a cavern city: a tall split in the rock with cold light in it, slender carved posts and glowing caps along the way in
+export function cavern(K, f, r0) {
+  const r = own(f, 12), rock = 'towerstone#b4aec8', glow = ['#9a70ff!c', '#50d8d0!c', '#c080ff!c'];
+  for (let i = 0; i < 11; i++) { const c = 1 - Math.abs(i - 5) / 5.6; if (i === 5) continue; lump(K, f, i % 3 ? rock : 'towerstone#ccc4dc', (i - 5) * .28, .08 + c * .4, -.86 - c * .3 - r() * .2, .36 + c * .26, r, .9, 1.7, .85, 1); }
+  const tri = (w, h, z, key) => { const g = new THREE.ShapeGeometry(new THREE.Shape([[-w, 0], [w, 0], [w * .8, h * .45], [w * .12, h], [-w * .1, h * .97], [-w * .72, h * .5]].map(([x, y]) => new THREE.Vector2(x, y)))); g.translate(0, -.01, z); solid(K, f, key, g); };
+  tri(.33, 1.2, -.3, DARK); tri(.23, .95, -.29, '#2c2050'); tri(.14, .7, -.28, '#6a48c0!c'); tri(.07, .46, -.27, '#c8b0ff!c');   // the split, and the city's light deep inside it
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) lump(K, f, i % 2 ? rock : 'towerstone#ccc4dc', s * (.46 - i * .062 + (i === 0 ? .04 : 0)), .1 + i * .23, -.34 - i * .03, .2 - i * .012, r, .8, 1.35, 1, 1);
+  for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const x = s * (.27 + i * .14), z = -.12 + i * .42; lathe(K, f, '#4a4458', [[.05, 0], [.03, .05], [.016, .3], [.012, .52]], 7, x, z); bar(K, f, '#4a4458', [x, .5, z], [x - s * .08, .58, z], .014); box(K, f, glow[0], .035, .06, .035, x - s * .08, .49, z, .7); }
+  for (let i = 0; i < 11; i++) { const a = i * 2.4, x = Math.cos(a) * (.62 + r() * .4), z = .05 + Math.sin(a) * .5 + r() * .3, h = .08 + r() * .2; if (Math.abs(x) < .3) continue; bar(K, f, '#c8c0d0', [x, -.02, z], [x + .01, h, z], .02); lathe(K, f, glow[i % 3], [[.055 + h * .16, 0], [.05 + h * .12, .025], [0, .06]], 8, x + .01, z, 0, h); }
+  for (let i = 0; i < 6; i++) box(K, f, i % 2 ? '#5a5468' : '#4c465a', .32, .016, .14, Math.sin(i * 1.4) * .03, .002, -.3 + i * .18, Math.sin(i * 3) * .1); fallen(K, f, rock, 6, 1.5, 1.2, r, 0, .7);
+}
 // the way down: a sunk stair in a paved court, a carved doorway over its head, pillars standing, snapped and fallen
 export function stair(K, f, r0, maze) {
   const r = own(f, 7); box(K, f, 'wallstone', 1.2, .055, 1.2, 0, -.05, 0); box(K, f, 'limestone#b8b0a4', 1.02, .05, 1.02, 0, -.025, 0); box(K, f, DARK, .42, .012, .64, 0, .024, -.03);

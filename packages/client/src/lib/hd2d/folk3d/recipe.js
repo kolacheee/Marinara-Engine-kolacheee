@@ -99,7 +99,7 @@ export function figureOf(recipe) {
 /** The recipe of somebody the town or the party made. */
 export function recipeOf(who) { const col = {}; for (const k of COLOURS) if (who.col[SLOT[k]]) col[k] = who.col[SLOT[k]];
   return cleanRecipe({ v: 1, fem: !!who.fem, kid: !!who.kid, bare: who.parts.includes('head:bare') && !who.parts.some((x) => PLACE[x] === 'ears'), shape: who.shape, race: who.race, parts: who.parts.map((x) => x.split('~')[0]).filter((x) => x !== 'head' && x !== 'head:bare' && x !== 'kin:sash'), col, face: who.face, wide: who.wide, tall: who.tall, headK: who.headK }); }
-const dice = (s) => { let x = (s * 7919 + 13) % 2147483647 || 1; const r = () => (x = (x * 16807) % 2147483647) / 2147483647; r(); r(); return r; };
+export const dice = (s) => { let x = (s * 7919 + 13) % 2147483647 || 1; const r = () => (x = (x * 16807) % 2147483647) / 2147483647; r(); r(); return r; };
 const GROWN = ['tipsy', 'charming'];
 /** Somebody new, with a way of standing of their own. o: { set, race, fem, kid } */
 export const shapesFor = (R) => (R.kid ? [] : R.fem ? WOMEN : MEN);

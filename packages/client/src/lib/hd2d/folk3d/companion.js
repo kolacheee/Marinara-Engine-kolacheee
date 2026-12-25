@@ -6,7 +6,7 @@ import { shapeOf } from "./body.js";
 import { foe } from "./foes.js";
 import { PARTIES } from "./party.js";
 import { PEOPLES, makeKin } from "./peoples.js";
-import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, figureOf, recipeOf, toggle, wear } from "./recipe.js";
+import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, dice, figureOf, recipeOf, toggle, wear } from "./recipe.js";
 
 const { SLOT } = TAILOR;
 /** whose wardrobe each setting dips into, and what companions of the fantasy one are */
@@ -28,24 +28,18 @@ export const seedOf = (name) => {
 
 /** kit: a folder of party-sprites. name: who they are. As person() gives them. */
 export function companion(kit, name, look) {
-  const who = someone(kit, name, look);
-  const race = PEOPLES[look?.race] ? look.race : null; // somebody said to be a dwarf is one
-  if (!race) return who;
-  let a = seedOf(name);
-  const dice = () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return makeKin(who, race, dice, who);
-}
-function someone(kit, name, look) {
   if (look) {
     if (typeof look.as === "string" && look.as) name = look.as; // known by another name before
     const own = described(kit, name, look);
-    if (own) return own;
+    if (own) return own; // of the people they are said to be (dressed)
   }
+  const who = someone(kit, name, look);
+  // somebody said to be a dwarf is one
+  return typeof look?.race === "string" && Object.hasOwn(PEOPLES, look.race)
+    ? makeKin(who, look.race, dice(seedOf(name)), { fem: look.fem })
+    : who;
+}
+function someone(kit, name, look) {
   const h = seedOf(name),
     seed = 1 + (h % 9973),
     set = WARDROBE[kit];
@@ -440,7 +434,10 @@ export function dressed(kit, L, make, me) {
               : L.height === "small"
                 ? 0.76
                 : 1);
-  const F = figureOf(cleanRecipe({ ...R, shape, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
+  let F = figureOf(cleanRecipe({ ...R, shape, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
+  // one of another people: the same clothes and bearing on them
+  if (typeof L.race === "string" && Object.hasOwn(PEOPLES, L.race) && !R.race)
+    F = makeKin(F, L.race, dice(seedOf(col.skin + col.hair + R.face.eye)), { fem: R.fem, kid, old: L.old });
   // a sword goes in its sheath outside fights; a spear or a bow stays in the hand
   return {
     ...F,

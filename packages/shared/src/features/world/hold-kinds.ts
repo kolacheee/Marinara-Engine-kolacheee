@@ -76,7 +76,7 @@ export const WORLD_HOLD_KINDS: Readonly<Record<WorldHoldKind, WorldHoldKindInfo>
       "The clan homes",
     ],
     door: GATE_WORDS,
-    model: "mine",
+    model: "dwarf hold",
   },
   drow: {
     words: "a dark elf city in a cavern without daylight",
@@ -117,7 +117,7 @@ export const WORLD_HOLD_KINDS: Readonly<Record<WorldHoldKind, WorldHoldKindInfo>
       "The houses",
     ],
     door: "a cave mouth that goes down a long way",
-    model: "cave",
+    model: "cavern city",
   },
   gnome: {
     words: "a gnome town of small rooms and clever doors under a hill",
@@ -222,7 +222,7 @@ export const WORLD_HOLD_KINDS: Readonly<Record<WorldHoldKind, WorldHoldKindInfo>
       "The stalks",
     ],
     door: "a damp cleft ringed with toadstools",
-    model: "cave",
+    model: "cavern city",
   },
   water: {
     words: "a town in flooded caves",
@@ -242,7 +242,7 @@ export const WORLD_HOLD_KINDS: Readonly<Record<WorldHoldKind, WorldHoldKindInfo>
       "The pool homes",
     ],
     door: "a sea cave above the tide line",
-    model: "cave",
+    model: "cavern city",
   },
   human: {
     words: "a town dug out below ground",

@@ -25,6 +25,9 @@ const colorOf = (c) => new THREE.Color(c);
 /** 32 texels a unit: how often each wall texture runs over one */
 const REP = { 'ow:ashlar': .5, 'ow:concrete': .5, brick_a: .5, dirt: .25, stone_smooth: 2, clay: 2 };
 
+/** dark stone swallows the light of a hall: more of it all round */
+const DARK = { basalt: 2.3, obsidian: 1.8, brick: 1.25, slate: 1.25, earth: 1.6, clay: 1.5, flesh: 1.3 };
+
 /** The look of one of these sets, as scene.js reads it. `T`: { tex, owTex, ground } to load textures with. */
 export function underLook(set, setting, style, T) {
   if (!isUnder(set)) return null;
@@ -32,13 +35,13 @@ export function underLook(set, setting, style, T) {
   const load = (n) => (n.startsWith('ow:') ? T.owTex(n.slice(3)) : n.startsWith('g:') ? T.ground(n.slice(2)) : T.tex(n));
   const tint = dye(st.tex, K.base).color.clone(), [fl, ft] = FLOOR[S.id] || ['m/floor_worn', 0xa8a098], w = WATER[S.id], glow = ['magic', 'fungus', 'crystal'].includes(S.light);
   const rock = { ice: ['space/ice', 0xa8c0dc, .35], crystal: ['space/rock_b', 0x9a90b0], obsidian: ['space/rock_b', 0x5c5c78], basalt: ['space/rock_b', 0x746878] }[S.stone];
-  const lamp = colorOf(S.lamp), amb = colorOf(0x8a90a8).lerp(lamp, glow ? .2 : .25), low = colorOf(0x1c1a1c).lerp(lamp, .1);
+  const lamp = colorOf(S.lamp), amb = colorOf(0x8a90a8).lerp(lamp, glow ? .2 : el ? .1 : .25), low = colorOf(0x1c1a1c).lerp(lamp, .1);
   const wallTex = cave ? (rock ? rock[0] : 'space/rock_a') : null, dirt = S.stone === 'earth' || S.stone === 'clay' || S.stone === 'flesh';
   return {
     cave, under: S, kit: K, sewer, wall: () => (cave ? (dirt ? T.ground('mud') : T.owTex(wallTex)) : load(st.tex.startsWith('ow:') ? st.tex : 'm/' + st.tex)),
     wallTint: cave ? (rock ? rock[1] : dirt ? colorOf(st.color).lerp(colorOf(0xffffff), .3).getHex() : colorOf(st.color).lerp(colorOf(0xffffff), .35).getHex()) : tint.getHex(), wallScale: cave && rock?.[2] || undefined, wallRep: REP[st.tex] ?? 1,
     floor: () => load(fl), floorTint: ft, liquid: w?.[0] === 'lava' ? 0xff5a10 : w?.[0] ?? (sewer ? 0x74704c : 0x4c7484), liquidGlow: w?.[0] === 'lava' ? 1 : w?.[1] ?? (sewer ? .14 : .2), lava: w?.[0] === 'lava',
-    amb: [amb.getHex(), low.getHex(), sewer ? 2 : glow ? 1.6 : 1.4], lamp: S.lamp, fog: low.clone().multiplyScalar(.22).getHex(), cap: colorOf(K.base).multiplyScalar(.3).getHex(), sconces: true, gutter: false, straight: !cave,
+    amb: [amb.getHex(), low.getHex(), sewer ? 2 : glow ? 1.6 : 1.4 * (DARK[S.stone] ?? 1)], lamp: S.lamp, fog: low.clone().multiplyScalar(.22).getHex(), cap: colorOf(K.base).multiplyScalar(.3).getHex(), sconces: true, gutter: false, straight: !cave,
   };
 }
 

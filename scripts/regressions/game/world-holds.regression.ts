@@ -80,7 +80,7 @@ assert.ok(map.spots!.length >= people.length && map.pieces!.length > 20);
 assert.match(worldHoldLine(hold), /no sky, sun, rain or snow/u);
 assert.equal(worldTownBelow(world, hold.id), null);
 const drawn = worldOverworld3dData(world).places.find((place) => place.id === hold.id)!;
-assert.deepEqual([drawn.site, drawn.rank, drawn.words], [true, undefined, "mine"]);
+assert.deepEqual([drawn.site, drawn.rank, drawn.words], [true, undefined, "dwarf hold"]);
 
 // ── Bunkers: one the setting names, and a sealed one nobody has opened ──
 const waste = make("post_apocalyptic", 5, {
