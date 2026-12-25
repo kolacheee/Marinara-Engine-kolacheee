@@ -37,6 +37,26 @@ assert.deepEqual(asked("I walk to the trading post and go inside."), ["trading p
 assert.deepEqual(asked("We go to the council hall and walk inside, quietly."), ["council hall", true]);
 assert.deepEqual(asked("I go into the Rag hall."), ["Rag hall", true]);
 assert.deepEqual(asked("We head to the gate."), ["gate", false]);
+// what somebody asks inside is no plan, and the building's words end before "here" and "that" (Sonnet cyberpunk playtest)
+assert.deepEqual(
+  asked(
+    "We leave the vaults and go to the Halvorsen liaison office here in Redcap Hollow, walk in through the front door, and Vesper asks what 'adopting' the air would cost.",
+  ),
+  ["Halvorsen liaison office", true],
+);
+assert.deepEqual(
+  asked(
+    "We cross Grid 2 to a little backstreet ripperdoc's surgery, step inside, and Dax asks what a Stim Patch costs.",
+  ),
+  ["a little backstreet ripperdoc's surgery", true],
+);
+assert.deepEqual(
+  asked(
+    "We give the man the slip and go to a corner shop that never shuts, step inside, and Vesper buys one Ration Bar.",
+  ),
+  ["a corner shop", true],
+);
+assert.deepEqual(asked("If we have time, we go to the church."), [null, false]);
 // a building the town has no name for gets a door of its kind, else a house, always the same one
 {
   const lots = Array.from({ length: 20 }, (_, n) => ({ key: `p${n}`, plot: n, street: "main", dist: "rich" }));
@@ -46,6 +66,7 @@ assert.deepEqual(asked("We head to the gate."), ["gate", false]);
   assert.match(post ?? "", /^p/);
   assert.equal(toldDoor(index, "trading post", new Set()), post);
   assert.notEqual(toldDoor(index, "trading post", new Set([post!])), post);
+  assert.match(toldDoor(index, "a little backstreet ripperdoc's surgery", new Set(["b9"])) ?? "", /^p/);
   assert.equal(toldDoor(index, "gate", new Set()), null);
 }
 assert.equal(townDoorNamed("The Lantern Temple", doors), "b3");

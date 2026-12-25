@@ -67,6 +67,24 @@ const beasts = (tier: "standard" | "elite" = "standard") =>
     setting: "high_fantasy",
   }).fighters;
 
+// Foes the story named all come, up to the number kept: one the bestiary has no room for is a plain minion.
+{
+  const named = (keepNumber?: number) =>
+    marinaraFoeFighters({
+      foes: ["hound", "drone"].map(
+        (id) => ({ id, name: id, marinara: { family: { familyId: id, tier: "standard", level: 12 } } }) as never,
+      ),
+      partyLevels: [12, 12],
+      partyAverageHp: 100,
+      difficulty: "normal",
+      setting: "high_fantasy",
+      ...(keepNumber ? { keepNumber } : {}),
+    });
+  const [cut, kept] = [named(), named(3)];
+  assert.deepEqual(cut.left, ["drone"], "no drones in high fantasy");
+  assert.deepEqual([kept.fighters.map((foe) => foe.id), kept.left], [["hound", "drone"], []]);
+}
+
 // Who can be tamed: a hound below 30% HP, not above it; an elite at 20 points lower odds.
 {
   const [dog] = beasts();

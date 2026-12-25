@@ -1411,6 +1411,9 @@ export function createOverworld(db: DB) {
     if (!world || !to) return;
     const { here, walk, at } = await overworldPlace(chatId, meta, world);
     if (walk) return;
+    // (the town's own streets stay on the screen otherwise, though the story has left them)
+    if (meta.gameWorldView === "town")
+      await createChatsStorage(db).patchMetadata(chatId, () => ({ gameWorldView: "overworld" }));
     const last = world.world.places.find((place) => place.id === here);
     const settled = world.world.places.filter((place) => place.rank !== undefined);
     const from = last && last.rank === undefined ? worldPlaceNearest(settled, last.at) : last;
@@ -2633,7 +2636,7 @@ export function createOverworld(db: DB) {
     const shift = town ? worldTownWork(world, town.id, ((meta.gameTime as GameTime) ?? createInitialTime()).day) : null;
     const wage = Math.max(1, Math.round(food * (shift?.rate ?? 1)));
     const everyday = rooms.money.everyday;
-    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work (eight hours, once a day) pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices. A wage counts only once it is tagged: in the very turn that tells a day's work done, pay it to each worker with an earn tag.`;
+    const prices = `Prices here: a night's plain rooms for the whole party ${rooms.said}; a day's food for one ${said(food)}; a day's hired work (eight hours, once a day) pays one worker about ${said(wage)}; a guard hired for a day ${said(companyGuardAsk(everyday, 1))}; a cart or wagon ${said(companyCartAsk(everyday))}. When the story has them pay, earn or buy any of these, use these prices: whoever names one names exactly this figure. A wage counts only once it is tagged: in the very turn that tells a day's work done, pay it to each worker with an earn tag.`;
     // Property on the map's own list: a storefront the story sold came at a tenth of it (same playtest).
     const property = town
       ? `Property in ${town.name}, to buy or by the month: ${COMPANY_BUILDINGS.map((kind) => {
@@ -2653,7 +2656,18 @@ export function createOverworld(db: DB) {
     const stock = shelves.length
       ? `The shops of ${town!.name} have these in stock, among others: ${shelves.join("; ")}. A shop of that trade in the story has them too, unless the scene gives a reason.`
       : "";
-    return [prices, stock, property, land, await overworldMarketLine(chatId, meta, world, food, rooms.money.family)]
+    const orders = worldShopOrdersFromMetadata(meta).filter((order) => !town || order.town === town.id);
+    const parcels = orders.length
+      ? `Ordered online and paid for, to be picked up at the parcel lockers here: ${orders.map((order) => `${order.count} × ${order.item} (${order.due <= clockOf(meta) ? "ready now" : "still on its way"})`).join(", ")}.`
+      : "";
+    return [
+      prices,
+      parcels,
+      stock,
+      property,
+      land,
+      await overworldMarketLine(chatId, meta, world, food, rooms.money.family),
+    ]
       .filter(Boolean)
       .join(" ");
   };

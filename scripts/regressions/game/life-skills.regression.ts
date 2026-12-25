@@ -156,6 +156,14 @@ console.log("life skills ok");
     [plain.lines.map((line) => line.name), plain.effects.map((effect) => effect.type)],
     [["Steamed buns"], ["heal"]],
   );
+  // medicine heals though a model guessed a boost ("Stim Patch: +0 HP")
+  const patch = await loadGameFightItems(db, { ...meta, gameInventory: [stack("1", "Healing potion")] }, [
+    { name: "Healing potion", target: "ally", type: "buff", description: "?", power: 0.3 },
+  ]);
+  assert.deepEqual(
+    patch.effects.map((effect) => effect.type),
+    ["heal"],
+  );
   // the worst goes first
   const uses = (await loadGameFightUseEffects(db, meta))!;
   assert.deepEqual(

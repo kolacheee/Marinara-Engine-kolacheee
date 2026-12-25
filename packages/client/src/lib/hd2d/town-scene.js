@@ -78,15 +78,15 @@ const charTex = {}; for (const n of ['knight', 'mage', 'rogue', 'cleric']) { con
 
 // ---------- see-through: anything between the party and the camera dithers away (screen-door, so shadows stay) ----------
 const HK = 20;   // a city plan's height unit in world units
-const U = { party: { value: new THREE.Vector3() }, cam: { value: new THREE.Vector3() }, inner: { value: .6 }, tail: { value: new THREE.Vector3() }, p1: { value: new THREE.Vector3() }, p2: { value: new THREE.Vector3() }, walk: { value: null }, inside: { value: 0 } };
+const U = { party: { value: new THREE.Vector3() }, cam: { value: new THREE.Vector3() }, inner: { value: .6 }, tail: { value: new THREE.Vector3() }, p1: { value: new THREE.Vector3() }, p2: { value: new THREE.Vector3() }, walk: { value: null }, inside: { value: 0 }, wide: { value: 0 } };
 function seeThrough(m, hard = false, foot = true, extra = 0, ground = false) {
   if (!hard && m.isMeshStandardMaterial && !m.transparent && !m.alphaTest) m.side = THREE.DoubleSide;
-  m.onBeforeCompile = (sh) => { sh.uniforms.uParty = U.party; sh.uniforms.uCam = U.cam; sh.uniforms.uInner = U.inner; sh.uniforms.uTail = U.tail; sh.uniforms.uP1 = U.p1; sh.uniforms.uP2 = U.p2; sh.uniforms.uWalk = U.walk; sh.uniforms.uIn = U.inside;
+  m.onBeforeCompile = (sh) => { sh.uniforms.uParty = U.party; sh.uniforms.uCam = U.cam; sh.uniforms.uInner = U.inner; sh.uniforms.uTail = U.tail; sh.uniforms.uP1 = U.p1; sh.uniforms.uP2 = U.p2; sh.uniforms.uWalk = U.walk; sh.uniforms.uIn = U.inside; sh.uniforms.uWide = U.wide;
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vWp; attribute vec4 aAnc; varying vec4 vAnc;\nvoid main() {')
       .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 wp4 = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwp4 = instanceMatrix * wp4;\n#endif\nvWp = (modelMatrix * wp4).xyz; vAnc = aAnc.w < 0. ? vec4((modelMatrix * vec4(aAnc.xyz, 1.)).xyz, aAnc.w) : vec4(0., 0., 0., 1.); }');
     if (m.side === THREE.DoubleSide) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  if (!gl_FrontFacing) gl_FragColor.rgb = diffuseColor.rgb * uInner;');
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', `
-uniform vec3 uParty; uniform vec3 uCam; uniform float uInner; uniform vec3 uTail; uniform vec3 uP1; uniform vec3 uP2; uniform sampler2D uWalk; uniform float uIn; varying vec3 vWp; varying vec4 vAnc;
+uniform vec3 uParty; uniform vec3 uCam; uniform float uInner; uniform vec3 uTail; uniform vec3 uP1; uniform vec3 uP2; uniform sampler2D uWalk; uniform float uIn; uniform float uWide; varying vec3 vWp; varying vec4 vAnc;
 float walkAt(vec3 q) { if (q.x < -${MW}. || q.z < -${MH}. || q.x >= ${2 * MW}. || q.z >= ${2 * MH}.) return .5; return texture2D(uWalk, vec2((q.x + ${MW}.) / ${3 * MW}., (q.z + ${MH}.) / ${3 * MH}.)).r; }
 float gAt(vec3 q) { if (q.x < -${MW}. || q.z < -${MH}. || q.x >= ${2 * MW}. || q.z >= ${2 * MH}.) return 0.; return texture2D(uWalk, vec2((q.x + ${MW}.) / ${3 * MW}., (q.z + ${MH}.) / ${3 * MH}.)).g; }
 // the cut only opens what hides walkable ground (or someone standing on it): never the floor or walls inside a house
@@ -113,7 +113,7 @@ void main() {
     // nothing behind the party is ever cut (the far side of the town wall, roofs past the party): only what stands between them and the camera
     if (max(max(c0.y, c3.y), max(c1.y, c2.y)) < -.06) t = -1.;
     // inside the circle, everything standing between the camera and the party goes: walls, floors, counters, signs, upper storeys. Ground is never cut, so the path always shows
-    float fade = (1. - smoothstep(1.28 + EXTRA, 1.4 + EXTRA, dd)) * step(-.06, t + grow * .6) * (GROUND ? groundGate(wp) : step(.08, wp.y - gAt(wp)));
+    float fade = (1. - smoothstep(1.28 + EXTRA + uWide, 1.4 + EXTRA + uWide, dd)) * step(-.06, t + grow * .6) * (GROUND ? groundGate(wp) : step(.08, wp.y - gAt(wp)));
     if (whole) { if (fade > .3) discard; } else if (fade > (HARD || !gl_FrontFacing ? .0 : .7) || (!HARD && fade > 0. && bayer4(gl_FragCoord.xy) < fade / .7)) discard; }`.replaceAll('HARD', hard ? 'true' : 'false').replace('FOOT', foot ? 'smoothstep(.2, .3, wp.y - min(gAt(wp), uParty.y - .8))' : '1.').replaceAll('EXTRA', extra.toFixed(2)).replaceAll('GROUND', ground ? 'true' : 'false')); };
   m.customProgramCacheKey = () => 'see' + hard + foot + extra + ground; return m; }
 
@@ -1486,8 +1486,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const sun = new THREE.DirectionalLight(day ? 0xffe6c0 : 0x8aa0f0, day ? 3.4 : 1.25);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun); scene.add(sun.target);
-  scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x6c7898, day ? 0x5a4a38 : 0x1c2238, day ? 1.25 : 1.35));
-  scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .35 : .6));
+  scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x6c7898, day ? 0x5a4a38 : 0x1c2238, day ? 1.25 : XK ? 2.6 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
+  scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .35 : XK ? 1.5 : .6));
   U.inner.value = day ? .62 : .22;
   const rim = new THREE.DirectionalLight(day ? 0xa8b8e8 : 0x8090d0, day ? .45 : .2); scene.add(rim); scene.add(rim.target);
   // lantern shadows only at night (by day the sun swamps them); their maps are redrawn on demand, not every frame. By day
@@ -1555,6 +1555,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const cellTop = new Float32Array(MW * MH); { const topOf = new Map(); for (const h of houseInfo) if (h.id !== undefined) topOf.set(h.id, Math.max(topOf.get(h.id) || 0, h.top));
     for (let i = 0; i < MW * MH; i++) { const k = P.g[i]; cellTop[i] = k === 'lot' ? (topOf.get(lotId[i]) ?? 4) : k === 'church' ? 12 : k === 'guild' ? 8 : k === 'wall' ? 3.6 : k === 'pwall' ? 2.1 : k === 'works' ? 4 : k === 'spoil' ? 1.2 : 0; } }
   const top = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? 0 : cellTop[I(x, y)];
+  const greatCells = new Set(); for (const b of P.BENTRY || []) for (let y = b.y; y < b.y + b.d; y++) for (let x = b.x; x < b.x + b.w; x++) if (inG(x, y)) greatCells.add(I(x, y));   // (no height kept for the planned great buildings: about 9)
   const cellTopW = new Float32Array(MW * MH); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) cellTopW[I(x, y)] = cellTop[I(x, y)] ? cellTop[I(x, y)] + hAt(x + .5, y + .5) : -99;
   const topW = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? -99 : cellTopW[I(x, y)];   // roof height above sea level, -99 where nothing stands
   yield;
@@ -1733,7 +1734,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells };
+  return { ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -2115,6 +2116,12 @@ function tick(dt, force) {
   wxTick(W, L, dt);
   cam.lookAt(cam.position.x, .75 + W.camY, cam.position.z - (window.CAMD || 8.4) * zEff - .5);
   U.inside.value = W.P.walls && W.P.walls.ins[W.I(Math.max(0, Math.min(MW - 1, L.cell[0])), Math.max(0, Math.min(MH - 1, L.cell[1])))] ? 1 : 0; U.party.value.set(L.pos.x, .8 + W.hAt(L.pos.x, L.pos.y), L.pos.y); { const T = world.party[world.party.length - 1]; U.tail.value.set(T.pos.x, .8 + W.hAt(T.pos.x, T.pos.y), T.pos.y); const pm = (i) => world.party[Math.min(i, world.party.length - 1)]; for (const [u, C] of [[U.p1, pm(1)], [U.p2, pm(2)]]) u.value.set(C.pos.x, .8 + W.hAt(C.pos.x, C.pos.y), C.pos.y); } U.cam.value.copy(cam.position);
+  // right behind a building the party had only its own narrow slot in a dark roof that filled the view (Sonnet cyberpunk
+  // playtest, 2026-12-24): there the cut opens wide enough to show the street and the door it stands by
+  { const vx = cam.position.x - L.pos.x, vz = cam.position.z - L.pos.y, n = Math.hypot(vx, vz) || 1, rise = (cam.position.y - U.party.value.y) / n; let hid = false;
+    for (let d = 1; d < Math.min(n, 9) && !hid; d += .5) { const x = Math.floor(L.pos.x + vx / n * d), y = Math.floor(L.pos.y + vz / n * d);
+      hid = (W.top(x, y) || (W.greatCells.has(W.I(x, y)) ? 9 : 0)) > .3 + rise * d; }
+    U.wide.value += ((hid && XK ? 3.2 : 0) - U.wide.value) * (force ? 1 : Math.min(1, dt * 4)); }
 }
 let last = performance.now();
 renderer.setAnimationLoop((now) => { let left = Math.min(.25, (now - last) / 1000); last = now; if (!world || window.PAUSE || paused) return;

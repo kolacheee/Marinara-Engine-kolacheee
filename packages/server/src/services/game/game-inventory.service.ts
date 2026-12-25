@@ -279,7 +279,17 @@ export async function loadGameFightItems(
     const own = line.ownName ?? line.name;
     if (coins.has(own.toLowerCase())) return false;
     const known = effects.find((effect) => effect.name === line.name);
-    if (known) {
+    // Food and medicine heal, whatever a model guessed: a Stim Patch taken for a boost was used up for "+0 HP" (Sonnet
+    // cyberpunk playtest, 2026-12-24). A thing the setting makes itself keeps what its recipe says.
+    const care = worldWareTrade(own, undefined, place);
+    if (
+      known &&
+      !names.has(known.name.toLowerCase()) &&
+      known.type !== "heal" &&
+      (care === "meal" || care === "remedy")
+    )
+      effects.splice(effects.indexOf(known), 1);
+    else if (known) {
       // thrown lamp fuel "burned" for 0 (Sonnet post-apocalyptic playtest, 2026-12-24)
       if (known.type === "damage" && !(known.power! > 0)) effects[effects.indexOf(known)] = { ...known, power: 0.25 };
       return true;

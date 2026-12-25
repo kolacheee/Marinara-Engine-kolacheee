@@ -79,7 +79,7 @@ try {
       gameSupplies: { started: true, away: 0, dark: 0, short: {} },
       gameInventory: [{ id: "purse", name: coin.name, item: coin.item, quantity: 90_000 }],
     });
-    return { id: chat.id, meta, town, coin };
+    return { id: chat.id, meta, town, towns, coin };
   };
   const read = async (id: string) => (await overworld.readOverworld(id)) as Record<string, any>;
   const held = (meta: Record<string, any>, name: string) =>
@@ -132,6 +132,16 @@ try {
   assert.ok(
     !("line" in ((await overworld.actOverworld(old.id, { kind: "order", item: "Torch", count: 1 })) as object)),
   );
+  // A trip told as far as the road leaves the town's streets on the screen (Sonnet cyberpunk playtest, 2026-12-24).
+  {
+    const { id: chatId, town, towns, meta } = await game("cyberpunk");
+    const to = towns.find((each) => each.id !== town.id)!;
+    await chats.patchMetadata(chatId, { gameWorldView: "town" });
+    await overworld.overworldTripTold(chatId, town.name, 0.1);
+    assert.equal((await meta()).gameWorldView, "town", "a place it is at is no road");
+    await overworld.overworldTripTold(chatId, `The road to ${to.name}`, 0.1);
+    assert.equal((await meta()).gameWorldView, "overworld");
+  }
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });

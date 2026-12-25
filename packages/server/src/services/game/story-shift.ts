@@ -134,7 +134,7 @@ const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
   [/\b(?:noon|midday)\b/i, 12],
   [/\bafternoon\b/i, 15],
   [/\b(?:dusk|sunset|sundown|twilight|nightfall|evening)\b/i, 19],
-  [/\bnight\b/i, 22],
+  [/\b(?:to)?night\b/i, 22],
 ];
 /** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift". */
 const OTHER_HOUR =

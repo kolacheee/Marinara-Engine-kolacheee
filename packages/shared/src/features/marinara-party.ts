@@ -756,10 +756,26 @@ export function marinaraFoeFighters(input: {
   if (bestiary.length) {
     const rest = input.foes.filter((foe) => !bestiary.includes(foe));
     const fromBestiary = marinaraBestiaryFoes({ ...input, foes: bestiary, setting: input.setting! });
-    const others = rest.length ? marinaraFoeFighters({ ...input, foes: rest, setting: null }) : null;
+    // A told foe the bestiary has no room for (a second healer, no such creature at this level) still fights, as a plain
+    // minion: Brask was announced and stayed out of a fight with two (Sonnet cyberpunk playtest, 2026-12-24).
+    const room = Math.max(0, (input.keepNumber ?? 0) - fromBestiary.fighters.length - rest.length);
+    const kept = bestiary.filter((foe) => fromBestiary.left.includes(foe.id)).slice(0, room);
+    const plain = kept.map((foe) => ({
+      ...foe,
+      marinara: { ...foe.marinara, family: undefined, tier: "minion" as const },
+    }));
+    const others =
+      rest.length || plain.length
+        ? marinaraFoeFighters({
+            ...input,
+            foes: [...rest, ...plain],
+            setting: null,
+            keepNumber: rest.length + plain.length,
+          })
+        : null;
     return {
       fighters: [...fromBestiary.fighters, ...(others?.fighters ?? [])],
-      left: [...fromBestiary.left, ...(others?.left ?? [])],
+      left: [...fromBestiary.left.filter((id) => !kept.some((foe) => foe.id === id)), ...(others?.left ?? [])],
       notes: [...fromBestiary.notes, ...(others?.notes ?? [])],
     };
   }
