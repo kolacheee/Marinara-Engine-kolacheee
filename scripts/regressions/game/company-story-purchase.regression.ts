@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {
   companyPropertyAsk,
+  worldHomeHeldAs,
   worldHomeSaid,
   type GameInventoryStack,
   type WorldHome,
@@ -131,4 +132,16 @@ console.info("Company story purchase regression passed.");
   });
   assert.match(late, /result="ok"/);
   assert.equal(paid(late), ask.price - 5);
+}
+
+// told again in fewer words, a rented place is the one the party has
+{
+  const shop = {
+    placeId: "p1",
+    words: "the Corder wheelwright's shop on Shut Row, yard and loft",
+    kind: "workshop" as const,
+  };
+  const held = [{ ...shop, owners: ["Oren"], how: "rented" as const, day: 2 }];
+  assert.equal(worldHomeHeldAs({ ...shop, words: "the Corder wheelwright's shop on Shut Row" }, held), held[0]);
+  assert.equal(worldHomeHeldAs({ ...shop, words: "the cooper's yard on Shut Row" }, held), undefined);
 }

@@ -60,6 +60,39 @@ export function worldHomePrice(text: string | undefined): number | undefined {
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+const COMMON_WORDS = new Set(
+  `a an the of on in at by near to and with old small large little house home cottage room rooms building shop place
+  street lane road square market edge town village city stall storefront workshop warehouse field`.split(/\s+/),
+);
+const tellingWords = (words: string) =>
+  words
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length > 1 && !COMMON_WORDS.has(word));
+
+/** The home among these that a telling means: a later one may word it a little differently. */
+export function worldHomeHeldAs(
+  home: Pick<WorldHome, "placeId" | "words" | "key" | "kind">,
+  homes: readonly WorldHome[],
+): WorldHome | undefined {
+  const here = homes.filter((held) => held.placeId === home.placeId);
+  return (
+    here.find((held) => same(held.words, home.words)) ??
+    here.find((held) => {
+      if (held.key && home.key) return held.key === home.key;
+      if ((held.kind ?? "home") !== (home.kind ?? "home")) return false;
+      const mine = tellingWords(home.words);
+      const theirs = tellingWords(held.words);
+      if (!mine.length || !theirs.length) return true;
+      // the same place when the fewer telling words all come again in the other: one shared landmark is not enough
+      // (Sonnet story-purchase check, 2026-12-23: "a second market stall ... across from the chandler's front" was taken
+      // for "a market stall ... beside the chandler's front" and rented free)
+      const [few, many] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
+      return few.every((word) => many.includes(word));
+    })
+  );
+}
+
 /** The homes with one change folded in: a gain makes (or hands on) the home, an end takes it away. */
 export function worldHomesWith(
   homes: WorldHome[],

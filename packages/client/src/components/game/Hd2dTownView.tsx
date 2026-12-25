@@ -8,6 +8,7 @@
 // ──────────────────────────────────────────────
 import {
   followedTurns,
+  isEnteredByName,
   isInTheHouse,
   isTaggedBuilding,
   isToldBuilding,
@@ -983,7 +984,8 @@ export function Hd2dTownView({
     ];
     // A place tag may name the building itself, not the town: its words get a door like the player's own.
     // The tag stands where the turn ended, so a building it names is one the party is in.
-    const tagged = !here && isTaggedBuilding(told.place!, [settlement?.name ?? ""]);
+    const known = game.world.places.map((place) => place.name);
+    const tagged = !here && (isTaggedBuilding(told.place!, [settlement?.name ?? ""]) || isEnteredByName(told, known));
     // A building just given its spot is where the player was going, unless they named a door the town has.
     const stood = here && !told.toward.some((name) => townDoorNamed(name, doors)) ? (told.stands ?? []) : [];
     const inside = told.inside || tagged || stood.length > 0;
@@ -1021,8 +1023,16 @@ export function Hd2dTownView({
       else followingRef.current = false;
       return;
     }
-    const known = game.world.places.map((place) => place.name);
     if (!here && isToldQuarter(told, settlement?.size, known)) {
+      // the party's own shop stands on that street
+      const own = [...homeWordsRef.current].find(([, words]) =>
+        words.toLowerCase().includes(told.place!.toLowerCase()),
+      );
+      if (own && readPartyWithin(chatId)?.key === own[0]) return;
+      if (own && view.goTo(/^p\d+$/.test(own[0]) ? Number(own[0].slice(1)) : own[0], false)) {
+        view.takeWalked();
+        return;
+      }
       view.goToSpot(told.place!);
       view.takeWalked();
       return;

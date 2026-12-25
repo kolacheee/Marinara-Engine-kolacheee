@@ -229,6 +229,12 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                   ) : null}
                   <details>
                     <summary>{t("game.company.section.improveNamed", { building: b.words })}</summary>
+                    {overworld?.supplyPurse &&
+                    [...data.stations, ...(data.upgrades ?? [])].some((u) => beyond(u.price)) ? (
+                      <small className="gm-muted">
+                        {t("game.company.tooDear", { money: overworld.supplyPurse.said })}
+                      </small>
+                    ) : null}
                     <div className="gm-proprow">
                       {data.stations.map((s) =>
                         b.stations.includes(s.kind) ? (

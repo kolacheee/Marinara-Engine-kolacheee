@@ -21,7 +21,7 @@ export interface TownTold {
 const LEAVING =
   /\b(?:leaves?|leaving|exits?|(?:go|goes|step|steps|walk|walks|head|heads) (?:back )?(?:out|outside))\b/iu;
 const GOING =
-  /\b(?:(?:go|goes|going|walk|walks|head|heads|return|returns|hurry|hurries|cross|move|way|continue|set (?:out|off)|make|carry|carries|bring|brings|take|takes|lead|leads|follow|follows|duck|slip|step)\b(?: [\p{L}\p{N}]+){0,4}? (?:to|toward|towards|for|into|inside)|enters?|visits?) (?:the |our |my |an? )?([\p{L}'’ -]+?)(?= (?:and|to|where|with|for|before|in|on|at|through|here|there|down|across|near|by|beside|besides|behind|opposite|next|off|along|under|above|around|past|just|close|outside|within|between|from|that|which|who|whose) |[,.;:!?…]|$)/giu;
+  /\b(?:(?:go|goes|going|walk|walks|head|heads|return|returns|hurry|hurries|cross|move|way|continue|set (?:out|off)|make|carry|carries|bring|brings|take|takes|lead|leads|follow|follows|duck|slip|step)\b(?: [\p{L}\p{N}]+){0,4}? (?:to|toward|towards|for|into|inside)|enters?|visits?) (?:the |our |my |an? )?([\p{L}'’& -]+?)(?= (?:and|to|where|with|for|before|in|on|at|through|here|there|down|across|near|by|beside|besides|behind|opposite|next|off|along|under|above|around|past|just|close|outside|within|between|from|that|which|who|whose) |[,.;:!?…]|$)/giu;
 const INSIDE =
   /\b(?:inside|into|enters?|indoors)\b|\b(?:go|goes|walk|walks|step|steps|follow|follows|head|heads|duck|slip)(?: (?:them|him|her|it|me|us))? in\b/iu;
 /** What is only planned or asked about is not done yet, nor is what the sentence says after it. */
@@ -46,6 +46,7 @@ export function kindTold(name: string, reply: string): string | undefined {
   const kindIn = (text: string) => {
     for (const word of text.matchAll(/[\p{L}'’-]+/gu)) {
       const upTo = text.slice(0, word.index + word[0].length);
+      if (/\b(?:common|tap|bar) ?room$/iu.test(upTo)) return "inn";
       const kind = TOLD_BUILDING.exec(upTo)?.[0];
       if (kind) return kind;
     }
@@ -120,6 +121,18 @@ export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string
   return /\p{L}['’]s?\s+\p{L}/u.test(name) && (!NO_BUILDING.test(name) || /\b(?:rooms?|counter)$/iu.test(name));
 }
 
+/** Whether the player went into the place the tag names, a name that says no kind and is nowhere else: "We step into the
+ *  Lantern & Plane" (Sonnet looks check, 2026-12-25: the inn stood empty as "Inn", with its people nowhere). */
+export const isEnteredByName = (told: TownTold, worldPlaces: ReadonlyArray<string>) =>
+  !!told.place &&
+  told.inside &&
+  !told.size &&
+  told.toward.some((name) => bare(name) === bare(told.place!)) &&
+  !worldPlaces.some((place) => bare(place) === bare(told.place!)) &&
+  !QUARTER.test(told.place) &&
+  !NO_BUILDING.test(told.place) &&
+  !isToldOutside(told);
+
 const QUARTER =
   /(?:\b(?:pier|jetty|quays?|docks?|dockside|harbou?r|wharf|waterfront|riverside|square|plaza|markets?|bazaar|gates?|streets?|lane|alley|row|avenue|boulevard|walk|terrace|steps|bridge|park|gardens?|yards?|courtyard|ward|quarter|district|borough|block|sprawl|slums?|heights|end)|\p{Ll}(?:side|gate|town|yards?|market))$/iu;
 /** Whether the place a reply's tag names is a part of the town the party is in, out of doors: by its kind of name, or told
@@ -166,7 +179,12 @@ const FAR_OFF =
 export function peopleTold(reply: string, party: ReadonlyArray<string>, most = 4): string[] {
   const own = new Set(party.flatMap((name) => [bare(name), bare(name).split(/\s+/u)[0]!]));
   const found = new Map<string, string>();
-  const lines = reply.split(/\n+/u);
+  // Who spoke before the party went on to another place stayed there (Sonnet company playtest, 2026-12-25: the smith who
+  // waved them off at the gate stood in the town they walked to).
+  const places = [...reply.matchAll(/\[place:[^\]]*\bname\s*=\s*"([^"]*)"[^\]]*\]/giu)];
+  const last = places.at(-1);
+  const left = last && places.some(([, name]) => name !== last[1]);
+  const lines = (left ? reply.slice(last.index) : reply).split(/\n+/u);
   lines.forEach((line, i) => {
     const said =
       /^\s*\[([^\]:]+)\]\s*\[(?:main|side|extra|whisper(?::[^\]]+)?)\]/iu.exec(line) ??

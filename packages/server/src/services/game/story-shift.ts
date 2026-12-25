@@ -79,6 +79,19 @@ export function storyHoursAfterDays(content: string): number {
   return /\[world:[^\]]*\b(?:hours|minutes)\s*=/i.test(after) ? storyHoursMinutes(after) : 0;
 }
 
+/**
+ * The hours a reply tags before the days it passed, when it moves on to another place between them, in minutes: a night
+ * and a morning in town, then two days on the road (Sonnet company playtest, 2026-12-25: ten hours and a day's walk came
+ * to fifteen hours on the clock). Hours with no place between them and the days are part of those days.
+ */
+export function storyHoursBeforeDays(content: string): number {
+  const days = /\[world:[^\]]*\bdays\s*=[^\]]*\]/i.exec(content);
+  const place = days && [...content.slice(0, days.index).matchAll(/\[place:[^\]]*\]/gi)].at(-1);
+  if (!place) return 0;
+  const before = content.slice(0, place.index);
+  return /\[world:[^\]]*\b(?:hours|minutes)\s*=/i.test(before) ? storyHoursMinutes(before) : 0;
+}
+
 const NEW_DAY = /\[place:[^\]]*\bday\s*=\s*"?new\b[^\]]*\]/gi;
 
 /**

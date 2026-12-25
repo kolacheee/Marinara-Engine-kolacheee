@@ -1,6 +1,7 @@
 /** Which building a turn takes the party to in the 3D town (Sonnet fantasy playtest, 2026-12-24). */
 import assert from "node:assert/strict";
 import {
+  isEnteredByName,
   isTaggedBuilding,
   isToldBuilding,
   isToldOutside,
@@ -204,4 +205,22 @@ assert.equal(kindTold("The Copper Kettle", "[ambient: rain on shutters, low tave
   assert.equal(lodgingHouse("the eaves room at the Tallow Lantern"), "Tallow Lantern");
   assert.equal(lodgingHouse("a room in Old Ward"), undefined);
   assert.equal(lodgingHouse("the Corder wheelwright's shop on Shut Row"), undefined);
+}
+
+// Who spoke in the place the party went on from is not in the next one.
+{
+  const say = (name: string) => `\n[${name}] [main] [neutral]: "Go on."\n`;
+  const trip = `${say("Bram")}[place: name="The road"]\nHedges.\n[place: name="Stormhallow"]${say("Tamsin")}`;
+  assert.deepEqual(peopleTold(trip, []), ["Tamsin"]);
+  assert.deepEqual(peopleTold(`${say("Bram")}[place: name="Greystane"]`, []), ["Bram"]);
+}
+
+// An inn whose name says no kind is gone into by its name, and its common room says it is an inn.
+{
+  const told = townTold(
+    '[place: name="Lantern & Plane" result="ok"][bg: a low-beamed common room, smoke-blackened rafters] It smells of wet wool.',
+    "We step into the Lantern & Plane and ask the oldest people we can find there.",
+  );
+  assert.ok(isEnteredByName(told, ["Verrowdale"]));
+  assert.equal(told.kind, "inn");
 }

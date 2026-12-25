@@ -1671,7 +1671,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const hasRoom = (p) => PL[p].kind !== 'square' || load[p] < (PL[p].seat ? 2 : 4);
     const spotOf = (i, p, fresh) => { if (p < 0 || PL[p].kind !== 'square') { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
       planned[i] = p; given[i] = (!fresh && at0[i] === p) || hasRoom(p) ? p : nearOf(P_home[i], 'square').find(hasRoom) ?? squares.find((q) => !PL[q].seat && hasRoom(q) && reach(P_home[i], q)) ?? P_home[i]; load[given[i]]++; return given[i]; };
-    const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
+    // one at a time through a door (Sonnet company playtest, 2026-12-25: some twenty people in a heap on a doorstep)
+    const held = new Float32Array(n), cameOut = new Float32Array(PL.length).fill(-9), doorBusy = (i) => st[i] === ST_IN && clockC - cameOut[at0[i]] < .9;
+    const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; cameOut[at0[i]] = clockC; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
     // nobody stands in a stall, a bench or a barrel: a spot of theirs that lies in one moves to the nearest side of it
     // (Sonnet wuxia playtest, 2026-12-23: shoppers stood inside the market stalls)
     const clearOf = (i) => { if (PL[at0[i]]?.seat || !hits(ax[i], ay[i], .24)) return; for (let r = .2; r < 2; r += .2) for (let k = 0; k < 12; k++) { const x = ax[i] + Math.cos(ph[i] + k * Math.PI / 6) * r, y = ay[i] + Math.sin(ph[i] + k * Math.PI / 6) * r; if (free[I(Math.floor(x), Math.floor(y))] && !hits(x, y, .24)) { ax[i] = x; ay[i] = y; return; } } };
@@ -1714,7 +1716,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (((i + Math.floor(clockC * 60)) & 63) === 0 || st[i] === ST_STAND) {
           const B = blockAt(dayOf(i), hour); let go = false;
           if (B !== plan[i]) { plan[i] = B; sk[i] = 0; go = true; } else if (st[i] !== ST_WALK && B.stops.length > 1 && clockC >= stay[i]) { sk[i] = (sk[i] + 1) % B.stops.length; go = true; }
-          const w = spotOf(i, wantStop(i, B).p); if (go && st[i] !== ST_WALK && w === at0[i]) stay[i] = clockC + stayAt(wantStop(i, B), rc()); else if (w >= 0 && st[i] !== ST_WALK && w !== at0[i]) { goTo(i, w); if (st[i] !== ST_WALK) { at0[i] = w; stay[i] = clockC + 20; } } else if (go && w >= 0 && st[i] === ST_WALK && dest[i] !== w && field(PL[w].c)[cellOf(ax[i], ay[i])] >= 0) dest[i] = w; }
+          const w = spotOf(i, wantStop(i, B).p); if (go && st[i] !== ST_WALK && w === at0[i]) stay[i] = clockC + stayAt(wantStop(i, B), rc()); else if (w >= 0 && st[i] !== ST_WALK && w !== at0[i] && !doorBusy(i)) { goTo(i, w); if (st[i] !== ST_WALK) { at0[i] = w; stay[i] = clockC + 20; } } else if (go && w >= 0 && st[i] === ST_WALK && dest[i] !== w && field(PL[w].c)[cellOf(ax[i], ay[i])] >= 0) dest[i] = w; }
         if (st[i] === ST_IN) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         if (st[i] === ST_WALK) { const T = PL[dest[i]], f = field(T.c), c = cellOf(ax[i], ay[i]); let tx, ty;
           if (f[c] < 0) { st[i] = ST_IN; at0[i] = P_home[i]; }
@@ -1728,6 +1730,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
             for (let yy = cy - 1; yy <= cy + 1; yy++) for (let xx = cx - 1; xx <= cx + 1; xx++) { if (xx < 0 || yy < 0 || xx >= MW || yy >= MH) continue; for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) { if (j === i) continue; const qx = ax[i] - ax[j], qy = ay[i] - ay[j], dd = Math.hypot(qx, qy); if (dd < .42 && dd > 1e-3) { vx += qx / dd * (.42 - dd) * 2; vy += qy / dd * (.42 - dd) * 2; } } }
             const sp = P_spd[i] * dt, nx = ax[i] + vx * sp, ny = ay[i] + vy * sp; let pb = false;
             for (const p of partyPos) if (Math.hypot(nx - p.x, ny - p.y) < .42 && Math.hypot(nx - p.x, ny - p.y) < Math.hypot(ax[i] - p.x, ay[i] - p.y)) pb = true;   // never walk through the party: wait instead
+            // but where it fills a lane, squeeze by after a moment, or the whole street gathers behind it
+            if (pb) { held[i] += dt; if (held[i] > 1.5) pb = false; } else if (held[i] > 0) held[i] = Math.max(0, held[i] - dt * .5);
+            if (pb && !outdoor(dest[i]) && Math.hypot(T.x - ax[i], T.y - ay[i]) < 1.6) { arrive(i, dest[i]); continue; }   // the party stands on the doorstep: they slip in past it, and don't gather round
             if (!pb) { if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } else if (!hits(ax[i] + (tx - ax[i]) / d * sp, ay[i] + (ty - ay[i]) / d * sp, .14)) { ax[i] += (tx - ax[i]) / d * sp; ay[i] += (ty - ay[i]) / d * sp; }
               else { ox[i] *= .5; oy[i] *= .5; const bx = Math.floor(tx - ox[i]) + .5, by = Math.floor(ty - oy[i]) + .5, bd = Math.hypot(bx - ax[i], by - ay[i]) || 1; ax[i] += (bx - ax[i]) / bd * Math.min(sp, bd); ay[i] += (by - ay[i]) / bd * Math.min(sp, bd); } }   // wedged on a prop corner: walk the cell centres, which are always clear
             if (!pb && f[c] <= 1 && Math.abs(ax[i] - (nx - vx * sp)) + Math.abs(ay[i] - (ny - vy * sp)) < 1e-4 && Math.hypot(T.x - ax[i], T.y - ay[i]) < 1.2) { arrive(i, dest[i]); continue; }   // a door step a prop half-covers: close enough, go in

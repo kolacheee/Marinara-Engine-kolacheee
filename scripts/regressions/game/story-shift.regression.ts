@@ -6,6 +6,7 @@ import {
   storyClockLag,
   storyDayPartLag,
   storyHoursAfterDays,
+  storyHoursBeforeDays,
   storyHoursMinutes,
   storyNightAfterArrival,
   storyNightMends,
@@ -132,6 +133,10 @@ assert.equal(storyNightAfterArrival(arrived), false, "a new day on arrival is th
 assert.equal(storyNightMends(arrived), false);
 assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), false, "the reply said itself who mends");
 assert.equal(storyHoursAfterDays('[world: hours="2"]'), 0);
+const road =
+  '[world: hours="10"] The gate. [place: name="The road"] Hedges. [world: days="1"][place: name="Stormhallow" day="new"]';
+assert.equal(storyHoursBeforeDays(road), 600);
+assert.equal(storyHoursBeforeDays('You sleep. [world: hours="8"][world: days="1"]'), 0);
 
 // A scene that opens on the next morning moves an evening's clock to it, and nothing else does.
 for (const [told, hour, lag] of [

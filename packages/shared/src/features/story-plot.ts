@@ -4,6 +4,10 @@
 // `[plot: ...]`; read back from its own replies, that is what is still open, and the one thing most overdue is named.
 import { readGmTagAttributes } from "../utils/skill-check-tag.js";
 
+/** At most this long, ended at a word (Sonnet company playtest, 2026-12-25: "took our barley and some coi"). */
+const cutAtWord = (text: string | undefined, most: number) =>
+  text && text.length > most ? `${text.slice(0, most).replace(/\s+\S*$/u, "")}…` : text;
+
 export interface StoryThread {
   name: string;
   /** What the party knows of it, as last told. */
@@ -103,7 +107,7 @@ export function readStoryPlot(
       const key = name ? keyOf(name) : "";
       if (!name || !key) continue;
       plot.known.add(key);
-      const note = values.get("note")?.slice(0, 160);
+      const note = cutAtWord(values.get("note"), 300);
       const was = threads.get(key);
       if (/clos|resolv|settl|done|fail|lost/u.test(step)) {
         if (was?.goal)
@@ -115,14 +119,14 @@ export function readStoryPlot(
         threads.delete(key);
         continue;
       }
-      const goal = values.get("goal")?.slice(0, 160) || was?.goal;
+      const goal = cutAtWord(values.get("goal"), 160) || was?.goal;
       const from = values.get("from")?.slice(0, 80) || was?.from;
       const where = values.get("where")?.slice(0, 80) || was?.where;
       const main = /^(?:yes|true|1)$/iu.test(values.get("main") ?? "") || !!was?.main;
       // The day it runs out on moves only when the story says another; "none" takes it off.
       const day = values.get("until")?.toLowerCase();
       const until = day === "none" ? undefined : Number(/\d+/u.exec(day ?? "")?.[0]) || was?.until;
-      const otherwise = values.get("otherwise")?.slice(0, 200) || was?.otherwise;
+      const otherwise = cutAtWord(values.get("otherwise"), 200) || was?.otherwise;
       threads.set(key, {
         name: was?.name ?? name,
         opened: was?.opened ?? turn,

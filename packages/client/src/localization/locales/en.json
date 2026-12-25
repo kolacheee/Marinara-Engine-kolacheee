@@ -6462,6 +6462,7 @@
   "game.company.thirsty": "Thirsty",
   "game.company.thirstySuffix": " · Thirsty",
   "game.company.title": "Company",
+  "game.company.tooDear": "You have {{money}}; what costs more is greyed out.",
   "game.company.upgrade.beds": "Add 2 beds · {{price}}",
   "game.company.upgrade.comfort.step1": "A warm hearth · {{price}}",
   "game.company.upgrade.comfort.step2": "A common room · {{price}}",

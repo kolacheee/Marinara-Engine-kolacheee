@@ -4,7 +4,6 @@
 // village company playtest, 2026-12-23). Here such a purchase is paid as it is told, or refused.
 // ──────────────────────────────────────────────
 import {
-  COMPANY_BUILDINGS,
   companyPropertyAsk,
   createInventoryTagRegex,
   gameInventoryBagKey,
@@ -13,6 +12,7 @@ import {
   parseInventoryTagBody,
   readWorldLedger,
   readGameInventoryTurn,
+  worldHomeHeldAs,
   worldHomeSaid,
   worldPresent,
   type CompanyBuildingKind,
@@ -40,36 +40,14 @@ const LEAST_OF_LISTED = { workplace: 0.5, house: 0.25, room: 0.04 };
 const ONE_ROOM =
   /\b(?:rooms?|bunks?|beds?|berths?|capsules?|cots?|pods?|garrets?|attics?|lofts?|cellars?|cubicles?|dormitor(?:y|ies)|bedsits?|lodgings?)\b/iu;
 
-const COMMON_WORDS = new Set(
-  `a an the of on in at by near to and with old small large little house home cottage room rooms building shop place
-  street lane road square market edge town village city ${COMPANY_BUILDINGS.join(" ")}`.split(/\s+/),
-);
-const tellingWords = (words: string) =>
-  words
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word.length > 1 && !COMMON_WORDS.has(word));
-
 /** Whether the party already holds this property: a later telling may word it a little differently, and is not
  *  charged again. */
-export function gameHomeHeldBefore(home: WorldHome, before: readonly WorldHome[]): boolean {
-  return before.some((held) => {
-    if (held.placeId !== home.placeId) return false;
-    // buying what was only rented is a purchase
-    if (held.how === "rented" && home.how === "bought") return false;
-    if (held.words.trim().toLowerCase() === home.words.trim().toLowerCase()) return true;
-    if (held.key && home.key) return held.key === home.key;
-    if ((held.kind ?? "home") !== (home.kind ?? "home")) return false;
-    const mine = tellingWords(home.words);
-    const theirs = tellingWords(held.words);
-    if (!mine.length || !theirs.length) return true;
-    // the same place when the fewer telling words all come again in the other: one shared landmark is not enough
-    // (Sonnet story-purchase check, 2026-12-23: "a second market stall ... across from the chandler's front" was taken
-    // for "a market stall ... beside the chandler's front" and rented free)
-    const [few, many] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
-    return few.every((word) => many.includes(word));
-  });
-}
+export const gameHomeHeldBefore = (home: WorldHome, before: readonly WorldHome[]): boolean =>
+  // buying what was only rented is a purchase
+  !!worldHomeHeldAs(
+    home,
+    before.filter((held) => !(held.how === "rented" && home.how === "bought")),
+  );
 
 /** What the reply's own inventory tags pay and earn, in the family's smallest coin. */
 function toldCoins(content: string, money: GameHomeMoney): { paid: number; earned: number } {

@@ -19,6 +19,7 @@ import {
   worldHomesWith,
   WORLD_HOME_KEY,
   type WorldHome,
+  worldHomeHeldAs,
 } from "./homes.js";
 import { WORLD_CHANGE_KINDS, type WorldChangeKind } from "../../schemas/world-kit.schema.js";
 import { lastGamePlace } from "../../utils/game-place-tag.js";
@@ -436,6 +437,20 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
         entry.stations.split(",").some((k) => !COMPANY_STATIONS.some((s) => s === k))
       )
         return refuse("unreadable");
+      // Told again in other words, it is the same place (Sonnet company playtest, 2026-12-25: one workshop stood twice in
+      // the books, at twice the rent). Given up or sold without its kind, it is the one those words fit.
+      if (!entry.house) {
+        const at = worldSettlementOf(game, game.world.places.find((each) => each.name === place)?.id)?.id;
+        const homes = present.homes ?? [];
+        const kinds = entry.building || !ends ? [entry.building] : [...new Set(homes.map((home) => home.kind))];
+        const held = kinds
+          .map(
+            (kind) =>
+              at && worldHomeHeldAs({ placeId: at, words: entry.owned!, kind: kind as WorldHome["kind"] }, homes),
+          )
+          .find(Boolean);
+        if (held) entry.owned = held.words;
+      }
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
