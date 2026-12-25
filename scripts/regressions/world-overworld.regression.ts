@@ -265,6 +265,13 @@ try {
   assert.equal(last.name, settlements[3]!.name);
   assert.deepEqual([...last.since], [settlements[3]!.name.toLowerCase(), "old road"]);
   assert.equal(worldLastListedPlace(game, present, [told("Old Road")]).name, undefined);
+  // Down the road to a town and in at its gate, the party is there (Sonnet company playtest, 2026-12-25).
+  const [from, next] = [settlements[2]!.name, settlements[3]!.name];
+  const way = [told(next), told("The Old Mill Yard"), told(from), told(`The road to ${next}`)];
+  assert.equal(worldLastListedPlace(game, present, way).name, from, "on the way it is still by the town it left");
+  assert.equal(worldLastListedPlace(game, present, [...way, told("Bridge Gate")]).name, next);
+  assert.equal(worldLastListedPlace(game, present, [...way, told("The Old Mill Yard")]).name, next);
+  assert.equal(worldLastListedPlace(game, present, [...way, told("A Hollow in the Gorse")]).name, from);
 
   // ── Routes ──
   assert.equal(worldRoute(world, start.id, start.id), null, "nowhere to walk");

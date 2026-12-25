@@ -130,6 +130,7 @@ import {
   storyMorningLag,
   storyNewDayLag,
   storyTripDaysHeld,
+  storyTripMinutes,
   storyHoursAfterDays,
   storyHoursBeforeDays,
   storyNightAfterArrival,
@@ -12822,16 +12823,17 @@ export function createGenerationRunner(
           // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).
           const turnPassed = () =>
             turnClockDays > 0
-              ? storyHoursBeforeDays(fullResponse) +
-                toldDaysMinutes(
-                  addMinutes(
-                    (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime(),
-                    storyHoursBeforeDays(fullResponse),
-                  ),
-                  turnClockDays,
-                  (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay),
-                ) +
-                storyHoursAfterDays(fullResponse)
+              ? storyTripMinutes(fullResponse, input.userMessage ?? "") ||
+                storyHoursBeforeDays(fullResponse) +
+                  toldDaysMinutes(
+                    addMinutes(
+                      (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime(),
+                      storyHoursBeforeDays(fullResponse),
+                    ),
+                    turnClockDays,
+                    (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay),
+                  ) +
+                  storyHoursAfterDays(fullResponse)
               : turnToldWalk && turnToldWalk.days > 0
                 ? 0
                 : // a rest taken on the map is already on the clock, and the turn only tells it (Sonnet company

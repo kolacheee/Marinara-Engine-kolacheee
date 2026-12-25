@@ -216,6 +216,9 @@ export function worldOverworldHere(
   return worldSetOutFrom(game, place?.id ?? game.world.startId);
 }
 
+const IN_A_TOWN =
+  /\b(?:gate|gates|gatehouse|square|sq|market|marketplace|bazaar|plaza|quays?|docks?|harbou?r|wharf|high street|main street|town hall|city hall|guild ?hall|inn|tavern|station)$/iu;
+
 /** Where the story last put the party somewhere the world lists, for a story that has since named a spot it does not
  *  ("the Dorneth road", "East Market"): the party is still by that place, not back where the world began it.
  *  `since` are the names told from that place on, lower case ("" for a tag that names none), so a spot the party
@@ -230,6 +233,27 @@ export function worldLastListedPlace(
   for (; listed >= 0; listed--) {
     const name = names[listed];
     if (name && (worldPlaceByName(game.world, name) ?? worldAddedPlace(game, present, name))) break;
+  }
+  // Down the road to a town and in at its gate, the party is in that town, though the story never named it again (Sonnet
+  // company playtest, 2026-12-25: two days on "The road to Greystane", then "Bridge Gate", and the map kept it in
+  // Stormhallow): at a spot told there before, or one only a town has.
+  const known = (name: string, town: string) =>
+    names.some((each, index) => {
+      if (index > listed || each?.toLowerCase() !== name.toLowerCase()) return false;
+      const before = names
+        .slice(0, index)
+        .reverse()
+        .find((told) => told && worldPlaceByName(game.world, told));
+      return before?.toLowerCase() === town.toLowerCase();
+    });
+  let to: string | undefined;
+  for (let index = Math.max(0, listed + 1); index < names.length; index++) {
+    const name = names[index];
+    if (!name) continue;
+    const ahead = worldRoadTo(game.world, name)?.name;
+    if (ahead) to = ahead;
+    else if (to && to !== names[listed] && (IN_A_TOWN.test(name) || known(name, to)))
+      return { name: to, since: new Set(names.slice(index).map((each) => (each ?? "").toLowerCase())) };
   }
   return {
     name: names[listed],

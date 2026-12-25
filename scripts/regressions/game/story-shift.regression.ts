@@ -14,6 +14,7 @@ import {
   storyMorningLag,
   storyNewDayLag,
   storyTripDaysHeld,
+  storyTripMinutes,
   storyOpeningClock,
   storyShiftMinutes,
 } from "../../../packages/server/src/services/game/story-shift.js";
@@ -123,6 +124,13 @@ for (const [told, at, lag] of [
   ["The morning of the fourth day finds you at the ferry.", [0, 27], 453],
   ["You sleep badly and wake in the night.", [2, 0], 0],
   ["The road goes on and on.", [9, 0], 0],
+  // A night behind the party is not the hour it is now (Sonnet company playtest, 2026-12-25).
+  ["You wake whole. The pump is still going. In the night it has picked up a second rhythm.", [7, 12], 0],
+  [
+    "He limps the rest of the night. The last night you camp by the pit. [bg: the gate in afternoon light] It opens.",
+    [12, 35],
+    0,
+  ],
 ] as const)
   assert.equal(storyDayPartLag(told, { hour: at[0], minute: at[1] }), lag, told);
 // A walk, a night at the inn and the road on, all in one reply: the night counts beside the walk, and it heals.
@@ -174,5 +182,12 @@ assert.equal(
   '[world: days="2"][place: name="The road"] Rain. [place: name="Stormhallow" day="new"]',
 );
 assert.equal(storyTripDaysHeld(trip, "We walk to Stormhallow."), trip);
+// Its days may be told as hours and one day; short of it, or longer, the tags stand.
+const legs =
+  '[world: hours="9"] Camp. [world: days="1"] Rain. [world: hours="14"][place: name="Stormhallow" day="new"]';
+const onFoot = "We travel to Stormhallow: a journey of exactly two days on foot along the road.";
+assert.equal(storyTripMinutes(legs, onFoot), 2 * 1440);
+assert.equal(storyTripMinutes(legs, "Five days on foot, then."), 0);
+assert.equal(storyTripMinutes(legs, "We walk to Stormhallow."), 0);
 assert.equal(storyTripDaysHeld(trip, "Two days on the road there, three days on the road back."), trip);
 assert.equal(storyTripDaysHeld(trip, "Four days away, then home."), trip);

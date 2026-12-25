@@ -138,7 +138,25 @@ export function storyNewDayLag(
 const DAY_COUNTS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 /** A trip's length in the player's own words: "walk to Stormhallow, two days on the road". */
 const TRIP_ASKED =
-  /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) days?(?:['’]s?)? (?:(?:on|down|up|along) the (?:road|trail|river|way|coast|track)|away|off|out|there|(?:walk|ride|drive|sail|travel|journey|march|trip)\b)/giu;
+  /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) days?(?:['’]s?)? (?:(?:on|down|up|along) the (?:road|trail|river|way|coast|track)|on (?:foot|horseback)|by (?:road|cart|boat|rail|car)|away|off|out|there|(?:walk|ride|drive|sail|travel|journey|march|trip)\b)/giu;
+/**
+ * What a reply's days and hours come to when they are the trip the player set out on, in minutes: the whole trip, though
+ * only some of it was tagged as days (Sonnet company playtest, 2026-12-25: "exactly two days on foot", told as nine hours,
+ * a day and fourteen hours, moved the clock by one day). 0 when the tags fall well short of the trip, or it has no length.
+ */
+export function storyTripMinutes(content: string, asked = ""): number {
+  const trips = [...asked.matchAll(TRIP_ASKED)];
+  if (trips.length !== 1) return 0;
+  const word = trips[0]![1]!.toLowerCase();
+  const trip = (Number(word) || DAY_COUNTS.indexOf(word) + 1) * 24;
+  let hours = 0;
+  for (const [tag] of content.matchAll(/\[world:(?![^\]]*\b(?:dear|cheap|deed|event)\s*=)[^\]]*\]/giu)) {
+    if (/result\s*=\s*"refused"/iu.test(tag)) continue;
+    hours += 24 * Number(/\bdays\s*=\s*"?(\d+)/iu.exec(tag)?.[1] ?? 0);
+    hours += Number(/\bhours\s*=\s*"?(\d+)/iu.exec(tag)?.[1] ?? 0);
+  }
+  return hours >= trip - 12 && hours <= trip + 12 ? trip * 60 : 0;
+}
 /**
  * A reply with the days it tags beyond the trip the player set out on taken off, the last ones first (Sonnet company
  * playtest, 2026-12-25: "two days on the road" tagged as two days and then one more on arrival, and the clock three days
@@ -329,6 +347,12 @@ export function storyMorningLag(content: string, clock: { hour: number; minute: 
   return (((hour * 60 - clock.hour * 60 - clock.minute) % 1440) + 1440) % 1440;
 }
 
+/** A night gone by on the way or behind the party: "in the night it has picked up a second rhythm", "that night you camp",
+ *  "he limps the rest of the night" (Sonnet company playtest, 2026-12-25: a morning's and an afternoon's clock were put on
+ *  to ten at night by them). */
+const NIGHT_PASSED =
+  /\b(?:(?:in|through|during|over|after|all through|the rest of|the first|the second|the third|half) (?:the |that |a )?(?:mid)?night|(?:that|a|near) (?:mid)?night)\b/giu;
+
 /** The hours a part of the day may be told at, from and to, in the order of DAY_PARTS. */
 const PART_HOURS: ReadonlyArray<readonly [number, number]> = [
   [23, 25],
@@ -346,9 +370,12 @@ const PART_HOURS: ReadonlyArray<readonly [number, number]> = [
  */
 export function storyDayPartLag(content: string, clock: { hour: number; minute: number }, back = 10 * 60): number {
   const prose = content
+    // the scene's picture says when it is as well as the telling does ("the Bridge Gate in afternoon light")
+    .replace(/\[bg:([^\]]*)\]/gi, " $1. ")
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
-    .replace(OTHER_HOUR, " ");
+    .replace(OTHER_HOUR, " ")
+    .replace(NIGHT_PASSED, " ");
   const last = DAY_PARTS.flatMap(([words, hour], part) => {
     const all = [...prose.matchAll(new RegExp(words.source, "gi"))];
     return all.length ? [{ at: all.at(-1)!.index, hour, span: PART_HOURS[part]! }] : [];
