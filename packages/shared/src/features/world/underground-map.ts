@@ -220,8 +220,11 @@ export function undergroundHomeMap(input: {
           if (cellsAt(x, y).every((i) => ground[i] === "floor" && !taken.has(i) && props[i] === -1))
             spots.push(y * width + x);
     }
-    for (let tries = 0; tries < 8 && spots.length; tries++) {
-      const [i] = spots.splice(Math.floor(random() * spots.length), 1) as [number];
+    // (beds stand in rows along the walls, with a way between them)
+    const rows = spots.filter((i) => [room.y, room.y + room.h - piece.d].includes(Math.floor(i / width)));
+    const from = name === "beds" && rows.length ? rows : spots;
+    for (let tries = 0; tries < (from === rows ? 16 : 8) && from.length; tries++) {
+      const [i] = from.splice(Math.floor(random() * from.length), 1) as [number];
       const [x, y] = [i % width, Math.floor(i / width)];
       const cells = cellsAt(x, y);
       if (piece.kind === "block") {

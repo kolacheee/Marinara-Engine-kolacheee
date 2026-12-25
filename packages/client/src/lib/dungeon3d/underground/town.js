@@ -78,7 +78,17 @@ export const TOWN_PIECES = {
   table: { make(g, W, K, rnd) {
     const p = K.S.people, m = K.metal ? K.steel : p === 'dwarf' && K.rich ? K.pale : K.leaf === K.steel ? K.wood : K.leaf; W.box(m, 1.5, .07, .56, 0, .5, 0, 0, .02); for (const s of [-1, 1]) W.box(m, .1, .5, .42, s * .56, 0, 0, 0, .02); for (const s of [-1, 1]) { W.box(m, 1.4, .05, .18, 0, .28, s * .4, 0, .012); for (const q of [-.5, .5]) W.box(m, .05, .28, .14, q, 0, s * .4, 0, .01); } for (let i = 0; i < 4; i++) W.cyl(K.trim, .035, .04, .09, -.56 + i * .36, .57, (i % 2 - .5) * .28, 9).cyl(K.pale, .08, .06, .015, -.4 + i * .32, .57, (.5 - i % 2) * .26, 12); W.turn(paint(0xa8703c, 0, .9), [[.1, 0], [.12, .04], [.08, .09], [0, .1]], .1, .57, 0, 10); if (K.S.light !== 'electric') { candle(W, -.14, .57, .03, .12); return [[-.14, .95, .1, .9, 2.4, 0xffb868]]; } return []; } },
   beds: { make(g, W, K, rnd) {
-    const m = K.metal ? K.steel : K.leaf; for (const x of [-.5, .5]) for (const y of K.S.people === 'gnome' || K.S.wealth === 'rich' ? [0] : [0, .72]) { W.box(m, .84, .08, .92, x, .2 + y, 0, 0, .015).box(K.linen, .76, .1, .84, x, .28 + y, 0, 0, .04).box((x > 0) !== (y > 0) ? K.cloth : K.cloth2, .79, .09, .56, x, .31 + y, .16, 0, .04).ball(K.linen, .15, x, .4 + y, -.3, [1.5, .5, .8], 9); for (const s of [-1, 1]) for (const z of [-.44, .44]) W.box(m, .055, y ? .5 : .24, .055, x + s * .4, y ? .3 : 0, z, 0, .008); if (y) for (const z of [-.44, .44]) for (const s of [-1, 1]) W.box(m, .055, .3, .055, x + s * .4, .72, z, 0, .008); } } },
+    // a grown person lies in one: two cells long, the head at the back
+    const m = K.metal ? K.steel : K.leaf, single = K.S.people === 'gnome' || K.S.wealth === 'rich', LONG = 1.86, E = LONG / 2 - .04;
+    for (const x of [-.5, .5]) {
+      for (const y of single ? [0] : [0, .84]) {
+        const c = (x > 0) !== (y > 0) ? K.cloth : K.cloth2; W.box(m, .84, .08, LONG, x, .22 + y, 0, 0, .015).box(K.linen, .76, .11, LONG - .1, x, .3 + y, 0, 0, .04).box(c, .8, .08, 1.18, x, .36 + y, .29, 0, .035).box(K.linen, .8, .085, .16, x, .362 + y, -.32, 0, .03).ball(K.linen, .15, x, .44 + y, -.66, [1.7, .5, .95], 10);
+        for (const s of [-1, 1]) W.box(m, .035, .12, LONG - .1, x + s * .41, .26 + y, 0, 0, .008);
+      }
+      const top = single ? .62 : 1.52; for (const s of [-1, 1]) { W.box(m, .06, top, .06, x + s * .4, 0, -E, 0, .01).box(m, .06, single ? .46 : 1.36, .06, x + s * .4, 0, E, 0, .01); }
+      if (single) W.box(m, .78, .34, .05, x, .28, -E, 0, .02).box(m, .78, .16, .05, x, .28, E, 0, .02).box(K.trim, .8, .04, .07, x, .6, -E, 0, .01);
+      else { W.box(m, .78, .05, .04, x, 1.42, -E, 0, .008).box(m, .78, .05, .04, x, 1.28, E, 0, .008).box(m, .78, .05, .04, x, .5, -E, 0, .008); for (const y of [.42, .66, .9, 1.12]) W.box(m, .3, .035, .035, x + (x > 0 ? .2 : -.2), y, E + .03, 0, .006); W.box(m, .035, 1.2, .035, x + (x > 0 ? .05 : -.05), .1, E + .03, 0, .006); }
+    } } },
   hearth: { make(g, W, K, rnd) { // where people gather: a fire barrel, a pit with a pot, a stove
     const p = K.S.people, flameAt = (x, y, z, s) => { g.userData.flames = [...(g.userData.flames || []), [x, y, z, s]]; };
     if (['human_shanty', 'bunker_raider', 'human_subway', 'thieves_den', 'rat_market'].includes(K.S.id)) { W.cyl(K.rust, .27, .27, .68, 0, 0, 0, 16, undefined, true).cyl(lit(0xff7a28, 1.2), .24, .24, .02, 0, .52, 0, 14); for (const y of [.02, .24, .46, .66]) W.ring(K.rust, .275, .016, 0, y, 0, undefined, 20, 2 * PI, 4); for (let i = 0; i < 5; i++) W.box(lit(0xff8030, 1), .06, .09, .02, Math.cos(i * 1.25) * .27, .2, Math.sin(i * 1.25) * .27, [0, PI / 2 - i * 1.25, 0], 0); flameAt(0, .56, 0, 1.4); return [[0, 1.1, 0, 3, 6, 0xff9a48]]; }

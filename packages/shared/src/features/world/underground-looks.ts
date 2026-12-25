@@ -68,7 +68,7 @@ export const UNDERGROUND_PIECES: Readonly<Record<string, UndergroundPiece>> = {
   farm: { kind: "block", w: 2, d: 1, light: true },
   pen: { kind: "block", w: 2, d: 2 },
   table: { kind: "block", w: 2, d: 1 },
-  beds: { kind: "block", w: 2, d: 1 },
+  beds: { kind: "block", w: 2, d: 2 },
   hearth: { kind: "block", w: 1, d: 1, light: true },
   stores: { kind: "block", w: 1, d: 1 },
   lamp_post: { kind: "block", w: 1, d: 1, light: true },
