@@ -263,6 +263,42 @@ export const DUNGEON_SETS: readonly DungeonSet[] = Object.freeze([
       "a compost bin",
     ],
   },
+  {
+    id: "undercity",
+    kind: "dungeon",
+    label: "Undercity",
+    floor: "swept flagstones and planks",
+    wall: "old vaults with doors and curtains in them",
+    liquid: "a clean cistern",
+    props: [
+      "a cook fire in a barrel",
+      "crates and sacks",
+      "a post hung with lamps",
+      "a table with benches",
+      "a mushroom bed",
+      "the gate to the tunnels",
+      "a water tank",
+      "bedrolls",
+    ],
+  },
+  {
+    id: "warren",
+    kind: "dungeon",
+    label: "Warren",
+    floor: "worn stone under old carpets",
+    wall: "brick walls lined with shelves",
+    liquid: "a black still pool",
+    props: [
+      "a table with mismatched chairs",
+      "shelves of salvaged books",
+      "a crate of candles",
+      "a stockpile",
+      "a wall of papers and strings",
+      "the hidden door to the tunnels",
+      "an old armchair",
+      "a sleeping niche",
+    ],
+  },
 ]);
 
 export interface DungeonRoom {
@@ -891,6 +927,21 @@ export const gameDungeonMapSchema = z
       })
       .strict()
       .optional(),
+    /** The way into where people live down there (below-folk.ts); a hidden one is never shown until it is found. */
+    gate: z
+      .object({
+        x: z.number().int(),
+        y: z.number().int(),
+        name: z.string().trim().min(1).max(60),
+        hidden: z.literal(true).optional(),
+      })
+      .strict()
+      .optional(),
+    /** People live here: which community, under which settlement. Nothing hunts in it. */
+    lived: z
+      .object({ settlementId: z.string().min(1).max(16), folk: z.string().min(1).max(24) })
+      .strict()
+      .optional(),
     /** Where the party stands. */
     at: z.object({ x: z.number().int(), y: z.number().int() }).strict(),
   })
@@ -921,6 +972,8 @@ export const gameDungeonWalkSchema = z
     /** On a planned building (building plans): the locks the walk opened (their rooms' names), and a
      *  hidden trap it set off (its area, 0 the hall, and how hard). */
     unlocked: z.array(z.string().max(60)).max(12).optional(),
+    /** The hidden way in it noticed: where it leads. */
+    found: z.string().max(60).optional(),
     trap: z
       .object({ area: z.number().int().min(0).max(40), dc: z.number().int().min(1).max(40) })
       .strict()
@@ -1318,7 +1371,15 @@ export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): st
         ladder ? ` The party is at a ladder that comes up ${ladder.near ? `by ${ladder.near}` : "in a street"}.` : ""
       }`
     : "";
-  return `MAP: ${map.name}.${floors}${planned} ${dungeonMapWords(cells)}${under} The party is ${where}${areaName(area)}${
+  // The way into where people live in the tunnels, and what such a place is.
+  const folk = map.gate
+    ? map.gate.hidden
+      ? ` A hidden door in area ${dungeonAreaAt(map, map.gate.x, map.gate.y)} leads into ${map.gate.name}. The party has not found it: don't tell the player of it unless they look there or are led to it.`
+      : ` In area ${dungeonAreaAt(map, map.gate.x, map.gate.y)} is the way into ${map.gate.name}, where people live.`
+    : map.lived
+      ? " People live here, and nothing hunts in it: a fight happens only if the story starts one. The way out leads back into the tunnels."
+      : "";
+  return `MAP: ${map.name}.${floors}${planned} ${dungeonMapWords(cells)}${under}${folk} The party is ${where}${areaName(area)}${
     gameDungeonOnWayDown(map) ? ", at the way down" : gameDungeonOnWayUp(map) ? ", at the way up" : ""
   }.${here.length ? ` Here now: ${here.join("; ")}.` : ""}`;
 }
@@ -1341,7 +1402,9 @@ export function gameDungeonWalkText(map: GameDungeonMap, walk: GameDungeonWalk):
   const trap = walk.trap
     ? ` In ${where(walk.trap.area)} they set off a hidden trap (DC ${walk.trap.dc}): their walk stopped there. Resolve it by the rules (a save, or its harm) and describe it.`
     : "";
-  return `The party walked from ${where(from)} to ${where(to)} of ${map.name} (${walk.minutes} minute${walk.minutes === 1 ? "" : "s"}).${opened}${trap}`;
+  return `The party walked from ${where(from)} to ${where(to)} of ${map.name} (${walk.minutes} minute${walk.minutes === 1 ? "" : "s"}).${opened}${trap}${
+    walk.found ? ` On the way they noticed a hidden door: it is the way into ${walk.found}, and they know of it now.` : ""
+  }`;
 }
 
 /** What a reply's `[map: ...]` tags ask for, in order: a map to go into, or leaving the one the party

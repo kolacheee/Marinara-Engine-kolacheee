@@ -45,6 +45,15 @@ import {
   worldTownHd2dSpotsWith,
   worldTownBelow,
   type WorldTownBelow,
+  gameDungeonAtGate,
+  gameDungeonNoticesGate,
+  withBelowGate,
+  worldBelowFolk,
+  worldBelowFolkKnown,
+  worldBelowFolkMap,
+  worldBelowFound,
+  worldBelowFoundWith,
+  type GameWorld,
   worldKitArtFamily,
   worldPlaceMap,
 } from "@marinara-engine/shared";
@@ -262,6 +271,39 @@ export function createGameMaps(db: DB) {
 
 /** Where the party is and how it gets about: the overworld, the town it is in and the maps it goes down into, a
  *  Game map's place on the world map, and the weather where the party is, whose season the place can hold. */
+/** Whose tunnels a map without a street plan is, by its name. */
+const belowSettlement = (world: GameWorld, name: string) =>
+  world.world.places.find((place) => worldTownBelow(world, place.id)?.name === name)?.id;
+
+/** The party knows of the community behind a map's door from now on. */
+function belowFoundPatch(world: GameWorld | null, map: GameDungeonMap, metadata: Record<string, unknown>) {
+  const settlement = map.under?.settlementId ?? (world ? belowSettlement(world, map.name) : undefined);
+  return settlement ? { gameBelowFound: worldBelowFoundWith(worldBelowFound(metadata), `b-${settlement}`) } : {};
+}
+
+/** The tunnels under a town, with the way into whoever lives in them. */
+export function townBelowMapWithFolk(input: {
+  world: GameWorld;
+  metadata: Record<string, unknown>;
+  below: WorldTownBelow;
+  chatId: string;
+  way?: number;
+}): GameDungeonMap {
+  const { world, metadata, below } = input;
+  const folk = worldBelowFolk(world, below.settlementId);
+  return withBelowGate(
+    gameTownBelowMap({
+      metadata,
+      below,
+      seed: gameDungeonSeed(input.chatId, below.name),
+      id: crypto.randomUUID(),
+      way: input.way,
+    }),
+    folk,
+    !!folk && worldBelowFolkKnown(metadata, folk),
+  );
+}
+
 export function createGamePlaces(db: DB) {
   const {
     overworldPlace,
@@ -392,6 +434,7 @@ export function createGamePlaces(db: DB) {
     const held = await partyHeld(db, chatId);
     if (held) return held;
     const before = chat ? parseMeta(chat.metadata) : null;
+    const worldBefore = before && gameDungeonMapFromMetadata(before)?.gate ? await loadGameWorld(db, chatId, before) : null;
     const here =
       before && gameDungeonMapFromMetadata(before)
         ? dungeonSiteHere({
@@ -407,7 +450,7 @@ export function createGamePlaces(db: DB) {
     let walk: GameDungeonWalk | undefined;
     let time: GameTime | undefined;
     let map: GameDungeonMap | undefined;
-    let step: { unlocked: string[]; trap?: { area: number; dc: number }; met?: { area: number; name: string } } = {
+    let step: { unlocked: string[]; found?: string; trap?: { area: number; dc: number }; met?: { area: number; name: string } } = {
       unlocked: [],
     };
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -435,8 +478,11 @@ export function createGamePlaces(db: DB) {
       path = walked.path;
       // A trap sprung before the foes were reached stops the walk short of them.
       if (met && walked.path.length < path.length) met = undefined;
+      // Close by a hidden way in, the party notices it.
+      const found = !met && kept.gate && gameDungeonNoticesGate(kept, path) ? kept.gate : undefined;
       step = {
         unlocked: walked.unlocked,
+        ...(found ? { found: found.name } : {}),
         ...(walked.trap ? { trap: walked.trap } : {}),
         ...(met ? { met } : {}),
       };
@@ -452,6 +498,7 @@ export function createGamePlaces(db: DB) {
         to: walked.map.at,
         ...(unlocked.length ? { unlocked } : {}),
         ...(trap ? { trap } : {}),
+        ...(found || before?.found ? { found: found?.name ?? before?.found } : {}),
         minutes: Math.min(600, (pending?.map === kept.id ? pending.minutes : 0) + minutes),
         // On a map made by hand: its place and every cell walked, for the story's step events.
         ...(kept.hand && kept.place
@@ -463,9 +510,14 @@ export function createGamePlaces(db: DB) {
             }
           : {}),
       };
-      map = walked.map;
+      map = found ? { ...walked.map, gate: { x: found.x, y: found.y, name: found.name } } : walked.map;
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
-      return { gameDungeonMap: map, gameDungeonWalk: walk, gameTime: time };
+      return {
+        gameDungeonMap: map,
+        gameDungeonWalk: walk,
+        gameTime: time,
+        ...(found ? belowFoundPatch(worldBefore, kept, fresh) : {}),
+      };
     });
     if (!updated || !walk || !time || !map) return new GameRouteRefusal(404, { error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
@@ -492,6 +544,7 @@ export function createGamePlaces(db: DB) {
     const chat = await chats.getById(chatId);
     const world = chat?.mode === "game" ? await loadGameWorld(db, chatId, parseMeta(chat.metadata)) : null;
     let left: string | undefined;
+    let tunnels: GameDungeonMap | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       const kept = gameDungeonMapFromMetadata(fresh);
       if (!kept || kept.id !== body.map) {
@@ -501,6 +554,15 @@ export function createGamePlaces(db: DB) {
         throw Object.assign(new Error("The way out is elsewhere."), { statusCode: 400 });
       }
       left = kept.name;
+      // Out of where people live down there, the party stands in the tunnels again, at their door.
+      const below = kept.lived && world ? worldTownBelow(world, kept.lived.settlementId) : null;
+      if (below && world) {
+        const back = townBelowMapWithFolk({ world, metadata: fresh, below, chatId });
+        tunnels = back.gate
+          ? { ...back, gate: { x: back.gate.x, y: back.gate.y, name: back.gate.name }, at: { x: back.gate.x, y: back.gate.y } }
+          : back;
+        return { gameDungeonMap: tunnels, gameDungeonWalk: null, gameDungeonLeft: kept.name };
+      }
       // Out of the tunnels under a town, the party stands where this ladder comes up.
       const up = gameTownBelowWayUp(kept);
       return {
@@ -512,7 +574,7 @@ export function createGamePlaces(db: DB) {
       };
     });
     if (!updated || !left) return new GameRouteRefusal(404, { error: "Chat not found" });
-    return { left };
+    return { left, ...(tunnels ? { map: tunnels } : {}) };
   };
 
   // The party takes the stairs it stands on (owner 2026-11-13: separate maps per floor): the way down to the
@@ -581,6 +643,21 @@ export function createGamePlaces(db: DB) {
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(db, chat.id, meta) : null;
     if (!world) return new GameRouteRefusal(400, { error: "This game has no world." });
+    if (body.gate) {
+      const refusal = new GameRouteRefusal(400, { error: "There is no door here." });
+      let home: GameDungeonMap | undefined;
+      const updated = await chats.patchMetadata(chatId, (fresh) => {
+        const tunnels = gameDungeonMapFromMetadata(fresh);
+        const folk =
+          tunnels && gameDungeonAtGate(tunnels)
+            ? worldBelowFolk(world, tunnels.under?.settlementId ?? belowSettlement(world, tunnels.name))
+            : null;
+        if (!folk) return {};
+        home = worldBelowFolkMap(folk, gameDungeonSeed(chatId, folk.name), crypto.randomUUID());
+        return { gameDungeonMap: home, gameDungeonWalk: null, gameDungeonLeft: null, gameDungeonView: "map" };
+      });
+      return updated && home ? { map: home } : refusal;
+    }
     // A site out in the world (design-game-overworld-sites.md): the one the party is at on the overworld.
     // Else a building in the town the party is in, where it stands.
     let building: { id: string; placeId?: string; name?: string } | undefined;
@@ -651,13 +728,7 @@ export function createGamePlaces(db: DB) {
         // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
         map = {
           ...(below
-            ? gameTownBelowMap({
-                metadata: fresh,
-                below,
-                seed: gameDungeonSeed(chatId, name),
-                id: crypto.randomUUID(),
-                way: body.way,
-              })
+            ? townBelowMapWithFolk({ world, metadata: fresh, below, chatId, way: body.way })
             : gameDungeonSiteMap({
                 setId: set.id,
                 name,

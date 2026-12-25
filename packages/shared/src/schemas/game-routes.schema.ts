@@ -849,10 +849,12 @@ export const gameRouteMapEnterBodySchema = z
     below: z.literal(true).optional(),
     /** Which of them, by its number in the town's kept street plan (town-sewer.ts). */
     way: z.number().int().min(0).max(23).optional(),
+    /** Through the door in the tunnels the party stands at, to the people who live behind it. */
+    gate: z.literal(true).optional(),
   })
   .refine(
-    (value) => [value.at, value.place, value.below].filter(Boolean).length === 1,
-    "A building in town, a site or what lies under the town, one of them",
+    (value) => [value.at, value.place, value.below, value.gate].filter(Boolean).length === 1,
+    "A building in town, a site, what lies under the town or the door the party is at, one of them",
   );
 
 export const gameRouteWorldTownQuerySchema = z.object({ settlement: z.string().min(1).max(16) });

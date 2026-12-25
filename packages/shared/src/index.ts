@@ -183,6 +183,7 @@ export * from "./features/world/story-dungeon-schema.js";
 export * from "./features/world/story-dungeons.js";
 export * from "./features/world/below.js";
 export * from "./features/world/town-sewer.js";
+export * from "./features/world/below-folk.js";
 export * from "./features/world/spawns.js";
 export * from "./features/world/ruleset-spawns.js";
 export * from "./features/world/overused-names.js";

@@ -437,7 +437,7 @@ function squatRoster(
  * with no areas, has none.
  */
 export function dungeonAreas(map: GameDungeonMap, site: DungeonSite, setting: MarinaraBestiarySetting): DungeonArea[] {
-  if (map.hand || !map.rooms.length) return [];
+  if (map.hand || map.lived || !map.rooms.length) return [];
   if (map.site && map.roomInfo) return plannedAreas(map, site, setting);
   const floor = map.floor ?? 1;
   const deepest = floor >= (map.floors ?? 1);
@@ -542,6 +542,9 @@ export function dungeonAreas(map: GameDungeonMap, site: DungeonSite, setting: Ma
         Math.abs(distance[a.area - 1]! / far - 0.5) - Math.abs(distance[b.area - 1]! / far - 0.5) || a.area - b.area,
     )[0];
   if (quiet) quiet.role = "rest";
+  // Whoever lives behind a door in the tunnels keeps the chamber before it clear.
+  const before = map.gate ? areas[dungeonAreaNumberAt(map, map.gate) - 1] : undefined;
+  if (before && before.role !== "entry") Object.assign(before, { role: "empty", foes: [] });
   return areas;
 }
 
