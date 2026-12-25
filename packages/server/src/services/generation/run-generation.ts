@@ -75,6 +75,7 @@ import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
+import { storyNotesForGm } from "../game/company-talk.service.js";
 import { keepWorldTravel, placeTagBeyond, worldMapInForce, worldTravelFor } from "../game/world-travel.service.js";
 import { fixedTextProvider } from "../llm/fixed-text-provider.js";
 import { DECISION_SETTINGS_KEYS, resolveDecisionBackend } from "../decision/decision-default.js";
@@ -6455,7 +6456,7 @@ export function createGenerationRunner(
                       ? rulesetWalkEncounterText(rulesetSpawns, walk)
                       : "";
                 const walkLine = walk
-                  ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met} This reply is that meeting and nothing else, out on the land where it finds the party, not indoors and not in a town. The player set out on foot instead of answering the last reply, so whatever it offered or asked stays unanswered: nobody takes it up, no companion settles it for them, and nobody is sent off, bound, hired, paid or given a ride. Decide nothing for the party, and stop where the player must act.` : ""}\n`
+                  ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met} This reply is that meeting and nothing else, out on the land where it finds the party, not indoors and not in a town. The player set out on foot instead of answering the last reply, so whatever it offered or asked stays unanswered: nobody takes it up, no companion settles it for them, and nobody is sent off, bound, hired, paid or given a ride. Decide nothing for the party, and stop where the player must act. Where it can be true, let the meeting belong to the story: people carry a sign of an open thread or of a group already at work here (a mark, an order, a name), beasts show what has changed in the land (driven out, starved, feeding on something). Never a twist revealed, and nothing forced.` : ""}\n`
                   : "";
                 const danger = (place: { at: { x: number; y: number } } | undefined) => (where: string) =>
                   spawns && place
@@ -6668,6 +6669,13 @@ export function createGenerationRunner(
                 return max === undefined ? undefined : { now: Math.min(max, now), max };
               }
             : undefined;
+          Object.assign(
+            gmCtx,
+            await storyNotesForGm(db, input.chatId, chatMeta, {
+              replies: (await promptRepliesAll()).all,
+              said: (await promptRepliesAll()).player ?? "",
+            }),
+          );
           const gmReminderArgs: Parameters<typeof buildGmFormatReminder>[0] = {
             sceneState: buildGmSceneState(gmCtx),
             // A Claude model that thinks natively is not asked for a written <think> plan (#9092).

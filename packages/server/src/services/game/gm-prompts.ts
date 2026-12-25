@@ -1,3 +1,4 @@
+import { STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
 import type {
   RulesetClocks,
   GameActiveState,
@@ -65,6 +66,8 @@ export interface GmPromptContext {
   worldOverview?: string | null;
   storyArc: string | null;
   plotTwists: string[] | null;
+  /** The companions' own stories, planned at setup. */
+  partyArcs?: PartyArc[] | null;
   campaignPlan?: GameCampaignPlan | null;
   map: GameMap | null;
   npcs: GameNpc[];
@@ -127,6 +130,12 @@ export interface GmPromptContext {
   perceptionHints?: string;
   /** Pre-computed party morale context */
   moraleContext?: string;
+  /** Where the story's threads, twists and companions' stories stand (story-plot.ts). */
+  storyThreads?: string;
+  /** How the companions get on with each other (game-bonds.ts). */
+  companionBonds?: string;
+  /** The scene the player asked for, the company talking among themselves (company-talk.ts). */
+  companyTalk?: string;
   /** Bestiary creatures the player's latest message names, by their labels: used as written there,
    *  never made up again (an "Enraged River Queen" for the SRD's Giant Crocodile). */
   bestiaryNamed?: string[];
@@ -783,11 +792,23 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
     );
   }
 
+  // The companions' own stories: only the party's prompt had them, so in games where the Game Master plays the
+  // companions none ever came up (six games read back, 2026-12-25).
+  const arcs = (ctx.partyArcs ?? []).filter((arc) => arc.name && !arc.completed);
+  if (arcs.length > 0) {
+    sections.push(
+      `<companion_stories_secret>`,
+      `What each companion carries with them. Let it colour what they notice, want and avoid, and let it meet the main story now and then; they tell it a piece at a time, to someone they trust.`,
+      ...arcs.map((arc) => `${arc.name}: ${[arc.arc, arc.goal ? `Wants: ${arc.goal}` : ""].filter(Boolean).join(" ")}`),
+      `</companion_stories_secret>`,
+    );
+  }
+
   const campaignPlanLines = buildCampaignPlanLines(ctx.campaignPlan);
   if (campaignPlanLines.length > 0) {
     sections.push(
       `<campaign_plan_secret>`,
-      `Optional pacing scaffolding. Use it when it fits; ignore clocks or seeds when the current game is meant to stay chill, domestic, or low-pressure.`,
+      `The shape of the campaign: draw jobs, trouble and people from it before inventing new ones, and let its groups act on what they want whether the party watches or not. Leave clocks and seeds alone only when the game is meant to stay chill, domestic, or low-pressure.`,
       ...campaignPlanLines,
       `</campaign_plan_secret>`,
     );
@@ -846,6 +867,9 @@ export function buildGmSceneState(
     | "weatherContext"
     | "perceptionHints"
     | "moraleContext"
+    | "storyThreads"
+    | "companionBonds"
+    | "companyTalk"
     | "bestiaryNamed"
     | "encounterHint"
     | "combatResults"
@@ -871,6 +895,16 @@ export function buildGmSceneState(
 
   if (ctx.moraleContext) {
     sections.push(ctx.moraleContext);
+  }
+
+  if (ctx.storyThreads) {
+    sections.push(`<story_threads_secret>`, ctx.storyThreads, `</story_threads_secret>`);
+  }
+  if (ctx.companionBonds) {
+    sections.push(`<companions>`, ctx.companionBonds, `</companions>`);
+  }
+  if (ctx.companyTalk) {
+    sections.push(`<company_talk>`, ctx.companyTalk, `</company_talk>`);
   }
 
   if (ctx.bestiaryNamed?.length) {
@@ -2492,6 +2526,7 @@ export function buildGmFormatReminder(
         : []),
       `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. If you're planning to use [state: combat], this one ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. When the player attacks somebody, that fight happens: tell how it breaks out and end the turn with [state: combat]. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight.`,
       `- [reputation: npc="Name" action="helped"] - when an NPC's tracked stance changes because of what happened. When two tracked people share a name, add the one you mean: id="..." as listed.`,
+      STORY_PLOT_INSTRUCTION,
       `- [party_change: character="Exact Character Name" change="add|remove"] - only when someone truly joins or leaves the party. Use remove when a party member dies, permanently departs, or is no longer traveling with the player.`,
       ...(ctx.mrpg
         ? [

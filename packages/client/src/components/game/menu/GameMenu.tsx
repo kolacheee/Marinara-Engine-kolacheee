@@ -1,6 +1,7 @@
 // The Game Mode menu: everything the right-hand pane, the floating buttons and their windows held, laid over the scene.
 // Its first page shows the party; the other pages hold the bags, sheets, journal, map, company, camp, saves and
 // settings. The scene keeps its full size behind it.
+import { useCompanyBonds } from "../../../hooks/use-game-company";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import "../../../styles/game-menu.css";
 import {
@@ -379,12 +380,14 @@ function MainPage({
   fighting,
   roster,
   quest,
+  turnKey,
   editing,
   setEditing,
 }: GameMenuProps & { editing: boolean; setEditing: (on: boolean) => void }) {
   const { t } = useTranslation();
   const sheets = usePartySpriteSheets();
   const { data: chat } = useChat(chatId);
+  const { data: bonds } = useCompanyBonds(chatId, turnKey);
   const [picked, setPicked] = useState<string | null>(null);
   const metadata = (chat?.metadata ?? {}) as Record<string, unknown>;
   const news = companyFromMetadata(metadata).news ?? [];
@@ -465,6 +468,24 @@ function MainPage({
               {t(editing ? "game.menu.editDone" : "game.menu.editParty")}
               <Key name="R" />
             </button>
+          </section>
+        ) : null}
+        {(bonds?.companions ?? 0) > 1 ? (
+          <section className="gm-window gm-bonds">
+            <h3>{t("game.bonds.title")}</h3>
+            {bonds!.pairs.length ? (
+              <ul>
+                {bonds!.pairs.slice(0, 8).map((pair) => (
+                  <li key={`${pair.a}|${pair.b}`} className={cn(pair.value <= -5 && "is-sour")}>
+                    <b>{t("game.bonds.pair", { a: pair.a, b: pair.b })}</b>
+                    <span>{pair.word || t(`game.bonds.${pair.band}`)}</span>
+                    {pair.why ? <small>{pair.why}</small> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="gm-muted">{t("game.bonds.none")}</p>
+            )}
           </section>
         ) : null}
         <section className="gm-window">

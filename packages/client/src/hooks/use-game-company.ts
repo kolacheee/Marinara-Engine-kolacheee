@@ -1,3 +1,4 @@
+import type { GameBondPair } from "@marinara-engine/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   GameCompany,
@@ -65,4 +66,24 @@ export function useGameCompany(chatId: string) {
     },
   });
   return { ...query, change };
+}
+
+/** How the companions get on with each other. Read again with each turn. */
+export function useCompanyBonds(chatId: string, turnKey: string | null) {
+  return useQuery({
+    queryKey: ["game-company", chatId, "bonds", turnKey],
+    queryFn: () =>
+      api.get<{ pairs: GameBondPair[]; companions: number }>(
+        `/game/roster/company/bonds?chatId=${encodeURIComponent(chatId)}`,
+      ),
+    placeholderData: (before) => before,
+  });
+}
+
+/** Sits the company down: the Engine picks who talks and about what, for the turn that says `said`. */
+export function useCompanyTalk(chatId: string) {
+  return useMutation({
+    mutationFn: (body: { said: string; placeId?: string | null; where: "camp" | "inn" | "home" }) =>
+      api.post<{ who: string[] }>("/game/roster/company/talk", { chatId, ...body }),
+  });
 }

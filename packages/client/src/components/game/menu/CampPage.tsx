@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Tent } from "lucide-react";
+import { MessagesSquare, Tent } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@marinara-engine/shared";
 import { useChat } from "../../../hooks/use-chats";
 import { useOverworld, useOverworldCraft } from "../../../hooks/use-game";
+import { useCompanyBonds, useCompanyTalk } from "../../../hooks/use-game-company";
 import { useSettingWords } from "../../../hooks/use-setting-words";
 import { cn } from "../../../lib/utils";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
@@ -43,6 +44,8 @@ export function CampPage({
   const { data: overworld } = useOverworld(chatId, turnKey, true);
   const { data: chat } = useChat(chatId);
   const craftMutation = useOverworldCraft();
+  const companions = useCompanyBonds(chatId, turnKey).data?.companions ?? 0;
+  const talkMutation = useCompanyTalk(chatId);
   const [pickedId, setPickedId] = useState<string | null>(null);
   /** What the last rest did, said where it was taken. */
   const [rested, setRested] = useState<string | null>(null);
@@ -144,6 +147,19 @@ export function CampPage({
     }
   };
 
+  /** The company sits down together: the turn asks for it, and the Engine has picked who talks and about what. */
+  const talk = async () => {
+    const where = rooms ? (overworld!.lodging!.home ? "home" : "inn") : "camp";
+    const said = t(`game.menu.talkTurn.${where}`);
+    try {
+      await talkMutation.mutateAsync({ said, placeId: overworld?.here, where });
+      useGameMenuStore.getState().close();
+      onSendTurn(said);
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
+    }
+  };
+
   const picked = recipes.find((recipe) => recipe.id === pickedId) ?? recipes[0];
   const work = picked ? gameRecipeWork(picked) : null;
   const maker = work ? makerOf(work.skill) : undefined;
@@ -183,6 +199,18 @@ export function CampPage({
               ? t("game.overworld3d.camp")
               : t("game.overworld3d.restAboard")}
         </button>
+        {companions ? (
+          <button
+            type="button"
+            className="gm-button"
+            disabled={locked || talkMutation.isPending}
+            title={t("game.menu.talkHelp")}
+            onClick={() => void talk()}
+          >
+            <MessagesSquare size={16} aria-hidden="true" />
+            {t("game.menu.talk")}
+          </button>
+        ) : null}
         {restOut.length ? (
           <p className="gm-muted">{t("game.overworld3d.campPoor", { names: restOut.join(", ") })}</p>
         ) : null}

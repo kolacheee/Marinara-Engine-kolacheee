@@ -4,6 +4,8 @@ import {
   COMPANY_WARNING_TITLE,
   activeGamePartyCards,
   companyFromMetadata,
+  gameBondBook,
+  gameBondsLived,
   gameLoyaltyAfter,
   gameLoyaltyKept,
   gameLoyaltyBook,
@@ -106,6 +108,22 @@ export function loyaltyDayPatch(
     ...told.leaves.map((name) => `lost ${name}, who had enough and left the company for good`),
   ];
   const metadata: Record<string, unknown> = { gameLoyaltyDay: now.day };
+  if (last !== null) {
+    // Those on the road together get to know each other, as do those who share a post; hunger sours it.
+    const days = Math.min(7, now.day - last);
+    const road = gameCompanionNames(meta, now.player).filter((name) => !reserves.some((r) => r.name === name));
+    const posts = new Map<string, string[]>();
+    for (const r of reserves)
+      if (!captive.has(r.name)) {
+        const at = JSON.stringify(r.post);
+        posts.set(at, [...(posts.get(at) ?? []), r.name]);
+      }
+    const before = gameBondBook(meta);
+    let bonds = before;
+    for (const group of [road, ...posts.values()]) bonds = gameBondsLived(bonds, group, "together", days);
+    if (now.hungry) bonds = gameBondsLived(bonds, road, "hungry", Math.min(3, days));
+    if (JSON.stringify(bonds) !== JSON.stringify(before)) metadata.gameBonds = bonds;
+  }
   if (told.book !== book || Object.keys(told.book).length) metadata.gameLoyalty = told.book;
   if (lines.length) {
     const pending = (meta.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };

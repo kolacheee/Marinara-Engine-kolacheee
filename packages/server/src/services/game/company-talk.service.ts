@@ -1,0 +1,179 @@
+// Game: how the companions get on, and the scene where they talk among themselves (shared game-bonds.ts, company-talk.ts).
+import {
+  companyFromMetadata,
+  companyTalk,
+  companyTalkText,
+  gameBondBook,
+  gameBondPairs,
+  gameBondsAfterReplies,
+  gameBondsText,
+  gameLoyaltyBand,
+  gameLoyaltyBook,
+  gameLoyaltyOf,
+  gameReserveHere,
+  gameReservesFromMetadata,
+  marinaraRandom,
+  readStoryPlot,
+  storyPlotText,
+  type CompanyTalk,
+  type CompanyTalkPast,
+  type GameCampaignPlan,
+  type PartyArc,
+  type StoryThread,
+} from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
+import { gameHomePlayerName } from "./game-homes.service.js";
+import { gameCompanionNames } from "./game-loyalty.service.js";
+import { gameRepliesBefore } from "./game-market.service.js";
+import type { GameTime } from "./time.service.js";
+import { GameRouteRefusal } from "./game-request-results.js";
+import { parseJsonRecord } from "../../utils/large-json.js";
+
+const TALKS_KEPT = 24;
+
+interface KeptTalk extends CompanyTalk {
+  /** What the player's turn says: the scene belongs to that turn alone, and to every retelling of it. */
+  said: string;
+  place: string;
+  /** Replies before it, to know a fight since. */
+  after: number;
+}
+
+const arcsOf = (meta: Record<string, unknown>) =>
+  (Array.isArray(meta.gamePartyArcs) ? (meta.gamePartyArcs as PartyArc[]) : []).filter(
+    (arc) => typeof arc?.name === "string" && !arc.completed,
+  );
+const clocksOf = (meta: Record<string, unknown>) => {
+  const plan = (meta.gameBlueprint as { campaignPlan?: GameCampaignPlan } | null | undefined)?.campaignPlan;
+  return (Array.isArray(plan?.pressureClocks) ? plan.pressureClocks : []).filter(
+    (clock) => typeof clock?.name === "string",
+  );
+};
+const captivesOf = (meta: Record<string, unknown>) => {
+  const members = companyFromMetadata(meta).members;
+  return gameReservesFromMetadata(meta)
+    .filter((reserve) => members[reserve.id]?.captive)
+    .map((reserve) => reserve.name);
+};
+const threadsOf = (meta: Record<string, unknown>) =>
+  (Array.isArray(meta.gameStoryThreads) ? (meta.gameStoryThreads as StoryThread[]) : []).filter(
+    (thread) => typeof thread?.name === "string",
+  );
+
+/** What a new session takes over from the replies it can no longer read. */
+export function storyCarry(meta: Record<string, unknown>, replies: readonly string[]): Record<string, unknown> {
+  return {
+    gameBonds: gameBondsAfterReplies(gameBondBook(meta), replies, gameCompanionNames(meta)),
+    gameStoryThreads: readStoryPlot(replies, threadsOf(meta)).threads,
+    gameTalk: null,
+  };
+}
+
+/** The Game Master's standing notes on the story's threads and the companions, and the talk this turn asked for. */
+export async function storyNotesForGm(
+  db: DB,
+  chatId: string,
+  meta: Record<string, unknown>,
+  turn: { replies: readonly string[]; said: string },
+): Promise<{ storyThreads?: string; companionBonds?: string; companyTalk?: string }> {
+  const player = await gameHomePlayerName(db, chatId);
+  const names = gameCompanionNames(meta, player);
+  const twists = Array.isArray(meta.gamePlotTwists)
+    ? meta.gamePlotTwists.filter((twist): twist is string => typeof twist === "string" && !!twist.trim())
+    : [];
+  const threads = storyPlotText(
+    readStoryPlot(turn.replies, threadsOf(meta)),
+    {
+      twists,
+      clocks: clocksOf(meta),
+      companions: arcsOf(meta)
+        .map((arc) => arc.name)
+        .filter((name) => names.some((each) => each.toLowerCase() === name.trim().toLowerCase())),
+    },
+    (meta.gameTime as GameTime | undefined)?.day,
+  );
+  const bonds = gameBondsText(gameBondsAfterReplies(gameBondBook(meta), turn.replies, names), names, captivesOf(meta));
+  const talk = meta.gameTalk as KeptTalk | null | undefined;
+  return {
+    ...(threads ? { storyThreads: threads } : {}),
+    ...(bonds ? { companionBonds: bonds } : {}),
+    ...(talk?.said && turn.said.trim() === talk.said
+      ? { companyTalk: companyTalkText(talk, talk.place, player || "the player's character") }
+      : {}),
+  };
+}
+
+export function createCompanyTalk(db: DB) {
+  const chats = createChatsStorage(db);
+  const read = async (chatId: string) => {
+    const chat = await chats.getById(chatId);
+    if (!chat || chat.mode !== "game") return null;
+    const meta = parseJsonRecord(chat.metadata) ?? {};
+    const player = await gameHomePlayerName(db, chatId);
+    const replies = (await gameRepliesBefore(db, chatId)).all;
+    const names = gameCompanionNames(meta, player);
+    return { meta, player, replies, names, bonds: gameBondsAfterReplies(gameBondBook(meta), replies, names) };
+  };
+  return {
+    /** Every pair of the company with something between them. */
+    async bonds(chatId: string) {
+      const game = await read(chatId);
+      if (!game) return new GameRouteRefusal(404, { error: "Game not found." });
+      return { pairs: gameBondPairs(game.bonds, game.names), companions: game.names.length };
+    },
+    /** Picks tonight's talk and keeps it for the turn that says `said`. */
+    async talk(chatId: string, body: { said: string; placeId?: string | null; where: "camp" | "inn" | "home" }) {
+      const game = await read(chatId);
+      if (!game) return new GameRouteRefusal(404, { error: "Game not found." });
+      const { meta, replies } = game;
+      if (meta.gameActiveState === "combat")
+        return new GameRouteRefusal(409, { error: "Not in the middle of a fight." });
+      const captives = captivesOf(meta);
+      const away = new Set(
+        gameReservesFromMetadata(meta)
+          .filter((reserve) => captives.includes(reserve.name) || !gameReserveHere(reserve, body.placeId))
+          .map((reserve) => reserve.name),
+      );
+      const names = game.names.filter((name) => !away.has(name));
+      const past = (Array.isArray(meta.gameTalks) ? meta.gameTalks : []) as Array<CompanyTalkPast & { after?: number }>;
+      const loyalty = gameLoyaltyBook(meta);
+      const since = past.at(-1)?.after ?? 0;
+      const picked = companyTalk(
+        {
+          names,
+          bonds: game.bonds,
+          stories: arcsOf(meta).flatMap((arc) => {
+            const name = names.find((each) => each.toLowerCase() === arc.name.trim().toLowerCase());
+            return name ? [{ name, arc: arc.arc }] : [];
+          }),
+          captives,
+          unhappy: names.filter((name) =>
+            ["unhappy", "leaving"].includes(gameLoyaltyBand(gameLoyaltyOf(loyalty, name).value)),
+          ),
+          fought: replies.slice(since).some((reply) => /\[state:\s*combat|\[combat:/iu.test(reply)),
+          player: game.player || "the player's character",
+          past,
+        },
+        marinaraRandom(`company-talk:${chatId}:${replies.length}:${past.length}`),
+      );
+      if (!picked) return new GameRouteRefusal(409, { error: "There is nobody here to talk with." });
+      const place =
+        body.where === "home"
+          ? "at home"
+          : body.where === "inn"
+            ? "at the inn, over a table"
+            : "around the camp's fire or lamp";
+      const day = (meta.gameTime as GameTime | undefined)?.day ?? 1;
+      const kept: KeptTalk = { ...picked, said: body.said.trim(), place, after: replies.length };
+      await chats.patchMetadata(chatId, () => ({
+        gameTalk: kept,
+        gameTalks: [
+          ...past,
+          { day, kind: picked.kind, who: picked.who, about: picked.about, after: replies.length },
+        ].slice(-TALKS_KEPT),
+      }));
+      return { who: picked.who };
+    },
+  };
+}

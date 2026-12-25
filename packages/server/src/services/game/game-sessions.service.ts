@@ -1,5 +1,6 @@
 // Game: a game's sessions (#10605): starting the next one, concluding one, and regenerating a summary, its Lorebook
 // Keeper entries or the campaign's progression, each with the JSON repair the player can apply by hand.
+import { storyCarry } from "./company-talk.service.js";
 import {
   selectSessionForNextStart,
   buildRecapPrompt,
@@ -260,6 +261,11 @@ export function createGameSessions(
         // What the world's ledger read in the sessions before, and in this one: the new one goes on from it.
         gameLedgerCarry: carryWorldLedger(
           worldLedgerCarry(prevMeta.gameLedgerCarry),
+          latestSessionMessages.filter(isGameMasterReply).map((message) => message.content),
+        ),
+        // The bonds and the open threads the session's replies told go with it: the new one can't read those replies.
+        ...storyCarry(
+          prevMeta,
           latestSessionMessages.filter(isGameMasterReply).map((message) => message.content),
         ),
         gameDialogueChatId: null,

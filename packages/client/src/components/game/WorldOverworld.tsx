@@ -75,7 +75,7 @@ import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { useGameStateStore } from "../../stores/game-state.store";
-import { followedTurns, isToldBuilding, type TownTold } from "../../lib/town-told";
+import { followedTurns, isTaggedBuilding, isToldBuilding, type TownTold } from "../../lib/town-told";
 import { OVERWORLD_TILE } from "../../lib/overworld-paint";
 import { cn } from "../../lib/utils";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
@@ -285,7 +285,15 @@ export function WorldOverworld({
   // to that door (Sonnet modern playtest, 2026-12-25: told in the library, and the map stayed until the town was entered
   // by hand). A turn already there when the map opened is not followed again.
   const turnSeen = useRef(turnKey);
-  const goesIn = !!told?.inside && told.toward.some((name) => isToldBuilding(name, true)) && !!onEnterTown;
+  const goesIn =
+    !!told &&
+    !!onEnterTown &&
+    ((told.inside && told.toward.some((name) => isToldBuilding(name, true))) ||
+      (!!told.place &&
+        isTaggedBuilding(
+          told.place,
+          [...byId.values()].map((place) => place.name),
+        )));
   const inSettlement = homeAt?.rank !== undefined && !siteIds.has(homeAt.id) && !overworld?.walk;
   useEffect(() => {
     if (turnSeen.current === turnKey || !turnKey) return;

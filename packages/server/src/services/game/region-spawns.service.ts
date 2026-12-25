@@ -122,6 +122,35 @@ export function regionWalkEncounter(spawns: RegionSpawnGame, walk: WorldWalk): W
   });
 }
 
+/** The road's last meetings, as the foes' kinds: kept so the next is with something else (six games read back,
+ *  2026-12-25: mire gels three times and boars twice on one journey). */
+const ROAD_FOES_KEPT = 6;
+const roadFoesBefore = (meta: Record<string, unknown>) =>
+  (Array.isArray(meta.gameRoadFoes) ? meta.gameRoadFoes : []).filter(
+    (each): each is string => typeof each === "string",
+  );
+
+/** An id for a meeting that rolls foes the road has not just brought, where the land has any other; the meeting itself
+ *  stays. `foes`: what an id rolls. */
+export function freshMeeting(
+  meta: Record<string, unknown>,
+  id: string,
+  foes: (id: string) => WorldRegionEncounter | null,
+): { id: string; patch: Record<string, unknown> } {
+  const before = roadFoesBefore(meta);
+  const kinds = (met: WorldRegionEncounter | null) => [...new Set(met?.foes.map((foe) => foe.familyId) ?? [])];
+  let picked = id;
+  let found = kinds(foes(id));
+  if (!found.length) return { id, patch: {} };
+  for (let turn = 1; turn <= 16 && found.some((kind) => before.includes(kind)); turn++) {
+    const other = kinds(foes(`${id}~${turn}`));
+    if (!other.length || other.some((kind) => before.includes(kind))) continue;
+    picked = `${id}~${turn}`;
+    found = other;
+  }
+  return { id: picked, patch: { gameRoadFoes: [...before, ...found].slice(-ROAD_FOES_KEPT) } };
+}
+
 /** The walk line's addition: the meeting on the way, for the Game Master to tell. */
 export function regionWalkEncounterText(spawns: RegionSpawnGame, walk: WorldWalk): string {
   const met = regionWalkEncounter(spawns, walk);

@@ -448,4 +448,7 @@ export * from "./utils/party-sprite.js";
 
 export * from "./features/game-company.js";
 export * from "./features/party-defeat.js";
+export * from "./features/story-plot.js";
+export * from "./features/game-bonds.js";
+export * from "./features/company-talk.js";
 export * from "./features/game-company-jobs.js";

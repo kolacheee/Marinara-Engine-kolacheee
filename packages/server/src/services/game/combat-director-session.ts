@@ -1,5 +1,7 @@
 // The directed fight a game chat has on the board: starting it, saving each step with what it spends and drops,
 // commands from the host and a shared room's players, the Game Master's own decisions, and the saved fight read back.
+import { gameBondBook, gameBondsLived } from "@marinara-engine/shared";
+import { gameCompanionNames } from "./game-loyalty.service.js";
 import type { DB } from "../../db/connection.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
@@ -897,6 +899,18 @@ export function createCombatDirectorSessions(
                     )
                   : {}),
                 gameMarinaraKnown: known,
+                // a fight won side by side brings companions closer
+                ...(s.outcome === "victory"
+                  ? {
+                      gameBonds: gameBondsLived(
+                        gameBondBook(current),
+                        gameCompanionNames(current).filter((name) =>
+                          marinara.fighters.some((fighter) => fighter.name.toLowerCase() === name.toLowerCase()),
+                        ),
+                        "fought",
+                      ),
+                    }
+                  : {}),
                 // A won dungeon fight clears its area (dungeon spawns).
                 ...dungeonFightEndPatch(current, s.outcome),
               };

@@ -221,7 +221,9 @@ import { GameRouteRefusal } from "./game-request-results.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { restMarinaraVitals } from "./marinara-fight-start.service.js";
 import {
+  freshMeeting,
   regionSpawnGame,
+  regionWalkEncounter,
   regionWalkEncounterText,
   rulesetRoamEncounter,
   rulesetSpawnGame,
@@ -3008,12 +3010,17 @@ export function createOverworld(db: DB) {
     }
     let walked: WorldWalk | undefined;
     let time: GameTime | undefined;
+    const walkSpawns = regionSpawnGame(world, meta, (await gameRepliesBefore(db, chatId)).all);
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       // A turn told the walk, or another walk landed, since the route was read: the party is elsewhere.
       if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null)) {
         throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
       }
-      walked = worldWalkJoined(walk, route, crypto.randomUUID());
+      const setOut = crypto.randomUUID();
+      const meeting = walkSpawns
+        ? freshMeeting(fresh, setOut, (id) => regionWalkEncounter(walkSpawns, worldWalkJoined(walk, route, id)))
+        : { id: setOut, patch: {} };
+      walked = worldWalkJoined(walk, route, meeting.id);
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(route.days * 24 * 60));
       // Exploration (explore.ts): the land along the way is seen.
       const { width, height } = world.world;
@@ -3026,7 +3033,14 @@ export function createOverworld(db: DB) {
         ...(dest ? [dest.at] : []),
       ]);
       // fast travel ends at the place: the party no longer stands out in the wild
-      return { gameWorldWalk: walked, ...overworldLeavesDungeon(fresh), gameTime: time, gameWorldAt: null, gameSeen };
+      return {
+        gameWorldWalk: walked,
+        ...meeting.patch,
+        ...overworldLeavesDungeon(fresh),
+        gameTime: time,
+        gameWorldAt: null,
+        gameSeen,
+      };
     });
     if (!updated || !walked || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
     // The header names where the party stands now, not where it was at the last turn.
@@ -3131,6 +3145,19 @@ export function createOverworld(db: DB) {
       : rulesetSpawns
         ? rulesetRoamEncounter(rulesetSpawns, roamId, steps.cells, sight < WORLD_SEEN_RADIUS ? 1.5 : 1)
         : null;
+    const meeting =
+      met && spawns
+        ? freshMeeting(meta, roamId, (id) =>
+            regionWalkEncounter(spawns, {
+              id: roamId,
+              from: place.id,
+              to: place.id,
+              days: 0,
+              ways: [],
+              met: { x: met.encounter.at.x, y: met.encounter.at.y, id },
+            }),
+          )
+        : { id: roamId, patch: {} };
     const width = world.world.width;
     const at: WorldPoint = met
       ? { x: steps.cells[met.step]! % width, y: Math.floor(steps.cells[met.step]! / width) }
@@ -3161,7 +3188,7 @@ export function createOverworld(db: DB) {
         days: Math.round(((pending?.days ?? 0) + days) * 10_000) / 10_000,
         ways: pending?.ways ?? [],
         at: { x: Math.round(at.x * 100) / 100, y: Math.round(at.y * 100) / 100 },
-        ...(met ? { met: { x: met.encounter.at.x, y: met.encounter.at.y, id: roamId } } : {}),
+        ...(met ? { met: { x: met.encounter.at.x, y: met.encounter.at.y, id: meeting.id } } : {}),
       };
       // a game from before the seen land was kept starts with the party's own surroundings, as the map shows it
       const seenStored =
@@ -3188,6 +3215,7 @@ export function createOverworld(db: DB) {
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(days * 24 * 60));
       return {
         gameWorldWalk: roamed,
+        ...meeting.patch,
         ...overworldLeavesDungeon(fresh),
         gameTime: time,
         gameWorldAt: { ...roamed.at!, near: near.id, place: told?.name ?? null },

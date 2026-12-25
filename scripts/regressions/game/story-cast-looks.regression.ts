@@ -33,13 +33,25 @@ const named = people(`Hattie Lowe looks up from the desk, a small woman in a gre
 
 [Hattie Lowe] [main] [neutral]: "Records? Which ones?"`);
 assert.match(named["Hattie Lowe"]!, /^Hattie Lowe looks up/u);
-// Nothing said of their looks: what names them stands, and never a line of speech.
-assert.equal(
-  people(`The door opens.
+// Nothing said of their looks: nothing is made up of what they do, and a later reply that tells it fills it in.
+const leon = `The door opens.
 
 [Leon] [main] [neutral]: "Come in."
 
-Leon nods at the chairs.`).Leon,
-  "Leon nods at the chairs.",
-);
+Leon nods at the chairs.`;
+assert.equal(people(leon).Leon, "");
+{
+  const metadata = storyCastMetadata({ metadata: {}, messageId: "m1", reply: leon, party: [], place: "Ridgemount" });
+  const later = storyCastMetadata({
+    metadata,
+    messageId: "m2",
+    reply: `Leon comes round the desk, a tall man with a grey beard and a worn brown coat.
+
+[Leon] [main] [neutral]: "Sit."`,
+    party: [],
+    place: "Ridgemount",
+  }) as { gameNpcs: Array<{ name: string; description: string }>; gameStoryCast: { ids: string[] } };
+  assert.equal(later.gameNpcs.length, 1);
+  assert.match(later.gameNpcs[0]!.description, /^Leon comes round the desk/u);
+}
 console.log("story-cast-looks: ok");

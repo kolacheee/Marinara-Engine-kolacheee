@@ -1,6 +1,7 @@
 /** Which building a turn takes the party to in the 3D town (Sonnet fantasy playtest, 2026-12-24). */
 import assert from "node:assert/strict";
 import {
+  isTaggedBuilding,
   isToldBuilding,
   toldInTheStreet,
   townDoorNamed,
@@ -37,6 +38,20 @@ const asked = (words: string) => {
   const told = townTold("Rain.", words);
   return [told.toward.at(-1) ?? null, told.inside];
 };
+// The Game Master tags a shop as the place (Sonnet 1920s playtest, 2026-12-25).
+for (const name of [
+  "Wolak's Flowers",
+  "Pell's Drugs",
+  "Dr. Szabo's rooms",
+  "Dot's Lunch Counter",
+  "Mae’s office",
+  "The Blue Club",
+])
+  assert.equal(isTaggedBuilding(name, ["Port Garland", "Sullivan's Rest"]), true, name);
+for (const name of ["Sullivan's Rest", "Port Garland", "Lincoln Square", "Karr's Road", "Old Ward", "Harbour District"])
+  assert.equal(isTaggedBuilding(name, ["Port Garland", "Sullivan's Rest"]), false, name);
+assert.equal(asked("We go into town to a lunch counter and order coffee.")[0], "lunch counter");
+assert.equal(isToldBuilding("lunch counter", true), true);
 assert.deepEqual(asked("We lift her and carry her to the clinic on Clinic Row… I follow them in."), ["clinic", true]);
 assert.deepEqual(asked("I walk to the trading post and go inside."), ["trading post", true]);
 assert.deepEqual(asked("We go to the council hall and walk inside, quietly."), ["council hall", true]);
@@ -53,7 +68,7 @@ assert.deepEqual(
   asked(
     "We cross Grid 2 to a little backstreet ripperdoc's surgery, step inside, and Dax asks what a Stim Patch costs.",
   ),
-  ["a little backstreet ripperdoc's surgery", true],
+  ["little backstreet ripperdoc's surgery", true],
 );
 assert.deepEqual(
   asked(
@@ -80,7 +95,7 @@ assert.deepEqual(asked("If we have time, we go to the church."), [null, false]);
   assert.match(post ?? "", /^p/);
   assert.equal(toldDoor(index, "trading post", new Set()), post);
   assert.notEqual(toldDoor(index, "trading post", new Set([post!])), post);
-  assert.match(toldDoor(index, "a little backstreet ripperdoc's surgery", new Set(["b9"])) ?? "", /^p/);
+  assert.match(toldDoor(index, "little backstreet ripperdoc's surgery", new Set(["b9"])) ?? "", /^p/);
   assert.match(toldDoor(index, "tattoo parlour", new Set()) ?? "", /^p/);
   for (const [name, inside, is] of [
     ["gate", true, false],

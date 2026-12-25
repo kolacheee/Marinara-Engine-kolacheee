@@ -247,7 +247,11 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
   const looks = worldGroundLooks(game);
   const cells = worldGroundCells(world);
   const grid = worldRoamGrid(game);
-  const towns = world.places.filter((place) => place.rank !== undefined).map((place) => place.at);
+  // A big town covers more ground, and nothing grows in its streets (corn in the middle of a 1920s metropolis, Sonnet
+  // playtest, 2026-12-25).
+  const towns = world.places
+    .filter((place) => place.rank !== undefined)
+    .map((place) => ({ at: place.at, keep: 1.6 + Math.max(0, place.rank! - 2) * 0.8 }));
   const riverCells = new Set(
     (world.rivers ?? []).flatMap((river) => river.path.filter((_, i) => (river.width[i] ?? 1) >= 2)),
   );
@@ -257,7 +261,7 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
       const cell = y * world.width + x;
       const look = looks[cells[cell]!];
       if (!(grid.days[cell]! > 0) || grid.road[cell]) continue;
-      if (towns.some((at) => Math.hypot(at.x - x, at.y - y) < 1.6)) continue;
+      if (towns.some(({ at, keep }) => Math.hypot(at.x - x, at.y - y) < keep)) continue;
       // A fishing spot: a shore cell (land beside a sea or lake), standing at the water's edge, or a river's bank.
       const wet = [
         [1, 0],

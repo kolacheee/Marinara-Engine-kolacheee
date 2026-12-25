@@ -49,8 +49,9 @@ const LOOKS =
 const looks = (sentence: string) => new Set(sentence.toLowerCase().match(LOOKS) ?? []).size;
 
 /** The sentence that says who somebody is on their first appearance: one that names them and tells how they look, else
- *  one told just before they first speak that pictures a person ("a lanky boy with a mop of ginger hair"), else any that
- *  names them. (Sonnet modern playtest, 2026-12-25: "Rusk lets out a breath" was kept as his description.) */
+ *  one told just before they first speak that pictures a person ("a lanky boy with a mop of ginger hair"). Nothing else
+ *  will do: "Rusk lets out a breath" and "The nearest is Wolak's Flowers" were kept as people's descriptions (Sonnet
+ *  modern and 1920s playtests, 2026-12-25), and a later reply may still say how they look. */
 function toldOf(
   name: string,
   segments: ReadonlyArray<{ type: string; content: string; speaker?: string }>,
@@ -76,7 +77,7 @@ function toldOf(
       .filter((segment) => segment.type === "narration")
       .slice(-3),
   ).filter((sentence) => !used.has(sentence) && !others.some((other) => other && worldNameTold(other, sentence)));
-  const told = best(named, 1) ?? best(before, 2) ?? named[0];
+  const told = best(named, 1) ?? best(before, 2);
   if (told) used.add(told);
   return told;
 }
@@ -110,15 +111,28 @@ export function storyCastMetadata(args: {
   const segments = parseGameNarrationSegments({ id: messageId, content: reply }, false);
   const added: GameNpc[] = [];
   const used = new Set<string>();
+  const speakers = [...args.party, ...segments.flatMap((segment) => segment.speaker?.trim() ?? [])];
+  let seen = false;
+  const people = kept.map((npc) => {
+    const label = npc.description ? undefined : speakers.find((said) => sameName(ownWords(said), ownWords(npc.name)));
+    if (!label || args.party.includes(label)) return npc;
+    const told = toldOf(
+      label,
+      segments,
+      speakers.filter((other) => other !== label),
+      used,
+    );
+    if (!told) return npc;
+    seen = true;
+    return { ...npc, description: told.slice(0, 240), descriptionSource: "narration" as const };
+  });
   for (const { speaker } of segments) {
     const name = speaker?.trim();
     if (!name || !storyOwnName(name, reply)) continue;
     const own = ownWords(name);
     if (known.some((each) => sameName(each, own))) continue;
     known.push(own);
-    const others = [...args.party, ...segments.flatMap((segment) => segment.speaker?.trim() ?? [])].filter(
-      (other) => other !== name,
-    );
+    const others = speakers.filter((other) => other !== name);
     const told = toldOf(name, segments, others, used);
     added.push({
       id: crypto.randomUUID(),
@@ -131,6 +145,6 @@ export function storyCastMetadata(args: {
       notes: [],
     });
   }
-  if (!added.length && kept.length === npcs.length) return {};
-  return { gameNpcs: [...kept, ...added], gameStoryCast: { messageId, ids: added.map((npc) => npc.id) } };
+  if (!added.length && !seen && kept.length === npcs.length) return {};
+  return { gameNpcs: [...people, ...added], gameStoryCast: { messageId, ids: added.map((npc) => npc.id) } };
 }

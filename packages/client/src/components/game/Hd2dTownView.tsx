@@ -6,7 +6,7 @@
 // is told by its own words. Where the party stands is kept with the game, and the town's layout is given
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
-import { followedTurns, isToldBuilding, townDoorNamed, type TownTold } from "../../lib/town-told";
+import { followedTurns, isTaggedBuilding, isToldBuilding, townDoorNamed, type TownTold } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { ArrowDownToLine, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces } from "./GameHud";
@@ -855,13 +855,18 @@ export function Hd2dTownView({
       ...places,
     ];
     // A place tag may name the building itself, not the town: its words get a door like the player's own.
+    // The tag stands where the turn ended, so a building it names is one the party is in.
+    const tagged = !here && isTaggedBuilding(told.place!, [settlement?.name ?? ""]);
+    const inside = told.inside || tagged;
     for (const name of here ? told.toward : [told.place!, ...told.toward]) {
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
       let key = townDoorNamed(name, doors);
       const placing = placingRef.current;
-      if (!key && placing && settlementId && isToldBuilding(name, told.inside)) {
+      if (!key && placing && settlementId && ((tagged && name === told.place) || isToldBuilding(name, told.inside))) {
         const given = readToldDoors(chatId, settlementId);
-        const made = placing.toldDoor(name, new Set([...placing.byKey.keys(), ...given.map(([door]) => door)]));
+        // "the drugstore" says better than "Pell's" which building it is
+        const kind = (name === told.place && told.toward.find((word) => isToldBuilding(word, true))) || name;
+        const made = placing.toldDoor(kind, new Set([...placing.byKey.keys(), ...given.map(([door]) => door)]));
         if (made) {
           key = made;
           const now: Array<[string, string]> = [...given, [made, name]];
@@ -871,8 +876,8 @@ export function Hd2dTownView({
       }
       if (!key) continue;
       if (readPartyWithin(chatId)?.key === key) return;
-      followingRef.current = told.inside;
-      if (view.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key, told.inside))
+      followingRef.current = inside;
+      if (view.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key, inside))
         view.takeWalked(); // the telling's own time counts
       else followingRef.current = false;
       return;
