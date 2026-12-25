@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import './textured-hair.js';
 import { LOD, loft, sheet, tube, ball, wisps, smooth, pulledGeo } from './anime.js';
 import { torso, legs, boots, arms, band, drape, frill } from './cast.js';
-import { combed, grown, hairdoGeo, HAIRDOS, layered, some, spot, together } from './hairdo.js';
+import { combed, grown, sculpted, hairdoGeo, HAIRDOS, layered, some, spot, together } from './hairdo.js';
 import { DETAIL, OUTFITS, TAILOR, TILED } from './folk.js';
 const { V, S6, lerp, m, detail, H, HM, CAP, SK, FR, hair, cap, mass, fringe, loose, framing, kicks, skirt, shoes, pulled, braid, HAIR, HAT, TOP, BOTTOM, EXTRA } = TAILOR;
 const GLOW = { kind: 3 }, PI = Math.PI;
@@ -299,17 +299,25 @@ const falling = (n, a, b, { top = 0, back = .02, off = .056, w = .036, up = 0 } 
 const flow = (p, list, o) => from(p, combed(list), { all: 1, sway: .2, ...FINE, ...o });
 const FINE = { tip: .55, point: 1.5, arch: .26, rows: 12 };
 const short = (p) => flow(p, falling(34, .17, .5, { top: .93 }));
-/** the top swept from the hairline over the head, all the way to where it ends at the back */
-const swept = (n, b, { lift = .03, end = .3, off = .074, w = .034, wide = 1.4, step = 0 } = {}) => SIDES.flatMap((s) => span(many(n), 0, b, (t, i) => { const k = t / b, f = edge(t, s, .01); if (step) f.z -= .085 * k; return { from: f, to: spot(lerp(.49, .4, k) + jit(i, .37) * .012, end + jit(i) * .09, s), via: V(f.x * 1.15, lerp(1.12, .78, k * k), -.05), w: LOD.q > .6 ? w : w * 1.6, end: w * wide * (LOD.q > .6 ? 1 : 1.6), off: off + (1 - k) * .012 + (step ? (1 - k) * step : (i % 3) * .004), climb: off + .004 + (1 - k) * step, rise: lift * (1 - k * k), deep: (i % 4) * .05 }; }));
 for (const name of ['sidepart', 'sweptback']) HAIR[name] = (p) => { short(p); fall(p, name); };
 /** a bob let down (or taken up): k = how many times as long it hangs below the ears */
 const cutAt = (q, k) => { if (q.y < .36) q.y = .36 - (.36 - q.y) * k; return q; };
+/** paths combed back from the hairline, for sculpted(): b = how far round the hairline they begin, end(k) = [round the head, height] where they stop */
+const back = (b, end, fall = 1) => { const seen = new Map(), M = 60, C = V(0, .55, -.03); return (u) => { const key = Math.round(u * 2000); if (!seen.has(key)) { const s = u < 0 ? -1 : 1, k = Math.min(1, Math.abs(u)), f = edge(k * b, s, 0), [a, y] = end(k); f.z -= .12 * smooth(.24, .4, k * b); const t = spot(a, y, s), mid = V(0, 1.45, -.55).lerp(spot(.3, .74, s).multiplyScalar(1.15), smooth(0, fall, k)), L = Array.from({ length: M + 1 }, (_, i) => { const q = i / M; return f.clone().multiplyScalar((1 - q) ** 2).addScaledVector(mid, 2 * q * (1 - q)).addScaledVector(t, q * q); }), far = [0], dir = L.map((p) => p.clone().sub(C).normalize()); for (let i = 1; i <= M; i++) far.push(far[i - 1] + dir[i].distanceTo(dir[i - 1])); seen.set(key, Array.from({ length: 25 }, (_, r) => { const d = far[M] * r / 24; let i = 1; while (i < M && far[i] < d) i++; return dir[i - 1].clone().lerp(dir[i], (d - far[i - 1]) / Math.max(1e-6, far[i] - far[i - 1])).normalize().multiplyScalar(.45).add(C); })); } return seen.get(key); }; };
+/** paths of long loose hair, for sculpted(): from the parting over the head and down. u from -1 to 1 runs from turn a round the back to turn a (both = round the back) or on one side from a to b;
+ *  a and b as in spot(), but .5 = the back; low = where it ends; at the shoulders it goes behind them (hem = the turn there) */
+const RB = [[1.045, .02], [.99, .27], [.9, .43], [.76, .515], [.6, .54], [.4, .55], [.2, .565], [0, .615], [-.2, .69], [-.4, .76], [-.6, .79], [-.8, .79], [-1, .8]], RF = [[.2, .49], [0, .475], [-.2, .5], [-.4, .58], [-.6, .62], [-.8, .64], [-1, .65]];
+const hanging = ({ turn, hem, side = 0, front = 0, low = -.7, wave = 0, turns = 9 }) => { const seen = new Map(), R = front ? RF : RB; return (u) => { const key = Math.round(u * 2000); if (!seen.has(key)) { const s = side || (u < 0 ? -1 : 1), k = side ? (u + 1) / 2 : Math.abs(u), a = turn(k), h = hem(k), z = lerp(.27, -.15, smooth(.12, .4, a)), L = R.filter(([y]) => y > low - .1).map(([y, r]) => { const t = lerp(a, h, smooth(.45, -.15, y)) * 6.2832, w = wave * smooth(.8, .25, y), ph = y * turns + Math.sin(t * 2.5) * .9 * (side || s), rr = r * (front ? 1 : 1 - .11 * smooth(.6, 1, k) * smooth(.1, .45, y)) + Math.sin(ph) * w, tt = t + Math.cos(ph) * w * 1.1 / Math.max(.3, r), top = smooth(.86, 1.04, y); return V(s * Math.sin(tt) * rr - s * .012, y, Math.cos(tt) * rr + lerp(-.02, z, top)); }); if (front) { const A = spot(.004, lerp(1.0, .81, k ** .7), -s, .06), B = spot(a, lerp(.56, .47, k), -s, .06), M = spot(lerp(a, .13, k * .5), .8, -s, .1); M.y = lerp(1.08, .8, k); L.unshift(...[0, .16, .34, .53, .73, 1].map((q) => A.clone().multiplyScalar((1 - q) ** 2).addScaledVector(M, 2 * q * (1 - q)).addScaledVector(B, q * q))); } const c = new THREE.CatmullRomCurve3(L); seen.set(key, c.getSpacedPoints(44)); } return seen.get(key); }; };
+const corner = (u) => .3 * Math.exp(-(((Math.abs(u) - .68) / .14) ** 2)); // at the temple the hair rises slowly
+const shape = (p, o) => H(p, sculpted(o), HM, { kind: 2 });
+/** short sides and back, combed back close to the head */
+const closeCut = (p, o = {}) => { scalp(p, undefined, -.07); shape(p, { way: back(.62, (k) => [lerp(.5, .36, k), lerp(.09, .16, k)]), off: (u, s) => .012 + .045 * (1 - .4 * smooth(.6, 1, Math.abs(u))) * smooth(0, .1 + corner(u), s), clumps: 25, deep: .016, cut: .12, seed: 4, ...o }); };
 Object.assign(HAIR, {
   crop: (p) => { scalp(p, undefined, .08); flow(p, falling(40, .12, .5)); bangs(p, 'pony'); },
   under: (p) => HAIR.crop(p),
-  quiff: (p) => { scalp(p); flow(p, falling(34, .17, .5, { top: .9 }).concat(swept(22, .2, { lift: .1, end: .66, off: .07 }))); },
-  slick: (p) => { scalp(p); flow(p, falling(20, .3, .5, { top: .56, off: .036 }).map((l) => ({ ...l, rise: .008 })).concat(swept(30, .37, { lift: .02, end: .24, off: .046, w: .027, wide: 1.1, step: .045 })), { arch: .3, tip: .8 }); },
-  undercut: (p) => { scalp(p, CAP); flow(p, swept(22, .17, { lift: .07, end: .74, off: .066, w: .036 })); },
+  quiff: (p) => { closeCut(p); shape(p, { way: back(.3, (k) => [lerp(.5, .33, k), lerp(.56, .7, k)]), off: (u, s) => .02 + (1 - u ** 4) * (.07 + .17 * Math.exp(-(((s - .17) / .2) ** 2))) * smooth(0, .09, s), clumps: 13, deep: .04, cut: .2, seed: 2 }); },
+  slick: (p) => { scalp(p, undefined, -.07); shape(p, { way: back(.62, (k) => [lerp(.5, .36, k), lerp(.06, .14, k)]), off: (u, s) => .014 + (.075 * (1 - .5 * smooth(.5, 1, Math.abs(u))) + .03 * (1 - u * u) * Math.exp(-(((s - .2) / .25) ** 2))) * smooth(0, .1 + corner(u), s), clumps: 19, deep: .03, cut: .1 }); },
+  undercut: (p) => { scalp(p, CAP, -.03); shape(p, { way: back(.26, (k) => [lerp(.5, .36, k), lerp(.62, .72, k)]), off: (u, s) => .02 + (1 - u ** 6) * (.09 + .06 * Math.exp(-(((s - .2) / .22) ** 2))) * smooth(0, .1, s), clumps: 13, deep: .038, cut: .2, seed: 6 }); },
   manbun: (p) => { scalp(p); comb(p, toTie(V(0, .92, -.46), 0, 1, 38, { w: LOD.q > .6 ? .05 : .09, end: .024 }), { arch: .26 }); H(p, wound(.13, .12, .11), HM, { at: [0, .95 * p.hs, -.55 * p.hs], kind: 2 }); from(p, 'topbun', { all: 1, keep: (r, t, m) => Math.min(r.y, t.y) > .98 && m.y > 1.08, move: (q) => q.set(q.x * .95, .95 + (q.z + .42) * .85, -.5 - (q.y - 1.06) * .75) }); },
   lob: (p) => { fall(p, 'roundbob', { ...BLUNTLY, move: (q) => cutAt(q, 1.75) }); },
   asym: (p) => { fall(p, 'bob', { ...BLUNTLY, move: (q) => cutAt(q, lerp(.55, 2.5, smooth(-.45, .45, q.x + q.z * .25))) }); },
@@ -329,7 +337,7 @@ Object.assign(HAIR, {
   bun: (p) => { scalp(p, undefined, .08); flow(p, toTie(V(0, .32, -.44), 0, 1, 40, { w: LOD.q > .6 ? .05 : .09, end: .024, over: 1 })); from(p, fallen('bun'), { keep: (r, t, m) => (brow3(t, m) || (t.z > -.05 && m.z > .1)) && t.y > -.1 }); for (const s of SIDES) plaited(p, [[.19, .6], [.26, .555], [.33, .5], [.41, .42], [.47, .34]].map(([a, y]) => spot(a, y, s, .085)), .075); knotted(p, .3, -.45, 1.28); },
   coiled: (p) => { parted(p, [.21, .97, -.12]); bangs(p, 'pony'); for (const s of [-1, 1]) { H(p, wound(.15, .16, .14), HM, { at: [s * .23 * p.hs, 1.04 * p.hs, -.12 * p.hs], rot: [0, 0, s * -.3] }); H(p, band(-.02, .115, .115, .115, .03, .05), m('accent', 'plain'), { at: [s * .195 * p.hs, .95 * p.hs, -.1 * p.hs], rot: [0, 0, s * -.35] }); } },
   marcel: (p) => { fall(p, 'roundbob', { ...BLUNTLY, rows: 22, move: (q) => curling(.02, 21)(cutAt(q, .72)) }); },
-  wavy: (p) => { fall(p, 'wavy', { move: (q) => { const face = smooth(.12, .3, q.z) * smooth(.78, .6, q.y) * smooth(-.1, .1, q.y); if (face > 0) q.x = lerp(q.x, Math.sign(q.x || 1) * Math.max(Math.abs(q.x), .27), face); return q; } }); }, // no lock lies over an eye
+  wavy: (p) => { scalp(p); const o = { free: 1, off: () => 0, deep: .045, rows: 40, cut: .16, wander: .012, soft: .75 }, w = { wave: .04, turns: 10 }; shape(p, { ...o, clumps: 17, way: hanging({ ...w, turn: (k) => lerp(.5, .2, k), hem: (k) => lerp(.5, .37, k), low: -.8 }) }); for (const s of SIDES) shape(p, { ...o, clumps: 6, seed: 3 + s, off: () => .012, rows: 48, way: hanging({ ...w, side: s, front: 1, turn: (k) => lerp(.3, .13, k), hem: (k) => lerp(.215, .15, k), low: -.62 }) }); },
   waves: (p) => { fall(p, 'sweptlong', { rows: 20, move: curling(.03, 15, .75) }); },
   shortwaves: (p) => { fall(p, 'tousled', { rows: 16, move: curling(.03, 19) }); },
   curls: (p) => { fall(p, 'shag', { rows: 20, move: curling(.045, 21, 1.15) }); },

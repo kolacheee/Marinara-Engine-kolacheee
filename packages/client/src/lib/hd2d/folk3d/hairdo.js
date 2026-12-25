@@ -435,4 +435,106 @@ export function hairdoGeo(name, o = {}) {
   g.setIndex(I);
   return g;
 }
+const dice = (i) => {
+  const v = Math.sin(i * 127.1 + 11.7) * 43758.5;
+  return v - Math.floor(v);
+};
+/** Short hair as one sculpted sheet, so nothing can cut through anything else. It is combed along paths: way(u) = the points
+ *  a hair at u runs through (-1 = one side, 0 = the middle, 1 = the other side), off(u, s) = how far it stands off the skin on
+ *  its way (s = 0 the root, 1 the tip). It is furrowed into `clumps` broad locks, each ending in its own point.
+ *  free = it leaves the head: way gives the very points, off only moves them out from there.
+ *  deep = how deep the furrows are, cut = how far the points reach back, wander = how much the locks bend. */
+export function sculpted({ way, off, free, clumps = 15, deep = 0.026, cut = 0.16, wander = 0.03, soft = 0.55, seed = 1, rows = 24 }) {
+  const near = LOD.q > 0.6,
+    nx = near ? 8 : 4,
+    ny = near ? rows : Math.ceil(rows * 0.45);
+  // locks of uneven width
+  const share = Array.from({ length: clumps }, (_, i) => 0.45 + 1.1 * dice(i + seed * 31)),
+    all = share.reduce((a, b) => a + b, 0),
+    from = [];
+  share.reduce((at, w, i) => ((from[i] = at), at + (2 * w) / all), -1);
+  const P = [],
+    U = [],
+    C = [],
+    S = [],
+    V = [],
+    H = [],
+    I = [];
+  const wide = clumps * nx + 1,
+    n = new THREE.Vector3(),
+    out = new THREE.Vector3();
+  for (let i = 0; i < wide; i++) {
+    const c = Math.min(clumps - 1, Math.floor(i / nx)),
+      x = (i - c * nx) / nx, // across its lock
+      u = from[c] + (x * 2 * share[c]) / all,
+      size = share[c] / 1.55,
+      edge = c + (x > 0.5 ? 1 : 0), // some furrows are shallow, so a few broad locks stand out
+      cleft = 0.35 + 0.65 * dice(edge * 5 + seed),
+      round = Math.sin(Math.PI * Math.min(1, Math.max(0, x))) ** 0.55,
+      fine = 0.5 + 0.5 * Math.cos(x * Math.PI * 6 + dice(c + seed) * 6),
+      tent = 1 - Math.abs(2 * x - 1) ** 1.5,
+      long = 1 - cut * (0.8 * lerp(dice(edge * 9 + seed), dice(c * 3 + seed), tent) + (0.5 + 0.9 * size) * (1 - tent) * cleft);
+    for (let j = 0; j <= ny; j++) {
+      const s = (j / ny) * long,
+        bent = u + wander * Math.sin(s * 4.2 + u * 5 + seed) * smooth(0, 0.35, s) * (1 - u * u),
+        pts = way(bent),
+        d = s * (pts.length - 1),
+        k = Math.min(pts.length - 2, Math.floor(d)),
+        q = pts[k].clone().lerp(pts[k + 1], d - k),
+        grow = smooth(0, 0.12, s) * (0.35 + 0.65 * smooth(1, 0.8, j / ny)),
+        rib = deep * grow * (round - 1) * (0.7 + 0.6 * size) * cleft + deep * 0.22 * grow * (fine - 0.5) + deep * 0.5 * grow * (dice(c * 7 + seed) - 0.5) * round,
+        high = off(bent, s) * lerp(1, 0.45, smooth(0.86, 1, j / ny) * smooth(0.5, 0.9, s));
+      if (free) {
+        const y = q.y,
+          axis = out.set(0, Math.min(HEART.y, y), HEART.z);
+        n.copy(q).sub(axis).normalize();
+        q.addScaledVector(n, high + rib);
+        if (y > 0.1 && q.distanceTo(HEART) * (1 - 1 / outward(q)) < 0.05) laid(q, 0.05);
+      } else laid(q, Math.max(0.012, high + rib));
+      P.push(q);
+      H.push(Math.max(0, 1 + (rib / deep) * 0.95));
+      const lane = c % 2 ? 1 - x : x;
+      U.push((1 + 0.14 + 0.72 * lane) / 4, 0.985 - soft * (j / ny));
+      S.push(0.1 * smooth(0.5, 1, s));
+    }
+  }
+  const h = ny + 1;
+  for (let i = 0; i < wide - 1; i++)
+    for (let j = 0; j < ny; j++) {
+      const a = i * h + j,
+        b = a + h;
+      I.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  const g = new THREE.BufferGeometry(),
+    A = [];
+  P.forEach((q, i) => {
+    V.push(q.x, q.y, q.z);
+    const j = i % h,
+      t = P[i + (j < ny ? 1 : 0)].clone().sub(P[i - (j > 0 ? 1 : 0)]);
+    if (t.lengthSq() < 1e-12) t.set(0, -1, 0);
+    t.normalize();
+    A.push(t.x, t.y, t.z);
+    const shade = 0.98 * lerp(0.58, 1.02, Math.min(1, H[i]));
+    C.push(shade, shade, shade);
+  });
+  for (const [key, d, c] of [
+    ['position', V, 3],
+    ['uv', U, 2],
+    ['color', C, 3],
+    ['along', A, 3],
+    ['sway', S, 1],
+  ])
+    g.setAttribute(key, new THREE.Float32BufferAttribute(d, c));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  const N = g.attributes.normal;
+  P.forEach((q, i) => {
+    n.fromBufferAttribute(N, i);
+    out.set(q.x, free ? Math.max(0, q.y - HEART.y) : q.y - HEART.y, q.z - HEART.z).normalize();
+    if (n.dot(out) < 0) n.negate();
+    n.lerp(out, 0.25).normalize();
+    N.setXYZ(i, n.x, n.y, n.z);
+  });
+  return g;
+}
 export const HAIRDOS = Object.keys(DATA);
