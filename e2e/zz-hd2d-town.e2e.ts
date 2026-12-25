@@ -63,6 +63,8 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
         gameTime: { day: 100, hour: 11, minute: 0 },
       },
     });
+    // A turn the player began: a game's opening in a town shows its streets at once.
+    await request.post(`/api/chats/${chatId}/messages`, { data: { role: "user", content: "We ride on." } });
     await request.post(`/api/chats/${chatId}/messages`, {
       data: { role: "assistant", content: 'The gates of Hollin. [place: name="Hollin" result="ok"]' },
     });
