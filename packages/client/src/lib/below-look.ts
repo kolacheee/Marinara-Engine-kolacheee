@@ -386,6 +386,8 @@ export function belowLook(styleId: string | undefined, role: string, name: strin
     if (/\b(?:cook|barkeep|innkeeper|alehouse|brewer|tavern|canteen|baker)\b/u.test(role)) extras.add("apron");
     if (/\b(?:smith|mechanic|engineer|forge)\b/u.test(role)) extras.add("workapron");
     if (extras.has("workapron")) extras.delete("apron");
+    // (a bib under a poncho or a shawl sticks out at the neck)
+    if (look.top === "poncho" || extras.has("wrap")) extras.delete("workapron");
   }
   const by = UNIFORMS.test(style.id) ? 1 : 0.86 + roll(5, 6) * 0.09;
   const plain = style.wealth === "poor" ? GREY[roll(GREY.length, 12)]! : style.cloth2;
