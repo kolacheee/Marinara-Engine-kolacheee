@@ -46,7 +46,7 @@ const { generateRoutes } = await import("../../packages/server/src/routes/genera
 
 try {
   // ── The generator ──
-  assert.equal(DUNGEON_SETS.length, 14);
+  assert.equal(DUNGEON_SETS.length, 21);
   for (const set of DUNGEON_SETS) {
     assert.ok(/stair|ladder|hatch|door/u.test(set.props[DUNGEON_EXIT_PROP]), `${set.id}'s slot 5 is the way out`);
     for (let seed = 1; seed <= 25; seed++) {

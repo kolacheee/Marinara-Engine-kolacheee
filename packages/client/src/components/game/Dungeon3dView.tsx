@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
-import type { Dungeon3dApi, Dungeon3dSite } from "../../lib/dungeon3d/scene";
+import type { Dungeon3dApi, Dungeon3dPerson, Dungeon3dSite } from "../../lib/dungeon3d/scene";
 import { usePartyWalkers } from "./PartySpriteArt";
 import { weakDevice } from "../../lib/weak-device";
 
@@ -17,6 +17,7 @@ export function Dungeon3dView({
   tilePack,
   site,
   at,
+  people,
   onApi,
   onPick,
 }: {
@@ -28,6 +29,8 @@ export function Dungeon3dView({
   site?: Dungeon3dSite | null;
   /** Where the party stands when the scene is built (moved later through the handle). */
   at: { x: number; y: number };
+  /** Whoever stands there at this hour. */
+  people?: readonly Dungeon3dPerson[];
   onApi?: (api: Dungeon3dApi | null) => void;
   onPick?: (x: number, y: number) => void;
 }) {
@@ -36,11 +39,14 @@ export function Dungeon3dView({
   const sceneRef = useRef<Dungeon3dApi | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<"building" | "ready" | "failed">("building");
-  const live = useRef({ at, onApi, onPick, partySheets });
-  live.current = { at, onApi, onPick, partySheets };
+  const live = useRef({ at, onApi, onPick, partySheets, people });
+  live.current = { at, onApi, onPick, partySheets, people };
   useEffect(() => {
     sceneRef.current?.setPartySheets(partySheets);
   }, [partySheets]);
+  useEffect(() => {
+    sceneRef.current?.setPeople(people);
+  }, [people]);
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -73,6 +79,7 @@ export function Dungeon3dView({
         setState("ready");
         sceneRef.current = api;
         api.setPartySheets(live.current.partySheets);
+        api.setPeople(live.current.people);
         live.current.onApi?.(api);
         if (import.meta.env.DEV) (window as { __dungeon3d?: unknown }).__dungeon3d = api;
       } catch (error) {

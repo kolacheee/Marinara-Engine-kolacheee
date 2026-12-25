@@ -15492,6 +15492,9 @@ function GameSurfaceComponent({
                         hour={typeof gameTimeMeta?.hour === "number" ? normalizeGameHour(gameTimeMeta.hour) : undefined}
                         dungeonLooks={mapPackQuery.data?.dungeons}
                         onCaught={() => startCombatGeneration(true)}
+                        game={gameWorld}
+                        lookOf={looksOf}
+                        onSendTurn={(text: string) => void handleSendGameTurn(text)}
                       />
                     </Suspense>
                   )}

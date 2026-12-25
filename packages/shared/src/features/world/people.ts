@@ -419,7 +419,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
 }
 
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
-const worldPersonLook = (person: WorldPerson): string =>
+export const worldPersonLook = (person: WorldPerson): string =>
   [
     `${worldAgeSaid(person.age)}, ${person.build}, with ${person.hair} and ${person.mark}`,
     `${person.temperament}, ${person.speech}`,

@@ -170,6 +170,9 @@ import {
   worldTownBelow,
   worldTownBelowKeptSchema,
   worldTownBelowLine,
+  worldBelowFolk,
+  worldBelowFolkKnown,
+  worldBelowFolkLine,
   worldTownStreetsKept,
   worldTownStreetsKeptWith,
   companyCartAsk,
@@ -2795,9 +2798,11 @@ export function createOverworld(db: DB) {
       ? `Ordered online and paid for, to be picked up at the parcel lockers here: ${orders.map((order) => `${order.count} × ${order.item} (${order.due <= clockOf(meta) ? "ready now" : "still on its way"})`).join(", ")}.`
       : "";
     const below = town ? worldTownBelow(world, town.id) : null;
+    const folk = below ? worldBelowFolk(world, below.settlementId) : null;
     return [
       prices,
       below ? worldTownBelowLine(below, town!.name) : "",
+      below && folk ? worldBelowFolkLine(folk, below, worldBelowFolkKnown(meta, folk)) : "",
       parcels,
       rides,
       stock,

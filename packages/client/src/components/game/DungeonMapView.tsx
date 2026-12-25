@@ -2,7 +2,7 @@
 // the player has it, else in plain colours; a click walks the party there by the shortest way, its minutes
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowUpToLine, DoorOpen } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toastError } from "../../lib/error-text";
@@ -22,13 +22,28 @@ import {
   dungeonFromGameDungeonMap,
   dungeonWalkable,
   worldBackWallOpening,
+  gameDungeonAtGate,
+  worldBelowFolk,
+  worldPersonLook,
   gameWorldKitFromMetadata,
   worldEdgePiece,
   worldInteriorWallPiece,
   type CharacterFacing,
+  type GameWorld,
   type TilePack,
 } from "@marinara-engine/shared";
-import { useDungeonLeave, useDungeonMap, useDungeonStairs, useDungeonWalk } from "../../hooks/use-game";
+import {
+  useDungeonEnter,
+  useDungeonLeave,
+  useDungeonMap,
+  useDungeonStairs,
+  useDungeonWalk,
+  useOverworld,
+} from "../../hooks/use-game";
+import { figureLook, type FigureLook } from "../../lib/figure-look";
+import { personSheet } from "../../lib/person-sheet";
+import { useCarried, useShopTrade } from "../../hooks/use-shop-trade";
+import { GameShop } from "./ShopCounter";
 import { useChat } from "../../hooks/use-chats";
 import {
   overworldBaseResolution,
@@ -111,6 +126,9 @@ export function DungeonMapView({
   hour,
   dungeonLooks,
   onCaught,
+  game,
+  lookOf,
+  onSendTurn,
 }: {
   chatId: string;
   turnKey: string | null;
@@ -124,6 +142,12 @@ export function DungeonMapView({
   dungeonLooks?: readonly TilePack[];
   /** Foes caught the party on its walk (walking in on them): the fight starts. */
   onCaught?: () => void;
+  /** The game's world, for whoever lives down here. */
+  game?: GameWorld | null;
+  /** What is known of somebody's looks. */
+  lookOf?: (name: string) => FigureLook;
+  /** Says something as the player, as going up to somebody. */
+  onSendTurn?: (text: string) => void;
 }) {
   const { t } = useTranslation();
   const { data } = useDungeonMap(chatId, turnKey, true);
@@ -157,6 +181,8 @@ export function DungeonMapView({
         kept.site?.level ?? null,
         kept.floor ?? null,
         kept.down ?? null,
+        kept.style ?? null,
+        kept.pieces ?? null,
       ])
     : null;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the layout key stands for every field the cells read
@@ -424,6 +450,27 @@ export function DungeonMapView({
         : [],
     [hour, kept],
   );
+  // Whoever lives here (shared world/below-folk.ts), drawn where they stand at this hour.
+  const folk = useMemo(
+    () => (game && kept?.lived ? worldBelowFolk(game, kept.lived.settlementId) : null),
+    [game, kept?.lived],
+  );
+  const standingKey = JSON.stringify(standing.map(({ at, person }) => [person.id, person.name, at.x, at.y]));
+  const people3d = useMemo(
+    () =>
+      (JSON.parse(standingKey) as Array<[string, string, number, number]>).map(([id, name, x, y]) => {
+        const person = folk?.people.find((each) => each.id === id);
+        const drawn = person ? figureLook(worldPersonLook(person)) : {};
+        return { id, x, y, sheet: personSheet(game?.kit.id, name, { ...drawn, ...lookOf?.(name) }) ?? null };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the looks are read when somebody comes or goes
+    [standingKey, folk, game],
+  );
+  const { data: overworld } = useOverworld(chatId, turnKey, Boolean(kept?.lived));
+  const enterMutation = useDungeonEnter();
+  const { trade, trading } = useShopTrade(chatId);
+  const carried = useCarried(chatDetail?.metadata);
+  const [shopping, setShopping] = useState(false);
   // A planned building: rooms the party has not been into stay dark, and the traps it has found show.
   const fogged = useMemo(() => {
     if (!kept?.site) return [];
@@ -525,6 +572,25 @@ export function DungeonMapView({
     async (to: Point) => {
       if (!kept || !cells || !canWalk || walkingRef.current) return;
       if (to.x === kept.at.x && to.y === kept.at.y) return;
+      // Somebody stands there: the party goes up to them.
+      if (standing.some(({ at }) => at.x === to.x && at.y === to.y)) {
+        const beside = [
+          [0, 1],
+          [1, 0],
+          [-1, 0],
+          [0, -1],
+        ]
+          .map(([dx, dy]) => ({ x: to.x + dx!, y: to.y + dy! }))
+          .filter(
+            (cell) =>
+              dungeonWalkable(cells, cell.x, cell.y) && !standing.some(({ at }) => at.x === cell.x && at.y === cell.y),
+          )
+          .sort(
+            (a, b) => Math.hypot(a.x - kept.at.x, a.y - kept.at.y) - Math.hypot(b.x - kept.at.x, b.y - kept.at.y),
+          )[0];
+        if (!beside || (beside.x === kept.at.x && beside.y === kept.at.y)) return;
+        to = beside;
+      }
       if (!dungeonWalkable(cells, to.x, to.y)) {
         // A wall says so itself; something standing on open floor gets a word (Codex playtest 14).
         const i = to.y * cells.width + to.x;
@@ -548,6 +614,7 @@ export function DungeonMapView({
       // A planned building's news from the walk: a lock opened by its key, a hidden trap set off.
       if (result.step?.unlocked.length)
         toast.success(t("game.dungeon.unlocked", { rooms: result.step.unlocked.join(", ") }));
+      if (result.step?.found) toast.success(t("game.dungeon.doorFound", { name: result.step.found }));
       if (result.step?.trap) toast.warning(t("game.dungeon.trapSprung"));
       const points = [centreOf(kept.at), ...result.path.map(centreOf)];
       const duration = Math.min(WALK_LONGEST_MS, Math.max(300, result.path.length * WALK_MS_PER_CELL));
@@ -681,14 +748,14 @@ export function DungeonMapView({
         kept.floors && kept.floors > 1
           ? t("game.dungeon.floor", { floor: kept.floor ?? 1, floors: kept.floors })
           : // one floor and no stairs down: said, so nobody searches every room for them (Codex playtest 17)
-            !kept.site && t("game.dungeon.singleFloor"),
+            !kept.site && !kept.lived && t("game.dungeon.singleFloor"),
         kept.site?.levels[kept.site.level]?.name,
         // A map made by hand has no areas: its name alone. A planned building names its rooms.
         kept.rooms.length > 0 &&
           ((here ? kept.roomInfo?.[here - 1]?.name : undefined) ??
             (here
               ? t("game.dungeon.area", { area: here })
-              : t(kept.roomInfo ? "game.dungeon.hall" : "game.dungeon.passage"))),
+              : t(kept.roomInfo && !kept.lived ? "game.dungeon.hall" : "game.dungeon.passage"))),
       ]
         .filter(Boolean)
         .join(" · ");
@@ -744,8 +811,48 @@ export function DungeonMapView({
     }
   };
 
+  // Whoever stands beside the party, and what they do here.
+  const near = standing
+    .map((each) => ({ ...each, away: Math.max(Math.abs(each.at.x - kept.at.x), Math.abs(each.at.y - kept.at.y)) }))
+    .filter((each) => each.away <= 1)
+    .sort((a, b) => a.away - b.away)[0]?.person;
+  const nearRole = near && folk?.people.find((person) => person.id === near.id)?.role;
+  const goods = near && folk?.people[1]?.id === near.id ? (overworld?.supplyShop ?? []) : [];
+  const enterGate = async () => {
+    try {
+      await enterMutation.mutateAsync({ chatId, gate: true });
+    } catch (error) {
+      toastError(error, t("game.town.goDownFailed"));
+    }
+  };
   /** What the party can take from the cell it stands on. */
   const ways = [
+    ...(near && onSendTurn
+      ? [
+          {
+            label: t("game.town3d.near.guest", { name: near.name }),
+            icon: MessageCircle,
+            go: async () =>
+              onSendTurn(
+                t(nearRole ? "game.dungeon.goUpTo" : "game.dungeon.goUpToNobody", { name: near.name, role: nearRole }),
+              ),
+            busy: false,
+          },
+        ]
+      : []),
+    ...(goods.length
+      ? [{ label: t("game.dungeon.trade"), icon: Coins, go: async () => setShopping(true), busy: false }]
+      : []),
+    ...(gameDungeonAtGate(kept)
+      ? [
+          {
+            label: t("game.dungeon.goInto", { name: kept.gate!.name }),
+            icon: DoorOpen,
+            go: enterGate,
+            busy: enterMutation.isPending,
+          },
+        ]
+      : []),
     ...(link && linkTo
       ? [
           {
@@ -834,6 +941,7 @@ export function DungeonMapView({
             map={cells}
             site={site3d}
             at={kept.at}
+            people={people3d}
             onApi={(api) => {
               api3d.current = api;
             }}
@@ -881,6 +989,22 @@ export function DungeonMapView({
           </button>
         ))}
       </div>
+      {shopping && goods.length && overworld ? (
+        <GameShop
+          title={near?.name ?? kept.name}
+          overworld={overworld}
+          held={carried}
+          // nobody sells a cart or a car down here
+          goods={goods.filter((good) => !["vehicle", "ride"].includes(good.trade ?? good.supply))}
+          disabled={!canWalk || trading}
+          waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+          onBuy={(item, count) => trade({ kind: "buy", item, count })}
+          onSell={(kind, count) => trade({ kind: "sell", goods: kind, count })}
+          onOrder={(item, count) => trade({ kind: "order", item, count })}
+          onCollect={() => trade({ kind: "collect" })}
+          onClose={() => setShopping(false)}
+        />
+      ) : null}
     </>
   );
 }

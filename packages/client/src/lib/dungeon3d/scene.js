@@ -522,6 +522,16 @@ export async function mountDungeon3d(host, opts) {
   };
   setPartySheets(opts.partySheets); markLead(lead);
   disposers.push(() => { party.forEach(disposeChar); blob.dispose(); });
+  // whoever lives here, each where they stand at this hour; they turn to the party when it comes near
+  let folk = [];
+  const setPeople = (list) => { if (lead.dead) return; folk = folk.filter((C) => { const p = (list || []).find((q) => q.id === C.id); if (!p) disposeChar(C); return p; });
+    for (const p of list || []) { let C = folk.find((q) => q.id === p.id); if (!C) { C = Object.assign(initChar(mkChar(defaults[folk.length % defaults.length])), { id: p.id }); folk.push(C); }
+      setSheet(C, p.sheet ?? null); C.pos.set(p.x + .5, p.y + .5); C.last.copy(C.pos); } };
+  const stepFolk = (dt) => folk.forEach((C, i) => { const dx = lead.pos.x - C.pos.x, dy = lead.pos.y - C.pos.y; C.moving = false;
+    if (Math.hypot(dx, dy) < 3) { C.facing = creatureFacingToward(dx, dy, C.facing); if (C.body) { const by = Math.atan2(dx, dy) - C.body.turn; C.body.turn += Math.atan2(Math.sin(by), Math.cos(by)) * Math.min(1, dt * 6); } }
+    if (C.body) stepBody(C, dt, clock, i + 5, 0, 0); if (C.sheet) C.texture.offset.set(1 / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4);
+    C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); });
+  disposers.push(() => folk.forEach(disposeChar)); setPeople(opts.people);
   let trail = [];
   const hits = (px, py, r = .2) => { for (let y = Math.floor(py - r); y <= Math.floor(py + r); y++) for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++) if (!open(x, y) || G(x, y) === 'liquid') { const qx = Math.max(x, Math.min(px, x + 1)), qy = Math.max(y, Math.min(py, y + 1)); if ((px - qx) ** 2 + (py - qy) ** 2 < r * r) return true; }
     return solids.some((b) => { const qx = Math.max(b[0], Math.min(px, b[2])), qy = Math.max(b[1], Math.min(py, b[3])); return (px - qx) ** 2 + (py - qy) ** 2 < r * r; }); };
@@ -590,6 +600,7 @@ export async function mountDungeon3d(host, opts) {
         C.texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4); }
       C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : C.moving && !C.body ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); stepPet(C, dt);
     });
+    stepFolk(dt);
     const cx = Math.floor(lead.pos.x), cy = Math.floor(lead.pos.y);
     if (cy !== lastCut) { applyCut(cy); lastCut = cy; }
     if (force || I(cx, cy) !== lastCell) { assign(lead.pos.x, lead.pos.y); lastCell = I(cx, cy); }
@@ -612,6 +623,7 @@ export async function mountDungeon3d(host, opts) {
   return {
     walk,
     setPartySheets,
+    setPeople,
     place: (at) => { walkJob?.done(); walkJob = null; place(at); tick(0, true); },
     resize,
     /** The party leader's cell (tests). */

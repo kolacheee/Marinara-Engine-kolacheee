@@ -1750,6 +1750,8 @@ export function useDungeonWalk() {
           trap?: { area: number; dc: number };
           /** Foes caught the party here: the walk stopped on its first step into their room. */
           met?: { area: number; name: string };
+          /** A hidden way in the party noticed: where it leads. */
+          found?: string;
         };
       }>(`/game/${data.chatId}/map/walk`, { map: data.map, x: data.x, y: data.y }),
     // The party is where it walked at once, so the map never shows it back where it set out.
@@ -1799,14 +1801,16 @@ export function useDungeonStairs() {
 export function useDungeonEnter() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; at?: string; place?: string; below?: true; way?: number }) =>
+    mutationFn: (data: { chatId: string; at?: string; place?: string; below?: true; way?: number; gate?: true }) =>
       api.post<{ map: GameDungeonMap }>(
         `/game/${data.chatId}/map/enter`,
-        data.below
-          ? { below: true, ...(data.way === undefined ? {} : { way: data.way }) }
-          : data.place
-            ? { place: data.place }
-            : { at: data.at },
+        data.gate
+          ? { gate: true }
+          : data.below
+            ? { below: true, ...(data.way === undefined ? {} : { way: data.way }) }
+            : data.place
+              ? { place: data.place }
+              : { at: data.at },
       ),
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });

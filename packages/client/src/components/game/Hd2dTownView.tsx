@@ -41,7 +41,6 @@ import {
   type WeatherType,
   type WorldHome,
   type WorldTownHd2dSpot,
-  normalizeGameInventoryStacks,
 } from "@marinara-engine/shared";
 import {
   townHomeAsk,
@@ -54,7 +53,6 @@ import {
   useTownHome,
   useTownVisit,
   useDungeonEnter,
-  useOverworldCraft,
   type TownHomeQuote,
   type TownState,
 } from "../../hooks/use-game";
@@ -71,6 +69,7 @@ import { useSettingWords } from "../../hooks/use-setting-words";
 import { gameKeysFree } from "../../hooks/use-game-keys";
 import { Key } from "./menu/parts";
 import { readStoredJson, removeStoredValue, writeStoredJson } from "../../lib/stored-settings";
+import { useCarried, useShopTrade } from "../../hooks/use-shop-trade";
 import { GameShop, SHOP_WORDS, shopGoodsFor } from "./ShopCounter";
 import { TavernGames } from "./TavernGames";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
@@ -273,14 +272,7 @@ export function Hd2dTownView({
   const { data: town } = useTown(chatId, turnKey, true);
   const { data: overworld } = useOverworld(chatId, turnKey, true);
   const { data: chatDetail } = useChat(chatId);
-  const carried = useMemo(() => {
-    const raw = (chatDetail?.metadata as Record<string, unknown> | string | undefined) ?? {};
-    const meta = (typeof raw === "string" ? JSON.parse(raw || "{}") : raw) as Record<string, unknown>;
-    const counts = new Map<string, number>();
-    for (const stack of normalizeGameInventoryStacks(meta.gameInventory))
-      counts.set(stack.name.toLowerCase(), (counts.get(stack.name.toLowerCase()) ?? 0) + stack.quantity);
-    return counts;
-  }, [chatDetail?.metadata]);
+  const carried = useCarried(chatDetail?.metadata);
   const visitMutation = useTownVisit();
   const saveMutation = useTownHd2dSave();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -350,7 +342,7 @@ export function Hd2dTownView({
   const [allNight, setAllNight] = useState(false);
   /** Its window is open: at once at a stall, by its button or X inside a shop, which is there to be looked at. */
   const [shopping, setShopping] = useState<"counter" | "online" | null>(null);
-  const tradeMutation = useOverworldCraft();
+  const { trade, trading } = useShopTrade(chatId);
   const homeEnd = useEndHome(chatId);
   /** The party's homes in the 3D town: house key -> the home's words. */
   const homeWordsRef = useRef<Map<string, string>>(new Map());
@@ -1043,28 +1035,6 @@ export function Hd2dTownView({
     if (here && told.leaving) view.stepOut();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed, turnKey, told]);
-  const trade = (body: Parameters<typeof tradeMutation.mutate>[0]["body"]) =>
-    tradeMutation.mutate(
-      { chatId, body },
-      {
-        onSuccess: (res) => {
-          // A line that names who did it ("Aldric made 1 × Tent pegs at camp") takes no "The party" before it.
-          toast.success(
-            t(/^\p{Lu}/u.test(res.line) ? "game.overworld3d.doneBy" : "game.overworld3d.done", { what: res.line }),
-          );
-          if (res.levelUp)
-            toast.success(
-              t("game.overworld3d.levelUp", {
-                name: res.levelUp.name,
-                skill: t(`game.lifeSkills.${res.levelUp.skill}`),
-                level: res.levelUp.level,
-              }),
-            );
-        },
-        onError: (error) =>
-          toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed")),
-      },
-    );
   // The place window (GameHud) names the town, its quarter and its weather while the party is in it.
   const spotName = settlement?.name;
   const spotDetail = [
@@ -1287,7 +1257,7 @@ export function Hd2dTownView({
           overworld={overworld}
           held={carried}
           goods={shopGoodsFor(counter ?? "", overworld.supplyShop ?? [])}
-          disabled={!canWalk || (shopping === "counter" && shopShut) || tradeMutation.isPending}
+          disabled={!canWalk || (shopping === "counter" && shopShut) || trading}
           waiting={
             shopping === "counter" && shopShut
               ? t("game.town3d.counter.shut")

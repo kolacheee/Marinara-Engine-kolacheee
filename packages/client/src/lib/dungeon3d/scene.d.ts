@@ -7,10 +7,19 @@ export interface Dungeon3dApi {
   place(at: { x: number; y: number }): void;
   /** Validated card PNGs in party order; null slots use the static defaults. */
   setPartySheets(sheets?: readonly (string | null)[]): void;
+  /** Whoever stands on the map now. */
+  setPeople(people?: readonly Dungeon3dPerson[]): void;
   resize(): void;
   partyAt(): { x: number; y: number };
   screenOf(x: number, y: number): { x: number; y: number };
   dispose(): void;
+}
+
+export interface Dungeon3dPerson {
+  id: string;
+  x: number;
+  y: number;
+  sheet?: string | null;
 }
 
 /** What a planned building's floor holds beside its cells. */
@@ -32,6 +41,7 @@ export interface Dungeon3dOptions {
   at: { x: number; y: number };
   /** Omitted/empty preserves the legacy four figures. */
   partySheets?: readonly (string | null)[];
+  people?: readonly Dungeon3dPerson[];
   low?: boolean;
   zoom?: number;
   /** How far south of the party the view aims (units), so the party stands higher on screen. */
