@@ -24,6 +24,11 @@ export async function gameCompanyRoutes(app: FastifyInstance) {
     const result = await talk.bonds(chatId);
     return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
   });
+  app.get("/company/quests", async (req, reply) => {
+    const { chatId } = z.object({ chatId: z.string().min(1) }).parse(req.query);
+    const result = await talk.quests(chatId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
   app.post("/company/talk", async (req, reply) => {
     const { chatId, ...body } = z
       .object({

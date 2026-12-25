@@ -15,12 +15,28 @@ export interface StoryThread {
    *  be able to happen without the party if they choose not to act on them … only for things that it makes sense for"). */
   until?: number;
   otherwise?: string;
+  /** What the party means to do about it, in its own words: this makes it a quest the player sees (the quest log was
+   *  empty in every game played up to 2026-12-25). */
+  goal?: string;
+  /** Who asked for it, and the place it leads to. */
+  from?: string;
+  where?: string;
+  /** It is the story's main thread. */
+  main?: boolean;
+}
+/** A quest that is over, newest last. */
+export interface StoryQuestEnded {
+  name: string;
+  outcome: "done" | "failed";
+  note?: string;
 }
 export interface StoryPlot {
   /** Replies read so far. */
   turn: number;
   /** Threads still open, oldest first. */
   threads: StoryThread[];
+  /** Quests that are over. */
+  ended: StoryQuestEnded[];
   /** Every thread ever opened, by its plain name: a closed one is not started again. */
   known: Set<string>;
   /** Per twist, by its number in the plan. */
@@ -31,6 +47,8 @@ export interface StoryPlot {
 
 /** The most threads kept open; past it the longest untouched one gives way. */
 const THREADS_MOST = 12;
+/** Quests that are over kept in the log. */
+const ENDED_MOST = 30;
 const PLOT_TAG = /\[plot:([^[\]]*)\]/giu;
 const keyOf = (name: string) =>
   name
@@ -51,12 +69,17 @@ const tagValues = (body: string) =>
   );
 
 /** The story's threads, twists and companions' stories as the Game Master's replies left them. */
-export function readStoryPlot(replies: readonly string[], carried: readonly StoryThread[] = []): StoryPlot {
+export function readStoryPlot(
+  replies: readonly string[],
+  carried: readonly StoryThread[] = [],
+  ended: readonly StoryQuestEnded[] = [],
+): StoryPlot {
   const threads = new Map(carried.map((thread) => [keyOf(thread.name), { ...thread, opened: 0, moved: 0 }]));
   const plot: StoryPlot = {
     turn: replies.length,
     threads: [],
-    known: new Set(threads.keys()),
+    ended: [...ended],
+    known: new Set([...threads.keys(), ...ended.map((quest) => keyOf(quest.name))]),
     twists: new Map(),
     companions: new Map(),
   };
@@ -80,12 +103,22 @@ export function readStoryPlot(replies: readonly string[], carried: readonly Stor
       const key = name ? keyOf(name) : "";
       if (!name || !key) continue;
       plot.known.add(key);
-      if (/clos|resolv|settl|done/u.test(step)) {
+      const note = values.get("note")?.slice(0, 160);
+      const was = threads.get(key);
+      if (/clos|resolv|settl|done|fail|lost/u.test(step)) {
+        if (was?.goal)
+          plot.ended.push({
+            name: was.name,
+            outcome: /fail|lost/u.test(step) ? "failed" : "done",
+            ...(note ? { note } : {}),
+          });
         threads.delete(key);
         continue;
       }
-      const note = values.get("note")?.slice(0, 160);
-      const was = threads.get(key);
+      const goal = values.get("goal")?.slice(0, 160) || was?.goal;
+      const from = values.get("from")?.slice(0, 80) || was?.from;
+      const where = values.get("where")?.slice(0, 80) || was?.where;
+      const main = /^(?:yes|true|1)$/iu.test(values.get("main") ?? "") || !!was?.main;
       // The day it runs out on moves only when the story says another; "none" takes it off.
       const day = values.get("until")?.toLowerCase();
       const until = day === "none" ? undefined : Number(/\d+/u.exec(day ?? "")?.[0]) || was?.until;
@@ -97,15 +130,48 @@ export function readStoryPlot(replies: readonly string[], carried: readonly Stor
         ...(note || was?.note ? { note: note || was!.note } : {}),
         ...(until ? { until } : {}),
         ...(until && otherwise ? { otherwise } : {}),
+        ...(goal ? { goal } : {}),
+        ...(from ? { from } : {}),
+        ...(where ? { where } : {}),
+        ...(main ? { main } : {}),
       });
       if (threads.size > THREADS_MOST) {
-        const [stale] = [...threads].filter(([each]) => each !== key).sort((a, b) => a[1].moved - b[1].moved)[0]!;
+        const [stale] = [...threads]
+          .filter(([each]) => each !== key)
+          .sort((a, b) => +!!a[1].goal - +!!b[1].goal || a[1].moved - b[1].moved)[0]!;
         threads.delete(stale);
       }
     }
   });
+  plot.ended = plot.ended.slice(-ENDED_MOST);
   plot.threads = [...threads.values()].sort((a, b) => a.opened - b.opened);
   return plot;
+}
+
+/** How long a quest has, in words: the party knows time matters, never the exact day. */
+export type StoryQuestTime = "late" | "now" | "days" | "week" | "weeks";
+export interface StoryQuest extends Pick<StoryThread, "name" | "note" | "goal" | "from" | "where" | "main"> {
+  time?: StoryQuestTime;
+}
+
+/** The quest log: threads the party has set itself to, the main one first, then the ones last moved. */
+export function storyQuests(plot: StoryPlot, day?: number): StoryQuest[] {
+  const timeOf = (until: number): StoryQuestTime => {
+    const left = until - day!;
+    return left < 0 ? "late" : left <= 1 ? "now" : left <= 4 ? "days" : left <= 9 ? "week" : "weeks";
+  };
+  return plot.threads
+    .filter((thread) => thread.goal)
+    .sort((a, b) => +!!b.main - +!!a.main || b.moved - a.moved)
+    .map(({ name, note, goal, from, where, main, until }) => ({
+      name,
+      goal,
+      ...(note ? { note } : {}),
+      ...(from ? { from } : {}),
+      ...(where ? { where } : {}),
+      ...(main ? { main } : {}),
+      ...(until && day !== undefined ? { time: timeOf(until) } : {}),
+    }));
 }
 
 export interface StoryPlan {
@@ -171,7 +237,7 @@ export function storyPlotRunsOut(plot: StoryPlot, day: number | undefined): stri
     if (!thread.until) return [];
     if (day > thread.until)
       return [
-        `Run out: "${thread.name}" was to be decided by day ${thread.until}, and it is day ${day}. Unless the party is in the middle of it in this very scene, it has happened without them${thread.otherwise ? `: ${thread.otherwise}` : ", as those who had a hand in it would have done"}. Someone else acted, for good or ill. Do not undo it or hold it open. Let them learn of it in a way that could reach them where they are (a rider, talk at an inn, an empty cell, someone who blames them), let the people concerned remember who did not come, close the thread with step="closed" once it is told, and open what follows from it.`,
+        `Run out: "${thread.name}" was to be decided by day ${thread.until}, and it is day ${day}. Unless the party is in the middle of it in this very scene, it has happened without them${thread.otherwise ? `: ${thread.otherwise}` : ", as those who had a hand in it would have done"}. Someone else acted, for good or ill. Do not undo it or hold it open. Let them learn of it in a way that could reach them where they are (a rider, talk at an inn, an empty cell, someone who blames them), let the people concerned remember who did not come, close the thread with step="failed" (or "closed" if it ended well) once it is told, and open what follows from it.`,
       ];
     if (thread.until - day <= WARNING_DAYS)
       return [
@@ -221,4 +287,4 @@ export function storyPlotText(plot: StoryPlot, plan: StoryPlan, day?: number): s
 
 /** How the Game Master keeps them. */
 export const STORY_PLOT_INSTRUCTION =
-  '- [plot: thread="Short name" step="open|moved|closed" note="what the party knows of it"] - when a clue, a promise, a job, a person who will be back or an unanswered question enters the story, moves on or ends. [plot: twist="N" step="hinted|revealed"] when a planned twist shows or comes out, and [plot: companion="Name" step="touched|settled"] when a companion\'s own story does. The player never sees these. When a thread would not wait for the party (a captive, a siege, a sickness, a rival after the same thing), add until="the day number it is decided on" and otherwise="what happens then if the party does nothing, and who does it", from what those people would really do; let the party know in the story that time matters. A thing that can wait gets no day. When the party acts on it, move the day or write until="none". Nothing opened is dropped in silence: it comes back or is closed in the story, and new trouble grows out of what is open sooner than out of nothing.';
+  '- [plot: thread="Short name" step="open|moved|closed|failed" note="what the party knows of it"] - when a clue, a promise, a job, a person who will be back or an unanswered question enters the story, moves on or ends. [plot: twist="N" step="hinted|revealed"] when a planned twist shows or comes out, and [plot: companion="Name" step="touched|settled"] when a companion\'s own story does. The moment the party takes something on (a job, a search, a promise, a plan of its own), add goal="what to do next, in a short line" from="who asked" where="the place it leads to" to its thread, and main="yes" on the one the story is about: that makes it a quest in the player\'s quest log, with its name, goal and note, so write those as the party would and never put a secret in them. Give a new goal when the next step changes, and close or fail it when it is over, with note= saying how it ended. Threads with no goal, twists and companions\' steps are never shown. When a thread would not wait for the party (a captive, a siege, a sickness, a rival after the same thing), add until="the day number it is decided on" and otherwise="what happens then if the party does nothing, and who does it", from what those people would really do; let the party know in the story that time matters. A thing that can wait gets no day. When the party acts on it, move the day or write until="none". Nothing opened is dropped in silence: it comes back or is closed in the story, and new trouble grows out of what is open sooner than out of nothing.';

@@ -15,10 +15,12 @@ import {
   marinaraRandom,
   readStoryPlot,
   storyPlotText,
+  storyQuests,
   type CompanyTalk,
   type CompanyTalkPast,
   type GameCampaignPlan,
   type PartyArc,
+  type StoryQuestEnded,
   type StoryThread,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
@@ -61,11 +63,18 @@ const threadsOf = (meta: Record<string, unknown>) =>
     (thread) => typeof thread?.name === "string",
   );
 
+const endedOf = (meta: Record<string, unknown>) =>
+  (Array.isArray(meta.gameQuestsEnded) ? (meta.gameQuestsEnded as StoryQuestEnded[]) : []).filter(
+    (quest) => typeof quest?.name === "string",
+  );
+
 /** What a new session takes over from the replies it can no longer read. */
 export function storyCarry(meta: Record<string, unknown>, replies: readonly string[]): Record<string, unknown> {
+  const plot = readStoryPlot(replies, threadsOf(meta), endedOf(meta));
   return {
     gameBonds: gameBondsAfterReplies(gameBondBook(meta), replies, gameCompanionNames(meta)),
-    gameStoryThreads: readStoryPlot(replies, threadsOf(meta)).threads,
+    gameStoryThreads: plot.threads,
+    gameQuestsEnded: plot.ended,
     gameTalk: null,
   };
 }
@@ -83,7 +92,7 @@ export async function storyNotesForGm(
     ? meta.gamePlotTwists.filter((twist): twist is string => typeof twist === "string" && !!twist.trim())
     : [];
   const threads = storyPlotText(
-    readStoryPlot(turn.replies, threadsOf(meta)),
+    readStoryPlot(turn.replies, threadsOf(meta), endedOf(meta)),
     {
       twists,
       clocks: clocksOf(meta),
@@ -116,6 +125,20 @@ export function createCompanyTalk(db: DB) {
     return { meta, player, replies, names, bonds: gameBondsAfterReplies(gameBondBook(meta), replies, names) };
   };
   return {
+    /** The player's quest log, as the story's threads leave it. */
+    async quests(chatId: string) {
+      const game = await read(chatId);
+      if (!game) return new GameRouteRefusal(404, { error: "Game not found." });
+      const { meta, replies } = game;
+      const plot = readStoryPlot(replies, threadsOf(meta), endedOf(meta));
+      const followed = typeof meta.gameQuestFollowed === "string" ? meta.gameQuestFollowed : null;
+      const open = storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day);
+      return {
+        open,
+        ended: [...plot.ended].reverse(),
+        followed: open.find((quest) => quest.name === followed)?.name ?? open[0]?.name ?? null,
+      };
+    },
     /** Every pair of the company with something between them. */
     async bonds(chatId: string) {
       const game = await read(chatId);

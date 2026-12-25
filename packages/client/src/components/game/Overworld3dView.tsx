@@ -63,6 +63,8 @@ interface Overworld3dViewProps {
   nodes?: GatherNodeView[];
   onGather?: (node: GatherNodeView) => Promise<void> | void;
   /** The place the party stands at and can go into, with E as in the towns; `quiet`: its card says so already. */
+  /** Names of places open quests lead to: their plates carry a star. */
+  questPlaces?: readonly string[];
   atPlace?: { name: string; go: () => void; quiet?: boolean };
 }
 
@@ -84,6 +86,7 @@ export function Overworld3dView({
   townPlaced,
   nodes,
   onGather,
+  questPlaces,
   atPlace,
 }: Overworld3dViewProps) {
   const { t: localizeUi } = useUiTranslation();
@@ -122,8 +125,8 @@ export function Overworld3dView({
   }, [game, hiddenKey, ruinedKey, townsKey, placedKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
-  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet });
-  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet };
+  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces });
+  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces };
   // The node the party stands by, and how far the hold to take from it has come (0..1).
   const [nearNode, setNearNode] = useState<GatherNodeView | null>(null);
   const [hold, setHold] = useState(0);
@@ -207,6 +210,9 @@ export function Overworld3dView({
   useEffect(() => {
     shown.current?.api.setNodes(nodes ?? []);
   }, [nodes]);
+  useEffect(() => {
+    shown.current?.api.setQuests(questPlaces ?? []);
+  }, [questPlaces]);
   // Season and night are fixed when a scene is built (snow, lit windows), so a change builds a new one beside the
   // shown one, which stays until the new one is drawn.
   const shown = useRef<{ api: Overworld3dApi; el: HTMLDivElement } | null>(null);
@@ -259,6 +265,7 @@ export function Overworld3dView({
             setReady(true);
             live.current.onApi?.(shown.current.api);
             shown.current.api.setNodes(live.current.nodes ?? []);
+            shown.current.api.setQuests(live.current.questPlaces ?? []);
             shown.current.api.setPartySheet(live.current.leaderSheet);
             // dev builds: the browser checks reach the scene
             if (import.meta.env.DEV) (window as { __ow3dScene?: unknown }).__ow3dScene = shown.current.api;

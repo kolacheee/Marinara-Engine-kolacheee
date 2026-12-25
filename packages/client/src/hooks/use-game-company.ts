@@ -1,4 +1,4 @@
-import type { GameBondPair } from "@marinara-engine/shared";
+import type { GameBondPair, StoryQuest, StoryQuestEnded } from "@marinara-engine/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   GameCompany,
@@ -75,6 +75,19 @@ export function useCompanyBonds(chatId: string, turnKey: string | null) {
     queryFn: () =>
       api.get<{ pairs: GameBondPair[]; companions: number }>(
         `/game/roster/company/bonds?chatId=${encodeURIComponent(chatId)}`,
+      ),
+    placeholderData: (before) => before,
+  });
+}
+
+/** The quest log: what the story's replies left open and closed. Read again with each turn. */
+export function useStoryQuests(chatId: string, turnKey: string | null, enabled = true) {
+  return useQuery({
+    queryKey: ["game-company", chatId, "quests", turnKey],
+    enabled: enabled && !!chatId,
+    queryFn: () =>
+      api.get<{ open: StoryQuest[]; ended: StoryQuestEnded[]; followed: string | null }>(
+        `/game/roster/company/quests?chatId=${encodeURIComponent(chatId)}`,
       ),
     placeholderData: (before) => before,
   });

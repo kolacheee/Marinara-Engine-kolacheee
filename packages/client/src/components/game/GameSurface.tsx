@@ -425,6 +425,7 @@ import { SessionEnd } from "./menu/SessionEnd";
 import { CampPage } from "./menu/CampPage";
 import type { StoredMenuCard } from "./menu/game-menu-types";
 import { GameHudBar, GameHudPlace, GameKeys, GameHudQuest } from "./GameHud";
+import { useStoryQuests } from "../../hooks/use-game-company";
 import { useGameKeys } from "../../hooks/use-game-keys";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ChatSettingsSection } from "../../features/chat-settings/ChatSettingsSection";
@@ -9909,6 +9910,7 @@ function GameSurfaceComponent({
     const asked = messages.slice(0, Math.max(0, until)).findLast((message) => message.role === "user")?.content ?? "";
     return townTold(latestAssistantMsg.content, asked);
   }, [latestAssistantMsg, messages]);
+  const storyQuests = useStoryQuests(activeChatId, narrationTurnKey(latestAssistantMsg)).data;
   const setWorldView = useCallback(
     (view: "overworld" | "scene" | "town") => updateChatMetadata.mutate({ id: activeChatId, gameWorldView: view }),
     [activeChatId, updateChatMetadata],
@@ -15054,10 +15056,14 @@ function GameSurfaceComponent({
         }
       : undefined;
   const activeQuest = gameSnapshot?.playerStats?.activeQuests?.find((quest) => !quest.completed);
-  const menuQuest = activeQuest && {
-    name: activeQuest.name,
-    next: activeQuest.objectives.find((objective) => !objective.completed)?.text,
-  };
+  // The quest the player follows in the log, else the one a tracker keeps.
+  const followedQuest = storyQuests?.open.find((quest) => quest.name === storyQuests.followed);
+  const menuQuest = followedQuest
+    ? { name: followedQuest.name, next: followedQuest.goal }
+    : activeQuest && {
+        name: activeQuest.name,
+        next: activeQuest.objectives.find((objective) => !objective.completed)?.text,
+      };
   const pictureLabel = localizeUi(overworldShown || dungeonShown ? "game.hud.picture" : "game.hud.mapView");
   const storyLook = (name: string) => {
     if (storyLooks.current.messages !== messages) storyLooks.current = { messages, told: new Map() };

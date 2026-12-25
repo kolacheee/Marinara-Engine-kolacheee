@@ -19,6 +19,7 @@ import {
 import {
   X,
   MapPin,
+  Flag,
   Swords,
   ScrollText,
   Package,
@@ -35,6 +36,7 @@ import {
 import { cn } from "../../lib/utils";
 import { PersonFigure } from "./GameHud";
 import { GAME_WINDOW_CONTENT_CLASS } from "../../lib/chat-widget-colors";
+import { QuestLog } from "./QuestLog";
 import { api } from "../../lib/api-client";
 import { toastError } from "../../lib/error-text";
 import { translate } from "../../localization/i18n";
@@ -121,9 +123,10 @@ interface GameJournalProps {
   worldKit?: ComponentProps<typeof GameMakeWorld>["ownKit"];
 }
 
-type TabId = "all" | "npcs" | "locations" | "inventory" | "library" | "notes" | "world";
+type TabId = "quests" | "all" | "npcs" | "locations" | "inventory" | "library" | "notes" | "world";
 
 const TABS: Array<{ id: TabId; label: string; labelKey?: string; icon: typeof ScrollText }> = [
+  { id: "quests", label: "Quests", labelKey: "game.quests.title", icon: Flag },
   { id: "all", label: "Timeline", icon: ScrollText },
   { id: "npcs", label: "NPCs", icon: Users },
   // Not "Map" and "Items": the game pane has Map and Inventory tabs of its own right above (QC panel 6, p8-06).
@@ -260,7 +263,7 @@ export function GameJournal({
   const overworldEnabled = useOverworldGamesEnabled();
   const { t: localizeUi } = useUiTranslation();
   const [journal, setJournal] = useState<Journal | null>(null);
-  const [activeTab, setActiveTab] = useState<TabId>("all");
+  const [activeTab, setActiveTab] = useState<TabId>("quests");
   const [playerNotes, setPlayerNotes] = useState("");
   const [notesSaved, setNotesSaved] = useState(true);
   const [removingNpcName, setRemovingNpcName] = useState<string | null>(null);
@@ -500,6 +503,7 @@ export function GameJournal({
         data-game-journal-scroll
         className="relative min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain p-4 [-webkit-overflow-scrolling:touch]"
       >
+        {activeTab === "quests" && <QuestLog chatId={chatId} turnKey={worldTurnKey} />}
         {activeTab === "all" && (
           <GameVoicePicker
             gmVoice={gmVoice}

@@ -339,6 +339,7 @@ export async function mountOverworld3d(host, opts) {
     /** The places a click picks (settlements and sites shown on the map). */
     setPickable(ids) { pickable = ids; },
     /** Rings the chosen place, or none. */
+    setQuests(names) { overlay.setQuests?.(names); },
     setSelected(id) { const at = id ? placeSpot(id) : null; overlay.setSelected?.(at ? [at[0], at[1], Math.max(1.4, at[2] * .9)] : null); },
     /** Keeps an element (absolutely placed in the host's box) on a place's spot on screen, each frame; null lets go. */
     // the narration box's cover (Sonnet company playtest, 2026-12-23: a place near the bottom put its card over the box)
@@ -360,7 +361,7 @@ export async function mountOverworld3d(host, opts) {
     },
   };
   // whatever the Engine changes shows at full rate straight away
-  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setSelected', 'pause']) {
+  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setSelected', 'setQuests', 'pause']) {
     const run = api[name]; api[name] = (...a) => { wake(); return run(...a); };
   }
   return api;

@@ -14,6 +14,7 @@ import { useGameMenuStore } from "../../stores/game-menu.store";
 import { GamePicks, GamePlaces } from "./GameHud";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
+import { useStoryQuests } from "../../hooks/use-game-company";
 import { gameKeysFree } from "../../hooks/use-game-keys";
 import {
   worldSites,
@@ -294,6 +295,9 @@ export function WorldOverworld({
           told.place,
           [...byId.values()].map((place) => place.name),
         )));
+  // Where the open quests lead, starred on the map.
+  const quests = useStoryQuests(chatId, turnKey ?? null).data?.open;
+  const questPlaces = useMemo(() => (quests ?? []).flatMap((quest) => quest.where ?? []), [quests]);
   const inSettlement = homeAt?.rank !== undefined && !siteIds.has(homeAt.id) && !overworld?.walk;
   useEffect(() => {
     if (turnSeen.current === turnKey || !turnKey) return;
@@ -1007,6 +1011,7 @@ export function WorldOverworld({
           ruined={overworld?.ruined}
           towns={overworld?.towns}
           townPlaced={overworld?.townPlaced}
+          questPlaces={questPlaces}
           atPlace={herePlace && goIn ? { name: herePlace.name, go: goIn, quiet: !!chosen } : undefined}
         />
         {/* The settlements as buttons for the keyboard and screen readers (the 3D map is a picture to them):

@@ -14,6 +14,7 @@ import {
   readStoryPlot,
   storyPlotDue,
   storyPlotText,
+  storyQuests,
 } from "../../../packages/shared/src/index.js";
 import { storyCarry } from "../../../packages/server/src/services/game/company-talk.service.js";
 import { loyaltyDayPatch } from "../../../packages/server/src/services/game/game-loyalty.service.js";
@@ -63,6 +64,39 @@ const quiet = (count: number) => Array.from({ length: count }, () => "The road g
   const out = [...hinted, '[plot: twist="1" step="revealed"]', ...quiet(9)];
   assert.match(storyPlotDue(readStoryPlot(out), plan), /Tie Bao's own story/u);
   assert.equal(storyPlotText(readStoryPlot([]), { twists: [], companions: [] }), "", "a game with no plan");
+}
+
+// The quest log: what the party took on, the main one first; what is over with how it ended; secrets never.
+{
+  const replies = [
+    '[plot: thread="The lost pianist" step="open" goal="Ask at the docks" from="Mae" where="Port Garland" main="yes" until="9" note="Gone since Wednesday"]',
+    '[plot: thread="Who watches Mae" step="open" note="a black car"]',
+    '[plot: thread="Rats in the cellar" step="open" goal="Clear the cellar"][plot: thread="A debt" step="open" goal="Pay Ferro"]',
+    '[plot: thread="A debt" step="closed" note="Paid in full"]',
+    '[plot: thread="Rats in the cellar" step="failed" note="They burned the house"]',
+    '[plot: thread="The lost pianist" step="moved" goal="Search the wards"]',
+  ];
+  const plot = readStoryPlot(replies);
+  assert.deepEqual(storyQuests(plot, 3), [
+    {
+      name: "The lost pianist",
+      goal: "Search the wards",
+      note: "Gone since Wednesday",
+      from: "Mae",
+      where: "Port Garland",
+      main: true,
+      time: "week",
+    },
+  ]);
+  assert.equal(storyQuests(plot, 10)[0]!.time, "late");
+  assert.deepEqual(plot.ended, [
+    { name: "A debt", outcome: "done", note: "Paid in full" },
+    { name: "Rats in the cellar", outcome: "failed", note: "They burned the house" },
+  ]);
+  const carried = storyCarry({}, replies) as { gameQuestsEnded: never[]; gameStoryThreads: never[] };
+  const next = readStoryPlot([], carried.gameStoryThreads, carried.gameQuestsEnded);
+  assert.equal(next.ended.length, 2);
+  assert.equal(storyQuests(next)[0]!.goal, "Search the wards");
 }
 
 // The plan's clocks get a day in play, and a clock once in play or done with is not asked for again.

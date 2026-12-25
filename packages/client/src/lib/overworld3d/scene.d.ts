@@ -90,6 +90,8 @@ export interface Overworld3dApi {
   /** The places a click picks. */
   setPickable(ids: string[]): void;
   /** Rings the chosen place, or none. */
+  /** Stars the plates of these places (open quests lead there). */
+  setQuests(names: readonly string[]): void;
   setSelected(id: string | null): void;
   /** The weather over the map, one type per map cell (row by row), or none: clouds, rain, snow, sand, fog
    *  and the light, each only where its cells are. */
