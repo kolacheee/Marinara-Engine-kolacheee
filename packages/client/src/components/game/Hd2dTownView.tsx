@@ -452,7 +452,7 @@ export function Hd2dTownView({
           : owners.length === 1
             ? `${owners[0]}'s`
             : `${owners.slice(0, -1).join(", ")} and ${owners.at(-1)}'s`;
-      return `${whose} home, ${words}`.slice(0, 120);
+      return `${whose} ${home?.kind ?? "home"}, ${words}`.slice(0, 120);
     }
     // before the town's words are ready: "the inn", not "Inn"
     return (
@@ -681,6 +681,7 @@ export function Hd2dTownView({
             const toldAs = readToldDoors(chatId, settlementId).find(([key]) => key === door.key);
             setIndoors(
               live.current.town?.buildings.find((each) => each.id === placingRef.current?.byKey.get(door.key))?.name ??
+                homeWordsRef.current.get(door.key)?.replace(/^(?:an?|the) /iu, "") ??
                 toldAs?.[1] ??
                 counterName(door),
             );
