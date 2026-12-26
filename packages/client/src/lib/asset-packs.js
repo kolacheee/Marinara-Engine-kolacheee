@@ -14,6 +14,7 @@ let index = new Map(),
   round = 0;
 let textures = new Map(); // texture name (and name@style) -> data URL
 let models = new Map(); // key -> prepared THREE.Group
+let clips = new Map(); // key -> the model's own animations
 
 const bytesOf = (dataUrl) => Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(",") + 1)), (c) => c.charCodeAt(0));
 const sizeOf = (o) => new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
@@ -42,6 +43,12 @@ function prepare(scene, piece) {
   return g;
 }
 
+/** One loose model, read and stood as a pack's piece is. */
+export async function readAssetModel(dataUrl, piece = {}) {
+  const gltf = await new GLTFLoader().parseAsync(bytesOf(dataUrl).buffer, "");
+  return { root: prepare(gltf.scene, { key: "loose", ...piece }), clips: gltf.animations };
+}
+
 /** Use these packs, first first (the first pack wins a key). Models are parsed here, so lookups after it are synchronous.
  *  Textures already drawn change where they are; a model already standing stays until its scene is built again. */
 export async function setAssetPacks(packs) {
@@ -49,6 +56,7 @@ export async function setAssetPacks(packs) {
   const nextIndex = assetPackIndex(packs || []);
   const nextTextures = new Map();
   const nextModels = new Map();
+  const nextClips = new Map();
   const files = new Map();
   for (const pack of packs || []) for (const file of pack.files) files.set(pack.id + "\n" + file.id, file);
   const loader = new GLTFLoader();
@@ -63,6 +71,7 @@ export async function setAssetPacks(packs) {
         const bytes = bytesOf(file.data);
         const gltf = await loader.parseAsync(bytes.buffer, "");
         nextModels.set(key, prepare(gltf.scene, piece));
+        nextClips.set(key, gltf.animations);
       } catch (error) {
         console.warn("asset pack model", key, error);
       }
@@ -72,6 +81,7 @@ export async function setAssetPacks(packs) {
   index = nextIndex;
   textures = nextTextures;
   models = nextModels;
+  clips = nextClips;
   for (const each of drawn) {
     const url = textures.get(each.name) ?? each.builtIn;
     if (url === each.url) continue;
@@ -90,6 +100,47 @@ export const assetNewPieces = (kind) =>
   [...index.values()]
     .map(({ piece }) => piece)
     .filter((p) => p.mode === "new" && p.key.startsWith(kind + ":") && models.has(p.key));
+
+/** A name as a key would have it: "The Tar Crawler" is `the-tar-crawler`. */
+const slug = (words) =>
+  String(words ?? "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f']/gu, "")
+    .replace(/[^a-z0-9]+/gu, "-")
+    .replace(/^-+|-+$/gu, "");
+/** The key's name of a new piece made for somebody or something of this name: its label or its key is the name, or stands in
+ *  it as whole words ("Old Tar Crawler 2" is drawn as `creature:tar-crawler`). The longest match wins; null when there is none. */
+export function assetNamed(kind, words) {
+  const name = slug(words);
+  if (!name || plain) return null;
+  let best = null;
+  for (const piece of assetNewPieces(kind)) {
+    const own = piece.key.slice(kind.length + 1).split("@")[0];
+    for (const said of new Set([own, slug(piece.label)]))
+      if (said && ("-" + name + "-").includes("-" + said + "-") && said.length > (best?.said.length ?? 0))
+        best = { own, said };
+  }
+  return best?.own ?? null;
+}
+let plain = false; // while true, no pack stands in for anything
+/** Runs a builder with the Engine's own art alone, for a picture of what a piece would replace. */
+export function builtIns(make) {
+  const was = plain;
+  plain = true;
+  try {
+    return make();
+  } finally {
+    plain = was;
+  }
+}
+/** A pack's model for a key by itself, sized and turned as its piece says: { root, piece, clips }, or null. For what is no
+ *  single built-in model to stand in for (a creature with its moves, a building over its lot). */
+export function assetModel(kind, name, style) {
+  const hit = plain ? undefined : assetPackLookup(index, kind, name, style),
+    model = hit && models.get(hit.piece.key);
+  return model ? { root: cloneSkinned(model), piece: hit.piece, clips: clips.get(hit.piece.key) ?? [] } : null;
+}
 
 const loader = new THREE.TextureLoader();
 const images = new THREE.ImageLoader();
@@ -125,7 +176,7 @@ export function assetPacksOfGame(packageId) {
  *  one. With no `scale` of its own the model is fitted inside the built-in's size. It keeps what the scene reads off the
  *  built-in (its cells, footprint, lamps), so walking and lighting stay right. Geometry and materials are shared. */
 export function standIn(kind, name, style, builtIn) {
-  const hit = assetPackLookup(index, kind, name, style),
+  const hit = plain ? undefined : assetPackLookup(index, kind, name, style),
     model = hit && models.get(hit.piece.key);
   if (!model || builtIn?.userData.asset === hit.piece.key) return builtIn;
   const copy = cloneSkinned(model); // a rigged model keeps a skeleton of its own

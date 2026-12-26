@@ -44,6 +44,10 @@ import {
   worldViewForEditor,
   worldInteriorForEditor,
 } from "../services/game/world-editor.service.js";
+import { GameRouteRefusal } from "../services/game/game-request-results.js";
+import { worldPartDraft } from "../services/game/world-part-writer.js";
+import { createResponseAbortSignal } from "./gallery.routes.js";
+import { createWorldWriting, worldPartWriteSchema } from "../services/game/world-writing.service.js";
 import { createGameWorldsStorage, type GameWorldRow } from "../services/storage/game-worlds.storage.js";
 import { notFound } from "../utils/not-found.js";
 
@@ -101,6 +105,7 @@ const OLD_GENERATOR_REFUSAL =
 
 export async function gameWorldsRoutes(app: FastifyInstance) {
   const store = createGameWorldsStorage(app.db);
+  const { writeWorldKit, writeWorldBrief, writeWorldPart } = createWorldWriting(app.db);
   const summary = (row: GameWorldRow) => {
     const read = readRow(row);
     return {
@@ -192,6 +197,52 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
     },
   );
 
+  // POST /api/game-worlds/write {name, setting, ...}: a world the model writes from a description, its setting kit
+  // first (unless one is given) and then what exists in it, kept in the library.
+  app.post("/write", { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } }, async (req, reply) => {
+    if (!requirePrivilegedAccess(req, reply, { feature: "World library save" })) return;
+    const body = z
+      .object({
+        name: nameSchema,
+        setting: z.string().trim().min(1).max(20_000),
+        genre: z.string().trim().max(200).optional(),
+        tone: z.string().trim().max(200).optional(),
+        kit: z.unknown().optional(),
+        seed: z.number().int().min(0).max(0xffffffff).optional(),
+        grounding: z.enum(WORLD_GROUNDINGS).optional(),
+        connectionId: z.string().min(1).optional(),
+      })
+      .safeParse(req.body);
+    if (!body.success) return reply.status(400).send({ error: "A world needs a name and a description." });
+    const { name, setting, connectionId } = body.data;
+    const asked = {
+      setting,
+      genre: body.data.genre || "As the setting says",
+      tone: body.data.tone || "As the setting says",
+      ...(connectionId ? { connectionId } : {}),
+    };
+    const abort = (timeoutMs: number, label: string) => createResponseAbortSignal(reply, timeoutMs, label);
+    let kit;
+    if (body.data.kit) {
+      const read = parseWorldKit(body.data.kit);
+      if (!read.ok)
+        return reply.status(400).send({ error: `The kit does not read: ${read.issues[0]}`, issues: read.issues });
+      kit = read.kit;
+    } else {
+      const written = await writeWorldKit(asked, abort);
+      if (written instanceof GameRouteRefusal) return reply.status(written.status).send(written.body);
+      kit = written.kit;
+    }
+    const written = await writeWorldBrief({ ...asked, kit, grounding: body.data.grounding ?? "expand" }, abort);
+    if (written instanceof GameRouteRefusal) return reply.status(written.status).send(written.body);
+    const seed = body.data.seed ?? Math.floor(Math.random() * 0xffffffff);
+    const file = kept(name, { kit, seed, grounding: body.data.grounding ?? "expand", brief: written.brief }, null);
+    if ("refused" in file) return reply.status(400).send({ error: file.refused });
+    const row = await store.create(name, file.file);
+    logger.info("[game/worlds] %s: written by the model", row.id);
+    return { world: summary(row), notes: written.repairs };
+  });
+
   // PUT /api/game-worlds/:id {name}
   app.put<{ Params: { id: string } }>("/:id", { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } }, async (req, reply) => {
     if (!requirePrivilegedAccess(req, reply, { feature: "World library rename" })) return;
@@ -242,8 +293,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
     },
   );
 
-  // POST /:id/world/view {edits?, town?}: what the 3D map draws for the world with these edits, saved or not, or the 3D
-  // town of the settlement `town`.
+  // POST /:id/world/view {edits?, town?, building?}: what the 3D map draws for the world with these edits, saved or
+  // not, or the 3D town of the settlement `town`, or the rooms of its `building`.
   app.post<{ Params: { id: string } }>(
     "/:id/world/view",
     { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
@@ -251,9 +302,30 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       const world = await worldOr404(req.params.id, reply);
       if (!world) return;
       if (!worldMadeByThisGenerator(world.game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
-      const { edits, town } = (req.body ?? {}) as { edits?: unknown; town?: unknown };
-      const view = worldViewForEditor(world.game, edits, town, world.story);
+      const { edits, town, building } = (req.body ?? {}) as { edits?: unknown; town?: unknown; building?: unknown };
+      const view = worldViewForEditor(world.game, edits, town, world.story, building);
       return "refused" in view ? reply.status(400).send({ error: view.refused }) : view;
+    },
+  );
+
+  // POST /:id/world/write {part, ask, place?, edits?, story?}: a part of the world the model writes from what the
+  // maker asks, checked against the world with their changes. Nothing is kept.
+  app.post<{ Params: { id: string } }>(
+    "/:id/world/write",
+    { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
+    async (req, reply) => {
+      const body = worldPartWriteSchema.safeParse(req.body);
+      if (!body.success) return reply.status(400).send({ error: "Say which part to write and what you want." });
+      const world = await worldOr404(req.params.id, reply);
+      if (!world) return;
+      if (!worldMadeByThisGenerator(world.game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
+      const { edits, story, ...asked } = body.data;
+      const draft = worldPartDraft(world.game, edits, story === undefined ? world.story : story);
+      if (!draft.ok) return reply.status(400).send({ error: draft.error });
+      const written = await writeWorldPart({ ...asked, game: draft.game, story: draft.story }, (timeoutMs, label) =>
+        createResponseAbortSignal(reply, timeoutMs, label),
+      );
+      return written instanceof GameRouteRefusal ? reply.status(written.status).send(written.body) : written;
     },
   );
 

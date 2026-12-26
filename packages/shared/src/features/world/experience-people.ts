@@ -58,12 +58,11 @@ const companionSchema = z
     /** One who travels with the party but never fights (Capability API 1.360): not counted in the party's
      *  size, and not put in its fights. */
     noncombatant: z.literal(true).optional(),
-    /** Their sheets, by the id of each ruleset they can join a game of. */
-    sheets: z
-      .record(rulesetRef, companionSheetSchema)
-      .refine((sheets) => Object.keys(sheets).length >= 1 && Object.keys(sheets).length <= 8, {
-        message: "A companion has a sheet for 1 to 8 rulesets",
-      }),
+    /** Their sheets, by the id of each ruleset they are made for. In a game of another, or with none (1.886), the game
+     *  makes them a card of their own when they join. */
+    sheets: z.record(rulesetRef, companionSheetSchema).refine((sheets) => Object.keys(sheets).length <= 8, {
+      message: "A companion has sheets for at most 8 rulesets",
+    }),
   })
   .strict();
 
@@ -188,9 +187,10 @@ export function experiencePeopleLore(
   ];
 }
 
-/** Whether a file has companions, for the Capability API it needs (1.360 with one who never fights,
- *  1.347; 1.346 without). */
+/** Whether a file has companions, for the Capability API it needs (1.886 with one who has no sheet, 1.360 with one who
+ *  never fights, 1.347; 1.346 without). */
 export function experiencePeopleMinor(people: ExperiencePeople): number {
+  if (people.people.some((person) => person.companion && !Object.keys(person.companion.sheets).length)) return 886;
   if (people.people.some((person) => person.companion?.noncombatant)) return 360;
   return people.people.some((person) => person.companion) ? 347 : 346;
 }

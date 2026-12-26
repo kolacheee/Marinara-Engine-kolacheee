@@ -867,6 +867,9 @@ export const WORLD_TOWN_CELLS_PER_MINUTE = 4;
 /** The most walked cells a walk keeps for the story's step events: the latest, when a turn walks more. */
 export const WORLD_WALK_STEPS_MAX = 2000;
 
+/** The furthest cell across or down a 3D town, city maps side by side. */
+export const WORLD_TOWN_SPOT_MAX = 4095;
+
 export const worldTownVisitSchema = z
   .object({
     id: z.string().min(1).max(64),
@@ -878,9 +881,16 @@ export const worldTownVisitSchema = z
       .int()
       .min(0)
       .max(24 * 60),
-    /** Every cell the walks walked, the last included, for the story's step events (map events). */
+    /** The story's spots the walks came to, in cells of the whole 3D town, for its step events. */
     steps: z
-      .array(z.object({ x: z.number().int().min(0).max(255), y: z.number().int().min(0).max(255) }).strict())
+      .array(
+        z
+          .object({
+            x: z.number().int().min(0).max(WORLD_TOWN_SPOT_MAX),
+            y: z.number().int().min(0).max(WORLD_TOWN_SPOT_MAX),
+          })
+          .strict(),
+      )
       .max(WORLD_WALK_STEPS_MAX)
       .optional(),
     /** HD-2D towns (fork): a visit to a building the world never named ("spot"), in the client's words. */

@@ -16,9 +16,14 @@ import { sheetPngSize } from "./creature-pack.js";
  *  - prop: a named prop model of the towns and the wild (well, barrel, statue), its style a setting.
  *  - furniture: an indoor piece by its type (table, greatbed), its style a setting.
  *  - underground: an underground piece (UNDERGROUND_PIECES), its style an underground style's id.
+ *  - building: a town building by what it is (house, shop, parish), its style a setting; it stands over its lot,
+ *    its front to the street. A new one is drawn for the town building of its name.
+ *  - creature: a beast or a foe of the 3D fights by its bestiary id (wolf, giant-rat). A new one is drawn for
+ *    whoever goes by its name. It is sized as the creature is; its own animations play where their names say
+ *    what they are (idle, walk, attack, hurt, die, roar), and it is moved as a whole where it has none.
  *
- * A kind is listed once a scene draws it, so a pack that imports is a pack that shows. Buildings, creatures, foes,
- * music and sounds come next. Pieces that work (a gate that opens) are never replaced.
+ * A kind is listed once a scene draws it, so a pack that imports is a pack that shows. Music and sounds come next.
+ * Pieces that work (a gate that opens) are never replaced.
  *
  * People's figures made in the sprite creator live on their cards and always win over a pack.
  */
@@ -27,6 +32,8 @@ export const ASSET_PACK_KINDS = Object.freeze({
   prop: "model",
   furniture: "model",
   underground: "model",
+  building: "model",
+  creature: "model",
 } as const);
 export type AssetPackKind = keyof typeof ASSET_PACK_KINDS;
 export type AssetPackFileType = (typeof ASSET_PACK_KINDS)[AssetPackKind];
@@ -279,7 +286,8 @@ export function parseAssetPack(input: unknown): AssetPackRead {
     if (keys.has(piece.key)) notes.push(`"${piece.key}" is given twice; the first is used.`);
     keys.add(piece.key);
   }
-  if (pack.pieces.some((piece) => piece.mode === "new")) notes.push("New pieces show once a map places them.");
+  if (pack.pieces.some(({ mode, key }) => mode === "new" && !/^(?:building|creature):/u.test(key)))
+    notes.push("New pieces show once a map places them.");
   for (const file of pack.files) if (!used.has(file.id)) notes.push(`No piece uses the file "${file.id}".`);
   return issues.length ? { ok: false, issues } : { ok: true, pack, notes };
 }

@@ -1877,7 +1877,16 @@ const capabilityPackageManifestBaseSchema = z
 // 1.885: an item may have a `worth` in days of plain food in place of a `cost`, and `items.plainDay` says what such a day
 //        costs. A ruleset without currencies is played with the money and the shop of the game's setting. An older Engine
 //        refuses the keys, so a ruleset that has either declares 1.885. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 885 } as const);
+// 1.886: for a world maker's page, `world/write` writes a part of a world with the model from what its maker asks (people,
+//        places, how a town is built, quests, what people know, the opening), checked against the world with their unsaved
+//        changes and kept nowhere; and `POST /api/game-worlds/write` makes a whole world from a description. An older
+//        Engine answers 404, so check for it. An asset pack may hold a town's `building` pieces and `creature` pieces, a
+//        new one drawn for the building or the foe of its name; an Experience whose art has either declares 1.886. And
+//        `capabilityProps.ui.openArtPreviews` draws every piece a pack can replace, and a file of the maker's own beside
+//        it, a building's rooms (`drawRooms`, `rooms` of `world/view` with a `building`) and a person (`drawPerson`); an
+//        Engine without it leaves the function out. A story's step may say how `near` a spot of a town it waits, and a
+//        companion may come without a sheet; an Experience with either declares 1.886. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 886 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

@@ -11,6 +11,7 @@ import { extKitFor } from './extkits.js';
 import { MW, MH } from './gen2/grid.js';
 import { landmarks, quarter } from './gen2/citynav.js';
 import { realSpot } from './gen2/cityturn.js';
+import { assetNamed, assetNewPieces } from '../asset-packs.js';
 
 /** What a world building's words ask of a planned building, by the planned building's type. */
 const WANTS = [
@@ -307,4 +308,13 @@ export function venueDoors(worldTown, byKey) {
   const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
   for (const [key, id] of byKey) { const b = all.get(id); if (b && b.kind !== 'home') out.push([key, wordsOf(b)]); }
   return out;
+}
+
+/** The doors of the town's buildings the player's asset packs have a building for, by its name: [door key, the piece's name].
+ *  The packs must be read (assetPacksReady). The town is only looked over when they hold such a building. */
+export function ownBuildings({ spec, plainKit, kit }, town, chron = null, index = null) {
+  if (!town || !assetNewPieces('building').length) return [];
+  const own = town.buildings.flatMap(({ id, name }) => { const piece = name && assetNamed('building', name); return piece ? [[id, piece]] : []; }); if (!own.length) return [];
+  const { byWorld } = placeWorldTown(index ?? townIndex(g2specOf(spec, plainKit), kit), town, chron);
+  return own.flatMap(([id, piece]) => (byWorld.has(id) ? [[byWorld.get(id), piece]] : []));
 }

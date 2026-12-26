@@ -38,7 +38,25 @@ import {
   readWrittenWorldBrief,
   worldBriefRepairPrompt,
 } from "./world-brief-writer.js";
+import {
+  WORLD_PARTS,
+  buildWorldPartPrompt,
+  readWrittenWorldPart,
+  worldPartRepairPrompt,
+  type WorldPartInput,
+} from "./world-part-writer.js";
 import { buildWorldKitWritingPrompt, readWrittenWorldKit, worldKitRepairPrompt } from "./world-kit-writer.js";
+
+/** What a maker's page sends to have a part of its world written: `edits` and `story` are its own, saved or not. */
+export const worldPartWriteSchema = z.object({
+  part: z.enum(WORLD_PARTS),
+  ask: z.string().trim().min(1).max(4000),
+  place: z.string().min(1).max(16).optional(),
+  edits: z.unknown().optional(),
+  story: z.unknown().optional(),
+  connectionId: z.string().min(1).optional(),
+  language: z.string().max(100).optional(),
+});
 
 /** At most this many lore batches are read for one world, about 96,000 characters of lore. */
 const WORLD_CANON_MAX_BATCHES = 8;
@@ -209,6 +227,31 @@ export function createWorldWriting(db: DB) {
     if (written.ok) return written.value;
     return new GameRouteRefusal(written.status, {
       error: written.error ?? "The model could not write a world brief that holds together.",
+      issues: written.issues,
+    });
+  };
+
+  // The model writes one part of a maker's world. Nothing is stored: the proposals go back to the maker, who adds
+  // the ones they want.
+  const writeWorldPart = async (
+    input: WorldPartInput & { connectionId?: string },
+    abortSignal: ResponseAbortSignal,
+  ) => {
+    const written = await askWorldModel({
+      abortSignal,
+      connectionId: input.connectionId,
+      route: "world-part",
+      title: "World maker",
+      maxTokens: GAME_SETUP_DEFAULT_OUTPUT_TOKENS,
+      prompt: buildWorldPartPrompt(input),
+      notJson: "The reply was not JSON",
+      read: (data) => readWrittenWorldPart(input, data),
+      repair: worldPartRepairPrompt,
+      attempts: 3,
+    });
+    if (written.ok) return written.value;
+    return new GameRouteRefusal(written.status, {
+      error: written.error ?? "The model could not write anything that fits this world. Try again, or ask for less.",
       issues: written.issues,
     });
   };
@@ -401,7 +444,7 @@ export function createWorldWriting(db: DB) {
     return brief;
   };
 
-  return { writeWorldKit, writeWorldBrief, readWorldCanon, ensureWorldPlaceNames };
+  return { writeWorldKit, writeWorldBrief, writeWorldPart, readWorldCanon, ensureWorldPlaceNames };
 }
 
 import {

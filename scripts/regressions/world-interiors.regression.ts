@@ -11,6 +11,8 @@
  *   - What a building is furnished as follows its trade, tags and name, across settings.
  *   - A tavern's people keep it in the evening; at dusk the rest of the town is in the square, a tavern
  *     or home; by day and at night nothing changed.
+ *   - Rooms made by hand are the building's in the 3D town while they fit it, a place the maker added has rooms,
+ *     and the 3D rooms' plan keeps every room, doorway and piece of furniture as they were drawn.
  *   - The rooms come through their route, and a walk's next turn tells the Game Master what is inside, in
  *     the setting's words.
  */
@@ -36,6 +38,7 @@ import {
   parseWorldKit,
   worldBuildingHasRooms,
   worldInterior,
+  worldInteriorByHand,
   worldInteriorPeopleAt,
   worldInteriorUse,
   worldInteriorWords,
@@ -58,6 +61,8 @@ import {
 } from "../../packages/shared/src/index.js";
 import { startFakeProvider } from "./fixtures/fake-provider.js";
 import { makeTempStore } from "./fixtures/temp-store.js";
+
+import { planByHand } from "../../packages/client/src/lib/hd2d/rooms-by-hand.js";
 
 const store = makeTempStore("world-interiors");
 const { default: Fastify } = await import("../../packages/server/node_modules/fastify/fastify.js");
@@ -187,6 +192,46 @@ function checkRooms(town: WorldTown, interior: WorldInterior, label: string): vo
 }
 
 try {
+  // ── Rooms made by hand, in the 3D town ──
+  for (const kit of WORLD_STARTER_KITS) {
+    const game = gameOf(kit.id, 31);
+    const settlement = game.world.places.find((place) => place.rank !== undefined)!;
+    const layer = game.kit.layers[settlement.depth + 1]?.id ?? settlement.layer;
+    const place = { id: "e1", name: "The Gilded Goose Inn", layer, parentId: settlement.id, at: settlement.at };
+    const withInn = { ...game, edits: { editsVersion: 3 as const, added: [place] } };
+    const added = { ...withInn, world: compileGameWorld(withInn) };
+    const inn = worldTown(added, settlement.id)!.buildings.find((each) => each.placeId === place.id);
+    if (inn) assert.ok(worldBuildingHasRooms(added, inn), `${kit.id}: a place its maker added has rooms`);
+    else assert.notEqual(kit.id, "high_fantasy", "the inn stands in its town");
+    const town = worldTown(game, settlement.id)!;
+    for (const building of town.buildings) {
+      const rooms = worldInterior(game, town, building.id);
+      if (!rooms || rooms.width > WORLD_HAND_ROOM_MAX || rooms.height > WORLD_HAND_ROOM_MAX) continue;
+      const label = `${kit.id} ${building.id}`;
+      assert.equal(worldInteriorByHand(game, town, building.id), null, `${label}: nobody made them by hand`);
+      const { width, height, ground, furniture, use } = rooms;
+      const entry = { settlement: settlement.id, building: building.id, width, height, use, ground, furniture };
+      const byHand = (interior: object): GameWorld => ({
+        ...game,
+        edits: { editsVersion: 3, interiors: [{ ...entry, ...interior }] } as never,
+      });
+      const made = worldInteriorByHand(byHand({}), town, building.id);
+      assert.equal(made?.ground, ground, `${label}: the rooms as drawn`);
+      const stale = byHand({ ground: undefined, width: width + 1, furniture: furniture.slice(1) });
+      assert.equal(worldInteriorByHand(stale, town, building.id), null, `${label}: made for other rooms`);
+      const [floor] = planByHand(made!).floors as Array<{
+        rooms: unknown[];
+        doors: Array<{ a: number; b: number }>;
+        props: Array<{ w: number; h: number }>;
+        rugs: Array<{ w: number; h: number }>;
+      }>;
+      assert.equal(floor!.rooms.length, made!.rooms.length, `${label}: every room`);
+      assert.equal(floor!.doors.length, 1 + [...ground].filter((c) => c === "d").length, `${label}: every doorway`);
+      const covered = [...floor!.props, ...floor!.rugs].reduce((sum, piece) => sum + piece.w * piece.h, 0);
+      assert.equal(covered, made!.furniture.length, `${label}: every piece of furniture, once`);
+    }
+  }
+
   // ── Every building of every starter world, laid out ──
   // The pinned rooms are generator 2's towns (generator 3 only sets their lots back a cell, which moves
   // which building stands where, never how a building's rooms lay out); generator 3's are checked too.

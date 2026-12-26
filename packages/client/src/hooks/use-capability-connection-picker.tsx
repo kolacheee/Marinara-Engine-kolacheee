@@ -110,6 +110,7 @@ export function useCapabilityConnectionPicker(scopeKey: string): { ui: Capabilit
         (await import("../lib/world-map")).openWorldMap(host as HTMLElement, options ?? {}),
       openTownMap: async (host, options) =>
         (await import("../lib/town-map")).openTownMap(host as HTMLElement, options ?? {}),
+      openArtPreviews: async () => (await import("../lib/art-preview.js")).openArtPreviews(),
     }),
     [scope, settle],
   );

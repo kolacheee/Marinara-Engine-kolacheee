@@ -599,12 +599,12 @@ function buildInterior0(pl, opt = {}) {
   function level(F, kind, off) {
     const g = new THREE.Group(); g.visible = false; scene.add(g);
     const rows = kind === 'yard' ? F.rows : Di, zOf = (y) => Di - (y + off);      // front edge (larger z) of plan row y
-    const roomAt = (x, y) => (x < 0 || y < 0 || x >= Wi || y >= rows) ? null : F.rooms.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1) || null;
+    const roomAt = (x, y) => (x < 0 || y < 0 || x >= Wi || y >= rows) ? null : F.rooms.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1 && (!q.has || q.has(x, y))) || null;   // (a room drawn by hand may be any shape: `has` says which cells are its own)
     const L = { F, kind, g, off, rows, roomAt, segs: [], cut: [], block: new Set(), trig: new Map(), lights: [], flick: [], faces: [], pools: [] }, topAt = new Map();
     const wellSet = new Set((F.stair?.well || []).map(([x, y]) => x + ',' + y));
     // floors: per room, row runs that skip stairwell holes
     for (const q of F.rooms) { const m = floorMat(F, q);
-      for (let y = q.y0; y <= q.y1; y++) { let x = q.x0; while (x <= q.x1) { if (wellSet.has(x + ',' + y)) { x++; continue; } let e = x; while (e + 1 <= q.x1 && !wellSet.has((e + 1) + ',' + y)) e++;
+      for (let y = q.y0; y <= q.y1; y++) { let x = q.x0; const gone = (cx) => wellSet.has(cx + ',' + y) || (q.has && !q.has(cx, y)); while (x <= q.x1) { if (gone(x)) { x++; continue; } let e = x; while (e + 1 <= q.x1 && !gone(e + 1)) e++;
         const fl = box(e - x + 1, .12, 1, m, (x + e + 1) / 2, -.06, zOf(y) - .5, g); fl.castShadow = false; x = e + 1; } } }
     // from an upper floor the open courts below show through gallery rails: their ground drawn a storey down
     if (kind === 'upper' && F.rooms.some((q) => q.gallery)) for (const q of (pl.floors[0] && pl.floors[0].rooms) || []) if (q.open) { const fl = box(q.x1 - q.x0 + 1, .12, q.y1 - q.y0 + 1, floorMat(pl.floors[0], q), (q.x0 + q.x1 + 1) / 2, -SH - .06, Di - (q.y0 + q.y1 + 1) / 2, g); fl.castShadow = false; }
@@ -746,7 +746,7 @@ function buildInterior0(pl, opt = {}) {
       doorLeaves(L.faces, F);
       for (const f of L.faces) if (f.kind === 'window') { if (f.top > 1.5) f.kind = 'other'; else dress.windowIn(f, day); }
       dress.walls(L.faces, pl, hs + F.f * 101, !day);
-      dress.floors(F.rooms, pl, (y) => Di - off - y, (x, y) => { const v = topAt.get(x + ',' + y); return v === undefined ? 0 : v < 0 || v >= 9 ? 2 : 1; }, hs + F.f * 57, g);
+      if (pl.byHand) dress.rugs(F.rugs || [], hs, (y) => Di - off - y, g); else dress.floors(F.rooms, pl, (y) => Di - off - y, (x, y) => { const v = topAt.get(x + ',' + y); return v === undefined ? 0 : v < 0 || v >= 9 ? 2 : 1; }, hs + F.f * 57, g);
       g.updateMatrixWorld(true); for (const f of L.faces) if (f.g.userData.candle) { const v = new THREE.Vector3(...f.g.userData.candle).applyMatrix4(f.g.matrixWorld); L.lights.push({ x: v.x, z: v.z, y: v.y, candle: true, far: true }); }
       if (day && kind !== 'cellar') for (const p of L.pools) dress.lightPool(g, ...p); }
     // the street outside the front door, to walk back out onto (the cellar's own street steps too)

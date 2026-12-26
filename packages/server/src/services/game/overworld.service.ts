@@ -1,3 +1,4 @@
+import { gameNoncombatants, gamePartySize, storyPartyNames } from "./experience-companions.service.js";
 import { gameMapMetaAfterTravel } from "./map-position.service.js";
 import {
   activeGamePartyCards,
@@ -43,7 +44,10 @@ import {
   rollDieSecurely,
   rollRulesetLootTable,
   rulesetCombatRoller,
+  storyPartyOf,
   storyPlaceSeasons,
+  storyTownSpots,
+  WORLD_TOWN_SPOT_MAX,
   storyState,
   WORLD_CAMP_HOURS,
   WORLD_DAYS_PER_CELL,
@@ -296,6 +300,14 @@ export const visitTownSchema = z.object({
   to: z.string().min(1).max(16),
   label: z.string().trim().min(1).max(120).optional(),
   walked: z.number().min(0).max(20000).optional(),
+  /** A spot the story waits at (`storyTownSpots`) that the party came to, in cells of the whole 3D town. */
+  at: z
+    .object({
+      x: z.number().int().min(0).max(WORLD_TOWN_SPOT_MAX),
+      y: z.number().int().min(0).max(WORLD_TOWN_SPOT_MAX),
+    })
+    .strict()
+    .optional(),
 });
 export const saveTownHd2dSchema = z
   .object({
@@ -2378,7 +2390,23 @@ export function createOverworld(db: DB) {
     const homes = (found.present.homes ?? []).filter((home) => home.placeId === id);
     // The company's carts standing here, drawn on the 3D town's square.
     const carts = companyCartsHere(companyFromMetadata(meta), id).filter((cart) => !cart.trip).length;
-    return { town: { ...found.town, at: found.at, visit: found.visit, hd2d, homes, carts } };
+    // Where the story waits for the party in its streets.
+    const story = gameStoryFromMetadata(meta, world);
+    const storySpots = story?.events.some((event) => event.when.on === "step" && event.when.place === id)
+      ? storyTownSpots(
+          story,
+          world,
+          storyState(story, readStoryLedger((await gameRepliesBefore(db, chatId)).all)),
+          id,
+          storyPartyOf(
+            world,
+            story,
+            storyPartyNames(meta),
+            gamePartySize(meta, await gameNoncombatants(db, chatId, meta)),
+          ),
+        )
+      : [];
+    return { town: { ...found.town, at: found.at, visit: found.visit, hd2d, homes, carts, storySpots } };
   };
   const readHomes = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
@@ -2709,7 +2737,7 @@ export function createOverworld(db: DB) {
     }));
     return { home, kept, carried };
   };
-  const visitTown = async (chatId: string, { to, label, walked }: z.infer<typeof visitTownSchema>) => {
+  const visitTown = async (chatId: string, { to, label, walked, at }: z.infer<typeof visitTownSchema>) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -2746,8 +2774,8 @@ export function createOverworld(db: DB) {
         settlementId: found.town.settlementId,
         to,
         minutes: (found.visit?.minutes ?? 0) + minutes,
-        // Every cell walked since the last turn told, for the story's step events (map events).
-        steps: [...(found.visit?.steps ?? []), ...path].slice(-WORLD_WALK_STEPS_MAX),
+        // The story's spots the party came to since the last turn told, for its step events.
+        steps: [...(found.visit?.steps ?? []), ...(at ? [at] : [])].slice(-WORLD_WALK_STEPS_MAX),
         ...(spot ? { label } : {}),
       };
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);

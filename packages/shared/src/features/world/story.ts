@@ -10,7 +10,7 @@ import { WORLD_DEED_KINDS, readWorldLedger, type WorldDeed, type WorldLedgerEntr
 import { worldPlaceNamed } from "./edits.js";
 import { worldCast, type WorldPerson } from "./people.js";
 import { worldPlaceMap, worldPlaceMapReach } from "./place-maps.js";
-import { worldTown, worldTownReach } from "./town.js";
+import { WORLD_TOWN_SPOT_MAX, worldTown } from "./town.js";
 import { WORLD_SEASONS, worldSeason, type WorldSeason } from "./overworld.js";
 import { storyAsPlayed, storyQuestIssueText, storyQuestIssues } from "./story-quests.js";
 
@@ -103,6 +103,9 @@ const conditions = z
  *  the one with the highest `priority`, so scenes never pile up. */
 export const STORY_QUIET_TRIGGERS = Object.freeze(["rest", "travel", "idle"] as const);
 
+/** How near a spot in town the party has to come, in cells, when its event doesn't say. */
+export const STORY_SPOT_NEAR = 2;
+
 const trigger = z.discriminatedUnion("on", [
   z.object({ on: z.literal("start") }).strict(),
   z.object({ on: z.literal("arrive"), place: z.string().min(1).max(120) }).strict(),
@@ -137,14 +140,16 @@ const trigger = z.discriminatedUnion("on", [
     .strict(),
   /** Nothing has happened for `turns` replies (1.349): no story event, no walk and no fight. */
   z.object({ on: z.literal("idle"), turns: z.number().int().min(1).max(50) }).strict(),
-  /** The party walks onto a cell (map editor item 4): of a settlement's town, or of a place's hand-made map
-   *  (`place` says which: a settlement never has one). From the map's top-left, 0-based. */
+  /** The party walks onto a cell of a place's hand-made map, or comes to a spot of a settlement's 3D town: x and y
+   *  in cells of the whole town, within `near` cells of it (Capability API 1.886; STORY_SPOT_NEAR when left out).
+   *  `place` says which: a settlement never has a hand-made map. From the top-left, 0-based. */
   z
     .object({
       on: z.literal("step"),
       place: z.string().min(1).max(120),
-      x: z.number().int().min(0).max(255),
-      y: z.number().int().min(0).max(255),
+      x: z.number().int().min(0).max(WORLD_TOWN_SPOT_MAX),
+      y: z.number().int().min(0).max(WORLD_TOWN_SPOT_MAX),
+      near: z.number().int().min(1).max(20).optional(),
     })
     .strict(),
 ]);
@@ -1026,37 +1031,16 @@ export function checkStoryScript(
 }
 
 /**
- * Why a step event's cell is not one the party can walk onto, or null. A town's cell (the town as play
- * lays it out, a snapshot's own town included) is walkable ground a walk from the square reaches, and not on
- * a free lot, where the story's added places can be built. A place's cell is floor of its hand-made map that
- * a walk from its entry reaches; a place with no hand-made map has no cells to name (its generated map's
- * cells change with its layout).
+ * Why a step event's cell is not one the party can walk onto, or null. A place's cell is floor of its hand-made map
+ * that a walk from its entry reaches; a place with no hand-made map has no cells to name (its generated map's cells
+ * change with its layout). A town's spot is only asked to have a town: its streets are laid out where it is drawn.
  */
 export function storyStepIssue(game: GameWorld, step: { place: string; x: number; y: number }): string | null {
   const place = game.world.places.find((each) => each.id === step.place);
   if (!place) return `no place "${step.place}" in this world.`;
   const cell = `column ${step.x + 1}, row ${step.y + 1}`;
   if (place.rank !== undefined) {
-    const town = worldTown(game, place.id);
-    if (!town) return `${place.name} has no town.`;
-    if (step.x >= town.width || step.y >= town.height)
-      return `${cell} is outside ${place.name} (${town.width} by ${town.height}).`;
-    const at = step.y * town.width + step.x;
-    if (!worldTownReach(town).has(at)) return `${cell} of ${place.name} is not ground a walk from the square reaches.`;
-    const under = (box: { x: number; y: number; w: number; h: number }) =>
-      step.x >= box.x && step.y >= box.y && step.x < box.x + box.w && step.y < box.y + box.h;
-    const freeLot = town.lots.find(
-      (lot) =>
-        under(lot) &&
-        !town.buildings.some(
-          (building) =>
-            building.x < lot.x + lot.w &&
-            lot.x < building.x + building.w &&
-            building.y < lot.y + lot.h &&
-            lot.y < building.y + building.h,
-        ),
-    );
-    if (freeLot) return `${cell} of ${place.name} is on a free lot, where the story may build.`;
+    if (!worldTown(game, place.id)) return `${place.name} has no town.`;
     return null;
   }
   const map = worldPlaceMap(game, place.id);
@@ -1066,6 +1050,36 @@ export function storyStepIssue(game: GameWorld, step: { place: string; x: number
   if (!worldPlaceMapReach(map).has(step.y * map.width + step.x))
     return `${cell} of ${place.name}'s map is not floor a walk from its entry reaches.`;
   return null;
+}
+
+/** How near a step event's cell the party has to come: its spot in a town, or the very cell of a map. */
+const stepNear = (game: GameWorld, when: { place: string; near?: number }) =>
+  game.world.places.find((each) => each.id === when.place)?.rank === undefined ? 0 : (when.near ?? STORY_SPOT_NEAR);
+function storyStepReached(
+  game: GameWorld,
+  when: { place: string; x: number; y: number; near?: number },
+  step: { x: number; y: number },
+): boolean {
+  return Math.hypot(step.x - when.x, step.y - when.y) <= stepNear(game, when);
+}
+
+/** The spots of a settlement's 3D town where the story waits for the party now: an event's that has not happened (or
+ *  happens again), its conditions met. Only where, never what: the player's own client watches for them. */
+export function storyTownSpots(
+  story: StoryScript,
+  game: GameWorld,
+  state: StoryState,
+  settlementId: string,
+  party?: StoryParty,
+): Array<{ x: number; y: number; near: number }> {
+  if (state.ended) return [];
+  return story.events.flatMap((event) => {
+    const { when } = event;
+    if (when.on !== "step" || when.place !== settlementId) return [];
+    if (state.fired[event.id] && event.repeat !== true) return [];
+    if (!storyConditionsHold(event.if, state.flags, party)) return [];
+    return [{ x: when.x, y: when.y, near: stepNear(game, when) }];
+  });
 }
 
 // What the story did: folded from the answered [story:] tags of the replies
@@ -1332,13 +1346,16 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
   ];
 }
 
-/** The Capability API minor a script needs: 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
+/** The Capability API minor a script needs: 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
  *  1.362 for exposures, 1.361 for holds over everything inside, 1.360 for party size conditions and variants for parties above
  *  six, 1.358 for its reach, 1.356 for fight variants, 1.353 for more than 64 flags, 1.351 for held seasons, 1.349 for rest, travel and idle events, party conditions and more
  *  than 128 events, 1.348 for knowledge, 1.347 for companions, 1.345 for music cues, 1.343 for fights, endings and its give, move, fight and
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
   const story = storyAsPlayed(written);
+  // A spot of a town: `near`, or a cell no older town had.
+  if (story.events.some(({ when }) => when.on === "step" && (when.near !== undefined || when.x > 255 || when.y > 255)))
+    return 886;
   if (written.events.some((event) => event.do.some((action) => "open" in action))) return 884;
   if (written.quests.length || written.companions.length) return 879;
   const acts = story.events.some((event) =>
@@ -2519,7 +2536,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         // Walked onto this turn: once, or each turn the walk goes over it when it repeats.
         return (
           (times === 0 || event.repeat === true) &&
-          (world.steps ?? []).some((step) => step.place === when.place && step.x === when.x && step.y === when.y)
+          (world.steps ?? []).some((step) => step.place === when.place && storyStepReached(game, when, step))
         );
     }
   };

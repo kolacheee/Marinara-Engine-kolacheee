@@ -157,14 +157,29 @@ export function createGameWorldMaker(db: DB) {
     return { world: worldForEditor(game), edits: game.edits ?? null, links: game.world.links };
   };
 
-  const viewWorldForEdits = async (chatId: string, edits: unknown, town?: unknown) => {
+  const viewWorldForEdits = async (chatId: string, edits: unknown, town?: unknown, building?: unknown) => {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
     const game = chat.mode === "game" ? await loadGameWorld(db, chat.id, parseMeta(chat.metadata)) : null;
     if (!game) return new GameRouteRefusal(404, { error: "This game has no world." });
     if (!worldMadeByThisGenerator(game)) return new GameRouteRefusal(409, { error: OLD_GENERATOR_REFUSAL });
-    const view = worldViewForEditor(game, edits, town, gameStoryWritten(parseMeta(chat.metadata), game));
+    const view = worldViewForEditor(game, edits, town, gameStoryWritten(parseMeta(chat.metadata), game), building);
     return "refused" in view ? new GameRouteRefusal(400, { error: view.refused }) : view;
+  };
+
+  /** A game's world with its maker's changes, saved or not, for a part of it to be written into. */
+  const readWorldPartDraft = async (chatId: string, edits: unknown, story: unknown) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const game = chat.mode === "game" ? await loadGameWorld(db, chat.id, parseMeta(chat.metadata)) : null;
+    if (!game) return new GameRouteRefusal(404, { error: "This game has no world." });
+    if (!worldMadeByThisGenerator(game)) return new GameRouteRefusal(409, { error: OLD_GENERATOR_REFUSAL });
+    const draft = worldPartDraft(
+      game,
+      edits,
+      story === undefined ? gameStoryWritten(parseMeta(chat.metadata), game) : story,
+    );
+    return draft.ok ? draft : new GameRouteRefusal(400, { error: draft.error });
   };
 
   const readWorldTownForEditor = async (
@@ -554,6 +569,7 @@ export function createGameWorldMaker(db: DB) {
     listGameWorlds,
     readWorldForEdits,
     viewWorldForEdits,
+    readWorldPartDraft,
     readWorldTownForEditor,
     readWorldInteriorForEditor,
     saveWorldEdits,
@@ -573,4 +589,5 @@ import type { GameSetupConfig } from "@marinara-engine/shared";
 import { gameWorldMapHere } from "@marinara-engine/shared";
 import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
 import { createResponseAbortTracker } from "./game-generation-runtime.js";
+import { worldPartDraft } from "./world-part-writer.js";
 import { createWorldWriting, worldKitPaidOnEarth } from "./world-writing.service.js";

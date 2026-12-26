@@ -294,16 +294,10 @@ try {
     assert.equal((await read()).at, quarter.id, "back in town");
 
     // ── Story events on the cells a walk walks (map events, Pixelforge's step trigger) ──
-    // A cell in the middle of a walk to the square trips its event, one off the walk does not; on the map
-    // made by hand the same; each told once, by the next turn.
-    const town = await read();
-    const toSquare = worldTownPath(town, town.at, "square")!;
-    const walked = toSquare[Math.floor(toSquare.length / 2)]!;
-    const onWay = new Set(toSquare.map((cell) => `${cell.x},${cell.y}`));
-    let away: { x: number; y: number } | undefined;
-    for (let y = 0; y < town.height && !away; y++)
-      for (let x = 0; x < town.width && !away; x++)
-        if (town.ground[y * town.width + x] === "s" && !onWay.has(`${x},${y}`)) away = { x, y };
+    // A spot of the 3D town the party came to trips its event, another does not; on the map made by hand the cells
+    // walked do; each told once, by the next turn.
+    const walked = { x: 40, y: 30 };
+    const away = { x: 60, y: 30 };
     const mapCells = dungeonFromGameDungeonMap(kept);
     const across = dungeonPath(mapCells, handMap.entry, { x: 6, y: 1 })!;
     const mapWalked = across[Math.floor(across.length / 2)]!;
@@ -317,7 +311,7 @@ try {
       storyVersion: 1,
       events: [
         { id: "bell", when: { on: "step", place: city.id, ...walked }, do: [{ tell: "A bell rings in the street." }] },
-        { id: "quiet", when: { on: "step", place: city.id, ...away! }, do: [{ tell: "Nobody passes here." }] },
+        { id: "quiet", when: { on: "step", place: city.id, ...away }, do: [{ tell: "Nobody passes here." }] },
         { id: "dust", when: { on: "step", place: "e1", ...mapWalked }, do: [{ tell: "Dust falls from the rafters." }] },
         { id: "rat", when: { on: "step", place: "e1", ...unwalked! }, do: [{ tell: "A rat watches." }] },
       ],
@@ -336,7 +330,16 @@ try {
       assert.equal(answered.statusCode, 200, answered.body);
       return prompts.join("\n");
     };
-    assert.equal((await visit("square")).statusCode, 200);
+    assert.deepEqual((await read()).storySpots, [
+      { ...walked, near: 2 },
+      { ...away, near: 2 },
+    ]);
+    const came = await app.inject({
+      method: "POST",
+      url: `/api/game/${chatId}/town/visit`,
+      payload: { to: "spot", label: "a spot out in the streets", walked: 12, at: walked },
+    });
+    assert.equal(came.statusCode, 200, came.body);
     assert.ok(
       (await meta()).gameTownVisit.steps.some(
         (cell: { x: number; y: number }) => cell.x === walked.x && cell.y === walked.y,
@@ -347,7 +350,6 @@ try {
     assert.doesNotMatch(afterTown, /Nobody passes here/u, "never a cell off the walk");
     assert.doesNotMatch(await storyTurn(), /A bell rings/u, "told once, by the turn that told the walk");
     // On the map made by hand.
-    assert.equal((await visit(quarter.id)).statusCode, 200);
     const back = (await enter(quarter.id)).json().map;
     const mapWalk = await app.inject({
       method: "POST",

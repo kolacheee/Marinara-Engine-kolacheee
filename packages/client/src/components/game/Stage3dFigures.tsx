@@ -153,7 +153,11 @@ export function Stage3dFigures({
     let watch: ReturnType<typeof setInterval> | undefined;
     void (async () => {
       try {
-        const { mountStage3d } = await import("../../lib/board3d/stage.js");
+        const [{ mountStage3d }, { assetPacksReady }] = await Promise.all([
+          import("../../lib/board3d/stage.js"),
+          import("../../lib/asset-packs.js"),
+        ]);
+        await assetPacksReady();
         if (cancelled) return;
         made = mountStage3d(box, {
           low: weakDevice(),

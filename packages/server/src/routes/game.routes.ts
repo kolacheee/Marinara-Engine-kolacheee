@@ -79,7 +79,12 @@ import {
   storeAtHomeSchema,
   visitTownSchema,
 } from "../services/game/overworld.service.js";
-import { readWorldEarth, worldBriefWriteSchema, worldEarthSchema } from "../services/game/world-writing.service.js";
+import {
+  readWorldEarth,
+  worldBriefWriteSchema,
+  worldEarthSchema,
+  worldPartWriteSchema,
+} from "../services/game/world-writing.service.js";
 import { createRoomGameRuntime, type RoomGameRuntime } from "../services/multiplayer/game-runtime.js";
 import { guardSoloGameWrite } from "../services/multiplayer/pending-game-reply.js";
 import type { MultiplayerService } from "../services/multiplayer/service.js";
@@ -484,7 +489,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
   app.post("/state/transition", async (req) => transitionGameState(gameRouteStateTransitionSchema.parse(req.body)));
 
-  const { writeWorldKit, writeWorldBrief, readWorldCanon } = createWorldWriting(app.db);
+  const { writeWorldKit, writeWorldBrief, writeWorldPart, readWorldCanon } = createWorldWriting(app.db);
 
   app.post("/world-kit", async (req, reply) => {
     const input = gameRouteWorldKitWriteSchema.parse(req.body);
@@ -638,6 +643,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     listGameWorlds,
     readWorldForEdits,
     viewWorldForEdits,
+    readWorldPartDraft,
     readWorldTownForEditor,
     readWorldInteriorForEditor,
     saveWorldEdits,
@@ -725,11 +731,28 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     sendGameServiceResult(reply, await readWorldForEdits(req.params.chatId)),
   );
 
-  // POST /game/:chatId/world/view {edits?, town?}: what the 3D map draws for the world with these edits, saved or not,
-  // or the 3D town of the settlement `town`.
+  // POST /game/:chatId/world/view {edits?, town?, building?}: what the 3D map draws for the world with these edits, saved or
+  // not, or the 3D town of the settlement `town`, or the rooms of its `building`.
   app.post<{ Params: { chatId: string } }>("/:chatId/world/view", async (req, reply) => {
-    const { edits, town } = (req.body ?? {}) as { edits?: unknown; town?: unknown };
-    return sendGameServiceResult(reply, await viewWorldForEdits(req.params.chatId, edits, town));
+    const { edits, town, building } = (req.body ?? {}) as { edits?: unknown; town?: unknown; building?: unknown };
+    return sendGameServiceResult(reply, await viewWorldForEdits(req.params.chatId, edits, town, building));
+  });
+
+  // POST /game/:chatId/world/write {part, ask, place?, edits?, story?}: a part of the world the model writes from what
+  // its maker asks, checked against the world with their changes. Nothing is kept.
+  app.post<{ Params: { chatId: string } }>("/:chatId/world/write", async (req, reply) => {
+    const { edits, story, ...asked } = worldPartWriteSchema.parse(req.body);
+    const draft = await readWorldPartDraft(req.params.chatId, edits, story);
+    if (draft instanceof GameRouteRefusal) return sendGameServiceResult(reply, draft);
+    return sendGameRouteResult(
+      req,
+      reply,
+      "game/world-part",
+      "the world maker",
+      writeWorldPart({ ...asked, game: draft.game, story: draft.story }, (timeoutMs, label) =>
+        createResponseAbortSignal(reply, timeoutMs, label),
+      ),
+    );
   });
 
   // GET /game/:chatId/world/town?settlement=: a settlement's town for a town editor.

@@ -34,6 +34,7 @@ import {
   experienceCompanionsPromptText,
   experienceDressedNpc,
   experiencePeopleLore,
+  experiencePeopleMinor,
   experienceTrackHere,
   parseRulesetDefinition,
   parseWorldKit,
@@ -155,6 +156,12 @@ refused(
   /does not say level 2/,
 );
 refused({ ...peopleFile, people: [{ person: "Not an id" }] }, /person id/);
+// One with no sheet is made a card when they join; an Engine before 1.886 refuses them.
+const sheetless = readExperiencePeople(
+  JSON.stringify({ ...peopleFile, people: [{ person: healer.id, companion: { role: "Healing", sheets: {} } }] }),
+);
+assert.ok(sheetless.ok, JSON.stringify(sheetless));
+assert.equal(experiencePeopleMinor(sheetless.people), 886);
 
 // Lore: one entry per person with something to say, by their name, and the Experience's own.
 const lore = experiencePeopleLore(game, people.people);

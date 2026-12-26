@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { assetPacksReady } from '../../asset-packs.js';
 // The workshop of the card's sprite creator: one small renderer that draws a made person live, as thumbnails, and as the
 // walk sheet that goes on the card.
 import * as THREE from 'three';
@@ -37,7 +38,7 @@ export function studio() {
       const role = cast?.rolesFor({ pet: name }), pet = role && cast.bodyOf(role, .6); if (pet) { const s = petSize(pet, Math.min(1.5, role.long)); pet.root.scale.setScalar(s.k); f.root.position.x = -.16; pet.root.position.set(.36, 0, .35); pet.root.rotation.y = -.35; pet.update(.4, 0); S.add(pet.root); }
       const [mid, span, turn] = frameOf({ headK: 1, tall: 1, ...f.figure.who }, view); f.step(.4, 0, 0); f.root.rotation.y = turn; sized(w, h); aim(mid, span, w, h, .06); S.add(f.root); draw(); S.remove(f.root); if (pet) { S.remove(pet.root); pet.dispose(); } if (gone) { f.drop(); return false; } to.clearRect(0, 0, w, h); to.drawImage(canvas, 0, 0, w, h); f.drop(); return true; },
     /** a foe's picture, drawn as the fight draws them (who: see rolesFor): a person's head, all of a creature. False when there is no 3D body for it. */
-    async foe(who, to, w, h) { const { rolesFor, bodyOf } = await import('../../board3d/casting.js'); if (gone) return false; const role = rolesFor(who); if (!role) return false; if (role.party) return this.figure(role.party, 'head', to, w, h);
+    async foe(who, to, w, h) { const [{ rolesFor, bodyOf }] = await Promise.all([import('../../board3d/casting.js'), assetPacksReady()]); if (gone) return false; const role = rolesFor(who); if (!role) return false; if (role.party) return this.figure(role.party, 'head', to, w, h);
       const fig = bodyOf(role, .4); if (!fig) return false; fig.update(.4, 0); let turn = .6; sized(w, h);
       // a beast fills the picture: drawn small in a wide view first, to see where it ends once it stands
       if (role.beast) { const s = new THREE.Box3().setFromBufferAttribute(fig.g.attributes.position).getSize(new THREE.Vector3()).multiplyScalar(fig.who.tall), n = 96, wide = Math.max(s.x, s.y, s.z) * 3.2, probe = document.createElement('canvas'); probe.width = probe.height = n; const p = probe.getContext('2d', { willReadFrequently: true });

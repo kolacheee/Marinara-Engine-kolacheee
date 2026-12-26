@@ -165,12 +165,18 @@ export function worldInteriorUse(
 }
 
 /** Whether a building has rooms: not when it stands for a part of town (a quarter, a district), by its
- *  place's layer in the kit or, for a place the story added, its name. */
+ *  place's layer in the kit or, for a place the story or a maker added, its name. */
 export function worldBuildingHasRooms(game: GameWorld, building: WorldTownBuilding): boolean {
   if (building.kind !== "place") return true;
   const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
   const layer = place ? game.kit.layers.find((each) => each.id === place.layer) : undefined;
-  if (layer) return !PART_OF_TOWN.test(`${layer.label} ${layer.id}`);
+  if (layer && !PART_OF_TOWN.test(`${layer.label} ${layer.id}`)) return true;
+  // What a maker adds inside a town is a building, whatever the kit calls that layer, unless its name says otherwise.
+  if (layer)
+    return (
+      Boolean(game.edits?.added?.some((each) => each.id === building.placeId)) &&
+      !PART_OF_TOWN.test(building.name ?? "")
+    );
   // A place the story added has only its name: "the Old Quarter" is a part of town, "the Harbour Inn" a
   // building.
   return worldNamedPlaceUse(building.name ?? "") !== undefined;
@@ -204,6 +210,26 @@ export function worldInterior(game: GameWorld, town: WorldTown, buildingId: stri
     ...furnished,
     decor: wallDecor(game, town, building, laidOut.width, laidOut.height, laidOut.ground, furnished.furniture),
   };
+}
+
+/** A building's rooms where a maker drew or furnished them, else null: a 3D town plans the others itself, from the
+ *  house they are in. */
+export function worldInteriorByHand(game: GameWorld, town: WorldTown, buildingId: string): WorldInterior | null {
+  const edit = game.edits?.interiors?.find(
+    (each) => each.settlement === town.settlementId && each.building === buildingId,
+  );
+  const rooms = edit && worldInterior(game, town, buildingId);
+  if (!rooms) return null;
+  // one that no longer fits its building is not applied
+  const kept =
+    edit.ground === undefined
+      ? rooms.furniture.length === edit.furniture.length &&
+        edit.furniture.every((piece, index) => {
+          const there = rooms.furniture[index];
+          return there?.kind === piece.kind && there.x === piece.x && there.y === piece.y;
+        })
+      : rooms.ground === edit.ground;
+  return kept ? rooms : null;
 }
 
 /** A building's furniture as laid out by hand. */
