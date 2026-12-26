@@ -125,6 +125,42 @@ const issue = (value: unknown) => {
   for (const name of ASSET_KEY_NAMES.prop) assert.ok(models.GLB_NAMES.includes(name) || models.HAS(name), name);
   const { PROP } = await import("../../../packages/client/src/lib/hd2d/interior.js");
   assert.deepEqual([...ASSET_KEY_NAMES.furniture].sort(), Object.keys(PROP).sort());
+  const { knownBodies } = await import("../../../packages/client/src/lib/board3d/casting.js");
+  assert.deepEqual([...ASSET_KEY_NAMES.creature].sort(), knownBodies().sort());
+  const { LATIN } = await import("../../../packages/client/src/lib/hd2d/gen2/grammar-latin.js");
+  const homes = ["house", "shop", "inn", "alehouse"];
+  for (const name of ASSET_KEY_NAMES.building) assert.ok(homes.includes(name) || LATIN.spec(name).label, name);
+}
+
+// a piece made for somebody by name
+{
+  const { assetModel, assetNamed, builtIns, setAssetPacks } =
+    await import("../../../packages/client/src/lib/asset-packs.js");
+  const { rolesFor } = await import("../../../packages/client/src/lib/board3d/casting.js");
+  const made = { mode: "new" as const, file: "model" };
+  await setAssetPacks([
+    pack("a", [
+      { ...made, key: "creature:tar-crawler", label: "Tar Crawler" },
+      { ...made, key: "creature:crawler", label: "Crawler" },
+      { ...well, key: "creature:wolf" },
+      { ...made, key: "building:gilded-goose", label: "The Gilded Goose" },
+    ]),
+  ]);
+  const foe = (name: string, creature?: string) =>
+    rolesFor({ id: "x", name, creature, kit: "high_fantasy", pictureless: true })?.model;
+  assert.equal(foe("Old Tar Crawler 2"), "tar-crawler", "the longest name wins");
+  assert.equal(foe("Tarry Crawlers"), undefined, "whole words only");
+  assert.equal(foe("Greyback", "wolf"), "wolf", "in place of its bestiary creature");
+  assert.equal(rolesFor({ png: "/party-sprites/high_fantasy/0.png", name: "Crawler" })?.model, undefined);
+  assert.equal(assetNamed("building", "The Gilded Goose"), "gilded-goose");
+  assert.equal(assetNamed("building", "The Goose"), null);
+  assert.ok(assetModel("creature", "wolf")?.root);
+  assert.equal(
+    builtIns(() => assetModel("creature", "wolf")),
+    null,
+    "the Engine's own, when asked for",
+  );
+  await setAssetPacks([]);
 }
 
 // standing in

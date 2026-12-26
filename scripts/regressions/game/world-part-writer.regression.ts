@@ -1,0 +1,139 @@
+// A part of a world the model writes for its maker: what it wrote is checked against the world with the maker's own
+// changes, and comes back as entries that can be added as they stand.
+import assert from "node:assert/strict";
+import {
+  WORLD_STARTER_KITS,
+  checkStoryScript,
+  checkWorldBrief,
+  compileGameWorld,
+  parseWorldKit,
+  worldCast,
+  worldEditIssues,
+  worldEditsSchema,
+  worldTerrainEntries,
+  type GameWorld,
+  type WorldEdits,
+} from "../../../packages/shared/src/index.js";
+import {
+  buildWorldPartPrompt,
+  readWrittenWorldPart,
+  worldPartDraft,
+  type WorldPart,
+} from "../../../packages/server/src/services/game/world-part-writer.js";
+
+const read = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === "high_fantasy"));
+assert.ok(read.ok);
+const { kit } = read;
+const brief = checkWorldBrief(kit, { briefVersion: 1, premise: kit.summary, places: [], placeNames: [], events: [] });
+assert.ok(brief.ok);
+const make = (edits?: WorldEdits): GameWorld => {
+  const inputs = { kit, seed: 21, grounding: "expand" as const, brief: brief.brief, ...(edits ? { edits } : {}) };
+  return { ...inputs, world: compileGameWorld(inputs) };
+};
+const plain = make();
+const home = plain.world.places.find((place) => place.id === plain.world.startId)!;
+const depth = kit.layers.findIndex((each) => each.settlements);
+const inner = kit.layers[depth + 1]!.id;
+
+// The maker's own unsaved changes are the world it writes into.
+const mine = worldEditsSchema.parse({
+  editsVersion: 1,
+  addedPeople: [{ id: `${home.id}-e1`, placeId: home.id, name: "Wren Harrow", role: "ferryman" }],
+});
+const draft = worldPartDraft(plain, mine, null);
+assert.ok(draft.ok);
+const ask = (part: WorldPart, data: unknown, place?: string) =>
+  readWrittenWorldPart(
+    { part, ask: "anything", game: draft.game, story: draft.story, ...(place ? { place } : {}) },
+    data,
+  );
+const prompt = buildWorldPartPrompt({ part: "people", ask: "a rival for Wren", game: draft.game, story: null });
+assert.ok(prompt.user.includes(`${home.id}-e1: Wren Harrow, ferryman`), "it is told who is there");
+assert.ok(prompt.user.includes(`${home.id}: ${home.name}`));
+
+// People: ids go on from the maker's, empty fields fall away.
+const people = ask("people", { people: [{ place: home.id, name: "Odo Marl", role: "bargee", sex: "man", leads: "" }] });
+assert.ok(people.ok && "people" in people.value);
+assert.deepEqual(people.value.people, [
+  { id: `${home.id}-e2`, placeId: home.id, name: "Odo Marl", role: "bargee", sex: "man" },
+]);
+const nowhere = ask("people", { people: [{ place: "zz9", name: "Odo Marl" }] });
+assert.ok(!nowhere.ok && /no place "zz9"/.test(nowhere.issues.join(" ")));
+
+// Places: a village off to the east stands on land of its own, an inn inside its settlement.
+const places = ask("places", {
+  places: [
+    { name: "Marlwick", layer: kit.layers[depth]!.id, near: home.id, direction: "east", far: "day" },
+    { name: "The Drowned Lantern", layer: inner, near: home.id, far: "in", note: "An inn." },
+  ],
+});
+assert.ok(places.ok && "places" in places.value, JSON.stringify(places));
+const [village, inn] = places.value.places;
+assert.equal(village!.parentId, home.parentId ?? undefined);
+assert.ok(village!.at.x > home.at.x || home.at.x > plain.world.width - 6, "it stands to the east");
+const { world } = plain;
+const ground = world.terrain[parseInt(world.ground[village!.at.y * world.width + village!.at.x]!, 36)];
+assert.equal(worldTerrainEntries(kit).find((entry) => entry.id === ground)?.kind ?? "open", "open");
+assert.deepEqual(inn!.at, home.at);
+assert.equal(inn!.parentId, home.id);
+assert.deepEqual(worldEditIssues(plain, { ...mine, added: places.value.places }), []);
+
+// Quests: new ids clear of the ones there, and what comes after them renamed with them.
+const story = checkStoryScript(draft.game, {
+  storyVersion: 1,
+  quests: [{ id: "q1", title: "Old", summary: "An old quest.", steps: [{ text: "Do it", done: { on: "gm" } }] }],
+});
+assert.ok(story.ok);
+const quests = readWrittenWorldPart(
+  { part: "quests", ask: "two", game: draft.game, story: story.story },
+  {
+    quests: [
+      {
+        id: "q1",
+        title: "The ferry",
+        summary: "Find the ferry.",
+        main: false,
+        steps: [{ text: "Go", done: { on: "arrive", place: home.id }, tell: null }],
+      },
+      {
+        id: "q2",
+        title: "Across",
+        summary: "Cross over.",
+        after: ["q1"],
+        steps: [{ text: "Ask Wren", done: { on: "meet", person: `${home.id}-e1` } }],
+        fails: { on: "gm", tell: "The river takes it." },
+      },
+    ],
+  },
+);
+assert.ok(quests.ok && "quests" in quests.value, JSON.stringify(quests));
+assert.deepEqual(
+  quests.value.quests.map(({ id, after }) => [id, after]),
+  [
+    ["q2", undefined],
+    ["q3", ["q2"]],
+  ],
+);
+assert.deepEqual(quests.value.quests[1]!.fails, { on: { on: "gm" }, tell: "The river takes it." });
+
+// How a town is built, what people know, and the opening.
+const town = ask("town", { plan: { walled: true, houses: "stone", made_up: 1 } }, home.id);
+assert.ok(town.ok && "plan" in town.value);
+assert.deepEqual(town.value.plan, { walled: true, houses: "stone" });
+assert.ok(ask("knowledge", { knowledge: [{ person: `${home.id}-e1`, text: "The ferry sank." }] }).ok);
+assert.ok(!ask("opening", { intro: {} }).ok);
+assert.ok(ask("opening", { intro: { text: "You wake on the ferry." } }).ok);
+
+// Nobody drawn for the world shares the name of someone its maker wrote.
+const drawn = worldCast(plain, home.id).find((person) => person.named)!;
+const other = plain.world.places.find((place) => place.rank !== undefined && place.id !== home.id)!;
+const twice = make(
+  worldEditsSchema.parse({
+    editsVersion: 1,
+    addedPeople: [{ id: `${other.id}-e1`, placeId: other.id, name: drawn.name }],
+  }),
+);
+const now = worldCast(twice, home.id);
+assert.ok(!now.some((person) => person.name === drawn.name));
+assert.equal(now.find((person) => person.id === drawn.id)?.role, drawn.role, "only the name is another");
+console.log("world-part-writer regression passed");

@@ -25,7 +25,7 @@ import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
 import { planGuild, planKeep } from './civic.js';
 import { planGate, planMill, planSmelter } from './works.js';
-import { standIn } from '../asset-packs.js';
+import { assetModel, standIn } from '../asset-packs.js';
 import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset, cloneGLB, GLB_NAMES, HASGLB } from './models.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
@@ -122,11 +122,14 @@ void main() {
     if (whole) { if (fade > .3) discard; } else if (fade > (HARD || !gl_FrontFacing ? .0 : .7) || (!HARD && fade > 0. && bayer4(gl_FragCoord.xy) < fade / .7)) discard; }`.replaceAll('HARD', hard ? 'true' : 'false').replace('FOOT', foot ? 'smoothstep(.2, .3, wp.y - min(gAt(wp), uParty.y - .8))' : '1.').replaceAll('EXTRA', extra.toFixed(2)).replaceAll('GROUND', ground ? 'true' : 'false')); };
   m.customProgramCacheKey = () => 'see' + hard + foot + extra + ground; return m; }
 
+/** A loaded model's material, cut open before the party as the town's own walls are. One copy per material. */
+const SEEN = new WeakMap(), seenThrough = (m) => { if (!SEEN.has(m)) SEEN.set(m, seeThrough(m.clone(), true)); return SEEN.get(m); };
+
 // ---------- geometry buckets, merged per material ----------
 const TEXDIM = { stained: [32, 32], roof_snow: [48, 40], plaster_cream: [128, 128], plaster_ochre: [128, 128], plaster_rose: [128, 128], plaster_white: [128, 128], roof_terra: [48, 40], roof_brown: [48, 40], ridge_terra: [48, 40], ridge_brown: [48, 40] };
 function Buckets() {
   const B = {};
-  let grp = null, lift = null; const add = (key, geo) => {   // a NaN texture coordinate (a bad size passed by a caller) blacks out the whole frame through the post passes: zero it
+  let grp = null, lift = null, instead = null; const add = (key, geo) => { if (instead) { geo.computeBoundingBox(); instead.union(geo.boundingBox); geo.dispose(); return; }   // a NaN texture coordinate (a bad size passed by a caller) blacks out the whole frame through the post passes: zero it
     const ua = geo.attributes.uv?.array; if (ua && ua.some((v) => !Number.isFinite(v))) { for (let i = 0; i < ua.length; i++) if (!Number.isFinite(ua[i])) ua[i] = 0; } if (lift !== null) geo.userData.dy = lift; (B[key] = B[key] || []).push(geo); if (grp) grp.push(geo); };
   // everything built inside fn vanishes from the see-through cut as one piece (lamp posts, signs, banners, chimneys)
   const group = (fn) => { const prev = grp; grp = []; fn(); const gs = grp; grp = prev; const bb = new THREE.Box3(); for (const g of gs) { g.computeBoundingBox(); bb.union(g.boundingBox); }
@@ -167,7 +170,9 @@ function Buckets() {
   };
   // any three.js geometry placed with a matrix (cylinders, cones, rotated beams)
   const geo = (key, g0, mtx) => { let g = g0.index ? g0.toNonIndexed() : g0; g.applyMatrix4(mtx); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a); add(key, g); };
-  return { B, quad, quadF, tri, cube, geo, V, group, setLift: (v) => { lift = v; }, get lift() { return lift; } };
+  return { B, quad, quadF, tri, cube, geo, V, group, setLift: (v) => { lift = v; }, get lift() { return lift; },
+    /** From here on nothing is drawn, only measured (a pack's building stands there instead), until it is called with false: that gives the box it filled. */
+    measure: (on) => { const was = instead; instead = on ? new THREE.Box3() : null; return was; } };
 }
 
 // ---------- materials ----------
@@ -436,7 +441,18 @@ function* raiseWorld(spec, day, season, arriveAt) {
       .map((L) => [rT() * 3 + Math.abs(Math.hypot(L.x + L.w / 2 - (P.mx + 1), L.y + L.d / 2 - P.ey) - 9), L]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);   // near the square (about nine cells out) where the party sees them
     for (const L of cands) { if (SITES.length >= want) break; if (SITES.some((o) => Math.hypot(o.x - L.x, o.y - L.y) < 8)) continue; SITES.push(L); } }
   const siteIds = new Set(SITES.map((L) => L.id));
-  for (const L of lots) { yield;
+  // a building of the player's asset packs in place of one of ours: ours is still planned (its door, its rooms, its people), only measured instead of
+  // drawn, and the pack's stands on its lot, its front to the street, as large as the lot lets it be unless its piece gives a scale
+  let swapped = null; const BUILDING_TURN = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 };
+  const swapIn = (names, box) => { for (const n of names) { const own = n && assetModel('building', n, FOLK); if (own) { swapped = { ...own, box, smoke: houseInfo.length }; Bk.measure(true); return true; } } return false; };
+  const swapDone = () => { if (!swapped) return; const { root: g, piece, box: [x0, z0, w, d, f], smoke } = swapped, ours = Bk.measure(false), y = Bk.lift ?? hAt(x0 + w / 2, z0 + d / 2); swapped = null;
+    const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), side = f === 'E' || f === 'W', wide = side ? d : w, deep = side ? w : d, k = piece.scale === undefined ? Math.min(wide / size.x, deep / size.z) : 1;
+    g.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(seenThrough) : seenThrough(o.material); });
+    const back = (deep - size.z * k) / 2, [fx, fz] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[f]; g.scale.setScalar(k); g.rotation.y = BUILDING_TURN[f]; g.position.set(x0 + w / 2 + fx * back, y, z0 + d / 2 + fz * back); scene.add(g);
+    for (let i = houseInfo.length - 1; i >= smoke; i--) { const h = houseInfo[i]; if (h.smoke) houseInfo.splice(i, 1); else if (h.top !== undefined) h.top = size.y * k; }
+    for (const { at, color, intensity } of piece.lights || []) { const p = new THREE.Vector3(...at).multiplyScalar(k).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y).add(g.position); addLight(p.x, p.y, p.z, day ? 0 : intensity, 5, parseInt(color.slice(1), 16), 1); } void ours; };
+  const ownNames = new Map(opts.ownBuildings || []);   // door key -> the pack's building made for the one of that name
+  for (const L of lots) { swapDone(); yield;
     if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
     Bk.setLift(lotPlat[L.id]);
     // each house draws from its own stream (fork): a house burned or left empty leaves every other house as it was
@@ -482,6 +498,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
     const isShop = !isInn && !byGate && L.dist !== 'cottage' && L.dist !== 'miner' && L.dist !== 'ware' && (L.street === 'main' || L.street === 'square' || L.street === 'quay' || (L.street === 'street' && r() < .35)) && W >= 2 && !aleLots.has(L.id) && fate !== 'empty' && !owned;
     const HS = { id: L.id, plot: L.plot, ward: L.ward, empty: fate === 'empty', owned, x: L.x, y: L.y, w: L.w, d: L.d, f: L.f, street: L.street, dist: L.dist, W, D, st, timber, shop: isShop, inn: isInn, ale: aleLots.has(L.id), plat: lotPlat[L.id], jut: st > 1 ? jet : 0 }; HOUSES.push(HS);
+    swapIn([ownNames.get('p' + L.plot), isInn && 'inn', HS.ale && 'alehouse', isShop && 'shop', 'house'], [L.x, L.y, L.w, L.d, L.f]);
     if (isShop) { const [fx2, fz2] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f]; for (let i = 0; i < L.w; i++) for (let j = 0; j < L.d; j++) { const x = L.x + i, y = L.y + j; if (at(x + fx2, y + fz2) !== 'lot') awn.add(I(x + fx2, y + fz2)); } }
     const hs = []; let y = 0; // storey bands
     for (let i = 0; i < st; i++) { const h = (i === 0 ? GH : UH) * (i === 0 ? 1 : hj); hs.push([y, y + h, i ? jet * Math.min(i, 2) : 0]); y += h; }
@@ -821,7 +838,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     }
     // snow on sills and roofs is the roof material swap; autumn adds nothing to houses
   }
-  Bk.setLift(null);
+  swapDone(); Bk.setLift(null);
 
   yield;
   // ---------- church: nave, tower with spire, buttresses, tall windows; churchyard with graves and a yew ----------
@@ -1388,12 +1405,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // ---------- gen2: every planned building raised from its own interior plan, turned and mirrored as the town placed it ----------
   P.BENTRY = [];
   if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
-    for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0);
+    for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
       try { if (b.type === 'tenterground') { const cs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC') cs.push([x, y]); buildTenter(b, X, cs); }
         else if (b.monument || !b.planner) buildCross(b, X);
         else { const pl = planOf(b.planner, { seed, ...(b.opt || {}) }), S3 = buildShell(b, pl, X);
           for (const e of S3.entries) P.BENTRY.push({ gen2: true, id: 'b' + b.id + e.side, bid: b.id, door: e.at, x: b.x0, y: b.y0, w: b.W, d: b.H, planner: b.planner, opt: b.opt || {}, label: b.label }); }
       } catch (err) { console.warn('gen2 building', b.type, err); }
+      swapDone();
       for (let y = b.y0; y < b.y0 + b.H; y++) for (let x = b.x0; x < b.x0 + b.W; x++) if (inG(x, y) && P.bid[I(x, y)] === b.id) zoneName.set(I(x, y), b.label); }
     for (let i = 0; i < MW * MH; i++) if (P.apr[i] >= 0 && P.apronNames[P.apr[i]] && P.g[i] === 'yardC') zoneName.set(i, P.apronNames[P.apr[i]]);
     // a castle ward is closed by a curtain wall, open only where a way comes up to it (a gateway between two piers)

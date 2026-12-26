@@ -48,8 +48,11 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
         ),
       );
     };
+    await assets.assetPacksReady();
+    if (closed || mine !== turn) return false;
+    const own = indexLib.ownBuildings({ spec: planSpec, plainKit, kit: townKit ?? plainKit }, town);
     // The same streets as shown: only what stands where changed.
-    const drawnAs = JSON.stringify([town.settlementId, planSpec, kit, people, season, !!night]);
+    const drawnAs = JSON.stringify([town.settlementId, own, planSpec, kit, people, season, !!night]);
     if (shown?.drawn === drawnAs) {
       settle(shown.api);
       shown.api.setPieces(town.pieces ?? null);
@@ -76,6 +79,7 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
         pieces: town.pieces,
         zoom: view?.zoom ?? 2.2,
         // (closed over: a click may come before `show` is done)
+        ownBuildings: own,
         editor: { onPick: ({ key, ...at }) => options.onPick?.({ door: key, ...at }) },
         onReady: () => drawn(),
       });

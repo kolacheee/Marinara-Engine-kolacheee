@@ -19,7 +19,7 @@ import {
 } from "@marinara-engine/shared";
 
 /** The kit's words the model needs, as a compact list rather than the whole kit. */
-function kitWords(kit: WorldKit): string {
+export function kitWords(kit: WorldKit): string {
   const deepest = worldBriefDeepestLayer(kit);
   return [
     `Setting: ${kit.label}. ${kit.summary}`,
@@ -36,9 +36,9 @@ function kitWords(kit: WorldKit): string {
 
 const PLACE_NAMES_RULE = `- "placeNames": for each culture id, a list of 40 to 120 names for the places code draws, {"culture": id, "names": [...]}, in that culture's own sound as its naming note says. Names are new: not names already used in "places", not famous names from well-known fiction, and never the same few names models reach for.`;
 
-const TEXT_RULE = `No text may contain line breaks, square brackets or angle brackets.`;
+export const TEXT_RULE = `No text may contain line breaks, square brackets or angle brackets.`;
 
-function languageRule(language: string | undefined): string[] {
+export function languageRule(language: string | undefined): string[] {
   const value = language?.trim();
   return value && value.toLowerCase() !== "english"
     ? [`- Write every name, note and the premise in ${value}. Keep keys and ids in English.`]

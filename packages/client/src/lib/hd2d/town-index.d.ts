@@ -42,3 +42,10 @@ export function homeLots(
   chron?: { empty?: number; ruined?: number; owned?: number[] } | null,
   taken?: number[],
 ): Array<{ words: string; plot: number }>;
+/** The buildings the player's asset packs have a model for, by name: [door key, the piece's name] (the scene's ownBuildings). */
+export function ownBuildings(
+  plan: { spec: Record<string, unknown>; plainKit: string | null; kit: string | null },
+  town: WorldTown | null | undefined,
+  chron?: { empty?: number; ruined?: number; owned?: number[] } | null,
+  index?: Hd2dTownIndex | null,
+): Array<readonly [string, string]>;

@@ -315,6 +315,20 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     const person = people.find((each) => each.id === rename.id);
     if (person) Object.assign(person, { name: rename.name.trim(), named: true });
   }
+  // Nobody else in the world has the name of someone its maker wrote.
+  const written = new Set((edits?.addedPeople ?? []).map((each) => each.name.trim().toLowerCase()));
+  for (const person of people) {
+    if (!written.has(person.name.toLowerCase()) || renamed.has(person.id)) continue;
+    const drawn = worldStream(seed, "cast-namesake", person.id);
+    const names = worldNamesOf(game, person.culture);
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const name = worldFullName(names, drawn);
+      if (written.has(name.toLowerCase()) || used.has(name.toLowerCase())) continue;
+      used.add(name.toLowerCase());
+      person.name = name;
+      break;
+    }
+  }
   for (const added of edits?.addedPeople ?? []) {
     if (added.placeId !== place.id) continue;
     const drawn = worldStream(seed, "cast-by-hand", added.id);

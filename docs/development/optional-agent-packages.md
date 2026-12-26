@@ -64,6 +64,19 @@ ids of which the first one the player has installed is picked. A person added by
 and `manner` in place of what would be drawn for them, name the group they `leads`, and say `noFigure` when no human
 figure can stand for them.
 
+From Capability API 1.886, the model can write for a world maker. `POST /api/game-worlds/write` makes a whole world from a
+description and keeps it in the library. `POST /api/game-worlds/:id/world/write` (or `/api/game/:chatId/world/write`)
+writes one `part` (`people`, `places`, `town`, `quests`, `knowledge` or `opening`) from the maker's `words`. The answer is
+checked against the world with the unsaved `edits` and `story` it was sent, and is kept nowhere until the maker saves it.
+Both take a `connectionId`, and both answer 404 on an older Engine.
+
+From the same version, an asset pack can hold town buildings (`building:inn`) and creatures (`creature:wolf`). A piece whose
+`mode` is `new` is drawn for the building or the foe that goes by its name. A creature's own animations play when they are
+named for what they are (idle, walk, run, attack, hurt, die, roar). An Experience that ships such art declares 1.886.
+`capabilityProps.ui.openArtPreviews()` opens pictures of everything a pack can replace: `kinds` lists the names,
+`draw(canvas, { key })` draws the Engine's own piece, `draw(canvas, { key, data })` draws a file of the maker's, and
+`check(pack)` runs the check a pack must pass. The type is `CapabilityArtPreviews`.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file

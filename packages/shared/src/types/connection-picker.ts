@@ -65,6 +65,22 @@ export interface CapabilityTownMap {
   close(): void;
 }
 
+/** Pictures of the Overworld's art and checks for a maker's own (Capability API 1.886). */
+export interface CapabilityArtPreviews {
+  /** What a piece of an asset pack may answer to: by kind, the file it takes, the Engine's own names and the settings or styles a key may be narrowed to. */
+  readonly kinds: Readonly<
+    Record<string, { takes: "model" | "image"; names: readonly string[]; styles: readonly string[] }>
+  >;
+  /** Draws a piece onto an HTML canvas at its own size: the Engine's own, or `data` (a pack file's data URL) with its `turn`. `angle` turns it for a look
+   *  all round, in radians. False when there is nothing to show, as for the Engine's own buildings, which are drawn on their streets. */
+  draw(canvas: unknown, piece: { key: string; data?: string; turn?: number; angle?: number }): Promise<boolean>;
+  /** The check a pack passes before the Engine keeps it. */
+  check(pack: unknown): { ok: true; notes: string[] } | { ok: false; issues: string[] };
+  /** Reads the packs in use again, after one was saved or the stack changed. */
+  refresh(): Promise<void>;
+  close(): void;
+}
+
 /** UI-only API injected as capabilityProps.ui. It never saves configuration,
  * changes the active chat, exposes keys, or changes a global default. */
 export interface CapabilityClientUi {
@@ -73,4 +89,6 @@ export interface CapabilityClientUi {
   openWorldMap(host: unknown, options?: CapabilityWorldMapOptions): Promise<CapabilityWorldMap>;
   /** Opens a 3D town in `host`. Older Engines lack it. */
   openTownMap(host: unknown, options?: CapabilityTownMapOptions): Promise<CapabilityTownMap>;
+  /** Opens the art previews. Older Engines lack it. */
+  openArtPreviews(): Promise<CapabilityArtPreviews>;
 }

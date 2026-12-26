@@ -4623,6 +4623,8 @@
   "game.assetPacks.importFailed": "The asset pack could not be imported.",
   "game.assetPacks.invalid": "This can't be used: {{reason}}",
   "game.assetPacks.kind": "Type",
+  "game.assetPacks.kinds.building": "Town building",
+  "game.assetPacks.kinds.creature": "Creature",
   "game.assetPacks.kinds.furniture": "Furniture",
   "game.assetPacks.kinds.prop": "Outdoor prop",
   "game.assetPacks.kinds.texture": "Texture",

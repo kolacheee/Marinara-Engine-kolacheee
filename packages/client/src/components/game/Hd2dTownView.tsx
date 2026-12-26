@@ -71,6 +71,7 @@ import { useChat } from "../../hooks/use-chats";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { gameKeysFree } from "../../hooks/use-game-keys";
 import { Key } from "./menu/parts";
+import { assetPacksReady } from "../../lib/asset-packs.js";
 import { readStoredJson, removeStoredValue, writeStoredJson } from "../../lib/stored-settings";
 import { useCarried, useShopTrade } from "../../hooks/use-shop-trade";
 import { GameShop, SHOP_WORDS, shopGoodsFor } from "./ShopCounter";
@@ -657,7 +658,15 @@ export function Hd2dTownView({
         const inThere = readPartyWithin(chatId);
         const within = inThere?.settlementId === settlementId ? inThere : null;
         const kept = within ?? live.current.spots.find((spot) => spot.settlementId === settlementId);
+        await assetPacksReady();
+        if (cancelled) return;
         api = await mountHd2dTown(host, {
+          ownBuildings: indexLib.ownBuildings(
+            { spec: planSpec, plainKit, kit: townKit ?? plainKit },
+            live.current.town,
+            sceneChron,
+            earlyIndex,
+          ),
           spec: { ...planSpec, chron: sceneChron },
           hour: live.current.hour,
           day: live.current.day,

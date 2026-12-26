@@ -1,0 +1,456 @@
+// The model writing one part of a world for its maker (Capability API 1.886): people, places, how a town is built,
+// quests, what people know, or how the game opens. It is given the world as the maker has it, unsaved changes and all,
+// and what it writes is checked against that world, so every proposal can be added as it stands. Nothing is stored
+// here: the maker looks the proposals over and keeps the ones they like.
+import {
+  STORY_MAX,
+  WORLD_TOWN_BASES,
+  WORLD_TOWN_HOUSES,
+  checkStoryScript,
+  compileGameWorld,
+  worldEditIssues,
+  worldEditsSchema,
+  worldTerrainEntries,
+  type GameWorld,
+  type StoryScript,
+  type WorldEdits,
+  type WorldPlace,
+} from "@marinara-engine/shared";
+import { TEXT_RULE, kitWords, languageRule } from "./world-brief-writer.js";
+import { worldPeopleOf } from "./world-editor.service.js";
+
+export const WORLD_PARTS = ["people", "places", "town", "quests", "knowledge", "opening"] as const;
+export type WorldPart = (typeof WORLD_PARTS)[number];
+
+export interface WorldPartInput {
+  part: WorldPart;
+  /** What the maker wants, in their words. */
+  ask: string;
+  /** The world with the maker's changes, saved or not. */
+  game: GameWorld;
+  story: StoryScript | null;
+  /** The settlement asked about, for its people or how it is built. */
+  place?: string;
+  language?: string;
+}
+
+/** What a part's proposals are, by part: each list or object goes into the edit layer or the story as it stands. */
+export type WorldPartWritten =
+  | { people: NonNullable<WorldEdits["addedPeople"]> }
+  | { places: NonNullable<WorldEdits["added"]> }
+  | { plan: NonNullable<NonNullable<WorldEdits["towns"]>[number]["plan"]> }
+  | { quests: StoryScript["quests"] }
+  | { knowledge: StoryScript["knowledge"] }
+  | { intro: NonNullable<StoryScript["intro"]> };
+
+const MOST_PLACES = 140;
+const MOST_PEOPLE = 120;
+
+const settlementDepth = (game: GameWorld) => game.kit.layers.findIndex((layer) => layer.settlements);
+/** How much a maker's words speak of a name. */
+const spokenOf = (ask: string, name: string) => ask.toLowerCase().includes(name.toLowerCase());
+
+/** The world in words: what a part is written into. The places and people the maker names, and the ones made by hand,
+ *  come first, so a large world never cuts them off. */
+function worldWords(input: WorldPartInput): string {
+  const { game, story, ask } = input;
+  const depth = settlementDepth(game);
+  const byId = new Map(game.world.places.map((place) => [place.id, place]));
+  const chosen = input.place ? byId.get(input.place) : undefined;
+  const weight = (place: WorldPlace) =>
+    (place === chosen ? 8 : 0) +
+    (spokenOf(ask, place.name) ? 4 : 0) +
+    (place.byHand ? 2 : 0) +
+    (place.depth <= depth ? 1 : 0) +
+    (place.id === game.world.startId ? 1 : 0);
+  const places = game.world.places
+    .map((place, at) => ({ place, at, weight: weight(place) }))
+    .sort((a, b) => b.weight - a.weight || a.at - b.at)
+    .slice(0, MOST_PLACES)
+    .map(({ place }) => place);
+  const layer = (place: WorldPlace) => game.kit.layers[place.depth]?.label ?? place.layer;
+  const placeLine = (place: WorldPlace) =>
+    `${place.id}: ${place.name} (${[
+      layer(place),
+      place.size && game.kit.sizes.find((size) => size.id === place.size)?.label,
+      place.parentId && `in ${byId.get(place.parentId)?.name}`,
+      place.id === game.world.startId && "the game starts here",
+    ]
+      .filter(Boolean)
+      .join(", ")})${place.note ? `: ${place.note}` : ""}`;
+  const added = new Map((game.edits?.addedPeople ?? []).map((person) => [person.id, person]));
+  const people: string[] = [];
+  for (const place of places) {
+    if (people.length >= MOST_PEOPLE) break;
+    if (place.depth < depth) continue;
+    const few = place === chosen || spokenOf(ask, place.name) ? 30 : 4;
+    for (const person of worldPeopleOf(game, place.id)
+      .filter((each) => each.named)
+      .sort((a, b) => Number(b.byHand) - Number(a.byHand))
+      .slice(0, few)) {
+      const more = added.get(person.id);
+      people.push(
+        `${person.id}: ${person.name}, ${[person.role, more?.years && `${more.years} years old`].filter(Boolean).join(", ")}, at ${place.name}${more?.manner ? `. ${more.manner}` : ""}`,
+      );
+    }
+  }
+  const { brief } = game;
+  return [
+    kitWords(game.kit),
+    ...(brief.premise ? [`Premise: ${brief.premise}`] : []),
+    ...(brief.groups.length
+      ? [`Groups: ${brief.groups.map((group) => `${group.name}${group.note ? ` (${group.note})` : ""}`).join("; ")}`]
+      : []),
+    ``,
+    `Places (id: name):`,
+    ...places.map(placeLine),
+    ``,
+    `People (id: name):`,
+    ...(people.length ? people.slice(0, MOST_PEOPLE) : ["none yet"]),
+    ...(story?.quests.length
+      ? [
+          ``,
+          `Quests there are already (id: title):`,
+          ...story.quests.map(
+            (quest) =>
+              `${quest.id}: ${quest.title}${quest.main ? " (main questline)" : ""}${quest.after?.length ? `, after ${quest.after.join(" and ")}` : ""}: ${quest.summary}`,
+          ),
+        ]
+      : []),
+    ...(story?.fights.length
+      ? [``, `Fights ready to be used (id: name):`, ...story.fights.map((fight) => `${fight.id}: ${fight.name}`)]
+      : []),
+    ...(story?.directions.length
+      ? [
+          ``,
+          `The story so far, as its maker tells the Game Master:`,
+          ...story.directions.slice(0, 12).map((each) => each.text),
+        ]
+      : []),
+  ].join("\n");
+}
+
+const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
+  people: () => [
+    `Return {"people": [{"place", "name", "role", "sex", "years", "look", "manner", "leads"}]}.`,
+    `- "place" is the id of the settlement they live in, or of a place inside one. "role" is their work or standing in a few words (at most 40 characters).`,
+    `- "sex" is "woman" or "man", "years" how old they are in whole years. Leave either out for someone it does not fit.`,
+    `- "look" is one line on their body, hair, skin and clothes, only what can be seen. "manner" is one line on how they speak and act, something a player would remember.`,
+    `- "leads" is a group's name from the list, only for the person who leads it. Leave it out for everyone else.`,
+    `- Names suit their culture's naming note and repeat nobody's name in the list.`,
+  ],
+  places: (input) => [
+    `Return {"places": [{"name", "layer", "near", "direction", "far", "size", "tags", "note", "prosperity"}]}.`,
+    `- "layer" is a layer id: ${input.game.kit.layers
+      .slice(settlementDepth(input.game))
+      .map((layer) => layer.id)
+      .join(" or ")}. Never an outer one.`,
+    `- "near" is the id of a settlement on the map. A settlement you add stands out from it. Any other place belongs to it: "far" "in" for one inside its streets (an inn, a temple), else out in the land around it (a mine, a ruin, a shrine).`,
+    `- "direction" is one of north, northeast, east, southeast, south, southwest, west, northwest. "far" is one of in, close, day, distant.`,
+    `- "size" (settlements only) is a size id, "tags" are tag ids, "prosperity" (settlements only) is poor, modest or rich. "note" is one line of at most 240 characters on what it is.`,
+    `- Every place has a proper name of its own that no other place has.`,
+  ],
+  town: () => [
+    `Return {"plan": {...}} with how the town is built. Every field may be left out: leave out what the maker does not speak of.`,
+    `- "size": village, town or city. "basis", what it grew up around: ${WORLD_TOWN_BASES.join(", ")}. "ground": hill or flat.`,
+    `- "walled", "cathedral", "university": true or false. "houses", what they are built of: ${WORLD_TOWN_HOUSES.join(", ")}.`,
+    `- "fair": true when a fair stands on its square all year. "stilts": true when it stands on posts over water (never a city).`,
+  ],
+  quests: () => [
+    `Return {"quests": [{"id", "title", "summary", "main", "companion", "from", "place", "after", "begins", "steps", "reward", "fails"}]}.`,
+    `- "id" is q1, q2 and so on, new ids that no quest in the list has. "title" at most 80 characters. "summary" is what it is about, as the player's quest log says it, at most 300 characters. Never give away a secret in it.`,
+    `- "main": true for the main questline only. "companion": the id of the person whose own quest it is, only for a companion's quest. "from": the id of who gives it. "place": the id of where.`,
+    `- "after" lists ids of quests that must be done first, from your own or the list. A questline is quests that each come after the one before. Leave it out for a quest open from the start.`,
+    `- "begins": {"on": "gm"} for a quest someone offers in play. Leave it out for one that begins by itself once what comes before it is done.`,
+    `- "steps": 1 to 8, each {"text", "done", "tell"}. "text" is what to do, at most 200 characters. "done" is what finishes it, one of: {"on": "arrive", "place": place id}; {"on": "meet", "person": person id}; {"on": "fight", "outcome": "victory", "fight": fight id from the list}; {"on": "gm"} when the Game Master judges it. Use arrive and meet wherever a step is about getting somewhere or finding someone, gm for everything else. "tell" is a secret for the Game Master as the step is finished: what is found, who lies, what happens next.`,
+    `- "reward": a list of {"give": {"item": name, "summary": what it is}}, {"tell": what the Game Master makes happen} or {"recruit": person id} for someone who joins the party. Leave out money: say it in a tell.`,
+    `- "fails", only when the quest can truly be lost: {"on": the same kinds as "done", "tell": what happens then}.`,
+    `- Use only ids from the lists.`,
+  ],
+  knowledge: () => [
+    `Return {"knowledge": [{"person", "keys", "text"}]}: things people know and may say in play.`,
+    `- "person" is the id of who knows it. "keys" are words that bring it up (1 to ${STORY_MAX.knowledgeKeys}). Give a person, or keys, or both: with only keys it is common knowledge.`,
+    `- "text" is what they know, at most 800 characters, told to the Game Master and not to the player: rumours, secrets, lies they believe.`,
+  ],
+  opening: () => [
+    `Return {"intro": {"text"}}: the game's first message, word for word, as the player reads it. Two to five paragraphs, separated by a blank line.`,
+    `- Set the scene where the game starts, with something happening and someone to answer. Speak to the player as "you". Never decide what they do, say or feel. End on a moment that asks for their move.`,
+  ],
+};
+
+export function buildWorldPartPrompt(input: WorldPartInput): { system: string; user: string } {
+  const system = [
+    `You help the maker of a role-playing game's world write one part of it. Write what the maker asks for, in the world as it stands: its tone, its places, its people.`,
+    `Return one JSON object only. No prose around it, no code fences.`,
+    ...SHAPES[input.part](input),
+    ...(input.part === "opening" ? [`- No double braces and no angle brackets.`] : [`- ${TEXT_RULE}`]),
+    `- Write as many as the maker asks for, or 3 when they do not say. Be specific: names, trades, wants and things, never moods.`,
+    ...languageRule(input.language),
+  ].join("\n");
+  const place = input.place && input.game.world.places.find((each) => each.id === input.place);
+  const user = [
+    worldWords(input),
+    ``,
+    ...(place ? [`This is about ${place.name} (${place.id}).`] : []),
+    `The maker asks: ${input.ask}`,
+  ].join("\n");
+  return { system, user };
+}
+
+export function worldPartRepairPrompt(issues: string[]): string {
+  return [
+    `That was refused for these reasons:`,
+    ...issues.slice(0, 20).map((issue) => `- ${issue}`),
+    `Return the whole corrected JSON object.`,
+  ].join("\n");
+}
+
+type Row = Record<string, unknown>;
+const isRow = (value: unknown): value is Row => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+/** Only the keys asked for, without the empty ones a model fills a shape out with. */
+function only(row: Row, keys: readonly string[]): Row {
+  return Object.fromEntries(
+    keys.flatMap((key) => {
+      const value = row[key];
+      return value === undefined ||
+        value === null ||
+        value === "" ||
+        (Array.isArray(value) && !value.length) ||
+        (key === "main" && value !== true)
+        ? []
+        : [[key, value]];
+    }),
+  );
+}
+const listOf = (data: unknown, key: string): Row[] | null => {
+  const list = isRow(data) ? data[key] : null;
+  return Array.isArray(list) && list.length && list.every(isRow) ? (list as Row[]) : null;
+};
+
+/** The edit layer with something added, read and checked; the issues are the edit layer's own. */
+function checkedEdits(
+  game: GameWorld,
+  change: Partial<WorldEdits>,
+): { ok: true; edits: WorldEdits } | { ok: false; issues: string[] } {
+  const parsed = worldEditsSchema.safeParse({ editsVersion: 1, ...game.edits, ...change });
+  if (!parsed.success)
+    return { ok: false, issues: parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`) };
+  const issues = worldEditIssues(game, parsed.data);
+  return issues.length ? { ok: false, issues } : { ok: true, edits: parsed.data };
+}
+
+const DIRECTIONS: Record<string, [number, number]> = {
+  north: [0, -1],
+  northeast: [0.7, -0.7],
+  east: [1, 0],
+  southeast: [0.7, 0.7],
+  south: [0, 1],
+  southwest: [-0.7, 0.7],
+  west: [-1, 0],
+  northwest: [-0.7, -0.7],
+};
+const DISTANCES: Record<string, number> = { close: 2, day: 5, distant: 10 };
+
+/** The land cell nearest to where a place was asked for, clear of every other place. */
+function cellFor(
+  game: GameWorld,
+  from: { x: number; y: number },
+  direction: unknown,
+  far: unknown,
+  taken: Array<{ x: number; y: number }>,
+  apart: number,
+): { x: number; y: number } | null {
+  const [dx, dy] = DIRECTIONS[String(direction)] ?? [1, 0];
+  const reach = DISTANCES[String(far)] ?? DISTANCES.close!;
+  const target = { x: from.x + dx * reach, y: from.y + dy * reach };
+  const { width, height, ground, terrain } = game.world;
+  const entries = worldTerrainEntries(game.kit);
+  const kinds = terrain.map((id) => entries.find((entry) => entry.id === id)?.kind ?? "open");
+  let best: { x: number; y: number } | null = null;
+  let least = Infinity;
+  for (let y = 1; y < height - 1; y++)
+    for (let x = 1; x < width - 1; x++) {
+      if (kinds[parseInt(ground[y * width + x]!, 36)] !== "open") continue;
+      const away = Math.hypot(x - target.x, y - target.y);
+      if (away >= least || taken.some((each) => Math.hypot(each.x - x, each.y - y) < apart)) continue;
+      least = away;
+      best = { x, y };
+    }
+  return best;
+}
+
+type Read = { ok: true; value: WorldPartWritten } | { ok: false; issues: string[] };
+
+function readPeople(input: WorldPartInput, rows: Row[]): Read {
+  const next = new Map<string, number>();
+  for (const { id, placeId } of input.game.edits?.addedPeople ?? [])
+    next.set(placeId, Math.max(next.get(placeId) ?? 0, Number(id.slice(id.lastIndexOf("-e") + 2)) || 0));
+  const fresh = rows.map((row) => {
+    const placeId = String(row.place ?? input.place ?? "");
+    const n = (next.get(placeId) ?? 0) + 1;
+    next.set(placeId, n);
+    return {
+      id: `${placeId}-e${n}`,
+      placeId,
+      ...only(row, ["name", "role", "sex", "years", "look", "manner", "leads"]),
+    };
+  });
+  const checked = checkedEdits(input.game, {
+    addedPeople: [...(input.game.edits?.addedPeople ?? []), ...fresh] as WorldEdits["addedPeople"],
+  });
+  return checked.ok ? { ok: true, value: { people: checked.edits.addedPeople!.slice(-fresh.length) } } : checked;
+}
+
+function readPlaces(input: WorldPartInput, rows: Row[]): Read {
+  const { game } = input;
+  const depth = settlementDepth(game);
+  const places = new Map(game.world.places.map((place) => [place.id, place]));
+  const taken = game.world.places.filter((place) => place.depth >= depth).map((place) => place.at);
+  let n = Math.max(0, ...(game.edits?.added ?? []).map((each) => Number(each.id.slice(1)) || 0));
+  const issues: string[] = [];
+  const fresh: Row[] = [];
+  for (const row of rows) {
+    const name = String(row.name ?? "a place");
+    const at = game.kit.layers.findIndex((layer) => layer.id === row.layer);
+    const near = places.get(String(row.near ?? input.place ?? game.world.startId));
+    if (at < depth) issues.push(`"${name}": no layer "${String(row.layer)}" to add a place in.`);
+    else if (!near || near.depth !== depth) issues.push(`"${name}": "near" must be the id of a settlement.`);
+    else {
+      const settlement = at === depth;
+      const inside = !settlement && (row.far === "in" || row.far === undefined);
+      const cell = inside ? near.at : cellFor(game, near.at, row.direction, row.far, taken, settlement ? 2 : 1);
+      if (!cell) {
+        issues.push(`"${name}": there is no free land near ${near.name}.`);
+        continue;
+      }
+      if (!inside) taken.push(cell);
+      fresh.push({
+        id: `e${++n}`,
+        ...only(
+          row,
+          settlement ? ["name", "layer", "size", "tags", "note", "prosperity"] : ["name", "layer", "tags", "note"],
+        ),
+        ...(settlement ? (near.parentId ? { parentId: near.parentId } : {}) : { parentId: near.id }),
+        at: { x: cell.x, y: cell.y },
+      });
+    }
+  }
+  if (issues.length) return { ok: false, issues };
+  const checked = checkedEdits(game, {
+    added: [...(game.edits?.added ?? []), ...fresh] as WorldEdits["added"],
+  });
+  return checked.ok ? { ok: true, value: { places: checked.edits.added!.slice(-fresh.length) } } : checked;
+}
+
+function readTown(input: WorldPartInput, data: unknown): Read {
+  const plan = isRow(data) && isRow(data.plan) ? data.plan : null;
+  if (!plan || !input.place) return { ok: false, issues: ['Return {"plan": {...}}.'] };
+  const written = only(plan, [
+    "size",
+    "basis",
+    "ground",
+    "walled",
+    "cathedral",
+    "university",
+    "houses",
+    "fair",
+    "stilts",
+  ]);
+  const others = (input.game.edits?.towns ?? []).filter((each) => each.settlement !== input.place);
+  const checked = checkedEdits(input.game, {
+    towns: [...others, { settlement: input.place, plan: written }] as WorldEdits["towns"],
+  });
+  return checked.ok ? { ok: true, value: { plan: checked.edits.towns!.at(-1)!.plan ?? {} } } : checked;
+}
+
+const blankStory = { storyVersion: 1 as const };
+
+function readQuests(input: WorldPartInput, rows: Row[]): Read {
+  const had = input.story?.quests ?? [];
+  const taken = new Set(had.map((quest) => quest.id));
+  // Every new quest gets a free id of its own, and what comes after it follows the new name.
+  const renamed = new Map<string, string>();
+  let n = 0;
+  const ids = rows.map((row, at) => {
+    do n++;
+    while (taken.has(`q${n}`));
+    renamed.set(String(row.id ?? `q${at + 1}`), `q${n}`);
+    return `q${n}`;
+  });
+  const fresh = rows.map((row, at) => {
+    const quest = only(row, ["title", "summary", "main", "companion", "from", "place", "begins", "reward"]);
+    const after = (Array.isArray(row.after) ? row.after : row.after ? [row.after] : []).map(String);
+    const fails = isRow(row.fails) ? row.fails : null;
+    // Written either as the trigger itself or with it under "on".
+    const failsOn = fails && (isRow(fails.on) ? fails.on : only(fails, ["on", "place", "person", "outcome", "fight"]));
+    return {
+      id: ids[at],
+      ...quest,
+      ...(after.length ? { after: after.map((id) => renamed.get(id) ?? id) } : {}),
+      steps: (Array.isArray(row.steps) ? row.steps.filter(isRow) : []).map((step) =>
+        only(step, ["text", "done", "tell"]),
+      ),
+      ...(failsOn ? { fails: { on: failsOn, ...only(fails!, ["tell"]) } } : {}),
+    };
+  });
+  const checked = checkStoryScript(input.game, { ...blankStory, ...input.story, quests: [...had, ...fresh] });
+  return checked.ok ? { ok: true, value: { quests: checked.story.quests.slice(-fresh.length) } } : checked;
+}
+
+function readKnowledge(input: WorldPartInput, rows: Row[]): Read {
+  const had = input.story?.knowledge ?? [];
+  const taken = new Set(had.map((known) => known.id));
+  let n = 0;
+  const fresh = rows.map((row) => {
+    do n++;
+    while (taken.has(`known-${n}`));
+    return { id: `known-${n}`, ...only(row, ["person", "keys", "text"]) };
+  });
+  const checked = checkStoryScript(input.game, { ...blankStory, ...input.story, knowledge: [...had, ...fresh] });
+  return checked.ok ? { ok: true, value: { knowledge: checked.story.knowledge.slice(-fresh.length) } } : checked;
+}
+
+function readOpening(input: WorldPartInput, data: unknown): Read {
+  const text = isRow(data) && isRow(data.intro) ? data.intro.text : null;
+  if (typeof text !== "string" || !text.trim()) return { ok: false, issues: ['Return {"intro": {"text": "..."}}.'] };
+  const checked = checkStoryScript(input.game, {
+    ...blankStory,
+    ...input.story,
+    intro: { mode: "defined", ...input.story?.intro, text: text.trim() },
+  });
+  return checked.ok ? { ok: true, value: { intro: checked.story.intro! } } : checked;
+}
+
+/** What the model wrote, read and checked against the world; or why not, in words it can correct it by. */
+export function readWrittenWorldPart(input: WorldPartInput, data: unknown): Read {
+  if (input.part === "town") return readTown(input, data);
+  if (input.part === "opening") return readOpening(input, data);
+  const rows = listOf(data, input.part);
+  if (!rows) return { ok: false, issues: [`Return {"${input.part}": [...]} with at least one entry.`] };
+  if (input.part === "people") return readPeople(input, rows);
+  if (input.part === "places") return readPlaces(input, rows);
+  return input.part === "quests" ? readQuests(input, rows) : readKnowledge(input, rows);
+}
+
+/** The world with the maker's changes, saved or not, and their story as it stands: what a part is written into. */
+export function worldPartDraft(
+  game: GameWorld,
+  edits: unknown,
+  story: unknown,
+): { ok: true; game: GameWorld; story: StoryScript | null } | { ok: false; error: string } {
+  let edited = game;
+  if (edits != null) {
+    const parsed = worldEditsSchema.safeParse(edits);
+    const issues = parsed.success
+      ? worldEditIssues(game, parsed.data)
+      : parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`);
+    if (!parsed.success || issues.length) return { ok: false, error: `Fix your changes first: ${issues[0]}` };
+    const { edits: _edits, world: _world, frozen: _frozen, compiled: _compiled, ...inputs } = game;
+    edited = { ...inputs, edits: parsed.data, world: compileGameWorld({ ...inputs, edits: parsed.data }) };
+  }
+  if (story == null) return { ok: true, game: edited, story: null };
+  const checked = checkStoryScript(edited, story);
+  return checked.ok
+    ? { ok: true, game: edited, story: checked.story }
+    : { ok: false, error: `Finish or fix your story first: ${checked.issues[0]}` };
+}

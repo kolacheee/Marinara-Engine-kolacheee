@@ -72,6 +72,8 @@ export interface Hd2dTownOptions {
   debug?: boolean;
   /** Pieces a maker put down (WorldTown.pieces). */
   pieces?: WorldTown["pieces"] | null;
+  /** Buildings drawn from the player's asset packs because one was made for them by name: [door key, piece] (ownBuildings of town-index). */
+  ownBuildings?: Iterable<readonly [string, string]> | null;
   /** The town lent to a world maker: a free camera, nobody walking, and a click says what it was on. */
   editor?: { onPick?: (at: Hd2dPicked) => void } | null;
   zoom?: number;

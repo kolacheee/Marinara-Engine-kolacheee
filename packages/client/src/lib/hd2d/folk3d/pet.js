@@ -1,6 +1,7 @@
 // @ts-nocheck
 // The tamed beast that keeps to its tamer's side in towns, rooms, dungeons and on the map. Fights place theirs
 // themselves (board3d/fighters.js).
+import { assetPacksReady } from '../../asset-packs.js';
 import * as THREE from 'three';
 
 const { min, max, hypot, atan2, sin, cos } = Math;
@@ -15,7 +16,7 @@ export function petSize(body, long) { const s = new THREE.Box3().setFromBufferAt
 export function follower(pet, { size = 1, close = 1 } = {}) {
   const root = new THREE.Group(); let body = null, gone = false, unit = 1, side = .6, back = .2, x = null, z = 0, y = 0, yaw = 0, heading = 0, speed = 0, last = [0, 0];
   // the bestiary's bodies are only fetched by a party that has a beast
-  import('../../board3d/casting.js').then(({ rolesFor, bodyOf }) => { if (gone) return; const role = rolesFor({ pet }); body = role && bodyOf(role, .5); if (!body) return;
+  Promise.all([import('../../board3d/casting.js'), assetPacksReady()]).then(([{ rolesFor, bodyOf }]) => { if (gone) return; const role = rolesFor({ pet }); body = role && bodyOf(role, .5); if (!body) return;
     const s = petSize(body, role.long * size); unit = s.k; body.root.scale.setScalar(unit); side = (.3 * size + s.wide / 2 + .08) * close; back = max(.1, s.reach * .45); root.add(body.root); }).catch((e) => console.error('[pet]', pet, e));
   return { root,
     /** where its tamer is now, and how high the ground is there */

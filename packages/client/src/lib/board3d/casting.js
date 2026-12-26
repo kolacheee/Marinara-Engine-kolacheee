@@ -1,5 +1,7 @@
 // @ts-nocheck
 // Who stands on the 3D board: which 3D body a fighter of the bestiary, of a party or of a setting gets.
+import { assetModel, assetNamed } from "../asset-packs.js";
+import { ModelBody } from "./model-body.js";
 import { Solo, TAILOR } from "../hd2d/folk3d/folk.js";
 import { creature, CREATURES } from "../hd2d/folk3d/creatures.js";
 import "../hd2d/folk3d/oddities.js";
@@ -665,9 +667,30 @@ const deadOf = (name, kit) =>
       ? "revenant"
       : null;
 
+/** A creature of the player's asset packs: the one made for this name, else the one in place of its bestiary creature. */
+function modelRole(who) {
+  if (!who.pet && (who.png || who.ally)) return null;
+  const model =
+      assetNamed("creature", who.pet ? who.pet.split("~")[0] : who.name) ??
+      (assetModel("creature", who.creature) && who.creature),
+    was = who.pet ? petRole(who.pet) : CAST[who.creature],
+    pet = who.pet && !model && assetModel("creature", was.id) ? was.id : null;
+  if (!model && !pet) return null;
+  return {
+    model: model || pet,
+    beast: true,
+    kind: was?.kind,
+    el: was?.el,
+    size: who.size,
+    ...(who.pet ? { long: was.long } : {}),
+  };
+}
+
 /** What a fighter is drawn as. who: { png (a party member's sheet), creature (bestiary id), name, kit, id }. Null when
  *  there is no 3D body for it yet, and its picture stays. */
 export function rolesFor(who) {
+  const packed = modelRole(who);
+  if (packed) return packed;
   if (who.pet) return petRole(who.pet);
   if (who.png) return isStock(who.png) || readRecipe(who.png) ? { party: who.png } : null;
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
@@ -723,6 +746,7 @@ export function rolesFor(who) {
 }
 /** The figure itself: { root, update(dt, speed), mover, who, dispose, beast } */
 export function bodyOf(role, q) {
+  if (role.model) return ModelBody.of(role.model);
   if (role.party) {
     const I = standIn(role.party);
     return I && I.figure;
