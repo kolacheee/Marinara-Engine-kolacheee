@@ -203,6 +203,7 @@ export { worldNameSex } from "./features/world/person-names.js";
 export * from "./features/world/underground-looks.js";
 export * from "./features/world/spawns.js";
 export * from "./features/world/ruleset-spawns.js";
+export * from "./features/world/ruleset-dungeon.js";
 export * from "./features/world/overused-names.js";
 export * from "./schemas/capability-package.schema.js";
 export * from "./schemas/gm-verb-table.schema.js";

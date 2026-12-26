@@ -26,6 +26,8 @@ import {
   worldRegionSpawnTable,
   worldRoamFoes,
   worldRoamMeet,
+  rulesetToldFoes,
+  worldRollRegionFoes,
   worldRollRulesetFoes,
   worldRulesetEncounterText,
   worldRulesetFoeNames,
@@ -291,51 +293,77 @@ export interface RulesetSpawnGame {
   creatures: WorldWildCreature[];
   difficulty: string;
   partySize: number;
+  /** Set for a ruleset the Engine runs no fights for (or with no bestiary to draw from): the setting whose
+   *  creatures it meets by name, for the Game Master to play with the ruleset's own checks. */
+  told?: MarinaraBestiarySetting;
 }
 
-/** A ruleset game that meets the land's own creatures: a world, a ruleset with combat and a bestiary that
- *  has creatures to meet; never on a dungeon map. Null for every other game. */
+/** The ruleset a game is on with the creatures its own bestiary has, bosses too. Null for a game on none. */
+export async function gameRulesetBestiary(
+  chatMeta: Record<string, any> | null | undefined,
+): Promise<{ definition: RulesetDefinition; packageId: string | null; creatures: WorldWildCreature[] } | null> {
+  if (!chatMeta?.gameRuleset) return null;
+  const resolved = resolveGameRuleset(chatMeta, await loadRulesetRegistry());
+  if (resolved.status !== "ok") return null;
+  const { definition, packageId } = resolved;
+  if (!definition.combat?.threat) return { definition, packageId, creatures: [] };
+  const entries: RulesetCatalogEntriesById = {};
+  for (const catalog of definition.catalogs ?? []) {
+    if (catalog.holds !== "creatures") continue;
+    try {
+      const read = await loadRulesetCatalogEntries(packageId, definition, catalog);
+      if (read.ok) entries[catalog.id] = read.entries;
+    } catch (error) {
+      logger.warn(error, "[game/region] Could not read bestiary %s of %s", catalog.id, definition.id);
+    }
+  }
+  return { definition, packageId, creatures: worldWildCreatures(entries, true) };
+}
+
+/** How many of a ruleset game's party there are to meet anything. */
+export const gameRulesetPartySize = (chatMeta: Record<string, any>) =>
+  Math.max(1, activeGamePartyCards(chatMeta).length || activeGamePartyIds(chatMeta).length + 1);
+
+/** A ruleset game that meets the land's own creatures: a world and creatures to
+ *  meet, its bestiary's or, with none, the setting's by name; never on a dungeon map. Null for every other game. */
 export async function rulesetSpawnGame(
   game: GameWorld | null | undefined,
   chatMeta: Record<string, any> | null | undefined,
   replies: readonly string[] = [],
 ): Promise<RulesetSpawnGame | null> {
   if (!game || !chatMeta?.gameRuleset || gameDungeonMapFromMetadata(chatMeta) !== null) return null;
-  const resolved = resolveGameRuleset(chatMeta, await loadRulesetRegistry());
-  if (resolved.status !== "ok" || !resolved.definition.combat?.threat) return null;
-  const entries: RulesetCatalogEntriesById = {};
-  for (const catalog of resolved.definition.catalogs ?? []) {
-    if (catalog.holds !== "creatures") continue;
-    try {
-      const read = await loadRulesetCatalogEntries(resolved.packageId, resolved.definition, catalog);
-      if (read.ok) entries[catalog.id] = read.entries;
-    } catch (error) {
-      logger.warn(error, "[game/region] Could not read bestiary %s of %s", catalog.id, resolved.definition.id);
-    }
-  }
-  const creatures = worldWildCreatures(entries);
-  if (!creatures.length) return null;
+  const bestiary = await gameRulesetBestiary(chatMeta);
+  if (!bestiary) return null;
+  const creatures = bestiary.creatures.filter((one) => !one.boss);
+  const told = creatures.length ? null : marinaraGameBestiarySetting(chatMeta);
+  if (!creatures.length && !told) return null;
   const setup = chatMeta.gameSetupConfig as Record<string, unknown> | undefined;
-  const cards = activeGamePartyCards(chatMeta).length;
   return {
     game: worldWithStoryBands(game, replies),
-    definition: resolved.definition,
+    definition: bestiary.definition,
     creatures,
     difficulty: normalizeGameDifficulty(setup?.difficulty),
-    partySize: Math.max(1, cards || activeGamePartyIds(chatMeta).length + 1),
+    partySize: gameRulesetPartySize(chatMeta),
+    ...(told ? { told } : {}),
   };
 }
 
-const rulesetFoesAt = (spawns: RulesetSpawnGame, at: WorldCell, random: () => number) =>
-  worldRollRulesetFoes({
-    game: spawns.game,
+const rulesetFoesAt = (spawns: RulesetSpawnGame, at: WorldCell, random: () => number): WorldRulesetEncounter | null => {
+  const { game, told, difficulty, partySize } = spawns;
+  if (told) {
+    const met = worldRollRegionFoes({ game, at, setting: told, difficulty, partySize, random });
+    return met && { ...met, foes: rulesetToldFoes(told, met.foes) };
+  }
+  return worldRollRulesetFoes({
+    game,
     at,
     definition: spawns.definition,
     creatures: spawns.creatures,
-    difficulty: spawns.difficulty,
-    partySize: spawns.partySize,
+    difficulty,
+    partySize,
     random,
   });
+};
 
 /** The creatures a roam meets at a cell (seeded by the roam: told again, the same ones). */
 export function rulesetRoamFoes(spawns: RulesetSpawnGame, roamId: string, at: WorldCell) {
@@ -365,7 +393,7 @@ export function rulesetWalkEncounter(spawns: RulesetSpawnGame, walk: WorldWalk):
 /** The walk line's addition for a ruleset game: the meeting on the way, for the Game Master to tell. */
 export function rulesetWalkEncounterText(spawns: RulesetSpawnGame, walk: WorldWalk): string {
   const met = rulesetWalkEncounter(spawns, walk);
-  return met ? worldRulesetEncounterText(spawns.game, met) : "";
+  return met ? worldRulesetEncounterText(spawns.game, met, !!spawns.told) : "";
 }
 
 /** The meeting a ruleset fight's setup is, when one of the last two Game Master replies told a walk that met
@@ -401,7 +429,7 @@ export async function rulesetWildOpponents(
     chatMeta,
     messages.filter((message) => message.role === "assistant").map((message) => message.content),
   );
-  const meeting = spawns ? rulesetFightMeeting(spawns, messages, chatMeta?.gameRegionWalkFought) : null;
+  const meeting = spawns && !spawns.told ? rulesetFightMeeting(spawns, messages, chatMeta?.gameRegionWalkFought) : null;
   const opponents = meeting ? worldRulesetFoeNames(meeting.met.foes) : [];
   return meeting && opponents.length ? { opponents, walkId: meeting.walkId } : null;
 }

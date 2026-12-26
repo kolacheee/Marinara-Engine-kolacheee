@@ -37,6 +37,10 @@ export interface WorldWildCreature {
   label: string;
   tier: string;
   habitats: readonly MarinaraHabitat[] | null;
+  /** The ruleset's word for what it is (undead, beast), when it has one. */
+  type?: string;
+  /** One of the ruleset's bosses: legendary resistance, a lair or signature actions. */
+  boss?: true;
 }
 
 export interface WorldRulesetEncounter {
@@ -67,19 +71,26 @@ export function worldWildLevel(definition: RulesetDefinition, bandLevel: number)
   return Math.round(low + share * (high - low));
 }
 
-/** The bestiary's creatures that may be met at random. */
-export function worldWildCreatures(entries: RulesetCatalogEntriesById): WorldWildCreature[] {
+/** The bestiary's creatures that may be met at random; with `bosses`, the ones only a dungeon's heart holds too. */
+export function worldWildCreatures(entries: RulesetCatalogEntriesById, bosses = false): WorldWildCreature[] {
   const out: WorldWildCreature[] = [];
   for (const [catalogId, list] of Object.entries(entries))
     for (const entry of list) {
       const creature = entry.creature;
       if (!creature || creature.wild === false) continue;
-      if (creature.legendaryResistance || creature.lairInitiative !== undefined || creature.signaturePoints) continue;
+      const boss = !!(
+        creature.legendaryResistance ||
+        creature.lairInitiative !== undefined ||
+        creature.signaturePoints
+      );
+      if (boss && !bosses) continue;
       out.push({
         ref: `${catalogId}/${entry.id}`,
         label: entry.label,
         tier: creature.tier,
         habitats: creature.habitats ?? null,
+        ...(creature.type ? { type: creature.type } : {}),
+        ...(boss ? { boss: true as const } : {}),
       });
     }
   return out;
@@ -94,6 +105,74 @@ export function worldWildCreaturesAt(
   const here = new Set<string>(worldCellHabitats(game, at));
   const fitting = creatures.filter((creature) => creature.habitats?.some((habitat) => here.has(habitat)));
   return fitting.length ? fitting : creatures.filter((creature) => !creature.habitats);
+}
+
+/** So many of one creature, as an encounter lists them. */
+export const worldRulesetFoesOf = (pick: WorldWildCreature, count: number): WorldRulesetEncounter["foes"] =>
+  Array.from({ length: count }, () => ({ ref: pick.ref, label: pick.label, tier: pick.tier }));
+
+/**
+ * One kind of the creatures given and how many of it, a fight for a party of this level: under the ruleset's
+ * budget when it has one, else on its threat tiers. Null when none of them is on the ruleset's scale.
+ */
+export function worldRulesetPack(input: {
+  definition: RulesetDefinition;
+  living: readonly WorldWildCreature[];
+  level: number;
+  difficulty?: string | null;
+  partySize: number;
+  random: () => number;
+}): { pick: WorldWildCreature; count: number; beyond?: true } | null {
+  const { definition, level, random } = input;
+  const members = Math.max(1, input.partySize);
+  const tiers = definition.combat?.threat?.tiers ?? [];
+  const rung = (id: string) => tiers.findIndex((tier) => tier.id === id);
+  const living = input.living.filter((one) => rung(one.tier) >= 0);
+  if (!living.length) return null;
+  const difficulty = (
+    ["casual", "normal", "hard", "brutal"].includes(String(input.difficulty)) ? input.difficulty : "normal"
+  ) as GameDifficulty;
+  const budget = rulesetEncounterBudget(definition, Array(members).fill(level), difficulty);
+  const worthOf = (tier: string, count: number) => rulesetFightWorth(definition, Array(count).fill(tier), members);
+  let pick: WorldWildCreature | undefined;
+  let count = 1;
+  let beyond = false;
+  if (budget && budget.worth > 0) {
+    // Under the budget, and not so far under it that the party would not notice (a rat for heroes).
+    const fits = living.filter((one) => {
+      const worth = worthOf(one.tier, 1);
+      return worth > 0 && worth <= budget.worth;
+    });
+    const real = fits.filter((one) => worthOf(one.tier, 1) * PACK_MAX >= budget.worth / 4);
+    const pool = real.length ? real : fits;
+    if (!pool.length) {
+      // Everything living here is beyond the party: the weakest of it comes alone.
+      pick = [...living].sort((a, b) => rung(a.tier) - rung(b.tier))[0];
+      // Not even the hardest fight the ruleset asks of them.
+      beyond = !!pick && worthOf(pick.tier, 1) > budget.bossWorth;
+    } else {
+      pick = pool[Math.floor(random() * pool.length)]!;
+      let most = 1;
+      while (most < PACK_MAX && worthOf(pick.tier, most + 1) <= budget.worth) most++;
+      count = Math.max(1, Math.ceil(most / 2) + Math.floor(random() * (most - Math.ceil(most / 2) + 1)));
+    }
+  } else {
+    // No budget: the tier whose place on the threat scale matches the level's place on the land's scale,
+    // or the nearest below it that anything here has.
+    const [low, high] = worldWildLevels(definition);
+    const share = high > low ? (level - low) / (high - low) : 0;
+    const target = Math.round(share * (tiers.length - 1));
+    const below = living.filter((one) => rung(one.tier) <= target);
+    const top = below.length ? Math.max(...below.map((one) => rung(one.tier))) : -1;
+    const near = top >= 0 ? living.filter((one) => rung(one.tier) >= top - 1 && rung(one.tier) <= top) : [];
+    const weakest = Math.min(...living.map((one) => rung(one.tier)));
+    const pool = near.length ? near : living.filter((one) => rung(one.tier) === weakest);
+    pick = pool[Math.floor(random() * pool.length)]!;
+    beyond = rung(pick.tier) > target + 1;
+    // Weaker than the land: a few of them; as strong: one or two.
+    count = rung(pick.tier) < target ? 2 + Math.floor(random() * 3) : 1 + Math.floor(random() * 2);
+  }
+  return pick ? { pick, count, ...(beyond ? { beyond: true as const } : {}) } : null;
 }
 
 /**
@@ -113,57 +192,21 @@ export function worldRollRulesetFoes(input: {
   const band = worldRegionBand(input.game, input.at, input.difficulty);
   const landLevel = band.low + Math.floor(random() * (band.high - band.low + 1));
   const level = worldWildLevel(definition, landLevel);
-  const members = Math.max(1, input.partySize);
-  const tiers = definition.combat?.threat?.tiers ?? [];
-  const rung = (id: string) => tiers.findIndex((tier) => tier.id === id);
-  const living = worldWildCreaturesAt(input.game, input.at, input.creatures).filter((one) => rung(one.tier) >= 0);
-  if (!living.length) return null;
-  const difficulty = (
-    ["casual", "normal", "hard", "brutal"].includes(String(input.difficulty)) ? input.difficulty : "normal"
-  ) as GameDifficulty;
-  const budget = rulesetEncounterBudget(definition, Array(members).fill(level), difficulty);
-  const worthOf = (tier: string, count: number) => rulesetFightWorth(definition, Array(count).fill(tier), members);
-  let pick: WorldWildCreature | undefined;
-  let count = 1;
-  if (budget && budget.worth > 0) {
-    // Under the budget, and not so far under it that the party would not notice (a rat for heroes).
-    const fits = living.filter((one) => {
-      const worth = worthOf(one.tier, 1);
-      return worth > 0 && worth <= budget.worth;
-    });
-    const real = fits.filter((one) => worthOf(one.tier, 1) * PACK_MAX >= budget.worth / 4);
-    const pool = real.length ? real : fits;
-    if (!pool.length) {
-      // Everything living here is beyond the party: the weakest of it comes alone.
-      pick = [...living].sort((a, b) => rung(a.tier) - rung(b.tier))[0];
-    } else {
-      pick = pool[Math.floor(random() * pool.length)]!;
-      let most = 1;
-      while (most < PACK_MAX && worthOf(pick.tier, most + 1) <= budget.worth) most++;
-      count = Math.max(1, Math.ceil(most / 2) + Math.floor(random() * (most - Math.ceil(most / 2) + 1)));
-    }
-  } else {
-    // No budget: the tier whose place on the threat scale matches the level's place on the land's scale,
-    // or the nearest below it that anything here has.
-    const [low, high] = worldWildLevels(definition);
-    const share = high > low ? (level - low) / (high - low) : 0;
-    const target = Math.round(share * (tiers.length - 1));
-    const below = living.filter((one) => rung(one.tier) <= target);
-    const top = below.length ? Math.max(...below.map((one) => rung(one.tier))) : -1;
-    const near = top >= 0 ? living.filter((one) => rung(one.tier) >= top - 1 && rung(one.tier) <= top) : [];
-    const weakest = Math.min(...living.map((one) => rung(one.tier)));
-    const pool = near.length ? near : living.filter((one) => rung(one.tier) === weakest);
-    pick = pool[Math.floor(random() * pool.length)]!;
-    // Weaker than the land: a few of them; as strong: one or two.
-    count = rung(pick.tier) < target ? 2 + Math.floor(random() * 3) : 1 + Math.floor(random() * 2);
-  }
-  if (!pick) return null;
+  const met = worldRulesetPack({
+    definition,
+    living: worldWildCreaturesAt(input.game, input.at, input.creatures),
+    level,
+    difficulty: input.difficulty,
+    partySize: input.partySize,
+    random,
+  });
+  if (!met) return null;
   return {
     at: input.at,
     look: worldCellLook(input.game, input.at),
     band,
     level,
-    foes: Array.from({ length: count }, () => ({ ref: pick!.ref, label: pick!.label, tier: pick!.tier })),
+    foes: worldRulesetFoesOf(met.pick, met.count),
   };
 }
 
@@ -172,6 +215,16 @@ export function worldRulesetFoeLines(foes: WorldRulesetEncounter["foes"]): strin
   const groups = new Map<string, number>();
   for (const foe of foes) groups.set(foe.label, (groups.get(foe.label) ?? 0) + 1);
   return [...groups].map(([label, count]) => (count > 1 ? `${count} × ${label}` : label));
+}
+
+/** The same with how strong each is, for a ruleset whose fights the Game Master tells. */
+export function worldRulesetToldLines(foes: WorldRulesetEncounter["foes"]): string[] {
+  const groups = new Map<string, number>();
+  for (const foe of foes) {
+    const line = `${foe.label} (${foe.tier})`;
+    groups.set(line, (groups.get(line) ?? 0) + 1);
+  }
+  return [...groups].map(([line, count]) => (count > 1 ? `${count} × ${line}` : line));
 }
 
 /** Names for the fight, one per foe: alike ones lettered (Wolf A, Wolf B). */
@@ -190,11 +243,21 @@ export function worldRulesetFoeNames(foes: WorldRulesetEncounter["foes"]): Array
 }
 
 /** What the Game Master is told of the creatures the land brought: where, who, and that it may not change them. */
-export function worldRulesetEncounterText(game: WorldBandGame, encounter: WorldRulesetEncounter): string {
+export function worldRulesetEncounterText(
+  game: WorldBandGame,
+  encounter: WorldRulesetEncounter,
+  /** The ruleset has no fights the Engine runs: the Game Master plays the meeting with its checks. */
+  told = false,
+): string {
   const near = worldNearestSettlement(game, encounter.at);
   const { world } = game;
   const ground = worldGroundCells(world)[Math.round(encounter.at.y) * world.width + Math.round(encounter.at.x)];
   const label = game.kit.terrain?.find((entry) => entry.id === world.terrain[ground ?? -1])?.label ?? encounter.look;
+  if (told)
+    return [
+      `On the way, in the ${label.toLowerCase()}${near ? ` near ${near.name}` : ""}, the party meets what lives there: ${worldRulesetToldLines(encounter.foes).join(", ")}.`,
+      `Tell the meeting as part of the journey and let the party choose: talk, slip past, run or fight, with this game's own checks and consequences and in its tone. Use no [combat] tag. There are exactly ${encounter.foes.length} of them: do not add or swap them.`,
+    ].join(" ");
   return [
     `On the way, in the ${label.toLowerCase()}${near ? ` near ${near.name}` : ""}, the party meets the land's own creatures: ${worldRulesetFoeLines(encounter.foes).join(", ")}.`,
     `They are what lives here: tell the meeting as part of the journey and start the fight with a [combat] tag naming them. There are exactly ${encounter.foes.length} of them: tell no more and no fewer. Do not add or swap them.`,

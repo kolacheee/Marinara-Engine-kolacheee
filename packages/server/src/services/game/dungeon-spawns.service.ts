@@ -1,6 +1,7 @@
 // Dungeon spawns in a game (location spawns, 2026-11-13): the site of the map the party is on, its areas'
 // foes now, and what the game keeps of it (its band, set the first time the party went in, and what the
-// party cleared). Only Classic Marinara games without a ruleset have them: the rosters are bestiary foes.
+// party cleared). Classic Marinara games fight the Engine's bestiary there; a ruleset game meets its own
+// ruleset's creatures (`rulesetDungeon`), in the same areas, cleared and filled again by the same rules.
 
 import {
   activeGamePartyCards,
@@ -19,12 +20,20 @@ import {
   gameDungeonSitesFromMetadata,
   gameDungeonSitesWith,
   dungeonSiteAfterWin,
+  marinaraEnemyFamily,
+  marinaraEnemyName,
   marinaraGameBestiarySetting,
   normalizeGameDifficulty,
   readMarinaraCardProgression,
+  rulesetDungeonCast,
+  rulesetDungeonFoes,
+  rulesetToldFoes,
   worldHistory,
   worldPlaceByName,
   worldRegionBand,
+  worldRulesetFoeLines,
+  worldRulesetFoeNames,
+  worldRulesetToldLines,
   worldWithStoryBands,
   worldSiteAnchor,
   worldCellHabitats,
@@ -37,9 +46,11 @@ import {
   type GameWorld,
   type MarinaraBestiarySetting,
   type MarinaraEncounterFoe,
+  type WorldRulesetEncounter,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { gameRepliesBefore } from "./game-market.service.js";
+import { gameRulesetBestiary, gameRulesetPartySize } from "./region-spawns.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 
 export interface DungeonSiteHere {
@@ -53,13 +64,14 @@ export interface DungeonSiteHere {
   fresh: boolean;
 }
 
-/** The setting whose bestiary a game's dungeons draw from, or null for a game they have none in (no
- *  Classic classes, or a ruleset of its own). */
+/** The setting whose bestiary a game's dungeons draw from, or null for a game they have none in (a Legacy
+ *  game). A ruleset game's site is laid out by it too; `rulesetDungeon` then says which of the ruleset's own
+ *  creatures stand there. */
 export function dungeonSpawnSetting(
   meta: Record<string, unknown>,
   setup: Record<string, unknown> | null | undefined,
 ): MarinaraBestiarySetting | null {
-  if (setup?.marinaraClasses !== true || meta.gameRuleset) return null;
+  if (setup?.marinaraClasses !== true && !meta.gameRuleset) return null;
   return marinaraGameBestiarySetting({ ...meta, gameSetupConfig: setup });
 }
 
@@ -178,6 +190,89 @@ export function dungeonFoesHere(
   if (!area) return null;
   const foes = dungeonAreaFoesNow(area, here.site, here.setting, here.state, today);
   return foes.length ? { area, foes } : null;
+}
+
+/** A ruleset game's own creatures in a site: how the holders are called, and who stands in an area. */
+export interface RulesetDungeon {
+  holder: string;
+  /** The Engine runs no fights for the ruleset: the Game Master plays the meetings with its checks. */
+  told: boolean;
+  foes: (area: DungeonArea, foes: readonly MarinaraEncounterFoe[]) => WorldRulesetEncounter["foes"];
+}
+
+/** The ruleset's own creatures for the site the party is in; null for a game on no ruleset. */
+export async function rulesetDungeon(
+  meta: Record<string, unknown>,
+  here: DungeonSiteHere,
+): Promise<RulesetDungeon | null> {
+  const bestiary = await gameRulesetBestiary(meta);
+  if (!bestiary) return null;
+  const setup = meta.gameSetupConfig as Record<string, unknown> | undefined;
+  const source = {
+    definition: bestiary.definition,
+    creatures: bestiary.creatures,
+    partySize: gameRulesetPartySize(meta),
+    difficulty: normalizeGameDifficulty(setup?.difficulty),
+  };
+  const seed = here.map.siteSeed ?? here.map.seed;
+  const cast = rulesetDungeonCast(source, here.site, seed);
+  if (cast)
+    return {
+      holder: cast.holder.label,
+      told: false,
+      foes: (area, foes) => rulesetDungeonFoes(source, cast, here.site, area, foes, seed),
+    };
+  const family = marinaraEnemyFamily(here.site.holder);
+  return {
+    holder: (family && marinaraEnemyName(family, here.setting, here.site.band.low)) ?? here.site.holder,
+    told: true,
+    foes: (_area, foes) => rulesetToldFoes(here.setting, foes),
+  };
+}
+
+/** The words the Game Master is told a ruleset's site in (`dungeonSpawnPromptText`'s `cast`). */
+export function rulesetDungeonWords(dungeon: RulesetDungeon) {
+  return {
+    holder: dungeon.holder,
+    told: dungeon.told,
+    words: (area: DungeonArea, foes: readonly MarinaraEncounterFoe[]) => {
+      const here = dungeon.foes(area, foes);
+      return (dungeon.told ? worldRulesetToldLines(here) : worldRulesetFoeLines(here)).join(", ");
+    },
+  };
+}
+
+/** The opponents of a ruleset fight that breaks out in a held area, as the fight names them, with the area to
+ *  clear when it is won. Null out of a site, in an empty area, and for a ruleset the Engine runs no fights for. */
+export async function rulesetDungeonOpponents(
+  meta: Record<string, unknown>,
+  here: DungeonSiteHere | null,
+): Promise<{ opponents: Array<{ name: string; creature: string }>; fight: GameDungeonFight } | null> {
+  const held = here && dungeonFoesHere(here, gameDay(meta));
+  if (!here || !held) return null;
+  const dungeon = await rulesetDungeon(meta, here);
+  if (!dungeon || dungeon.told) return null;
+  const opponents = worldRulesetFoeNames(dungeon.foes(held.area, held.foes));
+  return opponents.length ? { opponents, fight: { key: here.key, area: held.area.area } } : null;
+}
+
+/** `[site: cleared]`: the story settled the area the party stands in, in a game whose fights it tells. */
+export function dungeonClearedPatch(meta: Record<string, unknown>): Record<string, unknown> {
+  if (!meta.gameRuleset) return {};
+  const here = dungeonSiteHere({
+    meta,
+    setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
+    world: null,
+  });
+  const held = here && !here.fresh ? dungeonFoesHere(here, gameDay(meta)) : null;
+  if (!here || !held) return {};
+  return {
+    gameDungeonSites: gameDungeonSitesWith(
+      gameDungeonSitesFromMetadata(meta),
+      here.key,
+      dungeonSiteAfterWin(here.state, here.site, held.area, gameDay(meta)),
+    ),
+  };
 }
 
 /** The first step of a walk that enters a room where foes are now (guards at their posts, squatters

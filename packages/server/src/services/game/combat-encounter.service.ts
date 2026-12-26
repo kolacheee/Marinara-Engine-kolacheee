@@ -11,6 +11,7 @@ import type {
   RulesetDefinition,
 } from "@marinara-engine/shared";
 import {
+  gameDungeonMapFromMetadata,
   activeGamePartyCards,
   activeGamePartyIds,
   TTS_SETTINGS_KEY,
@@ -80,6 +81,7 @@ import {
 } from "./combat-encounter-prompts.js";
 import {
   dungeonFightPromptText,
+  rulesetDungeonOpponents,
   dungeonFoesHere,
   dungeonSiteHere,
   dungeonSiteReplies,
@@ -347,12 +349,25 @@ export function createCombatEncounters(db: DB) {
               chatMessages as Array<{ role: string; content: string; extra?: unknown }>,
             )
           : null;
-      const wildOpponents = wildMeeting?.opponents ?? null;
+      // One in a held area of a site is with whoever stands there, the ruleset's own creatures too.
+      const siteMeeting =
+        fightRuleset && !storyOpponents && chatMeta && gameDungeonMapFromMetadata(chatMeta)
+          ? await rulesetDungeonOpponents(
+              chatMeta,
+              dungeonSiteHere({
+                meta: chatMeta,
+                setup: setupConfig,
+                world: await loadGameWorld(db, chatId, chatMeta),
+                replies: await dungeonSiteReplies(db, chatId, chatMeta),
+              }),
+            )
+          : null;
+      const wildOpponents = wildMeeting?.opponents ?? siteMeeting?.opponents ?? null;
       if (wildOpponents?.length) {
         prompt.push({
           role: "user",
           content: [
-            "This fight is the meeting on the way the story just told. Its enemies are exactly these, in this order, with these names:",
+            `This fight is ${siteMeeting ? "with those who stand here" : "the meeting on the way the story just told"}. Its enemies are exactly these, in this order, with these names:`,
             ...wildOpponents.map((each) => `- ${each.name} (creature: ${each.creature})`),
             "Write no other enemies.",
           ].join("\n"),
@@ -469,7 +484,7 @@ export function createCombatEncounters(db: DB) {
           ),
         };
       }
-      if (wildMeeting && wildOpponents?.length) {
+      if (wildOpponents?.length) {
         combatState = {
           ...combatState,
           enemies: storyFightBlueprintEnemies(
@@ -477,10 +492,10 @@ export function createCombatEncounters(db: DB) {
             (combatState.enemies as Array<Record<string, unknown>>) ?? [],
             true,
           ),
-          encounterKind: "chance",
+          ...(wildMeeting ? { encounterKind: "chance" } : {}),
         };
-        const walkId = wildMeeting.walkId;
-        await chats.patchMetadata(chatId, () => ({ gameRegionWalkFought: walkId }));
+        const walkId = wildMeeting?.walkId;
+        if (walkId) await chats.patchMetadata(chatId, () => ({ gameRegionWalkFought: walkId }));
       }
       // The board follows the place the Game Master described, not the open plains it named or a word
       // that is no scene (an iron arena and an underground cistern were

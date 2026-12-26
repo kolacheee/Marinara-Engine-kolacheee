@@ -153,6 +153,7 @@ import { loadBestiary, loadFightCatalogs, proposedSheetLists } from "./combat-di
 import {
   dungeonFightEndPatch,
   dungeonFoesHere,
+  rulesetDungeonOpponents,
   dungeonSiteHere,
   dungeonSiteReplies,
   gameDay,
@@ -928,6 +929,12 @@ export function createCombatDirectorSessions(
             { metadataQueueHeld: true, touchUpdatedAt: false },
           );
         }
+        // A ruleset fight won in a held area clears it, as a Classic one does above.
+        if (!s.marinara && s.outcome && !previous.state.outcome)
+          await chats.patchMetadata(chatId, (current) => dungeonFightEndPatch(current, s.outcome), {
+            metadataQueueHeld: true,
+            touchUpdatedAt: false,
+          });
         if (s.outcome && !previous.state.outcome && s.place)
           await chats.patchMetadata(chatId, (current) => freedPatch(current, s), {
             metadataQueueHeld: true,
@@ -1079,6 +1086,30 @@ export function createCombatDirectorSessions(
           resolved?.status === "ok" && !(await latestStoryFight(db, input.chatId, meta))
             ? await rulesetWildOpponents(db, input.chatId, meta, await chats.listMessages(input.chatId))
             : null;
+        // In a held area of a site it is whoever stands there; won, the area is cleared.
+        const siteHere =
+          !wild && meta.gameRuleset && meta.gameDungeonMap
+            ? dungeonSiteHere({
+                meta,
+                setup: setup as Record<string, unknown>,
+                world: await loadGameWorld(db, input.chatId, meta),
+                replies: await dungeonSiteReplies(db, input.chatId, meta),
+              })
+            : null;
+        const inSite = await rulesetDungeonOpponents(meta, siteHere);
+        const storyInSite = inSite && !!(await latestStoryFight(db, input.chatId, meta));
+        if (meta.gameRuleset)
+          await chats.patchMetadata(
+            input.chatId,
+            { gameDungeonFight: inSite?.fight ?? null },
+            { touchUpdatedAt: false },
+          );
+        if (inSite && !storyInSite && resolved?.status === "ok")
+          input.enemies = storyFightBlueprintEnemies(
+            inSite.opponents,
+            input.enemies as unknown as Array<Record<string, unknown>>,
+            true,
+          ).map((enemy, index) => ({ ...enemy, id: `site-${index + 1}`, side: "enemy" })) as typeof input.enemies;
         if (wild) {
           const written = input.enemies as unknown as Array<Record<string, unknown>>;
           input.enemies = storyFightBlueprintEnemies(wild.opponents, written, true).map((enemy, index) => ({
@@ -1090,6 +1121,7 @@ export function createCombatDirectorSessions(
         }
         if (
           !wild &&
+          !inSite &&
           resolved?.status === "ok" &&
           resolved.definition.combat?.threat?.budget &&
           !(await latestStoryFight(db, input.chatId, meta))

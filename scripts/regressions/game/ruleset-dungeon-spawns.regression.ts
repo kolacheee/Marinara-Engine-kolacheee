@@ -1,0 +1,112 @@
+/**
+ * Dungeons in ruleset games (2026-12-26): the site is laid out as in any game, and the ruleset's own creatures
+ * stand in it; a ruleset with no fights of its own meets the setting's creatures by name, played by the story.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import {
+  dungeonAreaFoesNow,
+  dungeonAreas,
+  dungeonSiteAfterWin,
+  dungeonSiteFor,
+  dungeonSpawnPromptText,
+  gameDungeonSiteMap,
+  parseRulesetDefinition,
+  readGameDungeonSiteTags,
+  rulesetDungeonCast,
+  rulesetDungeonFoes,
+  rulesetToldFoes,
+  worldRulesetFoeLines,
+  worldRulesetToldLines,
+  worldWildCreatures,
+  type GameDungeonSiteState,
+  type RulesetCatalogEntriesById,
+} from "../../../packages/shared/src/index.js";
+
+const parsed = parseRulesetDefinition(
+  JSON.parse(
+    readFileSync(
+      fileURLToPath(new URL("../../../docs/development/ruleset-5e-2014.example.json", import.meta.url)),
+      "utf8",
+    ),
+  ),
+);
+assert.ok(parsed.ok);
+const definition = parsed.definition;
+const entries: RulesetCatalogEntriesById = {};
+for (const catalog of definition.catalogs ?? [])
+  if (catalog.holds === "creatures") entries[catalog.id] = (catalog as any).entries;
+const creatures = worldWildCreatures(entries, true);
+assert.ok(creatures.length > worldWildCreatures(entries).length || creatures.length > 0);
+const known = new Set(creatures.map((one) => one.ref));
+
+for (const [setId, band] of [
+  ["cave", { low: 1, high: 4 }],
+  ["crypt", { low: 6, high: 12 }],
+  ["ruin", { low: 14, high: 20 }],
+] as const)
+  for (const seed of [3, 41, 977]) {
+    const map = gameDungeonSiteMap({ setId, name: "The Test Hold", siteSeed: seed, id: "m1" })!;
+    assert.ok(map);
+    const site = dungeonSiteFor({ setId, name: "The Test Hold", setting: "high_fantasy", band, seed })!;
+    assert.ok(site);
+    const areas = dungeonAreas(map, site, "high_fantasy");
+    const source = { definition, creatures, partySize: 3, difficulty: "normal" };
+    const cast = rulesetDungeonCast(source, site, seed)!;
+    assert.ok(cast);
+    assert.deepEqual(cast, rulesetDungeonCast(source, site, seed), "the same creatures every time");
+    const state: GameDungeonSiteState = { band, cleared: {} };
+    const foesOf = (area: (typeof areas)[number], now = state) =>
+      rulesetDungeonFoes(source, cast, site, area, dungeonAreaFoesNow(area, site, "high_fantasy", now, 1), seed);
+    let held = 0;
+    for (const area of areas) {
+      const engine = dungeonAreaFoesNow(area, site, "high_fantasy", state, 1);
+      const foes = foesOf(area);
+      assert.equal(foes.length > 0, engine.length > 0, "somebody stands exactly where the site has somebody");
+      assert.ok(foes.length <= 6);
+      for (const foe of foes) assert.ok(known.has(foe.ref), "each is of the ruleset's bestiary");
+      if (foes.length) held++;
+      if (area.role === "heart" && foes.length) {
+        assert.equal(foes[0]!.ref, cast.leader.ref);
+        const after = dungeonSiteAfterWin(state, site, area, 1);
+        assert.equal(foesOf(area, after).length, 0, "won, the heart is empty");
+      }
+    }
+    assert.ok(held > 0);
+    const text = dungeonSpawnPromptText({
+      map,
+      site,
+      areas,
+      state,
+      setting: "high_fantasy",
+      today: 1,
+      cast: {
+        holder: cast.holder.label,
+        told: false,
+        words: (area, foes) =>
+          worldRulesetFoeLines(rulesetDungeonFoes(source, cast, site, area, foes, seed)).join(", "),
+      },
+    });
+    assert.ok(text.includes(cast.holder.label));
+    assert.ok(!/family ids|levels? \d/u.test(text), "none of the Engine's own levels in a ruleset's words");
+    const told = dungeonSpawnPromptText({
+      map,
+      site,
+      areas,
+      state,
+      setting: "high_fantasy",
+      today: 1,
+      cast: {
+        holder: "bandits",
+        told: true,
+        words: (_area, foes) => worldRulesetToldLines(rulesetToldFoes("high_fantasy", foes)).join(", "),
+      },
+    });
+    assert.ok(told.includes("[site: cleared]") && !told.includes("[combat]"));
+    assert.ok(!/level \d/u.test(told));
+  }
+
+assert.deepEqual(readGameDungeonSiteTags("Quiet now. [site: cleared]"), { displaced: false, cleared: true });
+console.log("ruleset dungeon spawns: ok");

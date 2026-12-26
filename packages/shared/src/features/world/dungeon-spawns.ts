@@ -106,7 +106,7 @@ const ORIGIN_OFFSET: Record<DungeonSiteOrigin, number> = {
 const BAND_SPAN = 4;
 
 /** The habitats a kind of place takes its squatters from. */
-const ORIGIN_HABITATS: Record<DungeonSiteOrigin, readonly MarinaraHabitat[]> = {
+export const DUNGEON_ORIGIN_HABITATS: Record<DungeonSiteOrigin, readonly MarinaraHabitat[]> = {
   cave: ["underground"],
   mine: ["underground"],
   crypt: ["ruins", "underground"],
@@ -338,7 +338,7 @@ export function dungeonSiteFor(input: {
     holders = MARINARA_BESTIARY.filter(
       (family) =>
         family.role !== "swarm" &&
-        family.habitats?.some((habitat) => ORIGIN_HABITATS[origin].includes(habitat)) &&
+        family.habitats?.some((habitat) => DUNGEON_ORIGIN_HABITATS[origin].includes(habitat)) &&
         livesAt(family, input.setting, input.band),
     ).map((family) => family.id);
   // A setting with no monsters for the place (a 1920s cave): people who hide there, smugglers and gangs.
@@ -360,7 +360,7 @@ export function dungeonSiteFor(input: {
       family.role !== "leader" &&
       family.role !== "healer" &&
       family.kind !== "humanoid" &&
-      family.habitats?.some((habitat) => ORIGIN_HABITATS[origin].includes(habitat)) &&
+      family.habitats?.some((habitat) => DUNGEON_ORIGIN_HABITATS[origin].includes(habitat)) &&
       livesAt(family, input.setting, input.band),
   )
     .map((family) => ({
@@ -760,8 +760,12 @@ export function dungeonSiteAfterWin(
 
 /** `[site: displaced]` in a reply: the story drove the holders of the map the party is on out (or they
  *  left); they never come back. */
-export function readGameDungeonSiteTags(text: string): { displaced: boolean } {
-  return { displaced: /\[site:\s*displaced\s*\]/iu.test(text) };
+export function readGameDungeonSiteTags(text: string): { displaced: boolean; cleared: boolean } {
+  return {
+    displaced: /\[site:\s*displaced\s*\]/iu.test(text),
+    // `[site: cleared]`: in a game whose fights the story plays out, the area the party is in is won.
+    cleared: /\[site:\s*cleared\s*\]/iu.test(text),
+  };
 }
 
 /** The area a cell is in (1-based), or 0 in a passage. */
@@ -804,26 +808,45 @@ export function dungeonSpawnPromptText(input: {
   setting: MarinaraBestiarySetting;
   today: number;
   partyLevel?: number;
+  /** A ruleset game's own creatures in place of the Engine's (ruleset-dungeon.ts). */
+  cast?: {
+    holder: string;
+    words: (area: DungeonArea, foes: readonly MarinaraEncounterFoe[]) => string;
+    /** Its fights are told by the Game Master with the ruleset's own checks: the Engine fights none. */
+    told: boolean;
+  };
 }): string {
   const { map, site, setting } = input;
   if (!input.areas.length) return "";
   const holderFamily = marinaraEnemyFamily(site.holder);
-  const holderName = (holderFamily && marinaraEnemyName(holderFamily, setting, site.band.low)) ?? site.holder;
+  const cast = input.cast;
+  const holderName =
+    cast?.holder ?? (holderFamily && marinaraEnemyName(holderFamily, setting, site.band.low)) ?? site.holder;
   const here = dungeonAreaNumberAt(map, map.at);
   const floor = map.floor ?? 1;
   const floors = map.floors ?? 1;
   const floorBand = dungeonFloorBand(site.band, floor);
   const floorLine =
-    floors > 1
-      ? ` This is floor ${floor} of ${floors}, its foes levels ${floorBand.low}-${floorBand.high}; each floor down is deadlier.`
-      : "";
-  const lines = [
-    input.state.displaced
-      ? `WHO IS IN ${map.name.toUpperCase()}: a ${site.origin} once held by ${holderName}, who are gone for good; only squatters remain. Foes here are levels ${site.band.low}-${site.band.high}, fixed by the world and never by the party.${floorLine}`
-      : `WHO IS IN ${map.name.toUpperCase()}: a ${site.origin} held by ${holderName}${
-          site.fate ? `, since the ${FATE_WORDS[site.fate]} that touched it` : ""
-        }; foes here are levels ${site.band.low}-${site.band.high}, fixed by the world and never by the party.${floorLine}`,
-  ];
+    floors > 1 && cast
+      ? ` This is floor ${floor} of ${floors}; each floor down is deadlier.`
+      : floors > 1
+        ? ` This is floor ${floor} of ${floors}, its foes levels ${floorBand.low}-${floorBand.high}; each floor down is deadlier.`
+        : "";
+  const lines = cast
+    ? [
+        input.state.displaced
+          ? `WHO IS IN ${map.name.toUpperCase()}: a ${site.origin} once held by ${holderName}, who are gone for good; only squatters remain. Who is here is fixed by the world, never by the party.${floorLine}`
+          : `WHO IS IN ${map.name.toUpperCase()}: a ${site.origin} held by ${holderName}${
+              site.fate ? `, since the ${FATE_WORDS[site.fate]} that touched it` : ""
+            }. Who is here is fixed by the world, never by the party.${floorLine}`,
+      ]
+    : [
+        input.state.displaced
+          ? `WHO IS IN ${map.name.toUpperCase()}: a ${site.origin} once held by ${holderName}, who are gone for good; only squatters remain. Foes here are levels ${site.band.low}-${site.band.high}, fixed by the world and never by the party.${floorLine}`
+          : `WHO IS IN ${map.name.toUpperCase()}: a ${site.origin} held by ${holderName}${
+              site.fate ? `, since the ${FATE_WORDS[site.fate]} that touched it` : ""
+            }; foes here are levels ${site.band.low}-${site.band.high}, fixed by the world and never by the party.${floorLine}`,
+      ];
   for (const area of input.areas) {
     const foes = dungeonAreaFoesNow(area, site, setting, input.state, input.today);
     const role =
@@ -836,15 +859,24 @@ export function dungeonSpawnPromptText(input: {
             : "";
     const where = area.area === here ? " (the party is here)" : "";
     const who = foes.length
-      ? dungeonRosterWords(foes, setting)
+      ? (cast?.words(area, foes) ?? dungeonRosterWords(foes, setting))
       : input.state.cleared[area.key] !== undefined
         ? "cleared"
         : "nobody";
     lines.push(`- Area ${area.area}${role}${where}: ${who}.`);
   }
-  lines.push(
-    "A fight in an area is fought by that area's foes exactly as listed, with their family ids, tiers and levels; never add, swap or level them, and never spawn a creature a player asks for that is not listed. Foes in other areas are unseen until the party goes there: hint at them (sounds, tracks, smells), never reveal them outright.",
-  );
+  if (cast)
+    lines.push(
+      `${
+        cast.told
+          ? "The Engine runs no fights for this game's rules: meet these with the rules' own checks (fight, slip past, talk or run, as suits this game), and once an area is safe because they are beaten, gone or won over, write [site: cleared] while the party stands in it."
+          : "A fight in an area is fought by that area's creatures exactly as listed: name them in the [combat] tag."
+      } Never add or swap them, and never spawn a creature a player asks for that is not listed. Those in other areas are unseen until the party goes there: hint at them (sounds, tracks, smells), never reveal them outright.`,
+    );
+  else
+    lines.push(
+      "A fight in an area is fought by that area's foes exactly as listed, with their family ids, tiers and levels; never add, swap or level them, and never spawn a creature a player asks for that is not listed. Foes in other areas are unseen until the party goes there: hint at them (sounds, tracks, smells), never reveal them outright.",
+    );
   if (!input.state.displaced)
     lines.push(
       `If the story drives ${holderName} out of this place for good (they flee, make peace and leave, are bought off), write [site: displaced]; they will not come back.`,

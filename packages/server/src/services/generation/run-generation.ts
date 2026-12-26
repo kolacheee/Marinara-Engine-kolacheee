@@ -352,6 +352,9 @@ import {
   gameDay,
   gamePartyLevel,
   gameTrapSkills,
+  dungeonClearedPatch,
+  rulesetDungeon,
+  rulesetDungeonWords,
 } from "../game/dungeon-spawns.service.js";
 import { deepRoadMapFrom, holdMapWithRoads, townBelowMapWithFolk } from "../game/game-map.service.js";
 import { keepStoryDungeons, storyDungeonPlace, worldViewOutOf } from "../game/story-dungeons.service.js";
@@ -6444,6 +6447,7 @@ export function createGenerationRunner(
                 },
                 { touchUpdatedAt: false },
               );
+            const rulesHere = here ? await rulesetDungeon(chatMeta, here) : null;
             const spawnText = here
               ? dungeonSpawnPromptText({
                   map: here.map,
@@ -6452,6 +6456,7 @@ export function createGenerationRunner(
                   state: here.state,
                   setting: here.setting,
                   today: gameDay(chatMeta),
+                  ...(rulesHere ? { cast: rulesetDungeonWords(rulesHere) } : {}),
                   ...(gamePartyLevel(chatMeta) !== undefined ? { partyLevel: gamePartyLevel(chatMeta)! } : {}),
                 })
               : "";
@@ -13702,6 +13707,21 @@ export function createGenerationRunner(
               );
             } catch (err) {
               logger.error(err, "[generate] Dungeon site update failed for chat %s", input.chatId);
+            }
+          }
+          // `[site: cleared]`: a ruleset the Engine runs no fights for; the story settled the area the party is in.
+          if (
+            savedMsg?.id &&
+            chatMode === "game" &&
+            !input.impersonate &&
+            readGameDungeonSiteTags(fullResponse).cleared
+          ) {
+            try {
+              await chats.patchMetadata(input.chatId, (stored) => dungeonClearedPatch(stored), {
+                touchUpdatedAt: false,
+              });
+            } catch (err) {
+              logger.error(err, "[generate] Dungeon area update failed for chat %s", input.chatId);
             }
           }
           // A planned building's tags: a lock the story opened, traps found or disarmed.
