@@ -9307,6 +9307,19 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose creatures belong to certain settings ("settings") requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
+  if (
+    !declaresApi(885) &&
+    [items870?.lootTables].some(
+      (tables) =>
+        Array.isArray(tables) &&
+        tables.some((table) => {
+          const lines = plainRecord(table)?.entries;
+          return Array.isArray(lines) && lines.some((line) => plainRecord(line)?.worth !== undefined);
+        }),
+    )
+  ) {
+    return 'A ruleset whose loot tables drop money by its "worth" requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
   if (!declaresApi(885) && (items870?.plainDay !== undefined || inRulesetOrCatalogs(carriesWorth885))) {
     return 'A ruleset whose items have a "worth", or that says what a day of food costs ("items.plainDay"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }

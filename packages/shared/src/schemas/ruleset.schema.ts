@@ -11243,15 +11243,18 @@ const lootEntrySchema = z
       .optional(),
     /** One of the ruleset's coins, by its id: a purse's worth rather than an item. */
     coins: sheetId.optional(),
+    /** Money by what it buys (Capability API 1.885): so many days of plain food (`items.plainDay`), times the count,
+     *  in the game's own coins. For a ruleset whose games take the money of their setting. */
+    worth: z.number().min(0.05).max(100_000).optional(),
     weight: z.number().int().min(1).max(1000).default(1),
     count: z.union([z.number().int().min(1).max(999), catalogDice]).default(1),
   })
   .strict()
   .superRefine((entry, ctx) => {
-    if ([entry.item, entry.filter, entry.coins].filter((kind) => kind !== undefined).length !== 1) {
+    if ([entry.item, entry.filter, entry.coins, entry.worth].filter((kind) => kind !== undefined).length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A loot line names an item, a filter or coins, one of them",
+        message: "A loot line names an item, a filter, coins or a worth, one of them",
       });
     }
     if (entry.filter && Object.keys(entry.filter).length === 0) {

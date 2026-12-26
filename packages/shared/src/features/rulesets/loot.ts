@@ -3,7 +3,7 @@
 // Only the items a layer leaves in can drop: a table naming one a layer took out drops nothing on that
 // pick, as a filter that finds none does.
 
-import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import type { RulesetCatalogItem, RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { GAME_INVENTORY_MAX_QUANTITY } from "../../utils/game-inventory-stacks.js";
 import { parseRulesetCombatDice } from "../ruleset-combat/dice.js";
 import type { RulesetItemBook, RulesetItemBookEntry } from "./item-book.js";
@@ -26,6 +26,28 @@ export function rulesetRolledAmount(value: number | string, roll: (sides: number
   return Math.max(0, total);
 }
 
+/** Whether an item belongs in the setting the game is played in: no chainsaw in a castle's cellar. */
+const inSetting = (definition: RulesetDefinition, item: RulesetCatalogItem | null | undefined) => {
+  const setting = definition.items?.setting;
+  return !setting || !item?.settings || item.settings.includes(setting);
+};
+
+/** A sum of days of plain food in the game's own money: the largest coin that says it with two or more. */
+function worthInCoins(
+  definition: RulesetDefinition,
+  coins: readonly RulesetItemBookEntry[],
+  days: number,
+): { coin: RulesetItemBookEntry; count: number } | undefined {
+  const { plainDay, currencies } = definition.items ?? {};
+  const units = currencies?.find((family) => family.units.some((unit) => unit.id === plainDay?.unit))?.units;
+  const day = units?.find((unit) => unit.id === plainDay?.unit);
+  if (!plainDay || !units || !day) return undefined;
+  const sum = Math.max(1, days * plainDay.amount * day.value);
+  const unit = [...units].sort((a, b) => b.value - a.value).find((one) => one.value * 2 <= sum) ?? day;
+  const coin = coins.find((one) => one.entry.id === unit.id);
+  return coin && { coin, count: Math.max(1, Math.round(sum / unit.value)) };
+}
+
 /**
  * Roll one of the ruleset's loot tables: `rolls` picks, each a line drawn by weight, and each line's
  * `count` of its item (or of one of the items its filter finds, picked evenly). Picks of one item are
@@ -39,22 +61,32 @@ export function rollRulesetLootTable(
 ): RulesetLootDrop[] | null {
   const table = definition.items?.lootTables?.find((each) => each.id === tableId);
   if (!table) return null;
-  const total = table.entries.reduce((sum, entry) => sum + entry.weight, 0);
+  const lines = table.entries.filter(
+    (line) => !line.item || inSetting(definition, book.entries.find((entry) => entry.item === line.item)?.entry.item),
+  );
+  if (lines.length === 0) return [];
+  const total = lines.reduce((sum, entry) => sum + entry.weight, 0);
   const drops = new Map<string, RulesetLootDrop>();
   const picks = rulesetRolledAmount(table.rolls, roll);
   for (let pick = 0; pick < picks; pick++) {
     let face = roll(total);
-    const line = table.entries.find((entry) => (face -= entry.weight) <= 0) ?? table.entries.at(-1)!;
+    const line = lines.find((entry) => (face -= entry.weight) <= 0) ?? lines.at(-1)!;
     let found: RulesetItemBookEntry | undefined;
+    let count = 0;
     if (line.item) found = book.entries.find((entry) => entry.item === line.item);
     // A coin a layer took out is no longer in the book, and drops nothing.
     else if (line.coins) found = book.coins.find((coin) => coin.entry.id === line.coins);
-    else {
+    else if (line.worth !== undefined) {
+      const purse = worthInCoins(definition, book.coins, line.worth * rulesetRolledAmount(line.count, roll));
+      found = purse?.coin;
+      count = purse?.count ?? 0;
+    } else {
       const { rarity, category, tag } = line.filter!;
       const matching = book.entries.filter((entry) => {
         const item = entry.entry.item;
         return (
           !!item &&
+          inSetting(definition, item) &&
           (rarity === undefined || item.rarity === rarity) &&
           (category === undefined || item.category === category) &&
           (tag === undefined || !!item.tags?.includes(tag))
@@ -62,7 +94,7 @@ export function rollRulesetLootTable(
       });
       if (matching.length > 0) found = matching[roll(matching.length) - 1];
     }
-    const count = rulesetRolledAmount(line.count, roll);
+    if (line.worth === undefined) count = rulesetRolledAmount(line.count, roll);
     if (!found || count < 1) continue;
     const before = drops.get(found.item)?.count ?? 0;
     drops.set(found.item, {

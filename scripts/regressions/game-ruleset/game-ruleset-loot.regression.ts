@@ -167,12 +167,12 @@ try {
     );
     refused(
       table((t) => (t.entries[0] = { item: "kit/silver-nail", filter: { tag: "silver" } })),
-      /names an item, a filter or coins, one of them/,
+      /names an item, a filter, coins or a worth, one of them/,
       "both",
     );
     refused(
       table((t) => (t.entries[0] = { weight: 2 })),
-      /names an item, a filter or coins, one of them/,
+      /names an item, a filter, coins or a worth, one of them/,
       "neither",
     );
     refused(
@@ -248,6 +248,9 @@ try {
     };
     assert.match(issue(62, variant(lootText)) ?? "", gateIssue);
     assert.equal(issue(63, variant(lootText)), null);
+    const byWorth = variant(lootText, (doc) => doc.items.lootTables[0].entries.push({ worth: 2, weight: 1 }));
+    assert.match(issue(884, byWorth) ?? "", /loot tables drop money by its "worth".*1\.885/);
+    assert.equal(issue(885, byWorth), null);
     assert.equal(issue(62, variant(lootText, lootless)), null, "the rest of the example stays 1.62");
     const tablesOnly = variant(lootText, (doc) => {
       for (const entry of catalogOf(doc, "night").entries) delete entry.creature.loot;
@@ -911,6 +914,40 @@ try {
       "each drop once, at its count; a second Staff and other coins stay",
     );
     assert.equal(dropGameLootRepeats(reply, "OUTCOME: VICTORY"), reply, "no loot line, nothing taken");
+  }
+
+  // ── Money by its worth, and lines of other settings (1.885) ──
+  {
+    const doc = variant(gravewatchText, (d) => {
+      const coin = d.items.currencies[0].units.find((unit: { value: number }) => unit.value === 1);
+      d.items.plainDay = { amount: 3, unit: coin.id };
+      entryOf(d, "kit", "silver-nail").item.settings = ["modern_day"];
+      d.items.lootTables[0] = {
+        id: "grave_goods",
+        label: "Grave goods",
+        entries: [
+          { item: "kit/silver-nail", weight: 5 },
+          { worth: 2, count: "1d4" },
+        ],
+      };
+    });
+    const priced = parsedOrThrow(doc, "Gravewatch with money by its worth");
+    const units = priced.items!.currencies![0]!.units;
+    const rolled = (definition: RulesetDefinition, ...faces: number[]) =>
+      rollRulesetLootTable(
+        definition,
+        rulesetItemBook(definition, entriesOf(definition)),
+        "grave_goods",
+        dice(...faces),
+      )!;
+    const [purse] = rolled(priced, 6, 4);
+    const unit = units.find((one) => purse!.item.split(/[^a-z0-9_-]/u).includes(one.id))!;
+    assert.ok(Math.abs(purse!.count * unit.value - 24) <= unit.value / 2, "eight days of food at three coins each");
+    assert.equal(rolled(priced, 1)[0]!.item, "kit/silver-nail", "with no setting known, everything can drop");
+    const castle = { ...priced, items: { ...priced.items!, setting: "high_fantasy" } };
+    assert.notEqual(rolled(castle, 1, 1)[0]!.item, "kit/silver-nail", "an item of other settings is not in the table");
+    const poor = { ...priced, items: { ...priced.items!, plainDay: undefined } };
+    assert.deepEqual(rolled(poor, 6, 4), [], "where the game has no money, nothing");
   }
 
   console.log(

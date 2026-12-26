@@ -900,6 +900,12 @@
   font-size: 0.9375rem;
   text-align: left;
 }
+/* The 3D board's two turning buttons stand beside the tools: a long line ends before all of them. */
+@media (min-width: 1101px) and (min-height: 561px) {
+  .is-board:has([data-board3d]) .gm-ruletop > .gm-fightsay {
+    max-width: calc(100% - var(--gm-side) - 36rem);
+  }
+}
 .gm-ruleorder {
   width: var(--gm-side);
   max-height: calc(var(--mari-visual-viewport-height, 100svh) - 18rem);
