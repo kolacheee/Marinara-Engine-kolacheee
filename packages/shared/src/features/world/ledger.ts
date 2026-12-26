@@ -26,6 +26,7 @@ import {
   WORLD_SERVICE_ENDS,
   WORLD_SERVICE_PAYS,
   worldServiceInstructions,
+  WORLD_ORDERS_DAYS,
   worldServiceOf,
   worldServicesWith,
   type WorldService,
@@ -135,6 +136,8 @@ export interface WorldLedgerEntry {
   status?: string;
   /** What a group expects for a home it provides; without `owned`, what the party did about it: done or refused. */
   duty?: string;
+  /** With `duty="begun"`: the game day the job is to be done by. */
+  until?: string;
   /** Whom the party serves (service.ts): as what, or how it ended; with `group`, `duty`, its rank and pay. */
   service?: string;
   rank?: string;
@@ -238,6 +241,8 @@ function tagValues(body: string): Map<string, string> {
         .replace(/^["']|["']$/g, "")
         .replace(/[\s"[\]]+/g, " ")
         .trim()
+        // (ended at a word: "Survivors fled south or" is what the Journal would keep of a longer one)
+        .replace(/^(?=.{201})(.{1,198})\s.*$/su, "$1…")
         .slice(0, 200),
     ]),
   );
@@ -350,6 +355,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "price",
       "status",
       "duty",
+      "until",
       "service",
       "rank",
       "pay",
@@ -496,7 +502,8 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
     }
     // The party did its part for a home a group provides or for whom it serves, or would not.
     if (entry.duty !== undefined) {
-      if (entry.duty !== "done" && entry.duty !== "refused") return refuse("unreadable");
+      // (`begun` and `failed` are the Engine's own, from the quest the job is: story-powers.ts)
+      if (!["done", "refused", "begun", "failed"].includes(entry.duty)) return refuse("unreadable");
       const homes = (present.homes ?? []).filter((home) => home.how === "provided");
       const by = entry.group?.toLowerCase();
       const home =
@@ -944,11 +951,24 @@ function foldPresent(
     if (entry.duty !== undefined) {
       const done = entry.duty === "done";
       const serves = worldServiceOf(present.service, entry.group);
-      if (serves && done)
-        present.service = present.service!.map((each) =>
-          each === serves ? { ...each, served: present.day, jobs: each.jobs + 1 } : each,
-        );
       const homes = (present.homes ?? []).filter((home) => home.how === "provided" && home.by === entry.group);
+      if (entry.duty === "begun" || entry.duty === "failed") {
+        // out on it, nobody asks where the party's work is; one that came to nothing was still an answer to the order
+        const now =
+          entry.duty === "begun"
+            ? { ordered: Math.max(Number(entry.until) || 0, present.day + WORLD_ORDERS_DAYS) }
+            : { ordered: undefined, served: present.day };
+        if (serves) present.service = present.service!.map((each) => (each === serves ? { ...each, ...now } : each));
+        for (const home of homes) Object.assign(home, now);
+        continue;
+      }
+      if (serves)
+        present.service = present.service!.map((each) =>
+          each === serves
+            ? { ...each, ordered: undefined, ...(done ? { served: present.day, jobs: each.jobs + 1 } : {}) }
+            : each,
+        );
+      for (const home of homes) home.ordered = undefined;
       if (done)
         for (const home of homes) {
           home.served = present.day;

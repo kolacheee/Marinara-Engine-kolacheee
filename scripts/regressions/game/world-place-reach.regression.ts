@@ -17,6 +17,7 @@ import {
   worldPlaceReach,
   worldRoadPoint,
   worldRoadTo,
+  worldRoadTold,
   worldRoamOpen,
   worldRoamSteps,
   worldRoute,
@@ -128,6 +129,12 @@ assert.ok(tested >= 1, "a big town was walked");
   assert.equal(worldRoadTo(world, `The road to ${to.name}`)?.id, to.id);
   assert.equal(worldRoadTo(world, `The Highway toward the ${to.name}, at dusk`)?.id, to.id);
   assert.equal(worldRoadTo(world, `${to.name} market`), undefined, "in the town, not on the way to it");
+  // a halt on the road has a name of its own; a town reached after it ends the road
+  const told = (...names: string[]) => names.map((name) => `[place: name="${name}" result="ok"]`).join(" and then ");
+  const road = `The road to ${to.name}`;
+  assert.equal(worldRoadTold(world, told(road, "Harrowstone Waystation")), road);
+  assert.equal(worldRoadTold(world, told(road, to.name)), undefined);
+  assert.equal(worldRoadTold(world, told("Harrowstone Waystation")), undefined);
   const days = worldRoute(world, from.id, to.id)!.days;
   const left = (at: { x: number; y: number } | null) => Math.hypot(at!.x - to.at.x, at!.y - to.at.y);
   const third = worldRoadPoint(world, from.id, to.id, days / 3);

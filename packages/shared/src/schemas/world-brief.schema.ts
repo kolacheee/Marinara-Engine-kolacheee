@@ -392,6 +392,10 @@ export function isPlaceDescription(name: string): boolean {
   );
 }
 
+/** A Latin name with letters of another alphabet in it is a slip of the model's ("Elдун", a town in a fantasy game). */
+const mixedScripts = (name: string) =>
+  /\p{Script=Latin}/u.test(name) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(name);
+
 export function checkWorldBrief(
   kit: WorldKit,
   input: unknown,
@@ -475,7 +479,9 @@ export function checkWorldBrief(
 
   // A name list keeps each name once, and none that models overuse.
   const fresh = (where: string, names: string[], also: (name: string) => boolean = () => false) => {
-    const unique = [...new Set(names.map((name) => name.trim()))].filter((name) => name && !also(name));
+    const unique = [...new Set(names.map((name) => name.trim()))].filter(
+      (name) => name && !also(name) && !mixedScripts(name),
+    );
     const overused = unique.filter(isOverusedName);
     if (overused.length) repairs.push(`${where}: names models overuse were left out (${overused.join(", ")})`);
     return unique.filter((name) => !isOverusedName(name));

@@ -18,6 +18,7 @@ export const WORLD_HOME_STATUSES = Object.freeze(["rich", "common", "poor"] as c
 export type WorldHomeStatus = (typeof WORLD_HOME_STATUSES)[number];
 
 import { z } from "zod";
+import { worldOrdersRun } from "./service.js";
 
 export interface WorldHome {
   kind?: "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
@@ -42,6 +43,8 @@ export interface WorldHome {
   by?: string;
   duty?: string;
   served?: number;
+  /** The day it has, at least, for the job it is on for them now. */
+  ordered?: number;
   /** How many jobs it has done for them. */
   jobs?: number;
   /** The game day it became theirs. */
@@ -134,7 +137,7 @@ export function worldHomesWith(
   // A rented place told again as given is still rented: nobody makes a present of it in passing (Sonnet company playtest,
   // 2026-12-25: a workshop won back in a quarrel over its lease was kept as given, with no rent and its own land tax).
   const how = before?.how === "rented" && change.how === "given" ? "rented" : change.how;
-  const { by: _by, duty: _duty, served: _served, jobs: _jobs, ...held } = before ?? {};
+  const { by: _by, duty: _duty, served: _served, jobs: _jobs, ordered: _ordered, ...held } = before ?? {};
   return [
     ...rest,
     {
@@ -154,6 +157,7 @@ export function worldHomesWith(
             ...((change.duty ?? before?.duty) ? { duty: change.duty ?? before?.duty } : {}),
             served: before?.how === "provided" ? (before.served ?? before.day) : change.day,
             ...(before?.how === "provided" && before.jobs ? { jobs: before.jobs } : {}),
+            ...(before?.how === "provided" && before.ordered !== undefined ? { ordered: before.ordered } : {}),
           }
         : {}),
       ...(change.price !== undefined
@@ -199,20 +203,22 @@ export const worldHomePaysRent = (home: Pick<WorldHome, "how" | "price">): boole
 export const WORLD_DUTY_QUIET_DAYS = 12;
 export const WORLD_DUTY_DAYS = 14;
 /** How a group sees the party's part: nothing asked, a job due, then a warning, less comfort, and its last word. */
-export type WorldDutyState = "quiet" | "due" | "warned" | "cut" | "last";
+export type WorldDutyState = "busy" | "quiet" | "due" | "warned" | "cut" | "last";
 export function worldHomeDuty(
-  home: Pick<WorldHome, "how" | "duty" | "served" | "day">,
+  home: Pick<WorldHome, "how" | "duty" | "served" | "ordered" | "day">,
   day: number,
 ): WorldDutyState | null {
   if (home.how !== "provided" || !home.duty) return null;
-  const since = day - (home.served ?? home.day) - WORLD_DUTY_QUIET_DAYS;
+  if (worldOrdersRun(home.ordered, day)) return "busy";
+  const since = day - Math.max(home.served ?? home.day, home.ordered ?? 0) - WORLD_DUTY_QUIET_DAYS;
   if (since < 0) return "quiet";
   return (["due", "warned", "cut", "last"] as const)[Math.min(3, Math.floor(since / WORLD_DUTY_DAYS))]!;
 }
 
 const DUTY_WORDS: Record<WorldDutyState, string> = {
+  busy: "The party is out on a job for them now: they ask nothing else, and nobody chases it. When the job is over, close its thread",
   quiet: "The party did its part not long ago: they ask nothing of it now",
-  due: "It is time for the party to do its part: soon, when it fits the scene, have somebody of theirs ask for one job of these kinds, the one they need most now, as a [plot:] thread from them with a fair deadline. Ask once, and leave the party free to do it its own way",
+  due: "It is time for the party to do its part: soon, when it fits the scene, have somebody of theirs ask for one job of these kinds, the one they need most now, as a [plot:] thread with their name in from= and a fair deadline, never less than the days of travel there and back. Ask once, and leave the party free to do it its own way",
   warned:
     "The party has done nothing for its keep in a while: somebody of theirs says so plainly, once, and says what would put it right",
   cut: "The party has long done nothing for its keep: they give it less (smaller rations, a worse bunk, the last place in line) and say why. Nobody puts it out yet",

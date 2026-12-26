@@ -141,6 +141,12 @@ try {
     assert.equal((await meta()).gameWorldView, "town", "a place it is at is no road");
     await overworld.overworldTripTold(chatId, `The road to ${to.name}`, 0.1);
     assert.equal((await meta()).gameWorldView, "overworld");
+    // a halt on that road stands on it too (Sonnet army playtest, 2026-12-26)
+    await chats.patchMetadata(chatId, { gameWorldAt: null });
+    await overworld.overworldTripTold(chatId, "Mile Nine Diner", 0.1);
+    assert.equal((await meta()).gameWorldAt, null);
+    await overworld.overworldTripTold(chatId, "Mile Nine Diner", 0.1, `The road to ${to.name}`);
+    assert.equal((await meta()).gameWorldAt.place, "Mile Nine Diner");
   }
 } finally {
   await closeDB();

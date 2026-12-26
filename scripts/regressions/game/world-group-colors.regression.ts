@@ -62,6 +62,18 @@ const realm = guards.find((each) => each && !game.brief.groups.some((group) => g
 assert.equal(worldColorsWorn(game, `a baker from ${realm.of}`), undefined, "a realm's people dress as they like");
 assert.equal(worldColorsWorn(game, `${realm.of} pikeman`, true)?.main, realm.main, "its soldiers don't");
 
+// The crown's own soldiers wear what the realm wears, in their seat and beyond it (Sonnet army playtest, 2026-12-26).
+{
+  const seat = towns.find((town) => worldTownColors(game, null, town.id)?.of === realm.of)!;
+  const crown = { name: "Crown Garrison", kind: kind("high_fantasy", "knightly order"), colors: "green and silver" };
+  const crowned = worldOf("high_fantasy", [{ ...crown, seat: seat.name }]);
+  assert.equal(worldTownColors(crowned, null, seat.id)?.words, "green and silver");
+  assert.equal(worldGroupColors(crowned, realm.of)?.words, "green and silver");
+  const order = worldOf("high_fantasy", [{ ...crown, name: "Order of Tarn", seat: seat.name }]);
+  assert.equal(worldTownColors(order, null, seat.id)?.of, "Order of Tarn");
+  assert.notEqual(worldGroupColors(order, realm.of)?.words, "green and silver");
+}
+
 // today the police are in blue, whoever runs the town, and a firm is no livery
 const today = worldOf("modern_supernatural", [
   { name: "Halden Police Department", kind: kind("modern_supernatural", "police department") },

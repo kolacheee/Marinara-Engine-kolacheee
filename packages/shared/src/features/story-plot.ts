@@ -202,6 +202,8 @@ const clocksUnset = (plot: StoryPlot, plan: StoryPlan) =>
 
 /** Turns without a sign of it before a thing is due. */
 const DUE = { clock: 2, plant: 5, hint: 6, reveal: 5, companion: 8, thread: 7, main: 8 };
+/** Turns a quest has moved on under the same goal before the Game Master is shown that goal. */
+const STALE_GOAL = 2;
 /** Hints a twist has had before its reveal is due. */
 const HINTS = 2;
 
@@ -279,7 +281,12 @@ export function storyPlotText(plot: StoryPlot, plan: StoryPlan, day?: number): s
       ? `Open threads: ${plot.threads
           .map(
             (thread) =>
-              `"${thread.name}"${thread.note ? ` (${thread.note})` : ""}, last moved ${ago(thread.moved)}${thread.until ? `, runs out on day ${thread.until}` : ""}`,
+              `"${thread.name}"${thread.note ? ` (${thread.note})` : ""}, last moved ${ago(thread.moved)}${
+                // (Sonnet army playtest, 2026-12-26: five weeks on the road, and the quest log said to meet the cart)
+                thread.goal && thread.moved - (thread.aimed ?? 0) >= STALE_GOAL
+                  ? `, its goal still reads "${thread.goal}": if that is done, write goal= anew`
+                  : ""
+              }${thread.until ? `, runs out on day ${thread.until}` : ""}`,
           )
           .join("; ")}.`
       : "",

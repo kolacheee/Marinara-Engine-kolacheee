@@ -24,6 +24,8 @@ export interface WorldService {
   day: number;
   served: number;
   jobs: number;
+  /** The day it has, at least, for the job it is on now. */
+  ordered?: number;
 }
 
 export const WORLD_SERVICE_MAX = 3;
@@ -40,9 +42,17 @@ export const worldServiceNext = (jobs: number): number | undefined => {
   return next === undefined ? undefined : next - jobs;
 };
 
-export type WorldServiceState = "quiet" | "due" | "warned" | "cut" | "last";
-export function worldServiceState(service: Pick<WorldService, "served">, day: number): WorldServiceState {
-  const since = day - service.served - WORLD_SERVICE_QUIET_DAYS;
+/** Days a job has at the least from when it last moved on, whatever deadline it was given: the road may be long. */
+export const WORLD_ORDERS_DAYS = 21;
+/** Whether the party is out on a job for them (Sonnet army playtest, 2026-12-26: sent five weeks away, its pay was
+ *  stopped on the road for doing nothing). */
+export const worldOrdersRun = (ordered: number | undefined, day: number): boolean =>
+  ordered !== undefined && day <= ordered;
+
+export type WorldServiceState = "busy" | "quiet" | "due" | "warned" | "cut" | "last";
+export function worldServiceState(service: Pick<WorldService, "served" | "ordered">, day: number): WorldServiceState {
+  if (worldOrdersRun(service.ordered, day)) return "busy";
+  const since = day - Math.max(service.served, service.ordered ?? 0) - WORLD_SERVICE_QUIET_DAYS;
   if (since < 0) return "quiet";
   return (["due", "warned", "cut", "last"] as const)[Math.min(3, Math.floor(since / WORLD_SERVICE_DAYS))]!;
 }
@@ -86,6 +96,7 @@ export function worldServicesWith(
       day: before?.day ?? change.day,
       served: before?.served ?? change.day,
       jobs,
+      ...(before?.ordered !== undefined ? { ordered: before.ordered } : {}),
     },
   ];
 }
@@ -123,8 +134,9 @@ export const worldServiceTag = (service: {
   }${service.duty ? ` duty="${quoted(service.duty)}"` : ""}${service.pay ? ` pay="${service.pay}"` : ""}]`;
 
 const STATE_WORDS: Record<WorldServiceState, string> = {
+  busy: "The party is out on a job for them now: they give no other orders, nobody chases it, and its pay goes on. When the job is over, close its thread",
   quiet: "It did a job for them not long ago: they give no new orders now",
-  due: "It is time for new orders: soon, when it fits the scene, somebody of theirs (in person, by letter, by a call) gives one job of these kinds, the one they need most now, as a [plot:] thread from them with a fair deadline. Give it once; how the party does it is its own affair",
+  due: "It is time for new orders: soon, when it fits the scene, somebody of theirs (in person, by letter, by a call) gives one job of these kinds, the one they need most now, as a [plot:] thread with their name in from= and a fair deadline. The first ones for a newcomer are in the town or a day or two from it, and none is given less time than the days of travel there and back. Give it once; how the party does it is its own affair",
   warned: "The party has let their orders lie: somebody of theirs says so plainly, once, and what would put it right",
   cut: "The party has long done nothing for them: the Engine has stopped the pay, and they say why. Nobody is dismissed yet",
   last: 'The party has done nothing for them for well over a month, and was warned: they set a day, a week or more away, by which it does its part or is dismissed. Only after that day, told in the story, write service="dismissed"',

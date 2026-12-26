@@ -154,6 +154,12 @@ interface Bearer {
   rivals: readonly string[];
 }
 
+/** Soldiers of the crown itself, by name: their colours are the realm's (Sonnet army playtest, 2026-12-26: a Crown
+ *  Garrison in green and silver, in a capital whose guards stood in red). */
+const CROWNS = /\b(?:crown|royal|king['’]?s|queen['’]?s|imperial|emperor['’]?s|throne|realm|kingdom|state)\b/i;
+/** Who guards a town for its lord, not for whoever pays. */
+const HIRED = /mercenar|escort|security|caravan/i;
+
 /** Everybody with colours of their own: the setting's groups, then its realms. */
 function bearersOf(game: GameWorld): Bearer[] {
   const byId = placesById(game);
@@ -167,12 +173,22 @@ function bearersOf(game: GameWorld): Bearer[] {
     const said = police ? ["dark blue", "silver"] : [...new Set([...told, ...named, ...wornIn(group.note ?? "")])];
     return [{ name: group.name, wear: wear ?? "livery", said, rivals: group.rivals }];
   });
+  const crowned = (realm: string) =>
+    game.brief.groups.flatMap((group) => {
+      const bearer = groups.find((each) => each.name === group.name);
+      if (bearer?.wear !== "uniform" || !bearer.said.length || HIRED.test(group.kind)) return [];
+      const seat = game.world.places.find((place) => bare(place.name) === bare(group.seat ?? ""));
+      const theirs = seat ? topOf(byId, seat)[0]?.name === realm : false;
+      return (theirs && CROWNS.test(group.name)) || ` ${bare(group.name)} `.includes(` ${bare(realm)} `)
+        ? [bearer.said]
+        : [];
+    })[0] ?? [];
   const realms = new Map<string, Bearer>();
   for (const place of game.world.places) {
     if (place.rank === undefined) continue;
     const realm = topOf(byId, place)[0];
     if (realm && !realms.has(realm.name))
-      realms.set(realm.name, { name: realm.name, wear: "uniform", said: [], rivals: [] });
+      realms.set(realm.name, { name: realm.name, wear: "uniform", said: crowned(realm.name), rivals: [] });
   }
   return [...groups, ...realms.values()];
 }
@@ -262,6 +278,11 @@ export function worldTownColors(
     present?.held?.[placeId],
     (present ?? worldHistory(game)).keepers[placeId],
     ...above.filter((name) => war?.sides.includes(name)),
+    // soldiers with their seat here stand its watch
+    ...game.brief.groups
+      .filter((group) => bare(group.seat ?? "") === bare(place.name) && !HIRED.test(group.kind))
+      .filter((group) => worldGroupColors(game, group.name)?.wear === "uniform")
+      .map((group) => group.name),
     above[0],
   ];
   for (const name of names) {

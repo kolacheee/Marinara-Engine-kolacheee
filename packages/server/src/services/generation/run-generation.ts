@@ -382,6 +382,7 @@ import {
   createPlaceTagRegex,
   gamePlaceTagBeginsDay,
   worldKitSize,
+  worldRoadTold,
   worldPlaceByName,
   worldRoadTo,
   worldPlaceInForce,
@@ -12983,6 +12984,9 @@ export function createGenerationRunner(
               await createOverworld(db).overworldEatToldTime(input.chatId, passed, gameToldRemovals(fullResponse), {
                 at: chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
                 place: (await turnBase())?.location,
+                ...(turnWorld && !input.regenerateMessageId
+                  ? { road: worldRoadTold(turnWorld.world, fullResponse) }
+                  : {}),
               });
             }
           };
@@ -13435,6 +13439,7 @@ export function createGenerationRunner(
                   input.chatId,
                   turnPlace.name,
                   turnClockDays || turnPassed() / (24 * 60),
+                  worldRoadTold(turnWorld.world, fullResponse),
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);

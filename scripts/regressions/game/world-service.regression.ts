@@ -180,6 +180,7 @@ try {
   const plot = {
     threads: [
       thread("The missing patrol", { from: "Captain Orne of the Watch" }),
+      thread("The bell", { from: "Sergeant Thane Corriby" }),
       thread("The cellar", { goal: "Clear the cellar for the Watch" }),
       thread("The strongbox", { goal: "Steal the strongbox from the Watch" }),
     ],
@@ -189,7 +190,16 @@ try {
   assert.equal(closed("The missing patrol"), `\n[world: duty="done" group="The Watch" note="All found."]`);
   assert.match(closed("The cellar"), /duty="done"/u);
   assert.equal(closed("The strongbox"), "");
-  assert.equal(closed("The missing patrol", "failed"), "");
+  assert.match(closed("The missing patrol", "failed"), /duty="failed" group="The Watch"/u);
+  // moved on, the party is out on it: nobody stops its pay on the road (Sonnet army playtest, 2026-12-26)
+  assert.match(closed("The missing patrol", "moved"), /duty="begun" group="The Watch" note="The missing patrol"/u);
+  assert.equal(closed("The strongbox", "moved"), "");
+  assert.match(closed("The bell"), /duty="done" group="The Watch"/u);
+  const out = { served: 3, ordered: 60 };
+  assert.deepEqual(
+    [9, 60, 61, 81, 93].map((day) => worldServiceState(out, day)),
+    ["busy", "busy", "quiet", "warned", "cut"],
+  );
   assert.equal(closed("The missing patrol", "close", `[world: duty="done" group="The Watch"]`), "");
   assert.equal(
     dutiesByQuest(plot, `[plot: thread="The cellar" step="close"]`, { day: 3, service: [service] } as never),

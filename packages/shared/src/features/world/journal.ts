@@ -3,7 +3,7 @@
 // standing, and the past any local would tell; never the Game Master's own notes (trouble the party has
 // not heard of, pending ids, holds). The world's own words are given as the Game Master reads them;
 // the bands are for the screen to name in its own language.
-import { worldDayPlural, worldPlaceByName, type GameWorld } from "./game-world.js";
+import { worldDayPlural, worldLandLines, worldPlaceByName, type GameWorld } from "./game-world.js";
 import { worldHistory, worldHistoryLine, worldNotablePast } from "./history.js";
 import {
   worldAddedPlace,
@@ -122,12 +122,20 @@ function worldAbout(game: GameWorld, present: WorldPresent, home: WorldPlace | u
   const faiths = brief ? worldFaithsAt(world, brief, home).kept.map((faith) => faith.name) : [];
   const keeper = present.keepers[home.id];
   const leader = keeper ? present.leaders[keeper]?.name : undefined;
+  const size = kit.sizes.find((each) => each.id === home.size)?.label;
+  const seated = (brief?.groups ?? []).filter(
+    (group) =>
+      group.seat?.toLowerCase() === home.name.toLowerCase() && group.name !== keeper && !secret.has(group.name),
+  );
   return [
+    ...(size ? [`${size.charAt(0).toUpperCase()}${size.slice(1)}.`] : []),
+    ...worldLandLines(world, home).map((line) => line.replace(/^- /u, "")),
     ...(home.note && !FOR_THE_GM.test(home.note) ? [home.note] : []),
     ...(home.tags.length ? [`Known for: ${home.tags.map(label).join(", ")}.`] : []),
     ...(folk ? [`Its people: ${folk.name}.`] : []),
     ...(faiths.length ? [`They keep ${faiths.join(" and ")}.`] : []),
     ...(keeper && !secret.has(keeper) ? [`Kept by ${keeper}${leader ? `, led by ${leader}` : ""}.`] : []),
+    ...(seated.length ? [`Seated here: ${seated.map((group) => group.name).join(", ")}.`] : []),
   ];
 }
 

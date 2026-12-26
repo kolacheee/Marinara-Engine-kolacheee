@@ -9,10 +9,12 @@ import {
   worldBriefWarSchema,
   WORLD_SERVICE_PAYS,
   worldHomeTag,
+  WORLD_ORDERS_DAYS,
   worldServiceTag,
   type CampaignFaction,
   type GameWorld,
   type StoryPlot,
+  type StoryThread,
   type WorldBrief,
   type WorldPresent,
 } from "@marinara-engine/shared";
@@ -158,17 +160,20 @@ export function setupServiceTag(service: unknown): string | null {
   return read.success ? worldServiceTag({ ...read.data, service: read.data.role }) : null;
 }
 
+/** Who gives a party in service its orders, by title. */
+const ORDER_GIVER =
+  /\b(?:sergeants?|sgt|corporal|lieutenant|captain|major|colonel|commander|commandant|marshal|general|admiral|quartermaster|warden|handler|superintendent|chief inspector|director)\b/iu;
 /** The duties a reply did by closing a quest it was for, as the tags it left out: a job run for the group that houses
- *  or employs the party counts though the reply only closed its thread (Sonnet bunker playtest, 2026-12-25). */
+ *  or employs the party counts though the reply only closed its thread (Sonnet bunker playtest, 2026-12-25). A quest for
+ *  them that is opened or moved on says the party is out on it (Sonnet army playtest, 2026-12-26). */
 export function dutiesByQuest(before: Pick<StoryPlot, "threads">, reply: string, present: WorldPresent): string {
   if (/\[world:[^\]]*\bduty\s*=\s*["']?(?:done|refused)/iu.test(reply)) return "";
-  const done = readStoryPlot([reply], before.threads).ended.filter((quest) => quest.outcome === "done");
-  if (!done.length) return "";
-  const groups = new Map([
-    ...(present.homes ?? []).flatMap((home) =>
-      home.how === "provided" && home.by ? [[home.by, home.served] as const] : [],
-    ),
-    ...(present.service ?? []).map((service) => [service.group, service.served] as const),
+  const after = readStoryPlot([reply], before.threads);
+  const moved = after.threads.filter((thread) => thread.goal && thread.moved > 0);
+  if (!after.ended.length && !moved.length) return "";
+  const groups = new Map<string, { served?: number; ordered?: number }>([
+    ...(present.homes ?? []).flatMap((home) => (home.how === "provided" && home.by ? [[home.by, home] as const] : [])),
+    ...(present.service ?? []).map((service) => [service.group, service] as const),
   ]);
   const plain = (words: string) =>
     ` ${words
@@ -177,21 +182,32 @@ export function dutiesByQuest(before: Pick<StoryPlot, "threads">, reply: string,
       .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim()} `;
   return [...groups]
-    .flatMap(([group, served]) => {
-      const job = done.find((quest) => {
-        const thread = before.threads.find((each) => each.name === quest.name);
-        // asked for by them, or told as done for them: a job against them is none of theirs
-        return (
-          plain(thread?.from ?? "").includes(plain(group)) ||
-          plain([thread?.goal, thread?.note, quest.note].join(" ").replace(/\bthe\b/giu, "")).includes(
-            ` for${plain(group)}`,
-          )
-        );
-      });
-      // (told the day before its thread is closed, it is the same job)
-      if (!job || served === present.day) return [];
+    .flatMap(([group, { served, ordered }]) => {
+      // asked for by them, or told as done for them: a job against them is none of theirs. A sergeant's or a captain's
+      // order is the only employer's there is, though the thread names just the man.
+      const only = present.service?.length === 1 && present.service[0]!.group === group;
+      const theirs = (thread: Pick<StoryThread, "from" | "goal" | "note"> | undefined, note?: string) =>
+        (only && ORDER_GIVER.test(thread?.from ?? "")) ||
+        plain(thread?.from ?? "").includes(plain(group)) ||
+        plain([thread?.goal, thread?.note, note].join(" ").replace(/\bthe\b/giu, "")).includes(` for${plain(group)}`);
       const told = (words: string) => words.replace(/["[\]]/gu, "").slice(0, 160);
-      return [`\n[world: duty="done" group="${told(group)}" note="${told(job.note ?? job.name)}"]`];
+      const over = after.ended.filter((quest) =>
+        theirs(
+          before.threads.find((each) => each.name === quest.name),
+          quest.note,
+        ),
+      );
+      const job = over.find((quest) => quest.outcome === "done") ?? over[0];
+      if (job) {
+        // (told the day before its thread is closed, it is the same job)
+        if (served === present.day && ordered === undefined) return [];
+        const how = job.outcome === "done" ? "done" : "failed";
+        return [`\n[world: duty="${how}" group="${told(group)}" note="${told(job.note ?? job.name)}"]`];
+      }
+      const run = moved.find((thread) => theirs(thread));
+      if (!run || (ordered ?? 0) >= Math.max(run.until ?? 0, present.day + WORLD_ORDERS_DAYS)) return [];
+      const until = run.until ? ` until="${run.until}"` : "";
+      return [`\n[world: duty="begun" group="${told(group)}"${until} note="${told(run.name)}"]`];
     })
     .join("");
 }

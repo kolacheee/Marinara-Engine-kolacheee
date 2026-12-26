@@ -112,7 +112,10 @@ try {
   await overworld.overworldEatToldTime(chat.id, 14 * 1440, [], { place: town.name });
   await overworld.overworldEatToldTime(chat.id, 14 * 1440, [], { place: "The back room" });
   assert.equal((await bag()).food, 10);
-  await overworld.overworldEatToldTime(chat.id, 2 * 1440, [], road);
+  // (out on a road by the story's word, though the map has the party in town still)
+  await overworld.overworldEatToldTime(chat.id, 1440, [], { place: town.name, road: "The road to Greystane" });
+  assert.equal((await bag()).food, 8);
+  await overworld.overworldEatToldTime(chat.id, 1440, [], road);
   assert.equal((await bag()).food, 6); // two people, two days
   await overworld.overworldEatToldTime(chat.id, 30 * 1440, [], road);
   assert.equal((await bag()).food, 0);

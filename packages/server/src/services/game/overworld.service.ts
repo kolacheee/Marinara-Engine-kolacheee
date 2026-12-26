@@ -1445,7 +1445,7 @@ export function createOverworld(db: DB) {
     chatId: string,
     minutes: number,
     told: ReadonlyArray<{ name: string; count: number }> = [],
-    from: { at?: { x: number; y: number } | null; place?: string | null } = {},
+    from: { at?: { x: number; y: number } | null; place?: string | null; road?: string } = {},
   ): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat || minutes <= 0) return;
@@ -1459,7 +1459,8 @@ export function createOverworld(db: DB) {
         (place) =>
           place.rank !== undefined && Math.hypot(place.at.x - spot.x, place.at.y - spot.y) <= worldPlaceReach(place),
       );
-    const inTown = !stood || settledAt(stood);
+    // (on the road by the story's word, before the map has gone along)
+    const inTown = !from.road && (!stood || settledAt(stood));
     if (inTown) {
       // (a room or a street the map doesn't know is in the town the party is still in)
       const was = from.at ?? (from.place ? worldPlaceByName(world.world, from.place)?.at : undefined);
@@ -1504,14 +1505,20 @@ export function createOverworld(db: DB) {
 
   /** A trip the story tells as far as the road ("The road to Mile Forty", three days walked): the map's party goes that
    *  far along it (Sonnet wasteland playtest, 2026-12-23: three days of road told, and the map kept it in town). */
-  async function overworldTripTold(chatId: string, placeName: string, days: number): Promise<void> {
+  async function overworldTripTold(
+    chatId: string,
+    placeName: string,
+    days: number,
+    /** The road the reply told before a halt on it (worldRoadTold). */
+    road = placeName,
+  ): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return;
     const meta = parseMeta(chat.metadata);
     // no time told: the first turn on the way takes the party half along it, and the next ones leave it there
     if (!(days > 0) && (meta.gameWorldAt as { place?: unknown } | null | undefined)?.place === placeName) return;
     const world = await loadGameWorld(db, chatId, meta);
-    const to = world && !worldPlaceByName(world.world, placeName) ? worldRoadTo(world.world, placeName) : undefined;
+    const to = world && !worldPlaceByName(world.world, placeName) ? worldRoadTo(world.world, road) : undefined;
     if (!world || !to) return;
     const { here, walk, at } = await overworldPlace(chatId, meta, world);
     if (walk) return;
@@ -3288,7 +3295,10 @@ export function createOverworld(db: DB) {
     if (place?.rank === undefined) return;
     const chat = await createChatsStorage(db).getById(chatId);
     const shown = (chat && (parseMeta(chat.metadata).gameMap as { name?: string } | null | undefined))?.name;
-    const settled = world.world.places.some((each) => each.rank !== undefined && each.name === shown);
+    // (a map the setup named "Vossington, the capital" is that town's too)
+    const settled = world.world.places.some(
+      (each) => each.rank !== undefined && shown?.toLowerCase().includes(each.name.toLowerCase()),
+    );
     if (settled && shown !== place.name) await placeMapFollows(chatId, place.name, world);
   }
   const readOverworldMeeting = async (chatId: string) => {

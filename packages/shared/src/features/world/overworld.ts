@@ -477,6 +477,19 @@ export function worldRoadTo(world: CompiledWorld, told: string): WorldPlace | un
   );
 }
 
+/** The road a reply leaves the party on: the last place it told that is one, when no settlement was reached after it.
+ *  A halt there has a name of its own (Sonnet army playtest, 2026-12-26: "The road to Ogovenne", a week told, then
+ *  "Harrowstone Waystation", and the map kept the party in its town). */
+export function worldRoadTold(world: CompiledWorld, reply: string): string | undefined {
+  const names = answeredGamePlaces([reply]).map(({ place }) => place.name);
+  for (const name of names.reverse()) {
+    if (!name) continue;
+    if (worldPlaceByName(world, name)) return undefined;
+    if (worldRoadTo(world, name)) return name;
+  }
+  return undefined;
+}
+
 /** The cells a route goes over, from its start to its end; a leg with no road laid goes straight. */
 export function worldRoutePoints(world: CompiledWorld, route: WorldRoute): Array<{ x: number; y: number }> {
   const placeAt = (id: string) => world.places.find((place) => place.id === id)!.at;
