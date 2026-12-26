@@ -129,7 +129,7 @@ assert.equal(dying.stable, false, "one never stabilised is dying, as before");
 {
   const store = makeTempStore("stable");
   try {
-    const { rulesetFightLiveStates } =
+    const { rulesetFightLiveStates, rulesetFightSparedStates, rulesetFightSpares } =
       await import("../../../packages/server/src/services/game/ruleset-combat-director.service.js");
     const encounter = createRulesetEncounter({
       definition,
@@ -144,6 +144,27 @@ assert.equal(dying.stable, false, "one never stabilised is dying, as before");
     assert.equal(rulesetFightLiveStates({ encounter } as never)[KEY]?.stable, undefined, "dying is not stable");
     mara.stable = true;
     assert.equal(rulesetFightLiveStates({ encounter } as never)[KEY]?.stable, true);
+    // A lost fight kills nobody while the game has no permanent death (2026-12-26): the dying and the dead come out of
+    // it awake at 1, and one with health left keeps their numbers.
+    assert.equal(rulesetFightSpares({ outcome: "defeat", rulesetFight: { encounter } } as never), true);
+    assert.equal(rulesetFightSpares({ outcome: "defeat", rulesetFight: { encounter, deadly: true } } as never), false);
+    assert.equal(rulesetFightSpares({ outcome: "victory", rulesetFight: { encounter } } as never), false);
+    const beaten = (live: unknown) => {
+      const sheet = mara.sheet!.live;
+      mara.sheet!.live = live as never;
+      const spared = rulesetFightSparedStates(definition, { encounter } as never);
+      mara.sheet!.live = sheet;
+      return spared;
+    };
+    for (const failures of [1, 3]) {
+      const spared = beaten({ ...down[KEY], tracks: { death_save_failures: failures } });
+      assert.equal(hp(spared), 1);
+      assert.equal(track(spared, "death_save_failures"), 0);
+      assert.ok(!spared[KEY]?.conditions?.includes("unconscious"));
+      assert.equal(spared[KEY]?.stable, undefined);
+      assert.equal(rulesetSheetDead(definition, build, spared[KEY]), false);
+    }
+    assert.equal(hp(beaten({ pools: { hp: { value: 7 } } })), 7);
     // Back up, it is gone.
     mara.down = false;
     mara.dying = false;

@@ -355,6 +355,20 @@ export function worldHomeEverydayPrice(prices: readonly number[]): number {
   return Math.max(1, third[Math.floor((third.length - 1) / 2)]!);
 }
 
+/** A day's food as a ruleset's own price list writes it. */
+const DAY_FOOD = /^(?:(?:trail |iron |standard |field |day's )?rations?|(?:plain |cheap |simple )?meals?)\b/iu;
+
+/**
+ * An everyday price where a ruleset sells its own goods. Its list is swords and potions, so the middle of its cheapest
+ * third is a hundred meals (Sonnet D&D playtest, 2026-12-26: 1,400 gold to set out with and an inn at sixteen
+ * platinum). Half a day's food where it has one, and never more than the list's own middle.
+ */
+export function worldRulesetEverydayPrice(goods: ReadonlyArray<{ name: string; price: number }>): number {
+  const everyday = worldHomeEverydayPrice(goods.map((one) => one.price));
+  const food = goods.flatMap((one) => (one.price > 0 && DAY_FOOD.test(one.name.trim()) ? [one.price] : []));
+  return food.length ? Math.max(1, Math.min(everyday, Math.round(Math.min(...food) / 2))) : everyday;
+}
+
 const DIST_TIMES: Record<WorldHomeHouse["dist"], number> = {
   rich: 1.7,
   ware: 1.4,

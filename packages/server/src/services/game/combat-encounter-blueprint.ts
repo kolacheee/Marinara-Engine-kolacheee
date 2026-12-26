@@ -142,6 +142,10 @@ export const encounterBlueprintSchema = z
           aiHints: combatAiHintsSchema.optional(),
           // Caught unaware as the fight begins (1.237); a ruleset fight reads it.
           surprised: z.boolean().optional().catch(undefined),
+          // What an ally of the story is in the ruleset's own terms; a ruleset fight reads it.
+          creature: z.string().max(200).optional().catch(undefined),
+          creatureType: z.string().max(80).optional().catch(undefined),
+          tier: z.string().max(80).optional().catch(undefined),
           // Where the story put them; a ruleset fight reads it.
           start: z.enum(COMBAT_START_PLACES).optional().catch(undefined),
           // What it set up before the fight, standing as it begins (1.462); a ruleset fight reads it.

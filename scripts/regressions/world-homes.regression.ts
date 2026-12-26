@@ -11,6 +11,7 @@
 import assert from "node:assert/strict";
 
 import {
+  worldRulesetEverydayPrice,
   WORLD_STARTER_KITS,
   applyWorldTags,
   checkWorldBrief,
@@ -215,6 +216,19 @@ assert.ok((now().done[town.id] ?? []).some((line) => /Mara and Tobin sold the ta
 say(worldHomeTag({ words: "the house on Bell Street", place: town.name, owners: ["Tobin"], how: "left", key: "p13" }));
 assert.ok(!now().homes!.some((home) => home.key === "p13"));
 assert.ok((now().done[town.id] ?? []).some((line) => /Tobin gave up the house on Bell Street/u.test(line)));
+
+// ── An everyday price where a ruleset sells its own goods goes by its food, not by its swords and potions ──
+assert.equal(
+  worldRulesetEverydayPrice([
+    { name: "Rations (1 day)", price: 50 },
+    ...["Longsword", "Potion of healing", "Plate armor", "Rope", "Shield", "Spellbook"].map((name) => ({
+      name,
+      price: 5000,
+    })),
+  ]),
+  25,
+);
+assert.equal(worldRulesetEverydayPrice([{ name: "Longsword", price: 1500 }]), 1500, "with no food, as before");
 
 // ── Rent due: a month of game days after the rent was paid ──
 const rented = {

@@ -114,6 +114,8 @@ import {
   type RulesetFightCommander,
   rulesetDirectorStage,
   rulesetFightLiveStates,
+  rulesetFightSparedStates,
+  rulesetFightSpares,
   rulesetFightReturningFoes,
   rulesetBringBackFoe,
   rulesetReturningFoeKey,
@@ -627,6 +629,8 @@ export function createCombatDirectorSessions(
     anchor: string,
     fight: RulesetFightState,
     opening?: OpeningSheetSeed,
+    /** The ruleset of a lost fight that kills nobody: what is written is the party beaten and awake. */
+    spared?: RulesetDefinition,
   ) => {
     const { states, visibleAnchor, row } = await visibleLiveRow(chatId);
     // A rest or a swipe can land while the opening is prepared outside the transaction.
@@ -640,7 +644,9 @@ export function createCombatDirectorSessions(
       throw new Error("The party's sheets changed while the fight was starting. Start the fight again.");
     }
     const next: RulesetLiveStates = { ...(parseStoredRulesetLive(row?.rulesetLive) ?? {}) };
-    for (const [name, live] of Object.entries(rulesetFightLiveStates(fight))) {
+    for (const [name, live] of Object.entries(
+      spared ? rulesetFightSparedStates(spared, fight) : rulesetFightLiveStates(fight),
+    )) {
       // A member back at their defaults drops out of the store, exactly as the in-game sheet leaves
       // them, instead of keeping an empty entry forever.
       if (Object.keys(live).length > 0) next[name] = live;
@@ -808,7 +814,14 @@ export function createCombatDirectorSessions(
             if (!applied) throw new Error("Inventory changed. Reload the battle.");
             return { stacks: applied.stacks, journal: applied.journal, value: null };
           });
-        if (s.style === "ruleset" && s.rulesetFight) live = await writeRulesetLive(chatId, s.anchor, s.rulesetFight);
+        if (s.style === "ruleset" && s.rulesetFight)
+          live = await writeRulesetLive(
+            chatId,
+            s.anchor,
+            s.rulesetFight,
+            undefined,
+            rulesetFightSpares(s) && session && "definition" in session ? session.definition : undefined,
+          );
         // The fight just ended: one that got away, or won, is remembered by name as it was made, so a later fight
         // that names it brings it back the same; one beaten here is forgotten.
         if (s.style === "ruleset" && s.rulesetFight && s.outcome && !previous.state.outcome) {
@@ -926,10 +939,14 @@ export function createCombatDirectorSessions(
             touchUpdatedAt: false,
           });
         if (s.outcome && !previous.state.outcome && s.place)
-          await chats.patchMetadata(chatId, (current) => companyFightEndPatch(current, s.place, s.outcome === "victory"), {
-            metadataQueueHeld: true,
-            touchUpdatedAt: false,
-          });
+          await chats.patchMetadata(
+            chatId,
+            (current) => companyFightEndPatch(current, s.place, s.outcome === "victory"),
+            {
+              metadataQueueHeld: true,
+              touchUpdatedAt: false,
+            },
+          );
         // A win already saved has dropped its loot: this one keeps what that one dropped.
         if (won) {
           const dropped = previous.state.loot
@@ -1531,6 +1548,9 @@ export function createCombatDirectorSessions(
               id: member.id,
               name: member.name,
               ...(member.start ? { start: member.start } : {}),
+              ...(member.creature ? { creature: member.creature } : {}),
+              ...(member.creatureType ? { creatureType: member.creatureType } : {}),
+              ...(member.tier ? { tier: member.tier } : {}),
             })),
             enemies: input.enemies.map((enemy, index) => ({
               id: enemy.id,
@@ -1640,6 +1660,7 @@ export function createCombatDirectorSessions(
           if (!built.ok) return { code: 400, body: { error: built.error } };
           if (standIns.length > 0) built.fight.adjustments.unshift(...standIns);
           if (reworded.length) built.fight.returnedFrom = reworded;
+          if ((setup as { permadeath?: unknown }).permadeath === true) built.fight.deadly = true;
           const clockNow = gameClockMinutes(meta.gameTime);
           backAs.forEach((back, index) => {
             if (!back) return;

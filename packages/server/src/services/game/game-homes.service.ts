@@ -13,6 +13,7 @@ import {
   gatherGameInventoryCoins,
   worldHomeAsk,
   worldHomeEverydayPrice,
+  worldRulesetEverydayPrice,
   worldSecondMeals,
   coinsNamed,
   worldHomeSaid,
@@ -65,7 +66,7 @@ export async function gameHomeMoney(db: DB, chatId: string): Promise<GameHomeMon
   // The setting's own goods set what everything costs. A Classic game's shops also sell gear for the party's classes and
   // levels, and a fighter joining cut every rent and house price by more than half (Sonnet company playtest, 2026-12-23).
   const plain = await plainKitGoods(db, chatId);
-  const priced = new Map<string, number[]>();
+  const priced = new Map<string, Array<{ name: string; price: number }>>();
   const second = worldSecondMeals(book.entries.map((one) => one.name));
   for (const one of book.entries) {
     if (second.has(one.name) || (plain && !plain.has(one.name.toLowerCase()))) continue;
@@ -74,7 +75,10 @@ export async function gameHomeMoney(db: DB, chatId: string): Promise<GameHomeMon
     const ref = gameInventoryCoinRef(item.cost.unit);
     const family = familyOf.get(ref);
     if (!family) continue;
-    priced.set(family, [...(priced.get(family) ?? []), item.cost.amount * (valueOf.get(ref) ?? 1)]);
+    priced.set(family, [
+      ...(priced.get(family) ?? []),
+      { name: one.name, price: item.cost.amount * (valueOf.get(ref) ?? 1) },
+    ]);
   }
   const main = [...priced].sort((a, b) => b[1].length - a[1].length)[0]?.[0] ?? book.coins[0]!.coin!.family;
   const first = book.coins.find((coin) => coin.coin!.family === main)!;
@@ -83,7 +87,9 @@ export async function gameHomeMoney(db: DB, chatId: string): Promise<GameHomeMon
   return {
     family: [...named.family],
     ...(named.usual ? { usual: named.usual } : {}),
-    everyday: worldHomeEverydayPrice(priced.get(main) ?? []),
+    everyday: plain
+      ? worldHomeEverydayPrice((priced.get(main) ?? []).map((good) => good.price))
+      : worldRulesetEverydayPrice(priced.get(main) ?? []),
   };
 }
 

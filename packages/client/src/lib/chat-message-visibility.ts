@@ -22,6 +22,10 @@ export function isMessageHiddenFromUser(message: ChatMessageVisibilityInput): bo
   return !hasVisibleUserMessagePayload(message.content, extra.attachments);
 }
 
+/** Played after a save that was then loaded: the game goes on as if it had not been. */
+export const isUndoneByCheckpoint = (message: ChatMessageVisibilityInput): boolean =>
+  !!parseMessageExtraRecord(message.extra).undoneByCheckpoint;
+
 /** Game narration and logs share one rule for readable turns, including hidden command anchors. */
 export function isVisibleGameMessage(message: ChatMessageVisibilityInput): boolean {
   return (

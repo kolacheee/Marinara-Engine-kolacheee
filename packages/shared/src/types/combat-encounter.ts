@@ -142,6 +142,11 @@ export interface CombatStandingEntry {
 
 /** A member of the player's party. */
 export interface CombatPartyMember {
+  /** What somebody of the story who fights at the party's side is, in the ruleset's own terms, as an enemy says it: a
+   *  bestiary creature, a creature type, a threat tier. A ruleset fight reads them for one without a sheet. */
+  creature?: string;
+  creatureType?: string;
+  tier?: string;
   /** Caught unaware as the fight begins (1.237); a ruleset fight reads it. */
   surprised?: boolean;
   /** Where the story put them as it begins, when it did; a ruleset fight reads it. */

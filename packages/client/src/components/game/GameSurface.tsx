@@ -224,7 +224,7 @@ import {
 } from "../../features/multiplayer/host-game-turn";
 import { useGenerate } from "../../hooks/use-generate";
 import { useStableCallback } from "../../hooks/use-stable-callback";
-import { isVisibleGameMessage } from "../../lib/chat-message-visibility";
+import { isUndoneByCheckpoint, isVisibleGameMessage } from "../../lib/chat-message-visibility";
 import { useBackdropDismiss } from "../../hooks/use-backdrop-dismiss";
 import { useGenerateSpatialMapDraft, useSpatialContext } from "../../hooks/use-spatial-context";
 import {
@@ -1302,6 +1302,12 @@ export function generatedPartyMemberToCombatant(
     movementMode,
     // Caught unaware as the scene set it (1.237), read by a ruleset fight only.
     ...(member.surprised === true ? { surprised: true } : {}),
+    // What an ally of the story is in the ruleset's terms, for one without a sheet.
+    ...(typeof member.creature === "string" && member.creature.trim() ? { creature: member.creature.trim() } : {}),
+    ...(typeof member.creatureType === "string" && member.creatureType.trim()
+      ? { creatureType: member.creatureType.trim() }
+      : {}),
+    ...(typeof member.tier === "string" && member.tier.trim() ? { tier: member.tier.trim() } : {}),
     // Where the story put them, read by a ruleset fight only.
     ...(member.start ? { start: member.start } : {}),
     // What they set up before it (1.462), read by a ruleset fight only.
@@ -2564,7 +2570,7 @@ function GameSurfaceComponent({
   activeChatId,
   chat,
   chatMeta,
-  messages,
+  messages: chatMessages,
   isStreaming,
   characterMap,
   characters: libraryCharacters,
@@ -2580,6 +2586,7 @@ function GameSurfaceComponent({
   isMessagesLoading,
   avatarStage,
 }: GameSurfaceProps) {
+  const messages = useMemo(() => chatMessages.filter((message) => !isUndoneByCheckpoint(message)), [chatMessages]);
   // The new layout's game (the game pane, the game tools in Chat settings > Game) on phones and tablets too:
   // the old floating game buttons have nowhere to show in the phone top bar, so Journal, Sessions and the
   // party's HP/MP could not be reached there (game panel 6, H1).
@@ -3663,6 +3670,9 @@ function GameSurfaceComponent({
         };
         const forgetCommand = () => processedPartyChangeCommandsRef.current.delete(commandKey);
         if (partyChange.change !== "add") {
+          // Nobody asks the player whether they themselves leave (Sonnet GURPS playtest, 2026-12-26).
+          if (personaInfo?.name && normalizeTextForMatch(personaInfo.name) === normalizeTextForMatch(characterName))
+            continue;
           // The player says whether one leaves for good (the Game Master
           // took the player's fallen heroes out of the party as it told them dead).
           void showConfirmDialog({
@@ -3706,7 +3716,7 @@ function GameSurfaceComponent({
           .catch(forgetCommand);
       }
     },
-    [activeChatId, localizeUi, recruitPartyMember, removePartyMember],
+    [activeChatId, localizeUi, personaInfo?.name, recruitPartyMember, removePartyMember],
   );
 
   const upsertReadableJournalEntry = useCallback(
@@ -5103,6 +5113,29 @@ function GameSurfaceComponent({
     setPendingSkillChecks([]);
   }, [sceneRuntimeScopeKey]);
 
+  // A save loaded while the game is open: the story stands at the reply before it again, so that reply is taken up as a
+  // game come back to is, its choices, its check and the fight it began included, and never played a second time.
+  const loadedCheckpointId = useMemo(
+    () =>
+      messages.findLast(
+        (message) =>
+          message.role === "system" && parseMessageExtraRecord(message.extra).gameStateAnchor === "checkpoint_restore",
+      )?.id ?? null,
+    [messages],
+  );
+  const seenCheckpointRef = useRef<{ scope: string; id: string | null } | null>(null);
+  if (!isMessagesLoading) {
+    const seen = seenCheckpointRef.current;
+    if (seen?.scope === sceneRuntimeScopeKey && loadedCheckpointId && seen.id !== loadedCheckpointId) {
+      sceneRestoredRef.current = false;
+      isRestoredRef.current = true;
+      endedDirectedFightRef.current = null;
+      sceneReadyMsgIdRef.current = latestAssistantMsg?.id;
+      weatherMsgRef.current = latestAssistantMsg?.id ?? null;
+    }
+    seenCheckpointRef.current = { scope: sceneRuntimeScopeKey, id: loadedCheckpointId };
+  }
+
   if (sceneReadyMsgIdRef.current === undefined && !isMessagesLoading) {
     if (latestAssistantMsg && !isStreaming) {
       // Returning to an existing game — mark scene as ready and skip weather/intro
@@ -5183,6 +5216,7 @@ function GameSurfaceComponent({
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,
     latestAssistantTurnKey,
+    loadedCheckpointId,
     assetManifest,
     scopedAssetMap,
     chatMeta.gameSceneBackground,

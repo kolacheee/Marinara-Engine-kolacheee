@@ -79,6 +79,44 @@ try {
   // Without a roster the party is as it was sent, as before.
   assert.deepEqual(partyOf(fight([{ id: "ada", name: "Ada" }], "Ada", false)), [["ada", "Ada"]]);
 
+  // Somebody of the story at the party's side says what they are, as a foe does: they fight on its side on those
+  // numbers, on their own, never mightier than the strongest foe, and bring nothing down on the party's budget
+  // (Sonnet D&D playtest, 2026-12-26: a caravan's guards were missing from all three fights on its road).
+  {
+    const tiers = definition.combat!.threat!.tiers.map((tier) => tier.id);
+    const built = createRulesetFight({
+      definition,
+      seed: 3,
+      party: [
+        { id: "ada", name: "Ada" },
+        { id: "brokk", name: "Brokk", tier: tiers[0]! },
+        { id: "warden", name: "Warden", tier: tiers.at(-1)! },
+        { id: "hound", name: "Hound", creature: "night/grave-rats" },
+        { id: "tam", name: "Tam" },
+      ],
+      enemies: [{ id: "rats", name: "Grave-rat swarm", creature: "night/grave-rats" }],
+      cards,
+      playerName: "Ada",
+      live: null,
+      partyCatalogs: {},
+      bestiary,
+    });
+    assert.deepEqual(partyOf(built), [
+      ["ada", "Ada"],
+      ["brokk", "Brokk"],
+      ["warden", "Warden"],
+      ["hound", "Hound"],
+    ]);
+    assert.ok(built.ok);
+    const { fight: begun } = built;
+    assert.deepEqual([begun.lead, begun.controllers], ["ada", { brokk: "ai", warden: "ai", hound: "ai" }]);
+    const health = (id: string) => begun.encounter.combatants.find((one) => one.id === id)!.health!.max;
+    assert.equal(health("hound"), health("rats"));
+    assert.ok(health("warden") <= Math.max(health("brokk"), health("rats")) * 2, "no mightier than the foes");
+    assert.ok(begun.adjustments.includes("Tam has no ruleset sheet and stays out of the fight."));
+    assert.deepEqual(Object.keys(begun.made ?? {}), ["rats"], "only foes come back as foes");
+  }
+
   // A sheetless "User" fighting as the first card keeps that card: it is not added a second time.
   {
     const built = fight([{ id: "user", name: "User" }], null, true);

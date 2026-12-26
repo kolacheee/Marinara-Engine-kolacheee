@@ -117,13 +117,22 @@ const NO_BUILDING =
 /** Whether a place the player goes to is a building of the town: one of a kind towns have, or any common name for a thing
  *  the player says they go into (a laundromat, Sonnet modern playtest, 2026-12-25). */
 export const isToldBuilding = (name: string, inside: boolean) =>
-  TOLD_BUILDING.test(name) || (inside && /(?:^|\s)\p{Ll}[\p{L}'’-]{3,}$/u.test(name) && !NO_BUILDING.test(name));
+  !isAboard(name) &&
+  (TOLD_BUILDING.test(name) || (inside && /(?:^|\s)\p{Ll}[\p{L}'’-]{3,}$/u.test(name) && !NO_BUILDING.test(name)));
+
+/** Whether a name is something that drives about, not a house: "In Ray's car" was drawn as somebody's front room
+ *  (Sonnet GURPS playtest, 2026-12-26). A boat or a train can be a place of its own and stays one. */
+export const isAboard = (name: string) =>
+  /\b(?:car|cab|taxi(?:cab)?|sedan|coupe|pickup|truck|van|jeep|limousine|limo|ambulance|squad car|cruiser|motorcar|automobile|carriage|coach|cart|motorbike|motorcycle|minivan|station wagon|back ?seat)$/iu.test(
+    name.trim(),
+  );
 
 /** Whether the name a reply's place tag gives is a building of the town it left the party in, by a kind or by its owner
  *  ("Dr. Szabo's rooms"), not a quarter, a road or another place of the world. (Sonnet 1920s playtest, 2026-12-25: every
  *  shop was tagged as a place, and the party was left at the last door or on the map.) */
 export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string>) {
   if (worldPlaces.some((place) => bare(place) === bare(name))) return false;
+  if (isAboard(name)) return false;
   if (TOLD_BUILDING.test(name) || SAINTS.test(name.trim()) || OWNERS.test(name.trim())) return true;
   return /\p{L}['’]s?\s+\p{L}/u.test(name) && (!NO_BUILDING.test(name) || /\b(?:rooms?|counter)$/iu.test(name));
 }
@@ -138,6 +147,7 @@ export const isEnteredByName = (told: TownTold, worldPlaces: ReadonlyArray<strin
   !worldPlaces.some((place) => bare(place) === bare(told.place!)) &&
   !QUARTER.test(told.place) &&
   !NO_BUILDING.test(told.place) &&
+  !isAboard(told.place) &&
   !isToldOutside(told);
 
 const QUARTER =

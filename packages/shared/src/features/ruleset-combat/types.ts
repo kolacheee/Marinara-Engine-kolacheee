@@ -5039,6 +5039,8 @@ export interface RulesetEncounterSummary {
     /** Dead: the ruleset's dying rule ran out for them (laptop 0706 Party B: a hero who failed his
      *  last death save was told to the Game Master as "down", and it stood him up). */
     dead?: true;
+    /** Beaten in a lost fight that kills nobody: awake again with the least health there is. */
+    spared?: true;
     conditions: string[];
     /** The number each of them that holds one is at (1.860). */
     conditionPoints?: Record<string, number>;

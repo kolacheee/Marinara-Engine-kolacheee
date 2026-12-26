@@ -48,6 +48,9 @@ import { assertRoomGameSettled, hostsLiveRoom } from "../multiplayer/generation-
 import { resolveOwnerSpatialProjection, formatOwnerSpatialBreadcrumb } from "../spatial-context/projection.js";
 import type { MultiplayerService } from "../multiplayer/service.js";
 
+/** What the Engine's own fights are kept under (the directed ones and Choose Your Action's). */
+const ENGINE_FIGHT_PREFIX = `${EXPERIENCE_GAME_TYPE_PREFIX}marinara-engine.`;
+
 export type CheckpointTrigger =
   | "manual"
   | "session_start"
@@ -575,6 +578,56 @@ export function createGameCheckpoints(
     );
   };
 
+  /**
+   * What was played after the save did not happen (Sonnet D&D playtest, 2026-12-26: the save before a lost fight gave
+   * back the sheets, and the story of the defeat stayed): those messages leave the screen, the Game Master's sight and
+   * the world's records, and are kept in the chat, so a save made among them can still be loaded. A fight begun after
+   * the save goes, and can be fought again.
+   */
+  async function undoPlayedAfter(
+    chats: ReturnType<typeof createChatsStorage>,
+    played: Awaited<ReturnType<ReturnType<typeof createChatsStorage>["listMessages"]>>,
+    cp: StoredCheckpointRow,
+    by: string,
+  ) {
+    // The save's own message is the one its tracker row stands on, which a reply without one may have come after.
+    const end = Math.max(
+      played.findIndex((message) => message.id === cp.messageId),
+      played.filter((message) => message.createdAt < cp.createdAt).length - 1,
+    );
+    if (end < 0) return;
+    const undoneBy = (message: (typeof played)[number]) => {
+      const undone = recordOrEmpty(parseJsonRecord(message.extra).undoneByCheckpoint);
+      return typeof undone.by === "string" ? { by: undone.by, hidden: undone.hidden === true } : null;
+    };
+    // A save among undone messages brings back what was played up to it, and undoes what took its place.
+    const back = undoneBy(played[end]!)?.by;
+    for (const [index, message] of played.entries()) {
+      const was = undoneBy(message);
+      if (index <= end) {
+        if (back && was?.by === back)
+          await chats.updateMessageExtra(message.id, {
+            undoneByCheckpoint: null,
+            ...(was.hidden ? {} : { hiddenFromAI: false }),
+          });
+        continue;
+      }
+      if (was) continue;
+      await chats.updateMessageExtra(message.id, (extra) => ({
+        undoneByCheckpoint: { by, ...(extra.hiddenFromAI === true ? { hidden: true } : {}) },
+        hiddenFromAI: true,
+      }));
+    }
+    const later = new Set(played.slice(end + 1).map((message) => message.id));
+    const fights = createGameEngineStateStorage(db);
+    for (const row of await fights.listForChat(cp.chatId))
+      if (
+        row.gameType.startsWith(ENGINE_FIGHT_PREFIX) &&
+        (later.has(row.messageId) || (row.messageId === cp.messageId && row.createdAt > cp.createdAt))
+      )
+        await fights.deleteById(row.id, cp.chatId);
+  }
+
   async function restoreCheckpoint(
     input: z.infer<typeof gameRouteCheckpointLoadSchema>,
     cp: StoredCheckpointRow,
@@ -610,18 +663,20 @@ export function createGameCheckpoints(
       throw new Error("Checkpoint spatial snapshot does not belong to this chat");
     }
 
+    const played = await chats.listMessages(input.chatId);
     // Create a system message to mark the restore point
     const restoreMsg = await chats.createMessage({
       chatId: input.chatId,
       role: "system",
       characterId: null,
-      content: `[Checkpoint restored: ${cp.label}]`,
+      content: `[Checkpoint restored: ${cp.label}] The story stands again where the last reply above left it. Whatever was played after that did not happen.`,
       extra: {
         gameStateAnchor: "checkpoint_restore",
         checkpointId: cp.id,
       },
     });
     if (!restoreMsg) throw new Error("Failed to create restore message");
+    await undoPlayedAfter(chats, played, cp, restoreMsg.id);
 
     // Clone the snapshot state onto the new message, preserving tracker field
     // locks and manual overrides so they keep protecting fields after a restore.

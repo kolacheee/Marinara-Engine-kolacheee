@@ -1130,7 +1130,7 @@ function renderRulesetKindCheckLine(
     : `Add who="Character Name" to roll for a party member; without it the player is checked. A who that could be several party members is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
   // Every ruleset has a ladder, so every ruleset can be asked for a step by name.
   // Somebody who rolls against it, where this kind of dice can have two sides (1.885).
-  const opposedClause = `When somebody works against it (sneaking past a guard, a lie to a sharp listener, a race, a contest), write opposed="Name: Skill N" in place of the difficulty, N being how good they are at it on this ruleset's own scale; the engine rolls for both and says who won. Another party member needs no N. Never roll for the other side yourself.`;
+  const opposedClause = `When somebody works against it (sneaking past a sentry, a lie to a sharp listener, a race, a contest), write opposed="Name: Skill N" in place of the difficulty, N being how good they are at it on this ruleset's own scale; the engine rolls for both and says who won. Another party member needs no N. Never roll for the other side yourself.`;
   const stepClause = `Or name a step with difficulty="Label" in place of dc.`;
   const difficultyClause = ["dice-sum", "dice-pool"].includes(ruleset.resolution.kind)
     ? `${stepClause} ${opposedClause}`

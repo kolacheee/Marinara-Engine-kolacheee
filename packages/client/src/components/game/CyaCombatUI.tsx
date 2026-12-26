@@ -293,7 +293,7 @@ function CyaSide({
           <FightPortrait combatant={asCombatant(unit)} seat={side === "party" ? seat : undefined} />
           <div>
             <h3>{unit.name}</h3>
-            {unit.at && zones.size > 1 ? <small>{text(zones.get(unit.at) ?? unit.at)}</small> : null}
+            {unit.at && zones.size > 1 && zones.has(unit.at) ? <small>{text(zones.get(unit.at)!)}</small> : null}
             {unit.out ? (
               <em>{t(`game.cya.out.${unit.out}`)}</em>
             ) : (

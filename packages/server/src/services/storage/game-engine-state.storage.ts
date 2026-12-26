@@ -290,6 +290,11 @@ export function createGameEngineStateStorage(db: DB) {
         .where(and(eq(gameEngineState.chatId, chatId), gt(gameEngineState.createdAt, createdAtExclusive)));
     },
 
+    /** Drop one snapshot by its id. */
+    async deleteById(id: string, chatId: string) {
+      await db.delete(gameEngineState).where(and(eq(gameEngineState.chatId, chatId), eq(gameEngineState.id, id)));
+    },
+
     async deleteForChat(chatId: string, scope?: GameEngineStateScope) {
       await db.delete(gameEngineState).where(scoped(eq(gameEngineState.chatId, chatId), scope));
     },

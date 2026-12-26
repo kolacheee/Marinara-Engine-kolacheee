@@ -132,6 +132,7 @@ import {
   rulesetProposedCreatureSchema,
   rulesetEncounterOutcome,
   rulesetEncounterSummary,
+  type RulesetEncounterSummary,
   rulesetOpportunityAttack,
   rulesetOptionTargets,
   rulesetTargetsBeyond,
@@ -181,6 +182,7 @@ import {
   withoutRulesetPlanMemo,
   rulesetSheetBuildsByName,
   rulesetSheetDead,
+  rulesetSparedLive,
   rulesetCardCreaturesByName,
   rulesetCreatureBlock,
   readProposedRulesetSheet,
@@ -350,6 +352,8 @@ export interface RulesetFightState {
   /** The coins the Game Master gave each opponent, by combatant id (a
    *  thief's stolen 9 gp, "no item called gold pieces"): they drop with it when it is beaten. */
   purses?: Record<string, Array<{ ref: string; name: string; count: number }>>;
+  /** The game has permanent death: a lost fight leaves its dead dead. */
+  deadly?: true;
 }
 
 /** An opponent as it was made for a fight, kept for when it gets away and comes back (a Cult Mage that fled at CR 3 with 32 health came back at CR 4 with 65). */
@@ -635,6 +639,16 @@ function settled(definition: RulesetDefinition, state: CombatDirectorState): Rul
 
 // Building the fight
 
+/** What somebody of the story who fights at the party's side is, in the ruleset's terms, as an opponent is said. */
+export interface RulesetFightAlly {
+  creature?: string;
+  creatureType?: string;
+  tier?: string;
+}
+
+/** At most so many of the story's people fight beside the party, or its own turns drown in theirs. */
+const RULESET_FIGHT_ALLIES_MAX = 6;
+
 export interface RulesetFightOpponent {
   id: string;
   name: string;
@@ -691,7 +705,7 @@ export interface RulesetFightSeed {
   definition: RulesetDefinition;
   seed: number;
   /** `start`: where the story put a party member, which they do not choose for themselves. */
-  party: Array<{ id: string; name: string; start?: CombatStartPlace }>;
+  party: Array<{ id: string; name: string; start?: CombatStartPlace } & RulesetFightAlly>;
   /** Whether the player sets their own down before the first turn: the game's fights
    *  ask it; a fight built to be read at once (a test, a preview) starts where it was laid. */
   deploy?: boolean;
@@ -950,6 +964,10 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
   const leadKey = normalizeCharacterLookupName(input.playerName ?? firstCard ?? "");
   let deadLead: string | undefined;
   const party = rulesetFightWholeParty(input, builds, creatures, standIn, adjustments);
+  // Somebody of the story at the party's side with neither a sheet nor a creature of their own fights as the bestiary's
+  // creature or at the tier the Game Master said (Sonnet D&D playtest, 2026-12-26: a caravan's guards were missing from
+  // all three fights of their own road, and one fighter faced three foes alone).
+  const allies: RulesetFightOpponent[] = [];
   // A member the setup invented, with neither a sheet nor a creature, stays out of the fight, and the fight's numbers are only ever a sheet's.
   for (const listed of party) {
     let member = listed;
@@ -977,6 +995,18 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
         continue;
       }
       combatants.push({ id: member.id, name: member.name, side: "party", creature, live: input.live?.[key] ?? {} });
+      continue;
+    }
+    const fightsAs = member.creature ?? member.tier;
+    if (!build && fightsAs && key !== leadKey && allies.length < RULESET_FIGHT_ALLIES_MAX) {
+      const { id, name, creature: as, creatureType, tier } = member;
+      allies.push({
+        id,
+        name,
+        ...(as ? { creature: as } : {}),
+        ...(creatureType ? { creatureType } : {}),
+        ...(tier ? { tier } : {}),
+      });
       continue;
     }
     if (!build) {
@@ -1228,7 +1258,21 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
   const untagged = (text: string) => text.replace(/\s*\[[^\]]*\]\s*/gu, " ").trim() || text;
   // The lists an opponent the Game Master invents never holds, nor answers from.
   const uninvented = rulesetUninventedLists(definition);
-  for (const original of enemies) {
+  // An ally is no mightier than the strongest foe, and never wins the party's fight for it.
+  const tierOf = (one: RulesetFightOpponent) =>
+    scaleIds.indexOf(
+      findRulesetCreature(input.bestiary, one.creature ?? one.name)?.entry.creature?.tier ?? one.tier ?? "",
+    );
+  const strongest = Math.max(0, ...enemies.map(tierOf));
+  const beside = scaleIds.length
+    ? allies.map((ally) => {
+        if (tierOf(ally) >= 0 && tierOf(ally) <= strongest) return ally;
+        const { creature: _creature, ...plain } = ally;
+        return { ...plain, tier: scaleIds[tierOf(ally) < 0 ? Math.min(strongest, 1) : strongest]! };
+      })
+    : allies;
+  const alliedIds = new Set(beside.map((ally) => ally.id));
+  for (const original of [...enemies, ...beside]) {
     const opponent = { ...original };
     opponentName = opponent.name;
     // By the reference the Game Master named, then by the opponent's own name, and no further: a
@@ -1870,6 +1914,12 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     });
   }
 
+  for (const one of combatants) {
+    if (!alliedIds.has(one.id)) continue;
+    one.side = "party";
+    delete lootTables[one.id];
+  }
+
   // What each opponent has on it as it begins (1.795): what the Game Master gave it, else what its
   // bestiary entry rolls for, by the fight's own seed so the same fight has the same.
   const purses: Record<string, Array<{ ref: string; name: string; count: number }>> = {};
@@ -2248,7 +2298,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     if (player && named.length === 1) players[one.id] = { ...player };
   }
   const others = new Set(Object.keys(players).filter((id) => !players[id]!.host));
-  const theirOwn = new Set(input.onTheirOwn ?? []);
+  const theirOwn = new Set([...(input.onTheirOwn ?? []), ...alliedIds]);
   const standInId =
     deadLead || leadMissing
       ? combatants.find((one) => one.side === "party" && !others.has(one.id) && !theirOwn.has(one.id))?.id
@@ -2925,6 +2975,53 @@ export function rulesetController(
 
 /** The dice this fight throws next: the session's own seed, from the cursor the last step left. */
 const rollerFor = (fight: RulesetFightState) => rulesetCombatRoller(fight.encounter.seed, fight.encounter.cursor);
+
+/** Whether nobody of the party dies of this lost fight: all of them, unless the game has permanent death. */
+export const rulesetFightSpares = (state: Pick<CombatDirectorState, "outcome" | "rulesetFight">): boolean =>
+  state.outcome === "defeat" && !!state.rulesetFight && !state.rulesetFight.deadly;
+
+/** The party's sheets as a lost fight that spares them leaves them. */
+export function rulesetFightSparedStates(definition: RulesetDefinition, fight: RulesetFightState): RulesetLiveStates {
+  const live = rulesetFightLiveStates(fight);
+  for (const combatant of fight.encounter.combatants) {
+    const key = normalizeCharacterLookupName(combatant.name);
+    if (combatant.side !== "party" || !combatant.sheet || !live[key]) continue;
+    live[key] = rulesetSparedLive(definition, combatant.sheet.build, live[key], combatant.sheet.items) ?? live[key];
+  }
+  return live;
+}
+
+/** The recap of a lost fight that spares the party, its numbers the ones on the sheets. */
+function rulesetSparedSummary(
+  definition: RulesetDefinition,
+  fight: RulesetFightState,
+  summary: RulesetEncounterSummary,
+): RulesetEncounterSummary {
+  const live = rulesetFightSparedStates(definition, fight);
+  return {
+    ...summary,
+    party: summary.party.map((member) => {
+      const sheet = fight.encounter.combatants.find((one) => one.id === member.id)?.sheet;
+      if (!sheet || member.called || (!member.dead && !member.down && member.health > 0)) return member;
+      const { dead: _dead, dyingValue: _dying, ...rest } = member;
+      const stored = live[normalizeCharacterLookupName(member.name)];
+      const kept = new Set(
+        readRulesetLive(definition, sheet.build, stored, sheet.items).conditions.flatMap((entry) =>
+          entry.active ? [entry.id] : [],
+        ),
+      );
+      return {
+        ...rest,
+        health: Math.max(1, member.health),
+        down: false,
+        dying: false,
+        stable: false,
+        spared: true as const,
+        conditions: member.conditions.filter((condition) => kept.has(condition)),
+      };
+    }),
+  };
+}
 
 /** The party's live sheet state, keyed the way the game stores it, so the caller can write it back
  *  where the sheet reads it. */
@@ -3974,7 +4071,14 @@ function rulesetViewOf(
         : {}),
     ...(rulesetCombatIsSymbol(definition.combat) ? { spends: { choose: !!fight.chooseSpends } } : {}),
     events: fight.events.map((entry) => ({ seq: entry.seq, event: entry.event })),
-    ...(over ? { summary: rulesetEncounterSummary(definition, encounter) } : {}),
+    ...(over
+      ? {
+          summary: ((summary) =>
+            rulesetFightSpares(state) ? rulesetSparedSummary(definition, fight, summary) : summary)(
+            rulesetEncounterSummary(definition, encounter),
+          ),
+        }
+      : {}),
     adjustments: [...fight.adjustments],
   };
 }

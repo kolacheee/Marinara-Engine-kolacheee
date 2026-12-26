@@ -109,15 +109,15 @@ const withoutMarket = (doc: Record<string, any>) => {
   refused(line({ coins: "florin" }), /entries\.0\.coins: Unknown currency unit "florin"/, "a coin nobody has");
   refused(
     line({ coins: "penny", item: "kit/grave-spade" }),
-    /an item, a filter or coins, one of them/,
+    /an item, a filter, coins or a worth, one of them/,
     "coins and an item",
   );
   refused(
     line({ coins: "penny", filter: { tag: "silver" } }),
-    /an item, a filter or coins, one of them/,
+    /an item, a filter, coins or a worth, one of them/,
     "coins and a filter",
   );
-  refused(line({ weight: 2 }), /an item, a filter or coins, one of them/, "none of them");
+  refused(line({ weight: 2 }), /an item, a filter, coins or a worth, one of them/, "none of them");
   const layer = (currencies: Record<string, unknown>) => (doc: Record<string, any>) =>
     (doc.layers[0].currencies = currencies);
   refused(layer({ removeUnits: ["florin"] }), /currencies\.removeUnits\.0: Unknown currency unit "florin"/, "a unit");

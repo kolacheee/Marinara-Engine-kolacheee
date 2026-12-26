@@ -141,6 +141,16 @@ export const combatDirectorDirectedCombatantSchema = combatDirectorDirectedComba
   "Invalid resource pool.",
 );
 
+/** A member of the party's side; somebody of the story without a sheet says what they are as an opponent does, which a
+ *  ruleset fight builds them from. */
+export const combatDirectorRulesetAllySchema = combatDirectorDirectedCombatantFieldsSchema
+  .extend({
+    creature: z.string().max(200).optional().catch(undefined),
+    creatureType: z.string().max(80).optional().catch(undefined),
+    tier: z.string().max(80).optional().catch(undefined),
+  })
+  .refine(resourcePools, "Invalid resource pool.");
+
 /** An opponent of a ruleset fight. The Engine's own numbers still ride along, because the recap,
  *  the journal and the client's own end-of-battle path read them; what the fight is RESOLVED by is
  *  the creature, the tier or the proposal beside them, and the server decides which. */
@@ -306,7 +316,7 @@ export const combatDirectorStartSchema = z.object({
   chatId: combatDirectorKeySchema,
   anchor: combatDirectorKeySchema,
   style: z.enum(["classic", "tactical", "ruleset"]),
-  party: z.array(combatDirectorDirectedCombatantSchema).min(1, "This fight has nobody on the party's side.").max(20),
+  party: z.array(combatDirectorRulesetAllySchema).min(1, "This fight has nobody on the party's side.").max(20),
   enemies: z.array(combatDirectorRulesetOpponentSchema).min(1, "This fight has nobody to fight.").max(20),
   environment: z.string().max(80).optional(),
   formation: z.string().max(80).optional(),

@@ -19152,7 +19152,7 @@
   "ui.game.checkpoints.loadedStale": "Checkpoint loaded, but the tracker couldn't refresh; it updates on your next turn.",
   "ui.game.checkpoints.loadFailed": "That checkpoint could not be loaded.",
   "ui.game.checkpoints.loading": "Loading checkpoints…",
-  "ui.game.checkpoints.loadMessage": "The game goes back to that moment, restoring the tracker, the map, your World Edits and the story after it.",
+  "ui.game.checkpoints.loadMessage": "The game goes back to that moment: the story, the tracker, the map and your World Edits. What was played after it is taken back.",
   "ui.game.checkpoints.loadTitle": "Load \"{{label}}\"?",
   "ui.game.checkpoints.readFailed": "The game's checkpoints couldn't be read.",
   "ui.game.checkpoints.suggested": "Before the fight",

@@ -101,6 +101,8 @@ export async function gameRepliesBefore(db: DB, chatId: string, replacing?: stri
   const startsAfter = typeof meta.gameWorldStartsAfter === "string" ? meta.gameWorldStartsAfter : null;
   let started = !startsAfter || !before.some((message) => message.id === startsAfter);
   for (const message of before) {
+    // Played after a save that was then loaded: it did not happen.
+    if (parseExtra(message.extra).undoneByCheckpoint) continue;
     if (!started) {
       started = message.id === startsAfter;
       continue;

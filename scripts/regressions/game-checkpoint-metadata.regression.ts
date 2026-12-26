@@ -25,6 +25,8 @@ import {
   CHECKPOINT_GAME_METADATA_KEYS,
   createCheckpointService,
 } from "../../packages/server/src/services/game/checkpoint.service.js";
+import { gameRepliesBefore } from "../../packages/server/src/services/game/game-market.service.js";
+import { createGameEngineStateStorage } from "../../packages/server/src/services/storage/game-engine-state.storage.js";
 import { parseJsonRecord } from "../../packages/server/src/utils/large-json.js";
 import { gameCheckpoints } from "../../packages/server/src/db/schema/index.js";
 import { eq } from "../../packages/server/src/db/file-query.js";
@@ -321,6 +323,71 @@ try {
 
     await loadCheckpoint(chatId, checkpointId);
     assert.equal((await metadataOf(chatId)).gameMorale, 10, "an old checkpoint leaves the metadata alone");
+  }
+
+  // ── Part 4: what was played after the save did not happen, and its fight can be fought again ──
+  {
+    const { chatId, snapshot } = await seedGameChat("undone play", {});
+    const first = snapshot.messageId;
+    const before = await createCheckpoint(chatId, snapshot);
+    const say = async (role: string, content: string, extra?: Record<string, unknown>) =>
+      (await chats.createMessage({
+        chatId,
+        role,
+        characterId: null,
+        content,
+        ...(extra ? { extra } : {}),
+      } as Parameters<typeof chats.createMessage>[0]))!.id;
+    const engine = createGameEngineStateStorage(db);
+    const fight = (messageId: string, createdAt: string) =>
+      engine.create({
+        chatId,
+        messageId,
+        swipeIndex: 0,
+        gameType: "experience:marinara-engine.combat",
+        schemaVersion: 1,
+        state: "{}",
+        committed: true,
+        createdAt,
+      } as Parameters<typeof engine.create>[0]);
+    await fight(first, new Date(Date.now() + 1000).toISOString());
+    const lost = await say("user", "[combat_result] defeat");
+    const secret = await say("assistant", "They wake in a cell.", { hiddenFromAI: true });
+    const during = await createCheckpoint(chatId, { id: snapshot.id, messageId: secret });
+    const later = await say("assistant", "The trial begins.");
+    const undone = async () =>
+      Object.fromEntries(
+        (await chats.listMessages(chatId)).map((message) => {
+          const extra = parseJsonRecord(message.extra);
+          return [message.id, [!!extra.undoneByCheckpoint, extra.hiddenFromAI === true]];
+        }),
+      );
+
+    await loadCheckpoint(chatId, before);
+    let now = await undone();
+    assert.deepEqual([now[first], now[lost], now[secret], now[later]].map(String), [
+      "false,false",
+      "true,true",
+      "true,true",
+      "true,true",
+    ]);
+    assert.equal(
+      (await engine.getByChatAndMessage(chatId, first, 0, "experience:marinara-engine.combat"))?.id,
+      undefined,
+    );
+    assert.equal((await gameRepliesBefore(db, chatId)).all.join("|"), "turn 1", "the world never heard of it");
+
+    // The other way: a save made in the story that was undone brings that story back, as it was.
+    const other = await say("assistant", "This time they win.");
+    await loadCheckpoint(chatId, during);
+    now = await undone();
+    assert.deepEqual([now[first], now[lost], now[secret], now[later], now[other]].map(String), [
+      "false,false",
+      "false,false",
+      "false,true",
+      "true,true",
+      "true,true",
+    ]);
   }
 
   console.log("Game checkpoint metadata regression checks passed.");

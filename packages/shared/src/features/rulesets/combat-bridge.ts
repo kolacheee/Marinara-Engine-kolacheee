@@ -190,6 +190,52 @@ export function rulesetSheetDead(
   return !!track && track.max > 0 && track.value >= track.max;
 }
 
+/** The sheet of somebody beaten in a lost fight that kills nobody (Sonnet D&D playtest, 2026-12-26: both heroes failed
+ *  their last saves in a game without permanent death, and the story had to bury them): awake with the least health the
+ *  ruleset knows, nothing of dying left on it. A sheet with health left stays as it is, unless it is dead. */
+export function rulesetSparedLive(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  storedLive: RulesetLiveState | undefined,
+  items?: ReadonlyArray<RulesetSheetItem>,
+): RulesetLiveState | undefined {
+  const combat = definition.combat;
+  if (!combat) return storedLive;
+  const read = (live: unknown) => readRulesetLive(definition, build, live, items);
+  const { health, dying } = combat;
+  const left = (live: unknown) =>
+    "pool" in health
+      ? (read(live).pools.find((pool) => !pool.listId && pool.key === health.pool)?.value ?? 1)
+      : ((track) => (track ? rulesetTrackHealth(track).value : 1))(
+          read(live).tracks.find((track) => track.id === health.track),
+        );
+  if (left(storedLive) > 0 && !rulesetSheetDead(definition, build, storedLive, items)) return storedLive;
+  let live = storedLive;
+  const apply = (op: RulesetSheetOp | null) => {
+    if (!op) return;
+    const result = applyRulesetSheetOp(definition, build, live, op, undefined, items);
+    if (result.ok) live = result.live;
+  };
+  for (const track of dying?.kind === "value" ? [dying.track] : dying ? [dying.failures, dying.successes] : [])
+    apply({ op: "track", track, to: 0 });
+  const out = [dying?.condition, dying?.kind === "saves" ? dying.knockOut?.condition : undefined];
+  for (const condition of new Set(out))
+    if (condition && read(live).conditions.some((entry) => entry.id === condition && entry.active))
+      apply({ op: "condition", condition, active: false });
+  if (left(live) <= 0) {
+    if ("pool" in health) apply({ op: "restore", pool: health.pool, amount: 1, magical: true });
+    else {
+      const track = read(live).tracks.find((entry) => entry.id === health.track);
+      if (track) apply(rulesetTrackHealthOp(track, 1 - left(live), ""));
+    }
+  }
+  if (live?.stable) {
+    live = { ...live };
+    delete live.stable;
+  }
+  return live;
+}
+
 /** A sheet's health as it stands, read from the pool or track the ruleset's `battle` block names, or
  *  undefined for a ruleset with none. What a party health widget is kept in step with. */
 export function rulesetSheetHealth(

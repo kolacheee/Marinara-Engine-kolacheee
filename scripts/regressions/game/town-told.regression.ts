@@ -67,6 +67,8 @@ assert.equal(isToldBuilding("big man's face", true), false);
 assert.equal(asked("I go straight to the older gendarme myself.")[0], "older gendarme");
 assert.equal(asked("I go to the guildhall alone.")[0], "guildhall");
 assert.equal(isToldBuilding("older gendarme", true), false);
+for (const name of ["Ray's car", "In Ray's car", "the back seat", "Frank's pickup"])
+  assert.equal(isTaggedBuilding(name, []) || isToldBuilding(name, true), false, name);
 assert.equal(isTaggedBuilding("Big man's face", []), false);
 for (const name of ["Saint Brendan's", "O'Malley's", "Delmonico’s"])
   assert.equal(isTaggedBuilding(name, []), true, name);

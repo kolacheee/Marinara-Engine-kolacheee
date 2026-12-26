@@ -1414,6 +1414,8 @@ export interface MessageExtra {
   turnGameResult?: TurnGameResultRecord | null;
   /** When true, the visible message is excluded from future AI prompt context */
   hiddenFromAI?: boolean;
+  /** Played after a checkpoint that was then loaded: it did not happen, for the player, the Game Master and the world. */
+  undoneByCheckpoint?: { by: string; hidden?: true } | null;
   /** User bookmark shown in chat tools. Never sent to the model. */
   bookmark?: import("../utils/message-marks.js").MessageBookmark | null;
   /** Keep this message in prompt context when the message limit would otherwise drop it. */

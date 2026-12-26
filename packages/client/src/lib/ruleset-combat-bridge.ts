@@ -107,6 +107,7 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
     const numbers = dyingNumbers(member);
     const notes = [
       member.left ? "left the fight" : "",
+      member.spared ? "beaten, but alive and awake again" : "",
       numbers && standing(member) === "dying" ? "" : standing(member),
       numbers,
       member.temp > 0 ? `${member.temp} temporary` : "",

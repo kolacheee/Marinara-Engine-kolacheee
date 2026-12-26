@@ -1063,6 +1063,10 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ["knockedOut", say({ type: "knockedOut", actorId: "lurker", sourceId: "brenna" })],
     ["itemsMade", say({ type: "itemsMade", actorId: "brenna", label: "Goodberry", count: 10 })],
     ["itemsVanished", say({ type: "itemsVanished", actorId: "brenna", label: "Iron Bar", count: 1 })],
+    [
+      "injury",
+      say({ type: "injury", targetId: "brenna", table: "Wounds", rolls: [4], bonus: 1, total: 5, label: "Broken arm" }),
+    ],
     ["morale", say({ type: "morale", actorId: "lurker", trigger: "hurt", outcome: "flee", roll: 9, score: 7 })],
     ["fled", say({ type: "fled", actorId: "lurker" })],
     ["moraleCheck", say({ type: "moraleCheck", actorId: "lurker", trigger: "leader-down" })],
