@@ -45,6 +45,10 @@ export function AnimatedSkillCheckResult({
   const label = resultLabel(result, localizeUi);
   const tone = skillCheckTone(result);
   const rollMode = result.rollMode !== "normal" ? ` · ${result.rollMode}` : "";
+  const eachDie =
+    result.resolution === "successes" && !result.symbols && result.threshold !== undefined
+      ? ` · ${localizeUi("ui.dice.animatedskillcheckresult.eachDie", { face: result.threshold })}`
+      : "";
   const resolvedAccent = accentColor ?? TONE_ACCENT[tone];
   const style = resolvedAccent ? ({ "--dice-accent": resolvedAccent } as CSSProperties) : undefined;
 
@@ -68,9 +72,7 @@ export function AnimatedSkillCheckResult({
                 : "ui.dice.animatedskillcheckresult.dc",
           )}{" "}
           {result.dc}
-          {result.resolution === "successes" && !result.symbols && result.threshold !== undefined
-            ? ` · ${localizeUi("ui.dice.animatedskillcheckresult.eachDie", { face: result.threshold })}`
-            : ""}
+          {eachDie}
           {rollMode}
         </span>
       </div>

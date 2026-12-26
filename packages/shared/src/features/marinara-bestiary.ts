@@ -2450,6 +2450,8 @@ export function marinaraBuildEncounter(input: {
   families?: readonly string[];
   /** The only families the fight may draw on (a place's spawn table); every family of the setting when absent. */
   pool?: readonly string[];
+  /** No foe above this level, however much room the budget leaves (the band of a region's land). */
+  maxLevel?: number;
 }): { foes: MarinaraEncounterFoe[]; threat: number } {
   const { party, random } = input;
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(party.level)));
@@ -2586,6 +2588,7 @@ export function marinaraBuildEncounter(input: {
     const family = FAMILY_BY_ID.get(foe.familyId)!;
     return Math.min(
       level + (foe.tier === "boss" ? gap.bossAbove : gap.above),
+      input.maxLevel ?? MARINARA_LEVEL_CAP,
       MARINARA_LEVEL_CAP,
       family.levels[1],
       marinaraEnemySettingCap(family, input.setting),
