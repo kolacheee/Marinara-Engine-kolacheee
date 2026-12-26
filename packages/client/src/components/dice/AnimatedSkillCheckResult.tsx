@@ -339,6 +339,7 @@ export function AnimatedSkillCheckResult({
               { target: result.dc },
             )}
           </span>
+          {result.better && <span>{result.better}</span>}
         </div>
       )}
       {/* A keep-the-highest check (1.138) with no dice, and dark dice that beat every other one. */}

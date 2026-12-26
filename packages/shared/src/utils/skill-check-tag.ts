@@ -629,6 +629,7 @@ export function parseSkillCheckTagBody(body: string): SkillCheckTag | null {
   const againstValue: SkillCheckResult["against"] =
     againstRaw === "at-most" || againstRaw === "at-least" ? againstRaw : undefined;
   const tensCount = Number(values.get("tens"));
+  const better = values.get("better")?.trim().slice(0, 160);
   // Two named dice (1.821), said by the Engine's own record and read back so a reloaded card says them.
   const dualityLabel = values.get("duality")?.trim().slice(0, 80);
   // Special dice (1.824): the count is the tag's own `hunger=`, and the record adds what they did.
@@ -676,7 +677,7 @@ export function parseSkillCheckTagBody(body: string): SkillCheckTag | null {
           ...(values.get("darkoutcome") === "light" ? { darkOutcome: "light" as const } : {}),
         }
       : {}),
-    ...(againstValue ? { against: againstValue } : {}),
+    ...(againstValue ? { against: againstValue, ...(better ? { better } : {}) } : {}),
     ...(Number.isInteger(tensCount) && tensCount !== 0 && Math.abs(tensCount) <= 3 ? { tens: tensCount } : {}),
     ...(Number.isInteger(darkCount) && darkCount > 0 && darkCount <= 10
       ? { dark: darkCount, ...(darkLabel ? { darkLabel } : {}), ...(darkHighest ? { darkHighest: true } : {}) }

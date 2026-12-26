@@ -45,12 +45,19 @@ const state = (unit: CyaUnit) =>
 export function cyaRecapLines(fight: CyaState): string[] {
   const lines = [ENDED[fight.outcome?.kind ?? "ended"]];
   if (fight.outcome?.text) lines.push(fight.outcome.text);
+  // (Sonnet Call of Cthulhu playtest, 2026-12-26: all three outran their hunters, and the story had them still in the
+  // room with the foe at the door.)
+  const ran = fight.outcome?.kind === "fled";
+  if (ran)
+    lines.push(
+      `${fight.log.some((entry) => entry.code?.startsWith("chase")) ? "It became a chase, and they won it. " : ""}They are no longer where the fight was, and nobody is on their heels: go on from where they catch their breath.`,
+    );
   const foes = fight.units.filter((unit) => unit.side === "foe");
   lines.push(
     `Against: ${foes
       .map(
         (unit) =>
-          `${unit.name} (${unit.out ? FOE_OUT[unit.out] : `still there${state(unit) ? `: ${state(unit)}` : ""}`})`,
+          `${unit.name} (${unit.out ? FOE_OUT[unit.out] : `${ran ? "left behind" : "still there"}${state(unit) ? `: ${state(unit)}` : ""}`})`,
       )
       .join("; ")}`,
   );

@@ -134,6 +134,11 @@ doppelganger spy:grey
 night-hag,green-hag,sea-hag cultist:fae skin=#7c9a68
 rakshasa noble:beastfolk as=tiger
 grimlock waster:mutant
+deep-one,fish-folk tribalwarrior:sharkfolk skin=#5f7d68
+serpent-priest,serpent-folk,snake-folk priest:naga
+risen-dead commoner:revenant
+faceless-flyer,night-gaunt scout:birdfolk skin=#26242c hair=#1a1820
+walker-snow,wendigo berserker:giantkin skin=#c4d4e2 hair=#eef4f8
 `);
 // beasts with a body of their own so far
 cast(`
@@ -165,6 +170,7 @@ green-slime,mire-gel =slime
 bile-gel,ochre-jelly =slime skin=#d0b040 inner=#f0e090 dark=#5a4418
 quicksilver-gel,quicksilver-bead,quicksilver-pool,quicksilver-puddle,gray-ooze =slime skin=#9aa4b0 inner=#e0e8f0 dark=#3a4250
 gilt-gloop,crown-gold-ooze,gilded-ooze =slime skin=#e0b040 inner=#fff0a8 dark=#6a4a18
+shoggoth =slime skin=#26302a inner=#5c7a52 dark=#0c100e
 quickglass-gel =slime skin=#90d8e0 inner=#d8fbff dark=#2a5a68
 black-pudding,nanite-sludge =slime skin=#3a3444 inner=#6a5c80 dark=#100c18
 hatchling-drake,crag-drake,sky-tyrant-drake =dragon skin=#8a7050 fur=#c8a870
@@ -248,6 +254,7 @@ giant-sea-horse =seahorse
 aboleth =aboleth el=psychic
 paddy-leech =leech
 crab,giant-crab =crab
+fungus-outer =crab skin=#c88a90 fur=#9a5c6c inner=#e8c0c0
 chuul =crab skin=#6a5a7a fur=#4c4058 inner=#a898b0
 giant-scorpion,scorpion =scorpion
 giant-fire-beetle =beetle el=fire
@@ -299,7 +306,7 @@ breeze-mote =mote skin=#d8e8ec fur=#a8c8d4 glow=#ffffff dark=#405460 el=wind
 blaze-spirit =spirit el=fire
 hoarfrost-spirit =spirit skin=#90c8e8 fur=#6098c8 glow=#b0e0f8 dark=#1c3450 el=ice
 thunder-spirit =spirit skin=#8a7ad0 fur=#5c4cb0 glow=#ffe870 dark=#241c4a el=lightning
-briarheart-spirit =spirit skin=#5a8a40 fur=#3c6630 glow=#d8e870 dark=#1e3018 el=nature
+briarheart-spirit,child-woods,dark-young =spirit skin=#5a8a40 fur=#3c6630 glow=#d8e870 dark=#1e3018 el=nature
 bedrock-spirit,faultline-core =spirit skin=#8a7868 fur=#645648 glow=#e8b060 dark=#2a221c el=earth
 undertow-spirit =spirit skin=#3a80b8 fur=#285c90 glow=#a0e8ff dark=#12283c el=water
 swordsong-spirit =spirit skin=#76839a fur=#505c72 glow=#b2bccc dark=#2a3038 el=physical

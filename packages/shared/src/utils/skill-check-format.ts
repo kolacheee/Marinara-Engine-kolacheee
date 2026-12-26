@@ -238,6 +238,8 @@ export interface SkillCheckTagExtras {
   darkOutcome?: "light";
   /** `against="at-most"` and `tens="+1"` — a roll read against the sheet's number (1.139). */
   against?: "at-most" | "at-least";
+  /** `better="Hard success 37, Extreme success 14"` — what the better results needed. */
+  better?: string;
   tens?: number;
   upgrade?: number;
   setback?: number;
@@ -362,6 +364,7 @@ function serializeSkillCheckExtras(extras: SkillCheckTagExtras | undefined): str
     );
   }
   if (extras.against) parts.push(`against="${extras.against}"`);
+  if (extras.better) parts.push(`better="${serializeSkillCheckAttribute(extras.better)}"`);
   if (extras.tens != null && Number.isInteger(extras.tens) && extras.tens !== 0) {
     parts.push(`tens="${extras.tens > 0 ? "+" : ""}${extras.tens}"`);
   }
@@ -475,6 +478,7 @@ export function serializeResolvedSkillCheckTag(result: SkillCheckResult, extras?
         }
       : {}),
     ...(result.against ? { against: result.against } : {}),
+    ...(result.better ? { better: result.better } : {}),
     ...(result.tens ? { tens: result.tens } : {}),
     ...(result.highest ? { highest: result.highest, ...(result.zeroDice ? { zeroDice: true } : {}) } : {}),
     ...(result.darkOutcome ? { darkOutcome: result.darkOutcome } : {}),

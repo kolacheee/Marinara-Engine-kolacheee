@@ -1611,6 +1611,18 @@ function resolveRulesetSkillCheck(
       rollDie,
     );
     const { target: aimed, against, tens, ...roll } = rolled;
+    // What the better results needed, for the card: half and a fifth of the number in Call of Cthulhu.
+    const better =
+      against === "at-most" && !divide && resolution.outcomes?.by === "fraction"
+        ? resolution.outcomes.tiers
+            .flatMap((tier) =>
+              tier.success && tier.atLeast !== undefined && tier.atLeast > 1 && aimed >= tier.atLeast
+                ? [`${tier.label} ${Math.floor(aimed / tier.atLeast)}`]
+                : [],
+            )
+            .reverse()
+            .join(", ")
+        : "";
     return {
       skill: request.skill,
       // The record's difficulty is the number the roll was read against, which is what a reader needs.
@@ -1619,6 +1631,7 @@ function resolveRulesetSkillCheck(
       resolution: "sum",
       ...roll,
       against,
+      ...(better ? { better } : {}),
       ...(tens ? { tens } : {}),
       ...applied,
       ...effected,

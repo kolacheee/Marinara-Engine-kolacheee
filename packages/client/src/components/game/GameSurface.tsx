@@ -2382,7 +2382,11 @@ function formatCombatLogContent(message: Message): string {
   if (!content) return "";
   if (message.role === "user" && SYNTHETIC_GAME_START_MESSAGE_RE.test(content)) return "";
   if (message.role === "assistant" || message.role === "narrator") {
-    return parseGmTags(content).cleanContent || content;
+    // Who speaks reads as "Name:", without the marks that place and light the speaker.
+    return (parseGmTags(content).cleanContent || content).replace(
+      /^[ \t]*\[([^\]\r\n]+)\][ \t]*\[(?:main|side|extra|action|thought|whisper(?::[^\]\r\n]+)?)\][ \t]*(?:\[[^\]\r\n]+\])?[ \t]*:/gim,
+      "**$1:**",
+    );
   }
   return content.replace(/^\[(?:To the party|To the GM)]\s*/i, "").trim();
 }

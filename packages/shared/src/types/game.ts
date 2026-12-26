@@ -669,6 +669,8 @@ export interface SkillCheckResult {
    *  thrown, each candidate d100 one of `rolls`. */
   against?: "at-most" | "at-least";
   tens?: number;
+  /** The numbers the better results needed, best last: "Hard success 37, Extreme success 14". */
+  better?: string;
   /** Independent setback dice and own upgrades actually applied (1.150). */
   setback?: number;
   upgradeOwn?: number;
