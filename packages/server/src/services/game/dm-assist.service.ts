@@ -58,13 +58,18 @@ export function buildDmAssistPrompt(args: {
   partyNames: string[];
   setting: string;
   language: string;
+  difficulty?: string;
 }): { system: string; user: string } {
-  const task =
-    args.kind === "polish"
-      ? `Polish the DM's rough scene below into vivid game prose. Keep every event, name, line of dialogue and outcome the DM wrote, in the same order; add nothing that happens. Improve only wording, rhythm and sensory detail.`
-      : args.kind === "ideas"
-        ? `Suggest four short, different ideas for what could happen next, each one or two sentences, as a numbered list. Mix them: one quiet or social, one complication, one that moves the DM's story forward, one surprise. ${args.text.trim() ? "Lean on the DM's notes below." : ""}`
-        : `Write the next scene from the DM's notes below, ready for the DM to edit and send. Write 1-4 short paragraphs of narration with any NPC dialogue in quotes. Tell only what the notes ask for; end where the players can act. Never decide what a player character does or says.`;
+  const notes = args.text.trim();
+  const tasks: Record<GameRouteDmAssistInput["kind"], string> = {
+    polish: `Polish the DM's rough scene below into vivid game prose. Keep every event, name, line of dialogue and outcome the DM wrote, in the same order; add nothing that happens. Improve only wording, rhythm and sensory detail.`,
+    ideas: `Suggest four short, different ideas for what could happen next, each one or two sentences, as a numbered list. Mix them: one quiet or social, one complication, one that moves the DM's story forward, one surprise. ${notes ? "Lean on the DM's notes below." : ""}`,
+    draft: `Write the next scene from the DM's notes below, ready for the DM to edit and send. Write 1-4 short paragraphs of narration with any NPC dialogue in quotes. Tell only what the notes ask for; end where the players can act. Never decide what a player character does or says.`,
+    npc: `Make one new person the DM can bring into the scene${notes ? `, from the DM's notes below` : ", who fits where the story is now"}. Write exactly four short lines: "Name: ...", "Look: ...", "Wants: ...", "Secret: ...". Give them a name that fits the setting and is not already in the story.`,
+    encounter: `Design one fight that fits this party and the game's difficulty (${args.difficulty || "normal"})${notes ? `, from the DM's notes below` : ", where the story is now"}. First line: "Foes: " and the foes with counts, as in "Foes: 3 bandits, 1 bandit captain". Then two short lines: "Where: ..." (the ground and what is in it) and "Twist: ..." (one thing that makes it more than trading blows). Keep the foes beatable by this party.`,
+    recap: `Recap the story so far for the DM in 4-8 short bullet points, oldest first: what happened, who the party met, and what is still open. Then one line "Open threads: ..." listing what the players have not followed up yet. Use only what the story says.`,
+  };
+  const task = tasks[args.kind];
   const system = [
     `You help a human Dungeon Master (the DM) run a tabletop-style role-playing game. You write for the DM's eyes: they review and edit your text before anyone else sees it.`,
     task,
@@ -77,8 +82,8 @@ export function buildDmAssistPrompt(args: {
     args.story ? `<dm_story>\n${args.story}\n</dm_story>` : "",
     args.storyArc ? `<story_arc>\n${args.storyArc}\n</story_arc>` : "",
     args.transcript ? `<story_so_far>\n${args.transcript}\n</story_so_far>` : "",
-    args.text.trim()
-      ? `<${args.kind === "polish" ? "dm_scene" : "dm_notes"}>\n${args.text.trim()}\n</${args.kind === "polish" ? "dm_scene" : "dm_notes"}>`
+    notes && args.kind !== "recap"
+      ? `<${args.kind === "polish" ? "dm_scene" : "dm_notes"}>\n${notes}\n</${args.kind === "polish" ? "dm_scene" : "dm_notes"}>`
       : args.kind === "draft"
         ? `<dm_notes>\nContinue the scene naturally.\n</dm_notes>`
         : "",
@@ -116,6 +121,7 @@ export function createDmAssist(db: DB) {
       partyNames,
       setting: [setup.genre, setup.setting, setup.tone].filter((part) => typeof part === "string" && part).join(" / "),
       language: typeof setup.language === "string" ? setup.language : "English",
+      difficulty: typeof setup.difficulty === "string" ? setup.difficulty : "",
     });
     const debug = input.debugMode === true || isDebugAgentsEnabled();
     const connections = createConnectionsStorage(db);

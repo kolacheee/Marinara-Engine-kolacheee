@@ -173,3 +173,89 @@ export function collectGameDmTurn<M extends { role: string; content: string }>(
   }
   return { narration: scenes.length ? scenes.join("\n\n") : null, directions };
 }
+
+/**
+ * A DM move: one thing the DM tells the Game Master to make happen, picked from the DM tools instead of
+ * written out. It becomes a secret direction ((like this)) in the DM's message, so the Game Master runs it
+ * with the commands it already has (checks, fights, items, sheets, scenes) and the DM can still edit it.
+ */
+export const GAME_DM_MOVE_KINDS = [
+  "check",
+  "fight",
+  "give",
+  "take",
+  "heal",
+  "hurt",
+  "reward",
+  "scene",
+  "npc",
+  "end",
+] as const;
+export type GameDmMoveKind = (typeof GAME_DM_MOVE_KINDS)[number];
+
+/** A move's fields, all plain text the DM typed or picked. Unused fields stay empty. */
+export interface GameDmMove {
+  kind: GameDmMoveKind;
+  /** Who it is for: a party member's name, "party", or empty for the player or the whole party. */
+  who?: string;
+  /** The skill of a check, the item given or taken, the person brought in, the foes of a fight, a reward. */
+  what?: string;
+  /** A check's DC, an item count, an amount of healing or harm. */
+  amount?: string;
+  /** A place for a scene change, a note on a person brought in, a reason to end the session. */
+  detail?: string;
+}
+
+const clean = (value: string | undefined) =>
+  (value ?? "")
+    .replace(/[()\n\r]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** The direction a move gives the Game Master, or "" when it lacks what it needs. */
+export function writeGameDmMove(move: GameDmMove): string {
+  const what = clean(move.what);
+  const amount = clean(move.amount);
+  const detail = clean(move.detail);
+  const rawWho = clean(move.who);
+  const party = !rawWho || rawWho.toLowerCase() === "party";
+  const who = party ? "the party" : rawWho;
+  const Who = party ? "The party" : rawWho;
+  const count = amount && amount !== "1" ? `${amount} × ` : "";
+  switch (move.kind) {
+    case "check":
+      if (!what) return "";
+      return `Call for a ${what} check${amount ? ` (DC ${amount})` : ""} from ${who} now, and let the Engine roll it. Tell what follows from the result.`;
+    case "fight":
+      return `Start a fight now${what ? ` against: ${what}` : ""}. Set it up from this scene.`;
+    case "give":
+      if (!what) return "";
+      return `${Who} ${party ? "get" : "gets"} ${count}${what}. Add it to ${party ? "the party's bags" : "their bag"}.`;
+    case "take":
+      if (!what) return "";
+      return `${Who} ${party ? "lose" : "loses"} ${count}${what}. Remove it from ${party ? "the party's bags" : "their bag"}.`;
+    case "heal":
+      return `${Who} ${party ? "are" : "is"} healed${amount ? ` by ${amount}` : ""}. Write it on the sheet.`;
+    case "hurt":
+      return `${Who} ${party ? "take" : "takes"} ${amount ? `${amount} ` : ""}harm${what ? ` from ${what}` : ""}. Write it on the sheet.`;
+    case "reward":
+      if (!what) return "";
+      return `Reward ${who}: ${what}. Write it on the sheet or into the bags.`;
+    case "scene":
+      if (!what && !detail) return "";
+      return `Move the scene${what ? ` to ${what}` : ""}${detail ? ` (${detail})` : ""}. Change the background, music and weather to fit.`;
+    case "npc":
+      if (!what) return "";
+      return `Bring ${what} into the scene now${detail ? `: ${detail}` : ""}.`;
+    case "end":
+      return `End the session here${detail ? ` (${detail})` : ""}, at a good place to pause.`;
+  }
+}
+
+/** The DM's message with a move's direction added as a secret note ((like this)) on its own line. */
+export function appendGameDmMove(text: string, move: GameDmMove): string {
+  const direction = writeGameDmMove(move);
+  if (!direction) return text;
+  const head = text.trimEnd();
+  return head ? `${head}\n((${direction}))` : `((${direction}))`;
+}
