@@ -139,7 +139,7 @@ export async function mountDungeon3d(host, opts) {
 
   // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
   const builders = SET_PROPS[map.set] || SET_PROPS.cave_rock;
-  const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [], cutDoors = [];
+  const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
   // a prop faces away from the wall it stands against (or the room, when free)
   const facing = (x, y) => solid(x, y - 1) ? 0 : solid(x - 1, y) ? Math.PI / 2 : solid(x + 1, y) ? -Math.PI / 2 : solid(x, y + 1) ? Math.PI : 0;
@@ -169,6 +169,8 @@ export async function mountDungeon3d(host, opts) {
     g.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; if (o.geometry.type === 'CircleGeometry' && !o.material.map && !o.material.transparent) { o.material = o.material.clone(); o.material.color.set(look.floorTint).multiplyScalar(.5); } } if (o.userData.spark) sparks.push(o); if (o.userData.smoke !== undefined) smoke.push(o); });
     if (g.userData.cut) cutDoors.push([x - Math.round(Math.sin(rot)), y - Math.round(Math.cos(rot)), g.userData.cut]);
     { const skip = new Set(); g.userData.cut?.traverse((o) => skip.add(o)); g.traverse((o) => { if (o.userData.spark || o.userData.smoke !== undefined) skip.add(o); }); mergeStill(g, g, skip); }   // a prop's still parts draw together
+    // a pillar underground is cut down before the party like the walls are
+    if (look.under && !fp.walk && slot !== EXIT) { const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()); if (s.y > 1.3) { const st = new THREE.Mesh(new THREE.BoxGeometry(Math.min(s.x, .8), .42, Math.min(s.z, .8)), look.kit.dark); st.position.set(g.position.x, .21, g.position.z); st.visible = false; st.receiveShadow = true; scene.add(st); high.push({ g, y, st }); } }
     if (fp.hole) holes.add(I(x, y));
     if (!fp.walk) { const hw = Math.min(.48, Math.max(fp.w, fp.d) / 2); solids.push([x + .5 - hw, y + .5 - hw, x + .5 + hw, y + .5 + hw]); }
     const wl = new THREE.Vector3();
@@ -452,7 +454,7 @@ export async function mountDungeon3d(host, opts) {
   // what the walls and water of a tunnel wear, and the pieces, drop with the walls before the party
   if (under) {
     const runs = look.cave ? null : dressTunnels({ ...underCtx, walls: wallCells }, under.walled), rock = applyCut;
-    applyCut = (cut) => { rock(cut); runs?.cut(cut, frontOf); under.cut(cut, frontOf); };
+    applyCut = (cut) => { rock(cut); runs?.cut(cut, frontOf); under.cut(cut, frontOf); for (const h of high) { h.g.visible = h.y <= cut; h.st.visible = !h.g.visible; } };
   }
 
   // ---------- light ----------

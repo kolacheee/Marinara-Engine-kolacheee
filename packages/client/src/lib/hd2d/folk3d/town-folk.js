@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Crowd, OUTFITS, TAILOR, person } from './folk.js';
 import './wardrobe.js';
+import './foes.js';
 import { TOOLS } from './pastimes.js';
 import { CYCLE } from './motion.js';
 import { inColours } from './colours.js';
