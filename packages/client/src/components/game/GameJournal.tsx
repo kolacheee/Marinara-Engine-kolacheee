@@ -1088,6 +1088,11 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
         localizeUi("ui.game.worldview.where"),
         <div className={row}>
           {shown.where.join(" › ")}
+          {shown.about.map((line) => (
+            <div key={line} className="mt-1">
+              {line}
+            </div>
+          ))}
           <div className="mt-1 text-white/45">{localizeUi(`ui.game.worldview.renown.${shown.renown}`)}</div>
         </div>,
       )}

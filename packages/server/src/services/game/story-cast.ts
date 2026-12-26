@@ -82,6 +82,10 @@ function toldOf(
   return told;
 }
 
+/** Words of a talk with somebody who isn't there. */
+const OVER_A_LINE =
+  /\b(?:(?:tele)?phones?|cellphones?|voicemail|radio|walkie|handset|intercom|holo(?:gram|call)?s?|comms?|video ?call|speakerphone|letter|sending stone)\b/iu;
+
 /** The journal's people after a reply is told, or an empty patch when it names nobody new. */
 export function storyCastMetadata(args: {
   metadata: Record<string, unknown>;
@@ -113,7 +117,16 @@ export function storyCastMetadata(args: {
   const used = new Set<string>();
   const speakers = [...args.party, ...segments.flatMap((segment) => segment.speaker?.trim() ?? [])];
   let seen = false;
-  const people = kept.map((npc) => {
+  // Where somebody was last seen follows whoever speaks in the scene; a voice on a line may be anywhere (Sonnet bunker
+  // playtest, 2026-12-26: a man who had left stayed listed at the shelter).
+  const here = OVER_A_LINE.test(reply) ? undefined : args.place?.trim();
+  const people = kept.map((known) => {
+    const spoke =
+      !!here &&
+      known.location !== here &&
+      segments.some((segment) => segment.speaker && sameName(ownWords(segment.speaker), ownWords(known.name)));
+    if (spoke) seen = true;
+    const npc = spoke ? { ...known, location: here } : known;
     const label = npc.description ? undefined : speakers.find((said) => sameName(ownWords(said), ownWords(npc.name)));
     if (!label || args.party.includes(label)) return npc;
     const told = toldOf(

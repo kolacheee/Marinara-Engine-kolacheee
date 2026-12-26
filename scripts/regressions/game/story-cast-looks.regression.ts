@@ -53,5 +53,14 @@ assert.equal(people(leon).Leon, "");
   }) as { gameNpcs: Array<{ name: string; description: string }>; gameStoryCast: { ids: string[] } };
   assert.equal(later.gameNpcs.length, 1);
   assert.match(later.gameNpcs[0]!.description, /^Leon comes round the desk/u);
+  // Where he was last seen follows him, but not a voice on the telephone.
+  const seenAt = (reply: string) =>
+    (
+      storyCastMetadata({ metadata: later, messageId: "m3", reply, party: [], place: "The harbor" }) as {
+        gameNpcs?: Array<{ location: string }>;
+      }
+    ).gameNpcs?.[0]?.location;
+  assert.equal(seenAt(`He waits on the quay.\n\n[Leon] [main] [neutral]: "You came."`), "The harbor");
+  assert.equal(seenAt(`The phone rings.\n\n[Leon] [main] [neutral]: "You there?"`), undefined);
 }
 console.log("story-cast-looks: ok");

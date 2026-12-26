@@ -19,6 +19,7 @@ import {
 } from "./ledger.js";
 import type { WorldPlace } from "./compile.js";
 import { worldTravelDays } from "./engine.js";
+import { worldFaithsAt, worldFolkOf } from "./faiths.js";
 import { worldGroupColors } from "./group-colors.js";
 import { worldDeedsPast, worldMonuments, worldTalesHere } from "./legend.js";
 import { worldWarFronts, worldWarKnown, worldWarNow, worldWarTakenHeard } from "./war.js";
@@ -26,6 +27,8 @@ import { worldWarFronts, worldWarKnown, worldWarNow, worldWarTakenHeard } from "
 export interface WorldJournal {
   /** The party's place and the places it is in, innermost first. */
   where: string[];
+  /** What anybody there would tell a stranger of the settlement: what it is known for, its people, who keeps it. */
+  about: string[];
   renown: WorldRenownBand;
   /** The groups the party has dealt with, the strongest feelings first. */
   standing: Array<{ group: string; band: WorldStandingBand; colors?: [string, string] }>;
@@ -108,6 +111,26 @@ export function worldWarHeard(game: GameWorld, present: WorldPresent, homeId?: s
   };
 }
 
+/** A note the setting's writer kept for the Game Master. */
+const FOR_THE_GM = /\b(?:secret(?:ly)?|hidden|in truth|actually|unknown to|nobody knows|no one knows|really)\b/iu;
+
+function worldAbout(game: GameWorld, present: WorldPresent, home: WorldPlace | undefined, secret: Set<string>) {
+  if (!home) return [];
+  const { world, kit, brief } = game;
+  const label = (tag: string) => kit.placeTags.find((each) => each.id === tag)?.label ?? tag;
+  const folk = brief && worldFolkOf(world, brief, home);
+  const faiths = brief ? worldFaithsAt(world, brief, home).kept.map((faith) => faith.name) : [];
+  const keeper = present.keepers[home.id];
+  const leader = keeper ? present.leaders[keeper]?.name : undefined;
+  return [
+    ...(home.note && !FOR_THE_GM.test(home.note) ? [home.note] : []),
+    ...(home.tags.length ? [`Known for: ${home.tags.map(label).join(", ")}.`] : []),
+    ...(folk ? [`Its people: ${folk.name}.`] : []),
+    ...(faiths.length ? [`They keep ${faiths.join(" and ")}.`] : []),
+    ...(keeper && !secret.has(keeper) ? [`Kept by ${keeper}${leader ? `, led by ${leader}` : ""}.`] : []),
+  ];
+}
+
 /** How many of each the tab shows. */
 const DEEDS = 20;
 const NEWS = 10;
@@ -132,6 +155,7 @@ export function worldJournal(game: GameWorld, present: WorldPresent, at: { name?
   return {
     ...(war ? { war } : {}),
     where: [...(added ? [added.place.name] : at.name && !place ? [at.name] : []), ...chain.map((each) => each.name)],
+    about: worldAbout(game, present, home, new Set(secret)),
     renown: worldRenownBand(worldRenown(present)),
     standing: Object.entries(present.standing)
       .filter(([group]) => !present.gone.includes(group))
