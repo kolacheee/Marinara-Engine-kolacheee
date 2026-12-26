@@ -16,6 +16,7 @@ export function WorldRulesCard({ chatId, name, fighting }: { chatId: string; nam
   const { sun, secret, court, boons } = rules;
   const eater = rules.feeding?.for.find((one) => one.name === name);
   const feeding = eater ? rules.feeding : undefined;
+  if (!sun && !secret && !feeding && !court && !boons.length) return null;
   const full = !!eater && eater.max > 0 && eater.value >= eater.max;
   const goOut = async (way: string) => {
     setTold(null);

@@ -1,6 +1,8 @@
 // ──────────────────────────────────────────────
 // Game: Input Bar (send message, roll dice, attach files, emoji)
 // ──────────────────────────────────────────────
+import { rulesetCheckDice } from "../../lib/ruleset-resolution";
+import { useGameRuleset } from "../../hooks/use-game-ruleset";
 import { WindowTitle } from "../../lib/theme-slots";
 import { useThemedPlaceholder } from "../../hooks/use-themed-placeholder";
 import { useState, useRef, useEffect, useCallback, useMemo, type KeyboardEvent } from "react";
@@ -246,6 +248,18 @@ export function GameInput({
       return {};
     }
   }, [activeChat?.metadata]);
+  // The dice the game's ruleset throws come first.
+  const ruleset = useGameRuleset(chatMetadata);
+  const quickDice = useMemo(() => {
+    const own = ruleset.status === "ok" ? rulesetCheckDice(ruleset.definition) : [];
+    return [
+      ...own,
+      ...QUICK_DICE.filter((die) => !own.some((each) => each.called === die)).map((die) => ({
+        notation: die,
+        called: die,
+      })),
+    ];
+  }, [ruleset]);
   const showDraftTranslateButton = chatMetadata.showInputTranslateButton === true;
 
   useEffect(() => {
@@ -568,14 +582,14 @@ export function GameInput({
             inline ? "px-0" : "px-4",
           )}
         >
-          {QUICK_DICE.map((d) => (
+          {quickDice.map((d) => (
             <button
               type="button"
-              key={d}
-              onClick={() => handleDiceRoll(d)}
+              key={d.called}
+              onClick={() => handleDiceRoll(d.notation)}
               className="mari-chat-style-control mari-chat-dice-control ov-hit-y rounded bg-foreground/10 px-2 py-1 text-xs font-mono text-foreground/70 transition-colors hover:bg-foreground/15 touch:min-h-11 touch:px-3"
             >
-              🎲 {d}
+              🎲 {d.called}
             </button>
           ))}
           <div className="flex items-center gap-1 touch:gap-2">

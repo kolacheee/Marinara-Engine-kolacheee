@@ -24,6 +24,10 @@ export function GameDiceResult({ result, onDismiss }: GameDiceResultProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
+  // Dice of minus, blank and plus (`rulesetCheckDice`) show their signs.
+  const fate = /^(\d+)d3-(\d+)$/iu.exec(result.notation);
+  const signs = fate && Number(fate[2]) === 2 * Number(fate[1]);
+
   return (
     <div
       className={cn(
@@ -31,7 +35,13 @@ export function GameDiceResult({ result, onDismiss }: GameDiceResultProps) {
         animate ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
       )}
     >
-      <AnimatedDiceRoll {...result} mode="game" animate onDismiss={onDismiss} />
+      <AnimatedDiceRoll
+        {...result}
+        {...(signs ? { called: `${fate[1]}dF`, faceValues: [-1, 0, 1], modifier: 0 } : {})}
+        mode="game"
+        animate
+        onDismiss={onDismiss}
+      />
     </div>
   );
 }

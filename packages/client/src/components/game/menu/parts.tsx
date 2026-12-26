@@ -11,13 +11,14 @@ export function Key({ name }: { name: string | number }) {
 }
 
 /** A slanted bar with its name and numbers over it. */
-export function Bar({ kind, value, max, short, label }: MemberBar & { short?: boolean }) {
+export function Bar({ kind, value, max, short, label, open }: MemberBar & { short?: boolean }) {
   const { t } = useTranslation();
   return (
     <Meter
       label={label ?? t(short ? `game.menu.bar.${kind}.short` : `game.menu.bar.${kind}`)}
       value={value}
       max={max}
+      open={open}
       className={`is-${kind}`}
     />
   );
@@ -27,11 +28,13 @@ export function Meter({
   label,
   value,
   max,
+  open,
   className = "",
 }: {
   label: string;
   value: number;
   max: number;
+  open?: boolean;
   className?: string;
 }) {
   const share = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
@@ -40,12 +43,15 @@ export function Meter({
       <span>
         <em>{label}</em>
         <span>
-          <b>{value}</b>/{max}
+          <b>{value}</b>
+          {open ? null : <>/{max}</>}
         </span>
       </span>
-      <i>
-        <i style={{ width: `${share}%` }} />
-      </i>
+      {open ? null : (
+        <i>
+          <i style={{ width: `${share}%` }} />
+        </i>
+      )}
     </span>
   );
 }
