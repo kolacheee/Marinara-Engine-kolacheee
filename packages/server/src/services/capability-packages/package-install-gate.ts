@@ -9198,6 +9198,11 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose pools are committed ("commits"), move a state as they are spent ("moves") or come back in a fight ("regains") requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
+  // One throw for each side, or none at all, 1.885: strict keys on `combat.initiative`.
+  const initiative885 = plainRecord(combat885?.initiative);
+  if (!declaresApi(885) && (initiative885?.side !== undefined || initiative885?.fixed !== undefined)) {
+    return 'A ruleset whose sides throw initiative together ("side") or throw none ("fixed") requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
   // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
   if (!declaresApi(885) && (items870?.plainDay !== undefined || inRulesetOrCatalogs(carriesWorth885))) {
     return 'A ruleset whose items have a "worth", or that says what a day of food costs ("items.plainDay"), requires schemaVersion 2 and capabilityApi 1.885 or newer';

@@ -160,6 +160,7 @@ import {
   throwInitiativeDice,
   rulesetInitiativeTwice,
   rulesetThrowInitiativeAgain,
+  shareSideInitiative,
   rulesetConditionModifiers,
   grantRulesetMovement,
   spendRulesetMovement,
@@ -21674,6 +21675,7 @@ function rethrowInitiative(definition: RulesetDefinition, combat: RulesetCombat,
     // Thrown twice where the sheet or the conditions held now say so (1.240).
     rulesetThrowInitiativeAgain(definition, combat, combatant, ctx.roll, ctx.state);
   }
+  shareSideInitiative(combat, ctx.state, ctx.roll);
   ctx.state.order = rulesetInitiativeOrder(ctx.state.combatants);
   pushInitiativeOrder(ctx);
 }

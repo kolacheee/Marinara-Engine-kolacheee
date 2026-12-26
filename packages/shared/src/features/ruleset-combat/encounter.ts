@@ -8162,6 +8162,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     rulesetThrowInitiativeAgain(definition, combat, combatant, roll, state);
   }
 
+  shareSideInitiative(combat, state, roll);
   const leveled = openLevels(definition, combat, state);
   const refilled = openRefills(definition, state);
   state.order = rulesetInitiativeOrder(state.combatants);
@@ -8523,6 +8524,28 @@ export function rulesetInitiativeTwice(combatant: RulesetCombatant): {
 export function throwInitiativeDice(combat: RulesetCombat, roll: RulesetCombatRoller): number[] {
   const dice = combat.initiative.dice;
   return dice ? rollRulesetDice(roll, dice.count, dice.sides) : [];
+}
+
+/** One throw for each side (1.885): the first of a side stands for all of it, and the sides throw again while
+ *  they are even, so nobody of one ever acts between two of the other. */
+export function shareSideInitiative(
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  roll: RulesetCombatRoller,
+): void {
+  if (!combat.initiative.side) return;
+  const of = (side: RulesetCombatant["side"]) => state.combatants.filter((one) => one.side === side && !one.defeated);
+  const [party, enemy] = [of("party"), of("enemy")];
+  const thrown = { party: party[0]?.initiativeRoll ?? [], enemy: enemy[0]?.initiativeRoll ?? [] };
+  for (let tries = 0; tries < 20 && party.length && enemy.length; tries++) {
+    if (sumOf(thrown.party) !== sumOf(thrown.enemy)) break;
+    thrown.party = throwInitiativeDice(combat, roll);
+    thrown.enemy = throwInitiativeDice(combat, roll);
+  }
+  for (const one of [...party, ...enemy]) {
+    one.initiativeRoll = [...thrown[one.side]];
+    one.initiative = sumOf(one.initiativeRoll);
+  }
 }
 
 /** Initiative thrown as a pool of `dice` dice: its successes, plus the ruleset's own number. The

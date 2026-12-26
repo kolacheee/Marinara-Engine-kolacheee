@@ -17085,6 +17085,13 @@ const combatObjectSchema = z
          *  check twice rolls `dice` twice, the better or the worse kept. 5e's Dexterity: Foresight's
          *  advantage on checks, Enhance Ability's Cat's Grace. Thrown dice only. */
         checkAbility: sheetId.optional(),
+        /** One throw of `dice` for each side, thrown again while they are even, and everybody of the side that
+         *  threw higher acts before anybody of the other (Capability API 1.885). `modifier` then only orders the
+         *  people of one side among themselves. */
+        side: z.literal(true).optional(),
+        /** Nothing is thrown: `modifier` is the number, and the order holds for the whole fight (Capability API
+         *  1.885). GURPS's Basic Speed. */
+        fixed: z.literal(true).optional(),
         /** The number is kept and moved by attacks rather than thrown again, and the order follows it
          *  as each round begins. `dice-pool` fights only. */
         resource: combatInitiativeResourceSchema.optional(),
@@ -20941,12 +20948,17 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     // Initiative is dice added up with a modifier, or a pool whose successes and a number are it. The
     // pool, and a number attacks move, are a pool fight's.
     const initiative = combat.initiative;
-    if ((initiative.dice === undefined) === (initiative.pool === undefined)) {
+    if (initiative.fixed) {
+      if (initiative.dice || initiative.pool || !initiative.modifier || initiative.each || initiative.side)
+        issue(at("initiative", "fixed"), "Initiative that is not thrown is its modifier alone, for the whole fight");
+    } else if ((initiative.dice === undefined) === (initiative.pool === undefined)) {
       issue(at("initiative"), "Initiative is thrown as dice or as a pool: one of the two");
     }
+    if (initiative.side && (!initiative.dice || initiative.checkAbility !== undefined))
+      issue(at("initiative", "side"), "A side throws dice, and it is nobody's own check");
     if (initiative.modifier) {
       checkRef(initiative.modifier, at("initiative", "modifier"), derivedIds);
-      if (!initiative.dice)
+      if (!initiative.dice && !initiative.fixed)
         issue(at("initiative", "modifier"), "A modifier is added to initiative dice, and there are none");
     }
     if (initiative.pool) checkRef(initiative.pool, at("initiative", "pool"), derivedIds);

@@ -1026,6 +1026,49 @@ try {
     );
   }
 
+  // ── One throw for each side, and none at all (1.885) ──
+  {
+    const sides = gravewatch((doc) => {
+      Object.assign(doc.combat.initiative, { side: true, each: "round" });
+    });
+    const people = [ada(sides), creature("rats", "grave-rats"), creature("hollow", "hollow-warden")];
+    // Everybody throws, the first of each side stands for it, and even throws are thrown again.
+    const state = createRulesetEncounter({
+      definition: sides,
+      seed: 3,
+      combatants: people,
+      bestiary: catalogsOf(sides),
+      roller: dice(4, 4, 9, 2, 7),
+    });
+    assert.deepEqual(
+      state.combatants.map((one) => one.initiative),
+      [2, 7, 7],
+    );
+    assert.equal(state.order.at(-1), "ada", "both foes act before anybody of the party");
+    const fixed = gravewatch((doc) => {
+      doc.combat.initiative = { fixed: true, modifier: doc.combat.initiative.modifier };
+    });
+    const still = createRulesetEncounter({
+      definition: fixed,
+      seed: 3,
+      combatants: [ada(fixed), creature("rats", "grave-rats")],
+      bestiary: catalogsOf(fixed),
+      roller: dice(),
+    });
+    assert.ok(still.combatants.every((one) => one.initiative === one.initiativeModifier && !one.initiativeRoll.length));
+    refuses(
+      gravewatchText,
+      (doc) => (doc.combat.initiative.fixed = true),
+      /not thrown is its modifier alone/,
+      "a number that is thrown and is not",
+    );
+    for (const key of ["side", "fixed"]) {
+      const ruleset = { combat: { initiative: { [key]: true } } } as never;
+      assert.match(getCapabilityPackageInstallIssue(manifestAt(884), ruleset) ?? "", /capabilityApi 1\.885/);
+      assert.equal(getCapabilityPackageInstallIssue(manifestAt(885), ruleset), null);
+    }
+  }
+
   // ── Points bound to something, a state a spend moves and what comes back each turn (1.885) ──
   {
     const loud = (doc: Record<string, any>) => {
