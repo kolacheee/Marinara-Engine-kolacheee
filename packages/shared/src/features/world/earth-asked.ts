@@ -4,7 +4,8 @@
 import type { WorldBrief } from "../../schemas/world-brief.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import { worldKitArtFamily } from "./art-family.js";
-import { worldEarthFold, type WorldEarthData } from "./earth-sample.js";
+import type { WorldEarthData } from "./earth-sample.js";
+import { worldEarthFold } from "./real-cities.js";
 
 /** A city smaller than this is as likely somebody's invented town, unless it is a capital. */
 const KNOWN_CITY = 300_000;

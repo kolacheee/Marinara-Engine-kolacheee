@@ -125,6 +125,7 @@ export * from "./features/world/earth-old-names.js";
 export * from "./features/world/earth-news.js";
 export * from "./features/world/earth-past.js";
 export * from "./features/world/earth-asked.js";
+export * from "./features/world/real-cities.js";
 export * from "./features/world/earth-money.js";
 export * from "./features/world/beyond.js";
 export * from "./features/world/overworld3d.js";

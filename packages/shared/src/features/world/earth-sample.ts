@@ -4,6 +4,7 @@
 // where on Earth a setting is, from the real places its brief and lore name, or a named area. Run where
 // the grid is (the server); the compile never needs it.
 // ──────────────────────────────────────────────
+import { worldEarthFold } from "./real-cities.js";
 import { worldBriefSchema, type WorldBrief, type WorldEarth } from "../../schemas/world-brief.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import { WORLD_DAYS_PER_CELL, WORLD_GROUND_SIZE } from "./compile.js";
@@ -101,15 +102,6 @@ export const WORLD_EARTH_AREAS: ReadonlyArray<{ id: string; label: string; lon: 
   { id: "australia_southeast", label: "Southeast Australia", lon: 149, lat: -34.5 },
   { id: "new_zealand", label: "New Zealand", lon: 174, lat: -41 },
 ]);
-
-/** A place's name as the Earth data is looked up by. */
-export const worldEarthFold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/^the\s+/, "")
-    .trim();
 
 /** Small deterministic noise over the Earth (by longitude and latitude), for a coast drawn finer than the
  *  grid: the same place has the same coast whichever map it falls on. */

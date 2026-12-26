@@ -15,7 +15,10 @@ import {
   worldPresent,
 } from "../../../packages/shared/src/index.js";
 import { loadWorldEarthData } from "../../../packages/server/src/services/game/earth-data.js";
-import { worldBriefOnEarth, worldKitPaidOnEarth } from "../../../packages/server/src/services/game/world-writing.service.js";
+import {
+  worldBriefOnEarth,
+  worldKitPaidOnEarth,
+} from "../../../packages/server/src/services/game/world-writing.service.js";
 
 const kitOf = (id: string) => {
   const read = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === id)!);
@@ -63,4 +66,34 @@ const family = paid.money!.units.map((unit) => ({ name: unit.label, value: unit.
 assert.equal(worldHomeSaid(18, family), "1 shilling 6 pence");
 assert.ok(worldKitItems(paid));
 assert.equal(await worldKitPaidOnEarth(kit, empty), kit);
+assert.equal(brief.earth?.country, "United Kingdom");
+
+// A quarter of a city is no town hours away; a village said to lie in the city it is near stays one.
+const layer = kit.layers.find((each) => each.settlements)!.id;
+const quartered = checkWorldBrief(kit, {
+  briefVersion: 1,
+  premise: "x",
+  places: [
+    { name: "Fleet Street", layer, start: true },
+    { name: "London", layer, size: kit.sizes.at(-1)!.id },
+    { name: "Westminster", layer },
+    { name: "The Embankment", layer: "district", parent: "Westminster" },
+    { name: "Gravesend", layer, parent: "London" },
+  ],
+  groups: [{ name: "The Courier", kind: kit.groupKinds[0]!.id, seat: "Fleet Street" }],
+});
+assert.ok(quartered.ok);
+assert.deepEqual(
+  quartered.brief.places.map((place) => [place.name, !!place.start]),
+  [
+    ["London", true],
+    ["Gravesend", false],
+  ],
+);
+assert.match(quartered.brief.places[0]!.note ?? "", /Fleet Street, Westminster, The Embankment/u);
+assert.equal(quartered.brief.groups[0]?.seat, "London");
+if (process.env.DUMP_LONDON) {
+  const { writeFileSync } = await import("node:fs");
+  writeFileSync(process.env.DUMP_LONDON, JSON.stringify({ kit: paid, brief: checked.brief }));
+}
 console.info("earth asked: ok");

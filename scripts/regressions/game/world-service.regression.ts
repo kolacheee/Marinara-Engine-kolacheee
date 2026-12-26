@@ -115,6 +115,7 @@ const { createGameCompany } = await import("../../../packages/server/src/service
 const { payGameService } = await import("../../../packages/server/src/services/game/game-service.service.js");
 const { gameHomeMoney } = await import("../../../packages/server/src/services/game/game-homes.service.js");
 const { loadGameWorld } = await import("../../../packages/server/src/services/game/game-world.service.js");
+const { passGameInventoryTime } = await import("../../../packages/server/src/services/game/game-inventory.service.js");
 try {
   const db = await getDB();
   const chats = createChatsStorage(db);
@@ -153,6 +154,19 @@ try {
     assert.match(JSON.stringify((await meta()).gameActsPending), /The Watch paid the party .* for 2 weeks/u);
     await pay(60);
     assert.equal(await purse(), got, `${kitId}: nothing for weeks of nothing`);
+
+    // Days rested through without a reply are paid too, by the game's own clock.
+    await chats.patchMetadata(chat.id, {
+      gameServicePaid: {},
+      gameWorldDay0: 1,
+      gameTime: { day: 9, hour: 9, minute: 0 },
+    });
+    await passGameInventoryTime(db, chat.id, 60);
+    const rested = await purse();
+    assert.ok(rested > got, `${kitId}: paid as the clock moved`);
+    await passGameInventoryTime(db, chat.id, 60);
+    assert.equal(await purse(), rested, `${kitId}: once for that week`);
+    await chats.patchMetadata(chat.id, { gameTime: { day: 1, hour: 9, minute: 0 } });
 
     const company = createGameCompany(db);
     const view = await company.view(chat.id);

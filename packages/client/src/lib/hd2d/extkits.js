@@ -7,6 +7,7 @@
 // Interiors have their own kits (kits.js); the same kit names are used.
 // ──────────────────────────────────────────────
 import * as THREE from 'three';
+import { realWard, realWord } from './real-cities.js';
 
 const TX = {};
 // a pixel texture drawn on a canvas: n texels square (ground textures span 4 cells, so 128; walls 32 per unit)
@@ -223,9 +224,9 @@ for (const [k, name] of Object.entries(WARDS)) { const of = new Map(), used = ne
   WARDS[k] = (n, h) => of.get(n) ?? name(n, h); }
 const WORDS = {
   modern: [['High Street', 'Main Street'], ['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewelers'], ['mercers', 'clothes shops'], ['drapers', 'fabric shops'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
-    ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Wall lane', 'Ring road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Town gate', 'Town gateway'], ['Almshouse', 'Care home'], ['almshouse', 'care home'], ['Brewhouse', 'Brewpub'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
+    ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Wall lane', 'Ring road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Town gate', 'Town gateway'], ['Almshouse', 'Care home'], ['almshouse', 'care home'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
   twenties: [['High Street', 'Main Street'], ['Abbey', 'Old seminary'], ['Without', 'Outskirts'], ['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewelers'], ['mercers', 'outfitters'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
-    ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Brewhouse', 'Brewpub'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
+    ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
   cyber: [['Cathedral', 'Megachurch'], ['Parish church', 'Street chapel'], ['parish church', 'street chapel'], ['Abbey', 'Shrine tower'], ['Great church', 'Megachurch'], ['church', 'chapel'], ['Church', 'Chapel'], ['Churchyard', 'Memorial plaza'], ['High Street', 'Main Drag'], ['Market square', 'Night market'], ['goldsmiths', 'chrome dealers'], ['mercers', 'fashion stalls'], ['drapers', 'synth-fabric shops'],
     ['butchers', 'vat-meat stalls'], ['shambles', 'vat-meat stalls'], ['Shambles', 'Vat-meat stalls'], ['smiths', 'fabbers'], ['Tanner Row', 'Chem Row'], ['Smiths’ Street', 'Fab Street'], ['Bell Street', 'Arc Street'], ['Wall lane', 'Wall alley'], ['Back yards', 'Back lots'], ['Town gate', 'Checkpoint'],
     ['Outside the walls', 'Outside the barrier'], ['Almshouse', 'Clinic hostel'], ['Brewhouse', 'Still bar'], ['Tannery', 'Chem works'], ['Hospital', 'Clinic'], ['Inn', 'Capsule hotel'], ['Town hall', 'Corp office'], ['Guildhall', 'Corp office']],
@@ -271,8 +272,8 @@ for (const [k, words] of Object.entries(WORDS)) { if (!KITS[k]) continue; const 
   // word put in is never put again (an 'Exchange plaza' is no 'Credit bank plaza')
   const by = new Map(words), any = new RegExp('(?<![A-Za-z])(?:' + [...by.keys()].sort((a, b) => b.length - a.length).map(esc).join('|') + ')(?![A-Za-z])', 'g');
   KITS[k].rename = (s) => { if (typeof s !== 'string' || !s) return s;
-    const o = ward ? s.replace(/\b(?:St\.? ([A-Z][a-z]+)|All Saints|Holy Trinity)/g, (m, n) => ward(n || m, hashOf(n || m))) : s;
-    return o.replace(any, (m) => by.get(m)); }; }
+    const o = ward || k === 'modern' ? s.replace(/\b(?:St\.? ([A-Z][a-z]+)|All Saints|Holy Trinity)( [2-9](?!\d))?/g, (m, n, again = '') => { const saint = m.slice(0, m.length - again.length), real = k === 'modern' || k === 'twenties' ? realWard(SAINTS.indexOf(n || saint), +again) : undefined; return real ?? (real === null || !ward ? m : ward(n || saint, hashOf(n || saint)) + again); }) : s;
+    return o.replace(any, (m) => realWord(m) ?? by.get(m)); }; }
 
 // An eastern roof slope: the four corners eave-left A, eave-right B, ridge-right C, ridge-left D (as a flat slope would
 // have them); between the wall line (o.vw, the share of the slope that overhangs the wall) and the ridge the slope sags,

@@ -839,7 +839,9 @@ export function createOverworld(db: DB) {
     const supplied =
       body.kind === "camp"
         ? await overworldUseSupplies(chatId, meta, world, {
-            awayMinutes: minutes,
+            // Food is used only on days away from a settlement (the owner, 2026-12-18): a week of nights at home in London
+            // ate every tin and left the party starving (Sonnet 1920s playtest, 2026-12-26).
+            awayMinutes: lodging || (inTown && world.kit.scale !== "sector") ? 0 : minutes,
             // light only for the evening before sleep, none aboard a ship (loop panel r2: batteries burned while asleep)
             darkMinutes:
               world.kit.scale === "sector" || lodging
@@ -1971,8 +1973,8 @@ export function createOverworld(db: DB) {
         time: formatGameTime(time),
       });
     await passGameInventoryTime(db, chatId, minutes);
-    // Supplies: the party eats through the shift like any other time (no light: it is worked in town).
-    const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: minutes });
+    // Supplies: a shift is worked in a settlement, where the party's own food is not used.
+    const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: 0 });
     return {
       line,
       inventory: committed.stacks,

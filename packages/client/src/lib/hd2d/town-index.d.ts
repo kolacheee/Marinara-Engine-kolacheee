@@ -28,7 +28,7 @@ export function toldDoor(
   taken: ReadonlySet<string>,
   chron?: { empty?: number; ruined?: number; owned?: number[] } | null,
 ): string | null;
-export function townBrief(index: Hd2dTownIndex): string;
+export function townBrief(index: Hd2dTownIndex, people?: number): string;
 /** What the story's placings ask of the town generator: building type, the role it stands by. */
 export function townWishes(town: WorldTown | null | undefined): Array<{ type: string; role: string; anchor?: string }>;
 export function spotWords(

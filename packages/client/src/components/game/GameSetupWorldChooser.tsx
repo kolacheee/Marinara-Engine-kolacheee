@@ -396,6 +396,7 @@ export function GameSetupWorldChooser({
         kit,
         ...(draft!.brief ? { brief: draft!.brief } : {}),
         names: draft!.canon.map((place) => place.name),
+        ...(request?.setting ? { setting: request.setting.slice(0, 20_000) } : {}),
         ...(draft!.earth ?? {}),
       },
       (value, into) => {

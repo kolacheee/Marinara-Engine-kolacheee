@@ -15,7 +15,10 @@ import {
   type WorldPresent,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
+import { logger } from "../../lib/logger.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
 import { rollDieSecurely } from "./dice-rng.js";
+import { parseMeta } from "./game-chat-records.js";
 import { gameHomeGatherCoins, gameHomeMoney } from "./game-homes.service.js";
 import { commitGameInventoryChange, loadGameInventoryItemBook } from "./game-inventory.service.js";
 import { createOverworld } from "./overworld.service.js";
@@ -87,6 +90,22 @@ export async function payGameService(
       },
     };
   });
+}
+
+/** The pay that came due as the clock moved, without a reply: a week rested at home was a week unpaid (Sonnet 1920s
+ *  playtest, 2026-12-26). Logged, never thrown: the clock moved either way. */
+export async function payGameServiceNow(db: DB, chatId: string): Promise<void> {
+  try {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return;
+    const meta = parseMeta(chat.metadata);
+    if (meta.gameWorld == null) return;
+    const { presentOf } = await import("./game-company.service.js");
+    const now = await presentOf(db, chatId, meta);
+    if (now?.present.service?.length) await payGameService(db, chatId, meta, now.world, now.present);
+  } catch (error) {
+    logger.warn(error, "[game/service] Pay for chat %s could not be settled", chatId);
+  }
 }
 
 /** Whom the party serves, for the company's page. */

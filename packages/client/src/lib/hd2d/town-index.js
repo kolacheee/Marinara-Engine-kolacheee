@@ -179,15 +179,16 @@ function anchorOf(index, worldTown, wb, byWorld, at) {
 }
 
 /** The town as the Game Master is told it: its size, market, quarters and landmarks, gates. */
-export function townBrief(index) {
+export function townBrief(index, people = 0) {
   // every name as the setting says it: the Game Master was told of a modern city's castle and fishmongers
   const parts = [], say = index.say, walls = !['modern', 'twenties', 'cyber', 'space'].includes(index.kit);
   const pop = Math.round((index.pop || 0) / 50) * 50;
-  parts.push(index.city ? `A ${walls ? 'walled ' : ''}city of about ${pop.toLocaleString('en')} people.` : `A ${index.walled && walls ? 'walled town' : index.basis === 'fishing' ? 'fishing village' : (index.pop || 0) < 400 ? 'village' : 'town'} of about ${pop} people.`);
+  // a real city of millions is drawn as its middle, and told as what it is (Sonnet 1920s playtest, 2026-12-26)
+  parts.push(index.city ? `A ${walls ? 'walled ' : ''}city of about ${(people > pop ? Number(people.toPrecision(2)) : pop).toLocaleString('en')} people.${people > pop * 1.5 ? ' The streets the party walks are its middle; the rest of it goes on around them.' : ''}` : `A ${index.walled && walls ? 'walled town' : index.basis === 'fishing' ? 'fishing village' : (index.pop || 0) < 400 ? 'village' : 'town'} of about ${pop} people.`);
   const kinds = new Map();
   for (const g of index.greats) if (!g.ruin) { const label = say(g.label); kinds.set(label, (kinds.get(label) || 0) + 1); }
   const ruins = index.greats.filter((g) => g.ruin).map((g) => say(g.label));
-  const named = [...kinds].map(([label, n]) => (n > 1 ? `${n} ${plural(lc(label))}` : lc(label)));
+  const named = [...kinds].map(([label, n]) => (n > 1 ? `${n > 4 ? 'several' : n} ${plural(lc(label))}` : lc(label)));
   if (named.length) parts.push(`${index.city ? 'Round the main market' : 'In town'}: ${named.slice(0, 14).join(', ')}.`);
   if (ruins.length) parts.push(`Ruins: ${[...new Set(ruins)].map(lc).join(', ')}.`);
   if (index.quarters.length) parts.push(`Quarters: ${index.quarters.slice(0, 12).map((q) => `${say(q.name)} (${say(q.trade)})`).join(', ')}.`);

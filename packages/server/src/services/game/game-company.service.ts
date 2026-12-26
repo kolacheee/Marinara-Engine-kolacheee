@@ -578,7 +578,14 @@ export async function presentOf(db: DB, chatId: string, meta: Record<string, unk
   const world = known ?? (await loadGameWorld(db, chatId, meta));
   if (!world) return null;
   const { ledger } = await gameRepliesBefore(db, chatId);
-  const present = worldPresent(world, [...ledger, ...readToldLedger(worldHomesPendingFromMetadata(meta).join(""))]);
+  // Days rested through between two replies have passed too: the ledger only hears of them with the next reply.
+  const day0 = meta.gameWorldDay0;
+  const today = Math.floor(companyNow(meta) / 1440);
+  const clock = typeof day0 === "number" && meta.gameTime ? `[world: clock="${today - day0}"]` : "";
+  const present = worldPresent(world, [
+    ...ledger,
+    ...readToldLedger(worldHomesPendingFromMetadata(meta).join("") + clock),
+  ]);
   return { world, present };
 }
 

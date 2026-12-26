@@ -28,6 +28,7 @@ import {
   WORLD_TOWN_SPOT,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   dungeonSetForPlace,
+  worldCityQuarters,
   worldKitArtFamily,
   worldTownPeoples,
   worldTownTones,
@@ -65,6 +66,7 @@ import type { FigureLook } from "../../lib/figure-look";
 import { weakDevice } from "../../lib/weak-device";
 import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dTownOptions, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
+import { setRealCity } from "../../lib/hd2d/real-cities.js";
 import { useChat } from "../../hooks/use-chats";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { gameKeysFree } from "../../hooks/use-game-keys";
@@ -612,6 +614,13 @@ export function Hd2dTownView({
           import("../../lib/hd2d/kits.js"),
         ]);
         if (cancelled) return;
+        // A real city's quarters go by their real names.
+        const { earth } = game.brief;
+        const placeName = game.world.places.find((each) => each.id === settlementId)?.name;
+        const realCity = earth?.cities.find((city) => city.name === placeName);
+        setRealCity(
+          earth && placeName ? { country: earth.country, quarters: realCity && worldCityQuarters(placeName) } : null,
+        );
         const plainKit = interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id);
         const townKit = worldKitArtFamily(game.kit) === "jazz_age" ? "twenties" : null;
         // The town as the story placed its buildings (fork: "the inn by the church" plans an inn beside the church).
@@ -845,7 +854,7 @@ export function Hd2dTownView({
                 const streets = under ? (api?.streets() ?? null) : null;
                 saveMutation.mutate({
                   chatId,
-                  brief: { settlementId, text: indexLib.townBrief(index) },
+                  brief: { settlementId, text: indexLib.townBrief(index, realCity?.pop) },
                   // The town's plan kept as first seen, so its streets never move.
                   ...(live.current.town?.hd2d && !live.current.town.hd2d.kept ? { kept: { settlementId, spec } } : {}),
                   ...(streets ? { below: { settlementId, streets } } : {}),

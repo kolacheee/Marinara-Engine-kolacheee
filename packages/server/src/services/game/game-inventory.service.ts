@@ -413,7 +413,9 @@ export function elapsedGameInventory(
 export async function passGameInventoryTime(db: DB, chatId: string, minutes: number): Promise<void> {
   if (!(minutes > 0)) return;
   const { settleGameCompany } = await import("./game-company.service.js");
+  const { payGameServiceNow } = await import("./game-service.service.js");
   await settleGameCompany(db, chatId, minutes);
+  await payGameServiceNow(db, chatId);
   try {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return;

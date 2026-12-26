@@ -432,6 +432,8 @@ export const worldEarthSchema = z.object({
   brief: worldBriefSchema.optional(),
   /** More real places to look for, besides the brief's (the setting's own words). */
   names: z.array(z.string().max(80)).max(40).optional(),
+  /** The setting's own words: a city or country they put the game in, and its year, are looked for too. */
+  setting: z.string().max(20_000).optional(),
   ...earthChoiceSchema.shape,
 });
 export const worldBriefWriteSchema = z.object({
@@ -478,7 +480,9 @@ export async function worldEarthFor(
   const where = found ?? (area ? { lon: area.lon, lat: area.lat, area: area.label } : null);
   if (!where) return null;
   const middle = worldEarthCentre(data, kit.scale, where.lon, where.lat);
-  return sampleWorldEarth(data, { ...middle, scale: kit.scale, area: where.area, year: choice.year });
+  const earth = sampleWorldEarth(data, { ...middle, scale: kit.scale, area: where.area, year: choice.year });
+  const country = worldEarthCountry(data, { places: brief?.places ?? [], earth });
+  return country ? { ...earth, country } : earth;
 }
 /** A brief on the real Earth when the player's own words put the game in a real place and it has no map yet that names
  *  its places (shared world/earth-asked.ts); else the same brief. */
@@ -487,7 +491,8 @@ export async function worldBriefOnEarth(
   brief: WorldBrief,
   words: { setting: string; more?: string },
 ): Promise<WorldBrief> {
-  if (brief.earth || kit.scale === "sector") return brief;
+  // (the setup page may have put a brief without places on the map already: the game still starts in the city)
+  if ((brief.earth && brief.places.length) || kit.scale === "sector") return brief;
   const asked = worldEarthAsked(
     await loadWorldEarthData(),
     kit,
@@ -495,16 +500,30 @@ export async function worldBriefOnEarth(
   );
   if (!asked) return brief;
   const placed = worldBriefAsked(kit, brief, asked, words.setting);
-  const earth = await worldEarthFor(kit, placed, { year: asked.year }, [asked.name]);
+  const earth = await worldEarthFor(kit, placed, { year: brief.earth?.year ?? asked.year }, [asked.name]);
   return earth ? withWorldEarth(placed, earth) : brief;
 }
 /** The kit with the money of the real country and time its game is in, where it was written in dollars. */
 export async function worldKitPaidOnEarth(kit: WorldKit, brief: WorldBrief): Promise<WorldKit> {
   if (!brief.earth || !kit.money) return kit;
-  return worldKitPaidIn(kit, worldEarthCountry(await loadWorldEarthData(), brief), brief.earth.year);
+  return worldKitPaidIn(
+    kit,
+    brief.earth.country ?? worldEarthCountry(await loadWorldEarthData(), brief),
+    brief.earth.year,
+  );
 }
 export async function readWorldEarth(input: z.infer<typeof worldEarthSchema>) {
-  const earth = await worldEarthFor(input.kit, input.brief ?? null, input, input.names ?? []);
+  const { setting, brief = null, names = [] } = input;
+  const asked =
+    setting && !input.area && !brief?.places.length
+      ? worldEarthAsked(await loadWorldEarthData(), input.kit, setting)
+      : null;
+  const earth = await worldEarthFor(
+    input.kit,
+    brief,
+    { ...input, year: input.year ?? asked?.year },
+    asked ? [asked.name, ...names] : names,
+  );
   return earth
     ? { earth }
     : new GameRouteRefusal(422, { error: "No real place in the setting was found on Earth; pick an area." });
