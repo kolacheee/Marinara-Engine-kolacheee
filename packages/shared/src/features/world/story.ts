@@ -1339,7 +1339,7 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
   const story = storyAsPlayed(written);
-  if (written.events.some((event) => event.do.some((action) => "open" in action))) return 882;
+  if (written.events.some((event) => event.do.some((action) => "open" in action))) return 884;
   if (written.quests.length || written.companions.length) return 879;
   const acts = story.events.some((event) =>
     event.do.some((action) => "give" in action || "move" in action || "fight" in action || "ending" in action),
