@@ -1113,6 +1113,11 @@ The same version adds what complete Fate and Trophy rulesets need:
   highest.
 - `resolution.dark.ties` counts a dark die that matches the best light one as the highest. A mark's `over` and `under`
   hold the highest die thrown against a counter: Ruin rises only on a die above it.
+- `combat.pool.defend` says what the `dodge` standard action is in a `dice-pool` fight: pools thrown against each attack
+  (`rolls`, some only against close or ranged blows or with a weapon in hand), whose successes come on top of what the
+  attack needs, each attack after the first with `less` dice more off, or a flat number (`adds`). A creature gives its
+  own dice in `defend`. `combat.pool.onslaught` takes a number off a defense for every attack since its owner's turn.
+  `combat.pool.split`, with `split` in `combat.standard`, lets a turn be split into more actions with smaller pools.
 - A rest step's `to: "start"` puts a plain track back to what it starts at, and `least: true` never lowers it.
 
 Install refuses each of these under a declaration older than 1.885.

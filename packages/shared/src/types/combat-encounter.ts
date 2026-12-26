@@ -307,6 +307,8 @@ export interface EncounterInitRequest {
   spellbookId?: string | null;
   /** When enabled, log the generated combat request/response in the server console. */
   debugMode?: boolean;
+  /** The style the player picked for this fight alone; the game's own without it. */
+  combatStyle?: string;
 }
 
 /** Response from POST /api/encounter/init */

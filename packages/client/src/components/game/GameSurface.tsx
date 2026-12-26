@@ -62,6 +62,7 @@ import {
   rulesetReadsItems,
   narratedFightOn,
   rulesetCombatStyle,
+  rulesetAllowsCombatStyle,
   marinaraPlaysCya,
   gameRoomCombatStyle,
   gameDungeonMapFromMetadata,
@@ -3354,6 +3355,9 @@ function GameSurfaceComponent({
   preparedCombatStateRef.current = preparedCombatState;
   const queuedCombatGenerationRef = useRef(queuedCombatGeneration);
   queuedCombatGenerationRef.current = queuedCombatGeneration;
+  /** How the player chose to fight the fight that message starts, and what they could choose from. */
+  const [fightStylePick, setFightStylePick] = useState<{ messageId: string; style: GameCombatStyle } | null>(null);
+  const fightStyleChoicesRef = useRef<GameCombatStyle[]>([]);
   const [combatGenerationPending, setCombatGenerationPending] = useState(false);
   const [combatGenerationError, setCombatGenerationError] = useState<string | null>(null);
   /** The last failed setup stopped part way: the model ran out of room to answer. */
@@ -3599,7 +3603,12 @@ function GameSurfaceComponent({
     [activeMapId],
   );
 
+  // A surface put away and shown again (a window made as narrow as a phone) runs its effects again on the same chat,
+  // where nothing is to be reset: the fight about to start was lost.
+  const resetForChatRef = useRef<string | null | undefined>(undefined);
   useEffect(() => {
+    if (resetForChatRef.current === activeChatId) return;
+    resetForChatRef.current = activeChatId;
     interruptedInteractiveCommandKeysRef.current.clear();
     processedPartyChangeCommandsRef.current.clear();
     appliedCombatStatusMessageIdsRef.current.clear();
@@ -5278,7 +5287,8 @@ function GameSurfaceComponent({
     setViewedMapId(null);
     combatRestoredChatIdRef.current = null;
     setCombatStartMessageId(null);
-    setQueuedCombatGeneration(null);
+    // The queued fight is not cleared here: a change of chat cleared it further up, and the latest message may have
+    // queued it again since.
     // #5094: abandon any in-flight combat generation here — clear the lock so a fresh request isn't
     // blocked by it, and bump the request id so the old generation's stale completion can't re-queue
     // combat, apply state, or set an error against the reset combat state.
@@ -9846,6 +9856,9 @@ function GameSurfaceComponent({
   const effectiveCombatStyle: GameCombatStyle = resolveCombatStyle(
     combatPinnedStyle ??
       (savedNarratedFight ? "narrated" : null) ??
+      (fightStylePick && fightStylePick.messageId === queuedCombatGeneration?.messageId
+        ? fightStylePick.style
+        : null) ??
       gameRoomCombatStyle(
         rulesetCombatStyle(
           gameRuleset.status === "ok" ? gameRuleset.definition : null,
@@ -10110,6 +10123,31 @@ function GameSurfaceComponent({
     !scenePreparing &&
     (!latestNarrationText || narrationDone || !!queuedCombatGeneration?.asked);
   const combatStarting = combatStartGateReached && combatGenerationPending && !combatUiActive;
+  // "Ask before each fight" (Chat Settings): the player says how this one is fought before anything is set up for it.
+  const rulesetForStyles = gameRuleset.status === "ok" ? gameRuleset.definition : null;
+  const fightStyleChoices = useMemo<GameCombatStyle[]>(
+    () =>
+      chatMeta.gameCombatAsk === true && !hostedRoom && gameRuleset.status !== "loading"
+        ? (listCombatStyles() as GameCombatStyle[]).filter((id) =>
+            rulesetAllowsCombatStyle(rulesetForStyles, id, { marinara: marinaraPlaysCya(chatMeta) }),
+          )
+        : [],
+    [chatMeta, gameRuleset.status, hostedRoom, rulesetForStyles],
+  );
+  fightStyleChoicesRef.current = fightStyleChoices;
+  const fightStyleOpen =
+    queuedCombatMatchesLatest &&
+    fightStyleChoices.length > 1 &&
+    fightStylePick?.messageId !== queuedCombatGeneration?.messageId &&
+    !combatUiActive &&
+    !inNarratedFight &&
+    !combatGenerationPending &&
+    !combatGenerationError &&
+    !preparedCombatState;
+  const pickFightStyle = useCallback((style: GameCombatStyle) => {
+    const messageId = queuedCombatGenerationRef.current?.messageId;
+    if (messageId) setFightStylePick({ messageId, style });
+  }, []);
   const combatGenerationFailedAtGate = combatStartGateReached && !!combatGenerationError && !combatUiActive;
 
   const combatDialogueLines = useMemo(() => {
@@ -10881,6 +10919,7 @@ function GameSurfaceComponent({
             settings: GAME_COMBAT_GENERATION_SETTINGS,
             spellbookId: null,
             debugMode,
+            ...(fightStylePick?.messageId === messageId ? { combatStyle: fightStylePick.style } : {}),
           },
           { signal: stop.signal },
         )
@@ -11084,6 +11123,7 @@ function GameSurfaceComponent({
       localizeUi,
       combatStyleSurface,
       effectiveCombatStyle,
+      fightStylePick,
       transitionGameState,
     ],
   );
@@ -11101,6 +11141,7 @@ function GameSurfaceComponent({
       setCombatGenerationError(null);
       return;
     }
+    if (fightStyleOpen || (chatMeta.gameCombatAsk === true && gameRuleset.status === "loading")) return;
     // Narrated: the fight starts as soon as the reply is in, over a battle's setup that was ready or
     // failed before the player chose it. One already on (a reload, a repeated tag) is not started again.
     if (fightsNarrated) {
@@ -11136,8 +11177,10 @@ function GameSurfaceComponent({
     combatGenerationPending,
     combatGenerationError,
     combatUiActive,
+    chatMeta.gameCombatAsk,
     directionsPlaying,
     effectiveCombatStyle,
+    fightStyleOpen,
     fightsNarrated,
     gameRuleset.status,
     generateCombatStateForMessage,
@@ -11361,7 +11404,8 @@ function GameSurfaceComponent({
       setQueuedCombatGeneration({ messageId, notify, asked: true });
       setPreparedCombatState(null);
       setCombatGenerationError(null);
-      generateCombatRef.current(messageId, notify);
+      if (fightStyleChoicesRef.current.length > 1) setFightStylePick(null);
+      else generateCombatRef.current(messageId, notify);
       return "started";
     },
     [localizeUi],
@@ -16324,6 +16368,9 @@ function GameSurfaceComponent({
                             onOpenGamePaneTab={overhaulActive ? openGamePaneTab : undefined}
                             onRequestCombatStart={classicCombatStarter}
                             combatStarting={combatStarting}
+                            fightStyleChoices={fightStyleOpen && combatStartGateReached ? fightStyleChoices : undefined}
+                            usualFightStyle={effectiveCombatStyle}
+                            onPickFightStyle={pickFightStyle}
                             combatGenerationFailed={combatGenerationFailedAtGate}
                             combatGenerationCutOff={combatGenerationCutOff}
                             combatGenerationReason={combatGenerationError}
@@ -16436,6 +16483,9 @@ function GameSurfaceComponent({
                         onOpenGamePaneTab={overhaulActive ? openGamePaneTab : undefined}
                         onRequestCombatStart={classicCombatStarter}
                         combatStarting={combatStarting}
+                        fightStyleChoices={fightStyleOpen && combatStartGateReached ? fightStyleChoices : undefined}
+                        usualFightStyle={effectiveCombatStyle}
+                        onPickFightStyle={pickFightStyle}
                         combatGenerationFailed={combatGenerationFailedAtGate}
                         combatGenerationCutOff={combatGenerationCutOff}
                         combatGenerationReason={combatGenerationError}

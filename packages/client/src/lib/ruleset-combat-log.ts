@@ -340,16 +340,18 @@ function attackPlaceName(place: number, t: TFunction): string {
  *  log. A level is named by what it reads, and a later attack's penalty by its place in the turn. */
 function bonusNamer(names: RulesetCombatNames, t: TFunction): (bonus: RulesetConditionBonus) => string {
   return (bonus) =>
-    bonus.multipleAttack !== undefined
-      ? attackPlaceName(bonus.multipleAttack, t)
-      : bonus.level === undefined
-        ? bonus.item || bonus.entry
-          ? bonus.condition
-          : rulesetConditionName({ label: names.condition(bonus.condition), points: bonus.points }, t)
-        : t("game.combat.ruleset.roll.level", {
-            track: (bonus.derived ? names.derived : names.track)(bonus.condition),
-            level: bonus.level,
-          });
+    bonus.split !== undefined
+      ? t("game.combat.ruleset.roll.split", { actions: bonus.split })
+      : bonus.multipleAttack !== undefined
+        ? attackPlaceName(bonus.multipleAttack, t)
+        : bonus.level === undefined
+          ? bonus.item || bonus.entry
+            ? bonus.condition
+            : rulesetConditionName({ label: names.condition(bonus.condition), points: bonus.points }, t)
+          : t("game.combat.ruleset.roll.level", {
+              track: (bonus.derived ? names.derived : names.track)(bonus.condition),
+              level: bonus.level,
+            });
 }
 
 /** The reason a step was refused, as a sentence. The server sends the same words back as the second
@@ -399,7 +401,7 @@ function checkRollText(roll: RulesetContestSide, names: RulesetCombatNames, t: T
       );
 }
 
-const STANDARD_ACTIONS = new Set(["dash", "disengage", "disarm", "dodge", "help", "hide", "ready", "search"]);
+const STANDARD_ACTIONS = new Set(["dash", "disengage", "disarm", "dodge", "help", "hide", "ready", "search", "split"]);
 
 /** What each kind of held-open moment is called on screen. A window is not an interruption to
  *  apologise for: each of these says what is happening and who may answer it. */
@@ -529,7 +531,16 @@ export function rulesetCombatEventLine(
           defense: event.guards?.length ? guardedText(t, named, defense, event.guards, event.unguarded) : defense,
         },
       );
-      return why ? `${line} ${why}` : line;
+      // What the target threw to defend itself (1.885).
+      const answer = event.answer
+        ? key("defended", {
+            target: names.combatant(event.targetId),
+            label: event.answer.label,
+            rolls: event.answer.rolls.join(", "),
+            successes: event.answer.successes,
+          })
+        : "";
+      return [line, answer, why].filter(Boolean).join(" ");
     }
     case "save": {
       // Against the action that forced it, by name: Sacred Flame has no attack line to say so.

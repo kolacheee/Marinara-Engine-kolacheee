@@ -3674,6 +3674,8 @@ export function ChatSettingsDrawer({
                   allowedStyles={allowedCombatStyles}
                   offersCya={gamePlaysCya(rulesetDefinition, { marinara: marinaraPlaysCya(metadata) })}
                   onCombatStyleChange={(gameCombatStyle) => updateMeta.mutate({ id: chat.id, gameCombatStyle })}
+                  asks={metadata.gameCombatAsk === true}
+                  onAsksChange={(gameCombatAsk) => updateMeta.mutate({ id: chat.id, gameCombatAsk })}
                   turnOrder={effectiveTurnOrder}
                   onTurnOrderChange={(gameTacticalTurnOrder) =>
                     updateMeta.mutate({ id: chat.id, gameTacticalTurnOrder })

@@ -329,6 +329,8 @@ import {
   rulesetDefenseAgainst,
   rulesetToHitAgainst,
   rulesetMultipleAttack,
+  rulesetSplitPenalty,
+  rulesetDefendRoll,
   rulesetIsPlaceless,
   rulesetPlacedAsReadied,
   rulesetPlacedFrom,
@@ -5689,7 +5691,7 @@ function payForChoice(ctx: RulesetCombatContext, combatant: RulesetCombatant, bu
  *  place it was held at. Any other attack takes none, and so gives up nothing. */
 function placeAttack(ctx: RulesetCombatContext, combatant: RulesetCombatant, own: boolean): void {
   delete ctx.pendingPlace;
-  if (!ctx.combat.attackRoll?.multipleAttack || rulesetIsPlaceless()) return;
+  if ((!ctx.combat.attackRoll?.multipleAttack && !combatant.flags.split) || rulesetIsPlaceless()) return;
   const carried = ctx.carriedPlace?.actorId === combatant.id ? ctx.carriedPlace : undefined;
   if (carried?.place === null) return;
   if (own && !carried?.apart) {
@@ -15896,8 +15898,16 @@ function resolveStandard(
   // window, and both arrive with the slices that build them.
   // Anything else it does gives up what standing still was worth (1.292).
   if (action !== "hide") stirs(ctx, actor, "acted");
-  if (action === "dodge") actor.flags.dodging = true;
-  else if (action === "dash") {
+  if (action === "dodge") {
+    actor.flags.dodging = true;
+    // Out of a split turn, thrown with what that leaves (1.885).
+    if (actor.flags.split) actor.flags.defendLess = actor.flags.split + (actor.flags.attacks ?? 0);
+  } else if (action === "split") {
+    const budget = rulesetStandardBudget(ctx.combat);
+    actor.flags.split = (actor.flags.split ?? 1) + 1;
+    actor.budgets[budget] = (actor.budgets[budget] ?? 0) + 1;
+    ctx.events.push({ type: "budget", actorId: actor.id, budget, left: actor.budgets[budget]! });
+  } else if (action === "dash") {
     actor.flags.dashed = true;
     // The same allowance again, in a fight that has cells to spend it on.
     if (actor.movement !== undefined) grantRulesetMovement(ctx.definition, ctx.combat, actor, ctx.state);
@@ -18932,7 +18942,11 @@ function resolveActionBodyIn(
       const landsAt = roll.critical ? "critical" : "hit";
       // A pool's successes meet what the defense now asks, never fewer than one. A symbol throw's
       // difficulty dice were thrown with it, so what it landed with stands.
-      const needed = symbolic ? roll.defense : pooled ? Math.max(1, guarded.defense) : guarded.defense;
+      const needed = symbolic
+        ? roll.defense
+        : pooled
+          ? Math.max(1, guarded.defense) + (roll.answered ?? 0)
+          : guarded.defense;
       // Read off the bands (1.855), the band is read again against the defense as it now is. A critical
       // the band gave needs the band still to give it; one something else gave (a blow from beside one
       // held still) stands while it lands, as one Adamantine took stays taken.
@@ -19154,8 +19168,21 @@ function resolveActionBodyIn(
           ),
           actor,
         );
+        // A split turn's attack gives up its dice (1.885), said beside what conditions add.
+        const parted = rulesetSplitPenalty(actor, action, ctx.attackPlace === undefined ? null : ctx.attackPlace - 1);
+        if (parted) bonuses.push({ condition: "", split: parted.split, value: parted.value });
         const thrown = throwPool(ctx, actor, toHit + bonusTotal(bonuses), mode, action.target);
-        const needed = Math.max(1, guarded.defense);
+        const base = Math.max(1, guarded.defense);
+        // Somebody defending themselves throws their own pool against one that would land (1.885), and its
+        // successes come on top of what it needed.
+        const answers =
+          !thrown.botch && thrown.successes >= base ? rulesetDefendRoll(ctx.state, target, actor, action) : null;
+        const answer = answers ? throwPool(ctx, target, answers.dice, "normal") : null;
+        if (target.flags.dodging && target.defends?.length)
+          target.flags.defendLess = (target.flags.defendLess ?? 0) + (ctx.combat.pool?.defend?.less ?? 1);
+        if (ctx.combat.pool?.onslaught) target.flags.onslaught = (target.flags.onslaught ?? 0) + 1;
+        const answered = answer && !answer.botch ? Math.max(0, answer.successes) : 0;
+        const needed = base + answered;
         const outcome = !thrown.botch && thrown.successes >= needed ? "hit" : "miss";
         ctx.events.push({
           type: "attack",
@@ -19174,6 +19201,9 @@ function resolveActionBodyIn(
           ...(guarded.guards.length > 0 ? { guards: guarded.guards } : {}),
           ...(guarded.guards.length > 0 && needed === guarded.defense ? { unguarded: guarded.unguarded } : {}),
           outcome,
+          ...(answers && answer
+            ? { answer: { label: answers.label, dice: answer.dice, rolls: answer.rolls, successes: answered } }
+            : {}),
           pool: poolRecord(thrown),
           ...(style ? { style: style.id } : {}),
         });
@@ -19195,7 +19225,14 @@ function resolveActionBodyIn(
             targetId: target.id,
             rest: targets.slice(targets.indexOf(target) + 1).map((one) => one.id),
             ...(ctx.attackPlace === undefined ? {} : { place: ctx.attackPlace }),
-            roll: { mode, total: thrown.successes, defense: needed, critical: false, natural: false },
+            roll: {
+              mode,
+              total: thrown.successes,
+              defense: needed,
+              critical: false,
+              natural: false,
+              ...(answered > 0 ? { answered } : {}),
+            },
             mine: used.mine.map((entry) => entry.condition),
             hurt: [],
             label: action.label,

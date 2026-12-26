@@ -1624,7 +1624,7 @@ export function rulesetDefenseAgainst(
     ),
     (one) => one.modifier,
   );
-  const guards = modifiers
+  const guards: RulesetConditionBonus[] = modifiers
     .filter(({ modifier }) => modifier.atLeast === undefined)
     .map(({ condition, level, derived, item, points, modifier }) => ({
       condition,
@@ -1640,6 +1640,13 @@ export function rulesetDefenseAgainst(
     for (const index of rulesetDroppedItems(target)) lost += target.heldDefense[index] ?? 0;
   }
   lost += rulesetDroppedHeldDefense(target);
+  // Set to defend themselves for a flat number, and worn down by every attack since their turn (1.885).
+  const defend = combat.pool?.defend;
+  if (defend?.adds !== undefined && target.flags.dodging)
+    guards.push({ condition: defend.label, entry: true, value: defend.adds });
+  const onslaught = combat.pool?.onslaught;
+  if (onslaught && target.flags.onslaught)
+    guards.push({ condition: onslaught.label, entry: true, value: -onslaught.less * target.flags.onslaught });
   let defense = target.defense - lost + guards.reduce((total, guard) => total + guard.value, 0);
   // What a weapon's bonus lends it (1.737): a Defender's.
   defense += target.bonusShift?.amount ?? 0;
@@ -4139,6 +4146,51 @@ export function rulesetMultipleAttack(
   return { value: steps[Math.min(made, steps.length) - 1]!, nth: made + 1 };
 }
 
+/** What an attack made in a split turn gives up (1.885): a die for each action it was split into, and one
+ *  more for each attack before it. Attacks past those the turn was split into (a frenzy's own) keep
+ *  their whole pool. Null where nothing was split. */
+export function rulesetSplitPenalty(
+  actor: RulesetCombatant,
+  action: RulesetCombatAction,
+  made: number | null | undefined,
+): { value: number; split: number } | null {
+  const split = actor.flags.split;
+  if (!split || made === undefined || made === null || made >= split || !rulesetIsAttack(action)) return null;
+  return { value: -(split + made), split };
+}
+
+/** Whether somebody's defending is their own pools or a number (1.885), and no lean on the attack. */
+function defendsForReal(combat: RulesetCombat, target: RulesetCombatant): boolean {
+  return !!target.defends?.length || combat.pool?.defend?.adds !== undefined;
+}
+
+/** What the target throws against this attack (1.885): the best pool of theirs that may answer it. Null
+ *  while they are not defending, or with nothing left to throw. */
+export function rulesetDefendRoll(
+  state: RulesetEncounterState,
+  target: RulesetCombatant,
+  attacker: RulesetCombatant,
+  action: RulesetCombatAction,
+): { label: string; dice: number } | null {
+  if (!target.flags.dodging || !target.defends?.length) return null;
+  const blow = rulesetBlowKind(state, attacker, target, action);
+  const armed = () =>
+    target.actions.some(
+      (own) =>
+        rulesetWeaponBlow(own) &&
+        !own.bare &&
+        (!own.range || own.reach !== undefined) &&
+        !rulesetActionDropped(target, own),
+    );
+  let best: { label: string; dice: number } | null = null;
+  for (const one of target.defends) {
+    if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
+    const dice = one.dice - (target.flags.defendLess ?? 0);
+    if (dice > 0 && (!best || dice > best.dice)) best = { label: one.label, dice };
+  }
+  return best;
+}
+
 let placeless = false;
 
 /**
@@ -5029,10 +5081,12 @@ function attackRollAgainst(
   );
   // What the weapon adds against what the target is (1.187), and what a later attack of the turn
   // gives up (1.856), as the roll will.
+  const before = made === undefined ? rulesetAttacksMade(state, actor) : made;
   const toHit =
     action.toHit +
     rulesetToHitAgainst(definition, action, target, actor) +
-    (rulesetMultipleAttack(combat, action, made === undefined ? rulesetAttacksMade(state, actor) : made)?.value ?? 0);
+    (rulesetMultipleAttack(combat, action, before)?.value ?? 0) +
+    (rulesetSplitPenalty(actor, action, before)?.value ?? 0);
   return { defense, mode, bonus, toHit };
 }
 
@@ -5090,15 +5144,19 @@ function hitChanceAgainst(
     target,
     made,
   );
-  return rulesetCombatIsPool(combat)
-    ? rulesetPoolChance(
-        definition,
-        toHit + bonus.flat + rulesetCombatPenalty(definition, actor),
-        Math.max(1, defense),
-        mode,
-        action.target,
-      )
-    : rulesetHitChance(combat, toHit, defense, mode, bonus, actor.criticalFrom, definition.resolution.outcomes);
+  if (rulesetCombatIsPool(combat)) {
+    const dice = toHit + bonus.flat + rulesetCombatPenalty(definition, actor);
+    const against = (more: number) =>
+      rulesetPoolChance(definition, dice, Math.max(1, defense) + more, mode, action.target);
+    // Against somebody defending themselves (1.885), every count their own pool may come to.
+    const answer = rulesetDefendRoll(state, target, actor, action);
+    if (!answer) return against(0);
+    return rulesetPoolDistribution(definition, answer.dice + rulesetCombatPenalty(definition, target)).reduce(
+      (sum, [successes, chance]) => (chance > 0 ? sum + chance * against(successes) : sum),
+      0,
+    );
+  }
+  return rulesetHitChance(combat, toHit, defense, mode, bonus, actor.criticalFrom, definition.resolution.outcomes);
 }
 
 /** An attack option's chance against each target it may be aimed at, for a player picking one: the
@@ -5427,7 +5485,7 @@ export function rulesetAttackMode(
   const disadvantage =
     own.has("own-attacks-disadvantage") ||
     (theirs.has("attacks-against-disadvantage") && !againstWhenSeen) ||
-    !!target.flags.dodging ||
+    (!!target.flags.dodging && !defendsForReal(combat, target)) ||
     !!distance?.disadvantage ||
     blindStrike;
   if (why) {
@@ -5441,7 +5499,7 @@ export function rulesetAttackMode(
     if (own.has("own-attacks-disadvantage")) why.down.push(...holding(actor, "own-attacks-disadvantage"));
     if (theirs.has("attacks-against-disadvantage") && !againstWhenSeen)
       why.down.push(...holding(target, "attacks-against-disadvantage"));
-    if (target.flags.dodging) why.down.push("@dodging");
+    if (target.flags.dodging && !defendsForReal(combat, target)) why.down.push("@dodging");
     if (distance) why.down.push(...distance.why.down);
     if (blindStrike) why.down.push("@blind");
   }
@@ -6542,6 +6600,22 @@ export function rulesetUncompelledOptions(
   const budget = rulesetStandardBudget(combat);
   options.push(...endingOptions(definition, combat, actor, state));
   for (const action of combat.standard ?? []) {
+    // Splitting the turn (1.885) is for its very beginning, costs nothing and adds an action.
+    if (action === "split") {
+      const parts = actor.flags.split ?? 1;
+      const most = combat.pool?.split ?? 1;
+      const begun = (actor.flags.attacks ?? 0) > 0 || !!actor.flags.dodging || !rulesetOnOwnTurn(state, actor);
+      if (parts < most && !begun && rulesetCanPay(actor, budget, parts))
+        options.push({
+          id: "standard:split",
+          kind: "standard",
+          label: "split",
+          budget,
+          price: 0,
+          targets: { side: "self", count: 0 },
+        });
+      continue;
+    }
     // Each at its own price (1.856), so one too dear leaves the rest on the menu.
     const price = rulesetStandardPrice(combat, action);
     if (!rulesetCanPay(actor, budget, price)) continue;

@@ -30,6 +30,7 @@ const standard = {
   ready: "game.combat.ruleset.inspect.ready",
   search: "game.combat.ruleset.inspect.search",
   disarm: "game.combat.ruleset.inspect.disarm",
+  split: "game.combat.ruleset.inspect.split",
 };
 
 const durations = {

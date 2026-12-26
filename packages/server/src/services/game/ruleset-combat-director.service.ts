@@ -125,6 +125,7 @@ import {
   rulesetCombatStanding,
   rulesetHiddenFrom,
   rulesetStandardName,
+  rulesetCombatPenalty,
   rulesetStandardBudget,
   rulesetContestChance,
   rulesetContestResults,
@@ -5246,6 +5247,8 @@ export function priced(
   const share = rulesetPoolShare(definition, actor);
   const spare = rulesetFightEase(definition, encounter, actor);
   for (const option of menu ?? rulesetCombatOptions(definition, encounter, actor.id)) {
+    // Splitting its turn (1.885) is settled before anything is weighed.
+    if (option.id === "standard:split") continue;
     const base =
       (option.cost ?? []).reduce((total, entry) => total + share(entry.pool, entry.amount), 0) +
       rulesetSignaturePrice(encounter, actor, option) +
@@ -10633,6 +10636,7 @@ function playRulesetTurn(
     if (option.avert.back ? !others : others)
       applyChoice(definition, state, fight, { actorId, optionId: option.id, targetIds: [] });
   }
+  splitForTwoBlows(definition, state, fight, actorId);
   // Driven away or toward somebody (1.264), the walk comes first, sprinting where it may.
   const actor = rulesetCombatant(fight.encounter, actorId);
   if (actor && rulesetDrivenFrom(definition, fight.encounter, actor)) {
@@ -11811,6 +11815,26 @@ function rulesetCanWalkAfter(
   const budget = rulesetMovementCostBudget(combat);
   if (!budget || option.budget !== budget) return rulesetCanWalk(combat, actor);
   return (actor.movement ?? 0) >= 1 && (actor.budgets[budget] ?? 0) - (option.price ?? 1) >= 1;
+}
+
+/** Somebody with dice to spare parts a turn into two blows (1.885), where the ruleset lets a turn be split: a
+ *  pool of eight or more still leaves both a fair chance. Never once anything was done this turn. */
+function splitForTwoBlows(
+  definition: RulesetDefinition,
+  state: CombatDirectorState,
+  fight: RulesetFightState,
+  actorId: string,
+): void {
+  const actor = rulesetCombatant(fight.encounter, actorId);
+  if (!actor || actor.flags.split || !definition.combat?.pool?.split) return;
+  const options = rulesetCombatOptions(definition, fight.encounter, actorId);
+  if (!options.some((option) => option.id === "standard:split")) return;
+  const best = Math.max(
+    0,
+    ...options.map((option) => actor.actions.find((action) => action.id === option.id)?.toHit ?? 0),
+  );
+  if (best + rulesetCombatPenalty(definition, actor) >= 8)
+    applyChoice(definition, state, fight, { actorId, optionId: "standard:split", targetIds: [] });
 }
 
 /** Nothing in reach: close the distance, sprinting first when the ruleset has a sprint and the

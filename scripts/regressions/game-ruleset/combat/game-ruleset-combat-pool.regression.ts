@@ -877,6 +877,105 @@ try {
     assert.ok(worth("meek") > worth("stern") * 2, `${worth("meek")} against ${worth("stern")}`);
   }
 
+  // ── Throwing to defend oneself, a turn split in two, and defenses worn down (1.885) ──
+  {
+    const defended = (doc: Record<string, any>) => {
+      delete doc.combat.initiative.each;
+      doc.combat.standard = ["dodge", "split"];
+      doc.combat.pool.split = 3;
+      doc.combat.pool.onslaught = { label: "Onslaught" };
+      doc.combat.pool.defend = {
+        label: "Full defense",
+        rolls: [
+          { id: "dodge", label: "Dodge", dice: { abilityMod: "nerve" } },
+          { id: "parry", label: "Parry", dice: { abilityMod: "sinew" }, blows: "melee", armed: true },
+        ],
+      };
+    };
+    const definition = gravewatch(defended);
+    const standard = (state: RulesetEncounterState, id: string) =>
+      act(definition, state, { actorId: "ada", optionId: `standard:${id}`, targetIds: [] }).state;
+    const chance = (state: RulesetEncounterState) =>
+      rulesetCombatOptions(definition, state, "rats").find((entry) => entry.label === "Gnaw")!.forecast!.hitChance!;
+
+    // Defending, Ada parries with her Spade: three dice beat two, and what they count is needed on top.
+    const start = fight(definition, [ada(definition), creature("rats", "grave-rats")]);
+    const open = endTurn(definition, start, "ada");
+    let state = endTurn(definition, standard(start, "dodge"), "ada");
+    assert.ok(chance(state) < chance(open), `${chance(state)} against ${chance(open)}`);
+    const turned = swing(definition, state, "rats", "Gnaw", "ada", 8, 8, 3, 3, 3, 8, 8, 2);
+    const parried = firstOf(turned.events, "attack");
+    assert.deepEqual(parried.answer, { label: "Parry", dice: 3, rolls: [8, 8, 2], successes: 2 });
+    assert.deepEqual([parried.mode, parried.total, parried.defense, parried.outcome], ["normal", 2, 3, "miss"]);
+    assert.equal(rulesetCombatant(turned.state, "ada")!.flags.defendLess, 1);
+    // One that would miss anyway is not thrown against.
+    assert.equal(
+      firstOf(swing(definition, state, "rats", "Gnaw", "ada", 3, 3, 3, 3, 3).events, "attack").answer,
+      undefined,
+    );
+
+    // Split in two: two dice off the first blow, three off the second, and what the first wore down.
+    const night = fight(definition, [ada(definition), creature("warden", "hollow-warden")]);
+    state = standard(night, "split");
+    assert.equal(rulesetCombatant(state, "ada")!.budgets.act, 2);
+    assert.ok(rulesetCombatOptions(definition, state, "ada").some((entry) => entry.id === "standard:split"));
+    const first = swing(definition, state, "ada", "Spade", "warden", 3, 3);
+    const blow = firstOf(first.events, "attack");
+    assert.deepEqual([blow.pool!.dice, blow.defense, blow.bonuses], [2, 2, [{ condition: "", split: 2, value: -2 }]]);
+    assert.ok(!rulesetCombatOptions(definition, first.state, "ada").some((entry) => entry.id === "standard:split"));
+    const second = firstOf(swing(definition, first.state, "ada", "Spade", "warden", 3).events, "attack");
+    assert.deepEqual([second.pool!.dice, second.defense, second.bonuses![0]!.value], [1, 1, -3]);
+    // A blow and a defense out of one turn: both dice pools are down, here to nothing.
+    const both = standard(first.state, "dodge");
+    assert.equal(rulesetCombatant(both, "ada")!.flags.defendLess, 3);
+    const hit = swing(
+      definition,
+      endTurn(definition, both, "ada"),
+      "warden",
+      "Cold grip",
+      "ada",
+      8,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+    );
+    assert.equal(firstOf(hit.events, "attack").answer, undefined);
+
+    refuses(
+      gravewatchText,
+      (doc) => (doc.combat.pool.split = 3),
+      /Splitting a turn needs both/,
+      "a split nobody can take",
+    );
+    refuses(
+      gravewatchText,
+      (doc) => (doc.combat.pool.defend = { label: "Guard", adds: 2 }),
+      /combat\.standard has "dodge"/,
+      "a defense nobody can take",
+    );
+    const old = {
+      schemaVersion: 2,
+      capabilityApi: { major: 1, minor: 884 },
+      id: "r",
+      kind: ["ruleset"],
+      permissions: [],
+    };
+    assert.match(
+      getCapabilityPackageInstallIssue(
+        { ...old, restartRequired: false, contributions: { assets: { paths: ["ruleset.json"] } } } as never,
+        edited(gravewatchText, defended) as never,
+      ) ?? "",
+      /capabilityApi 1\.885 or newer/,
+    );
+  }
+
   // ── Every new key needs 1.47 to install ──
   {
     const manifest = (minor: number) =>

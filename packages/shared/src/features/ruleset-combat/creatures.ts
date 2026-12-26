@@ -1033,6 +1033,7 @@ function blockFromCreature(creature: RulesetCreature, budgets: ReadonlySet<strin
     ...(creature.held ? { held: creature.held.map((thing) => ({ ...thing, tags: [...thing.tags] })) } : {}),
     ...(creature.senses ? { senses: { ...creature.senses } } : {}),
     ...(creature.hardness !== undefined ? { hardness: creature.hardness } : {}),
+    ...(creature.defend !== undefined ? { defend: creature.defend } : {}),
     ...(creature.shield ? { shield: true as const } : {}),
     ...(creature.size !== undefined ? { size: creature.size } : {}),
     ...(creature.type !== undefined ? { type: creature.type } : {}),

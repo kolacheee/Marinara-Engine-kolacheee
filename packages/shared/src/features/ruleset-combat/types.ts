@@ -360,6 +360,8 @@ export interface RulesetConditionBonus {
   /** The later attack of a turn's penalty (1.856): this attack's place in the turn (2, 3, ...), and
    *  `condition` is then empty. Anything that adds up a roll's bonuses already counts it. */
   multipleAttack?: number;
+  /** The actions a turn was split into (1.885), whose lost dice these are; `condition` is then empty. */
+  split?: number;
 }
 
 export interface RulesetCombatSaveRider {
@@ -866,6 +868,8 @@ export interface RulesetStatBlock {
   tracks?: Record<string, number>;
   /** What it soaks in a `dice-pool` fight, for any harm and by kind of the health track. */
   soak?: RulesetCombatSoak;
+  /** The dice it throws to defend itself (1.885). */
+  defend?: number;
   /** A spending blow whose dice are below this lands and does nothing. */
   hardness?: number;
   /** The threat tier a bestiary filed it under, read when creatures are clamped to the scale. */
@@ -913,6 +917,14 @@ export interface RulesetStatBlock {
 }
 
 /** What a combatant soaks: `all` for any harm, and `byKind` for one kind of the health track. */
+/** One pool a defending combatant may throw against an attack (1.885), read once as the fight began. */
+export interface RulesetCombatDefend {
+  label: string;
+  dice: number;
+  blows?: "melee" | "ranged";
+  armed?: true;
+}
+
 export interface RulesetCombatSoak {
   all?: number;
   byKind?: Record<string, number>;
@@ -997,6 +1009,8 @@ export interface RulesetCarriedInput {
 /** One thing a combatant may do, with every number already read off the sheet or the stat block.
  *  Resolved once, when the fight begins: armour and bonuses do not change mid-fight in this kind. */
 export interface RulesetCombatAction {
+  /** Everybody has it (an attack list's `always` rows): fists and feet, no weapon in hand. */
+  bare?: true;
   /** Cast by praying (Capability API 1.786), as the ruleset's `combat.poses.divine` says: read only
    *  by the art and the fight's marks, whose caster kneels to pray. */
   divine?: true;
@@ -2394,6 +2408,12 @@ export interface RulesetCombatant {
     /** They turned to pulling their blows, or back, this turn (1.720); `"back"` once they undid it. */
     knockOutSwitched?: true | "back";
     dodging?: boolean;
+    /** Dice their defenses are down by (1.885): a split turn's, and one step more for each attack answered. */
+    defendLess?: number;
+    /** Attacks made on them since their turn began (1.885), where the ruleset has onslaught. */
+    onslaught?: number;
+    /** How many actions they split this turn into (1.885). */
+    split?: number;
     dashed?: boolean;
     disengaged?: boolean;
     hidden?: boolean;
@@ -2518,6 +2538,8 @@ export interface RulesetCombatant {
   senses?: Record<string, number>;
   /** What they soak in a `dice-pool` fight, read once as the fight began. Absent when nothing. */
   soak?: RulesetCombatSoak;
+  /** What they may throw against attacks while they defend themselves (1.885). */
+  defends?: RulesetCombatDefend[];
   /** Their hardness, read once as the fight began: a spending blow whose dice are below it lands and
    *  does nothing. Absent when none. */
   hardness?: number;
@@ -3203,6 +3225,8 @@ export interface RulesetHeldAttack {
     critical: boolean;
     /** A natural face decided it, so no change to the defense can turn it. */
     natural: boolean;
+    /** What the target's own defense roll added to `defense` (1.885). */
+    answered?: number;
     /** What answers took off it after it hit (1.250): Cutting Words. */
     lowered?: number;
     /** Read off the outcome bands (1.855): the kept die's face, to read the band again against the
@@ -3605,6 +3629,8 @@ export type RulesetCombatEvent =
       /** Under `dice-pool`: the pool as it was thrown. `total` is its net successes and `defense` the
        *  successes it needed. */
       pool?: RulesetCombatPoolRoll;
+      /** What the target threw to defend itself (1.885), whose successes are already in `defense`. */
+      answer?: { label: string; dice: number; rolls: number[]; successes: number };
       /** The initiative style it was made in, where initiative is a number attacks move. */
       style?: string;
     }

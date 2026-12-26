@@ -1658,7 +1658,7 @@ export function RulesetCombatMenu({
   };
 
   const row = (option: DirectedRulesetOption, label?: string) => {
-    const mark = option.budget ? marks.find((one) => one.id === option.budget) : undefined;
+    const mark = option.budget && option.price !== 0 ? marks.find((one) => one.id === option.budget) : undefined;
     // What it spends besides its budget, which the pip already says.
     const cost = rulesetOptionCostText({ ...option, budget: undefined }, budgetLabel, t, distance);
     // An answer to a held hit says what it does to the defense the hit is checked against.

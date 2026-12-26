@@ -7879,6 +7879,17 @@ function carriesContestDc862(document: unknown): boolean {
   });
 }
 
+/** Whether a creature anywhere in it has dice to defend itself with (1.885). */
+function carriesDefend885(value: unknown, depth = 0): boolean {
+  if (!value || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesDefend885(one, depth + 1));
+  const record = plainRecord(value);
+  if (!record) return false;
+  if (typeof record.defend === "number") return true;
+  const { $comment: _comment, ...read } = record;
+  return featureValues(read).some((one) => carriesDefend885(one, depth + 1));
+}
+
 /** Whether an item anywhere in it is priced by its `worth` (1.885). */
 function carriesWorth885(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
@@ -9163,6 +9174,19 @@ function capabilityPackageInstallIssueFor(
         })))
   ) {
     return 'A ruleset whose fights end in a rest ("after"), invoke fields of the sheet, or wear armor over boxes, or whose rest puts a track back to its start ("start", "least"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
+  // Defending with a roll of one's own, 1.885: strict keys on `combat.pool` and on a creature, a new standard action.
+  const combat885 = plainRecord(plainRecord(ruleset)?.combat);
+  const pool885 = plainRecord(combat885?.pool);
+  if (
+    !declaresApi(885) &&
+    (pool885?.defend !== undefined ||
+      pool885?.onslaught !== undefined ||
+      pool885?.split !== undefined ||
+      (Array.isArray(combat885?.standard) && combat885.standard.includes("split")) ||
+      inRulesetOrCatalogs(carriesDefend885))
+  ) {
+    return 'A ruleset whose fighters throw to defend themselves ("defend"), are worn down by attacks ("onslaught") or split their turn ("split") requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
   // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
   if (!declaresApi(885) && (items870?.plainDay !== undefined || inRulesetOrCatalogs(carriesWorth885))) {

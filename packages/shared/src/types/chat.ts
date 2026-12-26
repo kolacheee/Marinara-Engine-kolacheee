@@ -997,6 +997,8 @@ export interface ChatMetadata {
   gameCombatStyle?: import("./game.js").GameCombatStyle;
   /** Game art only. A local pack id, "none" for no icons, or null to follow the library default. */
   gameIconPack?: string | null;
+  /** The player is asked how to fight before each fight. */
+  gameCombatAsk?: boolean;
   /** How much of a battle is told in prose (battle narration). Absent means every blow. */
   gameCombatNarration?: import("../features/combat-narration.js").CombatNarrationMode;
   /** Live tactical (grid) battle snapshot — restored on page refresh while a tactical fight is in progress. */

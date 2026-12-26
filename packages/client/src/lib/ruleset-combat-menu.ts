@@ -344,7 +344,7 @@ export function rulesetOptionCostText(
   distance?: RulesetBoardDistance,
 ): string {
   const parts: string[] = [];
-  if (option.budget) {
+  if (option.budget && option.price !== 0) {
     parts.push(
       rulesetOptionSpendsText(option, budgetLabel, t) ??
         t("game.combat.ruleset.option.spends", { budget: budgetLabel(option.budget) }),

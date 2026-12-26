@@ -2750,6 +2750,7 @@ function attackActions(
     ? Math.max(1, Math.trunc(resolveRulesetValueRef(definition, build, source.strikes, evaluated)))
     : undefined;
   const actions: RulesetCombatAction[] = [];
+  const written = rows.length - always.length;
   rows.forEach((raw, rowIndex) => {
     if (!raw || typeof raw !== "object") return;
     const row = rowAbilityChosen(definition, build, evaluated, source, raw as Record<string, unknown>);
@@ -2771,6 +2772,7 @@ function attackActions(
     const long = distanceInCells(source.range?.long, row, perCell);
     const action: RulesetCombatAction = {
       id: `attack:${index}:${rowIndex}`,
+      ...(rowIndex >= written ? { bare: true as const } : {}),
       ...(ability ? { ability } : {}),
       kind: "attack",
       label: name,
@@ -6411,6 +6413,12 @@ function sheetCombatant(
       }
     : undefined;
   const hardness = combat.pool?.hardness ? read(combat.pool.hardness) : 0;
+  const defends = combat.pool?.defend?.rolls?.map(({ label, dice, blows, armed }) => ({
+    label,
+    dice: read(dice),
+    ...(blows ? { blows } : {}),
+    ...(armed ? { armed } : {}),
+  }));
   const limits = combat.spendLimits?.length
     ? Object.fromEntries(
         combat.spendLimits.map((limit) => [limit.pool, { max: read(limit.max), per: limit.per, spent: 0 }]),
@@ -6493,6 +6501,7 @@ function sheetCombatant(
     })(),
     ...(soak ? { soak } : {}),
     ...(hardness > 0 ? { hardness } : {}),
+    ...(defends ? { defends } : {}),
     ...(limits ? { limits } : {}),
     speed: combat.economy.movement ? resolveRulesetValueRef(definition, build, combat.economy.movement, evaluated) : 0,
     // Ways of moving besides walking, off the same sheet (1.113). Nought is not moving that way.
@@ -7825,6 +7834,9 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
             }
           : {}),
         ...(block.hardness && rulesetCombatIsPool(combat) ? { hardness: block.hardness } : {}),
+        ...(block.defend !== undefined && combat.pool?.defend?.rolls
+          ? { defends: [{ label: combat.pool.defend.label, dice: block.defend }] }
+          : {}),
         ...(() => {
           const size = combat.sizes ? (block.size ?? combat.sizes.default) : undefined;
           return size !== undefined ? { size } : {};

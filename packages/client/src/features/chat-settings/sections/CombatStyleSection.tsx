@@ -21,6 +21,9 @@ interface CombatStyleSectionProps {
   /** Whether this game has rules for Choose Your Action. */
   offersCya?: boolean;
   onCombatStyleChange: (style: GameCombatStyle) => void;
+  /** Whether the player is asked how to fight before each fight. */
+  asks: boolean;
+  onAsksChange: (asks: boolean) => void;
   /** Who acts when in a Tactical battle. */
   turnOrder: "side" | "initiative";
   onTurnOrderChange: (order: "side" | "initiative") => void;
@@ -37,6 +40,8 @@ export function CombatStyleSection({
   allowedStyles,
   offersCya,
   onCombatStyleChange,
+  asks,
+  onAsksChange,
   turnOrder,
   onTurnOrderChange,
   narration,
@@ -89,6 +94,12 @@ export function CombatStyleSection({
             className="mari-preset-native-select w-full truncate rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)] outline-none ring-1 ring-[var(--border)] transition-shadow focus:ring-[var(--primary)]/40"
           />
         </div>
+        {(!allowedStyles || allowedStyles.length > 1) && (
+          <label className="mari-touch-hit relative flex cursor-pointer items-center gap-2 text-[0.6875rem]">
+            <input type="checkbox" checked={asks} onChange={(event) => onAsksChange(event.target.checked)} />
+            {localizeUi("game.combat.ask.setting")}
+          </label>
+        )}
         {/* A ruleset's own fights roll initiative by its own rules, so the choice is for Tactical battles. */}
         {combatStyle === "tactical" && !rulesetResolvesFights && (
           <div className="flex flex-col gap-1.5">

@@ -154,7 +154,7 @@ export function createCombatEncounters(db: DB) {
   }
 
   async function initEncounter(body: EncounterInitRequest): Promise<EncounterAnswer> {
-    const { chatId, connectionId, settings, spellbookId, debugMode } = body;
+    const { chatId, connectionId, settings, spellbookId, debugMode, combatStyle: picked } = body;
     const debugLog = (message: string, ...args: unknown[]) => {
       logDebugOverride(debugMode === true, message, ...args);
     };
@@ -222,7 +222,8 @@ export function createCombatEncounters(db: DB) {
         chatMeta?.gameRuleset != null ? resolveGameRuleset(chatMeta, await loadRulesetRegistry()) : null;
       const combatStyle = rulesetCombatStyle(
         resolvedRuleset?.status === "ok" ? resolvedRuleset.definition : null,
-        (chatMeta?.gameCombatStyle as string | undefined) ??
+        (typeof picked === "string" && picked ? picked : undefined) ??
+          (chatMeta?.gameCombatStyle as string | undefined) ??
           ((chatMeta?.gameSetupConfig as Record<string, unknown> | undefined)?.combatStyle as string | undefined),
         undefined,
         { marinara: marinaraPlaysCya(chatMeta) },

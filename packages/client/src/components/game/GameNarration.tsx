@@ -121,6 +121,7 @@ import {
   type SkillCheckResult,
   type GameDicePlaceholderRecord,
   type GameDiceTurnNotice,
+  type GameCombatStyle,
   formatSkillCheckResultSummary,
 } from "@marinara-engine/shared";
 import { applyGameDiceMarkers, formatGameDiceModifier, formatGameDiceRolls } from "../../lib/game-dice-markers";
@@ -144,6 +145,7 @@ import { PersonFigure, SpeakerFigure, StoryKey } from "./GameHud";
 import type { FigureLook } from "../../lib/figure-look";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { useMatchMedia } from "../../hooks/use-match-media";
+import { FightStylePicker } from "./FightStylePicker";
 import { GameActionsButton, type GameActionHandlers } from "./GameActionsSheet";
 import {
   GAME_ACTIONS_PHONE_QUERY,
@@ -468,6 +470,10 @@ interface GameNarrationProps {
   onRequestCombatStart?: () => void;
   /** Whether combat state is being prepared and the player has reached the combat beat. */
   combatStarting?: boolean;
+  /** The ways this fight can be fought, while the player is asked for one. */
+  fightStyleChoices?: GameCombatStyle[];
+  usualFightStyle?: GameCombatStyle;
+  onPickFightStyle?: (style: GameCombatStyle) => void;
   /** Whether combat state generation failed for the current combat beat. */
   combatGenerationFailed?: boolean;
   /** The failed setup was cut off before it finished, rather than refused or malformed. */
@@ -1281,6 +1287,9 @@ export function GameNarration({
   onOpenGamePaneTab,
   onRequestCombatStart,
   combatStarting,
+  fightStyleChoices,
+  usualFightStyle,
+  onPickFightStyle,
   combatGenerationFailed,
   combatGenerationCutOff,
   combatGenerationReason,
@@ -4474,7 +4483,14 @@ export function GameNarration({
   ) : null;
   const plainCombatFailureKey = combatGenerationFailed ? combatSetupFailureKey(combatGenerationReason) : null;
   const combatStatusNotice =
-    combatStarting || combatGenerationFailed ? (
+    fightStyleChoices && onPickFightStyle ? (
+      <FightStylePicker
+        styles={fightStyleChoices}
+        usual={usualFightStyle}
+        onPick={onPickFightStyle}
+        onCancel={onCancelCombatGeneration}
+      />
+    ) : combatStarting || combatGenerationFailed ? (
       <div
         className={cn(
           "mt-2 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs",
@@ -4700,9 +4716,11 @@ export function GameNarration({
   }, [narrationInputVisible]);
   // A fight being set up (or one that failed to) opens it as well: its timer, Cancel and Retry are in it, and a put-away
   // box looked as if walking in on foes had done nothing (company campaign, 12-23).
-  const fightHoldsOpen = !requestsCollapsedNarration && (!!combatStarting || !!combatGenerationFailed);
+  const fightHoldsOpen =
+    !requestsCollapsedNarration && (!!combatStarting || !!combatGenerationFailed || !!fightStyleChoices);
   const effectiveCollapsed = narrationInputVisible
-    ? collapsedOverInput && !(hud && (actingNow || hud.writing || combatStarting || combatGenerationFailed))
+    ? collapsedOverInput &&
+      !(hud && (actingNow || hud.writing || combatStarting || combatGenerationFailed || fightStyleChoices))
     : collapsePreferred && !fightHoldsOpen;
   const toggleNarrationCollapsed = useCallback(() => {
     if (narrationInputVisible) setCollapsedOverInput((v) => !v);

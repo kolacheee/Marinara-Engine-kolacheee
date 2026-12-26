@@ -5480,7 +5480,18 @@ const rulesetMultipleAttackStepsSchema = z.array(z.number().int().min(-100).max(
  *  here rather than beside the combat block because a catalog entry names them too: an ability that
  *  lets its holder buy one of them with another budget says which ones. */
 /** `search` (Capability API 1.287) looks for whoever is hiding: see `combat.hiding`. */
-const combatStandardActionSchema = z.enum(["dash", "disengage", "disarm", "dodge", "help", "hide", "ready", "search"]);
+/** `split` (Capability API 1.885) parts the turn's pools over one action more: see `combat.pool.split`. */
+const combatStandardActionSchema = z.enum([
+  "dash",
+  "disengage",
+  "disarm",
+  "dodge",
+  "help",
+  "hide",
+  "ready",
+  "search",
+  "split",
+]);
 
 const hidingTraitFields = {
   /** It may hide behind somebody at least one size larger than it, as behind anything else that
@@ -10686,6 +10697,8 @@ const creatureFields = {
   /** In a pool fight where a style spends initiative: a spending blow whose dice are below this lands
    *  and does nothing. */
   hardness: z.number().int().min(0).max(100).optional(),
+  /** The dice it throws to defend itself (Capability API 1.885), where `combat.pool.defend` has rolls. */
+  defend: z.number().int().min(0).max(100).optional(),
   /** Its hands are not free: an action's `twoHanded` alternative does not hold (Capability API 1.102),
    *  as a 5e hobgoblin with a shield swings its longsword one-handed. */
   shield: z.literal(true).optional(),
@@ -17134,6 +17147,44 @@ const combatObjectSchema = z
          *  `itemStat`): a spending blow whose dice are below it lands and does nothing. Only where
          *  initiative is a number attacks move and a style spends it. A creature gives its own. */
         hardness: rulesetValueRefSchema.optional(),
+        /** What the `dodge` standard action is (Capability API 1.885), in place of attacks thrown twice with the
+         *  worse kept: `rolls` are pools the defender throws against each attack until their next turn, whose
+         *  successes come on top of what the attack needs, and `adds` is a flat number on their defense. The
+         *  best roll that may answer an attack is thrown. `blows` keeps one to close or to ranged attacks, and
+         *  `armed` needs a weapon of their own in hand. Every attack after the first takes `less` dice more. */
+        defend: z
+          .object({
+            label: promptSafeText(40),
+            rolls: z
+              .array(
+                z
+                  .object({
+                    id: sheetId,
+                    label: promptSafeText(40),
+                    dice: rulesetValueRefSchema,
+                    blows: z.enum(["melee", "ranged"]).optional(),
+                    armed: z.literal(true).optional(),
+                  })
+                  .strict(),
+              )
+              .min(1)
+              .max(4)
+              .optional(),
+            less: z.number().int().min(0).max(5).default(1),
+            adds: z.number().int().min(1).max(20).optional(),
+          })
+          .strict()
+          .optional(),
+        /** Each attack made on somebody takes `less` off their defense until their own next turn (Capability
+         *  API 1.885): Onslaught. */
+        onslaught: z
+          .object({ label: promptSafeText(40), less: z.number().int().min(1).max(5).default(1) })
+          .strict()
+          .optional(),
+        /** The most actions a turn may be split into with the `split` standard action (Capability API 1.885).
+         *  Each attack and defense then loses as many dice as there are actions, and one more for each attack
+         *  made before it. */
+        split: z.number().int().min(2).max(6).optional(),
       })
       .strict()
       .describe("Required when kind is dice-pool, and refused when it is attack-vs-defense.")
@@ -21180,6 +21231,19 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         checkRef(combat.pool.hardness, at("pool", "hardness"), derivedIds);
         if (!rulesetSpendsInitiative(combat)) issue(at("pool", "hardness"), HARDNESS_NEEDS_SPENDING);
       }
+      const defend = combat.pool.defend;
+      if (defend) {
+        if (!combat.standard?.includes("dodge"))
+          issue(at("pool", "defend"), 'It says what "dodge" does, so combat.standard has "dodge"');
+        if (!defend.rolls && defend.adds === undefined)
+          issue(at("pool", "defend"), "A defense throws something or adds something: rolls, adds or both");
+        const ids = new Set<string>();
+        defend.rolls?.forEach((roll, index) => {
+          checkRef(roll.dice, at("pool", "defend", "rolls", index, "dice"), derivedIds);
+          if (ids.has(roll.id)) issue(at("pool", "defend", "rolls", index, "id"), `Duplicate defense "${roll.id}"`);
+          ids.add(roll.id);
+        });
+      }
     }
     // What one combatant may spend of a pool per turn or round: a pool the sheet keeps, once each.
     const limited = new Set<string>();
@@ -21748,6 +21812,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           at("standardCosts", name),
           `"${name}" is priced here but this ruleset has no "${name}" in combat.standard`,
         );
+    }
+    if (standard.has("split") !== (combat.pool?.split !== undefined)) {
+      issue(at("pool", "split"), 'Splitting a turn needs both "split" in combat.standard and combat.pool.split');
     }
     // A part of a standard action nobody can take says nothing, and a save the sheet never declared
     // cannot be rolled with advantage.
@@ -23998,6 +24065,8 @@ function creatureIssues(
     add([...at, "hardness"], HARDNESS_NEEDS_SPENDING);
   }
   // Soak is a pool fight's, by the health track's own kinds.
+  if (creature.defend !== undefined && !combat.pool?.defend?.rolls)
+    add([...at, "defend"], 'This fight\'s "pool" has no "defend" with rolls, so there is nothing to throw');
   if (creature.soak) {
     if (combat.kind === "symbol-pool") {
       // A symbol fight takes soak off the harm (1.382), where its `symbols` says it does.
