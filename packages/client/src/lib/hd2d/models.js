@@ -7,12 +7,13 @@ export const hd2dAsset = (path) => (globalThis.HD2D_ASSETS || 'assets/') + path;
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { forge } from '../dungeon3d/forge.js';
+import { assetPacksReady, assetTextureUrl, standIn } from '../asset-packs.js';
 
 const loader = new THREE.TextureLoader();
 const cache = {};
 export function tex(name) {
   if (cache[name]) return cache[name];
-  const t = loader.load(hd2dAsset(name + '.png'));
+  const t = loader.load((name.startsWith('m/') && assetTextureUrl(name.slice(2))) || hd2dAsset(name + '.png'));
   t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.__name = name;
   return cache[name] = t;
@@ -558,6 +559,7 @@ function toGLB(json) { const b64 = json.buffers[0].uri.split(',')[1], bin = Uint
   dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); u8.fill(0x20, 20, 20 + jl); u8.set(js, 20);
   const o = 20 + jl; dv.setUint32(o, bl, true); dv.setUint32(o + 4, 0x004E4942, true); u8.set(bin, o + 8); return out; }
 export async function preloadGLB(names = GLB_NAMES) {
+  await assetPacksReady();
   const L = new GLTFLoader();
   await Promise.all(names.map((n) => fetch(hd2dAsset('glb/' + n + '.json?v=' + (globalThis.ASSET_V || 1))).then((r) => r.json()).then((j) => L.parseAsync(toGLB(j), ''))
     .then((g) => { prepGLB(g.scene); GLB[n] = g.scene; }).catch((e) => console.warn('glb', n, e))));
@@ -589,7 +591,7 @@ function prepGLB(root) {
     if (n === 'leafcard') o.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex('m/leafcard'), alphaTest: .5 }); });
 }
 // Callers own transforms/material overrides; geometry and source materials remain shared.
-export const cloneGLB = (name) => GLB[name]?.clone(true) || null;
+export const cloneGLB = (name) => standIn('prop', name, null, GLB[name]?.clone(true) || null);
 const GLB_FOR = { barrel: () => 'barrel', chest: () => 'chest', tomb: () => 'sarcophagus', tree: (seed = 1) => 'tree_' + (1 + Math.abs(Math.floor(seed)) % 3),
   crate_sacks: () => 'crate_sacks', stool: () => 'stool', cot: () => 'cot', weapon_rack: () => 'weapon_rack', candelabra: () => 'candelabra', brazier: () => 'brazier',
   fireplace: () => 'fireplace', range: () => 'fireplace', wardrobe: () => 'wardrobe', shelf: () => 'shelf', column: () => 'column',
@@ -600,10 +602,10 @@ export function build(name, ...args) {
   const gn = GLB_FOR[name] && GLB_FOR[name](...args);
   if (gn && GLB[gn]) { const g = new THREE.Group(); g.name = name; g.add(GLB[gn].clone());
     const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()); g.userData.fp = { w: sz.x, d: sz.z };
-    for (const [x, y, z, sc] of GLB_FLAMES[gn] || []) flame(g, x, y, z, sc); return g; }
+    for (const [x, y, z, sc] of GLB_FLAMES[gn] || []) flame(g, x, y, z, sc); return standIn('prop', name, null, standIn('prop', gn, null, g)); }
   if (!B[name]) return null;
   const g = new THREE.Group(); g.name = name;
-  const fp = B[name](g, ...args); g.userData.fp = fp; return g;
+  const fp = B[name](g, ...args); g.userData.fp = fp; return standIn('prop', name, null, g);
 }
 export const HAS = (n) => !!B[n];
 export function buildOld(name, ...args) { const g = new THREE.Group(); g.userData.fp = B[name](g, ...args); return g; }

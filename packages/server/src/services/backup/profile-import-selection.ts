@@ -129,6 +129,7 @@ const TABLE_RULES: Record<string, TableRule> = {
   game_ruleset_catalogs: { kind: "game" },
   game_tile_packs: { kind: "game" },
   game_creature_packs: { kind: "game" },
+  game_asset_packs: { kind: "game" },
   game_board_packs: { kind: "game" },
   game_worlds: { kind: "game" },
 
@@ -157,7 +158,14 @@ const COUNTED_TABLES: Partial<Record<ProfileImportKind, string[]>> = {
   customTools: ["custom_tools"],
   regex: ["regex_scripts"],
   themes: ["custom_themes"],
-  game: ["game_rulesets", "game_tile_packs", "game_creature_packs", "game_board_packs", "game_worlds"],
+  game: [
+    "game_rulesets",
+    "game_tile_packs",
+    "game_creature_packs",
+    "game_asset_packs",
+    "game_board_packs",
+    "game_worlds",
+  ],
   mari: ["mari_instructions"],
   extensions: ["installed_extensions"],
   settings: ["app_settings"],

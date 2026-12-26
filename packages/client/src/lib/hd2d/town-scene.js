@@ -24,6 +24,7 @@ import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
 import { planGuild, planKeep } from './civic.js';
 import { planGate, planMill, planSmelter } from './works.js';
+import { standIn } from '../asset-packs.js';
 import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './models.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
@@ -1046,7 +1047,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else return false; g.userData.fp = { w: 1.5, d: .75 }; return g; }
     if (name === 'barrel') { const k = K === 'space' ? 'plant' : K === 'cyber' ? 'iron' : 'roof_terra'; add(k, new THREE.CylinderGeometry(.24, .24, .7, 10), 0, .35); add(K === 'space' ? 'cloth_teal' : K === 'cyber' ? 'cloth_red' : 'iron', new THREE.CylinderGeometry(.245, .245, .08, 10), 0, .5); add(K === 'space' ? 'cloth_teal' : 'iron', new THREE.CylinderGeometry(.245, .245, .06, 10), 0, .18); g.userData.fp = { w: .5, d: .5 }; return g; }
     return null; };
-  const place = (name, x, z, rot = 0, s = 1, solid = true, seed) => { if (solid && nearDoor(x, z, 1.05)) return null; const kp = kitProp(name, seed ?? Math.floor(x * 13 + z * 7)); if (kp === false) return null; const g = kp || build(name, seed); if (!g) return null; g.position.set(x, Bk.lift ?? hAt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
+  const place = (name, x, z, rot = 0, s = 1, solid = true, seed) => { if (solid && nearDoor(x, z, 1.05)) return null; const kp = kitProp(name, seed ?? Math.floor(x * 13 + z * 7)); if (kp === false) return null; const g = standIn('prop', name, FOLK, kp || build(name, seed)); if (!g) return null; g.position.set(x, Bk.lift ?? hAt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     if (solid) { const fp = g.userData.fp || { w: .6, d: .6 }; const hw = Math.max(fp.w, fp.d) * s / 2 * .8; solids.push([x - hw, z - hw, x + hw, z + hw]); } props.push(g); return g; };
   const [fx, fz] = P.fountain || [-99, -99];

@@ -1,12 +1,13 @@
 // Pixel-texture materials shared by the overworld's models (the town's 32-texel textures; models scale UVs to the overworld's size).
 import * as THREE from 'three';
+import { assetTextureUrl } from '../asset-packs.js';
 /** Where the textures are served from (scene.js sets it from its assetBase option). */
 export const ASSETS = { base: 'assets/' };
 const loader = new THREE.TextureLoader();
 const cache = {};
 export function tex(name) {
   if (cache[name]) return cache[name];
-  const t = loader.load(ASSETS.base + 'm/' + name + '.png');
+  const t = loader.load(assetTextureUrl(name) ?? ASSETS.base + 'm/' + name + '.png');
   t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return (cache[name] = t);

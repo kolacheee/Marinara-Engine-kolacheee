@@ -2,6 +2,7 @@
 // Underground places: what stands in them (PIECES) and how to draw one (buildPiece).
 import * as THREE from 'three';
 import { UNDERGROUND_PIECES } from '@marinara-engine/shared';
+import { standIn } from '../../asset-packs.js';
 import { forge, kindle, kitOf } from './kit.js';
 import { STONES, styleOf, UNDERGROUND_STYLES } from './styles.js';
 import { SEWER_PIECES } from './sewer.js';
@@ -26,6 +27,6 @@ export function buildPiece(name, { style, set, setting, state, seed = 1 } = {}) 
   // (white stone throws a lamp's light back until it whites out: the paler the stone, the weaker its lamps)
   const c = new THREE.Color(STONES[K.S.stone]?.color ?? 0x808080), pale = .3 * c.r + .59 * c.g + .11 * c.b, dim = Math.min(1, .2 / Math.max(.05, pale)) * (['magic', 'fungus', 'crystal'].includes(K.S.light) ? .6 : K.S.light === 'electric' && P.kind === 'front' ? .5 : 1);
   Object.assign(g.userData, { piece: name, kind: P.kind, w: P.w, d: P.d, lights: lights.filter(Boolean).map(([x, y, z, pw, ...rest]) => [x, y, z, pw * (.3 + .7 * dim), ...rest]) });
-  return g;
+  return P.states ? g : standIn('underground', name, S.id, g);   // (a piece with states works: a gate opens, so it stays ours)
 }
 export { styleOf, UNDERGROUND_STYLES };

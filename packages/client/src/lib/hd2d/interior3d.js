@@ -10,6 +10,7 @@ import { PROP, ROOM } from './interior.js';
 import { kitPeriod, makeKit } from './kits.js';
 import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
+import { standIn } from '../asset-packs.js';
 import { venueProps } from './venue-props.js';
 import { mergeLevel } from './merge-static.js';
 import { markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
@@ -576,7 +577,7 @@ const pieceKits = {};
 export function furniturePiece(kit, type, w, d, o = {}, rnd = null) {
   const K = kit ? (pieceKits[kit + (kitPeriod() || '')] ??= makeKit(kit, { box, cyl, flame, build, fitTo, SZ })) : null, keep = Math.random;
   if (rnd) Math.random = rnd;
-  try { const make = () => BUILD[type]?.(w, d, { forms: true, p: {}, ...o }) || null; return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
+  try { const make = () => standIn('furniture', type, kit || 'medieval', BUILD[type]?.(w, d, { forms: true, p: {}, ...o }) || null); return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
 }
 function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
@@ -718,7 +719,7 @@ function buildInterior0(pl, opt = {}) {
       for (const y of bz) for (const x of [0, Wi]) { const p = box(.22, wallH, .22, mats.beam, x, wallH / 2, zOf(y), g); L.cut.push({ z: zOf(y) - .01, full: p, low: null }); } }
     // props
     for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
-      const m = fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p }); if (!m) continue;
+      const m = standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
       const wx = p.x + p.w / 2, wz = Di - (p.y + off + p.h / 2);
       m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][p.rot] || 0;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(m);
