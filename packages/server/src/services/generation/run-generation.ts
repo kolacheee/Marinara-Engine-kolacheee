@@ -126,6 +126,7 @@ import {
   type DecisionMessage,
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
+import { applyMadeDungeonTags, madeDungeonNamed } from "../game/made-dungeon.service.js";
 import { loadGameWorld } from "../game/game-world.service.js";
 import {
   gameToldRemovals,
@@ -154,6 +155,7 @@ import {
   storyWorldFacts,
   syncCompanionSheets,
 } from "../game/experience-companions.service.js";
+import { storyBodyApplied, storyBodySheetTags, storyCheckRoller } from "../game/story-rolls.service.js";
 import {
   loadStoryExposureSheets,
   rollStoryExposureSavesWith,
@@ -420,6 +422,8 @@ import {
   storyState,
   gameCombatStyleInPlay,
   storyTurn,
+  storyChoiceShown,
+  stripChoicesTags,
   storyTurnParty,
   storyTurnPromptText,
   gameIntroFor,
@@ -470,6 +474,8 @@ import {
   readGameDungeonPlanTags,
   siteApplyTags,
   siteTrapPromptText,
+  madeDungeonPromptText,
+  readMadeDungeonTags,
   gameDungeonSiteKey,
   gameDungeonSitesFromMetadata,
   gameDungeonSitesWith,
@@ -2693,8 +2699,18 @@ export function createGenerationRunner(
                       regenerateMessageId: input.regenerateMessageId ?? null,
                     })
                   : null;
+                // The sheets a skill check of the story is rolled on (1.889), read only when it has any.
+                const checkSheets = story.flags.some((flag) => flag.check)
+                  ? await loadSkillCheckModifierContext(
+                      db,
+                      input.chatId,
+                      parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
+                      input.regenerateMessageId ?? null,
+                    )
+                  : null;
                 const storyTold = storyTurn(story, {
                   item,
+                  ...(checkSheets ? { roll: storyCheckRoller(checkSheets, chatMeta, personaName) } : {}),
                   game,
                   replies: replies.all,
                   repliesBefore: (replies.carried?.replies ?? 0) + own.length,
@@ -2717,8 +2733,11 @@ export function createGenerationRunner(
                   clock: gameClockMinutes(chatMeta.gameTime),
                   // A shade carried lit (1.365), for the exposures it keeps off.
                   shade: storyPartyCarriesShade(exposureSheets),
-                  player: input.userMessage ?? null,
+                  player: input.userMessage ?? replies.player,
                   // The cells this turn's walks walked (map events): in town, and on a map made by hand.
+                  opened: dungeonWalk?.place
+                    ? (dungeonWalk.opened ?? []).map((thing) => ({ place: dungeonWalk.place!, thing }))
+                    : [],
                   steps: [
                     ...(visit?.steps ?? []).map((step) => ({ place: visit!.settlementId, ...step })),
                     ...(dungeonWalk?.place
@@ -6482,7 +6501,11 @@ export function createGenerationRunner(
                 })
               : "";
             // Hidden traps of a planned building, where the game's rules can find them.
-            const trapText = map?.site?.traps ? siteTrapPromptText(map, await gameTrapSkills(chatMeta)) : "";
+            const trapText = map?.site?.traps
+              ? siteTrapPromptText(map, await gameTrapSkills(chatMeta))
+              : map?.hand
+                ? madeDungeonPromptText(map, await gameTrapSkills(chatMeta))
+                : "";
             const madeText = promptWorld ? worldStoryDungeonsText(promptWorld) : "";
             return [text, spawnText, trapText, toldText, locksText, madeText].filter(Boolean).join("\n") || undefined;
           })();
@@ -12127,7 +12150,15 @@ export function createGenerationRunner(
               turnSheetContext = sheetContext;
               if (sheetContext) {
                 // What the places the party has been in did to it (1.362), applied with the reply's own.
-                const storySheet = fullResponse.trim() ? (await turnStory())?.turn.sheet : "";
+                const storyAsked = fullResponse.trim() ? (await turnStory())?.turn : undefined;
+                // Health it gives or takes (1.889), on each one's own sheet.
+                const storySheet = [
+                  storyAsked?.sheet,
+                  storyAsked?.body &&
+                    storyBodySheetTags(storyAsked.body, sheetContext, (await turnStartRulesetLive()) ?? {}),
+                ]
+                  .filter(Boolean)
+                  .join(" ");
                 if (storySheet) {
                   fullResponse = `${storySheet}\n\n${fullResponse}`;
                   contentReplaced = true;
@@ -12165,10 +12196,32 @@ export function createGenerationRunner(
             chatMode === "game" && !input.impersonate && !input.regenerateMessageId && chatMeta.gameWorld
               ? storyShiftMinutes(fullResponse, input.userMessage ?? "")
               : 0;
-          const turnHoursMinutes =
+          const turnHoursTold =
             chatMode === "game" && !input.impersonate && !input.regenerateMessageId && chatMeta.gameWorld
               ? storyHoursMinutes(fullResponse)
               : 0;
+          // What the story does to the party's health and lets pass (1.889). A retelling has done it already.
+          const storyActs =
+            chatMode === "game" && !input.regenerateMessageId && fullResponse.trim()
+              ? (await turnStory())?.turn
+              : undefined;
+          const turnHoursMinutes = Math.max(turnHoursTold, (storyActs?.hours ?? 0) * 60);
+          if (
+            storyActs?.body &&
+            chatMeta.gameRuleset == null &&
+            (chatMeta.gameSetupConfig as { marinaraClasses?: boolean } | undefined)?.marinaraClasses === true
+          ) {
+            let storyCards: Record<string, unknown>[] | null = null;
+            await chats.patchMetadata(input.chatId, (current) => {
+              storyCards = storyBodyApplied(
+                current,
+                storyActs.body!,
+                (current.gameTime as GameTime | undefined)?.day ?? 1,
+              );
+              return storyCards ? { gameCharacterCards: storyCards } : {};
+            });
+            if (storyCards) sendSseEvent(reply, { type: "metadata_patch", data: { gameCharacterCards: storyCards } });
+          }
           // Classic wounds (owner 12-21): a rest or healing the Game Master tells mends the cards' carried HP/MP.
           if (
             chatMode === "game" &&
@@ -12428,6 +12481,7 @@ export function createGenerationRunner(
                       storyTurnTold?.turn.tripped,
                       storyTurnTold?.item,
                       storyTurnTold ? storyTurnParty(storyTurnTold.turn) : undefined,
+                      personaName,
                     )
                   : refuseStoryTags(fullResponse);
                 if (answered !== fullResponse) {
@@ -12441,6 +12495,19 @@ export function createGenerationRunner(
                 contentReplaced = true;
               }
               if (storyPrefix) turnShownScenes = storyTurnTold!.turn.shown;
+              // A choice the story puts to the player (1.889) is shown as the game's own are, in place of any the Game
+              // Master wrote: until it is taken, and only with what is open to them.
+              if (storyTurnTold && fullResponse.trim()) {
+                const options = storyChoiceShown(
+                  storyTurnTold.story,
+                  storyState(storyTurnTold.story, readStoryLedger([...replies.all, fullResponse])),
+                  storyTurnParty(storyTurnTold.turn),
+                );
+                if (options.length) {
+                  fullResponse = `${stripChoicesTags(fullResponse).trimEnd()}\n\n[choices: ${options.map((option) => `"${option}"`).join("|")}]`;
+                  contentReplaced = true;
+                }
+              }
               const ledger = replies.ledger;
               const asked = input.userMessage ?? "";
               const whole = storyWaitDaysWhole(storyTripDaysHeld(worldTagsWhole(fullResponse), asked), asked);
@@ -13653,7 +13720,9 @@ export function createGenerationRunner(
                 // A settlement underground is a map with its people in it.
                 const mapHold = mapWorld?.world.places.find((place) => place.id === mapPlace && place.hold);
                 const hold = mapHold?.rank !== undefined ? mapHold : undefined;
-                const mapName = mapHold?.name ?? folk?.name ?? deepRoad?.name ?? below?.name ?? nameTold;
+                // A place drawn by hand opens on its own map, whatever the Game Master says it looks like.
+                const made = mapWorld && nameTold && !hold ? madeDungeonNamed(mapWorld, chatMeta, nameTold) : null;
+                const mapName = made?.name ?? mapHold?.name ?? folk?.name ?? deepRoad?.name ?? below?.name ?? nameTold;
                 const planContext =
                   last && !last.leave
                     ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: mapName })
@@ -13698,7 +13767,7 @@ export function createGenerationRunner(
                     );
                     Object.assign(patch, {
                       // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
-                      gameDungeonMap: {
+                      gameDungeonMap: made ?? {
                         ...(hold && mapWorld
                           ? holdMapWithRoads(mapWorld, hold.id, input.chatId)!
                           : deepRoad && townHere
@@ -13809,6 +13878,19 @@ export function createGenerationRunner(
               );
             } catch (err) {
               logger.error(err, "[generate] Planned building update failed for chat %s", input.chatId);
+            }
+          }
+          // The same for the doors, traps and chests of a map made by hand.
+          if (savedMsg?.id && chatMode === "game" && !input.impersonate && readMadeDungeonTags(fullResponse).length) {
+            try {
+              await applyMadeDungeonTags(
+                db,
+                input.chatId,
+                fullResponse,
+                await loadGameWorld(db, input.chatId, chatMeta),
+              );
+            } catch (err) {
+              logger.error(err, "[generate] Hand-made map update failed for chat %s", input.chatId);
             }
           }
           // The story took the party a floor down or up: the map follows (`[map: floor="down"]`).

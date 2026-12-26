@@ -96,7 +96,7 @@ export interface CapabilityArtPreviews {
 }
 
 /** UI-only API injected as capabilityProps.ui. It never saves configuration,
- * changes the active chat, exposes keys, or changes a global default. */
+ * exposes keys, or changes a global default. Only `openGame` changes the chat shown. */
 export interface CapabilityClientUi {
   pickConnection(options?: ConnectionPickerOptions): Promise<ConnectionPickerResult>;
   /** Opens the 3D Overworld in `host`, an HTML element of the package's (Capability API 1.879). Older Engines lack it. */
@@ -105,4 +105,7 @@ export interface CapabilityClientUi {
   openTownMap(host: unknown, options?: CapabilityTownMapOptions): Promise<CapabilityTownMap>;
   /** Opens the art previews. Older Engines lack it. */
   openArtPreviews(): Promise<CapabilityArtPreviews>;
+  /** Leaves the package's page for a game, by its chat id: one just made for a maker to try. False when there is no
+   *  such chat, or the player is kept by unsaved work elsewhere (Capability API 1.889). Older Engines lack it. */
+  openGame(chatId: string): Promise<boolean>;
 }

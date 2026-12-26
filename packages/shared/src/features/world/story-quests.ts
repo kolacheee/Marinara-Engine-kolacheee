@@ -1,6 +1,7 @@
 // Quests as a maker writes them (the owner, 2026-12-26: quests and questlines with or without prerequisites, a main
 // questline, companions' own quests), made into what a story already plays: a flag that counts the quest's steps and one
 // event for its start, each step and its failing. Prerequisites are conditions on other quests' flags.
+import { storyBranchesPlayed } from "./story-branches.js";
 import type { StoryCondition, StoryEvent, StoryFlag, StoryScript } from "./story.js";
 
 type StoryQuestWritten = StoryScript["quests"][number];
@@ -111,7 +112,7 @@ function beginsIf(quest: StoryQuestWritten, byId: ReadonlyMap<string, StoryQuest
 /** The script as it is played: who joins at the start, and every quest a flag and its events, before the script's own.
  *  `chosen` are the optional companions the player kept; all of them when it is not said. */
 export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): StoryScript {
-  if (!story.quests.length && !story.companions.length) return story;
+  if (!story.quests.length && !story.companions.length) return storyBranchesPlayed(story);
   const byId = new Map(story.quests.map((quest) => [quest.id, quest]));
   const flags: StoryFlag[] = [];
   const events: StoryEvent[] = [];
@@ -355,13 +356,13 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
       );
     }
   }
-  return {
+  return storyBranchesPlayed({
     ...story,
     quests: [],
     companions: [],
     flags: [...flags, ...story.flags],
     events: [...events, ...story.events],
-  };
+  });
 }
 
 /** What is wrong with the quests themselves; what they name in the world is checked on what they are made into. */
@@ -446,4 +447,23 @@ export function storyQuestIssueText(story: StoryScript, issue: string): string {
     }
   }
   return issue;
+}
+
+/** The tags that put a story where a maker's test begins (Capability API 1.889): each named flag at its value, a quest
+ *  under way or behind the party begun and in the log, as if the Game Master had told it. `story` as it is played.
+ *  Null when a flag is not the story's, or cannot be what it is given. */
+export function storyStartedAt(story: StoryScript, flags: Record<string, boolean | number>): string | null {
+  const declared = new Map(story.flags.map((flag) => [flag.id, flag]));
+  const begins = new Set(story.events.map((event) => event.id));
+  const tags: string[] = [];
+  for (const [id, value] of Object.entries(flags)) {
+    const flag = declared.get(id);
+    if (!flag || typeof value !== (flag.kind === "bool" ? "boolean" : "number")) return null;
+    if (value === flag.initial) continue;
+    const begun = `${id}-begins`;
+    tags.push(
+      `[story: result="ok"${begins.has(begun) ? ` event="${begun}"` : ""} set="${id}=${value}"${flag.quest ? ` show="${id}"` : ""}]`,
+    );
+  }
+  return tags.join("");
 }

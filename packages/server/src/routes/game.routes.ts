@@ -135,6 +135,7 @@ import { createGameSceneMusic } from "../services/spotify/game-spotify-music.ser
 import { createChatsStorage } from "../services/storage/chats.storage.js";
 import { createGameSceneVideosStorage } from "../services/storage/game-scene-videos.storage.js";
 import { sendValidatedMediaFile } from "../utils/media-file-security.js";
+import { useMadeDungeonThing } from "../services/game/made-dungeon.service.js";
 import { notFound } from "../utils/not-found.js";
 
 /** Route-level body ceiling for the experience-state import (#5405): the PUT's per-save formula
@@ -697,6 +698,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   app.post<{ Params: { chatId: string } }>("/:chatId/map/leave", async (req, reply) =>
     sendGameServiceResult(reply, await leaveDungeonMap(req.params.chatId, gameRouteMapLeaveBodySchema.parse(req.body))),
   );
+
+  // POST /game/:chatId/map/use: the party opens the door or chest it stands beside, on a map made by hand.
+  app.post<{ Params: { chatId: string } }>("/:chatId/map/use", async (req, reply) => {
+    const body = z.object({ map: z.string().min(1).max(80), thing: z.string().min(1).max(4) }).parse(req.body);
+    return sendGameServiceResult(reply, await useMadeDungeonThing(app.db, req.params.chatId, body));
+  });
 
   // POST /game/:chatId/map/stairs: the party takes the stairs it stands on (owner 2026-11-13: separate
   // maps per floor).

@@ -1,7 +1,12 @@
 // Capability connection picker: capabilityProps.ui.pickConnection(), UI only.
 // The Engine renders the dialog; packages never import Engine components.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { CapabilityClientUi, ConnectionPickerKind, ConnectionPickerResult } from "@marinara-engine/shared";
+import { useQueryClient } from "@tanstack/react-query";
+import { api } from "../lib/api-client";
+import { useChatStore } from "../stores/chat.store";
+import { useUIStore } from "../stores/ui.store";
+import { chatKeys } from "./use-chats";
+import type { CapabilityClientUi, Chat, ConnectionPickerKind, ConnectionPickerResult } from "@marinara-engine/shared";
 
 type PickerModule = typeof import("../components/connections/ModelPicker");
 
@@ -56,6 +61,7 @@ export function useCapabilityConnectionPicker(scopeKey: string): { ui: Capabilit
   const [request, setRequest] = useState<PickerRequest | null>(null);
   const pending = useRef<{ id: number; resolve: (result: ConnectionPickerResult) => void } | null>(null);
   const seq = useRef(0);
+  const queryClient = useQueryClient();
   // Not state: StrictMode runs setup → cleanup → setup on the same memoized scope.
   const scope = useMemo(
     () => ({ key: scopeKey, active: false, opener: { current: null as HTMLElement | null } }),
@@ -111,8 +117,18 @@ export function useCapabilityConnectionPicker(scopeKey: string): { ui: Capabilit
       openTownMap: async (host, options) =>
         (await import("../lib/town-map")).openTownMap(host as HTMLElement, options ?? {}),
       openArtPreviews: async () => (await import("../lib/art-preview.js")).openArtPreviews(),
+      openGame: async (chatId) => {
+        const id = text(chatId, MAX_ID);
+        if (!scope.active || !id) return false;
+        const chat = await api.get<Chat>(`/chats/${encodeURIComponent(id)}`).catch(() => null);
+        if (chat?.mode !== "game" || !scope.active) return false;
+        void queryClient.invalidateQueries({ queryKey: chatKeys.list() });
+        useUIStore.getState().closeAllDetails();
+        useChatStore.getState().setActiveChatId(id);
+        return useChatStore.getState().activeChatId === id;
+      },
     }),
-    [scope, settle],
+    [queryClient, scope, settle],
   );
 
   const Picker = request?.Picker;

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
-import type { Dungeon3dApi, Dungeon3dPerson, Dungeon3dSite } from "../../lib/dungeon3d/scene";
+import type { Dungeon3dApi, Dungeon3dPerson, Dungeon3dSite, Dungeon3dThing } from "../../lib/dungeon3d/scene";
 import { usePartyWalkers } from "./PartySpriteArt";
 import { weakDevice } from "../../lib/weak-device";
 
@@ -18,6 +18,7 @@ export function Dungeon3dView({
   site,
   at,
   people,
+  things,
   season,
   hour,
   onApi,
@@ -36,6 +37,8 @@ export function Dungeon3dView({
   hour?: number;
   /** Whoever stands there at this hour. */
   people?: readonly Dungeon3dPerson[];
+  /** The doors and chests of a map made by hand. */
+  things?: readonly Dungeon3dThing[];
   onApi?: (api: Dungeon3dApi | null) => void;
   onPick?: (x: number, y: number) => void;
 }) {
@@ -44,14 +47,17 @@ export function Dungeon3dView({
   const sceneRef = useRef<Dungeon3dApi | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<"building" | "ready" | "failed">("building");
-  const live = useRef({ at, onApi, onPick, partySheets, people });
-  live.current = { at, onApi, onPick, partySheets, people };
+  const live = useRef({ at, onApi, onPick, partySheets, people, things });
+  live.current = { at, onApi, onPick, partySheets, people, things };
   useEffect(() => {
     sceneRef.current?.setPartySheets(partySheets);
   }, [partySheets]);
   useEffect(() => {
     sceneRef.current?.setPeople(people);
   }, [people]);
+  useEffect(() => {
+    sceneRef.current?.setThings(things);
+  }, [things]);
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -72,6 +78,7 @@ export function Dungeon3dView({
           site: site ?? undefined,
           at: live.current.at,
           partySheets: live.current.partySheets,
+          things: live.current.things,
           low: weak,
           // a little further out than the walk demo, the party above the narration panel
           zoom: 1.3,
@@ -87,6 +94,7 @@ export function Dungeon3dView({
         sceneRef.current = api;
         api.setPartySheets(live.current.partySheets);
         api.setPeople(live.current.people);
+        api.setThings(live.current.things);
         live.current.onApi?.(api);
         if (import.meta.env.DEV) (window as { __dungeon3d?: unknown }).__dungeon3d = api;
       } catch (error) {

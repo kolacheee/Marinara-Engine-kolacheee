@@ -27,9 +27,12 @@ import {
   worldFile,
   worldKitArtFamily,
   WORLD_GROUNDINGS,
+  worldSettingMoved,
+  worldSettingOf,
   type GameWorld,
   type StoryScript,
   type WorldEdits,
+  type WorldSetting,
   utf8ByteLength,
 } from "@marinara-engine/shared";
 import { logger } from "../lib/logger.js";
@@ -38,6 +41,8 @@ import { GAME_WORLDS_RATE_LIMIT } from "../middleware/rate-limit.js";
 import {
   editsStoryRefusal,
   storyNamesOf,
+  worldSettingForEditor,
+  worldSettingWritten,
   worldForEditor,
   worldPeopleOf,
   worldTownForEditor,
@@ -45,6 +50,8 @@ import {
   worldInteriorForEditor,
 } from "../services/game/world-editor.service.js";
 import { GameRouteRefusal } from "../services/game/game-request-results.js";
+import { createGameSetup } from "../services/game/game-setup.service.js";
+import { createGameTestPlay, gameTestPlaySchema } from "../services/game/game-test-play.service.js";
 import { worldPartDraft } from "../services/game/world-part-writer.js";
 import { createResponseAbortSignal } from "./gallery.routes.js";
 import { createWorldWriting, worldPartWriteSchema } from "../services/game/world-writing.service.js";
@@ -341,11 +348,12 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           seed: z.number().int().min(0).max(0xffffffff).optional(),
           keep: z.array(z.string().min(1).max(16)).max(500).default([]),
           edits: worldEditsSchema.nullable().optional(),
+          setting: z.record(z.string(), z.unknown()).optional(),
         })
         .safeParse(req.body ?? {});
       if (!body.success) return reply.status(400).send({ error: "Send the seed and the settlements to keep." });
       const seed = body.data.seed ?? Math.floor(Math.random() * 0xffffffff);
-      let before: { seed: number; edits: WorldEdits | null } | undefined;
+      let before: { seed: number; edits: WorldEdits | null; setting?: WorldSetting } | undefined;
       const updated = await store.update(req.params.id, (row) => {
         const read = readRow(row);
         if (!read) return { refused: "This world no longer reads." };
@@ -356,8 +364,17 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
             : { seed, edits: body.data.edits ?? ({ editsVersion: 1 } as WorldEdits) };
         if ("refused" in next) return next;
         const { edits: _old, world: _compiled, frozen: _frozen, compiled: _preEdit, ...inputs } = read.game;
-        const recipe = { ...inputs, seed };
         const edits = worldEditsEmpty(next.edits) ? undefined : next.edits;
+        // A setting written by hand names places the new world may not have, or has under another id.
+        const grown = { ...inputs, seed, ...(edits ? { edits } : {}) };
+        const recipe = { ...inputs, seed };
+        if (recipe.brief.hand) {
+          const world = compileGameWorld(grown);
+          const back = body.data.setting && worldSettingWritten({ ...grown, world }, body.data.setting);
+          if (back && "refused" in back) return back;
+          recipe.brief =
+            back?.brief ?? worldSettingMoved(recipe.brief, read.game.world, world, "ids" in next ? next.ids : {});
+        }
         const issues = edits ? worldEditIssues(recipe, edits) : [];
         if (issues.length) return { refused: issues.join(" "), issues };
         if (read.story) {
@@ -368,12 +385,41 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           if (!fits.ok)
             return { refused: `Keep the places this world's story uses: ${fits.issues[0]}`, issues: fits.issues };
         }
-        before = { seed: read.game.seed, edits: read.game.edits ?? null };
+        before = {
+          seed: read.game.seed,
+          edits: read.game.edits ?? null,
+          ...(read.game.brief.hand ? { setting: worldSettingOf(read.game.brief) } : {}),
+        };
         return kept(row.name, { ...recipe, ...(edits ? { edits } : {}) }, read.story);
       });
       if (!updated) return notFound(reply, "No such world.");
       if ("refused" in updated) return reply.status(400).send({ error: updated.refused, issues: updated.issues ?? [] });
       return { world: summary(updated.row), before };
+    },
+  );
+
+  // POST /:id/test {place?, day?, hour?, flags?, personaId?, connectionId?, setup?}: a game of this world for its maker
+  // to try, ready to start, with no setup to go through.
+  const startTest = createGameTestPlay(
+    app.db,
+    createGameSetup(app.db, () => undefined),
+  );
+  app.post<{ Params: { id: string } }>(
+    "/:id/test",
+    { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
+    async (req, reply) => {
+      if (!requirePrivilegedAccess(req, reply, { feature: "World library test" })) return;
+      const body = gameTestPlaySchema.safeParse(req.body ?? {});
+      if (!body.success)
+        return reply.status(400).send({ error: `This test cannot start: ${body.error.issues[0]?.message ?? ""}` });
+      const world = await worldOr404(req.params.id, reply);
+      if (!world) return;
+      if (!worldMadeByThisGenerator(world.game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
+      const started = await startTest(
+        { id: world.row.id, name: world.row.name, game: world.game, story: world.story },
+        body.data,
+      );
+      return started instanceof GameRouteRefusal ? reply.status(started.status).send(started.body) : started;
     },
   );
 
@@ -438,13 +484,59 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         const storyRefusal = editsStoryRefusal(read.game, edits, read.story);
         if (storyRefusal) return { refused: storyRefusal.error, issues: storyRefusal.issues };
         const { edits: _old, world: _compiled, frozen: _frozen, compiled: _preEdit, ...inputs } = read.game;
-        return kept(row.name, { ...inputs, ...(edits ? { edits } : {}) }, read.story);
+        const next = { ...inputs, ...(edits ? { edits } : {}) };
+        const brief = worldSettingMoved(next.brief, read.game.world, compileGameWorld(next));
+        return kept(row.name, { ...next, brief }, read.story);
       });
       if (!updated) return notFound(reply, "No such world.");
       if ("refused" in updated) return reply.status(400).send({ error: updated.refused, issues: updated.issues ?? [] });
       const game = readRow(updated.row)?.game;
       if (!game) return reply.status(409).send({ error: "This world no longer reads." });
       return { edits: game.edits ?? null, links: game.world.links };
+    },
+  );
+
+  // The world's own setting: its groups, past, peoples, cultures, faiths, places held outside nature, war and
+  // feasts. Only a library world's: a game under way keeps those it began with, and its story changes them.
+
+  app.get<{ Params: { id: string } }>(
+    "/:id/world/setting",
+    { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
+    async (req, reply) => {
+      const world = await worldOr404(req.params.id, reply);
+      if (!world) return;
+      if (!worldMadeByThisGenerator(world.game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
+      return worldSettingForEditor(world.game);
+    },
+  );
+
+  // PUT /:id/world/setting {setting}: checked against the world, and its story against it.
+  app.put<{ Params: { id: string } }>(
+    "/:id/world/setting",
+    { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
+    async (req, reply) => {
+      if (!requirePrivilegedAccess(req, reply, { feature: "World library edit" })) return;
+      const input = (req.body as { setting?: unknown } | undefined)?.setting;
+      const updated = await store.update(req.params.id, (row) => {
+        const read = readRow(row);
+        if (!read) return { refused: "This world no longer reads." };
+        if (!worldMadeByThisGenerator(read.game)) return { refused: OLD_GENERATOR_REFUSAL };
+        const written = worldSettingWritten(read.game, input);
+        if ("refused" in written) return written;
+        const { world: _compiled, frozen: _frozen, compiled: _preEdit, ...inputs } = read.game;
+        const next = { ...inputs, brief: written.brief };
+        const issues = next.edits ? worldEditIssues(next, next.edits) : [];
+        if (issues.length) return { refused: issues.join(" "), issues };
+        if (read.story) {
+          const fits = checkStoryScript({ ...next, world: compileGameWorld(next) }, read.story);
+          if (!fits.ok) return { refused: `This world's story needs this: ${fits.issues[0]}`, issues: fits.issues };
+        }
+        return kept(row.name, next, read.story);
+      });
+      if (!updated) return notFound(reply, "No such world.");
+      if ("refused" in updated) return reply.status(400).send({ error: updated.refused, issues: updated.issues ?? [] });
+      const game = readRow(updated.row)?.game;
+      return game ? worldSettingForEditor(game) : reply.status(409).send({ error: "This world no longer reads." });
     },
   );
 

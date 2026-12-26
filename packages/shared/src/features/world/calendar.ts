@@ -4,6 +4,7 @@
 // the person's name and the game's seed, so nothing is stored.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import { worldKitArtFamily } from "./art-family.js";
+import { worldPlaceNamed } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
 import { worldGatherHash } from "./gather.js";
 import { WORLD_SEASONS, WORLD_SEASON_DAYS, WORLD_YEAR_DAYS, worldSeason, type WorldSeason } from "./overworld.js";
@@ -186,6 +187,20 @@ const keyOf = (text: string) => [...text].reduce((sum, each) => (sum * 31 + each
 const dayFor = (game: Dated, name: string, salt: number) =>
   Math.floor(worldGatherHash(game.seed, keyOf(name), salt) * WORLD_YEAR_DAYS);
 
+const isIn = (places: GameWorld["world"]["places"], id: string, within: string) => {
+  let at = places.find((place) => place.id === id);
+  while (at && at.id !== within) at = places.find((place) => place.id === at!.parentId);
+  return Boolean(at);
+};
+/** The feasts a setting has by itself, for a maker: their names, and the day of the season each falls on. */
+export const worldSettingFestivals = (kit: Kit) =>
+  FEASTS[familyOf(kit)]!.map(([day, name, what]) => ({
+    name,
+    what,
+    season: worldSeason(day + 1),
+    day: (day % WORLD_SEASON_DAYS) + 1,
+  }));
+
 /** The festivals on a game day: the setting's, its faiths' high days, and the fair of each settlement (`placeId`: only
  *  that one's, beside the common ones). */
 export function worldFestivalsOn(
@@ -194,7 +209,22 @@ export function worldFestivalsOn(
   placeId?: string | null,
 ): WorldFestival[] {
   const at = yearDay(game.kit, day);
-  const common = FEASTS[familyOf(game.kit)]!.filter(([on]) => on === at).map(([, name, what]) => ({ name, what }));
+  const setting = game.brief.ownFestivals
+    ? []
+    : FEASTS[familyOf(game.kit)]!.filter(([on]) => on === at).map(([, name, what]) => ({ name, what }));
+  const own = (game.brief.festivals ?? []).flatMap((feast): WorldFestival[] => {
+    if (WORLD_SEASONS.indexOf(feast.season) * WORLD_SEASON_DAYS + feast.day - 1 !== at) return [];
+    const kept = feast.place === undefined ? undefined : worldPlaceNamed(game.world.places, feast.place);
+    // Kept in one place, or in every town of a land.
+    if (feast.place !== undefined && (!kept || !placeId || !isIn(game.world.places, placeId, kept.id))) return [];
+    return [
+      {
+        name: feast.name,
+        what: feast.what ?? "people leave their work and keep the day",
+        ...(kept ? { placeId: placeId! } : {}),
+      },
+    ];
+  });
   const faiths = (game.brief.faiths ?? [])
     .filter((faith) => dayFor(game, faith.name, 211) === at)
     .map((faith) => ({ name: `High day of ${faith.name}`, what: `those who keep ${faith.name} gather and give alms` }));
@@ -209,7 +239,7 @@ export function worldFestivalsOn(
           },
         ]
       : [];
-  return [...common, ...faiths, ...fair];
+  return [...setting, ...own, ...faiths, ...fair];
 }
 
 /** The day of the year (0 the first of spring) somebody was born on. */

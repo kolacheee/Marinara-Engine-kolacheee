@@ -1973,6 +1973,6 @@ export function siteTrapPromptText(map: GameDungeonMap, skills: readonly string[
     const area = areaOf(trap.x, trap.y);
     return `${area ? `area ${area}${map.roomInfo?.[area - 1] ? ` (${map.roomInfo[area - 1]!.name})` : ""}` : "the hall"}, DC ${trap.dc}`;
   });
-  const by = skills.length ? skills.join(" or ") : "a search";
+  const by = skills.length ? skills.join(" or ") : "search";
   return `TRAPS ON THIS LEVEL (secret: never name one the party has not found): ${where.length ? where.join("; ") : "none left"}. When the party searches an area, or walks in with its guard up, call for a ${by} check against the trap's DC; found, write [trap: found area=N] and the map shows it; disarmed, write [trap: disarmed area=N] (a trap set off is spent and gone). A party that walks onto a hidden trap sets it off: the Engine stops their walk there and tells you; resolve it by the rules.`;
 }

@@ -1895,7 +1895,15 @@ const capabilityPackageManifestBaseSchema = z
 //        may `take` an item, pay (`earn`) and add to a sheet's number for good (`sheet` with a `field`), and its
 //        conditions may read the hour, the season, a group's `standing` and what the party carries (`item`). An
 //        Experience with any of these declares 1.888. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 888 } as const);
+// 1.889: a story has `choices` the player is given, `checks` the Engine rolls by the game's own rules and `twists` hinted at
+//        before they come out, asked for by `choose`, `check`, `hint` and `reveal` actions and waited for by `chosen` and
+//        `rolled` triggers. Its actions also do what the Game Master's tags do: `sky`, `pass`, `heal`, `harm`, `injure`,
+//        `death`, `bond`, `regard`, `prices`, `home`, `service`, `tale`, `grudge`, `war`, `danger`, `unlock` and
+//        `clear`. A place's hand-made map can have locked `doors`, hidden `traps` and `chests` that hold something, and
+//        `opened` waits for a door or chest. An Experience with any of these declares 1.889. A world's brief can be
+//        written by hand (`GET`/`PUT /api/game-worlds/:id/world/setting`), `POST /api/game-worlds/:id/test` makes a game to try
+//        a world from any place and point of its story, and `ui.openGame(chatId)` opens a game. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 889 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

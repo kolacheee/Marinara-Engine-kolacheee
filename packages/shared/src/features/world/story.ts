@@ -13,6 +13,23 @@ import { worldPlaceMap, worldPlaceMapReach } from "./place-maps.js";
 import { WORLD_TOWN_SPOT_MAX, worldTown } from "./town.js";
 import { WORLD_SEASONS, worldSeason, type WorldSeason } from "./overworld.js";
 import { storyAsPlayed, storyQuestIssueText, storyQuestIssues } from "./story-quests.js";
+import {
+  STORY_ASKED,
+  STORY_FAILED,
+  STORY_PASSED,
+  storyBranchIssueText,
+  storyBranchIssues,
+  storyCheckFlag,
+  storyOptionFlag,
+  storyOptionTaken,
+} from "./story-branches.js";
+import {
+  storyChangeKind,
+  storyChangeNames,
+  storyChangeShapes,
+  storyChangeTold,
+  type StoryChange,
+} from "./story-changes.js";
 
 export const STORY_VERSION = 1;
 export const STORY_MAX = Object.freeze({
@@ -47,6 +64,11 @@ export const STORY_MAX = Object.freeze({
   questFails: 6,
   /** Ways it can end besides its last step (1.888). */
   questOutcomes: 6,
+  /** Choices, the options of one, skill checks and twists (1.889). */
+  choices: 64,
+  choiceOptions: 6,
+  checks: 64,
+  twists: 16,
 });
 /** The expressions a cutscene's speaker can wear: the Game Master's own list. */
 export const STORY_EXPRESSIONS = Object.freeze([
@@ -75,6 +97,19 @@ export const STORY_FIGHT_OUTCOMES = Object.freeze(["victory", "defeat", "flee"] 
 const id = z.string().regex(/^[a-z0-9_-]{1,40}$/, "An id is 1 to 40 lowercase letters, digits, _ or -");
 /** Shorter, as the flag and events made from a quest are named after it. */
 const questId = z.string().regex(/^[a-z0-9_-]{1,24}$/, "A quest's id is 1 to 24 lowercase letters, digits, _ or -");
+/** Shorter still, as an option's flag is named after its choice and itself. */
+const branchId = z.string().regex(/^[a-z0-9_-]{1,16}$/, "This id is 1 to 16 lowercase letters, digits, _ or -");
+/** How hard a skill check is, in the game's own rules: a step of its ladder, or the number itself. */
+export const STORY_DIFFICULTIES = Object.freeze(["easy", "medium", "hard", "very_hard"] as const);
+/** Whose check it is: the player's, the party's best at it, or everyone's, which half of them have to pass. */
+export const STORY_CHECK_WHO = Object.freeze(["player", "best", "everyone"] as const);
+const checkShape = {
+  skill: promptSafeText(60).refine((value) => !value.includes('"'), "Text cannot contain double quotes"),
+  difficulty: z.union([z.enum(STORY_DIFFICULTIES), z.number().int().min(-100).max(1000)]),
+  who: z.enum(STORY_CHECK_WHO).optional(),
+  /** What is tried, for the Game Master to lead up to. */
+  what: promptSafeText(200).optional(),
+};
 /** A name written into a tag (a group, a background): one line, no brackets or quotes. */
 const tagWord = (max: number) =>
   promptSafeText(max).refine((value) => !value.includes('"'), "Text cannot contain double quotes");
@@ -171,9 +206,14 @@ const trigger = z.union([
    *  Game Master's replies. The Engine counts from the turn they first hold. */
   z.object({ on: z.literal("lasts"), hours: storyHours }).strict(),
   z.object({ on: z.literal("lasts"), turns: storyTurns }).strict(),
+  /** The player takes an option of a choice (1.889), and a skill check comes out. */
+  z.object({ on: z.literal("chosen"), choice: branchId, option: branchId }).strict(),
+  z.object({ on: z.literal("rolled"), check: questId, result: z.enum(["pass", "fail"]) }).strict(),
   /** The party walks onto a cell of a place's hand-made map, or comes to a spot of a settlement's 3D town: x and y
    *  in cells of the whole town, within `near` cells of it (Capability API 1.886; STORY_SPOT_NEAR when left out).
    *  `place` says which: a settlement never has a hand-made map. From the top-left, 0-based. */
+  /** The party opens a door or a chest of a place's hand-made map (1.889): by its id on the map. */
+  z.object({ on: z.literal("opened"), place: z.string().min(1).max(120), thing: z.string().min(1).max(4) }).strict(),
   z
     .object({
       on: z.literal("step"),
@@ -215,7 +255,7 @@ const storyGive = z
  *  reaches it, so one event can branch. */
 const act = <T extends z.ZodRawShape>(shape: T) => z.object({ ...shape, if: conditions }).strict();
 
-const action = z.union([
+const actionWritten = z.union([
   act({ set: id, value }),
   act({ add: id, amount: z.number().finite() }),
   act({ tell: promptSafeText(600) }),
@@ -275,7 +315,34 @@ const action = z.union([
         .strict(),
     ]),
   }),
+  /** Puts one of the script's choices to the player, and has one of its skill checks rolled (1.889). */
+  act({ choose: branchId }),
+  act({ check: questId }),
+  /** Has the Game Master leave signs of one of the script's twists, and brings it out (1.889). */
+  act({ hint: questId }),
+  act({ reveal: questId }),
+  /** What the Game Master's own tags do to the world and its people (1.889, story-changes.ts). */
+  act(storyChangeShapes.sky),
+  act(storyChangeShapes.pass),
+  act(storyChangeShapes.heal),
+  act(storyChangeShapes.harm),
+  act(storyChangeShapes.injure),
+  act(storyChangeShapes.death),
+  act(storyChangeShapes.bond),
+  act(storyChangeShapes.regard),
+  act(storyChangeShapes.prices),
+  act(storyChangeShapes.home),
+  act(storyChangeShapes.service),
+  act(storyChangeShapes.tale),
+  act(storyChangeShapes.grudge),
+  act(storyChangeShapes.war),
+  act(storyChangeShapes.danger),
+  act(storyChangeShapes.unlock),
+  act(storyChangeShapes.clear),
 ]);
+/** Named, so what holds actions is written out by this name and not as every action there is. */
+export interface StoryActionSchema extends z.ZodType<z.infer<typeof actionWritten>, z.input<typeof actionWritten>> {}
+const action: StoryActionSchema = actionWritten;
 
 /** A quest's or a step's time limit (1.887): what the Game Master is told and what happens when it runs out. */
 const questLimitMore = { tell: promptSafeText(600).optional(), do: z.array(action).max(24).optional() };
@@ -445,6 +512,15 @@ export const storyScriptSchema = z
               })
               .strict()
               .optional(),
+            /** What a choice and a skill check are made into (1.889, story-branches.ts). */
+            choice: z
+              .object({
+                text: promptSafeText(300).optional(),
+                options: z.array(z.object({ id: branchId, text: promptSafeText(120) }).strict()),
+              })
+              .strict()
+              .optional(),
+            check: z.object(checkShape).strict().optional(),
           })
           .strict(),
       )
@@ -802,6 +878,60 @@ export const storyScriptSchema = z
       )
       .max(STORY_MAX.quests)
       .default([]),
+    /** Choices the player is given (1.889): shown as the game's own choices are, until one is taken. An option with
+     *  conditions is offered only while they hold. */
+    choices: z
+      .array(
+        z
+          .object({
+            id: branchId,
+            /** What it is about, for the Game Master to lead up to. */
+            text: promptSafeText(300).optional(),
+            options: z
+              .array(
+                z
+                  .object({
+                    id: branchId,
+                    text: promptSafeText(120).refine((value) => !/["“”|]/u.test(value), "An option has no quotes or |"),
+                    if: conditions,
+                    /** What comes of it: for the Game Master, and by the Engine. */
+                    tell: promptSafeText(600).optional(),
+                    do: z.array(action).max(24).optional(),
+                  })
+                  .strict(),
+              )
+              .min(2)
+              .max(STORY_MAX.choiceOptions),
+          })
+          .strict(),
+      )
+      .max(STORY_MAX.choices)
+      .default([]),
+    /** Skill checks the Engine rolls by the game's own rules (1.889), and what comes of each result. */
+    checks: z
+      .array(
+        z
+          .object({
+            id: questId,
+            ...checkShape,
+            pass: z
+              .object({ tell: promptSafeText(600).optional(), do: z.array(action).max(24).optional() })
+              .strict()
+              .optional(),
+            fail: z
+              .object({ tell: promptSafeText(600).optional(), do: z.array(action).max(24).optional() })
+              .strict()
+              .optional(),
+          })
+          .strict(),
+      )
+      .max(STORY_MAX.checks)
+      .default([]),
+    /** What the players don't know (1.889): kept from the Game Master too until it is hinted at, then brought out. */
+    twists: z
+      .array(z.object({ id: questId, truth: promptSafeText(400), hint: promptSafeText(150).optional() }).strict())
+      .max(STORY_MAX.twists)
+      .default([]),
     /** The endings the game can have (Capability API 1.343): a title, a scene and the epilogue. */
     endings: z
       .array(
@@ -930,6 +1060,26 @@ export function checkStoryScript(
   const written = parsed.data;
   const issues: string[] = storyQuestIssues(written);
   const story = storyAsPlayed(written);
+  // What its actions and triggers name, before a choice or a check is made into flags and events.
+  issues.push(
+    ...storyBranchIssues(written, [
+      ...storyAsPlayed({ ...written, choices: [], checks: [], twists: [] }).events,
+      ...written.choices.flatMap((choice) =>
+        choice.options.map((option) => ({
+          id: storyOptionFlag(choice.id, option.id),
+          when: { on: "flags" as const },
+          do: option.do ?? [],
+        })),
+      ),
+      ...written.checks.flatMap((check) =>
+        (["pass", "fail"] as const).map((result) => ({
+          id: `${storyCheckFlag(check.id)}-${result}`,
+          when: { on: "flags" as const },
+          do: check[result]?.do ?? [],
+        })),
+      ),
+    ]),
+  );
   const unique = (list: Array<{ id: string }>, what: string) => {
     const seen = new Set<string>();
     for (const item of list) {
@@ -1062,6 +1212,10 @@ export function checkStoryScript(
       const issue = storyStepIssue(game, when);
       if (issue) issues.push(`${where}: ${issue}`);
     }
+    if (when.on === "opened") {
+      const issue = storyThingIssue(game, when.place, when.thing);
+      if (issue) issues.push(`${where}: ${issue}`);
+    }
     event.do.forEach((action, index) => checkConditions(action.if, `${where}, action ${index + 1}`));
     for (const action of event.do) {
       if ("set" in action) {
@@ -1086,6 +1240,33 @@ export function checkStoryScript(
             issues.push(`${where}: its own scene names ${person.name}, so it would meet them again every turn.`);
           }
         }
+      } else if (storyChangeKind(action)) {
+        const change = action as StoryChange;
+        const named = storyChangeNames(change);
+        if ("unlock" in change) {
+          const issue = storyThingIssue(game, change.unlock.place, change.unlock.thing);
+          if (issue) issues.push(`${where}: ${issue}`);
+        }
+        for (const place of named.places) placeOk(place, where);
+        for (const person of named.people) personOk(person, where);
+        if ("war" in change && "sides" in change.war) {
+          const lands = new Set(game.world.places.map((place) => place.name.toLowerCase()));
+          const powers = new Set([...game.brief.groups, ...game.brief.peoples].map((each) => each.name.toLowerCase()));
+          const sides = change.war.sides.map((side) => side.toLowerCase());
+          for (const [index, side] of sides.entries())
+            if (!lands.has(side) && !powers.has(side))
+              issues.push(`${where}: no land, group or people "${change.war.sides[index]}".`);
+          if (sides.some((side) => lands.has(side)) && !sides.every((side) => lands.has(side)))
+            issues.push(`${where}: a war is between two lands or between two groups.`);
+        }
+        if ("bond" in change && change.bond.a === change.bond.b)
+          issues.push(`${where}: a bond is between two different companions.`);
+        // Prices are a town's, and so is a home.
+        const town = "prices" in change ? change.prices.place : "home" in change ? change.home.place : undefined;
+        if (town && places.has(town) && game.world.places.find((place) => place.id === town)?.rank === undefined)
+          issues.push(`${where}: "${town}" is no town or village.`);
+        if (event.repeat && when.on === "flags" && "death" in change)
+          issues.push(`${where}: somebody can only die once.`);
       } else if ("fight" in action) {
         if (!fightIds.has(action.fight)) issues.push(`${where}: no fight "${action.fight}".`);
         if (event.repeat && when.on === "fight") issues.push(`${where}: it starts a fight when one ends, every time.`);
@@ -1174,7 +1355,9 @@ export function checkStoryScript(
       `The Game Master's own events have ${gmBeatChars} characters of beats, told on every turn; keep them to ${STORY_MAX.gmBeatChars}.`,
     );
   }
-  const unique20 = [...new Set(issues.map((issue) => storyQuestIssueText(written, issue)))].slice(0, 20);
+  const unique20 = [
+    ...new Set(issues.map((issue) => storyBranchIssueText(written, storyQuestIssueText(written, issue)))),
+  ].slice(0, 20);
   return unique20.length ? { ok: false, issues: unique20 } : { ok: true, story: written };
 }
 
@@ -1198,6 +1381,15 @@ export function storyStepIssue(game: GameWorld, step: { place: string; x: number
   if (!worldPlaceMapReach(map).has(step.y * map.width + step.x))
     return `${cell} of ${place.name}'s map is not floor a walk from its entry reaches.`;
   return null;
+}
+
+/** What is wrong with a door or chest a script names, or null. */
+export function storyThingIssue(game: GameWorld, placeId: string, thing: string): string | null {
+  const place = game.world.places.find((each) => each.id === placeId);
+  if (!place) return `no place "${placeId}" in this world.`;
+  const map = worldPlaceMap(game, placeId);
+  if ([...(map?.doors ?? []), ...(map?.chests ?? [])].some((each) => each.id === thing)) return null;
+  return `${place.name} has no door or chest "${thing}" on a map made by hand.`;
 }
 
 /** How near a step event's cell the party has to come: its spot in a town, or the very cell of a map. */
@@ -1627,13 +1819,20 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
   ];
 }
 
-/** The Capability API minor a script needs: 1.888 for what a quest can hold since and for conditions on the world, 1.887 for time limits and what a quest's beginning, steps and failing bring, 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
+/** The Capability API minor a script needs: 1.889 for choices, skill checks, twists and what it does to the world and its people, 1.888 for what a quest can hold since and for conditions on the world, 1.887 for time limits and what a quest's beginning, steps and failing bring, 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
  *  1.362 for exposures, 1.361 for holds over everything inside, 1.360 for party size conditions and variants for parties above
  *  six, 1.358 for its reach, 1.356 for fight variants, 1.353 for more than 64 flags, 1.351 for held seasons, 1.349 for rest, travel and idle events, party conditions and more
  *  than 128 events, 1.348 for knowledge, 1.347 for companions, 1.345 for music cues, 1.343 for fights, endings and its give, move, fight and
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
   const story = storyAsPlayed(written);
+  if (
+    written.choices.length ||
+    written.checks.length ||
+    written.twists.length ||
+    story.events.some((event) => event.when.on === "opened" || event.do.some((action) => storyChangeKind(action)))
+  )
+    return 889;
   if (
     written.quests.some(
       (quest) =>
@@ -1963,8 +2162,12 @@ export interface StoryTurnWorld {
   /** The cells this turn's walk went over (a town visit's path, a map walk's path, the end cell included):
    *  a step event on one of them trips. */
   steps?: ReadonlyArray<{ place: string; x: number; y: number }>;
+  /** The doors and chests of hand-made maps the party opened since the last turn (1.889). */
+  opened?: ReadonlyArray<{ place: string; thing: string }>;
   /** The game's ruleset items by id, for the items the story gives by id (1.343). */
   item?: StoryItemLabel;
+  /** Rolls a skill check by the game's own rules (1.889). Left out, a check asked for waits. */
+  roll?: (check: StoryCheckAsked) => StoryCheckRolled;
   /** Who travels with the party, by name (1.349): its party conditions hold by them. */
   party?: readonly string[];
   /** How many the party is (1.356): its player characters and the companions travelling with it. A
@@ -1976,12 +2179,57 @@ export interface StoryTurnWorld {
   player?: string | null;
 }
 
+/** A skill check as the story asks for it (1.889). */
+export type StoryCheckAsked = NonNullable<StoryFlag["check"]>;
+export interface StoryCheckRolled {
+  passed: boolean;
+  /** The roll as the player sees it: its answered tags. */
+  record?: string;
+  /** The roll in words, for the Game Master. */
+  said: string;
+}
+
+/** An option the player can take now (1.889): of a choice that is open, its own conditions met. */
+export interface StoryOptionOpen {
+  /** The choice's flag, and the event that plays the option. */
+  choice: string;
+  event: string;
+  text: string;
+}
+export function storyOptionsOpen(
+  story: StoryScript,
+  flags: StoryState["flags"],
+  party?: StoryParty,
+): StoryOptionOpen[] {
+  return story.flags.flatMap((flag) => {
+    if (!flag.choice || flags[flag.id] !== STORY_ASKED) return [];
+    return flag.choice.options.flatMap((option) => {
+      const event = story.events.find((each) => each.id === `${flag.id}-${option.id}`);
+      return event && storyConditionsHold(event.if, flags, party)
+        ? [{ choice: flag.id, event: event.id, text: option.text }]
+        : [];
+    });
+  });
+}
+
+/** The options the player is shown after a reply (1.889): the first open choice's, one choice at a time. */
+export function storyChoiceShown(story: StoryScript, state: StoryState, party?: StoryParty): string[] {
+  if (state.ended) return [];
+  const open = storyOptionsOpen(story, state.flags, party);
+  return open.filter((option) => option.choice === open[0]!.choice).map((option) => option.text);
+}
+
 export interface StoryTurn {
   /** The events this turn trips, in order. */
   tripped: string[];
   /** The Engine's own sheet commands this turn (1.362): what the places the party has been in did to it,
    *  applied with the reply's. */
   sheet: string;
+  /** What the story does to the party's health this turn (1.889), as the Game Master's own `[mend:]` and `[hurt:]`, and
+   *  `[harm:]` for health it costs: applied with the reply's. */
+  body?: string;
+  /** The hours it lets pass this turn (1.889). */
+  hours?: number;
   /** Put before the reply: the trips' answered tags, the scenes shown as written, the world deeds. */
   prepend: string;
   /** The scenes shown as written, as the player sees them: told to the Game Master to follow on, and
@@ -2296,6 +2544,7 @@ function storyActionTags(
   game: GameWorld,
   event: StoryEvent,
   label: StoryItemLabel | undefined,
+  player: string | undefined,
 ): { tags: string[]; refusedItems: string[] } {
   const tags: string[] = [];
   const refusedItems: string[] = [];
@@ -2327,6 +2576,9 @@ function storyActionTags(
         const change = "recruit" in action ? "add" : "remove";
         tags.push(`[party_change: character="${person.name.replace(/["[\]]/g, "")}" change="${change}"]`);
       }
+    } else if (storyChangeKind(action)) {
+      const { tag } = storyChangeTold(game, action as StoryChange, (id) => storyPerson(game, id), player);
+      if (tag) tags.push(tag);
     }
   }
   return { tags, refusedItems };
@@ -2659,6 +2911,9 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   }
   // What being where the party is has done to it since it came (1.362), on the game's clock.
   const sheet: string[] = [];
+  /** Tags on the party's own health (1.889), and the hours the story lets pass. */
+  const body: string[] = [];
+  let hours = 0;
   const saves: StoryExposureSave[] = [];
   if (world.clock !== undefined && story.exposures.length) {
     const running = { ...(state.exposures ?? {}) };
@@ -2757,7 +3012,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   };
   const deliver = (event: StoryEvent, byEngine: boolean) => {
     if (byEngine) {
-      const { tags, refusedItems } = storyActionTags(game, event, world.item);
+      const { tags, refusedItems } = storyActionTags(game, event, world.item, world.playerName);
       prepend.push(...tags);
       for (const item of refusedItems) {
         prepend.push(`[story: event="${event.id}" give="${item}" result="refused" reason="unknown-item"]`);
@@ -2804,6 +3059,14 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     for (const action of event.do) {
       // On the reply this turn writes, by the Engine or a turn after the Game Master marked it (1.368).
       if ("sheet" in action) sheet.push(storySheetTag(action.sheet));
+      else if (storyChangeKind(action)) {
+        const change = action as StoryChange;
+        const told = storyChangeTold(game, change, (id) => storyPerson(game, id), world.playerName);
+        if (told.body) body.push(told.body);
+        if ("pass" in change && "hours" in change.pass) hours += change.pass.hours;
+        // Days the Game Master's own trip let pass are behind the party already.
+        if (told.tell && (byEngine || !("pass" in change && "days" in change.pass))) tells.push(told.tell);
+      }
     }
     for (const action of event.do) {
       if ("tell" in action) tells.push(action.tell);
@@ -2860,6 +3123,18 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
       break;
     quietFor++;
   }
+  // The options the player has taken (1.889): with this turn's message, of a choice that was open to them; or as the
+  // Game Master marked it in the latest reply, when they did it in other words.
+  const chosen = new Set<string>();
+  const answered = new Set<string>();
+  for (const option of storyOptionsOpen(story, flags, party)) {
+    if (answered.has(option.choice) || !storyOptionTaken(world.player, option.text)) continue;
+    answered.add(option.choice);
+    chosen.add(option.event);
+  }
+  for (const entry of world.latest ? readStoryLedger([world.latest]) : [])
+    if (entry.event && entry.by !== "engine" && events.get(entry.event)?.when.on === "chosen") chosen.add(entry.event);
+  const rolled = new Map<string, "pass" | "fail">();
   const matches = (event: StoryEvent): boolean => {
     const times = fired[event.id] ?? 0;
     const when = event.when;
@@ -2914,6 +3189,10 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         );
       case "gm":
         return false;
+      case "chosen":
+        return (times === 0 || event.repeat === true) && chosen.has(storyOptionFlag(when.choice, when.option));
+      case "rolled":
+        return (times === 0 || event.repeat === true) && rolled.get(storyCheckFlag(when.check)) === when.result;
       case "rest":
         return (times === 0 || event.repeat === true) && restedLast(when.rest);
       case "travel":
@@ -2937,6 +3216,11 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
           (times === 0 || event.repeat === true) &&
           (world.steps ?? []).some((step) => step.place === when.place && storyStepReached(game, when, step))
         );
+      case "opened":
+        return (
+          (times === 0 || event.repeat === true) &&
+          (world.opened ?? []).some((each) => each.place === when.place && each.thing === when.thing)
+        );
       case "lasts": {
         const since = lasting[event.id];
         const left = since ? storyLastsLeft(when, since, moment) : null;
@@ -2958,6 +3242,20 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     storyConditionsHold(event.if, flags, party) &&
     matches(event);
   for (let pass = 0; !ended && pass < STORY_TRIPS_A_TURN && tripped.length < STORY_TRIPS_A_TURN; pass++) {
+    // The skill checks asked for are rolled as they are met (1.889), each once a turn, so what comes of them does too.
+    for (const flag of world.roll ? story.flags : []) {
+      if (!flag.check || flags[flag.id] !== STORY_ASKED || rolled.has(flag.id)) continue;
+      const roll = world.roll!(flag.check);
+      flags[flag.id] = roll.passed ? STORY_PASSED : STORY_FAILED;
+      rolled.set(flag.id, roll.passed ? "pass" : "fail");
+      prepend.push(
+        storyRecord({ flag: flag.id, set: [[flag.id, flags[flag.id]!]], show: [] }, "engine"),
+        ...(roll.record ? [roll.record] : []),
+      );
+      tells.push(
+        `The Engine has rolled the ${flag.check.skill} check${flag.check.what ? ` (${flag.check.what})` : ""}: ${roll.said}. The player has seen the roll. It has ${roll.passed ? "succeeded" : "failed"}: tell the attempt and that result, and roll nothing for it yourself.`,
+      );
+    }
     let next = story.events.find(ready);
     if (next && quiet(next)) {
       next = story.events
@@ -2999,6 +3297,8 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   const { exposures: exposuresNow, held: heldNow } = storyState(story, ledger);
   return {
     tripped,
+    ...(body.length ? { body: body.join(" ") } : {}),
+    ...(hours ? { hours } : {}),
     sheet: sheet.join(" "),
     saves,
     ...(released ? { released } : {}),
@@ -3212,6 +3512,8 @@ export function applyStoryTags(
   item?: StoryItemLabel,
   /** Who travels with the party, by person id (1.349). */
   party?: StoryParty,
+  /** The player's name, whose a home is that the story gives (1.889). */
+  player?: string,
 ): string {
   let ended = before.ended;
   const flags = { ...before.flags };
@@ -3238,7 +3540,7 @@ export function applyStoryTags(
       const { done, ...record } = applyActions(story, event, flags, party);
       if (record.ending) ended = record.ending;
       const deeds = done.do.flatMap((action) => ("world" in action ? [storyWorldTag(game, action.world)] : []));
-      const { tags, refusedItems } = storyActionTags(game, done, item);
+      const { tags, refusedItems } = storyActionTags(game, done, item, player);
       return [
         storyRecord({ event: event.id, ...record }),
         ...deeds,
@@ -3293,8 +3595,24 @@ export function refuseStoryTags(content: string): string {
  *  of the script (the Engine's events and every other scene stay unknown until they happen). Empty
  *  when the script gives the Game Master nothing. */
 export function storyScriptPromptText(story: StoryScript): string {
-  const events = story.events.filter((event) => event.gm);
+  // An option of a choice is told while the choice is open.
+  const events = story.events.filter((event) => event.gm && event.when.on !== "chosen");
   const flags = story.flags.filter((flag) => flag.gm);
+  const asks = new Map(story.flags.map((flag) => [flag.id, flag]));
+  /** What marking a moment has the Engine put to the player next, so the reply stops at it. */
+  const after = (event: StoryEvent) =>
+    event.do.flatMap((action) => {
+      const flag = "set" in action && action.value === STORY_ASKED ? asks.get(action.set) : undefined;
+      return flag?.choice
+        ? [
+            `  The Engine then gives the player a choice${flag.choice.text ? ` (${flag.choice.text})` : ""}: end your reply where they have to choose, and write no choices yourself.`,
+          ]
+        : flag?.check
+          ? [
+              `  The Engine then rolls a ${flag.check.skill} check${flag.check.what ? ` (${flag.check.what})` : ""}: end your reply as it is tried, before anyone knows how it goes.`,
+            ]
+          : [];
+    });
   if (!events.length && !flags.length) return "";
   const cutscenes = new Map(story.cutscenes.map((cutscene) => [cutscene.id, cutscene]));
   return [
@@ -3306,6 +3624,7 @@ export function storyScriptPromptText(story: StoryScript): string {
             const beats = gmEventBeats(event, cutscenes);
             return [
               `- ${event.id}${event.note ? `: ${event.note}` : ""}`,
+              ...after(event),
               ...(beats.length
                 ? [
                     "  When you mark it, narrate this with it, in your own words, beat by beat:",
@@ -3346,8 +3665,18 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
   const lines: string[] = [];
   // What the quests keep of their own is told with them.
   const kept = story.flags.filter((flag) => flag.quest?.steps);
+  const asked = story.flags.filter((flag) => flag.choice);
   const values = story.flags
-    .filter((flag) => !flag.quest?.steps && !kept.some((quest) => flag.id.startsWith(`${quest.id}-`)))
+    .filter(
+      (flag) =>
+        !flag.quest?.steps &&
+        !kept.some((quest) => flag.id.startsWith(`${quest.id}-`)) &&
+        // What was chosen, rolled and hinted at is told as it happens.
+        !flag.choice &&
+        !flag.check &&
+        !asked.some((choice) => flag.id.startsWith(`${choice.id}-`)) &&
+        !story.directions.some((direction) => direction.id === flag.id),
+    )
     .map((flag) => {
       const value = turn.state.flags[flag.id];
       return `${flag.id} = ${typeof value === "boolean" ? (value ? "yes" : "no") : value}`;
@@ -3407,6 +3736,16 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
     );
   }
   if (turn.tells.length) lines.push("The story asks this of you now:", ...turn.tells.map((tell) => `- ${tell}`));
+  const options = turn.state.ended ? [] : storyOptionsOpen(story, turn.state.flags, party);
+  const shownNow = options.filter((option) => option.choice === options[0]!.choice);
+  if (shownNow.length) {
+    const about = story.flags.find((flag) => flag.id === shownNow[0]!.choice)?.choice?.text;
+    lines.push(
+      `The player has a choice to make${about ? `: ${about}` : ""}. The Engine shows it under your reply, so lead the scene to it, end where they have to choose, and never write a [choices:] tag or choose for them:`,
+      ...shownNow.map((option) => `- ${option.text}`),
+      `Only when the player's message already does one of these in their own words, mark it with [story: event="<id>"] and tell what they do: ${shownNow.map((option) => `${option.event} (${option.text})`).join(", ")}.`,
+    );
+  }
   const ended = turn.state.ended ? story.endings.find((ending) => ending.id === turn.state.ended) : undefined;
   if (ended && !turn.tripped.length) {
     lines.push(`The story has ended ("${ended.title}"). Mark no more of its moments.`);
@@ -3417,6 +3756,7 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
   const closed = story.events.filter(
     (event) =>
       event.gm &&
+      event.when.on !== "chosen" &&
       (turn.tripped.includes(event.id) ||
         (!event.repeat && (turn.state.fired[event.id] ?? 0) > 0) ||
         !storyConditionsHold(event.if, turn.state.flags, party)),

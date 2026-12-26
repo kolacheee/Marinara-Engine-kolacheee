@@ -20,7 +20,7 @@ import { settingLook, wallFixture, templeBay, templeProp } from './dressing.js';
 import { dungeonSurfaces } from './tilepack.js';
 import { SET_PROPS, owTex, owBase } from './props.js';
 import { HOUSE_SETS, houseLook } from './house-look.js';
-import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, portcullis, siteLink } from './props-house.js';
+import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, madeChest, portcullis, siteLink } from './props-house.js';
 import { buildPiece } from './underground/index.js';
 import { culverts, dressTunnels, furnish, growths, underLook, wallLamp } from './underground/place.js';
 import { landLook, landWalls } from './land.js';
@@ -573,6 +573,30 @@ export async function mountDungeon3d(host, opts) {
   // lift: the view aims this far south of the party, so the party stands higher on screen (above the Engine's narration)
   const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => new THREE.Vector3(lead.pos.x, 8.4 * Z, lead.pos.y + LIFT + 9.9 * Z);
 
+  // ---------- the doors and chests of a map made by hand: swapped as they are opened, the scene left standing ----------
+  const things = new Map();
+  const dropThing = (id) => { const t = things.get(id); if (!t) return; scene.remove(t.g); t.g.traverse((o) => { if (o.isMesh && o.userData.own) o.geometry.dispose(); }); solids.splice(solids.indexOf(t.solid), t.solid ? 1 : 0); things.delete(id); };
+  const doorLook = house || { kind: 'keep', kit: look.station ? 'space' : look.eastern ? 'eastern' : 'medieval' };
+  // an open door goes with the wall before the party; a shut one stays to be seen
+  const cutThings = () => { for (const t of things.values()) if (t.solid === null) t.g.visible = lastCut === null || t.y <= lastCut; };
+  const setThings = (list) => {
+    const want = new Map((list || []).map((t) => [t.id, t]));
+    for (const [id, was] of things) { const t = want.get(id); if (!t || t.open !== was.open || t.locked !== was.locked) dropThing(id); }
+    for (const t of want.values()) {
+      if (things.has(t.id) || !inside(t.x, t.y)) continue;
+      const g = new THREE.Group(), door = t.kind === 'door', rot = door ? across(t.x, t.y) ?? facing(t.x, t.y) : facing(t.x, t.y);
+      if (door) houseDoor(g, doorLook, { locked: !t.open, ajar: !!t.open }); else madeChest(g, { open: !!t.open, locked: !!t.locked });
+      const back = door || !solid(t.x - Math.round(Math.sin(rot)), t.y - Math.round(Math.cos(rot))) ? 0 : .16;
+      g.rotation.y = rot; g.position.set(t.x + .5 - Math.sin(rot) * back, 0, t.y + .5 - Math.cos(rot) * back); g.userData.thing = t.id;
+      g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); scene.add(g);
+      const solid0 = door && t.open ? null : [t.x + .1, t.y + .1, t.x + .9, t.y + .9]; if (solid0) solids.push(solid0);
+      things.set(t.id, { g, solid: solid0, x: t.x, y: t.y, open: t.open, locked: t.locked });
+    }
+    cutThings();
+  };
+  let lastCut = null;
+  setThings(opts.things);
+
   // ---------- walking along the Engine's path ----------
   let walkJob = null;
   const walk = (points, ms) => new Promise((done) => {
@@ -585,11 +609,14 @@ export async function mountDungeon3d(host, opts) {
   // ---------- picking a cell ----------
   const ray = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   const onDown = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
+    // a door or a chest is clicked where it is seen, not on the floor behind it
+    const seen = things.size ? ray.intersectObjects([...things.values()].filter((t) => t.solid).map((t) => t.g), true)[0] : null;
+    for (let o = seen?.object; o; o = o.parent) if (o.userData.thing) { const t = things.get(o.userData.thing); opts.onPick?.(t.x, t.y); return; }
     if (!ray.ray.intersectPlane(floorPlane, hit)) return; const x = Math.floor(hit.x), y = Math.floor(hit.z); if (inside(x, y)) opts.onPick?.(x, y); };
   el.addEventListener('pointerdown', onDown);
 
   // ---------- each frame ----------
-  let lastCut = null, lastCell = -1, clock = 0, last = performance.now(), disposed = false;
+  let lastCell = -1, clock = 0, last = performance.now(), disposed = false;
   const tick = (dt, force) => {
     clock += dt;
     if (walkJob) { const J = walkJob; J.t = Math.min(1, J.t + dt * 1000 / J.ms); const [x, y] = along(J, J.t); lead.pos.set(x, y);
@@ -611,7 +638,7 @@ export async function mountDungeon3d(host, opts) {
     });
     stepFolk(dt);
     const cx = Math.floor(lead.pos.x), cy = Math.floor(lead.pos.y);
-    if (cy !== lastCut || look.land && I(cx, cy) !== lastCell) { applyCut(cy, { x: cx, y: cy }); lastCut = cy; }
+    if (cy !== lastCut || look.land && I(cx, cy) !== lastCell) { applyCut(cy, { x: cx, y: cy }); lastCut = cy; cutThings(); }
     if (force || I(cx, cy) !== lastCell) { assign(lead.pos.x, lead.pos.y); lastCell = I(cx, cy); }
     if (look.sun) key.position.set(lead.pos.x + look.sun[2][0], look.sun[2][1], lead.pos.y + look.sun[2][2]); else if (look.cave) key.position.set(lead.pos.x + 3, 7, lead.pos.y + 9); else key.position.set(lead.pos.x - 4, 12, lead.pos.y + 6); key.target.position.set(lead.pos.x, 0, lead.pos.y);
     partyLight.position.set(lead.pos.x, 2.6, lead.pos.y + .7);
@@ -633,6 +660,7 @@ export async function mountDungeon3d(host, opts) {
     walk,
     setPartySheets,
     setPeople,
+    setThings,
     place: (at) => { walkJob?.done(); walkJob = null; place(at); tick(0, true); },
     resize,
     /** The party leader's cell (tests). */

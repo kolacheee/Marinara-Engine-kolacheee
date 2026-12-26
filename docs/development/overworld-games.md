@@ -122,6 +122,7 @@ A place in town the party can go down into (a cave, mine, crypt, sewer or ruin b
 - It opens the same map each time, and leaving puts the party back in town.
 - While the party is on another map, leave that one first.
 - A place can also have a map made by hand with a world editor such as Pixelforge. **Go down** then opens that map, whatever the place is called, drawn with the pack it names. On such a map the way out is where the party came in, props never block the way, and people stand on named spots at the hours the map gives them. The GM is told who is there.
+- Such a map can have locked doors, hidden traps and chests. Click a door or a chest, or press E beside it: the party opens it with the key it carries, and what a chest holds goes into the bags. A walk stops on a trap nobody found. What was opened, found or set off stays so when the party comes back.
 
 Click a place on the map, or use the arrow keys, to walk there by the shortest way. The minutes pass on the clock (about a minute per thirty steps), and your next turn tells the GM which area the party walked from and to. The label at the top names the current area. **Show the scene** and **Show the map** in **Game controls** switch between the scene and the map.
 

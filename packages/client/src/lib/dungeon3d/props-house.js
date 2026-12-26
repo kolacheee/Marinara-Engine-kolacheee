@@ -180,6 +180,19 @@ export function foundTrap(g, r) {
   for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; W.box(ch, .11, .004, .022, Math.cos(a) * .44, .005, Math.sin(a) * .44, [0, -a + PI / 2, 0]); } W.done(false); return { w: .9, d: .9, walk: true };
 }
 
+/** A chest of a map made by hand: shut (a padlock on it while it is locked), or its lid thrown back and nothing in it. */
+export function madeChest(g, { open = false, locked = false } = {}) {
+  const W = forge(g), wd = wood(0x7a5230), dk = wood(0x5c3c24), ir = paint(0x6a6058, .55, .5), w = .74, d = .46, h = .34, t = .05;
+  W.box(dk, w, .05, d, 0, 0);
+  for (const s of [-1, 1]) { W.box(wd, w, h, t, 0, .03, s * (d - t) / 2).box(wd, t, h, d - t * 2, s * (w - t) / 2, .03, 0); for (const x of [-1, 1]) W.box(ir, .055, h + .02, .055, x * (w / 2 - .01), .02, s * (d / 2 - .01)); }
+  for (const x of [-.2, .2]) W.box(ir, .05, h + .01, .015, x, .03, d / 2 + .004);
+  // the lid is a half barrel of planks
+  const lid = () => { const n = 6, r = d / 2; for (let i = 0; i < n; i++) { const a = PI * (i + .5) / n; W.box(i % 2 ? wd : dk, w, .045, PI * r / n + .012, 0, Math.sin(a) * r * .72, -Math.cos(a) * r, [a - PI / 2, 0, 0]); for (const x of [-.2, .2]) W.box(ir, .055, .05, PI * r / n + .014, x, Math.sin(a) * r * .72 + .004, -Math.cos(a) * r, [a - PI / 2, 0, 0]); } for (const s of [-1, 1]) W.box(dk, .03, r * .6, d * .8, s * (w / 2 - .02), 0, 0); };
+  if (open) { W.box(paint(0x14100c, 0, 1), w - .1, .01, d - .1, 0, .06); W.at(0, h + .05, -d / 2, [-1.25, 0, 0], () => W.at(0, 0, d / 2, [0, 0, 0], lid)); }
+  else { W.box(paint(0x14100c, 0, 1), w - .04, .02, d - .04, 0, h + .02); W.at(0, h + .04, 0, [0, 0, 0], lid); W.box(paint(0xb08a38, .6, .4), .11, .12, .03, 0, h - .06, d / 2 + .015); if (locked) W.box(ir, .12, .11, .05, 0, h - .17, d / 2 + .03).ring(ir, .04, .013, 0, h - .05, d / 2 + .04, [0, 0, 0], 12, PI); }
+  W.done(false); return { w: .8, d: .55 };
+}
+
 /** Wall lamps of the settings that have power, and what hangs on a planned building's walls. Faces +z. */
 export function houseLamp(g, kind, color) {
   const W = forge(g);

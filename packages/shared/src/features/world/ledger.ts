@@ -56,7 +56,7 @@ import {
   type WorldPending,
 } from "./engine.js";
 import { worldCaravanEnds, worldCaravans } from "./roads.js";
-import { worldFrontEnds, worldWarAtStart, worldWarEnds, worldWarNow, worldWarTold } from "./war.js";
+import { worldFrontEnds, worldWarAtStart, worldWarBegins, worldWarEnds, worldWarNow, worldWarTold } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
 import { WORLD_DEAR } from "./dearth.js";
@@ -419,7 +419,16 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
     // The party's part in a war: one going on, and one of its sides.
     if (entry.war !== undefined) {
       const war = worldWarNow(present);
-      if (!war || war.id !== entry.war.toLowerCase()) return refuse("unknown-war");
+      // A maker's story starts one (`war="new" side= with= over=`), or ends whichever is on (`war="now" peace=`).
+      if (entry.war === "new") {
+        if (war?.state === "open") return refuse("at-war");
+        if (!entry.side || !entry.with || entry.side.toLowerCase() === entry.with.toLowerCase())
+          return refuse("unknown-side");
+        ledger.push(entry);
+        return serialize(entry, { result: "ok" });
+      }
+      if (!war || (war.id !== entry.war.toLowerCase() && !(entry.war === "now" && entry.peace)))
+        return refuse("unknown-war");
       entry.war = war.id;
       if (entry.peace === undefined && !(entry.known !== undefined && entry.side === undefined)) {
         const side = war.sides.find((each) => each.toLowerCase() === entry.side?.toLowerCase());
@@ -1093,6 +1102,10 @@ function foldPresent(
       continue;
     }
     if (entry.war !== undefined) {
+      if (entry.war === "new") {
+        worldWarBegins(game, present, [entry.side ?? "", entry.with ?? ""], entry.over, present.day);
+        continue;
+      }
       const war = worldWarNow(present);
       if (!war || war.id !== entry.war) continue;
       // whoever takes a hand in a hidden war knows of it
