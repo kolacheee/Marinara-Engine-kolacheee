@@ -89,7 +89,7 @@ const cases: RegressionCase[] = [
 
       const tagStart = "- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ";
       const screenTag =
-        "If you're planning to use [state: combat], this one ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI.";
+        "If you're planning to use [state: combat], this one ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. When the player attacks somebody, that fight happens: tell how it breaks out and end the turn with [state: combat]. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight.";
       const adjudication =
         "\n\nCOMBAT GM ADJUDICATION:\nCombat rounds are resolved by the combat UI. During ordinary combat narration, do not emit tactical combat commands or recalculate combat mechanics. If the player sends a special maneuver, follow the explicit instruction included in that user message.";
       const reminder = styledReminder();
@@ -100,7 +100,10 @@ const cases: RegressionCase[] = [
       assert.equal(
         styledReminder("narrated"),
         reminder
-          .replace(screenTag, "Use [state: combat] when a fight starts, and another state when it ends.")
+          .replace(
+            screenTag,
+            "Use [state: combat] when a fight starts, and another state when it ends. When the player attacks somebody, that fight happens. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight.",
+          )
           .replace(adjudication, ""),
         "a narrated game's reminder differs in those two places and nowhere else",
       );
