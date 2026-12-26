@@ -3187,6 +3187,12 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
           `    "_note": "How large-scale fighting fits this story. never: slice of life, romance, comedy, cosy or everyday stories, and whenever the player wants none. rare: a settled setting. grounds: two powers with a real quarrel it could grow from. coming or open: only when the player's setting says so. When unsure choose rare. For grounds, coming and open name the two sides (your factions, or realms or towns of this world). hidden: true when ordinary people don't know of it." },`,
         ]
       : []),
+    ...(ctx.world
+      ? [
+          `  "home": { "words": "the room or house in a few words", "how": "start|rented|provided", "group": "who provides it", "duty": "what they expect for it", "rent": "a month's rent with its coins",`,
+          `    "_note": "Where the player's character lives as the game begins, in the starting place. Only when the player's setting says or plainly implies it; otherwise leave home out. provided: a room a group gives its own people (survivors' quarters, a guild dormitory, barracks, a cabin, a clan's haven): name the group, one of your factions or the place's own people, and its duty; rent only when they ask one. rented: with the rent. start: their own house." },`,
+        ]
+      : []),
     `  "artStylePrompt": "A concise image generation style prompt (20-30 words) describing the unified visual art style for ALL generated images in this game. Match the genre and tone.",`,
     `  "blueprint": {`,
     `    "campaignPlan": {`,

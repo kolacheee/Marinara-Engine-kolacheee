@@ -286,6 +286,8 @@ export const worldBriefSchema = z
     war: worldBriefWarSchema.optional().catch(undefined),
     /** The size of settlement the player asked to start in, for a brief that names no starting place. */
     startSize: z.string().trim().max(60).optional(),
+    /** The kind of underground home the player's own words begin in, for a brief without that place (start-asked.ts). */
+    startBelow: z.enum(["dwarf", "drow", "gnome", "human", "bunker"]).optional().catch(undefined),
     /** The Earth seed: the real Earth over an area, when the setting is on Earth. */
     earth: worldEarthSchema.optional(),
     /** Another map of a drawn world, made past an edge of one before it: the ground along the edge it

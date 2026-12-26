@@ -1,4 +1,4 @@
-import { gameRosterPlace } from "./game-roster-place.js";
+import { gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
 // Game: moving companions between the active party and the reserve (hookup plan, phase 9). The rules are shared
 // (game-companion-roster.ts); here they are applied to the freshest committed metadata, with the chat's own
 // characterIds mirror, and no model call.
@@ -64,7 +64,7 @@ export function moveInGameMetadata(input: GameRosterMoveInput):
   // who fights is settled when a fight starts; nobody walks in or out of one
   if (current.gameActiveState === "combat") return { ok: false, why: "fighting" };
   // the camp and the towns are outside: nobody reaches the party, or is sent back, until it leaves the dungeon
-  if (current.gameDungeonMap) return { ok: false, why: "dungeon" };
+  if (gameInDungeon(current)) return { ok: false, why: "dungeon" };
   // someone held captive comes back only once freed, by a fight won where they are held or a ransom
   if (call && companyFromMetadata(current).members[call]?.captive) return { ok: false, why: "captive" };
   // someone sent with a company cart is on its road until it arrives (playtest 2026-12-22: they could be called in)

@@ -3,7 +3,14 @@
 // An ordinary game's brief is not written by the brief writer, so its world knew nothing of the two sides its story was
 // about (Sonnet supernatural playtest, 2026-12-25: a deed for "the Court of Saint Agathe" was refused as an unknown
 // group, and the feud was no war the world could keep). The setup reply says both, before anything is played.
-import { worldBriefWarSchema, type CampaignFaction, type GameWorld, type WorldBrief } from "@marinara-engine/shared";
+import { z } from "zod";
+import {
+  worldBriefWarSchema,
+  worldHomeTag,
+  type CampaignFaction,
+  type GameWorld,
+  type WorldBrief,
+} from "@marinara-engine/shared";
 
 type Group = WorldBrief["groups"][number];
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -100,4 +107,35 @@ export function setupSecretsKept<
         !/\b(?:feud|war)\b/iu.test(`${label} ${id.replace(/_/gu, " ")}`),
     ),
   };
+}
+
+const setupHomeSchema = z.object({
+  words: z.string().trim().min(2).max(120),
+  how: z.enum(["start", "rented", "provided"]),
+  group: z.string().trim().max(80).optional().catch(undefined),
+  duty: z.string().trim().max(200).optional().catch(undefined),
+  rent: z.string().trim().max(60).optional().catch(undefined),
+});
+
+/**
+ * Where the setup says the player's character lives as the game begins, as the Engine's own home tag: the Game Master of
+ * the bunker game wrote none, and the free room and its duties were nobody's (Sonnet playtest, 2026-12-25). Null without
+ * one that reads.
+ */
+export function setupHomeTag(game: Pick<GameWorld, "world">, home: unknown, owner: string): string | null {
+  const read = setupHomeSchema.safeParse(home);
+  const place = game.world.places.find((each) => each.id === game.world.startId);
+  if (!read.success || !place || !owner.trim()) return null;
+  const { words, how, group, duty, rent } = read.data;
+  // A rented room with no rent told is not known to cost anything: left to the Game Master.
+  if (how === "rented" && !/\d/u.test(rent ?? "")) return null;
+  return worldHomeTag({
+    words,
+    place: place.name,
+    owners: [owner],
+    how,
+    kind: "home",
+    ...(how !== "start" && /\d/u.test(rent ?? "") ? { price: rent } : {}),
+    ...(how === "provided" ? { by: group || `the people of ${place.name}`, ...(duty ? { duty } : {}) } : {}),
+  });
 }

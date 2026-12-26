@@ -90,7 +90,7 @@ import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { parseMeta } from "./game-chat-records.js";
-import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
+import { gameFightOn, gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
 import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
 import { createOverworld } from "./overworld.service.js";
 import { applyGameInventoryChangeHeld, loadGameInventoryItemBook } from "./game-inventory.service.js";
@@ -520,7 +520,7 @@ export function createGameCompany(db: DB) {
     const place = await gameRosterPlace(db, chatId, meta);
     const reason = (await gameFightOn(db, chatId, meta))
       ? "combat"
-      : meta.gameDungeonMap
+      : gameInDungeon(meta)
         ? "dungeon"
         : !place.settlement
           ? "elsewhere"

@@ -20,7 +20,7 @@ import type { DB } from "../../db/connection.js";
 import type { WorldActsPending } from "@marinara-engine/shared";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
-import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
+import { gameFightOn, gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
 import { gameHomeMoney } from "./game-homes.service.js";
 import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import {
@@ -62,7 +62,7 @@ export function createGameHiring(db: DB) {
       ? "place"
       : (await gameFightOn(db, chatId, meta))
         ? "combat"
-        : meta.gameDungeonMap
+        : gameInDungeon(meta)
           ? "dungeon"
           : undefined;
     return { place, reason };

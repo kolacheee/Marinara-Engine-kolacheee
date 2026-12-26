@@ -39,6 +39,10 @@ import {
   setupCalendarText,
   worldKitStarted,
   worldStartSizeAsked,
+  worldStartAsked,
+  worldHomesPendingFromMetadata,
+  worldBriefOfKit,
+  type WorldBrief,
   worldWarUnwanted,
 } from "@marinara-engine/shared";
 import { type StoredChatRecord, parseMeta, parseJSON, parseChatCharacterIds } from "./game-chat-records.js";
@@ -62,7 +66,7 @@ import {
 import { findCharAvatarFuzzy } from "./npc-avatar-utils.js";
 import { normalizeGeneratedGameCharacterCard } from "./game-party-roster.js";
 import { withCardTemperament } from "./party-temperament.service.js";
-import { briefWithStoryPowers, setupSecretsKept } from "./story-powers.js";
+import { briefWithStoryPowers, setupHomeTag, setupSecretsKept } from "./story-powers.js";
 import { gameSetupBlueprintSchema, validateGameSetupPayload } from "./game-setup-blueprint.js";
 import { z } from "zod";
 import { createChatsStorage } from "../storage/chats.storage.js";
@@ -74,6 +78,8 @@ import { normalizeStoryboardKeyframeCount } from "./game-storyboards.js";
 import { getCustomAgentImportPolicy } from "../agents/custom-agent-import-policy.service.js";
 import { createWorldWriting } from "./world-writing.service.js";
 import { createOverworld } from "./overworld.service.js";
+import { gameHomePlayerName } from "./game-homes.service.js";
+import { createGamePlaces } from "./game-map.service.js";
 import {
   gameStyleWorldIssue,
   readNewGameWorld,
@@ -520,6 +526,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         updates.gameWorld = { ...meta.gameWorld, brief };
         await saveGameWorldBrief(db, chatId, brief);
       }
+      // Where the player's character lives is theirs from the first day, not once a reply thinks of telling it.
+      const home = setupHomeTag(world, setupData.home, (await gameHomePlayerName(db, chatId)) ?? "");
+      if (home && !worldHomesPendingFromMetadata(meta).length) updates.gameHomesPending = [home];
     }
 
     const hydratedUpdates = await buildHydratedGameMeta(chatId, updates);
@@ -672,6 +681,16 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         worldStartSizeAsked(setup.worldKit, preferences) ?? worldStartSizeAsked(setup.worldKit, setup.setting ?? "");
       if (startSize) gameWorld.brief = { ...gameWorld.brief, startSize };
     }
+    // The home the player's words give them ("we live in the bunker") is where the game begins.
+    const settled = (brief: WorldBrief): WorldBrief =>
+      setup.worldKit && !sentSnapshot && !gameStory
+        ? worldStartAsked(
+            setup.worldKit,
+            worldBriefOfKit(setup.worldKit, brief),
+            [setup.setting, setup.playerGoals, preferences].filter(Boolean).join("\n"),
+          )
+        : brief;
+    if (gameWorld) gameWorld.brief = settled(gameWorld.brief);
     // An Experience's map pack locks the game to its kit, and to one of its worlds when
     // it ships any; a pack that does not read keeps the Experience from starting a game, with the reason.
     let mapPack: MapPack | null = null;
@@ -829,7 +848,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         );
         // What the player's own words settled above is not in the setup's copy of the brief.
         const { war, startSize } = gameWorld.brief;
-        if (brief) gameWorld.brief = { ...(war && { war }), ...(startSize && { startSize }), ...brief };
+        if (brief) gameWorld.brief = { ...(war && { war }), ...(startSize && { startSize }), ...settled(brief) };
       } finally {
         namingAbort.cleanup();
       }
@@ -1661,6 +1680,18 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       .catch((error: unknown) =>
         logger.warn(error, "[game/start] Could not hand out the starting purse for chatId=%s", chatId),
       );
+    // A game that begins underground begins down there, among its people, not on the hill above.
+    try {
+      const world = await loadGameWorld(db, chatId, parseMeta((await chats.getById(chatId))?.metadata));
+      const start = world?.world.places.find((place) => place.id === world.world.startId);
+      if (start?.hold && start.rank !== undefined) {
+        const down = await createGamePlaces(db).enterDungeonMap(chatId, { place: start.id });
+        if (down instanceof GameRouteRefusal)
+          logger.warn("[game/start] Chat %s does not begin in %s: %s", chatId, start.name, JSON.stringify(down.body));
+      }
+    } catch (error) {
+      logger.warn(error, "[game/start] Could not begin underground for chatId=%s", chatId);
+    }
 
     if (worldMapStartState.resolution === "standard_fallback") {
       logger.info("[game/start] Hierarchical map unavailable; promoted the staged Game map for chatId=%s", chatId);

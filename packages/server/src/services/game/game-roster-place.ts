@@ -97,3 +97,10 @@ export async function gameFightOn(db: DB, chatId: string, meta: Record<string, u
     return false;
   }
 }
+
+/** Whether the party is down in a dungeon, away from any settlement. A settlement underground is a map too, with its
+ *  people, beds and trade in it, and what is done in a town is done there. */
+export function gameInDungeon(meta: Record<string, unknown>): boolean {
+  const map = meta.gameDungeonMap as { lived?: { settlementId?: string; folk?: string } } | null | undefined;
+  return !!map && !(map.lived && map.lived.folk === map.lived.settlementId);
+}

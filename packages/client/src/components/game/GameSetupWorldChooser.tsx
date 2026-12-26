@@ -11,6 +11,7 @@ import {
   worldGeneratorReads,
   checkStoryScript,
   checkWorldBrief,
+  worldBriefOfKit,
   compileGameWorld,
   withWorldCanon,
   worldEditIssues,
@@ -200,7 +201,7 @@ export function worldDraftConfig(
       ...(draft.story && !storyFits ? { storyLeftOut: true as const } : {}),
     };
   }
-  const brief = draft.brief ?? emptyBrief(kit, draft);
+  const brief = worldBriefOfKit(kit, draft.brief ?? emptyBrief(kit, draft));
   const checked = checkWorldBrief(kit, brief);
   if (!checked.ok) return { ok: false, issues: checked.issues };
   // Hand edits are made for one compile: they stay while they fit it, and are left out once the seed or

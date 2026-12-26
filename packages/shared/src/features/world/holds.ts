@@ -57,13 +57,19 @@ const BUNKER_NAMES: Record<string, (n: number) => string> = {
 };
 
 /** What the setting calls for that it has not named itself. */
-function wanted(game: GameWorld, named: ReadonlySet<WorldHoldKind>, random: () => number) {
+function wanted(game: GameWorld, has: ReadonlySet<WorldHoldKind>, random: () => number) {
   const { kit, brief, world } = game;
+  let named = has;
   const family = worldKitArtFamily(kit) ?? "fantasy";
   const gentle = worldWarUnwanted(brief.premise);
-  const out: Array<{ kind: WorldHoldKind; state: "lived" | "sealed" | "ruin"; hidden?: true }> = [];
+  const out: Array<{ kind: WorldHoldKind; state: "lived" | "sealed" | "ruin"; hidden?: true; home?: true }> = [];
   // On a map of the stars every place is a world of its own, and a city's own map has no hills to hide a hold in.
   if (kit.scale === "sector" || kit.scale === "site") return out;
+  // Where the player's own words have them live comes first, whatever else the setting has.
+  if (brief.startBelow) {
+    out.push({ kind: brief.startBelow, state: "lived", home: true });
+    named = new Set([...named, brief.startBelow]);
+  }
   const start = world.places.find((place) => place.id === world.startId);
   if (family === "fantasy" && kit.scale !== "town" && start) {
     // Null: the setting's usual mix of peoples, which in high fantasy has dwarves in it.
@@ -156,6 +162,7 @@ export function withWorldHolds<T extends GameWorld | null>(game: T): T {
     const random = worldStream(game.seed, "holds");
     const spots: WorldPoint[] = [];
     const hidden: WorldHold[] = [];
+    let home: string | undefined;
     const links = [...game.world.links];
     const names = new Set(places.map((place) => place.name.toLowerCase()));
     wanted(game, named, random).forEach((each, index) => {
@@ -199,9 +206,13 @@ export function withWorldHolds<T extends GameWorld | null>(game: T): T {
       changed = true;
       const place = worldHoldPlace(game, hold);
       places.push(place);
+      if (each.home) home = place.id;
       if (place.rank !== undefined) links.push(...worldHoldRoads(game, place));
     });
-    kept = { world: changed ? { ...game.world, places, links } : game.world, hidden };
+    kept = {
+      world: changed ? { ...game.world, places, links, ...(home ? { startId: home } : {}) } : game.world,
+      hidden,
+    };
     drawn.set(game.world, kept);
   }
   return {
