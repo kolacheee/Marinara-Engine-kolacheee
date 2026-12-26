@@ -53,6 +53,9 @@ export interface WorldRoamGrid {
 
 const grids = new WeakMap<GameWorld["world"], WorldRoamGrid>();
 
+/** The fastest a road is roamed, however fast the trains on it go: the party moves about by itself here. */
+const ROAD_SPEED_MAX = 12;
+
 /** Where the party may step and what each step costs, for a world (kept per world). */
 export function worldRoamGrid(game: GameWorld): WorldRoamGrid {
   const cached = grids.get(game.world);
@@ -71,7 +74,7 @@ export function worldRoamGrid(game: GameWorld): WorldRoamGrid {
     if (!link.path || (way?.crosses ?? "open") !== "open") continue;
     for (const cell of link.path) {
       road[cell] = 1;
-      roadSpeed[cell] = Math.max(roadSpeed[cell]!, way?.speed ?? 1);
+      roadSpeed[cell] = Math.max(roadSpeed[cell]!, Math.min(ROAD_SPEED_MAX, way?.speed ?? 1));
     }
   }
   const days = new Float64Array(width * height);

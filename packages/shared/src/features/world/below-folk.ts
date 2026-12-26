@@ -198,6 +198,53 @@ export function worldBelowFolk(game: GameWorld, settlementId: string | undefined
   };
 }
 
+/** The most of a community the story made up that is drawn at once. */
+export const WORLD_STORY_FOLK_MAX = 30;
+
+/** A community the story itself puts underground, `[map: ... people="31" who="..."]`: as many of its people as it says, up
+ *  to WORLD_STORY_FOLK_MAX (Sonnet 1920s playtest, 2026-12-26: thirty-one people lived in a crypt nobody was drawn in). */
+export function worldStoryFolk(
+  game: GameWorld,
+  settlementId: string,
+  told: { name: string; people: number; who?: string },
+): WorldBelowFolk | null {
+  const town = game.world.places.find((place) => place.id === settlementId && place.rank !== undefined);
+  if (!town) return null;
+  const said = `${told.name} ${told.who ?? ""}`;
+  const court = SUPERNATURAL.test(said) || (game.kit.id === "modern_supernatural" && !told.who);
+  const kinds = FOLK[worldKitArtFamily(game.kit) ?? "fantasy"] ?? FOLK.fantasy!;
+  const random = worldStream(game.seed, "story-folk", told.name.toLowerCase());
+  const open = kinds.filter((kind) => !kind.hidden);
+  const kind = court
+    ? HIDDEN_COURT
+    : (open.length ? open : kinds)[Math.floor(random() * (open.length || kinds.length))]!;
+  const count = Math.min(WORLD_STORY_FOLK_MAX, told.people);
+  // (its people are a place's of their own: never the town's, nor those of another such home)
+  const id = `s-${Math.floor(random() * 36 ** 6).toString(36)}`;
+  const place = { ...town, id, name: told.name, rank: Math.max(1, Math.ceil((count - 3) / 3)), tags: [...town.tags] };
+  const people = worldCast(
+    { ...game, frozen: undefined, world: { ...game.world, places: [...game.world.places, place] } },
+    id,
+  )
+    .slice(0, count)
+    .map(({ succeeds: _succeeds, group: _group, ...person }, index) => ({
+      ...person,
+      role: kind.roles[index] ?? person.role,
+    }));
+  const electric = ["modern", "scifi"].includes(worldKitArtFamily(game.kit) ?? "");
+  const styles = kind.styles.filter((style) => electric || style !== "vampire_watch");
+  return {
+    id,
+    settlementId: town.id,
+    name: told.name,
+    words: told.who ?? kind.words,
+    hidden: false,
+    style: styles[Math.floor(random() * styles.length)]!,
+    nocturnal: court,
+    people,
+  };
+}
+
 const plain = (name: string) => name.trim().toLowerCase().replace(/^the /u, "");
 /** The community a name of the story's means. */
 export function worldBelowFolkNamed(
@@ -300,7 +347,12 @@ const PARTS: Record<"undercity" | "warren", readonly UndergroundRoom[]> = {
 };
 
 /** The map of a community's home, everybody at their place by the hour, the party at the way in. */
-export function worldBelowFolkMap(folk: WorldBelowFolk, seed: number, id: string): GameDungeonMap {
+export function worldBelowFolkMap(
+  folk: WorldBelowFolk,
+  seed: number,
+  id: string,
+  told?: { name: string; people: number; who?: string },
+): GameDungeonMap {
   const set = UNDERGROUND_STYLES.find((each) => each.id === folk.style)?.set;
   const WORK = ["head", "hall", "inn"] as const;
   const map = undergroundHomeMap({
@@ -327,5 +379,5 @@ export function worldBelowFolkMap(folk: WorldBelowFolk, seed: number, id: string
       };
     }),
   });
-  return { ...map, lived: { settlementId: folk.settlementId, folk: folk.id } };
+  return { ...map, lived: { settlementId: folk.settlementId, folk: folk.id, ...(told ? { told } : {}) } };
 }

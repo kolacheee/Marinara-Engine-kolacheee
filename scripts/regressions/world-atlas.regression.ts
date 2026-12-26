@@ -82,7 +82,7 @@ for (const kitId of ["high_fantasy", "modern_day", "space_opera", "wuxia_xianxia
   for (const location of definition.locations) {
     for (const link of location.links) {
       assert.equal(link.bidirectional, true);
-      assert.match(link.label ?? "", new RegExp(`(${day}|of a ${day}).* by `, "u"));
+      assert.match(link.label ?? "", new RegExp(`(hours?|${day}).* by `, "u"));
     }
   }
 

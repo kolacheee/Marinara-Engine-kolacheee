@@ -284,7 +284,7 @@ try {
   assert.equal(far.path[0], start.id);
   assert.equal(
     far.days,
-    Math.round(far.legs.reduce((sum, leg) => sum + leg.days, 0) * 100) / 100,
+    Math.round(far.legs.reduce((sum, leg) => sum + leg.days, 0) * 1000) / 1000,
     "a route's days are its legs'",
   );
   far.legs.forEach((leg, index) => {

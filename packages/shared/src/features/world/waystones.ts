@@ -466,7 +466,10 @@ export function worldTransportTrip(
     const speedOf = new Map(game.kit.travel.map((each) => [each.id, each.speed ?? 1]));
     const legs = trip.legs.map((leg) => ({
       ...leg,
-      days: Math.round(leg.days * Math.min(1, (speedOf.get(leg.way) ?? 1) / Math.max(1, own.speed ?? 1)) * 100) / 100,
+      days: Math.max(
+        0.01,
+        Math.round(leg.days * Math.min(1, (speedOf.get(leg.way) ?? 1) / Math.max(1, own.speed ?? 1)) * 100) / 100,
+      ),
     }));
     return { ...trip, legs, days: Math.round(legs.reduce((sum, leg) => sum + leg.days, 0) * 100) / 100 };
   }

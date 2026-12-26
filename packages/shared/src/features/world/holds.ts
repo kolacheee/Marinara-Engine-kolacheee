@@ -4,7 +4,7 @@
 // compiled world whenever it is read, as the story's dungeons are.
 import { worldChildrenOf } from "./demographics.js";
 import { worldKitArtFamily } from "./art-family.js";
-import { worldBelowFolk, type WorldBelowFolk } from "./below-folk.js";
+import { worldBelowFolk, worldStoryFolk, type WorldBelowFolk } from "./below-folk.js";
 import { compileLinks, worldStream, worldTerrainEntries, type CompiledWorld, type WorldPlace } from "./compile.js";
 import type { GameDungeonMap } from "./dungeon-map.js";
 import type { GameWorld } from "./game-world.js";
@@ -341,9 +341,13 @@ export function worldHoldFolk(game: GameWorld, placeId: string | undefined): Wor
 /** Whoever lives where a map says people live. */
 export const worldLivedFolk = (
   game: GameWorld,
-  lived: { settlementId: string; folk: string },
+  lived: { settlementId: string; folk: string; told?: { name: string; people: number; who?: string } },
 ): WorldBelowFolk | null =>
-  lived.folk === lived.settlementId ? worldHoldFolk(game, lived.folk) : worldBelowFolk(game, lived.settlementId);
+  lived.told
+    ? worldStoryFolk(game, lived.settlementId, lived.told)
+    : lived.folk === lived.settlementId
+      ? worldHoldFolk(game, lived.folk)
+      : worldBelowFolk(game, lived.settlementId);
 
 const WORK: ReadonlyArray<readonly [RegExp, UndergroundUse]> = [
   [/guard|lookout|warden|watcher|security/u, "gate"],

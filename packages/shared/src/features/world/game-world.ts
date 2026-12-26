@@ -300,8 +300,9 @@ export function worldDaysAgo(kit: WorldKit, count: number): string {
 /** How long a trip takes, in the kit's own word for a day. */
 export function worldTripDays(kit: WorldKit, count: number): string {
   const day = kit.calendar.day;
-  if (count < 0.1) return `well under a ${day}`;
-  if (count < 1) return `about ${Math.round(count * 10) / 10} of a ${day}`;
+  const hours = Math.round(count * 24);
+  if (hours < 1) return "under an hour";
+  if (hours < 24) return `about ${hours} ${hours === 1 ? "hour" : "hours"}`;
   const rounded = Math.round(count * 2) / 2;
   return `about ${rounded} ${rounded === 1 ? day : plural(day)}`;
 }

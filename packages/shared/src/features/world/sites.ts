@@ -63,7 +63,10 @@ export function worldSiteAnchor(game: GameWorld, site: WorldPlace): WorldPlace |
 function offRoad(game: GameWorld, from: WorldPlace, to: WorldPlace): WorldLink {
   const way = game.kit.travel.find((each) => (each.crosses ?? "open") === "open") ?? game.kit.travel[0]!;
   const cells = Math.hypot(from.at.x - to.at.x, from.at.y - to.at.y);
-  const days = Math.round(((cells * WORLD_DAYS_PER_CELL[game.kit.scale]) / (way.speed ?? 1)) * 100) / 100;
+  const days = Math.max(
+    0.01,
+    Math.round(((cells * WORLD_DAYS_PER_CELL[game.kit.scale]) / (way.speed ?? 1)) * 100) / 100,
+  );
   return { from: from.id, to: to.id, way: way.id, days: Math.max(0.01, days) };
 }
 

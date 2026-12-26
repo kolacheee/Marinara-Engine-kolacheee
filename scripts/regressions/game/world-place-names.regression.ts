@@ -280,7 +280,7 @@ try {
         const old = compileWorld({ kit, ...recipe(empty(), 10) });
         assert.equal(
           createHash("sha256").update(JSON.stringify(old)).digest("hex"),
-          "46e0faf0742c5ad080175ada134f8dd9690e22ebd1316a3c6b04b4f8285f2458",
+          "35b83915dbd7d145a9042596f4727cf98f2d5b0facade4182f4b51557720080b",
         );
         const metadata = { gameWorld: recipe(empty(), 10), gameWorldKit: kit };
         const loaded = await loadGameWorld({}, "old-recipe", metadata);

@@ -384,7 +384,7 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
     return {
       ...link,
       way: flier.id,
-      days: Math.round(((link.days * (own?.speed ?? 1)) / (flier.speed ?? 1)) * 100) / 100,
+      days: Math.max(0.001, Math.round(((link.days * (own?.speed ?? 1)) / (flier.speed ?? 1)) * 1000) / 1000),
     };
   }
   const crosses = own?.crosses ?? "open";
@@ -401,7 +401,7 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
   const kind = link.path ? "open" : crosses;
   const by = kind === "any" ? fastest("any") : (fastest(kind) ?? flown());
   if (!by) return null;
-  const days = Math.round(((link.days * (own?.speed ?? 1)) / (by.speed ?? 1)) * 100) / 100;
+  const days = Math.max(0.001, Math.round(((link.days * (own?.speed ?? 1)) / (by.speed ?? 1)) * 1000) / 1000);
   return { ...link, way: by.id, days };
 }
 
@@ -412,7 +412,7 @@ export interface WorldRoute {
   days: number;
 }
 
-const round2 = (value: number) => Math.round(value * 100) / 100;
+const roundDays = (value: number) => Math.round(value * 1000) / 1000;
 
 /** The cheapest way between two settlements along the world's links, by days (ties to the settlement
  *  the world lists first), or null when none joins them or they are the same. */
@@ -461,7 +461,7 @@ export function worldRoute(
     legs.unshift(step.link);
     at = step.from;
   }
-  return { path, legs, days: round2(days.get(toId)!) };
+  return { path, legs, days: roundDays(days.get(toId)!) };
 }
 
 /** The settlement a told place is on the way to ("the road to Mile Forty"), or nothing. */
@@ -565,7 +565,7 @@ export function worldWalkJoined(pending: WorldWalk | null, route: WorldRoute, id
     id,
     from: pending?.from ?? route.path[0]!,
     to: route.path.at(-1)!,
-    days: round2((pending?.days ?? 0) + route.days),
+    days: roundDays((pending?.days ?? 0) + route.days),
     ways: [...new Set(ways)].slice(0, 32),
   };
 }
