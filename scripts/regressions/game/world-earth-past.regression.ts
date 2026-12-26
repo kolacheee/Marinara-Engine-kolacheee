@@ -6,6 +6,7 @@ import {
   checkWorldBrief,
   compileWorld,
   parseWorldKit,
+  readWorldSnapshot,
   sampleWorldEarth,
   WORLD_STARTER_KITS,
   worldBriefSchema,
@@ -15,6 +16,7 @@ import {
   worldNewcomer,
   worldOverviewPromptText,
   worldPresent,
+  worldSnapshot,
   worldTownChronicle,
   type GameWorld,
 } from "../../../packages/shared/src/index.js";
@@ -62,6 +64,9 @@ async function main() {
   assert.deepEqual(history.lost, []);
   assert.ok(!worldOverviewPromptText(poland).includes("- The past:"), "not listed over the whole world");
   assert.ok(worldJournal(poland, worldPresent(poland, []), { name: "Warsaw" }).past.length, "but in the Journal");
+
+  const kept = readWorldSnapshot(JSON.parse(JSON.stringify(worldSnapshot(poland))));
+  assert.ok(kept.ok, kept.ok ? "" : kept.issues.slice(0, 5).join("; "));
 
   // The setting's own events stay, beside the real ones.
   const told = gameOf("modern_day", 20, 51.5, 1950, [

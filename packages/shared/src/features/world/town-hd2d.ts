@@ -34,13 +34,18 @@ export function worldTownHd2dPlanned(game: GameWorld | null | undefined): boolea
   return !!family && WORLD_HD2D_FAMILIES.has(family);
 }
 
+/** The most people the generator draws a city for: past it one takes too long to make and to cross. */
+export const WORLD_TOWN_HD2D_CITY_MAX = 120000;
+/** Families whose cities are of an industrial age or later: twice the size for the same rank. */
+const GREAT_CITIES: ReadonlySet<string> = new Set(["modern", "jazz_age", "scifi"]);
+
 /** The town generator's spec (gen2: towns of rank 0-2, cities by population). */
 export interface WorldTownHd2dSpec {
   /** The settlement's own seed (the world's seed and the settlement's id). */
   seed: number;
   /** 0 village, 1 town, 2 walled town; a city has cpop instead and rank 2. */
   rank: 0 | 1 | 2;
-  /** A city's people (5,000 .. 40,000); 0 for a town. */
+  /** A city's people (5,000 to WORLD_TOWN_HD2D_CITY_MAX); 0 for a town. */
   cpop: number;
   basis: "market" | "road" | "bridge" | "port" | "fishing" | "mining";
   /** A city's site. */
@@ -157,13 +162,19 @@ export function worldTownHd2dSpec(
     /port|harbo|coast|fishing|dock|wharf|wharves|\bquays?\b|\bpiers?\b|waterfront/.test(tags);
   const river = around.river > 0 || /river|bridge|ford/.test(tags);
   // The ladder: hamlets and villages are villages, towns towns (walled when thriving or a fort), cities
-  // ten to twenty thousand by prosperity, the capital forty thousand (twenty when struggling).
+  // ten to twenty thousand by prosperity, the capital forty thousand (twenty when struggling, eighty when
+  // thriving), all twice that in an industrial age; a real city has the people counted in it that year.
   let rank: 0 | 1 | 2 = 0;
   let cpop = 0;
-  if (step >= 0.95 && top >= 3) cpop = prosperity === "struggling" ? 20000 : 40000;
+  if (step >= 0.95 && top >= 3) cpop = prosperity === "struggling" ? 20000 : prosperity === "thriving" ? 80000 : 40000;
   else if (step >= 0.7) cpop = prosperity === "thriving" ? 20000 : prosperity === "struggling" ? 5000 : 10000;
   else if (step >= 0.45) rank = prosperity === "thriving" || /wall|fort|castle|keep|garrison/.test(tags) ? 2 : 1;
-  if (cpop) rank = 2;
+  if (cpop) {
+    rank = 2;
+    const counted = game.brief.earth?.cities.find((city) => city.name === place.name)?.pop ?? 0;
+    const people = counted || cpop * (GREAT_CITIES.has(worldKitArtFamily(game.kit) ?? "") ? 2 : 1);
+    cpop = Math.max(5000, Math.min(WORLD_TOWN_HD2D_CITY_MAX, Math.round(people / 1000) * 1000));
+  }
   const basis: WorldTownHd2dSpec["basis"] =
     /mine|mining|ore|quarry/.test(tags) && !cpop
       ? "mining"
@@ -264,7 +275,7 @@ export const worldTownHd2dSpecSchema = z
   .object({
     seed: z.number().int().min(1).max(99991),
     rank: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-    cpop: z.number().int().min(0).max(40000),
+    cpop: z.number().int().min(0).max(WORLD_TOWN_HD2D_CITY_MAX),
     basis: z.enum(["market", "road", "bridge", "port", "fishing", "mining"]),
     csite: z.enum(["river", "coast", "plain", "lake"]),
     ground: z.enum(["hill", "flat"]),

@@ -3,7 +3,8 @@
  *
  *   - Only fantasy-family games open their settlements as HD-2D towns; the rest keep the 2D town.
  *   - A settlement's town spec is read from the world, the same every time: villages are villages, towns
- *     towns or walled towns, the biggest settlements cities of 5,000 to 40,000; every spec stays inside the
+ *     towns or walled towns, the biggest settlements cities of 5,000 to 120,000, twice the size
+ *     in an industrial age, and a real city as many as were counted in it that year; every spec stays inside the
  *     generator's ranges.
  *   - A visit to a building the world never named carries its words and is told by them.
  *   - A town's plan is kept as first seen; its chronicle is drawn over it.
@@ -13,6 +14,7 @@ import assert from "node:assert/strict";
 
 import {
   WORLD_STARTER_KITS,
+  WORLD_TOWN_HD2D_CITY_MAX,
   WORLD_TOWN_HD2D_SPOTS_MAX,
   WORLD_TOWN_SPOT,
   checkWorldBrief,
@@ -51,6 +53,33 @@ for (const kit of WORLD_STARTER_KITS) {
   assert.equal(worldTownHd2d(game), true, `${kit.id}: every setting opens HD-2D towns (2D towns retired)`);
 }
 
+{
+  // The same place, the same rank: a capital by how it is doing, twice that in an industrial age, a real one counted.
+  const capital = (id: string, prosperity: "struggling" | "modest" | "thriving", counted?: number) => {
+    const game = gameOf(id, 41);
+    const place = game.world.places.filter((each) => each.rank !== undefined).sort((a, b) => b.rank! - a.rank!)[0]!;
+    place.rank = game.kit.sizes.length - 1;
+    if (counted)
+      game.brief = {
+        ...game.brief,
+        earth: { cities: [{ name: place.name, country: "x", cell: 0, pop: counted }] },
+      } as unknown as GameWorld["brief"];
+    return worldTownHd2dSpec(game, place.id, prosperity)!.cpop;
+  };
+  assert.deepEqual(
+    [
+      capital("high_fantasy", "struggling"),
+      capital("high_fantasy", "modest"),
+      capital("high_fantasy", "thriving"),
+      capital("modern_day", "modest"),
+      capital("modern_day", "thriving"),
+      capital("high_fantasy", "modest", 63400),
+      capital("modern_day", "modest", 9_000_000),
+    ],
+    [20000, 40000, 80000, 80000, 120000, 63000, 120000],
+  );
+}
+
 const fantasy = WORLD_STARTER_KITS.filter((kit) => kit.family === "fantasy");
 assert.ok(fantasy.length > 0);
 let cities = 0;
@@ -66,7 +95,10 @@ for (const kit of fantasy)
       assert.deepEqual(worldTownHd2dSpec(game, place.id), spec, `${label}: the same world, the same spec`);
       assert.ok(spec.seed >= 1 && spec.seed <= 99991, label);
       assert.ok([0, 1, 2].includes(spec.rank), label);
-      assert.ok(spec.cpop === 0 || (spec.cpop >= 5000 && spec.cpop <= 40000 && spec.rank === 2), label);
+      assert.ok(
+        spec.cpop === 0 || (spec.cpop >= 5000 && spec.cpop <= WORLD_TOWN_HD2D_CITY_MAX && spec.rank === 2),
+        label,
+      );
       assert.ok(spec.cyear >= 1100 && spec.cyear <= 1600, label);
       if (place.rank! / top < 0.45) assert.ok(spec.rank === 0 && !spec.cpop, `${label}: a small place is a village`);
       if (place.rank! / top >= 0.7) assert.ok(spec.cpop > 0, `${label}: a big place is a city`);

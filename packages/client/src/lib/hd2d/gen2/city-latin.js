@@ -4,8 +4,8 @@
 // this culture grew, which institutions its status brings, how big they are and how many of each.
 // Named real places are only used by the real-world seed (spec.real); fictional cities go by their status flags.
 
-const lerp = (t, a) => { // piecewise over the table columns 5k, 10k, 20k, 40k
-  const P = [5000, 10000, 20000, 40000]; if (t <= P[0]) return a[0]; if (t >= P[3]) return a[3];
+const lerp = (t, a) => { // piecewise over the table columns 5k, 10k, 20k, 40k; past them a great city has more of each, but not in step with its people
+  const P = [5000, 10000, 20000, 40000]; if (t <= P[0]) return a[0]; if (t >= P[3]) return a[3] * Math.pow(t / P[3], .5);
   for (let i = 0; i < 3; i++) if (t <= P[i + 1]) { const f = (t - P[i]) / (P[i + 1] - P[i]); return a[i] + (a[i + 1] - a[i]) * f; } return a[3]; };
 const range = (pop, lo, hi, r) => Math.round(lerp(pop, lo) + (lerp(pop, hi) - lerp(pop, lo)) * r());
 
@@ -39,7 +39,7 @@ export const CITY_LATIN = {
       rings: rings === 2
         ? [{ era: 'c. 1250', share: .55, fate: pf.region === 'lc' && pf.site !== 'plain' ? 'canal' : 'street' }, { era: 'c. 1350', share: 1, fate: 'wall' }]
         : [{ era: 'c. 1250', share: 1, fate: 'wall' }],
-      villages: Math.round(pf.pop / 9000 + r() * 1.5),
+      villages: Math.round(Math.min(7, pf.pop / 9000) + r() * 1.5),
     };
   },
   // ground per household in cells (streets, yards and gardens included) by plan unit, and open ground inside the walls
@@ -54,7 +54,7 @@ export const CITY_LATIN = {
     while (o.length < n) o.push({ type: more[o.length - 3] || 'corn' });
     return o.slice(0, Math.max(n, 1));
   },
-  marketSize: { main: (pop) => [Math.round(14 + pop / 1500), Math.round(9 + pop / 3500)], fish: () => [12, 7], cattle: () => [18, 14], other: () => [11, 8] },
+  marketSize: { main: (all) => { const pop = Math.min(all, 40000) + Math.max(0, all - 40000) * .15; return [Math.round(14 + pop / 1500), Math.round(9 + pop / 3500)]; }, fish: () => [12, 7], cattle: () => [18, 14], other: () => [11, 8] },
   // precincts in the skeleton: outline size in cells, where they want to be, how many
   precincts(pf, r) {
     const o = [], add = (type, n, w, h, zone) => { for (let i = 0; i < n; i++) o.push({ type, w: w[0] + Math.floor(r() * (w[1] - w[0] + 1)), h: h[0] + Math.floor(r() * (h[1] - h[0] + 1)), zone }); };

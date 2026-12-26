@@ -1,6 +1,8 @@
 // Who lives in a place (shared world/demographics.ts): ages, women and men, households, newcomers and looks.
 import assert from "node:assert/strict";
 import {
+  readWorldSnapshot,
+  worldSnapshot,
   WORLD_STARTER_KITS,
   checkWorldBrief,
   compileGameWorld,
@@ -97,3 +99,11 @@ const came = now.find((one) => one.id === `${town!.id}-900`)!;
 assert.equal(came.origin, other.name);
 assert.match(came.came!, /^fled from there/);
 assert.equal(now.length, worldCast(game, town!.id).length + 1);
+
+// a world kept whole (a snapshot) reads back with everything its people and places are, in every setting
+for (const starter of WORLD_STARTER_KITS) {
+  const kept = worldSnapshot(make(starter.id, 5));
+  const read = readWorldSnapshot(JSON.parse(JSON.stringify(kept)));
+  assert.ok(read.ok, `${starter.id}: ${read.ok ? "" : read.issues.slice(0, 5).join("; ")}`);
+  assert.deepEqual(read.snapshot.casts, JSON.parse(JSON.stringify(kept.casts)), starter.id);
+}

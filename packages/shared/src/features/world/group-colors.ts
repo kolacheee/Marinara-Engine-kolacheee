@@ -178,7 +178,7 @@ function bearersOf(game: GameWorld): Bearer[] {
 }
 
 function dyed(game: GameWorld, bearer: Bearer, taken: ReadonlyMap<string, readonly [string, string]>) {
-  const random = worldStream(game.seed, `colors|${bare(bearer.name)}`);
+  const random = worldStream(game.world.seed, `colors|${bare(bearer.name)}`);
   const [told, beside] = bearer.said;
   const others = [...taken];
   const main =

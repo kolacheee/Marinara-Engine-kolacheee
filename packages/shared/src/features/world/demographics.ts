@@ -274,7 +274,7 @@ export function worldTownTones(game: GameWorld, placeId: string): number[] | und
   const town = game.world.places.find((each) => each.id === placeId);
   if (!town || town.rank === undefined) return undefined;
   const own = share(worldTones(game, town));
-  const random = worldStream(game.seed, "tones", town.id);
+  const random = worldStream(game.world.seed, "tones", town.id);
   const guests = WORLD_SKINS.map(() => 0);
   let came = 0;
   for (let i = 0; i < 60; i++) {

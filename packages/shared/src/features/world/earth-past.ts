@@ -6,6 +6,7 @@
 // and the counted people, for a boom or a fall. A few a city, sampled once with the map and kept in the brief. The
 // Game Master is only told a town's own while the party is in it (owner 2026-11-08: never bombarded with events).
 // ──────────────────────────────────────────────
+import { escapeRegExp } from "../../utils/escape-regexp.js";
 import type { WorldEarth } from "../../schemas/world-brief.schema.js";
 import { worldEarthPeopleIn, worldEarthPolityAt, type WorldEarthHistory } from "./earth-history.js";
 import type { WorldEarthNewsData } from "./earth-news.js";
@@ -62,7 +63,6 @@ const BEFELL: ReadonlyArray<readonly [WorldEarthPastEvent["kind"], string]> = [
   ["catastrophe", "\\bfire (?:destroys|devastates|burns|levels) (?:(?:most|much|half|a third|part) of )?@"],
 ];
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const safe = (text: string) => !/[\r\n\u0000-\u001F\u007F[\]]|\{\{|\}\}/.test(text);
 
 /** An event's name as a sentence: one cut short in the data ends at its last whole clause. */
@@ -145,7 +145,7 @@ export function worldEarthPast(
         !data.features.cities.some((each) => each.name === name && !near(each) && each.pop > (today?.pop ?? city.pop)),
     );
     if (spelled.length) {
-      const here = `(?<!New |South |North |East |West |Fort |St\\. )(?:${spelled.map(escape).join("|")})(?! Wall|['’-]|\\w)`;
+      const here = `(?<!New |South |North |East |West |Fort |St\\. )(?:${spelled.map(escapeRegExp).join("|")})(?! Wall|['’-]|\\w)`;
       const mine: WorldEarthPastEvent[] = [];
       for (const [at, name] of rows) {
         if (!spelled.some((each) => name.includes(each))) continue;

@@ -341,7 +341,7 @@ function settle(
   called: ReadonlySet<string>,
 ): void {
   const { kit } = game;
-  const random = worldStream(game.seed, "settle", person.id, person.name);
+  const random = worldStream(game.world.seed, "settle", person.id, person.name);
   const names = (place.hold && WORLD_HOLD_NAMES[place.hold.kind]) || worldNamesOf(game, person.culture);
   const given = person.named ? givenOf(person.name, names.order) : "";
   const sex = worldSexOf(names, given, random);
@@ -455,7 +455,7 @@ export function worldPeopleNow(
     const index = now.findIndex((person) => person.id === death.personId);
     if (index < 0) continue;
     const before = now[index]!;
-    const random = worldStream(game.seed, "successor-play", before.id, death.day);
+    const random = worldStream(game.world.seed, "successor-play", before.id, death.day);
     const relation = death.relation ?? worldPlaySuccession(before.role, before.age, random());
     const fate: WorldPersonFate = {
       name: before.name,
@@ -509,7 +509,7 @@ function worldArrived(
     .flatMap(({ each, index }) => {
       const home = game.world.places.find((other) => other.name === each.origin);
       const id = `${placeId}-${900 + index}`;
-      const random = worldStream(game.seed, "arrived", id, each.origin);
+      const random = worldStream(game.world.seed, "arrived", id, each.origin);
       const culture = home?.culture ?? place.culture;
       const names = worldNamesOf(game, culture);
       if (!names.given.length) return [];

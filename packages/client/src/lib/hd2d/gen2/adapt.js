@@ -23,7 +23,7 @@ const STREETN = { [K.SQUARE]: 'square', [K.MAIN]: 'main', [K.ROAD]: 'road', [K.Q
 const CACHE = new Map();
 // cities made ahead: prepareCity builds the skeleton in a worker (or takes it from the browser's saved cities) before townOf
 // asks for it; wards the worker fills later are handed to the city as they come and saved with it once all are done
-export const CITY_VERSION = 's5a';   // bump when the city code changes: saved cities from older code are made again
+export const CITY_VERSION = 's5b';   // bump when the city code changes: saved cities from older code are made again
 const PREP = new Map(), cityKey = (s) => [CITY_VERSION, s.seed, s.cpop, s.csite || 'river', s.region || 'en', s.cyear || 1500, s.cflags || ''].join('|');
 const idb = () => new Promise((res) => { try { const q = indexedDB.open('hd2d-cities', 1); q.onupgradeneeded = () => q.result.createObjectStore('c'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch { res(null); } });
 const idbGet = async (key) => { const db = await idb(); if (!db) return null; return new Promise((res) => { try { const q = db.transaction('c').objectStore('c').get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch { res(null); } }); };

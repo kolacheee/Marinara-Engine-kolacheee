@@ -13,6 +13,7 @@ import { worldBriefSchema } from "../../schemas/world-brief.schema.js";
 import { WORLD_GENERATOR_VERSION, WORLD_PROSPERITIES, worldGeneratorReads, type CompiledWorld } from "./compile.js";
 import { WORLD_TOWN_DECO_MAX, WORLD_TOWN_PROPS, worldEditsSchema } from "./edits.js";
 import { WORLD_GROUNDINGS, worldPreEdit, type GameWorld } from "./game-world.js";
+import { WORLD_HOLD_KINDS, type WorldHoldKind } from "./hold-kinds.js";
 import { worldHistory, type WorldHistory } from "./history.js";
 import { worldCast, type WorldPerson } from "./people.js";
 import { WORLD_TOWN_KINDS, worldTownBase, type WorldTown } from "./town.js";
@@ -124,6 +125,15 @@ const placeSchema = z
     named: z.boolean(),
     aliases: z.array(word).max(32).optional(),
     byHand: z.literal(true).optional(),
+    dungeon: z.object({ kind: word.optional(), set: word.optional() }).strict().optional(),
+    hold: z
+      .object({
+        kind: z.enum(Object.keys(WORLD_HOLD_KINDS) as [WorldHoldKind, ...WorldHoldKind[]]),
+        style: word,
+        sealed: z.literal(true).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -186,6 +196,7 @@ const personSchema = z
     named: z.boolean(),
     placeId: id,
     culture: id,
+    kind: word.optional(),
     origin: word.optional(),
     role: word,
     group: word.optional(),
@@ -196,6 +207,12 @@ const personSchema = z
     build: word,
     hair: word,
     mark: word,
+    sex: z.enum(["woman", "man"]).optional(),
+    years: z.number().int().min(0).max(100_000).optional(),
+    skin: word.optional(),
+    came: word.optional(),
+    family: text.optional(),
+    small: z.boolean().optional(),
     // Whom they followed (the chronicle), kept as made.
     succeeds: z
       .object({
@@ -227,6 +244,7 @@ const historySchema = z
             severe: z.literal(true).optional(),
             brewing: z.literal(true).optional(),
             fixed: z.literal(true).optional(),
+            real: z.literal(true).optional(),
           })
           .strict(),
       )
