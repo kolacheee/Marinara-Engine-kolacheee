@@ -61,6 +61,8 @@ import {
   worldPlaceNearest,
   worldRoadPoint,
   worldRoadTo,
+  worldLandEntered,
+  worldLandNamed,
   worldWildSpot,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
@@ -1544,23 +1546,40 @@ export function createOverworld(db: DB) {
     const meta = parseMeta(chat.metadata);
     // no time told: the first turn on the way takes the party half along it, and the next ones leave it there
     if (!(days > 0) && (meta.gameWorldAt as { place?: unknown } | null | undefined)?.place === placeName) return;
+    const told = (await gameRepliesBefore(db, chatId)).scoped;
     const world = await loadGameWorld(db, chatId, meta);
-    if (!world || worldPlaceByName(world.world, placeName)) return;
-    const to = worldRoadTo(world.world, road);
+    if (!world) return;
+    const land = worldLandNamed(world, placeName);
+    if (!land && worldPlaceByName(world.world, placeName)) return;
+    const to = land ? undefined : worldRoadTo(world.world, road);
     const { here, walk, at, present } = await overworldPlace(chatId, meta, world);
     if (walk) return;
+    // Into a land of the world, from wherever the story last was before it named that land.
+    const entered = (() => {
+      if (!land) return null;
+      const roamed = roamFromMetadata(meta);
+      if (roamed?.place && roamed.place.toLowerCase() === placeName.toLowerCase()) return null;
+      const tag = `name="${placeName.toLowerCase()}"`;
+      const before = told.map((text) =>
+        text.replace(/\[place:[^\]]*\]/giu, (each) => (each.toLowerCase().includes(tag) ? "" : each)),
+      );
+      const last = worldOverworldSpot(world, present, worldLastListedPlace(world, present, before).name);
+      const from = roamed ?? last?.at;
+      return from ? worldLandEntered(world, from, placeName, days) : null;
+    })();
+    if (land && !entered) return;
     // Out into land the world has no place in: from the settlement only, since whoever is out there already stays put.
-    const stood = !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
+    const stood = !land && !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
     const wild =
       stood && !worldAddedPlace(world, present, placeName) ? worldWildSpot(world, stood.at, placeName, days) : null;
-    if (!to && !wild) return;
+    if (!to && !wild && !entered) return;
     // (the town's own streets stay on the screen otherwise, though the story has left them)
     if (meta.gameWorldView === "town")
       await createChatsStorage(db).patchMetadata(chatId, () => ({ gameWorldView: "overworld" }));
     const last = world.world.places.find((place) => place.id === here);
     const settled = world.world.places.filter((place) => place.rank !== undefined);
     const from = last && last.rank === undefined ? worldPlaceNearest(settled, last.at) : last;
-    const spot = wild ?? (from && to && worldRoadPoint(world.world, from.id, to.id, days, at));
+    const spot = entered ?? wild ?? (from && to && worldRoadPoint(world.world, from.id, to.id, days, at));
     if (!spot) return;
     const near = worldPlaceNearest(world.world.places, spot);
     if (!near) return;
@@ -3071,7 +3090,10 @@ export function createOverworld(db: DB) {
         nodesTaken,
         jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
         // What the story calls the open land the party stands in, where the map has no name for it.
-        ...(at && told?.name && !worldPlaceByName(world.world, told.name) && !worldAddedPlace(world, present, told.name)
+        ...(at &&
+        told?.name &&
+        (worldLandNamed(world, told.name) ||
+          (!worldPlaceByName(world.world, told.name) && !worldAddedPlace(world, present, told.name)))
           ? { spot: told.name }
           : {}),
         // Who can be asked to do the work, with what each has practised (life skills, phase 9).

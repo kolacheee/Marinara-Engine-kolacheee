@@ -6,10 +6,16 @@
 // own speed on a road. Wild encounters are random and hidden (her pick): each step off the safe ground by a
 // settlement has a chance by the region's danger, seeded by the roam, so the same roam meets the same foes.
 // ──────────────────────────────────────────────
-import { WORLD_DAYS_PER_CELL } from "./compile.js";
-import type { GameWorld } from "./game-world.js";
+import { WORLD_DAYS_PER_CELL, type WorldPlace } from "./compile.js";
+import { worldPlaceByName, type GameWorld } from "./game-world.js";
 import { marinaraRandom } from "../marinara-classes.js";
-import { worldPlaceReach, worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
+import {
+  worldPlaceNearest,
+  worldPlaceReach,
+  worldGroundCells,
+  worldGroundLooks,
+  type WorldGroundLook,
+} from "./overworld.js";
 
 export interface WorldPoint {
   x: number;
@@ -114,15 +120,24 @@ const LAND_WORDS: ReadonlyArray<[RegExp, RegExp]> = [
  * same spot for the same name. Null for a name that is no open country. (Sonnet Trophy playtest, 2026-12-26: days in a
  * haunted wood, and the screen kept the party in the capital's streets.)
  */
-export function worldWildSpot(game: GameWorld, from: WorldPoint, name: string, days: number): WorldPoint | null {
-  if (!OUT_THERE.test(name.trim())) return null;
+export function worldWildSpot(
+  game: GameWorld,
+  from: WorldPoint,
+  name: string,
+  days: number,
+  /** A land the world does list (worldLandEntered): towards the nearest of its places, on what ground it is said to be. */
+  land?: { place: WorldPlace; towards: WorldPoint },
+): WorldPoint | null {
+  if (!land && !OUT_THERE.test(name.trim())) return null;
   const { world } = game;
   const grid = worldRoamGrid(game);
   const looks = worldGroundLooks(game);
   const ground = worldGroundCells(world);
-  const wants = LAND_WORDS.find(([words]) => words.test(name))?.[1];
+  const said = land ? `${name} ${land.place.note ?? ""} ${land.place.tags.join(" ")}` : name;
+  const wants = LAND_WORDS.find(([words]) => words.test(said))?.[1];
+  const ahead = land ? Math.hypot(land.towards.x - from.x, land.towards.y - from.y) : 0;
   const settled = world.places.filter((place) => place.rank !== undefined);
-  const far = Math.max(3, Math.min(12, days / grid.perCell));
+  const far = Math.max(3, Math.min(land ? Math.max(3, ahead - 2) : 12, days / grid.perCell));
   const random = marinaraRandom(`${world.seed}:wild:${name.trim().toLowerCase()}`);
   let best: { x: number; y: number; cost: number } | null = null;
   for (let y = 0; y < grid.height; y++)
@@ -132,10 +147,43 @@ export function worldWildSpot(game: GameWorld, from: WorldPoint, name: string, d
       const off = Math.abs(Math.hypot(x - from.x, y - from.y) - far);
       if (off > 10 || !(grid.days[cell]! > 0)) continue;
       if (settled.some((place) => Math.hypot(place.at.x - x, place.at.y - y) <= worldPlaceReach(place) + 0.5)) continue;
-      const cost = off + (wants && !wants.test(looks[ground[cell]!] ?? "") ? 6 : 0) + toss;
+      // (straight ahead costs nothing, to the side a little)
+      const side = land ? Math.hypot(land.towards.x - x, land.towards.y - y) - (ahead - far) : 0;
+      const cost = off + (wants && !wants.test(looks[ground[cell]!] ?? "") ? 6 : 0) + Math.max(0, side) + toss;
       if (!best || cost < best.cost) best = { x, y, cost };
     }
   return best && { x: best.x, y: best.y };
+}
+
+/**
+ * Where the party stands when the story names a whole land the world lists ("Ash Hollow", a wood with three ruins in it)
+ * and none of its places: over its edge, as far in as the time told walks, never at whichever of its places lies nearest
+ * its middle. Already in that land, it stays where it is. Null for a name that is no such land, and on a star map, where
+ * there is nothing between the places. (Sonnet Trophy playtest, 2026-12-26: forty minutes out of the last village, and
+ * the screen had the party in a hamlet thirteen days away, for the whole of the game.)
+ */
+export function worldLandEntered(game: GameWorld, from: WorldPoint, name: string, days: number): WorldPoint | null {
+  const { places } = game.world;
+  const land = worldLandNamed(game, name);
+  if (!land || game.kit.scale === "sector") return null;
+  const within = (place: WorldPlace | undefined) => {
+    for (let up = place; up; up = places.find((each) => each.id === up!.parentId)) if (up.id === land.id) return true;
+    return false;
+  };
+  const spots = places.filter((place) => place.id !== land.id && !worldLandNamed(game, place.name));
+  if (within(worldPlaceNearest(spots, from))) return { x: from.x, y: from.y };
+  const towards = worldPlaceNearest(spots.filter(within), from)?.at;
+  return towards ? worldWildSpot(game, from, name, days, { place: land, towards }) : null;
+}
+
+/** The land of the world a name means: a province or a realm, which has settlements in it and is in none. */
+export function worldLandNamed(game: GameWorld, name: string): WorldPlace | undefined {
+  const { places } = game.world;
+  const land = worldPlaceByName(game.world, name);
+  if (!land || land.rank !== undefined || !places.some((place) => place.parentId === land.id)) return undefined;
+  for (let up: WorldPlace | undefined = land; up; up = places.find((each) => each.id === up!.parentId))
+    if (up.rank !== undefined) return undefined;
+  return land;
 }
 
 /** Whether the party may stand at a point (its cell crossable). */

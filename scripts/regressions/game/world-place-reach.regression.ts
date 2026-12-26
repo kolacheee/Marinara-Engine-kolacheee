@@ -16,6 +16,8 @@ import {
   worldPlaceNearest,
   worldPlaceReach,
   worldRoadPoint,
+  worldLandEntered,
+  worldLandNamed,
   worldWildSpot,
   worldRoadTo,
   worldRoadTold,
@@ -152,6 +154,30 @@ assert.ok(tested >= 1, "a big town was walked");
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The Hollow Wood", 0));
   for (const street of ["Abbey Road", "East Market", "The Railway Inn", "The high road house"])
     assert.equal(worldWildSpot({ kit, world } as never, from.at, street, 1), null, street);
+  // A whole land of the world told, and none of its places: over its edge from where the party was, never at whichever
+  // town lies nearest its middle (Sonnet Trophy playtest, 2026-12-26: a hamlet thirteen days off).
+  {
+    const game = { kit, world } as never;
+    const lands = world.places.filter((place) => worldLandNamed(game, place.name)?.id === place.id);
+    const inside = (id: string | null, land: string): boolean =>
+      !!id && (id === land || inside(world.places.find((each) => each.id === id)?.parentId ?? null, land));
+    const next = lands.find(
+      (place) =>
+        !inside(from.id, place.id) &&
+        world.places.some((each) => each.parentId === place.id && each.rank !== undefined),
+    )!;
+    const over = worldLandEntered(game, from.at, next.name, 0.03)!;
+    const gone = Math.hypot(over.x - from.at.x, over.y - from.at.y);
+    assert.ok(gone > 0 && gone < 14, `a short way out: ${gone}`);
+    assert.ok(
+      world.places.every(
+        (each) => each.rank === undefined || Math.hypot(each.at.x - over.x, each.at.y - over.y) > worldPlaceReach(each),
+      ),
+    );
+    const own = lands.find((place) => inside(from.id, place.id))!;
+    assert.deepEqual(worldLandEntered(game, from.at, own.name, 2), { x: from.at.x, y: from.at.y }, "in it already");
+    assert.equal(worldLandEntered(game, from.at, to.name, 2), null, "a town is no land");
+  }
   const days = worldRoute(world, from.id, to.id)!.days;
   const left = (at: { x: number; y: number } | null) => Math.hypot(at!.x - to.at.x, at!.y - to.at.y);
   const third = worldRoadPoint(world, from.id, to.id, days / 3);
