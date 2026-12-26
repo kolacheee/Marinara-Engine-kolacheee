@@ -11615,6 +11615,8 @@ const itemsSchema = z
       .object({ amount: z.number().int().min(1).max(1_000_000_000), unit: sheetId })
       .strict()
       .optional(),
+    /** The setting the game is played in, by world kit id. The Engine fills it in; a file leaves it out. */
+    setting: z.string().max(60).optional(),
     /** The most an item the Game Master invents may give at each rarity: the largest value of each
      *  number stat, and the largest flat bonus one of its worn or carried modifiers may add (`bonus`).
      *  The ruleset's own catalog items are its author's and are never capped. */
@@ -12715,6 +12717,9 @@ const catalogItemObjectSchema = z
     /** What it costs where no `cost` says so (Capability API 1.885), in days of plain food: a revolver is some seventy
      *  of them in 1926 and today. Priced in the money of the setting, for a ruleset that has none of its own. */
     worth: z.number().min(0.05).max(1_000_000).optional(),
+    /** The settings whose shops have it by its `worth`, by world kit id (Capability API 1.885): no rifle in a castle's
+     *  market. All of them without it. */
+    settings: z.array(sheetId).min(1).max(20).optional(),
     /** The smallest of the market's places that sells it, over any rule that would say otherwise. */
     sold: z
       .object(marketSoldShape)

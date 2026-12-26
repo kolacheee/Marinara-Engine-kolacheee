@@ -7896,7 +7896,8 @@ function carriesWorth885(value: unknown, depth = 0): boolean {
   if (Array.isArray(value)) return value.some((one) => carriesWorth885(one, depth + 1));
   const record = plainRecord(value);
   if (!record) return false;
-  if (plainRecord(record.item)?.worth !== undefined) return true;
+  const item = plainRecord(record.item);
+  if (item?.worth !== undefined || item?.settings !== undefined) return true;
   const { $comment: _comment, ...read } = record;
   return featureValues(read).some((one) => carriesWorth885(one, depth + 1));
 }
@@ -9161,6 +9162,16 @@ function capabilityPackageInstallIssueFor(
   }
   if (
     !declaresApi(885) &&
+    [cya885?.actions, cya885?.answers].some(
+      (list) =>
+        Array.isArray(list) &&
+        list.some((one) => plainRecord(plainRecord(one)?.check)?.derived !== undefined || plainRecord(one)?.when),
+    )
+  ) {
+    return 'A ruleset whose fights roll a number the sheet works out ("derived"), or offer an answer only where the sheet has it ("when"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
+  if (
+    !declaresApi(885) &&
     (cya885?.after !== undefined ||
       plainRecord(cya885?.invoke)?.fields !== undefined ||
       ["deeper", "shock", "below"].some((key) => health885?.[key] !== undefined) ||
@@ -9211,6 +9222,14 @@ function capabilityPackageInstallIssueFor(
     return 'A ruleset whose sides throw initiative together ("side") or throw none ("fixed") requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
   // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
+  if (
+    !declaresApi(885) &&
+    [plainRecord(cya885?.foes)?.creatures].some(
+      (list) => Array.isArray(list) && list.some((one) => plainRecord(one)?.settings !== undefined),
+    )
+  ) {
+    return 'A ruleset whose creatures belong to certain settings ("settings") requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
   if (!declaresApi(885) && (items870?.plainDay !== undefined || inRulesetOrCatalogs(carriesWorth885))) {
     return 'A ruleset whose items have a "worth", or that says what a day of food costs ("items.plainDay"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }

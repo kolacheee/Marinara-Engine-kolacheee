@@ -133,14 +133,16 @@ const check = z
     skills: ids.optional(),
     saves: ids.optional(),
     abilities: ids.optional(),
+    /** A number the sheet works out: a dodge, a parry (Capability API 1.885). */
+    derived: ids.optional(),
     /** The skill of the weapon in hand. */
     weapon: z.literal(true).optional(),
     bonus: whole(-20, 20).optional(),
   })
   .strict()
   .refine(
-    (one) => !!(one.skills ?? one.saves ?? one.abilities ?? one.weapon),
-    "A check names a skill, a save, an ability or the weapon",
+    (one) => !!(one.skills ?? one.saves ?? one.abilities ?? one.derived ?? one.weapon),
+    "A check names a skill, a save, an ability, a derived number or the weapon",
   );
 
 const extra = z
@@ -240,6 +242,8 @@ const answer = z
     against: z.enum(["melee", "ranged"]).optional(),
     /** Only with a weapon in hand for close fighting. */
     armed: z.literal(true).optional(),
+    /** Only where the sheet says so, above nothing: a block with a shield on the arm (Capability API 1.885). */
+    when: cyaNumberSchema.optional(),
   })
   .strict();
 
@@ -326,6 +330,8 @@ const foeCreature = z
     threat: z.number().min(0.05).max(100),
     /** Where the Overworld may have it, by habitat; anywhere without it. */
     lives: z.array(z.string().min(1).max(40)).max(12).optional(),
+    /** The settings it belongs to, by world kit id (Capability API 1.885); every setting without it. */
+    settings: z.array(cyaId).min(1).max(20).optional(),
     /** How many come together. */
     band: z.tuple([whole(1, 20), whole(1, 20)]).optional(),
     /** Too great to be met by chance. */
@@ -716,6 +722,7 @@ export function rulesetCyaIssues(
     all(known.skills, one?.skills, "skill", path);
     all(known.saves, one?.saves, "save", path);
     all(known.abilities, one?.abilities, "ability", path);
+    all(known.derived, one?.derived, "derived number", path);
   };
   const marked = (one: RulesetCyaMark | undefined, path: Array<string | number>) => {
     need(known.tracks, one?.track, "track", path);

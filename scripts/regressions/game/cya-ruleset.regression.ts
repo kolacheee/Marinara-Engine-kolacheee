@@ -35,6 +35,7 @@ const make = (doc: {
   cya: Doc;
   fields?: Doc[];
   rests?: Doc[];
+  derived?: Doc[];
 }) => {
   const abilities = Object.entries(doc.abilities).map(([id, start]) => ({
     id,
@@ -63,7 +64,7 @@ const make = (doc: {
       saves: (doc.saves ?? []).map((id) => skill(`${id}_save`, id)),
       fields: doc.fields ?? [],
       lists: doc.lists ?? [],
-      derived: [],
+      derived: doc.derived ?? [],
       live: { pools: [], tracks: [], text: [], conditions: [], states: [], ...doc.live },
     },
     rests: doc.rests ?? [],
@@ -407,6 +408,32 @@ const under = (): Doc => ({
   const wrong = under();
   wrong.live.pools[0].below = "nope";
   assert.throws(() => make(wrong as never), /nope/);
+}
+
+// ── Answers by a number the sheet works out, and one only for whoever has a shield (1.885) ──
+{
+  const offered = (shield: number) => {
+    const doc = under();
+    doc.derived = [
+      { id: "guard", label: "Guard", section, op: "sum", of: [{ const: 80 }] },
+      { id: "shield", label: "Shields", section, op: "sum", of: [{ const: shield }] },
+    ];
+    doc.cya.zones.foes = 0;
+    doc.cya.actions[0].answers = ["duck", "bar", "take"];
+    doc.cya.answers.push(
+      { id: "duck", label: "Duck", check: { derived: ["guard"] }, ties: "target" },
+      { id: "bar", label: "Bar the way", check: { derived: ["guard"] }, when: { derived: "shield" } },
+      { id: "take", label: "Take it" },
+    );
+    const found = new Set<string>();
+    playOut(table(make(doc as never), ["thug", "thug"], 4), (view) => {
+      if (view.asking?.kind === "answer") view.asking.options.forEach((one) => found.add(`${one.label} ${one.chance}`));
+      return {};
+    });
+    return [...found].sort().map((one) => one.replace(/ (?:undefined|Guard.*80.*)$/u, ""));
+  };
+  assert.deepEqual(offered(0), ["Duck", "Take it"]);
+  assert.deepEqual(offered(1), ["Bar the way", "Duck", "Take it"]);
 }
 
 // ── A sum: aspects, stress, consequences, conceding ──

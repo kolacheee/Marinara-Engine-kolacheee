@@ -41,6 +41,7 @@ small.catalogs = [
     entries: [
       { id: "revolver", label: "Service pistol", item: { category: "arm", worth: 70 } },
       { id: "knife", label: "Boot knife", item: { category: "arm", worth: 9 } },
+      { id: "ray", label: "Ray gun", item: { category: "arm", worth: 90, settings: ["space_opera"] } },
       { id: "relic", label: "Bone flute", item: { category: "arm" } },
     ],
   },
@@ -89,6 +90,18 @@ assert.equal(sold("Service pistol"), played.items!.market!.places[1]!.id);
 // The same file in our own day.
 const today = rulesetInSetting(bare, { gameWorldKit: kitOf("modern_day") });
 assert.equal(costOf(rulesetItemBook(today, entriesOf(today)), "Service pistol"), "490 dollar");
+
+// A thing of another setting has no price there, and its creatures do not walk there.
+assert.equal(costOf(book, "Ray gun"), undefined);
+const later = rulesetInSetting(bare, { gameWorldKit: kitOf("space_opera") });
+assert.ok(costOf(rulesetItemBook(later, entriesOf(later)), "Ray gun"));
+const wild = {
+  ...bare,
+  cya: { foes: { creatures: [{ id: "dog" }, { id: "robot", settings: ["space_opera"] }] } },
+} as unknown as RulesetDefinition;
+const walk = (kit: string) =>
+  rulesetInSetting(wild, { gameWorldKit: kitOf(kit) }).cya!.foes.creatures.map((one) => one.id);
+assert.deepEqual([walk("high_fantasy"), walk("space_opera")], [["dog"], ["dog", "robot"]]);
 
 // A price and a worth contradict each other, and a day's food is paid in a coin the ruleset has.
 const refused = (change: (doc: Record<string, any>) => void, words: RegExp) => {

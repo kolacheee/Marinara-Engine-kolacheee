@@ -5,17 +5,33 @@
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { gameWorldKitFromMetadata, type WorldKit } from "../../schemas/world-kit.schema.js";
 import { worldKitItems } from "./kit-items.js";
+import { WORLD_STARTER_KITS } from "./starter-kits.js";
 import { worldMealPrice } from "./supplies.js";
 
 /** The catalog the setting's goods are in. No server file holds it: its entries are in the definition itself. */
 export const RULESET_SETTING_CATALOG = "setting_goods";
 
+/** Whether something that names its settings belongs in this one. A setting of somebody's own has everything. */
+const belongs = (settings: readonly string[] | undefined, kit: string) =>
+  !settings || settings.includes(kit) || !WORLD_STARTER_KITS.some((one) => one.id === kit);
+
+/** The ruleset without the creatures of other settings: no robots in a medieval forest. */
+function withSettingCreatures(definition: RulesetDefinition, kit: WorldKit): RulesetDefinition {
+  const { cya } = definition;
+  const creatures = cya?.foes.creatures.filter((one) => belongs(one.settings, kit.id));
+  return !cya || creatures!.length === cya.foes.creatures.length
+    ? definition
+    : { ...definition, cya: { ...cya, foes: { ...cya.foes, creatures: creatures! } } };
+}
+
 /** The ruleset with the setting's money and goods in it, or the ruleset as it is. */
 export function rulesetWithSettingGoods(
-  definition: RulesetDefinition,
+  ruleset: RulesetDefinition,
   kit: WorldKit | null | undefined,
 ): RulesetDefinition {
-  if (!kit || definition.items?.currencies?.length) return definition;
+  if (!kit) return ruleset;
+  const definition = withSettingCreatures(ruleset, kit);
+  if (definition.items?.currencies?.length) return definition;
   const goods = worldKitItems(kit);
   const theirs = goods?.definition.items;
   const units = theirs?.currencies?.[0]?.units;
@@ -31,6 +47,7 @@ export function rulesetWithSettingGoods(
       currencies: theirs.currencies,
       ...(theirs.market ? { market: theirs.market } : {}),
       plainDay: { amount: Math.max(1, Math.round(worldMealPrice(kit) / smallest.value)), unit: smallest.id },
+      ...(WORLD_STARTER_KITS.some((one) => one.id === kit.id) ? { setting: kit.id } : {}),
     },
     catalogs: [
       ...(definition.catalogs ?? []),
@@ -52,7 +69,8 @@ export function rulesetInSetting(
   definition: RulesetDefinition,
   metadata: Record<string, unknown> | null | undefined,
 ): RulesetDefinition {
-  if (metadata?.gameWorldKit == null || definition.items?.currencies?.length) return definition;
+  if (metadata?.gameWorldKit == null) return definition;
+  if (definition.items?.currencies?.length && !definition.cya) return definition;
   const key = JSON.stringify(metadata.gameWorldKit);
   let settings = kept.get(definition);
   if (!settings) kept.set(definition, (settings = new Map()));

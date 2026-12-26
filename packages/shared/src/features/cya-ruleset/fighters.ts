@@ -305,14 +305,15 @@ export class CyaFighters {
       ...of("skill", check.skills),
       ...of("save", check.saves),
       ...of("ability", check.abilities),
+      ...of("derived", check.derived),
     ]
       .filter((one, at, all) => all.findIndex((other) => other.type === one.type && other.id === one.id) === at)
       .sort((a, b) => b.value - a.value);
   }
 
-  label(type: "skill" | "save" | "ability", id: string): string {
+  label(type: CyaCheckOf["type"], id: string): string {
     const { sheet } = this.definition;
-    const from = type === "skill" ? sheet.skills : type === "save" ? sheet.saves : sheet.abilities;
+    const from = { skill: sheet.skills, save: sheet.saves, ability: sheet.abilities, derived: sheet.derived }[type];
     return from.find((one) => one.id === id)?.label ?? id;
   }
 
@@ -431,7 +432,7 @@ export class CyaFighters {
 
 /** A check as somebody makes it. */
 export interface CyaCheckOf {
-  type: "skill" | "save" | "ability";
+  type: "skill" | "save" | "ability" | "derived";
   id: string;
   label: string;
   value: number;

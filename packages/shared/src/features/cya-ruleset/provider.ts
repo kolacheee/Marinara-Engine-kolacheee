@@ -851,6 +851,7 @@ export class RulesetCyaProvider implements CyaProvider {
       const answer = this.cya.answers.find((one) => one.id === id)!;
       if (answer.against && (answer.against === "ranged") !== far) continue;
       if (answer.armed && !this.strikes(target)) continue;
+      if (answer.when !== undefined && this.fighters.value(target, answer.when) <= 0) continue;
       const choices = answer.check ? this.fighters.choices(target, answer.check, this.strikes(target)) : [];
       if (!answer.check)
         options.push({ id, label: answer.label, value: -1, ...(answer.text ? { text: answer.text } : {}) });

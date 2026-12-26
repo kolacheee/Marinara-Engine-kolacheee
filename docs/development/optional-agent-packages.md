@@ -1099,6 +1099,8 @@ await api.registerRoutes(
 
 A ruleset without currencies is played with the money of the game's setting: its coins, its shop and its places come with the setting, so the same file pays in dollars in Chicago and in shillings in London. An item of such a ruleset has a `worth` in place of a `cost`: how many days of plain food it is worth. A revolver is about 70, a good knife 9, a first aid kit 5. The dearer an item is, the bigger the settlement that sells it, unless its `sold` says where. An item with neither `worth` nor `cost` is only found, never sold.
 
+An item with a `worth` may name the `settings` whose shops have it (world kit ids, such as `modern_day`), and a creature of `cya.foes` the `settings` it belongs to. Without it, every setting has them.
+
 A ruleset with currencies of its own may use `worth` too, where `items.plainDay` says what a day of plain food costs (`{ "amount": 5, "unit": "silver" }`).
 
 Install refuses either key under a declaration older than 1.885.
@@ -1118,6 +1120,8 @@ The same version adds what complete Fate and Trophy rulesets need:
   attack needs, each attack after the first with `less` dice more off, or a flat number (`adds`). A creature gives its
   own dice in `defend`. `combat.pool.onslaught` takes a number off a defense for every attack since its owner's turn.
   `combat.pool.split`, with `split` in `combat.standard`, lets a turn be split into more actions with smaller pools.
+- A check of `cya` may name `derived` numbers of the sheet (a dodge, a parry), and an answer a `when`: offered only while
+  that number is above nothing.
 - A live pool's `below` names a plain track that counts what is lost past nothing, and is paid back first. A
   `cya.health` of `how: "pool"` may say how somebody there stays up (`below`), what kinds of harm go deeper once armor
   has stopped its part (`deeper`), and what being hurt costs the next actions (`shock`).

@@ -1173,8 +1173,9 @@ function bookBreaksOn(
 /** An item priced by its `worth`, in the largest coin that says the price, two figures of it: ten shillings, not a
  *  hundred and nineteen pence. The dearer it is, the bigger the place that has it. */
 function pricedByWorth(definition: RulesetDefinition, item: RulesetCatalogItem): RulesetCatalogItem {
-  const { plainDay, currencies, market } = definition.items ?? {};
+  const { plainDay, currencies, market, setting } = definition.items ?? {};
   if (item.cost || item.worth === undefined || !plainDay) return item;
+  if (setting && item.settings && !item.settings.includes(setting)) return item;
   const units = currencies?.find((family) => family.units.some((unit) => unit.id === plainDay.unit))?.units;
   const day = units?.find((unit) => unit.id === plainDay.unit);
   if (!units || !day) return item;
