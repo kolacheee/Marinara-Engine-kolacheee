@@ -26,6 +26,7 @@ import {
   gameDungeonRoadAt,
   gameDungeonRoadEnd,
   worldLivedFolk,
+  worldChildParentId,
   worldPersonLook,
   gameWorldKitFromMetadata,
   worldEdgePiece,
@@ -460,8 +461,20 @@ export function DungeonMapView({
   const people3d = useMemo(
     () =>
       (JSON.parse(standingKey) as Array<[string, string, number, number]>).map(([id, name, x, y]) => {
-        const person = folk?.people.find((each) => each.id === id);
+        const parentId = worldChildParentId(id);
+        const person = folk?.people.find((each) => each.id === (parentId ?? id));
         const drawn = person ? figureLook(worldPersonLook(person)) : {};
+        if (parentId) {
+          const { race, skin, hairColor } = drawn;
+          const fem = femByName(name);
+          const look = {
+            kid: true,
+            ...(race ? { race } : {}),
+            ...(skin ? { skin } : {}),
+            ...(hairColor ? { hairColor } : {}),
+          };
+          return { id, x, y, sheet: personSheet(game?.kit.id, name, { ...look, fem }) ?? null };
+        }
         const worn = person && folk ? belowLook(folk.style, person.role, name, drawn.fem ?? femByName(name)) : {};
         const told = lookOf?.(name);
         // (the city knows its own people best: "a dwarf" of a grey dwarf hold is a grey dwarf)

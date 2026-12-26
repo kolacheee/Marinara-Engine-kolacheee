@@ -164,7 +164,7 @@ try {
   // The Game Master's words: the set, each area's props, the way out, where the party stands.
   const words = gameDungeonMapPromptText(kept);
   assert.match(words, /^MAP: The Old Crypt\. Crypt \(worn flagstones, stone brick walls\); area 1: stairs down/u);
-  assert.match(words, /The way out is stairs down in area 1\. The party is in area 1\.$/u);
+  assert.match(words, /The way out is stairs down in area 1\. The party is in area 1\. When your reply/u);
   assert.equal(dungeonAreaAt(kept, -5, -5), 0);
 
   // ── Through the routes, with a stand-in model ──

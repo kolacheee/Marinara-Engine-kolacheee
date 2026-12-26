@@ -464,6 +464,8 @@ import {
   gameDungeonSitesFromMetadata,
   gameDungeonSitesWith,
   gameDungeonMapPromptText,
+  gameDungeonMapInArea,
+  readGameDungeonAreaTag,
   gameDungeonSeed,
   gameDungeonSiteMap,
   gameDungeonToldText,
@@ -13700,6 +13702,23 @@ export function createGenerationRunner(
               );
             } catch (err) {
               logger.error(err, "[generate] Dungeon floor change failed for chat %s", input.chatId);
+            }
+          }
+          // The story took the party to another room of the map it is on: its figures go there too.
+          if (savedMsg?.id && chatMode === "game" && !input.impersonate && /\[(?:map|place):/iu.test(fullResponse)) {
+            try {
+              await chats.patchMetadata(
+                input.chatId,
+                (stored) => {
+                  const map = gameDungeonMapFromMetadata(stored);
+                  const area = map ? readGameDungeonAreaTag(fullResponse, map) : 0;
+                  const next = map && area ? gameDungeonMapInArea(map, area) : map;
+                  return next !== map ? { gameDungeonMap: next } : {};
+                },
+                { touchUpdatedAt: false },
+              );
+            } catch (err) {
+              logger.error(err, "[generate] Dungeon area change failed for chat %s", input.chatId);
             }
           }
           // Permanent changes and their undo record are saved only with a durable reply.

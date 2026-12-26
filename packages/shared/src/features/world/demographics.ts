@@ -314,3 +314,21 @@ export const worldYearsOf = (age: string, random: Random): number | undefined =>
   const span = YEARS[age];
   return span && span[0] + Math.floor(random() * (span[1] - span[0] + 1));
 };
+
+/** The children old enough to run about in these people's households, by the names and ages their families tell. Their
+ *  ids are read back by `worldChildParentId` (dungeon-map.ts). */
+export function worldChildrenOf(
+  people: ReadonlyArray<{ id: string; family?: string }>,
+  most = 8,
+): Array<{ id: string; name: string; years: number; parentId: string }> {
+  return people
+    .flatMap(({ id, family }) =>
+      [...(family?.split(" at home: ")[1] ?? "").matchAll(/(\p{L}[^,()]*) \((\d+)\)/gu)].flatMap(
+        ([, name, age], index) =>
+          Number(age) >= 4 && Number(age) <= 13
+            ? [{ id: `${id}-k${index}`, name: name!.trim(), years: Number(age), parentId: id }]
+            : [],
+      ),
+    )
+    .slice(0, most);
+}

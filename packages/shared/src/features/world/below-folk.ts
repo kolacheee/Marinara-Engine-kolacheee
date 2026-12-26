@@ -2,6 +2,7 @@
 // undercity with people in it). A big town may have one community down there: its people have names and hours, somebody
 // trades and somebody lets a bed. One that hides is behind a door nobody is shown until the party finds it or is told.
 // All of it comes from the world's seed, so it is there on every visit.
+import { worldChildrenOf } from "./demographics.js";
 import { worldKitArtFamily } from "./art-family.js";
 import { worldTownBelow, type WorldTownBelow } from "./below.js";
 import type { GameWorld } from "./game-world.js";
@@ -311,6 +312,7 @@ export function worldBelowFolkMap(folk: WorldBelowFolk, seed: number, id: string
     height: 34,
     rooms: PARTS[set === "warren" ? "warren" : "undercity"],
     nocturnal: folk.nocturnal,
+    children: worldChildrenOf(folk.people).map(({ id, name }) => ({ id, name })),
     people: folk.people.map((person, index) => {
       const gate = /lookout|guard|watcher/u.test(person.role);
       return {

@@ -818,7 +818,7 @@ export const gameDungeonMapSchema = z
           })
           .strict(),
       )
-      .max(48)
+      .max(72)
       .optional(),
     seed: z.number().int(),
     /** A floor of a place with several (owner 2026-11-13: separate maps per floor): which floor, of how
@@ -1079,25 +1079,56 @@ export function gameDungeonMapFromDungeon(map: DungeonMap, name: string, id: str
   };
 }
 
-/** The map with the party in the first of these rooms it has (by what a room is for), on open floor near its middle. */
-export function gameDungeonMapInRoom(map: GameDungeonMap, uses: readonly string[]): GameDungeonMap {
+/** The map with the party in this area (1-based), on open floor near its middle; as it stands when it is there already,
+ *  or the area is locked or not to be stood in. */
+export function gameDungeonMapInArea(map: GameDungeonMap, area: number): GameDungeonMap {
+  const room = map.rooms[area - 1];
+  if (!room || dungeonAreaAt(map, map.at.x, map.at.y) === area) return map;
+  if (map.locks?.some((lock) => lock.room === area - 1)) return map;
   const cells = dungeonFromGameDungeonMap(map);
+  const [cx, cy] = [room.x + room.w / 2, room.y + room.h / 2];
+  const at = Array.from({ length: room.w * room.h }, (_, n) => ({
+    x: room.x + (n % room.w),
+    y: room.y + Math.floor(n / room.w),
+  }))
+    .filter(({ x, y }) => {
+      const i = y * map.width + x;
+      return cells.ground[i] === "floor" && cells.props[i] === -1 && !cells.blocked?.has(i);
+    })
+    .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0];
+  return at ? { ...map, at } : map;
+}
+
+/** The map with the party in the first of these rooms it has, by what a room is for. */
+export function gameDungeonMapInRoom(map: GameDungeonMap, uses: readonly string[]): GameDungeonMap {
   for (const use of uses) {
-    const room = map.rooms[map.roomInfo?.findIndex((info) => info.use === use) ?? -1];
-    if (!room) continue;
-    const [cx, cy] = [room.x + room.w / 2, room.y + room.h / 2];
-    const free = Array.from({ length: room.w * room.h }, (_, n) => ({
-      x: room.x + (n % room.w),
-      y: room.y + Math.floor(n / room.w),
-    }))
-      .filter(({ x, y }) => {
-        const i = y * map.width + x;
-        return cells.ground[i] === "floor" && cells.props[i] === -1 && !cells.blocked?.has(i);
-      })
-      .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-    if (free[0]) return { ...map, at: free[0] };
+    const area = (map.roomInfo?.findIndex((info) => info.use === use) ?? -1) + 1;
+    if (area) return gameDungeonMapInArea(map, area);
   }
   return map;
+}
+
+const plainRoom = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/^the\s+/u, "")
+    .trim();
+
+/** The area a reply says the party went to on the map it is on, or 0: `[map: area="The mess"]` or its number, else a
+ *  place it names that is one of the map's rooms (Sonnet bunker playtests, 2026-12-26: the story moved to the mess hall
+ *  and the party stood at the airlock). The last one said wins. */
+export function readGameDungeonAreaTag(text: string, map: GameDungeonMap): number {
+  const named = (name: string) =>
+    (map.roomInfo?.findIndex((info) => plainRoom(info.name) === plainRoom(name)) ?? -1) + 1;
+  let area = 0;
+  for (const [, value] of text.matchAll(/\[map:\s*area\s*=\s*"?([^"\]]{1,60})"?\s*\]/giu)) {
+    const said = value!.trim();
+    const number = Number(/^(?:area\s*)?(\d{1,2})$/iu.exec(said)?.[1]);
+    area = (number ? (map.rooms[number - 1] ? number : 0) : named(said)) || area;
+  }
+  if (area) return area;
+  for (const [, name] of text.matchAll(/\[place:[^\]]*?\bname\s*=\s*"([^"]{1,80})"/giu)) area = named(name!) || area;
+  return area;
 }
 
 /** A kept map back as cells, for walking and drawing. */
@@ -1397,6 +1428,9 @@ const SITE_LINK_WORDS: Record<string, string> = {
   hole: "a collapsed floor",
 };
 
+/** Whose child somebody on the map is, by an id of `worldChildrenOf` (demographics.ts). */
+export const worldChildParentId = (id: string): string | undefined => /^(.+)-k\d+$/u.exec(id)?.[1];
+
 /** The map and where the party stands, for the Game Master. */
 export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): string {
   const cells = dungeonFromGameDungeonMap(map);
@@ -1415,7 +1449,11 @@ export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): st
     hour === undefined
       ? []
       : gameDungeonSpotsAt(map, hour).flatMap((spot) =>
-          spot.people.length ? [`${spot.name}: ${spot.people.map((person) => person.name).join(", ")}`] : [],
+          spot.people.length
+            ? [
+                `${spot.name}: ${spot.people.map((person) => `${person.name}${worldChildParentId(person.id) ? " (a child)" : ""}`).join(", ")}`,
+              ]
+            : [],
         );
   // A place of several floors: which one, and where the ways up and down are.
   const floors =
@@ -1478,7 +1516,7 @@ export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): st
         : "";
   return `MAP: ${map.name}.${floors}${planned} ${dungeonMapWords(cells)}${under}${folk} The party is ${where}${areaName(area)}${
     gameDungeonOnWayDown(map) ? ", at the way down" : gameDungeonOnWayUp(map) ? ", at the way up" : ""
-  }.${here.length ? ` Here now: ${here.join("; ")}.` : ""}`;
+  }.${map.rooms.length > 1 ? " When your reply takes the party to another area, write [map: area=N] with its number, and the party on the screen goes there." : ""}${here.length ? ` Here now: ${here.join("; ")}.` : ""}`;
 }
 
 /** A walk on the map, told to the Game Master on the next turn. */

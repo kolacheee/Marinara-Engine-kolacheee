@@ -19,10 +19,17 @@ import { worldOverworld3dData } from "../../../packages/shared/src/features/worl
 import { worldCast } from "../../../packages/shared/src/features/world/people.js";
 import { worldSiteLocks } from "../../../packages/shared/src/features/world/sites.js";
 import { withWorldStoryDungeons } from "../../../packages/shared/src/features/world/story-dungeons.js";
+import { worldChildrenOf } from "../../../packages/shared/src/features/world/demographics.js";
 import {
+  gameDungeonSpotsAt,
+  worldChildParentId,
   dungeonFromGameDungeonMap,
+  gameDungeonMapInArea,
   gameDungeonMapInRoom,
+  gameDungeonMapPromptText,
   gameDungeonMapSchema,
+  readGameDungeonAreaTag,
+  readGameDungeonTags,
 } from "../../../packages/shared/src/features/world/dungeon-map.js";
 
 // ── What makes a place one ──
@@ -87,6 +94,31 @@ const map = gameDungeonMapSchema.parse(worldHoldMap(world, hold.id, 7, "map"));
   const at = home.at.y * home.width + home.at.x;
   assert.ok(cells.ground[at] === "floor" && !cells.blocked?.has(at));
   assert.deepEqual(gameDungeonMapInRoom(map, ["nothing"]), map);
+  // The story takes them on by an area's number or its name, or by the place it names.
+  const beds = map.roomInfo!.findIndex((info) => info.use === "beds") + 1;
+  const name = map.roomInfo![beds - 1]!.name;
+  assert.equal(readGameDungeonAreaTag(`[map: area=2] They go on. [map: area=${beds}]`, map), beds);
+  assert.equal(readGameDungeonAreaTag(`[map: area="${name}"]`, map), beds);
+  assert.equal(readGameDungeonAreaTag(`[place: name="${name}" result="ok"]`, map), beds);
+  assert.equal(readGameDungeonAreaTag(`[place: name="Hollin"] [map: area=99] [map: unlock area=2]`, map), 0);
+  assert.equal(gameDungeonMapInArea(home, beds), home, "already there");
+  assert.deepEqual(readGameDungeonTags(`[map: area="${name}"]`), [], "never read as a map to go into");
+  assert.match(gameDungeonMapPromptText(map), /\[map: area=N\]/u);
+}
+// The children their families tell of are about in the hall by day and in bed by night.
+{
+  const kids = worldChildrenOf(people);
+  assert.deepEqual(
+    worldChildrenOf([{ id: "p1", family: "married to Ada, 3 children at home: Bo (12), Cy (a baby), Di (5)" }]),
+    [
+      { id: "p1-k0", name: "Bo", years: 12, parentId: "p1" },
+      { id: "p1-k1", name: "Di", years: 5, parentId: "p1" },
+    ],
+  );
+  const about = (hour: number) =>
+    gameDungeonSpotsAt(map, hour).filter((spot) => spot.people.some((person) => worldChildParentId(person.id)));
+  assert.ok(kids.length > 0 && about(12).length === kids.length && about(23).length === kids.length);
+  assert.match(gameDungeonMapPromptText(map, 12), /\(a child\)/u);
 }
 assert.deepEqual(map.lived, { settlementId: hold.id, folk: hold.id });
 assert.equal(map.style, hold.hold!.style);

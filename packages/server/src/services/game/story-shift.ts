@@ -199,7 +199,7 @@ export function storyTripDaysHeld(content: string, asked = ""): string {
 /** A stretch of time the player lets go by: "the next three weeks go by", "we spend two weeks at work". */
 const COUNT = `(a|one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})`;
 const WAIT_ASKED = new RegExp(
-  `\\b(?:(?:the|for the|over the|let the) next ${COUNT} (days?|weeks?|months?)|(?:let|have|spend|wait|skip|pass|rest) (?:for |ahead )?(?:another |the )?${COUNT} (?:more )?(days?|weeks?|months?))\\b`,
+  `\\b(?:(?:the|for the|over the|let the) next ${COUNT} (days?|weeks?|months?)|(?:let|have|spend|wait|skip|pass|rest) (?:for |ahead )?(?:another |the )?${COUNT} (?:more )?(days?|weeks?|months?)|(?:live|work|train|stay|settle in|keep (?:at it|going)|lie low|rest up|lay low|remain)(?: \\w+){0,4} for (?:another |the next )?${COUNT} (days?|weeks?|months?)|${COUNT} (days?|weeks?|months?) (?:pass|go by|slip by|roll by))\\b`,
   "giu",
 );
 /** A telling that says how far such a stretch got before something broke in on it. */
@@ -212,8 +212,7 @@ const STOPPED_SHORT =
 export function storyWaitDaysWhole(content: string, asked = ""): string {
   const waits = [...asked.matchAll(WAIT_ASKED)];
   if (waits.length !== 1) return content;
-  const [, a, unitA, b, unitB] = waits[0]!;
-  const [count, unit] = [(a ?? b)!.toLowerCase(), (unitA ?? unitB)!.toLowerCase()];
+  const [count, unit] = waits[0]!.slice(1).flatMap((part) => part?.toLowerCase() ?? []) as [string, string];
   const days =
     (Number(count) || Math.max(1, DAY_COUNTS.indexOf(count) + 1)) *
     (unit.startsWith("week") ? 7 : unit.startsWith("month") ? 30 : 1);

@@ -98,6 +98,9 @@ for (const [told, fed] of [
 // A stretch the player lets go by is told whole, unless the telling says where it stopped.
 const weeks = "The next three weeks go by in the usual routine of work; tell me how they go.";
 assert.equal(storyWaitDaysWhole('Rain, then work. [world: days="6"]', weeks), 'Rain, then work. [world: days="21"]');
+for (const said of ["I work the farm tier for two weeks.", "Two weeks go by.", "We lie low for another two weeks."])
+  assert.equal(storyWaitDaysWhole('Quiet days. [world: days="7"]', said), 'Quiet days. [world: days="14"]', said);
+assert.equal(storyWaitDaysWhole('Hm. [world: days="1"]', "We've walked for two weeks."), 'Hm. [world: days="1"]');
 for (const [told, asked] of [
   ['On the sixth day the letter comes. [world: days="6"]', weeks],
   ['Rain. [world: days="21"]', weeks],

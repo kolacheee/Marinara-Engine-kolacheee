@@ -24,6 +24,7 @@ import {
   worldBelowFolkLine,
   worldBelowFolkMap,
   worldBelowFolkNamed,
+  worldChildParentId,
   worldTownBelow,
   type GameDungeonMap,
   type GameWorld,
@@ -90,7 +91,8 @@ all.forEach((folk, index) => {
   for (const hour of [3, 9, 15, 21]) {
     const here = gameDungeonSpotsAt(map, hour);
     const names = here.flatMap((spot) => spot.people.map((person) => person.id));
-    assert.equal(names.length, folk.people.length, `${label} at ${hour}: ${names.length} people`);
+    const grown = names.filter((id) => !worldChildParentId(id));
+    assert.equal(grown.length, folk.people.length, `${label} at ${hour}: ${names.length} people`);
     assert.equal(new Set(names).size, names.length);
     for (const spot of here) assert.ok(seen.has(spot.y * map.width + spot.x), `${label}: ${spot.name} out of reach`);
   }

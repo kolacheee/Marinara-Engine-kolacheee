@@ -101,6 +101,8 @@ export function undergroundHomeMap(input: {
   height: number;
   rooms: readonly UndergroundRoom[];
   people: readonly UndergroundResident[];
+  /** Their children: about in the hall by day, in bed early. */
+  children?: ReadonlyArray<{ id: string; name: string }>;
   /** Up at dusk and in bed by day. */
   nocturnal?: boolean;
 }): GameDungeonMap {
@@ -302,11 +304,19 @@ export function undergroundHomeMap(input: {
       { spot: standIn("beds"), from: 23, to: 7 },
     ].flatMap(({ spot, from, to }) => (spot ? [{ ...spot, people, from: hour(from), to: hour(to) || 24 }] : []));
   });
+  const playing = (input.children ?? []).flatMap((child) =>
+    [
+      { spot: standIn("hall"), from: 7, to: 20 },
+      { spot: standIn("beds"), from: 20, to: 7 },
+    ].flatMap(({ spot, from, to }) =>
+      spot ? [{ ...spot, people: [child], from: hour(from), to: hour(to) || 24 }] : [],
+    ),
+  );
   return {
     ...base,
     style: style.id,
     ...(pieces.length ? { pieces } : {}),
     roomInfo: infos.map(({ name, use }) => ({ name, use })),
-    ...(spots.length ? { spots: spots.slice(0, 48) } : {}),
+    ...(spots.length ? { spots: [...spots, ...playing].slice(0, 72) } : {}),
   };
 }

@@ -2,6 +2,7 @@
 // world's own towns that happens to lie below; where the setting has such peoples or shelters but names no such place, the
 // seed puts a few on the land. A hidden one is on no map and in no list until it is found. All of it is laid over the
 // compiled world whenever it is read, as the story's dungeons are.
+import { worldChildrenOf } from "./demographics.js";
 import { worldKitArtFamily } from "./art-family.js";
 import { worldBelowFolk, type WorldBelowFolk } from "./below-folk.js";
 import { compileLinks, worldStream, worldTerrainEntries, type CompiledWorld, type WorldPlace } from "./compile.js";
@@ -388,6 +389,7 @@ export function worldHoldMap(game: GameWorld, placeId: string, seed: number, id:
       ...(big ? [room(9, "homes", [9, 12], [5, 6])] : []),
     ],
     nocturnal: folk.nocturnal,
+    children: worldChildrenOf(folk.people).map(({ id, name }) => ({ id, name })),
     people: folk.people.map((person, index) => {
       const own = WORK.find(([words]) => words.test(person.role))?.[1];
       const works = (["head", "hall", "inn"] as const)[index] ?? own ?? (big ? "homes" : "hall");
