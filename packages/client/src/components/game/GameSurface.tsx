@@ -15557,7 +15557,13 @@ function GameSurfaceComponent({
                         weatherEffects: weatherEffectsEnabled,
                       };
                       return (
-                        <Suspense fallback={null}>
+                        <Suspense
+                          fallback={
+                            <div className="absolute inset-0 grid place-items-center bg-[#0b0c10] text-sm text-white/70">
+                              {t(townShown ? "game.town3d.building" : "game.overworld3d.building")}
+                            </div>
+                          }
+                        >
                           {townShown ? (
                             <Hd2dTownView
                               chatId={view.chatId}

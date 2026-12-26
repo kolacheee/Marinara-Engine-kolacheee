@@ -1096,6 +1096,16 @@ export function Hd2dTownView({
     >
       <style>{SCENE_CSS}</style>
       <div ref={hostRef} className="hd2d-host" />
+      {/* said from the first moment: the scene's own words come only once its code is loaded, and a reload stood on a
+          black screen for seconds (Sonnet army playtest, 2026-12-26) */}
+      {!ready && !failed && (
+        <div className="hd2d-busy">
+          <span className="flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t("game.town3d.building")}
+          </span>
+        </div>
+      )}
       {ready && (
         <GamePlaces
           title={t("game.hud.fastTravel")}
