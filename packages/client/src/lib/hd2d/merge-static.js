@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 const still = (o) => o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !o.customDepthMaterial && o.geometry.attributes.normal && [].concat(o.material).every((m) => m.isMeshStandardMaterial && !m.transparent);
 const shared = new Map(), LIFT = 4;   // colours are stored at a quarter: a tint may brighten its texture past 1
-const keyOf = (m) => [m.map ? m.map.id : 0, Math.round(m.roughness * 5), Math.round(m.metalness * 5), m.flatShading ? 1 : 0, m.side, m.alphaTest, m.emissiveMap ? m.emissiveMap.id : 0, m.emissive.getHex() && m.emissiveIntensity ? m.emissive.getHex() + '*' + m.emissiveIntensity : 0].join();
+const keyOf = (m) => [m.map ? m.map.id : 0, Math.round(m.roughness * 5), Math.round(m.metalness * 5), m.flatShading ? 1 : 0, m.side, m.alphaTest, m.emissiveMap ? m.emissiveMap.id : 0, m.emissive.getHex() && m.emissiveIntensity ? m.emissive.getHex() + '*' + m.emissiveIntensity : 0, ...[m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap].map((t) => (t ? t.id : 0))].join();
 function materialFor(m) { const k = keyOf(m); if (shared.has(k)) return shared.get(k); const c = m.clone(); c.color.setScalar(LIFT); c.vertexColors = true; c.roughness = Math.round(m.roughness * 5) / 5; c.metalness = Math.round(m.metalness * 5) / 5; shared.set(k, c); return c; }
 
 /** Merge every still mesh under `root`, except inside the groups in `skip`, into meshes added to `into` (whose frame they take). */
