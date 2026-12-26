@@ -1,4 +1,4 @@
-import { gameNoncombatants, gamePartySize, storyPartyNames } from "./experience-companions.service.js";
+import { gameNoncombatants, gamePartySize, storyPartyNames, storyWorldFacts } from "./experience-companions.service.js";
 import { gameMapMetaAfterTravel } from "./map-position.service.js";
 import {
   activeGamePartyCards,
@@ -45,6 +45,8 @@ import {
   rollRulesetLootTable,
   rulesetCombatRoller,
   storyPartyOf,
+  storySeasonAt,
+  type StoryScript,
   storyPlaceSeasons,
   storyTownSpots,
   WORLD_TOWN_SPOT_MAX,
@@ -2392,19 +2394,24 @@ export function createOverworld(db: DB) {
     const carts = companyCartsHere(companyFromMetadata(meta), id).filter((cart) => !cart.trip).length;
     // Where the story waits for the party in its streets.
     const story = gameStoryFromMetadata(meta, world);
+    const spotsNow = async (story: StoryScript) => {
+      const replies = await gameRepliesBefore(db, chatId);
+      const state = storyState(story, readStoryLedger(replies.all));
+      const present = worldPresent(world, replies.ledger);
+      const party = storyPartyOf(
+        world,
+        story,
+        storyPartyNames(meta),
+        gamePartySize(meta, await gameNoncombatants(db, chatId, meta)),
+        {
+          ...storyWorldFacts(meta, present),
+          season: storySeasonAt(story, state.seasons, world, id, present.day).season,
+        },
+      );
+      return storyTownSpots(story, world, state, id, party);
+    };
     const storySpots = story?.events.some((event) => event.when.on === "step" && event.when.place === id)
-      ? storyTownSpots(
-          story,
-          world,
-          storyState(story, readStoryLedger((await gameRepliesBefore(db, chatId)).all)),
-          id,
-          storyPartyOf(
-            world,
-            story,
-            storyPartyNames(meta),
-            gamePartySize(meta, await gameNoncombatants(db, chatId, meta)),
-          ),
-        )
+      ? await spotsNow(story)
       : [];
     return { town: { ...found.town, at: found.at, visit: found.visit, hd2d, homes, carts, storySpots } };
   };

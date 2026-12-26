@@ -75,7 +75,7 @@ const input: StoryScriptInput = {
       main: true,
       after: ["bell"],
       steps: [{ text: "Hang the clapper.", done: { on: "gm" } }],
-      fails: { on: { on: "flags" }, if: [{ flag: "late", is: "=", value: true }] },
+      fails: [{ on: { on: "flags" }, if: [{ flag: "late", is: "=", value: true }] }],
     },
     {
       id: "friend",
@@ -89,7 +89,7 @@ const input: StoryScriptInput = {
 };
 const checked = checkStoryScript(game, input);
 assert.ok(checked.ok, JSON.stringify(checked));
-assert.equal(storyCapabilityMinor(checked.story), 879);
+assert.equal(storyCapabilityMinor(checked.story), 887);
 // Kept as written, played as flags and events.
 const meta = { gameStory: checked.story };
 assert.equal(gameStoryWritten(meta, game)!.quests.length, 3);

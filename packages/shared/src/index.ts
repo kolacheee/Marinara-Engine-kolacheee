@@ -185,7 +185,7 @@ export * from "./features/world/battlefield-maps.js";
 export * from "./features/world/share-files.js";
 export * from "./features/world/experience-file.js";
 export * from "./features/world/story.js";
-export { storyAsPlayed, storyQuestFlag } from "./features/world/story-quests.js";
+export { storyAsPlayed, storyQuestAfter, storyQuestFlag, storyQuestSteps } from "./features/world/story-quests.js";
 export * from "./features/world/experience-people.js";
 export * from "./features/world/experience-rulesets.js";
 export * from "./features/world/dungeon-map.js";

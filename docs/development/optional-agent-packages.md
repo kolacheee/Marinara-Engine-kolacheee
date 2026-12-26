@@ -88,6 +88,22 @@ town, tripped when the party comes `near` it (2 cells when left out). `setMarks`
 companion in an Experience's people file needs no sheet: the game makes them a card when they join. An Experience with a
 spot's `near` or a companion without a sheet declares 1.886.
 
+A quest can run out of time. `limit: { hours }` (of the game's clock) or `limit: { turns }` (of the Game Master's replies) on
+a quest counts from when it begins, and on a step from when it is the step to do; the quest fails when it is over, and the
+quest log shows what is left. `fails` lists other ways it fails, `onFail` what happens whichever way, and `onBegin`, a step's
+`do` and `reward` what happens as it begins, moves on and is done. `after` takes `{ quest, is: "failed" }` or `"over"` for a
+quest that follows a lost one. An event of the script waits the same way with `{ on: "lasts", hours }` or `{ on: "lasts",
+turns }`: it happens once its conditions have held that long. An Experience with any of these declares 1.887.
+
+From 1.888 a step can be `optional` (open until the quest is over), open `together` with the step before it, or have to
+happen so many `times` (with `gm`, the Game Master counts). `outcomes` are other ways a quest is done, each with its own
+`title` and `do` in place of `reward`; `after` names one with `{ quest, is: "done", outcome }`. `drop: true` lets the
+player give the quest up in the quest log, which is failing it, and `again: { hours, lost? }` lets it be taken on again.
+Actions can `take` an item, `earn` (`{ amount: "12 silver" }`) and add to a sheet's number
+(`{ sheet: { field, by } }`, experience points). Conditions can read the world: `{ hours: { from, to } }`,
+`{ season, is }`, `{ standing: "<group>", is, value }` (-100 to 100) and `{ item, is, count }`. An Experience with any of
+these declares 1.888.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file

@@ -2,6 +2,7 @@
 // party's bars, the keys, and the list of places. The story's own window is GameNarration's; it takes `StoryKey` from here.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import type { StoryTimeLeft } from "@marinara-engine/shared";
 import { Eye, MapPin, Menu, MessageSquare, ScrollText, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
@@ -18,6 +19,7 @@ import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./menu/game-m
 import { useRulesetMembers } from "../../hooks/use-ruleset-members";
 import { memberBars, type MemberBar } from "./menu/member-bars";
 import { Key } from "./menu/parts";
+import { QuestTimeLeft } from "./QuestLog";
 import { MemberPortrait, PartyFigure } from "./menu/PartyFigure";
 import "../../styles/game-hud.css";
 
@@ -74,7 +76,7 @@ export function GameHudPlace({ place, weather, time }: { place?: string; weather
 }
 
 /** Top right: the quest the party follows and what to do next. Opens the journal. */
-export function GameHudQuest({ quest }: { quest?: { name: string; next?: string } }) {
+export function GameHudQuest({ quest }: { quest?: { name: string; next?: string; left?: StoryTimeLeft } }) {
   const box = useRef<HTMLButtonElement>(null);
   const shown = !!quest;
   // the view's own buttons stand below it, however many lines it takes (--gm-quest-foot in game-hud.css)
@@ -107,6 +109,7 @@ export function GameHudQuest({ quest }: { quest?: { name: string; next?: string 
     >
       <b>{quest.name}</b>
       {quest.next ? <span>{quest.next}</span> : null}
+      {quest.left ? <QuestTimeLeft left={quest.left} /> : null}
     </button>
   );
 }

@@ -1886,7 +1886,16 @@ const capabilityPackageManifestBaseSchema = z
 //        it, a building's rooms (`drawRooms`, `rooms` of `world/view` with a `building`) and a person (`drawPerson`); an
 //        Engine without it leaves the function out. A story's step may say how `near` a spot of a town it waits, and a
 //        companion may come without a sheet; an Experience with either declares 1.886. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 886 } as const);
+// 1.887: a story's event may wait until its conditions have held for so many `hours` or `turns` (`lasts`). A quest and each
+//        of its steps may have a `limit` counted from when it begins, several ways to fail (`fails` is a list now), and
+//        actions of its own as it begins (`onBegin`), as a step is done (`do`) and as it fails (`onFail`); and it may wait
+//        for another quest to have failed or to be over. An Experience with any of these declares 1.887. No permission.
+// 1.888: a quest's step may be `optional`, open `together` with the one before it, or have to happen so many `times`; a
+//        quest may have other `outcomes`, each with its own reward, be given up (`drop`) and be taken on `again`. A story
+//        may `take` an item, pay (`earn`) and add to a sheet's number for good (`sheet` with a `field`), and its
+//        conditions may read the hour, the season, a group's `standing` and what the party carries (`item`). An
+//        Experience with any of these declares 1.888. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 888 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
