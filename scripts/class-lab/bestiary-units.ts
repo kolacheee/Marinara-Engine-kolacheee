@@ -16,6 +16,14 @@ import {
   marinaraPickReasons,
 } from "../../packages/server/src/services/game/marinara-director.service.js";
 import { appendFileSync, mkdirSync } from "node:fs";
+import { assignCombatTactics } from "../../packages/shared/src/features/combat-ai.js";
+import {
+  createCyaMarinaraFight,
+  cyaMarinaraProvider,
+  setCyaMarinaraExplain,
+  type CyaMarinaraProfile,
+} from "../../packages/shared/src/features/cya-marinara/index.js";
+import { startCya } from "../../packages/shared/src/features/cya-combat/engine.js";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -342,6 +350,60 @@ export function playFight(
     lost: victory || stalled ? (max - left) / Math.max(1, max) : 1,
     downed: s.party.filter((u) => u.hp <= 0).length,
     rounds: s.round,
+  };
+}
+
+/**
+ * The same fight in Choose Your Action (LAB_STYLE=cya): the CYA loop on Marinara's rules, the Engine's combat AI on both
+ * sides as in `playFight` (the party keeps a steady stance and uses no openings or talk; foes answer as their family
+ * does), with the AI's reasons kept the same way.
+ */
+export function playFightCya(party: MarinaraFighter[], foes: MarinaraFighter[], seed: number, label = ""): PlayedFight {
+  const profiles: Record<string, CyaMarinaraProfile> = {};
+  for (const f of [...party, ...foes]) {
+    const hints =
+      f.side === "enemy" && f.familyId
+        ? marinaraFoeAiHints(f.familyId, marinaraRandom(`${seed}:${f.id}:temperament`))
+        : undefined;
+    const unit = marinaraCombatant(f, hints ? { aiHints: hints } : {});
+    profiles[f.id] = { ...unit, tactics: assignCombatTactics(unit, seed) } as CyaMarinaraProfile;
+  }
+  const reasons: string[] = [];
+  setCyaMarinaraExplain((state, unitId, ranking) => {
+    const text = marinaraPickReasons(
+      { fighters: (state.data!.marinara as { fighters: MarinaraFighter[] }).fighters } as never,
+      unitId,
+      ranking,
+    );
+    if (text) reasons.push(`R${state.round} ${text}`);
+  });
+  const start = createCyaMarinaraFight({
+    id: `cya${seed}`,
+    seed,
+    fighters: [...party.map((f) => structuredClone(f)), ...foes.map((f) => structuredClone(f))],
+    playerRuns: [],
+    profiles,
+  });
+  const done = startCya(cyaMarinaraProvider, start);
+  setCyaMarinaraExplain(null);
+  const fighters = (done.data!.marinara as { fighters: MarinaraFighter[] }).fighters;
+  const ours = fighters.filter((f) => f.side === "party");
+  const max = ours.reduce((sum, f) => sum + f.maxHp, 0);
+  const left = ours.reduce((sum, f) => sum + Math.max(0, f.hp), 0);
+  const victory = done.outcome?.kind === "won";
+  const stalled = !done.outcome;
+  appendFileSync(
+    REASON_LOG,
+    gzipSync(
+      `${[`=== cya fight ${seed}${label ? ` ${label}` : ""}: ${party.map((f) => f.name).join(", ")} vs ${foes.map((f) => `${f.name} L${f.level}`).join(", ")} -> ${done.outcome?.kind ?? "none"}, round ${done.round}`, ...reasons].join("\n")}\n`,
+    ),
+  );
+  return {
+    victory,
+    stalled,
+    lost: victory || stalled ? (max - left) / Math.max(1, max) : 1,
+    downed: ours.filter((f) => f.hp <= 0).length,
+    rounds: done.round,
   };
 }
 
