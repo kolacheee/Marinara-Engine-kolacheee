@@ -11,6 +11,7 @@ import {
   worldKitFile,
   worldSnapshot,
 } from "@marinara-engine/shared";
+import { waitForPickerWindow } from "./character-picker.js";
 import { wizardNextButton, wizardStepTitle } from "./game-wizard-steps.js";
 import { downloadExport } from "./export-save.js";
 import { seedUIState, seedClassicLayout } from "./ui-state-fixture.js";
@@ -101,6 +102,7 @@ async function mountWizard(page: Page, testInfo: TestInfo): Promise<Locator> {
   });
   const wizard = page.locator('[data-component="GameSetupWizard"]');
   await expect(wizard).toBeVisible();
+  await waitForPickerWindow(page.getByRole("dialog", { name: "New Game", exact: true }));
   return wizard;
 }
 

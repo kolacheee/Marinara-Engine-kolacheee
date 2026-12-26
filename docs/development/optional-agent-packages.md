@@ -272,7 +272,9 @@ installed list or scraping its own import URL.
 Capability API 1.11 adds a combat seam to the `game-surface` capability props. `combatActive`
 reports the instant the built-in combat UI actually mounts — unlike `chatMeta.gameActiveState`,
 the GM's narrative scene state, which lags the flip and can say "combat" without any encounter
-existing — and `combatStyle` carries the effective style (`classic` or `tactical`).
+existing — and `combatStyle` carries the effective style (`classic`, `tactical` or, since 1.878,
+`narrated`). A `narrated` game has no combat UI, so `combatActive` stays false there and the GM's
+scene state says whether a fight is on; `requestCombat()` starts one without an encounter.
 `requestCombat()` asks the Engine to generate an encounter through the exact pass the manual
 Start Combat button uses, minus the confirm dialog, since the Experience's own interface already
 expressed the intent; the Engine's generation pass still decides what the encounter is.
@@ -1070,7 +1072,7 @@ await api.registerRoutes(
 - A path the package first registered with `registerPrivilegedRoutes` in the same Engine run keeps the admin check until the Engine restarts, because Fastify keeps the hooks of a route's first registration.
 - It is a soft seam. An Engine before 1.869 ignores `media` and keeps the admin check, so the file loads only where the package's other routes work.
 
-### Capability API 1.879: a ruleset's world rules
+### Capability API 1.880: a ruleset's world rules
 
 A ruleset definition may have `world`: what the game asks of the world itself in an Overworld game. Every part is optional and belongs to no one system.
 
@@ -1080,7 +1082,7 @@ A ruleset definition may have `world`: what the game asks of the world itself in
 - `secret`: something towns must not notice, from 0 to 10 in each town, with stages the Game Master plays and days until a step is forgotten. The Game Master writes `[world: breach="small|open|grave" …]` and `[world: cover="…" …]`.
 - `court`: who rules a town out of sight. The ruler, offices, houses, districts and neutral ground are drawn from the world's seed, and the story keeps the party's standing (`court`) and favors (`boon`).
 
-Install refuses a definition with `world` under a declaration older than 1.879.
+Install refuses a definition with `world` under a declaration older than 1.880.
 
 ### Capability API 1.877: a server file for phones
 
@@ -1856,7 +1858,7 @@ Pixelforge's Experience tab writes it. Every key is optional, and the player may
 - `genre` and `tone`: 1 to 12 names each, at most 60 characters, no commas. Joined, each list stays within 200 characters.
 - `difficulty`: `Casual`, `Normal`, `Hard` or `Brutal`.
 - `rating`: `sfw` or `nsfw`.
-- `combatStyle`: `classic` or `tactical`.
+- `combatStyle`: `classic`, `tactical` or `narrated` (1.878).
 - Text limits: `setting` 4,000 characters, `language` 100, `playerGoals` and `preferences` 2,000, `gameSpecialInstructions` 2,000, `artStylePrompt` 500.
 
 `intro` is the Game Master's intro message (1.339), with the same rules as a story script's `intro`

@@ -59,6 +59,7 @@ import {
   rulesetCardItems,
   rulesetStartingGearTakenBy,
   rulesetReadsItems,
+  narratedFightOn,
   rulesetCombatStyle,
   gameDungeonMapFromMetadata,
   GAME_LOOT_GIVEN_LINE,
@@ -2643,7 +2644,7 @@ function GameSurfaceComponent({
       ? (chatMeta.gameMapPack as { packageId: string }).packageId
       : null;
   const mapPackQuery = useExperienceMapPack(mapPackId);
-  // Its own art for the 3D scenes (1.878), told before they mount.
+  // Its own art for the 3D scenes (1.879), told before they mount.
   useLayoutEffect(() => assetPacksOfGame(mapPackId), [mapPackId]);
   // Its creature packs (Capability API 1.344): the game's fights draw from them before the library's.
   const mapPackCreatures = useMemo(() => mapPackQuery.data?.creatures ?? [], [mapPackQuery.data]);
@@ -3376,6 +3377,12 @@ function GameSurfaceComponent({
   const [combatMechanics, setCombatMechanics] = useState<CombatMechanic[]>([]);
   const [combatDialogueCues, setCombatDialogueCues] = useState<CombatDialogueCue[]>([]);
   const [combatPinnedStyle, setCombatPinnedStyle] = useState<GameCombatStyle | null>(null);
+  // A narrated fight may start and end in one reply, so there the reply's last [state:] counts.
+  const fightsNarratedRef = useRef(false);
+  const parseTurnTags = useCallback(
+    (content: string) => parseGmTags(content, { lastState: fightsNarratedRef.current }),
+    [],
+  );
   // Scene fields captured from the /encounter/init blueprint. Threaded into the
   // tactical combat UI (environment palette + formation) and used to auto-generate
   // a battlefield background. Set alongside combatParty; cleared with it.
@@ -5133,7 +5140,7 @@ function GameSurfaceComponent({
     // Re-extract interactive tags (choices, QTE, encounters) from the latest message
     // so they survive unmount/remount and page refresh.
     if (isRestoredRef.current) {
-      const tags = parseGmTags(latestAssistantMsg.content);
+      const tags = parseTurnTags(latestAssistantMsg.content);
       const suppressInteractiveCommands = interruptedInteractiveCommandKeysRef.current.has(
         interactiveCommandKey(activeChatId, latestAssistantMsg.id),
       );
@@ -5170,6 +5177,7 @@ function GameSurfaceComponent({
     hasCombatResultAfterMessage,
     handlePartyChangeCommands,
     useMusicDjPlayerMusic,
+    parseTurnTags,
   ]);
 
   // Restore party dialogue from the last [party-chat] message on page load
@@ -5688,7 +5696,7 @@ function GameSurfaceComponent({
         // This browser keeps the reset too (segmentStorageKey).
       });
 
-    const tags = parseGmTags(msg.content);
+    const tags = parseTurnTags(msg.content);
     const directAddressMode = latestAssistantDirectAddressMode;
     const suppressInteractiveCommands = interruptedInteractiveCommandKeysRef.current.has(
       interactiveCommandKey(activeChatId, msg.id),
@@ -6680,10 +6688,10 @@ function GameSurfaceComponent({
   const skipSceneAnalysis = useCallback(() => {
     const msg = latestAssistantMsgRef.current;
     if (!msg?.content) return;
-    const tags = parseGmTags(msg.content);
+    const tags = parseTurnTags(msg.content);
     setSceneAnalysisFailed(false);
     applyInlineTagsRef.current?.(tags, getScopedAssetMap(), msg);
-  }, [getScopedAssetMap]);
+  }, [getScopedAssetMap, parseTurnTags]);
 
   /** Retry failed image/NPC avatar generation. */
   const requestAssetGeneration = useCallback(
@@ -7615,7 +7623,7 @@ function GameSurfaceComponent({
     if (!msg?.content) return;
 
     const assets = getScopedAssetMap();
-    const tags = parseGmTags(msg.content);
+    const tags = parseTurnTags(msg.content);
     const sceneAnalysisState: GameActiveState =
       tags.combatEncounter || tags.stateChange === "combat"
         ? "combat"
@@ -7732,6 +7740,7 @@ function GameSurfaceComponent({
     sidecarReady,
     useSpotifyGameMusic,
     localizeUi,
+    parseTurnTags,
   ]);
 
   const sendMessage = useCallback(
@@ -9816,8 +9825,12 @@ function GameSurfaceComponent({
   );
   // A style the game's ruleset leaves out (`combat.styles`, 1.379) plays as the first it lists; a fight
   // already pinned keeps its own.
+  // A narrated fight's save holds no party to restore, so its own pin is read off the metadata too: in a
+  // room the server makes it.
+  const savedNarratedFight = narratedFightOn(chatMeta);
   const effectiveCombatStyle: GameCombatStyle = resolveCombatStyle(
     combatPinnedStyle ??
+      (savedNarratedFight ? "narrated" : null) ??
       rulesetCombatStyle(
         gameRuleset.status === "ok" ? gameRuleset.definition : null,
         (chatMeta.gameCombatStyle as GameCombatStyle | undefined) ??
@@ -9828,7 +9841,10 @@ function GameSurfaceComponent({
   // The practice bout (fork): over the game while it is open, on a copy of the party. Not in a shared room, whose
   // players have one fight between them.
   const practiceStyle =
-    combatSetupConfig?.combatDirector === true && !sheetBase?.roomId && isBuiltInCombatStyle(effectiveCombatStyle)
+    combatSetupConfig?.combatDirector === true &&
+    !sheetBase?.roomId &&
+    isBuiltInCombatStyle(effectiveCombatStyle) &&
+    effectiveCombatStyle !== "narrated"
       ? effectiveCombatStyle
       : null;
   const practiceOpen = usePracticeStore((state) => state.open) && practiceStyle !== null;
@@ -9837,6 +9853,18 @@ function GameSurfaceComponent({
     return () => usePracticeStore.setState({ available: false, open: false });
   }, [activeChatId, practiceStyle]);
   const combatStyleSurface = getCombatStyle(effectiveCombatStyle);
+  // Narrated: the Game Master tells fights in the story. The scene's state says one is on; no battle
+  // screen opens and nothing is generated for it.
+  const fightsNarrated = effectiveCombatStyle === "narrated";
+  fightsNarratedRef.current = fightsNarrated;
+  const inNarratedFight = gameState === "combat" && (combatPinnedStyle === "narrated" || savedNarratedFight);
+  // It is over when the state leaves combat, whoever changed it.
+  useEffect(() => {
+    if (combatPinnedStyle !== "narrated" || gameState === "combat") return;
+    combatStyleStartedMessageIdRef.current = null;
+    setCombatPinnedStyle(null);
+    setCombatStartMessageId(null);
+  }, [combatPinnedStyle, gameState]);
   // A style that keeps its own state (#8109) counts as an active fight while it says so.
   const combatStyleActive = useSyncExternalStore(
     combatStyleSurface.subscribe ?? subscribeNever,
@@ -9897,7 +9925,7 @@ function GameSurfaceComponent({
   // music. The player's own music source wins, and their volumes and mute apply as to any music.
   const experienceMusic = mapPackQuery.data?.music;
   const experienceTrack = experienceMusic
-    ? combatUiActive && experienceMusic.combat
+    ? (combatUiActive || inNarratedFight) && experienceMusic.combat
       ? experienceMusic.combat
       : (storyJournalQuery.data?.music ?? null)
     : null;
@@ -10037,7 +10065,7 @@ function GameSurfaceComponent({
   // its creation render's closure. messageId rides latestAssistantMsgRef.
   const combatSeamRef = useRef({ combatUiActive: false, concluded: false, replayActive: false });
   useEffect(() => {
-    combatSeamRef.current.combatUiActive = combatUiActive;
+    combatSeamRef.current.combatUiActive = combatUiActive || inNarratedFight;
     combatSeamRef.current.concluded = (chatMeta.gameSessionStatus as string) === "concluded";
     combatSeamRef.current.replayActive = replayActive;
   });
@@ -10655,6 +10683,11 @@ function GameSurfaceComponent({
   );
 
   useEffect(() => {
+    // A narrated fight has nobody on a screen to put them on, and the next battle is another fight.
+    if (fightsNarrated) {
+      setQueuedCombatStatuses(null);
+      return;
+    }
     if (!queuedCombatStatuses || gameState !== "combat" || !combatParty || !combatEnemies) return;
     if (
       interruptedInteractiveCommandKeysRef.current.has(
@@ -10677,7 +10710,7 @@ function GameSurfaceComponent({
     }
     appliedCombatStatusMessageIdsRef.current.add(queuedCombatStatuses.messageId);
     setQueuedCombatStatuses(null);
-  }, [activeChatId, queuedCombatStatuses, gameState, combatParty, combatEnemies]);
+  }, [activeChatId, queuedCombatStatuses, gameState, combatParty, combatEnemies, fightsNarrated]);
 
   useEffect(() => {
     if (!queuedEncounter || !latestAssistantMsg?.id) return;
@@ -10686,6 +10719,12 @@ function GameSurfaceComponent({
       interruptedInteractiveCommandKeysRef.current.has(interactiveCommandKey(activeChatId, queuedEncounter.messageId))
     ) {
       setQueuedEncounter(null);
+      return;
+    }
+    // Narrated opens no battle for a legacy [combat:] tag either: it starts the fight as [state: combat] does.
+    if (fightsNarrated) {
+      setQueuedEncounter(null);
+      setQueuedCombatGeneration({ messageId: queuedEncounter.messageId, notify: true });
       return;
     }
     if (pendingEncounter || combatUiActive) return;
@@ -10703,6 +10742,7 @@ function GameSurfaceComponent({
     latestAssistantMsg?.id,
     pendingEncounter,
     combatUiActive,
+    fightsNarrated,
     isStreaming,
     scenePreparing,
     assetGenerationBlocksScene,
@@ -11045,6 +11085,15 @@ function GameSurfaceComponent({
       setCombatGenerationError(null);
       return;
     }
+    // Narrated: the fight starts as soon as the reply is in, over a battle's setup that was ready or
+    // failed before the player chose it. One already on (a reload, a repeated tag) is not started again.
+    if (fightsNarrated) {
+      if (isStreaming || combatGenerationPending || gameRuleset.status === "loading") return;
+      setCombatGenerationError(null);
+      if (inNarratedFight) setQueuedCombatGeneration(null);
+      else generateCombatStateForMessage(queuedCombatGeneration.messageId, queuedCombatGeneration.notify);
+      return;
+    }
     if (pendingEncounter || combatUiActive || combatGenerationPending || combatGenerationError) return;
     if (preparedCombatState?.messageId === queuedCombatGeneration.messageId) return;
     // The setup reads the saved reply, not the scene: it starts as soon as the reply is in, while the
@@ -11065,7 +11114,10 @@ function GameSurfaceComponent({
     combatGenerationPending,
     combatGenerationError,
     combatUiActive,
+    fightsNarrated,
+    gameRuleset.status,
     generateCombatStateForMessage,
+    inNarratedFight,
     isStreaming,
     latestAssistantMsg?.id,
     pendingEncounter,
@@ -11077,7 +11129,7 @@ function GameSurfaceComponent({
     if (!queuedCombatGeneration || !latestAssistantMsg?.id) return;
     if (queuedCombatGeneration.messageId !== latestAssistantMsg.id) return;
     if (!preparedCombatState || preparedCombatState.messageId !== queuedCombatGeneration.messageId) return;
-    if (pendingEncounter || combatUiActive) return;
+    if (pendingEncounter || combatUiActive || fightsNarrated) return;
     if (isStreaming || scenePreparing || assetGenerationBlocksScene || directionsPlaying) return;
     if (latestNarrationText && !narrationDone) return;
 
@@ -11109,6 +11161,7 @@ function GameSurfaceComponent({
     combatUiActive,
     directionsPlaying,
     effectiveCombatStyle,
+    fightsNarrated,
     isStreaming,
     latestAssistantMsg?.id,
     latestNarrationText,
@@ -11325,7 +11378,9 @@ function GameSurfaceComponent({
   // The narration renders these buttons only when the props are supplied, so withholding them beats
   // hiding: no dead button, and no way to reach the Classic flow underneath the surface.
   const classicInventoryOpener = activeExperienceChrome?.providesInventory ? undefined : () => setInventoryOpen(true);
-  const classicCombatStarter = activeExperienceChrome?.providesCombat ? undefined : handleRequestManualCombatStart;
+  // Narrated has no battle to set up either: the player starts one by writing it.
+  const classicCombatStarter =
+    activeExperienceChrome?.providesCombat || fightsNarrated ? undefined : handleRequestManualCombatStart;
 
   // Engine state handed to the surface slot, recomputed per turn so the surface tracks streaming and
   // new messages. Builds nothing unless the surface is mounted, so a Classic game never pays for it.
@@ -16024,7 +16079,7 @@ function GameSurfaceComponent({
 
                       const directedCombatStyle = rulesetFightDefinition
                         ? ("ruleset" as const)
-                        : isBuiltInCombatStyle(effectiveCombatStyle)
+                        : isBuiltInCombatStyle(effectiveCombatStyle) && effectiveCombatStyle !== "narrated"
                           ? effectiveCombatStyle
                           : null;
                       const combatSurfaceContext: CombatSurfaceContext = {

@@ -197,6 +197,24 @@ assert.deepEqual(
   portableSprites,
   "compatible PNG metadata must carry the character sprite set",
 );
+// The Title / comment of the card's row is the only one an export sends (#11584).
+const staleTitleSource = { name: "Title", extensions: { marinara: { comment: "Stale", retained: true } } };
+const exportedMarinara = (comment?: string | null) =>
+  buildCompatibleCharacterExport(staleTitleSource, [], { comment }).data.extensions.marinara;
+const exportedBy = "marinara-engine";
+assert.deepEqual(exportedMarinara("Modern AU version"), { comment: "Modern AU version", retained: true, exportedBy });
+assert.deepEqual(
+  exportedMarinara(""),
+  { retained: true, exportedBy },
+  "an empty title is not written, nor a stale one",
+);
+assert.deepEqual(exportedMarinara(), { retained: true, exportedBy });
+assert.equal(staleTitleSource.extensions.marinara.comment, "Stale", "the export does not change the stored card");
+assert.deepEqual(
+  buildCompatibleCharacterExport({ name: "Plain", extensions: {} }).data.extensions.marinara,
+  { exportedBy },
+  "a card without a title or sprites carries only the export marker",
+);
 const importedSpriteCard = structuredClone(compatibleSpriteCard) as unknown as Record<string, unknown>;
 assert.deepEqual(
   takeEmbeddedMarinaraSprites(importedSpriteCard),

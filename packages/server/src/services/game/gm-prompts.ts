@@ -85,7 +85,7 @@ export interface GmPromptContext {
   playerIsParty?: boolean;
   gmCharacterCard: string | null;
   difficulty: string;
-  /** "classic" (menu combat) or "tactical" (grid battle). Absent = classic. */
+  /** "classic" (menu combat), "tactical" (grid battle) or "narrated" (no battle screen). Absent = classic. */
   combatStyle?: string;
   /** Bounded summary of the accepted generated battlefield for later narration. */
   tacticalBattlefieldContext?: string;
@@ -727,6 +727,10 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   if (ctx.combatStyle === "tactical") {
     gameBlockLines.push(
       `- Combat style: tactical grid-battle. Battles resolve in a dedicated tactical UI (movement, terrain, forecasts); narrate the aftermath from the battle report and do not resolve the tactics yourself in prose.`,
+    );
+  } else if (ctx.combatStyle === "narrated") {
+    gameBlockLines.push(
+      `- Combat style: narrated. There is no battle screen: tell every fight in your narration, from what the player writes they do, and decide the outcomes yourself.`,
     );
   }
   gameBlockLines.push(`</game>`);
@@ -1969,6 +1973,7 @@ export function buildGmFormatReminder(
     | "hudWidgets"
     | "turnNumber"
     | "gameActiveState"
+    | "combatStyle"
     | "sessionNumber"
     | "gameTime"
     | "map"
@@ -2081,6 +2086,7 @@ export function buildGmFormatReminder(
   const boundariesReminder = gameContentBoundariesReminder(ctx.contentBoundaries ?? []);
   const T = part === "whole" || part === "turn";
   const splitTurn = part === "turn";
+  const narratedFights = ctx.combatStyle === "narrated";
   const lines: string[] = [];
   const normalizedLanguage = normalizePromptLanguage(ctx.language);
   // One-request dice (#6215). Everything this gates is additive: with the switch
@@ -2532,7 +2538,7 @@ export function buildGmFormatReminder(
               : []),
             ...(ctx.ruleset?.items?.lootTables?.length
               ? [
-                  `- [loot: table="id" who="Name"] - when the party finds a hoard, searches the fallen or is rewarded, instead of adding the items yourself. The Engine rolls the ruleset's table and puts what it drops into the bags as an add would (who="..." for one character's), and the answer says what dropped: narrate exactly that. Tables: ${promptLootTables(ctx.ruleset.items.lootTables)}. A won fight already dropped its own loot, which the combat result lists: never roll a table for it again.`,
+                  `- [loot: table="id" who="Name"] - when the party finds a hoard, searches the fallen or is rewarded, instead of adding the items yourself. The Engine rolls the ruleset's table and puts what it drops into the bags as an add would (who="..." for one character's), and the answer says what dropped: narrate exactly that. Tables: ${promptLootTables(ctx.ruleset.items.lootTables)}.${narratedFights ? "" : " A won fight already dropped its own loot, which the combat result lists: never roll a table for it again."}`,
                 ]
               : []),
           ]),
@@ -2543,7 +2549,7 @@ export function buildGmFormatReminder(
             `- [map: found name="Name" kind="cave|dungeon|station" near="Known place" way="north" days="1"] - in the same reply when the story, a quest, a rumour or a map tells of such a place out in the land that the world does not list, also when somebody only speaks of it in passing (this tag, not [world: fact="place"]): the Engine puts it on the party's map, and they can travel there. near is a settlement or place the world has; way (a compass direction) and days (on foot from there, "0.1" for an hour or two) only when you say them. Call it by that same name from then on, and open it with [map: kind=... name="Name"] when they go in. A village, town or city the world does not list goes on the map the same way, with its size: kind="settlement" size="..."; use the settlements the world has whenever one fits, and never name a new one for a quarter or a landing of a town.`,
           ]
         : []),
-      `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. If you're planning to use [state: combat], this one ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. When the player attacks somebody, that fight happens: tell how it breaks out and end the turn with [state: combat]. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight.`,
+      `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ${narratedFights ? "Use [state: combat] when a fight starts, and another state when it ends. When the player attacks somebody, that fight happens. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight." : "If you're planning to use [state: combat], this one ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. When the player attacks somebody, that fight happens: tell how it breaks out and end the turn with [state: combat]. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight."}`,
       `- [reputation: npc="Name" action="helped"] - when an NPC's tracked stance changes because of what happened. When two tracked people share a name, add the one you mean: id="..." as listed.`,
       STORY_PLOT_INSTRUCTION,
       `- ${PARTY_HELD_PROMPT}`,
@@ -2700,7 +2706,7 @@ export function buildGmFormatReminder(
   const experienceGmVerbs = normalizePromptTextList(ctx.experienceGmVerbs);
   if (S && experienceGmVerbs.length > 0) lines.push(...experienceGmVerbs);
 
-  if (T && ctx.gameActiveState === "combat") {
+  if (T && ctx.gameActiveState === "combat" && !narratedFights) {
     lines.push(
       ``,
       `COMBAT GM ADJUDICATION:`,

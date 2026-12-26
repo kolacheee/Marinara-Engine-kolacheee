@@ -17734,7 +17734,7 @@ const rulesetDefinitionBaseSchema = z
       .strict()
       .optional(),
     rests: z.array(restSchema).max(12).default([]),
-    /** What it asks of the Engine's world map and its clock (Capability API 1.879): hunting, the deadly sun, a
+    /** What it asks of the Engine's world map and its clock (Capability API 1.880): hunting, the deadly sun, a
      *  secret to keep, a town's hidden court. Absent when it asks nothing. */
     world: rulesetWorldSchema.optional(),
     gm: gmSchema,
@@ -19455,10 +19455,13 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     def.combat?.styles &&
     !def.combat.styles.some((id) => (BUILT_IN_GAME_COMBAT_STYLES as readonly string[]).includes(id))
   ) {
-    issue(["combat", "styles"], "List classic or tactical too, for a client that has none of the other styles");
+    issue(
+      ["combat", "styles"],
+      "List classic or tactical too (or narrated), for a client that has none of the other styles",
+    );
   }
 
-  // World rules (1.879): every id they name is one of the ruleset's own.
+  // World rules (1.880): every id they name is one of the ruleset's own.
   if (def.world) {
     const at = (...path: Array<string | number>) => ["world", ...path];
     const { clock, daylight, feeding } = def.world;

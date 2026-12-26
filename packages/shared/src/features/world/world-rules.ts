@@ -1,4 +1,4 @@
-// What a ruleset asks of the world (its `world`, Capability API 1.879), worked out: which hours the clock passed, what
+// What a ruleset asks of the world (its `world`, Capability API 1.880), worked out: which hours the clock passed, what
 // daylight does, how noticed a secret is, and who sits in a town's hidden court. No system is named here: a vampire's
 // Masquerade, a werewolf's Veil and a crew's Heat are the same rules with other words.
 import type { RulesetWorld, RulesetWorldHour, RulesetWorldWho } from "../../schemas/ruleset-world.schema.js";

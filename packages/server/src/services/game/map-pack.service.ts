@@ -600,7 +600,7 @@ export async function checkMapPack(input: MapPackCheckInput): Promise<MapPackChe
     pack.music || audio ? 345 : 0,
     pack.people ? experiencePeopleMinor(pack.people) : 0,
     rulesets.length ? 355 : 0,
-    mapPack.art?.length ? 878 : 0,
+    mapPack.art?.length ? 879 : 0,
     storyCosts ? 359 : 0,
     overlayTracks ? 367 : 0,
     pack.dungeons?.length || pack.worlds.some((world) => world.world.edits?.maps?.some((map) => map.words)) ? 357 : 0,

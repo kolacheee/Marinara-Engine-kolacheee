@@ -222,7 +222,7 @@ const capabilityPackageManifestBaseSchema = z
                   .min(1)
                   .max(8)
                   .optional(),
-                /** Its own art for the 3D Overworld, towns and interiors (Capability API 1.878): asset packs used while
+                /** Its own art for the 3D Overworld, towns and interiors (Capability API 1.879): asset packs used while
                  *  a game of it is open, before the player's own. */
                 art: z
                   .array(
@@ -1845,15 +1845,20 @@ const capabilityPackageManifestBaseSchema = z
 //        place. scripts/build-package-phone-server.mjs makes it from the same source. A computer verifies it like every
 //        other file and never loads it; a phone leaves a server without one off. Not a soft seam: an older Engine
 //        refuses the key, so a package that ships one declares 1.877. No permission.
-// 1.878: a story script's `quests`: each with its start, steps, reward, failing, the quests it comes after, whether it is
+// 1.878: `narrated` is a third built-in combat style (#11583): no battle screen, no encounter and no ruleset fight; the
+//        Game Master tells the fight in the story. A ruleset's `combat.styles` may list it as its only built-in style,
+//        an Experience's `setup.defaults.combatStyle` may name it, and the game surface may read it as `combatStyle`:
+//        `combatActive` then stays false, and `requestCombat()` starts the fight with no encounter. An older Engine
+//        refuses that list and those defaults, so a package with either declares 1.878. No permission.
+// 1.879: a story script's `quests`: each with its start, steps, reward, failing, the quests it comes after, whether it is
 //        part of the main questline and whose companion quest it is; and its `companions`, who start with the party. An
 //        Experience's map pack may ship asset packs (`mapPack.art`, .assetpack.json files declared as assets), drawn in
-//        the 3D scenes while a game of it is open. An older Engine refuses the keys, so whatever has any declares 1.878.
+//        the 3D scenes while a game of it is open. An older Engine refuses the keys, so whatever has any declares 1.879.
 //        No permission.
-// 1.879: a ruleset's `world`: what it asks of the world map and its clock (rests played as the sun rises or sets, who the
+// 1.880: a ruleset's `world`: what it asks of the world map and its clock (rests played as the sun rises or sets, who the
 //        sun harms, hunting for a pool, a secret the world may notice, a town's hidden court). An older Engine refuses the
-//        key, so a ruleset that has it declares 1.879. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 879 } as const);
+//        key, so a ruleset that has it declares 1.880. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 880 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
@@ -1998,11 +2003,11 @@ export const capabilityPackageManifestSchema = z
           message: "A map pack's creature packs require capabilityApi 1.344 or newer",
         });
       }
-      if (mapPack.art && (!api || api.major !== 1 || api.minor < 878)) {
+      if (mapPack.art && (!api || api.major !== 1 || api.minor < 879)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["contributions", "gameSurface", "mapPack", "art"],
-          message: "A map pack's art requires capabilityApi 1.878 or newer",
+          message: "A map pack's art requires capabilityApi 1.879 or newer",
         });
       }
       for (const [path, at] of files) {
@@ -2059,6 +2064,13 @@ export const capabilityPackageManifestSchema = z
           code: z.ZodIssueCode.custom,
           path: ["contributions", "gameSurface", "setup", "defaults"],
           message: "Experience setup defaults require capabilityApi 1.372 or newer",
+        });
+      }
+      if (setup.defaults?.combatStyle === "narrated" && (!api || api.major !== 1 || api.minor < 878)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["contributions", "gameSurface", "setup", "defaults", "combatStyle"],
+          message: "The narrated combat style requires capabilityApi 1.878 or newer",
         });
       }
     }
@@ -2646,7 +2658,11 @@ export type StampedCapabilityCatalog = Omit<CapabilityCatalog, "packages"> & {
   /** Starter kits from the published store sidecar; packages not in the catalog are dropped. */
   kits?: CapabilityStoreKit[];
 };
-export type InstalledCapabilityPackage = z.infer<typeof installedCapabilityPackageSchema>;
+export type InstalledCapabilityPackage = z.infer<typeof installedCapabilityPackageSchema> & {
+  /** Only in the installed list the Engine answers, never stored: an iPhone keeps this package's code off, since it did
+   *  not download it from the official catalog itself (#11634). */
+  notDownloadedHere?: true;
+};
 export type PackagedAgentDefinition = z.infer<typeof packagedAgentDefinitionSchema>;
 
 export interface CapabilityPackageUpdate {

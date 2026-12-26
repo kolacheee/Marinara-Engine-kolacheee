@@ -416,6 +416,7 @@ import {
   storyFightBroken,
   storyFightOutcome,
   storyState,
+  gameCombatStyleInPlay,
   storyTurn,
   storyTurnPromptText,
   gameIntroFor,
@@ -1184,7 +1185,12 @@ import {
   submittedRoomTurn,
   resolveSkillCheckTagsInContent,
 } from "../game/skill-check-resolution.service.js";
-import { loadRulesetRegistry, resolveGameRuleset, type ResolvedGameRuleset } from "../game/ruleset-registry.service.js";
+import {
+  gameTellsFights,
+  loadRulesetRegistry,
+  resolveGameRuleset,
+  type ResolvedGameRuleset,
+} from "../game/ruleset-registry.service.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
 import {
   buildGameSkillModifierView,
@@ -2693,6 +2699,7 @@ export function createGenerationRunner(
                   added: present.places,
                   day: present.day,
                   fight: storyFightOutcome(replies.player),
+                  narratedFights: await gameTellsFights(chatMeta),
                   broke: storyFightBroken(replies.player),
                   playerName: personaName,
                   // Who of the world travels with the party (its tracked people), and what the player
@@ -6749,6 +6756,7 @@ export function createGenerationRunner(
             hudWidgets: gmCtx.hudWidgets,
             turnNumber: gameTurnNumber,
             gameActiveState: gameActiveState as import("@marinara-engine/shared").GameActiveState,
+            combatStyle: gmCtx.combatStyle,
             sessionNumber,
             gameTime,
             map: gameMap,
@@ -6963,7 +6971,11 @@ export function createGenerationRunner(
           );
         }
 
-        const rosterPrompt = roomRosterPrompt();
+        const rosterPrompt = roomRosterPrompt(
+          chatMode === "game" &&
+            gameCombatStyleInPlay(chatMeta, turnGameRuleset?.status === "ok" ? turnGameRuleset.definition : null) ===
+              "narrated",
+        );
         if (rosterPrompt) finalMessages.push({ role: "system", content: rosterPrompt });
 
         if (chatMode === "conversation" && !conversationScopesAwarenessToResponder) {

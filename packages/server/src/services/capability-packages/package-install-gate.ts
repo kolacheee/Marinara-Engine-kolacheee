@@ -9092,9 +9092,9 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(873) && items870?.supplies !== undefined) {
     return 'A ruleset with supplies ("items.supplies") requires schemaVersion 2 and capabilityApi 1.873 or newer';
   }
-  // World rules, 1.879: a strict key on the ruleset, which only the ruleset itself writes.
-  if (!declaresApi(879) && plainRecord(ruleset)?.world !== undefined) {
-    return 'A ruleset with world rules ("world") requires schemaVersion 2 and capabilityApi 1.879 or newer';
+  // World rules, 1.880: a strict key on the ruleset, which only the ruleset itself writes.
+  if (!declaresApi(880) && plainRecord(ruleset)?.world !== undefined) {
+    return 'A ruleset with world rules ("world") requires schemaVersion 2 and capabilityApi 1.880 or newer';
   }
   // Builder grant chains, 1.871: strict keys on a catalog entry's grants, inline or in a catalog file.
   if (!declaresApi(871) && inRulesetOrCatalogs(carriesGrantChains871)) {
@@ -9112,6 +9112,17 @@ function capabilityPackageInstallIssueFor(
   // Extra targets spaced out, 1.874: a strict key on a catalog entry's mechanics, in catalog files too.
   if (!declaresApi(874) && inRulesetOrCatalogs(carriesTargetsStepsEvery874)) {
     return 'A ruleset whose entry spaces out its extra targets ("targetsPerCostStepsEvery") requires schemaVersion 2 and capabilityApi 1.874 or newer';
+  }
+  // Narrated as the only built-in style a ruleset lists, 1.878: an older Engine knows only classic and tactical.
+  const styles878 = plainRecord(plainRecord(ruleset)?.combat)?.styles;
+  if (
+    !declaresApi(878) &&
+    Array.isArray(styles878) &&
+    styles878.includes("narrated") &&
+    !styles878.includes("classic") &&
+    !styles878.includes("tactical")
+  ) {
+    return "A ruleset whose only built-in combat style is narrated requires schemaVersion 2 and capabilityApi 1.878 or newer";
   }
   // A recovery DC off the sheet, a rescue, first aid on the dying, spared wounds and up to 320 fields, 1.876.
   if (!declaresApi(876) && (carriesManyFields876(ruleset) || inRulesetOrCatalogs(carriesDyingDetails876))) {

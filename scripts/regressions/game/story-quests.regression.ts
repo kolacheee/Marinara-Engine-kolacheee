@@ -89,7 +89,7 @@ const input: StoryScriptInput = {
 };
 const checked = checkStoryScript(game, input);
 assert.ok(checked.ok, JSON.stringify(checked));
-assert.equal(storyCapabilityMinor(checked.story), 878);
+assert.equal(storyCapabilityMinor(checked.story), 879);
 // Kept as written, played as flags and events.
 const meta = { gameStory: checked.story };
 assert.equal(gameStoryWritten(meta, game)!.quests.length, 3);

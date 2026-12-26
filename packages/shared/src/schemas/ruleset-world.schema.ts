@@ -1,5 +1,5 @@
 // ──────────────────────────────────────────────
-// What a ruleset asks of the world itself (Capability API 1.879; the owner, 2026-12-26: "build the things for
+// What a ruleset asks of the world itself (Capability API 1.880; the owner, 2026-12-26: "build the things for
 // V20 as well as anything missing for other popular TTRPG"). All of it is optional and belongs to no one system:
 //
 //   clock      what happens to a sheet as the sun rises or sets: a vampire's nightly blood, motes at dawn

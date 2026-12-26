@@ -1,4 +1,4 @@
-// A ruleset's world rules (Capability API 1.879; the owner, 2026-12-26: "build the things for V20"): the clock plays its
+// A ruleset's world rules (Capability API 1.880; the owner, 2026-12-26: "build the things for V20"): the clock plays its
 // hours on the sheets, the sun harms those it harms, somebody goes out to feed, and a town keeps its secret and court.
 // 5e's own file plays the vampire here: nothing below belongs to one system.
 import assert from "node:assert/strict";

@@ -1,3 +1,4 @@
+import { waitForPickerWindow } from "./character-picker.js";
 import { chooseConnection } from "./connection-picker.js";
 import { openGame } from "./game-ruleset-fight-fixture.js";
 import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
@@ -83,6 +84,7 @@ async function mountWizard(page: Page, testInfo: TestInfo): Promise<Locator> {
   });
   const wizard = page.locator('[data-component="GameSetupWizard"]');
   await expect(wizard).toBeVisible();
+  await waitForPickerWindow(page.getByRole("dialog", { name: "New Game", exact: true }));
   await chooseConnection(page, wizard.locator("[data-connection-value]").first(), "wizard-connection");
   return wizard;
 }
@@ -268,6 +270,7 @@ for (const action of ["selection", "reset"] as const) {
       await openGame(page, chat.id);
       const wizard = page.locator('[data-component="GameSetupWizard"]');
       await expect(wizard).toBeVisible({ timeout: 40_000 });
+      await waitForPickerWindow(page.getByRole("dialog", { name: "New Game", exact: true }));
       await setupStep(wizard, "Game Master");
       await wizard.getByRole("button", { name: "GM voice: nova" }).click();
       if (action === "selection") {
@@ -316,6 +319,7 @@ test("switching unfinished games opens the new campaign's GM voice", async ({ pa
     await openGame(page, first.id);
     const wizard = page.locator('[data-component="GameSetupWizard"]');
     await expect(wizard.getByText(/This game's last setup is filled in/)).toBeVisible({ timeout: 40_000 });
+    await waitForPickerWindow(page.getByRole("dialog", { name: "New Game", exact: true }));
     await setupStep(wizard, "Game Master");
     await expect(wizard.getByText("GM voice: nova")).toBeVisible();
     // Warm the destination cache so that a loading screen cannot unmount the previous wizard for us.
@@ -327,6 +331,7 @@ test("switching unfinished games opens the new campaign's GM voice", async ({ pa
       useChatStore.getState().setActiveChatId(row.id);
     }, second);
     await expect(wizard.getByText(/This game's last setup is filled in/)).toBeVisible();
+    await waitForPickerWindow(page.getByRole("dialog", { name: "New Game", exact: true }));
     await setupStep(wizard, "Game Master");
     await expect(wizard.getByText("GM voice: Automatic (alloy)")).toBeVisible();
   } finally {
