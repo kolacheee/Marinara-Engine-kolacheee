@@ -176,6 +176,7 @@ function kept(unit: Combatant): Partial<Combatant> {
 /** A place's roster as the fight's foes: named as the setting names them, lettered where they repeat. */
 function placeBriefs(foes: readonly MarinaraEncounterFoe[], setting: MarinaraBestiarySetting): MarinaraFoeBrief[] {
   const names = foes.map((foe) => {
+    if (foe.name) return foe.name;
     const family = marinaraEnemyFamily(foe.familyId);
     return (family && marinaraEnemyName(family, setting, foe.level)) ?? foe.familyId;
   });

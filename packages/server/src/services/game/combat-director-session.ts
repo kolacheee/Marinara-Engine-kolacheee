@@ -154,11 +154,10 @@ import { readPersonaFields } from "@marinara-engine/shared";
 import { loadBestiary, loadFightCatalogs, proposedSheetLists } from "./combat-director-catalogs.js";
 import {
   dungeonFightEndPatch,
-  dungeonFoesHere,
+  dungeonHeldHere,
   rulesetDungeonOpponents,
-  dungeonSiteHere,
   dungeonSiteReplies,
-  gameDay,
+  type GameDungeonFight,
 } from "./dungeon-spawns.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import {
@@ -1096,7 +1095,7 @@ export function createCombatDirectorSessions(
         // In a held area of a site it is whoever stands there; won, the area is cleared.
         const siteHere =
           !wild && meta.gameRuleset && meta.gameDungeonMap
-            ? dungeonSiteHere({
+            ? dungeonHeldHere({
                 meta,
                 setup: setup as Record<string, unknown>,
                 world: await loadGameWorld(db, input.chatId, meta),
@@ -1108,7 +1107,7 @@ export function createCombatDirectorSessions(
         if (meta.gameRuleset)
           await chats.patchMetadata(
             input.chatId,
-            { gameDungeonFight: inSite?.fight ?? null },
+            { gameDungeonFight: storyInSite && inSite?.fight.foe ? null : (inSite?.fight ?? null) },
             { touchUpdatedAt: false },
           );
         if (inSite && !storyInSite && resolved?.status === "ok")
@@ -1178,20 +1177,19 @@ export function createCombatDirectorSessions(
         // cards and the opponents by tier, in a Classic fight of a game without a ruleset.
         let marinara: MarinaraFightStart | null = null;
         // A fight in a dungeon area is fought by the area's own foes (dungeon spawns), never the setup's.
-        let dungeonFight: { key: string; area: number } | null = null;
+        let dungeonFight: GameDungeonFight | null = null;
         if (setup.marinaraClasses === true && input.style !== "ruleset" && !meta.gameRuleset) {
           const storyFight = !!(await latestStoryFight(db, input.chatId, meta));
-          const site = dungeonSiteHere({
+          const holders = dungeonHeldHere({
             meta,
             setup: setup as Record<string, unknown>,
             world: await loadGameWorld(db, input.chatId, meta),
             replies: await dungeonSiteReplies(db, input.chatId, meta),
           });
-          const holders = site ? dungeonFoesHere(site, gameDay(meta)) : null;
           // A story's own fight keeps the foes it wrote; won where the area's holders stand, it clears the area
           // all the same (Codex play 9: the objective done, the site never counted cleared).
           const held = storyFight ? null : holders;
-          if (site && holders) dungeonFight = { key: site.key, area: holders.area.area };
+          if (holders && !(storyFight && holders.placed)) dungeonFight = holders.fight;
           // Reserves posted to a place join a fight that breaks out there, beside the party (plan item 8); never in a
           // dungeon, where nobody waits. Their own cards carry their level, XP and wounds.
           const called = meta.gameDungeonMap
@@ -1224,7 +1222,7 @@ export function createCombatDirectorSessions(
               bonds,
               input.party.map((member) => member.name),
             ),
-            ...(held ? { placeFoes: held.foes } : {}),
+            ...(held?.foes.length ? { placeFoes: held.foes } : {}),
             gameId: input.chatId,
             classic: await marinaraCardClassicByName(
               db,
@@ -1312,6 +1310,15 @@ export function createCombatDirectorSessions(
           await chats.patchMetadata(
             input.chatId,
             { gameDungeonFight: dungeonFight ?? null },
+            { touchUpdatedAt: false },
+          );
+        } else if (!meta.gameRuleset && meta.gameDungeonMap) {
+          // A game without either: the foes a maker placed on the map are gone once beaten all the same.
+          const holders = dungeonHeldHere({ meta, setup: setup as Record<string, unknown>, world: null });
+          const story = holders && !!(await latestStoryFight(db, input.chatId, meta));
+          await chats.patchMetadata(
+            input.chatId,
+            { gameDungeonFight: holders && !story ? holders.fight : null },
             { touchUpdatedAt: false },
           );
         }

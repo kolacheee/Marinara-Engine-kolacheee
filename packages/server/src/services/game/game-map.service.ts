@@ -91,8 +91,8 @@ import { createChatsStorage } from "../storage/chats.storage.js";
 import { createConnectionsStorage } from "../storage/connections.storage.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
 import {
-  dungeonCatchOnPath,
-  dungeonGuardMarks,
+  dungeonFoeMarks,
+  dungeonMetPatch,
   dungeonPlanContext,
   dungeonSiteHere,
   dungeonSiteReplies,
@@ -453,23 +453,45 @@ export function createGamePlaces(db: DB) {
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
     const meta = parseMeta(chat.metadata);
     const map = gameDungeonMapFromMetadata(meta);
-    // Where the holders keep their posts (dungeon spawns; owner 2026-11-13: their guards show on the map,
-    // squatters stay hidden until the party walks in on them).
-    const site = map
-      ? dungeonSiteHere({
+    // Everybody hostile on the map, for it to draw and walk (owner 2026-12-26: enemies are seen, and touch the party to
+    // start a fight).
+    const foes = map
+      ? await dungeonFoeMarks({
           meta,
           setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
           world: await loadGameWorld(db, chat.id, meta),
           replies: await dungeonSiteReplies(db, chat.id, meta),
         })
-      : null;
-    return { map, walk: gameDungeonWalkFromMetadata(meta), guards: site ? dungeonGuardMarks(site, gameDay(meta)) : [] };
+      : [];
+    return { map, walk: gameDungeonWalkFromMetadata(meta), foes };
+  };
+
+  /** Foes the player saw coming have reached the party: it stands where they did, and the fight is with them. */
+  const meetDungeonFoes = async (chatId: string, body: { map: string; foe: string; x: number; y: number }) => {
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const held = await partyHeld(db, chatId);
+    if (held) return held;
+    const before = parseMeta(chat.metadata);
+    const marks = await dungeonFoeMarks({
+      meta: before,
+      setup: before.gameSetupConfig as Record<string, unknown> | undefined,
+      world: await loadGameWorld(db, chatId, before),
+      replies: await dungeonSiteReplies(db, chatId, before),
+    });
+    let met: ReturnType<typeof dungeonMetPatch> = null;
+    await chats.patchMetadata(chatId, (fresh) => {
+      met = dungeonMetPatch(fresh, marks, body);
+      return met?.patch ?? {};
+    });
+    const done = met as ReturnType<typeof dungeonMetPatch>;
+    if (!done) return new GameRouteRefusal(409, { error: "Nobody like that is on this map." });
+    return { map: done.map, name: done.name };
   };
 
   const walkDungeonMap = async (chatId: string, body: z.infer<typeof gameRouteMapWalkBodySchema>) => {
     const chats = createChatsStorage(db);
-    // Who holds the place (dungeon spawns): walking in on them stops the walk where they catch the party,
-    // and the fight starts there (owner 2026-11-16: enemies catching up with the party start combat).
     const chat = await chats.getById(chatId);
     const held = await partyHeld(db, chatId);
     if (held) return held;
@@ -487,7 +509,6 @@ export function createGamePlaces(db: DB) {
         : null;
     let path: Array<{ x: number; y: number }> | null = null;
     let minutes = 0;
-    let met: { area: number; name: string } | undefined;
     let wandering: { key: string; state: GameDungeonSiteState } | undefined;
     let walk: GameDungeonWalk | undefined;
     let time: GameTime | undefined;
@@ -496,7 +517,8 @@ export function createGamePlaces(db: DB) {
       unlocked: string[];
       found?: string;
       trap?: { area: number; dc: number; what?: string };
-      met?: { area: number; name: string };
+      /** Somebody new is about: the map's foes are to be asked for again. */
+      stirred?: true;
     } = {
       unlocked: [],
     };
@@ -511,44 +533,31 @@ export function createGamePlaces(db: DB) {
       }
       path = dungeonPath(cells, kept.at, body);
       if (!path) throw Object.assign(new Error("There is no way there."), { statusCode: 400 });
-      // Into a room where foes are: they catch the party on its first step inside (not in the room it set
-      // out from, which it may have fled a fight in).
-      if (here && here.key && here.map.id === kept.id) {
-        let caught = dungeonCatchOnPath(here, kept, path, gameDay(fresh));
-        // Nobody on the way: some of who lives here may come through where the walk ends.
-        const end = dungeonAreaNumberAt(kept, path.at(-1)!);
-        const area = here.areas.find((each) => each.area === end);
-        if (!caught && !kept.road && area && end !== dungeonAreaNumberAt(kept, kept.at)) {
-          const state = dungeonWanderers(
-            area,
-            here.areas,
-            here.site,
-            here.setting,
-            gameDungeonSitesFromMetadata(fresh)[here.key] ?? here.state,
-            gameDay(fresh),
-            Math.random(),
-          );
-          caught = state && dungeonCatchOnPath({ ...here, state }, kept, path, gameDay(fresh));
-          if (caught && state) wandering = { key: here.key, state };
-        }
-        if (caught) {
-          path = path.slice(0, caught.step + 1);
-          met = { area: caught.area, name: caught.name };
-        }
-      }
       // A planned building: rooms walked into are seen, keys open locks, a hidden trap stops the walk.
       const walked = kept.hand ? { unlocked: [], ...madeDungeonWalk(kept, path) } : siteWalk(kept, path);
       path = walked.path;
-      // A trap sprung before the foes were reached stops the walk short of them.
-      if (met && walked.path.length < path.length) met = undefined;
-      if (!met) wandering = undefined;
+      // Where the walk ends nobody stands: some of who lives here may come through, seen on the map like the rest.
+      const end = here && here.key && here.map.id === kept.id ? dungeonAreaNumberAt(kept, walked.map.at) : 0;
+      const area = end && !kept.road ? here!.areas.find((each) => each.area === end) : undefined;
+      if (area && end !== dungeonAreaNumberAt(kept, kept.at)) {
+        const state = dungeonWanderers(
+          area,
+          here!.areas,
+          here!.site,
+          here!.setting,
+          gameDungeonSitesFromMetadata(fresh)[here!.key] ?? here!.state,
+          gameDay(fresh),
+          Math.random(),
+        );
+        if (state) wandering = { key: here!.key, state };
+      }
       // Close by a hidden way in, the party notices it.
-      const found = !met && kept.gate && gameDungeonNoticesGate(kept, path) ? kept.gate : undefined;
+      const found = kept.gate && gameDungeonNoticesGate(kept, path) ? kept.gate : undefined;
       step = {
         unlocked: walked.unlocked,
         ...(found ? { found: found.name } : {}),
         ...(walked.trap ? { trap: walked.trap } : {}),
-        ...(met ? { met } : {}),
+        ...(wandering ? { stirred: true } : {}),
       };
       const pending = gameDungeonWalkFromMetadata(fresh);
       const before = pending?.map === kept.id ? pending : undefined;
@@ -583,6 +592,8 @@ export function createGamePlaces(db: DB) {
       return {
         gameDungeonMap: map,
         gameDungeonWalk: walk,
+        // Away again from whoever had reached it.
+        gameDungeonMet: null,
         gameTime: time,
         ...(wandering
           ? {
@@ -949,6 +960,7 @@ export function createGamePlaces(db: DB) {
     visitTown,
     readDungeonMap,
     walkDungeonMap,
+    meetDungeonFoes,
     leaveDungeonMap,
     takeDungeonStairs,
     enterDungeonMap,

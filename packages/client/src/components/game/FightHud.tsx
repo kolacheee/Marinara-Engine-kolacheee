@@ -281,7 +281,8 @@ export function FightMenu({
 /** What is on somebody: a short word each, with its turns. */
 export function FightStatuses({ combatant }: { combatant: Combatant }) {
   const { t } = useTranslation();
-  const m = combatant.marinara;
+  // What a foe was told to be, before the Engine has made a fighter of it, is no sheet yet.
+  const m = combatant.marinara?.statuses ? combatant.marinara : undefined;
   const words = m
     ? [
         ...m.statuses.map((one) => ({

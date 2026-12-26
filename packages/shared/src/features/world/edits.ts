@@ -8,6 +8,7 @@
 // place has is refused with the reason), and again when its world is read: one that does not fit (written
 // around the editor's route) is not applied at all, so a stored layer never makes a world unreadable or
 // breaks what the check keeps (one name per place).
+import { worldMapFoesSchema } from "./dungeon-foe-schema.js";
 import { worldMapHasThings, worldMapThingShapes } from "./made-dungeon.js";
 import { z } from "zod";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
@@ -392,6 +393,8 @@ export const worldEditsSchema = z
               .optional(),
             /** Its locked doors, hidden traps and chests (Capability API 1.889, made-dungeon.ts). */
             ...worldMapThingShapes,
+            /** Its foes, the way each walks and how far it sees (Capability API 1.890, dungeon-foes.ts). */
+            foes: worldMapFoesSchema.optional(),
           })
           .strict(),
       )
@@ -423,9 +426,10 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
+  if (edits?.maps?.some((map) => map.foes?.length)) return 890;
   if (edits?.maps?.some(worldMapHasThings)) return 889;
   if (
     towns.some(

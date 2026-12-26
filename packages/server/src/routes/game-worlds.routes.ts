@@ -8,6 +8,8 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import {
+  marinaraBestiaryNames,
+  marinaraWorldBestiarySetting,
   WORLD_GENERATOR_VERSION,
   WORLD_SHARE_FILE_MAX_BYTES,
   checkStoryScript,
@@ -498,6 +500,15 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
 
   // The world's own setting: its groups, past, peoples, cultures, faiths, places held outside nature, war and
   // feasts. Only a library world's: a game under way keeps those it began with, and its story changes them.
+
+  // GET /creatures?kit=&family=: the Engine's own creatures of a setting, for the enemies a maker puts on a map.
+  app.get("/creatures", { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } }, async (req) => {
+    const { kit, family } = z
+      .object({ kit: z.string().max(80).default(""), family: z.string().max(40).default("") })
+      .parse(req.query);
+    const setting = marinaraWorldBestiarySetting(kit, family);
+    return { creatures: setting ? marinaraBestiaryNames(setting) : [] };
+  });
 
   app.get<{ Params: { id: string } }>(
     "/:id/world/setting",

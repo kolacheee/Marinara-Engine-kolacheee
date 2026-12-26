@@ -26,6 +26,7 @@ import { culverts, dressTunnels, furnish, growths, underLook, wallLamp } from '.
 import { landLook, landWalls } from './land.js';
 import { namedProp } from './prop-words.js';
 import { mergeStill } from '../hd2d/merge-static.js';
+import { foeFigures } from './foes.js';
 import { embody, figureFit, figurePlane, fine, markLead, stepBody, stepPet } from '../hd2d/party-figures.js';
 import { splitPet } from '../hd2d/folk3d/pet.js';
 
@@ -541,6 +542,8 @@ export async function mountDungeon3d(host, opts) {
     if (C.body) stepBody(C, dt, clock, i + 5, 0, 0); if (C.sheet) C.texture.offset.set(1 / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4);
     C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); });
   disposers.push(() => folk.forEach(disposeChar)); setPeople(opts.people);
+  // whoever is hostile here, where the map's own walk has them
+  const foes = foeFigures(scene, { open, kit: opts.setting, low }); disposers.push(() => foes.dispose());
   let trail = [];
   const hits = (px, py, r = .2) => { for (let y = Math.floor(py - r); y <= Math.floor(py + r); y++) for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++) if (!open(x, y) || G(x, y) === 'liquid') { const qx = Math.max(x, Math.min(px, x + 1)), qy = Math.max(y, Math.min(py, y + 1)); if ((px - qx) ** 2 + (py - qy) ** 2 < r * r) return true; }
     return solids.some((b) => { const qx = Math.max(b[0], Math.min(px, b[2])), qy = Math.max(b[1], Math.min(py, b[3])); return (px - qx) ** 2 + (py - qy) ** 2 < r * r; }); };
@@ -636,7 +639,7 @@ export async function mountDungeon3d(host, opts) {
         C.texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4); }
       C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : C.moving && !C.body ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); stepPet(C, dt);
     });
-    stepFolk(dt);
+    stepFolk(dt); foes.step(dt, lead.pos.x, lead.pos.y);
     const cx = Math.floor(lead.pos.x), cy = Math.floor(lead.pos.y);
     if (cy !== lastCut || look.land && I(cx, cy) !== lastCell) { applyCut(cy, { x: cx, y: cy }); lastCut = cy; cutThings(); }
     if (force || I(cx, cy) !== lastCell) { assign(lead.pos.x, lead.pos.y); lastCell = I(cx, cy); }
@@ -661,6 +664,11 @@ export async function mountDungeon3d(host, opts) {
     setPartySheets,
     setPeople,
     setThings,
+    setFoes: (list) => foes.set(list || []),
+    /** Stops the party where it is. */
+    halt: () => { walkJob?.done(); walkJob = null; },
+    /** Where the party leader is, in cells and fractions of them. */
+    partyPoint: () => ({ x: lead.pos.x - .5, y: lead.pos.y - .5 }),
     place: (at) => { walkJob?.done(); walkJob = null; place(at); tick(0, true); },
     resize,
     /** The party leader's cell (tests). */

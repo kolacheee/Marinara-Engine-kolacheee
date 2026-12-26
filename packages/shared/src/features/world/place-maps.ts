@@ -156,6 +156,21 @@ export function worldMapEditIssues(game: GameWorld, edits: WorldEdits): string[]
       thingCells.add(cell);
     }
     // A chest stands in the way for good, so nothing may lie behind one alone.
+    const foeIds = new Set<string>();
+    const chestCells = new Set((map.chests ?? []).map((chest) => chest.y * width + chest.x));
+    for (const foe of map.foes ?? []) {
+      const at = where(foe.x, foe.y);
+      if (foeIds.has(foe.id)) issues.push(`${name}: two of its foes are called ${foe.id}.`);
+      foeIds.add(foe.id);
+      const stands = (cell: { x: number; y: number }) =>
+        inside(cell) && reached.has(cell.y * width + cell.x) && !chestCells.has(cell.y * width + cell.x);
+      if (!stands(foe)) issues.push(`${name}: the ${foe.creature} at ${at} is not on free floor the party can reach.`);
+      else if (Math.abs(foe.x - map.entry.x) + Math.abs(foe.y - map.entry.y) < 2)
+        issues.push(`${name}: the ${foe.creature} at ${at} stands where the party steps in.`);
+      const off = foe.path?.find((cell) => !stands(cell));
+      if (off)
+        issues.push(`${name}: the way the ${foe.creature} at ${at} walks leaves the floor at ${where(off.x, off.y)}.`);
+    }
     const around = worldPlaceMapReach(map, new Set((map.chests ?? []).map((chest) => chest.y * width + chest.x)));
     for (const chest of map.chests ?? [])
       if (

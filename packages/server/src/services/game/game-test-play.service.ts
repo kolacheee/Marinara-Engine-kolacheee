@@ -92,6 +92,8 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
           rating: setup.rating ?? "sfw",
           gameStyle: "overworld",
           gmMode: "standalone",
+          // As the setup wizard makes every new game: its fights are the Engine's.
+          combatDirector: true,
           playerGoals: setup.playerGoals ?? "",
           partyCharacterIds: [],
           ...(input.personaId ? { personaId: input.personaId } : {}),

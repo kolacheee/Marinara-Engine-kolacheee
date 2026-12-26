@@ -542,6 +542,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     visitTown,
     readDungeonMap,
     walkDungeonMap,
+    meetDungeonFoes,
     leaveDungeonMap,
     takeDungeonStairs,
     enterDungeonMap,
@@ -698,6 +699,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   app.post<{ Params: { chatId: string } }>("/:chatId/map/leave", async (req, reply) =>
     sendGameServiceResult(reply, await leaveDungeonMap(req.params.chatId, gameRouteMapLeaveBodySchema.parse(req.body))),
   );
+
+  // POST /game/:chatId/map/meet: foes on the map have touched the party; the fight that starts next is with them.
+  app.post<{ Params: { chatId: string } }>("/:chatId/map/meet", async (req, reply) => {
+    const cell = z.number().int().min(0).max(63);
+    const body = z
+      .object({ map: z.string().min(1).max(80), foe: z.string().regex(/^[af]\d{1,2}$/u), x: cell, y: cell })
+      .parse(req.body);
+    return sendGameServiceResult(reply, await meetDungeonFoes(req.params.chatId, body));
+  });
 
   // POST /game/:chatId/map/use: the party opens the door or chest it stands beside, on a map made by hand.
   app.post<{ Params: { chatId: string } }>("/:chatId/map/use", async (req, reply) => {

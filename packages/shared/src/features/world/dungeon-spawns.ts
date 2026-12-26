@@ -823,7 +823,7 @@ export function dungeonRosterWords(foes: readonly MarinaraEncounterFoe[], settin
   const counted = new Map<string, number>();
   for (const foe of foes) {
     const family = marinaraEnemyFamily(foe.familyId);
-    const name = (family && marinaraEnemyName(family, setting, foe.level)) ?? foe.familyId;
+    const name = foe.name ?? (family && marinaraEnemyName(family, setting, foe.level)) ?? foe.familyId;
     const key = `${name} [${foe.familyId}] (${foe.tier}, level ${foe.level})`;
     counted.set(key, (counted.get(key) ?? 0) + 1);
   }
@@ -912,11 +912,11 @@ export function dungeonSpawnPromptText(input: {
         cast.told
           ? "The Engine runs no fights for this game's rules: meet these with the rules' own checks (fight, slip past, talk or run, as suits this game), and once an area is safe because they are beaten, gone or won over, write [site: cleared] while the party stands in it."
           : "A fight in an area is fought by that area's creatures exactly as listed: name them in the [combat] tag."
-      } Never add or swap them, and never spawn a creature a player asks for that is not listed. Those in other areas are unseen until the party goes there: hint at them (sounds, tracks, smells), never reveal them outright.`,
+      } Never add or swap them, and never spawn a creature a player asks for that is not listed. The player may see those in other areas on the map from afar; tell only what the party could see or hear from where it stands (sounds, tracks, smells).`,
     );
   else
     lines.push(
-      "A fight in an area is fought by that area's foes exactly as listed, with their family ids, tiers and levels; never add, swap or level them, and never spawn a creature a player asks for that is not listed. Foes in other areas are unseen until the party goes there: hint at them (sounds, tracks, smells), never reveal them outright.",
+      "A fight in an area is fought by that area's foes exactly as listed, with their family ids, tiers and levels; never add, swap or level them, and never spawn a creature a player asks for that is not listed. The player may see foes in other areas on the map from afar; tell only what the party could see or hear from where it stands (sounds, tracks, smells).",
     );
   if (!input.state.displaced)
     lines.push(
