@@ -5,6 +5,7 @@ import { gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
 import { z } from "zod";
 import {
   GAME_PARTY_SIZE,
+  companyAway,
   companyFromMetadata,
   gameReservesFromMetadata,
   gameRosterCall,
@@ -68,8 +69,7 @@ export function moveInGameMetadata(input: GameRosterMoveInput):
   // someone held captive comes back only once freed, by a fight won where they are held or a ransom
   if (call && companyFromMetadata(current).members[call]?.captive) return { ok: false, why: "captive" };
   // someone sent with a company cart is on its road until it arrives (playtest 2026-12-22: they could be called in)
-  if (call && (companyFromMetadata(current).carts ?? []).some((cart) => cart.trip?.members.includes(call)))
-    return { ok: false, why: "elsewhere" };
+  if (call && companyAway(companyFromMetadata(current), call)) return { ok: false, why: "elsewhere" };
   const setup = (current.gameSetupConfig ?? {}) as GameSetupConfig;
   const cards = Array.isArray(current.gameCharacterCards)
     ? (current.gameCharacterCards as Array<Record<string, unknown>>)

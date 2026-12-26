@@ -28,6 +28,9 @@ export interface CompanyService {
   rank?: string;
   duty?: string;
   state: WorldServiceState;
+  /** The unit of theirs the company is, and how many people the player's rank may lead. */
+  unit?: string;
+  command: number;
   jobs: number;
   pay?: string;
   /** Jobs before the next rank; 0 when it is earned and waits to be given; none at the top. */
@@ -91,6 +94,20 @@ export function useGameCompany(chatId: string) {
     },
   });
   return { ...query, change };
+}
+
+/** Asks the group the player serves for one more of its people. */
+export function useCompanyMuster(chatId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<{ sent: string }>("/game/roster/muster", { chatId }),
+    onSuccess: () =>
+      Promise.all(
+        [["game-company", chatId], ["game-hiring", chatId], ["chats"], ["game"]].map((queryKey) =>
+          client.invalidateQueries({ queryKey }),
+        ),
+      ),
+  });
 }
 
 /** How the companions get on with each other. Read again with each turn. */

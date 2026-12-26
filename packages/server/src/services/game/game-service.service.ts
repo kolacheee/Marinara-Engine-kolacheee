@@ -2,6 +2,7 @@
 import {
   applyGameInventoryOps,
   worldHomeSaid,
+  worldServiceCommand,
   worldServiceLevel,
   worldServiceNext,
   worldServicePaid,
@@ -108,6 +109,9 @@ export async function gameServiceView(
       ...(each.rank ? { rank: each.rank } : {}),
       ...(each.duty ? { duty: each.duty } : {}),
       state,
+      ...(each.unit ? { unit: each.unit } : {}),
+      /** People its rank may lead. */
+      command: worldServiceCommand(each),
       jobs: each.jobs,
       ...(money && pay ? { pay: worldHomeSaid(pay, money.family) } : {}),
       /** Jobs before the next rank; 0 when it is earned and waits to be given. */

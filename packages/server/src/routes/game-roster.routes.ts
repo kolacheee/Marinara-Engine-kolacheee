@@ -19,6 +19,11 @@ export async function gameRosterRoutes(app: FastifyInstance) {
     const result = await hiring.hire(input.chatId, input.offerId);
     return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
   });
+  // The group the player serves sends its unit somebody (shared world/service.ts).
+  app.post("/muster", async (req, reply) => {
+    const result = await hiring.muster(chatQuery.parse(req.body).chatId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
   // A companion goes to the reserve, joins from it, or the two change places. No model call.
   app.post("/move", async (req, reply) => {
     const moved = await moveGameRoster(app.db, gameRosterMoveSchema.parse(req.body));

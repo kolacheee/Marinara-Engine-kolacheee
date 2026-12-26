@@ -2,6 +2,11 @@
 import {
   GAME_COMPANY_MAX,
   companyRecruitFits,
+  companyFromMetadata,
+  WORLD_MUSTER_DAYS,
+  WORLD_MUSTER_FIRST,
+  worldServiceCommand,
+  type WorldPerson,
   normalizeCharacterLookupName,
   activeGamePartyCards,
   activeGamePartyIds,
@@ -21,6 +26,7 @@ import type { WorldActsPending } from "@marinara-engine/shared";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { gameFightOn, gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
+import { companyNow, presentOf, settleGameCompany } from "./game-company.service.js";
 import { gameHomeMoney } from "./game-homes.service.js";
 import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import {
@@ -52,6 +58,13 @@ const refusalText: Record<GameHiringReason, string> = {
 const refused = (reason: GameHiringReason) => new GameRouteRefusal(409, { error: refusalText[reason], reason });
 
 const sentence = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
+
+const lookOf = (person: WorldPerson): string =>
+  sentence(
+    [person.sex ? `A ${person.sex}` : "", worldAgeSaid(person.age), person.build, person.skin, person.hair, person.mark]
+      .filter(Boolean)
+      .join(", "),
+  );
 
 export function createGameHiring(db: DB) {
   const chats = createChatsStorage(db);
@@ -128,18 +141,7 @@ export function createGameHiring(db: DB) {
           return {
             id: `${place.id}:${period}:${person.id}`,
             name: person.name,
-            look: sentence(
-              [
-                person.sex ? `A ${person.sex}` : "",
-                worldAgeSaid(person.age),
-                person.build,
-                person.skin,
-                person.hair,
-                person.mark,
-              ]
-                .filter(Boolean)
-                .join(", "),
-            ),
+            look: lookOf(person),
             line: `${sentence(`${person.role}, ${person.temperament}`)}. Cares about ${person.value}.`,
             fee,
             feeSaid: worldHomeSaid(fee, money.family),
@@ -262,8 +264,110 @@ export function createGameHiring(db: DB) {
     );
     return refusal ?? { hired: committed?.value === true };
   }
+  /** The group the player serves sends its unit one more of its people (the owner, 2026-12-26): nothing to pay, a while
+   *  between one and the next, and never more than the rank may lead. */
+  async function muster(chatId: string) {
+    let refusal: GameRouteRefusal | undefined;
+    let sent = "";
+    const why = (reason: string) => new GameRouteRefusal(409, { error: `Nobody can be sent: ${reason}`, reason });
+    await settleGameCompany(db, chatId);
+    const patched = await chats.patchMetadata(chatId, async (current) => {
+      const { place, reason } = await context(chatId, current);
+      const company = companyFromMetadata(current);
+      const there = place.world && (await presentOf(db, chatId, current, place.world));
+      const service = there && there.present.service?.find((each) => each.unit);
+      const { unit } = company;
+      const day = Math.floor(companyNow(current) / 1440);
+      const partyIds = activeGamePartyIds(current);
+      const people = partyIds.length + gameReservesFromMetadata(current).length;
+      // the barracks, the chapter house, the ship: whom the group sends sleeps in its own beds
+      const quarters = company.buildings.some(
+        (each) => each.placeId === place.id && each.how === "provided" && each.by === unit?.group && !each.lapsed,
+      );
+      const no =
+        reason ??
+        (!service || !unit
+          ? "not-in-service"
+          : unit.unfed
+            ? "out-of-favor"
+            : !companyRoom(current) || people >= worldServiceCommand(service)
+              ? "unit-full"
+              : unit.soldiers.length >= WORLD_MUSTER_FIRST && day - (unit.sentDay ?? -Infinity) < WORLD_MUSTER_DAYS
+                ? "sent-lately"
+                : !quarters && !companyRecruitFits(current, partyIds, place.id)
+                  ? "no-bed"
+                  : undefined);
+      if (no || !service || !unit || !place.world || !place.worldPlaceId) {
+        refusal = why(no ?? "unavailable");
+        return {};
+      }
+      const known = [
+        ...activeGamePartyCards(current).map((card) => String(card.name)),
+        ...gameReservesFromMetadata(current).map((each) => each.name),
+      ];
+      const first = (name: string) => normalizeCharacterLookupName(name).split(/\s+/)[0]!;
+      const taken = new Set(known.map(first));
+      // From the other settlements, the nearest few in turn: this one keeps the people the player knows here.
+      const home = place.world.world.places.find((each) => each.id === place.id);
+      const far = (each: { at: { x: number; y: number } }) =>
+        home ? Math.hypot(each.at.x - home.at.x, each.at.y - home.at.y) : 0;
+      const towns = place.world.world.places
+        .filter((each) => each.rank !== undefined && !each.hold && each.id !== place.id)
+        .sort((a, b) => far(a) - far(b))
+        .slice(0, 12);
+      const turn = unit.soldiers.length % Math.max(1, towns.length);
+      const from = [...towns.slice(turn), ...towns.slice(0, turn), ...(home ? [home] : [])];
+      let person: WorldPerson | undefined;
+      let origin = "";
+      for (const town of from) {
+        person = worldCast(place.world, town.id).find(
+          (each) => !each.small && (each.years ?? 30) >= 18 && (each.years ?? 30) < 50 && !taken.has(first(each.name)),
+        );
+        origin = town.name;
+        if (person) break;
+      }
+      if (!person) {
+        refusal = why("nobody");
+        return {};
+      }
+      const id = buildPartyNpcId(person.name);
+      const look = lookOf(person);
+      const line = `One of ${unit.group}, from ${origin}, sent to serve in ${unit.name}. ${sentence(person.temperament)}, cares about ${person.value}.`;
+      const merged = mergeRecruitIntoGameMetadata({
+        current,
+        recruitId: id,
+        recruitName: person.name,
+        nextCard: { name: person.name, shortDescription: line, extra: { appearance: look } },
+        existingCardIndex: -1,
+        fallbackSetupConfig: (current.gameSetupConfig ?? {}) as GameSetupConfig,
+        chatCharacterIds: [],
+        npcToTrack: {
+          ...buildFallbackTrackedGameNpc(person.name),
+          description: `${look}. ${line}`,
+          location: place.name,
+        },
+        reservePost: { kind: "place", placeId: place.id },
+      });
+      company.unit = { ...unit, soldiers: [...unit.soldiers, id], sentDay: day };
+      sent = person.name;
+      return {
+        ...merged.patch,
+        gameCompany: company,
+        gameActsPending: {
+          lines: [
+            ...(((current.gameActsPending as WorldActsPending | undefined)?.lines ?? []) as string[]),
+            `${unit.group} sent ${person.name} to serve in ${unit.name} under the player, in ${place.name}; not a stranger`,
+          ].slice(-60),
+          notable: true,
+        },
+      };
+    });
+    if (!patched) return new GameRouteRefusal(404, { error: "Game not found" });
+    return refusal ?? { sent };
+  }
   return {
     board,
+    muster: (chatId: string) => withCombatDirectorLock(chatId, () => muster(chatId)),
     hire: (chatId: string, offerId: string) => withCombatDirectorLock(chatId, () => hire(chatId, offerId)),
   };
 }

@@ -20,6 +20,7 @@ import { worldSupplyState, worldSupplyTick, type WorldSupply, type WorldSupplySt
 import {
   GAME_PARTY_SIZE,
   activeGamePartyCards,
+  activeGamePartyIds,
   gameCampRoom,
   gamePartyRoom,
   gameReservesFromMetadata,
@@ -212,10 +213,43 @@ export interface GameCompany {
   raid?: CompanyRaid;
   /** The day of the last raid, so they come no closer together than COMPANY_RAID_REST. */
   raidedDay?: number;
+  unit?: CompanyUnit;
   /** What the last settled days of work brought, for the company's page. */
   lastWork?: { day: number; text: string };
   /** Trading permits by settlement: the last day each is good for, and the settlement's name for the journal. */
   permits?: Record<string, { until: number; name: string; warned?: boolean }>;
+}
+/** The company as a unit of the group the player serves (world/service.ts). */
+export interface CompanyUnit {
+  group: string;
+  name: string;
+  /** Those the group sent, by member id: it feeds them, and they are its own when the service ends. */
+  soldiers: string[];
+  /** The day it last sent somebody. */
+  sentDay?: number;
+  /** The group holds back what it gives while the unit does nothing for it. */
+  unfed?: true;
+  /** Members out on the group's orders without the player, and the day they are back. */
+  orders?: { members: string[]; from: number; until: number };
+}
+/** Whether a member is off on a cart's road or on the unit's orders, not at the post they left. */
+export const companyAway = (company: Pick<GameCompany, "carts" | "unit">, id: string): boolean =>
+  (company.carts ?? []).some((cart) => cart.trip?.members.includes(id)) || !!company.unit?.orders?.members.includes(id);
+/** How often orders carried out without the player go well. */
+export const companyOrdersOdds = (people: number): number => Math.min(0.95, 0.6 + 0.1 * people);
+/** The company's unit as the service has it now, and who went back to the group with it. */
+export function companyUnitSynced(
+  unit: CompanyUnit | undefined,
+  service: { group: string; unit?: string } | undefined,
+  fed: boolean,
+): { unit?: CompanyUnit; gone: string[] } {
+  if (!service?.unit) return { gone: unit?.soldiers ?? [] };
+  const same = unit?.group === service.group ? unit : undefined;
+  const { unfed: _unfed, ...kept } = same ?? { soldiers: [] };
+  return {
+    unit: { ...kept, group: service.group, name: service.unit, ...(fed ? {} : { unfed: true as const }) },
+    gone: same ? [] : (unit?.soldiers ?? []),
+  };
 }
 export interface CompanyRaid {
   placeId: string;
@@ -291,7 +325,7 @@ function guardsAt(company: GameCompany, reserves: readonly GameReserve[], placeI
       company.members[r.id]?.job?.kind === "guard" &&
       !company.members[r.id]?.captive &&
       !companyReserveHurt(r) &&
-      !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
+      !companyAway(company, r.id),
   );
 }
 const placeWords = (company: GameCompany, placeId: string) =>
@@ -449,6 +483,7 @@ export function companyFromMetadata(meta: Record<string, unknown>): GameCompany 
     ...(raw?.raid ? { raid: raw.raid } : {}),
     ...(raw?.raidedDay !== undefined ? { raidedDay: raw.raidedDay } : {}),
     ...(raw?.lastWork ? { lastWork: raw.lastWork } : {}),
+    ...(raw?.unit ? { unit: raw.unit } : {}),
   });
 }
 export function companyStash(company: GameCompany, placeId: string): CompanyStash {
@@ -867,6 +902,30 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       arrived,
     );
   }
+  // Members back from the unit's orders: what they did counts for the group, well done or not.
+  let unitDuty: { duty: "done" | "failed"; group: string; note: string } | undefined;
+  const orders = company.unit?.orders;
+  if (company.unit && orders && orders.until <= today) {
+    const seed = [...company.unit.name].reduce(
+      (h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0,
+      orders.until >>> 0,
+    );
+    const roll = (n: number) => worldGatherHash(seed, n);
+    const went = orders.members.flatMap((id) => reserves.find((one) => one.id === id) ?? []);
+    const well = roll(1) < companyOrdersOdds(went.length);
+    const names = went.map((one) => one.name).join(", ") || "Nobody";
+    const { group, name } = company.unit;
+    delete company.unit.orders;
+    for (const id of orders.members) if (company.members[id]) company.members[id]!.since = orders.until * 1440;
+    const hurt = well ? undefined : went[Math.floor(roll(2) * went.length)];
+    const note = well
+      ? `${names} of ${name} carried out the orders of ${group}`
+      : `${names} of ${name} went out on the orders of ${group}, and it went wrong${hurt ? `: ${hurt.name} was hurt` : ""}`;
+    tell(`${note}.`, orders.until);
+    unitDuty = { duty: well ? "done" : "failed", group, note };
+    // hurt, never taken: the others brought them home
+    if (hurt) harm(hurt, [1, roll(3)], [], orders.until, "it");
+  }
   /** Food and water bought for each place in this stretch, told in one line. */
   const bought: Record<string, number> = {};
   /** Pays out of a place's money, then the purses. Given the place, rent and tax leave its money for the food of the
@@ -978,8 +1037,8 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       ),
     );
     for (const r of reserves) {
-      // ponytail: someone on the road with a cart neither eats from nor works at a stash until it arrives.
-      if ((company.carts ?? []).some((c) => c.trip?.members.includes(r.id))) continue;
+      // ponytail: someone on the road with a cart or out on orders neither eats from nor works at a stash until back.
+      if (companyAway(company, r.id)) continue;
       // ponytail: someone held captive neither eats nor works nor mends until freed, and their days start again then.
       if (company.members[r.id]?.captive) continue;
       const member = (company.members[r.id] ??= { since: now, wagePerDay: 0, morale: 50 });
@@ -993,7 +1052,10 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       member.supplies ??= {};
       const before = { hungry: !!member.hungry, thirsty: !!member.thirsty, owed: !!member.wagesOwed };
       // Tick each day supply separately: supplies.ts shares its fractional away counter across supplies.
-      for (const supply of company.supplies.filter((s) => s.use === "day")) {
+      // (whom the group sent its unit it feeds itself)
+      const fed = !!company.unit && !company.unit.unfed && company.unit.soldiers.includes(r.id);
+      if (fed) member.hungry = member.thirsty = member.eatingRaw = false;
+      for (const supply of fed ? [] : company.supplies.filter((s) => s.use === "day")) {
         // With the store empty, whoever waits in a town buys the day's food and water from the place's money.
         const town = accessible ? jobs?.places[place!] : undefined;
         if (town) {
@@ -1344,6 +1406,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     loyalty,
     warnings,
     ...(reservesMoved ? { reserves } : {}),
+    ...(unitDuty ? { unitDuty } : {}),
   };
 }
 
@@ -1418,6 +1481,8 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
   const carts = (company.carts ?? []).length;
   const count = places.length || onRoad.length || reserves;
   const name = gameCompanyName(meta);
+  const { unit } = company;
+  const nameOfMember = (id: string) => gameReservesFromMetadata(meta).find((r) => r.id === id)?.name ?? "";
   const colors = gameCompanyColors(meta);
   return [
     ...(name ? [`The party's company is called "${name}"; the player chose the name, so the story uses it.`] : []),
@@ -1427,6 +1492,17 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
         ]
       : []),
     ...memberGearLines(meta),
+    ...(unit
+      ? [
+          `${unit.name}, the company as a unit of ${unit.group}, has ${activeGamePartyIds(meta).length + reserves} people besides the player${
+            unit.soldiers.length ? `, ${unit.soldiers.length} of them sent by ${unit.group}` : ""
+          }.${
+            unit.orders
+              ? ` ${unit.orders.members.map(nameOfMember).filter(Boolean).join(", ")} are out on its orders without the player until day ${unit.orders.until}: they are in no scene until then, and the Engine tells how it went.`
+              : ""
+          }`,
+        ]
+      : []),
     ...places.map((place) => companyPlaceContext(meta, company, place, nameOf)),
     ...onRoad,
     ...held,
@@ -1483,7 +1559,7 @@ export function companyFightersAt(meta: Record<string, unknown>, placeId: string
       r.post.placeId === placeId &&
       !company.members[r.id]?.captive &&
       !companyLaidUp(r) &&
-      !(company.carts ?? []).some((c) => c.trip?.members.includes(r.id)),
+      !companyAway(company, r.id),
   );
 }
 

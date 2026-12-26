@@ -20,6 +20,8 @@ export interface WorldService {
   /** What they are called now, and how far up that was when it was given. */
   rank?: string;
   rankAt: number;
+  /** The unit of theirs the party's company is, led by the player: "Third Company". */
+  unit?: string;
   /** The day it began, the day of their last job, and how many they did. */
   day: number;
   served: number;
@@ -49,6 +51,43 @@ export const WORLD_ORDERS_DAYS = 21;
 export const worldOrdersRun = (ordered: number | undefined, day: number): boolean =>
   ordered !== undefined && day <= ordered;
 
+// ── Command (the owner, 2026-12-26: "Ranks within an organization … (so the player character as a Captain or such),
+// with the company that the player controls functioning/being treated as a unit of sorts?") ──
+
+/** How far up a title is, whatever kind of group gives it: nobody's leader, of a few, an officer, a captain, above. */
+const TITLES: ReadonlyArray<readonly [number, RegExp]> = [
+  [
+    4,
+    /\b(?:major|colonel|general|marshal|commander|commandant|admiral|commodore|warlord|legate|superintendent|commissioner|director|grand ?master|guildmaster|high \w+|patriarch|matriarch|sect master)\b/iu,
+  ],
+  [
+    3,
+    /\b(?:captain|centurion|chief|skipper|shipmaster|chapter ?master|hall ?master|underboss|boss|elder|abbot|abbess|prior|baron(?:et|ess)?|banneret|foreman general)\b/iu,
+  ],
+  [
+    2,
+    /\b(?:lieutenant|inspector|first mate|ensign|officer|warden|steward|capo|deacon|quartermaster|senior \w+|master)\b/iu,
+  ],
+  [
+    1,
+    /\b(?:sergeant|sgt|corporal|foreman|forewoman|second mate|boatswain|bosun|decurion|journey(?:man|woman)|overseer|\w* ?leader|lead \w+|headman)\b/iu,
+  ],
+  [
+    0,
+    /\b(?:private|recruit|novice|apprentice|initiate|cadet|trainee|probationer|constable|deckhand|soldier|guards?(?:man|woman)?|member|associate|errand \w+)\b/iu,
+  ],
+];
+/** People under somebody of each step, those walking with them included. */
+const COMMAND = [0, 4, 9, 16, 23] as const;
+/** How many of theirs the party may lead by its rank: by the title's own words, else by how often it rose. */
+export function worldServiceCommand(service: Pick<WorldService, "rank" | "role" | "rankAt">): number {
+  const step = (words: string | undefined) => TITLES.find(([, title]) => title.test(words ?? ""))?.[0];
+  return COMMAND[step(service.rank) ?? (service.rankAt || step(service.role) || 0)]!;
+}
+/** Days between the people a group sends its unit, and how many it sends at once to one that has nobody. */
+export const WORLD_MUSTER_DAYS = 6;
+export const WORLD_MUSTER_FIRST = 3;
+
 export type WorldServiceState = "busy" | "quiet" | "due" | "warned" | "cut" | "last";
 export function worldServiceState(service: Pick<WorldService, "served" | "ordered">, day: number): WorldServiceState {
   if (worldOrdersRun(service.ordered, day)) return "busy";
@@ -73,7 +112,7 @@ export const worldServiceOf = (services: readonly WorldService[] | undefined, gr
 /** The services with one change folded in: begun, told again (a new rank, other duties), or ended. */
 export function worldServicesWith(
   services: readonly WorldService[],
-  change: { service: string; group: string; duty?: string; pay?: string; rank?: string; day: number },
+  change: { service: string; group: string; duty?: string; pay?: string; rank?: string; unit?: string; day: number },
 ): WorldService[] {
   const before = worldServiceOf(services, change.group);
   const rest = services.filter((each) => each !== before);
@@ -84,6 +123,9 @@ export function worldServicesWith(
   const raised = !!change.rank && !same(change.rank, before?.rank ?? "");
   const duty = change.duty?.trim().slice(0, 200) || before?.duty;
   const jobs = before?.jobs ?? 0;
+  const unit = /^(?:none|no|disbanded)$/iu.test(change.unit?.trim() ?? "")
+    ? undefined
+    : change.unit?.trim().slice(0, 60) || before?.unit;
   return [
     ...rest,
     {
@@ -92,6 +134,7 @@ export function worldServicesWith(
       ...(duty ? { duty } : {}),
       pay,
       ...(rank ? { rank } : {}),
+      ...(unit ? { unit } : {}),
       rankAt: raised ? worldServiceLevel(jobs) : (before?.rankAt ?? 0),
       day: before?.day ?? change.day,
       served: before?.served ?? change.day,
@@ -128,10 +171,27 @@ export const worldServiceTag = (service: {
   duty?: string;
   pay?: WorldServicePay;
   rank?: string;
+  unit?: string;
 }): string =>
   `[world: service="${quoted(service.service)}" group="${quoted(service.group)}"${
     service.rank ? ` rank="${quoted(service.rank)}"` : ""
-  }${service.duty ? ` duty="${quoted(service.duty)}"` : ""}${service.pay ? ` pay="${service.pay}"` : ""}]`;
+  }${service.unit ? ` unit="${quoted(service.unit)}"` : ""}${service.duty ? ` duty="${quoted(service.duty)}"` : ""}${service.pay ? ` pay="${service.pay}"` : ""}]`;
+
+/** The tag for a job of theirs the company's own people are on, or have done, without the player. */
+export const worldDutyTag = (duty: "begun" | "done" | "failed", group: string, note: string, until?: number): string =>
+  `[world: duty="${duty}" group="${quoted(group)}"${until ? ` until="${until}"` : ""} note="${quoted(note).slice(0, 160)}"]`;
+
+/** What the unit is to them, and to the player. */
+function commandWords(service: WorldService): string {
+  const people = worldServiceCommand(service);
+  if (service.unit)
+    return ` The party's company is a unit of theirs, "${quoted(service.unit)}", with the player at its head${
+      service.rank ? ` as ${service.rank}` : ""
+    }${people ? `, of up to ${people} people` : ""}. Their orders are for the whole unit and sized for it, given to the player, who decides who goes; the unit's people take theirs from the player. They call it by its name and count what it does as the unit's own. The Engine brings the people they send it, whom they pay and feed: never add or pay those yourself.`;
+  return people
+    ? ` By that rank it may lead up to ${people} of their people. When the story gives it a command of its own, write the service tag again with unit="the unit's name".`
+    : "";
+}
 
 const STATE_WORDS: Record<WorldServiceState, string> = {
   busy: "The party is out on a job for them now: they give no other orders, nobody chases it, and its pay goes on. When the job is over, close its thread",
@@ -158,12 +218,12 @@ export function worldServiceLines(services: readonly WorldService[] | undefined,
       up
         ? ` It has earned a step up: have somebody of theirs give it in a scene, with a title that fits them and a little more trust or say, and write [world: service="${quoted(each.role)}" group="${quoted(each.group)}" rank="the new title"].`
         : ""
-    }`;
+    }${commandWords(each)}`;
   });
 }
 
 export function worldServiceInstructions(): string[] {
   return [
-    `- When the players' characters enter somebody's service (sworn to a kingdom, enlisted, hired as an agent, an informant for a court, an apprentice of a guild), or the player says they are in it from the start: [world: service="what as, in a few words" group="Whom they serve" rank="their first title, if any" duty="what they are asked for" pay="${WORLD_SERVICE_PAYS.join("|")}"]. pay: wage for hired or enlisted people, small for an allowance, none for an oath or a cause. One job for a client is no service. When the player has them leave it, service="left"; when they are turned out, service="dismissed". Never keep a player in a service they want to leave: it may have a price in the story, never a locked door.`,
+    `- When the players' characters enter somebody's service (sworn to a kingdom, enlisted, hired as an agent, an informant for a court, an apprentice of a guild), or the player says they are in it from the start: [world: service="what as, in a few words" group="Whom they serve" rank="their first title, if any" unit="the unit of theirs the player leads, only if they command one" duty="what they are asked for" pay="${WORLD_SERVICE_PAYS.join("|")}"]. pay: wage for hired or enlisted people, small for an allowance, none for an oath or a cause. One job for a client is no service. When the player has them leave it, service="left"; when they are turned out, service="dismissed". Never keep a player in a service they want to leave: it may have a price in the story, never a locked door.`,
   ];
 }

@@ -3191,7 +3191,7 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
       ? [
           `  "home": { "words": "the room or house in a few words", "how": "start|rented|provided", "group": "who provides it", "duty": "what they expect for it", "rent": "a month's rent with its coins",`,
           `    "_note": "Where the player's character lives as the game begins, in the starting place. Only when the player's setting says or plainly implies it; otherwise leave home out. provided: a room a group gives its own people (survivors' quarters, a guild dormitory, barracks, a cabin, a clan's haven): name the group, one of your factions or the place's own people, and its duty; rent only when they ask one. rented: with the rent. start: their own house." },`,
-          `  "service": { "role": "what as, in a few words", "group": "whom they serve", "rank": "their title, if any", "duty": "what they are asked for", "pay": "wage|small|none",`,
+          `  "service": { "role": "what as, in a few words", "group": "whom they serve", "rank": "their title, if any", "unit": "the unit of theirs the player leads, only if they command one", "duty": "what they are asked for", "pay": "wage|small|none",`,
           `    "_note": "Whom the player's character serves as the game begins: a sworn knight, a soldier, an agent, a court's informant, a guild's apprentice. Only when the player's setting says or plainly implies it; otherwise leave service out. group: one of your factions, or a realm or town of this world. pay: wage when hired or enlisted, small for an allowance, none for an oath or a cause." },`,
         ]
       : []),

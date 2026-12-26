@@ -151,6 +151,7 @@ const setupServiceSchema = z.object({
   role: z.string().trim().min(2).max(80),
   group: z.string().trim().min(2).max(80),
   rank: z.string().trim().max(60).optional().catch(undefined),
+  unit: z.string().trim().max(60).optional().catch(undefined),
   duty: z.string().trim().max(200).optional().catch(undefined),
   pay: z.enum(WORLD_SERVICE_PAYS).optional().catch(undefined),
 });

@@ -465,8 +465,9 @@ export function worldHomesPendingFromMetadata(metadata: Record<string, unknown>)
   const raw = metadata.gameHomesPending;
   return Array.isArray(raw)
     ? raw
-        .filter((each): each is string => typeof each === "string" && /^\[world: (?:owned|service)=/u.test(each))
-        .slice(0, WORLD_HOMES_PENDING_MAX)
+        .filter((each): each is string => typeof each === "string" && /^\[world: (?:owned|service|duty)=/u.test(each))
+        // (what the clock adds, the end of a unit's orders, may go past what the player's own changes stop at)
+        .slice(0, WORLD_HOMES_PENDING_MAX + 2)
     : [];
 }
 

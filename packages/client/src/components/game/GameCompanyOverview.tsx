@@ -20,6 +20,7 @@ import { useChat } from "../../hooks/use-chats";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ApiError } from "../../lib/api-client";
 import { useGameCompany, type CompanyService, type CompanyView } from "../../hooks/use-game-company";
+import { CompanyUnitPanel } from "./CompanyUnitPanel";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
 import { CompanyColors } from "./GearColors";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
@@ -27,7 +28,7 @@ import { CompanionNotes } from "../overhaul/CompanionNotes";
 const JOBS = ["rest", "gather", "farm", "craft", "sell", "work", "guard"] as const;
 
 /** Whom the party serves: as what, for how much, what they want of it, and the way out. */
-function InService({ chatId, services }: { chatId: string; services: CompanyService[] }) {
+function InService({ chatId, services, view }: { chatId: string; services: CompanyService[]; view: CompanyView }) {
   const { t } = useSettingWords();
   const { change } = useGameCompany(chatId);
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -67,6 +68,12 @@ function InService({ chatId, services }: { chatId: string; services: CompanyServ
                 t(`game.service.state.${each.state}`)
               )}
             </p>
+            <CompanyUnitPanel
+              chatId={chatId}
+              service={each}
+              view={view}
+              taken={services.some((other) => other.unit && other.group !== each.group)}
+            />
             {leaving === each.group ? (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm">{t("game.service.sure", { group: each.group })}</span>
@@ -101,14 +108,14 @@ type Active = {
 };
 
 /** The company's name, for the player to change. An empty one puts the plain words back. */
-function CompanyName({ chatId, name }: { chatId: string; name: string }) {
+function CompanyName({ chatId, name, unit }: { chatId: string; name: string; unit?: string }) {
   const { t } = useSettingWords();
   const { change } = useGameCompany(chatId);
   const [draft, setDraft] = useState<string | null>(null);
   if (draft === null)
     return (
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl [font-family:var(--gm-head)]">{name || t("game.overview.title")}</h2>
+        <h2 className="text-2xl [font-family:var(--gm-head)]">{name || unit || t("game.overview.title")}</h2>
         <button type="button" className="gm-button" onClick={() => setDraft(name)}>
           {t(name ? "game.overview.rename" : "game.overview.giveName")}
         </button>
@@ -228,9 +235,9 @@ export function CompanyOverview({
           })}
         </p>
       ) : null}
-      <CompanyName key={companyName} chatId={chatId} name={companyName} />
+      <CompanyName key={companyName} chatId={chatId} name={companyName} unit={company.unit?.name} />
       <CompanyColors chatId={chatId} />
-      {view.service?.length ? <InService chatId={chatId} services={view.service} /> : null}
+      {view.service?.length ? <InService chatId={chatId} services={view.service} view={view} /> : null}
       <Raid view={view} onSendTurn={onSendTurn} />
       <Summary view={view} />
       {/* The people walking along come first: a page called the company that named nobody read as broken. */}
@@ -465,26 +472,32 @@ function Person({
   // someone sent with a cart is on its road: no job or hunger at the post they left (Sonnet company playtest,
   // 2026-12-23: the rider still read as working at the stall, hungry, after a reload)
   const trip = (company.carts ?? []).find((cart) => cart.trip?.members.includes(reserve.id))?.trip;
-  const trouble = trip
-    ? [t("game.roster.onRoad", { place: trip.toName, day: Math.floor(trip.arrive / 1440) })]
-    : [
-        // where to put the food, not only that there is none (playtest, 2026-12-23)
-        state?.hungry ? t(reserve.post?.kind === "place" ? "game.company.hungryHint" : "game.company.hungry") : null,
-        state?.thirsty ? t("game.company.thirsty") : null,
-        state?.wagesOwed ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) }) : null,
-        state?.jobStopped
-          ? t("game.company.jobStopped", {
-              reason: companyReasonWords(t, view, state.jobStopped, view.gather?.[reserve.id]?.tools),
-            })
-          : null,
-        typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
-        state?.captive
-          ? t("game.company.captive", {
-              place: state.captive.name,
-              price: worldHomeSaid(state.captive.ransom, company.currency),
-            })
-          : null,
-      ].filter(Boolean);
+  const orders = company.unit?.orders?.members.includes(reserve.id) ? company.unit.orders : undefined;
+  const out = !!trip || !!orders;
+  const trouble = orders
+    ? [t("game.roster.onOrders", { day: orders.until })]
+    : trip
+      ? [t("game.roster.onRoad", { place: trip.toName, day: Math.floor(trip.arrive / 1440) })]
+      : [
+          // where to put the food, not only that there is none (playtest, 2026-12-23)
+          state?.hungry ? t(reserve.post?.kind === "place" ? "game.company.hungryHint" : "game.company.hungry") : null,
+          state?.thirsty ? t("game.company.thirsty") : null,
+          state?.wagesOwed
+            ? t("game.overview.owed", { price: worldHomeSaid(state.wagesOwed, company.currency) })
+            : null,
+          state?.jobStopped
+            ? t("game.company.jobStopped", {
+                reason: companyReasonWords(t, view, state.jobStopped, view.gather?.[reserve.id]?.tools),
+              })
+            : null,
+          typeof hurt === "number" && hurt > 0 ? t("game.roster.hurt", { count: Math.round(hurt) }) : null,
+          state?.captive
+            ? t("game.company.captive", {
+                place: state.captive.name,
+                price: worldHomeSaid(state.captive.ransom, company.currency),
+              })
+            : null,
+        ].filter(Boolean);
   const freeHere = !!state?.captive && state.captive.placeId === view.heldHere;
   return (
     // two columns, so a long note wraps beside the job instead of pushing it onto a line of its own (Sonnet company
@@ -506,7 +519,7 @@ function Person({
             {t("game.company.payRansom", { price: worldHomeSaid(state!.captive!.ransom, company.currency) })}
           </button>
         ) : null}
-        {crafting && !trip ? (
+        {crafting && !out ? (
           <select
             className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
             aria-label={t("game.overview.recipeOf", { name: reserve.name })}
@@ -524,7 +537,7 @@ function Person({
             ))}
           </select>
         ) : null}
-        {state?.job?.kind === "gather" && !trip && view.gather?.[reserve.id]?.items?.length ? (
+        {state?.job?.kind === "gather" && !out && view.gather?.[reserve.id]?.items?.length ? (
           <select
             className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
             aria-label={t("game.overview.gathersOf", { name: reserve.name })}
@@ -540,7 +553,7 @@ function Person({
             ))}
           </select>
         ) : null}
-        {trip ? null : (
+        {out ? null : (
           <select
             className="max-w-full rounded border border-current bg-transparent p-1 text-sm"
             aria-label={t("game.overview.jobOf", { name: reserve.name })}

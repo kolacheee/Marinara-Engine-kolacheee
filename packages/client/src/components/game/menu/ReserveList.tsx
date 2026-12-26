@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { companyFromMetadata, gameReservesFromMetadata } from "@marinara-engine/shared";
+import { companyAway, companyFromMetadata, gameReservesFromMetadata } from "@marinara-engine/shared";
 import { useChat } from "../../../hooks/use-chats";
 import { useGameHiring } from "../../../hooks/use-game-hiring";
 import { useGameModeStore } from "../../../stores/game-mode.store";
@@ -39,7 +39,7 @@ export function ReserveList({
   // Someone sent with a cart is on its road, not waiting at the post they left (playtest 2026-12-22).
   const riding = (id: string) => (company.carts ?? []).find((cart) => cart.trip?.members.includes(id))?.trip;
   // Held captive, or on a cart's road: they can't be called into the party until back.
-  const away = (id: string) => (people[id]?.captive ? "captive" : riding(id) ? "elsewhere" : undefined);
+  const away = (id: string) => (people[id]?.captive ? "captive" : companyAway(company, id) ? "elsewhere" : undefined);
   const posts = new Map(
     gameReservesFromMetadata(metadata).map(({ id, post }) => [
       id,
@@ -47,11 +47,13 @@ export function ReserveList({
         ? t("game.company.heldAt", { place: people[id].captive.name })
         : riding(id)
           ? t("game.roster.onRoad", { place: riding(id)!.toName, day: Math.floor(riding(id)!.arrive / 1440) })
-          : post.kind === "camp"
-            ? t("game.roster.atCamp")
-            : people[id]?.job && people[id].job.kind !== "rest" && !people[id].jobStopped
-              ? `${t(`game.company.job.${people[id].job.kind}`)} · ${hiring?.placeNames[post.placeId] ?? post.placeId}`
-              : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
+          : company.unit?.orders?.members.includes(id)
+            ? t("game.roster.onOrders", { day: company.unit.orders.until })
+            : post.kind === "camp"
+              ? t("game.roster.atCamp")
+              : people[id]?.job && people[id].job.kind !== "rest" && !people[id].jobStopped
+                ? `${t(`game.company.job.${people[id].job.kind}`)} · ${hiring?.placeNames[post.placeId] ?? post.placeId}`
+                : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
     ]),
   );
   const full = roster.active >= roster.size;

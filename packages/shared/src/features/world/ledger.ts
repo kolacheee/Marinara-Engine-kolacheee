@@ -136,6 +136,8 @@ export interface WorldLedgerEntry {
   status?: string;
   /** What a group expects for a home it provides; without `owned`, what the party did about it: done or refused. */
   duty?: string;
+  /** With `service`: the unit of theirs the party's company is, or "none". */
+  unit?: string;
   /** With `duty="begun"`: the game day the job is to be done by. */
   until?: string;
   /** Whom the party serves (service.ts): as what, or how it ended; with `group`, `duty`, its rank and pay. */
@@ -358,6 +360,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "until",
       "service",
       "rank",
+      "unit",
       "pay",
       "house",
       "near",
@@ -932,6 +935,7 @@ function foldPresent(
         duty: entry.duty,
         pay: entry.pay,
         rank: entry.rank,
+        unit: entry.unit,
         day: present.day,
       });
       // Turned out is worse than leaving; leaving after honest work costs nothing.

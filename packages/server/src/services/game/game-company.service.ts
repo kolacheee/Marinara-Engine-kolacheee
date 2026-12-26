@@ -12,6 +12,15 @@ import {
   gameCompanyNameClean,
   gameMemberGearWith,
   worldServiceOf,
+  worldServiceCommand,
+  worldServicePaid,
+  worldServiceState,
+  worldDutyTag,
+  worldGroupColors,
+  gameCompanyColors,
+  gameReserveHere,
+  companyAway,
+  companyUnitSynced,
   worldServiceTag,
   GAME_GEAR_PARTS,
   companyStash,
@@ -120,6 +129,10 @@ export const companyActionSchema = z.discriminatedUnion("action", [
     .strict(),
   /** Leaves the service of a group; the next reply tells of it. */
   z.object({ action: z.literal("resign"), group: z.string().min(1).max(200) }).strict(),
+  /** Makes the company a unit of the group the player serves, or renames it; an empty name ends that. */
+  z.object({ action: z.literal("unit"), group: z.string().min(1).max(200), name: z.string().max(200) }).strict(),
+  /** Members go out on the group's orders without the player. */
+  z.object({ action: z.literal("send-orders"), members: z.array(z.string()).min(1).max(8) }).strict(),
   /** The colors of one member's own gear, over the company's. */
   z
     .object({
@@ -446,14 +459,50 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         if (!world) return { stacks, journal: [], value: null };
         const company = await hydrateCompany(db, chatId, meta, world, money, elapsed);
         const food = await createOverworld(db).overworldProvisionsPrice(chatId, meta, world);
+        const { present } = (await presentOf(db, chatId, meta, world))!;
+        const service = present.service?.find((each) => each.unit);
+        const sworn = !!service && company.unit?.group !== service.group;
+        const synced = companyUnitSynced(
+          company.unit,
+          service,
+          !!service && worldServicePaid(worldServiceState(service, present.day)),
+        );
+        if (synced.unit) company.unit = synced.unit;
+        else delete company.unit;
+        const stayed = synced.gone.length
+          ? gameReservesFromMetadata(meta).filter((reserve) => !synced.gone.includes(reserve.id))
+          : undefined;
+        const kept = meta.gameCompanyColors as { of?: string } | null | undefined;
+        const groupColors = service && worldGroupColors(world, service.group, present);
+        const colors =
+          kept?.of && kept.of !== service?.group
+            ? null
+            : sworn && !gameCompanyColors(meta) && groupColors
+              ? {
+                  main: groupColors.main,
+                  second: groupColors.second,
+                  ...(groupColors.wear === "mark" ? { sash: true } : {}),
+                  of: service.group,
+                }
+              : undefined;
+        const unitTags: string[] = [];
+        const left = gameReservesFromMetadata(meta).filter((reserve) => synced.gone.includes(reserve.id));
+        for (const id of synced.gone) if (left.some((each) => each.id === id)) delete company.members[id];
         const result = settleCompany(
-          { ...meta, gameCompany: company, gameInventory: stacks },
+          { ...meta, gameCompany: company, gameInventory: stacks, ...(stayed ? { gameReserves: stayed } : {}) },
           companyNow(meta),
           companyJobWorld(meta, world, company, stacks, money, food, {
             partyAt: (await gameRosterPlace(db, chatId, meta)).id,
-            present: worldPresent(world, (await gameRepliesBefore(db, chatId)).ledger),
+            present,
           }),
         );
+        // The company as a unit of the group the player serves: named, colored and staffed by it while the service lasts.
+        if (result.unitDuty) {
+          const { duty, group, note } = result.unitDuty;
+          unitTags.push(worldDutyTag(duty, group, note));
+        }
+        if (left.length)
+          result.lines.push(`${left.map((each) => each.name).join(", ")} went back to those who sent them.`);
         const learnt = JSON.stringify(result.skills) !== JSON.stringify(gameLifeSkillBook(meta));
         const felt = JSON.stringify(result.loyalty) !== JSON.stringify(gameLoyaltyBook(meta));
         const marketChanged = JSON.stringify(result.market) !== JSON.stringify(worldMarketFromMetadata(meta));
@@ -470,13 +519,17 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
             b.lapseRecorded = true;
           }
         }
+        for (const tag of unitTags) pending = [...pending, tag];
+        const reserves = result.reserves ?? stayed;
         if (
+          !unitTags.length &&
+          colors === undefined &&
           !result.lines.length &&
           !result.warnings.length &&
           !marketChanged &&
           !learnt &&
           !felt &&
-          !result.reserves &&
+          !reserves &&
           JSON.stringify(result.company) === JSON.stringify(meta.gameCompany) &&
           JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
         )
@@ -510,7 +563,8 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
             ...(marketChanged ? { gameMarket: result.market } : {}),
             ...(learnt ? { gameLifeSkills: result.skills } : {}),
             ...(felt ? { gameLoyalty: result.loyalty } : {}),
-            ...(result.reserves ? { gameReserves: result.reserves } : {}),
+            ...(reserves ? { gameReserves: reserves } : {}),
+            ...(colors !== undefined ? { gameCompanyColors: colors } : {}),
           },
           value: result.company,
         };
@@ -520,8 +574,8 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
 }
 
 /** The world as the story has left it, with what the Engine has still to tell. */
-async function presentOf(db: DB, chatId: string, meta: Record<string, unknown>) {
-  const world = await loadGameWorld(db, chatId, meta);
+export async function presentOf(db: DB, chatId: string, meta: Record<string, unknown>, known?: GameWorld) {
+  const world = known ?? (await loadGameWorld(db, chatId, meta));
   if (!world) return null;
   const { ledger } = await gameRepliesBefore(db, chatId);
   const present = worldPresent(world, [...ledger, ...readToldLedger(worldHomesPendingFromMetadata(meta).join(""))]);
@@ -735,7 +789,68 @@ export function createGameCompany(db: DB) {
       });
       return { saved: true };
     }
+    if (action.action === "unit") {
+      const serves = (await presentOf(db, chatId, parseMeta(chat.metadata)))?.present.service ?? [];
+      const service = worldServiceOf(serves, action.group);
+      if (!service) throw refused("not-in-service");
+      const name = gameCompanyNameClean(action.name);
+      if (name && !worldServiceCommand(service)) throw refused("no-command");
+      // one company is one group's unit
+      if (name && serves.some((each) => each.unit && each !== service)) throw refused("other-unit");
+      const held = companyFromMetadata(parseMeta(chat.metadata)).unit;
+      if (!name && held?.orders) throw refused("orders-out");
+      const tag = worldServiceTag({ service: service.role, group: service.group, unit: name || "none" });
+      await chats.patchMetadata(chatId, (meta) => {
+        const pending = worldHomesPendingFromMetadata(meta);
+        if (pending.length >= WORLD_HOMES_PENDING_MAX) throw refused("ledger-full");
+        return { gameHomesPending: [...pending, tag] };
+      });
+      await settleGameCompany(db, chatId);
+      return { saved: true };
+    }
     await settleGameCompany(db, chatId);
+    if (action.action === "send-orders") {
+      const meta = parseMeta((await chats.getById(chatId))!.metadata);
+      const { place, reason } = await context(chatId, meta);
+      if (reason) throw refused(reason);
+      const present = (await presentOf(db, chatId, meta))?.present;
+      const service = present?.service?.find((each) => each.unit);
+      const company = companyFromMetadata(meta);
+      if (!service || !present || !company.unit) throw refused("not-in-service");
+      if (company.unit.orders) throw refused("orders-out");
+      const state = worldServiceState(service, present.day);
+      if (state === "quiet" || state === "busy") throw refused("no-orders");
+      const people = gameReservesFromMetadata(meta).filter((reserve) => action.members.includes(reserve.id));
+      if (
+        people.length !== new Set(action.members).size ||
+        people.some(
+          (each) =>
+            companyAway(company, each.id) ||
+            company.members[each.id]?.captive ||
+            companyReserveHurt(each) ||
+            !gameReserveHere(each, place.id),
+        )
+      )
+        throw refused("not-ready");
+      const day = Math.floor(companyNow(meta) / 1440);
+      const until = day + 3 + (day % 3);
+      const names = people.map((each) => each.name).join(", ");
+      const tag = worldDutyTag(
+        "begun",
+        service.group,
+        `${names} of ${service.unit} set out on their orders`,
+        present.day + until - day,
+      );
+      await chats.patchMetadata(chatId, (fresh) => {
+        const now = companyFromMetadata(fresh);
+        const pending = worldHomesPendingFromMetadata(fresh);
+        if (!now.unit || now.unit.orders) throw refused("orders-out");
+        if (pending.length >= WORLD_HOMES_PENDING_MAX) throw refused("ledger-full");
+        now.unit.orders = { members: people.map((each) => each.id), from: day, until };
+        return { gameCompany: now, gameHomesPending: [...pending, tag] };
+      });
+      return { saved: true };
+    }
     const money = await gameHomeMoney(db, chatId);
     try {
       const result = await withChatMetadataPatchQueue(chatId, () =>

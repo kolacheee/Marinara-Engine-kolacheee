@@ -6521,8 +6521,14 @@ export function createGenerationRunner(
                         return [
                           entry.service === "left"
                             ? `The player had the party leave the service of ${entry.group}.`
-                            : `The party is in the service of ${entry.group} (${entry.service}).`,
+                            : entry.unit
+                              ? /^none$/iu.test(entry.unit)
+                                ? `The player's company is no longer a unit of ${entry.group}.`
+                                : `The player's company serves ${entry.group} as a unit of theirs, "${entry.unit}", with the player at its head.`
+                              : `The party is in the service of ${entry.group} (${entry.service}).`,
                         ];
+                      // the unit's own people out on orders, or back from them
+                      if (entry.duty && !words) return entry.note ? [`${entry.note}.`] : [];
                       if (entry.how === "sold" || entry.how === "left") {
                         return [
                           `${entry.owner ?? "The party"} ${entry.how === "sold" ? "sold" : "gave up"} ${words}${entry.how === "sold" && entry.price ? ` for ${entry.price}` : ""}.`,
