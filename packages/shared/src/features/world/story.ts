@@ -212,6 +212,8 @@ const trigger = z.union([
   /** The party walks onto a cell of a place's hand-made map, or comes to a spot of a settlement's 3D town: x and y
    *  in cells of the whole town, within `near` cells of it (Capability API 1.886; STORY_SPOT_NEAR when left out).
    *  `place` says which: a settlement never has a hand-made map. From the top-left, 0-based. */
+  /** The party opens a door or a chest of a place's hand-made map (1.889): by its id on the map. */
+  z.object({ on: z.literal("opened"), place: z.string().min(1).max(120), thing: z.string().min(1).max(4) }).strict(),
   z
     .object({
       on: z.literal("step"),
@@ -335,6 +337,7 @@ const actionWritten = z.union([
   act(storyChangeShapes.grudge),
   act(storyChangeShapes.war),
   act(storyChangeShapes.danger),
+  act(storyChangeShapes.unlock),
   act(storyChangeShapes.clear),
 ]);
 /** Named, so what holds actions is written out by this name and not as every action there is. */
@@ -1209,6 +1212,10 @@ export function checkStoryScript(
       const issue = storyStepIssue(game, when);
       if (issue) issues.push(`${where}: ${issue}`);
     }
+    if (when.on === "opened") {
+      const issue = storyThingIssue(game, when.place, when.thing);
+      if (issue) issues.push(`${where}: ${issue}`);
+    }
     event.do.forEach((action, index) => checkConditions(action.if, `${where}, action ${index + 1}`));
     for (const action of event.do) {
       if ("set" in action) {
@@ -1236,6 +1243,10 @@ export function checkStoryScript(
       } else if (storyChangeKind(action)) {
         const change = action as StoryChange;
         const named = storyChangeNames(change);
+        if ("unlock" in change) {
+          const issue = storyThingIssue(game, change.unlock.place, change.unlock.thing);
+          if (issue) issues.push(`${where}: ${issue}`);
+        }
         for (const place of named.places) placeOk(place, where);
         for (const person of named.people) personOk(person, where);
         if ("war" in change && "sides" in change.war) {
@@ -1370,6 +1381,15 @@ export function storyStepIssue(game: GameWorld, step: { place: string; x: number
   if (!worldPlaceMapReach(map).has(step.y * map.width + step.x))
     return `${cell} of ${place.name}'s map is not floor a walk from its entry reaches.`;
   return null;
+}
+
+/** What is wrong with a door or chest a script names, or null. */
+export function storyThingIssue(game: GameWorld, placeId: string, thing: string): string | null {
+  const place = game.world.places.find((each) => each.id === placeId);
+  if (!place) return `no place "${placeId}" in this world.`;
+  const map = worldPlaceMap(game, placeId);
+  if ([...(map?.doors ?? []), ...(map?.chests ?? [])].some((each) => each.id === thing)) return null;
+  return `${place.name} has no door or chest "${thing}" on a map made by hand.`;
 }
 
 /** How near a step event's cell the party has to come: its spot in a town, or the very cell of a map. */
@@ -1810,7 +1830,7 @@ export function storyCapabilityMinor(written: StoryScript): number {
     written.choices.length ||
     written.checks.length ||
     written.twists.length ||
-    story.events.some((event) => event.do.some((action) => storyChangeKind(action)))
+    story.events.some((event) => event.when.on === "opened" || event.do.some((action) => storyChangeKind(action)))
   )
     return 889;
   if (
@@ -2142,6 +2162,8 @@ export interface StoryTurnWorld {
   /** The cells this turn's walk went over (a town visit's path, a map walk's path, the end cell included):
    *  a step event on one of them trips. */
   steps?: ReadonlyArray<{ place: string; x: number; y: number }>;
+  /** The doors and chests of hand-made maps the party opened since the last turn (1.889). */
+  opened?: ReadonlyArray<{ place: string; thing: string }>;
   /** The game's ruleset items by id, for the items the story gives by id (1.343). */
   item?: StoryItemLabel;
   /** Rolls a skill check by the game's own rules (1.889). Left out, a check asked for waits. */
@@ -3193,6 +3215,11 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         return (
           (times === 0 || event.repeat === true) &&
           (world.steps ?? []).some((step) => step.place === when.place && storyStepReached(game, when, step))
+        );
+      case "opened":
+        return (
+          (times === 0 || event.repeat === true) &&
+          (world.opened ?? []).some((each) => each.place === when.place && each.thing === when.thing)
         );
       case "lasts": {
         const since = lasting[event.id];

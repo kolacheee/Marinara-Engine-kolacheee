@@ -15,7 +15,10 @@ export function worldPlaceMap(game: GameWorld, placeId: string): WorldPlaceMap |
 }
 
 /** The floor cells a walk reaches from a map's entry, four ways (walls and liquid stop it; props never do). */
-export function worldPlaceMapReach(map: Pick<WorldPlaceMap, "width" | "height" | "ground" | "entry">): Set<number> {
+export function worldPlaceMapReach(
+  map: Pick<WorldPlaceMap, "width" | "height" | "ground" | "entry">,
+  shut: ReadonlySet<number> = new Set(),
+): Set<number> {
   const { width, height, ground, entry } = map;
   const start = entry.y * width + entry.x;
   const reached = new Set<number>();
@@ -33,7 +36,7 @@ export function worldPlaceMapReach(map: Pick<WorldPlaceMap, "width" | "height" |
     ] as const) {
       if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
       const next = ny * width + nx;
-      if (reached.has(next) || ground[next] !== ".") continue;
+      if (reached.has(next) || ground[next] !== "." || shut.has(next)) continue;
       reached.add(next);
       queue.push(next);
     }
@@ -133,6 +136,40 @@ export function worldMapEditIssues(game: GameWorld, edits: WorldEdits): string[]
           issues.push(`${name}: the spot "${spot.name}" names nobody "${person}".`);
       }
     }
+    const things = [
+      ...(map.doors ?? []).map((each) => ({ ...each, what: "door" })),
+      ...(map.traps ?? []).map((each) => ({ ...each, what: "trap" })),
+      ...(map.chests ?? []).map((each) => ({ ...each, what: "chest" })),
+    ];
+    const thingIds = new Set<string>();
+    const thingCells = new Set<number>();
+    for (const thing of things) {
+      const cell = thing.y * width + thing.x;
+      const at = where(thing.x, thing.y);
+      if (thingIds.has(thing.id)) issues.push(`${name}: two of its things are called ${thing.id}.`);
+      thingIds.add(thing.id);
+      if (!inside(thing) || !reached.has(cell))
+        issues.push(`${name}: the ${thing.what} at ${at} is not on floor the party can reach.`);
+      else if (thingCells.has(cell)) issues.push(`${name}: two things share ${at}.`);
+      else if (thing.x === map.entry.x && thing.y === map.entry.y)
+        issues.push(`${name}: a ${thing.what} is where the party steps in.`);
+      thingCells.add(cell);
+    }
+    // A chest stands in the way for good, so nothing may lie behind one alone.
+    const around = worldPlaceMapReach(map, new Set((map.chests ?? []).map((chest) => chest.y * width + chest.x)));
+    for (const chest of map.chests ?? [])
+      if (
+        ![
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ].some(([dx, dy]) => around.has((chest.y + dy!) * width + chest.x + dx!))
+      )
+        issues.push(`${name}: the party cannot get beside the chest at ${where(chest.x, chest.y)}.`);
+    const shut = [...reached].filter((cell) => !around.has(cell)).length - (map.chests?.length ?? 0);
+    if (shut > 0)
+      issues.push(`${name}: chests stand in the way to ${shut} floor cell${shut === 1 ? "" : "s"}. Leave a way past.`);
   }
   return issues;
 }

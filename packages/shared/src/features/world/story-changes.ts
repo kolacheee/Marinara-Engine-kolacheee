@@ -1,6 +1,7 @@
 // What a story does to the world and its people beyond its own scenes (the owner, 2026-12-26: whatever the Game Master
 // can do, a maker's story can too): each a tag the Game Master writes in play, written by the Engine at its moment.
 import { z } from "zod";
+import { worldPlaceMap } from "./place-maps.js";
 import { WEATHER_TYPES } from "../combat-conditions.js";
 import { GAME_HURT_PARTS } from "../game-hurts.js";
 import { promptSafeText } from "../../schemas/prompt-safe-text.js";
@@ -187,6 +188,8 @@ export const storyChangeShapes = {
         .refine((danger) => danger.low <= danger.high, { message: "The lowest level is above the highest" }),
     ]),
   },
+  /** A door or a chest of a place's hand-made map is locked no more. */
+  unlock: { unlock: z.object({ place, thing: z.string().min(1).max(4) }).strict() },
   /** Whoever holds the building or dungeon the party is in leaves it for good. */
   clear: { clear: z.literal(true) },
 } as const;
@@ -207,6 +210,7 @@ export function storyChangeNames(change: StoryChange): { places: string[]; peopl
   else if ("home" in change) places.push(change.home.place);
   else if ("tale" in change) places.push(change.tale.place);
   else if ("danger" in change) places.push(change.danger.place);
+  else if ("unlock" in change) places.push(change.unlock.place);
   else if ("death" in change) people.push(change.death.person);
   else if ("bond" in change) people.push(change.bond.a, change.bond.b);
   else if ("regard" in change) people.push(change.regard.person);
@@ -400,6 +404,18 @@ export function storyChangeTold(
           tag: tag("danger", { place: town, low: danger.low, high: danger.high }),
           tell: `The country around ${town} has foes of level ${danger.low} to ${danger.high} now. ${settled}`,
         };
+  }
+  if ("unlock" in change) {
+    const { place: id, thing } = change.unlock;
+    const where = placeOf(id);
+    const map = worldPlaceMap(game, id);
+    const named = [...(map?.doors ?? []), ...(map?.chests ?? [])].find((each) => each.id === thing);
+    if (!where || !named) return {};
+    const what = named.name ?? (thing.startsWith("d") ? "locked door" : "chest");
+    return {
+      tag: tag("map", { id: thing, place: where }).replace("[map:", "[map: unlock"),
+      tell: `The ${what} in ${where} is not locked any more. ${settled}`,
+    };
   }
   return {
     tag: "[site: displaced]",

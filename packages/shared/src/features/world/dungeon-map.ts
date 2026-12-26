@@ -7,6 +7,14 @@ import type { WorldPlaceMap } from "./place-maps.js";
 import { worldMapWordsSchema, type WorldMapWords } from "./edits.js";
 import { z } from "zod";
 
+import {
+  gameDungeonChestSchema,
+  gameDungeonDoorSchema,
+  gameDungeonThingCells,
+  gameDungeonThings,
+  madeDungeonWalkText,
+  type MadeDungeonState,
+} from "./made-dungeon.js";
 import { UNDERGROUND_PIECES, type UndergroundPlacedPiece } from "./underground-looks.js";
 
 export type DungeonKind = "cave" | "dungeon" | "station";
@@ -391,8 +399,8 @@ export function dungeonFloorProp(set: string, prop: number): boolean {
 export function dungeonWalkable(map: DungeonMap, x: number, y: number): boolean {
   if (x < 0 || y < 0 || x >= map.width || y >= map.height) return false;
   const i = at(map, x, y);
-  if (map.drawnProps) return map.ground[i] === "floor";
   if (map.blocked?.has(i)) return false;
+  if (map.drawnProps) return map.ground[i] === "floor";
   const prop = map.props[i]!;
   return map.ground[i] === "floor" && (prop === -1 || prop === DUNGEON_EXIT_PROP || dungeonFloorProp(map.set, prop));
 }
@@ -913,11 +921,17 @@ export const gameDungeonMapSchema = z
             y: z.number().int(),
             dc: z.number().int().min(1).max(40),
             found: z.literal(true).optional(),
+            /** On a map made by hand: which it is, and what it does (made-dungeon.ts). */
+            id: z.string().max(4).optional(),
+            what: z.string().max(160).optional(),
           })
           .strict(),
       )
-      .max(16)
+      .max(32)
       .optional(),
+    /** What the maker of a map made by hand put on it (made-dungeon.ts). */
+    doors: z.array(gameDungeonDoorSchema).max(24).optional(),
+    chests: z.array(gameDungeonChestSchema).max(24).optional(),
     // As small as a map made by hand may be (WORLD_MAP_MAX's floor, map editor Phase 3).
     width: z.number().int().min(4).max(64),
     height: z.number().int().min(4).max(48),
@@ -1056,9 +1070,16 @@ export const gameDungeonWalkSchema = z
     /** The hidden way in it noticed: where it leads. */
     found: z.string().max(60).optional(),
     trap: z
-      .object({ area: z.number().int().min(0).max(40), dc: z.number().int().min(1).max(40) })
+      .object({
+        area: z.number().int().min(0).max(40),
+        dc: z.number().int().min(1).max(40),
+        what: z.string().max(160).optional(),
+      })
       .strict()
       .optional(),
+    /** On a map made by hand: the doors and chests opened, by id, and each told in a line. */
+    opened: z.array(z.string().max(4)).max(60).optional(),
+    did: z.array(z.string().max(2000)).max(60).optional(),
     steps: z
       .array(z.object({ x: z.number().int().min(0).max(63), y: z.number().int().min(0).max(47) }).strict())
       .max(2000)
@@ -1154,7 +1175,7 @@ export function readGameDungeonAreaTag(text: string, map: GameDungeonMap): numbe
 /** A kept map back as cells, for walking and drawing. */
 export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
   const blocked = [
-    ...(map.traps ?? []).filter((trap) => trap.found).map((trap) => trap.y * map.width + trap.x),
+    ...gameDungeonThingCells(map),
     ...(map.pieces ?? []).flatMap((piece) => undergroundPieceBlocks(piece, map.width)),
   ];
   return {
@@ -1289,6 +1310,8 @@ export function gameDungeonMapFromPlaceMap(
   place: string,
   /** A person's name by their id, for the people on the map's spots (one with none is left off). */
   personName: (id: string) => string | undefined = () => undefined,
+  /** What became of its doors, traps and chests on an earlier visit. */
+  before: MadeDungeonState | null = null,
 ): GameDungeonMap {
   const spots = (map.spots ?? []).map((spot) => ({
     x: spot.x,
@@ -1324,6 +1347,7 @@ export function gameDungeonMapFromPlaceMap(
     entrance: map.entry,
     at: map.entry,
     ...(spots.length ? { spots } : {}),
+    ...gameDungeonThings(map, before),
   };
 }
 
@@ -1551,7 +1575,8 @@ export function gameDungeonWalkText(map: GameDungeonMap, walk: GameDungeonWalk):
   const from = dungeonAreaAt(map, walk.from.x, walk.from.y);
   const to = dungeonAreaAt(map, walk.to.x, walk.to.y);
   const minutes = `${walk.minutes} minute${walk.minutes === 1 ? "" : "s"}`;
-  if (!map.rooms.length) return `The party walked across ${map.name} (${minutes}).`;
+  if (!map.rooms.length)
+    return `${walk.minutes || walk.cells ? `The party walked across ${map.name} (${minutes}).` : `The party is in ${map.name}.`}${madeDungeonWalkText(walk)}`;
   const where = (area: number) =>
     area
       ? `area ${area}${map.roomInfo?.[area - 1] ? ` (${map.roomInfo[area - 1]!.name})` : ""}`
@@ -1697,7 +1722,10 @@ export function gameDungeonToldText(
   left: string | null,
 ): string {
   const lines: string[] = [];
+  const here = map && walk?.map === map.id;
+  // What it opened on a map it has left since.
+  if (walk && !here && (walk.did || walk.place)) lines.push(madeDungeonWalkText(walk).trim());
   if (left) lines.push(`The party has left ${left} by its way out.`);
-  if (map && walk && walk.map === map.id) lines.push(gameDungeonWalkText(map, walk));
-  return lines.join(" ");
+  if (here) lines.push(gameDungeonWalkText(map, walk!));
+  return lines.filter(Boolean).join(" ");
 }

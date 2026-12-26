@@ -15,8 +15,6 @@ import {
   gameDungeonLinkAt,
   gameDungeonMapForFloor,
   gameDungeonMapFromMetadata,
-  gameDungeonMapFromPlaceMap,
-  gameDungeonMapSchema,
   gameDungeonOnWayDown,
   gameDungeonOnWayOut,
   gameDungeonOnWayUp,
@@ -36,7 +34,6 @@ import {
   normalizeWeatherType,
   sitePlanInputOf,
   siteWalk,
-  worldCast,
   namedDungeonSet,
   worldIsSite,
   gameTownBelowMap,
@@ -71,6 +68,8 @@ import {
   type GameWorld,
   worldKitArtFamily,
   worldPlaceMap,
+  madeDungeonPatch,
+  madeDungeonWalk,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
@@ -106,6 +105,7 @@ import {
 import { passGameInventoryTime } from "./game-inventory.service.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { madeDungeonMap } from "./made-dungeon.service.js";
 import { partyHeld } from "./party-held.service.js";
 import { worldViewOutOf } from "./story-dungeons.service.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -489,7 +489,7 @@ export function createGamePlaces(db: DB) {
     let step: {
       unlocked: string[];
       found?: string;
-      trap?: { area: number; dc: number };
+      trap?: { area: number; dc: number; what?: string };
       met?: { area: number; name: string };
     } = {
       unlocked: [],
@@ -515,7 +515,7 @@ export function createGamePlaces(db: DB) {
         }
       }
       // A planned building: rooms walked into are seen, keys open locks, a hidden trap stops the walk.
-      const walked = siteWalk(kept, path);
+      const walked = kept.hand ? { unlocked: [], ...madeDungeonWalk(kept, path) } : siteWalk(kept, path);
       path = walked.path;
       // A trap sprung before the foes were reached stops the walk short of them.
       if (met && walked.path.length < path.length) met = undefined;
@@ -547,6 +547,8 @@ export function createGamePlaces(db: DB) {
         ...(kept.hand && kept.place
           ? {
               place: kept.place,
+              ...(before?.opened ? { opened: before.opened } : {}),
+              ...(before?.did ? { did: before.did } : {}),
               steps: [...(pending?.map === kept.id ? (pending.steps ?? []) : []), ...path!].slice(
                 -WORLD_WALK_STEPS_MAX,
               ),
@@ -559,6 +561,7 @@ export function createGamePlaces(db: DB) {
         gameDungeonMap: map,
         gameDungeonWalk: walk,
         gameTime: time,
+        ...madeDungeonPatch(fresh, map, kept),
         ...(found ? belowFoundPatch(worldBefore, kept, fresh) : {}),
       };
     });
@@ -611,7 +614,8 @@ export function createGamePlaces(db: DB) {
       return {
         ...(up ? { gameTownHd2dSpots: worldTownHd2dSpotsWith(worldTownHd2dSpotsFromMetadata(fresh), up) } : {}),
         gameDungeonMap: null,
-        gameDungeonWalk: null,
+        // What was opened or stepped on in there is still to be told.
+        gameDungeonWalk: kept.hand ? (fresh.gameDungeonWalk ?? null) : null,
         gameDungeonLeft: kept.name,
         ...worldViewOutOf(world, kept.name, fresh),
       };
@@ -878,18 +882,9 @@ export function createGamePlaces(db: DB) {
       if (current) throw Object.assign(new Error("The party is on another map; leave it first."), { statusCode: 409 });
       if (hand) {
         // A hand-made map the game cannot keep (made for a later Engine) is never half kept.
-        const kept = gameDungeonMapSchema.safeParse(
-          gameDungeonMapFromPlaceMap(
-            hand,
-            name,
-            set,
-            crypto.randomUUID(),
-            placeKey ?? building.id,
-            (person) => worldCast(world, person.replace(/-e?\d+$/u, "")).find((each) => each.id === person)?.name,
-          ),
-        );
-        if (!kept.success) throw Object.assign(new Error("This place's map can't be read."), { statusCode: 400 });
-        map = kept.data;
+        const kept = madeDungeonMap(world, fresh, building.placeId!, { name, set, key: placeKey ?? building.id });
+        if (!kept) throw Object.assign(new Error("This place's map can't be read."), { statusCode: 400 });
+        map = kept;
       } else {
         // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
         map = {

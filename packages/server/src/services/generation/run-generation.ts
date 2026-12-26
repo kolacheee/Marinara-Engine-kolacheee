@@ -126,6 +126,7 @@ import {
   type DecisionMessage,
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
+import { applyMadeDungeonTags, madeDungeonNamed } from "../game/made-dungeon.service.js";
 import { loadGameWorld } from "../game/game-world.service.js";
 import {
   gameToldRemovals,
@@ -472,6 +473,8 @@ import {
   readGameDungeonPlanTags,
   siteApplyTags,
   siteTrapPromptText,
+  madeDungeonPromptText,
+  readMadeDungeonTags,
   gameDungeonSiteKey,
   gameDungeonSitesFromMetadata,
   gameDungeonSitesWith,
@@ -2731,6 +2734,9 @@ export function createGenerationRunner(
                   shade: storyPartyCarriesShade(exposureSheets),
                   player: input.userMessage ?? replies.player,
                   // The cells this turn's walks walked (map events): in town, and on a map made by hand.
+                  opened: dungeonWalk?.place
+                    ? (dungeonWalk.opened ?? []).map((thing) => ({ place: dungeonWalk.place!, thing }))
+                    : [],
                   steps: [
                     ...(visit?.steps ?? []).map((step) => ({ place: visit!.settlementId, ...step })),
                     ...(dungeonWalk?.place
@@ -6487,7 +6493,11 @@ export function createGenerationRunner(
                 })
               : "";
             // Hidden traps of a planned building, where the game's rules can find them.
-            const trapText = map?.site?.traps ? siteTrapPromptText(map, await gameTrapSkills(chatMeta)) : "";
+            const trapText = map?.site?.traps
+              ? siteTrapPromptText(map, await gameTrapSkills(chatMeta))
+              : map?.hand
+                ? madeDungeonPromptText(map, await gameTrapSkills(chatMeta))
+                : "";
             const madeText = promptWorld ? worldStoryDungeonsText(promptWorld) : "";
             return [text, spawnText, trapText, toldText, locksText, madeText].filter(Boolean).join("\n") || undefined;
           })();
@@ -13688,7 +13698,9 @@ export function createGenerationRunner(
                 // A settlement underground is a map with its people in it.
                 const mapHold = mapWorld?.world.places.find((place) => place.id === mapPlace && place.hold);
                 const hold = mapHold?.rank !== undefined ? mapHold : undefined;
-                const mapName = mapHold?.name ?? folk?.name ?? deepRoad?.name ?? below?.name ?? nameTold;
+                // A place drawn by hand opens on its own map, whatever the Game Master says it looks like.
+                const made = mapWorld && nameTold && !hold ? madeDungeonNamed(mapWorld, chatMeta, nameTold) : null;
+                const mapName = made?.name ?? mapHold?.name ?? folk?.name ?? deepRoad?.name ?? below?.name ?? nameTold;
                 const planContext =
                   last && !last.leave
                     ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: mapName })
@@ -13733,7 +13745,7 @@ export function createGenerationRunner(
                     );
                     Object.assign(patch, {
                       // Its first floor; a place deeper than one floor has its way down (owner 2026-11-13).
-                      gameDungeonMap: {
+                      gameDungeonMap: made ?? {
                         ...(hold && mapWorld
                           ? holdMapWithRoads(mapWorld, hold.id, input.chatId)!
                           : deepRoad && townHere
@@ -13844,6 +13856,19 @@ export function createGenerationRunner(
               );
             } catch (err) {
               logger.error(err, "[generate] Planned building update failed for chat %s", input.chatId);
+            }
+          }
+          // The same for the doors, traps and chests of a map made by hand.
+          if (savedMsg?.id && chatMode === "game" && !input.impersonate && readMadeDungeonTags(fullResponse).length) {
+            try {
+              await applyMadeDungeonTags(
+                db,
+                input.chatId,
+                fullResponse,
+                await loadGameWorld(db, input.chatId, chatMeta),
+              );
+            } catch (err) {
+              logger.error(err, "[generate] Hand-made map update failed for chat %s", input.chatId);
             }
           }
           // The story took the party a floor down or up: the map follows (`[map: floor="down"]`).

@@ -112,8 +112,18 @@ game's own rules (`difficulty` is `easy`, `medium`, `hard`, `very_hard` or a num
 out. Events and quest steps can wait for `{ on: "chosen", choice, option }` and `{ on: "rolled", check, result }`, and
 conditions can read the flags `choice-<id>-<option>` (true when taken) and `check-<id>` (1 passed, 2 failed).
 Actions also do to the world what the Game Master can: `sky` (weather and light held over a place), `pass` (hours or days),
-`heal`, `harm`, `injure`, `death`, `bond`, `regard`, `prices`, `home`, `service`, `tale`, `grudge`, `war`, `danger` and
-`clear` (whoever holds the place the party is in leaves it). An Experience with any of these declares 1.889.
+`heal`, `harm`, `injure`, `death`, `bond`, `regard`, `prices`, `home`, `service`, `tale`, `grudge`, `war`, `danger`,
+`unlock` (a door or a chest) and `clear` (whoever holds the place the party is in leaves it).
+
+A map drawn by hand for a place (`edits.maps`) can hold, from 1.889, `doors` (`{ id: "d1", x, y, name, key, dc }`, shut until
+their key, force or the story opens them), `traps` (`{ id: "t1", x, y, what, dc }`, hidden until found, set off by whoever
+walks onto them) and `chests` (`{ id: "c1", x, y, name, holds: [{ item, count }], money, locked, key, dc, trap }`), whose
+contents the Engine puts in the party's bags. An event can wait for `{ on: "opened", place, thing }`. An Experience with any
+of these declares 1.889.
+
+A package can also have a game made to try a library world: `POST /api/game-worlds/:id/test` with `{ place, day, hour, flags,
+personaId, connectionId, setup }` answers `{ chatId, earlier }` (the test games made of it before), and
+`capabilityProps.ui.openGame(chatId)` opens it.
 
 ### Delivery and caching
 

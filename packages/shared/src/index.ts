@@ -201,6 +201,7 @@ export * from "./features/world/dungeon-map.js";
 export * from "./features/world/dungeon-spawns.js";
 export * from "./features/world/site-plans.js";
 export * from "./features/world/sites.js";
+export * from "./features/world/made-dungeon.js";
 export * from "./features/world/story-dungeon-schema.js";
 export * from "./features/world/story-dungeons.js";
 export * from "./features/world/below.js";

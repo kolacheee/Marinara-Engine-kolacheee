@@ -1770,7 +1770,7 @@ export function useDungeonWalk() {
         /** This walk's own news on a planned building: locks it opened, a trap it set off. */
         step?: {
           unlocked: string[];
-          trap?: { area: number; dc: number };
+          trap?: { area: number; dc: number; what?: string };
           /** Foes caught the party here: the walk stopped on its first step into their room. */
           met?: { area: number; name: string };
           /** A hidden way in the party noticed: where it leads. */
@@ -1782,6 +1782,37 @@ export function useDungeonWalk() {
       qc.setQueriesData<{ map: GameDungeonMap | null; walk: GameDungeonWalk | null }>(
         { queryKey: gameKeys.dungeonMap(variables.chatId) },
         (old) => (old ? { map: res.map, walk: res.walk } : old),
+      );
+    },
+    onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
+  });
+}
+
+/** Opening the door or chest the party stands beside, on a map made by hand: with the key it carries, or not at all. */
+export function useDungeonThing() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; map: string; thing: string }) =>
+      api.post<{
+        opened: boolean;
+        why?: "locked" | "empty";
+        name: string;
+        key?: string;
+        holds?: Array<{ item: string; count: number }>;
+        money?: string;
+        trap?: { what: string; dc: number };
+        map?: GameDungeonMap;
+        walk?: GameDungeonWalk;
+      }>(`/game/${data.chatId}/map/use`, { map: data.map, thing: data.thing }),
+    onSuccess: (res, variables) => {
+      if (!res.map || !res.walk) return;
+      const { map, walk } = res;
+      qc.setQueriesData<{ map: GameDungeonMap | null; walk: GameDungeonWalk | null }>(
+        { queryKey: gameKeys.dungeonMap(variables.chatId) },
+        (old) => (old ? { ...old, map, walk } : old),
       );
     },
     onSettled: (_res, _error, variables) => {

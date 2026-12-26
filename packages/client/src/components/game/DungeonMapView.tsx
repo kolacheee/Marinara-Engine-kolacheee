@@ -2,7 +2,7 @@
 // the player has it, else in plain colours; a click walks the party there by the shortest way, its minutes
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, MessageCircle } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, MessageCircle, PackageOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toastError } from "../../lib/error-text";
@@ -20,6 +20,8 @@ import {
   characterFrameAt,
   dungeonAreaAt,
   dungeonFromGameDungeonMap,
+  dungeonPath,
+  type GameDungeonMap,
   dungeonWalkable,
   worldBackWallOpening,
   gameDungeonAtGate,
@@ -41,6 +43,7 @@ import {
   useDungeonLeave,
   useDungeonMap,
   useDungeonStairs,
+  useDungeonThing,
   useDungeonWalk,
   useOverworld,
 } from "../../hooks/use-game";
@@ -81,7 +84,7 @@ import {
   paintDungeonWall,
   paintDungeonWay,
 } from "../../lib/dungeon-paint";
-import type { Dungeon3dApi, Dungeon3dSite } from "../../lib/dungeon3d/scene";
+import type { Dungeon3dApi, Dungeon3dSite, Dungeon3dThing } from "../../lib/dungeon3d/scene";
 import { Dungeon3dView } from "./Dungeon3dView";
 import { overworld3dOn } from "./Overworld3dView";
 import { Key } from "./menu/parts";
@@ -122,6 +125,23 @@ function useDungeonPack(set: string | undefined, looks?: readonly TilePack[]): T
   if (look) return look;
   if (isPending || ((entry || builtIn) && packPending)) return "loading";
   return entry || builtIn ? (data ?? null) : null;
+}
+
+/** The cell beside a door or a chest the party gets to soonest, or null when it can't get there. */
+function thingSide(map: GameDungeonMap, thing: Point): Point | null {
+  const cells = dungeonFromGameDungeonMap(map);
+  const ways = [
+    [0, 1],
+    [1, 0],
+    [-1, 0],
+    [0, -1],
+  ].flatMap(([dx, dy]) => {
+    const cell = { x: thing.x + dx!, y: thing.y + dy! };
+    if (cell.x === map.at.x && cell.y === map.at.y) return [{ cell, far: 0 }];
+    const path = dungeonPath(cells, map.at, cell);
+    return path ? [{ cell, far: path.length }] : [];
+  });
+  return ways.sort((a, b) => a.far - b.far)[0]?.cell ?? null;
 }
 
 export function DungeonMapView({
@@ -215,6 +235,7 @@ export function DungeonMapView({
   // A pack of the set's own: "dungeon" names no family the library chooses for, so only `own` draws.
   const drawTile = useOverworldAtlas("dungeon", pack === null ? undefined : pack);
   const walkMutation = useDungeonWalk();
+  const thingMutation = useDungeonThing();
   const leaveMutation = useDungeonLeave();
   const stairsMutation = useDungeonStairs();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -532,6 +553,22 @@ export function DungeonMapView({
     const [level, siteLinks, traps] = JSON.parse(siteKey) as [number, Dungeon3dSite["links"], Dungeon3dSite["traps"]];
     return { level, links: siteLinks, traps };
   }, [siteKey]);
+  // The doors and chests of a map made by hand, as they stand now: only these change as one is opened.
+  const thingsKey =
+    kept?.doors || kept?.chests
+      ? JSON.stringify([
+          ...(kept.doors ?? []).map(({ id, x, y, open }) => ({ id, kind: "door", x, y, open: open ?? false })),
+          ...(kept.chests ?? []).map(({ id, x, y, empty, locked }) => ({
+            id,
+            kind: "chest",
+            x,
+            y,
+            open: empty ?? false,
+            locked: locked ?? false,
+          })),
+        ])
+      : null;
+  const things3d = useMemo<Dungeon3dThing[]>(() => (thingsKey ? JSON.parse(thingsKey) : []), [thingsKey]);
   const draw = useCallback(
     (cam: Point, frame = 1) => {
       const canvas = canvasRef.current;
@@ -548,6 +585,11 @@ export function DungeonMapView({
       ctx.drawImage(base, 0, 0, base.width / resolution, base.height / resolution);
       ctx.imageSmoothingEnabled = false;
       for (const trap of foundTraps) paintFoundTrap(ctx, trap.x * T, trap.y * T);
+      for (const thing of things3d) {
+        ctx.fillStyle = thing.open ? "#3a2a1c" : "#8a5a30";
+        if (thing.kind === "door") ctx.fillRect(thing.x * T, thing.y * T, thing.open ? 3 : T, T);
+        else ctx.fillRect(thing.x * T + 2, thing.y * T + 4, T - 4, T - 7);
+      }
       const inFog = (x: number, y: number) =>
         fogged.some((room) => x >= room.x && x < room.x + room.w && y >= room.y && y < room.y + room.h);
       // On a map made by hand, someone at each spot in use at the hour (map editor Phase 3).
@@ -579,7 +621,7 @@ export function DungeonMapView({
         if (!drawn && !drawTile(ctx, "party", x, y)) paintParty(ctx, x + 1, y + 1, frame !== 1);
       }
     },
-    [base, drawTile, fogged, foundTraps, guards, resolution, scale, size.height, size.width, standing],
+    [base, drawTile, fogged, foundTraps, guards, resolution, scale, size.height, size.width, standing, things3d],
   );
   const drawRef = useRef(draw);
   drawRef.current = draw;
@@ -615,6 +657,22 @@ export function DungeonMapView({
     async (to: Point) => {
       if (!kept || !cells || !canWalk || walkingRef.current) return;
       if (to.x === kept.at.x && to.y === kept.at.y) return;
+      // A shut door or a chest: the party goes up to it and opens it.
+      const thing = things3d.find((each) => each.x === to.x && each.y === to.y && !each.open);
+      if (thing) {
+        const beside = thingSide(kept, thing);
+        if (!beside) {
+          toast.info(t("game.dungeon.inTheWay"), { id: "dungeon-in-the-way" });
+          return;
+        }
+        if (beside.x !== kept.at.x || beside.y !== kept.at.y) {
+          await walkToRef.current?.(beside);
+          const now = keptRef.current;
+          if (!mountedRef.current || !now || now.at.x !== beside.x || now.at.y !== beside.y) return;
+        }
+        await openThingRef.current?.(thing.id);
+        return;
+      }
       // Somebody stands there: the party goes up to them.
       if (standing.some(({ at }) => at.x === to.x && at.y === to.y)) {
         const beside = [
@@ -634,10 +692,11 @@ export function DungeonMapView({
         if (!beside || (beside.x === kept.at.x && beside.y === kept.at.y)) return;
         to = beside;
       }
-      if (!dungeonWalkable(cells, to.x, to.y)) {
+      const open = kept.hand ? dungeonFromGameDungeonMap(kept) : cells;
+      if (!dungeonWalkable(open, to.x, to.y)) {
         // A wall says so itself; something standing on open floor gets a word (Codex playtest 14).
         const i = to.y * cells.width + to.x;
-        if (cells.ground[i] === "floor" && (cells.props[i] !== -1 || cells.blocked?.has(i)))
+        if (cells.ground[i] === "floor" && (cells.props[i] !== -1 || open.blocked?.has(i)))
           toast.info(t("game.dungeon.inTheWay"), { id: "dungeon-in-the-way" });
         return;
       }
@@ -658,7 +717,12 @@ export function DungeonMapView({
       if (result.step?.unlocked.length)
         toast.success(t("game.dungeon.unlocked", { rooms: result.step.unlocked.join(", ") }));
       if (result.step?.found) toast.success(t("game.dungeon.doorFound", { name: result.step.found }));
-      if (result.step?.trap) toast.warning(t("game.dungeon.trapSprung"));
+      if (result.step?.trap)
+        toast.warning(
+          result.step.trap.what
+            ? t("game.dungeon.trapSprungWhat", { what: result.step.trap.what })
+            : t("game.dungeon.trapSprung"),
+        );
       const points = [centreOf(kept.at), ...result.path.map(centreOf)];
       const duration = Math.min(WALK_LONGEST_MS, Math.max(300, result.path.length * WALK_MS_PER_CELL));
       // Walked in on foes: they have the party, and the fight starts where it stands.
@@ -726,8 +790,38 @@ export function DungeonMapView({
       };
       frameRef.current = requestAnimationFrame(frame);
     },
-    [canWalk, cells, chatId, kept, onCaught, t, walkMutation],
+    [canWalk, cells, chatId, kept, onCaught, standing, t, things3d, walkMutation],
   );
+  const walkToRef = useRef<typeof walkTo | null>(null);
+  walkToRef.current = walkTo;
+  const keptRef = useRef(kept);
+  keptRef.current = kept;
+  /** Opens the door or chest the party stands beside. */
+  const openThing = async (id: string) => {
+    if (!kept || thingMutation.isPending) return;
+    let result;
+    try {
+      result = await thingMutation.mutateAsync({ chatId, map: kept.id, thing: id });
+    } catch (error) {
+      toastError(error, t("game.dungeon.openFailed"));
+      return;
+    }
+    const { name } = result;
+    if (result.why) {
+      toast.info(t(result.why === "locked" ? "game.dungeon.thingLocked" : "game.dungeon.thingEmpty", { name }));
+      return;
+    }
+    if (result.trap) toast.warning(t("game.dungeon.trapSprungWhat", { what: result.trap.what }));
+    const found = [
+      ...(result.holds ?? []).map((each) => (each.count > 1 ? `${each.count} × ${each.item}` : each.item)),
+      ...(result.money ? [result.money] : []),
+    ];
+    if (found.length) toast.success(t("game.dungeon.thingHeld", { name, things: found.join(", ") }));
+    else if (result.holds) toast.info(t("game.dungeon.thingEmpty", { name }));
+    else if (result.key) toast.success(t("game.dungeon.thingKey", { name, key: result.key }));
+  };
+  const openThingRef = useRef<typeof openThing | null>(null);
+  openThingRef.current = openThing;
 
   // The party moved by other means (a new turn, a reload): the 3D scene follows.
   const atX = kept?.at.x;
@@ -874,7 +968,22 @@ export function DungeonMapView({
     }
   };
   /** What the party can take from the cell it stands on. */
+  const besideThing = things3d.find(
+    (each) => !each.open && Math.max(Math.abs(each.x - kept.at.x), Math.abs(each.y - kept.at.y)) <= 1,
+  );
+  const besideName =
+    besideThing && [...(kept.doors ?? []), ...(kept.chests ?? [])].find((each) => each.id === besideThing.id)?.name;
   const ways = [
+    ...(besideThing
+      ? [
+          {
+            label: t("game.dungeon.openThing", { name: besideName }),
+            icon: besideThing.kind === "door" ? DoorOpen : PackageOpen,
+            go: () => openThing(besideThing.id),
+            busy: thingMutation.isPending,
+          },
+        ]
+      : []),
     ...(near && onSendTurn
       ? [
           {
@@ -1011,6 +1120,7 @@ export function DungeonMapView({
             site={site3d}
             at={kept.at}
             people={people3d}
+            things={things3d}
             onApi={(api) => {
               api3d.current = api;
             }}

@@ -1,0 +1,163 @@
+/**
+ * The doors, traps and chests of a map drawn by hand (Capability API 1.889): what the edits refuse, what stands in the
+ * way, keys and force, what a chest gives, traps that stop a walk, the Game Master's tags, and what a second visit finds.
+ */
+import assert from "node:assert/strict";
+
+import {
+  DUNGEON_SETS,
+  dungeonFromGameDungeonMap,
+  dungeonPath,
+  gameDungeonBeside,
+  gameDungeonMapFromPlaceMap,
+  gameDungeonMapSchema,
+  gameDungeonToldText,
+  gameDungeonUseLine,
+  gameDungeonWalkSchema,
+  madeDungeonPatch,
+  madeDungeonPromptText,
+  madeDungeonState,
+  madeDungeonStateWithTag,
+  madeDungeonWalk,
+  madeDungeonWithTag,
+  openGameDungeonThing,
+  readMadeDungeonTags,
+  worldEditsCapabilityMinor,
+  worldEditsSchema,
+} from "../../packages/shared/src/index.js";
+
+// A room (left), a one-cell passage with a door in it, and a second room.
+const rows = ["#########", "#...#...#", "#.......#", "#...#...#", "#########"];
+const hand = {
+  id: "m1",
+  place: "p1",
+  width: 9,
+  height: 5,
+  ground: rows.join(""),
+  entry: { x: 1, y: 2 },
+  doors: [{ id: "d1", x: 4, y: 2, name: "iron door", key: "Rusty key" }],
+  traps: [{ id: "t1", x: 6, y: 2, what: "darts fly from the wall", dc: 15 }],
+  chests: [
+    {
+      id: "c1",
+      x: 7,
+      y: 1,
+      holds: [{ item: "Silver ring" }, { item: "Torch", count: 3 }],
+      money: "12 gold",
+      locked: true as const,
+      trap: { what: "green gas" },
+    },
+    { id: "c2", x: 1, y: 1 },
+  ],
+};
+const edits = worldEditsSchema.parse({ editsVersion: 1, maps: [hand] });
+assert.equal(worldEditsCapabilityMinor(edits), 889);
+assert.equal(
+  worldEditsSchema.safeParse({ editsVersion: 1, maps: [{ ...hand, traps: [{ id: "t1", x: 6, y: 2, what: "" }] }] })
+    .success,
+  false,
+);
+
+const enter = (metadata: Record<string, unknown>) =>
+  gameDungeonMapSchema.parse(
+    gameDungeonMapFromPlaceMap(
+      edits.maps![0]!,
+      "The Old Crypt",
+      DUNGEON_SETS[0]!,
+      "map-1",
+      "p1",
+      undefined,
+      madeDungeonState(metadata, "p1"),
+    ),
+  );
+let metadata: Record<string, unknown> = {};
+let map = enter(metadata);
+const way = (to: { x: number; y: number }) => dungeonPath(dungeonFromGameDungeonMap(map), map.at, to);
+const keep = (next: typeof map) => {
+  metadata = { ...metadata, ...madeDungeonPatch(metadata, next, map) };
+  map = gameDungeonMapSchema.parse(next);
+};
+
+// The shut door is in the way; only its key opens it.
+assert.equal(way({ x: 5, y: 2 }), null);
+assert.deepEqual(
+  openGameDungeonThing(map, "d1", () => false),
+  { ok: false, why: "locked", name: "iron door" },
+);
+assert.equal(
+  openGameDungeonThing(map, "d9", () => true),
+  null,
+);
+keep({ ...map, at: { x: 3, y: 2 } });
+assert.ok(gameDungeonBeside(map, { x: 4, y: 2 }));
+const door = openGameDungeonThing(map, "d1", (key) => key === "Rusty key")!;
+assert.ok(door.ok && door.key === "Rusty key");
+assert.equal(gameDungeonUseLine(door), "They opened the iron door with the Rusty key.");
+keep(door.map);
+assert.ok(way({ x: 5, y: 2 }));
+
+// A hidden trap stops the walk on it, once.
+const sprung = madeDungeonWalk(map, way({ x: 7, y: 2 })!);
+assert.deepEqual(sprung.map.at, { x: 6, y: 2 });
+assert.deepEqual(sprung.trap, { area: 0, dc: 15, what: "darts fly from the wall" });
+// Found first, it is walked round and does nothing.
+const found = madeDungeonWithTag(map, readMadeDungeonTags('[trap: found id="t1"]')[0]!);
+const round = dungeonPath(dungeonFromGameDungeonMap(found), found.at, { x: 7, y: 2 })!;
+assert.ok(round && !round.some((step) => step.x === 6 && step.y === 2));
+assert.equal(madeDungeonWalk(found, round).trap, undefined);
+assert.equal(madeDungeonWithTag(found, { does: "disarmed", id: "t1" }).traps, undefined);
+keep(sprung.map);
+
+// The Game Master is told what is where and what the party has not found.
+const told = madeDungeonPromptText(map, ["Perception"]);
+assert.match(
+  told,
+  /c1, the chest \(locked, DC 13 to pick or force; holds Silver ring, 3 Torch, 12 gold; a hidden trap: green gas/,
+);
+assert.match(told, /d1, the iron door \(open\)/);
+assert.match(told, /Perception check/);
+
+// A locked chest without a key stays shut; forced, it gives what it holds and its trap goes off.
+const shut = openGameDungeonThing(map, "c1", () => true)!;
+assert.ok(!shut.ok && shut.why === "locked");
+const chest = openGameDungeonThing(map, "c1", () => false, true)!;
+assert.ok(chest.ok && chest.money === "12 gold" && chest.holds?.length === 2 && chest.trap?.what === "green gas");
+assert.match(gameDungeonUseLine(chest), /took Silver ring, 3 Torch, 12 gold, in their bags already\. It was trapped/);
+keep(chest.map);
+const again = openGameDungeonThing(map, "c1", () => true, true)!;
+assert.ok(!again.ok && again.why === "empty");
+// Unlocked by a tag, it opens by hand.
+const plain = openGameDungeonThing(map, "c2", () => false)!;
+assert.ok(plain.ok && plain.holds?.length === 0);
+
+// A second visit finds it as it was left.
+map = enter(metadata);
+assert.equal(map.doors![0]!.open, true);
+assert.equal(map.traps, undefined);
+assert.ok(map.chests![0]!.empty && !map.chests![0]!.locked && !map.chests![0]!.trap);
+assert.equal(map.chests![1]!.empty, undefined);
+
+// The story unlocks a door of a place the party is not in.
+const [tag] = readMadeDungeonTags(
+  '[map: unlock id="d1" place="The Old Crypt"] [map: unlock area=2] [trap: found area=1]',
+);
+assert.deepEqual(tag, { does: "unlock", id: "d1", place: "The Old Crypt" });
+assert.equal(readMadeDungeonTags("[map: unlock area=2] [trap: found area=1]").length, 0);
+assert.equal(enter(madeDungeonStateWithTag({}, "p1", tag!)).doors![0]!.open, true);
+assert.equal(enter({}).doors![0]!.open, undefined);
+
+// What was opened is told even after the party has left.
+const walk = gameDungeonWalkSchema.parse({
+  id: "w",
+  map: "map-1",
+  from: map.at,
+  to: map.at,
+  minutes: 0,
+  cells: 0,
+  place: "p1",
+  opened: ["d1"],
+  did: ["They opened the iron door with the Rusty key."],
+});
+assert.match(gameDungeonToldText(null, walk, "The Old Crypt"), /opened the iron door.*has left The Old Crypt/);
+assert.match(gameDungeonToldText(map, walk, null), /^The party is in The Old Crypt\. They opened/);
+console.log("made-dungeon ok");

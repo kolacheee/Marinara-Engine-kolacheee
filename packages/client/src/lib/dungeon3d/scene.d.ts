@@ -9,10 +9,22 @@ export interface Dungeon3dApi {
   setPartySheets(sheets?: readonly (string | null)[]): void;
   /** Whoever stands on the map now. */
   setPeople(people?: readonly Dungeon3dPerson[]): void;
+  /** The doors and chests of a map made by hand, as they stand now. */
+  setThings(things?: readonly Dungeon3dThing[]): void;
   resize(): void;
   partyAt(): { x: number; y: number };
   screenOf(x: number, y: number): { x: number; y: number };
   dispose(): void;
+}
+
+export interface Dungeon3dThing {
+  id: string;
+  kind: "door" | "chest";
+  x: number;
+  y: number;
+  /** A door standing open, a chest emptied. */
+  open?: boolean;
+  locked?: boolean;
 }
 
 export interface Dungeon3dPerson {
@@ -45,6 +57,7 @@ export interface Dungeon3dOptions {
   /** Omitted/empty preserves the legacy four figures. */
   partySheets?: readonly (string | null)[];
   people?: readonly Dungeon3dPerson[];
+  things?: readonly Dungeon3dThing[];
   low?: boolean;
   zoom?: number;
   /** How far south of the party the view aims (units), so the party stands higher on screen. */
