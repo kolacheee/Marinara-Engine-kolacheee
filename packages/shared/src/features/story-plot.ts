@@ -22,6 +22,8 @@ export interface StoryThread {
   /** What the party means to do about it, in its own words: this makes it a quest the player sees (the quest log was
    *  empty in every game played up to 2026-12-25). */
   goal?: string;
+  /** The turn that goal was set in: a main quest whose goal never changes is standing still, however often it is named. */
+  aimed?: number;
   /** Who asked for it, and the place it leads to. */
   from?: string;
   where?: string;
@@ -80,7 +82,12 @@ export function readStoryPlot(
   carried: readonly StoryThread[] = [],
   ended: readonly StoryQuestEnded[] = [],
 ): StoryPlot {
-  const threads = new Map(carried.map((thread) => [keyOf(thread.name), { ...thread, opened: 0, moved: 0 }]));
+  const threads = new Map(
+    carried.map((thread) => [
+      keyOf(thread.name),
+      { ...thread, opened: 0, moved: 0, ...(thread.goal ? { aimed: 0 } : {}) },
+    ]),
+  );
   const plot: StoryPlot = {
     turn: replies.length,
     threads: [],
@@ -136,7 +143,7 @@ export function readStoryPlot(
         ...(note || was?.note ? { note: note || was!.note } : {}),
         ...(until ? { until } : {}),
         ...(until && otherwise ? { otherwise } : {}),
-        ...(goal ? { goal } : {}),
+        ...(goal ? { goal, aimed: goal === was?.goal ? (was.aimed ?? turn) : turn } : {}),
         ...(from ? { from } : {}),
         ...(where ? { where } : {}),
         ...(main ? { main } : {}),
@@ -194,7 +201,7 @@ const clocksUnset = (plot: StoryPlot, plan: StoryPlan) =>
   (plan.clocks ?? []).filter((clock) => clock.name?.trim() && !plot.known.has(keyOf(clock.name)));
 
 /** Turns without a sign of it before a thing is due. */
-const DUE = { clock: 2, plant: 5, hint: 6, reveal: 5, companion: 8, thread: 7 };
+const DUE = { clock: 2, plant: 5, hint: 6, reveal: 5, companion: 8, thread: 7, main: 8 };
 /** Hints a twist has had before its reveal is due. */
 const HINTS = 2;
 
@@ -228,6 +235,14 @@ export function storyPlotDue(plot: StoryPlot, plan: StoryPlan): string {
     if (!state?.settled)
       put(plot.turn - (state?.last ?? 0), DUE.companion, `let ${name}'s own story touch what is going on`);
   }
+  const main = plot.threads.find((thread) => thread.main && thread.goal);
+  // (Sonnet bunker playtest, 2026-12-26: eighteen days told well, and the main quest where it was on the first)
+  if (main)
+    put(
+      plot.turn - (main.aimed ?? 0),
+      DUE.main,
+      `take the main quest "${main.name}" a real step on, through something that happens or is found where the party is: it learns, wins or loses something that changes what it has to do next, and its thread gets that as its new goal`,
+    );
   for (const thread of plot.threads)
     put(plot.turn - thread.moved, DUE.thread, `bring back "${thread.name}", or let the party see how it ended`);
   return due.sort((a, b) => b.over - a.over)[0]?.line ?? "";

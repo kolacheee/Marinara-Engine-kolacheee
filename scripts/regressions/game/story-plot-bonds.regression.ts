@@ -48,6 +48,14 @@ const quiet = (count: number) => Array.from({ length: count }, () => "The road g
   const free = readStoryPlot([...replies, '[plot: thread="Prisoner at Karr" step="moved" until="none"]']);
   assert.doesNotMatch(storyPlotText(free, plan, 30), /Run/u);
   assert.match(storyPlotDue(readStoryPlot([...replies, ...quiet(8)]), plan), /bring back "Prisoner at Karr"/u);
+  // The main quest named again and again with the same goal stands still, and is taken a step on.
+  const stuck = '[plot: thread="The dry wells" step="moved" goal="Find who fouls the wells" main="yes"]';
+  const none = { twists: [], companions: [] };
+  const still = (more: number) => storyPlotDue(readStoryPlot(Array.from({ length: more }, () => stuck)), none);
+  assert.equal(still(8), "");
+  assert.match(still(9), /main quest "The dry wells" a real step on/u);
+  const moved = stuck.replace("Find who fouls the wells", "Follow the tanker");
+  assert.equal(storyPlotDue(readStoryPlot([...Array.from({ length: 9 }, () => stuck), moved]), none), "");
 }
 
 // A twist is planted, shown twice, then due to come out; a companion nobody asks about gets their turn.
