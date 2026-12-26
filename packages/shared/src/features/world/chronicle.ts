@@ -83,12 +83,14 @@ export interface WorldPersonFate {
 
 /** The woe an event of the past is, read from what it says happened; none for the rest. */
 export function worldEventWoe(
-  event: Pick<WorldHistoryEvent, "kind" | "text" | "severe" | "fixed" | "brewing">,
+  event: Pick<WorldHistoryEvent, "kind" | "text" | "severe" | "fixed" | "brewing" | "real">,
 ): WorldWoe | undefined {
   if (event.brewing) return undefined;
   if (!event.severe && !event.fixed) return undefined;
   const text = event.text.toLowerCase();
-  if (/\b(destroyed|abandoned)\b/.test(text)) return "lost";
+  // The real past is named in other words ("Ottoman forces capture Constantinople"), and the town still stands.
+  if (event.real && event.kind === "conflict") return "war";
+  if (!event.real && /\b(destroyed|abandoned)\b/.test(text)) return "lost";
   if (/plague|pestilence|sickness|epidemic|\bpox\b|fever/.test(text)) return "plague";
   if (/famine|starv/.test(text)) return "famine";
   if (/flood/.test(text)) return "flood";
@@ -191,10 +193,12 @@ export function worldTownChronicle(
     if (felt <= 0) continue;
     woes.push({ woe, yearsAgo: Math.floor(years), text: event.text, felt });
     // A plague carried on from elsewhere takes fewer than where it broke out.
-    const scale = woe === "plague" && /spread from/.test(event.text) ? 0.6 : 1;
+    // A real city's people are the ones counted that year, its losses already gone: only traces are left.
+    const real = "real" in event && event.real ? 0.3 : 1;
+    const scale = (woe === "plague" && /spread from/.test(event.text) ? 0.6 : 1) * real;
     lost += LOSS[woe].people * scale * fade(years, REFILL[prosperity]);
-    menLost += LOSS[woe].men * fade(years, 20);
-    ruined += LOSS[woe].ruin * fade(years, REBUILD[prosperity]);
+    menLost += LOSS[woe].men * real * fade(years, 20);
+    ruined += LOSS[woe].ruin * real * fade(years, REBUILD[prosperity]);
   }
   // A settlement the story ruined is mostly ruins.
   if (present?.ruined.includes(settlementId)) ruined = Math.max(ruined, 0.3);

@@ -365,8 +365,8 @@ export function worldOverviewPromptText(game: GameWorld): string {
         ].join(""),
       ),
     ...(() => {
-      // An Earth world has none: its past is the real one, which the Game Master knows (worldHistory).
-      const past = worldNotablePast(history);
+      // An Earth world's real past is told in its own towns only: the Game Master knows the rest.
+      const past = worldNotablePast({ ...history, events: history.events.filter((event) => !event.real) });
       return past.length ? [`- The past:`, ...past.map((event) => `  - ${worldHistoryLine(event)}`)] : [];
     })(),
     // The setting's own cultures and faiths, mostly from the player's lore.

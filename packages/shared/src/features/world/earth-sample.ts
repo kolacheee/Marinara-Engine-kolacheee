@@ -16,6 +16,8 @@ import {
   worldEarthEncode,
   type WorldBeyondSide,
 } from "./earth.js";
+import type { WorldEarthNewsData } from "./earth-news.js";
+import { worldEarthPast } from "./earth-past.js";
 import { worldEarthCitiesIn, worldEarthHistoricalPlace, type WorldEarthHistory } from "./earth-history.js";
 
 /** The baked grid: 3600 x 1800 cells of 0.1 degrees, row 0 at 90N, column 0 at 180W, three byte planes
@@ -55,6 +57,8 @@ export interface WorldEarthData {
   coast?: WorldEarthCoast;
   /** The past (historical eras): dated cities and the realms that held the land. */
   history?: WorldEarthHistory;
+  /** The dated news, for what befell the cities (earth-past.ts). */
+  news?: WorldEarthNewsData;
 }
 
 /** Named areas, for a setting on Earth that names no real place the grid knows. */
@@ -139,6 +143,8 @@ export function sampleWorldEarth(
     scale: WorldKit["scale"];
     area?: string;
     year?: number;
+    /** The present year, for a map of today: what its past is counted from (this year when left out). */
+    now?: number;
     /** The map's size, when not the scale's: the larger grid the land past the edge is read from. */
     size?: readonly [number, number];
   },
@@ -338,6 +344,7 @@ export function sampleWorldEarth(
         )
       : data.features.cities;
   const cities: WorldEarth["cities"] = [];
+  const real: Parameters<typeof worldEarthPast>[1][number][] = [];
   for (const city of [...source].sort((a, b) => b.pop - a.pop || a.rank - b.rank)) {
     const where = cellOf(city.lon, city.lat);
     if (!where.inside || !promptSafe(city.name) || city.name.length > 60 || !promptSafe(city.country)) continue;
@@ -349,8 +356,13 @@ export function sampleWorldEarth(
       pop: Math.max(0, Math.round(city.pop)),
       ...(city.capital ? { capital: true as const } : {}),
     });
+    real.push(city);
     if (cities.length >= 400) break;
   }
+  // What befell them before the year (a sample of the larger grid needs none).
+  const befell = options.size
+    ? []
+    : worldEarthPast(data, real, options.year ?? options.now ?? new Date().getFullYear());
 
   return {
     ...(options.size ? {} : { beyond: earthBeyond(data, options, width, height) }),
@@ -362,6 +374,7 @@ export function sampleWorldEarth(
     ground: worldEarthEncode(out),
     rivers: rivers.slice(0, 400),
     cities,
+    ...(befell.length ? { past: befell } : {}),
     seaKm: earthSeaKm(data, lon, lat),
   };
 }

@@ -235,6 +235,22 @@ export const worldEarthSchema = z
     ground: z.string().max(60000),
     rivers: z.array(earthRiver).max(400).default([]),
     cities: z.array(earthCity).max(400).default([]),
+    /** What really befell the bigger cities before the year, oldest first (earth-past.ts); `grew` is how many
+     *  times over its people became in the last thirty years. */
+    past: z
+      .array(
+        z
+          .object({
+            city: placeName,
+            yearsAgo: z.number().int().min(0).max(400),
+            kind: z.enum(["conflict", "catastrophe", "leadership", "fortunes"]),
+            text: promptSafeText(220),
+            grew: z.number().min(0).max(20).optional(),
+          })
+          .strict(),
+      )
+      .max(120)
+      .optional(),
     /** How far the open sea lies from the area's middle due west and due east, km (to 6000): how
      *  continental its climate is past what the map shows (climate.ts). */
     seaKm: z

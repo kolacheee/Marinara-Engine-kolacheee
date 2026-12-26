@@ -86,7 +86,12 @@ export function worldNewcomer(
   const { kit, world } = game;
   const meets = settlement.tags.filter((tag) => MEETING.test(tag)).length;
   const mobile = longLived(kit) ? 1.5 : 1;
-  const share = Math.min(0.55, (0.05 + 0.05 * (settlement.rank ?? 0) + 0.09 * Math.min(2, meets)) * mobile);
+  // A real city that doubled in a generation did it with people from elsewhere (its own children make about a quarter).
+  const grew = game.brief.earth?.past?.find((event) => event.city === settlement.name && event.grew)?.grew ?? 1;
+  const share = Math.min(
+    0.55,
+    Math.max((0.05 + 0.05 * (settlement.rank ?? 0) + 0.09 * Math.min(2, meets)) * mobile, 0.85 * (1 - 1.25 / grew)),
+  );
   const fled = arrivals.filter((each) => each.kind === "refugees" && each.yearsAgo <= 40);
   if (fled.length && random() < Math.min(0.2, 0.09 * fled.length)) {
     const from = pick(fled, random);

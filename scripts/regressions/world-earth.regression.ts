@@ -215,7 +215,11 @@ const overview = worldOverviewPromptText(game);
 assert.ok(overview.includes("This is the real Earth"), overview);
 assert.ok(!overview.includes("- The past:"), "no invented past");
 const past = worldHistory(game);
-assert.deepEqual([past.events, past.leaders, past.lost], [[], {}, []], "no invented events, rulers or lost towns");
+assert.ok(
+  past.events.every((event) => event.real),
+  "no invented events",
+);
+assert.deepEqual([past.leaders, past.lost], [{}, []], "or rulers, or lost towns");
 
 // ── A year of the past ──
 const history = data.history!;

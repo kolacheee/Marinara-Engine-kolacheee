@@ -199,6 +199,7 @@ function groundsOf(game: GameWorld, pair: Sides): number {
   const wars = worldHistory(game).events.filter(
     (event) =>
       event.kind === "conflict" &&
+      !event.real &&
       (event.severe || event.fixed || event.brewing) &&
       event.yearsAgo <= GRUDGE_YEARS &&
       new Set([

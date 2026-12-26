@@ -29,12 +29,13 @@ export function loadWorldEarthNews(): Promise<WorldEarthNewsData> {
 
 export function loadWorldEarthData(): Promise<WorldEarthData> {
   loading ??= (async () => {
-    const [grid, features, coast, history, polities] = await Promise.all([
+    const [grid, features, coast, history, polities, news] = await Promise.all([
       readFile(resolve(EARTH_DIR, "earth-grid.bin")),
       readFile(resolve(EARTH_DIR, "earth-features.json.gz")),
       readFile(resolve(EARTH_DIR, "earth-coast.bin")),
       readFile(resolve(EARTH_DIR, "earth-history.json.gz")),
       readFile(resolve(EARTH_DIR, "earth-polities.bin")),
+      loadWorldEarthNews(),
     ]);
     // The realms: a gzip JSON header behind its length, then each realm's land mask (zlib), inflated
     // only when a point is asked of it.
@@ -43,6 +44,7 @@ export function loadWorldEarthData(): Promise<WorldEarthData> {
     return {
       grid: { width: 3600, height: 1800, planes: new Uint8Array(gunzip(grid)) },
       features: JSON.parse(gunzip(features).toString("utf8")),
+      news,
       coast: { width: 18000, height: 9000, bits: new Uint8Array(gunzip(coast)) },
       history: {
         ...JSON.parse(gunzip(history).toString("utf8")),

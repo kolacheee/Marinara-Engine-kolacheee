@@ -44,6 +44,8 @@ export interface WorldHistoryEvent {
   brewing?: true;
   /** From the brief: a fixed point the history passes through. */
   fixed?: true;
+  /** The real past of an Earth map (earth-past.ts): told in its own town, not over the whole world. */
+  real?: true;
 }
 
 export interface WorldHistory {
@@ -81,12 +83,37 @@ export function worldHistory(game: GameWorld): WorldHistory {
   // The past is the compiled world's: hand edits change the world from now on, never its history,
   // so the history is the same however the world was since edited.
   const run = runHistory(game.edits || game.compiled ? { ...game, world: worldPreEdit(game) } : game);
-  // An Earth world's past is the real one, which the Game Master knows: no invented events, rulers or lost
-  // towns; who keeps each place and how the groups get on stay, as the start of play's own story.
-  const history = game.brief.earth ? { ...run, events: [], leaders: {}, lost: [] } : run;
+  // An Earth world's past is the real one: no invented events, rulers or lost towns, only what the setting itself
+  // says and what really befell its cities; who keeps each place and how the groups get on stay, as the start of
+  // play's own story.
+  const history = game.brief.earth ? { ...run, events: earthEvents(game, run), leaders: {}, lost: [] } : run;
   cache.set(key, history);
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
   return history;
+}
+
+/** The setting's own events and the real ones of the cities on the map, oldest first. */
+function earthEvents(game: GameWorld, run: WorldHistory): WorldHistoryEvent[] {
+  const places = new Map(
+    worldPreEdit(game).places.flatMap((place) => (place.rank === undefined ? [] : [[place.name, place.id] as const])),
+  );
+  const real = (game.brief.earth?.past ?? []).flatMap((event): WorldHistoryEvent[] => {
+    const place = places.get(event.city);
+    if (!place) return [];
+    const severe = event.kind === "conflict" || event.kind === "catastrophe";
+    return [
+      {
+        yearsAgo: event.yearsAgo,
+        kind: event.kind,
+        text: event.text,
+        places: [place],
+        groups: [],
+        real: true,
+        ...(severe ? { severe } : {}),
+      },
+    ];
+  });
+  return [...run.events.filter((event) => event.fixed), ...real].sort((a, b) => b.yearsAgo - a.yearsAgo);
 }
 
 function runHistory({ kit, brief, world, seed }: GameWorld): WorldHistory {
