@@ -35,6 +35,7 @@ import {
   GAME_NO_BED,
   mergeRecruitIntoGameMetadata,
 } from "./game-party-roster.js";
+import { fillNewcomerSheet } from "./ruleset-newcomer.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 
 export function hiringPeriod(meta: Record<string, unknown>) {
@@ -161,6 +162,7 @@ export function createGameHiring(db: DB) {
     const money = await gameHomeMoney(db, chatId);
     if (!money) return refused("unavailable");
     let refusal: GameRouteRefusal | undefined;
+    let hiredName = "";
     const committed = await withChatMetadataPatchQueue(chatId, () =>
       db.transaction(() =>
         applyGameInventoryChangeHeld(db, chatId, async (stacks, current) => {
@@ -203,6 +205,7 @@ export function createGameHiring(db: DB) {
             refusal = refused("money");
             return { stacks, journal: [], value: false };
           }
+          hiredName = offer.name;
           const npc = {
             ...buildFallbackTrackedGameNpc(offer.name),
             description: `${offer.look}. ${offer.line}`,
@@ -262,6 +265,8 @@ export function createGameHiring(db: DB) {
         }),
       ),
     );
+    // Their sheet is filled in while the player reads on: the hire itself waits for nothing.
+    if (!refusal && hiredName) void fillNewcomerSheet(db, chatId, hiredName);
     return refusal ?? { hired: committed?.value === true };
   }
   /** The group the player serves sends its unit one more of its people (the owner, 2026-12-26): nothing to pay, a while
@@ -363,6 +368,7 @@ export function createGameHiring(db: DB) {
       };
     });
     if (!patched) return new GameRouteRefusal(404, { error: "Game not found" });
+    if (!refusal && sent) void fillNewcomerSheet(db, chatId, sent);
     return refusal ?? { sent };
   }
   return {

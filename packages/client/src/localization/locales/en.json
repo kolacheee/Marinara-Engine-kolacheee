@@ -18948,6 +18948,8 @@
   "ui.dice.animatedskillcheckresult.bought": "Paid for: {{what}}",
   "ui.dice.animatedskillcheckresult.changedBy": "Changed by {{names}}",
   "ui.dice.animatedskillcheckresult.complication": "Something went wrong alongside the result",
+  "ui.dice.animatedskillcheckresult.darkDice_one": "The last die was a {{label}} die",
+  "ui.dice.animatedskillcheckresult.darkDice_other": "The last {{count}} dice were {{label}} dice",
   "ui.dice.animatedskillcheckresult.darkHighest": "A {{label}} die rolled highest",
   "ui.dice.animatedskillcheckresult.dc": "DC",
   "ui.dice.animatedskillcheckresult.difficultyDice": "Difficulty dice",

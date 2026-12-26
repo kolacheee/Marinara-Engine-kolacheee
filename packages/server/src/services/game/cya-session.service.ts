@@ -18,7 +18,7 @@ import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
-import { askCyaCast } from "./cya-cast.service.js";
+import { askGameJson } from "./ask-game-json.service.js";
 import { CyaRefused, type CyaGame, type CyaRules, type CyaTable } from "./cya-rules.js";
 import { cyaMarinaraRules } from "./cya-marinara.service.js";
 import { cyaRulesetRules } from "./cya-ruleset.service.js";
@@ -72,7 +72,7 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
       anchor,
       meta,
       definition: ruleset?.status === "ok" ? ruleset.definition : null,
-      ask: options.ask ?? askCyaCast,
+      ask: options.ask ?? askGameJson,
       packageId: ruleset?.status === "ok" ? ruleset.packageId : null,
       messages: (await chats.listMessages(chatId)) as CyaGame["messages"],
     };

@@ -2277,9 +2277,11 @@ export function RulesetSheetBuilder({
           {shownFields.length > 0 && (
             <dl className="space-y-0.5 text-[0.6875rem]">
               {shownFields.map((entry) => (
-                <div key={entry.id} className="flex justify-between gap-2">
-                  <dt className="min-w-0 break-words text-[var(--muted-foreground)]">{rt(entry.label)}</dt>
-                  <dd className="min-w-0 break-words text-right text-[var(--foreground)]">{entry.text}</dd>
+                <div key={entry.id} className="flex flex-wrap justify-between gap-x-2">
+                  <dt className="max-w-full shrink-0 text-[var(--muted-foreground)]">{rt(entry.label)}</dt>
+                  <dd className="ml-auto min-w-0 max-w-full break-words text-right text-[var(--foreground)]">
+                    {entry.text}
+                  </dd>
                 </div>
               ))}
             </dl>

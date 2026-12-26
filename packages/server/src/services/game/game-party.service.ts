@@ -105,6 +105,7 @@ import {
   companionNames,
 } from "./experience-companions.service.js";
 import { resolveGameRuleset, loadRulesetRegistry } from "./ruleset-registry.service.js";
+import { fillNewcomerSheet } from "./ruleset-newcomer.service.js";
 import { buildFallbackGameCharacterCard } from "./game-party-cards.js";
 import type { DB } from "../../db/connection.js";
 
@@ -938,9 +939,14 @@ export function createGameParty(db: DB) {
       };
     });
     if (!updatedSession) throw new Error("Failed to update game session");
+    // An empty sheet is of no use in a fight or at a lock: theirs is filled in before the next turn.
+    const sheeted =
+      added && pinnedRuleset?.status === "ok" && (await fillNewcomerSheet(db, chat.id, recruitName))
+        ? await chats.getById(chat.id)
+        : null;
 
     return {
-      sessionChat: updatedSession,
+      sessionChat: sheeted ?? updatedSession,
       added,
       characterName: recruitName,
       rosterStatus: gameReservesFromMetadata(parseMeta(updatedSession.metadata)).some(

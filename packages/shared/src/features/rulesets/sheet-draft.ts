@@ -1,0 +1,242 @@
+// A companion who joins a running game on a ruleset, with nothing on their sheet: what the model is asked for, and what
+// of its answer goes on the sheet. It works from any ruleset's own fields, skills and lists, and takes somebody already
+// in the party as the measure of how strong the newcomer may be.
+import type { RulesetCatalogEntry, RulesetDefinition, RulesetSheetBuild } from "../../schemas/ruleset.schema.js";
+import { recordOrEmpty } from "../../utils/json-record.js";
+import { defaultRulesetSheetBuild } from "./sheet-math.js";
+import { rulesetSheetBuildIsBlank } from "./sheet-builder.js";
+
+type RulesetSheetField = RulesetDefinition["sheet"]["fields"][number];
+type Scalar = string | number | boolean;
+type Entries = Readonly<Record<string, readonly RulesetCatalogEntry[]>>;
+
+/** Fields, names of a catalog and characters of the measure's sheet told at most. */
+const FIELDS_MAX = 90;
+const NAMES_MAX = 70;
+const MEASURE_MAX = 7000;
+
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+/** The catalogs whose entries write rows on a sheet: gifts, feats, spells, trades. */
+const rowCatalogs = (definition: RulesetDefinition) =>
+  (definition.catalogs ?? []).filter((catalog) => catalog.holds !== "creatures" && catalog.holds !== "items");
+
+/** The catalogs `rulesetSheetDraftPrompt` wants the entries of. */
+export const rulesetSheetDraftCatalogs = (definition: RulesetDefinition): string[] =>
+  rowCatalogs(definition).map((catalog) => catalog.id);
+
+function fieldWords(field: RulesetSheetField): string {
+  const kind =
+    field.type === "number"
+      ? `number ${field.min} to ${field.max}`
+      : field.type === "enum"
+        ? `one of ${field.values.slice(0, 40).join(" | ")}`
+        : field.type === "boolean"
+          ? "true or false"
+          : "text";
+  return `${field.id} (${field.label}: ${kind})`;
+}
+
+/** The sheet of somebody in the party without what nobody would copy: empty fields and long notes. */
+function measureOf(definition: RulesetDefinition, build: RulesetSheetBuild): string {
+  const blank = defaultRulesetSheetBuild(definition);
+  const short = (value: unknown) => (typeof value === "string" && value.length > 80 ? `${value.slice(0, 79)}…` : value);
+  const lists = Object.fromEntries(
+    Object.entries(build.lists)
+      .filter(([, rows]) => rows.length)
+      .map(([id, rows]) => [
+        id,
+        rows
+          .slice(0, 12)
+          .map((row) =>
+            Object.fromEntries(
+              Object.entries(row).flatMap(([key, value]) => (value === "" ? [] : [[key, short(value)]])),
+            ),
+          ),
+      ]),
+  );
+  const fields = Object.fromEntries(
+    Object.entries(build.fields).flatMap(([id, value]) =>
+      value === blank.fields[id] || value === "" ? [] : [[id, short(value)]],
+    ),
+  );
+  return JSON.stringify({ abilities: build.abilities, skills: build.skills, saves: build.saves, fields, lists }).slice(
+    0,
+    MEASURE_MAX,
+  );
+}
+
+export function rulesetSheetDraftPrompt(
+  definition: RulesetDefinition,
+  input: {
+    name: string;
+    /** Who they are: their card, or what the story said of them. */
+    who: string;
+    /** Somebody in the party to measure them by. */
+    measure?: { name: string; build: RulesetSheetBuild } | null;
+    entries?: Entries;
+  },
+): string {
+  const { sheet, resolution } = definition;
+  const measured = input.measure && !rulesetSheetBuildIsBlank(definition, input.measure.build) ? input.measure : null;
+  const abilities = sheet.abilities.filter((ability) => !ability.value);
+  const catalogs = rowCatalogs(definition).flatMap((catalog) => {
+    const names = (input.entries?.[catalog.id] ?? []).slice(0, NAMES_MAX).map((entry) => entry.label);
+    return names.length ? [`- ${catalog.label}: ${names.join("; ")}`] : [];
+  });
+  return [
+    `You fill in the character sheet of ${input.name}, who joins the party of a game of ${definition.name}. Answer with one JSON object and nothing else.`,
+    `{"abilities": {id: number}, "skills": {id: tier id}, "saves": {id: tier id}, "fields": {id: value}, "picks": ["name of an entry"], "lists": {id: [{column: value}]}}. Leave out what does not apply.`,
+    ...(abilities.length
+      ? [
+          `Abilities: ${abilities.map((one) => `${one.id} (${one.label}, ${one.min} to ${one.max}, usually ${one.default})`).join("; ")}.`,
+        ]
+      : []),
+    ...(sheet.skills.length ? [`Skills: ${sheet.skills.map((one) => `${one.id} (${one.label})`).join("; ")}.`] : []),
+    ...(sheet.saves?.length ? [`Saves: ${sheet.saves.map((one) => `${one.id} (${one.label})`).join("; ")}.`] : []),
+    `Tiers, weakest first: ${resolution.proficiencyTiers.map((tier) => `${tier.id} (${tier.label})`).join("; ")}.`,
+    `Fields: ${sheet.fields.slice(0, FIELDS_MAX).map(fieldWords).join("; ")}.`,
+    ...(sheet.lists.length
+      ? [
+          `Lists, for what no entry below covers: ${sheet.lists.map((list) => `${list.id} (${list.label}: ${list.columns.map((column) => column.id).join(", ")})`).join("; ")}.`,
+        ]
+      : []),
+    ...(catalogs.length ? [`Entries to pick from, by their exact name:\n${catalogs.join("\n")}`] : []),
+    measured
+      ? `They are as strong as ${measured.name}, never stronger, and good at other things where the story says so. ${measured.name}'s sheet, for the form and the measure: ${measureOf(definition, measured.build)}`
+      : "They are a capable beginner by these rules.",
+    `Only what fits who they are; nothing invented that the story would contradict.`,
+    `Who they are:\n${input.who.slice(0, 6000)}`,
+  ].join("\n\n");
+}
+
+const scalar = (value: unknown): value is Scalar =>
+  typeof value === "string" || typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value));
+
+/** A value as a field or a list's column holds it, or nothing where it cannot. */
+function held(
+  field: RulesetSheetField | RulesetDefinition["sheet"]["lists"][number]["columns"][number],
+  value: unknown,
+) {
+  if (!scalar(value)) return undefined;
+  if (field.type === "number") {
+    const number = Math.round(Number(value));
+    return Number.isFinite(number) && value !== "" && typeof value !== "boolean"
+      ? Math.max(field.min ?? -Infinity, Math.min(field.max ?? Infinity, number))
+      : undefined;
+  }
+  if (field.type === "boolean") return typeof value === "boolean" ? value : undefined;
+  if (field.type === "enum") {
+    const said = plain(String(value));
+    return field.values.find((one) => one === value) ?? field.values.find((one) => plain(one) === said);
+  }
+  return String(value)
+    .trim()
+    .slice(0, field.type === "text" ? field.maxLength : 240);
+}
+
+/** The sheet the answer makes, every value held to what the ruleset allows and the whole to the measure's strength.
+ *  Null when there is nothing in it to put on a sheet. */
+export function readRulesetSheetDraft(
+  definition: RulesetDefinition,
+  answer: unknown,
+  input: { measure?: RulesetSheetBuild | null; entries?: Entries } = {},
+): RulesetSheetBuild | null {
+  const { sheet, resolution } = definition;
+  const said = recordOrEmpty(answer);
+  const build = defaultRulesetSheetBuild(definition);
+  const measure = input.measure && !rulesetSheetBuildIsBlank(definition, input.measure) ? input.measure : null;
+
+  const own = sheet.abilities.filter((ability) => !ability.value);
+  const abilities = recordOrEmpty(said.abilities);
+  for (const ability of own) {
+    const value = Number(abilities[ability.id] ?? NaN);
+    if (Number.isFinite(value))
+      build.abilities[ability.id] = Math.max(ability.min, Math.min(ability.max, Math.round(value)));
+  }
+  // As strong as the measure all told: the highest come down first.
+  const total = (scores: Record<string, number>) => own.reduce((sum, one) => sum + (scores[one.id] ?? one.default), 0);
+  if (measure)
+    for (let over = total(build.abilities) - total(measure.abilities); over > 0; over--) {
+      const top = own
+        .filter((one) => build.abilities[one.id]! > one.min)
+        .sort((a, b) => build.abilities[b.id]! - build.abilities[a.id]!)[0];
+      if (!top) break;
+      build.abilities[top.id]!--;
+    }
+
+  const tiers = resolution.proficiencyTiers;
+  const rank = (id: string) => tiers.findIndex((tier) => tier.id === id);
+  const ranked = (from: unknown, known: ReadonlyArray<{ id: string }>, most: Record<string, string> | undefined) => {
+    const got = Object.entries(recordOrEmpty(from)).flatMap(([id, tier]) => {
+      const found = tiers.find((one) => one.id === tier || plain(one.label) === plain(String(tier)));
+      return found && rank(found.id) > 0 && known.some((one) => one.id === id) ? [{ id, tier: found.id }] : [];
+    });
+    if (most) {
+      const highest = Math.max(1, ...Object.values(most).map(rank));
+      for (const one of got) if (rank(one.tier) > highest) one.tier = tiers[highest]!.id;
+      const room = Object.values(most).reduce((sum, tier) => sum + Math.max(0, rank(tier)), 0);
+      got.sort((a, b) => rank(b.tier) - rank(a.tier));
+      let spent = 0;
+      for (let at = 0; at < got.length; at++) {
+        spent += rank(got[at]!.tier);
+        if (spent > room) {
+          got.length = at;
+          break;
+        }
+      }
+    }
+    return Object.fromEntries(got.map((one) => [one.id, one.tier]));
+  };
+  build.skills = ranked(said.skills, sheet.skills, measure?.skills);
+  build.saves = ranked(said.saves, sheet.saves ?? [], measure?.saves);
+
+  const fields = recordOrEmpty(said.fields);
+  for (const field of sheet.fields) {
+    const value = held(field, fields[field.id]);
+    if (value !== undefined && value !== "") build.fields[field.id] = value;
+    // A number nobody named is the measure's: the level the party is at, the points it has.
+    else if (field.type === "number" && measure && typeof measure.fields[field.id] === "number")
+      build.fields[field.id] = measure.fields[field.id]!;
+    if (field.type === "number" && measure && /level|tier|points|\bxp\b|experience/iu.test(field.label)) {
+      const cap = measure.fields[field.id];
+      if (typeof cap === "number" && (build.fields[field.id] as number) > cap) build.fields[field.id] = cap;
+    }
+  }
+
+  const rowsOf = (id: string) => (build.lists[id] ??= []) as Array<Record<string, Scalar>>;
+  const add = (listId: string, row: Record<string, unknown>) => {
+    const list = sheet.lists.find((one) => one.id === listId);
+    if (!list || rowsOf(listId).length >= list.maxItems) return;
+    const made: Record<string, Scalar> = {};
+    for (const column of list.columns) {
+      const value = held(column, row[column.id]) ?? column.default;
+      if (value !== undefined) made[column.id] = value as Scalar;
+    }
+    const first = list.columns.find((column) => column.type === "text");
+    const called = first ? plain(String(made[first.id] ?? "")) : "";
+    if (first && (!called || rowsOf(listId).some((other) => plain(String(other[first.id] ?? "")) === called))) return;
+    rowsOf(listId).push(made);
+  };
+  const entries = Object.values(input.entries ?? {}).flat();
+  for (const pick of Array.isArray(said.picks) ? said.picks.slice(0, 24) : []) {
+    const wanted = plain(String(pick));
+    const entry = entries.find((one) => plain(one.label) === wanted || one.id === pick);
+    if (!entry) continue;
+    for (const row of entry.rows ?? []) add(row.list, row.values);
+    for (const [id, value] of Object.entries(entry.grants?.sets ?? {})) {
+      const field = sheet.fields.find((one) => one.id === id);
+      const kept = field && held(field, value);
+      if (kept !== undefined) build.fields[id] = kept;
+    }
+  }
+  for (const [id, rows] of Object.entries(recordOrEmpty(said.lists)))
+    if (Array.isArray(rows)) for (const row of rows.slice(0, 16)) add(id, recordOrEmpty(row));
+  for (const [id, rows] of Object.entries(build.lists)) if (!rows.length) delete build.lists[id];
+
+  return rulesetSheetBuildIsBlank(definition, build) ? null : build;
+}

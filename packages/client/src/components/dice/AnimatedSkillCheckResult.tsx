@@ -19,6 +19,8 @@ interface AnimatedSkillCheckResultProps {
   className?: string;
 }
 
+const SAYS_CHECK = /\b(?:roll|check|save|throw|test)$/iu;
+
 function resultLabel(result: SkillCheckResult, localizeUi: (key: string) => string): string {
   // The ruleset's own band, in its own words (1.135); the tone below still says success or failure.
   if (result.outcome) return result.outcome.toUpperCase();
@@ -45,6 +47,8 @@ export function AnimatedSkillCheckResult({
   const label = resultLabel(result, localizeUi);
   const tone = skillCheckTone(result);
   const rollMode = result.rollMode !== "normal" ? ` · ${result.rollMode}` : "";
+  // Where the highest die decides, the number is one a die has to show, not a difficulty class.
+  const atLeast = !!result.highest && !result.symbols && result.resolution !== "successes";
   const eachDie =
     result.resolution === "successes" && !result.symbols && result.threshold !== undefined
       ? ` · ${localizeUi("ui.dice.animatedskillcheckresult.eachDie", { face: result.threshold })}`
@@ -61,19 +65,23 @@ export function AnimatedSkillCheckResult({
         <span>
           {/* Who rolled, when the check names a party member: a party of four cannot tell otherwise. */}
           {result.who ? localizeUi("ui.dice.rolledBy", { name: result.who }) : ""}
-          {result.skill} {localizeUi("ui.agents.customagentrepositoriesmodal.check")}
+          {result.skill}
+          {/* "Risk roll" and "Perception check" say it themselves. */}
+          {SAYS_CHECK.test(result.skill) ? null : <> {localizeUi("ui.agents.customagentrepositoriesmodal.check")}</>}
         </span>
         <span>
-          {localizeUi(
-            result.symbols
-              ? "ui.dice.animatedskillcheckresult.difficultyDice"
-              : result.resolution === "successes"
-                ? "ui.dice.animatedskillcheckresult.successesLabel"
-                : result.faces
-                  ? "ui.dice.animatedskillcheckresult.against"
-                  : "ui.dice.animatedskillcheckresult.dc",
-          )}{" "}
-          {result.dc}
+          {atLeast
+            ? localizeUi("ui.dice.animatedskillcheckresult.againstAtLeast", { target: result.dc })
+            : localizeUi(
+                result.symbols
+                  ? "ui.dice.animatedskillcheckresult.difficultyDice"
+                  : result.resolution === "successes"
+                    ? "ui.dice.animatedskillcheckresult.successesLabel"
+                    : result.faces
+                      ? "ui.dice.animatedskillcheckresult.against"
+                      : "ui.dice.animatedskillcheckresult.dc",
+              )}{" "}
+          {atLeast ? "" : result.dc}
           {eachDie}
           {rollMode}
         </span>
@@ -369,6 +377,17 @@ export function AnimatedSkillCheckResult({
       {result.zeroDice && (
         <div className="skill-check-roll-meta">
           <span>{localizeUi("ui.dice.animatedskillcheckresult.zeroDice")}</span>
+        </div>
+      )}
+      {/* The dark dice are thrown with the others and stand last. */}
+      {!!result.dark && result.rolls.length > 0 && (
+        <div className="skill-check-roll-meta">
+          <span>
+            {localizeUi("ui.dice.animatedskillcheckresult.darkDice", {
+              count: result.dark,
+              label: result.darkLabel ?? localizeUi("ui.dice.animatedskillcheckresult.specialLabel"),
+            })}
+          </span>
         </div>
       )}
       {result.darkHighest && (

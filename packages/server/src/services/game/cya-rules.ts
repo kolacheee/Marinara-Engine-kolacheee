@@ -2,7 +2,7 @@
 // plays it, and what of it is kept on the game. A set of rules is added to CYA_RULES (cya-session.service.ts) and nothing else changes.
 import type { CyaProvider, CyaState, RulesetDefinition } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
-import type { askCyaCast } from "./cya-cast.service.js";
+import type { askGameJson } from "./ask-game-json.service.js";
 
 /** The game a fight is in, read once for each request. */
 export interface CyaGame {
@@ -14,7 +14,7 @@ export interface CyaGame {
   definition: RulesetDefinition | null;
   packageId: string | null;
   /** One short question to the game's own model, for the start of a fight. */
-  ask: typeof askCyaCast;
+  ask: typeof askGameJson;
   messages: ReadonlyArray<{ id: string; role: string; content: string; extra?: unknown }>;
 }
 

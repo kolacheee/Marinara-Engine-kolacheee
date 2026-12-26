@@ -464,6 +464,7 @@ export * from "./features/rulesets/fake-spotting.js";
 export * from "./features/rulesets/starting-gear.js";
 export * from "./features/rulesets/material.js";
 export * from "./features/rulesets/sheet-builder.js";
+export * from "./features/rulesets/sheet-draft.js";
 export * from "./features/ruleset-combat/index.js";
 
 export * from "./constants/request-timeouts.js";

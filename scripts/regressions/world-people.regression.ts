@@ -103,11 +103,11 @@ assert.ok(checked.ok);
 {
   const notes = checked.repairs.join("\n");
   for (const pattern of [
-    /peopleNames \(heartland\): names models overuse were left out \(Elara\)/,
-    /peopleNames \(heartland\): names models overuse were left out \(Voss\)/,
-    /placeNames \(heartland\): names models overuse were left out \(Lyra\)/,
-    /peopleNames: "heartland" is not one of the kit's cultures, or is listed twice/,
-    /peopleNames: "martians" is not one of the kit's cultures/,
+    /Names of people \([^)]+\): names models overuse were left out \(Elara\)/,
+    /Names of people \([^)]+\): names models overuse were left out \(Voss\)/,
+    /Place names \([^)]+\): names models overuse were left out \(Lyra\)/,
+    /Names of people: "heartland" is not one of the kit's cultures, or is listed twice/,
+    /Names of people: "martians" is not one of the kit's cultures/,
     /The Comet Cult: left out, "starship_crew" is not one of the kit's kinds of group/,
     /The Lost Order: "Atlantis" is not one of the brief's places, its seat was left out/,
     /The River Guild: an ally or rival that is not one of the brief's groups was left out/,

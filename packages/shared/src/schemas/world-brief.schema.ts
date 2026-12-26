@@ -552,32 +552,34 @@ export function checkWorldBrief(
     return unique.filter((name) => !isOverusedName(name));
   };
 
+  /** The people a line is about, as the player reads them on the setup page. */
+  const called = (culture: string) => kit.cultures.find((each) => each.id === culture)?.label ?? culture;
   const placeNames: WorldBrief["placeNames"] = [];
   for (const group of parsed.data.placeNames) {
     if (!cultures.has(group.culture)) {
-      repairs.push(`placeNames: "${group.culture}" is not one of the kit's cultures`);
+      repairs.push(`Place names: "${group.culture}" is not one of the kit's cultures`);
       continue;
     }
     placeNames.push({
       culture: group.culture,
-      names: fresh(`placeNames (${group.culture})`, group.names, (name) => seen.has(name.toLowerCase())),
+      names: fresh(`Place names (${called(group.culture)})`, group.names, (name) => seen.has(name.toLowerCase())),
     });
   }
 
   const peopleNames: WorldBrief["peopleNames"] = [];
   for (const group of parsed.data.peopleNames) {
     if (!cultures.has(group.culture) || peopleNames.some((each) => each.culture === group.culture)) {
-      repairs.push(`peopleNames: "${group.culture}" is not one of the kit's cultures, or is listed twice`);
+      repairs.push(`Names of people: "${group.culture}" is not one of the kit's cultures, or is listed twice`);
       continue;
     }
     peopleNames.push({
       ...group,
-      given: fresh(`peopleNames (${group.culture})`, [
+      given: fresh(`Names of people (${called(group.culture)})`, [
         ...group.given,
         ...(group.women ?? []),
         ...(group.men ?? []),
       ]).slice(0, WORLD_BRIEF_LIMITS.peopleNames),
-      family: fresh(`peopleNames (${group.culture})`, group.family),
+      family: fresh(`Names of people (${called(group.culture)})`, group.family),
     });
   }
 
