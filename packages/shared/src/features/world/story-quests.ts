@@ -1,6 +1,7 @@
 // Quests as a maker writes them (the owner, 2026-12-26: quests and questlines with or without prerequisites, a main
 // questline, companions' own quests), made into what a story already plays: a flag that counts the quest's steps and one
 // event for its start, each step and its failing. Prerequisites are conditions on other quests' flags.
+import { storyBranchesPlayed } from "./story-branches.js";
 import type { StoryCondition, StoryEvent, StoryFlag, StoryScript } from "./story.js";
 
 type StoryQuestWritten = StoryScript["quests"][number];
@@ -111,7 +112,7 @@ function beginsIf(quest: StoryQuestWritten, byId: ReadonlyMap<string, StoryQuest
 /** The script as it is played: who joins at the start, and every quest a flag and its events, before the script's own.
  *  `chosen` are the optional companions the player kept; all of them when it is not said. */
 export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): StoryScript {
-  if (!story.quests.length && !story.companions.length) return story;
+  if (!story.quests.length && !story.companions.length) return storyBranchesPlayed(story);
   const byId = new Map(story.quests.map((quest) => [quest.id, quest]));
   const flags: StoryFlag[] = [];
   const events: StoryEvent[] = [];
@@ -355,13 +356,13 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
       );
     }
   }
-  return {
+  return storyBranchesPlayed({
     ...story,
     quests: [],
     companions: [],
     flags: [...flags, ...story.flags],
     events: [...events, ...story.events],
-  };
+  });
 }
 
 /** What is wrong with the quests themselves; what they name in the world is checked on what they are made into. */

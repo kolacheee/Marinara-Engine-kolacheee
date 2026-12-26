@@ -17,7 +17,7 @@ import { worldBeyondGround } from "./beyond.js";
 import type { WorldBeyondSide } from "./earth.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import type { WorldEngineState } from "./engine.js";
-import { worldTravelDays } from "./engine.js";
+import { WORLD_STEP_DAYS, worldTravelDays } from "./engine.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
 import { worldKitArtFamily } from "./art-family.js";
@@ -156,8 +156,11 @@ const groupMode = (game: GameWorld): WorldWar["mode"] =>
       : "banners";
 
 /** The two sides the setting itself names, when the world holds both. */
-function namedSides(game: GameWorld, state: WorldEngineState): Sides | undefined {
-  const asked = game.brief.war?.sides;
+function namedSides(
+  game: GameWorld,
+  state: WorldEngineState,
+  asked: readonly string[] | undefined = game.brief.war?.sides,
+): Sides | undefined {
   if (!asked) return undefined;
   const places = asked.map((name) =>
     game.world.places.find(
@@ -502,6 +505,41 @@ export function worldWarAtStart(game: GameWorld, state: WorldEngineState): void 
     text: (open ? words.open : words.brewing)(war.sides[0], war.sides[1], war.cause),
     ...(open ? { severe: true as const } : {}),
     ...quiet(war),
+  });
+}
+
+/** A war a maker's story starts, out in the open at once: between two lands or two groups, in place of one only brewing. */
+export function worldWarBegins(
+  game: GameWorld,
+  state: WorldEngineState,
+  sides: [string, string],
+  over: string | undefined,
+  day: number,
+): void {
+  const pair = namedSides(game, state, sides);
+  if (!pair) return;
+  const wars = (state.wars ??= []);
+  for (const war of wars) if (war.state === "brewing") war.state = "over";
+  const step = Math.floor(day / WORLD_STEP_DAYS);
+  const cause = over?.replace(/[.\s]+$/u, "") || (armies(pair) ? "an old quarrel over land" : "an old quarrel");
+  const war: WorldWar = {
+    id: `w${wars.length + 1}`,
+    ...pair,
+    cause,
+    state: "open",
+    since: step,
+    due: step,
+    score: 0,
+    known: true,
+    taken: [],
+    fought: [],
+  };
+  wars.push(war);
+  state.news.push({
+    day,
+    kind: "conflict",
+    severe: true,
+    text: TOLD[war.mode].open(war.sides[0], war.sides[1], war.cause),
   });
 }
 

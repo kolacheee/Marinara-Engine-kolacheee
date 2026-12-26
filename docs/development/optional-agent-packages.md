@@ -104,6 +104,17 @@ Actions can `take` an item, `earn` (`{ amount: "12 silver" }`) and add to a shee
 `{ season, is }`, `{ standing: "<group>", is, value }` (-100 to 100) and `{ item, is, count }`. An Experience with any of
 these declares 1.888.
 
+From 1.889 a story can part ways. `choices` are `{ id, text, options: [{ id, text, if, tell, do }] }`: the action
+`{ choose: "<id>" }` puts one to the player, who sees it as the game's own choices, until an option is taken. `checks` are
+`{ id, skill, difficulty, who, what, pass: { tell, do }, fail: { tell, do } }`: `{ check: "<id>" }` has the Engine roll it by the
+game's own rules (`difficulty` is `easy`, `medium`, `hard`, `very_hard` or a number; `who` is `player`, `best` or `everyone`).
+`twists` are `{ id, truth, hint }`: `{ hint: "<id>" }` has the Game Master leave signs of it and `{ reveal: "<id>" }` brings it
+out. Events and quest steps can wait for `{ on: "chosen", choice, option }` and `{ on: "rolled", check, result }`, and
+conditions can read the flags `choice-<id>-<option>` (true when taken) and `check-<id>` (1 passed, 2 failed).
+Actions also do to the world what the Game Master can: `sky` (weather and light held over a place), `pass` (hours or days),
+`heal`, `harm`, `injure`, `death`, `bond`, `regard`, `prices`, `home`, `service`, `tale`, `grudge`, `war`, `danger` and
+`clear` (whoever holds the place the party is in leaves it). An Experience with any of these declares 1.889.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file

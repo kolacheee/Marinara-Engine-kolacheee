@@ -1895,7 +1895,12 @@ const capabilityPackageManifestBaseSchema = z
 //        may `take` an item, pay (`earn`) and add to a sheet's number for good (`sheet` with a `field`), and its
 //        conditions may read the hour, the season, a group's `standing` and what the party carries (`item`). An
 //        Experience with any of these declares 1.888. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 888 } as const);
+// 1.889: a story has `choices` the player is given, `checks` the Engine rolls by the game's own rules and `twists` hinted at
+//        before they come out, asked for by `choose`, `check`, `hint` and `reveal` actions and waited for by `chosen` and
+//        `rolled` triggers. Its actions also do what the Game Master's tags do: `sky`, `pass`, `heal`, `harm`, `injure`,
+//        `death`, `bond`, `regard`, `prices`, `home`, `service`, `tale`, `grudge`, `war`, `danger` and `clear`. An
+//        Experience with any of these declares 1.889. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 889 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
