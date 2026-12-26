@@ -1,6 +1,7 @@
 // The player's company colours, and the colours given to one member's gear by hand, which always win.
 import assert from "node:assert/strict";
 import {
+  companyContext,
   gameCompanyColors,
   gameMemberGear,
   gameMemberGearWith,
@@ -50,4 +51,11 @@ const gear = { action: "gear", member: "Mira", gear: { colors: { top: "#ff0000" 
 assert.equal(companyActionSchema.safeParse(gear).success, true);
 assert.equal(companyActionSchema.safeParse({ ...gear, gear: { colors: { hat: "#ff0000" } } }).success, false);
 assert.match(worldColorWord("#34599a"), /blue/);
+// The Game Master is told whose clothes the player chose by hand.
+const said = companyContext({ ...meta, gameCharacterCards: [{ name: "Mira" }, { name: "Bram" }] }, () => undefined);
+assert.ok(
+  said.some((line) => /^Mira wears a \w*\s?red top: the player chose it\.$/u.test(line)),
+  said.join("\n"),
+);
+assert.ok(said.some((line) => /^Bram wears their own clothes/u.test(line)));
 console.info("company gear colors: ok");

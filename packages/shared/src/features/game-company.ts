@@ -1,5 +1,6 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
-import { gameCompanyColors } from "./game-gear-colors.js";
+import { gameCompanyColors, gameGearKey, gameMemberGear, type GameGearPart } from "./game-gear-colors.js";
+import { recordOrEmpty } from "../utils/json-record.js";
 import { worldColorWord } from "./world/group-colors.js";
 import { z } from "zod";
 import type { WorldHome } from "./world/homes.js";
@@ -1349,6 +1350,34 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
 /** How many days word from the company stays with the Game Master. */
 export const COMPANY_NEWS_DAYS = 2;
 
+/** The parts of somebody's gear worth a word in the story; the rest is trim. */
+const GEAR_SAID: ReadonlyArray<readonly [GameGearPart, string]> = [
+  ["top", "top"],
+  ["bottom", "trousers or skirt"],
+  ["sash", "sash"],
+];
+/** What the player dressed single members in, over the company's colors (Sonnet bunker playtest, 2026-12-26: a coat the
+ *  player had made green was told as red). */
+function memberGearLines(meta: Record<string, unknown>): string[] {
+  const cards = Array.isArray(meta.gameCharacterCards) ? (meta.gameCharacterCards as Array<{ name?: unknown }>) : [];
+  const names = [
+    ...cards.flatMap((card) => (typeof card?.name === "string" ? [card.name] : [])),
+    ...gameReservesFromMetadata(meta).map((reserve) => reserve.name),
+  ];
+  const byKey = new Map(names.map((name) => [gameGearKey(name), name]));
+  return Object.keys(recordOrEmpty(meta.gameMemberGear)).flatMap((key) => {
+    const [name, gear] = [byKey.get(key), gameMemberGear(meta, key)];
+    if (!name || !gear) return [];
+    const own = GEAR_SAID.flatMap(([part, word]) =>
+      gear.colors[part] ? [`a ${worldColorWord(gear.colors[part])} ${word}`] : [],
+    );
+    if (!own.length && !gear.plain) return [];
+    return [
+      `${name} wears ${[...own, ...(gear.plain ? ["their own clothes, not the company's colors"] : [])].join(", ")}: the player chose it.`,
+    ];
+  });
+}
+
 export function companyContext(meta: Record<string, unknown>, nameOf: (id: string) => string | undefined): string[] {
   const company = companyFromMetadata(meta);
   const places = [
@@ -1397,6 +1426,7 @@ export function companyContext(meta: Record<string, unknown>, nameOf: (id: strin
           `The company's colors are ${worldColorWord(colors.main)} and ${worldColorWord(colors.second)}, ${colors.sash ? "worn as a sash" : "worn by its members"}; people who know the company know them by it.`,
         ]
       : []),
+    ...memberGearLines(meta),
     ...places.map((place) => companyPlaceContext(meta, company, place, nameOf)),
     ...onRoad,
     ...held,
