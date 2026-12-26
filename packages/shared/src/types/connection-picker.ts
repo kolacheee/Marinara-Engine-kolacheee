@@ -44,6 +44,6 @@ export interface CapabilityWorldMap {
  * changes the active chat, exposes keys, or changes a global default. */
 export interface CapabilityClientUi {
   pickConnection(options?: ConnectionPickerOptions): Promise<ConnectionPickerResult>;
-  /** Opens the 3D Overworld in `host`, an HTML element of the package's (Capability API 1.878). Older Engines lack it. */
+  /** Opens the 3D Overworld in `host`, an HTML element of the package's (Capability API 1.879). Older Engines lack it. */
   openWorldMap(host: unknown, options?: CapabilityWorldMapOptions): Promise<CapabilityWorldMap>;
 }

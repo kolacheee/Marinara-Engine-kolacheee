@@ -43,7 +43,7 @@ import private Engine React components or build another picker merely to list Co
 
 ### The 3D Overworld for world makers
 
-From Capability API 1.878, `capabilityProps.ui.openWorldMap(host, { season, night, onPick })` draws the Engine's 3D
+From Capability API 1.879, `capabilityProps.ui.openWorldMap(host, { season, night, onPick })` draws the Engine's 3D
 Overworld inside an element of the package's own. `show(data)` takes what `POST /api/game-worlds/:id/world/view` (or
 `/api/game/:chatId/world/view`) answers for a set of unsaved edits, so a maker sees a change before saving it. The map
 reports the place and map cell clicked, and `setBrush` reports the cells a drag passes over. Call `close()` when the
