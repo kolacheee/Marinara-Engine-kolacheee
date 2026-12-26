@@ -9304,7 +9304,10 @@ function GameSurfaceComponent({
       })
       .filter(Boolean) as GamePartyMemberInfo[];
 
-    if (personaInfo?.name) {
+    // A Dungeon Master plays no character in the story (constants/game-dm-mode.ts).
+    if (gameDm.mode === "player") {
+      // No player entry.
+    } else if (personaInfo?.name) {
       const configPersonaId = (config?.personaId as string | undefined) ?? null;
       const personaId = configPersonaId ? `persona:${configPersonaId}` : "persona:active";
       if (!baseMembers.some((m) => m.id === personaId)) {
@@ -9338,7 +9341,7 @@ function GameSurfaceComponent({
     }
 
     return baseMembers;
-  }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, personaInfo, roomHumans]);
+  }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, personaInfo, roomHumans, gameDm.mode]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
    *  then anybody who has left the party but still carries something. */
@@ -11355,8 +11358,10 @@ function GameSurfaceComponent({
       };
     }
 
-    // Player persona card
-    if (personaInfo?.name) {
+    // Player persona card. A Dungeon Master plays no character in the story, so none is shown.
+    if (gameDm.mode === "player") {
+      // No player card.
+    } else if (personaInfo?.name) {
       const configPersonaId = (config?.personaId as string | undefined) ?? null;
       const personaId = configPersonaId ? `persona:${configPersonaId}` : "persona:active";
       const gc = findGameCard(personaInfo.name);
@@ -11495,6 +11500,7 @@ function GameSurfaceComponent({
     inventoryItems,
     roomHumans,
     gameRuleset.status,
+    gameDm.mode,
   ]);
 
   const handleSaveCharacterSheet = useCallback(
