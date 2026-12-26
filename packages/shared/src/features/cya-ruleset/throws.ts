@@ -238,14 +238,15 @@ export const cyaAsCheck = (thrown: CyaThrow): SkillCheckResult =>
   }) as unknown as SkillCheckResult;
 
 /** How likely a number is, in the words its dice are spoken of. */
-export function cyaChance(definition: RulesetDefinition, value: number, dice = 0, divide = 1): string {
+export function cyaChance(definition: RulesetDefinition, value: number, dice = 0, divide = 1, dark = 0): string {
   const { resolution } = definition;
   const beside = dice ? ` ${dice > 0 ? "+" : "−"}${Math.abs(dice)}d` : "";
   if (resolution.kind === "roll-against") {
     const target = Math.floor(value / divide);
     return `${target}${resolution.dice.sides === 100 && resolution.dice.count === 1 ? "%" : ""}${beside}`;
   }
-  if (resolution.kind === "dice-highest") return `${Math.max(0, value + dice)}d${resolution.die.sides}`;
+  if (resolution.kind === "dice-highest")
+    return `${Math.max(0, value + dice)}d${resolution.die.sides}${dark ? ` + ${dark} ${resolution.dark?.label ?? ""}`.trimEnd() : ""}`;
   if (resolution.kind === "dice-pool") return `${Math.max(0, value + dice)}d`;
   return `${value < 0 ? "−" : "+"}${Math.abs(value)}${beside}`;
 }

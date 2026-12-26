@@ -2060,7 +2060,7 @@ export function rollDicePoolCheck(
 export interface RulesetHighestRoll extends RulesetCheckRoll {
   /** How many of `rolls`, at the end, are dark dice. */
   dark: number;
-  /** A dark die strictly beat every light die. */
+  /** A dark die strictly beat every light die, or matched the best of them where the ruleset counts that. */
   darkHighest: boolean;
   /** No dice: two were thrown and the lower kept. */
   zero: boolean;
@@ -2116,7 +2116,8 @@ export function rollDiceHighestCheck(
     !empty &&
     !!resolution.critical &&
     outcomeRolls.filter((face) => face >= critFace).length >= resolution.critical.count;
-  const darkHighest = darkCount > 0 && Math.max(...darkRolls) > (lightRolls.length > 0 ? Math.max(...lightRolls) : 0);
+  const darkest = Math.max(0, ...darkRolls) - Math.max(0, ...lightRolls);
+  const darkHighest = darkCount > 0 && (darkest > 0 || (darkest === 0 && !!resolution.dark?.ties));
   if (empty && !zero) {
     const failed = {
       ...noRoll(),

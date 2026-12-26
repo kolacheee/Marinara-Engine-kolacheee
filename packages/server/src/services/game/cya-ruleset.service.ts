@@ -161,6 +161,13 @@ export const cyaRulesetRules: CyaRules = {
       async keep(tx: DB, now: CyaState) {
         const { visibleAnchor, lives: stored } = await livesOf(tx, chatId);
         const next = { ...stored };
+        const after = definition!.cya!.after;
+        if (now.outcome && after && !now.data?.rested) {
+          for (const unit of now.units)
+            if (unit.side === "party" && unit.out !== "dead" && sheets[unit.id])
+              provider.fighters.sheet(unit, { op: "rest", rest: after });
+          now.data = { ...now.data, rested: true };
+        }
         for (const [id, live] of Object.entries(cyaRulesetLives(now))) {
           const unit = now.units.find((one) => one.id === id)!;
           if (sheets[id] && live !== undefined) next[nameKey(unit.card)] = live as never;

@@ -1556,7 +1556,7 @@ function renderRulesetKindCheckLine(
         : []),
       ...(dark
         ? [
-            `Add dark="N" to throw up to ${dark.max} ${dark.label} dice with the check; ${dark.outcome === "light" ? "they are recorded but do not count toward the outcome" : "they count like the rest"}, and the engine marks darkHighest="true" when a ${dark.label} die strictly beats every light die${dark.text ? `: ${dark.text}` : "."}`,
+            `Add dark="N" to throw up to ${dark.max} ${dark.label} dice with the check; ${dark.outcome === "light" ? "they are recorded but do not count toward the outcome" : "they count like the rest"}, and the engine marks darkHighest="true" when a ${dark.label} die ${dark.ties ? "is as high as the best light die or higher" : "strictly beats every light die"}${dark.text ? `: ${dark.text}` : "."}`,
           ]
         : []),
       ...(situationalDice

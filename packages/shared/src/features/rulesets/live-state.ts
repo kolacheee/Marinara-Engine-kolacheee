@@ -2723,7 +2723,9 @@ export function applyRulesetSheetOp(
       if (!entry) continue;
       const dying = definition.combat?.dying;
       if (dying?.kind === "value" && step.track === dying.wounded) setsWounded = true;
-      const value = clamp(moved(entry.value, entry.track.max, entry.track.min), entry.track.min, entry.track.max);
+      const to =
+        step.to === "start" ? (entry.track.start ?? entry.value) : moved(entry.value, entry.track.max, entry.track.min);
+      const value = clamp(step.least ? Math.max(entry.value, to) : to, entry.track.min, entry.track.max);
       // A rest can only HEAL a wound track: a step that would raise the count does nothing rather
       // than guessing at a kind. `to` clears down to that many marks, overflow and all; `by` clears
       // that many, overflow first, which is what healing means everywhere else. A step that names a

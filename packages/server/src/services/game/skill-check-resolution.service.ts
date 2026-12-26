@@ -1824,7 +1824,15 @@ function resolveRulesetCheckAndSheet(
       }
     }
   }
-  const fallen = rulesetCheckMarks(definition, check, result, request.stakes, rollDieSecurely);
+  const before = readRulesetLive(definition, build, live).tracks;
+  const fallen = rulesetCheckMarks(
+    definition,
+    check,
+    result,
+    request.stakes,
+    rollDieSecurely,
+    (track) => before.find((one) => one.id === track)?.value ?? 0,
+  );
   const marked = fallen.flatMap(({ mark, amount }) => move(mark, amount, false) ?? []);
   if (!result.automatic && !bought.length) tick(result);
   // What was seen may be more than they can bear.

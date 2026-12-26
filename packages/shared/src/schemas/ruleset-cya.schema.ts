@@ -106,6 +106,8 @@ const effect = z
       .object({
         bonus: whole(-20, 20).optional(),
         dice: whole(-9, 9).optional(),
+        /** Dark dice thrown with it, where the ruleset has them. */
+        dark: whole(1, 9).optional(),
         until: z.enum(["roll", "turn"]).default("roll"),
         for: z.enum(["any", "actions", "answers"]).default("any"),
       })
@@ -182,6 +184,13 @@ const action = z
     /** How many zones it reaches; without it, the same one. A ranged weapon reaches as far as it says. */
     reach: whole(0, 9).optional(),
     check: check.optional(),
+    /** Dark dice it is always thrown with: a ritual. */
+    dark: whole(1, 9).optional(),
+    /** Only for somebody whose counter stands here. */
+    stands: z
+      .object({ track: cyaId, atLeast: whole(-1000, 1000).optional(), atMost: whole(-1000, 1000).optional() })
+      .strict()
+      .optional(),
     /** What the target may answer with, the first being what somebody does who has no choice left. */
     answers: ids.optional(),
     /** Without an answer: the number it is rolled against, or the ladder's first step. */
@@ -372,6 +381,9 @@ const health = z.discriminatedUnion("how", [
       consequences: z.array(consequence).max(6).default([]),
       /** Boxes hold their place in the row (1, 2, 3), or one each. */
       worth: z.enum(["place", "one"]).default("place"),
+      /** Taken off every blow that does not pierce, and which kinds of harm it stops (all of them without this). */
+      armor: cyaNumberSchema.optional(),
+      armorKinds: ids.optional(),
       zero: zeroes,
     })
     .strict(),
@@ -390,7 +402,8 @@ const spend = z.union([
       text: text.optional(),
       again: z.object({ dark: whole(0, 9).default(0), dice: whole(-9, 9).default(0) }).strict(),
       times: whole(1, 9).default(1),
-      when: z.enum(["lost", "any"]).default("lost"),
+      /** `light`: as long as no dark die is the highest. */
+      when: z.enum(["lost", "any", "light"]).default("lost"),
       cost: mark.optional(),
     })
     .strict(),
@@ -502,6 +515,8 @@ export const rulesetCyaSchema = z
           .array(z.object({ list: cyaId, name: cyaId }).strict())
           .max(4)
           .default([]),
+        /** Fields of the sheet that hold one aspect each. */
+        fields: ids.optional(),
       })
       .strict()
       .optional(),
@@ -618,6 +633,8 @@ export const rulesetCyaSchema = z
       })
       .strict()
       .optional(),
+    /** The rest that comes by itself when a fight is over. */
+    after: cyaId.optional(),
   })
   .strict();
 
@@ -638,7 +655,18 @@ export type RulesetCyaZero = z.infer<typeof zeroes>;
 export function rulesetCyaIssues(
   cya: RulesetCya,
   known: { habitats: readonly string[] } & Record<
-    "skills" | "saves" | "abilities" | "derived" | "fields" | "tracks" | "pools" | "lists" | "bands" | "buys" | "steps",
+    | "skills"
+    | "saves"
+    | "abilities"
+    | "derived"
+    | "fields"
+    | "tracks"
+    | "pools"
+    | "lists"
+    | "bands"
+    | "buys"
+    | "steps"
+    | "rests",
     Set<string>
   > & {
       states: Map<string, readonly string[]>;
@@ -744,6 +772,8 @@ export function rulesetCyaIssues(
     for (const kind of health.kinds) need(known.tracks, kind.boxes, "track", ["health", "kinds"]);
     for (const one of health.consequences) need(known.tracks, one.track, "track", ["health", "consequences"]);
     ended(health.zero, ["health", "zero"]);
+    number(health.armor, ["health", "armor"]);
+    all(kinds, health.armorKinds, "kind of harm", ["health", "armorKinds"]);
   }
   if (cya.weapons) {
     const { list, name, skill, damage, bare, known: table } = cya.weapons;
@@ -753,7 +783,10 @@ export function rulesetCyaIssues(
     checked(cya.weapons.clear?.check, ["weapons", "clear"]);
   }
   all(known.steps, cya.range?.steps, "difficulty step", ["range", "steps"]);
-  cya.actions.forEach((one, at) => done(one, ["actions", at]));
+  cya.actions.forEach((one, at) => {
+    done(one, ["actions", at]);
+    need(known.tracks, one.stands?.track, "track", ["actions", at, "stands"]);
+  });
   for (const [kind, one] of Object.entries(cya.places ?? {})) done(one, ["places", kind]);
   cya.answers.forEach((one, at) => {
     checked(one.check, ["answers", at, "check"]);
@@ -765,6 +798,8 @@ export function rulesetCyaIssues(
     else marked(one.cost, ["spends", at]);
   });
   need(known.buys, cya.invoke?.buy, "buy", ["invoke", "buy"]);
+  all(known.fields, cya.invoke?.fields, "field", ["invoke", "fields"]);
+  need(known.rests, cya.after, "rest", ["after"]);
   for (const one of cya.invoke?.lists ?? []) column(one.list, [one.name], ["invoke", "lists"]);
   cya.ends.forEach((one, at) => {
     need(known.tracks, one.track, "track", ["ends", at]);

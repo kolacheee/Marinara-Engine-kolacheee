@@ -829,6 +829,8 @@ const diceHighestResolutionSchema = z
         text: promptSafeText(200).optional(),
         /** Read only light dice for the outcome (1.149); absent means all dice. */
         outcome: z.enum(["all", "light"]).optional(),
+        /** A dark die as high as the best light one counts as the highest (Capability API 1.885). */
+        ties: z.literal(true).optional(),
       })
       .strict()
       .optional(),
@@ -2638,8 +2640,11 @@ const restRestoreSchema = z
     ...restAmountShape,
     /** On a track: what another one stands at by then (Capability API 1.882), a day's Sanity noted as it begins. */
     as: sheetId.optional(),
-    /** The maximum, the minimum or a number; on a state step, `"default"` or one of its values. */
+    /** The maximum, the minimum or a number; on a state step, `"default"` or one of its values; on a plain track,
+     *  `"start"` is what it starts at (Capability API 1.885). */
     to: z.union([z.literal("max"), z.literal("min"), z.number().int(), z.string().min(1).max(80)]).optional(),
+    /** On a plain track: never lowers it (Capability API 1.885), Fate Points back up to Refresh. */
+    least: z.literal(true).optional(),
   })
   .strict()
   .superRefine((op, ctx) => {
@@ -2653,8 +2658,12 @@ const restRestoreSchema = z
         message: 'A state step sets it with "to": "default" or one of its values',
       });
     }
-    if (op.state === undefined && typeof op.to === "string" && op.to !== "max" && op.to !== "min") {
+    const starts = op.to === "start" && op.track !== undefined;
+    if (op.state === undefined && typeof op.to === "string" && op.to !== "max" && op.to !== "min" && !starts) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["to"], message: '"to" is "max", "min" or a number' });
+    }
+    if (op.least && op.track === undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["least"], message: '"least" only narrows a track' });
     }
     if (op.kind !== undefined && op.track === undefined) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["kind"], message: '"kind" only narrows a track' });
@@ -18577,11 +18586,13 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     });
   });
   const bandIds = new Set(resolution.outcomes?.tiers.map((tier) => tier.id));
-  resolution.marks?.forEach((mark, index) =>
+  resolution.marks?.forEach((mark, index) => {
     mark.bands?.forEach((band, at) => {
       if (!bandIds.has(band)) issue(["resolution", "marks", index, "bands", at], `Unknown outcome band "${band}"`);
-    }),
-  );
+    });
+    if (mark.over !== undefined) plainTrack(mark.over, ["resolution", "marks", index, "over"]);
+    if (mark.under !== undefined) plainTrack(mark.under, ["resolution", "marks", index, "under"]);
+  });
   const throwsPool = ["dice-pool", "dice-highest", "symbol-pool"].includes(resolution.kind);
   resolution.buys?.forEach((buy, index) => {
     const path = ["resolution", "buys", index];
@@ -19647,6 +19658,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         conditions: idsOf(sheet.live.conditions),
         bands: idsOf(def.resolution.outcomes?.tiers ?? []),
         buys: idsOf(def.resolution.buys ?? []),
+        rests: idsOf(def.rests),
         steps: new Set(
           "difficultyLadder" in def.resolution ? def.resolution.difficultyLadder?.map((s) => s.label) : [],
         ),
@@ -19683,6 +19695,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue([...path, "poolGroup"], `No pool declares the group "${op.poolGroup}"`);
       }
       if (op.track !== undefined && !tracks.has(op.track)) issue([...path, "track"], `Unknown track "${op.track}"`);
+      if ((op.to === "start" || op.least) && op.state === undefined && woundTracks.has(op.track ?? ""))
+        issue([...path, "track"], `"${op.track}" is a wound track: it has no start to go back to`);
       if (op.as !== undefined && (!tracks.has(op.as) || woundTracks.has(op.as) || woundTracks.has(op.track ?? "")))
         issue([...path, "as"], `"${op.as}" is no counter to read`);
       if (op.state !== undefined) {

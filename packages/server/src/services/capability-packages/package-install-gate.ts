@@ -9131,6 +9131,39 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  // Choose Your Action, 1.885: strict keys on the block, its health and its invokes, and on a rest's steps.
+  const cya885 = plainRecord(plainRecord(ruleset)?.cya);
+  const health885 = plainRecord(cya885?.health);
+  const dark885 = plainRecord(checkRules?.dark);
+  const marks885 = checkRules?.marks;
+  if (
+    !declaresApi(885) &&
+    (dark885?.ties !== undefined ||
+      (Array.isArray(marks885) &&
+        marks885.some((one) => plainRecord(one)?.over !== undefined || plainRecord(one)?.under !== undefined)) ||
+      [
+        ...(Array.isArray(cya885?.actions) ? cya885.actions : []),
+        ...featureValues(plainRecord(cya885?.places) ?? {}),
+      ].some((one) => plainRecord(one)?.dark !== undefined || plainRecord(one)?.stands !== undefined))
+  ) {
+    return 'A ruleset whose dark dice count on a tie ("ties"), whose marks are held against a counter ("over", "under"), or whose actions have dark dice or a counter of their own ("dark", "stands"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
+  if (
+    !declaresApi(885) &&
+    (cya885?.after !== undefined ||
+      plainRecord(cya885?.invoke)?.fields !== undefined ||
+      (health885?.how === "boxes" && (health885.armor !== undefined || health885.armorKinds !== undefined)) ||
+      (Array.isArray(rests882) &&
+        rests882.some((rest) => {
+          const steps = plainRecord(rest)?.restore;
+          return (
+            Array.isArray(steps) &&
+            steps.some((step) => plainRecord(step)?.least !== undefined || plainRecord(step)?.to === "start")
+          );
+        })))
+  ) {
+    return 'A ruleset whose fights end in a rest ("after"), invoke fields of the sheet, or wear armor over boxes, or whose rest puts a track back to its start ("start", "least"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
   // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
   if (!declaresApi(885) && (items870?.plainDay !== undefined || inRulesetOrCatalogs(carriesWorth885))) {
     return 'A ruleset whose items have a "worth", or that says what a day of food costs ("items.plainDay"), requires schemaVersion 2 and capabilityApi 1.885 or newer';

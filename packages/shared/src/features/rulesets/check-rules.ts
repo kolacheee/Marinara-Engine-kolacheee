@@ -39,6 +39,8 @@ export function rulesetCheckMarks(
   result: SkillCheckResult,
   stakes: string | undefined,
   roll: (sides: number) => number,
+  /** What a counter of theirs stands at before any of it, for a mark that is held against one. */
+  counter?: (track: string) => number,
 ): Array<{ mark: RulesetCheckMark; amount: number }> {
   const events = new Set<RulesetMarkEvent>(["always", result.success ? "success" : "failure"]);
   if (result.criticalSuccess) events.add("critical-success");
@@ -47,11 +49,14 @@ export function rulesetCheckMarks(
   if (result.darkHighest) events.add("dark-highest");
   if (result.exact) events.add("exact");
   const band = definition.resolution.outcomes?.tiers.find((tier) => tier.label === result.outcome)?.id;
+  const highest = Math.max(0, ...result.rolls);
   // Rolled once: what was lost is the same on every counter that keeps it.
   let staked: number | undefined;
   return (definition.resolution.marks ?? []).flatMap((mark) => {
     const met = mark.on.filter((event) => events.has(event));
     if (!met.length || !meets(mark, check) || (mark.bands && !(band && mark.bands.includes(band)))) return [];
+    if (mark.over !== undefined && !(counter && highest > counter(mark.over))) return [];
+    if (mark.under !== undefined && !(counter && highest < counter(mark.under))) return [];
     const { amount } = mark;
     const each =
       amount === "stakes"
@@ -59,7 +64,7 @@ export function rulesetCheckMarks(
         : typeof amount === "number"
           ? amount
           : "lessHighest" in amount
-            ? amount.lessHighest - Math.max(0, ...result.rolls)
+            ? amount.lessHighest - highest
             : Array.from({ length: amount.count }, () => roll(amount.sides)).reduce(
                 (sum, face) => sum + face,
                 amount.flat,

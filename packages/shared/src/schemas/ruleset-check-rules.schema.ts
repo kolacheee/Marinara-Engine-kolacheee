@@ -61,6 +61,9 @@ export const rulesetCheckMarkSchema = z
     /** Whether the counter goes up or down by it. */
     goes: z.enum(["up", "down"]).default("up"),
     amount: markAmount.default(1),
+    /** Only when the highest die thrown is more, or less, than what this counter stands at (Capability API 1.885). */
+    over: id.optional(),
+    under: id.optional(),
   })
   .strict()
   .refine((mark) => (mark.track === undefined) !== (mark.pool === undefined), "A mark is on one track or one pool");

@@ -14,6 +14,8 @@ import {
   parseRulesetDefinition,
   readRulesetLive,
   startCya,
+  applyRulesetSheetOp,
+  rulesetCheckMarks,
   type CyaState,
   type RulesetDefinition,
 } from "../../../packages/shared/src/index.js";
@@ -31,6 +33,8 @@ const make = (doc: {
   lists?: Doc[];
   live: Doc;
   cya: Doc;
+  fields?: Doc[];
+  rests?: Doc[];
 }) => {
   const abilities = Object.entries(doc.abilities).map(([id, start]) => ({
     id,
@@ -57,12 +61,12 @@ const make = (doc: {
       abilities,
       skills: Object.keys(doc.abilities).map((id) => skill(id)),
       saves: (doc.saves ?? []).map((id) => skill(`${id}_save`, id)),
-      fields: [],
+      fields: doc.fields ?? [],
       lists: doc.lists ?? [],
       derived: [],
       live: { pools: [], tracks: [], text: [], conditions: [], states: [], ...doc.live },
     },
-    rests: [],
+    rests: doc.rests ?? [],
     gm: { ...five.gm, sheetSummary: undefined },
     cya: doc.cya,
   });
@@ -82,9 +86,11 @@ const codes = (state: CyaState) => state.log.map((entry) => entry.code ?? "text"
 const playOut = (
   { provider, state }: ReturnType<typeof table>,
   pick: (view: ReturnType<typeof cyaView>) => { action?: string; option?: string } = () => ({}),
+  /** So many steps are enough, for a fight nobody can win. */
+  steps?: number,
 ) => {
   let now = state;
-  for (let turn = 0; turn < 400 && !now.outcome; turn++) {
+  for (let turn = 0; turn < (steps ?? 400) && !now.outcome; turn++) {
     const view = cyaView(provider, now);
     assert.ok(JSON.stringify(now).length < 400_000);
     const said = pick(view);
@@ -110,7 +116,7 @@ const playOut = (
     assert.ok(done.ok, JSON.stringify(done));
     now = done.state;
   }
-  assert.ok(now.outcome, `a fight that ends: ${codes(now).slice(-12).join(" ")}`);
+  assert.ok(now.outcome || steps, `a fight that ends: ${codes(now).slice(-12).join(" ")}`);
   return now;
 };
 const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
@@ -549,6 +555,57 @@ const sum = (): Doc => ({
     assert.ok(seen.has(code), `${code} in ${[...seen].join(" ")}`);
 }
 
+// ── Armor over boxes stops the harm it is for; aspects kept in fields; and the rest a fight ends with ──
+{
+  const doc = sum() as Doc;
+  doc.fields = [{ id: "concept", label: "Concept", type: "text", maxLength: 80 }];
+  doc.live.tracks.find((one: Doc) => one.id === "fate").default = 2;
+  doc.rests = [
+    { id: "scene", label: "Scene", restore: [{ track: "body", to: "min" }] },
+    { id: "day", label: "Day", restore: [{ track: "fate", to: "start", least: true }] },
+  ];
+  doc.cya.after = "scene";
+  doc.cya.invoke.fields = ["concept"];
+  doc.cya.health.armorKinds = ["physical"];
+  doc.cya.foes.grades[0].armor = 90;
+  doc.cya.foes.grades[0].health = { body: 2, mind: 1 };
+  const definition = make(doc as never);
+  assert.equal(definition.cya!.after, "scene");
+  const seen = new Set<string>();
+  let own = false;
+  for (let seed = 1; seed <= 25; seed++) {
+    const one = table(definition, ["fair"], seed);
+    (one.build as Doc).fields = { concept: "Last of the watch" };
+    const end = playOut(
+      one,
+      (view) => {
+        const option =
+          view.asking?.kind === "choice"
+            ? view.asking.options.find((each) => /fight/iu.test(each.label))
+            : view.asking?.kind === "spend"
+              ? view.asking.options.find((each) => each.label.includes("Last of the watch"))
+              : undefined;
+        own ||= view.asking?.kind === "spend" && !!option;
+        return option ? { option: option.id } : seed % 2 ? {} : { action: "advantage" };
+      },
+      40,
+    );
+    for (const entry of end.log) if (entry.actor === "foe1") seen.add(entry.code ?? "");
+  }
+  assert.ok(own, "an aspect kept in a field can be invoked");
+  assert.ok(seen.has("armored") && !seen.has("harm"), [...seen].join(" "));
+  // A rest that puts a counter back to its start never takes any away when it is told so.
+  const build = defaultRulesetSheetBuild(definition);
+  const fate = (from: number) => {
+    const live = { tracks: { fate: from } } as never;
+    const done = applyRulesetSheetOp(definition, build, live, { op: "rest", rest: "day" });
+    assert.ok(done.ok);
+    return readRulesetLive(definition, build, done.live).tracks.find((one) => one.id === "fate")!.value;
+  };
+  assert.deepEqual([fate(0), fate(2), fate(5)], [2, 2, 5]);
+  refuses({ after: "nap" }, /Unknown rest/u, sum);
+}
+
 // ── A pool that keeps the highest: no health, a danger to get past, and what the dark dice take ──
 const pool = (): Doc => ({
   resolution: {
@@ -623,6 +680,51 @@ const pool = (): Doc => ({
   const rolls = (risked.state.asking?.rolls ?? risked.state.log.find((entry) => entry.rolls)!.rolls)!;
   assert.equal(rolls[0]!.faces.length, 3);
   assert.equal(rolls[0]!.dark, 1);
+}
+
+// ── Dark dice that count on a tie and are held against Ruin, and what only the ruined may do ──
+{
+  const doc = pool() as Doc;
+  doc.resolution.dark = { label: "Dark", max: 6, ties: true };
+  doc.resolution.marks = [{ on: ["dark-highest"], track: "ruin", over: "ruin" }];
+  doc.cya.actions[0].dark = 1;
+  doc.cya.actions[0].lose = [{ to: "actor", next: { dark: 2, dice: -1 } }];
+  doc.cya.actions.push({
+    id: "betray",
+    label: "Turn on them",
+    at: "nobody",
+    stands: { track: "ruin", atLeast: 5 },
+    win: [{ to: "actor", mark: { track: "ruin", by: -1 } }],
+  });
+  const definition = make(doc as never);
+  const fallen = (rolls: number[], ruin: number) =>
+    rulesetCheckMarks(
+      definition,
+      {},
+      { rolls, success: true, darkHighest: true } as never,
+      undefined,
+      () => 1,
+      () => ruin,
+    ).length;
+  assert.deepEqual([fallen([2, 4], 3), fallen([2, 4], 4), fallen([6, 6], 5)], [1, 0, 1]);
+  let dark = 0;
+  let offered = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const one = table(definition, ["beast"], seed);
+    playOut(one, (view) => {
+      const actor = view.units.find((unit) => unit.id === view.turn?.unit);
+      const ruin = actor?.meters.find((gauge) => gauge.label === "Ruin")?.value ?? 0;
+      const there = view.actions.some((each) => each.id === "betray");
+      if (!view.asking && actor?.side === "party") assert.equal(there, ruin >= 5, `Ruin ${ruin}`);
+      offered += Number(there);
+      for (const entry of view.log) for (const roll of entry.rolls ?? []) dark = Math.max(dark, roll.dark ?? 0);
+      return {};
+    });
+  }
+  assert.ok(dark >= 3, "a failure makes the next roll darker");
+  assert.ok(offered, "somebody was ruined enough to be offered it");
+  doc.cya.actions[1].stands.track = "nope";
+  assert.throws(() => make(doc as never), /Unknown track/u);
 }
 
 // ── What a file may not say ──

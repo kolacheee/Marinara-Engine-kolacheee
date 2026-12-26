@@ -31,6 +31,7 @@ export interface CyaSheet {
 export interface CyaLean {
   bonus?: number;
   dice?: number;
+  dark?: number;
   until: "roll" | "turn";
   for: "any" | "actions" | "answers";
 }
@@ -127,6 +128,12 @@ export class CyaFighters {
     if (of === "field") return sheet.numbers[id] ?? 0;
     if (of === "pool") return live.pools.find((pool) => pool.key === id)?.value ?? 0;
     return live.tracks.find((track) => track.id === id)?.value ?? 0;
+  }
+
+  /** What a text field of the sheet says. */
+  words(unit: CyaUnit, field: string): string {
+    const value = this.sheets[unit.id]?.build.fields?.[field];
+    return typeof value === "string" ? value.trim() : "";
   }
 
   live(unit: CyaUnit): ResolvedRulesetLive | null {

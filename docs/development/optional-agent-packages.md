@@ -1103,6 +1103,20 @@ A ruleset with currencies of its own may use `worth` too, where `items.plainDay`
 
 Install refuses either key under a declaration older than 1.885.
 
+The same version adds what complete Fate and Trophy rulesets need:
+
+- `cya.after` names the rest everybody takes by themselves once a fight is over (stress clears with the scene).
+- `cya.invoke.fields` lists sheet fields that hold one aspect each, invoked like the rows of `cya.invoke.lists`.
+- `cya.health.armor` also works where harm is taken on boxes, and `armorKinds` keeps it to some kinds of harm.
+- An action's `dark` is thrown with it every time, `next.dark` with somebody's next roll, and `stands` offers an action
+  only while a counter of theirs stands within bounds. A spend `when: "light"` is offered as long as no dark die is the
+  highest.
+- `resolution.dark.ties` counts a dark die that matches the best light one as the highest. A mark's `over` and `under`
+  hold the highest die thrown against a counter: Ruin rises only on a die above it.
+- A rest step's `to: "start"` puts a plain track back to what it starts at, and `least: true` never lowers it.
+
+Install refuses each of these under a declaration older than 1.885.
+
 ### Capability API 1.882: a ruleset's Choose Your Action fights
 
 A ruleset definition may have `cya`: how it fights in Choose Your Action, a turn-based style without a board. Somebody picks an action, whoever it is aimed at may answer, the ruleset's own dice are thrown, and the file says what comes of it. A ruleset with `cya` and no `combat` is played in this style; beside `combat` it is one more style to pick. Only `actions`, `health` and `foes` are required, and no part belongs to one system.

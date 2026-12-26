@@ -263,6 +263,10 @@ export class RulesetCyaProvider implements CyaProvider {
       if (def.by && def.by !== unit.side) return false;
       if (def.times && done >= def.times) return false;
       if (def.has && !fighters.has(unit, def.has.list, def.has.names)) return false;
+      if (def.stands && unit.side === "party") {
+        const at = fighters.value(unit, { track: def.stands.track });
+        if (at < (def.stands.atLeast ?? -Infinity) || at > (def.stands.atMost ?? Infinity)) return false;
+      }
       if (def.needs?.on === "actor" && fighters.holds(unit, def.needs.condition) === !!def.needs.not) return false;
       if (chase && (def.at === "zone" || def.win?.some((one) => one.chase || (one.out && one.to !== "target"))))
         return false;
@@ -288,7 +292,7 @@ export class RulesetCyaProvider implements CyaProvider {
           uses: def.uses,
           ...(def.text ? { text: def.text } : {}),
           ...(def.cost ? { cost: def.cost.map((cost) => this.price(cost)).join(", ") } : {}),
-          ...(best ? { chance: `${best.label} ${cyaChance(this.definition, best.value)}` } : {}),
+          ...(best ? { chance: `${best.label} ${this.chance(unit, def, best.value)}` } : {}),
           ...(off ? { off: "cost" } : {}),
           ...(def.at === "nobody" || def.at === "self" ? {} : { targets: { ids: targets, min: 1, max: 1 } }),
           ...(extras.length ? { extras } : {}),
@@ -694,7 +698,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const own = this.lean(unit, "any");
     const thrown = throwCya(
       this.definition,
-      { label: of.label, value: of.value, isSave: of.type === "save", dice: own.dice, bonus: own.bonus },
+      { label: of.label, value: of.value, isSave: of.type === "save", ...own },
       ctx.roll,
     );
     const good = (unit.side === "party") === thrown.success;
@@ -712,7 +716,14 @@ export class RulesetCyaProvider implements CyaProvider {
   private marked(ctx: CyaContext, unit: CyaUnit, of: CyaCheckOf, thrown: CyaThrow, stakes?: string): number {
     if (!this.fighters.live(unit)) return 0;
     let lost = 0;
-    for (const { mark, amount } of rulesetCheckMarks(this.definition, of, cyaAsCheck(thrown), stakes, ctx.roll)) {
+    for (const { mark, amount } of rulesetCheckMarks(
+      this.definition,
+      of,
+      cyaAsCheck(thrown),
+      stakes,
+      ctx.roll,
+      (track) => this.fighters.value(unit, { track }),
+    )) {
       lost = Math.max(lost, amount);
       this.mark(ctx, unit, {
         ...(mark.track ? { track: mark.track } : { pool: mark.pool }),
@@ -725,13 +736,24 @@ export class RulesetCyaProvider implements CyaProvider {
     return lost;
   }
 
-  private lean(unit: CyaUnit, on: "any" | "actions" | "answers", take = true): { bonus: number; dice: number } {
+  /** How an action's roll stands for somebody, with what is on them just now. */
+  private chance(unit: CyaUnit, def: RulesetCyaAction, value: number): string {
+    const { bonus, dice, dark } = this.lean(unit, "actions", false);
+    return cyaChance(this.definition, value + bonus, dice, 1, dark + (def.dark ?? 0));
+  }
+
+  private lean(
+    unit: CyaUnit,
+    on: "any" | "actions" | "answers",
+    take = true,
+  ): { bonus: number; dice: number; dark: number } {
     const data = fighterData(unit);
-    const sum = { bonus: 0, dice: 0 };
+    const sum = { bonus: 0, dice: 0, dark: 0 };
     for (const lean of data.leans ?? []) {
       if (lean.for !== "any" && lean.for !== on) continue;
       sum.bonus += lean.bonus ?? 0;
       sum.dice += lean.dice ?? 0;
+      sum.dark += lean.dark ?? 0;
     }
     if (take)
       data.leans = data.leans?.filter((lean) => lean.until === "turn" || (lean.for !== "any" && lean.for !== on));
@@ -794,7 +816,7 @@ export class RulesetCyaProvider implements CyaProvider {
           id: `${id}~${one.type}~${one.id}`,
           label: choices.length > 1 ? `${answer.label}: ${one.label}` : answer.label,
           value: one.value,
-          chance: `${one.label} ${cyaChance(this.definition, one.value + own.bonus, own.dice)}`,
+          chance: `${one.label} ${cyaChance(this.definition, one.value + own.bonus, own.dice, 1, own.dark)}`,
           ...(answer.text ? { text: answer.text } : {}),
         });
       for (const stunt of answer.check ? this.stunts(target) : [])
@@ -880,7 +902,7 @@ export class RulesetCyaProvider implements CyaProvider {
       options: choices.map((one) => ({
         id: `${one.type}~${one.id}`,
         label: one.label,
-        chance: cyaChance(this.definition, one.value),
+        chance: this.chance(unit, flow.def, one.value),
       })),
       memo: { best: `${choices[0]!.type}~${choices[0]!.id}` },
     });
@@ -916,7 +938,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const own = this.lean(actor, "actions");
     dice += own.dice;
     bonus += own.bonus;
-    let dark = 0;
+    let dark = own.dark + (flow.def.dark ?? 0);
     for (const extra of flow.def.extras ?? [])
       if (flow.extras.includes(extra.id)) {
         dice += extra.dice ?? 0;
@@ -993,7 +1015,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const of = flow.with!;
     return throwCya(
       this.definition,
-      { label: of.label, value: of.value, isSave: of.type === "save", dice: own.dice, bonus: own.bonus },
+      { label: of.label, value: of.value, isSave: of.type === "save", ...own },
       ctx.roll,
     );
   }
@@ -1084,6 +1106,8 @@ export class RulesetCyaProvider implements CyaProvider {
       };
       for (const opening of ctx.state.openings) {
         if (opening.hidden) continue;
+        // What is on somebody counts in what is done to them or by them, not in a quarrel of two others.
+        if (opening.on && ctx.unit(opening.on) && opening.on !== flow.actor && opening.on !== flow.target) continue;
         // One's own wound helps whoever it is held against, and nobody else.
         const free = (opening.free?.[unit.side] ?? 0) > 0;
         if (free) offer(`free~${opening.id}`, opening.label, true);
@@ -1097,10 +1121,20 @@ export class RulesetCyaProvider implements CyaProvider {
             const id = `own-${from.list}-${at}`;
             if (label && !flow.paid.includes(id)) offer(`paid~${id}`, label, false);
           }
+      if (lost && pays && unit.side === "party")
+        for (const field of invoke.fields ?? []) {
+          const label = this.fighters.words(unit, field);
+          const id = `own-field-${field}`;
+          if (label && !flow.paid.includes(id)) offer(`paid~${id}`, label, false);
+        }
     }
     if (unit.side === "foe") return options.slice(0, 8);
     for (const spend of cya.spends) {
       if (spend.when === "lost" && !lost) continue;
+      if (spend.when === "light") {
+        const best = definition.resolution.outcomes?.tiers[0]?.label;
+        if (flow[mine]!.darkHighest || (best && flow[mine]!.outcome === best)) continue;
+      }
       if ("buy" in spend) {
         const buy = definition.resolution.buys?.find((one) => one.id === spend.buy);
         if (!buy || (buy.skills && !(of.type === "skill" && buy.skills.includes(of.id)))) continue;
@@ -1504,7 +1538,10 @@ export class RulesetCyaProvider implements CyaProvider {
     const no = job.kind && data.foe?.immune?.includes(job.kind);
     const half = job.kind && data.foe?.resists?.includes(job.kind);
     let amount = no ? 0 : half ? Math.floor(job.amount / 2) : job.amount;
-    const armor = health.how === "pool" && !job.pierces ? (data.foe?.armor ?? fighters.value(unit, health.armor)) : 0;
+    const stops =
+      !job.pierces &&
+      !(health.how === "boxes" && health.armorKinds && !health.armorKinds.includes(job.kind ?? health.kinds[0]!.id));
+    const armor = stops ? (data.foe?.armor ?? fighters.value(unit, health.armor)) : 0;
     const kept = Math.min(amount, Math.max(0, armor));
     amount -= kept;
     if (amount <= 0) {
