@@ -95,6 +95,7 @@ const FAMILY: Record<
 const SHOP_ALIASES: Record<string, RegExp> = {
   provisions:
     /\b(bread|rations?|sandwich(es)?|buns?|jerky|biscuits?|tins?|canned|dumplings?|rice balls?|noodles?|meals?)\b/i,
+  tent: /\btents?\b/i,
   light: /\b(torch(es)?|candles?|flares?|glow ?sticks?|lamp oil)\b/i,
   // drinking water a kit sells on its own (a wasteland's "Clean Water"): never holy water or a water filter
   water:
@@ -287,6 +288,9 @@ export function worldSupplies(
   game: GameWorld,
   definition?: RulesetDefinition | null,
   nameOf?: (ref: string) => string | undefined,
+  /** What the ruleset's own goods are called: its rations, torches and tents count beside the setting's (Sonnet
+   *  Pathfinder playtest, 2026-12-26: camp said no tent and no provisions with both in the bags). */
+  goods: readonly string[] = [],
 ): WorldSupply[] {
   const declared = definition?.items?.supplies;
   if (declared?.length) {
@@ -322,6 +326,7 @@ export function worldSupplies(
     (game.kit.shop ?? [])
       .filter((thing) => !thing.service && SHOP_ALIASES[id]!.test(thing.name))
       .map((thing) => thing.name);
+  const own = (id: string) => goods.filter((name) => SHOP_ALIASES[id]!.test(name));
   const harsh = { habitats: family === "wasteland" ? ("all" as const) : ["desert"], times: 2 };
   // A kit that sells drinking water of its own counts it as a supply of its own (playtest 20: a week's walk in the
   // wasteland ate 18 tins and left all 7 Clean Water untouched). Then the heat doubles water, not food.
@@ -330,7 +335,16 @@ export function worldSupplies(
     {
       id: "provisions",
       label: "Provisions",
-      names: [...new Set([...meals.plain, ...shopped("provisions"), f.food, ...FIGHT_RATIONS, ...meals.fine])],
+      names: [
+        ...new Set([
+          ...meals.plain,
+          ...shopped("provisions"),
+          ...own("provisions"),
+          f.food,
+          ...FIGHT_RATIONS,
+          ...meals.fine,
+        ]),
+      ],
       stock: packedFood(game.kit, f.food),
       use: "day",
       per: "member",
@@ -361,7 +375,7 @@ export function worldSupplies(
     {
       id: "light",
       label: "Light",
-      names: [...new Set([...(torch ? [torch] : []), ...shopped("light"), f.light])],
+      names: [...new Set([...(torch ? [torch] : []), ...shopped("light"), ...own("light"), f.light])],
       use: "dark",
       per: "party",
       count: 1,
@@ -372,7 +386,7 @@ export function worldSupplies(
     {
       id: "tent",
       label: "Tent",
-      names: [f.tent],
+      names: [...new Set([f.tent, ...own("tent")])],
       use: "rest",
       per: "party",
       count: 1,

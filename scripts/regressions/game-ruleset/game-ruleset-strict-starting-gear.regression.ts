@@ -160,6 +160,8 @@ try {
     "../ui/Select": `export const Select = 'select';`,
     "../../lib/app-dialogs": `export const showConfirmDialog = async () => true;`,
     "./RulesetItemPicker": `export const rulesetItemStatsLine = () => '';`,
+    "../game/RulesetItemPicker": `export const rulesetItemStatsLine = () => '';`,
+    "../../hooks/use-ruleset-item-book": `export const useRulesetItemBook = () => undefined;`,
     "../../hooks/use-capability-packages": `export const rulesetCatalogQuery = () => ({});`,
     "../../lib/api-client": `export const api = {};`,
     "../../lib/ruleset-catalog": `export const visibleCatalogEntries = (_d, _l, _c, entries) => entries;`,

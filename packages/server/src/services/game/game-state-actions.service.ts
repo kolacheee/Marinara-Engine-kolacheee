@@ -13,6 +13,7 @@ import {
   normalizeGameDifficulty,
   gameRouteReputationUpdateBodySchema,
   narratedFightOn,
+  rulesetRestMinutes,
   type GameNpc,
 } from "@marinara-engine/shared";
 import {
@@ -46,7 +47,29 @@ import { rollEncounter, rollEnemyCount } from "./encounter.service.js";
 import { loyaltyBondPatch } from "./game-loyalty.service.js";
 import { processReputationActions } from "./reputation.service.js";
 import type { DB } from "../../db/connection.js";
+import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
+
+/**
+ * A rest taken from a sheet in the Overworld takes its time there (Sonnet Pathfinder playtest, 2026-12-26: a night's
+ * rest filled the spell slots at 14:47 and it was still 14:47). The party rests together: the same rest on the next
+ * member's sheet, with the clock where the first one left it, takes no more. Returns the new time, if it moved.
+ */
+export async function passSheetRest(db: DB, chatId: string, restId: string): Promise<string | null> {
+  const chats = createChatsStorage(db);
+  const meta = parseMeta((await chats.getById(chatId))?.metadata);
+  if (!meta.gameWorld || meta.gameRuleset == null) return null;
+  const resolved = resolveGameRuleset(meta, await loadRulesetRegistry(db));
+  const rest = resolved.status === "ok" ? resolved.definition.rests.find((each) => each.id === restId) : undefined;
+  const minutes = rest ? rulesetRestMinutes(rest) : 0;
+  if (!minutes) return null;
+  const clock = gameTimeMinutes((meta.gameTime as GameTime) ?? createInitialTime());
+  const last = meta.gameSheetRest as { rest?: unknown; until?: unknown } | null | undefined;
+  if (last?.rest === restId && last.until === clock) return null;
+  const { time, formatted } = await createGameStateActions(db).advanceGameTime({ chatId, minutes });
+  await chats.patchMetadata(chatId, () => ({ gameSheetRest: { rest: restId, until: gameTimeMinutes(time) } }));
+  return formatted;
+}
 
 export function createGameStateActions(db: DB) {
   const { buildHydratedGameMeta } = createGameMetaLoaders(db);

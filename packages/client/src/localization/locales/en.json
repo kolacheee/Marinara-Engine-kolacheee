@@ -25334,6 +25334,7 @@
   "ui.rulesets.builder.done": "Nothing left to choose",
   "ui.rulesets.builder.freeEditGear": "Free edit: offer all starting gear",
   "ui.rulesets.builder.gearHint": "In a game, take this ruleset's starting gear from the inventory's Starting gear button:",
+  "ui.rulesets.builder.gearPick": "What you pick here goes into this character's bag when a game starts:",
   "ui.rulesets.builder.guided": "Guided",
   "ui.rulesets.builder.heldSaves": "trained saves",
   "ui.rulesets.builder.heldSkills": "trained skills",

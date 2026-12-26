@@ -171,6 +171,36 @@ export function rulesetStartingGearOptionOffered(
   return !option.offeredWhen || !build || resolveRulesetValueRef(definition, build, option.offeredWhen) > 0;
 }
 
+/** A gear with the first of everything it asks for picked: the options offered to this sheet, and the first item of
+ *  each list the game has. */
+export function rulesetStartingGearFirstPicks(
+  definition: RulesetDefinition,
+  gear: RulesetStartingGear,
+  book: Pick<RulesetItemBook, "entries">,
+  build: RulesetSheetBuild | undefined,
+): RulesetStartingGearSelection {
+  const offered = new Set(book.entries.filter((entry) => !entry.service).map((entry) => entry.item));
+  const choices = gear.choices.map((choice) =>
+    choice.options.findIndex((option) => rulesetStartingGearOptionOffered(definition, option, build)),
+  );
+  const lines = [
+    ...gear.lines.map((line, index) => ({ key: String(index), line })),
+    ...gear.choices.flatMap((choice, at) =>
+      (choice.options[choices[at]!]?.lines ?? []).map((line, index) => ({ key: `${at}.${index}`, line })),
+    ),
+  ];
+  return {
+    gear: gear.id,
+    choices,
+    picks: Object.fromEntries(
+      lines.flatMap(({ key, line }) => {
+        const first = line.oneOf?.find((ref) => offered.has(ref));
+        return first ? [[key, first]] : [];
+      }),
+    ),
+  };
+}
+
 /** The lines a selection takes, each with the key a pick names it by. An option not offered to the
  *  sheet is refused (1.661), and a choice none of whose options is offered takes nothing. */
 function selectedLines(

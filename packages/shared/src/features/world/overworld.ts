@@ -225,6 +225,16 @@ export function worldLastListedPlace(
     else if (to && to !== names[listed] && (IN_A_TOWN.test(name) || known(name, to)))
       return { name: to, since: new Set(names.slice(index).map((each) => (each ?? "").toLowerCase())) };
   }
+  // Back at a spot the story was at before it went elsewhere, the party has left wherever it roamed to in between
+  // (Sonnet Pathfinder playtest, 2026-12-26: home from a mintworks down the road, "The Ford" and "Moot Green" told
+  // again, and the map kept it at the mintworks).
+  const now = names.at(-1)?.toLowerCase();
+  if (now) {
+    let from = names.length - 1;
+    while (from > 0 && (names[from - 1] ?? now).toLowerCase() === now) from--;
+    if (names.slice(Math.max(0, listed + 1), from).some((each) => each?.toLowerCase() === now))
+      return { name: names[listed], since: new Set([now]) };
+  }
   return {
     name: names[listed],
     since: new Set([

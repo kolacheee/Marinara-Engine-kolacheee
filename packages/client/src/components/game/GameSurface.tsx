@@ -12320,6 +12320,7 @@ function GameSurfaceComponent({
               recharged: Array<{ item: string; now: number; max: number }>;
               playerStats?: PlayerStats;
               grown?: true;
+              time?: string;
             }>("/game/inventory/rest", {
               chatId,
               character: cardTitle,
@@ -12331,8 +12332,13 @@ function GameSurfaceComponent({
         );
         if (!rested) return null;
         // Skills that grew are on the card itself, which is the chat's.
-        if (rested.grown) await queryClient.invalidateQueries({ queryKey: chatKeys.detail(activeChatId) });
+        const shown = useGameStateStore.getState().current;
+        if (rested.time && shown?.chatId === activeChatId)
+          useGameStateStore.getState().setGameState({ ...shown, time: rested.time });
+        if (rested.grown || rested.time)
+          await queryClient.invalidateQueries({ queryKey: chatKeys.detail(activeChatId) });
         return [
+          ...(rested.time ? [rested.time] : []),
           rested.now,
           ...rested.recharged.map((entry) =>
             localizeUi("game.ruleset.sheet.restRecharged", { item: entry.item, now: entry.now, max: entry.max }),

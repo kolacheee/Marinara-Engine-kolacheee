@@ -1177,8 +1177,15 @@ export function createOverworld(db: DB) {
 
   async function overworldSupplyList(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const definition = await overworldRulesetDefinition(meta);
-    if (!definition?.items?.supplies?.length) return worldSupplies(world);
+    if (!definition?.items) return worldSupplies(world);
     const book = await loadGameInventoryItemBook(db, { chatId }, "player");
+    if (!definition.items.supplies?.length)
+      return worldSupplies(
+        world,
+        null,
+        undefined,
+        (book?.entries ?? []).filter((entry) => !entry.service).map((entry) => entry.name),
+      );
     return worldSupplies(world, definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name);
   }
 

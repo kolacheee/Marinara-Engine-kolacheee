@@ -7,6 +7,7 @@ import {
   gameInventoryBagKey,
   defaultRulesetSheetBuild,
   normalizeCharacterLookupName,
+  readRulesetBuilderState,
   readRulesetSheetEnvelope,
   resolveRulesetStartingGear,
   rulesetStartingGearKind,
@@ -33,6 +34,7 @@ import {
 import { rollDieSecurely } from "./dice-rng.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
+import { logger } from "../../lib/logger.js";
 
 /** The gear each bag has taken, by bag key ("" for the player's own) and gear id. */
 export type GameStartingGearTaken = Record<string, string[]>;
@@ -65,6 +67,24 @@ export type GameStartingGearOutcome =
       playerStats?: unknown;
     }
   | { ok: false; status: 404 | 409; error: string; reason: GameStartingGearRefusal };
+
+/**
+ * The gear each party member's sheet was made with goes into their bag as the game begins (Sonnet Pathfinder playtest,
+ * 2026-12-26: what was written down as equipment while the sheet was made never reached the inventory). A gear already
+ * taken, or one the ruleset no longer has, is left alone; the inventory's Starting gear still offers it.
+ */
+export async function takeChosenStartingGear(db: DB, chatId: string, only?: string): Promise<void> {
+  const chat = await createChatsStorage(db).getById(chatId);
+  const cards = parseJsonRecord(chat?.metadata).gameCharacterCards;
+  for (const card of Array.isArray(cards) ? (cards as Array<{ name?: unknown; rulesetSheet?: unknown }>) : []) {
+    if (typeof card?.name !== "string") continue;
+    if (only && normalizeCharacterLookupName(card.name) !== normalizeCharacterLookupName(only)) continue;
+    for (const selection of readRulesetBuilderState(card.rulesetSheet).startingGear ?? []) {
+      const taken = await takeGameStartingGear(db, { chatId, holder: card.name, selection, pastLimit: true });
+      if (!taken.ok) logger.info("[game/start] Starting gear %s not taken: %s", selection.gear, taken.error);
+    }
+  }
+}
 
 export async function takeGameStartingGear(
   db: DB,

@@ -292,6 +292,7 @@ async function hydrateCompany(
     world,
     resolved?.status === "ok" ? resolved.definition : undefined,
     (ref) => book?.entries.find((e) => e.item === ref)?.name,
+    (book?.entries ?? []).filter((e) => !e.service).map((e) => e.name),
   );
   company.currency = money?.family ?? [];
   company.usual = money?.usual ? [...money.usual] : undefined;

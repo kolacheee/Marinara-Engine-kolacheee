@@ -15,10 +15,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import {
+  createRulesetSheetEnvelope,
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
   resolveRulesetStartingGear,
   rulesetItemBook,
+  rulesetRestMinutes,
   rulesetStartingGearFits,
   rulesetStartingGearKind,
   rulesetStartingGearTakenBy,
@@ -39,8 +41,10 @@ const { createGameStateStorage } = await import("../../../packages/server/src/se
 const { createGameRulesetsStorage } =
   await import("../../../packages/server/src/services/storage/game-rulesets.storage.js");
 const { gameInventoryRoutes } = await import("../../../packages/server/src/routes/game-inventory.routes.js");
-const { readGameStartingGearTaken } =
+const { readGameStartingGearTaken, takeChosenStartingGear } =
   await import("../../../packages/server/src/services/game/game-starting-gear.service.js");
+
+const { passSheetRest } = await import("../../../packages/server/src/services/game/game-state-actions.service.js");
 
 const db = await getDB();
 const app = Fastify();
@@ -371,6 +375,38 @@ try {
     const raw = (await chats.getById(chatId))!.metadata;
     return (typeof raw === "string" ? JSON.parse(raw) : raw) as Record<string, any>;
   };
+  // The gear picked while a sheet was made goes into that member's bag as the game begins, once (2026-12-26).
+  {
+    const definition = parsedOrThrow(withGear());
+    const chatId = await newGame();
+    await chats.patchMetadata(chatId, {
+      gameCharacterCards: [
+        { name: "Ada" },
+        {
+          name: "Juno",
+          rulesetSheet: {
+            ...createRulesetSheetEnvelope(definition),
+            builder: { startingGear: [{ gear: "traveller", choices: [0, 0], picks: {} }] },
+          },
+        },
+      ],
+    });
+    await takeChosenStartingGear(db, chatId);
+    await takeChosenStartingGear(db, chatId);
+    const metadata = await metadataOf(chatId);
+    assert.ok(metadata.gameInventory.length > 0);
+    assert.ok(metadata.gameInventory.every((stack: GameInventoryStack) => stack.holder === "Juno"));
+    assert.equal(metadata.gameInventory.find((stack: GameInventoryStack) => stack.item === "coin:mark").quantity, 5);
+    assert.deepEqual(Object.values(metadata.gameStartingGearTaken), [["traveller"]]);
+    // In the Overworld a night's rest from the sheets takes its hours once for the party.
+    const night = definition.rests.find((rest) => rulesetRestMinutes(rest) === 480)!;
+    assert.equal(await passSheetRest(db, chatId, night.id), null, "no world, no clock moved");
+    await chats.patchMetadata(chatId, { gameWorld: { any: true } });
+    assert.ok(await passSheetRest(db, chatId, night.id));
+    const rested = (await metadataOf(chatId)).gameTime;
+    assert.equal(await passSheetRest(db, chatId, night.id), null, "the next member's sheet, the same night");
+    assert.deepEqual((await metadataOf(chatId)).gameTime, rested);
+  }
   {
     const chatId = await newGame();
     const first = await take({ chatId, selection: { gear: "traveller", choices: [0, 0], picks: {} } });

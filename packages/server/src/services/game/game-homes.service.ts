@@ -37,8 +37,8 @@ import { roomHostIdentity } from "../multiplayer/generation-policy.js";
 import { commitGameInventoryChange, loadGameInventoryItemBook, readMetadata } from "./game-inventory.service.js";
 
 export interface GameHomeMoney {
-  /** The family prices are paid in, largest coin first. */
-  family: GameInventoryCoin[];
+  /** The family prices are paid in, largest coin first; `rare` a coin no price is written in. */
+  family: Array<GameInventoryCoin & { rare?: true }>;
   /** The coins change comes back in where they make it. */
   usual?: readonly string[];
   /** An everyday price, in the family's smallest coin. */
@@ -85,7 +85,9 @@ export async function gameHomeMoney(db: DB, chatId: string): Promise<GameHomeMon
   const named = book.coinNamed(first.entry.id) ?? book.coinNamed(first.name);
   if (!named) return null;
   return {
-    family: [...named.family],
+    family: named.family.map((coin) =>
+      named.usual && !named.usual.includes(coin.item) ? { ...coin, rare: true as const } : coin,
+    ),
     ...(named.usual ? { usual: named.usual } : {}),
     everyday: plain
       ? worldHomeEverydayPrice((priced.get(main) ?? []).map((good) => good.price))

@@ -75,6 +75,7 @@ import {
   clamp,
 } from "@marinara-engine/shared";
 import { rulesetCatalogQuery } from "../../hooks/use-capability-packages";
+import { RulesetBuilderGear } from "./RulesetBuilderGear";
 import { rulesetPoolLevels, rulesetSheetAttacks } from "../../lib/ruleset-sheet-view";
 import { api } from "../../lib/api-client";
 import { visibleCatalogEntries } from "../../lib/ruleset-catalog";
@@ -2059,7 +2060,9 @@ export function RulesetSheetBuilder({
     const gear = rulesetBuilderStartingGearOptions(definition, current, build, freeEdit);
     return (
       <div className="space-y-1.5">
-        <p className="text-xs text-[var(--muted-foreground)]">{t("ui.rulesets.builder.gearHint")}</p>
+        <p className="text-xs text-[var(--muted-foreground)]">
+          {t(outsideGame ? "ui.rulesets.builder.gearPick" : "ui.rulesets.builder.gearHint")}
+        </p>
         {current.strict && (
           <label className="flex items-center gap-2 text-xs text-[var(--foreground)]">
             <Checkbox checked={freeEdit} onChange={(event) => setFreeEdit(event.target.checked)} />
@@ -2069,14 +2072,25 @@ export function RulesetSheetBuilder({
         {current.strict && !freeEdit && gear.length === 0 && (
           <p className="text-xs text-[var(--muted-foreground)]">{t("ui.rulesets.builder.noOptions")}</p>
         )}
-        <ul className="space-y-1">
-          {gear.map((gear) => (
-            <li key={gear.id} className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs">
-              <span className="font-semibold text-[var(--foreground)]">{rt(gear.label)}</span>
-              {gear.summary && <span className="ml-1 text-[var(--muted-foreground)]">{rt(gear.summary)}</span>}
-            </li>
-          ))}
-        </ul>
+        {outsideGame ? (
+          <RulesetBuilderGear
+            definition={definition}
+            layerOptions={layerOptions}
+            gear={gear}
+            build={build}
+            taken={state.startingGear ?? []}
+            onChange={(startingGear) => update({ ...state, startingGear })}
+          />
+        ) : (
+          <ul className="space-y-1">
+            {gear.map((gear) => (
+              <li key={gear.id} className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs">
+                <span className="font-semibold text-[var(--foreground)]">{rt(gear.label)}</span>
+                {gear.summary && <span className="ml-1 text-[var(--muted-foreground)]">{rt(gear.summary)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     );
   };

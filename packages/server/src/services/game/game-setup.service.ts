@@ -55,6 +55,7 @@ import { type StoredChatRecord, parseMeta, parseJSON, parseChatCharacterIds } fr
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { resolveGameRuleset, loadRulesetRegistry, createRulesetRef } from "./ruleset-registry.service.js";
 import { logger, logDebugOverride } from "../../lib/logger.js";
+import { takeChosenStartingGear } from "./game-starting-gear.service.js";
 import { normalizeCharacterLookupName } from "./name-normalization.js";
 import {
   currentRoomGeneration,
@@ -1726,6 +1727,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       .catch((error: unknown) =>
         logger.warn(error, "[game/start] Could not hand out the starting purse for chatId=%s", chatId),
       );
+    await takeChosenStartingGear(db, chatId).catch((error: unknown) =>
+      logger.warn(error, "[game/start] Could not hand out the starting gear for chatId=%s", chatId),
+    );
     // A game that begins underground begins down there, among its people, not on the hill above.
     try {
       const world = await loadGameWorld(db, chatId, parseMeta((await chats.getById(chatId))?.metadata));

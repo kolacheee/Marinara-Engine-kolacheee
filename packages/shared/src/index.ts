@@ -461,6 +461,7 @@ export * from "./features/rulesets/gathering.js";
 export * from "./features/rulesets/supplies.js";
 export * from "./features/rulesets/market.js";
 export * from "./features/rulesets/fake-spotting.js";
+export * from "./features/rulesets/rest-time.js";
 export * from "./features/rulesets/starting-gear.js";
 export * from "./features/rulesets/material.js";
 export * from "./features/rulesets/sheet-builder.js";

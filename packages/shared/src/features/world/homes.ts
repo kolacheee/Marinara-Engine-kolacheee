@@ -428,11 +428,14 @@ export function coinsNamed(name: string): string {
 /** An amount of the smallest coin said in a family's coins, largest first ("61 gold", "6 gold 5 silver"). */
 export function worldHomeSaid(
   amount: number,
-  family: ReadonlyArray<{ name: string; value: number; one?: string }>,
+  /** A `rare` coin is one no price is written in: 10 gold pieces are not told as one platinum piece. */
+  family: ReadonlyArray<{ name: string; value: number; one?: string; rare?: boolean }>,
   /** To the last coin, for a purse: a price is said in its two largest coins. */
   all = false,
 ): string {
-  const coins = [...family].filter((coin) => coin.value > 0).sort((a, b) => b.value - a.value);
+  const real = [...family].filter((coin) => coin.value > 0).sort((a, b) => b.value - a.value);
+  const usual = real.filter((coin) => !coin.rare);
+  const coins = usual.at(-1)?.value === real.at(-1)?.value ? usual : real;
   if (!coins.length) return String(amount);
   let rest = Math.round(amount);
   const parts: string[] = [];

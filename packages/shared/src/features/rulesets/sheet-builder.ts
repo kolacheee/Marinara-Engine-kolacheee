@@ -37,6 +37,7 @@ import {
 } from "../../schemas/ruleset.schema.js";
 import { defaultRulesetSheetBuild, evaluateRulesetSheet, namesPhrase, resolveRulesetValueRef } from "./sheet-math.js";
 import { clamp } from "../../utils/clamp.js";
+import type { RulesetStartingGearSelection } from "./starting-gear.js";
 
 type Scalar = number | string | boolean;
 type StepOf<K extends RulesetBuilderStep["kind"]> = Extract<RulesetBuilderStep, { kind: K }>;
@@ -122,6 +123,8 @@ export interface RulesetBuilderState {
   trainedChoices?: Record<string, string[]>;
   /** Catalog entries chosen for a grant's `entries.choose` (1.91). */
   entryChoices?: Record<string, string[]>;
+  /** The starting gear picked at a `startingGear` step, which a new game puts into the character's bag. */
+  startingGear?: RulesetStartingGearSelection[];
   applied?: RulesetBuilderApplied;
   /** Existing training used by 1.151 eligibility, kept separate from ranks granted by the builder. */
   trainingBase?: { skills: Record<string, string>; saves: Record<string, string> };
@@ -196,6 +199,16 @@ const stateShape = {
   abilityChoices: z.record(z.string(), idList).optional(),
   trainedChoices: z.record(z.string(), idList).optional(),
   entryChoices: z.record(z.string(), idList).optional(),
+  startingGear: z
+    .array(
+      z.object({
+        gear: z.string().max(80),
+        choices: z.array(z.number().int().min(-1).max(99)).max(20),
+        picks: z.record(z.string().max(20), z.string().max(200)),
+      }),
+    )
+    .max(12)
+    .optional(),
   trainingBase: z
     .object({ skills: z.record(z.string(), z.string().max(40)), saves: z.record(z.string(), z.string().max(40)) })
     .optional(),

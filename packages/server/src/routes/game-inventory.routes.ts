@@ -15,6 +15,7 @@ import {
 } from "../services/game/game-item-use.service.js";
 import { lootGameFight } from "../services/game/game-loot.service.js";
 import { takeGameStartingGear } from "../services/game/game-starting-gear.service.js";
+import { passSheetRest } from "../services/game/game-state-actions.service.js";
 import { rollDieSecurely } from "../services/game/dice-rng.js";
 import { notFound } from "../utils/not-found.js";
 import { parseBody } from "../utils/parse-body.js";
@@ -207,7 +208,8 @@ export async function gameInventoryRoutes(app: FastifyInstance) {
         .status(rested.status)
         .send({ error: rested.error, ...(rested.reason ? { reason: rested.reason } : {}) });
     const { ok: _ok, ...answer } = rested;
-    return answer;
+    const time = await passSheetRest(app.db, input.chatId, input.rest);
+    return { ...answer, ...(time ? { time } : {}) };
   });
 
   // The features a rest offers this character to use as it ends (1.789), for the sheet's rest buttons.
