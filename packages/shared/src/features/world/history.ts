@@ -85,7 +85,14 @@ export function worldHistory(game: GameWorld): WorldHistory {
 
 function wholeHistory(game: GameWorld): WorldHistory {
   if (game.frozen) return game.frozen.history;
-  const key = JSON.stringify([game.seed, game.grounding, game.kit, game.brief, game.world.generatorVersion]);
+  const key = JSON.stringify([
+    game.seed,
+    game.grounding,
+    game.kit,
+    game.brief,
+    game.world.generatorVersion,
+    [...ledByHand(game.edits)],
+  ]);
   const hit = cache.get(key);
   if (hit) return hit;
   // The past is the compiled world's: hand edits change the world from now on, never its history,
@@ -99,6 +106,10 @@ function wholeHistory(game: GameWorld): WorldHistory {
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
   return history;
 }
+
+/** The groups the world's maker put somebody at the head of, and whom: they lead them still. */
+const ledByHand = (edits: GameWorld["edits"]) =>
+  new Map((edits?.addedPeople ?? []).flatMap((each) => (each.leads ? [[each.leads, each.name.trim()] as const] : [])));
 
 /** The setting's own events and the real ones of the cities on the map, oldest first. */
 function earthEvents(game: GameWorld, run: WorldHistory): WorldHistoryEvent[] {
@@ -124,7 +135,7 @@ function earthEvents(game: GameWorld, run: WorldHistory): WorldHistoryEvent[] {
   return [...run.events.filter((event) => event.fixed), ...real].sort((a, b) => b.yearsAgo - a.yearsAgo);
 }
 
-function runHistory({ kit, brief, world, seed }: GameWorld): WorldHistory {
+function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory {
   const span = WORLD_HISTORY_SPAN[kit.scale];
   const on = (kind: WorldChangeKind) => kit.change.kinds[kind].on;
   const density = PACE_DENSITY[kit.change.pace];
@@ -357,7 +368,12 @@ function runHistory({ kit, brief, world, seed }: GameWorld): WorldHistory {
     for (let attempt = 0; attempt < 12 && others.has(name); attempt++) name = worldFullName(names, leaderRandom);
     return others.has(name) ? "" : name;
   };
-  for (const group of groups) leaders.set(group.name, { name: leaderName(group), sinceYearsAgo: group.year });
+  const chosen = ledByHand(edits);
+  for (const group of groups)
+    leaders.set(group.name, {
+      name: chosen.get(group.name) ?? leaderName(group),
+      sinceYearsAgo: chosen.has(group.name) ? Math.min(group.year, 20) : group.year,
+    });
 
   // Keepers: each settlement is kept by the group seated nearest it, if any is seated close enough.
   const keepers = new Map<string, string>();
@@ -555,6 +571,7 @@ function runHistory({ kit, brief, world, seed }: GameWorld): WorldHistory {
     if (on("leadership")) {
       for (const group of living) {
         const leader = leaders.get(group.name)!;
+        if (chosen.has(group.name)) continue;
         if (leader.sinceYearsAgo - year >= 20 && random() < 0.08 * density) {
           const name = leaderName(group);
           leaders.set(group.name, { name, sinceYearsAgo: year });

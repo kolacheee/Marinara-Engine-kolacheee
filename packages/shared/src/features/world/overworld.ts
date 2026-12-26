@@ -5,51 +5,16 @@
 // while it is in front, and a walk passes its days.
 import { z } from "zod";
 import { answeredGamePlaces } from "../../utils/game-place-tag.js";
-import type { WORLD_TERRAIN_KINDS } from "../../schemas/world-kit.schema.js";
+import { WORLD_GROUND_LOOKS, type WORLD_TERRAIN_KINDS, type WorldGroundLook } from "../../schemas/world-kit.schema.js";
 import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldLink, type WorldPlace } from "./compile.js";
 import { worldSettlementOf } from "./engine.js";
 import { worldPlaceByName, worldTripDays, type GameWorld } from "./game-world.js";
 import { WORLD_DAYS_CAP, worldAddedPlace, type WorldPresent } from "./ledger.js";
 
+export { WORLD_GROUND_LOOKS, type WorldGroundLook };
+
 /** Real seconds per game minute while the overworld is in front (Pixelforge's clock). */
 export const OVERWORLD_SECONDS_PER_GAME_MINUTE = 5;
-
-/** What a stretch of ground looks like on the overworld, whatever the setting calls it. */
-export const WORLD_GROUND_LOOKS = Object.freeze([
-  "grass",
-  "plains",
-  "farmland",
-  "forest",
-  "hills",
-  "marsh",
-  "paddies",
-  "bamboo",
-  "scrub",
-  "desert",
-  "snow",
-  "suburb",
-  "city",
-  "industry",
-  "slums",
-  "wasteland",
-  "ruins",
-  "dead_forest",
-  "space",
-  "nebula",
-  "asteroids",
-  "sea",
-  "lake",
-  "toxic_water",
-  "mountains",
-  "craters",
-  "gravity_well",
-  // More forests ("Cold regions will need coniferous forests at least"): an image pack
-  // without one draws the forest instead (WORLD_GROUND_LOOK_FALLBACK).
-  "conifer_forest",
-  "autumn_forest",
-  "jungle",
-] as const);
-export type WorldGroundLook = (typeof WORLD_GROUND_LOOKS)[number];
 
 /** Fringes (the hard cell lines where forests and fields meet the grass): an image pack's
  *  `fringe_<look>` is a block of sixteen masks, four cells by four in the edge tiles' order, through which the
@@ -151,7 +116,7 @@ const LOOK_WORDS: Record<WorldTerrainKind, Array<[RegExp, WorldGroundLook]>> = {
     [/industr|factory|dock/, "industry"],
     [/suburb|residential|village/, "suburb"],
     [/sprawl|city|urban|core|downtown|corporate|district/, "city"],
-    [/farm|field|orchard|vineyard|pasture/, "farmland"],
+    [/farm|field|stubble|crop|orchard|vineyard|pasture/, "farmland"],
     [/prairie|plain|steppe|savanna|meadow/, "plains"],
     [/taiga|conifer|pine|spruce|boreal|fir\b|firs/, "conifer_forest"],
     [/jungle|rainforest|tropic/, "jungle"],
@@ -166,8 +131,13 @@ const LOOK_WORDS: Record<WorldTerrainKind, Array<[RegExp, WorldGroundLook]>> = {
 };
 const LOOK_BY_KIND = { open: "grass", water: "sea", barrier: "mountains" } as const;
 
-/** What a kit terrain looks like: by the words in its id, else by its kind. */
-export function worldTerrainLook(terrain: { id: string; kind: WorldTerrainKind }): WorldGroundLook {
+/** What a kit terrain looks like: as the kit says, else by the words in its id, else by its kind. */
+export function worldTerrainLook(terrain: {
+  id: string;
+  kind: WorldTerrainKind;
+  look?: WorldGroundLook;
+}): WorldGroundLook {
+  if (terrain.look) return terrain.look;
   const byWords = LOOK_WORDS[terrain.kind].find(([words]) => words.test(terrain.id));
   return byWords ? byWords[1] : LOOK_BY_KIND[terrain.kind];
 }

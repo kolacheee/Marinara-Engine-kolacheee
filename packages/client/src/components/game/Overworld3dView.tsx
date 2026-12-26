@@ -11,9 +11,11 @@ import { useTranslation, useTranslation as useUiTranslation } from "react-i18nex
 import {
   worldDrawnSeason,
   worldOverworld3dData,
+  worldSeasonNumbers,
   type GameWorld,
   type TilePack,
   type WorldOverworld3dData,
+  type WorldSeason,
   type WorldTownHd2dSpec,
 } from "@marinara-engine/shared";
 import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
@@ -43,6 +45,8 @@ interface Overworld3dViewProps {
   game: GameWorld;
   tilePack?: TilePack | null;
   time: { day: number; hour: number; minute: number } | null;
+  /** The places the story holds at a season of their own. */
+  seasons?: Readonly<Record<string, WorldSeason>>;
   /** The party's map cell when the scene is built (moved later through the handle). */
   party?: { x: number; y: number } | null;
   /** The scene's handle once it is drawn (null while it builds). */
@@ -77,6 +81,7 @@ export function Overworld3dView({
   game,
   tilePack,
   time,
+  seasons,
   party,
   onApi,
   onPick,
@@ -127,6 +132,12 @@ export function Overworld3dView({
     return kept.current.data;
   }, [game, hiddenKey, ruinedKey, townsKey, placedKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
+  // Each cell in the season the story holds its nearest place at (the whole map in one, when it holds the world at it).
+  const seasonsKey = JSON.stringify(seasons ?? {});
+  const seasonCells = useMemo(
+    () => worldSeasonNumbers(game, JSON.parse(seasonsKey) as Record<string, WorldSeason>),
+    [game, seasonsKey],
+  );
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
   const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces, notes });
   live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces, notes };
@@ -247,6 +258,7 @@ export function Overworld3dView({
           tilePack,
           townPlans,
           season: season < 0 ? 1 : season,
+          seasonCells,
           night,
           party,
           partySheet: live.current.leaderSheet,
@@ -294,7 +306,7 @@ export function Overworld3dView({
         built.el.remove();
       } else if (shown.current?.el !== el) el.remove();
     };
-  }, [data, season, night, tilePack]);
+  }, [data, season, seasonCells, night, tilePack]);
   useEffect(
     () => () => {
       live.current.onApi?.(null);

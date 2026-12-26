@@ -38,6 +38,10 @@ import {
 /** An age as it is said of one person: "their" beside a "he" reads as somebody else's. The kept word stays as it is. */
 export const worldAgeSaid = (age: string) => (age === "in their prime" ? "in the prime of life" : age);
 
+/** "a girl" of nine, never "a woman, 9". */
+export const worldSexSaid = (sex: WorldSex, years?: number) =>
+  years !== undefined && years < 16 ? (sex === "woman" ? "girl" : "boy") : sex;
+
 /** The words a kit's people are drawn in when the kit leaves them out. Plain, setting-neutral words. */
 export const WORLD_PEOPLE_DEFAULTS = Object.freeze({
   roles: [
@@ -120,6 +124,9 @@ export interface WorldPerson {
   sex?: WorldSex;
   years?: number;
   skin?: string;
+  /** How they look, and how they carry themselves and speak, as their maker wrote it: told in place of what was drawn. */
+  look?: string;
+  manner?: string;
   /** How they came here: "fled from there 6 years ago". */
   came?: string;
   /** Whom they live with: "married to Hesta, 2 children at home: Tam (9), Wen (4)". */
@@ -328,6 +335,19 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     });
   }
   for (const person of people) settle(game, place, settlement, person, newcomers.get(person.id), called);
+  for (const { id, sex, years, look, manner } of edits?.addedPeople ?? []) {
+    const person = people.find((each) => each.id === id);
+    if (!person) continue;
+    if (sex) person.sex = sex;
+    if (years) person.years = years;
+    if (look) person.look = look.trim();
+    if (manner) person.manner = manner.trim();
+    // Somebody their maker describes has the family the maker gives them, never a drawn one.
+    if (look || manner) {
+      delete person.family;
+      delete person.small;
+    }
+  }
   return people;
 }
 
@@ -563,15 +583,12 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
   return [
     person.role,
     person.group ? `of ${person.group}` : "",
-    `${person.temperament}, cares about ${person.value}, ${person.speech}`,
+    person.manner ?? `${person.temperament}, cares about ${person.value}, ${person.speech}`,
     person.kind ?? "",
     [
-      person.sex ?? "",
+      person.sex ? worldSexSaid(person.sex, person.years) : "",
       person.years !== undefined ? `${person.years}` : worldAgeSaid(person.age),
-      person.build,
-      person.skin ?? "",
-      person.hair,
-      person.mark,
+      ...(person.look ? [person.look] : [person.build, person.skin ?? "", person.hair, person.mark]),
     ]
       .filter(Boolean)
       .join(", "),
@@ -586,10 +603,14 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 export const worldPersonLook = (person: WorldPerson): string =>
   [
-    `${person.sex ? `a ${person.sex}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${worldAgeSaid(person.age)}, ${person.build}, with ${person.skin ? `${person.skin}, ` : ""}${person.hair} and ${person.mark}`,
-    `${person.temperament}, ${person.speech}`,
+    `${person.sex ? `a ${worldSexSaid(person.sex, person.years)}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${
+      person.look
+        ? `${person.years !== undefined ? `${person.years} years old, ` : ""}${person.look}`
+        : `${worldAgeSaid(person.age)}, ${person.build}, with ${person.skin ? `${person.skin}, ` : ""}${person.hair} and ${person.mark}`
+    }`,
+    person.manner ?? `${person.temperament}, ${person.speech}`,
   ]
-    .map((line) => `${line.charAt(0).toUpperCase()}${line.slice(1)}.`)
+    .map((line) => `${line.charAt(0).toUpperCase()}${line.slice(1).replace(/\.$/, "")}.`)
     .join(" ");
 
 /** Whether a text names someone by their whole name or by one name of it ("Bauer" for "Detective Ilse Bauer"). */

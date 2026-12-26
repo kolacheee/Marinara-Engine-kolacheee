@@ -165,4 +165,13 @@ assert.deepEqual(issuesOf([{ ...plain, id: "one", steps: [{ text: "Go.", done: {
 assert.deepEqual(issuesOf([{ ...plain, id: "one", steps: [{ text: "Wait.", done: { on: "flags" } }] }]), [
   'Quest "one", step 1: nothing says when it is done.',
 ]);
+
+// Setup is told the story is written, by its quests, so the Game Master plots no second one beside it.
+{
+  const { setupStoryPromptText } = await import("../../../packages/server/src/services/game/gm-prompts.js");
+  const told = setupStoryPromptText(game, story);
+  assert.match(told, /^<written_story>/);
+  for (const quest of gameStoryWritten(meta, game)!.quests) assert.ok(told.includes(quest.title), quest.title);
+  assert.equal(setupStoryPromptText(game, null), "");
+}
 console.log("Story quest regressions passed.");

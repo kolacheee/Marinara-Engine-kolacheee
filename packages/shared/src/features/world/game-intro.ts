@@ -3,6 +3,7 @@
 // a guided one only shapes the first message the Game Master writes. A creator may lock theirs, so a
 // player cannot set an intro that breaks the Experience; one left unlocked the player may change or clear.
 import { z } from "zod";
+import { RULESET_REF_ID_PATTERN } from "../../schemas/ruleset.schema.js";
 import { BUILT_IN_GAME_COMBAT_STYLES } from "../../types/game.js";
 
 /** The longest intro text: a defined intro is a whole first message. */
@@ -93,6 +94,8 @@ export const experienceSetupDefaultsSchema = z
     language: setupText(100).optional(),
     // An Experience names a built-in style only: a registered one exists only in the client that registered it.
     combatStyle: z.enum(BUILT_IN_GAME_COMBAT_STYLES).optional(),
+    /** The rules it is written for, by ruleset id: the first the player has installed (1.884). */
+    ruleset: z.array(z.string().max(140).regex(RULESET_REF_ID_PATTERN)).min(1).max(8).optional(),
     playerGoals: setupText(2000).optional(),
     preferences: setupText(2000).optional(),
     gameSpecialInstructions: setupText(2000).optional(),

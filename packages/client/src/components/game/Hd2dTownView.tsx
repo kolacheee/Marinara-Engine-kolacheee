@@ -683,6 +683,7 @@ export function Hd2dTownView({
           promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
           canTalk: () => live.current.canWalk,
           debug: true,
+          pieces: live.current.town?.pieces,
           onWhere: (next) => setWhere(next),
           onExit: () => {
             removeStoredValue(withinKey(chatId));

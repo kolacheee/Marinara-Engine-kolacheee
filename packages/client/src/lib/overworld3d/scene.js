@@ -21,6 +21,7 @@ import * as PROPS from './props.js';
 import * as CONTACT from './contact.js';
 import * as OV from './overlay.js';
 import * as WEATHER from './weather.js';
+import { seasonMap, keepSeason } from './seasons.js';
 import { buildNodes } from './nodes.js';
 import { buildUnseen } from './unseen.js';
 import { buildDanger } from './danger.js';
@@ -36,6 +37,8 @@ export async function mountOverworld3d(host, opts) {
   // a smaller shadow map; 'auto' (default) picks by the device
   const low = opts.detail === 'low' || (opts.detail !== 'high' && weakDevice());
   const P = { season: opts.season ?? 1, night: opts.night ?? data.kit === 'cyberpunk', hq: opts.hq !== false && !low, d: opts.distance ?? 34, pitch: opts.pitch ?? 52, low };
+  // a story that holds the whole map at one season: the map in that one
+  if (opts.seasonCells?.length && opts.seasonCells[0] != null && opts.seasonCells.every((s) => s === opts.seasonCells[0])) P.season = opts.seasonCells[0];
   const T0 = performance.now();
   const log = (...a) => { if (opts.debug) console.log(`[ow3d ${((performance.now() - T0) / 1000).toFixed(2)}s]`, ...a); };
   ASSETS.base = opts.assetBase ?? '/overworld3d/';
@@ -65,12 +68,17 @@ export async function mountOverworld3d(host, opts) {
     SET.prepare(W); URB.prepare(W); PROPS.prepare(W); log('plan'); await breathe();
     const G = await loadGround(ASSETS.base);
     G.pack = packGround = await loadPackGround(opts.tilePack, P.season);
-    const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family, night: P.night }); scene.add(terrain.group); log('terrain');
+    const seasons = seasonMap(W, opts.seasonCells, P.season);   // a story's places held at seasons of their own
+    const terrain = buildTerrain(W, G, { season: P.season, seasons, family: W.data.family, night: P.night }); scene.add(terrain.group); log('terrain');
     const hTex = heightTexture(W);
-    water = buildWater(W, hTex, { ice: false, winter: P.season === 3, night: P.night, pack: G.pack }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
+    water = buildWater(W, hTex, { ice: false, winter: P.season === 3, seasons, night: P.night, pack: G.pack }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
     // models (settlements, streets, trees, props); one that fails leaves the rest standing
     for (const [name, M] of [['settlements', SET], ['urban', URB], ['trees', TREES], ['props', PROPS]]) {
-      try { const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(name); await breathe(); }
+      const { taken, urbBlocks } = W, line = W.snowLine;
+      try { for (const season of seasons?.list ?? [P.season]) {
+        // each season's build starts from the same land, so its models stand where the other seasons' do
+        if (seasons) { W.taken = [...taken]; if (urbBlocks) W.urbBlocks = [...urbBlocks]; W.snowLine = W.snowLineIn(season); }
+        const r = await M.build(W, { season, night: P.night, G, scene }); if (r?.group) scene.add(seasons ? keepSeason(r.group, seasons, season) : r.group); if (r) extras.push(r); log(name, season); await breathe(); } W.snowLine = line; }
       catch (e) { console.error('[ow3d]', name, e); }
     }
     if (P.night) { const lp = lampPools(W); if (lp) scene.add(lp); }   // warm pools of light on the ground under the street lamps

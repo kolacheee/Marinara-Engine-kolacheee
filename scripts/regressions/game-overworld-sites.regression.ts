@@ -190,7 +190,25 @@ try {
     assert.ok(toCave.days > roads, "the last leg leaves the road");
     assert.equal(toCave.legs.at(-1)!.to, "e1");
     const between = worldTrip(world, "e1", "e2")!;
-    assert.deepEqual([between.path[0], between.path.at(-1)], ["e1", "e2"], "site to site by their settlements");
+    assert.deepEqual([between.path[0], between.path.at(-1)], ["e1", "e2"], "from site to site");
+    // A halt by a road is reached along it, not back through the town at its far end.
+    const road = world.world.links.find((link) => (link.path?.length ?? 0) > 6)!;
+    const cell = (index: number) => ({
+      x: road.path![index]! % world.world.width,
+      y: Math.floor(road.path![index]! / world.world.width),
+    });
+    const halt = (id: string, index: number) => ({
+      ...world.world.places.find((each) => each.id === "e1")!,
+      id,
+      at: cell(index),
+    });
+    const halts = {
+      ...world,
+      world: { ...world.world, places: [...world.world.places, halt("e8", 2), halt("e9", 4)] },
+    };
+    const along = worldTrip(halts, "e8", "e9")!;
+    assert.deepEqual(along.path, ["e8", "e9"]);
+    assert.ok(along.days < road.days);
     assert.equal(worldTrip(world, "e1", "e1"), null);
 
     // ── No story: nothing is closed ──

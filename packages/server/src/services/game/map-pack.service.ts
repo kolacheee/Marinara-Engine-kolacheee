@@ -1,6 +1,7 @@
 // Experience map packs: an Experience's own setting kit, ready-made worlds built with it
 // and tile pack, read from the installed package through the same verification as every package asset,
 // and checked as share files are. A game started with the Experience is locked to them.
+import { isDeepStrictEqual } from "node:util";
 import {
   ASSET_PACK_MAX_BYTES,
   CREATURE_PACK_MAX_BYTES,
@@ -119,11 +120,11 @@ export function packageAssetUrl(packageId: string, version: string, path: string
   return `/api/capability-packages/${encodeURIComponent(packageId)}/assets/${encoded}?v=${encodeURIComponent(version)}`;
 }
 
-/** Two values the same. Both sides always come out of the same parsers (the share file readers, the
- *  create route's schema and brief check), so their keys are in one order whatever order they were sent
- *  in (the regression sends them shuffled). */
+/** Two values the same as JSON, whatever order their keys are in: the wizard's copy and the file's are read by
+ *  different readers. */
 export function sameJson(left: unknown, right: unknown): boolean {
-  return JSON.stringify(left) === JSON.stringify(right);
+  if (left === undefined || right === undefined) return left === right;
+  return isDeepStrictEqual(JSON.parse(JSON.stringify(left)), JSON.parse(JSON.stringify(right)));
 }
 
 /** The Experience's map pack, checked; null when it ships none (or is not installed and ready). A pack

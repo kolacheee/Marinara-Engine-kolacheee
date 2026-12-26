@@ -40,10 +40,37 @@ export interface CapabilityWorldMap {
   close(): void;
 }
 
+/** A 3D town, lent to a package that makes worlds. */
+export interface CapabilityTownMapOptions {
+  season?: number;
+  night?: boolean;
+  /** A click: the door of the building under it ("b12" a planned one, "p40" a house) with the word for it, or null on
+   *  open ground; the spot, in cells of the whole town; and which of the pieces put down is there, or -1. */
+  onPick?: (pick: { door: string | null; label: string | null; x: number; y: number; piece: number }) => void;
+}
+export interface CapabilityTownMap {
+  /** Draws a town: `data` as the Engine answers POST .../world/view for a `town`. False when a later call took over. */
+  show(data: unknown, look?: { season?: number; night?: boolean }): Promise<boolean>;
+  /** Frames a building by its door, or none. */
+  select(door: string | null): void;
+  /** Brings the view to a building by its door, to one of the world's buildings by its id, or to a spot. */
+  goTo(where: string | [number, number]): void;
+  /** The door a building of the world stands at now, by its id, or null. */
+  doorOf(building: string): string | null;
+  /** Draws the pieces put down (a town edit's `pieces`), without building the town again. */
+  setPieces(pieces: ReadonlyArray<{ piece: string; x: number; y: number; turn?: number }>): void;
+  /** The new pieces of the player's asset packs, to put down beside the Engine's own props. */
+  ownPieces(): Promise<Array<{ piece: string; label: string }>>;
+  pause(on: boolean): void;
+  close(): void;
+}
+
 /** UI-only API injected as capabilityProps.ui. It never saves configuration,
  * changes the active chat, exposes keys, or changes a global default. */
 export interface CapabilityClientUi {
   pickConnection(options?: ConnectionPickerOptions): Promise<ConnectionPickerResult>;
   /** Opens the 3D Overworld in `host`, an HTML element of the package's (Capability API 1.879). Older Engines lack it. */
   openWorldMap(host: unknown, options?: CapabilityWorldMapOptions): Promise<CapabilityWorldMap>;
+  /** Opens a 3D town in `host`. Older Engines lack it. */
+  openTownMap(host: unknown, options?: CapabilityTownMapOptions): Promise<CapabilityTownMap>;
 }

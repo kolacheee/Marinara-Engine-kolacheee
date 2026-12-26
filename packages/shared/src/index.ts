@@ -170,6 +170,7 @@ export * from "./features/world/figures.js";
 export * from "./features/world/interior.js";
 export * from "./features/world/edges.js";
 export * from "./features/world/land.js";
+export * from "./features/world/place-looks.js";
 export * from "./features/world/place-maps.js";
 export * from "./features/world/snapshot.js";
 export * from "./features/world/tile-pack.js";

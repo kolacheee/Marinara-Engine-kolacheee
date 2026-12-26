@@ -28,6 +28,7 @@ import {
   worldElementId,
   worldElementSet,
   worldColorsWorn,
+  worldSexSaid,
   worldKitArtFamily,
   worldSceneLike,
   type WorldElementSet,
@@ -9622,6 +9623,16 @@ function GameSurfaceComponent({
     const npc = npcs.find((each) => called.includes(each.name.trim().toLowerCase()));
     const told = (look: FigureLook) => names.reduce((sofar, each) => lookTold(sofar, tellingOf(each)), look);
     // what the game keeps of them, then what the story told, then what their name says
+    // somebody the world's maker described looks as written, whatever the story's cast list says
+    const written = gameWorld?.edits?.addedPeople?.find(
+      (each) => (each.look || each.noFigure) && called.includes(each.name.trim().toLowerCase()),
+    );
+    if (written?.noFigure) return { none: true };
+    if (written) {
+      const { sex, years, look } = written;
+      const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${years ? `${years} years old, ` : ""}${look}`;
+      return inColors({ ...told(figureLook(words, femOfWords(sex))), folk: true }, name, npc?.description)!;
+    }
     const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
     const as = names[0] === name ? {} : { as: names[0] };
     // a cast list the model wrote before the game is only its plan: the story's own words come first ("silver-haired" was
@@ -15604,6 +15615,7 @@ function GameSurfaceComponent({
                         canWalk={!isStreaming && narrationDone && sessionInteractive}
                         onLeft={() => undefined}
                         hour={typeof gameTimeMeta?.hour === "number" ? normalizeGameHour(gameTimeMeta.hour) : undefined}
+                        day={typeof gameTimeMeta?.day === "number" ? normalizeGameDay(gameTimeMeta.day) : undefined}
                         dungeonLooks={mapPackQuery.data?.dungeons}
                         onCaught={() => startCombatGeneration(true)}
                         game={gameWorld}
@@ -15655,7 +15667,9 @@ function GameSurfaceComponent({
                               game={view.game}
                               turnKey={view.turnKey}
                               told={toldInTown}
-                              people={peopleInTown.map((name) => ({ name, about: looksOf(name) }))}
+                              people={peopleInTown
+                                .map((name) => ({ name, about: looksOf(name) }))
+                                .filter(({ about }) => !about.none)}
                               time={view.time}
                               clockRunning={view.clockRunning}
                               canWalk={view.canWalk}

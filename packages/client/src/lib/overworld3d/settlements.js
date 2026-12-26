@@ -264,12 +264,14 @@ function buildOne(W, s, K, o) {
   // Street-aligned neighbourhoods share a roof material and a low/high skyline. This is drawing data only:
   // never use the placement RNG here; its next value still chooses the next lot or decoration.
   const roofSeed = strSeed(s.id), ca = Math.cos(P.mainAng), sa = Math.sin(P.mainAng);
+  // (the maker's own choice of houses, when there is one, for four roofs in five)
+  const made = { thatch: 'roof_thatch', stone: 'roof_slate', brick: 'roof_terra' }[(W.data.places || []).find((p) => p.id === s.id)?.town?.houses];
   const roofscape = (x, z) => {
     const dx = x - M[0], dz = z - M[1];
     const u = dx * ca + dz * sa, v = -dx * sa + dz * ca;
     const palette = hash2(Math.floor(u / 3.2), Math.floor(v / 3.2), roofSeed), district = Math.floor(palette * 4);
     const detail = hash2(Math.round(x * 80), Math.round(z * 80), roofSeed + 19);
-    return { district, roof: palette < .6 ? 'roof_terra' : palette < .7 ? 'roof_slate' : palette < .875 ? 'roof_thatch' : 'roof_brown#a6a2a0',
+    return { district, roof: made && hash2(Math.round(x * 40), Math.round(z * 40), roofSeed + 7) < .8 ? made : palette < .6 ? 'roof_terra' : palette < .7 ? 'roof_slate' : palette < .875 ? 'roof_thatch' : 'roof_brown#a6a2a0',
       turn: (district % 2 === 0) !== (detail < .18), hip: detail > .72,
       height: [.82, .9, 1.12, 1][district] + detail * .12 };
   };

@@ -103,7 +103,7 @@ const input: StoryScriptInput = {
         { show: "harvest" },
       ],
     },
-    { id: "pressed", when: { on: "turn", turn: 2 }, do: [{ add: "reeve", amount: 4 }] },
+    { id: "pressed", when: { on: "turn", turn: 2 }, do: [{ add: "reeve", amount: 4 }, { open: sallowford.id }] },
     { id: "ambush", when: { on: "turn", turn: 3 }, do: [{ fight: "granary" }] },
     { id: "away", when: { on: "turn", turn: 4 }, do: [{ move: sallowford.id }] },
     { id: "there", when: { on: "arrive", place: sallowford.id }, do: [{ tell: "Sallowford is quiet." }] },
@@ -139,6 +139,7 @@ bad({ fights: [{ ...input.fights![0]!, battlefield: "b9" }] }, /no battlefield "
 bad({ events: [{ id: "x", when: { on: "start" }, do: [{ fight: "nowhere" }] }] }, /no fight "nowhere"/);
 bad({ events: [{ id: "x", when: { on: "start" }, do: [{ ending: "nowhere" }] }] }, /no ending "nowhere"/);
 bad({ events: [{ id: "x", when: { on: "start" }, do: [{ move: "nowhere" }] }] }, /no place "nowhere"/);
+bad({ events: [{ id: "x", when: { on: "start" }, do: [{ open: "nowhere" }] }] }, /no place "nowhere"/);
 bad(
   { flags: [{ id: "b", kind: "bool", initial: false, clock: { title: "B", segments: 3, full: "x" } }] },
   /only a number flag is a clock/,
@@ -192,6 +193,7 @@ assert.equal(storyClocks(story, storyState(story, [])).length, 1, "a hidden cloc
 // ── Turn 2: a trip fills the Reeve's clock, and the Game Master is told once ──
 const second = turnOf([r1]);
 assert.deepEqual(second.tripped, ["pressed"]);
+assert.match(second.prepend, /\[map: reveal name="Sallowford"\]/, "the story opens a closed place itself");
 assert.deepEqual(
   second.filled.map((each) => each.flag),
   ["reeve"],

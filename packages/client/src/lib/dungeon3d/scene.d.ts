@@ -33,6 +33,9 @@ export interface Dungeon3dSite {
 
 export interface Dungeon3dOptions {
   map: DungeonMap;
+  /** For a map made by hand under the sky (`map.look`): its season, and the hour its light is of. */
+  season?: string;
+  hour?: number;
   /** World setting id; omitted keeps the generic set appearance. */
   setting?: string | null;
   /** Resolved Experience/library dungeon pack. */

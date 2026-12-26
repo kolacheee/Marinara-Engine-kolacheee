@@ -725,13 +725,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     sendGameServiceResult(reply, await readWorldForEdits(req.params.chatId)),
   );
 
-  // POST /game/:chatId/world/view {edits?}: what the 3D map draws for the world with these edits, saved or not.
-  app.post<{ Params: { chatId: string } }>("/:chatId/world/view", async (req, reply) =>
-    sendGameServiceResult(
-      reply,
-      await viewWorldForEdits(req.params.chatId, (req.body as { edits?: unknown } | undefined)?.edits),
-    ),
-  );
+  // POST /game/:chatId/world/view {edits?, town?}: what the 3D map draws for the world with these edits, saved or not,
+  // or the 3D town of the settlement `town`.
+  app.post<{ Params: { chatId: string } }>("/:chatId/world/view", async (req, reply) => {
+    const { edits, town } = (req.body ?? {}) as { edits?: unknown; town?: unknown };
+    return sendGameServiceResult(reply, await viewWorldForEdits(req.params.chatId, edits, town));
+  });
 
   // GET /game/:chatId/world/town?settlement=: a settlement's town for a town editor.
   app.get<{ Params: { chatId: string } }>("/:chatId/world/town", async (req, reply) => {

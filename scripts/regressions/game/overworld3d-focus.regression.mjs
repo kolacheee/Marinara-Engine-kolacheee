@@ -73,7 +73,7 @@ try {
     "react-i18next": "export const useTranslation = () => ({ t: key => key });",
     "lucide-react": "export const Loader2 = () => null;",
     "@marinara-engine/shared":
-      "export const worldDrawnSeason = () => 'spring'; export const worldOverworld3dData = game => game;",
+      "export const worldDrawnSeason = () => 'spring'; export const worldOverworld3dData = game => game; export const worldSeasonNumbers = () => null;",
     // The party's card sprites (PartySpriteArt) come from a React context this fixture has no provider for.
     "./PartySpriteArt":
       "export const usePartySpriteSheets = () => undefined; export const usePartyWalkers = () => undefined;",

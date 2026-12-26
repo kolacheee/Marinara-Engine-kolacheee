@@ -14,7 +14,7 @@ export function profileOf(spec) {
   // one map of a town at real density (spec.multi off), or the whole town at its real size over as many maps as it needs
   const pop = spec.pop || (spec.multi ? [200, 750, 2000, 3500][rank] * (.85 + r() * .3) | 0 : [150, 320, 250, 280][rank] + Math.round((r() - .5) * 40));
   const water = basis === "fishing" ? false : spec.water ?? (basis === "bridge" || basis === "port" || basis === "mining" || r() < .6);
-  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode ? spec.wallMode === 'ring' && rank >= 1 && basis !== 'fishing' : spec.walled ?? (rank >= 2 && basis !== 'fishing'), wallMode: spec.wallMode || null,
+  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? spec.wallMode === 'ring' && rank >= 1 : rank >= 2) && basis !== 'fishing'), wallMode: spec.wallMode || null,
     lord: spec.lord ?? (rank >= 2 && r() < .35), region: spec.region || 'en', spec: spec.specs || [], water, maps: spec.maps || (spec.multi ? mapsFor(pop, rank) : [1, 1]) };
 }
 
@@ -87,6 +87,7 @@ export function generate(spec) {
   if (!B0) for (const w of (spec.wish || []).slice(0, 8)) {
     let i = specs.findIndex((s) => s.type === w.type && !s.wished);
     if (i < 0) { let s1 = null; try { s1 = gm.spec(w.type); } catch { s1 = null; } if (!s1) continue; specs.push(s1); i = specs.length - 1; }
+    if (!w.role) { specs[i] = { ...specs[i], wished: 1 }; continue; }
     const s0 = specs[i]; let after = 1; try { after = w.anchor ? gm.spec(w.anchor).phase : 1; } catch { after = 1; }
     specs[i] = { ...s0, wished: 1, phase: Math.max(s0.phase, after), req: [...s0.req.filter((q) => !(q.t === 'far' && q.role === s0.role) && q.t !== 'market' && q.t !== 'gate'), { t: 'near', role: w.role, w: 12 }] };
   }

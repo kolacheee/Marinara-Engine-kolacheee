@@ -18,6 +18,8 @@ export function Dungeon3dView({
   site,
   at,
   people,
+  season,
+  hour,
   onApi,
   onPick,
 }: {
@@ -29,6 +31,9 @@ export function Dungeon3dView({
   site?: Dungeon3dSite | null;
   /** Where the party stands when the scene is built (moved later through the handle). */
   at: { x: number; y: number };
+  /** For a map under the sky: its season, and the hour its light is of. */
+  season?: string;
+  hour?: number;
   /** Whoever stands there at this hour. */
   people?: readonly Dungeon3dPerson[];
   onApi?: (api: Dungeon3dApi | null) => void;
@@ -62,6 +67,8 @@ export function Dungeon3dView({
           map,
           setting,
           tilePack,
+          season,
+          hour,
           site: site ?? undefined,
           at: live.current.at,
           partySheets: live.current.partySheets,
@@ -93,7 +100,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map, setting, tilePack, site]);
+  }, [map, setting, tilePack, site, season, hour]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>

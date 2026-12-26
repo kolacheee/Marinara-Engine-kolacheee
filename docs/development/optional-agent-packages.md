@@ -49,6 +49,21 @@ Overworld inside an element of the package's own. `show(data)` takes what `POST 
 reports the place and map cell clicked, and `setBrush` reports the cells a drag passes over. Call `close()` when the
 view goes away. The types are `CapabilityWorldMap` and `CapabilityWorldMapOptions` in `@marinara-engine/shared`.
 
+From Capability API 1.883, `capabilityProps.ui.openTownMap(host, { season, night, onPick })` draws one town the same way.
+Ask `world/view` for it with `{ edits, town: "<place id>" }` and give its `data` to `show`. A click reports the
+building's door, its label and the piece under it. A town edit's `plan` says how the town is built, `stands` says which
+door a building has or what it stands beside, and `pieces` lists what is put down in it. `setPieces` shows changed pieces
+without building the town again, and `ownPieces` lists the new pieces of the asset packs in use. The types are
+`CapabilityTownMap` and `CapabilityTownMapOptions`.
+
+From Capability API 1.884, a town edit's `plan` can also say its `size` (`village`, `town` or `city`), its `houses`
+(`thatch`, `stone` or `brick`), a `fair` that stands on its square all year, and `stilts`. A story action
+`{ "open": "<place id>" }` opens a closed or hidden place. A place added on a map cell of its own can be travelled to even
+when there is nothing to go into there. An Experience's `setup.defaults` can name its rules in `ruleset`, a list of ruleset
+ids of which the first one the player has installed is picked. A person added by hand can say their `sex`, `years`, `look`
+and `manner` in place of what would be drawn for them, name the group they `leads`, and say `noFigure` when no human
+figure can stand for them.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file

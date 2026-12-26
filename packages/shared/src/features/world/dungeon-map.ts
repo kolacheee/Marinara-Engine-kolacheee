@@ -2,6 +2,7 @@
 // from the set's eight (slot 5 is the way out: stairs, a ladder or a hatch), named rooms, and where the
 // party comes in. Pure and seeded: the same seed and set always lay out the same map.
 
+import { WORLD_PLACE_LOOKS, worldPlaceLook, type WorldPlaceLook } from "./place-looks.js";
 import type { WorldPlaceMap } from "./place-maps.js";
 import { worldMapWordsSchema, type WorldMapWords } from "./edits.js";
 import { z } from "zod";
@@ -328,6 +329,8 @@ export interface DungeonMap {
   drawnProps?: true;
   /** A map made by hand's own words for the Game Master (1.357). */
   words?: WorldMapWords;
+  /** How it looks in 3D where its set does not say (place-looks.ts). */
+  look?: WorldPlaceLook;
   /** A building's rooms by name (building plans), as its rooms are ordered. */
   roomNames?: readonly string[];
   /** Cells the party walks round (traps it has found, what stands on the floor). */
@@ -801,6 +804,8 @@ export const gameDungeonMapSchema = z
     hand: z.literal(true).optional(),
     /** A map made by hand's own words for the Game Master (1.357). */
     words: worldMapWordsSchema.optional(),
+    /** How a map made by hand looks in 3D where its set does not say (place-looks.ts). */
+    look: z.enum(WORLD_PLACE_LOOKS).optional(),
     /** Where people stand on a map made by hand, by the hour, with their names as
      *  they were when the party went in. */
     spots: z
@@ -1163,6 +1168,7 @@ export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
     entrance: map.entrance,
     ...(map.hand ? { drawnProps: true as const } : {}),
     ...(map.words ? { words: map.words } : {}),
+    ...(map.look ? { look: map.look } : {}),
     ...(map.roomInfo ? { roomNames: map.roomInfo.map((room) => room.name) } : {}),
     // A trap the party has found is walked round, and so is what stands on the floor.
     ...(blocked.length ? { blocked: new Set(blocked) } : {}),
@@ -1295,14 +1301,18 @@ export function gameDungeonMapFromPlaceMap(
     ...(spot.from !== undefined ? { from: spot.from } : {}),
     ...(spot.to !== undefined ? { to: spot.to } : {}),
   }));
+  // The set its maker drew it in, where it names one of the Engine's own.
+  const drawn = DUNGEON_SETS.find((each) => each.id === map.pack) ?? set;
+  const look = worldPlaceLook(map);
   const props = Array.from({ length: map.width * map.height }, () => "-");
   for (const prop of map.props ?? []) props[prop.y * map.width + prop.x] = prop.tile.replace(/^dn_prop/u, "");
   return {
     id,
     name: name.trim().slice(0, 80) || set.label,
     place,
-    set: set.id,
+    set: drawn.id,
     ...(map.pack ? { pack: map.pack } : {}),
+    ...(look ? { look } : {}),
     hand: true,
     ...(map.words ? { words: structuredClone(map.words) } : {}),
     seed: 0,

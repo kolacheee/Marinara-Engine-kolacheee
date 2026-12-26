@@ -31,6 +31,8 @@ export function buildWorldMap(data) {
     if (B) { const j = y * GW + x; cellLook[j] = LID[B.look[j]] ?? 0; cellWet[j] = B.wet[j]; continue; }
     const i = at(x - PAD, y - PAD); cellLook[y * GW + x] = LID[data.look[i]] ?? 0; cellWet[y * GW + x] = data.wet[i];
   }
+  // the sides (west, east, north, south) where land runs on past the map (terrain.js skirt); the others end in a coast
+  const landSides = B?.land || [false, false, false, false], [west, east, north, south] = landSides;
   const cl = (cx, cy) => cellLook[Math.max(0, Math.min(GH - 1, cy)) * GW + Math.max(0, Math.min(GW - 1, cx))];
   const cw = (cx, cy) => cellWet[Math.max(0, Math.min(GH - 1, cy)) * GW + Math.max(0, Math.min(GW - 1, cx))];
   // world position of a map cell's centre
@@ -82,8 +84,8 @@ export function buildWorldMap(data) {
   for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) {
     const px = i / S, pz = j / S, k = j * NW + i;
     coast[k] = wetF[k] + (fbm(px * .16, pz * .16, seed + 7, 4) - .5) * .42;
-    // Finish only the decorative padding as a coast. Even the widest inlet stays outside the playable cells.
-    const edge = Math.min(px, pz, UW - px, UH - pz);
+    // Finish only the decorative padding as a coast, on the sides where the sea is. Even the widest inlet stays outside the playable cells.
+    const edge = Math.min(west ? 1e9 : px, east ? 1e9 : UW - px, north ? 1e9 : pz, south ? 1e9 : UH - pz);
     const shore = 8 + (vnoise(px * .18, pz * .18, seed + 83) - .5) * 4;
     const sea = Math.max(0, Math.min(1, (shore - edge) / 5));
     if (sea > 0 && sea > coast[k]) { coast[k] = sea; if (sea > .5) look[k] = LID.sea; }
@@ -398,7 +400,7 @@ export function buildWorldMap(data) {
 
   const heightAt = (x, z) => { const gx = x * S - .5, gz = z * S - .5, i0 = Math.max(0, Math.min(NW - 2, Math.floor(gx))), j0 = Math.max(0, Math.min(NH - 2, Math.floor(gz))), fx = Math.max(0, Math.min(1, gx - i0)), fz = Math.max(0, Math.min(1, gz - j0));
     const a = height[j0 * NW + i0], b = height[j0 * NW + i0 + 1], c = height[(j0 + 1) * NW + i0], d = height[(j0 + 1) * NW + i0 + 1]; return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz; };
-  return { data, seed, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, estF, pools, settlements, own, cellPos, cl, caves,
+  return { data, seed, landSides, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, estF, pools, settlements, own, cellPos, cl, caves,
     ownDist, lookName: (x, z) => LOOKS[lookAt(x, z)], roadDist: (x, z) => sample(roadF.d, x, z), riverDist: (x, z) => sample(riverF.d, x, z) };
 }
 

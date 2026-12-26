@@ -31,6 +31,7 @@ export async function openWorldMap(host: HTMLElement, options: CapabilityWorldMa
         data: world,
         townPlans,
         season: look.season ?? options.season ?? 1,
+        seasonCells: world.seasonCells,
         night: look.night ?? options.night,
         ...(view ? { target: view.target, distance: view.distance } : {}),
         onPick: (place, cell) => options.onPick?.({ place, cell }),

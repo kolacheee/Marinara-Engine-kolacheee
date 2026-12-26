@@ -668,56 +668,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     if (!newWorld.ok) return rejectGenerationOutput(reply, 400, { error: newWorld.error, code: newWorld.code });
     const { gameWorld, snapshot: sentSnapshot, story: gameStory } = newWorld;
     if (newWorld.worldKit) parsedCreateGameInput.setupConfig.worldKit = newWorld.worldKit;
-    // A game in a real city is on the real map of it, and pays in its money (shared world/earth-asked.ts). A world whose
-    // places were written stays on the map the player saw them on.
-    const asSet = parsedCreateGameInput.setupConfig;
-    if (asSet.worldKit && gameWorld && !sentSnapshot && !gameStory && !gameWorld.edits) {
-      if (!gameWorld.brief.places.length)
-        gameWorld.brief = await worldBriefOnEarth(asSet.worldKit, gameWorld.brief, {
-          setting: asSet.setting ?? "",
-          more: [asSet.playerGoals, preferences].filter(Boolean).join("\n"),
-        });
-      asSet.worldKit = await worldKitPaidOnEarth(asSet.worldKit, gameWorld.brief);
-    }
-    // A story set in October starts in October: its map, its weather and its festivals (calendar.ts).
-    if (parsedCreateGameInput.setupConfig.worldKit && gameWorld && !sentSnapshot)
-      parsedCreateGameInput.setupConfig.worldKit = worldKitStarted(
-        parsedCreateGameInput.setupConfig.worldKit,
-        setupCalendarText(parsedCreateGameInput.setupConfig),
-      );
-    // A cosy or everyday game has no wars, when its world doesn't say how war fits it.
-    const { genre, tone, setting: setIn, playerGoals } = parsedCreateGameInput.setupConfig;
-    if (
-      gameWorld &&
-      !gameWorld.brief.war &&
-      worldWarUnwanted([genre, tone, setIn, playerGoals, preferences].filter(Boolean).join("\n"))
-    )
-      gameWorld.brief = { ...gameWorld.brief, war: { chance: "never" } };
-    // The player's "start in a small town", when the world names no starting place of its own.
-    const setup = parsedCreateGameInput.setupConfig;
-    if (
-      setup.worldKit &&
-      gameWorld &&
-      !sentSnapshot &&
-      !gameStory &&
-      !gameWorld.brief.places.some((each) => each.start)
-    ) {
-      const startSize =
-        worldStartSizeAsked(setup.worldKit, preferences) ?? worldStartSizeAsked(setup.worldKit, setup.setting ?? "");
-      if (startSize) gameWorld.brief = { ...gameWorld.brief, startSize };
-    }
-    // The home the player's words give them ("we live in the bunker") is where the game begins.
-    const settled = (brief: WorldBrief): WorldBrief =>
-      setup.worldKit && !sentSnapshot && !gameStory
-        ? worldStartAsked(
-            setup.worldKit,
-            worldBriefOfKit(setup.worldKit, brief),
-            [setup.setting, setup.playerGoals, preferences].filter(Boolean).join("\n"),
-          )
-        : brief;
-    if (gameWorld) gameWorld.brief = settled(gameWorld.brief);
     // An Experience's map pack locks the game to its kit, and to one of its worlds when
     // it ships any; a pack that does not read keeps the Experience from starting a game, with the reason.
+    // Checked before the player's own words change anything below (a story set in October starts in October).
     let mapPack: MapPack | null = null;
     // The Experience's own intro (1.372), kept with the game as it was when the game began, so its lock
     // holds whatever the package does later.
@@ -742,6 +695,58 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         mapPack = read.pack;
       }
     }
+    // An Experience's own world is played as its maker made it: the player's words never change it below.
+    const madeWorld = Boolean(mapPack?.worlds.length);
+    // A game in a real city is on the real map of it, and pays in its money (shared world/earth-asked.ts). A world whose
+    // places were written stays on the map the player saw them on.
+    const asSet = parsedCreateGameInput.setupConfig;
+    if (asSet.worldKit && gameWorld && !madeWorld && !sentSnapshot && !gameStory && !gameWorld.edits) {
+      if (!gameWorld.brief.places.length)
+        gameWorld.brief = await worldBriefOnEarth(asSet.worldKit, gameWorld.brief, {
+          setting: asSet.setting ?? "",
+          more: [asSet.playerGoals, preferences].filter(Boolean).join("\n"),
+        });
+      asSet.worldKit = await worldKitPaidOnEarth(asSet.worldKit, gameWorld.brief);
+    }
+    // A story set in October starts in October: its map, its weather and its festivals (calendar.ts).
+    if (parsedCreateGameInput.setupConfig.worldKit && gameWorld && !sentSnapshot)
+      parsedCreateGameInput.setupConfig.worldKit = worldKitStarted(
+        parsedCreateGameInput.setupConfig.worldKit,
+        setupCalendarText(parsedCreateGameInput.setupConfig),
+      );
+    // A cosy or everyday game has no wars, when its world doesn't say how war fits it.
+    const { genre, tone, setting: setIn, playerGoals } = parsedCreateGameInput.setupConfig;
+    if (
+      gameWorld &&
+      !madeWorld &&
+      !gameWorld.brief.war &&
+      worldWarUnwanted([genre, tone, setIn, playerGoals, preferences].filter(Boolean).join("\n"))
+    )
+      gameWorld.brief = { ...gameWorld.brief, war: { chance: "never" } };
+    // The player's "start in a small town", when the world names no starting place of its own.
+    const setup = parsedCreateGameInput.setupConfig;
+    if (
+      setup.worldKit &&
+      gameWorld &&
+      !madeWorld &&
+      !sentSnapshot &&
+      !gameStory &&
+      !gameWorld.brief.places.some((each) => each.start)
+    ) {
+      const startSize =
+        worldStartSizeAsked(setup.worldKit, preferences) ?? worldStartSizeAsked(setup.worldKit, setup.setting ?? "");
+      if (startSize) gameWorld.brief = { ...gameWorld.brief, startSize };
+    }
+    // The home the player's words give them ("we live in the bunker") is where the game begins.
+    const settled = (brief: WorldBrief): WorldBrief =>
+      setup.worldKit && !madeWorld && !sentSnapshot && !gameStory
+        ? worldStartAsked(
+            setup.worldKit,
+            worldBriefOfKit(setup.worldKit, brief),
+            [setup.setting, setup.playerGoals, preferences].filter(Boolean).join("\n"),
+          )
+        : brief;
+    if (gameWorld) gameWorld.brief = settled(gameWorld.brief);
     const { worldSnapshot: _sentSnapshot, ...setupInput } = parsedCreateGameInput.setupConfig;
     const setupConfig: GameSetupConfig = {
       ...setupInput,
@@ -1331,9 +1336,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // How the game opens (1.339), read as the first narration reads it: the Experience's locked intro,
     // else what the setup chose, else the Experience's or its story's own. Without it the story arc could
     // start somewhere the first scene then contradicts (#9084).
+    const setupStory = setupWorld ? gameStoryFromMetadata(meta, setupWorld) : null;
     const setupIntro = gameIntroFor(
-      readGameIntro(meta.gameExperienceIntro) ??
-        (setupWorld ? gameStoryFromMetadata(meta, setupWorld)?.intro : undefined),
+      readGameIntro(meta.gameExperienceIntro) ?? setupStory?.intro,
       readGameIntroChoice(meta.gameIntro),
     );
 
@@ -1364,6 +1369,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
           gameSystemPrompt: setupGameSystemPrompt,
           gameSpecialInstructions: setupGameSpecialInstructions,
           intro: setupIntro,
+          story: setupStory,
         }),
       },
       {

@@ -63,6 +63,12 @@ assert.equal(
   "MAP: The Maze. A place made by hand (stubbled earth, walls of standing corn), with a ditch of rainwater in it; in it: a scarecrow (2), a corn-dolly shrine. The way out is where the party came in. The party is by the way out.",
 );
 assert.doesNotMatch(told, /sarcophagus|flagstones/, "never the set's words");
+// What it looks like in 3D: its words say ("walls of standing corn"), unless its maker picked a look.
+assert.equal(dungeonFromGameDungeonMap(kept).look, "corn");
+const lookOf = (map: Partial<WorldPlaceMap>) =>
+  gameDungeonMapFromPlaceMap({ ...hand, ...map }, "The Maze", set, "k1", "p3").look;
+assert.equal(lookOf({ look: "snowfield" }), "snowfield");
+assert.equal(lookOf({ words: { floor: "packed chalk", wall: "chalk-cut barrow walls" } }), undefined);
 // Without words: as before.
 const { words: _words, ...plain } = hand;
 assert.match(

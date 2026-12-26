@@ -646,6 +646,17 @@ function GameSetupWizardInner({
     ? restoredRulesetLayers(activeRuleset.definition, rulesetLayerOptions(rulesetLayerIds))
     : [];
   const [rulesetImportNotice, setRulesetImportNotice] = useState<string | null>(null);
+  // The rules the picked Experience is played with, best first: the first one installed, once the list is here.
+  const [wantedRulesets, setWantedRulesets] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!wantedRulesets || rulesetsLoading || agentImportPolicyLoading) return;
+    setWantedRulesets(null);
+    const rules = wantedRulesets.find((each) => rulesets.some((entry) => entry.definition.id === each));
+    if (!rules) return;
+    setRulesetId(rules);
+    setRulesetLayerIds([]);
+    setRulesetImportNotice(null);
+  }, [wantedRulesets, rulesetsLoading, agentImportPolicyLoading, rulesets]);
   // Classic Game Mode or the Overworld RPG, chosen once for a new game; new games start on the Overworld.
   const [gameStyle, setGameStyle] = useState<GameStyle>("overworld");
   // The setting kit: only for a new game on the Overworld, where it is needed for its world.
@@ -2294,6 +2305,7 @@ function GameSetupWizardInner({
     if (defaults.rating) setRating(defaults.rating);
     if (defaults.language) setLanguage(defaults.language);
     if (defaults.combatStyle) setCombatStyle(defaults.combatStyle);
+    if (defaults.ruleset) setWantedRulesets(defaults.ruleset);
     if (defaults.playerGoals) setPlayerGoals(defaults.playerGoals);
     if (defaults.preferences) setPreferences(defaults.preferences);
     if (defaults.gameSpecialInstructions) setGameSpecialInstructions(defaults.gameSpecialInstructions);

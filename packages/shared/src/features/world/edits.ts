@@ -20,6 +20,7 @@ import {
 } from "./compile.js";
 import { WORLD_BATTLEFIELDS_MAX, worldBattlefieldIssues, worldBattlefieldMapSchema } from "./battlefield-maps.js";
 import { WORLD_FURNITURE, WORLD_INTERIOR_USES } from "./furniture.js";
+import { WORLD_PLACE_LOOKS } from "./place-looks.js";
 
 /** The most places a layer adds, people it renames or adds, and compiled places it changes. */
 export const WORLD_EDITS_MAX_ADDED = 200;
@@ -44,6 +45,14 @@ export const WORLD_TOWN_PROPS = Object.freeze([
   "town_prop7",
 ] as const);
 export const WORLD_TOWN_DECO_MAX = 256;
+/** What a 3D town can be made as by hand (town-hd2d.ts's spec): what it grew up round, and a castle-age city's trade.
+ *  Then the most pieces put down in one. */
+export const WORLD_TOWN_BASES = Object.freeze(["market", "road", "bridge", "port", "fishing", "mining"] as const);
+export const WORLD_TOWN_TRADES = Object.freeze(["", "cloth", "tanning"] as const);
+/** What an old town's houses are built of, where its maker says: thatch over timber frames, stone under slate, brick
+ *  under tile. */
+export const WORLD_TOWN_HOUSES = Object.freeze(["thatch", "stone", "brick"] as const);
+export const WORLD_TOWN_PIECES_MAX = 256;
 /** Maps made by hand for places (`editsVersion` 3): a cell is "#" wall, "." floor or "~"
  *  liquid (a cave's water, a crypt's ooze, a station's coolant: the map's pack says), at most WORLD_MAP_MAX
  *  cells across and down; props are a dungeon pack's eight (`dn_prop5` the way out), drawn only. */
@@ -149,6 +158,16 @@ export const worldEditsSchema = z
             placeId,
             name: personName,
             role: promptSafeText(40).optional(),
+            /** The group they lead, by its name in the brief (Capability API 1.884). */
+            leads: z.string().min(1).max(80).optional(),
+            /** Who they are in the maker's words, in place of what would be drawn for them: a woman or a man, how many
+             *  years old, how they look ("gaunt, with a grey plait"), and how they carry themselves and speak. */
+            sex: z.enum(["woman", "man"]).optional(),
+            years: z.number().int().min(1).max(2000).optional(),
+            look: promptSafeText(400).optional(),
+            manner: promptSafeText(400).optional(),
+            /** No human figure is drawn for them: a dragon, or a voice in a machine. */
+            noFigure: z.literal(true).optional(),
           })
           .strict(),
       )
@@ -211,6 +230,60 @@ export const worldEditsSchema = z
               )
               .max(WORLD_TOWN_DECO_MAX)
               .optional(),
+            /** How the 3D town is built; what is left out stays as the world says. `draw`: another laying-out of the same
+             *  town. */
+            plan: z
+              .object({
+                draw: z.number().int().min(1).max(99991).optional(),
+                size: z.enum(["village", "town", "city"]).optional(),
+                basis: z.enum(WORLD_TOWN_BASES).optional(),
+                ground: z.enum(["hill", "flat"]).optional(),
+                planted: z.boolean().optional(),
+                walled: z.boolean().optional(),
+                trade: z.enum(WORLD_TOWN_TRADES).optional(),
+                cathedral: z.boolean().optional(),
+                university: z.boolean().optional(),
+                /** What its houses are built of, in a town of the old settings. */
+                houses: z.enum(WORLD_TOWN_HOUSES).optional(),
+                /** A fair stands on its square all year: flags, straw men, turnip lanterns. */
+                fair: z.boolean().optional(),
+                /** It stands on posts over water, its streets walks of boards (villages and towns, no city). */
+                stilts: z.boolean().optional(),
+              })
+              .strict()
+              .optional(),
+            /** Where buildings stand in the 3D town: at a door of it ("b12" a planned building, "p40" a house), or beside
+             *  what the words say (another building's name, the church, the market). */
+            stands: z
+              .array(
+                z
+                  .object({
+                    building: z.string().min(1).max(16),
+                    door: z
+                      .string()
+                      .regex(/^[bp]\d{1,6}$/)
+                      .optional(),
+                    near: promptSafeText(60).optional(),
+                  })
+                  .strict(),
+              )
+              .max(WORLD_EDITS_MAX_PEOPLE)
+              .optional(),
+            /** Pieces put down in the 3D town: a prop's name (a built-in's, or an asset pack's own), where in town-wide
+             *  cells, and which way it is turned, in degrees. */
+            pieces: z
+              .array(
+                z
+                  .object({
+                    piece: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,47}$/),
+                    x: z.number().min(0).max(2000),
+                    y: z.number().min(0).max(2000),
+                    turn: z.number().int().min(0).max(359).optional(),
+                  })
+                  .strict(),
+              )
+              .max(WORLD_TOWN_PIECES_MAX)
+              .optional(),
           })
           .strict(),
       )
@@ -272,6 +345,8 @@ export const worldEditsSchema = z
              *  are, and each prop slot 0..7 (null for a slot left unsaid), so a map drawn from a pack of
              *  its own (a corn maze, a flooded orchard) reads as what it is. */
             words: worldMapWordsSchema.optional(),
+            /** How it looks in 3D when it is no cave, crypt or station (place-looks.ts); left out, its words say. */
+            look: z.enum(WORLD_PLACE_LOOKS).optional(),
             width: z.number().int().min(4).max(WORLD_MAP_MAX.width),
             height: z.number().int().min(4).max(WORLD_MAP_MAX.height),
             /** One character per cell, row by row: "#" wall, "." floor, "~" liquid. */
@@ -353,7 +428,13 @@ export const worldPersonByHand = (id: string) => /-e\d+$/.test(id);
  *  it rather than misreading it; 1 otherwise, so a layer without them stays readable by older Engines. */
 export function worldEditsVersioned(edits: WorldEdits): WorldEdits {
   const freeTowns = edits.towns?.some(
-    (each) => each.place?.length || each.deco?.length || /[fp~bh]/.test(each.ground ?? ""),
+    (each) =>
+      each.place?.length ||
+      each.deco?.length ||
+      each.plan ||
+      each.stands?.length ||
+      each.pieces?.length ||
+      /[fp~bh]/.test(each.ground ?? ""),
   );
   const version =
     freeTowns || edits.maps?.length || edits.sites?.length || edits.bands?.length
@@ -504,6 +585,8 @@ export function checkWorldEdits(
     if (!person.id.startsWith(`${person.placeId}-e`))
       issues.push(`"${person.name}": the id must start with its place's.`);
     if (peopleSeen.has(person.id)) issues.push(`Person "${person.id}" is added twice.`);
+    if (person.leads && edits.addedPeople?.some((each) => each !== person && each.leads === person.leads))
+      issues.push(`"${person.leads}" is led by two people.`);
     peopleSeen.add(person.id);
   }
   const battlefieldsSeen = new Set<string>();

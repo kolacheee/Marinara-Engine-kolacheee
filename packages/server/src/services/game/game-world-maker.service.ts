@@ -157,13 +157,13 @@ export function createGameWorldMaker(db: DB) {
     return { world: worldForEditor(game), edits: game.edits ?? null, links: game.world.links };
   };
 
-  const viewWorldForEdits = async (chatId: string, edits: unknown) => {
+  const viewWorldForEdits = async (chatId: string, edits: unknown, town?: unknown) => {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
     const game = chat.mode === "game" ? await loadGameWorld(db, chat.id, parseMeta(chat.metadata)) : null;
     if (!game) return new GameRouteRefusal(404, { error: "This game has no world." });
     if (!worldMadeByThisGenerator(game)) return new GameRouteRefusal(409, { error: OLD_GENERATOR_REFUSAL });
-    const view = worldViewForEditor(game, edits);
+    const view = worldViewForEditor(game, edits, town, gameStoryWritten(parseMeta(chat.metadata), game));
     return "refused" in view ? new GameRouteRefusal(400, { error: view.refused }) : view;
   };
 
