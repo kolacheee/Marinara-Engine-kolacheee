@@ -1447,6 +1447,9 @@ export function rulesetCombatEventLine(
     case "spend": {
       // "1 1st-level slot", not "1 1st-level slots".
       const pool = names.poolUnits?.(event.pool, event.amount) ?? event.label;
+      // Taken by an injury or by what the other side's symbols bought: nobody chose to spend it.
+      if (event.on && event.lost)
+        return key("loses", { actor: names.combatant(event.actorId), amount: event.amount, pool, on: event.on });
       return event.on
         ? key("spendOn", { actor: names.combatant(event.actorId), amount: event.amount, pool, on: event.on })
         : key("spend", { actor: names.combatant(event.actorId), amount: event.amount, pool });

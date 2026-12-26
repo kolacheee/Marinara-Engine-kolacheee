@@ -11,7 +11,7 @@
 // completely as one with spell slots.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
-import { Check, Minus, Pencil, Plus, X } from "lucide-react";
+import { Check, Minus, Pencil, Plus, Sparkles, X } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { toastError } from "../../lib/error-text";
@@ -59,6 +59,7 @@ import {
 } from "@marinara-engine/shared";
 import { RulesetSheetListView } from "./RulesetSheetListView";
 import { ArtIcon } from "./ArtIcon";
+import { RulesetAdvancement } from "./RulesetAdvancement";
 import { rulesetEffectPhrase } from "./RulesetItemPicker";
 import { RulesetSheetEditor } from "../rulesets/RulesetSheetEditor";
 import type { HostSheetBase } from "../../features/multiplayer/host-game-turn";
@@ -569,6 +570,7 @@ export function GameRulesetSheet({
   const [tab, setTab] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ envelope: RulesetSheetEnvelope; sheetBase?: HostSheetBase } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [spending, setSpending] = useState(false);
   const [restNotice, setRestNotice] = useState<string | null>(null);
   // The dice a rest spends to heal first (a Short rest's hit dice), picked pool by pool before it.
   const [restDice, setRestDice] = useState<Record<string, number>>({});
@@ -880,14 +882,27 @@ export function GameRulesetSheet({
           )}
         </div>
         {!locked && !draft && !inFight && (
-          <button
-            type="button"
-            onClick={startEditing}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[0.6875rem] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
-          >
-            <Pencil size={12} aria-hidden="true" />
-            {localizeUi("game.ruleset.sheet.edit")}
-          </button>
+          <div className="flex shrink-0 flex-wrap justify-end gap-1">
+            {definition.sheet.advancement?.buys && envelope && (
+              <button
+                type="button"
+                aria-pressed={spending}
+                onClick={() => setSpending((open) => !open)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[0.6875rem] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+              >
+                <Sparkles size={12} aria-hidden="true" />
+                {localizeUi(spending ? "game.ruleset.advancement.close" : "game.ruleset.advancement.open")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={startEditing}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[0.6875rem] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+            >
+              <Pencil size={12} aria-hidden="true" />
+              {localizeUi("game.ruleset.sheet.edit")}
+            </button>
+          </div>
         )}
       </div>
 
@@ -928,6 +943,14 @@ export function GameRulesetSheet({
             </button>
           </div>
         </div>
+      ) : spending && !locked && !inFight && envelope ? (
+        <RulesetAdvancement
+          definition={definition}
+          build={build}
+          onBuy={(next) =>
+            onEnvelopeSave({ ...envelope, v: rulesetSheetStamp(definition, envelope), build: next }, sheetBase)
+          }
+        />
       ) : (
         <>
           {tabs.length > 0 && (
@@ -1023,9 +1046,11 @@ export function GameRulesetSheet({
                         <span className="mari-ruleset-sheet__ability-score text-sm font-semibold tabular-nums text-[var(--foreground)]">
                           {evaluated.abilityScores[ability.id] ?? ability.default}
                         </span>
-                        <span className="mari-ruleset-sheet__ability-value text-[0.6875rem] tabular-nums text-[var(--muted-foreground)]">
-                          {rulesetCheckValueText(definition, evaluated.abilityMods[ability.id] ?? 0, localizeUi)}
-                        </span>
+                        {definition.resolution.abilityModifier.op !== "identity" && (
+                          <span className="mari-ruleset-sheet__ability-value text-[0.6875rem] tabular-nums text-[var(--muted-foreground)]">
+                            {rulesetCheckValueText(definition, evaluated.abilityMods[ability.id] ?? 0, localizeUi)}
+                          </span>
+                        )}
                       </div>
                     ))}
                   </div>

@@ -1418,6 +1418,9 @@ const livePoolSchema = z
       .object({ state: sheetId, per: z.number().int().min(1).max(1000) })
       .strict()
       .optional(),
+    /** What is spent of it goes over to this pool of the same sheet (Capability API 1.891): a Story Point the
+     *  players spend becomes the Game Master's, and back. */
+    flips: sheetId.optional(),
     /** How the sheet draws it (Capability API 1.828): `bar` adds a fill bar to its row, for what a player
      *  reads at a glance (Health, Stress); `dots` adds a row of dots filled up to the value, one per point
      *  (Hunger, Humanity), shown as a bar below 0 or past 20. `counter`, or nothing, is the number alone. A wound
@@ -2496,8 +2499,78 @@ const sheetBuilderSchema: z.ZodType<RulesetSheetBuilder, unknown> = z
   })
   .strict();
 
+const advancementCostSchema = z
+  .object({
+    flat: z.number().int().min(0).max(10_000).optional(),
+    /** The price of the first rank, whatever the rest says. */
+    first: z.number().int().min(0).max(10_000).optional(),
+    /** For each point of the rating bought, and of the one held before. */
+    perNew: z.number().int().min(0).max(1_000).optional(),
+    perNow: z.number().int().min(0).max(1_000).optional(),
+    /** For each point of an entry's number under this catalog filter (a talent's tier). */
+    filter: sheetId.optional(),
+    perFilter: z.number().int().min(0).max(1_000).optional(),
+  })
+  .strict()
+  .refine((cost) => (cost.filter === undefined) === (cost.perFilter === undefined), {
+    message: '"filter" and "perFilter" go together',
+  });
+export type RulesetAdvancementCost = z.infer<typeof advancementCostSchema>;
+
+/** One thing the points earned in play buy on the sheet (Capability API 1.891). */
+const advancementBuySchema = z
+  .object({
+    id: sheetId,
+    label: promptSafeText(40),
+    /** The number field it is paid from. */
+    with: sheetId,
+    /** What it raises by one: all of them, or these. */
+    abilities: z.union([z.literal(true), z.array(sheetId).min(1).max(60)]).optional(),
+    skills: z.union([z.literal(true), z.array(sheetId).min(1).max(200)]).optional(),
+    fields: z.array(sheetId).min(1).max(60).optional(),
+    /** Or the catalog whose entries it sells, each once. */
+    catalog: sheetId.optional(),
+    /** No rating past this one. */
+    upTo: z.number().int().min(1).max(1_000).optional(),
+    /** Only while this reads above 0. */
+    when: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+    cost: advancementCostSchema,
+    /** Other prices, the first that fits: for these targets, entries of these filters, while `when` is above 0. */
+    others: z
+      .array(
+        z
+          .object({
+            targets: z.array(sheetId).min(1).max(200).optional(),
+            where: z.record(sheetId, z.union([z.string().max(80), z.number()])).optional(),
+            when: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+            cost: advancementCostSchema,
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(200)
+      .optional(),
+    /** A step of entries always has more of the step below it: the filter that numbers the steps. */
+    climb: sheetId.optional(),
+    /** Only entries whose filter is at most this value. */
+    entriesUpTo: z
+      .object({ filter: sheetId, value: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown> })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .refine((buy) => !!(buy.abilities || buy.skills || buy.fields || buy.catalog), {
+    message: "A buy names abilities, skills, fields or a catalog",
+  })
+  .refine((buy) => !!buy.catalog || (!buy.climb && !buy.entriesUpTo), {
+    message: '"climb" and "entriesUpTo" need a catalog',
+  });
+export type RulesetAdvancementBuy = z.infer<typeof advancementBuySchema>;
+
 const advancementSchema = z
   .object({
+    /** What the player buys on the sheet with points earned in play (Capability API 1.891). */
+    buys: z.array(advancementBuySchema).min(1).max(12).optional(),
     fields: z.array(sheetId).max(64).optional(),
     abilities: z.boolean().optional(),
     skills: z.boolean().optional(),
@@ -18489,6 +18562,23 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       );
     }
   }
+  // What earned points buy (1.891): it all stands on the sheet, and is paid from a number.
+  for (const [index, buy] of (sheet.advancement?.buys ?? []).entries()) {
+    const at = ["sheet", "advancement", "buys", index];
+    if (sheet.fields.find((entry) => entry.id === buy.with)?.type !== "number")
+      issue([...at, "with"], `"${buy.with}" is no number field of the sheet`);
+    if (sheet.advancement!.buys!.findIndex((each) => each.id === buy.id) !== index)
+      issue([...at, "id"], `Duplicate buy "${buy.id}"`);
+    for (const id of buy.fields ?? [])
+      if (sheet.fields.find((entry) => entry.id === id)?.type !== "number")
+        issue([...at, "fields"], `"${id}" is no number field of the sheet`);
+    for (const id of Array.isArray(buy.abilities) ? buy.abilities : [])
+      if (!sheet.abilities.some((entry) => entry.id === id)) issue([...at, "abilities"], `Unknown ability "${id}"`);
+    for (const id of Array.isArray(buy.skills) ? buy.skills : [])
+      if (!sheet.skills.some((entry) => entry.id === id)) issue([...at, "skills"], `Unknown skill "${id}"`);
+    if (buy.catalog && !def.catalogs?.some((catalog) => catalog.id === buy.catalog))
+      issue([...at, "catalog"], `Unknown catalog "${buy.catalog}"`);
+  }
   // Fields held to a combined most (1.672): number fields, each named once.
   for (const [index, total] of (sheet.totals ?? []).entries()) {
     total.fields.forEach((id, fieldIndex) => {
@@ -19070,6 +19160,15 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
   // What turns an override on reads the roller's sheet like any other value (1.140).
   resolution.overrides?.forEach((override, index) => {
     if (override.when) checkRef(override.when, ["resolution", "overrides", index, "when"], derivedIds);
+  });
+
+  sheet.advancement?.buys?.forEach((buy, index) => {
+    const at = ["sheet", "advancement", "buys", index];
+    if (buy.when) checkRef(buy.when, [...at, "when"], derivedIds);
+    if (buy.entriesUpTo) checkRef(buy.entriesUpTo.value, [...at, "entriesUpTo", "value"], derivedIds);
+    buy.others?.forEach((other, otherIndex) => {
+      if (other.when) checkRef(other.when, [...at, "others", otherIndex, "when"], derivedIds);
+    });
   });
 
   const derivedAbove = new Set<string>();
@@ -19702,6 +19801,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       )
     ) {
       issue(["sheet", "live", "pools", index, "below"], `Unknown plain track "${pool.below}"`);
+    }
+    if (pool.flips && (pool.flips === pool.id || !sheet.live.pools.some((other) => other.id === pool.flips))) {
+      issue(["sheet", "live", "pools", index, "flips"], `"${pool.flips}" is no other pool of the sheet`);
     }
     if (pool.moves && !sheet.live.states.some((state) => state.id === pool.moves!.state)) {
       issue(["sheet", "live", "pools", index, "moves", "state"], `Unknown live state "${pool.moves.state}"`);

@@ -3836,7 +3836,7 @@ export type RulesetCombatEvent =
   /** `uncommanded` (1.558): a called creature whose caller did not pay for its turn. */
   | { type: "skip"; actorId: string; reason: "daze" | "uncommanded" | "wild" }
   /** `on`: what it was spent on, by its label. */
-  | { type: "spend"; actorId: string; pool: string; label: string; amount: number; on?: string }
+  | { type: "spend"; actorId: string; pool: string; label: string; amount: number; on?: string; lost?: true }
   | { type: "budget"; actorId: string; budget: string; left: number }
   | { type: "uses"; actorId: string; optionId: string; label: string; left: number; of: number }
   /** Cast by praying (1.786, the ruleset's `combat.poses.divine`): told by the fight's director as
@@ -5064,6 +5064,8 @@ export interface RulesetEncounterSummary {
     knockedOut?: true;
     /** Gave up, alive (1.762). */
     surrendered?: true;
+    /** The name of whoever's blow took it down. */
+    felledBy?: string;
   }>;
   /** What was broken on the board (1.316), by label, in the order it broke. */
   broken?: string[];

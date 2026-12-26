@@ -14,9 +14,13 @@ const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
   ],
   [
     "space_opera",
-    /\b(?:space opera|space ?(?:ship|station|port|farer)s?|star ?ships?|galax(?:y|ies)|galactic|interstellar|star systems?|alien worlds?)\b/iu,
+    /\b(?:space opera|space ?(?:ship|station|port|farer)s?|star ?ships?|galax(?:y|ies)|galactic|interstellar|star systems?|alien worlds?|science[- ]fiction|sci-?fi)\b/iu,
   ],
 ];
+/** Things only a science-fiction world has, where no fantasy word stands beside them: a drowned colony world with
+ *  lasers was built as a medieval town with copper coins (Sonnet Genesys playtest, 2026-12-26). */
+const FUTURE =
+  /\b(?:planet(?:s|ary|side|fall)?|off-?world(?:ers?)?|terraform\w*|colony (?:worlds?|ships?|domes?)|colonists?|orbital|asteroids?|hyper ?space|warp drives?|far future|distant future|androids?|robots?|lasers?|blasters?|plasma|railguns?|hover(?:craft|cars?|bikes?)|exo-?suits?|holograms?|cryo\w*|fusion (?:reactors?|cores?|plants?)|(?:22|23|24|25|26)(?:nd|rd|th|st) century)\b/iu;
 const FANTASY =
   /\b(?:fantasy|medieval|middle ages|kingdoms?|elves|elven|dwarves|dwarven|orcs?|wizards?|dragons?|sword and sorcery|knights?|feudal|realm of)\b/iu;
 const SUPERNATURAL =
@@ -36,7 +40,10 @@ function kitTold(text: string): string | null {
   const strange = SUPERNATURAL.test(text);
   const year = worldYearTold(text);
   const modern = strange ? "modern_supernatural" : "modern_day";
-  if (year !== undefined && year >= 1890) return year < 1946 ? "the_1920s" : year < 2060 ? modern : "cyberpunk";
+  const future = FUTURE.test(text) && !FANTASY.test(text) && !MODERN.test(text);
+  if (year !== undefined && year >= 1890 && (year < 2060 || !future))
+    return year < 1946 ? "the_1920s" : year < 2060 ? modern : "cyberpunk";
+  if (future && !strange) return "space_opera";
   if (year !== undefined) return null;
   if (TWENTIES.test(text)) return "the_1920s";
   if (OUR_NIGHTS.test(text)) return "modern_supernatural";

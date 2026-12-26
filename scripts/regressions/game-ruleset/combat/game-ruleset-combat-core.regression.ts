@@ -900,7 +900,9 @@ const labels = (definition: RulesetDefinition, state: RulesetEncounterState, id:
   assert.deepEqual(firstOf(crit.events, "outcome"), { type: "outcome", outcome: "victory" });
   const summary = rulesetEncounterSummary(fiveE, crit.state);
   assert.equal(summary.outcome, "victory");
-  assert.deepEqual(summary.enemies, [{ id: "mote", name: "Mote", health: 0, maxHealth: 4, defeated: true }]);
+  assert.deepEqual(summary.enemies, [
+    { id: "mote", name: "Mote", health: 0, maxHealth: 4, defeated: true, felledBy: "Brenna" },
+  ]);
   assert.deepEqual(summary.party, [
     {
       id: "brenna",
@@ -1858,7 +1860,7 @@ const labels = (definition: RulesetDefinition, state: RulesetEncounterState, id:
         conditions: [],
       },
     ],
-    enemies: [{ id: "ash", name: "Ash-hound", health: 0, maxHealth: 6, defeated: true }],
+    enemies: [{ id: "ash", name: "Ash-hound", health: 0, maxHealth: 6, defeated: true, felledBy: "Juno" }],
   });
 }
 

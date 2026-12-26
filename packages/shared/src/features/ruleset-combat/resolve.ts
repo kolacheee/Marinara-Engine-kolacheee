@@ -3949,7 +3949,7 @@ function movePool(
   );
   const amount = Math.min(-by, now?.value ?? 0);
   if (!now || amount <= 0 || !writeRulesetSheet(ctx.definition, target, { op: "spend", pool, amount })) return;
-  ctx.events.push({ type: "spend", actorId: target.id, pool, label: now.label, amount, on });
+  ctx.events.push({ type: "spend", actorId: target.id, pool, label: now.label, amount, on, lost: true });
 }
 
 /** Thrown on the ruleset's table of injuries (1.885), for a critical hit or for being dropped: the dice, and more for
@@ -21848,6 +21848,8 @@ export function rulesetEncounterSummary(
       .filter((combatant) => combatant.side === "enemy")
       .map((combatant) => {
         const now = health(combatant);
+        const felled =
+          combatant.defeated && combatant.harmedBy ? rulesetCombatant(state, combatant.harmedBy) : undefined;
         return {
           id: combatant.id,
           name: combatant.name,
@@ -21857,6 +21859,7 @@ export function rulesetEncounterSummary(
           ...(combatant.away?.left ? { left: true as const } : {}),
           ...(combatant.knockedOut ? { knockedOut: true as const } : {}),
           ...(combatant.away?.surrendered ? { surrendered: true as const } : {}),
+          ...(felled ? { felledBy: felled.name } : {}),
         };
       }),
     ...(state.board?.broken?.length ? { broken: [...state.board.broken] } : {}),

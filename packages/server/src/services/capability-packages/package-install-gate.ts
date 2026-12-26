@@ -9179,6 +9179,14 @@ function capabilityPackageInstallIssueFor(
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
   // Choose Your Action, 1.885: strict keys on the block, its health and its invokes, and on a rest's steps.
+  if (!declaresApi(891) && plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.buys !== undefined)
+    return 'A ruleset whose earned points buy on the sheet ("advancement.buys") requires schemaVersion 2 and capabilityApi 1.891 or newer';
+  const pools891 = [
+    plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.pools,
+    plainRecord(plainRecord(ruleset)?.party)?.pools,
+  ].flatMap((pools) => (Array.isArray(pools) ? pools : []));
+  if (!declaresApi(891) && pools891.some((pool) => plainRecord(pool)?.flips !== undefined))
+    return 'A ruleset whose spent points go over to another pool ("flips") requires schemaVersion 2 and capabilityApi 1.891 or newer';
   const cya885 = plainRecord(plainRecord(ruleset)?.cya);
   const health885 = plainRecord(cya885?.health);
   const dark885 = plainRecord(checkRules?.dark);

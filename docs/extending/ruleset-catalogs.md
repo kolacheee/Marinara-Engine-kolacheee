@@ -137,6 +137,24 @@ A ruleset may opt into changes to the permanent build with `sheet.advancement`:
 
 Only include field ids your sheet declares as number or text (`text` or `longtext`), at most 24. The booleans allow all abilities, skills or saves respectively; omitted or false means no permission. An empty permission set, unknown field, unsupported field type or unknown key is refused on import. `text` is optional guidance of at most 400 prompt-safe characters. Without `advancement`, the existing commands behave as before and every `advance` request is refused.
 
+### What earned points buy
+
+`sheet.advancement.buys` (Capability API 1.891, at most 12) gives the sheet a **Spend experience** button. Each buy names the number field it is paid from and what it sells: `abilities`, `skills` or number `fields` raised by one (`true` for all abilities or skills, or a list of ids), or the entries of a `catalog`, each once.
+
+```json
+"buys": [
+  { "id": "abilities", "label": "Abilities", "with": "xp", "skills": true, "cost": { "first": 3, "perNow": 2 } },
+  { "id": "talents", "label": "Talents", "with": "xp", "catalog": "talents", "climb": "tier",
+    "cost": { "filter": "tier", "perFilter": 5 } }
+]
+```
+
+- `cost` adds up `flat`, `perNew` for each point of the rating bought, `perNow` for each point of the one held, and `perFilter` for each point of an entry's number under `filter`. `first` is the whole price of a first rank.
+- `others` lists other prices, and the first that fits counts: for these `targets` (ids), for entries whose filters match `where`, or while `when` reads above 0. Clan Disciplines cost less than the rest this way.
+- `upTo` stops a rating short of the sheet's own most. `climb` names the filter that numbers the steps of a catalog, and a step then always has more entries than the one above it. `entriesUpTo` keeps entries above a value of the sheet out.
+- `when` shows the buy only while it reads above 0. An entry's own `offeredWhen` counts too, and an entry that costs nothing is not for sale.
+- A rating that a `takesAll` builder step reads brings the entries it now offers along.
+
 ```
 [sheet: op="advance" field="xp" by="250" who="party"]
 [sheet: op="advance" field="xp" to="1200"]

@@ -2985,7 +2985,15 @@ export function rulesetFightSparedStates(definition: RulesetDefinition, fight: R
   const live = rulesetFightLiveStates(fight);
   for (const combatant of fight.encounter.combatants) {
     const key = normalizeCharacterLookupName(combatant.name);
-    if (combatant.side !== "party" || !combatant.sheet || !live[key]) continue;
+    if (combatant.side !== "party" || !live[key]) continue;
+    // An ally with no sheet lives through it too, at 1 (Sonnet Genesys playtest, 2026-12-26: buried after a lost
+    // fight the party woke up from).
+    const pool = combatant.cardLive?.pool;
+    if (!combatant.sheet) {
+      if (pool !== undefined && combatant.health && (combatant.defeated || combatant.health.value < 1))
+        live[key] = { ...live[key], pools: { ...live[key]!.pools, [pool]: { value: 1 } } };
+      continue;
+    }
     live[key] = rulesetSparedLive(definition, combatant.sheet.build, live[key], combatant.sheet.items) ?? live[key];
   }
   return live;
@@ -3002,8 +3010,9 @@ function rulesetSparedSummary(
     ...summary,
     party: summary.party.map((member) => {
       const sheet = fight.encounter.combatants.find((one) => one.id === member.id)?.sheet;
-      if (!sheet || member.called || (!member.dead && !member.down && member.health > 0)) return member;
+      if (member.called || (!member.dead && !member.down && member.health > 0)) return member;
       const { dead: _dead, dyingValue: _dying, ...rest } = member;
+      if (!sheet) return { ...rest, health: 1, down: false, dying: false, stable: false, spared: true as const };
       const stored = live[normalizeCharacterLookupName(member.name)];
       const kept = new Set(
         readRulesetLive(definition, sheet.build, stored, sheet.items).conditions.flatMap((entry) =>

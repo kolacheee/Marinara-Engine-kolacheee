@@ -1903,7 +1903,9 @@ const capabilityPackageManifestBaseSchema = z
 //        `opened` waits for a door or chest. An Experience with any of these declares 1.889. A world's brief can be
 //        written by hand (`GET`/`PUT /api/game-worlds/:id/world/setting`), `POST /api/game-worlds/:id/test` makes a game to try
 //        a world from any place and point of its story, and `ui.openGame(chatId)` opens a game. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 889 } as const);
+// 1.891: a ruleset's `sheet.advancement.buys` say what points earned in play buy on the sheet, and for how much. A
+//        live pool that `flips` gives what is spent of it to another. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 891 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

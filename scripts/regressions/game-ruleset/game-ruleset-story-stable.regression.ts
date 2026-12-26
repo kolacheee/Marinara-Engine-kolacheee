@@ -165,6 +165,20 @@ assert.equal(dying.stable, false, "one never stabilised is dying, as before");
       assert.equal(rulesetSheetDead(definition, build, spared[KEY]), false);
     }
     assert.equal(hp(beaten({ pools: { hp: { value: 7 } } })), 7);
+    // So does an ally who fights off a creature's block, with no sheet of their own.
+    const ally = {
+      ...structuredClone(encounter.combatants.find((one) => one.id === "orc")!),
+      id: "ally",
+      name: "Selvor",
+      side: "party",
+      cardLive: { conditions: [], pool: "hp" },
+      defeated: true,
+      down: true,
+    };
+    ally.health = { ...ally.health!, value: 0 };
+    const withAlly = { encounter: { ...encounter, combatants: [...encounter.combatants, ally] } } as never;
+    assert.deepEqual(rulesetFightLiveStates(withAlly)["selvor"]?.pools, { hp: { value: 0 } });
+    assert.deepEqual(rulesetFightSparedStates(definition, withAlly)["selvor"]?.pools, { hp: { value: 1 } });
     // Back up, it is gone.
     mara.down = false;
     mara.dying = false;

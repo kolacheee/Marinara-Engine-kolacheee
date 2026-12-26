@@ -29,9 +29,17 @@ export function worldStartAsked<Brief extends Pick<WorldBrief, "places"> & { sta
   text: string,
 ): Brief {
   if (brief.places.some((place) => place.start)) return brief;
-  const said = text.split(/(?<=[.!?;])\s+|\n+/u).filter((line) => HOME.test(line) && !ELSEWHERE.test(line));
-  if (!said.length) return brief;
+  const lines = text.split(/(?<=[.!?;])\s+|\n+/u).filter((line) => !ELSEWHERE.test(line));
+  const said = lines.filter((line) => HOME.test(line));
   const towns = brief.places.filter((place) => kit.layers.find((layer) => layer.id === place.layer)?.settlements);
+  if (!said.length) {
+    // A setting that names one town and says no more of a start is set in that town ("the rusting port city of
+    // Saltreach, where salvage crews fight": Sonnet Genesys playtest, 2026-12-26, which began in another one).
+    const only = towns.filter((place) => lines.some((line) => holds(line, plain(place.name))));
+    return only.length === 1
+      ? { ...brief, places: brief.places.map((place) => (place === only[0] ? { ...place, start: true } : place)) }
+      : brief;
+  }
   const kinds = new Set(said.map((line) => worldHoldKindOf("", line)));
   const named = towns.filter((place) => said.some((line) => holds(line, plain(place.name))));
   const below = towns.filter((place) => {

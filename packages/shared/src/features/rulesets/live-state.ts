@@ -2145,8 +2145,16 @@ export function applyRulesetSheetOp(
     }
     return amount - Math.max(0, under);
   };
-  /** What spending this much of a pool at once does to a live state (1.885), as the summary says it. */
+  /** What spending this much of a pool at once does to a live state (1.885), or gives to the pool it flips to
+   *  (1.891), as the summary says it. */
   const spentMoves = (key: string, amount: number): string => {
+    const flips = definition.sheet.live.pools.find((entry) => entry.id === key)?.flips;
+    const other = flips ? resolved.pools.find((entry) => !entry.listId && entry.key === flips) : undefined;
+    if (other && amount > 0) {
+      const value = Math.min(other.max, other.value + amount);
+      setPool(other, value, own(next.pools, other.key)?.temp ?? 0);
+      return `, ${other.label} ${value}/${other.max}`;
+    }
     const moves = definition.sheet.live.pools.find((entry) => entry.id === key)?.moves;
     const steps = moves ? Math.floor(amount / moves.per) : 0;
     const state = steps > 0 ? resolved.states.find((entry) => entry.id === moves!.state) : undefined;

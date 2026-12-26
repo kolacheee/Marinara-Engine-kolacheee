@@ -662,6 +662,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   const summary = rulesetEncounterSummary(ember, swing.state);
   assert.deepEqual(rulesetCombatRecapLines(ember, summary), [
     "Party on Ember Roads rules: Juno: 8/8 Grit",
+    "Taken down by: Ash-hound by Juno",
     "Sheets: the Ember Roads sheets were kept up to date while the fight ran, so every cost is already paid. Do not change those numbers again.",
   ]);
 }
@@ -2417,6 +2418,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   const recap = rulesetCombatRecapLines(fiveE, summary);
   assert.deepEqual(recap, [
     "Party on 5e (SRD 5.1) rules: Brenna: 60/60 Hit points; Corwin: 20/38 Hit points",
+    "Taken down by: Thorn Lurker by Brenna",
     "Sheets: the 5e (SRD 5.1) sheets were kept up to date while the fight ran, so every cost is already paid. Do not change those numbers again.",
   ]);
 
