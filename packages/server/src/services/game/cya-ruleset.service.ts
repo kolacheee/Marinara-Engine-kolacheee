@@ -18,7 +18,7 @@ import { createChatsStorage } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { cyaCastPrompt, cyaLandOpenings, readCyaCast, type CyaCast } from "./cya-cast.service.js";
 import { CyaRefused, type CyaGame, type CyaRules } from "./cya-rules.js";
-import { dungeonSiteHere, dungeonSiteReplies, rulesetDungeonOpponents } from "./dungeon-spawns.service.js";
+import { dungeonHeldHere, dungeonSiteReplies, rulesetDungeonOpponents } from "./dungeon-spawns.service.js";
 import { writeGameRulesetLive } from "./game-item-use.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { rulesetWildOpponents } from "./region-spawns.service.js";
@@ -56,7 +56,7 @@ async function settledFoes(game: CyaGame, kinds: ReturnType<typeof cyaFoeKinds>)
   if (!meta.gameDungeonMap) return null;
   const site = await rulesetDungeonOpponents(
     meta,
-    dungeonSiteHere({
+    dungeonHeldHere({
       meta,
       setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
       world: await loadGameWorld(db, chatId, meta),

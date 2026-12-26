@@ -83,10 +83,8 @@ import {
 import {
   dungeonFightPromptText,
   rulesetDungeonOpponents,
-  dungeonFoesHere,
-  dungeonSiteHere,
+  dungeonHeldHere,
   dungeonSiteReplies,
-  gameDay,
 } from "./dungeon-spawns.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import {
@@ -358,7 +356,7 @@ export function createCombatEncounters(db: DB) {
         fightRuleset && !storyOpponents && chatMeta && gameDungeonMapFromMetadata(chatMeta)
           ? await rulesetDungeonOpponents(
               chatMeta,
-              dungeonSiteHere({
+              dungeonHeldHere({
                 meta: chatMeta,
                 setup: setupConfig,
                 world: await loadGameWorld(db, chatId, chatMeta),
@@ -379,14 +377,13 @@ export function createCombatEncounters(db: DB) {
       }
       // A fight in a dungeon area (dungeon spawns): the place decides who fights, and the Engine fights them.
       if (!storyFight && !fightRuleset && chatMeta) {
-        const site = dungeonSiteHere({
+        const held = dungeonHeldHere({
           meta: chatMeta,
           setup: setupConfig,
           world: await loadGameWorld(db, chatId, chatMeta),
           replies: await dungeonSiteReplies(db, chatId, chatMeta),
         });
-        const held = site ? dungeonFoesHere(site, gameDay(chatMeta)) : null;
-        if (site && held) prompt.push({ role: "user", content: dungeonFightPromptText(site, held.foes) });
+        if (held) prompt.push({ role: "user", content: dungeonFightPromptText(held) });
       }
       debugLog(
         "[debug/game/combat:init] request chatId=%s model=%s historyMessages=%d settings=%s",

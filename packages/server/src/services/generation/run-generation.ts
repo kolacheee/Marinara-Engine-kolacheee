@@ -358,6 +358,8 @@ import {
   gamePartyLevel,
   gameTrapSkills,
   dungeonClearedPatch,
+  dungeonFoeMarks,
+  dungeonFoeTagsPatch,
   rulesetDungeon,
   rulesetDungeonWords,
 } from "../game/dungeon-spawns.service.js";
@@ -474,6 +476,9 @@ import {
   siteApplyTags,
   siteTrapPromptText,
   madeDungeonPromptText,
+  gameDungeonFoes,
+  gameDungeonFoesPromptText,
+  readGameDungeonFoeTags,
   readMadeDungeonTags,
   gameDungeonSiteKey,
   gameDungeonSitesFromMetadata,
@@ -6493,13 +6498,30 @@ export function createGenerationRunner(
                 })
               : "";
             // Hidden traps of a planned building, where the game's rules can find them.
+            const foeMarks = map
+              ? await dungeonFoeMarks({
+                  meta: chatMeta,
+                  setup: chatMeta.gameSetupConfig as Record<string, unknown> | undefined,
+                  world: promptWorld,
+                  partyPlace: (await promptPlace())?.name,
+                  replies: (await promptRepliesAll()).all,
+                })
+              : [];
+            // Those walking the map, and how the story brings and moves them. A map with room for none is a home.
+            const foeText =
+              map && (here || map.hand) && !map.lived
+                ? gameDungeonFoesPromptText(map, gameDungeonFoes(chatMeta, map), foeMarks, !rulesHere?.told)
+                : "";
             const trapText = map?.site?.traps
               ? siteTrapPromptText(map, await gameTrapSkills(chatMeta))
               : map?.hand
                 ? madeDungeonPromptText(map, await gameTrapSkills(chatMeta))
                 : "";
             const madeText = promptWorld ? worldStoryDungeonsText(promptWorld) : "";
-            return [text, spawnText, trapText, toldText, locksText, madeText].filter(Boolean).join("\n") || undefined;
+            return (
+              [text, spawnText, foeText, trapText, toldText, locksText, madeText].filter(Boolean).join("\n") ||
+              undefined
+            );
           })();
           const promptWhereYouAre = promptWorld
             ? await (async () => {
@@ -13856,6 +13878,24 @@ export function createGenerationRunner(
               );
             } catch (err) {
               logger.error(err, "[generate] Planned building update failed for chat %s", input.chatId);
+            }
+          }
+          // Foes the story brings onto the map, moves or takes off it.
+          if (
+            savedMsg?.id &&
+            chatMode === "game" &&
+            !input.impersonate &&
+            readGameDungeonFoeTags(fullResponse).length
+          ) {
+            try {
+              const chatNow = await chats.getById(input.chatId);
+              const stored = chatNow ? parseExtra(chatNow.metadata) : null;
+              const patch = stored
+                ? await dungeonFoeTagsPatch(stored, fullResponse, await loadGameWorld(db, input.chatId, stored))
+                : {};
+              if (Object.keys(patch).length) await chats.patchMetadata(input.chatId, patch, { touchUpdatedAt: false });
+            } catch (err) {
+              logger.error(err, "[generate] Dungeon foes update failed for chat %s", input.chatId);
             }
           }
           // The same for the doors, traps and chests of a map made by hand.

@@ -11,10 +11,26 @@ export interface Dungeon3dApi {
   setPeople(people?: readonly Dungeon3dPerson[]): void;
   /** The doors and chests of a map made by hand, as they stand now. */
   setThings(things?: readonly Dungeon3dThing[]): void;
+  /** Whoever is hostile here and where each is now, once a frame. */
+  setFoes(foes?: readonly Dungeon3dFoe[]): void;
+  /** Stop the party where it is; a walk under way ends there. */
+  halt(): void;
+  partyPoint(): { x: number; y: number };
   resize(): void;
   partyAt(): { x: number; y: number };
   screenOf(x: number, y: number): { x: number; y: number };
   dispose(): void;
+}
+
+export interface Dungeon3dFoe {
+  id: string;
+  /** In cells, with fractions. */
+  x: number;
+  y: number;
+  /** It has seen the party. */
+  after: boolean;
+  heart: boolean;
+  members: ReadonlyArray<{ name: string; creature?: string; person?: true }>;
 }
 
 export interface Dungeon3dThing {

@@ -43,6 +43,10 @@ const FAMILY_BESTIARY: Readonly<Record<string, MarinaraBestiarySetting>> = {
   wasteland: "post_apocalyptic",
 };
 
+/** Whose foes a world meets, by its kit's id or its art family, before any game is made of it. */
+export const marinaraWorldBestiarySetting = (kitId: string, family: string): MarinaraBestiarySetting | null =>
+  marinaraBestiarySetting(kitId, null) ?? FAMILY_BESTIARY[family] ?? null;
+
 /**
  * Whose foes a game meets: its starter kit's, else its genre's, else its kit's or premise's art family's. A game on a
  * kit of its own whose genre names no setting ("historical drama") had nobody in its caves and none on its roads.

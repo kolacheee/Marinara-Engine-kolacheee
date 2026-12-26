@@ -2,6 +2,7 @@
 // from the set's eight (slot 5 is the way out: stairs, a ladder or a hatch), named rooms, and where the
 // party comes in. Pure and seeded: the same seed and set always lay out the same map.
 
+import { gameDungeonFoesSchema } from "./dungeon-foe-schema.js";
 import { WORLD_PLACE_LOOKS, worldPlaceLook, type WorldPlaceLook } from "./place-looks.js";
 import type { WorldPlaceMap } from "./place-maps.js";
 import { worldMapWordsSchema, type WorldMapWords } from "./edits.js";
@@ -932,6 +933,8 @@ export const gameDungeonMapSchema = z
     /** What the maker of a map made by hand put on it (made-dungeon.ts). */
     doors: z.array(gameDungeonDoorSchema).max(24).optional(),
     chests: z.array(gameDungeonChestSchema).max(24).optional(),
+    /** The foes it was drawn with (dungeon-foes.ts); `gameDungeonFoes` says which are left. */
+    foes: gameDungeonFoesSchema.optional(),
     // As small as a map made by hand may be (WORLD_MAP_MAX's floor, map editor Phase 3).
     width: z.number().int().min(4).max(64),
     height: z.number().int().min(4).max(48),
@@ -1348,6 +1351,7 @@ export function gameDungeonMapFromPlaceMap(
     at: map.entry,
     ...(spots.length ? { spots } : {}),
     ...gameDungeonThings(map, before),
+    ...(map.foes?.length ? { foes: structuredClone(map.foes) } : {}),
   };
 }
 

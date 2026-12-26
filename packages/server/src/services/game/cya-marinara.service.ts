@@ -47,7 +47,7 @@ import { roomAwayCharacters } from "../multiplayer/fight-players.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { cyaLandOpenings } from "./cya-cast.service.js";
 import { CyaRefused, type CyaGame, type CyaRules } from "./cya-rules.js";
-import { dungeonFoesHere, dungeonSiteHere, dungeonSiteReplies, gameDay } from "./dungeon-spawns.service.js";
+import { dungeonHeldHere, dungeonSiteReplies, gameDay } from "./dungeon-spawns.service.js";
 import { gameNoncombatants } from "./experience-companions.service.js";
 import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import { addGameLoot, planMarinaraVictoryLoot } from "./game-loot.service.js";
@@ -222,14 +222,14 @@ async function purseOf(db: DB, chatId: string, meta: Record<string, unknown>, st
 async function settledFoes(game: CyaGame, setting: MarinaraBestiarySetting) {
   const { db, chatId, meta, messages } = game;
   const story = await latestStoryFight(db, chatId, meta);
-  const site = dungeonSiteHere({
+  const held = dungeonHeldHere({
     meta,
     setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
     world: await loadGameWorld(db, chatId, meta),
     replies: await dungeonSiteReplies(db, chatId, meta),
   });
-  const holders = site ? dungeonFoesHere(site, gameDay(meta)) : null;
-  const dungeonFight = site && holders ? { key: site.key, area: holders.area.area } : null;
+  const holders = held?.foes.length ? held : null;
+  const dungeonFight = holders && !(story && holders.placed) ? holders.fight : null;
   if (holders && !story) return { story, dungeonFight, placeFoes: holders.foes, menu: [] as MenuEntry[] };
   const replies = messages.filter((one) => one.role === "assistant").map((one) => one.content);
   const spawns = regionSpawnGame(await loadGameWorld(db, chatId, meta), meta, replies);

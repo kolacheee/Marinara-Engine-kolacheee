@@ -15662,7 +15662,13 @@ function GameSurfaceComponent({
                       <DungeonMapView
                         chatId={activeChatId}
                         turnKey={narrationTurnKey(latestAssistantMsg)}
-                        canWalk={!isStreaming && narrationDone && sessionInteractive}
+                        canWalk={
+                          !isStreaming &&
+                          narrationDone &&
+                          sessionInteractive &&
+                          !combatUiActive &&
+                          !combatGenerationPending
+                        }
                         onLeft={() => undefined}
                         hour={typeof gameTimeMeta?.hour === "number" ? normalizeGameHour(gameTimeMeta.hour) : undefined}
                         day={typeof gameTimeMeta?.day === "number" ? normalizeGameDay(gameTimeMeta.day) : undefined}

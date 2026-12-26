@@ -121,6 +121,12 @@ walks onto them) and `chests` (`{ id: "c1", x, y, name, holds: [{ item, count }]
 contents the Engine puts in the party's bags. An event can wait for `{ on: "opened", place, thing }`. An Experience with any
 of these declares 1.889.
 
+From 1.890 such a map can also hold `foes`: `{ id: "f1", x, y, creature, name, count, level, tier, path: [{ x, y }], sight }`.
+`creature` is a name or id of the game's own bestiary, `path` the cells they walk to in turn before they go back to where
+they stand, and `sight` how many cells away they see the party (6 when left out, 0 for never). The player sees them on the
+map, and the fight starts when they touch the party. A world with any of them declares 1.890.
+`GET /api/game-worlds/creatures?kit=&family=` lists the creatures of a setting.
+
 A package can also have a game made to try a library world: `POST /api/game-worlds/:id/test` with `{ place, day, hour, flags,
 personaId, connectionId, setup }` answers `{ chatId, earlier }` (the test games made of it before), and
 `capabilityProps.ui.openGame(chatId)` opens it.

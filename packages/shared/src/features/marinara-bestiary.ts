@@ -2015,6 +2015,26 @@ export function marinaraEnemySettingCap(family: MarinaraEnemyFamily, setting: Ma
   return last.name ? family.levels[1] : Math.min(family.levels[1], last.from - 1);
 }
 
+/** Every creature of a setting by its own name, the levels it goes by it, and what it is: for whoever puts them on a
+ *  map by hand. */
+export function marinaraBestiaryNames(
+  setting: MarinaraBestiarySetting,
+): Array<{ name: string; from: number; to: number; tiers: readonly MarinaraEnemyTier[]; about: string }> {
+  return MARINARA_BESTIARY.filter((family) => family.role !== "treasure")
+    .flatMap((family) => {
+      const bands = family.names[setting] ?? [];
+      const cap = marinaraEnemySettingCap(family, setting);
+      return bands.flatMap((band, n) => {
+        const from = Math.max(family.levels[0], band.from);
+        const to = Math.min(cap, (bands[n + 1]?.from ?? Infinity) - 1);
+        return band.name && to >= from
+          ? [{ name: band.name, from, to, tiers: family.tiers, about: family.summary }]
+          : [];
+      });
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** The families a setting may use at a level. */
 export function marinaraBestiaryFor(setting: MarinaraBestiarySetting, level: number): MarinaraEnemyFamily[] {
   return MARINARA_BESTIARY.filter(
@@ -2321,6 +2341,8 @@ export interface MarinaraEncounterParty {
 
 export interface MarinaraEncounterFoe {
   familyId: string;
+  /** What it is called, when not by its family's name (a foe placed by hand). */
+  name?: string;
   tier: MarinaraEnemyTier;
   level: number;
 }

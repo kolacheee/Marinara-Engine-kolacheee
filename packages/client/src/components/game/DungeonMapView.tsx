@@ -42,6 +42,7 @@ import {
   useDungeonEnter,
   useDungeonLeave,
   useDungeonMap,
+  useDungeonMeet,
   useDungeonStairs,
   useDungeonThing,
   useDungeonWalk,
@@ -91,6 +92,7 @@ import { Key } from "./menu/parts";
 import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { isAnyLayerOpen } from "../../lib/layer-stack";
 import { useGameMenuStore } from "../../stores/game-menu.store";
+import { useDungeonFoes, type DrawnDungeonFoe } from "./use-dungeon-foes";
 import "../../styles/game-hud.css";
 
 const T = OVERWORLD_TILE;
@@ -192,7 +194,6 @@ export function DungeonMapView({
       return null;
     }
   }, [chatDetail?.metadata]);
-  const guards = useMemo(() => data?.guards ?? [], [data?.guards]);
   // Each walk writes a new record (its `at` moves); the cells, and the base canvas drawn from them, follow
   // the map's layout only.
   const layoutKey = kept
@@ -236,6 +237,11 @@ export function DungeonMapView({
   const drawTile = useOverworldAtlas("dungeon", pack === null ? undefined : pack);
   const walkMutation = useDungeonWalk();
   const thingMutation = useDungeonThing();
+  const meetMutation = useDungeonMeet();
+  /** Everybody hostile where they are now, for the flat view; the 3D scene is handed them as they move. */
+  const foesRef = useRef<DrawnDungeonFoe[]>([]);
+  /** The party's walk is being asked for, or foes have it: nobody moves till that is settled. */
+  const askingRef = useRef(false);
   const leaveMutation = useDungeonLeave();
   const stairsMutation = useDungeonStairs();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -590,20 +596,23 @@ export function DungeonMapView({
         if (thing.kind === "door") ctx.fillRect(thing.x * T, thing.y * T, thing.open ? 3 : T, T);
         else ctx.fillRect(thing.x * T + 2, thing.y * T + 4, T - 4, T - 7);
       }
-      const inFog = (x: number, y: number) =>
-        fogged.some((room) => x >= room.x && x < room.x + room.w && y >= room.y && y < room.y + room.h);
       // On a map made by hand, someone at each spot in use at the hour (map editor Phase 3).
       for (const { at, person } of standing) {
         if (drawTile.character(ctx, { person: person.id }, at.x * T, at.y * T)) continue;
         const pick = ([...person.id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 100) / 100;
         if (!drawTile(ctx, "folk", at.x * T, at.y * T - 4, pick)) paintParty(ctx, at.x * T + 1, at.y * T - 3, false);
       }
-      // The holders' posts (dungeon spawns): who stands guard where, the heart's chief crowned.
-      // A post of more than one shows a second figure a step behind the first.
-      for (const guard of guards) {
-        if (inFog(guard.x, guard.y)) continue;
-        if (guard.count > 1) paintGuard(ctx, guard.x * T + 7, guard.y * T - 5, false);
-        paintGuard(ctx, guard.x * T + (guard.count > 1 ? -3 : 1), guard.y * T - 3, guard.heart);
+      // Whoever is hostile here, the chief crowned. A group of more than one shows a second figure a step behind the
+      // first, and one that has seen the party a mark over it.
+      for (const foe of foesRef.current) {
+        const [x, y] = [foe.x * T, foe.y * T];
+        if (foe.members.length > 1) paintGuard(ctx, x + 7, y - 5, false);
+        paintGuard(ctx, x + (foe.members.length > 1 ? -3 : 1), y - 3, foe.heart);
+        if (foe.after) {
+          ctx.fillStyle = "#ffcf4a";
+          ctx.fillRect(x + T / 2 - 1, y - 13, 2, 5);
+          ctx.fillRect(x + T / 2 - 1, y - 7, 2, 2);
+        }
       }
       ctx.fillStyle = "rgba(5, 6, 10, 0.88)";
       for (const room of fogged) ctx.fillRect(room.x * T, room.y * T, room.w * T, room.h * T);
@@ -621,7 +630,7 @@ export function DungeonMapView({
         if (!drawn && !drawTile(ctx, "party", x, y)) paintParty(ctx, x + 1, y + 1, frame !== 1);
       }
     },
-    [base, drawTile, fogged, foundTraps, guards, resolution, scale, size.height, size.width, standing, things3d],
+    [base, drawTile, fogged, foundTraps, resolution, scale, size.height, size.width, standing, things3d],
   );
   const drawRef = useRef(draw);
   drawRef.current = draw;
@@ -655,7 +664,7 @@ export function DungeonMapView({
   }, []);
   const walkTo = useCallback(
     async (to: Point) => {
-      if (!kept || !cells || !canWalk || walkingRef.current) return;
+      if (!kept || !cells || !canWalk || walkingRef.current || askingRef.current) return;
       if (to.x === kept.at.x && to.y === kept.at.y) return;
       // A shut door or a chest: the party goes up to it and opens it.
       const thing = things3d.find((each) => each.x === to.x && each.y === to.y && !each.open);
@@ -701,10 +710,13 @@ export function DungeonMapView({
         return;
       }
       walkingRef.current = true;
+      askingRef.current = true;
       let result;
       try {
         result = await walkMutation.mutateAsync({ chatId, map: kept.id, x: to.x, y: to.y });
+        askingRef.current = false;
       } catch (error) {
+        askingRef.current = false;
         walkingRef.current = false;
         toastError(error, t("game.dungeon.walkFailed"));
         return;
@@ -725,12 +737,6 @@ export function DungeonMapView({
         );
       const points = [centreOf(kept.at), ...result.path.map(centreOf)];
       const duration = Math.min(WALK_LONGEST_MS, Math.max(300, result.path.length * WALK_MS_PER_CELL));
-      // Walked in on foes: they have the party, and the fight starts where it stands.
-      const caught = () => {
-        if (!result.step?.met || !mountedRef.current) return;
-        toast.warning(t("game.dungeon.caught", { room: result.step.met.name }));
-        onCaught?.();
-      };
       setWalking(true);
       if (api3d.current) {
         // The 3D scene walks the path itself; the clock moves once it arrives (or by the clock, should it stall).
@@ -745,7 +751,6 @@ export function DungeonMapView({
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
-        caught();
         return;
       }
       const started = performance.now();
@@ -764,7 +769,6 @@ export function DungeonMapView({
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
-        caught();
       };
       const fallback = setTimeout(end, duration + 500);
       endWalkRef.current = end;
@@ -790,8 +794,49 @@ export function DungeonMapView({
       };
       frameRef.current = requestAnimationFrame(frame);
     },
-    [canWalk, cells, chatId, kept, onCaught, standing, t, things3d, walkMutation],
+    [canWalk, cells, chatId, kept, standing, t, things3d, walkMutation],
   );
+  // Everybody hostile here walks their round, comes after the party when they see it, and starts the fight by touching it.
+  const foeMarks = useMemo(() => data?.foes ?? [], [data?.foes]);
+  const foeCells = useMemo(() => (kept ? dungeonFromGameDungeonMap(kept) : null), [kept]);
+  const foes = useDungeonFoes({
+    mapKey: kept ? `${kept.id}:${kept.site?.level ?? kept.floor ?? 0}` : null,
+    cells: foeCells,
+    marks: foeMarks,
+    party: () => {
+      if (view3d) return api3d.current?.partyPoint() ?? null;
+      const at = partyRef.current;
+      return at && { x: at.x / T - 0.5, y: at.y / T - 0.5 };
+    },
+    running: () => canWalk && !askingRef.current && !shopping,
+    onTouch: (id, at) => void meetFoe(id, at),
+    draw: (all) => {
+      // Those in rooms the party has not been into stay unseen.
+      const seen = all.filter(
+        ({ x, y }) => !fogged.some((room) => x >= room.x && x < room.x + room.w && y >= room.y && y < room.y + room.h),
+      );
+      foesRef.current = seen;
+      if (view3d) api3d.current?.setFoes(seen);
+      else if (!walkingRef.current) drawRef.current(cameraRef.current(partyRef.current ?? resting));
+    },
+  });
+  const meetFoe = async (id: string, at: Point) => {
+    if (!kept || askingRef.current) return;
+    askingRef.current = true;
+    api3d.current?.halt();
+    endWalkRef.current?.();
+    foes.calm(id);
+    try {
+      const met = await meetMutation.mutateAsync({ chatId, map: kept.id, foe: id, ...at });
+      if (!mountedRef.current) return;
+      toast.warning(t("game.dungeon.reached", { name: met.name }));
+      onCaught?.();
+    } catch (error) {
+      toastError(error, t("game.dungeon.meetFailed"));
+    } finally {
+      askingRef.current = false;
+    }
+  };
   const walkToRef = useRef<typeof walkTo | null>(null);
   walkToRef.current = walkTo;
   const keptRef = useRef(kept);

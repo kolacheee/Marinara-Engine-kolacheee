@@ -1903,7 +1903,11 @@ const capabilityPackageManifestBaseSchema = z
 //        `opened` waits for a door or chest. An Experience with any of these declares 1.889. A world's brief can be
 //        written by hand (`GET`/`PUT /api/game-worlds/:id/world/setting`), `POST /api/game-worlds/:id/test` makes a game to try
 //        a world from any place and point of its story, and `ui.openGame(chatId)` opens a game. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 889 } as const);
+// 1.890: a map drawn by hand (`edits.maps`) can hold `foes`: a creature, how many and how strong, the `path` it walks and
+//        how far it sees. In a game they are seen on the map with everybody else hostile there, come after the party and
+//        start the fight by touching it; the Game Master is told of them, and brings, sends and removes them with `[foe:]`.
+//        A world with any declares 1.890. `GET /api/game-worlds/creatures?kit=&family=` lists a setting's creatures.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 890 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

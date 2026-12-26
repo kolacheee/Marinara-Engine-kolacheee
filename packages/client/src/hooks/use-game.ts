@@ -49,6 +49,7 @@ import type {
   Chat,
   GameDungeonMap,
   GameDungeonWalk,
+  DungeonFoeMark,
   GameWorld,
   WorldDearthKind,
   WorldJournal,
@@ -1748,8 +1749,8 @@ export function useDungeonMap(chatId: string, turnKey: string | null, enabled: b
       api.get<{
         map: GameDungeonMap | null;
         walk: GameDungeonWalk | null;
-        /** The holders' posts the party can see (dungeon spawns); absent from an older server. */
-        guards?: Array<{ x: number; y: number; area: number; count: number; heart: boolean }>;
+        /** Everybody hostile on the map, and the round each walks. */
+        foes?: DungeonFoeMark[];
       }>(`/game/${chatId}/map`),
     enabled: enabled && !!chatId,
     staleTime: 30_000,
@@ -1771,8 +1772,6 @@ export function useDungeonWalk() {
         step?: {
           unlocked: string[];
           trap?: { area: number; dc: number; what?: string };
-          /** Foes caught the party here: the walk stopped on its first step into their room. */
-          met?: { area: number; name: string };
           /** A hidden way in the party noticed: where it leads. */
           found?: string;
         };
@@ -1781,11 +1780,34 @@ export function useDungeonWalk() {
     onSuccess: (res, variables) => {
       qc.setQueriesData<{ map: GameDungeonMap | null; walk: GameDungeonWalk | null }>(
         { queryKey: gameKeys.dungeonMap(variables.chatId) },
-        (old) => (old ? { map: res.map, walk: res.walk } : old),
+        (old) => (old ? { ...old, map: res.map, walk: res.walk } : old),
       );
     },
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
+  });
+}
+
+/** Foes on the map have touched the party: the fight that starts next is with them. */
+export function useDungeonMeet() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; map: string; foe: string; x: number; y: number }) =>
+      api.post<{ map: GameDungeonMap; name: string }>(`/game/${data.chatId}/map/meet`, {
+        map: data.map,
+        foe: data.foe,
+        x: data.x,
+        y: data.y,
+      }),
+    onSuccess: (res, variables) => {
+      qc.setQueriesData<{ map: GameDungeonMap | null; walk: GameDungeonWalk | null }>(
+        { queryKey: gameKeys.dungeonMap(variables.chatId) },
+        (old) => (old ? { ...old, map: res.map } : old),
+      );
+    },
+    onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
     },
   });

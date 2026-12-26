@@ -857,9 +857,11 @@ assert.equal(
   // +1 there marks a dungeon area cleared (dungeonClearedPatch writes only gameDungeonSites); +1 combat-director-session.ts
   // ends a dungeon's fight (dungeonFightEndPatch: gameDungeonFight and gameDungeonSites); +1 game-setup.service.ts starts a resident in their own
   // room (gameDungeonMap or nothing); +2 game-world-rules.service.ts queues what the hours did (patchPending writes only
-  // gameActsPending and gameHomesPending). All in the reserved `game` namespace.
-  28,
-  `chat-metadata writes this sweep cannot read statically changed: expected 28, found ${unreadableWriteCalls}. ` +
+  // gameActsPending and gameHomesPending); +2 a dungeon's enemies: game-map.service.ts keeps who touched the party
+  // (dungeonMetPatch: gameDungeonMet) and run-generation.ts keeps what [foe:] tags did (dungeonFoeTagsPatch:
+  // gameDungeonFoes). All in the reserved `game` namespace.
+  30,
+  `chat-metadata writes this sweep cannot read statically changed: expected 30, found ${unreadableWriteCalls}. ` +
     "This count is a boundary marker, not a budget, so do not simply edit the number to match. Read the " +
     "call this added by hand — the sites are listed below — and decide what it writes: if it commits a key " +
     "under a namespace that is not already in ENGINE_OWNED_METADATA_KEY_PREFIXES, add that namespace (or " +

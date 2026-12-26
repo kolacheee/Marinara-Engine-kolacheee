@@ -29,7 +29,7 @@ import { marinaraFightStart } from "../../../packages/server/src/services/game/m
 import {
   dungeonFightEndPatch,
   dungeonFoesHere,
-  dungeonGuardMarks,
+  dungeonFoeMarks,
   dungeonSiteHere,
   newDungeonSiteState,
 } from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
@@ -339,26 +339,43 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
   );
 
   meta.gameDungeonFight = { key: here.key, area: held.area };
-  assert.deepEqual(dungeonFightEndPatch(meta, "flee"), { gameDungeonFight: null }, "fleeing clears nothing");
+  assert.deepEqual(
+    dungeonFightEndPatch(meta, "flee"),
+    { gameDungeonFight: null, gameDungeonMet: null },
+    "fleeing clears no area",
+  );
   const won = dungeonFightEndPatch(meta, "victory");
   const sites = won.gameDungeonSites as Record<string, { cleared: Record<string, number> }>;
   assert.equal(sites["name:grey barrow"]!.cleared[String(held.area)], 4);
   const after = { ...meta, ...won };
   const later = dungeonSiteHere({ meta: after, setup: after.gameSetupConfig as Record<string, unknown>, world: null })!;
   assert.equal(dungeonFoesHere(later, 5), null, "a cleared area stays empty");
-  // The holders' posts show on the map, squatters never; a cleared post no longer shows.
-  const marks = dungeonGuardMarks(here, 4);
-  const posts = here.areas.filter((area) => (area.role === "guard" || area.role === "heart") && area.foes.length);
-  assert.equal(marks.length, posts.length, "every held post shows");
+  // Whoever holds an area shows on the map (owner 2026-12-26: enemies are seen, and a fight starts by touch); those of a
+  // cleared one no longer do.
+  const seen = (from: Record<string, unknown>) =>
+    dungeonFoeMarks({ meta: from, setup: from.gameSetupConfig as Record<string, unknown>, world: null });
+  const marks = await seen(meta);
+  const holding = here.areas.filter((area) => dungeonAreaFoesNow(area, here.site, here.setting, here.state, 4).length);
+  assert.deepEqual(
+    marks.map((mark) => mark.id),
+    holding.map((area) => `a${area.area}`),
+    "every group that holds an area shows",
+  );
   assert.ok(
     marks.some((mark) => mark.heart),
     "the heart shows",
   );
-  for (const mark of marks) assert.equal(dungeonAreaNumberAtCell(base, mark), mark.area, "a mark stands in its area");
   const baseCells = dungeonFromGameDungeonMap(base);
-  for (const mark of marks)
+  for (const mark of marks) {
+    assert.equal(`a${dungeonAreaNumberAtCell(base, mark)}`, mark.id, "a mark stands in its area");
     assert.equal(baseCells.props[mark.y * base.width + mark.x], -1, "a mark stands clear of props");
-  if (held.role === "guard") assert.ok(!dungeonGuardMarks(later, 5).some((mark) => mark.area === held.area));
+    assert.ok(
+      Math.abs(mark.x - base.entrance.x) + Math.abs(mark.y - base.entrance.y) >= 5,
+      "nobody waits on the stairs",
+    );
+    for (const cell of mark.path) assert.ok(dungeonPath(baseCells, mark, cell), "its round can be walked");
+  }
+  assert.ok(!(await seen(after)).some((mark) => mark.id === `a${held.area}`));
   // A game without Classic classes has no dungeon foes.
   assert.equal(dungeonSiteHere({ meta, setup: { marinaraClasses: false }, world: null }), null);
   // A kit of the game's own and a genre that names no setting still say whose foes live here, by the kit's family;
