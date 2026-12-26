@@ -76,6 +76,11 @@ const NEIGHBOURLY = new Set([
 const HUMANS_ONLY =
   /\b(?:only humans|humans only|all[- ]human|humans are the only|no (?:non-?humans?|other (?:races|peoples|species)|elves))\b/iu;
 
+/** Where magic is a rumour, so are winged and horned neighbours, unless the setting names them (Sonnet army playtest,
+ *  2026-12-26). */
+const MAGIC_RARE =
+  /\b(?:(?:low|little|no|rare|scarce|almost no)[- ]magic|magic (?:is|has (?:become|grown)|has all but|remains) (?:very |all but |almost |mostly )?(?:rare|scarce|gone|vanished|forgotten|a rumou?r|dying|unknown)|magic[^.;]{0,12}\b(?:rare|scarce)\b)/iu;
+
 /** The figures' names for the peoples a text speaks of. */
 export function worldFigurePeoples(text: string): string[] {
   return FIGURE_WORDS.filter(([, words]) => words.test(text)).map(([people]) => people);
@@ -111,5 +116,5 @@ export function worldTownPeoples(game: GameWorld, place: WorldPlace): { share?: 
   // Without magic a medieval or wuxia land has no elves or fox people, and Earth has none either.
   const family = worldKitArtFamily(kit);
   const oldLand = !["modern", "jazz_age", "scifi", "wasteland"].includes(family ?? "");
-  return brief.earth || (oldLand && !worldHasMagic(kit)) ? { races: [] } : null;
+  return brief.earth || (oldLand && (!worldHasMagic(kit) || MAGIC_RARE.test(brief.premise))) ? { races: [] } : null;
 }

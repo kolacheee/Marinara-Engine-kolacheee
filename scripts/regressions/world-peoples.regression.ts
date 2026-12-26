@@ -300,6 +300,12 @@ for (const input of WORLD_STARTER_KITS) {
     races: ["dwarf", "halfling"],
   });
   assert.deepEqual(worldTownPeoples(brief({ premise: "A land of humans only." }), at), { races: [] });
+  assert.deepEqual(
+    worldTownPeoples(brief({ premise: "Old roads and walled towns, where magic is rare and feared." }), at),
+    {
+      races: [],
+    },
+  );
   assert.deepEqual(worldTownPeoples({ ...base, kit: { ...base.kit, magic: false } }, at), { races: [] });
 }
 

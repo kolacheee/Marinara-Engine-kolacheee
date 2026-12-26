@@ -650,7 +650,10 @@ async function chunkAndEmbedMessagesUnlocked(
           ? nameMap.userName
           : m.role === "narrator" || m.role === "system"
             ? "Narrator"
-            : ((m.characterId && nameMap.characterNames[m.characterId]) ?? "Character");
+            : chat?.mode === "game"
+              ? // (a game's replies are saved under a companion's id, though the Game Master wrote them)
+                "Game Master"
+              : ((m.characterId && nameMap.characterNames[m.characterId]) ?? "Character");
       return `${name}: ${m.content}`;
     });
     chunksToCreate.push({
