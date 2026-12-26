@@ -16,14 +16,20 @@ import {
   gameLoyaltyOf,
   gameReserveHere,
   gameReservesFromMetadata,
+  gameStoryFromMetadata,
   marinaraRandom,
+  readStoryLedger,
   readStoryPlot,
+  storyObjectives,
+  storyPerson,
   storyPlotText,
   storyQuests,
+  storyState,
   type CompanyTalk,
   type CompanyTalkPast,
   type GameCampaignPlan,
   type PartyArc,
+  type StoryQuest,
   type StoryQuestEnded,
   type StoryThread,
 } from "@marinara-engine/shared";
@@ -168,6 +174,34 @@ export async function storyNotesForGm(
   };
 }
 
+/** The quests the game's own story script has open for the party, and those it is done with. */
+async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown>, replies: readonly string[]) {
+  const open: StoryQuest[] = [];
+  const ended: StoryQuestEnded[] = [];
+  const world = meta.gameStory ? await loadGameWorld(db, chatId, meta) : null;
+  const story = gameStoryFromMetadata(meta, world);
+  if (!world || !story) return { open, ended };
+  for (const quest of storyObjectives(story, storyState(story, readStoryLedger(replies)))) {
+    if (!quest.summary) continue;
+    if (quest.done || quest.failed) {
+      ended.push({ name: quest.title, outcome: quest.failed ? "failed" : "done", note: quest.summary });
+      continue;
+    }
+    const from = quest.from ?? quest.companion;
+    const asker = from ? storyPerson(world, from) : undefined;
+    const where = world.world.places.find((place) => place.id === quest.place)?.name;
+    open.push({
+      name: quest.title,
+      goal: quest.text,
+      note: quest.summary,
+      ...(asker?.named ? { from: asker.name } : {}),
+      ...(where ? { where } : {}),
+      ...(quest.main ? { main: true } : {}),
+    });
+  }
+  return { open, ended };
+}
+
 export function createCompanyTalk(db: DB) {
   const chats = createChatsStorage(db);
   const read = async (chatId: string) => {
@@ -193,10 +227,13 @@ export function createCompanyTalk(db: DB) {
       const { meta, replies } = game;
       const plot = storyPlotOf(meta, replies);
       const followed = typeof meta.gameQuestFollowed === "string" ? meta.gameQuestFollowed : null;
-      const open = storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day);
+      const script = await scriptQuests(db, chatId, meta, replies);
+      const open = [...script.open, ...storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day)].sort(
+        (a, b) => +!!b.main - +!!a.main,
+      );
       return {
         open,
-        ended: [...plot.ended].reverse(),
+        ended: [...[...plot.ended].reverse(), ...script.ended],
         followed: open.find((quest) => quest.name === followed)?.name ?? open[0]?.name ?? null,
       };
     },

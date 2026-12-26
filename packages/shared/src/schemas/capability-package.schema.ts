@@ -222,6 +222,19 @@ const capabilityPackageManifestBaseSchema = z
                   .min(1)
                   .max(8)
                   .optional(),
+                /** Its own art for the 3D Overworld, towns and interiors (Capability API 1.878): asset packs used while
+                 *  a game of it is open, before the player's own. */
+                art: z
+                  .array(
+                    z
+                      .string()
+                      .min(1)
+                      .max(240)
+                      .regex(/\.assetpack\.json$/u, "A map pack's art is a .assetpack.json file"),
+                  )
+                  .min(1)
+                  .max(8)
+                  .optional(),
                 /** Image packs of the Experience's own for its maps made by hand (Capability API 1.357): tile
                  *  packs laid out as the library's dungeon sets (floor, wall, liquid and eight props), each
                  *  named by its id from a hand map's `pack`, before the library's. */
@@ -1832,7 +1845,12 @@ const capabilityPackageManifestBaseSchema = z
 //        place. scripts/build-package-phone-server.mjs makes it from the same source. A computer verifies it like every
 //        other file and never loads it; a phone leaves a server without one off. Not a soft seam: an older Engine
 //        refuses the key, so a package that ships one declares 1.877. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 877 } as const);
+// 1.878: a story script's `quests`: each with its start, steps, reward, failing, the quests it comes after, whether it is
+//        part of the main questline and whose companion quest it is; and its `companions`, who start with the party. An
+//        Experience's map pack may ship asset packs (`mapPack.art`, .assetpack.json files declared as assets), drawn in
+//        the 3D scenes while a game of it is open. An older Engine refuses the keys, so whatever has any declares 1.878.
+//        No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 878 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
@@ -1894,6 +1912,7 @@ export const capabilityPackageManifestSchema = z
           path,
           ["creatures", index],
         ]),
+        ...(mapPack.art ?? []).map((path, index): [string, Array<string | number>] => [path, ["art", index]]),
         ...(mapPack.people ? [[mapPack.people, ["people"]] as [string, Array<string | number>]] : []),
         ...(mapPack.dungeons ?? []).map((path, index): [string, Array<string | number>] => [path, ["dungeons", index]]),
         ...(mapPack.rulesets ?? []).map((each, index): [string, Array<string | number>] => [
@@ -1974,6 +1993,13 @@ export const capabilityPackageManifestSchema = z
           code: z.ZodIssueCode.custom,
           path: ["contributions", "gameSurface", "mapPack", "creatures"],
           message: "A map pack's creature packs require capabilityApi 1.344 or newer",
+        });
+      }
+      if (mapPack.art && (!api || api.major !== 1 || api.minor < 878)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["contributions", "gameSurface", "mapPack", "art"],
+          message: "A map pack's art requires capabilityApi 1.878 or newer",
         });
       }
       for (const [path, at] of files) {

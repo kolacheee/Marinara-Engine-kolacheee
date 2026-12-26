@@ -18,6 +18,7 @@ import {
   createGameAssetPacksStorage,
   type GameAssetPackRow,
 } from "../services/storage/game-asset-packs.storage.js";
+import { capabilityPackageManager } from "../services/capability-packages/package-manager.service.js";
 import { notFound } from "../utils/not-found.js";
 import { localId, removalId } from "./game-tile-packs.routes.js";
 
@@ -38,6 +39,21 @@ function packOf(row: GameAssetPackRow): AssetPack | null {
     return read.success ? { ...read.data, id: row.packId } : null;
   } catch {
     return null;
+  }
+}
+
+/** An Experience's own art, under ids no stored pack has; a file that does not read is left out with a line saying why. */
+async function experienceArt(packageId: string): Promise<AssetPack[]> {
+  try {
+    return (await capabilityPackageManager.mapPackArt(packageId)).flatMap(({ path, data }, index) => {
+      const read = parseAssetPack(data.toString("utf8"));
+      if (read.ok) return [{ ...read.pack, id: `experience/${index}` }];
+      logger.warn("[game/asset-packs] %s's %s does not read: %s", packageId, path, read.issues[0]);
+      return [];
+    });
+  } catch (error) {
+    logger.warn(error, "[game/asset-packs] The art of Experience %s could not be read", packageId);
+    return [];
   }
 }
 
@@ -70,10 +86,12 @@ export async function gameAssetPacksRoutes(app: FastifyInstance) {
     }
   };
 
-  // ── GET /api/game-asset-packs/active ── the stacked packs, first first; a pack that no longer reads is left out.
+  // ── GET /api/game-asset-packs/active?experience= ── the packs of the Experience the open game is of, then the stacked
+  // ones, first first; a pack that no longer reads is left out.
   // ponytail: sends every stacked pack whole. Past a few large packs, serve files one at a time and send pieces only.
-  app.get("/active", { config: { rateLimit: GAME_RULESETS_RATE_LIMIT } }, async () => {
-    const packs: AssetPack[] = [];
+  app.get("/active", { config: { rateLimit: GAME_RULESETS_RATE_LIMIT } }, async (req) => {
+    const { experience } = z.object({ experience: z.string().min(1).max(120).optional() }).parse(req.query);
+    const packs: AssetPack[] = experience ? await experienceArt(experience) : [];
     for (const id of await readStack()) {
       const row = await store.latestOf(id);
       const pack = row ? packOf(row) : null;

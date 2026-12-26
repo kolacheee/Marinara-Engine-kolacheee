@@ -11,6 +11,7 @@ import {
   gameRouteWorldPeopleQuerySchema,
   gameRouteWorldTownQuerySchema,
   gameStoryFromMetadata,
+  gameStoryWritten,
   gameWorldFromMetadata,
   gameWorldFromSnapshot,
   gameWorldKitFromMetadata,
@@ -109,7 +110,7 @@ export function createGameWorldMaker(db: DB) {
     return {
       journal: {
         ...worldJournal(world, worldPresent(world, replies.ledger), { name: place?.name }),
-        ...(story && storyNow ? { story: storyObjectives(story, storyNow) } : {}),
+        ...(story && storyNow ? { story: storyObjectives(story, storyNow).filter((each) => !each.summary) } : {}),
         ...(clocks.length ? { clocks } : {}),
         ...(story && storyNow?.ended ? { ending: storyEndingOf(story, storyNow.ended) } : {}),
         ...(music !== undefined ? { music } : {}),
@@ -222,7 +223,7 @@ export function createGameWorldMaker(db: DB) {
         }
         if (!map) {
           const now = gameWorldFromMetadata(fresh, "home");
-          storyRefusal = now ? editsStoryRefusal(now, edits, gameStoryFromMetadata(fresh, now)) : null;
+          storyRefusal = now ? editsStoryRefusal(now, edits, gameStoryWritten(fresh, now)) : null;
           if (storyRefusal) return {};
         }
         previous = fresh.gameWorld;
@@ -299,7 +300,7 @@ export function createGameWorldMaker(db: DB) {
         brief: game.brief,
         ...(game.edits ? { edits: game.edits } : {}),
       },
-      gameStoryFromMetadata(parseMeta(chat.metadata), game),
+      gameStoryWritten(parseMeta(chat.metadata), game),
       // The world as it was made, so the file reads the same after the generator changes.
       worldSnapshot(game),
     );
@@ -314,7 +315,7 @@ export function createGameWorldMaker(db: DB) {
     const story = gameStoryFromMetadata(meta, game);
     const replies = await gameRepliesBefore(db, chatId);
     return {
-      story,
+      story: gameStoryWritten(meta, game),
       // For a story maker: what the story has done in this game so far, and what a story can name here
       // (the world as edited; its people come from /world/people).
       state: story ? storyState(story, readStoryLedger(replies.all)) : null,

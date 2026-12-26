@@ -2,7 +2,9 @@
 // and tile pack, read from the installed package through the same verification as every package asset,
 // and checked as share files are. A game started with the Experience is locked to them.
 import {
+  ASSET_PACK_MAX_BYTES,
   CREATURE_PACK_MAX_BYTES,
+  parseAssetPack,
   WORLD_SHARE_FILE_MAX_BYTES,
   capabilityPackageManifestSchema,
   supportedCapabilityApi,
@@ -431,7 +433,7 @@ export async function checkMapPack(input: MapPackCheckInput): Promise<MapPackChe
     block.kit,
     block.tiles,
     block.people,
-    ...[block.worlds, block.creatures, block.dungeons].flatMap((list) => (Array.isArray(list) ? list : [])),
+    ...[block.worlds, block.creatures, block.dungeons, block.art].flatMap((list) => (Array.isArray(list) ? list : [])),
     ...(Array.isArray(block.rulesets) ? block.rulesets : []).map((each) =>
       each && typeof each === "object" ? (each as Record<string, unknown>).overlay : undefined,
     ),
@@ -503,6 +505,11 @@ export async function checkMapPack(input: MapPackCheckInput): Promise<MapPackChe
   }));
   const people = mapPack.people ? fileOf(mapPack.people) : null;
   const dungeons = (mapPack.dungeons ?? []).map((path) => ({ path, data: fileOf(path), sha256: "" }));
+  for (const path of mapPack.art ?? []) {
+    const data = fileOf(path, ASSET_PACK_MAX_BYTES);
+    const read = data ? parseAssetPack(data.toString("utf8")) : null;
+    if (read && !read.ok) issues.push({ path, message: `${path} does not read: ${read.issues[0]}` });
+  }
   let storyCosts = false;
   let overlayTracks = false;
   const rulesets = (mapPack.rulesets ?? []).map((each) => ({
@@ -593,6 +600,7 @@ export async function checkMapPack(input: MapPackCheckInput): Promise<MapPackChe
     pack.music || audio ? 345 : 0,
     pack.people ? experiencePeopleMinor(pack.people) : 0,
     rulesets.length ? 355 : 0,
+    mapPack.art?.length ? 878 : 0,
     storyCosts ? 359 : 0,
     overlayTracks ? 367 : 0,
     pack.dungeons?.length || pack.worlds.some((world) => world.world.edits?.maps?.some((map) => map.words)) ? 357 : 0,

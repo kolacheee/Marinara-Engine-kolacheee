@@ -132,6 +132,7 @@ import { gameSetupStartPersonaId } from "../../lib/new-chat-persona";
 import { GameRulesetUpdate } from "./GameRulesetUpdate";
 import { GameSetupRulesChooser, GameSetupRulesetSheetStatus } from "./GameSetupRulesChooser";
 import { getCombatStyle, isBuiltInCombatStyle, listCombatStyles, resolveCombatStyle } from "./combat-styles";
+import { GameSetupStartCompanions } from "./GameSetupStartCompanions";
 import { GameSetupWorldKitChooser, MapPackLock, worldKitPicture } from "./GameSetupWorldKitChooser";
 import { Key } from "./menu/parts";
 import { useExperienceMapPack } from "../../hooks/use-map-pack";
@@ -679,6 +680,18 @@ function GameSetupWizardInner({
   const effectiveWorldDraft = mapPackDraft ?? worldDraft;
   const checkedWorld =
     checkedWorldKit?.ok && effectiveWorldDraft ? worldDraftConfig(checkedWorldKit.kit, effectiveWorldDraft) : null;
+  const [companionsLeft, setCompanionsLeft] = useState<string[]>([]);
+  const startCompanions =
+    isNewGame && checkedWorldKit?.ok && checkedWorld?.ok && checkedWorld.story?.companions.length ? (
+      <GameSetupStartCompanions
+        kit={checkedWorldKit.kit}
+        world={checkedWorld.world}
+        snapshot={checkedWorld.snapshot}
+        story={checkedWorld.story}
+        left={companionsLeft}
+        onChange={setCompanionsLeft}
+      />
+    ) : null;
   const experienceSeedInvalid = Boolean(experienceSetup?.seed && parseExperienceSeed(experienceSeed) === null);
   const [experienceImportNotice, setExperienceImportNotice] = useState<string | null>(null);
   const [generationElapsedSeconds, setGenerationElapsedSeconds] = useState(0);
@@ -1983,6 +1996,13 @@ function GameSetupWizardInner({
       ...(checkedWorldKit?.ok ? { worldKit: checkedWorldKit.kit } : {}),
       ...(checkedWorld?.ok ? { world: checkedWorld.world } : {}),
       ...(checkedWorld?.ok && checkedWorld.story ? { story: checkedWorld.story } : {}),
+      ...(checkedWorld?.ok && checkedWorld.story?.companions.some((each) => each.optional)
+        ? {
+            startCompanions: checkedWorld.story.companions.flatMap(({ person, optional }) =>
+              optional && !companionsLeft.includes(person) ? [person] : [],
+            ),
+          }
+        : {}),
       // A world another generator made goes with its snapshot, played as it was made.
       ...(checkedWorld?.ok && checkedWorld.snapshot ? { worldSnapshot: checkedWorld.snapshot } : {}),
       combatDirector: true,
@@ -2917,6 +2937,7 @@ function GameSetupWizardInner({
               request={worldWriteRequest && { ...worldWriteRequest, playerGoals: playerGoals || undefined }}
             />
           )}
+          {startCompanions}
 
           {/* Content Rating */}
           <div>
@@ -5062,6 +5083,7 @@ function GameSetupWizardInner({
   const renderPageParty = () => (
     <SetupSection title={localizeUi("game.setupPage.steps.party")}>
       {multiplayerPlayers ? <p className="ov-setup__sub">{localizeUi("multiplayer.game.preparationHelp")}</p> : null}
+      {startCompanions}
       <OvRow
         label={
           multiplayerPlayers
