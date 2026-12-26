@@ -88,6 +88,13 @@ town, tripped when the party comes `near` it (2 cells when left out). `setMarks`
 companion in an Experience's people file needs no sheet: the game makes them a card when they join. An Experience with a
 spot's `near` or a companion without a sheet declares 1.886.
 
+A quest can run out of time. `limit: { hours }` (of the game's clock) or `limit: { turns }` (of the Game Master's replies) on
+a quest counts from when it begins, and on a step from when it is the step to do; the quest fails when it is over, and the
+quest log shows what is left. `fails` lists other ways it fails, `onFail` what happens whichever way, and `onBegin`, a step's
+`do` and `reward` what happens as it begins, moves on and is done. `after` takes `{ quest, is: "failed" }` or `"over"` for a
+quest that follows a lost one. An event of the script waits the same way with `{ on: "lasts", hours }` or `{ on: "lasts",
+turns }`: it happens once its conditions have held that long. An Experience with any of these declares 1.887.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file

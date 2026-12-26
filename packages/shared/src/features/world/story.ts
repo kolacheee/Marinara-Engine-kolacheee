@@ -43,6 +43,8 @@ export const STORY_MAX = Object.freeze({
   /** Quests a maker writes, and the steps of one. */
   quests: 64,
   questSteps: 12,
+  /** Ways a quest can fail besides its time running out (1.887). */
+  questFails: 6,
 });
 /** The expressions a cutscene's speaker can wear: the Game Master's own list. */
 export const STORY_EXPRESSIONS = Object.freeze([
@@ -106,7 +108,10 @@ export const STORY_QUIET_TRIGGERS = Object.freeze(["rest", "travel", "idle"] as 
 /** How near a spot in town the party has to come, in cells, when its event doesn't say. */
 export const STORY_SPOT_NEAR = 2;
 
-const trigger = z.discriminatedUnion("on", [
+const storyHours = z.number().int().min(1).max(100_000);
+const storyTurns = z.number().int().min(1).max(10_000);
+
+const trigger = z.union([
   z.object({ on: z.literal("start") }).strict(),
   z.object({ on: z.literal("arrive"), place: z.string().min(1).max(120) }).strict(),
   z.object({ on: z.literal("meet"), person: z.string().min(1).max(140) }).strict(),
@@ -140,6 +145,10 @@ const trigger = z.discriminatedUnion("on", [
     .strict(),
   /** Nothing has happened for `turns` replies (1.349): no story event, no walk and no fight. */
   z.object({ on: z.literal("idle"), turns: z.number().int().min(1).max(50) }).strict(),
+  /** Its conditions have held this long without a break (1.887): so many hours of the game's clock, or so many of the
+   *  Game Master's replies. The Engine counts from the turn they first hold. */
+  z.object({ on: z.literal("lasts"), hours: storyHours }).strict(),
+  z.object({ on: z.literal("lasts"), turns: storyTurns }).strict(),
   /** The party walks onto a cell of a place's hand-made map, or comes to a spot of a settlement's 3D town: x and y
    *  in cells of the whole town, within `near` cells of it (Capability API 1.886; STORY_SPOT_NEAR when left out).
    *  `place` says which: a settlement never has a hand-made map. From the top-left, 0-based. */
@@ -236,6 +245,13 @@ const action = z.union([
         .strict(),
     ]),
   }),
+]);
+
+/** A quest's or a step's time limit (1.887): what the Game Master is told and what happens when it runs out. */
+const questLimitMore = { tell: promptSafeText(600).optional(), do: z.array(action).max(24).optional() };
+const questLimit = z.union([
+  z.object({ hours: storyHours, ...questLimitMore }).strict(),
+  z.object({ turns: storyTurns, ...questLimitMore }).strict(),
 ]);
 
 /** A story's sheet action as the party's own sheet command (1.368). */
@@ -355,6 +371,8 @@ export const storyScriptSchema = z
                 companion: z.string().min(1).max(40).optional(),
                 from: z.string().min(1).max(40).optional(),
                 place: z.string().min(1).max(120).optional(),
+                /** The events that end it when its time is up (1.887), so the log can say how long is left. */
+                limits: z.array(id).optional(),
               })
               .strict()
               .optional(),
@@ -626,11 +644,20 @@ export const storyScriptSchema = z
             companion: z.string().min(1).max(40).optional(),
             from: z.string().min(1).max(40).optional(),
             place: z.string().min(1).max(120).optional(),
-            /** Quests that must be done first: a questline is quests that each wait for the one before. */
-            after: z.array(questId).min(1).max(STORY_MAX.conditions).optional(),
+            /** Quests that must be done first: a questline is quests that each wait for the one before. From 1.887 one
+             *  may be waited for until it has `failed`, or is `over` either way. */
+            after: z
+              .array(z.union([questId, z.object({ quest: questId, is: z.enum(["done", "failed", "over"]) }).strict()]))
+              .min(1)
+              .max(STORY_MAX.conditions)
+              .optional(),
             if: conditions,
             /** What sets it off once all that holds; at once when left out. */
             begins: trigger.optional(),
+            /** What happens as it begins (1.887). */
+            onBegin: z.array(action).max(24).optional(),
+            /** How long the party has for all of it, from when it begins (1.887); it fails when that is over. */
+            limit: questLimit.optional(),
             steps: z
               .array(
                 z
@@ -642,6 +669,10 @@ export const storyScriptSchema = z
                     if: conditions,
                     /** For the Game Master, as it is finished. */
                     tell: promptSafeText(600).optional(),
+                    /** What happens as it is finished (1.887). */
+                    do: z.array(action).max(24).optional(),
+                    /** How long the party has for this step, from when it is the step to do (1.887). */
+                    limit: questLimit.optional(),
                   })
                   .strict(),
               )
@@ -649,10 +680,23 @@ export const storyScriptSchema = z
               .max(STORY_MAX.questSteps),
             /** Done when the last step is. */
             reward: z.array(action).max(24).optional(),
+            /** What else makes it fail, each on its own (one before 1.887), and what that one brings. */
             fails: z
-              .object({ on: trigger, if: conditions, tell: promptSafeText(600).optional() })
-              .strict()
+              .array(
+                z
+                  .object({
+                    on: trigger,
+                    if: conditions,
+                    tell: promptSafeText(600).optional(),
+                    do: z.array(action).max(24).optional(),
+                  })
+                  .strict(),
+              )
+              .min(1)
+              .max(STORY_MAX.questFails)
               .optional(),
+            /** What happens when it fails, whichever way (1.887). */
+            onFail: z.array(action).max(24).optional(),
           })
           .strict(),
       )
@@ -1109,6 +1153,14 @@ export interface StoryLedgerEntry {
   exposure?: { id: string; since: number | null; bitten: number };
   /** The held ground the party came onto (1.366), by id, or null when it left it. */
   held?: string | null;
+  /** A `lasts` event whose conditions began to hold (1.887), or stopped (no `since`). */
+  lasts?: { id: string; since?: StoryMoment };
+}
+
+/** A moment of the game: the number of the reply being written, and the game's clock in minutes when it is known. */
+export interface StoryMoment {
+  turn: number;
+  clock?: number;
 }
 
 // A body never holds "[", so a tag opener repeated without a "]" is read in one pass.
@@ -1177,9 +1229,25 @@ export function readStoryLedger(replies: readonly string[]): StoryLedgerEntry[] 
             }
           : undefined;
       const held = values.get("held");
+      const lastsId = values.get("lasts")?.trim();
+      const turn = values.get("turn")?.trim() ?? "";
+      const lasts = lastsId
+        ? {
+            id: lastsId,
+            ...(/^\d{1,9}$/u.test(turn)
+              ? {
+                  since: {
+                    turn: Number(turn),
+                    ...(since && /^\d{1,12}$/u.test(since) ? { clock: Number(since) } : {}),
+                  },
+                }
+              : {}),
+          }
+        : undefined;
       entries.push({
         ...(held !== undefined ? { held: held.trim() || null } : {}),
         ...(exposure ? { exposure } : {}),
+        ...(lasts ? { lasts } : {}),
         ...(spend ? { spend } : {}),
         ...(acts ? { acts } : {}),
         ...(music !== undefined ? { music: music.trim() || null } : {}),
@@ -1213,6 +1281,8 @@ export interface StoryState {
   exposures?: Record<string, { since: number; bitten: number }>;
   /** The held ground the party is on (1.366), by id. */
   held?: string;
+  /** Since when each `lasts` event's conditions have held (1.887). */
+  lasting?: Record<string, StoryMoment>;
 }
 
 /** The story as its ledger left it: each flag's value (a recorded value the script no longer fits is
@@ -1228,7 +1298,10 @@ export function storyState(story: StoryScript, ledger: readonly StoryLedgerEntry
   const seasons: Record<string, WorldSeason> = {};
   const exposures: NonNullable<StoryState["exposures"]> = {};
   let held: string | null = null;
+  const lasting: NonNullable<StoryState["lasting"]> = {};
   for (const entry of ledger) {
+    if (entry.lasts?.since) lasting[entry.lasts.id] = entry.lasts.since;
+    else if (entry.lasts) delete lasting[entry.lasts.id];
     if (entry.music !== undefined) music = entry.music;
     if (entry.held !== undefined) held = entry.held;
     if (entry.exposure) {
@@ -1259,6 +1332,7 @@ export function storyState(story: StoryScript, ledger: readonly StoryLedgerEntry
     ...(Object.keys(seasons).length ? { seasons } : {}),
     ...(Object.keys(exposures).length ? { exposures } : {}),
     ...(held && story.heldGround.some((each) => each.id === held) ? { held } : {}),
+    ...(Object.keys(lasting).length ? { lasting } : {}),
   };
 }
 
@@ -1278,16 +1352,70 @@ export interface StoryObjective {
   from?: string;
   place?: string;
   summary?: string;
+  /** How long the party has left (1.887): minutes of the game's clock, and replies of the Game Master's. */
+  left?: StoryTimeLeft;
+}
+export interface StoryTimeLeft {
+  minutes?: number;
+  turns?: number;
 }
 
-/** The objectives the player can see: every quest flag, but a hidden one only once the story shows it. */
-export function storyObjectives(story: StoryScript, state: StoryState): StoryObjective[] {
+/** How long until a `lasts` event trips, counting from `since`; null when that can't be told. */
+function storyLastsLeft(when: StoryEvent["when"], since: StoryMoment, now: StoryMoment): StoryTimeLeft | null {
+  if (when.on !== "lasts") return null;
+  // Set in the reply numbered `since.turn`: the player has as many turns of their own after it, all of the last one too.
+  if ("turns" in when) return { turns: Math.max(0, since.turn + when.turns + 1 - now.turn) };
+  if (now.clock === undefined || since.clock === undefined) return null;
+  return { minutes: Math.max(0, since.clock + when.hours * 60 - now.clock) };
+}
+
+/** The least time any of a quest's limits leaves it now. */
+function storyQuestLeft(
+  story: StoryScript,
+  state: StoryState,
+  limits: readonly string[] | undefined,
+  now: StoryMoment | undefined,
+): StoryTimeLeft | undefined {
+  if (!now || !limits) return undefined;
+  const left: StoryTimeLeft = {};
+  for (const id of limits) {
+    const event = story.events.find((each) => each.id === id);
+    const since = state.lasting?.[id];
+    const one = event && since ? storyLastsLeft(event.when, since, now) : null;
+    if (one?.minutes !== undefined) left.minutes = Math.min(one.minutes, left.minutes ?? Infinity);
+    if (one?.turns !== undefined) left.turns = Math.min(one.turns, left.turns ?? Infinity);
+  }
+  return left.minutes === undefined && left.turns === undefined ? undefined : left;
+}
+
+/** The time a quest has left, for the Game Master. */
+function storyLeftText({ minutes, turns }: StoryTimeLeft): string {
+  const hours = minutes === undefined ? 0 : Math.ceil(minutes / 60);
+  const days = Math.floor(hours / 24);
+  const some = (n: number, what: string) => (n ? [`${n} ${what}${n === 1 ? "" : "s"}`] : []);
+  return [
+    ...(minutes === undefined
+      ? []
+      : [[...some(days, "day"), ...some(hours % 24, "hour")].join(" and ") || "less than an hour"]),
+    // Counted with the reply being written, as the player's own turn after it is their last.
+    ...(turns === undefined
+      ? []
+      : [
+          turns > 1 ? `${turns - 1} more ${turns === 2 ? "reply" : "replies"} after this one` : "none after this reply",
+        ]),
+  ].join(", or ");
+}
+
+/** The objectives the player can see: every quest flag, but a hidden one only once the story shows it. `now` is the
+ *  moment of the reply to come, for how long a quest has left. */
+export function storyObjectives(story: StoryScript, state: StoryState, now?: StoryMoment): StoryObjective[] {
   return story.flags.flatMap((flag) => {
     if (!flag.quest || (flag.quest.hidden && !state.shown.includes(flag.id))) return [];
     const value = state.flags[flag.id];
     const { steps, main, companion, from, place } = flag.quest;
     if (steps) {
       const step = Number(value) || 0;
+      const left = storyQuestLeft(story, state, flag.quest.limits, now);
       return [
         {
           flag: flag.id,
@@ -1302,6 +1430,7 @@ export function storyObjectives(story: StoryScript, state: StoryState): StoryObj
           ...(companion ? { companion } : {}),
           ...(from ? { from } : {}),
           ...(place ? { place } : {}),
+          ...(left ? { left } : {}),
           summary: flag.quest.text,
         },
       ];
@@ -1346,13 +1475,25 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
   ];
 }
 
-/** The Capability API minor a script needs: 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
+/** The Capability API minor a script needs: 1.887 for time limits and what a quest's beginning, steps and failing bring, 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
  *  1.362 for exposures, 1.361 for holds over everything inside, 1.360 for party size conditions and variants for parties above
  *  six, 1.358 for its reach, 1.356 for fight variants, 1.353 for more than 64 flags, 1.351 for held seasons, 1.349 for rest, travel and idle events, party conditions and more
  *  than 128 events, 1.348 for knowledge, 1.347 for companions, 1.345 for music cues, 1.343 for fights, endings and its give, move, fight and
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
   const story = storyAsPlayed(written);
+  if (
+    story.events.some(({ when }) => when.on === "lasts") ||
+    written.quests.some(
+      (quest) =>
+        quest.fails ||
+        quest.onBegin ||
+        quest.onFail ||
+        quest.steps.some((step) => step.do) ||
+        quest.after?.some((each) => typeof each !== "string"),
+    )
+  )
+    return 887;
   // A spot of a town: `near`, or a cell no older town had.
   if (story.events.some(({ when }) => when.on === "step" && (when.near !== undefined || when.x > 255 || when.y > 255)))
     return 886;
@@ -1638,6 +1779,8 @@ export interface StoryTurn {
   beats: string[][];
   /** The story after this turn's trips: what the Game Master is told of its flags and directions. */
   state: StoryState;
+  /** The reply this turn writes, and the game's clock at it (1.887). */
+  now?: StoryMoment;
   /** The clocks that filled since the latest reply was written, by it or this turn's trips (1.342). */
   filled: Array<{ flag: string; title: string; text: string }>;
   /** Who of the world travels with the party, by person id (1.349). */
@@ -1812,6 +1955,7 @@ function storyRecord(
     spend?: string;
     exposure?: { id: string; since: number | null; bitten: number };
     held?: string | null;
+    lasts?: StoryLedgerEntry["lasts"];
   },
   by?: "engine",
 ) {
@@ -1820,6 +1964,9 @@ function storyRecord(
     ...(entry.held !== undefined ? [`held="${entry.held ?? ""}"`] : []),
     ...(entry.exposure
       ? [`exposure="${entry.exposure.id}" since="${entry.exposure.since ?? ""}" bitten="${entry.exposure.bitten}"`]
+      : []),
+    ...(entry.lasts
+      ? [`lasts="${entry.lasts.id}" since="${entry.lasts.since?.clock ?? ""}" turn="${entry.lasts.since?.turn ?? ""}"`]
       : []),
     ...(entry.spend ? [`spend="${entry.spend}"`] : []),
     ...(entry.flag ? [`flag="${entry.flag}"`] : []),
@@ -2445,6 +2592,11 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
 
   const turnNumber = world.repliesBefore + 1;
   const now = segments.length - 1;
+  const moment: StoryMoment = {
+    turn: turnNumber,
+    ...(world.clock !== undefined ? { clock: Math.max(0, Math.floor(world.clock)) } : {}),
+  };
+  const lasting = { ...(state.lasting ?? {}) };
   // A rest the Game Master's sheet tags took last reply (1.349), of this rest or any.
   const restedLast = (rest: string | undefined) =>
     sheetTagBodies(world.latest ?? "").some((body) => {
@@ -2538,6 +2690,11 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
           (times === 0 || event.repeat === true) &&
           (world.steps ?? []).some((step) => step.place === when.place && storyStepReached(game, when, step))
         );
+      case "lasts": {
+        const since = lasting[event.id];
+        const left = since ? storyLastsLeft(when, since, moment) : null;
+        return (times === 0 || event.repeat === true) && (left?.minutes === 0 || left?.turns === 0);
+      }
     }
   };
 
@@ -2576,6 +2733,20 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     if (record.ending) ended = record.ending;
   }
 
+  // Since when each `lasts` event's conditions have held (1.887), as this turn leaves them; one that trips again and
+  // again counts from its last time.
+  for (const event of story.events) {
+    if (event.when.on !== "lasts") continue;
+    const holds = !ended && (event.repeat === true || !fired[event.id]) && storyConditionsHold(event.if, flags, party);
+    if (holds && lasting[event.id] && !thisTurn.has(event.id)) continue;
+    if (!holds && !lasting[event.id]) continue;
+    if (holds) lasting[event.id] = moment;
+    else delete lasting[event.id];
+    prepend.push(
+      storyRecord({ lasts: { id: event.id, ...(holds ? { since: moment } : {}) }, set: [], show: [] }, "engine"),
+    );
+  }
+
   const { exposures: exposuresNow, held: heldNow } = storyState(story, ledger);
   return {
     tripped,
@@ -2595,7 +2766,9 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
       ...(Object.keys(held).length ? { seasons: held } : {}),
       ...(exposuresNow ? { exposures: exposuresNow } : {}),
       ...(heldNow ? { held: heldNow } : {}),
+      ...(Object.keys(lasting).length ? { lasting } : {}),
     },
+    now: moment,
     filled: clocksFilled(story, flagsBeforeLatest, flags).map((flag) => ({
       flag: flag.id,
       title: flag.clock!.title,
@@ -2930,12 +3103,15 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
   for (const scene of turn.beats) {
     lines.push("Narrate this scene now, in your own words, beat by beat:", ...scene.map((beat) => `- ${beat}`));
   }
-  const quests = storyObjectives(story, turn.state).filter((quest) => quest.summary && !quest.done && !quest.failed);
+  const quests = storyObjectives(story, turn.state, turn.now).filter(
+    (quest) => quest.summary && !quest.done && !quest.failed,
+  );
   if (quests.length)
     lines.push(
       "Quests of the story the party is on. The Engine keeps them in the quest log and says when a step is done, so never open a plot thread for them and never tell one as finished before that; keep the way to each step open:",
       ...quests.map(
-        (quest) => `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${quest.text}`,
+        (quest) =>
+          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${quest.text}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
       ),
     );
   const clocks = story.flags.filter((flag) => flag.clock);

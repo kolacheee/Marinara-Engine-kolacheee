@@ -1,4 +1,4 @@
-import type { StoryQuest, StoryQuestEnded } from "@marinara-engine/shared";
+import type { StoryQuest, StoryQuestEnded, StoryTimeLeft } from "@marinara-engine/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, CircleX, Hourglass, MapPin, Star, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,33 @@ import { useStoryQuests } from "../../hooks/use-game-company";
 import { cn } from "../../lib/utils";
 
 const row = "rounded-lg border border-white/5 bg-white/3 px-3 py-2 text-xs text-white/70";
+
+const isShort = ({ minutes, turns }: StoryTimeLeft) =>
+  (minutes !== undefined && minutes <= 6 * 60) || (turns !== undefined && turns <= 2);
+
+/** How long a quest's time limit leaves the party, in the game's time or in turns; nearly out, it stands out. */
+export function QuestTimeLeft({ left }: { left: StoryTimeLeft }) {
+  const { t } = useTranslation();
+  const hours = left.minutes === undefined ? undefined : Math.ceil(left.minutes / 60);
+  const days = Math.floor((hours ?? 0) / 24);
+  const time =
+    hours === undefined
+      ? undefined
+      : hours === 0
+        ? t("game.quests.left.none")
+        : days && hours % 24
+          ? t("game.quests.left.both", { days, hours: hours % 24 })
+          : days
+            ? t("game.quests.left.days", { count: days })
+            : t("game.quests.left.hours", { count: hours });
+  const turns = left.turns === undefined ? undefined : t("game.quests.left.turns", { count: left.turns });
+  return (
+    <span className={cn("inline-flex items-center gap-1", isShort(left) && "text-amber-200")}>
+      <Hourglass size={12} aria-hidden="true" />
+      {[time, turns].filter(Boolean).join(" · ")}
+    </span>
+  );
+}
 
 /** The journal's quest log: what the story has open for the party, and what is over. The Game Master's thread tags fill
  *  it (shared story-plot.ts); the player picks the one shown over the map. */
@@ -61,6 +88,7 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
               {t(`game.quests.time.${quest.time}`)}
             </span>
           ) : null}
+          {quest.left ? <QuestTimeLeft left={quest.left} /> : null}
         </p>
       </li>
     );

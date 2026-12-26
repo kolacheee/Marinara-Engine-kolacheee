@@ -7,6 +7,7 @@ import {
   WORLD_TOWN_BASES,
   WORLD_TOWN_HOUSES,
   checkStoryScript,
+  storyQuestAfter,
   compileGameWorld,
   worldEditIssues,
   worldEditsSchema,
@@ -113,7 +114,13 @@ function worldWords(input: WorldPartInput): string {
           `Quests there are already (id: title):`,
           ...story.quests.map(
             (quest) =>
-              `${quest.id}: ${quest.title}${quest.main ? " (main questline)" : ""}${quest.after?.length ? `, after ${quest.after.join(" and ")}` : ""}: ${quest.summary}`,
+              `${quest.id}: ${quest.title}${quest.main ? " (main questline)" : ""}${
+                quest.after?.length
+                  ? `, after ${storyQuestAfter(quest)
+                      .map((each) => (each.is === "done" ? each.quest : `${each.quest} is ${each.is}`))
+                      .join(" and ")}`
+                  : ""
+              }: ${quest.summary}`,
           ),
         ]
       : []),
@@ -157,14 +164,17 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
     `- "fair": true when a fair stands on its square all year. "stilts": true when it stands on posts over water (never a city).`,
   ],
   quests: () => [
-    `Return {"quests": [{"id", "title", "summary", "main", "companion", "from", "place", "after", "begins", "steps", "reward", "fails"}]}.`,
+    `Return {"quests": [{"id", "title", "summary", "main", "companion", "from", "place", "after", "begins", "limit", "steps", "reward", "fails", "onFail"}]}.`,
     `- "id" is q1, q2 and so on, new ids that no quest in the list has. "title" at most 80 characters. "summary" is what it is about, as the player's quest log says it, at most 300 characters. Never give away a secret in it.`,
     `- "main": true for the main questline only. "companion": the id of the person whose own quest it is, only for a companion's quest. "from": the id of who gives it. "place": the id of where.`,
     `- "after" lists ids of quests that must be done first, from your own or the list. A questline is quests that each come after the one before. Leave it out for a quest open from the start.`,
+    `- One of them may be {"quest": id, "is": "failed"} for a quest that only comes when the other is lost, or {"quest": id, "is": "over"} for either way.`,
     `- "begins": {"on": "gm"} for a quest someone offers in play. Leave it out for one that begins by itself once what comes before it is done.`,
-    `- "steps": 1 to 8, each {"text", "done", "tell"}. "text" is what to do, at most 200 characters. "done" is what finishes it, one of: {"on": "arrive", "place": place id}; {"on": "meet", "person": person id}; {"on": "fight", "outcome": "victory", "fight": fight id from the list}; {"on": "gm"} when the Game Master judges it. Use arrive and meet wherever a step is about getting somewhere or finding someone, gm for everything else. "tell" is a secret for the Game Master as the step is finished: what is found, who lies, what happens next.`,
+    `- "steps": 1 to 8, each {"text", "done", "tell", "limit"}. "text" is what to do, at most 200 characters. "done" is what finishes it, one of: {"on": "arrive", "place": place id}; {"on": "meet", "person": person id}; {"on": "fight", "outcome": "victory", "fight": fight id from the list}; {"on": "gm"} when the Game Master judges it. Use arrive and meet wherever a step is about getting somewhere or finding someone, gm for everything else. "tell" is a secret for the Game Master as the step is finished: what is found, who lies, what happens next.`,
     `- "reward": a list of {"give": {"item": name, "summary": what it is}}, {"tell": what the Game Master makes happen} or {"recruit": person id} for someone who joins the party. Leave out money: say it in a tell.`,
-    `- "fails", only when the quest can truly be lost: {"on": the same kinds as "done", "tell": what happens then}.`,
+    `- "limit", only when time truly matters: {"hours": number, "tell": what happens when it runs out}, in hours of the game's own time from when the quest begins (24 for a day; a journey between towns takes days). A step may have one of its own, from when it is the step to do. The quest is lost when it is over, and the player sees what is left.`,
+    `- "fails", only when the quest can be lost some other way: a list of {"on": the same kinds as "done", "tell": what happens then}.`,
+    `- "onFail": a list like "reward" of what happens when it is lost, whichever way. Give a quest that can be lost something that comes of it.`,
     `- Use only ids from the lists.`,
   ],
   knowledge: () => [
@@ -378,19 +388,37 @@ function readQuests(input: WorldPartInput, rows: Row[]): Read {
     return `q${n}`;
   });
   const fresh = rows.map((row, at) => {
-    const quest = only(row, ["title", "summary", "main", "companion", "from", "place", "begins", "reward"]);
-    const after = (Array.isArray(row.after) ? row.after : row.after ? [row.after] : []).map(String);
-    const fails = isRow(row.fails) ? row.fails : null;
-    // Written either as the trigger itself or with it under "on".
-    const failsOn = fails && (isRow(fails.on) ? fails.on : only(fails, ["on", "place", "person", "outcome", "fight"]));
+    const quest = only(row, [
+      "title",
+      "summary",
+      "main",
+      "companion",
+      "from",
+      "place",
+      "begins",
+      "limit",
+      "reward",
+      "onFail",
+    ]);
+    const after = Array.isArray(row.after) ? row.after : row.after ? [row.after] : [];
+    const follows = (each: unknown) => {
+      const id = String(isRow(each) ? each.quest : each);
+      const quest = renamed.get(id) ?? id;
+      return isRow(each) && each.is !== undefined ? { quest, is: each.is } : quest;
+    };
+    // One way or a list of them, each written either as the trigger itself or with it under "on".
+    const fails = (Array.isArray(row.fails) ? row.fails : [row.fails]).filter(isRow).map((way) => ({
+      on: isRow(way.on) ? way.on : only(way, ["on", "place", "person", "outcome", "fight"]),
+      ...only(way, ["tell"]),
+    }));
     return {
       id: ids[at],
       ...quest,
-      ...(after.length ? { after: after.map((id) => renamed.get(id) ?? id) } : {}),
+      ...(after.length ? { after: after.map(follows) } : {}),
       steps: (Array.isArray(row.steps) ? row.steps.filter(isRow) : []).map((step) =>
-        only(step, ["text", "done", "tell"]),
+        only(step, ["text", "done", "tell", "limit"]),
       ),
-      ...(failsOn ? { fails: { on: failsOn, ...only(fails!, ["tell"]) } } : {}),
+      ...(fails.length ? { fails } : {}),
     };
   });
   const checked = checkStoryScript(input.game, { ...blankStory, ...input.story, quests: [...had, ...fresh] });

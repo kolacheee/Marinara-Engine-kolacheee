@@ -38,10 +38,10 @@ import { createChatsStorage } from "../storage/chats.storage.js";
 import { friendsCarry, friendsForGm } from "./game-friends.service.js";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
-import { gameRepliesBefore } from "./game-market.service.js";
+import { gameRepliesBefore, type GameRepliesBefore } from "./game-market.service.js";
 import { gameRosterPlace } from "./game-roster-place.js";
 import { loadGameWorld } from "./game-world.service.js";
-import type { GameTime } from "./time.service.js";
+import { gameClockMinutes, type GameTime } from "./time.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
 
@@ -175,13 +175,16 @@ export async function storyNotesForGm(
 }
 
 /** The quests the game's own story script has open for the party, and those it is done with. */
-async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown>, replies: readonly string[]) {
+async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown>, replies: GameRepliesBefore) {
   const open: StoryQuest[] = [];
   const ended: StoryQuestEnded[] = [];
   const world = meta.gameStory ? await loadGameWorld(db, chatId, meta) : null;
   const story = gameStoryFromMetadata(meta, world);
   if (!world || !story) return { open, ended };
-  for (const quest of storyObjectives(story, storyState(story, readStoryLedger(replies)))) {
+  for (const quest of storyObjectives(story, storyState(story, readStoryLedger(replies.all)), {
+    turn: replies.all.length - (replies.carried?.tags ? 1 : 0) + (replies.carried?.replies ?? 0) + 1,
+    clock: gameClockMinutes(meta.gameTime),
+  })) {
     if (!quest.summary) continue;
     if (quest.done || quest.failed) {
       ended.push({ name: quest.title, outcome: quest.failed ? "failed" : "done", note: quest.summary });
@@ -197,6 +200,7 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
       ...(asker?.named ? { from: asker.name } : {}),
       ...(where ? { where } : {}),
       ...(quest.main ? { main: true } : {}),
+      ...(quest.left ? { left: quest.left } : {}),
     });
   }
   return { open, ended };
@@ -209,12 +213,14 @@ export function createCompanyTalk(db: DB) {
     if (!chat || chat.mode !== "game") return null;
     const meta = parseJsonRecord(chat.metadata) ?? {};
     const player = await gameHomePlayerName(db, chatId);
-    const replies = (await gameRepliesBefore(db, chatId)).all;
+    const before = await gameRepliesBefore(db, chatId);
+    const replies = before.all;
     const names = gameCompanionNames(meta, player);
     return {
       meta,
       player,
       replies,
+      before,
       names,
       bonds: gameBondsAfterReplies(gameBondBook(meta), replies, withPlayer(names, player)),
     };
@@ -227,7 +233,7 @@ export function createCompanyTalk(db: DB) {
       const { meta, replies } = game;
       const plot = storyPlotOf(meta, replies);
       const followed = typeof meta.gameQuestFollowed === "string" ? meta.gameQuestFollowed : null;
-      const script = await scriptQuests(db, chatId, meta, replies);
+      const script = await scriptQuests(db, chatId, meta, game.before);
       const open = [...script.open, ...storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day)].sort(
         (a, b) => +!!b.main - +!!a.main,
       );

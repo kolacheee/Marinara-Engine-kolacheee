@@ -7,17 +7,42 @@ type StoryQuestWritten = StoryScript["quests"][number];
 
 /** The flag a quest is counted in, for a story's own conditions too: 0 not begun, 1 on its first step. */
 export const storyQuestFlag = (questId: string) => `quest-${questId}`;
-const eventId = (questId: string, part: number | "begins" | "fails") => `quest-${questId}-${part}`;
+/** The part of a quest an event plays: its beginning, a step being done, its time or a step's running out, a way it fails. */
+type QuestPart = number | "begins" | "late" | `late-${number}` | "fails" | `fails-${number}`;
+const eventId = (questId: string, part: QuestPart) => `quest-${questId}-${part}`;
+const failsPart = (index: number): QuestPart => (index ? `fails-${index + 1}` : "fails");
 /** The flag's value once the quest is done, and once it has failed. */
 const doneAt = (quest: StoryQuestWritten) => quest.steps.length + 1;
 const FAILED = -1;
 
+type Single = Exclude<StoryCondition, { any: unknown }>;
+
+/** The quests one waits for, and what for: done, unless it says failed, or over either way. */
+export function storyQuestAfter(quest: Pick<StoryQuestWritten, "after">) {
+  return (quest.after ?? []).map((each) => (typeof each === "string" ? { quest: each, is: "done" as const } : each));
+}
+
+/** How long a limit gives, for the Game Master. */
+function limitText(limit: NonNullable<StoryQuestWritten["limit"]>): string {
+  if ("turns" in limit) return `${limit.turns} ${limit.turns === 1 ? "reply" : "replies"}`;
+  const days = Math.floor(limit.hours / 24);
+  const hours = limit.hours % 24;
+  return [
+    ...(days ? [`${days} day${days === 1 ? "" : "s"}`] : []),
+    ...(hours ? [`${hours} hour${hours === 1 ? "" : "s"}`] : []),
+  ].join(" and ");
+}
+
 /** The conditions for a quest to begin: its own, the quests before it done, and its companion along. */
 function beginsIf(quest: StoryQuestWritten, byId: ReadonlyMap<string, StoryQuestWritten>): StoryCondition[] {
   return [
-    ...(quest.after ?? []).flatMap((id): StoryCondition[] => {
+    ...storyQuestAfter(quest).flatMap(({ quest: id, is }): StoryCondition[] => {
       const before = byId.get(id);
-      return before ? [{ flag: storyQuestFlag(id), is: "=", value: doneAt(before) }] : [];
+      if (!before) return [];
+      const flag = storyQuestFlag(id);
+      const done: Single = { flag, is: "=", value: doneAt(before) };
+      const failed: Single = { flag, is: "=", value: FAILED };
+      return [is === "over" ? { any: [done, failed] } : is === "failed" ? failed : done];
     }),
     ...(quest.companion ? [{ party: quest.companion, is: "in" as const }] : []),
     ...(quest.if ?? []),
@@ -37,8 +62,34 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
   for (const quest of story.quests) {
     const flag = storyQuestFlag(quest.id);
     const { title, summary, steps } = quest;
+    const limits: Array<[QuestPart, NonNullable<StoryQuestWritten["limit"]>, StoryCondition[]]> = [
+      ...(quest.limit
+        ? [
+            [
+              "late",
+              quest.limit,
+              [
+                { flag, is: ">=", value: 1 },
+                { flag, is: "<", value: doneAt(quest) },
+              ],
+            ] as const,
+          ]
+        : []),
+      ...steps.flatMap((step, index) =>
+        step.limit ? [[`late-${index + 1}`, step.limit, [{ flag, is: "=", value: index + 1 }]] as const] : [],
+      ),
+    ].map(([part, limit, held]) => [part as QuestPart, limit, [...held] as StoryCondition[]]);
+    /** What any of its ways to fail does. */
+    const failed = (tell: string, act: StoryEvent["do"] = []): StoryEvent["do"] => [
+      { set: flag, value: FAILED },
+      { tell },
+      ...act,
+      ...(quest.onFail ?? []),
+    ];
+    const timeFor = (what: string, limit: StoryQuestWritten["limit"]) =>
+      limit ? ` The party has ${limitText(limit)} for ${what}; let them know that time matters.` : "";
     const put = (
-      part: number | "begins" | "fails",
+      part: QuestPart,
       when: StoryEvent["when"],
       conditions: StoryCondition[],
       note: string,
@@ -64,6 +115,7 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
         ...(quest.companion ? { companion: quest.companion } : {}),
         ...(quest.from ? { from: quest.from } : {}),
         ...(quest.place ? { place: quest.place } : {}),
+        ...(limits.length ? { limits: limits.map(([part]) => eventId(quest.id, part)) } : {}),
       },
     });
     put(
@@ -75,7 +127,10 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
       [
         { set: flag, value: 1 },
         { show: flag },
-        { tell: `The quest "${title}" begins: ${summary} First step: ${steps[0]!.text}` },
+        {
+          tell: `The quest "${title}" begins: ${summary} First step: ${steps[0]!.text}${timeFor("all of it", quest.limit)}${timeFor("this step", steps[0]!.limit)}`,
+        },
+        ...(quest.onBegin ?? []),
       ],
     );
     steps.forEach((step, index) => {
@@ -90,21 +145,37 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
           ...(step.tell ? [{ tell: step.tell }] : []),
           {
             tell: next
-              ? `In the quest "${title}" a step is done: ${step.text} Next: ${next.text}`
+              ? `In the quest "${title}" a step is done: ${step.text} Next: ${next.text}${timeFor("that", next.limit)}`
               : `The quest "${title}" is done.`,
           },
+          ...(step.do ?? []),
           ...(next ? [] : (quest.reward ?? [])),
         ],
       );
     });
-    if (quest.fails)
+    // After the steps, so one done on the very turn its time is up still counts.
+    for (const [part, limit, held] of limits) {
+      const step = part === "late" ? undefined : steps[Number(part.toString().slice("late-".length)) - 1];
       put(
-        "fails",
-        quest.fails.on,
-        [{ flag, is: ">=", value: 1 }, { flag, is: "<", value: doneAt(quest) }, ...(quest.fails.if ?? [])],
-        `the quest "${title}" can no longer be done`,
-        [{ set: flag, value: FAILED }, { tell: quest.fails.tell ?? `The quest "${title}" has failed.` }],
+        part,
+        "turns" in limit ? { on: "lasts", turns: limit.turns } : { on: "lasts", hours: limit.hours },
+        held,
+        "",
+        failed(
+          `Time is up${step ? ` for this step of the quest "${title}": ${step.text}` : ` for the quest "${title}".`} The quest has failed.${limit.tell ? ` ${limit.tell}` : ""}`,
+          limit.do,
+        ),
       );
+    }
+    quest.fails?.forEach((way, index) =>
+      put(
+        failsPart(index),
+        way.on,
+        [{ flag, is: ">=", value: 1 }, { flag, is: "<", value: doneAt(quest) }, ...(way.if ?? [])],
+        `the quest "${title}" can no longer be done${way.tell ? `: ${way.tell}` : ""}`.slice(0, 200),
+        failed(way.tell ?? `The quest "${title}" has failed.`, way.do),
+      ),
+    );
   }
   return {
     ...story,
@@ -126,22 +197,26 @@ export function storyQuestIssues(story: StoryScript): string[] {
     const where = `Quest "${quest.id}"`;
     if (seen.has(quest.id)) issues.push(`Two quests are called "${quest.id}".`);
     seen.add(quest.id);
-    for (const id of quest.after ?? []) if (!byId.has(id)) issues.push(`${where}: no quest "${id}" to come after.`);
+    for (const { quest: id } of storyQuestAfter(quest))
+      if (!byId.has(id)) issues.push(`${where}: no quest "${id}" to come after.`);
     // A quest that waits for itself, straight or through others, never begins.
     const waits = new Set<string>();
-    const queue = [...(quest.after ?? [])];
+    const before = (id: string) => storyQuestAfter(byId.get(id) ?? {}).map((each) => each.quest);
+    const queue = before(quest.id);
     for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
       if (waits.has(id)) continue;
       waits.add(id);
-      queue.push(...(byId.get(id)?.after ?? []));
+      queue.push(...before(id));
     }
     if (waits.has(quest.id)) issues.push(`${where}: it waits for itself.`);
     quest.steps.forEach((step, index) => {
       if (step.done.on === "flags" && !step.if?.length)
         issues.push(`${where}, step ${index + 1}: nothing says when it is done.`);
     });
-    if (quest.fails?.on.on === "flags" && !quest.fails.if?.length)
-      issues.push(`${where}: nothing says when it has failed.`);
+    quest.fails?.forEach((way, index) => {
+      if (way.on.on === "flags" && !way.if?.length)
+        issues.push(`${where}, way to fail ${index + 1}: nothing says when it has failed.`);
+    });
   }
   return issues;
 }
@@ -152,10 +227,18 @@ export function storyQuestIssueText(story: StoryScript, issue: string): string {
   for (const quest of story.quests) {
     const flag = `Flag "${storyQuestFlag(quest.id)}"`;
     if (issue.startsWith(flag)) return `Quest "${quest.id}"${issue.slice(flag.length)}`;
-    for (const part of ["begins", "fails", ...quest.steps.map((_, index) => index + 1)] as const) {
-      const event = `Event "${eventId(quest.id, part as number)}"`;
-      if (issue.startsWith(event))
-        return `Quest "${quest.id}", ${typeof part === "number" ? `step ${part}` : part}${issue.slice(event.length)}`;
+    const parts: Array<[QuestPart, string]> = [
+      ["begins", "begins"],
+      ["late", "its time running out"],
+      ...quest.steps.flatMap((_, index): Array<[QuestPart, string]> => [
+        [index + 1, `step ${index + 1}`],
+        [`late-${index + 1}`, `step ${index + 1}, its time running out`],
+      ]),
+      ...(quest.fails ?? []).map((_, index): [QuestPart, string] => [failsPart(index), `way to fail ${index + 1}`]),
+    ];
+    for (const [part, name] of parts) {
+      const event = `Event "${eventId(quest.id, part)}"`;
+      if (issue.startsWith(event)) return `Quest "${quest.id}", ${name}${issue.slice(event.length)}`;
     }
   }
   return issue;

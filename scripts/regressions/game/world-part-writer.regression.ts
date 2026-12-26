@@ -101,7 +101,16 @@ const quests = readWrittenWorldPart(
         summary: "Cross over.",
         after: ["q1"],
         steps: [{ text: "Ask Wren", done: { on: "meet", person: `${home.id}-e1` } }],
+        limit: { hours: 48, tell: "The flood comes." },
         fails: { on: "gm", tell: "The river takes it." },
+        onFail: [{ tell: "Wren never forgives them." }],
+      },
+      {
+        id: "q3",
+        title: "Without a boat",
+        summary: "Find another way.",
+        after: [{ quest: "q2", is: "failed" }],
+        steps: [{ text: "Swim", done: { on: "gm" } }],
       },
     ],
   },
@@ -112,9 +121,12 @@ assert.deepEqual(
   [
     ["q2", undefined],
     ["q3", ["q2"]],
+    ["q4", [{ quest: "q3", is: "failed" }]],
   ],
 );
-assert.deepEqual(quests.value.quests[1]!.fails, { on: { on: "gm" }, tell: "The river takes it." });
+assert.deepEqual(quests.value.quests[1]!.fails, [{ on: { on: "gm" }, tell: "The river takes it." }]);
+assert.deepEqual(quests.value.quests[1]!.limit, { hours: 48, tell: "The flood comes." });
+assert.equal(quests.value.quests[1]!.onFail?.length, 1);
 
 // How a town is built, what people know, and the opening.
 const town = ask("town", { plan: { walled: true, houses: "stone", made_up: 1 } }, home.id);
