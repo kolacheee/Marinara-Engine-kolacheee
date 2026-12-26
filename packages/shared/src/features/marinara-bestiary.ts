@@ -2139,13 +2139,14 @@ export function marinaraEnemySpec(input: {
  * party should win Easy and Normal fights all but always, Hard ones about three times in four with
  * someone downed most fights, and Deadly ones about two times in five (the owner, 2026-12-26: Hard at
  * 1.15 won 96% and Deadly at 1.6 won 78%, too easy). Measured in the bestiary lab on encounters the
- * builder makes (Classic and Choose Your Action alike): Hard 73%, Deadly 42% at these numbers.
+ * builder makes, with foes a few levels stronger where a fight runs out of room: Hard 72%, Deadly 40%
+ * at these numbers in Choose Your Action.
  */
 export const MARINARA_ENCOUNTER_BUDGET = {
   easy: 0.7,
   normal: 1,
-  hard: 1.7,
-  deadly: 2.6,
+  hard: 1.6,
+  deadly: 2.25,
 } as const;
 export type MarinaraEncounterDifficulty = keyof typeof MARINARA_ENCOUNTER_BUDGET;
 
@@ -2576,6 +2577,43 @@ export function marinaraBuildEncounter(input: {
     }
     add(chosen);
     if (threat >= budget * 0.85 && random() < 0.5) break;
+  }
+  // Out of room (six foes, the tier caps, a low level with no elites) and still short of the budget: the
+  // foes come stronger instead, a level at a time up to the gap the rules allow (a Deadly fight at level 1
+  // filled half its budget with six foes).
+  const gap = marinaraLevelGap(party);
+  const highest = (foe: MarinaraEncounterFoe) => {
+    const family = FAMILY_BY_ID.get(foe.familyId)!;
+    return Math.min(
+      level + (foe.tier === "boss" ? gap.bossAbove : gap.above),
+      MARINARA_LEVEL_CAP,
+      family.levels[1],
+      marinaraEnemySettingCap(family, input.setting),
+    );
+  };
+  for (let guard = 0; guard < 40 && threat < budget * 0.85; guard++) {
+    const order = foes.map((_, at) => at).sort(() => random() - 0.5);
+    const at = order.find((one) => {
+      const foe = foes[one]!;
+      if (foe.level >= highest(foe)) return false;
+      const up = { ...foe, level: foe.level + 1 };
+      if (
+        !regenRoomFor(
+          foes.filter((_, i) => i !== one),
+          up,
+        )
+      )
+        return false;
+      return (
+        marinaraEncounterThreat(
+          foes.map((each, i) => (i === one ? up : each)),
+          level,
+        ) <= budget
+      );
+    });
+    if (at === undefined) break;
+    foes[at] = { ...foes[at]!, level: foes[at]!.level + 1 };
+    threat = marinaraEncounterThreat(foes, level);
   }
   return { foes, threat };
 }
