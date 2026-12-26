@@ -496,13 +496,22 @@ export function rulesetSymbolAttackForecast(
   let hitChance = 0;
   let harm = 0;
   let worth = 0;
+  // Throws that differ only in symbols nothing is bought with buy the same.
+  const spent = [...new Set((combat.symbols?.spends ?? []).map((spend) => spend.symbol))];
+  const buys = new Map<string, { mine: RulesetSymbolSpendPick[]; theirs: RulesetSymbolSpendPick[] }>();
   for (const outcome of rulesetSymbolOutcomes(definition, dice)) {
     const successes = success === undefined ? 0 : (outcome.symbols[success] ?? 0);
     const hit = successes >= needed;
-    // One budget for the throw, the attacker buying first, as the fight does.
-    const budget = budgetFor();
-    const mine = pickRulesetSymbolSpends(combat, outcome.symbols, hit, "attacker", budget);
-    const theirs = pickRulesetSymbolSpends(combat, outcome.symbols, hit, "target", budget);
+    const key = `${hit}/${spent.map((symbol) => outcome.symbols[symbol] ?? 0).join("/")}`;
+    let bought = buys.get(key);
+    if (!bought) {
+      // One budget for the throw, the attacker buying first, as the fight does.
+      const budget = budgetFor();
+      const attacker = pickRulesetSymbolSpends(combat, outcome.symbols, hit, "attacker", budget);
+      bought = { mine: attacker, theirs: pickRulesetSymbolSpends(combat, outcome.symbols, hit, "target", budget) };
+      buys.set(key, bought);
+    }
+    const { mine, theirs } = bought;
     const added = mine.reduce((sum, pick) => sum + (pick.spend.damage ?? 0) * pick.times, 0);
     const dealt = hit ? Math.max(0, base + rulesetSymbolSuccessHarm(definition, combat, successes) + added - soak) : 0;
     const other =

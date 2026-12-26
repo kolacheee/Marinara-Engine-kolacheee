@@ -2290,6 +2290,9 @@ export function rulesetSymbolSpendBudget(
   state: RulesetEncounterState,
   actor: RulesetCombatant,
   target: RulesetCombatant,
+  /** What a spend could do before any was bought, shared by the budgets of one forecast: nothing about
+   *  the fight changes between the ways its throw may come out. */
+  open: Map<RulesetSymbolSpend, number> = new Map(),
 ): RulesetSymbolSpendBudget {
   const conditions = definition.combat?.conditions;
   const kindOf = (condition: string) => {
@@ -2326,26 +2329,35 @@ export function rulesetSymbolSpendBudget(
     const value = (pool?.value ?? 0) + (moved.get(`${holder.id}|${id}`) ?? 0);
     return pool ? Math.max(0, by > 0 ? pool.max - pool.sealed - value : value) : 0;
   };
-  const copies = (spend: RulesetSymbolSpend): number => {
+  /** The most of a spend the fight allows, whatever else the throw buys. */
+  const allowed = (spend: RulesetSymbolSpend): number => {
     for (const on of [spend.condition?.on, spend.track?.on, spend.pool?.on, spend.boost?.on, spend.setback?.on]) {
       if (on === undefined) continue;
       const holder = rulesetSymbolSpendHolder(state, actor, target, on);
       if (!holder || holder.defeated) return 0;
     }
-    let times = spend.max;
     if (spend.condition) {
       const holder = rulesetSymbolSpendHolder(state, actor, target, spend.condition.on)!;
       const putter = spend.by === "attacker" ? actor : target;
       const condition = spend.condition.id;
       const kind = kindOf(condition);
-      if (putOn.has(`${holder.id}|${kind.key}`)) return 0;
       if (rulesetImmuneToCondition(holder, condition, definition, state, putter)) return 0;
       if (rulesetSealedApart(definition, state, putter, holder)) return 0;
       const held = holder.tracked.some(
         (entry) => conditions?.find((one) => one.condition === entry.condition)?.oneAtATime === kind.group,
       );
       if (kind.group !== undefined && held) return 0;
-      times = Math.min(times, 1);
+      return Math.min(spend.max, 1);
+    }
+    return spend.max;
+  };
+  const copies = (spend: RulesetSymbolSpend): number => {
+    let times = open.get(spend);
+    if (times === undefined) open.set(spend, (times = allowed(spend)));
+    if (times <= 0) return 0;
+    if (spend.condition) {
+      const holder = rulesetSymbolSpendHolder(state, actor, target, spend.condition.on)!;
+      if (putOn.has(`${holder.id}|${kindOf(spend.condition.id).key}`)) return 0;
     }
     if (spend.track) {
       const holder = rulesetSymbolSpendHolder(state, actor, target, spend.track.on)!;

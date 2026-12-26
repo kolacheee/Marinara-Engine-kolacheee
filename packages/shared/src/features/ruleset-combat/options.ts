@@ -3878,6 +3878,7 @@ function forecastFor(
     if (symbolDice && symbolTarget) {
       // Over every way the throw may come out (1.382): what its successes add, what each side's
       // spends buy, and the target's soak. `worth` is what the AI weighs a hit at.
+      const openSpends = new Map<RulesetSymbolSpend, number>();
       const expected = rulesetSymbolAttackForecast(
         definition,
         rulesetCombatForBlow(combat, action.criticalCost),
@@ -3891,7 +3892,7 @@ function forecastFor(
           ) - (action.pierce ?? 0),
         ),
         // What the fight leaves unbought, its forecast prices at nothing.
-        () => rulesetSymbolSpendBudget(definition, state, actor, symbolTarget!),
+        () => rulesetSymbolSpendBudget(definition, state, actor, symbolTarget!, openSpends),
       );
       forecast.averageDamage = Math.round(expected.averageDamage * 100) / 100;
       forecast.worth = Math.round(expected.worth * 100) / 100;
