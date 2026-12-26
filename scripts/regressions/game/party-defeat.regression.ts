@@ -40,6 +40,18 @@ assert.match(partyDefeatLine({ foes: ["Knight"], before: 0, seed: "x", yielded: 
 
 const recap = `OUTCOME: DEFEAT (after 3 rounds)\nParty: Lin (0/30 HP)\n${raiders[0]}`;
 assert.equal(stripGameRewardPromptLine(recap), "OUTCOME: DEFEAT (after 3 rounds)\nParty: Lin (0/30 HP)");
+// What a ruleset fight's recap asks of the Game Master is not the player's to read either.
+assert.equal(
+  stripGameRewardPromptLine(
+    [
+      "Party on Ember Roads rules: Juno: 8/8 Grit",
+      "Taken down by: Ash-hound by Juno",
+      "Sheets: the Ember Roads sheets were kept up to date. Do not change those numbers again.",
+      "Still affected: Juno (Prone). These stay until you take them off. Decide whether the fiction ends one.",
+    ].join("\n"),
+  ),
+  "Party on Ember Roads rules: Juno: 8/8 Grit\nTaken down by: Ash-hound by Juno\nStill affected: Juno (Prone).",
+);
 assert.equal(lostFightsIn([recap, "OUTCOME: VICTORY (after 1 round)", `*Beaten.*\n\n[combat_result]\n${recap}`]), 2);
 
 // Tied up is tied up for as long as the replies say so, and no longer.

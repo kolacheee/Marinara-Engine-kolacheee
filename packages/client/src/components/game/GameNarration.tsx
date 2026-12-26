@@ -3142,8 +3142,8 @@ export function GameNarration({
       };
     };
     const buildPastEntry = (msg: NarrationMessage): LogEntry | null => {
-      // Include user messages as player dialogue in logs
-      if (msg.role === "user") {
+      // Include user messages as player dialogue in logs. How a fight ended is nobody's speech.
+      if (msg.role === "user" && !isCombatResultMessage(msg)) {
         const playerName = personaInfo?.name || "You";
         const color = personaDialogueColor;
         return prepareEntry(msg, [
@@ -3160,7 +3160,7 @@ export function GameNarration({
         ]);
       }
 
-      if (msg.role === "system") {
+      if (msg.role === "system" || isCombatResultMessage(msg)) {
         return prepareEntry(msg, [
           {
             id: `${msg.id}-system-log`,

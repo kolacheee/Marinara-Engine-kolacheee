@@ -1048,6 +1048,15 @@ export const GAME_LOOT_GIVEN_LINE = "Loot (already in the party's bags): ";
 export const GAME_REWARD_PROMPT_LINE =
   'Rewards: If a reward is narratively appropriate, decide it now and add it with [inventory: action="add" item="..."].';
 
+/** What a recap asks only of the Game Master: whole lines, and the end of lines whose start is the player's news too
+ *  ("Do not change those numbers again." stood in the Session Log of every ruleset game, Sonnet playtests, 2026-12-26). */
+const RECAP_ASKS =
+  /^(?:Sheets: the |Experience: this win earns |Tell in this reply |Called into the fight, not party members)/u;
+const RECAP_ASK_ENDS = [
+  / These stay until you take them off\. .*$/u,
+  /(?: Each rolls against their own number now: [^.]*\.)? This goes on in the story\. .*$/u,
+];
+
 /** A fight's recap as the player is shown it: without the line that asks the Game Master for a
  *  reward, and without what a defeat may lead to (the Combat Result card read "Rewards: If a reward is
  *  narratively appropriate, decide it now…"). Recaps saved before keep their own wording of it. */
@@ -1055,8 +1064,12 @@ export function stripGameRewardPromptLine(recap: string): string {
   return recap
     .split("\n")
     .filter(
-      (line) => !line.trim().startsWith("Rewards: If a reward is narratively appropriate") && !isPartyDefeatLine(line),
+      (line) =>
+        !line.trim().startsWith("Rewards: If a reward is narratively appropriate") &&
+        !RECAP_ASKS.test(line.trim()) &&
+        !isPartyDefeatLine(line),
     )
+    .map((line) => RECAP_ASK_ENDS.reduce((said, asks) => said.replace(asks, ""), line))
     .join("\n");
 }
 
