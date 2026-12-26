@@ -30,9 +30,32 @@ import {
   WORLD_FURNITURE,
   layOutInterior,
   worldBuildingHasRooms,
+  WEATHER_TYPES,
+  WORLD_PEOPLE_ARCHETYPES,
+  WORLD_PEOPLE_TEMPERS,
+  WORLD_SETTING_KEYS,
+  checkWorldBrief,
+  worldBriefPlaced,
+  worldPeoples,
+  worldPlaceNamed,
+  worldSettingFestivals,
+  worldSettingOf,
+  type WorldBrief,
   worldInteriorByHand,
   worldTownBase,
 } from "@marinara-engine/shared";
+
+/** Who can fight a war: the lands towns stand in, the groups and the peoples (Capability API 1.889). */
+const worldPowersOf = ({ world, brief }: GameWorld) => [
+  ...new Set([
+    ...world.places
+      .filter((place) => place.rank === undefined)
+      .filter((place) => world.places.some((each) => each.parentId === place.id && each.rank !== undefined))
+      .map((place) => place.name),
+    ...brief.groups.map((group) => group.name),
+    ...brief.peoples.map((people) => people.name),
+  ]),
+];
 
 /** A world as compiled, in the shape a world editor draws: the ground and its classes (with the look
  *  each is drawn as), the places, and the kit's words for layers, sizes and tags. */
@@ -61,6 +84,7 @@ export function worldForEditor(game: GameWorld) {
     startId: compiled.startId,
     /** The groups a person added by hand may lead. */
     groups: game.brief.groups.map((group) => group.name),
+    powers: worldPowersOf(game),
     layers: game.kit.layers.map((layer) => ({
       id: layer.id,
       label: layer.label,
@@ -195,6 +219,7 @@ export function storyNamesOf(game: GameWorld) {
       settlement: place.rank !== undefined,
     })),
     groups: game.brief.groups.map((group) => group.name),
+    powers: worldPowersOf(game),
     deeds: (Object.keys(WORLD_DEED_KINDS) as Array<keyof typeof WORLD_DEED_KINDS>).filter(
       (deed) => game.kit.change.kinds[WORLD_DEED_KINDS[deed]].on,
     ),
@@ -214,4 +239,60 @@ export function editsStoryRefusal(
   return fits.ok
     ? null
     : { error: `The game's story names what these edits take away: ${fits.issues[0]}`, issues: fits.issues };
+}
+
+/** A world's setting for a maker: what is written of it, and what it can be written with. */
+export function worldSettingForEditor(game: GameWorld) {
+  const { kit, brief, world } = game;
+  const written = new Set(brief.peoples.map((people) => people.name));
+  return {
+    // By what each place is called now.
+    setting: worldSettingOf(
+      worldBriefPlaced(brief, (name) => worldPlaceNamed(world.places, name)?.name ?? (brief.hand ? undefined : name)),
+    ),
+    words: {
+      groupKinds: kit.groupKinds.map((kind) => ({ id: kind.id, label: kind.label })),
+      eventKinds: (Object.keys(kit.change.kinds) as Array<keyof typeof kit.change.kinds>).filter(
+        (kind) => kit.change.kinds[kind].on,
+      ),
+      powers: worldPowersOf(game),
+      weathers: WEATHER_TYPES,
+      archetypes: WORLD_PEOPLE_ARCHETYPES,
+      tempers: WORLD_PEOPLE_TEMPERS,
+      /** The peoples the world drew for itself, beside the written ones. */
+      drawnPeoples: worldPeoples(kit, world, brief.peoples)
+        .filter((people) => !written.has(people.name))
+        .map((people) => people.name),
+      festivals: worldSettingFestivals(kit),
+    },
+  };
+}
+
+/** The world's brief with its setting written anew, or why it cannot be. Everything it names has to be there. */
+export function worldSettingWritten(
+  game: GameWorld,
+  input: unknown,
+): { brief: WorldBrief } | { refused: string; issues: string[] } {
+  const refuse = (issues: string[]) => ({ refused: issues[0]!, issues });
+  if (!input || typeof input !== "object" || Array.isArray(input)) return refuse(["Send the world's setting."]);
+  const unknown = Object.keys(input).find((key) => !(WORLD_SETTING_KEYS as readonly string[]).includes(key));
+  if (unknown) return refuse([`A world's setting has no "${unknown}".`]);
+  const rest: Record<string, unknown> = { ...game.brief };
+  for (const key of WORLD_SETTING_KEYS) delete rest[key];
+  const checked = checkWorldBrief(game.kit, { premise: game.brief.premise, ...rest, ...input, hand: true });
+  if (!checked.ok) return refuse(checked.issues);
+  if (checked.repairs.length) return refuse(checked.repairs);
+  const missing: string[] = [];
+  const brief = worldBriefPlaced(checked.brief, (name) => {
+    const place = worldPlaceNamed(game.world.places, name)?.name;
+    if (!place) missing.push(name);
+    return place;
+  });
+  // A side of the war may be a group or a people as well as a place.
+  const powers = new Set([...brief.groups, ...brief.peoples].map((each) => each.name.toLowerCase()));
+  const nowhere = missing.filter((name) => !powers.has(name.toLowerCase()));
+  if (nowhere.length) return refuse(nowhere.map((name) => `This world has no place called "${name}".`));
+  const [a, b] = brief.war?.sides ?? [];
+  if (a && a.toLowerCase() === b?.toLowerCase()) return refuse(["A war needs two different sides."]);
+  return { brief };
 }

@@ -24,6 +24,8 @@ export const WORLD_BRIEF_LIMITS = Object.freeze({
   faiths: 12,
   /** Places the setting holds outside nature: always winter, always night. */
   environments: 24,
+  /** Feasts of the maker's own, over the year. */
+  festivals: 40,
 });
 /** The kinds of non-human people a world has (generator 9), after folklore's: those who hide, bargain,
  *  tempt, trick, guard, devour, watch, or are older than everyone. */
@@ -152,6 +154,19 @@ const briefEnvironment = z
     /** Why: the curse, the power. */
     note: promptSafeText(200).optional(),
     lore: z.array(z.string().max(64)).max(20).optional(),
+  })
+  .strict();
+
+/** A feast somebody made for this world: the day of its season it falls on, every year. */
+const briefFestival = z
+  .object({
+    name: placeName,
+    /** What people do, in one line. */
+    what: promptSafeText(200).optional(),
+    season: z.enum(["spring", "summer", "autumn", "winter"]),
+    day: z.number().int().min(1).max(90),
+    /** The one place that keeps it; the whole world when left out. */
+    place: placeName.optional(),
   })
   .strict();
 
@@ -303,6 +318,12 @@ export const worldBriefSchema = z
     environments: z.array(briefEnvironment).max(WORLD_BRIEF_LIMITS.environments).default([]),
     /** How war fits the setting; one that doesn't read is left out, and the world's own quarrels decide. */
     war: worldBriefWarSchema.optional().catch(undefined),
+    /** Feasts of the maker's own (Capability API 1.889), beside the setting's, or with `ownFestivals` instead of them. */
+    festivals: z.array(briefFestival).max(WORLD_BRIEF_LIMITS.festivals).optional(),
+    ownFestivals: z.literal(true).optional(),
+    /** Its groups, past, peoples and so on were written by hand for the world as it stands: they may name any of its
+     *  places, not only this brief's, and were checked against them when they were saved (Capability API 1.889). */
+    hand: z.literal(true).optional(),
     /** The size of settlement the player asked to start in, for a brief that names no starting place. */
     startSize: z.string().trim().max(60).optional(),
     /** The kind of underground home the player's own words begin in, for a brief without that place (start-asked.ts). */
@@ -362,6 +383,7 @@ export type WorldBriefGroup = WorldBrief["groups"][number];
 export type WorldBriefEvent = WorldBrief["events"][number];
 export type WorldBriefPeople = WorldBrief["peoples"][number];
 export type WorldBriefFolk = WorldBrief["folk"][number];
+export type WorldBriefFestival = NonNullable<WorldBrief["festivals"]>[number];
 export type WorldBriefFaith = WorldBrief["faiths"][number];
 
 /** The deepest layer a brief may place: the settlements layer, and for a world of one site or one
@@ -581,6 +603,8 @@ export function checkWorldBrief(
     });
   }
 
+  /** Whether a place can be named: one of the brief's, or any where a maker wrote it by hand for the made world. */
+  const placed = (name: string) => Boolean(parsed.data.hand) || seen.has(name.toLowerCase());
   const kinds = new Set(kit.groupKinds.map((kind) => kind.id));
   const groupNames = new Set<string>();
   const groups: WorldBrief["groups"] = [];
@@ -594,7 +618,7 @@ export function checkWorldBrief(
     }
     groupNames.add(key);
     const next = { ...group };
-    if (group.seat !== undefined && !seen.has(group.seat.toLowerCase())) {
+    if (group.seat !== undefined && !placed(group.seat)) {
       repairs.push(`${group.name}: "${group.seat}" is not one of the brief's places, its seat was left out`);
       delete next.seat;
     }
@@ -618,7 +642,7 @@ export function checkWorldBrief(
       repairs.push(`An event of a kind this world does not have was left out: "${event.text}"`);
       continue;
     }
-    const placesKnown = event.places.filter((name) => seen.has(name.toLowerCase()));
+    const placesKnown = event.places.filter(placed);
     const groupsKnown = event.groups.filter((name) => groupNames.has(name.toLowerCase()));
     if (placesKnown.length < event.places.length || groupsKnown.length < event.groups.length) {
       repairs.push(`"${event.text}": a place or group that is not in the brief was left out of it`);
@@ -636,7 +660,7 @@ export function checkWorldBrief(
     }
     peopleKeys.add(key);
     const next = { ...people };
-    if (people.home !== undefined && !seen.has(people.home.toLowerCase())) {
+    if (people.home !== undefined && !placed(people.home)) {
       repairs.push(`${people.name}: "${people.home}" is not one of the brief's places, the compile finds their home`);
       delete next.home;
     }
@@ -660,7 +684,7 @@ export function checkWorldBrief(
       repairs.push(`${each.name}: left out, the name is already used`);
       continue;
     }
-    const places = each.places.filter((name) => seen.has(name.toLowerCase()));
+    const places = each.places.filter(placed);
     if (places.length < each.places.length) repairs.push(`${each.name}: a place that is not in the brief was left out`);
     folk.push({ ...each, places });
   }
@@ -674,7 +698,7 @@ export function checkWorldBrief(
     }
     const next = {
       ...faith,
-      holy: faith.holy.filter((name) => seen.has(name.toLowerCase())),
+      holy: faith.holy.filter(placed),
       followers: faith.followers.filter((name) => followed.has(name.toLowerCase())),
       groups: faith.groups.filter((name) => groupNames.has(name.toLowerCase())),
     };
@@ -692,7 +716,7 @@ export function checkWorldBrief(
   for (const each of parsed.data.environments) {
     const key = each.place.trim().toLowerCase();
     const isWorld = key === "world" || key === "everywhere";
-    if (!isWorld && !seen.has(key)) {
+    if (!isWorld && !placed(key)) {
       repairs.push(`A held environment on "${each.place}", not one of the brief's places, was left out`);
       continue;
     }

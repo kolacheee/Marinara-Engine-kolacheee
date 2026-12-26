@@ -17,6 +17,7 @@ const person = z.string().min(1).max(40);
 const words = (max: number) =>
   promptSafeText(max).refine((value) => !value.includes('"'), "Text cannot contain double quotes");
 /** A party member by name; everyone in the party when left out. */
+/** Someone of the party: `player`, a companion's id, or a name on a card. Left out, everyone. */
 const who = words(80).optional();
 /** So much health, half of it or all of it. */
 const health = z.union([z.enum(["half", "full"]), z.number().int().min(1).max(100_000)]);
@@ -236,6 +237,7 @@ export function storyChangeTold(
 ): StoryChangeTold {
   const placeOf = (id: string | undefined) => (id ? game.world.places.find((each) => each.id === id)?.name : undefined);
   const settled = "The Engine has done this; tell it, and write no tag for it.";
+  const whoOf = (who: string | undefined) => (who === "player" ? player : who && (personOf(who)?.name ?? who));
   if ("sky" in change) {
     const { sky } = change;
     const where = placeOf(sky.place) ?? "world";
@@ -263,14 +265,16 @@ export function storyChangeTold(
     };
   }
   if ("heal" in change) {
-    const { who: healed, amount } = change.heal;
+    const { amount } = change.heal;
+    const healed = whoOf(change.heal.who);
     return {
       body: tag("mend", { who: healed ?? "party", amount }),
       tell: `${healed ?? "Everyone in the party"} gets ${amount === "full" ? "all their health" : amount === "half" ? "half of their lost health" : `${amount} health`} back. ${settled}`,
     };
   }
   if ("harm" in change) {
-    const { who: harmed, amount } = change.harm;
+    const { amount } = change.harm;
+    const harmed = whoOf(change.harm.who);
     return {
       body: tag("harm", { who: harmed ?? "party", amount }),
       tell: `${harmed ?? "Everyone in the party"} loses ${amount === "half" ? "half of their health" : `${amount} health`}, but nobody falls from it. ${settled}`,
@@ -278,15 +282,16 @@ export function storyChangeTold(
   }
   if ("injure" in change) {
     const { injure } = change;
-    const hurt = injure.who ?? "Everyone in the party";
+    const one = whoOf(injure.who);
+    const hurt = one ?? "Everyone in the party";
     if ("healed" in injure)
       return {
-        body: tag("hurt", { who: injure.who ?? "party", healed: "yes" }),
-        tell: `${hurt === injure.who ? `${hurt}'s injuries are` : "The party's injuries are"} healed. ${settled}`,
+        body: tag("hurt", { who: one ?? "party", healed: "yes" }),
+        tell: `${one ? `${hurt}'s injuries are` : "The party's injuries are"} healed. ${settled}`,
       };
     return {
       body: tag("hurt", {
-        who: injure.who ?? "party",
+        who: one ?? "party",
         part: injure.part,
         what: injure.what,
         days: injure.days ?? 14,
@@ -335,7 +340,7 @@ export function storyChangeTold(
     const { what, how, status } = change.home;
     const town = placeOf(change.home.place);
     if (!town) return {};
-    const owner = change.home.who ?? player;
+    const owner = whoOf(change.home.who) ?? player;
     return {
       tag: tag("world", { owned: what, place: town, owner, how: how ?? "given", status }),
       tell: `${what} in ${town} is ${owner ? `${owner}'s` : "the party's"} home now. ${settled}`,

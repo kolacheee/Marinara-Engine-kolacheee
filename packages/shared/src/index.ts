@@ -187,6 +187,7 @@ export * from "./features/world/experience-file.js";
 export * from "./features/world/story.js";
 export * from "./features/world/story-branches.js";
 export * from "./features/world/story-changes.js";
+export * from "./features/world/setting.js";
 export { storyAsPlayed, storyQuestAfter, storyQuestFlag, storyQuestSteps } from "./features/world/story-quests.js";
 export * from "./features/world/experience-people.js";
 export * from "./features/world/experience-rulesets.js";
