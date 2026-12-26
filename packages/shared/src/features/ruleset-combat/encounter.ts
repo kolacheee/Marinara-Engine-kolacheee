@@ -45,6 +45,7 @@ import { TACTICAL_TERRAINS } from "../tactical-combat/environments.js";
 import {
   pickRulesetSymbolSpends,
   rulesetChosenSymbolSpends,
+  rulesetCombatForBlow,
   rulesetSymbolSpendChoices,
   rulesetSymbolsLeft,
   type RulesetSymbolSpend,
@@ -2313,8 +2314,20 @@ export function rulesetSymbolSpendBudget(
     tracks.set(key, made);
     return made;
   };
+  // A pool gives what it has and takes what it lacks (1.885), less what the throw's earlier spends moved.
+  const moved = new Map<string, number>();
+  const poolRoom = (spend: RulesetSymbolSpend): number => {
+    const { id, by, on } = spend.pool!;
+    const holder = rulesetSymbolSpendHolder(state, actor, target, on);
+    if (!holder?.sheet) return 0;
+    const pool = readRulesetLive(definition, holder.sheet.build, holder.sheet.live, holder.sheet.items).pools.find(
+      (one) => !one.listId && one.key === id,
+    );
+    const value = (pool?.value ?? 0) + (moved.get(`${holder.id}|${id}`) ?? 0);
+    return pool ? Math.max(0, by > 0 ? pool.max - pool.sealed - value : value) : 0;
+  };
   const copies = (spend: RulesetSymbolSpend): number => {
-    for (const on of [spend.condition?.on, spend.track?.on, spend.boost?.on, spend.setback?.on]) {
+    for (const on of [spend.condition?.on, spend.track?.on, spend.pool?.on, spend.boost?.on, spend.setback?.on]) {
       if (on === undefined) continue;
       const holder = rulesetSymbolSpendHolder(state, actor, target, on);
       if (!holder || holder.defeated) return 0;
@@ -2345,6 +2358,7 @@ export function rulesetSymbolSpendBudget(
       // Whole steps only: a last step the track has no full room for is not bought.
       times = Math.min(times, Math.max(0, Math.floor(space / Math.abs(by))));
     }
+    if (spend.pool) times = Math.min(times, Math.floor(poolRoom(spend) / Math.abs(spend.pool.by)));
     return times;
   };
   return {
@@ -2354,6 +2368,11 @@ export function rulesetSymbolSpendBudget(
       if (spend.condition) {
         const holder = rulesetSymbolSpendHolder(state, actor, target, spend.condition.on);
         if (holder) putOn.add(`${holder.id}|${kindOf(spend.condition.id).key}`);
+      }
+      if (spend.pool) {
+        const holder = rulesetSymbolSpendHolder(state, actor, target, spend.pool.on);
+        const key = `${holder?.id}|${spend.pool.id}`;
+        moved.set(key, (moved.get(key) ?? 0) + spend.pool.by * times);
       }
       if (spend.track) {
         const holder = rulesetSymbolSpendHolder(state, actor, target, spend.track.on);
@@ -2378,7 +2397,7 @@ export function rulesetSymbolSpendStanding(
   by: RulesetSymbolSpend["by"],
   hit: boolean,
 ): { chosen: RulesetSymbolSpendPick[]; choices: RulesetSymbolSpend[]; engine: RulesetSymbolSpendPick[] } | undefined {
-  const combat = definition.combat;
+  const combat = definition.combat && rulesetCombatForBlow(definition.combat, held.roll.criticalCost);
   const symbols = held.roll.symbols;
   const actor = rulesetCombatant(state, rollerId);
   const target = rulesetCombatant(state, held.targetId);
@@ -3766,6 +3785,10 @@ function itemAttackActions(
       : undefined;
     const floorRead = read(attack.floor);
     const floor = typeof floorRead === "number" && Number.isFinite(floorRead) && floorRead >= 1 ? floorRead : 0;
+    // A symbol fight's own critical rating and what soak it goes through (1.885).
+    const whole = (from: unknown) => (typeof from === "number" && from >= 1 ? Math.trunc(from) : undefined);
+    const criticalCost = whole(read(attack.criticalCost));
+    const pierce = whole(read(attack.pierce));
     // A damage ability read as the off hand reads it where the ruleset says so: added only when it
     // takes something away.
     const damageOf = (ability: number) => ({
@@ -3921,6 +3944,8 @@ function itemAttackActions(
       toHit: aim.toHit,
       ...(aim.target !== undefined ? { target: aim.target } : {}),
       damage: damageOf(damageAbility),
+      ...(criticalCost ? { criticalCost } : {}),
+      ...(pierce ? { pierce } : {}),
       ...(ammo ? { ammo: riders ? { ...ammo, riders } : ammo } : {}),
       ...(clip ? { clip } : {}),
       ...(attack.modes?.length || shotModes.length
@@ -5597,6 +5622,8 @@ function blockActions(
           },
     ...(action.toHit !== undefined ? { toHit: action.toHit } : {}),
     ...(action.upgrades ? { upgrades: action.upgrades } : {}),
+    ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
+    ...(action.pierce ? { pierce: action.pierce } : {}),
     ...(action.autoHit ? { autoHit: true } : {}),
     ...(action.needs ? { needs: [...action.needs] } : {}),
     ...(action.needs && action.needsAny ? { needsAny: true as const } : {}),
@@ -6448,6 +6475,14 @@ function sheetCombatant(
           : {}),
       }
     : undefined;
+  const guardRule = combat.symbols?.guard;
+  const guard = guardRule
+    ? {
+        ...(guardRule.melee ? { melee: read(guardRule.melee) } : {}),
+        ...(guardRule.ranged ? { ranged: read(guardRule.ranged) } : {}),
+        ...(guardRule.upgrades ? { upgrades: read(guardRule.upgrades) } : {}),
+      }
+    : undefined;
   const hardness = combat.pool?.hardness ? read(combat.pool.hardness) : 0;
   const defends = combat.pool?.defend?.rolls?.map(({ label, dice, blows, armed }) => ({
     label,
@@ -6536,6 +6571,7 @@ function sheetCombatant(
       return Object.keys(senses).length > 0 ? { senses } : {};
     })(),
     ...(soak ? { soak } : {}),
+    ...(guard ? { guard } : {}),
     ...(hardness > 0 ? { hardness } : {}),
     ...(defends ? { defends } : {}),
     ...(limits ? { limits } : {}),
@@ -7869,6 +7905,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
               },
             }
           : {}),
+        ...(block.guard && combat.symbols?.guard ? { guard: { ...block.guard } } : {}),
         ...(block.hardness && rulesetCombatIsPool(combat) ? { hardness: block.hardness } : {}),
         ...(block.defend !== undefined && combat.pool?.defend?.rolls
           ? { defends: [{ label: combat.pool.defend.label, dice: block.defend }] }

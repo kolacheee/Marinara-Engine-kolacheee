@@ -336,6 +336,8 @@ export interface RulesetCombatPoolRoll {
   symbols?: Record<string, number>;
   upgrades?: number;
   difficulty?: number;
+  /** How many of the dice thrown against them were upgraded (1.885). */
+  difficultyUpgrades?: number;
   boost?: number;
   setback?: number;
 }
@@ -553,6 +555,9 @@ export interface RulesetStatBlockAction {
   toHit?: number;
   /** In a `symbol-pool` fight, how many of the `toHit` dice are upgraded ones (1.382). */
   upgrades?: number;
+  /** What making a hit critical costs with it, and the soak it goes through (1.885). */
+  criticalCost?: number;
+  pierce?: number;
   autoHit?: boolean;
   /** Senses a target must have for this to affect it (Capability API 1.127). */
   needs?: string[];
@@ -875,6 +880,8 @@ export interface RulesetStatBlock {
   soak?: RulesetCombatSoak;
   /** The dice it throws to defend itself (1.885). */
   defend?: number;
+  /** Setback dice against attacks at it, and upgraded difficulty dice, in a `symbol-pool` fight (1.885). */
+  guard?: RulesetCombatGuard;
   /** A spending blow whose dice are below this lands and does nothing. */
   hardness?: number;
   /** The threat tier a bestiary filed it under, read when creatures are clamped to the scale. */
@@ -921,6 +928,14 @@ export interface RulesetStatBlock {
   strikesLeaving?: true;
   /** What this creature adds to the first qualifying hit of a period, all by itself. */
   riders?: RulesetCombatRider[];
+}
+
+/** What guards a combatant in a `symbol-pool` fight (1.885): setback dice against a blow from up close or afar, and
+ *  how many of the difficulty dice against them are upgraded. */
+export interface RulesetCombatGuard {
+  melee?: number;
+  ranged?: number;
+  upgrades?: number;
 }
 
 /** What a combatant soaks: `all` for any harm, and `byKind` for one kind of the health track. */
@@ -1063,6 +1078,9 @@ export interface RulesetCombatAction {
   toHit?: number;
   /** In a `symbol-pool` fight, how many of the `toHit` dice are upgraded ones (1.382). */
   upgrades?: number;
+  /** What making a hit critical costs with it in a `symbol-pool` fight, and the soak it goes through (1.885). */
+  criticalCost?: number;
+  pierce?: number;
   /** The per-die target a pool fight throws this attack against, where the ruleset lets it move: a
    *  weapon's own. Without one the attack is thrown against the pool's usual target. */
   target?: number;
@@ -1862,6 +1880,7 @@ export const RULESET_SHAPE_KEYS = [
   "block",
   "creature",
   "soak",
+  "guard",
   "hardness",
   "criticalFrom",
 ] as const;
@@ -2545,6 +2564,10 @@ export interface RulesetCombatant {
   senses?: Record<string, number>;
   /** What they soak in a `dice-pool` fight, read once as the fight began. Absent when nothing. */
   soak?: RulesetCombatSoak;
+  /** What guards them in a `symbol-pool` fight, read once as the fight began (1.885). */
+  guard?: RulesetCombatGuard;
+  /** How many injuries of the ruleset's table a creature has taken in this fight (1.885). */
+  injured?: number;
   /** What they may throw against attacks while they defend themselves (1.885). */
   defends?: RulesetCombatDefend[];
   /** Their hardness, read once as the fight began: a spending blow whose dice are below it lands and
@@ -3241,6 +3264,8 @@ export interface RulesetHeldAttack {
     band?: { face: number; critical: boolean };
     /** A symbol fight's throw (1.382): the symbols it left, spent once it is known to land. */
     symbols?: Record<string, number>;
+    /** What a critical costs with the weapon it was made with (1.885). */
+    criticalCost?: number;
     /** What each side asked has chosen to buy with them so far, by spend id. A side that is here was
      *  asked, and is never asked again for this throw; one that is not gets the Engine's pick. */
     spends?: { attacker?: RulesetSymbolSpendChoice[]; target?: RulesetSymbolSpendChoice[] };
@@ -4501,6 +4526,19 @@ export type RulesetCombatEvent =
   | { type: "cover"; targetId: string; bonus: number; defense?: number; save?: string }
   /** A spending blow whose dice were below the target's hardness: it landed and did nothing. */
   | { type: "hardness"; targetId: string; sourceId: string; label: string; hardness: number; dice: number }
+  /** What a critical hit, or being dropped, came to on the ruleset's table (1.885): the dice, what the injuries they
+   *  had already added, and the result's own words. What it does follows as events of its own. */
+  | {
+      type: "injury";
+      targetId: string;
+      sourceId?: string;
+      table: string;
+      rolls: number[];
+      bonus: number;
+      total: number;
+      label: string;
+      text?: string;
+    }
   /** Symbols left over on an attack's roll bought something (1.382): `actorId` chose it, for `times`
    *  of `cost` `symbol` each, on the roll `rollerId` made at `targetId`. What it did follows as its
    *  own events; boost and setback dice wait on `onId`'s next roll. */

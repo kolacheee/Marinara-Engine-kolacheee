@@ -103,6 +103,26 @@ const walk = (kit: string) =>
   rulesetInSetting(wild, { gameWorldKit: kitOf(kit) }).cya!.foes.creatures.map((one) => one.id);
 assert.deepEqual([walk("high_fantasy"), walk("space_opera")], [["dog"], ["dog", "robot"]]);
 
+// A bestiary's creatures (board fights) go by the same rule, and the catalog keeps its other entries.
+const kennel = {
+  ...bare,
+  catalogs: [
+    {
+      id: "beasts",
+      holds: "bestiary",
+      entries: [
+        { id: "dog", label: "Dog", creature: {} },
+        { id: "robot", label: "Robot", creature: { settings: ["space_opera"] } },
+      ],
+    },
+  ],
+} as unknown as RulesetDefinition;
+const beasts = (kit: string) =>
+  rulesetInSetting(kennel, { gameWorldKit: kitOf(kit) })
+    .catalogs!.filter((one) => one.id === "beasts")
+    .flatMap((one) => one.entries.map((each) => each.id));
+assert.deepEqual([beasts("high_fantasy"), beasts("space_opera")], [["dog"], ["dog", "robot"]]);
+
 // A price and a worth contradict each other, and a day's food is paid in a coin the ruleset has.
 const refused = (change: (doc: Record<string, any>) => void, words: RegExp) => {
   const wrong = doc();

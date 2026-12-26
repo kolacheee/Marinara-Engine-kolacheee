@@ -7904,6 +7904,20 @@ function carriesStruck885(value: unknown, depth = 0): boolean {
   return featureValues(read).some((one) => carriesStruck885(one, depth + 1));
 }
 
+/** Whether an attack anywhere in it has a critical rating of its own or goes through soak, or a creature is guarded
+ *  (1.885). */
+function carriesBlow885(value: unknown, depth = 0): boolean {
+  if (!value || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesBlow885(one, depth + 1));
+  const record = plainRecord(value);
+  if (!record) return false;
+  if (record.criticalCost !== undefined || record.pierce !== undefined) return true;
+  const creature = plainRecord(record.creature);
+  if (creature?.guard !== undefined || creature?.settings !== undefined) return true;
+  const { $comment: _comment, ...read } = record;
+  return featureValues(read).some((one) => carriesBlow885(one, depth + 1));
+}
+
 /** Whether an item anywhere in it is priced by its `worth` (1.885). */
 function carriesWorth885(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
@@ -9249,6 +9263,19 @@ function capabilityPackageInstallIssueFor(
       inRulesetOrCatalogs(carriesStruck885))
   ) {
     return 'A ruleset with flanking ("combat.flanking"), a penalty for each step of range ("ranged.step"), strikes at somebody leaving kept to some ("opportunity.when", "strikesLeaving"), or riders with "targetHas" or "oncePer": "hit", or a value of the sheet added to defense ("add") requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
+  // A table of injuries, and what distance, a guard and a weapon do to a throw of symbols, 1.885.
+  const symbols885 = plainRecord(combat885?.symbols);
+  if (
+    !declaresApi(885) &&
+    (combat885?.injuries !== undefined ||
+      symbols885?.bands !== undefined ||
+      symbols885?.guard !== undefined ||
+      symbols885?.coverAs !== undefined ||
+      (Array.isArray(symbols885?.spends) && symbols885.spends.some((one) => plainRecord(one)?.pool !== undefined)) ||
+      inRulesetOrCatalogs(carriesBlow885))
+  ) {
+    return 'A ruleset with a table of injuries ("combat.injuries"), range bands, guards, cover or pools in a symbol fight ("symbols.bands", "guard", "coverAs", a spend\'s "pool"), attacks with a "criticalCost" or "pierce", or creatures that belong to certain "settings" requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
   // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
   if (

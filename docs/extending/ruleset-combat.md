@@ -984,10 +984,54 @@ this. Symbols nobody spends stay on the roll for the Game Master to narrate. The
 and the harm a hit does with its successes and spends, after soak. The AI weighs each attack by
 that, with what the other side's spends would cost it taken off.
 
-**What stays with the Game Master.** A spend's cost is the ruleset's, not each weapon's, so a weapon
-with its own critical rating is written as a spend the ruleset shares; a critical's own table is the
-Game Master's to roll. Advantage on a save, a check or a contest buys nothing: only an attack's roll is
-spent. Upgrading the difficulty dice in a fight is not built.
+**Range, guards and weapons (Capability API 1.885).** Beside the target's `defense`, a throw may meet
+more:
+
+```json
+"symbols": {
+  "bands": [{ "upTo": 10, "difficulty": -1 }, { "upTo": 30, "difficulty": 0 }, { "upTo": 100, "difficulty": 1 }],
+  "guard": { "melee": { "derived": "defense_melee" }, "ranged": { "derived": "defense_ranged" } },
+  "coverAs": "setback",
+  "spends": [
+    { "id": "crit", "label": "Critical injury", "by": "attacker", "symbol": "a", "cost": 3, "when": "hit", "critical": true },
+    { "id": "tire", "label": "Wear them down", "by": "attacker", "symbol": "a", "cost": 2, "pool": { "id": "strain", "by": -1, "on": "target" } }
+  ]
+}
+```
+
+- `bands`: on a board, the first band that reaches a shot's target adds its `difficulty` dice (or takes
+  some off). Past the last band, the last one holds. A blow struck up close is in no band.
+- `guard`: setback dice thrown with an attack from up close (`melee`) or from afar (`ranged`), and how
+  many difficulty dice are upgraded (`upgrades`), each a value of the target's sheet. A creature gives
+  its own numbers in `guard`.
+- `coverAs: "setback"`: cover is thrown as setback dice in place of difficulty dice.
+- A spend's `pool` gives points of a live pool (above none) or takes them. Somebody without a sheet has
+  no pools, so it is not bought against them.
+- A weapon's `attack` and a creature's action may have a `criticalCost`, which a `critical` spend that
+  costs more than one symbol then costs with it, and a `pierce`, the soak a hit goes through.
+
+**A table of injuries (Capability API 1.885).** `combat.injuries`, in any kind of fight, is thrown for
+every critical hit that does harm, and with `onDown` for whoever is dropped and does not die of it:
+
+```json
+"injuries": {
+  "label": "Critical injury", "dice": "1d100", "perHeld": 10, "track": "critical_injuries", "onDown": true,
+  "results": [
+    { "upTo": 40, "label": "Winded", "setback": 1 },
+    { "upTo": 90, "label": "Crippled", "text": "A limb is useless until it is treated.", "condition": "crippled" },
+    { "upTo": 150, "label": "Bleeding out", "condition": "bleeding" },
+    { "label": "Dead", "dies": true }
+  ]
+}
+```
+
+Each injury somebody already has adds `perHeld` to the throw. `track` is the plain live track that counts
+them on a sheet, so they stay after the fight; a creature's are counted for the fight alone. A result puts
+on a `condition` (for `rounds`, or until something takes it off), takes points of a `pool`, leaves
+`setback` dice on their next roll in a symbol fight, or kills (`dies`).
+
+**What stays with the Game Master.** Advantage on a save, a check or a contest buys nothing: only an
+attack's roll is spent.
 
 ### Minimum damage dice
 

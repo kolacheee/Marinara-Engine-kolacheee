@@ -6,6 +6,7 @@ import { rulesetStepAverageTimes } from "./creatures.js";
 import { withOwnRulesetPlanMemo, withRulesetPlanMemo } from "../rulesets/plan-memo.js";
 import {
   rulesetCombatIsSymbol,
+  rulesetCombatForBlow,
   rulesetSymbolAttackForecast,
   rulesetSymbolChance,
   rulesetSymbolDice,
@@ -1647,6 +1648,31 @@ export function rulesetRangeStep(
   if (!reach?.shot || away <= (reach.swing ?? 0) || reach.normal < 1 || away <= reach.normal) return null;
   const step = Math.ceil(away / reach.normal);
   return { value: each * (step - 1), step };
+}
+
+/** What a `symbol-pool` attack is thrown against (1.885), beside the difficulty dice the target's own defense is:
+ *  the band its distance is in, cover where it is thrown as setback, and the target's guard. */
+export function rulesetSymbolAgainst(
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+  guarded: { defense: number; cover: number },
+): { difficulty: number; difficultyUpgrades: number; setback: number } {
+  const blow = rulesetBlowKind(state, actor, target, action);
+  const cover = combat.symbols?.coverAs === "setback" ? guarded.cover : 0;
+  const bands = combat.symbols?.bands;
+  let band = 0;
+  if (bands && blow === "ranged" && positioned(state) && rulesetPositionOf(actor) && rulesetPositionOf(target)) {
+    const away = rulesetCombatantDistance(state, actor, target) * (combat.distance?.perCell ?? 1);
+    band = (bands.find((one) => away <= one.upTo) ?? bands[bands.length - 1]!).difficulty;
+  }
+  return {
+    difficulty: Math.max(0, guarded.defense - cover + band),
+    difficultyUpgrades: target.guard?.upgrades ?? 0,
+    setback: cover + (target.guard?.[blow] ?? 0),
+  };
 }
 
 /** Whether a change to defense counts against this attack. */
@@ -3854,12 +3880,15 @@ function forecastFor(
       // spends buy, and the target's soak. `worth` is what the AI weighs a hit at.
       const expected = rulesetSymbolAttackForecast(
         definition,
-        combat,
+        rulesetCombatForBlow(combat, action.criticalCost),
         symbolDice,
         average,
-        rulesetSoakOf(
-          symbolTarget,
-          rulesetTargetDamageKind(definition, combat, symbolTarget, damage.type, damage.qualities).kind,
+        Math.max(
+          0,
+          rulesetSoakOf(
+            symbolTarget,
+            rulesetTargetDamageKind(definition, combat, symbolTarget, damage.type, damage.qualities).kind,
+          ) - (action.pierce ?? 0),
         ),
         // What the fight leaves unbought, its forecast prices at nothing.
         () => rulesetSymbolSpendBudget(definition, state, actor, symbolTarget!),
@@ -5141,7 +5170,8 @@ function attackRollAgainst(
    *  reads its later strikes. Null where this one takes no place in a turn. */
   made?: number | null,
 ) {
-  const defense = rulesetDefenseAgainst(definition, combat, state, target, actor, action).defense;
+  const guarded = rulesetDefenseAgainst(definition, combat, state, target, actor, action);
+  const defense = guarded.defense;
   const mode = rulesetAttackMode(definition, combat, actor, target, { state, optionId: action.id, action });
   const bonus = rulesetBonusDice(
     rulesetConditionModifiers(definition, combat, actor, "attacks", state, undefined, undefined, action.ability).filter(
@@ -5157,7 +5187,7 @@ function attackRollAgainst(
     (rulesetMultipleAttack(combat, action, before)?.value ?? 0) +
     (rulesetRangeStep(combat, state, actor, target, action)?.value ?? 0) +
     (rulesetSplitPenalty(actor, action, before)?.value ?? 0);
-  return { defense, mode, bonus, toHit };
+  return { defense, guarded, mode, bonus, toHit };
 }
 
 /** A symbol fight's attack (1.382): the attacker's dice against the target's difficulty dice, exactly
@@ -5171,7 +5201,7 @@ function symbolDiceAgainst(
   target: RulesetCombatant,
 ): RulesetSymbolDice | undefined {
   if (action.toHit === undefined || !rulesetCombatIsSymbol(combat)) return undefined;
-  const { defense, mode, bonus, toHit } = attackRollAgainst(
+  const { guarded, mode, bonus, toHit } = attackRollAgainst(
     definition,
     combat,
     state,
@@ -5179,13 +5209,15 @@ function symbolDiceAgainst(
     { ...action, toHit: action.toHit },
     target,
   );
+  const against = rulesetSymbolAgainst(combat, state, actor, target, action, guarded);
   return rulesetSymbolDice(definition, {
     dice: toHit,
     upgrades: action.upgrades,
-    difficulty: defense,
+    difficulty: against.difficulty,
+    difficultyUpgrades: against.difficultyUpgrades,
     bonus: bonus.flat + rulesetCombatPenalty(definition, actor),
     boost: actor.symbolDice?.boost,
-    setback: actor.symbolDice?.setback,
+    setback: (actor.symbolDice?.setback ?? 0) + against.setback,
     mode,
   });
 }

@@ -18,10 +18,15 @@ const belongs = (settings: readonly string[] | undefined, kit: string) =>
 /** The ruleset without the creatures of other settings: no robots in a medieval forest. */
 function withSettingCreatures(definition: RulesetDefinition, kit: WorldKit): RulesetDefinition {
   const { cya } = definition;
+  const fits = (entry: { creature?: { settings?: string[] } }) => belongs(entry.creature?.settings, kit.id);
+  const catalogs = definition.catalogs?.some((one) => one.entries?.some((entry) => !fits(entry)))
+    ? definition.catalogs.map((one) => (one.entries ? { ...one, entries: one.entries.filter(fits) } : one))
+    : definition.catalogs;
   const creatures = cya?.foes.creatures.filter((one) => belongs(one.settings, kit.id));
-  return !cya || creatures!.length === cya.foes.creatures.length
-    ? definition
-    : { ...definition, cya: { ...cya, foes: { ...cya.foes, creatures: creatures! } } };
+  const foes =
+    cya && creatures!.length < cya.foes.creatures.length ? { ...cya.foes, creatures: creatures! } : undefined;
+  if (!foes && catalogs === definition.catalogs) return definition;
+  return { ...definition, ...(catalogs ? { catalogs } : {}), ...(foes ? { cya: { ...cya!, foes } } : {}) };
 }
 
 /** The ruleset with the setting's money and goods in it, or the ruleset as it is. */
@@ -70,7 +75,6 @@ export function rulesetInSetting(
   metadata: Record<string, unknown> | null | undefined,
 ): RulesetDefinition {
   if (metadata?.gameWorldKit == null) return definition;
-  if (definition.items?.currencies?.length && !definition.cya) return definition;
   const key = JSON.stringify(metadata.gameWorldKit);
   let settings = kept.get(definition);
   if (!settings) kept.set(definition, (settings = new Map()));

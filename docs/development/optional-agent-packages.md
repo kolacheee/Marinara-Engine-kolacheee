@@ -1099,7 +1099,7 @@ await api.registerRoutes(
 
 A ruleset without currencies is played with the money of the game's setting: its coins, its shop and its places come with the setting, so the same file pays in dollars in Chicago and in shillings in London. An item of such a ruleset has a `worth` in place of a `cost`: how many days of plain food it is worth. A revolver is about 70, a good knife 9, a first aid kit 5. The dearer an item is, the bigger the settlement that sells it, unless its `sold` says where. An item with neither `worth` nor `cost` is only found, never sold.
 
-An item with a `worth` may name the `settings` whose shops have it (world kit ids, such as `modern_day`), and a creature of `cya.foes` the `settings` it belongs to. Without it, every setting has them.
+An item with a `worth` may name the `settings` whose shops have it (world kit ids, such as `modern_day`), and a creature of `cya.foes` or of a bestiary the `settings` it belongs to. Without it, every setting has them.
 
 A ruleset with currencies of its own may use `worth` too, where `items.plainDay` says what a day of plain food costs (`{ "amount": 5, "unit": "silver" }`).
 
@@ -1141,6 +1141,10 @@ The same version adds what complete Fate and Trophy rulesets need:
 - A modifier `to: "defense"` may `add` a value off its holder's sheet, as one to damage may: a raised shield's bonus.
 - In an `attack-vs-defense` fight of a `roll-against` ruleset, a save is thrown up against the die's highest face and
   adds what makes it as likely as the sheet's own number: an old-school 12 adds 8 against 20.
+- In a `symbol-pool` fight, `symbols.bands` makes a shot harder by distance, `symbols.guard` reads setback dice and
+  upgraded difficulty off the target's sheet (a creature's own `guard`), `coverAs: "setback"` throws cover as setback
+  dice, and a spend's `pool` moves a live pool. A weapon or a creature's attack may have its own `criticalCost` and go
+  through `pierce` soak. `combat.injuries` is a table every critical hit is thrown on, in any kind of fight.
 
 Install refuses each of these under a declaration older than 1.885.
 

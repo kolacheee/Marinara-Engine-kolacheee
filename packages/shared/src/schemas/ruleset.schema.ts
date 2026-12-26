@@ -9454,6 +9454,10 @@ const creatureActionFullSchema = z
     /** In a `symbol-pool` fight, how many of its `toHit` dice are upgraded ones (Capability API
      *  1.382): a skill's ranks under a larger ability. */
     upgrades: z.number().int().min(0).max(12).optional(),
+    /** In a `symbol-pool` fight (Capability API 1.885): what a spend that makes the hit a critical one costs with
+     *  this attack, in place of the spend's own cost, and how much soak it goes through. */
+    criticalCost: z.number().int().min(1).max(10).optional(),
+    pierce: z.number().int().min(1).max(100).optional(),
     /** The amount simply lands: no roll to make. */
     autoHit: z.boolean().optional(),
     damage: creatureDamageSchema.optional(),
@@ -10712,6 +10716,16 @@ const creatureFields = {
     })
     .strict()
     .optional(),
+  /** In a `symbol-pool` fight (Capability API 1.885): the setback dice thrown with an attack at it from up close or
+   *  from afar, and how many of the difficulty dice against it are upgraded. */
+  guard: z
+    .object({
+      melee: z.number().int().min(0).max(12).optional(),
+      ranged: z.number().int().min(0).max(12).optional(),
+      upgrades: z.number().int().min(0).max(12).optional(),
+    })
+    .strict()
+    .optional(),
   /** In a pool fight where a style spends initiative: a spending blow whose dice are below this lands
    *  and does nothing. */
   hardness: z.number().int().min(0).max(100).optional(),
@@ -10817,6 +10831,9 @@ const creatureFields = {
     .max(RULESET_WILD_HABITATS.length)
     .refine((habitats) => new Set(habitats).size === habitats.length, { message: "Name each once" })
     .optional(),
+  /** The settings it belongs to, by world kit id (Capability API 1.885), for a ruleset played in more than one: no
+   *  robot in a medieval forest. All of them without it. */
+  settings: z.array(sheetId).min(1).max(20).optional(),
   /** Never met at random on the world map (Capability API 1.863): a set-piece foe, a summoned creature, a
    *  shape. One with legendary resistance or lair actions never is either. */
   wild: z.literal(false).optional(),
@@ -12128,6 +12145,10 @@ export const rulesetItemAttackSchema = z
     /** The least a hit deals, before a resistance halves it: a pool fight's harm after soak, a summed
      *  fight's damage. */
     floor: orItemStat(z.number().int().min(1).max(100)).optional(),
+    /** In a `symbol-pool` fight (Capability API 1.885): what a spend that makes the hit a critical one costs with
+     *  this weapon, in place of the spend's own cost, and how much soak it goes through. */
+    criticalCost: orItemStat(z.number().int().min(1).max(10)).optional(),
+    pierce: orItemStat(z.number().int().min(1).max(100)).optional(),
     /** A condition the target takes when the harm the blow dealt reaches `atLeast`, for `rounds` of
      *  their own turns or until something takes it off. `atLeast: 0` (Capability API 1.511) is any
      *  hit, harm or not: a net's restraint. */
@@ -16958,6 +16979,7 @@ export function rulesetSpendsInitiative(combat: {
 }) {
   return !!combat.initiative.resource?.styles.some((style) => style.spends !== undefined);
 }
+const SYMBOL_BLOW_ONLY = 'A critical\'s cost and soak gone through are for a "symbol-pool" fight';
 const HARDNESS_NEEDS_SPENDING =
   "Hardness stops a spending blow, so initiative is a number attacks move with a style that spends it";
 
@@ -17043,6 +17065,12 @@ const combatSymbolSpendSchema = z
       .object({ dice: z.number().int().min(1).max(6), on: symbolSpendOnSchema })
       .strict()
       .optional(),
+    /** Points of a live pool given (above none) or taken (below), as strain kept as a pool is (Capability API 1.885).
+     *  Only somebody with a sheet has one. */
+    pool: z
+      .object({ id: sheetId, by: z.number().int().min(-20).max(20), on: symbolSpendOnSchema })
+      .strict()
+      .optional(),
     /** What the AI weighs it at, in points of harm, in place of what it works out from the effects. */
     worth: z.number().min(0).max(100).optional(),
     text: promptSafeText(200).optional(),
@@ -17067,6 +17095,69 @@ const combatSymbolsSchema = z
       .strict()
       .optional(),
     spends: z.array(combatSymbolSpendSchema).min(1).max(16).optional(),
+    /** What distance does to a shot on a board (Capability API 1.885): the first band reaching the target adds its
+     *  `difficulty` to the dice thrown against it, or takes them off below none. Past the last, the last holds. */
+    bands: z
+      .array(
+        z
+          .object({ upTo: z.number().finite().gt(0).max(10000), difficulty: z.number().int().min(-12).max(12) })
+          .strict(),
+      )
+      .min(1)
+      .max(8)
+      .optional(),
+    /** Read off the target's sheet against every attack (Capability API 1.885): setback dice thrown with one made
+     *  up close (`melee`) or from afar (`ranged`), and difficulty dice upgraded (`upgrades`). A creature gives its
+     *  own `guard`. */
+    guard: z
+      .object({
+        melee: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+        ranged: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+        upgrades: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+      })
+      .strict()
+      .optional(),
+    /** Cover is thrown as setback dice in place of difficulty dice (Capability API 1.885). */
+    coverAs: z.literal("setback").optional(),
+  })
+  .strict();
+
+/** What a critical hit leaves behind, thrown on the ruleset's own table (Capability API 1.885): `dice`, and
+ *  `perHeld` more for every injury its victim already has. The first result whose `upTo` holds the total is
+ *  what happens; the last has none and takes everything above. `track` is the plain live track that counts
+ *  the injuries of somebody with a sheet; a creature's are counted for the fight. `onDown` throws for whoever
+ *  is dropped too, where they do not die of it. */
+const combatInjuriesSchema = z
+  .object({
+    label,
+    dice: catalogDice,
+    perHeld: z.number().int().min(0).max(100).default(0),
+    track: sheetId.optional(),
+    onDown: z.literal(true).optional(),
+    results: z
+      .array(
+        z
+          .object({
+            upTo: z.number().int().min(-1000).max(100000).optional(),
+            label,
+            text: promptSafeText(300).optional(),
+            condition: sheetId.optional(),
+            /** How many of its holder's turns the condition stays; without it, until something takes it off. */
+            rounds: z.number().int().min(1).max(10).optional(),
+            /** Points of a live pool they lose at once. */
+            pool: z
+              .object({ id: sheetId, by: z.number().int().min(-100).max(-1) })
+              .strict()
+              .optional(),
+            /** Setback dice on their next roll, in a `symbol-pool` fight. */
+            setback: z.number().int().min(1).max(6).optional(),
+            /** They are killed outright. */
+            dies: z.literal(true).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(40),
   })
   .strict();
 
@@ -17226,6 +17317,8 @@ const combatObjectSchema = z
     /** What a `symbol-pool` fight's symbols do (Capability API 1.382). Required there, and refused
      *  under the other kinds. */
     symbols: combatSymbolsSchema.optional(),
+    /** The table a critical hit is thrown on (Capability API 1.885). */
+    injuries: combatInjuriesSchema.optional(),
     /** A pool's least damage dice after soak, read off the attacker (1.146). */
     damage: z.object({ minimum: rulesetValueRefSchema.optional() }).strict().optional(),
     /** One hit above the target's number costs their next turn (1.147). */
@@ -21110,6 +21203,26 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         }
       }
       if (soak && !soak.all && !soak.byKind) issue(at("symbols", "soak"), "Soak soaks something: all, byKind or both");
+      const guard = combat.symbols.guard;
+      if (guard) {
+        for (const key of ["melee", "ranged", "upgrades"] as const) {
+          if (guard[key]) checkRef(guard[key], at("symbols", "guard", key), derivedIds);
+        }
+        if (!guard.melee && !guard.ranged && !guard.upgrades)
+          issue(at("symbols", "guard"), "A guard guards with something: melee, ranged or upgrades");
+        if ((guard.melee || guard.ranged) && !resolution.setback)
+          issue(at("symbols", "guard"), "The ruleset has no setback dice to throw");
+        if (guard.upgrades && !resolution.difficulty.upgrade)
+          issue(at("symbols", "guard", "upgrades"), "The ruleset has no upgraded difficulty dice");
+      }
+      if (combat.symbols.coverAs && !(combat.cover && resolution.setback))
+        issue(at("symbols", "coverAs"), "Cover thrown as setback dice needs combat.cover and setback dice");
+      combat.symbols.bands?.forEach((band, index, bands) => {
+        if (index > 0 && band.upTo <= bands[index - 1]!.upTo)
+          issue(at("symbols", "bands", index, "upTo"), "Bands reach further one after another");
+      });
+      if (combat.symbols.bands && !combat.distance)
+        issue(at("symbols", "bands"), 'Bands are measured on a board, so the block declares "distance" too');
       const healthTrackId = "track" in combat.health ? combat.health.track : undefined;
       unique(combat.symbols.spends ?? [], at("symbols", "spends"), "spend");
       combat.symbols.spends?.forEach((spend, index) => {
@@ -21145,9 +21258,17 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           !spend.condition &&
           !spend.track &&
           !spend.boost &&
-          !spend.setback
+          !spend.setback &&
+          !spend.pool
         ) {
-          issue(path(), "A spend buys something: damage, critical, condition, track, boost or setback");
+          issue(path(), "A spend buys something: damage, critical, condition, track, pool, boost or setback");
+        }
+        if (spend.pool) {
+          if (!sheet.live.pools.some((pool) => pool.id === spend.pool!.id))
+            issue(path("pool", "id"), `Unknown pool "${spend.pool.id}"`);
+          else if ("pool" in combat.health && combat.health.pool === spend.pool.id)
+            issue(path("pool", "id"), "Harm is a spend's damage; the pool it moves is another one");
+          if (spend.pool.by === 0) issue(path("pool", "by"), "A pool a spend moves moves by something");
         }
         // One condition of a kind goes on one holder per throw, so no two spends reach for it.
         const kindOf = (id: string) => {
@@ -21407,6 +21528,29 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     const checkBudget = (budget: string, path: (string | number)[]) => {
       if (!budgets.has(budget)) issue(path, `Unknown budget "${budget}"`);
     };
+    if (combat.injuries) {
+      const { track, results } = combat.injuries;
+      const counted = track !== undefined ? sheet.live.tracks.find((one) => one.id === track) : undefined;
+      if (track !== undefined && (!counted || counted.kinds))
+        issue(at("injuries", "track"), `"${track}" is not a plain live track`);
+      results.forEach((result, index) => {
+        const path = (...rest: (string | number)[]) => at("injuries", "results", index, ...rest);
+        const last = index === results.length - 1;
+        if (last !== (result.upTo === undefined))
+          issue(path("upTo"), "Every result but the last says how far it reaches, and the last takes the rest");
+        const before = results[index - 1]?.upTo;
+        if (result.upTo !== undefined && before !== undefined && result.upTo <= before)
+          issue(path("upTo"), "Results reach further one after another");
+        if (result.condition !== undefined && !conditions.has(result.condition))
+          issue(path("condition"), `Unknown condition "${result.condition}"`);
+        if (result.rounds !== undefined && result.condition === undefined)
+          issue(path("rounds"), "Rounds are how long its condition stays");
+        if (result.pool && !sheet.live.pools.some((pool) => pool.id === result.pool!.id))
+          issue(path("pool", "id"), `Unknown pool "${result.pool.id}"`);
+        if (result.setback !== undefined && combat.kind !== "symbol-pool")
+          issue(path("setback"), 'Setback dice are for a "symbol-pool" fight');
+      });
+    }
 
     // Everything below means nothing without a cell to measure in, so a ruleset that declares one
     // of them and no `distance` is told here rather than carrying a rule no fight could ever read.
@@ -24163,6 +24307,8 @@ function creatureIssues(
   // Soak is a pool fight's, by the health track's own kinds.
   if (creature.defend !== undefined && !combat.pool?.defend?.rolls)
     add([...at, "defend"], 'This fight\'s "pool" has no "defend" with rolls, so there is nothing to throw');
+  if (creature.guard && !combat.symbols?.guard)
+    add([...at, "guard"], 'This fight\'s "symbols" has no "guard", so there is nothing to throw');
   if (creature.soak) {
     if (combat.kind === "symbol-pool") {
       // A symbol fight takes soak off the harm (1.382), where its `symbols` says it does.
@@ -24455,6 +24601,9 @@ function creatureIssues(
     if (action.reaction?.cancelSave && !saves.has(action.reaction.cancelSave.save))
       add([...path, "reaction", "cancelSave", "save"], `Unknown save "${action.reaction.cancelSave.save}"`);
     if (action.reaction) reactionAgainstIssues(catalogIds, action.reaction, [...path, "reaction"], add);
+    for (const key of ["criticalCost", "pierce"] as const) {
+      if (action[key] !== undefined && combat.kind !== "symbol-pool") add([...path, key], SYMBOL_BLOW_ONLY);
+    }
     // Upgraded dice are some of a symbol fight's to-hit dice (1.382).
     if (action.upgrades !== undefined) {
       if (combat.kind !== "symbol-pool") add([...path, "upgrades"], 'Upgraded dice are for a "symbol-pool" fight');
@@ -25915,6 +26064,11 @@ function attackIssues(
     add([...at, "offHand"], "An off-hand attack spends combat.offHand's budget, so the combat block declares one");
   }
   value(attack.floor, "number", [...at, "floor"]);
+  value(attack.criticalCost, "number", [...at, "criticalCost"]);
+  value(attack.pierce, "number", [...at, "pierce"]);
+  for (const key of ["criticalCost", "pierce"] as const) {
+    if (attack[key] !== undefined && combat.kind !== "symbol-pool") add([...at, key], SYMBOL_BLOW_ONLY);
+  }
   const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
   const saves = new Set(definition.sheet.saves.map((save) => save.id));
   const damageTypes = definition.combat?.damageTypes?.map((type) => type.trim().toLowerCase());

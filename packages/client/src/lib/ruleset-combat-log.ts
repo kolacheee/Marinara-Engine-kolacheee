@@ -482,7 +482,14 @@ export function rulesetCombatEventLine(
           target: names.combatant(event.targetId),
           label: event.label,
           roll: rulesetSymbolRollText({ ...event, pool: event.pool }, t, named, names.symbol),
-          difficulty: t("game.combat.ruleset.roll.difficultyDice", { count: event.pool.difficulty ?? event.defense }),
+          difficulty: event.pool.difficultyUpgrades
+            ? t("game.combat.ruleset.roll.difficultyDiceUpgraded", {
+                dice: t("game.combat.ruleset.roll.difficultyDice", {
+                  count: event.pool.difficulty ?? event.defense,
+                }),
+                count: event.pool.difficultyUpgrades,
+              })
+            : t("game.combat.ruleset.roll.difficultyDice", { count: event.pool.difficulty ?? event.defense }),
         });
       }
       // The ruleset's own word for what it was rolled against, when the file gave it one, and what
@@ -1910,6 +1917,17 @@ export function rulesetCombatEventLine(
       return key("reformed", { actor: names.combatant(event.actorId), label: event.label, form: event.form });
     case "recovered":
       return key("recovered", { actor: names.combatant(event.actorId), label: event.label, count: event.count });
+    // Thrown on the ruleset's table of injuries (1.885).
+    case "injury":
+      return key(event.text ? "injuryText" : "injury", {
+        target: names.combatant(event.targetId),
+        table: event.table,
+        rolls: event.rolls.join(" + "),
+        bonus: event.bonus ? ` ${signed(event.bonus)}` : "",
+        total: event.total,
+        label: event.label,
+        ...(event.text ? { text: event.text } : {}),
+      });
     case "symbol-spend": {
       const symbol = names.symbol?.(event.symbol) ?? event.symbol;
       const line = key(event.times > 1 ? "symbolSpendTimes" : "symbolSpend", {

@@ -30,6 +30,8 @@ export interface RulesetSymbolThrowInput {
   upgrades?: number;
   /** The dice thrown against them. */
   difficulty?: number;
+  /** How many of those are upgraded (1.885). */
+  difficultyUpgrades?: number;
   /** What conditions add: boost dice when above none, setback dice when below. */
   bonus?: number;
   boost?: number;
@@ -43,6 +45,8 @@ export interface RulesetSymbolDice {
   dice: number;
   upgrades: number;
   difficulty: number;
+  /** How many of the difficulty dice are upgraded (1.885). Absent when none. */
+  difficultyUpgrades?: number;
   boost: number;
   setback: number;
 }
@@ -79,7 +83,9 @@ export function rulesetSymbolDice(definition: RulesetDefinition, input: RulesetS
         resolution.setback.max,
       )
     : 0;
-  return { dice, upgrades, difficulty: clamp(input.difficulty, resolution.difficulty.max), boost, setback };
+  const difficulty = clamp(input.difficulty, resolution.difficulty.max);
+  const against = resolution.difficulty.upgrade ? clamp(input.difficultyUpgrades, difficulty) : 0;
+  return { dice, upgrades, difficulty, ...(against ? { difficultyUpgrades: against } : {}), boost, setback };
 }
 
 /** Throw the ruleset's symbol dice through the same roller its checks use. */
@@ -95,6 +101,7 @@ export function throwRulesetSymbolPool(
       ability: dice.dice,
       rank: dice.upgrades,
       difficulty: dice.difficulty,
+      ...(dice.difficultyUpgrades ? { upgrades: dice.difficultyUpgrades } : {}),
       bonusDice: dice.boost,
       setback: dice.setback,
       isSave: false,
@@ -138,7 +145,7 @@ const outcomeMemo = new WeakMap<RulesetDefinition, Map<string, RulesetSymbolOutc
 export function rulesetSymbolOutcomes(definition: RulesetDefinition, dice: RulesetSymbolDice): RulesetSymbolOutcome[] {
   const resolution = definition.resolution;
   if (resolution.kind !== "symbol-pool") return [];
-  const key = `${dice.dice}/${dice.upgrades}/${dice.difficulty}/${dice.boost}/${dice.setback}`;
+  const key = `${dice.dice}/${dice.upgrades}/${dice.difficulty}/${dice.difficultyUpgrades ?? 0}/${dice.boost}/${dice.setback}`;
   let memo = outcomeMemo.get(definition);
   if (!memo) outcomeMemo.set(definition, (memo = new Map()));
   const known = memo.get(key);
@@ -182,7 +189,8 @@ export function rulesetSymbolOutcomes(definition: RulesetDefinition, dice: Rules
     ...Array<string>(dice.upgrades).fill(pool.upgrade ?? pool.die),
     ...Array<string>(dice.dice - dice.upgrades).fill(pool.die),
     ...Array<string>(dice.boost).fill(boost?.die ?? ""),
-    ...Array<string>(dice.difficulty).fill(difficulty.die),
+    ...Array<string>(dice.difficultyUpgrades ?? 0).fill(difficulty.upgrade ?? difficulty.die),
+    ...Array<string>(dice.difficulty - (dice.difficultyUpgrades ?? 0)).fill(difficulty.die),
     ...Array<string>(dice.setback).fill(setback?.die ?? ""),
   ];
   let spread = new Map<string, { counts: number[]; chance: number }>([
@@ -261,9 +269,32 @@ export function rulesetSymbolSpendWorth(spend: RulesetSymbolSpend): number {
   if (spend.critical) worth += 1;
   if (spend.condition) worth += 2 * sign(spend.condition.on);
   if (spend.track) worth += 0.5 * spend.track.by * sign(spend.track.on);
+  if (spend.pool) worth -= 0.5 * spend.pool.by * sign(spend.pool.on);
   if (spend.boost) worth -= 0.6 * spend.boost.dice * sign(spend.boost.on);
   if (spend.setback) worth += 0.6 * spend.setback.dice * sign(spend.setback.on);
   return worth;
+}
+
+const ratedCombats = new WeakMap<RulesetCombat, Map<number, RulesetCombat>>();
+
+/** The fight's rules as one weapon's blow spends by them (1.885): what makes a hit critical costs the weapon's own
+ *  rating. The same object for the same rating, so its spends may be compared by identity. */
+export function rulesetCombatForBlow(combat: RulesetCombat, criticalCost: number | undefined): RulesetCombat {
+  if (criticalCost === undefined || !combat.symbols?.spends?.some((spend) => rated(spend))) return combat;
+  let known = ratedCombats.get(combat);
+  if (!known) ratedCombats.set(combat, (known = new Map()));
+  let made = known.get(criticalCost);
+  if (!made) {
+    const spends = combat.symbols.spends.map((spend) => (rated(spend) ? { ...spend, cost: criticalCost } : spend));
+    known.set(criticalCost, (made = { ...combat, symbols: { ...combat.symbols, spends } }));
+  }
+  return made;
+}
+
+/** Whether a weapon's own rating is what this spend costs: one that buys a critical with a symbol that may come
+ *  several at once. A single triumph is worth a critical whatever the weapon. */
+function rated(spend: RulesetSymbolSpend): boolean {
+  return !!spend.critical && spend.cost > 1;
 }
 
 /** One spend bought, and how many times. */
