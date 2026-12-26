@@ -666,9 +666,13 @@ export function createGameCompany(db: DB) {
       }),
     );
     const lived = await presentOf(db, chatId, meta);
+    const { storyPlotOf } = await import("./company-talk.service.js");
+    const threads = lived?.present.service?.length
+      ? storyPlotOf(meta, (await gameRepliesBefore(db, chatId)).all).threads
+      : [];
     return {
       company,
-      service: await gameServiceView(db, chatId, meta, lived?.world ?? null, lived?.present ?? null),
+      service: await gameServiceView(db, chatId, meta, lived?.world ?? null, lived?.present ?? null, threads),
       reason,
       gather,
       placeId: place.id,

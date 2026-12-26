@@ -187,7 +187,7 @@ function commandWords(service: WorldService): string {
   if (service.unit)
     return ` The party's company is a unit of theirs, "${quoted(service.unit)}", with the player at its head${
       service.rank ? ` as ${service.rank}` : ""
-    }${people ? `, of up to ${people} people` : ""}. Their orders are for the whole unit and sized for it, given to the player, who decides who goes; the unit's people take theirs from the player. They call it by its name and count what it does as the unit's own. The Engine brings the people they send it, whom they pay and feed: never add or pay those yourself.`;
+    }${people ? `, of up to ${people} people` : ""}. Their orders are for the whole unit and sized for it, given to the player, who decides who goes; the unit's people take theirs from the player. They call it by its name and count what it does as the unit's own. The Engine brings the people they send it when the player asks for one on the Company page, and they pay and feed them: never pay those yourself. When the story itself has somebody of theirs join the unit, that person joins as any other does, with party_change, while there is room.`;
   return people
     ? ` By that rank it may lead up to ${people} of their people. When the story gives it a command of its own, write the service tag again with unit="the unit's name".`
     : "";

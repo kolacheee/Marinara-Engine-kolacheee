@@ -28,6 +28,8 @@ export interface CompanyService {
   rank?: string;
   duty?: string;
   state: WorldServiceState;
+  /** Their orders still open, and the days left of each. */
+  orders?: Array<{ name: string; days?: number }>;
   /** The unit of theirs the company is, and how many people the player's rank may lead. */
   unit?: string;
   command: number;

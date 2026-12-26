@@ -1,6 +1,9 @@
 // The weekly pay of whom the party serves (shared world/service.ts), into the party's purse as the days pass.
 import {
+  activeGamePartyCards,
+  activeGamePartyIds,
   applyGameInventoryOps,
+  gameReservesFromMetadata,
   worldHomeSaid,
   worldServiceCommand,
   worldServiceLevel,
@@ -11,6 +14,7 @@ import {
   worldServiceWeeksDue,
   worldTownWork,
   type GameWorld,
+  type StoryThread,
   type WorldActsPending,
   type WorldPresent,
 } from "@marinara-engine/shared";
@@ -21,6 +25,7 @@ import { rollDieSecurely } from "./dice-rng.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameHomeGatherCoins, gameHomeMoney } from "./game-homes.service.js";
 import { commitGameInventoryChange, loadGameInventoryItemBook } from "./game-inventory.service.js";
+import { storyThreadFor } from "./story-powers.js";
 import { createOverworld } from "./overworld.service.js";
 
 const paidUpTo = (meta: Record<string, unknown>, group: string): number | undefined => {
@@ -108,13 +113,34 @@ export async function payGameServiceNow(db: DB, chatId: string): Promise<void> {
   }
 }
 
-/** Whom the party serves, for the company's page. */
+/**
+ * The player's unit as it stands, for the Game Master: every one of its people by name. A story's own count ran beside
+ * the Company page's (Sonnet captain playtest, 2026-12-26: "twenty-four on the rolls" of a company of three).
+ */
+export function gameUnitPrompt(
+  meta: Record<string, unknown>,
+  present: Pick<WorldPresent, "service"> | undefined,
+): string {
+  const service = present?.service?.find((each) => each.unit);
+  if (!service) return "";
+  const names = [
+    ...activeGamePartyCards(meta).map((card) => String(card.name)),
+    ...gameReservesFromMetadata(meta).map((each) => each.name),
+  ];
+  const room = worldServiceCommand(service) - activeGamePartyIds(meta).length - gameReservesFromMetadata(meta).length;
+  return `${service.unit} is ${names.length} ${names.length === 1 ? "person" : "people"} today, the player among them: ${names.join(", ")}. ${
+    room > 0 ? `Room for ${room} more` : "It is full"
+  }. These are all of it: name no other number, no other soldiers of it, and correct an earlier count in the story as men lost, sent on or lent to others.`;
+}
+
+/** Whom the party serves, for the company's page. `threads`: the story's open ones, for the orders among them. */
 export async function gameServiceView(
   db: DB,
   chatId: string,
   meta: Record<string, unknown>,
   world: GameWorld | null,
   present: Pick<WorldPresent, "service" | "day"> | null,
+  threads: readonly StoryThread[] = [],
 ) {
   if (!world || !present?.service?.length) return [];
   const money = await gameHomeMoney(db, chatId);
@@ -128,6 +154,10 @@ export async function gameServiceView(
       ...(each.rank ? { rank: each.rank } : {}),
       ...(each.duty ? { duty: each.duty } : {}),
       state,
+      /** Their orders the party has not finished with. */
+      orders: threads
+        .filter((thread) => thread.goal && storyThreadFor(thread, each.group, present.service!.length === 1))
+        .map((thread) => ({ name: thread.name, ...(thread.until ? { days: thread.until - present.day } : {}) })),
       ...(each.unit ? { unit: each.unit } : {}),
       /** People its rank may lead. */
       command: worldServiceCommand(each),

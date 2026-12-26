@@ -219,5 +219,20 @@ try {
     dutiesByQuest(plot, `[plot: thread="The cellar" step="close"]`, { day: 3, service: [service] } as never),
     "",
   );
+  // an order that failed is not the job of the day before (Sonnet captain playtest, 2026-12-26: a failed one cost nothing)
+  assert.match(
+    dutiesByQuest(plot, `[plot: thread="The bell" step="failed"]`, { day: 3, service: [service] } as never),
+    /duty="failed"/u,
+  );
+}
+{
+  // The unit is the company, by name, whatever number the story likes.
+  const { gameUnitPrompt } = await import("../../../packages/server/src/services/game/game-service.service.js");
+  const told = gameUnitPrompt(
+    { gameCharacterCards: [{ name: "Rowan" }, { name: "Hesta" }], gameReserves: [{ id: "npc:orsa", name: "Orsa" }] },
+    { service: [{ ...first, unit: "the Third Lances", rank: "Captain" }] },
+  );
+  assert.match(told, /the Third Lances is 3 people today.*Rowan, Hesta, Orsa\. Room for \d+ more/u);
+  assert.equal(gameUnitPrompt({}, { service: [first] }), "");
 }
 console.info("world service: ok");

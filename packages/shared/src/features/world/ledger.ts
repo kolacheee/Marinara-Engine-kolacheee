@@ -1005,6 +1005,9 @@ function foldPresent(
             : { ordered: undefined, served: present.day };
         if (serves) present.service = present.service!.map((each) => (each === serves ? { ...each, ...now } : each));
         for (const home of homes) Object.assign(home, now);
+        // an order that came to nothing is remembered, less than one refused
+        if (entry.duty === "failed" && entry.group && (serves || homes.length))
+          present.standing[entry.group] = clamp((present.standing[entry.group] ?? 0) - 4);
         continue;
       }
       if (serves)

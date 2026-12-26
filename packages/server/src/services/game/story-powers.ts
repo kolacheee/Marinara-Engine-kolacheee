@@ -164,6 +164,24 @@ export function setupServiceTag(service: unknown): string | null {
 /** Who gives a party in service its orders, by title. */
 const ORDER_GIVER =
   /\b(?:sergeants?|sgt|corporal|lieutenant|captain|major|colonel|commander|commandant|marshal|general|admiral|quartermaster|warden|handler|superintendent|chief inspector|director)\b/iu;
+const plain = (words: string) =>
+  ` ${words
+    .toLowerCase()
+    .replace(/^the\s+/u, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()} `;
+/** Whether a thread is a job for a group: asked for by them (`only`: they are the one employer, so an officer's order is
+ *  theirs), or told as done for them. */
+export const storyThreadFor = (
+  thread: Partial<Pick<StoryThread, "from" | "goal" | "note">> | undefined,
+  group: string,
+  only: boolean,
+  note?: string,
+): boolean =>
+  (only && ORDER_GIVER.test(thread?.from ?? "")) ||
+  plain(thread?.from ?? "").includes(plain(group)) ||
+  plain([thread?.goal, thread?.note, note].join(" ").replace(/\bthe\b/giu, "")).includes(` for${plain(group)}`);
+
 /** The duties a reply did by closing a quest it was for, as the tags it left out: a job run for the group that houses
  *  or employs the party counts though the reply only closed its thread (Sonnet bunker playtest, 2026-12-25). A quest for
  *  them that is opened or moved on says the party is out on it (Sonnet army playtest, 2026-12-26). */
@@ -176,21 +194,13 @@ export function dutiesByQuest(before: Pick<StoryPlot, "threads">, reply: string,
     ...(present.homes ?? []).flatMap((home) => (home.how === "provided" && home.by ? [[home.by, home] as const] : [])),
     ...(present.service ?? []).map((service) => [service.group, service] as const),
   ]);
-  const plain = (words: string) =>
-    ` ${words
-      .toLowerCase()
-      .replace(/^the\s+/u, "")
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
-      .trim()} `;
   return [...groups]
     .flatMap(([group, { served, ordered }]) => {
       // asked for by them, or told as done for them: a job against them is none of theirs. A sergeant's or a captain's
       // order is the only employer's there is, though the thread names just the man.
       const only = present.service?.length === 1 && present.service[0]!.group === group;
-      const theirs = (thread: Pick<StoryThread, "from" | "goal" | "note"> | undefined, note?: string) =>
-        (only && ORDER_GIVER.test(thread?.from ?? "")) ||
-        plain(thread?.from ?? "").includes(plain(group)) ||
-        plain([thread?.goal, thread?.note, note].join(" ").replace(/\bthe\b/giu, "")).includes(` for${plain(group)}`);
+      const theirs = (thread: Parameters<typeof storyThreadFor>[0], note?: string) =>
+        storyThreadFor(thread, group, only, note);
       const told = (words: string) => words.replace(/["[\]]/gu, "").slice(0, 160);
       const over = after.ended.filter((quest) =>
         theirs(
@@ -201,8 +211,9 @@ export function dutiesByQuest(before: Pick<StoryPlot, "threads">, reply: string,
       const job = over.find((quest) => quest.outcome === "done") ?? over[0];
       if (job) {
         // (told the day before its thread is closed, it is the same job)
-        if (served === present.day && ordered === undefined) return [];
         const how = job.outcome === "done" ? "done" : "failed";
+        // (one that failed is another: days rested since, which the ledger has not heard of yet, are the same day to it)
+        if (how === "done" && served === present.day && ordered === undefined) return [];
         return [`\n[world: duty="${how}" group="${told(group)}" note="${told(job.note ?? job.name)}"]`];
       }
       const run = moved.find((thread) => theirs(thread));

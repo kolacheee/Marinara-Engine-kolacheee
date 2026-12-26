@@ -74,7 +74,8 @@ import {
   insertConversationEmojiVisionLegend,
   rewriteStickerNamesWrittenAsEmojis,
 } from "./conversation-emoji-vision.js";
-import { payGameService } from "../game/game-service.service.js";
+import { presentOf } from "../game/game-company.service.js";
+import { gameUnitPrompt, payGameService } from "../game/game-service.service.js";
 import { gameWorldRulesPrompt } from "../game/game-world-rules.service.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
@@ -6629,6 +6630,10 @@ export function createGenerationRunner(
             : undefined;
           // What the ruleset's own world rules say here: the sun, the secret, the hidden court.
           const promptWorldRules = promptWorld ? await gameWorldRulesPrompt(db, input.chatId, chatMeta) : "";
+          // The player's unit of the group they serve, by name: the story counts nobody beside them.
+          const promptUnit = promptWorld
+            ? gameUnitPrompt(chatMeta, (await presentOf(db, input.chatId, chatMeta, promptWorld))?.present)
+            : "";
           // The market where the scene is, where the ruleset has one (#6917, #6934): the place the Game
           // Master's replies last said (not the telling a regeneration replaces), what its sellers sell,
           // and what the market day has left.
@@ -6873,7 +6878,11 @@ export function createGenerationRunner(
             ...(promptBearers ? { inventoryBearers: promptBearers } : {}),
             ...(promptPurses ? { inventoryPurses: promptPurses } : {}),
             ...(promptWhereYouAre
-              ? { whereYouAre: [promptWhereYouAre, promptHistoryAsked, promptWorldRules].filter(Boolean).join("\n\n") }
+              ? {
+                  whereYouAre: [promptWhereYouAre, promptUnit, promptHistoryAsked, promptWorldRules]
+                    .filter(Boolean)
+                    .join("\n\n"),
+                }
               : {}),
             ...(promptStoryNow ? { storyNow: promptStoryNow } : {}),
             ...(promptMarket ? { market: promptMarket } : {}),

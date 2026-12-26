@@ -260,7 +260,7 @@ export function storyPlotRunsOut(plot: StoryPlot, day: number | undefined): stri
     if (!thread.until) return [];
     if (day > thread.until)
       return [
-        `Run out: "${thread.name}" was to be decided by day ${thread.until}, and it is day ${day}. Unless the party is in the middle of it in this very scene, it has happened without them${thread.otherwise ? `: ${thread.otherwise}` : ", as those who had a hand in it would have done"}. Someone else acted, for good or ill. Do not undo it or hold it open. Let them learn of it in a way that could reach them where they are (a rider, talk at an inn, an empty cell, someone who blames them), let the people concerned remember who did not come, close the thread with step="failed" (or "closed" if it ended well) once it is told, and open what follows from it.`,
+        `Run out: "${thread.name}" was to be decided by day ${thread.until}, and it is day ${day}. Unless the party is in the middle of it in this very scene, it has happened without them${thread.otherwise ? `: ${thread.otherwise}` : ", as those who had a hand in it would have done"}. Someone else acted, for good or ill. Only what is in the party's own keeping (prisoners, a ward, a thing they hold) is not taken or settled behind their back: whoever wants it comes to them first. Do not undo it or hold it open. Let them learn of it in a way that could reach them where they are (a rider, talk at an inn, an empty cell, someone who blames them), let the people concerned remember who did not come, close the thread with step="failed" (or "closed" if it ended well) once it is told, and open what follows from it.`,
       ];
     if (thread.until - day <= WARNING_DAYS)
       return [

@@ -64,10 +64,26 @@ function InService({ chatId, services, view }: { chatId: string; services: Compa
             <p className="text-sm">
               {each.state === "warned" || each.state === "cut" || each.state === "last" ? (
                 <Trouble>{t(`game.service.state.${each.state}`)}</Trouble>
-              ) : (
+              ) : each.orders?.length ? null : (
                 t(`game.service.state.${each.state}`)
               )}
             </p>
+            {each.orders?.length ? (
+              <ul className="gm-rows">
+                {each.orders.map((order) => (
+                  <li key={order.name}>
+                    <span>{order.name}</span>
+                    {order.days === undefined ? null : (
+                      <small>
+                        {order.days < 0
+                          ? t("game.service.orderLate")
+                          : t("game.service.orderDays", { count: order.days })}
+                      </small>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <CompanyUnitPanel
               chatId={chatId}
               service={each}

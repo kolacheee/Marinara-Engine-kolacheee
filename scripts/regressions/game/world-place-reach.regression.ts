@@ -129,6 +129,11 @@ assert.ok(tested >= 1, "a big town was walked");
   assert.equal(worldRoadTo(world, `The road to ${to.name}`)?.id, to.id);
   assert.equal(worldRoadTo(world, `The Highway toward the ${to.name}, at dusk`)?.id, to.id);
   assert.equal(worldRoadTo(world, `${to.name} market`), undefined, "in the town, not on the way to it");
+  // a land's name leads to a town of that land (Sonnet captain playtest, 2026-12-26)
+  const land = world.places.find((place) => place.id === to.parentId)!;
+  assert.equal(land.rank, undefined);
+  const there = worldRoadTo(world, `The road to ${land.name}`);
+  assert.equal(there?.parentId, land.id);
   // a halt on the road has a name of its own; a town reached after it ends the road
   const told = (...names: string[]) => names.map((name) => `[place: name="${name}" result="ok"]`).join(" and then ");
   const road = `The road to ${to.name}`;

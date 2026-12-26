@@ -464,17 +464,30 @@ export function worldRoute(
   return { path, legs, days: roundDays(days.get(toId)!) };
 }
 
-/** The settlement a told place is on the way to ("the road to Mile Forty"), or nothing. */
+/** The settlement a told place is on the way to ("the road to Mile Forty"), or nothing. A land's own name leads to the
+ *  settlement nearest its middle (Sonnet captain playtest, 2026-12-26: two days on "The road to Kestrimoor", a
+ *  march, and the map kept the party in the capital). */
 export function worldRoadTo(world: CompiledWorld, told: string): WorldPlace | undefined {
   const name = wordsIn(told);
-  return world.places.find(
-    (place) =>
-      place.rank !== undefined &&
-      ["to", "toward", "towards", "into", "for", "short of", "outside", "before"].some(
-        (word) =>
-          name.includes(` ${word}${wordsIn(place.name)}`) || name.includes(` ${word} the${wordsIn(place.name)}`),
-      ),
-  );
+  const leads = (place: WorldPlace) =>
+    ["to", "toward", "towards", "into", "for", "short of", "outside", "before"].some(
+      (word) => name.includes(` ${word}${wordsIn(place.name)}`) || name.includes(` ${word} the${wordsIn(place.name)}`),
+    );
+  const town = world.places.find((place) => place.rank !== undefined && leads(place));
+  if (town) return town;
+  const within = (place: WorldPlace, land: WorldPlace) => {
+    for (let up: WorldPlace | undefined = place; up; up = world.places.find((each) => each.id === up!.parentId))
+      if (up.id === land.id) return true;
+    return false;
+  };
+  for (const land of world.places.filter((place) => place.rank === undefined && leads(place))) {
+    const far = (place: WorldPlace) => Math.hypot(place.at.x - land.at.x, place.at.y - land.at.y);
+    const [nearest] = world.places
+      .filter((place) => place.rank !== undefined && within(place, land))
+      .sort((one, other) => far(one) - far(other));
+    if (nearest) return nearest;
+  }
+  return undefined;
 }
 
 /** The road a reply leaves the party on: the last place it told that is one, when no settlement was reached after it.

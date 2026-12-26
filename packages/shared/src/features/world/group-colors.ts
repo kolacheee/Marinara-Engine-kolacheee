@@ -251,8 +251,12 @@ export function worldGroupColors(
   const own = all.get(bare(name));
   if (own || !present) return own;
   const added = present.groups.find((group) => bare(group.name) === bare(name));
+  // an employer the setup named and the world does not list (Sonnet captain playtest, 2026-12-26: the Border Guard)
+  const served = present.service?.find((each) => bare(each.group) === bare(name));
   const wear =
-    (added && wearOf(game, added.kind, added.name)) || (worldWarNow(present)?.sides.includes(name) ? "uniform" : null);
+    (added && wearOf(game, added.kind, added.name)) ||
+    (served && (wearOf(game, served.role, served.group) ?? (served.unit && !today(game) ? "uniform" : null))) ||
+    (worldWarNow(present)?.sides.includes(name) ? "uniform" : null);
   if (!wear) return undefined;
   const taken = new Map(
     [...all].map(([who, { words }]) => [who, words.split(" and ") as unknown as readonly [string, string]]),
