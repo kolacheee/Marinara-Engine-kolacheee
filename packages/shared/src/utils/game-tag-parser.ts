@@ -366,6 +366,8 @@ function extractChoicesTags(text: string): { contents: string[]; remaining: stri
       if (char === '"') quoted = !quoted;
       else if (char === "\u201c") quoted = true;
       else if (char === "\u201d") quoted = false;
+      // An odd quote (speech inside a choice) never runs on into the next line.
+      else if (quoted && char === "\n") break;
       else if (quoted) continue;
       else if (char === "[") depth++;
       else if (char === "]" && --depth === 0) {
@@ -375,9 +377,12 @@ function extractChoicesTags(text: string): { contents: string[]; remaining: stri
     }
     let close = end;
     if (end === -1) {
-      // Never closed: the choices run to the end of the line.
+      // Never closed, or closed inside an odd quote: the choices run to the line's last bracket, else to its end.
       const lineEnd = text.indexOf("\n", index);
       close = lineEnd === -1 ? text.length : lineEnd;
+      const last = text.lastIndexOf("]", close - 1);
+      const inside = text.slice(index + prefix.length, last);
+      if (last > index && inside.split("[").length === inside.split("]").length) end = last;
     }
     contents.push(text.slice(index + prefix.length, end === -1 ? close : end).trim());
     chunks.push(text.slice(from, index));
@@ -712,7 +717,8 @@ export function parseGmTags(content: string, options: { lastState?: boolean } = 
       const choices = raw
         .split("|")
         .map((c) => c.trim().replace(/^["'\u201c\u2018]|["'\u201d\u2019]$/g, ""))
-        .filter((c) => c.length > 0);
+        // a stray quote or bracket is no choice (Sonnet Fate playtest, 2026-12-26)
+        .filter((c) => /[\p{L}\p{N}]/u.test(c));
       if (choices.length > 0) result.choices = choices;
     }
     text = remaining;

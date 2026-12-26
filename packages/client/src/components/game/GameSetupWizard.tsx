@@ -5251,6 +5251,13 @@ function GameSetupWizardInner({
         </OvRow>
       )}
       {multiplayerRoster}
+      {activeRuleset && (
+        <GameSetupRulesetSheetStatus
+          ruleset={activeRuleset}
+          partyCharacterIds={partyCharacterIds}
+          personaId={personaId}
+        />
+      )}
       {!multiplayerPlayers && <MultiplayerPrepareButton chatId={activeChatId} />}
     </SetupSection>
   );
@@ -5433,13 +5440,6 @@ function GameSetupWizardInner({
             <CharacterSelect kind="character" allowNone value={gmCharacterId} onChange={setGmCharacterId} />
           </div>
         </OvRow>
-      )}
-      {activeRuleset && (
-        <GameSetupRulesetSheetStatus
-          ruleset={activeRuleset}
-          partyCharacterIds={partyCharacterIds}
-          personaId={personaId}
-        />
       )}
       <div className="ov-gsp space-y-4">
         <GameSetupGmIntro

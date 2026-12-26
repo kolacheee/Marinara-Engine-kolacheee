@@ -17,6 +17,11 @@ const cases: Array<{ text: string; choices: string[] }> = [
   { text: `Rain.\n[choices: “Read the [sign]” | “Run”]`, choices: ["Read the [sign]", "Run"] },
   // Never closed.
   { text: `The end of the turn.\n[choices: "Fight" | "Flee"`, choices: ["Fight", "Flee"] },
+  // Speech in odd quotes inside a choice: nothing of the tag is left over as a choice of its own.
+  {
+    text: `Rain.\n[choices: "Ask about the letter" | "Say "I know him" | "Leave" | "]\n"Well?" she says.`,
+    choices: ["Ask about the letter", `Say "I know him`, "Leave"],
+  },
 ];
 for (const { text, choices } of cases) {
   assert.deepEqual(parseGmTags(text).choices, choices, text);

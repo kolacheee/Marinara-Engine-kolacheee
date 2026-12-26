@@ -9,6 +9,7 @@ import { worldCast } from "./people.js";
 import { worldCityQuarters } from "./real-cities.js";
 import { worldTownHd2dSpec } from "./town-hd2d.js";
 import { worldStream } from "./compile.js";
+import { escapeRegExp } from "../../utils/escape-regexp.js";
 
 /** Whether a rule is for this sheet. */
 export const worldRuleFor = (who: RulesetWorldWho, fields: Readonly<Record<string, unknown>>): boolean =>
@@ -210,11 +211,10 @@ export function worldCourt(
   };
 }
 
-const plainly = (words: string) => words.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 /** Whether somebody is said to hold an office: "Sheriff of Chicago", "the city's Seneschal", and not the Prince's
  *  driver or somebody who answers to the Prince. */
 function worldHoldsOffice(title: string, said: string): boolean {
-  const word = plainly(title);
+  const word = escapeRegExp(title);
   const first = said.split(/(?<=[.!?])\s+/u)[0] ?? "";
   return new RegExp(
     `(?<!\\b(?:to|for|by|with|under|from|against|serves|former|once|late|ex|of)[\\s-]+(?:the\\s+)?(?:[\\p{L}'’-]+\\s+)?)\\b${word}\\b(?!['’]s|\\s+\\p{Lu}[\\p{L}]+['’]s)`,
@@ -226,12 +226,12 @@ function worldHoldsOffice(title: string, said: string): boolean {
  *  Lantry" with "Marcus Lantry" elsewhere. */
 export function worldOfficeNamed(title: string, words: string): string | undefined {
   const name = "\\p{Lu}[\\p{L}'’-]+(?:\\s+(?:(?:de|van|von|du|da|la)\\s+)?\\p{Lu}[\\p{L}'’-]+){0,2}";
-  const said = [...words.matchAll(new RegExp(`\\b${plainly(title)}\\s+(${name})`, "gu"))].map((match) =>
+  const said = [...words.matchAll(new RegExp(`\\b${escapeRegExp(title)}\\s+(${name})`, "gu"))].map((match) =>
     match[1]!.replace(/['’]s$/u, ""),
   );
   const fullest = said.sort((a, b) => b.split(" ").length - a.split(" ").length)[0];
   if (!fullest || fullest.includes(" ")) return fullest;
-  const whole = new RegExp(`(?<!\\p{L})(\\p{Lu}\\p{Ll}[\\p{L}'’-]*)\\s+${plainly(fullest)}\\b`, "gu");
+  const whole = new RegExp(`(?<!\\p{L})(\\p{Lu}\\p{Ll}[\\p{L}'’-]*)\\s+${escapeRegExp(fullest)}\\b`, "gu");
   const first = [...words.matchAll(whole)]
     .map((match) => match[1]!)
     .find(
@@ -256,14 +256,15 @@ export function worldCourtAsTold(
   },
 ): WorldCourt {
   const taken = new Set(Object.values(told.offices ?? {}).map((name) => name.toLowerCase()));
-  const strip = (name: string, title: string) => name.replace(new RegExp(`^${plainly(title)}\\s+`, "iu"), "").trim();
+  const strip = (name: string, title: string) =>
+    name.replace(new RegExp(`^${escapeRegExp(title)}\\s+`, "iu"), "").trim();
   const holder = <T extends { name: string; title: string; house?: string }>(one: T): T => {
     const named = Object.entries(told.offices ?? {}).find(([title]) => title.toLowerCase() === one.title.toLowerCase());
     const person = told.people?.find((each) =>
       named
         ? each.name.toLowerCase() === named[1].toLowerCase()
         : !taken.has(each.name.toLowerCase()) &&
-          (new RegExp(`^${plainly(one.title)}\\s`, "iu").test(each.name) ||
+          (new RegExp(`^${escapeRegExp(one.title)}\\s`, "iu").test(each.name) ||
             [each.role, each.description].some((words) => words && worldHoldsOffice(one.title, words))),
     );
     const name = named?.[1] ?? person?.name ?? (told.words ? worldOfficeNamed(one.title, told.words) : undefined);
@@ -271,7 +272,7 @@ export function worldCourtAsTold(
     taken.add(name.toLowerCase());
     const { house: _drawn, ...rest } = one;
     const house = told.houses?.find((each) =>
-      new RegExp(`\\b${plainly(each)}\\b`, "iu").test(`${person?.role ?? ""} ${person?.description ?? ""}`),
+      new RegExp(`\\b${escapeRegExp(each)}\\b`, "iu").test(`${person?.role ?? ""} ${person?.description ?? ""}`),
     );
     return { ...rest, name: strip(name, one.title), ...(house ? { house } : {}) } as T;
   };

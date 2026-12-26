@@ -1,11 +1,11 @@
 // The Rules choice of the Game setup wizard: Marinara's own rules, or one installed ruleset. The
 // choice is made once, for a new game, and is independent of combat presentation. The Party step,
 // where the persona and the party are picked, shows GameSetupRulesetSheetStatus: which members
-// already have a sheet for the chosen ruleset. A member without one starts the game on a blank
-// sheet, never on invented numbers.
+// already have a sheet for the chosen ruleset, with a button to make or change it. A member without
+// one starts the game on a blank sheet, never on invented numbers.
 import { withChatPersona, mergeCardsById } from "../../lib/chat-cards";
 import { useCardsByIds } from "../../hooks/use-chat-cards";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import {
   normalizeCharacterLookupName,
@@ -22,6 +22,7 @@ import { useOverhaulLook } from "../../stores/overhaul.store";
 import { openLibrarySection } from "../overhaul/library-navigation";
 import { cn } from "../../lib/utils";
 import { Checkbox } from "../ui/Checkbox";
+import { GameSetupSheetModal, type SetupSheetMember } from "./GameSetupSheetModal";
 
 function readRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value === "string") {
@@ -62,6 +63,8 @@ export function GameSetupRulesetSheetStatus({
   );
   const personas = useMemo(() => withChatPersona(libraryPersonas, chatPersona), [libraryPersonas, chatPersona]);
 
+  const [editing, setEditing] = useState<SetupSheetMember | null>(null);
+
   const members = useMemo(() => {
     const rulesetId = ruleset.definition.id;
     // Setup keeps ONE stored sheet per normalized name, the way it matches generated cards: each
@@ -69,24 +72,35 @@ export function GameSetupRulesetSheetStatus({
     // persona is the player. The rows read that same map, so two members who share a name show
     // what the game will really copy for that name.
     const storedByName = new Map<string, unknown>();
-    const rows: Array<{ key: string; name: string }> = [];
+    const rows: Array<Omit<SetupSheetMember, "envelope">> = [];
     const persona = personas?.find((entry) => entry.id === personaId);
-    if (persona) rows.push({ key: `persona:${persona.id}`, name: persona.name });
+    const personaStats = readRecord(persona?.personaStats) ?? {};
+    const personaSheets = readRecord(personaStats.rulesetSheets) ?? {};
+    if (persona) {
+      rows.push({ id: persona.id, kind: "persona", name: persona.name, sheets: personaSheets, stats: personaStats });
+    }
     for (const id of partyCharacterIds) {
       const row = (characters as Array<{ id?: unknown; data?: unknown }> | undefined)?.find((entry) => entry.id === id);
       const data = readRecord(row?.data);
       if (!data) continue;
       const name = typeof data.name === "string" ? data.name : id;
-      rows.push({ key: `character:${id}`, name });
-      const sheet = readRecord(readRecord(data.extensions)?.rulesetSheets)?.[rulesetId];
+      const sheets = readRecord(readRecord(data.extensions)?.rulesetSheets) ?? {};
+      rows.push({ id, kind: "character", name, sheets, stats: {} });
+      const sheet = sheets[rulesetId];
       if (sheet) storedByName.set(normalizeCharacterLookupName(name), sheet);
     }
-    const personaSheet = readRecord(readRecord(persona?.personaStats)?.rulesetSheets)?.[rulesetId];
+    const personaSheet = personaSheets[rulesetId];
     if (persona && personaSheet) storedByName.set(normalizeCharacterLookupName(persona.name), personaSheet);
-    return rows.map((row) => ({
-      ...row,
-      hasSheet: readsAsSheet(storedByName.get(normalizeCharacterLookupName(row.name))),
-    }));
+    return rows.map((row) => {
+      const own = rulesetSheetEnvelopeSchema.safeParse(row.sheets[rulesetId]);
+      return {
+        ...row,
+        envelope: own.success ? own.data : null,
+        // A stored sheet this version can't read is left as it is, never written over from here.
+        unreadable: !own.success && Object.hasOwn(row.sheets, rulesetId),
+        hasSheet: readsAsSheet(storedByName.get(normalizeCharacterLookupName(row.name))),
+      };
+    });
   }, [ruleset, characters, personas, partyCharacterIds, personaId]);
 
   if (members.length === 0) return null;
@@ -97,17 +111,27 @@ export function GameSetupRulesetSheetStatus({
       </span>
       <ul className="space-y-1">
         {members.map((member) => (
-          <li key={member.key} className="flex items-center justify-between gap-2">
-            <span className="min-w-0 truncate text-[var(--foreground)]">{member.name}</span>
+          <li key={`${member.kind}:${member.id}`} className="flex items-center justify-between gap-2">
+            <span className="min-w-0 flex-1 truncate text-[var(--foreground)]">{member.name}</span>
             <span className="shrink-0 text-[var(--muted-foreground)]">
               {member.hasSheet ? t("game.ruleset.setup.hasSheet") : t("game.ruleset.setup.blankSheet")}
             </span>
+            {!member.unreadable && (
+              <button
+                type="button"
+                onClick={() => setEditing(member)}
+                className="shrink-0 rounded-lg border border-[var(--border)] px-2 py-1 text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+              >
+                {member.envelope ? t("game.ruleset.setup.editSheet") : t("game.ruleset.setup.makeSheet")}
+              </button>
+            )}
           </li>
         ))}
       </ul>
       {members.some((member) => !member.hasSheet) && (
         <p className="text-[var(--muted-foreground)]">{t("game.ruleset.setup.blankSheetHint")}</p>
       )}
+      {editing && <GameSetupSheetModal member={editing} ruleset={ruleset} onClose={() => setEditing(null)} />}
     </div>
   );
 }
