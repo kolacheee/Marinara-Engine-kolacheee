@@ -17,6 +17,7 @@ import {
   readGameDungeonSiteTags,
   rulesetDungeonCast,
   rulesetDungeonFoes,
+  rulesetSiteLord,
   rulesetToldFoes,
   worldRulesetFoeLines,
   worldRulesetToldLines,
@@ -76,6 +77,39 @@ assert.ok(creatures.length > worldWildCreatures(entries).length || creatures.len
   assert.equal(cast.leader.label, "Knight", "the strongest of the place is at its heart");
 }
 const known = new Set(creatures.map((one) => one.ref));
+
+// The monster the story put in a place leads it (Sonnet Old-School playtest, 2026-12-26: a wight told, skeletons met).
+{
+  const band = { low: 6, high: 12 };
+  const site = dungeonSiteFor({ setId: "crypt", name: "Thornley Barrow", setting: "high_fantasy", band, seed: 41 })!;
+  const source = { definition, creatures, partySize: 3, difficulty: "normal" };
+  const own = rulesetDungeonCast(source, site, 41)!;
+  const other = creatures.find(
+    (one) =>
+      one.ref !== own.leader.ref &&
+      one.ref !== own.holder.ref &&
+      rulesetSiteLord(source, site, "Thornley Barrow", [`A ${one.label} walks in Thornley Barrow. The ${one.label}!`]),
+  )!;
+  assert.ok(other, "a creature named twice beside the place is the one there");
+  const told = (text: string) => rulesetSiteLord(source, site, "Thornley Barrow", [text]);
+  assert.equal(
+    told(`A ${other.label} walks in Thornley Barrow, they say. That ${other.label} took two men.`),
+    other.ref,
+  );
+  assert.equal(
+    told(`A ${other.label} was seen at Thornley Barrow once.`),
+    undefined,
+    "a mention in passing is not enough",
+  );
+  assert.equal(
+    told(`The inn is warm. The ${other.label} on its sign grins. The ${other.label} was painted by Ned.`),
+    undefined,
+    "nor is one told of somewhere else",
+  );
+  const cast = rulesetDungeonCast(source, site, 41, other.ref)!;
+  assert.equal(cast.leader.ref, other.ref);
+  assert.equal(cast.holder.ref, own.holder.ref, "the others there stay as they were");
+}
 
 for (const [setId, band] of [
   ["cave", { low: 1, high: 4 }],

@@ -66,6 +66,39 @@ try {
     ),
     ["Warming tonic: no-source", "Page of the vigil litany: no-source", "Grave spade: ok"],
   );
+  // Paid for by hand in the same reply, it was bought, whoever carries it; for a trifle it was not (Sonnet
+  // Old-School playtest, 2026-12-26: 2 gold paid, the flask refused in a companion's bag).
+  {
+    const coin = gm.coinNamed!(gm.coins![0]!.name)!.coin;
+    const purse: GameInventoryStack[] = [{ id: "st-coin", name: coin.name, item: coin.item, quantity: 500 }];
+    const market = {
+      quote: ({ item }: { item: string }) => ({
+        ok: true as const,
+        item: "kit/warming-tonic",
+        name: item,
+        service: false,
+        family: gm.coinNamed!(coin.name)!.family,
+        owed: 20 * coin.value,
+        price: "20",
+        level: "town",
+      }),
+    };
+    const paid = (count: number) =>
+      readResolvedInventoryTags(
+        applyGameInventoryTags(
+          `[inventory: action="pay" item="${coin.name}" count="${count}"] [inventory: action="add" item="Warming tonic" who="Bo"]`,
+          purse,
+          party,
+          undefined,
+          gm,
+          undefined,
+          undefined,
+          market as never,
+        ).content,
+      ).map((answer) => `${answer.item}: ${answer.ok ? "ok" : answer.reason}`);
+    assert.deepEqual(paid(15), [`${coin.name}: ok`, "Warming tonic: ok"]);
+    assert.deepEqual(paid(2), [`${coin.name}: ok`, "Warming tonic: no-source"]);
+  }
   // More of one already held is no different.
   const held: GameInventoryStack[] = [
     { id: "st-tonic", name: "Warming tonic", item: "kit/warming-tonic", quantity: 1, holder: "Ada" },

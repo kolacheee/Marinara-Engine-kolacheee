@@ -13366,6 +13366,8 @@ function GameSurfaceComponent({
         // What dropped is already in the bags, so the Game Master narrates it and never adds it again.
         if (lootText) recapLines.push(`${GAME_LOOT_GIVEN_LINE}${lootText}`);
         if (leftText) recapLines.push(`Left behind (nobody could carry it): ${leftText}`);
+        // Eighteen electrum lay in a bag and nobody was told where they came from (Sonnet Old-School playtest, 2026-12-26).
+        if (lootText) recapLines.push("Tell in this reply what of it they find and where: on the beaten, or by them.");
         // The Game Master's alone: the Combat Result card leaves it out.
         if (outcome === "defeat" && !onTerms)
           recapLines.push(

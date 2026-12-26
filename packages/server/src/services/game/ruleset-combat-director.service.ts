@@ -6301,9 +6301,42 @@ function rulesetCandidatesFrom(
         const holds = rulesetEffectWorth(definition, combat, encounter, actor, fallingAction, target);
         if (holds === 0 && !rulesetLingeringHarm(definition, combat, encounter, actor, fallingAction, target)) continue;
         const odds = ally ? 1 : chance * rulesetFairOdds(candidate, price, fallingAction, chance);
-        candidate.setup = (holds ?? 0.4) * odds;
-        const denied = rulesetDeniedHarm(definition, combat, encounter, actor, fallingAction, target) * odds;
-        const lingers = rulesetLingeringHarm(definition, combat, encounter, actor, fallingAction, target) * odds;
+        // As many more of the other side as it may take, those it does most to first, and with a pool
+        // of health to spend only as many as an average one reaches (a cleric turned one skeleton of three).
+        const others =
+          spreads && !ally && !lands
+            ? legal
+                .filter((id) => id !== targetId)
+                .map((id) => rulesetCombatant(encounter, id))
+                .filter((other): other is RulesetCombatant => !!other && other.side !== actor.side && !other.down)
+                .map((other) => ({
+                  other,
+                  worth: rulesetEffectWorth(definition, combat, encounter, actor, fallingAction, other) ?? 0.4,
+                  denied: rulesetDeniedHarm(definition, combat, encounter, actor, fallingAction, other),
+                  lingers: rulesetLingeringHarm(definition, combat, encounter, actor, fallingAction, other),
+                }))
+                .filter((one) => one.worth + one.denied + one.lingers > 0)
+                .sort((one, two) => two.worth + two.denied + two.lingers - (one.worth + one.denied + one.lingers))
+                .slice(0, option.targets.count - 1)
+            : [];
+        if (others.length) candidate.action.choice.targetIds = [targetId, ...others.map((one) => one.other.id)];
+        const reached = others.length
+          ? rulesetPoolReaches(
+              definition,
+              combat,
+              actor,
+              fallingAction,
+              [target, ...others.map((one) => one.other)],
+              way.payWith,
+            )
+          : [target];
+        const taken = others.filter((one) => reached.includes(one.other));
+        const more = (key: "worth" | "denied" | "lingers") => taken.reduce((sum, one) => sum + one[key], 0);
+        candidate.setup = ((holds ?? 0.4) + more("worth")) * odds;
+        const denied =
+          (rulesetDeniedHarm(definition, combat, encounter, actor, fallingAction, target) + more("denied")) * odds;
+        const lingers =
+          (rulesetLingeringHarm(definition, combat, encounter, actor, fallingAction, target) + more("lingers")) * odds;
         if (lingers > 0) candidate.damage = (candidate.damage ?? 0) + lingers;
         const combo = rulesetFollowUpWorth(definition, combat, encounter, actor, fallingAction, target) * odds;
         if (denied + combo > 0) {

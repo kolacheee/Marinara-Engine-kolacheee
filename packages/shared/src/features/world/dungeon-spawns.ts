@@ -563,6 +563,15 @@ export const gameDungeonSiteStateSchema = z
     fate: z.enum(DUNGEON_SITE_FATES).optional(),
     /** Area keys (dungeonAreaKey: "5" on the first floor, "2:5" below) to the day each was cleared. */
     cleared: z.record(z.string().regex(/^(\d:)?\d{1,2}$/u), z.number().int().min(0)).default({}),
+    /** The creature of the game's ruleset the story put here before the party came ("catalog/entry"): it is the
+     *  leader in the heart (ruleset-dungeon.ts, `rulesetSiteLord`). */
+    lord: z.string().max(200).optional(),
+    /** Some of who lives here, met on their way through an area that had nobody (`dungeonWanderers`): where, and
+     *  the game day of it. Once a day in a site. */
+    wander: z
+      .object({ area: z.string().max(8), day: z.number().int().min(0), beaten: z.literal(true).optional() })
+      .strict()
+      .optional(),
     /** The heart's leader is dead and stays dead. */
     leaderDead: z.literal(true).optional(),
     /** The holders are gone for good (owner 2026-11-13): people who lost their chief, or driven out by the
@@ -726,6 +735,11 @@ export function dungeonAreaFoesNow(
   const cleared = state.cleared[area.key];
   const squat = (why: string) =>
     squatRoster(site, setting, area.level, marinaraRandom(`${area.key}:${why}:${site.holder}`));
+  // On their way through: gone again tomorrow, or once the party has beaten them.
+  if (state.wander?.area === area.key && state.wander.day === today && !state.wander.beaten)
+    return state.displaced
+      ? squat(`wander:${today}`)
+      : fitted(setting, area.level, group(site.holder, "standard", area.level, 1 + (today % 2)), "normal");
   if (area.role === "heart") return cleared === undefined && !state.leaderDead && !state.displaced ? area.foes : [];
   if (cleared === undefined) {
     if (area.role !== "guard" || !state.displaced) return area.foes;
@@ -735,6 +749,32 @@ export function dungeonAreaFoesNow(
   if (today < cleared + DUNGEON_REFILL_DAYS) return [];
   if (area.role === "guard" && !state.displaced) return area.foes;
   return squat(`refill:${cleared}`);
+}
+
+/** How likely a walk into an area with nobody in it is to meet some of who lives in the place. */
+const WANDER_CHANCE = 1 / 12;
+
+/**
+ * Those who hold a place do not all stand at their posts: walking into an area that has nobody, the party may meet a
+ * few of them on their way, or of the squatters once the holders are gone (Sonnet Old-School playtest, 2026-12-26:
+ * a barrow in which nothing ever moved). At most once a day, never at the way in nor where it is safe to rest, and
+ * never in a place already won. The state with them in it, or null.
+ */
+export function dungeonWanderers(
+  area: DungeonArea,
+  areas: readonly DungeonArea[],
+  site: DungeonSite,
+  setting: MarinaraBestiarySetting,
+  state: GameDungeonSiteState,
+  today: number,
+  roll: number,
+): GameDungeonSiteState | null {
+  if (roll >= WANDER_CHANCE || state.wander?.day === today || state.leaderDead) return null;
+  if (area.role === "entry" || area.role === "rest" || area.role === "heart") return null;
+  if (dungeonAreaFoesNow(area, site, setting, state, today).length) return null;
+  // Somebody has to be left to come.
+  if (!areas.some((one) => dungeonAreaFoesNow(one, site, setting, state, today).length)) return null;
+  return { ...state, wander: { area: area.key, day: today } };
 }
 
 /** A site's state after the party won the fight in an area: cleared that day, and a heart's leader dead,
@@ -749,6 +789,7 @@ export function dungeonSiteAfterWin(
   return {
     ...state,
     cleared: { ...state.cleared, [area.key]: today },
+    ...(state.wander?.area === area.key ? { wander: { ...state.wander, beaten: true as const } } : {}),
     ...(heart ? { leaderDead: true as const } : {}),
     ...(heart && dungeonHoldersScatter(site)
       ? { displaced: true as const }

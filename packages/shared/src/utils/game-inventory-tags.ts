@@ -428,6 +428,10 @@ export function applyGameInventoryTags(
   // with money they did not have, and is refused too (tools came into
   // a bag after "cannot-afford").
   const unpaid = new Set<string>();
+  // What this reply has paid so far by hand, in the smallest coin: goods a use spends that it then adds were
+  // bought with it, whoever carries them (2 gold paid for a flask of oil by one, the
+  // flask refused in another's bag, and the gold gone).
+  let paidByHand = 0;
   // The checks this reply failed, where they sit and whose they are: what that bag then adds with no
   // `source` was made or found on a roll it lost, and is refused (a
   // pouch came out of a failed leatherworking check written before its roll).
@@ -548,7 +552,12 @@ export function applyGameInventoryTags(
           // "from the captain's belt", added from nowhere, then healed).
           const adds = invented?.item ?? gameInventoryAddedItem(current, item, who.bag?.holder, rules)?.item;
           if (adds && rules?.sourcedOnly?.(adds) && !requests[tagIndex]?.story) {
-            return serializeInventoryTag(shown, { ok: false, reason: "no-source" });
+            const price =
+              paidByHand > 0 && market ? market.quote({ item, count: request.count, stacks: current }) : undefined;
+            // Half its price will do, as a bargain struck in the story.
+            if (!price?.ok || price.held || price.owed > paidByHand * 2)
+              return serializeInventoryTag(shown, { ok: false, reason: "no-source" });
+            paidByHand = Math.max(0, paidByHand - price.owed);
           }
           return addAnswered(item, ref, request.count, request.who, who.bag, note, "add", request.lasts);
         }
@@ -654,6 +663,7 @@ export function applyGameInventoryTags(
             return serializeInventoryTag(answered, { ok: false, reason: paid.reason });
           }
           current = paid.stacks;
+          paidByHand += owed * coin.value;
           // The journal says what was spent and what came back as change.
           journal.push(
             ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),

@@ -351,6 +351,7 @@ import {
 } from "@marinara-engine/shared";
 import {
   dungeonPlanContext,
+  dungeonSiteAsTold,
   dungeonSiteHere,
   gameDay,
   gamePartyLevel,
@@ -6451,12 +6452,19 @@ export function createGenerationRunner(
                 })
               : null;
             // Its band is set the first time the party is there, and kept: it never moves after.
-            if (here?.fresh)
+            // So is the creature the story put there, named before anything in it has fallen.
+            const untold =
+              !!here && !here.state.lord && !here.state.leaderDead && !Object.keys(here.state.cleared).length;
+            if (here && untold) here.state = await dungeonSiteAsTold(chatMeta, here, (await promptRepliesAll()).all);
+            if (here && (here.fresh || (untold && here.state.lord)))
               await chats.patchMetadata(
                 input.chatId,
                 (stored) => {
                   const sites = gameDungeonSitesFromMetadata(stored);
-                  return sites[here.key] ? {} : { gameDungeonSites: gameDungeonSitesWith(sites, here.key, here.state) };
+                  const kept = sites[here.key];
+                  if (kept && (kept.lord || !here.state.lord)) return {};
+                  const state = kept ? { ...kept, lord: here.state.lord } : here.state;
+                  return { gameDungeonSites: gameDungeonSitesWith(sites, here.key, state) };
                 },
                 { touchUpdatedAt: false },
               );

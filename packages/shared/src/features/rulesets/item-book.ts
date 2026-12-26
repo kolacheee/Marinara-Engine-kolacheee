@@ -1359,7 +1359,12 @@ export function rulesetItemBook(
   for (const family of definition.items?.currencies ?? []) {
     const members = family.units
       .filter((unit) => left.has(unit.id))
-      .map((unit) => ({ item: gameInventoryCoinRef(unit.id), name: unit.label, value: unit.value }))
+      .map((unit) => ({
+        item: gameInventoryCoinRef(unit.id),
+        name: unit.label,
+        value: unit.value,
+        ...(unit.one ? { one: unit.one } : {}),
+      }))
       .sort((a, b) => b.value - a.value);
     for (const unit of family.units) {
       const read: RulesetItemBookEntry = {

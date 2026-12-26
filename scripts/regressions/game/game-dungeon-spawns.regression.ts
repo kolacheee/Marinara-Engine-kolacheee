@@ -55,6 +55,7 @@ import {
   dungeonSiteFor,
   dungeonSiteOrigin,
   dungeonSpawnPromptText,
+  dungeonWanderers,
   gameDungeonSiteStateSchema,
   dungeonAreaNumberAt as dungeonAreaNumberAtCell,
   readGameDungeonSiteTags,
@@ -233,6 +234,32 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
     const caveHeart = caveAreas.find((area) => area.role === "heart")!;
     const beaten = dungeonSiteAfterWin(gameDungeonSiteStateSchema.parse({ band: den.band }), den, caveHeart, 1);
     assert.ok(beaten.leaderDead && !beaten.displaced, `${den.holder} breed back`);
+    // Some of them pass through an area with nobody in it: once a day, never where it is safe, gone when beaten.
+    const fresh = gameDungeonSiteStateSchema.parse({ band: den.band });
+    const through = (id: string, now = fresh, roll = 0) =>
+      dungeonWanderers(
+        caveAreas.find((area) => area.role === id)!,
+        caveAreas,
+        den,
+        "high_fantasy",
+        now,
+        4,
+        roll,
+      );
+    const bare = caveAreas.find((area) => area.role === "empty");
+    if (bare) {
+      const met = through("empty")!;
+      assert.ok(gameDungeonSiteStateSchema.safeParse(met).success);
+      const foes = dungeonAreaFoesNow(bare, den, "high_fantasy", met, 4);
+      assert.ok(foes.length && foes.every((foe) => foe.familyId === den.holder), "who lives there comes through");
+      assert.equal(dungeonAreaFoesNow(bare, den, "high_fantasy", met, 5).length, 0, "gone the day after");
+      const won = dungeonSiteAfterWin(met, den, bare, 4);
+      assert.equal(dungeonAreaFoesNow(bare, den, "high_fantasy", won, 4).length, 0);
+      assert.equal(through("empty", won), null, "once a day");
+      assert.equal(through("empty", fresh, 0.5), null, "and seldom");
+      assert.equal(through("empty", { ...fresh, leaderDead: true }), null, "never in a place already won");
+    }
+    assert.equal(through("entry"), null);
     const post = caveAreas.find((area) => area.role === "guard");
     if (post) {
       const cleared = dungeonSiteAfterWin(beaten, den, post, 1);

@@ -153,7 +153,7 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
     .find((field) => field?.type === "number" && /^(?:xp|exp|experience)\b/iu.test(`${field.id} ${field.label}`));
   if (earned && summary.outcome === "victory" && summary.enemies.length > 0)
     lines.push(
-      `Experience: this win earns ${earned.label} by the ruleset's own rules. Give it in this reply, to each party member who fought, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
+      `Experience: this win earns ${earned.label} by the ruleset's own rules, for the beaten and, where those rules count it, for the treasure found. Give it in this reply, to each party member who fought, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
     );
   // A dying kept as a number goes on once the fight is over, by checks the Game Master runs.
   const fading = members.filter((member) => !member.dead && (member.dyingValue?.dying ?? 0) > 0);

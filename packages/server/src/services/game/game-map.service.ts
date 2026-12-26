@@ -23,6 +23,11 @@ import {
   gameDungeonPlannedMap,
   gameDungeonSeed,
   gameDungeonSiteMap,
+  dungeonAreaNumberAt,
+  dungeonWanderers,
+  gameDungeonSitesFromMetadata,
+  gameDungeonSitesWith,
+  type GameDungeonSiteState,
   gameDungeonWalkFromMetadata,
   gameRouteMapBindingSchema,
   gameRouteMapEnterBodySchema,
@@ -483,6 +488,7 @@ export function createGamePlaces(db: DB) {
     let path: Array<{ x: number; y: number }> | null = null;
     let minutes = 0;
     let met: { area: number; name: string } | undefined;
+    let wandering: { key: string; state: GameDungeonSiteState } | undefined;
     let walk: GameDungeonWalk | undefined;
     let time: GameTime | undefined;
     let map: GameDungeonMap | undefined;
@@ -508,7 +514,23 @@ export function createGamePlaces(db: DB) {
       // Into a room where foes are: they catch the party on its first step inside (not in the room it set
       // out from, which it may have fled a fight in).
       if (here && here.key && here.map.id === kept.id) {
-        const caught = dungeonCatchOnPath(here, kept, path, gameDay(fresh));
+        let caught = dungeonCatchOnPath(here, kept, path, gameDay(fresh));
+        // Nobody on the way: some of who lives here may come through where the walk ends.
+        const end = dungeonAreaNumberAt(kept, path.at(-1)!);
+        const area = here.areas.find((each) => each.area === end);
+        if (!caught && !kept.road && area && end !== dungeonAreaNumberAt(kept, kept.at)) {
+          const state = dungeonWanderers(
+            area,
+            here.areas,
+            here.site,
+            here.setting,
+            gameDungeonSitesFromMetadata(fresh)[here.key] ?? here.state,
+            gameDay(fresh),
+            Math.random(),
+          );
+          caught = state && dungeonCatchOnPath({ ...here, state }, kept, path, gameDay(fresh));
+          if (caught && state) wandering = { key: here.key, state };
+        }
         if (caught) {
           path = path.slice(0, caught.step + 1);
           met = { area: caught.area, name: caught.name };
@@ -519,6 +541,7 @@ export function createGamePlaces(db: DB) {
       path = walked.path;
       // A trap sprung before the foes were reached stops the walk short of them.
       if (met && walked.path.length < path.length) met = undefined;
+      if (!met) wandering = undefined;
       // Close by a hidden way in, the party notices it.
       const found = !met && kept.gate && gameDungeonNoticesGate(kept, path) ? kept.gate : undefined;
       step = {
@@ -559,6 +582,15 @@ export function createGamePlaces(db: DB) {
         gameDungeonMap: map,
         gameDungeonWalk: walk,
         gameTime: time,
+        ...(wandering
+          ? {
+              gameDungeonSites: gameDungeonSitesWith(
+                gameDungeonSitesFromMetadata(fresh),
+                wandering.key,
+                wandering.state,
+              ),
+            }
+          : {}),
         ...(found ? belowFoundPatch(worldBefore, kept, fresh) : {}),
       };
     });

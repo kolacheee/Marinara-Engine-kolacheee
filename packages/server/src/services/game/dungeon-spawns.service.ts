@@ -26,6 +26,7 @@ import {
   normalizeGameDifficulty,
   readMarinaraCardProgression,
   rulesetDungeonCast,
+  rulesetSiteLord,
   rulesetDungeonFoes,
   rulesetToldFoes,
   worldHistory,
@@ -200,6 +201,30 @@ export interface RulesetDungeon {
   foes: (area: DungeonArea, foes: readonly MarinaraEncounterFoe[]) => WorldRulesetEncounter["foes"];
 }
 
+/** What the site's creatures are drawn from. */
+const rulesetDungeonSource = (
+  meta: Record<string, unknown>,
+  bestiary: NonNullable<Awaited<ReturnType<typeof gameRulesetBestiary>>>,
+) => ({
+  definition: bestiary.definition,
+  creatures: bestiary.creatures,
+  partySize: gameRulesetPartySize(meta),
+  difficulty: normalizeGameDifficulty((meta.gameSetupConfig as Record<string, unknown> | undefined)?.difficulty),
+});
+
+/** The state of a site the party has just come to, with the creature the story put there as its leader. */
+export async function dungeonSiteAsTold(
+  meta: Record<string, unknown>,
+  here: DungeonSiteHere,
+  replies: readonly string[],
+): Promise<GameDungeonSiteState> {
+  const bestiary = await gameRulesetBestiary(meta);
+  const lord =
+    bestiary?.creatures.length &&
+    rulesetSiteLord(rulesetDungeonSource(meta, bestiary), here.site, here.map.name, replies);
+  return lord ? { ...here.state, lord } : here.state;
+}
+
 /** The ruleset's own creatures for the site the party is in; null for a game on no ruleset. */
 export async function rulesetDungeon(
   meta: Record<string, unknown>,
@@ -207,15 +232,9 @@ export async function rulesetDungeon(
 ): Promise<RulesetDungeon | null> {
   const bestiary = await gameRulesetBestiary(meta);
   if (!bestiary) return null;
-  const setup = meta.gameSetupConfig as Record<string, unknown> | undefined;
-  const source = {
-    definition: bestiary.definition,
-    creatures: bestiary.creatures,
-    partySize: gameRulesetPartySize(meta),
-    difficulty: normalizeGameDifficulty(setup?.difficulty),
-  };
+  const source = rulesetDungeonSource(meta, bestiary);
   const seed = here.map.siteSeed ?? here.map.seed;
-  const cast = rulesetDungeonCast(source, here.site, seed);
+  const cast = rulesetDungeonCast(source, here.site, seed, here.state.lord);
   if (cast)
     return {
       holder: cast.holder.label,

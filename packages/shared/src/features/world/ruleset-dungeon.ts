@@ -53,6 +53,8 @@ export function rulesetDungeonCast(
   source: RulesetDungeonSource,
   site: DungeonSite,
   seed: string | number,
+  /** Who the story says is in the heart, by its ref. */
+  lord?: string,
 ): RulesetDungeonCast | null {
   const { definition } = source;
   const tiers = definition.combat?.threat?.tiers ?? [];
@@ -84,9 +86,11 @@ export function rulesetDungeonCast(
   // The one in the heart: the strongest of the holder's kind a party of the place's deepest level can meet.
   const like = living.filter((one) => rung(one) > rung(holder) && (!holder.type || one.type === holder.type));
   const leader =
+    known.find((one) => one.ref === lord) ??
     like
       .filter((one) => rulesetFits(source, one, worldWildLevel(definition, site.band.high)))
-      .sort((a, b) => rung(b) - rung(a) || (a.ref < b.ref ? -1 : 1))[0] ?? holder;
+      .sort((a, b) => rung(b) - rung(a) || (a.ref < b.ref ? -1 : 1))[0] ??
+    holder;
   const others = roaming.filter((one) => one.ref !== holder.ref);
   const squatters: WorldWildCreature[] = [];
   for (let turn = 0; turn < 2; turn++) {
@@ -97,6 +101,53 @@ export function rulesetDungeonCast(
     if (one) squatters.push(one);
   }
   return { holder, leader, squatters: squatters.length ? squatters : [holder] };
+}
+
+/** Words of a place's name that many places share. */
+const COMMON_PLACE_WORDS =
+  /^(?:the|old|new|great|little|upper|lower|north|south|east|west|under|crypt|barrow|barrows|tomb|tombs|temple|shrine|keep|castle|tower|manor|house|hall|mine|mines|cave|caves|cavern|caverns|ruin|ruins|ruined|catacomb|catacombs|grave|graves|chapel|abbey|fort|hill|hills|well|road)$/iu;
+
+/** How often the story must have named a creature beside the place for it to be the one there. */
+const LORD_TOLD = 2;
+
+/**
+ * The creature the story has put in a place before the party went in: the one its telling names most beside the
+ * place (a village paid to have a wight laid to rest and found nothing in the barrow but skeletons: Sonnet
+ * Old-School playtest, 2026-12-26). Undefined when it named none, or one no such party could be asked to meet.
+ */
+export function rulesetSiteLord(
+  source: RulesetDungeonSource,
+  site: DungeonSite,
+  name: string,
+  told: readonly string[],
+): string | undefined {
+  const own = name.split(/[^\p{L}'’]+/u).filter((word) => word.length > 3 && !COMMON_PLACE_WORDS.test(word));
+  const escaped = (words: string) => words.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const whole = name.trim().replace(/^the\s+/iu, "");
+  if (!whole) return undefined;
+  const place = new RegExp(`(?<!\\p{L})(?:${[whole, ...own].map(escaped).join("|")})(?!\\p{L})`, "iu");
+  const counts = new Map<WorldWildCreature, number>();
+  const named = source.creatures
+    .filter((one) => one.label.length > 2)
+    .map((one) => ({ one, says: new RegExp(`(?<!\\p{L})${escaped(one.label)}(?:e?s)?(?!\\p{L})`, "giu") }));
+  for (const reply of told) {
+    const sentences = reply.split(/(?<=[.!?\]])\s+|\n+/u);
+    const near = sentences.filter((_, at) =>
+      [sentences[at - 1], sentences[at], sentences[at + 1]].some((one) => one && place.test(one)),
+    );
+    const text = near.join("\n");
+    if (!text) continue;
+    for (const { one, says } of named) {
+      const times = [...text.matchAll(says)].length;
+      if (times) counts.set(one, (counts.get(one) ?? 0) + times);
+    }
+  }
+  return [...counts]
+    .filter(
+      ([one, times]) =>
+        times >= LORD_TOLD && rulesetFits(source, one, worldWildLevel(source.definition, site.band.high + 3)),
+    )
+    .sort(([a, x], [b, y]) => y - x || b.label.length - a.label.length || (a.ref < b.ref ? -1 : 1))[0]?.[0].ref;
 }
 
 /** Whether a creature alone is a fight a party of this level can be asked to have. */
