@@ -151,6 +151,7 @@ import {
   gameNoncombatants,
   gamePartySize,
   storyPartyNames,
+  storyWorldFacts,
   syncCompanionSheets,
 } from "../game/experience-companions.service.js";
 import {
@@ -418,6 +419,7 @@ import {
   storyState,
   gameCombatStyleInPlay,
   storyTurn,
+  storyTurnParty,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -2707,6 +2709,7 @@ export function createGenerationRunner(
                   // says, for party conditions and what people know (1.348, 1.349).
                   party: storyPartyNames(chatMeta),
                   partySize: gamePartySize(chatMeta, await gameNoncombatants(db, input.chatId, chatMeta)),
+                  facts: storyWorldFacts(chatMeta, present),
                   // What items' uses spent of story numbers in fights (1.359), recorded this turn.
                   spends: gameStorySpends(chatMeta),
                   // The game's clock, for what being in a place does over time (1.362).
@@ -12411,11 +12414,7 @@ export function createGenerationRunner(
                       storyTurnTold?.turn.state ?? storyState(story, readStoryLedger(replies.all)),
                       storyTurnTold?.turn.tripped,
                       storyTurnTold?.item,
-                      storyTurnTold
-                        ? Object.assign(new Set(storyTurnTold.turn.party), {
-                            partySize: storyTurnTold.turn.partySize,
-                          })
-                        : undefined,
+                      storyTurnTold ? storyTurnParty(storyTurnTold.turn) : undefined,
                     )
                   : refuseStoryTags(fullResponse);
                 if (answered !== fullResponse) {

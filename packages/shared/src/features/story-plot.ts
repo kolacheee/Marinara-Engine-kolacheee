@@ -3,7 +3,7 @@
 // and clues and people were dropped without a word. The Game Master now marks what it plants, moves and closes with
 // `[plot: ...]`; read back from its own replies, that is what is still open, and the one thing most overdue is named.
 import { readGmTagAttributes } from "../utils/skill-check-tag.js";
-import type { StoryTimeLeft } from "./world/story.js";
+import type { StoryGoal, StoryTimeLeft } from "./world/story.js";
 
 /** At most this long, ended at a word (Sonnet company playtest, 2026-12-25: "took our barley and some coi"). */
 const cutAtWord = (text: string | undefined, most: number) =>
@@ -168,6 +168,11 @@ export interface StoryQuest extends Pick<StoryThread, "name" | "note" | "goal" |
   time?: StoryQuestTime;
   /** How long is left of a limit the game's own story set (1.887), which the player is shown as it is. */
   left?: StoryTimeLeft;
+  /** The things there are to do, when there are several or one is counted (1.888). */
+  goals?: StoryGoal[];
+  /** The player may give it up (1.888); `dropping` once they have, until the story's next turn. */
+  drop?: true;
+  dropping?: true;
 }
 
 /** The quest log: threads the party has set itself to, the main one first, then the ones last moved. */

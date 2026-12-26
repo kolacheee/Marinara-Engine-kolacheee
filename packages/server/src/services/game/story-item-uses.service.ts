@@ -31,9 +31,9 @@ export function gameStorySpends(meta: Record<string, unknown>): StorySpend[] {
   const list = Array.isArray(meta.gameStorySpends) ? meta.gameStorySpends : [];
   return list.flatMap((each): StorySpend[] => {
     if (!each || typeof each !== "object") return [];
-    const { id, flag, add, label } = each as Record<string, unknown>;
+    const { id, flag, add, label, quiet } = each as Record<string, unknown>;
     return typeof id === "string" && typeof flag === "string" && typeof add === "number" && Number.isFinite(add)
-      ? [{ id, flag, add, ...(typeof label === "string" ? { label } : {}) }]
+      ? [{ id, flag, add, ...(typeof label === "string" ? { label } : {}), ...(quiet === true ? { quiet } : {}) }]
       : [];
   });
 }

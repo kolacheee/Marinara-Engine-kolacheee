@@ -1,9 +1,10 @@
-import type { StoryQuest, StoryQuestEnded, StoryTimeLeft } from "@marinara-engine/shared";
+import type { StoryGoal, StoryQuest, StoryQuestEnded, StoryTimeLeft } from "@marinara-engine/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleCheck, CircleX, Hourglass, MapPin, Star, User } from "lucide-react";
+import { Circle, CircleCheck, CircleX, Hourglass, MapPin, Star, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useUpdateChatMetadata } from "../../hooks/use-chats";
-import { useStoryQuests } from "../../hooks/use-game-company";
+import { useDropQuest, useStoryQuests } from "../../hooks/use-game-company";
+import { showConfirmDialog } from "../../lib/app-dialogs";
 import { cn } from "../../lib/utils";
 
 const row = "rounded-lg border border-white/5 bg-white/3 px-3 py-2 text-xs text-white/70";
@@ -42,12 +43,43 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
   const client = useQueryClient();
   const updateMetadata = useUpdateChatMetadata({ serialize: true });
   const { data } = useStoryQuests(chatId, turnKey);
+  const dropQuest = useDropQuest(chatId);
   if (!data) return null;
   const follow = (name: string) =>
     updateMetadata.mutate(
       { id: chatId, gameQuestFollowed: name },
       { onSuccess: () => client.invalidateQueries({ queryKey: ["game-company", chatId, "quests"] }) },
     );
+  const giveUp = async (name: string) => {
+    const sure = await showConfirmDialog({
+      title: t("game.quests.dropTitle", { name }),
+      message: t("game.quests.dropMessage"),
+      confirmLabel: t("game.quests.drop"),
+      tone: "destructive",
+    });
+    if (sure) dropQuest.mutate(name);
+  };
+  const goalLine = (goal: StoryGoal, index: number) => {
+    const Icon = goal.state === "done" ? CircleCheck : goal.state === "missed" ? CircleX : Circle;
+    return (
+      <li key={index} className={cn("flex items-start gap-2", goal.state !== "open" && "text-white/50")}>
+        <Icon
+          size={12}
+          className="mt-0.5 shrink-0"
+          {...(goal.state === "open"
+            ? { "aria-hidden": true }
+            : { "aria-label": t(goal.state === "done" ? "game.quests.done" : "game.quests.missed") })}
+        />
+        <span>
+          {goal.text}
+          {goal.times ? (
+            <span className="ml-1 tabular-nums">{t("game.quests.count", { at: goal.at ?? 0, times: goal.times })}</span>
+          ) : null}
+          {goal.optional ? <span className="ml-1 text-white/50">{t("game.quests.optional")}</span> : null}
+        </span>
+      </li>
+    );
+  };
   const open = (quest: StoryQuest) => {
     const followed = quest.name === data.followed;
     return (
@@ -67,7 +99,11 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
             {t(followed ? "game.quests.followed" : "game.quests.follow")}
           </button>
         </div>
-        <p className="mt-1 text-white/85">{quest.goal}</p>
+        {quest.goals ? (
+          <ul className="mt-1 flex flex-col gap-1 text-white/85">{quest.goals.map(goalLine)}</ul>
+        ) : (
+          <p className="mt-1 text-white/85">{quest.goal}</p>
+        )}
         {quest.note ? <p className="mt-1">{quest.note}</p> : null}
         <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-white/50">
           {quest.from ? (
@@ -90,6 +126,18 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
           ) : null}
           {quest.left ? <QuestTimeLeft left={quest.left} /> : null}
         </p>
+        {quest.dropping ? (
+          <p className="mt-1 text-white/50">{t("game.quests.dropping")}</p>
+        ) : quest.drop ? (
+          <button
+            type="button"
+            disabled={dropQuest.isPending}
+            onClick={() => void giveUp(quest.name)}
+            className="ov-hit-y -ml-2 mt-1 rounded-md px-2 py-1 text-[0.625rem] text-white/60 hover:bg-white/10 hover:text-white"
+          >
+            {t("game.quests.drop")}
+          </button>
+        ) : null}
       </li>
     );
   };

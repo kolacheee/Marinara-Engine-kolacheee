@@ -19,6 +19,7 @@ import type {
   CompanyUpgrade,
   GameInventoryStack,
 } from "@marinara-engine/shared";
+import { toast } from "sonner";
 import { api } from "../lib/api-client";
 import { gameKeys } from "./use-game";
 /** Whom the party serves (server game-service.service.ts). */
@@ -121,6 +122,16 @@ export function useCompanyBonds(chatId: string, turnKey: string | null) {
         `/game/roster/company/bonds?chatId=${encodeURIComponent(chatId)}`,
       ),
     placeholderData: (before) => before,
+  });
+}
+
+/** Gives up a quest that lets the player: it fails with the story's next turn. */
+export function useDropQuest(chatId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => api.post("/game/roster/company/quests/drop", { chatId, name }),
+    onSettled: () => client.invalidateQueries({ queryKey: ["game-company", chatId, "quests"] }),
+    onError: (error) => toast.error(error instanceof Error ? error.message : String(error)),
   });
 }
 

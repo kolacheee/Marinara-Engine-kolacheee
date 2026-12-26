@@ -11,11 +11,14 @@ import {
   experiencePeopleIn,
   experienceSheetLevel,
   normalizeCharacterLookupName,
+  normalizeGameInventoryStacks,
   readRulesetSheetEnvelope,
   type ExperienceCompanionSheet,
   type GameWorld,
   type RulesetDefinition,
   type RulesetSheetEnvelope,
+  type StoryFacts,
+  type WorldPresent,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -31,6 +34,21 @@ export function storyPartyNames(meta: Record<string, unknown>): string[] {
   const ids = new Set(activeGamePartyIds(meta));
   const npcs = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as Array<{ name?: unknown }>) : [];
   return npcs.flatMap((npc) => (typeof npc.name === "string" && ids.has(buildPartyNpcId(npc.name)) ? [npc.name] : []));
+}
+
+/** What the world is like for a story's conditions (1.888): the hour, how groups regard the party, and what everyone in
+ *  it carries. */
+export function storyWorldFacts(meta: Record<string, unknown>, present: Pick<WorldPresent, "standing">): StoryFacts {
+  const hour = (meta.gameTime as { hour?: unknown } | null | undefined)?.hour;
+  return {
+    ...(typeof hour === "number" ? { hour: Math.floor(hour) } : {}),
+    standing: present.standing,
+    items: normalizeGameInventoryStacks(meta.gameInventory).map((stack) => ({
+      name: stack.name,
+      ...(stack.item ? { item: stack.item } : {}),
+      count: stack.quantity,
+    })),
+  };
 }
 
 /** How many the party is (1.356): the player and every character travelling with it, library

@@ -1890,7 +1890,12 @@ const capabilityPackageManifestBaseSchema = z
 //        of its steps may have a `limit` counted from when it begins, several ways to fail (`fails` is a list now), and
 //        actions of its own as it begins (`onBegin`), as a step is done (`do`) and as it fails (`onFail`); and it may wait
 //        for another quest to have failed or to be over. An Experience with any of these declares 1.887. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 887 } as const);
+// 1.888: a quest's step may be `optional`, open `together` with the one before it, or have to happen so many `times`; a
+//        quest may have other `outcomes`, each with its own reward, be given up (`drop`) and be taken on `again`. A story
+//        may `take` an item, pay (`earn`) and add to a sheet's number for good (`sheet` with a `field`), and its
+//        conditions may read the hour, the season, a group's `standing` and what the party carries (`item`). An
+//        Experience with any of these declares 1.888. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 888 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

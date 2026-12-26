@@ -48,6 +48,14 @@ export async function gameCompanyRoutes(app: FastifyInstance) {
     const result = await talk.quests(chatId);
     return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
   });
+  app.post("/company/quests/drop", async (req, reply) => {
+    const { chatId, name } = z
+      .object({ chatId: z.string().min(1), name: z.string().min(1).max(200) })
+      .strict()
+      .parse(req.body);
+    const result = await talk.dropQuest(chatId, name);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
   app.get("/company/calendar", async (req, reply) => {
     const { chatId, month } = z
       .object({ chatId: z.string().min(1), month: z.coerce.number().int().min(-24).max(24).default(0) })

@@ -95,6 +95,15 @@ quest log shows what is left. `fails` lists other ways it fails, `onFail` what h
 quest that follows a lost one. An event of the script waits the same way with `{ on: "lasts", hours }` or `{ on: "lasts",
 turns }`: it happens once its conditions have held that long. An Experience with any of these declares 1.887.
 
+From 1.888 a step can be `optional` (open until the quest is over), open `together` with the step before it, or have to
+happen so many `times` (with `gm`, the Game Master counts). `outcomes` are other ways a quest is done, each with its own
+`title` and `do` in place of `reward`; `after` names one with `{ quest, is: "done", outcome }`. `drop: true` lets the
+player give the quest up in the quest log, which is failing it, and `again: { hours, lost? }` lets it be taken on again.
+Actions can `take` an item, `earn` (`{ amount: "12 silver" }`) and add to a sheet's number
+(`{ sheet: { field, by } }`, experience points). Conditions can read the world: `{ hours: { from, to } }`,
+`{ season, is }`, `{ standing: "<group>", is, value }` (-100 to 100) and `{ item, is, count }`. An Experience with any of
+these declares 1.888.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file
