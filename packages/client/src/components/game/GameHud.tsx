@@ -101,6 +101,7 @@ export function GameHudQuest({ quest }: { quest?: { name: string; next?: string 
       type="button"
       className="gm-quest"
       data-component="GameHud.Quest"
+      data-chat-window-top-obstacle
       onClick={() => useGameMenuStore.getState().open("journal")}
     >
       <b>{quest.name}</b>

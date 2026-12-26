@@ -1601,7 +1601,7 @@ export function WorldOverworld({
         {/* The places, nearest first: the same choice as the map, by keyboard or for a place off screen. */}
         {/* Only its own buttons take a press: the empty part of the column lay over the choices' close button. */}
         {/* Put aside while the story offers choices: its lists opened over them (company playtest, 2026-12-23). */}
-        <div className={cn("gm-hudright", choosing && "invisible")}>
+        <div data-chat-window-top-obstacle className={cn("gm-hudright", choosing && "invisible")}>
           {/* a supply that has run out, on the map itself: running short was only a line in the story */}
           {outOf.length > 0 && (
             <div className="gm-chip is-bad" data-component="WorldOverworld.OutOf">

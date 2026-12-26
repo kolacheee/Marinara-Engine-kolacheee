@@ -999,7 +999,7 @@ export function DungeonMapView({
         )}
       </div>
       {/* On the right, under the quest, as every view's own buttons. The name and the area are the HUD's (useGameMenuStore spot). */}
-      <div className="gm-skin gm-hudright z-[25]">
+      <div data-chat-window-top-obstacle className="gm-skin gm-hudright z-[25]">
         <span className="sr-only" role="status">
           {kept.name} {detail}
         </span>
