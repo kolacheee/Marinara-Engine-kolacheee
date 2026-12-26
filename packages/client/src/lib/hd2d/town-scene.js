@@ -1959,7 +1959,8 @@ function scheduleRing() {
       if (best[0] === AC.x && best[1] === AC.y) { warm(W).then(() => { if (gen !== ringGen || disposed) return dispose(W); swapIn(W); setTimeout(step, 60); }); return; }
       if (was) dispose(was); worlds.set(wkey(W.gx, W.gy), W); linkWalk(world); placeRoots(); rebuildWalk();
       // its pieces are shown a few at a time: each goes to the graphics card the first time it is drawn
-      const later = []; W.root.traverse((o) => { if (o.isMesh && o.visible) { o.visible = false; later.push(o); } }); W.unveil = (k = later.length) => { for (const o of later.splice(0, k)) o.visible = true; return later.length; };
+      const later = []; W.root.traverse((o) => { if (o.isMesh && o.visible) { o.visible = false; later.push(o); } }); const big = (o) => o.geometry?.attributes?.position?.count ?? 0; later.sort((a, b) => big(b) - big(a));   // the largest first: a stall before the wares on it
+      W.unveil = (k = later.length) => { for (const o of later.splice(0, k)) o.visible = true; return later.length; };
       const show = () => { if (W.unveil(4) && worlds.get(wkey(W.gx, W.gy)) === W) setTimeout(show, 16); else step(); }; show(); };
     go(); };
   setTimeout(step, 120); }
