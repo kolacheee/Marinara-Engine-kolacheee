@@ -2,6 +2,7 @@
 // spellbook.
 import {
   activeGamePartyCards,
+  gameDmSettingsFromMetadata,
   normalizeCharacterLookupName,
   normalizeRpgStatPools,
   omitCharacterTrackerFields,
@@ -65,10 +66,15 @@ export function withStandIn(
   chatMeta: Record<string, unknown> | null,
 ): { personaName: string; personaCtx: string } {
   const firstCard = activeGamePartyCards(chatMeta)[0]?.name;
-  const standIn =
-    !identity.found && chatMeta?.gameRuleset != null && typeof firstCard === "string" && firstCard.trim()
-      ? firstCard.trim()
-      : undefined;
+  const leader = typeof firstCard === "string" && firstCard.trim() ? firstCard.trim() : undefined;
+  // A human Dungeon Master is no combatant: the party's first member leads the fight in their place.
+  const dmRun = gameDmSettingsFromMetadata(chatMeta).mode === "player";
+  if (dmRun && leader)
+    return {
+      personaName: leader,
+      personaCtx: `Name: ${leader}\nA human Dungeon Master runs this game and is not in the fight: the party, which ${leader} leads, are the protagonists.`,
+    };
+  const standIn = !identity.found && chatMeta?.gameRuleset != null ? leader : undefined;
   if (!standIn) return { personaName: identity.personaName, personaCtx: identity.personaCtx };
   return {
     personaName: standIn,

@@ -1,6 +1,7 @@
 import type { GenerationPromptMessage } from "./prompt-message-scope.js";
 import type { LLMUsage } from "../llm/base-provider.js";
 import { stripGmCommandTags } from "../game/segment-edits.js";
+import { gameDmPublicText } from "@marinara-engine/shared";
 
 /** Preserve turn-wide billing counters across every completed request. */
 export function addGenerationUsage(total: LLMUsage | undefined, next: LLMUsage | undefined): LLMUsage | undefined {
@@ -115,7 +116,8 @@ export function getVisibleCompletionTokens(usage: LLMUsage | undefined): number 
 }
 
 export function sanitizeConnectedGameTranscript(content: string): string {
-  return stripGmCommandTags(content)
+  // A DM's scene and directions are the DM's own: a connected chat sees only the story the Game Master told.
+  return stripGmCommandTags(gameDmPublicText(content))
     .replace(/^\[(?:To the party|To the GM)\]\s*/i, "")
     .trim();
 }

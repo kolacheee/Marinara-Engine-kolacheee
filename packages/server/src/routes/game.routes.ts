@@ -38,6 +38,7 @@ import {
   gameRouteRegenerateSessionConclusionSchema,
   gameRouteRegenerateSessionLorebookSchema,
   gameRouteRemovePartyMemberSchema,
+  gameRouteDmAssistSchema,
   gameRouteReputationUpdateBodySchema,
   gameRouteSceneWrapSchema,
   gameRouteSetupSchema,
@@ -125,6 +126,7 @@ import { createGameStateActions } from "../services/game/game-state-actions.serv
 import { createGameStoryboards } from "../services/game/game-storyboards.service.js";
 import { createGameWorldMaker } from "../services/game/game-world-maker.service.js";
 import { checkMapPack, readMapPack, type MapPackCheckInput } from "../services/game/map-pack.service.js";
+import { createDmAssist } from "../services/game/dm-assist.service.js";
 import { createPartyTurn } from "../services/game/party-turn.service.js";
 import { createSceneWrap } from "../services/game/scene-wrap.service.js";
 import { registerSequentialGameTasks, retainSequentialGameTask } from "../services/game/sequential-tasks.js";
@@ -522,6 +524,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       "game/world-canon",
       "the world wizard",
       readWorldCanon(input, (timeoutMs, label) => createResponseAbortSignal(reply, timeoutMs, label)),
+    );
+  });
+
+  const assistDm = createDmAssist(app.db);
+
+  // POST /game/dm-assist {chatId, kind, text}: a human DM's AI tool. Nothing is stored; the text goes back to the DM.
+  app.post("/dm-assist", async (req, reply) => {
+    const input = gameRouteDmAssistSchema.parse(req.body);
+    return sendGameServiceResult(
+      reply,
+      await assistDm(input, (timeoutMs, label) => createResponseAbortSignal(reply, timeoutMs, label)),
     );
   });
 
