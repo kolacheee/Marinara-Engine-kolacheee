@@ -102,6 +102,8 @@ interface GameInputProps {
   dmMode?: "co" | "player";
   /** The DM's AI tools (draft, polish, ideas). */
   onDmAssist?: GameDmAssist;
+  /** The party members a DM move can name. */
+  dmPartyNames?: string[];
 }
 
 const QUICK_DICE = ["d20", "d6", "2d6", "d10", "d100", "d4", "d8", "d12"];
@@ -184,6 +186,7 @@ export function GameInput({
   startNewSessionPending = false,
   dmMode,
   onDmAssist,
+  dmPartyNames,
 }: GameInputProps) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
@@ -670,6 +673,7 @@ export function GameInput({
           dmMode={dmMode}
           inline={inline}
           text={text}
+          partyNames={dmPartyNames}
           disabled={draftDisabled}
           onAssist={onDmAssist}
           onText={(next) => {

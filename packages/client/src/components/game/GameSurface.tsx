@@ -330,7 +330,7 @@ import { GameNarration } from "./GameNarration";
 import { formatNarration } from "./game-narration-format";
 import { GameInput } from "./GameInput";
 import type { GameDmAssist } from "./GameDmTools";
-import { GameDmPanel } from "./GameDmPanel";
+import { GameDmPanel, type GameDmScreenData } from "./GameDmPanel";
 import { GameMapPanel, MobileMapButton } from "./GameMap";
 import { GameProgressClocks } from "./GameProgressClocks";
 import { GamePartyBar } from "./GamePartyBar";
@@ -9343,6 +9343,9 @@ function GameSurfaceComponent({
     return baseMembers;
   }, [chatCharacterIds, chatMeta, characters, characterMap, npcs, personaInfo, roomHumans, gameDm.mode]);
 
+  // The names a DM move can pick (GameDmTools): the party, and in a room the other players' characters.
+  const dmPartyNames = useMemo(() => [...new Set(partyMembers.map((member) => member.name))], [partyMembers]);
+
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
    *  then anybody who has left the party but still carries something. */
   // A ruleset game with no persona plays its first character card as the player, as the server
@@ -11502,6 +11505,23 @@ function GameSurfaceComponent({
     gameRuleset.status,
     gameDm.mode,
   ]);
+
+  // The DM screen's view of the running game (GameDmPanel), only in a game a person runs.
+  const dmScreen = useMemo<GameDmScreenData | undefined>(() => {
+    if (gameDm.mode === "ai") return undefined;
+    return {
+      party: partyMembers.map((member) => ({ name: member.name, stats: partyCards[member.id]?.stats })),
+      people: npcs.map((npc) => ({
+        name: npc.name,
+        emoji: npc.emoji,
+        location: npc.location,
+        reputation: npc.reputation,
+      })),
+      place: gameSnapshot?.location ?? null,
+      time: gameSnapshot?.time ?? null,
+      weather: gameSnapshot?.weather ?? null,
+    };
+  }, [gameDm.mode, partyMembers, partyCards, npcs, gameSnapshot?.location, gameSnapshot?.time, gameSnapshot?.weather]);
 
   const handleSaveCharacterSheet = useCallback(
     async (
@@ -14003,6 +14023,8 @@ function GameSurfaceComponent({
               chatId={activeChatId}
               setupConfig={chatMeta.gameSetupConfig as Record<string, unknown> | undefined}
               multiplayer={hostedRoom}
+              screen={dmScreen}
+              notes={typeof chatMeta.gameDmNotes === "string" ? chatMeta.gameDmNotes : ""}
             />
           </div>
         ) : (
@@ -15092,6 +15114,7 @@ function GameSurfaceComponent({
                                   startNewSessionPending={startSessionLocked}
                                   dmMode={dmInputMode}
                                   onDmAssist={handleDmAssist}
+                                  dmPartyNames={dmPartyNames}
                                 />
                               )
                             }
@@ -15205,6 +15228,7 @@ function GameSurfaceComponent({
                               startNewSessionPending={startSessionLocked}
                               dmMode={dmInputMode}
                               onDmAssist={handleDmAssist}
+                              dmPartyNames={dmPartyNames}
                             />
                           )
                         }

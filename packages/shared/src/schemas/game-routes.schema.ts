@@ -159,11 +159,11 @@ export const gameRouteStateTransitionSchema = z.object({
   newState: z.enum(["exploration", "dialogue", "combat", "travel_rest"]),
 });
 
-/** A human DM's AI tool (constants/game-dm-mode.ts): a scene draft from notes, a polish of the DM's own scene, or
- *  ideas for what could happen next. */
+/** A human DM's AI tool (constants/game-dm-mode.ts): a scene draft from notes, a polish of the DM's own scene,
+ *  ideas for what could happen next, a new person, a fight that fits the party, or a recap of the story so far. */
 export const gameRouteDmAssistSchema = z.object({
   chatId: z.string().min(1),
-  kind: z.enum(["draft", "polish", "ideas"]),
+  kind: z.enum(["draft", "polish", "ideas", "npc", "encounter", "recap"]),
   text: z.string().max(GAME_DM_STORY_MAX_CHARS).default(""),
   debugMode: z.boolean().optional(),
 });
