@@ -898,7 +898,7 @@ export function parseSkillCheckTagBody(body: string): SkillCheckTag | null {
     groupList.every((group) => (group.banes ?? 0) <= group.dice)
       ? { groups: groupList }
       : {}),
-    ...(declaredResolution === "successes" &&
+    ...((declaredResolution === "successes" || values.has("against")) &&
     Number.isInteger(pushedCount) &&
     pushedCount >= 0 &&
     pushedCount <= rolls.length

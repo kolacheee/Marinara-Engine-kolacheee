@@ -122,7 +122,9 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
     : "";
   const pushed =
     result.pushed !== undefined
-      ? ` Pushed: ${result.pushed} ${result.pushed === 1 ? "die" : "dice"} thrown again.`
+      ? result.against
+        ? ` A pushed roll${result.success ? "." : ": what was announced happens now."}`
+        : ` Pushed: ${result.pushed} ${result.pushed === 1 ? "die" : "dice"} thrown again.`
       : "";
   // The plot die (1.822): its face and what the face carried.
   // "blank" only for a face that carried neither a symbol nor a bonus; one that gave a bonus is what it gave.

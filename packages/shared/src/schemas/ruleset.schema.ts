@@ -886,6 +886,12 @@ const rollAgainstResolutionSchema = z
       .object({ max: z.number().int().min(1).max(3) })
       .strict()
       .optional(),
+    /** A failed roll may be made once more (Capability API 1.885): `push="true"` takes the character's last roll
+     *  of the check and throws all of it again. Never a save. Call of Cthulhu's pushed roll. */
+    push: z
+      .object({ text: promptSafeText(200).optional() })
+      .strict()
+      .optional(),
     difficultyLadder: rollAgainstLadderSchema,
   })
   .strict();

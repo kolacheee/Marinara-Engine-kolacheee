@@ -9049,6 +9049,13 @@ function capabilityPackageInstallIssueFor(
   ) {
     return "A ruleset whose pool is told apart by groups or may be pushed requires schemaVersion 2 and capabilityApi 1.826 or newer";
   }
+  // A failed roll against a number made again, 1.885: a strict key there.
+  if (
+    !declaresApi(885) &&
+    diceSettings.some((setting) => setting?.kind === "roll-against" && setting.push !== undefined)
+  ) {
+    return "A ruleset whose rolls against a number may be pushed requires schemaVersion 2 and capabilityApi 1.885 or newer";
+  }
   // How a pool or track is drawn, 1.828: a strict key on the sheet's and the party's pools and tracks.
   if (!declaresApi(828)) {
     const drawn = (rows: unknown) => Array.isArray(rows) && rows.some((row) => plainRecord(row)?.display !== undefined);

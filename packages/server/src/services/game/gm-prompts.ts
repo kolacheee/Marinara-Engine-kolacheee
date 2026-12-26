@@ -1520,6 +1520,11 @@ function renderRulesetKindCheckLine(
             `Add bonus="+N" for bonus dice or bonus="-N" for penalty dice, up to ${tens.max}: each throws another tens die and keeps the best, or the worst.`,
           ]
         : []),
+      ...(resolution.push
+        ? [
+            `When the player pushes a failed roll, write the same check again with the same difficulty and push="true": the engine finds the character's failed roll of it in your previous reply, throws it again and marks it as pushed. Once only, never a save${resolution.push.text ? `. ${resolution.push.text}` : "."}`,
+          ]
+        : []),
       ...withClause,
       ...untrainedClause,
       ...effectsClause,

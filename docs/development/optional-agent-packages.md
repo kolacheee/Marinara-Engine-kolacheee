@@ -1148,6 +1148,7 @@ The same version adds what complete Fate and Trophy rulesets need:
   upgraded difficulty off the target's sheet (a creature's own `guard`), `coverAs: "setback"` throws cover as setback
   dice, and a spend's `pool` moves a live pool. A weapon or a creature's attack may have its own `criticalCost` and go
   through `pierce` soak. `combat.injuries` is a table every critical hit is thrown on, in any kind of fight.
+- `resolution.push` on a `roll-against` ruleset lets a failed check be made once more: a pushed roll outside a fight.
 
 Install refuses each of these under a declaration older than 1.885.
 

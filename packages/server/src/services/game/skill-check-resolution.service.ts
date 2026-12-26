@@ -279,6 +279,8 @@ export interface SkillCheckRequest {
     dc?: number;
     threshold?: number;
     groups?: readonly { label: string; dice: number }[];
+    /** Asked for with no difficulty, against a number (1.885): it stands against `dc`, as it did before. */
+    asBefore?: boolean;
   };
   /** `spend=`: what the player said they were spending on this check, where the ruleset offers
    *  such a purchase. The Engine decides what it costs and what it buys. */
@@ -1157,17 +1159,20 @@ export function rulesetRollerOf(ruleset: SkillCheckRulesetContext): (who: string
   return (who) => (who?.trim() ? rulesetNamedKey(ruleset, who) : (ruleset.playerKey ?? ""));
 }
 
-/** Whether a ruleset lets any of its checks be pushed (1.826): its own pool, or a check's override. */
+/** Whether a ruleset lets any of its checks be pushed (1.826; against a number, 1.885): its own dice, or a check's
+ *  override. */
 export function rulesetDeclaresPush(definition: RulesetDefinition | undefined): boolean {
   const resolution = definition?.resolution;
-  if (!resolution || resolution.kind !== "dice-pool") return false;
+  if (resolution?.kind === "roll-against") return !!resolution.push;
+  if (resolution?.kind !== "dice-pool") return false;
   return !!resolution.push || !!resolution.overrides?.some((override) => !!override.set?.push);
 }
 
 /** The earlier roll a `push="true"` check throws again (1.826): the last record of the same check by
  *  the same character in the Game Master's previous reply, unless that one was already pushed. The
  *  dice and the per-die target are read from the saved record, never from the tag that asks for the
- *  push. The roller must match exactly: a record that names nobody is the player's. */
+ *  push. The roller must match exactly: a record that names nobody is the player's. Against a number (1.885)
+ *  only a failed roll is made again. */
 export function rulesetPushableRoll(
   definition: RulesetDefinition,
   tag: Pick<SkillCheckTag, "skill" | "who" | "push">,
@@ -1178,18 +1183,20 @@ export function rulesetPushableRoll(
   used?: ReadonlySet<number>,
 ): SkillCheckRequest["pushOf"] {
   const resolution = definition.resolution;
-  if (!rulesetDeclaresPush(definition) || resolution.kind !== "dice-pool" || !tag.push || !lastReply) return undefined;
+  const against = resolution.kind === "roll-against";
+  if (!rulesetDeclaresPush(definition) || !tag.push || !lastReply) return undefined;
   const same = (one?: string, other?: string) =>
     (one ?? "").trim().toLowerCase() === (other ?? "").trim().toLowerCase();
   let found: SkillCheckRequest["pushOf"];
   for (const match of lastReply.matchAll(createSkillCheckTagRegex())) {
     const earlier = parseSkillCheckTagBody(match[1] ?? "");
     const rolled = earlier?.resolvedResult;
-    if (!earlier || !rolled || rolled.resolution !== "successes" || rolled.rolls.length === 0) continue;
+    if (!earlier || !rolled || rolled.rolls.length === 0) continue;
+    if (against ? !rolled.against : rolled.resolution !== "successes") continue;
     const sameRoller = rollerOf ? rollerOf(earlier.who) === rollerOf(tag.who) : same(earlier.who, tag.who);
     if (!same(earlier.skill, tag.skill) || !sameRoller) continue;
     found =
-      rolled.pushed !== undefined
+      rolled.pushed !== undefined || (against && rolled.success)
         ? undefined
         : {
             at: match.index,
@@ -1277,6 +1284,9 @@ function resolveRulesetSkillCheck(
       definition.id,
     );
   }
+  // A roll made again against a number (1.885) that names no step stands against what it did before.
+  const again = resolution.kind === "roll-against" && target?.type !== "save" ? request.pushOf : undefined;
+  const asBefore = again?.asBefore ? again.dc : undefined;
   const askedDc = request.dc ?? (step ? rulesetDifficultyStepDc(step) : undefined);
   // What having no training does to this check, when it does anything: nothing to roll at all, or
   // a pool's per-die target one step higher. A number the ruleset adds is already in the sheet's.
@@ -1602,7 +1612,7 @@ function resolveRulesetSkillCheck(
     const rolled = rollAgainstCheck(
       definition,
       {
-        modifier: modifier + penalty + adjust + boost,
+        modifier: asBefore ?? modifier + penalty + adjust + boost,
         dc: Math.max(-1000, Math.min(1000, Math.round(askedDc))),
         ...(divide ? { divide } : {}),
         isSave,
@@ -1633,6 +1643,7 @@ function resolveRulesetSkillCheck(
       against,
       ...(better ? { better } : {}),
       ...(tens ? { tens } : {}),
+      ...(again && resolution.push ? { pushed: roll.rolls.length } : {}),
       ...applied,
       ...effected,
       ...who,
@@ -2632,6 +2643,8 @@ export async function resolveSkillCheckTagsInContent(
   }> = [];
   /** Ruleset games only: tags whose fate depends on the ruleset, decided once it is loaded. */
   const deferred: Array<{ start: number; end: number; tag: SkillCheckTag }> = [];
+  /** Where the pushes begin that named no difficulty, against a number (1.885). */
+  const standsAsBefore = new Set<number>();
   /** Live state after the purchases this pass paid for. Built up across the checks in one turn, so
    *  two checks that both spend from one pool cannot both see the value the turn started with. */
   let spentLive: RulesetLiveStates | null = null;
@@ -2960,7 +2973,10 @@ export async function resolveSkillCheckTagsInContent(
         // A push (1.826) written with no difficulty is rolled against the one of the roll it pushes.
         if (ruleset && tag.push && tag.dc === undefined && !tag.difficulty) {
           const earlier = rulesetPushableRoll(ruleset.definition, tag, options.lastReply?.(), rulesetRollerOf(ruleset));
-          if (earlier?.dc !== undefined) tag = { ...tag, dc: earlier.dc };
+          // Against a number (1.885) `dc=` only moves it, so the roll it stood against is said apart.
+          const against = ruleset.definition.resolution.kind === "roll-against";
+          if (earlier?.dc !== undefined) tag = { ...tag, dc: against ? 0 : earlier.dc };
+          if (against && earlier) standsAsBefore.add(entry.start);
         }
         // A: a push (1.826) that finds no roll to push is settled here, before anything could roll it
         // afresh or leave it as an ask the client cannot send: a whole-party push among them, since no
@@ -3207,11 +3223,12 @@ export async function resolveSkillCheckTagsInContent(
         pushOf
           ? {
               ...request,
-              pushOf,
+              pushOf: standsAsBefore.has(entry.start) ? { ...pushOf, asBefore: true } : pushOf,
               spend: undefined,
               useEntry: undefined,
               apply: undefined,
-              bonusDice: undefined,
+              // (against a number, a circumstance is the new roll's own)
+              bonusDice: context.ruleset?.definition.resolution.kind === "roll-against" ? request.bonusDice : undefined,
               reroll: undefined,
               gear: undefined,
             }

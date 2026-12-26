@@ -32,7 +32,12 @@ const store = makeTempStore("ruleset-roll-against");
 
 try {
   const [
-    { buildSkillCheckRulesetContext, resolveSkillCheckWithContext, readRulesetDifficulty },
+    {
+      buildSkillCheckRulesetContext,
+      resolveSkillCheckTagsInContent,
+      resolveSkillCheckWithContext,
+      readRulesetDifficulty,
+    },
     { buildGmFormatReminder },
   ] = await Promise.all([
     import("../../../packages/server/src/services/game/skill-check-resolution.service.js"),
@@ -280,6 +285,55 @@ try {
     });
     assert.equal(parseSkillCheckTagBody(d20.slice("[skill_check:".length, -1))?.resolvedResult?.success, true);
 
+    // A failed roll made once more (1.885): all of it thrown again, against the step asked for or what it stood against.
+    const pushing = parsed(
+      doc((d) => {
+        d.resolution.push = { text: "Say what goes wrong." };
+      }),
+    );
+    const pushed = {
+      ...context,
+      ruleset: buildSkillCheckRulesetContext(pushing, cards, cards[0]),
+    };
+    const failed = serializeResolvedSkillCheckTag({
+      ...result,
+      rolls: [77],
+      usedRoll: 77,
+      total: 77,
+      success: false,
+      criticalSuccess: false,
+      criticalFailure: false,
+      rollMode: "normal",
+      outcome: "Failure",
+    });
+    const push = async (tag: string, reply: string, on: unknown = pushed) =>
+      resolveSkillCheckTagsInContent(tag, {
+        loadContext: async () => on as any,
+        rulesetPinned: true,
+        lastReply: () => reply,
+      });
+    for (const ask of ['difficulty="Hard" ', ""]) {
+      const again = await push(`[skill_check: skill="Sneak" ${ask}push="true"]`, `No good. ${failed}`);
+      assert.deepEqual([again.results?.[0]?.dc, again.results?.[0]?.pushed], [30, 1], ask);
+      const saved = parseSkillCheckTagBody(/\[skill_check:([^\]]*)\]/u.exec(again.content)![1]!)!.resolvedResult!;
+      assert.equal(saved.pushed, 1, "the record keeps it");
+      assert.match(formatSkillCheckResultSummary(saved), /A pushed roll/);
+      const twice = await push('[skill_check: skill="Sneak" difficulty="Hard" push="true"]', again.content);
+      assert.match(twice.content, /reason="not-pushable"/, "once only");
+    }
+    const won = await push('[skill_check: skill="Sneak" difficulty="Hard" push="true"]', record);
+    assert.match(won.content, /reason="not-pushable"/, "a success is not pushed");
+    assert.match(
+      buildGmFormatReminder({
+        turnNumber: 2,
+        gameActiveState: "exploration",
+        partyNames: ["Ada"],
+        playerName: "Ada",
+        ruleset: pushing,
+      }),
+      /pushes a failed roll.*Say what goes wrong\./u,
+    );
+
     const base = { turnNumber: 2, gameActiveState: "exploration" as const, partyNames: ["Ada"], playerName: "Ada" };
     const reminder = buildGmFormatReminder({ ...base, ruleset: coc });
     assert.match(reminder, /rolls 1d100 and succeeds at or under the character's number from the sheet/);
@@ -310,6 +364,12 @@ try {
     const gate = /rolls against the sheet's number requires schemaVersion 2 and capabilityApi 1\.139/;
     assert.match(getCapabilityPackageInstallIssue(manifest(138) as any, doc()) ?? "", gate);
     assert.doesNotMatch(getCapabilityPackageInstallIssue(manifest(139) as any, doc()) ?? "", gate);
+    const pushGate = /rolls against a number may be pushed requires schemaVersion 2 and capabilityApi 1\.885/;
+    const withPush = doc((d) => {
+      d.resolution.push = {};
+    });
+    assert.match(getCapabilityPackageInstallIssue(manifest(884) as any, withPush) ?? "", pushGate);
+    assert.doesNotMatch(getCapabilityPackageInstallIssue(manifest(885) as any, withPush) ?? "", pushGate);
   }
 } finally {
   await store.remove();

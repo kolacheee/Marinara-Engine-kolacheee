@@ -18971,6 +18971,7 @@
   "ui.dice.animatedskillcheckresult.plotOpportunityBonus": "{{label}} showed {{face}}: an opportunity ({{bonus}})",
   "ui.dice.animatedskillcheckresult.pushed_one": "Pushed: {{count}} die thrown again",
   "ui.dice.animatedskillcheckresult.pushed_other": "Pushed: {{count}} dice thrown again",
+  "ui.dice.animatedskillcheckresult.pushedRoll": "Pushed roll",
   "ui.dice.animatedskillcheckresult.resultValue1": "Result {{value1}}",
   "ui.dice.animatedskillcheckresult.rolledValue1": "Rolled {{value1}}",
   "ui.dice.animatedskillcheckresult.shiftBetter_one": "Result moved {{count}} band better",

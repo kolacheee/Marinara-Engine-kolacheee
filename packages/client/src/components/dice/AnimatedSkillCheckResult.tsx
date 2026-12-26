@@ -334,7 +334,11 @@ export function AnimatedSkillCheckResult({
       ))}
       {result.pushed !== undefined && (
         <div className="skill-check-roll-meta">
-          <span>{localizeUi("ui.dice.animatedskillcheckresult.pushed", { count: result.pushed })}</span>
+          <span>
+            {result.against
+              ? localizeUi("ui.dice.animatedskillcheckresult.pushedRoll")
+              : localizeUi("ui.dice.animatedskillcheckresult.pushed", { count: result.pushed })}
+          </span>
         </div>
       )}
       {/* A roll read against the sheet's number (1.139): the card's DC is the number it had to stay under. */}
