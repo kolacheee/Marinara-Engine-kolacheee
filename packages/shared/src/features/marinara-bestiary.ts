@@ -2597,8 +2597,19 @@ export function marinaraBuildEncounter(input: {
       const foe = foes[one]!;
       if (foe.level >= highest(foe)) return false;
       const up = { ...foe, level: foe.level + 1 };
-      if (!regenRoomFor(foes.filter((_, i) => i !== one), up)) return false;
-      return marinaraEncounterThreat(foes.map((each, i) => (i === one ? up : each)), level) <= budget;
+      if (
+        !regenRoomFor(
+          foes.filter((_, i) => i !== one),
+          up,
+        )
+      )
+        return false;
+      return (
+        marinaraEncounterThreat(
+          foes.map((each, i) => (i === one ? up : each)),
+          level,
+        ) <= budget
+      );
     });
     if (at === undefined) break;
     foes[at] = { ...foes[at]!, level: foes[at]!.level + 1 };
