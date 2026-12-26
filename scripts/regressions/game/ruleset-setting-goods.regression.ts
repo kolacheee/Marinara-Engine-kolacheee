@@ -97,11 +97,23 @@ const later = rulesetInSetting(bare, { gameWorldKit: kitOf("space_opera") });
 assert.ok(costOf(rulesetItemBook(later, entriesOf(later)), "Ray gun"));
 const wild = {
   ...bare,
-  cya: { foes: { creatures: [{ id: "dog" }, { id: "robot", settings: ["space_opera"] }] } },
+  cya: {
+    foes: {
+      grades: [
+        { id: "halberdier", settings: ["high_fantasy"] },
+        { id: "trooper", settings: ["space_opera"] },
+      ],
+      creatures: [{ id: "dog" }, { id: "robot", settings: ["space_opera"] }],
+    },
+  },
 } as unknown as RulesetDefinition;
 const walk = (kit: string) =>
   rulesetInSetting(wild, { gameWorldKit: kitOf(kit) }).cya!.foes.creatures.map((one) => one.id);
 assert.deepEqual([walk("high_fantasy"), walk("space_opera")], [["dog"], ["dog", "robot"]]);
+const grades = (kit: string) =>
+  rulesetInSetting(wild, { gameWorldKit: kitOf(kit) }).cya!.foes.grades.map((one) => one.id);
+assert.deepEqual([grades("high_fantasy"), grades("space_opera")], [["halberdier"], ["trooper"]]);
+assert.equal(grades("modern_day").length, 2, "a setting left with nobody keeps them all");
 
 // A bestiary's creatures (board fights) go by the same rule, and the catalog keeps its other entries.
 const kennel = {

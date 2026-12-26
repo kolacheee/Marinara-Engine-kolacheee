@@ -109,7 +109,8 @@ const effect = z
         /** Dark dice thrown with it, where the ruleset has them. */
         dark: whole(1, 9).optional(),
         until: z.enum(["roll", "turn"]).default("roll"),
-        for: z.enum(["any", "actions", "answers"]).default("any"),
+        /** `shots` (Capability API 1.885): what helps a shot and no blow, as taking aim does. */
+        for: z.enum(["any", "actions", "answers", "shots"]).default("any"),
       })
       .strict()
       .optional(),
@@ -322,7 +323,13 @@ const foeShape = {
   resists: ids.optional(),
   immune: ids.optional(),
 };
-const foeGrade = z.object(foeShape).strict();
+const foeGrade = z
+  .object({
+    ...foeShape,
+    /** The settings it belongs to, by world kit id (Capability API 1.885): a guard with a halberd, and one with a radio. */
+    settings: z.array(cyaId).min(1).max(20).optional(),
+  })
+  .strict();
 const foeCreature = z
   .object({
     ...foeShape,

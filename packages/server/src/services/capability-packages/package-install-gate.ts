@@ -9301,7 +9301,7 @@ function capabilityPackageInstallIssueFor(
   // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
   if (
     !declaresApi(885) &&
-    [plainRecord(cya885?.foes)?.creatures].some(
+    [plainRecord(cya885?.foes)?.creatures, plainRecord(cya885?.foes)?.grades].some(
       (list) => Array.isArray(list) && list.some((one) => plainRecord(one)?.settings !== undefined),
     )
   ) {

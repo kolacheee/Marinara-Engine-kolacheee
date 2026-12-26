@@ -23,8 +23,13 @@ function withSettingCreatures(definition: RulesetDefinition, kit: WorldKit): Rul
     ? definition.catalogs.map((one) => (one.entries ? { ...one, entries: one.entries.filter(fits) } : one))
     : definition.catalogs;
   const creatures = cya?.foes.creatures.filter((one) => belongs(one.settings, kit.id));
+  // Where a setting would be left with no grade at all, it keeps them all.
+  const some = cya?.foes.grades?.filter((one) => belongs(one.settings, kit.id));
+  const grades = some?.length ? some : cya?.foes.grades;
   const foes =
-    cya && creatures!.length < cya.foes.creatures.length ? { ...cya.foes, creatures: creatures! } : undefined;
+    cya && (creatures!.length < cya.foes.creatures.length || (grades?.length ?? 0) < (cya.foes.grades?.length ?? 0))
+      ? { grades: grades!, creatures: creatures! }
+      : undefined;
   if (!foes && catalogs === definition.catalogs) return definition;
   return { ...definition, ...(catalogs ? { catalogs } : {}), ...(foes ? { cya: { ...cya!, foes } } : {}) };
 }

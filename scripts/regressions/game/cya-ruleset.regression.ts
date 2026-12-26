@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import {
   commandCya,
   createRulesetCya,
+  cyaArmedFoe,
   cyaRulesetLives,
   cyaRulesetProvider,
   cyaView,
@@ -434,6 +435,57 @@ const under = (): Doc => ({
   };
   assert.deepEqual(offered(0), ["Duck", "Take it"]);
   assert.deepEqual(offered(1), ["Bar the way", "Duck", "Take it"]);
+}
+
+// ── No defense that cannot work is offered, and a blow that misses by itself was not dodged (Sonnet GURPS playtest) ──
+{
+  const doc = under();
+  doc.derived = [{ id: "guard", label: "Guard", section, op: "sum", of: [{ const: -11 }] }];
+  doc.cya.zones.foes = 0;
+  doc.cya.actions[0].answers = ["duck", "take"];
+  doc.cya.answers.push(
+    { id: "duck", label: "Duck", check: { derived: ["guard"] }, ties: "target" },
+    { id: "take", label: "Take it" },
+  );
+  let asked = 0;
+  playOut(table(make(doc as never), ["thug"], 4), (view) => {
+    if (view.asking?.kind === "answer") asked++;
+    return {};
+  });
+  assert.equal(asked, 0, "nothing to ask of somebody with no defense left");
+  doc.derived[0].of[0].const = 80;
+  const done = playOut(table(make(doc as never), ["thug", "thug"], 4));
+  const misses = done.log.filter((entry) => entry.code === "fails" && entry.target);
+  assert.ok(misses.length > 0 && misses.every((entry) => entry.rolls?.length === 1));
+  assert.ok(done.log.filter((entry) => entry.code === "answered").every((entry) => entry.rolls?.[0]?.good === false));
+}
+
+// ── What the story puts in somebody's hands is what they fight with ──
+{
+  const definition = make(under() as never);
+  const cya = definition.cya!;
+  const { fighters } = cyaRulesetProvider(definition, {})!;
+  const [thug] = cya.foes.grades;
+  const armed = cyaArmedFoe(cya, fighters, thug!, ["a nickel-plated .38", "a bad mood"]);
+  assert.deepEqual(
+    armed.moves.map((move) => [move.action, move.label, move.damage, move.range]),
+    [
+      ["fire", "Revolver", "1d10", 1],
+      ["strike", "Fists", "1d3", undefined],
+    ],
+  );
+  assert.equal(armed.numbers.shoot, 40, "as good with it as with what they usually have");
+  assert.equal(cyaArmedFoe(cya, fighters, thug!, ["a bad mood"]), thug);
+  const [ghoul] = cya.foes.creatures;
+  assert.equal(cyaArmedFoe(cya, fighters, ghoul!, ["knife"]), ghoul, "claws stay claws");
+  const state = createRulesetCya({
+    id: "f",
+    seed: 3,
+    definition,
+    party: [{ id: "ada", name: "Ada", build: defaultRulesetSheetBuild(definition), live: undefined }],
+    foes: [{ kind: "thug", name: "Gray Coat", arms: ["knife"] }],
+  })!;
+  assert.equal(fighterData(state.units[1]!).foe!.moves[0]!.label, "Knife");
 }
 
 // ── A sum: aspects, stress, consequences, conceding ──

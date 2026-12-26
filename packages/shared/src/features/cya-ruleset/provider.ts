@@ -30,6 +30,7 @@ import {
   cyaStepTo,
   fighterData,
   type CyaArm,
+  type CyaLean,
   type CyaCheckOf,
   type CyaSheet,
 } from "./fighters.js";
@@ -39,6 +40,7 @@ import {
   cyaAsCheck,
   cyaBand,
   cyaChance,
+  cyaHopeless,
   cyaLeanWords,
   cyaRank,
   cyaRollCard,
@@ -334,7 +336,7 @@ export class RulesetCyaProvider implements CyaProvider {
           uses: def.uses,
           ...(def.text ? { text: def.text } : {}),
           ...(def.cost ? { cost: def.cost.map((cost) => this.price(cost)).join(", ") } : {}),
-          ...(best ? { chance: `${best.label} ${this.chance(unit, def, best.value)}` } : {}),
+          ...(best ? { chance: `${best.label} ${this.chance(unit, def, best.value, over.arm)}` } : {}),
           ...(off ? { off: "cost" } : {}),
           ...(def.at === "nobody" || def.at === "self" ? {} : { targets: { ids: targets, min: 1, max: 1 } }),
           ...(extras.length ? { extras } : {}),
@@ -661,7 +663,15 @@ export class RulesetCyaProvider implements CyaProvider {
     const most = this.fighters.reads(amount)
       ? this.fighters.amount(unit, amount, 2, (sides) => (sides + 1) / 2).total
       : 1;
-    return Math.max(0, value) * Math.max(0.1, most);
+    // Giving up every defense for one blow is for somebody who can take the next one.
+    const bare = offer.def.win?.some(
+      ({ to, condition }) =>
+        to === "actor" &&
+        condition &&
+        !condition.off &&
+        (this.cya.conditions.find((one) => one.id === condition.id)?.answers?.bonus ?? 0) <= -5,
+    );
+    return Math.max(0, value) * Math.max(0.1, most) * (bare && this.fighters.part(unit) < 0.7 ? 0.2 : 1);
   }
 
   decide(_ctx: CyaContext, asking: { kind: string; memo?: Record<string, unknown> }, options: CyaOption[]): string {
@@ -822,8 +832,8 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   /** How an action's roll stands for somebody, with what is on them just now. */
-  private chance(unit: CyaUnit, def: RulesetCyaAction, value: number): string {
-    const { bonus, dice, dark } = this.lean(unit, "actions", false);
+  private chance(unit: CyaUnit, def: RulesetCyaAction, value: number, arm?: CyaArm): string {
+    const { bonus, dice, dark } = this.lean(unit, "actions", false, arm?.range !== undefined);
     return cyaChance(this.definition, value + bonus, dice, 1, dark + (def.dark ?? 0));
   }
 
@@ -831,17 +841,19 @@ export class RulesetCyaProvider implements CyaProvider {
     unit: CyaUnit,
     on: "any" | "actions" | "answers",
     take = true,
+    /** Done from afar: what only helps a shot counts, and is used up. */
+    far = false,
   ): { bonus: number; dice: number; dark: number } {
     const data = fighterData(unit);
+    const counts = (lean: CyaLean) => lean.for === "any" || lean.for === on || (lean.for === "shots" && far);
     const sum = { bonus: 0, dice: 0, dark: 0 };
     for (const lean of data.leans ?? []) {
-      if (lean.for !== "any" && lean.for !== on) continue;
+      if (!counts(lean)) continue;
       sum.bonus += lean.bonus ?? 0;
       sum.dice += lean.dice ?? 0;
       sum.dark += lean.dark ?? 0;
     }
-    if (take)
-      data.leans = data.leans?.filter((lean) => lean.until === "turn" || (lean.for !== "any" && lean.for !== on));
+    if (take) data.leans = data.leans?.filter((lean) => lean.until === "turn" || !counts(lean));
     for (const one of this.fighters.traits(unit))
       for (const part of [one.own, on === "answers" ? one.answers : undefined]) {
         sum.bonus += part?.bonus ?? 0;
@@ -897,7 +909,10 @@ export class RulesetCyaProvider implements CyaProvider {
       const choices = answer.check ? this.fighters.choices(target, answer.check, this.strikes(target)) : [];
       if (!answer.check)
         options.push({ id, label: answer.label, value: -1, ...(answer.text ? { text: answer.text } : {}) });
-      for (const one of choices.slice(0, 4))
+      // Asked only what can work: "Dodge -11" for somebody who has given up every defense is no choice (Sonnet GURPS
+      // playtest, 2026-12-26).
+      for (const one of choices.slice(0, 4)) {
+        if (cyaHopeless(this.definition, one.value + own.bonus)) continue;
         options.push({
           id: `${id}~${one.type}~${one.id}`,
           label: choices.length > 1 ? `${answer.label}: ${one.label}` : answer.label,
@@ -905,6 +920,7 @@ export class RulesetCyaProvider implements CyaProvider {
           chance: `${one.label} ${cyaChance(this.definition, one.value + own.bonus, own.dice, 1, own.dark)}`,
           ...(answer.text ? { text: answer.text } : {}),
         });
+      }
       for (const stunt of answer.check ? this.stunts(target, "defend") : [])
         if (choices.some((one) => one.type === "skill" && one.id === stunt.skill))
           options.push({
@@ -915,6 +931,8 @@ export class RulesetCyaProvider implements CyaProvider {
             ...(stunt.text ? { text: stunt.text } : {}),
           });
     }
+    // Nothing left but to take it is nothing to ask either.
+    if (!options.some((one) => one.value >= 0 || one.id.includes("~")) && !this.cya.concede) return;
     if (!options.length) return;
     const best = [...options].sort((a, b) => b.value - a.value)[0]!.id;
     if (this.cya.concede && target.side === "party")
@@ -989,7 +1007,7 @@ export class RulesetCyaProvider implements CyaProvider {
       options: choices.map((one) => ({
         id: `${one.type}~${one.id}`,
         label: one.label,
-        chance: this.chance(unit, flow.def, one.value),
+        chance: this.chance(unit, flow.def, one.value, flow.arm),
       })),
       memo: { best: `${choices[0]!.type}~${choices[0]!.id}` },
     });
@@ -1022,7 +1040,7 @@ export class RulesetCyaProvider implements CyaProvider {
       });
       this.marked(ctx, other, flow.with!, thrown);
     } else if (answer?.check && other) flow.d = this.answerThrow(ctx, other, flow);
-    const own = this.lean(actor, "actions");
+    const own = this.lean(actor, "actions", true, far);
     dice += own.dice;
     bonus += own.bonus;
     let dark = own.dark + (flow.def.dark ?? 0);
@@ -1371,6 +1389,8 @@ export class RulesetCyaProvider implements CyaProvider {
     const other = target && target !== actor ? target : undefined;
     const answer = flow.answer ? cya.answers.find((one) => one.id === flow.answer) : undefined;
     const won = now.stands === "actor" || (now.stands === "tie" && !flow.def.tie);
+    // A blow that misses by itself was not dodged: the answer is told only where it could have done something of its own.
+    const missed = !won && now.actor.success === false && !answer?.win && !answer?.always;
     ctx.log({
       actor: actor.id,
       ...(other ? { target: other.id } : {}),
@@ -1379,13 +1399,15 @@ export class RulesetCyaProvider implements CyaProvider {
           ? "ties"
           : won
             ? "succeeds"
-            : now.target && now.target.success !== false
+            : now.target && now.target.success !== false && !missed
               ? "answered"
               : "fails",
       values: { action: flow.name, ...(answer ? { answer: answer.label } : {}) },
       rolls: [
         cyaRollCard(definition, actor.id, now.actor, won),
-        ...(now.target && other ? [cyaRollCard(definition, other.id, now.target, now.stands === "target")] : []),
+        ...(now.target && other && !missed
+          ? [cyaRollCard(definition, other.id, now.target, now.stands === "target")]
+          : []),
       ],
       tone: now.stands === "tie" ? "plain" : won === (actor.side === "party") ? "good" : "bad",
     });
@@ -1694,7 +1716,7 @@ export class RulesetCyaProvider implements CyaProvider {
       const worst = Math.min(held, -Math.min(health.shock, amount));
       data.leans = [
         ...(data.leans ?? []).filter((one) => !one.shock),
-        { bonus: worst, until: "roll", for: "actions", shock: true },
+        { bonus: worst, until: "roll", for: "actions", shock: true, from: "Shock" },
       ];
     }
     if (health.whole && amount >= most) return this.fall(ctx, unit, health.whole);

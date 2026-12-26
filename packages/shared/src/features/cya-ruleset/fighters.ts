@@ -34,7 +34,7 @@ export interface CyaLean {
   dice?: number;
   dark?: number;
   until: "roll" | "turn";
-  for: "any" | "actions" | "answers";
+  for: "any" | "actions" | "answers" | "shots";
   /** From being hurt, which never adds up past its most. */
   shock?: true;
   /** What it comes from, by name, and what one such thing never adds to twice. */
@@ -232,7 +232,7 @@ export class CyaFighters {
   }
 
   /** The weapon the ruleset has by this name. */
-  private known(name: string): RulesetCyaWeapon | undefined {
+  known(name: string): RulesetCyaWeapon | undefined {
     const { bare, known } = this.cya.weapons!;
     const called = slug(name);
     return (

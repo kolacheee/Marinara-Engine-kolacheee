@@ -255,6 +255,10 @@ export function cyaLeanWords(
     .join(", ");
 }
 
+/** Whether no throw could ever do it: a number to roll under that lies below what the dice show at their lowest. */
+export const cyaHopeless = ({ resolution }: RulesetDefinition, value: number): boolean =>
+  resolution.kind === "roll-against" && Math.floor(value) < resolution.dice.count;
+
 /** How likely a number is, in the words its dice are spoken of. */
 export function cyaChance(definition: RulesetDefinition, value: number, dice = 0, divide = 1, dark = 0): string {
   const { resolution } = definition;

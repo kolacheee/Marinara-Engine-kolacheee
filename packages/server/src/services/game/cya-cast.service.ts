@@ -14,7 +14,16 @@ import type { ChatMessage } from "../llm/base-provider.js";
 const FOES_MAX = 8;
 const said = z.string().trim().min(1).max(80);
 const castSchema = z.object({
-  foes: z.array(z.object({ kind: z.string(), name: said.optional(), place: z.number().optional() })).min(1),
+  foes: z
+    .array(
+      z.object({
+        kind: z.string(),
+        name: said.optional(),
+        place: z.number().optional(),
+        armed: z.array(said).max(3).optional().catch(undefined),
+      }),
+    )
+    .min(1),
   scene: z.string().trim().max(400).optional().catch(undefined),
   places: z.array(said).max(6).optional().catch(undefined),
   openings: z
@@ -89,7 +98,7 @@ export function cyaCastPrompt(
               `Its foes are settled: ${settled.map((one) => one.name ?? one.kind).join(", ")}. Leave "foes" as [{"kind":"${settled[0]!.kind}"}].`,
             ]
           : [
-              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}}. Take exactly those the story says are there. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
+              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ', "armed": what the story puts in their hands ("snub-nosed revolver"), only if it says so' : ""}}. Take exactly those the story says are there. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
               `Kinds:\n${kinds.join("\n")}`,
             ]),
         `"scene": where it happens, in one sentence.`,
@@ -124,10 +133,17 @@ export function readCyaCast(cya: RulesetCya, answer: unknown, settled?: readonly
     cya.zones && place && place >= 1 && place <= (places?.length ?? 0) ? `zone${Math.round(place)}` : undefined;
   const foes = settled?.length
     ? [...settled]
-    : read.data.foes.slice(0, FOES_MAX).flatMap(({ kind, name, place }) => {
+    : read.data.foes.slice(0, FOES_MAX).flatMap(({ kind, name, place, armed }) => {
         const found = kinds.find((one) => one.id === kind || plain(one.label) === plain(kind));
         return found
-          ? [{ kind: found.id, ...(name ? { name } : {}), ...(zone(place) ? { at: zone(place)! } : {}) }]
+          ? [
+              {
+                kind: found.id,
+                ...(name ? { name } : {}),
+                ...(zone(place) ? { at: zone(place)! } : {}),
+                ...(armed?.length ? { arms: armed } : {}),
+              },
+            ]
           : [];
       });
   if (!foes.length) return null;

@@ -24,6 +24,76 @@ export interface CyaRulesetFoe {
   name?: string;
   /** Where it stands, by zone. */
   at?: string;
+  /** What the story has in its hands, by name: fought with where the ruleset has such a weapon. */
+  arms?: readonly string[];
+}
+
+/** A person of the ruleset with the weapons the story gives them, in place of the ones their kind usually has: a "guard" in
+ *  a Chicago of 1998 stood behind a sword and a shield (Sonnet GURPS playtest, 2026-12-26). What they do without a weapon
+ *  stays. */
+export function cyaArmedFoe(
+  cya: RulesetCya,
+  fighters: CyaFighters,
+  foe: RulesetCyaFoe,
+  arms: readonly string[] | undefined,
+): RulesetCyaFoe {
+  if (!cya.weapons || !arms?.length || !["person", "leader"].includes(foe.mind)) return foe;
+  const own = foe.moves.filter((move) => move.damage !== undefined);
+  const named = arms.flatMap((name) => fighters.known(name) ?? []).filter((arm) => arm.id !== cya.weapons!.bare.id);
+  if (!named.length || !own.length) return foe;
+  const played = (far: boolean) =>
+    cya.actions.find(
+      (one) => one.group === "attack" && one.check?.weapon && (one.weapon ?? "any") === (far ? "ranged" : "melee"),
+    ) ?? cya.actions.find((one) => one.group === "attack" && one.check?.weapon);
+  const best = Math.max(...own.map((move) => (move.skill ? (foe.numbers[move.skill] ?? foe.numbers.any ?? 0) : 0)));
+  const unit = { id: "foe", name: "", side: "foe", run: "auto", meters: [], marks: [] } as CyaUnit;
+  fighterData(unit).foe = foe;
+  const worth = (amount: string | undefined) =>
+    amount && !amount.includes("margin") && fighters.reads(amount)
+      ? fighters.amount(unit, amount, 2, (sides) => (sides + 1) / 2).total
+      : 0;
+  const usual = [...own].sort((a, b) => worth(b.damage) - worth(a.damage))[0]!;
+  const moves = [...new Map(named.map((arm) => [arm.id, arm])).values()].slice(0, 3).flatMap((arm) => {
+    const far = arm.range !== undefined;
+    const action = played(far);
+    if (!action) return [];
+    // An amount that leans on a number this foe does not have comes to nothing: then they hit as hard as they usually do.
+    const own = arm.damage.includes("margin") || worth(arm.damage) >= 2 ? arm.damage : (usual.damage ?? arm.damage);
+    return [
+      {
+        action: action.id,
+        label: arm.label,
+        skill: arm.skill,
+        damage: own,
+        weight: far ? 5 : 3,
+        ...(far ? { range: arm.range } : {}),
+        ...(arm.impales ? { impales: true as const } : {}),
+        ...(arm.pierces ? { pierces: true as const } : {}),
+        ...(arm.kind ? { kind: arm.kind } : {}),
+      },
+    ];
+  });
+  if (!moves.length) return foe;
+  // Somebody with only a gun still has their hands up close.
+  const { bare } = cya.weapons;
+  const near = moves.every((move) => move.range !== undefined) && played(false);
+  if (near)
+    moves.push({
+      action: near.id,
+      label: bare.label,
+      skill: bare.skill,
+      damage: worth(bare.damage) >= 1 || bare.damage.includes("margin") ? bare.damage : "1",
+      weight: 1,
+      ...(bare.kind ? { kind: bare.kind } : {}),
+    });
+  return {
+    ...foe,
+    numbers: {
+      ...foe.numbers,
+      ...Object.fromEntries(moves.map((move) => [move.skill, foe.numbers[move.skill] ?? best])),
+    },
+    moves: [...moves, ...foe.moves.filter((move) => move.damage === undefined)],
+  };
 }
 
 /** What a ruleset has to fight against, by id. */
@@ -72,10 +142,12 @@ export function createRulesetCya(input: {
     return unit;
   });
   const openings: CyaOpening[] = [...(input.openings ?? [])];
+  const provider = cyaRulesetProvider(input.definition, Object.fromEntries(input.party.map((one) => [one.id, one])))!;
   const names = new Map<string, number>();
   input.foes.forEach((one, at) => {
-    const foe = kinds.find((kind) => kind.id === one.kind);
-    if (!foe) return;
+    const kind = kinds.find((each) => each.id === one.kind);
+    if (!kind) return;
+    const foe = cyaArmedFoe(cya, provider.fighters, kind, one.arms);
     const called = one.name?.trim() || foe.label;
     const same =
       input.foes.filter(
@@ -123,7 +195,6 @@ export function createRulesetCya(input: {
     openings,
     zones,
   });
-  const provider = cyaRulesetProvider(input.definition, Object.fromEntries(input.party.map((one) => [one.id, one])))!;
   for (const unit of state.units) {
     provider.fighters.refresh(unit);
     if (unit.side === "party" && !unit.out) {
