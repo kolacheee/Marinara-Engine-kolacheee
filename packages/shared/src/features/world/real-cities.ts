@@ -61,6 +61,9 @@ const QUARTERS: Record<string, string> = {
 /** The best-known quarters of a real city, or undefined for one without a list. */
 export const worldCityQuarters = (city: string): string[] | undefined => QUARTERS[worldEarthFold(city)]?.split(", ");
 
+/** The cities with such a list, by the name they are looked up by. */
+export const worldCityNames = (): string[] => Object.keys(QUARTERS);
+
 /** Whether a name is one of a real city's quarters. */
 export function worldCityQuarter(city: string, name: string): boolean {
   const key = worldEarthFold(name);

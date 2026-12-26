@@ -11575,6 +11575,12 @@ const itemsSchema = z
       .strict()
       .optional(),
     currencies: z.array(currencyFamilySchema).max(6).optional(),
+    /** What a day of plain food costs one person (Capability API 1.885): what an item's `worth` is counted in. A
+     *  ruleset with no currencies of its own leaves it out, and a game in a setting with money fills in both. */
+    plainDay: z
+      .object({ amount: z.number().int().min(1).max(1_000_000_000), unit: sheetId })
+      .strict()
+      .optional(),
     /** The most an item the Game Master invents may give at each rarity: the largest value of each
      *  number stat, and the largest flat bonus one of its worn or carried modifiers may add (`bonus`).
      *  The ruleset's own catalog items are its author's and are never capped. */
@@ -12672,6 +12678,9 @@ const catalogItemObjectSchema = z
       .object({ amount: z.number().int().min(0).max(1_000_000_000), unit: sheetId })
       .strict()
       .optional(),
+    /** What it costs where no `cost` says so (Capability API 1.885), in days of plain food: a revolver is some seventy
+     *  of them in 1926 and today. Priced in the money of the setting, for a ruleset that has none of its own. */
+    worth: z.number().min(0.05).max(1_000_000).optional(),
     /** The smallest of the market's places that sells it, over any rule that would say otherwise. */
     sold: z
       .object(marketSoldShape)
@@ -19835,6 +19844,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (items.carry.limit) checkRef(items.carry.limit, at("carry", "limit"), derivedIds, false);
     }
     unique(items.currencies ?? [], at("currencies"), "currency");
+    if (
+      items.plainDay &&
+      !items.currencies?.some((family) => family.units.some((unit) => unit.id === items.plainDay!.unit))
+    )
+      issue(at("plainDay", "unit"), `Unknown currency unit "${items.plainDay.unit}"`);
     const rarities = new Set((items.rarities ?? []).map((rarity) => rarity.id));
     const capped = new Set<string>();
     items.rarityCaps?.forEach((cap, index) => {
@@ -24662,6 +24676,7 @@ function itemIssues(
       items.currencies?.length ? `Unknown currency unit "${item.cost.unit}"` : "This ruleset declares no currencies",
     );
   }
+  if (item.worth !== undefined && item.cost) add([...at, "worth"], "An item has a cost or a worth, not both");
   if (item.binds && !items.binding) add([...at, "binds"], "This ruleset declares no binding, so nothing is bound");
   if (item.sold) {
     if (!items.market) add([...at, "sold"], "This ruleset declares no market, so nothing is sold anywhere");

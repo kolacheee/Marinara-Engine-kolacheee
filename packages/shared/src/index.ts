@@ -153,6 +153,8 @@ export * from "./features/world/calendar.js";
 export * from "./features/world/dearth.js";
 export * from "./features/world/loot.js";
 export * from "./features/world/kit-items.js";
+export * from "./features/world/setting-goods.js";
+export * from "./features/world/kit-asked.js";
 export * from "./features/world/elements.js";
 export * from "./features/world/battlefields.js";
 export * from "./features/world/art-family.js";

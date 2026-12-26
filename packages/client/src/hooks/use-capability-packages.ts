@@ -5,6 +5,7 @@ import {
   EXPERIENCE_FILE_CONTENT_TYPE,
   isInstalledCapabilityReady,
   replaceBuiltInAgentDefinitions,
+  RULESET_SETTING_CATALOG,
   rulesetTranslationLanguages,
   type CapabilityCatalog,
   type CapabilityPackageManifest,
@@ -110,6 +111,9 @@ export function rulesetCatalogQuery(rulesetId: string, catalogId: string, versio
   return {
     queryKey: capabilityPackageKeys.rulesetCatalog(rulesetId, catalogId, version),
     queryFn: () => {
+      // The setting's goods are in the game's own definition, where the item book reads them.
+      if (catalogId === RULESET_SETTING_CATALOG)
+        return Promise.resolve({ entries: [] } as unknown as RulesetCatalogPayload);
       const query = new URLSearchParams({ rulesetId, catalogId });
       if (version !== undefined) query.set("version", String(version));
       return api.get<RulesetCatalogPayload>(`/capability-packages/rulesets/catalog?${query.toString()}`);

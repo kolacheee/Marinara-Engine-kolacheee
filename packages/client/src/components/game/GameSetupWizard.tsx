@@ -18,6 +18,7 @@ import {
   gameWorldFromSnapshot,
   normalizeGameDifficulty,
   parseWorldKit,
+  worldKitAsked,
   WORLD_STARTER_KITS,
   type GameStyle,
   worldSpatialDraft,
@@ -1319,10 +1320,24 @@ function GameSetupWizardInner({
 
   // On the Overworld a world needs a kit: until the player picks one, the starter kit of the first chosen
   // genre that has one (High Fantasy otherwise), and a world rolled for it, so the game always has one.
+  const rulesetSetting = activeRuleset
+    ? `${activeRuleset.definition.name}. ${activeRuleset.definition.gm.worldGuidance ?? ""}`
+    : null;
+  // Before a genre is picked, the player's own words and then their ruleset's say which: "Chicago, 1998" is no fantasy
+  // (Sonnet V20 playtest, 2026-12-26: it was played with trail rations and crypts).
+  const askedKitId = useMemo(() => worldKitAsked(setting, rulesetSetting), [setting, rulesetSetting]);
+  const askedBefore = useRef<string | null>(null);
+  useEffect(() => {
+    if (askedBefore.current === askedKitId) return;
+    askedBefore.current = askedKitId;
+    if (isNewGame && !genresChosenRef.current && !kitChosenRef.current)
+      setGenres([(askedKitId && SETTING_GENRE[askedKitId]) || "Fantasy"]);
+  }, [askedKitId, isNewGame]);
   const genreKitId = useMemo(() => {
+    if (askedKitId && genres.length === 1 && SETTING_GENRE[askedKitId] === genres[0]) return askedKitId;
     const genre = genres.find((each) => Object.values(SETTING_GENRE).includes(each));
     return Object.entries(SETTING_GENRE).find(([, each]) => each === genre)?.[0] ?? WORLD_STARTER_KITS[0]?.id;
-  }, [genres]);
+  }, [askedKitId, genres]);
   useEffect(() => {
     if (!isNewGame || mapPack || gameStyle !== "overworld" || kitChosenRef.current) return;
     if (worldKit?.id === genreKitId) return;

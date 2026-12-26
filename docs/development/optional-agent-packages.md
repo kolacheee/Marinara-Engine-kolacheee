@@ -1095,6 +1095,14 @@ await api.registerRoutes(
 - A path the package first registered with `registerPrivilegedRoutes` in the same Engine run keeps the admin check until the Engine restarts, because Fastify keeps the hooks of a route's first registration.
 - It is a soft seam. An Engine before 1.869 ignores `media` and keeps the admin check, so the file loads only where the package's other routes work.
 
+### Capability API 1.885: items priced in days of food
+
+A ruleset without currencies is played with the money of the game's setting: its coins, its shop and its places come with the setting, so the same file pays in dollars in Chicago and in shillings in London. An item of such a ruleset has a `worth` in place of a `cost`: how many days of plain food it is worth. A revolver is about 70, a good knife 9, a first aid kit 5. The dearer an item is, the bigger the settlement that sells it, unless its `sold` says where. An item with neither `worth` nor `cost` is only found, never sold.
+
+A ruleset with currencies of its own may use `worth` too, where `items.plainDay` says what a day of plain food costs (`{ "amount": 5, "unit": "silver" }`).
+
+Install refuses either key under a declaration older than 1.885.
+
 ### Capability API 1.882: a ruleset's Choose Your Action fights
 
 A ruleset definition may have `cya`: how it fights in Choose Your Action, a turn-based style without a board. Somebody picks an action, whoever it is aimed at may answer, the ruleset's own dice are thrown, and the file says what comes of it. A ruleset with `cya` and no `combat` is played in this style; beside `combat` it is one more style to pick. Only `actions`, `health` and `foes` are required, and no part belongs to one system.

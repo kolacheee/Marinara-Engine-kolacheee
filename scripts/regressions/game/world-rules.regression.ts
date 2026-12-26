@@ -220,6 +220,8 @@ try {
   assert.equal((await pools("Mina")).hit_dice, before + 1);
   assert.equal((await meta()).gameTime.hour, 1, "two hours went by");
   assert.equal((await seenBy()).rules.secret.level, 0);
+  assert.equal(await refusal({ way: "sure", who: "Mina" }), "full", "nobody goes out for what they have no room for");
+  await changeGameRulesetSheets(db, chat.id, () => [{ op: "spend", pool: "hit_dice", amount: 1 }]);
   const caught = (await rules.feed(chat.id, { way: "never", who: "Mina" })) as any;
   assert.deepEqual([caught.success, caught.shown], [false, true]);
   const told = (await seenBy()).rules;
@@ -315,6 +317,8 @@ try {
   })).find((at) => game.world.places.every((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) > worldPlaceReach(p) + 2))!;
   // Out in the country there are only animals, and the sheet comes back with the answer.
   await chats.patchMetadata(chat.id, { gameTime: { day: 9, hour: 22, minute: 0 }, gameWorldAt: spot });
+  await rulesService.passGameWorldRules(db, chat.id);
+  await changeGameRulesetSheets(db, chat.id, () => [{ op: "spend", pool: "hit_dice", amount: 1 }]);
   const wild = (await rules.feed(chat.id, { way: "wild", who: "Mina" })) as any;
   assert.ok(wild.line && wild.rulesetLive, JSON.stringify(wild).slice(0, 400));
   await at(10, 5);

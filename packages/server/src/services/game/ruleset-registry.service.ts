@@ -17,6 +17,7 @@ import {
   gameCombatStyleInPlay,
   readExperienceRulesetOverlay,
   type ExperienceRulesetOverlay,
+  rulesetInSetting,
   resolveRulesetLayers,
   isCommunityRulesetId,
   parseRulesetDefinition,
@@ -349,7 +350,10 @@ function resolvedWithLayers(
 export function resolveGameRuleset(metadata: Record<string, unknown>, registry: RulesetRegistry): ResolvedGameRuleset {
   const resolved = resolvePinnedRuleset(metadata, registry);
   if (resolved.status !== "ok") return resolved;
-  const definition = withExperienceOverlay(metadata, registry, resolved.ref, resolved.definition);
+  const definition = rulesetInSetting(
+    withExperienceOverlay(metadata, registry, resolved.ref, resolved.definition),
+    metadata,
+  );
   return definition === resolved.definition ? resolved : { ...resolved, definition };
 }
 

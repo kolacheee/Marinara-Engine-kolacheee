@@ -1,0 +1,57 @@
+// The setting kit a player's own words ask for. A Vampire game in "Chicago, 1998" was built on the fantasy kit, with
+// trail rations, crypts and days of walking, because the setup page starts on that one and the player had only written
+// what they wanted (Sonnet V20 playtest, 2026-12-26).
+import { worldYearTold } from "./earth-asked.js";
+import { worldCityNames, worldEarthFold } from "./real-cities.js";
+
+/** Kits told by their own words, the most particular first. */
+const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
+  ["wuxia_xianxia", /\b(?:wuxia|xianxia|jianghu|murim|cultivators?|martial sects?|qi cultivation)\b/iu],
+  ["cyberpunk", /\b(?:cyberpunk|cyberware|megacorps?|megacorporations?|netrunners?|neon[- ]lit future)\b/iu],
+  [
+    "post_apocalyptic",
+    /\b(?:post[- ]?apocalyp\w*|after the (?:bombs|collapse|end of the world)|nuclear winter|wasteland(?:s|ers?)?|vault dwellers?)\b/iu,
+  ],
+  [
+    "space_opera",
+    /\b(?:space opera|space ?(?:ship|station|port|farer)s?|star ?ships?|galax(?:y|ies)|galactic|interstellar|star systems?|alien worlds?)\b/iu,
+  ],
+];
+const FANTASY =
+  /\b(?:fantasy|medieval|middle ages|kingdoms?|elves|elven|dwarves|dwarven|orcs?|wizards?|dragons?|sword and sorcery|knights?|feudal|realm of)\b/iu;
+const SUPERNATURAL =
+  /\b(?:vampires?|kindred|werewol(?:f|ves)|garou|world of darkness|urban fantasy|supernatural|paranormal|demon hunters?|monster hunters?|witches|occult|ghosts?)\b/iu;
+/** Settings that are our own world with something else in it, whatever else is said of them. */
+const OUR_NIGHTS = /\b(?:world of darkness|urban fantasy|modern nights?)\b/iu;
+const TWENTIES =
+  /\b(?:roaring twenties|jazz age|prohibition|speakeas(?:y|ies)|the twenties|art deco|interwar|between the wars)\b/iu;
+const MODERN =
+  /\b(?:modern[- ]day|present[- ]day|modern (?:nights?|times|city|world)|contemporary|(?:our|today)(?:'s|’s)? (?:own )?(?:world|day)|smartphones?|internet)\b/iu;
+
+/** The kit some words ask for, or null where they do not say. */
+function kitTold(text: string): string | null {
+  if (!text.trim()) return null;
+  for (const [kit, words] of TOLD)
+    if (words.test(text)) return kit === "post_apocalyptic" && FANTASY.test(text) ? "high_fantasy" : kit;
+  const strange = SUPERNATURAL.test(text);
+  const year = worldYearTold(text);
+  const modern = strange ? "modern_supernatural" : "modern_day";
+  if (year !== undefined && year >= 1890) return year < 1946 ? "the_1920s" : year < 2060 ? modern : "cyberpunk";
+  if (year !== undefined) return null;
+  if (TWENTIES.test(text)) return "the_1920s";
+  if (OUR_NIGHTS.test(text)) return "modern_supernatural";
+  if (MODERN.test(text)) return modern;
+  if (FANTASY.test(text)) return "high_fantasy";
+  // A city everybody knows, with nothing said of an age, is the city of today.
+  const folded = ` ${worldEarthFold(text).replace(/[^a-z0-9]+/gu, " ")} `;
+  return worldCityNames().some((city) => folded.includes(` ${city} `)) ? modern : null;
+}
+
+/** The starter kit the player's words ask for, else the one their ruleset is written for, else null. */
+export function worldKitAsked(text: string, ruleset?: string | null): string | null {
+  const theirs = ruleset ? kitTold(ruleset) : null;
+  const told = kitTold(text);
+  // A year of our time, in a game whose rules are of vampires, is one with vampires in it.
+  if (told === "modern_day" && theirs === "modern_supernatural") return theirs;
+  return told ?? theirs;
+}

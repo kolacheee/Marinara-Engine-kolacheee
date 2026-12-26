@@ -1,6 +1,7 @@
 // The Game Mode menu: everything the right-hand pane, the floating buttons and their windows held, laid over the scene.
 // Its first page shows the party; the other pages hold the bags, sheets, journal, map, company, camp, saves and
 // settings. The scene keeps its full size behind it.
+import { useRulesetMembers } from "../../../hooks/use-ruleset-members";
 import { useCompanyBonds } from "../../../hooks/use-game-company";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import "../../../styles/game-menu.css";
@@ -395,6 +396,7 @@ function MainPage({
   const { data: chat } = useChat(chatId);
   const { data: bonds } = useCompanyBonds(chatId, turnKey);
   const [picked, setPicked] = useState<string | null>(null);
+  const ofRuleset = useRulesetMembers();
   const metadata = (chat?.metadata ?? {}) as Record<string, unknown>;
   const news = companyFromMetadata(metadata).news ?? [];
   // whoever has said they will go stands first, as long as they still think of it
@@ -410,7 +412,9 @@ function MainPage({
         {members.map((member, index) => {
           const card = cards[member.id];
           const stored = storedCard?.(member.id);
-          const role = memberClass(card, stored ? readMarinaraCardProgression(stored.marinara) : null, stored);
+          const facts = ofRuleset?.(stored);
+          const told = memberClass(card, stored ? readMarinaraCardProgression(stored.marinara) : null, stored);
+          const role = facts ? { name: told.name, level: facts.level } : told;
           const sheet = sheets?.[index];
           const movable = !!roster?.movable.has(member.id);
           return (
@@ -435,14 +439,14 @@ function MainPage({
                     : (role.name ??
                       (role.level
                         ? t("game.menu.level", { level: role.level })
-                        : storedCard
+                        : storedCard && !facts
                           ? t("game.menu.noClass")
                           : ""))}
                 </small>
               </span>
               <span className="gm-member__bars">
-                {memberBars(card, stored, fighting).map((bar) => (
-                  <Bar key={bar.kind} {...bar} />
+                {(facts?.bars.slice(0, 3) ?? memberBars(card, stored, fighting)).map((bar) => (
+                  <Bar key={bar.label ?? bar.kind} {...bar} />
                 ))}
               </span>
               {sheet ? <PartyFigure key={sheet} sheet={sheet} view="card" /> : null}

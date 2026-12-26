@@ -11,11 +11,11 @@ export function Key({ name }: { name: string | number }) {
 }
 
 /** A slanted bar with its name and numbers over it. */
-export function Bar({ kind, value, max, short }: MemberBar & { short?: boolean }) {
+export function Bar({ kind, value, max, short, label }: MemberBar & { short?: boolean }) {
   const { t } = useTranslation();
   return (
     <Meter
-      label={t(short ? `game.menu.bar.${kind}.short` : `game.menu.bar.${kind}`)}
+      label={label ?? t(short ? `game.menu.bar.${kind}.short` : `game.menu.bar.${kind}`)}
       value={value}
       max={max}
       className={`is-${kind}`}

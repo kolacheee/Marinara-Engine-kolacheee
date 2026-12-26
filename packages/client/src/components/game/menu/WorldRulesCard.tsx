@@ -14,7 +14,9 @@ export function WorldRulesCard({ chatId, name, fighting }: { chatId: string; nam
   const rules = data?.rules;
   if (!rules) return null;
   const { sun, secret, court, boons } = rules;
-  const feeding = rules.feeding?.for.includes(name) ? rules.feeding : undefined;
+  const eater = rules.feeding?.for.find((one) => one.name === name);
+  const feeding = eater ? rules.feeding : undefined;
+  const full = !!eater && eater.max > 0 && eater.value >= eater.max;
   const goOut = async (way: string) => {
     setTold(null);
     if (
@@ -33,7 +35,7 @@ export function WorldRulesCard({ chatId, name, fighting }: { chatId: string; nam
           const reason = (error as { payload?: { reason?: string } }).payload?.reason ?? "";
           setTold(
             t(
-              ["daylight", "nearDawn", "fighting", "notHere", "notTheirs", "untrained"].includes(reason)
+              ["daylight", "nearDawn", "full", "fighting", "notHere", "notTheirs", "untrained"].includes(reason)
                 ? `game.worldRules.refused.${reason}`
                 : "game.worldRules.refused.noWay",
               { name },
@@ -69,7 +71,10 @@ export function WorldRulesCard({ chatId, name, fighting }: { chatId: string; nam
       {feeding ? (
         <>
           <h3>{feeding.label}</h3>
-          {!feeding.open ? (
+          <Meter label={feeding.fills} value={eater!.value} max={eater!.max} />
+          {full ? (
+            <p className="gm-muted">{t("game.worldRules.refused.full", { name })}</p>
+          ) : !feeding.open ? (
             <p className="gm-muted">{t("game.worldRules.refused.daylight")}</p>
           ) : feeding.ways.length ? (
             <ul className="gm-rows">

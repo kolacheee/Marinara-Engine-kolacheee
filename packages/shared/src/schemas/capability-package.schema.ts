@@ -1874,7 +1874,10 @@ const capabilityPackageManifestBaseSchema = z
 //        Experience's setup `defaults` may name the `ruleset` it is written for. A person added by hand may
 //        say their `sex`, `years`, `look` and `manner`, whom they `leads`, and `noFigure`. An older Engine refuses the action and the
 //        keys, so whatever has any declares 1.884. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 884 } as const);
+// 1.885: an item may have a `worth` in days of plain food in place of a `cost`, and `items.plainDay` says what such a day
+//        costs. A ruleset without currencies is played with the money and the shop of the game's setting. An older Engine
+//        refuses the keys, so a ruleset that has either declares 1.885. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 885 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

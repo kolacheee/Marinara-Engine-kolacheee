@@ -15,7 +15,9 @@ export interface GameWorldRulesView {
       minutes: number;
       night: boolean;
       open: boolean;
-      for: string[];
+      /** The pool it fills, and how full those who need it are. */
+      fills: string;
+      for: Array<{ name: string; value: number; max: number }>;
       ways: Array<{ id: string; label: string; skill: string; text?: string }>;
     };
   } | null;

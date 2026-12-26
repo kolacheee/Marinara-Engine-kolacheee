@@ -119,26 +119,37 @@ function packedFood(kit: { shop?: ReadonlyArray<{ name: string; service?: boolea
 /** What a settlement's shop sells of the setting's supplies (fork): food and light in every place, a tent and
  *  a vehicle's upkeep from a village up, priced off the kit's cheapest everyday good (a meal). Goods the kit's
  *  own shop already has keep its price. */
-export function worldSupplyShopGoods(kit: {
-  id: string;
-  family?: string;
+/** What a kit's shop is, as far as prices go. */
+interface PricedShop {
   shop?: ReadonlyArray<{ name: string; price: number; from?: number; service?: boolean }>;
-}): Array<{ name: string; price: number; from: number; service?: boolean }> {
+}
+const shopStep = (value: number) => {
+  const step = value >= 1000 ? 50 : value >= 100 ? 10 : 1;
+  return Math.max(1, Math.round(value / step) * step);
+};
+/** The cheapest thing the smallest place sells. */
+function cheapestGood(kit: PricedShop): number {
+  const goods = (kit.shop ?? []).filter((thing) => !thing.service);
+  const least = Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity);
+  return Math.max(1, Number.isFinite(least) && least > 0 ? least : (goods[0]?.price ?? 1));
+}
+/** A day's plain food for one, in the kit's smallest coin. */
+export function worldMealPrice(kit: PricedShop): number {
+  const meal = (kit.shop ?? []).find((thing) => !thing.service && SHOP_ALIASES.provisions!.test(thing.name));
+  return meal?.price ?? shopStep(cheapestGood(kit) * 1.5);
+}
+
+export function worldSupplyShopGoods(
+  kit: PricedShop & { id: string; family?: string },
+): Array<{ name: string; price: number; from: number; service?: boolean }> {
   const f = FAMILY[worldKitArtFamily(kit) ?? "fantasy"] ?? FAMILY.fantasy!;
   const goods = (kit.shop ?? []).filter((thing) => !thing.service);
   if (!goods.length) return [];
-  const base = Math.max(
-    1,
-    Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) ||
-      goods[0]!.price,
-  );
+  const base = cheapestGood(kit);
   const have = new Set(goods.map((thing) => thing.name.toLowerCase()));
-  const round = (value: number) => {
-    const step = value >= 1000 ? 50 : value >= 100 ? 10 : 1;
-    return Math.max(1, Math.round(value / step) * step);
-  };
+  const round = shopStep;
   // the rest is priced off a day's food (loop panel r3: off the cheapest good, a 1920s matchbook, a tent was 12 cents)
-  const meal = goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? round(base * 1.5);
+  const meal = worldMealPrice(kit);
   return [
     // the food a party sets out with, also beside a kit's own meal: a story buys more of what it carries
     { name: packedFood(kit, f.food), price: meal, from: 0 },

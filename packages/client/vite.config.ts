@@ -175,6 +175,8 @@ function manualChunks(id: string) {
   }
   if (figure && /^(?:peoples|wardrobe|textured-hair)$/u.test(figure[2]!)) return "figure-peoples";
   if (figure && /^(?:menagerie|small|wilds|bugs|fowl|sea|shades|wyrms)$/u.test(figure[2]!)) return "figure-creatures";
+  // The world map's drawn landmarks grow with every setting: a chunk beside its scene's.
+  if (/\/lib\/overworld3d\/(?:landmarks-more|refined|refined-new)\.js$/u.test(id)) return "overworld-landmarks";
   // Rolldown otherwise coalesces the shared package's unassigned exports into
   // one chunk. Keep its top-level modules within the same per-chunk budget.
   const sharedModule = id.match(/\/shared\/(?:dist|src)\/([^/]+)\//u);

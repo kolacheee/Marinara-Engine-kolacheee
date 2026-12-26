@@ -8508,6 +8508,7 @@
   "game.worldRules.owedToYou": "{{name}} owes you",
   "game.worldRules.refused.daylight": "Not while the sun is up.",
   "game.worldRules.refused.fighting": "Not during a fight.",
+  "game.worldRules.refused.full": "{{name}} is full and needs nothing tonight.",
   "game.worldRules.refused.nearDawn": "It is too close to sunrise to go out now.",
   "game.worldRules.refused.notHere": "Nothing to be found here.",
   "game.worldRules.refused.notTheirs": "{{name}} has no need of it.",

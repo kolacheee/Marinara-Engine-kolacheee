@@ -15255,8 +15255,10 @@ function GameSurfaceComponent({
       : undefined;
 
   const storedMenuCard =
-    (chatMeta.gameSetupConfig as { marinaraClasses?: boolean } | undefined)?.marinaraClasses === true &&
-    gameRuleset.status === "none"
+    // A ruleset's sheet is on the stored card too.
+    gameRuleset.status === "ok" ||
+    ((chatMeta.gameSetupConfig as { marinaraClasses?: boolean } | undefined)?.marinaraClasses === true &&
+      gameRuleset.status === "none")
       ? (memberId: string) => {
           const name = partyMembers.find((member) => member.id === memberId)?.name;
           if (!name) return undefined;

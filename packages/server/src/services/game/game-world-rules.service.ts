@@ -6,6 +6,8 @@ import {
   WORLD_CLOCK_TURNS_MAX,
   WORLD_HOMES_PENDING_MAX,
   WORLD_SHELTERED_TRIP,
+  normalizeCharacterLookupName,
+  readRulesetLive,
   worldClimateAt,
   worldCourt,
   worldCourtAsTold,
@@ -31,6 +33,7 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
+import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-route-utils.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { rollDieSecurely } from "./dice-rng.js";
@@ -250,6 +253,22 @@ export async function gameWorldRulesPrompt(
   return worldRulesText(found.rules, await hereNow(db, chatId, meta, found.rules, present));
 }
 
+/** How full the pool that feeding fills is, for each sheet of the party that has any need of it. */
+async function feeders(db: DB, chatId: string, feeding: NonNullable<RulesetWorld["feeding"]>) {
+  const context = await loadGameRulesetSheetContext(db, chatId);
+  if (!context) return [];
+  const visibleAnchor = resolveVisibleGameStateAnchor(await createChatsStorage(db).listMessages(chatId));
+  const row = await createGameStateStorage(db).getForGeneration(chatId, { preferLatestVisible: true, visibleAnchor });
+  const lives = parseStoredRulesetLive(row?.rulesetLive) ?? {};
+  return context.cards
+    .filter((card) => worldRuleFor(feeding.who, card.build.fields as Record<string, unknown>))
+    .map((card) => {
+      const live = readRulesetLive(context.definition, card.build, lives[normalizeCharacterLookupName(card.name)]);
+      const pool = live.pools.find((each) => each.key === feeding.pool);
+      return { name: card.name, value: pool?.value ?? 0, max: pool?.max ?? 0 };
+    });
+}
+
 const refused = (reason: string) => new GameRouteRefusal(409, { error: reason, reason });
 
 export function createGameWorldRules(db: DB) {
@@ -268,7 +287,7 @@ export function createGameWorldRules(db: DB) {
       const up = worldSunUp(here.minute, here.sunOn);
       const level = rules.secret ? worldSecretLevel(here.breaches, rules.secret.fades, here.day) : 0;
       const people = here.world && here.town ? worldPeopleOf(here.world, here.town.id) : 0;
-      const sheets = rules.feeding ? ((await loadGameRulesetSheetContext(db, chatId))?.cards ?? []) : [];
+      const fed = rules.feeding ? await feeders(db, chatId, rules.feeding) : [];
       const known = !rules.court?.hidden || !!here.standing;
       return {
         rules: {
@@ -294,10 +313,11 @@ export function createGameWorldRules(db: DB) {
                   label: rules.feeding.label,
                   minutes: rules.feeding.minutes,
                   night: !!rules.feeding.night,
-                  /** Who has any need of it. */
-                  for: sheets
-                    .filter((card) => worldRuleFor(rules.feeding!.who, card.build.fields as Record<string, unknown>))
-                    .map((card) => card.name),
+                  /** What it fills, and who has any need of it with how full they are. */
+                  fills:
+                    definition.sheet.live.pools.find((pool) => pool.id === rules.feeding!.pool)?.label ??
+                    rules.feeding.pool,
+                  for: fed,
                   open: !rules.feeding.night || !up,
                   ways: rules.feeding.ways
                     .filter((way) => (way.wild ? !here.settled : here.settled && people >= (way.people ?? 0)))
@@ -333,6 +353,10 @@ export function createGameWorldRules(db: DB) {
       if (feeding.night && worldSunUp(here.minute + feeding.minutes, here.sunOn)) return refused("nearDawn");
       const people = here.world && here.town ? worldPeopleOf(here.world, here.town.id) : 0;
       if (way.wild ? here.settled : !here.settled || people < (way.people ?? 0)) return refused("notHere");
+      // Nobody spends two hours of the night on what they have no room for (Sonnet V20 playtest, 2026-12-26).
+      const asked = body.who?.toLowerCase();
+      const eater = (await feeders(db, chatId, feeding)).find((one) => !asked || one.name.toLowerCase() === asked);
+      if (eater && eater.max > 0 && eater.value >= eater.max) return refused("full");
       // The way's own skill, or the first of the others their sheet lets them try.
       let check: Awaited<ReturnType<typeof resolveChatSkillCheck>> | null = null;
       for (const skill of [way.skill, ...(way.or ?? [])]) {

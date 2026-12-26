@@ -1,0 +1,21 @@
+// The setting the player's own words ask for, before they pick one: "Chicago, 1998" is no fantasy game.
+import assert from "node:assert/strict";
+import { worldKitAsked } from "../../../packages/shared/src/index.js";
+
+const asks: Array<[string, string | null, string?]> = [
+  ["Chicago, 1998. A city of secrets.", "modern_day"],
+  ["Chicago, 1998. A city of secrets.", "modern_supernatural", "The World of Darkness in the modern nights: vampires"],
+  ["", "modern_supernatural", "The World of Darkness on the eve of the Apocalypse: werewolves"],
+  ["London in 1926", "the_1920s"],
+  ["", "the_1920s", "Investigators, in the 1920s unless the player says otherwise."],
+  ["A modern-day hospital drama", "modern_day", "Investigators, in the 1920s unless the player says otherwise."],
+  ["Vampires in New Orleans", "modern_supernatural"],
+  ["A starship lost between galaxies", "space_opera"],
+  ["Survivors in the wasteland, 2077", "post_apocalyptic"],
+  ["The elven kingdom borders a wasteland", "high_fantasy"],
+  ["A quiet jianghu tale", "wuxia_xianxia"],
+  ["The realm of Eldoria in the year 1405", null],
+  ["A small village by a lake", null],
+  ["A gang of thieves", null, "Gothic heists amid ghosts and rival crews."],
+];
+for (const [text, kit, ruleset] of asks) assert.equal(worldKitAsked(text, ruleset), kit, `${text} / ${ruleset ?? ""}`);

@@ -9,6 +9,7 @@ import {
   normalizeGameInventoryStacks,
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
+import { useRulesetMembers } from "../../../hooks/use-ruleset-members";
 import { useSettingWords } from "../../../hooks/use-setting-words";
 import { useChat } from "../../../hooks/use-chats";
 import { cn } from "../../../lib/utils";
@@ -21,6 +22,7 @@ import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./game-menu-t
 import { memberAttributes, memberBars, memberClass } from "./member-bars";
 import { Bar, Key, Meter } from "./parts";
 import { MemberPortrait, PartyFigure } from "./PartyFigure";
+import { RulesetSkills } from "./RulesetSkills";
 import { WorldRulesCard } from "./WorldRulesCard";
 
 /** One party member: what they wear, what they can do, or how they are. The row on top picks whose page it is. */
@@ -51,17 +53,20 @@ export function MemberPage({
   const { data: chat } = useChat(chatId);
   const metadata = (chat?.metadata ?? {}) as Record<string, unknown>;
   const progression = stored ? readMarinaraCardProgression(stored.marinara) : null;
-  const role = memberClass(card, progression, stored);
+  const ofRuleset = useRulesetMembers()?.(stored);
+  const told = memberClass(card, progression, stored);
+  const role = ofRuleset ? { name: told.name, level: ofRuleset.level } : told;
   const sheet = walkers?.[members.indexOf(member)];
   const openSheet = () => useGameModeStore.getState().openCharacterSheet(member.id);
-  const classic = stored ? (
-    <MarinaraClassSheet
-      chatId={chatId}
-      name={member.name}
-      stored={stored.marinara}
-      only={page === "status" ? ["status"] : page === "skills" ? ["skills", "classes"] : ["gear"]}
-    />
-  ) : null;
+  const classic =
+    stored && !metadata.gameRuleset ? (
+      <MarinaraClassSheet
+        chatId={chatId}
+        name={member.name}
+        stored={stored.marinara}
+        only={page === "status" ? ["status"] : page === "skills" ? ["skills", "classes"] : ["gear"]}
+      />
+    ) : null;
   // The player's own things name no holder.
   const carried = normalizeGameInventoryStacks(metadata.gameInventory).filter((stack) =>
     stack.holder ? stack.holder.toLowerCase() === member.name.toLowerCase() : member.id.startsWith("persona:"),
@@ -71,7 +76,7 @@ export function MemberPage({
     skill,
     level: gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(metadata), member.name)[skill]),
   })).filter((each) => each.level > 1);
-  const attributes = memberAttributes(card);
+  const attributes = ofRuleset?.attributes ?? memberAttributes(card);
   const conditions = [...(card?.conditions ?? []), card?.status, card?.mood].filter((each): each is string => !!each);
   const day = (metadata.gameTime as { day?: number } | undefined)?.day ?? 1;
   const untreated = gameHurts(stored, day).hurts.filter((hurt) => !hurt.cared);
@@ -119,8 +124,8 @@ export function MemberPage({
             />
           ) : null}
           <div className="gm-who__bars">
-            {memberBars(card, stored, fighting).map((bar) => (
-              <Bar key={bar.kind} {...bar} />
+            {(ofRuleset?.bars ?? memberBars(card, stored, fighting)).map((bar) => (
+              <Bar key={bar.label ?? bar.kind} {...bar} />
             ))}
           </div>
         </section>
@@ -153,7 +158,9 @@ export function MemberPage({
             {classic ?? (
               <>
                 <h3>{t("game.menu.page.skills")}</h3>
-                {card?.gameCard?.abilities.length ? (
+                {metadata.gameRuleset ? (
+                  <RulesetSkills metadata={metadata} sheet={stored?.rulesetSheet} />
+                ) : card?.gameCard?.abilities.length ? (
                   <ul className="gm-rows">
                     {card.gameCard.abilities.map((ability) => (
                       <li key={ability}>{ability}</li>

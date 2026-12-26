@@ -48,7 +48,6 @@ import {
   type RulesetDefinition,
   type RulesetField,
   type RulesetLayerOptions,
-  type RulesetList,
   type RulesetLiveState,
   type RulesetSheetBuild,
   type RulesetSheetEnvelope,
@@ -58,6 +57,7 @@ import {
   type RulesetUseRecover,
   rulesetWoundOut,
 } from "@marinara-engine/shared";
+import { RulesetSheetListView } from "./RulesetSheetListView";
 import { ArtIcon } from "./ArtIcon";
 import { rulesetEffectPhrase } from "./RulesetItemPicker";
 import { RulesetSheetEditor } from "../rulesets/RulesetSheetEditor";
@@ -310,79 +310,6 @@ function RulesetSheetConditions({
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-/** A list the ruleset gives a tab of its own (1.378): its rows by name, under a heading for each
- *  place a number column puts them in ("Cantrips", "1st level"), with a tick for a yes-or-no column. */
-function RulesetSheetListView({
-  definition,
-  list,
-  rows,
-  yes,
-}: {
-  definition: RulesetDefinition;
-  list: RulesetList;
-  rows: unknown;
-  yes: string;
-}) {
-  const text = useRulesetText();
-  const display = list.display;
-  const nameColumn =
-    definition.gm.sheetSummary.lists.find((entry) => entry.list === list.id)?.nameColumn ??
-    list.pools?.nameColumn ??
-    list.columns.find((column) => column.type === "text")?.id;
-  const entries = (Array.isArray(rows) ? rows : []).flatMap((raw, index) => {
-    if (!raw || typeof raw !== "object") return [];
-    const row = raw as Record<string, unknown>;
-    const name = nameColumn ? row[nameColumn] : undefined;
-    if (typeof name !== "string" || !name.trim()) return [];
-    const place = display?.by ? row[display.by.column] : undefined;
-    return [
-      {
-        key: `${index}`,
-        name: name.trim(),
-        place: typeof place === "number" && Number.isInteger(place) ? place : undefined,
-        marked: display?.mark ? row[display.mark] === true : false,
-      },
-    ];
-  });
-  const groups = new Map<number | undefined, typeof entries>();
-  for (const entry of entries) groups.set(entry.place, [...(groups.get(entry.place) ?? []), entry]);
-  const ordered = [...groups.entries()].sort(([left], [right]) => (left ?? -1) - (right ?? -1));
-  return (
-    <div className="mari-ruleset-sheet__list space-y-1.5" data-list={list.id}>
-      <p className={`mari-ruleset-sheet__heading ${labelClass}`}>{text(list.label)}</p>
-      {entries.length === 0 && <p className="text-[0.6875rem] text-[var(--muted-foreground)]">—</p>}
-      {ordered.map(([place, group]) => (
-        <div key={place ?? "none"} className="space-y-1">
-          {place !== undefined && display?.by && (
-            <p className="text-[0.6875rem] font-semibold text-[var(--foreground)]">
-              {text(display.by.labels[place] ?? String(place))}
-            </p>
-          )}
-          <ul className="m-0 grid list-none gap-1 p-0 sm:grid-cols-2">
-            {group.map((entry) => (
-              <li
-                key={entry.key}
-                className={`mari-ruleset-sheet__list-row flex items-center gap-1.5 ${cardClass}`}
-                data-marked={entry.marked ? "true" : undefined}
-              >
-                {display?.mark && (
-                  <span
-                    className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
-                    title={entry.marked ? yes : undefined}
-                  >
-                    {entry.marked && <Check size={12} aria-label={yes} className="text-[var(--primary)]" />}
-                  </span>
-                )}
-                <span className="min-w-0 break-words text-xs text-[var(--foreground)]">{text(entry.name)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
     </div>
   );
 }
@@ -1677,6 +1604,22 @@ export function GameRulesetSheet({
                   ))}
                 </div>
               )}
+
+              {/* A list the ruleset gives no tab of its own is read here: a vampire's Disciplines were only on the
+                  editor (Sonnet V20 playtest, 2026-12-26). */}
+              {definition.sheet.lists
+                .filter((list) => !list.display?.tab && !isRulesetItemHidden(list, build, definition))
+                .map((list) => ({ list, rows: rulesetListRowsShown(definition, list.id, build.lists?.[list.id]) }))
+                .filter(({ rows }) => Array.isArray(rows) && rows.length > 0)
+                .map(({ list, rows }) => (
+                  <RulesetSheetListView
+                    key={list.id}
+                    definition={definition}
+                    list={list}
+                    rows={rows}
+                    yes={localizeUi("game.ruleset.sheet.yes")}
+                  />
+                ))}
             </>
           )}
         </>

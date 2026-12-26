@@ -1170,6 +1170,26 @@ function bookBreaksOn(
  * `invented` are the items the Game Master has invented in this game (read with
  * `readRulesetInventedItems`); the Game Master's book (`actor: "game-master"`) can invent more.
  */
+/** An item priced by its `worth`, in the largest coin that says the price, two figures of it: ten shillings, not a
+ *  hundred and nineteen pence. The dearer it is, the bigger the place that has it. */
+function pricedByWorth(definition: RulesetDefinition, item: RulesetCatalogItem): RulesetCatalogItem {
+  const { plainDay, currencies, market } = definition.items ?? {};
+  if (item.cost || item.worth === undefined || !plainDay) return item;
+  const units = currencies?.find((family) => family.units.some((unit) => unit.id === plainDay.unit))?.units;
+  const day = units?.find((unit) => unit.id === plainDay.unit);
+  if (!units || !day) return item;
+  const price = Math.max(1, item.worth * plainDay.amount * day.value);
+  const coin = [...units].sort((a, b) => b.value - a.value).find((unit) => unit.value * 2 <= price) ?? day;
+  const amount = Math.max(1, Math.round(Number((price / coin.value).toPrecision(2))));
+  const places = market?.places ?? [];
+  const rank = Math.min(places.length - 1, item.worth >= 200 ? places.length - 1 : item.worth >= 25 ? 1 : 0);
+  return {
+    ...item,
+    cost: { amount, unit: coin.id },
+    ...(item.sold || rank < 1 ? {} : { sold: { place: places[rank]!.id } }),
+  };
+}
+
 export function rulesetItemBook(
   definition: RulesetDefinition,
   entries: Readonly<Record<string, readonly RulesetCatalogEntry[]>>,
@@ -1243,7 +1263,10 @@ export function rulesetItemBook(
     if (catalog.holds !== "items") continue;
     for (const entry of entries[catalog.id] ?? []) {
       if (!entry.item) continue;
-      const read = bookEntry(`${catalog.id}/${entry.id}`, catalog.id, { ...entry, item: entry.item });
+      const read = bookEntry(`${catalog.id}/${entry.id}`, catalog.id, {
+        ...entry,
+        item: pricedByWorth(definition, entry.item),
+      });
       all.set(read.item, read);
       if (catalogEntryHiddenByLayers(definition, options.layerOptions, catalog.id, entry)) continue;
       visible.push(read);

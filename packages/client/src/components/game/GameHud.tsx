@@ -15,7 +15,8 @@ import { useGameMenuStore } from "../../stores/game-menu.store";
 import { GAME_OPEN_KEYS_EVENT, GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
 import { useReserveSheet, usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./menu/game-menu-types";
-import { memberBars } from "./menu/member-bars";
+import { useRulesetMembers } from "../../hooks/use-ruleset-members";
+import { memberBars, type MemberBar } from "./menu/member-bars";
 import { Key } from "./menu/parts";
 import { MemberPortrait, PartyFigure } from "./menu/PartyFigure";
 import "../../styles/game-hud.css";
@@ -131,12 +132,14 @@ export function GameHudBar({
 }) {
   const { t } = useTranslation();
   const sheets = usePartySpriteSheets();
+  const ofRuleset = useRulesetMembers();
   const menu = useGameMenuStore.getState();
   return (
     <div className="gm-hudbar" data-component="GameHud.Bar" data-game-skip-bg-nav="true">
       <ul className="gm-hudparty" aria-label={t("game.menu.title")}>
         {members.map((member, index) => {
-          const bars = memberBars(cards[member.id], storedCard?.(member.id));
+          const stored = storedCard?.(member.id);
+          const bars: MemberBar[] = ofRuleset?.(stored).bars ?? memberBars(cards[member.id], stored);
           return (
             <li key={member.id}>
               <button
@@ -144,14 +147,14 @@ export function GameHudBar({
                 onClick={() => menu.open("status", member.id)}
                 aria-label={[
                   member.name,
-                  ...bars.map((bar) => `${t(`game.menu.bar.${bar.kind}`)} ${bar.value}/${bar.max}`),
+                  ...bars.map((bar) => `${bar.label ?? t(`game.menu.bar.${bar.kind}`)} ${bar.value}/${bar.max}`),
                 ].join(", ")}
               >
                 <MemberPortrait member={member} sheet={sheets?.[index]} />
                 <span aria-hidden="true">
                   <b>{member.name}</b>
                   {bars.slice(0, 2).map((bar) => (
-                    <i key={bar.kind} className={`is-${bar.kind}`}>
+                    <i key={bar.label ?? bar.kind} title={bar.label} className={`is-${bar.kind}`}>
                       <i style={{ width: `${bar.max > 0 ? Math.min(100, (bar.value / bar.max) * 100) : 0}%` }} />
                     </i>
                   ))}

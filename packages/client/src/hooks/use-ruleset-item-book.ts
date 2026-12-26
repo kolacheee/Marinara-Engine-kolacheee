@@ -7,6 +7,7 @@ import {
   readRulesetInventedItems,
   rulesetItemBook,
   rulesetItemCatalogIds,
+  RULESET_SETTING_CATALOG,
   worldKitItems,
   type RulesetCatalogEntry,
   type RulesetItemBook,
@@ -30,7 +31,10 @@ export function useRulesetItemBook(
   const kitItems = useMemo(() => (ruleset.status === "none" ? worldKitItems(kit) : undefined), [ruleset.status, kit]);
   const definition = ruleset.status === "ok" && ruleset.definition.items ? ruleset.definition : undefined;
   const layerOptions = ruleset.status === "ok" ? ruleset.layerOptions : undefined;
-  const catalogIds = useMemo(() => (definition ? rulesetItemCatalogIds(definition) : []), [definition]);
+  const catalogIds = useMemo(
+    () => (definition ? rulesetItemCatalogIds(definition).filter((id) => id !== RULESET_SETTING_CATALOG) : []),
+    [definition],
+  );
   // Stable while the catalogs are, so useQueries only combines again when a query's result changes,
   // and the book below is only rebuilt when a catalog arrives.
   const combine = useCallback(
@@ -39,9 +43,11 @@ export function useRulesetItemBook(
       results.forEach((result, index) => {
         if (result.data) loaded[catalogIds[index]!] = result.data.entries;
       });
+      const setting = definition?.catalogs?.find((catalog) => catalog.id === RULESET_SETTING_CATALOG)?.entries;
+      if (setting) loaded[RULESET_SETTING_CATALOG] = setting;
       return loaded;
     },
-    [catalogIds],
+    [catalogIds, definition],
   );
   const inventedItems = useMemo(
     () => (definition ? readRulesetInventedItems(definition, invented) : []),

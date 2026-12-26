@@ -11,7 +11,8 @@ const HP = /^(hp|health|hit points?|vitality)$/i;
 const MP = /^(mp|mana|magic|energy|sp)$/i;
 const STAMINA = /^(stamina|st)$/i;
 
-export type MemberBar = { kind: "hp" | "mp" | "st"; value: number; max: number };
+/** `label`: what a ruleset calls it, where the words of the menu would not fit. */
+export type MemberBar = { kind: "hp" | "mp" | "st"; value: number; max: number; label?: string };
 
 /** A member's health, magic and stamina: a Classic fighter's from their class and wounds, anyone else's from their card. */
 export function memberBars(card: GameMenuCard | undefined, stored?: StoredMenuCard, fighting = false): MemberBar[] {

@@ -7879,6 +7879,17 @@ function carriesContestDc862(document: unknown): boolean {
   });
 }
 
+/** Whether an item anywhere in it is priced by its `worth` (1.885). */
+function carriesWorth885(value: unknown, depth = 0): boolean {
+  if (!value || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesWorth885(one, depth + 1));
+  const record = plainRecord(value);
+  if (!record) return false;
+  if (plainRecord(record.item)?.worth !== undefined) return true;
+  const { $comment: _comment, ...read } = record;
+  return featureValues(read).some((one) => carriesWorth885(one, depth + 1));
+}
+
 /** Builder grant chains (1.871): an `entries.add` or `entries.choose` grant whose entries' own grants apply
  *  (`applyGrants`), an `entries.add` grant that `stacks`, or a training grant that raises earlier choices
  *  (`trained.fromChoices`). A `$comment` is dropped before the ruleset is read, so what one holds is never a
@@ -9119,6 +9130,10 @@ function capabilityPackageInstallIssueFor(
         })))
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
+  }
+  // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
+  if (!declaresApi(885) && (items870?.plainDay !== undefined || inRulesetOrCatalogs(carriesWorth885))) {
+    return 'A ruleset whose items have a "worth", or that says what a day of food costs ("items.plainDay"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
   // World rules, 1.880: a strict key on the ruleset, which only the ruleset itself writes.
   if (!declaresApi(880) && plainRecord(ruleset)?.world !== undefined) {

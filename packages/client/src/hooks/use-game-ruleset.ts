@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   resolveRulesetLayers,
+  rulesetInSetting,
   rulesetRefSchema,
   type InstalledRuleset,
   type RulesetDefinition,
@@ -58,6 +59,8 @@ export function useGameRuleset(chatMeta: Record<string, unknown> | null | undefi
     return parsed.success ? parsed.data : null;
   }, [hasPin, pin]);
 
+  // The setting's money and shop, for a ruleset without its own, as the server plays it.
+  const settingKit = hasPin ? chatMeta?.gameWorldKit : undefined;
   const installed = useInstalledRulesets(hasPin);
   const rulesets = installed.data;
   const isSuccess = installed.isSuccess;
@@ -93,7 +96,7 @@ export function useGameRuleset(chatMeta: Record<string, unknown> | null | undefi
       return {
         status: "ok",
         ref: ref!,
-        definition: layered.definition,
+        definition: rulesetInSetting(layered.definition, { gameWorldKit: settingKit }),
         baseDefinition: definition,
         // Only the layers whose rules are really on: a layer that was skipped shows no name and
         // hides nothing in the picker.
@@ -121,5 +124,5 @@ export function useGameRuleset(chatMeta: Record<string, unknown> | null | undefi
     // schema. An OLDER one is not: the game may depend on something it does not declare.
     if (match.definition.version < ref.version) return { status: "unavailable", ref, reason: "older", name };
     return resolved(match.definition);
-  }, [exactDefinition, exactFailed, hasPin, isError, isSuccess, match, ref]);
+  }, [exactDefinition, exactFailed, hasPin, isError, isSuccess, match, ref, settingKit]);
 }
