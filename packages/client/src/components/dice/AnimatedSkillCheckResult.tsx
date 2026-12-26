@@ -72,16 +72,23 @@ export function AnimatedSkillCheckResult({
         <span>
           {atLeast
             ? localizeUi("ui.dice.animatedskillcheckresult.againstAtLeast", { target: result.dc })
-            : localizeUi(
-                result.symbols
-                  ? "ui.dice.animatedskillcheckresult.difficultyDice"
-                  : result.resolution === "successes"
-                    ? "ui.dice.animatedskillcheckresult.successesLabel"
-                    : result.faces
-                      ? "ui.dice.animatedskillcheckresult.against"
-                      : "ui.dice.animatedskillcheckresult.dc",
-              )}{" "}
-          {atLeast ? "" : result.dc}
+            : result.against
+              ? localizeUi(
+                  result.against === "at-most"
+                    ? "ui.dice.animatedskillcheckresult.againstAtMost"
+                    : "ui.dice.animatedskillcheckresult.againstAtLeast",
+                  { target: result.dc },
+                )
+              : localizeUi(
+                  result.symbols
+                    ? "ui.dice.animatedskillcheckresult.difficultyDice"
+                    : result.resolution === "successes"
+                      ? "ui.dice.animatedskillcheckresult.successesLabel"
+                      : result.faces
+                        ? "ui.dice.animatedskillcheckresult.against"
+                        : "ui.dice.animatedskillcheckresult.dc",
+                )}{" "}
+          {atLeast || result.against ? "" : result.dc}
           {eachDie}
           {rollMode}
         </span>
@@ -359,15 +366,15 @@ export function AnimatedSkillCheckResult({
           </span>
         </div>
       )}
-      {/* A roll read against the sheet's number (1.139): the card's DC is the number it had to stay under. */}
+      {/* A roll read against the sheet's number (1.139): how far it stayed under it, or went over. */}
       {result.against && (
         <div className="skill-check-roll-meta">
           <span>
             {localizeUi(
-              result.against === "at-most"
-                ? "ui.dice.animatedskillcheckresult.againstAtMost"
-                : "ui.dice.animatedskillcheckresult.againstAtLeast",
-              { target: result.dc },
+              (result.against === "at-most" ? result.total <= result.dc : result.total >= result.dc)
+                ? "ui.dice.animatedskillcheckresult.madeBy"
+                : "ui.dice.animatedskillcheckresult.missedBy",
+              { by: Math.abs(result.dc - result.total) },
             )}
           </span>
           {result.better && <span>{result.better}</span>}
