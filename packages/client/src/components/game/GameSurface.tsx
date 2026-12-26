@@ -61,6 +61,7 @@ import {
   rulesetReadsItems,
   narratedFightOn,
   rulesetCombatStyle,
+  marinaraPlaysCya,
   gameRoomCombatStyle,
   gameDungeonMapFromMetadata,
   GAME_LOOT_GIVEN_LINE,
@@ -9840,6 +9841,7 @@ function GameSurfaceComponent({
           (chatMeta.gameCombatStyle as GameCombatStyle | undefined) ??
             (combatSetupConfig?.combatStyle as GameCombatStyle | undefined),
           listCombatStyles(),
+          { marinara: marinaraPlaysCya(chatMeta) },
         ),
         hostedRoom,
       ),

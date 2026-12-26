@@ -1,6 +1,9 @@
 // Choose Your Action on Marinara's own rules: Classic's fighters played through the CYA loop, with stances, weak
 // spots, talk and the party's word on foes who yielded.
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   MARINARA_BESTIARY_ABILITIES,
   assignCombatTactics,
@@ -16,6 +19,9 @@ import {
   cyaMenu,
   cyaMrpgBrace,
   cyaMrpgDodge,
+  gameCombatStyleInPlay,
+  gamePlaysCya,
+  marinaraPlaysCya,
   marinaraBasicAttack,
   marinaraEnemySpec,
   marinaraFoeAiHints,
@@ -226,4 +232,91 @@ assert.equal(JSON.stringify(go(loaded, strike)), JSON.stringify(go(mine, strike)
 const fled = go(mine, { type: "act", unit: mine.turn!.unit, action: "flee" });
 assert.equal(fled.outcome?.kind, "fled");
 assert.equal(cyaIn(fled, "party").length, 0);
+
+// Offered where a game has no ruleset and fights by Marinara's classes, and only there.
+const mrpgMeta = { gameSetupConfig: { genre: "fantasy", marinaraClasses: true, combatStyle: "cya" } };
+assert.ok(marinaraPlaysCya(mrpgMeta));
+assert.ok(!marinaraPlaysCya({ ...mrpgMeta, gameRuleset: { id: "x" } }));
+assert.ok(gamePlaysCya(null, { marinara: true }) && !gamePlaysCya(null));
+assert.equal(gameCombatStyleInPlay(mrpgMeta, null), "cya");
+assert.equal(gameCombatStyleInPlay({ gameSetupConfig: { combatStyle: "cya" } }, null), "classic");
+
+// On the server: the fight is put together from the story and the party's cards, and its end pays the cards.
+const dir = mkdtempSync(join(tmpdir(), "cya-marinara-"));
+process.env.DATA_DIR = dir;
+process.env.FILE_STORAGE_DIR = join(dir, "files");
+process.env.MARINARA_ENV_FILE = join(dir, ".env");
+process.env.MARINARA_LITE = "true";
+const { getDB, closeDB } = await import("../../../packages/server/src/db/connection.js");
+const { createChatsStorage } = await import("../../../packages/server/src/services/storage/chats.storage.js");
+const { createCyaSessions } = await import("../../../packages/server/src/services/game/cya-session.service.js");
+try {
+  const db = await getDB();
+  const chats = createChatsStorage(db);
+  const chat = await chats.create({ name: "Road", mode: "game", characterIds: [] });
+  await chats.patchMetadata(chat.id, {
+    ...mrpgMeta,
+    gameSetupConfig: { ...mrpgMeta.gameSetupConfig, partyCharacterIds: [] },
+    gameCharacterCards: [{ name: "Ada" }, { name: "Bo" }],
+  });
+  const anchor = (await chats.createMessage({
+    chatId: chat.id,
+    role: "assistant",
+    content: "A cutpurse steps out of the hedge. [combat]",
+  }))!.id;
+  let asked = 0;
+  const sessions = createCyaSessions(db, {
+    ask: async () => {
+      asked += 1;
+      return {
+        ok: true,
+        answer: {
+          foes: [{ family: "cutpurse", tier: "minion", name: "Vic", listens: true }],
+          scene: "A hedged lane.",
+          openings: [{ label: "A muddy ditch", kind: "footing" }],
+        },
+      } as never;
+    },
+  });
+  const started = await sessions.start(chat.id, anchor);
+  assert.ok(started.ok && started.fight, JSON.stringify(started).slice(0, 400));
+  assert.equal(asked, 1);
+  assert.deepEqual(
+    started.fight.units.map((unit) => unit.name),
+    ["Ada", "Bo", "Vic"],
+  );
+  assert.equal(started.fight.scene, "A hedged lane.");
+  const firstCards = (await chats.getById(chat.id))!.metadata as unknown as string;
+  assert.ok(
+    (JSON.parse(firstCards).gameCharacterCards as Array<{ marinara?: unknown }>).every((card) => card.marinara),
+    "a first fight writes the cards' classes",
+  );
+  let fight = started.fight;
+  for (let step = 0; step < 300 && !fight.outcome; step++) {
+    const strike = fight.actions.find((one) => one.id === "strike");
+    const command: CyaCommand = fight.asking
+      ? { type: "answer", asking: fight.asking.id, option: fight.asking.options[0]!.id }
+      : strike
+        ? { type: "act", unit: fight.turn!.unit, action: "strike", targets: [strike.targets!.ids[0]!] }
+        : { type: "pass", unit: fight.turn!.unit };
+    const done = await sessions.command(chat.id, anchor, fight.revision, command);
+    assert.ok(done.ok && done.fight, JSON.stringify(done).slice(0, 400));
+    fight = done.fight;
+  }
+  assert.equal(fight.outcome?.kind, "won");
+  assert.ok(
+    fight.summary?.cya?.lines.some((line) => /gains \d+ XP/u.test(line)),
+    fight.summary?.cya?.lines.join("\n"),
+  );
+  const after = JSON.parse((await chats.getById(chat.id))!.metadata as unknown as string);
+  const cards = after.gameCharacterCards as Array<{ marinara: { xp?: number; level: number } }>;
+  assert.ok(
+    cards.some((card) => (card.marinara.xp ?? 0) > 0 || card.marinara.level > 1),
+    "the win is paid onto the cards",
+  );
+  assert.ok(Array.isArray(after.gameCyaKnown));
+} finally {
+  await closeDB();
+  rmSync(dir, { recursive: true, force: true });
+}
 console.log("CYA on Marinara's rules: Classic's fights, stances, weak spots, bribes, sparing and fleeing.");

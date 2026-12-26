@@ -712,7 +712,6 @@ function GameSetupWizardInner({
   // The chosen ruleset may name the styles its games play (1.379): only those are offered, and a pick it
   // leaves out is shown and sent as the first it lists. The pick itself is kept for another ruleset.
   const combatStyles = rulesetCombatStyles(activeRuleset?.definition);
-  const combatStyle = rulesetCombatStyle(activeRuleset?.definition, pickedCombatStyle, listCombatStyles());
   const [gmBossControl, setGmBossControl] = useState(true);
   // The named and the brilliant opponents too.
   const [gmNamedControl, setGmNamedControl] = useState(true);
@@ -721,6 +720,9 @@ function GameSetupWizardInner({
   const [marinaraClasses, setMarinaraClasses] = useState(false);
   // Every new game is on MRPG classes, an Experience too.
   const classicClasses = isNewGame || marinaraClasses;
+  // A game with no ruleset plays by Marinara's own rules, which have Choose Your Action too.
+  const cyaOptions = { marinara: !activeRuleset?.definition && classicClasses };
+  const combatStyle = rulesetCombatStyle(activeRuleset?.definition, pickedCombatStyle, listCombatStyles(), cyaOptions);
   const [permadeath, setPermadeath] = useState(false);
   // Companions fight on their own unless the player plays them: on unless asked.
   const [companionsOnTheirOwn, setCompanionsOnTheirOwn] = useState(true);
@@ -2785,7 +2787,7 @@ function GameSetupWizardInner({
                   </div>
                 </button>
               )}
-              {gamePlaysCya(activeRuleset?.definition) && (
+              {gamePlaysCya(activeRuleset?.definition, cyaOptions) && (
                 <button
                   type="button"
                   onClick={() => setCombatStyle("cya")}
@@ -4800,7 +4802,7 @@ function GameSetupWizardInner({
       group: localizeUi("game.setupPage.suggestions"),
     }));
   const combatStyleOptions = listCombatStyles()
-    .filter((id) => rulesetAllowsCombatStyle(activeRuleset?.definition, id))
+    .filter((id) => rulesetAllowsCombatStyle(activeRuleset?.definition, id, cyaOptions))
     .map((id) => ({
       value: id,
       label:
