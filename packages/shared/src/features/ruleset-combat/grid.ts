@@ -12,6 +12,7 @@ import { TERRAIN_DATA, type TacticalGrid } from "../tactical-combat/types.js";
 import { blocksSight, climbCost, elevationAt, hasLineOfSight } from "../tactical-combat/math.js";
 import type { RulesetCombat, RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { rulesetActionDropped, rulesetShotsAvailable } from "./ammo.js";
+import { rulesetHolderValue } from "./options.js";
 import { rulesetAbilityModifier } from "../rulesets/sheet-math.js";
 import {
   rulesetAbilityScore,
@@ -1132,6 +1133,14 @@ export function rulesetThreateningEnemies(
     if (combatant.side === mover.side || !rulesetCombatStanding(combatant)) continue;
     // Or with a spare head's (1.550): a hydra's Reactive Heads.
     if ((combatant.budgets[opportunity.budget] ?? 0) < 1 && !combatant.heads?.spare) continue;
+    // Kept to those trained for it (1.885).
+    if (
+      opportunity.when &&
+      !(combatant.sheet
+        ? (rulesetHolderValue(definition, combatant, opportunity.when) ?? 0) > 0
+        : combatant.block?.strikesLeaving)
+    )
+      continue;
     // Nobody strikes through a sphere (1.314).
     if (rulesetSealedApart(definition, state, combatant, mover)) continue;
     const effects = rulesetCombatEffects(definition, combat, combatant, state);

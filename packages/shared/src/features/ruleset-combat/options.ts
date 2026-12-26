@@ -1584,6 +1584,71 @@ export function rulesetAbove(
   return !!grid && !!actor && !!from && !!at && rulesetLevelOf(grid, actor) > rulesetLevelOf(grid, target);
 }
 
+/** Whether this attacker and a friend across from them stand on either side of this one (1.885): both beside
+ *  it, on opposite sides or corners, and the friend able to act. Only a blow struck in reach flanks. */
+export function rulesetFlanks(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  attacker: RulesetCombatant | undefined,
+  target: RulesetCombatant,
+  action: RulesetCombatAction | undefined,
+): boolean {
+  if (!combat.flanking || !attacker || !action || attacker.side === target.side) return false;
+  const at = rulesetPositionOf(target);
+  if (!positioned(state) || !at || rulesetBlowKind(state, attacker, target, action) !== "melee") return false;
+  const last = rulesetSpanOf(target) - 1;
+  /** Which way out of the target somebody beside it stands: -1, 0 or 1 across and down. */
+  const sideOf = (one: RulesetCombatant): [number, number] | null => {
+    const from = rulesetPositionOf(one);
+    if (!from || rulesetGap(one, target) > 1) return null;
+    const end = rulesetSpanOf(one) - 1;
+    const way = (low: number, mine: number) => (low + end < mine ? -1 : low > mine + last ? 1 : 0);
+    return [way(from.x, at.x), way(from.y, at.y)];
+  };
+  const mine = sideOf(attacker);
+  if (!mine) return false;
+  return state.combatants.some((friend) => {
+    if (friend.id === attacker.id || friend.side !== attacker.side || !rulesetCombatStanding(friend)) return false;
+    const theirs = sideOf(friend);
+    if (!theirs || theirs[0] !== -mine[0] || theirs[1] !== -mine[1]) return false;
+    return !rulesetCombatEffects(definition, combat, friend, state).has("cannot-act");
+  });
+}
+
+/** This target as an attack finds them: with a flank's condition on, where they are flanked (1.885). */
+export function rulesetTargetAsStruck(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  attacker: RulesetCombatant | undefined,
+  target: RulesetCombatant,
+  action: RulesetCombatAction | undefined,
+): RulesetCombatant {
+  const condition = combat.flanking?.condition;
+  if (!condition || !rulesetFlanks(definition, combat, state, attacker, target, action)) return target;
+  if (target.tracked.some((entry) => entry.condition === condition)) return target;
+  if (rulesetImmuneToCondition(target, condition, definition, state)) return target;
+  return { ...target, tracked: [...target.tracked, { condition, rounds: null }] };
+}
+
+/** What shooting past a weapon's first step of range takes off the roll (1.885), and which step it is. */
+export function rulesetRangeStep(
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+): { value: number; step: number } | null {
+  const each = combat.ranged?.step;
+  if (each === undefined || !positioned(state) || !rulesetPositionOf(actor) || !rulesetPositionOf(target)) return null;
+  const reach = rulesetOptionReach(state, actor.id, action.id, action.range);
+  const away = rulesetCombatantDistance(state, actor, target);
+  if (!reach?.shot || away <= (reach.swing ?? 0) || reach.normal < 1 || away <= reach.normal) return null;
+  const step = Math.ceil(away / reach.normal);
+  return { value: each * (step - 1), step };
+}
+
 /** Whether a change to defense counts against this attack. */
 function defenseModifierReaches(
   modifier: RulesetConditionModifier["modifier"],
@@ -1618,8 +1683,9 @@ export function rulesetDefenseAgainst(
   action?: RulesetCombatAction,
 ): { defense: number; cover: number; guards: RulesetConditionBonus[]; unguarded: number } {
   // What the target's own conditions add. Defense is never rolled, so each is its flat number.
+  const struck = rulesetTargetAsStruck(definition, combat, state, attacker, target, action);
   const modifiers = rulesetKindsCounted(
-    rulesetConditionModifiers(definition, combat, target, "defense", state).filter(({ modifier }) =>
+    rulesetConditionModifiers(definition, combat, struck, "defense", state).filter(({ modifier }) =>
       defenseModifierReaches(modifier, state, target, attacker, action),
     ),
     (one) => one.modifier,
@@ -1632,7 +1698,10 @@ export function rulesetDefenseAgainst(
       ...(derived ? { derived } : {}),
       ...(item ? { item } : {}),
       ...(points !== undefined ? { points } : {}),
-      value: modifier.flat ?? 0,
+      // A value off the holder's sheet beside it (1.885): a raised shield's own bonus.
+      value:
+        (modifier.flat ?? 0) +
+        (modifier.add ? (modifier.minus ? -1 : 1) * (rulesetHolderValue(definition, target, modifier.add) ?? 0) : 0),
     }));
   // What a dropped item gave it is gone with it (1.266): a shield let fall.
   let lost = 0;
@@ -5086,6 +5155,7 @@ function attackRollAgainst(
     action.toHit +
     rulesetToHitAgainst(definition, action, target, actor) +
     (rulesetMultipleAttack(combat, action, before)?.value ?? 0) +
+    (rulesetRangeStep(combat, state, actor, target, action)?.value ?? 0) +
     (rulesetSplitPenalty(actor, action, before)?.value ?? 0);
   return { defense, mode, bonus, toHit };
 }
@@ -5449,9 +5519,14 @@ export function rulesetAttackMode(
       .filter((entry) => entry.effects.includes(effect as never))
       .map((entry) => label(entry.condition));
   const own = rulesetCombatEffects(definition, combat, actor, where?.state);
-  const theirs = rulesetCombatEffects(definition, combat, target, where?.state);
   // What the weapon does differently against this target (1.189): an oathbow at its sworn enemy.
   const blow = where ? (where.action ?? actionOf(actor, where.optionId)) : undefined;
+  // Flanked by this blow (1.885), they are taken as holding what a flank puts on.
+  const struck =
+    combat.flanking && where?.state && blow
+      ? rulesetTargetAsStruck(definition, combat, where.state, actor, target, blow)
+      : target;
+  const theirs = rulesetCombatEffects(definition, combat, struck, where?.state);
   const against = rulesetAgainstHere(definition, blow, target, actor);
   const farIsFine = against.some((entry) => entry.ignoresLongRange);
   const distance = where
@@ -7384,7 +7459,13 @@ export function rulesetAnswerDeflects(
     .flatMap((entry) => (entry.value ? rulesetConditionAt(entry, raised.get(entry.condition)!) : entry).modifiers ?? [])
     .filter((modifier) => modifier.to === "defense");
   const sum = (modifiers: RulesetConditionModifier["modifier"][]) =>
-    modifiers.reduce((total, modifier) => total + (modifier.flat ?? 0), 0);
+    modifiers.reduce(
+      (total, modifier) =>
+        total +
+        (modifier.flat ?? 0) +
+        (modifier.add ? (modifier.minus ? -1 : 1) * (rulesetHolderValue(definition, target, modifier.add) ?? 0) : 0),
+      0,
+    );
   // What it adds beside what they hold already (1.860): a bonus no better than one of its kind adds nothing.
   const counted = (modifiers: RulesetConditionModifier["modifier"][]) =>
     sum(rulesetKindsCounted(modifiers, (one) => one));

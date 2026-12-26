@@ -5014,6 +5014,7 @@ function riderFrom(
     on: declared.on,
     ...(actions ? { actions } : {}),
     ...(declared.when?.length ? { when: [...declared.when] } : {}),
+    ...(declared.targetHas?.length ? { targetHas: [...declared.targetHas] } : {}),
     oncePer: declared.oncePer,
     amount: { ...amount, count: amount.count + (amount.count > 0 ? extra : 0) },
     ...(declared.type ? { type: declared.type } : {}),

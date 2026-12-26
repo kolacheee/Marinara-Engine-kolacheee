@@ -7890,6 +7890,20 @@ function carriesDefend885(value: unknown, depth = 0): boolean {
   return featureValues(read).some((one) => carriesDefend885(one, depth + 1));
 }
 
+/** Whether a creature anywhere in it strikes at whoever leaves, or a rider asks what its target holds or fires
+ *  on every hit (1.885). */
+function carriesStruck885(value: unknown, depth = 0): boolean {
+  if (!value || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesStruck885(one, depth + 1));
+  const record = plainRecord(value);
+  if (!record) return false;
+  if (record.strikesLeaving === true || (record.to === "defense" && record.add !== undefined)) return true;
+  const riders = [record.rider, ...(Array.isArray(record.riders) ? record.riders : [])].map(plainRecord);
+  if (riders.some((rider) => rider?.targetHas !== undefined || rider?.oncePer === "hit")) return true;
+  const { $comment: _comment, ...read } = record;
+  return featureValues(read).some((one) => carriesStruck885(one, depth + 1));
+}
+
 /** Whether an item anywhere in it is priced by its `worth` (1.885). */
 function carriesWorth885(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
@@ -9182,11 +9196,16 @@ function capabilityPackageInstallIssueFor(
           const steps = plainRecord(rest)?.restore;
           return (
             Array.isArray(steps) &&
-            steps.some((step) => plainRecord(step)?.least !== undefined || plainRecord(step)?.to === "start")
+            steps.some(
+              (step) =>
+                plainRecord(step)?.least !== undefined ||
+                plainRecord(step)?.to === "start" ||
+                plainRecord(plainRecord(step)?.by)?.value !== undefined,
+            )
           );
         })))
   ) {
-    return 'A ruleset whose fights end in a rest ("after"), invoke fields of the sheet, or wear armor over boxes, or whose health goes on below nothing or is hurt deeper by some kinds of harm ("below", "deeper", "shock", "reels"), or whose rest puts a track back to its start ("start", "least"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
+    return 'A ruleset whose fights end in a rest ("after"), invoke fields of the sheet, or wear armor over boxes, or whose health goes on below nothing or is hurt deeper by some kinds of harm ("below", "deeper", "shock", "reels"), or whose rest puts a track back to its start or gives back a value of the sheet ("start", "least", "by.value"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
   // Defending with a roll of one's own, 1.885: strict keys on `combat.pool` and on a creature, a new standard action.
   const combat885 = plainRecord(plainRecord(ruleset)?.combat);
@@ -9220,6 +9239,16 @@ function capabilityPackageInstallIssueFor(
   const initiative885 = plainRecord(combat885?.initiative);
   if (!declaresApi(885) && (initiative885?.side !== undefined || initiative885?.fixed !== undefined)) {
     return 'A ruleset whose sides throw initiative together ("side") or throw none ("fixed") requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
+  // Flanks, steps of range, and who may strike at somebody leaving, 1.885.
+  if (
+    !declaresApi(885) &&
+    (combat885?.flanking !== undefined ||
+      plainRecord(combat885?.ranged)?.step !== undefined ||
+      plainRecord(combat885?.opportunity)?.when !== undefined ||
+      inRulesetOrCatalogs(carriesStruck885))
+  ) {
+    return 'A ruleset with flanking ("combat.flanking"), a penalty for each step of range ("ranged.step"), strikes at somebody leaving kept to some ("opportunity.when", "strikesLeaving"), or riders with "targetHas" or "oncePer": "hit", or a value of the sheet added to defense ("add") requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
   // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
   if (

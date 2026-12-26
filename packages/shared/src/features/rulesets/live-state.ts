@@ -2800,6 +2800,10 @@ export function applyRulesetSheetOp(
       if (step.to !== undefined) return step.to === "max" ? max : step.to === "min" ? min : Number(step.to);
       const by = step.by!;
       if ("const" in by) return current + by.const;
+      if ("value" in by) {
+        restEvaluated ??= evaluateRulesetSheet(definition, build);
+        return current + Math.trunc(resolveRulesetValueRef(definition, build, by.value, restEvaluated));
+      }
       return current + Math.max(by.min, roundRulesetNumber(max * by.fractionOfMax, by.round));
     };
     if (step.state !== undefined) {

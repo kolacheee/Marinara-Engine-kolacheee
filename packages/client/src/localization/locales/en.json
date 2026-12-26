@@ -6189,6 +6189,7 @@
   "game.combat.ruleset.roll.poolBotch": "{{roll}}, a botch",
   "game.combat.ruleset.roll.poolDisadvantage": "{{roll}}, the worse of two throws",
   "game.combat.ruleset.roll.poolFrom": "{{dice}} ({{parts}})",
+  "game.combat.ruleset.roll.rangeStep": "range step {{step}}",
   "game.combat.ruleset.roll.setback": "+{{count}} setback",
   "game.combat.ruleset.roll.split": "split into {{actions}} actions",
   "game.combat.ruleset.roll.sum": "{{kept}} ({{rolls}})",

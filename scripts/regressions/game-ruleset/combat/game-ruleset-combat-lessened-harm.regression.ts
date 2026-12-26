@@ -230,7 +230,7 @@ const faces = (sides: number) => (sides === 20 ? 15 : 4);
     });
   refused(
     withModifier({ to: "speed", add: { const: 2 } }),
-    /"add" changes damage dealt or taken, attacks, checks or saves only/,
+    /"add" changes damage dealt or taken, attacks, checks, saves or defense only/,
   );
   refused(withModifier({ to: "damage", falls: true, flat: -2 }), /"falls" narrows damage taken only/);
   refused(withModifier({ to: "damage-taken", falls: true, blow: "ranged", flat: -2 }), /"falls" goes without "blow"/);

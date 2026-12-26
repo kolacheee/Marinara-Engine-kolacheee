@@ -360,6 +360,9 @@ export interface RulesetConditionBonus {
   /** The later attack of a turn's penalty (1.856): this attack's place in the turn (2, 3, ...), and
    *  `condition` is then empty. Anything that adds up a roll's bonuses already counts it. */
   multipleAttack?: number;
+  /** The step of range a shot went into (1.885): 2 for the second, whose penalty this is; `condition` is
+   *  then empty. */
+  rangeStep?: number;
   /** The actions a turn was split into (1.885), whose lost dice these are; `condition` is then empty. */
   split?: number;
 }
@@ -466,8 +469,10 @@ export interface RulesetCombatRider {
     | "target-surprised"
     | "target-not-yet-acted"
   >;
-  /** "own-turn" (1.393): only on its holder's own turn, once in it. */
-  oncePer: "turn" | "round" | "own-turn";
+  /** Only on a target holding one of these, a flank's condition included (1.885). */
+  targetHas?: string[];
+  /** "own-turn" (1.393): only on its holder's own turn, once in it. "hit" (1.885): every time. */
+  oncePer: "turn" | "round" | "own-turn" | "hit";
   amount: RulesetCombatAmount;
   type?: string;
 }
@@ -912,6 +917,8 @@ export interface RulesetStatBlock {
   rollsAtTurnStart?: Array<{ healthAtMost: number; dice: string; atLeast: number; applies: RulesetCombatApplies[] }>;
   /** It does not move while any of its cells is in one of these lights (1.319): Lantern-Shy. */
   stillIn?: RulesetBoardLight[];
+  /** Strikes at whoever leaves its reach, where the ruleset keeps that to some (1.885). */
+  strikesLeaving?: true;
   /** What this creature adds to the first qualifying hit of a period, all by itself. */
   riders?: RulesetCombatRider[];
 }

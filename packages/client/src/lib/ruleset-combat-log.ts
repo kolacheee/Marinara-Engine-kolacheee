@@ -340,18 +340,20 @@ function attackPlaceName(place: number, t: TFunction): string {
  *  log. A level is named by what it reads, and a later attack's penalty by its place in the turn. */
 function bonusNamer(names: RulesetCombatNames, t: TFunction): (bonus: RulesetConditionBonus) => string {
   return (bonus) =>
-    bonus.split !== undefined
-      ? t("game.combat.ruleset.roll.split", { actions: bonus.split })
-      : bonus.multipleAttack !== undefined
-        ? attackPlaceName(bonus.multipleAttack, t)
-        : bonus.level === undefined
-          ? bonus.item || bonus.entry
-            ? bonus.condition
-            : rulesetConditionName({ label: names.condition(bonus.condition), points: bonus.points }, t)
-          : t("game.combat.ruleset.roll.level", {
-              track: (bonus.derived ? names.derived : names.track)(bonus.condition),
-              level: bonus.level,
-            });
+    bonus.rangeStep !== undefined
+      ? t("game.combat.ruleset.roll.rangeStep", { step: bonus.rangeStep })
+      : bonus.split !== undefined
+        ? t("game.combat.ruleset.roll.split", { actions: bonus.split })
+        : bonus.multipleAttack !== undefined
+          ? attackPlaceName(bonus.multipleAttack, t)
+          : bonus.level === undefined
+            ? bonus.item || bonus.entry
+              ? bonus.condition
+              : rulesetConditionName({ label: names.condition(bonus.condition), points: bonus.points }, t)
+            : t("game.combat.ruleset.roll.level", {
+                track: (bonus.derived ? names.derived : names.track)(bonus.condition),
+                level: bonus.level,
+              });
 }
 
 /** The reason a step was refused, as a sentence. The server sends the same words back as the second

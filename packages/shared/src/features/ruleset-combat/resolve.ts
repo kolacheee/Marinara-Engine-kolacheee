@@ -328,6 +328,8 @@ import {
   rulesetCriticalFromAdjacent,
   rulesetCoverBonus,
   rulesetDefenseAgainst,
+  rulesetRangeStep,
+  rulesetTargetAsStruck,
   rulesetToHitAgainst,
   rulesetMultipleAttack,
   rulesetSplitPenalty,
@@ -16660,6 +16662,11 @@ function firingRider(
     // Once on each of its holder's own turns (1.393), and never on anybody else's.
     if (rider.oncePer === "own-turn" && !rulesetOnOwnTurn(ctx.state, actor)) continue;
     if (rider.actions && !rider.actions.includes(action.id)) continue;
+    if (rider.targetHas) {
+      const struck = rulesetTargetAsStruck(ctx.definition, ctx.combat, ctx.state, actor, target, action);
+      const held = new Set(rulesetCombatConditions(ctx.definition, struck));
+      if (!rider.targetHas.some((one) => held.has(one))) continue;
+    }
     // Any-of: one of the things it asked for being true is enough.
     if (
       rider.when?.length &&
@@ -16678,7 +16685,7 @@ function firingRider(
     ) {
       continue;
     }
-    actor.ridersSpent = [...spent, rider.id];
+    if (rider.oncePer !== "hit") actor.ridersSpent = [...spent, rider.id];
     return rider;
   }
   return null;
@@ -19309,6 +19316,8 @@ function resolveActionBodyIn(
           ctx.attackPlace === undefined ? undefined : ctx.attackPlace - 1,
         );
         if (later) bonuses.push({ condition: "", multipleAttack: later.nth, value: later.value });
+        const far = rulesetRangeStep(ctx.combat, ctx.state, actor, target, action);
+        if (far) bonuses.push({ condition: "", rangeStep: far.step, value: far.value });
         // Short of it, what is held back until then (1.249), never for a natural miss.
         if (!(single && kept === 1 && naturals.min === "miss")) {
           bonuses.push(

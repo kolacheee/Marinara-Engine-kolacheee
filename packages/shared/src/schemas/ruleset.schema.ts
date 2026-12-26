@@ -2624,6 +2624,8 @@ const restAmountShape = {
           min: z.number().int().min(0).default(0),
         })
         .strict(),
+      /** A value off the sheet, cut to a whole number (Capability API 1.885): 2e's night of rest, Constitution x level. */
+      z.object({ value: rulesetValueRefSchema }).strict(),
     ])
     .optional(),
 };
@@ -6282,7 +6284,11 @@ const riderCoreShape = {
     .min(1)
     .max(6)
     .optional(),
-  oncePer: z.enum(["turn", "round", "own-turn"]),
+  /** Only on a target holding one of these conditions, a flank's included (Capability API 1.885): Sneak
+   *  Attack on somebody off-guard. */
+  targetHas: z.array(sheetId).min(1).max(8).optional(),
+  /** "hit" (Capability API 1.885) fires on every qualifying hit. */
+  oncePer: z.enum(["turn", "round", "own-turn", "hit"]),
   // Marked so the published JSON Schema can find it by name rather than by guessing from its keys,
   // which would also match every other pair of dice and flat in the file.
   amount: z.object(catalogAmountShape).strict().describe("rider-amount"),
@@ -10945,6 +10951,9 @@ const creatureFields = {
    *  5e's mephits' Death Burst and a balor's Death Throes. Its `budget` is never spent. With a
    *  `zone` (anchor "point", outlasts) it leaves that area where it fell: a smoke mephit's cloud. */
   onDeath: creatureActionSchema.optional(),
+  /** It strikes at whoever leaves its reach, where `combat.opportunity.when` keeps that to some (Capability
+   *  API 1.885). */
+  strikesLeaving: z.literal(true).optional(),
   /** It does not move while any of its cells is in one of these lights (Capability API 1.319): the
    *  showcase's Lantern-Shy, `["bright", "sunlight"]`. */
   stillIn: z
@@ -13976,9 +13985,10 @@ const combatModifierBaseSchema = z
       !damage &&
       modifier.to !== "attacks" &&
       modifier.to !== "checks" &&
-      modifier.to !== "saves"
+      modifier.to !== "saves" &&
+      modifier.to !== "defense"
     )
-      add("add", '"add" changes damage dealt or taken, attacks, checks or saves only');
+      add("add", '"add" changes damage dealt or taken, attacks, checks, saves or defense only');
     if (modifier.falls) {
       if (modifier.to !== "damage-taken") add("falls", '"falls" narrows damage taken only');
       for (const key of ["attacks", "blow", "ability", "fromSource", "times"] as const) {
@@ -17291,6 +17301,9 @@ const combatObjectSchema = z
       .object({
         long: z.enum(["disadvantage", "normal"]).default("normal"),
         adjacentFoe: z.enum(["disadvantage", "normal"]).default("normal"),
+        /** What each whole step of a weapon's normal range past the first takes off a shot, up to its long
+         *  range (Capability API 1.885): 2e's range increments, -2 each. */
+        step: z.number().int().min(-20).max(-1).optional(),
       })
       .strict()
       .optional(),
@@ -17346,7 +17359,18 @@ const combatObjectSchema = z
       .optional(),
     /** The budget a strike at somebody leaving one's reach is paid out of. A ruleset that declares
      *  none has no such strikes. */
-    opportunity: z.object({ budget: sheetId }).strict().optional(),
+    opportunity: z
+      .object({
+        budget: sheetId,
+        /** Only those whose sheet reads above 0 here strike at somebody leaving, and only the creatures that
+         *  say `strikesLeaving` (Capability API 1.885): a Fighter's Reactive Strike. */
+        when: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+      })
+      .strict()
+      .optional(),
+    /** Whoever stands between two of their foes counts as holding this condition against a melee attack of
+     *  either, when both can act and each is beside them on opposite sides (Capability API 1.885). */
+    flanking: z.object({ condition: sheetId }).strict().optional(),
     /** The budget a second attack with a weapon in the other hand is paid out of, and whether its
      *  damage keeps a positive ability (`penalty-only` adds the ability only when it takes away, as
      *  5e's two-weapon fighting does). A ruleset that declares none has no off-hand attacks. */
@@ -19797,6 +19821,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (op.poolGroup !== undefined && !poolGroups.has(op.poolGroup)) {
         issue([...path, "poolGroup"], `No pool declares the group "${op.poolGroup}"`);
       }
+      if (op.by && "value" in op.by) checkRef(op.by.value, [...path, "by", "value"], derivedIds, false);
       if (op.track !== undefined && !tracks.has(op.track)) issue([...path, "track"], `Unknown track "${op.track}"`);
       if ((op.to === "start" || op.least) && op.state === undefined && woundTracks.has(op.track ?? ""))
         issue([...path, "track"], `"${op.track}" is a wound track: it has no start to go back to`);
@@ -21386,7 +21411,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     // Everything below means nothing without a cell to measure in, so a ruleset that declares one
     // of them and no `distance` is told here rather than carrying a rule no fight could ever read.
     if (!combat.distance) {
-      const needsDistance = (["ranged", "cover", "elevation", "opportunity"] as const).find(
+      const needsDistance = (["ranged", "cover", "elevation", "opportunity", "flanking"] as const).find(
         (key) => combat[key] !== undefined,
       );
       if (needsDistance) {
@@ -21400,7 +21425,14 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         }
       });
     }
-    if (combat.opportunity) checkBudget(combat.opportunity.budget, at("opportunity", "budget"));
+    if (combat.opportunity) {
+      checkBudget(combat.opportunity.budget, at("opportunity", "budget"));
+      if (combat.opportunity.when) checkRef(combat.opportunity.when, at("opportunity", "when"), derivedIds);
+    }
+    if (combat.flanking && !conditions.has(combat.flanking.condition))
+      issue(at("flanking", "condition"), `Unknown condition "${combat.flanking.condition}"`);
+    if (combat.ranged?.step !== undefined && combat.kind !== "attack-vs-defense")
+      issue(at("ranged", "step"), 'A penalty for each step of range is taken off a summed roll ("attack-vs-defense")');
     // Readying (1.288): released with a budget the fight has, and held by a concentration it keeps.
     if (combat.readying) {
       checkBudget(combat.readying.budget, at("readying", "budget"));

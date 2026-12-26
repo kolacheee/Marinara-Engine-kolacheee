@@ -1131,7 +1131,14 @@ The same version adds what complete Fate and Trophy rulesets need:
   to=]`, `op="release" to=`): spent, and no rest gives them back until they are released. Its `moves` moves a live state
   one value on for every `per` points spent at once. `combat.regains` gives points back at the start of each of a
   fighter's own turns.
-- A rest step's `to: "start"` puts a plain track back to what it starts at, and `least: true` never lowers it.
+- `combat.flanking.condition` is held against a melee blow by whoever stands between its maker and a friend of theirs,
+  on opposite sides. `combat.ranged.step` is a penalty for each whole `normal` range past the first, up to `long`.
+  `combat.opportunity.when` keeps strikes at somebody leaving to those whose sheet reads above 0, and to creatures with
+  `strikesLeaving: true`. A rider's `targetHas` names conditions its target must hold one of (a flank's counts), and
+  `oncePer: "hit"` fires every time.
+- A rest step's `to: "start"` puts a plain track back to what it starts at, and `least: true` never lowers it. Its
+  `by: { "value": ... }` gives back a value of the sheet.
+- A modifier `to: "defense"` may `add` a value off its holder's sheet, as one to damage may: a raised shield's bonus.
 
 Install refuses each of these under a declaration older than 1.885.
 
