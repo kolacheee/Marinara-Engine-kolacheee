@@ -40,6 +40,11 @@ import {
   worldKitStarted,
   worldStartSizeAsked,
   worldStartAsked,
+  rulesetShownCounters,
+  rulesetShowsCounter,
+  worldCourt,
+  worldRulesSetupText,
+  worldSettlementOf,
   worldHomesPendingFromMetadata,
   gameDungeonMapInRoom,
   worldBriefOfKit,
@@ -417,6 +422,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
                     pools: normalizeRpgStatPools(rpg),
                   }
                 : undefined,
+              // What they can do is on their sheet: abilities of the Game Master's making would be offered and told
+              // beside it, with no rules behind them ("Dominate's Whisper", V20 playtest, 2026-12-26).
+              ...(rulesetSheets ? { abilities: [] } : {}),
               // The game's own copy of the starting build, or a blank one, so every card has a sheet.
               ...(rulesetSheets
                 ? {
@@ -500,6 +508,8 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       };
     }
 
+    // A gauge of what the ruleset keeps itself would be a second number for the same thing.
+    const shownAlready = setupSheets ? rulesetShownCounters(setupSheets.definition) : [];
     // What the player reads before the first turn keeps the story's secrets.
     const plan = (updates.gameBlueprint as GameBlueprint | undefined)?.campaignPlan;
     const kept = setupSecretsKept(
@@ -507,7 +517,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         cards: (updates.gameCharacterCards as Array<{ shortDescription?: string }> | undefined) ?? [],
         widgets: customHudWidgets.length
           ? []
-          : ((updates.gameBlueprint as GameBlueprint | undefined)?.hudWidgets ?? []),
+          : ((updates.gameBlueprint as GameBlueprint | undefined)?.hudWidgets ?? []).filter(
+              (widget) => !rulesetShowsCounter(shownAlready, widget.label),
+            ),
       },
       { factions: plan?.factions, clocks: plan?.pressureClocks, war: setupData.war },
     );
@@ -1282,10 +1294,25 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // route loads the ruleset, so the pin is resolved here. A pin the install cannot honour simply
     // contributes nothing: the world is still generated, on Marinara's own terms.
     let rulesetWorldGuidance: string | null = null;
+    const setupWorld = await loadGameWorld(db, chatId, meta);
     if (meta.gameRuleset != null) {
       const pinnedForWorld = resolveGameRuleset(meta, await loadRulesetRegistry(db));
       if (pinnedForWorld.status === "ok") {
-        rulesetWorldGuidance = pinnedForWorld.definition.gm.worldGuidance ?? null;
+        const { definition } = pinnedForWorld;
+        // The people its hidden court is made of, before the setup writes others into their places.
+        const court = definition.world?.court;
+        const start = setupWorld && worldSettlementOf(setupWorld, setupWorld.world.startId);
+        rulesetWorldGuidance =
+          [
+            definition.gm.worldGuidance,
+            worldRulesSetupText(
+              definition.world,
+              rulesetShownCounters(definition),
+              court && start ? worldCourt(setupWorld, start.id, court) : null,
+            ),
+          ]
+            .filter(Boolean)
+            .join("\n") || null;
       } else {
         logger.warn(
           "[game/setup] Chat %s pins a ruleset that is not available; world generation has no ruleset guidance",
@@ -1304,7 +1331,6 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // How the game opens (1.339), read as the first narration reads it: the Experience's locked intro,
     // else what the setup chose, else the Experience's or its story's own. Without it the story arc could
     // start somewhere the first scene then contradicts (#9084).
-    const setupWorld = await loadGameWorld(db, chatId, meta);
     const setupIntro = gameIntroFor(
       readGameIntro(meta.gameExperienceIntro) ??
         (setupWorld ? gameStoryFromMetadata(meta, setupWorld)?.intro : undefined),

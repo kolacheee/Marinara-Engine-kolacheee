@@ -151,6 +151,8 @@ export interface WorldLedgerEntry {
   /** How the party stands with a town's hidden court; and a favor owed, owing or paid, with `who` and its size (`kind`). */
   court?: string;
   boon?: string;
+  /** An office of the court that somebody (`who`) holds now. */
+  office?: string;
   /** With `service`: the unit of theirs the party's company is, or "none". */
   unit?: string;
   /** With `duty="begun"`: the game day the job is to be done by. */
@@ -230,6 +232,8 @@ export interface WorldPresent extends WorldEngineState {
    *  party, and favors owed. Missing from a fold made before them. */
   breaches?: Record<string, WorldBreach[]>;
   courts?: Record<string, string>;
+  /** Who holds which office of a town's court, where the story says so: by town, then by office. */
+  offices?: Record<string, Record<string, string>>;
   boons?: WorldBoon[];
   /** Where the story put a town's places (fork): this building of the settlement stands near that one, as
    *  the lore says. Missing from a fold made before them. */
@@ -326,7 +330,7 @@ function worldPersonNamedNow(
 /** `[grudge="Lu Kaifeng" over="..."]` for `[world: grudge="..." over="..."]` (wuxia playtest, 2026-12-25). */
 export const worldTagsWhole = (content: string) =>
   content.replace(
-    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|service|breach|cover|court|boon|hold|release|ground)\s*=\s*")/giu,
+    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|service|breach|cover|court|office|boon|hold|release|ground)\s*=\s*")/giu,
     "[world: ",
   );
 
@@ -384,6 +388,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "breach",
       "cover",
       "court",
+      "office",
       "boon",
       "pay",
       "house",
@@ -549,6 +554,14 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       if (entry.court !== undefined && !WORLD_COURT_STANDINGS.some((each) => each === entry.court))
         return refuse("unreadable");
       const place = placeName(entry.place);
+      if (!place) return refuse("unknown-place");
+      entry.place = place;
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    if (entry.office !== undefined) {
+      const place = placeName(entry.place);
+      if (!entry.who?.trim() || entry.office.length > 60) return refuse("unreadable");
       if (!place) return refuse("unknown-place");
       entry.place = place;
       ledger.push(entry);
@@ -1055,6 +1068,11 @@ function foldPresent(
     if (entry.court !== undefined) {
       const at = worldSettlementOf(game, worldPlaceId(entry.place))?.id;
       if (at) (present.courts ??= {})[at] = `${entry.court}${entry.note ? ` (${entry.note})` : ""}`;
+      continue;
+    }
+    if (entry.office !== undefined) {
+      const at = worldSettlementOf(game, worldPlaceId(entry.place))?.id;
+      if (at && entry.who) ((present.offices ??= {})[at] ??= {})[entry.office] = entry.who;
       continue;
     }
     if (entry.boon !== undefined) {

@@ -543,10 +543,7 @@ export function worldEarthLocate(
   return {
     lon,
     lat,
-    area: fits
-      .map((each) => each.name)
-      .join(", ")
-      .slice(0, 120),
+    area: [...new Set(fits.map((each) => each.name))].join(", ").slice(0, 120),
   };
 }
 

@@ -2003,7 +2003,12 @@ export function resolveRulesetGroupCheck(
 /** The visible line that says how a group check came out for the whole party. */
 export function rulesetGroupCheckLine(request: SkillCheckRequest, group: RulesetGroupCheck): string {
   const count = group.results.length + group.untrained.length;
-  const against = request.dc !== undefined ? ` against ${request.dc}` : "";
+  const against =
+    request.dc === undefined
+      ? ""
+      : group.results[0]?.resolution === "successes"
+        ? `, ${request.dc} ${request.dc === 1 ? "success" : "successes"} needed`
+        : ` against ${request.dc}`;
   return `(Group ${request.skill} check${against}: ${group.passed} of ${count} passed, so the party ${group.success ? "succeeds" : "fails"}.)`;
 }
 

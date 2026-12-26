@@ -19604,8 +19604,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (!pools.has(feeding.pool)) issue(at("feeding", "pool"), `Unknown pool "${feeding.pool}"`);
       unique(feeding.ways, at("feeding", "ways"), "way");
       feeding.ways.forEach((way, index) => {
-        if (!sheet.skills.some((skill) => skill.id === way.skill))
-          issue(at("feeding", "ways", index, "skill"), `Unknown skill "${way.skill}"`);
+        for (const name of [way.skill, ...(way.or ?? [])])
+          if (!sheet.skills.some((skill) => skill.id === name))
+            issue(at("feeding", "ways", index, name === way.skill ? "skill" : "or"), `Unknown skill "${name}"`);
       });
       if (feeding.low) {
         const state = stateById.get(feeding.low.state);

@@ -1,4 +1,4 @@
-import type { WorldBoon, WorldCourt } from "@marinara-engine/shared";
+import type { RulesetLiveStates, WorldBoon, WorldCourt } from "@marinara-engine/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useGameStateStore } from "../stores/game-state.store";
 import { api } from "../lib/api-client";
@@ -30,18 +30,26 @@ export function useGameWorldRules(chatId: string) {
   });
   const feed = useMutation({
     mutationFn: (body: { way: string; who?: string }) =>
-      api.post<{ success: boolean; line: string; formatted?: string; gained: number; shown: boolean }>(
-        "/game/roster/world-rules/feed",
-        {
-          chatId,
-          ...body,
-        },
-      ),
+      api.post<{
+        success: boolean;
+        line: string;
+        formatted?: string;
+        rulesetLive?: RulesetLiveStates;
+        gained: number;
+        shown: boolean;
+      }>("/game/roster/world-rules/feed", {
+        chatId,
+        ...body,
+      }),
     onSuccess: (done) => {
-      // the clock on the page: its hour is the tracker's
+      // the clock on the page, whose hour is the tracker's, and the sheets
       const snapshot = useGameStateStore.getState().current;
-      if (done.formatted && snapshot?.chatId === chatId)
-        useGameStateStore.getState().setGameState({ ...snapshot, time: done.formatted });
+      if (snapshot?.chatId === chatId)
+        useGameStateStore.getState().setGameState({
+          ...snapshot,
+          ...(done.formatted ? { time: done.formatted } : {}),
+          ...(done.rulesetLive ? { rulesetLive: done.rulesetLive } : {}),
+        });
     },
     onSettled: () =>
       Promise.all(

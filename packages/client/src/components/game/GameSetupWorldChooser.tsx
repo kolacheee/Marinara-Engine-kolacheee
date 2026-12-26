@@ -33,7 +33,7 @@ import {
   worldSnapshot,
   type WorldSnapshot,
 } from "@marinara-engine/shared";
-import { ApiError, postGameStream } from "../../lib/api-client";
+import { api, ApiError, postGameStream } from "../../lib/api-client";
 import { downloadJsonFile } from "../../lib/download-json";
 import { parseExperienceSeed } from "../../lib/game-experience-setup";
 import { cn } from "../../lib/utils";
@@ -292,17 +292,21 @@ export function GameSetupWorldChooser({
     body: Record<string, unknown>,
     apply: (value: T, into: WorldDraft) => void,
     done: (value: T) => string,
+    /** Worked out at once, without a model: answered plainly rather than as a stream. */
+    plain = false,
   ) => {
     if (!draft || !request || busy) return;
     const asked = draft;
     setBusy(kind);
     setMessage(null);
     try {
-      const value = await postGameStream<T>(
-        path,
-        { ...body, debugMode: useUIStore.getState().debugMode },
-        t("game.world.setup.failed"),
-      );
+      const value = plain
+        ? await api.post<T>(path, body)
+        : await postGameStream<T>(
+            path,
+            { ...body, debugMode: useUIStore.getState().debugMode },
+            t("game.world.setup.failed"),
+          );
       if (latest.current !== asked) return;
       const next = structuredClone(asked);
       apply(value, next);
@@ -403,6 +407,7 @@ export function GameSetupWorldChooser({
         into.brief = { ...(into.brief ?? emptyBrief(kit, into)), earth: value.earth };
       },
       (value) => t("game.world.setup.earthPlaced", { area: value.earth.area ?? "" }),
+      true,
     );
   const setEarth = (on: boolean) =>
     edit((next) => {

@@ -12,6 +12,7 @@ import { checkWorldBrief, type WorldBrief } from "../../schemas/world-brief.sche
 import { worldBeyondGround } from "./beyond.js";
 import { WORLD_DAYS_PER_CELL, WORLD_GROUND_SIZE, worldStream } from "./compile.js";
 import { WORLD_BEYOND_SIDES, WORLD_EARTH_KM_PER_DAY, worldEarthCellDegrees, type WorldBeyondSide } from "./earth.js";
+import { worldCityPart } from "./real-cities.js";
 import { sampleWorldEarth, worldEarthCentre, worldEarthLocate, type WorldEarthData } from "./earth-sample.js";
 import {
   WORLD_GAME_MAPS_MAX,
@@ -104,6 +105,9 @@ export function worldTravel(
   // On Earth: the real place, when it is off this map's ground.
   const earth = active.brief.earth;
   if (earth) {
+    // A quarter of a city on this map is in that city, whatever else on Earth has its name (V20 playtest, 2026-12-26:
+    // "Pilsen", of Chicago, opened a map of Bohemia with Berlin on it).
+    if ([...active.world.places, ...earth.cities].some((place) => worldCityPart(place.name, name))) return null;
     if (!options.earth || kit.scale === "sector") return null;
     const found = worldEarthLocate(options.earth, kit.scale, [{ name, start: true }]);
     if (!found) return null;

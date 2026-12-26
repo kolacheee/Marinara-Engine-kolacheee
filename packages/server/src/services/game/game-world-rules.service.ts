@@ -8,6 +8,7 @@ import {
   WORLD_SHELTERED_TRIP,
   worldClimateAt,
   worldCourt,
+  worldCourtAsTold,
   worldDaylightMinutes,
   worldFeedingState,
   worldHomesPendingFromMetadata,
@@ -20,6 +21,7 @@ import {
   worldSunAt,
   worldSunUp,
   worldSettlementOf,
+  type GameNpc,
   type GameWorld,
   type RulesetDefinition,
   type RulesetSheetOp,
@@ -30,7 +32,7 @@ import {
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
-import { createGameStateStorage } from "../storage/game-state.storage.js";
+import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { rollDieSecurely } from "./dice-rng.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
 import { changeGameRulesetSheets } from "./game-item-use.service.js";
@@ -39,7 +41,7 @@ import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 import { loadGameRulesetSheetContext } from "./ruleset-sheet-turn.service.js";
-import { resolveChatSkillCheck } from "./skill-check-resolution.service.js";
+import { resolveChatSkillCheck, SkillCheckUntrainedError } from "./skill-check-resolution.service.js";
 import { addMinutes, createInitialTime, formatGameTime, gameClockMinutes, type GameTime } from "./time.service.js";
 
 /** The world rules of the ruleset a game is on, or null. */
@@ -176,6 +178,39 @@ export async function gameUnderTheSun(db: DB, chatId: string, minutes: number): 
   return burned;
 }
 
+/** What the setting itself says, in one piece: the premise, its groups and its past. */
+function courtWords(world: GameWorld, meta: Record<string, unknown>): string {
+  const { premise, groups, events } = world.brief;
+  const said: string[] = [];
+  const walk = (value: unknown): void => {
+    if (typeof value === "string") said.push(value);
+    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+  };
+  walk([premise, groups, events, meta.gameWorldOverview]);
+  return said.join(". ");
+}
+
+/** A town's court with those in its offices whom the story has put there. */
+export function gameWorldCourt(
+  world: GameWorld,
+  townId: string,
+  rules: NonNullable<RulesetWorld["court"]>,
+  meta: Record<string, unknown>,
+  present?: WorldPresent,
+) {
+  const court = worldCourt(world, townId, rules);
+  const people = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as GameNpc[]) : [];
+  return court
+    ? worldCourtAsTold(court, {
+        offices: present?.offices?.[townId],
+        // Somebody the world drew for a town of its own is no member of a court out of sight.
+        people: people.filter((one) => typeof one?.name === "string" && !one.worldId),
+        houses: rules.houses,
+        ...(worldSettlementOf(world, world.world.startId)?.id === townId ? { words: courtWords(world, meta) } : {}),
+      })
+    : null;
+}
+
 /** What the rules know of where the party is. */
 async function hereNow(
   db: DB,
@@ -197,7 +232,7 @@ async function hereNow(
     minute,
     sunOn: sunWhere(world, place.worldPlaceId),
     ...(town ? { town: { id: town.id, name: town.name }, breaches: now?.breaches?.[town.id] ?? [] } : {}),
-    court: world && town && rules.court ? worldCourt(world, town.id, rules.court) : null,
+    court: world && town && rules.court ? gameWorldCourt(world, town.id, rules.court, meta, now) : null,
     ...(town && now?.courts?.[town.id] ? { standing: now.courts[town.id] } : {}),
     boons: now?.boons ?? [],
   };
@@ -269,7 +304,9 @@ export function createGameWorldRules(db: DB) {
                     .map((way) => ({
                       id: way.id,
                       label: way.label,
-                      skill: definition.sheet.skills.find((skill) => skill.id === way.skill)?.label ?? way.skill,
+                      skill: [way.skill, ...(way.or ?? [])]
+                        .map((id) => definition.sheet.skills.find((skill) => skill.id === id)?.label ?? id)
+                        .join(" / "),
                       ...(way.text ? { text: way.text } : {}),
                     })),
                 },
@@ -293,14 +330,25 @@ export function createGameWorldRules(db: DB) {
       await passGameWorldRules(db, chatId);
       const here = await hereNow(db, chatId, meta, found.rules);
       if (feeding.night && worldSunUp(here.minute, here.sunOn)) return refused("daylight");
+      if (feeding.night && worldSunUp(here.minute + feeding.minutes, here.sunOn)) return refused("nearDawn");
       const people = here.world && here.town ? worldPeopleOf(here.world, here.town.id) : 0;
       if (way.wild ? here.settled : !here.settled || people < (way.people ?? 0)) return refused("notHere");
-      const check = await resolveChatSkillCheck(db, chatId, {
-        skill: way.skill,
-        dc: way.dc ?? 1,
-        ...(way.threshold !== undefined ? { threshold: way.threshold } : {}),
-        ...(body.who ? { who: body.who } : {}),
-      });
+      // The way's own skill, or the first of the others their sheet lets them try.
+      let check: Awaited<ReturnType<typeof resolveChatSkillCheck>> | null = null;
+      for (const skill of [way.skill, ...(way.or ?? [])]) {
+        try {
+          check = await resolveChatSkillCheck(db, chatId, {
+            skill,
+            dc: way.dc ?? 1,
+            ...(way.threshold !== undefined ? { threshold: way.threshold } : {}),
+            ...(body.who ? { who: body.who } : {}),
+          });
+          break;
+        } catch (error) {
+          if (!(error instanceof SkillCheckUntrainedError)) throw error;
+        }
+      }
+      if (!check) return refused("untrained");
       const dice = way.gain.dice;
       const gained = check.success
         ? way.gain.flat +
@@ -355,8 +403,11 @@ export function createGameWorldRules(db: DB) {
         await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
       const { passGameInventoryTime } = await import("./game-inventory.service.js");
       await passGameInventoryTime(db, chatId, feeding.minutes);
+      const row = await createGameStateStorage(db).getLatest(chatId);
       return {
         ...(time ? { formatted: formatGameTime(time) } : {}),
+        // the sheets as they stand now, for a page that shows them
+        rulesetLive: parseStoredRulesetLive(row?.rulesetLive) ?? {},
         success: check.success,
         line,
         gained: filled,

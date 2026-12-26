@@ -25,6 +25,7 @@ import {
   worldFold,
   worldOverviewPromptText,
   worldPlaceByName,
+  worldPlaceForTag,
   worldPresent,
   worldTravel,
   type WorldEarthData,
@@ -45,6 +46,27 @@ const data: WorldEarthData = {
     bits: new Uint8Array(gunzipSync(readFileSync(new URL("earth-coast.bin", dir)))),
   },
 };
+
+// ── A quarter of a real city is in that city, and opens no map of its own (V20 playtest, 2026-12-26: Pilsen, Berlin) ──
+{
+  const kit = kitOf("modern_supernatural");
+  const centre = worldEarthCentre(data, kit.scale, -87.65, 41.85);
+  const earth = sampleWorldEarth(data, { ...centre, scale: kit.scale, area: "Illinois", year: 1998 });
+  const meta: Record<string, unknown> = {
+    gameWorldKit: kit,
+    gameWorld: {
+      seed: 9,
+      generatorVersion: 10,
+      grounding: "expand",
+      brief: worldBriefSchema.parse({ briefVersion: 1, premise: "Night in the city.", earth }),
+    },
+  };
+  const game = gameWorldFromMetadata(meta)!;
+  const chicago = worldPlaceByName(game.world, "Chicago")!;
+  assert.equal(worldPlaceByName(game.world, "Pilsen")?.id, chicago.id);
+  assert.equal(worldTravel(meta, game, "Pilsen", { earth: data }), null);
+  assert.deepEqual(worldPlaceForTag(game, "Pilsen"), { name: "Pilsen", size: chicago.size });
+}
 
 // ── On Earth: Tokyo to New York ──
 {

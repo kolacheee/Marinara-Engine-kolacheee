@@ -15,6 +15,12 @@ import {
   readRulesetLive,
   readWorldLedger,
   worldBriefSchema,
+  rulesetShownCounters,
+  rulesetShowsCounter,
+  worldCourtAsTold,
+  worldOfficeNamed,
+  worldPlaceReach,
+  worldRulesSetupText,
   worldCourt,
   worldDaylightMinutes,
   worldFeedingState,
@@ -37,6 +43,7 @@ const { createGameRulesetsStorage } =
 const { loadGameWorld } = await import("../../../packages/server/src/services/game/game-world.service.js");
 const rulesService = await import("../../../packages/server/src/services/game/game-world-rules.service.js");
 const { changeGameRulesetSheets } = await import("../../../packages/server/src/services/game/game-item-use.service.js");
+const { addClockToRulesetLive } = await import("../../../packages/server/src/routes/generate/generate-route-utils.js");
 const db = await getDB();
 
 // ── The clock and the sun ──
@@ -242,6 +249,76 @@ try {
   const met = (await seenBy()).rules;
   assert.deepEqual([met.court.ruler.name, met.court.standing], [court.ruler.name, "presented"]);
   assert.deepEqual([met.boons.length, met.boons[0].owed, met.boons[0].size], [1, true, "minor"]);
+
+  // Somebody the story made Prince is the Prince; whoever serves one is not.
+  const people = [
+    { name: "Oren Vash", description: "The Prince's driver. He says little." },
+    { name: "Ada Quill", description: "Answers to the Prince. A Sheriff of the Red house." },
+    { name: "Prince Marcus Lantry", description: "Has ruled the city for a century." },
+  ];
+  const story = worldCourtAsTold(court, { people, houses: ["Red", "Black"] });
+  assert.deepEqual([story.ruler.name, story.ruler.house], ["Marcus Lantry", undefined]);
+  assert.equal(story.offices[0]!.name, court.offices[0]!.name, "somebody told of further on is not guessed at");
+  const sheriff = worldCourtAsTold(court, {
+    people: [{ name: "Ada Quill", role: "Sheriff", description: "Red to the bone." }],
+    houses: ["Red", "Black"],
+  });
+  assert.deepEqual([sheriff.offices[0]!.name, sheriff.offices[0]!.house], ["Ada Quill", "Red"]);
+  assert.equal(sheriff.ruler.name, court.ruler.name);
+  assert.equal(
+    story.districts.find((_, at) => court.districts[at]!.holder === court.ruler.name)?.holder,
+    "Marcus Lantry",
+  );
+  // The setting's own words name the ruler too.
+  assert.equal(
+    worldCourtAsTold(court, { words: "Marcus Lantry took the throne in 1931. The Court of Prince Lantry fears him." })
+      .ruler.name,
+    "Marcus Lantry",
+  );
+  assert.equal(worldOfficeNamed("Prince", "The Prince of Chicago is unseen."), undefined);
+  assert.equal(worldOfficeNamed("Sheriff", "Beware Sheriff Ada Quill’s hounds."), "Ada Quill");
+  // What the hours did is added to what the same reply's commands did.
+  assert.deepEqual(
+    addClockToRulesetLive(
+      { mina: { pools: { blood: 8, will: 5 } } },
+      { mina: { pools: { blood: 6, will: 5 }, states: { mood: "low" } } },
+      { mina: { pools: { blood: 7, will: 5 } }, jon: { pools: { will: 2 } } } as never,
+    ),
+    { mina: { pools: { blood: 5, will: 5 }, states: { mood: "low" } }, jon: { pools: { will: 2 } } },
+  );
+  const named = applyWorldTags(
+    `[world: office="Sheriff" who="Ivo Brand" place="${town.name}"]`,
+    game,
+    readWorldLedger([]),
+  );
+  await chats.createMessage({ chatId: chat.id, role: "assistant", content: named });
+  assert.equal((await seenBy()).rules.court.offices[0].name, "Ivo Brand", "an office passes by the story's word");
+
+  // Woken a little before the almanac's sunset, the night has begun; and it begins once.
+  const sun = () => ({ rise: 390, set: 1052 });
+  assert.deepEqual(
+    worldHoursPassed(500, 1051, sun).map((one) => one.at),
+    ["noon", "sunset"],
+  );
+  assert.deepEqual(worldHoursPassed(1051, 1100, sun), []);
+
+  // No gauge doubles a counter of the rules, and the setup is told who sits in the court.
+  const shown = rulesetShownCounters(definition);
+  assert.ok(rulesetShowsCounter(shown, "Quiet") && !rulesetShowsCounter(shown, "Threat clock"));
+  const setup = worldRulesSetupText(definition.world, shown, court);
+  assert.ok(setup.includes(`Prince ${court.ruler.name}`) && setup.includes("The Quiet"), setup);
+
+  const spot = Array.from({ length: game.world.width * 4 }, (_, i) => ({
+    x: i % game.world.width,
+    y: Math.floor(i / game.world.width) * 7 + 3,
+    place: town.name,
+  })).find((at) => game.world.places.every((p) => Math.hypot(p.at.x - at.x, p.at.y - at.y) > worldPlaceReach(p) + 2))!;
+  // Out in the country there are only animals, and the sheet comes back with the answer.
+  await chats.patchMetadata(chat.id, { gameTime: { day: 9, hour: 22, minute: 0 }, gameWorldAt: spot });
+  const wild = (await rules.feed(chat.id, { way: "wild", who: "Mina" })) as any;
+  assert.ok(wild.line && wild.rulesetLive, JSON.stringify(wild).slice(0, 400));
+  await at(10, 5);
+  assert.equal(await refusal({ way: "wild", who: "Mina" }), "nearDawn");
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });

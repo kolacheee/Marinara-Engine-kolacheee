@@ -512,6 +512,10 @@ interface RulesetValueRefTables {
   live?: RulesetSheetLiveValues;
 }
 
+/** A wound level so harsh that nothing can be done on it ("Incapacitated", minus 99 dice) says so as a penalty no sheet
+ *  outlasts: told as "cannot act", never as a number, and no part of another sum. */
+export const rulesetWoundOut = (penalty: number) => penalty <= -50;
+
 /** One number off a live track: where it stands, how far above its floor, how far below its top,
  *  or the penalty in force on a wound track. A track the character does not have reads 0. */
 function readLiveTrack(live: RulesetSheetLiveValues | undefined, id: string, read: string): number {
@@ -519,7 +523,7 @@ function readLiveTrack(live: RulesetSheetLiveValues | undefined, id: string, rea
   if (!track) return 0;
   if (read === "filled") return track.value - track.min;
   if (read === "remaining") return track.max - track.value;
-  if (read === "penalty") return track.wound?.penalty ?? 0;
+  if (read === "penalty") return rulesetWoundOut(track.wound?.penalty ?? 0) ? 0 : (track.wound?.penalty ?? 0);
   return track.value;
 }
 

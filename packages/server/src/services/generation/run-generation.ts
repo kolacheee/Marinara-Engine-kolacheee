@@ -893,6 +893,7 @@ import {
   resolveUserRegenerationPersistentAttachments,
   resolveVisibleGameStateAnchor,
   resolveKnowledgeSourceLorebookIds,
+  addClockToRulesetLive,
   rebaseTurnRulesetLive,
   mergeLiveTrackerPortraitChanges,
   mergedChatSummaryReaders,
@@ -12929,6 +12930,8 @@ export function createGenerationRunner(
                       ? turnShiftMinutes
                       : turnRestMinutes;
           // A party's clock, consumed walk and aged bag must survive the same interruption.
+          // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
+          let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
             const start = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
             const minutesPassed = (from = start) =>
@@ -13019,6 +13022,11 @@ export function createGenerationRunner(
               if (!tx) sendSseEvent(reply, { type: "game_state_patch", data: patch });
             }
             if (!tx && passed > 0) {
+              const ownLive = async () =>
+                parseStoredRulesetLive(
+                  (await state.getByChatAndMessage(input.chatId, messageId, swipeIndex))?.rulesetLive,
+                ) ?? {};
+              const before = await ownLive();
               await passGameInventoryTime(db, input.chatId, passed);
               await createOverworld(db).overworldEatToldTime(input.chatId, passed, gameToldRemovals(fullResponse), {
                 at: chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
@@ -13027,6 +13035,11 @@ export function createGenerationRunner(
                   ? { road: worldRoadTold(turnWorld.world, fullResponse) }
                   : {}),
               });
+              const after = await ownLive();
+              if (!isDeepStrictEqual(before, after)) {
+                clockLive = { before, after };
+                sendSseEvent(reply, { type: "game_state_patch", data: { rulesetLive: after } });
+              }
             }
           };
 
@@ -13037,7 +13050,7 @@ export function createGenerationRunner(
             const state = tx ? createGameStateStorage(tx) : gameStateStore;
             const turnLive = inventoryLive ?? rulesetSheetTurn?.live ?? checkSpendLive;
             // Keep changes made on the sheet while this reply was written.
-            const liveAfterTurn = await (async () => {
+            const liveWithEdits = await (async () => {
               const startRow = await turnStartRulesetSnapshot();
               if (!startRow?.id) return turnLive;
               const nowRow = await state.getById(startRow.id, input.chatId);
@@ -13049,6 +13062,11 @@ export function createGenerationRunner(
               if (tx) throw err;
               return turnLive;
             });
+            // The clock moved on this reply's own row before its commands are saved: those would put the hours' toll back.
+            const liveAfterTurn =
+              liveWithEdits && clockLive
+                ? addClockToRulesetLive(clockLive.before, liveWithEdits, clockLive.after)
+                : liveWithEdits;
             if (!liveAfterTurn && rulesetClocksAfterTurn === undefined) return;
             const patch = {
               ...(liveAfterTurn ? { rulesetLive: liveAfterTurn } : {}),

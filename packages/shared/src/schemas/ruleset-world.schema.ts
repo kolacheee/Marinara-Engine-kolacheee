@@ -50,6 +50,8 @@ const wayToFeed = z
     /** The skill it is rolled with, and how hard: the ruleset's own difficulty number, and the target each die
      *  must reach where it counts dice. */
     skill: id,
+    /** Others it may be rolled with instead, for somebody whose sheet refuses the first untrained. */
+    or: z.array(id).min(1).max(4).optional(),
     dc: z.number().int().min(-100).max(1000).optional(),
     threshold: z.number().int().min(2).max(100).optional(),
     /** What a success brings: so many, and dice on top. */

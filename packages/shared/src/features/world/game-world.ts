@@ -28,6 +28,7 @@ import { worldHistory, worldHistoryLine, worldNotablePast, worldPlacePast } from
 import { worldFaithsAt, worldFolkAndFaithLines, worldFolkOf } from "./faiths.js";
 import { worldAddedPeoples, worldPeopleLines, worldPeoples, worldPeoplesNear } from "./peoples.js";
 import { worldPlaceReach } from "./overworld.js";
+import { worldCityQuarter } from "./real-cities.js";
 import { worldTrip } from "./sites.js";
 import { worldLegendLines } from "./legend.js";
 import { worldWarLines } from "./war.js";
@@ -213,7 +214,14 @@ export function worldEditIssues(inputs: Omit<GameWorld, "world" | "edits">, edit
 /** The world's place by the name the Game Master used, ignoring case and spacing, or by a name it went
  *  by before a hand edit renamed it. */
 export function worldPlaceByName(world: CompiledWorld, name: string | undefined): WorldPlace | undefined {
-  return worldPlaceNamed(world.places, name);
+  return worldPlaceNamed(world.places, name) ?? worldCityOfQuarter(world, name);
+}
+
+/** The real city a name is a well-known quarter of ("Pilsen" for Chicago), when just one on the map has it. */
+function worldCityOfQuarter(world: CompiledWorld, name: string | undefined): WorldPlace | undefined {
+  if (!name?.trim()) return undefined;
+  const cities = world.places.filter((place) => place.rank !== undefined && worldCityQuarter(place.name, name));
+  return cities.length === 1 ? cities[0] : undefined;
 }
 
 /** A place of a settlement that lies past its walls (a cave, a shrine a day's walk out). */
@@ -240,7 +248,8 @@ export function worldPlaceForTag(
   const added = listed || !present ? undefined : worldAddedPlace(game, present, name);
   const place = listed ?? added?.within;
   if (!place) return undefined;
-  const named = added?.place.name ?? place.name;
+  // A quarter of a real city goes by its own name.
+  const named = added?.place.name ?? (worldCityQuarter(place.name, name) ? name.trim() : place.name);
   // The settlement it is in: itself, or the nearest place up that is one (none above the settlements).
   let settlement: WorldPlace | undefined = place;
   while (settlement && settlement.rank === undefined) {

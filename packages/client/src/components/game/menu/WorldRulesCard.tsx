@@ -33,7 +33,7 @@ export function WorldRulesCard({ chatId, name, fighting }: { chatId: string; nam
           const reason = (error as { payload?: { reason?: string } }).payload?.reason ?? "";
           setTold(
             t(
-              ["daylight", "fighting", "notHere", "notTheirs"].includes(reason)
+              ["daylight", "nearDawn", "fighting", "notHere", "notTheirs", "untrained"].includes(reason)
                 ? `game.worldRules.refused.${reason}`
                 : "game.worldRules.refused.noWay",
               { name },

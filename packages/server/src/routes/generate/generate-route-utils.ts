@@ -2309,6 +2309,27 @@ export function regeneratedSwipeTrackerBase(
   };
 }
 
+/** What the hours did to the sheets (`before` to `after`), added to the sheets a reply's own commands left (`turn`): a
+ *  number both moved takes both moves, never below 0 where neither was; anything else both changed is the reply's. */
+export function addClockToRulesetLive<T>(before: T, turn: T, after: T): T {
+  if (isDeepStrictEqual(before, after)) return turn;
+  if (isDeepStrictEqual(before, turn)) return after;
+  if (typeof before === "number" && typeof turn === "number" && typeof after === "number") {
+    const sum = turn + after - before;
+    return (Math.min(before, turn, after) >= 0 ? Math.max(0, sum) : sum) as T;
+  }
+  const plain = (value: unknown): value is Record<string, unknown> =>
+    !!value && typeof value === "object" && !Array.isArray(value);
+  if (!plain(turn) || !plain(after)) return turn;
+  const from: Record<string, unknown> = plain(before) ? before : {};
+  const merged: Record<string, unknown> = {};
+  for (const key of new Set([...Object.keys(turn), ...Object.keys(after)])) {
+    const value = addClockToRulesetLive(from[key], turn[key], after[key]);
+    if (value !== undefined) merged[key] = value;
+  }
+  return merged as T;
+}
+
 /** A turn's live sheet state laid over what the player changed while it was being written. A rest or
  *  a slot pressed back on the sheet during a reply lands on the row the turn started from, and the
  *  turn's own row, built from the state before it, would otherwise put the old numbers back. Per character: one the turn left alone takes the player's edit; one

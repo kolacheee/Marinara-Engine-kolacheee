@@ -1,6 +1,7 @@
 // What a ruleset asks of the world (its `world`, Capability API 1.880), worked out: which hours the clock passed, what
 // daylight does, how noticed a secret is, and who sits in a town's hidden court. No system is named here: a vampire's
 // Masquerade, a werewolf's Veil and a crew's Heat are the same rules with other words.
+import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { RulesetWorld, RulesetWorldHour, RulesetWorldWho } from "../../schemas/ruleset-world.schema.js";
 import { RULESET_SECRET_MAX } from "../../schemas/ruleset-world.schema.js";
 import type { GameWorld } from "./game-world.js";
@@ -23,6 +24,11 @@ export interface WorldSun {
   rise: number;
   set: number;
 }
+/** Somebody who wakes as the sun goes down does so a little before the almanac's minute, or after: an hour within this
+ *  much of the clock has come (V20 playtest, 2026-12-26: the pair woke at 17:31, a minute before sunset, and no blood
+ *  was spent on it). Counted at both ends of a stretch, so no hour is played twice or missed. */
+const HOUR_GRACE = 20;
+
 /** Each hour passed after `from` up to and with `to` (minutes of the game's clock), in order. */
 export function worldHoursPassed(
   from: number,
@@ -40,7 +46,7 @@ export function worldHoursPassed(
       ["sunset", sun.set],
     ] as const) {
       const when = day * DAY + minute;
-      if (when > from && when <= to) out.push({ at, minute: when });
+      if (when > from + HOUR_GRACE && when <= to + HOUR_GRACE) out.push({ at, minute: when });
     }
   }
   return out;
@@ -204,6 +210,130 @@ export function worldCourt(
   };
 }
 
+const plainly = (words: string) => words.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+/** Whether somebody is said to hold an office: "Sheriff of Chicago", "the city's Seneschal", and not the Prince's
+ *  driver or somebody who answers to the Prince. */
+function worldHoldsOffice(title: string, said: string): boolean {
+  const word = plainly(title);
+  const first = said.split(/(?<=[.!?])\s+/u)[0] ?? "";
+  return new RegExp(
+    `(?<!\\b(?:to|for|by|with|under|from|against|serves|former|once|late|ex|of)[\\s-]+(?:the\\s+)?(?:[\\p{L}'’-]+\\s+)?)\\b${word}\\b(?!['’]s|\\s+\\p{Lu}[\\p{L}]+['’]s)`,
+    "iu",
+  ).test(first);
+}
+
+/** Whom a story's own words put in an office, by the name after its title: "Prince Marcus Lantry", or "the Court of Prince
+ *  Lantry" with "Marcus Lantry" elsewhere. */
+export function worldOfficeNamed(title: string, words: string): string | undefined {
+  const name = "\\p{Lu}[\\p{L}'’-]+(?:\\s+(?:(?:de|van|von|du|da|la)\\s+)?\\p{Lu}[\\p{L}'’-]+){0,2}";
+  const said = [...words.matchAll(new RegExp(`\\b${plainly(title)}\\s+(${name})`, "gu"))].map((match) =>
+    match[1]!.replace(/['’]s$/u, ""),
+  );
+  const fullest = said.sort((a, b) => b.split(" ").length - a.split(" ").length)[0];
+  if (!fullest || fullest.includes(" ")) return fullest;
+  const whole = new RegExp(`(?<!\\p{L})(\\p{Lu}\\p{Ll}[\\p{L}'’-]*)\\s+${plainly(fullest)}\\b`, "gu");
+  const first = [...words.matchAll(whole)]
+    .map((match) => match[1]!)
+    .find(
+      (word) => word !== title && !/^(?:The|A|An|Of|And|But|When|With|Court|House|Lord|Lady|Old|Elder)$/u.test(word),
+    );
+  return first ? `${first} ${fullest}` : fullest;
+}
+
+/**
+ * A court with the people the story has in its offices: those the tags name, then the characters of the game who are
+ * said to hold one. The rest stay whom the world drew (V20 playtest, 2026-12-26: the page showed another Prince than
+ * the one the whole story was about).
+ */
+export function worldCourtAsTold(
+  court: WorldCourt,
+  told: {
+    offices?: Readonly<Record<string, string>>;
+    people?: ReadonlyArray<{ name: string; role?: string; description?: string }>;
+    houses?: readonly string[];
+    /** What the story's setting says, for the town it begins in. */
+    words?: string;
+  },
+): WorldCourt {
+  const taken = new Set(Object.values(told.offices ?? {}).map((name) => name.toLowerCase()));
+  const strip = (name: string, title: string) => name.replace(new RegExp(`^${plainly(title)}\\s+`, "iu"), "").trim();
+  const holder = <T extends { name: string; title: string; house?: string }>(one: T): T => {
+    const named = Object.entries(told.offices ?? {}).find(([title]) => title.toLowerCase() === one.title.toLowerCase());
+    const person = told.people?.find((each) =>
+      named
+        ? each.name.toLowerCase() === named[1].toLowerCase()
+        : !taken.has(each.name.toLowerCase()) &&
+          (new RegExp(`^${plainly(one.title)}\\s`, "iu").test(each.name) ||
+            [each.role, each.description].some((words) => words && worldHoldsOffice(one.title, words))),
+    );
+    const name = named?.[1] ?? person?.name ?? (told.words ? worldOfficeNamed(one.title, told.words) : undefined);
+    if (!name) return one;
+    taken.add(name.toLowerCase());
+    const { house: _drawn, ...rest } = one;
+    const house = told.houses?.find((each) =>
+      new RegExp(`\\b${plainly(each)}\\b`, "iu").test(`${person?.role ?? ""} ${person?.description ?? ""}`),
+    );
+    return { ...rest, name: strip(name, one.title), ...(house ? { house } : {}) } as T;
+  };
+  const ruler = holder(court.ruler);
+  return {
+    ...court,
+    ruler,
+    offices: court.offices.map(holder),
+    districts: court.districts.map((part) =>
+      part.holder === court.ruler.name && ruler.name !== court.ruler.name
+        ? { name: part.name, holder: ruler.name, ...(ruler.house ? { house: ruler.house } : {}) }
+        : part,
+    ),
+  };
+}
+
+/** The counters a game on these rules shows by itself, which no gauge of the story's should tell a second time. */
+export function rulesetShownCounters(definition: Pick<RulesetDefinition, "sheet" | "world">): string[] {
+  const { live } = definition.sheet;
+  return [
+    ...new Set([
+      ...live.pools.map((one) => one.label),
+      ...live.tracks.map((one) => one.label),
+      ...live.states.map((one) => one.label),
+      ...(definition.world?.secret ? [definition.world.secret.label] : []),
+    ]),
+  ];
+}
+/** Whether a gauge the story wants is one of those: "Masquerade" for "The Masquerade", "Blood" for "Blood Pool". */
+export function rulesetShowsCounter(shown: readonly string[], label: string): boolean {
+  const plain = (words: string) =>
+    words
+      .toLowerCase()
+      .replace(/\b(?:the|pool|points?|level|meter|gauge|current|rating|breach|status|track)\b/gu, " ")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const wanted = plain(label);
+  return !!wanted && shown.some((each) => plain(each) === wanted);
+}
+
+/** What the setup is told, so that the people it writes are the ones the rules know, and no gauge doubles another. */
+export function worldRulesSetupText(
+  rules: RulesetWorld | undefined,
+  shown: readonly string[],
+  court: WorldCourt | null,
+): string {
+  const lines: string[] = [];
+  if (rules?.court && court)
+    lines.push(
+      `${rules.court.label} of ${court.town} is made up of: ${[court.ruler, ...court.offices]
+        .map((one) => `${one.title} ${one.name}${one.house ? ` (${one.house})` : ""}`)
+        .join(", ")}.${
+        court.sanctuary ? ` ${court.sanctuary.label} is ${court.sanctuary.at}.` : ""
+      } Use these people by these names wherever the story needs them. Only where the player's own premise or lorebook names somebody else for an office does that person hold it instead; then begin their description with the office.`,
+    );
+  if (shown.length)
+    lines.push(
+      `The game shows these by itself, so make no HUD widget for any of them or for the same thing under another name: ${shown.join(", ")}.`,
+    );
+  return lines.join("\n");
+}
+
 // ── The Game Master ──
 
 /** What the story has left of these rules in a town. */
@@ -238,7 +368,11 @@ export function worldRulesText(rules: RulesetWorld, here: WorldRulesHere): strin
         rules.daylight.who
           ? `those whose ${rules.daylight.who.field} is ${rules.daylight.who.is.join(" or ")}`
           : "everybody"
-      } out under it. The Engine harms them on the map; in the story you do, with the sheet command. Let nobody walk out in it unwarned: as dawn nears, say so and offer shelter.${
+      } out under it. The Engine harms them on the map; in the story you do, in the same reply, for every ${rules.daylight.every} minutes any of them is out under it: ${
+        rules.daylight.harm.pool !== undefined
+          ? `[sheet: who="Name" op="damage" pool="${rules.daylight.harm.pool}" amount="${rules.daylight.harm.amount}"]`
+          : `[sheet: who="Name" op="damage" track="${rules.daylight.harm.track}" kind="${rules.daylight.harm.kind}" amount="${rules.daylight.harm.amount}"]`
+      }.${up ? " It is day NOW: before anything else, see whether they are under a roof." : ""} Let nobody walk out in it unwarned: as dawn nears, say so and offer shelter.${
         rules.daylight.text ? ` ${rules.daylight.text}` : ""
       }`,
     );
@@ -277,7 +411,7 @@ export function worldRulesText(rules: RulesetWorld, here: WorldRulesHere): strin
         .map((part) => `${part.name}, ${housed({ name: part.holder, ...(part.house ? { house: part.house } : {}) })}`)
         .join("; ")}.${
         court.sanctuary ? ` ${court.sanctuary.label}, where no blood is shed: ${court.sanctuary.at}.` : ""
-      } These are who they are: never rename them.${rules.court.hidden ? " Nobody outside knows of them." : ""}${
+      } These are who they are: never rename them. Should an office pass to somebody else, say so once: [world: office="${court.offices[0]?.title ?? court.ruler.title}" who="Name" place="${court.town}"].${rules.court.hidden ? " Nobody outside knows of them." : ""}${
         rules.court.text ? ` ${rules.court.text}` : ""
       }`,
       here.standing

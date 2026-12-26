@@ -61,12 +61,16 @@ const QUARTERS: Record<string, string> = {
 /** The best-known quarters of a real city, or undefined for one without a list. */
 export const worldCityQuarters = (city: string): string[] | undefined => QUARTERS[worldEarthFold(city)]?.split(", ");
 
+/** Whether a name is one of a real city's quarters. */
+export function worldCityQuarter(city: string, name: string): boolean {
+  const key = worldEarthFold(name);
+  return !!worldCityQuarters(city)?.some((each) => worldEarthFold(each) === key);
+}
+
 /** A street, not a town. */
 const STREET = /\s(?:Street|Avenue|Square|Lane|Road|Boulevard|Circus|Row)$/u;
 
 /** Whether a name is a part of a real city: one of its quarters, or a street of it. */
 export function worldCityPart(city: string, name: string): boolean {
-  const quarters = worldCityQuarters(city);
-  const key = worldEarthFold(name);
-  return !!quarters && (STREET.test(name) || quarters.some((each) => worldEarthFold(each) === key));
+  return worldCityQuarter(city, name) || (!!worldCityQuarters(city) && STREET.test(name));
 }

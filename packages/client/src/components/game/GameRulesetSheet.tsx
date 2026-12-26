@@ -56,6 +56,7 @@ import {
   type RulesetSheetItem,
   type RulesetRestRecovery,
   type RulesetUseRecover,
+  rulesetWoundOut,
 } from "@marinara-engine/shared";
 import { ArtIcon } from "./ArtIcon";
 import { rulesetEffectPhrase } from "./RulesetItemPicker";
@@ -503,19 +504,28 @@ function WoundTrack({
               disabled={readOnly || (!adds && !clears)}
               // A box says what it is, what it costs and what is on it, because a coloured square
               // says none of the three to somebody who cannot see it.
-              aria-label={localizeUi("game.ruleset.sheet.wound.levelAria", {
-                level: levelName(index),
-                penalty: level.penalty,
-                state: mark
-                  ? localizeUi("game.ruleset.sheet.wound.marked", { kind: markLabel(mark) })
-                  : localizeUi("game.ruleset.sheet.wound.clear"),
-                name,
-                who: cardName,
-              })}
-              title={localizeUi("game.ruleset.sheet.wound.levelTitle", {
-                level: levelName(index),
-                penalty: level.penalty,
-              })}
+              aria-label={localizeUi(
+                rulesetWoundOut(level.penalty)
+                  ? "game.ruleset.sheet.wound.levelAriaOut"
+                  : "game.ruleset.sheet.wound.levelAria",
+                {
+                  level: levelName(index),
+                  penalty: level.penalty,
+                  state: mark
+                    ? localizeUi("game.ruleset.sheet.wound.marked", { kind: markLabel(mark) })
+                    : localizeUi("game.ruleset.sheet.wound.clear"),
+                  name,
+                  who: cardName,
+                },
+              )}
+              title={
+                rulesetWoundOut(level.penalty)
+                  ? localizeUi("game.ruleset.sheet.wound.levelTitleOut", { level: levelName(index) })
+                  : localizeUi("game.ruleset.sheet.wound.levelTitle", {
+                      level: levelName(index),
+                      penalty: level.penalty,
+                    })
+              }
               onClick={() =>
                 clears ? onMark(mark!, -1) : onMark(chosen?.id ?? "", 1, wound.indexed ? index + 1 : undefined)
               }
@@ -527,7 +537,7 @@ function WoundTrack({
             >
               <span aria-hidden="true">{mark ? markLabel(mark) : ""}</span>
               <span aria-hidden="true" className="tabular-nums opacity-70">
-                {level.penalty}
+                {rulesetWoundOut(level.penalty) ? "✕" : level.penalty}
               </span>
             </button>
           );
@@ -548,11 +558,13 @@ function WoundTrack({
             )
           : wound.penalty === 0
             ? localizeUi("game.ruleset.sheet.wound.noPenalty", { name })
-            : localizeUi("game.ruleset.sheet.wound.penalty", {
-                name,
-                level: levelName(wound.lowest),
-                penalty: wound.penalty,
-              })}
+            : rulesetWoundOut(wound.penalty)
+              ? localizeUi("game.ruleset.sheet.wound.out", { name, level: levelName(wound.lowest) })
+              : localizeUi("game.ruleset.sheet.wound.penalty", {
+                  name,
+                  level: levelName(wound.lowest),
+                  penalty: wound.penalty,
+                })}
         {wound.overflow > 0 ? " " : ""}
         {wound.overflow > 0 ? localizeUi("game.ruleset.sheet.wound.overflow", { count: wound.overflow }) : ""}
       </p>

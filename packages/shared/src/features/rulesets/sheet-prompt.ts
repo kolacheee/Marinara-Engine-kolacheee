@@ -38,6 +38,7 @@ import {
   rulesetRowChecks,
   rulesetSectionGroups,
   type RulesetSheetItem,
+  rulesetWoundOut,
 } from "./sheet-math.js";
 
 /** How much of one sheet value reaches the prompt. */
@@ -208,7 +209,11 @@ export function renderRulesetSheetBlock(
           // Numbered boxes have no name to say beyond how many are marked.
           const level = resolved.wound.numbered ? undefined : resolved.wound.levels[resolved.wound.lowest]?.label;
           const over = resolved.wound.overflow > 0 ? ` +${resolved.wound.overflow} over` : "";
-          const penalty = resolved.wound.penalty !== 0 ? ` ${resolved.wound.penalty} to rolls` : "";
+          const penalty = rulesetWoundOut(resolved.wound.penalty)
+            ? " (cannot act)"
+            : resolved.wound.penalty !== 0
+              ? ` ${resolved.wound.penalty} to rolls`
+              : "";
           return [
             `${track.label} ${resolved.value}/${resolved.max}${level ? ` ${safeValue(level)}` : ""}${penalty}${over}`,
           ];

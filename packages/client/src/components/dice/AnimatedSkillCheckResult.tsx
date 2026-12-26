@@ -1,6 +1,11 @@
 import { X } from "lucide-react";
 import type { CSSProperties } from "react";
-import { skillCheckLightKeptIndices, skillCheckSymbolText, type SkillCheckResult } from "@marinara-engine/shared";
+import {
+  rulesetWoundOut,
+  skillCheckLightKeptIndices,
+  skillCheckSymbolText,
+  type SkillCheckResult,
+} from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
 import { AnimatedDiceRoll } from "./AnimatedDiceRoll";
 import { skillCheckTone, TONE_ACCENT } from "./dice-tone";
@@ -56,9 +61,16 @@ export function AnimatedSkillCheckResult({
         </span>
         <span>
           {localizeUi(
-            result.symbols ? "ui.dice.animatedskillcheckresult.difficultyDice" : "ui.dice.animatedskillcheckresult.dc",
+            result.symbols
+              ? "ui.dice.animatedskillcheckresult.difficultyDice"
+              : result.resolution === "successes"
+                ? "ui.dice.animatedskillcheckresult.successesLabel"
+                : "ui.dice.animatedskillcheckresult.dc",
           )}{" "}
           {result.dc}
+          {result.resolution === "successes" && !result.symbols && result.threshold !== undefined
+            ? ` · ${localizeUi("ui.dice.animatedskillcheckresult.eachDie", { face: result.threshold })}`
+            : ""}
           {rollMode}
         </span>
       </div>
@@ -67,9 +79,11 @@ export function AnimatedSkillCheckResult({
       {result.penalty !== undefined && result.penalty !== 0 && (
         <div className="skill-check-roll-meta">
           <span>
-            {result.resolution === "successes"
-              ? localizeUi("ui.dice.animatedskillcheckresult.woundPenaltyDice", { count: -result.penalty })
-              : localizeUi("ui.dice.animatedskillcheckresult.woundPenalty", { penalty: result.penalty })}
+            {rulesetWoundOut(result.penalty)
+              ? localizeUi("ui.dice.animatedskillcheckresult.woundOut")
+              : result.resolution === "successes"
+                ? localizeUi("ui.dice.animatedskillcheckresult.woundPenaltyDice", { count: -result.penalty })
+                : localizeUi("ui.dice.animatedskillcheckresult.woundPenalty", { penalty: result.penalty })}
           </span>
         </div>
       )}
