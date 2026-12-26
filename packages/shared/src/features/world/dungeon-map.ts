@@ -1171,7 +1171,9 @@ export function gameDungeonOnWayOut(map: GameDungeonMap): boolean {
   if ((map.floor ?? 1) > 1 || gameDungeonOnWayDown(map)) return false;
   // A planned building is left only by its door, on the level it is entered from.
   if (map.site && (map.site.levels[map.site.level]?.depth ?? 0) !== 0) return false;
-  if (map.at.x === map.entrance.x && map.at.y === map.entrance.y) return true;
+  // Where people live, beside the door is at the door (Sonnet bunker playtest, 2026-12-26: only one cell let them out).
+  const reach = map.lived ? 1 : 0;
+  if (Math.max(Math.abs(map.at.x - map.entrance.x), Math.abs(map.at.y - map.entrance.y)) <= reach) return true;
   // A map made by hand: its props are drawn only, a way-out prop among them too.
   if (map.hand) return false;
   return map.props[map.at.y * map.width + map.at.x] === String(DUNGEON_EXIT_PROP);

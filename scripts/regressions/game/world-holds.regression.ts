@@ -21,6 +21,7 @@ import { worldSiteLocks } from "../../../packages/shared/src/features/world/site
 import { withWorldStoryDungeons } from "../../../packages/shared/src/features/world/story-dungeons.js";
 import { worldChildrenOf } from "../../../packages/shared/src/features/world/demographics.js";
 import {
+  gameDungeonOnWayOut,
   gameDungeonSpotsAt,
   worldChildParentId,
   dungeonFromGameDungeonMap,
@@ -85,6 +86,13 @@ assert.deepEqual(
 );
 assert.ok(people.every((person) => person.kind === "dwarf"));
 const map = gameDungeonMapSchema.parse(worldHoldMap(world, hold.id, 7, "map"));
+// Beside the door is at the door.
+{
+  const { x, y } = map.entrance;
+  assert.ok(
+    gameDungeonOnWayOut({ ...map, at: { x: x + 1, y } }) && !gameDungeonOnWayOut({ ...map, at: { x: x + 2, y } }),
+  );
+}
 // Who lives there begins in the sleeping room, on open floor.
 {
   const home = gameDungeonMapInRoom(map, ["beds", "homes"]);
