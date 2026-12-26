@@ -12,6 +12,7 @@ import { buildWorldMap, C, PAD } from './worldmap.js';
 import { loadGround, loadPackGround, buildTerrain } from './terrain.js';
 import { heightTexture, buildWater } from './water.js';
 import { ASSETS } from './mats.js';
+import { assetPacksReady } from '../asset-packs.js';
 import * as SP from './space.js';
 import * as SET from './settlements.js';
 import * as URB from './urban.js';
@@ -52,6 +53,7 @@ export async function mountOverworld3d(host, opts) {
   const cam = new THREE.PerspectiveCamera(30, w0 / h0, .5, 400);
   let disposed = false;
 
+  await assetPacksReady();
   log('world', data.width, data.height);
   const W = buildWorldMap(data); W.opts = { gallery: opts.gallery ?? null }; W.townPlans = opts.townPlans; W.low = low; log('worldmap', low ? '(low detail)' : ''); await breathe();
   const SPACE = SP.isSpace(data) ? await SP.build(W, { scene }) : null;   // a star map: its own floor and models (space.js)

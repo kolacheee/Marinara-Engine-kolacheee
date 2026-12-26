@@ -6,8 +6,8 @@
 // then search and the folder tools), and a text or Markdown file opens as an editor in the
 // right pane with the shared editor header and Save, not in a window.
 // ──────────────────────────────────────────────
-import { useEffect, type MutableRefObject } from "react";
-import { ChevronLeft, FilePlus, FolderOpen, FolderPlus, Plus, RefreshCw, Search, Upload } from "lucide-react";
+import { useEffect, useState, type MutableRefObject } from "react";
+import { Box, ChevronLeft, FilePlus, FolderOpen, FolderPlus, Plus, RefreshCw, Search, Upload } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import type { TreeNode } from "../../hooks/use-game-assets";
 import { isHostDeviceBrowser } from "../../lib/host-device";
@@ -22,6 +22,7 @@ import { useEditorLeaveSave } from "../../hooks/use-editor-leave-save";
 import { ViewSwitch } from "../overhaul/LibraryTables";
 import { LibraryHeadActions } from "../overhaul/HeadActions";
 import { AssetsTitle } from "../overhaul/AssetsTabs";
+import { TilePacksDialog } from "../overhaul/TilePacksDialog";
 import { FileEditorBody, FileEditorModeSwitch, useGameAssetFileEditor } from "./FileEditorModal";
 
 type NewKind = "create-folder" | "new-text-file" | "new-markdown-file";
@@ -59,6 +60,7 @@ export function GameAssetsPageHead({
   const { t } = useUiTranslation();
   const localize = useLocalizedUiText();
   const mobile = useOverhaulMobile();
+  const [artOpen, setArtOpen] = useState(false);
   // A server's file manager only opens on the computer running it.
   const canOpenFolder = isHostDeviceBrowser();
   const trail: RailCrumb[] = [
@@ -78,6 +80,13 @@ export function GameAssetsPageHead({
         <LibraryHeadActions
           menuTitle={t("library.sections.gameAssets")}
           actions={[
+            {
+              key: "overworld-art",
+              label: t("game.assetPacks.title"),
+              icon: <Box size={14} aria-hidden="true" />,
+              keep: 2,
+              onSelect: () => setArtOpen(true),
+            },
             {
               key: "new",
               label: localize("New"),
@@ -109,6 +118,7 @@ export function GameAssetsPageHead({
           primary={{ label: localize("Upload"), icon: <Upload size={14} aria-hidden="true" />, onSelect: onUpload }}
         />
       </header>
+      <TilePacksDialog open={artOpen} onClose={() => setArtOpen(false)} title={t("game.assetPacks.title")} />
       <div className="ov-gallery__tools ov-ga__tools">
         <label className="ov-search">
           <Search size={14} aria-hidden="true" />

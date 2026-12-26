@@ -58,6 +58,7 @@ export const gamePackKeys = {
   art: (kind: string, pack?: string) =>
     pack ? (["game", "art-pack", kind, pack] as const) : (["game", "art-pack", kind] as const),
   iconLibrary: ["game", "art-pack", "icons", "library"] as const,
+  assets: ["game", "asset-packs"] as const,
   map: (packageId: string | null) => ["game", "map-pack", packageId] as const,
 };
 

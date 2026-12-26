@@ -7,11 +7,15 @@ import { Modal } from "../ui/Modal";
 const TilePacksSection = lazy(() =>
   import("../panels/AgentsPanel").then((module) => ({ default: module.TilePacksSection })),
 );
+const AssetPacksSection = lazy(() =>
+  import("../panels/AssetPacksSection").then((module) => ({ default: module.AssetPacksSection })),
+);
 
 export function TilePacksDialog({ open, onClose, title }: { open: boolean; onClose: () => void; title: string }) {
   return (
     <Modal open={open} onClose={onClose} title={title} width="max-w-md">
       <Suspense fallback={null}>
+        <AssetPacksSection />
         <TilePacksSection />
       </Suspense>
     </Modal>
