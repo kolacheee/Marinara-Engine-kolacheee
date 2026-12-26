@@ -192,6 +192,20 @@ assert.match(
   novelAiTomas.prompt,
   /\b1boy, solo, portrait, upper body, looking at viewer, centered composition, elderly\b/u,
 );
+// A name says it where nothing else does, and a title settles it whoever else the description speaks of.
+for (const [npcName, appearance, tag] of [
+  ["Father Halloran", "The parish priest; she trusts him, and her mother did too, she says", "1boy"],
+  ["Ali Usta", "An old ferryman at the landing", "1boy"],
+  ["Mrs. Pike", "Keeps the lodging house for him", "1girl"],
+] as const) {
+  const { prompt } = await buildNpcPortraitProviderPrompt({
+    ...gameRequest,
+    npcName,
+    appearance,
+    imgDefaults: novelAiDefaults,
+  });
+  assert.match(prompt, new RegExp(`\\b${tag}, solo`, "u"), prompt);
+}
 const openAiTomas = await buildNpcPortraitProviderPrompt({ ...tomas, imgDefaults: openAiDefaults });
 assert.match(openAiTomas.prompt, /^male\b[\s\S]*Appearance: elderly\b/u, openAiTomas.prompt);
 // The horse the girl saw is not her species, on any connection.

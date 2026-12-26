@@ -206,7 +206,7 @@ export * from "./features/world/start-asked.js";
 export * from "./features/world/service.js";
 export * from "./features/game-gear-colors.js";
 export * from "./features/world/demographics.js";
-export { worldNameSex } from "./features/world/person-names.js";
+export { worldNameSex, worldTitleSex } from "./features/world/person-names.js";
 export * from "./features/world/underground-looks.js";
 export * from "./features/world/spawns.js";
 export * from "./features/world/ruleset-spawns.js";

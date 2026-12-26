@@ -1,3 +1,4 @@
+import { worldTitleSex } from "@marinara-engine/shared";
 import { figureLook, figureLookQuery, type EquippedWeapon, type FigureLook } from "./figure-look";
 
 /** Words in a name that say what somebody is, not who: not enough to find them in the story by. */
@@ -407,10 +408,6 @@ export const nameLook = (name: string, kit?: string | null) =>
         : name;
 
 /** What somebody is called, or a first name most people know. */
-const HIS_TITLE =
-  /^(?:sir|lord|mr|mister|brother|father|uncle|grandfather|grandpa|king|prince|duke|baron|count|monsieur|señor|herr|don)$/i;
-const HER_TITLE =
-  /^(?:lady|dame|mrs|ms|miss|madam|madame|mistress|sister|mother|auntie?|grandmother|grandma|granny|queen|princess|duchess|baroness|countess|señora|señorita|frau|doña)$/i;
 const TITLE =
   /^(?:ser|dr|doctor|captain|sergeant|detective|inspector|officer|professor|old|young|master|elder|the|big|little)$/i;
 const HIS =
@@ -432,8 +429,8 @@ export function femByName(name: string): boolean | undefined {
     .split(/\s+/)
     .map((word) => word.replace(/[^\p{L}'’-]/gu, ""))
     .filter(Boolean);
-  if (words.length > 1 && HIS_TITLE.test(words[0]!)) return false;
-  if (words.length > 1 && HER_TITLE.test(words[0]!)) return true;
+  const titled = worldTitleSex(name);
+  if (titled) return titled === "woman";
   while (words.length > 1 && TITLE.test(words[0]!)) words.shift();
   const first = words[0] ?? "";
   if (words.length > 1 && words.length < 4 && SURNAME.test(first)) {
@@ -552,6 +549,8 @@ export function foeLook(
   // told by their work alone, they come in what is worn to it, not in a gentleman's coat ("burly labourer, wet sleeves,
   // iron bar" had a tricorn and a sword, Sonnet company game, 2026-12-25)
   if (look.folk && !look.top && !look.fem) Object.assign(look, { top: "vest", topColor: look.topColor ?? "#5a4a3c" });
+  const titled = worldTitleSex(name);
+  if (titled) look.fem = titled === "woman";
   look.fem ??= toldGroup(story) ?? toldStranger(story);
   if (look.fem === undefined) delete look.fem;
   return Object.keys(look).length ? look : undefined;

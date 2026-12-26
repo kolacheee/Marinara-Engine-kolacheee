@@ -76,6 +76,8 @@ import {
   type SceneIllustrationCharacterPrompt,
   utf8ByteLength,
   bytesToBase64,
+  worldNameSex,
+  worldTitleSex,
 } from "@marinara-engine/shared";
 import type { ImageGenerationSize } from "../image/image-generation-settings.js";
 import { compileImagePrompt } from "../image/image-prompt-compiler.js";
@@ -494,7 +496,12 @@ function deriveExplicitNonHumanCue(value: string): string | null {
   return cue === "non-human" || cue === "nonhuman" ? "non-human creature" : cue;
 }
 
-function normalizeNpcGenderCue(gender: string | null | undefined, pronouns: string | null | undefined, text: string) {
+function normalizeNpcGenderCue(
+  gender: string | null | undefined,
+  pronouns: string | null | undefined,
+  text: string,
+  name = "",
+) {
   const explicit = `${gender ?? ""} ${pronouns ?? ""}`.toLowerCase();
   if (/\b(?:non[-\s]?binary|enby|androgynous|genderless|agender|they\/them)\b/.test(explicit)) {
     return "androgynous";
@@ -504,10 +511,16 @@ function normalizeNpcGenderCue(gender: string | null | undefined, pronouns: stri
 
   const lower = text.toLowerCase();
   if (/\b(?:non[-\s]?binary|enby|androgynous|genderless|agender)\b/.test(lower)) return "androgynous";
+  // "Father Halloran" is a man, whoever else his description speaks of
+  const titled = worldTitleSex(name);
+  if (titled) return titled === "woman" ? "female" : "male";
   // The words that say it most often win: "an old man who misses her" is a man, not a woman.
   const female = lower.match(/\b(?:she|her|hers|herself|woman|female|girl|lady)\b/g)?.length ?? 0;
   const male = lower.match(/\b(?:he|him|his|himself|man|male|boy|gentleman)\b/g)?.length ?? 0;
-  if (female === male) return null;
+  if (female === male) {
+    const named = worldNameSex(name.trim().split(/\s+/u)[0] ?? "");
+    return named ? (named === "woman" ? "female" : "male") : null;
+  }
   return female > male ? "female" : "male";
 }
 
@@ -598,7 +611,7 @@ function buildNpcAppearanceLine(req: NpcPortraitRequest, nonHumanCue: string | n
   } else {
     const ageCue = npcAgeTag(context);
     if (ageCue) identityTags.push(ageCue);
-    identityTags.push(normalizeNpcGenderCue(req.gender, req.pronouns, context) ?? "androgynous");
+    identityTags.push(normalizeNpcGenderCue(req.gender, req.pronouns, context, req.npcName) ?? "androgynous");
     identityTags.push("human or humanoid person");
   }
   identityTags.push(...collectNpcVisualAttributeTags(context));
@@ -730,7 +743,7 @@ function joinPromptTags(parts: Array<string | null | undefined>): string {
 function buildNpcPortraitTagPrompt(req: NpcPortraitRequest): string {
   const context = req.appearance.trim();
   const nonHumanCue = deriveNpcNonHumanCue(req.npcName, context);
-  const gender = nonHumanCue ? null : normalizeNpcGenderCue(req.gender, req.pronouns, context);
+  const gender = nonHumanCue ? null : normalizeNpcGenderCue(req.gender, req.pronouns, context, req.npcName);
   return joinPromptTags([
     nonHumanCue ? `${nonHumanCue}, no humans` : gender === "female" ? "1girl" : gender === "male" ? "1boy" : "1other",
     "solo, portrait, upper body, looking at viewer, centered composition",

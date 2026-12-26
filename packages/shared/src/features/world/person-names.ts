@@ -88,6 +88,20 @@ export function worldNameSex(given: string): "woman" | "man" | undefined {
   return undefined;
 }
 
+const HIS_TITLE =
+  /^(?:sir|lord|mr|mister|brother|father|padre|uncle|grandfather|grandpa|king|prince|duke|baron|count|monsieur|señor|herr|don)$/iu;
+const HER_TITLE =
+  /^(?:lady|dame|mrs|ms|miss|madam|madame|mistress|sister|mother|aunt|auntie|grandmother|grandma|granny|queen|princess|duchess|baroness|countess|señora|señorita|frau|doña)$/iu;
+/** What a title before a name says: Father Halloran is a man and Mrs Pike a woman, whoever else the story speaks of. */
+export function worldTitleSex(name: string): "woman" | "man" | undefined {
+  const [title = "", ...rest] = name
+    .trim()
+    .split(/[\s.]+/u)
+    .filter(Boolean);
+  if (!rest.length) return undefined;
+  return HIS_TITLE.test(title) ? "man" : HER_TITLE.test(title) ? "woman" : undefined;
+}
+
 export function worldSpareNames(kit: { id: string; family?: string }): NamePool {
   return POOLS[worldKitArtFamily(kit) ?? "modern"] ?? POOLS.modern!;
 }
