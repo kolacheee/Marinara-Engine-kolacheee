@@ -29,7 +29,7 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 const readSource = (path: string) => readFileSync(join(repositoryRoot, path), "utf8");
 
 // Built-ins.
-const builtIn = ["classic", "tactical", "narrated"];
+const builtIn = ["classic", "tactical", "cya", "narrated"];
 assert.deepEqual(listCombatStyles(), builtIn);
 assert.equal(isBuiltInCombatStyle("classic"), true);
 assert.equal(isBuiltInCombatStyle("tactical"), true);

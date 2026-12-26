@@ -1,10 +1,14 @@
 // A Choose Your Action fight on the server: started from the story, saved after every step under the message that began it,
 // and closed once. It knows no rules (cya-rules.ts has them), and nothing here asks the model.
 import {
+  WORLD_DEFAULT_BATTLEFIELDS,
   commandCya,
   cyaSummary,
   cyaView,
+  gameWorldBattlefields,
   startCya,
+  worldSceneForPlace,
+  worldSceneLike,
   type CyaCommand,
   type CyaState,
   type CyaView,
@@ -30,6 +34,8 @@ export const CYA_NAMESPACE = "experience:marinara-engine.cya";
 export interface CyaSessionView extends CyaView {
   /** The message that started it. */
   anchor: string;
+  /** What is drawn behind it: one of the Engine's battlefields. */
+  look?: string;
   /** Once it is over: what the Game Master is told. */
   summary?: CombatSummary;
 }
@@ -84,6 +90,7 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
   const shown = (table: CyaTable, state: CyaState, anchor: string): CyaSessionView => ({
     ...cyaView(table.provider, state),
     anchor,
+    ...(state.data?.look ? { look: state.data.look as string } : {}),
     ...(state.outcome ? { summary: cyaSummary(state, recapOf(state)) } : {}),
   });
 
@@ -155,7 +162,12 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
           }
           const made = await rules.begin(game);
           const place = (await gameRosterPlace(db, chatId, game.meta).catch(() => null))?.id;
-          if (place) made.data = { ...made.data, place };
+          const fields = gameWorldBattlefields(game.meta) ?? WORLD_DEFAULT_BATTLEFIELDS;
+          const look = worldSceneLike(
+            fields,
+            worldSceneForPlace(fields, made.data?.look as string | undefined, made.scene),
+          );
+          made.data = { ...made.data, ...(place ? { place } : {}), look };
           const table = await rules.table(game, made);
           if (!table) return { ok: false, code: 409, error: "This fight's rules are no longer there." };
           const state = startCya(table.provider, made);

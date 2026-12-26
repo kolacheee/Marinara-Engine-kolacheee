@@ -642,13 +642,13 @@ export class RulesetCyaProvider implements CyaProvider {
       const value = this.fighters.choices(unit, { skills: [stunt.skill], bonus: offer.def.check?.bonus })[0]!;
       flow.choice = value;
     }
+    if (offer.def.at === "zone" && !offer.def.check && !offer.def.win) return this.moveTo(ctx, unit, aimed!);
     ctx.log({
       actor: unit.id,
       ...(flow.target && flow.target !== unit.id ? { target: flow.target } : {}),
       code: flow.words ? "does_so" : "does",
       values: { action: offer.menu.label, ...(flow.words ? { words: flow.words } : {}) },
     });
-    if (offer.def.at === "zone" && !offer.def.check && !offer.def.win) return this.moveTo(ctx, unit, aimed!);
     const all = notes(state);
     all.flow = flow;
     all.todo = [{ do: "choose" }];
@@ -1042,7 +1042,8 @@ export class RulesetCyaProvider implements CyaProvider {
     const { cya, definition } = this;
     const mine = unit.id === flow.actor ? "a" : "d";
     const of = mine === "a" ? flow.choice! : flow.with!;
-    const lost = now.stands !== (mine === "a" ? "actor" : "target");
+    // Where neither did it, whoever was only defending has nothing to mend.
+    const lost = mine === "a" ? now.stands !== "actor" : now.stands === "actor" || now.stands === "tie";
     const rank = (contest: CyaContest) => {
       const stands = contest.stands === (mine === "a" ? "actor" : "target") ? 0 : contest.stands === "tie" ? 1 : 2;
       return stands * 100 + cyaRank(definition, (mine === "a" ? contest.actor : contest.target)!);

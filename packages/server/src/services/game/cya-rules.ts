@@ -33,7 +33,8 @@ export interface CyaTable {
 export interface CyaRules {
   id: string;
   plays(game: CyaGame): boolean;
-  /** Puts a fight together. Throws a CyaRefused with words for the player where it cannot. */
+  /** Puts a fight together. `data.look`, where it is known, is the land it is fought on (a word of the world's kit); the
+   *  scene's own words say it otherwise. Throws a CyaRefused with words for the player where it cannot. */
   begin(game: CyaGame): Promise<CyaState>;
   table(game: CyaGame, state: CyaState | null): Promise<CyaTable | null>;
 }

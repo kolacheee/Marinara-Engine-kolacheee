@@ -176,12 +176,8 @@
   background: rgb(27 19 40 / 0.82);
 }
 .gm-cya-scene {
-  flex: none;
-  max-height: 5.5rem;
-  overflow-y: auto;
-  padding: 0.625rem 1rem;
-  border-bottom: 1px solid var(--gm-line-soft);
   color: var(--gm-muted);
+  font-style: italic;
 }
 .gm-cya-story ol {
   display: grid;
@@ -314,8 +310,10 @@
   .gm-cya-side,
   .gm-cya-side.is-party {
     flex-direction: row;
+    max-height: 9.5rem;
+    align-items: flex-start;
     justify-content: start;
-    overflow: auto hidden;
+    overflow: auto;
   }
   .gm-cya-card {
     width: min(14rem, 70vw);

@@ -25,7 +25,7 @@ import { Meter } from "./menu/parts";
 import { overworld3dOn } from "./Overworld3dView";
 import "../../styles/game-cya.css";
 
-type Fight = CyaView & { anchor: string; summary?: CombatSummary };
+type Fight = CyaView & { anchor: string; look?: string; summary?: CombatSummary };
 type Unit = CyaView["units"][number];
 
 /** How long a line stays the newest while a round is told, in ms. */
@@ -189,9 +189,7 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
   const { outcome, summary } = fight;
   return (
     <div className="gm-skin gm-fight gm-cya" data-testid="cya-fight">
-      {overworld3dOn() && (
-        <FightScenery environment={ctx.scene.environment ?? undefined} seed={`${chatId}:${fight.anchor}`} />
-      )}
+      {overworld3dOn() && <FightScenery environment={fight.look} seed={`${chatId}:${fight.anchor}`} />}
       <header className="gm-cya-top">
         <FightOrder
           order={order}
@@ -374,12 +372,13 @@ function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?
   }, [told, fight.revision]);
   return (
     <section className="gm-cya-story" aria-label={t("game.cya.story")} onClick={onSkip}>
-      {fight.scene ? <p className="gm-cya-scene">{fight.scene}</p> : null}
       <ol ref={list} aria-live="polite" tabIndex={0}>
+        {fight.scene ? <li className="gm-cya-scene">{fight.scene}</li> : null}
         {fight.log
           .filter((entry) => entry.id <= told)
           .map((entry) => {
-            const key = entry.code ? `game.cya.log.${keyOf(entry.code)}` : "";
+            const said = entry.code ? `game.cya.log.${keyOf(entry.code)}` : "";
+            const key = entry.target && i18n.exists(`${said}At`) ? `${said}At` : said;
             const values = Object.fromEntries(
               Object.entries(entry.values ?? {}).map(([id, value]) => [
                 id,

@@ -118,6 +118,8 @@ export const cyaRulesetRules: CyaRules = {
       zones: cast.zones,
       openings: cast.openings,
     })!;
+    // What the land looks like there: the picture behind the fight.
+    if (settled?.look) state.data = { ...state.data, look: settled.look };
     if (state.units.every((unit) => unit.side === "foe" || unit.out))
       throw new CyaRefused("Nobody in the party is fit to fight.");
     // Fought once, and the room it is won in is cleared.
