@@ -3,6 +3,7 @@
 import {
   WORLD_DEFAULT_BATTLEFIELDS,
   commandCya,
+  gameDmSettingsFromMetadata,
   cyaSummary,
   cyaView,
   gameWorldBattlefields,
@@ -169,6 +170,16 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
             worldSceneForPlace(fields, made.data?.look as string | undefined, made.scene),
           );
           made.data = { ...made.data, ...(place ? { place } : {}), look };
+          // A human Dungeon Master runs the fight from the other side of the screen: the foes wait on their pick (the
+          // rules pick for them at a tap), and in a game the DM runs alone the party plays itself as the DM set it.
+          const dm = gameDmSettingsFromMetadata(game.meta);
+          if (dm.mode !== "ai") {
+            made.data.dm = true;
+            for (const unit of made.units) {
+              if (unit.side === "foe") unit.run = dm.mode === "player" ? "player" : "auto";
+              else if (dm.mode === "player") unit.run = dm.aiPlaysParty ? "auto" : "player";
+            }
+          }
           const table = await rules.table(game, made);
           if (!table) return { ok: false, code: 409, error: "This fight's rules are no longer there." };
           const state = startCya(table.provider, made);

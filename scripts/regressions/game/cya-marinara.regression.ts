@@ -320,3 +320,39 @@ try {
   rmSync(dir, { recursive: true, force: true });
 }
 console.log("CYA on Marinara's rules: Classic's fights, stances, weak spots, bribes, sparing and fleeing.");
+
+// A human DM's fight: the foes wait on the DM, who can let the rules pick, hurt, heal, add, take out and end it.
+{
+  const made = fight(23);
+  made.data = { ...made.data, dm: true };
+  for (const unit of made.units) if (unit.side === "foe") unit.run = "player";
+  let dm = startCya(cyaMarinaraProvider, made);
+  assert.equal(dm.outcome, null, "the fight waits on the DM");
+  const waiting = dm.asking?.unit ?? dm.turn?.unit;
+  assert.equal(dm.units.find((one) => one.id === waiting)?.side, "foe", "it waits on a foe's turn");
+  const before = dm.revision;
+  dm = go(dm, { type: "dm", do: "auto" });
+  assert.ok(dm.revision > before && dm.log.length > made.log.length, "the rules picked for the foe");
+  const foeId = cyaIn(dm, "foe")[0]!.id;
+  const hp = () => fighters(dm).find((one) => one.id === foeId)!.hp;
+  const had = hp();
+  dm = go(dm, { type: "dm", do: "mend", unit: foeId, amount: -3 });
+  assert.equal(hp(), Math.max(0, Math.round(had) - 3), "the DM's hurt lands on the fighter");
+  assert.ok(dm.log.some((one) => one.code === "dm_hurt"));
+  const count = dm.units.length;
+  dm = go(dm, { type: "dm", do: "copy", unit: foeId });
+  assert.equal(dm.units.length, count + 1, "the DM brought in another");
+  const added = dm.units.at(-1)!;
+  assert.equal(
+    fighters(dm).find((one) => one.id === added.id)?.hp,
+    fighters(dm).find((one) => one.id === added.id)?.maxHp,
+  );
+  dm = go(dm, { type: "dm", do: "remove", unit: added.id });
+  assert.equal(dm.units.find((one) => one.id === added.id)?.out, "left");
+  dm = go(dm, { type: "dm", do: "end", outcome: "fled" });
+  assert.deepEqual(dm.outcome, { kind: "fled" });
+  // Never in a fight nobody started for a DM.
+  const plain = startCya(cyaMarinaraProvider, fight(24, { players: ["Ada"] }));
+  const refused = commandCya(cyaMarinaraProvider, plain, { type: "dm", do: "end", outcome: "won" });
+  assert.deepEqual(refused, { ok: false, reason: plain.outcome ? "over" : "no-dm" });
+}

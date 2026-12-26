@@ -2,6 +2,7 @@
 import type {
   CyaAction,
   CyaCommand,
+  CyaDmCommand,
   CyaContext,
   CyaOpening,
   CyaOption,
@@ -290,7 +291,9 @@ export type CyaRefusal =
   | "off"
   | "wrong-target"
   | "wrong-extra"
-  | "no-words";
+  | "no-words"
+  | "no-dm"
+  | "cannot";
 
 /** Plays one command. The state that was handed in is never changed. */
 export function commandCya(
@@ -302,7 +305,10 @@ export function commandCya(
   if (state.outcome) return no("over");
   const next = structuredClone(state);
   const ctx = cyaContext(next);
-  if (command.type === "answer") {
+  if (command.type === "dm") {
+    const refused = dmCommand(provider, ctx, command);
+    if (refused) return no(refused);
+  } else if (command.type === "answer") {
     const asking = next.asking;
     if (!asking || asking.id !== command.asking) return no("not-asked");
     const option = asking.options.find((entry) => entry.id === command.option);
@@ -314,7 +320,7 @@ export function commandCya(
     const unit = ctx.unit(command.unit);
     if (!unit) return no("unknown-unit");
     if (command.type === "run") {
-      if (unit.side !== "party") return no("unknown-unit");
+      if (unit.side !== "party" && !next.data?.dm) return no("unknown-unit");
       unit.run = command.run;
     } else {
       if (next.asking) return no("waiting");
@@ -333,6 +339,67 @@ export function commandCya(
   return { ok: true, state: next };
 }
 
+/** A human DM's hand on the fight, or why it can't be done. */
+function dmCommand(provider: CyaProvider, ctx: CyaContext, command: CyaDmCommand): CyaRefusal | null {
+  const { state } = ctx;
+  if (!state.data?.dm) return "no-dm";
+  if (command.do === "end") {
+    state.asking = null;
+    state.turn = null;
+    state.extra = [];
+    state.outcome = { kind: command.outcome };
+    ctx.log({ code: `end_${command.outcome}` });
+    return null;
+  }
+  if (command.do === "auto") {
+    // Whoever the fight waits on now: the rules answer or act for them, this once.
+    const asking = state.asking;
+    if (asking) {
+      const options = asking.options.filter((option) => !option.off);
+      const picked = options.find((option) => option.id === provider.decide(ctx, asking, options)) ?? options[0];
+      if (!picked) return "cannot";
+      state.asking = null;
+      provider.answer(ctx, asking, picked);
+      return null;
+    }
+    const unit = state.turn && ctx.unit(state.turn.unit);
+    if (!unit || unit.out) return "not-their-turn";
+    const read = readPickOf(provider, ctx, unit, affordable(state, provider.actions(ctx, unit)));
+    if (read) play(provider, ctx, unit, read.action, read.pick);
+    else state.turn!.data = { ...state.turn!.data, passed: true };
+    return null;
+  }
+  const unit = ctx.unit(command.unit);
+  if (!unit) return "unknown-unit";
+  if (command.do === "remove") {
+    if (unit.out) return "cannot";
+    cyaTakeOut(ctx, unit, "left");
+    if (state.turn?.unit === unit.id) state.turn.data = { ...state.turn.data, passed: true };
+    if (state.asking?.unit === unit.id) state.asking = null;
+    return null;
+  }
+  if (command.do === "mend") {
+    const amount = Math.round(command.amount);
+    if (!amount || !provider.mend?.(ctx, unit, amount)) return "cannot";
+    ctx.log({
+      actor: unit.id,
+      code: amount > 0 ? "dm_heal" : "dm_hurt",
+      values: { name: unit.name, amount: Math.abs(amount) },
+      tone: amount > 0 === (unit.side === "party") ? "good" : "bad",
+    });
+    return null;
+  }
+  if (unit.side !== "foe" || !provider.copy) return "cannot";
+  const taken = new Set(state.units.map((one) => one.id));
+  let n = 2;
+  while (taken.has(`${unit.id}~${n}`)) n++;
+  const added = provider.copy(ctx, unit, `${unit.id}~${n}`);
+  if (!added) return "cannot";
+  state.units.push(added);
+  ctx.log({ actor: added.id, code: "dm_join", values: { name: added.name }, tone: "bad" });
+  return null;
+}
+
 /** What the screen is given: no hidden openings, and none of the provider's notes. */
 export interface CyaView {
   id: string;
@@ -349,6 +416,8 @@ export interface CyaView {
   asking: Omit<NonNullable<CyaState["asking"]>, "memo"> | null;
   log: CyaState["log"];
   outcome: CyaOutcome | null;
+  /** In a fight a human DM runs: what their hand may do with these rules. */
+  dm?: { mend: boolean; copy: boolean };
 }
 
 export function cyaView(provider: CyaProvider, state: CyaState): CyaView {
@@ -373,5 +442,6 @@ export function cyaView(provider: CyaProvider, state: CyaState): CyaView {
     asking: state.asking && bare(state.asking, "memo"),
     log: state.log,
     outcome: state.outcome,
+    ...(state.data?.dm ? { dm: { mend: !!provider.mend, copy: !!provider.copy } } : {}),
   };
 }

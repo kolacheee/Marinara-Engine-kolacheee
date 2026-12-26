@@ -199,7 +199,14 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
         <span className="gm-cya-round">{t("game.cya.round", { round: fight.round })}</span>
         <div className="gm-cya-tools">{ctx.controlsSlot}</div>
       </header>
-      <CyaSide label={t("game.cya.foes")} side="foe" units={foes} zones={zones} fight={fight} />
+      <CyaSide
+        label={t("game.cya.foes")}
+        side="foe"
+        units={foes}
+        zones={zones}
+        fight={fight}
+        onRun={fight.dm && !outcome && !busy ? (unit, run) => void send({ type: "run", unit, run }) : undefined}
+      />
       <CyaStory fight={fight} told={told} onSkip={telling ? () => setTold(last) : undefined} />
       <CyaSide
         label={t("game.cya.party")}
@@ -225,8 +232,113 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
         ) : (
           <CyaMenu key={fight.revision} fight={fight} busy={busy} onSend={(command) => void send(command)} />
         )}
+        {fight.dm && !outcome && !telling ? (
+          <CyaDmBar fight={fight} busy={busy} onSend={(command) => void send(command)} />
+        ) : null}
       </div>
     </div>
+  );
+}
+
+/** A human DM's hand on the fight: let the rules pick for whoever the fight waits on, change somebody's health, bring in
+ *  or take out a foe, or end it. */
+function CyaDmBar({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend: (command: CyaCommand) => void }) {
+  const { t } = useTranslation();
+  const people = fight.units.filter((unit) => !unit.out || unit.out === "down");
+  const [who, setWho] = useState(() => fight.turn?.unit ?? people[0]?.id ?? "");
+  const [amount, setAmount] = useState("5");
+  const unit = people.find((one) => one.id === who) ?? people[0];
+  const waitsOn = fight.asking?.unit ?? fight.turn?.unit;
+  const by = Math.max(1, Math.min(9999, Math.round(Number(amount) || 0)));
+  return (
+    <section className="gm-cya-dm" aria-label={t("game.cya.dm.title")}>
+      <b>{t("game.cya.dm.title")}</b>
+      {waitsOn ? (
+        <button type="button" className="gm-button" disabled={busy} onClick={() => onSend({ type: "dm", do: "auto" })}>
+          {t("game.cya.dm.auto", { name: fight.units.find((one) => one.id === waitsOn)?.name ?? "" })}
+        </button>
+      ) : null}
+      <details className="gm-cya-dm__more">
+        <summary>{t("game.cya.dm.more")}</summary>
+        {unit ? (
+          <span className="gm-cya-dm__row">
+            <select
+              aria-label={t("game.cya.dm.who")}
+              value={unit.id}
+              onChange={(event) => setWho(event.target.value)}
+              disabled={busy}
+            >
+              {people.map((one) => (
+                <option key={one.id} value={one.id}>
+                  {one.out ? t("game.cya.dm.whoOut", { name: one.name, why: t(`game.cya.out.${one.out}`) }) : one.name}
+                </option>
+              ))}
+            </select>
+            {fight.dm?.mend ? (
+              <>
+                <input
+                  aria-label={t("game.cya.dm.amount")}
+                  inputMode="numeric"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value.replace(/[^\d]/gu, "").slice(0, 4))}
+                  disabled={busy}
+                />
+                <button
+                  type="button"
+                  className="gm-button"
+                  disabled={busy}
+                  onClick={() => onSend({ type: "dm", do: "mend", unit: unit.id, amount: -by })}
+                >
+                  {t("game.cya.dm.hurt")}
+                </button>
+                <button
+                  type="button"
+                  className="gm-button"
+                  disabled={busy}
+                  onClick={() => onSend({ type: "dm", do: "mend", unit: unit.id, amount: by })}
+                >
+                  {t("game.cya.dm.heal")}
+                </button>
+              </>
+            ) : null}
+            {fight.dm?.copy && unit.side === "foe" ? (
+              <button
+                type="button"
+                className="gm-button"
+                disabled={busy}
+                onClick={() => onSend({ type: "dm", do: "copy", unit: unit.id })}
+              >
+                {t("game.cya.dm.copy")}
+              </button>
+            ) : null}
+            {!unit.out ? (
+              <button
+                type="button"
+                className="gm-button"
+                disabled={busy}
+                onClick={() => onSend({ type: "dm", do: "remove", unit: unit.id })}
+              >
+                {t("game.cya.dm.remove")}
+              </button>
+            ) : null}
+          </span>
+        ) : null}
+        <span className="gm-cya-dm__row">
+          <span>{t("game.cya.dm.end")}</span>
+          {(["won", "fled", "lost", "ended"] as const).map((outcome) => (
+            <button
+              key={outcome}
+              type="button"
+              className="gm-button"
+              disabled={busy}
+              onClick={() => onSend({ type: "dm", do: "end", outcome })}
+            >
+              {t(`game.cya.dm.endAs.${outcome}`)}
+            </button>
+          ))}
+        </span>
+      </details>
+    </section>
   );
 }
 

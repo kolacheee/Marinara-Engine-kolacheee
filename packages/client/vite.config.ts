@@ -159,6 +159,8 @@ function manualChunks(id: string) {
   // from board, icon and portrait packs is shared by several screens: each is its own chunk rather than
   // weight on GameSurface's budget.
   if (id.endsWith("/components/game/GameRulesetSheet.tsx")) return "game-ruleset-sheet";
+  // A human DM's screen, panel and tools only matter in a game a person runs: their own chunk.
+  if (/\/components\/game\/GameDm(?:Screen|Panel|Tools|Fields)\.tsx$/u.test(id)) return "game-dm";
   // The bookmarks, notes and deleted-messages lists are their own chunk rather than weight on Chat settings' budget.
   if (id.endsWith("/components/chat/ChatMessageMarksPanels.tsx")) return "chat-message-marks";
   if (/\/lib\/(?:board-art|board-art-cells|art-pack)\.ts$/u.test(id) || id.endsWith("/components/game/ArtIcon.tsx"))

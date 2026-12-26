@@ -5,7 +5,7 @@ import { guardSoloGameWrite } from "../services/multiplayer/pending-game-reply.j
 
 const id = z.string().min(1).max(200);
 const fight = z.object({ chatId: id, anchor: id });
-const command = z.discriminatedUnion("type", [
+const play = z.discriminatedUnion("type", [
   z
     .object({
       type: z.literal("act"),
@@ -22,6 +22,18 @@ const command = z.discriminatedUnion("type", [
   z.object({ type: z.literal("pass"), unit: id }).strict(),
   z.object({ type: z.literal("run"), unit: id, run: z.enum(["player", "auto"]) }).strict(),
 ]);
+
+// A human DM's hand on a fight started for one (the engine refuses it in any other).
+const dm = z.discriminatedUnion("do", [
+  z.object({ type: z.literal("dm"), do: z.literal("auto") }).strict(),
+  z
+    .object({ type: z.literal("dm"), do: z.literal("mend"), unit: id, amount: z.number().int().min(-9999).max(9999) })
+    .strict(),
+  z.object({ type: z.literal("dm"), do: z.literal("copy"), unit: id }).strict(),
+  z.object({ type: z.literal("dm"), do: z.literal("remove"), unit: id }).strict(),
+  z.object({ type: z.literal("dm"), do: z.literal("end"), outcome: z.enum(["won", "lost", "fled", "ended"]) }).strict(),
+]);
+const command = z.union([play, dm]);
 
 const send = (reply: FastifyReply, answer: CyaAnswer) => {
   if (answer.ok) return { fight: answer.fight };

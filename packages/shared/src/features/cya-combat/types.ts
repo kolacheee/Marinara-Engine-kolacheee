@@ -209,8 +209,18 @@ export type CyaCommand =
   | { type: "answer"; asking: number; option: string; words?: string }
   /** The turn ends with what is left of it. */
   | { type: "pass"; unit: string }
-  /** Hands a member of the party to the player or to themselves. */
-  | { type: "run"; unit: string; run: CyaRunBy };
+  /** Hands a member of the party to the player or to themselves (in a fight a human DM runs, a foe too). */
+  | { type: "run"; unit: string; run: CyaRunBy }
+  /** A human Dungeon Master's hand on the fight: only where the fight was started for one (`data.dm`). */
+  | CyaDmCommand;
+
+/** What a human DM may do to a fight. `auto` lets the rules pick for whoever the fight waits on now. */
+export type CyaDmCommand =
+  | { type: "dm"; do: "auto" }
+  | { type: "dm"; do: "mend"; unit: string; amount: number }
+  | { type: "dm"; do: "copy"; unit: string }
+  | { type: "dm"; do: "remove"; unit: string }
+  | { type: "dm"; do: "end"; outcome: "won" | "lost" | "fled" | "ended" };
 
 export type CyaPick = Omit<Extract<CyaCommand, { type: "act" }>, "type" | "unit">;
 
@@ -250,4 +260,8 @@ export interface CyaProvider {
   decide(ctx: CyaContext, asking: CyaAsking, options: CyaOption[]): string;
   /** Whether the fight is over. Asked after every step; without it, a side with nobody left ends it. */
   over?(ctx: CyaContext): CyaOutcome | null;
+  /** A human DM heals (more than 0) or hurts (less than 0) somebody by that much of their health. False where it can't. */
+  mend?(ctx: CyaContext, unit: CyaUnit, amount: number): boolean;
+  /** A human DM brings in one more like this foe, fresh, under the id given. Null where it can't. */
+  copy?(ctx: CyaContext, unit: CyaUnit, id: string): CyaUnit | null;
 }

@@ -1744,6 +1744,48 @@ function over(ctx: CyaContext): CyaOutcome | null {
   return null;
 }
 
+/** A human DM's hand: health up or down. Somebody brought back above nothing is in the fight again. */
+function mend(ctx: CyaContext, unit: CyaUnit, amount: number): boolean {
+  const fighter = fighterOf(ctx.state, unit.id);
+  if (!fighter || (unit.out && unit.out !== "down")) return false;
+  fighter.hp = Math.max(0, Math.min(fighter.maxHp, Math.round(fighter.hp) + amount));
+  if (fighter.hp > 0 && unit.out === "down") delete unit.out;
+  syncAll(ctx);
+  return true;
+}
+
+/** A human DM's hand: one more like this foe, fresh, who comes in with the next round. */
+function copy(ctx: CyaContext, unit: CyaUnit, id: string): CyaUnit | null {
+  const notesOf = mr(ctx.state);
+  const fighter = fighterOf(ctx.state, unit.id);
+  if (!fighter || fighter.side !== "enemy") return null;
+  const like = notesOf.fighters.filter((one) => one.name.replace(/ \d+$/u, "") === fighter.name.replace(/ \d+$/u, ""));
+  const name = `${fighter.name.replace(/ \d+$/u, "")} ${like.length + 1}`;
+  const added: MarinaraFighter = {
+    ...structuredClone(fighter),
+    id,
+    name,
+    hp: fighter.maxHp,
+    mp: fighter.maxMp,
+    stamina: fighter.maxStamina,
+    next: notesOf.roundEnd,
+  };
+  delete added.cyaStance;
+  delete added.commanded;
+  delete added.bonusTurns;
+  notesOf.fighters.push(added);
+  const joined: CyaUnit = {
+    ...structuredClone({ ...unit, out: undefined }),
+    id,
+    name,
+    marks: [],
+    leans: [],
+  };
+  delete joined.out;
+  sync(ctx.state, joined);
+  return joined;
+}
+
 export const cyaMarinaraProvider: CyaProvider = {
   id: CYA_MARINARA_PROVIDER,
   order,
@@ -1756,6 +1798,8 @@ export const cyaMarinaraProvider: CyaProvider = {
   answer,
   decide,
   over,
+  mend,
+  copy,
 };
 
 /** What the fight left: each fighter as it stands (to write HP, MP and statuses back), what each foe is worth, coin and
