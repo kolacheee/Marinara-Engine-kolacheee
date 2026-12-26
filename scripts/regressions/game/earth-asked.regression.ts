@@ -8,6 +8,7 @@ import {
   compileGameWorld,
   parseWorldKit,
   worldBriefSchema,
+  worldCityQuarter,
   worldEarthAsked,
   worldHomeSaid,
   worldKitItems,
@@ -35,6 +36,22 @@ assert.equal(asked("the_1920s", "A night reporter in foggy London, 1926."), "Lon
 assert.equal(asked("modern_supernatural", "Vampires feud in New York City"), "New York true");
 assert.equal(asked("modern_day", "Seoul: an idol trainee's life"), "Seoul true");
 assert.equal(asked("modern_day", "Florence runs a bakery in a small town in Norway"), "Norway false");
+// said beside its year, after a street, as somebody's quarter or as the setting (Sonnet 1998 playtest)
+for (const said of [
+  "Urban crime, Chicago 1998",
+  "1998 Chicago. Rain, payphones.",
+  "An office above a laundromat on 47th Street, Chicago, in the autumn of 1998",
+  "It is 1998 on Chicago's South Side.",
+  "The city is Chicago, the year 1998.",
+])
+  assert.equal(asked("modern_day", said), "Chicago true 1998", said);
+for (const said of [
+  "A singer, Paris Vane, seeks work.",
+  "Rain on Sydney's face",
+  "My friends Austin, Dallas, and Phoenix meet",
+  "The band plays Boston covers",
+])
+  assert.equal(asked("modern_day", said), null, said);
 // a person, an invented town, a fantasy realm and the stars stay as they are
 assert.equal(asked("modern_day", "Jordan is a baker. Nice people live in the small town of Hollow Creek."), null);
 assert.equal(asked("high_fantasy", "A thief in London"), null);
@@ -59,6 +76,20 @@ const port = world.world.places.find((place) => place.name === "Southampton")!;
 const hours = worldRoute(world.world, start!.id, port.id)!.days * 24;
 assert.ok(hours > 1.5 && hours < 4, `${hours} h to Southampton`);
 assert.equal(await worldBriefOnEarth(kit, empty, { setting: "A river town of bootleggers" }), empty);
+
+// A city's parts are its own, not invented ones (Sonnet GURPS playtest: a "Port Oakton" in Chicago).
+{
+  const today = kitOf("modern_day");
+  const none = worldBriefSchema.parse({ briefVersion: 1, premise: today.summary });
+  const read = checkWorldBrief(today, await worldBriefOnEarth(today, none, { setting: "Chicago, 1998." }));
+  assert.ok(read.ok);
+  const { places } = compileGameWorld({ ...inputs, kit: today, brief: read.brief });
+  const city = places.find((place) => place.name === "Chicago")!;
+  const parts = places.filter((place) => place.parentId === city.id && place.layer === "neighborhood");
+  assert.ok(parts.length > 2);
+  // (the wild sites around it are named for the city: "Chicago Caves")
+  for (const { name } of parts) assert.ok(worldCityQuarter("Chicago", name) || name.startsWith("Chicago "), name);
+}
 
 const paid = await worldKitPaidOnEarth(kit, brief);
 // (Dublin and Calcutta were both the British Empire's then)

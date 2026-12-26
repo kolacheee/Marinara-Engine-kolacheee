@@ -17,6 +17,17 @@ const PLACED = new RegExp(
   "gu",
 );
 const OPENS = new RegExp(`^${NAME}(?=\\s*(?:[,:;(–—-]|in\\s|during\\s|after\\s|before\\s|\\d|$))`, "u");
+/** Or one said beside its year, after the street it holds, as somebody's quarter or as the setting itself ("Chicago 1998",
+ *  "47th Street, Chicago, in the autumn", "on Chicago's South Side", "modern-day Chicago", "the city is Chicago"). */
+const YEAR = "(?:1[0-9]|20)\\d\\ds?";
+const BESIDE = [
+  `(?<![\\p{L}\\p{N}])${NAME},?\\s+(?:in\\s+)?(?:the\\s+)?(?:(?:early|late|mid|spring|summer|autumn|fall|winter)[\\s-]+(?:of\\s+)?)?${YEAR}`,
+  `(?<![\\p{L}\\p{N}])${YEAR}(?:['’]s?)?\\s+${NAME}`,
+  `(?:Street|St\\.?|Avenue|Ave\\.?|Road|Square|Lane|Side|District|Quarter|Park|Station|Hill|Row|Boulevard|Quay|Heights|Town|End|Market|Bridge),\\s+${NAME}(?=\\s*(?:[,.;:(–—]|$))`,
+  `(?<![\\p{L}\\p{N}])(?:on|through|throughout|within|over)\\s+(?:the\\s+)?${NAME}['’]s\\s+\\p{Lu}`,
+  `(?<![\\p{L}\\p{N}])(?:[Mm]odern|[Pp]resent|[Pp]resent[\\s-][Dd]ay|[Mm]odern[\\s-][Dd]ay|[Cc]ontemporary|[Mm]edieval|[Vv]ictorian|[Ee]dwardian|[Pp]ost-?war|[Pp]rohibition(?:-[Ee]ra)?)\\s+${NAME}`,
+  `(?:[Cc]ity|[Tt]own|[Ss]etting|[Ll]ocation|[Pp]lace)\\s+is\\s+${NAME}`,
+].map((each) => new RegExp(each, "gu"));
 /** Cities that open a sentence as another word. */
 const WORDS = new Set(["nice", "mobile", "split", "orange", "reading", "bath"]);
 /** Countries by the names people use for them. */
@@ -72,6 +83,7 @@ export function worldEarthAsked(
       ...(OPENS.exec(line.trim())
         ?.slice(1)
         .map((each) => [each, ""] as const) ?? []),
+      ...BESIDE.flatMap((each) => [...line.matchAll(each)].map((found) => [found[1]!, ""] as const)),
     ]) {
       const words = said.replace(/['’]s$/u, "").split(/\s+/u);
       for (let count = words.length; count > 0; count--) {

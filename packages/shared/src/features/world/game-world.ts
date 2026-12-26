@@ -240,6 +240,8 @@ function worldCityOfQuarter(world: CompiledWorld, name: string | undefined): Wor
 /** A place of a settlement that lies past its walls (a cave, a shrine a day's walk out). */
 export const worldOutInTheLand = (place: WorldPlace, settlement: WorldPlace) =>
   place !== settlement &&
+  // (a quarter of a real city is in the city, wherever the map drew it)
+  !worldCityQuarter(settlement.name, place.name) &&
   (!!place.dungeon ||
     Math.hypot(place.at.x - settlement.at.x, place.at.y - settlement.at.y) > worldPlaceReach(settlement));
 

@@ -41,11 +41,13 @@ export function placeQuarters(S, place) {
   const pull = (q) => { const d = Math.hypot(q.x, q.y) || 1e-6, f = Math.pow(d, .7) / d; return { name: q.name, kind: q.kind, x: q.x * f, y: -q.y * f }; };
   const drawn = near.map((q) => ({ ...pull(q), over: !!q.over })), k = mean(wards) / (mean(drawn) || 1); for (const q of drawn) { q.x *= k; q.y *= k; }
   const wet = place.quarters.some((q) => q.over), wide = 9 * mean(wards) ** 2, far = (a, q) => (q ? (a.x - q.x) ** 2 + (a.y - q.y) ** 2 + (wet && !!a.w.over !== q.over ? wide : 0) : 0);   // over the river is over the river
-  const pairs = []; for (const a of wards) for (const q of drawn) pairs.push([far(a, q), a, q]);
-  pairs.sort((a, b) => a[0] - b[0]);
+  // a city seen from one of its quarters (its plan puts that one right in the middle): the market stands in it
+  const home = drawn.find((q) => !q.x && !q.y), core = home && wards.find((a) => a.w.id === G.ward[G.I(Math.floor(mid[0]), Math.floor(mid[1]))]);
+  const pairs = []; for (const a of wards) for (const q of drawn) pairs.push([(core && a === core) !== (core && q === home) ? Infinity : far(a, q), a, q]);
+  pairs.sort((a, b) => (a[0] === b[0] ? 0 : a[0] - b[0]));
   // each quarter its nearest ward still free, then swaps while two of them would both be nearer the other way round
-  const has = new Map(), of = new Map(); for (const [, a, q] of pairs) if (!has.has(a) && !of.has(q)) { has.set(a, q); of.set(q, a); }
-  for (let again = true, n = 0; again && n < 40; n++) { again = false; for (const a of wards) for (const b of wards) { if (a === b) continue; const p = has.get(a), q = has.get(b); if (!p && !q) continue; if (far(a, q) + far(b, p) + 1e-6 < far(a, p) + far(b, q)) { q ? has.set(a, q) : has.delete(a); p ? has.set(b, p) : has.delete(b); again = true; } } }
+  const has = new Map(), of = new Map(); for (const [d, a, q] of pairs) if (d < Infinity && !has.has(a) && !of.has(q)) { has.set(a, q); of.set(q, a); }
+  for (let again = true, n = 0; again && n < 40; n++) { again = false; for (const a of wards) for (const b of wards) { if (a === b || (core && (a === core || b === core))) continue; const p = has.get(a), q = has.get(b); if (!p && !q) continue; if (far(a, q) + far(b, p) + 1e-6 < far(a, p) + far(b, q)) { q ? has.set(a, q) : has.delete(a); p ? has.set(b, p) : has.delete(b); again = true; } } }
   const taken = new Set([...has.values()].map((q) => q.name));
   for (const [a, q] of has) a.w.name = q.name;
   const named = [...has.entries()];

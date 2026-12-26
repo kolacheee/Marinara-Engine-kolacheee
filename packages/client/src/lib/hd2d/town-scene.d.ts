@@ -147,6 +147,8 @@ export interface Hd2dTownApi {
   backInside(key: string): boolean;
   /** To a part of the town by the story's name for it (a pier, a market, a row): the same spot each time. */
   goToSpot(name: string): void;
+  /** The elevated railway's named stations, the nearest first, each with its line; none in a town without one. */
+  stations(): Array<{ name: string; line: string; far: number }>;
   /** Out of the building the party is in, onto the street before its door. */
   stepOut(): void;
   takeWalked(): number;

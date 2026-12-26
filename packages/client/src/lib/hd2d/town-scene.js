@@ -341,9 +341,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
   // a modern street's painted line: one dash after another down its middle, the way the street runs (the owner, 2026-12-26:
   // they were part of the asphalt's picture, so they ran north to south everywhere, wherever that picture fell)
-  if (XK?.name === 'modern' && !snow) { const ROADK = new Set(['main', 'street', 'road', 'bridge']), is = (x, y) => ROADK.has(at(x, y)), geos = [], gox = P.ox ?? 0, goy = P.oy ?? 0;
+  if (XK?.name === 'modern' && !snow) { const ROADK = new Set(['main', 'street', 'road', 'bridge']), is = (x, y) => ROADK.has(at(x, y)), LANEK = new Set(['lane', 'alley']), beside = (x, y) => LANEK.has(at(x, y)), geos = [], gox = P.ox ?? 0, goy = P.oy ?? 0;
     // the run of roadway across a cell, sideways to the street: where it starts and how wide it is (0: wider than a street, so a crossing or no street this way)
-    const across = (x, y, v) => { if (!is(x, y)) return [0, 0]; let a = 0, b = 0; while (a < 5 && is(v ? x - a - 1 : x, v ? y : y - a - 1)) a++; while (b < 5 && is(v ? x + b + 1 : x, v ? y : y + b + 1)) b++; const w = a + b + 1; return w >= 2 && w <= 4 ? [(v ? x : y) - a, w] : [0, 0]; };
+    // (a lane that runs along the street is the same asphalt, so the street looks that much wider; one that only meets it is not)
+    const paved = (x, y, v) => is(x, y) || (beside(x, y) && [-2, -1, 1, 2].every((d) => { const X = v ? x : x + d, Y = v ? y + d : y; return beside(X, Y) || is(X, Y); }));
+    const across = (x, y, v) => { if (!paved(x, y, v)) return [0, 0]; let a = 0, b = 0, r = is(x, y) ? 1 : 0; const next = (d) => { const X = v ? x + d : x, Y = v ? y : y + d; if (!paved(X, Y, v)) return false; if (is(X, Y)) r++; return true; }; while (a < 5 && next(-a - 1)) a++; while (b < 5 && next(b + 1)) b++; const w = a + b + 1; return r >= 2 && w <= 4 ? [(v ? x : y) - a, w] : [0, 0]; };
     for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) for (const v of [true, false]) { if (((v ? y + goy : x + gox) & 1) !== 0) continue; const [s, w] = across(x, y, v), u = v ? x : y; if (!w || u !== s + (w >> 1)) continue;
       const dx = v ? 0 : 1, dy = v ? 1 : 0; if (![-1, 1].every((d) => { const [s2, w2] = across(x + dx * d, y + dy * d, v); return s2 === s && w2 === w; })) continue;   // not on a crossing nor where the street steps aside
       if (HA && STEPK.has(at(x, y)) && stepAt(x, y, 4)) continue;
@@ -2551,6 +2553,9 @@ const api = {
   goTo,
   /** To a part of the town by the story's name for it: ground of that kind, or a street of its own. */
   goToSpot, trains,
+  /** The elevated railway's named stations, the nearest first, each with its line. */
+  stations() { const T = world && townOf(g2spec()), all = T?.L ? T.Q.city.S.stations || [] : []; if (!all.length) return []; const X = AC.x * MW + world.lead.pos.x, Y = AC.y * MH + world.lead.pos.y, seen = new Set();
+    return all.filter((s) => s.name && !seen.has(s.name) && seen.add(s.name)).map((s) => ({ name: s.name, line: s.lines.join(', '), far: Math.hypot(s.x - X, s.y - Y) })).sort((a, b) => a.far - b.far); },
   /** Out of the building the party is in, onto the street before its door. */
   stepOut() { if (IN) leaveHouse(); },
   /** Back into the building the party stands before (its door key), as when the view is drawn anew. False when that door isn't at hand. */

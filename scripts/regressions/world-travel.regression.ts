@@ -63,7 +63,10 @@ const data: WorldEarthData = {
   };
   const game = gameWorldFromMetadata(meta)!;
   const chicago = worldPlaceByName(game.world, "Chicago")!;
-  assert.equal(worldPlaceByName(game.world, "Pilsen")?.id, chicago.id);
+  // (one of its best-known quarters is a place inside it; any other is the city itself)
+  const pilsen = worldPlaceByName(game.world, "Pilsen")!;
+  assert.ok(pilsen.id === chicago.id || pilsen.parentId === chicago.id);
+  assert.equal(worldPlaceByName(game.world, "Pullman")?.id, chicago.id);
   assert.equal(worldTravel(meta, game, "Pilsen", { earth: data }), null);
   assert.deepEqual(worldPlaceForTag(game, "Pilsen"), { name: "Pilsen", size: chicago.size });
 }

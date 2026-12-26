@@ -106,6 +106,8 @@ interface Hd2dTownViewProps {
 const ASSETS = "/hd2d/assets/";
 /** How often the party's spot is kept while it walks. */
 const SAVE_EVERY_MS = 6000;
+/** Stations listed in Fast travel: those nearest the party. */
+const STATIONS_SHOWN = 8;
 
 const SCENE_CSS = `
 .hd2d-host{position:absolute;inset:0;overflow:hidden;background:#0b0c10}
@@ -1169,7 +1171,18 @@ export function Hd2dTownView({
         <GamePlaces
           title={t("game.hud.fastTravel")}
           rows={canWalk ? places.map(([key, words]) => ({ id: key, name: words, onPick: () => goHome(key) })) : []}
-          more={[
+          more={() => [
+            // the stations nearest the party, where the city has elevated trains (Sonnet GURPS playtest: found by
+            // the story only)
+            ...(canWalk && !inside ? (apiRef.current?.stations().slice(0, STATIONS_SHOWN) ?? []) : []).map((stop) => ({
+              id: `station ${stop.name}`,
+              name: stop.name,
+              note: t("game.town3d.station", { line: stop.line }),
+              onPick: () => {
+                apiRef.current?.goToSpot(stop.name);
+                apiRef.current?.focus();
+              },
+            })),
             ...(overworld?.onlineShop
               ? [
                   {

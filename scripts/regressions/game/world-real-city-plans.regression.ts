@@ -3,11 +3,16 @@
 import assert from "node:assert/strict";
 import {
   type CompiledWorld,
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  checkWorldBrief,
+  compileGameWorld,
   worldCityLayout,
   worldCityPlan,
   worldCityQuarterIn,
   worldCityQuarters,
   worldPlaceByName,
+  worldTownHd2dSpec,
 } from "../../../packages/shared/src/index.js";
 
 const CITIES =
@@ -40,6 +45,33 @@ assert.ok(
   Math.hypot(lies("istanbul/galata", "Galata").x, lies("istanbul/galata", "Galata").y) <
     Math.hypot(lies("istanbul", "Galata").x, lies("istanbul", "Galata").y),
 );
+// ...or the quarter written as a place of its own (Sonnet GURPS playtest, 2026-12-26: Lakeview's story lay by the Loop).
+{
+  const kit = WORLD_STARTER_KITS.find((each) => each.id === "modern_day")!;
+  const start = (inside: string, name = "Lakeview") => {
+    const read = checkWorldBrief(kit, {
+      briefVersion: 1,
+      premise: "Detectives.",
+      places: [
+        { name: "Illinois", layer: "region" },
+        { name: "Chicago", layer: "city", parent: "Illinois", size: "metropolis" },
+        { name: "Evanston", layer: "city", parent: "Illinois" },
+        { name, layer: "neighborhood", parent: inside, start: true },
+      ],
+    });
+    assert.ok(read.ok);
+    const earth = { lon: -87.75, lat: 41.83, scale: "town", area: "Illinois, Chicago", year: 1998, cities: [] };
+    const game = { seed: 7, generatorVersion: WORLD_GENERATOR_VERSION, kit, brief: read.brief } as never as Parameters<
+      typeof compileGameWorld
+    >[0];
+    const world = compileGameWorld(game);
+    const chicago = world.places.find((each) => each.name === "Chicago")!;
+    return worldTownHd2dSpec({ ...game, brief: { ...read.brief, earth }, world } as never, chicago.id)?.city;
+  };
+  assert.equal(start("Chicago"), "chicago/lakeview");
+  assert.equal(start("Chicago", "Hollow Row"), "chicago");
+  assert.equal(start("Evanston"), "chicago", "another town's Lakeview");
+}
 assert.equal(worldCityPlan("constructor"), undefined);
 assert.equal(worldCityLayout("Chicago", "United States of America"), "grid");
 assert.equal(worldCityLayout("London", "United Kingdom"), "grown");

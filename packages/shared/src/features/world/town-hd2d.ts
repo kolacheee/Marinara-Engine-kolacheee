@@ -216,8 +216,17 @@ export function worldTownHd2dSpec(
   const real = plan && cpop && earth ? worldCityPlan(place.name) : undefined;
   // The quarter the story begins in is the middle of the town the party walks (Sonnet Fate playtest, 2026-12-26: the
   // agency was in Galata, and the town was built around Sultanahmet).
-  const begins = real && game.brief.places.find((each) => each.start && each.name === place.name);
-  const quarter = begins ? worldCityQuarterIn(place.name, begins.note ?? "") : undefined;
+  // Or the start is a quarter written as a place of its own (Sonnet GURPS playtest: the office was in Lakeview, and the
+  // town lay round the Loop, far from the trains its story named).
+  const begins = real && game.brief.places.find((each) => each.start);
+  const inside = begins && (begins.parent ?? place.name).toLowerCase() === place.name.toLowerCase();
+  const quarter = !begins
+    ? undefined
+    : begins.name === place.name
+      ? worldCityQuarterIn(place.name, begins.note ?? "")
+      : inside
+        ? (worldCityQuarterIn(place.name, begins.name) ?? worldCityQuarterIn(place.name, begins.note ?? ""))
+        : undefined;
   const year =
     plan && cpop
       ? Math.max(1900, earth?.year ?? (family === "jazz_age" ? 1925 : 2000))

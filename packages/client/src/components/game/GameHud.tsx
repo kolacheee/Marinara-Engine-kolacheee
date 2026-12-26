@@ -350,7 +350,16 @@ export interface GamePlaceRow {
 }
 
 /** The Places window (P): everywhere the party can go from here. Opens and closes on its own event. */
-export function GamePlaces({ title, rows, more }: { title: string; rows: GamePlaceRow[]; more?: GamePlaceRow[] }) {
+export function GamePlaces({
+  title,
+  rows,
+  more,
+}: {
+  title: string;
+  rows: GamePlaceRow[];
+  /** Further down; a function when they depend on where the party is as the window opens. */
+  more?: GamePlaceRow[] | (() => GamePlaceRow[]);
+}) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const toggle = () => setOpen((on) => !on);
@@ -359,7 +368,15 @@ export function GamePlaces({ title, rows, more }: { title: string; rows: GamePla
   }, []);
   const layer = open ? document.querySelector("[data-gm-layer]") : null;
   return layer
-    ? createPortal(<OpenPlaces title={title} rows={rows} more={more ?? []} onClose={() => setOpen(false)} />, layer)
+    ? createPortal(
+        <OpenPlaces
+          title={title}
+          rows={rows}
+          more={(typeof more === "function" ? more() : more) ?? []}
+          onClose={() => setOpen(false)}
+        />,
+        layer,
+      )
     : null;
 }
 

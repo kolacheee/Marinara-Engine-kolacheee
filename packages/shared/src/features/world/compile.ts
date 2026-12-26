@@ -5,6 +5,7 @@
 // path (`seed|places|<layer>`), so changing one part of the generator never reshuffles another; a
 // change to what any stream draws is a new generator version, because a world pins the version it was
 // made with.
+import { worldCityQuarters } from "./real-cities.js";
 import { mulberry32 } from "../tactical-combat/rng.js";
 import type { WorldBrief, WorldBriefPlace, WorldEarth } from "../../schemas/world-brief.schema.js";
 import { worldBriefDeepestLayer } from "../../schemas/world-brief.schema.js";
@@ -1741,8 +1742,13 @@ export function compileWorld({
       // On Earth, a real place keeps its real name.
       if (draft.name) continue;
       const pool = [pools.get(draft.culture ?? "") ?? [], ...pools.values()];
-      let name: string | undefined;
-      for (const names of pool) {
+      // So does the part of a real city: Pilsen, not an invented "Port Oakton" (its best-known quarters in their order).
+      const town = brief?.earth && draft.parent !== null ? drafts[draft.parent]! : undefined;
+      let name =
+        town?.depth === settlementsDepth
+          ? worldCityQuarters(town.name ?? "")?.find((each) => !used.has(nameKey(each)))
+          : undefined;
+      for (const names of name ? [] : pool) {
         while (names.length > 0 && !name) {
           const next = names.shift()!;
           if (!used.has(nameKey(next))) name = next;
