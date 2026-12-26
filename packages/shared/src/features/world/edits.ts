@@ -418,6 +418,25 @@ export const worldEditsSchema = z
   })
   .strict();
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
+
+/** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
+ *  them. 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
+  const towns = edits?.towns ?? [];
+  if (
+    towns.some(
+      ({ plan }) => plan && (plan.size || plan.houses || plan.fair !== undefined || plan.stilts !== undefined),
+    ) ||
+    edits?.addedPeople?.some(
+      (person) => person.sex || person.years || person.look || person.manner || person.leads || person.noFigure,
+    )
+  )
+    return 884;
+  return towns.some((town) => town.plan || town.stands?.length || town.pieces?.length) ||
+    edits?.maps?.some((map) => map.look)
+    ? 883
+    : 0;
+}
 export type WorldEditsInput = z.input<typeof worldEditsSchema>;
 
 /** True for a person added by hand (`<placeId>-e<n>`); drawn people are `<placeId>-<n>`. */

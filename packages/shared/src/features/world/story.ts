@@ -1346,13 +1346,16 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
   ];
 }
 
-/** The Capability API minor a script needs: 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
+/** The Capability API minor a script needs: 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
  *  1.362 for exposures, 1.361 for holds over everything inside, 1.360 for party size conditions and variants for parties above
  *  six, 1.358 for its reach, 1.356 for fight variants, 1.353 for more than 64 flags, 1.351 for held seasons, 1.349 for rest, travel and idle events, party conditions and more
  *  than 128 events, 1.348 for knowledge, 1.347 for companions, 1.345 for music cues, 1.343 for fights, endings and its give, move, fight and
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
   const story = storyAsPlayed(written);
+  // A spot of a town: `near`, or a cell no older town had.
+  if (story.events.some(({ when }) => when.on === "step" && (when.near !== undefined || when.x > 255 || when.y > 255)))
+    return 886;
   if (written.events.some((event) => event.do.some((action) => "open" in action))) return 884;
   if (written.quests.length || written.companions.length) return 879;
   const acts = story.events.some((event) =>

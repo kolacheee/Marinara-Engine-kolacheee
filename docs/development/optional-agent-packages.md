@@ -76,6 +76,17 @@ named for what they are (idle, walk, run, attack, hurt, die, roar). An Experienc
 `capabilityProps.ui.openArtPreviews()` opens pictures of everything a pack can replace: `kinds` lists the names,
 `draw(canvas, { key })` draws the Engine's own piece, `draw(canvas, { key, data })` draws a file of the maker's, and
 `check(pack)` runs the check a pack must pass. The type is `CapabilityArtPreviews`.
+`drawPerson(canvas, { name, words, sex, kit })` draws somebody as they walk the towns, from their name and what is said
+of how they look.
+
+A building's rooms can be drawn and furnished by hand, also those of a place the maker added in a town. Ask `world/view`
+with `{ edits, town: "<place id>", building: "<building id>" }` for its `rooms`, show them with `drawRooms(canvas, { rooms, kit })`,
+and keep the walls (`ground`) and `furniture` in the world's `interiors` edits. The rooms are the ones the party walks into.
+
+A story event or a quest step can wait at a spot of a 3D town: `{ on: "step", place, x, y, near }`, in cells of the whole
+town, tripped when the party comes `near` it (2 cells when left out). `setMarks` on the town map shows such spots. A
+companion in an Experience's people file needs no sheet: the game makes them a card when they join. An Experience with a
+spot's `near` or a companion without a sheet declares 1.886.
 
 ### Delivery and caching
 

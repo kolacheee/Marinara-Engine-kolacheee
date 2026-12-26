@@ -1883,7 +1883,9 @@ const capabilityPackageManifestBaseSchema = z
 //        Engine answers 404, so check for it. An asset pack may hold a town's `building` pieces and `creature` pieces, a
 //        new one drawn for the building or the foe of its name; an Experience whose art has either declares 1.886. And
 //        `capabilityProps.ui.openArtPreviews` draws every piece a pack can replace, and a file of the maker's own beside
-//        it; an Engine without it leaves the function out. No permission.
+//        it, a building's rooms (`drawRooms`, `rooms` of `world/view` with a `building`) and a person (`drawPerson`); an
+//        Engine without it leaves the function out. A story's step may say how `near` a spot of a town it waits, and a
+//        companion may come without a sheet; an Experience with either declares 1.886. No permission.
 export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 886 } as const);
 
 const capabilityApiVersionSchema = z
