@@ -1080,6 +1080,24 @@ await api.registerRoutes(
 - A path the package first registered with `registerPrivilegedRoutes` in the same Engine run keeps the admin check until the Engine restarts, because Fastify keeps the hooks of a route's first registration.
 - It is a soft seam. An Engine before 1.869 ignores `media` and keeps the admin check, so the file loads only where the package's other routes work.
 
+### Capability API 1.882: a ruleset's Choose Your Action fights
+
+A ruleset definition may have `cya`: how it fights in Choose Your Action, a turn-based style without a board. Somebody picks an action, whoever it is aimed at may answer, the ruleset's own dice are thrown, and the file says what comes of it. A ruleset with `cya` and no `combat` is played in this style; beside `combat` it is one more style to pick. Only `actions`, `health` and `foes` are required, and no part belongs to one system.
+
+- `order`, `turn`: who acts when (the party first, or by a number off the sheet), and how many main and bonus actions a turn has.
+- `actions`: what may be done, each with a `check`, the `answers` it allows, `cost`, `extras`, and what happens when it wins, ties or loses. `answers` are what a target may do about it (dodge, fight back, dive for cover).
+- `compare`: how two rolls are held against each other: by their outcome `bands`, or by their `totals`.
+- `health`: harm off a `pool` (with armor, major wounds and dying), on `boxes` with consequences, or a danger that takes a number of `steps`.
+- `weapons`, `range`, `crowded`, `best`: what the weapon list on the sheet means, how distance makes a shot harder, and which bands do the most harm.
+- `spends`, `invoke`, `pool`, `concede`: what is paid once the dice have fallen, for the party and for its foes.
+- `dread`: what the sight of a creature costs, and when somebody breaks.
+- `zones`, `chase`, `places`, `conditions`, `ends`: where people stand, how they run, what a place gives, what a condition does to a roll, and what a full or empty counter means.
+- `foes`: `grades` for people and things the story makes up, and `creatures` with a `threat` beside one member of the party. Creatures with `lives` are met on the roads and in the dungeons of an Overworld game.
+
+A number on a sheet is written `{ "skill": "dodge" }` (also `save`, `ability`, `derived`, `field`, `track`, `pool`); a foe reads the same id from its own `numbers`, where `any` stands for every skill and save it does not name. Harm is written as dice, numbers and words added up, such as `1d10+db` or `margin`, with the words explained in `amounts`.
+
+Install refuses a definition with `cya` under a declaration older than 1.882.
+
 ### Capability API 1.881: checks that move the sheet
 
 Three optional parts of a ruleset, for systems whose dice cost something:

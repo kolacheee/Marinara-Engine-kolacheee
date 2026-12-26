@@ -8,6 +8,7 @@
 // say (1.863); one with none lives anywhere nothing that names the land does. Bosses (legendary
 // resistance, lair or signature actions) and creatures marked `wild: false` are never met at random.
 // ──────────────────────────────────────────────
+import type { RulesetCya } from "../../schemas/ruleset-cya.schema.js";
 import type { RulesetCatalogEntriesById, RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { MARINARA_LEVEL_CAP } from "../marinara-classes.js";
 import type { MarinaraHabitat } from "../marinara-bestiary.js";
@@ -96,6 +97,46 @@ export function worldWildCreatures(entries: RulesetCatalogEntriesById, bosses = 
   return out;
 }
 
+/** The same of a ruleset that fights only in Choose Your Action (1.882): its own creatures, how strong each is told as
+ *  its threat beside one member of the party. */
+export function worldCyaCreatures(cya: RulesetCya, bosses = false): WorldWildCreature[] {
+  return cya.foes.creatures
+    .filter((one) => bosses || !one.rare)
+    .map((one) => ({
+      ref: `cya/${one.id}`,
+      label: one.label,
+      tier: String(one.threat),
+      habitats: (one.lives as readonly MarinaraHabitat[] | undefined) ?? null,
+      ...(one.rare ? { boss: true as const } : {}),
+    }));
+}
+
+/** A meeting weighed by threat: about as much of it as there are members in the party, less where the land is tame and
+ *  more where it is wild. */
+function worldCyaPack(input: Parameters<typeof worldRulesetPack>[0]): ReturnType<typeof worldRulesetPack> {
+  const { definition, random } = input;
+  const members = Math.max(1, input.partySize);
+  const [low, high] = worldWildLevels(definition);
+  const share = high > low ? Math.max(0, Math.min(1, (input.level - low) / (high - low))) : 0;
+  const hard = { casual: 0.6, normal: 0.85, hard: 1.1, brutal: 1.4 }[String(input.difficulty)] ?? 0.85;
+  const budget = members * hard * (0.5 + share);
+  const threat = (one: WorldWildCreature) => Number(one.tier) || 1;
+  const living = input.living.filter((one) => one.ref.startsWith("cya/"));
+  if (!living.length) return null;
+  const fits = living.filter((one) => threat(one) <= budget);
+  if (!fits.length) {
+    const pick = [...living].sort((a, b) => threat(a) - threat(b))[0]!;
+    return { pick, count: 1, ...(threat(pick) > budget * 1.5 ? { beyond: true as const } : {}) };
+  }
+  const real = fits.filter((one) => threat(one) * PACK_MAX >= budget / 3);
+  const pool = real.length ? real : fits;
+  const pick = pool[Math.floor(random() * pool.length)]!;
+  const band = definition.cya?.foes.creatures.find((one) => `cya/${one.id}` === pick.ref)?.band;
+  const most = Math.max(1, Math.min(band?.[1] ?? PACK_MAX, PACK_MAX, Math.floor(budget / threat(pick))));
+  const least = Math.min(most, Math.max(band?.[0] ?? 1, Math.ceil(most / 2)));
+  return { pick, count: least + Math.floor(random() * (most - least + 1)) };
+}
+
 /** The creatures that live at a cell: those whose habitats fit it, or, where none do, those that name no land. */
 export function worldWildCreaturesAt(
   game: WorldBandGame,
@@ -124,6 +165,7 @@ export function worldRulesetPack(input: {
   random: () => number;
 }): { pick: WorldWildCreature; count: number; beyond?: true } | null {
   const { definition, level, random } = input;
+  if (definition.cya && !definition.combat?.threat) return worldCyaPack(input);
   const members = Math.max(1, input.partySize);
   const tiers = definition.combat?.threat?.tiers ?? [];
   const rung = (id: string) => tiers.findIndex((tier) => tier.id === id);

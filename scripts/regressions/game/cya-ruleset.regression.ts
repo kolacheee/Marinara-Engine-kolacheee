@@ -1,0 +1,493 @@
+// Choose Your Action by a tabletop ruleset's own rules (Capability API 1.882). Three small rulesets that fight in
+// three ways: a roll under a number with hit points and a frightened party, a sum with stress and consequences, and
+// a pool of dice against a danger that has no health at all.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  commandCya,
+  createRulesetCya,
+  cyaRulesetLives,
+  cyaRulesetProvider,
+  cyaView,
+  defaultRulesetSheetBuild,
+  fighterData,
+  parseRulesetDefinition,
+  readRulesetLive,
+  startCya,
+  type CyaState,
+  type RulesetDefinition,
+} from "../../../packages/shared/src/index.js";
+
+type Doc = Record<string, any>;
+const five = JSON.parse(
+  readFileSync(new URL("../../../docs/examples/rulesets/gravewatch.json", import.meta.url), "utf8"),
+) as Doc;
+const section = "main";
+const skill = (id: string, ability = id) => ({ id, label: id[0]!.toUpperCase() + id.slice(1), section, ability });
+const make = (doc: { resolution: Doc; abilities: Record<string, number>; saves?: string[]; lists?: Doc[]; live: Doc; cya: Doc }) => {
+  const abilities = Object.entries(doc.abilities).map(([id, start]) => ({
+    id,
+    label: id,
+    section,
+    min: -10,
+    max: 100,
+    default: start,
+  }));
+  const parsed = parseRulesetDefinition({
+    schemaVersion: five.schemaVersion,
+    id: "small",
+    version: 1,
+    name: "Small",
+    coverage: five.coverage,
+    resolution: { abilityModifier: { op: "identity" }, proficiencyTiers: [{ id: "none", label: "None", flat: 0 }], ...doc.resolution },
+    sheet: {
+      version: 1,
+      sections: [{ id: section, label: "Main" }],
+      abilities,
+      skills: Object.keys(doc.abilities).map((id) => skill(id)),
+      saves: (doc.saves ?? []).map((id) => skill(`${id}_save`, id)),
+      fields: [],
+      lists: doc.lists ?? [],
+      derived: [],
+      live: { pools: [], tracks: [], text: [], conditions: [], states: [], ...doc.live },
+    },
+    rests: [],
+    gm: { ...five.gm, sheetSummary: undefined },
+    cya: doc.cya,
+  });
+  assert.ok(parsed.ok, JSON.stringify(parsed, null, 1).slice(0, 3000));
+  return parsed.definition;
+};
+const table = (definition: RulesetDefinition, foes: string[], seed = 7, lists: Doc = {}) => {
+  const build = { ...defaultRulesetSheetBuild(definition), lists } as never;
+  const live = undefined;
+  const party = ["ada", "bo"].map((id) => ({ id, name: id, build, live }));
+  const provider = cyaRulesetProvider(definition, Object.fromEntries(party.map((one) => [one.id, one])))!;
+  const state = createRulesetCya({ id: "f", seed, definition, party, foes: foes.map((kind) => ({ kind })) })!;
+  return { provider, build, state: startCya(provider, state) };
+};
+const codes = (state: CyaState) => state.log.map((entry) => entry.code ?? "text");
+/** Plays a fight to its end with the first choice of everything, or with what `pick` says. */
+const playOut = (
+  { provider, state }: ReturnType<typeof table>,
+  pick: (view: ReturnType<typeof cyaView>) => { action?: string; option?: string } = () => ({}),
+) => {
+  let now = state;
+  for (let turn = 0; turn < 400 && !now.outcome; turn++) {
+    const view = cyaView(provider, now);
+    assert.ok(JSON.stringify(now).length < 400_000);
+    const said = pick(view);
+    let done;
+    if (view.asking) {
+      const option = view.asking.options.find((one) => one.id === said.option) ?? view.asking.options.find((one) => !one.off)!;
+      done = commandCya(provider, now, { type: "answer", asking: view.asking.id, option: option.id });
+    } else {
+      const open = view.actions.filter((one) => !one.off && one.uses !== "free");
+      const action = open.find((one) => one.id === said.action) ?? open.find((one) => one.group === "attack") ?? open[0];
+      done = action
+        ? commandCya(provider, now, {
+            type: "act",
+            unit: view.turn!.unit,
+            action: action.id,
+            ...(action.targets ? { targets: [action.targets.ids[0]!] } : {}),
+            ...(action.words === "required" ? { words: "A thing" } : {}),
+          })
+        : commandCya(provider, now, { type: "pass", unit: view.turn!.unit });
+    }
+    assert.ok(done.ok, JSON.stringify(done));
+    now = done.state;
+  }
+  assert.ok(now.outcome, `a fight that ends: ${codes(now).slice(-12).join(" ")}`);
+  return now;
+};
+const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
+  const doc = base();
+  assert.throws(() => make({ ...doc, cya: { ...doc.cya, ...cya } } as never), words);
+};
+
+// ── Rolled under a number: answers, hit points, guns, luck and dread ──
+const under = (): Doc => ({
+  resolution: {
+    kind: "roll-against",
+    against: "at-most",
+    dice: { count: 1, sides: 100 },
+    tens: { max: 2 },
+    difficultyLadder: [
+      { label: "Regular", dc: 0 },
+      { label: "Hard", dc: 0, divide: 2 },
+    ],
+    criticalSuccess: [{ from: 1, to: 1 }],
+    criticalFailure: [{ from: 100, to: 100 }],
+    outcomes: {
+      by: "fraction",
+      tiers: [
+        { id: "critical", label: "Critical", on: "critical-success", success: true, critical: true },
+        { id: "extreme", label: "Extreme", atLeast: 5, success: true },
+        { id: "hard", label: "Hard", atLeast: 2, success: true },
+        { id: "regular", label: "Regular", atLeast: 1, success: true },
+        { id: "failure", label: "Failure" },
+        { id: "fumble", label: "Fumble", on: "critical-failure", critical: true },
+      ],
+    },
+    marks: [{ on: ["always"], saves: ["nerve_save"], track: "sanity", goes: "down", amount: "stakes" }],
+    buys: [{ id: "luck", label: "Luck", track: "luck", bonus: 1, most: 99 }],
+  },
+  abilities: { brawl: 60, dodge: 40, shoot: 70, con: 50, nerve: 50, speed: 8 },
+  saves: ["nerve"],
+  lists: [
+    {
+      id: "weapons",
+      label: "Weapons",
+      section,
+      maxItems: 10,
+      columns: [
+        { id: "name", label: "Name", type: "text", maxLength: 80 },
+        { id: "damage", label: "Damage", type: "text", maxLength: 80 },
+      ],
+    },
+  ],
+  live: {
+    pools: [{ id: "hp", label: "HP", max: { const: 12 } }],
+    tracks: [
+      { id: "sanity", label: "Sanity", min: 0, max: 99, default: 50 },
+      { id: "luck", label: "Luck", min: 0, max: 99, default: 50 },
+    ],
+    conditions: [
+      { id: "major", label: "Major wound" },
+      { id: "dead", label: "Dead" },
+    ],
+  },
+  cya: {
+    compare: "bands",
+    order: { by: { ability: "speed" }, ready: 50 },
+    turn: { main: 1, bonus: 1 },
+    shows: ["sanity", "luck"],
+    best: ["critical", "extreme"],
+    health: {
+      how: "pool",
+      pool: "hp",
+      major: { part: 0.5, conditions: ["major"], check: { skills: ["con"] }, fails: { out: "down" } },
+      zero: { out: "down" },
+      zeroMajor: { out: "dying" },
+      whole: { out: "dead", conditions: ["dead"] },
+      dying: { skills: ["con"] },
+      dead: ["dead"],
+    },
+    weapons: {
+      list: "weapons",
+      name: "name",
+      damage: "damage",
+      bare: { id: "fists", label: "Fists", skill: "brawl", damage: "1d3" },
+      known: [
+        { id: "knife", label: "Knife", skill: "brawl", damage: "1d6", impales: true },
+        { id: "revolver", label: "Revolver", names: [".38"], skill: "shoot", damage: "1d10", range: 1, shots: 2, jams: 100, volley: 2, impales: true },
+      ],
+      reload: { label: "Reload" },
+      volley: "Shots",
+    },
+    crowded: { after: 1, dice: 1 },
+    range: { near: { zones: 0, dice: 1 }, steps: ["Hard"] },
+    zones: { usual: ["Doorway", "Hall", "Stairs"], foes: 2 },
+    actions: [
+      { id: "strike", label: "Strike", group: "attack", weapon: "melee", check: { weapon: true }, answers: ["dodge", "back"], win: [{ harm: "weapon" }] },
+      { id: "fire", label: "Shoot", group: "attack", weapon: "ranged", check: { weapon: true }, answers: ["dive"], win: [{ harm: "weapon" }] },
+      { id: "move", label: "Move", at: "zone", uses: "bonus" },
+      { id: "aid", label: "First aid", at: "ally", fallen: true, check: { skills: ["con"] }, win: [{ steady: true }, { heal: "1" }] },
+      { id: "flee", label: "Run", group: "leave", at: "nobody", win: [{ chase: true }] },
+    ],
+    answers: [
+      { id: "dodge", label: "Dodge", check: { skills: ["dodge"] }, ties: "target" },
+      { id: "back", label: "Fight back", check: { skills: ["brawl"] }, ties: "actor", armed: true, win: [{ harm: "weapon" }] },
+      { id: "dive", label: "Dive", check: { skills: ["dodge"] }, against: "ranged", first: { dice: -1 }, always: [{ to: "actor", loses: "turn" }] },
+    ],
+    spends: [{ buy: "luck" }],
+    dread: {
+      save: "nerve_save",
+      breaks: { at: 5, rounds: "1d4", bouts: [{ label: "Panic", text: "They run.", does: "flees" }] },
+    },
+    chase: {
+      speed: { ability: "speed" },
+      away: 4,
+      run: { label: "Run on" },
+      open: ["Open street"],
+      hazards: [{ id: "wall", label: "A wall", check: { skills: ["con"] }, lose: [{ to: "actor", harm: "1d3" }] }],
+    },
+    foes: {
+      grades: [
+        { id: "thug", label: "Thug", numbers: { any: 40, speed: 7 }, health: 10, moves: [{ action: "strike", label: "Club", skill: "brawl", damage: "1d6" }] },
+      ],
+      creatures: [
+        { id: "ghoul", label: "Ghoul", numbers: { any: 40, speed: 9 }, health: 13, armor: 1, attacks: 2, mind: "alien", dread: "0/1d6", threat: 1.5, moves: [{ action: "strike", label: "Claws", damage: "1d6" }] },
+      ],
+    },
+  },
+});
+{
+  const definition = make(under() as never);
+  const guns = { weapons: [{ name: "Webley .38", damage: "" }, { name: "Odd stick", damage: "1d4" }] };
+  const start = table(definition, ["thug", "ghoul"], 3, guns);
+  const view = cyaView(start.provider, start.state);
+  assert.equal(view.units.length, 4);
+  // Somebody with a gun is ahead of the rest.
+  assert.equal(view.turn!.unit, "ada");
+  assert.ok(view.actions.some((one) => one.id === "fire~revolver"));
+  // Two rooms away only the gun reaches, and it is a step harder.
+  assert.ok(!view.actions.some((one) => one.id.startsWith("strike")));
+  assert.ok(view.units[0]!.meters.some((one) => one.id === "sanity"));
+  assert.ok(codes(start.state).includes("dread"));
+  // What seeing the ghoul cost is on the sheet.
+  assert.ok(!JSON.stringify(view).includes("\"foe\":{"));
+
+  const asked = new Set<string>();
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 60; seed++) {
+    const one = table(definition, seed % 2 ? ["thug", "thug"] : ["ghoul"], seed, seed % 3 ? guns : {});
+    const end = playOut(one, (look) => {
+      if (look.asking) {
+        asked.add(look.asking.kind);
+        return look.asking.kind === "spend" ? { option: look.asking.options[1]?.id } : {};
+      }
+      const zone = look.actions.find((each) => each.id === "move");
+      return look.actions.some((each) => each.group === "attack") || !zone ? {} : { action: "move" };
+    });
+    codes(end).forEach((code) => seen.add(code));
+    const lives = cyaRulesetLives(end);
+    for (const id of ["ada", "bo"]) {
+      const live = readRulesetLive(definition, one.build, lives[id] as never);
+      const unit = end.units.find((each) => each.id === id)!;
+      assert.equal(live.pools[0]!.value, unit.meters.find((each) => each.id === "hp")!.value, "the sheet keeps the wound");
+      if (unit.out === "dead") assert.ok(live.conditions.find((each) => each.id === "dead")!.active);
+    }
+  }
+  assert.ok(asked.has("answer") && asked.has("spend"), [...asked].join());
+  for (const code of ["harm", "spends", "reloads", "out_down", "out_dying", "answered", "moves", "bout", "condition"])
+    assert.ok(seen.has(code), `${code} in ${[...seen].join(" ")}`);
+
+  // Running away is a chase over places of its own, and it ends.
+  const fled = playOut(table(definition, ["thug"], 5), (look) => ({ action: look.actions.some((one) => one.id === "run") ? "run" : "flee" }));
+  assert.ok(codes(fled).includes("chase"));
+}
+
+// ── A sum: aspects, stress, consequences, conceding ──
+const sum = (): Doc => ({
+  resolution: {
+    kind: "dice-sum",
+    dice: { count: 4, sides: 3, faces: [-1, 0, 1] },
+    advantage: false,
+    naturals: { check: "none", save: "none" },
+    difficultyLadder: [{ label: "Mediocre", dc: 0 }],
+    outcomes: {
+      by: "margin",
+      tiers: [
+        { id: "style", label: "With style", atLeast: 3, success: true, critical: true },
+        { id: "success", label: "Success", atLeast: 1, success: true },
+        { id: "tie", label: "Tie", atLeast: 0, success: true },
+        { id: "failure", label: "Failure" },
+      ],
+    },
+    buys: [{ id: "invoke", label: "Invoke", track: "fate", bonus: 2 }],
+  },
+  abilities: { fight: 3, athletics: 2, provoke: 1, will: 1 },
+  lists: [
+    { id: "aspects", label: "Aspects", section, maxItems: 5, columns: [{ id: "name", label: "Name", type: "text", maxLength: 80 }] },
+    {
+      id: "stunts",
+      label: "Stunts",
+      section,
+      maxItems: 5,
+      columns: [
+        { id: "name", label: "Name", type: "text", maxLength: 80 },
+        { id: "skill", label: "Skill", type: "text", maxLength: 80 },
+        { id: "bonus", label: "Bonus", type: "number", min: 0, max: 9 },
+      ],
+    },
+  ],
+  live: {
+    tracks: [
+      ...["body", "mind"].map((id) => ({
+        id,
+        label: id,
+        min: 0,
+        max: { const: 2 },
+        boxes: { penalty: { by: "filled", table: [[0, 0]] } },
+        kinds: [{ id: "stress", label: "S", severity: 0 }],
+        fill: "indexed",
+        onFull: "refuse",
+      })),
+      { id: "mild", label: "Mild", min: 0, max: 1, default: 0 },
+      { id: "severe", label: "Severe", min: 0, max: 1, default: 0 },
+      { id: "fate", label: "Fate points", min: 0, max: 20, default: 3 },
+    ],
+    conditions: [{ id: "taken_out", label: "Taken out" }],
+    text: [{ id: "mild_note", label: "Mild", maxLength: 200 }],
+  },
+  cya: {
+    compare: "totals",
+    order: { by: { skill: "fight" } },
+    shows: ["fate"],
+    health: {
+      how: "boxes",
+      kinds: [
+        { id: "physical", label: "Physical", boxes: "body" },
+        { id: "mental", label: "Mental", boxes: "mind" },
+      ],
+      consequences: [
+        { track: "mild", takes: 2, note: "mild_note" },
+        { track: "severe", takes: 6 },
+      ],
+      zero: { out: "down", conditions: ["taken_out"] },
+    },
+    actions: [
+      {
+        id: "attack",
+        label: "Attack",
+        group: "attack",
+        check: { skills: ["fight", "provoke"] },
+        answers: ["defend"],
+        kinds: { provoke: "mental" },
+        win: [{ harm: "margin" }],
+        tie: [{ to: "actor", opening: { label: "Boost", kind: "boost", free: 1, fleeting: true, on: "place" } }],
+      },
+      {
+        id: "advantage",
+        label: "Create an advantage",
+        words: "required",
+        check: { skills: ["athletics"] },
+        answers: ["defend"],
+        win: [
+          { bands: ["success"], opening: { free: 1 } },
+          { bands: ["style"], opening: { free: 2 } },
+        ],
+      },
+      { id: "full", label: "Full defense", at: "self", win: [{ to: "actor", next: { bonus: 2, until: "turn", for: "answers" } }] },
+    ],
+    answers: [{ id: "defend", label: "Defend", check: { skills: ["athletics", "will"] }, ties: "tie" }],
+    invoke: { label: "Invoke", bonus: 2, reroll: "Roll again", buy: "invoke", lists: [{ list: "aspects", name: "name" }] },
+    bonuses: [{ list: "stunts", name: "name", skill: "skill", bonus: "bonus" }],
+    pool: 1,
+    concede: { label: "Concede", marks: [{ track: "fate", by: 1 }], perConsequence: true },
+    foes: { grades: [{ id: "fair", label: "Fair", numbers: { any: 1, fight: 2 }, health: { body: 2, mild: 1 }, moves: [{ action: "attack", label: "Sword", skill: "fight" }] }] },
+  },
+});
+{
+  const definition = make(sum() as never);
+  const lists = { aspects: [{ name: "Last of the watch" }], stunts: [{ name: "Heavy hand", skill: "Fight", bonus: 2 }] };
+  const start = table(definition, ["fair", "fair"], 11, lists);
+  const look = cyaView(start.provider, start.state);
+  assert.ok(look.actions.find((one) => one.id === "attack")!.extras!.some((one) => one.label === "Heavy hand"));
+  assert.equal(look.units.find((one) => one.id === "foe2")!.name, "Fair 2");
+
+  // An aspect that was made carries its free uses, and conceding pays.
+  let made: CyaState | null = null;
+  for (let seed = 1; seed < 40 && !made; seed++) {
+    const one = table(definition, ["fair"], seed, lists);
+    const done = commandCya(one.provider, one.state, { type: "act", unit: "ada", action: "advantage", targets: ["foe1"], words: "Sand in the eyes" });
+    if (done.ok && done.state.openings.some((each) => each.label === "Sand in the eyes" && each.on === "foe1" && (each.free?.party ?? 0) > 0))
+      made = done.state;
+  }
+  assert.ok(made, "an aspect is made");
+  const conceding = commandCya(start.provider, start.state, { type: "act", unit: look.turn!.unit, action: "concede" });
+  assert.ok(conceding.ok);
+  const gone = conceding.state.units.find((one) => one.id === look.turn!.unit)!;
+  assert.equal(gone.out, "conceded");
+  assert.equal(readRulesetLive(definition, start.build, fighterData(gone).live as never).tracks.find((one) => one.id === "fate")!.value, 4);
+
+  const asked = new Set<string>();
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 60; seed++) {
+    const one = table(definition, ["fair", "fair"], seed, lists);
+    const end = playOut(one, (view) => {
+      if (view.asking) asked.add(view.asking.kind);
+      if (view.asking?.kind === "spend") return { option: view.asking.options[1]?.id };
+      return seed % 3 === 0 ? { action: "advantage" } : {};
+    });
+    codes(end).forEach((code) => seen.add(code));
+    for (const unit of end.units.filter((each) => each.side === "party")) {
+      const live = readRulesetLive(definition, one.build, fighterData(unit).live as never);
+      for (const track of live.tracks) assert.ok(track.value >= track.min && track.value <= track.max);
+      if (live.tracks.find((track) => track.id === "mild")!.value) assert.ok(live.text.find((text) => text.id === "mild_note")!.value);
+      if (unit.out === "down") assert.ok(live.conditions[0]!.active);
+    }
+  }
+  assert.deepEqual([...asked].sort(), ["answer", "choice", "harm", "spend"]);
+  for (const code of ["consequence", "spends", "invokes", "opening", "ties", "out_down"]) assert.ok(seen.has(code), `${code} in ${[...seen].join(" ")}`);
+}
+
+// ── A pool that keeps the highest: no health, a danger to get past, and what the dark dice take ──
+const pool = (): Doc => ({
+  resolution: {
+    kind: "dice-highest",
+    die: { sides: 6 },
+    pool: { min: 0, max: 10 },
+    keep: 1,
+    zeroDice: "fail",
+    dark: { label: "Dark", max: 6, outcome: "light" },
+    situationalDice: { min: 0, max: 5 },
+    difficultyLadder: [{ label: "Risk", dc: 4 }],
+    outcomes: {
+      by: "total",
+      tiers: [
+        { id: "clean", label: "Clean", atLeast: 6, success: true },
+        { id: "cost", label: "At a cost", atLeast: 4, success: true },
+        { id: "worse", label: "Worse" },
+      ],
+    },
+    marks: [{ on: ["dark-highest"], track: "ruin" }],
+  },
+  abilities: { risk: 1 },
+  live: { tracks: [{ id: "ruin", label: "Ruin", min: 0, max: 6, default: 1 }], conditions: [{ id: "lost", label: "Lost" }] },
+  cya: {
+    health: { how: "steps", label: "Danger" },
+    shows: ["ruin"],
+    actions: [
+      {
+        id: "face",
+        label: "Face it",
+        group: "attack",
+        check: { skills: ["risk"] },
+        extras: [
+          { id: "bargain", label: "A devil's bargain", dice: 1 },
+          { id: "body", label: "Risk mind or body", dark: 1 },
+        ],
+        win: [{ step: 1 }, { bands: ["cost"], say: "It costs them something." }],
+        lose: [{ to: "actor", mark: { track: "ruin", by: 1 } }],
+      },
+    ],
+    spends: [{ id: "more", label: "Risk more", again: { dark: 1 }, times: 3 }],
+    ends: [{ track: "ruin", at: "max", out: "left", conditions: ["lost"] }],
+    foes: { grades: [{ id: "beast", label: "Beast", mind: "alien", numbers: {}, health: 16 }] },
+  },
+});
+{
+  const definition = make(pool() as never);
+  const outs = new Set<string>();
+  for (let seed = 1; seed <= 40; seed++) {
+    const one = table(definition, ["beast"], seed);
+    const end = playOut(one, (view) => (view.asking?.kind === "spend" ? { option: view.asking.options[1]?.id } : {}));
+    outs.add(end.outcome!.kind);
+    for (const unit of end.units.filter((each) => each.out === "left")) {
+      const live = readRulesetLive(definition, one.build, fighterData(unit).live as never);
+      assert.equal(live.tracks[0]!.value, 6);
+      assert.ok(live.conditions[0]!.active);
+    }
+  }
+  assert.ok(outs.has("won") && outs.size > 1, [...outs].join());
+  const start = table(definition, ["beast"], 2);
+  const risked = commandCya(start.provider, start.state, { type: "act", unit: "ada", action: "face", targets: ["foe1"], extras: ["bargain", "body"] });
+  assert.ok(risked.ok);
+  const rolls = (risked.state.asking?.rolls ?? risked.state.log.find((entry) => entry.rolls)!.rolls)!;
+  assert.equal(rolls[0]!.faces.length, 3);
+  assert.equal(rolls[0]!.dark, 1);
+}
+
+// ── What a file may not say ──
+refuses({ shows: ["nope"] }, /Unknown counter/u, sum);
+refuses({ spends: [{ buy: "gold" }] }, /Unknown buy/u, sum);
+refuses({ best: ["great"] }, /Unknown band/u, sum);
+refuses({ zones: undefined }, /no zones/u, under);
+{
+  const doc = sum();
+  doc.cya.foes.grades[0].health = 5;
+  assert.throws(() => make(doc as never), /boxes by track/u);
+}
+console.info("Choose Your Action rulesets: ok");

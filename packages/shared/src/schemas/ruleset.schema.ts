@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { promptSafeText } from "./prompt-safe-text.js";
 import { rulesetCheckBuySchema, rulesetCheckMarkSchema, rulesetTrackEndSchema } from "./ruleset-check-rules.schema.js";
+import { rulesetCyaIssues, rulesetCyaSchema } from "./ruleset-cya.schema.js";
 import { rulesetWorldSchema } from "./ruleset-world.schema.js";
 import { BUILT_IN_GAME_COMBAT_STYLES, GAME_COMBAT_STYLE_ID_PATTERN } from "../types/game.js";
 import { GAME_INVENTORY_MAX_NEW_STACKS, GAME_INVENTORY_MAX_QUANTITY } from "../utils/game-inventory-stacks.js";
@@ -17748,6 +17749,9 @@ const rulesetDefinitionBaseSchema = z
     /** What it asks of the Engine's world map and its clock (Capability API 1.880): hunting, the deadly sun, a
      *  secret to keep, a town's hidden court. Absent when it asks nothing. */
     world: rulesetWorldSchema.optional(),
+    /** Fights without a board (Capability API 1.882): Choose Your Action by this ruleset's own rules. Beside `combat`
+     *  it is one more style; alone it is how the ruleset fights. */
+    cya: rulesetCyaSchema.optional(),
     gm: gmSchema,
     /** The ruleset's full rules reference for the Game Master, in the cached system prompt. */
     gmReference: promptSafeText(16000).optional(),
@@ -19579,6 +19583,33 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
               issue(at("feeding", "low"), `"${value}" is not one of the values of "${state.id}"`);
       }
     }
+  }
+
+  // Choose Your Action (1.882): the same, and its dice are ones the Engine can hold against each other.
+  if (def.cya) {
+    if (def.resolution.kind === "symbol-pool") issue(["cya"], "Choose Your Action cannot read a symbol pool yet");
+    const idsOf = (list: ReadonlyArray<{ id: string }>) => new Set(list.map((one) => one.id));
+    rulesetCyaIssues(
+      def.cya,
+      {
+        habitats: RULESET_WILD_HABITATS,
+        skills: idsOf(sheet.skills),
+        saves: idsOf(sheet.saves),
+        abilities: idsOf(sheet.abilities),
+        derived: idsOf(sheet.derived),
+        fields: idsOf(sheet.fields),
+        tracks: idsOf(sheet.live.tracks),
+        pools: idsOf(sheet.live.pools),
+        lists: idsOf(sheet.lists),
+        conditions: idsOf(sheet.live.conditions),
+        bands: idsOf(def.resolution.outcomes?.tiers ?? []),
+        buys: idsOf(def.resolution.buys ?? []),
+        steps: new Set("difficultyLadder" in def.resolution ? def.resolution.difficultyLadder?.map((s) => s.label) : []),
+        states: new Map(sheet.live.states.map((state) => [state.id, state.values])),
+        columns: new Map(sheet.lists.map((list) => [list.id, idsOf(list.columns)])),
+      },
+      issue,
+    );
   }
 
   def.rests.forEach((rest, restIndex) => {

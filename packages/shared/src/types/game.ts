@@ -28,7 +28,7 @@ export type GameGmMode = "standalone" | "character";
  * - `tactical`: Fire Emblem / FFT style grid battle (tactical-combat feature engine).
  * - `narrated`: no battle screen; the Game Master tells the fight in the story.
  */
-export const BUILT_IN_GAME_COMBAT_STYLES = ["classic", "tactical", "narrated"] as const;
+export const BUILT_IN_GAME_COMBAT_STYLES = ["classic", "tactical", "cya", "narrated"] as const;
 export type BuiltInGameCombatStyle = (typeof BUILT_IN_GAME_COMBAT_STYLES)[number];
 
 /**

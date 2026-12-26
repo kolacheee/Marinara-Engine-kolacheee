@@ -1,0 +1,1611 @@
+// Choose Your Action by a tabletop ruleset's own rules (Capability API 1.882): its `cya` block played on its own sheets.
+// An action goes through the same steps whichever system it is: what is done and with what, how it is answered, the
+// dice, what is spent on them, what comes of it, and how harm is taken. Between any two of them somebody may have to
+// decide, so what is still to be done waits in the state (`data.flow` and `data.todo`).
+import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import type {
+  RulesetCya,
+  RulesetCyaAction,
+  RulesetCyaCheck,
+  RulesetCyaEffect,
+  RulesetCyaMark,
+  RulesetCyaMove,
+  RulesetCyaZero,
+} from "../../schemas/ruleset-cya.schema.js";
+import { cyaFoesOf, cyaIn, cyaTakeOut, cyaUseOpening } from "../cya-combat/engine.js";
+import type {
+  CyaAction,
+  CyaContext,
+  CyaOpening,
+  CyaOption,
+  CyaProvider,
+  CyaState,
+  CyaUnit,
+} from "../cya-combat/types.js";
+import { rulesetCheckMarks } from "../rulesets/check-rules.js";
+import {
+  CyaFighters,
+  cyaDistance,
+  cyaStepAway,
+  cyaStepTo,
+  fighterData,
+  type CyaArm,
+  type CyaCheckOf,
+  type CyaSheet,
+} from "./fighters.js";
+import {
+  contestCya,
+  cyaAsCheck,
+  cyaBand,
+  cyaChance,
+  cyaRank,
+  cyaRollCard,
+  readCyaThrow,
+  throwCya,
+  type CyaContest,
+  type CyaThrow,
+} from "./throws.js";
+
+export const CYA_RULESET_PROVIDER = "ruleset";
+
+type Built = "reload" | "clear" | "concede" | "run";
+
+/** Something in a menu, with what it means. */
+interface Offer {
+  menu: CyaAction;
+  def: RulesetCyaAction;
+  arm?: CyaArm;
+  move?: RulesetCyaMove;
+  place?: string;
+  built?: Built;
+}
+
+/** The action being played. */
+interface Flow {
+  actor: string;
+  target?: string;
+  def: RulesetCyaAction;
+  arm?: CyaArm;
+  move?: RulesetCyaMove;
+  name: string;
+  extras: string[];
+  words?: string;
+  opening?: string;
+  zone?: string;
+  choice?: CyaCheckOf;
+  /** Added to the roll by the stunt that was picked. */
+  stunt?: { label: string; bonus: number };
+  answer?: string;
+  with?: CyaCheckOf;
+  /** Shots still to come after this one. */
+  more: number;
+  a?: CyaThrow;
+  d?: CyaThrow;
+  /** Bonus dice and numbers known only once it was answered. */
+  dice: number;
+  /** What was already paid for on this roll, and who has said no to more. */
+  paid: string[];
+  passed: string[];
+}
+
+type Job =
+  | { do: "choose" | "answer" | "throw" | "spend" | "settle" | "next" }
+  | { do: "effects"; effects: RulesetCyaEffect[]; self: string; other?: string; band?: string; margin: number; own: boolean }
+  | { do: "harm"; unit: string; by: string; amount: number; kind?: string; pierces?: boolean; name: string };
+
+interface Notes {
+  flow?: Flow | null;
+  todo?: Job[];
+  /** Points the foes may spend. */
+  pool?: number;
+  openings?: number;
+  chase?: { side: "party" | "foe"; hazards: Record<string, string>; speed: Record<string, number> };
+  asked?: number;
+}
+const notes = (state: CyaState): Notes => (state.data ??= {}) as Notes;
+
+const add = (one = 0, other = 0) => one + other;
+
+export class RulesetCyaProvider implements CyaProvider {
+  readonly id = CYA_RULESET_PROVIDER;
+  readonly fighters: CyaFighters;
+  constructor(
+    readonly definition: RulesetDefinition,
+    readonly cya: RulesetCya,
+    sheets: Readonly<Record<string, CyaSheet>>,
+  ) {
+    this.fighters = new CyaFighters(definition, cya, sheets);
+  }
+
+  // ── The round ──
+
+  order(ctx: CyaContext): string[] {
+    const { state } = ctx;
+    if (state.round === 1 && this.cya.pool)
+      notes(state).pool = this.cya.pool * state.units.filter((unit) => unit.side === "party").length;
+    for (const unit of state.units) {
+      fighterData(unit).answered = 0;
+      this.fighters.refresh(unit);
+    }
+    if (this.cya.dread) this.look(ctx);
+    const { order } = this.cya;
+    const units = state.units.filter((unit) => !unit.out || unit.side === "party");
+    if (order === "party-first")
+      return [...units.filter((one) => one.side === "party"), ...units.filter((one) => one.side === "foe")].map(
+        (one) => one.id,
+      );
+    const by = new Map(
+      units.map((unit) => [
+        unit.id,
+        this.fighters.value(unit, order.by) + (order.ready && this.ranged(unit) ? order.ready : 0),
+      ]),
+    );
+    return units
+      .map((unit, at) => ({ unit, at }))
+      .sort(
+        (a, b) =>
+          by.get(b.unit.id)! - by.get(a.unit.id)! ||
+          Number(b.unit.side === "party") - Number(a.unit.side === "party") ||
+          a.at - b.at,
+      )
+      .map(({ unit }) => unit.id);
+  }
+
+  private ranged(unit: CyaUnit): boolean {
+    const { foe } = fighterData(unit);
+    return foe
+      ? foe.moves.some((move) => move.range !== undefined)
+      : this.fighters.arms(unit).some((arm) => arm.range !== undefined);
+  }
+
+  begin(ctx: CyaContext, unit: CyaUnit) {
+    const { state } = ctx;
+    const data = fighterData(unit);
+    data.leans = data.leans?.filter((lean) => lean.until !== "turn");
+    if (data.lost) {
+      data.lost -= 1;
+      ctx.log({ actor: unit.id, code: "loses_turn", tone: "plain" });
+      return null;
+    }
+    if (data.bout) {
+      if (state.round > data.bout.until) {
+        data.bout = undefined;
+        ctx.log({ actor: unit.id, code: "comes_round", tone: "good" });
+        this.fighters.refresh(unit);
+      } else {
+        ctx.log({ actor: unit.id, code: `bout_${data.bout.does}`, tone: "bad" });
+        if (data.bout.does === "flees") {
+          const foe = cyaFoesOf(state, unit)[0];
+          const away = cyaStepAway(state, unit.at, foe?.at);
+          if (away) this.moveTo(ctx, unit, away);
+        }
+        return null;
+      }
+    }
+    const helpless = this.fighters.traits(unit).find((one) => one.helpless);
+    if (helpless) {
+      ctx.log({ actor: unit.id, code: "helpless", values: { condition: helpless.label }, tone: "bad" });
+      return null;
+    }
+    if (unit.side === "foe" && this.breaks(ctx, unit)) return null;
+    const { chase } = notes(state);
+    if (chase) {
+      const speeds = cyaIn(state).map((one) => this.speed(ctx, one));
+      return { main: 1 + Math.min(4, this.speed(ctx, unit) - Math.min(...speeds)), bonus: 0 };
+    }
+    return { main: data.foe?.attacks ?? this.cya.turn?.main ?? 1, bonus: this.cya.turn?.bonus ?? 0 };
+  }
+
+  /** Whether a foe has had enough: a beast or a person who is nearly done for, or left alone. */
+  private breaks(ctx: CyaContext, unit: CyaUnit): boolean {
+    const mind = fighterData(unit).foe?.mind ?? "mindless";
+    if (mind === "mindless" || mind === "alien" || this.cya.health.how === "steps") return false;
+    const part = this.fighters.part(unit);
+    const alone =
+      cyaIn(ctx.state, "foe").length === 1 && ctx.state.units.filter((one) => one.side === "foe").length > 2;
+    const low = part <= (mind === "leader" ? 0.15 : 0.3);
+    if (!low && !(alone && part < 0.7)) return false;
+    if (ctx.roll(100) > 35) return false;
+    const near = cyaFoesOf(ctx.state, unit).some((one) => cyaDistance(ctx.state, unit.at, one.at) === 0);
+    cyaTakeOut(ctx, unit, mind === "beast" || !near || ctx.roll(2) === 1 ? "fled" : "yielded");
+    return true;
+  }
+
+  end(ctx: CyaContext, unit: CyaUnit): void {
+    const data = fighterData(unit);
+    for (const [id, turns] of Object.entries(data.on ?? {})) {
+      if (!turns) continue;
+      if (turns > 1) data.on![id] = turns - 1;
+      else {
+        this.fighters.hold(unit, id, false);
+        ctx.log({ actor: unit.id, code: "condition_off", values: { condition: this.fighters.conditionLabel(id) } });
+      }
+    }
+    this.fighters.refresh(unit);
+  }
+
+  round(ctx: CyaContext): void {
+    const { health } = this.cya;
+    if (health.how !== "pool" || !health.dying) return;
+    for (const unit of ctx.state.units) {
+      if (unit.out !== "dying" || fighterData(unit).steady) continue;
+      if (this.plainCheck(ctx, unit, health.dying).success) continue;
+      unit.out = "dead";
+      for (const one of health.dead ?? []) this.fighters.hold(unit, one, true);
+      ctx.log({ actor: unit.id, code: "out_dead", tone: unit.side === "foe" ? "good" : "bad" });
+      this.fighters.refresh(unit);
+    }
+  }
+
+  // ── What may be done ──
+
+  actions(ctx: CyaContext, unit: CyaUnit): CyaAction[] {
+    return this.offers(ctx, unit).map((offer) => offer.menu);
+  }
+
+  private offers(ctx: CyaContext, unit: CyaUnit): Offer[] {
+    const { state } = ctx;
+    const { cya, fighters } = this;
+    const { foe } = fighterData(unit);
+    const { chase } = notes(state);
+    const offers: Offer[] = [];
+    const usable = (def: RulesetCyaAction) => {
+      const done = fighterData(unit).done?.[def.id] ?? 0;
+      if (def.by && def.by !== unit.side) return false;
+      if (def.times && done >= def.times) return false;
+      if (def.has && !fighters.has(unit, def.has.list, def.has.names)) return false;
+      if (def.needs?.on === "actor" && fighters.holds(unit, def.needs.condition) === !!def.needs.not) return false;
+      if (chase && (def.at === "zone" || def.win?.some((one) => one.chase || (one.out && one.to !== "target"))))
+        return false;
+      return true;
+    };
+    const offer = (def: RulesetCyaAction, over: Partial<Offer> & { key?: string; label?: string }) => {
+      const targets = this.targets(ctx, unit, def, over.arm);
+      if (def.at !== "nobody" && def.at !== "self" && !targets.length) return;
+      const off = def.cost?.find((cost) => !this.affords(unit, cost));
+      const choices = def.check ? fighters.choices(unit, def.check, over.arm) : [];
+      const best = choices[0];
+      const extras = this.extras(unit, def, choices, over.arm);
+      offers.push({
+        def,
+        ...(over.arm ? { arm: over.arm } : {}),
+        ...(over.move ? { move: over.move } : {}),
+        ...(over.place ? { place: over.place } : {}),
+        ...(over.built ? { built: over.built } : {}),
+        menu: {
+          id: over.key ?? def.id,
+          label: over.label ?? def.label,
+          group: def.group,
+          uses: def.uses,
+          ...(def.text ? { text: def.text } : {}),
+          ...(def.cost ? { cost: def.cost.map((cost) => this.price(cost)).join(", ") } : {}),
+          ...(best ? { chance: `${best.label} ${cyaChance(this.definition, best.value)}` } : {}),
+          ...(off ? { off: "cost" } : {}),
+          ...(def.at === "nobody" || def.at === "self" ? {} : { targets: { ids: targets, min: 1, max: 1 } }),
+          ...(extras.length ? { extras } : {}),
+          ...(def.words ? { words: def.words } : {}),
+        },
+      });
+    };
+
+    if (foe) {
+      foe.moves.forEach((move, at) => {
+        const def = cya.actions.find((one) => one.id === move.action);
+        if (!def || (move.times && (fighterData(unit).done?.[`move${at}`] ?? 0) >= move.times)) return;
+        const made: RulesetCyaAction = {
+          ...def,
+          ...(move.text ? { text: move.text } : {}),
+          ...(move.also ? { win: [...(def.win ?? []), ...move.also] } : {}),
+        };
+        const arm: CyaArm = {
+          id: `move${at}`,
+          label: move.label,
+          skill: move.skill ?? def.check?.skills?.[0] ?? cya.weapons?.bare.skill ?? "any",
+          damage: move.damage ?? cya.weapons?.bare.damage ?? "margin",
+          ...(move.range !== undefined ? { range: move.range } : {}),
+          ...(move.impales ? { impales: true as const } : {}),
+          ...(move.pierces ? { pierces: true as const } : {}),
+          ...(move.kind ? { kind: move.kind } : {}),
+        };
+        if (move.skill && made.check) made.check = { skills: [move.skill], ...(made.check.bonus ? { bonus: made.check.bonus } : {}) };
+        offer(made, { key: arm.id, label: move.label, arm, move });
+      });
+      for (const def of cya.actions)
+        if (def.at === "zone" && !def.check && usable(def) && !this.held(unit)) offer(def, {});
+    } else {
+      const arms = fighters.arms(unit);
+      for (const def of cya.actions) {
+        if (!usable(def) || (def.at === "zone" && this.held(unit))) continue;
+        if (!def.check?.weapon && !def.weapon) {
+          offer(def, {});
+          continue;
+        }
+        for (const arm of arms) {
+          const far = arm.range !== undefined;
+          if (def.weapon && def.weapon !== "any" && (def.weapon === "ranged") !== far) continue;
+          if (this.stuck(unit, arm)) continue;
+          offer(def, { key: `${def.id}~${arm.id}`, label: `${def.label}: ${arm.label}`, arm });
+        }
+      }
+      for (const arm of arms) this.tend(unit, arm, offer);
+      for (const kind of new Set(state.openings.filter((one) => !one.hidden && !one.on).map((one) => one.kind))) {
+        const def = cya.places?.[kind];
+        const here = state.openings.filter((one) => one.kind === kind && !one.hidden && !one.on && this.near(unit, one));
+        if (!def || !here.length || !usable(def)) continue;
+        for (const one of here) offer({ ...def, group: "opening" }, { key: `place~${one.id}`, label: `${def.label}: ${one.label}`, place: one.id });
+      }
+      if (cya.concede)
+        offer(
+          { id: "concede", label: cya.concede.label, text: cya.concede.text, group: "leave", uses: "free", at: "nobody" },
+          { built: "concede" },
+        );
+    }
+    if (chase && cya.chase)
+      offer(
+        { id: "run", label: cya.chase.run.label, text: cya.chase.run.text, group: "act", uses: "main", at: "nobody" },
+        { built: "run" },
+      );
+    return offers;
+  }
+
+  private tend(unit: CyaUnit, arm: CyaArm, offer: (def: RulesetCyaAction, over: Partial<Offer> & { key: string; label: string }) => void) {
+    const { weapons } = this.cya;
+    const data = fighterData(unit);
+    const jammed = data.jammed?.includes(arm.id);
+    const left = data.shots?.[arm.id] ?? arm.shots;
+    const plain = { group: "act" as const, uses: "main" as const, at: "nobody" as const };
+    if (jammed && weapons?.clear)
+      offer(
+        { id: "clear", ...plain, ...weapons.clear },
+        { key: `clear~${arm.id}`, label: `${weapons.clear.label}: ${arm.label}`, arm, built: "clear" },
+      );
+    else if (arm.shots && left! < arm.shots && weapons?.reload)
+      offer(
+        { id: "reload", ...plain, label: weapons.reload.label, text: weapons.reload.text },
+        { key: `reload~${arm.id}`, label: `${weapons.reload.label}: ${arm.label}`, arm, built: "reload" },
+      );
+  }
+
+  private stuck(unit: CyaUnit, arm: CyaArm): boolean {
+    const data = fighterData(unit);
+    return !!data.jammed?.includes(arm.id) || (!!arm.shots && (data.shots?.[arm.id] ?? arm.shots) <= 0);
+  }
+
+  private held(unit: CyaUnit): boolean {
+    return this.fighters.traits(unit).some((one) => one.held || one.helpless);
+  }
+
+  private near(unit: CyaUnit, opening: CyaOpening): boolean {
+    return !opening.at || !unit.at || opening.at === unit.at;
+  }
+
+  /** How far a weapon has to reach: the ladder step it takes, or null when it cannot. */
+  private step(state: CyaState, unit: CyaUnit, other: CyaUnit, reach: number): number | null {
+    const away = cyaDistance(state, unit.at, other.at);
+    if (away <= reach) return 0;
+    const steps = this.cya.range?.steps ?? [];
+    for (let at = 1; at <= steps.length; at++) if (away <= Math.max(1, reach) * 2 ** at) return at;
+    return null;
+  }
+
+  private targets(ctx: CyaContext, unit: CyaUnit, def: RulesetCyaAction, arm?: CyaArm): string[] {
+    const { state } = ctx;
+    if (def.at === "zone") {
+      const here = state.zones.find((one) => one.id === unit.at);
+      return (here?.next ?? state.zones.map((one) => one.id)).filter((id) => id !== unit.at);
+    }
+    if (def.at === "opening")
+      return state.openings.filter((one) => !one.hidden && (one.at === undefined || this.near(unit, one))).map((one) => one.id);
+    if (def.at === "nobody" || def.at === "self") return [];
+    const side = state.units.filter((one) =>
+      def.at === "anyone"
+        ? one !== unit
+        : def.at === "ally"
+          ? one.side === unit.side && (def.fallen ? one !== unit : true)
+          : one.side !== unit.side,
+    );
+    return side
+      .filter((one) => (def.fallen ? one.out === "down" || one.out === "dying" : !one.out))
+      .filter((one) => {
+        const reach = arm && (def.check?.weapon || def.weapon || arm.range !== undefined) ? (arm.range ?? 0) : (def.reach ?? 0);
+        if (this.step(state, unit, one, reach) === null) return false;
+        if (arm?.range === undefined && cyaDistance(state, unit.at, one.at) > reach) return false;
+        if (def.needs && def.needs.on !== "actor" && this.fighters.holds(one, def.needs.condition) === !!def.needs.not)
+          return false;
+        return !def.versus || this.bulk(unit, one, def) < def.versus.most;
+      })
+      .map((one) => one.id);
+  }
+
+  private bulk(unit: CyaUnit, other: CyaUnit, def: RulesetCyaAction): number {
+    if (!def.versus) return 0;
+    return Math.max(0, this.fighters.value(other, def.versus.number) - this.fighters.value(unit, def.versus.number));
+  }
+
+  private stunts(unit: CyaUnit) {
+    return (this.cya.bonuses ?? []).flatMap((from, list) =>
+      this.fighters.rows(unit, from.list).flatMap((row, at) => {
+        const skill = this.fighters.skillNamed(row[from.skill]);
+        const bonus = Number(row[from.bonus]);
+        const label = String(row[from.name] ?? "").trim();
+        if (!skill || !bonus || !label) return [];
+        return [{ id: `stunt~${list}~${at}`, skill, bonus, label, text: from.text ? String(row[from.text] ?? "") : "" }];
+      }),
+    );
+  }
+
+  private extras(unit: CyaUnit, def: RulesetCyaAction, choices: CyaCheckOf[], arm?: CyaArm): CyaOption[] {
+    const extras: CyaOption[] = (def.extras ?? [])
+      .filter((one) => one.when === undefined || this.fighters.value(unit, one.when) > 0)
+      .map((one) => ({
+        id: one.id,
+        label: one.label,
+        ...(one.text ? { text: one.text } : {}),
+        ...(one.cost ? { cost: this.price(one.cost) } : {}),
+        ...(one.cost && !this.affords(unit, one.cost) ? { off: "cost" } : {}),
+      }));
+    for (const stunt of def.check ? this.stunts(unit) : [])
+      if (choices.some((one) => one.type === "skill" && one.id === stunt.skill))
+        extras.push({
+          id: stunt.id,
+          label: stunt.label,
+          ...(stunt.text ? { text: stunt.text } : {}),
+          chance: `${this.fighters.label("skill", stunt.skill)} +${stunt.bonus}`,
+        });
+    const left = arm?.shots ? (fighterData(unit).shots?.[arm.id] ?? arm.shots) : (arm?.volley ?? 1);
+    if (def.check?.weapon && arm?.volley && this.cya.weapons?.volley)
+      for (let shots = 2; shots <= Math.min(arm.volley, left); shots++)
+        extras.push({ id: `volley~${shots}`, label: `${this.cya.weapons.volley} ×${shots}` });
+    return extras;
+  }
+
+  private counter(cost: RulesetCyaMark): string {
+    const { tracks, pools } = this.definition.sheet.live;
+    const id = cost.track ?? cost.pool!;
+    return (cost.track ? tracks : pools).find((one) => one.id === id)?.label ?? id;
+  }
+  private price(cost: RulesetCyaMark): string {
+    return `${this.counter(cost)} ${cost.by < 0 ? "−" : "+"}${Math.abs(cost.by)}`;
+  }
+  private affords(unit: CyaUnit, cost: RulesetCyaMark): boolean {
+    const live = this.fighters.live(unit);
+    if (!live || cost.by >= 0) return true;
+    if (cost.pool) return (live.pools.find((one) => one.key === cost.pool)?.value ?? 0) + cost.by >= 0;
+    const track = live.tracks.find((one) => one.id === cost.track);
+    return !!track && track.value + cost.by >= track.min;
+  }
+
+  /** Moves a counter on a sheet, and what comes of one at its end. */
+  private mark(ctx: CyaContext, unit: CyaUnit, mark: RulesetCyaMark, quiet = false): void {
+    if (!mark.by || !this.fighters.live(unit)) return;
+    if (mark.pool)
+      this.fighters.sheet(unit, { op: mark.by < 0 ? "spend" : "restore", pool: mark.pool, amount: Math.abs(mark.by) });
+    else this.fighters.sheet(unit, { op: "track", track: mark.track!, by: mark.by });
+    this.fighters.refresh(unit);
+    if (!quiet)
+      ctx.log({ actor: unit.id, code: "marks", values: { counter: this.counter(mark), by: `${mark.by > 0 ? "+" : "−"}${Math.abs(mark.by)}` } });
+    for (const end of this.cya.ends) {
+      if (end.track !== mark.track || unit.out) continue;
+      const at = this.fighters.live(unit)!.tracks.find((one) => one.id === end.track);
+      if (!at || (end.at === "max" ? at.value < at.max : at.value > at.min)) continue;
+      this.fall(ctx, unit, end);
+    }
+  }
+
+  /** Takes somebody out with what the ruleset writes on them for it. */
+  private fall(ctx: CyaContext, unit: CyaUnit, how: Omit<RulesetCyaZero, "out"> & { out: NonNullable<CyaUnit["out"]> }): void {
+    for (const id of how.conditions ?? []) this.fighters.hold(unit, id, true);
+    for (const [state, value] of Object.entries(how.states ?? {}))
+      this.fighters.sheet(unit, { op: "state", state, value });
+    if (how.out === "dead" && this.cya.health.how === "pool")
+      for (const id of this.cya.health.dead ?? []) this.fighters.hold(unit, id, true);
+    this.fighters.refresh(unit);
+    cyaTakeOut(ctx, unit, how.out);
+  }
+
+  // ── Who does what by themselves ──
+
+  choose(ctx: CyaContext, unit: CyaUnit, actions: CyaAction[]) {
+    const { state } = ctx;
+    const offers = new Map(this.offers(ctx, unit).map((offer) => [offer.menu.id, offer]));
+    const open = actions.filter((one) => !one.off && offers.has(one.id));
+    const enemies = cyaFoesOf(state, unit);
+    if (!enemies.length) return null;
+    const { chase } = notes(state);
+    const hits = open.filter((one) => one.group === "attack" && one.targets?.ids.length);
+    const run = open.find((one) => one.id === "run");
+    if (chase && run && (chase.side === unit.side || !hits.length)) return { action: "run" };
+    const moves = hits.length ? hits : open.filter((one) => /^move\d/u.test(one.id));
+    if (moves.length) {
+      const weight = (one: CyaAction) =>
+        offers.get(one.id)!.move?.weight ?? Math.max(1, this.worth(unit, offers.get(one.id)!));
+      const picked = unit.side === "foe" ? drawBy(ctx, moves, weight) : [...moves].sort((a, b) => weight(b) - weight(a))[0]!;
+      const ids = picked.targets?.ids ?? [];
+      const target =
+        unit.side === "foe"
+          ? ids[ctx.roll(ids.length || 1) - 1]
+          : [...ids].sort((a, b) => this.fighters.part(ctx.unit(a)!) - this.fighters.part(ctx.unit(b)!))[0];
+      return { action: picked.id, ...(target ? { targets: [target] } : {}) };
+    }
+    const walk = open.find((one) => offers.get(one.id)!.def.at === "zone");
+    const near = [...enemies].sort(
+      (a, b) => cyaDistance(state, unit.at, a.at) - cyaDistance(state, unit.at, b.at),
+    )[0]!;
+    const to = walk && cyaStepTo(state, unit.at, near.at);
+    if (walk && to && walk.targets?.ids.includes(to)) return { action: walk.id, targets: [to] };
+    return null;
+  }
+
+  private worth(unit: CyaUnit, offer: Offer): number {
+    const check = offer.def.check;
+    const value = check ? (this.fighters.choices(unit, check, offer.arm)[0]?.value ?? 0) : 0;
+    const hurts = offer.def.win?.find((one) => one.harm !== undefined)?.harm;
+    const amount = hurts === "weapon" ? (offer.arm?.damage ?? "1") : (hurts ?? "0");
+    const most = this.fighters.reads(amount) ? this.fighters.amount(unit, amount, 2, (sides) => (sides + 1) / 2).total : 1;
+    return Math.max(0, value) * Math.max(0.1, most);
+  }
+
+  decide(_ctx: CyaContext, asking: { kind: string; memo?: Record<string, unknown> }, options: CyaOption[]): string {
+    const best = asking.memo?.best;
+    if (typeof best === "string" && options.some((one) => one.id === best)) return best;
+    return options[0]!.id;
+  }
+
+  // ── An action, step by step ──
+
+  act(ctx: CyaContext, unit: CyaUnit, action: CyaAction, pick: { targets?: string[]; extras?: string[]; words?: string }): void {
+    const offer = this.offers(ctx, unit).find((one) => one.menu.id === action.id);
+    if (!offer) return;
+    const { state } = ctx;
+    const data = fighterData(unit);
+    const key = offer.move ? offer.menu.id : offer.def.id;
+    data.done = { ...data.done, [key]: add(data.done?.[key], 1) };
+    for (const cost of offer.def.cost ?? []) this.mark(ctx, unit, cost);
+    if (offer.built) return this.built(ctx, unit, offer);
+    if (offer.def.stakes && this.cya.dread)
+      this.shaken(ctx, unit, this.plainCheck(ctx, unit, { saves: [this.cya.dread.save] }, offer.def.stakes).lost);
+    const aimed = pick.targets?.[0];
+    const extras = pick.extras ?? [];
+    for (const one of offer.def.extras ?? []) if (one.cost && extras.includes(one.id)) this.mark(ctx, unit, one.cost);
+    const shots = Math.max(1, ...extras.filter((id) => id.startsWith("volley~")).map((id) => Number(id.slice(7))));
+    const flow: Flow = {
+      actor: unit.id,
+      def: offer.def,
+      name: offer.move?.label ?? (offer.arm && offer.def.check?.weapon ? offer.arm.label : offer.def.label),
+      extras,
+      more: shots - 1,
+      dice: shots > 1 ? -1 : 0,
+      paid: [],
+      passed: [],
+      ...(offer.arm ? { arm: offer.arm } : {}),
+      ...(offer.move ? { move: offer.move } : {}),
+      ...(offer.place ? { opening: offer.place } : {}),
+      ...(pick.words ? { words: pick.words } : {}),
+      ...(offer.def.at === "self" ? { target: unit.id } : {}),
+      ...(aimed && offer.def.at === "zone" ? { zone: aimed } : {}),
+      ...(aimed && offer.def.at === "opening" ? { opening: aimed } : {}),
+      ...(aimed && offer.def.at !== "zone" && offer.def.at !== "opening" ? { target: aimed } : {}),
+    };
+    if (flow.opening && offer.def.at === "opening") {
+      const on = state.openings.find((one) => one.id === flow.opening)?.on;
+      if (on) flow.target = on;
+    }
+    if (offer.place) cyaUseOpening(state, offer.place, unit.side);
+    const stunt = this.stunts(unit).find((one) => extras.includes(one.id));
+    if (stunt) {
+      flow.stunt = { label: stunt.label, bonus: stunt.bonus };
+      const value = this.fighters.choices(unit, { skills: [stunt.skill], bonus: offer.def.check?.bonus })[0]!;
+      flow.choice = value;
+    }
+    ctx.log({
+      actor: unit.id,
+      ...(flow.target && flow.target !== unit.id ? { target: flow.target } : {}),
+      code: flow.words ? "does_so" : "does",
+      values: { action: offer.menu.label, ...(flow.words ? { words: flow.words } : {}) },
+    });
+    if (offer.def.at === "zone" && !offer.def.check && !offer.def.win) return this.moveTo(ctx, unit, aimed!);
+    const all = notes(state);
+    all.flow = flow;
+    all.todo = [{ do: "choose" }];
+    this.go(ctx);
+  }
+
+  private built(ctx: CyaContext, unit: CyaUnit, offer: Offer): void {
+    const data = fighterData(unit);
+    const { cya } = this;
+    if (offer.built === "concede") return this.concede(ctx, unit);
+    if (offer.built === "run") return this.run(ctx, unit);
+    const arm = offer.arm!;
+    if (offer.built === "clear") {
+      const check = cya.weapons?.clear?.check;
+      if (check && !this.plainCheck(ctx, unit, check).success) return;
+      data.jammed = data.jammed?.filter((id) => id !== arm.id);
+      ctx.log({ actor: unit.id, code: "clears", values: { weapon: arm.label }, tone: "good" });
+      return;
+    }
+    const left = data.shots?.[arm.id] ?? arm.shots!;
+    const now = Math.min(arm.shots!, left + (cya.weapons?.reload?.shots ?? arm.shots!));
+    data.shots = { ...data.shots, [arm.id]: now };
+    ctx.log({ actor: unit.id, code: "reloads", values: { weapon: arm.label, shots: now } });
+  }
+
+  private concede(ctx: CyaContext, unit: CyaUnit): void {
+    const { concede } = this.cya;
+    if (!concede) return;
+    const times = 1 + (concede.perConsequence ? (fighterData(unit).consequences ?? 0) : 0);
+    for (const one of concede.marks) this.mark(ctx, unit, { ...one, by: one.by * times });
+    this.fall(ctx, unit, { out: "conceded", conditions: concede.conditions });
+  }
+
+  /** A check nobody answers and nothing is spent on: staying awake, holding on, getting over a wall. */
+  private plainCheck(ctx: CyaContext, unit: CyaUnit, check: RulesetCyaCheck, stakes?: string): CyaThrow & { lost: number } {
+    const of = this.fighters.choices(unit, check)[0]!;
+    const own = this.lean(unit, "any");
+    const thrown = throwCya(
+      this.definition,
+      { label: of.label, value: of.value, isSave: of.type === "save", dice: own.dice, bonus: own.bonus },
+      ctx.roll,
+    );
+    const good = (unit.side === "party") === thrown.success;
+    ctx.log({
+      actor: unit.id,
+      code: "checks",
+      values: { check: of.label },
+      rolls: [cyaRollCard(this.definition, unit.id, thrown, thrown.success)],
+      tone: good ? "good" : "bad",
+    });
+    return { ...thrown, lost: this.marked(ctx, unit, of, thrown, stakes) };
+  }
+
+  /** What the ruleset marks for a roll by itself. Returns what was at stake and lost. */
+  private marked(ctx: CyaContext, unit: CyaUnit, of: CyaCheckOf, thrown: CyaThrow, stakes?: string): number {
+    if (!this.fighters.live(unit)) return 0;
+    let lost = 0;
+    for (const { mark, amount } of rulesetCheckMarks(this.definition, of, cyaAsCheck(thrown), stakes, ctx.roll)) {
+      lost = Math.max(lost, amount);
+      this.mark(ctx, unit, {
+        ...(mark.track ? { track: mark.track } : { pool: mark.pool }),
+        by: mark.goes === "down" ? -amount : amount,
+      });
+    }
+    return lost;
+  }
+
+  private lean(unit: CyaUnit, on: "any" | "actions" | "answers", take = true): { bonus: number; dice: number } {
+    const data = fighterData(unit);
+    const sum = { bonus: 0, dice: 0 };
+    for (const lean of data.leans ?? []) {
+      if (lean.for !== "any" && lean.for !== on) continue;
+      sum.bonus += lean.bonus ?? 0;
+      sum.dice += lean.dice ?? 0;
+    }
+    if (take) data.leans = data.leans?.filter((lean) => lean.until === "turn" || (lean.for !== "any" && lean.for !== on));
+    for (const one of this.fighters.traits(unit))
+      for (const part of [one.own, on === "answers" ? one.answers : undefined]) {
+        sum.bonus += part?.bonus ?? 0;
+        sum.dice += part?.dice ?? 0;
+      }
+    return sum;
+  }
+
+  /** Works off what is still to be done, until somebody has to decide. */
+  private go(ctx: CyaContext): void {
+    const all = notes(ctx.state);
+    for (let step = 0; step < 200 && !ctx.state.asking; step++) {
+      const job = all.todo?.shift();
+      if (!job) {
+        all.flow = null;
+        for (const unit of ctx.state.units) this.fighters.refresh(unit);
+        return;
+      }
+      if (job.do === "harm") this.harm(ctx, job);
+      else if (job.do === "effects") this.effects(ctx, job);
+      else if (all.flow) this.steps[job.do](ctx, all.flow);
+    }
+  }
+
+  private readonly steps = {
+    choose: (ctx: CyaContext, flow: Flow) => this.chooseJob(ctx, flow),
+    answer: (ctx: CyaContext, flow: Flow) => this.answerJob(ctx, flow),
+    throw: (ctx: CyaContext, flow: Flow) => this.throwJob(ctx, flow),
+    spend: (ctx: CyaContext, flow: Flow) => this.spendJob(ctx, flow),
+    settle: (ctx: CyaContext, flow: Flow) => this.settleJob(ctx, flow),
+    next: (ctx: CyaContext, flow: Flow) => this.nextJob(ctx, flow),
+  };
+
+  private checksOf(ctx: CyaContext, flow: Flow): CyaCheckOf[] {
+    return flow.def.check ? this.fighters.choices(ctx.unit(flow.actor)!, flow.def.check, flow.arm) : [];
+  }
+
+  private answerJob(ctx: CyaContext, flow: Flow): void {
+    const target = flow.target ? ctx.unit(flow.target) : undefined;
+    const todo = notes(ctx.state).todo!;
+    todo.unshift({ do: "throw" });
+    if (!target || target.id === flow.actor || target.out || !flow.def.answers?.length) return;
+    const data = fighterData(target);
+    if (data.bout || this.fighters.traits(target).some((one) => one.helpless)) return;
+    const far = flow.arm?.range !== undefined;
+    const options: Array<CyaOption & { value: number }> = [];
+    const own = this.lean(target, "answers", false);
+    for (const id of flow.def.answers) {
+      const answer = this.cya.answers.find((one) => one.id === id)!;
+      if (answer.against && (answer.against === "ranged") !== far) continue;
+      if (answer.armed && !this.strikes(target)) continue;
+      const choices = answer.check ? this.fighters.choices(target, answer.check, this.strikes(target)) : [];
+      if (!answer.check) options.push({ id, label: answer.label, value: -1, ...(answer.text ? { text: answer.text } : {}) });
+      for (const one of choices.slice(0, 4))
+        options.push({
+          id: `${id}~${one.type}~${one.id}`,
+          label: choices.length > 1 ? `${answer.label}: ${one.label}` : answer.label,
+          value: one.value,
+          chance: `${one.label} ${cyaChance(this.definition, one.value + own.bonus, own.dice)}`,
+          ...(answer.text ? { text: answer.text } : {}),
+        });
+      for (const stunt of answer.check ? this.stunts(target) : [])
+        if (choices.some((one) => one.type === "skill" && one.id === stunt.skill))
+          options.push({
+            id: `${id}~skill~${stunt.skill}~${stunt.id}`,
+            label: `${answer.label}: ${stunt.label}`,
+            value: choices.find((one) => one.id === stunt.skill)!.value + stunt.bonus,
+            chance: `${this.fighters.label("skill", stunt.skill)} +${stunt.bonus}`,
+            ...(stunt.text ? { text: stunt.text } : {}),
+          });
+    }
+    if (!options.length) return;
+    const best = [...options].sort((a, b) => b.value - a.value)[0]!.id;
+    if (this.cya.concede && target.side === "party")
+      options.push({ id: "concede", label: this.cya.concede.label, value: -9, ...(this.cya.concede.text ? { text: this.cya.concede.text } : {}) });
+    ctx.ask({
+      unit: target.id,
+      kind: flow.move?.warns ? "telegraph" : "answer",
+      code: flow.move?.warns ? "telegraph" : "answer",
+      values: { actor: ctx.unit(flow.actor)!.name, action: flow.name },
+      ...(flow.move?.text && flow.move.warns ? { text: flow.move.text } : {}),
+      options: options.map(({ value: _value, ...option }) => option),
+      memo: { best },
+    });
+  }
+
+  /** What somebody strikes back with: their best weapon for close fighting. */
+  private strikes(unit: CyaUnit): CyaArm | undefined {
+    const { foe } = fighterData(unit);
+    if (foe) {
+      const move = foe.moves.find(
+        (one) => one.range === undefined && this.cya.actions.find((each) => each.id === one.action)?.group === "attack",
+      );
+      if (!move) return undefined;
+      return {
+        id: "back",
+        label: move.label,
+        skill: move.skill ?? this.cya.weapons?.bare.skill ?? "any",
+        damage: move.damage ?? this.cya.weapons?.bare.damage ?? "margin",
+        ...(move.kind ? { kind: move.kind } : {}),
+        ...(move.pierces ? { pierces: true as const } : {}),
+      };
+    }
+    const arms = this.fighters.arms(unit).filter((arm) => arm.range === undefined);
+    const worth = (arm: CyaArm) =>
+      this.fighters.value(unit, { skill: arm.skill }) *
+      Math.max(1, this.fighters.amount(unit, arm.damage, 2, (sides) => (sides + 1) / 2).total);
+    return arms.sort((a, b) => worth(b) - worth(a))[0];
+  }
+
+  private chooseJob(ctx: CyaContext, flow: Flow): void {
+    const unit = ctx.unit(flow.actor)!;
+    const todo = notes(ctx.state).todo!;
+    if (!flow.def.check) {
+      const win: Job = { do: "effects", effects: flow.def.win ?? [], self: unit.id, other: flow.target, margin: 0, own: true };
+      todo.unshift(win);
+      return;
+    }
+    todo.unshift({ do: "answer" });
+    const choices = this.checksOf(ctx, flow);
+    if (flow.choice || choices.length < 2) {
+      flow.choice ??= choices[0];
+      return;
+    }
+    ctx.ask({
+      unit: unit.id,
+      kind: "choice",
+      code: "choice",
+      values: { action: flow.name },
+      options: choices.map((one) => ({
+        id: `${one.type}~${one.id}`,
+        label: one.label,
+        chance: cyaChance(this.definition, one.value),
+      })),
+      memo: { best: `${choices[0]!.type}~${choices[0]!.id}` },
+    });
+  }
+
+  private throwJob(ctx: CyaContext, flow: Flow): void {
+    const { cya, definition, fighters } = this;
+    const { state } = ctx;
+    const actor = ctx.unit(flow.actor)!;
+    const target = flow.target ? ctx.unit(flow.target) : undefined;
+    const of = flow.choice!;
+    const other = target && target !== actor ? target : undefined;
+    const answer = cya.answers.find((one) => one.id === flow.answer);
+    const far = flow.arm?.range !== undefined;
+    let dice = flow.dice;
+    let bonus = flow.stunt?.bonus ?? 0;
+    let divide = 1;
+    let dc = flow.def.dc;
+    const said: string[] = flow.stunt ? [flow.stunt.label] : [];
+    // Diving for cover comes before the shot, and settles nothing but how hard the shot is.
+    if (answer?.first && other) {
+      const thrown = this.answerThrow(ctx, other, flow);
+      if (thrown.success) dice += answer.first.dice;
+      ctx.log({
+        actor: other.id,
+        code: "answers",
+        values: { answer: answer.label },
+        rolls: [cyaRollCard(definition, other.id, thrown, thrown.success)],
+        tone: thrown.success === (other.side === "party") ? "good" : "bad",
+      });
+      this.marked(ctx, other, flow.with!, thrown);
+    } else if (answer?.check && other) flow.d = this.answerThrow(ctx, other, flow);
+    const own = this.lean(actor, "actions");
+    dice += own.dice;
+    bonus += own.bonus;
+    let dark = 0;
+    for (const extra of flow.def.extras ?? [])
+      if (flow.extras.includes(extra.id)) {
+        dice += extra.dice ?? 0;
+        bonus += extra.bonus ?? 0;
+        dark += extra.dark ?? 0;
+        said.push(extra.label);
+      }
+    if (other) {
+      for (const one of fighters.traits(other)) {
+        dice += one.against?.dice ?? 0;
+        bonus += one.against?.bonus ?? 0;
+      }
+      if (flow.def.versus) dice += flow.def.versus.dice * this.bulk(actor, other, flow.def);
+      if (far) {
+        const step = this.step(state, actor, other, flow.arm!.range!) ?? 0;
+        const label = step ? cya.range?.steps[step - 1] : undefined;
+        const ladder = "difficultyLadder" in definition.resolution ? definition.resolution.difficultyLadder : undefined;
+        const rung = ladder?.find((one) => one.label === label) as { dc?: number; divide?: number } | undefined;
+        if (rung?.divide) divide = rung.divide;
+        else if (rung?.dc !== undefined && !flow.d) dc = rung.dc;
+        if (label) said.push(label);
+        const near = cya.range?.near;
+        if (near && cyaDistance(state, actor.at, other.at) <= near.zones && !step) dice += near.dice;
+      } else if (cya.crowded && flow.def.group === "attack") {
+        const data = fighterData(other);
+        const before = (data.answered ?? 0) - (flow.answer ? 1 : 0);
+        if (before >= Math.max(cya.crowded.after, data.foe?.attacks ?? 1)) dice += cya.crowded.dice;
+      }
+      // A weak spot somebody found is used by the first who goes for it.
+      const weak = !cya.invoke && cya.weak && flow.def.group === "attack"
+        ? state.openings.find((one) => one.on === other.id && !one.hidden && (one.free?.[actor.side] ?? one.uses ?? 1) > 0)
+        : undefined;
+      if (weak) {
+        dice += cya.weak!.dice ?? 0;
+        bonus += cya.weak!.bonus ?? 0;
+        said.push(weak.label);
+        this.useUp(state, weak.id, actor.side);
+      }
+    }
+    flow.a = throwCya(
+      definition,
+      { label: of.label, value: of.value, isSave: of.type === "save", dice, bonus, dark, divide, ...(dc !== undefined ? { dc } : {}) },
+      ctx.roll,
+    );
+    flow.a.notes = said;
+    if (actor.side === "party" && flow.arm?.shots && flow.def.check?.weapon) {
+      const data = fighterData(actor);
+      data.shots = { ...data.shots, [flow.arm.id]: (data.shots?.[flow.arm.id] ?? flow.arm.shots) - 1 };
+    }
+    notes(state).todo!.unshift({ do: "spend" });
+  }
+
+  private useUp(state: CyaState, id: string, side: CyaUnit["side"]): void {
+    cyaUseOpening(state, id, side);
+    const left = state.openings.find((one) => one.id === id);
+    if (left?.data?.fleeting && !Object.values(left.free ?? {}).some((free) => free > 0))
+      state.openings = state.openings.filter((one) => one !== left);
+  }
+
+  private answerThrow(ctx: CyaContext, unit: CyaUnit, flow: Flow): CyaThrow {
+    const own = this.lean(unit, "answers");
+    const of = flow.with!;
+    return throwCya(
+      this.definition,
+      { label: of.label, value: of.value, isSave: of.type === "save", dice: own.dice, bonus: own.bonus },
+      ctx.roll,
+    );
+  }
+
+  private contest(flow: Flow, a = flow.a!, d = flow.d): CyaContest {
+    const ties = this.cya.answers.find((one) => one.id === flow.answer)?.ties ?? "actor";
+    return contestCya(this.definition, this.cya.compare, a, d, ties, !!flow.def.tie);
+  }
+
+  /** Who may still change the roll, and how. The one it went against is asked first. */
+  private spendJob(ctx: CyaContext, flow: Flow): void {
+    const { state } = ctx;
+    const todo = notes(state).todo!;
+    const now = this.contest(flow);
+    const actor = ctx.unit(flow.actor)!;
+    const target = flow.d && flow.target ? ctx.unit(flow.target) : undefined;
+    const rolls = [
+      cyaRollCard(this.definition, actor.id, now.actor, now.stands === "actor"),
+      ...(now.target && target ? [cyaRollCard(this.definition, target.id, now.target, now.stands === "target")] : []),
+    ];
+    const both = now.stands === "actor" ? [target, actor] : [actor, target];
+    for (const unit of both) {
+      if (!unit || unit.out || flow.passed.includes(unit.id)) continue;
+      const options = this.spends(ctx, flow, unit, now);
+      if (!options.length) continue;
+      const free = options.find((one) => one.free);
+      const pays = unit.side === "foe" && options.find((one) => one.id.startsWith("invoke~"));
+      ctx.ask({
+        unit: unit.id,
+        kind: "spend",
+        code: now.stands === "tie" ? "spend_tied" : (now.stands === "actor") === (unit === actor) ? "spend_won" : "spend_lost",
+        values: { action: flow.name },
+        rolls,
+        // "keep" and "taken_out" are the app's own words: the screen says them in the player's language.
+        options: [{ id: "keep", label: "keep" }, ...options.map(({ free: _free, ...option }) => option)],
+        memo: { best: (free || pays || { id: "keep" }).id },
+      });
+      todo.unshift({ do: "spend" });
+      return;
+    }
+    todo.unshift({ do: "settle" });
+  }
+
+  private spends(ctx: CyaContext, flow: Flow, unit: CyaUnit, now: CyaContest): Array<CyaOption & { free?: boolean }> {
+    const { cya, definition } = this;
+    const mine = unit.id === flow.actor ? "a" : "d";
+    const of = mine === "a" ? flow.choice! : flow.with!;
+    const lost = now.stands !== (mine === "a" ? "actor" : "target");
+    const rank = (contest: CyaContest) => {
+      const stands = contest.stands === (mine === "a" ? "actor" : "target") ? 0 : contest.stands === "tie" ? 1 : 2;
+      return stands * 100 + cyaRank(definition, (mine === "a" ? contest.actor : contest.target)!);
+    };
+    const before = rank(now);
+    const better = (bonus: number) => {
+      const read = readCyaThrow(definition, flow[mine]!, { add: bonus });
+      return rank(mine === "a" ? this.contest(flow, read) : this.contest(flow, flow.a, read)) < before;
+    };
+    const options: Array<CyaOption & { free?: boolean }> = [];
+    const { invoke } = cya;
+    if (invoke) {
+      const buy = definition.resolution.buys?.find((one) => one.id === invoke.buy);
+      const price: RulesetCyaMark | null = buy
+        ? {
+            ...(buy.track ? { track: buy.track } : { pool: buy.pool }),
+            by: buy.goes === "down" ? -buy.cost : buy.cost,
+          }
+        : null;
+      const pays = !!price && (unit.side === "foe" ? (notes(ctx.state).pool ?? 0) > 0 : this.affords(unit, price));
+      const helps = better(invoke.bonus);
+      const offer = (id: string, label: string, free: boolean) => {
+        const cost = free || !price ? {} : { cost: this.price(price) };
+        if (helps)
+          options.push({ id: `invoke~${id}`, label: `${invoke.label}: ${label}`, chance: `+${invoke.bonus}`, free, ...cost });
+        if (invoke.reroll && lost && !helps)
+          options.push({ id: `again~${id}`, label: `${invoke.reroll}: ${label}`, free, ...cost });
+      };
+      for (const opening of ctx.state.openings) {
+        if (opening.hidden) continue;
+        // One's own wound helps whoever it is held against, and nobody else.
+        const free = (opening.free?.[unit.side] ?? 0) > 0;
+        if (free) offer(`free~${opening.id}`, opening.label, true);
+        else if (lost && pays && !opening.data?.fleeting && opening.on !== unit.id && !flow.paid.includes(opening.id))
+          offer(`paid~${opening.id}`, opening.label, false);
+      }
+      if (lost && pays && unit.side === "party")
+        for (const from of invoke.lists)
+          for (const [at, row] of this.fighters.rows(unit, from.list).entries()) {
+            const label = String(row[from.name] ?? "").trim();
+            const id = `own-${from.list}-${at}`;
+            if (label && !flow.paid.includes(id)) offer(`paid~${id}`, label, false);
+          }
+    }
+    if (unit.side === "foe") return options.slice(0, 8);
+    for (const spend of cya.spends) {
+      if (spend.when === "lost" && !lost) continue;
+      if ("buy" in spend) {
+        const buy = definition.resolution.buys?.find((one) => one.id === spend.buy);
+        if (!buy || (buy.skills && !(of.type === "skill" && buy.skills.includes(of.id)))) continue;
+        if (buy.saves && !(of.type === "save" && buy.saves.includes(of.id)) && !buy.skills) continue;
+        const cost = (times: number): RulesetCyaMark => ({
+          ...(buy.track ? { track: buy.track } : { pool: buy.pool }),
+          by: (buy.goes === "down" ? -buy.cost : buy.cost) * times,
+        });
+        const had = flow.paid.filter((id) => id.startsWith(`${buy.id}:`)).reduce((sum, id) => sum + Number(id.split(":")[1]), 0);
+        if (buy.bonus) {
+          if (flow[mine]!.criticalFailure) continue;
+          for (let times = 1; times <= buy.most - had && this.affords(unit, cost(times)); times++)
+            if (better(buy.bonus * times)) {
+              options.push({ id: `buy~${buy.id}~${times}`, label: buy.label, cost: this.price(cost(times)) });
+              break;
+            }
+        } else if (buy.reroll && had < buy.most && lost && this.affords(unit, cost(1)))
+          options.push({ id: `buy~${buy.id}~1`, label: buy.label, cost: this.price(cost(1)) });
+      } else {
+        const times = flow.paid.filter((id) => id === spend.id).length;
+        if (times >= spend.times || (spend.cost && !this.affords(unit, spend.cost))) continue;
+        options.push({
+          id: `push~${spend.id}`,
+          label: spend.label,
+          ...(spend.text ? { text: spend.text } : {}),
+          ...(spend.cost ? { cost: this.price(spend.cost) } : {}),
+        });
+      }
+    }
+    return options;
+  }
+
+  private spent(ctx: CyaContext, flow: Flow, unit: CyaUnit, option: CyaOption): void {
+    if (option.id === "keep") {
+      flow.passed.push(unit.id);
+      return;
+    }
+    const { definition, cya } = this;
+    const mine = unit.id === flow.actor ? "a" : "d";
+    const thrown = flow[mine]!;
+    const of = mine === "a" ? flow.choice! : flow.with!;
+    const [what, how, id] = option.id.split("~") as [string, string, string];
+    const throwAgain = (dark = 0, dice = 0) => {
+      const next = throwCya(
+        definition,
+        {
+          label: of.label,
+          value: thrown.modifier,
+          isSave: of.type === "save",
+          dice: thrown.extra + dice,
+          dark: thrown.dark + dark,
+          divide: thrown.divide,
+          ...(definition.resolution.kind === "roll-against" ? { dc: thrown.dc - thrown.modifier } : { dc: thrown.dc }),
+        },
+        ctx.roll,
+      );
+      next.notes = [...thrown.notes, option.label];
+      flow[mine] = next;
+    };
+    const lift = (bonus: number) => {
+      flow[mine] = readCyaThrow(definition, thrown, { add: bonus });
+      flow[mine]!.notes = [...thrown.notes, option.label];
+    };
+    let said = option.cost ?? "";
+    if (what === "invoke" || what === "again") {
+      if (how === "free") this.useUp(ctx.state, id, unit.side);
+      else {
+        flow.paid.push(id);
+        const buy = definition.resolution.buys!.find((one) => one.id === cya.invoke!.buy)!;
+        if (unit.side === "foe") {
+          notes(ctx.state).pool = (notes(ctx.state).pool ?? 1) - 1;
+          said = "";
+        } else
+          this.mark(
+            ctx,
+            unit,
+            { ...(buy.track ? { track: buy.track } : { pool: buy.pool }), by: buy.goes === "down" ? -buy.cost : buy.cost },
+            true,
+          );
+      }
+      if (what === "invoke") lift(cya.invoke!.bonus);
+      else throwAgain();
+    } else if (what === "buy") {
+      const buy = definition.resolution.buys!.find((one) => one.id === how)!;
+      const times = Number(id);
+      flow.paid.push(`${buy.id}:${times}`);
+      this.mark(
+        ctx,
+        unit,
+        { ...(buy.track ? { track: buy.track } : { pool: buy.pool }), by: (buy.goes === "down" ? -buy.cost : buy.cost) * times },
+        true,
+      );
+      if (buy.bonus) lift(buy.bonus * times);
+      else throwAgain();
+    } else {
+      const spend = cya.spends.find((one) => "id" in one && one.id === how);
+      if (!spend || !("id" in spend)) return;
+      flow.paid.push(spend.id);
+      if (spend.cost) this.mark(ctx, unit, spend.cost, true);
+      throwAgain(spend.again.dark, spend.again.dice);
+    }
+    // Whoever had said no may think again: it now stands differently.
+    flow.passed = flow.passed.filter((each) => each === unit.id);
+    ctx.log({
+      actor: unit.id,
+      code: said ? "spends" : "invokes",
+      values: { what: option.label, ...(said ? { cost: said } : {}) },
+      rolls: [cyaRollCard(definition, unit.id, flow[mine]!, flow[mine]!.success)],
+    });
+  }
+
+  private settleJob(ctx: CyaContext, flow: Flow): void {
+    const { cya, definition } = this;
+    const { state } = ctx;
+    const todo = notes(state).todo!;
+    const now = this.contest(flow);
+    const actor = ctx.unit(flow.actor)!;
+    const target = flow.target ? ctx.unit(flow.target) : undefined;
+    const other = target && target !== actor ? target : undefined;
+    const answer = flow.answer ? cya.answers.find((one) => one.id === flow.answer) : undefined;
+    const won = now.stands === "actor" || (now.stands === "tie" && !flow.def.tie);
+    ctx.log({
+      actor: actor.id,
+      ...(other ? { target: other.id } : {}),
+      code: now.stands === "tie" ? "ties" : won ? "succeeds" : flow.d ? "answered" : "fails",
+      values: { action: flow.name, ...(answer ? { answer: answer.label } : {}) },
+      rolls: [
+        cyaRollCard(definition, actor.id, now.actor, won),
+        ...(now.target && other ? [cyaRollCard(definition, other.id, now.target, now.stands === "target")] : []),
+      ],
+      tone: now.stands === "tie" ? "plain" : won === (actor.side === "party") ? "good" : "bad",
+    });
+    const band = cyaBand(definition, now.actor);
+    const jobs: Job[] = [];
+    const effects = won ? flow.def.win : now.stands === "tie" ? flow.def.tie : flow.def.lose;
+    if (effects?.length)
+      jobs.push({ do: "effects", effects, self: actor.id, other: flow.target, band, margin: Math.max(0, now.margin), own: true });
+    if (answer && other) {
+      const back = { do: "effects" as const, self: other.id, other: actor.id, band: now.target && cyaBand(definition, now.target), own: false };
+      if (now.stands === "target" && now.target?.success !== false && answer.win && !answer.first)
+        jobs.push({ ...back, effects: answer.win, margin: Math.max(0, -now.margin) });
+      if (answer.always) jobs.push({ ...back, effects: answer.always, margin: 0 });
+    }
+    // What the roll itself marks on a sheet, on the numbers as they were thrown.
+    this.marked(ctx, actor, flow.choice!, flow.a!);
+    if (flow.d && other) this.marked(ctx, other, flow.with!, flow.d);
+    if (flow.arm?.jams && actor.side === "party" && flow.a!.total >= flow.arm.jams && !won) {
+      const data = fighterData(actor);
+      data.jammed = [...(data.jammed ?? []), flow.arm.id];
+      flow.more = 0;
+      ctx.log({ actor: actor.id, code: "jams", values: { weapon: flow.arm.label }, tone: "bad" });
+    }
+    todo.unshift(...jobs, { do: "next" });
+  }
+
+  private nextJob(ctx: CyaContext, flow: Flow): void {
+    const actor = ctx.unit(flow.actor)!;
+    if (flow.more <= 0 || actor.out || !flow.target || ctx.unit(flow.target)?.out) return;
+    if (flow.arm && this.stuck(actor, flow.arm)) return;
+    flow.more -= 1;
+    delete flow.a;
+    flow.d = undefined;
+    flow.paid = [];
+    flow.passed = [];
+    // The same answer holds for the rest of the volley.
+    notes(ctx.state).todo!.unshift({ do: "throw" });
+  }
+
+  answer(ctx: CyaContext, asking: { unit: string; kind: string; memo?: Record<string, unknown> }, option: CyaOption): void {
+    const all = notes(ctx.state);
+    const { flow } = all;
+    const unit = ctx.unit(asking.unit)!;
+    if (asking.kind === "harm") this.takeHarm(ctx, unit, asking.memo!, option.id);
+    else if (flow && asking.kind === "choice") {
+      const [type, id] = option.id.split("~");
+      flow.choice = this.checksOf(ctx, flow).find((one) => one.type === type && one.id === id);
+    } else if (flow && asking.kind === "spend") this.spent(ctx, flow, unit, option);
+    else if (flow) {
+      if (option.id === "concede") {
+        this.concede(ctx, unit);
+        all.todo = [];
+      } else {
+        const [id, type, skill, ...stunt] = option.id.split("~");
+        flow.answer = id;
+        const answer = this.cya.answers.find((one) => one.id === id)!;
+        if (type && skill) {
+          const bonus = stunt.length ? (this.stunts(unit).find((one) => one.id === stunt.join("~"))?.bonus ?? 0) : 0;
+          const of = this.fighters
+            .choices(unit, answer.check!, this.strikes(unit))
+            .find((one) => one.type === type && one.id === skill)!;
+          flow.with = { ...of, value: of.value + bonus };
+        }
+        const data = fighterData(unit);
+        if (answer.check) data.answered = add(data.answered, 1);
+      }
+    }
+    this.go(ctx);
+  }
+
+  // ── What comes of it ──
+
+  private effects(ctx: CyaContext, job: Extract<Job, { do: "effects" }>): void {
+    const { state } = ctx;
+    const { cya, fighters } = this;
+    const all = notes(state);
+    const flow = all.flow;
+    const self = ctx.unit(job.self)!;
+    const other = job.other ? ctx.unit(job.other) : undefined;
+    const [effect, ...rest] = job.effects;
+    if (!effect) return;
+    // One at a time: harm may have to be asked about before the next is due.
+    if (rest.length) all.todo!.unshift({ ...job, effects: rest });
+    if (effect.bands && !(job.band && effect.bands.includes(job.band))) return;
+    const befalls =
+      effect.to === "actor"
+        ? [self]
+        : effect.to === "actor-side"
+          ? cyaIn(state, self.side)
+          : effect.to === "target-side"
+            ? cyaIn(state, self.side === "party" ? "foe" : "party")
+            : other
+              ? [other]
+              : flow?.def.at === "nobody"
+                ? [self]
+                : [];
+    const arm = job.own ? flow?.arm : this.strikes(self);
+    const name = job.own ? (flow?.name ?? "") : (arm?.label ?? "");
+    for (const unit of befalls) {
+      if (effect.harm !== undefined && !unit.out) {
+        const of = effect.harm === "weapon" ? (arm?.damage ?? "margin") : effect.harm;
+        const best = job.own && !!job.band && !!cya.best?.includes(job.band);
+        const thrown = fighters.amount(self, of, job.margin, ctx.roll, best);
+        if (best && arm?.impales && effect.harm === "weapon")
+          thrown.total += fighters.amount(self, of.replace(/[+-]\s*[a-z][a-z_]*/giu, ""), 0, ctx.roll).total;
+        const used = job.own ? flow?.choice : flow?.with;
+        const kind = effect.kind ?? (effect.harm === "weapon" ? arm?.kind : undefined) ?? (used && flow?.def.kinds?.[used.id]);
+        all.todo!.unshift({
+          do: "harm",
+          unit: unit.id,
+          by: self.id,
+          amount: Math.max(0, thrown.total),
+          name,
+          ...(kind ? { kind } : {}),
+          ...(effect.pierces || arm?.pierces ? { pierces: true } : {}),
+        });
+      }
+      if (effect.heal !== undefined) this.heal(ctx, unit, Math.max(0, fighters.amount(self, effect.heal, job.margin, ctx.roll).total));
+      if (effect.mark) this.mark(ctx, unit, effect.mark);
+      if (effect.condition && !unit.out) {
+        const { id, off, turns } = effect.condition;
+        if (fighters.hold(unit, id, !off, turns))
+          ctx.log({
+            actor: unit.id,
+            code: off ? "condition_off" : "condition",
+            values: { condition: fighters.conditionLabel(id) },
+            tone: off === (unit.side === "party") ? "good" : "plain",
+          });
+      }
+      if (effect.next) {
+        const data = fighterData(unit);
+        data.leans = [...(data.leans ?? []), effect.next];
+      }
+      if (effect.loses && !unit.out) fighterData(unit).lost = add(fighterData(unit).lost, 1);
+      if (effect.steady && (unit.out === "dying" || unit.out === "down")) {
+        fighterData(unit).steady = true;
+        ctx.log({ actor: unit.id, code: "steady", tone: "good" });
+      }
+      if (effect.back && (unit.out === "down" || unit.out === "dying")) {
+        unit.out = undefined;
+        ctx.log({ actor: unit.id, code: "back", tone: unit.side === "party" ? "good" : "bad" });
+      }
+      if (effect.reveal) this.reveal(ctx, unit);
+      if (effect.step && this.cya.health.how === "steps" && !unit.out) this.stepped(ctx, unit, effect.step);
+      if (effect.move && !unit.out) {
+        const to =
+          effect.move === "picked"
+            ? flow?.zone
+            : (effect.move === "toward" ? cyaStepTo : cyaStepAway)(state, unit.at, (unit === self ? other : self)?.at);
+        if (to) this.moveTo(ctx, unit, to);
+      }
+      if (effect.out && !unit.out) this.fall(ctx, unit, { out: effect.out });
+      fighters.refresh(unit);
+    }
+    if (effect.opening) {
+      const { label, kind, free, fleeting, on } = effect.opening;
+      const count = (all.openings = (all.openings ?? 0) + 1);
+      const placed = on === "target" && other && other !== self ? other.id : undefined;
+      state.openings.push({
+        id: `made${count}`,
+        kind,
+        label: flow?.words ?? label ?? name,
+        by: self.id,
+        free: { [self.side]: free },
+        ...(placed ? { on: placed } : self.at && state.zones.length ? { at: self.at } : {}),
+        ...(fleeting ? { data: { fleeting: true } } : {}),
+      });
+      ctx.log({ actor: self.id, code: "opening", values: { opening: flow?.words ?? label ?? name }, tone: self.side === "party" ? "good" : "bad" });
+    }
+    const picked = flow?.opening ? state.openings.find((one) => one.id === flow.opening) : undefined;
+    if (effect.more && picked) picked.free = { ...picked.free, [self.side]: add(picked.free?.[self.side], effect.more) };
+    if (effect.remove && picked) {
+      state.openings = state.openings.filter((one) => one !== picked);
+      ctx.log({ actor: self.id, code: "opening_gone", values: { opening: picked.label } });
+    }
+    if (effect.say) ctx.log({ actor: self.id, ...(other ? { target: other.id } : {}), text: effect.say });
+    if (effect.chase) this.startChase(ctx, self.side);
+  }
+
+  private reveal(ctx: CyaContext, unit: CyaUnit): void {
+    const hidden = ctx.state.openings.find((one) => one.on === unit.id && one.hidden);
+    if (!hidden) {
+      ctx.log({ actor: unit.id, code: "nothing_found" });
+      return;
+    }
+    hidden.hidden = false;
+    ctx.log({ actor: unit.id, code: "found", values: { opening: hidden.label }, ...(hidden.text ? { text: hidden.text } : {}), tone: "good" });
+  }
+
+  private stepped(ctx: CyaContext, unit: CyaUnit, by: number): void {
+    const data = fighterData(unit);
+    if (typeof data.foe?.health !== "number") return;
+    data.left = Math.min(data.foe.health, (data.left ?? data.foe.health) - by);
+    ctx.log({ actor: unit.id, code: "steps", values: { left: Math.max(0, data.left) }, tone: by > 0 ? "good" : "bad" });
+    if (data.left <= 0) cyaTakeOut(ctx, unit, "gone");
+  }
+
+  private heal(ctx: CyaContext, unit: CyaUnit, amount: number): void {
+    const { health } = this.cya;
+    if (!amount || unit.out === "dead") return;
+    const data = fighterData(unit);
+    if (health.how === "pool") {
+      if (data.foe) data.left = Math.min(data.foe.health as number, (data.left ?? 0) + amount);
+      else this.fighters.sheet(unit, { op: "restore", pool: health.pool, amount });
+    } else if (health.how === "boxes" && data.live !== undefined) {
+      for (const { boxes } of health.kinds) {
+        const track = this.definition.sheet.live.tracks.find((one) => one.id === boxes);
+        if (track?.kinds?.[0]) this.fighters.sheet(unit, { op: "damage", track: track.id, kind: track.kinds[0].id, amount: -amount });
+      }
+    }
+    ctx.log({ actor: unit.id, code: "heals", values: { amount }, tone: unit.side === "party" ? "good" : "bad" });
+    this.fighters.refresh(unit);
+  }
+
+  private harm(ctx: CyaContext, job: Extract<Job, { do: "harm" }>): void {
+    const { health } = this.cya;
+    const { fighters } = this;
+    const unit = ctx.unit(job.unit)!;
+    if (unit.out || health.how === "steps") return;
+    const data = fighterData(unit);
+    const tone = unit.side === "foe" ? ("good" as const) : ("bad" as const);
+    const no = job.kind && data.foe?.immune?.includes(job.kind);
+    const half = job.kind && data.foe?.resists?.includes(job.kind);
+    let amount = no ? 0 : half ? Math.floor(job.amount / 2) : job.amount;
+    const armor = health.how === "pool" && !job.pierces ? (data.foe?.armor ?? fighters.value(unit, health.armor)) : 0;
+    const kept = Math.min(amount, Math.max(0, armor));
+    amount -= kept;
+    if (amount <= 0) {
+      ctx.log({ actor: unit.id, code: kept || no || half ? "armored" : "unhurt", ...(kept ? { values: { armor: kept } } : {}) });
+      return;
+    }
+    if (health.how === "boxes") return this.askHarm(ctx, unit, amount, job);
+    const most = data.foe ? (data.foe.health as number) : (fighters.live(unit)?.pools.find((one) => one.key === health.pool)?.max ?? 1);
+    if (data.foe) data.left = Math.max(0, (data.left ?? most) - amount);
+    else fighters.sheet(unit, { op: "damage", pool: health.pool, amount });
+    fighters.refresh(unit);
+    ctx.log({ actor: unit.id, target: job.by, code: "harm", values: { amount, ...(kept ? { armor: kept } : {}) }, tone });
+    const left = data.foe ? data.left! : (fighters.live(unit)?.pools.find((one) => one.key === health.pool)?.value ?? 0);
+    if (health.whole && amount >= most) return this.fall(ctx, unit, health.whole);
+    const major = !!health.major && amount >= most * health.major.part;
+    if (major) {
+      data.major = true;
+      for (const id of health.major!.conditions ?? [])
+        if (fighters.hold(unit, id, true))
+          ctx.log({ actor: unit.id, code: "condition", values: { condition: fighters.conditionLabel(id) }, tone });
+    }
+    if (left <= 0) return this.fall(ctx, unit, data.major && health.zeroMajor ? health.zeroMajor : health.zero);
+    if (major && health.major!.check && health.major!.fails && !this.plainCheck(ctx, unit, health.major!.check).success)
+      this.fall(ctx, unit, health.major!.fails);
+    fighters.refresh(unit);
+  }
+
+  /** The ways a blow of so many steps can be taken: one box that holds as much, consequences, or both. */
+  private ways(unit: CyaUnit, amount: number, kind: string | undefined) {
+    const { health } = this.cya;
+    if (health.how !== "boxes") return [];
+    const of = health.kinds.find((one) => one.id === kind) ?? health.kinds[0]!;
+    const data = fighterData(unit);
+    const live = this.fighters.live(unit);
+    const row = !of.boxes
+      ? []
+      : data.foe
+        ? (data.boxes?.[of.boxes] ?? [])
+        : (live?.tracks.find((one) => one.id === of.boxes)?.wound?.marks ?? []);
+    const count = data.foe
+      ? row.length
+      : (live?.tracks.find((one) => one.id === of.boxes)?.wound?.levels.length ?? 0);
+    const boxes = Array.from({ length: count }, (_, at) => ({
+      box: at + 1,
+      worth: health.worth === "place" ? at + 1 : 1,
+    })).filter(({ box }) => !row[box - 1]);
+    const free = health.consequences.filter((one) =>
+      data.foe
+        ? data.boxes?.[one.track]?.some((full) => !full)
+        : (live?.tracks.find((track) => track.id === one.track)?.value ?? 1) <
+          (live?.tracks.find((track) => track.id === one.track)?.max ?? 0),
+    );
+    const ways: Array<{ box?: number; boxes?: string; consequences: string[] }> = [];
+    for (let set = 0; set < 2 ** Math.min(5, free.length); set++) {
+      const taken = free.filter((_, at) => set & (1 << at));
+      const left = amount - taken.reduce((sum, one) => sum + one.takes, 0);
+      // Nobody takes a wound that was not needed.
+      if (taken.some((one) => left + one.takes <= 0)) continue;
+      const names = taken.map((one) => one.track);
+      if (left <= 0) {
+        ways.push({ consequences: names });
+        continue;
+      }
+      const box = boxes.find((one) => one.worth >= left);
+      if (box) ways.push({ box: box.box, boxes: of.boxes, consequences: names });
+    }
+    return ways.sort((a, b) => a.consequences.length - b.consequences.length).slice(0, 7);
+  }
+
+  private askHarm(ctx: CyaContext, unit: CyaUnit, amount: number, job: Extract<Job, { do: "harm" }>): void {
+    const { health } = this.cya;
+    if (health.how !== "boxes") return;
+    const label = (id: string) => this.definition.sheet.live.tracks.find((one) => one.id === id)?.label ?? id;
+    ctx.log({ actor: unit.id, target: job.by, code: "harm", values: { amount }, tone: unit.side === "foe" ? "good" : "bad" });
+    const ways = this.ways(unit, amount, job.kind);
+    if (!ways.length) return this.fall(ctx, unit, health.zero);
+    ctx.ask({
+      unit: unit.id,
+      kind: "harm",
+      code: "harm",
+      values: { amount, action: job.name },
+      options: [
+        ...ways.map((way, at) => ({
+          id: `way${at}`,
+          label: [...(way.box ? [`${label(way.boxes!)} ${way.box}`] : []), ...way.consequences.map(label)].join(" + "),
+        })),
+        { id: "out", label: "taken_out" },
+      ],
+      memo: { ways, name: job.name, by: job.by, best: "way0" },
+    });
+  }
+
+  private takeHarm(ctx: CyaContext, unit: CyaUnit, memo: Record<string, unknown>, option: string): void {
+    const { health } = this.cya;
+    if (health.how !== "boxes") return;
+    const way = (memo.ways as Array<{ box?: number; boxes?: string; consequences: string[] }>)[Number(option.slice(3))];
+    if (option === "out" || !way) return this.fall(ctx, unit, health.zero);
+    const data = fighterData(unit);
+    const live = this.definition.sheet.live;
+    if (way.box && way.boxes) {
+      if (data.foe) data.boxes![way.boxes]![way.box - 1] = true;
+      else
+        this.fighters.sheet(unit, {
+          op: "damage",
+          track: way.boxes,
+          kind: live.tracks.find((one) => one.id === way.boxes)!.kinds![0]!.id,
+          amount: 1,
+          box: way.box,
+        });
+    }
+    const by = ctx.unit(String(memo.by));
+    for (const id of way.consequences) {
+      const track = live.tracks.find((one) => one.id === id)!;
+      const words = `${track.label}: ${String(memo.name)}`;
+      data.consequences = add(data.consequences, 1);
+      if (data.foe) {
+        const row = data.boxes![id]!;
+        row[row.indexOf(false)] = true;
+      } else {
+        this.fighters.sheet(unit, { op: "track", track: id, by: 1 });
+        const note = health.consequences.find((one) => one.track === id)?.note;
+        if (note) this.fighters.sheet(unit, { op: "note", field: note, value: String(memo.name) });
+      }
+      const all = notes(ctx.state);
+      all.openings = (all.openings ?? 0) + 1;
+      ctx.state.openings.push({
+        id: `made${all.openings}`,
+        kind: "consequence",
+        label: words,
+        on: unit.id,
+        ...(by ? { by: by.id, free: { [by.side]: 1 } } : {}),
+      });
+      ctx.log({ actor: unit.id, code: "consequence", values: { consequence: words }, tone: unit.side === "foe" ? "good" : "bad" });
+    }
+    this.fighters.refresh(unit);
+  }
+
+  // ── Dread ──
+
+  /** Everybody bears the sight of what they had not seen before. */
+  private look(ctx: CyaContext): void {
+    const { dread } = this.cya;
+    if (!dread) return;
+    for (const unit of cyaIn(ctx.state, "party"))
+      for (const foe of cyaIn(ctx.state, "foe")) {
+        const kind = fighterData(foe).foe;
+        const data = fighterData(unit);
+        if (!kind?.dread || data.seen?.includes(kind.id) || unit.out) continue;
+        data.seen = [...(data.seen ?? []), kind.id];
+        ctx.log({ actor: unit.id, target: foe.id, code: "dread" });
+        this.shaken(ctx, unit, this.plainCheck(ctx, unit, { saves: [dread.save] }, kind.dread).lost);
+      }
+  }
+
+  private shaken(ctx: CyaContext, unit: CyaUnit, lost: number): void {
+    const breaks = this.cya.dread?.breaks;
+    if (!breaks || lost < breaks.at || unit.out) return;
+    if (breaks.check && this.plainCheck(ctx, unit, breaks.check).success !== (breaks.on === "success")) return;
+    const bout = breaks.bouts[ctx.roll(breaks.bouts.length) - 1]!;
+    const rounds = Math.max(1, this.fighters.amount(unit, breaks.rounds, 0, ctx.roll).total);
+    for (const id of breaks.conditions ?? []) this.fighters.hold(unit, id, true);
+    for (const [state, value] of Object.entries(breaks.states ?? {})) this.fighters.sheet(unit, { op: "state", state, value });
+    fighterData(unit).bout = { does: bout.does, label: bout.label, until: ctx.state.round + rounds - 1 };
+    ctx.log({ actor: unit.id, code: "bout", values: { bout: bout.label, rounds }, text: bout.text, tone: "bad" });
+    this.fighters.refresh(unit);
+  }
+
+  // ── Places and chases ──
+
+  private moveTo(ctx: CyaContext, unit: CyaUnit, zone: string): void {
+    unit.at = zone;
+    ctx.log({ actor: unit.id, code: "moves", values: { place: ctx.state.zones.find((one) => one.id === zone)?.label ?? zone } });
+  }
+
+  private speed(ctx: CyaContext, unit: CyaUnit): number {
+    const { chase } = notes(ctx.state);
+    return chase?.speed[unit.id] ?? this.fighters.value(unit, this.cya.chase?.speed);
+  }
+
+  private startChase(ctx: CyaContext, side: CyaUnit["side"]): void {
+    const rules = this.cya.chase;
+    const { state } = ctx;
+    if (!rules || notes(state).chase) return;
+    const hazards: Record<string, string> = {};
+    const id = (at: number) => `run${at}`;
+    state.zones = Array.from({ length: rules.length }, (_, at) => {
+      const hard = at > 2 && ctx.roll(2) === 1 ? rules.hazards[ctx.roll(rules.hazards.length) - 1] : undefined;
+      if (hard) hazards[id(at)] = hard.id;
+      return {
+        id: id(at),
+        label: hard?.label ?? rules.open[ctx.roll(rules.open.length) - 1]!,
+        next: [...(at ? [id(at - 1)] : []), ...(at < rules.length - 1 ? [id(at + 1)] : [])],
+      };
+    });
+    const speed: Record<string, number> = {};
+    ctx.log({ code: "chase", tone: "plain" });
+    notes(state).chase = { side, hazards, speed };
+    for (const unit of cyaIn(state)) {
+      unit.at = id(unit.side === side ? 2 : 0);
+      let own = this.fighters.value(unit, rules.speed);
+      if (rules.check) {
+        const thrown = this.plainCheck(ctx, unit, rules.check);
+        const band = cyaBand(this.definition, thrown);
+        own += !thrown.success ? -1 : band && this.cya.best?.includes(band) ? 1 : 0;
+      }
+      speed[unit.id] = own;
+    }
+    // What lay about where they fought is behind them.
+    state.openings = state.openings.filter((one) => one.on);
+    if (state.turn) state.turn.main = 0;
+  }
+
+  private run(ctx: CyaContext, unit: CyaUnit): void {
+    const { state } = ctx;
+    const chase = notes(state).chase!;
+    const rules = this.cya.chase!;
+    const at = state.zones.findIndex((one) => one.id === unit.at);
+    const next = state.zones[at + 1];
+    if (next) {
+      this.moveTo(ctx, unit, next.id);
+      const hazard = rules.hazards.find((one) => one.id === chase.hazards[next.id]);
+      if (hazard && !this.plainCheck(ctx, unit, hazard.check).success) {
+        ctx.log({ actor: unit.id, code: "stumbles", values: { hazard: hazard.label }, ...(hazard.text ? { text: hazard.text } : {}), tone: unit.side === "party" ? "bad" : "good" });
+        if (state.turn) state.turn.main = 0;
+        if (hazard.lose?.length) {
+          notes(state).todo = [{ do: "effects", effects: hazard.lose, self: unit.id, other: unit.id, margin: 0, own: false }];
+          this.go(ctx);
+        }
+      }
+    }
+    if (unit.out || unit.side !== chase.side) return;
+    const place = (one: CyaUnit) => state.zones.findIndex((zone) => zone.id === one.at);
+    const lead = Math.min(...cyaFoesOf(state, unit).map((one) => place(unit) - place(one)));
+    if (lead >= rules.away || place(unit) >= state.zones.length - 1) cyaTakeOut(ctx, unit, "fled");
+  }
+}
+
+function drawBy<T>(ctx: CyaContext, list: readonly T[], weight: (one: T) => number): T {
+  const all = list.reduce((sum, one) => sum + weight(one), 0);
+  let at = (ctx.roll(1000) / 1000) * all;
+  for (const one of list) {
+    at -= weight(one);
+    if (at <= 0) return one;
+  }
+  return list.at(-1)!;
+}

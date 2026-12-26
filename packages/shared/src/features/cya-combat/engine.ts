@@ -190,6 +190,8 @@ function settle(provider: CyaProvider, ctx: CyaContext): void {
       continue;
     }
     const over = provider.over ? provider.over(ctx) : sideEnd(state);
+    // The end itself may hang on an answer: a foe that has given up, spared or not.
+    if (!over && state.asking) continue;
     if (over) {
       state.outcome = over;
       state.turn = null;

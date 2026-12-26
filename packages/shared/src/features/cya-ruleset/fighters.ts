@@ -1,0 +1,428 @@
+// Who fights in a Choose Your Action fight under a tabletop ruleset: a member of the party by their own sheet, a foe
+// by the numbers the ruleset gives its kind. Everything the rules ask of either goes through here, so an action never
+// needs to know which of the two it is about.
+import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import type {
+  RulesetCya,
+  RulesetCyaCheck,
+  RulesetCyaFoe,
+  RulesetCyaNumber,
+  RulesetCyaWeapon,
+} from "../../schemas/ruleset-cya.schema.js";
+import type { CyaMeter, CyaState, CyaUnit } from "../cya-combat/types.js";
+import {
+  applyRulesetSheetOp,
+  evaluateRulesetSheetLive,
+  readRulesetLive,
+  type ResolvedRulesetLive,
+  type RulesetSheetOp,
+} from "../rulesets/live-state.js";
+import type { EvaluatedRulesetSheet, RulesetSheetItem } from "../rulesets/sheet-math.js";
+
+type Build = Parameters<typeof readRulesetLive>[1];
+
+/** The sheet of somebody in the party, as the server read it. The live half moves with the fight and is in the state. */
+export interface CyaSheet {
+  build: Build;
+  items?: RulesetSheetItem[];
+}
+
+/** A change to somebody's next rolls. */
+export interface CyaLean {
+  bonus?: number;
+  dice?: number;
+  until: "roll" | "turn";
+  for: "any" | "actions" | "answers";
+}
+
+/** What the fight remembers of a fighter: `unit.data`. */
+export interface CyaFighterData {
+  /** The party's live state, which is written back to the sheet. */
+  live?: unknown;
+  /** The foe's kind with its numbers, and what is left of it. */
+  foe?: RulesetCyaFoe;
+  left?: number;
+  boxes?: Record<string, boolean[]>;
+  /** Conditions held, each with the turns it still lasts (0: until it is taken off). */
+  on?: Record<string, number>;
+  leans?: CyaLean[];
+  /** Answers given this round. */
+  answered?: number;
+  /** Turns that are lost. */
+  lost?: number;
+  /** Times each action or move was done. */
+  done?: Record<string, number>;
+  /** Shots left and weapons that jammed. */
+  shots?: Record<string, number>;
+  jammed?: string[];
+  /** Kinds of creature whose sight they have already borne. */
+  seen?: string[];
+  /** Out of their own hands: what they do, and until which round. */
+  bout?: { does: string; label: string; until: number };
+  major?: boolean;
+  steady?: boolean;
+  consequences?: number;
+}
+
+export const fighterData = (unit: CyaUnit): CyaFighterData => (unit.data ??= {}) as CyaFighterData;
+
+const slug = (words: unknown) =>
+  String(words ?? "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+/** The weapon in hand, as a fight reads it. */
+export interface CyaArm extends RulesetCyaWeapon {
+  own?: true;
+}
+
+export class CyaFighters {
+  private read = new Map<string, { of: unknown; live: ResolvedRulesetLive; sheet: EvaluatedRulesetSheet }>();
+  constructor(
+    readonly definition: RulesetDefinition,
+    readonly cya: RulesetCya,
+    readonly sheets: Readonly<Record<string, CyaSheet>>,
+  ) {}
+
+  private party(unit: CyaUnit) {
+    const own = this.sheets[unit.id];
+    if (!own) return null;
+    const stored = fighterData(unit).live;
+    const kept = this.read.get(unit.id);
+    if (kept && kept.of === stored) return kept;
+    const read = {
+      of: stored,
+      live: readRulesetLive(this.definition, own.build, stored, own.items),
+      sheet: evaluateRulesetSheetLive(this.definition, own.build, stored, own.items),
+    };
+    this.read.set(unit.id, read);
+    return read;
+  }
+
+  /** One command on the sheet of somebody in the party. */
+  sheet(unit: CyaUnit, op: RulesetSheetOp, roll?: (sides: number) => number): boolean {
+    const own = this.sheets[unit.id];
+    if (!own) return false;
+    const done = applyRulesetSheetOp(
+      this.definition,
+      own.build,
+      fighterData(unit).live,
+      op,
+      roll,
+      own.items,
+    );
+    if (done.ok) fighterData(unit).live = done.live;
+    return done.ok;
+  }
+
+  value(unit: CyaUnit, ref: RulesetCyaNumber | undefined): number {
+    if (ref === undefined) return 0;
+    if (typeof ref === "number") return ref;
+    const [of, id] = Object.entries(ref)[0] as [string, string];
+    const party = this.party(unit);
+    if (!party) {
+      const { foe } = fighterData(unit);
+      return foe?.numbers[id] ?? (of === "skill" || of === "save" ? foe?.numbers.any : undefined) ?? 0;
+    }
+    const { live, sheet } = party;
+    if (of === "skill") return sheet.skillMods[id] ?? 0;
+    if (of === "save") return sheet.saveMods[id] ?? 0;
+    if (of === "ability") return (sheet.abilityMods[id] ?? 0) + (sheet.abilityCheckAdds?.[id] ?? 0);
+    if (of === "derived") return sheet.derived[id] ?? 0;
+    if (of === "field") return sheet.numbers[id] ?? 0;
+    if (of === "pool") return live.pools.find((pool) => pool.key === id)?.value ?? 0;
+    return live.tracks.find((track) => track.id === id)?.value ?? 0;
+  }
+
+  live(unit: CyaUnit): ResolvedRulesetLive | null {
+    return this.party(unit)?.live ?? null;
+  }
+
+  rows(unit: CyaUnit, list: string): Array<Record<string, unknown>> {
+    const rows = this.sheets[unit.id]?.build.lists[list];
+    return Array.isArray(rows) ? (rows as Array<Record<string, unknown>>) : [];
+  }
+
+  /** Whether a list of theirs has a row by one of these names. */
+  has(unit: CyaUnit, list: string, names: readonly string[]): boolean {
+    const wanted = names.map(slug);
+    return this.rows(unit, list).some((row) =>
+      Object.values(row).some((cell) => typeof cell === "string" && wanted.includes(slug(cell))),
+    );
+  }
+
+  /** The skill a cell of the sheet means, by id or label. */
+  skillNamed(words: unknown): string | undefined {
+    const wanted = slug(words);
+    if (!wanted) return undefined;
+    const { skills } = this.definition.sheet;
+    return (skills.find((one) => slug(one.id) === wanted || slug(one.label) === wanted) ??
+      skills.find((one) => slug(one.label).startsWith(wanted) || wanted.startsWith(slug(one.label))))?.id;
+  }
+
+  /** What they can hit with: the weapons of the sheet, then bare hands. A foe has its moves instead. */
+  arms(unit: CyaUnit): CyaArm[] {
+    const { weapons } = this.cya;
+    if (!weapons || !this.sheets[unit.id]) return [];
+    const arms: CyaArm[] = [];
+    for (const row of this.rows(unit, weapons.list)) {
+      const name = String(row[weapons.name] ?? "").trim();
+      if (!name) continue;
+      const called = slug(name);
+      const named = [weapons.bare, ...weapons.known].find((one) =>
+        [one.id, one.label, ...(one.names ?? [])].some((each) => slug(each) === called),
+      );
+      // Named closely enough: "Webley .38 revolver" is the .38 revolver, by the longest name that fits.
+      const near =
+        named ??
+        weapons.known
+          .flatMap((one) => [one.label, ...(one.names ?? [])].map((each) => ({ one, words: slug(each) })))
+          .filter(({ words }) => words.length > 1 && ` ${called} `.includes(` ${words} `))
+          .sort((a, b) => b.words.length - a.words.length)[0]?.one;
+      const skill = (weapons.skill && this.skillNamed(row[weapons.skill])) || near?.skill || weapons.bare.skill;
+      const written = weapons.damage ? String(row[weapons.damage] ?? "").trim().toLowerCase() : "";
+      const damage = /^[0-9a-z+\-() _]+$/u.test(written) && this.reads(written) ? written : near?.damage;
+      if (!damage) continue;
+      let id = near?.id ?? (called.replace(/ /gu, "_").replace(/[^a-z0-9_]/gu, "") || "weapon");
+      while (arms.some((one) => one.id === id)) id += "_";
+      arms.push({ ...(near ?? {}), id, label: name, skill, damage, own: true });
+    }
+    if (!arms.some((one) => one.id === weapons.bare.id)) arms.push(weapons.bare);
+    return arms;
+  }
+
+  /** Whether an amount is one: dice, numbers and words the ruleset has. */
+  reads(amount: string): boolean {
+    return amountTerms(amount).every(
+      ({ term }) =>
+        /^\d+$/u.test(term) ||
+        /^\d*d\d+$/u.test(term) ||
+        term === "margin" ||
+        !!this.cya.amounts?.[term.replace(/^half\((.*)\)$/u, "$1")],
+    );
+  }
+
+  /** Rolls an amount. `most` counts every die at its best; the words name what was thrown. */
+  amount(
+    unit: CyaUnit,
+    amount: string,
+    margin: number,
+    roll: (sides: number) => number,
+    most = false,
+  ): { total: number; faces: number[] } {
+    const faces: number[] = [];
+    const dice = (count: number, sides: number) => {
+      let sum = 0;
+      for (let at = 0; at < Math.min(40, Math.abs(count)); at++) {
+        const face = sides < 1 ? 0 : most ? sides : roll(sides);
+        faces.push(face);
+        sum += face;
+      }
+      return count < 0 ? -sum : sum;
+    };
+    const one = (term: string): number => {
+      const half = /^half\((.+)\)$/u.exec(term);
+      if (half) return Math.floor(one(half[1]!) / 2);
+      if (/^\d+$/u.test(term)) return Number(term);
+      const thrown = /^(\d*)d(\d+)$/u.exec(term);
+      if (thrown) return dice(Number(thrown[1] || 1), Number(thrown[2]));
+      if (term === "margin") return margin;
+      const word = this.cya.amounts?.[term];
+      if (!word) return 0;
+      return (
+        (word.sides === undefined
+          ? 0
+          : dice(Math.round(this.value(unit, word.count ?? 1)), Math.round(this.value(unit, word.sides)))) +
+        Math.round(this.value(unit, word.flat ?? 0))
+      );
+    };
+    const total = amountTerms(amount).reduce((sum, { term, sign }) => sum + sign * one(term), 0);
+    return { total, faces };
+  }
+
+  /** The choices a check leaves open, best first. */
+  choices(unit: CyaUnit, check: RulesetCyaCheck, arm?: { skill: string }): CyaCheckOf[] {
+    const own = check.bonus ?? 0;
+    const of = (type: CyaCheckOf["type"], ids: readonly string[] | undefined) =>
+      (ids ?? []).map((id) => ({
+        type,
+        id,
+        label: this.label(type, id),
+        value: this.value(unit, { [type]: id } as RulesetCyaNumber) + own,
+      }));
+    return [
+      ...(check.weapon && arm ? of("skill", [arm.skill]) : []),
+      ...of("skill", check.skills),
+      ...of("save", check.saves),
+      ...of("ability", check.abilities),
+    ].sort((a, b) => b.value - a.value);
+  }
+
+  label(type: "skill" | "save" | "ability", id: string): string {
+    const { sheet } = this.definition;
+    const from = type === "skill" ? sheet.skills : type === "save" ? sheet.saves : sheet.abilities;
+    return from.find((one) => one.id === id)?.label ?? id;
+  }
+
+  /** Conditions somebody holds, by the sheet and by the fight. */
+  holds(unit: CyaUnit, condition: string): boolean {
+    const data = fighterData(unit);
+    if (data.on && condition in data.on) return true;
+    return !!this.live(unit)?.conditions.find((one) => one.id === condition)?.active;
+  }
+
+  hold(unit: CyaUnit, condition: string, active: boolean, turns = 0): boolean {
+    const had = this.holds(unit, condition);
+    const data = fighterData(unit);
+    data.on = { ...data.on };
+    if (active) data.on[condition] = Math.max(turns, data.on[condition] ?? 0);
+    else delete data.on[condition];
+    if (this.definition.sheet.live.conditions.some((one) => one.id === condition))
+      this.sheet(unit, { op: "condition", condition, active });
+    return had !== active;
+  }
+
+  /** What is on them, as a fight reads it. */
+  traits(unit: CyaUnit) {
+    return this.cya.conditions.filter((one) => this.holds(unit, one.id));
+  }
+
+  conditionLabel(id: string): string {
+    return (
+      this.cya.conditions.find((one) => one.id === id)?.label ??
+      this.definition.sheet.live.conditions.find((one) => one.id === id)?.label ??
+      id
+    );
+  }
+
+  /** What is written beside a fighter: health first, then the counters the ruleset names. */
+  refresh(unit: CyaUnit): void {
+    const { health, shows } = this.cya;
+    const data = fighterData(unit);
+    const live = this.live(unit);
+    const meters: CyaMeter[] = [];
+    const { tracks, pools } = this.definition.sheet.live;
+    const trackLabel = (id: string) => tracks.find((one) => one.id === id)?.label ?? id;
+    if (live) {
+      const pool = (id: string, tone: CyaMeter["tone"]) => {
+        const at = live.pools.find((one) => one.key === id);
+        if (at) meters.push({ id, label: at.label, value: at.value, max: at.max, shape: "bar", tone });
+      };
+      const track = (id: string) => {
+        const at = live.tracks.find((one) => one.id === id);
+        if (!at) return;
+        const boxed = !!at.wound || (at.max - at.min <= 10 && at.min === 0);
+        meters.push({
+          id,
+          label: at.label,
+          value: at.wound ? at.wound.filled : at.value,
+          max: at.max,
+          shape: boxed ? "boxes" : "number",
+          tone: at.wound || this.cya.ends.some((end) => end.track === id && end.at === "max") ? "bad" : "plain",
+        });
+      };
+      if (health.how === "pool") pool(health.pool, "good");
+      if (health.how === "boxes") {
+        for (const kind of health.kinds) if (kind.boxes) track(kind.boxes);
+        for (const one of health.consequences) track(one.track);
+        for (const meter of meters) meter.tone = "bad";
+      }
+      for (const id of shows)
+        if (!meters.some((one) => one.id === id)) {
+          if (pools.some((one) => one.id === id)) pool(id, "plain");
+          else track(id);
+        }
+    } else if (data.foe) {
+      if (typeof data.foe.health === "number")
+        meters.push({
+          id: "health",
+          label:
+            health.how === "pool"
+              ? (pools.find((one) => one.id === health.pool)?.label ?? "")
+              : health.how === "steps"
+                ? health.label
+                : "",
+          value: data.left ?? data.foe.health,
+          max: data.foe.health,
+          shape: health.how === "steps" ? "boxes" : "bar",
+          tone: "good",
+        });
+      for (const [id, boxes] of Object.entries(data.boxes ?? {}))
+        meters.push({
+          id,
+          label: trackLabel(id),
+          value: boxes.filter(Boolean).length,
+          max: boxes.length,
+          shape: "boxes",
+          tone: "bad",
+        });
+    }
+    unit.meters = meters;
+    const held = new Set([
+      ...Object.keys(data.on ?? {}),
+      ...(live?.conditions.filter((one) => one.active).map((one) => one.id) ?? []),
+    ]);
+    unit.marks = [...[...held].map((id) => this.conditionLabel(id)), ...(data.bout ? [data.bout.label] : [])];
+  }
+
+  /** How much is left of somebody, 0 to 1. */
+  part(unit: CyaUnit): number {
+    const { health } = this.cya;
+    const good = unit.meters.find((one) => one.tone === "good");
+    if (good) return good.max > 0 ? good.value / good.max : 1;
+    if (health.how !== "boxes") return 1;
+    const bad = unit.meters.filter((one) => one.tone === "bad");
+    const most = bad.reduce((sum, one) => sum + one.max, 0);
+    return most ? 1 - bad.reduce((sum, one) => sum + one.value, 0) / most : 1;
+  }
+}
+
+/** A check as somebody makes it. */
+export interface CyaCheckOf {
+  type: "skill" | "save" | "ability";
+  id: string;
+  label: string;
+  value: number;
+}
+
+function amountTerms(amount: string): Array<{ term: string; sign: 1 | -1 }> {
+  const words = amount.toLowerCase().replace(/\s+/gu, "");
+  return [...words.matchAll(/([+-]?)((?:half\([^)]*\))|[^+-]+)/gu)].map((found) => ({
+    term: found[2]!,
+    sign: found[1] === "-" ? -1 : 1,
+  }));
+}
+
+/** Zones one can get to, by how many moves it takes. */
+export function cyaDistance(state: CyaState, from: string | undefined, to: string | undefined): number {
+  if (!state.zones.length || !from || !to || from === to) return 0;
+  const near = (id: string) => {
+    const zone = state.zones.find((one) => one.id === id);
+    return zone?.next ?? state.zones.filter((one) => one.id !== id).map((one) => one.id);
+  };
+  const seen = new Set([from]);
+  let edge = [from];
+  for (let steps = 1; edge.length; steps++) {
+    edge = edge.flatMap(near).filter((id) => !seen.has(id) && seen.add(id));
+    if (edge.includes(to)) return steps;
+  }
+  return Infinity;
+}
+
+/** The next zone on the way to another. */
+export function cyaStepTo(state: CyaState, from: string | undefined, to: string | undefined): string | undefined {
+  if (!from || !to || from === to) return undefined;
+  const zone = state.zones.find((one) => one.id === from);
+  const next = zone?.next ?? state.zones.filter((one) => one.id !== from).map((one) => one.id);
+  return [...next].sort((a, b) => cyaDistance(state, a, to) - cyaDistance(state, b, to))[0];
+}
+
+export function cyaStepAway(state: CyaState, from: string | undefined, to: string | undefined): string | undefined {
+  if (!from || !to) return undefined;
+  const zone = state.zones.find((one) => one.id === from);
+  const next = zone?.next ?? state.zones.filter((one) => one.id !== from).map((one) => one.id);
+  const best = [...next].sort((a, b) => cyaDistance(state, b, to) - cyaDistance(state, a, to))[0];
+  return best && cyaDistance(state, best, to) > cyaDistance(state, from, to) ? best : undefined;
+}

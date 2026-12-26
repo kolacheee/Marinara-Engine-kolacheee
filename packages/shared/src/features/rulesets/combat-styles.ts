@@ -11,7 +11,15 @@ import { recordOrNull } from "../../utils/json-record.js";
 /** The styles this ruleset allows, in its own order, or null when it allows every one. */
 export function rulesetCombatStyles(definition: RulesetDefinition | null | undefined): readonly string[] | null {
   const styles = definition?.combat?.styles;
-  return styles?.length ? styles : null;
+  if (styles?.length) return definition?.cya && !styles.includes("cya") ? [...styles, "cya"] : styles;
+  // Rules for Choose Your Action and none for a battle screen: that is how it fights, or in the story alone.
+  return definition?.cya && !definition.combat ? ["cya", "narrated"] : null;
+}
+
+/** Whether Choose Your Action (Capability API 1.882) can be played here: a ruleset brings its own rules for it, and a
+ *  game on none plays Marinara's. */
+export function gamePlaysCya(definition: RulesetDefinition | null | undefined): boolean {
+  return !definition || !!definition.cya;
 }
 
 /** Whether a game on this ruleset may play `style`. A game that names no style plays classic. */
@@ -19,6 +27,7 @@ export function rulesetAllowsCombatStyle(
   definition: RulesetDefinition | null | undefined,
   style: GameCombatStyle | null | undefined,
 ): boolean {
+  if (style === "cya" && !gamePlaysCya(definition)) return false;
   const styles = rulesetCombatStyles(definition);
   return !styles || styles.includes(style || "classic");
 }
@@ -35,7 +44,7 @@ export function rulesetCombatStyle(
   known?: readonly string[],
 ): GameCombatStyle {
   const styles = rulesetCombatStyles(definition);
-  const asked = style || "classic";
+  const asked = style === "cya" && !gamePlaysCya(definition) ? "classic" : style || "classic";
   if (!styles || (styles.includes(asked) && (!known || known.includes(asked)))) return asked;
   // The server knows no client's registrations, so it reads the list as written.
   if (!known) return styles[0]!;
@@ -74,4 +83,11 @@ export function gameCombatStyleInPlay(
  *  that started it, and goes when the scene's state leaves combat. */
 export function narratedFightOn(metadata: Record<string, unknown>): boolean {
   return metadata.gameActiveState === "combat" && recordOrNull(metadata.gameCombatState)?.combatStyle === "narrated";
+}
+
+/** The message a Choose Your Action fight started from, while one is on. */
+export function cyaFightOn(metadata: Record<string, unknown>): string | null {
+  const fight = recordOrNull(metadata.gameCombatState);
+  if (metadata.gameActiveState !== "combat" || fight?.combatStyle !== "cya") return null;
+  return typeof fight.startMessageId === "string" ? fight.startMessageId : null;
 }

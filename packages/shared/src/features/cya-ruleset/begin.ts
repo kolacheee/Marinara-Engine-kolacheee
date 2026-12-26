@@ -1,0 +1,134 @@
+// A fight under a tabletop ruleset, put together: the party from their sheets, the foes from the ruleset's own kinds.
+import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import type { RulesetCya, RulesetCyaFoe } from "../../schemas/ruleset-cya.schema.js";
+import { createCyaState } from "../cya-combat/engine.js";
+import type { CyaOpening, CyaRunBy, CyaState, CyaUnit, CyaZone } from "../cya-combat/types.js";
+import { fighterData, type CyaSheet } from "./fighters.js";
+import { CYA_RULESET_PROVIDER, RulesetCyaProvider } from "./provider.js";
+
+export interface CyaRulesetMember extends CyaSheet {
+  id: string;
+  name: string;
+  card?: string;
+  run?: CyaRunBy;
+  /** The live half of their sheet as it stands. */
+  live: unknown;
+  /** Not in it from the start: they were already down. */
+  out?: CyaUnit["out"];
+}
+
+export interface CyaRulesetFoe {
+  /** The ruleset's kind: a grade or a creature, by id. */
+  kind: string;
+  /** What the story calls it. */
+  name?: string;
+  /** Where it stands, by zone. */
+  at?: string;
+}
+
+/** What a ruleset has to fight against, by id. */
+export const cyaFoeKinds = (cya: RulesetCya): RulesetCyaFoe[] => [...cya.foes.grades, ...cya.foes.creatures];
+
+export const cyaRulesetProvider = (
+  definition: RulesetDefinition,
+  sheets: Readonly<Record<string, CyaSheet>>,
+): RulesetCyaProvider | null => (definition.cya ? new RulesetCyaProvider(definition, definition.cya, sheets) : null);
+
+export function createRulesetCya(input: {
+  id: string;
+  seed: number;
+  definition: RulesetDefinition;
+  party: readonly CyaRulesetMember[];
+  foes: readonly CyaRulesetFoe[];
+  scene?: string;
+  /** Places the story names; the ruleset's usual ones without them. */
+  zones?: readonly string[];
+  openings?: readonly CyaOpening[];
+}): CyaState | null {
+  const { cya } = input.definition;
+  if (!cya) return null;
+  const labels = cya.zones ? (input.zones?.length ? input.zones.slice(0, 8) : cya.zones.usual) : [];
+  // Places in a row: from the first to the last one goes through what is between.
+  const zones: CyaZone[] = labels.map((label, at) => ({
+    id: `zone${at + 1}`,
+    label,
+    next: [at ? `zone${at}` : "", at < labels.length - 1 ? `zone${at + 2}` : ""].filter(Boolean),
+  }));
+  const farthest = Math.min(cya.zones?.foes ?? 0, Math.max(0, zones.length - 1));
+  const kinds = cyaFoeKinds(cya);
+  const units: CyaUnit[] = input.party.map((one) => {
+    const unit: CyaUnit = {
+      id: one.id,
+      name: one.name,
+      side: "party",
+      run: one.run ?? "player",
+      ...(one.card ? { card: one.card } : {}),
+      ...(one.out ? { out: one.out } : {}),
+      ...(zones[0] ? { at: zones[0].id } : {}),
+      meters: [],
+      marks: [],
+    };
+    fighterData(unit).live = one.live;
+    return unit;
+  });
+  const openings: CyaOpening[] = [...(input.openings ?? [])];
+  const names = new Map<string, number>();
+  input.foes.forEach((one, at) => {
+    const foe = kinds.find((kind) => kind.id === one.kind);
+    if (!foe) return;
+    const called = one.name?.trim() || foe.label;
+    const same =
+      input.foes.filter((other) => (other.name?.trim() || kinds.find((kind) => kind.id === other.kind)?.label) === called)
+        .length > 1;
+    names.set(called, (names.get(called) ?? 0) + 1);
+    const id = `foe${at + 1}`;
+    const stands = one.at && zones.some((zone) => zone.id === one.at) ? one.at : zones[farthest]?.id;
+    const unit: CyaUnit = {
+      id,
+      name: same ? `${called} ${names.get(called)}` : called,
+      side: "foe",
+      run: "auto",
+      creature: foe.id,
+      ...(stands ? { at: stands } : {}),
+      meters: [],
+      marks: [],
+    };
+    const data = fighterData(unit);
+    data.foe = foe;
+    if (typeof foe.health === "number") data.left = foe.health;
+    else
+      data.boxes = Object.fromEntries(
+        Object.entries(foe.health).map(([track, count]) => [track, Array.from({ length: count }, () => false)]),
+      );
+    units.push(unit);
+    foe.openings?.forEach((opening, index) =>
+      openings.push({
+        id: `${id}-${index + 1}`,
+        kind: opening.kind,
+        label: opening.label,
+        on: id,
+        free: { party: opening.free },
+        ...(opening.text ? { text: opening.text } : {}),
+        ...(opening.seen ? {} : { hidden: true }),
+      }),
+    );
+  });
+  const state = createCyaState({
+    id: input.id,
+    provider: CYA_RULESET_PROVIDER,
+    seed: input.seed,
+    scene: input.scene,
+    units,
+    openings,
+    zones,
+  });
+  const provider = cyaRulesetProvider(input.definition, Object.fromEntries(input.party.map((one) => [one.id, one])))!;
+  for (const unit of state.units) provider.fighters.refresh(unit);
+  return state;
+}
+
+/** The live half of everybody's sheet, as the fight has left it. */
+export const cyaRulesetLives = (state: CyaState): Record<string, unknown> =>
+  Object.fromEntries(
+    state.units.filter((unit) => unit.side === "party").map((unit) => [unit.id, fighterData(unit).live]),
+  );

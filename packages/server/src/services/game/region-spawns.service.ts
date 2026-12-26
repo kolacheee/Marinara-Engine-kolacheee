@@ -33,6 +33,7 @@ import {
   worldRulesetFoeNames,
   worldWalkEncounter,
   worldWalkMeet,
+  worldCyaCreatures,
   worldWildCreatures,
   worldWalkSchema,
   worldWithStoryBands,
@@ -306,6 +307,9 @@ export async function gameRulesetBestiary(
   const resolved = resolveGameRuleset(chatMeta, await loadRulesetRegistry());
   if (resolved.status !== "ok") return null;
   const { definition, packageId } = resolved;
+  // A ruleset that fights in Choose Your Action alone has its creatures there (1.882).
+  if (!definition.combat?.threat && definition.cya)
+    return { definition, packageId, creatures: worldCyaCreatures(definition.cya, true) };
   if (!definition.combat?.threat) return { definition, packageId, creatures: [] };
   const entries: RulesetCatalogEntriesById = {};
   for (const catalog of definition.catalogs ?? []) {

@@ -96,6 +96,8 @@ export interface CyaRoll {
   /** The rules' name for the result ("Hard success"). */
   result?: string;
   good?: boolean;
+  /** How many of the faces, at the end, are dark dice. */
+  dark?: number;
   /** What was bought or added, in words. */
   note?: string;
 }

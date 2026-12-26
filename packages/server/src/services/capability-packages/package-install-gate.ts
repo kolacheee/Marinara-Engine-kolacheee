@@ -9104,6 +9104,10 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose checks mark the sheet ("marks") or sell dice, a bonus or a new roll ("buys"), or whose tracks do something at their end ("atMax", "atMin"), requires schemaVersion 2 and capabilityApi 1.881 or newer';
   }
+  // Choose Your Action, 1.882: a strict key on the ruleset, which only the ruleset itself writes.
+  if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
+    return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
+  }
   // World rules, 1.880: a strict key on the ruleset, which only the ruleset itself writes.
   if (!declaresApi(880) && plainRecord(ruleset)?.world !== undefined) {
     return 'A ruleset with world rules ("world") requires schemaVersion 2 and capabilityApi 1.880 or newer';
