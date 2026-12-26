@@ -122,6 +122,8 @@ assert.deepEqual(asked("If we have time, we go to the church."), [null, false]);
 assert.equal(townDoorNamed("The Lantern Temple", doors), "b3");
 assert.equal(townDoorNamed("the Gilded Goose", doors), "b4");
 assert.equal(townDoorNamed("Thornwick Hale", doors), undefined);
+assert.equal(townDoorNamed("Barracks", [["p7", "a bunk in the garrison barracks"]]), "p7", "the house a bunk is in");
+assert.equal(townDoorNamed("Barracks", [["p7", "a bunk in the garrison"]]), undefined);
 assert.equal(townDoorNamed("Old Pell's net shed", [["p4", "Pell's Net Shed"]]), "p4");
 assert.equal(townDoorNamed("Pell's Net Shed", [["p4", "Old Pell's net shed"]]), "p4");
 assert.equal(toldInTheStreet("A narrow service alley beside the Deck 11 medbay, lit by one strip"), true);

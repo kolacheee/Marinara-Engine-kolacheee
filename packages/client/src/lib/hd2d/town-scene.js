@@ -2001,6 +2001,9 @@ function standAt(to) {
   return true; }
 /** Stands the party before the company's own cart or stall on this map. */
 function standBy(kind) {
+  if (kind === 'below') { const L = world.lead, near = (world.waysDown || []).map(([x, z]) => [Math.hypot(x - L.pos.x, z - L.pos.y), x, z]).sort((a, b) => a[0] - b[0])[0]; if (!near) return false;
+    for (const [dx, dz] of [[0, .75], [-.75, 0], [.75, 0], [0, -.75]]) { const x = near[1] + dx, z = near[2] + dz; if (world.hits(x, z)) continue; L.pos.set(x, z); L.queue = []; world.trail = []; setBeside(.4, 0); return true; }
+    return false; }
   const q = (world?.goodsAt || []).find((g) => g.kind === kind); if (!q) return false; const L = world.lead;
   for (const [dx, dz] of [[0, q.d / 2 + .35], [-q.w / 2 - .5, 0], [q.w / 2 + .5, 0], [0, -q.d / 2 - .5]]) { const x = q.x + dx, z = q.z + dz; if (world.hits(x, z)) continue;
     L.pos.set(x, z); L.queue = []; world.trail = []; setBeside(.4, 0); return true; }
@@ -2025,7 +2028,10 @@ function goTo(plot, inside = false) {
   goInside = inside;
   if (IN) leaveHouse();
   const great = bidOf(plot);
-  if (typeof plot === 'string' && great === null) { const P = townNow(), cell = P.core, L = world.lead;
+  if (typeof plot === 'string' && great === null) { const P = townNow(), L = world.lead; let cell = P.core;
+    // the nearest way down of the whole town, on this map or another
+    if (plot === 'below') { const gx = AC.x * MW + L.pos.x, gy = AC.y * MH + L.pos.y, way = (streetsBelow(townOf(g2spec()))?.ways || []).map((w) => [Math.hypot((w.c % P.W) * MW + w.tx - gx, Math.floor(w.c / P.W) * MH + w.ty - gy), w.c]).sort((a, b) => a[0] - b[0])[0];
+      if (!way) return false; cell = world.waysDown?.length ? S.tcell : way[1]; }
     if (cell !== S.tcell) { walkedAcc += Math.hypot((cell % P.W + .5) * MW - (AC.x * MW + L.pos.x), (Math.floor(cell / P.W) + .5) * MH - (AC.y * MH + L.pos.y)) * 1.25; goingTo = plot; S.tcell = cell; keys.clear(); load(null); return true; }
     const x = L.pos.x, y = L.pos.y; if (!standBy(plot)) return false;
     keys.clear(); walkedAcc += Math.hypot(L.pos.x - x, L.pos.y - y) * 1.25; tick(0, true); cam.position.copy(camGoal()); save(); return true; }

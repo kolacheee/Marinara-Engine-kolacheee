@@ -527,9 +527,10 @@ export function createGamePlaces(db: DB) {
         ...(walked.trap ? { trap: walked.trap } : {}),
         ...(met ? { met } : {}),
       };
-      minutes = dungeonWalkMinutes(path.length);
       const pending = gameDungeonWalkFromMetadata(fresh);
       const before = pending?.map === kept.id ? pending : undefined;
+      const cellsWalked = (before?.cells ?? 0) + path.length;
+      minutes = Math.max(0, dungeonWalkMinutes(cellsWalked) - (before?.cells ? before.minutes : 0));
       const unlocked = [...(before?.unlocked ?? []), ...walked.unlocked].slice(-12);
       const trap = walked.trap ?? before?.trap;
       walk = {
@@ -540,7 +541,8 @@ export function createGamePlaces(db: DB) {
         ...(unlocked.length ? { unlocked } : {}),
         ...(trap ? { trap } : {}),
         ...(found || before?.found ? { found: found?.name ?? before?.found } : {}),
-        minutes: Math.min(600, (pending?.map === kept.id ? pending.minutes : 0) + minutes),
+        minutes: Math.min(600, (before?.minutes ?? 0) + minutes),
+        cells: cellsWalked,
         // On a map made by hand: its place and every cell walked, for the story's step events.
         ...(kept.hand && kept.place
           ? {
@@ -564,14 +566,14 @@ export function createGamePlaces(db: DB) {
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, {
       time: formatGameTime(time),
     });
-    await passGameInventoryTime(db, chatId, minutes);
+    if (minutes) await passGameInventoryTime(db, chatId, minutes);
     // This walk's own news (the walk record gathers every walk since the last turn): locks it opened, a
     // trap it set off.
     const chatNow = await chats.getById(chatId);
     const metaNow = chatNow ? parseMeta(chatNow.metadata) : null;
     const worldNow = chatNow?.mode === "game" && metaNow ? await loadGameWorld(db, chatId, metaNow) : null;
     const supplied =
-      worldNow && metaNow
+      worldNow && metaNow && minutes
         ? await overworldUseSupplies(chatId, metaNow, worldNow, {
             awayMinutes: minutes,
             darkMinutes: /^(cave|dungeon|mine)/.test(map.set) ? minutes : 0,

@@ -225,6 +225,9 @@ export function lodgingHouse(words: string): string | undefined {
   return house && !QUARTER.test(house) && !/['’]s$/u.test(house) ? house : undefined;
 }
 
+/** What a bed or a room is in, whatever it is called: "a bunk in the garrison barracks". */
+const ROOM_IN =
+  /^(?:\p{L}+ )?(?:rooms?|bunks?|beds?|berths?|capsules?|cots?|pods?|garrets?|attics?|lofts?|cubicles?|suites?|lodgings?|quarters)\b.*? (?:at|in|above|over|of) (?:the )?(.+)$/u;
 /** Which of a town's named doors these words mean: "the Lantern Temple" is the "Temple in Old Ward", "the church" the
  *  "Parish church". */
 export function townDoorNamed(name: string, doors: ReadonlyArray<readonly [key: string, words: string]>) {
@@ -235,5 +238,7 @@ export function townDoorNamed(name: string, doors: ReadonlyArray<readonly [key: 
     words.find(([, , short]) => short === asked) ??
     words.find(([, , short]) => ` ${asked}`.endsWith(` ${short}`) || ` ${short}`.endsWith(` ${asked}`)) ??
     // "Spinner's back storeroom" is in Spinner's
-    words.find(([, , short]) => /['’]s$/u.test(short) && asked.startsWith(`${short} `)))?.[0];
+    words.find(([, , short]) => /['’]s$/u.test(short) && asked.startsWith(`${short} `)) ??
+    // the barracks a bunk is in (Sonnet army playtest, 2026-12-26: the party's own barracks moved from quarter to quarter)
+    words.find(([, said]) => ` ${ROOM_IN.exec(said)?.[1] ?? ""}`.endsWith(` ${asked}`)))?.[0];
 }

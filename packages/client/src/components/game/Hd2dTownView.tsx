@@ -970,6 +970,8 @@ export function Hd2dTownView({
     ...homeWordsRef.current,
     ...(stall ? [["stall", stall.words] as const] : []),
     ...(town?.carts ? [["cart", t("game.town3d.yourCart")] as const] : []),
+    // (Sonnet army playtest, 2026-12-26: five minutes about a city, and no grate found)
+    ...(under ? [["below", t("game.town3d.wayDown", { name: under.name })] as const] : []),
     ...named,
   ];
   const goHome = (key: string) => {

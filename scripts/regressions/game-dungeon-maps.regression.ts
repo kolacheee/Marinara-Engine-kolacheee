@@ -301,11 +301,15 @@ try {
     assert.deepEqual((await meta()).gameDungeonMap.at, goal);
     const pending = (await meta()).gameDungeonWalk;
     assert.equal(pending.minutes, answer.minutes);
-    // A step back and forth before the turn: each a minute, joined to the walk not yet told.
-    for (const to of [answer.path.at(-2) ?? opened.at, goal])
-      assert.equal((await walk({ map: opened.id, ...to })).json().minutes, 1);
+    // Steps back and forth before the turn are joined to the walk not yet told, and only all of them together make
+    // its minutes: one by one, each would round up to a minute of its own.
+    const beside = answer.path.at(-2) ?? opened.at;
+    let stepped = answer.minutes;
+    for (let step = 0; step < 30; step++)
+      stepped += (await walk({ map: opened.id, ...(step % 2 ? goal : beside) })).json().minutes;
+    assert.equal(stepped, dungeonWalkMinutes(answer.path.length + 30));
     const joined = (await meta()).gameDungeonWalk;
-    assert.equal(joined.minutes, answer.minutes + 2, "joined to the walk not yet told");
+    assert.equal(joined.minutes, stepped, "joined to the walk not yet told");
     assert.deepEqual(joined.from, pending.from, "from where the walk began");
     await turn("Bones crunch underfoot.");
     assert.match(prompts.join("\n"), /The party walked from area 1 to (area \d+|a passage) of Wolf Hollow/u);
