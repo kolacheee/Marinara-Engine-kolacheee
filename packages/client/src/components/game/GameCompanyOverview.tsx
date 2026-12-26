@@ -19,12 +19,78 @@ import { useSettingWords } from "../../hooks/use-setting-words";
 import { useChat } from "../../hooks/use-chats";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ApiError } from "../../lib/api-client";
-import { useGameCompany, type CompanyView } from "../../hooks/use-game-company";
+import { useGameCompany, type CompanyService, type CompanyView } from "../../hooks/use-game-company";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
 import { CompanyColors } from "./GearColors";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
 
 const JOBS = ["rest", "gather", "farm", "craft", "sell", "work", "guard"] as const;
+
+/** Whom the party serves: as what, for how much, what they want of it, and the way out. */
+function InService({ chatId, services }: { chatId: string; services: CompanyService[] }) {
+  const { t } = useSettingWords();
+  const { change } = useGameCompany(chatId);
+  const [leaving, setLeaving] = useState<string | null>(null);
+  return (
+    <section data-component="CompanyService">
+      <h3 className="mb-1 font-semibold">{t("game.service.title")}</h3>
+      <ul className="flex flex-col">
+        {services.map((each) => (
+          <li key={each.group} className="flex flex-col gap-1 border-t border-current/10 py-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>{[each.group, each.rank ?? each.role].join(" · ")}</span>
+              {leaving === each.group ? null : (
+                <button type="button" className="gm-button" onClick={() => setLeaving(each.group)}>
+                  {t("game.service.resign")}
+                </button>
+              )}
+            </div>
+            <p className="gm-muted text-sm">
+              {[
+                each.rank ? each.role : null,
+                each.pay ? t("game.service.pay", { pay: each.pay }) : t("game.service.unpaid"),
+                each.duty ? t("game.service.duty", { duty: each.duty }) : null,
+                t("game.service.jobs", { count: each.jobs }),
+                each.next === undefined
+                  ? null
+                  : each.next === 0
+                    ? t("game.service.earned")
+                    : t("game.service.next", { count: each.next }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            <p className="text-sm">
+              {each.state === "warned" || each.state === "cut" || each.state === "last" ? (
+                <Trouble>{t(`game.service.state.${each.state}`)}</Trouble>
+              ) : (
+                t(`game.service.state.${each.state}`)
+              )}
+            </p>
+            {leaving === each.group ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm">{t("game.service.sure", { group: each.group })}</span>
+                <button
+                  type="button"
+                  className="gm-button"
+                  disabled={change.isPending}
+                  onClick={() =>
+                    change.mutate({ action: "resign", group: each.group }, { onSuccess: () => setLeaving(null) })
+                  }
+                >
+                  {t("game.service.resign")}
+                </button>
+                <button type="button" className="gm-button" onClick={() => setLeaving(null)}>
+                  {t("game.service.stay")}
+                </button>
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 type Active = {
   /** Who walks with the player now, the player included; `movable` ones may be sent to the reserve. */
@@ -164,6 +230,7 @@ export function CompanyOverview({
       ) : null}
       <CompanyName key={companyName} chatId={chatId} name={companyName} />
       <CompanyColors chatId={chatId} />
+      {view.service?.length ? <InService chatId={chatId} services={view.service} /> : null}
       <Raid view={view} onSendTurn={onSendTurn} />
       <Summary view={view} />
       {/* The people walking along come first: a page called the company that named nobody read as broken. */}

@@ -74,6 +74,7 @@ import {
   insertConversationEmojiVisionLegend,
   rewriteStickerNamesWrittenAsEmojis,
 } from "./conversation-emoji-vision.js";
+import { payGameService } from "../game/game-service.service.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
@@ -2543,6 +2544,8 @@ export function createGenerationRunner(
                 if (game) {
                   const replies = await gameRepliesBefore(db, input.chatId, null);
                   const present = worldPresent(game, [...replies.ledger, ...readToldLedger(pending.join(""))]);
+                  // Pay for a service is in the purse before any rent goes out of it.
+                  if (present.service?.length) await payGameService(db, input.chatId, chatMeta, game, present);
                   if (present.homes?.some(worldHomePaysRent)) {
                     const { owed } = await collectGameHomeRent(
                       db,
@@ -6510,6 +6513,12 @@ export function createGenerationRunner(
                 const homesTold = (await turnHomesPromise).length
                   ? readToldLedger((await turnHomesPromise).join("")).flatMap((entry) => {
                       const words = entry.owned?.trim() ?? "";
+                      if (entry.service)
+                        return [
+                          entry.service === "left"
+                            ? `The player had the party leave the service of ${entry.group}.`
+                            : `The party is in the service of ${entry.group} (${entry.service}).`,
+                        ];
                       if (entry.how === "sold" || entry.how === "left") {
                         return [
                           `${entry.owner ?? "The party"} ${entry.how === "sold" ? "sold" : "gave up"} ${words}${entry.how === "sold" && entry.price ? ` for ${entry.price}` : ""}.`,

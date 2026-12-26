@@ -6,7 +6,9 @@
 import { z } from "zod";
 import {
   worldBriefWarSchema,
+  WORLD_SERVICE_PAYS,
   worldHomeTag,
+  worldServiceTag,
   type CampaignFaction,
   type GameWorld,
   type WorldBrief,
@@ -138,4 +140,17 @@ export function setupHomeTag(game: Pick<GameWorld, "world">, home: unknown, owne
     ...(how !== "start" && /\d/u.test(rent ?? "") ? { price: rent } : {}),
     ...(how === "provided" ? { by: group || `the people of ${place.name}`, ...(duty ? { duty } : {}) } : {}),
   });
+}
+
+const setupServiceSchema = z.object({
+  role: z.string().trim().min(2).max(80),
+  group: z.string().trim().min(2).max(80),
+  rank: z.string().trim().max(60).optional().catch(undefined),
+  duty: z.string().trim().max(200).optional().catch(undefined),
+  pay: z.enum(WORLD_SERVICE_PAYS).optional().catch(undefined),
+});
+/** Whom the setup says the player's character serves as the game begins (a kingdom, an army, a firm), or null. */
+export function setupServiceTag(service: unknown): string | null {
+  const read = setupServiceSchema.safeParse(service);
+  return read.success ? worldServiceTag({ ...read.data, service: read.data.role }) : null;
 }

@@ -66,7 +66,7 @@ import {
 import { findCharAvatarFuzzy } from "./npc-avatar-utils.js";
 import { normalizeGeneratedGameCharacterCard } from "./game-party-roster.js";
 import { withCardTemperament } from "./party-temperament.service.js";
-import { briefWithStoryPowers, setupHomeTag, setupSecretsKept } from "./story-powers.js";
+import { briefWithStoryPowers, setupHomeTag, setupSecretsKept, setupServiceTag } from "./story-powers.js";
 import { gameSetupBlueprintSchema, validateGameSetupPayload } from "./game-setup-blueprint.js";
 import { z } from "zod";
 import { createChatsStorage } from "../storage/chats.storage.js";
@@ -528,7 +528,8 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       }
       // Where the player's character lives is theirs from the first day, not once a reply thinks of telling it.
       const home = setupHomeTag(world, setupData.home, (await gameHomePlayerName(db, chatId)) ?? "");
-      if (home && !worldHomesPendingFromMetadata(meta).length) updates.gameHomesPending = [home];
+      const told = [home, setupServiceTag(setupData.service)].filter((tag): tag is string => !!tag);
+      if (told.length && !worldHomesPendingFromMetadata(meta).length) updates.gameHomesPending = told;
     }
 
     const hydratedUpdates = await buildHydratedGameMeta(chatId, updates);

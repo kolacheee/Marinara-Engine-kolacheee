@@ -8,6 +8,7 @@ import { worldHoldLine } from "./hold-kinds.js";
 import type { WorldHold } from "./holds.js";
 import { worldChronicleLine, worldTownChronicle } from "./chronicle.js";
 import { worldHomesLines } from "./homes.js";
+import { worldServiceLines } from "./service.js";
 import { z } from "zod";
 import { gameWorldKitFromMetadata, type WorldKit } from "../../schemas/world-kit.schema.js";
 import { checkWorldBrief, worldBriefSchema, type WorldBrief } from "../../schemas/world-brief.schema.js";
@@ -518,7 +519,17 @@ export function worldWhereYouAreText(
     const felt = chronicle ? worldChronicleLine(chronicle) : undefined;
     if (felt) lines.push(`- ${felt}`);
     // The players' own homes: here first, then the rest.
-    lines.push(...worldHomesLines(present?.homes, home.id, (id) => byId.get(id)?.name, undefined, present?.day));
+    lines.push(
+      ...worldHomesLines(
+        present?.homes,
+        home.id,
+        (id) => byId.get(id)?.name,
+        undefined,
+        present?.day,
+        present?.service?.map((each) => each.group),
+      ),
+      ...worldServiceLines(present?.service, present?.day),
+    );
     // What the party has done here, latest last.
     const done = [home.id, ...(place.id !== home.id ? [place.id] : []), ...(added ? [added.place.id] : [])].flatMap(
       (id) => present?.done[id] ?? [],

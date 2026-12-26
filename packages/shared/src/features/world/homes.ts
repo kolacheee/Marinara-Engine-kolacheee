@@ -219,9 +219,15 @@ const DUTY_WORDS: Record<WorldDutyState, string> = {
   last: "The party has done nothing for its keep for well over a month, warned twice: they set a day, a week or more away, by which it does its part or gives up the place. Only after that day, told in the story, is it lost",
 };
 /** A provided home's terms, for the Game Master. */
-export function worldHomeTermsLine(home: WorldHome, day: number | undefined): string | undefined {
+export function worldHomeTermsLine(
+  home: WorldHome,
+  day: number | undefined,
+  /** The groups the party serves (service.ts): their orders are told there, once. */
+  serves: readonly string[] = [],
+): string | undefined {
   if (home.how !== "provided") return undefined;
   const by = home.by ?? "the group";
+  if (serves.includes(by)) return `- ${home.words} belongs to ${by}, and comes with the party's service to them.`;
   const state = day === undefined ? null : worldHomeDuty(home, day);
   const terms = worldHomePaysRent(home)
     ? "a small rent, which the Engine takes itself"
@@ -264,6 +270,7 @@ export function worldHomesLines(
   nameOf: (placeId: string) => string | undefined,
   money?: string,
   day?: number,
+  serves?: readonly string[],
 ): string[] {
   if (!homes?.length) return [];
   const local = homes.filter((home) => home.placeId === here);
@@ -281,7 +288,7 @@ export function worldHomesLines(
             .join("; ")}.`,
         ]
       : []),
-    ...local.flatMap((home) => worldHomeTermsLine(home, day) ?? []),
+    ...local.flatMap((home) => worldHomeTermsLine(home, day, serves) ?? []),
   ];
 }
 
@@ -452,7 +459,7 @@ export function worldHomesPendingFromMetadata(metadata: Record<string, unknown>)
   const raw = metadata.gameHomesPending;
   return Array.isArray(raw)
     ? raw
-        .filter((each): each is string => typeof each === "string" && each.startsWith("[world: owned="))
+        .filter((each): each is string => typeof each === "string" && /^\[world: (?:owned|service)=/u.test(each))
         .slice(0, WORLD_HOMES_PENDING_MAX)
     : [];
 }

@@ -22,6 +22,14 @@ import {
   type WorldHome,
   worldHomeHeldAs,
 } from "./homes.js";
+import {
+  WORLD_SERVICE_ENDS,
+  WORLD_SERVICE_PAYS,
+  worldServiceInstructions,
+  worldServiceOf,
+  worldServicesWith,
+  type WorldService,
+} from "./service.js";
 import { WORLD_CHANGE_KINDS, type WorldChangeKind } from "../../schemas/world-kit.schema.js";
 import { lastGamePlace } from "../../utils/game-place-tag.js";
 import { readGmTagAttributes } from "../../utils/skill-check-tag.js";
@@ -127,6 +135,10 @@ export interface WorldLedgerEntry {
   status?: string;
   /** What a group expects for a home it provides; without `owned`, what the party did about it: done or refused. */
   duty?: string;
+  /** Whom the party serves (service.ts): as what, or how it ended; with `group`, `duty`, its rank and pay. */
+  service?: string;
+  rank?: string;
+  pay?: string;
   /** The 3D town's house for a home ("p<plot>"), when the Engine wrote the tag at its door. */
   house?: string;
   /** What the party did in a war (war.ts): its id, the side that gained by it and how much, or a peace it made. */
@@ -192,6 +204,8 @@ export interface WorldPresent extends WorldEngineState {
   arrivals?: Array<{ placeId: string; origin: string; kind: "refugees" | "settlers"; day: number }>;
   /** The homes the players' characters own or rent. Missing from a fold made before them. */
   homes?: WorldHome[];
+  /** Whom the players' characters serve. Missing from a fold made before them. */
+  service?: WorldService[];
   /** Where the story put a town's places (fork): this building of the settlement stands near that one, as
    *  the lore says. Missing from a fold made before them. */
   stands?: Array<{ placeId: string; what: string; near: string }>;
@@ -285,7 +299,7 @@ function worldPersonNamedNow(
 /** `[grudge="Lu Kaifeng" over="..."]` for `[world: grudge="..." over="..."]` (wuxia playtest, 2026-12-25). */
 export const worldTagsWhole = (content: string) =>
   content.replace(
-    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|hold|release|ground)\s*=\s*")/giu,
+    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|service|hold|release|ground)\s*=\s*")/giu,
     "[world: ",
   );
 
@@ -336,6 +350,9 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "price",
       "status",
       "duty",
+      "service",
+      "rank",
+      "pay",
       "house",
       "near",
       "war",
@@ -466,15 +483,28 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
-    // The party did its part for a home a group provides, or would not.
+    // The party enters somebody's service, rises in it or leaves it: a group, a realm or a town.
+    if (entry.service !== undefined) {
+      const ends = WORLD_SERVICE_ENDS.some((how) => how === entry.service);
+      const held = worldServiceOf(present.service, entry.group);
+      if (!entry.service.trim() || (!ends && !entry.group?.trim())) return refuse("unreadable");
+      if (ends && !held) return refuse("unknown-group");
+      entry.group = held?.group ?? groupName(entry.group) ?? placeName(entry.group) ?? entry.group!.trim();
+      if (entry.pay && !WORLD_SERVICE_PAYS.some((pay) => pay === entry.pay)) delete entry.pay;
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    // The party did its part for a home a group provides or for whom it serves, or would not.
     if (entry.duty !== undefined) {
       if (entry.duty !== "done" && entry.duty !== "refused") return refuse("unreadable");
       const homes = (present.homes ?? []).filter((home) => home.how === "provided");
       const by = entry.group?.toLowerCase();
       const home =
         homes.find((each) => each.by?.toLowerCase() === by) ?? (homes.length === 1 && !by ? homes[0] : undefined);
-      if (!home?.by) return refuse("unknown-group");
-      entry.group = home.by;
+      const serves = worldServiceOf(present.service, entry.group);
+      const whose = serves?.group ?? home?.by;
+      if (!whose) return refuse("unknown-group");
+      entry.group = whose;
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -885,19 +915,51 @@ function foldPresent(
       }
       continue;
     }
+    if (entry.service !== undefined) {
+      if (!entry.group) continue;
+      const was = worldServiceOf(present.service, entry.group);
+      const ends = WORLD_SERVICE_ENDS.some((how) => how === entry.service);
+      present.service = worldServicesWith(present.service ?? [], {
+        service: entry.service,
+        group: entry.group,
+        duty: entry.duty,
+        pay: entry.pay,
+        rank: entry.rank,
+        day: present.day,
+      });
+      // Turned out is worse than leaving; leaving after honest work costs nothing.
+      const lost = !ends || !was ? 0 : entry.service === "dismissed" ? 15 : was.jobs ? 0 : 5;
+      if (lost) present.standing[was!.group] = clamp((present.standing[was!.group] ?? 0) - lost);
+      if (partyAt && (ends || !was || (entry.rank && entry.rank !== was.rank)))
+        present.done[partyAt] = [
+          ...(present.done[partyAt] ?? []),
+          ends
+            ? `The party ${entry.service === "left" ? "left" : "was dismissed from"} the service of ${was?.group ?? entry.group}.`
+            : was
+              ? `${entry.group} raised the party's rank to ${entry.rank}.`
+              : `The party entered the service of ${entry.group} (${entry.service}).`,
+        ];
+      continue;
+    }
     if (entry.duty !== undefined) {
       const done = entry.duty === "done";
+      const serves = worldServiceOf(present.service, entry.group);
+      if (serves && done)
+        present.service = present.service!.map((each) =>
+          each === serves ? { ...each, served: present.day, jobs: each.jobs + 1 } : each,
+        );
       const homes = (present.homes ?? []).filter((home) => home.how === "provided" && home.by === entry.group);
       if (done)
         for (const home of homes) {
           home.served = present.day;
           home.jobs = (home.jobs ?? 0) + 1;
         }
-      if (homes.length && entry.group) {
+      if ((homes.length || serves) && entry.group) {
         present.standing[entry.group] = clamp((present.standing[entry.group] ?? 0) + (done ? 8 : -8));
-        if (entry.note && done)
-          present.done[homes[0]!.placeId] = [
-            ...(present.done[homes[0]!.placeId] ?? []),
+        const at = homes[0]?.placeId ?? partyAt;
+        if (entry.note && done && at)
+          present.done[at] = [
+            ...(present.done[at] ?? []),
             `For ${entry.group}, the party did its part: ${entry.note}.`,
           ];
       }
@@ -1092,6 +1154,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
     `- A named person of this world dies: [world: died="Their full name" place="Where they lived" note="how"]. Someone steps into their work and house; name them with successor="Full name" relation="${WORLD_SUCCESSIONS.join('" | "')}", or leave it and the world names them.`,
     `- People come to a settlement: [world: arrived="refugees" origin="where they came from" place="Name"], or arrived="settlers".`,
     ...worldHomesInstructions(),
+    ...worldServiceInstructions(),
     `- When food, water, remedies or arms are short or dear in a settlement (hoarding, a blocked road, a sickness, a drought, rationing), also when the story begins that way, say it once and the shops follow: [world: dear="food|water|remedies|arms" place="Name" days="28"]; when food is plentiful, [world: cheap="food" place="Name" days="28"] (days there is how long it lasts, and passes no time). Never name a price in the story that the shops do not ask.`,
     ...worldLegendInstructions(),
     `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town or a short wait. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. When the player lets a stretch of time go by (three weeks of work) and something breaks in on it, say in the story how far it got ("on the fourth day"), tag only the days that passed, and let them go on with the rest or not. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,

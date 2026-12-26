@@ -11,6 +11,8 @@ import {
   companyFromMetadata,
   gameCompanyNameClean,
   gameMemberGearWith,
+  worldServiceOf,
+  worldServiceTag,
   GAME_GEAR_PARTS,
   companyStash,
   companyBuildingId,
@@ -91,6 +93,7 @@ import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameFightOn, gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
+import { gameServiceView } from "./game-service.service.js";
 import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
 import { createOverworld } from "./overworld.service.js";
 import { applyGameInventoryChangeHeld, loadGameInventoryItemBook } from "./game-inventory.service.js";
@@ -115,6 +118,8 @@ export const companyActionSchema = z.discriminatedUnion("action", [
       colors: z.object({ main: hexColor, second: hexColor, sash: z.boolean().optional() }).strict().nullable(),
     })
     .strict(),
+  /** Leaves the service of a group; the next reply tells of it. */
+  z.object({ action: z.literal("resign"), group: z.string().min(1).max(200) }).strict(),
   /** The colors of one member's own gear, over the company's. */
   z
     .object({
@@ -514,6 +519,15 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
   );
 }
 
+/** The world as the story has left it, with what the Engine has still to tell. */
+async function presentOf(db: DB, chatId: string, meta: Record<string, unknown>) {
+  const world = await loadGameWorld(db, chatId, meta);
+  if (!world) return null;
+  const { ledger } = await gameRepliesBefore(db, chatId);
+  const present = worldPresent(world, [...ledger, ...readToldLedger(worldHomesPendingFromMetadata(meta).join(""))]);
+  return { world, present };
+}
+
 export function createGameCompany(db: DB) {
   const chats = createChatsStorage(db);
   async function context(chatId: string, meta: Record<string, unknown>) {
@@ -590,8 +604,10 @@ export function createGameCompany(db: DB) {
         ];
       }),
     );
+    const lived = await presentOf(db, chatId, meta);
     return {
       company,
+      service: await gameServiceView(db, chatId, meta, lived?.world ?? null, lived?.present ?? null),
       reason,
       gather,
       placeId: place.id,
@@ -704,6 +720,19 @@ export function createGameCompany(db: DB) {
       await chats.patchMetadata(chatId, (meta) => ({
         gameMemberGear: gameMemberGearWith(meta, action.member, action.gear),
       }));
+      return { saved: true };
+    }
+    if (action.action === "resign") {
+      const serves = (await presentOf(db, chatId, parseMeta(chat.metadata)))?.present.service ?? [];
+      const service = worldServiceOf(serves, action.group);
+      if (!service) throw refused("not-in-service");
+      const tag = worldServiceTag({ service: "left", group: service.group });
+      await chats.patchMetadata(chatId, (meta) => {
+        const pending = worldHomesPendingFromMetadata(meta);
+        if (pending.includes(tag)) return {};
+        if (pending.length >= WORLD_HOMES_PENDING_MAX) throw refused("ledger-full");
+        return { gameHomesPending: [...pending, tag] };
+      });
       return { saved: true };
     }
     await settleGameCompany(db, chatId);

@@ -6,6 +6,7 @@ import type {
   GameWorldCalendarMonth,
   StoryQuest,
   TavernMove,
+  WorldServiceState,
   TavernView,
   StoryQuestEnded,
 } from "@marinara-engine/shared";
@@ -20,8 +21,21 @@ import type {
 } from "@marinara-engine/shared";
 import { api } from "../lib/api-client";
 import { gameKeys } from "./use-game";
+/** Whom the party serves (server game-service.service.ts). */
+export interface CompanyService {
+  group: string;
+  role: string;
+  rank?: string;
+  duty?: string;
+  state: WorldServiceState;
+  jobs: number;
+  pay?: string;
+  /** Jobs before the next rank; 0 when it is earned and waits to be given; none at the top. */
+  next?: number;
+}
 export interface CompanyView {
   company: GameCompany;
+  service?: CompanyService[];
   reason?: string;
   placeId: string;
   placeName: string;
