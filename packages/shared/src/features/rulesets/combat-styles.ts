@@ -16,10 +16,9 @@ export function rulesetCombatStyles(definition: RulesetDefinition | null | undef
   return definition?.cya && !definition.combat ? ["cya", "narrated"] : null;
 }
 
-/** Whether Choose Your Action (Capability API 1.882) can be played here: a ruleset brings its own rules for it, and a
- *  game on none plays Marinara's. */
+/** Whether Choose Your Action (Capability API 1.882) can be played here: a ruleset brings its own rules for it. */
 export function gamePlaysCya(definition: RulesetDefinition | null | undefined): boolean {
-  return !definition || !!definition.cya;
+  return !!definition?.cya;
 }
 
 /** Whether a game on this ruleset may play `style`. A game that names no style plays classic. */

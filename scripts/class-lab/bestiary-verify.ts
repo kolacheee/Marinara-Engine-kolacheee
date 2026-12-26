@@ -22,7 +22,7 @@ import {
 } from "../../packages/shared/src/features/marinara-bestiary.js";
 import { marinaraHitNumbers, type MarinaraFighter } from "../../packages/shared/src/features/marinara-combat.js";
 import { marinaraRandom } from "../../packages/shared/src/features/marinara-classes.js";
-import { enemyFighter, playFight, referenceParty, REFERENCE_PARTIES, seedOf } from "./bestiary-units.js";
+import { enemyFighter, playFight, playFightCya, referenceParty, REFERENCE_PARTIES, seedOf } from "./bestiary-units.js";
 import { foes as familyFoes, settingOf } from "./bestiary-lab.js";
 
 export const VERIFY_LEVELS = [2, 6, 10, 14, 18, 22, 26, 30];
@@ -59,7 +59,7 @@ export function playEncounter(
       const units = foes.map((foe, j) =>
         enemyFighter(marinaraEnemySpec({ ...foe, setting: setting as never, id: `e${j}` })),
       );
-      const fight = playFight(
+      const fight = (process.env.LAB_STYLE === "cya" ? playFightCya : playFight)(
         referenceParty(name, level, `v${i}`),
         units,
         seedOf(`verify:${key}:${name}:${i}`),
@@ -177,8 +177,7 @@ function biggestHits(): Array<{
 import { MARINARA_ENEMY_SKILLS } from "../../packages/shared/src/features/marinara-combat.js";
 function enemySkill(id: string) {
   return MARINARA_ENEMY_SKILLS[id] as
-    | { kind: string; target: string; ranged?: boolean; spread?: number; hits?: number }
-    | undefined;
+    { kind: string; target: string; ranged?: boolean; spread?: number; hits?: number } | undefined;
 }
 
 export function report(results: EncounterResult[]): string {

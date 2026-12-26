@@ -445,6 +445,7 @@ export * from "./features/rulesets/combat-styles.js";
 export * from "./features/rulesets/check-rules.js";
 export * from "./features/cya-combat/index.js";
 export * from "./features/cya-ruleset/index.js";
+export * from "./features/cya-marinara/index.js";
 export * from "./features/rulesets/item-fight.js";
 export * from "./features/rulesets/check-effects.js";
 export * from "./features/rulesets/modifier-kinds.js";
