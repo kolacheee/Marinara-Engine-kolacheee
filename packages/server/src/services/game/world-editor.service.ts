@@ -4,6 +4,7 @@
 import {
   STORY_EXPRESSIONS,
   WORLD_DEED_KINDS,
+  WORLD_SEASONS,
   checkStoryScript,
   compileGameWorld,
   worldCast,
@@ -14,8 +15,14 @@ import {
   worldOverworld3dData,
   worldPersonByHand,
   worldPlacesByHand,
+  worldSeasonNumbers,
+  storyPlaceSeasons,
+  storySeasonAt,
   worldTerrainEntries,
   worldTown,
+  worldTownHd2dSpec,
+  worldTownPeoples,
+  worldTownTones,
   type CompiledWorld,
   type GameWorld,
   type StoryScript,
@@ -62,10 +69,9 @@ export function worldForEditor(game: GameWorld) {
   };
 }
 
-/** What the 3D map draws for a world with these edits, saved or not; the places its maker has made or changed; or
- *  why the edits do not fit. */
-export function worldViewForEditor(game: GameWorld, input: unknown) {
-  if (input == null) return { data: worldOverworld3dData(game), byHand: [...worldPlacesByHand(game)] };
+/** The world with these edits, saved or not (null: as it stands), or why they do not fit. */
+function editedWorld(game: GameWorld, input: unknown): GameWorld | { refused: string } {
+  if (input == null) return game;
   const parsed = worldEditsSchema.safeParse(input);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -75,8 +81,44 @@ export function worldViewForEditor(game: GameWorld, input: unknown) {
   if (issues.length) return { refused: issues.join(" ") };
   const { edits: _edits, world: _world, frozen: _frozen, compiled: _compiled, ...inputs } = game;
   const recipe = { ...inputs, edits: parsed.data };
-  const edited = { ...recipe, world: compileGameWorld(recipe) };
-  return { data: worldOverworld3dData(edited), byHand: [...worldPlacesByHand(edited)] };
+  return { ...recipe, world: compileGameWorld(recipe) };
+}
+
+/** What the 3D map draws for a world with these edits, saved or not, and the places its maker has made or changed; with
+ *  a `town`, what the 3D town draws of that settlement instead. */
+export function worldViewForEditor(game: GameWorld, input: unknown, town?: unknown, story?: StoryScript | null) {
+  const edited = editedWorld(game, input);
+  if ("refused" in edited) return edited;
+  if (town == null) {
+    // The places a story holds at a season of their own are drawn in it from the start.
+    const seasonCells = story && worldSeasonNumbers(edited, storyPlaceSeasons(story, undefined, edited));
+    return {
+      data: { ...worldOverworld3dData(edited), ...(seasonCells ? { seasonCells } : {}) },
+      byHand: [...worldPlacesByHand(edited)],
+    };
+  }
+  const place = edited.world.places.find((each) => each.id === town);
+  const laidOut = place && worldTown(edited, place.id);
+  const spec = place && worldTownHd2dSpec(edited, place.id);
+  if (!place || !laidOut || !spec) return { refused: "No such settlement in this world." };
+  const { people: _people, homeOf: _homeOf, workOf: _workOf, ...drawn } = laidOut;
+  const held = story && storySeasonAt(story, undefined, edited, place.id, 0);
+  return {
+    // The season its story holds the town at, as `season` is asked for (0 spring to 3 winter).
+    ...(held?.held ? { season: WORLD_SEASONS.indexOf(held.season) } : {}),
+    data: {
+      town: { ...drawn, people: [] },
+      spec,
+      kit: { id: edited.kit.id, family: worldKitArtFamily(edited.kit) ?? null },
+      people: worldTownPeoples(edited, place),
+      tones: worldTownTones(edited, place.id) ?? null,
+    },
+    // What a maker names the buildings by, and how the town is built as the world has it.
+    buildings: drawn.buildings
+      .filter((each) => each.kind !== "home")
+      .map(({ id, kind, name, role, near, door3d }) => ({ id, kind, name, role, near, door: door3d })),
+    spec,
+  };
 }
 
 /** A settlement's town as a town editor lays it out: as the world lays it out, without its

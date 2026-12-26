@@ -1858,7 +1858,12 @@ const capabilityPackageManifestBaseSchema = z
 // 1.880: a ruleset's `world`: what it asks of the world map and its clock (rests played as the sun rises or sets, who the
 //        sun harms, hunting for a pool, a secret the world may notice, a town's hidden court). An older Engine refuses the
 //        key, so a ruleset that has it declares 1.880. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 880 } as const);
+// 1.881: `capabilityProps.ui.openTownMap(host, { ... })`: the Engine's 3D town for a world maker's own page, drawn from what
+//        `world/view` answers for unsaved edits when it is asked for a `town`. A town edit's `plan`, `stands` and `pieces`
+//        say how the town is built, where buildings stand and what is put down in it. Soft seam: an older Engine lacks the
+//        call, so check for it. No permission. A kit's terrain may say its `look` on the overworld, and a map made by
+//        hand its `look` in 3D (corn, wood, ruins...).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 881 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

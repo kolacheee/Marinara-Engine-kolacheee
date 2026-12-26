@@ -38,6 +38,43 @@ export const WORLD_SCALES = Object.freeze(["site", "town", "region", "realm", "w
 
 const changeKind = z.object({ label: word, on: z.boolean() }).strict();
 
+/** What a stretch of ground looks like on the overworld, whatever the setting calls it. */
+export const WORLD_GROUND_LOOKS = Object.freeze([
+  "grass",
+  "plains",
+  "farmland",
+  "forest",
+  "hills",
+  "marsh",
+  "paddies",
+  "bamboo",
+  "scrub",
+  "desert",
+  "snow",
+  "suburb",
+  "city",
+  "industry",
+  "slums",
+  "wasteland",
+  "ruins",
+  "dead_forest",
+  "space",
+  "nebula",
+  "asteroids",
+  "sea",
+  "lake",
+  "toxic_water",
+  "mountains",
+  "craters",
+  "gravity_well",
+  // More forests ("Cold regions will need coniferous forests at least"): an image pack
+  // without one draws the forest instead (WORLD_GROUND_LOOK_FALLBACK).
+  "conifer_forest",
+  "autumn_forest",
+  "jungle",
+] as const);
+export type WorldGroundLook = (typeof WORLD_GROUND_LOOKS)[number];
+
 /** What a stretch of ground is, for travel: open ground anyone can cross, water a boat or a bridge
  *  crosses, or a barrier (peaks, a gravity well) only a way that crosses anything gets over. */
 export const WORLD_TERRAIN_KINDS = Object.freeze(["open", "water", "barrier"] as const);
@@ -46,7 +83,14 @@ export const WORLD_TRAVEL_CROSSES = Object.freeze(["open", "water", "any"] as co
 
 /** One class of the world's ground, in the setting's words, and how much of the ground it covers. */
 const terrain = z
-  .object({ id: kitId, label: word, kind: z.enum(WORLD_TERRAIN_KINDS), share: z.number().int().min(1).max(100) })
+  .object({
+    id: kitId,
+    label: word,
+    kind: z.enum(WORLD_TERRAIN_KINDS),
+    share: z.number().int().min(1).max(100),
+    /** What it looks like on the overworld; left out, the words in its id say. */
+    look: z.enum(WORLD_GROUND_LOOKS).optional(),
+  })
   .strict();
 /** A way of travel. `crosses` and `speed` (multiples of walking pace) say where it goes and how fast;
  *  a kit written before worlds leaves them out, and the world reads open ground at walking pace. */

@@ -42,8 +42,11 @@ export interface WorldOverworld3dData {
   /** Each cell's ground look and whether it is water, row by row. */
   look: WorldGroundLook[];
   wet: number[];
-  /** The land past the edge: a ring `pad` cells wide, as a grid of (width + 2 pad) x (height + 2 pad). */
-  beyond: { pad: number; look: WorldGroundLook[]; wet: number[] };
+  /** Each cell's season where a story holds places at one (`worldSeasonNumbers`), for a world maker's map. */
+  seasonCells?: Array<number | null>;
+  /** The land past the edge: a ring `pad` cells wide, as a grid of (width + 2 pad) x (height + 2 pad), and the
+   *  sides (west, east, north, south) where land runs on past it, not the sea. */
+  beyond: { pad: number; look: WorldGroundLook[]; wet: number[]; land?: boolean[] };
   places: WorldOverworld3dPlace[];
   links: GameWorld["world"]["links"];
   rivers: NonNullable<GameWorld["world"]["rivers"]>;
@@ -97,7 +100,14 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
     height: world.height,
     look: Array.from(cells, (cell) => looks[cell]!),
     wet: Array.from(cells, (cell) => (isWater[cell] ? 1 : 0)),
-    beyond: { pad, look: ringLook, wet: ringWet },
+    beyond: {
+      pad,
+      look: ringLook,
+      wet: ringWet,
+      land: (["west", "east", "north", "south"] as const).map(
+        (side) => !!far.lands.find((land) => land.side === side && !land.sea),
+      ),
+    },
     places: world.places.map((place) => ({
       id: place.id,
       name: place.name,

@@ -25,6 +25,8 @@ export interface Overworld3dOptions {
   assetBase?: string;
   /** 0 spring, 1 summer, 2 autumn, 3 winter. */
   season?: number;
+  /** The season of each map cell, row by row, where a story holds places at one of their own; null is `season`. */
+  seasonCells?: ReadonlyArray<number | null> | null;
   night?: boolean;
   /** Tilt-shift blur on (default true); false keeps the whole frame sharp. */
   hq?: boolean;

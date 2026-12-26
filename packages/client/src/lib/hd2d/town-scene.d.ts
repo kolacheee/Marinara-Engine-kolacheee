@@ -1,5 +1,5 @@
 // Types for the HD-2D town scene (town-scene.js, plain JavaScript ported from the prototype).
-import type { WorldTownStreets } from "@marinara-engine/shared";
+import type { WorldTown, WorldTownStreets } from "@marinara-engine/shared";
 export interface Hd2dDoor {
   /** Town-wide key: "b<id>" a planned building, "p<plot>" a house, "gate", "other". */
   key: string;
@@ -70,6 +70,11 @@ export interface Hd2dTownOptions {
   /** false: nobody can be talked to just now, so nobody is offered. */
   canTalk?: () => boolean;
   debug?: boolean;
+  /** Pieces a maker put down (WorldTown.pieces). */
+  pieces?: WorldTown["pieces"] | null;
+  /** The town lent to a world maker: a free camera, nobody walking, and a click says what it was on. */
+  editor?: { onPick?: (at: Hd2dPicked) => void } | null;
+  zoom?: number;
   /** Doors into venues known before the first frame (setVenues gives them later). */
   venues?: Iterable<readonly [string, string]> | null;
   company?: Hd2dCompany | null;
@@ -97,6 +102,16 @@ export interface Hd2dTownOptions {
   onReady?: () => void;
   onSave?: (at: { tcell: number; hour: number }) => void;
 }
+export interface Hd2dPicked {
+  /** The building's door key, or null on open ground. */
+  key: string | null;
+  label: string | null;
+  /** The spot, in town-wide cells. */
+  x: number;
+  y: number;
+  /** Which of the pieces put down is there, or -1. */
+  piece: number;
+}
 export interface Hd2dTownApi {
   /** `day`: the game's day number, for rest days. */
   setHour(hour: number, day?: number): void;
@@ -114,6 +129,13 @@ export interface Hd2dTownApi {
   setVenues(venues: Iterable<readonly [string, string]> | null): void;
   setCompany(company: Hd2dCompany | null): void;
   focus(): void;
+  setPieces(pieces: WorldTown["pieces"] | null): void;
+  /** For a maker's view: the building framed, the names over buildings, the camera. */
+  setPicked(key: string | null): void;
+  setNames(names: ReadonlyArray<{ key: string; name: string }>): void;
+  lookAt(to: string | number, y?: number): boolean;
+  view(): { x: number; y: number; zoom: number } | null;
+  setZoom(zoom: number): void;
   /** Walks the party to a house's door (its plot), a planned building's (its key, "b12"), or the company's own cart or
    *  stall; false when it isn't there. */
   goTo(to: number | string, inside?: boolean): boolean;

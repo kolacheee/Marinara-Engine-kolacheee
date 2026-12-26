@@ -15577,6 +15577,7 @@ function GameSurfaceComponent({
                         canWalk={!isStreaming && narrationDone && sessionInteractive}
                         onLeft={() => undefined}
                         hour={typeof gameTimeMeta?.hour === "number" ? normalizeGameHour(gameTimeMeta.hour) : undefined}
+                        day={typeof gameTimeMeta?.day === "number" ? normalizeGameDay(gameTimeMeta.day) : undefined}
                         dungeonLooks={mapPackQuery.data?.dungeons}
                         onCaught={() => startCombatGeneration(true)}
                         game={gameWorld}

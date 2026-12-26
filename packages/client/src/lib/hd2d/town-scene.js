@@ -25,7 +25,7 @@ import { PLANNERS } from './buildings.js';
 import { planGuild, planKeep } from './civic.js';
 import { planGate, planMill, planSmelter } from './works.js';
 import { standIn } from '../asset-packs.js';
-import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './models.js';
+import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset, cloneGLB, GLB_NAMES, HASGLB } from './models.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { streetsBelow } from './gen2/below.js';
@@ -1900,12 +1900,63 @@ function dressCompany(W) {
     if (kind !== 'field') { const b = [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
   W.goods = new THREE.Group(); mergeStill(all, W.goods); const glass = []; all.traverse((o) => { if (o.isMesh) glass.push(o); }); for (const o of glass) W.goods.attach(o);   // the dome's glass is not joined
   W.root.add(W.goods); }
+// Pieces a maker put down in the town (WorldTown.pieces): a prop's name, where in town-wide cells and how it is turned.
+let pieces = [...(opts.pieces || [])]; const unread = new Set();
+/** The models the pieces need that no scene has read yet: true once any came. */
+async function readPieces() { const need = [...new Set(pieces.map((p) => p.piece))].filter((n) => GLB_NAMES.includes(n) && !HASGLB(n) && !unread.has(n)); need.forEach((n) => unread.add(n)); if (need.length) await preloadGLB(need); return need.length > 0; }
+function dressPieces(W) {
+  if (W.put) { W.put.traverse((o) => o.geometry?.dispose?.()); W.put.removeFromParent(); W.put = null; for (const b of W.putBox) { const i = W.solids.indexOf(b); if (i >= 0) W.solids.splice(i, 1); } for (const c of W.putCell) W.blockedCell.delete(c); }
+  W.putBox = []; W.putCell = []; const x0 = (W.gx || 0) * MW, z0 = (W.gy || 0) * MH, here = pieces.filter((p) => p.x >= x0 && p.y >= z0 && p.x < x0 + MW && p.y < z0 + MH); if (!here.length) return;
+  const all = new THREE.Group(), doors = [...(W.P.HOUSES || []), ...(W.P.BENTRY || [])].filter((h) => h?.door).map((h) => h.door);
+  for (const p of here) { const q = build(p.piece) ?? cloneGLB(p.piece); if (!q) continue; const x = p.x - x0, z = p.y - z0;
+    const size = new THREE.Box3().setFromObject(q).getSize(new THREE.Vector3()), a = ((p.turn || 0) * Math.PI) / 180, w = Math.abs(size.x * Math.cos(a)) + Math.abs(size.z * Math.sin(a)), d = Math.abs(size.x * Math.sin(a)) + Math.abs(size.z * Math.cos(a));
+    q.position.set(x, W.hAt(x, z), z); q.rotation.y = a; all.add(q);
+    // solid as it is wide (a tree by its trunk), unless it lies flat or stands at a door, which stays open
+    const tree = /^tree/.test(p.piece), hw = tree ? .2 : w / 2, hd = tree ? .2 : d / 2; if (size.y < .3 || doors.some((q2) => Math.abs(q2[0] - x) < hw + .5 && Math.abs(q2[1] - z) < hd + .7)) continue;
+    const b = [x - hw, z - hd, x + hw, z + hd]; W.solids.push(b); W.putBox.push(b); const c = W.I(Math.floor(x), Math.floor(z)); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.putCell.push(c); } }
+  W.put = new THREE.Group(); mergeStill(all, W.put); const rest = []; all.traverse((o) => { if (o.isMesh || o.isSprite) rest.push(o); }); for (const o of rest) W.put.attach(o); W.root.add(W.put); }
+
+// ---------- the town lent to a world maker (opts.editor): the camera goes anywhere, a click says what it was on ----------
+const ED = opts.editor || null, HITS = (W, x, y) => !ED && W.hits(x, y);
+let edBox = null, edKey = null, edNames = [], edDrag = null;
+const bldsNow = () => { const T = townOf(g2spec()); return T.L ? T.L.buildings : T.Q.buildings; };
+/** The door key of what stands on a town-wide cell, or null for open ground. */
+function keyOn(X, Y) { const T = townOf(g2spec()), lot = T.lots.find((l) => X >= l.x && Y >= l.y && X < l.x + l.w && Y < l.y + l.d); if (lot) return 'p' + lot.plot;
+  const b = bldsNow().find((q) => q.role !== 'walltower' && !q.monument && X >= q.x0 && Y >= q.y0 && X < q.x0 + q.W && Y < q.y0 + q.H && T.Q.G.bid[T.Q.G.I(X, Y)] === q.id); return b ? 'b' + b.id : null; }
+/** The town-wide cells a door key's building covers. */
+function boundsOf(key) { const T = townOf(g2spec()), id = +key.slice(1); if (key[0] === 'p') { const l = T.lots.find((q) => q.plot === id); return l && { x: l.x, y: l.y, w: l.w, d: l.d }; } const b = bldsNow().find((q) => q.id === id); return b && { x: b.x0, y: b.y0, w: b.W, d: b.H }; }
+const mapAt = (x, z) => { const gx = AC.x + Math.floor(x / MW), gy = AC.y + Math.floor(z / MH), W = gx === AC.x && gy === AC.y ? world : worlds.get(wkey(gx, gy)); return W && { W, x: x - (gx - AC.x) * MW, z: z - (gy - AC.y) * MH, yo: (W.lo - world.lo) * HK }; };
+const rayAt = (e) => { const rc = renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam); return ray.ray; };
+/** What a click is on: the first roof, wall or ground its line comes down to. */
+function under(e) { const { origin: o, direction: d } = rayAt(e); if (d.y >= 0) return null;
+  for (let t = 0; t < 200; t += .12) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, at = mapAt(x, z); if (!at) { if (y < -20) return null; continue; }
+    const cx = Math.floor(at.x), cz = Math.floor(at.z), i = at.W.I(cx, cz), ground = at.W.hAt(at.x, at.z) + at.yo, roof = at.W.topW(cx, cz), top = roof > -99 ? roof + at.yo - ground : at.W.greatCells.has(i) ? 5 : 0; if (y > ground + top + .02) continue;
+    const X = AC.x * MW + x, Y = AC.y * MH + z, key = top > 0 ? keyOn(Math.floor(X), Math.floor(Y)) : null, h = key && [...(at.W.P.HOUSES || []), ...(at.W.P.BENTRY || [])].find((q) => q?.door && doorKey(q) === key);
+    return { key, label: h ? doorInfo(h).label : null, x: X, y: Y, piece: pieces.findIndex((p) => Math.hypot(p.x - X, p.y - Y) < .8) }; }
+  return null; }
+if (ED) {
+  on(renderer.domElement, 'pointerdown', (e) => { if (e.button) return; edDrag = { x: e.clientX, y: e.clientY, far: false }; renderer.domElement.setPointerCapture?.(e.pointerId); });
+  on(renderer.domElement, 'pointermove', (e) => { if (!edDrag || !world) return; if (!edDrag.far && Math.hypot(e.clientX - edDrag.x, e.clientY - edDrag.y) < 5) return; edDrag.far = true;
+    const level = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(world.camY || 0)), a = new THREE.Vector3(), b = new THREE.Vector3(); if (rayAt({ clientX: edDrag.x, clientY: edDrag.y }).intersectPlane(level, a) && rayAt(e).intersectPlane(level, b)) { const L = world.lead; L.pos.x += a.x - b.x; L.pos.y += a.z - b.z; edStay(); } edDrag.x = e.clientX; edDrag.y = e.clientY; });
+  on(renderer.domElement, 'pointerup', (e) => { const was = edDrag; edDrag = null; if (!was || was.far || !world) return; const at = under(e); if (at) ED.onPick?.(at); });
+  on(renderer.domElement, 'pointercancel', () => { edDrag = null; }); }
+/** The camera's spot kept in the town, past an edge only where the next map stands. */
+function edStay() { const L = world.lead, over = (v, n) => (v < 0 ? -1 : v >= n ? 1 : 0), next = (dx, dz) => MULTI() && !!worlds.get(wkey(AC.x + dx, AC.y + dz)); let dx = over(L.pos.x, MW), dz = over(L.pos.y, MH);
+  if (dx && !next(dx, 0)) { L.pos.x = Math.min(MW - .01, Math.max(0, L.pos.x)); dx = 0; } if (dz && !next(dx, dz)) L.pos.y = Math.min(MH - .01, Math.max(0, L.pos.y)); }
+/** The picked building's frame, and the named buildings' names over them. */
+function edDraw() {
+  const shown = edKey && boundsOf(edKey), at = shown && mapAt(shown.x + .5 - AC.x * MW, shown.y + .5 - AC.y * MH);
+  if (!at) { if (edBox) edBox.visible = false; } else { edBox ??= (() => { const b = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0xffd36a, depthTest: false, transparent: true, fog: false, toneMapped: false })); b.renderOrder = 999; MS.add(b); return b; })();
+    let hi = 1; for (let y = 0; y < shown.d; y++) for (let x = 0; x < shown.w; x++) { const cx = Math.floor(at.x) + x, cy = Math.floor(at.z) + y; if (cx < MW && cy < MH) hi = Math.max(hi, at.W.top(cx, cy) || (at.W.greatCells.has(at.W.I(cx, cy)) ? 4 : 0)); }
+    edBox.visible = true; edBox.scale.set(shown.w + .1, hi, shown.d + .1); edBox.position.set(shown.x + shown.w / 2 - AC.x * MW, at.W.hAt(at.x, at.z) + at.yo + hi / 2, shown.y + shown.d / 2 - AC.y * MH); }
+  for (const n of edNames) { const b = boundsOf(n.key), m = b && mapAt(b.x + b.w / 2 - AC.x * MW, b.y + b.d / 2 - AC.y * MH); if (!m) { n.el.hidden = true; continue; }
+    const v = new THREE.Vector3(b.x + b.w / 2 - AC.x * MW, m.W.hAt(m.x, m.z) + m.yo + 2.6, b.y + b.d / 2 - AC.y * MH).project(cam); n.el.hidden = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1; n.el.style.left = (v.x + 1) * 50 + '%'; n.el.style.top = (1 - v.y) * 50 + '%'; } }
 function dispose(W) { W.figures?.forEach(dropFigure); W.guests?.forEach(dropFigure); W.guests = null; W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose?.(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
 const wkey = (x, y) => x + ',' + y;
-function adopt(W, gx, gy) { dressParty(W); W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); dressVenues(W); dressCompany(W); return W; }
+function adopt(W, gx, gy) { dressParty(W); W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); dressVenues(W); dressCompany(W); dressPieces(W); return W; }
 function activeVisual(W, on) { W.root.traverse((o) => { if (o.isLight) o.visible = on; }); for (const C of W.party) { C.m.visible = C.sh.visible = on; } }
 function placeRoots() { for (const W of worlds.values()) W.root.position.set((W.gx - AC.x) * MW, (W.lo - world.lo) * HK, (W.gy - AC.y) * MH); }
 function rebuildWalk() {
@@ -1916,7 +1967,7 @@ function rebuildWalk() {
   const t = new THREE.DataTexture(d, TW, TH, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; if (U.walk.value) U.walk.value.dispose(); U.walk.value = t; }
 // a gen2 town over several maps plays the part of a city plan: its maps are the plan's cells
 const G2 = () => true, MULTI = () => townNow().W * townNow().H > 1;
-const g2spec = () => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '', ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls } : {}) });
+const g2spec = () => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls } : {}) });
 function townNow() { const T = townOf(g2spec()), [w, h] = T.maps, mk = T.Q.market; const core = mk ? Math.min(h - 1, Math.floor(mk.cy / MH)) * w + Math.min(w - 1, Math.floor(mk.cx / MW)) : 0; return { W: w, H: h, built: new Int8Array(w * h), core }; }
 const curCell = () => S.tcell >= 0 && S.tcell < townNow().W * townNow().H ? S.tcell : (S.tcell = townNow().core);
 function cellAtG(x, y) { const P = townNow(); return x < 0 || y < 0 || x >= P.W || y >= P.H ? -1 : y * P.W + x; }
@@ -2086,7 +2137,7 @@ function fill() { opts.onLabel?.(world ? world.P.label : ''); }
 
 const keys = new Set();
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-on(window, 'keydown', (e) => { if (!owns(e)) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && world) { if (useHere()) { e.preventDefault(); return; } if (IN) return; }
+on(window, 'keydown', (e) => { if (!owns(e)) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && world && !ED) { if (useHere()) { e.preventDefault(); return; } if (IN) return; }
   // wherever focus drifted (the city map, the seed box, the page itself), a movement key hands it back to the game view so held letters never open the accent picker
   if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement) && !(e.code.startsWith('Arrow') && document.querySelector('[data-gm-choices]'))) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 on(window, 'keyup', (e) => keys.delete(e.code));
@@ -2094,9 +2145,9 @@ on(window, 'blur', () => { keys.clear(); });
 
 
 renderer.domElement.addEventListener('pointerdown', () => { renderer.domElement.focus({ preventScroll: true }); $('tap').classList.add('off'); });
-renderer.domElement.addEventListener('wheel', (e) => { S.zoom = Math.min(2.4, Math.max(.7, S.zoom * (e.deltaY > 0 ? 1.08 : 1 / 1.08))); e.preventDefault(); }, { passive: false });
+renderer.domElement.addEventListener('wheel', (e) => { S.zoom = Math.min(ED ? 4 : 2.4, Math.max(.7, S.zoom * (e.deltaY > 0 ? 1.08 : 1 / 1.08))); e.preventDefault(); }, { passive: false });
 renderer.domElement.addEventListener('pointerdown', (e) => {
-  if (!world) return; const rc = renderer.domElement.getBoundingClientRect();
+  if (!world || ED) return; const rc = renderer.domElement.getBoundingClientRect();
   const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
   const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
   if (IN) { IN.W.walkTo(Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)); return; }
@@ -2163,14 +2214,14 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
     a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .04; a[j++] = Y - .6; a[j++] = Z; } }
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 function tick(dt, force) {
-  if (world && !IN) promptOutdoors();
+  if (world && !IN && !ED) promptOutdoors();
   if (MULTI() && !force) { const L0 = world.lead, dx = L0.pos.x < 0 ? -1 : L0.pos.x >= MW ? 1 : 0, dz = L0.pos.y < 0 ? -1 : L0.pos.y >= MH ? 1 : 0; if ((dx || dz) && shiftTo(dx, dz)) return tick(dt, true); }
   const W = world, L = W.lead;
   for (const N of worlds.values()) { if (N === W) { N.root.visible = true; continue; } const ox = (N.gx - AC.x) * MW, oz = (N.gy - AC.y) * MH, rx = Math.max(ox - L.pos.x, 0, L.pos.x - ox - MW), rz = Math.max(oz - L.pos.y, 0, L.pos.y - oz - MH);
     N.root.visible = Math.hypot(rx, rz * 1.4) < 34; if (N.root.visible && dt > 0) N.crowd.update(Math.min(dt, .05), [], S.hour); }
   let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   const ox0 = L.pos.x, oy0 = L.pos.y;
-  if (vx || vy) { L.queue = []; const n = Math.hypot(vx, vy), st = SPEED * dt / n, x0 = L.pos.x, y0 = L.pos.y; const nx = L.pos.x + vx * st; if (!W.hits(nx, L.pos.y)) L.pos.x = nx; const ny = L.pos.y + vy * st; if (!W.hits(L.pos.x, ny)) L.pos.y = ny;
+  if (vx || vy) { L.queue = []; const n = Math.hypot(vx, vy), st = SPEED * (ED ? 3 * zEff : 1) * dt / n, x0 = L.pos.x, y0 = L.pos.y; const nx = L.pos.x + vx * st; if (!HITS(W, nx, L.pos.y)) L.pos.x = nx; const ny = L.pos.y + vy * st; if (!HITS(W, L.pos.x, ny)) L.pos.y = ny; if (ED) edStay();
     // corner slide: walking straight into the end of a rail or a post, the party steps round it toward the nearer open side
     // instead of standing still (playtest, 2026-12-23: held W at a bridge rail's end in Fengling and never moved)
     if (L.pos.x === x0 && L.pos.y === y0 && (!vx || !vy)) { const fx = vx * st, fy = vy * st, side = SPEED * dt;
@@ -2180,7 +2231,7 @@ function tick(dt, force) {
     if (dd <= st) { L.pos.set(tx + .5, ty + .5); L.queue.shift(); } else { L.pos.x += gx / dd * st; L.pos.y += gy / dd * st; } }
   if (W.goIn && (vx || vy)) W.goIn = null; else if (W.goIn && !L.queue.length) { const h = W.goIn; W.goIn = null; if (doorNear(1) === h) { enterHouse(h); return; } }
   L.moving = L.pos.x !== ox0 || L.pos.y !== oy0; if (L.moving && dt > 0) walkedAcc += Math.hypot(L.pos.x - ox0, L.pos.y - oy0); L.cell = [Math.floor(L.pos.x), Math.floor(L.pos.y)];
-  if ((vx || vy) && dt > 0) { const h = doorNear(.6); if (h && h !== W.leftDoor) { const [ax, ay] = inward(h), n = 1; if ((vx * ax + vy * ay) / (n * Math.hypot(vx, vy)) > .5) { enterHouse(h); return; } } else if (!h) W.leftDoor = null; }
+  if (!ED && (vx || vy) && dt > 0) { const h = doorNear(.6); if (h && h !== W.leftDoor) { const [ax, ay] = inward(h), n = 1; if ((vx * ax + vy * ay) / (n * Math.hypot(vx, vy)) > .5) { enterHouse(h); return; } } else if (!h) W.leftDoor = null; }
   if (!W.trail) W.trail = [];
   if (L.moving) { const tl = W.trail; if (!tl.length || Math.hypot(tl[0][0] - L.pos.x, tl[0][1] - L.pos.y) > .05) tl.unshift([L.pos.x, L.pos.y]); if (tl.length > 200) tl.length = 200; }
   // at rest the others come out of the road and stand together at its side, instead of strung out along the way they came
@@ -2222,11 +2273,13 @@ function tick(dt, force) {
   wxTick(W, L, dt);
   cam.lookAt(cam.position.x, .75 + W.camY, cam.position.z - (window.CAMD || 8.4) * zEff - .5);
   U.inside.value = W.P.walls && W.P.walls.ins[W.I(Math.max(0, Math.min(MW - 1, L.cell[0])), Math.max(0, Math.min(MH - 1, L.cell[1])))] ? 1 : 0; U.party.value.set(L.pos.x, .8 + W.hAt(L.pos.x, L.pos.y), L.pos.y); { const T = world.party[world.party.length - 1]; U.tail.value.set(T.pos.x, .8 + W.hAt(T.pos.x, T.pos.y), T.pos.y); const pm = (i) => world.party[Math.min(i, world.party.length - 1)]; for (const [u, C] of [[U.p1, pm(1)], [U.p2, pm(2)]]) u.value.set(C.pos.x, .8 + W.hAt(C.pos.x, C.pos.y), C.pos.y); } U.cam.value.copy(cam.position);
+  // a maker's view cuts nothing open and has nobody walking in it: whom the cut is for stands behind the camera
+  if (ED) { for (const u of [U.party, U.tail, U.p1, U.p2]) u.value.set(cam.position.x, U.party.value.y, cam.position.z + 60); for (const C of W.party) C.m.visible = C.sh.visible = false; edDraw(); }
   // right behind a building the party had only its own narrow slot in a dark roof that filled the view (Sonnet cyberpunk
   // playtest, 2026-12-24): there the cut opens wide enough to show the street and the door it stands by
   { const vx = cam.position.x - L.pos.x, vz = cam.position.z - L.pos.y, n = Math.hypot(vx, vz) || 1, rise = (cam.position.y - U.party.value.y) / n; let hid = false;
     for (let d = 1; d < Math.min(n, 9) && !hid; d += .5) { const x = Math.floor(L.pos.x + vx / n * d), y = Math.floor(L.pos.y + vz / n * d);
-      hid = (W.top(x, y) || (W.greatCells.has(W.I(x, y)) ? 9 : 0)) > .3 + rise * d; }
+      hid = !ED && (W.top(x, y) || (W.greatCells.has(W.I(x, y)) ? 9 : 0)) > .3 + rise * d; }
     U.wide.value += ((hid && XK ? 3.2 : 0) - U.wide.value) * (force ? 1 : Math.min(1, dt * 4)); }
 }
 let last = performance.now();
@@ -2381,6 +2434,8 @@ setWeather(S.weather || 'clear');
 Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, below: opts.below || null, hq: opts.hq ?? S.hq });
 S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
+await readPieces();
+if (opts.zoom) S.zoom = opts.zoom;
 load(opts.arriveAt || null);
 if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fetched behind the standing town for when a door is opened
 const api = {
@@ -2403,6 +2458,16 @@ const api = {
   setVenues(m) { readVenues(m); for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressVenues(W); },
   /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
   setCompany(c) { readCompany(c); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
+  /** The pieces a maker put down, drawn anew. */
+  setPieces(list) { pieces = [...(list || [])]; const draw = () => { for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressPieces(W); }; draw(); void readPieces().then((more) => { if (more && !disposed) draw(); }); },
+  /** For a maker (opts.editor): the building framed (its door key), and names over buildings ([{ key, name }]). */
+  setPicked(key) { edKey = key || null; },
+  setNames(list) { for (const n of edNames) n.el.remove(); edNames = (list || []).map(({ key, name }) => { const el = document.createElement('div'); el.dataset.h2 = 'name'; el.textContent = name; el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);pointer-events:none;padding:1px 6px;border-radius:4px;background:rgba(20,16,12,.78);color:#ffe9b8;font-size:12px;white-space:nowrap'; host.append(el); return { key, el }; }); },
+  /** The camera over a building (its door key) or a town-wide spot. False when the town has none there. */
+  lookAt(to, y) { const b = typeof to === 'string' ? boundsOf(to) : { x: to, y, w: 0, d: 0 }; if (!b || !world) return false; const X = b.x + b.w / 2, Y = b.y + b.d / 2, cell = cellAtG(Math.floor(X / MW), Math.floor(Y / MH)); if (cell < 0) return false;
+    if (MULTI() && cell !== S.tcell) { S.tcell = cell; load([Math.floor(X % MW), Math.floor(Y % MH)]); return true; } world.lead.pos.set(X - AC.x * MW, Y - AC.y * MH); world.lead.queue = []; tick(0, true); cam.position.copy(camGoal()); return true; },
+  view() { return world && { x: AC.x * MW + world.lead.pos.x, y: AC.y * MH + world.lead.pos.y, zoom: S.zoom }; },
+  setZoom(z) { S.zoom = Math.min(4, Math.max(.7, z)); },
   focus() { renderer.domElement.focus({ preventScroll: true }); },
   /** To the door of a house (its plot), a planned building (its door key) or the company's own. False when the town has none. */
   goTo,

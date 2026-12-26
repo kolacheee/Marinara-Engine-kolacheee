@@ -608,4 +608,5 @@ export function build(name, ...args) {
   const fp = B[name](g, ...args); g.userData.fp = fp; return standIn('prop', name, null, g);
 }
 export const HAS = (n) => !!B[n];
+export const HASGLB = (n) => !!GLB[n];
 export function buildOld(name, ...args) { const g = new THREE.Group(); g.userData.fp = B[name](g, ...args); return g; }

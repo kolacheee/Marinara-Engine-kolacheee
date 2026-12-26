@@ -1,6 +1,7 @@
 // Water: the sea and lakes as one plane at level 0, rivers as ribbons at their own falling level. Pixel-snapped colour
 // by depth over the ground's height (shallows, foam at the shore, drifting glints), lit like the ground.
 import * as THREE from 'three';
+import { landHaze } from './terrain.js';
 import { tileSurfaceGLSL } from './tilepack.js';
 import { C, PAD, LID, S } from './worldmap.js';
 
@@ -129,6 +130,7 @@ export function waterMaterial(W, hTex, opts = {}) {
       if (toxR > .5) roughnessFactor = .18;   // an oily sheen
       if (bog) roughnessFactor = uWinter > .5 ? .7 : 1.; if (vFlow > .5 && uWinter > .5) roughnessFactor = .75;   // a peaty pool: no sheen of sky on it
     `);
+    landHaze(W, sh);
   };
   m.userData.uniforms = uniforms;
   return m;
@@ -137,6 +139,8 @@ export function waterMaterial(W, hTex, opts = {}) {
 export function buildWater(W, hTex, opts = {}) {
   const group = new THREE.Group();
   const mat = waterMaterial(W, hTex, opts);
+  opts.seasons?.paint(mat, (sh, at, uniforms) => { sh.fragmentShader = sh.fragmentShader.replace('uniform float uWinter;', `${uniforms} float uWinter;`)
+    .replace('void main() {', `void main() {\n uWinter = ${at} == 3 ? 1. : 0.;`); });
   // Extend the sea past the camera far plane; off-map samples are deep water, never clamped coastal foam.
   const plane = new THREE.PlaneGeometry(W.UW + 800, W.UH + 800, 1, 1); plane.rotateX(-Math.PI / 2); plane.translate(W.UW / 2, 0, W.UH / 2);
   plane.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(4), 1)); plane.setAttribute('dir', new THREE.BufferAttribute(new Float32Array(8), 2)); plane.setAttribute('side', new THREE.BufferAttribute(new Float32Array(4), 1));

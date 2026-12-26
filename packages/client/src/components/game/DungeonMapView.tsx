@@ -34,6 +34,7 @@ import {
   type CharacterFacing,
   type GameWorld,
   type TilePack,
+  worldDrawnSeason,
 } from "@marinara-engine/shared";
 import {
   useDungeonEnter,
@@ -129,6 +130,7 @@ export function DungeonMapView({
   canWalk,
   onLeft,
   hour,
+  day,
   dungeonLooks,
   onCaught,
   game,
@@ -143,6 +145,8 @@ export function DungeonMapView({
   onLeft: () => void;
   /** The game's hour, for who stands on a hand-made map's spots. */
   hour?: number;
+  /** The game's day, for the season outdoors. */
+  day?: number;
   /** The Experience's own looks for maps made by hand (1.357), named by a map's pack. */
   dungeonLooks?: readonly TilePack[];
   /** Foes caught the party on its walk (walking in on them): the fight starts. */
@@ -192,9 +196,8 @@ export function DungeonMapView({
     : null;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the layout key stands for every field the cells read
   const cells = useMemo(() => (kept ? dungeonFromGameDungeonMap(kept) : null), [layoutKey]);
-  // Drawn in 3D with the 3D Overworld (3D pivot phase 6); a map made by hand keeps its 2D look until tile packs
-  // return as 3D texture sets.
-  const view3d = Boolean(cells && !cells.drawnProps) && overworld3dOn();
+  // Drawn in 3D with the 3D Overworld (3D pivot phase 6), a map made by hand too (place-looks.ts says how).
+  const view3d = Boolean(cells) && overworld3dOn();
   const api3d = useRef<Dungeon3dApi | null>(null);
   // A planned building's ways to its other levels, and a carved place's ways out, up and down.
   const links = useMemo(
@@ -485,7 +488,28 @@ export function DungeonMapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the looks are read when somebody comes or goes
     [standingKey, folk, game],
   );
-  const { data: overworld } = useOverworld(chatId, turnKey, Boolean(kept?.lived));
+  const { data: overworld, isLoading: overworldLoading } = useOverworld(
+    chatId,
+    turnKey,
+    Boolean(kept?.lived || kept?.look),
+  );
+  // A map made by hand under the sky: the season its place is held at or the day's, and the light of the hour,
+  // by day, low in the morning and evening, or by night (each a scene of its own).
+  const season = !kept?.look
+    ? undefined
+    : (overworld?.seasons?.[kept.place ?? ""] ??
+      overworld?.seasons?.["*"] ??
+      (game && day !== undefined ? worldDrawnSeason(game, day) : undefined));
+  const light =
+    !kept?.look || hour === undefined
+      ? undefined
+      : hour >= 8 && hour < 17
+        ? 11
+        : hour < 5 || hour >= 20
+          ? 0
+          : hour < 12
+            ? 6
+            : 18;
   const enterMutation = useDungeonEnter();
   const { trade, trading } = useShopTrade(chatId);
   const carried = useCarried(chatDetail?.metadata);
@@ -770,7 +794,7 @@ export function DungeonMapView({
               floors: kept.floors,
             })
           : // one floor and no stairs down: said, so nobody searches every room for them (Codex playtest 17)
-            !kept.site && !kept.lived && !kept.road && t("game.dungeon.singleFloor"),
+            !kept.site && !kept.lived && !kept.road && !kept.look && t("game.dungeon.singleFloor"),
         kept.site?.levels[kept.site.level]?.name,
         // A map made by hand has no areas: its name alone. A planned building names its rooms.
         kept.rooms.length > 0 &&
@@ -904,7 +928,9 @@ export function DungeonMapView({
           {
             label:
               roadEnd === null
-                ? t("game.dungeon.leave", { way: t(`game.dungeon.wayOut.${dungeonWayOutId(set)}`) })
+                ? t("game.dungeon.leave", {
+                    way: t(`game.dungeon.wayOut.${kept.look ? "way_out" : dungeonWayOutId(set)}`),
+                  })
                 : t("game.dungeon.leaveRoad"),
             icon: DoorOpen,
             go: leave,
@@ -975,10 +1001,12 @@ export function DungeonMapView({
         data-camera={size.width > 0 ? `${Math.round(resting.x)},${Math.round(resting.y)}` : undefined}
         data-view={view3d ? "3d" : "2d"}
       >
-        {view3d ? (
+        {view3d && kept.look && overworldLoading ? null : view3d ? (
           <Dungeon3dView
             setting={setting}
-            tilePack={pack === "loading" ? null : pack}
+            tilePack={pack === "loading" || kept.look ? null : pack}
+            season={season}
+            hour={light}
             map={cells}
             site={site3d}
             at={kept.at}

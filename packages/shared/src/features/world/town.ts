@@ -56,6 +56,8 @@ export interface WorldTownBuilding {
   /** What the story says it stands beside (fork, a place's `stands` fact): another building's name or a part
    *  of town. The 3D town gives it the lot nearest that. */
   near?: string;
+  /** The door of the 3D town a maker stood it at ("b12", "p40"). */
+  door3d?: string;
 }
 
 export interface WorldTown {
@@ -78,6 +80,8 @@ export interface WorldTown {
   lots: WorldTownLot[];
   /** Decorations laid by hand: a pack's props, drawn only. */
   deco?: Array<{ tile: (typeof WORLD_TOWN_PROPS)[number]; x: number; y: number }>;
+  /** Pieces a maker put down in the 3D town. */
+  pieces?: NonNullable<WorldTownEdit["pieces"]>;
 }
 
 /** A lot: its cells (the roof the top rows, the front the bottom row) and the street cell before its door. */
@@ -143,10 +147,21 @@ export function worldTown(
     town,
     (present?.places ?? []).filter((place) => place.parentId === settlementId),
   );
+  // Where a maker stood the town's buildings and what they put down in it.
+  const byMaker = byHand ? game.edits?.towns?.find((each) => each.settlement === settlementId) : undefined;
+  for (const stand of byMaker?.stands ?? []) {
+    const building = town.buildings.find((each) => each.id === stand.building);
+    if (building && stand.near) building.near = stand.near;
+    if (building && stand.door) building.door3d = stand.door;
+  }
+  if (byMaker?.pieces?.length) town.pieces = byMaker.pieces;
   // Where the story put the town's buildings (fork): the last word on each stands.
   for (const stand of (present?.stands ?? []).filter((each) => each.placeId === settlementId)) {
     const building = worldTownBuildingNamed(town, stand.what);
-    if (building) building.near = stand.near;
+    if (building) {
+      building.near = stand.near;
+      delete building.door3d;
+    }
   }
   // Those who died in play are followed by their successors, in the same homes and work (the chronicle).
   if (present?.deaths?.length) town.people = worldPeopleNow(game, town.people, present);
@@ -289,6 +304,13 @@ export function worldTownEditIssues(game: GameWorld, edits: WorldEdits): string[
       continue;
     }
     for (const issue of laidOut.issues) issues.push(`${settlement!.name}: ${issue}`);
+    const buildings = new Set(laidOut.town.buildings.map((building) => building.id));
+    const doors = new Set<string>();
+    for (const { building, door } of entry.stands ?? []) {
+      if (!buildings.has(building)) issues.push(`${settlement!.name}: no building "${building}" to stand anywhere.`);
+      if (door && doors.has(door)) issues.push(`${settlement!.name}: two buildings stand at one door.`);
+      if (door) doors.add(door);
+    }
   }
   // Buildings furnished by hand, against their rooms in the towns these edits lay out (each town
   // laid out once).

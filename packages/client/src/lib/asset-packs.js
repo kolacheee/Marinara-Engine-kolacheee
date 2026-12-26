@@ -85,6 +85,12 @@ export async function setAssetPacks(packs) {
   }
 }
 
+/** The packs' new pieces of a kind whose models read, for a maker to put down. */
+export const assetNewPieces = (kind) =>
+  [...index.values()]
+    .map(({ piece }) => piece)
+    .filter((p) => p.mode === "new" && p.key.startsWith(kind + ":") && models.has(p.key));
+
 const loader = new THREE.TextureLoader();
 const images = new THREE.ImageLoader();
 const drawn = []; // every texture handed out, once each: the scenes keep them by name

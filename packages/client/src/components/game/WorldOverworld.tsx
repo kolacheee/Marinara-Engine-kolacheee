@@ -1098,6 +1098,7 @@ export function WorldOverworld({
           game={game}
           tilePack={tilePack}
           time={time}
+          seasons={overworld?.seasons}
           party={roamAt ?? (homeAt ? homeAt.at : null)}
           onApi={setScene3d}
           onPick={pick3d}

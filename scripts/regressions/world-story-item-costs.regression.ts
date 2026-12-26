@@ -27,13 +27,13 @@ import {
   type RulesetEncounterState,
   type StorySpend,
 } from "../../packages/shared/src/index.js";
-// The server reads the merged ruleset's story costs as the built package keeps them, so it is merged
-// with the built package here too.
+// The server reads the merged ruleset's story costs from the copy the root tsconfig's paths name, so it is
+// merged with that copy here too.
 import {
   applyExperienceRulesetOverlay,
   experienceStoryUse,
   readExperienceRulesetOverlay,
-} from "../../packages/shared/dist/index.js";
+} from "../../packages/shared/src/index.ts";
 import {
   gameStorySpends,
   storyItemUseVerdict,

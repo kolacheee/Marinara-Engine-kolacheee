@@ -49,6 +49,13 @@ Overworld inside an element of the package's own. `show(data)` takes what `POST 
 reports the place and map cell clicked, and `setBrush` reports the cells a drag passes over. Call `close()` when the
 view goes away. The types are `CapabilityWorldMap` and `CapabilityWorldMapOptions` in `@marinara-engine/shared`.
 
+From Capability API 1.881, `capabilityProps.ui.openTownMap(host, { season, night, onPick })` draws one town the same way.
+Ask `world/view` for it with `{ edits, town: "<place id>" }` and give its `data` to `show`. A click reports the
+building's door, its label and the piece under it. A town edit's `plan` says how the town is built, `stands` says which
+door a building has or what it stands beside, and `pieces` lists what is put down in it. `setPieces` shows changed pieces
+without building the town again, and `ownPieces` lists the new pieces of the asset packs in use. The types are
+`CapabilityTownMap` and `CapabilityTownMapOptions`.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file

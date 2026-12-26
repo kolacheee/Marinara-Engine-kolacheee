@@ -72,6 +72,17 @@ const LOOK_MAT = { grass: 'grass', plains: 'meadow', farmland: 'wheat', forest: 
 
 // ground by world family where a look means something else (a cyberpunk 'city' is wet asphalt, not a green)
 const FAM_MAT = { scifi: { city: 'wetasphalt', industry: 'cracked', slums: 'cracked', suburb: 'cracked' }, modern: { city: 'sidewalk', industry: 'cracked', suburb: 'lawn', slums: 'cracked' } };
+// Past the sides where land runs on (W.landSides), the ground, its waters and all go into haze, whole this far out (units).
+const HAZE = 34;
+/** Lays that haze on a material (`sh` its shader, `vWP` its world position, `vn` its value noise). */
+export function landHaze(W, sh) {
+  const [west, east, north, south] = W.landSides.map(Number);
+  sh.uniforms.uLandLo = { value: new THREE.Vector2(west, north) }; sh.uniforms.uLandHi = { value: new THREE.Vector2(east, south) }; sh.uniforms.uMapEnd = { value: new THREE.Vector2(W.UW, W.UH) };
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uLandLo, uLandHi, uMapEnd;').replace('#include <fog_fragment>', `#include <fog_fragment>
+      vec2 past = max(max(-vWP.xz * uLandLo, (vWP.xz - uMapEnd) * uLandHi), 0.);
+      if (past.x + past.y > 0.) gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(0., ${HAZE}., length(past) + (vn(vWP.xz * .2) - .5) * 5.));`);
+}
+
 export function buildTerrain(W, G, opts = {}) {
   const { NW, NH, height } = W;
   // snow line: high peaks only in summer (top quarter of the tallest range), far lower in winter
@@ -79,7 +90,8 @@ export function buildTerrain(W, G, opts = {}) {
   let hMax = 0; for (let k = 0; k < height.length; k++) if (height[k] > hMax) hMax = height[k];
   const mh = []; for (let k = 0; k < height.length; k += 5) if (W.look[k] === LID.mountains) mh.push(height[k]); mh.sort((a, b) => a - b);
   const q = (f) => mh[Math.floor(f * (mh.length - 1))];
-  W.snowLine = opts.snowLine ?? ((opts.family === 'wuxia' && opts.season !== 3 ? hMax + 1 : 0) || (mh.length > 50 ? (opts.season === 3 ? Math.max(3, q(.3)) : Math.max(5.5, q(.86))) : (opts.season === 3 ? Math.max(3.5, hMax * .4) : Math.max(6.5, hMax * .74))));   // wuxia karst stays green
+  W.snowLineIn = (season) => opts.snowLine ?? ((opts.family === 'wuxia' && season !== 3 ? hMax + 1 : 0) || (mh.length > 50 ? (season === 3 ? Math.max(3, q(.3)) : Math.max(5.5, q(.86))) : (season === 3 ? Math.max(3.5, hMax * .4) : Math.max(6.5, hMax * .74))));   // wuxia karst stays green
+  W.snowLine = W.snowLineIn(opts.season);
   // ---- data textures: looks (nearest) and distances (linear)
   const lookTex = new THREE.DataTexture(woodLook(W), NW, NH, THREE.RedFormat, THREE.UnsignedByteType);
   lookTex.magFilter = lookTex.minFilter = THREE.NearestFilter; lookTex.needsUpdate = true;
@@ -169,7 +181,7 @@ export function buildTerrain(W, G, opts = {}) {
       // fields: each farmland cell two or three plots of its own crop, rows turned per plot, a worn margin between
       if (look == uFarm) {
         vec2 c = floor(tp / 4.), f = fract(tp / 4.);
-        vec4 fd = texelFetch(tFields, ivec2(c), 0) * 255.;
+        vec4 fd = texelFetch(tFields, clamp(ivec2(c), ivec2(0), ivec2(uSize / 4.) - 1), 0) * 255.;
         float split = fd.r / 255.; bool vert = fd.g > 127.;
         float side = vert ? step(split, f.x) : step(split, f.y);
         float cp = side > .5 ? fd.a : fd.b; int crop = int(mod(cp, 8.)); bool turn = cp >= 8.;
@@ -270,7 +282,8 @@ export function buildTerrain(W, G, opts = {}) {
         if (uTownKind > 3.5) gGlow += kerb ? (h21(floor(tp * .5)) > .5 ? vec3(.0, .13, .17) : vec3(.15, .01, .13)) : col * vec3(.25, .3, .5);
         else gGlow += kerb ? vec3(.05, .04, .025) : col * vec3(.3, .22, .1);
       }
-    `).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n      totalEmissiveRadiance += gGlow;');
+    `).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n      totalEmissiveRadiance += gGlow;')
+    landHaze(W, sh);
   };
   // ---- mesh: a grid every 2 samples, in chunks
   const step = 2, VW = Math.floor(NW / step), VH = Math.floor(NH / step), CH = 64;
@@ -290,7 +303,32 @@ export function buildTerrain(W, G, opts = {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(idx);
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = true; group.add(m);
   }
+  if (W.landSides.some(Boolean)) group.add(skirt(W, mat, step, VW, VH));
+  // the land of a story in several seasons at once (seasons.js)
+  opts.seasons?.paint(mat, (sh, at, uniforms) => { sh.uniforms.uSnowLines = { value: new THREE.Vector2(W.snowLineIn(1), W.snowLineIn(3)) };
+    sh.fragmentShader = sh.fragmentShader.replace('uniform int uSeason;', `${uniforms} uniform vec2 uSnowLines; int uSeason;`).replace('uYard, uSnowLine;', 'uYard; float uSnowLine;')
+      .replace('void main() {', `void main() {\n uSeason = ${at}; uSnowLine = uSeason == 3 ? uSnowLines.y : uSnowLines.x;`); });
   return { group, mat, uniforms, setSeason: (s) => (uniforms.uSeason.value = s) };
+}
+
+// the land past the map's edge: its border heights carried outward, easing to a level plain (under the sea on its sides)
+function skirt(W, mat, step, VW, VH) {
+  const { NW, NH, height } = W, rim = [], at = (i, j) => [i * step / S, height[j * step * NW + i * step], j * step / S];
+  for (let i = 0; i < VW - 1; i++) rim.push(at(i, 0));
+  for (let j = 0; j < VH - 1; j++) rim.push(at(VW - 1, j));
+  for (let i = VW - 1; i > 0; i--) rim.push(at(i, VH - 1));
+  for (let j = VH - 1; j > 0; j--) rim.push(at(0, j));
+  let mean = 0, dry = 0; for (const p of rim) if (p[1] > 0) { mean += p[1]; dry++; } mean = dry ? mean / dry : .2;
+  const OUT = [0, 1.5, 4, 8, 14, 24, HAZE + 6, 500], n = rim.length, x1 = rim[VW - 1][0], z1 = rim[VW + VH - 2][2], cx = x1 / 2, cz = z1 / 2, pos = [], idx = [];
+  const side = (x, z) => [x === 0, x === x1, z === 0, z === z1].some((on, k) => on && !W.landSides[k]);
+  OUT.forEach((d, k) => rim.forEach(([x, y, z], i) => {
+    const t = Math.min(1, d / 24), e = t * t * (3 - 2 * t);
+    // straight out from the middle, scaled so every ring stays a rectangle and no two strips cross
+    pos.push(cx + (x - cx) * (1 + d / cx), y + ((side(x, z) ? -3 : mean) - y) * e, cz + (z - cz) * (1 + d / cz));
+    if (k) { const a = (k - 1) * n + i, b = (k - 1) * n + (i + 1) % n, c = a + n, e2 = b + n; idx.push(a, b, c, b, e2, c); }
+  }));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
 }
 
 // ruined towns' burnt ground: centre and reach (units) of each, at most 8

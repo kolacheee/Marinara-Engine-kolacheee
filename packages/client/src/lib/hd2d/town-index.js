@@ -41,7 +41,7 @@ const wordsOf = (b) => `${b.name || ''} ${b.role || ''} ${b.use || ''} ${b.kind 
 
 /** The town generator's spec as the scene builds it (the same object shape, so one cached town serves both). */
 /** kit: the setting's exterior kit name (hd2d/kits interiorKitFor), whose wall rule changes the plan */
-export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '' , ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls } : {}) });
+export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }) , ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls } : {}) });
 
 /** The town's index: its planned buildings and house lots town-wide, its quarters and landmarks. kit: the setting's
  *  exterior kit, whose words name them. */
@@ -104,7 +104,10 @@ export function placeWorldTown(index, worldTown, chron = null) {
   const front = new Set(['square', 'main', 'market']);
   const at = (key) => index.greats.find((g) => g.key === key) ?? index.lots.find((l) => l.key === key);
   const free = () => index.lots.filter((l) => !used.has(l.key) && !lotFate(index.spec.seed, chron, l) && !(chron?.owned || []).includes(l.plot));
+  // where a maker stood it, while the town still has that door (a city's further wards are not in the index)
+  for (const wb of worldTown.buildings) if (wb.door3d && !used.has(wb.door3d) && (index.city || at(wb.door3d))) { used.add(wb.door3d); byKey.set(wb.door3d, wb.id); byWorld.set(wb.id, wb.door3d); }
   for (const wb of list) {
+    if (byWorld.has(wb.id)) continue;
     const words = wordsOf(wb);
     const want = wb.kind !== 'home' ? WANTS.find(([w]) => w.test(words)) : null;
     let pick = null;

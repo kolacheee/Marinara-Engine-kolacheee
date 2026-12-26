@@ -222,6 +222,13 @@ try {
     assert.equal(seen.statusCode, 200, seen.body.slice(0, 200));
     assert.ok(!seen.json().data.places.some((place: { id: string }) => place.id === first.id));
     assert.equal((await call("GET", `/${plain}/world/edit`)).json().edits, null, "looking saves nothing");
+    const inTown = await call("POST", `/${plain}/world/view`, {
+      town: second.id,
+      edits: { editsVersion: 3, towns: [{ settlement: second.id, plan: { draw: 9 } }] },
+    });
+    assert.equal(inTown.statusCode, 200, inTown.body.slice(0, 200));
+    assert.equal(inTown.json().data.spec.seed, 9);
+    assert.equal((await call("POST", `/${plain}/world/view`, { town: "nowhere" })).statusCode, 400);
     assert.equal((await call("POST", `/${plain}/world/view`, { edits: { nope: 1 } })).statusCode, 400);
     const regrown = await call("POST", `/${plain}/world/reroll`, { seed: 77, keep: [second.id] });
     assert.equal(regrown.statusCode, 200, regrown.body.slice(0, 200));

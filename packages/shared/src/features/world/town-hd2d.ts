@@ -62,6 +62,8 @@ export interface WorldTownHd2dSpec {
   trade: "" | "cloth" | "tanning";
   /** On a lake's shore, not the sea's: jetties and boats, no quays or tide. */
   lake?: boolean;
+  /** Walls or none, as its maker says; left out, by its rank and its setting. */
+  walled?: boolean;
 }
 
 const hash = (text: string) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
@@ -192,28 +194,34 @@ export function worldTownHd2dSpec(
   const area = (earth?.area ?? "").toLowerCase();
   const region: WorldTownHd2dSpec["region"] =
     /netherland|holland|flanders|belgi|brabant|low countr|antwerp|bruges|ghent/.test(area) ? "lc" : "en";
+  // What its maker says of it goes before what the world does; a harbour still needs water.
+  const plan = game.edits?.towns?.find((each) => each.settlement === settlementId)?.plan ?? {};
   const flags = [
-    /cathedral|bishop|see\b|holy city|temple city/.test(tags) ||
-    (cpop >= 20000 && hash(place.drawn?.id ?? place.id) % 3 === 0)
+    (plan.cathedral ??
+    (/cathedral|bishop|see\b|holy city|temple city/.test(tags) ||
+      (cpop >= 20000 && hash(place.drawn?.id ?? place.id) % 3 === 0)))
       ? "bishop"
       : "",
     coast ? "port" : "",
-    /universit|college|academy|scholar/.test(tags) ? "university" : "university=0",
+    (plan.university ?? /universit|college|academy|scholar/.test(tags)) ? "university" : "university=0",
   ].filter(Boolean);
   const draw = place.drawn ?? { seed: game.seed, id: place.id };
   return {
-    seed: (hash(`${draw.seed}|${draw.id}`) % 99991) + 1,
+    seed: plan.draw ?? (hash(`${draw.seed}|${draw.id}`) % 99991) + 1,
     rank,
     cpop,
-    basis,
+    basis: plan.basis && (coast || !/port|fishing/.test(plan.basis)) ? plan.basis : basis,
     csite: coast ? (around.lake ? "lake" : "coast") : river ? "river" : "plain",
-    ground: around.hills >= 0.2 || /hill|mountain|highland|crag/.test(tags) ? "hill" : "flat",
-    planted: /planted|new town|bastide|founded|colony/.test(tags),
+    ground: plan.ground ?? (around.hills >= 0.2 || /hill|mountain|highland|crag/.test(tags) ? "hill" : "flat"),
+    planted: plan.planted ?? /planted|new town|bastide|founded|colony/.test(tags),
     cyear: year,
     cflags: flags.join(","),
     region,
-    trade: /cloth|wool|weav|dye|textile/.test(tags) ? "cloth" : /tann|leather|hide/.test(tags) ? "tanning" : "",
+    trade:
+      plan.trade ??
+      (/cloth|wool|weav|dye|textile/.test(tags) ? "cloth" : /tann|leather|hide/.test(tags) ? "tanning" : ""),
     ...(coast && around.lake ? { lake: true } : {}),
+    ...(plan.walled === undefined || cpop ? {} : { walled: plan.walled }),
   };
 }
 
@@ -287,6 +295,7 @@ export const worldTownHd2dSpecSchema = z
     region: z.enum(["en", "lc"]),
     trade: z.enum(["", "cloth", "tanning"]),
     lake: z.boolean().optional(),
+    walled: z.boolean().optional(),
   })
   .strict();
 

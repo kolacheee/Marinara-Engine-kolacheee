@@ -2655,6 +2655,14 @@ export function worldSeasonCells(
   return cells;
 }
 
+/** Those seasons as the 3D map draws them: 0 spring, 1 summer, 2 autumn, 3 winter. */
+export function worldSeasonNumbers(
+  game: GameWorld,
+  seasons: Readonly<Record<string, WorldSeason>> | undefined,
+): Array<number | null> | null {
+  return worldSeasonCells(game, seasons)?.map((season) => (season ? WORLD_SEASONS.indexOf(season) : null)) ?? null;
+}
+
 /** What people know that holds now and is in the scene (1.348): an entry whose conditions hold, whose
  *  person is named in these texts or travels with the party, and, when it has keys, one of them is said;
  *  a turn's worth at most, ranked (1.361): the people the scene names first, then what its words bring in, then
