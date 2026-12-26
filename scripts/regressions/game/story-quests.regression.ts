@@ -1,0 +1,158 @@
+/**
+ * Quests as a maker writes them: a questline runs in order, a companion's quest waits for the companion, a reward comes
+ * with the last step, a quest can fail, and one that could never be done is refused in the quest's own words.
+ */
+import assert from "node:assert/strict";
+import {
+  WORLD_GENERATOR_VERSION,
+  WORLD_STARTER_KITS,
+  checkStoryScript,
+  checkWorldBrief,
+  compileGameWorld,
+  gameStoryFromMetadata,
+  gameStoryWritten,
+  parseWorldKit,
+  storyCapabilityMinor,
+  storyObjectives,
+  storyTurn,
+  storyTurnPromptText,
+  applyStoryTags,
+  worldCast,
+  type GameWorld,
+  type StoryScriptInput,
+  type StoryTurnWorld,
+} from "../../../packages/shared/src/index.js";
+
+const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
+assert.ok(parsed.ok);
+const kit = parsed.kit;
+const layer = kit.layers.find((each) => each.settlements)!.id;
+const brief = checkWorldBrief(kit, {
+  briefVersion: 1,
+  premise: "A river kingdom",
+  places: [
+    { name: "Ashford", layer, size: kit.sizes.at(-1)!.id, tags: [], start: true },
+    { name: "Millbrook", layer, size: kit.sizes[0]!.id, tags: [] },
+  ],
+  peopleNames: kit.cultures.map((culture) => ({
+    culture: culture.id,
+    given: ["Ama", "Tobin", "Hesk", "Mira", "Elara", "Oswin", "Bryn", "Cato"],
+    family: ["Arnwald", "Fennick", "Holt", "Marrow", "Voss"],
+  })),
+});
+assert.ok(brief.ok, JSON.stringify(brief));
+const stored = {
+  seed: 31,
+  generatorVersion: WORLD_GENERATOR_VERSION,
+  grounding: "expand" as const,
+  brief: brief.brief,
+};
+const game: GameWorld = { kit, ...stored, world: compileGameWorld({ kit, ...stored }) };
+const millbrook = game.world.places.find((place) => place.name === "Millbrook")!.id;
+const friend = worldCast(game, game.world.places.find((place) => place.name === "Ashford")!.id).find(
+  (person) => person.named,
+)!;
+
+const input: StoryScriptInput = {
+  storyVersion: 1,
+  flags: [{ id: "late", kind: "bool", initial: false }],
+  quests: [
+    {
+      id: "bell",
+      title: "The silent bell",
+      summary: "Millbrook's bell has stopped, and nobody will say why.",
+      main: true,
+      steps: [
+        { text: "Go to Millbrook.", done: { on: "arrive", place: millbrook } },
+        { text: "Find out who took the clapper.", done: { on: "gm" }, tell: "The miller owns up to it." },
+      ],
+      reward: [{ give: { item: "Bronze clapper", summary: "Heavier than it looks" } }],
+    },
+    {
+      id: "ring",
+      title: "Ring it again",
+      summary: "Hang the clapper where it belongs.",
+      main: true,
+      after: ["bell"],
+      steps: [{ text: "Hang the clapper.", done: { on: "gm" } }],
+      fails: { on: { on: "flags" }, if: [{ flag: "late", is: "=", value: true }] },
+    },
+    {
+      id: "friend",
+      title: "An old debt",
+      summary: "A friend has a debt to settle.",
+      companion: friend.id,
+      steps: [{ text: "Hear it out.", done: { on: "gm" } }],
+    },
+  ],
+};
+const checked = checkStoryScript(game, input);
+assert.ok(checked.ok, JSON.stringify(checked));
+assert.equal(storyCapabilityMinor(checked.story), 878);
+// Kept as written, played as flags and events.
+const meta = { gameStory: checked.story };
+assert.equal(gameStoryWritten(meta, game)!.quests.length, 3);
+const story = gameStoryFromMetadata(meta, game)!;
+assert.equal(story.quests.length, 0);
+
+const replies: string[] = [];
+let party: string[] = [];
+const turn = (told: StoryTurnWorld["told"] = []) =>
+  storyTurn(story, {
+    game,
+    replies,
+    latest: replies.at(-1) ?? null,
+    repliesBefore: replies.length,
+    told,
+    day: 1,
+    party,
+  } as StoryTurnWorld);
+/** The turn is played, and the Game Master's reply after it says `text`. */
+const play = (text: string, told: StoryTurnWorld["told"] = []) => {
+  const now = turn(told);
+  replies.push(now.prepend + applyStoryTags(text, story, game, now.state, now.tripped));
+  return now;
+};
+const log = (now: ReturnType<typeof turn>) =>
+  storyObjectives(story, now.state).map((quest) => [quest.title, quest.text, quest.done]);
+
+const first = play("The road is long.");
+assert.deepEqual(log(first), [["The silent bell", "Go to Millbrook.", false]]);
+assert.match(storyTurnPromptText(story, first), /Main quest "The silent bell"/u);
+assert.doesNotMatch(storyTurnPromptText(story, first), /quest-bell = /u);
+
+const there = play('They look around. [story: event="quest-bell-2"]', [{ at: "Millbrook" }] as never);
+assert.deepEqual(log(there), [["The silent bell", "Find out who took the clapper.", false]]);
+
+const after = play("The bell tower waits.");
+assert.deepEqual(log(after), [
+  ["The silent bell", "Millbrook's bell has stopped, and nobody will say why.", true],
+  ["Ring it again", "Hang the clapper.", false],
+]);
+assert.ok(after.tells.some((tell) => tell.includes("miller owns up")));
+
+// The companion's quest begins once they travel with the party.
+party = [friend.name];
+assert.ok(log(play("They walk on.")).some(([title]) => title === "An old debt"));
+
+const issuesOf = (quests: StoryScriptInput["quests"]) => {
+  const result = checkStoryScript(game, { storyVersion: 1, quests });
+  return result.ok ? [] : result.issues;
+};
+const step = { text: "Do it.", done: { on: "gm" as const } };
+const plain = { title: "One", summary: "A thing.", steps: [step] };
+assert.deepEqual(
+  issuesOf([
+    { ...plain, id: "one", after: ["two"] },
+    { ...plain, id: "two", after: ["one"] },
+  ]),
+  ['Quest "one": it waits for itself.', 'Quest "two": it waits for itself.'],
+);
+assert.deepEqual(issuesOf([{ ...plain, id: "one", after: ["none"] }]), ['Quest "one": no quest "none" to come after.']);
+assert.deepEqual(issuesOf([{ ...plain, id: "one", steps: [{ text: "Go.", done: { on: "arrive", place: "p999" } }] }]), [
+  'Quest "one", step 1: no place "p999" in this world.',
+]);
+assert.deepEqual(issuesOf([{ ...plain, id: "one", steps: [{ text: "Wait.", done: { on: "flags" } }] }]), [
+  'Quest "one", step 1: nothing says when it is done.',
+]);
+console.log("Story quest regressions passed.");

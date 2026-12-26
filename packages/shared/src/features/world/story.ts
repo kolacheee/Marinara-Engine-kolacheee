@@ -12,6 +12,7 @@ import { worldCast, type WorldPerson } from "./people.js";
 import { worldPlaceMap, worldPlaceMapReach } from "./place-maps.js";
 import { worldTown, worldTownReach } from "./town.js";
 import { WORLD_SEASONS, worldSeason, type WorldSeason } from "./overworld.js";
+import { expandStoryQuests, storyQuestIssueText, storyQuestIssues } from "./story-quests.js";
 
 export const STORY_VERSION = 1;
 export const STORY_MAX = Object.freeze({
@@ -39,6 +40,9 @@ export const STORY_MAX = Object.freeze({
   fights: 32,
   fightCreatures: 12,
   endings: 16,
+  /** Quests a maker writes, and the steps of one. */
+  quests: 64,
+  questSteps: 12,
 });
 /** The expressions a cutscene's speaker can wear: the Game Master's own list. */
 export const STORY_EXPRESSIONS = Object.freeze([
@@ -65,6 +69,8 @@ export const STORY_PLAYER = "player";
 export const STORY_FIGHT_OUTCOMES = Object.freeze(["victory", "defeat", "flee"] as const);
 
 const id = z.string().regex(/^[a-z0-9_-]{1,40}$/, "An id is 1 to 40 lowercase letters, digits, _ or -");
+/** Shorter, as the flag and events made from a quest are named after it. */
+const questId = z.string().regex(/^[a-z0-9_-]{1,24}$/, "A quest's id is 1 to 24 lowercase letters, digits, _ or -");
 /** A name written into a tag (a group, a background): one line, no brackets or quotes. */
 const tagWord = (max: number) =>
   promptSafeText(max).refine((value) => !value.includes('"'), "Text cannot contain double quotes");
@@ -333,6 +339,14 @@ export const storyScriptSchema = z
                 goal: z.number().int().min(1).max(1_000_000).optional(),
                 /** Kept out of the journal until an event shows it. */
                 hidden: z.literal(true).optional(),
+                /** What a quest of `quests` is made into (story-quests.ts): the flag counts its steps, 0 before it
+                 *  begins, one past the last when it is done, below 0 when it has failed. */
+                steps: z.array(promptSafeText(200)).min(1).max(STORY_MAX.questSteps).optional(),
+                main: z.literal(true).optional(),
+                /** People and a place of the world, by id: whose own quest it is, who asked, where it leads. */
+                companion: z.string().min(1).max(40).optional(),
+                from: z.string().min(1).max(40).optional(),
+                place: z.string().min(1).max(120).optional(),
               })
               .strict()
               .optional(),
@@ -583,6 +597,53 @@ export const storyScriptSchema = z
       )
       .max(STORY_MAX.fights)
       .default([]),
+    /** Quests as a maker writes them: when each begins, its steps in turn, and what doing it brings. Played as flags
+     *  and events made from them (story-quests.ts), so all else a script does can read and move them too. */
+    quests: z
+      .array(
+        z
+          .object({
+            id: questId,
+            title: promptSafeText(80),
+            summary: promptSafeText(300),
+            /** Part of the main questline. */
+            main: z.literal(true).optional(),
+            /** A companion's own quest, by their person id: it waits until they travel with the party. */
+            companion: z.string().min(1).max(40).optional(),
+            from: z.string().min(1).max(40).optional(),
+            place: z.string().min(1).max(120).optional(),
+            /** Quests that must be done first: a questline is quests that each wait for the one before. */
+            after: z.array(questId).min(1).max(STORY_MAX.conditions).optional(),
+            if: conditions,
+            /** What sets it off once all that holds; at once when left out. */
+            begins: trigger.optional(),
+            steps: z
+              .array(
+                z
+                  .object({
+                    /** What to do, as the quest log says it. */
+                    text: promptSafeText(200),
+                    /** What finishes it; `gm` leaves it to the Game Master. */
+                    done: trigger,
+                    if: conditions,
+                    /** For the Game Master, as it is finished. */
+                    tell: promptSafeText(600).optional(),
+                  })
+                  .strict(),
+              )
+              .min(1)
+              .max(STORY_MAX.questSteps),
+            /** Done when the last step is. */
+            reward: z.array(action).max(24).optional(),
+            fails: z
+              .object({ on: trigger, if: conditions, tell: promptSafeText(600).optional() })
+              .strict()
+              .optional(),
+          })
+          .strict(),
+      )
+      .max(STORY_MAX.quests)
+      .default([]),
     /** The endings the game can have (Capability API 1.343): a title, a scene and the epilogue. */
     endings: z
       .array(
@@ -629,7 +690,8 @@ export function storyGiveItems(give: { item: string | readonly string[] }): read
 }
 
 /** Whether a give names the ruleset's own items, by id or bare entry id, so the game's book is read. */
-export function storyGivesById(story: StoryScript): boolean {
+export function storyGivesById(written: StoryScript): boolean {
+  const story = expandStoryQuests(written);
   return story.events.some((event) =>
     event.do.some(
       (action) =>
@@ -706,8 +768,9 @@ export function checkStoryScript(
       issues: parsed.error.issues.slice(0, 20).map((issue) => `${issue.path.join(".") || "story"}: ${issue.message}`),
     };
   }
-  const story = parsed.data;
-  const issues: string[] = [];
+  const written = parsed.data;
+  const issues: string[] = storyQuestIssues(written);
+  const story = expandStoryQuests(written);
   const unique = (list: Array<{ id: string }>, what: string) => {
     const seen = new Set<string>();
     for (const item of list) {
@@ -767,6 +830,10 @@ export function checkStoryScript(
   for (const flag of story.flags) {
     const where = `Flag "${flag.id}"`;
     if (!fits(flag, flag.initial)) issues.push(`${where}: its first value is not a ${flag.kind}.`);
+    if (flag.quest?.companion) personOk(flag.quest.companion, where);
+    if (flag.quest?.from) personOk(flag.quest.from, where);
+    if (flag.quest?.place) placeOk(flag.quest.place, where);
+    if (flag.quest?.steps && flag.kind !== "number") issues.push(`${where}: only a number counts steps.`);
     if (flag.quest?.goal !== undefined && flag.kind !== "number") issues.push(`${where}: only a number has a goal.`);
     if (flag.clock && flag.kind !== "number") issues.push(`${where}: only a number flag is a clock.`);
     if (flag.min !== undefined || flag.max !== undefined) {
@@ -943,8 +1010,8 @@ export function checkStoryScript(
       `The Game Master's own events have ${gmBeatChars} characters of beats, told on every turn; keep them to ${STORY_MAX.gmBeatChars}.`,
     );
   }
-  const unique20 = [...new Set(issues)].slice(0, 20);
-  return unique20.length ? { ok: false, issues: unique20 } : { ok: true, story };
+  const unique20 = [...new Set(issues.map((issue) => storyQuestIssueText(written, issue)))].slice(0, 20);
+  return unique20.length ? { ok: false, issues: unique20 } : { ok: true, story: written };
 }
 
 /**
@@ -1179,6 +1246,13 @@ export interface StoryObjective {
   done: boolean;
   /** A number objective with a goal: how far along it is. */
   progress?: { at: number; goal: number };
+  /** Of a quest with steps: that it failed, and whose it is, by person id. */
+  failed?: true;
+  main?: true;
+  companion?: string;
+  from?: string;
+  place?: string;
+  summary?: string;
 }
 
 /** The objectives the player can see: every quest flag, but a hidden one only once the story shows it. */
@@ -1186,6 +1260,27 @@ export function storyObjectives(story: StoryScript, state: StoryState): StoryObj
   return story.flags.flatMap((flag) => {
     if (!flag.quest || (flag.quest.hidden && !state.shown.includes(flag.id))) return [];
     const value = state.flags[flag.id];
+    const { steps, main, companion, from, place } = flag.quest;
+    if (steps) {
+      const step = Number(value) || 0;
+      return [
+        {
+          flag: flag.id,
+          title: flag.quest.title,
+          text: steps[step - 1] ?? flag.quest.text,
+          done: step > steps.length,
+          ...(steps.length > 1
+            ? { progress: { at: Math.min(Math.max(step - 1, 0), steps.length), goal: steps.length } }
+            : {}),
+          ...(step < 0 ? { failed: true as const } : {}),
+          ...(main ? { main } : {}),
+          ...(companion ? { companion } : {}),
+          ...(from ? { from } : {}),
+          ...(place ? { place } : {}),
+          summary: flag.quest.text,
+        },
+      ];
+    }
     const goal = flag.kind === "number" ? (flag.quest.goal ?? 1) : undefined;
     const at = Number(value) || 0;
     return [
@@ -1201,7 +1296,8 @@ export function storyObjectives(story: StoryScript, state: StoryState): StoryObj
 }
 
 /** The tracks a script cues (1.345), for its Experience's music to have. */
-export function storyMusicCues(story: StoryScript): string[] {
+export function storyMusicCues(written: StoryScript): string[] {
+  const story = expandStoryQuests(written);
   return [
     ...new Set(
       story.events.flatMap((event) =>
@@ -1212,7 +1308,8 @@ export function storyMusicCues(story: StoryScript): string[] {
 }
 
 /** The companions a script recruits or dismisses (1.347), by person id, for its Experience's people to have. */
-export function storyCompanionsNamed(story: StoryScript): string[] {
+export function storyCompanionsNamed(written: StoryScript): string[] {
+  const story = expandStoryQuests(written);
   return [
     ...new Set(
       story.events.flatMap((event) =>
@@ -1229,7 +1326,9 @@ export function storyCompanionsNamed(story: StoryScript): string[] {
  *  six, 1.358 for its reach, 1.356 for fight variants, 1.353 for more than 64 flags, 1.351 for held seasons, 1.349 for rest, travel and idle events, party conditions and more
  *  than 128 events, 1.348 for knowledge, 1.347 for companions, 1.345 for music cues, 1.343 for fights, endings and its give, move, fight and
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
-export function storyCapabilityMinor(story: StoryScript): number {
+export function storyCapabilityMinor(written: StoryScript): number {
+  const story = expandStoryQuests(written);
+  if (written.quests.length) return 878;
   const acts = story.events.some((event) =>
     event.do.some((action) => "give" in action || "move" in action || "fight" in action || "ending" in action),
   );
@@ -1398,15 +1497,24 @@ export function storyPartyOf(
   return ids;
 }
 
-/** The story a game keeps (`gameStory`), checked against its world, or null: one that no longer fits
- *  its world is not played at all. */
-export function gameStoryFromMetadata(
+/** The story a game keeps (`gameStory`), as it was written, or null: one that no longer fits its world is not
+ *  played at all. For a maker and a file; play reads {@link gameStoryFromMetadata}. */
+export function gameStoryWritten(
   metadata: Record<string, unknown> | null | undefined,
   game: GameWorld | null,
 ): StoryScript | null {
   if (!game || !metadata || metadata.gameStory == null) return null;
   const checked = checkStoryScript(game, metadata.gameStory);
   return checked.ok ? checked.story : null;
+}
+
+/** The story as it is played: its quests made into the flags and events that run them. */
+export function gameStoryFromMetadata(
+  metadata: Record<string, unknown> | null | undefined,
+  game: GameWorld | null,
+): StoryScript | null {
+  const story = gameStoryWritten(metadata, game);
+  return story && expandStoryQuests(story);
 }
 
 // Playing a story: one evaluation a turn, before the Game Master's reply
@@ -2752,10 +2860,12 @@ export function storyScriptPromptText(story: StoryScript): string {
  *  its own moments are not open now. */
 export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string {
   const lines: string[] = [];
-  const values = story.flags.map((flag) => {
-    const value = turn.state.flags[flag.id];
-    return `${flag.id} = ${typeof value === "boolean" ? (value ? "yes" : "no") : value}`;
-  });
+  const values = story.flags
+    .filter((flag) => !flag.quest?.steps)
+    .map((flag) => {
+      const value = turn.state.flags[flag.id];
+      return `${flag.id} = ${typeof value === "boolean" ? (value ? "yes" : "no") : value}`;
+    });
   if (values.length) lines.push(`Story values (the player never sees these): ${values.join(", ")}.`);
   const party: StoryParty = Object.assign(new Set(turn.party), { partySize: turn.partySize });
   const directions = story.directions.filter((direction) => storyConditionsHold(direction.if, turn.state.flags, party));
@@ -2770,6 +2880,14 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
   for (const scene of turn.beats) {
     lines.push("Narrate this scene now, in your own words, beat by beat:", ...scene.map((beat) => `- ${beat}`));
   }
+  const quests = storyObjectives(story, turn.state).filter((quest) => quest.summary && !quest.done && !quest.failed);
+  if (quests.length)
+    lines.push(
+      "Quests of the story the party is on. The Engine keeps them in the quest log and says when a step is done, so never open a plot thread for them and never tell one as finished before that; keep the way to each step open:",
+      ...quests.map(
+        (quest) => `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${quest.text}`,
+      ),
+    );
   const clocks = story.flags.filter((flag) => flag.clock);
   if (clocks.length) {
     lines.push(

@@ -1832,7 +1832,10 @@ const capabilityPackageManifestBaseSchema = z
 //        place. scripts/build-package-phone-server.mjs makes it from the same source. A computer verifies it like every
 //        other file and never loads it; a phone leaves a server without one off. Not a soft seam: an older Engine
 //        refuses the key, so a package that ships one declares 1.877. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 877 } as const);
+// 1.878: a story script's `quests`: each with its start, steps, reward, failing, the quests it comes after, whether it is
+//        part of the main questline and whose companion quest it is. An older Engine refuses the key, so a story that
+//        has any declares 1.878. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 878 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

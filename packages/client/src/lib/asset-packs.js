@@ -32,6 +32,7 @@ function prepare(scene, piece) {
     mid = box.getCenter(new THREE.Vector3());
   inner.position.set(-mid.x, -box.min.y, -mid.z);
   scene.traverse((o) => {
+    if (o.isMesh && !o.geometry.attributes.normal) o.geometry.computeVertexNormals(); // else merge-static.js leaves it out
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
   g.name = piece.key;
