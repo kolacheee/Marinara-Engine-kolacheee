@@ -9,6 +9,7 @@ import {
 } from "../../../packages/shared/src/index.js";
 import {
   propertyPaidUntagged,
+  buysNotMade,
   propertyToldOnly,
   settleGameHomesTold,
 } from "../../../packages/server/src/services/game/game-homes-told.js";
@@ -112,6 +113,13 @@ console.info("Company story purchase regression passed.");
 {
   const deal = 'She counts the coins for the first month. [inventory: action="pay" amount="5 copper" result="ok"]';
   assert.ok(propertyToldOnly(deal));
+  assert.equal(buysNotMade('[inventory: action="buy" item="Kit" result="ok"]'), "");
+  assert.match(
+    buysNotMade(
+      '[inventory: action="buy" item="Kit" result="ok"] [inventory: action="buy" item="Flashlight" result="refused" reason="cannot-afford" price="18 dollar"]',
+    ),
+    /Not bought last turn.*: Flashlight \(the purse did not hold the price; 18 dollar\)\. /u,
+  );
   const answered = (result: string) =>
     `[world: owned="the eaves room" place="Ashby" owner="Hero" how="rented" building="home" price="84 copper" ${result}]`;
   assert.equal(

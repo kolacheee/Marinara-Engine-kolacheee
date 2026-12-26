@@ -91,6 +91,29 @@ export function propertyPaidUntagged(replies: readonly string[]): string | undef
   return undefined;
 }
 
+const BUY_REFUSED: Record<string, string> = {
+  "cannot-afford": "the purse did not hold the price",
+  "unknown-item": "no such thing is sold in this game",
+  "not-for-sale": "nobody sells it here",
+  "sold-out": "it was sold out",
+  "no-market": "there is no shop here",
+};
+/** The buys of the last reply that did not go through, said the turn after: the story told a flashlight and film as
+ *  bought though the money was gone with the first of three things (Sonnet GURPS playtest, 2026-12-26). */
+export function buysNotMade(reply: string | undefined): string {
+  if (!reply) return "";
+  const failed = [...reply.matchAll(createInventoryTagRegex())].flatMap(([, body]) => {
+    const said = (name: string) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, "iu").exec(body ?? "")?.[1]?.trim();
+    if (said("action")?.toLowerCase() !== "buy" || said("result")?.toLowerCase() !== "refused" || !said("item"))
+      return [];
+    const why = BUY_REFUSED[said("reason") ?? ""] ?? "the Engine refused it";
+    return [`${said("item")} (${why}${said("price") ? `; ${said("price")}` : ""})`];
+  });
+  return failed.length
+    ? `Not bought last turn, whatever was told: ${failed.slice(0, 6).join(", ")}. The party does not have it and paid nothing for it. Let the seller say so in this reply, in the story's own way, and offer what can be had instead.`
+    : "";
+}
+
 /** What the Game Master reads the turn after. */
 export const PROPERTY_TOLD_ONLY =
   'Your last reply had the party pay for a place to live or work and wrote no property tag, so in the game it is nobody\'s: no door, no stash, no work there. If it is theirs for a week or longer, write the [world: owned="..." place="..." owner="..." how="rented" building="..." price="..."] tag in this reply, its price what a month of it costs: what your last reply already took for it counts, and nothing more is taken now, so write no pay tag for it. If it was only a night or something else, write nothing about it.';
