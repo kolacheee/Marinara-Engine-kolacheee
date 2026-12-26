@@ -12983,6 +12983,14 @@ export function createGenerationRunner(
             const lag = storyDayPartLag(fullResponse, clock, turnToldWalk && !turnClockDays ? 0 : undefined);
             return passed + lag < 0 ? 0 : lag;
           };
+          // Another room of a dungeon, searched and stood in, takes its ten minutes where the reply tells no time (Sonnet
+          // Old-School and Trophy playtests, 2026-12-26: a whole crypt in no time at all, and the torches never burned down).
+          const turnRoomMinutes = () => {
+            if (chatMode !== "game" || input.impersonate || input.regenerateMessageId) return 0;
+            const map = gameDungeonMapFromMetadata(chatMeta);
+            const area = map ? readGameDungeonAreaTag(fullResponse, map) : 0;
+            return map && area && gameDungeonMapInArea(map, area) !== map ? 10 : 0;
+          };
           // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).
           const turnPassed = () =>
             turnClockDays > 0
@@ -13007,7 +13015,7 @@ export function createGenerationRunner(
                     ? turnHoursMinutes
                     : turnShiftMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
                       ? turnShiftMinutes
-                      : turnRestMinutes;
+                      : turnRestMinutes || turnRoomMinutes();
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
           let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
