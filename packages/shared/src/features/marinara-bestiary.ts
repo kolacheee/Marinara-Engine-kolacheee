@@ -2136,15 +2136,16 @@ export function marinaraEnemySpec(input: {
 
 /**
  * Difficulty as a share of the party's size in threat (a party of four's Normal budget is 4): the
- * party should win Easy and Normal fights all but always, Hard ones nearly always with someone
- * downed now and then, and Deadly ones only with luck and good play. Measured in the bestiary lab on
- * encounters the builder makes.
+ * party should win Easy and Normal fights all but always, Hard ones about three times in four with
+ * someone downed most fights, and Deadly ones about two times in five (the owner, 2026-12-26: Hard at
+ * 1.15 won 96% and Deadly at 1.6 won 78%, too easy). Measured in the bestiary lab on encounters the
+ * builder makes (Classic and Choose Your Action alike): Hard 73%, Deadly 42% at these numbers.
  */
 export const MARINARA_ENCOUNTER_BUDGET = {
   easy: 0.7,
   normal: 1,
-  hard: 1.15,
-  deadly: 1.6,
+  hard: 1.7,
+  deadly: 2.6,
 } as const;
 export type MarinaraEncounterDifficulty = keyof typeof MARINARA_ENCOUNTER_BUDGET;
 

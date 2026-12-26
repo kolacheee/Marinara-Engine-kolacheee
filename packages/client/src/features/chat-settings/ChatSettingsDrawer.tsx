@@ -312,6 +312,7 @@ import {
   rulesetCombatStyle,
   rulesetCombatStyles,
   gamePlaysCya,
+  marinaraPlaysCya,
 } from "@marinara-engine/shared";
 import type { Chat, GameCombatStyle, Lorebook } from "@marinara-engine/shared";
 import { isPlaceholderChatName, newChatName } from "../../lib/chat-naming";
@@ -1129,6 +1130,7 @@ export function ChatSettingsDrawer({
       (metadata.gameCombatStyle as GameCombatStyle | undefined) ??
         (metadata.gameSetupConfig?.combatStyle as GameCombatStyle | undefined),
       listCombatStyles(),
+      { marinara: marinaraPlaysCya(metadata) },
     ),
   );
   const selectedGameGmPromptTemplateId = useMemo(() => {
@@ -3670,7 +3672,7 @@ export function ChatSettingsDrawer({
                   rulesetResolvesFights={rulesetResolvesFights}
                   rulesetHasPositions={rulesetHasPositions}
                   allowedStyles={allowedCombatStyles}
-                  offersCya={gamePlaysCya(rulesetDefinition)}
+                  offersCya={gamePlaysCya(rulesetDefinition, { marinara: marinaraPlaysCya(metadata) })}
                   onCombatStyleChange={(gameCombatStyle) => updateMeta.mutate({ id: chat.id, gameCombatStyle })}
                   turnOrder={effectiveTurnOrder}
                   onTurnOrderChange={(gameTacticalTurnOrder) =>

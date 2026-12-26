@@ -16,17 +16,29 @@ export function rulesetCombatStyles(definition: RulesetDefinition | null | undef
   return definition?.cya && !definition.combat ? ["cya", "narrated"] : null;
 }
 
-/** Whether Choose Your Action (Capability API 1.882) can be played here: a ruleset brings its own rules for it. */
-export function gamePlaysCya(definition: RulesetDefinition | null | undefined): boolean {
-  return !!definition?.cya;
+/** Where a game plays by Marinara's own rules (MRPG: Classic classes, no ruleset), which have Choose Your Action too. */
+export interface CyaPlayOptions {
+  marinara?: boolean;
+}
+
+/** Whether Choose Your Action (Capability API 1.882) can be played here: a ruleset brings its own rules for it, or a game
+ *  with no ruleset plays by Marinara's (MRPG). */
+export function gamePlaysCya(definition: RulesetDefinition | null | undefined, options: CyaPlayOptions = {}): boolean {
+  return !!definition?.cya || (!definition && options.marinara === true);
+}
+
+/** Whether a saved game plays by Marinara's own rules: Classic classes and no ruleset. */
+export function marinaraPlaysCya(metadata: Record<string, unknown> | null | undefined): boolean {
+  return metadata?.gameRuleset == null && recordOrNull(metadata?.gameSetupConfig)?.marinaraClasses === true;
 }
 
 /** Whether a game on this ruleset may play `style`. A game that names no style plays classic. */
 export function rulesetAllowsCombatStyle(
   definition: RulesetDefinition | null | undefined,
   style: GameCombatStyle | null | undefined,
+  options: CyaPlayOptions = {},
 ): boolean {
-  if (style === "cya" && !gamePlaysCya(definition)) return false;
+  if (style === "cya" && !gamePlaysCya(definition, options)) return false;
   const styles = rulesetCombatStyles(definition);
   return !styles || styles.includes(style || "classic");
 }
@@ -41,9 +53,10 @@ export function rulesetCombatStyle(
   definition: RulesetDefinition | null | undefined,
   style: GameCombatStyle | null | undefined,
   known?: readonly string[],
+  options: CyaPlayOptions = {},
 ): GameCombatStyle {
   const styles = rulesetCombatStyles(definition);
-  const asked = style === "cya" && !gamePlaysCya(definition) ? "classic" : style || "classic";
+  const asked = style === "cya" && !gamePlaysCya(definition, options) ? "classic" : style || "classic";
   if (!styles || (styles.includes(asked) && (!known || known.includes(asked)))) return asked;
   // The server knows no client's registrations, so it reads the list as written.
   if (!known) return styles[0]!;
@@ -75,6 +88,7 @@ export function gameCombatStyleInPlay(
       (recordOrNull(metadata.gameSetupConfig)?.combatStyle as string) ||
       "classic",
     known,
+    { marinara: !definition && marinaraPlaysCya(metadata) },
   );
   return gameRoomCombatStyle(style, gameRoomHosted(metadata));
 }
