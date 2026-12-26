@@ -293,7 +293,7 @@ export function commandCya(
     if (!option) return no("not-offered");
     if (option.off) return no("off");
     next.asking = null;
-    provider.answer(ctx, asking, option);
+    provider.answer(ctx, asking, option, option.words && command.words?.trim() ? command.words.trim() : undefined);
   } else {
     const unit = ctx.unit(command.unit);
     if (!unit) return no("unknown-unit");

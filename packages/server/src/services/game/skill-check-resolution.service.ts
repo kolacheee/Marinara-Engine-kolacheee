@@ -1809,12 +1809,21 @@ function resolveRulesetCheckAndSheet(
   }
   const bought: string[] = [];
   let dice = 0;
-  const buys = rulesetCheckBuys(definition, check, request.buy);
+  const buys = rulesetCheckBuys(definition, check, request.buy, readRulesetLive(definition, build, live).states);
+  /** What was asked for on the sheet has been had. */
+  const had = (buy: (typeof buys)[number]) => {
+    if (!buy.asked) return;
+    const normal = definition.sheet.live.states.find((one) => one.id === buy.asked!.state)?.default;
+    if (normal === undefined) return;
+    const back = applyRulesetSheetOp(definition, build, live, { op: "state", state: buy.asked.state, value: normal });
+    if (back.ok) kept(key, back.live);
+  };
   for (const buy of buys)
     if (buy.dice !== undefined) {
       const paid = move(buy, buy.cost, true);
       if (paid === null) continue;
       dice += buy.dice;
+      had(buy);
       bought.push(`${buy.label} (${paid})`);
     }
   let result = resolveRulesetSkillCheck(ruleset, request, rollD20, kept, issued, dice);
@@ -1825,12 +1834,14 @@ function resolveRulesetCheckAndSheet(
       const paid = up && move(buy, buy.cost * up.times, true);
       if (!up || paid === null) continue;
       result = up.result;
+      had(buy);
       bought.push(`${buy.label}${up.times > 1 ? `, ${up.times} times` : ""} (${paid})`);
     } else if (buy.reroll) {
       for (let times = 0; times < buy.most && !result.success; times++) {
         const paid = move(buy, buy.cost, true);
         if (paid === null) break;
         // The new throw is the Engine's own: a die the player handed in was spent on the first.
+        had(buy);
         const again = { ...request, preRolledD20: undefined, spend: undefined, useEntry: undefined };
         result = resolveRulesetSkillCheck(ruleset, again, undefined, kept, undefined, dice);
         bought.push(`${buy.label} (${paid})`);

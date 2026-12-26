@@ -19,7 +19,7 @@ import { WORLD_TOWN_HOUSES } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
 import { worldKitArtFamily } from "./art-family.js";
 import { worldEarthFold } from "./real-cities.js";
-import { worldCityLayout, worldCityPlan } from "./real-city-plans.js";
+import { worldCityLayout, worldCityPlan, worldCityQuarterIn } from "./real-city-plans.js";
 
 /** The families whose own culture grammar the town generator has (their towns look as they should). */
 export const WORLD_HD2D_FAMILIES: ReadonlySet<string> = new Set(["fantasy"]);
@@ -214,6 +214,10 @@ export function worldTownHd2dSpec(
   // A city of our own day: laid out as its country lays them out, and a listed one as it really lies.
   const plan = GREAT_CITIES.has(family) ? worldCityLayout(place.name, earth?.country) : undefined;
   const real = plan && cpop && earth ? worldCityPlan(place.name) : undefined;
+  // The quarter the story begins in is the middle of the town the party walks (Sonnet Fate playtest, 2026-12-26: the
+  // agency was in Galata, and the town was built around Sultanahmet).
+  const begins = real && game.brief.places.find((each) => each.start && each.name === place.name);
+  const quarter = begins ? worldCityQuarterIn(place.name, begins.note ?? "") : undefined;
   const year =
     plan && cpop
       ? Math.max(1900, earth?.year ?? (family === "jazz_age" ? 1925 : 2000))
@@ -250,7 +254,7 @@ export function worldTownHd2dSpec(
       (/cloth|wool|weav|dye|textile/.test(tags) ? "cloth" : /tann|leather|hide/.test(tags) ? "tanning" : ""),
     ...((real ? real.site === "lake" : coast && around.lake) ? { lake: true } : {}),
     ...(plan && cpop ? { plan } : {}),
-    ...(real ? { city: worldEarthFold(place.name) } : {}),
+    ...(real ? { city: [worldEarthFold(place.name), ...(quarter ? [quarter] : [])].join("/") } : {}),
     ...(made.walled === undefined || cpop ? {} : { walled: made.walled }),
     ...(made.houses ? { houses: made.houses } : {}),
     ...(made.fair ? { fair: true } : {}),

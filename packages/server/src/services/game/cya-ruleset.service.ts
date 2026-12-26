@@ -101,6 +101,8 @@ export const cyaRulesetRules: CyaRules = {
     if (!cast)
       throw new CyaRefused("The fight could not be set up: nobody it is against could be made out. Try again.");
     const { lives } = await livesOf(db, chatId);
+    // The player plays their own character, and the companions too where the setup says so.
+    const setup = (meta.gameSetupConfig ?? {}) as { playerRunsCompanions?: boolean };
     const state = createRulesetCya({
       id: `${chatId}:${game.anchor}`,
       seed: Math.floor(Math.random() * 0x7fffffff),
@@ -109,6 +111,7 @@ export const cyaRulesetRules: CyaRules = {
         id: `party${at + 1}`,
         name: card.name,
         card: card.name,
+        run: at === 0 || setup.playerRunsCompanions === true ? ("player" as const) : ("auto" as const),
         build: card.build,
         ...(card.items ? { items: [...card.items] } : {}),
         live: lives[nameKey(card.name)],
@@ -118,6 +121,9 @@ export const cyaRulesetRules: CyaRules = {
       zones: cast.zones,
       openings: cast.openings,
     })!;
+    // With the player's own character down already, they play the first who still stands.
+    const standing = state.units.filter((unit) => unit.side === "party" && !unit.out);
+    if (standing[0] && !standing.some((unit) => unit.run === "player")) standing[0].run = "player";
     // What the land looks like there: the picture behind the fight.
     if (settled?.look) state.data = { ...state.data, look: settled.look };
     if (state.units.every((unit) => unit.side === "foe" || unit.out))

@@ -63,6 +63,10 @@ for (const name of ["Sullivan's Rest", "Port Garland", "Lincoln Square", "Karr's
 assert.equal(asked("We go into town to a lunch counter and order coffee.")[0], "lunch counter");
 assert.equal(isToldBuilding("lunch counter", true), true);
 assert.equal(isToldBuilding("big man's face", true), false);
+// A person walked up to is no building (Sonnet Fate playtest, 2026-12-26: "Older gendarme myself" stood in the street).
+assert.equal(asked("I go straight to the older gendarme myself.")[0], "older gendarme");
+assert.equal(asked("I go to the guildhall alone.")[0], "guildhall");
+assert.equal(isToldBuilding("older gendarme", true), false);
 assert.equal(isTaggedBuilding("Big man's face", []), false);
 for (const name of ["Saint Brendan's", "O'Malley's", "Delmonico’s"])
   assert.equal(isTaggedBuilding(name, []), true, name);

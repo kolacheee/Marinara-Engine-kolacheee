@@ -470,11 +470,25 @@ export function applyGameInventoryTags(
     // One item whose name holds a comma is that item, not a list (#8271: "Rope, hempen (50 feet)"
     // bought as "Rope" and "hempen (50 feet)"); and so is each such item in a list, the longest run of
     // parts that names one first ("Rope, hempen (50 feet), Lantern, hooded").
+    // A price in two coins or more, its first count beside it: "5" of "lira 60 kuruş".
+    const coinsSaid = (name: string) => {
+      if (request.action !== "pay" && request.action !== "earn") return undefined;
+      const parts = name.split(/[\s,]*(?:\band\s+)?\b(\d{1,9})\s*/u);
+      if (parts.length < 3) return undefined;
+      const said = [];
+      for (let at = 0; at < parts.length; at += 2) {
+        const named = rules?.coinNamed?.(parts[at]!);
+        if (!named || (said[0] && said[0].family !== named.family)) return undefined;
+        said.push({ ...named, count: at ? Number(parts[at - 1]) : request.count });
+      }
+      return said.filter((each) => each.count > 0);
+    };
     const known = (name: string) => {
       const held = gameInventoryItemsNamed(current, name);
       return (
         !!rules?.itemNamed(name) ||
         !!rules?.coinNamed?.(name) ||
+        !!coinsSaid(name) ||
         current.some((stack) => held.has(gameInventoryItemId(stack)))
       );
     };
@@ -603,7 +617,22 @@ export function applyGameInventoryTags(
         if (request.action === "pay" || request.action === "earn") {
           // Money is the ruleset's coins, a stack of each per bag. An earning is an add of that coin;
           // a payment comes out of one bag inside the coin's own family, with change.
-          const named = rules?.coinNamed?.(item);
+          const several = coinsSaid(item);
+          if (several?.length && request.action === "earn") {
+            return several
+              .map(({ coin, count }) =>
+                addAnswered(coin.name, { item: coin.item }, count, request.who, who.bag, undefined, "earn"),
+              )
+              .join(" ");
+          }
+          // Paid as one sum, said in the smallest of its coins.
+          const smallest = several?.length
+            ? several.reduce((least, each) => (each.coin.value < least.coin.value ? each : least))
+            : undefined;
+          const owed = smallest
+            ? several!.reduce((sum, each) => sum + each.count * each.coin.value, 0) / smallest.coin.value
+            : request.count;
+          const named = smallest ?? rules?.coinNamed?.(item);
           if (!rules?.coinNamed) return serializeInventoryTag(shown, { ok: false, reason: "no-currencies" });
           if (!named) return serializeInventoryTag(shown, { ok: false, reason: "unknown-coin" });
           const coin = named.coin;
@@ -615,11 +644,11 @@ export function applyGameInventoryTags(
             current,
             payers(holder),
             named.family,
-            request.count * coin.value,
+            owed * coin.value,
             named.usual,
             newId,
           );
-          const answered = { ...shown, item: coin.name };
+          const answered = { ...shown, item: coin.name, count: owed };
           if (!paid.ok) {
             unpaid.add(inventoryBagKey(request.who));
             return serializeInventoryTag(answered, { ok: false, reason: paid.reason });
@@ -636,7 +665,7 @@ export function applyGameInventoryTags(
             )
             .reduce((sum, stack) => sum + stack.quantity, 0);
           const note = paymentNote(paid);
-          return serializeInventoryTag(answered, { ok: true, count: request.count, now }, note);
+          return serializeInventoryTag(answered, { ok: true, count: owed, now }, note);
         }
         if (request.action === "buy") {
           // The Engine prices it at the place the party is in, takes the price out of the buyer's

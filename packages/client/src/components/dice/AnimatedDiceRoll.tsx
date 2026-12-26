@@ -13,6 +13,8 @@ import { useTranslation as useUiTranslation } from "react-i18next";
 type DiceRollMode = "chat" | "game" | "compact";
 
 interface AnimatedDiceRollProps extends DiceRollResult {
+  /** What the dice are called, where that is not their notation. */
+  called?: string;
   accentColor?: string;
   /** Tints the card by outcome when no explicit accent is given. */
   tone?: Tone;
@@ -60,6 +62,7 @@ export function diceThrowStarts(
 
 export function AnimatedDiceRoll({
   notation,
+  called = notation,
   rolls,
   modifier,
   total,
@@ -202,7 +205,7 @@ export function AnimatedDiceRoll({
         <span>
           {/* Who rolled, or why, when the roll said: a party's rolls otherwise all look alike. */}
           {label ? localizeUi("ui.dice.rolledBy", { name: label }) : ""}
-          {notation}
+          {called}
           {dc !== undefined && (
             <>
               {" "}
@@ -215,7 +218,7 @@ export function AnimatedDiceRoll({
       {!asText && (
         <div
           className="dice-stage"
-          aria-label={localizeUi("ui.dice.animateddiceroll.rolledValue1Value2", { value1: notation, value2: rollText })}
+          aria-label={localizeUi("ui.dice.animateddiceroll.rolledValue1Value2", { value1: called, value2: rollText })}
         >
           {symbolDice}
           {!symbols &&

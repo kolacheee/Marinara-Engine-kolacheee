@@ -473,6 +473,14 @@ const sum = (): Doc => ({
         { id: "name", label: "Name", type: "text", maxLength: 80 },
         { id: "skill", label: "Skill", type: "text", maxLength: 80 },
         { id: "bonus", label: "Bonus", type: "number", min: 0, max: 9 },
+        {
+          id: "helps",
+          label: "Helps with",
+          type: "enum",
+          values: ["any", "attack", "defend", "other"],
+          default: "any",
+        },
+        { id: "against", label: "Against", type: "enum", values: ["anybody", "hurt"], default: "anybody" },
       ],
     },
   ],
@@ -548,7 +556,7 @@ const sum = (): Doc => ({
       buy: "invoke",
       lists: [{ list: "aspects", name: "name" }],
     },
-    bonuses: [{ list: "stunts", name: "name", skill: "skill", bonus: "bonus" }],
+    bonuses: [{ list: "stunts", name: "name", skill: "skill", bonus: "bonus", on: "helps", against: "against" }],
     pool: 1,
     concede: { label: "Concede", marks: [{ track: "fate", by: 1 }], perConsequence: true },
     foes: {
@@ -574,6 +582,63 @@ const sum = (): Doc => ({
   const look = cyaView(start.provider, start.state);
   assert.ok(look.actions.find((one) => one.id === "attack")!.extras!.some((one) => one.label === "Heavy hand"));
   assert.equal(look.units.find((one) => one.id === "foe2")!.name, "Fair 2");
+
+  // A stunt is offered only for what it helps with, and one for the wounded does nothing against somebody whole (1.885).
+  {
+    const kept = {
+      stunts: [
+        { name: "Parry only", skill: "Fight", bonus: 2, helps: "defend" },
+        { name: "Finisher", skill: "Fight", bonus: 2, helps: "attack", against: "hurt" },
+      ],
+    };
+    const one = table(definition, ["fair"], 11, kept);
+    const view = cyaView(one.provider, one.state);
+    const extras = view.actions.find((each) => each.id === "attack")!.extras!;
+    assert.deepEqual(
+      extras.map((each) => each.label),
+      ["Finisher"],
+    );
+    const done = commandCya(one.provider, one.state, {
+      type: "act",
+      unit: view.turn!.unit,
+      action: "attack",
+      targets: ["foe1"],
+      extras: [extras[0]!.id],
+    });
+    assert.ok(done.ok && codes(done.state).includes("no_use"));
+  }
+
+  // Whoever is hurt names the wound, and whoever gives way says how.
+  {
+    let named = false;
+    for (let seed = 1; seed < 40 && !named; seed++) {
+      const one = table(definition, ["fair", "fair", "fair"], seed, lists);
+      let now = one.state;
+      for (let step = 0; step < 60 && !now.outcome && !named; step++) {
+        const view = cyaView(one.provider, now);
+        const wound = view.asking?.kind === "harm" && view.asking.options.find((each) => each.words);
+        const done = view.asking
+          ? commandCya(one.provider, now, {
+              type: "answer",
+              asking: view.asking.id,
+              option: (wound || view.asking.options[0]!).id,
+              ...(wound ? { words: "Cracked ribs" } : {}),
+            })
+          : commandCya(one.provider, now, { type: "pass", unit: view.turn!.unit });
+        assert.ok(done.ok);
+        now = done.state;
+        if (wound) named = now.openings.some((each) => each.label.endsWith(": Cracked ribs"));
+      }
+    }
+    assert.ok(named, "a wound in the player's own words");
+    const left = commandCya(start.provider, start.state, {
+      type: "act",
+      unit: look.turn!.unit,
+      action: "concede",
+      words: "Out by the window",
+    });
+    assert.ok(left.ok && left.state.log.some((each) => each.values?.words === "Out by the window"));
+  }
 
   // An aspect that was made carries its free uses, and conceding pays.
   let made: CyaState | null = null;

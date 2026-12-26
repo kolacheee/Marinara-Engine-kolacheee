@@ -195,6 +195,8 @@ export function AnimatedSkillCheckResult({
       ) : (
         <AnimatedDiceRoll
           notation={result.dice ?? `${result.rolls.length}d20`}
+          // Dice of minus, blank and plus are Fate's, and are called that.
+          called={result.faces?.join() === "-1,0,1" ? `${result.rolls.length}dF` : undefined}
           rolls={result.rolls}
           modifier={result.modifier}
           total={result.total}

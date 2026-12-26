@@ -248,7 +248,14 @@ export function FightMenu({
                 type="button"
                 disabled={one.disabled}
                 className={cn(one === marked && "is-on")}
-                onPointerEnter={(event) => event.pointerType === "mouse" && !one.disabled && mark(one.id)}
+                // A window that opens under a resting mouse marks nothing: only a mouse that moves does.
+                onPointerMove={(event) =>
+                  event.pointerType === "mouse" &&
+                  (event.movementX || event.movementY) &&
+                  !one.disabled &&
+                  one !== marked &&
+                  mark(one.id)
+                }
                 onFocus={() => mark(one.id)}
                 onClick={one.onPick}
               >

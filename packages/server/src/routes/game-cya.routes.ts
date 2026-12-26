@@ -16,7 +16,9 @@ const command = z.discriminatedUnion("type", [
       words: z.string().max(200).optional(),
     })
     .strict(),
-  z.object({ type: z.literal("answer"), asking: z.number().int(), option: id }).strict(),
+  z
+    .object({ type: z.literal("answer"), asking: z.number().int(), option: id, words: z.string().max(200).optional() })
+    .strict(),
   z.object({ type: z.literal("pass"), unit: id }).strict(),
   z.object({ type: z.literal("run"), unit: id, run: z.enum(["player", "auto"]) }).strict(),
 ]);

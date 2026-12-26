@@ -62,6 +62,23 @@ try {
     doc.sheet.advancement = advancement;
     assert.equal(parseRulesetDefinition(doc).ok, false, JSON.stringify(advancement));
   }
+  // Skills in columns (1.885): never more at a tier than at the one below it, the first two aside.
+  {
+    const doc = document();
+    doc.sheet.advancement.skillColumns = true;
+    for (const key of ["catalogs", "layers", "combat"]) delete doc[key];
+    doc.resolution.proficiencyTiers = [0, 1, 2, 3].map((flat) => ({ id: `t${flat}`, label: `T${flat}`, flat }));
+    const columns = parsed(doc);
+    const [one, two, three] = columns.sheet.skills.map((skill) => skill.id);
+    const start = { ...defaultRulesetSheetBuild(columns), skills: { [one!]: "t2", [two!]: "t1", [three!]: "t1" } };
+    const raise = (from: typeof start, skill: string, tier: string) =>
+      applyRulesetSheetOp(columns, from, {}, { op: "advance", skill, tier });
+    assert.ok(raise(start, two!, "t2").ok === false, "two at T2 stand on one at T1");
+    const lowered = raise(start, one!, "t1");
+    assert.ok(lowered.ok && raise(lowered.build as typeof start, two!, "t2").ok, "a swap, the lowered one first");
+    doc.sheet.advancement = { skillColumns: true, saves: true };
+    assert.equal(parseRulesetDefinition(doc).ok, false);
+  }
   const legacy = document();
   delete legacy.sheet.advancement;
   const unchanged = parsed(legacy);

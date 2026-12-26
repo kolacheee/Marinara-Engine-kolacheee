@@ -440,13 +440,25 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
           detail: why(option.off) ?? (option.text && text(option.text)),
           note: [option.cost && text(option.cost), option.chance].filter(Boolean).join(" · ") || undefined,
           disabled: busy || !!option.off,
-          onPick: () => onSend({ type: "answer", asking: asking.id, option: option.id }),
+          onPick: () =>
+            onSend({
+              type: "answer",
+              asking: asking.id,
+              option: option.id,
+              ...(option.words && words.trim() ? { words: words.trim() } : {}),
+            }),
         }))}
       >
         {code && asking.text ? <p>{text(asking.text)}</p> : null}
         {asking.rolls?.map((roll, at) => (
           <CyaDice key={at} roll={roll} name={name(roll.who)} />
         ))}
+        {asking.options.some((option) => option.words) ? (
+          <label className="gm-cya-say">
+            {t(asking.kind === "harm" ? "game.cya.wordsWound" : "game.cya.wordsLeave")}
+            <input value={words} maxLength={200} onChange={(event) => setWords(event.target.value)} />
+          </label>
+        ) : null}
       </FightMenu>
     );
   }

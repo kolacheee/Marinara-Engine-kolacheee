@@ -1,7 +1,12 @@
 // Real cities as they lie (fork, the owner on a 1998 Chicago, 2026-12-26): the listed plans hold together, a plan's
 // skeleton has its shore, river, quarters and landmarks on their real sides, and a city of our own day has no walls.
 import assert from "node:assert/strict";
-import { worldCityLayout, worldCityPlan, worldCityQuarters } from "../../../packages/shared/src/index.js";
+import {
+  worldCityLayout,
+  worldCityPlan,
+  worldCityQuarterIn,
+  worldCityQuarters,
+} from "../../../packages/shared/src/index.js";
 
 const CITIES =
   "london, paris, berlin, new york, chicago, los angeles, san francisco, new orleans, boston, tokyo, kyoto, osaka, shanghai, seoul, rome, vienna, moscow, istanbul, dublin, edinburgh, manchester, amsterdam, prague".split(
@@ -23,6 +28,16 @@ const named = (year: number) => worldCityPlan("Chicago", year)!.marks.map((mark)
 assert.ok(named(1998).includes("Sears Tower") && !named(1926).includes("Sears Tower"));
 assert.ok(named(1926).includes("Union Stock Yards") && !named(1998).includes("Union Stock Yards"));
 assert.equal(worldCityPlan("Springfield"), undefined);
+// The town lies around the quarter the story begins in (Sonnet Fate playtest, 2026-12-26: a story of Galata began in
+// Sultanahmet).
+assert.equal(worldCityQuarterIn("Istanbul", "a room above a Galata coffeehouse"), "galata");
+assert.equal(worldCityQuarterIn("Istanbul", "a room above a coffeehouse"), undefined);
+const lies = (city: string, name: string) => worldCityPlan(city)!.quarters.find((quarter) => quarter.name === name)!;
+assert.ok(lies("istanbul", "Galata").y > lies("istanbul", "Sultanahmet").y);
+assert.ok(
+  Math.hypot(lies("istanbul/galata", "Galata").x, lies("istanbul/galata", "Galata").y) <
+    Math.hypot(lies("istanbul", "Galata").x, lies("istanbul", "Galata").y),
+);
 assert.equal(worldCityPlan("constructor"), undefined);
 assert.equal(worldCityLayout("Chicago", "United States of America"), "grid");
 assert.equal(worldCityLayout("London", "United Kingdom"), "grown");

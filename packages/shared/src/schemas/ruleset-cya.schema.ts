@@ -566,7 +566,22 @@ export const rulesetCyaSchema = z
     pool: whole(0, 9).optional(),
     /** What a list on the sheet may add to a roll when its owner picks it: a stunt's bonus to its skill. */
     bonuses: z
-      .array(z.object({ list: cyaId, name: cyaId, skill: cyaId, bonus: cyaId, text: cyaId.optional() }).strict())
+      .array(
+        z
+          .object({
+            list: cyaId,
+            name: cyaId,
+            skill: cyaId,
+            bonus: cyaId,
+            text: cyaId.optional(),
+            /** The column that says what it helps with (Capability API 1.885): "attack", "defend" or "other". A row
+             *  that says anything else helps with all of them. */
+            on: cyaId.optional(),
+            /** The column that says "hurt" where it counts only against somebody who already bears a wound (1.885). */
+            against: cyaId.optional(),
+          })
+          .strict(),
+      )
       .max(4)
       .optional(),
     dread: z
@@ -829,7 +844,9 @@ export function rulesetCyaIssues(
     need(known.tracks, one.track, "track", ["ends", at]);
     ended(one, ["ends", at]);
   });
-  cya.bonuses?.forEach((one, at) => column(one.list, [one.name, one.skill, one.bonus, one.text], ["bonuses", at]));
+  cya.bonuses?.forEach((one, at) =>
+    column(one.list, [one.name, one.skill, one.bonus, one.text, one.on, one.against], ["bonuses", at]),
+  );
   if (cya.dread) {
     need(known.saves, cya.dread.save, "save", ["dread", "save"]);
     checked(cya.dread.breaks?.check, ["dread", "breaks"]);

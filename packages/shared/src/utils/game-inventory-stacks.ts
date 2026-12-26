@@ -271,7 +271,7 @@ export const GAME_INVENTORY_MAX_NEW_STACKS = 50;
 
 /** The one spelling two names are compared by: trimmed, single-spaced, any case. */
 export function gameInventoryNameKey(name: string): string {
-  return name.trim().replace(/\s+/g, " ").toLowerCase();
+  return name.trim().replace(/\s+/g, " ").replace(/’/g, "'").toLowerCase();
 }
 
 /** Words a loose name drops: "Potion of Healing" is a "Healing Potion". */
@@ -299,6 +299,7 @@ export function gameInventoryLooseNameKey(name: string): string {
   return (
     name
       .toLowerCase()
+      .replace(/’/g, "'")
       // A hyphen and an apostrophe keep a word whole: "hand-axe" is an id, not the Hand axe.
       .split(/[^\p{L}\p{N}'-]+/u)
       .filter((word) => word.length > 0 && !LOOSE_NAME_SKIPPED.has(word))

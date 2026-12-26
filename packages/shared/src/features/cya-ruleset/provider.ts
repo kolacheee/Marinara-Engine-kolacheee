@@ -406,6 +406,7 @@ export class RulesetCyaProvider implements CyaProvider {
             group: "leave",
             uses: "free",
             at: "nobody",
+            words: "optional",
           },
           { built: "concede" },
         );
@@ -499,17 +500,38 @@ export class RulesetCyaProvider implements CyaProvider {
     return Math.max(0, this.fighters.value(other, def.versus.number) - this.fighters.value(unit, def.versus.number));
   }
 
-  private stunts(unit: CyaUnit) {
+  private stunts(unit: CyaUnit, on: "attack" | "defend" | "other") {
+    const kinds = ["attack", "defend", "other"];
     return (this.cya.bonuses ?? []).flatMap((from, list) =>
       this.fighters.rows(unit, from.list).flatMap((row, at) => {
         const skill = this.fighters.skillNamed(row[from.skill]);
         const bonus = Number(row[from.bonus]);
         const label = String(row[from.name] ?? "").trim();
         if (!skill || !bonus || !label) return [];
+        const helps = from.on ? String(row[from.on] ?? "") : "";
+        if (kinds.includes(helps) && helps !== on) return [];
         return [
-          { id: `stunt~${list}~${at}`, skill, bonus, label, text: from.text ? String(row[from.text] ?? "") : "" },
+          {
+            id: `stunt~${list}~${at}`,
+            skill,
+            bonus,
+            label,
+            text: from.text ? String(row[from.text] ?? "") : "",
+            hurt: !!from.against && row[from.against] === "hurt",
+          },
         ];
       }),
+    );
+  }
+
+  /** Whether somebody bears a wound that lasts, or is at half of what they can take. */
+  private wounded(unit: CyaUnit): boolean {
+    const { health } = this.cya;
+    if (health.how !== "boxes") return this.fighters.part(unit) <= 0.5;
+    const live = this.fighters.live(unit);
+    const { boxes } = fighterData(unit);
+    return health.consequences.some(
+      ({ track }) => !!boxes?.[track]?.some(Boolean) || (live?.tracks.find((one) => one.id === track)?.value ?? 0) > 0,
     );
   }
 
@@ -523,7 +545,7 @@ export class RulesetCyaProvider implements CyaProvider {
         ...(one.cost ? { cost: this.price(one.cost) } : {}),
         ...(one.cost && !this.affords(unit, one.cost) ? { off: "cost" } : {}),
       }));
-    for (const stunt of def.check ? this.stunts(unit) : [])
+    for (const stunt of def.check ? this.stunts(unit, def.group === "attack" ? "attack" : "other") : [])
       if (choices.some((one) => one.type === "skill" && one.id === stunt.skill))
         extras.push({
           id: stunt.id,
@@ -552,6 +574,13 @@ export class RulesetCyaProvider implements CyaProvider {
     if (cost.pool) return (live.pools.find((one) => one.key === cost.pool)?.value ?? 0) + cost.by >= 0;
     const track = live.tracks.find((one) => one.id === cost.track);
     return !!track && track.value + cost.by >= track.min;
+  }
+
+  /** How often somebody could pay it. */
+  private payments(unit: CyaUnit, cost: RulesetCyaMark): number {
+    let times = 0;
+    while (times < 3 && cost.by < 0 && this.affords(unit, { ...cost, by: cost.by * (times + 1) })) times++;
+    return times;
   }
 
   /** Moves a counter on a sheet, and what comes of one at its end. */
@@ -654,7 +683,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const key = offer.move ? offer.menu.id : offer.def.id;
     data.done = { ...data.done, [key]: add(data.done?.[key], 1) };
     for (const cost of offer.def.cost ?? []) this.mark(ctx, unit, cost);
-    if (offer.built) return this.built(ctx, unit, offer);
+    if (offer.built) return this.built(ctx, unit, offer, pick.words);
     if (offer.def.stakes && this.cya.dread)
       this.shaken(ctx, unit, this.plainCheck(ctx, unit, { saves: [this.cya.dread.save] }, offer.def.stakes).lost);
     const aimed = pick.targets?.[0];
@@ -684,8 +713,18 @@ export class RulesetCyaProvider implements CyaProvider {
       if (on) flow.target = on;
     }
     if (offer.place) cyaUseOpening(state, offer.place, unit.side);
-    const stunt = this.stunts(unit).find((one) => extras.includes(one.id));
-    if (stunt) {
+    const stunt = this.stunts(unit, offer.def.group === "attack" ? "attack" : "other").find((one) =>
+      extras.includes(one.id),
+    );
+    const against = flow.target ? ctx.unit(flow.target) : undefined;
+    if (stunt?.hurt && !(against && this.wounded(against)))
+      ctx.log({
+        actor: unit.id,
+        ...(against ? { target: against.id } : {}),
+        code: "no_use",
+        values: { what: stunt.label },
+      });
+    else if (stunt) {
       flow.stunt = { label: stunt.label, bonus: stunt.bonus };
       const value = this.fighters.choices(unit, { skills: [stunt.skill], bonus: offer.def.check?.bonus })[0]!;
       flow.choice = value;
@@ -703,10 +742,10 @@ export class RulesetCyaProvider implements CyaProvider {
     this.go(ctx);
   }
 
-  private built(ctx: CyaContext, unit: CyaUnit, offer: Offer): void {
+  private built(ctx: CyaContext, unit: CyaUnit, offer: Offer, words?: string): void {
     const data = fighterData(unit);
     const { cya } = this;
-    if (offer.built === "concede") return this.concede(ctx, unit);
+    if (offer.built === "concede") return this.concede(ctx, unit, words);
     if (offer.built === "run") return this.run(ctx, unit);
     const arm = offer.arm!;
     if (offer.built === "clear") {
@@ -722,9 +761,10 @@ export class RulesetCyaProvider implements CyaProvider {
     ctx.log({ actor: unit.id, code: "reloads", values: { weapon: arm.label, shots: now } });
   }
 
-  private concede(ctx: CyaContext, unit: CyaUnit): void {
+  private concede(ctx: CyaContext, unit: CyaUnit, words?: string): void {
     const { concede } = this.cya;
     if (!concede) return;
+    if (words) ctx.log({ actor: unit.id, code: "does_so", values: { action: concede.label, words } });
     const times = 1 + (concede.perConsequence ? (fighterData(unit).consequences ?? 0) : 0);
     for (const one of concede.marks) this.mark(ctx, unit, { ...one, by: one.by * times });
     this.fall(ctx, unit, { out: "conceded", conditions: concede.conditions });
@@ -863,7 +903,7 @@ export class RulesetCyaProvider implements CyaProvider {
           chance: `${one.label} ${cyaChance(this.definition, one.value + own.bonus, own.dice, 1, own.dark)}`,
           ...(answer.text ? { text: answer.text } : {}),
         });
-      for (const stunt of answer.check ? this.stunts(target) : [])
+      for (const stunt of answer.check ? this.stunts(target, "defend") : [])
         if (choices.some((one) => one.type === "skill" && one.id === stunt.skill))
           options.push({
             id: `${id}~skill~${stunt.skill}~${stunt.id}`,
@@ -880,6 +920,7 @@ export class RulesetCyaProvider implements CyaProvider {
         id: "concede",
         label: this.cya.concede.label,
         value: -9,
+        words: "optional",
         ...(this.cya.concede.text ? { text: this.cya.concede.text } : {}),
       });
     ctx.ask({
@@ -1135,7 +1176,14 @@ export class RulesetCyaProvider implements CyaProvider {
           }
         : null;
       const pays = !!price && (unit.side === "foe" ? (notes(ctx.state).pool ?? 0) > 0 : this.affords(unit, price));
-      const helps = better(invoke.bonus);
+      // Where one is not enough, several may be: as many as there are free ones and points to pay for.
+      const free = ctx.state.openings.filter((one) => !one.hidden && (one.free?.[unit.side] ?? 0) > 0).length;
+      const points = pays && price ? this.payments(unit, price) : 0;
+      const most = unit.side === "party" ? Math.min(3, free + points) : 1;
+      const enough = better(invoke.bonus);
+      const helps = Array.from({ length: Math.max(1, most) }, (_, at) => at + 1).some(
+        (times) => (times === 1 || lost) && better(invoke.bonus * times),
+      );
       const offer = (id: string, label: string, free: boolean) => {
         const cost = free || !price ? {} : { cost: this.price(price) };
         if (helps)
@@ -1143,7 +1191,8 @@ export class RulesetCyaProvider implements CyaProvider {
             id: `invoke~${id}`,
             label: `${invoke.label}: ${label}`,
             chance: `+${invoke.bonus}`,
-            free,
+            // Whoever plays by themselves spends one only where it is enough.
+            free: free && enough,
             ...cost,
           });
         if (invoke.reroll && lost && !helps)
@@ -1291,13 +1340,22 @@ export class RulesetCyaProvider implements CyaProvider {
       if (spend.cost) this.mark(ctx, unit, spend.cost, true);
       throwAgain(spend.again.dark, spend.again.dice);
     }
+    // Shown against what the other side has, as the question was.
+    const now = this.contest(flow);
     // Whoever had said no may think again: it now stands differently.
     flow.passed = flow.passed.filter((each) => each === unit.id);
     ctx.log({
       actor: unit.id,
       code: said ? "spends" : "invokes",
       values: { what: option.label, ...(said ? { cost: said } : {}) },
-      rolls: [cyaRollCard(definition, unit.id, flow[mine]!, flow[mine]!.success)],
+      rolls: [
+        cyaRollCard(
+          definition,
+          unit.id,
+          (mine === "a" ? now.actor : now.target) ?? flow[mine]!,
+          now.stands === (mine === "a" ? "actor" : "target"),
+        ),
+      ],
     });
   }
 
@@ -1383,25 +1441,28 @@ export class RulesetCyaProvider implements CyaProvider {
     ctx: CyaContext,
     asking: { unit: string; kind: string; memo?: Record<string, unknown> },
     option: CyaOption,
+    words?: string,
   ): void {
     const all = notes(ctx.state);
     const { flow } = all;
     const unit = ctx.unit(asking.unit)!;
-    if (asking.kind === "harm") this.takeHarm(ctx, unit, asking.memo!, option.id);
+    if (asking.kind === "harm") this.takeHarm(ctx, unit, asking.memo!, option.id, words);
     else if (flow && asking.kind === "choice") {
       const [type, id] = option.id.split("~");
       flow.choice = this.checksOf(ctx, flow).find((one) => one.type === type && one.id === id);
     } else if (flow && asking.kind === "spend") this.spent(ctx, flow, unit, option);
     else if (flow) {
       if (option.id === "concede") {
-        this.concede(ctx, unit);
+        this.concede(ctx, unit, words);
         all.todo = [];
       } else {
         const [id, type, skill, ...stunt] = option.id.split("~");
         flow.answer = id;
         const answer = this.cya.answers.find((one) => one.id === id)!;
         if (type && skill) {
-          const bonus = stunt.length ? (this.stunts(unit).find((one) => one.id === stunt.join("~"))?.bonus ?? 0) : 0;
+          const bonus = stunt.length
+            ? (this.stunts(unit, "defend").find((one) => one.id === stunt.join("~"))?.bonus ?? 0)
+            : 0;
           const of = this.fighters
             .choices(unit, answer.check!, this.strikes(unit))
             .find((one) => one.type === type && one.id === skill)!;
@@ -1711,6 +1772,7 @@ export class RulesetCyaProvider implements CyaProvider {
         ...ways.map((way, at) => ({
           id: `way${at}`,
           label: [...(way.box ? [`${label(way.boxes!)} ${way.box}`] : []), ...way.consequences.map(label)].join(" + "),
+          ...(way.consequences.length && unit.side === "party" ? { words: "optional" as const } : {}),
         })),
         { id: "out", label: "taken_out" },
       ],
@@ -1718,7 +1780,7 @@ export class RulesetCyaProvider implements CyaProvider {
     });
   }
 
-  private takeHarm(ctx: CyaContext, unit: CyaUnit, memo: Record<string, unknown>, option: string): void {
+  private takeHarm(ctx: CyaContext, unit: CyaUnit, memo: Record<string, unknown>, option: string, said?: string): void {
     const { health } = this.cya;
     if (health.how !== "boxes") return;
     const way = (memo.ways as Array<{ box?: number; boxes?: string; consequences: string[] }>)[Number(option.slice(3))];
@@ -1737,9 +1799,11 @@ export class RulesetCyaProvider implements CyaProvider {
         });
     }
     const by = ctx.unit(String(memo.by));
+    // Whoever bears a wound may say what it is; the blow's own name stands otherwise.
+    const wound = said || String(memo.name);
     for (const id of way.consequences) {
       const track = live.tracks.find((one) => one.id === id)!;
-      const words = `${track.label}: ${String(memo.name)}`;
+      const words = `${track.label}: ${wound}`;
       data.consequences = add(data.consequences, 1);
       if (data.foe) {
         const row = data.boxes![id]!;
@@ -1747,7 +1811,7 @@ export class RulesetCyaProvider implements CyaProvider {
       } else {
         this.fighters.sheet(unit, { op: "track", track: id, by: 1 });
         const note = health.consequences.find((one) => one.track === id)?.note;
-        if (note) this.fighters.sheet(unit, { op: "note", field: note, value: String(memo.name) });
+        if (note) this.fighters.sheet(unit, { op: "note", field: note, value: wound });
       }
       const all = notes(ctx.state);
       all.openings = (all.openings ?? 0) + 1;

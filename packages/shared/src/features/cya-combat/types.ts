@@ -140,10 +140,12 @@ export interface CyaOption {
   chance?: string;
   /** Why it cannot be picked now. */
   off?: string;
+  /** Whoever picks it may say it in their own words: how they leave, what the wound is. */
+  words?: "optional";
 }
 
 /** Something a fighter may do on their turn. */
-export interface CyaAction extends CyaOption {
+export interface CyaAction extends Omit<CyaOption, "words"> {
   /** What the menu puts it under. */
   group: "attack" | "act" | "opening" | "talk" | "item" | "leave";
   uses: "main" | "bonus" | "free";
@@ -202,7 +204,7 @@ export type CyaCommand =
       extras?: string[];
       words?: string;
     }
-  | { type: "answer"; asking: number; option: string }
+  | { type: "answer"; asking: number; option: string; words?: string }
   /** The turn ends with what is left of it. */
   | { type: "pass"; unit: string }
   /** Hands a member of the party to the player or to themselves. */
@@ -241,7 +243,7 @@ export interface CyaProvider {
   /** Plays an action that `actions` offered. May ask. */
   act(ctx: CyaContext, unit: CyaUnit, action: CyaAction, pick: CyaPick): void;
   /** Goes on with the option picked. May ask again. */
-  answer(ctx: CyaContext, asking: CyaAsking, option: CyaOption): void;
+  answer(ctx: CyaContext, asking: CyaAsking, option: CyaOption, words?: string): void;
   /** What somebody not run by the player answers. */
   decide(ctx: CyaContext, asking: CyaAsking, options: CyaOption[]): string;
   /** Whether the fight is over. Asked after every step; without it, a side with nobody left ends it. */

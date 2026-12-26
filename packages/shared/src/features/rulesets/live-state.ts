@@ -1899,6 +1899,28 @@ function isAmount(amount: number, allowZero = false): boolean {
   return Number.isInteger(amount) && amount >= (allowZero ? 0 : 1) && amount <= RULESET_OP_AMOUNT_MAX;
 }
 
+/** What is wrong with a skill raised where its new tier would hold more skills than the one below (1.885). */
+function crowdedSkillTier(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  next: RulesetSheetBuild,
+  raised: string,
+): string | undefined {
+  const tiers = definition.resolution.proficiencyTiers;
+  const rank = (of: RulesetSheetBuild, skill: string) =>
+    Math.max(
+      0,
+      tiers.findIndex((one) => one.id === of.skills[skill]),
+    );
+  const [from, to] = [rank(build, raised), rank(next, raised)];
+  if (to <= from) return undefined;
+  const count = (at: number) => definition.sheet.skills.filter((one) => rank(next, one.id) === at).length;
+  for (const at of new Set([from + 1, to]))
+    if (at > 1 && count(at) > count(at - 1))
+      return `only as many skills at ${tiers[at]!.label} as at ${tiers[at - 1]!.label}, so raise another to ${tiers[at - 1]!.label} first, or lower one`;
+  return undefined;
+}
+
 /** Permanent advancement uses the editor's bounds, refusing rather than clamping a request. */
 function advanceBuild(
   definition: RulesetDefinition,
@@ -1925,6 +1947,8 @@ function advanceBuild(
     // A new rank starts its practice over (1.829); the same rank written again keeps it.
     if (skill && definition.sheet.progress && next[group][entry.id] !== tier.id) restartedPractice = entry.id;
     next[group][entry.id] = tier.id;
+    const crowded = skill && allowed.skillColumns ? crowdedSkillTier(definition, build, next, entry.id) : undefined;
+    if (crowded) return { ok: false, reason: `bad-amount: ${crowded}` };
     now = tier.label;
   } else {
     if ((op.to === undefined) === (op.by === undefined)) return { ok: false, reason: "bad-amount" };
@@ -2703,7 +2727,10 @@ export function applyRulesetSheetOp(
   // Every other command was answered above, so what is left is a rest. Said rather than fallen
   // into, because `damage` now has two shapes and only one of them reaches this far.
   if (op.op !== "rest") return { ok: false, reason: "malformed" };
-  const rest = definition.rests.find((entry) => sameName(entry.id, op.rest) || sameName(entry.label, op.rest));
+  // Its label also without what it says in brackets: "Catch your breath (stress clears)".
+  const rest =
+    definition.rests.find((entry) => sameName(entry.id, op.rest) || sameName(entry.label, op.rest)) ??
+    definition.rests.find((entry) => sameName(entry.label.replace(/\s*\([^)]*\)\s*$/u, ""), op.rest));
   if (!rest) return { ok: false, reason: "unknown-rest" };
   // No benefit from it while the sheet holds a condition that bars it (1.722): a rakshasa's curse.
   const heldNow = new Set(next.conditions ?? []);

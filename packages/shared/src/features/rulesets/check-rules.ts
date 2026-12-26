@@ -79,10 +79,18 @@ export function rulesetCheckBuys(
   definition: RulesetDefinition,
   check: RulesetCheckKind,
   asked: string | undefined,
+  /** The states on the roller's sheet, where a buy may be asked for as well. */
+  states: ReadonlyArray<{ id: string; value: string }> = [],
 ): RulesetCheckBuy[] {
   const wanted = new Set((asked ?? "").split(/[,|]/u).map((word) => word.trim().toLowerCase()));
   return (definition.resolution.buys ?? [])
-    .filter((buy) => (wanted.has(buy.id.toLowerCase()) || wanted.has(buy.label.toLowerCase())) && meets(buy, check))
+    .filter(
+      (buy) =>
+        (wanted.has(buy.id.toLowerCase()) ||
+          wanted.has(buy.label.toLowerCase()) ||
+          (!!buy.asked && states.some((one) => one.id === buy.asked!.state && one.value === buy.asked!.is))) &&
+        meets(buy, check),
+    )
     .slice(0, 4);
 }
 

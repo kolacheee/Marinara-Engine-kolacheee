@@ -79,9 +79,9 @@ export function townTold(reply: string, asked: string): TownTold {
     })
     .join(" ");
   // "into town to a lunch counter" goes to the lunch counter
-  const going = [
-    ...done.replace(/\b(?:in)?to (?:the )?(?:town|city|village) (?=(?:in)?to )/giu, "").matchAll(GOING),
-  ].at(-1)?.[1];
+  const going = [...done.replace(/\b(?:in)?to (?:the )?(?:town|city|village) (?=(?:in)?to )/giu, "").matchAll(GOING)]
+    .at(-1)?.[1]
+    ?.replace(/ (?:(?:my|your|him|her|them|our)sel(?:f|ves)|alone|together|first|again|now)$/iu, "");
   // "I go to a locksmith" is answered with the shop's name and its spot, and no place tag (Sonnet modern playtest,
   // 2026-12-25: the party ended up in somebody's living room).
   const stands = going
@@ -113,7 +113,7 @@ const OWNERS = /^(?:the )?(?:\p{Lu}[\p{L}.'’-]*\s)*\p{Lu}[\p{L}'’-]+['’]s$
 /** What people go into, or up to, that is no building of a town; nor is what a fist goes into (Sonnet Call of Cthulhu
  *  playtest, 2026-12-26: "Big man's face" was a house with bunk beds). */
 const NO_BUILDING =
-  /\b(?:gates?|streets?|alley|lane|road|square|plaza|park|garden|fields?|market|docks?|harbou?r|wharf|quay|pier|bridge|woods?|forest|caves?|caverns?|mines?|pit|crypts?|tombs?|barrow|cairn|ruins?|dungeon|sewers?|tunnels?|lair|den|camp|tent|car|cab|taxi|bus|truck|van|wagon|cart|carriage|ship|boat|shuttle|train|water|river|lake|hills?|mountains?|valley|town|city|village|country(?:side)?|wilds?|north|south|east|west|them|crowd|fight|battle|night|rain|dark(?:ness)?|cold|light|rooms?|door(?:way)?|corridor|cellar|basement|attic|yard|stairs|upstairs|downstairs|counter|table|bed|back|front|work|sleep|action|cover|position|shadows?|trees|bushes|line|queue|ground|floor|faces?|eyes?|hands?|fists?|arms?|mouth|jaw|ribs|chest|body|corpse|smile|gaze|voice|grip)$/iu;
+  /\b(?:gates?|streets?|alley|lane|road|square|plaza|park|garden|fields?|market|docks?|harbou?r|wharf|quay|pier|bridge|woods?|forest|caves?|caverns?|mines?|pit|crypts?|tombs?|barrow|cairn|ruins?|dungeon|sewers?|tunnels?|lair|den|camp|tent|car|cab|taxi|bus|truck|van|wagon|cart|carriage|ship|boat|shuttle|train|water|river|lake|hills?|mountains?|valley|town|city|village|country(?:side)?|wilds?|north|south|east|west|them|crowd|fight|battle|night|rain|dark(?:ness)?|cold|light|rooms?|door(?:way)?|corridor|cellar|basement|attic|yard|stairs|upstairs|downstairs|counter|table|bed|back|front|work|sleep|action|cover|position|shadows?|trees|bushes|line|queue|ground|floor|faces?|eyes?|hands?|fists?|arms?|mouth|jaw|ribs|chest|body|corpse|smile|gaze|voice|grip|(?:my|your|him|her|them|our|your)sel(?:f|ves)|alone|together|(?:gentle|police|fisher|door|watch)?(?:man|woman|men|women)|boys?|girls?|child(?:ren)?|gendarmes?|officers?|sergeant|constable|captain|inspector|detective|guards?|soldiers?|sailors?|stranger|clerk|driver|porter|waiter|waitress|barkeep|bartender|keeper|innkeeper|shopkeeper|owner|doctor|nurse|priest|merchant|smith|foreman|others?|group|party)$/iu;
 /** Whether a place the player goes to is a building of the town: one of a kind towns have, or any common name for a thing
  *  the player says they go into (a laundromat, Sonnet modern playtest, 2026-12-25). */
 export const isToldBuilding = (name: string, inside: boolean) =>

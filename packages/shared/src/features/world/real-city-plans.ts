@@ -249,7 +249,42 @@ const read = new Map<string, WorldCityPlan>();
 
 /** A real city's shore, river, quarters and landmarks (those standing in the year, when one is given), or undefined for
  *  one that is not listed. */
-export function worldCityPlan(city: string, year?: number): WorldCityPlan | undefined {
+const OPPOSITE = { N: "S", S: "N", E: "W", W: "E" } as const;
+/** The same city seen from one of its quarters, which becomes its middle: a game in Galata has the Golden Horn to its
+ *  south, not to its north. */
+function planFrom(plan: WorldCityPlan, quarter: string): WorldCityPlan | undefined {
+  const at = plan.quarters.find((each) => worldEarthFold(each.name) === quarter);
+  if (!at) return undefined;
+  const moved = <T extends WorldCitySpot>(each: T): T => ({ ...each, x: each.x - at.x, y: each.y - at.y });
+  return {
+    ...plan,
+    ...(at.over && plan.site === "river" ? { side: OPPOSITE[plan.side] } : {}),
+    ...(at.over && plan.bank ? { bank: OPPOSITE[plan.bank] } : {}),
+    square: `${at.name} Square`,
+    quarters: plan.quarters.map((each) => {
+      const { over, ...spot } = moved(each);
+      return !!over !== !!at.over ? { ...spot, over: true as const } : spot;
+    }),
+    marks: plan.marks.map(moved),
+  };
+}
+
+/** The quarter of a listed city that words name first ("a room above a Galata coffeehouse"), folded, or undefined. */
+export function worldCityQuarterIn(city: string, words: string): string | undefined {
+  const text = ` ${worldEarthFold(words).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  return (worldCityPlan(city)?.quarters ?? [])
+    .map(({ name }) => ({ name: worldEarthFold(name), at: text.indexOf(` ${worldEarthFold(name)} `) }))
+    .filter(({ at }) => at >= 0)
+    .sort((a, b) => a.at - b.at)[0]?.name;
+}
+
+/** A listed city's plan, by its name; "istanbul/galata" is the city from that quarter. */
+export function worldCityPlan(asked: string, year?: number): WorldCityPlan | undefined {
+  const [city = "", from] = asked.split("/");
+  if (from !== undefined) {
+    const plan = worldCityPlan(city, year);
+    return plan && (planFrom(plan, worldEarthFold(from)) ?? plan);
+  }
   const key = worldEarthFold(city);
   const row = Object.hasOwn(PLANS, key) ? PLANS[key] : undefined;
   if (!row) return undefined;

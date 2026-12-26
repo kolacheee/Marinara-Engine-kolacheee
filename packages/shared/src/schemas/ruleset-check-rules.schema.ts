@@ -88,6 +88,12 @@ export const rulesetCheckBuySchema = z
     /** The most times on one check. */
     most: z.number().int().min(1).max(100).default(1),
     text: promptSafeText(200).optional(),
+    /** Asked for by the player on the sheet as well: a state that stands at this value until the buy is made
+     *  (Capability API 1.885). */
+    asked: z
+      .object({ state: id, is: z.string().min(1).max(80) })
+      .strict()
+      .optional(),
   })
   .strict()
   .refine((buy) => (buy.track === undefined) !== (buy.pool === undefined), "It is paid from one track or one pool")

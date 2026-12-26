@@ -2495,12 +2495,19 @@ const advancementSchema = z
     fields: z.array(sheetId).max(64).optional(),
     abilities: z.boolean().optional(),
     skills: z.boolean().optional(),
+    /** Skills stand in columns (Capability API 1.885): none may be raised to a tier that would then hold more of
+     *  them than the one below it, the first tier aside. Fate's skill pyramid as it grows. */
+    skillColumns: z.literal(true).optional(),
     saves: z.boolean().optional(),
     text: promptSafeText(400).optional(),
   })
   .strict()
   .refine((value) => !!(value.fields?.length || value.abilities || value.skills || value.saves), {
     message: "Advancement must allow at least one field, abilities, skills or saves",
+  })
+  .refine((value) => !value.skillColumns || value.skills, {
+    message: "Skill columns need skills that may be advanced",
+    path: ["skillColumns"],
   });
 
 /** Number fields held to a combined most (1.672). */
@@ -18803,6 +18810,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       issue([...path, "dice"], `A ${resolution.kind} check throws no pool of dice`);
     if (buy.bonus !== undefined && throwsPool)
       issue([...path, "bonus"], `A ${resolution.kind} check is not read as a sum, so nothing can be added to it`);
+    if (buy.asked && !sheet.live.states.some((s) => s.id === buy.asked!.state && s.values.includes(buy.asked!.is)))
+      issue([...path, "asked"], "It names no state of the sheet with such a value");
   });
   if (resolution.buys && new Set(resolution.buys.map((buy) => buy.id)).size !== resolution.buys.length) {
     issue(["resolution", "buys"], "Two buys with one id: a check could not say which it meant");

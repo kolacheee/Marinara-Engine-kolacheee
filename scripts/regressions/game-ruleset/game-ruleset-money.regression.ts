@@ -370,6 +370,21 @@ const withoutMarket = (doc: Record<string, any>) => {
     /\[inventory: action="pay" item="shillings" count="3" result="ok" now="2" note="Paid with crowns ×1; shillings ×2 back\."\]/,
   );
   assert.match(told.content, /\[inventory: action="earn" item="pennies" count="12" who="Bram" result="ok" now="12"\]/);
+  // A price in several coins is one payment (Sonnet Fate playtest, 2026-12-26: "5 lira 60 kuruş" was no coin).
+  for (const amount of ["2 shillings 6 pennies", "2 shillings, 6 pennies", "2 shillings and 6 pennies"]) {
+    const several = answered(`[inventory: action="pay" amount="${amount}"]`, coins([["crowns", "crown", 1]]));
+    assert.match(several.content, /item="pennies" count="30" result="ok"/, `${amount}: ${several.content}`);
+    assert.deepEqual(held(several.stacks), [
+      ["shillings", 2, ""],
+      ["pennies", 6, ""],
+    ]);
+  }
+  const wages = answered('[inventory: action="earn" item="shillings 6 pennies" count="2"]');
+  assert.deepEqual(held(wages.stacks), [
+    ["shillings", 2, ""],
+    ["pennies", 6, ""],
+  ]);
+  assert.match(answered('[inventory: action="pay" amount="2 shillings 6 buttons"]').content, /unknown-coin/);
   assert.match(
     told.content,
     /\[inventory: action="pay" item="crowns" count="1" result="refused" reason="cannot-afford"\]/,

@@ -9178,6 +9178,20 @@ function capabilityPackageInstallIssueFor(
   const marks885 = checkRules?.marks;
   if (
     !declaresApi(885) &&
+    plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.skillColumns !== undefined
+  ) {
+    return 'A ruleset whose skills are advanced in columns ("skillColumns") requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
+  if (
+    !declaresApi(885) &&
+    ((Array.isArray(checkRules?.buys) && checkRules.buys.some((one) => plainRecord(one)?.asked !== undefined)) ||
+      (Array.isArray(cya885?.bonuses) &&
+        cya885.bonuses.some((one) => plainRecord(one)?.on !== undefined || plainRecord(one)?.against !== undefined)))
+  ) {
+    return 'A ruleset whose check buys are asked for on the sheet ("asked"), or whose fight bonuses say what they help with ("on", "against"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
+  if (
+    !declaresApi(885) &&
     (dark885?.ties !== undefined ||
       (Array.isArray(marks885) &&
         marks885.some((one) => plainRecord(one)?.over !== undefined || plainRecord(one)?.under !== undefined)) ||

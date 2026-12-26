@@ -1108,6 +1108,9 @@ Install refuses either key under a declaration older than 1.885.
 The same version adds what complete Fate and Trophy rulesets need:
 
 - `cya.after` names the rest everybody takes by themselves once a fight is over (stress clears with the scene).
+- `sheet.advancement.skillColumns` holds skill raises to columns: a tier above the first two never holds more skills than the one below it, and a raise that would do so is refused with the reason.
+- `resolution.buys[].asked` is `{state, is}`: a state on the sheet the player sets to have that buy on the next check it fits. It goes back to its default once the buy is made.
+- `cya.bonuses[].on` names the column that says what a row helps with (`attack`, `defend` or `other`; anything else is all of them), and `cya.bonuses[].against` the column that says `hurt` where it counts only against somebody wounded.
 - `cya.invoke.fields` lists sheet fields that hold one aspect each, invoked like the rows of `cya.invoke.lists`.
 - `cya.health.armor` also works where harm is taken on boxes, and `armorKinds` keeps it to some kinds of harm.
 - An action's `dark` is thrown with it every time, `next.dark` with somebody's next roll, and `stands` offers an action
