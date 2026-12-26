@@ -75,6 +75,10 @@ const endedOf = (meta: Record<string, unknown>) =>
     (quest) => typeof quest?.name === "string",
   );
 
+/** The story's threads as the replies so far left them. */
+export const storyPlotOf = (meta: Record<string, unknown>, replies: readonly string[]) =>
+  readStoryPlot(replies, threadsOf(meta), endedOf(meta));
+
 /** How long the way is to the places the open threads lead to: a grain run "of a few days" went to a town 85 days off
  *  (war playtest, 2026-12-25). */
 async function threadsFar(db: DB, chatId: string, meta: Record<string, unknown>, where: string[]) {
@@ -99,7 +103,7 @@ export function storyCarry(
   replies: readonly string[],
   player: string | null,
 ): Record<string, unknown> {
-  const plot = readStoryPlot(replies, threadsOf(meta), endedOf(meta));
+  const plot = storyPlotOf(meta, replies);
   return {
     ...friendsCarry(meta, replies, player),
     gameBonds: gameBondsAfterReplies(gameBondBook(meta), replies, withPlayer(gameCompanionNames(meta, player), player)),
@@ -187,7 +191,7 @@ export function createCompanyTalk(db: DB) {
       const game = await read(chatId);
       if (!game) return new GameRouteRefusal(404, { error: "Game not found." });
       const { meta, replies } = game;
-      const plot = readStoryPlot(replies, threadsOf(meta), endedOf(meta));
+      const plot = storyPlotOf(meta, replies);
       const followed = typeof meta.gameQuestFollowed === "string" ? meta.gameQuestFollowed : null;
       const open = storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day);
       return {

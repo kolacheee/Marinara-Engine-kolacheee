@@ -170,4 +170,30 @@ try {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });
 }
+// A quest closed for them is the duty done, though the reply only closed its thread; one against them, one already told
+// today and one that failed are not.
+{
+  const { dutiesByQuest } = await import("../../../packages/server/src/services/game/story-powers.js");
+  const service = { group: "The Watch", role: "scout", since: 1, jobs: 0, rankAt: 0, served: 3 };
+  const present = { day: 9, service: [service] } as never;
+  const thread = (name: string, more: object) => ({ name, opened: 1, moved: 1, goal: "do it", ...more });
+  const plot = {
+    threads: [
+      thread("The missing patrol", { from: "Captain Orne of the Watch" }),
+      thread("The cellar", { goal: "Clear the cellar for the Watch" }),
+      thread("The strongbox", { goal: "Steal the strongbox from the Watch" }),
+    ],
+  };
+  const closed = (name: string, step = "close", more = "") =>
+    dutiesByQuest(plot, `They are home. [plot: thread="${name}" step="${step}" note="All found."]${more}`, present);
+  assert.equal(closed("The missing patrol"), `\n[world: duty="done" group="The Watch" note="All found."]`);
+  assert.match(closed("The cellar"), /duty="done"/u);
+  assert.equal(closed("The strongbox"), "");
+  assert.equal(closed("The missing patrol", "failed"), "");
+  assert.equal(closed("The missing patrol", "close", `[world: duty="done" group="The Watch"]`), "");
+  assert.equal(
+    dutiesByQuest(plot, `[plot: thread="The cellar" step="close"]`, { day: 3, service: [service] } as never),
+    "",
+  );
+}
 console.info("world service: ok");

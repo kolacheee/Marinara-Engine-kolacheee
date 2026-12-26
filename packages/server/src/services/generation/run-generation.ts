@@ -81,7 +81,8 @@ import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
 import { gameCalendarNotes } from "../game/game-calendar.service.js";
-import { storyNotesForGm } from "../game/company-talk.service.js";
+import { storyNotesForGm, storyPlotOf } from "../game/company-talk.service.js";
+import { dutiesByQuest } from "../game/story-powers.js";
 import { keepWorldTravel, placeTagBeyond, worldMapInForce, worldTravelFor } from "../game/world-travel.service.js";
 import { fixedTextProvider } from "../llm/fixed-text-provider.js";
 import { DECISION_SETTINGS_KEYS, resolveDecisionBackend } from "../decision/decision-default.js";
@@ -12391,6 +12392,17 @@ export function createGenerationRunner(
               if (whole !== fullResponse) {
                 fullResponse = whole;
                 contentReplaced = true;
+              }
+              if (/\[plot:/i.test(fullResponse)) {
+                const duties = dutiesByQuest(
+                  storyPlotOf(chatMeta, replies.all),
+                  fullResponse,
+                  worldPresent(turnWorld, ledger),
+                );
+                if (duties) {
+                  fullResponse += duties;
+                  contentReplaced = true;
+                }
               }
               if (/\[world:/i.test(fullResponse)) {
                 const answered = applyWorldTags(fullResponse, turnWorld, ledger);

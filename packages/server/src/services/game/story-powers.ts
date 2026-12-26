@@ -5,13 +5,16 @@
 // group, and the feud was no war the world could keep). The setup reply says both, before anything is played.
 import { z } from "zod";
 import {
+  readStoryPlot,
   worldBriefWarSchema,
   WORLD_SERVICE_PAYS,
   worldHomeTag,
   worldServiceTag,
   type CampaignFaction,
   type GameWorld,
+  type StoryPlot,
   type WorldBrief,
+  type WorldPresent,
 } from "@marinara-engine/shared";
 
 type Group = WorldBrief["groups"][number];
@@ -153,4 +156,42 @@ const setupServiceSchema = z.object({
 export function setupServiceTag(service: unknown): string | null {
   const read = setupServiceSchema.safeParse(service);
   return read.success ? worldServiceTag({ ...read.data, service: read.data.role }) : null;
+}
+
+/** The duties a reply did by closing a quest it was for, as the tags it left out: a job run for the group that houses
+ *  or employs the party counts though the reply only closed its thread (Sonnet bunker playtest, 2026-12-25). */
+export function dutiesByQuest(before: Pick<StoryPlot, "threads">, reply: string, present: WorldPresent): string {
+  if (/\[world:[^\]]*\bduty\s*=\s*["']?(?:done|refused)/iu.test(reply)) return "";
+  const done = readStoryPlot([reply], before.threads).ended.filter((quest) => quest.outcome === "done");
+  if (!done.length) return "";
+  const groups = new Map([
+    ...(present.homes ?? []).flatMap((home) =>
+      home.how === "provided" && home.by ? [[home.by, home.served] as const] : [],
+    ),
+    ...(present.service ?? []).map((service) => [service.group, service.served] as const),
+  ]);
+  const plain = (words: string) =>
+    ` ${words
+      .toLowerCase()
+      .replace(/^the\s+/u, "")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim()} `;
+  return [...groups]
+    .flatMap(([group, served]) => {
+      const job = done.find((quest) => {
+        const thread = before.threads.find((each) => each.name === quest.name);
+        // asked for by them, or told as done for them: a job against them is none of theirs
+        return (
+          plain(thread?.from ?? "").includes(plain(group)) ||
+          plain([thread?.goal, thread?.note, quest.note].join(" ").replace(/\bthe\b/giu, "")).includes(
+            ` for${plain(group)}`,
+          )
+        );
+      });
+      // (told the day before its thread is closed, it is the same job)
+      if (!job || served === present.day) return [];
+      const told = (words: string) => words.replace(/["[\]]/gu, "").slice(0, 160);
+      return [`\n[world: duty="done" group="${told(group)}" note="${told(job.note ?? job.name)}"]`];
+    })
+    .join("");
 }
