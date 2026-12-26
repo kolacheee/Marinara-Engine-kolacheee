@@ -315,7 +315,7 @@ function CyaSide({
                   {text(one.label)}
                 </span>
               ))}
-            {unit.leans?.length && !unit.out ? (
+            {unit.leans?.length && !unit.out && !fight.outcome ? (
               <small className="gm-cya-leans">
                 {t("game.cya.nextRoll", {
                   what: unit.leans.map((one) => [text(one.from), one.by].join(" ")).join("; "),

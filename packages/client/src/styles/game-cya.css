@@ -146,6 +146,10 @@
   color: var(--gm-gold);
   font-size: 0.8125rem;
 }
+.gm-cya-leans {
+  color: var(--gm-gold);
+  font-size: 0.8125rem;
+}
 .gm-cya-place {
   display: flex;
   flex-wrap: wrap;
@@ -280,6 +284,14 @@
 .gm-cya-do .gm-fightmenu > ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+/* "Do it" stays in sight however much there is to choose from above it. */
+.gm-cya-do .gm-fightmenu > ul > li.is-main {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  grid-column: 1 / -1;
+  background: rgb(27 19 40);
 }
 .gm-cya-do .gm-fightend {
   position: static;
