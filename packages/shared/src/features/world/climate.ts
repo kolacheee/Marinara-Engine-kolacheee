@@ -915,7 +915,8 @@ export function worldWeatherAt(input: WorldWeatherInput): WorldWeather {
   const snowLine = maritime ? 0.5 : 1.5;
   if (type === "storm" && (temperature < 12 || (air.convective && (hour < 12 || hour >= 23)))) type = "heavy_rain";
   if ((type === "rain" || type === "heavy_rain") && temperature <= snowLine)
-    type = type === "heavy_rain" && uWind > 0.65 ? "blizzard" : "snow";
+    // (by the sea it is wet snow: London had a blizzard one March evening, Sonnet 1920s playtest, 2026-12-26)
+    type = type === "heavy_rain" && uWind > 0.65 && (!maritime || temperature <= -2) ? "blizzard" : "snow";
   if (type === "storm" && uWind > 0.85 && temperature >= 10 && temperature <= 28) type = "hail";
   // Dry, windy hours: a gale, or a sandstorm where there is loose ground.
   const calmSky = type === "clear" || type === "cloudy" || type === "overcast";

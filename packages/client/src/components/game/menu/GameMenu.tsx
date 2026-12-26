@@ -111,7 +111,9 @@ function OpenMenu({ page, ...props }: GameMenuProps & { page: GameMenuPage | "ma
   const member = members.find((each) => each.id === memberId) ?? members[0];
   const { data: overworld } = useOverworld(chatId, props.turnKey, !!props.world);
   const purse = overworld?.supplyPurse?.said;
-  const place = props.place || props.world?.world.places.find((each) => each.id === overworld?.here)?.name;
+  // The place the screen behind shows; the story's last word on it may be old (Sonnet 1920s playtest, 2026-12-26).
+  const spot = useGameMenuStore((state) => state.spot?.name);
+  const place = spot || props.place || props.world?.world.places.find((each) => each.id === overworld?.here)?.name;
   const root = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(false);
   const pages = useMemo(() => GAME_MENU_PAGES.filter((each) => each !== "camp" || camp !== null), [camp]);
