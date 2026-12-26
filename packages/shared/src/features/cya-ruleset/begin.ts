@@ -3,7 +3,7 @@ import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { RulesetCya, RulesetCyaFoe } from "../../schemas/ruleset-cya.schema.js";
 import { createCyaState } from "../cya-combat/engine.js";
 import type { CyaOpening, CyaRunBy, CyaState, CyaUnit, CyaZone } from "../cya-combat/types.js";
-import { fighterData, type CyaSheet } from "./fighters.js";
+import { fighterData, type CyaFighters, type CyaSheet } from "./fighters.js";
 import { CYA_RULESET_PROVIDER, RulesetCyaProvider } from "./provider.js";
 
 export interface CyaRulesetMember extends CyaSheet {
@@ -78,8 +78,9 @@ export function createRulesetCya(input: {
     if (!foe) return;
     const called = one.name?.trim() || foe.label;
     const same =
-      input.foes.filter((other) => (other.name?.trim() || kinds.find((kind) => kind.id === other.kind)?.label) === called)
-        .length > 1;
+      input.foes.filter(
+        (other) => (other.name?.trim() || kinds.find((kind) => kind.id === other.kind)?.label) === called,
+      ).length > 1;
     names.set(called, (names.get(called) ?? 0) + 1);
     const id = `foe${at + 1}`;
     const stands = one.at && zones.some((zone) => zone.id === one.at) ? one.at : zones[farthest]?.id;
@@ -123,8 +124,26 @@ export function createRulesetCya(input: {
     zones,
   });
   const provider = cyaRulesetProvider(input.definition, Object.fromEntries(input.party.map((one) => [one.id, one])))!;
-  for (const unit of state.units) provider.fighters.refresh(unit);
+  for (const unit of state.units) {
+    provider.fighters.refresh(unit);
+    if (unit.side === "party" && !unit.out) {
+      const out = fallenBefore(cya, provider.fighters.live(unit));
+      if (out) unit.out = out;
+    }
+  }
   return state;
+}
+
+/** Whoever was down or dead when the fight began takes no part in it. */
+function fallenBefore({ health }: RulesetCya, live: ReturnType<CyaFighters["live"]>): CyaUnit["out"] {
+  if (!live || health.how !== "pool") return undefined;
+  const has = (ids?: readonly string[]) => !!ids?.some((id) => live.conditions.find((one) => one.id === id)?.active);
+  if (has(health.dead)) return "dead";
+  if (has(health.whole?.conditions)) return health.whole!.out;
+  if (has(health.zeroMajor?.conditions)) return health.zeroMajor!.out;
+  if (has(health.zero.conditions)) return health.zero.out;
+  const pool = live.pools.find((one) => one.key === health.pool);
+  return pool && pool.max > 0 && pool.value <= 0 ? health.zero.out : undefined;
 }
 
 /** The live half of everybody's sheet, as the fight has left it. */

@@ -163,12 +163,10 @@ import {
   activeGamePartyCards,
   companyFightersAt,
   companySplitFightCards,
-  companyFreeCaptives,
-  companyRaidFought,
   gameReservesFromMetadata,
 } from "@marinara-engine/shared";
 import { gameRosterPlace } from "./game-roster-place.js";
-import { companyNow } from "./game-company.service.js";
+import { companyFightEndPatch } from "./game-company.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 /** A persona card row read as its fields (null when missing). */
@@ -506,14 +504,6 @@ export function createCombatDirectorSessions(
   ) => {
     const ids = new Set([...fight.fighters, ...(fight.left ?? [])].map((f) => f.id));
     return gameReservesFromMetadata(meta).filter((r) => ids.has(r.id) && r.card);
-  };
-  /** A won fight frees the company's people held where it was fought (owner 2026-12-22). */
-  const freedPatch = (meta: Record<string, unknown>, s: CombatDirectorState) => {
-    // Raiders at the company's doors are beaten, or not, by the party's fight there.
-    const raid = companyRaidFought(meta, s.place, s.outcome === "victory", companyNow(meta));
-    const now = raid ? { ...meta, gameCompany: raid } : meta;
-    const freed = s.outcome === "victory" ? companyFreeCaptives(now, s.place, companyNow(meta), "fight") : null;
-    return freed ? { gameCompany: freed.company } : raid ? { gameCompany: raid } : {};
   };
   function seatClassicParty(chatId: string, meta: Record<string, unknown>, party: Combatant[]) {
     const players = roomFightPlayers(meta, party);
@@ -936,7 +926,7 @@ export function createCombatDirectorSessions(
             touchUpdatedAt: false,
           });
         if (s.outcome && !previous.state.outcome && s.place)
-          await chats.patchMetadata(chatId, (current) => freedPatch(current, s), {
+          await chats.patchMetadata(chatId, (current) => companyFightEndPatch(current, s.place, s.outcome === "victory"), {
             metadataQueueHeld: true,
             touchUpdatedAt: false,
           });
@@ -1746,7 +1736,7 @@ export function createCombatDirectorSessions(
                     )
                   : {}),
                 ...dungeonFightEndPatch(current, state.outcome),
-                ...freedPatch(current, state),
+                ...companyFightEndPatch(current, state.place, state.outcome === "victory"),
               };
             },
             { touchUpdatedAt: false },

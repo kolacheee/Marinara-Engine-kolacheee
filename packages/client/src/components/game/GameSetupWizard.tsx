@@ -90,6 +90,8 @@ import {
   resolveGameSpatialMapDraftOptions,
   rulesetCombatStyle,
   rulesetCombatStyles,
+  gamePlaysCya,
+  rulesetAllowsCombatStyle,
   type GenerationParameters,
   type SpatialMapGroundingMode,
   type SpatialMapDraftSize,
@@ -2783,6 +2785,24 @@ function GameSetupWizardInner({
                   </div>
                 </button>
               )}
+              {gamePlaysCya(activeRuleset?.definition) && (
+                <button
+                  type="button"
+                  onClick={() => setCombatStyle("cya")}
+                  aria-pressed={combatStyle === "cya"}
+                  className={cn(
+                    "min-w-0 flex-1 basis-36 rounded-lg p-3 text-left text-xs break-words transition-colors ring-1",
+                    combatStyle === "cya"
+                      ? "bg-[var(--primary)]/10 ring-[var(--primary)]/40"
+                      : "bg-[var(--secondary)] ring-[var(--border)] hover:ring-[var(--primary)]/20",
+                  )}
+                >
+                  <div className="font-medium text-[var(--foreground)]">{localizeUi("game.combat.preference.cya")}</div>
+                  <div className="mt-1 text-[var(--muted-foreground)]">
+                    {localizeUi("game.combat.preference.cyaDescription")}
+                  </div>
+                </button>
+              )}
               {(!combatStyles || combatStyles.includes("narrated")) && (
                 <button
                   type="button"
@@ -4780,7 +4800,7 @@ function GameSetupWizardInner({
       group: localizeUi("game.setupPage.suggestions"),
     }));
   const combatStyleOptions = listCombatStyles()
-    .filter((id) => !combatStyles || combatStyles.includes(id))
+    .filter((id) => rulesetAllowsCombatStyle(activeRuleset?.definition, id))
     .map((id) => ({
       value: id,
       label:
@@ -4788,18 +4808,22 @@ function GameSetupWizardInner({
           ? localizeUi("ui.game.gamesetupwizard.classic")
           : id === "tactical"
             ? localizeUi("ui.game.gamesetupwizard.tactical")
-            : id === "narrated"
-              ? localizeUi("game.combat.preference.narrated")
-              : (getCombatStyle(id).label ?? id),
+            : id === "cya"
+              ? localizeUi("game.combat.preference.cya")
+              : id === "narrated"
+                ? localizeUi("game.combat.preference.narrated")
+                : (getCombatStyle(id).label ?? id),
     }));
   const combatHint =
     combatStyle === "classic"
       ? localizeUi("game.combat.preference.classicDescription")
       : combatStyle === "tactical"
         ? localizeUi("game.combat.preference.tacticalDescription")
-        : combatStyle === "narrated"
-          ? localizeUi("game.combat.preference.narratedDescription")
-          : undefined;
+        : combatStyle === "cya"
+          ? localizeUi("game.combat.preference.cyaDescription")
+          : combatStyle === "narrated"
+            ? localizeUi("game.combat.preference.narratedDescription")
+            : undefined;
   const pageSwitch = (props: {
     label: string;
     description?: string;

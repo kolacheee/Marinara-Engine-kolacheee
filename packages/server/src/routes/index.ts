@@ -64,6 +64,7 @@ import { discoveryRoutes } from "./discovery.routes.js";
 import { gameRoutes } from "./game.routes.js";
 import { gameRosterRoutes } from "./game-roster.routes.js";
 import { combatDirectorRoutes } from "./combat-director.routes.js";
+import { gameCyaRoutes } from "./game-cya.routes.js";
 import type { RoomFightBridge } from "../services/game/combat-director-session.js";
 import { gameInventoryRoutes } from "./game-inventory.routes.js";
 import { gameAssetsRoutes } from "./game-assets.routes.js";
@@ -190,6 +191,7 @@ export async function registerRoutes(app: FastifyInstance) {
     onRoomRuntimeReady: (runtime: MultiplayerGameRuntime) => multiplayer.setGameRuntime(runtime),
   });
   await app.register(multiplayerRoutes, { prefix: "/api/multiplayer", service: multiplayer });
+  await app.register(gameCyaRoutes, { prefix: "/api/game/cya" });
   await app.register(combatDirectorRoutes, {
     prefix: "/api/game/combat/director",
     room: {

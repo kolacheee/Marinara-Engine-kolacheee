@@ -90,7 +90,15 @@ interface Flow {
 
 type Job =
   | { do: "choose" | "answer" | "throw" | "spend" | "settle" | "next" }
-  | { do: "effects"; effects: RulesetCyaEffect[]; self: string; other?: string; band?: string; margin: number; own: boolean }
+  | {
+      do: "effects";
+      effects: RulesetCyaEffect[];
+      self: string;
+      other?: string;
+      band?: string;
+      margin: number;
+      own: boolean;
+    }
   | { do: "harm"; unit: string; by: string; amount: number; kind?: string; pierces?: boolean; name: string };
 
 interface Notes {
@@ -307,7 +315,8 @@ export class RulesetCyaProvider implements CyaProvider {
           ...(move.pierces ? { pierces: true as const } : {}),
           ...(move.kind ? { kind: move.kind } : {}),
         };
-        if (move.skill && made.check) made.check = { skills: [move.skill], ...(made.check.bonus ? { bonus: made.check.bonus } : {}) };
+        if (move.skill && made.check)
+          made.check = { skills: [move.skill], ...(made.check.bonus ? { bonus: made.check.bonus } : {}) };
         offer(made, { key: arm.id, label: move.label, arm, move });
       });
       for (const def of cya.actions)
@@ -330,13 +339,26 @@ export class RulesetCyaProvider implements CyaProvider {
       for (const arm of arms) this.tend(unit, arm, offer);
       for (const kind of new Set(state.openings.filter((one) => !one.hidden && !one.on).map((one) => one.kind))) {
         const def = cya.places?.[kind];
-        const here = state.openings.filter((one) => one.kind === kind && !one.hidden && !one.on && this.near(unit, one));
+        const here = state.openings.filter(
+          (one) => one.kind === kind && !one.hidden && !one.on && this.near(unit, one),
+        );
         if (!def || !here.length || !usable(def)) continue;
-        for (const one of here) offer({ ...def, group: "opening" }, { key: `place~${one.id}`, label: `${def.label}: ${one.label}`, place: one.id });
+        for (const one of here)
+          offer(
+            { ...def, group: "opening" },
+            { key: `place~${one.id}`, label: `${def.label}: ${one.label}`, place: one.id },
+          );
       }
       if (cya.concede)
         offer(
-          { id: "concede", label: cya.concede.label, text: cya.concede.text, group: "leave", uses: "free", at: "nobody" },
+          {
+            id: "concede",
+            label: cya.concede.label,
+            text: cya.concede.text,
+            group: "leave",
+            uses: "free",
+            at: "nobody",
+          },
           { built: "concede" },
         );
     }
@@ -348,7 +370,11 @@ export class RulesetCyaProvider implements CyaProvider {
     return offers;
   }
 
-  private tend(unit: CyaUnit, arm: CyaArm, offer: (def: RulesetCyaAction, over: Partial<Offer> & { key: string; label: string }) => void) {
+  private tend(
+    unit: CyaUnit,
+    arm: CyaArm,
+    offer: (def: RulesetCyaAction, over: Partial<Offer> & { key: string; label: string }) => void,
+  ) {
     const { weapons } = this.cya;
     const data = fighterData(unit);
     const jammed = data.jammed?.includes(arm.id);
@@ -395,7 +421,9 @@ export class RulesetCyaProvider implements CyaProvider {
       return (here?.next ?? state.zones.map((one) => one.id)).filter((id) => id !== unit.at);
     }
     if (def.at === "opening")
-      return state.openings.filter((one) => !one.hidden && (one.at === undefined || this.near(unit, one))).map((one) => one.id);
+      return state.openings
+        .filter((one) => !one.hidden && (one.at === undefined || this.near(unit, one)))
+        .map((one) => one.id);
     if (def.at === "nobody" || def.at === "self") return [];
     const side = state.units.filter((one) =>
       def.at === "anyone"
@@ -407,7 +435,8 @@ export class RulesetCyaProvider implements CyaProvider {
     return side
       .filter((one) => (def.fallen ? one.out === "down" || one.out === "dying" : !one.out))
       .filter((one) => {
-        const reach = arm && (def.check?.weapon || def.weapon || arm.range !== undefined) ? (arm.range ?? 0) : (def.reach ?? 0);
+        const reach =
+          arm && (def.check?.weapon || def.weapon || arm.range !== undefined) ? (arm.range ?? 0) : (def.reach ?? 0);
         if (this.step(state, unit, one, reach) === null) return false;
         if (arm?.range === undefined && cyaDistance(state, unit.at, one.at) > reach) return false;
         if (def.needs && def.needs.on !== "actor" && this.fighters.holds(one, def.needs.condition) === !!def.needs.not)
@@ -429,7 +458,9 @@ export class RulesetCyaProvider implements CyaProvider {
         const bonus = Number(row[from.bonus]);
         const label = String(row[from.name] ?? "").trim();
         if (!skill || !bonus || !label) return [];
-        return [{ id: `stunt~${list}~${at}`, skill, bonus, label, text: from.text ? String(row[from.text] ?? "") : "" }];
+        return [
+          { id: `stunt~${list}~${at}`, skill, bonus, label, text: from.text ? String(row[from.text] ?? "") : "" },
+        ];
       }),
     );
   }
@@ -483,7 +514,11 @@ export class RulesetCyaProvider implements CyaProvider {
     else this.fighters.sheet(unit, { op: "track", track: mark.track!, by: mark.by });
     this.fighters.refresh(unit);
     if (!quiet)
-      ctx.log({ actor: unit.id, code: "marks", values: { counter: this.counter(mark), by: `${mark.by > 0 ? "+" : "−"}${Math.abs(mark.by)}` } });
+      ctx.log({
+        actor: unit.id,
+        code: "marks",
+        values: { counter: this.counter(mark), by: `${mark.by > 0 ? "+" : "−"}${Math.abs(mark.by)}` },
+      });
     for (const end of this.cya.ends) {
       if (end.track !== mark.track || unit.out) continue;
       const at = this.fighters.live(unit)!.tracks.find((one) => one.id === end.track);
@@ -493,7 +528,11 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   /** Takes somebody out with what the ruleset writes on them for it. */
-  private fall(ctx: CyaContext, unit: CyaUnit, how: Omit<RulesetCyaZero, "out"> & { out: NonNullable<CyaUnit["out"]> }): void {
+  private fall(
+    ctx: CyaContext,
+    unit: CyaUnit,
+    how: Omit<RulesetCyaZero, "out"> & { out: NonNullable<CyaUnit["out"]> },
+  ): void {
     for (const id of how.conditions ?? []) this.fighters.hold(unit, id, true);
     for (const [state, value] of Object.entries(how.states ?? {}))
       this.fighters.sheet(unit, { op: "state", state, value });
@@ -519,7 +558,8 @@ export class RulesetCyaProvider implements CyaProvider {
     if (moves.length) {
       const weight = (one: CyaAction) =>
         offers.get(one.id)!.move?.weight ?? Math.max(1, this.worth(unit, offers.get(one.id)!));
-      const picked = unit.side === "foe" ? drawBy(ctx, moves, weight) : [...moves].sort((a, b) => weight(b) - weight(a))[0]!;
+      const picked =
+        unit.side === "foe" ? drawBy(ctx, moves, weight) : [...moves].sort((a, b) => weight(b) - weight(a))[0]!;
       const ids = picked.targets?.ids ?? [];
       const target =
         unit.side === "foe"
@@ -528,9 +568,7 @@ export class RulesetCyaProvider implements CyaProvider {
       return { action: picked.id, ...(target ? { targets: [target] } : {}) };
     }
     const walk = open.find((one) => offers.get(one.id)!.def.at === "zone");
-    const near = [...enemies].sort(
-      (a, b) => cyaDistance(state, unit.at, a.at) - cyaDistance(state, unit.at, b.at),
-    )[0]!;
+    const near = [...enemies].sort((a, b) => cyaDistance(state, unit.at, a.at) - cyaDistance(state, unit.at, b.at))[0]!;
     const to = walk && cyaStepTo(state, unit.at, near.at);
     if (walk && to && walk.targets?.ids.includes(to)) return { action: walk.id, targets: [to] };
     return null;
@@ -541,7 +579,9 @@ export class RulesetCyaProvider implements CyaProvider {
     const value = check ? (this.fighters.choices(unit, check, offer.arm)[0]?.value ?? 0) : 0;
     const hurts = offer.def.win?.find((one) => one.harm !== undefined)?.harm;
     const amount = hurts === "weapon" ? (offer.arm?.damage ?? "1") : (hurts ?? "0");
-    const most = this.fighters.reads(amount) ? this.fighters.amount(unit, amount, 2, (sides) => (sides + 1) / 2).total : 1;
+    const most = this.fighters.reads(amount)
+      ? this.fighters.amount(unit, amount, 2, (sides) => (sides + 1) / 2).total
+      : 1;
     return Math.max(0, value) * Math.max(0.1, most);
   }
 
@@ -553,7 +593,12 @@ export class RulesetCyaProvider implements CyaProvider {
 
   // ── An action, step by step ──
 
-  act(ctx: CyaContext, unit: CyaUnit, action: CyaAction, pick: { targets?: string[]; extras?: string[]; words?: string }): void {
+  act(
+    ctx: CyaContext,
+    unit: CyaUnit,
+    action: CyaAction,
+    pick: { targets?: string[]; extras?: string[]; words?: string },
+  ): void {
     const offer = this.offers(ctx, unit).find((one) => one.menu.id === action.id);
     if (!offer) return;
     const { state } = ctx;
@@ -638,7 +683,12 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   /** A check nobody answers and nothing is spent on: staying awake, holding on, getting over a wall. */
-  private plainCheck(ctx: CyaContext, unit: CyaUnit, check: RulesetCyaCheck, stakes?: string): CyaThrow & { lost: number } {
+  private plainCheck(
+    ctx: CyaContext,
+    unit: CyaUnit,
+    check: RulesetCyaCheck,
+    stakes?: string,
+  ): CyaThrow & { lost: number } {
     const of = this.fighters.choices(unit, check)[0]!;
     const own = this.lean(unit, "any");
     const thrown = throwCya(
@@ -679,7 +729,8 @@ export class RulesetCyaProvider implements CyaProvider {
       sum.bonus += lean.bonus ?? 0;
       sum.dice += lean.dice ?? 0;
     }
-    if (take) data.leans = data.leans?.filter((lean) => lean.until === "turn" || (lean.for !== "any" && lean.for !== on));
+    if (take)
+      data.leans = data.leans?.filter((lean) => lean.until === "turn" || (lean.for !== "any" && lean.for !== on));
     for (const one of this.fighters.traits(unit))
       for (const part of [one.own, on === "answers" ? one.answers : undefined]) {
         sum.bonus += part?.bonus ?? 0;
@@ -732,7 +783,8 @@ export class RulesetCyaProvider implements CyaProvider {
       if (answer.against && (answer.against === "ranged") !== far) continue;
       if (answer.armed && !this.strikes(target)) continue;
       const choices = answer.check ? this.fighters.choices(target, answer.check, this.strikes(target)) : [];
-      if (!answer.check) options.push({ id, label: answer.label, value: -1, ...(answer.text ? { text: answer.text } : {}) });
+      if (!answer.check)
+        options.push({ id, label: answer.label, value: -1, ...(answer.text ? { text: answer.text } : {}) });
       for (const one of choices.slice(0, 4))
         options.push({
           id: `${id}~${one.type}~${one.id}`,
@@ -754,7 +806,12 @@ export class RulesetCyaProvider implements CyaProvider {
     if (!options.length) return;
     const best = [...options].sort((a, b) => b.value - a.value)[0]!.id;
     if (this.cya.concede && target.side === "party")
-      options.push({ id: "concede", label: this.cya.concede.label, value: -9, ...(this.cya.concede.text ? { text: this.cya.concede.text } : {}) });
+      options.push({
+        id: "concede",
+        label: this.cya.concede.label,
+        value: -9,
+        ...(this.cya.concede.text ? { text: this.cya.concede.text } : {}),
+      });
     ctx.ask({
       unit: target.id,
       kind: flow.move?.warns ? "telegraph" : "answer",
@@ -794,7 +851,14 @@ export class RulesetCyaProvider implements CyaProvider {
     const unit = ctx.unit(flow.actor)!;
     const todo = notes(ctx.state).todo!;
     if (!flow.def.check) {
-      const win: Job = { do: "effects", effects: flow.def.win ?? [], self: unit.id, other: flow.target, margin: 0, own: true };
+      const win: Job = {
+        do: "effects",
+        effects: flow.def.win ?? [],
+        self: unit.id,
+        other: flow.target,
+        margin: 0,
+        own: true,
+      };
       todo.unshift(win);
       return;
     }
@@ -878,9 +942,12 @@ export class RulesetCyaProvider implements CyaProvider {
         if (before >= Math.max(cya.crowded.after, data.foe?.attacks ?? 1)) dice += cya.crowded.dice;
       }
       // A weak spot somebody found is used by the first who goes for it.
-      const weak = !cya.invoke && cya.weak && flow.def.group === "attack"
-        ? state.openings.find((one) => one.on === other.id && !one.hidden && (one.free?.[actor.side] ?? one.uses ?? 1) > 0)
-        : undefined;
+      const weak =
+        !cya.invoke && cya.weak && flow.def.group === "attack"
+          ? state.openings.find(
+              (one) => one.on === other.id && !one.hidden && (one.free?.[actor.side] ?? one.uses ?? 1) > 0,
+            )
+          : undefined;
       if (weak) {
         dice += cya.weak!.dice ?? 0;
         bonus += cya.weak!.bonus ?? 0;
@@ -890,7 +957,16 @@ export class RulesetCyaProvider implements CyaProvider {
     }
     flow.a = throwCya(
       definition,
-      { label: of.label, value: of.value, isSave: of.type === "save", dice, bonus, dark, divide, ...(dc !== undefined ? { dc } : {}) },
+      {
+        label: of.label,
+        value: of.value,
+        isSave: of.type === "save",
+        dice,
+        bonus,
+        dark,
+        divide,
+        ...(dc !== undefined ? { dc } : {}),
+      },
       ctx.roll,
     );
     flow.a.notes = said;
@@ -944,7 +1020,12 @@ export class RulesetCyaProvider implements CyaProvider {
       ctx.ask({
         unit: unit.id,
         kind: "spend",
-        code: now.stands === "tie" ? "spend_tied" : (now.stands === "actor") === (unit === actor) ? "spend_won" : "spend_lost",
+        code:
+          now.stands === "tie"
+            ? "spend_tied"
+            : (now.stands === "actor") === (unit === actor)
+              ? "spend_won"
+              : "spend_lost",
         values: { action: flow.name },
         rolls,
         // "keep" and "taken_out" are the app's own words: the screen says them in the player's language.
@@ -986,7 +1067,13 @@ export class RulesetCyaProvider implements CyaProvider {
       const offer = (id: string, label: string, free: boolean) => {
         const cost = free || !price ? {} : { cost: this.price(price) };
         if (helps)
-          options.push({ id: `invoke~${id}`, label: `${invoke.label}: ${label}`, chance: `+${invoke.bonus}`, free, ...cost });
+          options.push({
+            id: `invoke~${id}`,
+            label: `${invoke.label}: ${label}`,
+            chance: `+${invoke.bonus}`,
+            free,
+            ...cost,
+          });
         if (invoke.reroll && lost && !helps)
           options.push({ id: `again~${id}`, label: `${invoke.reroll}: ${label}`, free, ...cost });
       };
@@ -1017,7 +1104,9 @@ export class RulesetCyaProvider implements CyaProvider {
           ...(buy.track ? { track: buy.track } : { pool: buy.pool }),
           by: (buy.goes === "down" ? -buy.cost : buy.cost) * times,
         });
-        const had = flow.paid.filter((id) => id.startsWith(`${buy.id}:`)).reduce((sum, id) => sum + Number(id.split(":")[1]), 0);
+        const had = flow.paid
+          .filter((id) => id.startsWith(`${buy.id}:`))
+          .reduce((sum, id) => sum + Number(id.split(":")[1]), 0);
         if (buy.bonus) {
           if (flow[mine]!.criticalFailure) continue;
           for (let times = 1; times <= buy.most - had && this.affords(unit, cost(times)); times++)
@@ -1085,7 +1174,10 @@ export class RulesetCyaProvider implements CyaProvider {
           this.mark(
             ctx,
             unit,
-            { ...(buy.track ? { track: buy.track } : { pool: buy.pool }), by: buy.goes === "down" ? -buy.cost : buy.cost },
+            {
+              ...(buy.track ? { track: buy.track } : { pool: buy.pool }),
+              by: buy.goes === "down" ? -buy.cost : buy.cost,
+            },
             true,
           );
       }
@@ -1098,7 +1190,10 @@ export class RulesetCyaProvider implements CyaProvider {
       this.mark(
         ctx,
         unit,
-        { ...(buy.track ? { track: buy.track } : { pool: buy.pool }), by: (buy.goes === "down" ? -buy.cost : buy.cost) * times },
+        {
+          ...(buy.track ? { track: buy.track } : { pool: buy.pool }),
+          by: (buy.goes === "down" ? -buy.cost : buy.cost) * times,
+        },
         true,
       );
       if (buy.bonus) lift(buy.bonus * times);
@@ -1145,9 +1240,23 @@ export class RulesetCyaProvider implements CyaProvider {
     const jobs: Job[] = [];
     const effects = won ? flow.def.win : now.stands === "tie" ? flow.def.tie : flow.def.lose;
     if (effects?.length)
-      jobs.push({ do: "effects", effects, self: actor.id, other: flow.target, band, margin: Math.max(0, now.margin), own: true });
+      jobs.push({
+        do: "effects",
+        effects,
+        self: actor.id,
+        other: flow.target,
+        band,
+        margin: Math.max(0, now.margin),
+        own: true,
+      });
     if (answer && other) {
-      const back = { do: "effects" as const, self: other.id, other: actor.id, band: now.target && cyaBand(definition, now.target), own: false };
+      const back = {
+        do: "effects" as const,
+        self: other.id,
+        other: actor.id,
+        band: now.target && cyaBand(definition, now.target),
+        own: false,
+      };
       if (now.stands === "target" && now.target?.success !== false && answer.win && !answer.first)
         jobs.push({ ...back, effects: answer.win, margin: Math.max(0, -now.margin) });
       if (answer.always) jobs.push({ ...back, effects: answer.always, margin: 0 });
@@ -1177,7 +1286,11 @@ export class RulesetCyaProvider implements CyaProvider {
     notes(ctx.state).todo!.unshift({ do: "throw" });
   }
 
-  answer(ctx: CyaContext, asking: { unit: string; kind: string; memo?: Record<string, unknown> }, option: CyaOption): void {
+  answer(
+    ctx: CyaContext,
+    asking: { unit: string; kind: string; memo?: Record<string, unknown> },
+    option: CyaOption,
+  ): void {
     const all = notes(ctx.state);
     const { flow } = all;
     const unit = ctx.unit(asking.unit)!;
@@ -1244,7 +1357,8 @@ export class RulesetCyaProvider implements CyaProvider {
         if (best && arm?.impales && effect.harm === "weapon")
           thrown.total += fighters.amount(self, of.replace(/[+-]\s*[a-z][a-z_]*/giu, ""), 0, ctx.roll).total;
         const used = job.own ? flow?.choice : flow?.with;
-        const kind = effect.kind ?? (effect.harm === "weapon" ? arm?.kind : undefined) ?? (used && flow?.def.kinds?.[used.id]);
+        const kind =
+          effect.kind ?? (effect.harm === "weapon" ? arm?.kind : undefined) ?? (used && flow?.def.kinds?.[used.id]);
         all.todo!.unshift({
           do: "harm",
           unit: unit.id,
@@ -1255,7 +1369,8 @@ export class RulesetCyaProvider implements CyaProvider {
           ...(effect.pierces || arm?.pierces ? { pierces: true } : {}),
         });
       }
-      if (effect.heal !== undefined) this.heal(ctx, unit, Math.max(0, fighters.amount(self, effect.heal, job.margin, ctx.roll).total));
+      if (effect.heal !== undefined)
+        this.heal(ctx, unit, Math.max(0, fighters.amount(self, effect.heal, job.margin, ctx.roll).total));
       if (effect.mark) this.mark(ctx, unit, effect.mark);
       if (effect.condition && !unit.out) {
         const { id, off, turns } = effect.condition;
@@ -1305,10 +1420,16 @@ export class RulesetCyaProvider implements CyaProvider {
         ...(placed ? { on: placed } : self.at && state.zones.length ? { at: self.at } : {}),
         ...(fleeting ? { data: { fleeting: true } } : {}),
       });
-      ctx.log({ actor: self.id, code: "opening", values: { opening: flow?.words ?? label ?? name }, tone: self.side === "party" ? "good" : "bad" });
+      ctx.log({
+        actor: self.id,
+        code: "opening",
+        values: { opening: flow?.words ?? label ?? name },
+        tone: self.side === "party" ? "good" : "bad",
+      });
     }
     const picked = flow?.opening ? state.openings.find((one) => one.id === flow.opening) : undefined;
-    if (effect.more && picked) picked.free = { ...picked.free, [self.side]: add(picked.free?.[self.side], effect.more) };
+    if (effect.more && picked)
+      picked.free = { ...picked.free, [self.side]: add(picked.free?.[self.side], effect.more) };
     if (effect.remove && picked) {
       state.openings = state.openings.filter((one) => one !== picked);
       ctx.log({ actor: self.id, code: "opening_gone", values: { opening: picked.label } });
@@ -1324,7 +1445,13 @@ export class RulesetCyaProvider implements CyaProvider {
       return;
     }
     hidden.hidden = false;
-    ctx.log({ actor: unit.id, code: "found", values: { opening: hidden.label }, ...(hidden.text ? { text: hidden.text } : {}), tone: "good" });
+    ctx.log({
+      actor: unit.id,
+      code: "found",
+      values: { opening: hidden.label },
+      ...(hidden.text ? { text: hidden.text } : {}),
+      tone: "good",
+    });
   }
 
   private stepped(ctx: CyaContext, unit: CyaUnit, by: number): void {
@@ -1345,7 +1472,8 @@ export class RulesetCyaProvider implements CyaProvider {
     } else if (health.how === "boxes" && data.live !== undefined) {
       for (const { boxes } of health.kinds) {
         const track = this.definition.sheet.live.tracks.find((one) => one.id === boxes);
-        if (track?.kinds?.[0]) this.fighters.sheet(unit, { op: "damage", track: track.id, kind: track.kinds[0].id, amount: -amount });
+        if (track?.kinds?.[0])
+          this.fighters.sheet(unit, { op: "damage", track: track.id, kind: track.kinds[0].id, amount: -amount });
       }
     }
     ctx.log({ actor: unit.id, code: "heals", values: { amount }, tone: unit.side === "party" ? "good" : "bad" });
@@ -1366,16 +1494,30 @@ export class RulesetCyaProvider implements CyaProvider {
     const kept = Math.min(amount, Math.max(0, armor));
     amount -= kept;
     if (amount <= 0) {
-      ctx.log({ actor: unit.id, code: kept || no || half ? "armored" : "unhurt", ...(kept ? { values: { armor: kept } } : {}) });
+      ctx.log({
+        actor: unit.id,
+        code: kept || no || half ? "armored" : "unhurt",
+        ...(kept ? { values: { armor: kept } } : {}),
+      });
       return;
     }
     if (health.how === "boxes") return this.askHarm(ctx, unit, amount, job);
-    const most = data.foe ? (data.foe.health as number) : (fighters.live(unit)?.pools.find((one) => one.key === health.pool)?.max ?? 1);
+    const most = data.foe
+      ? (data.foe.health as number)
+      : (fighters.live(unit)?.pools.find((one) => one.key === health.pool)?.max ?? 1);
     if (data.foe) data.left = Math.max(0, (data.left ?? most) - amount);
     else fighters.sheet(unit, { op: "damage", pool: health.pool, amount });
     fighters.refresh(unit);
-    ctx.log({ actor: unit.id, target: job.by, code: "harm", values: { amount, ...(kept ? { armor: kept } : {}) }, tone });
-    const left = data.foe ? data.left! : (fighters.live(unit)?.pools.find((one) => one.key === health.pool)?.value ?? 0);
+    ctx.log({
+      actor: unit.id,
+      target: job.by,
+      code: "harm",
+      values: { amount, ...(kept ? { armor: kept } : {}) },
+      tone,
+    });
+    const left = data.foe
+      ? data.left!
+      : (fighters.live(unit)?.pools.find((one) => one.key === health.pool)?.value ?? 0);
     if (health.whole && amount >= most) return this.fall(ctx, unit, health.whole);
     const major = !!health.major && amount >= most * health.major.part;
     if (major) {
@@ -1402,9 +1544,7 @@ export class RulesetCyaProvider implements CyaProvider {
       : data.foe
         ? (data.boxes?.[of.boxes] ?? [])
         : (live?.tracks.find((one) => one.id === of.boxes)?.wound?.marks ?? []);
-    const count = data.foe
-      ? row.length
-      : (live?.tracks.find((one) => one.id === of.boxes)?.wound?.levels.length ?? 0);
+    const count = data.foe ? row.length : (live?.tracks.find((one) => one.id === of.boxes)?.wound?.levels.length ?? 0);
     const boxes = Array.from({ length: count }, (_, at) => ({
       box: at + 1,
       worth: health.worth === "place" ? at + 1 : 1,
@@ -1436,7 +1576,13 @@ export class RulesetCyaProvider implements CyaProvider {
     const { health } = this.cya;
     if (health.how !== "boxes") return;
     const label = (id: string) => this.definition.sheet.live.tracks.find((one) => one.id === id)?.label ?? id;
-    ctx.log({ actor: unit.id, target: job.by, code: "harm", values: { amount }, tone: unit.side === "foe" ? "good" : "bad" });
+    ctx.log({
+      actor: unit.id,
+      target: job.by,
+      code: "harm",
+      values: { amount },
+      tone: unit.side === "foe" ? "good" : "bad",
+    });
     const ways = this.ways(unit, amount, job.kind);
     if (!ways.length) return this.fall(ctx, unit, health.zero);
     ctx.ask({
@@ -1495,7 +1641,12 @@ export class RulesetCyaProvider implements CyaProvider {
         on: unit.id,
         ...(by ? { by: by.id, free: { [by.side]: 1 } } : {}),
       });
-      ctx.log({ actor: unit.id, code: "consequence", values: { consequence: words }, tone: unit.side === "foe" ? "good" : "bad" });
+      ctx.log({
+        actor: unit.id,
+        code: "consequence",
+        values: { consequence: words },
+        tone: unit.side === "foe" ? "good" : "bad",
+      });
     }
     this.fighters.refresh(unit);
   }
@@ -1524,7 +1675,8 @@ export class RulesetCyaProvider implements CyaProvider {
     const bout = breaks.bouts[ctx.roll(breaks.bouts.length) - 1]!;
     const rounds = Math.max(1, this.fighters.amount(unit, breaks.rounds, 0, ctx.roll).total);
     for (const id of breaks.conditions ?? []) this.fighters.hold(unit, id, true);
-    for (const [state, value] of Object.entries(breaks.states ?? {})) this.fighters.sheet(unit, { op: "state", state, value });
+    for (const [state, value] of Object.entries(breaks.states ?? {}))
+      this.fighters.sheet(unit, { op: "state", state, value });
     fighterData(unit).bout = { does: bout.does, label: bout.label, until: ctx.state.round + rounds - 1 };
     ctx.log({ actor: unit.id, code: "bout", values: { bout: bout.label, rounds }, text: bout.text, tone: "bad" });
     this.fighters.refresh(unit);
@@ -1534,7 +1686,11 @@ export class RulesetCyaProvider implements CyaProvider {
 
   private moveTo(ctx: CyaContext, unit: CyaUnit, zone: string): void {
     unit.at = zone;
-    ctx.log({ actor: unit.id, code: "moves", values: { place: ctx.state.zones.find((one) => one.id === zone)?.label ?? zone } });
+    ctx.log({
+      actor: unit.id,
+      code: "moves",
+      values: { place: ctx.state.zones.find((one) => one.id === zone)?.label ?? zone },
+    });
   }
 
   private speed(ctx: CyaContext, unit: CyaUnit): number {
@@ -1585,10 +1741,18 @@ export class RulesetCyaProvider implements CyaProvider {
       this.moveTo(ctx, unit, next.id);
       const hazard = rules.hazards.find((one) => one.id === chase.hazards[next.id]);
       if (hazard && !this.plainCheck(ctx, unit, hazard.check).success) {
-        ctx.log({ actor: unit.id, code: "stumbles", values: { hazard: hazard.label }, ...(hazard.text ? { text: hazard.text } : {}), tone: unit.side === "party" ? "bad" : "good" });
+        ctx.log({
+          actor: unit.id,
+          code: "stumbles",
+          values: { hazard: hazard.label },
+          ...(hazard.text ? { text: hazard.text } : {}),
+          tone: unit.side === "party" ? "bad" : "good",
+        });
         if (state.turn) state.turn.main = 0;
         if (hazard.lose?.length) {
-          notes(state).todo = [{ do: "effects", effects: hazard.lose, self: unit.id, other: unit.id, margin: 0, own: false }];
+          notes(state).todo = [
+            { do: "effects", effects: hazard.lose, self: unit.id, other: unit.id, margin: 0, own: false },
+          ];
           this.go(ctx);
         }
       }

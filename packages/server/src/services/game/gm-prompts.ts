@@ -728,6 +728,10 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
     gameBlockLines.push(
       `- Combat style: tactical grid-battle. Battles resolve in a dedicated tactical UI (movement, terrain, forecasts); narrate the aftermath from the battle report and do not resolve the tactics yourself in prose.`,
     );
+  } else if (ctx.combatStyle === "cya") {
+    gameBlockLines.push(
+      `- Combat style: Choose Your Action. Fights are played turn by turn by the Engine with this game's own rules: bring a scene to the point where the fight begins and start it with the [combat] tag, roll and decide nothing of the fight itself, and narrate the aftermath from its result.`,
+    );
   } else if (ctx.combatStyle === "narrated") {
     gameBlockLines.push(
       `- Combat style: narrated. There is no battle screen: tell every fight in your narration, from what the player writes they do, and decide the outcomes yourself.`,

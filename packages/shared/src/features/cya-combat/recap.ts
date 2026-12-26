@@ -1,0 +1,115 @@
+// What a finished fight was, for the Game Master to tell the rest from: the same whichever rules played it.
+import type { CombatSummary } from "../../types/game.js";
+import type { CyaOut, CyaOutcomeKind, CyaState, CyaUnit } from "./types.js";
+
+const FOE_OUT: Record<CyaOut, string> = {
+  down: "beaten",
+  dying: "beaten and dying",
+  dead: "killed",
+  fled: "got away",
+  yielded: "gave up and is alive",
+  conceded: "gave way on its own terms",
+  tamed: "tamed, and follows the party now",
+  bribed: "paid off and gone",
+  left: "left",
+  gone: "overcome",
+};
+const PARTY_OUT: Record<CyaOut, string> = {
+  down: "knocked out",
+  dying: "down and dying",
+  dead: "dead",
+  fled: "got away",
+  yielded: "gave up",
+  conceded: "gave in on their own terms: their player says how they leave the scene, and it is not their death",
+  tamed: "left",
+  bribed: "left",
+  left: "lost to it",
+  gone: "gone",
+};
+const ENDED: Record<CyaOutcomeKind, string> = {
+  won: "The party won.",
+  lost: "The party lost.",
+  fled: "The party got away.",
+  conceded: "The party gave the fight up on its own terms, and stays alive.",
+  talked: "It ended in words, with nobody made to fall.",
+  ended: "It broke off, with nobody the winner.",
+};
+
+const state = (unit: CyaUnit) =>
+  [
+    ...unit.meters.map((meter) => `${meter.label} ${meter.value}${meter.shape === "number" ? "" : `/${meter.max}`}`),
+    ...unit.marks,
+  ].join(", ");
+
+/** The lines of the recap, in plain English: a prompt, not words on the screen. */
+export function cyaRecapLines(fight: CyaState): string[] {
+  const lines = [ENDED[fight.outcome?.kind ?? "ended"]];
+  if (fight.outcome?.text) lines.push(fight.outcome.text);
+  const foes = fight.units.filter((unit) => unit.side === "foe");
+  lines.push(
+    `Against: ${foes
+      .map(
+        (unit) =>
+          `${unit.name} (${unit.out ? FOE_OUT[unit.out] : `still there${state(unit) ? `: ${state(unit)}` : ""}`})`,
+      )
+      .join("; ")}`,
+  );
+  for (const unit of fight.units)
+    if (unit.side === "party")
+      lines.push(
+        `${unit.name}: ${[unit.out ? PARTY_OUT[unit.out] : "still standing", state(unit)].filter(Boolean).join("; ")}`,
+      );
+  // The turns the story will want to know of, the latest last: who was struck down by whom, who broke, who ran.
+  const name = (id?: string) => fight.units.find((unit) => unit.id === id)?.name ?? "";
+  const told = fight.log
+    .filter((entry) =>
+      entry.text && entry.code !== "bout" ? !entry.code : entry.code === "bout" || entry.code === "does_so",
+    )
+    .slice(-12)
+    .map((entry) =>
+      entry.code === "does_so"
+        ? `${name(entry.actor)}: ${String(entry.values?.words ?? "")}`
+        : `${name(entry.actor)}: ${entry.text ?? ""}`,
+    );
+  if (told.length) lines.push(`Said and done: ${told.join(" / ")}`);
+  return lines;
+}
+
+const share = (unit: CyaUnit) => {
+  const meter = unit.meters.find((one) => one.tone === "good");
+  return meter ? { hp: meter.value, maxHp: meter.max } : { hp: unit.out ? 0 : 1, maxHp: 1 };
+};
+
+/** The fight as the rest of the game reads the end of one. `lines` are what its rules add to the recap. */
+export function cyaSummary(fight: CyaState, more: readonly string[] = []): CombatSummary {
+  const kind = fight.outcome?.kind ?? "ended";
+  const outcome =
+    kind === "won" || kind === "talked" ? "victory" : kind === "lost" || kind === "conceded" ? "defeat" : "flee";
+  return {
+    outcome,
+    rounds: fight.round,
+    party: fight.units
+      .filter((unit) => unit.side === "party")
+      .map((unit) => ({
+        name: unit.name,
+        ...share(unit),
+        ko: !!unit.out && unit.out !== "fled" && unit.out !== "conceded",
+        statusEffects: unit.marks,
+      })),
+    enemies: fight.units
+      .filter((unit) => unit.side === "foe")
+      .map((unit) => ({
+        name: unit.name,
+        defeated: unit.out === "down" || unit.out === "dying" || unit.out === "dead" || unit.out === "gone",
+        ...share(unit),
+        ...(unit.out === "yielded" || unit.out === "conceded"
+          ? { left: "surrendered" as const }
+          : unit.out === "tamed"
+            ? { left: "tamed" as const }
+            : unit.out === "fled" || unit.out === "left" || unit.out === "bribed"
+              ? { left: "fled" as const }
+              : {}),
+      })),
+    cya: { kind, lines: [...cyaRecapLines(fight), ...more] },
+  };
+}

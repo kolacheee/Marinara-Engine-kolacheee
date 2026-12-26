@@ -1,0 +1,171 @@
+// Choose Your Action by the game's own tabletop ruleset: the party off its sheets, the foes off the ruleset's kinds, and
+// every wound, point and condition back on the sheets as it happens.
+import {
+  createRulesetCya,
+  cyaFoeKinds,
+  cyaRulesetLives,
+  cyaRulesetProvider,
+  fighterData,
+  normalizeCharacterLookupName,
+  type CyaRulesetFoe,
+  type CyaState,
+  type RulesetLiveStates,
+} from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { logger } from "../../lib/logger.js";
+import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-route-utils.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
+import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
+import { cyaCastPrompt, cyaLandOpenings, readCyaCast, type CyaCast } from "./cya-cast.service.js";
+import { CyaRefused, type CyaGame, type CyaRules } from "./cya-rules.js";
+import { dungeonSiteHere, dungeonSiteReplies, rulesetDungeonOpponents } from "./dungeon-spawns.service.js";
+import { writeGameRulesetLive } from "./game-item-use.service.js";
+import { loadGameWorld } from "./game-world.service.js";
+import { rulesetWildOpponents } from "./region-spawns.service.js";
+import { loadGameRulesetSheetContext } from "./ruleset-sheet-turn.service.js";
+import { latestStoryFight, storyFightPromptText } from "./story-fight.service.js";
+
+const nameKey = (name: unknown) => normalizeCharacterLookupName(String(name ?? ""));
+
+async function sheetsOf(game: CyaGame) {
+  const context = await loadGameRulesetSheetContext(game.db, game.chatId);
+  if (!context) throw new CyaRefused("This game's ruleset is not available, so the fight could not start.");
+  const away = new Set((context.away ?? []).map(nameKey));
+  return { ...context, cards: context.cards.filter((card) => !away.has(nameKey(card.name))) };
+}
+
+async function livesOf(db: DB, chatId: string) {
+  const visibleAnchor = resolveVisibleGameStateAnchor(await createChatsStorage(db).listMessages(chatId));
+  const row = await createGameStateStorage(db).getForGeneration(chatId, { preferLatestVisible: true, visibleAnchor });
+  return { visibleAnchor, lives: (parseStoredRulesetLive(row?.rulesetLive) ?? {}) as RulesetLiveStates };
+}
+
+/** Whoever the Engine already knows the fight is with: what the road brought, or who holds the room they are in. */
+async function settledFoes(game: CyaGame, kinds: ReturnType<typeof cyaFoeKinds>) {
+  const { db, chatId, meta, messages } = game;
+  const named = (opponents: ReadonlyArray<{ name: string; creature: string }>): CyaRulesetFoe[] =>
+    opponents.flatMap(({ name, creature }) => {
+      const kind = kinds.find((one) => one.label === creature);
+      return kind ? [{ kind: kind.id, name }] : [];
+    });
+  const wild = await rulesetWildOpponents(db, chatId, meta, messages);
+  if (wild) {
+    const foes = named(wild.opponents);
+    if (foes.length) return { foes, walkId: wild.walkId, look: wild.look };
+  }
+  if (!meta.gameDungeonMap) return null;
+  const site = await rulesetDungeonOpponents(
+    meta,
+    dungeonSiteHere({
+      meta,
+      setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
+      world: await loadGameWorld(db, chatId, meta),
+      replies: await dungeonSiteReplies(db, chatId, meta),
+    }),
+  );
+  const foes = site ? named(site.opponents) : [];
+  return foes.length ? { foes, fight: site!.fight } : null;
+}
+
+export const cyaRulesetRules: CyaRules = {
+  id: "ruleset",
+  plays: (game) => !!game.definition?.cya,
+
+  async begin(game) {
+    const { db, chatId, meta, definition, messages } = game;
+    const cya = definition!.cya!;
+    const sheets = await sheetsOf(game);
+    if (!sheets.cards.length) throw new CyaRefused("Nobody in the party has a sheet to fight by.");
+    const story = await latestStoryFight(db, chatId, meta);
+    const settled = story ? null : await settledFoes(game, cyaFoeKinds(cya));
+    const recent = messages.filter((one) => one.role === "user" || one.role === "assistant").slice(-6);
+    let cast: CyaCast | null = null;
+    // Out on the road the land says what there is, and nothing is asked. Anywhere else the story knows the place.
+    if (settled?.look) cast = { foes: settled.foes, openings: cyaLandOpenings(settled.look) };
+    else {
+      const prompt = cyaCastPrompt(
+        definition!,
+        cya,
+        recent,
+        sheets.cards.map((card) => card.name),
+        settled?.foes,
+        story ? storyFightPromptText(story, []) : undefined,
+      );
+      for (let times = 0; times < 2 && !cast; times++) {
+        const asked = await game.ask(db, chatId, prompt);
+        if (asked.ok) cast = readCyaCast(cya, asked.answer, settled?.foes);
+        else logger.warn("[game/cya] chatId=%s: %s", chatId, asked.error);
+      }
+      if (!cast && settled) cast = { foes: settled.foes, openings: [] };
+    }
+    if (!cast)
+      throw new CyaRefused("The fight could not be set up: nobody it is against could be made out. Try again.");
+    const { lives } = await livesOf(db, chatId);
+    const state = createRulesetCya({
+      id: `${chatId}:${game.anchor}`,
+      seed: Math.floor(Math.random() * 0x7fffffff),
+      definition: definition!,
+      party: sheets.cards.map((card, at) => ({
+        id: `party${at + 1}`,
+        name: card.name,
+        card: card.name,
+        build: card.build,
+        ...(card.items ? { items: [...card.items] } : {}),
+        live: lives[nameKey(card.name)],
+      })),
+      foes: cast.foes,
+      scene: cast.scene,
+      zones: cast.zones,
+      openings: cast.openings,
+    })!;
+    if (state.units.every((unit) => unit.side === "foe" || unit.out))
+      throw new CyaRefused("Nobody in the party is fit to fight.");
+    // Fought once, and the room it is won in is cleared.
+    await createChatsStorage(db).patchMetadata(
+      chatId,
+      {
+        gameDungeonFight: settled?.fight ?? null,
+        ...(settled?.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+      },
+      { touchUpdatedAt: false },
+    );
+    return state;
+  },
+
+  async table(game, state) {
+    const { db, chatId, definition } = game;
+    const { cards } = await sheetsOf(game);
+    const byName = new Map(cards.map((card) => [nameKey(card.name), card]));
+    const party = (state?.units ?? []).filter((unit) => unit.side === "party");
+    const sheets = Object.fromEntries(
+      party.flatMap((unit) => {
+        const card = byName.get(nameKey(unit.card));
+        return card ? [[unit.id, { build: card.build, ...(card.items ? { items: [...card.items] } : {}) }]] : [];
+      }),
+    );
+    const provider = cyaRulesetProvider(definition!, sheets);
+    if (!provider) return null;
+    const { lives } = await livesOf(db, chatId);
+    return {
+      provider,
+      // The sheet is the truth: what was changed on it since the last step counts in this one.
+      refresh(now: CyaState) {
+        for (const unit of now.units) {
+          if (unit.side !== "party" || !sheets[unit.id]) continue;
+          fighterData(unit).live = lives[nameKey(unit.card)];
+          provider.fighters.refresh(unit);
+        }
+      },
+      async keep(tx: DB, now: CyaState) {
+        const { visibleAnchor, lives: stored } = await livesOf(tx, chatId);
+        const next = { ...stored };
+        for (const [id, live] of Object.entries(cyaRulesetLives(now))) {
+          const unit = now.units.find((one) => one.id === id)!;
+          if (sheets[id] && live !== undefined) next[nameKey(unit.card)] = live as never;
+        }
+        if (JSON.stringify(next) !== JSON.stringify(stored))
+          await writeGameRulesetLive(tx, chatId, visibleAnchor, next);
+      },
+    };
+  },
+};

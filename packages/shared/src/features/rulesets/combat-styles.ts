@@ -69,14 +69,25 @@ export function gameCombatStyleInPlay(
     // Older saves pinned no style: their board says it.
     if (recordOrNull(metadata.gameTacticalCombatSnapshot)) return "tactical";
   }
-  return rulesetCombatStyle(
+  const style = rulesetCombatStyle(
     definition,
     (metadata.gameCombatStyle as string) ||
       (recordOrNull(metadata.gameSetupConfig)?.combatStyle as string) ||
       "classic",
     known,
   );
+  return gameRoomCombatStyle(style, gameRoomHosted(metadata));
 }
+
+/** Whether this game is a shared room that its Engine hosts now. */
+export function gameRoomHosted(metadata: Record<string, unknown>): boolean {
+  const room = recordOrNull(metadata.multiplayer);
+  return room?.role === "host" && room.status !== "ended";
+}
+
+/** Choose Your Action is one player's for now: in a shared room its fights are told in the story. */
+export const gameRoomCombatStyle = (style: GameCombatStyle, hosted: boolean): GameCombatStyle =>
+  hosted && style === "cya" ? "narrated" : style;
 
 /** Whether a fight told in the story (`narrated`) is on. Its save holds only the style and the message
  *  that started it, and goes when the scene's state leaves combat. */

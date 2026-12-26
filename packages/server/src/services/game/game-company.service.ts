@@ -88,6 +88,7 @@ import {
   type CompanyBuilding,
   type GameWorld,
   companyFreeCaptives,
+  companyRaidFought,
   companyReserveHurt,
   worldSites,
   worldLandTax,
@@ -195,6 +196,14 @@ export const companyNow = (meta: Record<string, unknown>) => {
   const time = meta.gameTime as { day: number; hour: number; minute: number } | undefined;
   return time ? time.day * 1440 + time.hour * 60 + time.minute : 1440;
 };
+/** What a fight's end does for the company where it was fought: raiders at its doors are beaten or not, and a win frees
+ *  its people held there (owner 2026-12-22). */
+export function companyFightEndPatch(meta: Record<string, unknown>, place: string | undefined, won: boolean) {
+  const raid = companyRaidFought(meta, place, won, companyNow(meta));
+  const now = raid ? { ...meta, gameCompany: raid } : meta;
+  const freed = won ? companyFreeCaptives(now, place, companyNow(meta), "fight") : null;
+  return freed ? { gameCompany: freed.company } : raid ? { gameCompany: raid } : {};
+}
 const refused = (reason: string) => new GameRouteRefusal(409, { error: `Company action refused: ${reason}`, reason });
 const holdersAt = (meta: Record<string, unknown>, placeId: string) => [
   undefined,

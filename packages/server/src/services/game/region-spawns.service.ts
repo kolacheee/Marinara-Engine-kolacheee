@@ -427,7 +427,7 @@ export async function rulesetWildOpponents(
   chatId: string,
   chatMeta: Record<string, any> | null | undefined,
   messages: ReadonlyArray<{ role: string; content: string; extra?: unknown }>,
-): Promise<{ opponents: Array<{ name: string; creature: string }>; walkId: string } | null> {
+): Promise<{ opponents: Array<{ name: string; creature: string }>; walkId: string; look?: string } | null> {
   const spawns = await rulesetSpawnGame(
     await loadGameWorld(db, chatId, chatMeta),
     chatMeta,
@@ -435,5 +435,5 @@ export async function rulesetWildOpponents(
   );
   const meeting = spawns && !spawns.told ? rulesetFightMeeting(spawns, messages, chatMeta?.gameRegionWalkFought) : null;
   const opponents = meeting ? worldRulesetFoeNames(meeting.met.foes) : [];
-  return meeting && opponents.length ? { opponents, walkId: meeting.walkId } : null;
+  return meeting && opponents.length ? { opponents, walkId: meeting.walkId, look: meeting.met.look } : null;
 }

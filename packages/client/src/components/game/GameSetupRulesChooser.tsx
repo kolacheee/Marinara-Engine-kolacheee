@@ -235,20 +235,22 @@ export function GameSetupRulesChooser({
           <p className="text-[var(--muted-foreground)]">
             {combatStyle === "narrated"
               ? t("game.ruleset.setup.combatNarrated")
-              : active.definition.combat
-                ? t("game.ruleset.setup.combatOwnRules")
-                : t(
-                    active.definition.battle
-                      ? "game.ruleset.setup.combatFromSheets"
-                      : "game.ruleset.setup.combatFromPreference",
-                    {
-                      style: t(
-                        combatStyle === "tactical"
-                          ? "ui.game.gamesetupwizard.tactical"
-                          : "ui.game.gamesetupwizard.classic",
-                      ),
-                    },
-                  )}
+              : combatStyle === "cya"
+                ? t("game.ruleset.setup.combatCya")
+                : active.definition.combat
+                  ? t("game.ruleset.setup.combatOwnRules")
+                  : t(
+                      active.definition.battle
+                        ? "game.ruleset.setup.combatFromSheets"
+                        : "game.ruleset.setup.combatFromPreference",
+                      {
+                        style: t(
+                          combatStyle === "tactical"
+                            ? "ui.game.gamesetupwizard.tactical"
+                            : "ui.game.gamesetupwizard.classic",
+                        ),
+                      },
+                    )}
           </p>
         </div>
       )}

@@ -1,0 +1,41 @@
+// The rules a Choose Your Action fight may be played by, each as the session needs them: who is in it, the provider that
+// plays it, and what of it is kept on the game. A set of rules is added to CYA_RULES (cya-session.service.ts) and nothing else changes.
+import type { CyaProvider, CyaState, RulesetDefinition } from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import type { askCyaCast } from "./cya-cast.service.js";
+
+/** The game a fight is in, read once for each request. */
+export interface CyaGame {
+  db: DB;
+  chatId: string;
+  /** The message the fight starts from: it names the fight. */
+  anchor: string;
+  meta: Record<string, unknown>;
+  definition: RulesetDefinition | null;
+  packageId: string | null;
+  /** One short question to the game's own model, for the start of a fight. */
+  ask: typeof askCyaCast;
+  messages: ReadonlyArray<{ id: string; role: string; content: string; extra?: unknown }>;
+}
+
+/** One fight at the table: its rules, on the party's sheets as they are now. */
+export interface CyaTable {
+  provider: CyaProvider;
+  /** Brings the saved fight up to the sheets, which may have changed since: before every step. */
+  refresh?(state: CyaState): void;
+  /** Writes what a step changed back to the game, inside the step's own save. The chat's metadata queue is held there
+   *  and in `finish`: a patchMetadata takes `metadataQueueHeld: true`. */
+  keep?(db: DB, state: CyaState): Promise<void>;
+  /** Once, as the fight ends: what it earns and leaves behind. Its lines go on the Game Master's recap. */
+  finish?(db: DB, state: CyaState): Promise<string[]>;
+}
+
+export interface CyaRules {
+  id: string;
+  plays(game: CyaGame): boolean;
+  /** Puts a fight together. Throws a CyaRefused with words for the player where it cannot. */
+  begin(game: CyaGame): Promise<CyaState>;
+  table(game: CyaGame, state: CyaState | null): Promise<CyaTable | null>;
+}
+
+export class CyaRefused extends Error {}

@@ -620,10 +620,10 @@ export function rulesetCyaIssues(
     "skills" | "saves" | "abilities" | "derived" | "fields" | "tracks" | "pools" | "lists" | "bands" | "buys" | "steps",
     Set<string>
   > & {
-    states: Map<string, readonly string[]>;
-    columns: Map<string, Set<string>>;
-    conditions: Set<string>;
-  },
+      states: Map<string, readonly string[]>;
+      columns: Map<string, Set<string>>;
+      conditions: Set<string>;
+    },
   issue: (path: Array<string | number>, message: string) => void,
 ): void {
   const actions = new Set(cya.actions.map((one) => one.id));

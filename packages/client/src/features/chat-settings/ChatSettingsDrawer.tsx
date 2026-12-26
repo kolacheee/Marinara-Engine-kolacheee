@@ -311,6 +311,7 @@ import {
   normalizeChatSummaryEntries,
   rulesetCombatStyle,
   rulesetCombatStyles,
+  gamePlaysCya,
 } from "@marinara-engine/shared";
 import type { Chat, GameCombatStyle, Lorebook } from "@marinara-engine/shared";
 import { isPlaceholderChatName, newChatName } from "../../lib/chat-naming";
@@ -3669,6 +3670,7 @@ export function ChatSettingsDrawer({
                   rulesetResolvesFights={rulesetResolvesFights}
                   rulesetHasPositions={rulesetHasPositions}
                   allowedStyles={allowedCombatStyles}
+                  offersCya={gamePlaysCya(rulesetDefinition)}
                   onCombatStyleChange={(gameCombatStyle) => updateMeta.mutate({ id: chat.id, gameCombatStyle })}
                   turnOrder={effectiveTurnOrder}
                   onTurnOrderChange={(gameTacticalTurnOrder) =>

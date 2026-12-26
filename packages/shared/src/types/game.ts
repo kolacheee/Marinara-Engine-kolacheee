@@ -990,6 +990,8 @@ export interface CombatSummary {
   /** What a ruleset fight really ended on, in the ruleset's own numbers. Present only for a fight
    *  the ruleset resolved, and the recap is written from it instead of the shares above. */
   ruleset?: import("../features/ruleset-combat/types.js").RulesetEncounterSummary;
+  /** A Choose Your Action fight: how it ended, and the recap in its own words in place of the numbers above. */
+  cya?: { kind: import("../features/cya-combat/types.js").CyaOutcomeKind; lines: string[] };
 }
 
 // Cinematic Direction

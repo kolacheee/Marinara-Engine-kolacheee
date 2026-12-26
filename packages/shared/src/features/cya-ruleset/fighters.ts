@@ -105,14 +105,7 @@ export class CyaFighters {
   sheet(unit: CyaUnit, op: RulesetSheetOp, roll?: (sides: number) => number): boolean {
     const own = this.sheets[unit.id];
     if (!own) return false;
-    const done = applyRulesetSheetOp(
-      this.definition,
-      own.build,
-      fighterData(unit).live,
-      op,
-      roll,
-      own.items,
-    );
+    const done = applyRulesetSheetOp(this.definition, own.build, fighterData(unit).live, op, roll, own.items);
     if (done.ok) fighterData(unit).live = done.live;
     return done.ok;
   }
@@ -158,8 +151,10 @@ export class CyaFighters {
     const wanted = slug(words);
     if (!wanted) return undefined;
     const { skills } = this.definition.sheet;
-    return (skills.find((one) => slug(one.id) === wanted || slug(one.label) === wanted) ??
-      skills.find((one) => slug(one.label).startsWith(wanted) || wanted.startsWith(slug(one.label))))?.id;
+    return (
+      skills.find((one) => slug(one.id) === wanted || slug(one.label) === wanted) ??
+      skills.find((one) => slug(one.label).startsWith(wanted) || wanted.startsWith(slug(one.label)))
+    )?.id;
   }
 
   /** What they can hit with: the weapons of the sheet, then bare hands. A foe has its moves instead. */
@@ -182,7 +177,11 @@ export class CyaFighters {
           .filter(({ words }) => words.length > 1 && ` ${called} `.includes(` ${words} `))
           .sort((a, b) => b.words.length - a.words.length)[0]?.one;
       const skill = (weapons.skill && this.skillNamed(row[weapons.skill])) || near?.skill || weapons.bare.skill;
-      const written = weapons.damage ? String(row[weapons.damage] ?? "").trim().toLowerCase() : "";
+      const written = weapons.damage
+        ? String(row[weapons.damage] ?? "")
+            .trim()
+            .toLowerCase()
+        : "";
       const damage = /^[0-9a-z+\-() _]+$/u.test(written) && this.reads(written) ? written : near?.damage;
       if (!damage) continue;
       let id = near?.id ?? (called.replace(/ /gu, "_").replace(/[^a-z0-9_]/gu, "") || "weapon");

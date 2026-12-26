@@ -674,7 +674,7 @@ async function starveMarinaraParty(
   return lines;
 }
 
-async function writeGameRulesetLive(
+export async function writeGameRulesetLive(
   db: DB,
   chatId: string,
   visibleAnchor: ReturnType<typeof resolveVisibleGameStateAnchor>,

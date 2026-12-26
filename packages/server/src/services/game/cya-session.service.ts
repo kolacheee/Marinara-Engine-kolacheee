@@ -1,0 +1,207 @@
+// A Choose Your Action fight on the server: started from the story, saved after every step under the message that began it,
+// and closed once. It knows no rules (cya-rules.ts has them), and nothing here asks the model.
+import {
+  commandCya,
+  cyaSummary,
+  cyaView,
+  startCya,
+  type CyaCommand,
+  type CyaState,
+  type CyaView,
+  type CombatSummary,
+} from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { logger } from "../../lib/logger.js";
+import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
+import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
+import { askCyaCast } from "./cya-cast.service.js";
+import { CyaRefused, type CyaGame, type CyaRules, type CyaTable } from "./cya-rules.js";
+import { cyaRulesetRules } from "./cya-ruleset.service.js";
+import { dungeonFightEndPatch } from "./dungeon-spawns.service.js";
+import { companyFightEndPatch } from "./game-company.service.js";
+import { gameRosterPlace } from "./game-roster-place.js";
+import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
+
+/** In order: the first that plays a game has it. */
+export const CYA_RULES: readonly CyaRules[] = [cyaRulesetRules];
+
+export const CYA_NAMESPACE = "experience:marinara-engine.cya";
+
+export interface CyaSessionView extends CyaView {
+  /** The message that started it. */
+  anchor: string;
+  /** Once it is over: what the Game Master is told. */
+  summary?: CombatSummary;
+}
+export type CyaAnswer =
+  | { ok: true; fight: CyaSessionView | null }
+  | { ok: false; code: 400 | 404 | 409 | 502; error: string; reason?: string; fight?: CyaSessionView };
+
+export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}) {
+  const chats = createChatsStorage(db);
+  const store = createGameEngineStateStorage(db);
+  /** One step at a time for a chat, and one start: a second request waits and sees what the first one did. */
+  const lines = new Map<string, Promise<unknown>>();
+  const inLine = <T>(chatId: string, run: () => Promise<T>): Promise<T> => {
+    const next = (lines.get(chatId) ?? Promise.resolve()).then(run, run);
+    const held = next.catch(() => {});
+    lines.set(chatId, held);
+    void held.then(() => {
+      if (lines.get(chatId) === held) lines.delete(chatId);
+    });
+    return next;
+  };
+
+  const gameOf = async (chatId: string, anchor: string): Promise<CyaGame | null> => {
+    const chat = await chats.getById(chatId);
+    if (!chat) return null;
+    const meta = (
+      typeof chat.metadata === "string" ? JSON.parse(chat.metadata || "{}") : (chat.metadata ?? {})
+    ) as Record<string, unknown>;
+    const ruleset = meta.gameRuleset != null ? resolveGameRuleset(meta, await loadRulesetRegistry()) : null;
+    return {
+      db,
+      chatId,
+      anchor,
+      meta,
+      definition: ruleset?.status === "ok" ? ruleset.definition : null,
+      ask: options.ask ?? askCyaCast,
+      packageId: ruleset?.status === "ok" ? ruleset.packageId : null,
+      messages: (await chats.listMessages(chatId)) as CyaGame["messages"],
+    };
+  };
+  const load = async (chatId: string, anchor: string) => {
+    const row = await store.getByChatAndMessage(chatId, anchor, 0, CYA_NAMESPACE);
+    if (!row) return null;
+    const state = JSON.parse(row.state) as CyaState;
+    if (state?.v !== 1 || !Array.isArray(state.units) || !Array.isArray(state.order))
+      throw new CyaRefused("This fight was saved by another version and cannot go on.");
+    return { rowId: row.id, state };
+  };
+  const rulesOf = (game: CyaGame, state?: CyaState) =>
+    CYA_RULES.find((rules) => (state ? rules.id === state.provider : rules.plays(game)));
+  const recapOf = (state: CyaState) => (state.data?.recap as string[] | undefined) ?? [];
+  const shown = (table: CyaTable, state: CyaState, anchor: string): CyaSessionView => ({
+    ...cyaView(table.provider, state),
+    anchor,
+    ...(state.outcome ? { summary: cyaSummary(state, recapOf(state)) } : {}),
+  });
+
+  /** What the end of a fight changes beyond the sheets: the room it cleared, the people it freed, what it earned. */
+  const close = async (tx: DB, chatId: string, table: CyaTable, state: CyaState) => {
+    const earned = (await table.finish?.(tx, state)) ?? [];
+    state.data = { ...state.data, recap: earned };
+    const { outcome } = cyaSummary(state);
+    const place = state.data.place as string | undefined;
+    await createChatsStorage(tx).patchMetadata(
+      chatId,
+      (current) => ({
+        ...dungeonFightEndPatch(current, outcome),
+        ...companyFightEndPatch(current, place, outcome === "victory"),
+      }),
+      { touchUpdatedAt: false, metadataQueueHeld: true },
+    );
+  };
+
+  /** Saves a step with what it did to the sheets: both or neither. */
+  const save = (game: CyaGame, table: CyaTable, state: CyaState, rowId: string | null) =>
+    withChatMetadataPatchQueue(game.chatId, () =>
+      db.transaction(async (tx) => {
+        await table.keep?.(tx, state);
+        if (state.outcome && !state.data?.closed) {
+          await close(tx, game.chatId, table, state);
+          state.data = { ...state.data, closed: true };
+        }
+        const rows = createGameEngineStateStorage(tx);
+        if (rowId) await rows.updateStateById(rowId, JSON.stringify(state));
+        else
+          await rows.create({
+            chatId: game.chatId,
+            messageId: game.anchor,
+            swipeIndex: 0,
+            gameType: CYA_NAMESPACE,
+            schemaVersion: 1,
+            state: JSON.stringify(state),
+            committed: true,
+          });
+      }),
+    );
+
+  const answered = async (chatId: string, run: () => Promise<CyaAnswer>): Promise<CyaAnswer> => {
+    try {
+      return await run();
+    } catch (error) {
+      if (error instanceof CyaRefused) return { ok: false, code: 409, error: error.message };
+      logger.error(error, "[game/cya] chatId=%s", chatId);
+      return { ok: false, code: 502, error: "The fight could not go on. Try again." };
+    }
+  };
+
+  return {
+    /** The fight that message started: the one saved, or a new one. */
+    start: (chatId: string, anchor: string) =>
+      inLine(chatId, () =>
+        answered(chatId, async () => {
+          const game = await gameOf(chatId, anchor);
+          if (!game || !game.messages.some((one) => one.id === anchor))
+            return { ok: false, code: 404, error: "The story this fight starts from is gone." };
+          const saved = await load(chatId, anchor);
+          const rules = rulesOf(game, saved?.state);
+          if (!rules) return { ok: false, code: 409, error: "This game's rules have no Choose Your Action fights." };
+          if (saved) {
+            const table = await rules.table(game, saved.state);
+            if (!table) return { ok: false, code: 409, error: "This fight's rules are no longer there." };
+            return { ok: true, fight: shown(table, saved.state, anchor) };
+          }
+          const made = await rules.begin(game);
+          const place = (await gameRosterPlace(db, chatId, game.meta).catch(() => null))?.id;
+          if (place) made.data = { ...made.data, place };
+          const table = await rules.table(game, made);
+          if (!table) return { ok: false, code: 409, error: "This fight's rules are no longer there." };
+          const state = startCya(table.provider, made);
+          await save(game, table, state, null);
+          logger.info("[game/cya] chatId=%s started %s with %d", chatId, rules.id, state.units.length);
+          return { ok: true, fight: shown(table, state, anchor) };
+        }),
+      ),
+    state: (chatId: string, anchor: string) =>
+      answered(chatId, async () => {
+        const saved = await load(chatId, anchor);
+        if (!saved) return { ok: true, fight: null };
+        const game = await gameOf(chatId, anchor);
+        const table = game && (await rulesOf(game, saved.state)?.table(game, saved.state));
+        if (!table) return { ok: false, code: 409, error: "This fight's rules are no longer there." };
+        return { ok: true, fight: shown(table, saved.state, anchor) };
+      }),
+    command: (chatId: string, anchor: string, revision: number, command: CyaCommand) =>
+      inLine(chatId, () =>
+        answered(chatId, async () => {
+          const saved = await load(chatId, anchor);
+          const game = saved && (await gameOf(chatId, anchor));
+          const table = game && (await rulesOf(game, saved.state)?.table(game, saved.state));
+          if (!saved || !game || !table) return { ok: false, code: 404, error: "There is no such fight." };
+          // A click made on what the fight looked like before is shown what it looks like now.
+          if (saved.state.revision !== revision)
+            return {
+              ok: false,
+              code: 409,
+              error: "The fight has moved on.",
+              reason: "stale",
+              fight: shown(table, saved.state, anchor),
+            };
+          table.refresh?.(saved.state);
+          const done = commandCya(table.provider, saved.state, command);
+          if (!done.ok)
+            return {
+              ok: false,
+              code: 409,
+              error: "That cannot be done now.",
+              reason: done.reason,
+              fight: shown(table, saved.state, anchor),
+            };
+          await save(game, table, done.state, saved.rowId);
+          return { ok: true, fight: shown(table, done.state, anchor) };
+        }),
+      ),
+  };
+}
