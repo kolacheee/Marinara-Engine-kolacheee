@@ -2,10 +2,12 @@
 // skeleton has its shore, river, quarters and landmarks on their real sides, and a city of our own day has no walls.
 import assert from "node:assert/strict";
 import {
+  type CompiledWorld,
   worldCityLayout,
   worldCityPlan,
   worldCityQuarterIn,
   worldCityQuarters,
+  worldPlaceByName,
 } from "../../../packages/shared/src/index.js";
 
 const CITIES =
@@ -140,4 +142,13 @@ assert.ok(lines("new york", 1926).length > lines("new york", 1998).length);
   assert.equal(realSpot(S, "Quincy station").stop, "Quincy");
   assert.equal(realSpot(S, "Union Station").stop, undefined);
   assert.ok(!realSpot(S, "the police station on Division Street")?.stop);
+}
+
+// A city that shares its state's name is the one a story means (the opening in New York stayed on the region map).
+{
+  const places = [
+    { id: "p1", name: "New York", layer: "region" },
+    { id: "p2", name: "New York", layer: "city", rank: 4 },
+  ];
+  assert.equal(worldPlaceByName({ places } as unknown as CompiledWorld, "new york")?.id, "p2");
 }

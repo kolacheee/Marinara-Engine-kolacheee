@@ -218,7 +218,16 @@ export function worldEditIssues(inputs: Omit<GameWorld, "world" | "edits">, edit
 /** The world's place by the name the Game Master used, ignoring case and spacing, or by a name it went
  *  by before a hand edit renamed it. */
 export function worldPlaceByName(world: CompiledWorld, name: string | undefined): WorldPlace | undefined {
-  return worldPlaceNamed(world.places, name) ?? worldCityOfQuarter(world, name);
+  const place = worldPlaceNamed(world.places, name);
+  // New York is a state and the city in it: the story means the city.
+  if (place && place.rank === undefined) {
+    const city = worldPlaceNamed(
+      world.places.filter((each) => each.rank !== undefined),
+      name,
+    );
+    if (city) return city;
+  }
+  return place ?? worldCityOfQuarter(world, name);
 }
 
 /** The real city a name is a well-known quarter of ("Pilsen" for Chicago), when just one on the map has it. */
