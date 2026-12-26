@@ -19684,7 +19684,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
   // World rules (1.880): every id they name is one of the ruleset's own.
   if (def.world) {
     const at = (...path: Array<string | number>) => ["world", ...path];
-    const { clock, daylight, feeding } = def.world;
+    const { clock, night, daylight, feeding } = def.world;
     const whose = (rule: { who?: { field: string; is: string[] } }, path: Array<string | number>) => {
       if (!rule.who) return;
       const field = sheet.fields.find((one) => one.id === rule.who!.field);
@@ -19698,6 +19698,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (!def.rests.some((rest) => rest.id === turn.rest))
         issue(at("clock", index, "rest"), `Unknown rest "${turn.rest}"`);
       whose(turn, at("clock", index));
+    });
+    night?.forEach((sleep, index) => {
+      if (!def.rests.some((rest) => rest.id === sleep.rest))
+        issue(at("night", index, "rest"), `Unknown rest "${sleep.rest}"`);
+      whose(sleep, at("night", index));
     });
     if (daylight) {
       const { harm } = daylight;

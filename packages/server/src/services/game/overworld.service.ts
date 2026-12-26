@@ -230,7 +230,7 @@ import { loyaltyDayPatch } from "./game-loyalty.service.js";
 import { gameRosterMemberName, parseGameJsonList } from "./game-roster.service.js";
 import { getStoredPartyCharacterIds } from "./game-party-roster.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { gameUnderTheSun } from "./game-world-rules.service.js";
+import { gameNightSlept, gameUnderTheSun } from "./game-world-rules.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
 import {
   gameHomeGatherCoins,
@@ -876,6 +876,7 @@ export function createOverworld(db: DB) {
             }
           : {};
       });
+    const mended = mend ? await gameNightSlept(db, chatId) : [];
     const restLine =
       supplied?.rest === "none" && !roughNight
         ? "nothing restored: the party went hungry"
@@ -890,6 +891,7 @@ export function createOverworld(db: DB) {
       met: !!ambush,
       ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),
       ...(restored ? { restored } : {}),
+      ...(mended.length ? { mended } : {}),
       ...(supplied?.hungry ? { hungry: true } : {}),
       ...(roughNight ? { rest: "none" as const } : supplied?.rest ? { rest: supplied.rest } : {}),
       supplies: supplied?.lines ?? [],

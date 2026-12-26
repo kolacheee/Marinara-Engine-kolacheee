@@ -92,6 +92,12 @@ export const rulesetWorldSchema = z
       .min(1)
       .max(RULESET_WORLD_CLOCK_MAX)
       .optional(),
+    /** What a night's sleep of the party plays on the sheets, for whom it is one (Capability API 1.885). */
+    night: z
+      .array(z.object({ rest: id, who, label: label.optional() }).strict())
+      .min(1)
+      .max(RULESET_WORLD_CLOCK_MAX)
+      .optional(),
     daylight: z
       .object({
         label,

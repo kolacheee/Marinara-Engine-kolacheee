@@ -9218,6 +9218,10 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(880) && plainRecord(ruleset)?.world !== undefined) {
     return 'A ruleset with world rules ("world") requires schemaVersion 2 and capabilityApi 1.880 or newer';
   }
+  // What a night's sleep is, 1.885: a strict key on `world`.
+  if (!declaresApi(885) && plainRecord(plainRecord(ruleset)?.world)?.night !== undefined) {
+    return 'A ruleset that says what a night of sleep is ("world.night") requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
   // Builder grant chains, 1.871: strict keys on a catalog entry's grants, inline or in a catalog file.
   if (!declaresApi(871) && inRulesetOrCatalogs(carriesGrantChains871)) {
     return 'A ruleset whose builder grants apply the given entries\' own grants ("applyGrants"), give an entry once per source ("stacks") or raise earlier choices ("fromChoices") requires schemaVersion 2 and capabilityApi 1.871 or newer';

@@ -86,6 +86,7 @@ try {
   const who = { field: "race", is: ["Vampire"] };
   document.world = {
     clock: [{ at: "sunset", rest: "long", who, label: "Rises" }],
+    night: [{ rest: "long", who: { field: "race", is: ["Human"] }, label: "A night's sleep" }],
     daylight: { label: "Sunlight", who, harm: { pool: "hp", amount: 1 } },
     feeding: {
       label: "Hunt",
@@ -111,6 +112,9 @@ try {
   const bad = structuredClone(document);
   bad.world.clock[0].rest = "nap";
   assert.equal(parseRulesetDefinition(bad).ok, false, "a rest the ruleset does not have");
+  const sleepless = structuredClone(document);
+  sleepless.world.night[0].rest = "nap";
+  assert.equal(parseRulesetDefinition(sleepless).ok, false, "a night the ruleset does not have");
   const parsed = parseRulesetDefinition(document);
   assert.ok(parsed.ok, parsed.ok ? "" : parsed.issues.join("; "));
   const { definition } = parsed;
@@ -206,6 +210,12 @@ try {
   await rulesService.gameUnderTheSun(db, chat.id, 300);
   await rulesService.gameUnderTheSun(db, chat.id, 300);
   assert.equal((await pools("Mina")).hp, 1);
+
+  // A night's sleep mends him, and is no rest for her.
+  assert.ok((await rulesService.gameNightSlept(db, chat.id)).every((line: string) => line.startsWith("Jon: ")));
+  assert.ok((await pools("Jon")).hp! > hurt, "he slept");
+  assert.equal((await pools("Mina")).hp, 1, "she did not");
+  assert.match((await meta()).gameActsPending.lines.join("\n"), /Jon: A night's sleep/u);
 
   // Going out: refused by day and to him; it fills the pool, and a failure is seen in the town.
   const refusal = async (body: { way: string; who: string }) => ((await rules.feed(chat.id, body)) as any).body?.reason;

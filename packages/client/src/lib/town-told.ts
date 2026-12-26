@@ -43,6 +43,7 @@ function scenePlace(reply: string) {
  *  Copper Kettle" is an inn (Sonnet fantasy playtest, 2026-12-25: it was drawn as a merchant's house, with no counter). */
 export function kindTold(name: string, reply: string): string | undefined {
   if (TOLD_BUILDING.test(name.trim())) return undefined;
+  if (SAINTS.test(name.trim())) return "church";
   const kindIn = (text: string) => {
     for (const word of text.matchAll(/[\p{L}'’-]+/gu)) {
       const upTo = text.slice(0, word.index + word[0].length);
@@ -104,6 +105,11 @@ export function townTold(reply: string, asked: string): TownTold {
 /** Buildings a story goes to that every town may have. Not a square, a gate or the docks, which are no building. */
 const TOLD_BUILDING =
   /\b(?:clinic|yamen|magistrate'?s|godowns?|granary|strongroom|counting ?house|treasury|headquarters|residence|mansion|manor|villa|monastery|abbey|pagoda|dormitory|surgery|infirmary|hospital|apothecary|pharmacy|hall|courthouse|town ?house|post|post office|office|shop|store ?room|store ?house|store|diner|cafe|café|bar|(?:brew|gastro)?pub|saloon|tavern|inn|alehouse|teahouse|hotel|hostel|temple|church|chapel|shrine|library|archive|school|academy|workshop|smithy|forge|garage|warehouses?|bakery|bakehouse|bank|exchange|museum|theat(?:er|re)|barracks|precinct|bathhouse|parlou?r|salon|studio|barbershop|bookshop|bookstore|drugstore|tearoom|restaurant|canteen|cantina|lounge|casino|arcade|gym|dojo|lab|laboratory|embassy|consulate|registry|agency|bureau|depot|brewery|greenhouse|orphanage|boarding ?house|guild ?hall|guild ?house|laund(?:ry|romat)|launderette|supermarket|grocer(?:y|'s)?|butcher'?s|cinema|court|prison|jail|morgue|dentist'?s|pawnshop|barber'?s|tailor'?s|florist(?:'?s)?|flowers|drugs|outfitters?|haberdashery|speakeasy|night ?club|club|gallery|observatory|\p{L}*[\p{L}'’] house|(?:pump|light|glass|power|gate|boat|store|ware|bunk)house|sheds?|hangar|tower|mill|stables?|lunch(?:eon)? ?(?:counter|room)|soda fountain)$/iu;
+/** A saint's own house, its kind left out: "Saint Brendan's". (Sonnet Call of Cthulhu playtest, 2026-12-26: the party
+ *  stayed at the butchers' market while the story was in there.) "St. Albans" is a town. */
+const SAINTS = /^(?:the )?(?:saint|st\.?|san|santa|sainte|sankt) [\p{L} -]+['’]s$/iu;
+/** Somebody's own house or business, by the name alone: "O'Malley's". */
+const OWNERS = /^(?:the )?(?:\p{Lu}[\p{L}.'’-]*\s)*\p{Lu}[\p{L}'’-]+['’]s$/u;
 /** What people go into, or up to, that is no building of a town; nor is what a fist goes into (Sonnet Call of Cthulhu
  *  playtest, 2026-12-26: "Big man's face" was a house with bunk beds). */
 const NO_BUILDING =
@@ -118,7 +124,7 @@ export const isToldBuilding = (name: string, inside: boolean) =>
  *  shop was tagged as a place, and the party was left at the last door or on the map.) */
 export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string>) {
   if (worldPlaces.some((place) => bare(place) === bare(name))) return false;
-  if (TOLD_BUILDING.test(name)) return true;
+  if (TOLD_BUILDING.test(name) || SAINTS.test(name.trim()) || OWNERS.test(name.trim())) return true;
   return /\p{L}['’]s?\s+\p{L}/u.test(name) && (!NO_BUILDING.test(name) || /\b(?:rooms?|counter)$/iu.test(name));
 }
 

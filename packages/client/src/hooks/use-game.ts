@@ -1489,6 +1489,8 @@ export function useOverworldCraft() {
         levelUp?: OverworldLevelUp;
         /** What a rest gave the hurt of a Classic party back. */
         restored?: "full" | "half";
+        /** What a night's sleep brought back on a ruleset's sheets, person by person. */
+        mended?: string[];
         /** Someone still goes without food after the night. */
         hungry?: boolean;
       }>(`/game/${data.chatId}/overworld/act`, {

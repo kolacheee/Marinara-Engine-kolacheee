@@ -124,6 +124,7 @@ export function CampPage({
           [
             t("game.menu.rested", { time: done.formatted }),
             done.restored && t(`game.menu.restored.${done.restored}`),
+            done.mended && `${done.mended.join("; ")}.`,
             done.hungry && t("game.menu.restedHungry"),
           ]
             .filter(Boolean)

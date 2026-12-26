@@ -64,6 +64,11 @@ assert.equal(asked("We go into town to a lunch counter and order coffee.")[0], "
 assert.equal(isToldBuilding("lunch counter", true), true);
 assert.equal(isToldBuilding("big man's face", true), false);
 assert.equal(isTaggedBuilding("Big man's face", []), false);
+for (const name of ["Saint Brendan's", "O'Malley's", "Delmonico’s"])
+  assert.equal(isTaggedBuilding(name, []), true, name);
+assert.equal(isTaggedBuilding("St. Albans", []), false);
+assert.equal(isTaggedBuilding("Saint Brendan's", ["Saint Brendan's"]), false);
+assert.equal(kindTold("Saint Brendan's", "Saint Brendan's is dark at this hour."), "church");
 assert.deepEqual(asked("We lift her and carry her to the clinic on Clinic Row… I follow them in."), ["clinic", true]);
 assert.deepEqual(asked("I walk to the trading post and go inside."), ["trading post", true]);
 assert.deepEqual(asked("We go to the council hall and walk inside, quietly."), ["council hall", true]);

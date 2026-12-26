@@ -1173,6 +1173,7 @@ The record then has `bought="…"` and `marked="…"`, and the Game Master write
 A ruleset definition may have `world`: what the game asks of the world itself in an Overworld game. Every part is optional and belongs to no one system.
 
 - `clock`: a rest of the ruleset that plays on a sheet each `sunrise`, `noon`, `sunset` or `midnight`, for those named by `who` (a field of the sheet and its values). A vampire's nightly blood is one.
+- `night` (1.885): the rest a night's sleep of the party is, for those named by `who`. The Engine plays it when they camp, take rooms or sleep at home, and tells the player what came back.
 - `daylight`: whom the sun harms, on which wound track or pool, and every how many minutes under the open sky. The Engine harms them on the map, never past their last box or point. A journey of ten hours or more is made with shelter by day.
 - `feeding`: a pool the player fills by going out from the Status page. Each way is a skill check with what it brings, how many people a town needs, and how far a failure shows the secret. `low` sets a sheet state from what is left in the pool.
 - `secret`: something towns must not notice, from 0 to 10 in each town, with stages the Game Master plays and days until a step is forgotten. The Game Master writes `[world: breach="small|open|grave" …]` and `[world: cover="…" …]`.

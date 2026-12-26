@@ -361,6 +361,12 @@ export function worldRulesText(rules: RulesetWorld, here: WorldRulesHere): strin
         .map((turn) => `${turn.label ?? turn.rest} at ${turn.at}`)
         .join(", ")}): never write those with a sheet command.`,
     );
+  if (rules.night?.length)
+    lines.push(
+      `- When the party camps, takes rooms or sleeps at home, the Engine plays the night on the sheets (${[
+        ...new Set(rules.night.map((sleep) => sleep.label ?? sleep.rest)),
+      ].join(", ")}) and says so. Write that rest yourself only for a night the story tells and the Engine has not.`,
+    );
   if (rules.daylight) {
     const up = worldSunUp(here.minute, here.sunOn);
     lines.push(
