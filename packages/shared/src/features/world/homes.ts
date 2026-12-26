@@ -403,10 +403,12 @@ export function worldHomeAsk(
 /** A coin's name for more than one of it: "20 dollars", "3 taels of silver". A metal or a scrip counts as it is
  *  ("5 gold"), and so does a currency this doesn't know. */
 export function coinsNamed(name: string): string {
-  return name.replace(
-    /^(.*?\b)?(dollar|cent|credit|coin|crown|pound|euro|franc|ruble|token|tael|ducat|florin|shilling)(?= of |$)/iu,
-    "$&s",
-  );
+  return name
+    .replace(
+      /^(.*?\b)?(dollar|cent|credit|coin|crown|pound|euro|franc|ruble|token|tael|ducat|florin|shilling|mark|centime|rupee|anna|peso|centavo|guilder|escudo|piastre|kopek)(?= of |$)/iu,
+      "$&s",
+    )
+    .replace(/\bpenny$/iu, "pence");
 }
 
 /** An amount of the smallest coin said in a family's coins, largest first ("61 gold", "6 gold 5 silver"). */

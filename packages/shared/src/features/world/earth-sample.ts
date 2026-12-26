@@ -102,7 +102,8 @@ export const WORLD_EARTH_AREAS: ReadonlyArray<{ id: string; label: string; lon: 
   { id: "new_zealand", label: "New Zealand", lon: 174, lat: -41 },
 ]);
 
-const fold = (text: string) =>
+/** A place's name as the Earth data is looked up by. */
+export const worldEarthFold = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -500,27 +501,27 @@ export function worldEarthLocate(
   const cities = new Map<string, WorldEarthFeatures["cities"][number]>();
   const countries = new Map<string, WorldEarthFeatures["cities"][number]>();
   for (const city of [...data.features.cities].sort((a, b) => b.pop - a.pop)) {
-    if (!cities.has(fold(city.name))) cities.set(fold(city.name), city);
-    const country = fold(city.country);
+    if (!cities.has(worldEarthFold(city.name))) cities.set(worldEarthFold(city.name), city);
+    const country = worldEarthFold(city.country);
     const known = countries.get(country);
     if (!known || (city.capital && !known.capital)) countries.set(country, city);
   }
   const lands = new Map(
     data.features.regions
       .filter((region) => !/island|continent|ocean|sea/i.test(region.kind))
-      .map((region) => [fold(region.name), region] as const),
+      .map((region) => [worldEarthFold(region.name), region] as const),
   );
-  const areas = new Map(WORLD_EARTH_AREAS.map((area) => [fold(area.label), area] as const));
+  const areas = new Map(WORLD_EARTH_AREAS.map((area) => [worldEarthFold(area.label), area] as const));
   const found: Array<{ name: string; lon: number; lat: number; start: boolean }> = [];
   for (const { name, start } of names) {
-    const key = fold(name);
+    const key = worldEarthFold(name);
     const city = cities.get(key);
     const country = countries.get(key);
     const land = lands.get(key);
     const area = areas.get(key);
     const old =
       !city && !country && !land && !area && data.history
-        ? worldEarthHistoricalPlace(data.history, data.features.cities, name, fold)
+        ? worldEarthHistoricalPlace(data.history, data.features.cities, name, worldEarthFold)
         : null;
     const point = old
       ? old

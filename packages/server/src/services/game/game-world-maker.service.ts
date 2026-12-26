@@ -425,6 +425,8 @@ export function createGameWorldMaker(db: DB) {
       if (ownKit && JSON.stringify(ownKit) !== JSON.stringify(worldKit)) {
         return new GameRouteRefusal(409, { error: "This game keeps its own setting kit; make the world in it." });
       }
+      if (!ownKit && !read.snapshot && worldKit && read.gameWorld)
+        worldKit = await worldKitPaidOnEarth(worldKit, read.gameWorld.brief);
       if (!ownKit && !read.snapshot && worldKit && meta.gameSetupConfig)
         worldKit = worldKitStarted(worldKit, setupCalendarText(meta.gameSetupConfig as GameSetupConfig));
       // Only the game's latest session takes a world, and only while no session has one: the next session
@@ -555,4 +557,4 @@ import type { GameSetupConfig } from "@marinara-engine/shared";
 import { gameWorldMapHere } from "@marinara-engine/shared";
 import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
 import { createResponseAbortTracker } from "./game-generation-runtime.js";
-import { createWorldWriting } from "./world-writing.service.js";
+import { createWorldWriting, worldKitPaidOnEarth } from "./world-writing.service.js";

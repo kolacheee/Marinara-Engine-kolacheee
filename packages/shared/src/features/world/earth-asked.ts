@@ -1,0 +1,115 @@
+// A setting that names a real place is played there: "a night reporter in London in 1926" gets the real London, its
+// year and its country's money, without the player finding the switch for the real Earth (Sonnet 1920s playtest,
+// 2026-12-26: London was a made-up "Highcombe" that charged dollars).
+import type { WorldBrief } from "../../schemas/world-brief.schema.js";
+import type { WorldKit } from "../../schemas/world-kit.schema.js";
+import { worldKitArtFamily } from "./art-family.js";
+import { worldEarthFold, type WorldEarthData } from "./earth-sample.js";
+
+/** A city smaller than this is as likely somebody's invented town, unless it is a capital. */
+const KNOWN_CITY = 300_000;
+const NAME = "(\\p{Lu}[\\p{L}'’.-]*(?:\\s+\\p{Lu}[\\p{L}'’.-]*){0,3})";
+/** The words a real place stands behind ("in rainy London", "the streets of Berlin"), or a setting that begins with it
+ *  ("London, 1926"). A name anywhere else may be a person's. */
+const PLACED = new RegExp(
+  `(?<![\\p{L}\\p{N}])(in|around|near|at|outside|across|under|beneath|of|to)\\s+(?:the\\s+)?(?:[a-z][a-z-]*\\s+){0,2}?${NAME}`,
+  "gu",
+);
+const OPENS = new RegExp(`^${NAME}(?=\\s*(?:[,:;(–—-]|in\\s|during\\s|after\\s|before\\s|\\d|$))`, "u");
+/** Cities that open a sentence as another word. */
+const WORDS = new Set(["nice", "mobile", "split", "orange", "reading", "bath"]);
+/** Countries by the names people use for them. */
+const CALLED: Record<string, string> = {
+  england: "United Kingdom",
+  scotland: "United Kingdom",
+  wales: "United Kingdom",
+  britain: "United Kingdom",
+  "great britain": "United Kingdom",
+  "united states": "United States of America",
+  america: "United States of America",
+  usa: "United States of America",
+  holland: "Netherlands",
+  "soviet union": "Russia",
+};
+
+export interface WorldEarthAsked {
+  /** The place as the Earth data calls it. */
+  name: string;
+  /** It is a city the game can start in. */
+  city: boolean;
+  country: string;
+  year?: number;
+}
+
+/** The year a setting says it is in: "1926", "the 1880s". */
+export function worldYearTold(text: string): number | undefined {
+  const said = /(?<![\p{L}\p{N}])(1[0-9]\d\d|20\d\d)(s)?(?![\p{L}\p{N}])/u.exec(text);
+  return said ? Number(said[1]) + (said[2] ? 5 : 0) : undefined;
+}
+
+/** The real place a setting's own words put the game in, or null. Fantasy keeps its own maps, whatever it is named. */
+export function worldEarthAsked(
+  data: Pick<WorldEarthData, "features">,
+  kit: Pick<WorldKit, "id" | "scale"> & { family?: string },
+  text: string,
+): WorldEarthAsked | null {
+  const family = worldKitArtFamily(kit);
+  if (kit.scale === "sector" || !family || family === "fantasy") return null;
+  const cities = new Map<string, WorldEarthData["features"]["cities"][number]>();
+  const countries = new Map<string, string>();
+  for (const city of [...data.features.cities].sort((a, b) => b.pop - a.pop)) {
+    const name = worldEarthFold(city.name);
+    if ((city.pop >= KNOWN_CITY || city.capital) && !cities.has(name)) cities.set(name, city);
+    countries.set(worldEarthFold(city.country), city.country);
+  }
+  const year = worldYearTold(text) ?? (family === "jazz_age" ? 1925 : undefined);
+  const when = year === undefined ? {} : { year };
+  let land: WorldEarthAsked | null = null;
+  for (const line of text.split(/\n+|(?<=[.!?;:])\s+/u))
+    for (const [said, behind] of [
+      ...[...line.trim().matchAll(PLACED)].map((each) => [each[2]!, each[1]!] as const),
+      ...(OPENS.exec(line.trim())
+        ?.slice(1)
+        .map((each) => [each, ""] as const) ?? []),
+    ]) {
+      const words = said.replace(/['’]s$/u, "").split(/\s+/u);
+      for (let count = words.length; count > 0; count--) {
+        const name = worldEarthFold(
+          words
+            .slice(0, count)
+            .join(" ")
+            .replace(/['’]s$|[.'’-]+$/gu, ""),
+        );
+        const city =
+          !behind && WORDS.has(name) ? undefined : (cities.get(name) ?? cities.get(name.replace(/\s+city$/u, "")));
+        if (city) return { name: city.name, city: true, country: city.country, ...when };
+        // (Georgia, Jordan and Chad are a state's and people's names too: only where the story is in one)
+        const country = behind === "in" || CALLED[name] ? (CALLED[name] ?? countries.get(name)) : undefined;
+        if (country) {
+          land ??= { name: country, city: false, country, ...when };
+          break;
+        }
+      }
+    }
+  return land;
+}
+
+/** A brief nothing is written in yet, with the real city as the place the party starts in and the player's own words as
+ *  its present day instead of the kit's (a kit tells of its own country). */
+export function worldBriefAsked(
+  kit: Pick<WorldKit, "layers" | "summary">,
+  brief: WorldBrief,
+  asked: WorldEarthAsked,
+  setting: string,
+): WorldBrief {
+  const layer = kit.layers.find((each) => each.settlements)?.id;
+  const told = setting.trim().replace(/\s+/gu, " ");
+  const premise = told.length > 600 ? told.slice(0, 600).replace(/\s+\S*$/u, "") : told;
+  return {
+    ...brief,
+    ...(brief.premise === kit.summary && premise ? { premise } : {}),
+    ...(asked.city && layer && !brief.places.length
+      ? { places: [{ name: asked.name, layer, tags: [], start: true as const }] }
+      : {}),
+  };
+}

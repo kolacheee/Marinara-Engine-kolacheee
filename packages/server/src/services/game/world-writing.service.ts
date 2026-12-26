@@ -171,7 +171,17 @@ export function createWorldWriting(db: DB) {
   // The model writes a world's brief: what exists, in the kit's words, around the
   // places read from the player's lore, which it keeps exactly. Nothing is stored here either: the
   // wizard previews the compiled world and the brief is stored with the game.
-  const writeWorldBrief = async (input: z.infer<typeof worldBriefWriteSchema>, abortSignal: ResponseAbortSignal) => {
+  const writeWorldBrief = async (sent: z.infer<typeof worldBriefWriteSchema>, abortSignal: ResponseAbortSignal) => {
+    // A setting in a real place is written on the real Earth, unless the player chose the drawn map.
+    const asked =
+      sent.earth || sent.drawn
+        ? null
+        : worldEarthAsked(
+            await loadWorldEarthData(),
+            sent.kit,
+            [sent.setting, sent.playerGoals].filter(Boolean).join("\n"),
+          );
+    const input = asked ? { ...sent, earth: { year: asked.year } } : sent;
     const canon = input.canon ?? [];
     const canonEvents = input.canonEvents ?? [];
     const written = await askWorldModel({
@@ -191,7 +201,7 @@ export function createWorldWriting(db: DB) {
       repair: worldBriefRepairPrompt,
     });
     if (written.ok && input.earth) {
-      const earth = await worldEarthFor(input.kit, written.value.brief, input.earth);
+      const earth = await worldEarthFor(input.kit, written.value.brief, input.earth, asked ? [asked.name] : []);
       return earth
         ? { ...written.value, brief: withWorldEarth(written.value.brief, earth) }
         : { ...written.value, earthMissing: true };
@@ -403,6 +413,10 @@ import {
   worldEarthCentre,
   worldEarthLocate,
   worldEarthNames,
+  worldEarthAsked,
+  worldEarthCountry,
+  worldKitPaidIn,
+  worldBriefAsked,
   worldKitSchema,
   type WorldEarth,
   type WorldKit,
@@ -446,6 +460,8 @@ export const worldBriefWriteSchema = z.object({
   /** The Earth seed: the world is the real Earth, over the real places the brief names, else the named
    *  area; in a year, for a historical setting. */
   earth: earthChoiceSchema.optional(),
+  /** The player chose a map drawn from the seed: real places the setting names are not looked for. */
+  drawn: z.boolean().optional(),
   generationParameters: z.unknown().optional(),
   debugMode: z.boolean().optional(),
 });
@@ -463,6 +479,29 @@ export async function worldEarthFor(
   if (!where) return null;
   const middle = worldEarthCentre(data, kit.scale, where.lon, where.lat);
   return sampleWorldEarth(data, { ...middle, scale: kit.scale, area: where.area, year: choice.year });
+}
+/** A brief on the real Earth when the player's own words put the game in a real place and it has no map yet that names
+ *  its places (shared world/earth-asked.ts); else the same brief. */
+export async function worldBriefOnEarth(
+  kit: WorldKit,
+  brief: WorldBrief,
+  words: { setting: string; more?: string },
+): Promise<WorldBrief> {
+  if (brief.earth || kit.scale === "sector") return brief;
+  const asked = worldEarthAsked(
+    await loadWorldEarthData(),
+    kit,
+    [words.setting, words.more].filter(Boolean).join("\n"),
+  );
+  if (!asked) return brief;
+  const placed = worldBriefAsked(kit, brief, asked, words.setting);
+  const earth = await worldEarthFor(kit, placed, { year: asked.year }, [asked.name]);
+  return earth ? withWorldEarth(placed, earth) : brief;
+}
+/** The kit with the money of the real country and time its game is in, where it was written in dollars. */
+export async function worldKitPaidOnEarth(kit: WorldKit, brief: WorldBrief): Promise<WorldKit> {
+  if (!brief.earth || !kit.money) return kit;
+  return worldKitPaidIn(kit, worldEarthCountry(await loadWorldEarthData(), brief), brief.earth.year);
 }
 export async function readWorldEarth(input: z.infer<typeof worldEarthSchema>) {
   const earth = await worldEarthFor(input.kit, input.brief ?? null, input, input.names ?? []);

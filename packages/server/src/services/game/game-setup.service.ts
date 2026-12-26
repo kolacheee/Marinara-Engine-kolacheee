@@ -77,7 +77,7 @@ import { validationDetails } from "../../middleware/error-handler.js";
 import { isOverworldGamesEnabled, getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
 import { normalizeStoryboardKeyframeCount } from "./game-storyboards.js";
 import { getCustomAgentImportPolicy } from "../agents/custom-agent-import-policy.service.js";
-import { createWorldWriting } from "./world-writing.service.js";
+import { createWorldWriting, worldBriefOnEarth, worldKitPaidOnEarth } from "./world-writing.service.js";
 import { createOverworld } from "./overworld.service.js";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { createGamePlaces } from "./game-map.service.js";
@@ -656,6 +656,17 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     if (!newWorld.ok) return rejectGenerationOutput(reply, 400, { error: newWorld.error, code: newWorld.code });
     const { gameWorld, snapshot: sentSnapshot, story: gameStory } = newWorld;
     if (newWorld.worldKit) parsedCreateGameInput.setupConfig.worldKit = newWorld.worldKit;
+    // A game in a real city is on the real map of it, and pays in its money (shared world/earth-asked.ts). A world whose
+    // places were written stays on the map the player saw them on.
+    const asSet = parsedCreateGameInput.setupConfig;
+    if (asSet.worldKit && gameWorld && !sentSnapshot && !gameStory && !gameWorld.edits) {
+      if (!gameWorld.brief.places.length)
+        gameWorld.brief = await worldBriefOnEarth(asSet.worldKit, gameWorld.brief, {
+          setting: asSet.setting ?? "",
+          more: [asSet.playerGoals, preferences].filter(Boolean).join("\n"),
+        });
+      asSet.worldKit = await worldKitPaidOnEarth(asSet.worldKit, gameWorld.brief);
+    }
     // A story set in October starts in October: its map, its weather and its festivals (calendar.ts).
     if (parsedCreateGameInput.setupConfig.worldKit && gameWorld && !sentSnapshot)
       parsedCreateGameInput.setupConfig.worldKit = worldKitStarted(

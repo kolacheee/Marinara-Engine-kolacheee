@@ -61,6 +61,8 @@ export interface WorldDraft {
   /** The Earth seed: the world is the real Earth, around the brief's real places or the named area, in a
    *  year for a historical setting. Absent for a world drawn from the seed. */
   earth?: { area?: string; year?: number };
+  /** The player chose the drawn map: a real city in the setting's words doesn't change it to the real Earth. */
+  drawn?: true;
   /** The hand edits (worldgen W9c) of a world read from a file, and the seed, grounding and brief they
    *  were made for: kept while those stay as they are and the edits fit them. */
   edits?: WorldEdits;
@@ -370,10 +372,13 @@ export function GameSetupWorldChooser({
         canonEvents: draft!.canonEvents ?? [],
         canonMore: draft!.canonMore ?? {},
         grounding: draft!.grounding,
-        ...(draft!.earth ? { earth: draft!.earth } : {}),
+        ...(draft!.earth ? { earth: draft!.earth } : draft!.drawn ? { drawn: true } : {}),
       },
       (value, into) => {
         into.brief = value.brief;
+        // the setting names a real place: its map is the real one
+        const { earth } = value.brief;
+        if (earth && !into.earth) into.earth = earth.year === undefined ? {} : { year: earth.year };
       },
       (value) =>
         value.earthMissing
@@ -400,8 +405,11 @@ export function GameSetupWorldChooser({
     );
   const setEarth = (on: boolean) =>
     edit((next) => {
-      if (on) next.earth = next.earth ?? {};
-      else {
+      if (on) {
+        next.earth = next.earth ?? {};
+        delete next.drawn;
+      } else {
+        next.drawn = true;
         delete next.earth;
         if (next.brief) delete next.brief.earth;
       }
