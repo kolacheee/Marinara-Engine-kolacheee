@@ -6,6 +6,24 @@
 import { formatRulesetCheckValue, type RulesetDefinition } from "@marinara-engine/shared";
 import type { TFunction } from "i18next";
 
+/** The dice a check is thrown with, for the dice picker: Fate's are three-sided ones less two each. */
+export function rulesetCheckDice(definition: RulesetDefinition): Array<{ notation: string; called: string }> {
+  const resolution = definition.resolution;
+  if ("dice" in resolution && !Array.isArray(resolution.dice)) {
+    const { count, sides } = resolution.dice;
+    const faces = "faces" in resolution.dice ? resolution.dice.faces : undefined;
+    if (faces?.join() === "-1,0,1") return [{ notation: `${count}d3-${count * 2}`, called: `${count}dF` }];
+    if (faces) return [];
+    const notation = count === 1 ? `d${sides}` : `${count}d${sides}`;
+    return [{ notation, called: notation }];
+  }
+  if ("die" in resolution && resolution.die) {
+    const sides = typeof resolution.die === "number" ? resolution.die : resolution.die.sides;
+    return [{ notation: `d${sides}`, called: `d${sides}` }];
+  }
+  return [];
+}
+
 /**
  * One check number, spelled the way its resolution kind means it: a modifier added to the dice
  * ("+5"), or how many dice are thrown ("5 dice").

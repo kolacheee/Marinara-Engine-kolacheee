@@ -69,7 +69,9 @@ export function AnimatedSkillCheckResult({
               ? "ui.dice.animatedskillcheckresult.difficultyDice"
               : result.resolution === "successes"
                 ? "ui.dice.animatedskillcheckresult.successesLabel"
-                : "ui.dice.animatedskillcheckresult.dc",
+                : result.faces
+                  ? "ui.dice.animatedskillcheckresult.against"
+                  : "ui.dice.animatedskillcheckresult.dc",
           )}{" "}
           {result.dc}
           {eachDie}
@@ -233,7 +235,12 @@ export function AnimatedSkillCheckResult({
                     result.usedRoll === result.rolls[0] &&
                     result.total === result.usedRoll + result.modifier
                   ? localizeUi("ui.dice.animatedskillcheckresult.rolledValue1", { value1: result.usedRoll })
-                  : localizeUi("ui.dice.animatedskillcheckresult.resultValue1", { value1: result.total })}
+                  : result.faces && result.total > result.dc
+                    ? localizeUi("ui.dice.animatedskillcheckresult.wonBy", {
+                        total: result.total,
+                        by: result.total - result.dc,
+                      })
+                    : localizeUi("ui.dice.animatedskillcheckresult.resultValue1", { value1: result.total })}
         </span>
         <strong>{label}</strong>
       </div>

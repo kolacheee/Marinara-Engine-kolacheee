@@ -147,17 +147,23 @@ export function GameHudBar({
                 onClick={() => menu.open("status", member.id)}
                 aria-label={[
                   member.name,
-                  ...bars.map((bar) => `${bar.label ?? t(`game.menu.bar.${bar.kind}`)} ${bar.value}/${bar.max}`),
+                  ...bars.map(
+                    (bar) =>
+                      `${bar.label ?? t(`game.menu.bar.${bar.kind}`)} ${bar.open ? bar.value : `${bar.value}/${bar.max}`}`,
+                  ),
                 ].join(", ")}
               >
                 <MemberPortrait member={member} sheet={sheets?.[index]} />
                 <span aria-hidden="true">
                   <b>{member.name}</b>
-                  {bars.slice(0, 2).map((bar) => (
-                    <i key={bar.label ?? bar.kind} title={bar.label} className={`is-${bar.kind}`}>
-                      <i style={{ width: `${bar.max > 0 ? Math.min(100, (bar.value / bar.max) * 100) : 0}%` }} />
-                    </i>
-                  ))}
+                  {bars
+                    .filter((bar) => !bar.open)
+                    .slice(0, 2)
+                    .map((bar) => (
+                      <i key={bar.label ?? bar.kind} title={bar.label} className={`is-${bar.kind}`}>
+                        <i style={{ width: `${bar.max > 0 ? Math.min(100, (bar.value / bar.max) * 100) : 0}%` }} />
+                      </i>
+                    ))}
                 </span>
               </button>
             </li>

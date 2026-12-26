@@ -176,7 +176,7 @@ export function MemberPage({
           <>
             <div className="gm-pair">
               <section className="gm-window">
-                <h3>{t("game.menu.attributes")}</h3>
+                <h3>{t(ofRuleset?.inWords ? "game.menu.inWords" : "game.menu.attributes")}</h3>
                 {classic ??
                   (attributes.length ? (
                     <ul className="gm-rows">

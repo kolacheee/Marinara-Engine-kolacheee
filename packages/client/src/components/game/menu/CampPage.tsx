@@ -96,8 +96,9 @@ export function CampPage({
   }, [game, held, overworld?.recipes, stacks]);
   const effects = useMemo(() => worldGoodsEffects(game), [game]);
   const canRoam = game.kit.scale !== "sector";
-  const metadata = chat?.metadata as { gameSetupConfig?: { marinaraClasses?: boolean } } | undefined;
-  const classic = metadata?.gameSetupConfig?.marinaraClasses === true;
+  const metadata = chat?.metadata as
+    { gameSetupConfig?: { marinaraClasses?: boolean }; gameRuleset?: unknown } | undefined;
+  const classic = metadata?.gameSetupConfig?.marinaraClasses === true && metadata.gameRuleset == null;
   const restOut = (overworld?.supplies ?? [])
     .filter((supply) => supply.held === 0 && (supply.use === "rest" || supply.use === "day"))
     .map((supply) => supply.label);

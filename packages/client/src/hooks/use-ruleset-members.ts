@@ -17,8 +17,10 @@ import { useRulesetDefinitionText } from "./use-ruleset-text";
 /** What the game menu and the bars on the map say of a member whose numbers a ruleset's sheet keeps. */
 export interface RulesetMember {
   /** Their health first, then what else the sheet fills and spends. */
-  bars: Array<{ kind: "hp" | "mp" | "st"; label: string; value: number; max: number }>;
+  bars: Array<{ kind: "hp" | "mp" | "st"; label: string; value: number; max: number; open?: boolean }>;
   attributes: Array<{ name: string; value: string }>;
+  /** The attributes are words that say who they are: the sheet has no numbers of that kind. */
+  inWords?: boolean;
   level?: number;
 }
 
@@ -74,19 +76,34 @@ export function useRulesetMembers(): ((stored: Record<string, unknown> | undefin
         ...live.tracks
           .filter((one) => one.id !== healthId && one.max > 0)
           .filter((one) => !health || one.max > 20 || one.value !== (one.start ?? one.min))
-          .map((one) => ({ label: labelOf(one.id), value: one.value, max: one.max })),
-      ].slice(0, 5);
+          .map((one) => ({
+            label: labelOf(one.id),
+            value: one.value,
+            max: one.max,
+            // Fate points start at three and may never reach their ninety-nine: they have no bar.
+            open: one.max >= 50 && Math.max(1, one.start ?? one.min) * 10 < one.max && one.value * 4 < one.max,
+          })),
+      ].slice(0, 6);
       return {
-        bars: bars.map(({ label, value, max }, index) => ({
+        bars: bars.map(({ label, value, max, ...bar }, index) => ({
           kind: KINDS[Math.min(index, 2)]!,
           label: text(label),
           value,
           max,
+          ...("open" in bar && bar.open ? { open: true } : {}),
         })),
-        attributes: definition.sheet.abilities.map((ability) => ({
-          name: text(ability.label),
-          value: String(evaluated.abilityScores[ability.id] ?? ability.default),
-        })),
+        ...(definition.sheet.abilities.length ? {} : { inWords: true }),
+        attributes: definition.sheet.abilities.length
+          ? definition.sheet.abilities.map((ability) => ({
+              name: text(ability.label),
+              value: String(evaluated.abilityScores[ability.id] ?? ability.default),
+            }))
+          : definition.sheet.fields.flatMap((field) => {
+              const value = build.fields[field.id];
+              return (field.type === "text" || field.type === "longtext") && typeof value === "string" && value.trim()
+                ? [{ name: text(field.label), value: value.trim() }]
+                : [];
+            }),
         ...(level === null ? {} : { level }),
       };
     },
