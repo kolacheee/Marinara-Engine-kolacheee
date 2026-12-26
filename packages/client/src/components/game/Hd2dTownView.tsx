@@ -30,6 +30,7 @@ import {
   dungeonSetForPlace,
   worldCityQuarters,
   worldKitArtFamily,
+  worldInteriorByHand,
   worldTownPeoples,
   worldTownTones,
   worldPlaceMap,
@@ -97,6 +98,8 @@ interface Hd2dTownViewProps {
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<OverworldClockHandle | null>;
   onLeave: () => void;
+  /** Sends a player turn: the party came to a spot its story waits at. */
+  onSendTurn?: (text: string) => void;
 }
 
 /** The town's textures, sprites and models (public/hd2d, fork only). */
@@ -271,6 +274,7 @@ export function Hd2dTownView({
   weatherEffects = true,
   handleRef,
   onLeave,
+  onSendTurn,
 }: Hd2dTownViewProps) {
   const { t } = useSettingWords();
   const { data: town } = useTown(chatId, turnKey, true);
@@ -693,6 +697,11 @@ export function Hd2dTownView({
           canTalk: () => live.current.canWalk,
           debug: true,
           pieces: live.current.town?.pieces,
+          roomsByHand: (door) => {
+            const building = placingRef.current?.byKey.get(door);
+            const town = live.current.town;
+            return building && town ? worldInteriorByHand(game, town, building) : null;
+          },
           onWhere: (next) => setWhere(next),
           onExit: () => {
             removeStoredValue(withinKey(chatId));
@@ -973,6 +982,7 @@ export function Hd2dTownView({
         addMinutes(minutes);
       }
       movingRef.current = step > 0.05;
+      reachSpot.current();
       moved += step;
       if (moved > 0.5 && Date.now() - lastSave > SAVE_EVERY_MS) {
         lastSave = Date.now();
@@ -982,6 +992,34 @@ export function Hd2dTownView({
     }, 500);
     return () => window.clearInterval(timer);
   }, [ready, keepSpot, addMinutes]);
+
+  // A spot the story waits at: come near it and the story goes on there and then, once each time the party walks up.
+  const atSpots = useRef<Set<string> | null>(null);
+  const reachSpot = useRef(() => {});
+  reachSpot.current = () => {
+    const here = inside ? null : apiRef.current?.view();
+    if (!here || !town?.storySpots) return;
+    const near = town.storySpots.filter((spot) => Math.hypot(here.x - spot.x - 0.5, here.y - spot.y - 0.5) <= spot.near + 0.5);
+    const before = atSpots.current;
+    // (waits until the turn being told is done)
+    if (!canWalk || visitMutation.isPending) return;
+    atSpots.current = new Set(near.map((spot) => `${spot.x},${spot.y}`));
+    const spot = near.find((each) => !before?.has(`${each.x},${each.y}`));
+    if (!spot) return;
+    const walked = walkedRef.current;
+    walkedRef.current = 0;
+    keepSpot();
+    visitMutation.mutate(
+      {
+        chatId,
+        to: WORLD_TOWN_SPOT,
+        label: where?.where ? `a spot out in the streets (${where.where})`.slice(0, 120) : "a spot out in the streets",
+        walked,
+        spot: { x: spot.x, y: spot.y },
+      },
+      { onSuccess: () => onSendTurn?.(t("game.town3d.spotTurn")) },
+    );
+  };
 
   // What the party has here: its houses, and the cart and stall it keeps on the square.
   const stall = (town?.homes ?? []).find((home) => home.kind === "stall");

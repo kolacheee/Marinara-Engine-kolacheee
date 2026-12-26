@@ -1552,6 +1552,8 @@ export function useOverworldRoam() {
 
 /** The town the party is in, where in it the party stands, and the visit its next turn tells. */
 export type TownState = WorldTown & {
+  /** Where the story waits for the party in the 3D town's streets (never what waits). */
+  storySpots?: Array<{ x: number; y: number; near: number }>;
   at: string;
   visit: WorldTownVisit | null;
   /** HD-2D towns (fork): the town's plan as first seen, and its chronicle drawn over it (older servers: none). */
@@ -1681,7 +1683,7 @@ export function useTownVisit() {
   return useMutation({
     // HD-2D towns (fork): `walked` (3D town cells since the last visit) and, for a building the world never
     // named (to "spot"), its words.
-    mutationFn: (data: { chatId: string; to: string; label?: string; walked?: number }) =>
+    mutationFn: (data: { chatId: string; to: string; label?: string; walked?: number; spot?: { x: number; y: number } }) =>
       api.post<{
         visit: WorldTownVisit;
         at: string;
@@ -1694,6 +1696,8 @@ export function useTownVisit() {
         to: data.to,
         ...(data.label ? { label: data.label } : {}),
         ...(data.walked !== undefined ? { walked: data.walked } : {}),
+        // a spot the story waits at
+        ...(data.spot ? { at: data.spot } : {}),
       }),
     // The party is where it walked at once, so the town never shows it back where it set out.
     onSuccess: (res, variables) => {

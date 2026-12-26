@@ -193,5 +193,7 @@ export function makeDressing(h, kit) {
       for (let x = q.x0; x + nw - 1 <= q.x1; x++) for (let y = q.y0; y + nd - 1 <= q.y1; y++) { let s = 0; for (let a = 0; a < nw; a++) for (let b = 0; b < nd; b++) { const c = clear(x + a, y + b); s += c === 0 ? 1 : c === 1 ? -.6 : -30; } s -= .25 * Math.hypot(x + nw / 2 - (q.x0 + q.x1 + 1) / 2, y + nd / 2 - (q.y0 + q.y1 + 1) / 2); if (s > bs) { bs = s; best = [x + nw / 2, y + nd / 2]; } }
       if (!best || bs < 0) continue; const R = (v) => Math.round(v * 4) / 4, rw = R(W), rd = R(D), k2 = hash(seed, i, 9), m = poor ? rushes(rw, rd) : name === 'eastern' && k === 'bed' ? tatami(rw, rd) : rug(name, k2, rw, rd);
       const p = flat(rw, rd, m, best[0], .012, zOf(best[1]), g); p.rotation.x = -Math.PI / 2; if (!poor) { const e = box(rw, .01, rd, plain(0x2a201a, { rough: 1 }), best[0], .005, zOf(best[1]), g); e.castShadow = false; } } }
-  return { walls, windowIn, lightPool, floors, panelled, kindOf };
+  /** The rugs a maker put down (rooms-by-hand.js), each over its own cells. */
+  function rugs(list, seed, zOf, g) { list.forEach((q, i) => { const w = q.w - .16, d = q.h - .16, p = flat(w, d, rug(name, hash(seed, i, 9), w, d), q.x + q.w / 2, .012, zOf(q.y + q.h / 2), g); p.rotation.x = -Math.PI / 2; }); }
+  return { walls, windowIn, lightPool, floors, rugs, panelled, kindOf };
 }

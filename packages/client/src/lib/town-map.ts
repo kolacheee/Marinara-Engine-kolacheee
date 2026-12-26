@@ -27,6 +27,10 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
   let turn = 0;
   let picked: string | null = null;
   let doors = new Map<string, string>();
+  let marks: ReadonlyArray<{ x: number; y: number; name: string }> = [];
+  let names: Array<{ key: string; name: string }> = [];
+  const label = (api: Hd2dTownApi) =>
+    api.setNames([...names, ...marks.map(({ x, y, name }) => ({ name, at: [x, y] as const }))]);
   if (getComputedStyle(host).position === "static") host.style.position = "relative";
 
   const show: CapabilityTownMap["show"] = async (data, look = {}) => {
@@ -42,11 +46,10 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
     const settle = (api: Hd2dTownApi) => {
       const index = indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
       doors = indexLib.placeWorldTown(index, town).byWorld;
-      api.setNames(
-        town.buildings.flatMap(({ id, kind, name }) =>
-          name && kind !== "home" && doors.has(id) ? [{ key: doors.get(id)!, name }] : [],
-        ),
+      names = town.buildings.flatMap(({ id, kind, name }) =>
+        name && kind !== "home" && doors.has(id) ? [{ key: doors.get(id)!, name }] : [],
       );
+      label(api);
     };
     await assets.assetPacksReady();
     if (closed || mine !== turn) return false;
@@ -115,6 +118,10 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
     doorOf: (building) => doors.get(building) ?? null,
     setPieces(next) {
       shown?.api.setPieces([...next]);
+    },
+    setMarks(next) {
+      marks = [...next];
+      if (shown) label(shown.api);
     },
     async ownPieces() {
       await assets.assetPacksReady();

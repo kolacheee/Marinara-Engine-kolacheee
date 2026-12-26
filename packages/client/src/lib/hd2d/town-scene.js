@@ -36,6 +36,7 @@ import { has3dFolk, townFolk } from './folk3d/town-folk.js';
 import { pastimes } from './folk3d/pastimes.js';
 import { blockAt, roundOf, stayAt } from './rounds.js';
 import { peopleIndoors } from './indoors.js';
+import { planByHand } from './rooms-by-hand.js';
 import { rigNormals } from './folk3d/folk.js';
 import { figurePlane, PARTY_FIGURES, markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 import { crowdOf, standing, KID_SCALE, PX, CELL_W, CELL_H } from './people.js';
@@ -1993,8 +1994,8 @@ function edDraw() {
   if (!at) { if (edBox) edBox.visible = false; } else { edBox ??= (() => { const b = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0xffd36a, depthTest: false, transparent: true, fog: false, toneMapped: false })); b.renderOrder = 999; MS.add(b); return b; })();
     let hi = 1; for (let y = 0; y < shown.d; y++) for (let x = 0; x < shown.w; x++) { const cx = Math.floor(at.x) + x, cy = Math.floor(at.z) + y; if (cx < MW && cy < MH) hi = Math.max(hi, at.W.top(cx, cy) || (at.W.greatCells.has(at.W.I(cx, cy)) ? 4 : 0)); }
     edBox.visible = true; edBox.scale.set(shown.w + .1, hi, shown.d + .1); edBox.position.set(shown.x + shown.w / 2 - AC.x * MW, at.W.hAt(at.x, at.z) + at.yo + hi / 2, shown.y + shown.d / 2 - AC.y * MH); }
-  for (const n of edNames) { const b = boundsOf(n.key), m = b && mapAt(b.x + b.w / 2 - AC.x * MW, b.y + b.d / 2 - AC.y * MH); if (!m) { n.el.hidden = true; continue; }
-    const v = new THREE.Vector3(b.x + b.w / 2 - AC.x * MW, m.W.hAt(m.x, m.z) + m.yo + 2.6, b.y + b.d / 2 - AC.y * MH).project(cam); n.el.hidden = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1; n.el.style.left = (v.x + 1) * 50 + '%'; n.el.style.top = (1 - v.y) * 50 + '%'; } }
+  for (const n of edNames) { const b = n.at ? { x: n.at[0], y: n.at[1], w: 1, d: 1 } : boundsOf(n.key), m = b && mapAt(b.x + b.w / 2 - AC.x * MW, b.y + b.d / 2 - AC.y * MH); if (!m) { n.el.hidden = true; continue; }
+    const v = new THREE.Vector3(b.x + b.w / 2 - AC.x * MW, m.W.hAt(m.x, m.z) + m.yo + (n.at ? .9 : 2.6), b.y + b.d / 2 - AC.y * MH).project(cam); n.el.hidden = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1; n.el.style.left = (v.x + 1) * 50 + '%'; n.el.style.top = (1 - v.y) * 50 + '%'; } }
 function dispose(W) { W.figures?.forEach(dropFigure); W.guests?.forEach(dropFigure); W.guests = null; W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose?.(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
@@ -2457,9 +2458,9 @@ function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNam
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
-  const v = roomsAt(h) ?? venueAt(h), pl = v ? planVenue(v, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
-  { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
-  if (pl && opts.kit && !v) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
+  const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v ? planVenue(v, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
+  { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
+  if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
@@ -2514,7 +2515,7 @@ const api = {
   setPieces(list) { pieces = [...(list || [])]; const draw = () => { for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressPieces(W); }; draw(); void readPieces().then((more) => { if (more && !disposed) draw(); }); },
   /** For a maker (opts.editor): the building framed (its door key), and names over buildings ([{ key, name }]). */
   setPicked(key) { edKey = key || null; },
-  setNames(list) { for (const n of edNames) n.el.remove(); edNames = (list || []).map(({ key, name }) => { const el = document.createElement('div'); el.dataset.h2 = 'name'; el.textContent = name; el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);pointer-events:none;padding:1px 6px;border-radius:4px;background:rgba(20,16,12,.78);color:#ffe9b8;font-size:12px;white-space:nowrap'; host.append(el); return { key, el }; }); },
+  setNames(list) { for (const n of edNames) n.el.remove(); edNames = (list || []).map(({ key, name, at }) => { const el = document.createElement('div'); el.dataset.h2 = 'name'; el.textContent = name; el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);pointer-events:none;padding:1px 6px;border-radius:4px;background:rgba(20,16,12,.78);color:#ffe9b8;font-size:12px;white-space:nowrap'; if (at) { el.style.background = '#ffd75a'; el.style.color = '#1d1a17'; el.style.fontWeight = '700'; } host.append(el); return { key, at, el }; }); },
   /** The camera over a building (its door key) or a town-wide spot. False when the town has none there. */
   lookAt(to, y) { const b = typeof to === 'string' ? boundsOf(to) : { x: to, y, w: 0, d: 0 }; if (!b || !world) return false; const X = b.x + b.w / 2, Y = b.y + b.d / 2, cell = cellAtG(Math.floor(X / MW), Math.floor(Y / MH)); if (cell < 0) return false;
     if (MULTI() && cell !== S.tcell) { S.tcell = cell; load([Math.floor(X % MW), Math.floor(Y % MH)]); return true; } world.lead.pos.set(X - AC.x * MW, Y - AC.y * MH); world.lead.queue = []; tick(0, true); cam.position.copy(camGoal()); return true; },

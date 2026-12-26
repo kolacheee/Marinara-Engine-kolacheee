@@ -1,9 +1,9 @@
 /**
  * Story events on map cells (map editor item 4, design-pf-map-events.md draft 2):
  *
- *   - A step event names a cell of a settlement's town or of a place's hand-made map; the story's check
- *     refuses a cell the party cannot walk onto: outside, not reached from the square or the map's entry,
- *     on a free lot (the story may build there), or of a place with no hand-made map.
+ *   - A step event names a spot of a settlement's 3D town, come near, or a cell of a place's hand-made map; the
+ *     story's check refuses a cell of a map the party cannot walk onto: outside, not reached from the map's entry,
+ *     or of a place with no hand-made map.
  *   - It trips when this turn's walk went over its cell (the end cell included), under its conditions:
  *     once, or each turn the walk goes over it when it repeats, at most once a turn. A cell of another
  *     town or map with the same numbers is not it.
@@ -18,12 +18,13 @@ import {
   checkWorldBrief,
   compileGameWorld,
   parseWorldKit,
+  readStoryLedger,
+  storyState,
   storyStepIssue,
+  storyTownSpots,
   storyTurn,
   worldEditsVersioned,
   worldPlaceMap,
-  worldTown,
-  worldTownReach,
   type GameWorld,
   type StoryScriptInput,
   type StoryTurnWorld,
@@ -81,30 +82,11 @@ const edits: WorldEdits = worldEditsVersioned({
 const game: GameWorld = { ...base, edits, world: compileGameWorld({ ...base, edits }) };
 assert.ok(worldPlaceMap(game, site.id), "the site has its map");
 
-// A town cell the walk from the square reaches, one it does not, and one on a free lot.
-const town = worldTown(game, ashford.id)!;
-const reach = worldTownReach(town);
-const cellOf = (at: number) => ({ x: at % town.width, y: Math.floor(at / town.width) });
-const onLot = (x: number, y: number) =>
-  town.lots.some((lot) => x >= lot.x && y >= lot.y && x < lot.x + lot.w && y < lot.y + lot.h);
-const street = cellOf([...reach].find((at) => !onLot(at % town.width, Math.floor(at / town.width)))!);
-const building = town.buildings[0]!;
-const freeLot = town.lots.find(
-  (lot) =>
-    !town.buildings.some(
-      (each) => each.x < lot.x + lot.w && lot.x < each.x + each.w && each.y < lot.y + lot.h && lot.y < each.y + each.h,
-    ) && reach.has(lot.y * town.width + lot.x),
-);
+// A spot in a town's streets, in cells of its 3D town.
+const street = { x: 41, y: 37 };
 
 // ── The check ──
-assert.equal(storyStepIssue(game, { place: ashford.id, ...street }), null, "a street cell");
-assert.match(
-  storyStepIssue(game, { place: ashford.id, x: building.x, y: building.y })!,
-  /not ground a walk from the square reaches/,
-);
-assert.match(storyStepIssue(game, { place: ashford.id, x: town.width, y: 0 })!, /is outside Ashford/);
-assert.ok(freeLot, "a free lot to test");
-assert.match(storyStepIssue(game, { place: ashford.id, x: freeLot!.x, y: freeLot!.y })!, /free lot/);
+assert.equal(storyStepIssue(game, { place: ashford.id, ...street }), null, "a spot in a town");
 assert.equal(storyStepIssue(game, { place: site.id, x: 2, y: 3 }), null, "a floor cell of the hand-made map");
 assert.match(storyStepIssue(game, { place: site.id, x: 8, y: 3 })!, /not floor a walk from its entry reaches/);
 assert.match(storyStepIssue(game, { place: site.id, x: 6, y: 3 })!, /not floor/, "a wall");
@@ -195,6 +177,18 @@ assert.deepEqual(gate1.tripped, ["gate"]);
 const gate2 = turnOf([`${gate1.prepend}\n\nOn.`], [{ place: ashford.id, ...street }]);
 assert.deepEqual(gate2.tripped, ["gate"], "again on a later walk");
 assert.deepEqual(turnOf([`${gate1.prepend}\n\nOn.`], []).tripped, [], "not on a turn with no walk over it");
+assert.deepEqual(
+  turnOf([], [{ place: ashford.id, x: street.x + 1, y: street.y + 1 }]).tripped,
+  ["gate"],
+  "a town's spot is come near, not trodden on",
+);
+assert.deepEqual(turnOf([], [{ place: ashford.id, x: street.x + 3, y: street.y }]).tripped, []);
+
+// Where the story waits in a town's streets, for the player's 3D view to watch: never while its conditions fail.
+const spots = (replies: string[]) => storyTownSpots(story, game, storyState(story, readStoryLedger(replies)), ashford.id);
+assert.deepEqual(spots([]), [{ ...street, near: 2 }]);
+assert.deepEqual(spots([`${gate1.prepend}\n\nOn.`]), [{ ...street, near: 2 }], "one that repeats waits again");
+assert.deepEqual(storyTownSpots(story, game, storyState(story, []), site.id), [{ x: 2, y: 3, near: 0 }]);
 
 // Hand edits that take the cell away are refused on save, naming the event (as any edits that break the story).
 const { editsStoryRefusal } = await import("../../packages/server/src/services/game/world-editor.service.js");

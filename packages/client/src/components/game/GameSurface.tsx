@@ -15728,6 +15728,7 @@ function GameSurfaceComponent({
                               partyWeather={view.partyWeather}
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
+                              onSendTurn={(text: string) => void handleSendGameTurn(text)}
                             />
                           ) : (
                             <WorldOverworld

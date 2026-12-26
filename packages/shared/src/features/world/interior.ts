@@ -206,6 +206,26 @@ export function worldInterior(game: GameWorld, town: WorldTown, buildingId: stri
   };
 }
 
+/** A building's rooms where a maker drew or furnished them, else null: a 3D town plans the others itself, from the
+ *  house they are in. */
+export function worldInteriorByHand(game: GameWorld, town: WorldTown, buildingId: string): WorldInterior | null {
+  const edit = game.edits?.interiors?.find(
+    (each) => each.settlement === town.settlementId && each.building === buildingId,
+  );
+  const rooms = edit && worldInterior(game, town, buildingId);
+  if (!rooms) return null;
+  // one that no longer fits its building is not applied
+  const kept =
+    edit.ground === undefined
+      ? rooms.furniture.length === edit.furniture.length &&
+        edit.furniture.every((piece, index) => {
+          const there = rooms.furniture[index];
+          return there?.kind === piece.kind && there.x === piece.x && there.y === piece.y;
+        })
+      : rooms.ground === edit.ground;
+  return kept ? rooms : null;
+}
+
 /** A building's furniture as laid out by hand. */
 export type WorldInteriorEdit = NonNullable<GameWorld["edits"]>["interiors"] extends Array<infer T> | undefined
   ? T

@@ -293,8 +293,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
     },
   );
 
-  // POST /:id/world/view {edits?, town?}: what the 3D map draws for the world with these edits, saved or not, or the 3D
-  // town of the settlement `town`.
+  // POST /:id/world/view {edits?, town?, building?}: what the 3D map draws for the world with these edits, saved or
+  // not, or the 3D town of the settlement `town`, or the rooms of its `building`.
   app.post<{ Params: { id: string } }>(
     "/:id/world/view",
     { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
@@ -302,8 +302,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       const world = await worldOr404(req.params.id, reply);
       if (!world) return;
       if (!worldMadeByThisGenerator(world.game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
-      const { edits, town } = (req.body ?? {}) as { edits?: unknown; town?: unknown };
-      const view = worldViewForEditor(world.game, edits, town, world.story);
+      const { edits, town, building } = (req.body ?? {}) as { edits?: unknown; town?: unknown; building?: unknown };
+      const view = worldViewForEditor(world.game, edits, town, world.story, building);
       return "refused" in view ? reply.status(400).send({ error: view.refused }) : view;
     },
   );

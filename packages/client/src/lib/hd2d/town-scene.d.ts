@@ -1,5 +1,5 @@
 // Types for the HD-2D town scene (town-scene.js, plain JavaScript ported from the prototype).
-import type { WorldTown, WorldTownStreets } from "@marinara-engine/shared";
+import type { WorldInterior, WorldTown, WorldTownStreets } from "@marinara-engine/shared";
 export interface Hd2dDoor {
   /** Town-wide key: "b<id>" a planned building, "p<plot>" a house, "gate", "other". */
   key: string;
@@ -74,6 +74,8 @@ export interface Hd2dTownOptions {
   pieces?: WorldTown["pieces"] | null;
   /** Buildings drawn from the player's asset packs because one was made for them by name: [door key, piece] (ownBuildings of town-index). */
   ownBuildings?: Iterable<readonly [string, string]> | null;
+  /** The rooms behind a door, by its key, where a maker drew or furnished them by hand. */
+  roomsByHand?: (door: string) => WorldInterior | null;
   /** The town lent to a world maker: a free camera, nobody walking, and a click says what it was on. */
   editor?: { onPick?: (at: Hd2dPicked) => void } | null;
   zoom?: number;
@@ -134,7 +136,7 @@ export interface Hd2dTownApi {
   setPieces(pieces: WorldTown["pieces"] | null): void;
   /** For a maker's view: the building framed, the names over buildings, the camera. */
   setPicked(key: string | null): void;
-  setNames(names: ReadonlyArray<{ key: string; name: string }>): void;
+  setNames(names: ReadonlyArray<{ key?: string; name: string; at?: readonly [number, number] }>): void;
   lookAt(to: string | number, y?: number): boolean;
   view(): { x: number; y: number; zoom: number } | null;
   setZoom(zoom: number): void;

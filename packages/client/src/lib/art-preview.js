@@ -121,6 +121,48 @@ export async function openArtPreviews() {
     to.drawImage(image, (w - image.width * k) / 2, (h - image.height * k) / 2, image.width * k, image.height * k);
   };
 
+  const eye = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+  /** A building's rooms as its maker drew them, seen from over the street with the near walls cut low. */
+  const drawRooms = async (canvas, { rooms, kit, angle = 0 }) => {
+    const [{ buildInterior }, { planByHand }, kits, models] = await Promise.all([
+      import("./hd2d/interior3d.js"),
+      import("./hd2d/rooms-by-hand.js"),
+      import("./hd2d/kits.js"),
+      import("./hd2d/models.js"),
+      (await import("./asset-packs.js")).assetPacksReady(),
+    ]);
+    const set = kits.interiorKitFor(kit?.family ?? undefined, kit?.id);
+    const wanted = [...(set ? kits.kitModels(set) : models.GLB_NAMES.filter((each) => !each.startsWith("kit_")))];
+    await models.preloadGLB(wanted.filter((each) => !models.HASGLB(each)));
+    if (closed) return false;
+    const plan = planByHand(rooms),
+      built = buildInterior(plan, { kit: set, day: true, shadows: true });
+    for (const [, level] of built.levels) {
+      level.g.visible = true;
+      // the back wall stands, unless it is looked at from behind
+      for (const each of level.cut)
+        if (each.low && (each.over || each.z > 0.01 || Math.cos(angle) < 0.6)) [each.full.visible, each.low.visible] = [false, true];
+    }
+    const { width: w, height: h } = canvas,
+      mid = new THREE.Vector3(plan.Wi / 2, 0.4, plan.Di / 2);
+    eye.aspect = w / h;
+    const reach = Math.max(plan.Di * 0.8 + 1.6, (plan.Wi + 1.4) / 2 / eye.aspect) / Math.tan((eye.fov * Math.PI) / 360) + plan.Di * 0.25;
+    eye.position.set(mid.x + Math.sin(angle) * reach * 0.55, mid.y + reach * 0.83, mid.z + Math.cos(angle) * reach * 0.55);
+    eye.lookAt(mid);
+    eye.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    for (const wait of [0, 300]) {
+      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+      if (closed) break;
+      renderer.render(built.scene, eye);
+      const to = canvas.getContext("2d");
+      to.clearRect(0, 0, w, h);
+      to.drawImage(renderer.domElement, 0, 0);
+    }
+    built.scene.traverse((each) => each.geometry?.dispose?.());
+    return !closed;
+  };
+
   const draw = async (canvas, { key, data, angle = 0.6, ...piece }) => {
     const read = readAssetKey(key);
     if (!read || closed) return false;
@@ -159,13 +201,13 @@ export async function openArtPreviews() {
     drawing = true;
     await Promise.resolve();
     while (asked.length) {
-      const own = asked.findIndex(({ piece }) => piece.data);
+      const own = asked.findIndex(({ piece }) => piece.data || piece.rooms);
       const [{ canvas, piece, done }] = asked.splice(Math.max(0, own), 1);
       // (a picture scrolled or clicked away before its turn is never drawn)
       done(
         canvas.isConnected === false
           ? false
-          : await draw(canvas, piece).catch((error) => {
+          : await (piece.rooms ? drawRooms : draw)(canvas, piece).catch((error) => {
               console.warn("[art preview]", piece?.key, error);
               return false;
             }),
@@ -184,6 +226,11 @@ export async function openArtPreviews() {
     draw: (canvas, piece) =>
       new Promise((done) => {
         asked.push({ canvas, piece, done });
+        void work();
+      }),
+    drawRooms: (canvas, look) =>
+      new Promise((done) => {
+        asked.push({ canvas, piece: look, done });
         void work();
       }),
     check: (pack) => {

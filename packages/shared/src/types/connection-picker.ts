@@ -59,6 +59,8 @@ export interface CapabilityTownMap {
   doorOf(building: string): string | null;
   /** Draws the pieces put down (a town edit's `pieces`), without building the town again. */
   setPieces(pieces: ReadonlyArray<{ piece: string; x: number; y: number; turn?: number }>): void;
+  /** Labels at spots of the town: where a story's events wait. */
+  setMarks(marks: ReadonlyArray<{ x: number; y: number; name: string }>): void;
   /** The new pieces of the player's asset packs, to put down beside the Engine's own props. */
   ownPieces(): Promise<Array<{ piece: string; label: string }>>;
   pause(on: boolean): void;
@@ -74,6 +76,9 @@ export interface CapabilityArtPreviews {
   /** Draws a piece onto an HTML canvas at its own size: the Engine's own, or `data` (a pack file's data URL) with its `turn`. `angle` turns it for a look
    *  all round, in radians. False when there is nothing to show, as for the Engine's own buildings, which are drawn on their streets. */
   draw(canvas: unknown, piece: { key: string; data?: string; turn?: number; angle?: number }): Promise<boolean>;
+  /** Draws a building's rooms as a maker drew or furnished them (`rooms` of POST .../world/view with a `town` and a
+   *  `building`, `kit` of its `data`), in 3D as the town shows them. `angle` turns the view, in radians. */
+  drawRooms(canvas: unknown, look: { rooms: unknown; kit?: { id: string; family: string | null }; angle?: number }): Promise<boolean>;
   /** The check a pack passes before the Engine keeps it. */
   check(pack: unknown): { ok: true; notes: string[] } | { ok: false; issues: string[] };
   /** Reads the packs in use again, after one was saved or the stack changed. */

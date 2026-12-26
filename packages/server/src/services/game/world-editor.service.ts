@@ -30,6 +30,7 @@ import {
   WORLD_FURNITURE,
   layOutInterior,
   worldBuildingHasRooms,
+  worldInteriorByHand,
   worldTownBase,
 } from "@marinara-engine/shared";
 
@@ -87,8 +88,15 @@ function editedWorld(game: GameWorld, input: unknown): GameWorld | { refused: st
 }
 
 /** What the 3D map draws for a world with these edits, saved or not, and the places its maker has made or changed; with
- *  a `town`, what the 3D town draws of that settlement instead. */
-export function worldViewForEditor(game: GameWorld, input: unknown, town?: unknown, story?: StoryScript | null) {
+ *  a `town`, what the 3D town draws of that settlement instead; with one of its buildings too (`building`), its rooms:
+ *  as the world lays them out and as these edits have them. */
+export function worldViewForEditor(
+  game: GameWorld,
+  input: unknown,
+  town?: unknown,
+  story?: StoryScript | null,
+  building?: unknown,
+) {
   const edited = editedWorld(game, input);
   if ("refused" in edited) return edited;
   if (town == null) {
@@ -103,6 +111,13 @@ export function worldViewForEditor(game: GameWorld, input: unknown, town?: unkno
   const laidOut = place && worldTown(edited, place.id);
   const spec = place && worldTownHd2dSpec(edited, place.id);
   if (!place || !laidOut || !spec) return { refused: "No such settlement in this world." };
+  const kit = { id: edited.kit.id, family: worldKitArtFamily(edited.kit) ?? null };
+  if (building != null) {
+    const inTown = laidOut.buildings.find((each) => each.id === building);
+    if (!inTown || !worldBuildingHasRooms(edited, inTown)) return { refused: "This building has no rooms." };
+    const { seats: _seats, ...plain } = layOutInterior(edited, laidOut, inTown);
+    return { data: { kit }, laidOut: plain, rooms: worldInteriorByHand(edited, laidOut, inTown.id) };
+  }
   const { people: _people, homeOf: _homeOf, workOf: _workOf, ...drawn } = laidOut;
   const held = story && storySeasonAt(story, undefined, edited, place.id, 0);
   return {
@@ -111,14 +126,22 @@ export function worldViewForEditor(game: GameWorld, input: unknown, town?: unkno
     data: {
       town: { ...drawn, people: [] },
       spec,
-      kit: { id: edited.kit.id, family: worldKitArtFamily(edited.kit) ?? null },
+      kit,
       people: worldTownPeoples(edited, place),
       tones: worldTownTones(edited, place.id) ?? null,
     },
     // What a maker names the buildings by, and how the town is built as the world has it.
     buildings: drawn.buildings
       .filter((each) => each.kind !== "home")
-      .map(({ id, kind, name, role, near, door3d }) => ({ id, kind, name, role, near, door: door3d })),
+      .map((each) => ({
+        id: each.id,
+        kind: each.kind,
+        name: each.name,
+        role: each.role,
+        near: each.near,
+        door: each.door3d,
+        rooms: worldBuildingHasRooms(edited, each),
+      })),
     spec,
   };
 }
