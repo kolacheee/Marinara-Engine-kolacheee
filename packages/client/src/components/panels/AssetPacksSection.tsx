@@ -23,6 +23,7 @@ import { gamePackKeys } from "../../lib/query-keys";
 import { IconButton } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
+import { assetPacksChanged } from "../../lib/asset-packs.js";
 import { SHEET_BUTTON_PRIMARY } from "../ui/neutral-surface-styles";
 import { PanelSection } from "../ui/PanelSection";
 import { Select } from "../ui/Select";
@@ -74,6 +75,7 @@ export function AssetPacksSection() {
     mutationFn: (packIds: string[]) => api.put("/game-asset-packs/stack", { packIds }),
     onSuccess: () => {
       void refresh();
+      void assetPacksChanged();
       toast.info(t("game.assetPacks.reload"));
     },
     onError: (error) => toastError(error, t("game.assetPacks.saveFailed")),
@@ -92,7 +94,10 @@ export function AssetPacksSection() {
       const stack = data?.stack ?? [];
       if (stack.includes(pack.id)) {
         void refresh();
-        if (status === "added") toast.info(t("game.assetPacks.reload"));
+        if (status === "added") {
+          void assetPacksChanged();
+          toast.info(t("game.assetPacks.reload"));
+        }
       } else restack.mutate([pack.id, ...stack]);
       setSingle(null);
     },
@@ -101,7 +106,10 @@ export function AssetPacksSection() {
   });
   const remove = useMutation({
     mutationFn: (id: string) => api.delete(`/game-asset-packs?id=${encodeURIComponent(id)}`),
-    onSuccess: refresh,
+    onSuccess: () => {
+      void assetPacksChanged();
+      return refresh();
+    },
     onError: (error) => toast.error(getPrivilegedActionErrorMessage(error, t("game.assetPacks.removeFailed"))),
   });
   const busy = restack.isPending || install.isPending || remove.isPending;

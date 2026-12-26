@@ -7,13 +7,13 @@ export const hd2dAsset = (path) => (globalThis.HD2D_ASSETS || 'assets/') + path;
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { forge } from '../dungeon3d/forge.js';
-import { assetPacksReady, assetTextureUrl, standIn } from '../asset-packs.js';
+import { assetPacksReady, assetTexture, standIn } from '../asset-packs.js';
 
 const loader = new THREE.TextureLoader();
 const cache = {};
 export function tex(name) {
   if (cache[name]) return cache[name];
-  const t = loader.load((name.startsWith('m/') && assetTextureUrl(name.slice(2))) || hd2dAsset(name + '.png'));
+  const file = hd2dAsset(name + '.png'), t = name.startsWith('m/') ? assetTexture(name.slice(2), file) : loader.load(file);
   t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.__name = name;
   return cache[name] = t;

@@ -41,6 +41,7 @@ import {
   type InstalledCapabilityPackage,
 } from "@marinara-engine/shared";
 import {
+  ASSET_PACK_MAX_BYTES,
   CREATURE_PACK_MAX_BYTES,
   EXPERIENCE_FILE_EXTENSION,
   RULESET_PACKAGE_FILE_EXTENSION,
@@ -2154,6 +2155,27 @@ export const capabilityPackageManager = {
     const installed = (await readRegistry()).packages.find((item) => item.id === packageId);
     if (!installed || !isInstalledCapabilityReady(installed)) return null;
     return installed.manifest.contributions?.gameSurface?.mapPack?.music ?? null;
+  },
+
+  /** An Experience's asset packs (1.878), verified as its other map pack files are; none when it ships none or is not
+   *  installed and ready. Throws when one cannot be read as installed. */
+  async mapPackArt(packageId: string): Promise<Array<{ path: string; data: Buffer; sha256: string }>> {
+    const installed = (await readRegistry()).packages.find((item) => item.id === packageId);
+    if (!installed || !isInstalledCapabilityReady(installed)) return [];
+    return Promise.all(
+      (installed.manifest.contributions?.gameSurface?.mapPack?.art ?? []).map(async (path) => {
+        const declaration = installed.manifest.files.find(
+          (item) => tryNormalizeArchivePath(item.path) === tryNormalizeArchivePath(path),
+        );
+        if (!declaration) throw new Error(`${path} is not listed in the package's files`);
+        if (declaration.bytes > ASSET_PACK_MAX_BYTES) throw new Error(`${path} is larger than an asset pack can be`);
+        return {
+          path,
+          data: (await readVerifiedInstalledPackageFile(installed, path)).data,
+          sha256: declaration.sha256,
+        };
+      }),
+    );
   },
 
   /** An Experience's GM setup values (1.372), as its manifest declares them; null when it sets none or is

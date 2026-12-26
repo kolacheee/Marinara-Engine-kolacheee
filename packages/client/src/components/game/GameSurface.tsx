@@ -280,6 +280,7 @@ import {
   isConnectionFlagTrue,
 } from "../../lib/connection-filters";
 import { gameAssetFileUrl } from "../../lib/game-asset-urls";
+import { assetPacksOfGame } from "../../lib/asset-packs.js";
 import { audioManager } from "../../lib/game-audio";
 import {
   parseGmTags,
@@ -2642,6 +2643,8 @@ function GameSurfaceComponent({
       ? (chatMeta.gameMapPack as { packageId: string }).packageId
       : null;
   const mapPackQuery = useExperienceMapPack(mapPackId);
+  // Its own art for the 3D scenes (1.878), told before they mount.
+  useLayoutEffect(() => assetPacksOfGame(mapPackId), [mapPackId]);
   // Its creature packs (Capability API 1.344): the game's fights draw from them before the library's.
   const mapPackCreatures = useMemo(() => mapPackQuery.data?.creatures ?? [], [mapPackQuery.data]);
   // Its people's walking looks (1.346), by person id, for the maps to dress them in.

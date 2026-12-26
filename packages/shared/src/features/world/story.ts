@@ -12,7 +12,7 @@ import { worldCast, type WorldPerson } from "./people.js";
 import { worldPlaceMap, worldPlaceMapReach } from "./place-maps.js";
 import { worldTown, worldTownReach } from "./town.js";
 import { WORLD_SEASONS, worldSeason, type WorldSeason } from "./overworld.js";
-import { expandStoryQuests, storyQuestIssueText, storyQuestIssues } from "./story-quests.js";
+import { storyAsPlayed, storyQuestIssueText, storyQuestIssues } from "./story-quests.js";
 
 export const STORY_VERSION = 1;
 export const STORY_MAX = Object.freeze({
@@ -597,6 +597,12 @@ export const storyScriptSchema = z
       )
       .max(STORY_MAX.fights)
       .default([]),
+    /** Who can travel with the party from the first turn, by person id: every one of them, or those `optional` the
+     *  player keeps when setting the game up. */
+    companions: z
+      .array(z.object({ person: z.string().min(1).max(40), optional: z.literal(true).optional() }).strict())
+      .max(STORY_PARTY_MAX)
+      .default([]),
     /** Quests as a maker writes them: when each begins, its steps in turn, and what doing it brings. Played as flags
      *  and events made from them (story-quests.ts), so all else a script does can read and move them too. */
     quests: z
@@ -691,7 +697,7 @@ export function storyGiveItems(give: { item: string | readonly string[] }): read
 
 /** Whether a give names the ruleset's own items, by id or bare entry id, so the game's book is read. */
 export function storyGivesById(written: StoryScript): boolean {
-  const story = expandStoryQuests(written);
+  const story = storyAsPlayed(written);
   return story.events.some((event) =>
     event.do.some(
       (action) =>
@@ -770,7 +776,7 @@ export function checkStoryScript(
   }
   const written = parsed.data;
   const issues: string[] = storyQuestIssues(written);
-  const story = expandStoryQuests(written);
+  const story = storyAsPlayed(written);
   const unique = (list: Array<{ id: string }>, what: string) => {
     const seen = new Set<string>();
     for (const item of list) {
@@ -1297,7 +1303,7 @@ export function storyObjectives(story: StoryScript, state: StoryState): StoryObj
 
 /** The tracks a script cues (1.345), for its Experience's music to have. */
 export function storyMusicCues(written: StoryScript): string[] {
-  const story = expandStoryQuests(written);
+  const story = storyAsPlayed(written);
   return [
     ...new Set(
       story.events.flatMap((event) =>
@@ -1309,7 +1315,7 @@ export function storyMusicCues(written: StoryScript): string[] {
 
 /** The companions a script recruits or dismisses (1.347), by person id, for its Experience's people to have. */
 export function storyCompanionsNamed(written: StoryScript): string[] {
-  const story = expandStoryQuests(written);
+  const story = storyAsPlayed(written);
   return [
     ...new Set(
       story.events.flatMap((event) =>
@@ -1327,8 +1333,8 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
  *  than 128 events, 1.348 for knowledge, 1.347 for companions, 1.345 for music cues, 1.343 for fights, endings and its give, move, fight and
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
-  const story = expandStoryQuests(written);
-  if (written.quests.length) return 878;
+  const story = storyAsPlayed(written);
+  if (written.quests.length || written.companions.length) return 878;
   const acts = story.events.some((event) =>
     event.do.some((action) => "give" in action || "move" in action || "fight" in action || "ending" in action),
   );
@@ -1514,7 +1520,8 @@ export function gameStoryFromMetadata(
   game: GameWorld | null,
 ): StoryScript | null {
   const story = gameStoryWritten(metadata, game);
-  return story && expandStoryQuests(story);
+  const chosen = metadata?.gameStartCompanions;
+  return story && storyAsPlayed(story, Array.isArray(chosen) ? chosen : undefined);
 }
 
 // Playing a story: one evaluation a turn, before the Game Master's reply

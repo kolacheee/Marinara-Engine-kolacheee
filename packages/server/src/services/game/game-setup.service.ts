@@ -965,6 +965,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       // Kept for what the game draws and plays with its pack: its tiles, creature art, music and people.
       ...(mapPack ? { gameMapPack: { packageId: mapPack.packageId } } : {}),
       ...(gameStory ? { gameStory } : {}),
+      ...(gameStory && setupConfig.startCompanions ? { gameStartCompanions: setupConfig.startCompanions } : {}),
       gameNpcs: [],
       enableAgents: setupConfig.enableAgents === true,
       activeAgentIds: setupActiveAgentIds,

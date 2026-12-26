@@ -82,6 +82,7 @@ const input: StoryScriptInput = {
       title: "An old debt",
       summary: "A friend has a debt to settle.",
       companion: friend.id,
+      begins: { on: "start" },
       steps: [{ text: "Hear it out.", done: { on: "gm" } }],
     },
   ],
@@ -134,6 +135,15 @@ assert.ok(after.tells.some((tell) => tell.includes("miller owns up")));
 // The companion's quest begins once they travel with the party.
 party = [friend.name];
 assert.ok(log(play("They walk on.")).some(([title]) => title === "An old debt"));
+
+// Who starts with the party: always, or as the player kept them when setting the game up.
+const starts = (companions: StoryScriptInput["companions"], gameStartCompanions?: string[]) =>
+  gameStoryFromMetadata({ gameStory: { storyVersion: 1, companions }, gameStartCompanions }, game)!.events.flatMap(
+    (event) => event.do.flatMap((action) => ("recruit" in action ? [action.recruit] : [])),
+  );
+assert.deepEqual(starts([{ person: friend.id }], []), [friend.id]);
+assert.deepEqual(starts([{ person: friend.id, optional: true }]), [friend.id]);
+assert.deepEqual(starts([{ person: friend.id, optional: true }], []), []);
 
 const issuesOf = (quests: StoryScriptInput["quests"]) => {
   const result = checkStoryScript(game, { storyVersion: 1, quests });

@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 // Custom assets in the 3D views (the owner, 2026-12-26): the asset packs the player stacks, read once before a scene is
-// built, answer keys such as `prop:well`, `texture:cobble` or `furniture:table@space`. A builder asks `assetTextureUrl`
+// built, answer keys such as `prop:well`, `texture:cobble` or `furniture:table@space`. A builder asks `assetTexture`
 // for a picture, and passes the model it made through `standIn`, which gives a pack's in its place. Packs are checked by the server
 // (parseAssetPack): models are self-contained .glb, pictures PNG.
 import * as THREE from "three";
@@ -10,9 +10,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { assetPackIndex, assetPackLookup } from "@marinara-engine/shared";
 
-let index = new Map();
-const textures = new Map(); // texture name (and name@style) -> data URL
-const models = new Map(); // key -> prepared THREE.Group
+let index = new Map(),
+  round = 0;
+let textures = new Map(); // texture name (and name@style) -> data URL
+let models = new Map(); // key -> prepared THREE.Group
 
 const bytesOf = (dataUrl) => Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(",") + 1)), (c) => c.charCodeAt(0));
 const sizeOf = (o) => new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
@@ -42,44 +43,76 @@ function prepare(scene, piece) {
 }
 
 /** Use these packs, first first (the first pack wins a key). Models are parsed here, so lookups after it are synchronous.
- *  ponytail: textures and models already built keep their old look until the scene is built again; a live swap needs the
- *  material caches cleared too. */
+ *  Textures already drawn change where they are; a model already standing stays until its scene is built again. */
 export async function setAssetPacks(packs) {
-  index = assetPackIndex(packs || []);
-  textures.clear();
-  models.clear();
+  const mine = ++round;
+  const nextIndex = assetPackIndex(packs || []);
+  const nextTextures = new Map();
+  const nextModels = new Map();
   const files = new Map();
   for (const pack of packs || []) for (const file of pack.files) files.set(pack.id + "\n" + file.id, file);
   const loader = new GLTFLoader();
   await Promise.all(
-    [...index.entries()].map(async ([key, { pack, piece }]) => {
+    [...nextIndex.entries()].map(async ([key, { pack, piece }]) => {
       const file = files.get(pack + "\n" + piece.file);
       if (!file) return;
-      if (file.type === "image" && key.startsWith("texture:")) textures.set(key.slice("texture:".length), file.data);
+      if (file.type === "image" && key.startsWith("texture:"))
+        nextTextures.set(key.slice("texture:".length), file.data);
       if (file.type !== "model") return;
       try {
         const bytes = bytesOf(file.data);
         const gltf = await loader.parseAsync(bytes.buffer, "");
-        models.set(key, prepare(gltf.scene, piece));
+        nextModels.set(key, prepare(gltf.scene, piece));
       } catch (error) {
         console.warn("asset pack model", key, error);
       }
     }),
   );
+  if (mine !== round) return; // other packs were asked for meanwhile
+  index = nextIndex;
+  textures = nextTextures;
+  models = nextModels;
+  for (const each of drawn) {
+    const url = textures.get(each.name) ?? each.builtIn;
+    if (url === each.url) continue;
+    each.url = url;
+    images.load(url, (image) => {
+      if (each.url !== url) return;
+      each.texture.dispose(); // its size may differ, which a texture already on the card can't take
+      each.texture.image = image;
+      each.texture.needsUpdate = true;
+    });
+  }
+}
+
+const loader = new THREE.TextureLoader();
+const images = new THREE.ImageLoader();
+const drawn = []; // every texture handed out, once each: the scenes keep them by name
+/** A texture by name: a pack's picture, or the built-in at `builtIn`. */
+export function assetTexture(name, builtIn) {
+  const url = textures.get(name) ?? builtIn;
+  const texture = loader.load(url);
+  drawn.push({ name, builtIn, url, texture });
+  return texture;
 }
 
 let ready = null;
-/** The packs the player has stacked, read once a page; every scene waits for it before it builds. The built-ins alone
- *  when they can't be read. */
-export const assetPacksReady = () =>
-  (ready ??= fetch("/api/game-asset-packs/active")
+let game = "";
+const active = () =>
+  fetch("/api/game-asset-packs/active" + (game && "?experience=" + encodeURIComponent(game)))
     .then((res) => (res.ok ? res.json() : { packs: [] }))
     .then(({ packs }) => setAssetPacks(packs))
-    .catch((error) => console.warn("asset packs", error)));
-
-/** A pack's picture for a texture name (style first), or null for the built-in. */
-export function assetTextureUrl(name, style) {
-  return (style && textures.get(name + "@" + style)) || textures.get(name) || null;
+    .catch((error) => console.warn("asset packs", error));
+/** The packs in use: the open game's own (its Experience's), then the ones the player has stacked. Every scene waits for
+ *  it before it builds. The built-ins alone when they can't be read. */
+export const assetPacksReady = () => (ready ??= active());
+/** Read them again, after the player changed them. */
+export const assetPacksChanged = () => (ready = active());
+/** The Experience the open game is of, by package id, or null. */
+export function assetPacksOfGame(packageId) {
+  if (game === (packageId ?? "")) return;
+  game = packageId ?? "";
+  if (ready) ready = active();
 }
 
 /** A pack's model for a key (its style first) in place of the built-in one just made, or the built-in when no pack has

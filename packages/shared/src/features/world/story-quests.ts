@@ -24,12 +24,16 @@ function beginsIf(quest: StoryQuestWritten, byId: ReadonlyMap<string, StoryQuest
   ];
 }
 
-/** The script as it is played: every quest a flag and its events, before the script's own. */
-export function expandStoryQuests(story: StoryScript): StoryScript {
-  if (!story.quests.length) return story;
+/** The script as it is played: who joins at the start, and every quest a flag and its events, before the script's own.
+ *  `chosen` are the optional companions the player kept; all of them when it is not said. */
+export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): StoryScript {
+  if (!story.quests.length && !story.companions.length) return story;
   const byId = new Map(story.quests.map((quest) => [quest.id, quest]));
   const flags: StoryFlag[] = [];
   const events: StoryEvent[] = [];
+  const along = story.companions.filter((each) => !each.optional || !chosen || chosen.includes(each.person));
+  if (along.length)
+    events.push({ id: "party-begins", when: { on: "start" }, do: along.map(({ person }) => ({ recruit: person })) });
   for (const quest of story.quests) {
     const flag = storyQuestFlag(quest.id);
     const { title, summary, steps } = quest;
@@ -64,7 +68,8 @@ export function expandStoryQuests(story: StoryScript): StoryScript {
     });
     put(
       "begins",
-      quest.begins ?? { on: "flags" },
+      // "From the start" still waits for its companion, who joins on the first turn, and for the quests before it.
+      !quest.begins || quest.begins.on === "start" ? { on: "flags" } : quest.begins,
       beginsIf(quest, byId),
       `the quest "${title}" begins (it is offered and the party takes it on)`,
       [
@@ -101,7 +106,13 @@ export function expandStoryQuests(story: StoryScript): StoryScript {
         [{ set: flag, value: FAILED }, { tell: quest.fails.tell ?? `The quest "${title}" has failed.` }],
       );
   }
-  return { ...story, quests: [], flags: [...flags, ...story.flags], events: [...events, ...story.events] };
+  return {
+    ...story,
+    quests: [],
+    companions: [],
+    flags: [...flags, ...story.flags],
+    events: [...events, ...story.events],
+  };
 }
 
 /** What is wrong with the quests themselves; what they name in the world is checked on what they are made into. */
@@ -109,6 +120,8 @@ export function storyQuestIssues(story: StoryScript): string[] {
   const issues: string[] = [];
   const byId = new Map(story.quests.map((quest) => [quest.id, quest]));
   const seen = new Set<string>();
+  if (new Set(story.companions.map((each) => each.person)).size < story.companions.length)
+    issues.push("A starting companion is listed twice.");
   for (const quest of story.quests) {
     const where = `Quest "${quest.id}"`;
     if (seen.has(quest.id)) issues.push(`Two quests are called "${quest.id}".`);
@@ -135,6 +148,7 @@ export function storyQuestIssues(story: StoryScript): string[] {
 
 /** An issue with what a quest was made into, in the words of the quest. */
 export function storyQuestIssueText(story: StoryScript, issue: string): string {
+  if (issue.startsWith('Event "party-begins"')) return issue.replace('Event "party-begins"', "Starting companions");
   for (const quest of story.quests) {
     const flag = `Flag "${storyQuestFlag(quest.id)}"`;
     if (issue.startsWith(flag)) return `Quest "${quest.id}"${issue.slice(flag.length)}`;

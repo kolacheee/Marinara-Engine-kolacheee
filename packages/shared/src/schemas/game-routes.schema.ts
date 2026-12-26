@@ -361,6 +361,8 @@ export const gameRouteSetupConfigSchema = z.object({
   worldSnapshot: z.unknown().optional(),
   /** The world's story script: read here, checked against the world once it is read. */
   story: storyScriptSchema.optional(),
+  /** The optional starting companions of the story the player kept, by person id; all of them when left out. */
+  startCompanions: z.array(z.string().max(40)).max(8).optional(),
   /** Opaque config owned by that experience — persisted verbatim, never read by the host. */
   experienceConfig: z
     .record(z.string().max(120), z.unknown())

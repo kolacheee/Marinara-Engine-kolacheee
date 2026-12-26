@@ -5,20 +5,20 @@
 // Each builder takes (g, r, ctx) and returns { w, d, walk?, light?: [x, y, z, power, dist, colour] (local) }.
 import * as THREE from 'three';
 import { build, plain, M } from '../hd2d/models.js';
+import { assetTexture } from '../asset-packs.js';
 import { chiselled } from './forge.js';
 import { FINE_PROPS, sarcophagus, kerb, grey, dressed } from './props-fine.js';
 import { STATION_PROPS, hatch } from './props-station.js';
 import { HOUSE_PROPS } from './props-house.js';
 import { UNDER_SETS, UNDER_SLOTS } from './underground/place.js';
 
-const owLoader = new THREE.TextureLoader();
 const owCache = {};
 /** Where the 3D Overworld's textures are served from (the prototype page points it into the repo). */
 export const owBase = () => globalThis.OW3D_ASSETS || '/overworld3d/';
 /** A texture of the 3D Overworld's set (public/overworld3d/m), pixel-sharp and repeating. */
 export function owTex(name) {
   if (owCache[name]) return owCache[name];
-  const t = owLoader.load(owBase() + 'm/' + name + '.png');
+  const t = assetTexture(name, owBase() + 'm/' + name + '.png');
   t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return owCache[name] = t;
 }

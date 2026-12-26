@@ -352,6 +352,8 @@ export interface GameSetupConfig {
   /** The world's story script, checked against the world and stored as
    *  `chat.metadata.gameStory`. Needs `world`. */
   story?: import("../features/world/story.js").StoryScript;
+  /** The optional starting companions of the story the player kept, by person id; all of them when left out. */
+  startCompanions?: string[];
   /** Whatever the experience's own setup collected, stored verbatim and never interpreted by the host, so
    *  it can always recover the options the game was created with. */
   experienceConfig?: Record<string, unknown>;
