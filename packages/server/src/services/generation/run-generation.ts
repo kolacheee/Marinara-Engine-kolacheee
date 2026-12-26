@@ -75,6 +75,7 @@ import {
   rewriteStickerNamesWrittenAsEmojis,
 } from "./conversation-emoji-vision.js";
 import { payGameService } from "../game/game-service.service.js";
+import { gameWorldRulesPrompt } from "../game/game-world-rules.service.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
@@ -6626,6 +6627,8 @@ export function createGenerationRunner(
           const promptHistoryAsked = promptWorld
             ? worldHistoryAnswerText(promptWorld, (await promptReplies()).at(-1) ?? "")
             : undefined;
+          // What the ruleset's own world rules say here: the sun, the secret, the hidden court.
+          const promptWorldRules = promptWorld ? await gameWorldRulesPrompt(db, input.chatId, chatMeta) : "";
           // The market where the scene is, where the ruleset has one (#6917, #6934): the place the Game
           // Master's replies last said (not the telling a regeneration replaces), what its sellers sell,
           // and what the market day has left.
@@ -6870,7 +6873,7 @@ export function createGenerationRunner(
             ...(promptBearers ? { inventoryBearers: promptBearers } : {}),
             ...(promptPurses ? { inventoryPurses: promptPurses } : {}),
             ...(promptWhereYouAre
-              ? { whereYouAre: [promptWhereYouAre, promptHistoryAsked].filter(Boolean).join("\n\n") }
+              ? { whereYouAre: [promptWhereYouAre, promptHistoryAsked, promptWorldRules].filter(Boolean).join("\n\n") }
               : {}),
             ...(promptStoryNow ? { storyNow: promptStoryNow } : {}),
             ...(promptMarket ? { market: promptMarket } : {}),

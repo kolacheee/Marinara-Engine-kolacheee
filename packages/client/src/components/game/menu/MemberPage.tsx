@@ -21,6 +21,7 @@ import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./game-menu-t
 import { memberAttributes, memberBars, memberClass } from "./member-bars";
 import { Bar, Key, Meter } from "./parts";
 import { MemberPortrait, PartyFigure } from "./PartyFigure";
+import { WorldRulesCard } from "./WorldRulesCard";
 
 /** One party member: what they wear, what they can do, or how they are. The row on top picks whose page it is. */
 export function MemberPage({
@@ -223,6 +224,7 @@ export function MemberPage({
                 ) : null}
               </section>
             </div>
+            {metadata.gameRuleset ? <WorldRulesCard chatId={chatId} name={member.name} fighting={fighting} /> : null}
             <section className="gm-window">
               <h3>{t("game.menu.about")}</h3>
               <p className={about ? undefined : "gm-muted"}>{about || t("game.menu.aboutNone")}</p>

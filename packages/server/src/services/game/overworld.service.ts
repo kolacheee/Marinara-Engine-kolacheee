@@ -230,6 +230,7 @@ import { loyaltyDayPatch } from "./game-loyalty.service.js";
 import { gameRosterMemberName, parseGameJsonList } from "./game-roster.service.js";
 import { getStoredPartyCharacterIds } from "./game-party-roster.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
+import { gameUnderTheSun } from "./game-world-rules.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
 import {
   gameHomeGatherCoins,
@@ -2758,7 +2759,16 @@ export function createOverworld(db: DB) {
       ...(town ? { location: town } : {}),
     });
     await passGameInventoryTime(db, chatId, minutes);
-    return { visit, at: to, path, minutes, time, formatted: formatGameTime(time) };
+    const burned = await gameUnderTheSun(db, chatId, minutes);
+    return {
+      visit,
+      at: to,
+      path,
+      minutes,
+      time,
+      formatted: formatGameTime(time),
+      sun: burned,
+    };
   };
   const saveTownHd2d = async (chatId: string, body: z.infer<typeof saveTownHd2dSchema>) => {
     const chats = createChatsStorage(db);
@@ -3269,6 +3279,7 @@ export function createOverworld(db: DB) {
       ...(arrived ? { location: arrived } : {}),
     });
     await passGameInventoryTime(db, chatId, Math.round(route.days * 24 * 60));
+    const burned = await gameUnderTheSun(db, chatId, Math.round(route.days * 24 * 60));
     const routeCells = route.legs.flatMap((leg) => leg.path ?? []);
     const supplied = await overworldUseSupplies(chatId, meta, world, {
       awayMinutes: Math.round(route.days * 24 * 60),
@@ -3278,7 +3289,7 @@ export function createOverworld(db: DB) {
         cells: (leg.path ?? []).length,
       })),
     });
-    return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [] };
+    return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [], sun: burned };
   };
   /** The place map stands where the party has travelled to, not where it was at the last turn. */
   async function placeMapFollows(chatId: string, place: string, world: GameWorld) {
@@ -3494,6 +3505,7 @@ export function createOverworld(db: DB) {
     if (!updated || !roamed || !time) return new GameRouteRefusal(404, { error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(db, chatId, Math.round(days * 24 * 60));
+    const burned = await gameUnderTheSun(db, chatId, Math.round(days * 24 * 60));
     const roamMinutes = Math.round(days * 24 * 60);
     const supplied = await overworldUseSupplies(chatId, meta, world, {
       awayMinutes: roamMinutes,
@@ -3509,6 +3521,7 @@ export function createOverworld(db: DB) {
       : undefined;
     return {
       supplies: supplied?.lines ?? [],
+      sun: burned,
       ...(chips ? { supplyChips: chips } : {}),
       walk: roamed,
       at: roamed.at,
@@ -3663,6 +3676,7 @@ export function createOverworld(db: DB) {
     if (!roll || !time) return new GameRouteRefusal(500, { error: "Nothing was taken." });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(db, chatId, roll.minutes);
+    await gameUnderTheSun(db, chatId, roll.minutes);
     return {
       node: node.id,
       item: roll.item,

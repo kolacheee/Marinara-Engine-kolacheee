@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { promptSafeText } from "./prompt-safe-text.js";
+import { rulesetWorldSchema } from "./ruleset-world.schema.js";
 import { BUILT_IN_GAME_COMBAT_STYLES, GAME_COMBAT_STYLE_ID_PATTERN } from "../types/game.js";
 import { GAME_INVENTORY_MAX_NEW_STACKS, GAME_INVENTORY_MAX_QUANTITY } from "../utils/game-inventory-stacks.js";
 import { COMBAT_MINDS, COMBAT_ROLES, COMBAT_SHIFT_TRIGGERS, COMBAT_TEMPERAMENTS } from "../features/combat-minds.js";
@@ -92,28 +94,7 @@ export type RulesetRef = z.infer<typeof rulesetRefSchema>;
 
 // Text that reaches the GM prompt
 
-/** Every label and guidance string can end up inside the GM prompt, so they all follow the
- *  gm-verbs description hygiene: one line, no control characters, no square brackets (the shape of
- *  a GM tag), no macro braces. */
-export function promptSafeText(max: number) {
-  return z
-    .string()
-    .min(1)
-    .max(max)
-    .superRefine((value, ctx) => {
-      if (/[\r\n\u0085\u2028\u2029]/.test(value)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text cannot contain line breaks" });
-      } else if (/[\u0000-\u001F\u007F]/.test(value)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text cannot contain control characters" });
-      }
-      if (/[[\]]/.test(value)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text cannot contain square brackets" });
-      }
-      if (/\{\{|\}\}/.test(value)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Text cannot contain macro braces" });
-      }
-    });
-}
+export { promptSafeText };
 
 const SHEET_ID_MESSAGE = "An id is lowercase letters, digits and underscores, starting with a letter";
 const SHEET_ID_PATTERN = /^[a-z][a-z0-9_]*$/;
@@ -17753,6 +17734,9 @@ const rulesetDefinitionBaseSchema = z
       .strict()
       .optional(),
     rests: z.array(restSchema).max(12).default([]),
+    /** What it asks of the Engine's world map and its clock (Capability API 1.879): hunting, the deadly sun, a
+     *  secret to keep, a town's hidden court. Absent when it asks nothing. */
+    world: rulesetWorldSchema.optional(),
     gm: gmSchema,
     /** The ruleset's full rules reference for the Game Master, in the cached system prompt. */
     gmReference: promptSafeText(16000).optional(),
@@ -19472,6 +19456,56 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     !def.combat.styles.some((id) => (BUILT_IN_GAME_COMBAT_STYLES as readonly string[]).includes(id))
   ) {
     issue(["combat", "styles"], "List classic or tactical too, for a client that has none of the other styles");
+  }
+
+  // World rules (1.879): every id they name is one of the ruleset's own.
+  if (def.world) {
+    const at = (...path: Array<string | number>) => ["world", ...path];
+    const { clock, daylight, feeding } = def.world;
+    const whose = (rule: { who?: { field: string; is: string[] } }, path: Array<string | number>) => {
+      if (!rule.who) return;
+      const field = sheet.fields.find((one) => one.id === rule.who!.field);
+      if (!field) issue([...path, "who", "field"], `Unknown field "${rule.who.field}"`);
+      else if (field.type === "enum")
+        for (const value of rule.who.is)
+          if (!field.values.includes(value))
+            issue([...path, "who", "is"], `"${value}" is not one of the values of "${field.id}"`);
+    };
+    clock?.forEach((turn, index) => {
+      if (!def.rests.some((rest) => rest.id === turn.rest))
+        issue(at("clock", index, "rest"), `Unknown rest "${turn.rest}"`);
+      whose(turn, at("clock", index));
+    });
+    if (daylight) {
+      const { harm } = daylight;
+      whose(daylight, at("daylight"));
+      if (harm.pool !== undefined && !pools.has(harm.pool))
+        issue(at("daylight", "harm", "pool"), `Unknown pool "${harm.pool}"`);
+      if (
+        harm.track !== undefined &&
+        !sheet.live.tracks.some(
+          (track) => track.id === harm.track && track.kinds?.some((kind) => kind.id === harm.kind),
+        )
+      )
+        issue(at("daylight", "harm", "track"), `"${harm.track}" is no wound track with the kind "${harm.kind}"`);
+    }
+    if (feeding) {
+      whose(feeding, at("feeding"));
+      if (!pools.has(feeding.pool)) issue(at("feeding", "pool"), `Unknown pool "${feeding.pool}"`);
+      unique(feeding.ways, at("feeding", "ways"), "way");
+      feeding.ways.forEach((way, index) => {
+        if (!sheet.skills.some((skill) => skill.id === way.skill))
+          issue(at("feeding", "ways", index, "skill"), `Unknown skill "${way.skill}"`);
+      });
+      if (feeding.low) {
+        const state = stateById.get(feeding.low.state);
+        if (!state) issue(at("feeding", "low", "state"), `Unknown state "${feeding.low.state}"`);
+        else
+          for (const value of [feeding.low.otherwise, ...feeding.low.steps.map((step) => step.value)])
+            if (!state.values.includes(value))
+              issue(at("feeding", "low"), `"${value}" is not one of the values of "${state.id}"`);
+      }
+    }
   }
 
   def.rests.forEach((rest, restIndex) => {

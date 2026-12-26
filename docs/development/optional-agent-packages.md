@@ -1070,6 +1070,18 @@ await api.registerRoutes(
 - A path the package first registered with `registerPrivilegedRoutes` in the same Engine run keeps the admin check until the Engine restarts, because Fastify keeps the hooks of a route's first registration.
 - It is a soft seam. An Engine before 1.869 ignores `media` and keeps the admin check, so the file loads only where the package's other routes work.
 
+### Capability API 1.879: a ruleset's world rules
+
+A ruleset definition may have `world`: what the game asks of the world itself in an Overworld game. Every part is optional and belongs to no one system.
+
+- `clock`: a rest of the ruleset that plays on a sheet each `sunrise`, `noon`, `sunset` or `midnight`, for those named by `who` (a field of the sheet and its values). A vampire's nightly blood is one.
+- `daylight`: whom the sun harms, on which wound track or pool, and every how many minutes under the open sky. The Engine harms them on the map, never past their last box or point. A journey of ten hours or more is made with shelter by day.
+- `feeding`: a pool the player fills by going out from the Status page. Each way is a skill check with what it brings, how many people a town needs, and how far a failure shows the secret. `low` sets a sheet state from what is left in the pool.
+- `secret`: something towns must not notice, from 0 to 10 in each town, with stages the Game Master plays and days until a step is forgotten. The Game Master writes `[world: breach="small|open|grave" …]` and `[world: cover="…" …]`.
+- `court`: who rules a town out of sight. The ruler, offices, houses, districts and neutral ground are drawn from the world's seed, and the story keeps the party's standing (`court`) and favors (`boon`).
+
+Install refuses a definition with `world` under a declaration older than 1.879.
+
 ### Capability API 1.877: a server file for phones
 
 The phone app (#11270) runs the Engine inside its web view, without Node. It cannot load a package's `server.mjs` there: the web view has no `node_modules`, and code that uses the web view's own `await` loses the chat locks and storage transactions the Engine tracks. So a package brings a second build of the same server for phones and names it in `entrypoints.phoneServer`:

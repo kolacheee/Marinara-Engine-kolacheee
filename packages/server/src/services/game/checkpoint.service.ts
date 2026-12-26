@@ -143,6 +143,7 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameHomesPending",
   "gameHomeStores",
   "gameServicePaid",
+  "gameWorldRulesClock",
   // The State Editor writes these too (#7743), so the checkpoint it takes before a save rewinds them.
   // The world's edits layer is not here: it lives inside gameWorld, which is never written wholesale,
   // so it has its own capture and restore (gameWorldEditsData, #7783).

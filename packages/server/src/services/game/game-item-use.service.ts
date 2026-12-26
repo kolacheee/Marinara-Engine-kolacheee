@@ -26,6 +26,7 @@ import {
   type RulesetItemUseRefusal,
   type RulesetItemUseSaid,
   type RulesetLiveStates,
+  type RulesetSheetOp,
   applyRulesetRestRecoveries,
   marinaraPartyFighter,
   readMarinaraCardProgression,
@@ -595,6 +596,48 @@ export async function starveGameRulesetParty(
     }),
   );
   return lines;
+}
+
+/**
+ * A change the Engine itself makes to the party's ruleset sheets, between replies: `change` answers for each card
+ * with the sheet commands to play on it, in order. One the sheet refuses is passed over. What each command did comes
+ * back in words. Null for a game on no ruleset.
+ */
+export async function changeGameRulesetSheets(
+  db: DB,
+  chatId: string,
+  change: (
+    card: GameRulesetSheetContext["cards"][number],
+    live: ReturnType<typeof readRulesetLive>,
+    context: GameRulesetSheetContext,
+  ) => RulesetSheetOp[] | ((live: ReturnType<typeof readRulesetLive>) => RulesetSheetOp[])[],
+): Promise<Array<{ name: string; now: string }> | null> {
+  const context = await loadGameRulesetSheetContext(db, chatId);
+  if (!context) return null;
+  const done: Array<{ name: string; now: string }> = [];
+  await withChatMetadataPatchQueue(chatId, () =>
+    db.transaction(async () => {
+      const states = createGameStateStorage(db);
+      const visibleAnchor = resolveVisibleGameStateAnchor(await createChatsStorage(db).listMessages(chatId));
+      const row = await states.getForGeneration(chatId, { preferLatestVisible: true, visibleAnchor });
+      const next: RulesetLiveStates = { ...(parseStoredRulesetLive(row?.rulesetLive) ?? {}) };
+      const away = new Set((context.away ?? []).map(normalizeCharacterLookupName));
+      for (const card of context.cards) {
+        const key = normalizeCharacterLookupName(card.name);
+        if (away.has(key)) continue;
+        const read = () => readRulesetLive(context.definition, card.build, next[key]);
+        for (const step of change(card, read(), context))
+          for (const op of typeof step === "function" ? step(read()) : [step]) {
+            const played = applyRulesetSheetOp(context.definition, card.build, next[key], op);
+            if (!played.ok) continue;
+            next[key] = played.live as never;
+            if (played.now) done.push({ name: card.name, now: played.now });
+          }
+      }
+      if (done.length) await writeGameRulesetLive(db, chatId, visibleAnchor, next);
+    }),
+  );
+  return done;
 }
 
 /** The same in a Classic game, on the health its party's cards keep between fights. */

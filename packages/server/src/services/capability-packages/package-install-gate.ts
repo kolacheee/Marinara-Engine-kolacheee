@@ -9092,6 +9092,10 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(873) && items870?.supplies !== undefined) {
     return 'A ruleset with supplies ("items.supplies") requires schemaVersion 2 and capabilityApi 1.873 or newer';
   }
+  // World rules, 1.879: a strict key on the ruleset, which only the ruleset itself writes.
+  if (!declaresApi(879) && plainRecord(ruleset)?.world !== undefined) {
+    return 'A ruleset with world rules ("world") requires schemaVersion 2 and capabilityApi 1.879 or newer';
+  }
   // Builder grant chains, 1.871: strict keys on a catalog entry's grants, inline or in a catalog file.
   if (!declaresApi(871) && inRulesetOrCatalogs(carriesGrantChains871)) {
     return 'A ruleset whose builder grants apply the given entries\' own grants ("applyGrants"), give an entry once per source ("stacks") or raise earlier choices ("fromChoices") requires schemaVersion 2 and capabilityApi 1.871 or newer';

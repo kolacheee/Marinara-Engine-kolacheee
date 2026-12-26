@@ -1350,12 +1350,16 @@ export function useOverworldWalk() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: { chatId: string; to: string; onFoot?: boolean }) =>
-      api.post<{ walk: WorldWalk; route: WorldRoute; formatted: string }>(`/game/${data.chatId}/overworld/walk`, {
-        to: data.to,
-        ...(data.onFoot ? { onFoot: true } : {}),
-      }),
+      api.post<{ walk: WorldWalk; route: WorldRoute; formatted: string; sun?: string[] }>(
+        `/game/${data.chatId}/overworld/walk`,
+        {
+          to: data.to,
+          ...(data.onFoot ? { onFoot: true } : {}),
+        },
+      ),
     // The party is where it walked at once, so the overworld never shows it back where it set out.
     onSuccess: (res, variables) => {
+      res.sun?.forEach((line) => toast.warning(line));
       qc.setQueriesData<{ overworld: OverworldState | null }>(
         { queryKey: gameKeys.overworld(variables.chatId) },
         (old) => (old?.overworld ? { overworld: { ...old.overworld, here: res.walk.to, walk: res.walk } } : old),
@@ -1516,9 +1520,12 @@ export function useOverworldRoam() {
         formatted: string;
         discovered?: string[];
         supplies?: string[];
+        /** What the sun did to those it harms (a ruleset's world rules). */
+        sun?: string[];
         supplyChips?: OverworldState["supplies"];
       }>(`/game/${data.chatId}/overworld/roam`, { path: data.path, untilNight: data.untilNight }),
     onSuccess: (res, variables) => {
+      res.sun?.forEach((line) => toast.warning(line));
       qc.setQueriesData<{ overworld: OverworldState | null }>(
         { queryKey: gameKeys.overworld(variables.chatId) },
         (old) =>
@@ -1680,6 +1687,7 @@ export function useTownVisit() {
         path?: Array<{ x: number; y: number }>;
         minutes: number;
         formatted: string;
+        sun?: string[];
       }>(`/game/${data.chatId}/town/visit`, {
         to: data.to,
         ...(data.label ? { label: data.label } : {}),
@@ -1687,6 +1695,7 @@ export function useTownVisit() {
       }),
     // The party is where it walked at once, so the town never shows it back where it set out.
     onSuccess: (res, variables) => {
+      res.sun?.forEach((line) => toast.warning(line));
       qc.setQueriesData<{ town: TownState | null }>({ queryKey: gameKeys.town(variables.chatId) }, (old) =>
         old?.town ? { town: { ...old.town, at: res.at, visit: res.visit } } : old,
       );

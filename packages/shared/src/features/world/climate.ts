@@ -506,6 +506,15 @@ function localYearDay(climate: WorldClimate, day: number, held?: WorldSeason | n
   return (climate.latitude ?? 1) < 0 ? (d + 180) % 360 : d;
 }
 
+/** Sunrise and sunset at a spot on a day, in minutes of the day: long summer days far from the equator, twelve hours on it. */
+export function worldSunAt(climate: WorldClimate, day: number): { rise: number; set: number } {
+  const lat = Math.min(65, Math.abs(climate.latitude ?? 48)) * (Math.PI / 180);
+  // (the local year runs from the first of its spring, the equinox twenty days on)
+  const tilt = 0.409 * Math.sin(((localYearDay(climate, day) - 20) / 360) * Math.PI * 2);
+  const half = Math.acos(Math.max(-1, Math.min(1, -Math.tan(lat) * Math.tan(tilt)))) * (720 / Math.PI);
+  return { rise: Math.round(720 - half), set: Math.round(720 + half) };
+}
+
 // ── The weather pattern ──
 
 interface ZoneWeather {

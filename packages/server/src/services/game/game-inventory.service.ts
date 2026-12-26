@@ -416,6 +416,8 @@ export async function passGameInventoryTime(db: DB, chatId: string, minutes: num
   const { payGameServiceNow } = await import("./game-service.service.js");
   await settleGameCompany(db, chatId, minutes);
   await payGameServiceNow(db, chatId);
+  const { passGameWorldRules } = await import("./game-world-rules.service.js");
+  await passGameWorldRules(db, chatId);
   try {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return;

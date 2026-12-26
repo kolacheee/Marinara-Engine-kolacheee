@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import { companyActionSchema, createGameCompany } from "../services/game/game-company.service.js";
 import { createGameTavern } from "../services/game/game-tavern.service.js";
+import { createGameWorldRules } from "../services/game/game-world-rules.service.js";
 import { createCompanyTalk } from "../services/game/company-talk.service.js";
 import { GameRouteRefusal } from "../services/game/game-request-results.js";
 export async function gameCompanyRoutes(app: FastifyInstance) {
@@ -20,6 +21,20 @@ export async function gameCompanyRoutes(app: FastifyInstance) {
       .strict()
       .parse(req.body);
     const result = await service.act(body.chatId, body.change);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  const worldRules = createGameWorldRules(app.db);
+  app.get("/world-rules", async (req, reply) => {
+    const { chatId } = z.object({ chatId: z.string().min(1) }).parse(req.query);
+    const result = await worldRules.view(chatId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  app.post("/world-rules/feed", async (req, reply) => {
+    const { chatId, ...body } = z
+      .object({ chatId: z.string().min(1), way: z.string().min(1).max(64), who: z.string().min(1).max(200).optional() })
+      .strict()
+      .parse(req.body);
+    const result = await worldRules.feed(chatId, body);
     return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
   });
   const talk = createCompanyTalk(app.db);

@@ -23,6 +23,15 @@ import {
   worldHomeHeldAs,
 } from "./homes.js";
 import {
+  WORLD_BREACHES,
+  WORLD_BREACHES_KEPT,
+  WORLD_COURT_STANDINGS,
+  worldBoonsWith,
+  type WorldBoon,
+  type WorldBreach,
+  type WorldBreachSize,
+} from "./world-rules.js";
+import {
   WORLD_SERVICE_ENDS,
   WORLD_SERVICE_PAYS,
   worldServiceInstructions,
@@ -136,6 +145,12 @@ export interface WorldLedgerEntry {
   status?: string;
   /** What a group expects for a home it provides; without `owned`, what the party did about it: done or refused. */
   duty?: string;
+  /** What outsiders saw of a ruleset's secret in a town, and what covered it up (world-rules.ts): how much. */
+  breach?: string;
+  cover?: string;
+  /** How the party stands with a town's hidden court; and a favor owed, owing or paid, with `who` and its size (`kind`). */
+  court?: string;
+  boon?: string;
   /** With `service`: the unit of theirs the party's company is, or "none". */
   unit?: string;
   /** With `duty="begun"`: the game day the job is to be done by. */
@@ -211,6 +226,11 @@ export interface WorldPresent extends WorldEngineState {
   homes?: WorldHome[];
   /** Whom the players' characters serve. Missing from a fold made before them. */
   service?: WorldService[];
+  /** What a ruleset's world rules keep (world-rules.ts): what was seen in each town, how each town's court stands to the
+   *  party, and favors owed. Missing from a fold made before them. */
+  breaches?: Record<string, WorldBreach[]>;
+  courts?: Record<string, string>;
+  boons?: WorldBoon[];
   /** Where the story put a town's places (fork): this building of the settlement stands near that one, as
    *  the lore says. Missing from a fold made before them. */
   stands?: Array<{ placeId: string; what: string; near: string }>;
@@ -306,7 +326,7 @@ function worldPersonNamedNow(
 /** `[grudge="Lu Kaifeng" over="..."]` for `[world: grudge="..." over="..."]` (wuxia playtest, 2026-12-25). */
 export const worldTagsWhole = (content: string) =>
   content.replace(
-    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|service|hold|release|ground)\s*=\s*")/giu,
+    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|service|breach|cover|court|boon|hold|release|ground)\s*=\s*")/giu,
     "[world: ",
   );
 
@@ -361,6 +381,10 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "service",
       "rank",
       "unit",
+      "breach",
+      "cover",
+      "court",
+      "boon",
       "pay",
       "house",
       "near",
@@ -515,6 +539,23 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       const whose = serves?.group ?? home?.by;
       if (!whose) return refuse("unknown-group");
       entry.group = whose;
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    // A ruleset's secret seen in a town, or covered up; its hidden court; a favor (world-rules.ts).
+    if (entry.breach !== undefined || entry.cover !== undefined || entry.court !== undefined) {
+      const size = entry.breach ?? entry.cover;
+      if (size !== undefined && !Object.hasOwn(WORLD_BREACHES, size)) return refuse("unreadable");
+      if (entry.court !== undefined && !WORLD_COURT_STANDINGS.some((each) => each === entry.court))
+        return refuse("unreadable");
+      const place = placeName(entry.place);
+      if (!place) return refuse("unknown-place");
+      entry.place = place;
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    if (entry.boon !== undefined) {
+      if (!["owed", "owes", "paid"].includes(entry.boon) || !entry.who?.trim()) return refuse("unreadable");
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -991,6 +1032,37 @@ function foldPresent(
     }
     if (entry.legend !== undefined || entry.grudge !== undefined) {
       worldLegendFolded(present, entry, worldSettlementOf(game, worldPlaceId(entry.place))?.id ?? partyAt);
+      continue;
+    }
+    if (entry.breach !== undefined || entry.cover !== undefined) {
+      const at = worldSettlementOf(game, worldPlaceId(entry.place))?.id;
+      const size = WORLD_BREACHES[(entry.breach ?? entry.cover) as WorldBreachSize];
+      if (!at || !size) continue;
+      const kept = (present.breaches ??= {});
+      kept[at] = [
+        ...(kept[at] ?? []),
+        {
+          day: present.day,
+          by: entry.breach !== undefined ? size : -size,
+          ...(entry.note ? { note: entry.note } : {}),
+        },
+      ].slice(-WORLD_BREACHES_KEPT);
+      continue;
+    }
+    if (entry.court !== undefined) {
+      const at = worldSettlementOf(game, worldPlaceId(entry.place))?.id;
+      if (at) (present.courts ??= {})[at] = `${entry.court}${entry.note ? ` (${entry.note})` : ""}`;
+      continue;
+    }
+    if (entry.boon !== undefined) {
+      if (entry.who)
+        present.boons = worldBoonsWith(present.boons ?? [], {
+          boon: entry.boon,
+          who: entry.who,
+          ...(entry.kind ? { size: entry.kind } : {}),
+          ...(entry.note ? { note: entry.note } : {}),
+          day: present.day,
+        });
       continue;
     }
     if (entry.arrived !== undefined) {

@@ -1850,7 +1850,10 @@ const capabilityPackageManifestBaseSchema = z
 //        Experience's map pack may ship asset packs (`mapPack.art`, .assetpack.json files declared as assets), drawn in
 //        the 3D scenes while a game of it is open. An older Engine refuses the keys, so whatever has any declares 1.878.
 //        No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 878 } as const);
+// 1.879: a ruleset's `world`: what it asks of the world map and its clock (rests played as the sun rises or sets, who the
+//        sun harms, hunting for a pool, a secret the world may notice, a town's hidden court). An older Engine refuses the
+//        key, so a ruleset that has it declares 1.879. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 879 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
