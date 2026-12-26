@@ -209,6 +209,9 @@ function mats0(day, season) {
   return O;
 }
 
+/** White road paint, worn through in places. */
+let ROADPAINT = null; const roadPaint = () => { if (ROADPAINT) return ROADPAINT; const c = document.createElement('canvas'); c.width = 4; c.height = 28; const g = c.getContext('2d'); g.fillStyle = '#d8d4c4'; g.fillRect(0, 0, 4, 28); g.fillStyle = '#b4b0a2'; for (const [x, y, w] of [[0, 3, 1], [2, 8, 2], [1, 15, 1], [3, 20, 1], [0, 24, 2]]) g.fillRect(x, y, w, 1); for (const [x, y, w] of [[0, 0, 1], [3, 12, 1], [0, 18, 1], [2, 27, 2]]) g.clearRect(x, y, w, 1);
+  ROADPAINT = new THREE.CanvasTexture(c); ROADPAINT.magFilter = ROADPAINT.minFilter = THREE.NearestFilter; ROADPAINT.generateMipmaps = false; ROADPAINT.colorSpace = THREE.SRGBColorSpace; return ROADPAINT; };
 // ---------- the town ----------
 const FOLK = XK?.name || 'medieval';   // whose drawings the townsfolk wear
 let world = null;
@@ -330,6 +333,16 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (t === 'snowdust') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snowpatch'), alphaTest: .5, roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }
     const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (Mt.openWater && !snow ? Mt.openWater : LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
+  // a modern street's painted line: one dash after another down its middle, the way the street runs (the owner, 2026-12-26:
+  // they were part of the asphalt's picture, so they ran north to south everywhere, wherever that picture fell)
+  if (XK?.name === 'modern' && !snow) { const ROADK = new Set(['main', 'street', 'road', 'bridge']), is = (x, y) => ROADK.has(at(x, y)), geos = [], gox = P.ox ?? 0, goy = P.oy ?? 0;
+    // the run of roadway across a cell, sideways to the street: where it starts and how wide it is (0: wider than a street, so a crossing or no street this way)
+    const across = (x, y, v) => { if (!is(x, y)) return [0, 0]; let a = 0, b = 0; while (a < 5 && is(v ? x - a - 1 : x, v ? y : y - a - 1)) a++; while (b < 5 && is(v ? x + b + 1 : x, v ? y : y + b + 1)) b++; const w = a + b + 1; return w >= 2 && w <= 4 ? [(v ? x : y) - a, w] : [0, 0]; };
+    for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) for (const v of [true, false]) { if (((v ? y + goy : x + gox) & 1) !== 0) continue; const [s, w] = across(x, y, v), u = v ? x : y; if (!w || u !== s + (w >> 1)) continue;
+      const dx = v ? 0 : 1, dy = v ? 1 : 0; if (![-1, 1].every((d) => { const [s2, w2] = across(x + dx * d, y + dy * d, v); return s2 === s && w2 === w; })) continue;   // not on a crossing nor where the street steps aside
+      if (HA && STEPK.has(at(x, y)) && stepAt(x, y, 4)) continue;
+      const mid = s + w / 2, g = new THREE.PlaneGeometry(.09, .9).rotateX(-Math.PI / 2); if (!v) g.rotateY(Math.PI / 2); g.translate(v ? mid : x + .5, 0, v ? y + .5 : mid); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hAt(p.getX(i), p.getZ(i)) + .012); g.computeVertexNormals(); geos.push(g); }
+    if (geos.length) { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: roadPaint(), alphaTest: .5, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; scene.add(m); } }
   for (const t of Object.keys(byTex)) delete byTex[t];   // merged above; the loose squares held another 32 MB
   // a town on stilts stands in a marsh: reeds along its walks and lily pads on the still water between them
   if (S.stilts) { const M = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), R3 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };

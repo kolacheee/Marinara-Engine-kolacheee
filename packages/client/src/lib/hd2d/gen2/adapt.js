@@ -107,7 +107,7 @@ export function plan2(spec) {
     sq, ch: null, gh: null, towers: T.towers.filter((t) => inW(t.x, t.y)).map((t) => ({ ...t, x: t.x - ox, y: t.y - oy })), feats: [],
     gates: Q.gates.filter((q) => !q.water && inW(Math.floor(q.cx), Math.floor(q.cy))).map((q) => { const ns = q.dir === 'n' || q.dir === 's'; return { dir: q.dir, u: q.u - (ns ? ox : oy), line: q.line - (ns ? oy : ox), cx: q.cx - ox, cy: q.cy - oy, wide: q.wide }; }),
     walls: Q.pf.walled || Q.pf.wallMode === 'old' ? { ins, old: Q.pf.wallMode === 'old', x0: 0, y0: 0, x1: MW - 1, y1: MH - 1 } : null, start, fountain: null, names: {}, mx: Q.cross[0] - 1 - ox, ey: Q.cross[1] - oy, R: { x0: 0, y0: 0, x1: MW - 1, y1: MH - 1 },
-    quayY: Q.water.seaY > 0 ? Q.water.seaY - 3 - oy : -1, brief, win: [wx, wy], maps,
+    quayY: Q.water.seaY > 0 ? Q.water.seaY - 3 - oy : -1, brief, win: [wx, wy], ox, oy, maps,
     district: (x, y) => dist[I(cl(x, 0, MW - 1), cl(y, 0, MH - 1))],
     green: (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && Q.G.k[GI(x + ox, y + oy)] === K.GREEN,   // open ground inside the town: closes and orchards
     label: Q.city ? `city of about ${Q.pf.pop} people${Q.city.S.pf.year !== 1500 ? ' in ' + Q.city.S.pf.year : ''}, ${Q.households.houses} houses so far, map ${wx + 1},${wy + 1} of ${maps[0]}x${maps[1]}` : `${Q.pf.basis} town, rank ${Q.pf.rank}${Q.pf.planted ? ', planted' : ''}, about ${Q.pf.pop} people, ${Q.households.houses} houses${multi ? `, map ${wx + 1},${wy + 1} of ${maps[0]}x${maps[1]}` : ''} (new generator, ${gm.id} grammar)`,
