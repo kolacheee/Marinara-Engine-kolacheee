@@ -134,6 +134,14 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
     if (!pool && name === "spend") return parsed;
     return { ...parsed, op: { op: name, pool: pool ?? "", amount } };
   }
+  if (name === "commit" || name === "release") {
+    const to = values.get("to")?.trim() || values.get("name")?.trim();
+    if (!to) return parsed;
+    if (name === "release") return { ...parsed, op: { op: "release", to } };
+    const amount = readInteger(values.get("amount"));
+    const pool = values.get("pool")?.trim();
+    return amount === null || !pool ? parsed : { ...parsed, op: { op: "commit", pool, amount, to } };
+  }
   if (name === "advance") {
     const targets = ["field", "ability", "skill", "save"].filter((key) => values.has(key));
     if (targets.length !== 1) return parsed;
@@ -374,6 +382,12 @@ export function serializeSheetCommandTag(
     } else if (op.op === "spend" || op.op === "restore" || op.op === "damage" || op.op === "temp") {
       attribute("pool", op.pool);
       attribute("amount", op.amount);
+    } else if (op.op === "commit") {
+      attribute("pool", op.pool);
+      attribute("amount", op.amount);
+      attribute("to", op.to);
+    } else if (op.op === "release") {
+      attribute("to", op.to);
     } else if (op.op === "advance") {
       if ("skill" in op || "save" in op) {
         if ("skill" in op) attribute("skill", op.skill);

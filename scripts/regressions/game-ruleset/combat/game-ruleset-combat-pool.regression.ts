@@ -25,10 +25,13 @@ import { fileURLToPath } from "node:url";
 
 import {
   applyRulesetCombatChoice,
+  applyRulesetSheetOp,
   clampRulesetStatBlock,
   createRulesetEncounter,
   parseRulesetDefinition,
+  parseSheetCommandTagBody,
   planRulesetCombatCost,
+  readRulesetLive,
   rowsFromCatalogEntry,
   rulesetCombatant,
   rulesetCombatHealth,
@@ -45,7 +48,7 @@ import {
   type RulesetDefinition,
   type RulesetEncounterState,
 } from "../../../../packages/shared/src/index.js";
-import { fiveEText, getCapabilityPackageInstallIssue } from "../../fixtures/ruleset-harness.js";
+import { fiveEText, getCapabilityPackageInstallIssue, manifest as manifestAt } from "../../fixtures/ruleset-harness.js";
 import { makeTempStore } from "../../fixtures/temp-store.js";
 
 const store = makeTempStore("ruleset-pool");
@@ -1021,6 +1024,87 @@ try {
       getCapabilityPackageInstallIssue(manifest(46), { combat: { kind: "attack-vs-defense" } } as never),
       null,
     );
+  }
+
+  // ── Points bound to something, a state a spend moves and what comes back each turn (1.885) ──
+  {
+    const loud = (doc: Record<string, any>) => {
+      doc.sheet.live.states = [
+        ...(doc.sheet.live.states ?? []),
+        { id: "glow", label: "Glow", values: ["dim", "lit", "blaze"] },
+      ];
+      const resolve = doc.sheet.live.pools.find((pool: { id: string }) => pool.id === "resolve");
+      Object.assign(resolve, { commits: true, moves: { state: "glow", per: 2 }, max: { const: 10 } });
+      delete doc.combat.spendLimits;
+      doc.combat.regains = [{ label: "Breath", pools: ["resolve"], by: { const: 3 } }];
+      delete doc.combat.initiative.each;
+    };
+    const rules = gravewatch(loud);
+    const build = ada(rules).build!;
+    const say = (live: unknown, body: string) => {
+      const tag = parseSheetCommandTagBody(body);
+      assert.ok(tag.op, body);
+      return applyRulesetSheetOp(rules, build, live as never, tag.op);
+    };
+    const held = say({}, 'op="commit" pool="Resolve" amount="4" to="Iron coat"');
+    assert.ok(held.ok);
+    const at = (live: unknown) => {
+      const read = readRulesetLive(rules, build, live);
+      const pool = read.pools.find((entry) => entry.key === "resolve")!;
+      return [pool.value, pool.sealed, read.states.find((entry) => entry.id === "glow")!.value];
+    };
+    assert.deepEqual(at(held.live), [6, 4, "blaze"], "four at once move the state two on");
+    const full = say(held.live, 'op="restore" pool="Resolve" amount="10"');
+    assert.ok(full.ok);
+    assert.equal(at(full.live)[0], 6, "nothing gives a committed point back");
+    const free = say(full.live, 'op="release" to="iron coat"');
+    assert.ok(free.ok);
+    assert.deepEqual(at(free.live).slice(0, 2), [6, 0], "released points are free to come back, not back");
+    assert.equal(free.live.committed, undefined);
+    const nothing = say(free.live, 'op="release" to="iron coat"');
+    assert.ok(!nothing.ok && nothing.reason === "not-committed");
+    const small = say({}, 'op="spend" pool="Resolve" amount="1"');
+    assert.ok(small.ok);
+    assert.deepEqual(at(small.live), [9, 0, "dim"]);
+
+    // At the start of each of Ada's own turns three come back, never past what is committed.
+    let state = fight(rules, [ada(rules, held.live as never), creature("rats", "grave-rats")]);
+    const spent = {
+      ...rulesetCombatant(state, "ada")!.sheet!.live,
+      pools: { resolve: { value: 1, sealed: 4, lasting: 4 } },
+    };
+    rulesetCombatant(state, "ada")!.sheet!.live = spent as never;
+    state = endTurn(rules, state, "ada");
+    const next = act(rules, state, { actorId: "rats", optionId: "end-turn", targetIds: [] });
+    const back = firstOf(next.events, "refilled");
+    assert.deepEqual([back.actorId, back.label, back.now, back.turn], ["ada", "Breath", "4/10", true]);
+
+    refuses(
+      gravewatchText,
+      (doc) => {
+        loud(doc);
+        doc.sheet.live.pools.find((pool: { id: string }) => pool.id === "resolve").moves.state = "nope";
+      },
+      /Unknown live state "nope"/,
+      "a spend that moves no state there is",
+    );
+    refuses(
+      gravewatchText,
+      (doc) => {
+        loud(doc);
+        doc.combat.regains[0].pools = ["nope"];
+      },
+      /Unknown live pool "nope"/,
+      "what comes back to no pool there is",
+    );
+    for (const ruleset of [
+      { combat: { regains: [] } },
+      { sheet: { live: { pools: [{ id: "a", commits: true }] } } },
+      { sheet: { live: { pools: [{ id: "a", moves: {} }] } } },
+    ]) {
+      assert.match(getCapabilityPackageInstallIssue(manifestAt(884), ruleset as never) ?? "", /capabilityApi 1\.885/);
+      assert.equal(getCapabilityPackageInstallIssue(manifestAt(885), ruleset as never), null);
+    }
   }
 
   console.info("game ruleset combat pool regressions passed.");

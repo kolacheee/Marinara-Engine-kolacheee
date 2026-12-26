@@ -80,6 +80,8 @@ export interface RulesetLiveState {
   /** Practice toward each skill's next rank, 0 to 99, by skill id (1.829), on a sheet with `progress`.
    *  Kept with the message like a track, so a swipe or a regeneration takes its practice back with it. */
   progress?: Record<string, number>;
+  /** Points bound to something that lasts (1.885), by what it is called: the pool and how many. */
+  committed?: Record<string, { pool: string; amount: number }>;
   /** Skills used well since they were last thrown for (1.882), on a sheet whose skills grow by use. */
   ticked?: string[];
   /** Wound tracks only, keyed by track id. A plain track's number stays in `tracks`. */
@@ -265,6 +267,11 @@ const liveShapedSchema = z
   })
   .strict();
 
+const MAX_LIVE_COMMITTED = 24;
+const liveCommittedSchema = z
+  .object({ pool: z.string().min(1).max(MAX_LIVE_KEY_LENGTH), amount: z.number().int().min(1).max(MAX_LIVE_NUMBER) })
+  .strict();
+
 const liveDaySaveSchema = z
   .object({
     save: z.string().min(1).max(MAX_LIVE_KEY_LENGTH),
@@ -297,6 +304,7 @@ export const rulesetLiveStateSchema = z
       "skill progress",
     ).optional(),
     ticked: z.array(z.string().max(64)).max(MAX_LIVE_PROGRESS).optional(),
+    committed: boundedRecord(liveCommittedSchema, MAX_LIVE_COMMITTED, "committed points").optional(),
     wounds: boundedRecord(rulesetLiveWoundsSchema, MAX_LIVE_TRACKS, "wound tracks").optional(),
     text: boundedRecord(liveTextValue, MAX_LIVE_TEXTS, "text fields").optional(),
     conditions: z.array(z.string().max(MAX_LIVE_CONDITION_LENGTH)).max(MAX_LIVE_CONDITIONS).optional(),
@@ -508,6 +516,8 @@ export interface ResolvedRulesetLive {
   progress?: Readonly<Record<string, number>>;
   /** Skills used well since they were last thrown for (1.882), by id. */
   ticked?: readonly string[];
+  /** Points bound to something that lasts (1.885): what, which pool and how many. */
+  committed?: ReadonlyArray<{ to: string; pool: string; amount: number }>;
 }
 
 // Wound tracks
@@ -1048,6 +1058,8 @@ function readStoredLiveStateAsIs(stored: unknown): RulesetLiveState {
     ];
     if (ticked.length > 0) state.ticked = ticked.slice(0, MAX_LIVE_PROGRESS);
   }
+  const committed = keepValid(source.committed, liveCommittedSchema, MAX_LIVE_COMMITTED);
+  if (committed) state.committed = committed;
   const wounds = keepValid(source.wounds, rulesetLiveWoundsSchema, MAX_LIVE_TRACKS);
   if (wounds) state.wounds = wounds;
   const text = keepValid(source.text, liveTextValue, MAX_LIVE_TEXTS);
@@ -1104,6 +1116,7 @@ function normalizeLiveState(state: RulesetLiveState): RulesetLiveState {
   // Practice toward the next rank (1.829), kept through every other change to the sheet.
   if (state.progress && Object.keys(state.progress).length > 0) normalized.progress = state.progress;
   if (state.ticked && state.ticked.length > 0) normalized.ticked = state.ticked;
+  if (state.committed && Object.keys(state.committed).length > 0) normalized.committed = state.committed;
   if (state.wounds && Object.keys(state.wounds).length > 0) normalized.wounds = state.wounds;
   if (state.text && Object.keys(state.text).length > 0) normalized.text = state.text;
   if (state.conditions && state.conditions.length > 0) normalized.conditions = state.conditions;
@@ -1271,6 +1284,9 @@ function resolveLive(
     ...(state.abilities && Object.keys(state.abilities).length ? { abilityRaises: { ...state.abilities } } : {}),
     ...(state.progress && Object.keys(state.progress).length ? { progress: { ...state.progress } } : {}),
     ...(state.ticked?.length ? { ticked: [...state.ticked] } : {}),
+    ...(state.committed && Object.keys(state.committed).length
+      ? { committed: Object.entries(state.committed).map(([to, held]) => ({ to, ...held })) }
+      : {}),
   };
 }
 
@@ -1584,6 +1600,9 @@ export type RulesetSheetOp =
    *  box, or the next free one above it. Told apart from the pool shape above by naming a track,
    *  which is what `"track" in op` reads. */
   | { op: "damage"; track: string; kind: string; amount: number; box?: number }
+  /** Binds points of a pool to something that lasts (1.885), or lets go of them. */
+  | { op: "commit"; pool: string; amount: number; to: string }
+  | { op: "release"; to: string }
   /** `upTo` (1.364) stops a `by` move there: it never carries the track past it, and never moves one
    *  already beyond it. */
   | { op: "track"; track: string; to?: number; by?: number; upTo?: number }
@@ -1683,6 +1702,8 @@ export type RulesetSheetRefusal =
   | "unknown-entry"
   | "ambiguous-entry"
   | "bad-pool"
+  /** Nothing of theirs is committed to that (1.885). */
+  | "not-committed"
   /** A heal its holder's conditions keep off (1.261): a diseased giant rat's bite. */
   | "cannot-heal"
   /** A pool only a rest gives back, restored by a bare command with no rest that gives it back
@@ -1724,6 +1745,8 @@ export const RULESET_SHEET_OP_NAMES = Object.freeze([
   "restore",
   "damage",
   "temp",
+  "commit",
+  "release",
   "track",
   "practice",
   "condition",
@@ -2084,6 +2107,19 @@ export function applyRulesetSheetOp(
     else delete text[id];
     next.text = text;
   };
+  /** What spending this much of a pool at once does to a live state (1.885), as the summary says it. */
+  const spentMoves = (key: string, amount: number): string => {
+    const moves = definition.sheet.live.pools.find((entry) => entry.id === key)?.moves;
+    const steps = moves ? Math.floor(amount / moves.per) : 0;
+    const state = steps > 0 ? resolved.states.find((entry) => entry.id === moves!.state) : undefined;
+    const declared = state && definition.sheet.live.states.find((entry) => entry.id === state.id);
+    if (!state || !declared) return "";
+    const at = Math.max(0, declared.values.indexOf(state.value));
+    const value = declared.values[Math.min(declared.values.length - 1, at + steps)]!;
+    if (value === state.value) return "";
+    setState(state, value);
+    return `, ${declared.label} ${declared.valueLabels?.[value] ?? value}`;
+  };
   /** What a cured condition's rests took off health's maximum for good, given back (1.261). */
   const giveBackLowered = (conditionId: string): string => {
     const amount = own(next.lowered, conditionId) ?? 0;
@@ -2279,6 +2315,48 @@ export function applyRulesetSheetOp(
     return done(`${resolvedTrack.label} ${wound.filled}/${wound.levels.length}${level ? ` ${level}` : ""}${spilled}`);
   }
 
+  if (op.op === "commit") {
+    const match = findPool(resolved.pools, op.pool);
+    if ("refusal" in match) return { ok: false, reason: match.refusal };
+    const pool = match.pool;
+    if (!definition.sheet.live.pools.find((entry) => entry.id === pool.key)?.commits)
+      return { ok: false, reason: "not-allowed" };
+    const to = op.to.trim().slice(0, MAX_LIVE_KEY_LENGTH);
+    if (!to) return { ok: false, reason: "malformed" };
+    if (!isAmount(op.amount)) return { ok: false, reason: "bad-amount" };
+    if (pool.value < op.amount) return { ok: false, reason: "insufficient" };
+    const name = Object.keys(next.committed ?? {}).find((one) => sameName(one, to)) ?? to;
+    const held = own(next.committed, name);
+    // One thing holds points of one pool: more of the same adds up, another pool's are let go of first.
+    if (held && held.pool !== pool.key) return { ok: false, reason: "not-allowed" };
+    if (!held && Object.keys(next.committed ?? {}).length >= MAX_LIVE_COMMITTED)
+      return { ok: false, reason: "not-allowed" };
+    next.committed = { ...next.committed, [name]: { pool: pool.key, amount: (held?.amount ?? 0) + op.amount } };
+    const sealed = Math.min(pool.max, pool.sealed + op.amount);
+    setPool(pool, pool.value - op.amount, pool.temp, sealed, Math.min(sealed, pool.lasting + op.amount));
+    const moved = spentMoves(pool.key, op.amount);
+    return done(`${poolNow(pool, pool.value - op.amount, pool.temp)}, ${op.amount} committed to ${name}${moved}`);
+  }
+
+  if (op.op === "release") {
+    const name = Object.keys(next.committed ?? {}).find((one) => sameName(one, op.to));
+    const held = name === undefined ? undefined : own(next.committed, name);
+    if (name === undefined || !held) return { ok: false, reason: "not-committed" };
+    const { [name]: _released, ...rest } = next.committed!;
+    next.committed = rest;
+    // Free to come back again; letting go does not give them back.
+    const pool = resolved.pools.find((entry) => entry.key === held.pool);
+    if (pool)
+      setPool(
+        pool,
+        pool.value,
+        pool.temp,
+        Math.max(0, pool.sealed - held.amount),
+        Math.max(0, pool.lasting - held.amount),
+      );
+    return done(`${held.amount} released from ${name}`);
+  }
+
   if (op.op === "spend" || op.op === "restore" || op.op === "damage" || op.op === "temp") {
     const match = findPool(resolved.pools, op.pool);
     if ("refusal" in match) return { ok: false, reason: match.refusal };
@@ -2298,7 +2376,7 @@ export function applyRulesetSheetOp(
       if (pool.value < op.amount) return { ok: false, reason: "insufficient" };
       const value = pool.value - op.amount;
       setPool(pool, value, pool.temp);
-      return done(poolNow(pool, value, pool.temp));
+      return done(`${poolNow(pool, value, pool.temp)}${spentMoves(pool.key, op.amount)}`);
     }
     if (op.op === "restore") {
       const health = definition.combat?.health;

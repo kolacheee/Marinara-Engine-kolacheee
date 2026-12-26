@@ -1705,6 +1705,11 @@ function renderRulesetSheetSection(
       : []),
     `- [sheet: who="Name" op="damage" pool="Pool" amount="N"] - takes it away, temporary points first.`,
     `- [sheet: who="Name" op="temp" pool="Pool" amount="N"] - sets temporary points on a pool that has them.`,
+    ...(ruleset.sheet.live.pools.some((pool) => pool.commits)
+      ? [
+          `- [sheet: who="Name" op="commit" pool="${ruleset.sheet.live.pools.find((pool) => pool.commits)!.label}" amount="N" to="What it keeps up"] - spends points and binds them to something that lasts: no rest gives them back until [sheet: who="Name" op="release" to="What it keeps up"].`,
+        ]
+      : []),
     `- [sheet: who="Name" op="track" track="Track" by="+1"] - or to="N" to set it.`,
     ...(ruleset.sheet.progress
       ? [

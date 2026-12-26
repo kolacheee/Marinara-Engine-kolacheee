@@ -3758,6 +3758,33 @@ function throwPool(
   return { ...throwRulesetCombatPool(ctx.definition, ctx.roll, dice + penalty, mode, threshold), penalty };
 }
 
+/** What comes back by itself as somebody's turn starts (1.885): motes, five a round. */
+function regainAtTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
+  if (!ctx.combat.regains || !actor.sheet) return;
+  for (const rule of ctx.combat.regains) {
+    let left = Math.floor(resolveRulesetValueRef(ctx.definition, actor.sheet.build, rule.by));
+    for (const id of rule.pools) {
+      if (left <= 0) break;
+      const read = () =>
+        readRulesetLive(ctx.definition, actor.sheet!.build, actor.sheet!.live).pools.find((one) => one.key === id);
+      const before = read();
+      if (!before) continue;
+      const amount = Math.min(left, before.max - before.sealed - before.value);
+      if (amount <= 0 || !writeRulesetSheet(ctx.definition, actor, { op: "restore", pool: id, amount })) continue;
+      left -= amount;
+      const now = read()!;
+      ctx.events.push({
+        type: "refilled",
+        actorId: actor.id,
+        label: rule.label,
+        pool: now.label,
+        now: `${now.value}/${now.max}`,
+        turn: true,
+      });
+    }
+  }
+}
+
 /** What an event says about one pool it threw. */
 function poolRecord(thrown: RulesetCombatPoolThrow & { penalty: number }): RulesetCombatPoolRoll {
   return {
@@ -21057,6 +21084,7 @@ function beginNextTurn(
     tickConditions(ctx, actor, "turn-start");
     savesMovedNow(ctx);
     // After the clocks, so what an aura's save puts on "until the start of its next turn" lasts it.
+    if (!actor.defeated) regainAtTurn(ctx, actor);
     if (!actor.defeated) aurasAtTurn(ctx, actor);
     // What strikes by itself for them as their turn starts (1.539): a Faithful Hound's bite.
     if (!actor.defeated) summonsStrike(ctx, actor);

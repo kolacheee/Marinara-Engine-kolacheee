@@ -29,6 +29,7 @@ const SHEET_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "unknown-entry": "game.ruleset.sheet.refusal.unknownEntry",
   "ambiguous-entry": "game.ruleset.sheet.refusal.ambiguousEntry",
   "bad-pool": "game.ruleset.sheet.refusal.badPool",
+  "not-committed": "game.ruleset.sheet.refusal.notCommitted",
   "cannot-heal": "game.ruleset.sheet.refusal.cannotHeal",
   "dying-saves-rolled": "game.ruleset.sheet.refusal.dyingSavesRolled",
   "rested-already": "game.ruleset.sheet.refusal.restedAlready",

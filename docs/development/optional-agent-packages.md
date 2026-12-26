@@ -1118,6 +1118,10 @@ The same version adds what complete Fate and Trophy rulesets need:
   attack needs, each attack after the first with `less` dice more off, or a flat number (`adds`). A creature gives its
   own dice in `defend`. `combat.pool.onslaught` takes a number off a defense for every attack since its owner's turn.
   `combat.pool.split`, with `split` in `combat.standard`, lets a turn be split into more actions with smaller pools.
+- A live pool's `commits: true` lets points of it be bound to something that lasts (`[sheet: op="commit" pool= amount=
+  to=]`, `op="release" to=`): spent, and no rest gives them back until they are released. Its `moves` moves a live state
+  one value on for every `per` points spent at once. `combat.regains` gives points back at the start of each of a
+  fighter's own turns.
 - A rest step's `to: "start"` puts a plain track back to what it starts at, and `least: true` never lowers it.
 
 Install refuses each of these under a declaration older than 1.885.

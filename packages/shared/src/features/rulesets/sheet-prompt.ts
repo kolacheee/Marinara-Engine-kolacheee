@@ -192,6 +192,16 @@ export function renderRulesetSheetBlock(
       .join(", "),
   );
 
+  if (live.committed)
+    push(
+      `Committed: ${live.committed
+        .map((held) => {
+          const pool = live.pools.find((entry) => entry.key === held.pool)?.label ?? held.pool;
+          return `${safeValue(held.to)} (${held.amount} ${pool})`;
+        })
+        .join(", ")}`,
+    );
+
   // A track at its default says nothing: three death saves at zero are the absence of a fact. A
   // marked WOUND track says how far down it is, what that level is called and what it costs a roll,
   // because those three are exactly what the Game Master has to narrate honestly. A track the

@@ -1140,6 +1140,32 @@ export function GameRulesetSheet({
                           max={pool.max}
                         />
                       )}
+                      {resolved.committed
+                        ?.filter((held) => held.pool === pool.key)
+                        .map((held) => (
+                          <div
+                            key={held.to}
+                            className="mari-ruleset-sheet__committed flex w-full items-center gap-2 text-[0.6875rem] text-[var(--muted-foreground)]"
+                          >
+                            <span className="min-w-0 flex-1 break-words">
+                              {localizeUi("game.ruleset.sheet.committed", { count: held.amount, name: held.to })}
+                            </span>
+                            {!readOnly && (
+                              <button
+                                type="button"
+                                onClick={() => apply({ op: "release", to: held.to })}
+                                disabled={settled}
+                                aria-label={localizeUi("game.ruleset.sheet.releaseAria", {
+                                  name: held.to,
+                                  who: cardName,
+                                })}
+                                className="shrink-0 rounded px-1.5 py-0.5 text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50"
+                              >
+                                {localizeUi("game.ruleset.sheet.release")}
+                              </button>
+                            )}
+                          </div>
+                        ))}
                     </div>
                   ))}
                 </div>

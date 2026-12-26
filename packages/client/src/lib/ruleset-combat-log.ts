@@ -865,7 +865,7 @@ export function rulesetCombatEventLine(
     case "evaded":
       return key("evaded", { target: names.combatant(event.targetId), label: event.label });
     case "refilled":
-      return key("refilled", {
+      return key(event.turn ? "regained" : "refilled", {
         actor: names.combatant(event.actorId),
         label: event.label,
         pool: event.pool,

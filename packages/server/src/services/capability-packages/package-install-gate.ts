@@ -9188,6 +9188,16 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose fighters throw to defend themselves ("defend"), are worn down by attacks ("onslaught") or split their turn ("split") requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
+  // Committed points, a state a spend moves and what comes back each turn, 1.885: strict keys on a live pool and `combat`.
+  const pools885 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.pools;
+  if (
+    !declaresApi(885) &&
+    (combat885?.regains !== undefined ||
+      (Array.isArray(pools885) &&
+        pools885.some((pool) => plainRecord(pool)?.commits !== undefined || plainRecord(pool)?.moves !== undefined)))
+  ) {
+    return 'A ruleset whose pools are committed ("commits"), move a state as they are spent ("moves") or come back in a fight ("regains") requires schemaVersion 2 and capabilityApi 1.885 or newer';
+  }
   // Prices in days of plain food, 1.885: strict keys on `items` and on a catalog's item.
   if (!declaresApi(885) && (items870?.plainDay !== undefined || inRulesetOrCatalogs(carriesWorth885))) {
     return 'A ruleset whose items have a "worth", or that says what a day of food costs ("items.plainDay"), requires schemaVersion 2 and capabilityApi 1.885 or newer';

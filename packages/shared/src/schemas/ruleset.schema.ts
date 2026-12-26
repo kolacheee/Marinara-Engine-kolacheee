@@ -1400,6 +1400,15 @@ const livePoolSchema = z
      *  "1 3rd-level slot", "2 3rd-level slots". The pool's label when left out. */
     unit: label.optional(),
     units: label.optional(),
+    /** Points of it may be bound to something that lasts (Capability API 1.885): a Charm kept up, an artifact
+     *  attuned. They are spent and no rest gives them back until they are released. */
+    commits: z.literal(true).optional(),
+    /** Spending `per` of it at once moves a live state one value on, twice as much two (Capability API 1.885):
+     *  Peripheral motes and the anima banner. */
+    moves: z
+      .object({ state: sheetId, per: z.number().int().min(1).max(1000) })
+      .strict()
+      .optional(),
     /** How the sheet draws it (Capability API 1.828): `bar` adds a fill bar to its row, for what a player
      *  reads at a glance (Health, Stress); `dots` adds a row of dots filled up to the value, one per point
      *  (Hunger, Humanity), shown as a bar below 0 or past 20. `counter`, or nothing, is the number alone. A wound
@@ -17633,6 +17642,17 @@ const combatObjectSchema = z
     /** How much of a live pool one combatant may spend in a fight per turn or per round. A cost past
      *  it is not affordable. Read once as the fight begins. An opponent written in plain numbers pays
      *  for nothing off a sheet, so it never binds one; one written as a sheet pays and is held to it. */
+    /** What comes back by itself at the start of each of a fighter's own turns (Capability API 1.885): `by`
+     *  points into the first of `pools` with room for them, what is left over into the next. */
+    regains: z
+      .array(
+        z
+          .object({ label: promptSafeText(40), pools: z.array(sheetId).min(1).max(6), by: rulesetValueRefSchema })
+          .strict(),
+      )
+      .min(1)
+      .max(6)
+      .optional(),
     spendLimits: z
       .array(z.object({ pool: sheetId, max: rulesetValueRefSchema, per: z.enum(["turn", "round"]) }).strict())
       .min(1)
@@ -19524,6 +19544,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
   );
 
   sheet.live.pools.forEach((pool, index) => {
+    if (pool.moves && !sheet.live.states.some((state) => state.id === pool.moves!.state)) {
+      issue(["sheet", "live", "pools", index, "moves", "state"], `Unknown live state "${pool.moves.state}"`);
+    }
     const path = ["sheet", "live", "pools", index];
     checkRef(pool.max, [...path, "max"], derivedIds, false);
     if (pool.level) checkRef(pool.level, [...path, "level"], derivedIds, false);
@@ -21247,6 +21270,13 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     }
     // What one combatant may spend of a pool per turn or round: a pool the sheet keeps, once each.
     const limited = new Set<string>();
+    combat.regains?.forEach((rule, index) => {
+      rule.pools.forEach((pool, at2) => {
+        if (!sheet.live.pools.some((one) => one.id === pool))
+          issue(at("regains", index, "pools", at2), `Unknown live pool "${pool}"`);
+      });
+      checkRef(rule.by, at("regains", index, "by"), derivedIds);
+    });
     combat.spendLimits?.forEach((limit, index) => {
       const path = at("spendLimits", index);
       declaredPool(limit.pool, [...path, "pool"]);
