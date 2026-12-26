@@ -185,7 +185,8 @@ assert.deepEqual(
 assert.deepEqual(turnOf([], [{ place: ashford.id, x: street.x + 3, y: street.y }]).tripped, []);
 
 // Where the story waits in a town's streets, for the player's 3D view to watch: never while its conditions fail.
-const spots = (replies: string[]) => storyTownSpots(story, game, storyState(story, readStoryLedger(replies)), ashford.id);
+const spots = (replies: string[]) =>
+  storyTownSpots(story, game, storyState(story, readStoryLedger(replies)), ashford.id);
 assert.deepEqual(spots([]), [{ ...street, near: 2 }]);
 assert.deepEqual(spots([`${gate1.prepend}\n\nOn.`]), [{ ...street, near: 2 }], "one that repeats waits again");
 assert.deepEqual(storyTownSpots(story, game, storyState(story, []), site.id), [{ x: 2, y: 3, near: 0 }]);

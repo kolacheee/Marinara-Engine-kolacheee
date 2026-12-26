@@ -141,13 +141,20 @@ export async function openArtPreviews() {
       level.g.visible = true;
       // the back wall stands, unless it is looked at from behind
       for (const each of level.cut)
-        if (each.low && (each.over || each.z > 0.01 || Math.cos(angle) < 0.6)) [each.full.visible, each.low.visible] = [false, true];
+        if (each.low && (each.over || each.z > 0.01 || Math.cos(angle) < 0.6))
+          [each.full.visible, each.low.visible] = [false, true];
     }
     const { width: w, height: h } = canvas,
       mid = new THREE.Vector3(plan.Wi / 2, 0.4, plan.Di / 2);
     eye.aspect = w / h;
-    const reach = Math.max(plan.Di * 0.8 + 1.6, (plan.Wi + 1.4) / 2 / eye.aspect) / Math.tan((eye.fov * Math.PI) / 360) + plan.Di * 0.25;
-    eye.position.set(mid.x + Math.sin(angle) * reach * 0.55, mid.y + reach * 0.83, mid.z + Math.cos(angle) * reach * 0.55);
+    const reach =
+      Math.max(plan.Di * 0.8 + 1.6, (plan.Wi + 1.4) / 2 / eye.aspect) / Math.tan((eye.fov * Math.PI) / 360) +
+      plan.Di * 0.25;
+    eye.position.set(
+      mid.x + Math.sin(angle) * reach * 0.55,
+      mid.y + reach * 0.83,
+      mid.z + Math.cos(angle) * reach * 0.55,
+    );
     eye.lookAt(mid);
     eye.updateProjectionMatrix();
     renderer.setSize(w, h, false);
@@ -161,6 +168,25 @@ export async function openArtPreviews() {
     }
     built.scene.traverse((each) => each.geometry?.dispose?.());
     return !closed;
+  };
+
+  let people = null;
+  /** Somebody of the world as they walk its towns: made from their name and what is said of how they look. */
+  const drawPerson = async (canvas, { person: { name, words = "", sex }, kit }) => {
+    const [{ studio }, { personSheet }, { figureLook }, { figureKit }] = await Promise.all([
+      import("./hd2d/folk3d/studio.js"),
+      import("./person-sheet.js"),
+      import("./figure-look.js"),
+      import("./party-sprite-member.js"),
+    ]);
+    const fem = sex === "woman" ? true : sex === "man" ? false : undefined;
+    const about = { ...figureLook(words, fem), ...(fem === undefined ? {} : { fem }) };
+    const sheet = personSheet(figureKit(kit?.id, kit?.family), name, about);
+    if (closed || !sheet) return false;
+    people ??= studio();
+    const to = canvas.getContext("2d");
+    to.clearRect(0, 0, canvas.width, canvas.height);
+    return people.figure(sheet, "whole", to, canvas.width, canvas.height);
   };
 
   const draw = async (canvas, { key, data, angle = 0.6, ...piece }) => {
@@ -201,13 +227,13 @@ export async function openArtPreviews() {
     drawing = true;
     await Promise.resolve();
     while (asked.length) {
-      const own = asked.findIndex(({ piece }) => piece.data || piece.rooms);
+      const own = asked.findIndex(({ piece }) => piece.data || piece.rooms || piece.person);
       const [{ canvas, piece, done }] = asked.splice(Math.max(0, own), 1);
       // (a picture scrolled or clicked away before its turn is never drawn)
       done(
         canvas.isConnected === false
           ? false
-          : await (piece.rooms ? drawRooms : draw)(canvas, piece).catch((error) => {
+          : await (piece.rooms ? drawRooms : piece.person ? drawPerson : draw)(canvas, piece).catch((error) => {
               console.warn("[art preview]", piece?.key, error);
               return false;
             }),
@@ -233,6 +259,11 @@ export async function openArtPreviews() {
         asked.push({ canvas, piece: look, done });
         void work();
       }),
+    drawPerson: (canvas, { kit, ...person }) =>
+      new Promise((done) => {
+        asked.push({ canvas, piece: { person, kit }, done });
+        void work();
+      }),
     check: (pack) => {
       const read = parseAssetPack(pack);
       return read.ok ? { ok: true, notes: read.notes } : { ok: false, issues: read.issues };
@@ -243,6 +274,7 @@ export async function openArtPreviews() {
     close() {
       closed = true;
       loose.clear();
+      people?.dispose();
       renderer.dispose();
       renderer.forceContextLoss?.();
     },

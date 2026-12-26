@@ -1683,7 +1683,13 @@ export function useTownVisit() {
   return useMutation({
     // HD-2D towns (fork): `walked` (3D town cells since the last visit) and, for a building the world never
     // named (to "spot"), its words.
-    mutationFn: (data: { chatId: string; to: string; label?: string; walked?: number; spot?: { x: number; y: number } }) =>
+    mutationFn: (data: {
+      chatId: string;
+      to: string;
+      label?: string;
+      walked?: number;
+      spot?: { x: number; y: number };
+    }) =>
       api.post<{
         visit: WorldTownVisit;
         at: string;

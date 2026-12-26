@@ -999,7 +999,9 @@ export function Hd2dTownView({
   reachSpot.current = () => {
     const here = inside ? null : apiRef.current?.view();
     if (!here || !town?.storySpots) return;
-    const near = town.storySpots.filter((spot) => Math.hypot(here.x - spot.x - 0.5, here.y - spot.y - 0.5) <= spot.near + 0.5);
+    const near = town.storySpots.filter(
+      (spot) => Math.hypot(here.x - spot.x - 0.5, here.y - spot.y - 0.5) <= spot.near + 0.5,
+    );
     const before = atSpots.current;
     // (waits until the turn being told is done)
     if (!canWalk || visitMutation.isPending) return;

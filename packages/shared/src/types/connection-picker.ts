@@ -78,7 +78,16 @@ export interface CapabilityArtPreviews {
   draw(canvas: unknown, piece: { key: string; data?: string; turn?: number; angle?: number }): Promise<boolean>;
   /** Draws a building's rooms as a maker drew or furnished them (`rooms` of POST .../world/view with a `town` and a
    *  `building`, `kit` of its `data`), in 3D as the town shows them. `angle` turns the view, in radians. */
-  drawRooms(canvas: unknown, look: { rooms: unknown; kit?: { id: string; family: string | null }; angle?: number }): Promise<boolean>;
+  drawRooms(
+    canvas: unknown,
+    look: { rooms: unknown; kit?: { id: string; family: string | null }; angle?: number },
+  ): Promise<boolean>;
+  /** Draws somebody as they walk the world's towns: their 3D figure, made from their name and what is said of how they
+   *  look (`words`: age, build, hair, clothes, colours), in the clothes of a kit's setting. */
+  drawPerson(
+    canvas: unknown,
+    look: { name: string; words?: string; sex?: "woman" | "man"; kit?: { id?: string; family?: string | null } },
+  ): Promise<boolean>;
   /** The check a pack passes before the Engine keeps it. */
   check(pack: unknown): { ok: true; notes: string[] } | { ok: false; issues: string[] };
   /** Reads the packs in use again, after one was saved or the stack changed. */

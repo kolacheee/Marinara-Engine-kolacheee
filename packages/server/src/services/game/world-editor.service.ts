@@ -68,6 +68,7 @@ export function worldForEditor(game: GameWorld) {
     })),
     sizes: game.kit.sizes.map((size) => ({ id: size.id, label: size.label })),
     placeTags: game.kit.placeTags.map((tag) => ({ id: tag.id, label: tag.label })),
+    kit: game.kit.id,
     family: worldKitArtFamily(game.kit) ?? null,
   };
 }
