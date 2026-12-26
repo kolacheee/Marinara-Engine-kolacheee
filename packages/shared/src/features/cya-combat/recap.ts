@@ -61,11 +61,19 @@ export function cyaRecapLines(fight: CyaState): string[] {
       )
       .join("; ")}`,
   );
+  /** The round somebody left the fight in, where the log still has it. */
+  const outIn = (unit: CyaUnit) =>
+    fight.log.filter((entry) => entry.actor === unit.id && entry.code === `out_${unit.out}`).at(-1)?.round;
   for (const unit of fight.units)
-    if (unit.side === "party")
+    if (unit.side === "party") {
+      const when = unit.out && outIn(unit);
+      // (Sonnet Trophy playtest, 2026-12-26: she had run, he won it alone, and the story gave her the last blow.)
+      const absent =
+        when && when < fight.round ? ` in round ${when} of ${fight.round}, and did nothing in it after that` : "";
       lines.push(
-        `${unit.name}: ${[unit.out ? PARTY_OUT[unit.out] : "still standing", state(unit)].filter(Boolean).join("; ")}`,
+        `${unit.name}: ${[unit.out ? `${PARTY_OUT[unit.out]}${absent}` : "still standing", state(unit)].filter(Boolean).join("; ")}`,
       );
+    }
   // The turns the story will want to know of, the latest last: who was struck down by whom, who broke, who ran.
   const name = (id?: string) => fight.units.find((unit) => unit.id === id)?.name ?? "";
   const told = fight.log
@@ -79,6 +87,24 @@ export function cyaRecapLines(fight: CyaState): string[] {
         : `${name(entry.actor)}: ${entry.text ?? ""}`,
     );
   if (told.length) lines.push(`Said and done: ${told.join(" / ")}`);
+  // Turn by turn, so the story gives each deed to whoever did it.
+  const deeds: string[] = [];
+  for (const entry of fight.log) {
+    if (entry.code === "does" || entry.code === "does_so")
+      deeds.push(
+        `round ${entry.round}, ${name(entry.actor)}${entry.target ? ` to ${name(entry.target)}` : ""}: ${String(entry.values?.action ?? "")}`,
+      );
+    else if (
+      entry.rolls?.[0]?.result &&
+      deeds.length &&
+      entry.actor === entry.rolls[0].who &&
+      !deeds.at(-1)!.includes(" (")
+    )
+      deeds.push(`${deeds.pop()!} (${entry.rolls[0].result})`);
+    else if (entry.code?.startsWith("out_")) deeds.push(`${name(entry.actor)} is out of it`);
+  }
+  if (deeds.length)
+    lines.push(`Who did what, the latest last (nobody did anything else): ${deeds.slice(-14).join(" / ")}`);
   return lines;
 }
 

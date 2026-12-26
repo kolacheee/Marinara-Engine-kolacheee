@@ -20,6 +20,7 @@ import {
   rulesetToldFoes,
   worldRulesetFoeLines,
   worldRulesetToldLines,
+  worldCyaCreatures,
   worldWildCreatures,
   type GameDungeonSiteState,
   type RulesetCatalogEntriesById,
@@ -40,6 +41,40 @@ for (const catalog of definition.catalogs ?? [])
   if (catalog.holds === "creatures") entries[catalog.id] = (catalog as any).entries;
 const creatures = worldWildCreatures(entries, true);
 assert.ok(creatures.length > worldWildCreatures(entries).length || creatures.length > 0);
+
+// A ruleset that fights in Choose Your Action alone tells strength as a number, and its creatures hold places too.
+{
+  const foe = (id: string, threat: number, lives: string[]) => ({
+    id,
+    label: id,
+    threat,
+    lives,
+    numbers: {},
+    health: 2,
+    moves: [],
+  });
+  const cya = {
+    foes: {
+      grades: [],
+      creatures: [foe("Rooted dead", 0.7, ["ruins"]), foe("Wolf", 0.4, ["forest"]), foe("Knight", 1.5, ["ruins"])],
+    },
+  };
+  const only = { ...definition, combat: undefined, cya } as any;
+  const site = dungeonSiteFor({
+    setId: "crypt",
+    name: "Old Crypt",
+    setting: "high_fantasy",
+    band: { low: 6, high: 12 },
+    seed: 3,
+  })!;
+  const cast = rulesetDungeonCast(
+    { definition: only, creatures: worldCyaCreatures(cya as any, true), partySize: 2 },
+    site,
+    3,
+  )!;
+  assert.equal(cast.holder.label, "Rooted dead", "the dead hold a crypt");
+  assert.equal(cast.leader.label, "Knight", "the strongest of the place is at its heart");
+}
 const known = new Set(creatures.map((one) => one.ref));
 
 for (const [setId, band] of [

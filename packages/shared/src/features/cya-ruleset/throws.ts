@@ -238,6 +238,23 @@ export const cyaAsCheck = (thrown: CyaThrow): SkillCheckResult =>
     ...(thrown.complication ? { complication: true } : {}),
   }) as unknown as SkillCheckResult;
 
+/** What is added to a roll or taken off it, as the dice are spoken of: "−1d + 1 Dark". */
+export function cyaLeanWords(
+  definition: RulesetDefinition,
+  lean: { bonus?: number; dice?: number; dark?: number },
+): string {
+  const { resolution } = definition;
+  const dark = resolution.kind === "dice-highest" ? (resolution.dark?.label ?? "") : "";
+  const signed = (by: number, unit = "") => `${by > 0 ? "+" : "−"}${Math.abs(by)}${unit}`;
+  return [
+    lean.bonus ? signed(lean.bonus) : "",
+    lean.dice ? signed(lean.dice, "d") : "",
+    lean.dark ? `+${lean.dark} ${dark}`.trim() : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 /** How likely a number is, in the words its dice are spoken of. */
 export function cyaChance(definition: RulesetDefinition, value: number, dice = 0, divide = 1, dark = 0): string {
   const { resolution } = definition;
@@ -246,6 +263,12 @@ export function cyaChance(definition: RulesetDefinition, value: number, dice = 0
     const target = Math.floor(value / divide);
     return `${target}${resolution.dice.sides === 100 && resolution.dice.count === 1 ? "%" : ""}${beside}`;
   }
+  if (resolution.kind === "dice-highest" && value + dice <= 0)
+    return dark
+      ? `${dark} ${resolution.dark?.label ?? ""}`.trim()
+      : resolution.zeroDice === "lowest-of-two"
+        ? `worst:2d${resolution.die.sides}`
+        : `0d${resolution.die.sides}`;
   if (resolution.kind === "dice-highest")
     return `${Math.max(0, value + dice)}d${resolution.die.sides}${dark ? ` + ${dark} ${resolution.dark?.label ?? ""}`.trimEnd() : ""}`;
   if (resolution.kind === "dice-pool") return `${Math.max(0, value + dice)}d`;

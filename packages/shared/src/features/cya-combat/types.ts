@@ -33,6 +33,8 @@ export interface CyaUnit {
   meters: CyaMeter[];
   /** Conditions, wounds and what else is on them, in the rules' words. */
   marks: string[];
+  /** What waits on their next roll, and what it comes from: "−1d + 1 Dark", "Closes in". */
+  leans?: { by: string; from: string }[];
   /** Where they stand: a zone's id, "front" or "back". Absent where the rules ask nothing of it. */
   at?: string;
   /** The provider's own notes on them. Never sent to the screen. */
@@ -135,7 +137,7 @@ export interface CyaOption {
   id: string;
   label: string;
   text?: string;
-  /** What it costs and how likely it is, in words the rules use. */
+  /** What it costs and how likely it is, in words the rules use. "worst:2d6" is two dice, of which the lower counts. */
   cost?: string;
   chance?: string;
   /** Why it cannot be picked now. */

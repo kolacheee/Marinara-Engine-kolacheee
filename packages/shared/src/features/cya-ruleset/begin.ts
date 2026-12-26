@@ -135,9 +135,13 @@ export function createRulesetCya(input: {
 }
 
 /** Whoever was down or dead when the fight began takes no part in it. */
-function fallenBefore({ health }: RulesetCya, live: ReturnType<CyaFighters["live"]>): CyaUnit["out"] {
-  if (!live || health.how !== "pool") return undefined;
+function fallenBefore({ health, ends }: RulesetCya, live: ReturnType<CyaFighters["live"]>): CyaUnit["out"] {
+  if (!live) return undefined;
   const has = (ids?: readonly string[]) => !!ids?.some((id) => live.conditions.find((one) => one.id === id)?.active);
+  // Lost for good before this fight: the wood has them, or their mind is gone. (Sonnet Trophy playtest, 2026-12-26)
+  const lost = ends?.find((one) => has(one.conditions));
+  if (lost) return lost.out;
+  if (health.how !== "pool") return undefined;
   if (has(health.dead)) return "dead";
   if (has(health.whole?.conditions)) return health.whole!.out;
   if (has(health.zeroMajor?.conditions)) return health.zeroMajor!.out;

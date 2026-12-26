@@ -1170,6 +1170,8 @@ export interface OverworldState {
   walk: WorldWalk | null;
   /** Free roaming: where the party stands in the wild (a map point); none when it stands at `here`. */
   at?: { x: number; y: number } | null;
+  /** What the story calls the open land there, where the map has no name for it. */
+  spot?: string;
   ruined: string[];
   /** Traders on the roads the party has seen, and where they are now. */
   caravans?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string }>;

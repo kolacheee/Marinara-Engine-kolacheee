@@ -25,7 +25,7 @@ import {
 
 /** The kinds of creature (by the words rulesets file them under) a place is held by before any other. */
 const ORIGIN_TYPES: Partial<Record<DungeonSiteOrigin, RegExp>> = {
-  crypt: /undead|spirit|ghost|vampire/iu,
+  crypt: /undead|\bdead\b|spirit|ghost|vampire/iu,
   keep: /human|undead|giant/iu,
   manor: /human|undead|fey|vampire|mortal/iu,
   mine: /human|elemental|aberration|giant|monstros/iu,
@@ -56,7 +56,10 @@ export function rulesetDungeonCast(
 ): RulesetDungeonCast | null {
   const { definition } = source;
   const tiers = definition.combat?.threat?.tiers ?? [];
-  const rung = (one: WorldWildCreature) => tiers.findIndex((tier) => tier.id === one.tier);
+  // A ruleset that fights in Choose Your Action alone says how strong each is as a number (`worldCyaCreatures`).
+  const byThreat = !tiers.length && !!definition.cya;
+  const rung = (one: WorldWildCreature) =>
+    byThreat ? Number(one.tier) || 0 : tiers.findIndex((tier) => tier.id === one.tier);
   const known = source.creatures.filter((one) => rung(one) >= 0);
   const lands = DUNGEON_ORIGIN_HABITATS[site.origin];
   const native = known.filter((one) => one.habitats?.some((habitat) => lands.includes(habitat)));
@@ -76,7 +79,7 @@ export function rulesetDungeonCast(
     })?.pick;
   const middle = Math.round((site.band.low + site.band.high) / 2);
   const fitting = ORIGIN_TYPES[site.origin];
-  const kin = fitting ? roaming.filter((one) => one.type && fitting.test(one.type)) : [];
+  const kin = fitting ? roaming.filter((one) => fitting.test(one.type ?? (byThreat ? one.label : ""))) : [];
   const holder = draw(kin.length ? kin : roaming, middle) ?? roaming[0]!;
   // The one in the heart: the strongest of the holder's kind a party of the place's deepest level can meet.
   const like = living.filter((one) => rung(one) > rung(holder) && (!holder.type || one.type === holder.type));

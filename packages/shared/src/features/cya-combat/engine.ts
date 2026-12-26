@@ -172,6 +172,21 @@ function sideEnd(state: CyaState): CyaOutcome | null {
   };
 }
 
+/** With everybody the player spoke for out of it, whoever is left of the party is theirs to decide for: nobody watches a
+ *  fight to its end. Once a fight; they may be let go on by themselves again. (Sonnet Trophy playtest, 2026-12-26) */
+function handOver(ctx: CyaContext): void {
+  const { state } = ctx;
+  const party = state.units.filter((unit) => unit.side === "party");
+  if (state.data?.handed || !party.some((unit) => unit.out && unit.run === "player")) return;
+  const left = party.filter((unit) => !unit.out);
+  if (!left.length || left.some((unit) => unit.run === "player")) return;
+  (state.data ??= {}).handed = true;
+  for (const unit of left) {
+    unit.run = "player";
+    ctx.log({ actor: unit.id, code: "hand_over", tone: "plain" });
+  }
+}
+
 /** Goes on until the player has something to say or the fight is over. */
 function settle(provider: CyaProvider, ctx: CyaContext): void {
   const { state } = ctx;
@@ -199,6 +214,7 @@ function settle(provider: CyaProvider, ctx: CyaContext): void {
       ctx.log({ code: `end_${over.kind}`, ...(over.text ? { text: over.text } : {}) });
       return;
     }
+    handOver(ctx);
     if (!state.turn) {
       const extra = state.extra.shift();
       if (!extra && state.next >= state.order.length) {

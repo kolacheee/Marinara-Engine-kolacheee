@@ -1,6 +1,7 @@
 // Who fights in a Choose Your Action fight under a tabletop ruleset: a member of the party by their own sheet, a foe
 // by the numbers the ruleset gives its kind. Everything the rules ask of either goes through here, so an action never
 // needs to know which of the two it is about.
+import { cyaLeanWords } from "./throws.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type {
   RulesetCya,
@@ -36,6 +37,9 @@ export interface CyaLean {
   for: "any" | "actions" | "answers";
   /** From being hurt, which never adds up past its most. */
   shock?: true;
+  /** What it comes from, by name, and what one such thing never adds to twice. */
+  from?: string;
+  key?: string;
 }
 
 /** What the fight remembers of a fighter: `unit.data`. */
@@ -416,6 +420,11 @@ export class CyaFighters {
       ...(live?.conditions.filter((one) => one.active).map((one) => one.id) ?? []),
     ]);
     unit.marks = [...[...held].map((id) => this.conditionLabel(id)), ...(data.bout ? [data.bout.label] : [])];
+    const leans = (data.leans ?? []).flatMap((lean) =>
+      lean.from ? [{ by: cyaLeanWords(this.definition, lean), from: lean.from }] : [],
+    );
+    if (leans.length) unit.leans = leans;
+    else delete unit.leans;
   }
 
   /** How much is left of somebody, 0 to 1. */

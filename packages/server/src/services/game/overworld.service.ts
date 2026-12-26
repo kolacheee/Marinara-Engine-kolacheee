@@ -55,6 +55,7 @@ import {
   worldPlaceNearest,
   worldRoadPoint,
   worldRoadTo,
+  worldWildSpot,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
@@ -1523,17 +1524,22 @@ export function createOverworld(db: DB) {
     // no time told: the first turn on the way takes the party half along it, and the next ones leave it there
     if (!(days > 0) && (meta.gameWorldAt as { place?: unknown } | null | undefined)?.place === placeName) return;
     const world = await loadGameWorld(db, chatId, meta);
-    const to = world && !worldPlaceByName(world.world, placeName) ? worldRoadTo(world.world, road) : undefined;
-    if (!world || !to) return;
-    const { here, walk, at } = await overworldPlace(chatId, meta, world);
+    if (!world || worldPlaceByName(world.world, placeName)) return;
+    const to = worldRoadTo(world.world, road);
+    const { here, walk, at, present } = await overworldPlace(chatId, meta, world);
     if (walk) return;
+    // Out into land the world has no place in: from the settlement only, since whoever is out there already stays put.
+    const stood = !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
+    const wild =
+      stood && !worldAddedPlace(world, present, placeName) ? worldWildSpot(world, stood.at, placeName, days) : null;
+    if (!to && !wild) return;
     // (the town's own streets stay on the screen otherwise, though the story has left them)
     if (meta.gameWorldView === "town")
       await createChatsStorage(db).patchMetadata(chatId, () => ({ gameWorldView: "overworld" }));
     const last = world.world.places.find((place) => place.id === here);
     const settled = world.world.places.filter((place) => place.rank !== undefined);
     const from = last && last.rank === undefined ? worldPlaceNearest(settled, last.at) : last;
-    const spot = from && worldRoadPoint(world.world, from.id, to.id, days, at);
+    const spot = wild ?? (from && to && worldRoadPoint(world.world, from.id, to.id, days, at));
     if (!spot) return;
     const near = worldPlaceNearest(world.world.places, spot);
     if (!near) return;
@@ -2996,7 +3002,11 @@ export function createOverworld(db: DB) {
       await overworldCompanionDays(chat, world);
       meta = parseMeta((await createChatsStorage(db).getById(chat.id))?.metadata);
     }
-    const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(chatId, meta, world);
+    const { here, walk, at, told, present, locks, seasons, lights, weathers } = await overworldPlace(
+      chatId,
+      meta,
+      world,
+    );
     const monuments = present ? Object.keys(worldMonuments(present)) : [];
     const fronts = (worldWarHeard(world, present, here ?? undefined)?.fronts ?? []).map((front) => {
       const colors = worldGroupColors(world, front.by, present);
@@ -3015,6 +3025,10 @@ export function createOverworld(db: DB) {
         walk,
         nodesTaken,
         jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
+        // What the story calls the open land the party stands in, where the map has no name for it.
+        ...(at && told?.name && !worldPlaceByName(world.world, told.name) && !worldAddedPlace(world, present, told.name)
+          ? { spot: told.name }
+          : {}),
         // Who can be asked to do the work, with what each has practised (life skills, phase 9).
         workers: (await overworldWorkers(chatId, meta)).map((name) => ({
           name,

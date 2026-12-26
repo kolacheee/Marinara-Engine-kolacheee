@@ -8,6 +8,7 @@
 // ──────────────────────────────────────────────
 import { WORLD_DAYS_PER_CELL } from "./compile.js";
 import type { GameWorld } from "./game-world.js";
+import { marinaraRandom } from "../marinara-classes.js";
 import { worldPlaceReach, worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 
 export interface WorldPoint {
@@ -94,6 +95,48 @@ const cellOf = (grid: WorldRoamGrid, at: WorldPoint) => {
   const y = Math.round(at.y);
   return x < 0 || y < 0 || x >= grid.width || y >= grid.height ? -1 : y * grid.width + x;
 };
+
+/** The open country a place is told as, when the world lists none of its name: "The road to the Old Abbey", "Leaf-Fall
+ *  camp in the deep wood". A street called a road is no such place. */
+const OUT_THERE =
+  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness)$/iu;
+const LAND_WORDS: ReadonlyArray<[RegExp, RegExp]> = [
+  [/wood|forest|jungle|thicket/iu, /forest|jungle/u],
+  [/marsh|swamp|bog|fen/iu, /marsh|swamp/u],
+  [/hill|mountain/iu, /hill|mountain/u],
+  [/dune|desert/iu, /desert/u],
+  [/moor|heath/iu, /hill|scrub|grass/u],
+];
+
+/**
+ * Where the party stands when the story has led it out into land the world knows no place in: as far from the
+ * settlement it left as the time told walks, on such ground as the name says, out of every settlement's reach; the
+ * same spot for the same name. Null for a name that is no open country. (Sonnet Trophy playtest, 2026-12-26: days in a
+ * haunted wood, and the screen kept the party in the capital's streets.)
+ */
+export function worldWildSpot(game: GameWorld, from: WorldPoint, name: string, days: number): WorldPoint | null {
+  if (!OUT_THERE.test(name.trim())) return null;
+  const { world } = game;
+  const grid = worldRoamGrid(game);
+  const looks = worldGroundLooks(game);
+  const ground = worldGroundCells(world);
+  const wants = LAND_WORDS.find(([words]) => words.test(name))?.[1];
+  const settled = world.places.filter((place) => place.rank !== undefined);
+  const far = Math.max(3, Math.min(12, days / grid.perCell));
+  const random = marinaraRandom(`${world.seed}:wild:${name.trim().toLowerCase()}`);
+  let best: { x: number; y: number; cost: number } | null = null;
+  for (let y = 0; y < grid.height; y++)
+    for (let x = 0; x < grid.width; x++) {
+      const toss = random();
+      const cell = y * grid.width + x;
+      const off = Math.abs(Math.hypot(x - from.x, y - from.y) - far);
+      if (off > 10 || !(grid.days[cell]! > 0)) continue;
+      if (settled.some((place) => Math.hypot(place.at.x - x, place.at.y - y) <= worldPlaceReach(place) + 0.5)) continue;
+      const cost = off + (wants && !wants.test(looks[ground[cell]!] ?? "") ? 6 : 0) + toss;
+      if (!best || cost < best.cost) best = { x, y, cost };
+    }
+  return best && { x: best.x, y: best.y };
+}
 
 /** Whether the party may stand at a point (its cell crossable). */
 export function worldRoamOpen(game: GameWorld, at: WorldPoint): boolean {

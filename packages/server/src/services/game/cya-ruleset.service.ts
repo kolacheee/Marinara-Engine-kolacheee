@@ -5,7 +5,9 @@ import {
   cyaFoeKinds,
   cyaRulesetLives,
   cyaRulesetProvider,
+  dungeonAreaNumberAt,
   fighterData,
+  gameDungeonMapFromMetadata,
   normalizeCharacterLookupName,
   type CyaRulesetFoe,
   type CyaState,
@@ -67,6 +69,15 @@ async function settledFoes(game: CyaGame, kinds: ReturnType<typeof cyaFoeKinds>)
   return foes.length ? { foes, fight: site!.fight } : null;
 }
 
+/** On a dungeon's map the fight is where the party stands, whatever the last page told of some other place. (Sonnet Trophy
+ *  playtest, 2026-12-26: a yard left days ago, and the people in it, were fought in a crypt.) */
+function standsIn(meta: Record<string, unknown>): string | undefined {
+  const map = gameDungeonMapFromMetadata(meta);
+  if (!map) return undefined;
+  const room = map.roomInfo?.[dungeonAreaNumberAt(map, map.at) - 1]?.name;
+  return `The party stands in ${[room, map.name].filter(Boolean).join(", ")} now, and that is where this fight is. If the story's last page is set somewhere else, they have left it since: nobody and nothing of it is here. Take then who or what could be waiting in this place.`;
+}
+
 export const cyaRulesetRules: CyaRules = {
   id: "ruleset",
   plays: (game) => !!game.definition?.cya,
@@ -89,7 +100,7 @@ export const cyaRulesetRules: CyaRules = {
         recent,
         sheets.cards.map((card) => card.name),
         settled?.foes,
-        story ? storyFightPromptText(story, []) : undefined,
+        story ? storyFightPromptText(story, []) : standsIn(meta),
       );
       for (let times = 0; times < 2 && !cast; times++) {
         const asked = await game.ask(db, chatId, prompt);

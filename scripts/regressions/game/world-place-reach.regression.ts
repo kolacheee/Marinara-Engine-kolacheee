@@ -16,6 +16,7 @@ import {
   worldPlaceNearest,
   worldPlaceReach,
   worldRoadPoint,
+  worldWildSpot,
   worldRoadTo,
   worldRoadTold,
   worldRoamOpen,
@@ -140,9 +141,27 @@ assert.ok(tested >= 1, "a big town was walked");
   assert.equal(worldRoadTold(world, told(road, "Harrowstone Waystation")), road);
   assert.equal(worldRoadTold(world, told(road, to.name)), undefined);
   assert.equal(worldRoadTold(world, told("Harrowstone Waystation")), undefined);
+  // out into land the world lists no place in: the same spot each time, clear of every settlement, and never for a street
+  const wild = worldWildSpot({ kit, world } as never, from.at, "The road to the Drowned Abbey", 1)!;
+  assert.deepEqual(worldWildSpot({ kit, world } as never, from.at, "The road to the Drowned Abbey", 1), wild);
+  assert.ok(
+    world.places.every(
+      (each) => each.rank === undefined || Math.hypot(each.at.x - wild.x, each.at.y - wild.y) > worldPlaceReach(each),
+    ),
+  );
+  assert.ok(worldWildSpot({ kit, world } as never, from.at, "The Hollow Wood", 0));
+  for (const street of ["Abbey Road", "East Market", "The Railway Inn", "The high road house"])
+    assert.equal(worldWildSpot({ kit, world } as never, from.at, street, 1), null, street);
   const days = worldRoute(world, from.id, to.id)!.days;
   const left = (at: { x: number; y: number } | null) => Math.hypot(at!.x - to.at.x, at!.y - to.at.y);
   const third = worldRoadPoint(world, from.id, to.id, days / 3);
+  // a town on the way is walked past, not camped in
+  const passed = {
+    ...world,
+    places: [...world.places, { ...to, id: "half-way", name: "Half Way", rank: 0, size: "capital", at: third! }],
+  };
+  const beside = worldRoadPoint(passed, from.id, to.id, days / 3)!;
+  assert.ok(Math.hypot(beside.x - third!.x, beside.y - third!.y) > worldPlaceReach(passed.places.at(-1)!));
   const more = worldRoadPoint(world, from.id, to.id, days / 3, third);
   assert.ok(left(third) < left(from.at) && left(more) < left(third), "each day's walk goes further");
   assert.ok(left(worldRoadPoint(world, from.id, to.id, days * 9)) > 0, "the story arrives, not the clock");

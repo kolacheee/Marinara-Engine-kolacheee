@@ -508,7 +508,17 @@ export function worldRoadPoint(
   const since = stands ? points.reduce((best, at, index) => (far(at) < far(points[best]!) ? index : best), 0) : 0;
   const last = points.length - 1;
   const steps = Math.max(1, Math.round(days > 0 ? (days / route.days) * last : (last - since) / 2));
-  return points[Math.max(since, Math.min(last - 1, since + steps))]!;
+  const stop = Math.max(since, Math.min(last - 1, since + steps));
+  // On the road is between towns: never in the streets of one the road goes through (Sonnet Trophy playtest, 2026-12-26:
+  // a camp in the wood, on the screen a night in a capital half way).
+  const open = (at: { x: number; y: number }) =>
+    !world.places.some(
+      (place) => place.rank !== undefined && Math.hypot(place.at.x - at.x, place.at.y - at.y) <= worldPlaceReach(place),
+    );
+  for (let off = 0; off <= last; off++)
+    for (const index of [stop + off, stop - off])
+      if (index >= since && index < last && open(points[index]!)) return points[index]!;
+  return points[stop]!;
 }
 
 // The walk a turn tells

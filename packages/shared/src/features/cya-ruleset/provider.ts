@@ -39,6 +39,7 @@ import {
   cyaAsCheck,
   cyaBand,
   cyaChance,
+  cyaLeanWords,
   cyaRank,
   cyaRollCard,
   readCyaThrow,
@@ -542,6 +543,7 @@ export class RulesetCyaProvider implements CyaProvider {
         id: one.id,
         label: one.label,
         ...(one.text ? { text: one.text } : {}),
+        ...(cyaLeanWords(this.definition, one) ? { chance: cyaLeanWords(this.definition, one) } : {}),
         ...(one.cost ? { cost: this.price(one.cost) } : {}),
         ...(one.cost && !this.affords(unit, one.cost) ? { off: "cost" } : {}),
       }));
@@ -1538,7 +1540,16 @@ export class RulesetCyaProvider implements CyaProvider {
       }
       if (effect.next) {
         const data = fighterData(unit);
-        data.leans = [...(data.leans ?? []), effect.next];
+        // The same thing done again by the same hand holds them no deeper: a fight only gets so dark.
+        const key = `${self.id}:${flow?.def.id ?? name}:${effect.next.for}`;
+        const lean = { ...effect.next, from: name, key };
+        data.leans = [...(data.leans ?? []).filter((one) => one.key !== key), lean];
+        ctx.log({
+          actor: unit.id,
+          code: effect.next.until === "turn" ? "leans_turn" : "leans",
+          values: { by: cyaLeanWords(this.definition, effect.next) },
+          tone: "plain",
+        });
       }
       if (effect.loses && !unit.out) fighterData(unit).lost = add(fighterData(unit).lost, 1);
       if (effect.steady && (unit.out === "dying" || unit.out === "down")) {

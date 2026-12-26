@@ -230,6 +230,10 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
   );
 }
 
+/** How likely it is, as the rules say it: two dice of which the worse counts are said in words. */
+const chanceOf = (t: (key: string, values: Record<string, string>) => string, chance?: string) =>
+  chance?.replace(/worst:(\S+)/u, (_, dice: string) => t("game.cya.worstOf", { dice }));
+
 function CyaMeterView({ meter }: { meter: CyaMeter }) {
   const text = useRulesetText();
   const label = text(meter.label);
@@ -311,6 +315,13 @@ function CyaSide({
                   {text(one.label)}
                 </span>
               ))}
+            {unit.leans?.length && !unit.out ? (
+              <small className="gm-cya-leans">
+                {t("game.cya.nextRoll", {
+                  what: unit.leans.map((one) => [text(one.from), one.by].join(" ")).join("; "),
+                })}
+              </small>
+            ) : null}
             {onRun && !unit.out ? (
               <button
                 type="button"
@@ -438,7 +449,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
                 ? t("game.cya.takenOut")
                 : text(option.label),
           detail: why(option.off) ?? (option.text && text(option.text)),
-          note: [option.cost && text(option.cost), option.chance].filter(Boolean).join(" · ") || undefined,
+          note: [option.cost && text(option.cost), chanceOf(t, option.chance)].filter(Boolean).join(" · ") || undefined,
           disabled: busy || !!option.off,
           onPick: () =>
             onSend({
@@ -514,7 +525,10 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
         id: `with-${extra.id}`,
         label: t("game.cya.add", { extra: text(extra.label) }),
         detail: why(extra.off) ?? (extra.text && text(extra.text)),
-        note: added.includes(extra.id) ? t("game.cya.chosen") : extra.cost && text(extra.cost),
+        note:
+          [added.includes(extra.id) && t("game.cya.chosen"), extra.chance, extra.cost && text(extra.cost)]
+            .filter(Boolean)
+            .join(" · ") || undefined,
         disabled: busy || !!extra.off,
         onPick: () =>
           setAdded((had) => (had.includes(extra.id) ? had.filter((one) => one !== extra.id) : [...had, extra.id])),
@@ -532,7 +546,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
         : []),
     ];
     return (
-      <FightMenu title={text(picked.label)} note={picked.chance} commands={commands} onBack={clear}>
+      <FightMenu title={text(picked.label)} note={chanceOf(t, picked.chance)} commands={commands} onBack={clear}>
         {picked.text ? <p>{text(picked.text)}</p> : null}
         {picked.words ? (
           <label className="gm-cya-say">
@@ -554,7 +568,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
         [
           action.uses === "bonus" ? t("game.cya.bonus") : action.uses === "free" ? t("game.cya.free") : "",
           action.cost && text(action.cost),
-          action.chance,
+          chanceOf(t, action.chance),
         ]
           .filter(Boolean)
           .join(" · ") || undefined,

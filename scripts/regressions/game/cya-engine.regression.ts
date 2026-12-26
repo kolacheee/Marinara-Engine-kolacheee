@@ -7,6 +7,7 @@ import {
   cyaFoesOf,
   cyaIn,
   cyaMenu,
+  cyaRecapLines,
   cyaTakeOut,
   cyaUseOpening,
   cyaView,
@@ -183,3 +184,37 @@ assert.equal(auto.outcome!.kind === "won", cyaIn(auto, "foe").length === 0);
 refuse(auto, { type: "pass", unit: "a" }, "over");
 assert.deepEqual(JSON.parse(JSON.stringify(auto)), auto, "and it is all JSON");
 console.log("Choose Your Action: turns, answers, extra turns, openings, refusals and the end.");
+
+// Whoever the player played is out of it, and a companion is not: the player decides for them from there on, and what the
+// Game Master is told says who did what, and since when somebody took no part.
+{
+  const left = fresh(3);
+  left.units[1]!.name = "Bo";
+  left.units[1]!.run = "auto";
+  left.units[2]!.meters[0]!.value = left.units[2]!.meters[0]!.max = 30;
+  const leaving: CyaProvider = {
+    ...duel,
+    actions: (ctx, one) => [...duel.actions(ctx, one), { id: "leave", label: "Leave", group: "leave", uses: "main" }],
+    act: (ctx, one, action, pick) =>
+      action.id === "leave" ? cyaTakeOut(ctx, one, "fled") : duel.act(ctx, one, action, pick),
+  };
+  const step = (state: CyaState, command: Parameters<typeof commandCya>[2]) => {
+    const done = commandCya(leaving, state, command);
+    assert.ok(done.ok, JSON.stringify(done));
+    return done.state;
+  };
+  let state = startCya(leaving, left);
+  state = step(state, { type: "act", unit: "a", action: "leave" });
+  assert.equal(state.turn?.unit, "s", "the companion waits for the player");
+  assert.equal(state.units[1]!.run, "player");
+  assert.equal(state.log.filter((entry) => entry.code === "hand_over").length, 1);
+  while (state.round < 3 && !state.outcome)
+    state = step(
+      state,
+      state.asking
+        ? { type: "answer", asking: state.asking.id, option: "dodge" }
+        : { type: "act", unit: "s", action: "hit", targets: ["x"] },
+    );
+  const told = cyaRecapLines(state).join("\n");
+  assert.match(told, /Ada: got away in round 1 of 3, and did nothing in it after that/u);
+}

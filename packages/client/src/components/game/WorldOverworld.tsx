@@ -1074,9 +1074,13 @@ export function WorldOverworld({
           : herePlace.rank !== undefined
             ? onEnterTown
             : undefined;
-  const spotName = herePlace ? (away ? t("game.hud.near", { name: herePlace.name }) : herePlace.name) : undefined;
+  const spotNear = herePlace && away ? t("game.hud.near", { name: herePlace.name }) : undefined;
+  // Out in the land the story's own name for the spot comes first (Sonnet Trophy playtest, 2026-12-26: the wood of the
+  // tale was called after the ruins beside it).
+  const spotTold = away ? overworld?.spot : undefined;
+  const spotName = spotTold ?? spotNear ?? herePlace?.name;
   const spotDetail = [
-    herePlace && !away ? placeWords(herePlace) : null,
+    herePlace && !away ? placeWords(herePlace) : spotTold && spotNear,
     partyWeather ? t(`game.combat.weather.type.${partyWeather}`) : null,
   ]
     .filter(Boolean)
