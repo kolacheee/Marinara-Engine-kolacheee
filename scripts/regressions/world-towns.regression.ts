@@ -24,6 +24,7 @@ import {
   worldTown,
   worldTownDoor,
   worldRoute,
+  worldRoutePoints,
   worldTownMinutes,
   worldTownTier,
   worldTownHoursText,
@@ -328,7 +329,10 @@ try {
     const onRoad = (await meta()).gameWorldAt;
     assert.ok(onRoad, "the party stands on the road");
     const toGo = (at: { x: number; y: number }) => Math.hypot(at.x - goal.at.x, at.y - goal.at.y);
-    assert.ok(toGo(onRoad) > 0 && toGo(onRoad) < toGo(next.at), "nearer its end, and not there yet");
+    // A road may set out the wrong way round a hill: what counts is that it left, along the road, and is not there yet.
+    const along = worldRoutePoints(game.world, worldRoute(game.world, next.id, goal.id)!);
+    const stands = along.findIndex((at) => at.x === onRoad.x && at.y === onRoad.y);
+    assert.ok(stands > 0 && stands < along.length - 1 && toGo(onRoad) > 0, "on the road, and not there yet");
     // Hours told in the reply that names a new place are on that reply's own row, which the header shows.
     await turn(`You reach the gate long after dark. [world: hours="17"][place: name="${goal.name}"]`);
     const shown = await createGameStateStorage(db).getLatest(chatId);
