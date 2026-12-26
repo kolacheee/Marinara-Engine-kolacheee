@@ -143,7 +143,8 @@ function fallenBefore({ health }: RulesetCya, live: ReturnType<CyaFighters["live
   if (has(health.zeroMajor?.conditions)) return health.zeroMajor!.out;
   if (has(health.zero.conditions)) return health.zero.out;
   const pool = live.pools.find((one) => one.key === health.pool);
-  return pool && pool.max > 0 && pool.value <= 0 ? health.zero.out : undefined;
+  // Where health goes on below nothing, whoever has nothing left may still stand.
+  return pool && pool.max > 0 && pool.value <= 0 && !health.below ? health.zero.out : undefined;
 }
 
 /** The live half of everybody's sheet, as the fight has left it. */

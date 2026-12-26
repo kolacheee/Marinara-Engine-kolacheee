@@ -359,6 +359,8 @@ const health = z.discriminatedUnion("how", [
           conditions: ids.optional(),
           check: check.optional(),
           fails: zeroes.optional(),
+          /** Conditions of a turn, and that turn gone, for whoever fails and still stands (Capability API 1.885). */
+          reels: ids.optional(),
         })
         .strict()
         .optional(),
@@ -371,6 +373,18 @@ const health = z.discriminatedUnion("how", [
       dying: check.optional(),
       /** Conditions put on the dead, beside what took them. */
       dead: ids.optional(),
+      /** What a kind of harm comes to once armor has stopped its part (Capability API 1.885): cuts half as much
+       *  again, stabs twice. By the weapon's kind. */
+      deeper: z.record(cyaId, z.number().min(0.1).max(5)).optional(),
+      /** Hurt costs the next actions its own amount, never more than this (Capability API 1.885). */
+      shock: whole(1, 20).optional(),
+      /** Health goes on below nothing (Capability API 1.885), counted on the pool's own `below`. Whoever is there stands by a
+       *  check each turn (`stay`), or falls as `zero` says; each whole maximum lost below asks for `holds`, or
+       *  they die, and at `ends` maximums below they do without one. */
+      below: z
+        .object({ stay: check, holds: check, ends: whole(1, 20).default(5) })
+        .strict()
+        .optional(),
     })
     .strict(),
   /** Harm is a number of steps, taken on one box that holds as much, on consequences, or on both. */
@@ -766,6 +780,9 @@ export function rulesetCyaIssues(
     all(conditions, health.major?.conditions, "condition", ["health", "major"]);
     checked(health.major?.check, ["health", "major"]);
     checked(health.dying, ["health", "dying"]);
+    all(conditions, health.major?.reels, "condition", ["health", "major", "reels"]);
+    checked(health.below?.stay, ["health", "below", "stay"]);
+    checked(health.below?.holds, ["health", "below", "holds"]);
     all(conditions, health.dead, "condition", ["health", "dead"]);
     for (const one of [health.major?.fails, health.zero, health.zeroMajor, health.whole]) ended(one, ["health"]);
   } else if (health.how === "boxes") {

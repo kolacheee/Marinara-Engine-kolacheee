@@ -1336,7 +1336,11 @@ function GameSetupWizardInner({
   const genreKitId = useMemo(() => {
     if (askedKitId && genres.length === 1 && SETTING_GENRE[askedKitId] === genres[0]) return askedKitId;
     const genre = genres.find((each) => Object.values(SETTING_GENRE).includes(each));
-    return Object.entries(SETTING_GENRE).find(([, each]) => each === genre)?.[0] ?? WORLD_STARTER_KITS[0]?.id;
+    // A genre that names no setting ("Horror") leaves it to the words: "Boston, 1925" with Horror picked was built as
+    // a medieval town (Sonnet Call of Cthulhu playtest, 2026-12-26).
+    return genre === undefined
+      ? (askedKitId ?? WORLD_STARTER_KITS[0]?.id)
+      : Object.entries(SETTING_GENRE).find(([, each]) => each === genre)?.[0];
   }, [askedKitId, genres]);
   useEffect(() => {
     if (!isNewGame || mapPack || gameStyle !== "overworld" || kitChosenRef.current) return;
@@ -1896,6 +1900,7 @@ function GameSetupWizardInner({
           file,
           hasInput: draftHasInputRef.current(),
           genresChosen: genresChosenRef.current,
+          kitChosen: kitChosenRef.current,
           savedAt: Date.now(),
         }),
       );
@@ -1937,7 +1942,14 @@ function GameSetupWizardInner({
     )
       return;
     setupDraftRestoredRef.current = true;
-    let stored: { step?: number; gameName?: string; file?: unknown; hasInput?: boolean; genresChosen?: boolean } | null;
+    let stored: {
+      step?: number;
+      gameName?: string;
+      file?: unknown;
+      hasInput?: boolean;
+      genresChosen?: boolean;
+      kitChosen?: boolean;
+    } | null;
     try {
       stored = JSON.parse(localStorage.getItem(setupDraftKey) ?? "null");
     } catch {
@@ -1973,6 +1985,10 @@ function GameSetupWizardInner({
       applySetupShareFile(parseGameSetupShareFileJson(JSON.stringify(stored.file)), "restore");
       // Genres nobody picked still follow the setting (Sonnet modern playtest, 2026-12-25: a modern game told as Fantasy).
       if (stored.genresChosen === false) genresChosenRef.current = false;
+      // Nor is the kit the page had put there by itself one the player chose: "Boston in the autumn of 1925" stayed on
+      // the medieval kit of an old draft (Sonnet Call of Cthulhu playtest, 2026-12-26).
+      if (stored.kitChosen === false || (stored.kitChosen === undefined && stored.genresChosen === false))
+        kitChosenRef.current = false;
       setGameName(typed.gameName.trim() ? typed.gameName : typeof stored.gameName === "string" ? stored.gameName : "");
       if (typed.setting.trim()) setSetting(typed.setting);
       if (typed.playerGoals.trim() && typed.playerGoals !== rememberedSetupText.playerGoals) {

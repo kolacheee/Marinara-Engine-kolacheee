@@ -1118,6 +1118,9 @@ The same version adds what complete Fate and Trophy rulesets need:
   attack needs, each attack after the first with `less` dice more off, or a flat number (`adds`). A creature gives its
   own dice in `defend`. `combat.pool.onslaught` takes a number off a defense for every attack since its owner's turn.
   `combat.pool.split`, with `split` in `combat.standard`, lets a turn be split into more actions with smaller pools.
+- A live pool's `below` names a plain track that counts what is lost past nothing, and is paid back first. A
+  `cya.health` of `how: "pool"` may say how somebody there stays up (`below`), what kinds of harm go deeper once armor
+  has stopped its part (`deeper`), and what being hurt costs the next actions (`shock`).
 - `combat.initiative.side` throws once for each side, and the whole side that threw higher acts first; `fixed` throws
   nothing and orders the fight by `modifier`.
 - A live pool's `commits: true` lets points of it be bound to something that lasts (`[sheet: op="commit" pool= amount=

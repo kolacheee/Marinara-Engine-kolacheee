@@ -363,6 +363,52 @@ const under = (): Doc => ({
   assert.ok(codes(fled).includes("chase"));
 }
 
+// ── Health that goes on below nothing, cuts that go deeper, shock and reeling (1.885) ──
+{
+  const doc = under();
+  doc.live.tracks.push({ id: "under", label: "Below nothing", min: 0, max: 1000, default: 0 });
+  doc.live.pools[0].below = "under";
+  doc.cya.health = {
+    how: "pool",
+    pool: "hp",
+    major: { part: 0.5, check: { skills: ["con"] }, reels: ["major"] },
+    zero: { out: "down" },
+    dead: ["dead"],
+    deeper: { cut: 1.5 },
+    shock: 4,
+    below: { stay: { skills: ["con"] }, holds: { skills: ["con"] }, ends: 3 },
+  };
+  doc.cya.zones = { usual: ["Hall", "Stairs"], foes: 0 };
+  doc.cya.foes.grades[0].moves[0] = { ...doc.cya.foes.grades[0].moves[0], damage: "2d6", kind: "cut" };
+  const definition = make(doc as never);
+  const seen = new Set<string>();
+  let stood = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const one = table(definition, ["thug", "thug", "thug"], seed);
+    const end = playOut(one, (look) => {
+      if (look.units.some((each) => !each.out && each.meters.find((one) => one.id === "hp")?.value === 0)) stood += 1;
+      if (look.asking) return {};
+      const hit = look.actions.find((each) => each.group === "attack");
+      const zone = look.actions.find((each) => each.id === "move");
+      return hit ? { action: hit.id } : zone ? { action: "move" } : {};
+    });
+    codes(end).forEach((code) => seen.add(code));
+    for (const id of ["ada", "bo"]) {
+      const live = readRulesetLive(definition, one.build, cyaRulesetLives(end)[id] as never);
+      const past = live.tracks.find((each) => each.id === "under")!.value;
+      const unit = end.units.find((each) => each.id === id)!;
+      if (past > 0) assert.equal(live.pools[0]!.value, 0, "nothing is left where something is below it");
+      if (past >= live.pools[0]!.max * 3) assert.equal(unit.out, "dead");
+      for (const lean of fighterData(unit).leans ?? []) if (lean.shock) assert.ok(lean.bonus! >= -4);
+    }
+  }
+  for (const code of ["below", "out_down", "out_dead", "condition", "loses_turn"]) assert.ok(seen.has(code), code);
+  assert.ok(stood > 0, "somebody with nothing left is still on their feet");
+  const wrong = under();
+  wrong.live.pools[0].below = "nope";
+  assert.throws(() => make(wrong as never), /nope/);
+}
+
 // ── A sum: aspects, stress, consequences, conceding ──
 const sum = (): Doc => ({
   resolution: {

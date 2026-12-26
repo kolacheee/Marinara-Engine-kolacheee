@@ -119,8 +119,9 @@ export function readCyaThrow(
 ): CyaThrow {
   const under = rollsUnder(definition);
   const add = change.add ?? 0;
-  const dc = (change.dc ?? thrown.dc) + (under ? add : 0);
-  const total = thrown.total + (under ? 0 : add);
+  const dc = change.dc ?? thrown.dc;
+  // Under a number, what is added is taken off the roll: the number, and half of it, stay what they are.
+  const total = under ? Math.max(1, thrown.total - add) : thrown.total + add;
   const margin = under ? dc - total : total - dc;
   // A throw that was the best or the worst there is stays that, whatever it is held against.
   const forced = thrown.criticalFailure
@@ -132,7 +133,7 @@ export function readCyaThrow(
     ...thrown,
     total,
     dc,
-    modifier: thrown.modifier + add,
+    modifier: thrown.modifier + (under ? 0 : add),
     success: forced ? forced === "best" : margin >= 0,
     usedRoll: total,
     rollMode: "normal" as const,

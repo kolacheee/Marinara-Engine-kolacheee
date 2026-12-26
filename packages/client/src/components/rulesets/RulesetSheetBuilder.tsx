@@ -1781,6 +1781,19 @@ export function RulesetSheetBuilder({
     if (!pool || !spec) return null;
     const act = (offerId: string, action: "buy" | "refund" | "reprice" | "reduce", stepId = current.id) =>
       update(rulesetBuilderSpendAction(definition, build, shownState, catalogs, stepId, offerId, action));
+    // Ten at once, as far as they go, where ratings are bought by the point: 280 skill points were 280 clicks (Sonnet
+    // Call of Cthulhu playtest, 2026-12-26).
+    const TEN = 10;
+    const actTen = (offerId: string, action: "buy" | "refund", stepId: string) => {
+      let now = { build: latest.current.build, state: { ...shownState, describing } };
+      for (let at = 0; at < TEN; at++) {
+        const next = rulesetBuilderSpendAction(definition, now.build, now.state, catalogs, stepId, offerId, action);
+        if (next === now.state) break;
+        const applied = applyRulesetBuilder(definition, now.build, { ...next, describing }, catalogs);
+        now = { build: applied.build, state: { ...applied.state, describing } };
+      }
+      if (ready) onApply(now.build, now.state);
+    };
     // What a rating is called and what the sheet holds for it, for trades and owned levels (1.164).
     const targetOf = (target: RulesetBuilderRatingTarget): { label: string; value: unknown } => {
       if ("ability" in target)
@@ -1880,6 +1893,34 @@ export function RulesetSheetBuilder({
                             },
                           )}
                     </button>
+                    {row.offer.max - row.offer.min >= 30 && !row.offer.exchange && !row.offer.allowedRatings && (
+                      <>
+                        <button
+                          type="button"
+                          className={buttonClass}
+                          disabled={!row.canBuy}
+                          onClick={() => actTen(row.offer.id, "buy", row.stepId)}
+                          aria-label={t("ui.rulesets.builder.spendBuyTenFor", {
+                            count: TEN,
+                            name: rt(row.offer.label),
+                          })}
+                        >
+                          {t("ui.rulesets.builder.spendTen", { count: TEN })}
+                        </button>
+                        <button
+                          type="button"
+                          className={buttonClass}
+                          disabled={!row.purchases.length}
+                          onClick={() => actTen(row.offer.id, "refund", row.stepId)}
+                          aria-label={t("ui.rulesets.builder.spendRefundTenFor", {
+                            count: TEN,
+                            name: rt(row.offer.label),
+                          })}
+                        >
+                          {t("ui.rulesets.builder.spendTenBack", { count: TEN })}
+                        </button>
+                      </>
+                    )}
                     {row.offer.direction === "both" && (
                       <button
                         type="button"

@@ -2107,6 +2107,20 @@ export function applyRulesetSheetOp(
     else delete text[id];
     next.text = text;
   };
+  /** The track that counts what a pool lost past nothing (1.885), moved: by what it takes off `amount`, or adds. */
+  const belowOf = (key: string) => {
+    const id = definition.sheet.live.pools.find((entry) => entry.id === key)?.below;
+    return id === undefined ? undefined : resolved.tracks.find((entry) => entry.id === id);
+  };
+  const repay = (key: string, amount: number): number => {
+    const track = belowOf(key);
+    const under = track ? Math.min(amount, track.value - track.min) : 0;
+    if (track && under > 0) {
+      track.value -= under;
+      setTrack(track, track.value);
+    }
+    return amount - Math.max(0, under);
+  };
   /** What spending this much of a pool at once does to a live state (1.885), as the summary says it. */
   const spentMoves = (key: string, amount: number): string => {
     const moves = definition.sheet.live.pools.find((entry) => entry.id === key)?.moves;
@@ -2392,9 +2406,10 @@ export function applyRulesetSheetOp(
       // Never past what only a rest gives back (1.193), and never down for it either, unless it is
       // given back too (1.201).
       const sealed = op.unseals ? 0 : pool.sealed;
+      const amount = repay(pool.key, op.amount);
       const value = op.overMax
-        ? Math.min(MAX_LIVE_NUMBER, pool.value + op.amount)
-        : Math.min(Math.max(pool.value, pool.max - sealed), pool.value + op.amount);
+        ? Math.min(MAX_LIVE_NUMBER, pool.value + amount)
+        : Math.min(Math.max(pool.value, pool.max - sealed), pool.value + amount);
       setPool(pool, value, pool.temp, sealed, op.unseals ? 0 : pool.lasting);
       return done(poolNow(pool, value, pool.temp));
     }
@@ -2403,6 +2418,9 @@ export function applyRulesetSheetOp(
     const fromTemp = Math.min(pool.temp, op.amount);
     const temp = pool.temp - fromTemp;
     const value = Math.max(0, pool.value - (op.amount - fromTemp));
+    const over = op.amount - fromTemp - pool.value;
+    const under = over > 0 ? belowOf(pool.key) : undefined;
+    if (under) setTrack(under, Math.min(under.max, under.value + over));
     // What it took off the pool itself, not the buffer, comes back only with a rest (1.193).
     const kept = op.keptBy !== undefined;
     const sealed = op.seals || kept ? Math.min(pool.max, pool.sealed + (pool.value - value)) : pool.sealed;
@@ -2863,6 +2881,12 @@ export function applyRulesetSheetOp(
       } else {
         value = clamp(moved(target.value, target.pool.max, 0), 0, target.pool.max);
       }
+      // What was lost past nothing comes back first (1.885).
+      if (value > target.value && belowOf(target.pool.key))
+        value =
+          value >= target.pool.max && step.to !== undefined
+            ? (repay(target.pool.key, MAX_LIVE_NUMBER), value)
+            : target.value + repay(target.pool.key, value - target.value);
       // Never past what no rest gives back (1.203), and never down for it either.
       value = Math.min(value, Math.max(target.value, target.pool.max - target.pool.lasting));
       // A rest is no magical heal (1.261).

@@ -1403,6 +1403,9 @@ const livePoolSchema = z
     /** Points of it may be bound to something that lasts (Capability API 1.885): a Charm kept up, an artifact
      *  attuned. They are spent and no rest gives them back until they are released. */
     commits: z.literal(true).optional(),
+    /** What is lost past nothing is counted on this plain track, and comes back before the pool does (Capability
+     *  API 1.885): GURPS's hit points below zero. */
+    below: sheetId.optional(),
     /** Spending `per` of it at once moves a live state one value on, twice as much two (Capability API 1.885):
      *  Peripheral motes and the anima banner. */
     moves: z
@@ -19551,6 +19554,15 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
   );
 
   sheet.live.pools.forEach((pool, index) => {
+    if (
+      pool.below &&
+      !sheet.live.tracks.some(
+        (track) =>
+          track.id === pool.below && !("boxes" in track && track.boxes) && !("levels" in track && track.levels),
+      )
+    ) {
+      issue(["sheet", "live", "pools", index, "below"], `Unknown plain track "${pool.below}"`);
+    }
     if (pool.moves && !sheet.live.states.some((state) => state.id === pool.moves!.state)) {
       issue(["sheet", "live", "pools", index, "moves", "state"], `Unknown live state "${pool.moves.state}"`);
     }

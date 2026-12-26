@@ -34,6 +34,8 @@ export interface CyaLean {
   dark?: number;
   until: "roll" | "turn";
   for: "any" | "actions" | "answers";
+  /** From being hurt, which never adds up past its most. */
+  shock?: true;
 }
 
 /** What the fight remembers of a fighter: `unit.data`. */
@@ -60,6 +62,8 @@ export interface CyaFighterData {
   seen?: string[];
   /** Out of their own hands: what they do, and until which round. */
   bout?: { does: string; label: string; until: number };
+  /** Harm a foe has taken past nothing. */
+  below?: number;
   major?: boolean;
   steady?: boolean;
   consequences?: number;
@@ -80,6 +84,7 @@ export interface CyaArm extends RulesetCyaWeapon {
 }
 
 export class CyaFighters {
+  private kinds?: Set<string>;
   private read = new Map<string, { of: unknown; live: ResolvedRulesetLive; sheet: EvaluatedRulesetSheet }>();
   constructor(
     readonly definition: RulesetDefinition,
@@ -175,7 +180,11 @@ export class CyaFighters {
     // numbers for is only a thing.
     const carried = (this.sheets[unit.id]?.items ?? []).flatMap((one) => {
       const name = one.name?.trim() ?? "";
-      return name && one.quantity > 0 && !written.has(slug(name)) && this.known(name)
+      return name &&
+        one.quantity > 0 &&
+        !written.has(slug(name)) &&
+        !this.beside(name, one.item?.category) &&
+        this.known(name)
         ? [{ [weapons.name]: name } as Record<string, unknown>]
         : [];
     });
@@ -198,6 +207,24 @@ export class CyaFighters {
     }
     if (!arms.some((one) => one.id === weapons.bare.id)) arms.push(weapons.bare);
     return arms;
+  }
+
+  /** What goes with a weapon and is none: "Box of pistol cartridges" was shot with (Sonnet Call of Cthulhu playtest,
+   *  2026-12-26). By the kind of thing it is, where the ruleset sells its weapons as another; else by its name. */
+  private beside(name: string, category: string | undefined): boolean {
+    this.kinds ??= new Set(
+      (this.definition.catalogs ?? []).flatMap((catalog) =>
+        (catalog.entries ?? []).flatMap((entry) =>
+          entry.item?.category && this.cya.weapons!.known.some((one) => slug(one.label) === slug(entry.label))
+            ? [entry.item.category]
+            : [],
+        ),
+      ),
+    );
+    if (category && this.kinds.size && !this.kinds.has(category)) return true;
+    return /\b(?:cartridges?|rounds|shells|bullets|ammo|ammunition|magazines?|holster|sheath|scabbard|quiver|case|manual|cleaning)\b/u.test(
+      slug(name.replace(/[,(]| with | and /iu, "|").split("|")[0]!),
+    );
   }
 
   /** The weapon the ruleset has by this name. */
@@ -278,7 +305,9 @@ export class CyaFighters {
       ...of("skill", check.skills),
       ...of("save", check.saves),
       ...of("ability", check.abilities),
-    ].sort((a, b) => b.value - a.value);
+    ]
+      .filter((one, at, all) => all.findIndex((other) => other.type === one.type && other.id === one.id) === at)
+      .sort((a, b) => b.value - a.value);
   }
 
   label(type: "skill" | "save" | "ability", id: string): string {

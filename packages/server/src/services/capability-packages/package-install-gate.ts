@@ -9163,6 +9163,8 @@ function capabilityPackageInstallIssueFor(
     !declaresApi(885) &&
     (cya885?.after !== undefined ||
       plainRecord(cya885?.invoke)?.fields !== undefined ||
+      ["deeper", "shock", "below"].some((key) => health885?.[key] !== undefined) ||
+      plainRecord(health885?.major)?.reels !== undefined ||
       (health885?.how === "boxes" && (health885.armor !== undefined || health885.armorKinds !== undefined)) ||
       (Array.isArray(rests882) &&
         rests882.some((rest) => {
@@ -9173,7 +9175,7 @@ function capabilityPackageInstallIssueFor(
           );
         })))
   ) {
-    return 'A ruleset whose fights end in a rest ("after"), invoke fields of the sheet, or wear armor over boxes, or whose rest puts a track back to its start ("start", "least"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
+    return 'A ruleset whose fights end in a rest ("after"), invoke fields of the sheet, or wear armor over boxes, or whose health goes on below nothing or is hurt deeper by some kinds of harm ("below", "deeper", "shock", "reels"), or whose rest puts a track back to its start ("start", "least"), requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
   // Defending with a roll of one's own, 1.885: strict keys on `combat.pool` and on a creature, a new standard action.
   const combat885 = plainRecord(plainRecord(ruleset)?.combat);
@@ -9194,9 +9196,14 @@ function capabilityPackageInstallIssueFor(
     !declaresApi(885) &&
     (combat885?.regains !== undefined ||
       (Array.isArray(pools885) &&
-        pools885.some((pool) => plainRecord(pool)?.commits !== undefined || plainRecord(pool)?.moves !== undefined)))
+        pools885.some(
+          (pool) =>
+            plainRecord(pool)?.below !== undefined ||
+            plainRecord(pool)?.commits !== undefined ||
+            plainRecord(pool)?.moves !== undefined,
+        )))
   ) {
-    return 'A ruleset whose pools are committed ("commits"), move a state as they are spent ("moves") or come back in a fight ("regains") requires schemaVersion 2 and capabilityApi 1.885 or newer';
+    return 'A ruleset whose pools are committed ("commits"), count what is lost past nothing ("below"), move a state as they are spent ("moves") or come back in a fight ("regains") requires schemaVersion 2 and capabilityApi 1.885 or newer';
   }
   // One throw for each side, or none at all, 1.885: strict keys on `combat.initiative`.
   const initiative885 = plainRecord(combat885?.initiative);

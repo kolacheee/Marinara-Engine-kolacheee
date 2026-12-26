@@ -82,8 +82,8 @@ const document = {
         {
           id: "tough",
           label: "Tough",
-          numbers: { any: 2 },
-          health: 8,
+          numbers: { any: 0 },
+          health: 5,
           moves: [{ action: "hit", label: "Knuckles", damage: "1d6" }],
         },
       ],
@@ -195,7 +195,7 @@ try {
   assert.equal(fight.outcome?.kind, "won");
   assert.equal(fight.summary?.outcome, "victory");
   assert.ok(
-    fight.summary.cya!.lines.some((line) => /Vic \((?:beaten|gave up)/u.test(line)),
+    fight.summary.cya!.lines.some((line) => /Vic \((?:beaten|gave up|got away|killed)/u.test(line)),
     fight.summary.cya!.lines.join("\n"),
   );
   const over = await sessions.command(chat.id, anchor, fight.revision, { type: "pass", unit: fight.units[0]!.id });

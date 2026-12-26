@@ -196,6 +196,7 @@ export class RulesetCyaProvider implements CyaProvider {
       ctx.log({ actor: unit.id, code: "helpless", values: { condition: helpless.label }, tone: "bad" });
       return null;
     }
+    if (!this.stays(ctx, unit)) return null;
     if (unit.side === "foe" && this.breaks(ctx, unit)) return null;
     const { chase } = notes(state);
     if (chase) {
@@ -203,6 +204,46 @@ export class RulesetCyaProvider implements CyaProvider {
       return { main: 1 + Math.min(4, this.speed(ctx, unit) - Math.min(...speeds)), bonus: 0 };
     }
     return { main: data.foe?.attacks ?? this.cya.turn?.main ?? 1, bonus: this.cya.turn?.bonus ?? 0 };
+  }
+
+  /** Whether somebody with nothing left still stands this turn, where health goes on below nothing (1.885). */
+  private stays(ctx: CyaContext, unit: CyaUnit): boolean {
+    const { health } = this.cya;
+    if (health.how !== "pool" || !health.below || this.healthOf(unit).left > 0) return true;
+    if (this.plainCheck(ctx, unit, health.below.stay).success) return true;
+    this.fall(ctx, unit, health.zero);
+    return false;
+  }
+
+  /** What somebody has left of a pool of health, the most of it, and how far below nothing they are. */
+  private healthOf(unit: CyaUnit): { left: number; most: number; under: number } {
+    const { health } = this.cya;
+    const { foe, left, below } = fighterData(unit);
+    if (foe) return { left: left ?? (foe.health as number), most: foe.health as number, under: below ?? 0 };
+    const pool =
+      health.how === "pool" ? this.fighters.live(unit)?.pools.find((one) => one.key === health.pool) : undefined;
+    const track = this.definition.sheet.live.pools.find((one) => one.id === pool?.key)?.below;
+    const under = track ? Math.max(0, this.fighters.value(unit, { track })) : 0;
+    return { left: pool?.value ?? 0, most: pool?.max ?? 1, under };
+  }
+
+  /** Harm past nothing (1.885), counted on: each whole maximum of it is a check to live. True when they fell. */
+  private below(ctx: CyaContext, unit: CyaUnit, before: number, over: number, most: number): boolean {
+    const { health } = this.cya;
+    if (health.how !== "pool" || !health.below) return false;
+    const { holds, ends } = health.below;
+    const data = fighterData(unit);
+    const now = before + over;
+    // A sheet has counted it already, with the harm itself.
+    if (data.foe) data.below = now;
+    if (over > 0) ctx.log({ actor: unit.id, code: "below", values: { by: now }, tone: "plain" });
+    const steps = Math.floor(now / most);
+    for (let at = Math.floor(before / most); at < Math.min(steps, ends); at++) {
+      if (at + 1 < ends && this.plainCheck(ctx, unit, holds).success) continue;
+      this.fall(ctx, unit, { out: "dead", conditions: health.dead });
+      return true;
+    }
+    return false;
   }
 
   /** Whether a foe has had enough: a beast or a person who is nearly done for, or left alone. */
@@ -338,7 +379,9 @@ export class RulesetCyaProvider implements CyaProvider {
           const far = arm.range !== undefined;
           if (def.weapon && def.weapon !== "any" && (def.weapon === "ranged") !== far) continue;
           if (this.stuck(unit, arm)) continue;
-          offer(def, { key: `${def.id}~${arm.id}`, label: `${def.label}: ${arm.label}`, arm });
+          // What is left in it stands beside its name: a revolver's four shots were spent unseen.
+          const left = arm.shots && far ? ` (${fighterData(unit).shots?.[arm.id] ?? arm.shots}/${arm.shots})` : "";
+          offer(def, { key: `${def.id}~${arm.id}`, label: `${def.label}: ${arm.label}${left}`, arm });
         }
       }
       for (const arm of arms) this.tend(unit, arm, offer);
@@ -1072,7 +1115,8 @@ export class RulesetCyaProvider implements CyaProvider {
     const lost = mine === "a" ? now.stands !== "actor" : now.stands === "actor" || now.stands === "tie";
     const rank = (contest: CyaContest) => {
       const stands = contest.stands === (mine === "a" ? "actor" : "target") ? 0 : contest.stands === "tie" ? 1 : 2;
-      return stands * 100 + cyaRank(definition, (mine === "a" ? contest.actor : contest.target)!);
+      // A better band that still loses is worth nothing: Luck was sold for one (Sonnet Call of Cthulhu playtest).
+      return stands * 100 + (stands === 2 ? 0 : cyaRank(definition, (mine === "a" ? contest.actor : contest.target)!));
     };
     const before = rank(now);
     const better = (bonus: number) => {
@@ -1515,8 +1559,12 @@ export class RulesetCyaProvider implements CyaProvider {
     if (!amount || unit.out === "dead") return;
     const data = fighterData(unit);
     if (health.how === "pool") {
-      if (data.foe) data.left = Math.min(data.foe.health as number, (data.left ?? 0) + amount);
-      else this.fighters.sheet(unit, { op: "restore", pool: health.pool, amount });
+      if (data.foe) {
+        // What was lost below nothing comes back first (1.885).
+        const under = Math.min(amount, data.below ?? 0);
+        if (under) data.below = data.below! - under;
+        data.left = Math.min(data.foe.health as number, (data.left ?? 0) + amount - under);
+      } else this.fighters.sheet(unit, { op: "restore", pool: health.pool, amount });
     } else if (health.how === "boxes" && data.live !== undefined) {
       for (const { boxes } of health.kinds) {
         const track = this.definition.sheet.live.tracks.find((one) => one.id === boxes);
@@ -1553,10 +1601,11 @@ export class RulesetCyaProvider implements CyaProvider {
       return;
     }
     if (health.how === "boxes") return this.askHarm(ctx, unit, amount, job);
-    const most = data.foe
-      ? (data.foe.health as number)
-      : (fighters.live(unit)?.pools.find((one) => one.key === health.pool)?.max ?? 1);
-    if (data.foe) data.left = Math.max(0, (data.left ?? most) - amount);
+    // What gets through goes deeper by its kind (1.885).
+    const deeper = job.kind ? health.deeper?.[job.kind] : undefined;
+    if (deeper) amount = Math.max(1, Math.floor(amount * deeper));
+    const { left: had, most, under } = this.healthOf(unit);
+    if (data.foe) data.left = Math.max(0, had - amount);
     else fighters.sheet(unit, { op: "damage", pool: health.pool, amount });
     fighters.refresh(unit);
     ctx.log({
@@ -1566,9 +1615,15 @@ export class RulesetCyaProvider implements CyaProvider {
       values: { amount, ...(kept ? { armor: kept } : {}) },
       tone,
     });
-    const left = data.foe
-      ? data.left!
-      : (fighters.live(unit)?.pools.find((one) => one.key === health.pool)?.value ?? 0);
+    const { left } = this.healthOf(unit);
+    if (health.shock) {
+      const held = data.leans?.find((one) => one.shock)?.bonus ?? 0;
+      const worst = Math.min(held, -Math.min(health.shock, amount));
+      data.leans = [
+        ...(data.leans ?? []).filter((one) => !one.shock),
+        { bonus: worst, until: "roll", for: "actions", shock: true },
+      ];
+    }
     if (health.whole && amount >= most) return this.fall(ctx, unit, health.whole);
     const major = !!health.major && amount >= most * health.major.part;
     if (major) {
@@ -1577,9 +1632,19 @@ export class RulesetCyaProvider implements CyaProvider {
         if (fighters.hold(unit, id, true))
           ctx.log({ actor: unit.id, code: "condition", values: { condition: fighters.conditionLabel(id) }, tone });
     }
-    if (left <= 0) return this.fall(ctx, unit, data.major && health.zeroMajor ? health.zeroMajor : health.zero);
-    if (major && health.major!.check && health.major!.fails && !this.plainCheck(ctx, unit, health.major!.check).success)
-      this.fall(ctx, unit, health.major!.fails);
+    if (health.below) {
+      if (this.below(ctx, unit, under, Math.max(0, amount - had), most)) return;
+    } else if (left <= 0) return this.fall(ctx, unit, data.major && health.zeroMajor ? health.zeroMajor : health.zero);
+    const { check, fails, reels } = health.major ?? {};
+    if (major && check && (fails || reels) && !this.plainCheck(ctx, unit, check).success) {
+      if (fails) this.fall(ctx, unit, fails);
+      else {
+        data.lost = Math.max(1, data.lost ?? 0);
+        for (const id of reels!)
+          if (fighters.hold(unit, id, true, 1))
+            ctx.log({ actor: unit.id, code: "condition", values: { condition: fighters.conditionLabel(id) }, tone });
+      }
+    }
     fighters.refresh(unit);
   }
 
@@ -1817,10 +1882,21 @@ export class RulesetCyaProvider implements CyaProvider {
         }
       }
     }
-    if (unit.out || unit.side !== chase.side) return;
+    if (unit.out) return;
     const place = (one: CyaUnit) => state.zones.findIndex((zone) => zone.id === one.at);
-    const lead = Math.min(...cyaFoesOf(state, unit).map((one) => place(unit) - place(one)));
-    if (lead >= rules.away || place(unit) >= state.zones.length - 1) cyaTakeOut(ctx, unit, "fled");
+    const runs = unit.side === chase.side;
+    const lead = Math.min(...cyaFoesOf(state, unit).map((one) => (place(unit) - place(one)) * (runs ? 1 : -1)));
+    // How it stands, so running is a race with an end in sight.
+    if (Number.isFinite(lead))
+      ctx.log({
+        actor: unit.id,
+        code: runs ? "chase_lead" : lead > 0 ? "chase_behind" : "chase_caught",
+        values: runs
+          ? { lead, away: rules.away, left: Math.max(0, state.zones.length - 1 - place(unit)) }
+          : { behind: lead },
+        tone: "plain",
+      });
+    if (runs && (lead >= rules.away || place(unit) >= state.zones.length - 1)) cyaTakeOut(ctx, unit, "fled");
   }
 }
 
