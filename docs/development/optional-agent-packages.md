@@ -1139,6 +1139,8 @@ The same version adds what complete Fate and Trophy rulesets need:
 - A rest step's `to: "start"` puts a plain track back to what it starts at, and `least: true` never lowers it. Its
   `by: { "value": ... }` gives back a value of the sheet.
 - A modifier `to: "defense"` may `add` a value off its holder's sheet, as one to damage may: a raised shield's bonus.
+- In an `attack-vs-defense` fight of a `roll-against` ruleset, a save is thrown up against the die's highest face and
+  adds what makes it as likely as the sheet's own number: an old-school 12 adds 8 against 20.
 
 Install refuses each of these under a declaration older than 1.885.
 

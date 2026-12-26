@@ -83,6 +83,8 @@ import { rulesetKindsCounted } from "../rulesets/modifier-kinds.js";
 import { rulesetPlanMemo, withRulesetPlanMemo } from "../rulesets/plan-memo.js";
 import {
   lookupStepTable,
+  rulesetCheckOverride,
+  rulesetDefinitionForCheck,
   resolveRulesetValueRef,
   resolveRulesetAbilityValues,
   rulesetCheckAdjust,
@@ -5887,6 +5889,37 @@ function blockActions(
 }
 
 /**
+ * What a save adds to the fight's die where the ruleset reads a roll against the sheet's own number
+ * (Capability API 1.885): a fight throws a save up against a difficulty, so an old-school save of 12, met on 12
+ * or more, adds what reaches the die's highest face, 8 on a d20, and a number to stay under adds as much as it is
+ * likely. A save's difficulty is then that highest face, and each point past it is a point harder. Any other
+ * ruleset's number is what it adds already.
+ */
+function againstSaveModifier(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  evaluated: EvaluatedRulesetSheet,
+  target: RulesetCheckTarget,
+  number: number,
+): number {
+  const fight = definition.combat?.attackRoll?.dice;
+  const override = rulesetCheckOverride(
+    definition,
+    target,
+    (ref) => resolveRulesetValueRef(definition, build, ref, evaluated) > 0,
+  );
+  const resolution = rulesetDefinitionForCheck(definition, override).resolution;
+  if (resolution.kind !== "roll-against" || !fight) return number;
+  const { dice, against } = resolution;
+  if (dice.count === fight.count && dice.sides === fight.sides)
+    return against === "at-least" ? dice.count * dice.sides - number : number - dice.count;
+  // Other dice than the fight's (a d100 beside its d20): as likely, on the fight's own.
+  const faces = dice.count * dice.sides;
+  const chance = Math.min(1, Math.max(0, (against === "at-least" ? faces + 1 - number : number) / faces));
+  return Math.round(chance * fight.count * fight.sides) - 1;
+}
+
+/**
  * A combatant built from a sheet: every number it fights with read off the ruleset's own
  * declarations. A party member is one, and so is an opponent whose creature carries a sheet, which
  * is why this is one function rather than two that could drift apart.
@@ -5941,7 +5974,9 @@ function sheetCombatant(
       label: save.label,
       ...(save.ability ? { ability: save.ability } : {}),
     };
-    saves[save.id] = rulesetCheckModifier(evaluated, target) + fightAdjust(definition, build, evaluated, target);
+    saves[save.id] =
+      againstSaveModifier(definition, build, evaluated, target, rulesetCheckModifier(evaluated, target)) +
+      fightAdjust(definition, build, evaluated, target);
   }
   // What a contest reads, off the same sheet as everything else. Only when the ruleset has any, so a
   // fight on one that does not carries exactly what it always did.
