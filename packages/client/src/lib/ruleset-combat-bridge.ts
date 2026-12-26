@@ -146,6 +146,15 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
   lines.push(
     `Sheets: the ${definition.name} sheets were kept up to date while the fight ran, so every cost is already paid. Do not change those numbers again.`,
   );
+  // What a win teaches is the Game Master's to give, and was forgotten the whole of a game (Sonnet D&D playtest,
+  // 2026-12-26: three fights won and no experience written).
+  const earned = (definition.sheet.advancement?.fields ?? [])
+    .map((id) => definition.sheet.fields.find((field) => field.id === id))
+    .find((field) => field?.type === "number" && /^(?:xp|exp|experience)\b/iu.test(`${field.id} ${field.label}`));
+  if (earned && summary.outcome === "victory" && summary.enemies.length > 0)
+    lines.push(
+      `Experience: this win earns ${earned.label} by the ruleset's own rules. Give it in this reply, to each party member who fought, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
+    );
   // A dying kept as a number goes on once the fight is over, by checks the Game Master runs.
   const fading = members.filter((member) => !member.dead && (member.dyingValue?.dying ?? 0) > 0);
   if (dyingRule && fading.length > 0) {

@@ -14,3 +14,6 @@ export const useInsideModal = () => useContext(InsideModalContext);
  * and opens its first file input straight away. Dialogs nested inside it float as usual.
  */
 export const InlineModalContext = createContext(false);
+
+/** Whether the dialog this is in stands on the omnibar's layer, so what opens from it goes there too. */
+export const OnOmnibarLayerContext = createContext(false);

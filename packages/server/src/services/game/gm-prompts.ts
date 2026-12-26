@@ -3288,7 +3288,7 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
     `      "strengths": ["1-2 strengths"],`,
     `      "weaknesses": ["1-2 weaknesses"],`,
     `      "temperament": "${PARTY_TEMPERAMENT_ENUM}: how they go about a fight, read from their Description (see <temperament_rule>)",`,
-    `      "extra": { "voice": "brief speech style", "personalStake": "why this game matters to them", "temptation": "optional flaw/temptation", "key": "other compact context such as gender, title, affiliation, element, rank" }`,
+    `      "extra": { "voice": "brief speech style", "personalStake": "why this game matters to them", "temptation": "optional flaw/temptation", "affiliation": "who they belong to, if anybody", "rank": "their title or rank, if any" }`,
     `    }`,
     `  ],`,
     ...(ctx.world && !ctx.world.brief.war

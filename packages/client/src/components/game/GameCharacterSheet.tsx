@@ -36,6 +36,7 @@ import type {
   RulesetSheetItem,
   RulesetUseRecover,
 } from "@marinara-engine/shared";
+import { humanizeStateKey } from "../../lib/state-editor/state-editor-json";
 import { cn, getAvatarCropStyle } from "../../lib/utils";
 import { pickFiles } from "../../lib/pick-files";
 import { useBackdropDismiss } from "../../hooks/use-backdrop-dismiss";
@@ -1375,7 +1376,9 @@ export function GameCharacterSheet({
               <div className="space-y-1.5 text-xs">
                 {Object.entries(previewGameCard.extra).map(([key, value]) => (
                   <div key={key} className="flex items-start justify-between gap-3">
-                    <span className="shrink-0 capitalize text-[var(--muted-foreground)]">{key.replace(/_/g, " ")}</span>
+                    <span className="shrink-0 capitalize text-[var(--muted-foreground)]">
+                      {key === "key" ? localizeUi("ui.game.gamecharactersheet.details") : humanizeStateKey(key)}
+                    </span>
                     <span className="text-right text-[var(--foreground)]/80">{value}</span>
                   </div>
                 ))}

@@ -104,7 +104,7 @@ export function RulesetWho({
               <dd>
                 {t("game.combat.ruleset.screen.ofMax", {
                   value: actor.movementLeft! * (view.grid?.distance?.perCell ?? 1),
-                  max: rulesetDistanceText(actor.movement!, view.grid?.distance, t),
+                  max: rulesetDistanceText(Math.max(actor.movement!, actor.movementLeft!), view.grid?.distance, t),
                 })}
               </dd>
             </div>

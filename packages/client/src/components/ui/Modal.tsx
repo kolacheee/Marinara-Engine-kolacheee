@@ -25,7 +25,7 @@ import {
   NEUTRAL_PANEL_TITLE,
   NEUTRAL_SURFACE_VARIABLES,
 } from "./neutral-surface-styles";
-import { InlineModalContext, InsideModalContext } from "./modal-context";
+import { InlineModalContext, InsideModalContext, OnOmnibarLayerContext } from "./modal-context";
 import { useDialogFocusScope } from "../../hooks/use-dialog-focus-scope";
 import { useBackdropDismiss } from "../../hooks/use-backdrop-dismiss";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
@@ -156,7 +156,9 @@ export function Modal({
   const [mounted, setMounted] = useState(false);
   const [animating, setAnimating] = useState<"enter" | "exit" | null>(null);
   // A dialog the omnibar or Mari opens (a confirm, say) must not land beneath them.
-  const [overOmnibar, setOverOmnibar] = useState(false);
+  const [openedOverOmnibar, setOverOmnibar] = useState(false);
+  // Nor one opened from a dialog that itself stands on the omnibar's layer: a sheet's catalog opened behind the sheet.
+  const overOmnibar = useContext(OnOmnibarLayerContext) || openedOverOmnibar;
   const enterRafRef = useRef<number | null>(null);
   const backdropDismiss = useBackdropDismiss(onClose, closeDisabled);
   const overlayRegistrationRef = useRef<ModalOverlayRegistration | null>(null);
@@ -618,7 +620,11 @@ export function Modal({
           ref={contentRef}
           className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${NEUTRAL_PANEL_SCROLL_AREA} ${contentClassName ?? ""}`}
         >
-          <InsideModalContext.Provider value>{children}</InsideModalContext.Provider>
+          <InsideModalContext.Provider value>
+            <OnOmnibarLayerContext.Provider value={overOmnibar || layer === "omnibar"}>
+              {children}
+            </OnOmnibarLayerContext.Provider>
+          </InsideModalContext.Provider>
         </div>
         {footer && (
           // A bottom toast keeps above these buttons (lib/phone-toast-top, watchToastBottom).
