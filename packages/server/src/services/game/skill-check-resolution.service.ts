@@ -15,6 +15,10 @@ import { marinaraCardClassicByName } from "./marinara-card-classic.service.js";
 
 import {
   applyRulesetSheetOp,
+  readRulesetLive,
+  rulesetCheckBuys,
+  rulesetCheckMarks,
+  rulesetRollBoughtUp,
   recordOrEmpty,
   CHARACTER_NAME_PARTICLES,
   uniqueCharacterKeyFor,
@@ -243,6 +247,9 @@ export interface SkillCheckRequest {
   withAbility?: string;
   /** `for=`: what the check is made for (1.752), "climb" or "swim", for a change narrowed to it. */
   purpose?: string;
+  /** `buy=` and `stakes=` (1.881): the ruleset's buys asked for by id, and what its marks cost on this check. */
+  buy?: string;
+  stakes?: string;
   /** `threshold=`: the per-die target a pool check counts with, where the ruleset lets it move. */
   threshold?: number;
   /** `bonus=`: dice a pool check adds or takes, where the ruleset declares situational dice. */
@@ -1234,6 +1241,8 @@ function resolveRulesetSkillCheck(
    *  every path that does not persist, which then rolls exactly as it would have with no spend. */
   onSpend?: (key: string, live: RulesetLiveState) => void,
   issued?: IssuedCheckDice,
+  /** Dice already paid for by one of the ruleset's `buys` (1.881). */
+  boughtDice = 0,
 ): SkillCheckResult {
   const target = rulesetCheckTargetFor(ruleset, request.skill, request.who, request.withAbility, request.purpose);
   // A check the ruleset rolls its own way (1.140): its dice and rules come from the override, its
@@ -1440,15 +1449,19 @@ function resolveRulesetSkillCheck(
   const reroll = widerReroll(purchase?.bought.reroll, standing);
   const lowest = (a: number | undefined, b: number | undefined) =>
     a === undefined ? b : b === undefined ? a : Math.min(a, b);
+  const boughtHere = {
+    ...(purchase?.bought ?? {}),
+    ...(boughtDice > 0 ? { dice: (purchase?.bought.dice ?? 0) + boughtDice } : {}),
+  };
   const bought =
-    purchase || reroll || contextualCheck
+    purchase || reroll || contextualCheck || boughtDice > 0
       ? {
-          ...(purchase?.bought ?? {}),
+          ...boughtHere,
           ...(reroll ? { reroll } : {}),
           ...(contextualCheck
             ? {
-                ...(contextualCheck.dice || purchase?.bought.dice
-                  ? { dice: (purchase?.bought.dice ?? 0) + (contextualCheck.dice ?? 0) }
+                ...(contextualCheck.dice || boughtHere.dice
+                  ? { dice: (boughtHere.dice ?? 0) + (contextualCheck.dice ?? 0) }
                   : {}),
                 ...(contextualCheck.successes || purchase?.bought.successes
                   ? { successes: (purchase?.bought.successes ?? 0) + (contextualCheck.successes ?? 0) }
@@ -1721,6 +1734,89 @@ function resolveRulesetSkillCheck(
     ...effected,
     ...(floored.length ? { from: [...(effected.from ?? []), ...floored] } : {}),
     ...who,
+  };
+}
+
+/**
+ * A check with what the ruleset's `buys` and `marks` do around it (1.881): dice paid for before the throw, a failed
+ * roll bought up or thrown again after it, and then what the roll itself writes on the roller's sheet. The sheet moves
+ * only for a caller that keeps it, and only for a party member; everybody else's check is the plain one.
+ */
+function resolveRulesetCheckAndSheet(
+  ruleset: SkillCheckRulesetContext,
+  request: SkillCheckRequest,
+  rollD20?: () => number,
+  onSpend?: (key: string, live: RulesetLiveState) => void,
+  issued?: IssuedCheckDice,
+): SkillCheckResult {
+  const { definition } = ruleset;
+  const key = rulesetRollerKey(ruleset, request.who);
+  const build = key ? ruleset.builds.get(key) : undefined;
+  if (!onSpend || !key || !build || request.pushOf || !(definition.resolution.marks || definition.resolution.buys))
+    return resolveRulesetSkillCheck(ruleset, request, rollD20, onSpend, issued);
+  let live: RulesetLiveState = ruleset.live[key] ?? {};
+  const kept = (who: string, now: RulesetLiveState) => {
+    if (who === key) live = now;
+    onSpend(who, now);
+  };
+  const target = rulesetCheckTargetFor(ruleset, request.skill, request.who, request.withAbility, request.purpose);
+  const check = target ? { type: target.type, id: target.id } : {};
+  /** Moves one counter of the sheet; what it stands at now, or null where it could not be moved. */
+  const move = (rule: { track?: string; pool?: string; goes: "up" | "down" }, amount: number, whole: boolean) => {
+    if (rule.track !== undefined && whole) {
+      const track = readRulesetLive(definition, build, live).tracks.find((entry) => entry.id === rule.track);
+      if (!track || (rule.goes === "down" ? track.value - amount < track.min : track.value + amount > track.max))
+        return null;
+    }
+    const applied = applyRulesetSheetOp(
+      definition,
+      build,
+      live,
+      rule.track !== undefined
+        ? { op: "track", track: rule.track, by: rule.goes === "up" ? amount : -amount }
+        : { op: rule.goes === "up" ? "restore" : "spend", pool: rule.pool!, amount },
+    );
+    if (!applied.ok) return null;
+    kept(key, applied.live);
+    return applied.now;
+  };
+  const bought: string[] = [];
+  let dice = 0;
+  const buys = rulesetCheckBuys(definition, check, request.buy);
+  for (const buy of buys)
+    if (buy.dice !== undefined) {
+      const paid = move(buy, buy.cost, true);
+      if (paid === null) continue;
+      dice += buy.dice;
+      bought.push(`${buy.label} (${paid})`);
+    }
+  let result = resolveRulesetSkillCheck(ruleset, request, rollD20, kept, issued, dice);
+  for (const buy of buys) {
+    if (result.success || result.automatic) break;
+    if (buy.bonus !== undefined) {
+      const up = rulesetRollBoughtUp(definition, result, buy.bonus, buy.most);
+      const paid = up && move(buy, buy.cost * up.times, true);
+      if (!up || paid === null) continue;
+      result = up.result;
+      bought.push(`${buy.label}${up.times > 1 ? `, ${up.times} times` : ""} (${paid})`);
+    } else if (buy.reroll) {
+      for (let times = 0; times < buy.most && !result.success; times++) {
+        const paid = move(buy, buy.cost, true);
+        if (paid === null) break;
+        // The new throw is the Engine's own: a die the player handed in was spent on the first.
+        const again = { ...request, preRolledD20: undefined, spend: undefined, useEntry: undefined };
+        result = resolveRulesetSkillCheck(ruleset, again, undefined, kept, undefined, dice);
+        bought.push(`${buy.label} (${paid})`);
+      }
+    }
+  }
+  const marked = rulesetCheckMarks(definition, check, result, request.stakes, rollDieSecurely).flatMap(
+    ({ mark, amount }) => move(mark, amount, false) ?? [],
+  );
+  return {
+    ...result,
+    ...(bought.length ? { bought: bought.join("; ") } : {}),
+    ...(marked.length ? { marked: marked.join("; ") } : {}),
   };
 }
 
@@ -2176,7 +2272,7 @@ export function resolveSkillCheckWithContext(
   onSpend?: (key: string, live: RulesetLiveState) => void,
   issued?: IssuedCheckDice,
 ): SkillCheckResult {
-  if (context.ruleset) return resolveRulesetSkillCheck(context.ruleset, request, rollD20, onSpend, issued);
+  if (context.ruleset) return resolveRulesetCheckAndSheet(context.ruleset, request, rollD20, onSpend, issued);
   const namedRoomCheck = !!context.roomCharacters && !!request.who;
   if (namedRoomCheck) {
     const key = uniqueCardKeyFor(context.roomCharacters!.keys(), request.who!);
@@ -2503,6 +2599,8 @@ export async function resolveSkillCheckTagsInContent(
       ...(tag.who ? { who: tag.who } : {}),
       ...(tag.withAbility ? { with: tag.withAbility } : {}),
       ...(tag.purpose ? { for: tag.purpose } : {}),
+      ...(tag.buy ? { buy: tag.buy } : {}),
+      ...(tag.stakes ? { stakes: tag.stakes } : {}),
       ...(tag.bonusDice != null ? { bonus: tag.bonusDice } : {}),
       ...(tag.darkDice != null ? { dark: tag.darkDice } : {}),
       ...(tag.upgrades != null ? { upgrade: tag.upgrades } : {}),
@@ -2534,6 +2632,8 @@ export async function resolveSkillCheckTagsInContent(
         who: tag.who,
         withAbility: tag.withAbility,
         ...(tag.purpose ? { purpose: tag.purpose } : {}),
+        ...(tag.buy ? { buy: tag.buy } : {}),
+        ...(tag.stakes ? { stakes: tag.stakes } : {}),
         threshold: tag.threshold,
         bonusDice: tag.bonusDice,
         ...(tag.darkDice != null ? { darkDice: tag.darkDice } : {}),
@@ -3229,6 +3329,8 @@ export function boundPoolCheckRequest(tag: SkillCheckTag): SkillCheckRequest | n
     who: tag.who,
     withAbility: tag.withAbility,
     ...(tag.purpose ? { purpose: tag.purpose } : {}),
+    ...(tag.buy ? { buy: tag.buy } : {}),
+    ...(tag.stakes ? { stakes: tag.stakes } : {}),
     threshold: tag.threshold,
     bonusDice: tag.bonusDice,
     ...(tag.darkDice != null ? { darkDice: tag.darkDice } : {}),

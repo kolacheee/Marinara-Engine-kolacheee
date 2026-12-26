@@ -59,6 +59,8 @@ import {
   type SkillCheckTagSpan,
   matchRulesetCheckTarget,
   rulesetCheckModifier,
+  type RulesetLiveState,
+  type RulesetLiveStates,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -154,6 +156,8 @@ export interface GameTurnChanceSession {
   /** The faces those records' dice showed, exactly as this arm put them among the dice thrown this
    *  turn (`issuedD20s`), so the tag pass can take them back out without reading the records. */
   readonly engineDice: number[];
+  /** The sheets a branch's checks moved by themselves (1.881), for the passes after this one to start from. */
+  spentLive: RulesetLiveStates | null;
 }
 
 export interface GameTurnChanceSessionOptions {
@@ -212,6 +216,7 @@ export function createGameTurnChanceSession(options: GameTurnChanceSessionOption
     issuedD20s: options.playerD20s ? [...options.playerD20s] : null,
     engineRecords: new Map(),
     engineDice: [],
+    spentLive: null,
   };
 }
 
@@ -328,6 +333,8 @@ export function planGameTurnBranches(content: string, blocks: GameBranchBlock[])
               who: tag.who,
               withAbility: tag.withAbility,
               ...(tag.purpose ? { purpose: tag.purpose } : {}),
+              ...(tag.buy ? { buy: tag.buy } : {}),
+              ...(tag.stakes ? { stakes: tag.stakes } : {}),
               threshold: tag.threshold,
               bonusDice: tag.bonusDice,
               ...diceAsk(tag),
@@ -460,7 +467,14 @@ export async function resolveGameTurnBranches(
         // The roller handed over stands in for a d20 only. A ruleset's other dice (2d12, 3d6, a pool)
         // are thrown by the resolver itself at their own size, so a record never holds a face its die
         // cannot show.
-        result = resolveSkillCheckWithContext(context, request, () => session.roll(20), undefined, session);
+        const { ruleset } = context;
+        const keep = ruleset
+          ? (key: string, live: RulesetLiveState) => {
+              session.spentLive = { ...session.spentLive, [key]: live };
+              ruleset.live = { ...ruleset.live, [key]: live };
+            }
+          : undefined;
+        result = resolveSkillCheckWithContext(context, request, () => session.roll(20), keep, session);
         outcome = result.success;
         // The record this writes is the Engine's own, so the tag pass after this one must vouch for it.
         if (session.issuedD20s && result.resolution === "sum") {

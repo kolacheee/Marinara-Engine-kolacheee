@@ -2103,6 +2103,45 @@ export function applyRulesetSheetOp(
     let left = pool.value > 0 ? pool.value + pool.temp : 0;
     return harms.sort((a, b) => a.day - b.day).filter(({ amount }) => (left -= amount) <= 0).length;
   };
+  /** What a counter that just reached its last number, or its first, does (1.881), and how that is said. A counter
+   *  it moves may reach its own end, once each. */
+  const trackEnded = (
+    track: ResolvedRulesetLive["tracks"][number],
+    value: number,
+    through: readonly string[] = [],
+  ): string => {
+    const declared = definition.sheet.live.tracks.find((entry) => entry.id === track.id);
+    const end =
+      value === track.value || track.min === track.max || through.includes(track.id)
+        ? undefined
+        : value >= track.max
+          ? declared?.atMax
+          : value <= track.min
+            ? declared?.atMin
+            : undefined;
+    if (!end) return "";
+    const said: string[] = [];
+    for (const mark of end.marks ?? []) {
+      const other = resolved.tracks.find((entry) => entry.id === mark.track && !entry.wound);
+      if (!other) continue;
+      const now = { ...other, value: next.tracks?.[other.id] ?? other.value };
+      const to = clamp(now.value + mark.by, now.min, now.max);
+      setTrack(now, to);
+      said.push(`${other.label} ${to}${trackEnded(now, to, [...through, track.id])}`);
+    }
+    const state = end.state && resolved.states.find((entry) => entry.id === end.state!.state);
+    if (state) {
+      setState(state, end.state!.value);
+      said.push(`${state.label} ${own(state.valueLabels, end.state!.value) ?? end.state!.value}`);
+    }
+    if (end.resets !== undefined) {
+      const back = clamp(end.resets, track.min, track.max);
+      setTrack(track, back);
+      said.push(`${track.label} back to ${back}`);
+    }
+    if (end.text) said.push(end.text);
+    return said.length ? `: ${said.join(", ")}` : "";
+  };
   const done = (now: string): RulesetSheetOpResult => {
     const harmed = harmedDown();
     return {
@@ -2249,7 +2288,7 @@ export function applyRulesetSheetOp(
     const landed = rulesetTrackMoved(track, op);
     if (!landed.ok) return landed;
     setTrack(track, landed.value);
-    return done(`${track.label} ${landed.value}`);
+    return done(`${track.label} ${landed.value}${trackEnded(track, landed.value)}`);
   }
 
   if (op.op === "condition") {

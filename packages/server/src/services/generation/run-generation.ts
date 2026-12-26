@@ -11828,7 +11828,9 @@ export function createGenerationRunner(
                 loadSkillCheckModifierContext(
                   db,
                   input.chatId,
-                  await turnStartRulesetLive(),
+                  gameChanceSession?.spentLive
+                    ? { ...(await turnStartRulesetLive()), ...gameChanceSession.spentLive }
+                    : await turnStartRulesetLive(),
                   input.regenerateMessageId,
                 ),
               chatId: input.chatId,
@@ -11873,7 +11875,8 @@ export function createGenerationRunner(
             // A check that BOUGHT something (a point of will for an automatic success) paid for it
             // before the dice were thrown, so the points are already gone. That state is what the
             // sheet-command pass below has to start from, or its own writes would put them back.
-            if (rolled.live) checkSpendLive = rolled.live;
+            if (rolled.live || gameChanceSession?.spentLive)
+              checkSpendLive = { ...gameChanceSession?.spentLive, ...rolled.live };
             const generalRolls = resolveGameDiceRequests(
               rolled.content,
               toolDiceRollResults,

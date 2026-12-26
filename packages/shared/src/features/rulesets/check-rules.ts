@@ -1,0 +1,118 @@
+// What a check does to the sheet by itself and what a player may buy for it (Capability API 1.881): which rules a roll
+// meets, how much each comes to, and a failed roll bought up to a success. The sheet itself is changed by its own
+// commands (live-state.ts).
+import type { RulesetCheckBuy, RulesetCheckMark, RulesetMarkEvent } from "../../schemas/ruleset-check-rules.schema.js";
+import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import type { SkillCheckResult } from "../../types/game.js";
+import { applyRulesetCheckOutcome } from "./sheet-math.js";
+
+/** What a check was, for a rule that is only for some. */
+export interface RulesetCheckKind {
+  type?: string;
+  id?: string;
+  ability?: string;
+}
+const meets = (rule: { skills?: string[]; saves?: string[]; abilities?: string[] }, check: RulesetCheckKind) => {
+  if (!rule.skills && !rule.saves && !rule.abilities) return true;
+  if (rule.skills && check.type === "skill" && rule.skills.includes(check.id ?? "")) return true;
+  if (rule.saves && check.type === "save" && rule.saves.includes(check.id ?? "")) return true;
+  return !!rule.abilities && check.type === "ability" && rule.abilities.includes(check.id ?? "");
+};
+
+/** "1/1d6", "0", "2/1d10+1": what a success and a failure cost. Null for one that cannot be read. */
+export function readCheckStakes(stakes: string | undefined, failed: boolean, roll: (sides: number) => number) {
+  if (!stakes) return null;
+  const [kept, lost] = stakes.split("/");
+  const words = (failed ? (lost ?? kept) : lost === undefined ? "0" : kept)!.trim();
+  const dice = /^(?:(\d{0,2})d(\d{1,3}))?\s*([+-]?\s*\d{1,3})?$/iu.exec(words);
+  if (!dice || !words) return null;
+  const count = dice[2] ? Math.min(20, Number(dice[1] || 1)) : 0;
+  const sides = Math.max(2, Number(dice[2] ?? 2));
+  const thrown = Array.from({ length: count }, () => roll(sides)).reduce((sum, face) => sum + face, 0);
+  return Math.max(0, thrown + Number((dice[3] ?? "0").replace(/\s+/gu, "")));
+}
+
+/** What a finished roll marks on the roller's sheet, each with how much. */
+export function rulesetCheckMarks(
+  definition: RulesetDefinition,
+  check: RulesetCheckKind,
+  result: SkillCheckResult,
+  stakes: string | undefined,
+  roll: (sides: number) => number,
+): Array<{ mark: RulesetCheckMark; amount: number }> {
+  const events = new Set<RulesetMarkEvent>(["always", result.success ? "success" : "failure"]);
+  if (result.criticalSuccess) events.add("critical-success");
+  if (result.criticalFailure) events.add("critical-failure");
+  if (result.complication) events.add("complication");
+  if (result.darkHighest) events.add("dark-highest");
+  if (result.exact) events.add("exact");
+  const band = definition.resolution.outcomes?.tiers.find((tier) => tier.label === result.outcome)?.id;
+  // Rolled once: what was lost is the same on every counter that keeps it.
+  let staked: number | undefined;
+  return (definition.resolution.marks ?? []).flatMap((mark) => {
+    const met = mark.on.filter((event) => events.has(event));
+    if (!met.length || !meets(mark, check) || (mark.bands && !(band && mark.bands.includes(band)))) return [];
+    const { amount } = mark;
+    const each =
+      amount === "stakes"
+        ? (staked ??= readCheckStakes(stakes, !result.success, roll) ?? 0)
+        : typeof amount === "number"
+          ? amount
+          : "lessHighest" in amount
+            ? amount.lessHighest - Math.max(0, ...result.rolls)
+            : Array.from({ length: amount.count }, () => roll(amount.sides)).reduce(
+                (sum, face) => sum + face,
+                amount.flat,
+              );
+    const times = met.includes("exact") && met.length === 1 ? (result.exact ?? 1) : 1;
+    return each * times > 0 ? [{ mark, amount: each * times }] : [];
+  });
+}
+
+/** The buys a tag asks for, by id or label, that this check can have. */
+export function rulesetCheckBuys(
+  definition: RulesetDefinition,
+  check: RulesetCheckKind,
+  asked: string | undefined,
+): RulesetCheckBuy[] {
+  const wanted = new Set((asked ?? "").split(/[,|]/u).map((word) => word.trim().toLowerCase()));
+  return (definition.resolution.buys ?? [])
+    .filter((buy) => (wanted.has(buy.id.toLowerCase()) || wanted.has(buy.label.toLowerCase())) && meets(buy, check))
+    .slice(0, 4);
+}
+
+/** A failed roll with a bonus added as often as makes it a success, or null where `most` times does not. Only on rolls
+ *  read as a sum; a fumble stays one. */
+export function rulesetRollBoughtUp(
+  definition: RulesetDefinition,
+  result: SkillCheckResult,
+  bonus: number,
+  most: number,
+): { result: SkillCheckResult; times: number } | null {
+  const { resolution } = definition;
+  if (result.success || result.criticalFailure || result.automatic) return null;
+  const under = resolution.kind === "roll-against" && resolution.against === "at-most";
+  if (resolution.kind !== "dice-sum" && resolution.kind !== "roll-against") return null;
+  for (let times = 1; times <= most; times++) {
+    // Under a number, the bonus is room on the number itself, so the record keeps the faces that were thrown.
+    const total = result.total + (under ? 0 : bonus * times);
+    const dc = result.dc + (under ? bonus * times : 0);
+    const margin = under ? dc - total : total - dc;
+    const plain = {
+      ...result,
+      total,
+      dc,
+      success: margin >= 0,
+      criticalSuccess: false,
+      criticalFailure: false,
+      ...(under ? {} : { modifier: result.modifier + bonus * times }),
+    } as SkillCheckResult & { rolls: number[] };
+    const read = applyRulesetCheckOutcome(resolution.outcomes, plain as never, {
+      margin,
+      total,
+      fraction: total > 0 ? dc / total : Infinity,
+    }) as SkillCheckResult;
+    if (read.success) return { result: read, times };
+  }
+  return null;
+}

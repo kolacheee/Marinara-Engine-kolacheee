@@ -1858,7 +1858,10 @@ const capabilityPackageManifestBaseSchema = z
 // 1.880: a ruleset's `world`: what it asks of the world map and its clock (rests played as the sun rises or sets, who the
 //        sun harms, hunting for a pool, a secret the world may notice, a town's hidden court). An older Engine refuses the
 //        key, so a ruleset that has it declares 1.880. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 880 } as const);
+// 1.881: a ruleset's checks move the sheet by themselves: `resolution.marks` (by what came of the roll), `resolution.buys`
+//        (dice, a bonus or a new roll paid from a track or a pool, `buy="id"` on the check), and a plain track's `atMax`
+//        and `atMin`. An older Engine refuses the keys, so a ruleset that has any declares 1.881. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 881 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

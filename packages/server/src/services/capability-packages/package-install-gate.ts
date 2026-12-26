@@ -9092,6 +9092,18 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(873) && items870?.supplies !== undefined) {
     return 'A ruleset with supplies ("items.supplies") requires schemaVersion 2 and capabilityApi 1.873 or newer';
   }
+  // What a check marks and what may be bought on it, and what a full or empty track does, 1.881.
+  const checkRules = plainRecord(plainRecord(ruleset)?.resolution);
+  const tracks881 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.tracks;
+  if (
+    !declaresApi(881) &&
+    (checkRules?.marks !== undefined ||
+      checkRules?.buys !== undefined ||
+      (Array.isArray(tracks881) &&
+        tracks881.some((track) => plainRecord(track)?.atMax !== undefined || plainRecord(track)?.atMin !== undefined)))
+  ) {
+    return 'A ruleset whose checks mark the sheet ("marks") or sell dice, a bonus or a new roll ("buys"), or whose tracks do something at their end ("atMax", "atMin"), requires schemaVersion 2 and capabilityApi 1.881 or newer';
+  }
   // World rules, 1.880: a strict key on the ruleset, which only the ruleset itself writes.
   if (!declaresApi(880) && plainRecord(ruleset)?.world !== undefined) {
     return 'A ruleset with world rules ("world") requires schemaVersion 2 and capabilityApi 1.880 or newer';
