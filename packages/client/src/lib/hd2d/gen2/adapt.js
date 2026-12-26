@@ -10,6 +10,7 @@ import { citySkeleton } from './city2.js';
 import { cityLazy, unpackCity } from './cityfill.js';
 import { cityGrammar, citySpec } from './cityspec.js';
 import { landmarks, entry, quarter } from './citynav.js';
+import { DECK } from './cityrail.js';
 export { citySpec };
 
 export const GRAMMARS = { latin: LATIN, test: TESTG };
@@ -22,7 +23,7 @@ const STREETN = { [K.SQUARE]: 'square', [K.MAIN]: 'main', [K.ROAD]: 'road', [K.Q
 const CACHE = new Map();
 // cities made ahead: prepareCity builds the skeleton in a worker (or takes it from the browser's saved cities) before townOf
 // asks for it; wards the worker fills later are handed to the city as they come and saved with it once all are done
-export const CITY_VERSION = 's6';   // bump when the city code changes: saved cities from older code are made again
+export const CITY_VERSION = 's7';   // bump when the city code changes: saved cities from older code are made again
 const PREP = new Map(), cityKey = (s) => [CITY_VERSION, s.seed, s.cpop, s.csite || 'river', s.region || 'en', s.cyear || 1500, s.cflags || '', s.plan || '', s.city || ''].join('|');
 const idb = () => new Promise((res) => { try { const q = indexedDB.open('hd2d-cities', 1); q.onupgradeneeded = () => q.result.createObjectStore('c'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch { res(null); } });
 const idbGet = async (key) => { const db = await idb(); if (!db) return null; return new Promise((res) => { try { const q = db.transaction('c').objectStore('c').get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch { res(null); } }); };
@@ -116,6 +117,13 @@ export function plan2(spec) {
   // a city: each quarter's look and trade (houses and signs), the landmarks seen beyond this map (the skyline band)
   if (Q.city) { const { S, L, cg } = Q.city, looks = new Map(), qOf = (w) => { if (w < 0) return null; if (!looks.has(w)) looks.set(w, quarter(S, cg, w, S.pf.flags)); return looks.get(w); };
     P.nav = { squareAt: (x, y) => S.markets.find((m) => m.name && x + ox >= m.x0 && y + oy >= m.y0 && x + ox < m.x0 + m.w && y + oy < m.y0 + m.h)?.name ?? null, quarter: qOf, quarterAt: (x, y) => qOf(G.ward[GI(x + ox, y + oy)]), landmarks: landmarks(S, L, cg).map((l) => ({ ...l, x: l.x - ox, y: l.y - oy })), city: S.pf }; }
+  // the elevated railway's pieces on this map, and the lines of the whole city for its trains
+  if (Q.city?.S.track?.length) { const S = Q.city.S, on = (x, y) => x >= ox && y >= oy && x < ox + MW && y < oy + MH, lo = Math.min(...(brief?.corners ?? [0]));
+    // the deck keeps to the plain slope between the maps' corners, so the track runs smooth over steps in the ground and meets itself at the seam
+    const deck = (x, y) => { const X = Math.min(maps[0] - 1, Math.max(0, Math.floor((x + ox) / MW))), Y = Math.min(maps[1] - 1, Math.max(0, Math.floor((y + oy) / MH))), u = (x + ox) / MW - X, v = (y + oy) / MH - Y, c = (a, b) => hc((X + a) * MW, (Y + b) * MH); return brief ? (((c(0, 0) * (1 - u) + c(1, 0) * u) * (1 - v) + (c(0, 1) * (1 - u) + c(1, 1) * u) * v) - lo) * 20 + DECK : DECK; };
+    P.rails = { key: `${S.railCity}|${Q.seed}|${S.pf.year}|${S.rails.length}`, city: S.railCity, year: S.pf.year, ox, oy, deck, lines: S.rails,
+      track: S.track.filter((t) => on((t.a[0] + t.b[0]) / 2, (t.a[1] + t.b[1]) / 2)).map((t) => ({ ...t, a: [t.a[0] - ox, t.a[1] - oy], b: [t.b[0] - ox, t.b[1] - oy] })),
+      stops: S.stations.filter((s) => on(s.x, s.y)).map((s) => ({ ...s, x: s.x - ox, y: s.y - oy })) }; }
   // boats along a quay
   const sy = Q.water.seaY - oy;
   if (Q.water.seaY > 0 && sy > 0 && sy < MH) for (let x = 3; x < MW - 3; x += 5 + (x * 7 % 4)) if (!isWater(G.k[GI(x + ox, Q.water.seaY - 1)])) P.feats.push({ k: 'boat', x: x + .5, z: sy + 1.6, rot: Math.PI / 2 * ((x % 3) ? 0 : 1) + .1, s: 1, mast: x % 2 === 0 });

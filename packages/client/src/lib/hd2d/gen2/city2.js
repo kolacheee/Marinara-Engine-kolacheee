@@ -5,6 +5,7 @@
 // Engine code: culture-neutral. How the city grew, its institutions, sizes and counts come from spec.grammar.
 import { MW as MW0, MH as MH0, K, N4, N8, rngOf, makeGrid, field, sat, isWater, isWay } from './grid.js';
 import { turnCity, placeQuarters } from './cityturn.js';
+import { layRails } from './cityrail.js';
 
 export const U = { COUNTRY: 0, CORE: 1, PLANNED: 2, GROWTH: 3, BELT: 4, SUBURB: 5, VILLAGE: 6, PRECINCT: 7, NONE: 255 };
 export const UN = ['country', 'core', 'planned', 'growth', 'belt', 'suburb', 'village', 'precinct'];
@@ -428,7 +429,7 @@ export function citySkeleton(spec) {
   if (place && riverAt) { // which wards are over the river from the middle
     const on = (x, y) => pf.site === 'river' ? y > riverAt(x) : x > riverAt(y), home = on(core[0], core[1]), n = new Map(); for (let i = 0; i < G.n; i++) { const w = G.ward[i]; if (w >= 0) n.set(w, (n.get(w) || 0) + (on(i % W, (i / W) | 0) === home ? 1 : -1)); }
     if (pf.site === 'river' || place.bank) for (const w of P.wards) if ((n.get(w.id) || 0) < 0) w.over = true; }
-  if (place) { turnCity(P, side); placeQuarters(P, place); }
+  if (place) { turnCity(P, side); const spot = placeQuarters(P, place); if (spot && place.rails?.length) layRails(P, place, spot); }
   P.maps = [G.W / MW0, G.H / MH0];
   { const m = new Map(); for (let i = 0; i < G.n; i++) if (unit[i] !== U.NONE && unit[i] !== U.COUNTRY) { const key = Math.floor((i % G.W) / MW0) + ',' + Math.floor(((i / G.W) | 0) / MH0); m.set(key, (m.get(key) || 0) + 1); } P.townMaps = [...m.values()].filter((v) => v >= MW0 * MH0 * .15).length; }
   P.ms = Math.round(performance.now() - T0);

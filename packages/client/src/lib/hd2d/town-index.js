@@ -84,6 +84,7 @@ export function townIndex(spec, kit = null) {
     spec, kit, say: extKitFor(kit)?.rename ?? ((words) => words), city, maps: T.maps, market: mk, greats, lots, quarterOf: qOf,
     quarters: S ? (S.marks ? S.wards.slice().sort((a, b) => wardFar(a, mk) - wardFar(b, mk)) : S.wards).filter((w) => w.cells > 0).map((w) => { const q = qOf(w.id); return q && S.marks ? { ...q, way: wayTo(w, mk) } : q; }).filter(Boolean) : [],
     square: S?.markets[0]?.name ?? null, marks: S?.marks ? S.marks.map((m) => ({ name: m.name, way: wayTo({ x0: m.x, x1: m.x, y0: m.y, y1: m.y }, mk) })) : [],
+    lines: S?.rails ? [...new Set(S.rails.map((l) => l.name))].map((name) => ({ name, stops: [...new Set(S.rails.filter((l) => l.name === name).flatMap((l) => l.stops.map((s) => s.name)))] })) : [],
     landmarks: marks, gates: S ? S.gates.length : Q.gates.filter((g) => !g.water).length,
     spotOf: S?.marks ? (words) => { const at = realSpot(S, words); if (at) { T.L.ensure(Math.floor(at.x) - 12, Math.floor(at.y) - 12, Math.floor(at.x) + 12, Math.floor(at.y) + 12); gather(); } return at; } : null,
     pop: city ? Q.pf.pop : Q.pf.pop, walled: !!Q.pf.walled, basis: Q.pf.basis,
@@ -218,10 +219,13 @@ export function townBrief(index, people = 0) {
   if (marks.length) parts.push(`Landmarks seen across the city: ${marks.slice(0, 8).join(', ')}.`);
   if (index.square) parts.unshift(`The party's side of town centers on ${index.square}.`);
   if (index.marks.length) parts.push(`Known places by their way from the middle: ${index.marks.slice(0, 16).map((m) => m.name + (m.way ? ` (${m.way})` : '')).join(', ')}.`);
+  // the elevated trains run overhead in the drawn streets: the Game Master may send the party to a station of theirs
+  if (index.lines?.length) parts.push(`Elevated trains run over the streets on their own tracks: ${railWords(index.lines)}.`);
   if (index.gates && walls) parts.push(`${index.gates} gate${index.gates > 1 ? 's' : ''} in the walls.`);
   return parts.join(' ').slice(0, 1500);
 }
 
+const railWords = (lines) => { const said = lines.slice(0, 7).map((l, i) => l.name + (i < 5 && l.stops.length ? ` (${l.stops.filter((s, n, all) => all.length < 5 || n % Math.ceil(all.length / 4) === 0).slice(0, 4).join(', ')})` : '')); return said.join('; ') + (lines.length > 7 ? ` and ${lines.length - 7} more` : ''); };
 /** The words for a building the party walks into, when the world never named it. */
 /** What a shop outside the trade quarters deals in, by its door: a town of nothing but "Shop"s told the party apart by
  *  nothing (Sonnet modern playtest, 2026-12-23). The words also say what its counter has (ShopCounter's shopSells). */

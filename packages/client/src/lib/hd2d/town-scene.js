@@ -29,8 +29,9 @@ import { standIn } from '../asset-packs.js';
 import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset, cloneGLB, GLB_NAMES, HASGLB } from './models.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
-import { realSpot } from './gen2/cityturn.js';
+import { realSpot, stationName } from './gen2/cityturn.js';
 import { streetsBelow } from './gen2/below.js';
+import { buildRails, railTraffic } from './town-rails.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
 import { has3dFolk, townFolk } from './folk3d/town-folk.js';
 import { pastimes } from './folk3d/pastimes.js';
@@ -184,6 +185,7 @@ function mats0(day, season) {
     roof_snow: T('roof_snow', { rough: .9, color: 0xe4e8ee }),
     ridge_terra: T('roof_terra', { color: 0x9a8a80 }), ridge_slate: T('roof_slate', { color: 0x8890a0 }), ridge_brown: T('roof_brown', { color: 0x9a8a80 }), ridge_thatch: T('roof_thatch', { color: 0xa09080 }),
     wood: T('wood', { rough: .7, color: 0xb89a80 }), door: T('wood_v', { rough: .7, color: 0x9c7a60 }), shutter_g: T('wood_v', { color: 0x7fa08a }), shutter_b: T('wood_v', { color: 0x7d92b0 }), shutter_r: T('wood_v', { color: 0xb07a6a }),
+    elsteel: P(0x4c574e, { metal: .25, rough: .7 }), eltie: T('wood', { rough: .9, color: 0x8a7462 }), elroof: P(snow ? 0xe4e8ee : 0x6a3a30, { rough: .8 }),   // an elevated railway's painted iron, and its platforms' roofs
     stone: T('stone_block', { color: 0xd8d0c4 }), iron: P(0x34323c, { metal: .6, rough: .45, thin: true }),
     glass: P(0x3a4a60, { rough: .2, metal: .35 }), glass_lit: P(0x3a2a18, { emissive: 0xffb45a, ei: day ? 0 : 1.7, rough: .4 }),
     dark: P(0x17130f, { rough: 1 }), cloth_red: T('cloth_red'), cloth_teal: T('cloth_teal'), cloth_linen: T('cloth_linen'), cloth_green: T('cloth_linen', { color: 0x8fb070 }), cloth_blue: T('cloth_linen', { color: 0x5a78b8 }), turf: snow ? P(0xeef2f6, { rough: .95 }) : T('grass', { color: 0xd8e0c8 }), cloth_ochre: T('cloth_linen', { color: 0xe0b060 }),
@@ -1350,6 +1352,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
         for (let z = z0 + .3; z < z1; z += 1) for (const px of [x + .12, x + .8]) cube('beam', px, -.45, z, px + .08, .2, z + .08, 16, 16, '');   // its posts
         cube('beam', x + .12, .14, z1 - .12, x + .2, .5, z1 - .04, 16, 16, ''); });   // a mooring post
       boat({ x: x + 1.6, z: z1 - .6, rot: Math.PI / 2, s: .8 }); break; } }
+  // the elevated railway over the streets, with its stations
+  if (P.rails) for (const s of buildRails(P, { geo, group, hAt, at, day, solids, addLight, setLift: Bk.setLift, props: (m) => { props.push(m); scene.add(m); }, busy: (x, z) => awn.has(I(Math.floor(x), Math.floor(z))) || nearDoor(x, z, .7) })) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const x = Math.floor(s.x) + i, y = Math.floor(s.y) + j; if (inG(x, y) && WALKK.has(at(x, y))) zoneName.set(I(x, y), stationName(s.name)); }
   P.WORKS = [];
   for (const F of P.feats) { yield;
     if (F.k === 'boat') boat(F);
@@ -2123,7 +2127,11 @@ function goTo(plot, inside = false) {
   goingTo = plot; S.tcell = cell; load(null); return true; }
 
 /** The spot the party was just brought to goes by the story's name for it. */
-function toldHere() { if (toldNext && world?.lead) { world.told = { name: toldNext, x: world.lead.pos.x, y: world.lead.pos.y }; lastCell = null; } toldNext = null; }
+function toldHere() { if (toldNext && world?.lead) { world.told = { name: toldNext, x: world.lead.pos.x, y: world.lead.pos.y }; lastCell = null; } toldNext = toldAt = null; }
+/** To the free ground nearest the spot the story named, when no door of its own was found there. */
+function standInStreet() { if (!toldAt) return; const x = toldAt.x - AC.x * MW, y = toldAt.y - AC.y * MH; if (x < 0 || y < 0 || x >= MW || y >= MH) return; const L = world.lead; let best = null;
+  for (let r = 0; r < 9 && !best; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const X = Math.floor(x) + i, Y = Math.floor(y) + j; if (X < 0 || Y < 0 || X >= MW || Y >= MH || !world.cellFree(X, Y)) continue; const d = Math.hypot(i, j - .2); if (!best || d < best[0]) best = [d, X, Y]; }
+  if (best) { L.pos.set(best[1] + .5, best[2] + .5); L.queue = []; world.trail = []; setBeside(.4, .1); lastCell = null; } }
 
 /** What ground a name speaks of, the likeliest first. */
 const SPOT_GROUND = [[/pier|jetty/i, ['pier', 'quay', 'beach']], [/quay|dock|harbou?r|wharf|waterfront|riverside/i, ['quay', 'pier', 'beach']], [/beach|shore/i, ['beach', 'quay']], [/square|plaza|market|bazaar|cross$/i, ['square', 'main']], [/bridge/i, ['bridge']], [/gate$/i, ['gate']], [/park|garden|field|green$/i, ['field', 'yard', 'out']], [/churchyard|cemetery|graveyard/i, ['yardC']], [/avenue|boulevard|high street/i, ['main', 'street']]];
@@ -2132,9 +2140,12 @@ function goToSpot(name) {
   if (!world || goingTo != null || !name) return; if (IN) leaveHouse();
   // a real city's quarter or landmark: to the houses standing nearest to it, on whichever map they are
   { const T = townOf(g2spec()), real = T.L && T.Q.city.S.marks ? realSpot(T.Q.city.S, name) : null;
+    // a station: the street under its platforms
+    if (real?.stop) { toldNext = name; toldAt = real; const cell = cellAtG(Math.floor(real.x / MW), Math.floor(real.y / MH)); keys.clear(); walkedAcc += Math.hypot(real.x - (AC.x * MW + world.lead.pos.x), real.y - (AC.y * MH + world.lead.pos.y)) * 1.25;
+      if (cell !== S.tcell) { goingTo = 'spot'; S.tcell = cell; load(null); return; } standInStreet(); toldHere(); tick(0, true); cam.position.copy(camGoal()); save(); return; }
     if (real) { T.L.ensure(Math.floor(real.x) - 12, Math.floor(real.y) - 12, Math.floor(real.x) + 12, Math.floor(real.y) + 12);
       let best = null; for (const q of T.lots) { if (q.street === 'alley') continue; const d = Math.hypot(q.x - real.x, q.y - real.y); if (!best || d < best[0]) best = [d, q.plot]; }
-      if (best) { toldNext = name; if (goTo(best[1])) { if (goingTo == null) toldHere(); return; } toldNext = null; } } }
+      if (best) { toldNext = name; toldAt = real; if (goTo(best[1])) { if (goingTo == null) toldHere(); return; } toldNext = toldAt = null; } } }
   const W = world, g = W.P.g, L = W.lead, kinds = [...(SPOT_GROUND.find(([re]) => re.test(name))?.[1] ?? []), 'streets']; let n = 7; for (const c of name.toLowerCase()) n = (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0;
   for (const kind of kinds) { const cells = []; for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) { const k = g[W.I(x, y)]; if (kind === 'gate' ? W.where(x, y) === 'Town gate' || (W.P.gates || []).some((G) => (G.dir === 's' || G.dir === 'n') && Math.abs(x - G.u - 1.5) < 2 && Math.abs(y - G.line) < 3 && k !== 'wall') : kind === 'streets' ? k === 'street' || k === 'lane' || k === 'alley' || k === 'main' : k === kind) if (W.cellFree(x, y) && W.cellFree(x + 1, y) && W.cellFree(x, y + 1)) cells.push([x, y]); }
     if (!cells.length) continue;
@@ -2153,7 +2164,7 @@ function load(arriveAt) {
       world = adopt(buildWorld(spec, S.day, S.season, arriveAt), AC.x, AC.y); window.__bt = performance.now() - t0; }
     if (MULTI()) worlds.set(wkey(AC.x, AC.y), world);
     activeVisual(world, true); MS.fog = world.scene.fog; MS.background = world.scene.background; linkWalk(world); placeRoots(); world.root.position.set(0, 0, 0); rebuildWalk();
-    if (goingTo != null) { if (standAt(goingTo)) atDoor(goingTo); goingTo = null; toldHere(); }
+    if (goingTo != null) { if (goingTo !== 'spot' && standAt(goingTo)) atDoor(goingTo); else standInStreet(); goingTo = null; toldHere(); }
     resize(); tick(0, true); cam.position.copy(camGoal());
     const built = performance.now();
     // compile every shader now (main, shadow-depth, AO normals), not the first time a house scrolls into view: that compile was the walking hitch
@@ -2197,7 +2208,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const L = world.lead, to = world.goIn ? world.goIn.door.map((v, i) => Math.floor(v - inward(world.goIn)[i] * .5)) : at, p = world.path(L.cell[0], L.cell[1], to[0], to[1]); if (p) L.queue = p; });
 const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
-let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goInside = false, toldNext = null;
+const trains = railTraffic({ seeThrough }); let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goInside = false, toldNext = null, toldAt = null;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
 const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
@@ -2288,6 +2299,7 @@ function tick(dt, force) {
   if (S.day !== (S.hour >= 6 && S.hour < 20)) turnDay();
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.guests ??= []; if (!IN) tickGuests(W, W, dt);
+  trains.tick(W, clock, S.hour);
   W.crowd.update(Math.min(dt, .05), [...W.party, ...W.guests].map((C) => C.pos), S.hour);
   W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
   { const hl = W.hAt(L.pos.x, L.pos.y); W.camY = force || W.camY === undefined ? hl : W.camY + (hl - W.camY) * Math.min(1, dt * 3); }
@@ -2506,7 +2518,7 @@ const api = {
   /** To the door of a house (its plot), a planned building (its door key) or the company's own. False when the town has none. */
   goTo,
   /** To a part of the town by the story's name for it: ground of that kind, or a street of its own. */
-  goToSpot,
+  goToSpot, trains,
   /** Out of the building the party is in, onto the street before its door. */
   stepOut() { if (IN) leaveHouse(); },
   /** Back into the building the party stands before (its door key), as when the view is drawn anew. False when that door isn't at hand. */

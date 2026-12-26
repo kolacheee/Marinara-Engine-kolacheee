@@ -87,3 +87,57 @@ const drawn = (spec: Record<string, unknown>) => {
   assert.ok(at("Malá Strana")[0] < at("Staré Město")[0], "over the Vltava, to the west");
 }
 drawn({ csite: "plain", plan: "grid", cyear: 2000 });
+
+// The elevated railways (fork, the owner, 2026-12-26: "Why are the elevated train lines missing"): the lines of the
+// game's year, over the drawn streets, each piece of shared track once, stations found by name.
+type Line = { name: string; from: number; to?: number; stops: { name: string; x: number; y: number }[] };
+const { isWay, isWater } = await import(`${lib}grid.js`);
+const { realSpot } = await import(`${lib}cityturn.js`);
+let railed = 0;
+for (const city of CITIES) {
+  for (const line of (worldCityPlan(city)!.rails ?? []) as Line[]) {
+    railed++;
+    assert.ok(line.stops.filter((stop) => stop.name).length >= 2, `${city}: ${line.name}`);
+    assert.ok(
+      line.stops.every((stop) => Number.isFinite(stop.x) && Number.isFinite(stop.y)),
+      `${city}: ${line.name}`,
+    );
+    assert.ok(line.from > 1800 && (line.to ?? 9999) > line.from, `${city}: ${line.name}`);
+  }
+}
+assert.ok(railed > 25);
+const lines = (city: string, year: number) => ((worldCityPlan(city, year)!.rails ?? []) as Line[]).map((l) => l.name);
+assert.ok(
+  lines("chicago", 1926).includes("Humboldt Park Elevated") &&
+    !lines("chicago", 1998).includes("Humboldt Park Elevated"),
+);
+assert.equal(lines("chicago", 1880).length, 0);
+assert.ok(lines("new york", 1926).length > lines("new york", 1998).length);
+{
+  const { S, G } = drawn({ city: "chicago", csite: "lake", plan: "grid", cyear: 1926, cpop: 120000 });
+  const loop = S.rails.find((line: { name: string }) => line.name === "Loop Elevated");
+  assert.ok(
+    loop.pts.length >= 5 && Math.hypot(loop.pts[0][0] - loop.pts.at(-1)[0], loop.pts[0][1] - loop.pts.at(-1)[1]) < 2,
+    "a ring",
+  );
+  const ground = (x: number, y: number) => G.k[Math.floor(y) * G.W + Math.floor(x)];
+  type Piece = { a: number[]; b: number[]; dx: number; dy: number };
+  const over = (S.track as Piece[]).filter(({ a, b }) => {
+    const kind = ground((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    return isWay(kind) || isWater(kind);
+  });
+  assert.ok(
+    S.track.length > 200 && over.length > S.track.length * 0.97,
+    `${over.length} of ${S.track.length} over streets`,
+  );
+  const middles = new Set(
+    (S.track as Piece[]).map(({ a, b }) => `${Math.round(a[0] + b[0])},${Math.round(a[1] + b[1])}`),
+  );
+  assert.ok(middles.size > S.track.length * 0.97, "shared track is laid once");
+  const lake = S.stations.find((stop: { name: string }) => stop.name === "Clark and Lake");
+  assert.ok(lake.lines.length >= 2, "several lines call at Clark and Lake");
+  assert.equal(realSpot(S, "the platform at Clark and Lake").stop, "Clark and Lake");
+  assert.equal(realSpot(S, "Quincy station").stop, "Quincy");
+  assert.equal(realSpot(S, "Union Station").stop, undefined);
+  assert.ok(!realSpot(S, "the police station on Division Street")?.stop);
+}

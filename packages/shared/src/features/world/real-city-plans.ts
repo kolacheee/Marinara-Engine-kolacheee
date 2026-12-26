@@ -5,6 +5,7 @@
 // they are really on (the owner on a 1998 Chicago, 2026-12-26: "Was the 1998 Chicago map relatively realistic btw?").
 // ──────────────────────────────────────────────
 import { worldEarthFold } from "./real-cities.js";
+import { worldCityRails, type WorldCityRail } from "./real-city-rails.js";
 
 /** A compass side, as the plan has it: S is the near edge of the 3D town. */
 export type WorldCitySide = "N" | "E" | "S" | "W";
@@ -38,6 +39,8 @@ export interface WorldCityPlan {
   isle?: true;
   quarters: WorldCityQuarter[];
   marks: WorldCityMark[];
+  /** Its elevated railways, where it had any. */
+  rails: WorldCityRail[];
 }
 
 type Row = [
@@ -266,6 +269,7 @@ function planFrom(plan: WorldCityPlan, quarter: string): WorldCityPlan | undefin
       return !!over !== !!at.over ? { ...spot, over: true as const } : spot;
     }),
     marks: plan.marks.map(moved),
+    rails: plan.rails.map((line) => ({ ...line, stops: line.stops.map(moved) })),
   };
 }
 
@@ -295,6 +299,7 @@ export function worldCityPlan(asked: string, year?: number): WorldCityPlan | und
       side,
       ...(bank ? { bank } : {}),
       square,
+      rails: worldCityRails(key),
       ...(key === "new york" ? { isle: true as const } : {}),
       quarters: spots(quarters).map((each) =>
         each.name.startsWith("~") ? { ...each, name: each.name.slice(1), over: true as const } : each,
@@ -313,7 +318,11 @@ export function worldCityPlan(asked: string, year?: number): WorldCityPlan | und
   }
   const plan = read.get(key)!;
   if (year === undefined) return plan;
-  return { ...plan, marks: plan.marks.filter((each) => (each.from ?? year) <= year && (each.to ?? year) >= year) };
+  return {
+    ...plan,
+    marks: plan.marks.filter((each) => (each.from ?? year) <= year && (each.to ?? year) >= year),
+    rails: worldCityRails(key, year),
+  };
 }
 
 /** The countries whose modern cities were laid out on a street grid. */

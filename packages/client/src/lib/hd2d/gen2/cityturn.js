@@ -34,7 +34,7 @@ export function placeQuarters(S, place) {
   const G = S.G, mid = S.markets[0] ? [S.markets[0].cx, S.markets[0].cy] : S.core, sum = new Map();
   for (let i = 0; i < G.n; i++) { const w = G.ward[i]; if (w < 0) continue; const s = sum.get(w) || [0, 0, 0]; s[0] += i % G.W; s[1] += (i / G.W) | 0; s[2]++; sum.set(w, s); }
   const wards = S.wards.filter((w) => w.cells > 0 && sum.has(w.id)).map((w) => { const s = sum.get(w.id); return { w, x: s[0] / s[2] - mid[0], y: s[1] / s[2] - mid[1] }; });
-  if (!wards.length) return;
+  if (!wards.length) return null;
   const mean = (list) => list.reduce((a, q) => a + Math.hypot(q.x, q.y), 0) / Math.max(1, list.length);
   // distances drawn in: a far suburb stands at the edge, the middle keeps its room
   const near = place.quarters.slice().sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y)).slice(0, wards.length);
@@ -58,13 +58,18 @@ export function placeQuarters(S, place) {
     let best = null; for (const { w } of wards) { const cx = Math.max(w.x0, Math.min(w.x1, x)), cy = Math.max(w.y0, Math.min(w.y1, y)), d = Math.hypot(cx - x, cy - y); if (!best || d < best[0]) best = [d, cx, cy]; }
     [x, y] = [best[1], best[2]]; return { name: m.name, kind: m.kind, x, y }; });
   if (S.markets[0]) S.markets[0].name = place.square;
+  return (spot) => { const q = pull(spot); return { x: mid[0] + q.x * k, y: mid[1] + q.y * k }; };   // where a place's kilometers lie on the drawn city
 }
 
 const bare = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/^\s*the\s+/u, '').replace(/\s+/g, ' ').trim();
+/** A station's name with the word itself, unless it has it already. */
+export const stationName = (name) => (/station|bahnhof|junction/iu.test(name) ? name : `${name} station`);
 /** Where in a real city a place's name says it is: the landmark it names, else the middle of the quarter it names. */
 export function realSpot(S, words) {
   const text = ` ${bare(words)} `, said = (name) => text.includes(` ${bare(name)} `);
   const longest = (list) => list.filter((each) => said(each.name)).sort((a, b) => b.name.length - a.name.length)[0];
+  // "the station at Clark and Lake", "the Halsted stop": the elevated line's own, before a landmark whose name is part of it
+  const stop = longest(S.stations ?? []); if (stop && ((/ (station|stop|platform|elevated|the el|the l|train|trains|s-bahn|u-bahn|metro) /u.test(text) && !/ (police|fire|gas|petrol|power|bus|radio) station /u.test(text)) || / and /u.test(` ${bare(stop.name)} `))) return { x: stop.x, y: stop.y, stop: stop.name };
   const mark = longest(S.marks); if (mark) return { x: mark.x, y: mark.y };
-  const w = longest(S.wards.filter((each) => each.cells > 0)); return w ? { x: (w.x0 + w.x1) / 2, y: (w.y0 + w.y1) / 2 } : null;
+  const w = longest(S.wards.filter((each) => each.cells > 0)); if (w) return { x: (w.x0 + w.x1) / 2, y: (w.y0 + w.y1) / 2 }; return stop && bare(words) === bare(stop.name) ? { x: stop.x, y: stop.y, stop: stop.name } : null;   // ("Western" is a station, "the western docks" are not)
 }
