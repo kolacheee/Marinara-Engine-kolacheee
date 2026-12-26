@@ -25479,6 +25479,7 @@
   "ui.rulesets.builder.spendRefundFor": "Refund last purchase for {{name}}",
   "ui.rulesets.builder.spendRefundTenFor": "Take up to {{count}} back from {{name}}",
   "ui.rulesets.builder.spendReprice": "Reprice saved purchases",
+  "ui.rulesets.builder.spendRolls": "rolls at {{value}}",
   "ui.rulesets.builder.spendTen": "+{{count}}",
   "ui.rulesets.builder.spendTenBack": "-{{count}}",
   "ui.rulesets.builder.spendTrade": "Trade {{units}} {{from}} for {{gain}}",

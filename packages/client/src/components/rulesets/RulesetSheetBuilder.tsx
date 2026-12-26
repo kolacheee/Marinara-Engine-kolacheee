@@ -1795,6 +1795,7 @@ export function RulesetSheetBuilder({
       }
       if (ready) onApply(now.build, now.state);
     };
+    const rolledAt = (id: string) => evaluated.skillMods[id] ?? evaluated.saveMods[id];
     // What a rating is called and what the sheet holds for it, for trades and owned levels (1.164).
     const targetOf = (target: RulesetBuilderRatingTarget): { label: string; value: unknown } => {
       if ("ability" in target)
@@ -1861,7 +1862,15 @@ export function RulesetSheetBuilder({
             .map((row) => (
               <div key={row.stepId + "/" + row.offer.id} className="space-y-1.5 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="min-w-0 text-xs text-[var(--foreground)]">{rt(row.offer.label)}</span>
+                  <span className="min-w-0 text-xs text-[var(--foreground)]">
+                    {rt(row.offer.label)}
+                    {/* What a skill bought as so much more than its own is rolled at (Sonnet GURPS playtest, 2026-12-26). */}
+                    {"bonus" in row.offer.target && rolledAt(row.offer.target.bonus) !== undefined && (
+                      <span className="ml-1.5 tabular-nums text-[var(--muted-foreground)]">
+                        {t("ui.rulesets.builder.spendRolls", { value: rolledAt(row.offer.target.bonus)! })}
+                      </span>
+                    )}
+                  </span>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
