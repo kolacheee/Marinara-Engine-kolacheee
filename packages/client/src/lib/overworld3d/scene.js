@@ -181,6 +181,8 @@ export async function mountOverworld3d(host, opts) {
       const gy = SPACE ? 0 : Math.max(0, W.heightAt(hit.x, hit.z)); if (hit.y <= gy) return [hit.x, hit.z]; }
     return null;
   }
+  /** The map cell a ground point is in, or null on the land past the edge. */
+  const cellAt = ([x, z]) => { const c = { x: Math.floor(x / C - PAD), y: Math.floor(z / C - PAD) }; return c.x >= 0 && c.y >= 0 && c.x < data.width && c.y < data.height ? c : null; };
   const party = new THREE.Vector3(); let follow = false, goal = null;
   // at night the party carries a light: a warm pool on the ground round it (Sonnet company playtest, 2026-12-23: at night
   // in heavy rain the party and the ground round it were near black)
@@ -242,13 +244,16 @@ export async function mountOverworld3d(host, opts) {
   const keys = new Set();
   // a key still held after the walk was stopped (stopRoam) walks on only when it is pressed again
   const onKeyDown = (e) => { if (e.repeat && !keys.has(e.key.toLowerCase())) return; keys.add(e.key.toLowerCase()); wake(); }, onKeyUp = (e) => keys.delete(e.key.toLowerCase()), onBlur = () => keys.clear();
-  let drag = null;
-  const onDown = (e) => { wake(); drag = [e.clientX, e.clientY, 0]; el.focus(); el.setPointerCapture?.(e.pointerId); };
+  let drag = null, brush = null, brushed = null;
+  /** With a brush in hand (setBrush) a drag draws over the cells under it, instead of moving the map. */
+  const stroke = (e, first) => { const r = el.getBoundingClientRect(), at = ground(e.clientX - r.left, e.clientY - r.top), cell = at && cellAt(at);
+    if (cell && (first || cell.x !== brushed?.x || cell.y !== brushed?.y)) { brushed = cell; brush(cell, first); } };
+  const onDown = (e) => { wake(); if (brush && e.button === 0) { brushed = null; drag = 'brush'; stroke(e, true); el.setPointerCapture?.(e.pointerId); return; } drag = [e.clientX, e.clientY, 0]; el.focus(); el.setPointerCapture?.(e.pointerId); };
   const onUp = (e) => {
-    const d = drag; drag = null;
-    if (d && d[2] < 6 && e?.type === 'pointerup' && opts.onPick) { const r = el.getBoundingClientRect(), at = ground(e.clientX - r.left, e.clientY - r.top); opts.onPick(at ? placeNear(at[0], at[1]) : null); }
+    const d = drag; drag = null; if (d === 'brush') return;
+    if (d && d[2] < 6 && e?.type === 'pointerup' && opts.onPick) { const r = el.getBoundingClientRect(), at = ground(e.clientX - r.left, e.clientY - r.top); opts.onPick(at ? placeNear(at[0], at[1]) : null, at ? cellAt(at) : null); }
   };
-  const onMove = (e) => { if (!drag) return; wake(); const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag[2] += Math.abs(dx) + Math.abs(dy); if (drag[2] < 6) return; const k = P.d / 700; tgt.x -= dx * k; tgt.z -= dy * k * 1.3; goal = null; follow = false; drag[0] = e.clientX; drag[1] = e.clientY; };
+  const onMove = (e) => { if (!drag) return; wake(); if (drag === 'brush') return stroke(e, false); const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag[2] += Math.abs(dx) + Math.abs(dy); if (drag[2] < 6) return; const k = P.d / 700; tgt.x -= dx * k; tgt.z -= dy * k * 1.3; goal = null; follow = false; drag[0] = e.clientX; drag[1] = e.clientY; };
   const onWheel = (e) => { wake(); e.preventDefault(); P.d = Math.max(10, Math.min(120, P.d * (e.deltaY > 0 ? 1.1 : .9))); };
   // a button pressed beside the map, or a box a closed menu left the focus on, keeps it: the walking letters mean
   // nothing to them, so they walk again (not while something is typed or a window is open)
@@ -328,6 +333,8 @@ export async function mountOverworld3d(host, opts) {
     setNodes(list) { NODES.set(list || []); nodeNear = undefined; },
     nodeList() { return NODES.list(); },
     setSeen(width, height, bits) { UNSEEN?.set(width, height, bits); },
+    /** Map cells washed in a colour ([r, g, b]) each, by cell (y * width + x), over the land as it stands; null clears. */
+    setMarks(marks) { DANGER?.set(data.width, data.height, marks && marks.size ? Uint8Array.from({ length: data.width * data.height }, (_, i) => (marks.has(i) ? 1 : 0)) : null, marks); },
     setDanger(width, height, levels) { DANGER?.set(width, height, levels); if (reading) reading.intensity = DANGER.on() ? 2.4 : 0; },
     /** Whether the party is walking itself somewhere (roamTo) and not there yet. */
     walkingItself() { return !!roam?.auto; },
@@ -343,6 +350,9 @@ export async function mountOverworld3d(host, opts) {
     /** Rings the chosen place, or none. */
     setQuests(names) { overlay.setQuests?.(names); },
     setNotes(notes) { overlay.setNotes?.(notes); },
+    /** What a drag draws with: called with each map cell it passes over (and whether it is the stroke's first), or null
+     *  for a drag that moves the map. */
+    setBrush(fn) { brush = fn || null; el.style.cursor = fn ? 'crosshair' : ''; },
     setSelected(id) { const at = id ? placeSpot(id) : null; overlay.setSelected?.(at ? [at[0], at[1], Math.max(1.4, at[2] * .9)] : null); },
     /** Keeps an element (absolutely placed in the host's box) on a place's spot on screen, each frame; null lets go. */
     // the narration box's cover (Sonnet company playtest, 2026-12-23: a place near the bottom put its card over the box)
@@ -364,7 +374,7 @@ export async function mountOverworld3d(host, opts) {
     },
   };
   // whatever the Engine changes shows at full rate straight away
-  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setSelected', 'setQuests', 'setNotes', 'pause']) {
+  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'setMarks', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setSelected', 'setQuests', 'setNotes', 'pause']) {
     const run = api[name]; api[name] = (...a) => { wake(); return run(...a); };
   }
   return api;

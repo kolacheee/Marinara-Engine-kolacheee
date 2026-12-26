@@ -50,6 +50,8 @@ export interface WorldOverworld3dData {
   /** Where lost places stood (worldHistory). */
   lost: { at: { x: number; y: number } }[];
   startId?: string;
+  /** Cells whose ground was painted by hand (y * width + x): drawn as painted, fields far from any town too. */
+  painted?: number[];
 }
 
 /** The world as the 3D Overworld builds it; see the top of this file. */
@@ -81,6 +83,12 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
       ringLook.push(looks[cell] ?? looks[0]!);
       ringWet.push(isWater[cell] ? 1 : 0);
     }
+  // (the land kept round a town when its world was grown again is the town's, not a painter's)
+  const kept = world.places.filter((place) => place.drawn && place.rank !== undefined);
+  const painted = [...(game.edits?.ground ?? "")].flatMap((char, cell) => {
+    const [x, y] = [cell % world.width, Math.floor(cell / world.width)];
+    return char === "." || kept.some((place) => Math.hypot(place.at.x - x, place.at.y - y) <= 3) ? [] : [cell];
+  });
   return {
     kit: kit.id ?? "",
     family: worldKitArtFamily(kit),
@@ -117,5 +125,6 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
     rivers: world.rivers ?? [],
     lost,
     startId: world.startId,
+    ...(painted.length ? { painted } : {}),
   };
 }

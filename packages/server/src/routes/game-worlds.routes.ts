@@ -17,6 +17,7 @@ import {
   gameWorldFromSnapshot,
   worldMadeByThisGenerator,
   worldSnapshot,
+  rerollWorld,
   readWorldFile,
   worldEditIssues,
   worldTownEditIssues,
@@ -28,6 +29,7 @@ import {
   WORLD_GROUNDINGS,
   type GameWorld,
   type StoryScript,
+  type WorldEdits,
   utf8ByteLength,
 } from "@marinara-engine/shared";
 import { logger } from "../lib/logger.js";
@@ -39,6 +41,7 @@ import {
   worldForEditor,
   worldPeopleOf,
   worldTownForEditor,
+  worldViewForEditor,
   worldInteriorForEditor,
 } from "../services/game/world-editor.service.js";
 import { createGameWorldsStorage, type GameWorldRow } from "../services/storage/game-worlds.storage.js";
@@ -236,6 +239,67 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       if (!world) return;
       if (!worldMadeByThisGenerator(world.game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
       return { world: worldForEditor(world.game), edits: world.game.edits ?? null, links: world.game.world.links };
+    },
+  );
+
+  // POST /:id/world/view {edits?}: what the 3D map draws for the world with these edits, saved or not.
+  app.post<{ Params: { id: string } }>(
+    "/:id/world/view",
+    { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
+    async (req, reply) => {
+      const world = await worldOr404(req.params.id, reply);
+      if (!world) return;
+      if (!worldMadeByThisGenerator(world.game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
+      const view = worldViewForEditor(world.game, (req.body as { edits?: unknown } | undefined)?.edits);
+      return "refused" in view ? reply.status(400).send({ error: view.refused }) : view;
+    },
+  );
+
+  // POST /:id/world/reroll {seed?, keep}: the world grown again from another seed, the settlements in `keep` staying
+  // as they are. {seed, edits} puts it back as it was: `before` in the answer is what to send.
+  app.post<{ Params: { id: string } }>(
+    "/:id/world/reroll",
+    { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
+    async (req, reply) => {
+      if (!requirePrivilegedAccess(req, reply, { feature: "World library edit" })) return;
+      const body = z
+        .object({
+          seed: z.number().int().min(0).max(0xffffffff).optional(),
+          keep: z.array(z.string().min(1).max(16)).max(500).default([]),
+          edits: worldEditsSchema.nullable().optional(),
+        })
+        .safeParse(req.body ?? {});
+      if (!body.success) return reply.status(400).send({ error: "Send the seed and the settlements to keep." });
+      const seed = body.data.seed ?? Math.floor(Math.random() * 0xffffffff);
+      let before: { seed: number; edits: WorldEdits | null } | undefined;
+      const updated = await store.update(req.params.id, (row) => {
+        const read = readRow(row);
+        if (!read) return { refused: "This world no longer reads." };
+        if (!worldMadeByThisGenerator(read.game)) return { refused: OLD_GENERATOR_REFUSAL };
+        const next =
+          body.data.edits === undefined
+            ? rerollWorld(read.game, seed, body.data.keep)
+            : { seed, edits: body.data.edits ?? ({ editsVersion: 1 } as WorldEdits) };
+        if ("refused" in next) return next;
+        const { edits: _old, world: _compiled, frozen: _frozen, compiled: _preEdit, ...inputs } = read.game;
+        const recipe = { ...inputs, seed };
+        const edits = worldEditsEmpty(next.edits) ? undefined : next.edits;
+        const issues = edits ? worldEditIssues(recipe, edits) : [];
+        if (issues.length) return { refused: issues.join(" "), issues };
+        if (read.story) {
+          const fits = checkStoryScript(
+            { ...recipe, edits, world: compileGameWorld({ ...recipe, edits }) },
+            read.story,
+          );
+          if (!fits.ok)
+            return { refused: `Keep the places this world's story uses: ${fits.issues[0]}`, issues: fits.issues };
+        }
+        before = { seed: read.game.seed, edits: read.game.edits ?? null };
+        return kept(row.name, { ...recipe, ...(edits ? { edits } : {}) }, read.story);
+      });
+      if (!updated) return notFound(reply, "No such world.");
+      if ("refused" in updated) return reply.status(400).send({ error: updated.refused, issues: updated.issues ?? [] });
+      return { world: summary(updated.row), before };
     },
   );
 

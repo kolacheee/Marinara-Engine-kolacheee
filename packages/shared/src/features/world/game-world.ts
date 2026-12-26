@@ -204,9 +204,8 @@ export function gameWorldMapHere(metadata: Record<string, unknown> | null | unde
 export function worldEditIssues(inputs: Omit<GameWorld, "world" | "edits">, edits: WorldEdits): string[] {
   // Against the world as compiled, never as already edited (a game read back carries its stored layer).
   const compiled = compileGameWorld({ ...inputs, edits: undefined });
-  const byId = new Map(compiled.places.map((place) => [place.id, place]));
-  return checkWorldEdits(inputs.kit, compiled, edits, (place) => {
-    const settlement = place.rank !== undefined ? place : place.parentId ? byId.get(place.parentId) : undefined;
+  return checkWorldEdits(inputs.kit, compiled, edits, (place, parent) => {
+    const settlement = place.rank !== undefined ? place : parent;
     return settlement?.rank !== undefined ? worldCastSize(place, settlement) : 0;
   });
 }

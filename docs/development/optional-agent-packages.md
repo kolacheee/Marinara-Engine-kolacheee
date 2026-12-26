@@ -41,6 +41,14 @@ See the [shared picker API and package example](../../packages/shared/CONNECTION
 public TypeScript types, filter meanings, lifecycle, and Engine component usage. Packages must not
 import private Engine React components or build another picker merely to list Connections.
 
+### The 3D Overworld for world makers
+
+From Capability API 1.878, `capabilityProps.ui.openWorldMap(host, { season, night, onPick })` draws the Engine's 3D
+Overworld inside an element of the package's own. `show(data)` takes what `POST /api/game-worlds/:id/world/view` (or
+`/api/game/:chatId/world/view`) answers for a set of unsaved edits, so a maker sees a change before saving it. The map
+reports the place and map cell clicked, and `setBrush` reports the cells a drag passes over. Call `close()` when the
+view goes away. The types are `CapabilityWorldMap` and `CapabilityWorldMapOptions` in `@marinara-engine/shared`.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file

@@ -240,7 +240,7 @@ export function buildWorldMap(data) {
     const bury = Math.min(1, Math.max(0, (n - .55) * 3.5)), gap = vnoise(x * .9, z * .9, seed + 53);
     roadF.d[q] += bury * (.34 + Math.max(0, gap - .55) * .9) + (vnoise(x * 1.4, z * 1.4, seed + 52) - .5) * .22; }
 
-  // ---- farmland only round the settlements (a ring scaled by rank); further out it lies as meadow
+  // ---- farmland only round the settlements (a ring scaled by rank) and where a maker painted it; further out it lies as meadow
   // (footprint distance in units on the unit grid, with the nearest settlement's index: a two-pass chamfer)
   const ownD = new Float32Array(UW * UH).fill(1e9), ownN = new Int16Array(UW * UH).fill(-1);
   for (let k = 0; k < UW * UH; k++) if (own[k] >= 0) { ownD[k] = 0; ownN[k] = own[k]; }
@@ -249,8 +249,8 @@ export function buildWorldMap(data) {
         for (const [dx, dz, c] of nb) { const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= UW || nz >= UH) continue; const n = nz * UW + nx; if (ownD[n] + c < ownD[k]) { ownD[k] = ownD[n] + c; ownN[k] = ownN[n]; } } } };
     pass(true); pass(false); }
   const ownDist = (x, z) => { const ux = Math.floor(x), uz = Math.floor(z); return ux < 0 || uz < 0 || ux >= UW || uz >= UH ? 1e9 : ownD[uz * UW + ux]; };
-  { const KEEP = [1.4, 2.2, 3, 3.8, 4.6], QUOTA = [1, 2, 4, 6, 10], FARM = LID.farmland, cand = [], kept = new Map(); let n = 0;
-    for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const k = cy * GW + cx; if (cellLook[k] !== FARM) continue;
+  { const KEEP = [1.4, 2.2, 3, 3.8, 4.6], QUOTA = [1, 2, 4, 6, 10], FARM = LID.farmland, cand = [], kept = new Map(), byHand = new Set(data.painted); let n = 0;
+    for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const k = cy * GW + cx; if (cellLook[k] !== FARM || byHand.has((cy - PAD) * data.width + cx - PAD)) continue;
       // the cell's nearest point to a footprint (its centre and corners)
       let best = 1e9, si = -1; for (const [ox, oz] of [[2, 2], [.5, .5], [3.5, .5], [.5, 3.5], [3.5, 3.5]]) { const u = Math.floor(cy * C + oz) * UW + Math.floor(cx * C + ox), d = ownD[u] + (ox === 2 ? 0 : 1.2); if (d < best) { best = d; si = ownN[u]; } }
       cand.push([k, cx, cy, best + hash2(cx, cy, seed + 31) * .3, si]); }

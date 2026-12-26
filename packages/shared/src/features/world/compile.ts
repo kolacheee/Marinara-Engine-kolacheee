@@ -80,6 +80,9 @@ export interface WorldPlace {
   aliases?: string[];
   /** A place added by hand, in the world's edit layer, rather than compiled. */
   byHand?: true;
+  /** A place kept when its world was grown again (reroll.ts): the seed and id its town, rooms and people are still
+   *  drawn from, so it stays the place it was. */
+  drawn?: { seed: number; id: string };
   /** A dungeon the story put on the map (story-dungeons.ts), and what it was said to be. */
   dungeon?: { kind?: string; set?: string };
   /** It lies underground (holds.ts): whose it is and how it looks. */
@@ -141,6 +144,14 @@ function fnv1a(text: string): number {
 /** A random stream of its own for one part of the world, keyed by the seed and a field path. */
 export function worldStream(seed: number, ...path: Array<string | number>): () => number {
   return mulberry32(fnv1a(`${seed >>> 0}|${path.join("|")}`));
+}
+
+/** The seed and id a place's town, rooms and people are drawn from: its own, or those it was kept with. */
+export function worldPlaceDraw(
+  game: { seed: number; world: Pick<CompiledWorld, "places"> },
+  placeId: string,
+): { seed: number; id: string } {
+  return game.world.places.find((place) => place.id === placeId)?.drawn ?? { seed: game.seed, id: placeId };
 }
 
 const pick = <T>(items: readonly T[], random: () => number): T => items[Math.floor(random() * items.length)]!;

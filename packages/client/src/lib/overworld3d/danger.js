@@ -30,7 +30,8 @@ export function buildDanger(W, C, PAD, day = true) {
     mesh,
     on: () => mat.visible,
     // levels: per map cell (y * width + x) the band's low level, 0 for none; null hides the view
-    set(width, height, levels) {
+    // (`colours`: a colour for each cell instead, by its index: a world maker's painted ground)
+    set(width, height, levels, colours) {
       if (!levels || width !== w || height !== h) { mat.visible = false; return; }
       const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? -1 : levels[y * w + x]);
       for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) {
@@ -39,8 +40,8 @@ export function buildDanger(W, C, PAD, day = true) {
         // the cell's edge texels where the next cell is another band: a darker line
         const ex = tx % K, ey = ty % K, edge = (ex === 0 && at(cx - 1, cy) > 0 && at(cx - 1, cy) !== v) || (ex === K - 1 && at(cx + 1, cy) > 0 && at(cx + 1, cy) !== v)
           || (ey === 0 && at(cx, cy - 1) > 0 && at(cx, cy - 1) !== v) || (ey === K - 1 && at(cx, cy + 1) > 0 && at(cx, cy + 1) !== v);
-        const [r, gg, b] = dangerColour(v), k = edge ? .45 : 1;
-        data[o] = r * k; data[o + 1] = gg * k; data[o + 2] = b * k; data[o + 3] = edge ? 200 : 105;
+        const [r, gg, b] = colours?.get(cy * w + cx) ?? dangerColour(v), k = edge ? .45 : 1;
+        data[o] = r * k; data[o + 1] = gg * k; data[o + 2] = b * k; data[o + 3] = colours ? 150 : edge ? 200 : 105;
       }
       tex.needsUpdate = true; mat.visible = true;
     },

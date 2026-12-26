@@ -125,6 +125,10 @@ const placeSchema = z
     named: z.boolean(),
     aliases: z.array(word).max(32).optional(),
     byHand: z.literal(true).optional(),
+    drawn: z
+      .object({ seed: z.number().int().min(0).max(0xffffffff), id })
+      .strict()
+      .optional(),
     dungeon: z.object({ kind: word.optional(), set: word.optional() }).strict().optional(),
     hold: z
       .object({

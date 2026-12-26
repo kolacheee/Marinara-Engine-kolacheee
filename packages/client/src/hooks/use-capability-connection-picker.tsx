@@ -106,6 +106,8 @@ export function useCapabilityConnectionPicker(scopeKey: string): { ui: Capabilit
           );
         });
       },
+      openWorldMap: async (host, options) =>
+        (await import("../lib/world-map")).openWorldMap(host as HTMLElement, options ?? {}),
     }),
     [scope, settle],
   );

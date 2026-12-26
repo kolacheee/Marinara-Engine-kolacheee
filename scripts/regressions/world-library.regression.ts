@@ -214,6 +214,28 @@ try {
       (await call("GET", "/")).json().worlds.map((world: { name: string }) => world.name),
       ["Imported", "The Riverlands"],
     );
+    // ── Seen with unsaved edits, and grown again from another seed, and put back ──
+    const plain = (await call("POST", "/", { name: "Regrown", kit, seed: 21 })).json().world.id;
+    const drawn = (await call("GET", `/${plain}/world/edit`)).json().world;
+    const [first, second] = drawn.places.filter((place: { size?: string }) => place.size);
+    const seen = await call("POST", `/${plain}/world/view`, { edits: { editsVersion: 1, removed: [first.id] } });
+    assert.equal(seen.statusCode, 200, seen.body.slice(0, 200));
+    assert.ok(!seen.json().data.places.some((place: { id: string }) => place.id === first.id));
+    assert.equal((await call("GET", `/${plain}/world/edit`)).json().edits, null, "looking saves nothing");
+    assert.equal((await call("POST", `/${plain}/world/view`, { edits: { nope: 1 } })).statusCode, 400);
+    const regrown = await call("POST", `/${plain}/world/reroll`, { seed: 77, keep: [second.id] });
+    assert.equal(regrown.statusCode, 200, regrown.body.slice(0, 200));
+    assert.equal(regrown.json().world.seed, 77);
+    assert.ok(
+      (await call("POST", `/${plain}/world/view`, {}))
+        .json()
+        .data.places.some((place: { name: string; at: unknown }) => place.name === second.name),
+    );
+    const back = await call("POST", `/${plain}/world/reroll`, regrown.json().before);
+    assert.equal(back.statusCode, 200, back.body.slice(0, 200));
+    assert.deepEqual((await call("GET", `/${plain}/world/edit`)).json().world, drawn, "put back as it was");
+    assert.equal((await call("DELETE", `/${plain}`)).statusCode, 200);
+
     assert.equal((await call("DELETE", `/${id}`)).statusCode, 200);
     assert.equal((await call("GET", `/${id}/world/edit`)).statusCode, 404);
     assert.equal((await call("DELETE", `/${id}`)).statusCode, 404);

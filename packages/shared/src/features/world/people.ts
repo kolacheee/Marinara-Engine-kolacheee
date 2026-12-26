@@ -216,7 +216,8 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   if (!settlement || settlement.rank === undefined) return [];
 
   const words = peopleWords(kit);
-  const random = worldStream(seed, "cast", place.id);
+  const draw = place.drawn ?? { seed, id: place.id };
+  const random = worldStream(draw.seed, "cast", draw.id);
   const placeTags = new Set([...place.tags, ...settlement.tags]);
   const roleWeights = words.roles.map((role) => ({
     item: role.label,
@@ -233,7 +234,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     for (const each of worldCast(game, settlement.id))
       if (each.named) called.add(givenOf(each.name, worldNamesOf(game, each.culture).order));
   const people: WorldPerson[] = [];
-  const from = worldStream(seed, "from", place.id);
+  const from = worldStream(draw.seed, "from", draw.id);
   const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
   const newcomers = new Map<string, WorldNewcomer>();
   const count = Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);

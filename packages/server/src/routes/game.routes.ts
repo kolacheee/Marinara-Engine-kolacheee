@@ -637,6 +637,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     readWorldJournal,
     listGameWorlds,
     readWorldForEdits,
+    viewWorldForEdits,
     readWorldTownForEditor,
     readWorldInteriorForEditor,
     saveWorldEdits,
@@ -722,6 +723,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // the stored edit layer, and the ways as they run with it.
   app.get<{ Params: { chatId: string } }>("/:chatId/world/edit", async (req, reply) =>
     sendGameServiceResult(reply, await readWorldForEdits(req.params.chatId)),
+  );
+
+  // POST /game/:chatId/world/view {edits?}: what the 3D map draws for the world with these edits, saved or not.
+  app.post<{ Params: { chatId: string } }>("/:chatId/world/view", async (req, reply) =>
+    sendGameServiceResult(
+      reply,
+      await viewWorldForEdits(req.params.chatId, (req.body as { edits?: unknown } | undefined)?.edits),
+    ),
   );
 
   // GET /game/:chatId/world/town?settlement=: a settlement's town for a town editor.

@@ -70,6 +70,7 @@ import {
   worldForEditor,
   worldInteriorForEditor,
   worldPeopleOf,
+  worldViewForEditor,
   worldTownForEditor,
 } from "./world-editor.service.js";
 
@@ -156,6 +157,16 @@ export function createGameWorldMaker(db: DB) {
     return { world: worldForEditor(game), edits: game.edits ?? null, links: game.world.links };
   };
 
+  const viewWorldForEdits = async (chatId: string, edits: unknown) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const game = chat.mode === "game" ? await loadGameWorld(db, chat.id, parseMeta(chat.metadata)) : null;
+    if (!game) return new GameRouteRefusal(404, { error: "This game has no world." });
+    if (!worldMadeByThisGenerator(game)) return new GameRouteRefusal(409, { error: OLD_GENERATOR_REFUSAL });
+    const view = worldViewForEditor(game, edits);
+    return "refused" in view ? new GameRouteRefusal(400, { error: view.refused }) : view;
+  };
+
   const readWorldTownForEditor = async (
     chatId: string,
     settlement: z.infer<typeof gameRouteWorldTownQuerySchema>["settlement"],
@@ -193,6 +204,9 @@ export function createGameWorldMaker(db: DB) {
     const game = chat.mode === "game" ? await loadGameWorld(db, chat.id, parseMeta(chat.metadata)) : null;
     if (!game) return new GameRouteRefusal(404, { error: "This game has no world." });
     if (!worldMadeByThisGenerator(game)) return new GameRouteRefusal(409, { error: OLD_GENERATOR_REFUSAL });
+    // A game under way has people, quests and a party standing in its places, so none is taken from under them.
+    if (!sameGameDataValue(parsedEdits.removed ?? [], game.edits?.removed ?? []))
+      return new GameRouteRefusal(400, { error: "Places can only be taken off the map in one of your own worlds." });
     // The layer against the world, then its towns laid out by hand against the towns it makes.
     const worldIssues = worldEditIssues(game, parsedEdits);
     const issues = worldIssues.length ? worldIssues : worldTownEditIssues(game, parsedEdits);
@@ -539,6 +553,7 @@ export function createGameWorldMaker(db: DB) {
     readWorldJournal,
     listGameWorlds,
     readWorldForEdits,
+    viewWorldForEdits,
     readWorldTownForEditor,
     readWorldInteriorForEditor,
     saveWorldEdits,
