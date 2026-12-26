@@ -171,7 +171,7 @@ export interface CyaContest {
 /** Who has it. Totals are read against each other, so each side's band is the one its lead earns. */
 export function contestCya(
   definition: RulesetDefinition,
-  compare: "bands" | "totals",
+  compare: "bands" | "totals" | "margins",
   actor: CyaThrow,
   target: CyaThrow | undefined,
   ties: "actor" | "target" | "tie",
@@ -189,7 +189,11 @@ export function contestCya(
     const margin = actor.total - target.total;
     return { stands: margin > 0 ? "actor" : margin < 0 ? "target" : ties, margin, actor: one, target: other };
   }
-  const by = cyaRank(definition, target) - cyaRank(definition, actor);
+  const made = (one: CyaThrow) => (rollsUnder(definition) ? one.dc - one.total : one.total - one.dc);
+  const by =
+    compare === "margins" && actor.success && target.success
+      ? made(actor) - made(target)
+      : cyaRank(definition, target) - cyaRank(definition, actor);
   const stands: CyaStanding =
     !actor.success && !target.success
       ? "neither"

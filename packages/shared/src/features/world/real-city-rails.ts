@@ -26,7 +26,7 @@ const RAILS: Record<string, readonly [kind: WorldCityRailKind, ...lines: string[
   chicago: [
     "steel",
     "Loop Elevated @1897: (Tower 18) -.5 .25, Clark and Lake -.1 .25, Randolph and Wabash .3 .1, Adams and Wabash .3 -.45, (Tower 12) .3 -.85, LaSalle and Van Buren -.25 -.85, (Tower 8) -.5 -.85, Quincy -.5 -.55, Washington and Wells -.5 0, (Tower 18) -.5 .25",
-    "South Side Elevated @1892: Adams and Wabash .3 -.45, Roosevelt .3 -1.8, 35th Street .3 -5.8, Indiana .7 -7.5, 51st Street .6 -9.1, 63rd Street .6 -11.5",
+    "South Side Elevated @1892: Adams and Wabash .3 -.45, Roosevelt .3 -1.8, 35th Street .3 -5.8, Indiana .7 -7.5, 47th Street .6 -8.1, 51st Street .6 -9.1, 63rd Street .6 -11.5",
     "Jackson Park branch @1893: 51st Street .6 -9.1, 61st Street .8 -11.2, Cottage Grove 1.9 -11.6, Stony Island 3.6 -11.6",
     "Lake Street Elevated @1893: Clark and Lake -.1 .25, Clinton -1.1 .3, Halsted -1.8 .3, Ashland -3.3 .3, Garfield Park -7.6 .4, Austin -12 .5",
     "Garfield Park Elevated @1895-1958: Quincy -.5 -.55, Halsted Street -1.7 -.9, Marshfield -3.2 -.9, Garfield Park South -7.6 -1.1, Cicero Avenue -9.6 -1.1",

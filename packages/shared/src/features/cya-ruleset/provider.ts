@@ -318,7 +318,11 @@ export class RulesetCyaProvider implements CyaProvider {
     };
     const offer = (def: RulesetCyaAction, over: Partial<Offer> & { key?: string; label?: string }) => {
       const targets = this.targets(ctx, unit, def, over.arm);
-      if (def.at !== "nobody" && def.at !== "self" && !targets.length) return;
+      // Everybody out of arm's reach: the plain blow stays in the list and says so, for a party that sees only its guns
+      // takes itself to have no fists (Sonnet GURPS playtest, 2026-12-26).
+      const far =
+        !targets.length && over.arm && def === this.blow && unit.side === "party" && this.awaits(state, unit, def);
+      if (def.at !== "nobody" && def.at !== "self" && !targets.length && !far) return;
       const off = def.cost?.find((cost) => !this.affords(unit, cost));
       const choices = def.check ? fighters.choices(unit, def.check, over.arm) : [];
       const best = choices[0];
@@ -337,8 +341,8 @@ export class RulesetCyaProvider implements CyaProvider {
           ...(def.text ? { text: def.text } : {}),
           ...(def.cost ? { cost: def.cost.map((cost) => this.price(cost)).join(", ") } : {}),
           ...(best ? { chance: `${best.label} ${this.chance(unit, def, best.value, over.arm)}` } : {}),
-          ...(off ? { off: "cost" } : {}),
-          ...(def.at === "nobody" || def.at === "self" ? {} : { targets: { ids: targets, min: 1, max: 1 } }),
+          ...(off ? { off: "cost" } : far ? { off: "reach" } : {}),
+          ...(def.at === "nobody" || def.at === "self" || far ? {} : { targets: { ids: targets, min: 1, max: 1 } }),
           ...(extras.length ? { extras } : {}),
           ...(def.words ? { words: def.words } : {}),
         },
@@ -450,6 +454,20 @@ export class RulesetCyaProvider implements CyaProvider {
   private stuck(unit: CyaUnit, arm: CyaArm): boolean {
     const data = fighterData(unit);
     return !!data.jammed?.includes(arm.id) || (!!arm.shots && (data.shots?.[arm.id] ?? arm.shots) <= 0);
+  }
+
+  /** The ruleset's plain blow with what is in hand: the first there is. */
+  private get blow(): RulesetCyaAction | undefined {
+    return this.cya.actions.find((one) => one.weapon === "melee" && one.group === "attack" && !one.needs);
+  }
+
+  /** Whether somebody is there to be struck, once the party has gone to them. */
+  private awaits(state: CyaState, unit: CyaUnit, def: RulesetCyaAction): boolean {
+    return (
+      def.at !== "ally" &&
+      this.cya.actions.some((one) => one.at === "zone") &&
+      state.units.some((one) => one.side !== unit.side && !one.out && cyaDistance(state, unit.at, one.at) > 0)
+    );
   }
 
   private held(unit: CyaUnit): boolean {
@@ -1174,8 +1192,9 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   private contest(flow: Flow, a = flow.a!, d = flow.d): CyaContest {
-    const ties = this.cya.answers.find((one) => one.id === flow.answer)?.ties ?? "actor";
-    return contestCya(this.definition, this.cya.compare, a, d, ties, !!flow.def.tie);
+    const answer = this.cya.answers.find((one) => one.id === flow.answer);
+    const compare = answer?.margins ? "margins" : this.cya.compare;
+    return contestCya(this.definition, compare, a, d, answer?.ties ?? "actor", !!flow.def.tie);
   }
 
   /** Who may still change the roll, and how. The one it went against is asked first. */

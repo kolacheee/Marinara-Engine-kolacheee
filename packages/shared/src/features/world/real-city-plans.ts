@@ -92,8 +92,8 @@ const PLANS: Record<string, Row> = {
     "E",
     "S",
     "Daley Plaza",
-    "The Loop .1 -.3, ~Streeterville .8 1.1, ~Near North Side .2 1.4, ~Gold Coast .3 2.4, ~Old Town -.3 3, Greektown -1.4 -.7, Little Italy -2.6 -1.4, Chinatown -.2 -3.3, Pilsen -2.4 -2.8, ~Lincoln Park -.9 4.4, ~Wicker Park -3.8 2.8, Bronzeville .9 -6, Bridgeport -1.6 -5.2, ~Humboldt Park -6.2 2.2, Garfield Park -7 -.3, ~Lakeview -1.5 6.4, ~Logan Square -6 4.9, Canaryville -1.2 -6.8, Back of the Yards -2.6 -8, Hyde Park 3 -9.7, ~Uptown -1.7 9.2, ~Ravenswood -3.7 8.8, Woodlawn 2.6 -11.3, ~Edgewater -2.4 11.3, Englewood -1 -11.6, ~Austin -11 .8, Cicero -10.5 -4, ~Rogers Park -3 14, South Shore 5 -13.5, Pullman 1.7 -21",
-    "+Holy Name Cathedral .2 1.4, =City Hall -.1 0, Union Station -.9 -.6, Sears Tower @1973 -.5 -.5, Wrigley Building @1924 .5 .7, Tribune Tower @1925 .5 .8, John Hancock Center @1969 .5 1.7, Water Tower .4 1.6, Navy Pier @1916 1.8 .9, Grant Park .8 -1.2, Art Institute .5 -.5, Field Museum @1921 .9 -2, Soldier Field @1924 .9 -2.5, Wrigley Field @1914 -2.2 7.2, Comiskey Park @1910 -.3 -6, Union Stock Yards @1865-1971 -2.2 -7, Lincoln Park Zoo -.3 4.3, Merchandise Mart @1930 -.5 .5, Board of Trade -.1 -.7, LaSalle Street Station -.2 -.9, Dearborn Station @1885-1971 0 -1.3, Maxwell Street -1.6 -2.1, Michigan Avenue .5 .2, Rush Street .3 1.7, Taylor Street -2.4 -1.5, 47th Street .8 -8.5, 63rd Street .9 -11.4, Lake Shore Drive 1.2 .4, O’Hare Airport @1955 -20 11, Midway Airport @1927 -10 -11, University of Chicago 2.4 -10.5",
+    "The Loop .1 -.3, ~Streeterville .8 1.1, ~Near North Side .2 1.4, ~Gold Coast .3 2.4, ~Old Town -.3 3, Greektown -1.4 -.7, Little Italy -2.6 -1.4, Chinatown -.2 -3.3, Pilsen -2.4 -2.8, ~Lincoln Park -.9 4.4, ~Wicker Park -3.8 2.8, Bronzeville .8 -7.2, Bridgeport -1.6 -5.2, ~Humboldt Park -6.2 2.2, Garfield Park -7 -.3, ~Lakeview -1.5 6.4, ~Logan Square -6 4.9, Canaryville -1.2 -6.8, Back of the Yards -2.6 -8, Hyde Park 3 -9.7, ~Uptown -1.7 9.2, ~Ravenswood -3.7 8.8, Woodlawn 2.6 -11.3, ~Edgewater -2.4 11.3, Englewood -1 -11.6, ~Austin -11 .8, Cicero -10.5 -4, ~Rogers Park -3 14, South Shore 5 -13.5, Pullman 1.7 -21",
+    "+Holy Name Cathedral .2 1.4, =City Hall -.1 0, Union Station -.9 -.6, Sears Tower @1973 -.5 -.5, Wrigley Building @1924 .5 .7, Tribune Tower @1925 .5 .8, John Hancock Center @1969 .5 1.7, Water Tower .4 1.6, Navy Pier @1916 1.8 .9, Grant Park .8 -1.2, Art Institute .5 -.5, Field Museum @1921 .9 -2, Soldier Field @1924 .9 -2.5, Wrigley Field @1914 -2.2 7.2, Comiskey Park @1910 -.3 -6, Union Stock Yards @1865-1971 -2.2 -7, Lincoln Park Zoo -.3 4.3, Merchandise Mart @1930 -.5 .5, Board of Trade -.1 -.7, LaSalle Street Station -.2 -.9, Dearborn Station @1885-1971 0 -1.3, Maxwell Street -1.6 -2.1, Michigan Avenue .5 .2, Rush Street .3 1.7, Taylor Street -2.4 -1.5, 47th Street .7 -8.1, 63rd Street .9 -11.4, Lake Shore Drive 1.2 .4, O’Hare Airport @1955 -20 11, Midway Airport @1927 -10 -11, University of Chicago 2.4 -10.5",
   ],
   "los angeles": [
     "river",
@@ -273,13 +273,42 @@ function planFrom(plan: WorldCityPlan, quarter: string): WorldCityPlan | undefin
   };
 }
 
-/** The quarter of a listed city that words name first ("a room above a Galata coffeehouse"), folded, or undefined. */
+/** What people call a whole side of a city, and the quarter in the midst of it. */
+const SIDES: Record<string, Record<string, string>> = {
+  chicago: { "south side": "bronzeville", "west side": "garfield park", "north side": "lakeview" },
+  london: { "east end": "whitechapel", "west end": "soho" },
+};
+
+/** The quarter of a listed city that words name first ("a room above a Galata coffeehouse"), folded; else the one round
+ *  the landmark, street or station they name ("an office on 47th Street", Sonnet GURPS playtest, 2026-12-26: it stood in
+ *  the Loop), else the one in the midst of the side of town they speak of; or undefined. */
 export function worldCityQuarterIn(city: string, words: string): string | undefined {
-  const text = ` ${worldEarthFold(words).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
-  return (worldCityPlan(city)?.quarters ?? [])
-    .map(({ name }) => ({ name: worldEarthFold(name), at: text.indexOf(` ${worldEarthFold(name)} `) }))
-    .filter(({ at }) => at >= 0)
-    .sort((a, b) => a.at - b.at)[0]?.name;
+  const plan = worldCityPlan(city);
+  if (!plan) return undefined;
+  const plain = (each: string) =>
+    worldEarthFold(each)
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const text = ` ${plain(words)} `;
+  const first = <T extends { name: string }>(each: readonly T[], said: (name: string) => string = plain) =>
+    each
+      .map((one) => ({ one, at: one.name ? text.indexOf(` ${said(one.name)} `) : -1 }))
+      .filter(({ at }) => at >= 0)
+      .sort((a, b) => a.at - b.at)[0]?.one;
+  const quarter = first(plan.quarters);
+  if (quarter) return worldEarthFold(quarter.name);
+  // A numbered street goes by its number alone ("47th and Prairie").
+  const numbered = (name: string) => plain(name).replace(/^(\d+(?:st|nd|rd|th)) street$/u, "$1");
+  const spot = first([...plan.marks, ...plan.rails.flatMap((line) => line.stops)], numbered);
+  if (spot) {
+    const far = (each: WorldCitySpot) => Math.hypot(each.x - spot.x, each.y - spot.y);
+    const near = [...plan.quarters].sort((a, b) => far(a) - far(b))[0];
+    return near && far(near) < 4 ? worldEarthFold(near.name) : undefined;
+  }
+  const sides = SIDES[worldEarthFold(city)] ?? {};
+  return Object.keys(sides)
+    .filter((side) => text.includes(` ${side} `))
+    .map((side) => sides[side])[0];
 }
 
 /** A listed city's plan, by its name; "istanbul/galata" is the city from that quarter. */

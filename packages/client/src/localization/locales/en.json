@@ -6735,6 +6735,7 @@
   "game.cya.log.unhurt": "{{actor}} is not hurt.",
   "game.cya.nextRoll": "Next roll: {{what}}",
   "game.cya.offCost": "Not enough to pay for it",
+  "game.cya.offReach": "Too far away: move closer first",
   "game.cya.order": "Who acts next",
   "game.cya.out.bribed": "Paid off",
   "game.cya.out.conceded": "Gave way",

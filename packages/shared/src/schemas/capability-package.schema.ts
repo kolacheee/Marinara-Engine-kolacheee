@@ -1909,7 +1909,9 @@ const capabilityPackageManifestBaseSchema = z
 //        A world with any declares 1.890. `GET /api/game-worlds/creatures?kit=&family=` lists a setting's creatures.
 // 1.891: a ruleset's `sheet.advancement.buys` say what points earned in play buy on the sheet, and for how much. A
 //        live pool that `flips` gives what is spent of it to another. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 891 } as const);
+// 1.892: an answer of a ruleset's `cya` block with `margins: true` is settled by who made it by more, where both did.
+//        No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 892 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

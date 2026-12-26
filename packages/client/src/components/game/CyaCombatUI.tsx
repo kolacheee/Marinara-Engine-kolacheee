@@ -428,7 +428,8 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
   const name = (id: string) =>
     fight.units.find((unit) => unit.id === id)?.name ??
     text([...fight.zones, ...fight.openings].find((one) => one.id === id)?.label ?? id);
-  const why = (off?: string) => (off === "cost" ? t("game.cya.offCost") : off && text(off));
+  const why = (off?: string) =>
+    off === "cost" ? t("game.cya.offCost") : off === "reach" ? t("game.cya.offReach") : off && text(off);
 
   const { asking, turn } = fight;
   if (asking) {

@@ -223,9 +223,9 @@ export function worldTownHd2dSpec(
   const quarter = !begins
     ? undefined
     : begins.name === place.name
-      ? worldCityQuarterIn(place.name, begins.note ?? "")
+      ? worldCityQuarterIn(place.name, `${begins.note ?? ""}. ${game.brief.premise}`)
       : inside
-        ? (worldCityQuarterIn(place.name, begins.name) ?? worldCityQuarterIn(place.name, begins.note ?? ""))
+        ? worldCityQuarterIn(place.name, `${begins.name}. ${begins.note ?? ""}. ${game.brief.premise}`)
         : undefined;
   const year =
     plan && cpop

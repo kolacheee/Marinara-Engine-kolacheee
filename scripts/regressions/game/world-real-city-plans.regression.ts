@@ -39,6 +39,11 @@ assert.equal(worldCityPlan("Springfield"), undefined);
 // Sultanahmet).
 assert.equal(worldCityQuarterIn("Istanbul", "a room above a Galata coffeehouse"), "galata");
 assert.equal(worldCityQuarterIn("Istanbul", "a room above a coffeehouse"), undefined);
+// ...or round the street it names (Sonnet GURPS playtest, 2026-12-26: an office on 47th stood in the Loop).
+assert.equal(worldCityQuarterIn("Chicago", "a second-floor office on 47th Street"), "bronzeville");
+assert.equal(worldCityQuarterIn("Chicago", "47th and Prairie, by the tracks"), "bronzeville");
+assert.equal(worldCityQuarterIn("Chicago", "an office on the South Side"), "bronzeville");
+assert.equal(worldCityQuarterIn("Chicago", "a flat off 47th, close to Hyde Park"), "hyde park");
 const lies = (city: string, name: string) => worldCityPlan(city)!.quarters.find((quarter) => quarter.name === name)!;
 assert.ok(lies("istanbul", "Galata").y > lies("istanbul", "Sultanahmet").y);
 assert.ok(

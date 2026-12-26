@@ -21,6 +21,8 @@ import {
   type RulesetDefinition,
 } from "../../../packages/shared/src/index.js";
 
+import { contestCya, readCyaThrow, throwCya } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
+
 type Doc = Record<string, any>;
 const five = JSON.parse(
   readFileSync(new URL("../../../docs/examples/rulesets/gravewatch.json", import.meta.url), "utf8"),
@@ -323,7 +325,7 @@ const under = (): Doc => ({
   assert.equal(view.turn!.unit, "ada");
   assert.ok(view.actions.some((one) => one.id === "fire~revolver"));
   // Two rooms away only the gun reaches, and it is a step harder.
-  assert.ok(!view.actions.some((one) => one.id.startsWith("strike")));
+  assert.ok(!view.actions.some((one) => one.id.startsWith("strike") && !one.off));
   assert.ok(view.units[0]!.meters.some((one) => one.id === "sanity"));
   assert.ok(codes(start.state).includes("dread"));
   // What seeing the ghoul cost is on the sheet.
@@ -458,6 +460,43 @@ const under = (): Doc => ({
   const misses = done.log.filter((entry) => entry.code === "fails" && entry.target);
   assert.ok(misses.length > 0 && misses.every((entry) => entry.rolls?.length === 1));
   assert.ok(done.log.filter((entry) => entry.code === "answered").every((entry) => entry.rolls?.[0]?.good === false));
+}
+
+// ── Foes out of arm's reach: the plain blow is still listed, and says why not (Sonnet GURPS playtest, 2026-12-26) ──
+{
+  const doc = under();
+  doc.cya.zones.foes = 1;
+  const { provider, state } = table(make(doc as never), ["thug"], 4);
+  let now = state;
+  for (let turn = 0; turn < 20 && cyaView(provider, now).turn?.unit !== "ada"; turn++) {
+    const view = cyaView(provider, now);
+    const done = view.asking
+      ? commandCya(provider, now, {
+          type: "answer",
+          asking: view.asking.id,
+          option: view.asking.options.find((one) => !one.off)!.id,
+        })
+      : commandCya(provider, now, { type: "pass", unit: view.turn!.unit });
+    assert.ok(done.ok);
+    now = done.state;
+  }
+  const near = now.units[2]!.at === now.units[0]!.at;
+  const fists = cyaView(provider, now).actions.filter((one) => one.id.startsWith("strike~"));
+  assert.ok(fists.length > 0);
+  assert.ok(fists.every((one) => (near ? !one.off : one.off === "reach" && !one.targets)));
+}
+
+// ── Two people talking against each other: whoever makes it by more (1.892) ──
+{
+  const doc = under();
+  const definition = make(doc as never);
+  const plainThrow = throwCya(definition, { label: "Skill", value: 60, isSave: false }, (sides) => Math.min(sides, 5));
+  const thrown = (total: number, dc: number) => readCyaThrow(definition, { ...plainThrow, total, dc }, {});
+  const settled = (compare: "bands" | "margins") =>
+    contestCya(definition, compare, thrown(20, 60), thrown(50, 60), "target", false).stands;
+  assert.equal(settled("margins"), "actor");
+  assert.equal(contestCya(definition, "margins", thrown(50, 60), thrown(20, 60), "target", false).stands, "target");
+  assert.equal(contestCya(definition, "margins", thrown(50, 60), thrown(50, 60), "target", false).stands, "target");
 }
 
 // ── What the story puts in somebody's hands is what they fight with ──

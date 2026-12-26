@@ -230,6 +230,9 @@ const answer = z
     check: check.optional(),
     /** Who has it when both did as well. */
     ties: z.enum(["actor", "target", "tie"]).default("actor"),
+    /** Where both did, whoever made it by more has it, not whoever has the better band (Capability API 1.892): two
+     *  people talking against each other, while a blow made by however much is still dodged. */
+    margins: z.literal(true).optional(),
     /** What the answer does when it is the better one, beside the blow missing. */
     win: effects.optional(),
     /** Rolled first and settled alone; made, it takes so many bonus dice off the blow. */
