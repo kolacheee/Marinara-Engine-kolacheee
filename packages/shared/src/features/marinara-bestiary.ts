@@ -2588,8 +2588,8 @@ export function marinaraBuildEncounter(input: {
     const family = FAMILY_BY_ID.get(foe.familyId)!;
     return Math.min(
       level + (foe.tier === "boss" ? gap.bossAbove : gap.above),
-      input.maxLevel ?? MARINARA_LEVEL_CAP,
       MARINARA_LEVEL_CAP,
+      input.maxLevel ?? MARINARA_LEVEL_CAP,
       family.levels[1],
       marinaraEnemySettingCap(family, input.setting),
     );

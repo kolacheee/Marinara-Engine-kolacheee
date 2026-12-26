@@ -2690,6 +2690,15 @@ export interface MarinaraOdds {
   critChance: number;
 }
 
+function vanishCritChance(numbers: { hitChance: number; critChance: number }, hits: number, pending: boolean) {
+  if (!pending) return numbers.critChance;
+  const boosted = Math.min(100, numbers.critChance + MARINARA_VANISH_CRIT);
+  const miss = 1 - Math.max(0, Math.min(100, numbers.hitChance)) / 100;
+  let stillHeld = 0;
+  for (let blow = 0; blow < hits; blow++) stillHeld += miss ** blow;
+  return numbers.critChance + ((boosted - numbers.critChance) * stillHeld) / hits;
+}
+
 /** Each living foe's odds against one effect of `actor`'s, by foe id. */
 export function marinaraOddsAgainst(
   actor: MarinaraFighter,
@@ -2705,7 +2714,9 @@ export function marinaraOddsAgainst(
     out[foe.id] = {
       damage: Math.max(0, Math.round(numbers.damage)) * (effect.hits ?? 1) + Math.max(0, Math.round(along)),
       hitChance: Math.round(numbers.hitChance),
-      critChance: Math.round(numbers.critChance),
+      // The chance each blow crits, on average over the skill's blows. Vanish's bonus stays until a blow lands,
+      // so blow k still has it when every blow before it missed; the forecast itself spends nothing.
+      critChance: Math.round(vanishCritChance(numbers, effect.hits ?? 1, !!actor.critNext)),
     };
   }
   return out;
@@ -4436,7 +4447,12 @@ export interface MarinaraFightGrowth {
   level: number;
   classId: string;
   classLevel: number;
-  levelUps: Array<{ level: number; gains: Partial<MarinaraStats>; pools?: { hp?: number; mp?: number } }>;
+  levelUps: Array<{
+    level: number;
+    gains: Partial<MarinaraStats>;
+    pools?: { hp?: number; mp?: number };
+    classOnly?: boolean;
+  }>;
   /** Class levels reached that open a promotion. */
   promotionReady?: boolean;
   /** Fell under permadeath: gone for good. */

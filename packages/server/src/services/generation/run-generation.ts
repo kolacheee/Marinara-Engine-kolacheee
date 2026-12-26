@@ -11313,6 +11313,8 @@ export function createGenerationRunner(
               contentReplaced = true;
             }
             brokenTurn = gameBrokenTurn(fullResponse, { thinkingLifted: !!writtenPlan.planning, finishReason });
+            // An authored introduction is given whole, and says nothing of why it stopped.
+            if (brokenTurn === "cut" && definedIntro?.mode === "defined") brokenTurn = null;
             // The tag it stopped inside names nobody and does nothing, and hides the line it opens.
             if (brokenTurn === "cut" && fullResponse.lastIndexOf("[") > fullResponse.lastIndexOf("]")) {
               fullResponse = fullResponse.slice(0, fullResponse.lastIndexOf("[")).trimEnd();
@@ -11529,6 +11531,9 @@ export function createGenerationRunner(
               providerThinking = "";
               replyThinking = "";
               contentReplaced = true;
+              // The thinking now is the reply, and is read as one ("I'm an AI assistant ...").
+              if (chatMode === "game" && !input.impersonate && addressMode !== "gm")
+                brokenTurn = gameBrokenTurn(fullResponse, { thinkingLifted: false, finishReason });
             }
           }
           // Whatever the turn's tools still add to it, nothing was told.
@@ -13097,12 +13102,14 @@ export function createGenerationRunner(
             const emptyResponseMessage = gmVerbRefusals.length
               ? gmVerbRefusals.join("\n")
               : (fallbackEmptyReason(reply) ??
-                describeEmptyModelResponse({
-                  finishReason,
-                  usage,
-                  maxTokens: sentOutputBudget(effectiveMaxTokensForSend, conn.maxTokensOverride),
-                  hadThinking: providerThinking.trim().length > 0 || fullThinking.trim().length > 0,
-                }));
+                (stoppedThinking && finishReason !== "length"
+                  ? "The Game Master stopped while it was still thinking and told nothing of the scene. Try again."
+                  : describeEmptyModelResponse({
+                      finishReason,
+                      usage,
+                      maxTokens: sentOutputBudget(effectiveMaxTokensForSend, conn.maxTokensOverride),
+                      hadThinking: providerThinking.trim().length > 0 || fullThinking.trim().length > 0,
+                    })));
             logger.warn(
               {
                 chatId: input.chatId,
@@ -13152,6 +13159,7 @@ export function createGenerationRunner(
                   sceneRequest,
                   conversationCommandContent,
                   encryptedReasoningItems,
+                  gameBrokenTurn: chatMode === "game" && stoppedThinking ? "wordless" : null,
                 });
               const anchoredMsg = await saveRerollSwipe(
                 async () => {
@@ -13245,6 +13253,12 @@ export function createGenerationRunner(
                 conversationAssistantSaved = true;
               }
               await recordSavedAutonomousGeneration(targetCharId);
+              // The turn's state changes stand, but it stopped while still thinking and told nothing: say so.
+              if (chatMode === "game" && stoppedThinking)
+                sendSseEvent(reply, {
+                  type: "game_broken_turn",
+                  data: { chatId: input.chatId, kind: "wordless" },
+                });
               return {
                 savedMsg: anchoredMsg,
                 savedSwipeIndex:

@@ -6,6 +6,7 @@
 // from GM narration output.
 // Returns clean content + extracted commands.
 
+import { stripGameBranchDelimiters } from "./dice-branch.js";
 import { parseSkillCheckTagBody, readGmTagAttributes, type SkillCheckTag } from "./skill-check-tag.js";
 import {
   stripUnknownBracketTags,
@@ -15,7 +16,6 @@ import {
   stripEngineResultBlocks,
   renderOocNotes,
 } from "./game-narration-text.js";
-import { stripGameBranchDelimiters } from "./dice-branch.js";
 import { stripClockCommandTags } from "./clock-command-tag.js";
 import { stripSheetCommandTags } from "./sheet-command-tag.js";
 import { readResolvedInventoryTagBody, type ResolvedInventoryTag } from "./inventory-command-tag.js";

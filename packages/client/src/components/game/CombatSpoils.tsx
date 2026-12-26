@@ -17,25 +17,24 @@ export function CombatSpoils({ spoils }: { spoils?: DirectedCombatView["spoils"]
               <li key={one.name} className="flex-wrap">
                 <b>{one.name}</b>
                 <span>
-                  {one.fallen
-                    ? localizeUi("game.combat.spoils.fallen")
-                    : [
-                        one.xp > 0 ? localizeUi("game.combat.spoils.xp", { xp: one.xp }) : null,
-                        one.levelUps > 0 && !one.ups?.length
-                          ? localizeUi("game.combat.spoils.levelUp", { level: one.level })
-                          : null,
-                        one.tamed ? localizeUi("game.combat.spoils.tamed", { name: one.tamed }) : null,
-                        one.promotionReady ? localizeUi("game.combat.marinara.promotionReady") : null,
-                        one.hurt
-                          ? localizeUi("game.hurt.after", {
-                              what: localizeUi(`game.hurt.part.${one.hurt.part}`),
-                              count: one.hurt.days,
-                            })
-                          : null,
-                        one.stableFull ? localizeUi("game.combat.marinara.stableFull") : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                  {[
+                    one.fallen ? localizeUi("game.combat.spoils.fallen") : null,
+                    one.xp > 0 ? localizeUi("game.combat.spoils.xp", { xp: one.xp }) : null,
+                    one.levelUps > 0 && !one.ups?.length
+                      ? localizeUi("game.combat.spoils.levelUp", { level: one.level })
+                      : null,
+                    one.tamed ? localizeUi("game.combat.spoils.tamed", { name: one.tamed }) : null,
+                    one.promotionReady ? localizeUi("game.combat.marinara.promotionReady") : null,
+                    one.hurt
+                      ? localizeUi("game.hurt.after", {
+                          what: localizeUi(`game.hurt.part.${one.hurt.part}`),
+                          count: one.hurt.days,
+                        })
+                      : null,
+                    one.stableFull ? localizeUi("game.combat.marinara.stableFull") : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
                 {one.ups?.length ? (
                   <div className="w-full">

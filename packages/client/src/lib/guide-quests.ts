@@ -349,7 +349,7 @@ const DEEP: Partial<Record<GuideQuestGroupId, Row[]>> = {
     [
       "DR9",
       "Video clips in replies",
-      "roleplay/getting-started.md",
+      "roleplay/commands.md",
       "Video clips",
       "",
       "With [video: …] a character asks for a short clip of a key moment instead of a still picture, when the moment is about motion. Needs Illustrator with a video connection.",
@@ -387,7 +387,7 @@ const DEEP: Partial<Record<GuideQuestGroupId, Row[]>> = {
     [
       "DG3",
       "Game memory",
-      "agents/memory.md",
+      "agents/advanced-memory.md",
       "In Game Mode",
       "",
       "How Advanced Memory carries scenes across sessions, so a long campaign remembers its past.",
@@ -610,7 +610,7 @@ const DEEP: Partial<Record<GuideQuestGroupId, Row[]>> = {
     [
       "DL7",
       "Activation stats",
-      "configuration/features.md",
+      "settings/features.md",
       "Lorebook activation stats",
       "",
       "A switch that records which entries actually fired, so the lorebook editor can sort and filter by use. It finds dead entries that never trigger.",
@@ -736,7 +736,7 @@ const DEEP: Partial<Record<GuideQuestGroupId, Row[]>> = {
     [
       "DM1",
       "Whispers",
-      "roleplay/getting-started.md",
+      "roleplay/commands.md",
       "Whispers and secrets",
       "",
       '[whisper: character="name" text="…"] reaches only that character and the narrator. Reveal shows it to you without telling anyone else. You can whisper in your own messages too. For secrets, visions and asides.',
@@ -745,7 +745,7 @@ const DEEP: Partial<Record<GuideQuestGroupId, Row[]>> = {
     [
       "DM2",
       "Private notes",
-      "roleplay/getting-started.md",
+      "roleplay/commands.md",
       "Your private notes",
       "",
       '[notes: content="…"] reaches only the narrator. A note on one message stays private, or goes to one chosen character. For steering without the cast hearing.',
@@ -763,7 +763,7 @@ const DEEP: Partial<Record<GuideQuestGroupId, Row[]>> = {
     [
       "DM4",
       "Interruptions",
-      "roleplay/getting-started.md",
+      "roleplay/commands.md",
       "Character interruptions",
       "",
       '[interrupt: part="…"] lets a character cut off your last message mid-sentence. Restore original message undoes it.',
@@ -772,7 +772,7 @@ const DEEP: Partial<Record<GuideQuestGroupId, Row[]>> = {
     [
       "DM5",
       "HTML artifacts",
-      "roleplay/getting-started.md",
+      "roleplay/commands.md",
       "Artifacts on demand",
       "",
       '[html: prompt="…"] or /html makes an in-world object: a letter, a sign, a terminal. Each is its own model request (up to 3 per reply); the free Documents kinds are instant for plain pages.',
@@ -799,7 +799,7 @@ const DEEP: Partial<Record<GuideQuestGroupId, Row[]>> = {
     [
       "DM8",
       "Recover deleted messages",
-      "configuration/features.md",
+      "settings/features.md",
       "Recover deleted chat messages",
       "",
       "A switch that keeps deleted messages so you can bring them back.",

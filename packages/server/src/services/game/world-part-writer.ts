@@ -2,6 +2,7 @@
 // quests, what people know, or how the game opens. It is given the world as the maker has it, unsaved changes and all,
 // and what it writes is checked against that world, so every proposal can be added as it stands. Nothing is stored
 // here: the maker looks the proposals over and keeps the ones they like.
+import { isRecord } from "../../utils/large-json.js";
 import {
   STORY_MAX,
   WORLD_TOWN_BASES,
@@ -218,7 +219,6 @@ export function worldPartRepairPrompt(issues: string[]): string {
 }
 
 type Row = Record<string, unknown>;
-const isRow = (value: unknown): value is Row => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 /** Only the keys asked for, without the empty ones a model fills a shape out with. */
 function only(row: Row, keys: readonly string[]): Row {
   return Object.fromEntries(
@@ -235,8 +235,8 @@ function only(row: Row, keys: readonly string[]): Row {
   );
 }
 const listOf = (data: unknown, key: string): Row[] | null => {
-  const list = isRow(data) ? data[key] : null;
-  return Array.isArray(list) && list.length && list.every(isRow) ? (list as Row[]) : null;
+  const list = isRecord(data) ? data[key] : null;
+  return Array.isArray(list) && list.length && list.every(isRecord) ? (list as Row[]) : null;
 };
 
 /** The edit layer with something added, read and checked; the issues are the edit layer's own. */
@@ -355,7 +355,7 @@ function readPlaces(input: WorldPartInput, rows: Row[]): Read {
 }
 
 function readTown(input: WorldPartInput, data: unknown): Read {
-  const plan = isRow(data) && isRow(data.plan) ? data.plan : null;
+  const plan = isRecord(data) && isRecord(data.plan) ? data.plan : null;
   if (!plan || !input.place) return { ok: false, issues: ['Return {"plan": {...}}.'] };
   const written = only(plan, [
     "size",
@@ -405,20 +405,20 @@ function readQuests(input: WorldPartInput, rows: Row[]): Read {
     ]);
     const after = Array.isArray(row.after) ? row.after : row.after ? [row.after] : [];
     const follows = (each: unknown) => {
-      const id = String(isRow(each) ? each.quest : each);
+      const id = String(isRecord(each) ? each.quest : each);
       const quest = renamed.get(id) ?? id;
-      return isRow(each) && each.is !== undefined ? { ...only(each, ["is", "outcome"]), quest } : quest;
+      return isRecord(each) && each.is !== undefined ? { ...only(each, ["is", "outcome"]), quest } : quest;
     };
     // One way or a list of them, each written either as the trigger itself or with it under "on".
-    const fails = (Array.isArray(row.fails) ? row.fails : [row.fails]).filter(isRow).map((way) => ({
-      on: isRow(way.on) ? way.on : only(way, ["on", "place", "person", "outcome", "fight"]),
+    const fails = (Array.isArray(row.fails) ? row.fails : [row.fails]).filter(isRecord).map((way) => ({
+      on: isRecord(way.on) ? way.on : only(way, ["on", "place", "person", "outcome", "fight"]),
       ...only(way, ["tell"]),
     }));
     return {
       id: ids[at],
       ...quest,
       ...(after.length ? { after: after.map(follows) } : {}),
-      steps: (Array.isArray(row.steps) ? row.steps.filter(isRow) : []).map((step) =>
+      steps: (Array.isArray(row.steps) ? row.steps.filter(isRecord) : []).map((step) =>
         only(step, ["text", "done", "tell", "limit", "optional", "together", "times"]),
       ),
       ...(fails.length ? { fails } : {}),
@@ -442,7 +442,7 @@ function readKnowledge(input: WorldPartInput, rows: Row[]): Read {
 }
 
 function readOpening(input: WorldPartInput, data: unknown): Read {
-  const text = isRow(data) && isRow(data.intro) ? data.intro.text : null;
+  const text = isRecord(data) && isRecord(data.intro) ? data.intro.text : null;
   if (typeof text !== "string" || !text.trim()) return { ok: false, issues: ['Return {"intro": {"text": "..."}}.'] };
   const checked = checkStoryScript(input.game, {
     ...blankStory,

@@ -739,6 +739,7 @@ export function GameInput({
             !!queuedDice ||
             !!pendingMoveLabel ||
             canSubmitSpatialMove,
+          crowded: speechToTextEnabled,
           inline,
           layout: "game",
         })}
