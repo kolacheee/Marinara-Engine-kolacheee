@@ -18962,6 +18962,7 @@
   "ui.dice.animatedskillcheckresult.messy": "Messy critical",
   "ui.dice.animatedskillcheckresult.noDice": "{{value}} vs {{dc}} (no dice)",
   "ui.dice.animatedskillcheckresult.noSymbols": "No net symbols",
+  "ui.dice.animatedskillcheckresult.opposed": "Against {{who}}: rolled {{rolled}}",
   "ui.dice.animatedskillcheckresult.plotBlank": "{{label}} showed {{face}}: blank",
   "ui.dice.animatedskillcheckresult.plotBlankBonus": "{{label}} showed {{face}} ({{bonus}})",
   "ui.dice.animatedskillcheckresult.plotComplication": "{{label}} showed {{face}}: a complication",

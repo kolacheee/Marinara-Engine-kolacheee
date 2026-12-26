@@ -271,6 +271,8 @@ Call of Cthulhu, GURPS and an old-school thief's percentages roll against a numb
 - `push`: optional, Capability API 1.885. A failed roll may be made once more: the Game Master writes the same check with `push="true"`, the Engine finds the failed roll in the previous reply, throws all of it again and marks the record as pushed. Without a `difficulty=` it stands against what it stood against before. A success, a save and a roll already pushed are refused. `text` (up to 200 characters) tells the Game Master what pushing means here.
 - `outcomes` may read `by: "fraction"` on an `at-most` roll: each band's `atLeast` divides the target, and a roll at or under that share lands in the band. The `margin` (how far under the target) and `total` measures work too.
 
+**Somebody rolls against it (Capability API 1.885).** On a `dice-sum`, `dice-pool` or `roll-against` ruleset the Game Master may write `opposed="Night watchman: Perception 3"` in place of a difficulty. The Engine throws for the other side in the ruleset's own dice: a party member with their own sheet, anybody else with the number written. A summed check has to reach their total, a pool needs one success more than theirs, and against a number the better outcome band wins, then the higher number (without `fraction` bands, the wider margin). The record keeps what they rolled as `opposedGot`. Nothing in the ruleset file turns it on.
+
 ### `symbol-pool`: throw narrative dice and read the symbols
 
 Genesys builds a pool from a characteristic and a skill rank, then adds opposing dice. Faces carry success, advantage, triumph, failure, threat and despair instead of numbers. Capability API 1.141.

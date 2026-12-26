@@ -282,6 +282,9 @@ export interface SkillCheckRequest {
     /** Asked for with no difficulty, against a number (1.885): it stands against `dc`, as it did before. */
     asBefore?: boolean;
   };
+  /** `opposed=` (1.885): who rolls against it, as written, and what they rolled once that is thrown. */
+  opposed?: string;
+  opposition?: RulesetOpposition;
   /** `spend=`: what the player said they were spending on this check, where the ruleset offers
    *  such a purchase. The Engine decides what it costs and what it buys. */
   spend?: { pool: string; amount: number };
@@ -903,6 +906,9 @@ function rulesetSpendCap(
 export function readRulesetDifficulty(request: SkillCheckRequest, definition?: RulesetDefinition): SkillCheckRequest {
   if (request.dc !== undefined || !definition) return request;
   const step = rulesetDifficultyStep(definition, request.difficulty);
+  // What somebody rolls against it (1.885) is thrown with the check; until then any number the check may have stands here.
+  if (!step && request.opposed && rulesetOpposesChecks(definition))
+    return { ...request, dc: definition.resolution.kind === "roll-against" ? 0 : 1 };
   return step ? { ...request, dc: rulesetDifficultyStepDc(step) } : request;
 }
 
@@ -1151,12 +1157,98 @@ export function diceAsk(tag: SkillCheckTag | SkillCheckRequest) {
     ...(tag.hunger != null ? { hunger: tag.hunger } : {}),
     ...(tag.gear != null ? { gear: tag.gear } : {}),
     ...(tag.push ? { push: true } : {}),
+    ...(tag.opposed ? { opposed: tag.opposed } : {}),
   };
 }
 
 /** The card a `who=` names in this game, the player's own where it names nobody (1.826's push). */
 export function rulesetRollerOf(ruleset: SkillCheckRulesetContext): (who: string | undefined) => string {
   return (who) => (who?.trim() ? rulesetNamedKey(ruleset, who) : (ruleset.playerKey ?? ""));
+}
+
+/** Whether somebody can roll against a check of this ruleset (1.885): dice added up, successes counted or a number rolled
+ *  against. Dice of symbols have the other side in the throw already. */
+export function rulesetOpposesChecks(definition: RulesetDefinition | undefined): boolean {
+  const kind = definition?.resolution.kind;
+  return kind === "dice-sum" || kind === "dice-pool" || kind === "roll-against";
+}
+
+/** What the other side of an opposed check rolled (1.885). */
+export interface RulesetOpposition {
+  said: string;
+  got: string;
+  /** What the check has to reach; absent against a number, where the better of the two rolls wins. */
+  dc?: number;
+  against?: { success: boolean; band: number; target: number; margin: number };
+}
+
+/** How good a roll against a number is: its band, 0 the best, and how far on the right side it fell. */
+function againstRank(
+  definition: RulesetDefinition,
+  roll: { outcome?: string; success: boolean; total: number; target: number },
+) {
+  const { resolution } = definition;
+  const tiers = resolution.outcomes?.by === "fraction" ? resolution.outcomes.tiers : undefined;
+  const band = tiers ? tiers.findIndex((tier) => tier.label === roll.outcome) : 0;
+  const under = resolution.kind === "roll-against" && resolution.against === "at-most";
+  return {
+    success: roll.success,
+    band: band < 0 ? 99 : band,
+    target: roll.target,
+    margin: under ? roll.target - roll.total : roll.total - roll.target,
+  };
+}
+
+/** Throws the other side of `opposed="Night watchman: Perception 3"`: a party member on their own sheet, anybody else
+ *  with the number written, in the ruleset's own dice. Undefined where it names no number and nobody of the party. */
+export function rollRulesetOpposition(
+  ruleset: SkillCheckRulesetContext,
+  definition: RulesetDefinition,
+  said: string,
+  rollDie: (sides: number) => number = rollDieSecurely,
+): RulesetOpposition | undefined {
+  const { resolution } = definition;
+  const [, name = "", skill = "", number] = /^(?:([^:]*):)?\s*(.*?)\s*([+-]?\d+)?\s*%?$/u.exec(said.trim()) ?? [];
+  const known = name.trim() && ruleset.sheets.has(rulesetNamedKey(ruleset, name));
+  const target = known ? rulesetCheckTargetFor(ruleset, skill, name) : null;
+  const value = target
+    ? rulesetCheckModifierFor(ruleset, skill, name) +
+      rulesetCheckPenaltyFor(ruleset, name) +
+      rulesetCheckAdjustFor(ruleset, skill, name)
+    : number === undefined
+      ? undefined
+      : Math.max(-100, Math.min(1000, Number(number)));
+  if (value === undefined) return undefined;
+  const input = { modifier: value, isSave: false };
+  if (resolution.kind === "dice-sum") {
+    const { total } = rollDiceSumCheck(definition, { ...input, dc: 0 }, rollDie);
+    return { said, got: String(total), dc: total };
+  }
+  if (resolution.kind === "dice-pool") {
+    const { total } = rollDicePoolCheck(definition, { ...input, required: 1 }, rollDie);
+    // one success more than theirs: what both have cancels out
+    return { said, got: String(total), dc: total + 1 };
+  }
+  if (resolution.kind !== "roll-against") return undefined;
+  const roll = rollAgainstCheck(definition, { ...input, dc: 0 }, rollDie);
+  return {
+    said,
+    got: `${roll.total}${roll.outcome ? ` (${roll.outcome})` : ` against ${roll.target}`}`,
+    against: againstRank(definition, roll),
+  };
+}
+
+/** Whether the one who acts wins an opposed roll against numbers: the better band, then the higher number; without bands
+ *  the wider margin. Where bands say both failed, nobody won. */
+function againstWins(
+  definition: RulesetDefinition,
+  own: RulesetOpposition["against"],
+  theirs: RulesetOpposition["against"],
+) {
+  if (!own || !theirs) return false;
+  if (definition.resolution.outcomes?.by !== "fraction") return own.margin > theirs.margin;
+  if (own.success !== theirs.success) return own.success;
+  return own.success && (own.band !== theirs.band ? own.band < theirs.band : own.target > theirs.target);
 }
 
 /** Whether a ruleset lets any of its checks be pushed (1.826; against a number, 1.885): its own dice, or a check's
@@ -1287,7 +1379,13 @@ function resolveRulesetSkillCheck(
   // A roll made again against a number (1.885) that names no step stands against what it did before.
   const again = resolution.kind === "roll-against" && target?.type !== "save" ? request.pushOf : undefined;
   const asBefore = again?.asBefore ? again.dc : undefined;
-  const askedDc = request.dc ?? (step ? rulesetDifficultyStepDc(step) : undefined);
+  // Somebody rolls against it (1.885): what they roll is the difficulty.
+  const opposition =
+    request.opposition ??
+    (request.opposed && rulesetOpposesChecks(definition)
+      ? rollRulesetOpposition(ruleset, definition, request.opposed)
+      : undefined);
+  const askedDc = opposition?.dc ?? request.dc ?? (step ? rulesetDifficultyStepDc(step) : undefined);
   // What having no training does to this check, when it does anything: nothing to roll at all, or
   // a pool's per-die target one step higher. A number the ruleset adds is already in the sheet's.
   const untrained = rulesetUntrainedFor(ruleset, request);
@@ -1496,6 +1594,7 @@ function resolveRulesetSkillCheck(
     : undefined;
   const applied = {
     ...(swapped ? { withAbility: swapped } : {}),
+    ...(opposition ? { opposed: { said: opposition.said, got: opposition.got } } : {}),
     // What it was made for (1.752), kept on the record so a reload reads the same changes.
     ...(target?.purpose ? { purpose: target.purpose } : {}),
     // Said even on a summed check, where it is also inside `modifier`: "-2 because you are Wounded"
@@ -1621,6 +1720,7 @@ function resolveRulesetSkillCheck(
       rollDie,
     );
     const { target: aimed, against, tens, ...roll } = rolled;
+    const won = againstWins(definition, againstRank(definition, { ...roll, target: aimed }), opposition?.against);
     // What the better results needed, for the card: half and a fifth of the number in Call of Cthulhu.
     const better =
       against === "at-most" && !divide && resolution.outcomes?.by === "fraction"
@@ -1640,6 +1740,8 @@ function resolveRulesetSkillCheck(
       modifier: 0,
       resolution: "sum",
       ...roll,
+      // Beaten, it keeps no band of its own: what the other side rolled says why.
+      ...(opposition?.against ? { success: won, ...(won === roll.success ? {} : { outcome: undefined }) } : {}),
       against,
       ...(better ? { better } : {}),
       ...(tens ? { tens } : {}),
@@ -1778,6 +1880,9 @@ function resolveRulesetCheckAndSheet(
   const key = rulesetRollerKey(ruleset, request.who);
   const build = key ? ruleset.builds.get(key) : undefined;
   const { marks, buys: sold } = definition.resolution;
+  // The other side of an opposed check (1.885) rolls once, however often this side's dice are thrown again.
+  if (request.opposed && !request.opposition && rulesetOpposesChecks(definition))
+    request = { ...request, opposition: rollRulesetOpposition(ruleset, definition, request.opposed) };
   if (!onSpend || !key || !build || !(marks || sold || definition.sheet.improves))
     return resolveRulesetSkillCheck(ruleset, request, rollD20, onSpend, issued);
   let live: RulesetLiveState = ruleset.live[key] ?? {};
@@ -1841,6 +1946,8 @@ function resolveRulesetCheckAndSheet(
   for (const buy of buys) {
     if (result.success || result.automatic) break;
     if (buy.bonus !== undefined) {
+      // (a better number does not beat what the other side rolled against theirs)
+      if (request.opposition?.against) continue;
       const up = rulesetRollBoughtUp(definition, result, buy.bonus, buy.most);
       const paid = up && move(buy, buy.cost * up.times, true);
       if (!up || paid === null) continue;
@@ -2032,6 +2139,9 @@ export function resolveRulesetGroupCheck(
   rollD20?: () => number,
 ): RulesetGroupCheck {
   const { preRolledD20: _die, spend: _spend, ...shared } = request;
+  // The one they sneak past rolls once against them all.
+  if (shared.opposed && context.ruleset && rulesetOpposesChecks(context.ruleset.definition))
+    shared.opposition = rollRulesetOpposition(context.ruleset, context.ruleset.definition, shared.opposed);
   const results: SkillCheckResult[] = [];
   const untrained: string[] = [];
   for (const member of members) {
@@ -2217,7 +2327,8 @@ function claimsRulesetDice(tag: SkillCheckTag): boolean {
     tag.gear !== undefined ||
     !!tag.push ||
     result.groups !== undefined ||
-    result.pushed !== undefined
+    result.pushed !== undefined ||
+    !!tag.opposed
   );
 }
 

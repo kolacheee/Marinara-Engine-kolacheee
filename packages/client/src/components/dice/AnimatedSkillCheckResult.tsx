@@ -341,6 +341,16 @@ export function AnimatedSkillCheckResult({
           </span>
         </div>
       )}
+      {result.opposed && (
+        <div className="skill-check-roll-meta">
+          <span>
+            {localizeUi("ui.dice.animatedskillcheckresult.opposed", {
+              who: result.opposed.said,
+              rolled: result.opposed.got,
+            })}
+          </span>
+        </div>
+      )}
       {/* A roll read against the sheet's number (1.139): the card's DC is the number it had to stay under. */}
       {result.against && (
         <div className="skill-check-roll-meta">

@@ -126,6 +126,7 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
         ? ` A pushed roll${result.success ? "." : ": what was announced happens now."}`
         : ` Pushed: ${result.pushed} ${result.pushed === 1 ? "die" : "dice"} thrown again.`
       : "";
+  const opposed = result.opposed ? ` Against ${result.opposed.said}, who rolled ${result.opposed.got}.` : "";
   // The plot die (1.822): its face and what the face carried.
   // "blank" only for a face that carried neither a symbol nor a bonus; one that gave a bonus is what it gave.
   const plotFace = result.plotFace
@@ -144,7 +145,7 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
   const shift = result.shift
     ? ` Moved ${Math.abs(result.shift)} ${Math.abs(result.shift) === 1 ? "band" : "bands"} ${result.shift > 0 ? "better" : "worse"}.`
     : "";
-  return `${result.skill} check (${needed}): ${arithmetic}. ${getSkillCheckOutcomeLabel(result)}.${complication}${unmodified}${exact}${highest}${dark}${result.darkOutcome === "light" ? " Only light dice decide the outcome." : ""}${duality}${hunger}${groups}${pushed}${plot}${shift}`;
+  return `${result.skill} check (${needed}): ${arithmetic}. ${getSkillCheckOutcomeLabel(result)}.${complication}${unmodified}${exact}${highest}${dark}${result.darkOutcome === "light" ? " Only light dice decide the outcome." : ""}${duality}${hunger}${groups}${pushed}${opposed}${plot}${shift}`;
 }
 
 function serializeSkillCheckAttribute(value: string): string {
@@ -280,6 +281,9 @@ export interface SkillCheckTagExtras {
   push?: boolean;
   groups?: { label: string; dice: number; banes?: number }[];
   pushed?: number;
+  /** `opposed="Night watchman: Perception 3"` (1.885), the ask; with `opposedGot="14"`, the record. */
+  opposed?: string;
+  opposedGot?: string;
 }
 
 /** A name in `from=`: no brackets, which would end the tag, and no semicolons, which part the names. */
@@ -400,6 +404,8 @@ function serializeSkillCheckExtras(extras: SkillCheckTagExtras | undefined): str
   }
   if (extras.pushed != null && Number.isInteger(extras.pushed) && extras.pushed >= 0)
     parts.push(`pushed="${extras.pushed}"`);
+  if (extras.opposed) parts.push(`opposed="${fromSaid(extras.opposed)}"`);
+  if (extras.opposed && extras.opposedGot) parts.push(`opposedGot="${fromSaid(extras.opposedGot)}"`);
   if (extras.plot) parts.push(`plot="true"`);
   if (extras.plotFace != null && Number.isInteger(extras.plotFace) && extras.plotFace > 0) {
     parts.push(`plotFace="${extras.plotFace}"`);
@@ -504,6 +510,7 @@ export function serializeResolvedSkillCheckTag(result: SkillCheckResult, extras?
       : {}),
     ...(result.groups?.length ? { groups: result.groups } : {}),
     ...(result.pushed !== undefined ? { pushed: result.pushed } : {}),
+    ...(result.opposed ? { opposed: result.opposed.said, opposedGot: result.opposed.got } : {}),
     ...(result.dark
       ? {
           dark: result.dark,

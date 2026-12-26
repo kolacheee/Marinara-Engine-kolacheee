@@ -131,6 +131,8 @@ export interface SkillCheckTag {
    *  Carried, never judged, as `plot` is. */
   gear?: number;
   push?: boolean;
+  /** `opposed="Night watchman: Perception 3"` (1.885): who rolls against it. Carried, never judged, as `plot` is. */
+  opposed?: string;
   /**
    * `spend="willpower:1"` as the GM wrote it, read into a pool name and a whole number of points.
    *
@@ -456,7 +458,9 @@ export function parseSkillCheckTagBody(body: string): SkillCheckTag | null {
   const difficulty = values.get("difficulty")?.trim().slice(0, 80);
   // A push (1.826) may name no difficulty at all: it is the one of the roll it pushes.
   const pushAsk = values.get("push")?.trim().toLowerCase() === "true";
-  if (!skill || (Number.isNaN(dc) && !difficulty && !pushAsk)) return null;
+  // Nor may one somebody rolls against (1.885): their roll is the difficulty.
+  const opposed = values.get("opposed")?.trim().slice(0, 160);
+  if (!skill || (Number.isNaN(dc) && !difficulty && !pushAsk && !opposed)) return null;
 
   const tag: SkillCheckTag = { skill, ...(Number.isNaN(dc) ? {} : { dc }), ...(difficulty ? { difficulty } : {}) };
   const modeValue = values.get("mode")?.trim().toLowerCase();
@@ -529,6 +533,7 @@ export function parseSkillCheckTagBody(body: string): SkillCheckTag | null {
   const gearValue = values.get("gear")?.trim();
   if (gearValue && Number.isInteger(Number(gearValue)) && Number(gearValue) >= 0) tag.gear = Number(gearValue);
   if (values.get("push")?.trim().toLowerCase() === "true") tag.push = true;
+  if (opposed) tag.opposed = opposed;
   const shiftValue = values.get("shift")?.trim();
   if (shiftValue && Number.isInteger(Number(shiftValue)) && Number(shiftValue) !== 0)
     tag.shift = Math.max(-3, Math.min(3, Number(shiftValue)));
@@ -903,6 +908,9 @@ export function parseSkillCheckTagBody(body: string): SkillCheckTag | null {
     pushedCount >= 0 &&
     pushedCount <= rolls.length
       ? { pushed: pushedCount }
+      : {}),
+    ...(opposed && values.get("opposedgot")?.trim()
+      ? { opposed: { said: opposed, got: values.get("opposedgot")!.trim().slice(0, 80) } }
       : {}),
   };
 

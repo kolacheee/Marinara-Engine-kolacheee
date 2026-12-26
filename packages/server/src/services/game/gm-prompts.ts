@@ -1129,7 +1129,12 @@ function renderRulesetKindCheckLine(
     ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. That is the one doing it, whose player wrote that action. A who that could be several party members is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
     : `Add who="Character Name" to roll for a party member; without it the player is checked. A who that could be several party members is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
   // Every ruleset has a ladder, so every ruleset can be asked for a step by name.
-  const difficultyClause = `Or name a step with difficulty="Label" in place of dc.`;
+  // Somebody who rolls against it, where this kind of dice can have two sides (1.885).
+  const opposedClause = `When somebody works against it (sneaking past a guard, a lie to a sharp listener, a race, a contest), write opposed="Name: Skill N" in place of the difficulty, N being how good they are at it on this ruleset's own scale; the engine rolls for both and says who won. Another party member needs no N. Never roll for the other side yourself.`;
+  const stepClause = `Or name a step with difficulty="Label" in place of dc.`;
+  const difficultyClause = ["dice-sum", "dice-pool"].includes(ruleset.resolution.kind)
+    ? `${stepClause} ${opposedClause}`
+    : stepClause;
   // What having no training does, named by the section that says it or the skill or save that says
   // its own, so the Game Master asks for checks a character can actually make.
   const untrainedWords = (rule: import("@marinara-engine/shared").RulesetUntrained): string =>
@@ -1279,7 +1284,7 @@ function renderRulesetKindCheckLine(
       `Difficulty: ${ladder}.`,
       // The step's own target only means something where a step names one.
       difficultyLadder.some((step) => step.target !== undefined)
-        ? `${difficultyClause} A step's target is the one the check counts with unless you add threshold.`
+        ? `${stepClause} A step's target is the one the check counts with unless you add threshold. ${opposedClause}`
         : difficultyClause,
       whoClause,
       // Both are offered only where this ruleset declares them, so the prompt never teaches an
@@ -1512,6 +1517,7 @@ function renderRulesetKindCheckLine(
       `- [skill_check: skill="Name" difficulty="Step"] - ${ruleset.gm.checkGuidance}`,
       `The engine rolls ${dice.count}d${dice.sides} and succeeds ${way} the character's number from the sheet. Steps: ${steps}.`,
       `Name the step with difficulty=; dc="N" moves the number by N (for a hard or easy situation), and dc="0" leaves it. The record's dc is the number the roll was read against.`,
+      opposedClause,
       whoClause,
       ...(criticalSuccess ? [`Critical success: ${criticalWords(criticalSuccess)}.`] : []),
       ...(criticalFailure ? [`Critical failure: ${criticalWords(criticalFailure)}.`] : []),

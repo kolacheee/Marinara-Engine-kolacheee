@@ -345,6 +345,25 @@ try {
     assert.match(reminder, /Extreme success \(at most the target divided by 5, success\)/);
     assert.match(reminder, /bonus="\+N" for bonus dice/);
 
+    // Somebody rolls against it (1.885): both roll their own number, and the better result wins.
+    const seen = new Set<string>();
+    for (let times = 0; times < 200; times++) {
+      const met = await resolveSkillCheckTagsInContent(
+        '[skill_check: skill="Sneak" opposed="Night watchman: Perception 40"]',
+        { loadContext: async () => context as any, rulesetPinned: true },
+      );
+      const one = met.results![0]!;
+      assert.deepEqual([one.dc, one.opposed?.said], [60, "Night watchman: Perception 40"]);
+      const theirs = Number.parseInt(one.opposed!.got, 10);
+      if (one.total > 60) assert.equal(one.success, false, "a failed roll never wins");
+      else if (theirs > 40) assert.equal(one.success, true, "against a failed one it does");
+      seen.add(`${one.total <= 60} ${one.success}`);
+      const saved = parseSkillCheckTagBody(/\[skill_check:([^\]]*)\]/u.exec(met.content)![1]!)!.resolvedResult!;
+      assert.deepEqual([saved.opposed, saved.success], [one.opposed, one.success], "the record keeps it");
+      assert.match(formatSkillCheckResultSummary(saved), /Against Night watchman: Perception 40, who rolled \d+/);
+    }
+    assert.ok(seen.has("true false"), "a roll under the number can still be beaten");
+
     const manifest = (minor: number) => ({
       schemaVersion: 2,
       capabilityApi: { major: 1, minor },

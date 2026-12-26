@@ -349,6 +349,15 @@ try {
     assert.equal(declined.results?.length ?? 0, 0);
     assert.match(declined.content, /reason="not-pushable"/);
     assert.deepEqual([declined.resolved, declined.notPushable], [0, 1]);
+    // Somebody rolls against it (1.885): their successes are thrown, and one more than theirs is needed.
+    const met = await resolveSkillCheckTagsInContent('[skill_check: skill="Wrestle" opposed="Dockhand: Wrestle 5"]', {
+      loadContext: async () => context as any,
+      rulesetPinned: true,
+    });
+    const met1 = met.results![0]!;
+    assert.equal(met1.dc, Number(met1.opposed!.got) + 1);
+    assert.equal(met1.success, met1.total >= met1.dc);
+    assert.match(met.content, /opposed="Dockhand: Wrestle 5" opposedGot="\d+"/);
     // One roll is pushed once, however many pushes of it one reply writes.
     const doubled = await resolveSkillCheckTagsInContent(
       '[skill_check: skill="Wrestle" dc="1" push="true"] and again [skill_check: skill="Wrestle" dc="1" push="true"]',
