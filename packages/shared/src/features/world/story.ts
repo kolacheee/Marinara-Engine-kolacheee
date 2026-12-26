@@ -191,6 +191,9 @@ const action = z.union([
   act({ fight: id }),
   /** Puts the party at a place of the world, by id (Capability API 1.343). */
   act({ move: z.string().min(1).max(120) }),
+  /** Opens a place outside the towns that was closed or hidden, by id (Capability API 1.882): the same as the
+   *  Game Master's own reveal, without waiting for it. */
+  act({ open: z.string().min(1).max(120) }),
   /** Ends the game with one of the script's endings (Capability API 1.343). */
   act({ ending: id }),
   /** Cues one of its Experience's tracks over the place's music, or (null) hands back to the place's
@@ -946,6 +949,8 @@ export function checkStoryScript(
       } else if ("move" in action) {
         placeOk(action.move, where);
         if (event.repeat && when.on === "arrive") issues.push(`${where}: it moves the party, every time it arrives.`);
+      } else if ("open" in action) {
+        placeOk(action.open, where);
       } else if ("give" in action) {
         if (storyGiveItems(action.give).some((item) => !item.trim())) issues.push(`${where}: give needs an item.`);
       } else if ("world" in action) {
@@ -1334,6 +1339,7 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
   const story = storyAsPlayed(written);
+  if (written.events.some((event) => event.do.some((action) => "open" in action))) return 882;
   if (written.quests.length || written.companions.length) return 879;
   const acts = story.events.some((event) =>
     event.do.some((action) => "give" in action || "move" in action || "fight" in action || "ending" in action),
@@ -1908,6 +1914,9 @@ function storyActionTags(
     } else if ("move" in action) {
       const place = game.world.places.find((each) => each.id === action.move);
       if (place) tags.push(`[place: name="${place.name.replace(/["[\]]/g, "")}"]`);
+    } else if ("open" in action) {
+      const place = game.world.places.find((each) => each.id === action.open);
+      if (place) tags.push(`[map: reveal name="${place.name.replace(/["[\]]/g, "")}"]`);
     } else if ("fight" in action) {
       tags.push("[state: combat]");
     } else if ("recruit" in action || "dismiss" in action) {
@@ -2352,6 +2361,9 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         goTo(action.move, now);
         const place = game.world.places.find((each) => each.id === action.move);
         if (place) tells.push(`The story has taken the party to ${place.name}. Tell how they come to be there.`);
+      } else if ("open" in action && byEngine) {
+        const place = game.world.places.find((each) => each.id === action.open);
+        if (place) tells.push(`${place.name} is open to the party now, and on its map. Let them learn of it.`);
       } else if ("fight" in action && byEngine) {
         // A fight the Game Master's own trip started is in its reply already (`[state: combat]`), and
         // fought by the time its trip is delivered: it is not told as starting again.

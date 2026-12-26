@@ -5,6 +5,8 @@
 import { worldFigurePeoples } from "@marinara-engine/shared";
 
 export interface FigureLook {
+  /** Nobody a human figure can stand for, by their maker's word (a dragon, a voice): none is drawn. */
+  none?: boolean;
   /** The colours of the group they serve (shared group-colors.ts); a mark is only a sash. */
   colours?: { main: string; second: string; mark?: boolean; full?: boolean };
   /** The colours the player gave this one's own gear, by the figure's slots. */
@@ -439,9 +441,10 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   );
   if (age ? age < 13 : /\b(?:little|young) (?:child|boy|girl)\b|\bchild of\b/.test(said)) look.kid = true;
   if (
-    age
+    age && (age < 45 || age >= 60)
       ? age >= 60
-      : /\b(?:elderly|old (?:man|woman)|old (?:[\w'-]+ )?(?:master|joiner|smith|miller|teacher|carpenter|mason|ferryman|merchant|trader|weaver|baker|cook|innkeeper|guard|servant|fisherman|hunter|butler)|(?<!middle-)aged|white-haired|grizzled|(?:an|the) old(?:er)? (?:lady|gentleman|scholar|monk|nun|priest|master|soldier|sailor|widow|widower|healer|farmer|fisherman|crone|hermit)|(?:sixties|seventies|eighties|nineties)|(?:sixty|seventy|eighty|ninety)(?:-\w+)?(?! (?:miles|gold|coins?|paces|feet|yards|silver|copper|steps)))\b/.test(
+      : // (between them the words may still say it: "59 years old, aged by illness")
+        /\b(?:elderly|old (?:man|woman)|old (?:[\w'-]+ )?(?:master|joiner|smith|miller|teacher|carpenter|mason|ferryman|merchant|trader|weaver|baker|cook|innkeeper|guard|servant|fisherman|hunter|butler)|(?<!middle-)aged|white-haired|grizzled|(?:an|the) old(?:er)? (?:lady|gentleman|scholar|monk|nun|priest|master|soldier|sailor|widow|widower|healer|farmer|fisherman|crone|hermit)|(?:sixties|seventies|eighties|nineties)|(?:sixty|seventy|eighty|ninety)(?:-\w+)?(?! (?:miles|gold|coins?|paces|feet|yards|silver|copper|steps)))\b/.test(
           said,
         ) || /^\s*old\b/.test(text)
   )
@@ -467,8 +470,10 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     )
   )
     look.build = "wide";
-  else if (/\b(?:curvy|curvaceous|voluptuous|hourglass|full-figured)\b/.test(said)) look.build = "curvy";
-  else if (/\b(?:slim|slender|slight|lean|thin|skinny|wiry|lanky|petite|willowy)\b/.test(said)) look.build = "slim";
+  else if (/\b(?:curvy|curvaceous|voluptuous|hourglass (?:figure|shape)|full-figured)\b/.test(said))
+    look.build = "curvy";
+  else if (/\b(?:slim|slender|slight|lean|gaunt|thin|skinny|wiry|lanky|petite|willowy)\b/.test(said))
+    look.build = "slim";
   if (/\b(?:lanky|towering|tall(?! (?:[\w-]+ ){0,2}(?:boots|hat|staff|mohawk|collar|shield)\b))\b/.test(said))
     look.height = "tall";
   else if (
@@ -487,7 +492,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
 
   const hairClauses = clauses.filter(
     (clause) =>
-      /\b(?:hair|haired|bald\w*|braids?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:cropped|shorn) head|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
+      /\b(?:hair|haired|bald\w*|braids?|plaits?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:cropped|shorn) head|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
         clause,
       ) || DREADS.test(clause),
   );
@@ -508,7 +513,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
       ? "#a5522c"
       : (coloured(
           hairClauses,
-          /\bhair(?:ed)?\b|\bbraids?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk(?:ed)?\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b|(?<=\bsides\b.*)\btop\b/,
+          /\bhair(?:ed)?\b|\bbraids?\b|\bplaits?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk(?:ed)?\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b|(?<=\bsides\b.*)\btop\b/,
           HAIR,
         ) ?? HAIR.find(([words]) => words.test(listed.join(" , ")))?.[1]);
   }

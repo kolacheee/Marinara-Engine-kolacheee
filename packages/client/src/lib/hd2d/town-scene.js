@@ -17,6 +17,7 @@ import { venueOf, planVenue, fitStations } from './venues.js';
 import { venueFront } from './venue-fronts.js';
 import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
 import { mergeStill } from './merge-static.js';
+import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, MODERN_KITS } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
@@ -284,6 +285,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
   if (LAKE) GT.beach = 'path';
   if (XK) Object.assign(GT, XK.gt);
+  if (S.stilts) for (const k of ['main', 'road', 'street', 'alley', 'lane', 'lot', 'square', 'bld', 'court']) GT[k] = 'floor_wood';   // walks of planks from house to house
   const XG = XK ? XK.ground(day) : {};   // a lake's shore is shingle and gravel, not sand
   const TEXF = { sand: 'snow', field: 'dirt', riser: 'ashlar' };   // ground kinds that reuse a texture under a tint
   const byTex = {};
@@ -324,6 +326,16 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
   for (const t of Object.keys(byTex)) delete byTex[t];   // merged above; the loose squares held another 32 MB
+  // a town on stilts stands in a marsh: reeds along its walks and lily pads on the still water between them
+  if (S.stilts) { const M = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), R3 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+    const dry = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].some(([dx, dy]) => !WATERK.has(at(x + dx, y + dy))), reeds = [], pads = [];
+    for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (at(x, y) !== 'sea') continue; const n = (x + 40) * 971 + (y + 40) * 13, by = dry(x, y);
+      if (R3(n) < (by ? .3 : .09)) for (let i = 0; i < 9; i++) reeds.push([x + .5 + (R3(n + i * 3 + 1) - .5) * .8, y + .5 + (R3(n + i * 3 + 2) - .5) * .8, .55 + R3(n + i * 3 + 3) * .75, R3(n + i * 5)]);
+      else if (!snow && R3(n + 7) < .16) for (let i = 0; i < 3; i++) pads.push([x + R3(n + i * 3 + 21), y + R3(n + i * 3 + 22), .16 + R3(n + i * 3 + 23) * .16, R3(n + i)]); }
+    const lay = (geo, list, cols, put) => { if (!list.length) return; const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), list.length), c = new THREE.Color();
+      list.forEach((e, i) => { put(e); m.setMatrixAt(i, M); m.setColorAt(i, c.set(cols[Math.floor(e[3] * cols.length)])); }); m.castShadow = geo.type !== 'CircleGeometry'; m.receiveShadow = true; scene.add(m); };
+    lay(new THREE.ConeGeometry(.035, 1, 4), reeds, snow || autumn ? [0xb89a58, 0xa08048, 0xc8ac68, 0x8c7a44] : [0x6c8a3c, 0x7f9a48, 0x587a34, 0xa09a50], ([x, z, h, r]) => M.compose(V(x, -.35 + h / 2, z), Q4.setFromEuler(new THREE.Euler((r - .5) * .35, 0, (((r * 7) % 1) - .5) * .35)), V(1, h, 1)));
+    lay(new THREE.CircleGeometry(1, 9, .3, 5.7), pads, autumn ? [0x7a8a3a, 0x94823a, 0x5f7a38] : [0x4f8a48, 0x3f7a40, 0x6a9a4c], ([x, z, h, r]) => M.compose(V(x, -.33, z), Q4.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, r * 6.28)), V(h, h, 1))); }
   // banks: dressed stone where water meets land, timber under piers; the beach slopes in on its own
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (!WATERK.has(at(x, y))) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (WATERK.has(n) || n === 'beach') continue; const k = n === 'pier' || (LAKE && !spec.cpop) ? 'wood' : 'stone';
@@ -378,6 +390,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     cottage: { walls: ['plaster_white', 'plaster_cream', 'plaster_white', 'plaster_ochre'], ground: ['plaster'], roofs: ['roof_thatch', 'roof_thatch', 'roof_brown'], st: [1, 2], timber: .25 },
     miner: { walls: ['plaster_ochre', 'plaster_cream', 'plaster_white'], ground: ['plaster', 'ashlar'], roofs: ['roof_brown', 'roof_slate', 'roof_brown'], st: [1, 1], timber: .2 },
   };
+  // what a maker has the houses built of (spec.houses)
+  const BUILT = !XK && { thatch: { walls: ['plaster_white', 'plaster_cream', 'plaster_cream', 'plaster_ochre'], ground: ['plaster', 'plaster', 'ashlar'], roofs: ['roof_thatch', 'roof_thatch', 'roof_thatch', 'roof_thatch', 'roof_brown'], timber: .95 },
+    stone: { walls: ['ashlar', 'ashlar', 'plaster_white'], ground: ['ashlar'], roofs: ['roof_slate'], timber: .08 }, brick: { walls: ['brick', 'brick', 'brick', 'plaster_white'], ground: ['brick'], roofs: ['roof_terra', 'roof_terra', 'roof_brown'], timber: .2 } }[S.houses];
   const awn = new Set();   // street cells under a shop's awning or sign: no lamp posts there
   const shopSign = [['cloth_red', 0xb03a2a], ['cloth_teal', 0x2a8a8a], ['cloth_green', 0x6a9a50], ['cloth_ochre', 0xd0a040], ['cloth_linen', 0xe8e0d0]];
   // the town's chronicle (fork): what its past left: houses empty, plots burned, refugees camped, the dead buried; drawn over the plan,
@@ -426,7 +441,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const isInn = L === innLot, hj = .9 + r() * .2, fate = isInn ? '' : lotFate(L), owned = !!CH && (CH.owned || []).includes(L.plot ?? L.id);
     // a city quarter keeps its own walls, roofs and timber framing (its chief trade colours the shop signs); the poor and the rich keep theirs
     const sty0 = STY[L.dist], qk = P.nav && L.ward >= 0 ? P.nav.quarter(L.ward) : null;
-    const sty = qk ? { ...sty0, walls: L.dist === 'poor' || L.dist === 'cottage' ? sty0.walls : qk.walls, roofs: L.dist === 'poor' || L.dist === 'cottage' ? sty0.roofs : qk.roofs, ground: L.dist === 'rich' ? sty0.ground : qk.ground, timber: qk.timber } : sty0;
+    const sty = BUILT ? { ...sty0, ...BUILT, st: sty0.st } : qk ? { ...sty0, walls: L.dist === 'poor' || L.dist === 'cottage' ? sty0.walls : qk.walls, roofs: L.dist === 'poor' || L.dist === 'cottage' ? sty0.roofs : qk.roofs, ground: L.dist === 'rich' ? sty0.ground : qk.ground, timber: qk.timber } : sty0;
     // local frame: a along the front (0..W), d into the lot from the front (0..D), y up
     const W = (L.f === 'N' || L.f === 'S') ? L.w : L.d, D = (L.f === 'N' || L.f === 'S') ? L.d : L.w;
     const toW = (a, d) => { switch (L.f) { case 'S': return [L.x + a, L.y + L.d - d]; case 'N': return [L.x + L.w - a, L.y + d]; case 'E': return [L.x + L.w - d, L.y + L.d - a]; default: return [L.x + d, L.y + a]; } };
@@ -1159,7 +1174,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const clearAt = (x, z, rr) => WALKK.has(at(Math.floor(x), Math.floor(z))) && !awn.has(I(Math.floor(x), Math.floor(z))) && !solids.some((b) => x + rr > b[0] && x - rr < b[2] && z + rr > b[1] && z - rr < b[3]) && !P.gates.some((G) => Math.hypot(x - G.cx, z - G.cy) < 4.5) && Math.hypot(x - P.start[0] - .5, z - P.start[1] - .5) > 2;
   if (sq) for (const [x, z] of [[sq.x0 + 1.2, sq.y1 - .5], [sq.x1 - 1.2, sq.y1 - .6], [fx - 3, fz - 2.5], [sq.x1 - 1.2, sq.y0 + 1.5], [sq.x0 + 1.2, sq.y0 + 1.5]]) if (at(Math.floor(x), Math.floor(z)) === 'square' && clearAt(x, z, .6) && !inGh(x, z, 1)) lamp(x, z);
   // the middle of the square's own ground nearest the market
-  const midSq = [0, 0]; { let held = 0; if (S.feast || S.statue) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square' && Math.hypot(x - P.mx - 1, y - P.ey) < 12) { midSq[0] += x + .5; midSq[1] += y + .5; held++; }
+  const midSq = [0, 0]; { let held = 0; if (S.feast || S.fair || S.statue) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square' && Math.hypot(x - P.mx - 1, y - P.ey) < 12) { midSq[0] += x + .5; midSq[1] += y + .5; held++; }
     if (held) { midSq[0] /= held; midSq[1] /= held; } }
   // a statue to the party, where it did the town great good (world/legend.ts): on open ground as near the middle as it fits
   if (S.statue) { let best = null; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const d = Math.hypot(x + .5 - midSq[0], y + .5 - midSq[1]);
@@ -1179,7 +1194,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (name === 'old_well') { g.scale.setScalar(.8); solids.push([x - .55, z - .5, x + .55, z + .5]); } g.position.set(x, (Bk.lift ?? hAt(x, z)) + .004, z); g.traverse((o) => { if (o.isMesh) o.receiveShadow = true; }); scene.add(g);
       if (!day) for (const [lx, ly, lz, pw, dist, c] of g.userData.lights) addLight(x + lx, ly, z + lz, pw, dist, c, 1); } }
   // a feast day (the calendar, 2026-12-25): poles about the middle of the square, strings of flags and lanterns between them
-  if (S.feast) { const CL = ['cloth_red', 'cloth_ochre', 'cloth_teal', 'cloth_green', 'cloth_linen'], poles = [];
+  if (S.feast || S.fair) { const CL = ['cloth_red', 'cloth_ochre', 'cloth_teal', 'cloth_green', 'cloth_linen'], poles = [];
     for (let R = 3; R <= 9 && poles.length < 8; R += 1.5) for (let k = 0; k < 10 && poles.length < 8; k++) { const a = k * Math.PI / 5 + R, x = midSq[0] + Math.cos(a) * R, z = midSq[1] + Math.sin(a) * R;
       if (at(Math.floor(x), Math.floor(z)) !== 'square' || !clearAt(x, z, .35) || inGh(x, z, .6) || nearDoor(x, z, 1.2) || poles.some(([b, c]) => Math.hypot(b - x, c - z) < 2.4)) continue;
       group(() => { cube('beam', x - .05, 0, z - .05, x + .05, 3.1, z + .05, 16, 16, ''); for (let i = 0; i < 6; i++) cube(CL[poles.length % 5], x - .06, .3 + i * .5, z - .06, x + .06, .5 + i * .5, z + .06, 16, 16, ''); geo(CL[(poles.length + 1) % 5], new THREE.SphereGeometry(.12, 8, 6), new THREE.Matrix4().makeTranslation(x, 3.2, z)); });
@@ -1196,6 +1211,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
         const p = [V(mx - ux * w, my, mz - uz * w), V(mx + ux * w, my, mz + uz * w), V(mx + ux * .01, my - .28, mz + uz * .01), V(mx - ux * .01, my - .28, mz - uz * .01)];
         quad(c, p[3], p[2], p[1], p[0], 32, 32); quad(c, p[2], p[3], p[0], p[1], 32, 32); }
       if (!day && strung.size % 2) addLight((x + x1) / 2, 2.4, (z + z1) / 2, 2.6, 6, LC, 1); } }); }
+  // a harvest fair that never packs up (spec.fair): straw men, turnip lanterns, stooks and crates of fruit about the square
+  if (S.fair) { const put = [], WHAT = ['straw_man', 'turnip_lantern', 'stook', 'turnip_lantern', 'apple_crate', 'straw_man', 'turnip_lantern', 'pear_basket'];
+    for (let k = 0; k < 240 && put.length < 22; k++) { const a = k * 2.39996, R = 2.2 + Math.sqrt(k / 240) * 11, x = midSq[0] + Math.cos(a) * R, z = midSq[1] + Math.sin(a) * R; if (at(Math.floor(x), Math.floor(z)) !== 'square' || !clearAt(x, z, .5) || inGh(x, z, .8) || nearDoor(x, z, 1.5) || stallSpots.some(([b, c]) => Math.hypot(b - x, c - z) < 1.8) || put.some(([b, c]) => Math.hypot(b - x, c - z) < 2.1)) continue;
+      const name = WHAT[put.length % WHAT.length], g = worded(name, k); g.position.set(x, hAt(x, z), z); g.rotation.y = (k % 5 - 2) * .3; g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(g); put.push([x, z]); solids.push([x - .22, z - .2, x + .22, z + .2]); if (!day && name === 'turnip_lantern') addLight(x + .16, 1.32, z + .1, 3.4, 6, 0xffa850, 1); } }
   const notWalk = (x, y) => !WALKK.has(at(x, y)) || at(x, y) === 'yard';
   if (P.rank >= 1) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y);
     if ((k === 'main' || k === 'quay') && notWalk(x - 1, y) && y % 6 === (P.seed % 6) && clearAt(x + .15, y + .5, .4)) lamp(x + .15, y + .5);
@@ -1908,7 +1927,7 @@ function dressPieces(W) {
   if (W.put) { W.put.traverse((o) => o.geometry?.dispose?.()); W.put.removeFromParent(); W.put = null; for (const b of W.putBox) { const i = W.solids.indexOf(b); if (i >= 0) W.solids.splice(i, 1); } for (const c of W.putCell) W.blockedCell.delete(c); }
   W.putBox = []; W.putCell = []; const x0 = (W.gx || 0) * MW, z0 = (W.gy || 0) * MH, here = pieces.filter((p) => p.x >= x0 && p.y >= z0 && p.x < x0 + MW && p.y < z0 + MH); if (!here.length) return;
   const all = new THREE.Group(), doors = [...(W.P.HOUSES || []), ...(W.P.BENTRY || [])].filter((h) => h?.door).map((h) => h.door);
-  for (const p of here) { const q = build(p.piece) ?? cloneGLB(p.piece); if (!q) continue; const x = p.x - x0, z = p.y - z0;
+  for (const p of here) { const q = build(p.piece) ?? cloneGLB(p.piece) ?? worded(p.piece); if (!q) continue; const x = p.x - x0, z = p.y - z0;
     const size = new THREE.Box3().setFromObject(q).getSize(new THREE.Vector3()), a = ((p.turn || 0) * Math.PI) / 180, w = Math.abs(size.x * Math.cos(a)) + Math.abs(size.z * Math.sin(a)), d = Math.abs(size.x * Math.sin(a)) + Math.abs(size.z * Math.cos(a));
     q.position.set(x, W.hAt(x, z), z); q.rotation.y = a; all.add(q);
     // solid as it is wide (a tree by its trunk), unless it lies flat or stands at a door, which stays open
@@ -1967,7 +1986,7 @@ function rebuildWalk() {
   const t = new THREE.DataTexture(d, TW, TH, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; if (U.walk.value) U.walk.value.dispose(); U.walk.value = t; }
 // a gen2 town over several maps plays the part of a city plan: its maps are the plan's cells
 const G2 = () => true, MULTI = () => townNow().W * townNow().H > 1;
-const g2spec = () => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls } : {}) });
+const g2spec = () => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(S.stilts ? { stilts: true, lake: true } : {}), ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls } : {}) });
 function townNow() { const T = townOf(g2spec()), [w, h] = T.maps, mk = T.Q.market; const core = mk ? Math.min(h - 1, Math.floor(mk.cy / MH)) * w + Math.min(w - 1, Math.floor(mk.cx / MW)) : 0; return { W: w, H: h, built: new Int8Array(w * h), core }; }
 const curCell = () => S.tcell >= 0 && S.tcell < townNow().W * townNow().H ? S.tcell : (S.tcell = townNow().core);
 function cellAtG(x, y) { const P = townNow(); return x < 0 || y < 0 || x >= P.W || y >= P.H ? -1 : y * P.W + x; }

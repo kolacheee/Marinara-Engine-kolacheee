@@ -108,4 +108,16 @@ assert.match(
   ),
   /no building "nobody"/,
 );
+
+// The maker's own look for a town, and named places by the handful: every one gets a building.
+const many = Array.from({ length: 8 }, (_, i) => ({ ...added[0]!, id: `e${i + 90}`, name: `House ${i}` }));
+const looks = town(
+  [{ settlement: settlement.id, plan: { size: "village", houses: "thatch", fair: true, stilts: true } }],
+  many,
+);
+assert.deepEqual(worldTownEditIssues(plain, looks), []);
+const looked = worldTownHd2dSpec(make(looks), settlement.id)!;
+assert.deepEqual([looked.rank, looked.houses, looked.fair, looked.stilts], [0, "thatch", true, true]);
+const homed = worldTown(make(looks), settlement.id)!;
+assert.ok(many.every(({ id }) => homed.buildings.some((building) => building.id === id)));
 console.log("world-town-maker: ok");

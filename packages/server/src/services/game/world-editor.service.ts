@@ -58,6 +58,8 @@ export function worldForEditor(game: GameWorld) {
       tags: place.tags,
     })),
     startId: compiled.startId,
+    /** The groups a person added by hand may lead. */
+    groups: game.brief.groups.map((group) => group.name),
     layers: game.kit.layers.map((layer) => ({
       id: layer.id,
       label: layer.label,

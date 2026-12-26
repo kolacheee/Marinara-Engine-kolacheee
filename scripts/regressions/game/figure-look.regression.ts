@@ -338,4 +338,8 @@ assert.equal(figureLook("Sex: male. Hair: short black dreadlocks.").hair, "short
 const burly = foeLook("Corin Vess", [], "burly labourer, wet sleeves, iron bar")!;
 assert.deepEqual([burly.top, burly.arm, burly.build], ["vest", "pipe", "strong"]);
 assert.equal(foeLook("Odo", [], "tall neat man in a grey coat, linen cloth in hand, brass rod")?.top, "coat");
+// a plait is hair, an hourglass on a belt is no figure, and the words may call somebody under sixty old
+const liesl = figureLook("a woman, 59 years old, gaunt and aged by illness, a long grey plait");
+assert.deepEqual([liesl.hair, liesl.old, liesl.build], ["plait", true, "slim"]);
+assert.equal(figureLook("a man, a brass hourglass at the belt").build, undefined);
 console.log("figure-look: ok");

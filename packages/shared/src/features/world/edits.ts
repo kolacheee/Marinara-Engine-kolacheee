@@ -49,6 +49,9 @@ export const WORLD_TOWN_DECO_MAX = 256;
  *  Then the most pieces put down in one. */
 export const WORLD_TOWN_BASES = Object.freeze(["market", "road", "bridge", "port", "fishing", "mining"] as const);
 export const WORLD_TOWN_TRADES = Object.freeze(["", "cloth", "tanning"] as const);
+/** What an old town's houses are built of, where its maker says: thatch over timber frames, stone under slate, brick
+ *  under tile. */
+export const WORLD_TOWN_HOUSES = Object.freeze(["thatch", "stone", "brick"] as const);
 export const WORLD_TOWN_PIECES_MAX = 256;
 /** Maps made by hand for places (`editsVersion` 3): a cell is "#" wall, "." floor or "~"
  *  liquid (a cave's water, a crypt's ooze, a station's coolant: the map's pack says), at most WORLD_MAP_MAX
@@ -155,6 +158,16 @@ export const worldEditsSchema = z
             placeId,
             name: personName,
             role: promptSafeText(40).optional(),
+            /** The group they lead, by its name in the brief (Capability API 1.882). */
+            leads: z.string().min(1).max(80).optional(),
+            /** Who they are in the maker's words, in place of what would be drawn for them: a woman or a man, how many
+             *  years old, how they look ("gaunt, with a grey plait"), and how they carry themselves and speak. */
+            sex: z.enum(["woman", "man"]).optional(),
+            years: z.number().int().min(1).max(2000).optional(),
+            look: promptSafeText(400).optional(),
+            manner: promptSafeText(400).optional(),
+            /** No human figure is drawn for them: a dragon, or a voice in a machine. */
+            noFigure: z.literal(true).optional(),
           })
           .strict(),
       )
@@ -222,6 +235,7 @@ export const worldEditsSchema = z
             plan: z
               .object({
                 draw: z.number().int().min(1).max(99991).optional(),
+                size: z.enum(["village", "town", "city"]).optional(),
                 basis: z.enum(WORLD_TOWN_BASES).optional(),
                 ground: z.enum(["hill", "flat"]).optional(),
                 planted: z.boolean().optional(),
@@ -229,6 +243,12 @@ export const worldEditsSchema = z
                 trade: z.enum(WORLD_TOWN_TRADES).optional(),
                 cathedral: z.boolean().optional(),
                 university: z.boolean().optional(),
+                /** What its houses are built of, in a town of the old settings. */
+                houses: z.enum(WORLD_TOWN_HOUSES).optional(),
+                /** A fair stands on its square all year: flags, straw men, turnip lanterns. */
+                fair: z.boolean().optional(),
+                /** It stands on posts over water, its streets walks of boards (villages and towns, no city). */
+                stilts: z.boolean().optional(),
               })
               .strict()
               .optional(),
@@ -565,6 +585,8 @@ export function checkWorldEdits(
     if (!person.id.startsWith(`${person.placeId}-e`))
       issues.push(`"${person.name}": the id must start with its place's.`);
     if (peopleSeen.has(person.id)) issues.push(`Person "${person.id}" is added twice.`);
+    if (person.leads && edits.addedPeople?.some((each) => each !== person && each.leads === person.leads))
+      issues.push(`"${person.leads}" is led by two people.`);
     peopleSeen.add(person.id);
   }
   const battlefieldsSeen = new Set<string>();

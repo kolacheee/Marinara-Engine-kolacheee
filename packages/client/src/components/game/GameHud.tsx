@@ -218,6 +218,7 @@ export function usePersonSheets(): (name: string, about?: FigureLook) => string 
   const art = usePartySpriteArt();
   const reserves = useReserveSheet();
   return (name, about) => {
+    if (about?.none) return undefined;
     const own = art(name, name, true);
     const reserve = reserves(name);
     if (reserve && !own) return reserve;

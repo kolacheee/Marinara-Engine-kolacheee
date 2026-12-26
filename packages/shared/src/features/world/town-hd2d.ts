@@ -15,6 +15,7 @@
 import { z } from "zod";
 import { worldTerrainEntries, type WorldPlace, type WorldProsperity } from "./compile.js";
 import type { WorldTownChronicle } from "./chronicle.js";
+import { WORLD_TOWN_HOUSES } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
 import { worldKitArtFamily } from "./art-family.js";
 
@@ -64,6 +65,11 @@ export interface WorldTownHd2dSpec {
   lake?: boolean;
   /** Walls or none, as its maker says; left out, by its rank and its setting. */
   walled?: boolean;
+  /** What its houses are built of, a fair on its square all year, and whether it stands on posts over water: as its
+   *  maker says. */
+  houses?: (typeof WORLD_TOWN_HOUSES)[number];
+  fair?: boolean;
+  stilts?: boolean;
 }
 
 const hash = (text: string) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
@@ -168,7 +174,15 @@ export function worldTownHd2dSpec(
   // thriving), all twice that in an industrial age; a real city has the people counted in it that year.
   let rank: 0 | 1 | 2 = 0;
   let cpop = 0;
-  if (step >= 0.95 && top >= 3) cpop = prosperity === "struggling" ? 20000 : prosperity === "thriving" ? 80000 : 40000;
+  // (a kit whose biggest settlement is a market town has no cities, unless its maker makes one of it)
+  const town = /\b(?:town|village|hamlet)\b/iu.test(game.kit.sizes[place.rank]?.label ?? "");
+  const plan = game.edits?.towns?.find((each) => each.settlement === settlementId)?.plan ?? {};
+  if (plan.size ? plan.size !== "city" : town && step >= 0.7)
+    rank =
+      plan.size === "village" ? 0 : prosperity === "thriving" || /wall|fort|castle|keep|garrison/.test(tags) ? 2 : 1;
+  else if (plan.size === "city" && step < 0.7) cpop = 10000;
+  else if (step >= 0.95 && top >= 3)
+    cpop = prosperity === "struggling" ? 20000 : prosperity === "thriving" ? 80000 : 40000;
   else if (step >= 0.7) cpop = prosperity === "thriving" ? 20000 : prosperity === "struggling" ? 5000 : 10000;
   else if (step >= 0.45) rank = prosperity === "thriving" || /wall|fort|castle|keep|garrison/.test(tags) ? 2 : 1;
   if (cpop) {
@@ -195,7 +209,6 @@ export function worldTownHd2dSpec(
   const region: WorldTownHd2dSpec["region"] =
     /netherland|holland|flanders|belgi|brabant|low countr|antwerp|bruges|ghent/.test(area) ? "lc" : "en";
   // What its maker says of it goes before what the world does; a harbour still needs water.
-  const plan = game.edits?.towns?.find((each) => each.settlement === settlementId)?.plan ?? {};
   const flags = [
     (plan.cathedral ??
     (/cathedral|bishop|see\b|holy city|temple city/.test(tags) ||
@@ -222,6 +235,9 @@ export function worldTownHd2dSpec(
       (/cloth|wool|weav|dye|textile/.test(tags) ? "cloth" : /tann|leather|hide/.test(tags) ? "tanning" : ""),
     ...(coast && around.lake ? { lake: true } : {}),
     ...(plan.walled === undefined || cpop ? {} : { walled: plan.walled }),
+    ...(plan.houses ? { houses: plan.houses } : {}),
+    ...(plan.fair ? { fair: true } : {}),
+    ...(plan.stilts && !cpop ? { stilts: true, ground: "flat" as const } : {}),
   };
 }
 
@@ -296,6 +312,9 @@ export const worldTownHd2dSpecSchema = z
     trade: z.enum(["", "cloth", "tanning"]),
     lake: z.boolean().optional(),
     walled: z.boolean().optional(),
+    houses: z.enum(WORLD_TOWN_HOUSES).optional(),
+    fair: z.boolean().optional(),
+    stilts: z.boolean().optional(),
   })
   .strict();
 

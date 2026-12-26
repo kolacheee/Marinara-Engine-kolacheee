@@ -9,7 +9,7 @@ import { dungeonSetForPlace, readGameDungeonTags } from "./dungeon-map.js";
 import { worldSettlementOf } from "./engine.js";
 import { worldPlaceByName, type GameWorld } from "./game-world.js";
 import type { WorldPresent } from "./ledger.js";
-import { worldLinkBy, worldOverworldHere, worldRoute, type WorldRoute, type WorldTravelMeans } from "./overworld.js";
+import { worldOverworldHere, worldRoute, type WorldRoute, type WorldTravelMeans } from "./overworld.js";
 import { worldPlaceMap, worldSiteLock } from "./place-maps.js";
 import type { StoryScript } from "./story.js";
 
@@ -36,11 +36,24 @@ export function worldSites(game: GameWorld): WorldPlace[] {
       // A map made by hand makes a site in any world; a name alone only from generator 2, the one that
       // made sites, so a version 1 world's towns keep every building they had.
       if (worldPlaceMap(game, place.id) !== null) return true;
+      // One its maker put on a cell of its own is out there too, with or without anything to go into.
+      if (place.byHand && !place.drawn && settlement) return true;
       return byName && dungeonSetForPlace(place, family) !== null;
     });
     sitesOfGame.set(game, found);
   }
   return found;
+}
+
+/** Whether a site is a spot in the open (a boundary stone, a stretch of road): gone to, with nothing to go into. */
+export function worldSiteIsOpen(game: GameWorld, placeId: string): boolean {
+  const site = worldSites(game).find((each) => each.id === placeId);
+  return (
+    !!site &&
+    !site.dungeon &&
+    worldPlaceMap(game, placeId) === null &&
+    dungeonSetForPlace(site, worldKitArtFamily(game.kit)) === null
+  );
 }
 
 /** Whether a place is one of the world's sites. */
@@ -70,9 +83,52 @@ function offRoad(game: GameWorld, from: WorldPlace, to: WorldPlace): WorldLink {
   return { from: from.id, to: to.id, way: way.id, days: Math.max(0.01, days) };
 }
 
-/** A trip on the overworld between two settlements or sites: off the road from a site to its settlement,
- *  the world's ways between settlements, off the road to a site. Null when it is no trip (the same spot,
- *  or no way joins them). */
+/** How far from a road a site may stand and still be come to by it, in cells. */
+const SITE_ROAD_REACH = 3;
+
+/** The ways a site adds to the world's own for a trip that starts or ends there: off the road to its settlement, and by
+ *  each road that runs past it to either end of that road, so a halt on the pass is on the way over it.
+ *  `arrives`: the trip ends at the site. */
+function siteLinks(game: GameWorld, site: WorldPlace, other: WorldPlace, arrives: boolean): WorldLink[] {
+  const { links, width } = game.world;
+  const anchor = worldSiteAnchor(game, site);
+  const near = (path: readonly number[], at: { x: number; y: number }) =>
+    path.reduce<{ index: number; cells: number }>(
+      (best, cell, index) => {
+        const cells = Math.hypot((cell % width) - at.x, Math.floor(cell / width) - at.y);
+        return cells < best.cells ? { index, cells } : best;
+      },
+      { index: 0, cells: Infinity },
+    );
+  const off = (place: WorldPlace) => (arrives ? offRoad(game, place, site) : offRoad(game, site, place));
+  const out: WorldLink[] = anchor ? [off(anchor)] : [];
+  const otherSite = worldIsSite(game, other.id);
+  // two sites of one settlement: straight across, not back through it
+  if (otherSite && anchor && worldSiteAnchor(game, other)?.id === anchor.id) out.push(off(other));
+  for (const link of links) {
+    const { path } = link;
+    if (!path || path.length < 2) continue;
+    const { index: at, cells } = near(path, site.at);
+    if (cells > SITE_ROAD_REACH) continue;
+    const part = (from: string, to: string, first: number, last: number, off: number): WorldLink => ({
+      ...link,
+      from,
+      to,
+      path: path.slice(first, last + 1),
+      days: Math.max(0.01, Math.round((link.days * (last - first + off) * 100) / (path.length - 1)) / 100),
+    });
+    if (at > 0) out.push(part(link.from, site.id, 0, at, cells));
+    if (at < path.length - 1) out.push(part(site.id, link.to, at, path.length - 1, cells));
+    const beside = otherSite ? near(path, other.at) : null;
+    if (!beside || beside.cells > SITE_ROAD_REACH || beside.index === at) continue;
+    const [first, last] = beside.index < at ? [other.id, site.id] : [site.id, other.id];
+    out.push(part(first, last, Math.min(at, beside.index), Math.max(at, beside.index), cells + beside.cells));
+  }
+  return out;
+}
+
+/** A trip on the overworld between two settlements or sites: by the world's ways, and off them to a site or by the
+ *  road that runs past it. Null when it is no trip (the same spot, or no way joins them). */
 export function worldTrip(
   game: GameWorld,
   fromId: string,
@@ -83,36 +139,14 @@ export function worldTrip(
   const place = (id: string) => game.world.places.find((each) => each.id === id);
   const [from, to] = [place(fromId), place(toId)];
   if (!from || !to) return null;
-  const [fromSite, toSite] = [worldIsSite(game, fromId), worldIsSite(game, toId)];
-  if (!fromSite && !toSite) return worldRoute(game.world, fromId, toId, means ?? undefined);
-  const fromAnchor = fromSite ? worldSiteAnchor(game, from) : from;
-  const toAnchor = toSite ? worldSiteAnchor(game, to) : to;
-  if (!fromAnchor || !toAnchor) return null;
-  const path: string[] = [fromId];
-  const legs: WorldLink[] = [];
-  // Off the road too, only by what the party can take (in space, the first way is a ship's).
-  const off = (a: WorldPlace, b: WorldPlace) => (means ? worldLinkBy(offRoad(game, a, b), means) : offRoad(game, a, b));
-  if (fromSite) {
-    const leg = off(from, fromAnchor);
-    if (!leg) return null;
-    legs.push(leg);
-    path.push(fromAnchor.id);
-  }
-  if (fromAnchor.id !== toAnchor.id) {
-    const between = worldRoute(game.world, fromAnchor.id, toAnchor.id, means ?? undefined);
-    if (!between) return null;
-    legs.push(...between.legs);
-    path.push(...between.path.slice(1));
-  }
-  if (toSite) {
-    const leg = off(toAnchor, to);
-    if (!leg) return null;
-    legs.push(leg);
-    path.push(toId);
-  }
-  // A settlement's trip to its own site never passes through the settlement twice.
-  const days = Math.round(legs.reduce((sum, leg) => sum + leg.days, 0) * 100) / 100;
-  return { path: path.filter((id, index) => index === 0 || id !== path[index - 1]), legs, days };
+  const added = [
+    ...(worldIsSite(game, fromId) ? siteLinks(game, from, to, false) : []),
+    ...(worldIsSite(game, toId) ? siteLinks(game, to, from, true) : []),
+  ];
+  if (!added.length) return worldRoute(game.world, fromId, toId, means ?? undefined);
+  // (off the road too, only by what the party can take: in space, the first way is a ship's)
+  const route = worldRoute({ ...game.world, links: [...game.world.links, ...added] }, fromId, toId, means ?? undefined);
+  return route && { ...route, days: Math.round(route.days * 100) / 100 };
 }
 
 /** Where the party is on the overworld: a site, when the place in force is one; else as before, the
@@ -158,10 +192,13 @@ export function worldSiteLocks(
   replies: readonly string[],
 ): Map<string, WorldSiteLock> {
   const locks = new Map<string, WorldSiteLock>();
-  // The creator's lock (Pixelforge's `edits.sites`) where there is one; else sealed when the story names it.
+  // The creator's lock (Pixelforge's `edits.sites`) where there is one; else sealed when the story names it,
+  // but for a spot in the open: with nothing to go into there is nothing to keep shut.
   const named = storySiteIds(game, story);
   for (const site of worldSites(game)) {
-    const lock = worldSiteLock(game, site.id) ?? (named.has(site.id) || site.hold?.sealed ? "sealed" : "open");
+    const lock =
+      worldSiteLock(game, site.id) ??
+      ((named.has(site.id) && !worldSiteIsOpen(game, site.id)) || site.hold?.sealed ? "sealed" : "open");
     if (lock !== "open") locks.set(site.id, lock);
   }
   if (!locks.size) return locks;

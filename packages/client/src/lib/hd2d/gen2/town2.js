@@ -87,6 +87,7 @@ export function generate(spec) {
   if (!B0) for (const w of (spec.wish || []).slice(0, 8)) {
     let i = specs.findIndex((s) => s.type === w.type && !s.wished);
     if (i < 0) { let s1 = null; try { s1 = gm.spec(w.type); } catch { s1 = null; } if (!s1) continue; specs.push(s1); i = specs.length - 1; }
+    if (!w.role) { specs[i] = { ...specs[i], wished: 1 }; continue; }
     const s0 = specs[i]; let after = 1; try { after = w.anchor ? gm.spec(w.anchor).phase : 1; } catch { after = 1; }
     specs[i] = { ...s0, wished: 1, phase: Math.max(s0.phase, after), req: [...s0.req.filter((q) => !(q.t === 'far' && q.role === s0.role) && q.t !== 'market' && q.t !== 'gate'), { t: 'near', role: w.role, w: 12 }] };
   }

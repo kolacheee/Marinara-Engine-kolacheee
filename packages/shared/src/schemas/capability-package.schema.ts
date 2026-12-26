@@ -1863,7 +1863,12 @@ const capabilityPackageManifestBaseSchema = z
 //        say how the town is built, where buildings stand and what is put down in it. Soft seam: an older Engine lacks the
 //        call, so check for it. No permission. A kit's terrain may say its `look` on the overworld, and a map made by
 //        hand its `look` in 3D (corn, wood, ruins...).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 881 } as const);
+// 1.882: a story action may `open` a closed or hidden place, a town edit's `plan` may say its `size`, `houses`, a `fair` and
+//        `stilts`, and a place added on a cell of its own is one the party can travel to with nothing to go into there. An
+//        Experience's setup `defaults` may name the `ruleset` it is written for. A person added by hand may
+//        say their `sex`, `years`, `look` and `manner`, whom they `leads`, and `noFigure`. An older Engine refuses the action and the
+//        keys, so whatever has any declares 1.882. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 882 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

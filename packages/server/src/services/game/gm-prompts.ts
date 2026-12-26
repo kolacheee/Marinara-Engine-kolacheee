@@ -33,6 +33,7 @@ import {
   worldDateSaid,
   worldKitPromptText,
   worldOverviewPromptText,
+  storyAsPlayed,
   storyScriptPromptText,
   type StoryScript,
   type GameIntro,
@@ -2908,6 +2909,8 @@ export interface SetupPromptContext {
   /** How the game opens (Capability API 1.339): the setup's or the Experience's intro, so the world and
    *  the story arc start where the first scene will (#9084). Absent or null is none. */
   intro?: GameIntro | null;
+  /** The story the world came with, when its maker wrote one. */
+  story?: StoryScript | null;
 }
 
 /** The setup prompt's block for the game's opening: the world, story arc and starting map must agree
@@ -2944,6 +2947,45 @@ const PARTY_TEMPERAMENT_RULE = [
 
 /** How a card's temperament may change at a session's end: only for the story. */
 const PARTY_TEMPERAMENT_CHANGE_RULE = `- **temperament**: Keep it exactly as it is. Change it only when this session's story clearly changed how the character fights (a trauma that made them cautious, a vow that made them honourable), and then to one of ${PARTY_TEMPERAMENT_ENUM}.`;
+
+/** The setup prompt's block for a world that comes with its maker's own story: the arc, the twists and the
+ *  people are that story's, so the Game Master is not asked for a second plot beside it. */
+export function setupStoryPromptText(world: GameWorld | null | undefined, written: StoryScript | null | undefined) {
+  if (!world || !written) return "";
+  const story = storyAsPlayed(written);
+  // A handful of events or quests is a story to follow; anything less leaves the plot to the Game Master.
+  const quests = story.flags.flatMap((flag) => (flag.quest ? [flag.quest] : []));
+  if (!quests.length && story.events.length < 3) return "";
+  const place = (id: string) => world.world.places.find((each) => each.id === id)?.name;
+  const told = (texts: string[], max: number) => {
+    let left = max;
+    return texts.flatMap((text) => ((left -= text.length) >= 0 ? [`- ${text}`] : []));
+  };
+  const opening = story.events
+    .filter((event) => event.when.on === "start")
+    .flatMap((event) => event.do.flatMap((action) => ("tell" in action ? [action.tell] : [])));
+  const people = (world.edits?.addedPeople ?? []).map(
+    (each) =>
+      `${each.name}${each.role ? `, ${each.role}` : ""}${place(each.placeId) ? ` (${place(each.placeId)})` : ""}`,
+  );
+  return [
+    `<written_story>`,
+    `This world comes with its own story, already written. The game plays it by itself, scene by scene, and gives you each part when it is due.`,
+    ...(opening.length ? [`How it begins:`, ...told(opening, 2000)] : []),
+    ...(quests.length
+      ? [
+          `Its quests:`,
+          ...told(
+            quests.map((quest) => `${quest.main ? "(main) " : ""}${quest.title}: ${quest.text}`),
+            4000,
+          ),
+        ]
+      : []),
+    ...(people.length ? [`Its people:`, ...told(people, 3000)] : []),
+    `So write no plot of your own: storyArc sums up this story, plotTwists hold only what is said here, the factions and questSeeds are its own, and startingNpcs are people from this list, by these names. Add no other villain, mystery or quest.`,
+    `</written_story>`,
+  ].join("\n");
+}
 
 export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
   const rating = ctx.rating ?? "sfw";
@@ -3028,6 +3070,8 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
     );
   }
   const setupIntro = setupIntroPromptText(ctx.intro);
+  const setupStory = setupStoryPromptText(ctx.world, ctx.story);
+  if (setupStory) contextSections.push(setupStory);
   if (setupIntro) contextSections.push(setupIntro);
   if (ctx.customHudWidgets?.length) {
     contextSections.push(

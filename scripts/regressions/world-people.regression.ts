@@ -419,6 +419,44 @@ const thornmere = placeNamed("Thornmere");
   assert.match(overview, /- House Vane \(noble house, at Thornmere, led by [^)]+\)\./);
 }
 
+// ── A person added by hand is who their maker says, leads the group they are given, and no family is made up for them ──
+{
+  const {
+    compileGameWorld,
+    worldEditIssues,
+    worldOverviewPromptText,
+    worldPersonLook,
+    worldPersonNpc,
+    worldPersonSheet,
+    worldCast,
+  } = await import("../../packages/shared/src/index.js");
+  const home = game.world.places.find((place) => place.name === "Thornmere")!;
+  const tess = {
+    id: `${home.id}-e1`,
+    placeId: home.id,
+    name: "Tess Arrow",
+    role: "ferrier",
+    leads: "House Vane",
+    sex: "woman" as const,
+    years: 9,
+    look: "a long grey plait, a brown shawl",
+    manner: "Dry and bossy",
+  };
+  const inputs = { ...game, edits: { editsVersion: 1 as const, addedPeople: [tess] } };
+  const written = { ...inputs, world: compileGameWorld(inputs) };
+  assert.deepEqual(worldEditIssues(game, written.edits), []);
+  assert.match(
+    worldEditIssues(game, { editsVersion: 1, addedPeople: [{ ...tess, leads: "The Nobodies" }] })[0]!,
+    /no group "The Nobodies"/,
+  );
+  const person = worldCast(written, home.id).find((each) => each.id === tess.id)!;
+  assert.equal(worldPersonLook(person), "A girl, 9 years old, a long grey plait, a brown shawl. Dry and bossy.");
+  assert.match(worldPersonSheet(game.kit, person), /Dry and bossy; .*girl, 9, a long grey plait, a brown shawl/);
+  assert.equal(person.family, undefined);
+  assert.equal(worldPersonNpc(written, person).gender, "woman");
+  assert.match(worldOverviewPromptText(written), /House Vane \(noble house, at Thornmere, led by Tess Arrow\)/);
+}
+
 // ── The model is asked for the groups and the people's names ──
 {
   const { buildWorldBriefPrompt } = await import("../../packages/server/src/services/game/world-brief-writer.js");

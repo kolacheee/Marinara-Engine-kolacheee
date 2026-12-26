@@ -44,13 +44,15 @@ export async function prepareCity(spec) {
     return E; })();
   return E.ready;
 }
-const keyOf = (s) => [s.cpop ? 'city' + s.cpop + (s.csite || 'river') + (s.cyear || 1500) + (s.cflags || '') : '', s.grammar || 'latin', s.basis, s.rank, s.planted ? 1 : 0, s.seed, s.multi ? 1 : 0, s.region || 'en', (s.specs || []).join(','), s.wallMode || '', s.walled ?? '', (s.wish || []).map((w) => w.type + '>' + w.role).join(',')].join('|');
+const keyOf = (s) => [s.cpop ? 'city' + s.cpop + (s.csite || 'river') + (s.cyear || 1500) + (s.cflags || '') : '', s.grammar || 'latin', s.basis, s.rank, s.planted ? 1 : 0, s.seed, s.multi ? 1 : 0, s.region || 'en', (s.specs || []).join(','), s.wallMode || '', s.walled ?? '', (s.wish || []).map((w) => w.type + '>' + (w.role || '')).join(','), s.stilts ? 'stilts' : ''].join('|');
 export function townOf(spec) {
   const key = keyOf(spec); if (CACHE.has(key)) return CACHE.get(key);
   const gm = GRAMMARS[spec.grammar] || LATIN;
   if (spec.cpop) { const T = cityT(spec, gm); CACHE.set(key, T); if (CACHE.size > 6) CACHE.delete(CACHE.keys().next().value); return T; }
   const Q = generate({ ...spec, grammar: gm }), G = Q.G, { I } = G;
   const g = new Array(G.n); for (let i = 0; i < G.n; i++) g[i] = NAME[G.k[i]] || 'out';
+  // on stilts: the open ground round the houses and their walks is water (drawn as a lake's, with timber banks)
+  if (spec.stilts) for (let i = 0; i < G.n; i++) if (g[i] === 'out' || g[i] === 'field' || g[i] === 'yard' || g[i] === 'ditch' || g[i] === 'stream' || g[i] === 'beach') g[i] = 'sea';
   // gates: the passage stays a street, the gatehouse's other cells read as wall (the builder draws its own gatehouse there)
   for (const b of Q.buildings) if (b.role === 'gate') for (let y = b.y0; y < b.y0 + b.H; y++) for (let x = b.x0; x < b.x0 + b.W; x++) { const i = I(x, y); if (G.bid[i] !== b.id) continue; if (G.k[i] === K.BLD) g[i] = b.gate && (b.gate.dir === 'n' || b.gate.dir === 's' ? y === b.gate.line : x === b.gate.line) ? 'wall' : 'out'; }
   // wall towers: the builder's round towers stand on the wall cell, pushed out a little

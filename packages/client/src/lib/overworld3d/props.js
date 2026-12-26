@@ -326,7 +326,7 @@ export async function build(W, o) {
     if (!free(x, z, .3) || W.lookName(x, z) === 'farmland') continue; const f = new Frame(x, W.heightAt(x, z) - .03, z, Math.atan2(nz, nx)); box(K, f, 'limestone', .07, .14, .05, 0, 0, 0); } }
   // ---- dungeon sites: a cave mouth in a hillside, a crypt, a ruined keep
   for (const c of W.caves) { const p = W.data.places.find((q) => q.id === c.id); if (!p) continue; W.taken.push([c.x, c.z, .9]); caveMouth(K, W, c, rng(strSeed(p.id)), fam); }
-  SITES.build(W, K, winter);
+  SITES.build(W, K, winter, F, season);
   highwayProps(W, K, free, fam);
   let tick = null;
   if (W.haunts) tick = haunts(W, K, group, night, winter);

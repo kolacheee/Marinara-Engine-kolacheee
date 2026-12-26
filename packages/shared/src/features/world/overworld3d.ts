@@ -10,7 +10,9 @@ import { worldBeyondGround } from "./beyond.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
-import { worldSites } from "./sites.js";
+import { worldPlaceLook, type WorldPlaceLook } from "./place-looks.js";
+import { worldPlaceMap } from "./place-maps.js";
+import { worldSiteIsOpen, worldSites } from "./sites.js";
 import { worldTownHd2dPlanned, worldTownHd2dSpec, type WorldTownHd2dSpec } from "./town-hd2d.js";
 
 /** Cells of the land past the edge the scene draws on every side. */
@@ -22,6 +24,8 @@ export type WorldOverworld3dPlace = Pick<
 > & {
   /** A dungeon site (worldSites). */
   site: boolean;
+  /** What a site is drawn as: its hand-made map's look, or "open" for a spot with nothing to go into. */
+  look?: WorldPlaceLook | "open";
   /** The words a site's model is picked by, where its name alone doesn't say what it is (a dungeon the story made). */
   words?: string;
   /** A settlement the story has ruined (the overworld's `ruined`): built as burnt shells. Set by the client. */
@@ -67,6 +71,11 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
   );
   const cells = worldGroundCells(world);
   const sites = new Set(worldSites(game).map((place) => place.id));
+  // What a site looks like from the land: its hand-made map's look, or a spot in the open.
+  const siteLook = (id: string): WorldPlaceLook | "open" | undefined => {
+    const map = sites.has(id) ? worldPlaceMap(game, id) : null;
+    return map ? worldPlaceLook(map) : sites.has(id) && worldSiteIsOpen(game, id) ? "open" : undefined;
+  };
   let lost: { at: { x: number; y: number } }[] = [];
   try {
     lost = worldHistory(game).lost.map((each) => ({ at: each.at }));
@@ -121,6 +130,7 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
       prosperity: place.prosperity,
       tags: place.tags,
       site: sites.has(place.id) || !!place.hold,
+      look: siteLook(place.id),
       ...(place.hold
         ? { words: WORLD_HOLD_KINDS[place.hold.kind].model }
         : place.dungeon

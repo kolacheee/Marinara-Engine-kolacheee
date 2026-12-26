@@ -21,6 +21,7 @@ import {
   worldPlaceByName,
   worldSettlementOf,
   worldOutInTheLand,
+  worldSiteIsOpen,
   worldSites,
   worldTrip,
   worldLinkBy,
@@ -1063,7 +1064,7 @@ export function WorldOverworld({
     !herePlace || away || walking || shopping
       ? undefined
       : siteIds.has(herePlace.id)
-        ? canWalk && !enterMutation.isPending
+        ? canWalk && !worldSiteIsOpen(game, herePlace.id) && !enterMutation.isPending
           ? () => enterSite(herePlace.id)
           : undefined
         : herePlace.hold
@@ -1249,7 +1250,8 @@ export function WorldOverworld({
                 {(siteIds.has(chosen.id) || chosen.hold) && !canWalk && (
                   <p className="gm-muted">{t("game.overworld3d.waitNarration")}</p>
                 )}
-                {siteIds.has(chosen.id) || chosen.hold ? (
+                {siteIds.has(chosen.id) && worldSiteIsOpen(game, chosen.id) ? null : siteIds.has(chosen.id) ||
+                  chosen.hold ? (
                   <button
                     type="button"
                     disabled={!canWalk || walking || enterMutation.isPending}

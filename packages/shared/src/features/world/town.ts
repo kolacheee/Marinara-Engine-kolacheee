@@ -484,16 +484,24 @@ function layOutTown(
   const open = ordered.filter(({ lot }) => free(lot.x, lot.y, lot.w, lot.h, lot.door)).length;
   for (let left = Math.round(open * FILL[tier]!); left > 0; left--) if (!build("home", {})) break;
   // The places the story added, last, so the town as the world laid it out never moves: each takes the
-  // next free lot, or else the home furthest out that nobody named lives in. That home keeps its id, so a
-  // party saved standing there is still somewhere in town.
+  // next free lot, or else the home furthest out, one nobody named lives in first.
   for (const place of added) {
     let building = build("place", { placeId: place.id, name: place.name });
     if (!building) {
-      const empty = [...buildings].reverse().find((each) => each.kind === "home" && each.people.length === 0);
+      const lived = [...buildings].reverse().filter((each) => each.kind === "home");
+      const empty = lived.find((each) => each.people.length === 0) ?? lived[0];
       if (!empty) break;
-      building = Object.assign(empty, { kind: "place" as const, placeId: place.id, name: place.name });
+      // In a full town the home furthest out moves in with the others.
+      if (empty.people.length) {
+        const kin = lived.at(-1)!;
+        if (kin === empty) break;
+        for (const person of empty.people) homeOf[person] = kin.id;
+        kin.people.push(...empty.people);
+        empty.people = [];
+      }
+      building = Object.assign(empty, { id: place.id, kind: "place" as const, placeId: place.id, name: place.name });
     }
-    // Its people work in it, by the building's own id (an empty home it took keeps that home's).
+    // Its people work in it.
     for (const person of people) {
       if (person.placeId !== place.id) continue;
       building.people.push(person.id);

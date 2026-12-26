@@ -194,3 +194,10 @@ export function namedProp(words, sets) {
   const machine = MACHINES.find(([re]) => re.test(said)); if (machine) return sets[machine[1]][machine[2]];
   const found = NAMED.find(([re]) => re.test(said)); return found ? (g, r, c) => found[1](g, r, c, said) : null;
 }
+
+/** Things a town's maker can put down that the towns have no model of, by the words that draw them here. */
+export const WORDED = { straw_man: 'a straw man', fallen_straw_man: 'a fallen straw man', wicker_giant: 'a wicker giant', turnip_lantern: 'a turnip lantern', lantern_pole: 'a lantern', stook: 'a stook of corn', apple_crate: 'a crate of apples', pear_basket: 'a basket of pears', sealed_jars: 'clay jars', campfire: 'a campfire', cooking_pot: 'a pot over a fire', standing_stone: 'a standing stone', gravestone: 'a gravestone', open_grave: 'an open grave', gibbet: 'a gibbet', leaf_heap: 'a heap of leaves' };
+export function worded(name, seed = 1) {
+  if (!WORDED[name]) return null; let a = (seed * 7919 + 17) >>> 0; const rnd = () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; };
+  const said = WORDED[name].replace('a heap of leaves', 'fallen leaves'), g = new THREE.Group(); NAMED.find(([re]) => re.test(said))[1](g, rnd, { look: {} }, said); return g;
+}

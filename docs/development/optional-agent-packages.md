@@ -56,6 +56,14 @@ door a building has or what it stands beside, and `pieces` lists what is put dow
 without building the town again, and `ownPieces` lists the new pieces of the asset packs in use. The types are
 `CapabilityTownMap` and `CapabilityTownMapOptions`.
 
+From Capability API 1.882, a town edit's `plan` can also say its `size` (`village`, `town` or `city`), its `houses`
+(`thatch`, `stone` or `brick`), a `fair` that stands on its square all year, and `stilts`. A story action
+`{ "open": "<place id>" }` opens a closed or hidden place. A place added on a map cell of its own can be travelled to even
+when there is nothing to go into there. An Experience's `setup.defaults` can name its rules in `ruleset`, a list of ruleset
+ids of which the first one the player has installed is picked. A person added by hand can say their `sex`, `years`, `look`
+and `manner` in place of what would be drawn for them, name the group they `leads`, and say `noFigure` when no human
+figure can stand for them.
+
 ### Delivery and caching
 
 Installed package files are served with strong validators derived from the manifest's per-file

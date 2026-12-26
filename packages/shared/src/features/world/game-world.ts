@@ -204,10 +204,14 @@ export function gameWorldMapHere(metadata: Record<string, unknown> | null | unde
 export function worldEditIssues(inputs: Omit<GameWorld, "world" | "edits">, edits: WorldEdits): string[] {
   // Against the world as compiled, never as already edited (a game read back carries its stored layer).
   const compiled = compileGameWorld({ ...inputs, edits: undefined });
-  return checkWorldEdits(inputs.kit, compiled, edits, (place, parent) => {
+  const issues = checkWorldEdits(inputs.kit, compiled, edits, (place, parent) => {
     const settlement = place.rank !== undefined ? place : parent;
     return settlement?.rank !== undefined ? worldCastSize(place, settlement) : 0;
   });
+  for (const { name, leads } of edits.addedPeople ?? [])
+    if (leads && !inputs.brief.groups.some((group) => group.name === leads))
+      issues.push(`"${name}": no group "${leads}" to lead.`);
+  return issues;
 }
 
 /** The world's place by the name the Game Master used, ignoring case and spacing, or by a name it went
