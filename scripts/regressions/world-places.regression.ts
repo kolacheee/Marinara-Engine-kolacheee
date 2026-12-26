@@ -608,7 +608,7 @@ for (const kit of kits) {
       const from = world.places.find((place) => place.id === link.from)!;
       const to = world.places.find((place) => place.id === link.to)!;
       const speed = fantasy.travel.find((way) => way.id === link.way)!.speed!;
-      const days = Math.round(((Math.hypot(from.at.x - to.at.x, from.at.y - to.at.y) * 0.5) / speed) * 100) / 100;
+      const days = Math.round(((Math.hypot(from.at.x - to.at.x, from.at.y - to.at.y) * 0.5) / speed) * 1000) / 1000;
       assert.equal(link.days, days, `${from.name} to ${to.name}`);
     }
   }
@@ -758,7 +758,7 @@ const brief = {
   const fingerprint = createHash("sha256").update(JSON.stringify(versionOne)).digest("hex");
   assert.equal(
     fingerprint,
-    "10fe126f207278d79e6aaa3b6ae9150c6e433e545477013a1774c11116db6787",
+    "13211e47198d16405e93aa5364a4de08577ed31e79c256b614158658d708e255",
     "the committed world of generator version 1",
   );
   assert.deepEqual(
@@ -771,7 +771,7 @@ const brief = {
     createHash("sha256")
       .update(JSON.stringify({ ...world, generatorVersion: 2 }))
       .digest("hex"),
-    "a309b82f166d841222f19220d5c0bffd3693933f6b7e1e5ed5152f8381e72888",
+    "9a4a49f58358a74fa9eb965c8c85609bc7479a8ffee6c9d90479230e149d8c66",
     "the committed world of generator version 2",
   );
 

@@ -2174,7 +2174,7 @@ export function compileLinks(
       first("open") ??
       fastest("any") ??
       ways[0]!;
-    const days = Math.round(((distance(from, to) * daysPerCell) / way.speed) * 100) / 100;
+    const days = Math.max(0.001, Math.round(((distance(from, to) * daysPerCell) / way.speed) * 1000) / 1000);
     return { from: from.id, to: to.id, way: way.id, days };
   });
 
@@ -2235,7 +2235,7 @@ export function compileLinks(
           for (const cell of path) road.add(cell);
         }
       }
-      const days = Math.round((((cells ? length : straight) * daysPerCell) / way.speed) * 100) / 100;
+      const days = Math.max(0.001, Math.round((((cells ? length : straight) * daysPerCell) / way.speed) * 1000) / 1000);
       laid.set(`${a}:${b}`, { from: from.id, to: to.id, way: way.id, days, ...(cells ? { path: cells } : {}) });
     }
     return sorted.map(([a, b]) => laid.get(`${a}:${b}`)!);

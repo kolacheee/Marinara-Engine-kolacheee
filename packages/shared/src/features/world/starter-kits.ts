@@ -66,6 +66,8 @@ const roles = (...entries: Array<[label: string, tags: string[]]>) =>
   entries.map(([label, tags]) => (tags.length ? { label, tags } : { label }));
 type Crosses = "open" | "water" | "any";
 /** Ways of travel: what each crosses and how many times walking pace it goes. */
+// Speed is how many times further a way takes the party in a day than walking does (about 30 km): a car on the road
+// about 40 with its stops, a train 50. (The Southampton train took eleven hours: Sonnet 1920s playtest, 2026-12-26.)
 const ways = (...entries: Array<[label: string, crosses: Crosses, speed: number, needs?: string[]]>) =>
   worldKitEntries(entries.map(([label]) => label)).map((entry, index) => ({
     ...entry,
@@ -572,12 +574,12 @@ const modernDay: WorldKitInput = {
   ),
   travel: ways(
     ["walking", "open", 1],
-    ["bicycle", "open", 3, ["bicycle", "bike"]],
-    ["bus", "open", 6],
-    ["train", "open", 10],
-    ["car", "open", 12, ["car", "truck", "van", "jeep"]],
-    ["ferry", "water", 5],
-    ["plane", "any", 100],
+    ["bicycle", "open", 6, ["bicycle", "bike"]],
+    ["bus", "open", 20],
+    ["train", "open", 50],
+    ["car", "open", 40, ["car", "truck", "van", "jeep"]],
+    ["ferry", "water", 15],
+    ["plane", "any", 300],
   ),
   terrain: ground(
     ["suburbs", "open", 25],
@@ -742,10 +744,10 @@ const modernSupernatural: WorldKitInput = {
   ),
   travel: ways(
     ["walking", "open", 1],
-    ["bus", "open", 6],
-    ["train", "open", 15],
-    ["car", "open", 12, ["car", "truck", "van", "jeep"]],
-    ["plane", "any", 100],
+    ["bus", "open", 20],
+    ["train", "open", 50],
+    ["car", "open", 40, ["car", "truck", "van", "jeep"]],
+    ["plane", "any", 300],
     ["hidden paths", "any", 4],
   ),
   terrain: ground(
@@ -933,11 +935,11 @@ const twenties: WorldKitInput = {
   ),
   travel: ways(
     ["walking", "open", 1],
-    ["streetcar", "open", 4],
-    ["motorcar", "open", 8, ["motorcar", "automobile", "car"]],
-    ["rail", "open", 12],
-    ["steamship", "water", 6],
-    ["airplane", "any", 40, ["airplane", "aeroplane", "plane ticket", "air ticket"]],
+    ["streetcar", "open", 8],
+    ["motorcar", "open", 22, ["motorcar", "automobile", "car"]],
+    ["rail", "open", 35],
+    ["steamship", "water", 18],
+    ["airplane", "any", 80, ["airplane", "aeroplane", "plane ticket", "air ticket"]],
   ),
   terrain: ground(
     ["farmland", "open", 18],
@@ -1108,10 +1110,10 @@ const cyberpunk: WorldKitInput = {
   ),
   travel: ways(
     ["walking", "open", 1],
-    ["metro", "open", 10],
-    ["maglev", "any", 30],
-    ["aerodyne", "any", 40, ["aerodyne", "AV", "flying car"]],
-    ["motorbike", "open", 12, ["motorbike", "motorcycle", "bike"]],
+    ["metro", "open", 30],
+    ["maglev", "any", 200],
+    ["aerodyne", "any", 120, ["aerodyne", "AV", "flying car"]],
+    ["motorbike", "open", 40, ["motorbike", "motorcycle", "bike"]],
   ),
   terrain: ground(
     ["sprawl", "open", 35],

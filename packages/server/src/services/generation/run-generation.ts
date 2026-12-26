@@ -491,6 +491,7 @@ import {
   worldBelowFolk,
   worldBelowFolkMap,
   worldBelowFolkNamed,
+  worldStoryFolk,
   worldBelowFound,
   worldBelowFoundWith,
   type WorldTownVisit,
@@ -13560,10 +13561,24 @@ export function createGenerationRunner(
                     ? ((await createOverworld(db).overworldPlace(input.chatId, chatMeta, mapWorld)).here ?? undefined)
                     : undefined;
                 const folk = townHere && mapWorld ? worldBelowFolkNamed(mapWorld, townHere, nameTold) : null;
+                // A home the story made up, with as many people in it as it says.
+                const toldHome =
+                  last && !last.leave && last.people && mapWorld && !folk && !mapPlace
+                    ? { name: last.name, people: last.people, ...(last.who ? { who: last.who } : {}) }
+                    : undefined;
+                const storyFolk =
+                  toldHome && mapWorld
+                    ? (worldStoryFolk(mapWorld, townHere ?? "", toldHome) ??
+                      worldStoryFolk(mapWorld, mapWorld.world.startId, toldHome))
+                    : null;
                 const deepRoad =
-                  townHere && mapWorld && !folk ? worldDeepRoadNamed(mapWorld, townHere, nameTold) : undefined;
+                  townHere && mapWorld && !folk && !storyFolk
+                    ? worldDeepRoadNamed(mapWorld, townHere, nameTold)
+                    : undefined;
                 const below =
-                  townHere && mapWorld && !folk && !deepRoad ? worldTownBelowNamed(mapWorld, townHere, nameTold) : null;
+                  townHere && mapWorld && !folk && !storyFolk && !deepRoad
+                    ? worldTownBelowNamed(mapWorld, townHere, nameTold)
+                    : null;
                 // A settlement underground is a map with its people in it.
                 const mapHold = mapWorld?.world.places.find((place) => place.id === mapPlace && place.hold);
                 const hold = mapHold?.rank !== undefined ? mapHold : undefined;
@@ -13596,7 +13611,12 @@ export function createGenerationRunner(
                         ...worldViewOutOf(leaveWorld, current.name, fresh),
                       });
                     }
-                  } else if (last && current?.name.toLowerCase() !== mapName.toLowerCase()) {
+                  } else if (
+                    last &&
+                    (current?.name.toLowerCase() !== mapName.toLowerCase() ||
+                      // (people turn out to live in it)
+                      (storyFolk && !current.lived && !current.under && !current.site && !current.place))
+                  ) {
                     // A map the party is already on is kept as it stands: the Game Master may name it again.
                     before = { map: current, view: fresh.gameDungeonView ?? null };
                     // One on the map keeps the look it was first told with.
@@ -13614,20 +13634,27 @@ export function createGenerationRunner(
                             ? deepRoadMapFrom(deepRoad, townHere, input.chatId)
                             : folk
                               ? worldBelowFolkMap(folk, gameDungeonSeed(input.chatId, mapName), crypto.randomUUID())
-                              : below && mapWorld
-                                ? townBelowMapWithFolk({
-                                    world: mapWorld,
-                                    metadata: fresh,
-                                    below,
-                                    chatId: input.chatId,
-                                  })
-                                : gameDungeonSiteMap({
-                                    setId: set.id,
-                                    name: mapName,
-                                    siteSeed: gameDungeonSeed(input.chatId, mapName),
-                                    id: crypto.randomUUID(),
-                                    ...planContext,
-                                  })),
+                              : storyFolk
+                                ? worldBelowFolkMap(
+                                    storyFolk,
+                                    gameDungeonSeed(input.chatId, mapName),
+                                    crypto.randomUUID(),
+                                    toldHome,
+                                  )
+                                : below && mapWorld
+                                  ? townBelowMapWithFolk({
+                                      world: mapWorld,
+                                      metadata: fresh,
+                                      below,
+                                      chatId: input.chatId,
+                                    })
+                                  : gameDungeonSiteMap({
+                                      setId: set.id,
+                                      name: mapName,
+                                      siteSeed: gameDungeonSeed(input.chatId, mapName),
+                                      id: crypto.randomUUID(),
+                                      ...planContext,
+                                    })),
                         ...(mapPlace ? { place: mapPlace } : {}),
                         ...(mapHold ? { style: mapHold.hold!.style } : {}),
                       },

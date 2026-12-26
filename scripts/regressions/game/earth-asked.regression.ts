@@ -13,6 +13,7 @@ import {
   worldKitItems,
   worldKitPaidIn,
   worldPresent,
+  worldRoute,
 } from "../../../packages/shared/src/index.js";
 import { loadWorldEarthData } from "../../../packages/server/src/services/game/earth-data.js";
 import {
@@ -53,6 +54,10 @@ const world = { ...inputs, world: compileGameWorld(inputs) };
 const start = world.world.places.find((place) => place.id === (worldPresent(world, []).placeId ?? world.world.startId));
 assert.equal(start?.name, "London");
 assert.equal(start?.rank, kit.sizes.length - 1);
+// The Southampton train took eleven hours.
+const port = world.world.places.find((place) => place.name === "Southampton")!;
+const hours = worldRoute(world.world, start!.id, port.id)!.days * 24;
+assert.ok(hours > 1.5 && hours < 4, `${hours} h to Southampton`);
 assert.equal(await worldBriefOnEarth(kit, empty, { setting: "A river town of bootleggers" }), empty);
 
 const paid = await worldKitPaidOnEarth(kit, brief);

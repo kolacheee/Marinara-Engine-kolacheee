@@ -818,7 +818,7 @@ export const gameDungeonMapSchema = z
           })
           .strict(),
       )
-      .max(72)
+      .max(160)
       .optional(),
     seed: z.number().int(),
     /** A floor of a place with several (owner 2026-11-13: separate maps per floor): which floor, of how
@@ -1000,7 +1000,19 @@ export const gameDungeonMapSchema = z
       .optional(),
     /** People live here: which community, under which settlement. Nothing hunts in it. */
     lived: z
-      .object({ settlementId: z.string().min(1).max(16), folk: z.string().min(1).max(24) })
+      .object({
+        settlementId: z.string().min(1).max(16),
+        folk: z.string().min(1).max(24),
+        /** A community the story made up: how many live there and who they are (below-folk.ts worldStoryFolk). */
+        told: z
+          .object({
+            name: z.string().min(1).max(80),
+            people: z.number().int().min(1).max(100_000),
+            who: z.string().max(80).optional(),
+          })
+          .strict()
+          .optional(),
+      })
       .strict()
       .optional(),
     /** Where the party stands. */
@@ -1517,7 +1529,7 @@ export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): st
     : map.lived && map.lived.folk === map.lived.settlementId
       ? " People live here, and nothing hunts in it: a fight happens only if the story starts one. It lies underground, with no sky and no weather. The way out leads up to the open land."
       : map.lived
-        ? " People live here, and nothing hunts in it: a fight happens only if the story starts one. The way out leads back into the tunnels."
+        ? ` People live here${map.lived.told ? ` (${map.lived.told.people} of them${map.lived.told.who ? `: ${map.lived.told.who}` : ""})` : ""}, and nothing hunts in it: a fight happens only if the story starts one. The way out leads back into the tunnels.`
         : "";
   return `MAP: ${map.name}.${floors}${planned} ${dungeonMapWords(cells)}${under}${folk} The party is ${where}${areaName(area)}${
     gameDungeonOnWayDown(map) ? ", at the way down" : gameDungeonOnWayUp(map) ? ", at the way up" : ""
@@ -1558,7 +1570,8 @@ export function gameDungeonWalkText(map: GameDungeonMap, walk: GameDungeonWalk):
  *  is on. `[map_update: ...]` is the node map's own tag and never one of these. */
 export type GameDungeonTag =
   | { leave: true }
-  | { leave?: false; reveal?: false; kind?: string; name: string; set?: string }
+  /** `people` (and `who`): it is no lair but somebody's home, and that many live there. */
+  | { leave?: false; reveal?: false; kind?: string; name: string; set?: string; people?: number; who?: string }
   /** `[map: reveal name="..."]`: a site the story keeps closed is opened to the party (no map is opened). */
   | { leave?: false; reveal: true; name: string; found?: GameDungeonFound };
 
@@ -1615,7 +1628,14 @@ export function readGameDungeonTags(text: string): GameDungeonTag[] {
       tags.push({ reveal: true, name });
       continue;
     }
-    tags.push({ name, kind: value("kind")?.toLowerCase(), set: value("set") });
+    const people = Number(/\d{1,5}/u.exec(value("people")?.replaceAll(",", "") ?? "")?.[0]);
+    const who = value("who");
+    tags.push({
+      name,
+      kind: value("kind")?.toLowerCase(),
+      set: value("set"),
+      ...(people > 0 ? { people, ...(who ? { who } : {}) } : {}),
+    });
   }
   return tags;
 }

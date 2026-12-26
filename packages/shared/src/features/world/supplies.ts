@@ -250,7 +250,9 @@ export function worldVehicleShopGoods(kit: {
     const times =
       VEHICLE_PRICE[word] ??
       (way.crosses === "any" ? 300 : speed >= 20 ? 500 : way.crosses === "water" ? 60 : speed <= 3 ? 15 : 100);
-    const from = way.crosses === "any" || speed >= 20 || times >= 300 ? top : times > 20 ? Math.min(2, top) : 1;
+    const wheels = /^(bicycle|bike|motorbike|motorcar|car)$/.test(word);
+    const from =
+      way.crosses === "any" || (speed >= 20 && !wheels) || times >= 300 ? top : times > 20 ? Math.min(2, top) : 1;
     const price = base * times;
     const step = price >= 1000 ? 50 : price >= 100 ? 10 : 1;
     // every way of the kit this vehicle's name opens (a starship flies the freighter routes too)
