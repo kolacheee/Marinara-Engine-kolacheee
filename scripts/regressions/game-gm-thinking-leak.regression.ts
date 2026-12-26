@@ -255,6 +255,8 @@ console.log("game-gm-thinking-leak regression passed");
       for (const kept of [
         '**Reviewing the response**\n\nI am checking the narration: "Do not emit [world: days="1"] because no time passed."\n\nThe gate opens.',
         '**Reviewing the response**\n\nI am checking the command syntax:\n```\n[world: days="1"]\n```\n\nThe gate opens.',
+        "**Reviewing the response**\n\nI am checking the narration: don't emit '[world: days=\"1\"]' when no time passed.\n\nThe gate opens.",
+        '**Reviewing the response**\n\nI am checking the narration: never ‘[world: days="1"]’ here.\n\nThe gate opens.',
       ])
         assert.deepEqual(
           extractLeadingGmPlanning(kept),
@@ -269,6 +271,25 @@ console.log("game-gm-thinking-leak regression passed");
         '[world: days="1"]\n\nThe gate opens.',
         "a tag after a closing quote is live",
       );
+      // An apostrophe inside a word is no quotation mark.
+      assert.equal(
+        extractLeadingGmPlanning(
+          "**Reviewing the response**\n\nI am checking the guard's route, so don't stop [world: days=\"1\"]\n\nThe gate opens.",
+        ).content,
+        '[world: days="1"]\n\nThe gate opens.',
+        "a tag after a contraction is live",
+      );
+      // A quotation wrapped onto the next line still closes there; a longer fence isn't closed by a shorter one.
+      for (const live of [
+        '**Reviewing the response**\n\nI am checking the narration: "Stay\nclose," [world: days="1"]\n\nThe gate opens.',
+        '**Reviewing the response**\n\nI am checking the command syntax:\n````\n```\n````\n[world: days="1"]\n\nThe gate opens.',
+        "**Reviewing the response**\n\nI am checking the narration. [world: days='1' note='6\" blade']\n\nThe gate opens.",
+      ])
+        assert.equal(
+          extractLeadingGmPlanning(live).content,
+          `${live.slice(live.lastIndexOf("["), live.lastIndexOf("]") + 1)}\n\nThe gate opens.`,
+          "the live tag after a wrapped quote, a closed fence or in single-quoted values runs",
+        );
       // A JSON argument with a closing bracket inside a string is kept whole.
       assert.equal(
         extractLeadingGmPlanning(

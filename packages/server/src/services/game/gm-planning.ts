@@ -138,7 +138,8 @@ function continuesSummary(paragraph: string): boolean {
 }
 
 /** Where a command tag that opens at `start` ends: the bracket that closes it, with quoted strings and nested
- *  brackets of a JSON argument read through (`[pkg: {"note": "a ] b"}]`). -1 when it never closes on its line. */
+ *  brackets of a JSON argument read through (`[pkg: {"note": "a ] b"}]`), single-quoted values too
+ *  (`note='6" blade'`). -1 when it never closes on its line. */
 function commandTagEnd(text: string, start: number): number {
   let depth = 0;
   let quote: string | null = null;
@@ -150,7 +151,7 @@ function commandTagEnd(text: string, start: number): number {
     if (quote) {
       if (char === "\\") i++;
       else if (char === quote) quote = null;
-    } else if (char === '"') quote = char;
+    } else if (char === '"' || (char === "'" && text[i - 1] === "=")) quote = char;
     else if (char === "[" || char === "{") depth++;
     else if (char === "]" || char === "}") {
       depth--;
@@ -168,27 +169,44 @@ function commandTagEnd(text: string, start: number): number {
 function splitCommands(text: string): { prose: string; tags: string[] } {
   const tags: string[] = [];
   const kept: string[] = [];
-  let fenced = false;
+  // The fence that opened a code block: only the same marker, at least as long and with nothing after it, closes it.
+  let fence: string | null = null;
+  // A quotation can wrap onto the next line; a blank line ends it, so an unclosed quote can't hide a later paragraph.
+  let quote: "double" | "single" | null = null;
   for (const line of text.split("\n")) {
-    if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
-    if (fenced || /^\s*(?:```|~~~)/.test(line)) {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length && !line.trim().slice(marker.length))
+        fence = null;
       kept.push(line);
       continue;
     }
+    if (marker) {
+      fence = marker;
+      kept.push(line);
+      continue;
+    }
+    if (!line.trim()) quote = null;
     let out = "";
     let code = false;
-    let quoted = false;
     let hadTag = false;
     for (let i = 0; i < line.length; i++) {
       const char = line[i]!;
       if (char === "`") code = !code;
-      else if (!code && (char === '"' || char === "“" || char === "”"))
-        quoted = char === "“" ? true : char === "”" ? false : !quoted;
-      else if (!code && char === "[" && opensTag(line, i)) {
+      else if (!code && (char === '"' || char === "“" || char === "”")) {
+        if (quote === "double" && char !== "“") quote = null;
+        else if (quote === null && char !== "”") quote = "double";
+      } else if (!code && (char === "'" || char === "‘" || char === "’")) {
+        // An apostrophe inside a word ("don't", "guard’s") is no quotation mark.
+        const before = WORD_CHAR.test(line[i - 1] ?? "");
+        const after = WORD_CHAR.test(line[i + 1] ?? "");
+        if (quote === "single" && char !== "‘" && !after) quote = null;
+        else if (quote === null && char !== "’" && !before) quote = "single";
+      } else if (!code && char === "[" && opensTag(line, i)) {
         const end = commandTagEnd(line, i);
         if (end > i) {
           const tag = line.slice(i, end + 1);
-          if (quoted) out += tag;
+          if (quote) out += tag;
           else {
             tags.push(tag);
             hadTag = true;
@@ -234,6 +252,8 @@ function proseOf(paragraph: string): string {
   );
 }
 
+/** A letter or digit, for telling an apostrophe from a quotation mark. */
+const WORD_CHAR = /[\p{L}\p{N}]/u;
 /** The longest command tag read as one. */
 const MAX_TAG_LENGTH = 2000;
 /** Where a command tag opens: `[name:`. Sticky, read at one position. */
