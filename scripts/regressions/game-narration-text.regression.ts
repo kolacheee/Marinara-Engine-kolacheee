@@ -115,3 +115,12 @@ for (const [content, expected] of [
 console.info(
   "Game narration stripping preserves readables, builds the shared translation source, and handles repeated unclosed tags in bounded time.",
 );
+
+// A check's note for the Game Master, copied into a new turn, is no part of the story.
+assert.equal(
+  stripGmTagsKeepReadables(
+    "Petrov swings. (Engine roll for Hassan Petrov: Brawling 9 (3+2+4) against 12, a success)\nHe hits.",
+  ),
+  "Petrov swings.\nHe hits.",
+);
+assert.equal(stripGmTagsKeepReadables("The car died (Engine trouble again)."), "The car died (Engine trouble again).");
