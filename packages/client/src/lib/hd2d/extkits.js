@@ -224,7 +224,7 @@ for (const [k, name] of Object.entries(WARDS)) { const of = new Map(), used = ne
   WARDS[k] = (n, h) => of.get(n) ?? name(n, h); }
 const WORDS = {
   modern: [['High Street', 'Main Street'], ['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewelers'], ['mercers', 'clothes shops'], ['drapers', 'fabric shops'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
-    ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Wall lane', 'Ring road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Town gate', 'Town gateway'], ['Almshouse', 'Care home'], ['almshouse', 'care home'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
+    ['Market place', 'Central Plaza'], ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Wall lane', 'Ring road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Town gate', 'Town gateway'], ['Almshouse', 'Care home'], ['almshouse', 'care home'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
   twenties: [['High Street', 'Main Street'], ['Abbey', 'Old seminary'], ['Without', 'Outskirts'], ['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewelers'], ['mercers', 'outfitters'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
     ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
   cyber: [['Cathedral', 'Megachurch'], ['Parish church', 'Street chapel'], ['parish church', 'street chapel'], ['Abbey', 'Shrine tower'], ['Great church', 'Megachurch'], ['church', 'chapel'], ['Church', 'Chapel'], ['Churchyard', 'Memorial plaza'], ['High Street', 'Main Drag'], ['Market square', 'Night market'], ['goldsmiths', 'chrome dealers'], ['mercers', 'fashion stalls'], ['drapers', 'synth-fabric shops'],
@@ -272,7 +272,7 @@ for (const [k, words] of Object.entries(WORDS)) { if (!KITS[k]) continue; const 
   // word put in is never put again (an 'Exchange plaza' is no 'Credit bank plaza')
   const by = new Map(words), any = new RegExp('(?<![A-Za-z])(?:' + [...by.keys()].sort((a, b) => b.length - a.length).map(esc).join('|') + ')(?![A-Za-z])', 'g');
   KITS[k].rename = (s) => { if (typeof s !== 'string' || !s) return s;
-    const o = ward || k === 'modern' ? s.replace(/\b(?:St\.? ([A-Z][a-z]+)|All Saints|Holy Trinity)( [2-9](?!\d))?/g, (m, n, again = '') => { const saint = m.slice(0, m.length - again.length), real = k === 'modern' || k === 'twenties' ? realWard(SAINTS.indexOf(n || saint), +again) : undefined; return real ?? (real === null || !ward ? m : ward(n || saint, hashOf(n || saint)) + again); }) : s;
+    const o = ward || k === 'modern' ? s.replace(/\b(?:St\.? ([A-Z][a-z]+)|All Saints|Holy Trinity)( [2-9](?!\d))?(?![’'])/g, (m, n, again = '') => { const saint = m.slice(0, m.length - again.length), real = k === 'modern' || k === 'twenties' ? realWard(SAINTS.indexOf(n || saint), +again) : undefined; return real ?? (real === null || !ward ? m : ward(n || saint, hashOf(n || saint)) + again); }) : s;
     return o.replace(any, (m) => realWord(m) ?? by.get(m)); }; }
 
 // An eastern roof slope: the four corners eave-left A, eave-right B, ridge-right C, ridge-left D (as a flat slope would

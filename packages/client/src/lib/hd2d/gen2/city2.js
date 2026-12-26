@@ -3,14 +3,15 @@
 // a map is 52 x 48 of them): water, wall rings by era, gates, gate roads, market places, precinct outlines,
 // plan units and wards. Wards are filled later by the gen2 town engine, one at a time, reading only this skeleton.
 // Engine code: culture-neutral. How the city grew, its institutions, sizes and counts come from spec.grammar.
-import { MW, MH, K, N4, N8, rngOf, makeGrid, field, sat, isWater, isWay } from './grid.js';
+import { MW as MW0, MH as MH0, K, N4, N8, rngOf, makeGrid, field, sat, isWater, isWay } from './grid.js';
+import { turnCity, placeQuarters } from './cityturn.js';
 
 export const U = { COUNTRY: 0, CORE: 1, PLANNED: 2, GROWTH: 3, BELT: 4, SUBURB: 5, VILLAGE: 6, PRECINCT: 7, NONE: 255 };
 export const UN = ['country', 'core', 'planned', 'growth', 'belt', 'suburb', 'village', 'precinct'];
 
 export function cityProfile(spec) {
   const gm = spec.grammar, r = rngOf((spec.seed | 0) * 104729 + 3);
-  const pf = { pop: spec.pop || 12000, region: spec.region || 'en', site: spec.site || (r() < .75 ? 'river' : r() < .5 ? 'coast' : 'plain'), year: spec.year || 1500, real: spec.real || null, flags: spec.flags || {}, planted: !!spec.planted, refugees: spec.refugees || 0 };
+  const pf = { pop: spec.pop || 12000, region: spec.region || 'en', site: spec.site || (r() < .75 ? 'river' : r() < .5 ? 'coast' : 'plain'), year: spec.year || 1500, real: spec.real || null, plan: spec.plan || '', flags: spec.flags || {}, planted: !!spec.planted, refugees: spec.refugees || 0 };
   pf.flags = gm.flags(pf, r);
   if (pf.real) { // the real-world seed: institutions only where they really were
     const nm = pf.real.name || '';
@@ -24,17 +25,20 @@ export function cityProfile(spec) {
 
 export function citySkeleton(spec) {
   const T0 = performance.now(), gm = spec.grammar, { pf, r } = cityProfile(spec);
+  // a real city with its shore (or river) on another side is planned with it to the south and turned at the end; its maps are
+  // planned lying on their side too when it is turned a quarter
+  const place = spec.place || null, side = place?.side || 'S', [MW, MH] = side === 'E' || side === 'W' ? [MH0, MW0] : [MW0, MH0], GRID = spec.plan === 'grid', OPEN = !!gm.open;
   const ri = (a, b) => a + Math.floor(r() * (b - a + 1)), cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const report = [], note = (s) => report.push(s), P0 = {};
   const hist = gm.history(pf, r), sub = gm.suburbShare(pf, r), openIn = gm.openInside(r), D = gm.density;
-  const precs = gm.precincts(pf, r);
+  const precs = gm.precincts(pf, r); if (MW !== MW0) for (const p of precs) { [p.w, p.h] = [p.h, p.w]; if (p.core) p.core = [p.core[1], p.core[0]]; }
   // who lives where: the people in precincts, inns and on the street are not households in houses (own random stream, so the plan is unchanged by it)
   if (gm.people) { P0.people = gm.people(pf, precs, rngOf((spec.seed | 0) * 7919 + 101)); pf.households = P0.people.households; }
   const hhIn = Math.round(pf.households * (1 - sub)), hhOut = pf.households - hhIn;
   const precA = precs.filter((p) => !/far|gate/.test(p.zone)).reduce((a, p) => a + (p.w + 4) * (p.h + 4), 0);
   const coreS = hist.core.share, planS = hist.planned ? hist.planned.share : 0;
   const dIn = coreS * D.core + planS * D.planned + (1 - coreS - planS) * D.growth;
-  const Ain = hhIn * dIn / (1 - openIn) + precA, R2 = Math.sqrt(Ain / Math.PI) * (pf.site === 'coast' ? 1.13 : 1);
+  const Ain = hhIn * dIn / (1 - openIn) + precA, R2 = Math.sqrt(Ain / Math.PI) * (pf.site === 'coast' ? 1.13 : 1) * (place?.isle ? 1.12 : 1);
   // suburbs: ribbons along the gate roads, about 9 cells either side, as long as their households need
   const nG = gm.gates(pf, r), ribbon = 13, Ls = cl(Math.round(hhOut * D.suburb / (nG * (2 * ribbon + 3)) * 1.1), 10, 220);
   const margin = Math.max(Ls + 16, 34) + 10;
@@ -52,15 +56,16 @@ export function citySkeleton(spec) {
       return (a(0, 0) * (1 - tx) + a(1, 0) * tx) * (1 - ty) + (a(0, 1) * (1 - tx) + a(1, 1) * tx) * ty; }; };
   { const n1 = noise(60), n2 = noise(18); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) G.h[I(x, y)] = n1(x, y) * .75 + n2(x, y) * .25; }
   const rw = cl(Math.round(4 + pf.pop / 8000), 4, 9);          // river width in cells
-  let riverAt = null, seaY = -1, flow = [1, 0];
+  let riverAt = null, seaY = -1, flow = [1, 0]; const bank = place?.bank === 'E' || place?.bank === 'S' ? 1 : -1;   // which side of its river a shore city's middle is on, before it is turned
   if (pf.site === 'river' || pf.site === 'coast') {
     const wv = noise(90), y0 = C[1] + R2 * (pf.site === 'coast' ? -9 : .28);
     if (pf.site === 'coast') { // the sea to the south, a river down to it
       seaY = Math.round(C[1] + R2 * .62); flow = [0, 1];
       for (let y = seaY; y < H; y++) for (let x = 0; x < W; x++) G.set(x, y + Math.round((wv(x, 0) - .5) * 6), K.SEA);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y >= seaY + 8) G.set(x, y, K.SEA);
-      const x0 = C[0] + R2 * (r() < .5 ? -.3 : .3); riverAt = (y) => Math.round(x0 + (wv(0, y) - .5) * R2 * .5);
-      for (let y = 0; y < seaY + 4; y++) { const xc = riverAt(y); for (let j = 0; j < rw; j++) if (k[I(cl(xc + j, 0, W - 1), y)] !== K.SEA) G.set(xc + j, y, K.RIVER); }
+      if (place?.isle) for (let y = 0; y < seaY + 2; y++) for (let x = 0; x < C[0] - R2 * .42 + (wv(7, y) - .5) * R2 * .12; x++) G.set(x, y, K.SEA);   // the western river
+      let x0 = C[0] + R2 * (r() < .5 ? -.3 : .3); if (place) x0 = C[0] - bank * R2 * .3; riverAt = (y) => Math.round(x0 + (wv(0, y) - .5) * R2 * .5);
+      if (!place || place.bank) for (let y = 0; y < seaY + 4; y++) { const xc = riverAt(y); for (let j = 0; j < rw; j++) if (k[I(cl(xc + j, 0, W - 1), y)] !== K.SEA) G.set(xc + j, y, K.RIVER); }
     } else {
       riverAt = (x) => Math.round(y0 + (wv(x, 0) - .5) * R2 * .55);
       for (let x = 0; x < W; x++) { const yc = riverAt(x); for (let j = 0; j < rw; j++) G.set(x, yc + j, K.RIVER); }
@@ -70,7 +75,7 @@ export function citySkeleton(spec) {
   // the core: on the bank by the crossing (river), behind the harbour (coast), on the highest ground near the middle (plain)
   let core;
   if (pf.site === 'river') { const x = Math.round(C[0] + ri(-8, 8)); core = [x, riverAt(x) - Math.round(R2 * .25)]; }
-  else if (pf.site === 'coast') { const y = seaY - Math.round(R2 * .3); core = [riverAt(y) + (r() < .5 ? -1 : 1) * Math.round(R2 * .18), y]; }
+  else if (pf.site === 'coast') { const y = seaY - Math.round(R2 * .3); core = [riverAt(y) + (place ? bank : r() < .5 ? -1 : 1) * Math.round(R2 * .18), y]; if (place && !place.bank) core[0] = Math.round(C[0]); }
   else core = [Math.round(C[0]), Math.round(C[1])];
   P.core = core;
 
@@ -195,6 +200,12 @@ export function citySkeleton(spec) {
     const t = angs.reduce((b, a, q) => Math.abs(Math.sin(a) - 1) < Math.abs(Math.sin(angs[b]) - 1) ? q : b, 0); angs[t] = Math.PI / 2 + (r() - .5) * .3; }
   const edgePt = (a) => { let x = C[0], y = C[1]; const dx = Math.cos(a), dy = Math.sin(a); while (x > 2 && y > 2 && x < W - 3 && y < H - 3) { x += dx; y += dy; } return [Math.round(x), Math.round(y)]; };
   const roadW = (i) => IN[i] ? 3 : 2;
+  // a city on a grid: its avenues run straight across the town, every fourth street of the grid that fills it (gridOf)
+  if (GRID) { const av = (vert, at) => { const n = vert ? H : W, wet = (t, j) => { const kk = vert ? k[I(cl(at + j, 0, W - 1), t)] : k[I(t, cl(at + j, 0, H - 1))]; return kk === K.SEA ? 2 : isWater(kk) ? 1 : 0; };
+      for (let t = 2; t < n - 2; t++) { let run = 0, sea = 0; for (let u = t; u < n - 2; u++) { const q = Math.max(wet(u, 0), wet(u, 1), wet(u, 2)); if (!q) break; if (q === 2) sea = 1; run++; } if (run) { if (!sea && run <= rw * 2 + 4) for (let u = t; u < t + run; u++) for (let j = 0; j < 3; j++) vert ? G.lay(at + j, u, K.MAIN) : G.lay(u, at + j, K.MAIN); t += run - 1; continue; }
+        const c = vert ? I(at, t) : I(t, at), far = Math.hypot((vert ? at : t) - C[0], (vert ? t : at) - C[1]); if (!IN[c] && far > R2 + Ls) continue; for (let j = 0; j < 3; j++) vert ? G.lay(at + j, t, IN[c] ? K.MAIN : K.ROAD) : G.lay(t, at + j, IN[c] ? K.MAIN : K.ROAD); } P.roads.push({ a: vert ? 1.57 : 0, path: n, exp: 0 }); };
+    for (let q = -9; q <= 9; q++) { const x = core[0] - 1 + q * 60, y = core[1] - 1 + q * 48; if (Math.abs(x - C[0]) < R2 * .95 && x > 6 && x < W - 8) av(true, x); if (Math.abs(y - C[1]) < R2 * .95 && y > 6 && y < H - 8 && (seaY < 0 || y < seaY - 6)) av(false, y); }
+    for (let i = 0; i < G.n; i++) if (k[i] === K.MAIN || k[i] === K.ROAD || k[i] === K.BRIDGE) way0[i] = way0[i] || 1; angs.length = 0; }
   for (const a of angs) {
     const [ex, ey] = edgePt(a); if (k[I(ex, ey)] === K.SEA || (seaY > 0 && ey > seaY - 6)) continue;
     line = [ex, ey, core[0], core[1], Math.hypot(core[0] - ex, core[1] - ey) || 1]; { const [ax, ay, bx, by, L] = line; lA = (by - ay) / L; lB = -(bx - ax) / L; lC = ((bx - ax) * ay - (by - ay) * ax) / L; }
@@ -216,11 +227,13 @@ export function citySkeleton(spec) {
 
   // ---------------- walls, ditch, gates, towers; the old ring as street or canal ----------------
   const wallE = edgeOf(IN), wallSet = new Uint8Array(G.n);
-  for (const i of wallE) { if (isWater(k[i])) continue; if (k[i] === K.MAIN || k[i] === K.ROAD || k[i] === K.BRIDGE) { k[i] = K.GATE; } else k[i] = K.WALL; wallSet[i] = 1; }
-  { const dW = field(G, wallE.filter((i) => wallSet[i]), (kk, i) => !IN[i], 3);
+  const openGate = new Uint8Array(G.n);   // an open city has no wall: where a road comes into the town is still its gate to the plan
+  if (OPEN) { for (const i of wallE) if (k[i] === K.MAIN || k[i] === K.ROAD || k[i] === K.BRIDGE) openGate[i] = 1; }
+  else for (const i of wallE) { if (isWater(k[i])) continue; if (k[i] === K.MAIN || k[i] === K.ROAD || k[i] === K.BRIDGE) { k[i] = K.GATE; } else k[i] = K.WALL; wallSet[i] = 1; }
+  if (!OPEN) { const dW = field(G, wallE.filter((i) => wallSet[i]), (kk, i) => !IN[i], 3);
     for (let i = 0; i < G.n; i++) if (!IN[i] && dW[i] >= 1 && dW[i] <= 2) { if (k[i] === K.OUT) k[i] = K.DITCH; else if (k[i] === K.MAIN || k[i] === K.ROAD) k[i] = K.BRIDGE; } }
   // gates: clusters of gate cells
-  { const seen = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) if (k[i] === K.GATE && !seen[i]) { const st = [i], cs = []; seen[i] = 1; while (st.length) { const c = st.pop(); cs.push(c); for (const [dx, dy] of N8) { const j = c + dx + dy * W; if (j >= 0 && j < G.n && k[j] === K.GATE && !seen[j]) { seen[j] = 1; st.push(j); } } }
+  { const seen = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) if ((k[i] === K.GATE || openGate[i]) && !seen[i]) { const st = [i], cs = []; seen[i] = 1; while (st.length) { const c = st.pop(); cs.push(c); for (const [dx, dy] of N8) { const j = c + dx + dy * W; if (j >= 0 && j < G.n && (k[j] === K.GATE || openGate[j]) && !seen[j]) { seen[j] = 1; st.push(j); } } }
       const gx = cs.reduce((a, c) => a + c % W, 0) / cs.length, gy = cs.reduce((a, c) => a + ((c / W) | 0), 0) / cs.length; P.gates.push({ cx: gx, cy: gy, n: cs.length }); } }
   { let t = 0; for (const i of wallE) if (wallSet[i] && k[i] === K.WALL && (t++ % 11 === 0)) P.towers.push([i % W, (i / W) | 0]); }
   if (nR === 2) { const e1 = edgeOf(IN1); for (const i of edgeOf(IN1, true, N8)) if (land(i) || k[i] === K.STREAM) { const x = i % W, y = (i / W) | 0; G.lay(x, y, K.STREET); }
@@ -241,7 +254,7 @@ export function citySkeleton(spec) {
   const carve = (x0, y0, w, h) => { let n = 0; for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (!G.in(x, y)) continue; const i = I(x, y), kk = k[i]; if (isWater(kk) || kk === K.WALL || kk === K.GATE || kk === K.BRIDGE || kk === K.QUAY) continue; k[i] = K.SQUARE; n++; } return n; };
   { const sIN = sat(G, IN), dw = dWay(), dGate = field(G, P.gates.map((g) => I(g.cx | 0, g.cy | 0)), () => true), dWat = field(G, idx((i) => k[i] === K.QUAY || (isWater(k[i]) && k[i] !== K.DITCH)), () => true, 80);
     for (const m of MS) {
-      const [w, h] = (gm.marketSize[m.type] || gm.marketSize.other)(pf.pop); let best = null;
+      let [w, h] = (gm.marketSize[m.type] || gm.marketSize.other)(pf.pop); if (MW !== MW0) [w, h] = [h, w]; let best = null;
       // summed-area tables: no water, wall, gate or square under it; a road through it; how much of it inside the walls
       const mB = new Uint8Array(G.n), mW = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) { const kk = k[i]; mB[i] = isWater(kk) || kk === K.WALL || kk === K.GATE || kk === K.SQUARE || G.prc[i] >= 0 ? 1 : 0; mW[i] = kk === K.MAIN || kk === K.ROAD ? 1 : 0; }
       const sB = sat(G, mB), sW = sat(G, mW), all = w * h;
@@ -273,7 +286,7 @@ export function citySkeleton(spec) {
     for (let i = 0; i < G.n; i++) { const kk = k[i]; if (isWater(kk) || kk === K.WALL || kk === K.GATE) continue; if (G.prc[i] >= 0) { unit[i] = U.PRECINCT; continue; }
       if (!IN[i]) { unit[i] = U.COUNTRY; continue; } const x = i % W, y = (i / W) | 0; unit[i] = cf(x, y) <= 1 && IN1[i] ? U.CORE : U.GROWTH; }
     // the planned extension: a block of the growth ground next to the core, away from the water, of its share
-    if (hist.planned) { const want = Math.round(Ain * planS), ok = (i) => unit[i] === U.GROWTH && (nR === 1 || IN1[i]) && k[i] === K.OUT;
+    if (hist.planned && !GRID) { const want = Math.round(Ain * planS), ok = (i) => unit[i] === U.GROWTH && (nR === 1 || IN1[i]) && k[i] === K.OUT;
       // the side of the core with the most room (never across the water): a wedge of the growth ground hugging the core
       let bestA = 0, bestN = -1; for (let t = 0; t < 8; t++) { const a = t * Math.PI / 4; let n = 0; for (let i = 0; i < G.n; i += 3) if (ok(i)) { const x = i % W, y = (i / W) | 0, da = Math.abs(((Math.atan2(y - core[1], x - core[0]) - a + 9.42) % 6.283) - 3.14); if (da < .8) n++; } if (n > bestN) { bestN = n; bestA = a; } }
       const cand = []; for (let i = 0; i < G.n; i++) if (ok(i)) { const x = i % W, y = (i / W) | 0, da = Math.abs(((Math.atan2(y - core[1], x - core[0]) - bestA + 9.42) % 6.283) - 3.14); if (da < 1.05) cand.push([Math.hypot(x - core[0], y - core[1]) * (1 + da * .6), i]); }
@@ -289,7 +302,7 @@ export function citySkeleton(spec) {
       for (let i = 0; i < G.n; i++) if (unit[i] === U.GROWTH && k[i] === K.OUT && dMain[i] > 8) cand.push([dWallIn[i] + (pf.region === 'en' ? 0 : 0), i]);
       cand.sort((a, b) => a[0] - b[0]); let n = 0; for (const [, i] of cand) { if (n >= want) break; unit[i] = U.BELT; n++; } P.belt = n; }
     // suburbs: ribbons along the roads outside the gates, as long as the households outside need
-    { const gateCells = idx((i) => k[i] === K.GATE), along = field(G, gateCells, (kk, i) => (kk === K.ROAD || kk === K.BRIDGE || kk === K.MAIN || kk === K.SQUARE) && !IN[i], 600);
+    { const gateCells = idx((i) => k[i] === K.GATE || openGate[i]), along = field(G, gateCells, (kk, i) => (kk === K.ROAD || kk === K.BRIDGE || kk === K.MAIN || kk === K.SQUARE) && !IN[i], 600);
       const roadCells = idx((i) => !IN[i] && (k[i] === K.ROAD || k[i] === K.BRIDGE || k[i] === K.SQUARE) && along[i] < 600);
       const want = hhOut * D.suburb; let lo = 5, hi = 400, best = null;
       const near = (L) => field(G, roadCells.filter((i) => along[i] <= L), (kk, i) => !IN[i] && !isWater(kk) && kk !== K.DITCH && kk !== K.WALL, ribbon);
@@ -303,6 +316,10 @@ export function citySkeleton(spec) {
       for (let y = best.y - 2; y <= best.y + 2; y++) for (let x = best.x - 4; x <= best.x + 4; x++) if (G.in(x, y) && k[I(x, y)] === K.OUT) k[I(x, y)] = K.GREEN; }
     for (let i = 0; i < G.n; i++) if (unit[i] === U.COUNTRY && k[i] === K.OUT) k[i] = K.FIELD;
   }
+
+  // the grid of streets over all the ground a grid city builds on, in step with its avenues (15 x 12 cells a block, its street included)
+  if (GRID) { const sx = 15, sy = 12, ox = core[0] - 1, oy = core[1] - 1, m = (a, b) => ((a % b) + b) % b, ok = (i) => k[i] === K.OUT && (unit[i] === U.CORE || unit[i] === U.PLANNED || unit[i] === U.GROWTH || unit[i] === U.SUBURB);
+    for (let i = 0; i < G.n; i++) if (ok(i)) { const x = i % W, y = (i / W) | 0; if (m(x - ox, sx) < 2 || m(y - oy, sy) < 2) k[i] = K.STREET; } }
 
   P.t = P.t || {}; P.t['wards'] = Math.round(performance.now() - T0);
   // ---------------- wards: about wardCells each, bounded by streets where they can be ----------------
@@ -407,8 +424,13 @@ export function citySkeleton(spec) {
   // ---------------- checks ----------------
   { const mk = P.markets[0]; if (mk) { const s = I(Math.round(mk.cx), Math.round(mk.cy)), d = field(G, [s], (kk) => isWay(kk) || kk === K.GATE || kk === K.APRON); P.gatesReached = P.gates.filter((g) => d[I(Math.round(g.cx), Math.round(g.cy))] < 32767).length; } }
   { let inside = 0, open = 0; for (let i = 0; i < G.n; i++) if (IN[i] && unit[i] !== U.NONE) { inside++; if (unit[i] === U.BELT || k[i] === K.GREEN || k[i] === K.SQUARE) open++; else if (unit[i] === U.PRECINCT) open += .45; } P.openShare = open / inside; P.insideCells = inside; }
-  P.maps = [W / MW, H / MH];
-  { const m = new Map(); for (let i = 0; i < G.n; i++) if (unit[i] !== U.NONE && unit[i] !== U.COUNTRY) { const key = Math.floor((i % W) / MW) + ',' + Math.floor(((i / W) | 0) / MH); m.set(key, (m.get(key) || 0) + 1); } P.townMaps = [...m.values()].filter((v) => v >= MW * MH * .15).length; }
+  P.open = OPEN;
+  if (place && riverAt) { // which wards are over the river from the middle
+    const on = (x, y) => pf.site === 'river' ? y > riverAt(x) : x > riverAt(y), home = on(core[0], core[1]), n = new Map(); for (let i = 0; i < G.n; i++) { const w = G.ward[i]; if (w >= 0) n.set(w, (n.get(w) || 0) + (on(i % W, (i / W) | 0) === home ? 1 : -1)); }
+    if (pf.site === 'river' || place.bank) for (const w of P.wards) if ((n.get(w.id) || 0) < 0) w.over = true; }
+  if (place) { turnCity(P, side); placeQuarters(P, place); }
+  P.maps = [G.W / MW0, G.H / MH0];
+  { const m = new Map(); for (let i = 0; i < G.n; i++) if (unit[i] !== U.NONE && unit[i] !== U.COUNTRY) { const key = Math.floor((i % G.W) / MW0) + ',' + Math.floor(((i / G.W) | 0) / MH0); m.set(key, (m.get(key) || 0) + 1); } P.townMaps = [...m.values()].filter((v) => v >= MW0 * MH0 * .15).length; }
   P.ms = Math.round(performance.now() - T0);
   return P;
 }

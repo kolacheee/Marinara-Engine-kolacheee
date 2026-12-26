@@ -28,6 +28,7 @@ import { standIn } from '../asset-packs.js';
 import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './models.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
+import { realSpot } from './gen2/cityturn.js';
 import { streetsBelow } from './gen2/below.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
 import { has3dFolk, townFolk } from './folk3d/town-folk.js';
@@ -276,6 +277,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const sky = day ? 0xa9c4dc : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 18, 40);
   const Mt = mats(day, season), Bk = Buckets(), { quad, quadF, tri, cube, geo, V, group } = Bk;
   if (LAKE && !Mt.lakeWater) { Mt.lakeWater = Mt.water.clone(); if (season !== 'winter') { Mt.lakeWater.color.setHex(0x6f9c80); Mt.lakeWater.roughness = .05; } }
+  // open water off a city of our own day: bright under the sky, not the deep green of a pond (a black Lake Michigan, 2026-12-26)
+  if (spec.plan && !Mt.openWater) { Mt.openWater = Mt.water.clone(); Object.assign(Mt.openWater, { roughness: .35, metalness: 0, emissiveMap: Mt.water.map }); Mt.openWater.color.setHex(LAKE ? 0xc4e4f4 : 0xb8d4ec); Mt.openWater.emissive.setHex(day ? 0x4f9ac8 : 0x142c44); Mt.openWater.emissiveIntensity = day ? .9 : .5; }
   const snow = season === 'winter', autumn = season === 'autumn';
   const lights = [], solids = [], blockedCell = new Set(), openCell = new Set(), zoneName = new Map(), seatsAt = [];   // openCell: building cells the party may walk (the guildhall's arcade)
   const LK = XK?.lightK ?? 1, addLight = (x, y, z, power, dist, color = LC, prio = 1) => lights.push({ x, y: y + (Bk.lift ?? hAt(x, z)), z, power: power * LK, dist, color, prio });
@@ -321,7 +324,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   for (const [t, geos] of Object.entries(byTex)) { yield; const over = t === 'leaves_fall' || t === 'snowdust';
     if (t === 'snowfull') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snow'), roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }   // lanes in shade keep their snow: bare cobbles read as black holes
     if (t === 'snowdust') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snowpatch'), alphaTest: .5, roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }
-    const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
+    const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (Mt.openWater && !snow ? Mt.openWater : LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
   for (const t of Object.keys(byTex)) delete byTex[t];   // merged above; the loose squares held another 32 MB
   // banks: dressed stone where water meets land, timber under piers; the beach slopes in on its own
@@ -448,6 +451,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (L.street === 'quay' && L.dist === 'ware') st = Math.max(st, 3);
     if (isInn) st = 3;
     if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
+    // the middle of a city of our own day: office towers on the rows behind their street from the camera, mid-rises elsewhere;
+    // an old-world city's stay at five or six storeys, and nobody built past ten or so before the 1920s
+    { const C = P.nav?.city; if (C?.plan && L.f !== 'N' && !XK?.stack) { const u = P.nav.quarter(L.ward)?.unit, mid = u === 'core' || L.street === 'square', main = L.street === 'square' || L.street === 'main', grid = C.plan === 'grid';
+      if (mid || u === 'planned' || main) st = L.f === 'S' ? (grid && mid ? Math.min(C.year < 1920 ? 8 : 13, 6 + (L.id * 7) % 5 + (main ? 3 : 0)) : Math.max(st, 4 + (L.id % 2) + (mid ? 1 : 0))) : Math.max(st, Math.min(5, 3 + (L.id % 2) + (mid ? 1 : 0))); } }
     if (L.street === 'alley' || L.street === 'lane') st = Math.max(1, st - 1);
     // the near (south) edge of the town drops a storey so the street behind stays readable
     if (P.walls && !P.walls.old && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
@@ -1590,7 +1597,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
     for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
-  const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y));
+  const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y)); if (k === 'square') { const own = P.nav?.squareAt?.(x, y); if (own) return own; }
     const d = P.district(x, y), SN = { poor: 'Tanner Row', craft: 'Smiths’ Street', ware: 'Warehouse Lane', cottage: P.basis === 'fishing' ? 'Shore Lane' : 'Back Lane', miner: 'Miners’ Row', rich: 'Bell Street', common: 'Bell Street' };
     return { main: 'High Street', square: P.basis === 'road' ? 'Market street' : P.basis === 'fishing' ? 'Fish market' : 'Market square', street: SN[d], alley: P.basis === 'port' && y > 30 ? 'Quay lane' : 'Alley', lane: P.walls ? 'Wall lane' : SN[d], yardC: 'Churchyard', yard: 'Back yards', road: P.walls ? 'Road out of town' : 'Road', bridge: 'Bridge', out: P.walls ? 'Outside the walls' : 'Meadow', field: 'Fields', wall: 'Town wall', quay: P.basis === 'bridge' ? 'Riverside' : LAKE ? 'Lakeside' : 'Quay', pier: LAKE ? 'Jetty' : 'Pier', beach: LAKE ? 'Lake shore' : P.basis === 'fishing' ? 'Beach' : 'Shore' }[k] || 'Town'; };
   const cellTop = new Float32Array(MW * MH); { const topOf = new Map(); for (const h of houseInfo) if (h.id !== undefined) topOf.set(h.id, Math.max(topOf.get(h.id) || 0, h.top));
@@ -1916,7 +1923,7 @@ function rebuildWalk() {
   const t = new THREE.DataTexture(d, TW, TH, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; if (U.walk.value) U.walk.value.dispose(); U.walk.value = t; }
 // a gen2 town over several maps plays the part of a city plan: its maps are the plan's cells
 const G2 = () => true, MULTI = () => townNow().W * townNow().H > 1;
-const g2spec = () => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '', ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls } : {}) });
+const g2spec = () => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, plan: S.plan || '', city: S.city || '', cflags: S.cflags || '', ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls } : {}) });
 function townNow() { const T = townOf(g2spec()), [w, h] = T.maps, mk = T.Q.market; const core = mk ? Math.min(h - 1, Math.floor(mk.cy / MH)) * w + Math.min(w - 1, Math.floor(mk.cx / MW)) : 0; return { W: w, H: h, built: new Int8Array(w * h), core }; }
 const curCell = () => S.tcell >= 0 && S.tcell < townNow().W * townNow().H ? S.tcell : (S.tcell = townNow().core);
 function cellAtG(x, y) { const P = townNow(); return x < 0 || y < 0 || x >= P.W || y >= P.H ? -1 : y * P.W + x; }
@@ -2045,11 +2052,19 @@ function goTo(plot, inside = false) {
   if (cell === S.tcell && standAt(plot)) { atDoor(plot); tick(0, true); cam.position.copy(camGoal()); save(); return true; }
   goingTo = plot; S.tcell = cell; load(null); return true; }
 
+/** The spot the party was just brought to goes by the story's name for it. */
+function toldHere() { if (toldNext && world?.lead) { world.told = { name: toldNext, x: world.lead.pos.x, y: world.lead.pos.y }; lastCell = null; } toldNext = null; }
+
 /** What ground a name speaks of, the likeliest first. */
 const SPOT_GROUND = [[/pier|jetty/i, ['pier', 'quay', 'beach']], [/quay|dock|harbou?r|wharf|waterfront|riverside/i, ['quay', 'pier', 'beach']], [/beach|shore/i, ['beach', 'quay']], [/square|plaza|market|bazaar|cross$/i, ['square', 'main']], [/bridge/i, ['bridge']], [/gate$/i, ['gate']], [/park|garden|field|green$/i, ['field', 'yard', 'out']], [/churchyard|cemetery|graveyard/i, ['yardC']], [/avenue|boulevard|high street/i, ['main', 'street']]];
 /** To a part of the town the story named: ground of its kind, the same spot each time; else some street of its own. */
 function goToSpot(name) {
   if (!world || goingTo != null || !name) return; if (IN) leaveHouse();
+  // a real city's quarter or landmark: to the houses standing nearest to it, on whichever map they are
+  { const T = townOf(g2spec()), real = T.L && T.Q.city.S.marks ? realSpot(T.Q.city.S, name) : null;
+    if (real) { T.L.ensure(Math.floor(real.x) - 12, Math.floor(real.y) - 12, Math.floor(real.x) + 12, Math.floor(real.y) + 12);
+      let best = null; for (const q of T.lots) { if (q.street === 'alley') continue; const d = Math.hypot(q.x - real.x, q.y - real.y); if (!best || d < best[0]) best = [d, q.plot]; }
+      if (best) { toldNext = name; if (goTo(best[1])) { if (goingTo == null) toldHere(); return; } toldNext = null; } } }
   const W = world, g = W.P.g, L = W.lead, kinds = [...(SPOT_GROUND.find(([re]) => re.test(name))?.[1] ?? []), 'streets']; let n = 7; for (const c of name.toLowerCase()) n = (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0;
   for (const kind of kinds) { const cells = []; for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) { const k = g[W.I(x, y)]; if (kind === 'gate' ? W.where(x, y) === 'Town gate' || (W.P.gates || []).some((G) => (G.dir === 's' || G.dir === 'n') && Math.abs(x - G.u - 1.5) < 2 && Math.abs(y - G.line) < 3 && k !== 'wall') : kind === 'streets' ? k === 'street' || k === 'lane' || k === 'alley' || k === 'main' : k === kind) if (W.cellFree(x, y) && W.cellFree(x + 1, y) && W.cellFree(x, y + 1)) cells.push([x, y]); }
     if (!cells.length) continue;
@@ -2068,7 +2083,7 @@ function load(arriveAt) {
       world = adopt(buildWorld(spec, S.day, S.season, arriveAt), AC.x, AC.y); window.__bt = performance.now() - t0; }
     if (MULTI()) worlds.set(wkey(AC.x, AC.y), world);
     activeVisual(world, true); MS.fog = world.scene.fog; MS.background = world.scene.background; linkWalk(world); placeRoots(); world.root.position.set(0, 0, 0); rebuildWalk();
-    if (goingTo != null) { if (standAt(goingTo)) atDoor(goingTo); goingTo = null; }
+    if (goingTo != null) { if (standAt(goingTo)) atDoor(goingTo); goingTo = null; toldHere(); }
     resize(); tick(0, true); cam.position.copy(camGoal());
     const built = performance.now();
     // compile every shader now (main, shadow-depth, AO normals), not the first time a house scrolls into view: that compile was the walking hitch
@@ -2112,7 +2127,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const L = world.lead, to = world.goIn ? world.goIn.door.map((v, i) => Math.floor(v - inward(world.goIn)[i] * .5)) : at, p = world.path(L.cell[0], L.cell[1], to[0], to[1]); if (p) L.queue = p; });
 const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
-let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goInside = false;
+let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goInside = false, toldNext = null;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
 const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it

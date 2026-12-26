@@ -1,0 +1,74 @@
+// Real cities as they lie (fork, the owner on a 1998 Chicago, 2026-12-26): the listed plans hold together, a plan's
+// skeleton has its shore, river, quarters and landmarks on their real sides, and a city of our own day has no walls.
+import assert from "node:assert/strict";
+import { worldCityLayout, worldCityPlan, worldCityQuarters } from "../../../packages/shared/src/index.js";
+
+const CITIES =
+  "london, paris, berlin, new york, chicago, los angeles, san francisco, new orleans, boston, tokyo, kyoto, osaka, shanghai, seoul, rome, vienna, moscow, istanbul, dublin, edinburgh, manchester, amsterdam, prague".split(
+    ", ",
+  );
+for (const city of CITIES) {
+  const plan = worldCityPlan(city);
+  assert.ok(plan, city);
+  const known = new Set(worldCityQuarters(city));
+  for (const quarter of plan.quarters) {
+    assert.ok(known.has(quarter.name), `${city}: ${quarter.name}`);
+    assert.ok(Number.isFinite(quarter.x) && Number.isFinite(quarter.y));
+  }
+  assert.ok(plan.quarters.length >= known.size - 2, city);
+  assert.ok(plan.marks.length >= 10, city);
+  for (const mark of plan.marks) assert.doesNotMatch(mark.name, /^[+#=~]|@/u, `${city}: ${mark.name}`);
+}
+const named = (year: number) => worldCityPlan("Chicago", year)!.marks.map((mark) => mark.name);
+assert.ok(named(1998).includes("Sears Tower") && !named(1926).includes("Sears Tower"));
+assert.ok(named(1926).includes("Union Stock Yards") && !named(1998).includes("Union Stock Yards"));
+assert.equal(worldCityPlan("Springfield"), undefined);
+assert.equal(worldCityPlan("constructor"), undefined);
+assert.equal(worldCityLayout("Chicago", "United States of America"), "grid");
+assert.equal(worldCityLayout("London", "United Kingdom"), "grown");
+assert.equal(worldCityLayout("Neon Harbor"), "grid");
+
+const lib = "../../../packages/client/src/lib/hd2d/gen2/";
+const { citySpec } = await import(`${lib}cityspec.js`);
+const { citySkeleton } = await import(`${lib}city2.js`);
+const { K, MW, MH } = await import(`${lib}grid.js`);
+type Ward = { name: string; cells: number; x0: number; x1: number; y0: number; y1: number };
+const drawn = (spec: Record<string, unknown>) => {
+  const S = citySkeleton(citySpec({ seed: 3, cpop: 60000, region: "en", cyear: 1998, ...spec }));
+  const G = S.G;
+  const at = (name: string) => {
+    const ward = (S.wards as Ward[]).find((each) => each.cells > 0 && each.name === name);
+    assert.ok(ward, name);
+    return [(ward.x0 + ward.x1) / 2, (ward.y0 + ward.y1) / 2] as const;
+  };
+  const share = (kind: number, x0: number, y0: number, x1: number, y1: number) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (G.k[y * G.W + x] === kind) n++;
+    return n / ((x1 - x0) * (y1 - y0));
+  };
+  const walls = (G.k as Uint8Array).filter((kind) => kind === K.WALL || kind === K.DITCH || kind === K.GATE).length;
+  assert.equal(walls, 0, "a modern city stands open");
+  assert.deepEqual([G.W % MW, G.H % MH], [0, 0]);
+  assert.equal(S.gatesReached, S.gates.length, "every road in reaches the middle");
+  assert.equal(new Set((S.wards as Ward[]).map((ward) => ward.name)).size, S.wards.length, "no two wards share a name");
+  return { S, G, at, share };
+};
+{
+  const { S, G, at, share } = drawn({ city: "chicago", csite: "lake", plan: "grid" });
+  assert.ok(share(K.SEA, G.W - 8, 0, G.W, G.H) > 0.95 && share(K.SEA, 0, 0, 8, G.H) === 0, "the lake is to the east");
+  const [loop, pilsen, park] = [at("The Loop"), at("Pilsen"), at("Lincoln Park")];
+  assert.ok(pilsen[0] < loop[0] && pilsen[1] > loop[1], "Pilsen is south-west of the Loop");
+  assert.ok(park[1] < loop[1], "Lincoln Park is north of it");
+  assert.equal(S.markets[0].name, "Daley Plaza");
+  const mark = (name: string) => S.marks.find((each: { name: string }) => each.name === name);
+  assert.ok(mark("Navy Pier").x > mark("Union Station").x);
+}
+{
+  const { G, share } = drawn({ city: "edinburgh", csite: "coast", plan: "grown" });
+  assert.ok(share(K.SEA, 0, 0, G.W, 6) > 0.95, "the Forth is to the north");
+}
+{
+  const { at } = drawn({ city: "prague", csite: "river", plan: "grown" });
+  assert.ok(at("Malá Strana")[0] < at("Staré Město")[0], "over the Vltava, to the west");
+}
+drawn({ csite: "plain", plan: "grid", cyear: 2000 });

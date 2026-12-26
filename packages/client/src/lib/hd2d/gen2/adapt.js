@@ -7,9 +7,8 @@ import { K, MW, MH, isWater } from './grid.js';
 import { LATIN } from './grammar-latin.js';
 import { TESTG } from './grammar-test.js';
 import { citySkeleton } from './city2.js';
-import { CITY_LATIN } from './city-latin.js';
 import { cityLazy, unpackCity } from './cityfill.js';
-import { citySpec } from './cityspec.js';
+import { cityGrammar, citySpec } from './cityspec.js';
 import { landmarks, entry, quarter } from './citynav.js';
 export { citySpec };
 
@@ -23,8 +22,8 @@ const STREETN = { [K.SQUARE]: 'square', [K.MAIN]: 'main', [K.ROAD]: 'road', [K.Q
 const CACHE = new Map();
 // cities made ahead: prepareCity builds the skeleton in a worker (or takes it from the browser's saved cities) before townOf
 // asks for it; wards the worker fills later are handed to the city as they come and saved with it once all are done
-export const CITY_VERSION = 's5b';   // bump when the city code changes: saved cities from older code are made again
-const PREP = new Map(), cityKey = (s) => [CITY_VERSION, s.seed, s.cpop, s.csite || 'river', s.region || 'en', s.cyear || 1500, s.cflags || ''].join('|');
+export const CITY_VERSION = 's6';   // bump when the city code changes: saved cities from older code are made again
+const PREP = new Map(), cityKey = (s) => [CITY_VERSION, s.seed, s.cpop, s.csite || 'river', s.region || 'en', s.cyear || 1500, s.cflags || '', s.plan || '', s.city || ''].join('|');
 const idb = () => new Promise((res) => { try { const q = indexedDB.open('hd2d-cities', 1); q.onupgradeneeded = () => q.result.createObjectStore('c'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch { res(null); } });
 const idbGet = async (key) => { const db = await idb(); if (!db) return null; return new Promise((res) => { try { const q = db.transaction('c').objectStore('c').get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch { res(null); } }); };
 const idbPut = async (key, v) => { const db = await idb(); if (!db) return; try { db.transaction('c', 'readwrite').objectStore('c').put(v, key); } catch {} };
@@ -44,7 +43,7 @@ export async function prepareCity(spec) {
     return E; })();
   return E.ready;
 }
-const keyOf = (s) => [s.cpop ? 'city' + s.cpop + (s.csite || 'river') + (s.cyear || 1500) + (s.cflags || '') : '', s.grammar || 'latin', s.basis, s.rank, s.planted ? 1 : 0, s.seed, s.multi ? 1 : 0, s.region || 'en', (s.specs || []).join(','), s.wallMode || '', s.walled ?? '', (s.wish || []).map((w) => w.type + '>' + w.role).join(',')].join('|');
+const keyOf = (s) => [s.cpop ? 'city' + s.cpop + (s.csite || 'river') + (s.cyear || 1500) + (s.cflags || '') + (s.plan || '') + (s.city || '') : '', s.grammar || 'latin', s.basis, s.rank, s.planted ? 1 : 0, s.seed, s.multi ? 1 : 0, s.region || 'en', (s.specs || []).join(','), s.wallMode || '', s.walled ?? '', (s.wish || []).map((w) => w.type + '>' + w.role).join(',')].join('|');
 export function townOf(spec) {
   const key = keyOf(spec); if (CACHE.has(key)) return CACHE.get(key);
   const gm = GRAMMARS[spec.grammar] || LATIN;
@@ -92,7 +91,7 @@ export function plan2(spec) {
   const sq = mk && inW(Math.floor(mk.cx), Math.floor(mk.cy)) ? { x0: mk.x0 - ox, y0: mk.y0 - oy, x1: mk.x1 - ox, y1: mk.y1 - oy } : null;
   // where the party starts on this map: the town's start if it is here, else the way cell nearest the middle
   let start = inW(Q.start[0], Q.start[1]) ? [Q.start[0] - ox, Q.start[1] - oy] : null;
-  if (!start && Q.city) { const e = entry(Q.city.S, Q.city.L, CITY_LATIN, wx, wy); if (e) start = e.at; }   // a city map: its market, else its waymark nearest the middle
+  if (!start && Q.city) { const e = entry(Q.city.S, Q.city.L, Q.city.cg, wx, wy); if (e) start = e.at; }   // a city map: its market, else its waymark nearest the middle
   if (!start) { let bd = 1e9; for (let y = 4; y < MH - 4; y++) for (let x = 4; x < MW - 4; x++) { const k = g[I(x, y)]; if (!['main', 'street', 'road', 'square', 'lane'].includes(k)) continue; const d = Math.hypot(x - MW / 2, y - MH / 2); if (d < bd) { bd = d; start = [x, y]; } } }
   start = start || [MW >> 1, MH >> 1];
   const shift = (b) => ({ ...b, x0: b.x0 - ox, y0: b.y0 - oy, cx: b.cx - ox, cy: b.cy - oy, doors: b.doors.map((d) => ({ ...d, x: d.x - ox, y: d.y - oy })), box: { ...b.box, x0: b.box.x0 - ox, y0: b.box.y0 - oy } });
@@ -113,8 +112,8 @@ export function plan2(spec) {
     BLDS: Q.buildings.filter((b) => b.role !== 'gate' && b.role !== 'walltower' && inW(b.x0, b.y0)).map((b) => { const sp = gm.spec(b.type, b.variant); return { ...shift(b), label: sp.label, opt: sp.opt, planner: sp.planner, stone: sp.stone, monument: sp.monument }; }),
   };
   // a city: each quarter's look and trade (houses and signs), the landmarks seen beyond this map (the skyline band)
-  if (Q.city) { const { S, L } = Q.city, looks = new Map(), qOf = (w) => { if (w < 0) return null; if (!looks.has(w)) looks.set(w, quarter(S, CITY_LATIN, w, S.pf.flags)); return looks.get(w); };
-    P.nav = { quarter: qOf, quarterAt: (x, y) => qOf(G.ward[GI(x + ox, y + oy)]), landmarks: landmarks(S, L, CITY_LATIN).map((l) => ({ ...l, x: l.x - ox, y: l.y - oy })), city: S.pf }; }
+  if (Q.city) { const { S, L, cg } = Q.city, looks = new Map(), qOf = (w) => { if (w < 0) return null; if (!looks.has(w)) looks.set(w, quarter(S, cg, w, S.pf.flags)); return looks.get(w); };
+    P.nav = { squareAt: (x, y) => S.markets.find((m) => m.name && x + ox >= m.x0 && y + oy >= m.y0 && x + ox < m.x0 + m.w && y + oy < m.y0 + m.h)?.name ?? null, quarter: qOf, quarterAt: (x, y) => qOf(G.ward[GI(x + ox, y + oy)]), landmarks: landmarks(S, L, cg).map((l) => ({ ...l, x: l.x - ox, y: l.y - oy })), city: S.pf }; }
   // boats along a quay
   const sy = Q.water.seaY - oy;
   if (Q.water.seaY > 0 && sy > 0 && sy < MH) for (let x = 3; x < MW - 3; x += 5 + (x * 7 % 4)) if (!isWater(G.k[GI(x + ox, Q.water.seaY - 1)])) P.feats.push({ k: 'boat', x: x + .5, z: sy + 1.6, rot: Math.PI / 2 * ((x % 3) ? 0 : 1) + .1, s: 1, mast: x % 2 === 0 });
@@ -125,15 +124,15 @@ export function plan2(spec) {
 // The ground names (g) and lots are brought up to date as each ward is filled.
 function cityT(spec, gm) {
   const E = PREP.get(cityKey(spec)), S = (E && E.S) || citySkeleton(citySpec(spec));
-  CITY_LATIN.grain = CITY_LATIN.parishGrain(S.pf, () => .5);
-  const L = cityLazy(S, gm, CITY_LATIN), G = L.G; if (E) { for (const [wid, R] of E.wards) L.pre.set(wid, R); E.wards.clear(); } G.ins = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) G.ins[i] = G.ring[i] > 0 ? 1 : 0;
+  const cg = cityGrammar(spec); cg.grain = cg.parishGrain(S.pf, () => .5);
+  const L = cityLazy(S, gm, cg), G = L.G; if (E) { for (const [wid, R] of E.wards) L.pre.set(wid, R); E.wards.clear(); } G.ins = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) G.ins[i] = G.ring[i] > 0 ? 1 : 0;
   const nm = (i) => G.k[i] === K.WALL && G.prc[i] >= 0 ? 'pwall' : NAME[G.k[i]] || 'out';   // a precinct's low wall, not the town's
   const g = new Array(G.n); for (let i = 0; i < G.n; i++) g[i] = nm(i);
   const m = S.markets[0], mk = m ? { x0: m.x0, y0: m.y0, x1: m.x0 + m.w - 1, y1: m.y0 + m.h - 1, cx: m.cx, cy: m.cy, shape: 'square' } : null;
   let r0 = (spec.seed * 2654435761) >>> 0; const rng = () => ((r0 = (r0 * 1664525 + 1013904223) >>> 0) / 4294967296), ri = (a, b) => a + Math.floor(rng() * (b - a + 1)), pick = (a) => a[Math.floor(rng() * a.length)];
   const Q = { G, plots: L.plots, buildings: L.buildings, gates: [], market: mk, start: mk ? [Math.round(m.cx), Math.round(m.cy)] : [G.W >> 1, G.H >> 1], water: { seaY: -1 }, seed: spec.seed,
-    pf: { basis: 'market', rank: 3, pop: spec.cpop, planted: false, walled: true, maps: [Math.ceil(G.W / MW), Math.ceil(G.H / MH)] }, cross: mk ? [Math.round(m.cx), Math.round(m.cy)] : [G.W >> 1, G.H >> 1],
-    households: L.households, rng, ri, pick, city: { S, L } };
+    pf: { basis: 'market', rank: 3, pop: spec.cpop, planted: false, walled: !S.open, maps: [Math.ceil(G.W / MW), Math.ceil(G.H / MH)] }, cross: mk ? [Math.round(m.cx), Math.round(m.cy)] : [G.W >> 1, G.H >> 1],
+    households: L.households, rng, ri, pick, city: { S, L, cg } };
   const T = { Q, gm, g, towers: S.towers.map(([x, y]) => ({ x, y, ox: 0, oy: 0 })), lots: [], maps: Q.pf.maps, L };
   L.onFill = (wid, nb, np) => { const w = S.wards[wid]; for (let y = Math.max(0, w.y0 - 4); y <= Math.min(G.H - 1, w.y1 + 4); y++) for (let x = Math.max(0, w.x0 - 4); x <= Math.min(G.W - 1, w.x1 + 4); x++) { const i = G.I(x, y); g[i] = nm(i); }
     for (const Lt of lotsOf(np, G, g)) T.lots.push(Lt); };

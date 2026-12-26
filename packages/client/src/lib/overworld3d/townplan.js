@@ -11,7 +11,6 @@ import { townOf } from '../hd2d/gen2/adapt.js';
 import { g2specOf } from '../hd2d/town-index.js';
 import { K } from '../hd2d/gen2/grid.js';
 import { landmarks } from '../hd2d/gen2/citynav.js';
-import { CITY_LATIN } from '../hd2d/gen2/city-latin.js';
 
 /** Bump when the plan's shape or the town generator changes: cached plans from older code are made again. */
 export const PLAN_VERSION = 'p1';
@@ -50,7 +49,7 @@ export function planOf(spec) {
     const S = Q.city.S;
     for (const g of S.gates) P.gates.push(at(g.cx, g.cy));
     for (const p of S.precincts || []) { const [x, y] = at(p.x0, p.y0); P.blds.push({ x, y, w: p.w, h: p.h, kind: precinctKind(p.type), label: p.type }); }
-    P.marks = landmarks(S, T.L, CITY_LATIN).map((l) => ({ at: at(l.x, l.y), kind: l.kind, h: l.h }));
+    P.marks = landmarks(S, T.L, T.Q.city.cg).map((l) => ({ at: at(l.x, l.y), kind: l.kind, h: l.h }));
   } else {
     for (const g of Q.gates) if (!g.water) P.gates.push(at(g.cx, g.cy));
     for (const b of Q.buildings) { if (b.role === 'gate' || b.role === 'walltower' || b.role === 'marketmark') continue; const [x, y] = at(b.x0, b.y0);

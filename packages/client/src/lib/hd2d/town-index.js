@@ -10,7 +10,7 @@ import { townOf } from './gen2/adapt.js';
 import { extKitFor } from './extkits.js';
 import { MW, MH } from './gen2/grid.js';
 import { landmarks, quarter } from './gen2/citynav.js';
-import { CITY_LATIN } from './gen2/city-latin.js';
+import { realSpot } from './gen2/cityturn.js';
 
 /** What a world building's words ask of a planned building, by the planned building's type. */
 const WANTS = [
@@ -41,7 +41,14 @@ const wordsOf = (b) => `${b.name || ''} ${b.role || ''} ${b.use || ''} ${b.kind 
 
 /** The town generator's spec as the scene builds it (the same object shape, so one cached town serves both). */
 /** kit: the setting's exterior kit name (hd2d/kits interiorKitFor), whose wall rule changes the plan */
-export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '' , ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls } : {}) });
+export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, plan: S.plan || '', city: S.city || '', cflags: S.cflags || '' , ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls } : {}) });
+
+const wardFar = (w, mk) => Math.hypot((w.x0 + w.x1) / 2 - mk.x, (w.y0 + w.y1) / 2 - mk.y);
+/** Which way from the market a part of the city lies ('' in the middle). */
+function wayTo(w, mk) {
+  const x = (w.x0 + w.x1) / 2 - mk.x, y = (w.y0 + w.y1) / 2 - mk.y; if (Math.hypot(x, y) < 40) return '';
+  return ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][Math.round((Math.atan2(y, x) / Math.PI) * 4 + 8) % 8];
+}
 
 /** The town's index: its planned buildings and house lots town-wide, its quarters and landmarks. kit: the setting's
  *  exterior kit, whose words name them. */
@@ -52,24 +59,30 @@ export function townIndex(spec, kit = null) {
   if (city) T.L.ensure(Math.floor(mk.x - MW * 1.5), Math.floor(mk.y - MH * 1.5), Math.floor(mk.x + MW * 1.5), Math.floor(mk.y + MH * 1.5));
   const S = city ? Q.city.S : null;
   const quarters = new Map();
-  const qOf = (w) => { if (!S || w == null || w < 0) return null; if (!quarters.has(w)) quarters.set(w, quarter(S, CITY_LATIN, w, S.pf.flags)); return quarters.get(w); };
+  const qOf = (w) => { if (!S || w == null || w < 0) return null; if (!quarters.has(w)) quarters.set(w, quarter(S, Q.city.cg, w, S.pf.flags)); return quarters.get(w); };
   const blds = city ? T.L.buildings : Q.buildings;
-  const greats = [];
-  for (const b of blds) {
+  const greats = [], lots = [], had = new Set();
+  // everything planned so far, nearest the market first; again when more of a city has been planned
+  const gather = () => { for (const b of blds) {
+    if (had.has(b)) continue; had.add(b);
     if (b.role === 'gate' || b.role === 'walltower' || b.monument) continue;
     if (!b.doors || !b.doors.some((d) => !d.water)) continue;
     const sp = gm.spec(b.type, b.variant) || {};
     if (!sp.planner && !b.planner) continue;
     greats.push({ key: 'b' + b.id, type: b.type, role: b.role, label: sp.label || b.type, ruin: b.variant === 'R', x: b.cx, y: b.cy, ward: b.ward ?? -1, d: Math.hypot(b.cx - mk.x, b.cy - mk.y) });
   }
-  const lots = T.lots.map((L) => ({ key: 'p' + L.plot, plot: L.plot, street: L.street, dist: L.dist, x: L.x + L.w / 2, y: L.y + L.d / 2, ward: L.ward ?? -1, d: Math.hypot(L.x + L.w / 2 - mk.x, L.y + L.d / 2 - mk.y) }));
+  for (const L of T.lots) { if (had.has(L)) continue; had.add(L); lots.push({ key: 'p' + L.plot, plot: L.plot, street: L.street, dist: L.dist, x: L.x + L.w / 2, y: L.y + L.d / 2, ward: L.ward ?? -1, d: Math.hypot(L.x + L.w / 2 - mk.x, L.y + L.d / 2 - mk.y) }); }
   greats.sort((a, b) => a.d - b.d || (a.key < b.key ? -1 : 1));
   lots.sort((a, b) => a.d - b.d || (a.key < b.key ? -1 : 1));
-  const marks = S ? landmarks(S, T.L, CITY_LATIN) : [];
+  };
+  gather();
+  const marks = S ? landmarks(S, T.L, Q.city.cg) : [];
   return {
     spec, kit, say: extKitFor(kit)?.rename ?? ((words) => words), city, maps: T.maps, market: mk, greats, lots, quarterOf: qOf,
-    quarters: S ? S.wards.filter((w) => w.cells > 0).map((w) => qOf(w.id)).filter(Boolean) : [],
+    quarters: S ? (S.marks ? S.wards.slice().sort((a, b) => wardFar(a, mk) - wardFar(b, mk)) : S.wards).filter((w) => w.cells > 0).map((w) => { const q = qOf(w.id); return q && S.marks ? { ...q, way: wayTo(w, mk) } : q; }).filter(Boolean) : [],
+    square: S?.markets[0]?.name ?? null, marks: S?.marks ? S.marks.map((m) => ({ name: m.name, way: wayTo({ x0: m.x, x1: m.x, y0: m.y, y1: m.y }, mk) })) : [],
     landmarks: marks, gates: S ? S.gates.length : Q.gates.filter((g) => !g.water).length,
+    spotOf: S?.marks ? (words) => { const at = realSpot(S, words); if (at) { T.L.ensure(Math.floor(at.x) - 12, Math.floor(at.y) - 12, Math.floor(at.x) + 12, Math.floor(at.y) + 12); gather(); } return at; } : null,
     pop: city ? Q.pf.pop : Q.pf.pop, walled: !!Q.pf.walled, basis: Q.pf.basis,
   };
 }
@@ -108,7 +121,7 @@ export function placeWorldTown(index, worldTown, chron = null) {
     const words = wordsOf(wb);
     const want = wb.kind !== 'home' ? WANTS.find(([w]) => w.test(words)) : null;
     let pick = null;
-    const near = wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null;
+    const near = (wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null) ?? (index.spotOf && wb.kind !== 'home' && wb.name ? index.spotOf(wb.name) : null);
     if (near) {
       // The free house nearest what it stands beside; a planned building of its own kind there if one is about as near.
       const d = (p) => Math.hypot(p.x - near.x, p.y - near.y);
@@ -191,9 +204,11 @@ export function townBrief(index, people = 0) {
   const named = [...kinds].map(([label, n]) => (n > 1 ? `${n > 4 ? 'several' : n} ${plural(lc(label))}` : lc(label)));
   if (named.length) parts.push(`${index.city ? 'Round the main market' : 'In town'}: ${named.slice(0, 14).join(', ')}.`);
   if (ruins.length) parts.push(`Ruins: ${[...new Set(ruins)].map(lc).join(', ')}.`);
-  if (index.quarters.length) parts.push(`Quarters: ${index.quarters.slice(0, 12).map((q) => `${say(q.name)} (${say(q.trade)})`).join(', ')}.`);
+  if (index.quarters.length) parts.push(`Quarters: ${index.quarters.slice(0, index.marks.length ? 18 : 12).map((q) => `${say(q.name)} (${index.marks.length ? q.way || 'the middle' : say(q.trade)})`).join(', ')}.`);
   const marks = [...new Set(index.landmarks.filter((l) => l.h >= 1.4).map((l) => say(l.name)))];
   if (marks.length) parts.push(`Landmarks seen across the city: ${marks.slice(0, 8).join(', ')}.`);
+  if (index.square) parts.unshift(`The party's side of town centers on ${index.square}.`);
+  if (index.marks.length) parts.push(`Known places by their way from the middle: ${index.marks.slice(0, 16).map((m) => m.name + (m.way ? ` (${m.way})` : '')).join(', ')}.`);
   if (index.gates && walls) parts.push(`${index.gates} gate${index.gates > 1 ? 's' : ''} in the walls.`);
   return parts.join(' ').slice(0, 1500);
 }

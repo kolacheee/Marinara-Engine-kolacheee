@@ -17,6 +17,8 @@ import { worldTerrainEntries, type WorldPlace, type WorldProsperity } from "./co
 import type { WorldTownChronicle } from "./chronicle.js";
 import type { GameWorld } from "./game-world.js";
 import { worldKitArtFamily } from "./art-family.js";
+import { worldEarthFold } from "./real-cities.js";
+import { worldCityLayout, worldCityPlan } from "./real-city-plans.js";
 
 /** The families whose own culture grammar the town generator has (their towns look as they should). */
 export const WORLD_HD2D_FAMILIES: ReadonlySet<string> = new Set(["fantasy"]);
@@ -62,6 +64,10 @@ export interface WorldTownHd2dSpec {
   trade: "" | "cloth" | "tanning";
   /** On a lake's shore, not the sea's: jetties and boats, no quays or tide. */
   lake?: boolean;
+  /** A city of our own day or later (no walls, no convents): on a street grid, or grown round an old middle. */
+  plan?: "grid" | "grown";
+  /** The real city it is, when its shore, quarters and landmarks are listed (real-city-plans.ts). */
+  city?: string;
 }
 
 const hash = (text: string) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
@@ -166,13 +172,14 @@ export function worldTownHd2dSpec(
   // thriving), all twice that in an industrial age; a real city has the people counted in it that year.
   let rank: 0 | 1 | 2 = 0;
   let cpop = 0;
+  const family = worldKitArtFamily(game.kit) ?? "";
   if (step >= 0.95 && top >= 3) cpop = prosperity === "struggling" ? 20000 : prosperity === "thriving" ? 80000 : 40000;
   else if (step >= 0.7) cpop = prosperity === "thriving" ? 20000 : prosperity === "struggling" ? 5000 : 10000;
   else if (step >= 0.45) rank = prosperity === "thriving" || /wall|fort|castle|keep|garrison/.test(tags) ? 2 : 1;
   if (cpop) {
     rank = 2;
     const counted = game.brief.earth?.cities.find((city) => city.name === place.name)?.pop ?? 0;
-    const people = counted || cpop * (GREAT_CITIES.has(worldKitArtFamily(game.kit) ?? "") ? 2 : 1);
+    const people = counted || cpop * (GREAT_CITIES.has(family) ? 2 : 1);
     cpop = Math.max(5000, Math.min(WORLD_TOWN_HD2D_CITY_MAX, Math.round(people / 1000) * 1000));
   }
   const basis: WorldTownHd2dSpec["basis"] =
@@ -188,7 +195,15 @@ export function worldTownHd2dSpec(
               ? "road"
               : "market";
   const earth = game.brief.earth;
-  const year = earth?.year !== undefined ? Math.min(1600, Math.max(1100, earth.year)) : 1500;
+  // A city of our own day: laid out as its country lays them out, and a listed one as it really lies.
+  const plan = GREAT_CITIES.has(family) ? worldCityLayout(place.name, earth?.country) : undefined;
+  const real = plan && cpop && earth ? worldCityPlan(place.name) : undefined;
+  const year =
+    plan && cpop
+      ? Math.max(1900, earth?.year ?? (family === "jazz_age" ? 1925 : 2000))
+      : earth?.year !== undefined
+        ? Math.min(1600, Math.max(1100, earth.year))
+        : 1500;
   const area = (earth?.area ?? "").toLowerCase();
   const region: WorldTownHd2dSpec["region"] =
     /netherland|holland|flanders|belgi|brabant|low countr|antwerp|bruges|ghent/.test(area) ? "lc" : "en";
@@ -206,14 +221,16 @@ export function worldTownHd2dSpec(
     rank,
     cpop,
     basis,
-    csite: coast ? (around.lake ? "lake" : "coast") : river ? "river" : "plain",
+    csite: real?.site ?? (coast ? (around.lake ? "lake" : "coast") : river ? "river" : "plain"),
     ground: around.hills >= 0.2 || /hill|mountain|highland|crag/.test(tags) ? "hill" : "flat",
-    planted: /planted|new town|bastide|founded|colony/.test(tags),
+    planted: plan === "grid" || /planted|new town|bastide|founded|colony/.test(tags),
     cyear: year,
     cflags: flags.join(","),
     region,
     trade: /cloth|wool|weav|dye|textile/.test(tags) ? "cloth" : /tann|leather|hide/.test(tags) ? "tanning" : "",
-    ...(coast && around.lake ? { lake: true } : {}),
+    ...((real ? real.site === "lake" : coast && around.lake) ? { lake: true } : {}),
+    ...(plan && cpop ? { plan } : {}),
+    ...(real ? { city: worldEarthFold(place.name) } : {}),
   };
 }
 
@@ -282,11 +299,13 @@ export const worldTownHd2dSpecSchema = z
     csite: z.enum(["river", "coast", "plain", "lake"]),
     ground: z.enum(["hill", "flat"]),
     planted: z.boolean(),
-    cyear: z.number().int().min(1100).max(1600),
+    cyear: z.number().int().min(1100).max(9999),
     cflags: z.string().max(200),
     region: z.enum(["en", "lc"]),
     trade: z.enum(["", "cloth", "tanning"]),
     lake: z.boolean().optional(),
+    plan: z.enum(["grid", "grown"]).optional(),
+    city: z.string().max(40).optional(),
   })
   .strict();
 

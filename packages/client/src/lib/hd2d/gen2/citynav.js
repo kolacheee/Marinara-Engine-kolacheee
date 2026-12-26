@@ -16,10 +16,12 @@ export function landmarks(S, L, cg) { const N = cg.nav, out = [];
     const w = S.wards[b.ward]; out.push({ x: b.cx, y: b.cy, kind: t.kind, h: t.h, name: b.type === 'parish' ? (b.variant === 'XL' ? 'Great church' : (w ? w.name : 'Parish church')) : t.name, ward: b.ward }); }
   // precincts not yet filled still show from afar (their outline is in the skeleton): the cathedral, the castle
   for (const p of S.precincts) { const t = N.precinct[p.type]; if (!t || out.some((o) => Math.hypot(o.x - p.cx, o.y - p.cy) < Math.max(p.w, p.h) / 2 && o.h >= t.h * .7)) continue; out.push({ x: p.cx, y: p.cy, kind: t.kind, h: t.h, name: t.name, ward: p.ward }); }
+  // a real city's own: the church, hall or castle standing nearest where the real one does goes by its name
+  for (const m of S.marks || []) { if (m.kind === 'place') continue; let best = null; for (const o of out) { if (o.real || (o.kind === 'belfry' ? 'hall' : o.kind) !== m.kind) continue; const d = Math.hypot(o.x - m.x, o.y - m.y) / o.h; if (!best || d < best[0]) best = [d, o]; } if (best) { best[1].name = m.name; best[1].real = true; } }
   return out; }
 
 export function waymarks(S, L, cg) { const N = cg.nav, out = [];
-  S.markets.forEach((m, i) => out.push({ x: m.cx, y: m.cy, kind: 'market', name: (N.market[m.type] || m.type) }));
+  S.markets.forEach((m, i) => out.push({ x: m.cx, y: m.cy, kind: 'market', name: (m.name || N.market[m.type] || m.type) }));
   for (const g of S.gates) out.push({ x: g.cx, y: g.cy, kind: 'gate', name: 'Gate' });
   for (const b of known(L)) if (N.waymark.includes(b.type) && b.variant !== 'R') out.push({ x: b.cx, y: b.cy, kind: b.type, name: b.label || b.type, ward: b.ward });
   return out; }
@@ -28,7 +30,7 @@ export function waymarks(S, L, cg) { const N = cg.nav, out = [];
 export const mapGap = (W, mx, my) => W.reduce((a, w) => Math.min(a, Math.max(Math.abs(Math.floor(w.x / MW) - mx), Math.abs(Math.floor(w.y / MH) - my))), 99);
 
 export function entry(S, L, cg, mx, my) { const G = S.G, x0 = mx * MW, y0 = my * MH, inM = (x, y) => x >= x0 + 3 && y >= y0 + 3 && x < x0 + MW - 3 && y < y0 + MH - 3;
-  const m = S.markets.find((q) => inM(Math.round(q.cx), Math.round(q.cy))); if (m) return { at: [Math.round(m.cx) - x0, Math.round(m.cy) - y0], why: (cg.nav.market[m.type] || m.type) };
+  const m = S.markets.find((q) => inM(Math.round(q.cx), Math.round(q.cy))); if (m) return { at: [Math.round(m.cx) - x0, Math.round(m.cy) - y0], why: (m.name || cg.nav.market[m.type] || m.type) };
   const W = waymarks(S, L, cg).filter((w) => inM(Math.round(w.x), Math.round(w.y))).sort((a, b) => Math.hypot(a.x - x0 - MW / 2, a.y - y0 - MH / 2) - Math.hypot(b.x - x0 - MW / 2, b.y - y0 - MH / 2));
   // the way cell nearest the chosen point (a waymark's door street, or the middle)
   const tx = W.length ? W[0].x : x0 + MW / 2, ty = W.length ? W[0].y : y0 + MH / 2; let best = null;
