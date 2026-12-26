@@ -151,12 +151,14 @@ const inn = `[world: days="1" result="ok"][place: name="Huai Long Khan" result="
 The innkeeper takes the coins. [world: hours="14" result="ok"][place: name="Huai Long Khan" day="new" result="ok"]
 Mo Qiu sleeps through the night like a stone. [world: hours="2" result="ok"][place: name="Bamboo road" result="ok"]`;
 assert.equal(storyNightAfterArrival(inn), true);
-assert.equal(storyNightMends(inn), true);
+assert.equal(storyNightMends(inn), "full");
 assert.equal(storyHoursAfterDays(inn), 120);
 const arrived = '[world: days="2"][place: name="Longling" day="new"] The gate stands open.';
 assert.equal(storyNightAfterArrival(arrived), false, "a new day on arrival is the walk's own");
-assert.equal(storyNightMends(arrived), false);
-assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), false, "the reply said itself who mends");
+assert.equal(storyNightMends(arrived), "half", "two nights on the road, nobody said to have slept");
+assert.equal(storyNightMends('[world: days="5" result="ok"] The week goes by.'), "full", "wounds do not wait a week");
+assert.equal(storyNightMends('[world: hours="6"] The afternoon goes by.'), undefined);
+assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), undefined, "the reply said itself who mends");
 assert.equal(storyHoursAfterDays('[world: hours="2"]'), 0);
 const road =
   '[world: hours="10"] The gate. [place: name="The road"] Hedges. [world: days="1"][place: name="Stormhallow" day="new"]';

@@ -111,9 +111,20 @@ const nightSlept = (content: string) =>
     content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
   );
 
-/** Whether a reply tells a night slept into a new day and says nothing of wounds: it mends as a night's rest does. */
-export function storyNightMends(content: string): boolean {
-  return !/\[mend:/i.test(content) && [...content.matchAll(NEW_DAY)].length > 0 && nightSlept(content);
+/**
+ * What the nights a reply lets pass mend when it says nothing of wounds: a night slept as a rest does, and so do three
+ * days or more gone by; a night or two nobody is said to have slept through, half. Days told in passing used to mend
+ * nothing, and a companion began a fight on wounds from a week before (Sonnet company playtest, 2026-12-25).
+ */
+export function storyNightMends(content: string): "full" | "half" | undefined {
+  if (/\[mend:/i.test(content)) return undefined;
+  const newDay = [...content.matchAll(NEW_DAY)].length > 0;
+  const days = [...content.matchAll(/\[world:[^\]]*\bdays\s*=\s*"?(\d+(?:\.\d+)?)/gi)].reduce(
+    (sum, [, count]) => sum + Number(count),
+    0,
+  );
+  if (!newDay && days < 1) return undefined;
+  return days >= 3 || (newDay && nightSlept(content)) ? "full" : "half";
 }
 
 /**

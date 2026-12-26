@@ -12118,13 +12118,16 @@ export function createGenerationRunner(
             (/\[mend:/i.test(fullResponse) || storyNightMends(fullResponse))
           ) {
             // A night slept heals, also when the Game Master forgot to say so; the line leaves the reply below.
-            if (storyNightMends(fullResponse)) fullResponse += '\n[mend: who="party" amount="full"]';
+            const nightMends = storyNightMends(fullResponse);
+            // A night nobody is said to have slept through is on the clock already: it is no rest of its own.
+            const restTold = nightMends === "half" ? fullResponse : null;
+            if (nightMends) fullResponse += `\n[mend: who="party" amount="${nightMends}"]`;
             let mendedCards: Record<string, unknown>[] | null = null;
             const mended = applyMarinaraMendTags([], fullResponse);
             // The rest's own hours, unless the reply says how long passed; a regeneration does not rest again.
             if (!input.regenerateMessageId && !/\[world:[^\]]*\bdays\s*=/i.test(fullResponse))
               turnRestMinutes = marinaraRestMinutes(
-                fullResponse,
+                restTold ?? fullResponse,
                 (chatMeta.gameTime as GameTime) ?? createInitialTime(),
                 input.userMessage ?? "",
               );
