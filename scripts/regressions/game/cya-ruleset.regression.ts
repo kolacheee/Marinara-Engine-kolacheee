@@ -917,6 +917,54 @@ const pool = (): Doc => ({
   assert.throws(() => make(doc as never), /Unknown track/u);
 }
 
+// ── Somebody of the story at the party's side, who has no sheet (Sonnet Trophy playtest, 2026-12-26) ──
+const helped = pool();
+helped.cya.actions.push({ id: "help", label: "Help somebody", at: "ally", win: [{ next: { dice: 1 } }] });
+for (const definition of [make(helped as never), make(under() as never)]) {
+  const { cya } = definition as RulesetDefinition & { cya: NonNullable<RulesetDefinition["cya"]> };
+  const kind = [...cya.foes.grades, ...cya.foes.creatures][0]!.id;
+  const build = defaultRulesetSheetBuild(definition);
+  const party = ["ada", "bo"].map((id) => ({ id, name: id, build, live: undefined }));
+  const provider = cyaRulesetProvider(definition, Object.fromEntries(party.map((one) => [one.id, one])))!;
+  let lost = 0;
+  let does = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const state = createRulesetCya({
+      id: "f",
+      seed,
+      definition,
+      party,
+      foes: Array.from({ length: 4 }, () => ({ kind, at: "zone1" })),
+      allies: [{ kind, name: "Edric" }],
+    })!;
+    const now = playOut({ provider, build: build as never, state: startCya(provider, state) });
+    const edric = now.units.find((unit) => unit.helper)!;
+    assert.equal(edric.side, "party");
+    assert.equal(edric.run, "auto", "he is never handed to the player");
+    does += Number(now.log.some((entry) => entry.actor === edric.id && entry.code === "does"));
+    assert.ok(!Object.keys(cyaRulesetLives(now)).some((id) => id === edric.id && cyaRulesetLives(now)[id]));
+    if (now.outcome?.kind !== "lost") continue;
+    lost += 1;
+    // A lost fight is lived through, unless death is for good in this game.
+    provider.spare(now);
+    for (const unit of now.units)
+      if (unit.side === "party" && unit.out && unit.out !== "fled") assert.equal(unit.spared, true);
+    const again = createRulesetCya({
+      id: "g",
+      seed,
+      definition,
+      party: party.map((one) => ({ ...one, live: cyaRulesetLives(now)[one.id] })),
+      foes: [{ kind }],
+    })!;
+    assert.ok(
+      again.units.every((unit) => !unit.out),
+      "fit to go on",
+    );
+  }
+  assert.ok(does >= 6, `he does something in most of them: ${does}`);
+  assert.ok(lost, "some of these are lost");
+}
+
 // ── What a file may not say ──
 refuses({ shows: ["nope"] }, /Unknown counter/u, sum);
 refuses({ spends: [{ buy: "gold" }] }, /Unknown buy/u, sum);

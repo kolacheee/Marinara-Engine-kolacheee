@@ -70,12 +70,17 @@ async function settledFoes(game: CyaGame, kinds: ReturnType<typeof cyaFoeKinds>)
 }
 
 /** On a dungeon's map the fight is where the party stands, whatever the last page told of some other place. (Sonnet Trophy
- *  playtest, 2026-12-26: a yard left days ago, and the people in it, were fought in a crypt.) */
-function standsIn(meta: Record<string, unknown>): string | undefined {
-  const map = gameDungeonMapFromMetadata(meta);
+ *  playtest, 2026-12-26: a yard left days ago, and the people in it, were fought in a crypt.) Unless that page began the
+ *  fight itself: then it knows best. (The next one: a corpse of the chapel above in place of the dead who rose below.) */
+function standsIn(game: CyaGame): string | undefined {
+  const map = gameDungeonMapFromMetadata(game.meta);
   if (!map) return undefined;
   const room = map.roomInfo?.[dungeonAreaNumberAt(map, map.at) - 1]?.name;
-  return `The party stands in ${[room, map.name].filter(Boolean).join(", ")} now, and that is where this fight is. If the story's last page is set somewhere else, they have left it since: nobody and nothing of it is here. Take then who or what could be waiting in this place.`;
+  const here = [room, map.name].filter(Boolean).join(", ");
+  const began = game.messages.find((one) => one.id === game.anchor)?.content ?? "";
+  return /\[state:\s*combat\]/iu.test(began)
+    ? `The party's map has them in ${here}. Where the story's last page has them in another part of it, the page is right.`
+    : `The party stands in ${here} now, and that is where this fight is. If the story's last page is set somewhere else, they have left it since: nobody and nothing of it is here. Take then who or what could be waiting in this place.`;
 }
 
 export const cyaRulesetRules: CyaRules = {
@@ -100,11 +105,17 @@ export const cyaRulesetRules: CyaRules = {
         recent,
         sheets.cards.map((card) => card.name),
         settled?.foes,
-        story ? storyFightPromptText(story, []) : standsIn(meta),
+        story ? storyFightPromptText(story, []) : standsIn(game),
       );
       for (let times = 0; times < 2 && !cast; times++) {
         const asked = await game.ask(db, chatId, prompt);
-        if (asked.ok) cast = readCyaCast(cya, asked.answer, settled?.foes);
+        if (asked.ok)
+          cast = readCyaCast(
+            cya,
+            asked.answer,
+            settled?.foes,
+            sheets.cards.map((card) => card.name),
+          );
         else logger.warn("[game/cya] chatId=%s: %s", chatId, asked.error);
       }
       if (!cast && settled) cast = { foes: settled.foes, openings: [] };
@@ -128,16 +139,17 @@ export const cyaRulesetRules: CyaRules = {
         live: lives[nameKey(card.name)],
       })),
       foes: cast.foes,
+      allies: cast.allies,
       scene: cast.scene,
       zones: cast.zones,
       openings: cast.openings,
     })!;
     // With the player's own character down already, they play the first who still stands.
-    const standing = state.units.filter((unit) => unit.side === "party" && !unit.out);
+    const standing = state.units.filter((unit) => unit.side === "party" && !unit.helper && !unit.out);
     if (standing[0] && !standing.some((unit) => unit.run === "player")) standing[0].run = "player";
     // What the land looks like there: the picture behind the fight.
     if (settled?.look) state.data = { ...state.data, look: settled.look };
-    if (state.units.every((unit) => unit.side === "foe" || unit.out))
+    if (state.units.every((unit) => unit.side === "foe" || unit.helper || unit.out))
       throw new CyaRefused("Nobody in the party is fit to fight.");
     // Fought once, and the room it is won in is cleared.
     await createChatsStorage(db).patchMetadata(
@@ -179,6 +191,11 @@ export const cyaRulesetRules: CyaRules = {
         const { visibleAnchor, lives: stored } = await livesOf(tx, chatId);
         const next = { ...stored };
         const after = definition!.cya!.after;
+        const setup = (game.meta.gameSetupConfig ?? {}) as { permadeath?: boolean };
+        if (now.outcome?.kind === "lost" && setup.permadeath !== true && !now.data?.spared) {
+          provider.spare(now);
+          now.data = { ...now.data, spared: true };
+        }
         if (now.outcome && after && !now.data?.rested) {
           for (const unit of now.units)
             if (unit.side === "party" && unit.out !== "dead" && sheets[unit.id])

@@ -389,7 +389,7 @@ export class CyaFighters {
           if (pools.some((one) => one.id === id)) pool(id, "plain");
           else track(id);
         }
-    } else if (data.foe) {
+    } else if (data.foe && !(unit.helper && health.how === "steps")) {
       if (typeof data.foe.health === "number")
         meters.push({
           id: "health",

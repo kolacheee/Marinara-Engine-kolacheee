@@ -28,6 +28,11 @@ export interface CyaUnit {
   /** The party card it plays, or the bestiary creature it is. */
   card?: string;
   creature?: string;
+  /** Somebody of the story who fights at the party's side without a sheet: they act by themselves, and with everybody
+   *  of the party out of it the fight is over, whether they still stand or not. */
+  helper?: true;
+  /** Taken out in a fight that was lost, and alive: nobody of the party is lost for good by it. */
+  spared?: true;
   /** Out of the fight, and why. */
   out?: CyaOut;
   meters: CyaMeter[];

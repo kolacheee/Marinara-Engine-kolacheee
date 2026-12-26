@@ -138,6 +138,12 @@ try {
     foes: [{ kind: "tough", name: "Vic" }, { kind: "dragon" }],
     scene: "An alley behind the docks.",
     openings: [{ label: "A stack of crates", kind: "cover" }],
+    // Of these only somebody who is neither of the party nor a foe fights beside them.
+    allies: [
+      { kind: "tough", name: "Bo" },
+      { kind: "tough", name: "Vic" },
+      { kind: "dragon", name: "Ash" },
+    ],
   };
   const sessions = createCyaSessions(db, {
     ask: async () => {

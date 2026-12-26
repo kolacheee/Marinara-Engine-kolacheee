@@ -110,6 +110,8 @@ export function createRulesetCya(input: {
   definition: RulesetDefinition;
   party: readonly CyaRulesetMember[];
   foes: readonly CyaRulesetFoe[];
+  /** Whoever of the story fights at the party's side without a sheet, as one of the ruleset's own kinds. */
+  allies?: readonly CyaRulesetFoe[];
   scene?: string;
   /** Places the story names; the ruleset's usual ones without them. */
   zones?: readonly string[];
@@ -144,6 +146,25 @@ export function createRulesetCya(input: {
   const openings: CyaOpening[] = [...(input.openings ?? [])];
   const provider = cyaRulesetProvider(input.definition, Object.fromEntries(input.party.map((one) => [one.id, one])))!;
   const names = new Map<string, number>();
+  // (Sonnet Trophy playtest, 2026-12-26: "He fights anyway", and he was not in the fight.)
+  input.allies?.forEach((one, at) => {
+    const kind = kinds.find((each) => each.id === one.kind);
+    if (!kind) return;
+    const as = cyaArmedFoe(cya, provider.fighters, kind, one.arms);
+    const unit: CyaUnit = {
+      id: `ally${at + 1}`,
+      name: one.name?.trim() || as.label,
+      side: "party",
+      run: "auto",
+      helper: true,
+      creature: as.id,
+      ...(zones[0] ? { at: zones[0].id } : {}),
+      meters: [],
+      marks: [],
+    };
+    asKind(unit, as);
+    units.push(unit);
+  });
   input.foes.forEach((one, at) => {
     const kind = kinds.find((each) => each.id === one.kind);
     if (!kind) return;
@@ -166,13 +187,7 @@ export function createRulesetCya(input: {
       meters: [],
       marks: [],
     };
-    const data = fighterData(unit);
-    data.foe = foe;
-    if (typeof foe.health === "number") data.left = foe.health;
-    else
-      data.boxes = Object.fromEntries(
-        Object.entries(foe.health).map(([track, count]) => [track, Array.from({ length: count }, () => false)]),
-      );
+    asKind(unit, foe);
     units.push(unit);
     foe.openings?.forEach((opening, index) =>
       openings.push({
@@ -203,6 +218,17 @@ export function createRulesetCya(input: {
     }
   }
   return state;
+}
+
+/** Gives somebody without a sheet the numbers and the health of one of the ruleset's kinds. */
+function asKind(unit: CyaUnit, kind: RulesetCyaFoe): void {
+  const data = fighterData(unit);
+  data.foe = kind;
+  if (typeof kind.health === "number") data.left = kind.health;
+  else
+    data.boxes = Object.fromEntries(
+      Object.entries(kind.health).map(([track, count]) => [track, Array.from({ length: count }, () => false)]),
+    );
 }
 
 /** Whoever was down or dead when the fight began takes no part in it. */

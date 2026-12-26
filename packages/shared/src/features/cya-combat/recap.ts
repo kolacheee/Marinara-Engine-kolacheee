@@ -71,7 +71,7 @@ export function cyaRecapLines(fight: CyaState): string[] {
       const absent =
         when && when < fight.round ? ` in round ${when} of ${fight.round}, and did nothing in it after that` : "";
       lines.push(
-        `${unit.name}: ${[unit.out ? `${PARTY_OUT[unit.out]}${absent}` : "still standing", state(unit)].filter(Boolean).join("; ")}`,
+        `${unit.name}${unit.helper ? " (of the story, at the party's side)" : ""}: ${[unit.out ? `${unit.spared ? "beaten, hurt and alive" : PARTY_OUT[unit.out]}${absent}` : "still standing", state(unit)].filter(Boolean).join("; ")}`,
       );
     }
   // The turns the story will want to know of, the latest last: who was struck down by whom, who broke, who ran.

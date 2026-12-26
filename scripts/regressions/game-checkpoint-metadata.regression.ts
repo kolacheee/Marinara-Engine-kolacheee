@@ -174,14 +174,18 @@ async function seedGameChat(name: string, metadata: Record<string, unknown>) {
   return { chatId: chat.id, snapshot };
 }
 
-const createCheckpoint = (chatId: string, snapshot: { id: string; messageId: string }) =>
+const createCheckpoint = (
+  chatId: string,
+  snapshot: { id: string; messageId: string },
+  triggerType: "manual" | "combat_start" = "manual",
+) =>
   checkpointSvc.create({
     chatId,
     snapshotId: snapshot.id,
     spatialSnapshotId: null,
     messageId: snapshot.messageId,
     label: "before the quarry",
-    triggerType: "manual",
+    triggerType,
   });
 
 const loadCheckpoint = async (chatId: string, checkpointId: string) => {
@@ -351,6 +355,31 @@ try {
         createdAt,
       } as Parameters<typeof engine.create>[0]);
     await fight(first, new Date(Date.now() + 1000).toISOString());
+    // The save of a fight's beginning may come a moment after the fight was set up: it is fought from the start all the
+    // same, not found as it ended.
+    {
+      const other = await seedGameChat("a fight begun again", {});
+      await engine.create({
+        chatId: other.chatId,
+        messageId: other.snapshot.messageId,
+        swipeIndex: 0,
+        gameType: "experience:marinara-engine.cya",
+        schemaVersion: 1,
+        state: "{}",
+        committed: true,
+        createdAt: new Date(Date.now() - 60_000).toISOString(),
+      } as Parameters<typeof engine.create>[0]);
+      const began = await createCheckpoint(other.chatId, other.snapshot, "combat_start");
+      await loadCheckpoint(other.chatId, began);
+      assert.ok(
+        !(await engine.getByChatAndMessage(
+          other.chatId,
+          other.snapshot.messageId,
+          0,
+          "experience:marinara-engine.cya",
+        )),
+      );
+    }
     const lost = await say("user", "[combat_result] defeat");
     const secret = await say("assistant", "They wake in a cell.", { hiddenFromAI: true });
     const during = await createCheckpoint(chatId, { id: snapshot.id, messageId: secret });

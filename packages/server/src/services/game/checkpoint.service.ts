@@ -619,11 +619,14 @@ export function createGameCheckpoints(
       }));
     }
     const later = new Set(played.slice(end + 1).map((message) => message.id));
+    // The save of a fight's beginning is made with the fight just set up under the same reply, or a moment before: it is
+    // fought from the start again. (Sonnet Trophy playtest, 2026-12-26: it came back lost, in its seventh round.)
+    const begins = cp.triggerType === "combat_start" ? new Set([cp.messageId, played[end]!.id]) : new Set<string>();
     const fights = createGameEngineStateStorage(db);
     for (const row of await fights.listForChat(cp.chatId))
       if (
         row.gameType.startsWith(ENGINE_FIGHT_PREFIX) &&
-        (later.has(row.messageId) || (row.messageId === cp.messageId && row.createdAt > cp.createdAt))
+        (later.has(row.messageId) || begins.has(row.messageId) || row.createdAt > cp.createdAt)
       )
         await fights.deleteById(row.id, cp.chatId);
   }

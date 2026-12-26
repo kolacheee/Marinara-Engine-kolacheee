@@ -158,8 +158,8 @@ function play(provider: CyaProvider, ctx: CyaContext, unit: CyaUnit, action: Cya
 
 function sideEnd(state: CyaState): CyaOutcome | null {
   if (!cyaIn(state, "foe").length) return { kind: "won" };
-  if (cyaIn(state, "party").length) return null;
-  const party = state.units.filter((unit) => unit.side === "party");
+  const party = state.units.filter((unit) => unit.side === "party" && !unit.helper);
+  if (party.some((unit) => !unit.out)) return null;
   const all = (why: CyaUnit["out"]) => party.every((unit) => unit.out === why);
   return {
     kind: all("fled")
@@ -176,7 +176,7 @@ function sideEnd(state: CyaState): CyaOutcome | null {
  *  fight to its end. Once a fight; they may be let go on by themselves again. (Sonnet Trophy playtest, 2026-12-26) */
 function handOver(ctx: CyaContext): void {
   const { state } = ctx;
-  const party = state.units.filter((unit) => unit.side === "party");
+  const party = state.units.filter((unit) => unit.side === "party" && !unit.helper);
   if (state.data?.handed || !party.some((unit) => unit.out && unit.run === "player")) return;
   const left = party.filter((unit) => !unit.out);
   if (!left.length || left.some((unit) => unit.run === "player")) return;

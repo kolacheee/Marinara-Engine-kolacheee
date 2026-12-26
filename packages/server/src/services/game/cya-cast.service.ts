@@ -12,6 +12,7 @@ import { z } from "zod";
 import type { ChatMessage } from "../llm/base-provider.js";
 
 const FOES_MAX = 8;
+const ALLIES_MAX = 3;
 const said = z.string().trim().min(1).max(80);
 const castSchema = z.object({
   foes: z
@@ -24,6 +25,10 @@ const castSchema = z.object({
       }),
     )
     .min(1),
+  allies: z
+    .array(z.object({ kind: z.string(), name: said, armed: z.array(said).max(3).optional().catch(undefined) }))
+    .optional()
+    .catch(undefined),
   scene: z.string().trim().max(400).optional().catch(undefined),
   places: z.array(said).max(6).optional().catch(undefined),
   openings: z
@@ -42,6 +47,7 @@ const castSchema = z.object({
 
 export interface CyaCast {
   foes: CyaRulesetFoe[];
+  allies?: CyaRulesetFoe[];
   scene?: string;
   zones?: string[];
   openings: CyaOpening[];
@@ -98,9 +104,10 @@ export function cyaCastPrompt(
               `Its foes are settled: ${settled.map((one) => one.name ?? one.kind).join(", ")}. Leave "foes" as [{"kind":"${settled[0]!.kind}"}].`,
             ]
           : [
-              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ', "armed": what the story puts in their hands ("snub-nosed revolver"), only if it says so' : ""}}. Take exactly those the story says are there. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
-              `Kinds:\n${kinds.join("\n")}`,
+              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ', "armed": what the story puts in their hands ("snub-nosed revolver"), only if it says so' : ""}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
             ]),
+        `Kinds:\n${kinds.join("\n")}`,
+        `"allies": whoever else of the story fights at the party's side right now, at most ${ALLIES_MAX}: {"kind": an id from the list, "name": what the story calls them${cya.weapons ? ', "armed": as above' : ""}}. Never one of the party, never one of the foes, and nobody who only watches, hides or has gone. Usually there is nobody: leave it out then.`,
         `"scene": where it happens, in one sentence.`,
         ...(zones ? [`${zones}.`] : []),
         `"openings": up to four things of the place that could be used in the fight: {"label": two to five words, "kind": one of ${CYA_PLACE_OPENINGS.join(", ")}${zones ? ', "place": the number of its spot' : ""}, "hidden": true if nobody has noticed it yet}. Only what the story has or what must be there.`,
@@ -119,22 +126,29 @@ export function cyaCastPrompt(
 }
 
 /** Reads the model's answer against the kinds the ruleset has. Null where it names no foe there is. */
-export function readCyaCast(cya: RulesetCya, answer: unknown, settled?: readonly CyaRulesetFoe[]): CyaCast | null {
+export function readCyaCast(
+  cya: RulesetCya,
+  answer: unknown,
+  settled?: readonly CyaRulesetFoe[],
+  party: readonly string[] = [],
+): CyaCast | null {
   const read = castSchema.safeParse(answer);
   if (!read.success) return settled?.length ? { foes: [...settled], openings: [] } : null;
+  const taken = new Set(party.map((name) => name.trim().toLowerCase()));
   const kinds = cyaFoeKinds(cya);
   const plain = (words: string) =>
     words
       .toLowerCase()
       .replace(/[^a-z0-9]+/gu, " ")
       .trim();
+  const kindOf = (kind: string) => kinds.find((one) => one.id === kind || plain(one.label) === plain(kind));
   const { scene, places, openings } = read.data;
   const zone = (place: number | undefined) =>
     cya.zones && place && place >= 1 && place <= (places?.length ?? 0) ? `zone${Math.round(place)}` : undefined;
   const foes = settled?.length
     ? [...settled]
     : read.data.foes.slice(0, FOES_MAX).flatMap(({ kind, name, place, armed }) => {
-        const found = kinds.find((one) => one.id === kind || plain(one.label) === plain(kind));
+        const found = kindOf(kind);
         return found
           ? [
               {
@@ -147,8 +161,16 @@ export function readCyaCast(cya: RulesetCya, answer: unknown, settled?: readonly
           : [];
       });
   if (!foes.length) return null;
+  for (const foe of foes) if (foe.name) taken.add(foe.name.toLowerCase());
+  const allies = (read.data.allies ?? []).flatMap(({ kind, name, armed }) => {
+    const found = kindOf(kind);
+    if (!found || taken.has(name.toLowerCase())) return [];
+    taken.add(name.toLowerCase());
+    return [{ kind: found.id, name, ...(armed?.length ? { arms: armed } : {}) }];
+  });
   return {
     foes,
+    ...(allies.length ? { allies: allies.slice(0, ALLIES_MAX) } : {}),
     ...(scene ? { scene } : {}),
     ...(cya.zones && (places?.length ?? 0) > 1 ? { zones: places! } : {}),
     openings: (openings ?? []).slice(0, 4).map((one, at) => ({
