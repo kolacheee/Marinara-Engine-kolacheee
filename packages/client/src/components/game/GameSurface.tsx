@@ -51,6 +51,9 @@ import {
   marinaraGameWorldKit,
   omitCharacterTrackerFields,
   escapeRegExp,
+  gameDmSettingsFromMetadata,
+  hasGameDmTag,
+  readGameDmTurn,
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 import { chosenGameSetting } from "../../lib/game-setting";
@@ -326,6 +329,8 @@ import {
 import { GameNarration } from "./GameNarration";
 import { formatNarration } from "./game-narration-format";
 import { GameInput } from "./GameInput";
+import type { GameDmAssist } from "./GameDmTools";
+import { GameDmPanel } from "./GameDmPanel";
 import { GameMapPanel, MobileMapButton } from "./GameMap";
 import { GameProgressClocks } from "./GameProgressClocks";
 import { GamePartyBar } from "./GamePartyBar";
@@ -595,6 +600,15 @@ function isBrowserSpotifyDeviceName(name: string | null | undefined): boolean {
 function isPersonalMobileSpotifyDeviceType(type: string | null | undefined): boolean {
   const normalized = type?.toLowerCase() ?? "";
   return normalized === "smartphone" || normalized === "tablet";
+}
+
+/** A player message that carries a DM part, as the game shows it: the player's action, and the DM's directions as a
+ *  note. The DM's scene itself is shown by the Game Master's staged reply, so a scene alone shows nothing. */
+function gameDmDisplayText(content: string, t: (key: string, options?: Record<string, unknown>) => string): string {
+  const parts = readGameDmTurn(content);
+  return [parts.action, ...parts.directions.map((direction: string) => t("game.dm.log.direction", { text: direction }))]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function getGameDirectAddressMode(content: string | null | undefined): GameDirectAddressMode | null {
@@ -2197,6 +2211,7 @@ import {
   RefreshCw,
   RotateCcw,
   ScrollText,
+  Crown,
   Settings2,
   Square,
   Volume2,
@@ -2425,6 +2440,9 @@ function GameSurfaceComponent({
   })();
   const submitRoomTurn = useContext(HostGameTurn);
   const roomTurnBlocked = hostedRoom && !submitRoomTurn;
+  // A human runs this game with the Game Master: a Co-DM, or the Dungeon Master (in a room, the host).
+  const gameDm = useMemo(() => gameDmSettingsFromMetadata(chatMeta), [chatMeta]);
+  const dmInputMode = gameDm.mode === "ai" ? undefined : gameDm.mode;
   const room = chat.metadata?.multiplayer;
   const sheetBase =
     hostedRoom && room?.role === "host"
@@ -2443,6 +2461,27 @@ function GameSurfaceComponent({
   }, [libraryPersonaInfo, roomHumans]);
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
+  const handleDmAssist = useCallback<GameDmAssist>(
+    async (kind, text) => {
+      try {
+        const result = await api.post<{ text: string }>("/game/dm-assist", {
+          chatId: activeChatId,
+          kind,
+          text,
+          debugMode: useUIStore.getState().debugMode || undefined,
+        });
+        return result.text?.trim() || null;
+      } catch (error) {
+        const message =
+          error instanceof ApiError && error.payload && typeof error.payload === "object"
+            ? String((error.payload as { error?: unknown }).error ?? "")
+            : "";
+        toast.error(message || t("game.dm.tools.failed"));
+        return null;
+      }
+    },
+    [activeChatId, t],
+  );
   useRenderTimer("game-surface"); // [#3104 diagnostic]
   const backgroundIllustration = useChatStore((state) => state.backgroundIllustrationChatIds.has(activeChatId));
   const agentsProcessing = useAgentStore((state) => state.processingChatIds.includes(activeChatId));
@@ -3099,7 +3138,7 @@ function GameSurfaceComponent({
     useGameAssetStore.getState().setCurrentMusic(null);
   }, [useMusicDjPlayerMusic]);
 
-  const [sessionPanelTab, setSessionPanelTab] = useState<"history" | "journal">("history");
+  const [sessionPanelTab, setSessionPanelTab] = useState<"history" | "journal" | "dm">("history");
   // The Gallery drawer in an open Chat Settings window counts as an open game panel.
   const chatSettingsOpen = useFloatingWindowStore((state) => state.open[CHAT_SETTINGS_WINDOW_ID] === true);
   const galleryDrawerExpanded = useUIStore((state) => state.chatSettingsExpandedSections["game-gallery"] === true);
@@ -11810,9 +11849,11 @@ function GameSurfaceComponent({
     () =>
       visibleNarrationMessages.map((m) => ({
         ...m,
+        // A DM's scene shows as the Game Master's staged reply; their directions show as a short note.
+        ...(m.role === "user" && hasGameDmTag(m.content) ? { content: gameDmDisplayText(m.content, t) } : {}),
         characterName: m.characterId ? characterMap.get(m.characterId)?.name : undefined,
       })),
-    [visibleNarrationMessages, characterMap],
+    [visibleNarrationMessages, characterMap, t],
   );
 
   const sessionStatus = (chatMeta.gameSessionStatus as string) || "active";
@@ -13841,7 +13882,7 @@ function GameSurfaceComponent({
         </div>
 
         <div className="flex gap-1 border-b border-[var(--marinara-chat-chrome-panel-divider)] p-2">
-          {(["history", "journal"] as const).map((tab) => (
+          {(["history", "journal", "dm"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -13853,10 +13894,18 @@ function GameSurfaceComponent({
                   : "text-[var(--marinara-chat-chrome-panel-muted)] hover:bg-[var(--marinara-chat-chrome-highlight-bg-hover)] hover:text-[var(--marinara-chat-chrome-highlight-text)]",
               )}
             >
-              {tab === "history" ? <ScrollText size={12} /> : <BookOpen size={12} />}
+              {tab === "history" ? (
+                <ScrollText size={12} />
+              ) : tab === "dm" ? (
+                <Crown size={12} />
+              ) : (
+                <BookOpen size={12} />
+              )}
               {tab === "history"
                 ? localizeUi("ui.game.gamesurfacecomponent.sessionHistory")
-                : localizeUi("ui.game.gamesurfacecomponent.journal")}
+                : tab === "dm"
+                  ? t("game.dm.panel.tab")
+                  : localizeUi("ui.game.gamesurfacecomponent.journal")}
             </button>
           ))}
         </div>
@@ -13941,6 +13990,14 @@ function GameSurfaceComponent({
                 embedded
               />
             </Suspense>
+          </div>
+        ) : sessionPanelTab === "dm" ? (
+          <div className={cn(NEUTRAL_PANEL_SCROLL_AREA, "min-h-0 flex-1 overflow-y-auto overscroll-contain")}>
+            <GameDmPanel
+              chatId={activeChatId}
+              setupConfig={chatMeta.gameSetupConfig as Record<string, unknown> | undefined}
+              multiplayer={hostedRoom}
+            />
           </div>
         ) : (
           <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -15027,6 +15084,8 @@ function GameSurfaceComponent({
                                   sessionConcluded={!sessionInteractive}
                                   onStartNewSession={handleStartNewSession}
                                   startNewSessionPending={startSessionLocked}
+                                  dmMode={dmInputMode}
+                                  onDmAssist={handleDmAssist}
                                 />
                               )
                             }
@@ -15138,6 +15197,8 @@ function GameSurfaceComponent({
                               sessionConcluded={!sessionInteractive}
                               onStartNewSession={handleStartNewSession}
                               startNewSessionPending={startSessionLocked}
+                              dmMode={dmInputMode}
+                              onDmAssist={handleDmAssist}
                             />
                           )
                         }
