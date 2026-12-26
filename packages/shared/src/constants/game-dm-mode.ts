@@ -1,0 +1,175 @@
+/**
+ * Who runs a Game: the AI Game Master alone (as every game before), a human Co-DM beside it, or a
+ * human Dungeon Master who writes the story while the AI Game Master works behind the scenes.
+ *
+ * - `ai` (absent): the AI Game Master runs everything.
+ * - `co`: the player still plays, and also co-directs. A DM direction ("[DM direction] ...") tells
+ *   the Game Master what happens next, who appears, what NPCs want, and when a fight starts. With
+ *   `dmAiStartsFights` off (the default) the Game Master never starts a fight on its own.
+ * - `player`: the human is the Dungeon Master. They write the scene ("[DM narration] ..."), and the
+ *   Game Master stages it: it keeps the DM's words, sets them in the game's scene format, runs the
+ *   rules, dice, sheets, fights and scene changes the scene implies, and (with `dmAiPlaysParty`,
+ *   on by default) plays the party members nobody else plays. It invents no events of its own.
+ *
+ * `dmStory` is the story the human wrote for the campaign. It reaches the Game Master in every mode
+ * and the AI never rewrites it (the AI's own story arc is kept apart and may change).
+ *
+ * In a shared room the host is the Dungeon Master. A guest's text can never carry a DM tag: the room
+ * rewrites one (`neutralizeGameDmTags`), so only the host's turns direct the Game Master.
+ */
+
+export const GAME_DM_MODES = ["ai", "co", "player"] as const;
+export type GameDmMode = (typeof GAME_DM_MODES)[number];
+
+/** The most characters of the story a DM writes for the campaign. */
+export const GAME_DM_STORY_MAX_CHARS = 12_000;
+
+export const GAME_DM_DIRECTION_TAG = "[DM direction]";
+export const GAME_DM_NARRATION_TAG = "[DM narration]";
+
+/** A DM tag at the start of a line, either kind. */
+const DM_TAG_LINE = /^[ \t]*\[DM (direction|narration)\][ \t]*/gimu;
+
+type DmConfig =
+  | {
+      dmMode?: unknown;
+      dmAiStartsFights?: unknown;
+      dmAiPlaysParty?: unknown;
+      dmStory?: unknown;
+    }
+  | null
+  | undefined;
+
+export interface GameDmSettings {
+  mode: GameDmMode;
+  /** The Game Master may start a fight on its own. Always true for the AI Game Master; off by default with a human DM. */
+  aiStartsFights: boolean;
+  /** With a human DM, the Game Master still plays the party members no human plays. */
+  aiPlaysParty: boolean;
+  /** The story the human wrote, trimmed. Empty when none. */
+  story: string;
+}
+
+export function resolveGameDmMode(config: DmConfig): GameDmMode {
+  const value = config?.dmMode;
+  return value === "co" || value === "player" ? value : "ai";
+}
+
+export function resolveGameDmSettings(config: DmConfig): GameDmSettings {
+  const mode = resolveGameDmMode(config);
+  const story = typeof config?.dmStory === "string" ? config.dmStory.trim().slice(0, GAME_DM_STORY_MAX_CHARS) : "";
+  return {
+    mode,
+    aiStartsFights: mode === "ai" || config?.dmAiStartsFights === true,
+    aiPlaysParty: mode !== "player" || config?.dmAiPlaysParty !== false,
+    story,
+  };
+}
+
+/** The human DM settings of a chat's metadata (its `gameSetupConfig`). */
+export function gameDmSettingsFromMetadata(metadata: Record<string, unknown> | null | undefined): GameDmSettings {
+  const config = metadata?.gameSetupConfig;
+  return resolveGameDmSettings(
+    config && typeof config === "object" && !Array.isArray(config) ? (config as DmConfig) : null,
+  );
+}
+
+export interface GameDmTurnParts {
+  /** What the player's own character does, before any DM tag. */
+  action: string;
+  /** The scene the DM wrote, when the message carries one. */
+  narration: string | null;
+  /** The DM's directions, in order. */
+  directions: string[];
+}
+
+/** A player message read for its DM parts. A tag starts a part that runs to the next tag or the end. */
+export function readGameDmTurn(content: string | null | undefined): GameDmTurnParts {
+  const text = content ?? "";
+  const parts: GameDmTurnParts = { action: "", narration: null, directions: [] };
+  const matches = [...text.matchAll(DM_TAG_LINE)];
+  if (!matches.length) {
+    parts.action = text.trim();
+    return parts;
+  }
+  parts.action = text.slice(0, matches[0]!.index).trim();
+  matches.forEach((match, index) => {
+    const start = match.index! + match[0].length;
+    const end = index + 1 < matches.length ? matches[index + 1]!.index! : text.length;
+    const body = text.slice(start, end).trim();
+    if (!body) return;
+    if (match[1]!.toLowerCase() === "narration")
+      parts.narration = parts.narration ? `${parts.narration}\n\n${body}` : body;
+    else parts.directions.push(body);
+  });
+  return parts;
+}
+
+/** Whether a player message carries any DM part. */
+export function hasGameDmTag(content: string | null | undefined): boolean {
+  DM_TAG_LINE.lastIndex = 0;
+  const found = DM_TAG_LINE.test(content ?? "");
+  DM_TAG_LINE.lastIndex = 0;
+  return found;
+}
+
+/** The message a DM turn is sent as: the player's action (if any), the scene, then the directions. */
+export function writeGameDmTurn(parts: Partial<GameDmTurnParts>): string {
+  const out: string[] = [];
+  if (parts.action?.trim()) out.push(parts.action.trim());
+  if (parts.narration?.trim()) out.push(`${GAME_DM_NARRATION_TAG} ${parts.narration.trim()}`);
+  for (const direction of parts.directions ?? [])
+    if (direction.trim()) out.push(`${GAME_DM_DIRECTION_TAG} ${direction.trim()}`);
+  return out.join("\n\n");
+}
+
+/**
+ * Asides in double parentheses, `((like this))`, are notes to the Game Master inside a DM's text. Read
+ * out of `text`, they come back as directions and the text without them.
+ */
+export function splitGameDmAsides(text: string): { text: string; asides: string[] } {
+  const asides: string[] = [];
+  const rest = text.replace(/\(\(([\s\S]*?)\)\)/gu, (_match, inner: string) => {
+    if (inner.trim()) asides.push(inner.trim());
+    return "";
+  });
+  return {
+    text: rest
+      .replace(/[ \t]+\n/gu, "\n")
+      .replace(/\n{3,}/gu, "\n\n")
+      .trim(),
+    asides,
+  };
+}
+
+/** Text from someone who is not the DM, with any DM tag made plain words, so it can never direct the Game Master. */
+export function neutralizeGameDmTags(text: string): string {
+  return text.replace(DM_TAG_LINE, (_match, kind: string) => `(DM ${kind.toLowerCase()}) `);
+}
+
+/** A player message as the other players see it: only the action. The DM's scene reaches them as the Game Master's
+ *  staged reply, and DM directions are the DM's secret. */
+export function gameDmPublicText(content: string): string {
+  return readGameDmTurn(content).action;
+}
+
+/**
+ * What the DM said since the Game Master last replied, from a chat's messages in order. Only messages `fromDm`
+ * accepts count (in a room, the host's); in a solo game every player message is the DM's.
+ */
+export function collectGameDmTurn<M extends { role: string; content: string }>(
+  messages: readonly M[],
+  fromDm: (message: M) => boolean = () => true,
+): { narration: string | null; directions: string[] } {
+  const directions: string[] = [];
+  const scenes: string[] = [];
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index]!;
+    if (message.role === "assistant") break;
+    if (message.role !== "user" || !fromDm(message)) continue;
+    const parts = readGameDmTurn(message.content);
+    if (parts.narration) scenes.unshift(parts.narration);
+    directions.unshift(...parts.directions);
+  }
+  return { narration: scenes.length ? scenes.join("\n\n") : null, directions };
+}

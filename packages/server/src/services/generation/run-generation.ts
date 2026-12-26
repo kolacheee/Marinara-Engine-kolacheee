@@ -30,6 +30,7 @@ import {
   resolvePersonaStatsFieldSettings,
   utf8ByteLength,
   bytesToBase64,
+  collectGameDmTurn,
 } from "@marinara-engine/shared";
 import { GAME_STARTING_GEAR_TAKEN_KEY, readGameStartingGearTaken } from "../game/game-starting-gear.service.js";
 import {
@@ -6492,6 +6493,7 @@ export function createGenerationRunner(
             canGenerateBackgrounds: gmCtx.canGenerateBackgrounds,
             artStylePrompt: gmCtx.artStylePrompt,
             addressMode,
+            ...(gmCtx.dm ? { dm: gmCtx.dm, dmTurn: input.impersonate ? null : collectGameDmTurn(finalMessages) } : {}),
             playerDiceRollSubmitted,
             // One-request dice (#6215). Off, the three fields below are inert and
             // the reminder renders the bytes it renders today.

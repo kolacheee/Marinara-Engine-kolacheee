@@ -9,7 +9,7 @@
 import { onRovingTabsKeyDown } from "../../hooks/roving-tabs";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { avatarInitial } from "../../lib/avatar-initial";
-import { BookOpen, Backpack, History, Map as MapIcon, ScrollText, Users, X } from "lucide-react";
+import { BookOpen, Backpack, Crown, History, Map as MapIcon, ScrollText, Users, X } from "lucide-react";
 import { GAME_OPEN_LOGS_EVENT } from "../game/game-actions";
 import type { AvatarCrop, GameInventoryStack } from "@marinara-engine/shared";
 import { cn, getAvatarCropStyle } from "../../lib/utils";
@@ -51,6 +51,8 @@ const TABS: Array<{ id: OverhaulGamePaneTab; label: string; icon: typeof Users }
   { id: "map", label: "Map", icon: MapIcon },
   { id: "sessions", label: "Sessions", icon: History },
 ];
+/** Shown only in a game a person runs (constants/game-dm-mode.ts). */
+const DM_TAB = { id: "dm" as const, label: "DM", icon: Crown };
 
 const HP = /^(hp|health|hit points?|vitality)$/i;
 const MP = /^(mp|mana|magic|energy|stamina|sp)$/i;
@@ -312,6 +314,7 @@ export function OvGamePane({
   journal,
   map,
   sessions,
+  dm,
 }: {
   members: OvGamePaneMember[];
   cards: Record<string, OvGamePaneCard>;
@@ -327,11 +330,15 @@ export function OvGamePane({
   journal: ReactNode;
   map: ReactNode;
   sessions: ReactNode;
+  /** Who runs the game and the DM's story; leave out to hide the DM tab. */
+  dm?: ReactNode;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const localize = useLocalizedUiText();
   const open = useOverhaulStore((state) => state.gamePaneOpen);
-  const tab = useOverhaulStore((state) => state.gamePaneTab);
+  const storedTab = useOverhaulStore((state) => state.gamePaneTab);
+  const tab = storedTab === "dm" && !dm ? "party" : storedTab;
+  const tabs = dm ? [...TABS, DM_TAB] : TABS;
   const setTab = useOverhaulStore((state) => state.setGamePaneTab);
   const setOpen = useOverhaulStore((state) => state.setGamePaneOpen);
   // When the Library or the chat list (or a narrow window) leaves the scene under GAME_SCENE_MIN_WIDTH beside
@@ -489,7 +496,7 @@ export function OvGamePane({
         </button>
       </div>
       <div className="ov-gpane__tabs" role="tablist" onKeyDown={(event) => onRovingTabsKeyDown(event)}>
-        {TABS.map(({ id, label, icon: Icon }) => (
+        {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -500,7 +507,7 @@ export function OvGamePane({
             onClick={() => setTab(id)}
           >
             <Icon size={14} aria-hidden="true" />
-            {localize(label)}
+            {id === "dm" ? localizeUi("game.dm.panel.tab") : localize(label)}
           </button>
         ))}
       </div>
@@ -519,6 +526,7 @@ export function OvGamePane({
         {tab === "journal" ? journal : null}
         {tab === "map" ? map : null}
         {tab === "sessions" ? sessions : null}
+        {tab === "dm" ? dm : null}
       </div>
     </aside>
   );

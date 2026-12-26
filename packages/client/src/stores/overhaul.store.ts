@@ -82,7 +82,7 @@ export type OverhaulChatSettingsLayout = { order: string[]; hidden: string[]; qu
 /** How big the Characters / Personas gallery cards are. */
 export type GalleryCardSize = "small" | "medium" | "large";
 
-export type OverhaulGamePaneTab = "party" | "inventory" | "journal" | "map" | "sessions";
+export type OverhaulGamePaneTab = "party" | "inventory" | "journal" | "map" | "sessions" | "dm";
 
 /** Split view: the page on the second side, the side it's on, and its share of the room (0.5 = half). */
 export type OverhaulSplit = { page: SplitPage; side: "left" | "right"; size: number };

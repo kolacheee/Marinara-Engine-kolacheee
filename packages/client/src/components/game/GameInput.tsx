@@ -4,7 +4,19 @@
 import { WindowTitle } from "../../lib/theme-slots";
 import { useThemedPlaceholder } from "../../hooks/use-themed-placeholder";
 import { useState, useRef, useEffect, useCallback, useMemo, type KeyboardEvent } from "react";
-import { Send, Dices, Paperclip, Smile, Users, MessageCircle, MessageSquare, Languages, Play } from "lucide-react";
+import {
+  Send,
+  Dices,
+  Paperclip,
+  Smile,
+  Users,
+  MessageCircle,
+  MessageSquare,
+  Languages,
+  Play,
+  Feather,
+  Crown,
+} from "lucide-react";
 import { cn } from "../../lib/utils";
 import { EmojiPicker } from "../ui/EmojiPicker";
 import { SpeechToTextButton } from "../ui/SpeechToTextButton";
@@ -20,6 +32,8 @@ import { readStoredText, removeStoredValue, writeStoredText } from "../../lib/st
 import {
   formatTextQuotes,
   skillCheckSymbolText,
+  splitGameDmAsides,
+  writeGameDmTurn,
   type DiceRollResult,
   type PendingSpatialTransition,
 } from "@marinara-engine/shared";
@@ -32,6 +46,7 @@ import { Spinner } from "../ui/Spinner";
 import { useComposerStack } from "../../hooks/use-composer-stack";
 import { useMatchMedia } from "../../hooks/use-match-media";
 import { GAME_OPEN_DICE_EVENT } from "./game-actions";
+import { GameDmTools, type GameDmAssist } from "./GameDmTools";
 
 interface Attachment {
   type: string;
@@ -39,7 +54,8 @@ interface Attachment {
   name: string;
 }
 
-type AddressMode = "scene" | "party" | "gm";
+/** `dmNarrate` and `dmDirect` exist only in a game a human DM runs: the DM's scene, and a secret direction to the GM. */
+type AddressMode = "scene" | "party" | "gm" | "dmNarrate" | "dmDirect";
 
 /** The text box's cap on a computer; on a phone it grows to the shared composer cap. */
 const DESKTOP_INPUT_MAX_HEIGHT = 120;
@@ -92,6 +108,11 @@ interface GameInputProps {
   sessionConcluded?: boolean;
   onStartNewSession?: () => void;
   startNewSessionPending?: boolean;
+  /** A human runs this game (constants/game-dm-mode.ts): "co" adds DM directions, "player" makes the input the
+   *  DM's scene. Absent is the AI Game Master alone. */
+  dmMode?: "co" | "player";
+  /** The DM's AI tools (draft, polish, ideas). */
+  onDmAssist?: GameDmAssist;
 }
 
 const QUICK_DICE = ["d20", "d6", "2d6", "d10", "d100", "d4", "d8", "d12"];
@@ -172,6 +193,8 @@ export function GameInput({
   sessionConcluded = false,
   onStartNewSession,
   startNewSessionPending = false,
+  dmMode,
+  onDmAssist,
 }: GameInputProps) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
@@ -220,7 +243,18 @@ export function GameInput({
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [isTranslatingDraft, setIsTranslatingDraft] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
-  const [addressMode, setAddressMode] = useState<AddressMode>("scene");
+  // A Dungeon Master's input is their scene unless they pick something else.
+  const homeMode: AddressMode = dmMode === "player" ? "dmNarrate" : "scene";
+  const [addressMode, setAddressMode] = useState<AddressMode>(homeMode);
+  useEffect(() => {
+    setAddressMode((current) =>
+      (current === "dmNarrate" || current === "dmDirect") && !dmMode
+        ? "scene"
+        : current === "scene" && dmMode === "player"
+          ? "dmNarrate"
+          : current,
+    );
+  }, [dmMode]);
   const [addressMenuOpen, setAddressMenuOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
@@ -265,8 +299,8 @@ export function GameInput({
 
   useEffect(() => {
     if (addressMode !== "party" || hasPartyMembers) return;
-    setAddressMode("scene");
-  }, [addressMode, hasPartyMembers]);
+    setAddressMode(homeMode);
+  }, [addressMode, hasPartyMembers, homeMode]);
 
   // A reviewed/history game state can still disable drafting entirely.
   const lastFocusedTokenRef = useRef(0);
@@ -306,12 +340,15 @@ export function GameInput({
     clearGameInputDraft(storageKey);
   }, [storageKey]);
 
-  const handleAddressModeSelect = useCallback((nextMode: Exclude<AddressMode, "scene">) => {
-    draftRevision.current++;
-    setAddressMode((current) => (current === nextMode ? "scene" : nextMode));
-    setAddressMenuOpen(false);
-    inputRef.current?.focus();
-  }, []);
+  const handleAddressModeSelect = useCallback(
+    (nextMode: AddressMode) => {
+      draftRevision.current++;
+      setAddressMode((current) => (current === nextMode ? homeMode : nextMode));
+      setAddressMenuOpen(false);
+      inputRef.current?.focus();
+    },
+    [homeMode],
+  );
 
   const addressTitle =
     addressMode === "party"
@@ -365,6 +402,15 @@ export function GameInput({
       body = body ? `[To the party] ${body}` : "[To the party]";
     } else if (addressMode === "gm") {
       body = body ? `[To the GM] ${body}` : "[To the GM]";
+    } else if (dmMode) {
+      // Notes in ((double parentheses)) are the DM's secret directions, whatever the DM is writing.
+      const { text: rest, asides } = splitGameDmAsides(body);
+      body =
+        addressMode === "dmNarrate"
+          ? writeGameDmTurn({ narration: rest, directions: asides })
+          : addressMode === "dmDirect"
+            ? writeGameDmTurn({ directions: [rest, ...asides] })
+            : writeGameDmTurn({ action: rest, directions: asides });
     }
 
     const submittedText = text;
@@ -710,6 +756,23 @@ export function GameInput({
         </div>
       )}
 
+      {dmMode && onDmAssist && (addressMode === "dmNarrate" || addressMode === "dmDirect" || dmMode === "co") && (
+        <GameDmTools
+          dmMode={dmMode}
+          inline={inline}
+          text={text}
+          disabled={draftDisabled}
+          onAssist={onDmAssist}
+          onText={(next) => {
+            updateText(next);
+            requestAnimationFrame(() => {
+              if (inputRef.current) resizeChatInputTextarea(inputRef.current, DESKTOP_INPUT_MAX_HEIGHT);
+              inputRef.current?.focus();
+            });
+          }}
+        />
+      )}
+
       {/* Main input */}
       <div
         ref={inputBarRef}
@@ -761,6 +824,44 @@ export function GameInput({
               data-chat-input-popup="address"
               className="mari-menu mari-chat-style-surface mari-chat-input-popup absolute bottom-full left-0 z-20 mb-2 flex min-w-[11rem] flex-col gap-1 p-1.5"
             >
+              {dmMode === "player" && (
+                <button
+                  onClick={() => handleAddressModeSelect("dmNarrate")}
+                  className={cn(
+                    "flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors",
+                    addressMode === "dmNarrate"
+                      ? "bg-foreground/10 text-foreground/85 ring-1 ring-foreground/15"
+                      : "text-foreground/65 hover:bg-foreground/10 hover:text-foreground/85",
+                  )}
+                >
+                  <Feather size={14} className="shrink-0" />
+                  <span className="flex-1">{t("game.dm.input.modeNarrate")}</span>
+                  {addressMode === "dmNarrate" && (
+                    <span className="text-[0.625rem] uppercase tracking-wide">
+                      {localizeUi("ui.game.gameinput.on")}
+                    </span>
+                  )}
+                </button>
+              )}
+              {dmMode && (
+                <button
+                  onClick={() => handleAddressModeSelect("dmDirect")}
+                  className={cn(
+                    "flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors",
+                    addressMode === "dmDirect"
+                      ? "bg-foreground/10 text-foreground/85 ring-1 ring-foreground/15"
+                      : "text-foreground/65 hover:bg-foreground/10 hover:text-foreground/85",
+                  )}
+                >
+                  <Crown size={14} className="shrink-0" />
+                  <span className="flex-1">{t("game.dm.input.modeDirect")}</span>
+                  {addressMode === "dmDirect" && (
+                    <span className="text-[0.625rem] uppercase tracking-wide">
+                      {localizeUi("ui.game.gameinput.on")}
+                    </span>
+                  )}
+                </button>
+              )}
               {hasPartyMembers && (
                 <button
                   onClick={() => handleAddressModeSelect("party")}
@@ -802,18 +903,22 @@ export function GameInput({
             onClick={() => setAddressMenuOpen((open) => !open)}
             className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all active:scale-90 ov-hit-y touch:h-10 touch:w-10",
-              addressMode === "party"
+              addressMode === "party" || addressMode === "gm" || addressMode === "dmDirect"
                 ? "bg-foreground/10 text-foreground/75 ring-1 ring-foreground/20 hover:bg-foreground/15"
-                : addressMode === "gm"
-                  ? "bg-foreground/10 text-foreground/75 ring-1 ring-foreground/20 hover:bg-foreground/15"
-                  : "text-foreground/40 hover:bg-foreground/10 hover:text-foreground/70",
+                : "text-foreground/40 hover:bg-foreground/10 hover:text-foreground/70",
             )}
             title={addressTitle}
             aria-label={addressTitle}
             aria-haspopup="menu"
             aria-expanded={addressMenuOpen}
           >
-            <MessageSquare size={18} />
+            {addressMode === "dmNarrate" ? (
+              <Feather size={18} />
+            ) : addressMode === "dmDirect" ? (
+              <Crown size={18} />
+            ) : (
+              <MessageSquare size={18} />
+            )}
           </button>
         </div>
 
@@ -840,9 +945,15 @@ export function GameInput({
                       ? t("game.input.sayToParty")
                       : addressMode === "gm"
                         ? t("game.input.sayToGm")
-                        : pendingMoveLabel
-                          ? t("game.input.onArrival")
-                          : themedDefaultPlaceholder,
+                        : addressMode === "dmNarrate"
+                          ? t("game.dm.input.narratePlaceholder")
+                          : addressMode === "dmDirect"
+                            ? t("game.dm.input.directPlaceholder")
+                            : dmMode && !pendingMoveLabel
+                              ? t("game.dm.input.actionPlaceholder")
+                              : pendingMoveLabel
+                                ? t("game.input.onArrival")
+                                : themedDefaultPlaceholder,
                   )
           }
           disabled={draftDisabled}
