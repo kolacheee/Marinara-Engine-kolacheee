@@ -1,7 +1,8 @@
 // What a real country pays in, in its time: a game in London in 1926 is priced in pounds, shillings and pence, not in
 // the dollars its setting kit was written with (Sonnet 1920s playtest, 2026-12-26).
 import type { WorldBrief } from "../../schemas/world-brief.schema.js";
-import { worldEarthFold, type WorldEarthData } from "./earth-sample.js";
+import type { WorldEarthData } from "./earth-sample.js";
+import { worldEarthFold } from "./real-cities.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 
 type Units = ReadonlyArray<readonly [label: string, value: number]>;

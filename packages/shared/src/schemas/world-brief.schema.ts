@@ -2,6 +2,7 @@
 // words, and read by the compile, which decides where everything is. Pixelforge's rule: the model says
 // what exists, code says where. Bounded lists and the kit's own ids; a reference the kit does not have
 // is dropped with a note rather than trusted.
+import { worldCityPart } from "../features/world/real-cities.js";
 import { z } from "zod";
 import { promptSafeText } from "./ruleset.schema.js";
 import { WORLD_CHANGE_KINDS, WORLD_SCALES, type WorldKit } from "./world-kit.schema.js";
@@ -228,6 +229,8 @@ export const worldEarthSchema = z
     scale: z.enum(WORLD_SCALES),
     /** What the area was chosen by: a named area, or the places it was centred on. */
     area: z.string().max(120).optional(),
+    /** The country of today its start is in, whoever ruled it in the world's year. */
+    country: z.string().max(80).optional(),
     /** The year the world is in, for a historical setting; the present when left out. */
     year: z.number().int().min(-5000).max(3000).optional(),
     /** Base64 of three planes, one byte a cell, row by row: the surface (0 sea, 1 lake, 2 land, 3 ice),
@@ -396,6 +399,41 @@ export function isPlaceDescription(name: string): boolean {
 const mixedScripts = (name: string) =>
   /\p{Script=Latin}/u.test(name) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(name);
 
+/** A name for a part of a town. */
+const TOWN_PART = /\s(?:district|quarter|ward|borough|neighbou?rhood|street|avenue|row|docks|square)$/iu;
+
+/** The places that are parts of a town in the same list, each by its name with the town's: one said to lie in a town
+ *  that no layer of the world is for or that is named as a part, or a known quarter of a real city. The lore's own
+ *  places stay as they are, and so does a village said to lie in the city it is near. */
+function worldBriefParts(
+  places: readonly WorldBriefPlace[],
+  kindOf: (layer: string) => "town" | "none" | "other",
+): Map<string, string> {
+  const towns = places.filter((place) => kindOf(place.layer) === "town");
+  const parts = new Map<string, string>();
+  for (const place of places) {
+    if (place.lore?.length || kindOf(place.layer) === "other") continue;
+    const town = towns.find(
+      (each) =>
+        each !== place &&
+        ((each.name.toLowerCase() === place.parent?.toLowerCase() &&
+          (kindOf(place.layer) === "none" || TOWN_PART.test(place.name))) ||
+          worldCityPart(each.name, place.name)),
+    );
+    if (town) parts.set(place.name.toLowerCase(), town.name);
+  }
+  // (a street of a quarter is the city's)
+  for (const [part, town] of [...parts]) {
+    let whole = town;
+    for (let step = 0; step < parts.size && parts.has(whole.toLowerCase()); step++)
+      whole = parts.get(whole.toLowerCase())!;
+    // Two that each say they lie in the other are both towns.
+    if (parts.has(whole.toLowerCase())) parts.delete(part);
+    else parts.set(part, whole);
+  }
+  return parts;
+}
+
 export function checkWorldBrief(
   kit: WorldKit,
   input: unknown,
@@ -431,6 +469,33 @@ export function checkWorldBrief(
           `places: "${place.name}" says what the place is, not what it is called; give it a proper name of its own (the note can keep the description), and use that name wherever the brief names it`,
       ),
     };
+  }
+
+  // A part of a town is no town: "Fleet Street" and "Westminster" lay hours and days from London (Sonnet 1920s
+  // playtest, 2026-12-26). It goes into its town's note, and whoever sat there sits in the town.
+  const partOf = worldBriefParts(parsed.data.places, (layer) => {
+    const depth = layerAt.get(layer);
+    return depth === settlements ? "town" : depth === undefined || depth > deepest ? "none" : "other";
+  });
+  if (partOf.size) {
+    const whole = (name: string) => partOf.get(name.toLowerCase()) ?? name;
+    const wholes = (names: string[]) => [...new Set(names.map(whole))];
+    const data = parsed.data;
+    for (const place of data.places) {
+      const parts = data.places.filter((each) => partOf.get(each.name.toLowerCase()) === place.name);
+      if (!parts.length || partOf.has(place.name.toLowerCase())) continue;
+      const told = [place.note, `Parts of it: ${parts.map((each) => each.name).join(", ")}.`].filter(Boolean).join(" ");
+      if (told.length <= 240) place.note = told;
+      if (parts.some((each) => each.start)) place.start = true;
+      repairs.push(`${parts.map((each) => each.name).join(", ")}: part of ${place.name}, not a town of its own`);
+    }
+    data.places = data.places.filter((place) => !partOf.has(place.name.toLowerCase()));
+    for (const place of data.places) if (place.parent) place.parent = whole(place.parent);
+    for (const group of data.groups) if (group.seat) group.seat = whole(group.seat);
+    for (const event of data.events) event.places = wholes(event.places);
+    for (const people of data.peoples) if (people.home) people.home = whole(people.home);
+    for (const folk of data.folk) folk.places = wholes(folk.places);
+    for (const faith of data.faiths) faith.holy = wholes(faith.holy);
   }
 
   const seen = new Set<string>();

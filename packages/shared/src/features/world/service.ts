@@ -150,7 +150,7 @@ export function worldServicesWith(
 export const WORLD_SERVICE_PAY_DAYS = 7;
 const PAY_WEEKS_MAX = 8;
 /** A week's pay in days of hired work: beside the jobs' own rewards and what the party earns itself. */
-const PAY_WORK: Record<WorldServicePay, number> = { wage: 2, small: 0.75, none: 0 };
+const PAY_WORK: Record<WorldServicePay, number> = { wage: 4, small: 1.5, none: 0 };
 /** A week's pay when a day's hired work earns `workday`: a quarter more for each step up. */
 export const worldServicePay = (service: Pick<WorldService, "pay" | "rankAt">, workday: number): number =>
   PAY_WORK[service.pay] ? Math.max(1, Math.round(PAY_WORK[service.pay] * workday * (1 + 0.25 * service.rankAt))) : 0;

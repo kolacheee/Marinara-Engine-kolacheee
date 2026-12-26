@@ -211,7 +211,7 @@ export function CampPage({
             {t("game.menu.talk")}
           </button>
         ) : null}
-        {restOut.length ? (
+        {restOut.length && !rooms ? (
           <p className="gm-muted">{t("game.overworld3d.campPoor", { names: restOut.join(", ") })}</p>
         ) : null}
         <p className="gm-muted">{t(classic ? "game.menu.restHelpClassic" : "game.menu.restHelp")}</p>
