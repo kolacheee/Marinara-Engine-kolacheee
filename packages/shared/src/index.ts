@@ -130,6 +130,7 @@ export * from "./features/world/real-cities.js";
 export * from "./features/world/earth-money.js";
 export * from "./features/world/beyond.js";
 export * from "./features/world/overworld3d.js";
+export * from "./features/world/reroll.js";
 export * from "./features/world/roam.js";
 export * from "./features/world/gather.js";
 export * from "./features/world/riches.js";

@@ -12,7 +12,7 @@
 // keeps each town as laid out with its edits and the story's places are added on top of it, the same
 // as when the town is laid out whole.
 import { z } from "zod";
-import { WORLD_GENERATOR_VERSION, worldStream, type WorldPlace } from "./compile.js";
+import { WORLD_GENERATOR_VERSION, worldPlaceDraw, worldStream, type WorldPlace } from "./compile.js";
 import { compileGameWorld } from "./game-world.js";
 import {
   WORLD_TOWN_WALKABLE,
@@ -321,7 +321,8 @@ function layOutTown(
   // Generator 3: each lot stands a cell back from its street, a path from its door out to it.
   const setBack = (world.generatorVersion ?? WORLD_GENERATOR_VERSION) >= 3 ? 1 : 0;
   const [width, height] = SIZES[tier]!;
-  const random = worldStream(game.seed, "town", settlementId);
+  const draw = worldPlaceDraw(game, settlementId);
+  const random = worldStream(draw.seed, "town", draw.id);
   const cells = Array.from({ length: width * height }, () => ".");
   const at = (x: number, y: number) => cells[y * width + x];
   const set = (x: number, y: number, c: string) => {
@@ -384,9 +385,9 @@ function layOutTown(
   // Who is in town
   // A site a few steps out of town (a cave, a ruin) is out on the overworld, never a building here.
   const within = world.places.filter((place) => place.parentId === settlementId && !worldIsSite(game, place.id));
-  const inside = within.filter((place) => !place.byHand);
+  const inside = within.filter((place) => !place.byHand || place.drawn);
   // Places added by hand go last, so the town never moves; the story's go after them, on top.
-  const added = within.filter((place) => place.byHand);
+  const added = within.filter((place) => place.byHand && !place.drawn);
   const people = townPeople(game, settlementId);
   const buildings: WorldTownBuilding[] = [];
   const homeOf: Record<string, string> = {};

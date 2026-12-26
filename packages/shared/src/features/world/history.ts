@@ -19,7 +19,7 @@ import {
   worldWarStake,
   worldWoeOdds,
 } from "./history-land.js";
-import { worldPlaceNamed } from "./edits.js";
+import { worldPlaceNamed, worldPlacesGone } from "./edits.js";
 import { worldPreEdit, type GameWorld } from "./game-world.js";
 import { worldFullName } from "./people.js";
 import { worldPeoples } from "./peoples.js";
@@ -76,6 +76,14 @@ const CACHE_SIZE = 8;
 
 /** The world's history, the same for the same world every time. */
 export function worldHistory(game: GameWorld): WorldHistory {
+  const history = wholeHistory(game);
+  // What befell a place taken off the map goes with it.
+  if (!game.edits?.removed?.length) return history;
+  const gone = worldPlacesGone(worldPreEdit(game).places, game.edits.removed);
+  return { ...history, events: history.events.filter((event) => !event.places.some((id) => gone.has(id))) };
+}
+
+function wholeHistory(game: GameWorld): WorldHistory {
   if (game.frozen) return game.frozen.history;
   const key = JSON.stringify([game.seed, game.grounding, game.kit, game.brief, game.world.generatorVersion]);
   const hit = cache.get(key);

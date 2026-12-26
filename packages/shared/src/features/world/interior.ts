@@ -10,7 +10,7 @@
 // Game Master is told in words, not world state. `WORLD_INTERIOR_VERSION` and the world-interiors lane's
 // pinned rooms keep them from changing under a world unnoticed: a change to the layout bumps the
 // version on purpose. Rooms laid out by hand are kept in the world's hand edits.
-import { worldStream } from "./compile.js";
+import { worldPlaceDraw, worldStream } from "./compile.js";
 import {
   WORLD_BED_FURNITURE,
   WORLD_FURNITURE,
@@ -789,7 +789,8 @@ const sleepIn = (beds: Item[], people: ReadonlyArray<string | undefined>): Item[
 
 /** A building's rooms laid out from the seed and what it holds. */
 export function layOutInterior(game: GameWorld, town: WorldTown, building: WorldTownBuilding): WorldInterior {
-  const random = worldStream(game.seed, "interior", town.settlementId, building.id);
+  const draw = worldPlaceDraw(game, town.settlementId);
+  const random = worldStream(draw.seed, "interior", draw.id, building.id);
   const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
   const use = building.use ?? worldInteriorUse(building, place?.tags);
   const tier = Math.min(3, Math.max(0, Math.round((town.width - 22) / 10)));
@@ -1195,7 +1196,8 @@ function wallDecor(
   ground: string,
   furniture: WorldInterior["furniture"],
 ): WorldInterior["decor"] {
-  const random = worldStream(game.seed, "interior-decor", town.settlementId, building.id);
+  const draw = worldPlaceDraw(game, town.settlementId);
+  const random = worldStream(draw.seed, "interior-decor", draw.id, building.id);
   const at = (x: number, y: number) => (x < 0 || y < 0 || x >= width || y >= height ? "#" : ground[y * width + x]);
   const tall = new Set(furniture.filter((piece) => TALL_PIECES.has(piece.kind)).map((p) => p.y * width + p.x));
   const face = (x: number, y: number) => at(x, y) === "#" && at(x, y + 1) === "#" && at(x, y + 2) === ".";
@@ -1250,7 +1252,8 @@ function layOutRugs(
   building: WorldTownBuilding,
   interior: Pick<WorldInterior, "width" | "ground" | "door" | "rooms" | "use">,
 ): WorldInterior["rugs"] {
-  const random = worldStream(game.seed, "interior-rugs", town.settlementId, building.id);
+  const draw = worldPlaceDraw(game, town.settlementId);
+  const random = worldStream(draw.seed, "interior-rugs", draw.id, building.id);
   const { width, ground, door } = interior;
   const entry = (door.y - 1) * width + door.x;
   const rugs: WorldInterior["rugs"] = [{ x: door.x, y: door.y - 1, w: 1, h: 1 }];

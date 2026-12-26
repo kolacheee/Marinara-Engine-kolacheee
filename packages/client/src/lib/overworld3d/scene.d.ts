@@ -60,7 +60,7 @@ export interface Overworld3dOptions {
   onNodeNear?: (node: GatherNodeView | null) => void;
   nodeReach?: number;
   /** A click on the map (not a drag): the pickable place under it, or null for open ground. */
-  onPick?: (placeId: string | null) => void;
+  onPick?: (placeId: string | null, cell: { x: number; y: number } | null) => void;
 }
 export interface Overworld3dApi {
   readonly W: unknown;
@@ -105,6 +105,10 @@ export interface Overworld3dApi {
   nodeList(): Array<{ id: string; at: { x: number; y: number }; taken: boolean }>;
   /** Danger view: each map cell's band low level (0 none), row by row; null hides it. */
   setDanger(width: number, height: number, levels: Uint8Array | null): void;
+  /** What a drag draws with: each map cell it passes over, instead of moving the map; null puts it down. */
+  setBrush(brush: ((cell: { x: number; y: number }, first: boolean) => void) | null): void;
+  /** Map cells washed in a colour each, by cell index (y * width + x); null clears. */
+  setMarks(marks: ReadonlyMap<number, readonly [number, number, number]> | null): void;
   setWeather(weather: { width: number; height: number; types: WeatherType[] } | null): void;
   pause(on: boolean): void;
   isPaused(): boolean;

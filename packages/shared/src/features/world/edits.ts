@@ -2,8 +2,7 @@
 // compile so every reader of the world (the Game Master's prompt, the World tab, the overworld, towns,
 // the atlas) sees the edited world. A world stays its seed, kit and brief plus this small layer: the
 // ground painted cell by cell, compiled places renamed or moved, places added, drawn people renamed,
-// people added, tactical boards painted for places, and towns laid out by hand. Nothing
-// compiled is removed.
+// people added, tactical boards painted for places, towns laid out by hand, and places taken away.
 //
 // A layer is checked strictly when it is saved (an unknown place, a cell off the map, a name another
 // place has is refused with the reason), and again when its world is read: one that does not fit (written
@@ -12,7 +11,13 @@
 import { z } from "zod";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import { promptSafeText } from "../../schemas/ruleset.schema.js";
-import { compileLinks, worldTerrainEntries, type CompiledWorld, type WorldPlace } from "./compile.js";
+import {
+  WORLD_PROSPERITIES,
+  compileLinks,
+  worldTerrainEntries,
+  type CompiledWorld,
+  type WorldPlace,
+} from "./compile.js";
 import { WORLD_BATTLEFIELDS_MAX, worldBattlefieldIssues, worldBattlefieldMapSchema } from "./battlefield-maps.js";
 import { WORLD_FURNITURE, WORLD_INTERIOR_USES } from "./furniture.js";
 
@@ -99,6 +104,10 @@ export const worldEditsSchema = z
       .array(z.object({ id: placeId, name: placeName.optional(), at: cell.optional() }).strict())
       .max(WORLD_EDITS_MAX_PEOPLE)
       .optional(),
+    /** Compiled settlements and places in them taken off the map, with what is inside them. */
+    removed: z.array(placeId).max(WORLD_EDITS_MAX_PEOPLE).optional(),
+    /** The settlement a game starts at, in place of the one the compile picked. */
+    start: placeId.optional(),
     /** Places added by hand: `e<n>` ids, in the order they were added (a place's parent before it). */
     added: z
       .array(
@@ -112,6 +121,13 @@ export const worldEditsSchema = z
             size: ref.optional(),
             tags: z.array(ref).max(4).optional(),
             note: promptSafeText(240).optional(),
+            culture: ref.optional(),
+            prosperity: z.enum(WORLD_PROSPERITIES).optional(),
+            /** A place kept when the world was grown again (reroll.ts): the seed and id it was first drawn from. */
+            drawn: z
+              .object({ seed: z.number().int().min(0).max(0xffffffff), id: placeId })
+              .strict()
+              .optional(),
           })
           .strict(),
       )
@@ -354,6 +370,8 @@ export function worldEditsEmpty(edits: WorldEdits | null | undefined): boolean {
     !edits ||
     (!edits.ground?.replace(/\./g, "") &&
       !edits.places?.length &&
+      !edits.removed?.length &&
+      !edits.start &&
       !edits.added?.length &&
       !edits.people?.length &&
       !edits.addedPeople?.length &&
@@ -364,6 +382,14 @@ export function worldEditsEmpty(edits: WorldEdits | null | undefined): boolean {
       !edits.sites?.length &&
       !edits.bands?.length)
   );
+}
+
+/** The places taken away: the ones named, and everything inside them. */
+export function worldPlacesGone(places: readonly WorldPlace[], removed: readonly string[] | undefined): Set<string> {
+  const gone = new Set(removed);
+  // (a place is listed after the one it is in)
+  if (gone.size) for (const place of places) if (place.parentId && gone.has(place.parentId)) gone.add(place.id);
+  return gone;
 }
 
 const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
@@ -377,7 +403,7 @@ export function checkWorldEdits(
   kit: WorldKit,
   world: CompiledWorld,
   edits: WorldEdits,
-  castSize: (place: WorldPlace) => number,
+  castSize: (place: WorldPlace, parent: WorldPlace | undefined) => number,
 ): string[] {
   const issues: string[] = [];
   const inside = (at: { x: number; y: number }) => at.x < world.width && at.y < world.height;
@@ -399,6 +425,17 @@ export function checkWorldEdits(
     if (edit.name) names.set(edit.id, edit.name.trim());
   }
   const settlementsDepth = kit.layers.findIndex((layer) => layer.settlements);
+  for (const id of edits.removed ?? []) {
+    const place = byId.get(id);
+    if (!place) issues.push(`No place "${id}" to take away.`);
+    else if (place.depth < settlementsDepth)
+      issues.push(`"${place.name}" holds settlements, so it cannot be taken away.`);
+  }
+  const gone = worldPlacesGone(world.places, edits.removed);
+  for (const id of gone) {
+    byId.delete(id);
+    names.delete(id);
+  }
   const added = new Map<string, { depth: number }>();
   for (const add of edits.added ?? []) {
     const depth = kit.layers.findIndex((layer) => layer.id === add.layer);
@@ -417,8 +454,14 @@ export function checkWorldEdits(
       if (!kit.placeTags.some((entry) => entry.id === tag)) issues.push(`"${add.name}": no place tag "${tag}".`);
     }
     names.set(add.id, add.name.trim());
+    if (add.culture && !kit.cultures.some((each) => each.id === add.culture))
+      issues.push(`"${add.name}": no culture "${add.culture}" in this kit.`);
     if (depth >= 0) added.set(add.id, { depth });
   }
+  if (![...byId.values(), ...added.values()].some((place) => place.depth === settlementsDepth))
+    issues.push("A world needs at least one settlement.");
+  if (edits.start && (byId.get(edits.start) ?? added.get(edits.start))?.depth !== settlementsDepth)
+    issues.push("The game must start at a settlement on the map.");
   // Every place keeps a name of its own: the Game Master and the ledger find places by name.
   const taken = new Map<string, string>();
   // A renamed place still answers to its old name, so no other place may take it.
@@ -434,10 +477,20 @@ export function checkWorldEdits(
     taken.set(key, id);
   }
   const peopleSeen = new Set<string>();
+  let edited: Map<string, WorldPlace> | undefined;
+  const editedPlace = (id: string) =>
+    (edited ??= new Map(applyWorldEdits(kit, world, edits).places.map((place) => [place.id, place]))).get(id);
   for (const edit of edits.people ?? []) {
     const match = /^(.+)-(\d+)$/.exec(edit.id);
-    const place = match ? byId.get(match[1]!) : undefined;
-    if (!match || !place || Number(match[2]) < 1 || Number(match[2]) > castSize(place)) {
+    const kept = match && edits.added?.find((add) => add.id === match[1] && add.drawn);
+    const place = match ? (byId.get(match[1]!) ?? (kept && editedPlace(match[1]!))) : undefined;
+    if (
+      !match ||
+      !place ||
+      Number(match[2]) < 1 ||
+      Number(match[2]) >
+        castSize(place, place.parentId ? (byId.get(place.parentId) ?? editedPlace(place.parentId)) : undefined)
+    ) {
       issues.push(`No person "${edit.id}" to rename.`);
     }
     if (peopleSeen.has(edit.id)) issues.push(`Person "${edit.id}" is renamed twice.`);
@@ -481,7 +534,9 @@ export function applyWorldEdits(
   }
   let relink = ground !== world.ground;
 
-  const places = world.places.map((place) => ({ ...place }));
+  const gone = worldPlacesGone(world.places, edits!.removed);
+  const places = world.places.filter((place) => !gone.has(place.id)).map((place) => ({ ...place }));
+  if (gone.size) relink = true;
   const byId = new Map(places.map((place) => [place.id, place]));
   for (const edit of edits!.places ?? []) {
     const place = byId.get(edit.id);
@@ -514,12 +569,13 @@ export function applyWorldEdits(
       depth,
       parentId: parent?.id ?? null,
       at: { x: add.at.x, y: add.at.y },
-      culture: parent?.culture ?? kit.cultures[0]?.id ?? world.places[0]?.culture ?? "",
-      ...(settlement ? { size: kit.sizes[rank]!.id, rank, prosperity: "modest" as const } : {}),
+      culture: add.culture ?? parent?.culture ?? kit.cultures[0]?.id ?? world.places[0]?.culture ?? "",
+      ...(settlement ? { size: kit.sizes[rank]!.id, rank, prosperity: add.prosperity ?? ("modest" as const) } : {}),
       tags: [...(add.tags ?? [])],
       ...(add.note ? { note: add.note } : {}),
       named: true,
       byHand: true,
+      ...(add.drawn ? { drawn: add.drawn } : {}),
     };
     places.push(place);
     byId.set(place.id, place);
@@ -543,7 +599,9 @@ export function applyWorldEdits(
           : undefined,
       )
     : world.links;
-  return { ...world, ground, places, links };
+  const start = [edits!.start, world.startId].find((id) => id && byId.get(id)?.depth === settlementsDepth);
+  const startId = start ?? places.find((place) => place.depth === settlementsDepth)?.id ?? world.startId;
+  return { ...world, ground, places, links, startId };
 }
 
 /** The world's place a name is, by its name or a name it went by, ignoring case and spacing. */

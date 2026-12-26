@@ -193,14 +193,16 @@ export function worldTownHd2dSpec(
   const region: WorldTownHd2dSpec["region"] =
     /netherland|holland|flanders|belgi|brabant|low countr|antwerp|bruges|ghent/.test(area) ? "lc" : "en";
   const flags = [
-    /cathedral|bishop|see\b|holy city|temple city/.test(tags) || (cpop >= 20000 && hash(place.id) % 3 === 0)
+    /cathedral|bishop|see\b|holy city|temple city/.test(tags) ||
+    (cpop >= 20000 && hash(place.drawn?.id ?? place.id) % 3 === 0)
       ? "bishop"
       : "",
     coast ? "port" : "",
     /universit|college|academy|scholar/.test(tags) ? "university" : "university=0",
   ].filter(Boolean);
+  const draw = place.drawn ?? { seed: game.seed, id: place.id };
   return {
-    seed: (hash(`${game.seed}|${place.id}`) % 99991) + 1,
+    seed: (hash(`${draw.seed}|${draw.id}`) % 99991) + 1,
     rank,
     cpop,
     basis,

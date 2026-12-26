@@ -7,9 +7,13 @@ import {
   checkStoryScript,
   compileGameWorld,
   worldCast,
+  worldEditIssues,
+  worldEditsSchema,
   worldGroundLooks,
   worldKitArtFamily,
+  worldOverworld3dData,
   worldPersonByHand,
+  worldPlacesByHand,
   worldTerrainEntries,
   worldTown,
   type CompiledWorld,
@@ -56,6 +60,23 @@ export function worldForEditor(game: GameWorld) {
     placeTags: game.kit.placeTags.map((tag) => ({ id: tag.id, label: tag.label })),
     family: worldKitArtFamily(game.kit) ?? null,
   };
+}
+
+/** What the 3D map draws for a world with these edits, saved or not; the places its maker has made or changed; or
+ *  why the edits do not fit. */
+export function worldViewForEditor(game: GameWorld, input: unknown) {
+  if (input == null) return { data: worldOverworld3dData(game), byHand: [...worldPlacesByHand(game)] };
+  const parsed = worldEditsSchema.safeParse(input);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { refused: `The edits do not read: ${issue?.path.join(".")}: ${issue?.message}` };
+  }
+  const issues = worldEditIssues(game, parsed.data);
+  if (issues.length) return { refused: issues.join(" ") };
+  const { edits: _edits, world: _world, frozen: _frozen, compiled: _compiled, ...inputs } = game;
+  const recipe = { ...inputs, edits: parsed.data };
+  const edited = { ...recipe, world: compileGameWorld(recipe) };
+  return { data: worldOverworld3dData(edited), byHand: [...worldPlacesByHand(edited)] };
 }
 
 /** A settlement's town as a town editor lays it out: as the world lays it out, without its
