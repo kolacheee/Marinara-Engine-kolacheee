@@ -34,6 +34,8 @@ export interface CyaThrow {
   complication?: boolean;
   /** Extra dice it was thrown with, for a throw made again. */
   extra: number;
+  /** Something was paid to better it: luck, a point, another try. */
+  bought?: true;
   notes: string[];
 }
 

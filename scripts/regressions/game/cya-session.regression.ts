@@ -195,7 +195,7 @@ try {
   assert.equal(fight.outcome?.kind, "won");
   assert.equal(fight.summary?.outcome, "victory");
   assert.ok(
-    fight.summary.cya!.lines.some((line) => line.includes("Vic (beaten)")),
+    fight.summary.cya!.lines.some((line) => /Vic \((?:beaten|gave up)/u.test(line)),
     fight.summary.cya!.lines.join("\n"),
   );
   const over = await sessions.command(chat.id, anchor, fight.revision, { type: "pass", unit: fight.units[0]!.id });

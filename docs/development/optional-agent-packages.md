@@ -1090,13 +1090,22 @@ A ruleset definition may have `cya`: how it fights in Choose Your Action, a turn
 - `health`: harm off a `pool` (with armor, major wounds and dying), on `boxes` with consequences, or a danger that takes a number of `steps`.
 - `weapons`, `range`, `crowded`, `best`: what the weapon list on the sheet means, how distance makes a shot harder, and which bands do the most harm.
 - `spends`, `invoke`, `pool`, `concede`: what is paid once the dice have fallen, for the party and for its foes.
-- `dread`: what the sight of a creature costs, and when somebody breaks.
+- `dread`: what the sight of a creature costs, and when somebody breaks. `breaks` is a loss of so much at once, and `limits` what a counter comes to as it rises to a part of another or falls to a number. Both also hold for a check on that save outside a fight, where the bout is told to the Game Master.
 - `zones`, `chase`, `places`, `conditions`, `ends`: where people stand, how they run, what a place gives, what a condition does to a roll, and what a full or empty counter means.
 - `foes`: `grades` for people and things the story makes up, and `creatures` with a `threat` beside one member of the party. Creatures with `lives` are met on the roads and in the dungeons of an Overworld game.
 
 A number on a sheet is written `{ "skill": "dodge" }` (also `save`, `ability`, `derived`, `field`, `track`, `pool`); a foe reads the same id from its own `numbers`, where `any` stands for every skill and save it does not name. Harm is written as dice, numbers and words added up, such as `1d10+db` or `margin`, with the words explained in `amounts`.
 
-Install refuses a definition with `cya` under a declaration older than 1.882.
+Somebody can fight with the weapons on their sheet and with any in their bags that `weapons.known` has a name for.
+
+Two more keys came with it, for any ruleset:
+
+- `sheet.improves`: skills that grow by use. A check a skill succeeds with ticks it, unless something was paid to better the roll. At one of its `rests`, every ticked skill is thrown for with `dice` (the ruleset's own without it): a throw above what the skill stands at, or of `always` and more, adds `gain` to the number field its `cap` names, or the one `fields` says, up to `most`. `except` lists skills no use teaches.
+- `as` on a rest's track step sets the track to what another one stands at by then.
+
+A ruleset with a single proficiency tier names, on the sheet and to the Game Master, the skills that stand above a fresh sheet's.
+
+Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.
 
 ### Capability API 1.881: checks that move the sheet
 

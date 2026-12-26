@@ -12224,6 +12224,7 @@ function GameSurfaceComponent({
               now: string;
               recharged: Array<{ item: string; now: number; max: number }>;
               playerStats?: PlayerStats;
+              grown?: true;
             }>("/game/inventory/rest", {
               chatId,
               character: cardTitle,
@@ -12234,6 +12235,8 @@ function GameSurfaceComponent({
           ),
         );
         if (!rested) return null;
+        // Skills that grew are on the card itself, which is the chat's.
+        if (rested.grown) await queryClient.invalidateQueries({ queryKey: chatKeys.detail(activeChatId) });
         return [
           rested.now,
           ...rested.recharged.map((entry) =>
@@ -12245,7 +12248,7 @@ function GameSurfaceComponent({
         return null;
       }
     },
-    [activeChatId, localizeUi, sendInventory, writeSheet],
+    [activeChatId, localizeUi, queryClient, sendInventory, writeSheet],
   );
 
   // Homes (fork): the party's homes, read when a character sheet opens.

@@ -37,6 +37,7 @@ import {
   rulesetHideLines,
   rulesetSectionGroups,
   rulesetSkillKeepsPractice,
+  rulesetSkillsWorthNaming,
   isRulesetItemHidden,
   isRulesetTextHidden,
   rulesetCatalogIdsForBuild,
@@ -834,6 +835,7 @@ export function GameRulesetSheet({
     const shown = rulesetRankDisplayText(definition, tier, kind);
     return shown !== null && definition.sheet.rankDisplay === "label" ? text(shown) : shown;
   };
+  const named = rulesetSkillsWorthNaming(definition, evaluated);
   const trained = [
     ...definition.sheet.skills.map((skill) => ({
       kind: "skill" as const,
@@ -863,7 +865,10 @@ export function GameRulesetSheet({
         ),
     })),
   ]
-    .filter((entry) => entry.tier !== undefined && entry.tier !== untrainedTier)
+    .filter(
+      (entry) =>
+        entry.tier !== undefined && (entry.kind === "skill" ? named.has(entry.id) : entry.tier !== untrainedTier),
+    )
     .map((entry) => ({
       ...entry,
       rank: rulesetTierRank(definition, entry.tier, entry.kind),
@@ -1564,7 +1569,11 @@ export function GameRulesetSheet({
               {trained.length > 0 && (
                 <div className="mari-ruleset-sheet__trained space-y-1">
                   <p className={`mari-ruleset-sheet__heading ${labelClass}`}>
-                    {localizeUi("game.ruleset.sheet.trained")}
+                    {localizeUi(
+                      definition.resolution.proficiencyTiers.length > 1
+                        ? "game.ruleset.sheet.trained"
+                        : "game.ruleset.sheet.skillsNamed",
+                    )}
                   </p>
                   {rulesetSectionGroups(definition, trained).map((group) => (
                     <div
@@ -1610,6 +1619,14 @@ export function GameRulesetSheet({
                                 })}
                               </span>
                             </>
+                          )}
+                          {entry.kind === "skill" && resolved.ticked?.includes(entry.id) && (
+                            <span
+                              className="mari-ruleset-sheet__ticked ml-1 text-[var(--primary)]"
+                              title={localizeUi("game.ruleset.sheet.ticked")}
+                            >
+                              <Check size="0.7rem" aria-label={localizeUi("game.ruleset.sheet.ticked")} />
+                            </span>
                           )}
                           {practiceShown(entry) &&
                             (settled ? (

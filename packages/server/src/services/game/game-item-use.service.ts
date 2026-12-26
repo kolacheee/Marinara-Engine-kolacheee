@@ -49,6 +49,7 @@ import { applyGameInventoryChangeHeld, loadGameInventoryItemBook } from "./game-
 import {
   loadGameRulesetSheetContext,
   loadTurnRulesetCatalogs,
+  saveGameRulesetAdvancement,
   type GameRulesetSheetContext,
 } from "./ruleset-sheet-turn.service.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
@@ -382,6 +383,8 @@ export type GameRestResult =
       /** The rest's own words for the sheet ("Grit 11/11"), and what came back to the items carried. */
       now: string;
       recharged: RulesetItemRecharge[];
+      /** Skills grew at it (1.882), so the card itself has changed. */
+      grown?: true;
       inventory?: GameInventoryStack[];
       playerStats?: unknown;
     }
@@ -438,7 +441,8 @@ export async function restGameRulesetCharacter(
           context.definition,
           found.card.build,
           stored[key],
-          { op: "rest", rest, ...(diceFrom ? { diceFrom } : {}) },
+          // Skills that grow at it (1.882) are kept with the message the player sees, as the Game Master's advances are.
+          { op: "rest", rest, ...(diceFrom ? { diceFrom } : {}), ...(visibleAnchor ? {} : { keepTicks: true }) },
           roll,
           held,
         );
@@ -460,6 +464,7 @@ export async function restGameRulesetCharacter(
           rested.now = [rested.now, ...used.now].join("; ");
         }
         // Where dying is a value, whoever it all brought above 0 is no longer dying.
+        const grown = rested.build;
         const settled = settleRulesetSheetDying(context.definition, found.card.build, stored[key], rested.live, held, {
           setsWounded: rested.setsWounded,
         });
@@ -489,10 +494,21 @@ export async function restGameRulesetCharacter(
         else delete next[key];
         const written = await writeGameRulesetLive(db, chatId, visibleAnchor, next);
         if (!written) throw new ItemUseRefused("no-state");
+        if (grown && visibleAnchor)
+          await saveGameRulesetAdvancement(
+            db,
+            chatId,
+            visibleAnchor.messageId,
+            visibleAnchor.swipeIndex,
+            context.definition,
+            { builds: { [key]: grown }, baseBuilds: { [key]: found.card.build } },
+            { newMessageInTransaction: true },
+          );
         result = {
           ok: true,
           rulesetLive: parseStoredRulesetLive(written.rulesetLive) ?? {},
           now: rested.now,
+          ...(grown ? { grown: true as const } : {}),
           recharged,
           ...(committed ? { inventory: committed.stacks } : {}),
           ...(committed?.playerStats ? { playerStats: committed.playerStats } : {}),

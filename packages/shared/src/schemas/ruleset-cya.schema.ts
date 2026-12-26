@@ -556,6 +556,27 @@ export const rulesetCyaSchema = z
           })
           .strict()
           .optional(),
+        /** What losing more and more comes to, in a fight and out of one: a counter that has risen to a part of
+         *  another (a fifth of the day's Sanity), or fallen to a number (none left). */
+        limits: z
+          .array(
+            z
+              .object({
+                track: cyaId,
+                part: z
+                  .object({ of: cyaId, share: z.number().gt(0).max(1) })
+                  .strict()
+                  .optional(),
+                falls: whole(-1000, 1000).optional(),
+                conditions: ids,
+                states: z.record(cyaId, z.string().max(80)).optional(),
+                text: text.optional(),
+              })
+              .strict()
+              .refine((one) => (one.part === undefined) !== (one.falls === undefined), "A limit is a part or a number"),
+          )
+          .max(6)
+          .optional(),
       })
       .strict()
       .optional(),
@@ -754,6 +775,11 @@ export function rulesetCyaIssues(
     need(known.saves, cya.dread.save, "save", ["dread", "save"]);
     checked(cya.dread.breaks?.check, ["dread", "breaks"]);
     ended(cya.dread.breaks, ["dread", "breaks"]);
+    cya.dread.limits?.forEach((one, at) => {
+      need(known.tracks, one.track, "track", ["dread", "limits", at]);
+      need(known.tracks, one.part?.of, "track", ["dread", "limits", at]);
+      ended(one, ["dread", "limits", at]);
+    });
   }
   if (cya.zones && cya.zones.foes >= cya.zones.usual.length) issue(["cya", "zones", "foes"], "There is no such zone");
   if (cya.chase) {

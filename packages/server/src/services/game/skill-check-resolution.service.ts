@@ -18,6 +18,7 @@ import {
   readRulesetLive,
   rulesetCheckBuys,
   rulesetCheckMarks,
+  rulesetDreadTaken,
   rulesetRollBoughtUp,
   recordOrEmpty,
   CHARACTER_NAME_PARTICLES,
@@ -1752,7 +1753,8 @@ function resolveRulesetCheckAndSheet(
   const { definition } = ruleset;
   const key = rulesetRollerKey(ruleset, request.who);
   const build = key ? ruleset.builds.get(key) : undefined;
-  if (!onSpend || !key || !build || request.pushOf || !(definition.resolution.marks || definition.resolution.buys))
+  const { marks, buys: sold } = definition.resolution;
+  if (!onSpend || !key || !build || !(marks || sold || definition.sheet.improves))
     return resolveRulesetSkillCheck(ruleset, request, rollD20, onSpend, issued);
   let live: RulesetLiveState = ruleset.live[key] ?? {};
   const kept = (who: string, now: RulesetLiveState) => {
@@ -1780,6 +1782,18 @@ function resolveRulesetCheckAndSheet(
     kept(key, applied.live);
     return applied.now;
   };
+  /** A skill that did it is one that may grow (1.882). */
+  const tick = (made: SkillCheckResult) => {
+    if (!made.success || target?.type !== "skill" || live.ticked?.includes(target.id)) return;
+    const ticked = applyRulesetSheetOp(definition, build, live, { op: "tick", skill: target.id });
+    if (ticked.ok) kept(key, ticked.live);
+  };
+  // A roll made again is the first one's: nothing is bought for it or marked by it, but it may have taught them.
+  if (request.pushOf) {
+    const pushed = resolveRulesetSkillCheck(ruleset, request, rollD20, kept, issued);
+    tick(pushed);
+    return pushed;
+  }
   const bought: string[] = [];
   let dice = 0;
   const buys = rulesetCheckBuys(definition, check, request.buy);
@@ -1810,9 +1824,18 @@ function resolveRulesetCheckAndSheet(
       }
     }
   }
-  const marked = rulesetCheckMarks(definition, check, result, request.stakes, rollDieSecurely).flatMap(
-    ({ mark, amount }) => move(mark, amount, false) ?? [],
-  );
+  const fallen = rulesetCheckMarks(definition, check, result, request.stakes, rollDieSecurely);
+  const marked = fallen.flatMap(({ mark, amount }) => move(mark, amount, false) ?? []);
+  if (!result.automatic && !bought.length) tick(result);
+  // What was seen may be more than they can bear.
+  if (target?.type === "save" && target.id === definition.cya?.dread?.save) {
+    const lost = Math.max(0, ...fallen.map((one) => one.amount));
+    const taken = rulesetDreadTaken(definition, { build }, live, lost, rollDieSecurely);
+    if (taken) {
+      kept(key, taken.live);
+      marked.push(...taken.said);
+    }
+  }
   return {
     ...result,
     ...(bought.length ? { bought: bought.join("; ") } : {}),

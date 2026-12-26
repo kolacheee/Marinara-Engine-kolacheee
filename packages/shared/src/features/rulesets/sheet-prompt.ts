@@ -25,6 +25,7 @@ import {
   rulesetKeptCalls,
   rulesetKeptForm,
   rulesetSkillKeepsPractice,
+  rulesetSkillsWorthNaming,
 } from "./live-state.js";
 import { rulesetCatalogEntriesByRef } from "./scaled-rows.js";
 import { rulesetItemAccess } from "./sheet-builder.js";
@@ -142,12 +143,13 @@ export function renderRulesetSheetBlock(
     if (!rulesetSkillKeepsPractice(definition, skillId) || evaluated.skillTiers[skillId] === topTier) return "";
     return ` (${live.progress?.[skillId] ?? 0}%)`;
   };
+  const named = rulesetSkillsWorthNaming(definition, evaluated);
   const trained = [
     ...sheet.skills
-      .filter((skill) => (evaluated.skillTiers[skill.id] ?? firstTier) !== firstTier)
+      .filter((skill) => named.has(skill.id))
       .map((skill) => ({
         section: skill.section,
-        text: `${skill.label} ${checkValue(evaluated.skillMods[skill.id] ?? 0)}${practiceOf(skill.id)}`,
+        text: `${skill.label} ${checkValue(evaluated.skillMods[skill.id] ?? 0)}${practiceOf(skill.id)}${live.ticked?.includes(skill.id) ? " (ticked)" : ""}`,
       })),
     ...sheet.saves
       .filter((save) => (evaluated.saveTiers[save.id] ?? firstTier) !== firstTier)
@@ -161,7 +163,8 @@ export function renderRulesetSheetBlock(
       text: `${safeValue(row.label)} ${checkValue(evaluated.skillMods[row.key] ?? 0)}`,
     })),
   ];
-  if (trained.length > 0) push(`Trained: ${grouped(trained, (entry) => entry.text)}`);
+  if (trained.length > 0)
+    push(`${topTier === firstTier ? "Skills" : "Trained"}: ${grouped(trained, (entry) => entry.text)}`);
 
   const summary: string[] = [];
   for (const id of gm.sheetSummary.fields) {

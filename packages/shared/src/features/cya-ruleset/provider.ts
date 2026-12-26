@@ -33,6 +33,7 @@ import {
   type CyaCheckOf,
   type CyaSheet,
 } from "./fighters.js";
+import { reachDreadLimits } from "./dread.js";
 import {
   contestCya,
   cyaAsCheck,
@@ -718,6 +719,9 @@ export class RulesetCyaProvider implements CyaProvider {
         by: mark.goes === "down" ? -amount : amount,
       });
     }
+    // A skill used well is one that may grow, unless luck made it one.
+    if (of.type === "skill" && thrown.success && !thrown.bought)
+      this.fighters.sheet(unit, { op: "tick", skill: of.id });
     return lost;
   }
 
@@ -1156,11 +1160,13 @@ export class RulesetCyaProvider implements CyaProvider {
         ctx.roll,
       );
       next.notes = [...thrown.notes, option.label];
+      next.bought = true;
       flow[mine] = next;
     };
     const lift = (bonus: number) => {
       flow[mine] = readCyaThrow(definition, thrown, { add: bonus });
       flow[mine]!.notes = [...thrown.notes, option.label];
+      flow[mine]!.bought = true;
     };
     let said = option.cost ?? "";
     if (what === "invoke" || what === "again") {
@@ -1229,7 +1235,14 @@ export class RulesetCyaProvider implements CyaProvider {
     ctx.log({
       actor: actor.id,
       ...(other ? { target: other.id } : {}),
-      code: now.stands === "tie" ? "ties" : won ? "succeeds" : flow.d ? "answered" : "fails",
+      code:
+        now.stands === "tie"
+          ? "ties"
+          : won
+            ? "succeeds"
+            : now.target && now.target.success !== false
+              ? "answered"
+              : "fails",
       values: { action: flow.name, ...(answer ? { answer: answer.label } : {}) },
       rolls: [
         cyaRollCard(definition, actor.id, now.actor, won),
@@ -1671,7 +1684,16 @@ export class RulesetCyaProvider implements CyaProvider {
 
   private shaken(ctx: CyaContext, unit: CyaUnit, lost: number): void {
     const breaks = this.cya.dread?.breaks;
-    if (!breaks || lost < breaks.at || unit.out) return;
+    if (lost > 0)
+      for (const one of reachDreadLimits(this.fighters, unit))
+        ctx.log({
+          actor: unit.id,
+          code: "condition",
+          values: { condition: one.label },
+          ...(one.text ? { text: one.text } : {}),
+          tone: "bad",
+        });
+    if (!breaks || lost < breaks.at || unit.out) return this.fighters.refresh(unit);
     if (breaks.check && this.plainCheck(ctx, unit, breaks.check).success !== (breaks.on === "success")) return;
     const bout = breaks.bouts[ctx.roll(breaks.bouts.length) - 1]!;
     const rounds = Math.max(1, this.fighters.amount(unit, breaks.rounds, 0, ctx.roll).total);

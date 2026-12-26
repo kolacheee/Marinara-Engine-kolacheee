@@ -2559,6 +2559,34 @@ export const rulesetSheetSchema = z
       })
       .strict()
       .optional(),
+    /** Skills that grow by use (Capability API 1.882): a skill a check of theirs succeeds with is ticked, and at one
+     *  of `rests` every ticked one is thrown for. A throw above what the skill stands at, or of `always` and more,
+     *  adds `gain` to the number field that holds the skill: the field its own `cap` names, or the one `fields` says.
+     *  For percentile systems (Call of Cthulhu, RuneQuest). */
+    improves: z
+      .object({
+        rests: z.array(sheetId).min(1).max(8),
+        /** What is thrown; the ruleset's own check dice without it. */
+        dice: z
+          .object({ count: z.number().int().min(1).max(10), sides: z.number().int().min(2).max(1000) })
+          .strict()
+          .optional(),
+        always: z.number().int().min(1).max(10000).optional(),
+        gain: z
+          .object({
+            count: z.number().int().min(0).max(10).default(1),
+            sides: z.number().int().min(1).max(1000).default(1),
+            flat: z.number().int().min(0).max(1000).default(0),
+          })
+          .strict(),
+        /** Never past this. */
+        most: z.number().int().min(1).max(10000).optional(),
+        fields: z.record(sheetId, sheetId).optional(),
+        /** Skills no use teaches. */
+        except: z.array(sheetId).max(100).optional(),
+      })
+      .strict()
+      .optional(),
     /** Number fields held to a combined most wherever the sheet is edited (Capability API 1.672):
      *  the full form lowers each one's most by what the others hold, the Game Master's advancement
      *  refuses a value past it, and a sheet already over it says so. 5e's class levels, 20 in all. */
@@ -2608,6 +2636,8 @@ const restRestoreSchema = z
      *  "half of the character's total number of" hit dice, kept in one pool per die. */
     shared: z.literal(true).optional(),
     ...restAmountShape,
+    /** On a track: what another one stands at by then (Capability API 1.882), a day's Sanity noted as it begins. */
+    as: sheetId.optional(),
     /** The maximum, the minimum or a number; on a state step, `"default"` or one of its values. */
     to: z.union([z.literal("max"), z.literal("min"), z.number().int(), z.string().min(1).max(80)]).optional(),
   })
@@ -2635,8 +2665,11 @@ const restRestoreSchema = z
         message: "A restore step names exactly one of: pool, poolGroup, listPools, track, state",
       });
     }
-    if ((op.to === undefined) === (op.by === undefined)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A restore step has exactly one of "to" or "by"' });
+    if ([op.to, op.by, op.as].filter((one) => one !== undefined).length !== 1) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A restore step has exactly one of "to", "by" or "as"' });
+    }
+    if (op.as !== undefined && op.track === undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["as"], message: '"as" sets a track to another track' });
     }
     if (op.row !== undefined && op.listPools === undefined) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["row"], message: '"row" only narrows listPools' });
@@ -19604,12 +19637,32 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         conditions: idsOf(sheet.live.conditions),
         bands: idsOf(def.resolution.outcomes?.tiers ?? []),
         buys: idsOf(def.resolution.buys ?? []),
-        steps: new Set("difficultyLadder" in def.resolution ? def.resolution.difficultyLadder?.map((s) => s.label) : []),
+        steps: new Set(
+          "difficultyLadder" in def.resolution ? def.resolution.difficultyLadder?.map((s) => s.label) : [],
+        ),
         states: new Map(sheet.live.states.map((state) => [state.id, state.values])),
         columns: new Map(sheet.lists.map((list) => [list.id, idsOf(list.columns)])),
       },
       issue,
     );
+  }
+
+  if (sheet.improves) {
+    const { improves } = sheet;
+    improves.rests.forEach((id, index) => {
+      if (!def.rests.some((rest) => rest.id === id))
+        issue(["sheet", "improves", "rests", index], `Unknown rest "${id}"`);
+    });
+    improves.except?.forEach((id, index) => {
+      if (!sheet.skills.some((skill) => skill.id === id))
+        issue(["sheet", "improves", "except", index], `Unknown skill "${id}"`);
+    });
+    for (const [skill, field] of Object.entries(improves.fields ?? {})) {
+      if (!sheet.skills.some((one) => one.id === skill))
+        issue(["sheet", "improves", "fields", skill], `Unknown skill "${skill}"`);
+      if (!sheet.fields.some((one) => one.id === field && one.type === "number"))
+        issue(["sheet", "improves", "fields", skill], `"${field}" is no number field`);
+    }
   }
 
   def.rests.forEach((rest, restIndex) => {
@@ -19620,6 +19673,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue([...path, "poolGroup"], `No pool declares the group "${op.poolGroup}"`);
       }
       if (op.track !== undefined && !tracks.has(op.track)) issue([...path, "track"], `Unknown track "${op.track}"`);
+      if (op.as !== undefined && (!tracks.has(op.as) || woundTracks.has(op.as) || woundTracks.has(op.track ?? "")))
+        issue([...path, "as"], `"${op.as}" is no counter to read`);
       if (op.state !== undefined) {
         const state = stateById.get(op.state);
         if (!state) issue([...path, "state"], `Unknown state "${op.state}"`);

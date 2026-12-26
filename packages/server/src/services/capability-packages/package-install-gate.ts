@@ -9108,6 +9108,18 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const rests882 = plainRecord(ruleset)?.rests;
+  if (
+    !declaresApi(882) &&
+    (plainRecord(plainRecord(ruleset)?.sheet)?.improves !== undefined ||
+      (Array.isArray(rests882) &&
+        rests882.some((rest) => {
+          const steps = plainRecord(rest)?.restore;
+          return Array.isArray(steps) && steps.some((step) => plainRecord(step)?.as !== undefined);
+        })))
+  ) {
+    return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
+  }
   // World rules, 1.880: a strict key on the ruleset, which only the ruleset itself writes.
   if (!declaresApi(880) && plainRecord(ruleset)?.world !== undefined) {
     return 'A ruleset with world rules ("world") requires schemaVersion 2 and capabilityApi 1.880 or newer';

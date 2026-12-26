@@ -412,7 +412,9 @@ export function applySheetCommandTags(
       const rest = op.op === "rest" ? restNamed(op.rest) : undefined;
       if (rest && restedAlready(key, rest.id)) return { ok: false, reason: "rested-already" };
       // Dice spent on a rest (1.335) take the party's best extra die (Song of Rest), whoever has it.
-      const given = op.op === "rest" && op.dice && !op.extra ? { ...op, ...partyExtra(op.rest) } : op;
+      const spent = op.op === "rest" && op.dice && !op.extra ? { ...op, ...partyExtra(op.rest) } : op;
+      // Skills grow on the build (1.882), which has to be one that can be saved.
+      const given = spent.op === "rest" && ctx.advancementRefusal ? { ...spent, keepTicks: true as const } : spent;
       let result: RulesetSheetOpResult;
       if (given.op === "prepare" || given.op === "unprepare") {
         const prepared = applyRulesetPrepare(ctx.definition, card.build, ctx.catalogs ?? {}, given, card.builder);

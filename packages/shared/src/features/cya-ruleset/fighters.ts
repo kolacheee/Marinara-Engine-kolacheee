@@ -162,27 +162,28 @@ export class CyaFighters {
     const { weapons } = this.cya;
     if (!weapons || !this.sheets[unit.id]) return [];
     const arms: CyaArm[] = [];
-    for (const row of this.rows(unit, weapons.list)) {
+    const listed = this.rows(unit, weapons.list);
+    const written = new Set(listed.map((row) => slug(row[weapons.name])));
+    // A weapon in the bags is one in hand's reach, whether or not anybody wrote it on the sheet; one the ruleset has no
+    // numbers for is only a thing.
+    const carried = (this.sheets[unit.id]?.items ?? []).flatMap((one) => {
+      const name = one.name?.trim() ?? "";
+      return name && one.quantity > 0 && !written.has(slug(name)) && this.known(name)
+        ? [{ [weapons.name]: name } as Record<string, unknown>]
+        : [];
+    });
+    for (const row of [...listed, ...carried]) {
       const name = String(row[weapons.name] ?? "").trim();
       if (!name) continue;
       const called = slug(name);
-      const named = [weapons.bare, ...weapons.known].find((one) =>
-        [one.id, one.label, ...(one.names ?? [])].some((each) => slug(each) === called),
-      );
-      // Named closely enough: "Webley .38 revolver" is the .38 revolver, by the longest name that fits.
-      const near =
-        named ??
-        weapons.known
-          .flatMap((one) => [one.label, ...(one.names ?? [])].map((each) => ({ one, words: slug(each) })))
-          .filter(({ words }) => words.length > 1 && ` ${called} `.includes(` ${words} `))
-          .sort((a, b) => b.words.length - a.words.length)[0]?.one;
+      const near = this.known(name);
       const skill = (weapons.skill && this.skillNamed(row[weapons.skill])) || near?.skill || weapons.bare.skill;
-      const written = weapons.damage
+      const harm = weapons.damage
         ? String(row[weapons.damage] ?? "")
             .trim()
             .toLowerCase()
         : "";
-      const damage = /^[0-9a-z+\-() _]+$/u.test(written) && this.reads(written) ? written : near?.damage;
+      const damage = /^[0-9a-z+\-() _]+$/u.test(harm) && this.reads(harm) ? harm : near?.damage;
       if (!damage) continue;
       let id = near?.id ?? (called.replace(/ /gu, "_").replace(/[^a-z0-9_]/gu, "") || "weapon");
       while (arms.some((one) => one.id === id)) id += "_";
@@ -190,6 +191,20 @@ export class CyaFighters {
     }
     if (!arms.some((one) => one.id === weapons.bare.id)) arms.push(weapons.bare);
     return arms;
+  }
+
+  /** The weapon the ruleset has by this name. */
+  private known(name: string): RulesetCyaWeapon | undefined {
+    const { bare, known } = this.cya.weapons!;
+    const called = slug(name);
+    return (
+      [bare, ...known].find((one) => [one.id, one.label, ...(one.names ?? [])].some((each) => slug(each) === called)) ??
+      // Named closely enough: "Webley .38 revolver" is the .38 revolver, by the longest name that fits.
+      known
+        .flatMap((one) => [one.label, ...(one.names ?? [])].map((each) => ({ one, words: slug(each) })))
+        .filter(({ words }) => words.length > 1 && ` ${called} `.includes(` ${words} `))
+        .sort((a, b) => b.words.length - a.words.length)[0]?.one
+    );
   }
 
   /** Whether an amount is one: dice, numbers and words the ruleset has. */

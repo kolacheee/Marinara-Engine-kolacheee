@@ -80,6 +80,8 @@ export interface RulesetLiveState {
   /** Practice toward each skill's next rank, 0 to 99, by skill id (1.829), on a sheet with `progress`.
    *  Kept with the message like a track, so a swipe or a regeneration takes its practice back with it. */
   progress?: Record<string, number>;
+  /** Skills used well since they were last thrown for (1.882), on a sheet whose skills grow by use. */
+  ticked?: string[];
   /** Wound tracks only, keyed by track id. A plain track's number stays in `tracks`. */
   wounds?: Record<string, RulesetLiveWounds>;
   text?: Record<string, string>;
@@ -294,6 +296,7 @@ export const rulesetLiveStateSchema = z
       MAX_LIVE_PROGRESS,
       "skill progress",
     ).optional(),
+    ticked: z.array(z.string().max(64)).max(MAX_LIVE_PROGRESS).optional(),
     wounds: boundedRecord(rulesetLiveWoundsSchema, MAX_LIVE_TRACKS, "wound tracks").optional(),
     text: boundedRecord(liveTextValue, MAX_LIVE_TEXTS, "text fields").optional(),
     conditions: z.array(z.string().max(MAX_LIVE_CONDITION_LENGTH)).max(MAX_LIVE_CONDITIONS).optional(),
@@ -503,6 +506,8 @@ export interface ResolvedRulesetLive {
   abilityRaises?: Readonly<Record<string, { score: number; max: number }>>;
   /** Practice toward each skill's next rank (1.829), by skill id, after any rename; a skill with none is absent. */
   progress?: Readonly<Record<string, number>>;
+  /** Skills used well since they were last thrown for (1.882), by id. */
+  ticked?: readonly string[];
 }
 
 // Wound tracks
@@ -538,6 +543,76 @@ export function rulesetSkillKeepsPractice(definition: RulesetDefinition, skillId
   if (!progress) return false;
   const skill = definition.sheet.skills.find((entry) => entry.id === skillId);
   return !!skill && !(skill.section && progress.except?.includes(skill.section));
+}
+
+/** The skills worth naming on a sheet: those with more than the untrained rank, or, where every skill has the one rank
+ *  there is (a percentile system keeps its skills in number fields), those that stand above a fresh sheet's. */
+export function rulesetSkillsWorthNaming(
+  definition: RulesetDefinition,
+  evaluated: Pick<EvaluatedRulesetSheet, "skillTiers" | "skillMods">,
+): Set<string> {
+  const tiers = definition.resolution.proficiencyTiers;
+  const { skills } = definition.sheet;
+  if (tiers.length > 1) {
+    const untrained = tiers[0]!.id;
+    return new Set(
+      skills.filter((one) => (evaluated.skillTiers[one.id] ?? untrained) !== untrained).map((one) => one.id),
+    );
+  }
+  const fresh = evaluateRulesetSheet(definition, defaultRulesetSheetBuild(definition)).skillMods;
+  return new Set(
+    skills.filter((one) => (evaluated.skillMods[one.id] ?? 0) > (fresh[one.id] ?? 0)).map((one) => one.id),
+  );
+}
+
+/** The number field a skill that grows by use grows in (1.882), or undefined for one no use teaches. */
+export function rulesetSkillGrowsBy(definition: RulesetDefinition, skillId: string): string | undefined {
+  const { improves, skills, fields } = definition.sheet;
+  const skill = improves && !improves.except?.includes(skillId) && skills.find((entry) => entry.id === skillId);
+  if (!skill) return undefined;
+  const cap = skill.cap as { field?: string } | number | undefined;
+  const field = improves!.fields?.[skillId] ?? (typeof cap === "object" ? cap?.field : undefined);
+  return fields.some((entry) => entry.id === field && entry.type === "number") ? field : undefined;
+}
+
+/** Throws for every ticked skill (1.882). The build it leaves, and what came of it in words. */
+function growRulesetSkills(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  live: RulesetLiveState,
+  items: ReadonlyArray<RulesetSheetItem> | undefined,
+  roll: (sides: number) => number,
+): { build: RulesetSheetBuild; said: string[] } {
+  const improves = definition.sheet.improves!;
+  const own = (definition.resolution as { dice?: { count?: number; sides?: number } }).dice;
+  const dice = improves.dice ?? { count: own?.count ?? 1, sides: own?.sides ?? 100 };
+  const throwDice = (count: number, sides: number) => {
+    let sum = 0;
+    for (let at = 0; at < count; at++) sum += roll(sides);
+    return sum;
+  };
+  const defaults = defaultRulesetSheetBuild(definition).fields;
+  let next = build;
+  const said: string[] = [];
+  for (const id of live.ticked ?? []) {
+    const skill = definition.sheet.skills.find((entry) => entry.id === id);
+    const field = definition.sheet.fields.find((entry) => entry.id === rulesetSkillGrowsBy(definition, id));
+    if (!skill || field?.type !== "number") continue;
+    const at = evaluateRulesetSheetLive(definition, next, live, items).skillMods[id] ?? 0;
+    const thrown = throwDice(dice.count, dice.sides);
+    if (thrown <= at && !(improves.always !== undefined && thrown >= improves.always)) {
+      said.push(`${skill.label} ${thrown} against ${at}, no better`);
+      continue;
+    }
+    const { count, sides, flat } = improves.gain;
+    const stood = Number(next.fields[field.id] ?? defaults[field.id] ?? 0);
+    const room = Math.max(0, Math.min(field.max - stood, improves.most === undefined ? Infinity : improves.most - at));
+    const gain = Math.min(room, throwDice(count, sides) + flat);
+    if (gain <= 0) continue;
+    next = { ...next, fields: { ...next.fields, [field.id]: stood + gain } };
+    said.push(`${skill.label} ${thrown} against ${at}, up by ${gain} to ${at + gain}`);
+  }
+  return { build: next, said };
 }
 
 /** Whether this track is a wound track rather than a bounded integer. */
@@ -967,6 +1042,12 @@ function readStoredLiveStateAsIs(stored: unknown): RulesetLiveState {
   if (tracks) state.tracks = tracks;
   const progress = keepValid(source.progress, z.number().int().min(0).max(RULESET_PROGRESS_MAX), MAX_LIVE_PROGRESS);
   if (progress) state.progress = progress;
+  if (Array.isArray(source.ticked)) {
+    const ticked = [
+      ...new Set(source.ticked.filter((id): id is string => typeof id === "string" && !!id && id.length <= 64)),
+    ];
+    if (ticked.length > 0) state.ticked = ticked.slice(0, MAX_LIVE_PROGRESS);
+  }
   const wounds = keepValid(source.wounds, rulesetLiveWoundsSchema, MAX_LIVE_TRACKS);
   if (wounds) state.wounds = wounds;
   const text = keepValid(source.text, liveTextValue, MAX_LIVE_TEXTS);
@@ -1022,6 +1103,7 @@ function normalizeLiveState(state: RulesetLiveState): RulesetLiveState {
   if (state.tracks && Object.keys(state.tracks).length > 0) normalized.tracks = state.tracks;
   // Practice toward the next rank (1.829), kept through every other change to the sheet.
   if (state.progress && Object.keys(state.progress).length > 0) normalized.progress = state.progress;
+  if (state.ticked && state.ticked.length > 0) normalized.ticked = state.ticked;
   if (state.wounds && Object.keys(state.wounds).length > 0) normalized.wounds = state.wounds;
   if (state.text && Object.keys(state.text).length > 0) normalized.text = state.text;
   if (state.conditions && state.conditions.length > 0) normalized.conditions = state.conditions;
@@ -1188,6 +1270,7 @@ function resolveLive(
     }),
     ...(state.abilities && Object.keys(state.abilities).length ? { abilityRaises: { ...state.abilities } } : {}),
     ...(state.progress && Object.keys(state.progress).length ? { progress: { ...state.progress } } : {}),
+    ...(state.ticked?.length ? { ticked: [...state.ticked] } : {}),
   };
 }
 
@@ -1506,6 +1589,8 @@ export type RulesetSheetOp =
   | { op: "track"; track: string; to?: number; by?: number; upTo?: number }
   /** Practice toward a skill's next rank (1.829): `by` adds, `to` sets, held to 0..99. */
   | { op: "practice"; skill: string; to?: number; by?: number }
+  /** A skill used well (1.882), thrown for at the next rest that lets skills grow. */
+  | { op: "tick"; skill: string }
   /** `value` sets the number of one that holds a number (1.860), exactly: no higher than its most, and
    *  off at 0. Without it one already on keeps its number, and any other goes on at 1. */
   | { op: "condition"; condition: string; active: boolean; value?: number }
@@ -1527,6 +1612,8 @@ export type RulesetSheetOp =
       /** How many of each pool's dice to spend first, by pool: a multiclass player's Short rest, which
        *  picks from each of their hit dice. Taken in the rest's own order of pools, before `dice`. */
       diceFrom?: Readonly<Record<string, number>>;
+      /** The build it would change cannot be saved: ticked skills (1.882) wait for the next one. */
+      keepTicks?: true;
       /** A feature the rest offers to use as it ends (1.789), named on the Game Master's tag: 5e's
        *  Arcane Recovery. `recover` is what it gives back; without it, the highest spent that fit. */
       use?: string;
@@ -2279,6 +2366,17 @@ export function applyRulesetSheetOp(
     return done(`${skill.label} ${value}%`);
   }
 
+  if (op.op === "tick") {
+    const skill =
+      definition.sheet.skills.find((entry) => sameName(entry.id, op.skill)) ??
+      definition.sheet.skills.find((entry) => sameName(entry.label, op.skill));
+    if (!skill) return { ok: false, reason: "unknown-skill" };
+    if (!rulesetSkillGrowsBy(definition, skill.id)) return { ok: false, reason: "not-allowed" };
+    if (next.ticked?.includes(skill.id)) return done("");
+    next.ticked = [...(next.ticked ?? []), skill.id];
+    return done(`${skill.label} ticked`);
+  }
+
   if (op.op === "track") {
     const track = rulesetTrackNamed(resolved.tracks, op.track);
     if (!track) return { ok: false, reason: "unknown-track" };
@@ -2553,7 +2651,14 @@ export function applyRulesetSheetOp(
       current = spent.live;
       said.push(spent.now);
     }
-    const after = applyRulesetSheetOp(definition, build, current, { op: "rest", rest: rest.id }, roll, items);
+    const after = applyRulesetSheetOp(
+      definition,
+      build,
+      current,
+      { op: "rest", rest: rest.id, ...(op.keepTicks ? { keepTicks: true } : {}) },
+      roll,
+      items,
+    );
     return after.ok ? { ...after, now: [...said, after.now].join("; ").slice(0, MAX_NOW_LENGTH) } : after;
   }
   // Dice spent to heal first (1.335), then the rest itself.
@@ -2594,6 +2699,7 @@ export function applyRulesetSheetOp(
       if (step.when.atMost !== undefined && value > step.when.atMost) continue;
     }
     const moved = (current: number, max: number, min: number): number => {
+      if (step.as !== undefined) return trackValues.get(step.as)?.value ?? current;
       // A string other than these two is a state's value, which a state step below handles.
       if (step.to !== undefined) return step.to === "max" ? max : step.to === "min" ? min : Number(step.to);
       const by = step.by!;
@@ -2808,7 +2914,17 @@ export function applyRulesetSheetOp(
     }
   }
 
-  return done(changes.length > 0 ? `${rest.label}: ${changes.join(", ")}` : rest.label);
+  // Skills used well since the last such rest are thrown for (1.882). A sheet that cannot be saved keeps its ticks.
+  let grown: RulesetSheetBuild | undefined;
+  if (roll && !op.keepTicks && next.ticked?.length && definition.sheet.improves?.rests.includes(rest.id)) {
+    const outcome = growRulesetSkills(definition, build, next, items, roll);
+    if (outcome.build !== build) grown = outcome.build;
+    changes.push(...outcome.said);
+    delete next.ticked;
+  }
+
+  const rested = done(changes.length > 0 ? `${rest.label}: ${changes.join(", ")}` : rest.label);
+  return grown && rested.ok ? { ...rested, build: grown } : rested;
 }
 
 function definitionTrackDefault(definition: RulesetDefinition, id: string): number | undefined {
