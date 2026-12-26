@@ -448,3 +448,22 @@ export function storyQuestIssueText(story: StoryScript, issue: string): string {
   }
   return issue;
 }
+
+/** The tags that put a story where a maker's test begins (Capability API 1.889): each named flag at its value, a quest
+ *  under way or behind the party begun and in the log, as if the Game Master had told it. `story` as it is played.
+ *  Null when a flag is not the story's, or cannot be what it is given. */
+export function storyStartedAt(story: StoryScript, flags: Record<string, boolean | number>): string | null {
+  const declared = new Map(story.flags.map((flag) => [flag.id, flag]));
+  const begins = new Set(story.events.map((event) => event.id));
+  const tags: string[] = [];
+  for (const [id, value] of Object.entries(flags)) {
+    const flag = declared.get(id);
+    if (!flag || typeof value !== (flag.kind === "bool" ? "boolean" : "number")) return null;
+    if (value === flag.initial) continue;
+    const begun = `${id}-begins`;
+    tags.push(
+      `[story: result="ok"${begins.has(begun) ? ` event="${begun}"` : ""} set="${id}=${value}"${flag.quest ? ` show="${id}"` : ""}]`,
+    );
+  }
+  return tags.join("");
+}

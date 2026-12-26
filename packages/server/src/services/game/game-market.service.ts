@@ -94,7 +94,8 @@ export async function gameRepliesBefore(db: DB, chatId: string, replacing?: stri
   const all: string[] = carried?.tags ? [carried.tags] : [];
   const places: Array<string | null> = carried?.tags ? [null] : [];
   const ids: Array<string | null> = carried?.tags ? [null] : [];
-  let scopedFrom = all.length;
+  // What a maker's test begins with (no session before it) says where the party is, as a reply would.
+  let scopedFrom = carried?.replies === 0 ? 0 : all.length;
   let player: string | null = null;
   // A world given to a game made without one starts after the message it was given at: the
   // replies before it are of no place in the world, nor of its ledger.

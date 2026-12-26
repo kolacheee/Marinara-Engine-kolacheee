@@ -1755,5 +1755,27 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     return { status: "active", alreadyStarted: false };
   };
 
-  return { executeCreateGame, executeSetupGame, setupGameResult, applyGameSetupJson, executeStartGame };
+  /** Readies a game with a setup the Engine wrote itself, so nothing of it is asked of the model or checked as its. */
+  const applyWrittenSetup = async (chatId: string, setupData: Record<string, unknown>) => {
+    const chat = await createChatsStorage(db).getById(chatId);
+    if (!chat) throw new Error("Chat not found");
+    const meta = parseMeta(chat.metadata);
+    return applyGameSetupPayload({
+      chatId,
+      chatPersonaId: chat.personaId ?? null,
+      chatCharacterIds: parseChatCharacterIds(chat.characterIds),
+      meta,
+      setupData,
+      rpgContext: await loadSetupRpgContext(chat, meta.gameSetupConfig as GameSetupConfig),
+    });
+  };
+
+  return {
+    executeCreateGame,
+    executeSetupGame,
+    setupGameResult,
+    applyGameSetupJson,
+    applyWrittenSetup,
+    executeStartGame,
+  };
 }

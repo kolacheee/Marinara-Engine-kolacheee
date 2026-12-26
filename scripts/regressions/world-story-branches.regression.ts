@@ -20,6 +20,8 @@ import {
   storyCapabilityMinor,
   storyChoiceShown,
   storyScriptPromptText,
+  storyScriptSchema,
+  storyStartedAt,
   storyState,
   storyTurn,
   storyTurnParty,
@@ -372,5 +374,34 @@ const flag = (id: string, more = {}) => ({ id, kind: "bool" as const, initial: f
   assert.match(said, /no choice "way" with the option "c"/u);
   assert.match(said, /no twist "nothing"/u);
   assert.match(said, /between two lands or between two groups/u);
+}
+
+// A maker's test begins where they put the story: the quest under way does not begin again, and what is not the story's is refused.
+{
+  const story = storyAsPlayed(
+    storyScriptSchema.parse({
+      storyVersion: 1,
+      flags: [{ id: "bridge", kind: "bool", initial: false }],
+      quests: [
+        {
+          id: "thief",
+          title: "The thief",
+          summary: "Find them.",
+          steps: [
+            { text: "Search the reeds.", done: { on: "gm" } },
+            { text: "Ask at the inn.", done: { on: "gm" } },
+          ],
+        },
+      ],
+    }),
+  );
+  const told = storyStartedAt(story, { "quest-thief": 2, bridge: true });
+  const state = storyState(story, readStoryLedger([told!]));
+  assert.deepEqual(state.flags, { bridge: true, "quest-thief": 2 });
+  assert.deepEqual(state.shown, ["quest-thief"]);
+  assert.equal(state.fired["quest-thief-begins"], 1);
+  assert.equal(storyStartedAt(story, { bridge: false }), "", "what a new game has anyway is not told");
+  assert.equal(storyStartedAt(story, { nobody: 1 }), null);
+  assert.equal(storyStartedAt(story, { bridge: 1 }), null);
 }
 console.info("World story branches regression passed.");

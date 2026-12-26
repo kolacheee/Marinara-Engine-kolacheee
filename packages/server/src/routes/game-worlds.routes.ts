@@ -50,6 +50,8 @@ import {
   worldInteriorForEditor,
 } from "../services/game/world-editor.service.js";
 import { GameRouteRefusal } from "../services/game/game-request-results.js";
+import { createGameSetup } from "../services/game/game-setup.service.js";
+import { createGameTestPlay, gameTestPlaySchema } from "../services/game/game-test-play.service.js";
 import { worldPartDraft } from "../services/game/world-part-writer.js";
 import { createResponseAbortSignal } from "./gallery.routes.js";
 import { createWorldWriting, worldPartWriteSchema } from "../services/game/world-writing.service.js";
@@ -393,6 +395,31 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       if (!updated) return notFound(reply, "No such world.");
       if ("refused" in updated) return reply.status(400).send({ error: updated.refused, issues: updated.issues ?? [] });
       return { world: summary(updated.row), before };
+    },
+  );
+
+  // POST /:id/test {place?, day?, hour?, flags?, personaId?, connectionId?, setup?}: a game of this world for its maker
+  // to try, ready to start, with no setup to go through.
+  const startTest = createGameTestPlay(
+    app.db,
+    createGameSetup(app.db, () => undefined),
+  );
+  app.post<{ Params: { id: string } }>(
+    "/:id/test",
+    { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
+    async (req, reply) => {
+      if (!requirePrivilegedAccess(req, reply, { feature: "World library test" })) return;
+      const body = gameTestPlaySchema.safeParse(req.body ?? {});
+      if (!body.success)
+        return reply.status(400).send({ error: `This test cannot start: ${body.error.issues[0]?.message ?? ""}` });
+      const world = await worldOr404(req.params.id, reply);
+      if (!world) return;
+      if (!worldMadeByThisGenerator(world.game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
+      const started = await startTest(
+        { id: world.row.id, name: world.row.name, game: world.game, story: world.story },
+        body.data,
+      );
+      return started instanceof GameRouteRefusal ? reply.status(started.status).send(started.body) : started;
     },
   );
 
