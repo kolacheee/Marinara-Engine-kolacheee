@@ -107,9 +107,14 @@ try {
     gameSupplies: { started: true, away: 0, dark: 0, short: {} },
     gameInventory: [{ id: "food", name: "Trail rations", quantity: 10 }],
   });
-  await overworld.overworldEatToldTime(chat.id, 2 * 1440);
+  const road = { at: { x: town.at.x + 9, y: town.at.y } };
+  // (days at home in a town eat nothing from the bags, whatever room the story calls it)
+  await overworld.overworldEatToldTime(chat.id, 14 * 1440, [], { place: town.name });
+  await overworld.overworldEatToldTime(chat.id, 14 * 1440, [], { place: "The back room" });
+  assert.equal((await bag()).food, 10);
+  await overworld.overworldEatToldTime(chat.id, 2 * 1440, [], road);
   assert.equal((await bag()).food, 6); // two people, two days
-  await overworld.overworldEatToldTime(chat.id, 30 * 1440);
+  await overworld.overworldEatToldTime(chat.id, 30 * 1440, [], road);
   assert.equal((await bag()).food, 0);
   assert.deepEqual((await bag()).supplies.short, {});
   // Food the reply took from the bags itself is not eaten a second time; what it left out still is.
@@ -117,9 +122,9 @@ try {
     gameSupplies: { started: true, away: 0, dark: 0, short: {} },
     gameInventory: [{ id: "food", name: "Trail rations", quantity: 10 }],
   });
-  await overworld.overworldEatToldTime(chat.id, 2 * 1440, [{ name: "trail rations", count: 4 }]);
+  await overworld.overworldEatToldTime(chat.id, 2 * 1440, [{ name: "trail rations", count: 4 }], road);
   assert.equal((await bag()).food, 10);
-  await overworld.overworldEatToldTime(chat.id, 2 * 1440, [{ name: "Trail rations", count: 2 }]);
+  await overworld.overworldEatToldTime(chat.id, 2 * 1440, [{ name: "Trail rations", count: 2 }], road);
   assert.equal((await bag()).food, 8);
   // The purse and provisions are there before the opening is written, and only once.
   await chats.patchMetadata(chat.id, { gameInventory: [], gameSupplies: null, gamePurseStarted: null });

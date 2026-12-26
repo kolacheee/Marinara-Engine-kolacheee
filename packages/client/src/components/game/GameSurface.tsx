@@ -9996,6 +9996,15 @@ function GameSurfaceComponent({
     (view: "overworld" | "scene" | "town") => updateChatMetadata.mutate({ id: activeChatId, gameWorldView: view }),
     [activeChatId, updateChatMetadata],
   );
+  const showRegion = useCallback(
+    () =>
+      updateChatMetadata.mutate({
+        id: activeChatId,
+        gameWorldView: "overworld",
+        ...(dungeonMapOpen ? { gameDungeonView: "scene" } : {}),
+      }),
+    [activeChatId, dungeonMapOpen, updateChatMetadata],
+  );
   // Back from the scene view to the side of the world the player left in this game: the overworld or the
   // town. Another game's side is never carried over.
   const worldSideRef = useRef<{ chatId: string; side: "overworld" | "town" } | null>(null);
@@ -15269,7 +15278,12 @@ function GameSurfaceComponent({
             docked
           />
         }
-        onShowRegion={() => setWorldView("overworld")}
+        onShowRegion={
+          // from a settlement underground the region shows over it; down in a dungeon there is none to look at
+          keptDungeonMap && !(keptDungeonMap.lived && keptDungeonMap.lived.folk === keptDungeonMap.lived.settlementId)
+            ? undefined
+            : showRegion
+        }
         onSendTurn={journalTurn}
         camp={
           gameWorld ? (
@@ -16572,14 +16586,14 @@ function GameSurfaceComponent({
                       {/* Desktop: full widget cards */}
                       {/* Within a 90rem play area: on an ultrawide screen they sat ~2400 px apart in its far corners. */}
                       {/* On the world map they sit under its cards and place list (z-25): over them, they covered the
-                          travel buttons and took the list's clicks (Codex playtest 21). */}
+                          travel buttons and took the list's clicks (Codex playtest 21). In a dungeon or a bunker likewise. */}
                       <div
                         className={cn(
                           "pointer-events-none absolute hidden justify-between md:flex",
                           overhaulActive
                             ? cn("gm-skin gm-trackers", storyClocks.length > 0 && "has-clocks")
                             : "inset-x-[max(0.75rem,calc(50%-45rem))] bottom-24 items-end",
-                          overworldShown && !townShown ? "z-[24]" : "z-30",
+                          (overworldShown && !townShown) || dungeonShown ? "z-[24]" : "z-30",
                         )}
                       >
                         <div className="w-44" data-game-widget-rail="left">

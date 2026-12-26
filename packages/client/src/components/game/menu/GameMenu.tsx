@@ -88,7 +88,8 @@ export interface GameMenuProps {
   journal: ReactNode;
   /** The story's own map. */
   map: ReactNode;
-  onShowRegion: () => void;
+  /** Left out where the region can't be looked at: down in a dungeon. */
+  onShowRegion?: () => void;
   /** Null in a game with no world to camp in. */
   /** Sends a turn from a page; left out while the game does not wait on the player. */
   onSendTurn?: (text: string) => void;

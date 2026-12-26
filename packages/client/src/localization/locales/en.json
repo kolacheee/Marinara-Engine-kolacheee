@@ -6967,6 +6967,7 @@
   "game.menu.recipes": "Recipes",
   "game.menu.recipesNone": "You don't know any recipes yet.",
   "game.menu.regionMap": "Show the region map",
+  "game.menu.regionMapBelow": "The region map opens once you are out of here.",
   "game.menu.reserveCount": "{{count}} of {{max}}",
   "game.menu.reserveNone": "Nobody is in reserve.",
   "game.menu.rest": "Rest",

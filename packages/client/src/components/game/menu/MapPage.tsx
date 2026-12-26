@@ -18,7 +18,7 @@ export function MapPage({
   world: GameWorld | null;
   storyMap: ReactNode;
   /** Brings the 3D region map to the front. */
-  onShowRegion: () => void;
+  onShowRegion?: () => void;
 }) {
   const { t } = useSettingWords();
   const { data: overworld } = useOverworld(chatId, turnKey, !!world);
@@ -42,21 +42,22 @@ export function MapPage({
   }, [here, overworld?.hidden, overworld?.means, world]);
   const show = (id: string | null) => {
     useGameMenuStore.setState({ page: null, showPlace: id ?? "" });
-    onShowRegion();
+    onShowRegion?.();
   };
   if (!world) return <div className="gm-window gm-embed is-map">{storyMap}</div>;
   return (
     <div className="gm-maps">
       <section className="gm-window gm-places">
         <h3>{t("game.overworld.places")}</h3>
-        <button type="button" className="gm-button is-primary" onClick={() => show(null)}>
+        <button type="button" className="gm-button is-primary" disabled={!onShowRegion} onClick={() => show(null)}>
           <MapIcon size={16} aria-hidden="true" />
           {t("game.menu.regionMap")}
         </button>
+        {onShowRegion ? null : <p>{t("game.menu.regionMapBelow")}</p>}
         <ul className="gm-picks">
           {places.map(({ place, days }) => (
             <li key={place.id}>
-              <button type="button" onClick={() => show(place.id)}>
+              <button type="button" disabled={!onShowRegion} onClick={() => show(place.id)}>
                 <span>{place.name}</span>
                 <small>
                   {days < 0

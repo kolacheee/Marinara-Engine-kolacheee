@@ -1079,6 +1079,27 @@ export function gameDungeonMapFromDungeon(map: DungeonMap, name: string, id: str
   };
 }
 
+/** The map with the party in the first of these rooms it has (by what a room is for), on open floor near its middle. */
+export function gameDungeonMapInRoom(map: GameDungeonMap, uses: readonly string[]): GameDungeonMap {
+  const cells = dungeonFromGameDungeonMap(map);
+  for (const use of uses) {
+    const room = map.rooms[map.roomInfo?.findIndex((info) => info.use === use) ?? -1];
+    if (!room) continue;
+    const [cx, cy] = [room.x + room.w / 2, room.y + room.h / 2];
+    const free = Array.from({ length: room.w * room.h }, (_, n) => ({
+      x: room.x + (n % room.w),
+      y: room.y + Math.floor(n / room.w),
+    }))
+      .filter(({ x, y }) => {
+        const i = y * map.width + x;
+        return cells.ground[i] === "floor" && cells.props[i] === -1 && !cells.blocked?.has(i);
+      })
+      .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+    if (free[0]) return { ...map, at: free[0] };
+  }
+  return map;
+}
+
 /** A kept map back as cells, for walking and drawing. */
 export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
   const blocked = [

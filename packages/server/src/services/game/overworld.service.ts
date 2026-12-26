@@ -1438,12 +1438,14 @@ export function createOverworld(db: DB) {
   }
 
   /** The days a reply told, eaten as the map's days are (Sonnet company playtest, 2026-12-23: two days told in the
-   *  story took one day's rations). In a town nobody starves by the telling: what the bags lack was had at a table.
-   *  `told` is what the same reply took from the bags itself: the days that food covers are not eaten again. */
+   *  story took one day's rations). Days spent in a settlement eat nothing from the bags, as on the map (Sonnet bunker
+   *  playtest, 2026-12-26: two weeks at home ate the tins); a trip that ends in one does, and nobody starves by the
+   *  telling: what the bags lack was had at a table. `from` is where the party was before the reply. `told` is what the same reply took from the bags itself: the days that food covers are not eaten again. */
   async function overworldEatToldTime(
     chatId: string,
     minutes: number,
     told: ReadonlyArray<{ name: string; count: number }> = [],
+    from: { at?: { x: number; y: number } | null; place?: string | null } = {},
   ): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat || minutes <= 0) return;
@@ -1452,12 +1454,17 @@ export function createOverworld(db: DB) {
     if (!world) return;
     const { here, walk, at } = await overworldPlace(chatId, meta, world);
     const stood = walk?.at ?? at ?? world.world.places.find((place) => place.id === here)?.at;
-    const inTown =
-      !stood ||
+    const settledAt = (spot: { x: number; y: number }) =>
       world.world.places.some(
         (place) =>
-          place.rank !== undefined && Math.hypot(place.at.x - stood.x, place.at.y - stood.y) <= worldPlaceReach(place),
+          place.rank !== undefined && Math.hypot(place.at.x - spot.x, place.at.y - spot.y) <= worldPlaceReach(place),
       );
+    const inTown = !stood || settledAt(stood);
+    if (inTown) {
+      // (a room or a street the map doesn't know is in the town the party is still in)
+      const was = from.at ?? (from.place ? worldPlaceByName(world.world, from.place)?.at : undefined);
+      if (!was || !stood || (settledAt(was) && Math.hypot(was.x - stood.x, was.y - stood.y) < 1)) return;
+    }
     const members = await overworldMembers(chatId, meta);
     const daily = (await overworldSupplyList(chatId, meta, world)).filter(
       (supply) => supply.use === "day" && supply.count > 0,

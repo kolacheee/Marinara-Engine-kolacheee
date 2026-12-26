@@ -12966,7 +12966,10 @@ export function createGenerationRunner(
             }
             if (!tx && passed > 0) {
               await passGameInventoryTime(db, input.chatId, passed);
-              await createOverworld(db).overworldEatToldTime(input.chatId, passed, gameToldRemovals(fullResponse));
+              await createOverworld(db).overworldEatToldTime(input.chatId, passed, gameToldRemovals(fullResponse), {
+                at: chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
+                place: (await turnBase())?.location,
+              });
             }
           };
 

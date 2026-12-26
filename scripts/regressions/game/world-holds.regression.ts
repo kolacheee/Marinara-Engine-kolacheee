@@ -19,7 +19,11 @@ import { worldOverworld3dData } from "../../../packages/shared/src/features/worl
 import { worldCast } from "../../../packages/shared/src/features/world/people.js";
 import { worldSiteLocks } from "../../../packages/shared/src/features/world/sites.js";
 import { withWorldStoryDungeons } from "../../../packages/shared/src/features/world/story-dungeons.js";
-import { gameDungeonMapSchema } from "../../../packages/shared/src/features/world/dungeon-map.js";
+import {
+  dungeonFromGameDungeonMap,
+  gameDungeonMapInRoom,
+  gameDungeonMapSchema,
+} from "../../../packages/shared/src/features/world/dungeon-map.js";
 
 // ── What makes a place one ──
 assert.equal(worldHoldKindOf("Karnvault", "a dwarven hold under the northern peaks"), "dwarf");
@@ -74,6 +78,16 @@ assert.deepEqual(
 );
 assert.ok(people.every((person) => person.kind === "dwarf"));
 const map = gameDungeonMapSchema.parse(worldHoldMap(world, hold.id, 7, "map"));
+// Who lives there begins in the sleeping room, on open floor.
+{
+  const home = gameDungeonMapInRoom(map, ["beds", "homes"]);
+  const room = map.rooms[map.roomInfo!.findIndex((info) => info.use === "beds")]!;
+  assert.ok(home.at.x >= room.x && home.at.x < room.x + room.w && home.at.y >= room.y && home.at.y < room.y + room.h);
+  const cells = dungeonFromGameDungeonMap(home);
+  const at = home.at.y * home.width + home.at.x;
+  assert.ok(cells.ground[at] === "floor" && !cells.blocked?.has(at));
+  assert.deepEqual(gameDungeonMapInRoom(map, ["nothing"]), map);
+}
 assert.deepEqual(map.lived, { settlementId: hold.id, folk: hold.id });
 assert.equal(map.style, hold.hold!.style);
 assert.ok(map.spots!.length >= people.length && map.pieces!.length > 20);

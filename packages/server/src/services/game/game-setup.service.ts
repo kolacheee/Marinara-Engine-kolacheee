@@ -41,6 +41,7 @@ import {
   worldStartSizeAsked,
   worldStartAsked,
   worldHomesPendingFromMetadata,
+  gameDungeonMapInRoom,
   worldBriefOfKit,
   type WorldBrief,
   worldWarUnwanted,
@@ -1689,6 +1690,13 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         const down = await createGamePlaces(db).enterDungeonMap(chatId, { place: start.id });
         if (down instanceof GameRouteRefusal)
           logger.warn("[game/start] Chat %s does not begin in %s: %s", chatId, start.name, JSON.stringify(down.body));
+        else
+          // A player who lives here begins at home, not at the door (Sonnet bunker playtest, 2026-12-26).
+          await chats.patchMetadata(chatId, (fresh) =>
+            worldHomesPendingFromMetadata(fresh).some((tag) => tag.startsWith("[world: owned="))
+              ? { gameDungeonMap: gameDungeonMapInRoom(down.map, ["homes", "beds"]) }
+              : {},
+          );
       }
     } catch (error) {
       logger.warn(error, "[game/start] Could not begin underground for chatId=%s", chatId);
