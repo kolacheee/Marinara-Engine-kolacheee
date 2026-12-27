@@ -657,12 +657,12 @@ export async function mountDungeon3d(host, opts) {
   try { await compileAhead(renderer, composer, scene, cam); } catch { /* older drivers: compiled on first draw */ }
   if (disposed) return null;
   // on a slow machine the scene gives up its finish, then its sharpness and shadows, and then leaves frames out
-  let plain = false;
-  const pace = opts.full ? null : framePace((step) => { if (step === 1) { plain = true; return true; }
+  let bare = false;
+  const pace = opts.full ? null : framePace((step) => { if (step === 1) { bare = true; return true; }
     key.castShadow = false; renderer.setPixelRatio(.66); renderer.setSize(W0, H0, false); return false; });
   renderer.setAnimationLoop((now) => { let left = Math.min(1, Math.max(0, now - last) / 1000); if (disposed || window.PAUSE) { last = now; return; } if (pace && !pace.due(now)) return; last = now;
     // a slow frame is walked in short steps, so the party keeps its pace
-    do { const dt = Math.min(.05, left); left -= dt; tick(dt); } while (left > .001); if (plain) renderer.render(scene, cam); else composer.render(); }); // window.PAUSE: the dev chat's capture holds it still, as the town
+    do { const dt = Math.min(.05, left); left -= dt; tick(dt); } while (left > .001); if (bare) renderer.render(scene, cam); else composer.render(); }); // window.PAUSE: the dev chat's capture holds it still, as the town
   if (opts.focus !== false) setTimeout(() => el.focus({ preventScroll: true }), 0);
   opts.onReady?.();
 
