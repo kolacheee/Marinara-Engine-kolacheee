@@ -86,9 +86,13 @@ const PLACE_WORDS: ReadonlyArray<readonly [TacticalEnvironment, RegExp]> = [
   ["city", /\b(streets?|alleys?|alleyways?|markets?|plaza|town square|docks?|harbou?rs?|rooftops?)\b/u],
   [
     "forest",
-    /\b(forests?|woods|woodlands?|groves?|thickets?|copses?|jungles?|(?:grey|gray|dark|black|green|wild|elder|thorn|silver|red|white|old|deep)wood)\b/u,
+    /\b(forests?|logging|woods|woodlands?|groves?|thickets?|copses?|jungles?|(?:grey|gray|dark|black|green|wild|elder|thorn|silver|red|white|old|deep)wood)\b/u,
   ],
 ];
+
+/** Words that say a place is in a town, whatever else is named beside it. */
+const STREET =
+  /\b(streets?|avenues?|alleys?|alleyways?|markets?|plazas?|squares?|docks?|harbou?rs?|rooftops?|sidewalks?|pavements?|city|town|downtown|parking|yards?|corners?|platforms?|stations?|malls?)\b/u;
 
 /** The scenes a place under a roof or underground is laid out as. */
 const ENCLOSED: ReadonlySet<TacticalEnvironment> = new Set(["cave", "dungeon", "castle", "mansion"]);
@@ -119,7 +123,14 @@ export function worldSceneForPlace(
   const named = placeWordsLike(key) ?? placeWordsLike(description);
   if (like === undefined) return named ?? (key || undefined);
   const setting = fields.scenes.find((scene) => scene.label.trim().toLowerCase() === key.toLowerCase());
-  if (setting && setting.label !== setting.like) return key;
+  if (setting && setting.label !== setting.like) {
+    // A setting's street said of a place whose own words are of woods or of rooms, with no street among them, is that
+    // place (a GURPS playtest, 2026-12-27: a logging lane was fought on a town square).
+    const words = `${description ?? ""}`.toLowerCase();
+    const said = placeWordsLike(words);
+    if (setting.like !== "city" || !said || said === "ruins" || STREET.test(words)) return key;
+    return fields.scenes.find((scene) => scene.like === said)?.label ?? said;
+  }
   if (like !== "plains" || !named || !ENCLOSED.has(named)) return key;
   // Plains said of a place that is open ground too ("the field below the castle") stay plains.
   return OPEN_GROUND.test(`${description ?? ""}`.toLowerCase()) ? key : named;

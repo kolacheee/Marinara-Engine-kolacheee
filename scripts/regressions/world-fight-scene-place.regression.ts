@@ -50,6 +50,18 @@ const cyber = worldBattlefields(starter.kit);
 assert.equal(worldSceneForPlace(cyber, "Rooftop", "A rooftop above the old cistern."), "Rooftop");
 assert.equal(worldSceneLike(cyber, worldSceneForPlace(cyber, "Sewer", "")), "dungeon");
 
+const modern = parseWorldKit(
+  WORLD_STARTER_KITS.find((kit) => kit.scenes?.some((one) => one.label === "Subway tunnel")),
+);
+assert.ok(modern.ok);
+const today = worldBattlefields(modern.kit);
+const seenAs = (word: string, description: string) =>
+  worldSceneLike(today, worldSceneForPlace(today, word, description));
+assert.equal(seenAs("Street", "A muddy logging lane between the pines"), "forest", "a lane in the woods is no street");
+assert.equal(seenAs("Street", "The street beside the old woods"), "city");
+assert.equal(seenAs("Street", "Under a flickering lamp"), "city");
+assert.equal(seenAs("Basement", "The mill's cellar"), "dungeon", "a cellar is no crystal cave");
+
 // ── The encounter setup lays the board out by it ──
 const route = readFileSync(
   fileURLToPath(new URL("../../packages/server/src/services/game/combat-encounter.service.ts", import.meta.url)),

@@ -214,7 +214,7 @@ export async function mountBoard3d(host, opts = {}) {
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId, b.place.dungeonStyle ? { id: b.place.dungeonStyle } : undefined) : null, UG = D && belowOf(D, b.place.dungeonSet);
-    const town = !D && (b.environment === 'city' || (b.place?.town && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street)
+    const town = !D && (b.environment === 'city' || (b.place?.town && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship', 'forest', 'swamp', 'mountains', 'volcanic'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street; one in the woods beside the last town is in the woods)
     setKitPeriod(b.place?.family === 'jazz_age' ? 'twenties' : null);
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
     const TG = townKit && TOWN_GROUND[townKit];
@@ -381,7 +381,7 @@ export async function mountBoard3d(host, opts = {}) {
     // a prop on the board keeps to about a wall's height, or it hides the squares behind it
     const keepLow = (o, s, max = .95) => { const hi = new THREE.Box3().setFromObject(o).max.y * s; if (hi > max) o.scale.y *= max / hi; };
     // what stands on a cell, in a group per cell laid in board space (models are y-up: stood upright by a turn about x)
-    const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(hcx(c), hcy(c), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p); if (c.terrain === 'forest' && !c.off) (g.userData.covers ||= []).push([p, c.x + ',' + c.y]);
+    const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(hcx(c), hcy(c), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p); if (c.terrain === 'forest' && !c.off) (g.userData.covers ||= []).push([p, c.x + ',' + c.y]); else if (!c.outside) (g.userData.hides ||= []).push([p, c]);
       o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return p; };
     if (D?.lava) { D.basaltMat = D.basaltMat.clone(); D.basaltMat.color.set(0xb4acae); }
     const rockM = D ? (D.lava ? D.basaltMat : D.rockMat) : new THREE.MeshStandardMaterial({ map: look.rock(), color: new THREE.Color(look.snow ? 0xa8acb8 : look.rockTint || 0x9c968c).multiplyScalar(look.indoor ? 1.6 : 1), roughness: .95, flatShading: true });
@@ -917,7 +917,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     if (townKit === 'cyber') { hemi.color.set(0xc4bce0); hemi.groundColor.set(0x4a3a60); hemi.intensity = 4; sun.color.set(0xd8d0ff); sun.intensity = 3.2; }   // night, but the street must still read
     // ---------- the hour, out of doors: a low warm sun at dawn and dusk, moonlight at night (dimmer and blue, but every
     // square still readable), with the lamps and fires doing more of the work. A neon street is always night.
-    lifts = !b.open; if (lifts) LIFT.value = HOUR === 'night' ? .3 : 0;   // (behind a fight without a grid, stage.js sets it)
+    lifts = !b.open; if (lifts) LIFT.value = HOUR === 'night' ? .4 : HOUR === 'dusk' || HOUR === 'dawn' || (!look.indoor && ['rain', 'heavy_rain', 'storm', 'fog'].includes(b.weather?.type)) ? .2 : 0;   // (behind a fight without a grid, stage.js sets it)
     if (HOUR === 'night') { const under = b.environment === 'forest' || b.environment === 'swamp' ? 1.7 : 1; sun.color.set(0xb0c0f4); sun.intensity *= (look.snow ? .5 : .55) * under; hemi.color.set(0x98a6dc); hemi.groundColor.set(0x2a2e48); hemi.intensity *= (look.snow ? .7 : 1.05) * under;
       lamps.forEach((l) => { l.intensity *= 1.7; l.userData.base = l.intensity; }); if (grade) { grade.uniforms.lo.value.set(.88, .95, 1.12); grade.uniforms.hi.value.set(1, 1, 1.03); } }
     else if (HOUR === 'dusk' || HOUR === 'dawn') { sun.color.set(HOUR === 'dusk' ? 0xffc294 : 0xffd4b4); sun.intensity *= .9; hemi.color.set(HOUR === 'dusk' ? 0xb8b0e0 : 0xc8c8ec); hemi.intensity *= .95; if (grade) grade.uniforms.hi.value.set(1.09, .99, .9); }
@@ -973,6 +973,10 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
   const inCover = () => { if (taken || !lastB) return taken; taken = new Set(); const src = lastB.src;
     for (const f of wanted ?? []) { if (f.down || f.hidden) continue; for (let j = 0; j < (f.span ?? 1); j++) for (let i = 0; i < (f.span ?? 1); i++) { let x = f.x + i, y = f.y + j, h = src.height, w = src.width;
       for (let k = 0; k < (((src.turn | 0) % 4) + 4) % 4; k++) { [x, y] = [h - 1 - y, x]; [w, h] = [h, w]; } taken.add(x + ',' + y); } } return taken; };
+  // and a rock, a house or a ruin right in front of somebody is pressed down so far that they are seen over it (bears and
+  // the party behind a run of boulders were health bars and nothing else, 2026-12-27)
+  const rises = (p) => p.userData.rises ??= new THREE.Box3().setFromObject(p).getSize(new THREE.Vector3()).z;
+  const hidesOne = (at, c) => at.has(c.x + ',' + (c.y - 1)) || (!!lastB.hexes && (at.has(c.x + 1 + ',' + (c.y - 1)) || at.has(c.x - 1 + ',' + (c.y - 1)))) || (at.has(c.x + ',' + (c.y - 2)) ? 2 : 0);
   let raf = 0, clock = 0, last = performance.now();
   // on a slow machine the board gives up its finish first, then its sharpness, then its shadows (and a scene that is
   // still slow leaves frames out: an enemy's turn took ten seconds and more where a browser draws without a graphics chip)
@@ -984,6 +988,9 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     let left = Math.min(1, Math.max(0, now - last) / 1000); last = now; for (; left > .05; left -= .05) { clock += .05; fighters?.step(.05); } draw(left); };
   const draw = (dt) => { clock += dt;
     if (!L || !built) return; if (built.userData.covers) { const at = inCover(); for (const [p, cell] of built.userData.covers) { const to = at?.has(cell) ? .42 : 1; if (p.scale.y !== to) p.scale.y = Math.abs(p.scale.y - to) < .01 ? to : p.scale.y + (to - p.scale.y) * Math.min(1, dt * 7); } }
+    if (built.userData.hides) { const at = inCover(); if (at) for (const [p, c] of built.userData.hides) { const near = !at.has(c.x + ',' + c.y) && hidesOne(at, c); if (!near && p.scale.y === 1) continue;
+      const tall = p.scale.y === 1 ? rises(p) : p.userData.rises, to = !near ? 1 : Math.min(1, (near === 2 ? .8 : .34) / Math.max(.01, tall));
+      if (p.scale.y !== to) p.scale.y = Math.abs(p.scale.y - to) < .01 ? to : p.scale.y + (to - p.scale.y) * Math.min(1, dt * 7); } }
     built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
     // the scrolled maps are this board's own copies, made once the cached image is in (the cache is shared with the
     // town and dungeon views, which must not drift with the board)
