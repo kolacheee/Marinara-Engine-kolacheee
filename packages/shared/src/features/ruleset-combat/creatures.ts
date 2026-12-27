@@ -818,7 +818,7 @@ export function rulesetActionAverage(action: { damage?: unknown }): number {
 }
 
 /** From how many creatures on a bestiary without a legendary one says that its ruleset has none. */
-const WHOLE_BESTIARY = 30;
+const WHOLE_BESTIARY = 8;
 
 /**
  * The most legendary points a creature may have at each tier of the ruleset's threat scale: the most

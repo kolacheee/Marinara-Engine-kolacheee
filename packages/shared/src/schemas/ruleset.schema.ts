@@ -13612,6 +13612,9 @@ const combatAttackSourceSchema = z
      *  shares one count, which is right for swords and wrong for a crossbow. Meaningless without
      *  `strikes`, and refused there, because a list that buys one strike already caps every row. */
     strikesCappedBy: combatColumnSchema.optional(),
+    /** An enum or text column holding a combat condition's id: a row that names one is offered only while its
+     *  holder has that condition (Capability API 1.904), the claws of a war form. Another value asks nothing. */
+    during: combatColumnSchema.optional(),
     /** Values of the row's ability columns that stand for the best of several abilities (1.793): a
      *  row that reads one swings with whichever of them adds the most to hit, and deals its damage
      *  with that one too. SRD 5.1, Finesse: "you can use your choice of your Strength or Dexterity
@@ -22369,6 +22372,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       // A skill written as text (1.893) is read by its id or its label.
       column(source.toHit.skill?.column, "enum", [...path, "toHit", "skill", "column"], true);
       column(source.strikesCappedBy?.column, "boolean", [...path, "strikesCappedBy", "column"]);
+      column(source.during?.column, "enum", [...path, "during", "column"], true);
       column(source.toHit.proficiency?.column, "boolean", [...path, "toHit", "proficiency", "column"]);
       column(source.toHit.bonus?.column, "number", [...path, "toHit", "bonus", "column"]);
       if (source.toHit.sheetBonus) {

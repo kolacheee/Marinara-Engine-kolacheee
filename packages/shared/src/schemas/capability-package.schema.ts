@@ -1933,7 +1933,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.901: `combat.dying.staysUp` (dying by steps) has whoever reaches 0 fight on and roll each turn to stay up.
 // 1.902: `combat.styles` may write the Turn-Based style as `turn-based`, the name the app shows. `classic` means the same.
 // 1.903: a budget an entry `gives` may come `at: "round-end"`, as another turn after everybody has had theirs.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 903 } as const);
+// 1.904: `combat.attacks[].during` offers a row only while its holder has the condition it names, a war form's claws.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 904 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

@@ -2822,8 +2822,10 @@ function attackActions(
     const reach = distanceInCells(source.reach, row, perCell);
     const normal = distanceInCells(source.range?.normal, row, perCell);
     const long = distanceInCells(source.range?.long, row, perCell);
+    const during = columnValue(row, source.during?.column);
     const action: RulesetCombatAction = {
       id: `attack:${index}:${rowIndex}`,
+      ...(combat.conditions?.some((one) => one.condition === during) ? { whileHolds: during as string } : {}),
       ...(rowIndex >= written ? { bare: true as const } : {}),
       ...(ability ? { ability } : {}),
       kind: "attack",

@@ -7704,13 +7704,17 @@ function rulesetDeniedHarm(
   return Math.min(1.5, (turns * best) / Math.max(1, mean)) * lands;
 }
 
+/** An action of a condition that is not on them now: a war form's claws, before the change. */
+const rulesetNotLent = (one: RulesetCombatant, action: RulesetCombatAction) =>
+  action.whileHolds !== undefined && !one.tracked.some((entry) => entry.condition === action.whileHolds);
+
 /** The dice of the best blow a combatant can make every turn, as an average: what a critical
  *  doubles. */
 function rulesetEveryTurnDice(one: RulesetCombatant): number {
   let best = 0;
   let dice = 0;
   for (const action of one.actions) {
-    if (action.use || action.uses || action.itemUse || action.whileHolds || !action.damage) continue;
+    if (action.use || action.uses || action.itemUse || rulesetNotLent(one, action) || !action.damage) continue;
     const strikes = Math.max(1, action.strikes ?? 1);
     const average = rulesetSafeAverage(action.damage) * strikes;
     if (average <= best) continue;
@@ -7793,7 +7797,7 @@ function rulesetEveryTurnBlow(one: RulesetCombatant): number {
   return Math.max(
     0,
     ...one.actions
-      .filter((action) => !action.use && !action.uses && !action.itemUse && !action.whileHolds)
+      .filter((action) => !action.use && !action.uses && !action.itemUse && !rulesetNotLent(one, action))
       .map((action) => rulesetSafeAverage(action.damage) * Math.max(1, action.strikes ?? 1)),
   );
 }
@@ -7803,7 +7807,7 @@ function rulesetEveryTurnStrikes(one: RulesetCombatant): number {
   let best = 0;
   let strikes = 1;
   for (const action of one.actions) {
-    if (action.use || action.uses || action.itemUse || action.whileHolds) continue;
+    if (action.use || action.uses || action.itemUse || rulesetNotLent(one, action)) continue;
     const average = rulesetSafeAverage(action.damage) * Math.max(1, action.strikes ?? 1);
     if (average > best) {
       best = average;

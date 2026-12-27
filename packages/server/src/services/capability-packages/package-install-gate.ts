@@ -9200,6 +9200,13 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const attacks904 = plainRecord(plainRecord(ruleset)?.combat)?.attacks;
+  if (
+    !declaresApi(904) &&
+    Array.isArray(attacks904) &&
+    attacks904.some((one) => plainRecord(one)?.during !== undefined)
+  )
+    return 'A ruleset whose attacks belong to a condition ("during" in combat.attacks) requires schemaVersion 2 and capabilityApi 1.904 or newer';
   if (!declaresApi(903) && inRulesetOrCatalogs(carriesLaterTurn903))
     return 'A ruleset whose entry gives a budget at the end of the round ("at" in "gives") requires schemaVersion 2 and capabilityApi 1.903 or newer';
   // Turn-Based by the name the app shows, 1.902: an older Engine reads it as a style no client has.

@@ -1193,7 +1193,8 @@ export interface RulesetCombatAction {
     /** It may be aimed at a lasting area instead (1.427). */
     zones?: true;
   };
-  /** Offered only while its user holds this condition, which gave it to them (1.236). */
+  /** Offered only while its user holds this condition, which gave it to them (1.236), or which a row of their sheet
+   *  asks for (1.904). */
   whileHolds?: string;
   /** What it adds for each step of the cost the condition giving it was put on with (1.300), once
    *  for every `every` steps: Flame Blade's 1d6 for every two slot levels above 2nd. */

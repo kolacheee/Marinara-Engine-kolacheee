@@ -3799,6 +3799,9 @@ function forecastFor(
   against?: RulesetCombatant,
 ): RulesetCombatOption["forecast"] | undefined {
   const forecast: NonNullable<RulesetCombatOption["forecast"]> = {};
+  const poolDie = rulesetCombatIsPool(combat)
+    ? { combat, die: rulesetDamageAverage(definition, combat, 1) }
+    : undefined;
   // As the conditions its maker holds make it now (1.501), and as the ammunition it would shoot next
   // makes it (1.657): an Arrow of Slaying's clauses on the shot it rides.
   action = rulesetShotAsLoaded(actor, rulesetWeaponNow(definition, state, actor, action));
@@ -3889,6 +3892,7 @@ function forecastFor(
                 against ?? firstTarget(definition, state, actor, part) ?? undefined,
               ),
               part.damage,
+              poolDie,
             )
           : 0)
       );
@@ -3991,6 +3995,7 @@ function forecastFor(
           forecast.averageDamage,
           rulesetDamageModifiers(definition, state, actor, action, target ?? undefined),
           action.damage,
+          poolDie,
         ) * 100,
       ) / 100;
   }
@@ -4257,17 +4262,41 @@ export function rulesetDamageCarries(damage: RulesetCombatDamage, types: readonl
   );
 }
 
+/** The dealt changes that give a pool fight's blow more or fewer damage dice: a plain `flat` that reaches it, since
+ *  every number a pool fight adds is a number of dice. They are thrown with the blow and soaked with it. */
+export function rulesetPoolDiceChanges(
+  combat: RulesetCombat,
+  damage: RulesetCombatDamage | undefined,
+  modifiers: readonly RulesetConditionModifier[],
+): RulesetConditionModifier[] {
+  if (!rulesetCombatIsPool(combat) || !damage) return [];
+  return modifiers.filter(
+    ({ modifier: one }) =>
+      one.to === "damage" &&
+      one.flat !== undefined &&
+      one.add === undefined &&
+      one.times === undefined &&
+      !one.oncePer &&
+      !one.spentOnUse &&
+      (!one.damageType || one.damageType.toLowerCase() === damage.type?.toLowerCase()) &&
+      (!one.onTypes || rulesetDamageCarries(damage, one.onTypes)),
+  );
+}
+
 /** Own additions and multipliers only: a menu cannot promise a target's mark. */
 function modifiedAverage(
   average: number,
   modifiers: RulesetConditionModifier[],
   /** The blow's own damage, whose dice a `diceTimes` throws again (1.197). */
   own?: RulesetCombatDamage,
+  /** What one more damage die is worth in a pool fight, where a flat change is a number of dice. */
+  pool?: { combat: RulesetCombat; die: number },
 ): number {
   // Only on a blow carrying one of its types (1.792), as the blow says it deals them.
   const reaching = modifiers.filter(
     ({ modifier }) => !modifier.onTypes || (!!own && rulesetDamageCarries(own, modifier.onTypes)),
   );
+  const inDice = new Set(pool ? rulesetPoolDiceChanges(pool.combat, own, reaching).map((one) => one.modifier) : []);
   for (const { modifier } of rulesetDamageKindsCounted(reaching, own?.type)) {
     const dice =
       modifier.diceTimes && own && own.count > 0
@@ -4275,7 +4304,9 @@ function modifiedAverage(
         : modifier.dice
           ? parseRulesetCombatDice(modifier.dice)
           : null;
-    average += (modifier.flat ?? 0) + (dice ? (modifier.minus ? -1 : 1) * rulesetAverageDamage(dice) : 0);
+    average +=
+      (modifier.flat ?? 0) * (inDice.has(modifier) ? pool!.die : 1) +
+      (dice ? (modifier.minus ? -1 : 1) * rulesetAverageDamage(dice) : 0);
   }
   return Math.max(0, average * reaching.reduce((times, { modifier }) => times * (modifier.times ?? 1), 1));
 }

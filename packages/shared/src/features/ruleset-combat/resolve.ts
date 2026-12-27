@@ -270,6 +270,7 @@ import {
   rulesetLendingAttack,
   rulesetLentMovement,
   rulesetDamageKindsCounted,
+  rulesetPoolDiceChanges,
   rulesetDamageModifiers,
   rulesetOnceKey,
   rulesetOncePerTurnLeft,
@@ -20227,7 +20228,7 @@ function resolveActionBodyIn(
     // A damage-only save is tested once for this holder and blow, including clauses and riders (1.129).
     const damageSaves = new Set<RulesetTrackedCondition>();
     const takenModifiers = rulesetDamageModifiers(ctx.definition, ctx.state, actor, action, target, true);
-    const modifiers = [
+    const changes = [
       ...rulesetDamageModifiers(ctx.definition, ctx.state, actor, action, target),
       // A change held back for the attack roll that it hit without, on its damage instead (1.429):
       // Foe Slayer.
@@ -20252,6 +20253,13 @@ function resolveActionBodyIn(
         : []),
       ...takenModifiers,
     ];
+    // In a pool fight a flat change to damage is a number of dice, thrown and soaked with the blow's own.
+    const inDice = new Set(rulesetPoolDiceChanges(ctx.combat, action.damage, changes));
+    const modifiers = changes.filter((one) => !inDice.has(one));
+    const addedDice = rulesetDamageKindsCounted([...inDice], action.damage?.type).reduce(
+      (sum, { modifier }) => sum + (modifier.flat ?? 0),
+      0,
+    );
     const parts: RulesetDamageInput[] = [];
     // What the blow's draining clauses dealt, which its maker gains as temporary points (1.187).
     let drained = 0;
@@ -20360,7 +20368,7 @@ function resolveActionBodyIn(
       const thrown = throwHarm(
         ctx,
         target,
-        { count: Math.max(0, spends.number), sides: 0, flat: 0 },
+        { count: Math.max(0, spends.number + addedDice), sides: 0, flat: 0 },
         action.damage.type,
         0,
         undefined,
@@ -20382,7 +20390,16 @@ function resolveActionBodyIn(
       // Every target's damage is thrown for them, because what the hit added past its needed
       // successes and what they soak are theirs. The first amount carries the extra dice; each
       // clause and a rider is its own pool of its own kind.
-      const first = throwHarm(ctx, target, action.damage, action.damage.type, extraDice, extra, true, attack);
+      const first = throwHarm(
+        ctx,
+        target,
+        action.damage,
+        action.damage.type,
+        extraDice + addedDice,
+        extra,
+        true,
+        attack,
+      );
       // Never less than the weapon's floor, whatever was soaked.
       const firstTotal = Math.max(first.total, action.damage.floor ?? 0);
       land({
