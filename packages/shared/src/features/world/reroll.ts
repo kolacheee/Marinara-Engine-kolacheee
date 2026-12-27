@@ -140,7 +140,11 @@ export function rerollWorld(
     ...(people.length ? { people: people.slice(0, 500) } : {}),
   };
   const carriedOver = {
-    addedPeople: swap(edits?.addedPeople, "placeId").map((each) => ({ ...each, id: person(each.id) })),
+    addedPeople: swap(edits?.addedPeople, "placeId").map(({ at, ...each }) => ({
+      ...each,
+      ...(at && ids[at] ? { at: ids[at] } : {}),
+      id: person(each.id),
+    })),
     battlefields: swap(edits?.battlefields, "place"),
     towns: swap(edits?.towns, "settlement"),
     interiors: swap(edits?.interiors, "settlement"),

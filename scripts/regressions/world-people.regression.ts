@@ -30,6 +30,7 @@ import {
   worldNameTold,
   worldPersonNpc,
   worldPersonSheet,
+  worldTown,
   worldWhereYouAreText,
   type GameNpc,
   type GameWorld,
@@ -475,6 +476,49 @@ const thornmere = placeNamed("Thornmere");
   const fox = worldCast({ ...foxed, world: compileGameWorld(foxed) }, home.id).at(-1)!;
   assert.equal(worldPersonLook(fox), "Fox. Companion.");
   assert.match(worldPersonSheet(game.kit, fox), /^companion; fox; /);
+  // What somebody wants and hides goes to the Game Master, met or not, and never into what the player reads.
+  const hides = {
+    ...game,
+    edits: { editsVersion: 1 as const, addedPeople: [{ ...tess, wants: "a new boat", secret: "She sank the ferry" }] },
+  };
+  assert.equal(worldEditsCapabilityMinor(hides.edits), 890);
+  const hiding = { ...hides, world: compileGameWorld(hides) };
+  assert.ok(!worldPersonLook(worldCast(hiding, home.id).find((each) => each.id === tess.id)!).includes("sank"));
+  const away = hiding.world.places.find((place) => place.rank !== undefined && place.id !== home.id)!;
+  const where = (at: Parameters<typeof worldWhereYouAreText>[1]) => worldWhereYouAreText(hiding, at);
+  const drives = /Tess Arrow: wants: a new boat; secret [^\n]*She sank the ferry/;
+  assert.match(where({ place: home }), /People here the party has not met[^]*She sank the ferry/);
+  assert.doesNotMatch(where({ place: home }), drives, "told once");
+  assert.match(where({ place: home, met: new Set([tess.id]) }), drives);
+  assert.doesNotMatch(where({ place: away, met: new Set([tess.id]) }), /sank/);
+  assert.match(where({ place: away, met: new Set([tess.id]), party: ["Tess Arrow"] }), drives);
+  assert.match(where({ place: away, said: ["I ask about Tess Arrow."] }), drives);
+  // Put into a building of the town: told there, and in the town with where.
+  const inn = {
+    id: "e1",
+    name: "The Sunken Bell",
+    layer: game.kit.layers[game.kit.layers.findIndex((each) => each.settlements) + 1]!.id,
+    parentId: home.id,
+    at: home.at,
+  };
+  assert.match(
+    worldEditIssues(game, { editsVersion: 1, addedPeople: [{ ...tess, at: away.id }] })[0]!,
+    /must be inside the place they live in/,
+  );
+  const kept = { ...game, edits: { editsVersion: 1 as const, added: [inn], addedPeople: [{ ...tess, at: inn.id }] } };
+  const keeping = { ...kept, world: compileGameWorld(kept) };
+  assert.deepEqual(worldEditIssues(game, kept.edits), []);
+  assert.ok(worldWhereYouAreText(keeping, { place: home }).includes(`Tess Arrow (at ${inn.name}):`));
+  assert.ok(
+    worldWhereYouAreText(keeping, { place: keeping.world.places.find((place) => place.id === inn.id)! }).includes(
+      "- Tess Arrow:",
+    ),
+  );
+  assert.ok(
+    worldTown(keeping, home.id)!
+      .buildings.find((each) => each.placeId === inn.id)!
+      .people.includes(tess.id),
+  );
   const person = worldCast(written, home.id).find((each) => each.id === tess.id)!;
   assert.equal(worldPersonLook(person), "A girl, 9 years old, a long grey plait, a brown shawl. Dry and bossy.");
   assert.match(worldPersonSheet(game.kit, person), /Dry and bossy; .*girl, 9, a long grey plait, a brown shawl/);

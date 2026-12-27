@@ -6706,10 +6706,16 @@ export function createGenerationRunner(
                   homesLine +
                   rentLine +
                   (storesLine ? `${storesLine}\n` : "");
+                // Whose wants and secrets the scene needs: who travels along, and whom it has just named.
+                const people = {
+                  met: promptMet,
+                  party: canonicalGamePartyNames,
+                  said: [(await promptReplies()).at(-1) ?? "", input.userMessage ?? ""],
+                };
                 if (!before?.name) {
                   const start = promptWorld.world.places.find((place) => place.id === promptWorld.world.startId);
                   return (
-                    walked + danger(start)(worldWhereYouAreText(promptWorld, { place: start, met: promptMet, present }))
+                    walked + danger(start)(worldWhereYouAreText(promptWorld, { place: start, ...people, present }))
                   );
                 }
                 const here = worldPlaceByName(promptWorld.world, before.name);
@@ -6719,7 +6725,7 @@ export function createGenerationRunner(
                     worldWhereYouAreText(promptWorld, {
                       place: here,
                       name: before.name,
-                      met: promptMet,
+                      ...people,
                       present,
                     }),
                   )

@@ -161,6 +161,8 @@ export const worldEditsSchema = z
                 "An added person's id must be the place's id followed by -e and a number",
               ),
             placeId,
+            /** The place inside their settlement where they are found: the inn they keep (Capability API 1.890). */
+            at: placeId.optional(),
             name: personName,
             role: promptSafeText(40).optional(),
             /** The group they lead, by its name in the brief (Capability API 1.884). */
@@ -173,6 +175,10 @@ export const worldEditsSchema = z
             years: z.number().int().min(1).max(2000).optional(),
             look: promptSafeText(400).optional(),
             manner: promptSafeText(400).optional(),
+            /** What they are after, and what they hide and when they would admit it. Told to the Game Master, never to
+             *  the player (Capability API 1.890). */
+            wants: promptSafeText(400).optional(),
+            secret: promptSafeText(400).optional(),
             /** No human figure is drawn for them: a dragon, or a voice in a machine. */
             noFigure: z.literal(true).optional(),
           })
@@ -434,7 +440,11 @@ export type WorldEdits = z.infer<typeof worldEditsSchema>;
  *  them. 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
-  if (edits?.maps?.some((map) => map.foes?.length) || edits?.addedPeople?.some((person) => person.species)) return 890;
+  if (
+    edits?.maps?.some((map) => map.foes?.length) ||
+    edits?.addedPeople?.some((person) => person.species || person.wants || person.secret || person.at)
+  )
+    return 890;
   if (edits?.maps?.some(worldMapHasThings)) return 889;
   if (
     towns.some(
@@ -549,7 +559,7 @@ export function checkWorldEdits(
     byId.delete(id);
     names.delete(id);
   }
-  const added = new Map<string, { depth: number }>();
+  const added = new Map<string, { depth: number; parentId?: string }>();
   for (const add of edits.added ?? []) {
     const depth = kit.layers.findIndex((layer) => layer.id === add.layer);
     const parent = add.parentId ? (byId.get(add.parentId) ?? added.get(add.parentId)) : undefined;
@@ -569,7 +579,7 @@ export function checkWorldEdits(
     names.set(add.id, add.name.trim());
     if (add.culture && !kit.cultures.some((each) => each.id === add.culture))
       issues.push(`"${add.name}": no culture "${add.culture}" in this kit.`);
-    if (depth >= 0) added.set(add.id, { depth });
+    if (depth >= 0) added.set(add.id, { depth, parentId: add.parentId });
   }
   if (![...byId.values(), ...added.values()].some((place) => place.depth === settlementsDepth))
     issues.push("A world needs at least one settlement.");
@@ -614,6 +624,8 @@ export function checkWorldEdits(
     if (!place) issues.push(`"${person.name}": no place "${person.placeId}".`);
     else if (place.depth < settlementsDepth)
       issues.push(`"${person.name}": people live in a settlement or in a place inside one.`);
+    if (person.at && (byId.get(person.at) ?? added.get(person.at))?.parentId !== person.placeId)
+      issues.push(`"${person.name}": the place they are found at must be inside the place they live in.`);
     if (!person.id.startsWith(`${person.placeId}-e`))
       issues.push(`"${person.name}": the id must start with the place's id.`);
     if (peopleSeen.has(person.id)) issues.push(`Person "${person.id}" is added twice.`);

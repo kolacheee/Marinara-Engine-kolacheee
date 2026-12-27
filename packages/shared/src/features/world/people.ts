@@ -127,6 +127,11 @@ export interface WorldPerson {
   /** How they look, and how they carry themselves and speak, as their maker wrote it: told in place of what was drawn. */
   look?: string;
   manner?: string;
+  /** What they are after and what they hide, as their maker wrote it: for the Game Master, never for the player. */
+  wants?: string;
+  secret?: string;
+  /** The place in their settlement where they are found, when their maker said one. */
+  at?: string;
   /** Written by the world's maker: only what they wrote is told as fact, never a drawn trait. */
   byHand?: true;
   /** How they came here: "fled from there 6 years ago". */
@@ -360,12 +365,15 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   // A person the maker made something other than human (a fox, a spirit) gets no human's age, hair or family.
   for (const person of people)
     if (!(person.byHand && person.kind)) settle(game, place, settlement, person, newcomers.get(person.id), called);
-  for (const { id, years, look, manner } of edits?.addedPeople ?? []) {
+  for (const { id, at, years, look, manner, wants, secret } of edits?.addedPeople ?? []) {
     const person = people.find((each) => each.id === id);
     if (!person) continue;
+    if (at) person.at = at;
     if (years) person.years = years;
     if (look) person.look = look.trim();
     if (manner) person.manner = manner.trim();
+    if (wants) person.wants = wants.trim();
+    if (secret) person.secret = secret.trim();
     // Somebody their maker wrote has the family the maker gives them, never a drawn one.
     delete person.family;
     delete person.small;
@@ -646,10 +654,20 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     person.family ?? "",
     person.origin ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}` : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
+    worldPersonDrive(person),
   ]
     .filter(Boolean)
     .join("; ");
 }
+
+/** What somebody wants and hides, for the Game Master alone. */
+export const worldPersonDrive = (person: WorldPerson): string =>
+  [
+    person.wants ? `wants: ${person.wants}` : "",
+    person.secret ? `secret the player must find out in play: ${person.secret}` : "",
+  ]
+    .filter(Boolean)
+    .join("; ");
 
 /** What the maker said of somebody who is not human: nothing is drawn for them, as the drawn words are a human's. */
 const creatureTold = (person: WorldPerson): string =>

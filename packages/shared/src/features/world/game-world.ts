@@ -23,7 +23,7 @@ import { worldBeyondText } from "./beyond.js";
 import { applyWorldEdits, checkWorldEdits, worldEditsSchema, worldPlaceNamed, type WorldEdits } from "./edits.js";
 import { worldEditsFightable } from "./battlefield-maps.js";
 import { WORLD_RESOURCE_WORDS } from "./land.js";
-import { worldCastNow, worldCastSize, worldPersonSheet } from "./people.js";
+import { worldCastNow, worldCastSize, worldPersonDrive, worldPersonSheet, type WorldPerson } from "./people.js";
 import { worldHistory, worldHistoryLine, worldNotablePast, worldPlacePast } from "./history.js";
 import { worldFaithsAt, worldFolkAndFaithLines, worldFolkOf } from "./faiths.js";
 import { worldAddedPeoples, worldPeopleLines, worldPeoples, worldPeoplesNear } from "./peoples.js";
@@ -48,6 +48,8 @@ import {
 const WHERE_YOU_ARE_PEOPLE = 5;
 /** How many of them the world's maker may have written themselves. */
 const WHERE_YOU_ARE_WRITTEN = 12;
+/** At most so many people's wants and secrets a turn. */
+const WHERE_YOU_ARE_DRIVES = 8;
 
 export const WORLD_GROUNDINGS = Object.freeze(["expand", "strict"] as const);
 
@@ -451,11 +453,53 @@ export function worldLandLines(world: GameWorld["world"], place: WorldPlace): st
   return lines;
 }
 
+/** What the people the maker wrote want and hide, for those the party has met here, those who travel with it and those
+ *  the scene names. Whoever is told in full above (`told`) is left out. */
+function worldDriveLines(
+  game: GameWorld,
+  at: Parameters<typeof worldWhereYouAreText>[1],
+  homeId: string | null,
+  told: ReadonlySet<string>,
+): string[] {
+  const party = new Set((at.party ?? []).map((name) => name.trim().toLowerCase()));
+  const said = (at.said ?? []).join("\n");
+  const parentOf = (id: string) => game.world.places.find((place) => place.id === id)?.parentId;
+  const found: Array<{ person: WorldPerson; rank: number }> = [];
+  for (const { id, placeId, wants, secret } of game.edits?.addedPeople ?? []) {
+    if ((!wants && !secret) || told.has(id)) continue;
+    const person = worldCastNow(game, placeId, at.present).find((each) => each.id === id);
+    if (!person) continue;
+    const local = homeId !== null && (placeId === homeId || parentOf(placeId) === homeId);
+    const rank = textNames(said, person.name) ? 0 : party.has(person.name.toLowerCase()) ? 1 : 2;
+    if (rank < 2 || (local && at.met?.has(id))) found.push({ person, rank });
+  }
+  if (!found.length) return [];
+  return [
+    `- What drives these people. For you only: play it, let the player find it out by what they do, and never state a secret outright before it comes out in the story:`,
+    ...found
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, WHERE_YOU_ARE_DRIVES)
+      .map(({ person }) => `  - ${person.name}: ${worldPersonDrive(person)}`),
+  ];
+}
+
+/** Whether a text names somebody, by their whole name. */
+const textNames = (text: string, name: string): boolean =>
+  new RegExp(`(^|[^\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}])`, "iu").test(text);
+
 /** The changing part, for the per-turn reminder: where the party is, and where it can go from there,
  *  as the story has left the world (`present`). */
 export function worldWhereYouAreText(
   game: GameWorld,
-  at: { place?: WorldPlace; name?: string; met?: ReadonlySet<string>; present?: WorldPresent },
+  at: {
+    place?: WorldPlace;
+    name?: string;
+    met?: ReadonlySet<string>;
+    present?: WorldPresent;
+    /** Who travels with the party, by name, and what was last said: whose wants and secrets are told wherever they are. */
+    party?: readonly string[];
+    said?: readonly string[];
+  },
 ): string {
   const { kit, world, brief } = game;
   const present = at.present;
@@ -466,7 +510,11 @@ export function worldWhereYouAreText(
   const lines = [`<where_you_are>`];
   const changes = present ? worldChangesLines(game, present) : [];
   if (!place) {
-    lines.push(`The party is at ${at.name ?? "an unnamed place"}, which this world does not list.`, ...changes);
+    lines.push(
+      `The party is at ${at.name ?? "an unnamed place"}, which this world does not list.`,
+      ...worldDriveLines(game, at, null, new Set()),
+      ...changes,
+    );
     lines.push(`</where_you_are>`);
     return lines.join("\n");
   }
@@ -654,6 +702,16 @@ export function worldWhereYouAreText(
   // The people here not met yet, so someone new in the scene is one of them, not a name
   // the model reaches for.
   const strangers = worldCastNow(game, place.id, present).filter((person) => person.named && !at.met?.has(person.id));
+  // Whom the maker put into a building: told in the town with where they are, and in the building itself.
+  const insideOf = (person: { placeId: string; at?: string }) => {
+    const where = byId.get(person.at ?? person.placeId);
+    return where?.parentId && (where.parentId === place.id || where.id === place.id) ? where : undefined;
+  };
+  for (const added of game.edits?.addedPeople ?? []) {
+    if (!insideOf(added) || at.met?.has(added.id) || strangers.some((each) => each.id === added.id)) continue;
+    const person = worldCastNow(game, added.placeId, present).find((each) => each.id === added.id && each.named);
+    if (person) strangers.push(person);
+  }
   // Everybody the world's maker wrote first: the story is about them, not about whoever was drawn beside them.
   const written = strangers.filter((person) => person.byHand).slice(0, WHERE_YOU_ARE_WRITTEN);
   const unmet = [...written, ...strangers.filter((person) => !person.byHand)].slice(
@@ -663,9 +721,16 @@ export function worldWhereYouAreText(
   if (unmet.length) {
     lines.push(
       `- People here the party has not met. When someone new comes into the scene, make it one of them, by their full name:`,
-      ...unmet.map((person) => `  - ${person.name}: ${worldPersonSheet(kit, person)}`),
+      ...unmet.map((person) => {
+        const where = person.byHand ? insideOf(person) : undefined;
+        return `  - ${person.name}${where && where.id !== place.id ? ` (at ${where.name})` : ""}: ${worldPersonSheet(kit, person)}`;
+      }),
     );
   }
-  lines.push(...changes, `</where_you_are>`);
+  lines.push(
+    ...worldDriveLines(game, at, home?.id ?? place.id, new Set(unmet.map((person) => person.id))),
+    ...changes,
+    `</where_you_are>`,
+  );
   return lines.join("\n");
 }

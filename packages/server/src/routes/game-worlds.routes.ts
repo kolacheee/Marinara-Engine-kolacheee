@@ -129,6 +129,38 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       updatedAt: row.updatedAt,
     };
   };
+  /** Adds the people a world's description speaks of to a world just written: how many, or null when they could not
+   *  be written and the world is as it was. */
+  const addDescribedPeople = async (
+    row: GameWorldRow,
+    asked: { setting: string; connectionId?: string },
+    abort: (timeoutMs: number, label: string) => AbortSignal,
+  ): Promise<{ row: GameWorldRow; people: number | null }> => {
+    try {
+      const read = readRow(row);
+      if (!read) return { row, people: null };
+      const written = await writeWorldPart(
+        {
+          part: "people",
+          ask: asked.setting,
+          described: true,
+          game: read.game,
+          story: null,
+          ...(asked.connectionId ? { connectionId: asked.connectionId } : {}),
+        },
+        abort,
+      );
+      if (written instanceof GameRouteRefusal || !("people" in written)) return { row, people: null };
+      if (!written.people.length) return { row, people: 0 };
+      const { world: _world, frozen: _frozen, compiled: _compiled, ...inputs } = read.game;
+      const file = kept(row.name, { ...inputs, edits: { editsVersion: 1, addedPeople: written.people } }, null);
+      const updated = "refused" in file ? null : await store.update(row.id, () => file);
+      return updated && "row" in updated ? { row: updated.row, people: written.people.length } : { row, people: null };
+    } catch (error) {
+      logger.warn(error, "[game/worlds] %s: the people it describes could not be written", row.id);
+      return { row, people: null };
+    }
+  };
   /** The world by id, read; a 404 sent when there is none (or it no longer reads). */
   const worldOr404 = async (id: string, reply: { status: (code: number) => { send: (body: unknown) => unknown } }) => {
     const row = await store.get(id);
@@ -248,7 +280,9 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
     if ("refused" in file) return reply.status(400).send({ error: file.refused });
     const row = await store.create(name, file.file);
     logger.info("[game/worlds] %s: written by the model", row.id);
-    return { world: summary(row), notes: written.repairs };
+    // Then the people the description speaks of. The world is kept already, so nothing that fails here can lose it.
+    const { row: peopled, people } = await addDescribedPeople(row, asked, abort);
+    return { world: summary(peopled), people, notes: written.repairs };
   });
 
   // PUT /api/game-worlds/:id {name}
