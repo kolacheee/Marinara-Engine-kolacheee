@@ -390,7 +390,8 @@ export class RulesetCyaProvider implements CyaProvider {
           if (def.weapon && def.weapon !== "any" && (def.weapon === "ranged") !== far) continue;
           if (this.stuck(unit, arm)) continue;
           // What is left in it stands beside its name: a revolver's four shots were spent unseen.
-          const left = arm.shots && far ? ` (${fighterData(unit).shots?.[arm.id] ?? arm.shots}/${arm.shots})` : "";
+          const fires = far && !!arm.shots && !!def.win?.some((one) => one.harm === "weapon");
+          const left = fires ? ` (${fighterData(unit).shots?.[arm.id] ?? arm.shots}/${arm.shots})` : "";
           offer(def, { key: `${def.id}~${arm.id}`, label: `${def.label}: ${arm.label}${left}`, arm });
         }
       }
