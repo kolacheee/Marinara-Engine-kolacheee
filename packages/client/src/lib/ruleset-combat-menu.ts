@@ -500,6 +500,30 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
   return parts.join(", ");
 }
 
+/** What an action the player described rolls and does, so its odds are not all they are shown. */
+export function rulesetTriesText(tries: NonNullable<DirectedRulesetOption["tries"]>, t: TFunction): string {
+  const { rolls, against, damage, conditions = [], push, snatches, scares } = tries;
+  const does = [
+    ...(damage
+      ? [t("game.combat.ruleset.idea.damage", { amount: damage.amount, type: damage.type ?? "" }).replace(/\s+/gu, " ")]
+      : []),
+    ...conditions.map((one) =>
+      one.rounds ? t("game.combat.ruleset.board.conditionRounds", { label: one.label, count: one.rounds }) : one.label,
+    ),
+    ...(push ? [t("game.combat.ruleset.idea.push", { count: push })] : []),
+    ...(snatches ? [t("game.combat.ruleset.idea.snatch", { thing: snatches })] : []),
+    ...(scares ? [t("game.combat.ruleset.idea.scare")] : []),
+  ];
+  return [
+    !rolls
+      ? t("game.combat.ruleset.idea.rollsAttack")
+      : against
+        ? t("game.combat.ruleset.idea.rollsAgainst", { check: rolls, against })
+        : t("game.combat.ruleset.idea.rolls", { check: rolls }),
+    ...(does.length ? [t("game.combat.ruleset.idea.success", { effects: does.join("; ") })] : []),
+  ].join(" ");
+}
+
 /** What one initiative style of an attack is expected to do, in words: its chance to hit, and what
  *  it would take off the target's initiative or the harm it would do. The server computed each. */
 export function rulesetStyleForecastText(

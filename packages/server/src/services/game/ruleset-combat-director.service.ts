@@ -127,6 +127,7 @@ import {
   type RulesetDeclaredPart,
   rulesetCombatStanding,
   rulesetHiddenFrom,
+  rulesetShotsAvailable,
   rulesetStandardName,
   rulesetCombatPenalty,
   rulesetStandardBudget,
@@ -285,6 +286,7 @@ import {
   rulesetChooseAmmo,
   rulesetDrawInHand,
   rulesetArmAsTold,
+  rulesetRangeAsNamed,
   rulesetReadyWeapon,
   rulesetToldArm,
   rulesetRangeBand,
@@ -2289,6 +2291,8 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
         opponent.attacks?.map((one) => one.name),
       );
     if (foe && told) rulesetArmAsTold(definition, foe, told);
+    const invented = encounter.combatants.find((one) => one.id === opponent.id && !one.creature && !one.sheet);
+    if (invented) rulesetRangeAsNamed(definition, input.bestiary, invented);
   }
   // A lair whose count comes before everybody's acts before the first turn (1.315).
   encounter = rulesetOpenLairWindow(definition, encounter);
@@ -4175,6 +4179,7 @@ function rulesetViewOf(
             ...(grid.walls ? { walls: { ...grid.walls } } : {}),
             ...(grid.outside ? { outside: grid.outside.map((row) => [...row]) } : {}),
             ...(grid.hex ? { hex: true as const } : {}),
+            ...(grid.road ? { road: { ...grid.road } } : {}),
             // Growth and seasons on its cells (1.318); light and fog come with the shading.
             ...(grid.ground && Object.values(grid.ground).some((here) => here.growth || here.season)
               ? {
@@ -4818,6 +4823,32 @@ function rulesetOtherSide(encounter: RulesetEncounterState, actor: RulesetCombat
   return (
     encounter.combatants.find((one) => one.side !== actor.side && rulesetCombatStanding(one))?.side ??
     (actor.side === "party" ? "enemy" : "party")
+  );
+}
+
+/** What loading a weapon that can't fire is worth: the shot it buys, set against the health of the other side. */
+function rulesetReloadWorth(
+  definition: RulesetDefinition,
+  combat: NonNullable<RulesetDefinition["combat"]>,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  reload: RulesetCombatAction,
+): number {
+  const clip = reload.clip;
+  if (!clip) return 0;
+  const shots = actor.actions.filter((one) => one.kind !== "reload" && one.damage && one.clip?.item === clip.item);
+  // Nothing to load for while it can still fire.
+  if (shots.length === 0 || shots.some((one) => rulesetShotsAvailable(actor, one))) return 0;
+  const best = Math.max(
+    ...shots.map((one) => {
+      const { count = 0, sides = 0, flat = 0 } = one.damage!;
+      return (count * (sides + 1)) / 2 + flat;
+    }),
+  );
+  return Math.min(
+    2,
+    (best * 0.6) /
+      Math.max(1, rulesetSideHealthMean(definition, combat, encounter, rulesetOtherSide(encounter, actor))),
   );
 }
 
@@ -6163,6 +6194,12 @@ function rulesetCandidatesFrom(
         const worth = rulesetHealingWorth(option.forecast?.averageDamage ?? 0, health);
         if (worth <= 0) continue;
         self.healing = worth;
+      } else if (fallingAction?.kind === "reload") {
+        // Loading is worth the shot it buys, once the weapon can't fire: a companion with an empty rifle and thirty
+        // rounds in the bag punched her way through three fights (Sonnet Genesys playtest, 2026-12-27).
+        const shot = rulesetReloadWorth(definition, combat, encounter, actor, fallingAction);
+        if (shot <= 0) continue;
+        self.damage = shot;
       } else if (fallingAction?.gives?.length) {
         // A budget handed to itself for this turn (Action Surge) is worth only a blow it can buy:
         // once the turn's own is spent, with something that reaches an opponent from here.
@@ -9370,6 +9407,30 @@ function weighChoices(
     if (from !== undefined && action?.ammo?.riders?.[String(from)] && (candidate.damage ?? 0) > 0)
       candidate.damage = candidate.damage! * RULESET_SPECIAL_SHOT_KEPT;
   }
+  // Where walking is paid for with what a stance costs too (a maneuver), taking aim at nobody in reach left nothing to
+  // walk with, and the turn went on readying an action, round after round (Sonnet Genesys playtest, 2026-12-27).
+  const walks = menu || !definition.combat ? undefined : rulesetMovementCostBudget(definition.combat);
+  if (
+    walks &&
+    orders?.posture !== "hold" &&
+    actor.actions.some((one) => one.damage && !one.reaction && (actor.budgets[one.budget] ?? 0) > 0) &&
+    // What makes its own next blow better counts as damage too, aimed at itself.
+    !candidates.some(
+      (one) =>
+        ((one.damage ?? 0) > 0 || (one.setup ?? 0) > 0) &&
+        (!one.targetId || rulesetCombatant(encounter, one.targetId)?.side !== actor.side),
+    ) &&
+    rulesetClosingMove(definition, encounter, actorId)
+  ) {
+    const kept = candidates.filter(
+      (one) =>
+        one.action.option.budget !== walks ||
+        ["move", "reload"].includes(one.action.option.kind) ||
+        (one.healing ?? 0) > 0,
+    );
+    candidates.splice(0, candidates.length, ...kept);
+    if (candidates.length === 0) return null;
+  }
   // Last, so every weight above read the whole blow (1.856): what a dear option is worth per action.
   for (const candidate of candidates) rulesetSharePrice(candidate);
   return { unit, actor, candidates, orders, behavior, opening };
@@ -11002,13 +11063,12 @@ function advanceTurn(definition: RulesetDefinition, state: CombatDirectorState, 
   absorb(definition, state, fight, step);
   answerRulesetWindows(definition, state, fight);
   if (rulesetStalled(definition, state, fight)) return;
-  // A player's member on the ground and dying has rolled against death as the turn began and has
+  // A player's member on the ground has rolled against death as the turn began, or lies there stable, and has
   // nothing else to do: the turn ends by itself rather than waiting on a click that decides nothing.
   const next = currentRulesetActor(fight.encounter);
   if (
     next &&
-    next.dying &&
-    !next.stable &&
+    (next.dying || next.down) &&
     rulesetEncounterOutcome(fight.encounter) === "ongoing" &&
     !fight.encounter.window &&
     rulesetController(state, fight, next) === "manual" &&
@@ -12569,8 +12629,12 @@ function windowOptions(
     ((candidate.damage ?? 0) + (candidate.healing ?? 0) + (candidate.support ?? 0) + (candidate.setup ?? 0)) /
     rulesetCandidatePrice(candidate);
   const ending = candidates.filter((candidate) => candidate.action.option.kind === "end-turn");
+  // With a blow it can strike now, waiting for one is no choice to put before the Game Master: a boss readied an action
+  // every turn, over the one gun it had, until it was shot (Sonnet Genesys playtest, 2026-12-27).
+  const strikes = candidates.some((candidate) => (candidate.damage ?? 0) > 0);
   const rest = candidates
     .filter((candidate) => candidate.action.option.kind !== "end-turn")
+    .filter((candidate) => !strikes || rulesetStandardName(candidate.action.option.id) !== "ready")
     .sort((a, b) => worth(b) - worth(a))
     .slice(0, Math.max(0, RULESET_WINDOW_CANDIDATE_LIMIT - ending.length));
   // Readying, hiding or dodging is no reason not to walk toward the fight: only a blow, a spell or

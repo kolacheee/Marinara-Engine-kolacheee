@@ -26,3 +26,10 @@ assert.deepEqual(
   ],
 );
 console.log("combat-tag-described-foes: a described foe is one foe at its said level");
+
+// A turn that names whom the party now fights starts the fight, though it forgot to say so; one of a narrated fight, which
+// names them in every reply, does not start it over, and a turn that says another state has it.
+assert.equal(parseGmTags("They draw steel.\n[foes: 2 riders; Dalen Rusk]").stateChange, "combat");
+assert.equal(parseGmTags("They draw steel.\n[foes: 2 riders]", { lastState: true }).stateChange, null);
+assert.equal(parseGmTags("They run.\n[foes: none] [state: exploration]").stateChange, "exploration");
+assert.equal(parseGmTags("They run.\n[foes: ]").stateChange, null);

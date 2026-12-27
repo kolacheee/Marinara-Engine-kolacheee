@@ -1035,6 +1035,8 @@ export interface RulesetCarriedInput {
 /** One thing a combatant may do, with every number already read off the sheet or the stat block.
  *  Resolved once, when the fight begins: armour and bonuses do not change mid-fight in this kind. */
 export interface RulesetCombatAction {
+  /** One thing it takes from its target as it lands, in the player's own words: only an action a player described has it. */
+  snatches?: string;
   /** Taken when attacked before one's own turn (1.895): this round's action goes on defending, for
    *  `amount` of a sheet's pool. */
   aborts?: { pool?: string; amount: number };
@@ -2868,6 +2870,8 @@ export interface RulesetEncounterState {
    *  recovery check in it, and as it ends their turns move to just before it where the ruleset says so. */
   droppedThisTurn?: string[];
   order: string[];
+  /** What was snatched from somebody by an action a player described, by name, for the story after the fight. */
+  snatched?: Array<{ by: string; from: string; thing: string }>;
   combatants: RulesetCombatant[];
   /** The events the fight opened with, so a caller printing a log never rebuilds them. */
   opening: RulesetCombatEvent[];
@@ -4788,6 +4792,18 @@ export interface RulesetCombatOption {
   /** The save whoever it lands on makes against it, in the sheet's own words, and what a made one
    *  leaves: the menu and the aim say it beside the damage. */
   saveAgainst?: { label: string; dc: number; onSuccess: "none" | "half" | "negates" | "basic" };
+  /** What an action a player described rolls and does, in the sheet's own words, for them to judge it by. */
+  tries?: {
+    /** The check its user rolls and the one the target answers with; without them it is one of their own blows. */
+    rolls?: string;
+    against?: string;
+    damage?: { amount: string; type?: string };
+    conditions?: Array<{ label: string; rounds?: number }>;
+    /** In cells, on a board. */
+    push?: number;
+    snatches?: string;
+    scares?: true;
+  };
   /** Rolling the sphere its actor is shut in (1.314): `condition` is the sphere's. */
   rollsSealed?: { condition: string; label: string };
   /** Picking up somebody shut in a sphere (1.314), or putting them down (`down`). */
@@ -5147,6 +5163,8 @@ export interface RulesetEncounterSummary {
   }>;
   /** What was broken on the board (1.316), by label, in the order it broke. */
   broken?: string[];
+  /** What was snatched from somebody by an action a player described. */
+  snatched?: Array<{ by: string; from: string; thing: string }>;
 }
 
 /** How a lasting area behaves (1.172), as the catalog entry said it. */

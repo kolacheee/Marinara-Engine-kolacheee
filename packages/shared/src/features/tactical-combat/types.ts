@@ -51,6 +51,8 @@ export interface TacticalBattlefieldBrief {
   /** The outline it is cut to; its place's when none is named. */
   outline?: TacticalBoardOutline;
   features?: TacticalBattlefieldFeature[];
+  /** A road, street or track is fought on: it runs from one side to the other, open to walk and to see along. */
+  road?: true;
   /** A share of the open ground (0.05 to 0.6) turned into one terrain, scattered over the board
    *  (a brief of "every other cell deep water" came out mostly plains). */
   scatter?: { terrain: Exclude<TacticalTerrain, "plains">; share: number };
@@ -205,6 +207,8 @@ export interface TacticalGrid {
    *  cavern, a round tower, a ruin). Their tile is a wall, so nothing moves into or sees through them,
    *  as off the board's edge; they are drawn as nothing and never change. Absent on a box. */
   outside?: boolean[][];
+  /** The rows a road runs along, from one side to the other. Only drawn: its cells are as their tiles say. */
+  road?: { y: number; rows: number };
   /** Laid out in hexes (Capability API 1.893): the same tiles, read as pointy-top hexes with every
    *  odd row half a cell to the right (see hex.ts). Only a ruleset fight whose `combat.distance` asks
    *  for hexes sets it. Absent on a square board. */

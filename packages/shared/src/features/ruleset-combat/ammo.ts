@@ -389,7 +389,7 @@ export function reloadRulesetClip(actor: RulesetCombatant, action: RulesetCombat
 }
 
 /** After a fight the party won: the share of what each of them shot that comes back, stack by stack,
- *  rounded down once for the whole fight. */
+ *  rounded down once for the whole fight, and then their guns loaded again from the bag. */
 export function recoverRulesetAmmo(state: RulesetEncounterState): RulesetCombatEvent[] {
   const events: RulesetCombatEvent[] = [];
   for (const combatant of state.combatants) {
@@ -420,6 +420,15 @@ export function recoverRulesetAmmo(state: RulesetEncounterState): RulesetCombatE
       });
     }
     delete combatant.recoverableInto;
+  }
+  for (const combatant of state.combatants) {
+    // With the fight won there is time to load again, so nobody of the party starts the next one with an empty gun.
+    if (combatant.side !== "party" || combatant.defeated || combatant.down) continue;
+    for (const action of combatant.actions) {
+      if (action.kind !== "reload" || !rulesetShotsAvailable(combatant, action)) continue;
+      const loaded = reloadRulesetClip(combatant, action);
+      if (loaded) events.push(loaded);
+    }
   }
   return events;
 }
@@ -818,6 +827,8 @@ export function rulesetStoredNow(combatant: RulesetCombatant, item?: number): Ru
 }
 
 /** The option that picks something dropped back up (1.266), followed by what it picks up. */
+/** What the id of every action a player described starts with: a fighter has one at a time. */
+export const RULESET_IDEA_ID = "idea:";
 export const RULESET_PICK_UP_OPTION_PREFIX = "pickup:";
 /** Spending more of an item's charges on a use (1.269): `charges:<how many more>`, paid with as a
  *  higher pool is, a step of a higher cost each. */
@@ -902,6 +913,33 @@ export function rulesetDroppedHeldDefense(actor: RulesetCombatant): number {
     lost += actor.block.held[Number(thing.key.slice("held:".length))]?.defense ?? 0;
   }
   return lost;
+}
+
+/** The weapon or shield of theirs the player's words name ("his stolen longbow"), as something to let fall. A thing the
+ *  fight has no use for (a spell book, a key) is nothing here. */
+export function rulesetThingNamed(actor: RulesetCombatant, words: string): RulesetDroppedThing | undefined {
+  const parts = (text: string) => new Set(text.toLowerCase().match(/\p{L}{3,}/gu) ?? []);
+  const said = parts(words);
+  const names = (label: string) => {
+    const own = [...parts(label)];
+    return own.length > 0 && own.every((word) => said.has(word));
+  };
+  const down = new Set((actor.dropped ?? []).map((thing) => thing.key));
+  const found: Array<{ key: string; label: string }> = actor.sheet
+    ? (actor.sheet.items ?? []).flatMap((held, index) => {
+        const label =
+          held.name ?? actor.actions.find((action) => rulesetActionItemIndex(action) === index)?.label ?? "";
+        return held.worn && names(label) ? [{ key: `item:${index}`, label }] : [];
+      })
+    : [
+        ...actor.actions
+          .filter((action) => ["attack", "block"].includes(action.kind) && !action.bare && names(action.label))
+          .map((action) => ({ key: action.id, label: action.label })),
+        ...(actor.block?.held ?? []).flatMap((thing, index) =>
+          names(thing.label) ? [{ key: `held:${index}`, label: thing.label }] : [],
+        ),
+      ];
+  return found.find((thing) => !down.has(thing.key));
 }
 
 /** What a fighter would let fall now (1.266): each worn item taking one of `slots` or carrying one of

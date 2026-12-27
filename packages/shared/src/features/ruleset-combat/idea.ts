@@ -3,10 +3,11 @@
 // against what the ruleset has, and how much it may do is bounded here, so no idea is worth more than a good blow.
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { rulesetAverageDamage } from "./dice.js";
+import { RULESET_IDEA_ID } from "./ammo.js";
+import { rulesetCombatIsPool } from "./pool.js";
 import type { RulesetCombatAction, RulesetCombatant, RulesetEncounterState } from "./types.js";
 
-/** What every such action's id starts with: a fighter has one at a time. */
-export const RULESET_IDEA_ID = "idea:";
+export { RULESET_IDEA_ID };
 
 /** The pieces an idea can be made of in this fight, by id and name, for whoever puts it together. */
 export interface RulesetIdeaParts {
@@ -99,6 +100,8 @@ export interface RulesetIdeaAnswer {
   reach?: unknown;
   /** True where it is meant to drive the target off for good. */
   scare?: unknown;
+  /** One thing it takes from the target or breaks, in plain words. */
+  take?: unknown;
   /** For a friend instead of against an enemy: "steady", or the condition it frees them of. */
   help?: unknown;
 }
@@ -129,7 +132,8 @@ export function rulesetIdeaAction(
   const harm =
     answer.scare === true ? "none" : answer.harm === "solid" ? "solid" : answer.harm === "light" ? "light" : "none";
   const push = Math.max(0, Math.min(2, Math.round(Number(answer.push) || 0)));
-  const far = answer.reach === "far";
+  const take = typeof answer.take === "string" ? answer.take.trim().replace(/\s+/gu, " ").slice(0, 60) : "";
+  const far = answer.reach === "far" && !take;
   const uses = { per: "encounter" as const, count: 1 };
   const contests = definition.combat!.contests ?? [];
   const main = best?.budget ?? contests[0]?.budget ?? definition.combat!.economy.budgets[0]!.id;
@@ -165,12 +169,12 @@ export function rulesetIdeaAction(
   }
   const [attacker, defender] = [checks(answer.attacker), checks(answer.defender)];
   // Done with a weapon of theirs (a braced shot, a low cut), it is that weapon's blow, with its own reach and odds.
-  const swung = own.some((one) => one.id === answer.attack) && !push && !answer.scare;
+  const swung = own.some((one) => one.id === answer.attack) && !push && !answer.scare && !take;
   if (attacker.length && defender.length && !swung) {
-    if (!condition && harm === "none" && !push && !answer.scare) return null;
+    if (!condition && harm === "none" && !push && !answer.scare && !take) return null;
     // Harm is what a blow of theirs does without what they add to it, or half of that; beside a condition always half.
     const dice = best?.damage;
-    const whole = harm === "solid" && !condition;
+    const whole = harm === "solid" && !condition && !take;
     const dealt =
       harm === "none"
         ? undefined
@@ -184,6 +188,7 @@ export function rulesetIdeaAction(
       budget: main,
       targets: { side: "enemy", count: 1 },
       ...(far ? { reach: FAR } : {}),
+      ...(take ? { snatches: take } : {}),
       contest: {
         id,
         attacker,
@@ -198,10 +203,13 @@ export function rulesetIdeaAction(
     };
   }
   // A blow of their own: as it always lands, or harder to land where it leaves something behind.
-  if (!named || (!condition && !swung)) return null;
+  if (!named || (!condition && !swung && !take)) return null;
   const { strikes: _strikes, ...blow } = structuredClone(named);
+  // Harder to land by two on a die, and by a die or two of a pool, which always keeps one.
+  const pool = rulesetCombatIsPool(definition.combat!);
+  const harder = (toHit: number) => (pool ? Math.max(1, toHit - (toHit >= 5 ? 2 : 1)) : Math.max(0, toHit - 2));
   // A shout or a trick leaves its mark and hurts nobody: a roar wounded its target (Sonnet V20 playtest, 2026-12-27).
-  if (condition && answer.harm === "none") {
+  if (take || (condition && answer.harm === "none")) {
     delete blow.damage;
   }
   return {
@@ -210,9 +218,12 @@ export function rulesetIdeaAction(
     label,
     ...(condition
       ? {
-          ...(blow.toHit !== undefined ? { toHit: Math.max(0, blow.toHit - 2) } : {}),
+          ...(blow.toHit !== undefined ? { toHit: harder(blow.toHit) } : {}),
           applies: [{ condition, duration: { rounds } }],
         }
+      : {}),
+    ...(take
+      ? { snatches: take, ...(!condition && blow.toHit !== undefined ? { toHit: harder(blow.toHit) } : {}) }
       : {}),
     uses,
   };

@@ -743,6 +743,10 @@ export function parseGmTags(content: string, options: { lastState?: boolean } = 
   if (stateMatch) {
     if (!result.qte) result.stateChange = stateMatch[1]!.trim();
     text = text.replace(stateMatch[0], "");
+  } else if (!options.lastState && !result.qte && /\[foes:\s*[^\]\s][^\]]*\]/iu.test(text)) {
+    // Whom the party now fights is written only in the turn that starts the fight, so a turn that names them and forgets
+    // the state starts it too (Sonnet D&D playtest, 2026-12-27: fights told and never begun).
+    result.stateChange = "combat";
   }
 
   // [reputation: npc="Name" action="helped"] — can appear multiple times

@@ -153,6 +153,23 @@ try {
     );
   }
 
+  // ── A band cut to size keeps whoever has a name of their own ──
+  {
+    const cut = rulesetBudgetStandIns(
+      definition,
+      bestiary,
+      ["Red Sash outrider A", "Red Sash outrider B", "Red Sash outrider C", "Dalen Rusk"].map((name, at) => ({
+        id: `rider-${at}`,
+        name,
+        creature: "Toll Sergeant",
+      })),
+      { worth: 4500, bossWorth: 4500, members: 4, step: { label: "Low" }, bossStep: { label: "Low" } } as never,
+    );
+    const names = cut.enemies.map((one) => one.name);
+    assert.ok(names.length < 4 && names.includes("Dalen Rusk"), JSON.stringify(cut));
+    assert.match(cut.lines[0]!, /Not in this fight: (?:Red Sash outrider [ABC](?:, |\.))+$/u);
+  }
+
   // ── The bestiary's creatures named in the story ──
   {
     const named = (...texts: string[]) => rulesetBestiaryNamedIn(bestiary, texts).map((one) => one.label);

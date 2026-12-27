@@ -71,6 +71,7 @@ import {
   rulesetOptionPipProps,
   rulesetModeText,
   rulesetOptionForecastText,
+  rulesetTriesText,
   rulesetOptionUnaimable,
   rulesetUnaimableKey,
   rulesetOptionLabel,
@@ -1655,7 +1656,9 @@ export function RulesetCombatMenu({
   const fighter = !view.window && onDraw && onAmmo ? rulesetInHandFighter(view) : undefined;
   if (fighter?.hands && (fighter.hands.carried.length > 0 || fighter.hands.ammo.some((one) => one.stacks.length > 1)))
     addTab(HANDS, HANDS, t("game.combat.ruleset.inHand.title"));
-  const thinker = !view.window && ending && onIdea ? view.actorId : undefined;
+  // Somebody held helpless can only end the turn, and tries nothing else either.
+  const able = (view.options ?? []).some((one) => one.kind !== "end-turn");
+  const thinker = !view.window && ending && onIdea && able ? view.actorId : undefined;
   if (thinker) {
     // One already tried has no use left: it is no choice any more.
     const ideas = (view.options ?? []).filter(
@@ -1790,6 +1793,16 @@ export function RulesetCombatMenu({
   ) : shown?.id === IDEA ? (
     <>
       <ul>{shown.groups.flatMap((group) => group.options).map((option) => row(option))}</ul>
+      {shown.groups
+        .flatMap((group) => group.options)
+        .map(
+          (option) =>
+            option.tries && (
+              <p key={option.id} className="gm-idea-does">
+                {rulesetTriesText(option.tries, t)}
+              </p>
+            ),
+        )}
       <RulesetIdea
         key={thinker}
         name={nameOf(thinker!)}

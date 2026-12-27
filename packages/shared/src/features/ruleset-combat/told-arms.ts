@@ -3,7 +3,8 @@
 // iron swung the creature's baseball bat, and one with a road flare had a shotgun (Sonnet V20 playtest, 2026-12-27).
 // The creature's nearest weapon takes the name of the told one and keeps its numbers.
 // ──────────────────────────────────────────────
-import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import type { RulesetCatalogEntriesById, RulesetDefinition } from "../../schemas/ruleset.schema.js";
+
 import type { RulesetCombatAction, RulesetCombatant } from "./types.js";
 
 type Arm = "fire" | "longGun" | "gun" | "bow" | "blade" | "axe" | "pole" | "blunt";
@@ -12,7 +13,10 @@ type Arm = "fire" | "longGun" | "gun" | "bow" | "blade" | "axe" | "pole" | "blun
 const ARMS: ReadonlyArray<readonly [Arm, RegExp]> = [
   ["fire", /^(?:torch|flare|firebrand|molotov)(?:e?s)?$/u],
   ["longGun", /^(?:shotgun|rifle|carbine|musket|blunderbuss|smg)s?$/u],
-  ["gun", /^(?:pistol|revolver|handgun|derringer|gun)s?$/u],
+  [
+    "gun",
+    /^(?:pistol|revolver|handgun|sidearm|derringer|gun|nailgun|machinegun|minigun|autocannon|cannon|turret|blaster|laser)s?$/u,
+  ],
   ["bow", /^(?:bow|longbow|shortbow|crossbow|sling)s?$/u],
   [
     "blade",
@@ -66,6 +70,62 @@ export function rulesetToldArm(
     if (arm) return { ...arm, named: false };
   }
   return undefined;
+}
+
+/** A gun used as a club, or a blade on the end of one. */
+const HELD = /\b(?:whip|butt|bash|stock|smash|jab|bayonet)\b/iu;
+/** Words for a shot or a throw, where the weapon itself goes unnamed. */
+const SHOT = /\b(?:shoots?|shots?|gunfire|gunshot|volley|snipes?|suppressive|arrows?|bolts?)\b/iu;
+const THROW = /\b(?:throws?|thrown|hurls?|hurled|flings?|spits?|tosse[sd]|toss|darts?|shuriken)\b/iu;
+
+type Shot = "fire" | "longGun" | "gun" | "bow" | "thrown";
+
+/** What kind of shot an action's name says it is, if it is one. */
+function shotIn(name: string): Shot | undefined {
+  if (HELD.test(name)) return undefined;
+  if (THROW.test(name)) return "thrown";
+  const arm = armIn(name)?.arm;
+  if (arm === "longGun" || arm === "gun" || arm === "bow") return arm;
+  return SHOT.test(name) && !arm ? "gun" : undefined;
+}
+
+/** How far each kind of shot goes, in cells, where the ruleset has none of its own to lend. */
+const CELLS: Record<Exclude<Shot, "fire">, { normal: number; long: number }> = {
+  longGun: { normal: 20, long: 40 },
+  gun: { normal: 10, long: 20 },
+  bow: { normal: 12, long: 30 },
+  thrown: { normal: 4, long: 8 },
+};
+
+/**
+ * Gives a made-up foe's guns and bows their range. Its writer names a blow "Nail gun burst" and says nothing of how far
+ * it goes, and it walked up to everybody before it fired (Sonnet Genesys playtest, 2026-12-27). The range is that of the
+ * nearest weapon in the ruleset's own bestiary.
+ */
+export function rulesetRangeAsNamed(
+  definition: RulesetDefinition,
+  bestiary: RulesetCatalogEntriesById,
+  foe: RulesetCombatant,
+): void {
+  const perCell = definition.combat?.distance?.perCell;
+  if (!perCell) return;
+  for (const action of foe.actions) {
+    if (action.range || action.area || action.reaction || action.save || !action.damage) continue;
+    const shot = shotIn(action.label);
+    if (!shot || shot === "fire") continue;
+    const lent = Object.values(bestiary)
+      .flat()
+      .flatMap((entry) => entry.creature?.actions ?? [])
+      .find((one) => one.range && shotIn(one.name) === shot)?.range;
+    const cells = (distance: number) => Math.max(1, Math.floor(distance / perCell));
+    const normal = typeof lent === "number" ? lent : lent?.normal;
+    const long = typeof lent === "object" ? lent.long : undefined;
+    action.range =
+      normal === undefined
+        ? { ...CELLS[shot] }
+        : { normal: cells(normal), ...(long !== undefined ? { long: cells(long) } : {}) };
+    delete action.reach;
+  }
 }
 
 const blowArm = (action: RulesetCombatAction) =>

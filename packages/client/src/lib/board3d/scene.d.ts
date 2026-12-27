@@ -24,6 +24,7 @@ export interface Board3dCell {
   height: number;
   solid: boolean;
   outside?: boolean;
+  road?: boolean;
 }
 
 /** Somebody on the board, as the 3D figures need them. */

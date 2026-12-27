@@ -142,4 +142,14 @@ assert.equal(readToldFoes("[foes: guard; guard captain]").length, 2);
   assert.equal(toldFoeSpokenOf("The inn is warm. The priest nods. The priest smiles."), undefined);
   assert.equal(toldFoeSpokenOf("A wolf howls somewhere."), undefined, "in passing");
 }
+// Five told foes who share their company's name are five, each the one written for them (a Genesys game fought eight).
+{
+  const names = ["Officer", "Grapple Gunner", "Contractor", "Contractor", "Recovery Drone"].map((one) => ({
+    name: `Herstel ${one}`,
+  }));
+  const told = "[foes: Herstel Officer; Herstel Grapple Gunner; 2 Herstel contractors; Herstel recovery drone]";
+  const built = toldFoeEnemies(readToldFoes(told), names);
+  assert.equal(built.length, 5);
+  assert.deepEqual(new Set(built.map((one) => one.name)), new Set(names.map((one) => one.name)));
+}
 console.log("told foes: ok");

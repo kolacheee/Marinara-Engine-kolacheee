@@ -81,6 +81,9 @@ export interface EncounterRulesetBrief {
    *  (a player's Giant Crocodile, past the list's sixty, was made up as another). */
   named?: Array<{ label: string; tier?: string }>;
   budgets: string[];
+  /** What it measures distance in, and how far a usual shot goes in it. */
+  distance?: string;
+  shot?: number;
   saves: string[];
   damageTypes: string[];
   /** The creature types an invented enemy is one of (Hold Person holds only a humanoid). */
@@ -261,6 +264,7 @@ export async function encounterRulesetBrief(
     })(),
     // A budget of no count is one only a condition fills, so it is not one an invented creature spends.
     budgets: combat.economy.budgets.filter((budget) => budget.count > 0).map((budget) => budget.id),
+    ...(combat.distance ? { distance: combat.distance.label, shot: combat.distance.perCell * 12 } : {}),
     saves: definition.sheet.saves.map((save) => save.id),
     damageTypes: [...(combat.damageTypes ?? [])],
     creatureTypes: (combat.creatureTypes?.types ?? []).map((type) => type.id),
@@ -390,7 +394,7 @@ export function buildInitPrompt(
     inst += `      "carrying": ["the items it carries, each named exactly like one of this ruleset's items"],\n`;
     if (ruleset.creatureTypes.length > 0)
       inst += `      "creatureType": "what kind of creature it is, one of ${ruleset.creatureTypes.join("|")}. Always give this for an enemy that is in no bestiary, or whose creature entry is only a stand-in for it",\n`;
-    inst += `      "proposed": {"health":12,"defense":13,"initiativeModifier":2,"tier":"tier id","speed":30,"saves":{"save id":2},"resist":["damage type"],"actions":[{"id":"strike","name":"Strike","budget":"budget id","toHit":4,"damage":{"dice":"1d6","flat":2,"type":"damage type"}}]},\n`;
+    inst += `      "proposed": {"health":12,"defense":13,"initiativeModifier":2,"tier":"tier id","speed":30,"saves":{"save id":2},"resist":["damage type"],"actions":[{"id":"strike","name":"Strike","budget":"budget id","toHit":4,"range":${ruleset.shot ?? 30},"damage":{"dice":"1d6","flat":2,"type":"damage type"}}]},\n`;
   }
   inst += `      "sprite": "one emoji, then how they look in a few plain English words, as the history has them: man or woman, age, build, hair, clothes; for a creature its shape and color",\n`;
   inst += `      "is": "person|creature"\n`;
@@ -410,6 +414,7 @@ export function buildInitPrompt(
   if (tactical) {
     inst += `,\n      "size": "small|medium|large|huge|vast|colossal",\n      "outline": "box|round|cavern|valley|broken",\n`;
     inst += `      "features": [{"terrain":"plains|forest|mountain|ruin|water|wall","placement":"center|north|south|east|west","shape":"patch|barrier"}],\n`;
+    inst += `      "road": false,\n`;
     inst += `      "scatter": {"terrain":"forest|mountain|ruin|water|wall","share":0.5}`;
   }
   inst += `\n    }\n  },\n`;
@@ -458,6 +463,7 @@ export function buildInitPrompt(
     inst += `- class: pick each combatant's tactical role from how they fight — ranged bow/gun users → archer, spellcasters → mage, dedicated healers → healer, fast skirmishers/assassins → rogue, armored defenders → knight, otherwise fighter.\n`;
     inst += `- movementMode: use fly only when established context says the combatant can sustain battlefield flight, teleport only when established context says they can reliably teleport during combat, otherwise walk. Do not invent movement powers.\n`;
     inst += `- battlefield.terrainBrief: describe at most four important semantic terrain features supported by the scene. A barrier may use only wall, water, or mountain. Do not repeat the same terrain/placement/shape combination. The server generates and validates exact tiles. scatter turns a share of the open ground (0.05 to 0.6) into one terrain spread over the board: 0.5 is every other cell, 0.25 one cell in four, 0.1 a few patches. Pick the share the scene describes (a flooded field or a dense wood is 0.4 to 0.6, a rubble-strewn ruin 0.2 to 0.3); omit it for a place that is not mostly covered in that terrain.\n`;
+    inst += `- battlefield.terrainBrief.road: true when the fight is on a road, a street, a bridge or a track in the open. A clear way then runs from one side to the other. A wall blocks movement and sight, so use forest or ruin for a hedge, a fence, a ditch or a low wall.\n`;
     // The setting's own words for the tiles, so the model knows what each id stands for here.
     const tileWords = TACTICAL_TERRAINS.filter(
       (terrain) => battlefields && battlefields.tiles[terrain] !== WORLD_DEFAULT_BATTLEFIELDS.tiles[terrain],
@@ -488,7 +494,7 @@ export function buildInitPrompt(
       inst += `- Named in the story and in the bestiary: ${ruleset.named.map((entry) => (entry.tier ? `${entry.label} [${entry.tier}]` : entry.label)).join(", ")}.\n`;
     inst += `- When the story or a player names a creature the bestiary holds, use that entry rather than inventing one.\n`;
     inst += `- For each enemy, give "creature" with a bestiary name when one of them IS this enemy. An enemy of a listed kind is still that creature even if it has its own name, a rank or special gear: a raider, a chief or an armoured member of a listed kind is that kind, so name the kind in "creature" and keep the enemy's own name in "name". Leave out "creature" only for an enemy that is not any kind on the list: then give "tier" with the tier this enemy belongs in, judged from the scene and the party, never from its hp.\n`;
-    inst += `- Add "proposed" only for an enemy that is in no bestiary and needs its own numbers. The Engine adjusts the proposed numbers to fit the tier, so describe what the enemy IS and let the Engine adjust the numbers.\n`;
+    inst += `- Add "proposed" only for an enemy that is in no bestiary and needs its own numbers. The Engine adjusts the proposed numbers to fit the tier, so describe what the enemy IS and let the Engine adjust the numbers. "range" is only for a blow that shoots or is thrown, in this ruleset's own distance${ruleset.distance ? ` (${ruleset.distance})` : ""}; leave it out of one made hand to hand.\n`;
     inst += `- Inside "proposed", every id must come from this ruleset: budgets are ${ruleset.budgets.join(", ") || "none"}; saves are ${ruleset.saves.join(", ") || "none"}; damage types are ${ruleset.damageTypes.join(", ") || "untyped only"}. A name this ruleset does not have is dropped.\n`;
     inst += `- A breath, or an attack that lands in a cone, a line or an area, is one of its "attacks" named for what it is (a breath has Breath in its name), with "areaRadius" or the word cone or line in its "description": the Engine turns it into an area attack: targets make a save to take half damage, and the attack has to recharge before it can be used again, like the breath attacks in this ruleset's bestiary. Inside "proposed", such an action may give its own "area" ({"shape":"cone|line|burst","size":N}), "save" ({"save":"save id","difficulty":N,"onSuccess":"half"}) and "recharge" ({"dice":{"count":1,"sides":N},"from":N}) in place of "toHit".\n`;
     inst += `- Keep the hp, attack, defense, speed and level fields as well. They are the Engine's own numbers and are used outside the fight.\n`;

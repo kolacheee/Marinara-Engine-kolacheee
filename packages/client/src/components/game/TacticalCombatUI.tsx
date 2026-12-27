@@ -1238,6 +1238,7 @@ export function TacticalCombatUI({
               height: elevationAt(grid3d, x, y),
               solid: !!TERRAIN_DATA[terrain]?.impassable || ((grid3d.walls?.[`${x},${y}`] ?? 0) & 1) === 1,
               outside: !!grid3d.outside?.[y]?.[x],
+              road: !!grid3d.road && y >= grid3d.road.y && y < grid3d.road.y + grid3d.road.rows,
             })),
           ),
     [grid3d],

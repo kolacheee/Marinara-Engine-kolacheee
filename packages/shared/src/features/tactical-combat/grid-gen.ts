@@ -105,6 +105,7 @@ export function validateTacticalBattlefieldBrief(value: unknown): TacticalBattle
     exposure?: unknown;
     outline?: unknown;
     scatter?: unknown;
+    road?: unknown;
   };
   if (
     source.exposure !== undefined &&
@@ -136,6 +137,8 @@ export function validateTacticalBattlefieldBrief(value: unknown): TacticalBattle
   ) {
     return { ok: false, error: "Scattered terrain needs a terrain other than plains and a share from 0.05 to 0.6." };
   }
+  if (source.road !== undefined && typeof source.road !== "boolean")
+    return { ok: false, error: "A battlefield either has a road or it does not." };
   if (source.features !== undefined && !Array.isArray(source.features)) {
     return { ok: false, error: "Battlefield features must be a list." };
   }
@@ -181,6 +184,7 @@ export function validateTacticalBattlefieldBrief(value: unknown): TacticalBattle
       ...(source.size ? { size: source.size as TacticalBattlefieldSize } : {}),
       ...(source.outline ? { outline: source.outline as TacticalBoardOutline } : {}),
       ...(features.length ? { features } : {}),
+      ...(source.road ? { road: true as const } : {}),
       ...(scatter
         ? {
             scatter: {
@@ -242,9 +246,10 @@ export function salvageTacticalBattlefieldBrief(value: unknown): TacticalBattlef
     exposure?: unknown;
     outline?: unknown;
     scatter?: unknown;
+    road?: unknown;
   };
   const kept: Record<string, unknown> = {};
-  for (const key of ["size", "outline", "exposure", "scatter"] as const) {
+  for (const key of ["size", "outline", "exposure", "scatter", "road"] as const) {
     if (source[key] !== undefined && validateTacticalBattlefieldBrief({ [key]: source[key] }).ok)
       kept[key] = source[key];
   }
@@ -627,6 +632,31 @@ function carveCorridorWithoutProtectedTiles(
   return true;
 }
 
+/** Places with a roof or rock over them: a way through one is a hall between walls, never an open road. */
+const ROOFED: ReadonlySet<string> = new Set(["dungeon", "cave", "castle", "spaceship", "mansion"]);
+
+/**
+ * A road laid across the middle, from one side to the other, with nothing on it. Walls the generator scattered beside it
+ * become cover that can be seen over or through, as a road through open country came out a maze of walls with nobody in
+ * sight (Sonnet D&D playtest, 2026-12-27). What the brief itself puts there is laid after it and stands.
+ */
+function layRoad(grid: TacticalGrid, environment: TacticalEnvironment | undefined): void {
+  const rows = 2 * boardScale(grid);
+  const y0 = Math.floor(grid.height / 2) - Math.floor(rows / 2);
+  if (!environment || !ROOFED.has(environment)) {
+    const cover = environment && ["city", "ruins", "desert", "wasteland", "volcanic"].includes(environment);
+    for (let y = 0; y < grid.height; y++)
+      for (let x = 0; x < grid.width; x++) if (grid.tiles[y]![x] === "wall") set(grid, x, y, cover ? "ruin" : "forest");
+  }
+  for (let y = y0; y < y0 + rows; y++) for (let x = 0; x < grid.width; x++) set(grid, x, y, "plains");
+  grid.road = { y: y0, rows };
+}
+
+/** Whether a cell is on the road. */
+function onRoad(grid: TacticalGrid, y: number): boolean {
+  return !!grid.road && y >= grid.road.y && y < grid.road.y + grid.road.rows;
+}
+
 /**
  * Builds a generated battlefield from the bounded terrain brief. Feature tiles
  * are protected after painting: later connectivity repair may route around them
@@ -662,6 +692,8 @@ export function generateTacticalBattlefield(
       for (let x = 0; x < grid.width; x++) if (grid.outside[y]![x]) grid.tiles[y]![x] = "wall";
   }
 
+  if (brief?.road) layRoad(grid, environment);
+
   for (const feature of brief?.features ?? []) {
     for (const tile of featureTiles(grid, feature)) {
       const key = tileKey(tile.x, tile.y);
@@ -688,7 +720,12 @@ export function generateTacticalBattlefield(
       for (let x = 0; x < grid.width; x++) {
         if (grid.outside?.[y]?.[x]) continue;
         board += 1;
-        if (grid.tiles[y]![x] === "plains" && !inSpawnZone(grid, x, y) && !protectedTiles.has(tileKey(x, y)))
+        if (
+          grid.tiles[y]![x] === "plains" &&
+          !inSpawnZone(grid, x, y) &&
+          !onRoad(grid, y) &&
+          !protectedTiles.has(tileKey(x, y))
+        )
           open.push({ x, y });
       }
     const already = grid.tiles.reduce(
@@ -717,7 +754,9 @@ export function generateTacticalBattlefield(
       generatorVersion: TACTICAL_BATTLEFIELD_GENERATOR_VERSION,
       size,
       ...(inside ? { outline } : {}),
-      ...(brief && (brief.size || brief.features?.length || brief.outline || brief.scatter) ? { brief } : {}),
+      ...(brief && (brief.size || brief.features?.length || brief.outline || brief.scatter || brief.road)
+        ? { brief }
+        : {}),
     },
   };
 }

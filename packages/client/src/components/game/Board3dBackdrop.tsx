@@ -180,7 +180,10 @@ export function Board3dBackdrop({
   const api = useRef<Board3dApi | null>(null);
   // Only the ground counts: the cells change on every step (reach, aim), the ground only when the fight reshapes it.
   const ground = useMemo(
-    () => cells.map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}`).join(","),
+    () =>
+      cells
+        .map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}${c.road ? "r" : ""}`)
+        .join(","),
     [cells],
   );
   const live = useRef({

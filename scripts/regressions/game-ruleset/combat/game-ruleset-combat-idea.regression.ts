@@ -2,7 +2,9 @@
 // and nothing is spent until it is taken.
 import assert from "node:assert/strict";
 import {
+  applyRulesetCombatChoice,
   createRulesetEncounter,
+  rulesetEncounterSummary,
   RULESET_IDEA_ID,
   rulesetCanBeScared,
   rulesetCombatOptions,
@@ -103,6 +105,63 @@ assert.equal(rulesetIdeaAction(definition, unchecked, { label: "Shout" }, `${RUL
 // 2026-12-27: two braced shots became a wrestling match nobody was near enough for).
 const aimed = makes({ label: "Fire a braced shot", attack: own.id, attacker: check!.id, defender: check!.id })!;
 assert.deepEqual([aimed.kind, aimed.toHit, aimed.applies], ["attack", own.toHit, own.applies]);
+
+// Snatching a thing away (a D&D playtest, 2026-12-27: a villain's spell book could not be taken): a weapon of theirs
+// lies at the taker's feet and swings no more, anything else is told to the story, and the menu says what is rolled.
+for (const [thing, down] of [
+  ["his old longsword", 1],
+  ["the spell book", 0],
+] as const) {
+  const taking = createRulesetEncounter({
+    definition,
+    seed: 4,
+    roller: () => 10,
+    combatants: [
+      { id: "brenna", name: "Brenna", side: "party", build },
+      {
+        id: "guard",
+        name: "Guard",
+        side: "enemy",
+        block: {
+          health: 20,
+          defense: 12,
+          initiativeModifier: 1,
+          checks: { [check!.id]: -30 },
+          actions: [{ id: "sword", name: "Longsword", budget: "action", toHit: 3, damage: { dice: "1d8" } }],
+        },
+      },
+    ] as never,
+  });
+  taking.turn = taking.order.indexOf("brenna");
+  const grab = rulesetTakeIdea(taking, "brenna", (actor, id) =>
+    rulesetIdeaAction(
+      definition,
+      actor,
+      { label: "Snatch it", attacker: check!.id, defender: check!.id, take: thing },
+      id,
+    ),
+  )!;
+  assert.equal(grab.kind, "contest");
+  const choice = rulesetCombatOptions(definition, taking, "brenna").find((one) => one.id === grab.id)!;
+  assert.deepEqual(choice.tries, { rolls: check!.label, against: check!.label, snatches: thing });
+  const step = applyRulesetCombatChoice(
+    definition,
+    taking,
+    { actorId: "brenna", optionId: grab.id, targetIds: ["guard"] },
+    () => 10,
+  );
+  const event = step.events.find((one) => one.type === "takenAway");
+  assert.ok(event, JSON.stringify(step.events));
+  assert.equal(step.state.combatants.find((one) => one.id === "guard")!.dropped?.length ?? 0, down);
+  assert.deepEqual(rulesetEncounterSummary(definition, step.state).snatched, [
+    { by: "Brenna", from: "Guard", thing: down ? "Longsword" : thing },
+  ]);
+}
+assert.equal(
+  rulesetIdeaAction(definition, unchecked, { label: "Snatch it", take: "the key" }, `${RULESET_IDEA_ID}1`)!.damage,
+  undefined,
+  "without checks it is a blow that takes the thing and hurts nobody",
+);
 
 // Help for a friend: only who needs it is offered, and only what helps them is made.
 const aided = createRulesetEncounter({

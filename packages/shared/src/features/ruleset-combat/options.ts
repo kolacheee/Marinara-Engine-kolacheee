@@ -35,6 +35,7 @@ import {
   type RulesetSheetOp,
 } from "../rulesets/live-state.js";
 import {
+  RULESET_IDEA_ID,
   RULESET_PICK_UP_OPTION_PREFIX,
   RULESET_AVERT_OPTION_PREFIX,
   RULESET_SLIP_OPTION_PREFIX,
@@ -4756,6 +4757,7 @@ function optionFrom(
           },
         }
       : {}),
+    ...(action.id.startsWith(RULESET_IDEA_ID) ? { tries: rulesetTries(definition, state, actor, action) } : {}),
     ...(rulesetFreeStrike(actor, action) ? { strikes: actor.strikesLeft } : {}),
     ...(action.heal ? { heals: true } : {}),
     ...(action.concentration ? { concentration: true as const } : {}),
@@ -6440,6 +6442,44 @@ function compelled(
     if (lent !== undefined) return rules.every((rule) => rule.actions && rule.condition === lent);
     return false;
   });
+}
+
+/** What an action a player described rolls and does, for them to judge it by before they take it. */
+function rulesetTries(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  action: RulesetCombatAction,
+): NonNullable<RulesetCombatOption["tries"]> {
+  const { contest } = action;
+  const named = (ids: readonly string[] | undefined) =>
+    (ids ?? []).map((id) => definition.combat?.checks?.find((one) => one.id === id)?.label ?? id).join(" / ");
+  const conditions = [
+    ...(contest?.applies ?? []).map((one) => ({ id: one.condition, rounds: one.rounds })),
+    ...(action.applies ?? []).map((one) => ({
+      id: one.condition,
+      rounds: typeof one.duration === "object" && "rounds" in one.duration ? one.duration.rounds : undefined,
+    })),
+  ].map((one) => ({
+    label: definition.sheet.live.conditions.find((each) => each.id === one.id)?.label ?? one.id,
+    ...(typeof one.rounds === "number" ? { rounds: one.rounds } : {}),
+  }));
+  const dealt = contest?.damage;
+  return {
+    ...(contest
+      ? {
+          rolls: named([rulesetContestCheck(actor, contest, "attacker").check]),
+          ...(contest.defender.length ? { against: named(contest.defender) } : {}),
+        }
+      : {}),
+    ...(dealt
+      ? { damage: { amount: dealt.dice ?? `${dealt.flat ?? 0}`, ...(dealt.type ? { type: dealt.type } : {}) } }
+      : {}),
+    ...(conditions.length ? { conditions } : {}),
+    ...(contest?.push && positioned(state) ? { push: contest.push } : {}),
+    ...(action.snatches ? { snatches: action.snatches } : {}),
+    ...(contest?.routs ? { scares: true as const } : {}),
+  };
 }
 
 /** Picking up what they dropped (1.266), from where it fell or beside it: once a turn for nothing,

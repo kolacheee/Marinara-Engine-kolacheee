@@ -47,6 +47,8 @@ export interface RulesetBoardCell {
   height: number;
   /** Off the map: beyond the board's outline, drawn as nothing. */
   outside?: true;
+  /** On the road that crosses the board: drawn only. */
+  road?: true;
   /** Who is standing here, defeated or not: on every cell they fill (1.194). */
   occupant?: DirectedRulesetCombatant;
   /** The cell their token is drawn from, the top-left one they fill (1.194). */
@@ -352,6 +354,7 @@ export function rulesetBoardCells(view: DirectedRulesetView, step: RulesetMenuSt
         solid: TERRAIN_DATA[terrain]?.impassable === true || ((grid.walls?.[key] ?? 0) & 1) === 1,
         height: grid.elevation?.[y]?.[x] ?? 0,
         ...(grid.outside?.[y]?.[x] ? { outside: true as const } : {}),
+        ...(grid.road && y >= grid.road.y && y < grid.road.y + grid.road.rows ? { road: true as const } : {}),
         ...(occupant ? { occupant } : {}),
         ...(occupant && occupant.x === x && occupant.y === y ? { anchor: true as const } : {}),
         ...(reach.has(key) ? { reach: reach.get(key)! } : {}),

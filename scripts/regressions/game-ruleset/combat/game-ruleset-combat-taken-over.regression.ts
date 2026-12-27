@@ -8,7 +8,9 @@
 import assert from "node:assert/strict";
 import {
   createRulesetEncounter,
+  recoverRulesetAmmo,
   rulesetArmAsTold,
+  rulesetRangeAsNamed,
   rulesetSheetBuildSchema,
   rulesetToldArm,
   type RulesetCombatant,
@@ -70,4 +72,32 @@ assert.ok(labels("Second gunman").includes("Pistol") && !labels("Second gunman")
 const torch = armed("Torchman").find((action) => action.label === "Torch")!;
 assert.equal(torch.damage!.type, "fire");
 assert.equal(torch.damage!.count, 2, "a torch is no club");
+// ── A made-up gun is fired from afar, by its name ──
+const shoots = (label: string) => {
+  const foe = fighter(definition);
+  const blow = foe.actions.find((action) => action.label === "Baseball bat")!;
+  blow.label = label;
+  delete blow.range;
+  blow.reach = 1;
+  rulesetRangeAsNamed(definition, {}, foe);
+  return blow;
+};
+assert.ok(shoots("Nail Gun Burst").range && shoots("Nail Gun Burst").reach === undefined);
+assert.ok(shoots("Carbine Burst").range!.normal > shoots("Sidearm Fire").range!.normal);
+for (const held of ["Rifle butt", "Pistol whip", "Shock Baton", "Cutting Arm"]) assert.ok(!shoots(held).range, held);
+
+// ── A won fight leaves the party time to load again ──
+{
+  const ada = fighter(definition);
+  const gun = ada.actions.find((action) => action.label === "Pistol")!;
+  gun.clip = { item: 0, max: 5 };
+  ada.actions.push({ id: "reload:0", kind: "reload", label: "Pistol", budget: "action", clip: gun.clip } as never);
+  ada.loaded = { 0: 1 };
+  const events = recoverRulesetAmmo({ combatants: [ada] } as never);
+  assert.equal(ada.loaded[0], 5);
+  assert.equal(events[0]?.type, "reload");
+  ada.loaded = { 0: 1 };
+  recoverRulesetAmmo({ combatants: [{ ...ada, side: "enemy" }] } as never);
+  assert.equal(ada.loaded[0], 1);
+}
 console.log("Taken over, always and told weapons regressions passed.");

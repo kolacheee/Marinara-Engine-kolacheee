@@ -205,8 +205,21 @@ export function rulesetBudgetStandIns<
       let few = group.length - 1;
       while (few > 1 && swap(few, creature.tier) > allowed) few--;
       if (few > 1) {
-        const bossFirst = [...group].sort((a, b) => Number(!!enemies[b]!.boss) - Number(!!enemies[a]!.boss));
-        const stay = new Set(bossFirst.slice(0, few));
+        // The boss first, then whoever has a name of their own, then the band's followers: a cut once sent the
+        // named leader home and kept a nameless rider (Sonnet D&D playtest, 2026-12-27).
+        const stem = (at: number) =>
+          enemies[at]!.name.toLowerCase()
+            .replace(/[\s#]+(?:\d+|\p{L})$/u, "")
+            .trim();
+        const label = own.entry.label.toLowerCase();
+        const matters = (at: number) =>
+          enemies[at]!.boss
+            ? 2
+            : stem(at) !== label && !group.some((other) => other !== at && stem(other) === stem(at))
+              ? 1
+              : 0;
+        const first = [...group].sort((a, b) => matters(b) - matters(a));
+        const stay = new Set(first.slice(0, few));
         for (const at of group) if (stay.has(at)) keepAs(at);
         const out = group.filter((at) => !stay.has(at)).map((at) => enemies[at]!.name);
         lines.push(

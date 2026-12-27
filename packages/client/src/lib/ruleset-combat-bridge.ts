@@ -158,6 +158,10 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
   }
   // What the fight broke (1.316): the story goes on with it broken.
   if (summary.broken?.length) lines.push(`Broken: ${summary.broken.join("; ")}`);
+  if (summary.snatched?.length)
+    lines.push(
+      `Taken in the fight: ${summary.snatched.map((one) => `${one.thing} from ${one.from} by ${one.by}`).join("; ")}. ${summary.snatched.length === 1 ? "It is" : "They are"} no longer with the one it was taken from.`,
+    );
   lines.push(
     `Sheets: the ${definition.name} sheets were kept up to date while the fight ran, so every cost is already paid. Do not change those numbers again.`,
   );

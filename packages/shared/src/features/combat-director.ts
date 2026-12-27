@@ -514,6 +514,8 @@ export interface DirectedRulesetView {
     ground?: Record<string, { growth?: true; season?: string }>;
     /** Cells off the map, outside[y][x]: drawn as nothing. Absent on a box. */
     outside?: boolean[][];
+    /** The rows a road runs along: drawn only. */
+    road?: { y: number; rows: number };
     /** Laid out in hexes (1.893): odd rows drawn half a cell to the right. */
     hex?: true;
     distance: { label: string; perCell: number };

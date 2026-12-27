@@ -66,6 +66,7 @@ import {
   recoverRulesetAmmo,
   rulesetActionDropped,
   rulesetActionItemIndex,
+  rulesetThingNamed,
   rulesetThingsToDrop,
   reloadRulesetClip,
   rulesetItemOn,
@@ -11503,6 +11504,7 @@ function resolveContest(
     target.routed = true;
     ctx.events.push({ type: "morale", actorId: target.id, trigger: "scared", outcome: "flee" });
   }
+  if (action.snatches) snatch(ctx, actor, action, target);
   // Whom it hurt, for the moment that asks about it.
   return result.damage && contestDamage(ctx, actor, action, target, result.damage) > 0 ? target : undefined;
 }
@@ -17182,11 +17184,59 @@ function resolveAction(
   }
   // Gone once the rest is done (1.276).
   if (!result && action.teleport && ctx.teleport) teleport(ctx, actor, action);
+  if (!result && action.snatches && struck(ctx, actor, action, targets[0])) snatch(ctx, actor, action, targets[0]!);
   // Finished, rather than held for an answer to one of its rolls (1.180).
   if (!result) holderActed(ctx, actor, action, before, { targets, from: reachedFrom });
   if (!result && action.endsCondition) endOwnCondition(ctx, actor, action.endsCondition);
   if (!result && !held) letGoOfNothing(ctx, actor, action);
   return result;
+}
+
+/** Whether the last roll of this blow at them was a hit. */
+function struck(
+  ctx: RulesetCombatContext,
+  actor: RulesetCombatant,
+  action: RulesetCombatAction,
+  target: RulesetCombatant | undefined,
+): boolean {
+  const last = [...ctx.events]
+    .reverse()
+    .find(
+      (event) =>
+        event.type === "attack" &&
+        event.actorId === actor.id &&
+        event.targetId === target?.id &&
+        event.optionId === action.id,
+    );
+  return last?.type === "attack" && (last.outcome === "hit" || last.outcome === "critical");
+}
+
+/** What a player's described try takes from its target: a weapon or a shield of theirs lies at the taker's feet, and
+ *  anything else is kept for the story. */
+function snatch(
+  ctx: RulesetCombatContext,
+  actor: RulesetCombatant,
+  action: RulesetCombatAction,
+  target: RulesetCombatant,
+): void {
+  const words = action.snatches!;
+  const thing = rulesetThingNamed(target, words);
+  if (thing) {
+    const at = rulesetPositionOf(actor);
+    target.dropped = [
+      ...(target.dropped ?? []),
+      { ...thing, ...(at ? { at: { x: at.x, y: at.y } } : {}), pickUp: action.budget },
+    ];
+  }
+  const label = thing?.label ?? words;
+  (ctx.state.snatched ??= []).push({ by: actor.name, from: target.name, thing: label });
+  ctx.events.push({
+    type: "takenAway",
+    actorId: actor.id,
+    targetId: target.id,
+    label: action.label,
+    labels: [label],
+  });
 }
 
 /** A concentration spell whose only work is the conditions it puts on others, which landed on
@@ -22197,5 +22247,6 @@ export function rulesetEncounterSummary(
         };
       }),
     ...(state.board?.broken?.length ? { broken: [...state.board.broken] } : {}),
+    ...(state.snatched?.length ? { snatched: structuredClone(state.snatched) } : {}),
   };
 }
