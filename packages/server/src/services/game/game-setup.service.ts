@@ -49,6 +49,7 @@ import {
   worldHomesPendingFromMetadata,
   gameDungeonMapInRoom,
   worldBriefOfKit,
+  worldPremiseAsked,
   type WorldBrief,
   worldWarUnwanted,
 } from "@marinara-engine/shared";
@@ -748,7 +749,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       setup.worldKit && !madeWorld && !sentSnapshot && !gameStory
         ? worldStartAsked(
             setup.worldKit,
-            worldBriefOfKit(setup.worldKit, brief),
+            worldPremiseAsked(setup.worldKit, worldBriefOfKit(setup.worldKit, brief), setup.setting ?? "", preferences),
             [setup.setting, setup.playerGoals, preferences].filter(Boolean).join("\n"),
           )
         : brief;

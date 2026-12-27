@@ -62,6 +62,27 @@ export function worldStartAsked<Brief extends Pick<WorldBrief, "places"> & { sta
   return kind && !named.length && !below.length ? { ...brief, startBelow: kind } : brief;
 }
 
+/** The brief with the player's own story for its present day, where that is still the kit's summary: what they wrote as
+ *  the setting, else a story told under Preferences. A few words ("dark fantasy", "much dialogue, no permadeath") tell
+ *  none. */
+export function worldPremiseAsked<Brief extends { premise: string }>(
+  kit: { summary: string },
+  brief: Brief,
+  setting: string,
+  preferences = "",
+): Brief {
+  if (brief.premise !== kit.summary) return brief;
+  const story = [
+    [setting, 9],
+    [preferences, 20],
+  ] as const;
+  const told = story
+    .map(([text, words]) => [text.trim().replace(/\s+/gu, " "), words] as const)
+    .find(([text, words]) => text !== kit.summary && text.split(" ").length >= words)?.[0];
+  if (!told) return brief;
+  return { ...brief, premise: told.length > 600 ? told.slice(0, 600).replace(/\s+\S*$/u, "") : told };
+}
+
 /** The brief with this kit's own summary where its premise is still another kit's: the setting was changed after the
  *  draft was begun, and a wasteland kept "Kingdoms and provinces, walled towns" for its present day. */
 export function worldBriefOfKit<Brief extends { premise: string }>(

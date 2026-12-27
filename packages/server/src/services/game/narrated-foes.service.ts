@@ -714,7 +714,12 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
           one.health
             ? `, health ${one.health.value < one.health.max ? `${one.health.value} of ` : ""}${one.health.max}`
             : ""
-        }: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.`,
+        }: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.${
+          // (three bandits all did the same to the same hero, Sonnet D&D playtest, 2026-12-27)
+          one.count && one.count > 1 && one.moves.length > 1
+            ? ` ${Array.from({ length: Math.min(THROWN, one.count) }, (_, copy) => `#${copy + 1} does ${(copy % 2) + 1}`).join(", ")}, unless the story says otherwise.`
+            : ""
+        }`,
     ),
     ...(likely.some((one) => one.moves.some((move) => move.includes("[dice thrown: ")))
       ? [

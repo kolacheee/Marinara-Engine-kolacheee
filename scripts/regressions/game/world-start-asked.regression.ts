@@ -9,6 +9,7 @@ import {
   readToldLedger,
   withWorldHolds,
   worldBriefOfKit,
+  worldPremiseAsked,
   worldPresent,
   worldStartAsked,
   type GameWorld,
@@ -72,6 +73,15 @@ assert.equal(startOf(worldOf(briefOf([]))).hold, undefined);
 // a premise left over from another setting
 const fantasy = WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!;
 assert.equal(worldBriefOfKit(kit, { premise: fantasy.summary }).premise, kit.summary);
+// The player's own story is the present day, from the setting or from Preferences (Sonnet D&D playtest, 2026-12-27).
+{
+  const story = "A burned caravan lies beside the mile-shrine on the road to Stonereach.";
+  const own = { premise: kit.summary };
+  assert.equal(worldPremiseAsked(kit, own, story).premise, story);
+  assert.equal(worldPremiseAsked(kit, own, "A wasteland", `${story} ${story}`).premise, `${story} ${story}`);
+  assert.equal(worldPremiseAsked(kit, own, "A wasteland", "Much dialogue, no permadeath, please."), own);
+  assert.equal(worldPremiseAsked(kit, { premise: "Water is short." }, story).premise, "Water is short.");
+}
 assert.equal(worldBriefOfKit(kit, { premise: "Water is short." }).premise, "Water is short.");
 
 // the room is theirs from the first day, with what is expected for it

@@ -1576,6 +1576,9 @@ function GameSetupWizardInner({
           : {}),
       }
     : null;
+  // A story written under Preferences reaches the world too (its world was the setting's own, Sonnet D&D playtest,
+  // 2026-12-27).
+  const worldWishes = [playerGoals, preferences].filter(Boolean).join("\n").slice(0, 2000) || undefined;
   const illustratorEnabled = enableAgents && illustratorInstalled && enableSpriteGeneration;
   const musicDjEnabled = enableAgents && musicDjInstalled && enableSpotifyDj;
   const lorebookKeeperEnabled = enableAgents && lorebookKeeperInstalled && enableLorebookKeeper;
@@ -3025,7 +3028,7 @@ function GameSetupWizardInner({
               draft={worldDraft}
               onChange={setWorldDraft}
               lorebooks={lorebooks}
-              request={worldWriteRequest && { ...worldWriteRequest, playerGoals: playerGoals || undefined }}
+              request={worldWriteRequest && { ...worldWriteRequest, playerGoals: worldWishes }}
             />
           )}
           {startCompanions}
@@ -5025,7 +5028,7 @@ function GameSetupWizardInner({
           draft={worldDraft}
           onChange={setWorldDraft}
           lorebooks={lorebooks}
-          request={worldWriteRequest && { ...worldWriteRequest, playerGoals: playerGoals || undefined }}
+          request={worldWriteRequest && { ...worldWriteRequest, playerGoals: worldWishes }}
         />
       )}
       <OvRow
