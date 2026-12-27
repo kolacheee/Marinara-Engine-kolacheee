@@ -1581,9 +1581,9 @@ export function createOverworld(db: DB) {
     if (!to && !wild && !entered) {
       // Out in the land already: the party stays on its spot, and the spot takes the name of where it now is.
       if (at && meta.gameWorldAt && !worldAddedPlace(world, present, placeName))
-        await createChatsStorage(db).patchMetadata(chatId, (fresh) =>
-          fresh.gameWorldAt ? { gameWorldAt: { ...(fresh.gameWorldAt as object), place: placeName } } : {},
-        );
+        await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+          gameWorldAt: fresh.gameWorldAt ? { ...(fresh.gameWorldAt as object), place: placeName } : null,
+        }));
       return;
     }
     // (the town's own streets stay on the screen otherwise, though the story has left them)

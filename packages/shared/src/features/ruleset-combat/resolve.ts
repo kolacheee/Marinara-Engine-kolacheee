@@ -8716,7 +8716,8 @@ function markUsedOn(
   const key = rulesetUsedOnKey(action);
   const marks = targets.flatMap((target) => rulesetUsedOnMarks(state, target));
   const names = [...new Set([...rulesetUsedOn(actor, action), ...marks])].slice(-60);
-  if (actor.sheet) actor.sheet.live = { ...actor.sheet.live, usedOn: { ...actor.sheet.live.usedOn, [key]: names } };
+  if (actor.sheet && action.oncePerTarget.until)
+    actor.sheet.live = { ...actor.sheet.live, usedOn: { ...actor.sheet.live.usedOn, [key]: names } };
   else actor.usedOn = { ...actor.usedOn, [key]: names };
 }
 

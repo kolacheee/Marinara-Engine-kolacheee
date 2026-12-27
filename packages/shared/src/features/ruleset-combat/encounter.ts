@@ -6731,6 +6731,8 @@ function contestActions(
         ? { reach: rulesetInCells(contest.reach, perCell) }
         : {}),
       ...(strikes > 0 ? { strikes } : {}),
+      // Until no rest at all: for this fight.
+      ...(contest.oncePerTarget ? { oncePerTarget: { until: "" } } : {}),
       contest: {
         id: contest.id,
         ...(contest.strike ? { strike: true as const } : {}),

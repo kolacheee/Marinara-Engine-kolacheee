@@ -16589,6 +16589,9 @@ const combatContestBaseSchema = z
     targetHolds: sheetId.optional(),
     /** Offered only on a target that is dying and not yet stable (Capability API 1.193). */
     targetDying: z.literal(true).optional(),
+    /** Not tried by the same character on the same target again in this fight, won or lost (Capability API 1.900): 2e's
+     *  Demoralize, after which the target is immune to it for ten minutes. */
+    oncePerTarget: z.literal(true).optional(),
     /** With `targetHolds`, offered only where the actor put that condition on the target (Capability
      *  API 1.553): 5e's Grappler's pin, on "a creature grappled by you". */
     targetHeldBySelf: z.literal(true).optional(),

@@ -469,8 +469,7 @@ function shadedLight(
       (!source.only || source.only.has(`${cell.x},${cell.y}`)) &&
       source.cells.some(
         (from) =>
-          rulesetCellDistance(from, cell, isHexGrid(grid)) <= source.edge &&
-          rulesetLineOfSight(grid, from, cell),
+          rulesetCellDistance(from, cell, isHexGrid(grid)) <= source.edge && rulesetLineOfSight(grid, from, cell),
       ),
   );
   return shaded ? "dim" : light;

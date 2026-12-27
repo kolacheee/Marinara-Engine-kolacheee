@@ -9189,6 +9189,13 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const contests900 = plainRecord(plainRecord(ruleset)?.combat)?.contests;
+  if (
+    !declaresApi(900) &&
+    Array.isArray(contests900) &&
+    contests900.some((contest) => plainRecord(contest)?.oncePerTarget !== undefined)
+  )
+    return 'A ruleset with a contest tried only once on each target ("oncePerTarget" on a contest) requires schemaVersion 2 and capabilityApi 1.900 or newer';
   if (!declaresApi(899) && plainRecord(plainRecord(ruleset)?.combat)?.mends !== undefined)
     return 'A ruleset whose wounds close by themselves in a fight ("combat.mends") requires schemaVersion 2 and capabilityApi 1.899 or newer';
   const conditions898 = plainRecord(plainRecord(ruleset)?.combat)?.conditions;

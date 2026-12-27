@@ -2756,7 +2756,8 @@ export function rulesetUsedOn(
 ): string[] {
   if (!action.oncePerTarget) return [];
   const key = rulesetUsedOnKey(action);
-  return (actor.sheet ? actor.sheet.live.usedOn?.[key] : actor.usedOn?.[key]) ?? [];
+  // A contest tried once a fight (1.900) names no rest, so no sheet keeps it.
+  return (actor.sheet && action.oncePerTarget.until ? actor.sheet.live.usedOn?.[key] : actor.usedOn?.[key]) ?? [];
 }
 
 /** The key a creature's action spares by (1.674): its `shared` source, or its maker's name and the

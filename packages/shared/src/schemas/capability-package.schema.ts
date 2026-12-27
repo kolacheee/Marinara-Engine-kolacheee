@@ -1929,7 +1929,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.898: a condition's `behavior.takenOver` has the Engine play a party member while they hold it, and
 //        `combat.abilities[].always` gives every sheet's fight some of the ruleset's entries.
 // 1.899: `combat.mends` closes wounds by itself as each turn of a fighter starts.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 899 } as const);
+// 1.900: a contest's `oncePerTarget` lets each fighter try it only once on the same target in a fight.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 900 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
