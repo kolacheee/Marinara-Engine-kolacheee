@@ -8,6 +8,7 @@ import {
   readGameDungeonTags,
   readToldFoes,
   toldFoeCreature,
+  toldAbsent,
   toldFoeEnemies,
   toldFoeLine,
   toldFoesAre,
@@ -50,6 +51,10 @@ assert.deepEqual(
 );
 assert.equal(new Set(enemies.map((one) => one.id).filter(Boolean)).size, 2, "no id twice");
 assert.equal(toldFoeEnemies([], [raider]).length, 1, "nobody named: as written");
+// Who the page says cannot be in it, by the whole name or the first.
+const absent = toldAbsent("He is still in the trunk. [foes: Vance][absent: Marcus Vale; rosa]\n[state: combat]");
+assert.deepEqual(["Marcus", "Marcus Vale", "Rosa", "Rosalind", "Vance"].map(absent), [true, true, true, false, false]);
+assert.equal(toldAbsent(undefined)("Marcus"), false);
 // Two of a kind told apart are the two written, with nobody added.
 const ghouls = toldFoeEnemies(readToldFoes("[foes: Thick-necked ghoul with a tire iron; Bald ghoul]"), [
   { id: "g1", name: "Bald ghoul", creature: "Ghoul" },

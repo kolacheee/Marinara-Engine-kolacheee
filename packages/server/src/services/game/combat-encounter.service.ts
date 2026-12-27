@@ -26,6 +26,7 @@ import {
   worldSceneForPlace,
   normalizeGameDifficulty,
   tacticalBattlefieldSetupSchema,
+  toldAbsent,
   toldFoeEnemies,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
@@ -629,6 +630,15 @@ export function createCombatEncounters(db: DB) {
         combatState.party = (combatState.party as Array<{ name?: string }>).filter((p) =>
           isActiveGameFighter(chatMeta!, p.name ?? ""),
         );
+        // A companion the page that began the fight has somewhere else sits it out; never the player's own character.
+        const absent = toldAbsent(
+          [...chatMessages].reverse().find((one: { role?: unknown }) => one.role === "assistant")?.content as
+            string | undefined,
+        );
+        const there = (combatState.party as Array<{ name?: string }>).filter(
+          (p) => p.name?.trim().toLowerCase() === personaName.trim().toLowerCase() || !absent(p.name ?? ""),
+        );
+        if (there.length) combatState.party = there;
       }
       // Each party member fights with their own temperament, kept from fight to fight; one whose card has none yet keeps the one this fight read for them from now on.
       const keptTemperaments = keepPartyTemperaments(

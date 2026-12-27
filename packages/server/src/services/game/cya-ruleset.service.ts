@@ -12,6 +12,7 @@ import {
   type CyaRulesetFoe,
   type CyaState,
   type RulesetLiveStates,
+  toldAbsent,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -40,7 +41,14 @@ async function sheetsOf(game: CyaGame) {
   const context = await loadGameRulesetSheetContext(game.db, game.chatId);
   if (!context) throw new CyaRefused("This game's ruleset is not available, so the fight could not start.");
   const away = new Set((context.away ?? []).map(nameKey));
-  return { ...context, cards: context.cards.filter((card) => !away.has(nameKey(card.name))) };
+  const absent = toldAbsent(storyPage(game));
+  const player = nameKey(context.playerName ?? "");
+  return {
+    ...context,
+    cards: context.cards.filter(
+      (card) => !away.has(nameKey(card.name)) && (nameKey(card.name) === player || !absent(card.name)),
+    ),
+  };
 }
 
 async function livesOf(db: DB, chatId: string) {

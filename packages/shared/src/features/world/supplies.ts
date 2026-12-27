@@ -525,9 +525,12 @@ export function worldSupplyTick(
       if (!supply.start || (supply.per === "vehicle" ? !fuel.includes(supply) : !first)) continue;
       const n = supply.start * (supply.per === "member" ? members : 1);
       const name = supply.stock ?? supply.names.at(-1)!;
-      if (count(name) >= n) continue;
-      add.push({ name, count: n - count(name) });
-      have.set(name, n);
+      // What their own kits hold of it counts, by whatever name: ten torches and a week's rations from the rulebook came
+      // on top of 18 oil and 14 rations, 60 pounds of it (Sonnet D&D and Old-School playtests, 2026-12-27).
+      const own = [...new Set([...supply.names, name])].reduce((sum, each) => sum + count(each), 0);
+      if (own >= n) continue;
+      add.push({ name, count: n - own });
+      have.set(name, count(name) + n - own);
     }
     if (add.length) lines.push(`set out with ${add.map((each) => `${each.count} × ${each.name}`).join(", ")}`);
   }

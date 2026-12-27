@@ -75,6 +75,7 @@ export const GM_VERB_TABLE_MAX_BYTES = 64 * 1024;
  *  strips them is a literal pattern in `utils/dice-branch.ts`; no name set on either side
  *  reaches `[on success]` or `[/branch]` at all. */
 export const RESERVED_GM_TAG_NAMES = Object.freeze([
+  "absent",
   "action",
   "ambient",
   "bg",

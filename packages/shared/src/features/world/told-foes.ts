@@ -59,6 +59,27 @@ export function readToldFoes(text: string): ToldFoe[] {
   return readToldFoeList(text.slice(open + 6, close));
 }
 
+/**
+ * Whether the story's page says a companion cannot be in the fight it begins (`[absent: Marcus; Rosa]`): locked in a
+ * trunk, at the doctor's, gone ahead. (Sonnet GURPS and V20 playtests, 2026-12-27: both of them fought.)
+ */
+export function toldAbsent(page: string | undefined): (name: string) => boolean {
+  const said = /\[absent:([^\]]{1,300})\]/iu.exec(page ?? "")?.[1] ?? "";
+  const named = said
+    .split(/[;,]/u)
+    .map((one) =>
+      one
+        .replace(/["\s]+/gu, " ")
+        .trim()
+        .toLowerCase(),
+    )
+    .filter(Boolean);
+  return (name) => {
+    const full = name.trim().toLowerCase();
+    return named.some((one) => one === full || full.split(/\s+/u)[0] === one || one.split(/\s+/u)[0] === full);
+  };
+}
+
 /** "3 raiders; Vance the Red", split by semicolons, else by commas. */
 export function readToldFoeList(list: string): ToldFoe[] {
   const body = list.slice(0, 400);

@@ -38,6 +38,7 @@ import {
   type MarinaraFighter,
   type MarinaraFoeBrief,
   type GameInventoryStack,
+  toldAbsent,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
@@ -285,7 +286,10 @@ async function partyOf(game: CyaGame) {
       !sitting.has(buildPartyNpcId(card.name)),
   );
   const player = await gameHomePlayerName(db, chatId);
-  const members = cards.map((card, at) => ({ id: `party${at + 1}`, name: card.name }));
+  const absent = toldAbsent(game.messages.find((one) => one.id === game.anchor)?.content);
+  const members = cards
+    .map((card, at) => ({ id: `party${at + 1}`, name: card.name }))
+    .filter((one) => nameKey(one.name) === nameKey(player ?? "") || !absent(one.name));
   if (player && !cards.some((card) => nameKey(card.name) === nameKey(player)))
     members.unshift({ id: "persona:player", name: player });
   return { members, player };
