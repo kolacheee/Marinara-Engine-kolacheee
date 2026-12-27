@@ -547,10 +547,13 @@ export function rulesetStyleForecastText(
  *  them out of sight or reach): offered greyed out, never opening a pay step that leads nowhere. */
 /** Why an option is greyed for want of somebody to aim it at, as a translation key. */
 export function rulesetUnaimableKey(option: DirectedRulesetOption): string {
+  if (option.futile) return "game.combat.ruleset.menu.fullHealth";
   return option.besideOnly ? "game.combat.ruleset.menu.noFoeBeside" : "game.combat.ruleset.menu.nobodyToAim";
 }
 
 export function rulesetOptionUnaimable(option: DirectedRulesetOption): boolean {
+  // Healing with nothing to heal.
+  if (option.futile) return true;
   // A standard action given to somebody (Help) with nobody it may be given to.
   if (option.kind === "standard" && option.targets.side !== "self")
     return option.targets.count > 0 && option.targetIds.length === 0;

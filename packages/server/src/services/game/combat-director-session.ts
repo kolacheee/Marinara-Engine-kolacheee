@@ -25,6 +25,8 @@ import {
   rulesetCombatStanding,
   rulesetIdeaAction,
   rulesetTakeIdea,
+  rulesetCombatOptions,
+  rulesetOptionTargets,
   gameWorldElementSet,
   worldElementSetSchema,
   WORLD_DEFAULT_BATTLEFIELDS,
@@ -185,6 +187,14 @@ const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(
   row ? readPersonaFields(row) : null;
 
 /** Where a chat keeps who plays each of its party in a fight (the player or the Engine). */
+/** Why nothing came of what a player described in a fight. */
+const IDEA_REFUSALS = {
+  failed: "The game could not turn that into an action. Describe it differently.",
+  cannot_act: "This character cannot act right now.",
+  no_time: "This character has nothing left this turn to try that with.",
+  nobody: "Nobody on your side needs that kind of help right now.",
+} as const;
+
 const COMBAT_CONTROLLERS_KEY = "combatControllers";
 
 /** Where a chat keeps the standing orders the player gave each companion, for its next fights too
@@ -1901,13 +1911,9 @@ export function createCombatDirectorSessions(
   };
 
   type CommandAnswer = { code: 200 | 400; body: Record<string, unknown> };
-  const ideaRefused = (why: "cannot_act" | "failed" | "no", error?: string) => ({
+  const ideaRefused = (why: keyof typeof IDEA_REFUSALS | "no", error?: string) => ({
     ok: false as const,
-    error:
-      error ??
-      (why === "failed"
-        ? "The game could not turn that into an action. Describe it differently."
-        : "This character cannot act right now."),
+    error: error ?? IDEA_REFUSALS[why === "no" ? "failed" : why],
     code: why === "no" ? "ruleset_combat_idea" : `ruleset_combat_idea_${why}`,
   });
   /** Why a fighter can try nothing of their own now, or null where they can. */
@@ -1971,6 +1977,18 @@ export function createCombatDirectorSessions(
         rulesetIdeaAction(ruleset, actor, answer, id),
       );
       if (!made) return { refusal: ideaRefused("failed") };
+      // Part of the turn said already (blood spent for strength), the menu is read off a copy of its maker: an idea was
+      // taken and never shown (Sonnet V20 playtest, 2026-12-27).
+      const fight = current.state.rulesetFight!;
+      const said = fight.declares?.so?.actor;
+      if (said?.id === job.unitId)
+        rulesetTakeIdea({ ...fight.encounter, combatants: [said] }, job.unitId, () => structuredClone(made));
+      // Help for nobody who needs it, or nothing the turn has left to do it with, is said rather than left unseen.
+      const menu = rulesetMenuEncounter(ruleset, fight);
+      const offered = rulesetCombatOptions(ruleset, menu, job.unitId).find((one) => one.id === made.id);
+      if (!offered) return { refusal: ideaRefused("no_time") };
+      if (made.targets.side === "ally" && !rulesetOptionTargets(ruleset, menu, job.unitId, offered).length)
+        return { refusal: ideaRefused("nobody") };
       current.state.requests = [...current.state.requests, input.requestId].slice(-256);
       return await saveLettingGo(current.row.id, input.chatId, current.state, session, ruleset);
     });

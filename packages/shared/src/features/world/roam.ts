@@ -105,13 +105,15 @@ const cellOf = (grid: WorldRoamGrid, at: WorldPoint) => {
 /** The open country a place is told as, when the world lists none of its name: "The road to the Old Abbey", "Leaf-Fall
  *  camp in the deep wood". A street called a road is no such place. */
 const OUT_THERE =
-  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness)$/iu;
+  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside)$/iu;
 const LAND_WORDS: ReadonlyArray<[RegExp, RegExp]> = [
   [/wood|forest|jungle|thicket/iu, /forest|jungle/u],
   [/marsh|swamp|bog|fen/iu, /marsh|swamp/u],
   [/hill|mountain/iu, /hill|mountain/u],
   [/dune|desert/iu, /desert/u],
   [/moor|heath/iu, /hill|scrub|grass/u],
+  [/scrub|brush|bush|outback|badlands/iu, /scrub|badland|hill/u],
+  [/plain|prairie|steppe|savanna|grassland/iu, /grass|plain|steppe|savanna/u],
 ];
 
 /**

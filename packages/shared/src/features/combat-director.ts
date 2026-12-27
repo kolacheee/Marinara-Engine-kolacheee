@@ -231,6 +231,8 @@ export interface DirectedRulesetCombatant {
   conditions: Array<{ id: string; label: string; points?: number; rounds?: number; trait?: true; icons?: string[] }>;
   /** What a standard action left them doing until their next turn: dodging, hidden, disengaged or
    *  with something readied. Not conditions, so a screen names them in its own words. */
+  /** The condition that has taken them out of the player's hands this turn, by its name. */
+  outOfControl?: string;
   stances?: Array<"dodging" | "hidden" | "disengaged" | "readied" | "praying">;
   /** All active typed defenses, including exceptions (Capability API 1.132). */
   hides?: Pick<RulesetCheckSource, "resist" | "vulnerable" | "immune" | "conditionImmunities">;

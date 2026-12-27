@@ -60,6 +60,22 @@ export function StoryKey({
   );
 }
 
+/** Tells the styles where the place card ends, for the clocks and trackers under it. */
+function placeCardBottom(card: HTMLDivElement | null) {
+  const game = card?.closest<HTMLElement>('[data-chat-mode="game"]');
+  const surface = card?.closest<HTMLElement>(".gm-hud")?.offsetParent;
+  if (!card || !game || !surface) return;
+  const watch = new ResizeObserver(() => {
+    const bottom = card.getBoundingClientRect().bottom - surface.getBoundingClientRect().top;
+    game.style.setProperty("--gm-place-bottom", `${Math.round(bottom)}px`);
+  });
+  watch.observe(card);
+  return () => {
+    watch.disconnect();
+    game.style.removeProperty("--gm-place-bottom");
+  };
+}
+
 /** Top left: the place, and its quarter, weather and hour under it. */
 export function GameHudPlace({ place, weather, time }: { place?: string; weather?: string | null; time: string }) {
   const { t } = useTranslation();
@@ -71,7 +87,7 @@ export function GameHudPlace({ place, weather, time }: { place?: string; weather
   const told = weather && t(`game.combat.weather.type.${kind}`, { defaultValue: weather.replaceAll("_", " ") });
   const line = [spot ? spot.detail : told, time].filter(Boolean).join(" · ");
   return (
-    <div className="gm-window gm-place" data-component="GameHud.Place">
+    <div ref={placeCardBottom} className="gm-window gm-place" data-component="GameHud.Place">
       <b>{name}</b>
       {line ? <span>{line}</span> : null}
     </div>

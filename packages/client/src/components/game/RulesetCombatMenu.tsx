@@ -354,6 +354,7 @@ export function RulesetCombatMenu({
   const distance = view.grid?.distance ?? view.ranges?.distance;
   const nameOf = (id: string | undefined) => view.combatants.find((combatant) => combatant.id === id)?.name ?? "";
   const actorName = nameOf(view.actorId);
+  const lost = view.combatants.find((one) => one.id === view.actorId)?.outOfControl;
   // A pool by its own name where the fight sent it (the party's pools), else by its id.
   const poolOf = (id: string) =>
     view.combatants
@@ -1963,7 +1964,9 @@ export function RulesetCombatMenu({
         ) : (
           <p role="status" className="gm-muted">
             {actorName
-              ? t("game.combat.ruleset.screen.takingTurn", { name: actorName })
+              ? lost
+                ? t("game.combat.ruleset.screen.outOfControl", { name: actorName, condition: lost })
+                : t("game.combat.ruleset.screen.takingTurn", { name: actorName })
               : t("game.combat.ruleset.menu.waitingAnybody")}
           </p>
         )}

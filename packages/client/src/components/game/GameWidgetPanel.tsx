@@ -309,7 +309,7 @@ export function GameWidgetPanel({ widgets, position, chatId, constraintsRef }: G
 
   return (
     <>
-      <div className="pointer-events-auto flex flex-col gap-2">
+      <div className="pointer-events-auto flex max-h-full flex-col gap-2">
         {filtered.map((w) => (
           <WidgetCard
             key={`${chatId}:${w.id}`}
@@ -433,7 +433,7 @@ function WidgetCard({
       data-game-skip-bg-nav="true"
       className={cn(
         GAME_WIDGET_SHELL_CLASS,
-        "w-full",
+        "flex min-h-7 w-full flex-col",
         // Cut corners drop the ring's box-shadow, so the frame carries the unlocked cue.
         !locked &&
           "cursor-grab ring-1 ring-[var(--marinara-chat-chrome-focus-ring)] [--mari-chat-border:var(--marinara-chat-chrome-focus-ring)] active:cursor-grabbing",
@@ -471,7 +471,7 @@ function WidgetCard({
 
       {/* Body */}
       {!collapsed && (
-        <div className={cn(GAME_WIDGET_BODY_DIVIDER_CLASS, "px-2.5 py-2")}>
+        <div className={cn(GAME_WIDGET_BODY_DIVIDER_CLASS, "min-h-0 overflow-y-auto px-2.5 py-2")}>
           <WidgetBody widget={widget} />
         </div>
       )}

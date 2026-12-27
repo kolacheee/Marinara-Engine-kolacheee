@@ -23,7 +23,7 @@ const ARMS: ReadonlyArray<readonly [Arm, RegExp]> = [
     /^(?:kni(?:fe|ves)|(?:dagger|sword|shortsword|longsword|greatsword|machete|blade|razor|cleaver|sabre|saber|katana|scimitar|rapier|shiv|stiletto|bayonet|falchion|cutlass)(?:e?s)?)$/u,
   ],
   ["axe", /^(?:axes?|hatchets?|handaxes?|greataxes?|battleaxes?)$/u],
-  ["pole", /^(?:spear|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance)s?$/u],
+  ["pole", /^(?:spear|stake|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance)s?$/u],
   [
     "blunt",
     /^(?:bat|club|iron|crowbar|pipe|wrench|hammer|warhammer|mace|staff|stick|chain|cudgel|baton|nightstick|truncheon|flail|poker|cane|mallet|sledgehammer|bottle)s?$/u,
@@ -55,8 +55,9 @@ function armIn(words: string): { arm: Arm; name: string; word: string } | undefi
 export function rulesetToldArm(
   name: string,
   blows: readonly string[] = [],
-): { arm: Arm; name: string; word: string; named: boolean } | undefined {
-  const said = /\s(?:with|carrying|holding|swinging|wielding)\s+(.+)$/iu.exec(name)?.[1];
+): { arm: Arm; name: string; word: string; named: boolean; shoots?: boolean } | undefined {
+  const said =
+    /\s(?:with|carrying|holding|swinging|wielding)\s+(.+)$/iu.exec(name)?.[1] ?? /\(([^()]+)\)\s*$/u.exec(name)?.[1];
   const own = said ? armIn(said) : undefined;
   if (own) return { ...own, named: true };
   // A torchman or a knife-woman: the kind is told, and what exactly it is stays the creature's own where it has one.
@@ -67,7 +68,7 @@ export function rulesetToldArm(
   if (kind) return { ...kind, named: true };
   for (const blow of blows) {
     const arm = armIn(blow);
-    if (arm) return { ...arm, named: false };
+    if (arm) return { ...arm, named: false, shoots: blows.some((one) => /^(?:gun|longGun)$/.test(shotIn(one) ?? "")) };
   }
   return undefined;
 }
@@ -165,7 +166,13 @@ export function rulesetArmAsTold(
         flat: Math.ceil(near.damage.flat / 2),
       };
   }
-  if (!told.named) return;
+  // Told with a blow of its own and no gun, it has none: four hunters with a stake, a bat and a flare all fired the
+  // shotguns of their bestiary entry (Sonnet V20 playtest, 2026-12-27).
+  if (!told.named) {
+    if (told.shoots || !MELEE.includes(blowArm(near)!)) return;
+    foe.actions = foe.actions.filter((action) => !["gun", "longGun"].includes(blowArm(action) ?? ""));
+    return;
+  }
   const others = JSON.stringify(foe.actions.map(({ id: _id, label: _label, ...rest }) => rest));
   foe.actions = foe.actions.filter(
     (action) => action === near || !blowArm(action) || others.includes(JSON.stringify(action.id)),

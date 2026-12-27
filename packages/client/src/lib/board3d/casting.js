@@ -701,6 +701,10 @@ export function rolesFor(who) {
   // (who.creature is foe-...: a person already, so a "Rat Catcher" is no rat.) The same name is the same person in every fight; of several with one name, each is somebody else
   const seed = 1 + (hash(who.name && !who.many ? who.name : `${who.name ?? ""}${who.id}`) % 900),
     kit = FOLK[who.kit] ? who.kit : "high_fantasy";
+  // what a name puts in brackets tells one from another ("Hunter (Bat)", with a baseball bat) and names no creature
+  const full = who.name,
+    bare = (full ?? "").replace(/\s*\([^)]*\)?/g, " ").trim();
+  if (bare) who = { ...who, name: bare };
   if (who.creature && !/^foe-/.test(who.creature)) {
     const c = shapeOf(who.name, who.creature) ?? CAST[who.creature];
     // somebody the fight or the story describes is as described, in what their kind wears and carries
@@ -743,7 +747,7 @@ export function rolesFor(who) {
   // in the fight than in the cantina)
   if (who.sheet && isStock(who.sheet)) return { party: who.sheet };
   // nobody's calling is known. By name, half are somebody of their own (folk3d/companion.js), the rest the setting's rougher sort
-  const own = `/party-sprites/${kit}/0.png?who=${encodeURIComponent(who.name ?? who.id)}${who.look ? `&look=${encodeURIComponent(JSON.stringify(who.look))}` : ""}`;
+  const own = `/party-sprites/${kit}/0.png?who=${encodeURIComponent(full ?? who.id)}${who.look ? `&look=${encodeURIComponent(JSON.stringify(who.look))}` : ""}`;
   if (who.name && seed % 2) return { party: own };
   const rough = FOLK[kit].map(([k]) => k).filter((k) => !LAWFUL.includes(k));
   return { kind: rough[(seed >> 1) % rough.length], seed, col: {}, ...look };

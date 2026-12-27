@@ -104,29 +104,30 @@
 .gm-trackers {
   --marinara-chat-chrome-panel-bg: color-mix(in srgb, var(--gm-ink) 90%, transparent);
   --marinara-chat-chrome-panel-title: var(--gm-gold);
-  inset: 6rem 0.75rem auto;
+  /* above the reply box: a long one lay over its Send button (Sonnet V20 playtest, 2026-12-27) */
+  inset: 6rem 0.75rem 9rem;
   align-items: flex-start;
 }
 .gm-trackers > * {
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
   /* their small letters, readable at arm's length */
   zoom: 1.2;
 }
 .gm-trackers.has-clocks > :first-child {
+  max-height: calc(100% - 3.5rem);
   margin-top: 3.5rem;
 }
 .gm-trackers > :last-child {
+  max-height: calc(100% - 4.5rem);
   margin-top: 4.5rem;
 }
 /* Below the place card, however many lines it has: a clock lay hidden behind it (Sonnet V20 and Old-School playtests,
    2026-12-27). */
-[data-chat-mode="game"] .gm-place {
-  anchor-name: --gm-place;
-}
-@supports (top: anchor(--gm-place bottom, 1rem)) {
-  .gm-storyclocks,
-  .gm-trackers {
-    top: max(6rem, calc(anchor(--gm-place bottom, 5.5rem) + 0.5rem));
-  }
+.gm-storyclocks,
+.gm-trackers {
+  top: max(6rem, calc(var(--gm-place-bottom, 5.5rem) + 0.5rem));
 }
 /* beside a dungeon's floor, which stands where they would */
 .ov-gwrap:has(.gm-minimap) .gm-storyclocks {
@@ -138,7 +139,8 @@
   }
 }
 
-/* they make way for the choices and for a roll, which they would lie over */
+/* they make way for the choices, for a roll and for the reply box, which they would lie over */
+[data-chat-mode="game"]:has(.gm-story.is-act) .gm-trackers,
 [data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, .gm-prompt:not(.hd2d-prompt)),
 [data-chat-mode="game"]:has(.gm-speaker) .gm-prompt {
   display: none;

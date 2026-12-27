@@ -157,6 +157,7 @@ import {
   rulesetNoteFight,
   rulesetAllEntries,
   rulesetHeldEntries,
+  rulesetCombatHealth,
 } from "./encounter.js";
 import { rulesetRecoveryDc } from "./dying-value.js";
 import {
@@ -6956,6 +6957,14 @@ export function rulesetUncompelledOptions(
     );
   }
   options.push(...grantedStandardOptions(definition, combat, actor, state));
+  // Mending oneself while nothing is missing spends the blood for nothing (Sonnet V20 playtest, 2026-12-27).
+  for (const option of options) {
+    if (!option.heals || option.targets.side !== "self" || option.futile) continue;
+    const action = actor.actions.find((one) => one.id === option.id);
+    if (!action || action.applies?.length || action.ends || action.damage) continue;
+    const health = rulesetCombatHealth(definition, combat, actor);
+    if (health.value >= health.max && !actor.down) option.futile = true;
+  }
   // Hiding where every opponent sees them clearly is no hiding at all (playtest): still allowed by
   // the rules, but marked, so neither a player's menu nor the AI spends an action on a roll that
   // cannot work.

@@ -80,12 +80,49 @@ export function toldAbsent(page: string | undefined): (name: string) => boolean 
   };
 }
 
+/** The parts of a list, leaving whole what stands in brackets. */
+function splitOutside(list: string, by: string): string[] {
+  const parts = [""];
+  let depth = 0;
+  for (const letter of list) {
+    if (letter === "(") depth += 1;
+    else if (letter === ")") depth = Math.max(0, depth - 1);
+    if (letter === by && depth === 0) parts.push("");
+    else parts[parts.length - 1] += letter;
+  }
+  return parts;
+}
+
+/**
+ * Those a bracket after a number tells apart: "2 van ghouls (Big ghoul with the plastic; Ghoul with the pin)" are those
+ * two. (Sonnet V20 playtest, 2026-12-27: they were fought as three.) Any other bracket after several says nothing of how
+ * many they are.
+ */
+function toldApart(part: string): string[] {
+  const read = /^\s*(\d{1,3}|two|three|four|five|six|seven|eight)\s+([^()]+)\(([^()]*)\)?\s*$/iu.exec(part);
+  if (!read) return [part];
+  const count = Number(read[1]) || NUMBERS.indexOf(read[1]!.toLowerCase()) + 1;
+  const names = [";", ","]
+    .map((by) =>
+      read[3]!
+        .split(by)
+        .map((one) => one.replace(/^\s*and\s+/iu, "").trim())
+        .filter(Boolean),
+    )
+    .find((each) => each.length === count);
+  if (count < 2) return [part];
+  return names?.every((one) => !/^(?:one|another|the other|both|all)\b/iu.test(one))
+    ? names
+    : [`${read[1]} ${read[2]}`];
+}
+
 /** "3 raiders; Vance the Red", split by semicolons, else by commas. */
 export function readToldFoeList(list: string): ToldFoe[] {
   const body = list.slice(0, 400);
   const out: ToldFoe[] = [];
   let left = TOLD_FOES_MAX;
-  for (const part of body.split(body.includes(";") ? ";" : ",")) {
+  const split = splitOutside(body, ";");
+  for (const part of (split.length > 1 ? split : splitOutside(body, ",")).flatMap(toldApart)) {
     const said = part
       .replace(/["\p{Cc}\s]+/gu, " ")
       .trim()

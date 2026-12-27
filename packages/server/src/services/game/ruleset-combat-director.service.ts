@@ -3395,7 +3395,7 @@ export function syncRulesetCombatants(definition: RulesetDefinition, state: Comb
     unit.hp = combatant.defeated && !combatant.away ? 0 : Math.min(unit.maxHp, Math.max(0, Math.floor(health.value)));
     unit.statusEffects = conditionsOf(definition, combatant).map((condition) => ({
       name: rulesetConditionSaid(condition),
-      modifier: 0,
+      modifier: conditionHelps(definition, condition.id) ? 1 : 0,
       stat: "hp" as const,
       turnsLeft: Math.min(100, Math.max(0, condition.rounds ?? 0)),
     }));
@@ -3429,6 +3429,22 @@ function rulesetReadRole(
   }
   unit.tactics.role = role;
   unit.tactics.roleRead = true;
+}
+
+/** What more of helps its bearer: blood spent for strength stood on the board in red, like a wound. */
+const HELPS_MORE = /^(?:damage|attacks?|defense|soak|speed|saves?|checks?|initiative)$/u;
+
+/** Whether a condition only does its bearer good. */
+function conditionHelps(definition: RulesetDefinition, id: string): boolean {
+  const entry = definition.combat?.conditions?.find((one) => one.condition === id);
+  const moves = entry?.modifiers ?? [];
+  return (
+    !!entry &&
+    moves.length > 0 &&
+    !entry.effects?.length &&
+    !entry.behavior &&
+    moves.every((one) => HELPS_MORE.test(one.to) && (one.flat ?? 0) > 0)
+  );
 }
 
 function conditionsOf(
@@ -3597,6 +3613,12 @@ function projectCombatant(
     ...(sneaking && !combatant.hiding?.from.length ? (["hidden"] as const) : []),
     ...(praying?.has(combatant.id) ? (["praying"] as const) : []),
   ];
+  const lost = combatant.flags.takenOver
+    ? definition.combat?.conditions?.find(
+        (one) => one.behavior?.takenOver && rulesetCombatConditions(definition, combatant).includes(one.condition),
+      )?.condition
+    : undefined;
+  const outOfControl = lost && (definition.sheet.live.conditions.find((one) => one.id === lost)?.label ?? lost);
   const stances = posed.length ? [...(stancesOf(combatant) ?? []), ...posed] : stancesOf(combatant);
   return {
     id: combatant.id,
@@ -3619,6 +3641,7 @@ function projectCombatant(
       ),
     ),
     conditions: conditionsOf(definition, combatant, state),
+    ...(outOfControl ? { outOfControl } : {}),
     ...(stances ? { stances } : {}),
     hides: rulesetCombatHide(definition, combatant, state),
     damageModifiers: active.flatMap((source) => {
@@ -3788,7 +3811,7 @@ export function rulesetMenu(
     ? rulesetWindowOptions(definition, encounter, actorId).filter(
         (option) => !asked || rulesetAnswerDeflects(definition, encounter, asked, option.id) !== false,
       )
-    : rulesetCombatOptions(definition, encounter, actorId).filter((option) => !option.futile);
+    : rulesetCombatOptions(definition, encounter, actorId).filter((option) => !option.futile || option.heals);
   const entries = rulesetCatalogEntriesByRef(asked?.sheet?.catalogs ?? {});
   const offered = menu.map((option) => {
     // A teleport is aimed as a shape is (1.276): at a cell it may go to, catching nobody.

@@ -67,7 +67,12 @@ const labels = (name: string, blows?: string[]) => armed(name, blows).map((actio
 assert.ok(labels("Bald ghoul").includes("Baseball bat") && labels("Bald ghoul").includes("Pistol"));
 assert.ok(labels("Ghoul with a tire iron").includes("Tire iron"));
 assert.ok(!labels("Ghoul with a tire iron").includes("Pistol"), "named with one weapon, it carries that one");
-assert.ok(labels("Bald ghoul", ["Swings a crowbar"]).includes("Pistol"), "a written blow takes nothing away");
+assert.ok(
+  !labels("Bald ghoul", ["Swings a crowbar"]).includes("Pistol"),
+  "told with a crowbar and no gun, it has none",
+);
+assert.ok(labels("Bald ghoul", ["Swings a crowbar", "Draws a pistol"]).includes("Pistol"));
+assert.ok(!labels("Hunter (Bat)").includes("Pistol"), "a weapon in brackets is what it carries");
 assert.ok(labels("Second gunman").includes("Pistol") && !labels("Second gunman").includes("Baseball bat"));
 const torch = armed("Torchman").find((action) => action.label === "Torch")!;
 assert.equal(torch.damage!.type, "fire");

@@ -152,4 +152,17 @@ assert.equal(readToldFoes("[foes: guard; guard captain]").length, 2);
   assert.equal(built.length, 5);
   assert.deepEqual(new Set(built.map((one) => one.name)), new Set(names.map((one) => one.name)));
 }
+// Those told apart in a bracket are the ones counted before it (two ghouls were fought as three).
+assert.deepEqual(readToldFoes("[foes: 2 van ghouls (Big ghoul with the plastic; Ghoul with the pin)]"), [
+  { name: "Big ghoul with the plastic" },
+  { name: "Ghoul with the pin" },
+]);
+assert.deepEqual(readToldFoes("[foes: 3 raiders (one with a bow, two with axes), a wolf]"), [
+  { name: "raiders", count: 3 },
+  { name: "wolf", count: 1 },
+]);
+assert.deepEqual(readToldFoes("[foes: Hunter (Bat); Hunter (Scarf)]"), [
+  { name: "Hunter (Bat)" },
+  { name: "Hunter (Scarf)" },
+]);
 console.log("told foes: ok");

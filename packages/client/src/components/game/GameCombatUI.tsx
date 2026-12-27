@@ -634,7 +634,7 @@ const STATUS_EFFECT_EMOJI_RULES: Array<{ pattern: RegExp; emoji: string }> = [
   { pattern: /bless|holy|radiant/i, emoji: "✨" },
   { pattern: /regen|recover|mend|heal/i, emoji: "💚" },
   { pattern: /shield|barrier|ward|guard|fortify/i, emoji: "🛡️" },
-  { pattern: /haste|swift|quick/i, emoji: "💨" },
+  { pattern: /haste|swift|quick|faster/i, emoji: "💨" },
   { pattern: /slow|chill|freeze/i, emoji: "🧊" },
   { pattern: /stun|shock|paraly/i, emoji: "⚡" },
   { pattern: /curse|weaken|blind|fear/i, emoji: "💀" },

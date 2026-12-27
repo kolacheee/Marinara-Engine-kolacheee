@@ -325,11 +325,14 @@ export function storyMealTold(content: string): boolean {
 /** The parts of a day an opening is set in, each with the hour it stands for. */
 const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
   [/\bmidnight\b/i, 0],
-  [/\b(?:dawn|daybreak|sunrise|first light)\b/i, 6],
+  [/\b(?:dawn|daybreak|sunrise|first light|sun (?:is )?(?:comes|coming|rises|rising) ?(?:up)?)\b/i, 6],
   [/\bmorning\b/i, 8],
   [/\b(?:noon|midday)\b/i, 12],
   [/\bafternoon\b/i, 15],
-  [/\b(?:dusk|sunset|sundown|twilight|nightfall|evening)\b/i, 19],
+  [
+    /\b(?:dusk|sunset|sundown|twilight|nightfall|evening|sun (?:is )?(?:goes|going|went|sets|setting) ?(?:down)?)\b/i,
+    19,
+  ],
   [/\b(?:to)?night\b/i, 22],
 ];
 /** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift". */
@@ -367,6 +370,13 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
       /^p|afternoon|evening/iu.test(told[3]!) || (/night/iu.test(told[3]!) && hourTold >= 6 && hourTold < 12);
     return { hour: (hourTold % 12) + (late ? 12 : 0), minute: minuteTold };
   }
+  // "The sun goes down at 5:32" opened at 08:07 (Sonnet V20 playtest, 2026-12-27).
+  const sun =
+    /\bsun\s+(?:is\s+)?(goes|going|went|sets|setting|comes|coming|came|rises|rising|rose)\b(?:\s+(?:up|down))?\s+at\s+(\d{1,2})[:.](\d{2})\b/iu.exec(
+      prose,
+    );
+  if (sun && Number(sun[2]) >= 1 && Number(sun[2]) <= 12 && Number(sun[3]) < 60)
+    return { hour: (Number(sun[2]) % 12) + (/^(?:go|went|set)/iu.test(sun[1]!) ? 12 : 0), minute: Number(sun[3]) };
   // Told in none of the prose, the scene's own picture says it ("Station Square at dusk"), or a greeting ("Evening,
   // Dana"): the station clock's 5:52 was taken for the morning's (Sonnet modern playtest, 2026-12-25).
   const named =
