@@ -12,6 +12,8 @@ import {
   worldEarthAsked,
   worldHomeSaid,
   worldKitItems,
+  worldKitInYear,
+  worldVehicleShopGoods,
   worldKitPaidIn,
   worldPresent,
   worldRoute,
@@ -107,6 +109,22 @@ assert.equal(await worldBriefOnEarth(kit, empty, { setting: "A river town of boo
   assert.ok(parts.length > 2);
   // (the wild sites around it are named for the city: "Chicago Caves")
   for (const { name } of parts) assert.ok(worldCityQuarter("Chicago", name) || name.startsWith("Chicago "), name);
+}
+
+// No motorcar and no airplane in 1890 (Sonnet Fate playtest, 2026-12-27).
+{
+  const jazz = kitOf("the_1920s");
+  const then = worldKitInYear(jazz, 1890);
+  const ways = then.travel.map((way) => way.id);
+  assert.ok(ways.includes("carriage") && ways.includes("rail"));
+  assert.ok(!ways.includes("motorcar") && !ways.includes("airplane"));
+  assert.deepEqual(
+    worldVehicleShopGoods(then).map((thing) => thing.name),
+    ["Carriage"],
+  );
+  assert.ok(!then.shop!.some((thing) => /snub-nose|aspirin/iu.test(thing.name)));
+  assert.equal(worldKitInYear(jazz, 1926), jazz);
+  assert.equal(worldKitInYear(jazz, undefined), jazz);
 }
 
 const paid = await worldKitPaidOnEarth(kit, brief);

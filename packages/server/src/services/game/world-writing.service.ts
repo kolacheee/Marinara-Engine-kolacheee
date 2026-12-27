@@ -459,6 +459,7 @@ import {
   worldEarthAsked,
   type WorldEarthAsked,
   worldEarthCountry,
+  worldKitInYear,
   worldKitPaidIn,
   worldBriefAsked,
   worldKitSchema,
@@ -553,11 +554,13 @@ export async function worldBriefOnEarth(
   const earth = await worldEarthFor(kit, placed, { year: brief.earth?.year ?? asked.year }, [asked.name], asked);
   return earth ? withWorldEarth(placed, earth) : brief;
 }
-/** The kit with the money of the real country and time its game is in, where it was written in dollars. */
+/** The kit with what its year had, and with the money of the real country and time its game is in, where it was written in dollars. */
 export async function worldKitPaidOnEarth(kit: WorldKit, brief: WorldBrief): Promise<WorldKit> {
-  if (!brief.earth || !kit.money) return kit;
+  if (!brief.earth) return kit;
+  const then = worldKitInYear(kit, brief.earth.year);
+  if (!then.money) return then;
   return worldKitPaidIn(
-    kit,
+    then,
     brief.earth.country ?? worldEarthCountry(await loadWorldEarthData(), brief),
     brief.earth.year,
   );

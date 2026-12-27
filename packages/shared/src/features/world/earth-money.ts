@@ -139,3 +139,59 @@ export function worldKitPaidIn<T extends Pick<WorldKit, "money" | "shop">>(
       : {}),
   };
 }
+
+/** The first year people could buy or ride a thing, for a story set before it. */
+const FIRST_YEARS: ReadonlyArray<readonly [year: number, named: RegExp]> = [
+  [2015, /\bwireless earbuds?\b/iu],
+  [1995, /\bphone charger\b/iu],
+  [1988, /\bgift card\b/iu],
+  [1920, /\b(?:air)?planes?\b|\bspeakeasy\b|\bflask of gin\b|\bdrum magazine\b/iu],
+  [1905, /\bbus\b|\bsnub-nose\b/iu],
+  [1899, /\bflashlight\b|\baspirin\b/iu],
+  [1896, /\b(?:motor)?car\b/iu],
+  [1870, /\bbicycle\b/iu],
+  [1830, /\b(?:rail|train|streetcar)\b/iu],
+];
+
+/**
+ * A kit without what nobody had yet in the year its game is set in, and with a carriage where the motorcar goes: a
+ * story in Venice in 1890 sold motorcars and airplanes (Sonnet Fate playtest, 2026-12-27).
+ */
+export function worldKitInYear<T extends Pick<WorldKit, "travel" | "shop" | "loot">>(
+  kit: T,
+  year: number | undefined,
+): T {
+  if (year === undefined) return kit;
+  const had = (name: string) => !FIRST_YEARS.some(([first, named]) => year < first && named.test(name));
+  const loot = kit.loot;
+  if (
+    kit.travel.every((way) => had(way.label)) &&
+    (kit.shop ?? []).every((thing) => had(thing.name)) &&
+    Object.values(loot ?? {}).every((names) => (names ?? []).every(had))
+  )
+    return kit;
+  const travel = kit.travel.filter((way) => had(way.label));
+  const drove = kit.travel.some((way) => /^(?:motor)?car$/u.test(way.id) && !had(way.label));
+  const left = <Name>(all: Name[], name: (each: Name) => string) => {
+    const kept = all.filter((each) => had(name(each)));
+    return kept.length ? kept : all;
+  };
+  return {
+    ...kit,
+    travel:
+      drove && !travel.some((way) => way.id === "carriage")
+        ? [
+            ...travel,
+            { id: "carriage", label: "carriage", crosses: "open" as const, speed: 9, needs: ["carriage", "coach"] },
+          ]
+        : travel,
+    ...(kit.shop ? { shop: left(kit.shop, (thing) => thing.name) } : {}),
+    ...(loot
+      ? {
+          loot: Object.fromEntries(
+            Object.entries(loot).map(([tier, names]) => [tier, names && left([...names], (name) => name)]),
+          ) as T["loot"],
+        }
+      : {}),
+  };
+}
