@@ -242,13 +242,13 @@ export function buildRulesetCombatBossPrompt(
     },
   ];
 }
-export async function chooseGmCombatOption(
+/** One short answer of the game's own model inside a fight, as plain JSON text. */
+export async function askCombatModel(
   db: DB,
   chatId: string,
-  state: CombatDirectorState,
-  debugMode: boolean,
-  signal: AbortSignal,
-) {
+  messages: Array<{ role: "system" | "user"; content: string }>,
+  ask: { about: string; maxTokens: number; debugMode: boolean; signal: AbortSignal },
+): Promise<string> {
   const chat = await createChatsStorage(db).getById(chatId);
   if (!chat) throw new Error("Chat no longer exists.");
   const meta = JSON.parse(chat.metadata || "{}");
@@ -257,35 +257,11 @@ export async function chooseGmCombatOption(
     meta.gameGmToolConnectionId ?? null,
     chat,
   );
-  let personality = "";
-  const characterId = meta.gameGmCharacterId ?? meta.gameSetupConfig?.gmCharacterId;
-  if (typeof characterId === "string") {
-    const card = await createCharactersStorage(db).getById(characterId, chatId);
-    if (card) {
-      const parsed = JSON.parse(card.data);
-      const data = parsed?.data ?? parsed;
-      personality = [data?.description, data?.personality, data?.backstory, data?.appearance]
-        .map(cardPromptText)
-        .filter(Boolean)
-        .join("\n\n");
-    }
-  }
-  let messages: ReturnType<typeof buildCombatBossPrompt>;
-  if (state.style === "ruleset") {
-    const resolved = resolveGameRuleset(meta, await loadRulesetRegistry());
-    // No rules, no decision: the route falls back to the Engine's own picker rather than asking a
-    // model to judge a fight nobody can read.
-    if (resolved.status !== "ok" || !resolved.definition.combat)
-      throw new Error("This game's ruleset is not available, so the boss decision uses the local picker.");
-    messages = buildRulesetCombatBossPrompt(resolved.definition, state, personality);
-  } else {
-    messages = buildCombatBossPrompt(state, personality);
-  }
   logDebugOverride(
-    debugMode,
-    "[debug/game/combat:boss] chat=%s window=%s model=%s prompt:\n%s",
+    ask.debugMode,
+    "[debug/game/combat:%s] chat=%s model=%s prompt:\n%s",
+    ask.about,
     chatId,
-    state.window!.id,
     conn.model,
     debugJson(messages),
   );
@@ -310,17 +286,53 @@ export async function chooseGmCombatOption(
     maxTokens: withAlwaysOnThinkingHeadroom({
       provider: conn.provider,
       model: conn.model,
-      maxTokens: resolveStoredMaxTokens(conn.defaultParameters, 300),
+      maxTokens: resolveStoredMaxTokens(conn.defaultParameters, ask.maxTokens),
       reasoningEffort: storedOptions.reasoningEffort,
       maxTokensOverride: conn.maxTokensOverride,
     }),
-    signal,
+    signal: ask.signal,
   });
-  logDebugOverride(debugMode, "[debug/game/combat:boss] window=%s response=%s", state.window!.id, response.content);
-  const raw = (response.content ?? "")
+  logDebugOverride(ask.debugMode, "[debug/game/combat:%s] response=%s", ask.about, response.content);
+  return (response.content ?? "")
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
+}
+export async function chooseGmCombatOption(
+  db: DB,
+  chatId: string,
+  state: CombatDirectorState,
+  debugMode: boolean,
+  signal: AbortSignal,
+) {
+  const chat = await createChatsStorage(db).getById(chatId);
+  if (!chat) throw new Error("Chat no longer exists.");
+  const meta = JSON.parse(chat.metadata || "{}");
+  let personality = "";
+  const characterId = meta.gameGmCharacterId ?? meta.gameSetupConfig?.gmCharacterId;
+  if (typeof characterId === "string") {
+    const card = await createCharactersStorage(db).getById(characterId, chatId);
+    if (card) {
+      const parsed = JSON.parse(card.data);
+      const data = parsed?.data ?? parsed;
+      personality = [data?.description, data?.personality, data?.backstory, data?.appearance]
+        .map(cardPromptText)
+        .filter(Boolean)
+        .join("\n\n");
+    }
+  }
+  let messages: ReturnType<typeof buildCombatBossPrompt>;
+  if (state.style === "ruleset") {
+    const resolved = resolveGameRuleset(meta, await loadRulesetRegistry());
+    // No rules, no decision: the route falls back to the Engine's own picker rather than asking a
+    // model to judge a fight nobody can read.
+    if (resolved.status !== "ok" || !resolved.definition.combat)
+      throw new Error("This game's ruleset is not available, so the boss decision uses the local picker.");
+    messages = buildRulesetCombatBossPrompt(resolved.definition, state, personality);
+  } else {
+    messages = buildCombatBossPrompt(state, personality);
+  }
+  const raw = await askCombatModel(db, chatId, messages, { about: "boss", maxTokens: 300, debugMode, signal });
   const value = JSON.parse(raw);
   if (typeof value.candidateId !== "string" || !state.window!.options.some((c) => c.id === value.candidateId))
     throw new Error("GM returned an invalid combat candidate.");

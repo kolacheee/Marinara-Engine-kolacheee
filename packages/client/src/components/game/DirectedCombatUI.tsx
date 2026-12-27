@@ -317,6 +317,7 @@ export function DirectedCombatUI(props: Props) {
             onDeployed={() => send({ type: "deployed" })}
             onDraw={(unitId, item) => send({ type: "draw", unitId, item })}
             onAmmo={(unitId, weapon, stack) => send({ type: "ammo", unitId, weapon, stack })}
+            onIdea={(unitId, words) => send({ type: "idea", unitId, words })}
             controls={
               <CombatAiControls
                 // A ruleset fight takes a companion's controller at any time but a decision (the
@@ -552,6 +553,7 @@ export function DirectedCombatUI(props: Props) {
                           onSpends: chooseSpends,
                           onDraw: (unitId, item) => send({ type: "draw", unitId, item }),
                           onAmmo: (unitId, weapon, stack) => send({ type: "ammo", unitId, weapon, stack }),
+                          onIdea: (unitId, words) => send({ type: "idea", unitId, words }),
                         },
                       }
                     : {}),

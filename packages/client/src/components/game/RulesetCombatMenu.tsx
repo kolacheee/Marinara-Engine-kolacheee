@@ -18,6 +18,7 @@ import {
   Hand,
   Hourglass,
   Lightbulb,
+  MessageCircleQuestion,
   PawPrint,
   RotateCw,
   Shield,
@@ -26,12 +27,18 @@ import {
   Timer,
   type LucideIcon,
 } from "lucide-react";
-import { RULESET_CHARGE_STEP_PREFIX, RULESET_PASS_OPTION, rulesetItemSlotPayment } from "@marinara-engine/shared";
+import {
+  RULESET_CHARGE_STEP_PREFIX,
+  RULESET_IDEA_ID,
+  RULESET_PASS_OPTION,
+  rulesetItemSlotPayment,
+} from "@marinara-engine/shared";
 import type { Combatant, DirectedRulesetOption, DirectedRulesetView } from "@marinara-engine/shared";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
 import { fightTakesKey } from "./FightHud";
 import { Key } from "./menu/parts";
+import { RulesetIdea } from "./RulesetIdea";
 import { RulesetInHand, rulesetInHandFighter } from "./RulesetInHand";
 import { RulesetQuestion, RulesetWho } from "./RulesetTurnBar";
 import { RulesetActionButton } from "./RulesetActionButton";
@@ -122,12 +129,15 @@ export interface RulesetCombatMenuProps {
   /** A carried item taken in hand, and the stack a weapon shoots first. */
   onDraw?: (unitId: string, item: number) => void;
   onAmmo?: (unitId: string, weapon: number, stack: number) => void;
+  /** Something the acting fighter tries in the player's own words, to be made into a choice. */
+  onIdea?: (unitId: string, words: string) => void;
 }
 
 /** A row of the option window: a number key picks it (the numbers are set on the page, see `numbered`). */
 const PICK = "gm-pick";
 const MAIN = "gm-pick is-main";
 const HANDS = "hands";
+const IDEA = "idea";
 
 const TILE_ICONS: Record<string, LucideIcon> = {
   spend: Dices,
@@ -142,6 +152,7 @@ const TILE_ICONS: Record<string, LucideIcon> = {
   standard: Shield,
   ready: Timer,
   hands: Hand,
+  idea: MessageCircleQuestion,
 };
 
 /** One button of the turn's bar: an option by itself, or a window of them. */
@@ -243,6 +254,7 @@ export function RulesetCombatMenu({
   marks,
   onDraw,
   onAmmo,
+  onIdea,
 }: RulesetCombatMenuProps) {
   const { t } = useTranslation();
   // A pointer that cannot hover is a finger: no keyboard hints for it.
@@ -1611,7 +1623,7 @@ export function RulesetCombatMenu({
     }
     for (const option of group.options)
       if (option.ready) readied.set(option.ready.optionId, [...(readied.get(option.ready.optionId) ?? []), option]);
-    const now = group.options.filter((option) => !option.ready);
+    const now = group.options.filter((option) => !option.ready && !option.id.startsWith(RULESET_IDEA_ID));
     if (now.length === 0) continue;
     const own = group.labelValues?.tab;
     addTab(own ? `${group.kind}:${own}` : group.kind, group.kind, own ?? t(group.labelKey), {
@@ -1647,14 +1659,23 @@ export function RulesetCombatMenu({
   const fighter = !view.window && onDraw && onAmmo ? rulesetInHandFighter(view) : undefined;
   if (fighter?.hands && (fighter.hands.carried.length > 0 || fighter.hands.ammo.some((one) => one.stacks.length > 1)))
     addTab(HANDS, HANDS, t("game.combat.ruleset.inHand.title"));
+  const thinker = !view.window && ending && onIdea ? view.actorId : undefined;
+  if (thinker) {
+    // One already tried has no use left: it is no choice any more.
+    const ideas = (view.options ?? []).filter(
+      (one) => one.id.startsWith(RULESET_IDEA_ID) && !one.ready && one.left !== 0,
+    );
+    addTab(IDEA, IDEA, t("game.combat.ruleset.idea.tab"));
+    if (ideas.length) tabs.at(-1)!.groups.push({ key: IDEA, label: t("game.combat.ruleset.idea.tab"), options: ideas });
+  }
   for (const one of tabs) {
     const options = one.groups.flatMap((group) => group.options);
-    if (options.length !== 1 || one.id === "ready") continue;
+    if (options.length !== 1 || one.id === "ready" || one.id === IDEA) continue;
     one.only = options[0]!;
     one.label = rulesetMenuVariantName(view.options, one.only, t) ?? rulesetOptionLabel(one.only, t);
   }
   const openTab = (one: RulesetTab) => {
-    if (!one.only && one.groups.length === 0 && one.id !== HANDS) return;
+    if (!one.only && one.groups.length === 0 && one.id !== HANDS && one.id !== IDEA) return;
     closeStep();
     if (one.only && !rulesetMenuVariants(view.options, one.only).every((way) => rulesetOptionUnaimable(way))) {
       setTab(null);
@@ -1769,6 +1790,17 @@ export function RulesetCombatMenu({
     </>
   ) : shown?.id === HANDS ? (
     <RulesetInHand view={view} busy={busy} onDraw={onDraw!} onAmmo={onAmmo!} />
+  ) : shown?.id === IDEA ? (
+    <>
+      <ul>{shown.groups.flatMap((group) => group.options).map((option) => row(option))}</ul>
+      <RulesetIdea
+        key={thinker}
+        name={nameOf(thinker!)}
+        busy={busy}
+        has={shown.groups.length > 0}
+        onIdea={(words) => onIdea!(thinker!, words)}
+      />
+    </>
   ) : (
     shown?.groups.map((group) => (
       <section key={group.key} aria-label={group.label}>
@@ -1847,7 +1879,7 @@ export function RulesetCombatMenu({
                 : "";
               const Icon = TILE_ICONS[one.kind] ?? Sparkles;
               // A tab with nothing behind it (Items with nothing usable) stays on the bar, grayed out.
-              const empty = !only && one.groups.length === 0 && one.id !== HANDS;
+              const empty = !only && one.groups.length === 0 && one.id !== HANDS && one.id !== IDEA;
               const props = {
                 type: "button" as const,
                 disabled: busy || empty,

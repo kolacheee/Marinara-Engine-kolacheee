@@ -22,6 +22,9 @@ import {
   rulesetFightItemChanges,
   rulesetCarriedLeft,
   currentRulesetActor,
+  rulesetCombatStanding,
+  rulesetIdeaAction,
+  rulesetTakeIdea,
   gameWorldElementSet,
   worldElementSetSchema,
   WORLD_DEFAULT_BATTLEFIELDS,
@@ -99,12 +102,14 @@ import {
 } from "./combat-director.service.js";
 import { canCombatantAct } from "./combat.service.js";
 import { chooseGmCombatOption } from "./combat-boss.service.js";
+import { askCombatIdea, type CombatIdeaAnswer } from "./combat-idea.service.js";
 import {
   commandRulesetCombatDirector,
   rulesetDecisionUnderWindow,
   createRulesetFight,
   directedRulesetView,
   releaseRulesetHeldGround,
+  rulesetController,
   rulesetBeginFight,
   rulesetCommandRefusal,
   rulesetCompanionIds,
@@ -250,7 +255,11 @@ export type CombatDirectorAnswer = { code: 200 | 400 | 404 | 409; body: Record<s
 
 export function createCombatDirectorSessions(
   db: DB,
-  options: { chooseBoss?: typeof chooseGmCombatOption; room?: RoomFightHooks } = {},
+  options: {
+    chooseBoss?: typeof chooseGmCombatOption;
+    askIdea?: typeof askCombatIdea;
+    room?: RoomFightHooks;
+  } = {},
 ) {
   const chats = createChatsStorage(db),
     store = createGameEngineStateStorage(db);
@@ -1888,6 +1897,83 @@ export function createCombatDirectorSessions(
   };
 
   type CommandAnswer = { code: 200 | 400; body: Record<string, unknown> };
+  const ideaRefused = (why: "cannot_act" | "failed" | "no", error?: string) => ({
+    ok: false as const,
+    error:
+      error ??
+      (why === "failed"
+        ? "The game could not turn that into an action. Describe it differently."
+        : "This character cannot act right now."),
+    code: why === "no" ? "ruleset_combat_idea" : `ruleset_combat_idea_${why}`,
+  });
+  /** Why a fighter can try nothing of their own now, or null where they can. */
+  const ideaRefusal = (s: CombatDirectorState, unitId: string) => {
+    const fight = s.rulesetFight;
+    const actor = fight && currentRulesetActor(fight.encounter);
+    const theirs =
+      !!fight &&
+      !!actor &&
+      actor.id === unitId &&
+      !s.window &&
+      !fight.encounter.window &&
+      !actor.surprised &&
+      rulesetController(s, fight, actor) === "manual" &&
+      rulesetCombatStanding(actor);
+    return theirs ? null : ideaRefused("cannot_act");
+  };
+  /** What the player described, made into a choice on their menu: nothing is spent and nothing rolled until it is
+   *  taken. */
+  const takeIdea = async (
+    input: z.infer<typeof combatDirectorCommandBodySchema>,
+    commander: RulesetFightCommander,
+    job: {
+      rowId: string;
+      revision: number;
+      state: CombatDirectorState;
+      definition: RulesetDefinition;
+      words: string;
+      unitId: string;
+    },
+  ): Promise<CommandAnswer> => {
+    const no = (refusal: ReturnType<typeof ideaRefused>): CommandAnswer => ({
+      code: 400,
+      body: { error: refusal.error, code: refusal.code },
+    });
+    let answer: CombatIdeaAnswer;
+    try {
+      answer = await (options.askIdea ?? askCombatIdea)(
+        db,
+        input.chatId,
+        job.definition,
+        job.state,
+        job.words,
+        input.debugMode === true,
+        AbortSignal.timeout(DECISION_TIMEOUT_MS.thinking),
+      );
+    } catch (err) {
+      logger.warn(err, "[game/combat] No action came of what a player of chat %s described", input.chatId);
+      return no(ideaRefused("failed"));
+    }
+    if (typeof answer.no === "string" && answer.no.trim()) return no(ideaRefused("no", answer.no.trim().slice(0, 240)));
+    const done = await withCombatDirectorLock(input.chatId, async () => {
+      const current = await load(input.chatId, input.anchor);
+      if (!current) throw new Error("Battle no longer exists.");
+      await seatRoomPlayers(input.chatId, current.state);
+      const session = await rulesetSessionFor(input.chatId, current.state);
+      const ruleset = session && "definition" in session ? session.definition : null;
+      if (current.row.id !== job.rowId || current.state.revision !== job.revision || !ruleset)
+        return { session: sessionView(current.state, session, commander), stale: true };
+      const made = rulesetTakeIdea(current.state.rulesetFight!.encounter, job.unitId, (actor, id) =>
+        rulesetIdeaAction(ruleset, actor, answer, id),
+      );
+      if (!made) return { refusal: ideaRefused("failed") };
+      current.state.requests = [...current.state.requests, input.requestId].slice(-256);
+      return await saveLettingGo(current.row.id, input.chatId, current.state, session, ruleset);
+    });
+    if ("refusal" in done && done.refusal) return no(done.refusal);
+    options.room?.changed(input.chatId);
+    return { code: 200, body: done };
+  };
   /** One command, from the host's screen or a room player's through the room, checked
    *  against whose party member it moves. */
   const runCommand = async (
@@ -1961,7 +2047,7 @@ export function createCombatDirectorSessions(
           !commander.host &&
           (!ruleset ||
             input.command.type === "choose" ||
-            ((input.command.type === "draw" || input.command.type === "ammo") &&
+            ((input.command.type === "draw" || input.command.type === "ammo" || input.command.type === "idea") &&
               (!state.rulesetFight ||
                 state.window ||
                 state.rulesetFight.encounter.window ||
@@ -1987,6 +2073,21 @@ export function createCombatDirectorSessions(
           const target = resolveRoomDispel(offered, dispel);
           if (!target) return notYours;
           input.command.dispel = target;
+        }
+        // Something of the player's own: the model is asked outside the lock, as for a boss.
+        if (input.command.type === "idea") {
+          const refusal = ruleset ? ideaRefusal(state, input.command.unitId) : ideaRefused("cannot_act");
+          if (refusal) return { refusal };
+          return {
+            idea: {
+              rowId: row.id,
+              revision: state.revision,
+              state: structuredClone(state),
+              definition: ruleset!,
+              words: input.command.words,
+              unitId: input.command.unitId,
+            },
+          };
         }
         const step = (command: DirectedCommand, source: "gm" | "ai" | "manual" | "fallback" = "manual") => {
           if (!ruleset) {
@@ -2108,6 +2209,7 @@ export function createCombatDirectorSessions(
           .catch((err) => logger.warn(err, "Unable to remember a combat controller"));
       }
       if ("refusal" in result) return { code: 400, body: { error: result.refusal.error, code: result.refusal.code } };
+      if ("idea" in result && result.idea) return await takeIdea(input, commander, result.idea);
       options.room?.changed(input.chatId);
       if ("session" in result) return { code: 200, body: result };
       const job = result.job;

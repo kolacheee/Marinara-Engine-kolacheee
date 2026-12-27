@@ -840,6 +840,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const { state } = ctx;
     const tries = Math.max(8, Math.min(32, Math.floor(240 / pairs.length)));
     const before = state.units.map((one) => this.stands(one));
+    const edges = this.edges(state, unit);
     const found = new Map<string, Record<string, number>>();
     for (const { action, target } of pairs) {
       let sum = 0;
@@ -860,10 +861,16 @@ export class RulesetCyaProvider implements CyaProvider {
           const change = this.stands(one) - before[index]!;
           sum += one.side === unit.side ? change : -change;
         });
+        sum += 0.12 * (this.edges(copy, unit) - edges);
       }
       found.set(action.id, { ...found.get(action.id), [target]: sum / tries });
     }
     return found;
+  }
+
+  /** Uses of what is there to be made use of that a side has for nothing. */
+  private edges(state: CyaState, unit: CyaUnit): number {
+    return state.openings.reduce((sum, one) => sum + (one.free?.[unit.side] ?? 0), 0);
   }
 
   /** How well somebody stands, in shares of their health: what is left of them, and what helps or hampers them. */

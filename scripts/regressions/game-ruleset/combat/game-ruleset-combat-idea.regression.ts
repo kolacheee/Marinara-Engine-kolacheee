@@ -1,0 +1,206 @@
+// "Do something else": what a player describes becomes one action of the ruleset's own, held to what the ruleset has,
+// and nothing is spent until it is taken.
+import assert from "node:assert/strict";
+import {
+  createRulesetEncounter,
+  RULESET_IDEA_ID,
+  rulesetCombatOptions,
+  rulesetIdeaAction,
+  rulesetIdeaParts,
+  rulesetSheetBuildSchema,
+  rulesetTakeIdea,
+  type DirectedCombatView,
+  type RulesetCombatAction,
+} from "../../../../packages/shared/src/index.js";
+import { fiveEText } from "../../fixtures/ruleset-harness.js";
+import { makeTempStore } from "../../fixtures/temp-store.js";
+import { parseRulesetDefinition } from "../../../../packages/shared/src/index.js";
+
+const document = JSON.parse(fiveEText) as Record<string, any>;
+document.id = "5e-idea";
+const parsed = parseRulesetDefinition(structuredClone(document));
+assert.ok(parsed.ok);
+const { definition } = parsed;
+const build = rulesetSheetBuildSchema.parse({
+  abilities: { str: 18, dex: 14, con: 16, int: 10, wis: 10, cha: 10 },
+  fields: { level: 7, ac: 14, speed: 30, hp_max: 60 },
+  lists: {
+    attacks: [
+      { name: "Longsword", ability: "str", proficient: true, bonus: 0, damage: "1d8", damage_type: "slashing" },
+    ],
+  },
+});
+const fight = () =>
+  createRulesetEncounter({
+    definition,
+    seed: 4,
+    roller: () => 10,
+    combatants: [
+      { id: "brenna", name: "Brenna", side: "party", build },
+      { id: "guard", name: "Guard", side: "enemy", build },
+    ],
+  });
+
+const encounter = fight();
+const brenna = encounter.combatants[0]!;
+const parts = rulesetIdeaParts(definition, brenna);
+assert.ok(parts.checks.length > 0 && parts.conditions.length > 0);
+assert.ok(parts.attacks.some((one) => /Longsword/u.test(one.label)));
+const [check] = parts.checks;
+const prone = parts.conditions.find((one) => one.id === "prone")!;
+const makes = (answer: Record<string, unknown>) => rulesetIdeaAction(definition, brenna, answer, `${RULESET_IDEA_ID}1`);
+
+const kick = makes({
+  label: " Kick the table  into them ",
+  attacker: check!.id,
+  defender: [check!.id, "nonsense"],
+  condition: prone.id,
+  rounds: 40,
+  harm: "solid",
+  push: 9,
+})!;
+assert.equal(kick.label, "Kick the table into them");
+assert.deepEqual(kick.contest!.defender, [check!.id], "only checks the ruleset has");
+assert.deepEqual(kick.contest!.applies, [{ condition: "prone", rounds: 2 }], "two rounds at most");
+assert.equal(kick.contest!.push, 2);
+assert.ok((kick.contest!.damage!.flat ?? 0) <= 5, "beside a condition, half a blow at most");
+assert.equal(makes({ label: "Wish them gone", attacker: "wishing", defender: "will", condition: "dead" }), null);
+assert.equal(makes({ label: "Dance", attacker: check!.id, defender: check!.id, harm: "none" }), null, "does nothing");
+assert.equal(makes({ attacker: check!.id, defender: check!.id, condition: prone.id }), null, "has no name");
+assert.ok(!parts.conditions.some((one) => ["unconscious", "paralyzed", "stunned"].includes(one.id)));
+
+// It stands on the menu with odds, once, and the next one takes its place.
+const offered = (id: string) => rulesetCombatOptions(definition, encounter, "brenna").find((one) => one.id === id);
+const add = (make: RulesetCombatAction) => rulesetTakeIdea(encounter, "brenna", (_actor, id) => ({ ...make, id }));
+encounter.turn = encounter.order.findIndex(
+  (one) => (one as { id?: string }).id === "brenna" || one === ("brenna" as never),
+);
+const first = add(kick)!;
+const shown = offered(first.id);
+assert.ok(shown, "a choice of its own");
+assert.equal(shown!.left, 1);
+const second = add({ ...kick, label: "Throw sand" })!;
+assert.notEqual(second.id, first.id);
+assert.equal(brenna.actions.filter((one) => one.id.startsWith(RULESET_IDEA_ID)).length, 1);
+assert.equal(brenna.uses[first.id], undefined);
+
+// Where both sides have no checks to roll, it is one of their own blows, harder to land, that leaves a condition.
+const unchecked: typeof brenna = { ...brenna, checks: undefined };
+const own = brenna.actions.find((one) => one.kind === "attack" && one.damage)!;
+const trip = rulesetIdeaAction(
+  definition,
+  unchecked,
+  { label: "Trip them with the blade", attack: own.id, condition: "prone", harm: "solid" },
+  `${RULESET_IDEA_ID}1`,
+)!;
+assert.equal(trip.kind, "attack");
+assert.equal(trip.toHit, own.toHit! - 2);
+assert.deepEqual(trip.applies, [{ condition: "prone", duration: { rounds: 1 } }]);
+assert.equal(rulesetIdeaAction(definition, unchecked, { label: "Shout" }, `${RULESET_IDEA_ID}1`), null);
+
+// Through the fight's own route: words go in, a choice comes back, and nobody has acted.
+const store = makeTempStore("ruleset-idea");
+try {
+  const { default: Fastify } = await import("../../../../packages/server/node_modules/fastify/fastify.js");
+  const { getDB } = await import("../../../../packages/server/src/db/connection.js");
+  const { createChatsStorage } = await import("../../../../packages/server/src/services/storage/chats.storage.js");
+  const { createGameRulesetsStorage } =
+    await import("../../../../packages/server/src/services/storage/game-rulesets.storage.js");
+  const { combatDirectorRoutes } = await import("../../../../packages/server/src/routes/combat-director.routes.js");
+  const { buildCombatIdeaPrompt } =
+    await import("../../../../packages/server/src/services/game/combat-idea.service.js");
+  const db = await getDB();
+  const app = Fastify();
+  app.decorate("db", db);
+  let answer: Record<string, unknown> = {};
+  let prompt = "";
+  await app.register(combatDirectorRoutes, {
+    prefix: "/combat",
+    askIdea: async (_db, _chat, rules, state, words) => {
+      prompt = buildCombatIdeaPrompt(rules, state, words, "A table stands by the fire.")[1]!.content;
+      return answer;
+    },
+  });
+  const id = "local/5e-idea";
+  await createGameRulesetsStorage(db).put({
+    rulesetId: id,
+    version: definition.version,
+    sourceKind: "local",
+    definition: JSON.stringify(document),
+  });
+  const chats = createChatsStorage(db);
+  const chat = await chats.create({ name: "Idea", mode: "game", characterIds: [] });
+  const anchor = await chats.createMessage({ chatId: chat.id, role: "assistant", content: "[state: combat]" });
+  await chats.patchMetadata(chat.id, {
+    gameSetupConfig: { combatDirector: true, difficulty: "Normal" },
+    gameRuleset: { id, version: definition.version, packageId: null, options: {} },
+    gameCharacterCards: [{ name: "Brenna", rulesetSheet: { v: 1, build } }],
+  });
+  const unit = (name: string, side: string, speed: number) => ({
+    id: name.toLowerCase(),
+    name,
+    side,
+    hp: 30,
+    maxHp: 30,
+    attack: 8,
+    defense: 6,
+    speed,
+    level: 3,
+    skills: [],
+  });
+  const post = (url: string, payload: unknown) => app.inject({ method: "POST", url, payload } as never);
+  const started = await post("/combat/start", {
+    chatId: chat.id,
+    anchor: anchor.id,
+    style: "ruleset",
+    party: [unit("Brenna", "player", 9)],
+    enemies: [unit("Guard", "enemy", 1)],
+  });
+  assert.equal(started.statusCode, 200, started.body);
+  let s = started.json().session as DirectedCombatView;
+  let count = 0;
+  const send = (command: unknown) =>
+    post("/combat/command", {
+      chatId: chat.id,
+      anchor: anchor.id,
+      id: s.id,
+      instanceId: s.instanceId,
+      revision: s.revision,
+      requestId: `r${++count}`,
+      command,
+    });
+  for (let at = 0; at < 12 && s.ruleset!.actorId !== "brenna"; at++)
+    s = (await send({ type: "continue" })).json().session;
+  assert.equal(s.ruleset!.actorId, "brenna");
+  const before = { revision: s.revision, events: s.ruleset!.events?.length };
+  const idea = { type: "idea", unitId: "brenna", words: "I kick the table into the guard's legs" };
+  answer = { no: "There is no table here." };
+  const refused = await send(idea);
+  assert.equal(refused.statusCode, 400);
+  assert.deepEqual(refused.json(), { error: "There is no table here.", code: "ruleset_combat_idea" });
+  answer = { label: "Nothing at all" };
+  assert.equal((await send(idea)).json().code, "ruleset_combat_idea_failed");
+  assert.equal((await send({ ...idea, unitId: "guard" })).json().code, "ruleset_combat_idea_cannot_act");
+  answer = { label: "Kick the table", attacker: check!.id, defender: check!.id, condition: "prone" };
+  const taken = await send(idea);
+  assert.equal(taken.statusCode, 200, taken.body);
+  s = taken.json().session;
+  const option = s.ruleset!.options!.find((one) => one.id.startsWith(RULESET_IDEA_ID))!;
+  assert.equal(option.label, "Kick the table");
+  assert.ok(option.forecast?.hitChance, "with its odds");
+  assert.equal(s.ruleset!.actorId, "brenna", "still their turn");
+  assert.equal(s.ruleset!.events?.length, before.events, "nothing has happened yet");
+  assert.match(prompt, /kick the table into the guard's legs/u);
+  assert.ok(!prompt.includes('"seed"'));
+  const done = await send({ type: "ruleset", optionId: option.id, targetIds: [option.targetIds[0]] });
+  assert.equal(done.statusCode, 200, done.body);
+  s = done.json().session;
+  assert.ok(JSON.stringify(s.ruleset!.events).includes("Kick the table"), "played like any other action");
+  assert.ok(
+    !(s.ruleset!.options ?? []).some((one) => one.id === option.id && one.left !== 0 && one.ready !== undefined),
+  );
+  await app.close();
+} finally {
+  await store.remove();
+}
+console.log("ruleset combat idea: ok");

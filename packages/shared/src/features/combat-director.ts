@@ -137,6 +137,8 @@ export type DirectedCommand =
   | { type: "controlCompanions"; controller: "manual" | "ai" }
   /** A ruleset fight's party member takes a carried weapon or shield in hand on their own turn, by its place in their items: `DirectedRulesetCombatant.hands.carried`. */
   | { type: "draw"; unitId: string; item: number }
+  /** What a fighter of a ruleset fight tries in the player's own words: made into a choice on their menu. */
+  | { type: "idea"; unitId: string; words: string }
   /** Which stack a ruleset fight's party member's weapon shoots first, by places in their items:
    *  `DirectedRulesetCombatant.hands.ammo`. */
   | { type: "ammo"; unitId: string; weapon: number; stack: number }
