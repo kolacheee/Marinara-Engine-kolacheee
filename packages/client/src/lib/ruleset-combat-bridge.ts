@@ -129,7 +129,9 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
   // Who took whom down: the story gave the last blow to somebody else (Sonnet playtests, 2026-12-26).
   const felled = summary.enemies.filter((enemy) => enemy.felledBy);
   if (felled.length > 0)
-    lines.push(`Taken down by: ${felled.map((enemy) => `${enemy.name} by ${enemy.felledBy}`).join("; ")}`);
+    lines.push(
+      `Taken down by: ${felled.map((enemy) => `${enemy.name} by ${enemy.felledBy}`).join("; ")}. Tell whose blow it was.`,
+    );
   // Gone alive by a teleport out of the fight (1.279): neither beaten nor still here.
   const gone = summary.enemies.filter((enemy) => enemy.left);
   if (gone.length > 0) {

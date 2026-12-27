@@ -1352,6 +1352,12 @@ export function clampRulesetStatBlock(
     if (Object.keys(kept).length > 0) block.saves = kept;
     else delete block.saves;
   }
+  // Where a save is a pool of dice, one nobody wrote is no dice at all, so it could never be made (Sonnet V20 playtest,
+  // 2026-12-27: Rae threw nothing against Dread Gaze). It gets half of what its tier attacks with.
+  if (definition.resolution.kind === "dice-pool" && definition.sheet.saves.length > 0) {
+    const plain = Math.max(1, Math.round(tier.toHit / 2));
+    block.saves = { ...Object.fromEntries([...saves].map((id) => [id, plain])), ...block.saves };
+  }
   // A contest is won with a number added to the same dice an attack throws, so it is held where a
   // blow's chance to land is: a check this ruleset does not have is dropped, and one past the tier's
   // own to-hit (with the same headroom) is brought down to it.

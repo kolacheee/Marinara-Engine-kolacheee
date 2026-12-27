@@ -17,6 +17,7 @@ import {
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
+import { parseExtra } from "../generation/prompt-attachments.js";
 import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
 import { askGameJson } from "./ask-game-json.service.js";
 import { CyaRefused, type CyaGame, type CyaRules, type CyaTable } from "./cya-rules.js";
@@ -74,7 +75,10 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
       definition: ruleset?.status === "ok" ? ruleset.definition : null,
       ask: options.ask ?? askGameJson,
       packageId: ruleset?.status === "ok" ? ruleset.packageId : null,
-      messages: (await chats.listMessages(chatId)) as CyaGame["messages"],
+      // What a loaded save took back never happened.
+      messages: ((await chats.listMessages(chatId)) as CyaGame["messages"]).filter(
+        (message) => !parseExtra(message.extra).undoneByCheckpoint,
+      ),
     };
   };
   const load = async (chatId: string, anchor: string) => {

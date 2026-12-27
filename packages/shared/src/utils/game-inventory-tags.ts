@@ -1053,6 +1053,7 @@ export const GAME_REWARD_PROMPT_LINE =
 const RECAP_ASKS =
   /^(?:Sheets: the |Experience: this win earns |Tell in this reply |Called into the fight, not party members)/u;
 const RECAP_ASK_ENDS = [
+  / Tell whose blow it was\.$/u,
   / These stay until you take them off\. .*$/u,
   /(?: Each rolls against their own number now: [^.]*\.)? This goes on in the story\. .*$/u,
 ];

@@ -18,6 +18,21 @@ export interface CyaGame {
   messages: ReadonlyArray<{ id: string; role: string; content: string; extra?: unknown }>;
 }
 
+/** The story as it stood when the fight began: a page told after it (a fight begun again from its save) is not of it. */
+export function cyaStoryBefore(game: Pick<CyaGame, "messages" | "anchor">): Array<{ role: string; content: string }> {
+  const end = game.messages.findIndex((one) => one.id === game.anchor);
+  return (end < 0 ? game.messages : game.messages.slice(0, end + 1))
+    .filter((one) => one.role === "user" || one.role === "assistant")
+    .slice(-6);
+}
+
+/** Who and what a fight was set up with, when it is begun again from its own save: the same foes, and no question asked.
+ *  (Sonnet Trophy playtest, 2026-12-27: the save gave another fight, against whoever the lost one had led to.) */
+export function cyaCastKept<T>(game: Pick<CyaGame, "meta" | "anchor">): T | null {
+  const kept = game.meta.gameCyaCast as { anchor?: string; cast?: T } | null | undefined;
+  return kept && kept.anchor === game.anchor && kept.cast ? structuredClone(kept.cast) : null;
+}
+
 /** One fight at the table: its rules, on the party's sheets as they are now. */
 export interface CyaTable {
   provider: CyaProvider;

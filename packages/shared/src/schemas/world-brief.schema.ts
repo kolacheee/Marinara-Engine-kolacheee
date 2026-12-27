@@ -424,6 +424,30 @@ const mixedScripts = (name: string) =>
 /** A name for a part of a town. */
 const TOWN_PART = /\s(?:district|quarter|ward|borough|neighbou?rhood|street|avenue|row|docks|square)$/iu;
 
+/** Told to be wild ground rather than somewhere people live: "A cursed wood beside Thornwick that ...". */
+const WILD_GROUND =
+  /^(?:(?:a|an|the)\s+)?(?:[\p{L}'’-]+,?\s+){0,4}?(?:woods?|woodland|forest|jungle|moor|heath|marsh|swamp|bog|fen|wilderness|wasteland|desert|gorge|ravine|canyon)(?=\s*(?:$|[.,;:(]|(?:that|which|where|whose|beside|near|by|outside|beyond|around|above|below|north|south|east|west|full|grown|haunted|said|nobody|no one)\b))/iu;
+
+/** The wild grounds a brief lists as towns, each by its name with the town it is told of beside: a cursed wood was a
+ *  hamlet 44 days from the village at its edge (Sonnet Trophy playtest, 2026-12-27). The lore's own places stay. */
+function worldBriefWilds(places: readonly WorldBriefPlace[], isTown: (layer: string) => boolean): Map<string, string> {
+  const towns = places.filter((place) => isTown(place.layer));
+  const wild = new Set(towns.filter((place) => !place.lore?.length && WILD_GROUND.test(place.note?.trim() ?? "")));
+  const lived = towns.filter((place) => !wild.has(place));
+  const says = (note: string | undefined, name: string) => note?.toLowerCase().includes(name.toLowerCase()) ?? false;
+  const beside = new Map<string, string>();
+  for (const place of wild) {
+    const town =
+      lived.find((each) => says(place.note, each.name)) ??
+      lived.find((each) => says(each.note, place.name)) ??
+      lived.find((each) => each.start) ??
+      lived.find((each) => each.parent && each.parent.toLowerCase() === place.parent?.toLowerCase()) ??
+      lived[0];
+    if (town) beside.set(place.name.toLowerCase(), town.name);
+  }
+  return beside;
+}
+
 /** The places that are parts of a town in the same list, each by its name with the town's: one said to lie in a town
  *  that no layer of the world is for or that is named as a part, or a known quarter of a real city. The lore's own
  *  places stay as they are, and so does a village said to lie in the city it is near. */
@@ -499,6 +523,10 @@ export function checkWorldBrief(
     const depth = layerAt.get(layer);
     return depth === settlements ? "town" : depth === undefined || depth > deepest ? "none" : "other";
   });
+  // (those of a town that turns out to be wild ground go to the town it lies beside)
+  const wilds = worldBriefWilds(parsed.data.places, (layer) => layerAt.get(layer) === settlements);
+  for (const [part, town] of partOf) partOf.set(part, wilds.get(town.toLowerCase()) ?? town);
+  for (const [wild, town] of wilds) partOf.set(wild, town);
   if (partOf.size) {
     const whole = (name: string) => partOf.get(name.toLowerCase()) ?? name;
     const wholes = (names: string[]) => [...new Set(names.map(whole))];
@@ -506,10 +534,19 @@ export function checkWorldBrief(
     for (const place of data.places) {
       const parts = data.places.filter((each) => partOf.get(each.name.toLowerCase()) === place.name);
       if (!parts.length || partOf.has(place.name.toLowerCase())) continue;
-      const told = [place.note, `Parts of it: ${parts.map((each) => each.name).join(", ")}.`].filter(Boolean).join(" ");
-      if (told.length <= 240) place.note = told;
+      const list = (wild: boolean) =>
+        parts
+          .filter((each) => wilds.has(each.name.toLowerCase()) === wild)
+          .map((each) => each.name)
+          .join(", ");
+      const [within, near] = [list(false), list(true)];
+      for (const line of [within && `Parts of it: ${within}.`, near && `Wild ground beside it: ${near}.`]) {
+        const told = [place.note, line].filter(Boolean).join(" ");
+        if (line && told.length <= 240) place.note = told;
+      }
       if (parts.some((each) => each.start)) place.start = true;
-      repairs.push(`${parts.map((each) => each.name).join(", ")}: part of ${place.name}, not a town of its own`);
+      if (within) repairs.push(`${within}: part of ${place.name}, not a town of its own`);
+      if (near) repairs.push(`${near}: wild ground beside ${place.name}, not a town`);
     }
     data.places = data.places.filter((place) => !partOf.has(place.name.toLowerCase()));
     for (const place of data.places) if (place.parent) place.parent = whole(place.parent);

@@ -836,6 +836,8 @@ try {
     const clamped = clampRulesetStatBlock(shipped, proposed, "nuisance");
     assert.equal(clamped.block.soak, undefined);
     assert.ok(clamped.adjusted.some((line) => /soaks nothing/.test(line)));
+    // A save nobody wrote still gets dice: none at all could never be made.
+    for (const save of shipped.sheet.saves) assert.ok((clamped.block.saves?.[save.id] ?? 0) >= 1, save.id);
   }
 
   // ── What a spell puts on a target is weighed by the pool's own odds of the save ──

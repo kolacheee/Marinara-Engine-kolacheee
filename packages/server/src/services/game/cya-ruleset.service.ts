@@ -19,7 +19,7 @@ import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-ro
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { cyaCastPrompt, cyaLandOpenings, readCyaCast, type CyaCast } from "./cya-cast.service.js";
-import { CyaRefused, type CyaGame, type CyaRules } from "./cya-rules.js";
+import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
 import { dungeonHeldHere, dungeonSiteReplies, rulesetDungeonOpponents } from "./dungeon-spawns.service.js";
 import { writeGameRulesetLive } from "./game-item-use.service.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -88,21 +88,21 @@ export const cyaRulesetRules: CyaRules = {
   plays: (game) => !!game.definition?.cya,
 
   async begin(game) {
-    const { db, chatId, meta, definition, messages } = game;
+    const { db, chatId, meta, definition } = game;
     const cya = definition!.cya!;
     const sheets = await sheetsOf(game);
     if (!sheets.cards.length) throw new CyaRefused("Nobody in the party has a sheet to fight by.");
     const story = await latestStoryFight(db, chatId, meta);
     const settled = story ? null : await settledFoes(game, cyaFoeKinds(cya));
-    const recent = messages.filter((one) => one.role === "user" || one.role === "assistant").slice(-6);
-    let cast: CyaCast | null = null;
+    let cast = cyaCastKept<CyaCast>(game);
     // Out on the road the land says what there is, and nothing is asked. Anywhere else the story knows the place.
-    if (settled?.look) cast = { foes: settled.foes, openings: cyaLandOpenings(settled.look) };
+    if (cast) logger.debug("[game/cya] chatId=%s: the fight begins again with the same foes", chatId);
+    else if (settled?.look) cast = { foes: settled.foes, openings: cyaLandOpenings(settled.look) };
     else {
       const prompt = cyaCastPrompt(
         definition!,
         cya,
-        recent,
+        cyaStoryBefore(game),
         sheets.cards.map((card) => card.name),
         settled?.foes,
         story ? storyFightPromptText(story, []) : standsIn(game),
@@ -156,6 +156,7 @@ export const cyaRulesetRules: CyaRules = {
       chatId,
       {
         gameDungeonFight: settled?.fight ?? null,
+        gameCyaCast: { anchor: game.anchor, cast },
         ...(settled?.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
       },
       { touchUpdatedAt: false },

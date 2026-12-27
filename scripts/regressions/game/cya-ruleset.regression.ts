@@ -912,6 +912,39 @@ const pool = (): Doc => ({
   assert.equal(rolls[0]!.dark, 1);
 }
 
+// ── What somebody never learned is no choice beside what serves as well, and nobody lends themselves a hand ──
+{
+  const doc = pool() as Doc;
+  doc.resolution.proficiencyTiers = [
+    { id: "none", label: "None", flat: 0 },
+    { id: "known", label: "Known", flat: 0 },
+  ];
+  doc.abilities = { risk: 1, brute: 1, sneak: 1 };
+  doc.cya.actions[0].check = { skills: ["risk", "brute", "sneak"] };
+  doc.cya.actions.push({ id: "help", label: "Help somebody", at: "ally", win: [{ next: { dice: 1 } }] });
+  const definition = make(doc as never);
+  const asked = (skills: Record<string, string>) => {
+    const build = { ...defaultRulesetSheetBuild(definition), skills } as never;
+    const party = ["ada", "bo"].map((id) => ({ id, name: id, build, live: undefined }));
+    const provider = cyaRulesetProvider(definition, Object.fromEntries(party.map((one) => [one.id, one])))!;
+    const state = startCya(
+      provider,
+      createRulesetCya({ id: "f", seed: 3, definition, party, foes: [{ kind: "beast" }] })!,
+    );
+    const unit = cyaView(provider, state).turn!.unit;
+    const help = cyaView(provider, state).actions.find((one) => one.id === "help")!;
+    assert.deepEqual(
+      help.targets!.ids,
+      ["ada", "bo"].filter((id) => id !== unit),
+    );
+    const done = commandCya(provider, state, { type: "act", unit, action: "face", targets: ["foe1"] });
+    assert.ok(done.ok);
+    return cyaView(provider, done.state).asking?.options.map((one) => one.label) ?? [];
+  };
+  assert.equal(asked({}).length, 3, "all three are open to somebody who learned none");
+  assert.ok(!asked({ sneak: "known" }).some((label) => /risk|brute/u.test(label)));
+}
+
 // ── Dark dice that count on a tie and are held against Ruin, and what only the ruined may do ──
 {
   const doc = pool() as Doc;

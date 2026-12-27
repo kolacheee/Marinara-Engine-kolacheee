@@ -18,7 +18,7 @@ import {
   type ResolvedRulesetLive,
   type RulesetSheetOp,
 } from "../rulesets/live-state.js";
-import type { EvaluatedRulesetSheet, RulesetSheetItem } from "../rulesets/sheet-math.js";
+import { rulesetTierRank, type EvaluatedRulesetSheet, type RulesetSheetItem } from "../rulesets/sheet-math.js";
 
 type Build = Parameters<typeof readRulesetLive>[1];
 
@@ -304,7 +304,7 @@ export class CyaFighters {
         label: this.label(type, id),
         value: this.value(unit, { [type]: id } as RulesetCyaNumber) + own,
       }));
-    return [
+    const all = [
       ...(check.weapon && arm ? of("skill", [arm.skill]) : []),
       ...of("skill", check.skills),
       ...of("save", check.saves),
@@ -313,6 +313,25 @@ export class CyaFighters {
     ]
       .filter((one, at, all) => all.findIndex((other) => other.type === one.type && other.id === one.id) === at)
       .sort((a, b) => b.value - a.value);
+    // What somebody never learned is no choice beside what serves as well: a burglar was asked whether to face it as a
+    // fighter, a soldier or a brute, each for the same die (Sonnet Trophy playtest, 2026-12-27).
+    const skill = (one: CyaCheckOf) => one.type === "skill";
+    return all.filter(
+      (one) =>
+        !skill(one) ||
+        !all.some(
+          (other) => skill(other) && other.value >= one.value && this.taken(unit, other.id) > this.taken(unit, one.id),
+        ),
+    );
+  }
+
+  /** How much a skill is somebody's own: 2 with ranks in it, 1 for one nobody takes ranks in, 0 when never learned. */
+  private taken(unit: CyaUnit, id: string): number {
+    const sheet = this.party(unit)?.sheet;
+    if (!sheet) return 0;
+    if (rulesetTierRank(this.definition, sheet.skillTiers[id]) > 0) return 2;
+    const cap = this.definition.sheet.skills.find((one) => one.id === id)?.cap;
+    return cap && typeof cap === "object" && "const" in cap && cap.const === 0 ? 1 : 0;
   }
 
   label(type: CyaCheckOf["type"], id: string): string {

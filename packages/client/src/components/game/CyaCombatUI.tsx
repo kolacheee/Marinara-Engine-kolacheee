@@ -294,6 +294,7 @@ function CyaSide({
           <FightPortrait combatant={asCombatant(unit)} seat={side === "party" && !unit.helper ? seat : undefined} />
           <div>
             <h3>{unit.name}</h3>
+            {unit.helper && side === "party" ? <small>{t("game.cya.helps")}</small> : null}
             {unit.at && zones.size > 1 && zones.has(unit.at) ? <small>{text(zones.get(unit.at)!)}</small> : null}
             {unit.out ? (
               <em>{t(`game.cya.out.${unit.out}`)}</em>
@@ -526,6 +527,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
       ...(extras ?? []).map((extra) => ({
         id: `with-${extra.id}`,
         label: t("game.cya.add", { extra: text(extra.label) }),
+        wide: true,
         detail: why(extra.off) ?? (extra.text && text(extra.text)),
         note:
           [added.includes(extra.id) && t("game.cya.chosen"), extra.chance, extra.cost && text(extra.cost)]

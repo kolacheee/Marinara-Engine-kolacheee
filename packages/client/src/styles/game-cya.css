@@ -269,7 +269,7 @@
 .gm-cya-do {
   display: grid;
   width: min(46rem, 100%);
-  max-height: 46svh;
+  max-height: 60svh;
   grid-area: do;
   gap: 0.5rem;
   justify-self: center;
@@ -278,12 +278,15 @@
   justify-self: center;
 }
 .gm-cya-do > .gm-fightmenu {
-  max-height: 44svh;
+  max-height: 58svh;
   min-height: 0;
 }
 .gm-cya-do .gm-fightmenu > ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+.gm-cya-do .gm-fightmenu > ul > li.is-wide {
+  grid-column: 1 / -1;
 }
 /* "Do it" stays in sight however much there is to choose from above it. */
 .gm-cya-do .gm-fightmenu > ul > li.is-main {

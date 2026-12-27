@@ -503,7 +503,8 @@ export class RulesetCyaProvider implements CyaProvider {
       def.at === "anyone"
         ? one !== unit
         : def.at === "ally"
-          ? one.side === unit.side && (def.fallen ? one !== unit : true)
+          ? // (nobody lends themselves a hand: help that rolls nothing and costs nothing is for somebody else)
+            one.side === unit.side && (def.fallen || (!def.check && !def.cost) ? one !== unit : true)
           : one.side !== unit.side,
     );
     return side

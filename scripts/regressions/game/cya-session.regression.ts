@@ -22,6 +22,9 @@ const { createGameRulesetsStorage } =
   await import("../../../packages/server/src/services/storage/game-rulesets.storage.js");
 const { changeGameRulesetSheets } = await import("../../../packages/server/src/services/game/game-item-use.service.js");
 const { createCyaSessions } = await import("../../../packages/server/src/services/game/cya-session.service.js");
+const { cyaStoryBefore } = await import("../../../packages/server/src/services/game/cya-rules.js");
+const { createGameEngineStateStorage } =
+  await import("../../../packages/server/src/services/storage/game-engine-state.storage.js");
 const db = await getDB();
 
 const base = JSON.parse(
@@ -210,6 +213,26 @@ try {
   const again = await sessions.start(chat.id, anchor);
   assert.ok(again.ok && again.fight?.summary?.outcome === "victory");
   assert.equal(asked, 1);
+  // Its own save loaded: begun again against the same foes, with nobody asked, whatever was told since.
+  const rows = createGameEngineStateStorage(db);
+  for (const row of await rows.listForChat(chat.id)) await rows.deleteById(row.id, chat.id);
+  answer = { foes: [{ kind: "tough", name: "The drummer boy" }] };
+  const refought = await sessions.start(chat.id, anchor);
+  assert.ok(refought.ok && refought.fight && !refought.fight.outcome);
+  assert.deepEqual(
+    refought.fight.units.map((unit) => unit.name),
+    ["Ada", "Bo", "Vic"],
+  );
+  assert.equal(asked, 1);
+  answer = good;
+  const pages = [
+    { id: "a", role: "assistant", content: "Vic waits." },
+    { id: "b", role: "user", content: "The party lost." },
+  ];
+  assert.deepEqual(
+    cyaStoryBefore({ messages: pages, anchor: "a" }).map((page) => page.content),
+    ["Vic waits."],
+  );
 
   // Whoever is down already takes no part, and with nobody left to fight nothing starts.
   const down = (who: string) =>

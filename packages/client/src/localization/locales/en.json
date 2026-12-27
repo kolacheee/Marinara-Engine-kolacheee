@@ -6664,6 +6664,7 @@
   "game.cya.group.leave": "Get out",
   "game.cya.group.opening": "Use an opening",
   "game.cya.group.talk": "Talk",
+  "game.cya.helps": "Fights on your side",
   "game.cya.keep": "Leave it as it is",
   "game.cya.log.answered": "{{action}}: {{target}} is better.",
   "game.cya.log.answers": "{{actor}} answers with {{answer}}.",

@@ -46,7 +46,7 @@ import type { ChatMessage } from "../llm/base-provider.js";
 import { roomAwayCharacters } from "../multiplayer/fight-players.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { cyaLandOpenings } from "./cya-cast.service.js";
-import { CyaRefused, type CyaGame, type CyaRules } from "./cya-rules.js";
+import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
 import { dungeonHeldHere, dungeonSiteReplies, gameDay } from "./dungeon-spawns.service.js";
 import { gameNoncombatants } from "./experience-companions.service.js";
 import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
@@ -276,23 +276,24 @@ export const cyaMarinaraRules: CyaRules = {
   plays: (game) => !game.definition && marinaraPlaysCya(game.meta),
 
   async begin(game) {
-    const { db, chatId, meta, messages } = game;
+    const { db, chatId, meta } = game;
     const setup = (meta.gameSetupConfig ?? {}) as Record<string, unknown>;
     const setting = marinaraGameBestiarySetting(meta);
     if (!setting) throw new CyaRefused("This game's setting has no bestiary, so the fight could not start.");
     const { members, player } = await partyOf(game);
     if (!members.length) throw new CyaRefused("Nobody in the party can fight.");
     const settled = await settledFoes(game, setting);
-    let cast: MarinaraCyaCast | null = null;
-    if (settled.placeFoes && settled.look) cast = { briefs: [], listens: [], openings: cyaLandOpenings(settled.look) };
+    let cast = cyaCastKept<MarinaraCyaCast>(game);
+    if (cast) logger.debug("[game/cya:marinara] chatId=%s: the fight begins again with the same foes", chatId);
+    else if (settled.placeFoes && settled.look)
+      cast = { briefs: [], listens: [], openings: cyaLandOpenings(settled.look) };
     else {
-      const recent = messages.filter((one) => one.role === "user" || one.role === "assistant").slice(-6);
       const settledNames = (settled.placeFoes ?? []).map(
         (foe) => marinaraEnemyFamily(foe.familyId)?.id ?? foe.familyId,
       );
       const prompt = marinaraCyaCastPrompt(
         settled.menu,
-        recent,
+        cyaStoryBefore(game),
         members.map((one) => one.name),
         settledNames,
         settled.story ? storyFightPromptText(settled.story, []) : undefined,
@@ -399,6 +400,7 @@ export const cyaMarinaraRules: CyaRules = {
       chatId,
       {
         gameDungeonFight: settled.dungeonFight ?? null,
+        gameCyaCast: { anchor: game.anchor, cast },
         ...(settled.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
       },
       { touchUpdatedAt: false },

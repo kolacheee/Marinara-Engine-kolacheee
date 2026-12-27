@@ -150,6 +150,8 @@ export interface FightCommand {
   cap?: string;
   /** The large button of the first window on a phone. */
   main?: boolean;
+  /** Takes the whole row where the others stand side by side. */
+  wide?: boolean;
   onPick: () => void;
 }
 
@@ -246,7 +248,7 @@ export function FightMenu({
       {commands.length ? (
         <ul ref={list}>
           {commands.map((one, index) => (
-            <li key={one.id} className={cn(one.main && "is-main")}>
+            <li key={one.id} className={cn(one.main && "is-main", one.wide && "is-wide")}>
               <button
                 type="button"
                 disabled={one.disabled}
