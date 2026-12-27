@@ -359,6 +359,15 @@ export function narratedPartyAttacksText(party: Pick<NarratedParty, "definition"
   ].join("\n");
 }
 
+/** The rest of the party, who fight on their own in a told fight: a companion stood by for a whole one (Sonnet Genesys
+ *  playtest, 2026-12-27). Empty for somebody alone. */
+export function narratedCompanionsText(party: Pick<NarratedParty, "cards" | "playerName">): string {
+  const player = nameKey(party.playerName ?? party.cards[0]?.name ?? "");
+  const names = party.cards.map((card) => card.name).filter((name) => nameKey(name) !== player);
+  if (!names.length) return "";
+  return `THE PARTY'S COMPANIONS. ${names.join(", ")} fight${names.length === 1 ? "s" : ""} beside the player. In every reply of this fight, each of them who can still act does something of their own: an attack, cover, or help for a friend. Roll each attempt with its own check and who="their name", and tell how it went in the same reply.`;
+}
+
 /** The defense of the first foe the list above names one for: what an attack is rolled against whose tag wrote none. */
 export const narratedFoeDefense = (told: string | undefined): number | undefined => {
   const found = /^- .*?, defense (\d+): /mu.exec(told ?? "")?.[1];
@@ -388,11 +397,15 @@ export function narratedHarmText(definition: RulesetDefinition): string {
     const kind = kinds.length ? ` kind="${kinds.map((one) => one.id).join("|")}"` : "";
     const box = track.boxes && track.fill === "indexed" ? ' box="N"' : "";
     return kinds.length && (track.levels || track.boxes)
-      ? [`[sheet: who="Name" op="damage" track="${track.label}"${kind} ${box ? box.trim() : 'amount="N"'}]`]
+      ? [
+          `[sheet: who="Name" op="damage" track="${track.label}"${kind} ${box ? box.trim() : 'amount="N"'} from="Enemy: Attack"]`,
+        ]
       : [`[sheet: who="Name" op="track" track="${track.label}" by="+N"]`];
   });
   const pool = pools.find((one) => one.id === poolId);
-  const commands = pool ? [`[sheet: who="Name" op="damage" pool="${pool.label}" amount="N"]`] : marks;
+  const commands = pool
+    ? [`[sheet: who="Name" op="damage" pool="${pool.label}" amount="N" from="Enemy: Attack"]`]
+    : marks;
   if (!commands.length) return "";
   return [
     `WOUNDS IN THIS FIGHT. The sheets change only by command. When an enemy's attack hurts a party member, write ${commands.join(" or ")} in the same reply, with an amount that fits the attack and the target's protection. If you write no command, describe the attack as missing, blocked or doing no real harm.`,
@@ -482,6 +495,7 @@ export async function narratedFoesText(
     return [
       narratedFoesPromptText(narratedFoesLikely(fight, party)),
       narratedPartyAttacksText(party),
+      narratedCompanionsText(party),
       narratedRulesText(fight, party),
       narratedHarmText(definition),
     ]

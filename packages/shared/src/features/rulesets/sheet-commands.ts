@@ -745,6 +745,7 @@ export function applySheetCommandTags(
           who: named ?? parsed.who,
           raw: body,
           ...(numbered && parsed.badValue !== undefined ? { badValue: parsed.badValue } : {}),
+          ...(parsed.from ? { from: parsed.from } : {}),
         },
         outcome,
       );

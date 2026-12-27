@@ -62,10 +62,22 @@ assert.match(
   "refused sheet commands come from their own module",
 );
 
-const { describeRefusedSheetCommands } = await import("../../../packages/client/src/lib/game-sheet-refusals.js");
+const { describeRefusedSheetCommands, describeSheetWounds } =
+  await import("../../../packages/client/src/lib/game-sheet-refusals.js");
 const t = ((key: string, options?: Record<string, string>) =>
   options ? `${key}(${Object.values(options).join("|")})` : key) as never;
 assert.equal(describeRefusedSheetCommands("No tags here.", t), null, "a turn with no refused command says nothing");
+// Harm and healing told in the story are said to the player, with who did it.
+assert.deepEqual(
+  describeSheetWounds(
+    'He falls. [sheet: who="Joost" op="damage" from="Scrapper: Nail gun" pool="Wounds left" amount="7" result="ok" now="6/13"] [sheet: who="Joost" op="restore" pool="Wounds left" amount="2" result="ok" now="8/13"] [sheet: who="Joost" op="spend" pool="Strain" amount="2" result="ok" now="8/10"]',
+    t,
+  ),
+  [
+    "game.ruleset.sheet.wound.hurtBy(Joost|7|Scrapper: Nail gun|Wounds left|6/13)",
+    "game.ruleset.sheet.wound.healed(Joost|2||Wounds left|8/13)",
+  ],
+);
 
 const editor = read("components/characters/CharacterEditor.tsx");
 assert.match(

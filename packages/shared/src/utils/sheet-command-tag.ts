@@ -40,6 +40,8 @@ export interface ParsedSheetCommandTag {
    *  left out of `op`. Only the ruleset says whether that condition takes one (1.860), so whoever applies it
    *  judges. */
   badValue?: string;
+  /** Who or what did this harm, as the Game Master names it: told to the player beside the wound, never read by a rule. */
+  from?: string;
 }
 
 /** Longest name a `who=` may carry, the same ceiling the check tag uses. */
@@ -109,6 +111,8 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
   };
   const name = readOpName(values.get("op"));
   if (!name) return parsed;
+  const from = name === "damage" ? values.get("from")?.trim().slice(0, MAX_WHO_LENGTH) : undefined;
+  if (from) parsed.from = from;
 
   if (name === "spend" || name === "restore" || name === "damage" || name === "temp") {
     const amount = readInteger(values.get("amount"));
@@ -360,7 +364,7 @@ export type SheetCommandTagOutcome = { ok: true; now: string } | { ok: false; re
  *  Engine read and did, never spliced out of what the model wrote — so a forged `result=` cannot
  *  survive a round trip, and an unreadable body keeps only a sanitized copy of itself. */
 export function serializeSheetCommandTag(
-  input: { sheet?: string; who?: string; op: RulesetSheetOp | null; raw: string; badValue?: string },
+  input: { sheet?: string; who?: string; op: RulesetSheetOp | null; raw: string; badValue?: string; from?: string },
   outcome: SheetCommandTagOutcome,
 ): string {
   const parts: string[] = [];
@@ -374,6 +378,7 @@ export function serializeSheetCommandTag(
   } else {
     if (input.who) attribute("who", input.who);
     attribute("op", op.op);
+    if (op.op === "damage" && input.from) attribute("from", input.from);
     if (op.op === "damage" && "track" in op) {
       attribute("track", op.track);
       if (op.kind) attribute("kind", op.kind);
@@ -470,6 +475,8 @@ export interface ResolvedSheetCommandTag {
   now?: string;
   /** One line a client can show as-is. */
   summary: string;
+  /** What harm or healing it was, for a client that tells the player of it. */
+  change?: { op: "damage" | "restore"; amount: number; of: string; kind?: string; from?: string };
 }
 
 /** The outcomes an already-resolved reply carries, for the client. Only tags the Engine has
@@ -501,6 +508,10 @@ export function readResolvedSheetCommandTags(text: string): ResolvedSheetCommand
       values.get("save") ??
       values.get("rest") ??
       (name === "pass" ? values.get("days") : undefined);
+    const amount = readInteger(values.get("amount"));
+    const of = values.get("pool") ?? values.get("track");
+    const kind = values.get("kind")?.trim();
+    const from = values.get("from")?.trim();
     const head = [sheet === "party" ? "party" : who, name ?? "sheet", target].filter(Boolean).join(" ");
     found.push({
       ...(sheet !== undefined ? { sheet } : {}),
@@ -508,6 +519,9 @@ export function readResolvedSheetCommandTags(text: string): ResolvedSheetCommand
       ok: result === "ok",
       ...(reason ? { reason } : {}),
       ...(now ? { now } : {}),
+      ...(result === "ok" && (name === "damage" || name === "restore") && amount !== null && of
+        ? { change: { op: name, amount, of, ...(kind ? { kind } : {}), ...(from ? { from } : {}) } }
+        : {}),
       summary: result === "ok" ? `${head}${now ? ` -> ${now}` : ""}` : `${head} refused${reason ? ` (${reason})` : ""}`,
     });
   }

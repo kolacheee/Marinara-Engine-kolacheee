@@ -14,7 +14,7 @@ import {
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "narrated-foes-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
-const { narratedFightNow, narratedFoesLikely, narratedFoesPromptText, narratedHarmText } =
+const { narratedCompanionsText, narratedFightNow, narratedFoesLikely, narratedFoesPromptText, narratedHarmText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 // The fight that is on, from the replies: its foes as last written, how hurt they are, and none once it is over.
@@ -91,6 +91,11 @@ const text = narratedFoesPromptText(likely);
 assert.match(text, /LIKELY TO DO NEXT/u);
 assert.match(text, /- each of the 2 /u);
 assert.equal(narratedFoesPromptText([]), "");
-assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount="N"/iu);
+assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount="N" from="Enemy: Attack"/iu);
+{
+  const cards = ["Ada", "Bo"].map((name) => ({ name })) as never;
+  assert.match(narratedCompanionsText({ cards, playerName: "Ada" }), /COMPANIONS\. Bo fights beside/u);
+  assert.equal(narratedCompanionsText({ cards: [{ name: "Ada" }] as never, playerName: "Ada" }), "");
+}
 console.log("narrated-foes ok");
 process.exit(0);

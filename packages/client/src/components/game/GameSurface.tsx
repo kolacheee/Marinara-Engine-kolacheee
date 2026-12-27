@@ -404,7 +404,7 @@ import { DungeonMiniMap } from "./DungeonMiniMap";
 import { GameProgressClocks } from "./GameProgressClocks";
 import { GamePartyBar } from "./GamePartyBar";
 import type { GameCharacterSheetGameCard, GameCharacterSheetRuleset } from "@/components/game/GameCharacterSheet";
-import { describeRefusedSheetCommands } from "../../lib/game-sheet-refusals";
+import { describeRefusedSheetCommands, describeSheetWounds } from "../../lib/game-sheet-refusals";
 import { useCompanyNewsToasts } from "../../hooks/use-company-news-toasts";
 import { useGameRuleset } from "../../hooks/use-game-ruleset";
 import { useRulesetItemBook } from "../../hooks/use-ruleset-item-book";
@@ -5944,6 +5944,7 @@ function GameSurfaceComponent({
     // happened, so the player is told once per turn what did not take effect.
     const refusedSheetCommands = describeRefusedSheetCommands(msg.content, localizeUi);
     if (refusedSheetCommands) toast.warning(refusedSheetCommands);
+    for (const wound of describeSheetWounds(msg.content, localizeUi).slice(0, 4)) toast.info(wound, { duration: 9000 });
 
     // NPC reputation actions from inline [reputation:] tags
     if (!hostedRoom && tags.reputationActions.length > 0) {
