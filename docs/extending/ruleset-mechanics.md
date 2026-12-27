@@ -1001,6 +1001,34 @@ A feature's `recovers` can name a rest in `atRest` (Capability API 1.789): as th
 
 What a bare restore may give back. A Game Master's `[sheet: op="restore"]` of a pool that only a rest gives back (a pool one of the ruleset's `rests` gives back, other than health, unless a rest gives it back only by a fixed `by: {"const": N}`, which reads as a point the story hands out too) applies only in a reply where that character takes a rest that gives it back. Otherwise, when their sheet holds exactly one entry whose `recovers` (1.410) names the pool's group, and that entry's `atRest` (1.789), if it has one, is a rest they take in the same reply, the restore is taken as that entry's use with `recover` set to the pool and amount, paying its counter row like any use (refused when it is spent); else it is refused as `rest-only`. Item uses, rests and an entry's own use give pools back as usual.
 
+### Giving up an action to defend, and losing control
+
+Both need Capability API 1.895 and a sheet for whoever rolls.
+
+`combat.pool.defend.abort` lets somebody defend outside their turn in a fight decided by dice pools. When they are attacked and have not acted yet this round, they can pay for it, use their full defense against the attack, and lose the action of their next turn:
+
+```json
+"defend": {
+  "label": "Full defense",
+  "rolls": [{ "id": "dodge", "label": "Dodge", "dice": { "skillMod": "athletics" } }],
+  "abort": { "label": "Give up your action to defend", "pool": "willpower", "amount": 1 }
+}
+```
+
+`pool` is a sheet pool and `amount` is what it costs (1 by default). `creatures` is how often a creature without that pool may do it in one fight (1 by default). The Engine decides for the characters and foes it plays.
+
+`combat.provoked` lists at most 6 rolls that can take control away from a fighter: a vampire's frenzy, a berserker's rage. Each is rolled at most once a round.
+
+- `on`: `harmed`, when a hit deals damage, or `turn-start`.
+- `damageTypes`: only for damage of these types.
+- `pool`: only while the sheet pool `id` holds `atMost` or less, such as a vampire low on blood.
+- `who`: only for a fighter whose value here is above 0.
+- `dice`: how many dice are rolled. `target` is the face each die must reach, and `needed` is how many successes count as made (1 by default).
+- `lands`: `failed` (the default) when a failed roll applies the conditions, or `made` when a successful one does.
+- `applies`: the conditions, as a catalog entry's `applies`.
+
+The condition says what losing control means. `"behavior": { "nearest": true }` makes its holder attack whoever is closest, friend or foe. `"behavior": { "moves": "away" }` makes its holder flee.
+
 ### Rests
 
 Dice spent on a rest (Capability API 1.335). A rest may say `"dice": {"pool": "hit_dice", "die": {"field": "hit_die"}, "add": {"abilityMod": "con"}, "heals": "hp", "extra"?: {"die": {...}, "add"?: {...}}}`: the Game Master's `[sheet: op="rest" rest="short" dice="2"]` (or one for the whole party) then spends that many of `pool` first, rolls each die (`die` is any value, or an enum field written "d8") plus `add`, never below 0 a die, and gives that much back to `heals` as a heal that is not magical, before the rest does what it says. `extra` is one more die for everybody who spends any: the party member whose `die` reads the most sides rolls it for each, plus their own `add`. 5e's Song of Rest, and Pell's Brown Teapot's +1 on each of its dice as an item stat the `add` reads. A ruleset using rest `dice` needs Capability API 1.335.
