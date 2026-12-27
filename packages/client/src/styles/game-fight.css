@@ -1683,7 +1683,7 @@
     max-height: 60%;
     align-items: stretch;
     gap: 0.625rem;
-    padding: 0.625rem 0.75rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    padding: 0.625rem 0.75rem max(0.75rem, var(--mari-bottom-clearance));
     border-top: 2px solid var(--gm-line);
     background: var(--gm-ink);
     inset: auto;
@@ -1837,7 +1837,7 @@
     flex: none;
     justify-content: flex-start;
     gap: 0.625rem;
-    padding: 0.625rem 0.75rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    padding: 0.625rem 0.75rem max(0.75rem, var(--mari-bottom-clearance));
     border-top: 2px solid var(--gm-line);
     background: var(--gm-ink);
   }
@@ -1978,12 +1978,12 @@
     padding-bottom: 17rem;
   }
   .gm-ask .gm-window {
-    padding: 1rem 1rem max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    padding: 1rem 1rem max(1rem, var(--mari-bottom-clearance));
     border-width: 2px 0 0;
     box-shadow: none;
   }
   .gm-fightend {
-    padding: 1.5rem 1rem max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    padding: 1.5rem 1rem max(1rem, var(--mari-bottom-clearance));
     background: color-mix(in srgb, var(--gm-veil-base) 70%, transparent);
   }
   .gm-boarddock > .is-root {
@@ -2111,7 +2111,7 @@
     max-height: 56%;
     flex: none;
     align-items: stretch;
-    padding: 0.625rem 0.75rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    padding: 0.625rem 0.75rem max(0.75rem, var(--mari-bottom-clearance));
     border-top: 2px solid var(--gm-line);
     background: var(--gm-ink);
     gap: 0.5rem;

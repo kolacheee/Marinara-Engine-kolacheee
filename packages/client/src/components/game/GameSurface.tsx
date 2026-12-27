@@ -483,6 +483,7 @@ import type { ReadableTag } from "../../lib/game-tag-parser";
 import type { DirectionCommand, GameNpc, GameNpcVoice, GameStoryboardViewerDisplayMode } from "@marinara-engine/shared";
 import { GAME_CHECKPOINT_LOADED_EVENT, type GameCheckpointLoaded } from "../../lib/game-checkpoint-events";
 import { spotifyKeys } from "../../lib/query-keys";
+import { videoPreview } from "../../lib/video-preview";
 
 type JournalReadable = ReadableTag & {
   sourceMessageId?: string | null;
@@ -14485,7 +14486,7 @@ function GameSurfaceComponent({
               {experienceStartupInvalid && (
                 <p
                   role="alert"
-                  className="absolute inset-x-3 bottom-3 z-50 rounded-lg border border-[var(--destructive)] bg-[var(--card)] p-3 text-sm text-[var(--card-foreground)]"
+                  className="absolute inset-x-3 bottom-[max(0.75rem,var(--mari-bottom-clearance))] z-50 rounded-lg border border-[var(--destructive)] bg-[var(--card)] p-3 text-sm text-[var(--card-foreground)]"
                 >
                   {localizeUi("game.experienceStartup.invalidContext", {
                     count: EXPERIENCE_STARTUP_CONTEXT_MAX_LENGTH,
@@ -15111,7 +15112,7 @@ function GameSurfaceComponent({
             <div className="border-b border-[var(--marinara-chat-chrome-panel-divider)] p-3">
               {latestSceneVideo ? (
                 <video
-                  src={latestSceneVideo.url}
+                  {...videoPreview(latestSceneVideo.url)}
                   controls
                   muted
                   playsInline
