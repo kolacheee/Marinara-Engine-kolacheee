@@ -876,6 +876,15 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
         result: "lives",
       }),
     ],
+    [
+      "staysUp",
+      say({
+        type: "staysUp",
+        actorId: "brenna",
+        roll: { rolls: [2, 3, 4], total: 9, at: 10 },
+        result: "holds",
+      }),
+    ],
     ["defeated", say({ type: "defeated", actorId: "lurker" })],
     ["revived", say({ type: "revived", actorId: "brenna", health: 1 })],
     ["stabilized", say({ type: "stabilized", targetId: "brenna", sourceId: "lurker" })],

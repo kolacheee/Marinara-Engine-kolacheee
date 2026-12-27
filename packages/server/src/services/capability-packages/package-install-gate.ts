@@ -9189,6 +9189,8 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  if (!declaresApi(901) && plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.dying)?.staysUp !== undefined)
+    return 'A ruleset whose characters fight on at 0 health ("staysUp" in combat.dying) requires schemaVersion 2 and capabilityApi 1.901 or newer';
   const contests900 = plainRecord(plainRecord(ruleset)?.combat)?.contests;
   if (
     !declaresApi(900) &&

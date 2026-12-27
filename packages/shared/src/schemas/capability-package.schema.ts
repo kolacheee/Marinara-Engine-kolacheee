@@ -1930,7 +1930,8 @@ const capabilityPackageManifestBaseSchema = z
 //        `combat.abilities[].always` gives every sheet's fight some of the ruleset's entries.
 // 1.899: `combat.mends` closes wounds by itself as each turn of a fighter starts.
 // 1.900: a contest's `oncePerTarget` lets each fighter try it only once on the same target in a fight.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 900 } as const);
+// 1.901: `combat.dying.staysUp` (dying by steps) has whoever reaches 0 fight on and roll each turn to stay up.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 901 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

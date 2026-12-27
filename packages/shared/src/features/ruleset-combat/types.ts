@@ -2523,6 +2523,8 @@ export interface RulesetCombatant {
   defeated: boolean;
   /** Where dying goes by how far below 0 (1.893): the harm taken past 0, which the steps are counted from. */
   pastZero?: number;
+  /** Fighting on at 0 (1.901): they roll to stay up as each of their turns starts. */
+  staysUp?: true;
   /** A wall's section stood in for a blow struck at it (1.200), and gone again as it lands: never
    *  in a fight's list between choices, and asked nothing a creature is asked. */
   object?: true;
@@ -2644,6 +2646,9 @@ export interface RulesetCombatant {
   /** Items drawn as they are used (Capability API 1.808), by their place in `sheet.items`: true for
    *  one the fight drew as it was used, false for one it put away to make room. Absent until any was. */
   drawn?: Record<string, boolean>;
+  /** The weapon readied as the fight began, by its place in `sheet.items`: the bag is told in the first round, so the
+   *  next fight begins with the same one in hand. */
+  readyAtStart?: number;
   /** The ammunition each weapon shoots first (the fight screen's ammo picker), by the
    *  weapon's place in `sheet.items` to the stack's. Absent, it shoots in the order the bag keeps. */
   ammoFirst?: Record<string, number>;
@@ -4695,6 +4700,13 @@ export type RulesetCombatEvent =
       diesAt: number;
       roll?: { rolls: number[]; total: number; at: number };
       result: "lives" | "dead";
+    }
+  /** Fighting on at 0 (1.901): as it begins there is no roll, then one as each of their turns starts. */
+  | {
+      type: "staysUp";
+      actorId: string;
+      roll?: { rolls: number[]; total: number; at: number };
+      result: "begins" | "holds" | "falls";
     }
   | { type: "down"; actorId: string; dying: boolean }
   | { type: "defeated"; actorId: string }

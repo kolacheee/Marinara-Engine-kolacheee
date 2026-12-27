@@ -250,6 +250,7 @@ export function rulesetReadyWeapon(definition: RulesetDefinition, actor: Ruleset
   // Claws or a strike of their own that hit as hard stay as they are.
   if (!best || best.harm <= blow(actor)) return undefined;
   actor.drawn = best.drawn;
+  actor.readyAtStart = best.index;
   rulesetSyncHeldItems(definition, actor);
   return heldName(definition, items[best.index]!);
 }

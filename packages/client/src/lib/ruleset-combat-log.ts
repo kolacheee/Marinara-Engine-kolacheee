@@ -2200,6 +2200,18 @@ export function rulesetCombatEventLine(
       return key("dyingValueEnded", { actor, dying }) + wounded;
     }
     // By how far below 0 (1.893): a further multiple of their health below 0, and the roll to live.
+    case "staysUp": {
+      const actor = names.combatant(event.actorId);
+      if (!event.roll) return key("staysUpBegins", { actor });
+      return key(event.result === "holds" ? "staysUpHolds" : "staysUpFalls", {
+        actor,
+        roll:
+          event.roll.rolls.length > 1
+            ? `${event.roll.rolls.join(" + ")} = ${event.roll.total}`
+            : String(event.roll.total),
+        at: event.roll.at,
+      });
+    }
     case "dyingStep": {
       const actor = names.combatant(event.actorId);
       if (!event.roll) return key("dyingStepDead", { actor, step: event.step });

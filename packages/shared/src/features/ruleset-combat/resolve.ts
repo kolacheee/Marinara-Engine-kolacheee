@@ -25,6 +25,7 @@ import {
   type RulesetConditionHarms,
   type RulesetConditionInside,
   type RulesetInsideRoom,
+  type RulesetCombatDyingSteps,
   type RulesetTargetIs,
   type RulesetValueRef,
   type RulesetMoraleTrigger,
@@ -2667,6 +2668,7 @@ function dropToZero(
     ctx.events.push({ type: "down", actorId: target.id, dying: false });
     return;
   }
+  if (!slain && !ctx.state.heldGround && fightsOnAtZero(ctx, target, blow?.overflow ?? 0)) return;
   // A prop is nobody (1.316): nothing feeds on it falling.
   if (!target.object) {
     feedAuras(ctx, target);
@@ -2986,14 +2988,7 @@ function stepsPastZero(ctx: RulesetCombatContext, target: RulesetCombatant, more
       dieNow(ctx, target);
       return;
     }
-    const { count, sides } = dying.check.dice;
-    const rolls = rollRulesetDice(ctx.roll, count, sides);
-    const total = sumOf(rolls);
-    const worked = rulesetSheetValue(ctx.definition, target, dying.check.at);
-    const most = typeof worked === "number" && Number.isFinite(worked) ? Math.trunc(worked) : 0;
-    const lives =
-      (dying.check.critical !== undefined && total <= dying.check.critical) ||
-      ((dying.check.fumble === undefined || total < dying.check.fumble) && total <= most);
+    const { rolls, total, at: most, made: lives } = dyingCheck(ctx, target, dying.check);
     ctx.events.push({
       type: "dyingStep",
       actorId: target.id,
@@ -3007,6 +3002,88 @@ function stepsPastZero(ctx: RulesetCombatContext, target: RulesetCombatant, more
       return;
     }
   }
+}
+
+/** At 0 where dying goes by steps and `staysUp` (1.901): they keep 1 and fight on, and what went past 0 is counted.
+ *  True when they do, or when a step below 0 killed them. */
+function fightsOnAtZero(ctx: RulesetCombatContext, target: RulesetCombatant, overflow: number): boolean {
+  const dying = ctx.combat.dying;
+  const health = ctx.combat.health;
+  if (dying?.kind !== "steps" || !dying.staysUp || rulesetDiesAtZero(target)) return false;
+  if (!target.health && (!target.sheet || "track" in health)) return false;
+  const already = target.staysUp;
+  if (!already) {
+    target.staysUp = true;
+    target.pastZero = 0;
+    ctx.events.push({ type: "staysUp", actorId: target.id, result: "begins" });
+  }
+  // (the 1 they fight on with was lost again to this blow)
+  stepsPastZero(ctx, target, overflow + (already ? 1 : 0));
+  if (target.defeated) return true;
+  if (target.health) target.health.value = 1;
+  else if (!("track" in health)) {
+    const now = healthOf(ctx, target).value;
+    if (now < 1)
+      writeRulesetSheet(ctx.definition, target, { op: "restore", pool: health.pool, amount: 1 - now, magical: true });
+  }
+  return true;
+}
+
+/** The roll to stay up as the turn of somebody fighting on at 0 starts (1.901). True when they fall. */
+function staysUpTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean {
+  const dying = ctx.combat.dying;
+  if (!actor.staysUp || dying?.kind !== "steps" || actor.down) return false;
+  const { value, max } = healthOf(ctx, actor);
+  // Healed since: nothing holds them back any more.
+  if (value > 1) {
+    delete actor.staysUp;
+    delete actor.pastZero;
+    if (dying.track) writeRulesetSheet(ctx.definition, actor, { op: "track", track: dying.track, to: 0 });
+    return false;
+  }
+  const { rolls, total, at, made } = dyingCheck(
+    ctx,
+    actor,
+    dying.check,
+    Math.floor((actor.pastZero ?? 0) / Math.max(1, max)),
+  );
+  ctx.events.push({
+    type: "staysUp",
+    actorId: actor.id,
+    roll: { rolls, total, at },
+    result: made ? "holds" : "falls",
+  });
+  if (made) return false;
+  if (actor.health) actor.health.value = 0;
+  else if (!("track" in ctx.combat.health))
+    writeRulesetSheet(ctx.definition, actor, { op: "spend", pool: ctx.combat.health.pool, amount: value });
+  actor.down = true;
+  actor.dying = true;
+  actor.stable = true;
+  delete actor.staysUp;
+  endConcentration(ctx, actor, "down");
+  endConditionsFromSource(ctx, actor);
+  if (dying.condition)
+    applyConditionId(ctx, actor, dying.condition, { condition: dying.condition, duration: "instant" });
+  ctx.events.push({ type: "down", actorId: actor.id, dying: false });
+  return true;
+}
+
+/** A roll at or under the rule's number (1.893), `less` taken off it. */
+function dyingCheck(
+  ctx: RulesetCombatContext,
+  target: RulesetCombatant,
+  check: RulesetCombatDyingSteps["check"],
+  less = 0,
+): { rolls: number[]; total: number; at: number; made: boolean } {
+  const rolls = rollRulesetDice(ctx.roll, check.dice.count, check.dice.sides);
+  const total = sumOf(rolls);
+  const worked = rulesetSheetValue(ctx.definition, target, check.at);
+  const at = (typeof worked === "number" && Number.isFinite(worked) ? Math.trunc(worked) : 0) - less;
+  const made =
+    (check.critical !== undefined && total <= check.critical) ||
+    ((check.fumble === undefined || total < check.fumble) && total <= at);
+  return { rolls, total, at, made };
 }
 
 /** Harm to somebody already down: further gone, or dying afresh where they were stable (1.875). */
@@ -3206,6 +3283,7 @@ function moveDropped(ctx: RulesetCombatContext): void {
 function revive(ctx: RulesetCombatContext, target: RulesetCombatant, sparesWounded = false): void {
   const wasDying = target.dying && !target.stable;
   delete target.pastZero;
+  delete target.staysUp;
   target.down = false;
   delete target.felled;
   delete target.knockedOut;
@@ -19743,7 +19821,7 @@ function resolveActionBodyIn(
           under && outcome === "hit" ? rulesetUnderDefense(ctx.definition, ctx.state, target, actor, action) : null;
         let underAnswer: { label: string; dice: number; rolls: number[]; successes: number } | undefined;
         if (defending) {
-          const against = defending.value + guarded.defense - moved;
+          const against = defending.value + guarded.defense + moved;
           const rolls = throwOwnDice(ctx, target, "saves", dice.count, dice.sides);
           const held = sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= against);
           underAnswer = { label: defending.label, dice: against, rolls, successes: held ? 1 : 0 };
@@ -21610,6 +21688,13 @@ function beginNextTurn(
       return;
     }
     if (actor.block && !actor.surprised) actor.hasActed = true;
+    // Fighting on at 0 (1.901): they roll to stay up, and the turn goes with whoever falls.
+    if (staysUpTurn(ctx, actor)) {
+      if (outcomeNow(ctx) === "ongoing") {
+        beginNextTurn(definition, combat, ctx);
+        return;
+      }
+    }
     // What its low health may set off as its turn starts (1.543): Berserk.
     phaseBegins(ctx, actor);
     provokedBy(ctx, actor, "turn-start");

@@ -178,6 +178,10 @@ try {
     assert.ok(ada.actions.filter((one) => one.id.startsWith("item:")).length > before, "it is on the menu");
     assert.equal(ada.flags.pickedUp, undefined, "the turn's free interaction is still theirs");
     assert.equal(rulesetReadyWeapon(ember, ada), undefined, "once");
+    // The bag is told, so that the next fight begins with the same weapon and not with something found since.
+    const bag = [stack("axe", "Hand axe", "hand-axe"), stack("bow", "Bow", "hunting-bow")];
+    const kept = applyRulesetFightItemChanges(bag, rulesetFightItemChanges(bare, bare))!;
+    assert.equal(worn(kept.stacks).length, 1, "the weapon in hand is on in the bag");
   }
   const command = (state: ReturnType<typeof directed>, sent: DirectedCommand) =>
     commandRulesetCombatDirector(ember, state, sent);

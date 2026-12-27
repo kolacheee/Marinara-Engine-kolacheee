@@ -793,6 +793,10 @@ A critical success applies nothing. The same condition may be listed more than o
 - With `appliesOneOf`, list each condition once, with every result in its `on`. The same condition cannot name the same result twice, even with different `paidSteps`. With `sustains`, one condition cannot have different durations for different results.
 - During a fight, the fight's own values overwrite a Game Master command at the next step, as for every sheet value.
 
+### Fighting on at 0 health
+
+In a ruleset with `dying.kind: "steps"`, a character at 0 health normally falls at once. Set `"staysUp": true` in `combat.dying` to let the character keep fighting, as GURPS does (Capability API 1.901). The character stays at 1 health, and the Engine counts all further damage as health below 0. At the start of each of their turns the character rolls `check`, with a penalty of 1 for each full multiple of their maximum health below 0. If the roll fails, the character falls unconscious and loses the turn. Rolls to stay alive at each multiple still apply, and healing above 1 health ends the rule. Opponents and allies without a sheet still fall at 0.
+
 ### Dying as one counter
 
 Some systems track dying as one number that rises and falls, not as two counts of rolls. `combat.dying` with `kind: "value"` (Capability API 1.875) applies that rule in a fight, and the sheet keeps the result. The block names three live tracks of your sheet and the numbers the rule uses:

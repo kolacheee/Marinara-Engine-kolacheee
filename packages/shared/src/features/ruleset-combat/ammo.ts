@@ -672,7 +672,9 @@ export function rulesetFightItemChanges(
         madeLeft !== undefined && JSON.stringify(batches) !== JSON.stringify(earlier?.madeFor?.[String(index)]);
       // Drawn or put away (1.808), since `before`.
       const wornNow = combatant.drawn?.[index];
-      const swapped = wornNow !== undefined && wornNow !== (earlier?.drawn?.[index] ?? held.worn);
+      // (what was readied before the first step is news to the bag through the first round)
+      const readied = combatant.readyAtStart === index && after.round <= 1 && wornNow !== held.worn;
+      const swapped = wornNow !== undefined && (readied || wornNow !== (earlier?.drawn?.[index] ?? held.worn));
       if (
         taken === 0 &&
         !reloaded &&

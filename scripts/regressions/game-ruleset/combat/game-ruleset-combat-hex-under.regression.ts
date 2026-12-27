@@ -329,6 +329,75 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
   );
 }
 
+// ── A defense roll is made at the target's own number, in cover too ──
+{
+  const rules = parsedOrThrow(
+    hexDoc((doc) => (doc.combat.cover = { bonus: 3, threeQuarters: 4 })),
+    "hexes with cover",
+  );
+  const tiles = Array.from({ length: 9 }, (_, y) =>
+    Array.from({ length: 12 }, (_, x) => (x === 5 && y === 4 ? "forest" : "plains")),
+  ) as TacticalGrid["tiles"];
+  const step = strikeIn(rules, fight(dice(), "hero", rules, {}, tiles), "hero", "brute", "Sword", 2, 2, 3, 3, 3, 3);
+  const attack = eventsOf(step.events, "attack")[0]!;
+  assert.equal(attack.answer?.dice, 8, "cover is taken off the attack and never added to the defense as well");
+  assert.equal(attack.outcome, "hit");
+}
+
+// ── Fighting on at 0, with a roll each turn (Capability API 1.901) ──
+{
+  const document = hexDoc((doc) => {
+    doc.combat.dying = {
+      kind: "steps",
+      check: { dice: { count: 3, sides: 6 }, at: { const: 10 }, critical: 4, fumble: 17 },
+      diesAt: 5,
+      staysUp: true,
+    };
+  });
+  const rules = parsedOrThrow(document, "fighting on at 0");
+  const maul = {
+    actions: [
+      {
+        id: "maul",
+        name: "Maul",
+        budget: "action",
+        toHit: 11,
+        damage: { count: 1, sides: 6, flat: 40, type: "bludgeoning" },
+        reach: 5,
+      },
+    ],
+  };
+  const state = fight(dice(), "brute", rules, maul, undefined, true);
+  const first = strikeIn(rules, state, "brute", "hero", "Maul", 3, 3, 3, 6, 6, 6, 3);
+  const hero = rulesetCombatant(first.state, "hero")!;
+  assert.ok(!hero.down && hero.staysUp, "still on their feet");
+  assert.equal(healthOf(first.state, "hero"), 1);
+  assert.equal(hero.pastZero, 11);
+  assert.deepEqual(
+    eventsOf(first.events, "staysUp").map((one) => one.result),
+    ["begins"],
+  );
+  // Their turn: 3+3+4 = 10 holds, 4+4+4 = 12 does not.
+  const held = advanceRulesetTurn(rules, first.state, dice(3, 3, 4));
+  assert.equal(currentRulesetActor(held.state)?.id, "hero");
+  assert.deepEqual(eventsOf(held.events, "staysUp")[0]?.roll, { rolls: [3, 3, 4], total: 10, at: 10 });
+  const fell = advanceRulesetTurn(rules, first.state, dice(4, 4, 4));
+  const down = rulesetCombatant(fell.state, "hero")!;
+  assert.ok(down.down && down.stable && !down.defeated && !down.staysUp, "unconscious, not dead");
+  assert.equal(down.pastZero, 11);
+  assert.equal(healthOf(fell.state, "hero"), 0);
+  assert.notEqual(currentRulesetActor(fell.state)?.id, "hero", "the turn goes with them");
+  // Hit again on their feet: 11 + 42 past 0 is one step, which is rolled to live, and one less to stay up.
+  const next = structuredClone(first.state);
+  rulesetCombatant(next, "brute")!.budgets.action = 1;
+  const again = strikeIn(rules, next, "brute", "hero", "Maul", 3, 3, 3, 6, 6, 6, 3, 1, 1, 1);
+  assert.equal(eventsOf(again.events, "dyingStep")[0]?.result, "lives");
+  assert.equal(eventsOf(advanceRulesetTurn(rules, again.state, dice(3, 3, 4)).events, "staysUp")[0]?.roll?.at, 9);
+  const killed = strikeIn(rules, next, "brute", "hero", "Maul", 3, 3, 3, 6, 6, 6, 3, 6, 6, 6);
+  assert.ok(rulesetCombatant(killed.state, "hero")!.defeated, "a step below 0 can still kill");
+  assert.match(getCapabilityPackageInstallIssue(manifest(900), document) ?? "", /1\.901 or newer/u);
+}
+
 // ── Dying by how far below 0 ──
 {
   const rules = parsedOrThrow(

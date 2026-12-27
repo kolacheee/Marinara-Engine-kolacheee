@@ -16974,6 +16974,9 @@ export interface RulesetCombatDyingSteps {
   kind: "steps";
   check: { dice: { count: number; sides: number }; at: RulesetValueRef; critical?: number; fumble?: number };
   diesAt: number;
+  /** At 0 they fight on with 1 left (Capability API 1.901), and as each of their turns starts they roll `check`,
+   *  one less for each whole multiple of their health below 0, or fall. */
+  staysUp?: true;
   /** Where the multiple reached is kept on a sheet, so a death outlasts the fight. */
   track?: string;
   condition?: string;
@@ -17058,6 +17061,8 @@ const combatDyingSchema: z.ZodType<RulesetCombatDying, unknown> = z.discriminate
         .strict(),
       /** The multiple of the most health past 0 that kills outright. */
       diesAt: z.number().int().min(1).max(20),
+      /** They fight on at 0 and roll to stay on their feet as each of their turns starts (Capability API 1.901). */
+      staysUp: z.literal(true).optional(),
       /** The track the multiple reached is written to, so a death outlasts the fight. */
       track: sheetId.optional(),
       condition: sheetId.optional(),
