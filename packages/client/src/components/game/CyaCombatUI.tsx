@@ -210,7 +210,7 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
         fight={fight}
         onRun={outcome || busy ? undefined : (unit, run) => void send({ type: "run", unit, run })}
       />
-      <div className="gm-cya-do">
+      <div className="gm-cya-do" data-toast-bottom-obstacle>
         {error ? <FightNotice alert text={error} /> : null}
         {telling ? (
           <button type="button" className="gm-button" onClick={() => setTold(last)}>

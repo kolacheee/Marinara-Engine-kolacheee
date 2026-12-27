@@ -2241,7 +2241,7 @@ export function TacticalCombatUI({
       )}
 
       {!outcomeShown && (
-        <div className="gm-boarddock" data-game-section="tactical-actions">
+        <div className="gm-boarddock" data-game-section="tactical-actions" data-toast-bottom-obstacle>
           <div className="gm-boardtools">
             {boardTools.map((tool) => (
               <button

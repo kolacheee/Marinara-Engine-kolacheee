@@ -278,6 +278,8 @@ export function toastBottom(toastLeft: number, toastRight: number): number {
     const rect = element.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0 || rect.right <= toastLeft || rect.left >= toastRight) continue;
     if (rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
+    // A panel that reaches near the top of the window leaves no room above it (a fight's menu on a phone).
+    if (rect.top < window.innerHeight / 5) continue;
     if (element.matches(FAILED_REPLY_LINE) && rect.top < window.innerHeight / 2) continue;
     if (getComputedStyle(element).visibility !== "visible") continue;
     top = Math.min(top, rect.top);

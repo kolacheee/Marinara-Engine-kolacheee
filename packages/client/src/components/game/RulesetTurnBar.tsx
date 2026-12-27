@@ -82,6 +82,9 @@ export function RulesetWho({
   // A fight by ranges has no distance left to walk: a move is bought and goes from one range to the next.
   const moves =
     !view.ranges && typeof actor.movementLeft === "number" && typeof actor.movement === "number" && actor.movement > 0;
+  // Where a move is bought with an action, "0 of 25 ft" read as nobody can walk (Sonnet Pathfinder playtest, 2026-12-27).
+  const walks = actor.movementLeft === 0 ? marks.find((mark) => mark.walks) : undefined;
+  const distance = (view.grid ?? view.ranges)?.distance;
   return (
     <section
       className="gm-rulewho"
@@ -110,14 +113,15 @@ export function RulesetWho({
             <div>
               <dt>{t("game.combat.ruleset.screen.movement")}</dt>
               <dd>
-                {t("game.combat.ruleset.screen.ofMax", {
-                  value: actor.movementLeft! * ((view.grid ?? view.ranges)?.distance.perCell ?? 1),
-                  max: rulesetDistanceText(
-                    Math.max(actor.movement!, actor.movementLeft!),
-                    (view.grid ?? view.ranges)?.distance,
-                    t,
-                  ),
-                })}
+                {walks
+                  ? t("game.combat.ruleset.screen.movePer", {
+                      distance: rulesetDistanceText(actor.movement!, distance, t),
+                      budget: walks.label,
+                    })
+                  : t("game.combat.ruleset.screen.ofMax", {
+                      value: actor.movementLeft! * (distance?.perCell ?? 1),
+                      max: rulesetDistanceText(Math.max(actor.movement!, actor.movementLeft!), distance, t),
+                    })}
               </dd>
             </div>
           )}

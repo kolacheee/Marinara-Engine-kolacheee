@@ -26,6 +26,8 @@ export interface RulesetBudgetMark {
   fill: string;
   /** How many of it a turn gives. */
   count: number;
+  /** Whether walking is paid from it (1.864): each one spent buys a whole move. */
+  walks?: boolean;
 }
 
 /** How each budget of the ruleset is marked: its own letters and tone when the file gives them
@@ -45,6 +47,7 @@ export function rulesetBudgetMarks(
       short: (budget.short ? text(budget.short) : (Array.from(label.trim())[0] ?? "?")).toLocaleUpperCase(),
       fill: TONE_FILL[budget.tone ?? RULESET_BUDGET_TONES[index % RULESET_BUDGET_TONES.length]!],
       count: budget.count,
+      ...(definition?.combat?.economy.movementCosts?.budget === budget.id ? { walks: true } : {}),
     };
   });
 }

@@ -6340,6 +6340,7 @@
   "game.combat.ruleset.screen.letItGo": "Don't react",
   "game.combat.ruleset.screen.mayAnswer": "{{name}} can react",
   "game.combat.ruleset.screen.movement": "Movement",
+  "game.combat.ruleset.screen.movePer": "{{distance}} per {{budget}}",
   "game.combat.ruleset.screen.name": "Name",
   "game.combat.ruleset.screen.newestFirst": "Newest first",
   "game.combat.ruleset.screen.nothingSpecial": "No conditions, resistances or immunities.",

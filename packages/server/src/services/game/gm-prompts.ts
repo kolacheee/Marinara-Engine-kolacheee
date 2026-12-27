@@ -682,18 +682,20 @@ function inventGrammarLines(
 function buildWidgetSummaryLines(widgets: HudWidget[]): string[] {
   return widgets.map((widget) => {
     const config = (widget.config ?? {}) as Record<string, any>;
+    // The label says what it counts, the maximum how far it goes (30 on a 0 to 10 bar, Sonnet GURPS playtest, 2026-12-27).
+    const name = `${widget.id} (${[widget.type, widget.label].filter(Boolean).join(", ")})`;
     if (widget.type === "stat_block" && Array.isArray(config.stats) && config.stats.length > 0) {
       const stats = config.stats.map((stat) => `${stat.name}=${stat.value}`).join(", ");
-      return `- ${widget.id} (${widget.type}): ${stats}`;
+      return `- ${name}: ${stats}`;
     }
     if (widget.type === "list" && Array.isArray(config.items) && config.items.length > 0) {
-      return `- ${widget.id} (${widget.type}): ${config.items.join("; ")}`;
+      return `- ${name}: ${config.items.join("; ")}`;
     }
     if (widget.type === "timer") {
-      return `- ${widget.id} (${widget.type}): ${config.running ? "running" : "stopped"} ${config.seconds ?? 0}s`;
+      return `- ${name}: ${config.running ? "running" : "stopped"} ${config.seconds ?? 0}s`;
     }
     const value = config.value ?? config.count ?? JSON.stringify(config);
-    return `- ${widget.id} (${widget.type}): ${value}`;
+    return `- ${name}: ${value}${config.value !== undefined && config.max ? ` of ${config.max}` : ""}`;
   });
 }
 
@@ -2813,6 +2815,7 @@ export function buildGmFormatReminder(
         `- Command mapping: value = bars/gauges, count = counters, stat = one stat_block entry, add/remove = rotating list items, running/seconds = timers.`,
         `- Widget commands: [widget: id, value: n] [widget: id, stat: "Name", value: x] [widget: id, count: n] [widget: id, add: "Item"] [widget: id, remove: "Item"] [widget: id, running: true, seconds: 60]`,
         `- List widgets: keep at most 5 short entries visible; remove stale items freely.`,
+        `- After a fight, update every widget that counts what the fight changed (foes defeated, threat, alarm) in the reply that tells its end. A value never goes over its maximum.`,
       );
   }
 

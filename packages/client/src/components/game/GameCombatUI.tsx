@@ -2286,7 +2286,7 @@ export function GameCombatUI({
       );
     if (phase === "custom-action")
       return (
-        <section className="gm-window gm-list gm-fightmenu">
+        <section className="gm-window gm-list gm-fightmenu" data-toast-bottom-obstacle>
           <header>
             <h3>{localizeUi("game.fight.command.custom")}</h3>
           </header>

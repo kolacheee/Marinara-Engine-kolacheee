@@ -1847,6 +1847,7 @@ export function RulesetCombatMenu({
         <section
           className={cn("gm-window gm-list gm-fightmenu gm-rulewin", onlyBoard && "is-strip")}
           data-game-section={question ? "ruleset-reaction" : "ruleset-options"}
+          data-toast-bottom-obstacle
           aria-label={
             question ? t("game.combat.ruleset.screen.mayAnswer", { name: nameOf(question.actorId) }) : undefined
           }
@@ -1875,7 +1876,7 @@ export function RulesetCombatMenu({
           </div>
         </section>
       )}
-      <section className="gm-window gm-rulebar" data-game-section="ruleset-pane">
+      <section className="gm-window gm-rulebar" data-game-section="ruleset-pane" data-toast-bottom-obstacle>
         <RulesetWho view={view} units={units} marks={marks} />
         {/* The party's place in the order is anybody's of them who has not acted (1.897). */}
         {!!view.slots?.length && view.options && !question && (

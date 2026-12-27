@@ -235,6 +235,7 @@ export function FightMenu({
     <section
       tabIndex={-1}
       className={cn("gm-window gm-list gm-fightmenu", root && "is-root")}
+      data-toast-bottom-obstacle
       data-game-section="combat-actions"
     >
       <header>
