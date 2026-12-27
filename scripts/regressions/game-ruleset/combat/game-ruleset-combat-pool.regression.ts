@@ -352,7 +352,7 @@ try {
     refuses(
       gravewatchText,
       (doc) => (doc.combat.attacks[0].toHit.skill = { column: "dice" }),
-      /Must name a enum column/,
+      /Must name a enum or text column/,
       "a skill read off a column that holds no skill",
     );
     refuses(

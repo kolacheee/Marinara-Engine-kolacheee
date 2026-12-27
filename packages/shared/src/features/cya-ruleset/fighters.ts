@@ -99,7 +99,8 @@ export interface CyaArm extends RulesetCyaWeapon {
 
 export class CyaFighters {
   private kinds?: Set<string>;
-  private read = new Map<string, { of: unknown; live: ResolvedRulesetLive; sheet: EvaluatedRulesetSheet }>();
+  /** The last few states of each sheet as they were read: a foe that weighs its moves goes back and forth in them. */
+  private read = new Map<string, Array<{ of: unknown; live: ResolvedRulesetLive; sheet: EvaluatedRulesetSheet }>>();
   constructor(
     readonly definition: RulesetDefinition,
     readonly cya: RulesetCya,
@@ -110,14 +111,16 @@ export class CyaFighters {
     const own = this.sheets[unit.id];
     if (!own) return null;
     const stored = fighterData(unit).live;
-    const kept = this.read.get(unit.id);
-    if (kept && kept.of === stored) return kept;
+    const kept = this.read.get(unit.id) ?? [];
+    const known = kept.find((one) => one.of === stored);
+    if (known) return known;
     const read = {
       of: stored,
       live: readRulesetLive(this.definition, own.build, stored, own.items),
       sheet: evaluateRulesetSheetLive(this.definition, own.build, stored, own.items),
     };
-    this.read.set(unit.id, read);
+    // The oldest stays: it is what the others are tried out from.
+    this.read.set(unit.id, kept.length < 6 ? [...kept, read] : [...kept.slice(3), read]);
     return read;
   }
 

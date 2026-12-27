@@ -2,7 +2,7 @@
 // An action goes through the same steps whichever system it is: what is done and with what, how it is answered, the
 // dice, what is spent on them, what comes of it, and how harm is taken. Between any two of them somebody may have to
 // decide, so what is still to be done waits in the state (`data.flow` and `data.todo`).
-import { cyaDid, cyaLikely, cyaMoveHinders, cyaResolve, cyaTemper } from "./minds.js";
+import { cyaDid, cyaLikely, cyaMoveHinders, cyaReckons, cyaResolve, cyaTemper } from "./minds.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type {
   RulesetCya,
@@ -13,7 +13,7 @@ import type {
   RulesetCyaMove,
   RulesetCyaZero,
 } from "../../schemas/ruleset-cya.schema.js";
-import { cyaFoesOf, cyaIn, cyaTakeOut, cyaUseOpening } from "../cya-combat/engine.js";
+import { cyaContext, cyaFoesOf, cyaIn, cyaTakeOut, cyaUseOpening } from "../cya-combat/engine.js";
 import type {
   CyaAction,
   CyaContext,
@@ -718,9 +718,8 @@ export class RulesetCyaProvider implements CyaProvider {
     const hits = open.filter((one) => one.group === "attack" && one.targets?.ids.length);
     const run = open.find((one) => one.id === "run");
     if (chase && run && (chase.side === unit.side || !hits.length)) return { action: "run" };
-    // A foe's moves on itself (growing back) are among what it does as its blows are.
-    const itself = foe ? open.filter((one) => offers.get(one.id)!.move && !one.targets) : [];
-    const moves = hits.length ? [...hits, ...itself] : open.filter((one) => /^move\d/u.test(one.id));
+    // Everything on a foe's list counts, not only its blows: a spell, a taunt, growing back, helping its own.
+    const moves = foe || !hits.length ? open.filter((one) => /^move\d/u.test(one.id)) : hits;
     if (moves.length) {
       if (foe) {
         const surely = cyaResolve(unit);
@@ -777,6 +776,8 @@ export class RulesetCyaProvider implements CyaProvider {
           opening: `${who} is held or shaken`,
           finish: `${who} is nearly done for`,
           hinder: `to hold ${who} back`,
+          helps: `to help ${who}`,
+          worth: `${who} is where it does the most`,
         }[why];
         return `${action.label}${who ? ` at ${who}` : ""}${said ? ` (${said})` : text ? ` (${text})` : ""}`;
       });
@@ -807,12 +808,88 @@ export class RulesetCyaProvider implements CyaProvider {
         );
       return { action, weight: move?.weight ?? 3, harm, ...cyaMoveHinders(effects) };
     });
+    const worth = this.expects(ctx, unit, moves);
     const most = Math.max(1e-6, ...facts.map((one) => one.harm));
     return cyaLikely(
       ctx,
       unit,
-      facts.map((one) => ({ ...one, harm: one.harm / most })),
+      facts.map((one) => ({
+        ...one,
+        harm: one.harm / most,
+        ...(worth ? { worth: worth.get(one.action.id) } : {}),
+      })),
       part,
+    );
+  }
+
+  /**
+   * What each move is likely to achieve against each target: it is played a number of times on a copy of the fight, by
+   * the same rules and against the same answers as the real thing, and what comes of it is averaged. So the chance to
+   * hit, armor, what somebody resists, healing and a lift for its own side count in every system alike.
+   */
+  private expects(
+    ctx: CyaContext,
+    unit: CyaUnit,
+    moves: readonly CyaAction[],
+  ): Map<string, Record<string, number>> | null {
+    if (!cyaReckons(unit)) return null;
+    const pairs = moves.flatMap((action) =>
+      (action.targets?.ids ?? [""]).map((target) => ({ action, target: target as string })),
+    );
+    if (pairs.length < 2) return null;
+    const { state } = ctx;
+    const tries = Math.max(8, Math.min(32, Math.floor(240 / pairs.length)));
+    const before = state.units.map((one) => this.stands(one));
+    const found = new Map<string, Record<string, number>>();
+    for (const { action, target } of pairs) {
+      let sum = 0;
+      for (let at = 0; at < tries; at++) {
+        const copy = triedOut(state, at);
+        const seen = cyaContext(copy);
+        const self = seen.unit(unit.id)!;
+        this.act(seen, self, action, target ? { targets: [target] } : {});
+        for (let step = 0; copy.asking && step < 20; step++) {
+          const { asking } = copy;
+          const options = asking.options.filter((one) => !one.off);
+          const best = options.length > 1 ? this.decide(seen, asking, options) : "";
+          const picked = options.find((one) => one.id === best) ?? options[0];
+          copy.asking = null;
+          if (picked) this.answer(seen, asking, picked);
+        }
+        copy.units.forEach((one, index) => {
+          const change = this.stands(one) - before[index]!;
+          sum += one.side === unit.side ? change : -change;
+        });
+      }
+      found.set(action.id, { ...found.get(action.id), [target]: sum / tries });
+    }
+    return found;
+  }
+
+  /** How well somebody stands, in shares of their health: what is left of them, and what helps or hampers them. */
+  private stands(unit: CyaUnit): number {
+    const data = fighterData(unit);
+    const leaning = (one: { bonus?: number; dice?: number; dark?: number } | undefined) =>
+      Math.sign((one?.dice ?? 0) + (one?.bonus ?? 0) - (one?.dark ?? 0));
+    const marks =
+      this.cya.health.how === "boxes"
+        ? 0
+        : unit.meters
+            .filter((one) => one.tone === "bad" && one.max > 0)
+            .reduce((sum, one) => sum + one.value / one.max, 0);
+    return (
+      this.fighters.part(unit) -
+      marks -
+      (unit.out ? 0.5 : 0) -
+      0.3 * (data.lost ?? 0) +
+      0.08 * (data.leans ?? []).reduce((sum, one) => sum + leaning(one), 0) +
+      this.fighters
+        .traits(unit)
+        .reduce(
+          (sum, one) =>
+            sum + (one.helpless ? -0.5 : 0.15 * (leaning(one.own) + leaning(one.answers) - leaning(one.against))),
+          0,
+        )
     );
   }
 
@@ -2169,6 +2246,24 @@ export class RulesetCyaProvider implements CyaProvider {
       });
     if (runs && (lead >= rules.away || place(unit) >= state.zones.length - 1)) cyaTakeOut(ctx, unit, "fled");
   }
+}
+
+/** A copy of a fight to try something out on, with dice of its own. Sheets and kinds are never written to in place. */
+function triedOut(state: CyaState, at: number): CyaState {
+  const units = state.units.map((unit) => {
+    const { live, foe, ...rest } = fighterData(unit);
+    return {
+      ...unit,
+      meters: unit.meters,
+      data: { ...structuredClone(rest), ...(live === undefined ? {} : { live }), ...(foe ? { foe } : {}) },
+    } as CyaUnit;
+  });
+  return {
+    ...structuredClone({ ...state, units: [], log: [] }),
+    units,
+    seed: (state.seed + 7919 * (at + 1)) >>> 0,
+    asking: null,
+  };
 }
 
 function drawBy<T>(ctx: CyaContext, list: readonly T[], weight: (one: T) => number): T {

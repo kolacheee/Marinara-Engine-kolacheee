@@ -546,6 +546,61 @@ const under = (): Doc => ({
   );
 }
 
+// ── A foe weighs what each move is likely to achieve, by the ruleset's own dice ──
+{
+  const doc = under();
+  const definition = make(doc as never);
+  const cya = definition.cya!;
+  cya.actions.push({
+    id: "urge",
+    label: "Urge on",
+    at: "ally",
+    by: "foe",
+    group: "act",
+    uses: "main",
+    win: [],
+  } as never);
+  const urge = cya.actions.at(-1)!;
+  urge.win = [{ to: "target", next: { bonus: 0, dice: 2, dark: 0, until: "roll", for: "actions" } }] as never;
+  const party = [{ id: "ada", name: "Ada", build: defaultRulesetSheetBuild(definition), live: undefined }];
+  const state = createRulesetCya({
+    id: "w",
+    seed: 5,
+    definition,
+    party,
+    foes: [
+      { kind: "thug", name: "Boss" },
+      { kind: "thug", name: "Brute" },
+    ],
+    zones: ["Here"],
+  })!;
+  const provider = cyaRulesetProvider(definition, { ada: party[0]! })!;
+  const [ada, boss, brute] = state.units;
+  const foe = structuredClone(fighterData(boss!).foe!);
+  fighterData(boss!).foe = foe;
+  foe.mind = "leader";
+  const strike = foe.moves.find((one) => one.action === "strike")!;
+  const list = (moves: object[]) => {
+    foe.moves = moves as never;
+    return provider.foresee(state, boss!.id, { left: 1, page: "" }, 3);
+  };
+  const [weak, strong] = [
+    { ...strike, label: "Pats", damage: "1", weight: 3 },
+    { ...strike, label: "Smashes", damage: "1d10", weight: 3 },
+  ];
+  assert.match(list([weak, strong])[0]!, /^Smashes at Ada/u);
+  // A mighty blow it can hardly land is worth less than a plain one it can.
+  foe.numbers.hopeless = 1;
+  const wild = { ...strong, label: "Haymaker", skill: "hopeless" };
+  assert.match(list([wild, { ...weak, label: "Jabs", damage: "1d6" }])[0]!, /^Jabs at Ada/u);
+  // Helping its own is on the list, and it beats a blow that does next to nothing.
+  const helps = { action: "urge", label: "Shouts orders", weight: 3 };
+  assert.match(list([helps, wild])[0]!, /^Shouts orders at Brute \(to help Brute\)/u);
+  assert.match(list([helps, strong])[0]!, /^Smashes at Ada/u);
+  assert.equal(brute!.out, undefined);
+  assert.equal(fighterData(ada!).lost, undefined, "nothing tried out has happened");
+}
+
 // ── A sum: aspects, stress, consequences, conceding ──
 const sum = (): Doc => ({
   resolution: {
