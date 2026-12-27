@@ -12900,10 +12900,10 @@ function rulesetRefusalMessage(reason: string): string {
     "targets-apart": "The targets you picked are too far apart for this.",
     "unknown-creature": "That opponent is not in any bestiary this game can read.",
     "no-health": "That opponent's sheet gives it no health, so it was left out of the fight.",
-    unreachable: "This character can't move to that square.",
+    unreachable: "This character can't move to that space.",
     "out-of-reach": "That is out of range.",
     "no-line-of-sight": "Something solid stands in the way.",
-    "bad-cell": "That is not a square this can be aimed at.",
+    "bad-cell": "That is not a space this can be aimed at.",
     "window-open": "The fight is waiting for someone else to react first.",
     "stale-window": "That moment has already passed.",
   };
