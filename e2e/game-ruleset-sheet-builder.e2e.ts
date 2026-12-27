@@ -279,7 +279,7 @@ test("the guided builder applies picks, rolls and buys scores, and saves the she
     await page.getByRole("button", { name: "Show what Dwarf is" }).click();
     await expect(page.getByText("Stout and hardy, at home underground.")).toBeVisible();
     await page.getByRole("button", { name: "Select Dwarf" }).click();
-    await expect(steps.getByRole("button", { name: "Race Nothing left to choose", exact: true })).toBeVisible();
+    await expect(steps.getByRole("button", { name: "Race All required choices are made", exact: true })).toBeVisible();
     await expect(summary.getByText("Dwarf", { exact: true })).toBeVisible();
     // The dwarf's language of choice: a standard one, at the Languages step.
     await expect(steps.getByRole("button", { name: "Languages 1 choice left", exact: true })).toBeVisible();
@@ -298,7 +298,7 @@ test("the guided builder applies picks, rolls and buys scores, and saves the she
     await expect(summary.getByText("Fighter", { exact: true })).toBeVisible();
     await expect(steps.getByRole("button", { name: "Proficiencies 2 choices left", exact: true })).toBeVisible();
     // A fields step waits on nothing optional, and the summary shows the sheet's own summary numbers.
-    await expect(steps.getByRole("button", { name: "Level Nothing left to choose", exact: true })).toBeVisible();
+    await expect(steps.getByRole("button", { name: "Level All required choices are made", exact: true })).toBeVisible();
     await expect(summary.getByText("Proficiency bonus", { exact: true })).toBeVisible();
     await expect(summary.getByText("Armor Class", { exact: true })).toBeVisible();
     await expect(summary.getByText("Spell save DC", { exact: true })).toHaveCount(0);
@@ -516,7 +516,7 @@ test("counted builder choices explain exclusions, replacements and conditional b
     const replacement = page.getByRole("group", { name: /^Replacement: Scholar/ });
     await expect(replacement).toBeVisible();
     await replacement.getByRole("button", { name: "Perception", exact: true }).click();
-    await expect(steps.getByRole("button", { name: "Training Nothing left to choose", exact: true })).toBeVisible();
+    await expect(steps.getByRole("button", { name: "Training All required choices are made", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(page.getByText("Tier 2: choose 1.", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Select Talent 2", exact: true })).toBeDisabled();

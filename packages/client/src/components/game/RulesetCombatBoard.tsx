@@ -748,7 +748,7 @@ export function RulesetCombatBoard({
     readingHint ??
     (held?.cells?.length
       ? t("game.combat.ruleset.screen.areaHint", { label: held.label ?? "" })
-      : rulesetNothingInReach(view)
+      : !placing && !view.window && rulesetNothingInReach(view)
         ? t("game.combat.ruleset.board.nothingInReach")
         : "");
   // While a step is finished on the board, the line also says how.

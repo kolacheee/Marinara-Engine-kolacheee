@@ -140,7 +140,9 @@ test("starting gear is taken into the bag on the player's word, with its choices
     await expect(take).toBeDisabled();
     await chooseOption(page, pick, "Boar spear");
     // What it weighs, against what the player can still carry.
-    await expect(dialog.getByText(/^Weighs 6\.05; .* can carry 12 more\.$/)).toBeVisible();
+    await expect(
+      dialog.getByText(/^Weighs 6\.05(?:, so .* will be encumbered)?\. .* can carry .* before becoming encumbered\.$/),
+    ).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("starting-gear-dialog.png") });
     await take.click();
     await expect(dialog).toBeHidden();

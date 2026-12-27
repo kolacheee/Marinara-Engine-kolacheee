@@ -25472,7 +25472,7 @@
   "ui.rulesets.builder.describingDone": "Done: let choices change the sheet",
   "ui.rulesets.builder.describingScores": "Your scores stay as they are until you finish describing this character and choose a method.",
   "ui.rulesets.builder.distinctBy": "Choose each {{filter}} only once.",
-  "ui.rulesets.builder.done": "Nothing left to choose",
+  "ui.rulesets.builder.done": "All required choices are made",
   "ui.rulesets.builder.freeEditGear": "Free edit: offer all starting gear",
   "ui.rulesets.builder.gearHint": "In a game, take this ruleset's starting gear from the inventory's Starting gear button:",
   "ui.rulesets.builder.gearPick": "What you pick here goes into this character's bag when a game starts:",

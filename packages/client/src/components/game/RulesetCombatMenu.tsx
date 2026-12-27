@@ -309,11 +309,13 @@ export function RulesetCombatMenu({
     tabs: RulesetTab[];
     openTab: (one: RulesetTab) => void;
   }>(null);
-  // The rows a number picks, numbered as they stand on the page: a window's rows come from many places.
+  // The rows a number picks, numbered as they stand on the page: a window's rows come from many places. A row that can't
+  // be used now still counts, so the others keep their numbers all turn (Sonnet D&D playtest, 2026-12-27).
   useEffect(() => {
     let count = 0;
     for (const button of root.current?.querySelectorAll<HTMLElement>(`.${PICK}`) ?? []) {
-      if (!button.matches(":disabled") && count < 9) button.dataset.key = String(++count);
+      count += 1;
+      if (!button.matches(":disabled") && count <= 9) button.dataset.key = String(count);
       else delete button.dataset.key;
     }
   });
@@ -329,7 +331,8 @@ export function RulesetCombatMenu({
       if (/^[1-9]$/.test(event.key)) {
         const at = Number(event.key) - 1;
         const tab = now.tabs[at];
-        if (root.current) run(() => rows[at]?.click());
+        if (root.current)
+          run(() => root.current?.querySelector<HTMLElement>(`.${PICK}[data-key="${event.key}"]`)?.click());
         else if (tab) run(() => now.openTab(tab));
         return;
       }
