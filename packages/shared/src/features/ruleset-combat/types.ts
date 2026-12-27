@@ -5168,6 +5168,8 @@ export interface RulesetEncounterSummary {
     left?: true;
     /** Called into the fight (a summon) and kept by no sheet: no member of the story's party. */
     called?: true;
+    /** What is left in the pools a turn is weighed by, or was spent from: their Rage, their spell slots. */
+    pools?: Array<{ label: string; value: number; max: number }>;
   }>;
   enemies: Array<{
     id: string;

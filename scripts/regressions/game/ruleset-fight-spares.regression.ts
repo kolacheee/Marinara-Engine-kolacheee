@@ -44,12 +44,15 @@ const lines = (outcome: RulesetEncounterSummary["outcome"]) =>
     outcome,
     rounds: 2,
     party: [
-      { ...member, id: "a", name: "Garrick", health: 3 },
+      { ...member, id: "a", name: "Garrick", health: 3, pools: [{ label: "Rage", value: 2, max: 5 }] },
       { ...member, id: "b", name: "Elowen", health: 1, spared: true },
     ],
     enemies: [],
   } as unknown as RulesetEncounterSummary).join("\n");
 assert.match(lines("fled"), /Nobody of the party died\. Elowen went down and may have been left behind/u);
 assert.match(lines("victory"), /Elowen went down and came round/u);
+assert.match(lines("victory"), /Garrick: 3\/6 [^;]*\(2 of 5 Rage left\)/u, "what is left to spend is told");
+assert.match(lines("defeat"), /still has all its items and money/u);
+assert.doesNotMatch(lines("victory"), /Belongings/u);
 console.log("ruleset-fight-spares ok");
 process.exit(0);

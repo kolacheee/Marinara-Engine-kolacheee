@@ -111,6 +111,7 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
       numbers && standing(member) === "dying" ? "" : standing(member),
       numbers,
       member.temp > 0 ? `${member.temp} temporary` : "",
+      ...(member.pools ?? []).map((pool) => `${pool.value} of ${pool.max} ${pool.label} left`),
       said(member, member.conditions),
     ].filter(Boolean);
     const suffix = notes.length > 0 ? ` (${notes.join("; ")})` : "";
@@ -129,6 +130,11 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
           ? "may have been left behind as the others got away: alive, lying low or in the foes' hands"
           : "came round, badly hurt"
       }. Never tell of them as dead.`,
+    );
+  // The keys were taken twice, and a wallet was gone while the purse kept its money (Sonnet Werewolf playtest, 2026-12-27).
+  if (summary.outcome === "defeat")
+    lines.push(
+      `Belongings: the party still has all its items and money${summary.snatched?.length ? ", except what was taken in the fight" : ""}. When somebody takes a thing from them, name only things they have and remove each one with its command in the same reply.`,
     );
   const alive = summary.enemies.filter((enemy) => !enemy.defeated);
   if (alive.length > 0) {

@@ -22341,6 +22341,24 @@ function dyingValueSummary(
 }
 
 /** The fight as it stands, in the ruleset's own numbers. */
+/** A member's pools besides health, as the fight leaves them: the ones the ruleset shows in a fight, or else the ones
+ *  that were spent from. The story told of no Rage left with two of five on the sheet (Sonnet Werewolf playtest,
+ *  2026-12-27). */
+function poolsPastFight(definition: RulesetDefinition, combatant: RulesetCombatant) {
+  if (!combatant.sheet) return {};
+  const combat = definition.combat;
+  const health = combat && "pool" in combat.health ? combat.health.pool : undefined;
+  const shown = combat?.display?.pools;
+  const pools = readRulesetLive(definition, combatant.sheet.build, combatant.sheet.live, combatant.sheet.items)
+    .pools.filter(
+      (pool) =>
+        pool.key !== health && (pool.max ?? 0) > 0 && (shown ? shown.includes(pool.key) : pool.value < pool.max!),
+    )
+    .slice(0, 5)
+    .map((pool) => ({ label: pool.label, value: pool.value, max: pool.max! }));
+  return pools.length ? { pools } : {};
+}
+
 export function rulesetEncounterSummary(
   definition: RulesetDefinition,
   state: RulesetEncounterState,
@@ -22380,6 +22398,7 @@ export function rulesetEncounterSummary(
           ...(Object.keys(points).length ? { conditionPoints: points } : {}),
           ...(combatant.away?.left ? { left: true as const } : {}),
           ...(combatant.calledBy !== undefined && !combatant.calledKept ? { called: true as const } : {}),
+          ...poolsPastFight(definition, combatant),
         };
       }),
     enemies: state.combatants
