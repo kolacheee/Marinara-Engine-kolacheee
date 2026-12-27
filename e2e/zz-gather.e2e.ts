@@ -214,7 +214,7 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-craft.png`) });
     await remedy.getByRole("button", { name: "Craft" }).click();
     await expect(page.getByText(/Bo made 1 × Herbal remedy at camp/u).first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText("Bo is better at Medicine now: level 2")).toBeVisible();
+    await expect(page.getByText("Bo's Medicine improved to level 2")).toBeVisible();
     await expect(remedy).toContainText("Bo: Medicine level 2");
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-level.png`) });
     // a workshop recipe is refused out here
