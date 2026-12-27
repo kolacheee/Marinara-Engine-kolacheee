@@ -117,6 +117,17 @@
 .gm-trackers > :last-child {
   margin-top: 4.5rem;
 }
+/* Below the place card, however many lines it has: a clock lay hidden behind it (Sonnet V20 and Old-School playtests,
+   2026-12-27). */
+[data-chat-mode="game"] .gm-place {
+  anchor-name: --gm-place;
+}
+@supports (top: anchor(--gm-place bottom, 1rem)) {
+  .gm-storyclocks,
+  .gm-trackers {
+    top: max(6rem, calc(anchor(--gm-place bottom, 5.5rem) + 0.5rem));
+  }
+}
 /* beside a dungeon's floor, which stands where they would */
 .ov-gwrap:has(.gm-minimap) .gm-storyclocks {
   left: 13.5rem;

@@ -707,6 +707,10 @@ export function rolesFor(who) {
     const person = c && who.look && !c.beast && !c.race;
     return c ? { ...c, seed, size: who.size, ...(person ? { look: who.look, kit, col: {} } : {}) } : null;
   }
+  // in a modern city a "ghoul" no bestiary's ghoul was picked for is a vampire's living servant (Sonnet V20 playtest,
+  // 2026-12-27: two of them stood there as skeletons)
+  if (kit === "modern_day" && /\bghouls?\b/i.test(who.name ?? ""))
+    who = { ...who, name: who.name.replace(/\bghouls?\b/gi, "retainer") };
   const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? "")),
     known = said && kit !== "high_fantasy" ? null : byName(who.name);
   if (known && !(CAST[known].beast && who.creature)) {

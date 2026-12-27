@@ -152,10 +152,13 @@ export function RulesetTurnOrder({
   const companionControllers = new Set(companions.map((combatant) => unitById.get(combatant.id)?.controller ?? "ai"));
   const companionsValue = companionControllers.size === 1 ? [...companionControllers][0]! : "mixed";
   const defenseShort = rulesetDefenseShort(definition, names, text);
-  const showDefense = !definition.combat?.display?.defense?.hide;
+  // A defense that is one fixed number for everybody says nothing: a dice pool's one success needed.
+  const fixed = definition.combat?.defense;
+  const same = !!fixed && "const" in fixed && order.every((one) => one.defense === fixed.const && !one.cover);
+  const showDefense = !definition.combat?.display?.defense?.hide && !same;
   const answering = view.window?.actorId;
   const columns = showDefense
-    ? "grid-cols-[1.5rem_1.5rem_minmax(0,1fr)_5.25rem_2rem_3.75rem]"
+    ? "grid-cols-[1.5rem_1.5rem_minmax(0,1fr)_5.25rem_2.75rem_3.75rem]"
     : "grid-cols-[1.5rem_1.5rem_minmax(0,1fr)_5.25rem_3.75rem]";
 
   return (
@@ -192,7 +195,9 @@ export function RulesetTurnOrder({
         <span>{t("game.combat.ruleset.screen.name")}</span>
         <span>{t("game.combat.ruleset.screen.health")}</span>
         {showDefense && (
-          <span className="text-center">{defenseShort || t("game.combat.ruleset.status.defenseFallback")}</span>
+          <span className="truncate text-center">
+            {defenseShort || t("game.combat.ruleset.status.defenseFallback")}
+          </span>
         )}
         <span>{t("game.combat.ruleset.screen.control")}</span>
       </div>

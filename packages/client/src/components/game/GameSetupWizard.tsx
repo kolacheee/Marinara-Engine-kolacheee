@@ -713,6 +713,9 @@ function GameSetupWizardInner({
   const [genres, setGenres] = useState<string[]>(["Fantasy"]);
   // Whether the player chose the genres: until they do, a picked setting kit sets its own.
   const genresChosenRef = useRef(false);
+  /** Rules, a persona or a combat mode picked by hand: work to keep, as typed text is (the page then went without a word
+   *  after a visit to the Library, Sonnet D&D playtests, 2026-12-27). */
+  const pickedRef = useRef(false);
   // The suggestions' rotation, drawn once each time the wizard opens.
   const [suggestionOffset] = useState(() => Math.floor(Math.random() * SUGGESTION_SETTINGS.length * 2));
   const [customGenre, setCustomGenre] = useState("");
@@ -1173,6 +1176,7 @@ function GameSetupWizardInner({
       (pageMode
         ? setting.trim().length > 0 ||
           genresChosenRef.current ||
+          pickedRef.current ||
           tones.join("\n") !== "Heroic" ||
           partyCharacterIds.length > initialPartyCharacterIds.length ||
           (playerGoals.trim().length > 0 && playerGoals !== rememberedSetupText.playerGoals) ||
@@ -1999,6 +2003,7 @@ function GameSetupWizardInner({
       }
       if (typed.party.length > 0) setPartyCharacterIds((ids) => Array.from(new Set([...ids, ...typed.party])));
       if (typeof stored.step === "number") setStep(Math.max(0, Math.min(GAME_SETUP_STEPS.length - 1, stored.step)));
+      if (stored.hasInput) pickedRef.current = true;
       // an untouched page has no choices to bring back
       if (stored.hasInput !== false)
         setImportedSetupNotice(
@@ -2976,6 +2981,7 @@ function GameSetupWizardInner({
             combatStyle={combatStyle}
             layerIds={activeLayerIds}
             onSelect={(id) => {
+              pickedRef.current = true;
               setRulesetId(id);
               setRulesetLayerIds([]);
               setRulesetImportNotice(null);
@@ -3320,7 +3326,10 @@ function GameSetupWizardInner({
                 allowNone
                 withCharacters={false}
                 value={personaId ? { persona: personaId } : null}
-                onChange={(next) => setPersonaId(next && "persona" in next ? next.persona : null)}
+                onChange={(next) => {
+                  pickedRef.current = true;
+                  setPersonaId(next && "persona" in next ? next.persona : null);
+                }}
               />
             </div>
           )}
@@ -5105,7 +5114,10 @@ function GameSetupWizardInner({
             label={localizeUi("game.setupPage.combat")}
             value={combatStyle}
             options={combatStyleOptions}
-            onChange={(id) => setCombatStyle(id as GameCombatStyle)}
+            onChange={(id) => {
+              pickedRef.current = true;
+              setCombatStyle(id as GameCombatStyle);
+            }}
             className={pageInput}
           />
         </div>
@@ -5158,6 +5170,7 @@ function GameSetupWizardInner({
         combatStyle={combatStyle}
         layerIds={activeLayerIds}
         onSelect={(id) => {
+          pickedRef.current = true;
           setRulesetId(id);
           setRulesetLayerIds([]);
           setRulesetImportNotice(null);
@@ -5245,7 +5258,10 @@ function GameSetupWizardInner({
               allowNone
               withCharacters={false}
               value={personaId ? { persona: personaId } : null}
-              onChange={(next) => setPersonaId(next && "persona" in next ? next.persona : null)}
+              onChange={(next) => {
+                pickedRef.current = true;
+                setPersonaId(next && "persona" in next ? next.persona : null);
+              }}
             />
           </div>
         </OvRow>

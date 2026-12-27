@@ -593,7 +593,7 @@ export function rulesetCombatEventLine(
         ? key("defended", {
             target: names.combatant(event.targetId),
             label: event.answer.label,
-            rolls: event.answer.rolls.join(", "),
+            rolls: event.answer.rolls.join(", ") || t("game.combat.ruleset.log.noDice"),
             successes: event.answer.successes,
           })
         : "";

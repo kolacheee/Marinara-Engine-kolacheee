@@ -14506,7 +14506,8 @@ export function rulesetOpenLairWindow(
 /**
  * What the first turn starts with for somebody who walked in dying, where dying is a value: what they
  * regain, then their recovery check, as any later turn of theirs starts. Call it once, as that turn
- * begins; a lair window that comes before it does so itself as it closes. Nothing for anybody else, nor
+ * begins; a lair window that comes before it does so itself as it closes. And what a ruleset rolls as any turn starts
+ * (`combat.provoked`), whoever begins. Nothing for anybody else, nor
  * in a fight lost as it begins.
  */
 export function rulesetStartFirstTurn(
@@ -14514,11 +14515,18 @@ export function rulesetStartFirstTurn(
   state: RulesetEncounterState,
   roller: RulesetCombatRoller,
 ): RulesetCombatStep {
-  if (!definition.combat || state.window || !rulesetOwesFirstCheck(definition, state)) return { state, events: [] };
+  const provoked = definition.combat?.provoked?.some((test) => test.on === "turn-start");
+  if (!definition.combat || state.window || (!provoked && !rulesetOwesFirstCheck(definition, state)))
+    return { state, events: [] };
   return withSaveDifficulties(definition, state, (view) => {
     const { ctx, finish } = begin(definition, definition.combat!, view, roller);
     const actor = currentRulesetActor(ctx.state)!;
     startFirstTurn(ctx, actor);
+    // What may take them over as a turn starts (1.895) does so on the first one too: a hungry vampire who acts first.
+    const said = ctx.events.length;
+    provokedBy(ctx, actor, "turn-start");
+    if (ctx.events.slice(said).some((event) => event.type === "provoked" && event.taken)) compelTurn(ctx, actor);
+    else if (said === 0 && ctx.events.length === 0) return { state, events: [] };
     if (outcomeNow(ctx) === "ongoing")
       openMoment(ctx, { kind: "turn-start", sourceId: actor.id, label: actor.name }, ctx.state.combatants);
     return finish();

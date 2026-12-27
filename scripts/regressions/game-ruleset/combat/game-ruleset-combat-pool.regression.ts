@@ -39,6 +39,7 @@ import {
   rulesetContestChance,
   rulesetProposedStatBlock,
   rulesetSheetBuildSchema,
+  rulesetStartFirstTurn,
   rulesetWindowOptions,
   RULESET_PASS_OPTION,
   type RulesetCombatChoice,
@@ -1006,6 +1007,9 @@ try {
       Object.assign(test, { on: "turn-start", pool: { id: "resolve", atMost: 99 }, needed: 1, lands: "made" }),
     );
     const start = endTurn(low, fight(low, [ada(low), creature("rats", "grave-rats")]), "ada");
+    // Whoever has the first turn of a fight is asked as well.
+    const first = rulesetStartFirstTurn(low, fight(low, [ada(low), creature("rats", "grave-rats")]), () => 8);
+    assert.equal(firstOf(first.events, "provoked").actorId, "ada");
     const turned = act(low, start, { actorId: "rats", optionId: "end-turn", targetIds: [] }, 8, 8, 8, 8, 8, 8);
     assert.equal(firstOf(turned.events, "provoked").taken, true);
     const full = beast((test) => Object.assign(test, { on: "turn-start", pool: { id: "resolve", atMost: 0 } }));

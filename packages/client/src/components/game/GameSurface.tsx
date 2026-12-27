@@ -13460,26 +13460,46 @@ function GameSurfaceComponent({
           const loaded = () => {
             settled = true;
             window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-            toast.dismiss(notice);
+            if (notice !== undefined) toast.dismiss(notice);
           };
           window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-          const notice = toast.info(localizeUi("game.combat.partyFallen"), {
-            action: {
-              label: localizeUi("game.combat.partyFallenCheckpoint"),
-              onClick: (event) => {
-                // Kept up while the list is open, so playing on is still there if none is loaded.
-                event.preventDefault();
-                useUIStore
-                  .getState()
-                  .openModal("game-checkpoints", { chatId: activeChatId, highlight: "combat_start" });
+          const openCheckpoints = () =>
+            useUIStore.getState().openModal("game-checkpoints", { chatId: activeChatId, highlight: "combat_start" });
+          let notice: string | number | undefined;
+          // Kept up while the list is open, so playing on is still there if none is loaded.
+          const keepAsking = () => {
+            notice = toast.info(localizeUi("game.combat.partyFallen"), {
+              action: {
+                label: localizeUi("game.combat.partyFallenCheckpoint"),
+                onClick: (event) => {
+                  event.preventDefault();
+                  openCheckpoints();
+                },
               },
-            },
-            cancel: { label: localizeUi("game.combat.partyFallenPlayOn"), onClick: playOn },
-            // The message on its own line, the two choices under it: beside them it wrapped in a column
-            // about 85 px wide (game panel 6, polish).
-            className: "mari-toast-stacked",
-            onDismiss: playOn,
-            duration: Number.POSITIVE_INFINITY,
+              cancel: { label: localizeUi("game.combat.partyFallenPlayOn"), onClick: playOn },
+              // The message on its own line, the two choices under it: beside them it wrapped in a column
+              // about 85 px wide (game panel 6, polish).
+              className: "mari-toast-stacked",
+              onDismiss: playOn,
+              duration: Number.POSITIVE_INFINITY,
+            });
+          };
+          // Asked in the middle of the screen first: the notice in the corner alone went unseen, and the game stood
+          // still behind it (Sonnet D&D and GURPS playtests, 2026-12-27).
+          void showChoiceDialog({
+            title: localizeUi("game.combat.partyFallenTitle"),
+            message: localizeUi("game.combat.partyFallen"),
+            layout: "row",
+            hideCancel: true,
+            choices: [
+              { key: "on", label: localizeUi("game.combat.partyFallenPlayOn") },
+              { key: "checkpoint", label: localizeUi("game.combat.partyFallenCheckpoint") },
+            ],
+          }).then((choice) => {
+            if (settled) return;
+            if (choice === "on") return playOn();
+            keepAsking();
+            if (choice === "checkpoint") openCheckpoints();
           });
         } else sendCombatResult(result, fight);
 

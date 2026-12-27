@@ -5177,6 +5177,7 @@
   "game.combat.partyFallen": "The party has fallen, but this doesn't have to be the end. Go back to a checkpoint, or keep playing: they may be captured, robbed, rescued or worse.",
   "game.combat.partyFallenCheckpoint": "Go back to a checkpoint",
   "game.combat.partyFallenPlayOn": "Keep playing",
+  "game.combat.partyFallenTitle": "The party was defeated",
   "game.combat.practice.again": "Fight again",
   "game.combat.practice.dismiss": "No, thanks",
   "game.combat.practice.done": "That's how a fight goes. Your party is exactly as it was.",

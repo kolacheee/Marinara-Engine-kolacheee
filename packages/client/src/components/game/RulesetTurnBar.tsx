@@ -1,6 +1,7 @@
 // Whose turn it is in a ruleset fight and what they have left of it, the order everybody acts in, and the question a
 // moment puts to the player. Every number is the view's; nothing here is worked out.
 import type { Combatant, DirectedRulesetCombatant, DirectedRulesetView } from "@marinara-engine/shared";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { rulesetDistanceText, rulesetHeldCaught } from "../../lib/ruleset-combat-board";
 import { cn } from "../../lib/utils";
@@ -180,6 +181,11 @@ export function RulesetOrder({
   const order = [...new Set(view.order)].flatMap(
     (id) => view.combatants.find((one) => one.id === id && !one.defeated && !one.left) ?? [],
   );
+  // A long list scrolls, and whoever acts now is kept in sight in it.
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  }, [view.actorId, order.length]);
   if (order.length === 0) return null;
   return (
     <section className="gm-window gm-ruleorder" data-game-section="ruleset-order">
@@ -187,7 +193,7 @@ export function RulesetOrder({
         <h3>{t("game.combat.ruleset.status.order")}</h3>
         <small>{t("game.fight.round", { round: view.round })}</small>
       </header>
-      <ol aria-label={t("game.combat.ruleset.status.order")}>
+      <ol ref={list} aria-label={t("game.combat.ruleset.status.order")}>
         {order.map((one) => {
           const share = one.health.max > 0 ? Math.max(0, Math.min(100, (one.health.value / one.health.max) * 100)) : 0;
           const state = rulesetStateWord(one, t);
