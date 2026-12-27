@@ -37,6 +37,11 @@ export function rulesetAttackDice(definition: RulesetDefinition): "over" | "unde
   return roll?.dice ? (roll.under ? "under" : "over") : null;
 }
 
+/** A weapon in the pack is one drawn in the story: a shortbow not in hand was rolled without its bonus (Sonnet D&D
+ *  playtest, 2026-12-27). */
+export const weaponsDrawn = (items: readonly RulesetSheetItem[] | undefined): RulesetSheetItem[] | undefined =>
+  items?.map((held) => (held.item.attack && !held.worn ? { ...held, worn: true } : held));
+
 /** What somebody can attack with, off their sheet and what they hold, and their defense. Null for a ruleset whose attacks
  *  are no roll of dice added up. */
 export function rulesetSheetAttacks(
@@ -45,9 +50,7 @@ export function rulesetSheetAttacks(
 ): { defense: number; attacks: RulesetSheetAttack[] } | null {
   if (!rulesetAttackDice(definition)) return null;
   try {
-    // A weapon in the pack is one drawn in the story: a shortbow not in hand was rolled without its bonus (Sonnet D&D
-    // playtest, 2026-12-27).
-    const items = who.items?.map((held) => (held.item.attack && !held.worn ? { ...held, worn: true } : held));
+    const items = weaponsDrawn(who.items);
     const [fighter] = createRulesetEncounter({
       definition,
       seed: 1,

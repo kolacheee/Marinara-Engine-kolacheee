@@ -36,7 +36,7 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
-import { rulesetAttackDice, rulesetSheetAttacks } from "./ruleset-attack-check.service.js";
+import { rulesetAttackDice, rulesetSheetAttacks, weaponsDrawn } from "./ruleset-attack-check.service.js";
 import { createCombatDirector } from "./combat-director.service.js";
 import { loadBestiary, loadFightCatalogs } from "./combat-director-catalogs.js";
 import { gameRulesetBestiary } from "./region-spawns.service.js";
@@ -246,6 +246,8 @@ function toldFight(
     live: party.live,
     partyCatalogs: party.partyCatalogs,
     bestiary: party.bestiary,
+    // (without them a foe's dice were thrown at people with no armor on)
+    items: (name) => weaponsDrawn(party.cards.find((card) => nameKey(card.name) === nameKey(name))?.items) ?? [],
   });
   if (!built.ok) {
     logger.debug("[game/narrated] %s", built.error);
@@ -484,12 +486,13 @@ const SUCCESSES = 5;
 export function narratedPoolAttacksText(fight: NarratedFight, party: NarratedParty): string {
   const definition = withoutDeclaring(party.definition);
   const { resolution } = definition;
-  if (!definition.combat || resolution.kind !== "dice-pool") return "";
+  const symbols = resolution.kind === "symbol-pool" ? definition.combat?.symbols : undefined;
+  if (!definition.combat || (resolution.kind !== "dice-pool" && !symbols)) return "";
   const foes = meantFoes(fight, party);
   const told = foes.length && party.cards.length ? toldFight(definition, fight, party, foes) : null;
   if (!told) return "";
   const { encounter } = told;
-  const { sides } = resolution.die;
+  const sides = resolution.kind === "dice-pool" ? resolution.die.sides : 0;
   // The attack's own dice are the player's to roll, so they are laid out here: so many that count, the rest that do not.
   const [counts, fails] = [Math.max(1, sides - 1), Math.min(sides, 2)];
   const lines = partyMembers(party).flatMap(({ id, name }) => {
@@ -497,7 +500,15 @@ export function narratedPoolAttacksText(fight: NarratedFight, party: NarratedPar
     const self = encounter.combatants.find((one) => one.id === id);
     const actions = (self?.actions ?? []).filter((one) => one.kind === "attack" && one.damage).slice(-6);
     const options = rulesetCombatOptions(definition, encounter, id);
-    const harmBySuccesses = (foe: string, optionId: string, seed: string) => {
+    const harmBySuccesses = (foe: string, optionId: string, seed: string, flat = 0) => {
+      // Symbols throw nothing for harm: the weapon's number, more for each net success, less the soak.
+      if (symbols) {
+        const soak = encounter.combatants.find((one) => one.id === foe)?.soak?.all ?? 0;
+        const { perSuccess, counts: which } = symbols.damage;
+        return Array.from({ length: SUCCESSES }, (_, at) =>
+          Math.max(0, flat + perSuccess * (which === "all" ? at + 1 : at) - soak),
+        );
+      }
       const blow = (dice: number, successes: number) => {
         const random = marinaraRandom(seed);
         let thrown = 0;
@@ -524,7 +535,7 @@ export function narratedPoolAttacksText(fight: NarratedFight, party: NarratedPar
         const random = `pool:${fight.round}:${fight.page.length}:${id}:${action.id}:${of.id}`;
         try {
           return [
-            `${foes.length > 1 ? `${toldFoeOne(of.foe.name)} ` : ""}${harmBySuccesses(of.id, option.id, random).join("/")}`,
+            `${foes.length > 1 ? `${toldFoeOne(of.foe.name)} ` : ""}${harmBySuccesses(of.id, option.id, random, action.damage?.flat).join("/")}`,
           ];
         } catch (error) {
           logger.debug(error, "[game/narrated] A party member's blow could not be thrown");
@@ -538,7 +549,7 @@ export function narratedPoolAttacksText(fight: NarratedFight, party: NarratedPar
   });
   return lines.length
     ? [
-        `WHAT THE PARTY'S BLOWS DO. The harm of each weapon is already thrown for this reply, with the foe's soak off it: the numbers stand for 1, 2, 3, 4 and ${SUCCESSES} or more successes on the attack roll. Take that number from the foe's health, and never roll damage or soak yourself. No successes is a miss.`,
+        `WHAT THE PARTY'S BLOWS DO. The harm of each weapon is already ${symbols ? "worked out" : "thrown"} for this reply, with the foe's soak off it: the numbers stand for 1, 2, 3, 4 and ${SUCCESSES} or more ${symbols ? "net " : ""}successes on the attack roll. Take that number from the foe's health, and never roll damage or soak yourself. No successes is a miss.`,
         ...lines,
       ].join("\n")
     : "";
@@ -748,7 +759,7 @@ export function narratedDownText(
     return [`- ${lies}. They are dying; the save thrown for this reply is a ${thrown.last} (${count}).`];
   });
   return [
-    `NO ${label.toUpperCase()} LEFT. A party member whose ${label} reach 0 falls in that same reply${lying ? ` (write [sheet: who="Name" op="condition" condition="${lying}" state="on"])` : ""}: they do not stay standing, and the choices you offer are for somebody who can still act. Only healing brings them back up. A friend's check to steady them stops the dying and gives no ${label}; when it fails, nothing changes. When nobody of the party is left standing, the fight is lost: tell what the enemies do with them.`,
+    `NOBODY STANDS AT 0 ${label.toUpperCase()}. A party member whose ${label} reach 0 falls in that same reply${lying ? ` (write [sheet: who="Name" op="condition" condition="${lying}" state="on"])` : ""}: they do not stay standing, and the choices you offer are for somebody who can still act. Only healing brings them back up. A friend's check to steady them stops the dying and gives no ${label}; when it fails, nothing changes. When nobody of the party is left standing, the fight is lost: tell what the enemies do with them.`,
     ...(dying?.kind === "saves" ? ["The Engine throws the dying saves. Never roll one yourself."] : []),
     ...lines,
   ].join("\n");
