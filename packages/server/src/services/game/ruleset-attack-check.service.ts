@@ -42,6 +42,9 @@ export function rulesetSheetAttacks(
 ): { defense: number; attacks: RulesetSheetAttack[] } | null {
   if (!rulesetAttackDice(definition)) return null;
   try {
+    // A weapon in the pack is one drawn in the story: a shortbow not in hand was rolled without its bonus (Sonnet D&D
+    // playtest, 2026-12-27).
+    const items = who.items?.map((held) => (held.item.attack && !held.worn ? { ...held, worn: true } : held));
     const [fighter] = createRulesetEncounter({
       definition,
       seed: 1,
@@ -54,7 +57,7 @@ export function rulesetSheetAttacks(
           side: "party",
           build: who.build,
           ...(who.live ? { live: who.live } : {}),
-          ...(who.items ? { items: who.items } : {}),
+          ...(items ? { items } : {}),
         },
       ],
     }).combatants;

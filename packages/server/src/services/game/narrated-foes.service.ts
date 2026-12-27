@@ -11,6 +11,7 @@ import {
   cyaMoveThrown,
   type CyaState,
   marinaraRandom,
+  readRulesetLive,
   normalizeGameDifficulty,
   rulesetCatalogIdsForBuild,
   rulesetFightTold,
@@ -59,7 +60,9 @@ export interface NarratedFight {
 function toldLeft(name: string): number {
   const said = /\(([^)]*)\)/u.exec(name)?.[1] ?? "";
   const counted = /(\d+)\s*(?:of|\/)\s*(\d+)/u.exec(said);
-  if (counted && Number(counted[2]) > 0) return Math.min(1, Math.max(0.05, Number(counted[1]) / Number(counted[2])));
+  const part = counted && Number(counted[2]) > 0 ? Number(counted[1]) / Number(counted[2]) : 1;
+  // ("7 of 7 health left, badly hurt" is badly hurt)
+  if (part < 1) return Math.max(0.05, part);
   if (/bad|near|dying|barely|grave/iu.test(said)) return 0.25;
   return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
 }
@@ -388,6 +391,19 @@ export function damageThrown(damage: string, random: () => number): number {
   return Math.max(1, total);
 }
 
+/** What a critical hit does, thrown too: a natural 20 did the damage of any other hit (Sonnet D&D playtest, 2026-12-27). */
+function criticalDamage(definition: RulesetDefinition, damage: string, random: () => number): number | undefined {
+  const rule = definition.combat?.attackRoll?.critical ?? "none";
+  if (rule === "none") return undefined;
+  if (rule === "double-total") return damageThrown(damage, random) * 2;
+  const more = [...damage.matchAll(/(\d+)d(\d+)/gu)].reduce(
+    (sum, [dice, count, sides]) =>
+      sum + (rule === "max-dice" ? Number(count) * Number(sides) : damageThrown(dice, random)),
+    0,
+  );
+  return damageThrown(damage, random) + more;
+}
+
 /** How the party's attacks are rolled in the story, and with what. Empty for a ruleset whose attacks are no such roll. */
 export function narratedPartyAttacksText(
   party: Pick<NarratedParty, "definition" | "cards" | "live">,
@@ -396,7 +412,9 @@ export function narratedPartyAttacksText(
   const thrown = (card: string, attack: string, damage: string) => {
     if (!fight || !/\dd\d/u.test(damage)) return "";
     const random = marinaraRandom(`hits:${fight.round}:${fight.page.length}:${card}:${attack}`);
-    return ` [damage thrown: ${[0, 1, 2].map(() => damageThrown(damage, random)).join(", ")}]`;
+    const hits = [0, 1, 2].map(() => damageThrown(damage, random)).join(", ");
+    const critical = criticalDamage(party.definition, damage, random);
+    return ` [damage thrown: ${hits}${critical ? `; critical hit: ${critical}` : ""}]`;
   };
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
   const under = rulesetAttackDice(party.definition) === "under";
@@ -419,7 +437,7 @@ export function narratedPartyAttacksText(
       : 'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon, against the foe\'s defense: [skill_check: skill="the weapon" dc="the foe\'s defense" who="the attacker"]. The Engine adds the bonus to hit by itself. A hit does the weapon\'s damage.',
     ...(lines.some((line) => line.includes("[damage thrown: "))
       ? [
-          'The numbers behind "damage thrown" are already rolled for this reply: the first hit with that weapon does the first number, the second hit the second. Take off what armor stops, where the rules have it do so.',
+          'The numbers behind "damage thrown" are already rolled for this reply: the first hit with that weapon does the first number, the second hit the second, and a critical hit the number named so. Take off what armor stops, where the rules have it do so.',
         ]
       : []),
     ...lines,
@@ -496,6 +514,86 @@ export function narratedHarmText(definition: RulesetDefinition): string {
           `When a party member uses up something their sheet counts, write [sheet: who="Name" op="spend" pool="Pool" amount="N"] in the same reply.`,
         ]
       : []),
+  ].join("\n");
+}
+
+/** One dying save a reply since they fell, thrown beforehand: how it stands now. */
+function dyingThrown(
+  dying: { dice: { count: number; sides: number }; succeedAt: number; naturals: { max?: string; min?: string } },
+  need: { successes: number; failures: number },
+  saves: number,
+  random: () => number,
+) {
+  let [successes, failures, last] = [0, 0, 0];
+  for (let save = 0; save < saves && successes < need.successes && failures < need.failures; save++) {
+    last = 0;
+    for (let die = 0; die < dying.dice.count; die++) last += 1 + Math.floor(random() * dying.dice.sides);
+    const [top, bottom] = [last === dying.dice.sides, last === 1].map((one) => one && dying.dice.count === 1);
+    if (top && dying.naturals.max === "revive-1") return { successes, failures, last, wakes: true };
+    if (bottom && dying.naturals.min === "two-failures") failures += 2;
+    else if (last >= dying.succeedAt || (top && dying.naturals.max !== "none")) successes += 1;
+    else failures += 1;
+  }
+  return { successes, failures, last, wakes: false };
+}
+
+/**
+ * Who of the party lies at no health, and what becomes of them. A fighter at 0 of 12 stayed on his feet, and his death
+ * save was rolled as his friend's Medicine check, which failed and brought him back (Sonnet D&D playtest, 2026-12-27).
+ */
+export function narratedDownText(
+  party: Pick<NarratedParty, "definition" | "cards" | "live">,
+  replies: readonly string[],
+  deadly = false,
+): string {
+  const { definition } = party;
+  const { combat, sheet } = definition;
+  const health = combat?.health && "pool" in combat.health ? combat.health.pool : undefined;
+  const label = sheet.live.pools.find((one) => one.id === health)?.label;
+  if (!combat || !health || !label) return "";
+  const dying = combat.dying;
+  const track = (id: string) => sheet.live.tracks.find((one) => one.id === id)?.label ?? id;
+  const condition = dying && "condition" in dying ? dying.condition : undefined;
+  const lying = sheet.live.conditions.find((one) => one.id === condition)?.label;
+  const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+  const lines = party.cards.flatMap((card) => {
+    const now = readRulesetLive(definition, card.build, live[nameKey(card.name)], card.items);
+    const pool = now.pools.find((one) => !one.listId && one.key === health);
+    if (!pool || pool.value > 0) return [];
+    const lies = `${card.name} is at 0 ${label} and lies on the ground: no action, no speech and no choices of their own`;
+    if (dying?.kind !== "saves" || live[nameKey(card.name)]?.stable) return [`- ${lies}.`];
+    const named = card.name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+    const atNothing = new RegExp(`\\[sheet:[^\\]]*who="${named}"[^\\]]*now="[^"]*\\b0/\\d`, "iu");
+    const fell = replies.reduce((last, reply, at) => (atNothing.test(reply) ? at : last), -1);
+    const need = {
+      successes: now.tracks.find((one) => one.id === dying.successes)?.max || 3,
+      failures: now.tracks.find((one) => one.id === dying.failures)?.max || 3,
+    };
+    const thrown = dyingThrown(
+      dying,
+      need,
+      fell < 0 ? 1 : replies.length - fell,
+      marinaraRandom(`dying:${nameKey(card.name)}:${replies[fell]?.length ?? 0}`),
+    );
+    const count = `${thrown.successes} of ${need.successes} successes, ${thrown.failures} of ${need.failures} failures`;
+    if (thrown.wakes)
+      return [
+        `- ${card.name} was at 0 ${label}, and the save thrown for them is a ${thrown.last}: they come to. Write [sheet: who="${card.name}" op="restore" pool="${label}" amount="1"]${lying ? ` and [sheet: who="${card.name}" op="condition" condition="${lying}" state="off"]` : ""}.`,
+      ];
+    if (thrown.successes >= need.successes)
+      return [
+        `- ${lies}. Their dying saves have succeeded (${count}): they are stable and no longer dying. Write [sheet: who="${card.name}" op="track" track="${track(dying.successes)}" to="${need.successes}"].`,
+      ];
+    if (thrown.failures >= need.failures)
+      return [
+        `- ${lies}. Their dying saves have failed (${count}): ${deadly ? "they die in this reply" : "nobody dies in this game, so they are out of this fight, badly hurt but alive"}.`,
+      ];
+    return [`- ${lies}. They are dying; the save thrown for this reply is a ${thrown.last} (${count}).`];
+  });
+  return [
+    `NO ${label.toUpperCase()} LEFT. A party member whose ${label} reach 0 falls in that same reply${lying ? ` (write [sheet: who="Name" op="condition" condition="${lying}" state="on"])` : ""}: they do not stay standing, and the choices you offer are for somebody who can still act. Only healing brings them back up. A friend's check to steady them stops the dying and gives no ${label}; when it fails, nothing changes. When nobody of the party is left standing, the fight is lost: tell what the enemies do with them.`,
+    ...(dying?.kind === "saves" ? ["The Engine throws the dying saves. Never roll one yourself."] : []),
+    ...lines,
   ].join("\n");
 }
 
@@ -581,6 +679,11 @@ export async function narratedFoesText(
       narratedCompanionsText(party),
       narratedRulesText(fight, party),
       narratedHarmText(definition),
+      narratedDownText(
+        party,
+        replies,
+        (meta.gameSetupConfig as { permadeath?: unknown } | undefined)?.permadeath === true,
+      ),
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -612,7 +715,7 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
       : []),
     ...(likely.some((one) => one.health)
       ? [
-          "Count the harm the party does. Take each hit's damage from that foe's health. A foe with none left is out of the fight: it falls in that same reply, and never acts or stands again. In [foes: ...] leave out whoever is out of the fight, and write what a hurt one has left, each on its own, such as [foes: raider (3 of 7 health left); raider]. Give the exact number of each kind.",
+          "Count the harm the party does. Take each hit's damage from that foe's health. A foe with none left is out of the fight: it falls in that same reply, and never acts or stands again. In [foes: ...] leave out whoever is out of the fight, and write what a hurt one has left, each on its own, such as [foes: raider (3 of 7 health left); raider]. Give the exact number of each kind, and the health of every one of them. The health in the list above is right, whatever an earlier reply wrote: count on from it.",
         ]
       : []),
     "Have each foe that can still fight do one of these in this reply, or something else where the story gives it a better reason. Several of a kind need not all do the same. Tell it as part of the scene, never as a list or in these words.",

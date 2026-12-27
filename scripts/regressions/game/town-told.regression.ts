@@ -196,6 +196,11 @@ assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"
   assert.equal(isTaggedBuilding("The Ruined Chapel", ["Thornwick"]), false);
   assert.equal(isToldBuilding("ruined chapel", true), false);
   assert.equal(isToldBuilding("ruined library", true), true);
+  for (const place of ["Burned Caravan by the Mile-Shrine", "The Ridge Watchtower"]) {
+    assert.equal(isTaggedBuilding(place, ["Vellacourt"]), false, place);
+    assert.equal(isToldOutside({ ...ruin, place }), true, place);
+  }
+  assert.equal(isTaggedBuilding("The mill by the river", ["Vellacourt"]), true);
   assert.equal(isToldOutside({ ...ruin, place: "The Ruined Chapel" }), true);
   assert.equal(isToldOutside(townTold("The trees close over the path.", "I walk into the forest.")), true);
   assert.equal(isToldOutside(townTold("The water is brown.", "I walk down to the river.")), false);

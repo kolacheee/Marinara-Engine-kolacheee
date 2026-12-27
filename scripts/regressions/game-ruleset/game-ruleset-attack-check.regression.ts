@@ -50,10 +50,34 @@ assert.equal(rulesetCheckModifierFor(context, "Longbow attack", "A stranger"), 0
 
 const told = narratedPartyAttacksText({ definition, cards: [{ name: "Tamsin", build }], live: null });
 assert.match(told, /Tamsin: defense 14; Longbow \(\+5 to hit, 1d8\+3 piercing damage\)/u);
+// A weapon in the pack is drawn in the story, and rolled with its bonus (Sonnet D&D playtest, 2026-12-27).
+{
+  const item = {
+    label: "Shortbow",
+    slots: ["main_hand"],
+    attack: {
+      budget: "action",
+      toHit: { abilities: ["dex"] },
+      damage: { dice: "1d6", type: "piercing" },
+      range: { normal: 80 },
+    },
+  };
+  const at = (worn: boolean) =>
+    rulesetSheetAttacks(definition, {
+      name: "Tamsin",
+      build,
+      items: [{ item, quantity: 1, worn, name: "Shortbow" }] as never,
+    })!.attacks.find((one) => one.label === "Shortbow")?.toHit;
+  assert.equal(at(true), 3);
+  assert.equal(at(false), at(true));
+}
 // Inside a fight each weapon has its damage thrown beforehand, the same however often the reply is written.
 const page = { round: 2, page: "They come on." };
 const inFight = narratedPartyAttacksText({ definition, cards: [{ name: "Tamsin", build }], live: null }, page);
-assert.match(inFight, /Longbow \(\+5 to hit, 1d8\+3 piercing damage\) \[damage thrown: \d+, \d+, \d+\]/u);
+assert.match(
+  inFight,
+  /Longbow \(\+5 to hit, 1d8\+3 piercing damage\) \[damage thrown: \d+, \d+, \d+; critical hit: \d+\]/u,
+);
 assert.equal(inFight, narratedPartyAttacksText({ definition, cards: [{ name: "Tamsin", build }], live: null }, page));
 assert.equal(
   damageThrown("1d8+3 piercing", () => 0.99),

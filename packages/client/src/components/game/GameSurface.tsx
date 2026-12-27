@@ -5804,7 +5804,8 @@ function GameSurfaceComponent({
       for (const sc of tags.skillChecks) {
         try {
           const result =
-            sc.resolvedResult ??
+            // (the dice card named the player for a companion's roll, Sonnet playtests, 2026-12-27)
+            (sc.resolvedResult && sc.who ? { ...sc.resolvedResult, who: sc.who } : sc.resolvedResult) ??
             // A check the Engine settled as not attempted untrained is owed nothing, and one with no
             // difficulty (a push that found nothing to push, 1.826) has nothing to be rolled against.
             (!hostedRoom &&

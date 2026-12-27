@@ -14,8 +14,14 @@ import {
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "narrated-foes-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
-const { narratedCompanionsText, narratedFightNow, narratedFoesLikely, narratedFoesPromptText, narratedHarmText } =
-  await import("../../../packages/server/src/services/game/narrated-foes.service.js");
+const {
+  narratedCompanionsText,
+  narratedDownText,
+  narratedFightNow,
+  narratedFoesLikely,
+  narratedFoesPromptText,
+  narratedHarmText,
+} = await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 // The fight that is on, from the replies: its foes as last written, how hurt they are, and none once it is over.
 const start = "They charge. [foes: 3 raiders; Vance the Red] [state: combat]";
@@ -118,6 +124,20 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   assert.deepEqual(told("whatever goblins still stand"), ["1 goblins 100"]);
   assert.equal(told("raider (dead)"), null);
   assert.equal(told("none"), null);
+}
+// Whoever has no health left lies there, and the Engine throws the dying saves: one more each reply, always the same ones.
+{
+  const cards = [{ name: "Ada", build }] as never;
+  const pool = definition.sheet.live.pools.find((one) => one.id === "hp")!.label;
+  const fell = `[sheet: who="Ada" op="damage" pool="${pool}" amount="5" now="0/12"]`;
+  const down = (replies: string[], value = 0) =>
+    narratedDownText({ definition, cards, live: { ada: { pools: { hp: { value } } } } as never }, replies);
+  assert.doesNotMatch(down([fell], 3), /^- Ada/mu, "nobody lies there with health left");
+  assert.match(down([fell]), /^- Ada .*the save thrown for this reply is a \d+ \(|^- Ada .*they come to/mu);
+  assert.equal(down([fell, "She lies still."]), down([fell, "She lies still."]));
+  const later = down([fell, ...Array.from({ length: 6 }, () => "The fight goes on.")]);
+  assert.match(later, /they come to|dying saves have (?:succeeded|failed)/u, "decided after a few replies");
+  assert.match(later, /no action, no speech|they come to/u);
 }
 console.log("narrated-foes ok");
 process.exit(0);

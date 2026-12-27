@@ -118,7 +118,7 @@ const itself = (name: string) =>
   name
     .trim()
     .split(/,\s/u)[0]!
-    .replace(/(\S)\s+(?:behind|beside|outside|near|opposite|next to|in front of|across from|off)\s.+$/iu, "$1");
+    .replace(/(\S)\s+(?:behind|beside|outside|near|opposite|next to|in front of|across from|off|by the)\s.+$/iu, "$1");
 /** Streets, squares and bridges whose own word stands first, as in Italy, France and Spain. */
 const STREET_FIRST =
   /^(?:the |an? )?(?:calle|campo|campiello|piazza|piazzetta|piazzale|plaza|rue|viale|corso|fondamenta|riva|ponte|pont|avenida|quai|rambla|place (?:de|du|des)|via (?=\p{Lu}))(?!\p{L})/iu;
@@ -152,6 +152,11 @@ const NO_BUILDING =
 const LONE_RUIN =
   /\b(?:ruined|ruins? of|roofless|overgrown|drowned|sunken|collapsed|fallen|forsaken|desecrated)\b.*\b(?:chapel|church|shrine|temple|abbey|monastery|priory|sanctuary|keep|castle|fort|fortress|tower|watchtower|mill)\b|\b(?:chapel|church|shrine|temple|abbey|monastery|priory|castle|keep|tower) ruins?$/iu;
 
+/** What stands by a road or on a ridge: a burned caravan and a watchtower a day out were told with the town's street on
+ *  the screen (Sonnet D&D playtest, 2026-12-27). */
+const OUT_THERE =
+  /\b(?:caravan|camp|bivouac|way-?shrine|mile-?shrine|milestone|watch-?tower|beacon|standing stones?|cairn|barrow|burial mound|ambush)$/iu;
+
 /** Whether a place the player goes to is a building of the town: one of a kind towns have, or any common name for a thing
  *  the player says they go into (a laundromat, Sonnet modern playtest, 2026-12-25). */
 export const isToldBuilding = (name: string, inside: boolean) =>
@@ -175,7 +180,8 @@ const BY_THE_ROAD = /\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:roa
  *  shop was tagged as a place, and the party was left at the last door or on the map.) */
 export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string>) {
   if (worldPlaces.some((place) => bare(place) === bare(name))) return false;
-  if (isAboard(name) || BY_THE_ROAD.test(name.trim()) || LONE_RUIN.test(name)) return false;
+  if (isAboard(name) || BY_THE_ROAD.test(name.trim()) || LONE_RUIN.test(name) || OUT_THERE.test(itself(name)))
+    return false;
   // "Alley behind the warehouse" is the alley
   const own = itself(name);
   if (own !== name.trim() && isQuarterName(own)) return false;
@@ -232,7 +238,7 @@ const OPEN_LAND =
  *  2026-12-25: out on the steppe the screen still showed the town's streets.) */
 export const isToldOutside = (told: TownTold) =>
   told.place
-    ? !told.size && (OPEN_LAND.test(told.place) || LONE_RUIN.test(told.place))
+    ? !told.size && (OPEN_LAND.test(told.place) || LONE_RUIN.test(told.place) || OUT_THERE.test(itself(told.place)))
     : // Or the player said they go there and the reply tags no place ("I walk into the forest": Sonnet Trophy Dark
       // playtest, 2026-12-27, told among the trees with the market on the screen).
       told.leaving && told.toward.some((name) => FAR_OUT.test(name) || LONE_RUIN.test(name));
