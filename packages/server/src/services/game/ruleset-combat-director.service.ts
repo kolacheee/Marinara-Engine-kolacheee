@@ -97,6 +97,7 @@ import {
   rulesetCombatHealth,
   rulesetDefenseAgainst,
   rulesetForecastsByTarget,
+  RULESET_ABORT_OPTION,
   rulesetConditionIcons,
   rulesetCombatHide,
   rulesetRegenerations,
@@ -10563,6 +10564,23 @@ const RULESET_WINDOW_ANSWER_LIMIT = 24;
  * window is left standing only when the one being asked is somebody's to play, and that is what the
  * client draws a React or Pass on.
  */
+/** Whether somebody the Engine plays gives up this round's action to defend (1.895): when what is coming would likely
+ *  put them down, or takes a third of what they have left and they are already below half. */
+function rulesetAbortsNow(definition: RulesetDefinition, encounter: RulesetEncounterState, actorId: string): boolean {
+  const trigger = encounter.window?.trigger;
+  const actor = rulesetCombatant(encounter, actorId);
+  if (trigger?.kind !== "aimed" || !actor) return false;
+  const forecast = rulesetForecastsByTarget(definition, encounter, trigger.sourceId, trigger.optionId, [actorId])[
+    actorId
+  ];
+  const health = definition.combat ? rulesetCombatHealth(definition, definition.combat, actor) : undefined;
+  const harm = forecast?.averageDamage ?? 0;
+  const chance = forecast?.hitChance ?? 0;
+  if (!health || harm <= 0) return false;
+  if (harm >= health.value) return chance >= 0.35;
+  return health.value * 2 <= health.max && chance * harm * 3 >= health.value;
+}
+
 function answerRulesetWindows(
   definition: RulesetDefinition,
   state: CombatDirectorState,
@@ -10599,8 +10617,22 @@ function answerRulesetWindows(
       });
       continue;
     }
-    if (controller === "gm" && openRulesetWindowDecision(definition, state, fight, asking)) return;
     const menu = rulesetWindowOptions(definition, fight.encounter, asking);
+    // Giving up the action to defend (1.895) comes up at every blow, so it is the Engine's to weigh and no model's.
+    const abort = menu.find((option) => option.id === RULESET_ABORT_OPTION);
+    if (abort) {
+      const taken = rulesetAbortsNow(definition, fight.encounter, asking);
+      if (taken || menu.every((option) => option === abort || option.id === RULESET_PASS_OPTION)) {
+        applyChoiceOnly(definition, state, fight, {
+          actorId: asking,
+          optionId: taken ? abort.id : RULESET_PASS_OPTION,
+          targetIds: [],
+          window: window.id,
+        });
+        continue;
+      }
+    }
+    if (controller === "gm" && openRulesetWindowDecision(definition, state, fight, asking)) return;
     // Somebody hidden from it, and a Detect to look for them with (1.287).
     const looking = searchOption(definition, fight.encounter, asking, menu, false);
     const ranked = looking

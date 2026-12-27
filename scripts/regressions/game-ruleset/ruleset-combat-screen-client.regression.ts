@@ -1308,6 +1308,20 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ["blink", say({ type: "blink", actorId: "brenna", label: "Blink", roll: 14, needed: 11, vanished: true })],
     ["timeStop", say({ type: "timeStop", actorId: "brenna", label: "Time Stop", turns: 3 })],
     [
+      "provoked",
+      say({
+        type: "provoked",
+        actorId: "brenna",
+        label: "Frenzy",
+        rolls: [2, 3],
+        successes: 0,
+        needed: 1,
+        taken: true,
+        conditions: [],
+      }),
+    ],
+    ["aborted", say({ type: "aborted", actorId: "brenna", sourceId: "lurker", label: "Abort to defend" })],
+    [
       "tookAim",
       say({
         type: "tookAim",
@@ -1395,6 +1409,10 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   assert.equal(
     say({ type: "timeStop", actorId: "brenna", label: "Time Stop", ended: "affected" }),
     "Brenna's Time Stop ends: what they did reached somebody else.",
+  );
+  assert.equal(
+    printed.get("aborted"),
+    "Brenna gives up this round's action to defend against Thorn Lurker (Abort to defend).",
   );
   assert.equal(
     printed.get("tookAim"),

@@ -1035,6 +1035,9 @@ export interface RulesetCarriedInput {
 /** One thing a combatant may do, with every number already read off the sheet or the stat block.
  *  Resolved once, when the fight begins: armour and bonuses do not change mid-fight in this kind. */
 export interface RulesetCombatAction {
+  /** Taken when attacked before one's own turn (1.895): this round's action goes on defending, for
+   *  `amount` of a sheet's pool. */
+  aborts?: { pool?: string; amount: number };
   /** Everybody has it (an attack list's `always` rows): fists and feet, no weapon in hand. */
   bare?: true;
   /** Cast by praying (Capability API 1.786), as the ruleset's `combat.poses.divine` says: read only
@@ -2329,6 +2332,8 @@ export interface RulesetCombatant {
   insideCorpse?: { costs: number; prone?: true };
   /** How many times it has hung on at 1 instead of dropping (1.320). */
   hungOn?: number;
+  /** The round each of the ruleset's `provoked` tests was last made in (1.895), by its id. */
+  testedIn?: Record<string, number>;
   /** Its phase has begun (1.894). */
   phased?: true;
   /** Its heads now (1.550): how many, how many died since its last turn, whether what stops them
@@ -2445,6 +2450,8 @@ export interface RulesetCombatant {
     /** They turned to pulling their blows, or back, this turn (1.720); `"back"` once they undid it. */
     knockOutSwitched?: true | "back";
     dodging?: boolean;
+    /** The round they gave up their action of, to defend before their turn (1.895). */
+    aborted?: number;
     /** Dice their defenses are down by (1.885): a split turn's, and one step more for each attack answered. */
     defendLess?: number;
     /** Attacks made on them since their turn began (1.885), where the ruleset has onslaught. */
@@ -3913,6 +3920,8 @@ export type RulesetCombatEvent =
   | { type: "timeStop"; actorId: string; label: string; turns?: number; ended?: "affected" | "over" }
   /** `actorId` stepped in to be the target of what `sourceId` aimed at `targetId` (1.509). */
   | { type: "tookAim"; actorId: string; targetId: string; sourceId: string; label: string }
+  /** Gave up this round's action to defend (1.895), attacked before their turn. */
+  | { type: "aborted"; actorId: string; sourceId: string; label: string }
   /** The die its holder's `blinks` rolled as their turn ended (1.506), and whether they vanished. */
   | { type: "blink"; actorId: string; label: string; roll: number; needed: number; vanished: boolean }
   /** An attack on somebody with duplicates (1.505): whether the die turned it onto one, and `lost`
@@ -4455,6 +4464,17 @@ export type RulesetCombatEvent =
   | { type: "headLost"; actorId: string; left: number }
   /** Heads grown back as its turn ends (1.550), `heads` now; none when `burned`. */
   | { type: "phase"; actorId: string; label: string }
+  /** A throw against being taken over (1.895): frenzy. `taken` puts `conditions` on them. */
+  | {
+      type: "provoked";
+      actorId: string;
+      label: string;
+      rolls: number[];
+      successes: number;
+      needed: number;
+      taken: boolean;
+      conditions: string[];
+    }
   | { type: "headsGrow"; actorId: string; grown: number; heads: number; burned?: true }
   /** Rampaging on after felling one (1.545): `cells` more to move, and `label` again. */
   | { type: "rampage"; actorId: string; label: string; cells: number }

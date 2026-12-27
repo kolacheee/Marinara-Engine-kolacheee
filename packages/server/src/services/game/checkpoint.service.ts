@@ -3,6 +3,7 @@
 // Auto-save and manual checkpoint creation,
 // listing, and loading for game mode.
 
+import { keepFightSeed } from "./fight-seeds.js";
 import {
   activeGamePartyIds,
   compileGameWorld,
@@ -627,8 +628,10 @@ export function createGameCheckpoints(
       if (
         row.gameType.startsWith(ENGINE_FIGHT_PREFIX) &&
         (later.has(row.messageId) || begins.has(row.messageId) || row.createdAt > cp.createdAt)
-      )
+      ) {
+        if (begins.has(row.messageId)) keepFightSeed(cp.chatId, row.messageId, row.state);
         await fights.deleteById(row.id, cp.chatId);
+      }
   }
 
   async function restoreCheckpoint(

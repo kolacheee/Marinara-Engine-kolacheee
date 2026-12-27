@@ -1918,7 +1918,9 @@ const capabilityPackageManifestBaseSchema = z
 //        `damageWords` reads "sw+1" as dice off the attacker's sheet. No permission.
 // 1.894: a creature's `phase` (in a stat block and in a `cya` block) says how it fights once badly hurt, and an action's
 //        `inPhase` whether it is one of before or after. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 894 } as const);
+// 1.895: `combat.pool.defend.abort` lets whoever is attacked before their turn give up the round's action to defend, and
+// `combat.provoked` throws against what takes a character over in a fight.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 895 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

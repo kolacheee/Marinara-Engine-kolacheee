@@ -1,5 +1,6 @@
 // The directed fight a game chat has on the board: starting it, saving each step with what it spends and drops,
 // commands from the host and a shared room's players, the Game Master's own decisions, and the saved fight read back.
+import { takeFightSeed } from "./fight-seeds.js";
 import { gameBondBook, gameBondsAfterReplies, gameBondsJoint, gameBondsLived } from "@marinara-engine/shared";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
@@ -1049,7 +1050,7 @@ export function createCombatDirectorSessions(
           setup: setup.tacticalBattlefield,
           requestSeed: undefined,
           requestBattlefield: input.battlefield,
-          randomSeed: () => Math.floor(Math.random() * 0x100000000),
+          randomSeed: () => takeFightSeed(input.chatId, input.anchor) ?? Math.floor(Math.random() * 0x100000000),
         });
         if (!battlefield.ok) throw new Error(battlefield.error);
         let checkpointRestore = false;
