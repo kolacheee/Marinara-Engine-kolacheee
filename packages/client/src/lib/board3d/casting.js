@@ -12,7 +12,7 @@ import { dressed } from "../hd2d/folk3d/companion.js";
 import { isStock, standIn } from "../hd2d/folk3d/stand-in.js";
 
 /** A creature of the bestiary -> its body. `kind:people` dresses one of the foes (foes.js) as one of the peoples
- *  (peoples.js); `=body` is a creature (creatures.js). After it: slot=colour, tall=, wide=. */
+ *  (peoples.js); `=body` is a creature (creatures.js). After it: slot=colour, tall=, wide=, off=what it does without. */
 const CAST = {};
 const cast = (text) => {
   for (const line of text.trim().split("\n")) {
@@ -119,11 +119,11 @@ lich cultfanatic:undead glow=#70f0c0
 skeleton,barrow-bones soldier:undead skin=#e8e0cc
 grave-legionary,grave-sentinel,ossuary-knight veteran:undead skin=#e8e0cc
 mummy-lord,mummy acolyte:revenant skin=#c8b890
-werewolf,full-moon-brute berserker:wolfkin
+werewolf,full-moon-brute berserker:beastfolk as=wolf skin=#5e5650 fur=#46403c tall=1.16 off=greataxe,harness
 wererat bandit:beastfolk as=mouse skin=#7a6a60
 weretiger berserker:beastfolk as=tiger skin=#d88a3c fur=#d88a3c
 wereboar berserker:beastfolk as=boar
-werebear berserker:beastfolk as=bear
+werebear berserker:beastfolk as=bear off=greataxe,harness
 harpy scout:birdfolk
 salamander tribalwarrior:naga skin=#c84c24
 yuan-ti spy:naga
@@ -769,6 +769,12 @@ export function bodyOf(role, q) {
   for (const k in role.col) if (SLOT[k] !== undefined) p.col[SLOT[k]] = role.col[k];
   if (role.tall) p.tall = (p.tall ?? 1) * role.tall;
   if (role.wide) p.wide = role.wide;
+  // fights with its claws: what its body's trade carries is left out
+  if (role.off) {
+    const off = role.off.split(",");
+    p.parts = p.parts.filter((x) => !off.includes(x.split(":")[1]));
+    p.held = "none";
+  }
   if (role.bare)
     p.parts = p.parts.filter((x) => !x.startsWith("hat:")).map((x) => (x.startsWith("hair:") ? "hair:long" : x));
   // the second head goes without a beard and wears its hair another way

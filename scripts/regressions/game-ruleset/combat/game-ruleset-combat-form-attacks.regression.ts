@@ -113,4 +113,9 @@ assert.ok(honed.forecast > plain.forecast && honed.forecast < plain.forecast + 2
 }
 assert.match(getCapabilityPackageInstallIssue(manifest(903) as never, doc) ?? "", /1\.904 or newer/);
 assert.equal(getCapabilityPackageInstallIssue(manifest(904) as never, doc), null);
+const drawn = structuredClone(doc);
+drawn.combat.conditions.find((one: any) => one.condition === "wolfshape").drawnAs = "Werewolf";
+assert.ok(parseRulesetDefinition(drawn).ok);
+assert.match(getCapabilityPackageInstallIssue(manifest(904) as never, drawn) ?? "", /1\.905 or newer/);
+assert.equal(getCapabilityPackageInstallIssue(manifest(905) as never, drawn), null);
 console.log("form attacks: ok");

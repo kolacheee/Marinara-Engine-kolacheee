@@ -828,6 +828,8 @@ export interface Combatant extends CombatAttackTraits, RulesetEncounterBlueprint
   movementMode?: TacticalMovementMode;
   /** A foe the Game Master marked as a person or a creature at the fight's setup: how the board draws it. */
   foeKind?: import("./combat-encounter.js").CombatFoeKind;
+  /** The creature they are drawn as for now: a ruleset's war form, a druid's wild shape. */
+  drawnAs?: string;
   /** A Classic Marinara fighter (Marinara's own classes): what the screen shows of it. */
   marinara?: import("../features/marinara-combat.js").MarinaraCombatantView;
 }

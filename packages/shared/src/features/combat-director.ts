@@ -215,6 +215,8 @@ export interface DirectedRulesetCombatant {
   side: RulesetCombatSide;
   /** The bestiary entry an opponent was made from: what its art is found by (design-game-creature-art.md). */
   creature?: { catalogId: string; entryId: string };
+  /** The creature they are drawn as for now (1.905): a war form, a wild shape. */
+  drawnAs?: string;
   initiative: number;
   health: { value: number; max: number; temp: number };
   /** What an attack is rolled against. Sent for both sides: every option's forecast already carries

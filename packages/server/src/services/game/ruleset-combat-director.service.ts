@@ -3420,6 +3420,9 @@ export function syncRulesetCombatants(definition: RulesetDefinition, state: Comb
     unit.maxHp = Math.max(1, Math.floor(health.max));
     // Somebody away from the fight is not dead: what they had stays theirs.
     unit.hp = combatant.defeated && !combatant.away ? 0 : Math.min(unit.maxHp, Math.max(0, Math.floor(health.value)));
+    const as = drawnAs(definition, combatant);
+    if (as) unit.drawnAs = as;
+    else delete unit.drawnAs;
     const shown = conditionsOf(definition, combatant).filter((condition) => !condition.trait);
     unit.statusEffects = shown.map((condition) => ({
       name: rulesetConditionSaid(condition),
@@ -3479,6 +3482,15 @@ function conditionHelps(definition: RulesetDefinition, combatant: RulesetCombata
     !entry.behavior &&
     moves.every((one) => HELPS_MORE.test(one.to) && (one.flat ?? 0) > 0)
   );
+}
+
+/** The creature somebody is drawn as for now: the form they took, or what a condition of theirs says (1.905). */
+function drawnAs(definition: RulesetDefinition, combatant: RulesetCombatant): string | undefined {
+  if (combatant.shape) return combatant.shape.name;
+  const drawing = (definition.combat?.conditions ?? []).filter((one) => one.drawnAs);
+  if (!drawing.length) return undefined;
+  const held = new Set(rulesetCombatConditions(definition, combatant));
+  return drawing.find((one) => held.has(one.condition))?.drawnAs;
 }
 
 function conditionsOf(
@@ -3659,6 +3671,7 @@ function projectCombatant(
     name: combatant.name,
     side: combatant.side,
     ...(combatant.creature ? { creature: { ...combatant.creature } } : {}),
+    ...((as) => (as ? { drawnAs: as } : {}))(drawnAs(definition, combatant)),
     initiative: combatant.initiative,
     health,
     // What an attack is rolled against now, with what its conditions add (a Shield's +5), what a

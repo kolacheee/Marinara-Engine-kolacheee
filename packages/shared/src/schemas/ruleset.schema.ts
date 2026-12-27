@@ -15671,6 +15671,9 @@ const combatConditionSchema = z
      *  5e's Enhance Ability (Bull's Strength) doubles carrying capacity, `{ "carry_capacity":
      *  { "times": 2 } }`. */
     derivedChanges: conditionDerivedChangesSchema.optional(),
+    /** The creature its holder is drawn as on the fight screen while it lasts (Capability API 1.905), by a
+     *  creature's name: a war form is `"Werewolf"`. A picture only: nothing about the rules changes. */
+    drawnAs: label.optional(),
     /** Its holder's dying rolls are made with this (Capability API 1.500): 5e's Beacon of Hope,
      *  `"advantage"`. */
     deathSaves: z.enum(["advantage", "disadvantage"]).optional(),

@@ -67,6 +67,7 @@ import {
   type RulesetMenuStep,
 } from "../../lib/ruleset-combat-menu";
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
+import { inForm } from "../../lib/drawn-as";
 import { CreatureArtFigure, foeFigure, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
 import { ArtIcon } from "./ArtIcon";
 import {
@@ -694,7 +695,7 @@ export function RulesetCombatBoard({
             y: cell.y,
             z: ground3d(cell),
             span: Math.max(1, one.span ?? 1),
-            who: {
+            who: inForm(one, resolveSprite(sprites.get(one.id)).kind !== "url" && kitId) ?? {
               id: one.id,
               name: one.name,
               kit: kitId,
