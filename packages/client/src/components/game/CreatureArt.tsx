@@ -218,6 +218,27 @@ export function CreatureArtFigure({
   );
 }
 
+/** One still frame of a creature's art, as large as fits its box: for a portrait, or for a fight without a board. */
+export function CreatureArtPicture({
+  pack,
+  creature,
+  facing = "down",
+}: {
+  pack: CreaturePack;
+  creature: CreaturePackCreature;
+  facing?: CreatureFacing;
+}) {
+  const cell = `${100 / Math.max(creature.w, creature.h)}%`;
+  return (
+    <span className="relative block h-full w-full" data-creature-picture="" aria-hidden="true">
+      {/* The figure is drawn from the bottom middle of a cell, so the cell is made as small as the box needs. */}
+      <span className="absolute bottom-0 left-1/2 block -translate-x-1/2" style={{ width: cell, height: cell }}>
+        <CreatureArtFigure pack={pack} creature={creature} variant={0} facing={facing} label="" />
+      </span>
+    </span>
+  );
+}
+
 /** The flying frame to show, stepping through 0, 1, 2, 1 while `on` (held on the first one for a
  *  viewer who asks for less motion); null when not flying. */
 function useFlyStep(on: boolean): 0 | 1 | 2 | null {

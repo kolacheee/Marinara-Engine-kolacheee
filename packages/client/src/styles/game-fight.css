@@ -143,6 +143,11 @@
   background: rgb(27 19 40 / 0.6);
   cursor: default;
 }
+/* a creature's drawn image stands on the floor by itself, without a card behind it */
+.gm-fighter__spot:has(> [data-creature-picture]) {
+  border-color: transparent;
+  background: none;
+}
 .gm-fighter__spot:not(:disabled) {
   cursor: pointer;
 }

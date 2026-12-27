@@ -139,9 +139,10 @@ function worldWords(input: WorldPartInput): string {
 
 const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
   people: () => [
-    `Return {"people": [{"place", "name", "role", "sex", "years", "look", "manner", "leads"}]}.`,
+    `Return {"people": [{"place", "name", "role", "sex", "species", "noFigure", "years", "look", "manner", "leads"}]}.`,
     `- "place" is the id of the settlement they live in, or of a place inside one. "role" is their work or standing in a few words (at most 40 characters).`,
     `- "sex" is "woman" or "man", "years" how old they are in whole years. Leave either out for someone it does not fit.`,
+    `- "species" is what they are when they are not human ("fox", "dwarf", "house spirit"). Leave it out for humans. "noFigure" is true only for someone without a human-like body, such as an animal, a dragon or a voice in a machine.`,
     `- "look" is one line on their body, hair, skin and clothes, only what can be seen. "manner" is one line on how they speak and act, something a player would remember.`,
     `- "leads" is a group's name from the list, only for the person who leads it. Leave it out for everyone else.`,
     `- Names suit their culture's naming note and repeat nobody's name in the list.`,
@@ -304,7 +305,7 @@ function readPeople(input: WorldPartInput, rows: Row[]): Read {
     return {
       id: `${placeId}-e${n}`,
       placeId,
-      ...only(row, ["name", "role", "sex", "years", "look", "manner", "leads"]),
+      ...only(row, ["name", "role", "sex", "species", "noFigure", "years", "look", "manner", "leads"]),
     };
   });
   const checked = checkedEdits(input.game, {

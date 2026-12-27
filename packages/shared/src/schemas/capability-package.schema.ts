@@ -1872,7 +1872,7 @@ const capabilityPackageManifestBaseSchema = z
 // 1.884: a story action may `open` a closed or hidden place, a town edit's `plan` may say its `size`, `houses`, a `fair` and
 //        `stilts`, and a place added on a cell of its own is one the party can travel to with nothing to go into there. An
 //        Experience's setup `defaults` may name the `ruleset` it is written for. A person added by hand may
-//        say their `sex`, `years`, `look` and `manner`, whom they `leads`, and `noFigure`. An older Engine refuses the action and the
+//        say their `sex`, `years`, `look` and `manner`, whom they `leads`, and `noFigure` (their `species` came with 1.890). An older Engine refuses the action and the
 //        keys, so whatever has any declares 1.884. No permission.
 // 1.885: an item may have a `worth` in days of plain food in place of a `cost`, and `items.plainDay` says what such a day
 //        costs. A ruleset without currencies is played with the money and the shop of the game's setting. An older Engine

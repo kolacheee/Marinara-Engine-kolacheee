@@ -3015,7 +3015,7 @@ export function setupStoryPromptText(world: GameWorld | null | undefined, writte
     .flatMap((event) => event.do.flatMap((action) => ("tell" in action ? [action.tell] : [])));
   const people = (world.edits?.addedPeople ?? []).map(
     (each) =>
-      `${each.name}${each.role ? `, ${each.role}` : ""}${place(each.placeId) ? ` (${place(each.placeId)})` : ""}`,
+      `${each.name}${each.species ? `, ${each.species}` : ""}${each.role ? `, ${each.role}` : ""}${place(each.placeId) ? ` (${place(each.placeId)})` : ""}`,
   );
   return [
     `<written_story>`,

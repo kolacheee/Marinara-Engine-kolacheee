@@ -337,9 +337,11 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     const said = [added.name, added.role, added.look, added.manner].filter(Boolean).join(" ");
     const sex = added.sex ?? sexTold(said);
     const age = pick(words.ages, drawn);
+    const species = added.species?.trim();
     people.push({
       byHand: true,
       ...(sex ? { sex } : {}),
+      ...(species ? { kind: species } : {}),
       id: added.id,
       name: added.name.trim(),
       named: true,
@@ -355,7 +357,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       mark: pick(words.marks, drawn),
     });
   }
-  for (const person of people) settle(game, place, settlement, person, newcomers.get(person.id), called);
+  // A person the maker made something other than human (a fox, a spirit) gets no human's age, hair or family.
+  for (const person of people)
+    if (!(person.byHand && person.kind)) settle(game, place, settlement, person, newcomers.get(person.id), called);
   for (const { id, years, look, manner } of edits?.addedPeople ?? []) {
     const person = people.find((each) => each.id === id);
     if (!person) continue;
@@ -626,15 +630,19 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     person.group ? `of ${person.group}` : "",
     person.manner ?? (person.byHand ? "" : `${person.temperament}, cares about ${person.value}, ${person.speech}`),
     person.kind ?? "",
-    [
-      person.sex ? worldSexSaid(person.sex, person.years) : "",
-      person.years !== undefined ? `${person.years}` : worldAgeSaid(person.age),
-      ...(person.look
-        ? [person.look]
-        : [person.build, person.skin ?? "", person.hair, person.byHand ? "" : person.mark]),
-    ]
-      .filter(Boolean)
-      .join(", "),
+    ...(person.byHand && person.kind
+      ? [creatureTold(person)]
+      : [
+          [
+            person.sex ? worldSexSaid(person.sex, person.years) : "",
+            person.years !== undefined ? `${person.years}` : worldAgeSaid(person.age),
+            ...(person.look
+              ? [person.look]
+              : [person.build, person.skin ?? "", person.hair, person.byHand ? "" : person.mark]),
+          ]
+            .filter(Boolean)
+            .join(", "),
+        ]),
     person.family ?? "",
     person.origin ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}` : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
@@ -643,14 +651,26 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     .join("; ");
 }
 
+/** What the maker said of somebody who is not human: nothing is drawn for them, as the drawn words are a human's. */
+const creatureTold = (person: WorldPerson): string =>
+  [
+    person.sex ? (person.sex === "woman" ? "female" : "male") : "",
+    person.years !== undefined ? `${person.years} years old` : "",
+    person.look ?? "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 export const worldPersonLook = (person: WorldPerson): string =>
   [
-    `${person.sex ? `a ${worldSexSaid(person.sex, person.years)}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${
-      person.look
-        ? `${person.years !== undefined ? `${person.years} years old, ` : ""}${person.look}`
-        : `${worldAgeSaid(person.age)}, ${person.build}, with ${person.skin ? `${person.skin}${person.byHand ? " and " : ", "}` : ""}${person.hair}${person.byHand ? "" : ` and ${person.mark}`}`
-    }`,
+    person.byHand && person.kind
+      ? [person.kind, creatureTold(person)].filter(Boolean).join(", ")
+      : `${person.sex ? `a ${worldSexSaid(person.sex, person.years)}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${
+          person.look
+            ? `${person.years !== undefined ? `${person.years} years old, ` : ""}${person.look}`
+            : `${worldAgeSaid(person.age)}, ${person.build}, with ${person.skin ? `${person.skin}${person.byHand ? " and " : ", "}` : ""}${person.hair}${person.byHand ? "" : ` and ${person.mark}`}`
+        }`,
     person.manner ?? (person.byHand ? person.role : `${person.temperament}, ${person.speech}`),
   ]
     .map((line) => `${line.charAt(0).toUpperCase()}${line.slice(1).replace(/\.$/, "")}.`)

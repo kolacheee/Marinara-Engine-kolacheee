@@ -91,6 +91,8 @@ import { Key } from "./menu/parts";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { TokenPicture } from "./TokenPicture";
 import { FightScenery } from "./FightScenery";
+import { CreatureArtPicture, foeFigure, useCreaturePacks } from "./CreatureArt";
+import { usePartySpriteKit } from "./PartySpriteArt";
 import { Stage3dFigures } from "./Stage3dFigures";
 import { overworld3dOn } from "./Overworld3dView";
 import { useOutcomeAfterFigures } from "./use-outcome-after-figures";
@@ -434,6 +436,20 @@ function CombatantSpriteVisual({
   emojiClassName?: string;
 }) {
   const spriteKind = resolveSpriteKind(combatant.sprite);
+  const packs = useCreaturePacks();
+  const kit = usePartySpriteKit();
+  // A foe with no 3D body and no picture of its own: its creature's drawn image, facing the party.
+  const drawn =
+    combatant.side === "enemy" && spriteKind.kind !== "url"
+      ? foeFigure(
+          packs,
+          kit,
+          { name: combatant.name, emoji: combatant.sprite, kind: combatant.foeKind },
+          "",
+          combatant.id,
+        )
+      : null;
+  if (drawn) return <CreatureArtPicture pack={drawn.pack} creature={drawn.creature} facing="right" />;
   // No picture of their own: their pixel bust from the portraits pack (1.338), else their initial.
   const portrait = (
     <ArtIcon
