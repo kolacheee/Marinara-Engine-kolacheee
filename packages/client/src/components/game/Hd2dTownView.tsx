@@ -28,6 +28,7 @@ import {
   WORLD_TOWN_SPOT,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   dungeonSetForPlace,
+  worldCityQuarter,
   worldCityQuarters,
   worldKitArtFamily,
   worldInteriorByHand,
@@ -1099,7 +1100,10 @@ export function Hd2dTownView({
       else followingRef.current = false;
       return;
     }
-    if (!here && isToldQuarter(told, settlement?.size, known)) {
+    // (the map lists some quarters of a real city as places of it: "Pilsen" left the party standing in Chinatown, Sonnet
+    // V20 playtest, 2026-12-27)
+    const elsewhere = known.filter((place) => !worldCityQuarter(settlement?.name ?? "", place));
+    if (!here && isToldQuarter(told, settlement?.size, elsewhere)) {
       // the party's own shop stands on that street
       const own = [...homeWordsRef.current].find(([, words]) =>
         words.toLowerCase().includes(told.place!.toLowerCase()),
