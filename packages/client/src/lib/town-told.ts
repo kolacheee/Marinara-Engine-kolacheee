@@ -44,6 +44,8 @@ function scenePlace(reply: string) {
 export function kindTold(name: string, reply: string): string | undefined {
   const first = houseFirst(name);
   if (first) return first;
+  // (a boat shed on the river was a furnished house with strangers in it: Sonnet Werewolf playtest, 2026-12-27)
+  if (/\bboat[- ]?(?:shed|house)$/iu.test(itself(name))) return "warehouse";
   if (/\bball ?room$/iu.test(name.trim())) return "mansion";
   if (TOLD_BUILDING.test(name.trim())) return undefined;
   if (TOLD_BUILDING.test(itself(name))) return TOLD_BUILDING.exec(itself(name))![0];
@@ -118,7 +120,10 @@ const itself = (name: string) =>
   name
     .trim()
     .split(/,\s/u)[0]!
-    .replace(/(\S)\s+(?:behind|beside|outside|near|opposite|next to|in front of|across from|off|by the)\s.+$/iu, "$1");
+    .replace(
+      /(\S)\s+(?:behind|beside|below|under|above|outside|near|opposite|next to|in front of|across from|off|by the)\s.+$/iu,
+      "$1",
+    );
 /** Streets, squares and bridges whose own word stands first, as in Italy, France and Spain. */
 const STREET_FIRST =
   /^(?:the |an? )?(?:calle|campo|campiello|piazza|piazzetta|piazzale|plaza|rue|viale|corso|fondamenta|riva|ponte|pont|avenida|quai|rambla|place (?:de|du|des)|via (?=\p{Lu}))(?!\p{L})/iu;
@@ -210,12 +215,18 @@ export const isEnteredByName = (told: TownTold, worldPlaces: ReadonlyArray<strin
 
 const QUARTER =
   /(?:\b(?:piers?|jetty|jetties|quays?|docks?|dockside|harbou?r|wharf|wharves|waterfront|riverside|square|plaza|markets?|bazaar|gates?|streets?|lane|alley|row|avenue|boulevard|walk|terrace|steps|bridge|park|gardens?|yards?|courtyard|ward|quarter|district|borough|block|sprawl|slums?|heights|end|gap|decks?|stacks?|levels?|landing|catwalks?|gantry|concourse|terraces|canal|embankment|promenade|alleyway)|\p{Ll}(?:side|gate|town|yards?|market))$/iu;
+/** Open ground and works that a big city has inside it, though a village's lie out in the land. (Sonnet Werewolf playtest,
+ *  2026-12-27: "Riverbank" and "Coke Works" in Pittsburgh, and the map stayed at the scrapyard.) */
+const CITY_GROUND =
+  /\b(?:river ?(?:bank|front)|shore(?:line|front)?|lake ?front|lots?|works|(?:slag|scrap) ?heap|dump|landfill|(?:power|chemical|water|treatment|processing) plant|refinery|quarry|underpass|overpass|viaduct|playground|cemetery|graveyard|churchyard|overlook|(?:storm )?drain|culvert|boardwalk|intersection|corner|junction|tracks|sidings|spillway|lock|(?:construction|building) site|ball ?park|campus)$/iu;
+const BIG_TOWNS = new Set(["city", "metropolis"]);
 /** Whether the place a reply's tag names is a part of the town the party is in, out of doors: by its kind of name, or told
  *  with the town's own size though the world knows no such place. (Sonnet post-apocalyptic playtest, 2026-12-25: "Council
  *  Pier", "Canvas Row" and "Lowside", each told as a city, and the party stayed where it stood.) */
 export function isToldQuarter(told: TownTold, townSize: string | undefined, worldPlaces: ReadonlyArray<string>) {
   if (!told.place || worldPlaces.some((place) => bare(place) === bare(told.place!))) return false;
   if (isTownSize(told.size, townSize)) return true;
+  if (townSize && BIG_TOWNS.has(townSize) && CITY_GROUND.test(itself(told.place))) return true;
   return isQuarterName(itself(told.place)) && !/\b(?:road|way|trail)\b/iu.test(told.place);
 }
 

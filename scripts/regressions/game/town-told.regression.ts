@@ -208,6 +208,13 @@ assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"
   assert.equal(isToldOutside(townTold("The water is brown.", "I walk down to the river.")), false);
   assert.equal(isToldOutside(townTold("Smoke and song.", "I go into the tavern.")), false);
 }
+// A big city's riverbank and works are open ground inside it (Sonnet Werewolf playtest, 2026-12-27).
+for (const name of ["Riverbank", "Hazelwood Coke Works", "Vacant lot behind the diner", "Storm drain"]) {
+  const told = townTold(`[place: name="${name}" result="ok"]`, "We go down there.");
+  assert.equal(isToldQuarter(told, "metropolis", ["Pittsburgh"]), true, name);
+  assert.equal(isToldQuarter(told, "village", ["Hollin"]), false, name);
+}
+assert.equal(kindTold("Old Boat Shed, below the Glenwood Bridge", "Water laps."), "warehouse");
 console.log("town-told: ok");
 
 // A guild's exchange is gone to by name, and a back room is in the house whose room it is (Sonnet space playtest).

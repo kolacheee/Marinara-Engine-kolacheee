@@ -339,12 +339,22 @@ const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
 const OTHER_HOUR =
   /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
 
+/** A night told by what lights it, with no word for the hour. (Sonnet Werewolf playtest, 2026-12-27: a full moon over the
+ *  scrapyard, near eleven, under a clock at 08:00.) */
+const NIGHT_LIGHT =
+  /\b(?:moon(?:light|lit)|(?:the|a|full|half|new|crescent|gibbous|swollen|pale) moon\s+(?:is|hangs?|rises?|sits?|rides?|climbs?|shines?|looks?|slides?|lies|stands?|burns?|over|above|low|high|behind)|(?:under|by) (?:the|a) (?:\w+ )?moon|(?:yard|streets?|city|town|village|sky|river|road) (?:is|are|lies?|stands?) (?:already |all )?dark|stars (?:are )?(?:out|overhead|above|wheel)|sodium (?:lamps?|lights?)|street ?(?:lights?|lamps?) (?:buzz|hum|flicker|burn|glow|throw|spill|pool))/iu;
+
 /**
  * The hour the first telling of a game is set at, for a clock nobody has set yet: by a clock it reads out, else by the
  * first part of the day it names (Sonnet cyberpunk playtest, 2026-12-24: the story opened at night in a town at 08:09).
  * Null when it says neither.
  */
-export function storyOpeningClock(content: string): { hour: number; minute: number } | null {
+export function storyOpeningClock(written: string): { hour: number; minute: number } | null {
+  // "a little past eleven" is as good a clock as "eleven o'clock"
+  const content = written.replace(
+    /\b(?:(?:it is |it['’]s )?(?:a (?:little|bit)|just|shortly|not long|well) (?:past|after|gone)|(?:it is|it['’]s) (?:almost|nearly|close to|going on|past)) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?=[,.;:!]| and\b)/giu,
+    "it is $1 o'clock",
+  );
   const prose = content
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
@@ -382,7 +392,8 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
   const named =
     partIn(prose) ??
     partIn(content.match(/\[bg:([^\]]*)\]/i)?.[1] ?? "") ??
-    partIn(content.match(/["“](?:good )?((?:morning|afternoon|evening)\b[,.!])/i)?.[1] ?? "");
+    partIn(content.match(/["“](?:good )?((?:morning|afternoon|evening)\b[,.!])/i)?.[1] ?? "") ??
+    (NIGHT_LIGHT.test(prose) ? { hour: 22 } : undefined);
   // the clock is looked for from a few hours before that part of the day, so "9:40" at night is the evening's
   const from = { hour: ((named?.hour ?? 8) + 19) % 24, minute: 59 };
   let lag = storyClockLag(content, from, 10 * 60);

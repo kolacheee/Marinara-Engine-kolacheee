@@ -2168,7 +2168,7 @@ function standInStreet() { if (!toldAt) return; const x = toldAt.x - AC.x * MW, 
   if (best) { L.pos.set(best[1] + .5, best[2] + .5); L.queue = []; world.trail = []; setBeside(.4, .1); lastCell = null; } }
 
 /** What ground a name speaks of, the likeliest first. */
-const SPOT_GROUND = [[/pier|jetty/i, ['pier', 'quay', 'beach']], [/quay|dock|harbou?r|wharf|waterfront|riverside/i, ['quay', 'pier', 'beach']], [/beach|shore/i, ['beach', 'quay']], [/square|plaza|market|bazaar|cross$/i, ['square', 'main']], [/bridge/i, ['bridge']], [/gate$/i, ['gate']], [/park|garden|field|green$/i, ['field', 'yard', 'out']], [/churchyard|cemetery|graveyard/i, ['yardC']], [/avenue|boulevard|high street/i, ['main', 'street']]];
+const SPOT_GROUND = [[/pier|jetty/i, ['pier', 'quay', 'beach']], [/quay|dock|harbou?r|wharf|waterfront|river ?(?:side|bank|front)|boat ?(?:shed|house)/i, ['quay', 'pier', 'beach']], [/beach|shore/i, ['beach', 'quay']], [/square|plaza|market|bazaar|cross$/i, ['square', 'main']], [/bridge/i, ['bridge']], [/gate$/i, ['gate']], [/park|garden|field|green$/i, ['field', 'yard', 'out']], [/churchyard|cemetery|graveyard/i, ['yardC']], [/avenue|boulevard|high street/i, ['main', 'street']]];
 /** To a part of the town the story named: ground of its kind, the same spot each time; else some street of its own. */
 function goToSpot(name) {
   if (!world || goingTo != null || !name) return; if (IN) leaveHouse();
