@@ -163,7 +163,7 @@ async function openBorrowedCatalog(
       }
       if (parsed.trimmed.length) {
         logger.debug(
-          "[capability/rulesets] %d creatures of %s's catalog go without what %s has no word for: %s",
+          "[capability/rulesets] %d entries of %s's catalog go without what %s has no word for: %s",
           parsed.trimmed.length,
           from.ruleset,
           definition.id,

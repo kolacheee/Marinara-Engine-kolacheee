@@ -28954,25 +28954,57 @@ function renamedBorrowedSheet(
 const BORROWED_CREATURE_NEEDS = new Set(["tier", "health", "defense", "abilities", "sheet"]);
 const BORROWED_TRIM_ROUNDS = 6;
 
-/** A borrowed creature without what its new ruleset has no word for, by the problems found in it: a skill it is good
- *  at, a trait's condition, a tag, or one attack's rider goes, and the creature stays. Null where what is wrong is
- *  something it cannot do without. */
-function trimmedBorrowedCreature(
+/** Takes out of a borrowed entry that is no creature what one problem is about. False where it cannot do without it. */
+function trimBorrowedPart(
+  entry: Record<string, any>,
+  path: readonly PropertyKey[],
+  cut: (list: unknown[], index: number) => void,
+) {
+  const [part, first, , column] = path;
+  const last = path.at(-1);
+  // One word of a list of words: a tag, a component, a condition a zone keeps out.
+  let holder: any = entry;
+  for (const key of path.slice(0, -1)) holder = holder?.[key];
+  if (Array.isArray(holder) && typeof last === "number" && typeof holder[last] === "string") cut(holder, last);
+  // A row goes without the column the borrower's list has none of.
+  else if (part === "rows" && path[2] === "values" && typeof column === "string" && typeof first === "number")
+    delete entry.rows?.[first]?.values?.[column];
+  // What it does in a fight has no numbers here: it stays on the list, told by its text.
+  else if (part === "mechanics") delete entry.mechanics;
+  else if (part === "grants" && Array.isArray(entry.grants) && typeof first === "number") cut(entry.grants, first);
+  else if (part === "item" && (first === "requires" || first === "use")) delete entry.item[first];
+  else if (part === "item" && first === "worn" && path[2] === "keepsOn") delete entry.item.worn.keepsOn;
+  else return false;
+  return true;
+}
+
+/** A borrowed entry without what its new ruleset has no word for, by the problems found in it: a creature's skill, a
+ *  trait's condition, a tag, or one attack's rider goes, and the creature stays; a spell keeps its place without what
+ *  it does by numbers. Null where what is wrong is something it cannot do without. */
+function trimmedBorrowedEntry(
   entry: RulesetCatalogEntry,
   issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey> }>,
   rounds = BORROWED_TRIM_ROUNDS,
 ): RulesetCatalogEntry | null {
   const next = structuredClone(entry);
   const gone = new Set<unknown[]>();
-  const cut = Symbol("cut");
+  const nothing = Symbol("cut");
+  const cut = (list: unknown[], index: number) => {
+    list[index] = nothing;
+    gone.add(list);
+  };
   for (const { path } of issues) {
     const [, part, ...inner] = path;
     // A word it is listed under that the borrower does not list by.
-    if (path[0] === "filters" && typeof part === "string" && next.filters) {
-      delete next.filters[part];
+    if (path[0] === "filters" && typeof part === "string") {
+      if (next.filters) delete next.filters[part];
       continue;
     }
-    if (path[0] !== "creature" || typeof part !== "string" || BORROWED_CREATURE_NEEDS.has(part)) return null;
+    if (path[0] !== "creature") {
+      if (!trimBorrowedPart(next, path, cut)) return null;
+      continue;
+    }
+    if (typeof part !== "string" || BORROWED_CREATURE_NEEDS.has(part)) return null;
     const creature = next.creature as unknown as Record<string, unknown> | undefined;
     if (!creature || creature[part] === undefined) continue;
     // The innermost list the problem lies in loses that one entry; a table loses that one key; anything else goes whole.
@@ -28983,17 +29015,14 @@ function trimmedBorrowedCreature(
       if (Array.isArray(at) && typeof key === "number") [list, index] = [at, key];
       at = at && typeof at === "object" ? (at as Record<PropertyKey, unknown>)[key] : undefined;
     }
-    if (list) {
-      list[index] = cut;
-      gone.add(list);
-    } else if (typeof inner[0] === "string") delete (creature[part] as Record<string, unknown>)[inner[0]];
+    if (list) cut(list, index);
+    else if (typeof inner[0] === "string") delete (creature[part] as Record<string, unknown>)[inner[0]];
     else if (part === "actions") return null;
     else delete creature[part];
   }
-  for (const list of gone) list.splice(0, list.length, ...list.filter((one) => one !== cut));
-  const { actions } = next.creature ?? {};
+  for (const list of gone) list.splice(0, list.length, ...list.filter((one) => one !== nothing));
   // Nothing left to do in a fight: no foe at all.
-  if (entry.creature?.actions?.length && !actions?.length) return null;
+  if (entry.creature?.actions?.length && !next.creature?.actions?.length) return null;
   // An emptied list says nothing more, and a schema may ask for at least one.
   const tidy = (value: unknown): void => {
     if (!value || typeof value !== "object") return;
@@ -29002,17 +29031,17 @@ function trimmedBorrowedCreature(
       else tidy(inner);
     }
   };
-  tidy(next.creature);
+  tidy(next);
   // What was emptied may be all its holder was for (a trait's one condition): the holder goes too.
   const read = catalogEntrySchema.safeParse(next);
-  return read.success ? next : rounds > 0 ? trimmedBorrowedCreature(next, read.error.issues, rounds - 1) : null;
+  return read.success ? next : rounds > 0 ? trimmedBorrowedEntry(next, read.error.issues, rounds - 1) : null;
 }
 
 /** A bestiary borrowed from another ruleset (Capability API 1.220): what the lender's catalog file
  *  holds, read against the borrower. The borrower's header takes the lender's filters and units where
- *  it names none. A creature with something the borrower never declares (a skill, a condition, a tag)
- *  goes without that part and is named in `trimmed`; one that cannot do without it (its tier, its
- *  health) is left out and named in `dropped`, so one stray entry never costs the whole bestiary. */
+ *  it names none. An entry with something the borrower never declares (a skill, a condition, a tag, a
+ *  filter) goes without that part and is named in `trimmed`; one that cannot do without it (a
+ *  creature's tier) is left out and named in `dropped`, so one stray word never costs a whole list. */
 export function parseBorrowedRulesetCatalog(
   definition: RulesetDefinition,
   catalogId: string,
@@ -29072,11 +29101,11 @@ export function parseBorrowedRulesetCatalog(
   };
   const first = byEntry(issues);
   const fits: Array<RulesetCatalogEntry | null> = borrowed.map((entry, index) => (first.has(index) ? null : entry));
-  // The lender's creatures go on without what does not fit; the catalog's own are held to what they say.
+  // The lender's entries go on without what does not fit; the catalog's own are held to what they say.
   let open = [...first].map(([index, why]) => ({ index, why, entry: borrowed[index]! }));
   for (let round = 0; open.length && round < BORROWED_TRIM_ROUNDS; round++) {
     const next = open.flatMap(({ index, why, entry }) => {
-      const kept = entry.creature && !mine.has(entry.id) ? trimmedBorrowedCreature(entry, why) : null;
+      const kept = mine.has(entry.id) ? null : trimmedBorrowedEntry(entry, why);
       return kept ? [{ index, entry: kept }] : [];
     });
     if (!next.length) break;
