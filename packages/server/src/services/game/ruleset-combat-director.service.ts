@@ -1216,11 +1216,14 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
       const cap = tierId ? (pointsCaps.get(tierId) ?? 0) : 0;
       if (asked <= cap) return opponent;
       const label = combat.threat?.tiers.find((tier) => tier.id === tierId)?.label ?? tierId ?? "its tier";
-      adjustments.push(
-        cap > 0
-          ? `${opponent.name} can have at most ${cap} legendary points at ${label}, like this ruleset's other creatures of that tier, so it got ${cap} instead of ${asked}.`
-          : `${opponent.name} has no legendary actions at ${label}, because no creature this low in this ruleset has any.`,
-      );
+      // Where no creature of the ruleset has any, the player is told nothing of a rule their game does not have.
+      const known = [...pointsCaps.values()].some((points) => points > 0);
+      if (known)
+        adjustments.push(
+          cap > 0
+            ? `${opponent.name} can have at most ${cap} legendary points at ${label}, like this ruleset's other creatures of that tier, so it got ${cap} instead of ${asked}.`
+            : `${opponent.name} has no legendary actions at ${label}, because no creature this low in this ruleset has any.`,
+        );
       const held =
         proposed && own > cap
           ? {
@@ -10962,11 +10965,12 @@ const RULESET_WINDOW_ANSWER_LIMIT = 24;
  * client draws a React or Pass on.
  */
 /** Whether somebody the Engine plays gives up this round's action to defend (1.895): when what is coming would likely
- *  put them down, or takes a third of what they have left and they are already below half. */
+ *  put them down, or takes a third of what they have left and they are already below half. Once in a fight: a guard with
+ *  a pistol gave up his shot every round and never fired it (Sonnet Werewolf playtest, 2026-12-27). */
 function rulesetAbortsNow(definition: RulesetDefinition, encounter: RulesetEncounterState, actorId: string): boolean {
   const trigger = encounter.window?.trigger;
   const actor = rulesetCombatant(encounter, actorId);
-  if (trigger?.kind !== "aimed" || !actor) return false;
+  if (trigger?.kind !== "aimed" || !actor || actor.flags.aborted !== undefined) return false;
   const forecast = rulesetForecastsByTarget(definition, encounter, trigger.sourceId, trigger.optionId, [actorId])[
     actorId
   ];

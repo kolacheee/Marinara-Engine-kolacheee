@@ -437,11 +437,16 @@ const WILD_GROUND =
 /** Named as one empty building or grave, with a note that says nothing of people living there. */
 const SITE_NAME =
   /(?:^|\s)(?:chapel|shrine|crypt|tomb|barrow|catacombs?|caves?|caverns?|ruins?|graveyard|cemetery|battlefield)$/iu;
+/** Named as one works or yard, with or without the town it stands in: "TRR Treatment Plant, Rankin" was a town of its
+ *  own with quarters and a wharf (Sonnet Werewolf playtest, 2026-12-27). */
+const WORKS_NAME =
+  /(?:^|\s)(?:(?:treatment|power|chemical|processing|recycling|sewage|water|steel) (?:plant|station|works)|refinery|factory|warehouse|steelworks|waterworks|scrap ?yard|junk ?yard|landfill|boat ?(?:shed|house|yard))(?:,\s*[\p{L} .'’-]+)?$/iu;
 const LIVED_IN =
   /\b(?:villages?|villagers?|towns?|townsfolk|hamlet|city|settle\w*|folk|famil(?:y|ies)|lives?|living|homes?|market|inn|tavern|camp|trad(?:e|es|ers|ing)|survivors?|inhabit\w*|residents?)\b/iu;
 const isWild = (place: WorldBriefPlace) =>
   !place.lore?.length &&
-  (WILD_GROUND.test(place.note?.trim() ?? "") || (SITE_NAME.test(place.name) && !LIVED_IN.test(place.note ?? "")));
+  (WILD_GROUND.test(place.note?.trim() ?? "") ||
+    ((SITE_NAME.test(place.name) || WORKS_NAME.test(place.name)) && !LIVED_IN.test(place.note ?? "")));
 
 /** The wild grounds a brief lists as towns, each by its name with the town it is told of beside, or with "" where it
  *  has no town: a cursed wood was a hamlet 44 days from the village at its edge, and a game that ended at a ruined

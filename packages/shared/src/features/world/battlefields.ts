@@ -104,6 +104,21 @@ const ENCLOSED: ReadonlySet<TacticalEnvironment> = new Set(["cave", "dungeon", "
 const OPEN_GROUND =
   /\b(plains?|fields?|meadows?|grasslands?|prairies?|steppes?|outside|outdoors?|open air|open-air)\b/u;
 
+/** Words for the edge of a river or the sea. */
+const WATERSIDE =
+  /\b(river ?banks?|river'?s? edge|(?:muddy|gravel|grassy|reedy|near|far) banks?|banks? of the|riverside|riverfront|waterfronts?|waterside|shores?|shorelines?|beach(?:es)?|mud ?flats?|levees?|embankments?|towpaths?)\b/u;
+
+/** Whether a place is told as the water's edge before any building beside it: "the muddy riverbank below the boat
+ *  shed" (Sonnet Werewolf playtest, 2026-12-27: that fight stood on floorboards between desks). */
+function atTheWater(description: string): boolean {
+  const water = description.search(WATERSIDE);
+  if (water < 0 || STREET.test(description)) return false;
+  return PLACE_WORDS.every(([scene, words]) => {
+    const roof = ENCLOSED.has(scene) ? description.search(words) : -1;
+    return roof < 0 || water < roof;
+  });
+}
+
 /** The battlefield a place's own words name, or undefined when they name none. */
 function placeWordsLike(text: string | null | undefined): TacticalEnvironment | undefined {
   const lower = text?.toLowerCase() ?? "";
@@ -123,6 +138,12 @@ export function worldSceneForPlace(
 ): string | undefined {
   const key = word?.trim() ?? "";
   const like = worldSceneLike(fields, key);
+  if (
+    WATERSIDE.test(key.toLowerCase()) ||
+    ((like === undefined || like === "city" || ENCLOSED.has(like)) && atTheWater(`${description ?? ""}`.toLowerCase()))
+  ) {
+    return like === "water" ? key : (fields.scenes.find((scene) => scene.like === "water")?.label ?? "water");
+  }
   const named = placeWordsLike(key) ?? placeWordsLike(description);
   if (like === undefined) return named ?? (key || undefined);
   const setting = fields.scenes.find((scene) => scene.label.trim().toLowerCase() === key.toLowerCase());

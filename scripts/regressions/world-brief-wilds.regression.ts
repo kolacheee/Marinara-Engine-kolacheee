@@ -54,4 +54,15 @@ for (const place of [
 }
 assert.equal(read([{ name: "Saint Oran's Chapel", note: "A village around a chapel." }]).places.length, 1);
 
+// A works named with its town is a part of the land round that town, unless people live in it.
+const works = read([
+  { name: "Rankin", note: "A mill borough on the river." },
+  { name: "TRR Treatment Plant, Rankin", note: "A fenced plant that poisons the water.", start: true },
+]);
+assert.deepEqual(
+  works.places.map((place) => [place.name, place.start]),
+  [["Rankin", true]],
+);
+assert.equal(read([{ name: "The Refinery", note: "Survivors trade behind its walls." }]).places.length, 1);
+
 console.log("world brief wilds: ok");

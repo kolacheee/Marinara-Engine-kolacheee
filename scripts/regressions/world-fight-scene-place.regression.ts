@@ -62,6 +62,11 @@ assert.equal(seenAs("Street", "The street beside the old woods"), "city");
 assert.equal(seenAs("Street", "Under a flickering lamp"), "city");
 assert.equal(seenAs("Basement", "The mill's cellar"), "dungeon", "a cellar is no crystal cave");
 
+assert.equal(seenAs("Street", "The muddy riverbank below the treatment plant's pump hall"), "water");
+assert.equal(seenAs("riverbank", ""), "water");
+assert.equal(seenAs("Street", "A warehouse above the river bank"), "mansion", "the building is told first");
+assert.equal(laidOut("mansion", "The gravel bank beside a boat workshop"), "water");
+
 // ── The encounter setup lays the board out by it ──
 const route = readFileSync(
   fileURLToPath(new URL("../../packages/server/src/services/game/combat-encounter.service.ts", import.meta.url)),

@@ -89,6 +89,16 @@ assert.deepEqual(
     ["Pistol", true, true],
   ],
 );
+for (const name of ["Stun baton guard", "Fomor guard (baton)"]) {
+  const guard = fighter(definition);
+  guard.actions = guard.actions.filter((action) => action.label === "Baseball bat");
+  guard.actions[0]!.label = "Bone spurs";
+  rulesetArmAsTold(definition, guard, rulesetToldArm(name)!);
+  assert.ok(!guard.actions.some((action) => action.label === "Bone spurs"), `${name} swings its baton`);
+  assert.equal(guard.actions.length, 1);
+}
+assert.equal(rulesetToldArm("Pistol guard")?.name, "Pistol");
+assert.equal(rulesetToldArm("Iron Guard"), undefined);
 // ── A made-up gun is fired from afar, by its name ──
 const shoots = (label: string) => {
   const foe = fighter(definition);

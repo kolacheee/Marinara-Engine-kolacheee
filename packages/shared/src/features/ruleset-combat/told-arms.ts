@@ -85,7 +85,11 @@ export function rulesetToldArm(
   const trade = /(?:^|\s)(torch|axe|knife|spear|sword|bow|gun|club|rifle)s?-?(?:man|men|woman|women|bearer|bearers)\b/iu
     .exec(name)?.[1]
     ?.toLowerCase();
-  const kind = trade && armIn(trade);
+  // "Pistol guard", "stun baton guard": the weapon stands before the one who carries it.
+  const carrier = /^(.+?)[\s-]+(?:guard|soldier|trooper|thug|goon|bandit|raider|cultist|officer|enforcer)s?\b/iu.exec(
+    name,
+  )?.[1];
+  const kind = (trade && armIn(trade)) || (carrier && armIn(carrier));
   if (kind) return { ...kind, named: true };
   for (const blow of blows) {
     const arm = armIn(blow);
@@ -161,7 +165,7 @@ const blowArm = (action: RulesetCombatAction) =>
 function armOfItsOwn(
   definition: RulesetDefinition,
   foe: RulesetCombatant,
-  told: { arm: Arm; name: string },
+  told: { arm: Arm; name: string; named: boolean },
 ): RulesetCombatAction | undefined {
   const average = (action: RulesetCombatAction) =>
     action.damage ? (action.damage.count * (action.damage.sides + 1)) / 2 + action.damage.flat : 0;
@@ -179,6 +183,13 @@ function armOfItsOwn(
     action.range = { ...CELLS[told.arm as "gun" | "longGun" | "bow"] };
     delete action.reach;
   }
+  // Where the foe's own name says what it carries, the monster's own blow (a man's "Bone spurs") makes way for it. One told with a gun
+  // keeps it for close quarters.
+  const partOfAnother = foe.actions.some(
+    (one) => one !== like && JSON.stringify(one).includes(JSON.stringify(like.id)),
+  );
+  if (told.named && MELEE.includes(told.arm) && !like.bare && !partOfAnother)
+    foe.actions = foe.actions.filter((one) => one !== like);
   foe.actions.push(action);
   return action;
 }
