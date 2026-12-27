@@ -2920,6 +2920,7 @@ export function rulesetCommandUnit(
     case "orders":
     case "draw":
     case "ammo":
+    case "idea":
       return command.unitId;
     default:
       return null;

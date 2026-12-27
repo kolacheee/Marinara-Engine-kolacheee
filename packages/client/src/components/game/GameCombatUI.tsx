@@ -518,6 +518,7 @@ interface GameCombatUIProps {
       /** A carried item taken in hand, and the stack a weapon shoots first. */
       onDraw?: (unitId: string, item: number) => void;
       onAmmo?: (unitId: string, weapon: number, stack: number) => void;
+      onIdea?: (unitId: string, words: string) => void;
     };
   };
   chatId: string;
@@ -2461,6 +2462,7 @@ export function GameCombatUI({
               onChoose={rulesetFight.onChoose}
               onDraw={rulesetFight.onDraw}
               onAmmo={rulesetFight.onAmmo}
+              onIdea={rulesetFight.onIdea}
             />
           </div>
         </>

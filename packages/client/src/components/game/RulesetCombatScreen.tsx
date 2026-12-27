@@ -61,6 +61,7 @@ export interface RulesetCombatScreenProps {
   /** A carried item taken in hand, and the stack a weapon shoots first. */
   onDraw?: (unitId: string, item: number) => void;
   onAmmo?: (unitId: string, weapon: number, stack: number) => void;
+  onIdea?: (unitId: string, words: string) => void;
 }
 
 export function RulesetCombatScreen({
@@ -85,6 +86,7 @@ export function RulesetCombatScreen({
   onDeployed,
   onDraw,
   onAmmo,
+  onIdea,
 }: RulesetCombatScreenProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<RulesetMenuStep | null>(null);
@@ -201,6 +203,7 @@ export function RulesetCombatScreen({
                 menuRef={menuRoot}
                 onDraw={onDraw}
                 onAmmo={onAmmo}
+                onIdea={onIdea}
               />
             )}
           </div>

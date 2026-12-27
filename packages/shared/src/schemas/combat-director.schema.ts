@@ -301,6 +301,8 @@ export const combatDirectorCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("controlCompanions"), controller: z.enum(["manual", "ai"]) }),
   /** A carried weapon or shield taken in hand, and the stack a weapon shoots first, by
    *  places in the party member's items: checked against what they carry by the resolver. */
+  // What the acting fighter tries, in the player's own words: it becomes a choice on their menu.
+  z.object({ type: z.literal("idea"), unitId: combatDirectorKeySchema, words: z.string().trim().min(3).max(300) }),
   z.object({ type: z.literal("draw"), unitId: combatDirectorKeySchema, item: z.number().int().min(0).max(10000) }),
   z.object({
     type: z.literal("ammo"),

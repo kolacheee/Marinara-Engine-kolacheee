@@ -8,6 +8,7 @@ import {
 } from "@marinara-engine/shared";
 import { guardSoloGameWrite } from "../services/multiplayer/pending-game-reply.js";
 import type { chooseGmCombatOption } from "../services/game/combat-boss.service.js";
+import type { askCombatIdea } from "../services/game/combat-idea.service.js";
 import { RULESET_ROOM_HOST } from "../services/game/ruleset-combat-director.service.js";
 import {
   createCombatDirectorSessions,
@@ -24,7 +25,11 @@ function sendAnswer(reply: FastifyReply, answer: CombatDirectorAnswer) {
 
 export async function combatDirectorRoutes(
   app: FastifyInstance,
-  options: { chooseBoss?: typeof chooseGmCombatOption; room?: RoomFightHooks } = {},
+  options: {
+    chooseBoss?: typeof chooseGmCombatOption;
+    askIdea?: typeof askCombatIdea;
+    room?: RoomFightHooks;
+  } = {},
 ) {
   app.addHook("preHandler", guardSoloGameWrite);
   const sessions = createCombatDirectorSessions(app.db, options);

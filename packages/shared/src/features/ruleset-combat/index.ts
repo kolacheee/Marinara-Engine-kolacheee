@@ -450,4 +450,5 @@ export {
   rulesetAreaGrowth,
 } from "./resolve.js";
 export * from "./notes.js";
+export * from "./idea.js";
 export * from "./in-hand.js";
