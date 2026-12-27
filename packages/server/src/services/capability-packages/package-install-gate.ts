@@ -9217,6 +9217,8 @@ function capabilityPackageInstallIssueFor(
       roll893?.damageWords !== undefined)
   )
     return 'A ruleset whose attacks are rolled at or under skill, with a defense roll, armor, wounds or damage in words ("under", "defend", "armor", "wounds", "damageWords"), requires schemaVersion 2 and capabilityApi 1.893 or newer';
+  if (!declaresApi(893) && plainRecord(combat893?.dying)?.kind === "steps")
+    return 'A ruleset whose dying goes by how far below 0 health has gone (dying "kind": "steps") requires schemaVersion 2 and capabilityApi 1.893 or newer';
   const cya885 = plainRecord(plainRecord(ruleset)?.cya);
   const health885 = plainRecord(cya885?.health);
   const dark885 = plainRecord(checkRules?.dark);

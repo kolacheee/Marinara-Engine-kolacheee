@@ -184,6 +184,14 @@ export function rulesetSheetDead(
 ): boolean {
   const dying = definition.combat?.dying;
   if (dying?.kind === "value") return !!readRulesetSheetDying(definition, build, storedLive, items)?.dead;
+  // By how far below 0 (1.893): dead where the multiple kept on the sheet reached the one that kills.
+  if (dying?.kind === "steps") {
+    const kept = dying.track;
+    const track = kept
+      ? readRulesetLive(definition, build, storedLive, items).tracks.find((one) => one.id === kept)
+      : undefined;
+    return !!track && track.value >= dying.diesAt;
+  }
   const failures = dying?.failures;
   if (!failures) return false;
   const track = readRulesetLive(definition, build, storedLive, items).tracks.find((entry) => entry.id === failures);
@@ -216,8 +224,17 @@ export function rulesetSparedLive(
     const result = applyRulesetSheetOp(definition, build, live, op, undefined, items);
     if (result.ok) live = result.live;
   };
-  for (const track of dying?.kind === "value" ? [dying.track] : dying ? [dying.failures, dying.successes] : [])
-    apply({ op: "track", track, to: 0 });
+  const counted =
+    dying?.kind === "value"
+      ? [dying.track]
+      : dying?.kind === "steps"
+        ? dying.track
+          ? [dying.track]
+          : []
+        : dying
+          ? [dying.failures, dying.successes]
+          : [];
+  for (const track of counted) apply({ op: "track", track, to: 0 });
   const out = [dying?.condition, dying?.kind === "saves" ? dying.knockOut?.condition : undefined];
   for (const condition of new Set(out))
     if (condition && read(live).conditions.some((entry) => entry.id === condition && entry.active))

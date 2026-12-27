@@ -10,12 +10,17 @@
  *   - `armor` comes off harm with a kind, and `wounds` multiplies what got past it, never below 1.
  *   - `damageWords`: "sw+1" in a damage column is the attacker's own dice for the word.
  *   - A contest where both sides roll at or under is won by the bigger margin, never by the bigger roll.
+ *   - Cover takes off the attacker's skill, not the target's defense roll, and the menu says what to roll.
+ *   - `dying.kind: "steps"`: down at 0 with no turns and no rolls, a roll at or under a number at each further
+ *     multiple of the most health below 0, and death at `diesAt` multiples.
  *   - The import refusals and the 1.893 install gate.
  */
 import assert from "node:assert/strict";
 
 import {
+  advanceRulesetTurn,
   applyRulesetCombatChoice,
+  currentRulesetActor,
   createRulesetEncounter,
   hexDistance,
   hexStep,
@@ -109,9 +114,17 @@ const foe = (extra: Record<string, unknown> = {}): RulesetStatBlock =>
     ],
     ...extra,
   }) as unknown as RulesetStatBlock;
-const fight = (roller: RulesetCombatRoller = dice(), first: "hero" | "brute" = "hero"): RulesetEncounterState => {
+const fight = (
+  roller: RulesetCombatRoller = dice(),
+  first: "hero" | "brute" = "hero",
+  rules: RulesetDefinition = definition,
+  brute: Record<string, unknown> = {},
+  tiles?: TacticalGrid["tiles"],
+  /** A second member far off, so the party is not beaten when the hero goes down. */
+  friend = false,
+): RulesetEncounterState => {
   const state = createRulesetEncounter({
-    definition,
+    definition: rules,
     seed: 1,
     roller,
     combatants: [
@@ -138,24 +151,37 @@ const fight = (roller: RulesetCombatRoller = dice(), first: "hero" | "brute" = "
         }),
         live: {},
       },
-      { id: "brute", name: "Brute", side: "enemy", block: foe() },
+      { id: "brute", name: "Brute", side: "enemy", block: foe(brute) },
+      ...(friend ? [{ id: "friend", name: "Friend", side: "party" as const, block: foe() }] : []),
     ],
-    board: { grid: grid(), placements: { hero: { x: 4, y: 4 }, brute: { x: 5, y: 4 } } },
+    board: {
+      grid: tiles ? { ...grid(), tiles } : grid(),
+      placements: { hero: { x: 4, y: 4 }, brute: { x: 5, y: 4 }, ...(friend ? { friend: { x: 0, y: 0 } } : {}) },
+    },
   });
   state.order = first === "hero" ? ["hero", "brute"] : ["brute", "hero"];
   state.turn = 0;
   return state;
 };
-const strike = (state: RulesetEncounterState, actorId: string, targetId: string, label: string, ...faces: number[]) => {
-  const option = rulesetCombatOptions(definition, state, actorId).find((entry) => entry.label === label);
+const strikeIn = (
+  rules: RulesetDefinition,
+  state: RulesetEncounterState,
+  actorId: string,
+  targetId: string,
+  label: string,
+  ...faces: number[]
+) => {
+  const option = rulesetCombatOptions(rules, state, actorId).find((entry) => entry.label === label);
   assert.ok(option, `${actorId} has no "${label}"`);
   return applyRulesetCombatChoice(
-    definition,
+    rules,
     state,
     { actorId, optionId: option.id, targetIds: [targetId] },
     dice(...faces),
   );
 };
+const strike = (state: RulesetEncounterState, actorId: string, targetId: string, label: string, ...faces: number[]) =>
+  strikeIn(definition, state, actorId, targetId, label, ...faces);
 const healthOf = (state: RulesetEncounterState, id: string) =>
   rulesetCombatHealth(definition, definition.combat!, rulesetCombatant(state, id)!).value;
 
@@ -278,6 +304,169 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
     assert.equal(contest.winner === "actor", mine >= 0 && mine > theirs, `margins ${mine} and ${theirs}`);
   }
   assert.ok(seen >= 3, "the contests were rolled on three dice a side");
+}
+
+// ── Cover takes off the skill, and the menu says what to roll ──
+{
+  const covered = hexDoc((doc) => (doc.combat.cover = { bonus: 3, threeQuarters: 4 }));
+  const rules = parsedOrThrow(covered, "hexes with cover");
+  // The brute in a forest: half cover from the ground it stands on.
+  const tiles = Array.from({ length: 9 }, (_, y) =>
+    Array.from({ length: 12 }, (_, x) => (x === 5 && y === 4 ? "forest" : "plains")),
+  ) as TacticalGrid["tiles"];
+  const state = fight(dice(), "hero", rules, {}, tiles);
+  const sword = rulesetCombatOptions(rules, state, "hero").find((entry) => entry.label === "Sword");
+  assert.equal(sword?.forecast?.rollUnder, 8, "skill 11 less 3 for cover");
+  // 3+3+3 = 9 is under 11 but not under 8.
+  const step = strikeIn(rules, state, "hero", "brute", "Sword", 3, 3, 3);
+  const attack = eventsOf(step.events, "attack")[0]!;
+  assert.deepEqual(attack.under, { skill: 8, cover: 3 });
+  assert.equal(attack.outcome, "miss");
+  // In the open, the skill is the sword's own.
+  assert.equal(
+    rulesetCombatOptions(definition, fight(), "hero").find((entry) => entry.label === "Sword")?.forecast?.rollUnder,
+    11,
+  );
+}
+
+// ── Dying by how far below 0 ──
+{
+  const rules = parsedOrThrow(
+    hexDoc((doc) => {
+      doc.combat.dying = {
+        kind: "steps",
+        check: { dice: { count: 3, sides: 6 }, at: { const: 10 }, critical: 4, fumble: 17 },
+        diesAt: 5,
+      };
+    }),
+    "dying by steps below 0",
+  );
+  // A maul of 40 + 1d6, blunt, so no wound multiplier: 43 less 2 armor is 41 on a 3.
+  const maul = {
+    actions: [
+      {
+        id: "maul",
+        name: "Maul",
+        budget: "action",
+        toHit: 11,
+        damage: { count: 1, sides: 6, flat: 40, type: "bludgeoning" },
+        reach: 5,
+      },
+    ],
+  };
+  // The hero (30 health) is hit for 41: down at 0, 11 past it, short of one step of 30.
+  const first = strikeIn(
+    rules,
+    fight(dice(), "brute", rules, maul, undefined, true),
+    "brute",
+    "hero",
+    "Maul",
+    3,
+    3,
+    3,
+    6,
+    6,
+    6,
+    3,
+  );
+  const hero = rulesetCombatant(first.state, "hero")!;
+  assert.ok(hero.down && hero.dying && hero.stable && !hero.defeated, "down, out and lying still");
+  assert.equal(hero.pastZero, 11);
+  assert.equal(eventsOf(first.events, "dyingStep").length, 0, "no roll short of a whole step");
+  assert.equal(eventsOf(first.events, "down")[0]?.dying, false);
+  // No turn of theirs while they lie there: round after round, only the others act.
+  let turns = first.state;
+  for (let i = 0; i < 4; i++) {
+    turns = advanceRulesetTurn(rules, turns, dice()).state;
+    assert.notEqual(currentRulesetActor(turns)?.id, "hero", "the downed hero takes no turn");
+  }
+  // Hit again: 52 past 0 reaches one step (30), and a 1+1+1 lives.
+  const again = (state: RulesetEncounterState, ...faces: number[]) => {
+    const next = structuredClone(state);
+    next.order = ["brute", "hero"];
+    next.turn = 0;
+    rulesetCombatant(next, "brute")!.budgets.action = 1;
+    return strikeIn(rules, next, "brute", "hero", "Maul", 3, 3, 3, 3, ...faces);
+  };
+  const second = again(first.state, 1, 1, 1);
+  const steps = eventsOf(second.events, "dyingStep");
+  assert.deepEqual(
+    steps.map((one) => [one.step, one.roll?.total, one.result]),
+    [[1, 3, "lives"]],
+  );
+  // Again: 93 past 0 reaches steps 2 and 3; 2+3+4 = 9 lives, 6+6+6 does not.
+  const third = again(second.state, 2, 3, 4, 6, 6, 6);
+  assert.deepEqual(
+    eventsOf(third.events, "dyingStep").map((one) => [one.step, one.roll?.total, one.result]),
+    [
+      [2, 9, "lives"],
+      [3, 18, "dead"],
+    ],
+  );
+  assert.ok(rulesetCombatant(third.state, "hero")!.defeated, "dead");
+  // Five steps down is death without a roll.
+  const crushing = {
+    actions: [
+      {
+        id: "maul",
+        name: "Maul",
+        budget: "action",
+        toHit: 11,
+        damage: { count: 1, sides: 6, flat: 200, type: "bludgeoning" },
+        reach: 5,
+      },
+    ],
+  };
+  const crushed = strikeIn(
+    rules,
+    fight(dice(), "brute", rules, crushing, undefined, true),
+    "brute",
+    "hero",
+    "Maul",
+    3,
+    3,
+    3,
+    6,
+    6,
+    6,
+    3,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+  );
+  const lastStep = eventsOf(crushed.events, "dyingStep").at(-1)!;
+  assert.deepEqual([lastStep.step, lastStep.roll, lastStep.result], [5, undefined, "dead"]);
+  refused(
+    hexDoc(
+      (doc) =>
+        (doc.combat.dying = {
+          kind: "steps",
+          check: { dice: { count: 3, sides: 6 }, at: { const: 10 }, fumble: 19 },
+          diesAt: 5,
+        }),
+    ),
+    /never 19/,
+    "a fumble the dice never reach",
+  );
+  assert.match(
+    getCapabilityPackageInstallIssue(
+      manifest(892),
+      hexDoc(
+        (doc) =>
+          (doc.combat.dying = { kind: "steps", check: { dice: { count: 3, sides: 6 }, at: { const: 10 } }, diesAt: 5 }),
+      ),
+    ) ?? "",
+    /capabilityApi 1\.893/,
+  );
 }
 
 // ── What the file may not say ──

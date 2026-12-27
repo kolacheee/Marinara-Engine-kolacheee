@@ -883,7 +883,14 @@
 }
 .is-rules .gm-boardroom {
   --gm-board: 82cqw;
-  padding: 1rem 1rem 11rem calc(var(--gm-side) + 1rem);
+  /* clear of the hint and the question above the bar, so they never cover a space someone may pick */
+  padding: 1rem 1rem 14.5rem calc(var(--gm-side) + 1rem);
+}
+/* over a bar of two rows, which lifts them */
+@media (min-width: 640px) and (min-height: 561px) {
+  .is-rules:has(.gm-tiles[data-many] > :nth-child(8)) .gm-boardroom {
+    padding-bottom: 18.5rem;
+  }
 }
 .is-rules .gm-fightground {
   inset: 5rem 2.5rem 13rem calc(var(--gm-side) + 1.5rem);

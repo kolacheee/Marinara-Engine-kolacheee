@@ -2506,6 +2506,8 @@ export interface RulesetCombatant {
   dying: boolean;
   stable: boolean;
   defeated: boolean;
+  /** Where dying goes by how far below 0 (1.893): the harm taken past 0, which the steps are counted from. */
+  pastZero?: number;
   /** A wall's section stood in for a blow struck at it (1.200), and gone again as it lands: never
    *  in a fight's list between choices, and asked nothing a creature is asked. */
   object?: true;
@@ -3676,8 +3678,9 @@ export type RulesetCombatEvent =
        *  attacks are rolled at or under skill (1.893), the roll it made at or under `dice` to turn the hit
        *  aside, `successes` 1 where it did. */
       answer?: { label: string; dice: number; rolls: number[]; successes: number };
-      /** Rolled at or under skill (1.893): the skill, with what added to it, the dice had to stay at or under. */
-      under?: { skill: number };
+      /** Rolled at or under skill (1.893): the skill, with what added to it, the dice had to stay at or under;
+       *  `cover` is what cover took off it and `above` what higher ground added. */
+      under?: { skill: number; cover?: number; above?: number };
       /** The initiative style it was made in, where initiative is a number attacks move. */
       style?: string;
     }
@@ -4637,6 +4640,16 @@ export type RulesetCombatEvent =
       spent?: { pool: string; amount: number };
       result: "dying" | "stable" | "dead" | "recovered" | "rescued";
     }
+  /** Where dying goes by how far below 0 (1.893): a further multiple of their most health past 0 reached
+   *  (`step`), and the check it took to live (`roll`, at or under `at`), or none at the multiple that kills. */
+  | {
+      type: "dyingStep";
+      actorId: string;
+      step: number;
+      diesAt: number;
+      roll?: { rolls: number[]; total: number; at: number };
+      result: "lives" | "dead";
+    }
   | { type: "down"; actorId: string; dying: boolean }
   | { type: "defeated"; actorId: string }
   | { type: "revived"; actorId: string; health: number }
@@ -4913,7 +4926,8 @@ export interface RulesetCombatOption {
    *  roll their own. */
   /** `worth` (1.382): in a symbol fight, what a hit is worth in harm with what either side's spends
    *  buy folded in, the misses' share included, so the chance times it is the attack's whole worth. */
-  forecast?: { hitChance?: number; averageDamage?: number; worth?: number };
+  /** `rollUnder` (1.893): where attacks are rolled at or under skill, the number to roll against the first target. */
+  forecast?: { hitChance?: number; averageDamage?: number; worth?: number; rollUnder?: number };
   /** The initiative styles this attack may be made in, each with what it is expected to do: a style
    *  that takes says how much of the target's number it would take (`shift`), one that spends says
    *  the harm its dice would do. Present only where initiative is a number attacks move. */

@@ -450,13 +450,17 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
   const forecast = option.forecast;
   if (typeof forecast?.hitChance === "number") {
     // A contest is not rolled against a defense: its chance is the share it would win.
+    const percent = Math.round(forecast.hitChance * 100);
     parts.push(
-      t(
-        option.kind === "contest" ? "game.combat.ruleset.option.forecastWin" : "game.combat.ruleset.option.forecastHit",
-        {
-          percent: Math.round(forecast.hitChance * 100),
-        },
-      ),
+      // Rolled at or under skill (1.893): the number to roll comes first, the chance after it.
+      option.kind !== "contest" && typeof forecast.rollUnder === "number"
+        ? t("game.combat.ruleset.option.forecastUnder", { skill: forecast.rollUnder, percent })
+        : t(
+            option.kind === "contest"
+              ? "game.combat.ruleset.option.forecastWin"
+              : "game.combat.ruleset.option.forecastHit",
+            { percent },
+          ),
     );
   }
   // An attack made in a style does what its style does, which the style step says: the weapon's

@@ -16947,6 +16947,18 @@ export interface RulesetCombatDyingValue {
   condition?: string;
   movesInitiative?: true;
 }
+/** A dying rule by how far below 0 a character's health has gone (Capability API 1.893): GURPS. A character at 0
+ *  falls and lies in `condition`, takes no turns and rolls nothing while they lie there. Each time the harm they take
+ *  past 0 reaches a further whole multiple of their most health, they roll `check` (at or under `at`, with `critical`
+ *  and below always made and `fumble` and above always failed) or die. At `diesAt` multiples they die outright. */
+export interface RulesetCombatDyingSteps {
+  kind: "steps";
+  check: { dice: { count: number; sides: number }; at: RulesetValueRef; critical?: number; fumble?: number };
+  diesAt: number;
+  /** Where the multiple reached is kept on a sheet, so a death outlasts the fight. */
+  track?: string;
+  condition?: string;
+}
 const combatDyingSchema: z.ZodType<RulesetCombatDying, unknown> = z.discriminatedUnion("kind", [
   z
     .object({
@@ -17011,6 +17023,25 @@ const combatDyingSchema: z.ZodType<RulesetCombatDying, unknown> = z.discriminate
         .strict(),
       condition: sheetId.optional(),
       movesInitiative: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("steps"),
+      /** The roll made at each further multiple of the most health past 0: at or under `at` to live. */
+      check: z
+        .object({
+          dice: combatDiceSchema,
+          at: rulesetValueRefSchema,
+          critical: z.number().int().min(1).max(10000).optional(),
+          fumble: z.number().int().min(1).max(10000).optional(),
+        })
+        .strict(),
+      /** The multiple of the most health past 0 that kills outright. */
+      diesAt: z.number().int().min(1).max(20),
+      /** The track the multiple reached is written to, so a death outlasts the fight. */
+      track: sheetId.optional(),
+      condition: sheetId.optional(),
     })
     .strict(),
 ]);
@@ -23039,6 +23070,29 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       }
     }
 
+    // By how far below 0 (1.893): what the check is made at is read off the sheet, and the dice can reach it.
+    if (combat.dying?.kind === "steps") {
+      const dying = combat.dying;
+      checkRef(dying.check.at, at("dying", "check", "at"), derivedIds);
+      const { count, sides } = dying.check.dice;
+      for (const key of ["critical", "fumble"] as const) {
+        const value = dying.check[key];
+        if (value !== undefined && (value < count || value > count * sides))
+          issue(at("dying", "check", key), `${count}d${sides} totals ${count} to ${count * sides}, never ${value}`);
+      }
+      if (dying.track !== undefined) {
+        const track = sheet.live.tracks.find((entry) => entry.id === dying.track);
+        if (!track) issue(at("dying", "track"), `Unknown track "${dying.track}"`);
+        else {
+          const max = typeof track.max === "object" ? track.max.const : track.max;
+          if (max !== undefined && max < dying.diesAt)
+            issue(at("dying", "track"), `"${dying.track}" tops out at ${max}, short of ${dying.diesAt}`);
+        }
+      }
+      if (dying.condition !== undefined && !conditions.has(dying.condition)) {
+        issue(at("dying", "condition"), `Unknown condition "${dying.condition}"`);
+      }
+    }
     if (combat.dying?.kind === "saves") {
       const dying = combat.dying;
       for (const key of ["successes", "failures"] as const) {
@@ -23461,7 +23515,7 @@ export type RulesetCombatDistance = NonNullable<RulesetCombat["distance"]>;
 /** A distance carried by one column of an attack list, or the same on every row of it. */
 export type RulesetCombatDistanceSource = z.infer<typeof combatDistanceSourceSchema>;
 export type RulesetCombatConcentration = NonNullable<RulesetCombat["concentration"]>;
-export type RulesetCombatDying = RulesetCombatDyingSaves | RulesetCombatDyingValue;
+export type RulesetCombatDying = RulesetCombatDyingSaves | RulesetCombatDyingValue | RulesetCombatDyingSteps;
 export type RulesetCombatThreatTier = NonNullable<RulesetCombat["threat"]>["tiers"][number];
 /** Where a community ruleset was imported from. `url` is null for a file the user picked. `builtHere`
  *  is set when its newest version was saved from the ruleset builder rather than imported. */

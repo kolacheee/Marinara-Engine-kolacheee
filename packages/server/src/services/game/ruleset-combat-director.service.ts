@@ -3283,6 +3283,8 @@ function deathTrackOf(definition: RulesetDefinition, combatant: RulesetCombatant
       ...(recoveryDc !== undefined ? { recoveryDc } : {}),
     };
   }
+  // By how far below 0 (1.893): nothing is rolled while they lie there, so the bar has no counts to show.
+  if (dying.kind === "steps") return undefined;
   // The member's own top, since a plain track's maximum may be a value their sheet works out.
   const max = (track: string) => live.tracks.find((entry) => entry.id === track)?.max ?? 0;
   return {

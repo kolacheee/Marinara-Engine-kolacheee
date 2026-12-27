@@ -1737,7 +1737,7 @@ export function rulesetDefenseAgainst(
   attacker: RulesetCombatant | undefined,
   /** The blow itself, where one weapon ignores cover against this target (1.189). */
   action?: RulesetCombatAction,
-): { defense: number; cover: number; guards: RulesetConditionBonus[]; unguarded: number } {
+): { defense: number; cover: number; above: number; guards: RulesetConditionBonus[]; unguarded: number } {
   // What the target's own conditions add. Defense is never rolled, so each is its flat number.
   const struck = rulesetTargetAsStruck(definition, combat, state, attacker, target, action);
   const modifiers = rulesetKindsCounted(
@@ -1810,7 +1810,7 @@ export function rulesetDefenseAgainst(
   const highGround = combat.elevation?.highGround;
   const above = typeof highGround === "object" && rulesetAbove(state, attacker, target) ? highGround.bonus : 0;
   const raised = guards.reduce((total, guard) => total + guard.value, 0);
-  return { defense: defense + cover - above, cover, guards, unguarded: defense - raised + cover - above };
+  return { defense: defense + cover - above, cover, above, guards, unguarded: defense - raised + cover - above };
 }
 
 /** The most cover an attacker's conditions let this attack ignore (1.705): a Wand of the War Mage's
@@ -3896,6 +3896,18 @@ function forecastFor(
     }
     const chance = hitChanceAgainst(definition, combat, state, actor, action, target);
     if (chance !== null) forecast.hitChance = Math.round(chance * 1000) / 1000;
+    // Rolled at or under skill (1.893): the number to roll, with what this target and the moment change.
+    if (chance !== null && combat.attackRoll?.under && !rulesetCombatIsPool(combat)) {
+      const { bonus, toHit } = attackRollAgainst(
+        definition,
+        combat,
+        state,
+        actor,
+        { ...action, toHit: action.toHit },
+        target,
+      );
+      if (bonus.dice.length === 0) forecast.rollUnder = toHit + bonus.flat;
+    }
   }
   // The whole blow, clauses and all. A clause with a save of its own is counted in full: a forecast
   // says what a blow would do, not what a die nobody has thrown might take off it. A pool fight's
@@ -5250,7 +5262,10 @@ function attackRollAgainst(
   made?: number | null,
 ) {
   const guarded = rulesetDefenseAgainst(definition, combat, state, target, actor, action);
-  const defense = guarded.defense;
+  // Rolled at or under skill (1.893): cover and higher ground change the attacker's skill, not the
+  // target's defense roll.
+  const moved = combat.attackRoll?.under ? guarded.above - guarded.cover : 0;
+  const defense = guarded.defense + moved;
   const mode = rulesetAttackMode(definition, combat, actor, target, { state, optionId: action.id, action });
   const bonus = rulesetBonusDice(
     rulesetConditionModifiers(definition, combat, actor, "attacks", state, undefined, undefined, action.ability).filter(
@@ -5265,7 +5280,8 @@ function attackRollAgainst(
     rulesetToHitAgainst(definition, action, target, actor) +
     (rulesetMultipleAttack(combat, action, before)?.value ?? 0) +
     (rulesetRangeStep(combat, state, actor, target, action)?.value ?? 0) +
-    (rulesetSplitPenalty(actor, action, before)?.value ?? 0);
+    (rulesetSplitPenalty(actor, action, before)?.value ?? 0) +
+    moved;
   return { defense, guarded, mode, bonus, toHit };
 }
 
