@@ -85,7 +85,7 @@ export function FightPortrait({
       {sprite.kind === "url" ? (
         <TokenPicture src={sprite.value} alt="" className="h-full w-full object-cover" fallback={letter} />
       ) : sheet ? (
-        <PartyFigure key={sheet} sheet={sheet} view="head" fallback={letter} />
+        <PartyFigure key={sheet} sheet={sheet} view="token" fallback={letter} />
       ) : foe ? (
         <FoeFigure
           key={combatant.name}
