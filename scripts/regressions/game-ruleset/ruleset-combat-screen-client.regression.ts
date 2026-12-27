@@ -1633,7 +1633,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   assert.equal(printed.get("strikes"), "Brenna swings with Longsword, with 1 strike left.");
   assert.equal(printed.get("gives"), "Brenna uses Second Wind and has 1 Action left.");
   assert.equal(printed.get("rider"), "Thorn Lurker also takes Sly Strike.");
-  assert.equal(printed.get("ashore"), "Brenna can't stop on water and ends up at 4, 2.");
+  assert.equal(printed.get("ashore"), "Brenna can't stop on water and is moved to the nearest shore.");
   assert.equal(printed.get("presence"), "Brenna senses Fiend, Undead within 5280.");
   assert.equal(printed.get("chance"), "Brenna's Divine Intervention fails: 40 on a d100, needing 12 or less.");
   assert.equal(printed.get("sustained"), "Brenna keeps Thorn Lurker Poisoned with Intimidating Presence.");
@@ -1667,7 +1667,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     printed.get("reasoning"),
     "Why Thorn Lurker did that: likely takes Brenna out of the fight; heavy damage to Brenna; moved 2 first to act from there.",
   );
-  assert.equal(printed.get("move"), "Brenna moves to 4, 2 for 3 and has 3 left.");
+  assert.equal(printed.get("move"), "Brenna moves, using 3 of movement, and has 3 left.");
   // A jump is a move that says so (1.499).
   assert.equal(
     say({
@@ -1683,7 +1683,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       left: 4,
       jumped: true,
     }),
-    "Brenna jumps to 3, 2 for 2 and has 4 left.",
+    "Brenna jumps, using 2 of movement, and has 4 left.",
   );
   assert.equal(printed.get("opportunity"), "Thorn Lurker attacks Brenna with Barbed claw as they move away.");
   assert.equal(printed.get("cover"), "Thorn Lurker is under cover, which adds 2 for a defense of 15.");
@@ -1811,7 +1811,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       left: 1,
       dragged: ["brenna"],
     }),
-    "Thorn Lurker moves to 0, 3 for 3 and has 1 left. Dragged along: Brenna.",
+    "Thorn Lurker moves, using 3 of movement, and has 1 left. Dragged along: Brenna.",
   );
   assert.equal(printed.get("reflected"), "Thorn Lurker's Carapace (3): Ray has no effect on it.");
   assert.equal(
@@ -1840,7 +1840,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     "Brenna looks at Thorn Lurker again.",
   );
   assert.equal(printed.get("charged"), "Thorn Lurker charges Brenna with Gore.");
-  assert.equal(printed.get("pushed"), "Brenna pushes Thorn Lurker back 1, to 4, 2.");
+  assert.equal(printed.get("pushed"), "Brenna pushes Thorn Lurker back 1.");
   // Pulled in rather than pushed (1.675): a balor's whip.
   assert.equal(
     say({
@@ -1855,9 +1855,9 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       ],
       pulled: true,
     }),
-    "Brenna pulls Thorn Lurker in 2, to 4, 2.",
+    "Brenna pulls Thorn Lurker 2 closer.",
   );
-  assert.equal(printed.get("teleported"), "Brenna teleports with Misty Step, to 6, 1.");
+  assert.equal(printed.get("teleported"), "Brenna teleports with Misty Step.");
   // Carried along (1.276).
   assert.equal(
     say({
@@ -1868,7 +1868,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       label: "Dimension Door",
       by: "brenna",
     }),
-    "Thorn Lurker goes along with Brenna's Dimension Door, to 7, 1.",
+    "Thorn Lurker teleports along with Brenna's Dimension Door.",
   );
   assert.equal(printed.get("resized"), "Thorn Lurker is now Large.");
   assert.equal(printed.get("section"), "Brenna's Mace strikes the Wall of Ice for 7; that section has 23 left.");
@@ -2070,7 +2070,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       left: 5,
       stopped: true,
     }),
-    "Brenna is stopped at 2, 2.",
+    "Brenna is stopped before reaching the chosen space.",
   );
 
   // A fall is told in the ruleset's own distance, levels times what one level is.
@@ -3212,7 +3212,7 @@ function drawn(...rows: string[]): TacticalGrid {
   };
   assert.equal(
     rulesetCombatEventLine(walked, feet, t),
-    "Brenna moves to 3, 0 for 15 ft and has 15 ft left.",
+    "Brenna moves, using 15 ft of movement, and has 15 ft left.",
     "three squares is fifteen feet, because that is what the file says a square is worth",
   );
   assert.equal(
@@ -3230,16 +3230,16 @@ function drawn(...rows: string[]): TacticalGrid {
   const paces = rulesetCombatNames(ember, viewOf(emberState, [], { definition: ember }), t);
   assert.equal(
     rulesetCombatEventLine({ ...walked, actorId: "juno" }, paces, t),
-    "Juno moves to 3, 0 for 6 paces and has 6 paces left.",
+    "Juno moves, using 6 paces of movement, and has 6 paces left.",
     "the very same event, in the unit the other ruleset chose",
   );
   assert.equal(
     rulesetCombatEventLine({ ...walked, bought: 2 }, feet, t),
-    "Brenna moves to 3, 0 for 15 ft and has 15 ft left. (spends 2 actions)",
+    "Brenna moves, using 15 ft of movement, and has 15 ft left. (spends 2 actions)",
   );
   assert.equal(
     rulesetCombatEventLine({ ...walked, bought: 1 }, feet, t),
-    "Brenna moves to 3, 0 for 15 ft and has 15 ft left. (spends 1 action)",
+    "Brenna moves, using 15 ft of movement, and has 15 ft left. (spends 1 action)",
   );
   // Knocked down as the walk sets off: stopped before the first step, not getting back up.
   assert.equal(
@@ -3248,11 +3248,11 @@ function drawn(...rows: string[]): TacticalGrid {
       feet,
       t,
     ),
-    "Brenna is stopped at 0, 0. (spends 1 action)",
+    "Brenna is stopped before reaching the chosen space. (spends 1 action)",
   );
   // A fight with no board has no unit to say it in, and the line still prints.
   const flat = rulesetCombatNames(fiveE, viewOf(state), t);
-  assert.equal(rulesetCombatEventLine(walked, flat, t), "Brenna moves to 3, 0 for 3 and has 3 left.");
+  assert.equal(rulesetCombatEventLine(walked, flat, t), "Brenna moves, using 3 of movement, and has 3 left.");
 }
 
 // ── A phone's tap is never taken for a hover ──

@@ -158,6 +158,9 @@ export function StartingGearPicker({
         )
       : 0;
   const room = status.limit !== undefined ? status.limit - status.load : undefined;
+  // What they can add before the load slows them: the inventory counts against this number, not against the most they
+  // can lift, and the two did not agree on screen (Sonnet D&D playtest, 2026-12-27).
+  const ease = status.encumberedAbove !== undefined ? status.encumberedAbove - status.load : undefined;
   // In what the ruleset counts weights in (1.791).
   const weightText = (value: number) => gameInventoryWeightText(value, book.weightUnit);
   const tooHeavy = room !== undefined && weight > room + 1e-9;
@@ -309,11 +312,15 @@ export function StartingGearPicker({
                       ? freeEdit
                         ? "game.ruleset.startingGear.tooHeavyFree"
                         : "game.ruleset.startingGear.tooHeavy"
-                      : "game.ruleset.startingGear.weight",
+                      : ease === undefined
+                        ? "game.ruleset.startingGear.weight"
+                        : weight > ease + 1e-9
+                          ? "game.ruleset.startingGear.weightEncumbers"
+                          : "game.ruleset.startingGear.weightBefore",
                     {
                       who,
                       weight: weightText(weight),
-                      room: weightText(Math.max(0, room)),
+                      room: weightText(Math.max(0, tooHeavy || ease === undefined ? room : ease)),
                     },
                   )}
                 </p>
