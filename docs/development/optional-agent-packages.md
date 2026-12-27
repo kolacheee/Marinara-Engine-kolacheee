@@ -362,7 +362,7 @@ installed list or scraping its own import URL.
 Capability API 1.11 adds combat controls to the `game-surface` capability props. `combatActive`
 becomes true as soon as the built-in combat UI mounts — unlike `chatMeta.gameActiveState`,
 the GM's narrative scene state, which lags the flip and can say "combat" without any encounter
-existing — and `combatStyle` carries the effective style (`classic`, `tactical` or, since 1.878,
+existing — and `combatStyle` carries the effective style (`classic`, which the app calls Turn-Based, `tactical` or, since 1.878,
 `narrated`). A `narrated` game has no combat UI, so `combatActive` stays false there and the GM's
 scene state says whether a fight is on; `requestCombat()` starts one without an encounter.
 `requestCombat()` asks the Engine to generate an encounter through the exact pass the manual
@@ -1506,7 +1506,7 @@ what temporary points it grants, how it grows with the sheet and which budget it
 
 A game on a ruleset that declares `combat`, with the combat director on, fights its battles by
 this block on the battle screen. A ruleset without it runs fights as before, through its
-`battle` block or the player's Classic or Tactical preference.
+`battle` block or the player's Turn-Based or Tactical preference.
 
 The version declaration is required, for the same reason as 1.20 through 1.25: an Engine that cannot read `combat` or
 the new `mechanics` keys refuses the whole ruleset file, or the catalog file that contains them, so
@@ -2042,7 +2042,7 @@ Pixelforge's Experience tab writes it. Every key is optional, and the player may
 - `genre` and `tone`: 1 to 12 names each, at most 60 characters, no commas. Joined, each list stays within 200 characters.
 - `difficulty`: `Casual`, `Normal`, `Hard` or `Brutal`.
 - `rating`: `sfw` or `nsfw`.
-- `combatStyle`: `classic`, `tactical` or `narrated` (1.878).
+- `combatStyle`: `classic` (Turn-Based), `tactical` or `narrated` (1.878).
 - Text limits: `setting` 4,000 characters, `language` 100, `playerGoals` and `preferences` 2,000, `gameSpecialInstructions` 2,000, `artStylePrompt` 500.
 
 `intro` is the Game Master's intro message (1.339), with the same rules as a story script's `intro`

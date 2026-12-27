@@ -5,6 +5,7 @@
 import { lazy, type ComponentProps, type ReactNode } from "react";
 import {
   BUILT_IN_GAME_COMBAT_STYLES,
+  gameCombatStyleId,
   type BuiltInGameCombatStyle,
   type Combatant,
   type CombatSummary,
@@ -190,7 +191,8 @@ export const isBattleStyle = (id: string): id is "classic" | "tactical" => id ==
  * removes the style again.
  */
 export function registerCombatStyle(id: string, surface: CombatStyleSurface): () => void {
-  if (isBuiltInCombatStyle(id)) throw new Error(`The built-in combat style "${id}" cannot be replaced.`);
+  if (isBuiltInCombatStyle(gameCombatStyleId(id)))
+    throw new Error(`The built-in combat style "${id}" cannot be replaced.`);
   registeredStyles.set(id, surface);
   return () => {
     if (registeredStyles.get(id) === surface) registeredStyles.delete(id);

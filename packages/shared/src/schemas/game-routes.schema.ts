@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TTS_VOICE_MAX_LENGTH } from "../types/tts.js";
-import { GAME_COMBAT_STYLE_ID_PATTERN } from "../types/game.js";
+import { GAME_COMBAT_STYLE_ID_PATTERN, gameCombatStyleId } from "../types/game.js";
 import { TACTICAL_BATTLEFIELD_SIZES, TERRAIN_DATA } from "../features/tactical-combat/types.js";
 import { SYMBOL_DICE_NOTATION_MAX_LENGTH } from "../features/rulesets/symbol-dice-notation.js";
 import { WORLD_GROUNDINGS, gameWorldSchema } from "../features/world/game-world.js";
@@ -315,7 +315,7 @@ export const gameRouteSetupConfigSchema = z.object({
   gameStyle: z.enum(["classic", "overworld"]).optional(),
   /** The Game Master's intro message (1.339). */
   gameIntro: gameIntroChoiceSchema.optional(),
-  combatStyle: gameRouteGameCombatStyleIdSchema.optional(),
+  combatStyle: gameRouteGameCombatStyleIdSchema.transform(gameCombatStyleId).optional(),
   combatDirector: z.boolean().optional(),
   gmBossControl: z.boolean().optional(),
   gmNamedControl: z.boolean().optional(),

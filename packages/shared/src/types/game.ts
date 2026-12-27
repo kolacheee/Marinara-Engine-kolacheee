@@ -24,7 +24,8 @@ export type GameGmMode = "standalone" | "character";
 
 /**
  * The combat styles the engine ships with.
- * - `classic`: existing cinematic JRPG menu combat (GameCombatUI + combat.service).
+ * - `classic`: Turn-Based, the cinematic JRPG menu combat (GameCombatUI + combat.service). Rulesets and new games may
+ *   also write it as `turn-based` (`gameCombatStyleId`).
  * - `tactical`: Fire Emblem / FFT style grid battle (tactical-combat feature engine).
  * - `narrated`: no battle screen; the Game Master tells the fight in the story.
  */
@@ -41,6 +42,12 @@ export type GameCombatStyle = BuiltInGameCombatStyle | (string & {});
 /** The shape of a combat style id, built-in or registered: what a game's setup and a ruleset's
  *  `combat.styles` (Capability API 1.379) may name. */
 export const GAME_COMBAT_STYLE_ID_PATTERN = /^[a-z][a-z0-9_-]{0,47}$/;
+
+/** The id that means the same as `classic` in what authors write (Capability API 1.902): the name the app shows. */
+export const TURN_BASED_COMBAT_STYLE_ID = "turn-based";
+
+/** A combat style id as the Engine keeps it: `turn-based` is `classic`, and every other id stays as it is. */
+export const gameCombatStyleId = (id: string): GameCombatStyle => (id === TURN_BASED_COMBAT_STYLE_ID ? "classic" : id);
 
 /** Status of a game session. */
 export type GameSessionStatus = "setup" | "active" | "concluded";

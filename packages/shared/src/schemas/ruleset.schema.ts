@@ -3,7 +3,7 @@ import { promptSafeText } from "./prompt-safe-text.js";
 import { rulesetCheckBuySchema, rulesetCheckMarkSchema, rulesetTrackEndSchema } from "./ruleset-check-rules.schema.js";
 import { rulesetCyaIssues, rulesetCyaSchema } from "./ruleset-cya.schema.js";
 import { rulesetWorldSchema } from "./ruleset-world.schema.js";
-import { BUILT_IN_GAME_COMBAT_STYLES, GAME_COMBAT_STYLE_ID_PATTERN } from "../types/game.js";
+import { BUILT_IN_GAME_COMBAT_STYLES, GAME_COMBAT_STYLE_ID_PATTERN, gameCombatStyleId } from "../types/game.js";
 import { GAME_INVENTORY_MAX_NEW_STACKS, GAME_INVENTORY_MAX_QUANTITY } from "../utils/game-inventory-stacks.js";
 import { COMBAT_MINDS, COMBAT_ROLES, COMBAT_SHIFT_TRIGGERS, COMBAT_TEMPERAMENTS } from "../features/combat-minds.js";
 
@@ -17639,8 +17639,8 @@ const combatObjectSchema = z
       })
       .strict()
       .optional(),
-    /** The combat styles a game on this ruleset may play (Capability API 1.379), by id: `classic`,
-     *  `tactical`, or a style a client registered. The New Game wizard and the game's settings offer
+    /** The combat styles a game on this ruleset may play (Capability API 1.379), by id: `turn-based`
+     *  (1.902; `classic` before that, which still works), `tactical`, `cya`, `narrated`, or a style a client registered. The New Game wizard and the game's settings offer
      *  only these, and a game whose saved style is not among them plays the first one listed that the
      *  client has (the first built-in one listed, which the list must hold, when it has none). Left
      *  out, every style is offered. A ruleset whose rules need a board (areas, reach, cover) lists
@@ -20139,15 +20139,17 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
   // Each combat style once, and one of them built in (1.379): a client without a registered style
   // plays the first built-in one listed, never one the list leaves out.
   def.combat?.styles?.forEach((id, index, named) => {
-    if (named.indexOf(id) !== index) issue(["combat", "styles", index], `Duplicate combat style "${id}"`);
+    // `turn-based` and `classic` name the same style (1.902).
+    if (named.findIndex((other) => gameCombatStyleId(other) === gameCombatStyleId(id)) !== index)
+      issue(["combat", "styles", index], `Duplicate combat style "${id}"`);
   });
   if (
     def.combat?.styles &&
-    !def.combat.styles.some((id) => (BUILT_IN_GAME_COMBAT_STYLES as readonly string[]).includes(id))
+    !def.combat.styles.some((id) => (BUILT_IN_GAME_COMBAT_STYLES as readonly string[]).includes(gameCombatStyleId(id)))
   ) {
     issue(
       ["combat", "styles"],
-      "List classic or tactical too (or narrated), for a client that has none of the other styles",
+      "List turn-based or tactical too (or narrated), for a client that has none of the other styles",
     );
   }
 

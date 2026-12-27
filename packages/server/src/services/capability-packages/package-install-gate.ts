@@ -9189,6 +9189,10 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  // Turn-Based by the name the app shows, 1.902: an older Engine reads it as a style no client has.
+  const styles902 = plainRecord(plainRecord(ruleset)?.combat)?.styles;
+  if (!declaresApi(902) && Array.isArray(styles902) && styles902.includes("turn-based"))
+    return 'A ruleset that lists the Turn-Based combat style as "turn-based" requires schemaVersion 2 and capabilityApi 1.902 or newer (or list it as "classic")';
   if (!declaresApi(901) && plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.dying)?.staysUp !== undefined)
     return 'A ruleset whose characters fight on at 0 health ("staysUp" in combat.dying) requires schemaVersion 2 and capabilityApi 1.901 or newer';
   const contests900 = plainRecord(plainRecord(ruleset)?.combat)?.contests;

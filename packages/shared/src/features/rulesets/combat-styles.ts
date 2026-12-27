@@ -5,12 +5,13 @@
 // definition; a ruleset that names none allows every style, exactly as before.
 
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
-import { BUILT_IN_GAME_COMBAT_STYLES, type GameCombatStyle } from "../../types/game.js";
+import { BUILT_IN_GAME_COMBAT_STYLES, gameCombatStyleId, type GameCombatStyle } from "../../types/game.js";
 import { recordOrNull } from "../../utils/json-record.js";
 
-/** The styles this ruleset allows, in its own order, or null when it allows every one. */
+/** The styles this ruleset allows, in its own order, or null when it allows every one. `turn-based` (1.902) reads as
+ *  `classic`, the id games are saved with. */
 export function rulesetCombatStyles(definition: RulesetDefinition | null | undefined): readonly string[] | null {
-  const styles = definition?.combat?.styles;
+  const styles = definition?.combat?.styles?.map(gameCombatStyleId);
   if (styles?.length) return definition?.cya && !styles.includes("cya") ? [...styles, "cya"] : styles;
   // Rules for Choose Your Action and none for a battle screen: that is how it fights, or in the story alone.
   return definition?.cya && !definition.combat ? ["cya", "narrated"] : null;
@@ -40,7 +41,7 @@ export function rulesetAllowsCombatStyle(
 ): boolean {
   if (style === "cya" && !gamePlaysCya(definition, options)) return false;
   const styles = rulesetCombatStyles(definition);
-  return !styles || styles.includes(style || "classic");
+  return !styles || styles.includes(gameCombatStyleId(style || "classic"));
 }
 
 /**
@@ -56,7 +57,8 @@ export function rulesetCombatStyle(
   options: CyaPlayOptions = {},
 ): GameCombatStyle {
   const styles = rulesetCombatStyles(definition);
-  const asked = style === "cya" && !gamePlaysCya(definition, options) ? "classic" : style || "classic";
+  const asked =
+    style === "cya" && !gamePlaysCya(definition, options) ? "classic" : gameCombatStyleId(style || "classic");
   if (!styles || (styles.includes(asked) && (!known || known.includes(asked)))) return asked;
   // The server knows no client's registrations, so it reads the list as written.
   if (!known) return styles[0]!;

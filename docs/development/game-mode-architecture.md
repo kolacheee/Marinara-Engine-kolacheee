@@ -14,7 +14,7 @@ This is the map for anyone about to change Game Mode's rules code: where a rules
 | Combat AI | `packages/shared/src/features/combat-ai.ts`, `combat-minds.ts`; see [Game Mode combat AI](game-combat-ai.md). |
 | Server: rulesets | `packages/server/src/services/game/ruleset-registry.service.ts` (reads installed and imported rulesets, resolves a game's pin), `ruleset-catalog.service.ts`, `ruleset-sheet-turn.service.ts` (applies a turn's `[sheet:]` commands), `game-ruleset-version.service.ts`, `routes/game-rulesets.routes.ts`. |
 | Server: checks and dice | `skill-check-resolution.service.ts`, `skill-check.service.ts`, `dice.service.ts`, `dice-pool.service.ts`, `one-request-dice.ts`, `dice-rng.ts`. |
-| Server: fights | `combat-director.service.ts` (Classic and Tactical), `combat.service.ts` (the Classic round math, `resolveCombatRound`), `ruleset-combat-director.service.ts` (a fight the ruleset resolves), `combat-ai.service.ts`, `combat-boss.service.ts`, `tactical-battlefield.service.ts`, `made-battlefield.service.ts`. Routes: `routes/combat-director.routes.ts` (the director's start, state and command), `routes/encounter.routes.ts`, and the older `POST /game/combat/round`, `/game/combat/tactical/start` and `/game/combat/tactical/action` in `routes/game.routes.ts`. |
+| Server: fights | `combat-director.service.ts` (Turn-Based and Tactical), `combat.service.ts` (the Turn-Based round math, `resolveCombatRound`), `ruleset-combat-director.service.ts` (a fight the ruleset resolves), `combat-ai.service.ts`, `combat-boss.service.ts`, `tactical-battlefield.service.ts`, `made-battlefield.service.ts`. Routes: `routes/combat-director.routes.ts` (the director's start, state and command), `routes/encounter.routes.ts`, and the older `POST /game/combat/round`, `/game/combat/tactical/start` and `/game/combat/tactical/action` in `routes/game.routes.ts`. |
 | Prompt | `gm-prompts.ts` (`buildGmFormatReminder`, the sheet blocks and the tags the model is taught). |
 | Client | `packages/client/src/components/game/`: `GameRulesetSheet.tsx`, `GameSetupRulesChooser.tsx`, `RulesetCombatScreen.tsx` and the other `RulesetCombat*.tsx`, `TacticalCombatUI.tsx`, `GameCombatUI.tsx`, `DirectedCombatUI.tsx`. |
 
@@ -53,7 +53,7 @@ A game's fight is played in one of three styles, chosen by the ruleset and the g
 
 | Ruleset | Style | Server |
 | --- | --- | --- |
-| None, or no `battle`/`combat` block | Marinara's Classic or Tactical combat | `combat-director.service.ts` |
+| None, or no `battle`/`combat` block | Marinara's Turn-Based or Tactical combat | `combat-director.service.ts` |
 | `battle` block | Marinara's combat, using the sheet's pools, slots and catalog skills; health is converted to a share of the maximum and written back | `combat-director.service.ts` with `combat-bridge.ts` |
 | `combat` block | The ruleset's own fight, on a board when `combat` gives a square's distance and the game is Tactical | `ruleset-combat-director.service.ts` |
 
@@ -74,5 +74,5 @@ All three share the director's ledger: one storage row per chat, one revision, a
 ## Open work
 
 - Flying over obstacles on a ruleset board: flying creatures move the same way as other creatures.
-- Summoning in Marinara's own Classic and Tactical combat (ruleset fights summon already). The design is in [Game Mode combat AI](game-combat-ai.md#summoning-design-extension).
+- Summoning in Marinara's own Turn-Based and Tactical combat (ruleset fights summon already). The design is in [Game Mode combat AI](game-combat-ai.md#summoning-design-extension).
 - A Battlefield Scout Agent that prepares a fight's terrain brief, described in [Game Mode combat AI](game-combat-ai.md#encounter-environment-agent-handoff).
