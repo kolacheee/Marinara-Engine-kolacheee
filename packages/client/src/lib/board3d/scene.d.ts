@@ -113,6 +113,8 @@ export interface Board3dApi {
     weather?: { type: string; wind?: string; visibility?: string; exposure?: string } | null;
     /** Quarter turns of the view, clockwise (0-3). */
     turn?: number;
+    /** A hex board (1.893), laid out as the flat board draws it. */
+    hexes?: boolean;
   }): void;
   /** Rebuild with some of the last board's fields changed (for tests and previews). */
   rebuild(patch: Record<string, unknown>): void;
