@@ -2247,6 +2247,9 @@ export interface RulesetCombatant {
   id: string;
   name: string;
   side: RulesetCombatSide;
+  /** Standing on a hex board (Capability API 1.893): how far it is from anybody, and the space it
+   *  fills, are counted in hexes. Set on everybody while the board is one (rulesetMarkHexes). */
+  hexes?: true;
   /** Its side follows it by the story, whatever its stat block says: its fall is a
    *  leader's, for `leader-down` morale checks. */
   leader?: true;
@@ -3669,8 +3672,12 @@ export type RulesetCombatEvent =
       /** Under `dice-pool`: the pool as it was thrown. `total` is its net successes and `defense` the
        *  successes it needed. */
       pool?: RulesetCombatPoolRoll;
-      /** What the target threw to defend itself (1.885), whose successes are already in `defense`. */
+      /** What the target threw to defend itself (1.885), whose successes are already in `defense`. Where
+       *  attacks are rolled at or under skill (1.893), the roll it made at or under `dice` to turn the hit
+       *  aside, `successes` 1 where it did. */
       answer?: { label: string; dice: number; rolls: number[]; successes: number };
+      /** Rolled at or under skill (1.893): the skill, with what added to it, the dice had to stay at or under. */
+      under?: { skill: number };
       /** The initiative style it was made in, where initiative is a number attacks move. */
       style?: string;
     }
@@ -3728,6 +3735,9 @@ export type RulesetCombatEvent =
       pool?: RulesetCombatDamagePool;
       /** The weapon's floor, when the blow was raised to it. */
       floor?: number;
+      /** Where armor takes its part (1.893): the armor, what got past it, and what that was multiplied
+       *  by for its kind, before `dealt`. */
+      armor?: { value: number; through: number; times?: number };
     }
   | {
       type: "heal";
@@ -4278,6 +4288,8 @@ export type RulesetCombatEvent =
    *  did follows as its own events (a condition, a push). */
   | {
       type: "contest";
+      /** Both sides rolled at or under their number (1.893): the one who made it by more won. */
+      under?: true;
       actorId: string;
       targetId: string;
       optionId: string;

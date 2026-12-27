@@ -60,7 +60,7 @@ export function rulesetZoneHold(
   const radius = Math.max(1, Math.round(ring / 2));
   for (let y = Math.max(0, zone.at.y - radius); y <= Math.min(grid.height - 1, zone.at.y + radius); y++) {
     for (let x = Math.max(0, zone.at.x - radius); x <= Math.min(grid.width - 1, zone.at.x + radius); x++) {
-      if (rulesetCellDistance(zone.at, { x, y }) < radius) hold.add(`${x},${y}`);
+      if (rulesetCellDistance(zone.at, { x, y }, grid.hex) < radius) hold.add(`${x},${y}`);
     }
   }
   return hold;
@@ -242,7 +242,7 @@ export function rulesetZoneMoveCells(
   const cells: RulesetReachableCell[] = [];
   for (let y = Math.max(0, zone.at.y - distance); y <= Math.min(grid.height - 1, zone.at.y + distance); y++) {
     for (let x = Math.max(0, zone.at.x - distance); x <= Math.min(grid.width - 1, zone.at.x + distance); x++) {
-      const away = rulesetCellDistance(zone.at, { x, y });
+      const away = rulesetCellDistance(zone.at, { x, y }, grid.hex);
       if (away > 0) cells.push({ x, y, cost: away, path: [], provokes: [] });
     }
   }

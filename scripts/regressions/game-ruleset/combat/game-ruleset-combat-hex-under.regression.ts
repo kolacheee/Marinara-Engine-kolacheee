@@ -1,0 +1,326 @@
+/**
+ * Hex boards and attacks rolled at or under skill (Capability API 1.893), the way GURPS fights.
+ *
+ *   - `combat.distance.hexes`: the board is pointy-top hexes, odd rows pushed half a hex right. Six
+ *     neighbours, distances in hexes, a burst of radius 1 is seven hexes, and a walk of one step
+ *     reaches six cells, not eight. Everybody stands on one hex.
+ *   - `attackRoll.under`: 3d6 at or under the attacker's to-hit number; `critical` or less is a
+ *     critical hit and is not defended; `fumble` or more always misses.
+ *   - `defend`: the target rolls its number at or under after a hit, and turns the blow aside on a success.
+ *   - `armor` comes off harm with a kind, and `wounds` multiplies what got past it, never below 1.
+ *   - `damageWords`: "sw+1" in a damage column is the attacker's own dice for the word.
+ *   - A contest where both sides roll at or under is won by the bigger margin, never by the bigger roll.
+ *   - The import refusals and the 1.893 install gate.
+ */
+import assert from "node:assert/strict";
+
+import {
+  applyRulesetCombatChoice,
+  createRulesetEncounter,
+  hexDistance,
+  hexStep,
+  parseRulesetDefinition,
+  rulesetAreaCells,
+  rulesetBoardSteps,
+  rulesetCombatant,
+  rulesetCombatHealth,
+  rulesetCombatOptions,
+  rulesetReachableCells,
+  rulesetSheetBuildSchema,
+  type RulesetCombatEvent,
+  type RulesetCombatRoller,
+  type RulesetDefinition,
+  type RulesetEncounterState,
+  type RulesetStatBlock,
+} from "../../../../packages/shared/src/index.js";
+import type { TacticalGrid } from "../../../../packages/shared/src/features/tactical-combat/types.js";
+import { fiveEText, getCapabilityPackageInstallIssue, manifest } from "../../fixtures/ruleset-harness.js";
+
+const fiveE = (edit: (doc: Record<string, any>) => void = () => {}): Record<string, any> => {
+  const doc = JSON.parse(fiveEText) as Record<string, any>;
+  edit(doc);
+  return doc;
+};
+const parsedOrThrow = (document: unknown, what: string): RulesetDefinition => {
+  const parsed = parseRulesetDefinition(document);
+  assert.ok(parsed.ok, `${what} must import cleanly: ${parsed.ok ? "" : parsed.issues.join("; ")}`);
+  return parsed.definition;
+};
+const refused = (document: unknown, pattern: RegExp, what: string) => {
+  const parsed = parseRulesetDefinition(document);
+  assert.equal(parsed.ok, false, `${what}: the file should be refused`);
+  if (parsed.ok) return;
+  assert.ok(
+    parsed.issues.some((issue) => pattern.test(issue)),
+    `${what}: expected ${pattern}, got ${parsed.issues.join("; ")}`,
+  );
+};
+/** The faces in the order they are thrown, then 3s. */
+const dice = (...faces: number[]): RulesetCombatRoller => {
+  const queue = [...faces];
+  return () => queue.shift() ?? 3;
+};
+type EventOf<T extends RulesetCombatEvent["type"]> = Extract<RulesetCombatEvent, { type: T }>;
+const eventsOf = <T extends RulesetCombatEvent["type"]>(events: RulesetCombatEvent[], type: T): EventOf<T>[] =>
+  events.filter((event): event is EventOf<T> => event.type === type);
+
+const underRoll = {
+  dice: { count: 3, sides: 6 },
+  naturals: { max: "none", min: "none" },
+  critical: "none",
+  under: { critical: 4, fumble: 17 },
+  defend: { rolls: [{ id: "dodge", label: "Dodge", value: { const: 9 } }] },
+  armor: { const: 2 },
+  wounds: { slashing: 1.5 },
+  damageWords: { sw: { count: { const: 1 }, sides: 6, flat: { abilityMod: "str" } } },
+};
+const hexDoc = (edit: (doc: Record<string, any>) => void = () => {}) =>
+  fiveE((doc) => {
+    doc.combat.distance.hexes = true;
+    doc.combat.attackRoll = structuredClone(underRoll);
+    // What adds to a defense roll: nothing of its own, as in GURPS.
+    doc.combat.defense = { const: 0 };
+    edit(doc);
+  });
+const definition = parsedOrThrow(hexDoc(), "the 5e example on hexes, rolled under");
+
+const grid = (width = 12, height = 9): TacticalGrid => ({
+  width,
+  height,
+  tiles: Array.from({ length: height }, () => Array(width).fill("plains")),
+});
+const foe = (extra: Record<string, unknown> = {}): RulesetStatBlock =>
+  ({
+    health: 30,
+    defense: 0,
+    initiativeModifier: 0,
+    speed: 5,
+    defend: 8,
+    soak: { all: 1 },
+    actions: [
+      {
+        id: "axe",
+        name: "Axe",
+        budget: "action",
+        toHit: 11,
+        damage: { count: 1, sides: 6, flat: 0, type: "slashing" },
+        reach: 5,
+      },
+    ],
+    ...extra,
+  }) as unknown as RulesetStatBlock;
+const fight = (roller: RulesetCombatRoller = dice(), first: "hero" | "brute" = "hero"): RulesetEncounterState => {
+  const state = createRulesetEncounter({
+    definition,
+    seed: 1,
+    roller,
+    combatants: [
+      {
+        id: "hero",
+        name: "Hero",
+        side: "party",
+        build: rulesetSheetBuildSchema.parse({
+          abilities: { str: 14, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+          fields: { level: 1, ac: 10, speed: 30, hp_max: 30 },
+          lists: {
+            attacks: [
+              {
+                name: "Sword",
+                ability: "str",
+                proficient: false,
+                bonus: 9,
+                damage: "sw+1",
+                damage_type: "slashing",
+                reach: 5,
+              },
+            ],
+          },
+        }),
+        live: {},
+      },
+      { id: "brute", name: "Brute", side: "enemy", block: foe() },
+    ],
+    board: { grid: grid(), placements: { hero: { x: 4, y: 4 }, brute: { x: 5, y: 4 } } },
+  });
+  state.order = first === "hero" ? ["hero", "brute"] : ["brute", "hero"];
+  state.turn = 0;
+  return state;
+};
+const strike = (state: RulesetEncounterState, actorId: string, targetId: string, label: string, ...faces: number[]) => {
+  const option = rulesetCombatOptions(definition, state, actorId).find((entry) => entry.label === label);
+  assert.ok(option, `${actorId} has no "${label}"`);
+  return applyRulesetCombatChoice(
+    definition,
+    state,
+    { actorId, optionId: option.id, targetIds: [targetId] },
+    dice(...faces),
+  );
+};
+const healthOf = (state: RulesetEncounterState, id: string) =>
+  rulesetCombatHealth(definition, definition.combat!, rulesetCombatant(state, id)!).value;
+
+// ── The hexes themselves ──
+{
+  // Odd rows sit half a hex right: (0,0)'s neighbours below are (-1,1) and (0,1), (1,1)'s are (1,2) and (2,2).
+  assert.equal(hexDistance({ x: 0, y: 0 }, { x: 0, y: 1 }), 1);
+  assert.equal(hexDistance({ x: 0, y: 0 }, { x: 1, y: 1 }), 2);
+  assert.equal(hexDistance({ x: 1, y: 1 }, { x: 2, y: 2 }), 1);
+  assert.equal(hexDistance({ x: 0, y: 0 }, { x: 3, y: 0 }), 3);
+  assert.equal(hexDistance({ x: 2, y: 5 }, { x: 6, y: 1 }), hexDistance({ x: 6, y: 1 }, { x: 2, y: 5 }));
+  const board = { ...grid(), hex: true as const };
+  for (const y of [2, 3]) {
+    const steps = rulesetBoardSteps(board, y);
+    assert.equal(steps.length, 6, "six neighbours on a hex board");
+    for (const [dx, dy] of steps) assert.equal(hexDistance({ x: 4, y }, { x: 4 + dx, y: y + dy }), 1);
+  }
+  assert.equal(rulesetBoardSteps(grid(), 3).length, 8, "eight on squares");
+  for (let dir = 0; dir < 6; dir += 1) {
+    const there = hexStep(4, 3, dir);
+    const back = hexStep(there.x, there.y, (dir + 3) % 6);
+    assert.deepEqual(back, { x: 4, y: 3 }, `a step and its opposite come back (${dir})`);
+  }
+  const burst = (size: number) => rulesetAreaCells("burst", size, { x: 5, y: 4 }, { x: 5, y: 4 }, board).length;
+  assert.equal(burst(1), 7, "a burst of radius 1 is seven hexes");
+  assert.equal(burst(2), 19, "a burst of radius 2 is nineteen hexes");
+  assert.equal(rulesetAreaCells("burst", 1, { x: 5, y: 4 }, { x: 5, y: 4 }, grid()).length, 9);
+}
+
+// ── Placed on hexes: a walk of one hex reaches six cells ──
+{
+  const state = fight(dice(), "brute");
+  assert.equal(state.board?.grid.hex, true, "the board is a hex board");
+  assert.ok(rulesetCombatant(state, "hero")!.hexes, "the hero stands on hexes");
+  const walks = rulesetReachableCells(definition, state, "brute").filter((cell) => cell.cost <= 5);
+  // The hero stands on one of the six.
+  assert.equal(walks.length, 5, `one step from the brute: ${JSON.stringify(walks.map((c) => [c.x, c.y]))}`);
+}
+
+// ── Damage in words: "sw+1" is the hero's own swing ──
+{
+  const hero = rulesetCombatant(fight(), "hero")!;
+  const sword = hero.actions.find((action) => action.label === "Sword")!;
+  assert.equal(sword.toHit, 11, "Strength 14 and a +9");
+  // 1d6, the word's Strength +2, the written +1, and the row's ability +2.
+  assert.deepEqual(
+    { count: sword.damage!.count, sides: sword.damage!.sides, flat: sword.damage!.flat },
+    { count: 1, sides: 6, flat: 5 },
+  );
+  assert.deepEqual(hero.defends, [{ label: "Dodge", dice: 9 }]);
+  assert.deepEqual(hero.soak, { all: 2 });
+}
+
+// ── At or under: a hit, defended or not; a critical; a miss; armor and wounds ──
+{
+  // 2+3+4 = 9 against 11 hits; Dodge 5+5+5 = 15 against 9 fails; a 6 on the axe, less 2, times 1.5.
+  const hit = strike(fight(dice(), "brute"), "brute", "hero", "Axe", 2, 3, 4, 5, 5, 5, 6);
+  const attack = eventsOf(hit.events, "attack")[0]!;
+  assert.equal(attack.outcome, "hit");
+  assert.deepEqual(attack.under, { skill: 11 });
+  assert.equal(attack.answer?.label, "Dodge");
+  const damage = eventsOf(hit.events, "damage")[0]!;
+  assert.deepEqual(damage.armor, { value: 2, through: 4, times: 1.5 });
+  assert.equal(damage.dealt, 6);
+  assert.equal(healthOf(hit.state, "hero"), 24);
+
+  // Dodge 1+2+3 = 6 against 9: turned aside, nothing dealt.
+  const dodged = strike(fight(dice(), "brute"), "brute", "hero", "Axe", 2, 3, 4, 1, 2, 3, 6);
+  assert.equal(eventsOf(dodged.events, "attack")[0]!.outcome, "miss");
+  assert.equal(eventsOf(dodged.events, "damage").length, 0);
+  assert.equal(healthOf(dodged.state, "hero"), 30);
+
+  // 1+1+2 = 4 is a critical: no Dodge, and the next die is the damage.
+  const critical = strike(fight(dice(), "brute"), "brute", "hero", "Axe", 1, 1, 2, 6);
+  const crit = eventsOf(critical.events, "attack")[0]!;
+  assert.equal(crit.outcome, "critical");
+  assert.equal(crit.answer, undefined, "a critical is not defended");
+  assert.equal(healthOf(critical.state, "hero"), 24);
+
+  // 4+4+4 = 12 against 11 misses.
+  const missed = strike(fight(dice(), "brute"), "brute", "hero", "Axe", 4, 4, 4);
+  assert.equal(eventsOf(missed.events, "attack")[0]!.outcome, "miss");
+
+  // A blow armor stops whole deals nothing, not the 1 a wound would round up to.
+  const stopped = strike(fight(dice(), "brute"), "brute", "hero", "Axe", 2, 3, 4, 5, 5, 5, 2);
+  assert.equal(healthOf(stopped.state, "hero"), 30);
+
+  // The hero's own swing: 3+3+3 = 9 against 11, the brute's 8 fails on 6+6+1, a 4 + 5 = 9, less 1, times 1.5.
+  const swung = strike(fight(), "hero", "brute", "Sword", 3, 3, 3, 6, 6, 1, 4);
+  assert.equal(eventsOf(swung.events, "damage")[0]!.dealt, 12);
+  assert.equal(healthOf(swung.state, "brute"), 18);
+}
+
+// ── A contest of two rolls under: the bigger margin wins ──
+{
+  const state = fight();
+  const option = rulesetCombatOptions(definition, state, "hero").find((entry) => entry.kind === "contest");
+  assert.ok(option, "the 5e example has a contest");
+  let seen = 0;
+  for (const faces of [
+    [1, 1, 1, 6, 6, 6],
+    [6, 6, 6, 1, 1, 1],
+    [3, 3, 3, 3, 3, 3],
+    [2, 2, 2, 5, 5, 5],
+    [5, 5, 5, 2, 2, 2],
+  ]) {
+    const step = applyRulesetCombatChoice(
+      definition,
+      fight(),
+      { actorId: "hero", optionId: option.id, targetIds: ["brute"] },
+      dice(...faces),
+    );
+    const contest = eventsOf(step.events, "contest")[0];
+    if (!contest || contest.attacker.rolls.length !== 3 || contest.defender.rolls.length !== 3) continue;
+    seen += 1;
+    assert.equal(contest.under, true);
+    const margin = (side: typeof contest.attacker) => side.modifier - (side.total - side.modifier);
+    const mine = margin(contest.attacker);
+    const theirs = margin(contest.defender);
+    assert.equal(contest.winner === "actor", mine >= 0 && mine > theirs, `margins ${mine} and ${theirs}`);
+  }
+  assert.ok(seen >= 3, "the contests were rolled on three dice a side");
+}
+
+// ── What the file may not say ──
+{
+  refused(
+    hexDoc((doc) => (doc.combat.attackRoll.naturals = { max: "hit", min: "none" })),
+    /naturals "none"/,
+    "a natural hit on a roll under skill",
+  );
+  refused(
+    fiveE((doc) => (doc.combat.attackRoll.defend = underRoll.defend)),
+    /at or under skill/,
+    "a defense roll without rolls under skill",
+  );
+  refused(
+    hexDoc((doc) => (doc.combat.attackRoll.under = { critical: 10, fumble: 9 })),
+    /"fumble" is above "critical"/,
+    "a fumble below the critical",
+  );
+  // A damage column of text is read only where damage may be written in words.
+  const textColumn = (doc: Record<string, any>) => {
+    const column = doc.sheet.lists
+      .find((list: { id: string }) => list.id === "attacks")
+      .columns.find((one: { id: string }) => one.id === "damage");
+    delete column.example;
+    column.type = "text";
+    column.maxLength = 40;
+  };
+  refused(fiveE(textColumn), /Must name a dice column/, "a text damage column without damage words");
+  parsedOrThrow(hexDoc(textColumn), "a text damage column with damage words");
+}
+
+// ── The install gate ──
+{
+  const document = hexDoc();
+  assert.match(
+    getCapabilityPackageInstallIssue(manifest(892), document) ?? "",
+    /capabilityApi 1\.893/,
+    "1.892 cannot carry hexes or rolls under skill",
+  );
+  const rollOnly = fiveE((doc) => (doc.combat.attackRoll = structuredClone(underRoll)));
+  assert.match(getCapabilityPackageInstallIssue(manifest(892), rollOnly) ?? "", /capabilityApi 1\.893/);
+  assert.equal(getCapabilityPackageInstallIssue(manifest(893), document), null);
+}
+
+console.log("ruleset combat hex boards and rolls under skill: ok");

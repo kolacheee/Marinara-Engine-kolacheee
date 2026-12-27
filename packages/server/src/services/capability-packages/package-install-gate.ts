@@ -9203,6 +9203,20 @@ function capabilityPackageInstallIssueFor(
   ].flatMap((pools) => (Array.isArray(pools) ? pools : []));
   if (!declaresApi(891) && pools891.some((pool) => plainRecord(pool)?.flips !== undefined))
     return 'A ruleset whose spent points go over to another pool ("flips") requires schemaVersion 2 and capabilityApi 1.891 or newer';
+  // Hex boards and rolls at or under skill, 1.893: strict keys on the combat block.
+  const combat893 = plainRecord(plainRecord(ruleset)?.combat);
+  if (!declaresApi(893) && plainRecord(combat893?.distance)?.hexes !== undefined)
+    return 'A ruleset whose fight boards are hexes ("distance.hexes") requires schemaVersion 2 and capabilityApi 1.893 or newer';
+  const roll893 = plainRecord(combat893?.attackRoll);
+  if (
+    !declaresApi(893) &&
+    (roll893?.under !== undefined ||
+      roll893?.defend !== undefined ||
+      roll893?.armor !== undefined ||
+      roll893?.wounds !== undefined ||
+      roll893?.damageWords !== undefined)
+  )
+    return 'A ruleset whose attacks are rolled at or under skill, with a defense roll, armor, wounds or damage in words ("under", "defend", "armor", "wounds", "damageWords"), requires schemaVersion 2 and capabilityApi 1.893 or newer';
   const cya885 = plainRecord(plainRecord(ruleset)?.cya);
   const health885 = plainRecord(cya885?.health);
   const dark885 = plainRecord(checkRules?.dark);

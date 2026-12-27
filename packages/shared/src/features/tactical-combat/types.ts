@@ -205,6 +205,10 @@ export interface TacticalGrid {
    *  cavern, a round tower, a ruin). Their tile is a wall, so nothing moves into or sees through them,
    *  as off the board's edge; they are drawn as nothing and never change. Absent on a box. */
   outside?: boolean[][];
+  /** Laid out in hexes (Capability API 1.893): the same tiles, read as pointy-top hexes with every
+   *  odd row half a cell to the right (see hex.ts). Only a ruleset fight whose `combat.distance` asks
+   *  for hexes sets it. Absent on a square board. */
+  hex?: true;
 }
 
 /** What lies on one cell over its terrain (1.318). */

@@ -21,6 +21,7 @@ import {
   rulesetTargetIs,
 } from "./encounter.js";
 import {
+  rulesetCellDistance,
   rulesetInCells,
   rulesetLineOfSight,
   rulesetPositionOf,
@@ -39,6 +40,7 @@ import type {
 } from "./types.js";
 import { TERRAIN_DATA, type TacticalGrid } from "../tactical-combat/types.js";
 import { elevationAt } from "../tactical-combat/math.js";
+import { hexLine, isHexGrid } from "../tactical-combat/hex.js";
 import type { RulesetSheetItem } from "../rulesets/sheet-math.js";
 import { rulesetDroppedItems, rulesetItemOn } from "./ammo.js";
 import { rulesetStandingZones, rulesetZoneLights } from "./zones.js";
@@ -100,7 +102,7 @@ function seesThroughWalls(
   const through = new Map<string, number>();
   const add = (material: { of: string; inches: number }) =>
     through.set(material.of, (through.get(material.of) ?? 0) + material.inches);
-  for (const cell of cellsBetween(a, b)) {
+  for (const cell of cellsBetween(a, b, isHexGrid(grid))) {
     if ((cell.x === a.x && cell.y === a.y) || (cell.x === b.x && cell.y === b.y)) continue;
     const key = `${cell.x},${cell.y}`;
     const terrain = grid.tiles[cell.y]?.[cell.x];
@@ -120,7 +122,8 @@ function seesThroughWalls(
 }
 
 /** Every cell a straight line from one cell's middle to another's passes through, both ends included. */
-function cellsBetween(a: RulesetCombatCell, b: RulesetCombatCell): RulesetCombatCell[] {
+function cellsBetween(a: RulesetCombatCell, b: RulesetCombatCell, hex = false): RulesetCombatCell[] {
+  if (hex) return hexLine(a, b);
   const steps = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) * 2;
   const cells: RulesetCombatCell[] = [];
   const seen = new Set<string>();
@@ -418,7 +421,7 @@ function revealedByLight(sources: LightSource[], grid: TacticalGrid, seen: Rules
           (!source.only || source.only.has(`${cell.x},${cell.y}`)) &&
           source.cells.some(
             (from) =>
-              Math.max(Math.abs(from.x - cell.x), Math.abs(from.y - cell.y)) <= source.reveals! &&
+              rulesetCellDistance(from, cell, isHexGrid(grid)) <= source.reveals! &&
               rulesetLineOfSight(grid, from, cell),
           ),
       ),
@@ -441,7 +444,7 @@ function lightFrom(
     const reach = magicDark ? source.magic : source;
     if (!reach) continue;
     for (const from of source.cells) {
-      const away = Math.max(Math.abs(from.x - cell.x), Math.abs(from.y - cell.y));
+      const away = rulesetCellDistance(from, cell, isHexGrid(grid));
       if (away > reach.edge || !rulesetLineOfSight(grid, from, cell)) continue;
       // Sunlight outshines any other bright light (1.298), so the search goes on past one.
       if (source.sunlight !== undefined && away <= Math.min(source.sunlight, reach.bright)) return "sunlight";
@@ -466,7 +469,7 @@ function shadedLight(
       (!source.only || source.only.has(`${cell.x},${cell.y}`)) &&
       source.cells.some(
         (from) =>
-          Math.max(Math.abs(from.x - cell.x), Math.abs(from.y - cell.y)) <= source.edge &&
+          rulesetCellDistance(from, cell, isHexGrid(grid)) <= source.edge &&
           rulesetLineOfSight(grid, from, cell),
       ),
   );
@@ -727,7 +730,7 @@ function screenedByLarger(
   const blocking = new Set(screens.flatMap((one) => rulesetFootprint(one).map((cell) => `${cell.x},${cell.y}`)));
   const theirCells = rulesetFootprint(seen);
   return rulesetFootprint(viewer).every((a) =>
-    theirCells.every((b) => cellsBetween(a, b).some((cell) => blocking.has(`${cell.x},${cell.y}`))),
+    theirCells.every((b) => cellsBetween(a, b, !!viewer.hexes).some((cell) => blocking.has(`${cell.x},${cell.y}`))),
   );
 }
 
@@ -877,7 +880,7 @@ function sees(
     )
       return false;
     if (fogs.length === 0) return true;
-    const line = cellsBetween(a, b).map((cell) => `${cell.x},${cell.y}`);
+    const line = cellsBetween(a, b, isHexGrid(grid)).map((cell) => `${cell.x},${cell.y}`);
     return fogs.every((fog) => !line.some((key) => fog.cells.has(key)) || pierces(fog.pierced));
   };
   const theirCells = rulesetFootprint(seen);

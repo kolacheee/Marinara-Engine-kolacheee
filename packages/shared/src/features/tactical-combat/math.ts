@@ -1,3 +1,4 @@
+import { hexAtPoint, hexCentre, hexDistance, hexLine, isHexGrid } from "./hex.js";
 import {
   ENEMY_DAMAGE_MULTIPLIERS,
   normalizeGameDifficulty,
@@ -84,6 +85,7 @@ export function blocksSight(grid: TacticalGrid, x: number, y: number): boolean {
  * cells always see each other or never do, whichever way round they are asked.
  */
 export function hasLineOfSight(grid: TacticalGrid, a: TacticalCoord, b: TacticalCoord): boolean {
+  if (isHexGrid(grid)) return hexLineOfSight(grid, a, b);
   const forward = a.x < b.x || (a.x === b.x && a.y <= b.y);
   const start = forward ? a : b;
   const end = forward ? b : a;
@@ -178,6 +180,7 @@ export function coverTier(
   screens?: ReadonlySet<string>,
 ): CoverTier {
   if (!hasLineOfSight(grid, from, to)) return "total";
+  if (isHexGrid(grid)) return hexCoverTier(grid, from, to, screens);
   // Neighbours share a corner, and nothing lies between that corner and the other cell.
   if (Math.abs(from.x - to.x) <= 1 && Math.abs(from.y - to.y) <= 1) return "none";
   const ends = [from, to] as const;
@@ -197,6 +200,65 @@ export function coverTier(
     if (solid < best.solid || (solid === best.solid && low < best.low)) best = { solid, low };
   }
   return best.solid >= 3 ? "three-quarters" : best.solid + best.low > 0 ? "half" : "none";
+}
+
+/** The hexes strictly between two hexes on a run from one middle to the other, shifted `across`
+ *  cell widths to the side (1.893), and the worst thing on it: 2 blocks sight, 1 is low cover. */
+function hexRunCover(
+  grid: TacticalGrid,
+  from: TacticalCoord,
+  to: TacticalCoord,
+  across: number,
+  screens: ReadonlySet<string> | undefined,
+  ridge: number,
+  fromAbove: boolean,
+): 0 | 1 | 2 {
+  const a = hexCentre(from);
+  const b = hexCentre(to);
+  const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const nx = (-(b.y - a.y) / length) * across;
+  const ny = ((b.x - a.x) / length) * across;
+  const steps = hexDistance(from, to) * 2;
+  let worst: 0 | 1 | 2 = 0;
+  for (let step = 1; step < steps; step++) {
+    const t = step / steps;
+    const cell = hexAtPoint(a.x + (b.x - a.x) * t + nx, a.y + (b.y - a.y) * t + ny);
+    if ((cell.x === from.x && cell.y === from.y) || (cell.x === to.x && cell.y === to.y)) continue;
+    if (blocksSight(grid, cell.x, cell.y) || elevationAt(grid, cell.x, cell.y) > ridge) return 2;
+    const low =
+      screens?.has(`${cell.x},${cell.y}`) ||
+      (inBounds(grid, cell.x, cell.y) && (terrainInfoAt(grid, cell.x, cell.y).defenseBonus ?? 0) > 0);
+    if (low && !fromAbove) worst = 1;
+  }
+  return worst;
+}
+
+/** Sight on a hex board (1.893): the hexes of the straight run between the two middles, the ends
+ *  left out, none blocking sight or rising above both ends. */
+function hexLineOfSight(grid: TacticalGrid, a: TacticalCoord, b: TacticalCoord): boolean {
+  if (hexDistance(a, b) <= 1) return true;
+  const ridge = Math.max(elevationAt(grid, a.x, a.y), elevationAt(grid, b.x, b.y));
+  const run = hexLine(a, b);
+  for (const cell of run.slice(1, -1)) {
+    if (blocksSight(grid, cell.x, cell.y) || elevationAt(grid, cell.x, cell.y) > ridge) return false;
+  }
+  return true;
+}
+
+/** Cover on a hex board (1.893): the middle run and one either side, a third of a hex off. Two runs
+ *  through something solid is three-quarters cover; anything solid or low on any run is half. */
+function hexCoverTier(
+  grid: TacticalGrid,
+  from: TacticalCoord,
+  to: TacticalCoord,
+  screens?: ReadonlySet<string>,
+): CoverTier {
+  if (hexDistance(from, to) <= 1) return "none";
+  const ridge = Math.max(elevationAt(grid, from.x, from.y), elevationAt(grid, to.x, to.y));
+  const fromAbove = elevationAt(grid, from.x, from.y) > elevationAt(grid, to.x, to.y);
+  const runs = [-0.33, 0, 0.33].map((across) => hexRunCover(grid, from, to, across, screens, ridge, fromAbove));
+  const solid = runs.filter((run) => run === 2).length;
+  return solid >= 2 ? "three-quarters" : runs.some((run) => run > 0) ? "half" : "none";
 }
 
 /** What cover takes off a native hit chance, on the evasion scale terrain uses. Total cover never gets
