@@ -945,6 +945,33 @@ const pool = (): Doc => ({
   assert.ok(!asked({ sneak: "known" }).some((label) => /risk|brute/u.test(label)));
 }
 
+// ── A danger that grows back does it only once something is gone, and never past what it was ──
+{
+  const doc = pool() as Doc;
+  doc.cya.actions.push(
+    { id: "menace", label: "Closes in", group: "attack", by: "foe", win: [{ next: { dark: 1 } }] },
+    { id: "swell", label: "Grows back", by: "foe", at: "self", win: [{ to: "actor", step: -1 }] },
+  );
+  doc.cya.foes.grades[0].moves = [
+    { action: "menace", label: "Closes in", weight: 1 },
+    { action: "swell", label: "Grows back", weight: 20 },
+  ];
+  doc.cya.foes.grades[0].health = 6;
+  const definition = make(doc as never);
+  let grown = 0;
+  for (let seed = 1; seed <= 8; seed++) {
+    let left = 6;
+    for (const entry of playOut(table(definition, ["beast"], seed), undefined, 60).log) {
+      if (entry.code !== "steps") continue;
+      const now = entry.values!.left as number;
+      if (now > left) grown += 1;
+      if (entry.tone === "bad") assert.ok(now === left + 1 && now <= 6, `${left} to ${now}`);
+      left = now;
+    }
+  }
+  assert.ok(grown > 0);
+}
+
 // ── Dark dice that count on a tie and are held against Ruin, and what only the ruined may do ──
 {
   const doc = pool() as Doc;

@@ -200,7 +200,9 @@ export function RulesetOrder({
                       <i className={one.side === "party" ? "is-ally" : undefined} aria-hidden="true">
                         <i style={{ width: `${share}%` }} />
                       </i>
-                      <small>{t("game.fight.hpOf", { hp: one.health.value, max: one.health.max })}</small>
+                      <small>
+                        {t("game.combat.ruleset.status.health", { value: one.health.value, max: one.health.max })}
+                      </small>
                     </>
                   )}
                 </span>

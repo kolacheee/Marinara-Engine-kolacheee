@@ -5459,7 +5459,7 @@
   "game.combat.ruleset.event.dismissedWhile": "{{actor}}'s {{label}} sends {{target}} away for as long as they are {{condition}}.",
   "game.combat.ruleset.event.dismounted": "{{rider}} gets down off {{mount}}.",
   "game.combat.ruleset.event.down": "{{actor}} goes down.",
-  "game.combat.ruleset.event.downDying": "{{actor}} drops to 0 HP and is dying.",
+  "game.combat.ruleset.event.downDying": "{{actor}} goes down and is dying.",
   "game.combat.ruleset.event.drawn": "{{target}} is drawn toward {{actor}}, spending their reaction to go.",
   "game.combat.ruleset.event.drew": "{{actor}} takes {{item}} in hand.",
   "game.combat.ruleset.event.drewStowing": "{{actor}} takes {{item}} in hand, putting away {{stowed}}.",

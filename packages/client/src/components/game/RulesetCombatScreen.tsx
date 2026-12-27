@@ -482,7 +482,10 @@ export function RulesetFightEnd({
                     <b>{combatant.name}</b>
                     <span>
                       {rulesetStateWord(combatant, t) ||
-                        t("game.fight.hpOf", { hp: combatant.health.value, max: combatant.health.max })}
+                        t("game.combat.ruleset.status.health", {
+                          value: combatant.health.value,
+                          max: combatant.health.max,
+                        })}
                     </span>
                     {spent.length > 0 && (
                       <small>

@@ -1595,7 +1595,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   assert.equal(printed.get("concentration"), "Corwin loses hold of Bless.");
   assert.equal(printed.get("standard"), "Brenna helps Corwin.");
   assert.equal(printed.get("dying"), "Brenna passes a roll against death: 12 against 10. 2 passed, 1 failed.");
-  assert.equal(printed.get("down"), "Brenna drops to 0 HP and is dying.");
+  assert.equal(printed.get("down"), "Brenna goes down and is dying.");
   assert.equal(printed.get("defeated"), "Thorn Lurker is out of the fight.");
   assert.equal(printed.get("revived"), "Brenna is back up on 1.");
   assert.equal(printed.get("stabilized"), "Thorn Lurker stabilizes Brenna.");
@@ -3561,11 +3561,7 @@ function drawn(...rows: string[]): TacticalGrid {
   const lines = (definition: RulesetDefinition, told = falls) =>
     rulesetCombatLogLines(told, rulesetCombatNames(definition, viewOf(state), t), t).map((entry) => entry.text);
   assert.deepEqual(lines(rules), ["Brenna goes down, dying 1 of 4."]);
-  assert.deepEqual(
-    lines(fiveE, falls.slice(0, 1)),
-    ["Brenna drops to 0 HP and is dying."],
-    "5e's own line is as it was",
-  );
+  assert.deepEqual(lines(fiveE, falls.slice(0, 1)), ["Brenna goes down and is dying."], "5e's own line is as it was");
   assert.equal(said({ type: "down", actorId: "brenna", dying: false }), "Brenna goes down.");
 
   // Another ruleset's own words for the tracks.
@@ -3894,7 +3890,7 @@ function drawn(...rows: string[]): TacticalGrid {
     smash,
     damage,
     "A gains Unconscious.",
-    "A drops to 0 HP and is dying.",
+    "A goes down and is dying.",
     smashDown,
     damage,
     "A is hurt while down, which counts as 1 failed roll against death. 0 passed, 1 failed.",
@@ -3912,7 +3908,7 @@ function drawn(...rows: string[]): TacticalGrid {
     smash,
     damage,
     "A gains Unconscious.",
-    "A drops to 0 HP and is dying.",
+    "A goes down and is dying.",
     smashDown,
     damage,
     "A is hurt while down, which counts as 1 failed roll against death. 0 passed, 1 failed.",

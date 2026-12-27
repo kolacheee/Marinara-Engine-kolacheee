@@ -356,6 +356,10 @@ export class RulesetCyaProvider implements CyaProvider {
       foe.moves.forEach((move, at) => {
         const def = cya.actions.find((one) => one.id === move.action);
         if (!def || (move.times && (fighterData(unit).done?.[`move${at}`] ?? 0) >= move.times)) return;
+        // Nothing grows back while nothing is gone.
+        const { left } = fighterData(unit);
+        if (def.at === "self" && def.win?.every((one) => (one.step ?? 0) < 0) && (left ?? foe.health) === foe.health)
+          return;
         const made: RulesetCyaAction = {
           ...def,
           ...(move.text ? { text: move.text } : {}),
@@ -705,7 +709,9 @@ export class RulesetCyaProvider implements CyaProvider {
     const hits = open.filter((one) => one.group === "attack" && one.targets?.ids.length);
     const run = open.find((one) => one.id === "run");
     if (chase && run && (chase.side === unit.side || !hits.length)) return { action: "run" };
-    const moves = hits.length ? hits : open.filter((one) => /^move\d/u.test(one.id));
+    // A foe's moves on itself (growing back) are among what it does as its blows are.
+    const itself = foe ? open.filter((one) => offers.get(one.id)!.move && !one.targets) : [];
+    const moves = hits.length ? [...hits, ...itself] : open.filter((one) => /^move\d/u.test(one.id));
     if (moves.length) {
       const weight = (one: CyaAction) =>
         offers.get(one.id)!.move?.weight ?? Math.max(1, this.worth(unit, offers.get(one.id)!));
