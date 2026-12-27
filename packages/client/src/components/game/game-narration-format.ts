@@ -90,7 +90,13 @@ export function narrationHtml(content: string, boldDialogue = true): string {
     )
     .replace(/\[qte_result:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
-      const status = attrs.status === "fail" ? "Fail" : attrs.status === "success" ? "Success" : "Result";
+      const words: Record<string, string> = {
+        fail: "Fail",
+        success: "Success",
+        chosen: "In time",
+        late: "Time ran out",
+      };
+      const status = words[attrs.status ?? ""] ?? "Result";
       const modifier = attrs.modifier ? formatSignedNumber(attrs.modifier) : "";
       return commandBadge(
         "bg-amber-500/15 text-amber-700 dark:text-amber-200 ring-1 ring-amber-400/20",

@@ -139,13 +139,17 @@ export interface ParsedGmTags {
   readables: ReadableTag[];
 }
 
+/** Seconds it takes to read the actions and press one. Long ones ran out unread (Sonnet playtests, 2026-12-27). */
+const readingSeconds = (actions: readonly string[]) =>
+  Math.min(30, 3 + Math.ceil(actions.join(" ").split(/\s+/u).length / 2));
+
 function parseQteMatch(match: { actions: string; timer: string }): { actions: string[]; timer: number } | null {
   const actions = match.actions
     .split("|")
     .map((action) => action.trim().replace(/^["']|["']$/g, ""))
     .filter((action) => action.length > 0);
   const timer = parseInt(match.timer, 10);
-  return actions.length > 0 && !isNaN(timer) ? { actions, timer } : null;
+  return actions.length > 0 && !isNaN(timer) ? { actions, timer: Math.max(timer, readingSeconds(actions)) } : null;
 }
 
 /** Keep the legacy QTE grammar without retrying its body at every whitespace split or opener. */

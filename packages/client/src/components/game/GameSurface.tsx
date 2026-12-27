@@ -13090,20 +13090,25 @@ function GameSurfaceComponent({
 
   const handleQteSelect = useCallback(
     (action: string, timeRemaining: number) => {
+      // A ruleset rolls what they try on its own dice: quick fingers add nothing its rules know.
+      if (gameRuleset.status === "ok")
+        return void sendQteResult({ message: `*${action}* [qte_result: status="chosen"]`, label: action });
       const bonus = Math.min(5, Math.ceil(timeRemaining));
       void sendQteResult({
         message: `*${action}* [qte_result: status="success" modifier="+${bonus}"]`,
         label: localizeUi("multiplayer.guest.gameQteBonus", { action, bonus }),
       });
     },
-    [sendQteResult, localizeUi],
+    [sendQteResult, localizeUi, gameRuleset.status],
   );
 
   // Room polling replaces the turn sender. Keep the timer running across those refreshes.
   const handleQteTimeout = useStableCallback(() => {
     void sendQteResult({
-      message: '*hesitates too long* [qte_result: status="fail" modifier="-5"]',
-      label: localizeUi("multiplayer.guest.gameQteTimedOut"),
+      message: `*hesitates too long* [qte_result: status="${gameRuleset.status === "ok" ? "late" : 'fail" modifier="-5'}"]`,
+      label: localizeUi(
+        gameRuleset.status === "ok" ? "ui.game.gameqteoverlay.timeRanOut" : "multiplayer.guest.gameQteTimedOut",
+      ),
     });
   });
 

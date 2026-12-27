@@ -2529,7 +2529,7 @@ export function buildGmFormatReminder(
       ...(ctx.enableQuickTimeEvents === false
         ? []
         : [
-            `- [qte: action1|action2|action3, timer: 6s] - only as the final thing in the turn when the player must react to an immediate timed prompt or split-second action. Stop immediately after this tag: choosing an action commits the player's next turn.`,
+            `- [qte: action1|action2|action3, timer: 6s] - only as the final thing in the turn when the player must react to an immediate timed prompt or split-second action. Stop immediately after this tag: choosing an action commits the player's next turn.${ctx.ruleset ? ` Their answer only says what they try, so roll its check in your next reply. If their time ran out, they do nothing in that moment.` : ""}`,
           ]),
       ...(ctx.map?.type === "node"
         ? [

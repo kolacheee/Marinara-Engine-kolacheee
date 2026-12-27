@@ -19738,6 +19738,7 @@
   "ui.game.gameqteoverlay.closeQuickTimeEvent": "Close quick-time event",
   "ui.game.gameqteoverlay.quickReflexes": "Quick reflexes! +",
   "ui.game.gameqteoverlay.reactQuickly": "React quickly!",
+  "ui.game.gameqteoverlay.timeRanOut": "Time ran out",
   "ui.game.gamesessionhistory.characterCards": "Character Cards",
   "ui.game.gamesessionhistory.characterCardsJson": "Character Cards JSON",
   "ui.game.gamesessionhistory.characterMoments": "Character Moments",
