@@ -26,6 +26,8 @@ export interface CyaRulesetFoe {
   at?: string;
   /** What the story has in its hands, by name: fought with where the ruleset has such a weapon. */
   arms?: readonly string[];
+  /** What the story says they look like, for their figure. */
+  looks?: string;
 }
 
 /** A person of the ruleset with the weapons the story gives them, in place of the ones their kind usually has: a "guard" in
@@ -158,6 +160,7 @@ export function createRulesetCya(input: {
       run: "auto",
       helper: true,
       creature: as.id,
+      ...(one.looks ? { looks: one.looks } : {}),
       ...(zones[0] ? { at: zones[0].id } : {}),
       meters: [],
       marks: [],
@@ -183,6 +186,7 @@ export function createRulesetCya(input: {
       side: "foe",
       run: "auto",
       creature: foe.id,
+      ...(one.looks ? { looks: one.looks } : {}),
       ...(stands ? { at: stands } : {}),
       meters: [],
       marks: [],

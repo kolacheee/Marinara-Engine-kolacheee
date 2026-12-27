@@ -9974,14 +9974,29 @@ function GameSurfaceComponent({
       return sheet ? [[name, sheet]] : [];
     }),
   );
+  // A fight that keeps its own foes (Choose Your Action) names each and says what it was told of them as it draws them.
+  const tellFoe = useRef<(name: string, said: string) => FoeTelling>(() => ({}));
+  tellFoe.current = (name, said) => {
+    const end = messages.findIndex((message) => message.id === combatStartMessageId);
+    const story = toldStory.slice(0, end < 0 ? undefined : messages.slice(0, end + 1).filter(isTold).length);
+    const look = inColors(foeLook(name, story, said, everybody, [name]), name, said);
+    return { ...(look ? { look } : {}), ...(said ? { said } : {}) };
+  };
   const foeTelling = useMemo(() => {
+    const asked = new Map<string, FoeTelling>();
     const byName = new Map(JSON.parse(foeTellings) as Array<[string, FoeTelling]>);
     const sheets = new Map(JSON.parse(foeSheets) as Array<[string, string]>);
-    return (name: string): FoeTelling => {
+    return (name: string, said = ""): FoeTelling => {
+      if (!byName.has(name)) {
+        const key = `${name}|${said}`;
+        if (!asked.has(key)) asked.set(key, tellFoe.current(name, said));
+        return asked.get(key)!;
+      }
       const sheet = sheets.get(name);
       return { ...byName.get(name), ...(sheet ? { sheet } : {}) };
     };
-  }, [foeTellings, foeSheets]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new fight asks anew
+  }, [foeTellings, foeSheets, combatStartMessageId]);
   const combatUiActive = gameState === "combat" && ((!!combatParty && !!combatEnemies) || combatStyleActive);
   useLayoutEffect(
     () => (combatUiActive && overhaulActive ? holdRootFlag("data-mari-game-fight") : undefined),

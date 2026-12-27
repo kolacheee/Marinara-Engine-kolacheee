@@ -522,8 +522,9 @@ const under = (): Doc => ({
     seed: 3,
     definition,
     party: [{ id: "ada", name: "Ada", build: defaultRulesetSheetBuild(definition), live: undefined }],
-    foes: [{ kind: "thug", name: "Gray Coat", arms: ["knife"] }],
+    foes: [{ kind: "thug", name: "Gray Coat", arms: ["knife"], looks: "man of sixty, heavyset" }],
   })!;
+  assert.equal(state.units[1]!.looks, "man of sixty, heavyset", "drawn as the story has them");
   assert.equal(fighterData(state.units[1]!).foe!.moves[0]!.label, "Knife");
 }
 

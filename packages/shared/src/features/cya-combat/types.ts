@@ -28,6 +28,8 @@ export interface CyaUnit {
   /** The party card it plays, or the bestiary creature it is. */
   card?: string;
   creature?: string;
+  /** What somebody without a card looks like, in a few words. */
+  looks?: string;
   /** Somebody of the story who fights at the party's side without a sheet: they act by themselves, and with everybody
    *  of the party out of it the fight is over, whether they still stand or not. */
   helper?: true;

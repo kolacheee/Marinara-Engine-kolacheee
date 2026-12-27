@@ -8,6 +8,7 @@ import { useSettingWords } from "../../hooks/use-setting-words";
 import { defaultPartySpriteArt } from "../../lib/party-sprite-member";
 import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { isAnyLayerOpen } from "../../lib/layer-stack";
+import { foeWords } from "../../lib/told-look";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
@@ -48,7 +49,9 @@ export function FightPortrait({
   const reserveSheet = useReserveSheet();
   const kit = usePartySpriteKit();
   const sprite = resolveSpriteKind(combatant.sprite);
-  const foe = combatant.side === "enemy" && sprite.kind !== "url";
+  // Somebody of the story at the party's side has no card and no seat: they are drawn from what is told of them too.
+  const foe =
+    (combatant.side === "enemy" || (seat === undefined && !!foeWords(combatant.sprite))) && sprite.kind !== "url";
   const figure =
     foe &&
     foeFigure(
@@ -93,7 +96,7 @@ export function FightPortrait({
             creature: (figure && figure.creature.id) || null,
             size: (figure && figure.creature.size) || null,
             pictureless: true,
-            ...telling(combatant.name),
+            ...telling(combatant.name, foeWords(combatant.sprite)),
           }}
           fallback={plain}
         />

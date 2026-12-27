@@ -49,6 +49,7 @@ const asCombatant = (unit: Unit): Combatant => ({
   id: unit.card ?? unit.id,
   name: unit.name,
   side: unit.side === "foe" ? "enemy" : "player",
+  ...(unit.looks || unit.helper ? { sprite: unit.looks ?? unit.name } : {}),
   hp: unit.out ? 0 : 1,
   maxHp: 1,
   attack: 0,
@@ -193,7 +194,7 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
       <header className="gm-cya-top">
         <FightOrder
           order={order}
-          party={fight.units.filter((unit) => unit.side === "party").map(asCombatant)}
+          party={fight.units.filter((unit) => unit.side === "party" && !unit.helper).map(asCombatant)}
           label={t("game.cya.order")}
         />
         <span className="gm-cya-round">{t("game.cya.round", { round: fight.round })}</span>
@@ -290,7 +291,7 @@ function CyaSide({
           key={unit.id}
           className={cn("gm-cya-card", unit.out && "is-out", fight.turn?.unit === unit.id && "is-acting")}
         >
-          <FightPortrait combatant={asCombatant(unit)} seat={side === "party" ? seat : undefined} />
+          <FightPortrait combatant={asCombatant(unit)} seat={side === "party" && !unit.helper ? seat : undefined} />
           <div>
             <h3>{unit.name}</h3>
             {unit.at && zones.size > 1 && zones.has(unit.at) ? <small>{text(zones.get(unit.at)!)}</small> : null}

@@ -39,7 +39,7 @@ export interface FoeTelling {
   /** What the fight itself was told they look like, for a creature nobody has in a book. */
   said?: string;
 }
-export const FoeTellingContext = createContext<(name: string) => FoeTelling>(() => ({}));
+export const FoeTellingContext = createContext<(name: string, said?: string) => FoeTelling>(() => ({}));
 export const useFoeTelling = () => useContext(FoeTellingContext);
 const ReserveSheetContext = createContext<(name: string) => string | undefined>(() => undefined);
 /** Somebody in reserve is the same person when they speak or stand in the journal. */

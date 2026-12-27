@@ -14,6 +14,10 @@ import type { ChatMessage } from "../llm/base-provider.js";
 const FOES_MAX = 8;
 const ALLIES_MAX = 3;
 const said = z.string().trim().min(1).max(80);
+const looks = z.string().trim().min(3).max(160).optional().catch(undefined);
+/** (Sonnet GURPS playtest, 2026-12-26: a heavyset sergeant of sixty was drawn young and slim, a man as a woman.) */
+const LOOKS =
+  '"looks": what they look like as the story has it, in a dozen words beginning with man, woman or creature: "man of sixty, heavyset, gray hair, police uniform"';
 const castSchema = z.object({
   foes: z
     .array(
@@ -22,11 +26,12 @@ const castSchema = z.object({
         name: said.optional(),
         place: z.number().optional(),
         armed: z.array(said).max(3).optional().catch(undefined),
+        looks,
       }),
     )
     .min(1),
   allies: z
-    .array(z.object({ kind: z.string(), name: said, armed: z.array(said).max(3).optional().catch(undefined) }))
+    .array(z.object({ kind: z.string(), name: said, armed: z.array(said).max(3).optional().catch(undefined), looks }))
     .optional()
     .catch(undefined),
   scene: z.string().trim().max(400).optional().catch(undefined),
@@ -104,10 +109,10 @@ export function cyaCastPrompt(
               `Its foes are settled: ${settled.map((one) => one.name ?? one.kind).join(", ")}. Leave "foes" as [{"kind":"${settled[0]!.kind}"}].`,
             ]
           : [
-              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ', "armed": what the story puts in their hands ("snub-nosed revolver"), only if it says so' : ""}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
+              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ', "armed": what the story puts in their hands ("snub-nosed revolver"), only if it says so' : ""}, ${LOOKS}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
             ]),
         `Kinds:\n${kinds.join("\n")}`,
-        `"allies": whoever else of the story fights at the party's side right now, at most ${ALLIES_MAX}: {"kind": an id from the list, "name": what the story calls them${cya.weapons ? ', "armed": as above' : ""}}. Never one of the party, never one of the foes, and nobody who only watches, hides or has gone. Usually there is nobody: leave it out then.`,
+        `"allies": whoever else of the story fights at the party's side right now, at most ${ALLIES_MAX}: {"kind": an id from the list, "name": what the story calls them${cya.weapons ? ', "armed": as above' : ""}, "looks": as above}. Never one of the party, never one of the foes, and nobody who only watches, hides or has gone. Usually there is nobody: leave it out then.`,
         `"scene": where it happens, in one sentence.`,
         ...(zones ? [`${zones}.`] : []),
         `"openings": up to four things of the place that could be used in the fight: {"label": two to five words, "kind": one of ${CYA_PLACE_OPENINGS.join(", ")}${zones ? ', "place": the number of its spot' : ""}, "hidden": true if nobody has noticed it yet}. Only what the story has or what must be there.`,
@@ -147,7 +152,7 @@ export function readCyaCast(
     cya.zones && place && place >= 1 && place <= (places?.length ?? 0) ? `zone${Math.round(place)}` : undefined;
   const foes = settled?.length
     ? [...settled]
-    : read.data.foes.slice(0, FOES_MAX).flatMap(({ kind, name, place, armed }) => {
+    : read.data.foes.slice(0, FOES_MAX).flatMap(({ kind, name, place, armed, looks }) => {
         const found = kindOf(kind);
         return found
           ? [
@@ -156,17 +161,18 @@ export function readCyaCast(
                 ...(name ? { name } : {}),
                 ...(zone(place) ? { at: zone(place)! } : {}),
                 ...(armed?.length ? { arms: armed } : {}),
+                ...(looks ? { looks } : {}),
               },
             ]
           : [];
       });
   if (!foes.length) return null;
   for (const foe of foes) if (foe.name) taken.add(foe.name.toLowerCase());
-  const allies = (read.data.allies ?? []).flatMap(({ kind, name, armed }) => {
+  const allies = (read.data.allies ?? []).flatMap(({ kind, name, armed, looks }) => {
     const found = kindOf(kind);
     if (!found || taken.has(name.toLowerCase())) return [];
     taken.add(name.toLowerCase());
-    return [{ kind: found.id, name, ...(armed?.length ? { arms: armed } : {}) }];
+    return [{ kind: found.id, name, ...(armed?.length ? { arms: armed } : {}), ...(looks ? { looks } : {}) }];
   });
   return {
     foes,
