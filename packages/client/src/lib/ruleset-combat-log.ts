@@ -1822,7 +1822,9 @@ export function rulesetCombatEventLine(
       return key("declares", { actor, plan: rulesetDeclaredText(event.parts, names.combatant) });
     }
     case "declaredLost":
-      return key("declaredLost", { actor: names.combatant(event.actorId), label: event.label });
+      return event.targetId
+        ? key("declaredGone", { actor: names.combatant(event.actorId), target: names.combatant(event.targetId) })
+        : key("declaredLost", { actor: names.combatant(event.actorId), label: event.label });
     case "aborted":
       return key("aborted", {
         actor: names.combatant(event.actorId),

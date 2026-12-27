@@ -5472,6 +5472,7 @@
   "game.combat.ruleset.event.damageWound": "The wound counts {{times}} times: {{through}} became {{dealt}}.",
   "game.combat.ruleset.event.daze": "{{target}} is dazed: {{damage}} damage exceeds {{over}}. Their next turn is skipped.",
   "game.combat.ruleset.event.deathBurst": "As {{actor}} dies, {{label}}.",
+  "game.combat.ruleset.event.declaredGone": "{{target}} is already out of the fight, so {{actor}} chooses another action.",
   "game.combat.ruleset.event.declaredLost": "{{actor}} can no longer use {{label}}, so {{actor}} chooses another action.",
   "game.combat.ruleset.event.declares": "{{actor}} will use: {{plan}}.",
   "game.combat.ruleset.event.declaresNothing": "{{actor}} declares no action this round.",

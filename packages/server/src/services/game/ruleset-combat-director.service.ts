@@ -11369,7 +11369,9 @@ function playDeclared(
     if (gone || applyChoice(definition, state, fight, choice).refused) {
       delete fight.declares!.made[actorId];
       if (rulesetCombatOptions(definition, fight.encounter, actorId).some((option) => option.kind !== "end-turn"))
-        record(fight, [{ type: "declaredLost", actorId, label: part?.label ?? "" }]);
+        record(fight, [
+          { type: "declaredLost", actorId, label: part?.label ?? "", ...(gone ? { targetId: targets[0]!.id } : {}) },
+        ]);
       return false;
     }
   }

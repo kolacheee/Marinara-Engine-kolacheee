@@ -1040,7 +1040,7 @@ const USUAL_DEFENSE = 12;
 export function rulesetStoryAttack(
   ruleset: SkillCheckRulesetContext,
   request: SkillCheckRequest,
-): { ruleset: SkillCheckRulesetContext; request: SkillCheckRequest } {
+): { ruleset: SkillCheckRulesetContext; request: SkillCheckRequest; atDefense?: true } {
   const { definition } = ruleset;
   const dice = rulesetAttackDice(definition);
   if (!dice || request.opposed) return { ruleset, request };
@@ -1051,9 +1051,10 @@ export function rulesetStoryAttack(
   const defense = ruleset.foeDefense ?? USUAL_DEFENSE;
   if (dice === "under") return { ruleset, request: request.dc === undefined ? { ...request, dc: 0 } : request };
   if (definition.resolution.kind === "dice-sum")
-    return { ruleset, request: request.dc === undefined ? { ...request, dc: defense } : request };
+    return { ruleset, request: request.dc === undefined ? { ...request, dc: defense } : request, atDefense: true };
   const thrown = definition.combat!.attackRoll!.dice!;
   return {
+    atDefense: true,
     ruleset: {
       ...ruleset,
       definition: {
@@ -2573,7 +2574,19 @@ export function resolveSkillCheckWithContext(
 ): SkillCheckResult {
   if (context.ruleset) {
     const told = rulesetStoryAttack(context.ruleset, request);
-    return resolveRulesetCheckAndSheet(told.ruleset, told.request, rollD20, onSpend, issued);
+    const result = resolveRulesetCheckAndSheet(told.ruleset, told.request, rollD20, onSpend, issued);
+    // Its number is the target's armor and no difficulty ("DC 14" on the card of a sword's blow: Sonnet D&D playtest,
+    // 2026-12-27).
+    const { combat, sheet } = context.ruleset.definition;
+    const armor = combat?.defense;
+    const named =
+      armor && "derived" in armor
+        ? sheet.derived.find((one) => one.id === armor.derived)
+        : armor && "field" in armor
+          ? sheet.fields.find((one) => one.id === armor.field)
+          : undefined;
+    const label = told.atDefense && named?.label;
+    return label ? { ...result, dcLabel: label.slice(0, 40) } : result;
   }
   const namedRoomCheck = !!context.roomCharacters && !!request.who;
   if (namedRoomCheck) {

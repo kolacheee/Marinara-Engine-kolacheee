@@ -701,6 +701,8 @@ export interface SkillCheckResult {
    *  many dice a push threw again. `pushed` is set, 0 included, on every pushed roll. */
   groups?: { label: string; dice: number; banes?: number }[];
   pushed?: number;
+  /** What the number to reach is, where it is no difficulty: "Armor Class" for an attack told in the story. */
+  dcLabel?: string;
   /** Somebody rolled against it (1.885): who, with what and how good at it, as asked, and what they rolled. */
   opposed?: { said: string; got: string };
   /** Narrative dice (1.141): net symbols, die ids beside their 1-based rolls, and the face symbols

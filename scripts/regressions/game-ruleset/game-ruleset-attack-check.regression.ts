@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
+  parseSkillCheckTagBody,
   rulesetSheetBuildSchema,
+  serializeResolvedSkillCheckTag,
 } from "../../../packages/shared/src/index.js";
 import { fiveEText } from "../fixtures/ruleset-harness.js";
 
@@ -162,3 +164,11 @@ assert.match(JSON.stringify(arm), /The blade bites/u);
 assert.doesNotMatch(JSON.stringify(arm), /The blade slips/u);
 console.log("attack checks: ok");
 process.exit(0);
+
+// Its number is the target's armor, which the record says: "DC 14" stood on the card of a sword's blow.
+{
+  const armor = definition.sheet.fields.find((one) => one.id === "ac")!.label;
+  const kept = serializeResolvedSkillCheckTag(shoot({ dc: 14 }, 9));
+  assert.match(kept, new RegExp(`dcLabel="${armor}"`, "u"));
+  assert.equal(parseSkillCheckTagBody(kept.slice(13, -1))?.resolvedResult?.dcLabel, armor);
+}

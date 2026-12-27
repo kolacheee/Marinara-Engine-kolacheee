@@ -12,6 +12,7 @@ import { DoorOpen, Footprints, ShoppingBag, Skull, Sparkles, Users, X } from "lu
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { toast } from "sonner";
 import { useGameMenuStore } from "../../stores/game-menu.store";
+import { useGameModeStore } from "../../stores/game-mode.store";
 import { GamePicks, GamePlaces } from "./GameHud";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
@@ -421,6 +422,8 @@ export function WorldOverworld({
   }, [scene3d, homeAt, roamAt?.x, roamAt?.y, refused]);
   // ── Free roaming (3D): WASD steps sent to the Engine in batches, one at a time ──
   const canRoam = kit.scale !== "sector";
+  // Nobody fishes in the middle of a fight told in the story.
+  const fighting = useGameModeStore((state) => state.gameState === "combat");
   const roamOptions = useMemo(() => {
     if (!canRoam) return null;
     const grid = worldRoamGrid(game);
@@ -1128,7 +1131,7 @@ export function WorldOverworld({
           roam={roamOptions}
           onRoam={onRoam}
           nodes={mapNodes}
-          onGather={canRoam ? onGather : undefined}
+          onGather={canRoam && !fighting ? onGather : undefined}
           hidden={overworld?.hidden}
           ruined={overworld?.ruined}
           towns={overworld?.towns}

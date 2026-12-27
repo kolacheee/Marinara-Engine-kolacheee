@@ -913,6 +913,7 @@ export function parseSkillCheckTagBody(
     pushedCount <= rolls.length
       ? { pushed: pushedCount }
       : {}),
+    ...(values.get("dclabel")?.trim() ? { dcLabel: values.get("dclabel")!.trim().slice(0, 40) } : {}),
     ...(opposed && values.get("opposedgot")?.trim()
       ? { opposed: { said: opposed, got: values.get("opposedgot")!.trim().slice(0, 80) } }
       : {}),

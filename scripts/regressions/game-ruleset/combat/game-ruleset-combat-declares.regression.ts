@@ -133,7 +133,9 @@ try {
     assert.equal(rulesetCombatant(state.rulesetFight!.encounter, "foe0")!.defeated, true);
     for (let turn = 0; turn < 3 && rulesetDirectorStage(state) !== "action"; turn += 1)
       assert.ok(send(state, { type: "continue" }).ok);
-    assert.deepEqual(said(state, "declaredLost"), [{ type: "declaredLost", actorId: "slow", label: "Claw" }]);
+    assert.deepEqual(said(state, "declaredLost"), [
+      { type: "declaredLost", actorId: "slow", label: "Claw", targetId: "foe0" },
+    ]);
     assert.equal(view(state).actorId, "slow");
     assert.equal(view(state).declaring, undefined);
     claw(state, "foe1");

@@ -79,7 +79,8 @@ export function AnimatedSkillCheckResult({
                     : "ui.dice.animatedskillcheckresult.againstAtLeast",
                   { target: result.dc },
                 )
-              : localizeUi(
+              : (result.dcLabel ??
+                localizeUi(
                   result.symbols
                     ? "ui.dice.animatedskillcheckresult.difficultyDice"
                     : result.resolution === "successes"
@@ -87,7 +88,7 @@ export function AnimatedSkillCheckResult({
                       : result.faces
                         ? "ui.dice.animatedskillcheckresult.against"
                         : "ui.dice.animatedskillcheckresult.dc",
-                )}{" "}
+                ))}{" "}
           {atLeast || result.against ? "" : result.dc}
           {eachDie}
           {rollMode}

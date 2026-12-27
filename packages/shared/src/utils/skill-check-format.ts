@@ -111,7 +111,7 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
       ? `at most ${result.dc}`
       : result.resolution === "successes"
         ? `${result.dc} ${result.dc === 1 ? "success" : "successes"} needed`
-        : `DC ${result.dc}`;
+        : `${result.dcLabel ?? "DC"} ${result.dc}`;
   // Two named dice (1.821), said only where the record carries them.
   const duality = result.duality
     ? result.duality === "tie"
@@ -292,6 +292,8 @@ export interface SkillCheckTagExtras {
   /** `opposed="Night watchman: Perception 3"` (1.885), the ask; with `opposedGot="14"`, the record. */
   opposed?: string;
   opposedGot?: string;
+  /** `dcLabel="Armor Class"`, on the record of an attack: what its number is. */
+  dcLabel?: string;
 }
 
 /** A name in `from=`: no brackets, which would end the tag, and no semicolons, which part the names. */
@@ -412,6 +414,7 @@ function serializeSkillCheckExtras(extras: SkillCheckTagExtras | undefined): str
   }
   if (extras.pushed != null && Number.isInteger(extras.pushed) && extras.pushed >= 0)
     parts.push(`pushed="${extras.pushed}"`);
+  if (extras.dcLabel) parts.push(`dcLabel="${fromSaid(extras.dcLabel).slice(0, 40)}"`);
   if (extras.opposed) parts.push(`opposed="${fromSaid(extras.opposed)}"`);
   if (extras.opposed && extras.opposedGot) parts.push(`opposedGot="${fromSaid(extras.opposedGot)}"`);
   if (extras.plot) parts.push(`plot="true"`);
@@ -518,6 +521,7 @@ export function serializeResolvedSkillCheckTag(result: SkillCheckResult, extras?
       : {}),
     ...(result.groups?.length ? { groups: result.groups } : {}),
     ...(result.pushed !== undefined ? { pushed: result.pushed } : {}),
+    ...(result.dcLabel ? { dcLabel: result.dcLabel } : {}),
     ...(result.opposed ? { opposed: result.opposed.said, opposedGot: result.opposed.got } : {}),
     ...(result.dark
       ? {
