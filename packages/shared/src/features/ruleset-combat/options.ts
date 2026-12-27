@@ -3377,6 +3377,30 @@ export function rulesetUsesKey(action: RulesetCombatAction): string {
   return action.usesKey ?? action.id;
 }
 
+/** What an action on its own user may say beside the conditions it puts on. */
+const ONLY_CONDITIONS = new Set(
+  "id,ability,kind,label,budget,targets,use,saveDifficulty,applies,free,catalog,entry,filters,fromRow,components,cost,notes,summary".split(
+    ",",
+  ),
+);
+/** Rounds a condition must still have for putting it on again to be a waste. */
+const STILL_LASTS = 10;
+/** Whether an action only puts on its user what already holds them for long: a werewolf in war form was offered the shift
+ *  into it again, for another Rage (Sonnet Werewolf playtest, 2026-12-27). */
+const addsNothing = (actor: RulesetCombatant, action: RulesetCombatAction) =>
+  action.kind === "ability" &&
+  action.targets?.side === "self" &&
+  !!action.applies?.length &&
+  Object.keys(action).every((key) => ONLY_CONDITIONS.has(key)) &&
+  action.applies.every(
+    ({ condition }) =>
+      typeof condition === "string" &&
+      actor.tracked.some(
+        (one) =>
+          one.condition === condition && one.duplicatesLeft === undefined && (one.rounds ?? Infinity) > STILL_LASTS,
+      ),
+  );
+
 /** Whether its holder's sheet, as it stands, allows the action (1.166). A holder without a sheet, or
  *  a caller without the ruleset, has nothing to read, so nothing holds it back. */
 export function rulesetActionUsable(
@@ -3646,6 +3670,7 @@ export function rulesetActionAvailable(
   // Kept up only while what it put on is still on somebody (1.431).
   if (action.sustain && state && !state.combatants.some((one) => rulesetSustainedOn(actor, action.sustain!.of, one)))
     return false;
+  if (addsNothing(actor, action)) return false;
   // Given by a condition, only while its user holds it (1.236).
   if (action.whileHolds) {
     const held = definition

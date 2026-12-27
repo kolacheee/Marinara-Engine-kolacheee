@@ -1185,7 +1185,9 @@ function formatSkillCheckLogContent(
   const extra = parseMessageExtraRecord(message.extra);
   const diceRolls = readDiceRollResults(extra.diceRollResults ?? extra.diceRollResult);
 
-  const formatResult = (result: SkillCheckResult): string => formatSkillCheckResultSummary(result);
+  // Whose roll it is, where the check says: two heroes' attacks in one reply read as one's.
+  const formatResult = (result: SkillCheckResult): string =>
+    `${result.who ? `${result.who}: ` : ""}${formatSkillCheckResultSummary(result)}`;
 
   const checkSegments: NarrationSegment[] = skillChecks.map((skillCheck, index) => {
     const result = skillCheck.resolvedResult;

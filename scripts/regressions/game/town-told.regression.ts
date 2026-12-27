@@ -204,6 +204,9 @@ assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"
   }
   assert.equal(isTaggedBuilding("The mill by the river", ["Vellacourt"]), true);
   assert.equal(isToldOutside({ ...ruin, place: "The Ruined Chapel" }), true);
+  // (Sonnet D&D playtest, 2026-12-27: the caravan road stayed on the screen)
+  assert.equal(isToldOutside({ ...ruin, place: "The forest north of the road" }), true);
+  assert.equal(isToldOutside({ ...ruin, place: "The house north of the forest" }), false);
   assert.equal(isToldOutside(townTold("The trees close over the path.", "I walk into the forest.")), true);
   assert.equal(isToldOutside(townTold("The water is brown.", "I walk down to the river.")), false);
   assert.equal(isToldOutside(townTold("Smoke and song.", "I go into the tavern.")), false);

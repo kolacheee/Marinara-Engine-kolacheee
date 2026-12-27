@@ -90,6 +90,27 @@ const honed = harm(["honed"]);
 assert.equal(honed.dice, plain.dice + 2, "two more dice are thrown");
 assert.equal(honed.flat, plain.flat, "and nothing is certain");
 assert.ok(honed.forecast > plain.forecast && honed.forecast < plain.forecast + 2);
+// Changing shape is no longer offered to whoever is in it for long.
+{
+  const state = fight([]);
+  const ada = state.combatants.find((one) => one.id === "ada")!;
+  const spade = ada.actions.find((one) => one.label === "Spade")!;
+  ada.actions.push({
+    id: "shift",
+    kind: "ability",
+    label: "Shift",
+    budget: spade.budget,
+    targets: { side: "self", count: 1 },
+    applies: [{ condition: "wolfshape", duration: { rounds: 100 } }],
+  });
+  const offered = () => rulesetCombatOptions(definition, state, "ada").some((one) => one.label === "Shift");
+  assert.ok(offered());
+  const held = { condition: "wolfshape", rounds: 100, sourceId: "ada" };
+  ada.tracked.push(held as never);
+  assert.equal(offered(), false);
+  held.rounds = 2;
+  assert.ok(offered(), "nearly over, it can be put on again");
+}
 assert.match(getCapabilityPackageInstallIssue(manifest(903) as never, doc) ?? "", /1\.904 or newer/);
 assert.equal(getCapabilityPackageInstallIssue(manifest(904) as never, doc), null);
 console.log("form attacks: ok");

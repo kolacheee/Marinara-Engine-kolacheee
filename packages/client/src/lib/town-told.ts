@@ -121,7 +121,7 @@ const itself = (name: string) =>
     .trim()
     .split(/,\s/u)[0]!
     .replace(
-      /(\S)\s+(?:behind|beside|below|under|above|outside|near|opposite|next to|in front of|across from|off|by the)\s.+$/iu,
+      /(\S)\s+(?:behind|beside|below|under|above|outside|near|opposite|next to|in front of|across from|off|by the|(?:just |due )?(?:north|south|east|west|north-?east|north-?west|south-?east|south-?west) of)\s.+$/iu,
       "$1",
     );
 /** Streets, squares and bridges whose own word stands first, as in Italy, France and Spain. */
@@ -244,12 +244,13 @@ const isElsewhere = (name: string) =>
     /\b(?:town|city|village|outskirts|station)$/iu.test(name));
 
 const OPEN_LAND =
-  /\b(?:steppes?|(?:south|north|east|west|coast|mountain|forest|caravan|pilgrim|old|open|trade) ?road|highway|roadside|trail|crossroads|wilds?|wilderness|wastes?|wasteland|forest|woods?|lake|lakeshore|river|ford|hills?|foothills|mountains?|pass|plains?|prairie|desert|dunes|marsh(?:es)?|swamp|bog|moors?|cliffs?|valley|canyon|ravine|gorge|glacier|tundra|jungle|campsite|clearing|countryside|badlands|salt flats?|scrub|scrubland|brush|bush|outback)$/iu;
+  /\b(?:steppes?|(?:south|north|east|west|coast|mountain|forest|caravan|pilgrim|old|open|trade) ?road|highway|roadside|trail|crossroads|wilds?|wilderness|wastes?|wasteland|forest(?: edge)?|tree ?line|woods?|lake|lakeshore|river|ford|hills?|foothills|mountains?|pass|plains?|prairie|desert|dunes|marsh(?:es)?|swamp|bog|moors?|cliffs?|valley|canyon|ravine|gorge|glacier|tundra|jungle|campsite|clearing|countryside|badlands|salt flats?|scrub|scrubland|brush|bush|outback)$/iu;
 /** Whether a reply's tag leaves the party out in the land, with no town round it. (Sonnet post-apocalyptic playtest,
  *  2026-12-25: out on the steppe the screen still showed the town's streets.) */
 export const isToldOutside = (told: TownTold) =>
   told.place
-    ? !told.size && (OPEN_LAND.test(told.place) || LONE_RUIN.test(told.place) || OUT_THERE.test(itself(told.place)))
+    ? !told.size &&
+      (OPEN_LAND.test(itself(told.place)) || LONE_RUIN.test(told.place) || OUT_THERE.test(itself(told.place)))
     : // Or the player said they go there and the reply tags no place ("I walk into the forest": Sonnet Trophy Dark
       // playtest, 2026-12-27, told among the trees with the market on the screen).
       told.leaving && told.toward.some((name) => FAR_OUT.test(name) || LONE_RUIN.test(name));

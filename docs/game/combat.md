@@ -1,6 +1,6 @@
 # Game Mode: Combat
 
-Combat in Game Mode comes in three kinds: **Turn-Based** menu battles, **Tactical** grid battles and **Narrated** battles, which the Game Master narrates in the story with no battle screen. You choose between them with **Combat** under **World** on the **New game** setup page. To change it later, open **Chat settings**, expand **Combat style** and pick a **Battle system**. A ruleset that runs its own fights can limit the choices. In a Narrated battle, the GM decides everything. See [Narrated battles](#narrated-battles).
+Combat in Game Mode comes in four types: **Turn-Based** menu battles, **Tactical** grid battles, **Choose Your Action** battles, where each round is one important choice, and **Narrated** battles, which the Game Master narrates in the story with no battle screen. You choose between them with **Combat** under **World** on the **New game** setup page. To change it later, open **Chat settings**, expand **Combat style** and pick a **Battle system**. A ruleset that runs its own fights can limit the choices. In a Narrated battle, the GM decides everything. See [Narrated battles](#narrated-battles).
 
 ## Which combat is this?
 
@@ -16,7 +16,7 @@ A ruleset that uses its character sheet in Marinara's own battles keeps the comb
 
 ## Choose a battle system
 
-You choose between Turn-Based, Tactical and Narrated with **Combat Preference** on the setup wizard's **World** step. To change it later, open **Chat Settings**, expand **Combat Style** and pick a **Battle system**. A ruleset that runs its own fights can limit the choices. In a Narrated battle, the GM decides everything. See [Narrated battles](#narrated-battles).
+You choose between Turn-Based, Tactical, Choose Your Action and Narrated with **Combat Preference** on the setup wizard's **World** step. To change it later, open **Chat Settings**, expand **Combat Style** and pick a **Battle system**. A ruleset that runs its own fights can limit the choices. In a Narrated battle, the GM decides everything. See [Narrated battles](#narrated-battles).
 
 ## Starting an encounter
 
@@ -85,6 +85,12 @@ If the board shows **Resolving…**, wait a moment. **Restart** restarts the bat
 
 Who acts when depends on **Turn order**. See [Turn order](#turn-order). Boards and terrain rules are in [Tactical battles and terrain](#tactical-battles-and-terrain).
 
+## Choose Your Action battles
+
+A Choose Your Action battle has a battle screen but no board. On your character's turn you choose one action and who it is aimed at. The screen shows the odds and what the action costs. The target may answer it, for example by dodging or fighting back, and the game rolls the dice and says what happens. It suits stories where a fight is short and every choice matters.
+
+This type appears only when the game can play it: in a game on a ruleset with rules for it, or in a game on Marinara's own MRPG classes.
+
 ## Narrated battles
 
 Choose **Narrated** to write your way through a fight instead of playing it on a battle screen. The GM starts and ends the fight in the story. You keep writing in the same input box: say what your character does, and the GM narrates what happens and decides the outcome. If your game has music, battle music plays during the fight.
@@ -97,7 +103,7 @@ A Narrated battle leaves out everything that belongs to the battle screen:
 - **Numbers.** There are no health bars, action menu, board or combat log, and Marinara rolls nothing for the fight.
 - **Battle narration** and **Turn order**. Both settings are hidden while Narrated is chosen, and so are the boss and companion options on the **New game** page.
 - **Rewards.** Marinara drops no loot and pays no experience, so characters on MRPG classes do not gain levels from these fights. The GM can still give items in the story.
-- **A ruleset's own fights.** If the ruleset resolves its own fights, the GM decides those fights instead. The ruleset's sheets and checks work as before.
+- **A ruleset's own fights.** If the ruleset resolves its own fights, the GM decides those fights instead. The ruleset's sheets and checks work as before, and Marinara tells the GM what the enemies are likely to do and how their dice fall.
 
 If the battle music keeps playing after a fight, the GM has not ended the fight yet. Write what ends the fight, for example "The last bandit runs, and we catch our breath."
 
