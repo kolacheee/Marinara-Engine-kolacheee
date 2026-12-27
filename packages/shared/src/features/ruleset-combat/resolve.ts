@@ -11403,6 +11403,11 @@ function resolveContest(
     clearDyingTracks(ctx, target, "stabilized", actor.id);
     ctx.events.push({ type: "stabilized", targetId: target.id, sourceId: actor.id });
   }
+  // Scared off by what a player described: it runs, as one whose morale broke does.
+  if (result.routs && !target.routed && rulesetCanBeScared(ctx.definition, ctx.state, target)) {
+    target.routed = true;
+    ctx.events.push({ type: "morale", actorId: target.id, trigger: "scared", outcome: "flee" });
+  }
   // Whom it hurt, for the moment that asks about it.
   return result.damage && contestDamage(ctx, actor, action, target, result.damage) > 0 ? target : undefined;
 }
@@ -21718,6 +21723,29 @@ function moraleTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean
     return true;
   }
   return false;
+}
+
+/**
+ * Whether a shot in the air or a roar could put this foe to flight: an animal, one hurt below half, or one with half
+ * its side down. A boss, a fanatic and a mindless thing stay, and so does whoever is fresh and in good company, so
+ * that no single roll takes them out of the fight.
+ */
+export function rulesetCanBeScared(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  target: RulesetCombatant,
+): boolean {
+  if (!target.block || target.side === "party" || target.steadfast || target.object || target.calledBy !== undefined)
+    return false;
+  if (!definition.combat || !rulesetCombatStanding(target)) return false;
+  const mind = rulesetCombatantMind(definition, target) ?? "tactical";
+  const temperament = target.temperament ?? rulesetCombatantBehavior(definition, target)?.temperament;
+  if (mind === "mindless" || temperament === "fanatical" || temperament === "mindless") return false;
+  if (mind === "instinct") return true;
+  const health = rulesetCombatHealth(definition, definition.combat, target);
+  if (health.value * 2 < health.max) return true;
+  const side = state.combatants.filter((one) => one.side === target.side && one.calledBy === undefined && !one.object);
+  return side.length > 1 && side.filter((one) => one.down || one.defeated).length * 2 >= side.length;
 }
 
 /** Whether a combatant fills a cell on the board's edge, or there is no board to cross (1.762). */

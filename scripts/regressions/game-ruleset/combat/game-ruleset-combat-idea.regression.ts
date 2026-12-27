@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   createRulesetEncounter,
   RULESET_IDEA_ID,
+  rulesetCanBeScared,
   rulesetCombatOptions,
   rulesetIdeaAction,
   rulesetIdeaParts,
@@ -97,6 +98,67 @@ assert.equal(trip.kind, "attack");
 assert.equal(trip.toHit, own.toHit! - 2);
 assert.deepEqual(trip.applies, [{ condition: "prone", duration: { rounds: 1 } }]);
 assert.equal(rulesetIdeaAction(definition, unchecked, { label: "Shout" }, `${RULESET_IDEA_ID}1`), null);
+
+// With checks as well, one done with a weapon is that weapon's blow, at its own odds and reach (a GURPS playtest,
+// 2026-12-27: two braced shots became a wrestling match nobody was near enough for).
+const aimed = makes({ label: "Fire a braced shot", attack: own.id, attacker: check!.id, defender: check!.id })!;
+assert.deepEqual([aimed.kind, aimed.toHit, aimed.applies], ["attack", own.toHit, own.applies]);
+
+// Help for a friend: only who needs it is offered, and only what helps them is made.
+const aided = createRulesetEncounter({
+  definition,
+  seed: 4,
+  roller: () => 10,
+  combatants: [
+    { id: "brenna", name: "Brenna", side: "party", build },
+    { id: "tam", name: "Tam", side: "party", build },
+    { id: "guard", name: "Guard", side: "enemy", build },
+  ],
+});
+const helper = aided.combatants.find((one) => one.id === "brenna")!;
+const tam = aided.combatants.find((one) => one.id === "tam")!;
+assert.deepEqual(rulesetIdeaParts(definition, helper, aided).friends, []);
+tam.dying = true;
+tam.tracked.push({ condition: "prone" } as never);
+assert.deepEqual(rulesetIdeaParts(definition, helper, aided).friends, [
+  { name: "Tam", dying: true, conditions: ["prone"] },
+]);
+const bind = rulesetIdeaAction(definition, helper, { label: "Bind the wound", help: "steady" }, "idea:1")!;
+assert.deepEqual([bind.targets.side, bind.stabilizes ?? bind.contest?.stabilizes], ["ally", true]);
+const lift = rulesetIdeaAction(definition, helper, { label: "Pull Tam up", help: "prone" }, "idea:1")!;
+assert.deepEqual(lift.ends, { conditions: ["prone"], count: 1 });
+assert.equal(rulesetIdeaAction(definition, helper, { label: "Raise the dead", help: "dead" }, "idea:1"), null);
+
+// Scaring a foe off is a check won, and only of one that could run: never a fresh soldier.
+assert.equal(makes({ label: "Roar", attacker: check!.id, defender: check!.id, scare: true })!.contest!.routs, true);
+const beasts = createRulesetEncounter({
+  definition,
+  seed: 4,
+  roller: () => 10,
+  combatants: [
+    { id: "brenna", name: "Brenna", side: "party", build },
+    ...(["bear", "soldier"] as const).map((id) => ({
+      id,
+      name: id,
+      side: "enemy" as const,
+      block: {
+        health: 20,
+        defense: 12,
+        initiativeModifier: 1,
+        mind: id === "bear" ? "instinct" : "tactical",
+        actions: [],
+      },
+    })),
+  ] as never,
+});
+const foe = (id: string) => beasts.combatants.find((one) => one.id === id)!;
+assert.equal(rulesetCanBeScared(definition, beasts, foe("bear")), true);
+assert.equal(rulesetCanBeScared(definition, beasts, foe("soldier")), false);
+assert.equal(rulesetCanBeScared(definition, beasts, foe("brenna")), false);
+foe("soldier").health!.value = 5;
+assert.equal(rulesetCanBeScared(definition, beasts, foe("soldier")), true, "badly hurt");
+foe("soldier").steadfast = true;
+assert.equal(rulesetCanBeScared(definition, beasts, foe("soldier")), false, "a boss stays");
 
 // Through the fight's own route: words go in, a choice comes back, and nobody has acted.
 const store = makeTempStore("ruleset-idea");

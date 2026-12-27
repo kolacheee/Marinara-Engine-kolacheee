@@ -121,6 +121,9 @@ assert.equal(site("no-such-family").holder, site().holder);
   assert.ok(told.state.holder, "a family of the bestiary is found for them");
   assert.equal(told.site.holder, told.state.holder);
 }
+// One foe named and then described is one; two names that share a word are two.
+assert.deepEqual(readToldFoes("[foes: Bear; black bear raiding the bait carcasses]"), [{ name: "Bear" }]);
+assert.equal(readToldFoes("[foes: guard; guard captain]").length, 2);
 // Spoken of beside the place, with no tag naming them (three raiders told, a necromancer met).
 {
   const page = "The Salt Crypt has a gatehouse. Three raiders hold it. The raiders came to the Salt Crypt at dusk.";

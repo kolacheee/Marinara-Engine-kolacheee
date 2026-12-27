@@ -70,7 +70,19 @@ export function readToldFoeList(list: string): ToldFoe[] {
     out.push({ name, ...(many ? { count: many } : {}) });
     left -= many ?? 1;
   }
-  return out;
+  // The same foe named and then described is one of it (a GURPS playtest, 2026-12-27: "Bear" and "black bear raiding
+  // the bait carcasses" were fought as two bears).
+  return out.filter((foe) => {
+    const words = toldFoeWords(foe.name);
+    return (
+      (foe.count ?? 1) > 1 ||
+      words.length < 4 ||
+      !out.some((other) => {
+        const short = toldFoeWords(other.name);
+        return other !== foe && short.length > 0 && short.length <= 2 && short.every((word) => words.includes(word));
+      })
+    );
+  });
 }
 
 /** "3 × raiders, Vance the Red". */

@@ -448,6 +448,7 @@ export {
   type RulesetHeldGroundRelease,
   rulesetEncounterSummary,
   rulesetAtBoardEdge,
+  rulesetCanBeScared,
   rulesetAreaGrowth,
 } from "./resolve.js";
 export * from "./notes.js";

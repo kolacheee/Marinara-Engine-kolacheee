@@ -16,7 +16,12 @@ export interface RulesetIdeaParts {
   conditions: Array<{ id: string; label: string }>;
   /** The fighter's own blows, for an idea done with a weapon. */
   attacks: Array<{ id: string; label: string }>;
+  /** Friends who can be helped now: bleeding out, or hampered by one of `conditions`. */
+  friends: Array<{ name: string; dying?: true; conditions?: string[] }>;
 }
+
+/** Furthest an idea reaches that is no weapon's shot, in cells: a shout, something thrown. */
+const FAR = 6;
 
 /** Whether a condition is something a trick may do: it hampers, and does not take somebody out of the fight. */
 const hampers = (entry: { effects?: readonly string[]; modifiers?: ReadonlyArray<{ flat?: number }> }) =>
@@ -48,18 +53,34 @@ const blows = (actor: RulesetCombatant) =>
       !one.id.startsWith(RULESET_IDEA_ID),
   );
 
-export function rulesetIdeaParts(definition: RulesetDefinition, actor: RulesetCombatant): RulesetIdeaParts {
+export function rulesetIdeaParts(
+  definition: RulesetDefinition,
+  actor: RulesetCombatant,
+  state?: RulesetEncounterState,
+): RulesetIdeaParts {
   const combat = definition.combat;
-  if (!combat) return { checks: [], conditions: [], attacks: [] };
+  if (!combat) return { checks: [], conditions: [], attacks: [], friends: [] };
   const names = new Map(definition.sheet.live.conditions.map((one) => [one.id, one.label]));
+  const conditions = (combat.conditions ?? [])
+    .filter((one) => hampers(one as Parameters<typeof hampers>[0]) && !(one as { value?: unknown }).value)
+    .map((one) => ({ id: one.condition, label: names.get(one.condition) ?? one.condition }));
+  const known = new Set(conditions.map((one) => one.id));
+  const friends = (state?.combatants ?? []).flatMap((one) => {
+    if (one.id === actor.id || one.side !== actor.side || one.defeated || one.object) return [];
+    const dying = !!one.dying && !one.stable;
+    const held = [...new Set(one.tracked.map((each) => each.condition))].filter((each) => known.has(each));
+    if (!dying && !held.length) return [];
+    return [
+      { name: one.name, ...(dying ? { dying: true as const } : {}), ...(held.length ? { conditions: held } : {}) },
+    ];
+  });
   return {
     checks: actor.checks
       ? (combat.checks ?? []).map((one) => ({ id: one.id, label: one.label, value: actor.checks![one.id] ?? 0 }))
       : [],
-    conditions: (combat.conditions ?? [])
-      .filter((one) => hampers(one as Parameters<typeof hampers>[0]) && !(one as { value?: unknown }).value)
-      .map((one) => ({ id: one.condition, label: names.get(one.condition) ?? one.condition })),
+    conditions,
     attacks: blows(actor).map((one) => ({ id: one.id, label: one.label })),
+    friends,
   };
 }
 
@@ -76,6 +97,10 @@ export interface RulesetIdeaAnswer {
   harm?: unknown;
   push?: unknown;
   reach?: unknown;
+  /** True where it is meant to drive the target off for good. */
+  scare?: unknown;
+  /** For a friend instead of against an enemy: "steady", or the condition it frees them of. */
+  help?: unknown;
 }
 
 const list = (value: unknown): string[] =>
@@ -104,9 +129,43 @@ export function rulesetIdeaAction(
   const push = Math.max(0, Math.min(2, Math.round(Number(answer.push) || 0)));
   const far = answer.reach === "far";
   const uses = { per: "encounter" as const, count: 1 };
+  const contests = definition.combat!.contests ?? [];
+  const main = best?.budget ?? contests[0]?.budget ?? definition.combat!.economy.budgets[0]!.id;
+  if (typeof answer.help === "string") {
+    // Help for a friend beside them takes their main action: steadied as the ruleset's own way to do it says, where it
+    // has one, and freed of one thing that hampers.
+    if (answer.help === "steady") {
+      const tends = actor.actions.find((one) => one.contest?.targetDying && one.contest.stabilizes);
+      if (tends) return { ...structuredClone(tends), id, label, uses };
+      if (!definition.combat!.dying) return null;
+      return {
+        id,
+        kind: "ability",
+        label,
+        budget: main,
+        targets: { side: "ally", count: 1 },
+        stabilizes: true,
+        reach: 1,
+        uses,
+      };
+    }
+    if (!parts.conditions.some((one) => one.id === answer.help)) return null;
+    return {
+      id,
+      kind: "ability",
+      label,
+      budget: main,
+      targets: { side: "ally", count: 1 },
+      ends: { conditions: [answer.help], count: 1 },
+      reach: 1,
+      uses,
+    };
+  }
   const [attacker, defender] = [checks(answer.attacker), checks(answer.defender)];
-  if (attacker.length && defender.length) {
-    if (!condition && harm === "none" && !push) return null;
+  // Done with a weapon of theirs (a braced shot, a low cut), it is that weapon's blow, with its own reach and odds.
+  const swung = own.some((one) => one.id === answer.attack) && !push && !answer.scare;
+  if (attacker.length && defender.length && !swung) {
+    if (!condition && harm === "none" && !push && !answer.scare) return null;
     // Harm is what a blow of theirs does without what they add to it, or half of that; beside a condition always half.
     const dice = best?.damage;
     const whole = harm === "solid" && !condition;
@@ -116,15 +175,13 @@ export function rulesetIdeaAction(
         : whole && dice && dice.count > 0
           ? { dice: `${dice.count}d${dice.sides}` }
           : { flat: Math.max(1, Math.round((dice ? rulesetAverageDamage(dice) : 2) / 2)) };
-    const budget =
-      best?.budget ?? definition.combat!.contests?.[0]?.budget ?? definition.combat!.economy.budgets[0]!.id;
     return {
       id,
       kind: "contest",
       label,
-      budget,
+      budget: main,
       targets: { side: "enemy", count: 1 },
-      ...(far ? { reach: 6 } : {}),
+      ...(far ? { reach: FAR } : {}),
       contest: {
         id,
         attacker,
@@ -132,20 +189,25 @@ export function rulesetIdeaAction(
         ties: "defender",
         ...(condition ? { applies: [{ condition, rounds }] } : {}),
         ...(push ? { push } : {}),
+        ...(answer.scare === true ? { routs: true as const } : {}),
         ...(dealt ? { damage: { ...dealt, ...(best?.damage?.type ? { type: best.damage.type } : {}) } } : {}),
       },
       uses,
     };
   }
-  // No checks to hold against each other: a blow of their own, harder to land, that leaves something behind.
-  if (!named || !condition) return null;
+  // A blow of their own: as it always lands, or harder to land where it leaves something behind.
+  if (!named || (!condition && !swung)) return null;
   const { strikes: _strikes, ...blow } = structuredClone(named);
   return {
     ...blow,
     id,
     label,
-    ...(blow.toHit !== undefined ? { toHit: Math.max(0, blow.toHit - 2) } : {}),
-    applies: [{ condition, duration: { rounds } }],
+    ...(condition
+      ? {
+          ...(blow.toHit !== undefined ? { toHit: Math.max(0, blow.toHit - 2) } : {}),
+          applies: [{ condition, duration: { rounds } }],
+        }
+      : {}),
     uses,
   };
 }

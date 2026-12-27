@@ -1973,6 +1973,8 @@ export interface RulesetCombatContestResult {
   both?: { applies: Array<string | { condition: string; value?: number }>; whileTargetHolds: string };
   /** Winning stabilizes a dying target (1.193). */
   stabilizes?: true;
+  /** Winning puts the target to flight, where it can be scared off: only an action a player described has it. */
+  routs?: true;
   /** Dealt to the target as one plain amount, not a hit (1.862). */
   damage?: { dice?: string; flat?: number; type?: string };
 }
@@ -4345,7 +4347,7 @@ export type RulesetCombatEvent =
   | {
       type: "morale";
       actorId: string;
-      trigger: RulesetMoraleTrigger;
+      trigger: RulesetMoraleTrigger | "scared";
       outcome: "held" | "flee" | "surrender";
       roll?: number;
       score?: number;

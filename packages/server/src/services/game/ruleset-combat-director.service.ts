@@ -934,6 +934,21 @@ function rulesetUsualBestiarySpeed(bestiary: RulesetCatalogEntriesById): number 
   return best?.speed;
 }
 
+/** What most of a bestiary's creatures of this tier add to their initiative, or of all of them where the tier has none.
+ *  Undefined where none says any. */
+function rulesetUsualBestiaryInitiative(bestiary: RulesetCatalogEntriesById, tier?: string): number | undefined {
+  const all = Object.values(bestiary).flatMap((entries) =>
+    entries.flatMap(({ creature }) =>
+      typeof creature?.initiativeModifier === "number"
+        ? [{ tier: creature.tier, by: creature.initiativeModifier }]
+        : [],
+    ),
+  );
+  const same = all.filter((one) => one.tier === tier);
+  const by = (same.length ? same : all).map((one) => one.by).sort((a, b) => a - b);
+  return by[Math.floor(by.length / 2)];
+}
+
 /**
  * A fight, ready for its first turn, or a plain sentence saying why it could not be built.
  *
@@ -1045,8 +1060,18 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
   // An opponent built off the threat scale, or proposed without one, gets the walk most of the
   // bestiary has: with none it could never leave its cell, and readied all fight (tier-built ogres and orcs, eleven squares off on a large board).
   const usualSpeed = rulesetUsualBestiarySpeed(input.bestiary);
-  const withUsualSpeed = <T extends RulesetStatBlock>(block: T): T =>
-    block.speed !== undefined || block.speeds || usualSpeed === undefined ? block : { ...block, speed: usualSpeed };
+  // And the initiative those of its tier have, where it has none: with 0 it came after everybody in a game that acts in
+  // order of a number near 5 (GURPS, 2026-12-27: a poacher was shot before he ever had a turn).
+  const withUsualSpeed = <T extends RulesetStatBlock>(block: T): T => {
+    const initiative = block.initiativeModifier
+      ? undefined
+      : rulesetUsualBestiaryInitiative(input.bestiary, block.tier);
+    return {
+      ...block,
+      ...(block.speed !== undefined || block.speeds || usualSpeed === undefined ? {} : { speed: usualSpeed }),
+      ...(initiative ? { initiativeModifier: initiative } : {}),
+    };
+  };
   // What an invented one is: what the Game Master said, over any type its proposed block was written
   // with (husks described as undead fought as humanoids), else what a character is
   // (laptop party A: Hold Person had nobody to hold among a cult it made up).
