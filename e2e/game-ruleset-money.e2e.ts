@@ -120,7 +120,9 @@ test("coins show their worth, are picked from the Coins list, and the Game Maste
       await openItems(page);
 
       // What the coins in view are worth, in the family's smallest coin.
-      await expect(page.getByText("Coin: crowns x1, pennies x12 (worth 72 pennies)", { exact: true })).toBeVisible();
+      await expect(
+        page.getByText("Coin: crowns x1, pennies x12 (worth 1 crowns 1 shillings)", { exact: true }),
+      ).toBeVisible();
 
       // Escape over the picker closes only the picker, not the inventory beneath it.
       const inventory = page.locator('[data-component="GameMenu"]');
@@ -139,7 +141,7 @@ test("coins show their worth, are picked from the Coins list, and the Game Maste
       await picker.getByRole("button", { name: "Add 1 item", exact: true }).click();
       await expect(picker).toBeHidden();
       await expect(
-        page.getByText("Coin: crowns x1, shillings x1, pennies x12 (worth 84 pennies)", { exact: true }),
+        page.getByText("Coin: crowns x1, shillings x1, pennies x12 (worth 1 crowns 2 shillings)", { exact: true }),
       ).toBeVisible();
       await expect
         .poll(() => coinsOf(request, chatId))
@@ -160,7 +162,9 @@ test("coins show their worth, are picked from the Coins list, and the Game Maste
         .poll(() => coinsOf(request, chatId))
         .toEqual(["shillings <coin:shilling> 4", "pennies <coin:penny> 2"]);
       await openItems(page);
-      await expect(page.getByText("Coin: shillings x4, pennies x2 (worth 50 pennies)", { exact: true })).toBeVisible();
+      await expect(
+        page.getByText("Coin: shillings x4, pennies x2 (worth 4 shillings 2 pennies)", { exact: true }),
+      ).toBeVisible();
     });
   } finally {
     if (connectionId) await request.delete(`/api/connections/${connectionId}`).catch(() => undefined);

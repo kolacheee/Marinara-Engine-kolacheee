@@ -22,6 +22,7 @@ import {
   gameInventoryBagKey,
   gameInventoryCoinWorth,
   gameInventoryLoad,
+  gatherGameInventoryCoins,
   parseRulesetDefinition,
   payGameInventoryCoins,
   resolveRulesetLayers,
@@ -696,6 +697,31 @@ const withoutMarket = (doc: Record<string, any>) => {
     tagged.stacks.map((stack) => stack.item),
     ["coin:shilling"],
   );
+}
+
+{
+  // Coins gather into bigger ones up to the biggest usual coin: 52 silver and 8 copper, with no gold piece left
+  // after paying, read 5 gold 2 silver 8 copper again; a purse never gathers into platinum, which no price uses.
+  const family = [
+    { item: "coin:pp", name: "platinum", value: 1000 },
+    { item: "coin:gp", name: "gold", value: 100 },
+    { item: "coin:sp", name: "silver", value: 10 },
+    { item: "coin:cp", name: "copper", value: 1 },
+  ];
+  const usual = ["coin:gp", "coin:sp", "coin:cp"];
+  const counts = (stacks: GameInventoryStack[]) =>
+    Object.fromEntries(stacks.map((stack) => [stack.item, stack.quantity]));
+  const purse: GameInventoryStack[] = [
+    { id: "a", name: "silver", item: "coin:sp", quantity: 52 },
+    { id: "b", name: "copper", item: "coin:cp", quantity: 8 },
+  ];
+  assert.deepEqual(counts(gatherGameInventoryCoins(purse, undefined, family, usual)), {
+    "coin:sp": 2,
+    "coin:cp": 8,
+    "coin:gp": 5,
+  });
+  const rich: GameInventoryStack[] = [{ id: "c", name: "gold", item: "coin:gp", quantity: 25 }];
+  assert.deepEqual(counts(gatherGameInventoryCoins(rich, undefined, family, usual)), { "coin:gp": 25 });
 }
 
 console.info("game ruleset money regressions passed.");

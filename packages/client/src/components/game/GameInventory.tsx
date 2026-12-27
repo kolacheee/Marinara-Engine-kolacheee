@@ -53,6 +53,7 @@ import {
   type RulesetLayerOptions,
   type RulesetStartingGearSelection,
   type GameInventoryQuality,
+  worldHomeSaid,
 } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
 import { isModalOverlayOpen } from "../../lib/layer-stack";
@@ -505,6 +506,8 @@ export function GameInventory({
         label: string;
         worth: number;
         smallest: string;
+        /** One coin's name, to ask the item book for its family and the coins prices are written in. */
+        anyName: string;
         coins: Array<{ name: string; count: number; value: number }>;
         kinds: number;
       }
@@ -516,6 +519,7 @@ export function GameInventory({
         label: coin.facts.category,
         worth: 0,
         smallest: coin.name,
+        anyName: coin.name,
         coins: [],
         kinds: 0,
       };
@@ -528,7 +532,25 @@ export function GameInventory({
     }
     return [...families.values()]
       .filter((family) => family.coins.length > 0)
-      .map((family) => ({ ...family, coins: family.coins.sort((a, b) => b.value - a.value) }));
+      .map((family) => {
+        // The total in the biggest coins, as the menu's top bar says it ("5 gold 2 silver 8 copper"); a coin no
+        // price is written in (platinum) is left out, as there.
+        const named = itemBook?.coinNamed?.(family.anyName);
+        const coins = family.coins.sort((a, b) => b.value - a.value);
+        const told = named
+          ? named.family.map((coin) => ({ ...coin, rare: Boolean(named.usual && !named.usual.includes(coin.item)) }))
+          : undefined;
+        // One kind of coin held that no bigger coin can stand for says no total: "shillings x1", not "(1 shillings)".
+        const adds =
+          coins.length > 1 ||
+          Boolean(told?.some((coin) => !coin.rare && coin.value > coins[0]!.value && coin.value <= family.worth));
+        const total = !adds
+          ? undefined
+          : told
+            ? worldHomeSaid(family.worth, told, true)
+            : `${family.worth} ${family.smallest}`;
+        return { ...family, total, coins };
+      });
   }, [itemBook, heldItems]);
   // The picker is offered only with something to offer; a ruleset that takes only its own items has
   // no typed-in name to add.
@@ -797,8 +819,8 @@ export function GameInventory({
                   className="rounded bg-white/8 px-1.5 py-0.5 text-[0.6rem] tabular-nums text-white/70"
                 >
                   {localizeUi(
-                    // one kind of coin says its own worth ("dollar ×98 (worth 9800 cent)", modern playtest, 2026-12-23)
-                    family.coins.length > 1 ? "ui.game.gameinventory.purse" : "ui.game.gameinventory.purseOne",
+                    // the real coins, then their total in the biggest coins (the owner 2026-12-27: "silver ×52, copper ×8 (worth 5 gold 2 silver 8 copper)")
+                    family.total ? "ui.game.gameinventory.purse" : "ui.game.gameinventory.purseOne",
                     {
                       family: family.label,
                       // one kind of coin is its count alone: "credits: 87", not "credits: credit ×87" (space opera
@@ -809,8 +831,7 @@ export function GameInventory({
                               .map((coin) => `${coin.name} ${localizeUi("ui.panels.imagedimensionrow.x")}${coin.count}`)
                               .join(", ")
                           : String(family.coins[0]?.count ?? 0),
-                      worth: family.worth,
-                      smallest: family.smallest,
+                      total: family.total,
                     },
                   )}
                 </span>

@@ -162,8 +162,9 @@ export function payGameInventoryCoinsTogether(
 
 /**
  * Gather one bag's coins of `family` into the fewest coins worth the same (overworld loop panel r2,
- * 2026-12-19: "225 cents next to 2 dollars"; the owner asked for it). Never into a coin bigger than the
- * biggest the bag already holds, so a purse of gold is not turned into platinum nobody asked for; in the
+ * 2026-12-19: "225 cents next to 2 dollars"; the owner asked for it). Never into a coin bigger than both the
+ * biggest the bag already holds and the biggest usual coin, so a purse of gold is not turned into platinum nobody
+ * asked for, but silver left over from paying with the last gold piece gathers back into gold; in the
  * usual coins where they make it exactly. The bag's first stack of a coin keeps its id. Pure.
  */
 export function gatherGameInventoryCoins(
@@ -180,7 +181,12 @@ export function gatherGameInventoryCoins(
   if (mine.length === 0) return [...stacks];
   const held = new Map<string, number>();
   for (const stack of mine) held.set(stack.item!, (held.get(stack.item!) ?? 0) + stack.quantity);
-  const top = Math.max(...family.filter((coin) => held.has(coin.item)).map((coin) => coin.value));
+  // Up to the biggest coin held, or the biggest usual coin where that is bigger: change from a broken gold piece
+  // gathers back into gold, while platinum, which no price uses, still never appears unasked.
+  const usualTop = usual
+    ? Math.max(0, ...family.filter((coin) => usual.includes(coin.item)).map((coin) => coin.value))
+    : 0;
+  const top = Math.max(usualTop, ...family.filter((coin) => held.has(coin.item)).map((coin) => coin.value));
   const worth = gameInventoryCoinWorth(stacks, holder, family);
   const split = (coins: readonly GameInventoryCoin[]) => {
     const out = new Map<string, number>();
