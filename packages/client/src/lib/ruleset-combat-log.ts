@@ -48,6 +48,8 @@ export interface RulesetCombatNames {
   condition: (id: string) => string;
   kind: (id: string) => string;
   budget: (id: string) => string;
+  /** The budget a walk past the free allowance is bought with. */
+  walk?: string;
   save: (id: string) => string;
   /** One of the checks a contest reads. */
   check: (id: string) => string;
@@ -132,6 +134,9 @@ export function rulesetCombatNames(
     condition: lookup(definition.sheet.live.conditions),
     kind: lookup(definition.sheet.live.tracks.flatMap((track) => track.kinds ?? [])),
     budget: lookup(definition.combat?.economy.budgets),
+    ...(definition.combat?.economy.movementCosts
+      ? { walk: lookup(definition.combat.economy.budgets)(definition.combat.economy.movementCosts.budget) }
+      : {}),
     save: lookup(definition.sheet.saves),
     check: lookup(definition.combat?.checks),
     track: trackLabel,
@@ -1899,7 +1904,13 @@ export function rulesetCombatEventLine(
           left: names.distance(event.left),
         }) +
           // A walk past the free allowance: how many actions it bought.
-          (event.bought ? ` ${t("game.combat.ruleset.log.moveBought", { count: event.bought })}` : ""),
+          (event.bought
+            ? ` ${
+                names.walk && names.walk !== "Action"
+                  ? t("game.combat.ruleset.log.moveBoughtOf", { count: event.bought, budget: names.walk })
+                  : t("game.combat.ruleset.log.moveBought", { count: event.bought })
+              }`
+            : ""),
         // Whoever came along (re-test 14): a crocodile's prey, so their token does not jump unsaid.
         ...(event.dragged?.length
           ? [key("moveDragged", { names: event.dragged.map((id) => names.combatant(id)).join(", ") })]
@@ -2042,7 +2053,8 @@ export function rulesetCombatEventLine(
       const line = key(event.times > 1 ? "symbolSpendTimes" : "symbolSpend", {
         actor: names.combatant(event.actorId),
         symbols: `${event.cost * event.times} ${symbol}`,
-        label: event.label,
+        // "Triumph: Critical Injury" is told without the symbol twice.
+        label: event.label.startsWith(`${symbol}: `) ? event.label.slice(symbol.length + 2) : event.label,
         times: event.times,
       });
       const dice = event.boost ?? event.setback;

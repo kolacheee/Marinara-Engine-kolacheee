@@ -5981,6 +5981,7 @@
   "game.combat.ruleset.legend.turn": "White ring: whose turn it is",
   "game.combat.ruleset.log.moveBought_one": "(spends {{count}} action)",
   "game.combat.ruleset.log.moveBought_other": "(spends {{count}} actions)",
+  "game.combat.ruleset.log.moveBoughtOf": "(spends {{count}} × {{budget}})",
   "game.combat.ruleset.log.noDice": "no dice",
   "game.combat.ruleset.log.title": "Combat log",
   "game.combat.ruleset.menu.abortHelp": "You use your full defense against this attack, but you lose your next action.",

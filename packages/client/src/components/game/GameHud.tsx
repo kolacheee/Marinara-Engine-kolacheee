@@ -62,11 +62,14 @@ export function StoryKey({
 
 /** Top left: the place, and its quarter, weather and hour under it. */
 export function GameHudPlace({ place, weather, time }: { place?: string; weather?: string | null; time: string }) {
+  const { t } = useTranslation();
   const spot = useGameMenuStore((state) => state.spot);
   const name = spot?.name ?? place;
   if (!name) return null;
   // the 3D view tells the weather where the party stands
-  const line = [spot ? spot.detail : weather, time].filter(Boolean).join(" · ");
+  const kind = weather?.trim().toLowerCase().replace(/\s+/g, "_");
+  const told = weather && t(`game.combat.weather.type.${kind}`, { defaultValue: weather.replaceAll("_", " ") });
+  const line = [spot ? spot.detail : told, time].filter(Boolean).join(" · ");
   return (
     <div className="gm-window gm-place" data-component="GameHud.Place">
       <b>{name}</b>

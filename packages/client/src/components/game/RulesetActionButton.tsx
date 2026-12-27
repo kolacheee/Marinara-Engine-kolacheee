@@ -3,7 +3,7 @@ import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { rulesetStandardName, type DirectedRulesetOption } from "@marinara-engine/shared";
 import { Popover } from "../ui/Popover";
-import { rulesetDistanceText, type RulesetBoardDistance } from "../../lib/ruleset-combat-board";
+import { rulesetDistanceText, rulesetRangeText } from "../../lib/ruleset-combat-board";
 import {
   rulesetOptionCostText,
   rulesetOptionForecastText,
@@ -16,7 +16,7 @@ import { useRulesetText } from "../../lib/ruleset-text";
 interface Inspection {
   option: DirectedRulesetOption;
   budgetLabel: (id: string) => string;
-  distance?: RulesetBoardDistance;
+  distance?: Parameters<typeof rulesetRangeText>[1];
   /** A folded row opens a choice. Each variant gives its own numbers after that. */
   variants?: string;
 }
@@ -108,13 +108,11 @@ function ActionDetails({ option, budgetLabel, distance, variants }: Inspection) 
   const range = option.range ?? facts?.range;
   const normal = range?.normal ?? option.area?.range;
   if (distance && normal) {
-    const value = rulesetDistanceText(normal, distance, t);
+    const value = rulesetRangeText(normal, distance, t);
+    const long = range?.long ? rulesetRangeText(range.long, distance, t) : undefined;
     limits.push(
-      range?.long
-        ? t("game.ruleset.catalog.mechanics.rangeLong", {
-            distance: value,
-            long: rulesetDistanceText(range.long, distance, t),
-          })
+      long && long !== value
+        ? t("game.ruleset.catalog.mechanics.rangeLong", { distance: value, long })
         : t("game.ruleset.catalog.mechanics.range", { distance: value }),
     );
   }
