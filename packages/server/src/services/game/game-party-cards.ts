@@ -6,6 +6,7 @@ import {
   gameReservesFromMetadata,
   type GameSetupConfig,
   copyRulesetSheetForGame,
+  rulesetCardClass,
   normalizeCharacterLookupName,
 } from "@marinara-engine/shared";
 // The game card a library character joins a game's party with, wherever they join it from.
@@ -97,6 +98,7 @@ export async function addGamePartyCards(
     if (!name) continue;
     joining.push({
       ...buildFallbackGameCharacterCard(data, name),
+      ...rulesetCardClass(pinned.definition, data.extensions?.rulesetSheets?.[pinned.definition.id]),
       rulesetSheet: copyRulesetSheetForGame(pinned.definition, data.extensions?.rulesetSheets?.[pinned.definition.id]),
     });
   }

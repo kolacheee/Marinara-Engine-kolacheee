@@ -2976,9 +2976,12 @@ export function rulesetController(
 /** The dice this fight throws next: the session's own seed, from the cursor the last step left. */
 const rollerFor = (fight: RulesetFightState) => rulesetCombatRoller(fight.encounter.seed, fight.encounter.cursor);
 
-/** Whether nobody of the party dies of this lost fight: all of them, unless the game has permanent death. */
+/**
+ * Whether nobody of the party dies of this fight: all of them, however it ended, unless the game has permanent death.
+ * One left dying as the others got away was told as dead for good (Sonnet Old-School playtest, 2026-12-27).
+ */
 export const rulesetFightSpares = (state: Pick<CombatDirectorState, "outcome" | "rulesetFight">): boolean =>
-  state.outcome === "defeat" && !!state.rulesetFight && !state.rulesetFight.deadly;
+  !!state.outcome && !!state.rulesetFight && !state.rulesetFight.deadly;
 
 /** The party's sheets as a lost fight that spares them leaves them. */
 export function rulesetFightSparedStates(definition: RulesetDefinition, fight: RulesetFightState): RulesetLiveStates {

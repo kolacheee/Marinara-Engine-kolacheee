@@ -2,6 +2,7 @@ import { gameNoncombatants, gamePartySize, storyPartyNames, storyWorldFacts } fr
 import { gameMapMetaAfterTravel } from "./map-position.service.js";
 import {
   activeGamePartyCards,
+  readRulesetBuilderState,
   applyGameInventoryOps,
   gameDungeonMapFromMetadata,
   companyBuildingId,
@@ -1914,9 +1915,15 @@ export function createOverworld(db: DB) {
   async function overworldStartingPurse(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const money = await gameHomeMoney(db, chatId);
     const members = await overworldMembers(chatId, meta);
-    const worth = money
-      ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)
-      : 0;
+    // Whoever's sheet was made with a kit has their coins with it: a second purse lay on top (Sonnet Old-School playtest,
+    // 2026-12-27).
+    const kitted = activeGamePartyCards(meta).some(
+      (card) => (readRulesetBuilderState((card as { rulesetSheet?: unknown }).rulesetSheet).startingGear ?? []).length,
+    );
+    const worth =
+      money && !kitted
+        ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)
+        : 0;
     // What anybody has in their pockets (Sonnet vampire playtest, 2026-12-25: tins and batteries, and no phone).
     const belongings = EVERYDAY_BELONGINGS[worldKitArtFamily(world.kit) ?? ""] ?? [];
     const [carriers, player] = [await overworldWorkers(chatId, meta), await gameHomePlayerName(db, chatId)];
