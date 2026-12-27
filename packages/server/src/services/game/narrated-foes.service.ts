@@ -639,6 +639,14 @@ export function narratedRulesText(
         `At no health left a character ${said[health.zero.out]} and can no longer act or speak${health.zeroMajor && said[health.zeroMajor.out] && health.zeroMajor.out !== health.zero.out ? `; after a major wound they ${said[health.zeroMajor.out]!.replace(/^is /u, "are ").replace(/^dies$/u, "die")} instead` : ""}.`,
       );
   }
+  // A Fate fight was told to its end with no fate point spent: the player was never offered one (Sonnet playtest,
+  // 2026-12-27).
+  const buy = cya.invoke && party.definition.resolution.buys?.find((one) => one.id === cya.invoke!.buy);
+  const paid = buy && sheet.live.tracks.find((one) => one.id === buy.track)?.label;
+  if (cya.invoke && buy && paid)
+    lines.push(
+      `${buy.label}: it takes 1 from ${paid} and gives ${cya.invoke.bonus >= 0 ? "+" : ""}${cya.invoke.bonus} on the check. While the player has ${paid} left, one of the choices you offer in each reply is an attempt with it: name in the choice the aspect that helps, one that is true of the character, the scene or an enemy, and say what it costs. When the player picks it, write buy="${buy.id}" in that check.`,
+    );
   return lines.length ? ["THE RULES OF THIS FIGHT.", ...lines].join("\n") : "";
 }
 

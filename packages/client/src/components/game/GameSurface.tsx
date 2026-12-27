@@ -5945,7 +5945,13 @@ function GameSurfaceComponent({
     // happened, so the player is told once per turn what did not take effect.
     const refusedSheetCommands = describeRefusedSheetCommands(msg.content, localizeUi);
     if (refusedSheetCommands) toast.warning(refusedSheetCommands);
-    for (const wound of describeSheetWounds(msg.content, localizeUi).slice(0, 4)) toast.info(wound, { duration: 9000 });
+    // One message for all of them, gone after ten seconds: a stack of them lay over the choices, and a pointer resting on
+    // it kept it there (Sonnet Werewolf playtest, 2026-12-27).
+    const wounds = describeSheetWounds(msg.content, localizeUi).slice(0, 6);
+    if (wounds.length) {
+      const shown = toast.info(wounds.join("\n"), { duration: 9000, className: "whitespace-pre-line" });
+      window.setTimeout(() => toast.dismiss(shown), 10_000);
+    }
 
     // NPC reputation actions from inline [reputation:] tags
     if (!hostedRoom && tags.reputationActions.length > 0) {

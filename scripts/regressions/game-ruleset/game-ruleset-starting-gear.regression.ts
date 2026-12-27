@@ -440,11 +440,11 @@ try {
       bag.map((stack) => [stack.item, stack.quantity, stack.equipped ?? false]).sort(),
       [
         ["coin:mark", 5, false],
-        ["outfitter/hand-axe", 1, false],
+        ["outfitter/hand-axe", 1, true],
         ["outfitter/leather-coat", 1, true],
         ["outfitter/road-rations", 3, false],
       ].sort(),
-      "the gear in the player's bag, the coat worn",
+      "the gear in the player's bag, the coat worn and the axe in hand",
     );
     assert.deepEqual(answer.taken, { "": ["traveller"] });
     const metadata = await metadataOf(chatId);

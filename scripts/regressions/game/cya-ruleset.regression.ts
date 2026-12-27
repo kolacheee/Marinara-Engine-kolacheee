@@ -813,6 +813,12 @@ const sum = (): Doc => ({
     assert.deepEqual(hit('[sheet: op="damage" track="body" kind="stress" box="2"]').said, ["body 1/2"]);
     assert.match(narratedHarmText(definition), /amount="N".*N is the shifts of the hit/su);
     assert.match(narratedHarmText(definition), /op="note" field="Mild"/u);
+    // The player of a told fight is offered an aspect to pay for (Sonnet Fate playtest, 2026-12-27).
+    const told = { foes: [], round: 2, page: "", out: [] };
+    assert.match(
+      narratedRulesText(told, { definition, cards: [], creatures: [] }),
+      /Invoke: it takes 1 from .* gives \+2 .*buy="invoke"/su,
+    );
   }
   const lists = {
     aspects: [{ name: "Last of the watch" }],
