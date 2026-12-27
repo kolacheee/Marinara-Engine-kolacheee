@@ -89,8 +89,13 @@ function ActionDetails({ option, budgetLabel, distance, variants }: Inspection) 
   }
   if (distance && facts?.push)
     effects.push(t("game.combat.ruleset.inspect.push", { distance: rulesetDistanceText(facts.push, distance, t) }));
-  for (const { budget, count } of facts?.gives ?? []) {
-    effects.push(t("game.ruleset.catalog.mechanics.gives", { count, budget: budgetLabel(budget) }));
+  for (const { budget, count, at } of facts?.gives ?? []) {
+    effects.push(
+      t(at ? "game.ruleset.catalog.mechanics.givesLater" : "game.ruleset.catalog.mechanics.gives", {
+        count,
+        budget: budgetLabel(budget),
+      }),
+    );
   }
   if (facts?.cancels) effects.push(t("game.combat.ruleset.inspect.cancels"));
   const limits: string[] = [];

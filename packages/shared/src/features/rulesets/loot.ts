@@ -6,6 +6,7 @@
 import type { RulesetCatalogItem, RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { GAME_INVENTORY_MAX_QUANTITY } from "../../utils/game-inventory-stacks.js";
 import { parseRulesetCombatDice } from "../ruleset-combat/dice.js";
+import { rulesetArmsLike } from "../ruleset-combat/told-arms.js";
 import type { RulesetItemBook, RulesetItemBookEntry } from "./item-book.js";
 
 /** One item a table dropped, by its ref and label, with how many. */
@@ -52,12 +53,15 @@ function worthInCoins(
  * Roll one of the ruleset's loot tables: `rolls` picks, each a line drawn by weight, and each line's
  * `count` of its item (or of one of the items its filter finds, picked evenly). Picks of one item are
  * added together. Null when the ruleset has no such table. `roll` throws one die of the given sides.
+ * `blows` are the attacks of the foe it is rolled for: a line that finds weapons of the lowest rarity then finds only the kind it fought
+ * with, and none for a foe without weapons (Sonnet GURPS playtest, 2026-12-27: gunmen dropped a quarterstaff).
  */
 export function rollRulesetLootTable(
   definition: RulesetDefinition,
   book: Pick<RulesetItemBook, "entries" | "coins">,
   tableId: string,
   roll: (sides: number) => number,
+  blows?: readonly string[],
 ): RulesetLootDrop[] | null {
   const table = definition.items?.lootTables?.find((each) => each.id === tableId);
   if (!table) return null;
@@ -82,7 +86,7 @@ export function rollRulesetLootTable(
       count = purse?.count ?? 0;
     } else {
       const { rarity, category, tag } = line.filter!;
-      const matching = book.entries.filter((entry) => {
+      const finds = book.entries.filter((entry) => {
         const item = entry.entry.item;
         return (
           !!item &&
@@ -92,6 +96,12 @@ export function rollRulesetLootTable(
           (tag === undefined || !!item.tags?.includes(tag))
         );
       });
+      const lowest = definition.items?.rarities?.[0]?.id;
+      const plain = (entry: RulesetItemBookEntry) =>
+        !!entry.entry.item?.attack && (!entry.entry.item.rarity || entry.entry.item.rarity === lowest);
+      const matching = blows
+        ? [...finds.filter((entry) => !plain(entry)), ...rulesetArmsLike(blows, finds.filter(plain))]
+        : finds;
       if (matching.length > 0) found = matching[roll(matching.length) - 1];
     }
     if (line.worth === undefined) count = rulesetRolledAmount(line.count, roll);

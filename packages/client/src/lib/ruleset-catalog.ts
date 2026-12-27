@@ -687,7 +687,7 @@ export function formatCatalogMechanics(
   }
   for (const given of mechanics.gives ?? []) {
     parts.push(
-      t("game.ruleset.catalog.mechanics.gives", {
+      t(given.at ? "game.ruleset.catalog.mechanics.givesLater" : "game.ruleset.catalog.mechanics.gives", {
         count: given.count,
         budget: labels.budgets[given.budget] ?? given.budget,
       }),

@@ -77,6 +77,18 @@ assert.ok(labels("Second gunman").includes("Pistol") && !labels("Second gunman")
 const torch = armed("Torchman").find((action) => action.label === "Torch")!;
 assert.equal(torch.damage!.type, "fire");
 assert.equal(torch.damage!.count, 2, "a torch is no club");
+// Told with a weapon unlike any the creature has, it gets that weapon beside its own.
+const spines = fighter(definition);
+spines.actions = spines.actions.filter((action) => action.label === "Baseball bat");
+spines.actions[0]!.label = "Bone spurs";
+rulesetArmAsTold(definition, spines, rulesetToldArm("Guard with a pistol")!);
+assert.deepEqual(
+  spines.actions.map((action) => [action.label, Boolean(action.range), Boolean(action.told)]),
+  [
+    ["Bone spurs", false, false],
+    ["Pistol", true, true],
+  ],
+);
 // ── A made-up gun is fired from afar, by its name ──
 const shoots = (label: string) => {
   const foe = fighter(definition);

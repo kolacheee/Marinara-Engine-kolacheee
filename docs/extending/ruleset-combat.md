@@ -381,7 +381,7 @@ This is how an attack, a spell or a use taken from the menu becomes a roll and a
 Three keys set how an entry affects the turn's action economy. A `utility` entry that declares any of them appears on the menu instead of being left off:
 
 - `free`: it costs no budget at all. It still pays whatever `cost` it names, and it may not also name a `budget`.
-- `gives`: `[{ "budget": "action", "count": 1 }]`, up to four. Using the entry adds to those budgets immediately. Each budget is capped at its normal turn amount plus the added amount, so nothing can be saved up for a later turn.
+- `gives`: `[{ "budget": "action", "count": 1 }]`, up to four. Using the entry adds to those budgets immediately. Each budget is capped at its normal turn amount plus the added amount, so nothing can be saved up for a later turn. Add `"at": "round-end"` to give the budget at the end of the round instead (Capability API 1.903): after everyone has taken a turn, the user takes another turn that holds only the given budgets. Per-turn spending limits (`spendLimits`) are not refreshed for that turn. The extra actions a werewolf buys with Rage in W20 work this way.
 - `standard`: `{ "actions": ["dash", "disengage", "hide"], "budget": "bonus" }`. Its holder may take those standard actions by spending THAT budget. They are offered beside the ordinary ones as `standard:<id>@<budget>`, and if the entry only grants this permission, the entry itself does not appear on the menu, because there is nothing to use.
 
 Two more keys say what an attack or a use costs (Capability API 1.856). They go on any entry that is taken from the menu, and on the `use` of an item:

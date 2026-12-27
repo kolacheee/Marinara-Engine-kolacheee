@@ -735,7 +735,11 @@ export function createCombatDirectorSessions(
               db,
               chatId,
               {
-                tables: fallen.flatMap((enemy) => s.rulesetFight?.lootTables?.[enemy.id] ?? []),
+                tables: fallen.flatMap((enemy) => {
+                  const table = s.rulesetFight?.lootTables?.[enemy.id];
+                  const actions = encounter?.combatants.find((one) => one.id === enemy.id)?.actions ?? [];
+                  return table ? [{ table, blows: actions.map((action) => action.label) }] : [];
+                }),
                 defeated: fallen.length,
                 difficulty: s.difficulty,
                 // What the beaten still had on them (1.795); one that ran took its along.

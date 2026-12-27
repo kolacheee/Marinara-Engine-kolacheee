@@ -22,6 +22,7 @@ import {
   refuseGameInventoryTags,
   resolveRulesetLayers,
   rollRulesetLootTable,
+  rulesetArmNamed,
   rulesetGatherTable,
   rulesetItemBook,
   rulesetRecipeReady,
@@ -319,6 +320,16 @@ try {
     assert.deepEqual(rollRulesetLootTable(gravewatch, graveBook, "grave_goods", dice(1, 10, 2)), [
       { item: arms[1]!.item, name: arms[1]!.name, count: 1 },
     ]);
+    // Rolled for a foe, that line finds only what the foe fought with, and nothing for one with claws.
+    const lowest = gravewatch.items?.rarities?.[0]?.id;
+    const weapons = arms
+      .filter((one) => one.entry.item?.attack && rulesetArmNamed(one.name))
+      .map((one) => ({ ...one, entry: { ...one.entry, item: { ...one.entry.item!, rarity: lowest } } }));
+    assert.ok(weapons.length > 0);
+    const drops = (blow: string) =>
+      rollRulesetLootTable(gravewatch, { entries: weapons, coins: [] }, "grave_goods", dice(1, 10, 1), [blow]);
+    for (const { item, name } of weapons) assert.deepEqual(drops(name), [{ item, name, count: 1 }]);
+    assert.deepEqual(drops("Claws"), []);
     // An item a layer took out drops nothing, as a filter that finds none does.
     const hidden = { entries: graveBook.entries.filter((entry) => entry.item !== "kit/warming-tonic") };
     assert.deepEqual(rollRulesetLootTable(gravewatch, hidden, "grave_goods", dice(1, 6)), []);
@@ -472,7 +483,14 @@ try {
     const plan = await planGameVictoryLoot(
       db,
       game.chatId,
-      { tables: ["grave_goods", "grave_goods"], defeated: 2, difficulty: "normal" },
+      {
+        tables: [
+          { table: "grave_goods", blows: [] },
+          { table: "grave_goods", blows: [] },
+        ],
+        defeated: 2,
+        difficulty: "normal",
+      },
       dice(1, 1, 3, 1, 1, 3),
     );
     assert.deepEqual(plan?.ops, [

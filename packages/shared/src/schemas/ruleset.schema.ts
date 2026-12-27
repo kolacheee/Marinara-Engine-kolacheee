@@ -8343,9 +8343,18 @@ const catalogMechanicsObject = z
      *  place of its ordinary ones (Capability API 1.856): a weapon that is easy to swing twice. */
     lighter: z.literal(true).optional(),
     /** Budgets this hands its user the moment it is used, for this turn only. Capped where it
-     *  lands, so nothing can be saved up for a later turn. */
+     *  lands, so nothing can be saved up for a later turn. With `at: "round-end"` (Capability API 1.903) they come
+     *  as another turn after everybody has had theirs this round, holding only what was given: W20's Rage actions. */
     gives: z
-      .array(z.object({ budget: sheetId, count: z.number().int().min(1).max(10) }).strict())
+      .array(
+        z
+          .object({
+            budget: sheetId,
+            count: z.number().int().min(1).max(10),
+            at: z.literal("round-end").optional(),
+          })
+          .strict(),
+      )
       .min(1)
       .max(4)
       .optional(),

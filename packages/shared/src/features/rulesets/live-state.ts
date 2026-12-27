@@ -1587,6 +1587,9 @@ export type RulesetSheetOp =
       /** On `restore`: what only a rest gives back is given back too (1.201), and then `amount` may
        *  be nothing. */
       unseals?: true;
+      /** On `restore`: what was lost past nothing (the pool's `below` track) is settled first, so `amount` counts from
+       *  there: whoever gets up at 1 has 1. */
+      fromNothing?: true;
       /** On `restore`: it may go past the maximum (1.252), and what is past it goes when a rest sets
        *  the pool back to its maximum: Font of Magic's spell slots. */
       overMax?: true;
@@ -2438,6 +2441,7 @@ export function applyRulesetSheetOp(
       // Never past what only a rest gives back (1.193), and never down for it either, unless it is
       // given back too (1.201).
       const sealed = op.unseals ? 0 : pool.sealed;
+      if (op.fromNothing) repay(pool.key, MAX_LIVE_NUMBER);
       const amount = repay(pool.key, op.amount);
       const value = op.overMax
         ? Math.min(MAX_LIVE_NUMBER, pool.value + amount)

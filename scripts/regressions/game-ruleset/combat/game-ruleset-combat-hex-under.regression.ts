@@ -396,6 +396,41 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
   const killed = strikeIn(rules, next, "brute", "hero", "Maul", 3, 3, 3, 6, 6, 6, 3, 6, 6, 6);
   assert.ok(rulesetCombatant(killed.state, "hero")!.defeated, "a step below 0 can still kill");
   assert.match(getCapabilityPackageInstallIssue(manifest(900), document) ?? "", /1\.901 or newer/u);
+  // With a track for what is lost below 0, they still fight on with 1 and not with 0.
+  const deep = parsedOrThrow(
+    {
+      ...document,
+      sheet: {
+        ...document.sheet,
+        live: {
+          ...document.sheet.live,
+          pools: document.sheet.live.pools.map((pool: { id: string }) =>
+            pool.id === document.combat.health.pool ? { ...pool, below: "below_zero" } : pool,
+          ),
+          tracks: [
+            ...(document.sheet.live.tracks ?? []),
+            { id: "below_zero", label: "Below 0", min: 0, max: 1000, default: 0 },
+          ],
+        },
+      },
+    },
+    "fighting on with a track below 0",
+  );
+  const kept = strikeIn(
+    deep,
+    fight(dice(), "brute", deep, maul, undefined, true),
+    "brute",
+    "hero",
+    "Maul",
+    3,
+    3,
+    3,
+    6,
+    6,
+    6,
+    3,
+  );
+  assert.equal(healthOf(kept.state, "hero"), 1);
 }
 
 // ── Dying by how far below 0 ──

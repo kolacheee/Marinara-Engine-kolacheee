@@ -7963,6 +7963,17 @@ function carriesGrantChains871(value: unknown, depth = 0): boolean {
 }
 
 /** A catalog entry's `targetsPerCostStepsEvery` (1.874). */
+/** A budget given as another turn at the end of the round, 1.903: a strict key on an entry's `gives`. */
+function carriesLaterTurn903(value: unknown, depth = 0): boolean {
+  if (!value || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesLaterTurn903(one, depth + 1));
+  const record = plainRecord(value);
+  if (!record) return false;
+  const gives = plainRecord(record.mechanics)?.gives;
+  if (Array.isArray(gives) && gives.some((gift) => plainRecord(gift)?.at !== undefined)) return true;
+  const { $comment: _comment, ...read } = record;
+  return featureValues(read).some((one) => carriesLaterTurn903(one, depth + 1));
+}
 function carriesTargetsStepsEvery874(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
   if (Array.isArray(value)) return value.some((one) => carriesTargetsStepsEvery874(one, depth + 1));
@@ -9189,6 +9200,8 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  if (!declaresApi(903) && inRulesetOrCatalogs(carriesLaterTurn903))
+    return 'A ruleset whose entry gives a budget at the end of the round ("at" in "gives") requires schemaVersion 2 and capabilityApi 1.903 or newer';
   // Turn-Based by the name the app shows, 1.902: an older Engine reads it as a style no client has.
   const styles902 = plainRecord(plainRecord(ruleset)?.combat)?.styles;
   if (!declaresApi(902) && Array.isArray(styles902) && styles902.includes("turn-based"))

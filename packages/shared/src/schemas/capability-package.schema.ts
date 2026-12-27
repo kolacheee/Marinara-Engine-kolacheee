@@ -1932,7 +1932,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.900: a contest's `oncePerTarget` lets each fighter try it only once on the same target in a fight.
 // 1.901: `combat.dying.staysUp` (dying by steps) has whoever reaches 0 fight on and roll each turn to stay up.
 // 1.902: `combat.styles` may write the Turn-Based style as `turn-based`, the name the app shows. `classic` means the same.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 902 } as const);
+// 1.903: a budget an entry `gives` may come `at: "round-end"`, as another turn after everybody has had theirs.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 903 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

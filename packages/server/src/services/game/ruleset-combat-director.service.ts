@@ -25,6 +25,7 @@ import {
   rulesetActionPrice,
   rulesetConditionEconomy,
   rulesetSealedApart,
+  rulesetSyncAbilities,
   parseRulesetCombatDice,
   advanceRulesetTurn,
   applyRulesetCombatChoice,
@@ -4846,7 +4847,12 @@ function rulesetGiftStrikes(
   const priced = actor.actions.some((action) => rulesetActionPrice(action) > 1);
   const economy = definition.combat && rulesetConditionEconomy(definition, definition.combat, actor, encounter);
   let best = 0;
-  for (const { budget, count } of gift.gives ?? []) {
+  for (const { budget, count, at } of gift.gives ?? []) {
+    // Another turn at the end of the round (1.903) buys its blow whatever is left of this one.
+    if (at) {
+      best = Math.max(best, buys(budget, count));
+      continue;
+    }
     const have = actor.budgets[budget] ?? 0;
     // What is left buys a blow itself, so the gift can wait. Too little for a dear one is not that (1.856).
     if (have > 0 && (!priced || buys(budget, have) > 0)) continue;
@@ -6248,10 +6254,12 @@ function rulesetCandidatesFrom(
         // once the turn's own is spent, with something that reaches an opponent from here.
         const bought = rulesetGiftStrikes(definition, encounter, actor, fallingAction);
         if (bought <= 0) continue;
-        self.support = 1;
+        // Another turn at the end of the round (1.903) can wait for what makes its blows stronger (a war form).
+        const later = fallingAction.gives.every((gift) => gift.at);
+        if (!later) self.support = 1;
         // And the harm those blows do, as likely to land as a blow mostly is.
         self.damage = Math.min(
-          2,
+          later ? 1 : 2,
           (bought * 0.65) /
             Math.max(1, rulesetSideHealthMean(definition, combat, encounter, rulesetOtherSide(encounter, actor))),
         );
@@ -7881,6 +7889,16 @@ function rulesetBoostWorth(
       else if (modifier.to === "attacks")
         adds += (modifier.mode === "advantage" ? 0.2 : rulesetModifierAverage(modifier) / 20) * own;
       else if (modifier.to === "defense") keeps += (rulesetModifierAverage(modifier) / 20) * struck;
+    }
+    // Changed abilities (a war form's Strength): what its blows do with them.
+    if (rule.abilities && target.sheet) {
+      const changed = structuredClone(target);
+      changed.tracked.push({ condition: rule.condition, rounds: null });
+      rulesetSyncAbilities(definition, {
+        ...encounter,
+        combatants: encounter.combatants.map((one) => (one.id === target.id ? changed : one)),
+      });
+      adds += rulesetEveryTurnBlow(changed) - own;
     }
     // A blow more each turn (a frenzy's).
     if (rule.grants?.attacks) adds += rulesetEveryTurnBlow(target) / Math.max(1, rulesetEveryTurnStrikes(target));

@@ -240,7 +240,7 @@ export function rulesetSparedLive(
     if (condition && read(live).conditions.some((entry) => entry.id === condition && entry.active))
       apply({ op: "condition", condition, active: false });
   if (left(live) <= 0) {
-    if ("pool" in health) apply({ op: "restore", pool: health.pool, amount: 1, magical: true });
+    if ("pool" in health) apply({ op: "restore", pool: health.pool, amount: 1, magical: true, fromNothing: true });
     else {
       // A box is cleared by the track as the ruleset declares it, what ran over its end first.
       const track = definition.sheet.live?.tracks.find((entry) => entry.id === health.track);

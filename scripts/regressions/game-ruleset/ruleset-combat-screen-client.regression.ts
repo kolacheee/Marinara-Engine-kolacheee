@@ -1232,6 +1232,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ["surprised", say({ type: "surprised", actorIds: ["brenna", "lurker"] })],
     ["surpriseOver", say({ type: "surpriseOver", actorId: "lurker" })],
     ["extraTurn", say({ type: "extraTurn", actorId: "brenna", initiative: 7, label: "Thief's Reflexes" })],
+    ["laterTurn", say({ type: "laterTurn", actorId: "brenna", label: "Rage" })],
     ["added", say({ type: "added", actorId: "brenna", targetId: "lurker", label: "Divine Smite", to: "Longsword" })],
     [
       "healthPool",

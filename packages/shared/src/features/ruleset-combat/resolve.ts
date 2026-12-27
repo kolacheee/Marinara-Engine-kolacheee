@@ -2623,7 +2623,13 @@ function dropToZero(
       else {
         const now = healthOf(ctx, target).value;
         if (now < 1)
-          writeRulesetSheet(ctx.definition, target, { op: "restore", pool: pool!, amount: 1 - now, magical: true });
+          writeRulesetSheet(ctx.definition, target, {
+            op: "restore",
+            pool: pool!,
+            amount: 1 - now,
+            magical: true,
+            fromNothing: true,
+          });
       }
       ctx.events.push({
         type: "hangsOn",
@@ -3024,7 +3030,13 @@ function fightsOnAtZero(ctx: RulesetCombatContext, target: RulesetCombatant, ove
   else if (!("track" in health)) {
     const now = healthOf(ctx, target).value;
     if (now < 1)
-      writeRulesetSheet(ctx.definition, target, { op: "restore", pool: health.pool, amount: 1 - now, magical: true });
+      writeRulesetSheet(ctx.definition, target, {
+        op: "restore",
+        pool: health.pool,
+        amount: 1 - now,
+        magical: true,
+        fromNothing: true,
+      });
   }
   return true;
 }
@@ -16946,6 +16958,28 @@ function allHitLands(
   }
 }
 
+/** What an action gives at the end of the round (1.903): another turn after everybody's, by initiative among those. */
+function laterTurn(ctx: RulesetCombatContext, actor: RulesetCombatant, action: RulesetCombatAction): void {
+  const budgets = Object.fromEntries(
+    (action.gives ?? []).flatMap((gift) => (gift.at === "round-end" ? [[gift.budget, gift.count] as const] : [])),
+  );
+  if (Object.keys(budgets).length === 0) return;
+  const { state } = ctx;
+  const later = (state.laterTurns ??= []);
+  // Never before the turn being taken, which may be one of these.
+  const first = Math.max(state.order.length - later.length, state.turn + 1);
+  let place = state.order.length;
+  while (place > first && (rulesetCombatant(state, state.order[place - 1]!)?.initiative ?? 0) < actor.initiative)
+    place -= 1;
+  later.splice(place - (state.order.length - later.length), 0, { id: actor.id, budgets });
+  state.order.splice(place, 0, actor.id);
+  ctx.events.push({ type: "laterTurn", actorId: actor.id, label: action.label });
+}
+
+/** The bought turn being taken now (1.903), if it is one. */
+const laterTurnNow = (state: RulesetEncounterState) =>
+  state.laterTurns?.[state.turn - (state.order.length - state.laterTurns.length)];
+
 /**
  * Budgets handed to somebody the moment they use the thing that hands them over.
  *
@@ -16953,7 +16987,9 @@ function allHitLands(
  * and then spent all at once is not a thing this can be used to do.
  */
 function grantBudgets(ctx: RulesetCombatContext, actor: RulesetCombatant, action: RulesetCombatAction): void {
+  laterTurn(ctx, actor, action);
   for (const gift of action.gives ?? []) {
+    if (gift.at) continue;
     const declared = ctx.combat.economy.budgets.find((budget) => budget.id === gift.budget);
     // A budget the economy no longer declares is a catalog read by a later ruleset: it hands over
     // nothing rather than inventing a budget nothing else in the fight knows about.
@@ -21468,6 +21504,7 @@ function beginNextTurn(
       fresh = true;
       // A second turn was for the first round only (1.238).
       ctx.state.order = [...new Set(ctx.state.order)];
+      delete ctx.state.laterTurns;
     }
     const candidate = rulesetCombatant(ctx.state, ctx.state.order[turn]!);
     if (candidate && canTakeTurn(ctx, candidate)) break;
@@ -21535,7 +21572,9 @@ function beginNextTurn(
     // What it called on their way come a turn nearer, and arrive (1.614).
     arriveCalled(ctx, actor);
     refreshRulesetBudgets(combat, actor.budgets, "turn");
-    refreshSpendLimits(actor, "turn");
+    // A turn bought for the end of the round holds only what was given, and what may be spent a turn goes on counting.
+    const bought = laterTurnNow(ctx.state);
+    if (!bought) refreshSpendLimits(actor, "turn");
     // A spare reaction for each head beyond one (1.550), for opportunity attacks only.
     if (actor.heads && actor.block?.heads?.opportunityReactions) actor.heads.spare = Math.max(0, actor.heads.count - 1);
     // A stance lasts until the actor's next turn, and that turn is now. Help was given to somebody
@@ -21602,7 +21641,7 @@ function beginNextTurn(
     savesMovedNow(ctx);
     // After the clocks, so what an aura's save puts on "until the start of its next turn" lasts it.
     if (!actor.defeated) regainAtTurn(ctx, actor);
-    if (!actor.defeated) mendAtTurn(ctx, actor);
+    if (!actor.defeated && !laterTurnNow(ctx.state)) mendAtTurn(ctx, actor);
     if (!actor.defeated) aurasAtTurn(ctx, actor);
     // What strikes by itself for them as their turn starts (1.539): a Faithful Hound's bite.
     if (!actor.defeated) summonsStrike(ctx, actor);
@@ -21616,12 +21655,12 @@ function beginNextTurn(
     // spent yet, so the allowance is simply read again.
     refreshRulesetMovement(definition, combat, actor, ctx.state);
     // And its budgets, as the conditions it holds now change them.
-    refreshRulesetBudgets(
-      combat,
-      actor.budgets,
-      "turn",
-      rulesetConditionEconomy(definition, combat, actor, ctx.state).budgets,
-    );
+    const { budgets: changed } = rulesetConditionEconomy(definition, combat, actor, ctx.state);
+    refreshRulesetBudgets(combat, actor.budgets, "turn", changed);
+    if (bought)
+      for (const { id, per } of combat.economy.budgets)
+        if (per === "turn")
+          actor.budgets[id] = Math.max(0, (bought.budgets[id] ?? 0) + Math.min(0, changed.get(id) ?? 0));
     if (aborted) actor.budgets[rulesetStandardBudget(combat)] = 0;
     // Out of their caller's command (1.620): too far, or the caller unable to act. They act on their
     // own this turn, and the caller pays nothing for it.

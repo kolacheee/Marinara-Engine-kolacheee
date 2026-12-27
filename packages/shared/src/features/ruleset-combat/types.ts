@@ -1493,7 +1493,7 @@ export interface RulesetCombatAction {
   /** An attack made with this takes the lighter steps of `combat.attackRoll.multipleAttack` (1.856). */
   lighter?: true;
   /** Budgets this hands its user the moment it is used, capped where they land so nothing banks. */
-  gives?: Array<{ budget: string; count: number }>;
+  gives?: Array<{ budget: string; count: number; at?: "round-end" }>;
   /** The standard actions its holder may take for THIS budget instead of the main one. The action
    *  itself is a permission: what it grants is on the menu as `standard:<id>@<budget>`. */
   standard?: { actions: string[]; budget: string; while?: "obscured" };
@@ -2872,6 +2872,9 @@ export interface RulesetEncounterState {
   turnId?: number;
   /** Where in `order` a turn put in after another stands (1.320), taken out once it is over. */
   interjected?: number;
+  /** The last places of `order`, in the same sequence: another turn bought for the end of this round (1.903), with
+   *  the budgets it holds. */
+  laterTurns?: Array<{ id: string; budgets: Record<string, number> }>;
   /** Dying is a value here (1.875), which no check brings anybody back up from: a party with nobody
    *  standing has lost, whoever is still dying. */
   dyingIsValue?: true;
@@ -4474,6 +4477,8 @@ export type RulesetCombatEvent =
   /** No longer surprised (1.237): their first turn is over, or `label` shook it off. */
   | { type: "surpriseOver"; actorId: string; label?: string }
   /** A second turn this first round (1.238), at `initiative`, from the entry `label`. */
+  /** Another turn bought for the end of this round (1.903). */
+  | { type: "laterTurn"; actorId: string; label: string }
   | { type: "extraTurn"; actorId: string; initiative: number; label: string }
   /** Its maker adds this to the blow that just hit (1.241): Divine Smite. */
   | { type: "added"; actorId: string; targetId: string; label: string; to: string }

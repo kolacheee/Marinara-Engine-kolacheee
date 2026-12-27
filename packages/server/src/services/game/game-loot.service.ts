@@ -64,7 +64,7 @@ export interface GameLootPlan {
 
 /**
  * The loot of one won fight. `tables` are the loot tables of the defeated opponents that carry one
- * (a ruleset fight's bestiary creatures); `defeated` is how many opponents fell, which the native tables
+ * (a ruleset fight's bestiary creatures), each with the attacks it had; `defeated` is how many opponents fell, which the native tables
  * count by; `difficulty` is the game's; `carried` is what the defeated still had on them (1.795), each by
  * its item reference, which drops as it is. Null when nothing drops.
  */
@@ -72,7 +72,7 @@ export async function planGameVictoryLoot(
   db: DB,
   chatId: string,
   fight: {
-    tables: readonly string[];
+    tables: ReadonlyArray<{ table: string; blows: readonly string[] }>;
     defeated: number;
     difficulty: string;
     carried?: ReadonlyArray<{ ref: string; name: string; count: number }>;
@@ -92,8 +92,8 @@ export async function planGameVictoryLoot(
       context.cards[0];
     const among = ["", ...context.cards.filter((card) => card !== player).map((card) => card.name)];
     const counts = new Map<string, { name: string; count: number }>();
-    for (const table of fight.tables) {
-      for (const drop of rollRulesetLootTable(context.definition, book, table, roll) ?? []) {
+    for (const { table, blows } of fight.tables) {
+      for (const drop of rollRulesetLootTable(context.definition, book, table, roll, blows) ?? []) {
         const before = counts.get(drop.item)?.count ?? 0;
         counts.set(drop.item, { name: drop.name, count: before + drop.count });
       }

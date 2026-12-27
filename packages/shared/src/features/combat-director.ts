@@ -426,7 +426,7 @@ export interface DirectedRulesetOption extends RulesetCombatOption {
       self?: boolean;
       result?: string;
     }>;
-    gives?: Array<{ budget: string; count: number }>;
+    gives?: Array<{ budget: string; count: number; at?: "round-end" }>;
     ends?: Array<{ labels: string[]; count?: number }>;
     push?: number;
     recharge?: { dice: { count: number; sides: number }; from: number };

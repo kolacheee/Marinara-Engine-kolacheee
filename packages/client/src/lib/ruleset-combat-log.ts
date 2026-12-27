@@ -479,6 +479,8 @@ export function rulesetCombatEventLine(
       return key("round", { round: event.round });
     case "surprised":
       return key("surprised", { names: event.actorIds.map((id) => names.combatant(id)).join(", ") });
+    case "laterTurn":
+      return key("laterTurn", { actor: names.combatant(event.actorId), label: event.label });
     case "extraTurn":
       return key("extraTurn", {
         actor: names.combatant(event.actorId),
