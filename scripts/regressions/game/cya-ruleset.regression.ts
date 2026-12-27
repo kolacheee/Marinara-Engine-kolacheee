@@ -29,7 +29,7 @@ import {
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "cya-ruleset-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
-const { narratedHarmText, narratedRulesText } =
+const { narratedFoesLikely, narratedFoesPromptText, narratedHarmText, narratedRulesText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 import { contestCya, readCyaThrow, throwCya } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
@@ -1064,6 +1064,31 @@ const pool = (): Doc => ({
   const rolls = (risked.state.asking?.rolls ?? risked.state.log.find((entry) => entry.rolls)!.rolls)!;
   assert.equal(rolls[0]!.faces.length, 3);
   assert.equal(rolls[0]!.dark, 1);
+}
+// Told in the story, the Game Master knows which check is dark and how many successes the danger still needs (Sonnet Trophy
+// Dark playtest, 2026-12-27).
+{
+  const doc = pool() as Doc;
+  doc.cya.actions[0].dark = 1;
+  const nearer = { id: "menace", label: "Closes in", group: "attack", by: "foe", win: [{ next: { dark: 1 } }] };
+  doc.cya.actions.push(nearer);
+  doc.cya.foes.grades[0].moves = [{ action: "menace", label: "Closes in", weight: 1 }];
+  const definition = make(doc as never);
+  const fight = { foes: [{ name: "Beast", left: 0.5 }], round: 2, page: "", out: [] };
+  const build = defaultRulesetSheetBuild(definition);
+  const party = {
+    definition,
+    cards: [{ name: "Ada", build }],
+    rawCards: [{ name: "Ada", rulesetSheet: { v: 1, build } }],
+    playerName: "Ada",
+    live: null,
+    partyCatalogs: {},
+    bestiary: {},
+    creatures: [{ ref: "cya/beast", label: "Beast" }] as never,
+    difficulty: "normal",
+  };
+  assert.match(narratedRulesText(fight, party), /Face it: \[skill_check: skill="Risk" dark="1" who="Name"\]/u);
+  assert.match(narratedFoesPromptText(narratedFoesLikely(fight, party)), /successes still needed \d+ of \d+/u);
 }
 
 // ── What somebody never learned is no choice beside what serves as well, and nobody lends themselves a hand ──

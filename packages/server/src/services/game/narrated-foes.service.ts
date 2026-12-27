@@ -152,6 +152,10 @@ interface Likely {
   count?: number;
   creature: string;
   health?: { value: number; max: number };
+  /** Its health is counted in successes against it, not in harm. */
+  steps?: true;
+  /** What it can take, where that is boxes of several kinds. */
+  holds?: string;
   /** What an attack on them must reach, where the ruleset has such a number. */
   defense?: number;
   moves: string[];
@@ -293,7 +297,13 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
   if (!foes.length || !party.cards.length) return [];
   const members = partyMembers(party);
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
-  const listed = (of: (typeof foes)[number], moves: string[], defense?: number, health?: Likely["health"]): Likely[] =>
+  const listed = (
+    of: (typeof foes)[number],
+    moves: string[],
+    defense?: number,
+    health?: Likely["health"],
+    more?: Pick<Likely, "steps" | "holds">,
+  ): Likely[] =>
     moves.length
       ? [
           {
@@ -302,6 +312,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
             creature: of.creature.label,
             ...(defense !== undefined ? { defense } : {}),
             ...(health ? { health } : {}),
+            ...more,
             moves,
           },
         ]
@@ -328,6 +339,22 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
     });
     const provider = cyaRulesetProvider(definition, Object.fromEntries(cards.map((one) => [one.id, one])));
     if (!state || !provider) return [];
+    // How much of each foe is left: monsters of a system without health were cut down before they acted, or never (Sonnet
+    // Trophy Dark playtest, 2026-12-27).
+    const stands = (of: (typeof foes)[number]) => {
+      const meters = state.units.find((unit) => unit.id === of.id)?.meters ?? [];
+      const health = meters.find((one) => one.id === "health" && one.max > 0);
+      if (health)
+        return {
+          health: { value: Math.max(1, Math.round(health.max * of.foe.left)), max: health.max },
+          more: definition.cya!.health.how === "steps" ? ({ steps: true } as const) : undefined,
+        };
+      const holds = meters
+        .filter((one) => one.shape === "boxes" && one.max > 0)
+        .map((one) => `${one.max} ${one.label}`)
+        .join(", ");
+      return { more: holds ? { holds } : undefined };
+    };
     return foes.flatMap((of) =>
       listed(
         of,
@@ -346,6 +373,9 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
             });
             return `${text}${thrownText(thrown)}`;
           }),
+        undefined,
+        stands(of).health,
+        stands(of).more,
       ),
     );
   }
@@ -774,6 +804,19 @@ export function narratedRulesText(
     lines.push(
       `${buy.label}: it takes 1 from ${paid} and gives ${cya.invoke.bonus >= 0 ? "+" : ""}${cya.invoke.bonus} on the check. While the player has ${paid} left, one of the choices you offer in each reply is an attempt with it: name in the choice the aspect that helps, one that is true of the character, the scene or an enemy, and say what it costs. When the player picks it, write buy="${buy.id}" in that check.`,
     );
+  // What the party may do, as the ruleset's own actions roll it: a told fight never threw a dark die, so Ruin never moved
+  // (Sonnet Trophy Dark playtest, 2026-12-27).
+  const ways = cya.actions.flatMap((action) => {
+    const skills = (action.check?.skills ?? []).flatMap((id) => sheet.skills.find((one) => one.id === id)?.label ?? []);
+    // (one that has to be known first, a ritual, is told with the checks)
+    if (action.at !== "foe" || !action.dark || !skills.length || action.has) return [];
+    const darker = [action.win, action.lose].flat().some((effect) => effect?.next?.dark);
+    return [
+      `- ${action.label}: [skill_check: skill="${skills.length > 1 ? "Skill" : skills[0]}" dark="${action.dark}" who="Name"]${skills.length > 1 ? `, with the first of these the character has: ${skills.join(", ")}` : ""}.${darker ? " After a failure or a success at a cost, their next check has one more dark die." : ""}`,
+    ];
+  });
+  if (ways.length)
+    lines.push("A check that risks body or mind in this fight always has its dark die:", ...ways.slice(0, 5));
   return lines.length ? ["THE RULES OF THIS FIGHT.", ...lines].join("\n") : "";
 }
 
@@ -838,9 +881,9 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
       (one) =>
         `- ${one.count && one.count > 1 ? `each of the ${one.count} ${one.name}` : one.name}${
           one.creature.toLowerCase() === one.name.toLowerCase() ? "" : ` (${one.creature})`
-        }${one.defense !== undefined ? `, defense ${one.defense}` : ""}${
+        }${one.defense !== undefined ? `, defense ${one.defense}` : ""}${one.holds ? `, can take ${one.holds}` : ""}${
           one.health
-            ? `, health ${one.health.value < one.health.max ? `${one.health.value} of ` : ""}${one.health.max}`
+            ? `, ${one.steps ? "successes still needed" : "health"} ${one.health.value < one.health.max ? `${one.health.value} of ` : ""}${one.health.max}`
             : ""
         }: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.${
           // (three bandits all did the same to the same hero, Sonnet D&D playtest, 2026-12-27)
@@ -854,7 +897,17 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
           `Where a move says "dice thrown", the Engine has already rolled it for this reply: if the foe does that, tell exactly that result (who was hit or missed), and use the number in brackets as the damage in the sheet command. Never let a foe hurt somebody whom those dice missed, and never roll for a foe again.`,
         ]
       : []),
-    ...(likely.some((one) => one.health)
+    ...(likely.some((one) => one.holds)
+      ? [
+          "Count what the party's hits do to each foe. A hit fills one of its boxes that is still empty; a hit that finds none, or is far bigger than what is left, takes the foe out in that same reply, and never before. In [foes: ...] leave out whoever is out of it, and write what a hurt one has left, such as [foes: guard (1 of 2 left)].",
+        ]
+      : []),
+    ...(likely.some((one) => one.steps)
+      ? [
+          "These foes have no health. Count the party's successes: each check that succeeds against a foe takes 1 from what it still needs, and the best result takes 2. With none left it is overcome, driven off or left behind in that same reply, and never before. In [foes: ...] leave out whoever is out of it, and write what each of the others still needs, such as [foes: boar (2 of 3 left)].",
+        ]
+      : []),
+    ...(likely.some((one) => one.health && !one.steps)
       ? [
           "Count the harm the party does. Take each hit's damage from that foe's health. A foe with none left is out of the fight: it falls in that same reply, and never acts or stands again. In [foes: ...] leave out whoever is out of the fight, and write what a hurt one has left, each on its own, such as [foes: raider (3 of 7 health left); raider]. Give the exact number of each kind, and the health of every one of them. The health in the list above is right, whatever an earlier reply wrote: count on from it.",
         ]
