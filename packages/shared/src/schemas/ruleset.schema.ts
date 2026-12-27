@@ -18079,6 +18079,21 @@ const combatObjectSchema = z
       .min(1)
       .max(6)
       .optional(),
+    /** Wounds that close by themselves as each of a fighter's own turns starts, on a health track that keeps kinds of
+     *  harm (Capability API 1.899): `by` marks, the lightest first, of the `kinds` named, or of any. */
+    mends: z
+      .array(
+        z
+          .object({
+            label: promptSafeText(40),
+            by: rulesetValueRefSchema,
+            kinds: z.array(sheetId).min(1).max(8).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(4)
+      .optional(),
     spendLimits: z
       .array(z.object({ pool: sheetId, max: rulesetValueRefSchema, per: z.enum(["turn", "round"]) }).strict())
       .min(1)
@@ -21819,6 +21834,16 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           issue(at("regains", index, "pools", at2), `Unknown live pool "${pool}"`);
       });
       checkRef(rule.by, at("regains", index, "by"), derivedIds);
+    });
+    combat.mends?.forEach((rule, index) => {
+      const { health } = combat;
+      const kinds = "track" in health ? sheet.live.tracks.find((one) => one.id === health.track)?.kinds : undefined;
+      if (!kinds) issue(at("mends", index), "Only a health track that keeps kinds of harm mends by itself");
+      rule.kinds?.forEach((kind, at2) => {
+        if (kinds && !kinds.some((one) => one.id === kind))
+          issue(at("mends", index, "kinds", at2), `Unknown kind of harm "${kind}"`);
+      });
+      checkRef(rule.by, at("mends", index, "by"), derivedIds);
     });
     combat.spendLimits?.forEach((limit, index) => {
       const path = at("spendLimits", index);

@@ -3914,6 +3914,36 @@ function regainAtTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void 
   }
 }
 
+/** Wounds that close by themselves as a turn starts (1.899): a werewolf's, but for the aggravated ones. */
+function mendAtTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
+  const { health, mends } = ctx.combat;
+  if (!mends || !actor.sheet || !("track" in health)) return;
+  if (rulesetCombatEffects(ctx.definition, ctx.combat, actor, ctx.state).has("cannot-heal")) return;
+  const kinds = [...(ctx.definition.sheet.live.tracks.find((one) => one.id === health.track)?.kinds ?? [])].sort(
+    (a, b) => a.severity - b.severity,
+  );
+  const before = healthOf(ctx, actor).value;
+  for (const rule of mends) {
+    let left = Math.floor(resolveRulesetValueRef(ctx.definition, actor.sheet.build, rule.by));
+    for (const kind of kinds) {
+      if (rule.kinds && !rule.kinds.includes(kind.id)) continue;
+      while (left > 0) {
+        const marks = () =>
+          actor.sheet!.live.wounds?.[health.track]?.marks.filter((one) => one === kind.id).length ?? 0;
+        const held = marks();
+        if (!held) break;
+        writeRulesetSheet(ctx.definition, actor, { op: "damage", track: health.track, kind: kind.id, amount: -1 });
+        if (marks() >= held) break;
+        left--;
+      }
+    }
+  }
+  const after = healthOf(ctx, actor).value;
+  if (after <= before) return;
+  ctx.events.push({ type: "regenerates", actorId: actor.id, amount: after - before });
+  if (actor.down && !actor.defeated && after > 0) revive(ctx, actor);
+}
+
 /** What an event says about one pool it threw. */
 function poolRecord(thrown: RulesetCombatPoolThrow & { penalty: number }): RulesetCombatPoolRoll {
   return {
@@ -21443,6 +21473,7 @@ function beginNextTurn(
     savesMovedNow(ctx);
     // After the clocks, so what an aura's save puts on "until the start of its next turn" lasts it.
     if (!actor.defeated) regainAtTurn(ctx, actor);
+    if (!actor.defeated) mendAtTurn(ctx, actor);
     if (!actor.defeated) aurasAtTurn(ctx, actor);
     // What strikes by itself for them as their turn starts (1.539): a Faithful Hound's bite.
     if (!actor.defeated) summonsStrike(ctx, actor);

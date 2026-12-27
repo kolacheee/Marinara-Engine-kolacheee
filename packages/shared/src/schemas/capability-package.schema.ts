@@ -1928,7 +1928,8 @@ const capabilityPackageManifestBaseSchema = z
 //        `combat.initiative.slots` lets any party member who has not acted take the party's next place in the order.
 // 1.898: a condition's `behavior.takenOver` has the Engine play a party member while they hold it, and
 //        `combat.abilities[].always` gives every sheet's fight some of the ruleset's entries.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 898 } as const);
+// 1.899: `combat.mends` closes wounds by itself as each turn of a fighter starts.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 899 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

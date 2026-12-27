@@ -1065,6 +1065,8 @@ The condition says what losing control means. `"behavior": { "nearest": true }` 
 
 A condition with `"behavior": { "takenOver": true }` takes a player's character out of the player's hands (Capability API 1.898). The Engine plays the character until the condition ends, and it drops any actions the player declared for that round. The fight log says so when the character's turn starts.
 
+`combat.mends` closes wounds by itself at the start of each of a fighter's turns (Capability API 1.899): `[{ "label": "Regeneration", "by": { "derived": "is_garou" }, "kinds": ["bashing", "lethal"] }]`. It needs a health track with kinds of harm. `by` is how many marks close, the lightest first, and the optional `kinds` limits which marks can. A werewolf's aggravated wounds stay, for example.
+
 `always` in an entry of `combat.abilities` gives catalog entries to every fighter without a row on the sheet (Capability API 1.898): `"always": [{ "entry": "disciplines/mend_with_blood", "who": { "field": "vampire" } }]`. The optional `who` limits it to sheets where that value is above 0. Use it for things everyone of a kind can do, such as a vampire who spends blood to heal. The sheet itself is not changed.
 
 ### Rests

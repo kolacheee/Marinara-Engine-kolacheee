@@ -1020,6 +1020,30 @@ try {
     );
   }
 
+  // ── Wounds that close by themselves as a turn starts (1.899) ──
+  {
+    const track = shipped.combat!.health as { track: string };
+    const kinds = [...shipped.sheet.live.tracks.find((one) => one.id === track.track)!.kinds!].sort(
+      (x, y) => x.severity - y.severity,
+    );
+    const [light, heavy] = [kinds[0]!.id, kinds.at(-1)!.id];
+    const mending = gravewatch((doc) => {
+      delete doc.combat.initiative.each;
+      doc.combat.mends = [{ label: "Knits", by: { const: 1 }, kinds: [light] }];
+    });
+    const hurt = { wounds: { [track.track]: { marks: [heavy, light, light], overflow: 0 } } };
+    let state = endTurn(mending, fight(mending, [ada(mending, hurt), creature("rats", "grave-rats")]), "ada");
+    const marks = () => rulesetCombatant(state, "ada")!.sheet!.live.wounds?.[track.track]?.marks;
+    for (const left of [[heavy, light], [heavy], [heavy]]) {
+      const step = act(mending, state, { actorId: "rats", optionId: "end-turn", targetIds: [] }, ...Array(12).fill(2));
+      state = step.state;
+      assert.deepEqual(marks(), left, "one a turn, and never the kind it does not name");
+      state = endTurn(mending, state, "ada");
+    }
+    const file = edited(gravewatchText, (doc) => (doc.combat.mends = [{ label: "Knits", by: { const: 1 } }]));
+    assert.match(getCapabilityPackageInstallIssue(manifestAt(898) as never, file) ?? "", /1\.899 or newer/);
+  }
+
   // ── Throwing to defend oneself, a turn split in two, and defenses worn down (1.885) ──
   {
     const defended = (doc: Record<string, any>) => {
