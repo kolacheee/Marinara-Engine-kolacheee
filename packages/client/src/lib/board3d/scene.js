@@ -243,7 +243,7 @@ export async function mountBoard3d(host, opts = {}) {
     const offMap = (c) => !c.outside ? c : town ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
       : D?.cave || ['cave', 'mountains', 'snow', 'ruins', 'volcanic', 'desert', 'wasteland'].includes(b.environment) ? { ...c, terrain: 'rock', solid: true, outside: false, off: true, height: 0 } : null;
     const cx = (x) => x + .5 - W / 2, cy = (y) => H / 2 - y - .5;   // cell centre in board space
-    const hcx = (c) => HX ? c.x + (c.y & 1 ? 1 : .5) - W / 2 : hcx(c), hcy = (c) => HX ? H / 2 - (c.y + 2 / 3) * R3 : hcy(c);
+    const hcx = (c) => HX ? c.x + (c.y & 1 ? 1 : .5) - W / 2 : cx(c.x), hcy = (c) => HX ? H / 2 - (c.y + 2 / 3) * R3 : cy(c.y);
     const top = (c) => c ? (c.terrain === 'water' ? -.2 : c.height * BOARD3D_LIFT) : 0;
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
     // tops: one quad per cell at its height, UVs in board space so the texture runs on across cells; each corner
